@@ -1,5 +1,7 @@
 # GD13MY 디자인 기준
 
+2026-12-13 [renew-28-rc2 검증](docs/testing/GD13MY_RC28_GATE.md) · 기본 GDI·소프트웨어, AA 자동 시작 OFF. DirectDraw 선택 유지. 후방 진입과 해제는 LCD 새 영상으로 확인한다. 자동 복구와 개인 인증 자료는 후보에서 제외했다.
+
 2026-12-12 [역공학 재검증](docs/testing/GD13MY_ASTRA_RECHECK.md) · 오디오 포커스, 화면 제출, 합성 화면의 실제 복귀, 종료를 각각 검사한다. 최초 지도 표시 전 CLOCK 입력과 실폰 후방 복귀는 미해결이다.
 
 2026-12-12 [독립 감사](docs/testing/GD13MY_ASTRA_AUDIT.md) · 승인된 통합 홈과 안전 경고를 유지한다. AA 표시권 반납과 창 파괴는 분리해서 검사한다.
