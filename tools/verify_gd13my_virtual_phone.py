@@ -375,13 +375,25 @@ class StreamingPhone(VirtualPhone):
         self.feedback = False
         self.feedback_frame = None
         self.timing = []
+        self.gesture_queued = None
+        self.touch_down_times = []
+        self.startup_audio_sent = None
+        self.startup_audio_time = None
         self.in_flight = None
         self.on_touch = None
         self.video_paused = False
         self.quiescing = False
         self.pings_sent = 0
 
+    def response_time(self, start):
+        wall, ticks = start
+        return {'wall_ms': round(1000 * (monotonic() - wall), 3),
+                'guest_ms': guest_elapsed_ms(ticks, self.clock())}
+
     def touch_report(self, event):
+        if event['action'] == 0 and self.gesture_queued is not None:
+            self.touch_down_times.append(self.response_time(self.gesture_queued))
+            self.gesture_queued = None
         if self.on_touch is not None:
             self.on_touch(event)
         if event['action'] == 1:
@@ -571,12 +583,16 @@ class GearheadStartupPhone(StreamingPhone):
             assert [sensor.sensor_type for sensor in advertised[SENSOR_CHANNEL].sensor_source_service.sensors] == [SENSOR_NIGHT_MODE]
             self.discovery = self.input_advertised = True
             self.steps.append('discovery')
+            self.startup_audio_sent = monotonic(), self.clock()
             self.send(18, b'\x08\x01')
         elif (channel, code) == (0, 19):
             self.audio_released = True  # The existing report uses this for a received focus decision.
             self.steps.append(f'audio-focus-{data[1]}')
             # Only the solicited startup decision starts channel discovery.
             if data[2:] == b'\x10\x00':
+                if self.startup_audio_sent is not None:
+                    self.startup_audio_time = self.response_time(self.startup_audio_sent)
+                    self.startup_audio_sent = None
                 if self.audio_route in ('stock-bt', 'stock-bt-compat'):
                     assert data == b'\x08\x03\x10\x00'
                 self.open_next()
@@ -1174,6 +1190,9 @@ class NativeIntegrationRun(NativeMenuVideoRun):
         releases = [event for event in phone.touches if event['action'] == 1]
         if len(releases) != index or (index and not self.at_point(releases[-1], gestures[index - 1][-1])):
             return
+        # Measure input queueing to the phone's DOWN, not the gesture hold or
+        # the next rendered frame. Host and simulated CE clocks differ.
+        phone.gesture_queued = monotonic(), self.clock_ticks()
         self.contact(gestures[index])
         self.gesture_index += 1
 
@@ -1492,6 +1511,8 @@ class NativeIntegrationRun(NativeMenuVideoRun):
                 'input_bound': phone.input_bound, 'frames_sent': phone.sent, 'frames_acked': phone.acks,
                 'feedback_frame': phone.feedback_frame, 'before_rgb': self.red, 'after_rgb': self.green,
                 'touches': phone.touches, 'frame_timing': phone.timing, 'focus': phone.focus_history,
+                'queued_to_touch_down': phone.touch_down_times,
+                'startup_audio_focus': phone.startup_audio_time,
                 'touch_cases_passed': self.touches_valid(phone.touches, not self.completed),
                 'camera_resumed': self.camera_projection_tick is not None and self.camera_touch_suppressed,
                 'detached_in_reverse': self.reverse_held_on_detach and self.camera_touch_suppressed,
