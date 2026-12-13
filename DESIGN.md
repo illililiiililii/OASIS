@@ -1,5 +1,7 @@
 # GD13MY 디자인 기준
 
+2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](docs/testing/GD13MY_RC3_GATE.md) · 기본 GDI·SW, 자동 실행 OFF. 후방 우선권, 인증, 독립 검사 경계 유지. 실험용 DSP·인증 자료 분리.
+
 2026-12-13 [renew-28-rc2 검증](docs/testing/GD13MY_RC28_GATE.md) · 기본 GDI·소프트웨어, AA 자동 시작 OFF. DirectDraw 선택 유지. 후방 진입과 해제는 LCD 새 영상으로 확인한다. 자동 복구와 개인 인증 자료는 후보에서 제외했다.
 
 2026-12-12 [역공학 재검증](docs/testing/GD13MY_ASTRA_RECHECK.md) · 오디오 포커스, 화면 제출, 합성 화면의 실제 복귀, 종료를 각각 검사한다. 최초 지도 표시 전 CLOCK 입력과 실폰 후방 복귀는 미해결이다.

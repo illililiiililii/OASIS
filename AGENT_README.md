@@ -1,5 +1,7 @@
 # GD13MY Android Auto 에이전트 인계
 
+2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](docs/testing/GD13MY_RC3_GATE.md) · **실기·물리 USB HOLD**. RC3 가상 OEM 설치·일반 복원 및 60분 완료. 실폰 진단 파일 꼬리와 DiskA3 소유권부터 점검. WinCE 종료.
+
 2026-12-13 [renew-28-rc2 검증](docs/testing/GD13MY_RC28_GATE.md) · **실기·매체 기록 HOLD, 검증 52/100**. 순정 메뉴 설치 123개, 정상 복원 5회와 USB 없는 콜드 부팅 확인. 후방 전환 실패, 강제 재생성 축소, 독립 복구 미확보. 실폰 TLS 시험은 별도 사본이다. renew-27 보존.
 
 2026-12-12 [역공학 재검증](docs/testing/GD13MY_ASTRA_RECHECK.md) · **설치 HOLD**. 기존 FAT32 설치·복원 합격 취소. 별도 대조군에서 renew-27 적용·복원 후 USB 없는 메뉴 부팅 확인. 응급 복구 시 축소 지속. CE 57개 검사 통과, 독립 진입 미확인. VendorCo 읽기 불일치 재현. 진단본 배포 금지.
