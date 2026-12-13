@@ -937,13 +937,13 @@ static int pump_microphone(Projection *video)
         stop_microphone(video);
         return 1;
     }
-    if (!recorded)
-        return 1;
-    /* WaveIn may have returned after a stock/rear display transition. */
+    /* Even an empty WaveIn poll can span a stock/rear display transition. */
     if (!capture_allowed(video)) {
         stop_microphone(video);
         return 1;
     }
+    if (!recorded)
+        return 1;
     uint64_t stamp = (uint64_t)GetTickCount() * 1000U;
     if (stamp <= video->mic_stamp)
         stamp = video->mic_stamp + 20000U;

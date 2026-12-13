@@ -23,6 +23,7 @@ static I30Playback device;
 static int deny_acquire;
 static Projection *preempt_acquire, *preempt_capture, *preempt_read;
 static unsigned mic_frames, mic_reads, mic_closes;
+static int empty_read;
 static I30Capture capture;
 static unsigned mic_responses, mic_last_ok;
 uint32_t GetTickCount(void) { return 500; }
@@ -54,7 +55,7 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
     if (preempt_read)
         preempt_read->window = (CE_HANDLE)2;
     pcm[0] = 67;
-    *size = capacity;
+    *size = empty_read ? 0 : capacity;
     return MMSYSERR_NOERROR;
 }
 static unsigned acquires, releases, writes, losses, gains, acks, stock_focus_replies, video_gains;
@@ -430,6 +431,18 @@ int exercise(void)
         !microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
         !mic_last_ok || !probe.mic_input)
         return 51;
-    stop_microphone(&probe);
+    /* An empty poll keeps the lease only while the projection stays visible. */
+    empty_read = 1;
+    closed = mic_closes;
+    sent = mic_frames;
+    if (!pump_microphone(&probe) || !probe.mic_active || !probe.mic_input ||
+        probe.mic_pending || mic_frames != sent || mic_closes != closed)
+        return 52;
+    preempt_read = &probe;
+    if (!pump_microphone(&probe) || probe.mic_active || probe.mic_input ||
+        probe.mic_pending || mic_frames != sent || mic_closes != closed + 1)
+        return 53;
+    preempt_read = 0;
+    empty_read = 0;
     return 0;
 }

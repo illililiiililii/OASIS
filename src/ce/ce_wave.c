@@ -149,7 +149,7 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
     if (!size || !pcm || capacity < I30_CAPTURE_BYTES)
         return MMSYSERR_INVALPARAM;
     *size = 0;
-    if (!(header->dwFlags & WHDR_DONE))
+    if ((header->dwFlags & (WHDR_DONE | WHDR_INQUEUE)) != WHDR_DONE)
         return MMSYSERR_NOERROR;
     recorded = header->dwBytesRecorded;
     if (recorded > I30_CAPTURE_BYTES || (recorded & 1))

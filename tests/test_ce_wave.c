@@ -176,6 +176,27 @@ static void capture_disconnect(Step failure, unsigned call)
     assert(i30_capture_acquire() == recording && !i30_capture_release(recording));
 }
 
+static void capture_waits_for_ownership(void)
+{
+    input = (Driver){0};
+    I30Capture *in = i30_capture_acquire();
+    assert(in);
+    WAVEHDR *header = input.slots[0];
+    unsigned queued = input.calls[QUEUE];
+    BYTE pcm[I30_CAPTURE_BYTES] = {0xa5};
+    DWORD size = 1;
+    header->lpData[0] = 0x42;
+    header->dwBytesRecorded = sizeof(pcm);
+    header->dwFlags |= WHDR_DONE; /* Simulate completion before ownership returns. */
+    assert(!i30_capture_read(in, pcm, sizeof(pcm), &size));
+    assert(!size && pcm[0] == 0xa5 && !in->cursor && input.calls[QUEUE] == queued);
+    header->dwFlags &= ~WHDR_INQUEUE;
+    assert(!i30_capture_read(in, pcm, sizeof(pcm), &size));
+    assert(size == sizeof(pcm) && pcm[0] == 0x42 && in->cursor == 1 &&
+           input.calls[QUEUE] == queued + 1);
+    assert(!i30_capture_release(in) && !input.live);
+}
+
 int main(void)
 {
     playback_disconnect(RESET, 1);
@@ -184,6 +205,7 @@ int main(void)
     capture_start_failure(PREPARE, 2);
     capture_start_failure(QUEUE, 2);
     capture_start_failure(START, 1);
+    capture_waits_for_ownership();
 
     capture_disconnect(RESET, 1);
     capture_disconnect(UNPREPARE, 2);
