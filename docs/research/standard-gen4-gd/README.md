@@ -1,5 +1,7 @@
 # 더 뉴 i30 국내형 표준형 4세대 비교
 
+[전체 동작 명세와 2세대 적용 판단](system-spec.md)
+
 ST.GD.KOR.E553.251022 · 2026-12-13
 
 - [플랫폼과 펌웨어 구조](platform.md) · [전체 SHA-256](inventory.tsv) · [APK 구성요소](components.tsv)

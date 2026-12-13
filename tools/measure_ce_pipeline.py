@@ -1,0 +1,291 @@
+"""Run a transient, authenticated USB/AA motion fixture against linked CE DLLs.
+
+Unicorn alternates the owner and a single worker at the ready event. This
+isolates the cost of handoff, not WinCE scheduler latency or LCD completion.
+"""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import ssl
+import struct
+import sys
+from time import perf_counter_ns
+
+from unicorn import UC_HOOK_CODE, UC_HOOK_BLOCK
+from unicorn.arm_const import UC_ARM_REG_LR as LR, UC_ARM_REG_SP as SP, UC_ARM_REG_PC as PC, UC_ARM_REG_R0 as R0
+
+import emulate_ce_usb as ce
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from i30_receiver.mock import test_identity
+
+THREAD = 0x5100
+STAGES = ('br_ssl_engine_recvrec_ack', 'receive_media', 'secure_read', 'read_link', 'write_link', 'send_media',
+          'h264bsdDecode', 'i30_bgra_blocks', 'i30_video_push', 'poll_projection')
+
+
+class Bench(ce.NativeUsbStress):
+    instruction_limit = 0
+
+    def __init__(self, path, files, peer, frames, count):
+        super().__init__(path, files, peer, frames, fps=30, motion=True, empty_receive="pending")
+        self.short_reads = 0
+        self.fragment = False
+        self.video_reads = Counter()
+        self.slots = Counter()
+        self.count = count
+        self.log = bytearray()
+        self.pixels = sha256()
+        self.handles = {}
+        self.next_event = THREAD + 1
+        self.task = self.resume = self.ready = None
+        self.exited = self.worker = False
+        self.cpu.mem_map(0x61000000, 65536)
+        self.stats = Counter()
+        self.stack = [[], []]
+        self.returns = set()
+        abi = json.loads(path.with_name('abi.json').read_text())[path.name]
+        assert abi['sha256'] == sha256(path.read_bytes()).hexdigest()
+        self.rvas = abi['video_function_rvas']
+        for name in STAGES:
+            addr = self.base + self.rvas[name]
+            self.cpu.hook_add(UC_HOOK_CODE, self.enter, name, begin=addr, end=addr)
+
+        # Install return hooks before the first translation (RC4 and RC5
+        # may enter through a function pointer). ARM BL, BLX register and MOV LR,PC / BX.
+        targets = {self.base + self.rvas[k] for k in STAGES}
+        for section in self.pe.sections:
+            if not section.Characteristics & 0x20000000:
+                continue
+            code = section.get_data()
+            for offset in range(0, len(code) - 3, 4):
+                ins, = struct.unpack_from('<I', code, offset)
+                addr = self.base + section.VirtualAddress + offset
+                disp = (((ins & 0xffffff) ^ 0x800000) - 0x800000) * 4
+                direct = ins & 0x0f000000 == 0x0b000000 and addr + 8 + disp in targets
+                indirect = ins & 0x0ffffff0 == 0x012fff30
+                if direct or indirect or code[offset-4:offset] == bytes.fromhex("0fe0a0e1"):
+                    self.returns.add(addr + 4)
+                    self.cpu.hook_add(UC_HOOK_CODE, self.leave, begin=addr+4, end=addr+4)
+
+        if count:
+            self.block_hook = self.cpu.hook_add(UC_HOOK_BLOCK, self.block,
+                                                begin=self.base, end=self.base + self.pe.OPTIONAL_HEADER.SizeOfImage - 1)
+
+    def bulk(self, pipe, callback, context, flag, size, data, pa):
+        if flag & 0x80 and self.started_video and self.video_acks < len(self.frames):
+            self.video_reads[size] += 1
+            if self.fragment and size > 512 and len(self.pending) >= 513:
+                assert flag == 0x380 and size <= self.max_read
+                # Complete a large request at a short packet boundary.
+                self.short_reads += 1
+                self.cpu.mem_write(data, bytes(self.pending[:513]))
+                del self.pending[:513]
+                return self.issue(513)
+        return super().bulk(pipe, callback, context, flag, size, data, pa)
+
+    def send_video(self, index):
+        if self.count and index == 1:
+            self.cpu.hook_del(self.block_hook)
+        super().send_video(index)
+
+    def block(self, cpu, address, size, user):
+        # ARM state, count translated slots, including condition-failed ones.
+        if not self.started_video or self.video_acks:
+            return
+        assert size % 4 == 0
+        stack = self.stack[self.worker]
+        self.slots[stack[-1][1] if stack else 'other'] += size // 4
+
+    def enter(self, cpu, address, size, name):
+        if not self.started_video or self.video_acks >= len(self.frames):
+            return
+        ret = cpu.reg_read(LR)
+        if ret not in self.returns:
+            self.returns.add(ret)
+            cpu.hook_add(UC_HOOK_CODE, self.leave, begin=ret, end=ret)
+
+        self.stack[self.worker].append([ret, name, perf_counter_ns(), 0])
+
+    def leave(self, cpu, address, size, user):
+        stack = self.stack[self.worker]
+        while stack and stack[-1][0] == address:
+            _, name, start, children = stack.pop()
+            elapsed = perf_counter_ns() - start
+            self.stats[name] += elapsed - children
+            self.stats[name + '_calls'] += 1
+            if stack:
+                stack[-1][3] += elapsed
+
+    def StretchDIBits(self, dc, x, y, width, *_):
+        bits = self.word(self.cpu.reg_read(SP) + 20)
+        self.pixels.update(self.cpu.mem_read(bits, 800*480*4))
+        return super().StretchDIBits(dc, x, y, width)
+
+    def GetFileAttributesW(self, path, *_):
+        if self.text(path) == r'\DiskA3\i30-aa-diagnostics.opt':
+            return 0x80
+        return super().GetFileAttributesW(path)
+
+    def CreateFileW(self, name, *args):
+        if self.text(name) == r'\DiskA3\i30-aa-diagnostics.log':
+            assert not self.worker
+            return 0x9002
+        return super().CreateFileW(name, *args)
+
+    def SetFilePointer(self, handle, *_):
+        assert handle == 0x9002
+        return len(self.log)
+
+    def WriteFile(self, handle, data, n, written, *_):
+        assert not self.worker and handle == 0x9002 and len(self.log) + n <= 131072
+        self.log.extend(self.cpu.mem_read(data, n))
+        self.put(written, n)
+        return 1
+
+    def GetIdleTime(self, *_):
+        return 0xffffffff
+
+    def GlobalMemoryStatus(self, addr, *_):
+        return 0
+
+    def CreateEventW(self, attrs, manual, initial, name, *_):
+        if name and not self.text(name).endswith('.RenderPending'):
+            return super().CreateEventW(attrs, manual, initial, name)
+        h = self.next_event
+        self.next_event += 1
+        self.handles[h] = [manual, initial, bool(name)]
+        if not manual and self.ready is None:
+            self.ready = h
+        return h
+
+    def CreateThread(self, security, stack, entry, arg, flags, tid, *_):
+        assert entry == self.base + self.rvas['video_worker'] and not self.task
+        self.task = (entry, arg)
+        return THREAD
+
+    def EventModify(self, h, op, *_):
+        if h not in self.handles:
+            return super().EventModify(h, op)
+        assert op in (2, 3)
+        self.handles[h][1] = op == 3
+        if h == self.ready and op == 3:
+            assert self.task and not self.worker
+            self.cpu.emu_stop()
+        return 1
+
+    def WaitForSingleObject(self, h, timeout, *_):
+        if h == THREAD:
+            return 0 if self.exited else 258
+        if h not in self.handles:
+            return super().WaitForSingleObject(h, timeout)
+        manual, signaled, _ = self.handles[h]
+        if signaled:
+            if not manual:
+                self.handles[h][1] = False
+            return 0
+        if self.worker and timeout:
+            assert h == self.ready
+            self.cpu.emu_stop()
+            return None
+        return 258
+
+    def CloseHandle(self, h, *_):
+        if h == THREAD:
+            assert self.exited
+        elif h in self.handles:
+            del self.handles[h]
+        else:
+            return super().CloseHandle(h)
+        return 1
+
+    def run(self, rva, args=()):
+        cpu = self.cpu
+        cpu.reg_write(LR, ce.MARK)
+        cpu.reg_write(SP, ce.STACK)
+        for i, value in enumerate(args):
+            if i < 4:
+                cpu.reg_write(R0 + i, value)
+            else:
+                self.put(ce.STACK + (i-4)*4, value)
+        cpu.reg_write(PC, self.base + rva)
+        for _ in range(len(self.frames) + 4):
+            cpu.emu_start(cpu.reg_read(PC), ce.MARK, timeout=90_000_000)
+            if cpu.reg_read(PC) == ce.MARK:
+                return cpu.reg_read(R0)
+            assert self.task and self.handles[self.ready][1]
+            before = perf_counter_ns()
+            owner = cpu.context_save()
+            self.worker = True
+            if self.resume:
+                cpu.context_restore(self.resume)
+            else:
+                entry, arg = self.task
+                cpu.reg_write(SP, 0x6100fff0)
+                cpu.reg_write(LR, ce.MARK)
+                cpu.reg_write(R0, arg)
+                cpu.reg_write(PC, entry)
+            start = perf_counter_ns()
+            cpu.emu_start(cpu.reg_read(PC), ce.MARK, timeout=90_000_000)
+            end = perf_counter_ns()
+            self.exited = cpu.reg_read(PC) == ce.MARK
+            assert self.exited or self.hooks[cpu.reg_read(PC)] == 'WaitForSingleObject'
+            self.resume = cpu.context_save()
+            self.worker = False
+            cpu.context_restore(owner)
+            switch = perf_counter_ns() - before
+            self.stats['context_stub'] += switch - (end - start)
+            if self.stack[0]:
+                self.stack[0][-1][3] += switch
+        raise RuntimeError('Handoff limit')
+
+
+def measure(dll, files, peer, frames, count, fragment):
+    guest = Bench(dll, files, peer, frames, count)
+    guest.fragment = fragment
+    guest.attach()
+    if fragment and guest.max_read > 512:
+        assert guest.short_reads > 0
+    assert guest.authenticated and guest.closed_gracefully and guest.input_bound
+    assert guest.video_acks == guest.projected == len(frames)
+    assert not guest.allocations and not any(guest.stack)
+    assert all(record[2] for record in guest.handles.values())
+    assert bool(guest.task) == guest.exited
+    from summarize_gd13my_field_log import summarize
+    report = summarize(bytes(guest.log))
+    assert report['frames_presented'] == len(frames) and not report['malformed_lines']
+    if guest.exited and json.loads(dll.with_name('abi.json').read_bytes())[dll.name].get('field_accel_detail'):
+        assert report['decode_calls'] == guest.stats['h264bsdDecode_calls'] > 0
+    if count:
+        assert all(guest.slots[key] for key in ('read_link','br_ssl_engine_recvrec_ack','h264bsdDecode','i30_bgra_blocks'))
+        return dict(dll=sha256(dll.read_bytes()).hexdigest(), pixels=guest.pixels.hexdigest(),
+                    first_frame_arm_slots=dict(guest.slots))
+    return dict(diagnostics=report['decode_calls'], dll=sha256(dll.read_bytes()).hexdigest(), worker=guest.exited,
+                pixels=guest.pixels.hexdigest(), frames=guest.projected, peak=guest.peak_bytes, ack_ms=guest.frame_times,
+                video_read_requests=dict(guest.video_reads), short_reads=guest.short_reads,
+                host_wall_ns_excluding_nested_stages=dict(guest.stats),
+                gdi_stub_ms=[1000 * v for v in guest.blit_times])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rom-exports', type=Path, required=True)
+    parser.add_argument('--openssl', type=Path, required=True)
+    parser.add_argument('--fragment', action='store_true', help='Inject 513-byte short batch completions')
+    parser.add_argument('--count', action='store_true', help='Count translated ARM slots on first frame instead of timing')
+    parser.add_argument('builds', type=Path, nargs='+')
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error('Requires assertions')
+    ce.FORMAT = args.rom_exports
+    frames = [f for f, _ in ce.stress_frames(30, 12, motion=True)]
+    with test_identity(args.openssl) as (cert, key, peer):
+        pem = cert.read_bytes()
+        pin = sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
+        files = {'i30-aare.opt': b'1\n', 'i30-aare-ca.pem': pem, 'i30-aare-client.pem': pem,
+                 'i30-aare-client-key.pem': key.read_bytes(), 'i30-aare-peer-sha256.txt': pin + b'\r\n'}
+        runs = [measure(b/'i30usb.dll', files, peer, frames, args.count, args.fragment) for b in args.builds]
+        assert len({item['pixels'] for item in runs}) == 1
+        print(json.dumps(dict(input=sha256(b''.join(frames)).hexdigest(), sizes=list(map(len, frames)),
+                              runs=runs)))
