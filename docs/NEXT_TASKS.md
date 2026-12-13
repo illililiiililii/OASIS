@@ -1,5 +1,7 @@
 # 다음 작업
 
+2026-12-13 [RC4 검증과 4세대 비교](testing/GD13MY_RC4_GATE.md) · 실기·USB HOLD. RC3 실폰 30분 및 후방 전환 재검증. RC4 PC 시험 전용. 마이크 열기·음악 지속·동일 케이블 TLS와 독립 복구 미해결.
+
 2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](testing/GD13MY_RC3_GATE.md) · **실기·물리 USB HOLD**. RC3 가상 OEM 설치·일반 복원 및 60분 완료. 실폰 진단 파일 꼬리와 DiskA3 소유권부터 점검. WinCE 종료.
 
 2026-12-13 [renew-28-rc2 검증](testing/GD13MY_RC28_GATE.md) · **HOLD**. 후방 전환 실패의 계측·대기 조건 분리, 독립 복구 진입과 TFAT16 확인, 실폰 포커스·마이크 및 같은 케이블 재협상 검증이 남았다. VendorCo 재검사 금지.

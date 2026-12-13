@@ -1,5 +1,7 @@
 # GD13MY 디자인 기준
 
+2026-12-13 [RC4 검증과 4세대 비교](docs/testing/GD13MY_RC4_GATE.md) · 실기·USB HOLD. 마이크 큐 소유권·선점 수정만 RC4에 포함. 단일 슬롯 영상 실험은 PC 전용이며 완료 후 수신 스레드가 ACK한다.
+
 2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](docs/testing/GD13MY_RC3_GATE.md) · 기본 GDI·SW, 자동 실행 OFF. 후방 우선권, 인증, 독립 검사 경계 유지. 실험용 DSP·인증 자료 분리.
 
 2026-12-13 [renew-28-rc2 검증](docs/testing/GD13MY_RC28_GATE.md) · 기본 GDI·소프트웨어, AA 자동 시작 OFF. DirectDraw 선택 유지. 후방 진입과 해제는 LCD 새 영상으로 확인한다. 자동 복구와 개인 인증 자료는 후보에서 제외했다.
