@@ -54,10 +54,30 @@ struct I30DspVideo {
     unsigned sps_size, pps_size;
     unsigned sps_id, pps_id, pps_sps_id, frame_num_bits;
     int active, software_only, quarantined;
+#ifdef I30_VID1_KNOWN_STREAM
+    unsigned fixture_index;
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
     I30FieldDiag *diag;
 #endif
 };
+
+#ifdef I30_VID1_KNOWN_STREAM
+#ifdef I30_DEVICE_BUILD
+#error Known-stream diagnostics are not for deployment
+#endif
+/* Only for the four fixed 800x480 Annex B access units in verify_ce_vid1_matrix.
+ * Equality to the previous frame alone is valid for a stationary picture.
+ * Compare to an independent per-index reference, never to the preceding pixels.
+ * FNV is a test checksum, not authentication or evidence of DMA completion. */
+static uint32_t fixture_checksum(const uint8_t *p, unsigned size)
+{
+    uint32_t h = 2166136261U;
+    while (size--)
+        h = (h ^ *p++) * 16777619U;
+    return h;
+}
+#endif
 
 static int ioctl_call(I30DspVideo *video, unsigned command, void *buffer, unsigned size, uint32_t *status)
 {
@@ -432,6 +452,14 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     request->input_va = video->input.va;
     request->input_pa = 0;
     request->input_size = pending + size;
+#ifdef I30_VID1_KNOWN_STREAM
+    static const uint32_t encoded[] = {0x3e93158f, 0x5dfda703, 0xa58f9bd9, 0x2f9df409};
+    static const uint32_t uyvy[] = {0x0422bdc5, 0x3bfc86ae, 0x82ceb4bc, 0xadd970ef};
+    const unsigned index = video->fixture_index;
+    if (index >= 4 || video->geometry.coded_w != 800 || video->geometry.coded_h != 480 ||
+        fixture_checksum(input, request->input_size) != encoded[index])
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+#endif
     request->output_va = video->output.va;
     request->output_pa = 0;
     request->status = UINT32_MAX;
@@ -460,6 +488,19 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
 #endif
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
     }
+#ifdef I30_VID1_KNOWN_STREAM
+    uint32_t actual = fixture_checksum((const uint8_t *)(uintptr_t)video->output.va, 800U * 480U * 2U);
+#ifdef I30_FIELD_DIAGNOSTICS
+    if (video->diag)
+        i30_field_event(video->diag, "vid_fixture", index, actual);
+#endif
+    if (actual != uyvy[index]) {
+        I30_FIELD_COUNT(video->diag, vid_failed, 1);
+        video->quarantined = 1;
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+    }
+    ++video->fixture_index;
+#endif
     I30_FIELD_COUNT(video->diag, vid_completed, 1);
     /* A successful decode can still fail in the presenter, for example
      * allocating its packed-to-planar fallback. Replay up to this packet and
