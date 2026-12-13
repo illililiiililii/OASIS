@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+2026-12-14 [RC5 PC 시험과 승인 기록](testing/GD13MY_RC5_GATE.md) · 실기 HOLD 52/100. RC4 대비 동일 입력 ACK 중앙값이 1257→1296 ms로 늘어 속도 개선은 미입증. Workspace/rc5의 oem-onoff 및 phone-closed 기록을 참조한다. renew-28-rc5-hold에는 개인 인증 자료가 없다. 기존 5회 일반 복원은 그대로 유지한다. VendorCo는 재검사 대상에서 제외한다.
+
 2026-12-14 [RC4 종료 기록](testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](research/standard-gen4-gd/README.md) · [VID1 격리 시험](testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.
 
 다음 대조는 실폰의 마이크 요청 필드 존재 여부와 WaveIn 첫 완료를 분리 계수한다. 음성·키는 보존하지 않는다. 가상 전용 직접 요청 ARM 9건 통과와 기존 가상 WinCE 입력 0블록을 구별한다. 음악 지속과 동일 케이블 TLS는 미해결이다. DMB 전환·후진 P0 유지. X는 성공 응답과 이전 프레임을 구별하지 못한다. C:/Users/Admin/astra27/rc4의 종료 기록을 보존하고 기존 뷰어 실행 여부부터 확인한다.
