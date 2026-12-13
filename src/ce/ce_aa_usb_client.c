@@ -10,6 +10,7 @@
 #endif
 #endif
 #include <stddef.h>
+#include <string.h>
 
 /* Layout checked against GD13MY .061 usbd.dll and the stock usbmsc client. */
 typedef struct UsbEndpoint {
@@ -418,7 +419,7 @@ static int write_link(void *opaque, const uint8_t *data, unsigned size)
 static int read_link(void *opaque, uint8_t *data, unsigned capacity)
 {
     UsbLink *link = opaque;
-    unsigned count, i;
+    unsigned count;
     int length;
     if (!capacity)
         return -1;
@@ -474,8 +475,7 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
             return -1;
 #ifdef I30_VIDEO_BATCH_READ
         if (buffer == link->batch) {
-            for (i = 0; i < (unsigned)length; ++i)
-                data[i] = buffer[i];
+            memcpy(data, buffer, (unsigned)length);
             return length;
         }
 #endif
@@ -485,8 +485,7 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
     count = link->used - link->offset;
     if (count > capacity)
         count = capacity;
-    for (i = 0; i < count; ++i)
-        data[i] = link->staged[link->offset + i];
+    memcpy(data, link->staged + link->offset, count);
     link->offset += count;
     return (int)count;
 }
@@ -552,8 +551,7 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
         unsigned count = size - sent;
         if (count > sizeof(packet))
             count = sizeof(packet);
-        for (unsigned i = 0; i < count; ++i)
-            packet[i] = data[sent + i];
+        memcpy(packet, data + sent, count);
         if (link->out_pending)
             SetEvent(link->out_pending);
 #if I30_AA_DIAGNOSTICS

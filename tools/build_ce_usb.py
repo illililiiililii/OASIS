@@ -488,7 +488,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if h264_neon_chroma:
                     report[target]['h264_neon_chroma_bench'] = True
                 sample_symbols = {'h264bsdDecode', 'h264bsdNextOutputPictureBGRA', 'i30_yuv420_bgra_neon',
-                                  'h264bsdConvertToBGRA', 'i30_yuv420_to_rgb565', 'i30_video_push',
+                                  'h264bsdConvertToBGRA', 'i30_bgra_blocks', 'i30_yuv420_to_rgb565', 'i30_video_push',
                                   '__cyg_profile_func_enter', '__cyg_profile_func_exit'}
                 with elf.open('rb') as linked:
                     symbols = ELFFile(linked).get_section_by_name('.symtab')

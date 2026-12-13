@@ -29,11 +29,15 @@ class AareNeonBgraTests(unittest.TestCase):
             common = [str(GCC), '-marm', '-O2', '-ffunction-sections', '-fdata-sections']
             scalar = output.with_name('scalar.o')
             neon = output.with_name('neon.o')
+            blocks = output.with_name('blocks.o')
+            subprocess.run([*common, '-march=armv4t', '-Os', '-x', 'c', '-c',
+                            str(ROOT / 'src/ce/ce_aa_bgra.h'), '-o', str(blocks)], check=True)
             subprocess.run([*common, '-march=armv4t', '-c', str(DECODER), '-o', str(scalar)], check=True)
             subprocess.run([*common, '-mcpu=cortex-a8', '-mfpu=neon', '-mfloat-abi=softfp', '-O3',
                             '-c', str(ROOT / 'src/ce/ce_aa_bgra_neon.c'), '-o', str(neon)], check=True)
             subprocess.run([*common, '-nostdlib', '-Wl,--gc-sections,-Ttext=0x10000,-e,h264bsdConvertToBGRA',
-                            '-Wl,-u,i30_yuv420_bgra_neon', str(scalar), str(neon), '-o', str(output)], check=True)
+                            '-Wl,-u,i30_yuv420_bgra_neon', str(scalar), str(neon),
+                            '-Wl,-u,i30_bgra_blocks', str(blocks), '-o', str(output)], check=True)
             with output.open('rb') as stream:
                 elf = ELFFile(stream)
                 cls.parts = [(section['sh_addr'], section.data()) for section in elf.iter_sections()
@@ -68,6 +72,13 @@ class AareNeonBgraTests(unittest.TestCase):
         self.assertEqual(machine.mem_read(end, 5), b'guard')
         return machine.mem_read(0x200000, end - 0x200000), instructions
 
+    def test_block_clipping_and_shared_chroma(self):
+        for u, v in ((0, 0), (0, 255), (255, 0), (255, 255), (128, 128)):
+            data = bytes(range(256)) + bytes([u]) * 64 + bytes([v]) * 64
+            scalar, _ = self.convert(16, 16, data, 'h264bsdConvertToBGRA')
+            blocks, _ = self.convert(16, 16, data, 'i30_bgra_blocks')
+            self.assertEqual(blocks, scalar)
+
     def test_matches_h264bsd_bgra_on_full_frames(self):
         randomizer = random.Random(0xA8)
         for width, height in ((8, 2), (24, 6), (320, 240), (800, 480)):
@@ -75,6 +86,9 @@ class AareNeonBgraTests(unittest.TestCase):
                 data = randomizer.randbytes(width * height * 3 // 2)
                 scalar, scalar_count = self.convert(width, height, data, 'h264bsdConvertToBGRA')
                 neon, neon_count = self.convert(width, height, data, 'i30_yuv420_bgra_neon')
+                blocks, block_count = self.convert(width, height, data, 'i30_bgra_blocks')
+                self.assertEqual(blocks, scalar)
+                self.assertLess(block_count, scalar_count)
                 self.assertEqual(neon, scalar)
                 self.assertEqual(neon[3::4], bytearray([255]) * (width * height))
                 self.assertLess(neon_count, scalar_count)

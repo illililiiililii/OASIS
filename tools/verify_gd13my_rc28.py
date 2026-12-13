@@ -14,6 +14,10 @@ RC2 = ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',
        '05571d6df59fccd77b73132c6bfa6c94962688819211811bdf177780ac075563')
 
 
+RC3 = ('086f89680cc7e5a2216a1d7522dcecd49f51a5a193e7f00ab10812ea87ae318b',
+       'dc6919e4f83ac48e249afce6052ad6fe4c5119dfb0f2fde3a03df73bd979ad87')
+
+
 def archive(path):
     return tuple((path / name).read_bytes() for name in ARCHIVE_NAMES)
 
@@ -51,9 +55,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for directory in ('stock', 'renew27', 'device', 'candidate'):
         parser.add_argument(directory, type=Path)
-    parser.add_argument('--rc', choices=('1', '2'), required=True)
+    parser.add_argument('--rc', choices=('1', '2', '3'), required=True)
     args = parser.parse_args()
-    rebuilt = reproduce(args.stock, args.renew27, args.device, RC2 if args.rc == "2" else RC1)
+    rebuilt = reproduce(args.stock, args.renew27, args.device, {'1': RC1, '2': RC2, '3': RC3}[args.rc])
     if rebuilt != archive(args.candidate):
         raise ValueError('Staged APP differs from rebuilt RC')
     print('Exact PC reconstruction only. No phone credentials. Physical installation HOLD.')

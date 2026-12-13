@@ -1622,6 +1622,14 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
         pending->used += (unsigned)size;
         if (last != (pending->used == pending->total))
             return -1;
+#ifdef I30_NATIVE_VIDEO
+        /* A busy pipe can complete every read without running the wait hook.
+         * Yield at authenticated video fragment boundaries only, after BearSSL
+         * released the record and any scratch bytes moved into video_buffer.
+         * This does not publish a picture or ACK an incomplete access unit. */
+        if (!last && pending == &s->video_rx && poll && !poll(poll_context))
+            return -1;
+#endif
         if (last) {
             unsigned decoded = pending->used;
             pending->used = pending->total = 0;

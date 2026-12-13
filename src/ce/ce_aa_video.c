@@ -1,5 +1,8 @@
 #include "ce_aa_video.h"
 #include "ce_aa_rgb565.h"
+#ifdef I30_RUNTIME_ACCELERATION
+#include "ce_aa_bgra.h"
+#endif
 
 #ifdef I30_VIDEO_DDRAW_EXPERIMENT
 #ifndef I30_VIDEO_UYVY_STAGING
@@ -235,7 +238,11 @@ static int paint_from_yuv_bgra(I30Video *video, const I30VideoTarget *target,
         i30_yuv420_bgra_neon(geometry->coded_w, geometry->coded_h, data, (uint8_t *)pixels);
     else
 #endif
+#ifdef I30_RUNTIME_ACCELERATION
+        i30_bgra_blocks(geometry->coded_w, geometry->coded_h, data, pixels);
+#else
         h264bsdConvertToBGRA(geometry->coded_w, geometry->coded_h, (u8 *)data, pixels);
+#endif
     I30_STAGE_END(bgra_tick, video->diag, bgra_ms);
 
     const BitmapHeader info = {sizeof(info), (int32_t)geometry->coded_w, -(int32_t)geometry->coded_h,
