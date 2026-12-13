@@ -31,6 +31,8 @@ PC_CAPACITY_PROFILES = {
      '49860de6a02d05e87a7cb19d820c8e7ca5f731171ff4595498ff299cb377367a'): 'renew-28-rc1-pc-fat32',
     ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',
      '05571d6df59fccd77b73132c6bfa6c94962688819211811bdf177780ac075563'): 'renew-28-rc2-pc-fat32',
+    ('086f89680cc7e5a2216a1d7522dcecd49f51a5a193e7f00ab10812ea87ae318b',
+     'dc6919e4f83ac48e249afce6052ad6fe4c5119dfb0f2fde3a03df73bd979ad87'): 'renew-28-rc3-pc-fat32',
 }
 
 
