@@ -105,7 +105,7 @@ typedef struct Projection {
     uint32_t next_night_sample;
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
-    int microphone, mic_active, mic_pending;
+    int microphone, mic_active, mic_pending, mic_frame_ready;
     enum VideoState mic_state;
     uint32_t mic_session;
     uint64_t mic_stamp;
@@ -299,6 +299,10 @@ static void free_ddraw_frame(Projection *video)
 }
 #endif
 
+#ifdef I30_CE_WAVE_CAPTURE
+static void stop_microphone(Projection *video);
+#endif
+
 static void reset_video(Projection *video)
 {
 #ifdef I30_CE_DDRAW_OUTPUT
@@ -307,6 +311,10 @@ static void reset_video(Projection *video)
 #ifndef I30_RUNTIME_ACCELERATION
     video->ddraw_disabled = 0;
 #endif
+#endif
+#ifdef I30_CE_WAVE_CAPTURE
+    video->mic_frame_ready = 0;
+    stop_microphone(video);
 #endif
     i30_video_close(video->decoder);
     video->decoder = 0;
@@ -477,6 +485,12 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     }
     if (video->granted_focus != focus)
         FIELD_EVENT(video, "video_focus", focus, unsolicited);
+#ifdef I30_CE_WAVE_CAPTURE
+    if (focus != PROJECTED) {
+        video->mic_frame_ready = 0;
+        stop_microphone(video);
+    }
+#endif
     video->granted_focus = focus;
     return 1;
 }
@@ -753,8 +767,12 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     const int present = fields(message + 2, length - 2, &request, &ignored);
     if (video->usb_audio && video->playback && present > 0 && (present & 1) && request >= 1U && request <= 3U &&
         i30_projection_surface() == video->window) {
-        if (!video->audio_output)
+        if (!video->audio_output) {
             video->audio_output = i30_playback_acquire();
+            /* Stock UI may have preempted projection while opening WaveOut. */
+            if (video->audio_output && i30_projection_surface() != video->window)
+                release_audio(video);
+        }
         /* STOP can retain focus but return the device. Recheck the lease. */
         video->audio_focused = video->audio_output != NULL;
     } else {
@@ -799,7 +817,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                 break;
             if (!video->audio_output) {
                 video->audio_output = i30_playback_acquire();
-                if (!video->audio_output) {
+                if (!video->audio_output || i30_projection_surface() != video->window) {
                     if (!lose_audio_focus(video))
                         return 0;
                     break;
@@ -887,11 +905,25 @@ static void stop_microphone(Projection *video)
     }
 }
 
+static int capture_allowed(const Projection *video)
+{
+    if (!video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
+        video->granted_focus != PROJECTED || !video->window ||
+        i30_projection_surface() != video->window)
+        return 0;
+#ifdef I30_VIRTUAL_LCD_BENCH
+    return 1;
+#else
+    /* A hidden surface may be ready to draw the first frame after resume. */
+    return IsWindowVisible(video->window) != 0;
+#endif
+}
+
 static int pump_microphone(Projection *video)
 {
     if (!video->mic_active)
         return 1;
-    if (i30_projection_surface() != video->window) {
+    if (!capture_allowed(video)) {
         stop_microphone(video);
         return 1;
     }
@@ -907,6 +939,11 @@ static int pump_microphone(Projection *video)
     }
     if (!recorded)
         return 1;
+    /* WaveIn may have returned after a stock/rear display transition. */
+    if (!capture_allowed(video)) {
+        stop_microphone(video);
+        return 1;
+    }
     uint64_t stamp = (uint64_t)GetTickCount() * 1000U;
     if (stamp <= video->mic_stamp)
         stamp = video->mic_stamp + 20000U;
@@ -963,9 +1000,14 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
     int accepted = 1;
     if (!one) {
         stop_microphone(video);
+    } else if (one != 1U || !capture_allowed(video)) {
+        stop_microphone(video);
+        accepted = 0;
+#ifdef I30_FIELD_ACCEL_DETAIL
+        FIELD_EVENT(video, "mic_open_gate", video->mic_state, accepted);
+#endif
     } else if (!video->mic_active) {
-        accepted = video->mic_state == CONFIGURED && video->rendered &&
-                   i30_projection_surface() == video->window;
+        accepted = video->mic_state == CONFIGURED;
 #ifdef I30_MIC_DIRECT_TRIAL
 #ifndef I30_VIRTUAL_LCD_BENCH
 #error The direct-request hypothesis is limited to a virtual receiver.
@@ -973,9 +1015,7 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
         /* Some peers appear to send OPEN followed by MIC_REQUEST without SETUP.
          * Exercise only a single, explicitly selected fixed PCM source on the bench.
          * No implicit configuration or capture on OPEN, on focus loss or on resume. */
-        if (video->mic_state == OPENED && video->microphone && video->rendered &&
-            video->state == STREAMING && video->granted_focus == PROJECTED &&
-            i30_projection_surface() == video->window && (present & 1) && one == 1U)
+        if (video->mic_state == OPENED)
             accepted = 1;
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
@@ -983,7 +1023,9 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
 #endif
         if (accepted) {
             video->mic_input = i30_capture_acquire();
-            accepted = video->mic_input != NULL;
+            accepted = video->mic_input != NULL && capture_allowed(video);
+            if (!accepted)
+                stop_microphone(video);
             if (accepted) {
                 ++video->mic_session;
                 video->mic_active = 1;
@@ -1089,6 +1131,10 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         }
 #endif
     }
+#ifdef I30_CE_WAVE_CAPTURE
+    if (rendered > 0 && can_paint && video->granted_focus == PROJECTED)
+        video->mic_frame_ready = 1;
+#endif
     if (rendered && !video->rendered) {
         video->rendered = 1;
         wire->presented(wire->context);
@@ -1350,9 +1396,6 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         CloseHandle(video.video_stopped);
 #ifdef I30_CE_WAVE_NATIVE
     release_audio(&video);
-#endif
-#ifdef I30_CE_WAVE_CAPTURE
-    stop_microphone(&video);
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
     i30_field_sample(video.diag, video.diag_presented, 1);

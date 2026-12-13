@@ -45,6 +45,14 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_usb_wait.c', '-DI30_VIDEO_FAST_POLL')
         self.run_arm('ce_usb_wait.c', '-DI30_VIDEO_BATCH_READ')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_reconnect_version_ready_preserves_auth_errors_across_attempts(self):
+        self.run_arm('ce_usb_reconnect.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_render_pending_hidden_surface_cannot_authorize_capture(self):
+        self.run_arm('ce_mic_surface.c')
+
     def run_arm(self, source, *defines):
         with TemporaryDirectory() as folder:
             elf = Path(folder) / 'audio.elf'

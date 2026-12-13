@@ -21,6 +21,7 @@ uint32_t i30_field_decode_start(const I30FieldDiag *diag) { (void)diag; return 0
 
 static I30Playback device;
 static int deny_acquire;
+static Projection *preempt_acquire, *preempt_capture, *preempt_read;
 static unsigned mic_frames, mic_reads, mic_closes;
 static I30Capture capture;
 static unsigned mic_responses, mic_last_ok;
@@ -32,7 +33,12 @@ int32_t SendMessageTimeout(CE_HANDLE window, unsigned message, uint32_t request,
     (void)flags; (void)timeout; (void)result;
     return 0;
 }
-I30Capture *i30_capture_acquire(void) { return &capture; }
+I30Capture *i30_capture_acquire(void)
+{
+    if (preempt_capture)
+        preempt_capture->window = (CE_HANDLE)2;
+    return &capture;
+}
 MMRESULT i30_capture_release(I30Capture *in)
 {
     if (in != &capture)
@@ -45,6 +51,8 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
     if (in != &capture || capacity != I30_CAPTURE_BYTES)
         return MMSYSERR_INVALPARAM;
     ++mic_reads;
+    if (preempt_read)
+        preempt_read->window = (CE_HANDLE)2;
     pcm[0] = 67;
     *size = capacity;
     return MMSYSERR_NOERROR;
@@ -70,6 +78,8 @@ int EventModify(CE_HANDLE event, uint32_t action)
 I30Playback *i30_playback_acquire(void)
 {
     ++acquires;
+    if (preempt_acquire)
+        preempt_acquire->window = (CE_HANDLE)2;
     return deny_acquire ? 0 : &device;
 }
 MMRESULT i30_playback_release(I30Playback *out)
@@ -99,8 +109,8 @@ int ReleaseDC(CE_HANDLE window, CE_HANDLE dc) { (void)window; (void)dc; return 1
 I30Video *i30_video_open(void) { return 0; }
 int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes, unsigned size)
 {
-    (void)video; (void)target; (void)bytes; (void)size;
-    return -1;
+    (void)video; (void)bytes; (void)size;
+    return target != 0;
 }
 
 static int immediate_receive(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
@@ -113,6 +123,9 @@ static int immediate_receive(void *context, unsigned *channel, unsigned *flags, 
     *channel = *flags = 0;
     if (!count++) {
         Projection *video = poll_context;
+        video->state = STREAMING;
+        video->granted_focus = PROJECTED;
+        video->rendered = video->mic_frame_ready = 1;
         video->mic_active = 1;
         video->mic_input = &capture;
         video->mic_state = CONFIGURED;
@@ -131,6 +144,10 @@ static int record(void *context, unsigned channel, unsigned flags, const uint8_t
         return 1;
     if (flags)
         return 0;
+    if (channel == VIDEO_CHANNEL && size == 6 && data[1] == 4)
+        return 1;
+    if (channel == I30_PROJECTION_MIC_CHANNEL && size == 9 && data[1] == 3)
+        return 1;
     if (channel == I30_PROJECTION_MIC_CHANNEL && size >= 4 && data[1] == 6) {
         ++mic_responses;
         mic_last_ok = data[3] == 0;
@@ -269,6 +286,10 @@ int exercise(void)
         return 23;
 
     /* One unacknowledged frame at most, including continuously readable USB. */
+    session.microphone = 1;
+    session.state = STREAMING;
+    session.granted_focus = PROJECTED;
+    session.rendered = session.mic_frame_ready = 1;
     session.mic_active = 1;
     session.mic_input = &capture;
     session.mic_state = CONFIGURED;
@@ -308,7 +329,7 @@ int exercise(void)
     if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
         mic_last_ok || probe.mic_input)
         return 30;
-    probe.rendered = 1;
+    probe.rendered = probe.mic_frame_ready = 1;
     probe.window = (CE_HANDLE)2;
     if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
         mic_last_ok || probe.mic_input)
@@ -327,5 +348,88 @@ int exercise(void)
     if (!microphone_message(&probe, 0, 0x8005, done, sizeof(done)) ||
         !mic_last_ok || probe.mic_input || probe.mic_pending || probe.mic_active)
         return 35;
+
+    /* Capture authorization must survive a potentially blocking driver call. */
+    const uint8_t setup[] = {0x80, 0, 8, 1};
+    const uint8_t invalid[] = {0x80, 5, 8, 2};
+    if (!microphone_message(&probe, 0, SETUP, setup, sizeof(setup)) ||
+        probe.mic_state != CONFIGURED || probe.mic_input)
+        return 36;
+    if (!microphone_message(&probe, 0, 0x8005, invalid, sizeof(invalid)) ||
+        mic_last_ok || probe.mic_input)
+        return 37;
+    probe.state = CONFIGURED;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input)
+        return 38;
+    probe.state = STREAMING;
+    probe.granted_focus = NATIVE;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input)
+        return 39;
+    probe.granted_focus = PROJECTED;
+    preempt_capture = &probe;
+    unsigned closed = mic_closes;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input || mic_closes != closed + 1)
+        return 40;
+    preempt_capture = 0;
+    probe.window = (CE_HANDLE)1;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        !mic_last_ok || !probe.mic_input)
+        return 41;
+    unsigned sent = mic_frames;
+    preempt_read = &probe;
+    if (!pump_microphone(&probe) || probe.mic_active || probe.mic_input ||
+        mic_frames != sent || mic_closes != closed + 2)
+        return 42;
+    preempt_read = 0;
+    deny_acquire = 0;
+    session.window = (CE_HANDLE)1;
+    preempt_acquire = &session;
+    unsigned gained = gains, released = releases;
+    if (!audio_focus(&session, focus, sizeof(focus)) || gains != gained ||
+        session.audio_output || session.audio_focused || releases != released + 1)
+        return 43;
+    preempt_acquire = 0;
+    session.window = (CE_HANDLE)1;
+    session.audio_state = STREAMING;
+    if (!audio_focus(&session, focus, sizeof(focus)) ||
+        !audio_message(&session, 0, STOP, stop, sizeof(stop)) ||
+        !audio_message(&session, 0, START, start, sizeof(start)))
+        return 44;
+    preempt_acquire = &session;
+    unsigned queued = writes, lost = losses;
+    if (!audio_message(&session, 0, DATA, full, sizeof(full)) || writes != queued ||
+        losses != lost + 1 || session.audio_output || session.audio_focused)
+        return 45;
+    preempt_acquire = 0;
+    probe.window = (CE_HANDLE)1;
+    probe.microphone = 0;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input)
+        return 46;
+    probe.microphone = 1;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        !mic_last_ok || !probe.mic_input)
+        return 47;
+    stop_video(&probe);
+    if (probe.mic_input || probe.mic_frame_ready || probe.mic_active)
+        return 48;
+    probe.state = STREAMING;
+    probe.granted_focus = PROJECTED;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input)
+        return 49;
+    /* A decoded frame without a display target must not rearm capture. */
+    probe.window = (CE_HANDLE)2;
+    if (!paint_packet(&channel, &probe, DATA, full, sizeof(full)) || probe.mic_frame_ready)
+        return 50;
+    probe.window = (CE_HANDLE)1;
+    if (!paint_packet(&channel, &probe, DATA, full, sizeof(full)) || !probe.mic_frame_ready ||
+        !microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        !mic_last_ok || !probe.mic_input)
+        return 51;
+    stop_microphone(&probe);
     return 0;
 }
