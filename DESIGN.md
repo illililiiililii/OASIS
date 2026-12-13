@@ -1,5 +1,7 @@
 # GD13MY 디자인 기준
 
+2026-12-14 [RC4 종료 기록](docs/testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](docs/research/standard-gen4-gd/README.md) · [VID1 격리 시험](docs/testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변. 직접 마이크 열기는 가상 시험에 한정한다. 유효한 양수 허용량과 한 번에 한 프레임만 허용한다. 디코딩 성공 응답과 실제 픽셀 정확성은 별도 검사한다.
+
 2026-12-13 [RC4 검증과 4세대 비교](docs/testing/GD13MY_RC4_GATE.md) · 실기·USB HOLD. 마이크 큐 소유권·선점 수정만 RC4에 포함. 단일 슬롯 영상 실험은 PC 전용이며 완료 후 수신 스레드가 ACK한다.
 
 2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](docs/testing/GD13MY_RC3_GATE.md) · 기본 GDI·SW, 자동 실행 OFF. 후방 우선권, 인증, 독립 검사 경계 유지. 실험용 DSP·인증 자료 분리.

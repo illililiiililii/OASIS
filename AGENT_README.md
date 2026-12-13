@@ -1,5 +1,7 @@
 # GD13MY Android Auto 에이전트 인계
 
+2026-12-14 [RC4 종료 기록](docs/testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](docs/research/standard-gen4-gd/README.md) · [VID1 격리 시험](docs/testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.
+
 2026-12-13 [RC4 검증과 4세대 비교](docs/testing/GD13MY_RC4_GATE.md) · 실기·USB HOLD. RC3 실폰 30분 및 후방 전환 재검증. RC4 PC 시험 전용. 마이크 열기·음악 지속·동일 케이블 TLS와 독립 복구 미해결.
 
 2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](docs/testing/GD13MY_RC3_GATE.md) · **실기·물리 USB HOLD**. RC3 가상 OEM 설치·일반 복원 및 60분 완료. 실폰 진단 파일 꼬리와 DiskA3 소유권부터 점검. WinCE 종료.

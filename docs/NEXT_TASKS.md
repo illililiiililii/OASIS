@@ -1,5 +1,9 @@
 # 다음 작업
 
+2026-12-14 [RC4 종료 기록](testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](research/standard-gen4-gd/README.md) · [VID1 격리 시험](testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.
+
+다음 대조는 실폰의 마이크 요청 필드 존재 여부와 WaveIn 첫 완료를 분리 계수한다. 음성·키는 보존하지 않는다. 가상 전용 직접 요청 ARM 9건 통과와 기존 가상 WinCE 입력 0블록을 구별한다. 음악 지속과 동일 케이블 TLS는 미해결이다. DMB 전환·후진 P0 유지. X는 성공 응답과 이전 프레임을 구별하지 못한다. C:/Users/Admin/astra27/rc4의 종료 기록을 보존하고 기존 뷰어 실행 여부부터 확인한다.
+
 2026-12-13 [RC4 검증과 4세대 비교](testing/GD13MY_RC4_GATE.md) · 실기·USB HOLD. RC3 실폰 30분 및 후방 전환 재검증. RC4 PC 시험 전용. 마이크 열기·음악 지속·동일 케이블 TLS와 독립 복구 미해결.
 
 2026-12-13 18:42 [RC3 중간 정지 및 재개 순서](testing/GD13MY_RC3_GATE.md) · **실기·물리 USB HOLD**. RC3 가상 OEM 설치·일반 복원 및 60분 완료. 실폰 진단 파일 꼬리와 DiskA3 소유권부터 점검. WinCE 종료.
