@@ -7,6 +7,16 @@ from summarize_gd13my_field_log import LOG_LIMIT, summarize
 
 
 class FieldLogSummary(unittest.TestCase):
+    def test_worker_coverage_and_reboot(self):
+        tail = (b'2 decode_calls_ms 0 0\n2 display_dropped_suppressed 0 0\n'
+                b'2 system_busy_ms_ram_free 1 10\n2 ram_total_va_free 20 10\n')
+        report = summarize(b'90 perf_ms_frames 5000 8\n' + tail +
+                           b'2 perf_ms_frames 5000 3\n' + tail)
+        self.assertEqual(report['incomplete_samples'], 1)
+        self.assertEqual(report['frames_presented'], 3)
+        self.assertEqual(report['pictures_in_samples_without_decode_calls'], 3)
+        self.assertIsNone(report['decode_ms_per_call'])
+
     def test_samples_pair_by_event_order_across_ticks(self):
         report = summarize(b'10 perf_ms_frames 5000 25\n11 decode_calls_ms 50 400\n'
                            b'11 display_dropped_suppressed 1 3\n'

@@ -22,6 +22,7 @@ def summarize(blob):
     previous_tick = None
     samples = elapsed = frames = calls = decode_ms = dropped = suppressed = busy = cpu_ms = 0
     min_ram = min_va = None
+    pictures_without_calls = 0
 
     for line in blob.splitlines(keepends=True):
         # The guest emits LF-terminated records. A torn final write can still
@@ -39,6 +40,10 @@ def summarize(blob):
         event = match[2].decode('ascii')
         if previous_tick is not None and tick < previous_tick:
             resets += 1
+            # Avoid joining half a sample to another boot or a wrapped clock.
+            if batch:
+                incomplete += 1
+                batch.clear()
         previous_tick = tick
         events[event] += 1
         if event.startswith(('usb_', 'route_', 'dsp_')) or event in ('aa_audio_focus', 'projection_exit'):
@@ -57,6 +62,9 @@ def summarize(blob):
         samples += 1
         elapsed += duration
         frames += pictures
+        # RC5 GDI workers do not share the owner-side decoder probes.
+        if not decodes:
+            pictures_without_calls += pictures
         calls += decodes
         decode_ms += cost
         dropped += lost
@@ -72,6 +80,7 @@ def summarize(blob):
             'guest_tick_decreases': resets, 'complete_samples': samples,
             'elapsed_guest_ms': elapsed, 'frames_presented': frames,
             'fps': round(frames * 1000 / elapsed, 3) if elapsed else None,
+            'pictures_in_samples_without_decode_calls': pictures_without_calls,
             'decode_calls': calls, 'decode_ms_per_call': round(decode_ms / calls, 3) if calls else None,
             'render_dropped': dropped, 'render_suppressed': suppressed,
             'system_cpu_busy_percent': round(busy * 100 / cpu_ms, 2) if cpu_ms else None,
