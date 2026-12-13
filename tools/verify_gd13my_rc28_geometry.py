@@ -120,6 +120,8 @@ def check_ranges(ranges, partitions, phase):
     counts = [0, 0, 0]
     previous = DISK_START_LBA
     for low, high in ranges:
+        if type(low) is not int or type(high) is not int:
+            raise ValueError('Write LBA must be an integer')
         if low <= previous or low > high:
             raise ValueError('Overlapping or reversed write ranges')
         previous = high
@@ -136,7 +138,7 @@ def check_ranges(ranges, partitions, phase):
 
 
 def replay(folder, ranges, metadata):
-    """Consume every journal record but retain only FAT and the first root block."""
+    """Replay the checked journal into a buffer beginning at the control’s first FAT."""
     digest = sha256()
     with (folder / 'writes.bin').open('rb') as stream:
         for low, high in ranges:
@@ -170,6 +172,59 @@ def layout(metadata):
     return {'fat_sha256': sha256(fat).hexdigest(), 'application_directory_clusters': chain}
 
 
+def validate_stage(report, serial, parts, stage, seeds):
+    """Validate one no-format stage, independently of the aggregate evidence seal."""
+    if stage not in STAGES:
+        raise ValueError(f'Unexpected OEM stage {stage}')
+    ranges = report['overlay_lba_ranges']
+    counts = check_ranges(ranges, parts, stage)
+    measured = [dict(p, overlay_sectors=counts[p['index']]) for p in parts]
+    media = report['media']
+    writes = media['write_outcomes']
+    if (measured != report['internal_partitions'] or report['rom_sha256'] != ROM_SHA
+            or report['stop'] != 'guest_stopped' or report['update_seed_sectors'] != seeds
+            or report['settings_seed_sectors'] or report['recovery_seed_sectors']
+            or report['write_scope'] != 'volatile' or not report['compact_diska'] or not report['stock_launcher']
+            or report['virtual_recovery_input'] or media['disk_start_lba'] != DISK_START_LBA
+            or media['changed_sectors'] != sum(counts) or report['disk_write_errors']
+            or len(serial) != report['serial_capture']['retained_bytes']
+            or report['serial_capture']['truncated_bytes'] < 0
+            or len(serial) + report['serial_capture']['truncated_bytes'] != report['serial_capture']['total_bytes']
+            or b'[DoDiskWrite] Disk write error' in serial or b'[DoDiskWrite] Write failed!' in serial
+            or not writes.get('completed')
+            or writes != {'started': writes['completed'], 'completed': writes['completed']}):
+        raise ValueError(f'Unexpected storage, writes or predecessor counts for {stage}')
+    if stage.startswith('cold-'):
+        if (report['usb_storage'] is not None or not report['stock_menu'].get('menu_rendered')
+                or report.get('native_installer')):
+            raise ValueError(f'Incomplete USB-less boot for {stage}')
+        return counts
+    apply = stage.endswith('apply')
+    staged = report['staged_usb']
+    expected = {'files_verified': 44, 'cluster_bytes': 32768, 'partition_start_lba': 2048,
+                'partition_count': 1, 'fat_copies': 2}
+    if (not counts[0] or not report['usb_storage'] or not report['requested_stage_passed']
+            or any(staged.get(key) != value for key, value in expected.items())
+            or not installer_stage_passed('applied' if apply else 'prepared', report)):
+        raise ValueError(f'Incomplete OEM stage or wrong staged USB profile at {stage}')
+    trace = report['native_installer']
+    if {'app_force_format_call', 'app_normal_format_enabled', 'app_format_helper'} & trace.keys():
+        raise ValueError(f'Unexpected partition/format branch at {stage}')
+    if apply:
+        required = ('manifest_crc_parent', 'apply_after_marker', 'app_header_md5_ok',
+                    'app_normal_format_test', 'app_member_dispatch', 'marker_delete_return',
+                    'apply_completion_status', 'apply_common_return_one')
+    else:
+        if not report['ui_commands'] or 'app_member_dispatch' in trace:
+            raise ValueError('Missing OEM preparation evidence or unexpected APP apply')
+        required = ('manifest_crc_parent', 'files_verified', 'prepare_after_checks',
+                    'handoff_first_return', 'handoff_second_return')
+    if not set(required) <= trace.keys() or any(
+            trace[a]['ticks'] > trace[b]['ticks'] for a, b in zip(required, required[1:])):
+        raise ValueError(f'Incomplete or unordered installer checkpoints at {stage}')
+    return counts
+
+
 def verify(control, run):
     with control.open('rb') as src:
         if file_digest(src, 'sha256').hexdigest() != CONTROL:
@@ -187,34 +242,15 @@ def verify(control, run):
         evidence.update(sha256(data).digest())
         report = json.loads(data)
         ranges = report['overlay_lba_ranges']
-        counts = check_ranges(ranges, parts, stage)
-        measured = [dict(p, overlay_sectors=counts[p['index']]) for p in parts]
-        writes = report['media']['write_outcomes']
-        if (measured != report['internal_partitions'] or report['rom_sha256'] != ROM_SHA
-                or report['stop'] != 'guest_stopped' or report['update_seed_sectors'] != seeds
-                or report['disk_write_errors'] or not writes.get('completed')
-                or writes != {'started': writes['completed'], 'completed': writes['completed']}):
-            raise ValueError(f'Unexpected ROM, writes or predecessor counts for {stage}')
         serial = (folder / 'oem.serial.log').read_bytes()
         evidence.update(sha256(serial).digest())
+        counts = validate_stage(report, serial, parts, stage, seeds)
         row = {'partition_sectors_written': counts,
                'open_partition_failures': serial.count(b'OpenPartition fail!!! (err:2)'),
                'serial_bytes_truncated': report['serial_capture']['truncated_bytes']}
         if stage.startswith('cold-'):
-            if report['usb_storage'] is not None or 'menu_rendered' not in report['stock_menu']:
-                raise ValueError(f'Incomplete USB-less boot for {stage}')
             row['scope'] = 'Reported ranges only. Cold settings writes not carried forward.'
         else:
-            apply = stage.endswith('apply')
-            if not installer_stage_passed('applied' if apply else 'prepared', report):
-                raise ValueError(f'Incomplete stage {stage}')
-            trace = report['native_installer']
-            if apply:
-                if ('app_normal_format_test' not in trace or
-                        {'app_force_format_call', 'app_normal_format_enabled', 'app_format_helper'} & trace.keys()):
-                    raise ValueError('Unexpected partition/format branch')
-            elif 'files_verified' not in trace or not report['ui_commands']:
-                raise ValueError('Missing OEM preparation evidence')
             row['journal_sha256'] = replay(folder, ranges, metadata)
             evidence.update(bytes.fromhex(row['journal_sha256']))
             row.update(layout(metadata))
