@@ -48,6 +48,12 @@ def trial(args, rest):
             raise ValueError('Unexpected trial image')
     if args.journal.exists() and not args.previous:
         raise FileExistsError(args.journal)
+    # A factory S selection is a no-op and cannot prove a persisted byte.
+    # Require an actual change before the cold-read check.
+    if not args.previous and args.mode == 'S':
+        raise ValueError('Save a non-default mode before testing a change back to S')
+    if args.previous and not args.journal.is_file():
+        raise ValueError('The previous mode needs its saved DiskA3 journal')
     if args.check and args.previous != args.mode:
         raise ValueError('Cold read requires the previously saved mode')
     state = {}
@@ -173,7 +179,6 @@ def trial(args, rest):
             verify_sessions(previous, log, args.mode)
             if not self.manual_reopened:
                 raise RuntimeError('Settings and projection sequence incomplete')
-            pending = args.journal.with_name(args.journal.name + '.next')
             with pending.open('xb') as dest:
                 dest.write(hashlib.sha256(data).digest() + data)
             return report
@@ -188,12 +193,16 @@ def trial(args, rest):
     phone.TemporaryDirectory = stage
     phone.bench_settings = disk_settings
     sys.argv = [sys.argv[0], *rest]
-    try:
-        phone.main()
-    except SystemExit as exc:
-        if exc.code == 0:
-            args.journal.with_name(args.journal.name + '.next').replace(args.journal)
-        raise
+    # run_window returns before the AV and detach assertions. Keep this
+    # attempt private until every check passes, even on interrupted retries.
+    with tempfile.TemporaryDirectory(dir=args.journal.parent) as staging:
+        pending = Path(staging) / 'mode.next'
+        try:
+            phone.main()
+        except SystemExit as exc:
+            if exc.code == 0:
+                pending.replace(args.journal)
+            raise
 
 
 if __name__ == '__main__':

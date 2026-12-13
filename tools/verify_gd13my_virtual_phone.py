@@ -413,9 +413,9 @@ class StreamingPhone(VirtualPhone):
     def video_ack(self):
         if self.in_flight is None:
             raise ProtocolError('Received an ACK without a pending video frame')
-        start, ticks, size, keyframe = self.in_flight
+        start, ticks, size, keyframe, digest = self.in_flight
         self.timing.append({'ack_ms': round(1000 * (monotonic() - start), 3), 'guest_ticks': self.clock() - ticks,
-                            'bytes': size, 'keyframe': keyframe})
+                            'bytes': size, 'keyframe': keyframe, 'h264_sha256': digest})
         self.in_flight = None
         self.acks += 1
 
@@ -445,7 +445,10 @@ class StreamingPhone(VirtualPhone):
             self.sent += 1
             if self.feedback and self.feedback_frame is None:
                 self.feedback_frame = self.sent
-            self.in_flight = monotonic(), ticks, len(data), any(packet.is_keyframe for packet in packets)
+            # Feedback and reverse can alter the encoder input at different frame
+            # numbers. Compare only byte-identical access units across test modes.
+            digest = sha256(data).hexdigest()
+            self.in_flight = monotonic(), ticks, len(data), any(packet.is_keyframe for packet in packets), digest
             self.next_tick = ticks + GUEST_TICKS_PER_SECOND // self.fps
             self.send(0, struct.pack('>Q', ticks * 1_000_000 // GUEST_TICKS_PER_SECOND) + data,
                       channel=VIDEO_CHANNEL, fragment_size=1200)
@@ -1221,6 +1224,33 @@ class NativeIntegrationRun(NativeMenuVideoRun):
                 return False
         return index == len(gestures)
 
+    def wake_from_idle(self, *args):
+        super().wake_from_idle(*args)
+        if self.idle_blocked:
+            # Observe only. Probing irq_pending() would advance the timer.
+            controller = self.irq_controller
+            t = controller.sources[37]
+            self.log_milestone('blocked-idle', counter=t.counter(), previous=t.previous,
+                               match=t.read(0x38, 4), control=t.read(0x24, 4),
+                               enabled=t.read(0x1c, 4), status=t.read(0x18, 4),
+                               routed=controller.routes_irq(37), irq=controller.active)
+
+    def probe_camera_return(self, phone, ticks, pixels):
+        if phone.acks != getattr(self, '_last_return_probe', None):
+            self._last_return_probe = phone.acks
+            self.log_milestone('camera-return-probe', acks=phone.acks, sent=phone.sent,
+                               focus=phone.focus, pixels=pixels, overlay=self.display.uyvy,
+                               active=str(self.display.active))
+        if ticks - self.camera_resumed_tick >= 12 * GUEST_TICKS_PER_SECOND:
+            self.capture_evidence(f'failed-camera-return-{len(self.completed) + 1}')
+            self.camera_error = 'Focus recovered but the LCD did not show a new projection frame'
+            self.closing.set()
+        else:
+            # 12 ACKs can arrive in less than three guest seconds, even
+            # while GDI has no clip region. Keep one frame available
+            # throughout the existing time limit, preserving ACK pacing.
+            phone.frames = max(phone.frames, phone.sent + 1)
+
     def capture_evidence(self, suffix):
         _, image = self.display.capture(self.cpu.mem_read, self.contains_ram)
         if image:
@@ -1491,11 +1521,7 @@ class NativeIntegrationRun(NativeMenuVideoRun):
             self.log_milestone('camera-projection-visible', acks=phone.acks)
         if (camera_cycle and self.stage == 'drain' and self.camera_resumed_tick is not None and
                 self.camera_projection_tick is None and not self.reverse_held_on_detach):
-            if ticks - self.camera_resumed_tick >= 12 * GUEST_TICKS_PER_SECOND:
-                self.camera_error = 'Focus recovered but the LCD did not show a new projection frame'
-                self.closing.set()
-            elif phone.sent < self.camera_return_acks + 12:
-                phone.frames = max(phone.frames, phone.sent + 1)
+            self.probe_camera_return(phone, ticks, pixels)
             return
         if self.soak_seconds and self.stage == 'drain' and not self.reverse_held_on_detach:
             deadline = self.soak_started + self.soak_seconds * (len(self.completed) + 1) / self.cycles

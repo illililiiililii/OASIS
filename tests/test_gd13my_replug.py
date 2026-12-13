@@ -26,6 +26,54 @@ def touch(action, x, y, stamp):
     return dict(action=action, x=x, y=y, timestamp_us=stamp)
 
 
+class ModeJournalTests(unittest.TestCase):
+    def test_failed_detach_does_not_replace_or_block_next_attempt(self):
+        import verify_gd13my_mode_boot as modes
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image, journal, stale = root / 'trial.img', root / 'settings', root / 'settings.next'
+            image.write_bytes(b'fixture')
+            stale.write_bytes(b'old attempt')
+            journal.write_bytes(b'known good')
+            args = SimpleNamespace(image_sha=sha256(image.read_bytes()).hexdigest(),
+                                   journal=journal, previous='X', mode='N', check=False)
+            rest = ['--output', tmp, '--image', str(image)]
+
+            def simulated_run():
+                current, = [p for p in root.iterdir() if p.is_dir()]
+                (current / 'mode.next').write_bytes(b'current attempt')
+                raise SystemExit(code)
+
+            for code in (1, 0):
+                with patch.object(modes.phone, 'main', simulated_run), patch.object(sys, 'argv', ['trial']), \
+                        patch.multiple(modes.phone, NativeIntegrationRun=NativeIntegrationRun,
+                                       TemporaryDirectory=TemporaryDirectory, bench_settings=bench_settings):
+                    with self.assertRaises(SystemExit) as stopped:
+                        modes.trial(args, rest)
+                    self.assertEqual(stopped.exception.code, code)
+                self.assertEqual(journal.read_bytes(), b'known good' if code else b'current attempt')
+                self.assertEqual(stale.read_bytes(), b'old attempt')
+                self.assertFalse(any(p.is_dir() for p in root.iterdir()))
+
+
+class CameraReturnTests(unittest.TestCase):
+    def test_ack_burst_does_not_starve_the_lcd_before_the_deadline(self):
+        run = SimpleNamespace(camera_resumed_tick=100, camera_return_acks=24,
+                              display=SimpleNamespace(uyvy=[], active=None), completed=[],
+                              log_milestone=Mock(), capture_evidence=Mock(), closing=Event())
+        phone = SimpleNamespace(sent=37, acks=37, frames=37, focus=1)
+        check = NativeIntegrationRun.probe_camera_return
+        for seconds in (3, 4, 11):
+            check(run, phone, 100 + seconds * GUEST_TICKS_PER_SECOND, [[0, 0, 0]] * 3)
+            self.assertEqual(phone.frames, 38)
+            self.assertFalse(run.closing.is_set())
+        check(run, phone, 100 + 12 * GUEST_TICKS_PER_SECOND, None)
+        self.assertTrue(run.closing.is_set())
+        self.assertIn('LCD', run.camera_error)
+        run.capture_evidence.assert_called_once()
+
+
 class PhoneStagingTests(unittest.TestCase):
     def test_clear_prior_der_and_pem_only_in_staging_directory(self):
         with TemporaryDirectory() as tmp:
