@@ -47,3 +47,13 @@ $a='C:/Users/Admin/astra27'
 2. 가상 강제 진입 시 위 두 저널의 MBR 첫 항목은 시작 1, 길이 524287 → 524286이었다. 순정 강제 경로는 일반 복원의 format 설정 검사 전에 포맷 분기로 진입한다. [파티션 계산 조사](GD13MY_GEOMETRY_AUDIT.md)와 일치한다. 보정값이나 드라이버 패치를 적용하지 않는다. 실제 저장소 프로필·MBR·BPB·속성과 승인된 서비스 입력이 확인될 때까지 강제 진입을 배포하지 않는다.
 3. AVNRecovery.exe의 정적 수입은 COREDLL.dll, install.exe는 COREDLL.dll과 FATUTIL.dll이다. Shared DLL을 정적으로 수입하지 않는다는 사실만으로 동적 의존성이나 실기 진입을 보장할 수 없다. 현재 ce_recovery_reader.c는 DiskA의 Model.bin을 검사한다. 이 파일도 소실되면 본체를 식별할 독립 근거가 없다. 수동 매체 목록 검사는 일치해도 종료값 10으로 보류한다.
 4. WinCE 검사기는 검사 중 열린 파일들을 종료 시 닫는다. 그 뒤 순정 설치기의 재열기와 매체 교체를 통제할 수 없다. PC CheckedImage의 64KiB 단위 재검사는 같은 객체를 통해 읽는 동안만 적용된다. 순정 설치기의 소비 시점까지 동일 매체를 보장할 수단, APP 밖의 승인된 실행점, 실제 UI 응답과 일시 지연을 구분하는 판정 및 전원 차단 후 재시도 억제가 모두 확인되기 전까지 무인 복구를 활성화하지 않는다.
+
+## APP 119개 전체 누락 추가 실험
+
+2026-12-13 KST. `tools/build_gd13my_empty_control.py`로 과거 followup/missing.img의 해시를 고정했다. 새 폴더의 별도 FAT32 사본에 부트 정보와 두 FAT의 예약·루트 엔트리만 유지하고 실제 빈 루트와 두 사본을 확인했다. SHA-256 `5ad63aef8d7df29cd2cad1c02687894db471437f40e8430089895edd7052423d`. Model.bin, Shared, Application, INSTALL.A가 전부 없고 선행 복구 저널은 0섹터다.
+
+로컬 `C:/Users/Admin/astra27/rc3/empty`의 recovery.json, audit.json, boot.json을 대조했다. PC의 --recovery-preflight로 고정 이미지 `d23bfd6ff3976f6f53b0d834764beef3ea54919520899374866d5d3f0a79e60c`의 56개 파일, 공식 119개를 확인했다. verify_gd13my_fat16_profile.py의 가상 강제 입력 및 시험용 FormatFatVersion=16을 사용했다. 순정 모델·MICOM 검사, CRC, 헤더 MD5와 강제 포맷 분기를 거쳐 전체 적용이 완료됐다. 저널 `c38d7bcb6d1d527b60b63cb6081f17146104741d8d2ca427d3bed77de716f682`은 322928섹터다. audit_gd13my_fat16_recovery.py에서 두 FAT 일치, 양쪽에서 119개 일치, 소유 클러스터 20235개, 마커 제거와 로더 경로를 확인했다. 그 저널로 USB 없는 콜드 부팅을 수행해 순정 메뉴까지 확인했다. 이때 DiskA 0, 지도 0, DiskA3 1335섹터를 기록했다.
+
+**강제 경로는 P0**. TFAT16 재생성으로 첫 파티션 시작 LBA 1, 길이 524287이 됐다. MBR과 moviDisk의 첫 검사 구간 4098~4113 전부에 0이 아닌 데이터가 남았다. ASR IAMH 파일의 클러스터 238, 239와 겹쳤다. 나머지 두 검사 구간은 저널에서 발견되지 않았다. [기존 조사](GD13MY_ASTRA_DISK.md)와 일치한다. 최종 저널로 물리 기기의 보호 속성, 요청 단위나 쓰기 성공을 보장할 수 없다.
+
+순정 강제 실행은 이 PC 구성에서 DiskA 파일 없이 가능했다. 가상 입력 및 시험용 프로필 설정이 필요했다. 네이티브 검사기가 직접 선행한 자동 복구가 아니다. PC 독립 복구 성공과 본체의 안전한 독립 진입은 별도다. APP 밖에 승인된 실행점과 본체 식별 근거를 확보하지 못했으므로 자동 복구와 비상 매체 배포를 보류한다.
