@@ -15,6 +15,14 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_three_source_pcm_render(self):
+        self.run_arm('ce_pcm_mix.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_busy_pcm_credit_after_wave_retry(self):
+        self.run_arm('ce_audio_preemption.c', '-DI30_PCM_CREDIT_TRIAL')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_native_pcm_and_focus_after_stock_preemption(self):
         self.run_arm('ce_audio_preemption.c')
 
@@ -70,6 +78,8 @@ class AudioPreemption(unittest.TestCase):
             cpu.reg_write(UC_ARM_REG_LR, 0xfe000)
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
+            if source == 'ce_pcm_mix.c':
+                limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)

@@ -112,6 +112,14 @@ typedef struct Projection {
     I30Playback *audio_output;
     unsigned audio_used;
     uint8_t *audio_block;
+#ifdef I30_PCM_CREDIT_TRIAL
+#ifndef I30_VIRTUAL_LCD_BENCH
+#error PCM credit experiment requires isolated playback
+#endif
+    uint8_t *held_pcm;
+    unsigned held_size, held_offset;
+    uint32_t held_since;
+#endif
 #if I30_AA_DIAGNOSTICS
     int first_audio_queued;
 #endif
@@ -856,6 +864,12 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
 static int release_audio_output(Projection *video)
 {
     video->audio_used = 0;
+#ifdef I30_PCM_CREDIT_TRIAL
+    if (video->held_pcm) {
+        LocalFree(video->held_pcm);
+        video->held_pcm = 0;
+    }
+#endif
     if (video->audio_block) {
         LocalFree(video->audio_block);
         video->audio_block = 0;
@@ -877,9 +891,26 @@ static void release_audio(Projection *video)
     release_audio_output(video);
 }
 
+#ifdef I30_PCM_CREDIT_TRIAL
+static int audio_credit(Projection *video);
+/* On loss, return the one consumed credit only after dropping the retained
+ * bytes. STOP/CLOSE invalidate the stream and must never ACK a new session. */
+static int revoke_audio_credit(Projection *video)
+{
+    int pending = video->held_pcm != 0 && video->audio_state == STREAMING;
+    release_audio(video);
+    return !pending || audio_credit(video);
+}
+#endif
+
 static int lose_audio_focus(Projection *video)
 {
+#ifdef I30_PCM_CREDIT_TRIAL
+    if (!revoke_audio_credit(video))
+        return 0;
+#else
     release_audio(video);
+#endif
     const uint8_t loss[] = {0, 19, 8, 3, 16, 1};
     return video->wire->send(video->wire->context, 0, 0, loss, sizeof(loss));
 }
@@ -904,12 +935,61 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         /* STOP can retain focus but return the device. Recheck the lease. */
         video->audio_focused = video->audio_output != NULL;
     } else {
+#ifdef I30_PCM_CREDIT_TRIAL
+        if (!revoke_audio_credit(video))
+            return 0;
+#else
         release_audio(video);
+#endif
     }
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
     return video->wire->send(video->wire->context, 0, 0, reply, sizeof(reply));
 }
+
+#ifdef I30_PCM_CREDIT_TRIAL
+static int audio_credit(Projection *video)
+{
+    uint8_t ack[10] = {0x80, 4, 8};
+    uint8_t *end = put_varint(ack + 3, video->audio_session);
+    *end++ = 16;
+    *end++ = 1;
+    return video->wire->send(video->wire->context, I30_PROJECTION_AUDIO_CHANNEL, 0, ack, (unsigned)(end - ack));
+}
+
+/* One busy slot plus the remainder of the current TLS audio message. Do not
+ * spin on WaveOut, retain borrowed TLS memory or grant an extra credit. */
+static int pump_audio_credit(Projection *video)
+{
+    if (!video->held_pcm)
+        return 1;
+    if (GetTickCount() - video->held_since >= 250U ||
+        !video->audio_focused || !video->audio_output || i30_projection_surface() != video->window)
+        return lose_audio_focus(video);
+    MMRESULT rc = i30_playback_write(video->audio_output, video->held_pcm + video->held_offset,
+                                     I30_PLAYBACK_BYTES);
+    if (rc == WAVERR_STILLPLAYING)
+        return 1;
+    if (rc != MMSYSERR_NOERROR)
+        return lose_audio_focus(video);
+    I30_FIELD_COUNT(video->diag, pcm_queued, I30_PLAYBACK_BYTES);
+    video->held_offset += I30_PLAYBACK_BYTES;
+    unsigned remaining = video->held_size - video->held_offset;
+    if (remaining >= I30_PLAYBACK_BYTES)
+        return 1;
+    if (remaining) {
+        if (!video->audio_block)
+            video->audio_block = LocalAlloc(0, I30_PLAYBACK_BYTES);
+        if (!video->audio_block)
+            return lose_audio_focus(video);
+        memcpy(video->audio_block, video->held_pcm + video->held_offset, remaining);
+        video->audio_used = remaining;
+    }
+    LocalFree(video->held_pcm);
+    video->held_pcm = 0;
+    return audio_credit(video);
+}
+#endif
 
 static int audio_message(Projection *video, unsigned flags, unsigned code,
                          const uint8_t *message, unsigned length)
@@ -936,6 +1016,10 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     if (code == DATA) {
         if (video->audio_state != STREAMING || length <= 10U || (length - 10U) % 4U)
             return 0;
+#ifdef I30_PCM_CREDIT_TRIAL
+        if (video->held_pcm || length > 0x4000U)
+            return 0;
+#endif
         I30_FIELD_COUNT(video->diag, pcm_received, length - 10U);
         unsigned offset = 10U;
         while (video->audio_focused && offset < length) {
@@ -976,6 +1060,19 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             video->audio_used = 0;
             I30_FIELD_COUNT(video->diag, pcm_queued, result == MMSYSERR_NOERROR ? I30_PLAYBACK_BYTES : 0U);
             I30_FIELD_COUNT(video->diag, pcm_busy, result == WAVERR_STILLPLAYING);
+#ifdef I30_PCM_CREDIT_TRIAL
+            if (result == WAVERR_STILLPLAYING) {
+                video->held_pcm = LocalAlloc(0, 0x4000U + I30_PLAYBACK_BYTES);
+                if (!video->held_pcm)
+                    return lose_audio_focus(video);
+                memcpy(video->held_pcm, pcm, I30_PLAYBACK_BYTES);
+                memcpy(video->held_pcm + I30_PLAYBACK_BYTES, message + offset, length - offset);
+                video->held_size = I30_PLAYBACK_BYTES + length - offset;
+                video->held_offset = 0;
+                video->held_since = GetTickCount();
+                return 1;
+            }
+#endif
 #if I30_AA_DIAGNOSTICS
             if (result == MMSYSERR_NOERROR && !video->first_audio_queued) {
                 video->first_audio_queued = 1;
@@ -1215,6 +1312,10 @@ static int poll_projection(void *context)
 #ifdef I30_CE_WAVE_NATIVE
     if (!yield_preempted_audio(video))
         return 0;
+#ifdef I30_PCM_CREDIT_TRIAL
+    if (!pump_audio_credit(video))
+        return 0;
+#endif
 #endif
 #ifdef I30_PROJECTION_NIGHT_SENSOR
     if (video->sensor_subscribed && !sample_night_mode(video, 0))

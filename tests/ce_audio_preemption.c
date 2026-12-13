@@ -26,7 +26,8 @@ static unsigned mic_frames, mic_reads, mic_closes;
 static int empty_read;
 static I30Capture capture;
 static unsigned mic_responses, mic_last_ok;
-uint32_t GetTickCount(void) { return 500; }
+static uint32_t now = 500;
+uint32_t GetTickCount(void) { return now; }
 int32_t SendMessageTimeout(CE_HANDLE window, unsigned message, uint32_t request, int32_t data,
                            unsigned flags, unsigned timeout, uint32_t *result)
 {
@@ -64,8 +65,10 @@ static Projection session;
 static const BYTE *last_pcm;
 static unsigned pcm_head, pcm_tail;
 static uint8_t scratch[I30_PLAYBACK_BYTES];
+static unsigned busy_writes;
+static uint8_t held[0x4000 + I30_PLAYBACK_BYTES];
 
-void *LocalAlloc(uint32_t flags, uint32_t bytes) { (void)flags; return bytes == sizeof(scratch) ? scratch : 0; }
+void *LocalAlloc(uint32_t flags, uint32_t bytes) { (void)flags; return bytes == sizeof(scratch) ? scratch : bytes == sizeof(held) ? held : 0; }
 void *LocalFree(void *buffer) { (void)buffer; return 0; }
 
 void OutputDebugStringW(const CE_WCHAR *text) { (void)text; }
@@ -93,6 +96,10 @@ MMRESULT i30_playback_release(I30Playback *out)
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
     (void)out;
+    if (busy_writes) {
+        --busy_writes;
+        return WAVERR_STILLPLAYING;
+    }
     last_pcm = pcm;
     pcm_head = pcm[0];
     pcm_tail = pcm[size - 1];
@@ -472,5 +479,51 @@ int exercise(void)
         return 53;
     preempt_read = 0;
     empty_read = 0;
+#ifdef I30_PCM_CREDIT_TRIAL
+    static uint8_t pair[10 + 2 * I30_PLAYBACK_BYTES];
+    static Projection burst;
+    burst.wire = &channel;
+    burst.window = (CE_HANDLE)1;
+    burst.audio_state = STREAMING;
+    burst.playback = burst.usb_audio = 1;
+    unsigned old_acks = acks, old_writes = writes;
+    deny_acquire = 0;
+    if (!audio_focus(&burst, focus, sizeof(focus)) || !burst.audio_focused)
+        return 60;
+    pair[10] = 32;
+    pair[10 + I30_PLAYBACK_BYTES] = 71;
+    busy_writes = 2;
+    if (!audio_message(&burst, 0, DATA, pair, sizeof(pair)) || acks != old_acks || writes != old_writes)
+        return 61;
+    pair[10] = pair[10 + I30_PLAYBACK_BYTES] = 0;
+    if (!pump_audio_credit(&burst) || writes != old_writes || acks != old_acks ||
+        !pump_audio_credit(&burst) || writes != old_writes + 1 || pcm_head != 32 || acks != old_acks ||
+        !pump_audio_credit(&burst) || writes != old_writes + 2 || pcm_head != 71 || acks != old_acks + 1)
+        return 62;
+    busy_writes = 1;
+    if (!audio_message(&burst, 0, DATA, pair, sizeof(pair)) || !burst.held_pcm)
+        return 63;
+    burst.window = (CE_HANDLE)2;
+    if (!yield_preempted_audio(&burst) || burst.held_pcm || burst.audio_output ||
+        !pump_audio_credit(&burst) || writes != old_writes + 2)
+        return 64;
+    if (acks != old_acks + 2)
+        return 65;
+    burst.window = (CE_HANDLE)1;
+    now = 0xfffffffeU;
+    busy_writes = 2;
+    if (!audio_focus(&burst, focus, sizeof(focus)) ||
+        !audio_message(&burst, 0, DATA, pair, sizeof(pair)) || !burst.held_pcm)
+        return 66;
+    now += 250;
+    if (!pump_audio_credit(&burst) || burst.audio_focused || burst.held_pcm ||
+        writes != old_writes + 2 || acks != old_acks + 3)
+        return 67;
+    if (!audio_focus(&burst, focus, sizeof(focus)) ||
+        !audio_message(&burst, 0, DATA, pair, sizeof(pair)) || !burst.held_pcm ||
+        !audio_message(&burst, 0, STOP, stop, sizeof(stop)) || burst.held_pcm ||
+        acks != old_acks + 3)
+        return 68;
+#endif
     return 0;
 }
