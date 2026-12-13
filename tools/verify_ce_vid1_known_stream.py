@@ -25,6 +25,16 @@ class Snapshot(Probe):
         return 1
 
 
+class NoSnapshot(Snapshot):
+    denied = False
+
+    def HeapAlloc(self, heap, flags, size, *args):
+        if size == WIDTH * HEIGHT * 2 and not self.denied:
+            self.denied = True
+            return 0
+        return super().HeapAlloc(heap, flags, size, *args)
+
+
 class OldSession(Snapshot):
     def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
         result = super().DeviceIoControl(handle, command, request, size, output, out_size, actual)
@@ -69,6 +79,13 @@ def verify(build, control=None):
         old.close(handle)
         old.clean()
         print('Control repeated frame 0 after late write')
+    limited = NoSnapshot(build, 'allocation')
+    handle = limited.open_decoder()
+    assert limited.play(handle, packets) == planar
+    limited.close(handle)
+    limited.clean()
+    assert limited.denied and DECODE not in limited.commands()
+    print('Snapshot allocation failure replayed in software before first DECODE')
     late = Snapshot(build, 'late')
     handle = late.open_decoder()
     assert late.play(handle, packets) == packed

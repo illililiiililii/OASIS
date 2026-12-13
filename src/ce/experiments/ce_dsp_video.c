@@ -364,6 +364,10 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
         L"i30 DSP buffers quarantined. Switching to h264bsd.\r\n" :
         L"i30 DSP switching to h264bsd.\r\n");
     video->software_only = 1;
+#ifdef I30_VID1_KNOWN_STREAM
+    free(video->fixture_snapshot);
+    video->fixture_snapshot = 0;
+#endif
     const int replay = video->history_size ?
         software(context, video->history, video->history_size, 0) : 0;
     free(video->history);
