@@ -11,7 +11,30 @@ from verify_ce_vid1_matrix import decoder, fixture, planar_bytes, uyvy_bytes
 from verify_ce_vid1_video import DECODE, OUTPUT
 
 
-class Torn(Probe):
+class Snapshot(Probe):
+    shared = False
+
+    def packed(self, context, geometry, data, *_):
+        from struct import unpack
+        assert context == 1 and (data == OUTPUT) == self.shared
+        assert unpack('<6I', self.cpu.mem_read(geometry, 24)) == (
+            WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT)
+        if self.mode == 'late' and len(self.outputs) == 1:
+            self.cpu.mem_write(OUTPUT, self.outputs[0])
+        self.outputs.append(bytes(self.cpu.mem_read(data, WIDTH * HEIGHT * 2)))
+        return 1
+
+
+class OldSession(Snapshot):
+    def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
+        result = super().DeviceIoControl(handle, command, request, size, output, out_size, actual)
+        if command == DECODE and len(self.outputs) == 4:
+            assert result and self.word(output) == 0
+            self.cpu.mem_write(OUTPUT, self.outputs[3])
+        return result
+
+
+class Torn(Snapshot):
     def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
         fault = command == DECODE and self.decodes == 2
         if fault:
@@ -24,7 +47,7 @@ class Torn(Probe):
         return result
 
 
-def verify(build):
+def verify(build, control=None):
     abi = json.loads((build / 'abi.json').read_bytes())['i30usb.dll']
     if not __debug__ or not abi.get('vid1_known_stream') or abi.get('device_build'):
         raise ValueError('Requires the isolated fixture DLL and assertions')
@@ -36,7 +59,23 @@ def verify(build):
     packed = [uyvy_bytes(f) for f in frames]
     planar = [planar_bytes(f) for f in frames]
     assert len(set(packed)) == len(set(planar)) == len(packets) == 4
-    healthy = Probe(build, 'clean')
+    if control:
+        assert sha256((control / 'i30usb.dll').read_bytes()).hexdigest() == (
+            'bce8915b3a707012dadb8fbc3ae1a25a5f003cab691a6dd4390bf06d5be620cc')
+        old = Snapshot(control, 'late')
+        old.shared = True
+        handle = old.open_decoder()
+        assert old.play(handle, packets) == [packed[0], packed[0], *packed[2:]]
+        old.close(handle)
+        old.clean()
+        print('Control repeated frame 0 after late write')
+    late = Snapshot(build, 'late')
+    handle = late.open_decoder()
+    assert late.play(handle, packets) == packed
+    late.close(handle)
+    late.clean()
+    print('Late mapped write did not change presentation')
+    healthy = Snapshot(build, 'clean')
     for _ in range(2):
         handle = healthy.open_decoder()
         assert healthy.play(handle, packets) == packed
@@ -44,15 +83,21 @@ def verify(build):
         healthy.clean()
     assert healthy.commands() == ONE_SESSION * 2
     print('Two clean sessions, 8 matching UYVY frames')
-    for cls, mode, good in ((Probe, 'stale-second', 1), (Torn, 'old-row', 2)):
+    for cls, mode, good in ((Snapshot, 'stale-second', 1), (Torn, 'old-row', 2),
+                            (OldSession, 'previous-session', 0)):
         probe = cls(build, mode)
+        if cls is OldSession:
+            handle = probe.open_decoder()
+            assert probe.play(handle, packets) == packed
+            probe.close(handle)
+            probe.clean()
         handle = probe.open_decoder()
         actual = probe.play(handle, packets)
         assert actual == packed[:good] + planar[good:]
         probe.close(handle)
         assert probe.claim_open and probe.device_open and probe.buffers and not probe.allocations
         calls = probe.commands()
-        assert calls.count(DECODE) == good + 1
+        assert calls.count(DECODE) == good + 1 + (4 if cls is OldSession else 0)
         handle = probe.open_decoder()
         assert probe.play(handle, packets) == planar
         probe.close(handle)
@@ -64,6 +109,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build', type=Path)
     parser.add_argument('--rom-exports', type=Path, required=True)
+    parser.add_argument('--control', type=Path)
     args = parser.parse_args()
     emulate_ce_usb.FORMAT = args.rom_exports.resolve(strict=True)
-    verify(args.build)
+    verify(args.build, args.control)
