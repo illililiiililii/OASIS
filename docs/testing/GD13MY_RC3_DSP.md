@@ -58,3 +58,7 @@ python -B tools/verify_ce_vid1_driver.py "$rom/videodev.dll"
 python -B tools/verify_ce_vid1_dmb.py $build "$rom/dsp_bridge.dll" "$rom/GDDTDMB.exe" "$rom/ddi.dll.0x1000" --rom-exports ../Tools/phase1-rom.json
 python -B tools/verify_ce_vid1_matrix.py $build --rom-exports ../Tools/phase1-rom.json
 ```
+
+## RC3 surface handoff
+
+Run `tools/verify_ce_rc3_surfaces.py BUILD i30ddraw.dll --rom-exports phase1-rom.json` with the RC3 device build and symbol map. The four 800×480 Baseline packets hash to `bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf` together. The ARM software decoder matched FFmpeg I420. Both scalar and NEON conversions in the provider test produced identical UYVY rows (concatenated SHA-256 `88c9f1ab1cad69075196a5519bcc7913c2c1807970afd8d7b83ea3b3bb8ead27`). Separately the FFmpeg-backed VID1 double supplied packed UYVY with its own chroma resampling. The linked packed copy produced that input unchanged (`10e3f4945a65cef55c01e27bef80b0384a8edbd7136cf890d2fb2bca05592ea5`). All three paths preserved pitch guards, released the COM objects on loss of foreground during unlock and reopened after the safety callback permitted display again. The test connects the stages in Python. It cannot establish DMA coherence, LCD scanout or physical DSP throughput.

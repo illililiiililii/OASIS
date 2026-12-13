@@ -456,7 +456,12 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             if neon_uyvy and target == NAVIGATION_MODULE:
                 report[target]['neon_uyvy'] = True
                 with elf.open('rb') as linked:
-                    pack = ELFFile(linked).get_section_by_name('.symtab').get_symbol_by_name('i30_neon_pack_uyvy')
+                    symbols = ELFFile(linked).get_section_by_name('.symtab')
+                    pack = symbols.get_symbol_by_name('i30_neon_pack_uyvy')
+                    packed = [s for s in symbols.iter_symbols()
+                              if 'copy_packed_uyvy' in s.name and s['st_info']['type'] == 'STT_FUNC']
+                    if len(packed) == 1:
+                        report[target]['packed_uyvy_rva'] = packed[0]['st_value'] - IMAGE_BASE
                     report[target]['neon_uyvy_rva'] = pack[0]['st_value'] - IMAGE_BASE
             if custom_peer_validation:
                 report[target]['custom_peer_validation'] = custom_peer_validation
