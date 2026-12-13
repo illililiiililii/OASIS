@@ -21,6 +21,7 @@ typedef struct I30FieldDiag {
     uint32_t bytes, sample_tick, idle_ms, pictures, decode_ms, decode_calls;
     uint32_t dropped, suppressed;
 #ifdef I30_FIELD_ACCEL_DETAIL
+    uint32_t measure_only;
     I30StageTotals stages;
     uint32_t pcm_received, pcm_queued, pcm_busy, pcm_unfocused, mic_sent, mic_acks;
     uint32_t vid_init_attempts, vid_init_ok, vid_requests, vid_completed, vid_failed;
@@ -31,10 +32,12 @@ typedef struct I30FieldDiag {
 } I30FieldDiag;
 
 #ifdef I30_FIELD_ACCEL_DETAIL
+#define I30_MEASURING(diag) ((diag) && ((diag)->file || (diag)->measure_only))
 #define I30_STAGE_BEGIN(name, diag) const uint32_t name = i30_field_decode_start(diag)
 #define I30_STAGE_END(name, diag, member) I30_FIELD_COUNT(diag, stages.member, GetTickCount() - (name))
-#define I30_FIELD_COUNT(diag, member, value) do { if ((diag) && (diag)->file) (diag)->member += (value); } while (0)
+#define I30_FIELD_COUNT(diag, member, value) do { if (I30_MEASURING(diag)) (diag)->member += (value); } while (0)
 #else
+#define I30_MEASURING(diag) ((diag) && (diag)->file)
 #define I30_STAGE_BEGIN(name, diag) ((void)0)
 #define I30_STAGE_END(name, diag, member) ((void)0)
 #define I30_FIELD_COUNT(diag, member, value) ((void)0)

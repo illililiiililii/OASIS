@@ -79,6 +79,12 @@ typedef struct VideoWorker {
     unsigned payload_offset;
 #endif
     int pending, can_paint, rendered;
+#ifdef I30_FIELD_ACCEL_DETAIL
+    /* No handle or reference to the owner's file. Ready/done transfer
+     * exclusive ownership of these counters with the access unit. */
+    I30FieldDiag counters;
+    uint32_t submitted;
+#endif
 } VideoWorker;
 #endif
 
@@ -111,6 +117,10 @@ typedef struct Projection {
 #ifdef I30_CE_WAVE_NATIVE
     int playback, usb_audio, audio_focused;
     enum VideoState audio_state;
+#ifdef I30_FIELD_ACCEL_DETAIL
+    uint32_t music_wait_tick;
+    unsigned music_wait;
+#endif
     uint32_t audio_session;
     I30Playback *audio_output;
     unsigned audio_used;
@@ -523,6 +533,10 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
     }
     __builtin_memcpy(job->data, data, size);
 #endif
+#ifdef I30_FIELD_ACCEL_DETAIL
+    if (job->counters.measure_only)
+        job->submitted = GetTickCount();
+#endif
     job->size = size;
     job->code = code;
     job->can_paint = can_paint;
@@ -908,8 +922,31 @@ static int release_audio_output(Projection *video)
     return 1;
 }
 
+#ifdef I30_FIELD_ACCEL_DETAIL
+/* A grant, a START and a playable buffer are distinct. Never synthesize
+ * focus or PLAY. Keep the original grant time across repeated requests. */
+static void check_music_start(Projection *video)
+{
+    if (!video->music_wait)
+        return;
+    if (!video->audio_focused || video->audio_state == STREAMING ||
+        i30_projection_surface() != video->window) {
+        video->music_wait = 0;
+        return;
+    }
+    const uint32_t elapsed = GetTickCount() - video->music_wait_tick;
+    if (elapsed >= 1000U) {
+        video->music_wait = 0;
+        FIELD_EVENT(video, "music_wait_start", video->audio_state, elapsed);
+    }
+}
+#endif
+
 static void release_audio(Projection *video)
 {
+#ifdef I30_FIELD_ACCEL_DETAIL
+    video->music_wait = 0;
+#endif
     video->audio_focused = 0;
     release_audio_output(video);
 }
@@ -967,7 +1004,18 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     }
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
+#ifdef I30_FIELD_ACCEL_DETAIL
+    int sent = video->wire->send(video->wire->context, 0, 0, reply, sizeof(reply));
+    if (!sent || reply[3] != 6U || video->audio_state == STREAMING || !video->diag || !video->diag->file) {
+        video->music_wait = 0;
+    } else if (!video->music_wait) {
+        video->music_wait_tick = GetTickCount();
+        video->music_wait = 1;
+    }
+    return sent;
+#else
     return video->wire->send(video->wire->context, 0, 0, reply, sizeof(reply));
+#endif
 }
 
 #ifdef I30_PCM_CREDIT_TRIAL
@@ -1125,11 +1173,20 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         return wire->send(wire->context, channel, 0, config, sizeof(config));
     }
     if (code == START && present == 3 && !(one & 0x80000000U) && !two && video->audio_state == CONFIGURED) {
+#ifdef I30_FIELD_ACCEL_DETAIL
+        FIELD_EVENT(video, "music_start", video->audio_focused, video->music_wait ?
+                    GetTickCount() - video->music_wait_tick : 0xffffffffU);
+        video->music_wait = 0;
+#endif
         video->audio_session = one;
         video->audio_state = STREAMING;
         return 1;
     }
     if (code == STOP) {
+#ifdef I30_FIELD_ACCEL_DETAIL
+        video->music_wait = 0;
+        FIELD_EVENT(video, "music_stop", video->audio_state, video->audio_focused);
+#endif
         if (video->audio_state != STREAMING)
             return 1;
         /* Retain the configured channel while returning the device and its queued PCM. */
@@ -1273,6 +1330,9 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
     }
     if (code != 0x8005U)
         return 0;
+#ifdef I30_FIELD_ACCEL_DETAIL
+    FIELD_EVENT(video, "mic_request", video->mic_state, (uint32_t)present);
+#endif
     int accepted = 1;
     if (!one) {
         stop_microphone(video);
@@ -1303,6 +1363,9 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
         if (accepted) {
             video->mic_input = i30_capture_acquire();
             accepted = video->mic_input != NULL && capture_allowed(video);
+#ifdef I30_FIELD_ACCEL_DETAIL
+            FIELD_EVENT(video, "mic_device", video->mic_input != NULL, accepted);
+#endif
             if (!accepted)
                 stop_microphone(video);
             if (accepted) {
@@ -1335,6 +1398,9 @@ static int poll_projection(void *context)
 #ifdef I30_CE_WAVE_NATIVE
     if (!yield_preempted_audio(video))
         return 0;
+#ifdef I30_FIELD_ACCEL_DETAIL
+    check_music_start(video);
+#endif
 #ifdef I30_PCM_CREDIT_TRIAL
     if (!pump_audio_credit(video))
         return 0;
@@ -1393,7 +1459,7 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #endif
     int can_paint = video->granted_focus != NATIVE && i30_projection_surface() == video->window;
 #ifdef I30_FIELD_ACCEL_DETAIL
-    const uint32_t frame_started = i30_field_decode_start(video->diag);
+    uint32_t frame_started = i30_field_decode_start(video->diag);
 #endif
 #ifdef I30_VIDEO_WORKER
     int rendered;
@@ -1405,6 +1471,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
             return submit_worker(&video->worker, code, message + prefix, length - prefix, can_paint);
 #endif
         /* The owner consumed done. The access unit has not changed session. */
+#ifdef I30_FIELD_ACCEL_DETAIL
+        frame_started = video->worker.submitted;
+#endif
         rendered = video->worker.rendered;
         can_paint = can_paint && video->worker.can_paint &&
                     WaitForSingleObject(video->worker.revoked, 0) == 258U;
@@ -1480,6 +1549,19 @@ static int poll_worker(Projection *video)
         return WaitForSingleObject(job->thread, 0) == 258U;
     if (status != 0)
         return 0;
+#ifdef I30_FIELD_ACCEL_DETAIL
+    if (job->counters.measure_only) {
+        I30FieldDiag *out = video->diag, *in = &job->counters;
+        out->decode_calls += in->decode_calls;
+        out->decode_ms += in->decode_ms;
+        out->stages.bgra_ms += in->stages.bgra_ms;
+        out->stages.gdi_ms += in->stages.gdi_ms;
+        out->software_pictures += in->software_pictures;
+        out->suppressed += in->suppressed;
+        out->dropped += in->dropped;
+        *in = (I30FieldDiag){.measure_only = 1};
+    }
+#endif
     job->pending = 0;
     return paint_packet(video->wire, video, job->code, 0, job->size + (job->code == DATA ? 10U : 2U));
 }
@@ -1539,6 +1621,12 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
 #ifdef I30_VIDEO_WORKER
+#ifdef I30_FIELD_ACCEL_DETAIL
+        if (video->worker.thread && video->diag->file) {
+            video->worker.counters.measure_only = 1;
+            i30_video_measure(video->decoder, &video->worker.counters);
+        }
+#endif
         if (!video->worker.thread && video->diag->file)
 #else
         if (video->diag->file)

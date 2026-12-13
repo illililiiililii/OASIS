@@ -525,5 +525,37 @@ int exercise(void)
         acks != old_acks + 3)
         return 68;
 #endif
+#ifdef I30_FIELD_ACCEL_DETAIL
+    Projection watch = {.diag = &counters, .wire = &channel, .window = (CE_HANDLE)1,
+                        .usb_audio = 1, .playback = 1, .audio_state = CONFIGURED};
+    const uint8_t begin_music[] = {0x80, 1, 8, 3, 16, 0};
+    const uint8_t end_music[] = {0x80, 2};
+    now = 0xffffff00U;
+    if (!audio_focus(&watch, focus, sizeof(focus)) || !watch.music_wait)
+        return 71;
+    now += 999;
+    check_music_start(&watch);
+    if (!watch.music_wait || !audio_focus(&watch, focus, sizeof(focus)))
+        return 72;
+    ++now;
+    unsigned before_gain = gains;
+    check_music_start(&watch);
+    if (watch.music_wait || gains != before_gain)
+        return 73;
+    if (!audio_focus(&watch, focus, sizeof(focus)) || !watch.music_wait ||
+        !audio_message(&watch, 0, START, begin_music, sizeof(begin_music)) || watch.music_wait)
+        return 74;
+    if (!audio_message(&watch, 0, STOP, end_music, sizeof(end_music)) ||
+        !audio_focus(&watch, focus, sizeof(focus)) || !watch.music_wait ||
+        !audio_message(&watch, 0, STOP, end_music, sizeof(end_music)) || watch.music_wait)
+        return 75;
+    if (!audio_focus(&watch, focus, sizeof(focus)) || !watch.music_wait)
+        return 76;
+    watch.window = (CE_HANDLE)2;
+    check_music_start(&watch);
+    if (watch.music_wait)
+        return 77;
+    release_audio(&watch);
+#endif
     return 0;
 }

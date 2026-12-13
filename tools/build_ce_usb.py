@@ -258,8 +258,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                          video_format != 'bgra' or video_decoder != 'h264bsd' or codegen != 'armv4t-os'):
         raise ValueError('Device builds must exclude bench-only options')
     if video_worker and (not runtime_acceleration or settings_only or virtual_lcd_bench or
-                         video_format != 'bgra' or field_accel_detail):
-        raise ValueError('Video worker requires runtime acceleration, native BGRA and no shared timing probes')
+                         video_format != 'bgra'):
+        raise ValueError('Video worker requires runtime acceleration and native BGRA')
     if video_batch_read and not field_accel_detail:
         raise ValueError('Batch reads require field acceleration diagnostics')
     if video_fast_poll and not field_accel_detail:

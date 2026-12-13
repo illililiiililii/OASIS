@@ -178,12 +178,12 @@ void i30_field_sample(I30FieldDiag *diag, uint32_t pictures, int final)
 
 uint32_t i30_field_decode_start(const I30FieldDiag *diag)
 {
-    return diag && diag->file ? GetTickCount() : 0;
+    return I30_MEASURING(diag) ? GetTickCount() : 0;
 }
 
 void i30_field_decode_end(I30FieldDiag *diag, uint32_t start)
 {
-    if (diag && diag->file) {
+    if (I30_MEASURING(diag)) {
         ++diag->decode_calls;
         diag->decode_ms += GetTickCount() - start;
     }
