@@ -66,8 +66,24 @@ void GetLocalTime(CeLocalTime *time);
 #define I30_AA_DIAGNOSTICS 0
 #endif
 
+#ifdef I30_VIDEO_WORKER
+/* One in-flight access unit. The TLS owner writes the packet only while idle.
+ * WinCE events transfer ownership in both directions. The worker never sees
+ * Projection, the receive buffer, diagnostics or any wire callback. */
+typedef struct VideoWorker {
+    CE_HANDLE thread, ready, done, stop, revoked, window;
+    I30Video *decoder;
+    uint8_t *data;
+    unsigned capacity, size, code;
+    int pending, can_paint, rendered;
+} VideoWorker;
+#endif
+
 typedef struct Projection {
     const I30SecureChannel *wire;
+#ifdef I30_VIDEO_WORKER
+    VideoWorker worker;
+#endif
     CE_HANDLE window;
     CE_HANDLE video_stopped;
     I30Video *decoder;
@@ -303,8 +319,15 @@ static void free_ddraw_frame(Projection *video)
 static void stop_microphone(Projection *video);
 #endif
 
+#ifdef I30_VIDEO_WORKER
+static void close_worker(VideoWorker *job);
+#endif
+
 static void reset_video(Projection *video)
 {
+#ifdef I30_VIDEO_WORKER
+    close_worker(&video->worker);
+#endif
 #ifdef I30_CE_DDRAW_OUTPUT
     yield_ddraw(video);
     free_ddraw_frame(video);
@@ -375,6 +398,107 @@ static void end_paint(void *window, CE_HANDLE dc)
     ReleaseDC(window, dc);
 #endif
 }
+
+#ifdef I30_VIDEO_WORKER
+static CE_HANDLE worker_begin(void *context)
+{
+    VideoWorker *job = context;
+    if (WaitForSingleObject(job->revoked, 0) != 258U)
+        return 0;
+    CE_HANDLE dc = begin_paint(job->window);
+    if (dc && WaitForSingleObject(job->revoked, 0) != 258U) {
+        end_paint(job->window, dc);
+        return 0;
+    }
+    return dc;
+}
+
+static void worker_end(void *context, CE_HANDLE dc)
+{
+    VideoWorker *job = context;
+    end_paint(job->window, dc);
+}
+
+static uint32_t video_worker(void *context)
+{
+    VideoWorker *job = context;
+    const I30VideoTarget target = { .context = job, .begin = worker_begin, .end = worker_end };
+    for (;;) {
+        uint32_t status = WaitForSingleObject(job->ready, 250);
+        if (WaitForSingleObject(job->stop, 0) != 258U)
+            return 0;
+        if (status == 258U)
+            continue;
+        if (status != 0)
+            return 1;
+        job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, job->data, job->size);
+        if (!SetEvent(job->done))
+            return 1;
+    }
+}
+
+static void close_worker(VideoWorker *job)
+{
+    if (job->thread) {
+        SetEvent(job->revoked);
+        SetEvent(job->stop);
+        SetEvent(job->ready);
+        /* Never unload the DLL or reuse the decoder under a running thread. */
+        while (WaitForSingleObject(job->thread, 250) != 0)
+            Sleep(1);
+        CloseHandle(job->thread);
+    }
+    if (job->ready) CloseHandle(job->ready);
+    if (job->done) CloseHandle(job->done);
+    if (job->stop) CloseHandle(job->stop);
+    if (job->revoked) CloseHandle(job->revoked);
+    if (job->data) LocalFree(job->data);
+    *job = (VideoWorker){0};
+}
+
+static void start_worker(Projection *video)
+{
+    if (video->acceleration != I30_ACCEL_SOFTWARE)
+        return;
+    /* Resolve the process-wide lazy event before two threads query visibility. */
+    (void)automatic_render_pending();
+    VideoWorker *job = &video->worker;
+    job->window = video->window;
+    job->decoder = video->decoder;
+    job->ready = CreateEventW(0, 0, 0, 0);
+    job->done = CreateEventW(0, 0, 0, 0);
+    job->stop = CreateEventW(0, 1, 0, 0);
+    job->revoked = CreateEventW(0, 1, 0, 0);
+    if (job->ready && job->done && job->stop && job->revoked)
+        job->thread = CreateThread(0, 0, video_worker, job, 0, 0);
+    if (!job->thread) {
+        close_worker(job);
+        OutputDebugStringW(L"i30 video worker unavailable, using synchronous GDI.\r\n");
+    } else {
+        OutputDebugStringW(L"i30 experimental one-slot GDI video worker started.\r\n");
+    }
+}
+
+static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigned size, int can_paint)
+{
+    if (job->pending || size > I30_VIDEO_INPUT_LIMIT || !EventModify(job->revoked, 2U))
+        return 0;
+    if (size > job->capacity) {
+        if (job->data)
+            LocalFree(job->data);
+        job->capacity = (size + 65535U) & ~65535U;
+        job->data = LocalAlloc(0, job->capacity);
+        if (!job->data)
+            return 0;
+    }
+    __builtin_memcpy(job->data, data, size);
+    job->size = size;
+    job->code = code;
+    job->can_paint = can_paint;
+    job->pending = 1;
+    return SetEvent(job->ready);
+}
+#endif
 
 #ifdef I30_CE_DDRAW_OUTPUT
 static CE_HANDLE begin_ddraw_fallback(void *context)
@@ -469,6 +593,10 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     unsigned focus = i30_projection_surface() == video->window ? video->requested_focus : NATIVE;
     if (unsolicited && focus == video->granted_focus)
         return 1;
+#ifdef I30_VIDEO_WORKER
+    if (focus == NATIVE && video->worker.pending && !SetEvent(video->worker.revoked))
+        return 0;
+#endif
     const uint8_t reply[] = {0x80, 8, 8, (uint8_t)focus, 16, (uint8_t)unsolicited};
     /* The owner hides its overlay independently on stock priority changes.
      * Notify the phone before synchronously contacting that same UI thread. */
@@ -1043,6 +1171,10 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
 }
 #endif
 
+#ifdef I30_VIDEO_WORKER
+static int poll_worker(Projection *video);
+#endif
+
 static int poll_projection(void *context)
 {
     Projection *video = context;
@@ -1059,6 +1191,10 @@ static int poll_projection(void *context)
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
     if (!pump_microphone(video))
+        return 0;
+#endif
+#ifdef I30_VIDEO_WORKER
+    if (!poll_worker(video))
         return 0;
 #endif
     return offer_stock_focus(video) && poll_touch(video);
@@ -1104,7 +1240,20 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef I30_FIELD_ACCEL_DETAIL
     const uint32_t frame_started = i30_field_decode_start(video->diag);
 #endif
+#ifdef I30_VIDEO_WORKER
+    int rendered;
+    if (video->worker.thread) {
+        if (message)
+            return submit_worker(&video->worker, code, message + prefix, length - prefix, can_paint);
+        /* The owner consumed done. The access unit has not changed session. */
+        rendered = video->worker.rendered;
+        can_paint = can_paint && video->worker.can_paint &&
+                    WaitForSingleObject(video->worker.revoked, 0) == 258U;
+    } else
+        rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
+#else
     int rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     if (rendered > 0 && video->diag && video->diag->file) {
         uint32_t elapsed = GetTickCount() - frame_started;
@@ -1157,12 +1306,39 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     return acknowledged;
 }
 
+#ifdef I30_VIDEO_WORKER
+static int poll_worker(Projection *video)
+{
+    VideoWorker *job = &video->worker;
+    if (!job->pending)
+        return 1;
+    uint32_t status = WaitForSingleObject(job->done, 0);
+    if (status == 258U)
+        return WaitForSingleObject(job->thread, 0) == 258U;
+    if (status != 0)
+        return 0;
+    job->pending = 0;
+    return paint_packet(video->wire, video, job->code, 0, job->size + (job->code == DATA ? 10U : 2U));
+}
+#endif
+
 static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
                  uint8_t *message, unsigned length)
 {
     uint32_t one = 0, two = 0;
-    if (code == DATA || code == CODEC)
+    if (code == DATA || code == CODEC) {
+#ifdef I30_VIDEO_WORKER
+        /* Our video window is one. Serialize a second arrival without skipping
+         * references or issuing credit for unfinished work. */
+        while (video->worker.pending) {
+            if (!poll_projection(video))
+                return 0;
+            if (video->worker.pending)
+                Sleep(1);
+        }
+#endif
         return paint_packet(wire, video, code, message, length);
+    }
 #ifdef I30_UI_CONFIG_EXPERIMENT
     /* A request in this direction is a peer mistake, not a reason to end a
      * healthy projection. The reply is the phone's answer to our request. */
@@ -1196,7 +1372,12 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
         if (!video->decoder)
             return 0;
 #ifdef I30_FIELD_DIAGNOSTICS
+#ifdef I30_VIDEO_WORKER
+        start_worker(video);
+        if (!video->worker.thread && video->diag->file)
+#else
         if (video->diag->file)
+#endif
             i30_video_measure(video->decoder, video->diag);
 #endif
         video->session = one;
@@ -1284,6 +1465,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
         if (video.mic_active)
+            poll = poll_projection;
+#endif
+#ifdef I30_VIDEO_WORKER
+        if (video.worker.pending)
             poll = poll_projection;
 #endif
         I30_STAGE_BEGIN(receive_tick, video.diag);

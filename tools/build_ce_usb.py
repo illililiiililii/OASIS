@@ -246,12 +246,16 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           night_sensor=False, audio_playback=False, audio_capture=False, neon_bgra=False,
           h264_neon_chroma=False, directdraw_output=False, video_decoder='h264bsd', neon_uyvy=False,
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
-          settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False):
-    if device_build and (aa_diagnostics or local_mtls_test or custom_peer_validation or virtual_lcd_bench or
+          settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
+          video_worker=False):
+    if device_build and (video_worker or aa_diagnostics or local_mtls_test or custom_peer_validation or virtual_lcd_bench or
                          field_accel_detail or video_fast_poll or video_batch_read or ui_config_experiment or ui_config_discovery or
                          h264_profile or h264_fast_copy or h264_neon_chroma or neon_bgra or
                          video_format != 'bgra' or video_decoder != 'h264bsd' or codegen != 'armv4t-os'):
         raise ValueError('Device builds must exclude bench-only options')
+    if video_worker and (not runtime_acceleration or settings_only or virtual_lcd_bench or
+                         video_format != 'bgra' or field_accel_detail):
+        raise ValueError('Experimental worker requires runtime acceleration, native BGRA and no shared timing probes')
     if video_batch_read and not field_accel_detail:
         raise ValueError('Batch reads require field acceleration diagnostics')
     if video_fast_poll and not field_accel_detail:
@@ -323,6 +327,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             video = tls and h264_source is not None
             if video:
                 api = (*api, *VIDEO_API)
+                if video_worker:
+                    api = (*api, 'CreateThread')
                 if not virtual_lcd_bench:
                     api = (*api, *FIELD_DIAG_API)
                 if neon_bgra_opt_in:
@@ -387,6 +393,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                                   source / 'ce_aa_projection.c', decoder))
                     if not virtual_lcd_bench:
                         units.extend(('-DI30_FIELD_DIAGNOSTICS', source / 'ce_aa_field_diag.c'))
+                    if video_worker:
+                        units.append('-DI30_VIDEO_WORKER')
                     if field_accel_detail:
                         units.append('-DI30_FIELD_ACCEL_DETAIL')
                         if video_fast_poll:
@@ -477,6 +485,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['night_sensor'] = bool(night_sensor)
                 report[target]['audio_playback'] = bool(audio_playback)
                 report[target]['audio_capture'] = bool(audio_capture)
+                if video_worker:
+                    report[target]['video_worker'] = 'one-slot-software-gdi'
                 if field_accel_detail:
                     report[target]['field_accel_detail'] = True
                     if video_fast_poll:
@@ -597,6 +607,8 @@ def main():
                         help='Build the stock settings selector and all optional video paths with software as the safe default')
     parser.add_argument('--video-batch-read', action='store_true',
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
+    parser.add_argument('--video-worker', action='store_true',
+                        help='PC only: run software GDI in a single-slot worker, acknowledge on the TLS thread')
     parser.add_argument('--video-fast-poll', action='store_true',
                         help='Diagnostic only: retry pending projection USB IN after 1 ms once')
     parser.add_argument('--field-accel-detail', action='store_true',
@@ -664,6 +676,8 @@ def main():
         output = output.with_name(f'{output.name}-field-diagnostic')
     if args.video_fast_poll:
         output = output.with_name(f'{output.name}-fast-poll')
+    if args.video_worker:
+        output = output.with_name(f'{output.name}-worker')
     if args.video_batch_read:
         output = output.with_name(f'{output.name}-batch')
     report = build(args.compiler.resolve(strict=True), output,
@@ -687,7 +701,7 @@ def main():
                    neon_bgra_opt_in=args.neon_bgra_opt_in, runtime_acceleration=args.runtime_acceleration,
                    settings_only=args.settings_only, rom_evidence=args.rom_exports,
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
-                   video_batch_read=args.video_batch_read, device_build=args.device_build)
+                   video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker)
     print(json.dumps(report, indent=2))
 
 
