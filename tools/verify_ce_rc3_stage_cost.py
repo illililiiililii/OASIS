@@ -21,6 +21,8 @@ from verify_ce_vid1_video import Vid1, ALLOC, INIT, DECODE
 
 W, H = 800, 480
 DLLS = {
+    'rc4': ('0acbd24935e14ca9aa941a1229099b9404b41668c3f43abeeff49ecaa7fc7936', 'i30_bgra_blocks'),
+    'rc5': ('7f5adec6d25d45ad926c5cf96465a1a44895dd56da7a62deb191aa28431e96d2', 'i30_bgra_blocks'),
     'rc2': ('705b7a19607718f7417948f95e6d580c6863f3656f7bd55ad5067b3cb0d4cafa', 'h264bsdConvertToBGRA'),
     'rc3': ('48a51f126a27b0cfef2b45ebfcdec41fbe39a22e897c552432d7516631bb02fa', 'i30_bgra_blocks'),
 }
@@ -125,14 +127,15 @@ def verify_replay(build, packets, frames):
         assert len(probe.buffers) == 2 and probe.claim_open and probe.device_open
 
 
-def measure(rc2, rc3, repeats):
+def measure(before, after, repeats, rc5=False):
     if not __debug__ or not 1 <= repeats <= 20:
         raise ValueError('Require assertions and 1..20 rounds')
     packets, _ = fixture(W, H, 'baseline', 30, 1500)
     codec = decoder()
     frames = [planar_bytes(frame) for packet in packets for frame in codec.decode(av.Packet(packet))]
     assert not codec.decode(None) and len(frames) == len(set(frames)) == 4
-    probes = {'rc2': SoftwareProbe(rc2, 'rc2'), 'rc3': SoftwareProbe(rc3, 'rc3')}
+    old, new = ('rc4', 'rc5') if rc5 else ('rc2', 'rc3')
+    probes = {old: SoftwareProbe(before, old), new: SoftwareProbe(after, new)}
     report = {'stream_sha256': sha256(b''.join(packets)).hexdigest(), 'physical_output': False}
     assert report['stream_sha256'] == 'bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf'
     reference = None
@@ -152,15 +155,16 @@ def measure(rc2, rc3, repeats):
         report[key]['median_per_frame_ms'] = {
             stage: median(sum(row[stage] for row in trial) / len(trial) for trial in rounds) / 1e6
             for stage in ('decode', 'bgra', 'decode_wall', 'bgra_wall')}
-    verify_replay(rc3, packets, frames)
-    report['rc3']['mock_vid1_failure_replay'] = True
+    verify_replay(after, packets, frames)
+    report[new]['mock_vid1_failure_replay'] = True
     return report
 
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('rc2', type=Path)
-    cli.add_argument('rc3', type=Path)
+    cli.add_argument('before', type=Path)
+    cli.add_argument('after', type=Path)
+    cli.add_argument('--rc5', action='store_true', help='Use pinned RC4 and RC5 instead of RC2 and RC3')
     cli.add_argument('--rom-exports', type=Path, required=True)
     cli.add_argument('--rounds', type=int, default=6)
     cli.add_argument('--cpu', type=int, help='Pin only the test process to this logical CPU')
@@ -171,6 +175,6 @@ if __name__ == '__main__':
         worker.cpu_affinity([options.cpu])
         assert worker.cpu_affinity() == [options.cpu]
     emulate_ce_usb.FORMAT = options.rom_exports.resolve(strict=True)
-    result = measure(options.rc2, options.rc3, options.rounds)
+    result = measure(options.before, options.after, options.rounds, options.rc5)
     result['logical_cpu'] = options.cpu
     print(json.dumps(result, indent=2))

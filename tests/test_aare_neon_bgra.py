@@ -32,12 +32,16 @@ class AareNeonBgraTests(unittest.TestCase):
             blocks = output.with_name('blocks.o')
             subprocess.run([*common, '-march=armv4t', '-Os', '-x', 'c', '-c',
                             str(ROOT / 'src/ce/ce_aa_bgra.h'), '-o', str(blocks)], check=True)
+            flat = output.with_name('flat.o')
+            subprocess.run([*common, '-march=armv4t', '-Os', '-x', 'c', '-c', '-DI30_BGRA_FLAT_TRIAL',
+                            '-Di30_bgra_blocks=i30_flat_blocks', str(ROOT / 'src/ce/ce_aa_bgra.h'),
+                            '-o', str(flat)], check=True)
             subprocess.run([*common, '-march=armv4t', '-c', str(DECODER), '-o', str(scalar)], check=True)
             subprocess.run([*common, '-mcpu=cortex-a8', '-mfpu=neon', '-mfloat-abi=softfp', '-O3',
                             '-c', str(ROOT / 'src/ce/ce_aa_bgra_neon.c'), '-o', str(neon)], check=True)
             subprocess.run([*common, '-nostdlib', '-Wl,--gc-sections,-Ttext=0x10000,-e,h264bsdConvertToBGRA',
                             '-Wl,-u,i30_yuv420_bgra_neon', str(scalar), str(neon),
-                            '-Wl,-u,i30_bgra_blocks', str(blocks), '-o', str(output)], check=True)
+                            '-Wl,-u,i30_bgra_blocks,-u,i30_flat_blocks', str(blocks), str(flat), '-o', str(output)], check=True)
             with output.open('rb') as stream:
                 elf = ELFFile(stream)
                 cls.parts = [(section['sh_addr'], section.data()) for section in elf.iter_sections()
@@ -78,6 +82,21 @@ class AareNeonBgraTests(unittest.TestCase):
             scalar, _ = self.convert(16, 16, data, 'h264bsdConvertToBGRA')
             blocks, _ = self.convert(16, 16, data, 'i30_bgra_blocks')
             self.assertEqual(blocks, scalar)
+
+    def test_flat_cells(self):
+        w, h = 800, 480
+        rand = random.Random(0xAA)
+        for kind in ('flat', 'stripes', 'noise'):
+            y = {'flat': bytes([80]) * (w*h),
+                 'stripes': bytes((x // 23 + row // 13) % 256 for row in range(h) for x in range(w)),
+                 'noise': rand.randbytes(w*h)}[kind]
+            data = y + rand.randbytes(w*h//2)
+            reference, old = self.convert(w, h, data, 'i30_bgra_blocks')
+            result, new = self.convert(w, h, data, 'i30_flat_blocks')
+            self.assertEqual(result, reference)
+            if kind != 'noise':
+                self.assertLess(new, old)
+            print(kind, old, new)
 
     def test_matches_h264bsd_bgra_on_full_frames(self):
         randomizer = random.Random(0xA8)

@@ -247,7 +247,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           h264_neon_chroma=False, directdraw_output=False, video_decoder='h264bsd', neon_uyvy=False,
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
-          video_worker=False, vid1_known_stream=False):
+          video_worker=False, vid1_known_stream=False, worker_exchange=False):
+    if worker_exchange and (not video_worker or device_build):
+        raise ValueError('Buffer exchange requires the bench video worker')
     if vid1_known_stream and (device_build or not runtime_acceleration or settings_only or not h264_source):
         raise ValueError('VID1 reference stream requires a bench runtime build')
     if device_build and (aa_diagnostics or local_mtls_test or custom_peer_validation or virtual_lcd_bench or
@@ -353,6 +355,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             asm.write_text(import_assembly(exports, api), encoding='ascii')
             elf = work / (target + '.elf')
             units = [asm]
+            if worker_exchange:
+                units.append('-DI30_WORKER_EXCHANGE')
             if vid1_known_stream:
                 units.append('-DI30_VID1_KNOWN_STREAM')
             if device_build:
@@ -491,6 +495,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['audio_capture'] = bool(audio_capture)
                 if video_worker:
                     report[target]['video_worker'] = 'one-slot-software-gdi'
+                if worker_exchange:
+                    report[target]['worker_exchange'] = True
                 if vid1_known_stream:
                     report[target]['vid1_known_stream'] = True
                 if field_accel_detail:
@@ -615,6 +621,8 @@ def main():
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
     parser.add_argument('--vid1-known-stream', action='store_true',
                         help='Bench only: reject X output differing from the four-frame reference')
+    parser.add_argument('--worker-exchange', action='store_true',
+                        help='Bench only: exchange the complete video message with the idle decoder slot')
     parser.add_argument('--video-worker', action='store_true',
                         help='Run software GDI in a single-slot worker, acknowledge on the TLS thread')
     parser.add_argument('--video-fast-poll', action='store_true',
@@ -684,6 +692,8 @@ def main():
         output = output.with_name(f'{output.name}-field-diagnostic')
     if args.video_fast_poll:
         output = output.with_name(f'{output.name}-fast-poll')
+    if args.worker_exchange:
+        output = output.with_name(f'{output.name}-exchange')
     if args.vid1_known_stream:
         output = output.with_name(f'{output.name}-vid1-fixture')
     if args.video_worker:
@@ -712,7 +722,7 @@ def main():
                    settings_only=args.settings_only, rom_evidence=args.rom_exports,
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
-                   vid1_known_stream=args.vid1_known_stream)
+                   vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange)
     print(json.dumps(report, indent=2))
 
 

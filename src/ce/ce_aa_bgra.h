@@ -39,6 +39,14 @@ void i30_bgra_blocks(unsigned width, unsigned height, const uint8_t *data, unsig
         for (unsigned x = 0; x < width; x += 2) {
             const int d = (int)*u++ - 128, e = (int)*v++ - 128;
             const int b = bias + 516 * d, g = bias - 100 * d - 208 * e, r = bias + 409 * e;
+#ifdef I30_BGRA_FLAT_TRIAL
+            /* A constant-luma 2x2 I420 cell has a single exact output color. */
+            if (data[x] == data[x+1] && data[x] == data[x+width] && data[x] == data[x+width+1]) {
+                unsigned pixel = i30_bgra_pixel(data[x], b, g, r);
+                out[x] = out[x+1] = out[x+width] = out[x+width+1] = pixel;
+                continue;
+            }
+#endif
             out[x] = i30_bgra_pixel(data[x], b, g, r);
             out[x + 1] = i30_bgra_pixel(data[x + 1], b, g, r);
             out[x + width] = i30_bgra_pixel(data[x + width], b, g, r);

@@ -19,6 +19,11 @@ typedef struct I30SecureChannel {
     int (*receive)(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
                    I30ReadPoll poll, void *poll_context);
     void (*presented)(void *context);
+#ifdef I30_WORKER_EXCHANGE
+    /* On success the owner swaps complete LocalAlloc buffers and capacities. */
+    int (*exchange)(void *context, uint8_t *message, unsigned length,
+                    uint8_t **spare, unsigned *capacity);
+#endif
 } I30SecureChannel;
 struct I30FieldDiag;
 

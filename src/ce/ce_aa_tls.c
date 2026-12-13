@@ -1663,6 +1663,26 @@ static int receive_media(void *context, unsigned *channel, unsigned *flags, uint
     return secure_read(media->session, media->link, channel, flags, 1, message, poll, poll_context);
 }
 
+#ifdef I30_WORKER_EXCHANGE
+static int exchange_media(void *context, uint8_t *message, unsigned length,
+                          uint8_t **spare, unsigned *capacity)
+{
+    Session *s = ((MediaLink *)context)->session;
+    /* Only secure_read can publish complete, authenticated media. Do not
+     * exchange control/scratch storage or an assembly in progress. */
+    if (!message || message != s->video_buffer || length > s->video_capacity ||
+        s->video_rx.used || s->video_rx.total || *spare == message ||
+        (*spare != 0) != (*capacity != 0) || *capacity > VIDEO_MESSAGE_LIMIT)
+        return 0;
+    unsigned ready = s->video_capacity;
+    s->video_buffer = *spare;
+    s->video_capacity = *capacity;
+    *spare = message;
+    *capacity = ready;
+    return 1;
+}
+#endif
+
 static void present_media(void *context)
 {
     MediaLink *media = context;
@@ -1819,7 +1839,11 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         i30_field_event(diag, usb_audio ? "route_aa_usb" : "route_stock_bt", playback, microphone);
 #endif
         MediaLink media = {s, link, video_presented};
-        I30SecureChannel transport = {&media, send_media, receive_media, present_media};
+        I30SecureChannel transport = {&media, send_media, receive_media, present_media
+#ifdef I30_WORKER_EXCHANGE
+                                      , exchange_media
+#endif
+        };
         if (!i30_projection_video(&transport, surface, input, playback, microphone, usb_audio, stock_focus, diag))
             OutputDebugStringW(L"i30 CE projection released the display.\r\n");
         return 1;

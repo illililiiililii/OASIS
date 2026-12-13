@@ -34,6 +34,15 @@ class Session(Vid1):
         self.task = None
         self.poll_return = self.hook('poll_returned')
         self.cpu.mem_write(WIRE, pack('<4I', 1, self.hook('send'), self.hook('receive'), self.hook('presented')))
+        self.rx = 0
+        if 'exchange_media' in self.functions:
+            # Only this bench DLL layout has been cross-checked in ARM disassembly.
+            assert sha256((build / 'i30usb.dll').read_bytes()).hexdigest() == (
+                '3fe09c4f43c5b7c1d3119b8173682457b1b41512cf6a26b5398e9e25108ef725')
+            self.rx = self.LocalAlloc(0, 0x14000)
+            self.put(WIRE, WIRE + 32)
+            self.put(WIRE + 32, self.rx)
+            self.put(WIRE + 16, self.base + self.functions['exchange_media'])
         self.queue = [
             (3, 4, bytes.fromhex('000708001003')),
             (3, 0, bytes.fromhex('80000803')),
@@ -186,6 +195,15 @@ class Session(Vid1):
         ch, fl, data = item
         self.put(channel, ch)
         self.put(flags, fl)
+        if self.rx and ch == 3 and data[:2] == bytes(2):
+            slot = self.rx + 0x132d4
+            if not self.word(slot):
+                self.put(slot, self.LocalAlloc(0, 65536))
+                self.put(slot + 4, 65536)
+            assert self.word(slot + 4) == 65536
+            self.put(dest, self.word(slot))
+            self.cpu.mem_write(self.word(slot), data.ljust(65536, b'\xff'))
+            return len(data)
         self.put(dest, PACKET)
         # Overwrite the previous packet before permitting the worker to run.
         self.cpu.mem_write(PACKET, data.ljust(65536, b'\xff'))
@@ -196,7 +214,26 @@ class Session(Vid1):
         if self.switch:
             cpu.emu_stop()
 
+    def check_exchange_guard(self):
+        # Linked exchange_media must leave both owners unchanged on rejection.
+        slot = self.rx + 0x132d4
+        spare = WIRE + 64
+        for offset, value, length in ((-12, 1, 10), (-8, 10, 10), (4, 9, 10),
+                                      (0, PACKET + 8, 10), (8, PACKET, 10), (12, 10, 10)):
+            self.put(slot, PACKET)
+            self.put(slot + 4, 100)
+            dest = slot + offset if offset < 8 else spare + offset - 8
+            self.put(dest, value)
+            saved = [bytes(self.cpu.mem_read(p, 8)) for p in (slot, spare)]
+            assert not self.call('exchange_media', WIRE + 32, PACKET, length, spare, spare + 4)
+            assert saved == [bytes(self.cpu.mem_read(p, 8)) for p in (slot, spare)]
+            self.put(dest, 0)
+        self.put(slot, 0)
+        self.put(slot + 4, 0)
+
     def run_session(self):
+        if self.rx:
+            self.check_exchange_guard()
         cpu = self.cpu
         cpu.reg_write(UC_ARM_REG_LR, MARK)
         cpu.reg_write(UC_ARM_REG_SP, STACK)
@@ -229,6 +266,11 @@ class Session(Vid1):
                 cpu.context_restore(self.owner)
         else:
             raise AssertionError('Too many task switches')
+        if self.rx:
+            slot = self.word(self.rx + 0x132d4)
+            if slot:
+                self.LocalFree(slot)
+            self.LocalFree(self.rx)
         assert not self.allocations and not self.queue
         expected = [] if self.scenario == 'reference' else ['I30AA.GD13MY.061.USB.RenderPending']
         assert [v[2] for v in self.live.values()] == expected

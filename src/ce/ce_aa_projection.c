@@ -75,6 +75,9 @@ typedef struct VideoWorker {
     I30Video *decoder;
     uint8_t *data;
     unsigned capacity, size, code;
+#ifdef I30_WORKER_EXCHANGE
+    unsigned payload_offset;
+#endif
     int pending, can_paint, rendered;
 } VideoWorker;
 #endif
@@ -439,7 +442,13 @@ static uint32_t video_worker(void *context)
             continue;
         if (status != 0)
             return 1;
+#ifdef I30_WORKER_EXCHANGE
+        uint8_t *payload = job->data;
+        payload += job->payload_offset;
+        job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, payload, job->size);
+#else
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, job->data, job->size);
+#endif
         if (!SetEvent(job->done))
             return 1;
     }
@@ -487,10 +496,23 @@ static void start_worker(Projection *video)
     }
 }
 
+#ifdef I30_WORKER_EXCHANGE
+static int submit_worker(Projection *video, unsigned code, uint8_t *message, unsigned prefix,
+                         unsigned size, int can_paint)
+{
+    VideoWorker *job = &video->worker;
+#else
 static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigned size, int can_paint)
 {
+#endif
     if (job->pending || size > I30_VIDEO_INPUT_LIMIT || !EventModify(job->revoked, 2U))
         return 0;
+#ifdef I30_WORKER_EXCHANGE
+    if (!video->wire->exchange ||
+        !video->wire->exchange(video->wire->context, message, size + prefix, &job->data, &job->capacity))
+        return 0;
+    job->payload_offset = prefix;
+#else
     if (size > job->capacity) {
         if (job->data)
             LocalFree(job->data);
@@ -500,6 +522,7 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
             return 0;
     }
     __builtin_memcpy(job->data, data, size);
+#endif
     job->size = size;
     job->code = code;
     job->can_paint = can_paint;
@@ -1376,7 +1399,11 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     int rendered;
     if (video->worker.thread) {
         if (message)
+#ifdef I30_WORKER_EXCHANGE
+            return submit_worker(video, code, message, prefix, length - prefix, can_paint);
+#else
             return submit_worker(&video->worker, code, message + prefix, length - prefix, can_paint);
+#endif
         /* The owner consumed done. The access unit has not changed session. */
         rendered = video->worker.rendered;
         can_paint = can_paint && video->worker.can_paint &&
