@@ -475,7 +475,7 @@ static void start_worker(Projection *video)
         close_worker(job);
         OutputDebugStringW(L"i30 video worker unavailable, using synchronous GDI.\r\n");
     } else {
-        OutputDebugStringW(L"i30 experimental one-slot GDI video worker started.\r\n");
+        OutputDebugStringW(L"i30 one-slot GDI video worker started.\r\n");
     }
 }
 
@@ -1280,6 +1280,10 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         rendered = video->worker.rendered;
         can_paint = can_paint && video->worker.can_paint &&
                     WaitForSingleObject(video->worker.revoked, 0) == 258U;
+        /* A completed blit from a revoked lease cannot authorize the new
+         * surface or microphone. Keep decode errors and return frame credit. */
+        if (rendered > 0 && !can_paint)
+            rendered = 0;
     } else
         rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
 #else
@@ -1402,9 +1406,11 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
 #endif
         if (!video->decoder)
             return 0;
-#ifdef I30_FIELD_DIAGNOSTICS
 #ifdef I30_VIDEO_WORKER
         start_worker(video);
+#endif
+#ifdef I30_FIELD_DIAGNOSTICS
+#ifdef I30_VIDEO_WORKER
         if (!video->worker.thread && video->diag->file)
 #else
         if (video->diag->file)

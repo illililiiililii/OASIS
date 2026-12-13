@@ -45,6 +45,11 @@ class Session(Vid1):
             if scenario == 'revoked':
                 self.queue.extend([(3, 0, bytes.fromhex('80071002')), 'worker', 'poll'])
                 break
+            if scenario == 'late_revoke':
+                # Finish the blit, lose focus, then re-grant before collecting done.
+                self.queue.extend(['worker', (3, 0, bytes.fromhex('80071002')),
+                                   (3, 0, bytes.fromhex('80071001')), 'poll'])
+                break
             if scenario == 'shutdown':
                 break
             self.queue.append((0, 0, bytes.fromhex('000b0801')))
@@ -229,6 +234,8 @@ class Session(Vid1):
         assert [v[2] for v in self.live.values()] == expected
         if self.scenario == 'shutdown':
             assert not self.log
+        elif self.scenario == 'late_revoke':
+            assert self.log == ['paint', 'ack'], self.log
         elif self.scenario == 'revoked':
             assert self.log == ['ack'] and not self.frames
         else:
@@ -253,5 +260,5 @@ if __name__ == '__main__':
     packets, _ = fixture(800, 480, 'baseline', 30, 1500)
     if options.baseline:
         Session(options.baseline, 'reference', packets).run_session()
-    for case in ('shutdown', 'revoked', 'normal', 'burst', 'fallback', 'noevent'):
+    for case in ('shutdown', 'revoked', 'late_revoke', 'normal', 'burst', 'fallback', 'noevent'):
         Session(options.build, case, packets).run_session()

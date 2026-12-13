@@ -248,14 +248,14 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False):
-    if device_build and (video_worker or aa_diagnostics or local_mtls_test or custom_peer_validation or virtual_lcd_bench or
+    if device_build and (aa_diagnostics or local_mtls_test or custom_peer_validation or virtual_lcd_bench or
                          field_accel_detail or video_fast_poll or video_batch_read or ui_config_experiment or ui_config_discovery or
                          h264_profile or h264_fast_copy or h264_neon_chroma or neon_bgra or
                          video_format != 'bgra' or video_decoder != 'h264bsd' or codegen != 'armv4t-os'):
         raise ValueError('Device builds must exclude bench-only options')
     if video_worker and (not runtime_acceleration or settings_only or virtual_lcd_bench or
                          video_format != 'bgra' or field_accel_detail):
-        raise ValueError('Experimental worker requires runtime acceleration, native BGRA and no shared timing probes')
+        raise ValueError('Video worker requires runtime acceleration, native BGRA and no shared timing probes')
     if video_batch_read and not field_accel_detail:
         raise ValueError('Batch reads require field acceleration diagnostics')
     if video_fast_poll and not field_accel_detail:
@@ -608,7 +608,7 @@ def main():
     parser.add_argument('--video-batch-read', action='store_true',
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
     parser.add_argument('--video-worker', action='store_true',
-                        help='PC only: run software GDI in a single-slot worker, acknowledge on the TLS thread')
+                        help='Run software GDI in a single-slot worker, acknowledge on the TLS thread')
     parser.add_argument('--video-fast-poll', action='store_true',
                         help='Diagnostic only: retry pending projection USB IN after 1 ms once')
     parser.add_argument('--field-accel-detail', action='store_true',
