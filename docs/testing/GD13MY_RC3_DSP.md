@@ -62,3 +62,12 @@ python -B tools/verify_ce_vid1_matrix.py $build --rom-exports ../Tools/phase1-ro
 ## RC3 surface handoff
 
 Run `tools/verify_ce_rc3_surfaces.py BUILD i30ddraw.dll --rom-exports phase1-rom.json` with the RC3 device build and symbol map. The four 800×480 Baseline packets hash to `bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf` together. The ARM software decoder matched FFmpeg I420. Both scalar and NEON conversions in the provider test produced identical UYVY rows (concatenated SHA-256 `88c9f1ab1cad69075196a5519bcc7913c2c1807970afd8d7b83ea3b3bb8ead27`). Separately the FFmpeg-backed VID1 double supplied packed UYVY with its own chroma resampling. The linked packed copy produced that input unchanged (`10e3f4945a65cef55c01e27bef80b0384a8edbd7136cf890d2fb2bca05592ea5`). All three paths preserved pitch guards, released the COM objects on loss of foreground during unlock and reopened after the safety callback permitted display again. The test connects the stages in Python. It cannot establish DMA coherence, LCD scanout or physical DSP throughput.
+
+## RC3 장치 DLL 재검사
+
+2026-12-13. [RC3 식별 해시](GD13MY_RC3_GATE.md)의 i30usb.dll로 위 두 명령을 다시 실행했다. DMB와 AA의 생성·입력·해제 요청은 네 해상도에서 각 16워드씩 192워드가 일치했다. 브리지 경계의 50구간 합계는 2,437,588바이트다. 12바이트 기술자 두 쌍을 받고 짧은 요청 네 건을 거부했다. 실제 전송과 DSP 실행은 관측하지 못했다.
+
+16개 스트림 중 Baseline 다섯 건(320×240 두 조건 포함)은 FFmpeg가 만든 UYVY 네 장씩을 모의 VID1에서 ARM 콜백까지 대조했다. 640×360 Baseline은 소프트웨어 경로로만 네 장이 일치했다. Main/High 열 건은 장치를 열기 전에 거부됐다. 이 결과로 DSP 지원 목록을 추정하거나 AA에 낮은 해상도를 추가하지 않는다.
+
+- dmb-final.log SHA-256 `33a3de66f562fdb41504075da23163a2e8628e0543819d3ec302a51ace3f8dd6`
+- matrix-final.log SHA-256 `ed8b833f9d0cfb347357d13ba4a24a84d9683f67fe39d93e4cd113ed3b178a35`
