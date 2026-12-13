@@ -1,4 +1,4 @@
-"""Read-only Gen4 GD JNI transport cross-check. Requires pyelftools and Capstone."""
+"""Read-only Gen4 GD JNI transport and microphone cross-check. Requires pyelftools and Capstone."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -10,6 +10,8 @@ from elftools.elf.elffile import ELFFile
 LIB = "4fe9e99f9f343776ce6f8bc7335d40f6da1ae4c8827a2a14c5b28d5eb2d8ff3e"
 # Exact Thumb ranges of interest, excluding trailing literal pools.
 RANGES = (
+    (0x9A950, 0x9A9F6), (0x9AA40, 0x9AA50), (0x9AB1C, 0x9AC5A),
+    (0xA1D80, 0xA1E34), (0xA1ED8, 0xA1F8C),
     (0x9B178, 0x9B17C), (0x9B238, 0x9B24E), (0x9B620, 0x9B63E),
     (0x9B734, 0x9B81E), (0x9B834, 0x9B86E), (0x9B8F8, 0x9B930),
     (0x9BA18, 0x9BA4A), (0x9BA4C, 0x9BC04), (0x9BCFC, 0x9BDAA),
