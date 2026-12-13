@@ -350,6 +350,34 @@ int exercise(void)
         !mic_last_ok || probe.mic_input || probe.mic_pending || probe.mic_active)
         return 35;
 
+#ifdef I30_MIC_DIRECT_TRIAL
+    /* A source-only request must grant explicit, unambiguous credit. */
+    const uint8_t missing[] = {0x80,5,8,1};
+    const uint8_t zero[] = {0x80,5,8,1,32,0};
+    const uint8_t duplicate[] = {0x80,5,8,1,32,0,32,1};
+    const uint8_t ec[] = {0x80,5,8,1,16,1,32,1};
+    const uint8_t negative[] = {0x80,5,8,1,32,255,255,255,255,15};
+#define DENIED(packet) (microphone_message(&probe, 0, 0x8005, packet, sizeof(packet)) && \
+    !mic_last_ok && !probe.mic_input && !probe.mic_pending && !probe.mic_active)
+    if (!DENIED(missing) || !DENIED(zero) || !DENIED(duplicate) || !DENIED(ec) || !DENIED(negative))
+        return 54;
+#undef DENIED
+    const uint8_t direct[] = {0x80,5,32,3,24,0,8,1,16,0};
+    const uint8_t stale_ack[] = {0x80,4,8,1,16,1};
+    const uint8_t new_ack[] = {0x80,4,8,2,16,1};
+    unsigned before = mic_frames;
+    if (!microphone_message(&probe, 0, 0x8005, direct, sizeof(direct)) || !mic_last_ok ||
+        !pump_microphone(&probe) || mic_frames != before + 1 ||
+        !microphone_message(&probe, 0, 0x8004, stale_ack, sizeof(stale_ack)) ||
+        !pump_microphone(&probe) || mic_frames != before + 1 ||
+        !microphone_message(&probe, 0, 0x8004, new_ack, sizeof(new_ack)) ||
+        !pump_microphone(&probe) || mic_frames != before + 2 ||
+        !microphone_message(&probe, 0, 0x8005, zero, sizeof(zero)) ||
+        mic_last_ok || probe.mic_input || probe.mic_pending || probe.mic_active ||
+        !microphone_message(&probe, 0, 0x8005, done, sizeof(done)) || probe.mic_input)
+        return 55;
+#endif
+
     /* Capture authorization must survive a potentially blocking driver call. */
     const uint8_t setup[] = {0x80, 0, 8, 1};
     const uint8_t invalid[] = {0x80, 5, 8, 2};

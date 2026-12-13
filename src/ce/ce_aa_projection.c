@@ -1085,6 +1085,34 @@ static int pump_microphone(Projection *video)
     return 1;
 }
 
+#ifdef I30_MIC_DIRECT_TRIAL
+#ifndef I30_VIRTUAL_LCD_BENCH
+#error The direct-request trial is limited to a virtual receiver.
+#endif
+/* Single fixed PCM source, no echo or noise processing. The trial requires
+ * explicit positive credit but still keeps at most one frame outstanding. */
+static int direct_microphone_request(const uint8_t *bytes, unsigned size)
+{
+    unsigned seen = 0;
+    while (size) {
+        uint32_t tag, value;
+        if (!take_varint(&bytes, &size, &tag) || tag < 8U || tag > 32U || (tag & 7U) ||
+            !take_varint(&bytes, &size, &value))
+            return 0;
+        unsigned bit = 1U << (tag / 8U - 1U);
+        if (seen & bit)
+            return 0;
+        seen |= bit;
+        if (tag == 32U) {
+            if (!value || value > 0x7fffffffU)
+                return 0;
+        } else if (value != (tag == 8U ? 1U : 0U))
+            return 0;
+    }
+    return (seen & 9U) == 9U;
+}
+#endif
+
 static int microphone_message(Projection *video, unsigned flags, unsigned code,
                               const uint8_t *message, unsigned length)
 {
@@ -1134,15 +1162,18 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
 #ifdef I30_FIELD_ACCEL_DETAIL
         FIELD_EVENT(video, "mic_open_gate", video->mic_state, accepted);
 #endif
+#ifdef I30_MIC_DIRECT_TRIAL
+    } else if (video->mic_state == OPENED &&
+               !direct_microphone_request(message + 2U, length - 2U)) {
+        stop_microphone(video);
+        accepted = 0;
+#ifdef I30_FIELD_ACCEL_DETAIL
+        FIELD_EVENT(video, "mic_open_gate", video->mic_state, accepted);
+#endif
+#endif
     } else if (!video->mic_active) {
         accepted = video->mic_state == CONFIGURED;
 #ifdef I30_MIC_DIRECT_TRIAL
-#ifndef I30_VIRTUAL_LCD_BENCH
-#error The direct-request hypothesis is limited to a virtual receiver.
-#endif
-        /* Some peers appear to send OPEN followed by MIC_REQUEST without SETUP.
-         * Exercise only a single, explicitly selected fixed PCM source on the bench.
-         * No implicit configuration or capture on OPEN, on focus loss or on resume. */
         if (video->mic_state == OPENED)
             accepted = 1;
 #endif
