@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from stage_gd13my_media import host_files
+from stage_gd13my_media import digest, host_files
 
 PINS = {
     'four': 'e5ab4578c99d91d520b8dbdc0301c576b8a456bd44e8ab6f0291dd8523e54167',
@@ -16,7 +16,7 @@ PINS = {
 
 
 @contextmanager
-def read_share(path):
+def read_share(path, *, directory=False):
     import ctypes as c
     from ctypes import wintypes as w
 
@@ -27,8 +27,12 @@ def read_share(path):
     close = kernel.CloseHandle
     close.argtypes = [w.HANDLE]
     close.restype = w.BOOL
-    # GENERIC_READ, FILE_SHARE_READ only, OPEN_EXISTING, ordinary files.
-    handle = create(str(path), 0x80000000, 1, None, 3, 0x80, None)
+    # For directories allow ordinary file creation, but deny rename/delete
+    # on the directory itself while the observer resolves child paths.
+    if directory:
+        handle = create(str(path), 0x80, 3, None, 3, 0x02000000, None)
+    else:
+        handle = create(str(path), 0x80000000, 1, None, 3, 0x80, None)
     if handle == w.HANDLE(-1).value:
         raise c.WinError(c.get_last_error())
     try:
@@ -46,19 +50,38 @@ def bind(root, pin):
     if manifest.is_symlink():
         raise ValueError('Unexpected manifest link')
     with ExitStack() as held:
+        tree = root / 'USB'
+        def lock_folder(path):
+            if path.is_symlink() or path.is_junction() or path.resolve(strict=True) != path:
+                raise ValueError('Unexpected bench directory link')
+            held.enter_context(read_share(path, directory=True))
+            if path.resolve(strict=True) != path or not path.is_dir():
+                raise ValueError('Bench directory changed')
+
+        lock_folder(root)
+        lock_folder(tree)
         held.enter_context(read_share(manifest))
         raw = manifest.read_bytes()
         if sha256(raw).hexdigest() != pin:
             raise ValueError('Wrong manifest')
         inventory = json.loads(raw)['files']
-        files = host_files(root / 'USB')
+        files = host_files(tree)
+        folders = {parent for path in files.values() for parent in path.parents
+                   if tree in parent.parents}
+        for folder in sorted(folders, key=lambda path: len(path.parts)):
+            lock_folder(folder)
         if files.keys() != inventory.keys():
             raise ValueError('Unexpected file set')
         for key, path in files.items():
             held.enter_context(read_share(path))
             if path.stat().st_size != inventory[key]['bytes']:
                 raise ValueError('Unexpected length')
-        # staged_usb_32k hashes every file through the final mappings before CE.
+        # Check independently of the later virtual FAT readback.
+        if files != host_files(tree):
+            raise ValueError('Bench tree changed')
+        for key, path in files.items():
+            if digest(path) != inventory[key]['sha256']:
+                raise ValueError('Unexpected file hash')
         yield
         if manifest.read_bytes() != raw or files != host_files(root / 'USB'):
             raise ValueError('Bench tree changed')

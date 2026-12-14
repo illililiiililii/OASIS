@@ -74,3 +74,9 @@ tools/av11_cycle.py MEDIA STOCK 단계명=저널SHA256 ... 에 3개 또는 6개�
 앞선 여섯 저널로 시작했다. tools/av11_cycle.py의 four-prepared, four-applied, coldfour 3단계 검사를 먼저 통과한 뒤 av11_bind.py keep으로 실제 순정 메뉴 재진입, Workspace/rc5/run/approved-update-replay.json 패널 명령, 4.5 MHz 준비와 32 MHz 적용, USB 없는 av11_cold.py candidate 순서로 수행했다. 모두 일회용 PC 부팅이며 저장장치에 파일이나 클러스터를 직접 써 넣지 않았다.
 
 [6단계 대조](av11-cycle.json)의 stages[].sha256을 four-prepared, four-applied, coldfour, again-prepared, again-applied, coldagain 순서로 도구에 전달한다. 재설치 시드 371305/381064섹터. 두 단계 guest_stopped 및 requested_stage_passed. DiskA는 단계별 4/175649/0섹터, DiskA3 9755/0/903섹터. 데이터 사용량 정점 166728192바이트. 콜드 부팅 메뉴 17185852틱. 적용 직후 및 콜드 부팅 뒤 모두 123개 해시 일치, 양 FAT 일치, 324673개 소유, 미소유 0, RB 단절 0. 이 상태에서 일반 설치·복원·재설치 각 한 번을 확인했다. 기존에 단편화된 RB를 복구하는 경로가 아니며 물리 USB·실기 저장소·전원 차단 시험을 대체하지 않는다.
+
+## PC 입력 고정 추가 검증
+
+av11_bind.bind 자체도 기존 매핑 검사에 앞서 읽기 공유를 잡은 상태에서 파일별 SHA-256을 검사한다. 시험 루트, USB 및 파일을 포함한 하위 디렉터리에 FILE_READ_ATTRIBUTES와 FILE_FLAG_BACKUP_SEMANTICS를 사용하고 FILE_SHARE_DELETE를 제외했다. USB 루트의 junction도 거부한다. tests/test_av11_bind.py 6건 통과. 같은 크기 교체는 진입 전에 거부했고, 중첩 폴더·USB·시험 루트의 rename은 사용 중 거부하고 종료 후 중첩 폴더 rename은 가능했다.
+
+기존 로컬 패키지 각각에 with bind(folder,PINS[profile]) 진입과 정상 종료를 별도 검증했다. 각 44개, keep 2631119709, return 2634240657, four 2634240860, official 2641179388바이트. 여기에 OEM 재설치 시간은 포함되지 않는다. 앞의 실제 CE 설치는 이 추가 검사 도입 전 결과다. 루트 상위 경로, 기존 쓰기 가능 매핑, 디렉터리 안의 일시적 파일 추가, 물리 장치 재연결·읽기 고장은 여전히 통제하지 못한다. 실기 독립 복구용 검증으로 간주하지 않는다.

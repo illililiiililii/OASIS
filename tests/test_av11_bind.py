@@ -19,7 +19,7 @@ class Binding(unittest.TestCase):
         self.data.parent.mkdir()
         self.data.write_bytes(b'abc')
         self.meta = self.root/'manifest.json'
-        self.meta.write_text(json.dumps({'files': {'app.hdr': {'bytes': 3}}}))
+        self.meta.write_text(json.dumps({'files': {'app.hdr': {'bytes': 3, 'sha256': sha256(b'abc').hexdigest()}}}))
         self.pin = sha256(self.meta.read_bytes()).hexdigest()
 
     def test_protect_until_exit(self):
@@ -40,6 +40,23 @@ class Binding(unittest.TestCase):
     def test_reject_manifest(self):
         with self.assertRaisesRegex(ValueError, 'Wrong manifest'), bind(self.root, '0'*64):
             self.fail('Accepted a changed manifest')
+
+    def test_same_length_substitution(self):
+        self.data.write_bytes(b'xyz')
+        with self.assertRaisesRegex(ValueError, 'file hash'), bind(self.root, self.pin):
+            self.fail('Same-size substitution accepted')
+        self.data.write_bytes(b'abc')
+
+    def test_directory_rename(self):
+        nested = self.data.parent/'GD13MY'
+        nested.mkdir()
+        self.data.rename(nested/self.data.name)
+        self.meta.write_text(self.meta.read_text().replace('app.hdr', 'gd13my/app.hdr'))
+        with bind(self.root, sha256(self.meta.read_bytes()).hexdigest()):
+            for folder in (nested, nested.parent, self.root):
+                with self.assertRaises(PermissionError):
+                    folder.rename(folder.with_suffix('.moved'))
+        nested.rename(nested.with_suffix('.moved'))
 
     def test_added_file(self):
         with self.assertRaisesRegex(ValueError, 'tree changed'), bind(self.root, self.pin):
