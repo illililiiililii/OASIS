@@ -58,6 +58,19 @@ def embedded_bench_clock(members):
 
 def check(archive, at):
     payloads = [(archive / name).read_bytes() for name in ARCHIVE_NAMES]
+    return _check_payloads(payloads, at)
+
+
+def check_bound(archive, at, media, disk, journals, binding_sha256):
+    """Use only the frozen archive pair, never re-open the supplied paths."""
+    from audit_gd13my_oem_app import bound_snapshot
+    snapshot = bound_snapshot(media, disk, archive, journals, binding_sha256)
+    result = _check_payloads(snapshot.payloads, at)
+    result['binding_sha256'] = snapshot.binding_sha256
+    return result
+
+
+def _check_payloads(payloads, at):
     hashes = [sha256(data).hexdigest() for data in payloads]
     entries = list(app_files(*payloads))
     members = {name.casefold(): data for name, data in entries}
@@ -133,11 +146,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--at', type=datetime.fromisoformat, help='UTC ISO timestamp, defaults to current UTC')
+    parser.add_argument('--media', type=Path)
+    parser.add_argument('--disk', type=Path)
+    parser.add_argument('--journal', type=Path, action='append', default=[])
+    parser.add_argument('--binding-sha256', help='Pin a previous PC DiskA audit including its APP archive')
     args = parser.parse_args()
     at = args.at or datetime.now(timezone.utc)
     if at.utcoffset() is None:
         parser.error('--at must include a UTC offset')
-    result = check(args.archive, at)
+    if args.media or args.disk or args.journal or args.binding_sha256 is not None:
+        if not (args.media and args.disk and args.binding_sha256):
+            parser.error('bound check requires --media, --disk and --binding-sha256 together')
+        result = check_bound(args.archive, at, args.media, args.disk, args.journal, args.binding_sha256)
+    else:
+        result = check(args.archive, at)
     print(json.dumps(result, indent=2))
     return 2 if result['failures'] else 0
 

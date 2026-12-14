@@ -5,7 +5,8 @@ from io import BytesIO
 from hashlib import sha256
 import json
 from pathlib import Path
-from struct import unpack_from
+from struct import pack, unpack_from
+from typing import NamedTuple
 
 from pyfatfs.PyFatFS import PyFatBytesIOFS
 
@@ -121,29 +122,78 @@ def av_layout(chain):
     return dict(clusters=clusters, breaks=breaks, contiguous=not breaks)
 
 
+class DiskASnapshot(NamedTuple):
+    """Only these immutable bytes are bound. No path authorizes later use."""
+    volume: bytes
+    payloads: tuple[bytes, ...]
+    binding_sha256: str
+
+
+def file_sha256(path):
+    digest = sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def bound_snapshot(media, disk, archive, journals, binding_sha256):
+    """Re-audit a previously pinned, contiguous and marker-free offline APP."""
+    if not isinstance(binding_sha256, str) or len(binding_sha256) != 64:
+        raise ValueError('A pinned SHA-256 is required')
+    return _audit(media, disk, archive, journals, False, False, True, binding_sha256)
+
+
 def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check_av=False):
-    sources = [media, disk, *journals, *(archive / n for n in ARCHIVE_NAMES)]
+    return _audit(media, disk, archive, journals, marker, diagnose, check_av, None)
+
+
+def _audit(media, disk, archive, journals, marker, diagnose, check_av, pin):
+    journals = tuple(journals)
+    archives = [archive / name for name in ARCHIVE_NAMES]
+    payloads = tuple(path.read_bytes() for path in archives)
+    members = list(app_files(*payloads))
+    expected = {path.casefold(): data for path, data in members}
+    if len(members) != len(expected):
+        raise ValueError('APP archive contains conflicting path case')
+    sources = [media, disk, *journals, *archives]
+
     def stamps():
         return [(s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
                 for s in (p.stat() for p in sources)]
     before = stamps()
-    members = list(app_files(*((archive / name).read_bytes() for name in ARCHIVE_NAMES)))
-    expected = {path.casefold(): data for path, data in members}
-    if len(members) != len(expected):
-        raise ValueError('APP archive contains conflicting path case')
     with media.open('rb') as full, disk.open('rb') as app:
-        parts = disk_partition_ranges(full.read(512))
+        mbr, disk_mbr = full.read(512), app.read(512)
+        if len(mbr) != 512 or len(disk_mbr) != 512:
+            raise ValueError('Short MBR read')
+        parts = disk_partition_ranges(mbr)
         start, end = next(part['lba'] for part in parts if part['index'] == 0)
         backing = AppPartitionOverlay(full, app)
         offset = (start - DISK_START_LBA) * 512
         backing.seek(offset)
         volume = bytearray(backing.read((end - start + 1) * 512))
-    base_hash = sha256(volume).digest()
+    if len(volume) != (end - start + 1) * 512:
+        raise ValueError('Short DiskA read')
+    base_hash = sha256(volume).hexdigest()
+    journal_hashes = []
     for path in journals:
+        # read_update_journal requires strictly increasing, unique 516-byte records.
+        journal_hash = sha256()
         for lba, data in read_update_journal(path, parts).items():
+            journal_hash.update(pack('<I', lba))
+            journal_hash.update(data)
             if start <= lba <= end:
                 index = (lba - start) * 512
                 volume[index:index + 512] = data
+        journal_hashes.append(journal_hash.hexdigest())
+
+    binding = dict(scope='GD13MY-PC-DiskA-v1', media_mbr=sha256(mbr).hexdigest(),
+                   disk_mbr=sha256(disk_mbr).hexdigest(), base=base_hash,
+                   journals=journal_hashes, effective=sha256(volume).hexdigest(),
+                   archive={n: sha256(p).hexdigest() for n, p in zip(ARCHIVE_NAMES, payloads)})
+    digest = sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    if pin is not None and digest != pin:
+        raise ValueError('DiskA audit binding changed')
 
     inventory = fat32_inventory(volume, start - DISK_START_LBA)
     if not inventory['fats_equal']:
@@ -175,7 +225,9 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check
     # A second, independently opened view catches a changing backing image
     # even where file size and timestamps have not changed.
     with media.open('rb') as full, disk.open('rb') as app:
-        backing = AppPartitionOverlay(full,app)
+        if full.read(512) != mbr or app.read(512) != disk_mbr:
+            raise ValueError('MBR changed after snapshot')
+        backing = AppPartitionOverlay(full, app)
         backing.seek((start - DISK_START_LBA)*512)
         fresh = sha256()
         remaining = len(volume)
@@ -185,11 +237,19 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check
                 raise ValueError('Short or invalid DiskA reread')
             fresh.update(data)
             remaining -= len(data)
-        if fresh.digest() != base_hash:
+        if fresh.hexdigest() != base_hash:
             raise ValueError('DiskA changed after snapshot')
+    if ([file_sha256(p) for p in journals] != journal_hashes or
+            [file_sha256(p) for p in archives] != list(binding['archive'].values())):
+        raise ValueError('APP archive or journal changed after snapshot')
     if before != stamps():
         raise ValueError('Input changed during DiskA audit')
-    return {**inventory, 'app_members': len(expected), 'fat_views_verified': 2,
+    if pin is not None:
+        if not inventory['av_layout']['contiguous']:
+            raise ValueError('Cannot bind a fragmented AV layout')
+        return DiskASnapshot(bytes(volume), payloads, digest)
+    return {**inventory, 'binding': binding, 'binding_sha256': digest,
+            'app_members': len(expected), 'fat_views_verified': 2,
             'install_marker': marker, 'journal_count': len(journals)}
 
 
