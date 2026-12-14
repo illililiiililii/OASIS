@@ -16,6 +16,17 @@ class ChainTests(unittest.TestCase):
         pack_into('<HI', data, 1536+26, 3, length)
         return data
 
+    def test_all_eoc_and_reserved_markers(self):
+        for high in (0, 0xa0000000, 0xf0000000):
+            for low in range(0x0ffffff0, 0x10000000):
+                value = high | low
+                with self.subTest(link=hex(value)):
+                    if low < 0x0ffffff8:
+                        with self.assertRaises(ValueError):
+                            verify_raw_chains(self.fixture(end=value), 3)
+                    else:
+                        self.assertEqual(verify_raw_chains(self.fixture(end=value, root=value), 3), 2)
+
     def test_lengths(self):
         self.assertEqual(verify_raw_chains(self.fixture(end=4,length=513),3),3)
         self.assertEqual(verify_raw_chains(self.fixture(end=0xfffffff8),3),2)

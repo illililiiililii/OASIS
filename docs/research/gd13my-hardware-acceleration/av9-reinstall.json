@@ -1,0 +1,43 @@
+{
+  "data_clusters": 512000,
+  "fats_equal": true,
+  "fat_entries_different": 0,
+  "fat_copy_lbas": [
+    5120,
+    9728
+  ],
+  "first_last_different_entries": [],
+  "first_copy_different_lbas": [],
+  "owned_clusters": 324673,
+  "av_layout": {
+    "clusters": 152767,
+    "breaks": 13,
+    "contiguous": false
+  },
+  "binding": {
+    "scope": "GD13MY-PC-DiskA-v1",
+    "media_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+    "disk_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+    "base": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+    "journals": [
+      "c85b24e679924edbbd2b65ac4f3da187b23a767d42c13bde2edc1e055a5e0a42",
+      "03a2db4bfbca4b8197e35fa21a002309e501456d91c4a38d2b11c4c4dfb52229",
+      "27afd2f15dccfb5805dba6b98a5b8c06eb2e2ad95854cf0319f3ca4c17a4d961",
+      "761ab9c8bb0cb50b92bf3899d7c0df05d7027527803af0ce5e11b952c20484d8",
+      "dc33bb89829193a2d77129388a43278a4fa7e7736a4dbd1c02b41161a6572207",
+      "1444fe21924d92d375e18e2cc9e400b4e0bd106fed3a845bc4a7ddfdce9ad607",
+      "2eb18a66ef41b32bef324a806f772e4833d4f2bc348a8f966fc4eeb06a75eb92",
+      "ba22d81091cf5a700a27c5bf010168020e51a4623d63674063eb797a605566ae"
+    ],
+    "effective": "5919548b03162b7abf969c6ac842bebfc89118f1f428c0d31a675eb3b2d5aef1",
+    "archive": {
+      "APP.hdr": "7f9681aecd844fcb4114362612751a08ad7cb1158018c2efe5c3ac1511e0f64d",
+      "APP.spd.000": "35588359ccf5c0d5ab1ef4851d845d6a15158d6d9364414ea148d4111e462075"
+    }
+  },
+  "binding_sha256": "5073defb5d2fedd6417c990f99078fb2473df8b28dbd3479a4a90f12b038f1f0",
+  "app_members": 123,
+  "fat_views_verified": 2,
+  "install_marker": false,
+  "journal_count": 8
+}
