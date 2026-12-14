@@ -1,5 +1,12 @@
 # 최신 인계 진입점
 
+## 2026-12-14 · Astra 11 · 실기 HOLD
+
+- P0 설치 부분 완료. [keep10](research/gd13my-hardware-acceleration/keep10.md) 122개 변형으로 기존 순정 RB를 연속 보존. USB 없는 메뉴 LCD 재확인. 기존 RC5 불합격 유지. [av11_bind](../tools/av11_bind.py)는 PC의 가상 입력에만 적용. 공식 전체 복원과 118개 실험 복원을 구분한다.
+- P0 후방 미해결. 지연 조건 FRAME 005/006 확인, 단축 읽기 뒤 72.477초간 후방 LCD 0. [순정 MMC ARM 대조](research/gd13my-hardware-acceleration/mmc10.md)에서 대기 또는 거짓 성공이 가능해 강제 완료 금지. [독립 복구](research/gd13my-hardware-acceleration/recovery10.md)는 보호 실패 후 쓰기 가능성, 실제 진입과 반복 시 파티션 안전성 미확인.
+- P1 [정수 FFmpeg](research/gd13my-hardware-acceleration/runtime10.md) 개인 실폰 30분 이상, 게스트 DD 698/698, 실제 FPS 우열 미판정. 연결 중 버즈 소리 없음, 분리 재생 정상. 재생 서비스 미광고 시 폰 상세 72. 같은 케이블 TLS 기한 두 차례 초과. 단일 콜백 실험은 ARM에서 중복 요청 2→1, 실폰 확인 전 미통합. 새 빌드 경로 Workspace/accel11-usb, 이전 사본 보존.
+- P1 [DSP](research/gd13my-hardware-acceleration/dsp11.md) 640조건에서 DMB 형식 6의 명령 쌍만 확인. 실제 DSP 완료와 DSS 직접 출력 미검증. Terra 9ef761a의 docs/research/{fat-storage-validation/RECHECK_43.md,neon-kernel-validation/README.md,aa-pipeline-profiling/HANDOFF.md} 대조. 독립 FAT 59조건과 구간 창 9 확인. VFP 소유자 전환 대조에서 D16–31 보존 근거 없음. NEON 강제 금지. 동일 12 AU 3회씩 h264bsd DD 1.40/1.22/1.51, 정수 UYVY 1.16/1.20/3.25, 정수 I420 1.36/1.40/3.75 ARM ACK/s. 부하가 달라 속도 우열 미판정. RC6·불량 USB·실기 쓰기 금지.
+
 ## 2026-12-14 · Astra 10 · 43a0f44 후속 · 실기 HOLD
 
 - P0 배치 부분 완료. [보존 실험](research/gd13my-hardware-acceleration/keep10.md)에서 119개 순정 시작 → 순정 설치기 122개 적용 → 합계 123개 정확, 순정 RB 유지, 단절 0. 변형된 RC5 테마를 일부 포기한 사전 조건부 실험이다. 기존 RC5 불합격과 순정 전체 복원 시 재단편화 위험은 유지한다.
