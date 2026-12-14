@@ -1,0 +1,17 @@
+# .061 installer allocation and repeatability
+
+**HOLD.** The same 123 hashes can pass a content check with a dangerous AV layout. No device writes, driver changes, archive reordering, defragmentation or format. The timing evidence is specific to the emulator.
+
+## Controlled application
+
+Start with the 119-member guarded original, replay only the 10,556-sector RC5 fresh preparation journal, stage the existing 44-file RC5 HOLD tree as FAT32 32 KiB clusters. Run tools/av9_observe.py with the local Ops/oem-observe.py adapter, --stock-launcher --calibrate --volatile-writes --staged-usb-32k --boot-clock-mhz 32 --trace-ucomh --trace-installer pointing to the original install.exe --stop-after applied --ram-journal. This reruns the installer body in CE. It does not repeat menu approval, real USB, or cold boot. The new writes.bin SHA-256 03a2db4bfbca4b8197e35fa21a002309e501456d91c4a38d2b11c4c4dfb52229 equals the prior RC5 application journal. DiskA data capacity 262144000 bytes, peak 166728192. Both FATs agree, no orphans, 123 correct hashes. --require-contiguous-av rejects it (2).
+
+Run tools/verify_av9_order.py on oem.allocation.jsonl and rc5/archive with assertions enabled. See av9-order.json. Installer 0x1a010 reads the header count at +0x100 and entries from +0x120. At the API boundary (CreateFile thunk 0x38654, IAT 0x58074), all 123 creates (LR 0x1569c) follow archive order. 118 have a preceding delete (LR 0x15658). Exceptions are uComH_New.exe and four additions. 268 payload writes (LR 0x1c0d8) account for 166199011 bytes. Calls establish attempts. Allocation deltas, not assumed API return codes, establish reuse.
+
+RBMedia_lit.gcf delete #237 frees 152767 clusters. Create #238 and 75 writes require 78216449 bytes. Instead of reusing 14812..167578 the chain starts at 337231 after LibVideo.dll ends at 337230. During API #266 the FAT write trace changes from sector 3071 ending at cluster 393215 to sector 0 starting at 3. Only 55985 clusters fit before this observed wrap. Global initial free count 189582 cannot predict this. The trace does not establish a permanent allocator limit or physical NAND fragmentation. A sequential next-free search is consistent with the observation. Sorting by size alone cannot certify an unknown starting cursor. No validated OEM switch for contiguous allocation or safe package-only workaround was established.
+
+## Repeated images
+
+Run tools/av9_inventory.py STOCK GD13MY rc5/run and again with rc28b/run --chain. av9-rc5.jsonl and av9-repeat.jsonl contain reconstructed historical journal states with source archive checks, volume hashes and cluster transitions. These are not fresh repeat installations. RC5 and RC2 both go from zero RB breaks to 16, then 25 on normal restore. In the RC2 series of five official restores RB has 25/12/7/4/2 breaks, NAVI NFD 1/0/20/6/2 and BT 0/4/6/2/2. Partition preservation does not restore layout. A fresh modified-after-restored cycle remains unverified.
+
+Require a trusted raw snapshot and exact members before and after installation. The offline gate checks both FATs, bounded chains, exact allocation, ownership and backing-file consistency during inspection. It cannot observe the target from a package alone or lock the device after verification. Even an unbroken chain does not clear the camera requirement. Terra 9a2fe59 validate_fat_whole.py against the new auditor accepted the synthetic control and rejected excess allocation, out-of-range reference, cycle, FAT disagreement and backing mutation. No Terra checkout changes.
