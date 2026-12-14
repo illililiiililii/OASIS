@@ -87,3 +87,13 @@ $r='docs/research/gd13my-hardware-acceleration'
 ~~~
 
 3476233 이후 세 ARM 송신 DLL의 SHA-256은 after8.jsonl의 dll 필드로 구분한다. 최초 3회 비교와 달리 후속 정상 경로는 각 1회이며 dd 3.43, planar 5.68, ff 4.67 fps였다. 표의 원래 소스는 ab61444 시점에서 시험 도구를 별도 적용한 것이다. 새 출력 폴더는 사전에 생성하며 이미 보존된 경로는 재사용하지 않는다. TLS 시험 키·USB 원본·RC5 바이너리는 결과 파일에 없다.
+
+## 세션 중 손상 시험
+
+위 변수로 다음 명령을 실행한다.
+
+~~~powershell
+& $py tests/ce_ffmpeg_abort.py "$j/post/unicorn-only$suffix" "$j/word/decoder.bench" $provider $rom $ssl
+~~~
+
+같은 12개 AU 중 0부터 센 1, 5, 11번을 각각 32바이트의 0으로 교체한 인증 세션 3개에서 정상 출력 해시 수, ACK, 디코드, 패킹 횟수가 각각 1, 5, 11이었다. 실패 AU까지 입력을 전달했으며 중간 GOP를 h264bsd로 넘기지 않았다. 종료 후 추적한 FFmpeg 할당, 게스트 할당과 표면 객체 잔량은 모두 0이다. graceful=false인 오류 종료다. 다음 IDR에서 복구하거나 동일 케이블로 재접속하는 시험은 아니다.
