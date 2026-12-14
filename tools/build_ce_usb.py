@@ -247,7 +247,12 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           h264_neon_chroma=False, directdraw_output=False, video_decoder='h264bsd', neon_uyvy=False,
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
-          video_worker=False, vid1_known_stream=False, worker_exchange=False):
+          video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
+          paired_uyvy=False):
+    if paired_uyvy and (device_build or not (runtime_acceleration and directdraw_output and h264_source)):
+        raise ValueError('Paired UYVY requires an isolated runtime DirectDraw build')
+    if bt_screen_only and (device_build or not (audio_playback and audio_capture and field_accel_detail)):
+        raise ValueError('BT screen-only comparison requires diagnostic audio and capture outside device builds')
     if worker_exchange and (not video_worker or device_build):
         raise ValueError('Buffer exchange requires the bench video worker')
     if vid1_known_stream and (device_build or not runtime_acceleration or settings_only or not h264_source):
@@ -302,10 +307,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         def run_tool(command):
             subprocess.run(command, check=True, cwd=work, env=environment, timeout=45)
 
-        def compile_neon(source_file, object_file):
+        def compile_neon(source_file, object_file, *flags):
             target = work / object_file
             run_tool([compiler, *options, '-march=armv7-a', '-mtune=cortex-a8', '-mfpu=neon',
-                      '-mfloat-abi=softfp', '-fno-lto', '-O3', '-c', source_file, '-o', target])
+                      '-mfloat-abi=softfp', '-fno-lto', '-O3', *flags, '-c', source_file, '-o', target])
             return target
 
         tls_library = build_bearssl(compiler, bearssl_source, work, options, run_tool) if bearssl_source is not None else None
@@ -355,6 +360,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             asm.write_text(import_assembly(exports, api), encoding='ascii')
             elf = work / (target + '.elf')
             units = [asm]
+            if bt_screen_only:
+                units.append('-DI30_BT_SCREEN_ONLY')
             if worker_exchange:
                 units.append('-DI30_WORKER_EXCHANGE')
             if vid1_known_stream:
@@ -378,7 +385,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         native_flags.append('-DI30_CE_DSP_VIDEO')
                     if neon_uyvy:
                         native_flags.append('-DI30_CE_NEON_UYVY')
-                        units.append(compile_neon(source / 'ce_aa_uyvy_neon.c', 'uyvy-neon.o'))
+                        flags = ['-DI30_PAIR_UYVY_TRIAL'] if paired_uyvy else []
+                        units.append(compile_neon(source / 'ce_aa_uyvy_neon.c', 'uyvy-neon.o', *flags))
                     run_tool([compiler, *options, *native_flags, '-fno-exceptions', '-fno-rtti',
                               '-c', source / unit, '-o', native])
                     units.extend((native, *(link_libs if dsp_video or neon_uyvy else link_libs[:1])))
@@ -471,6 +479,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['directdraw_output'] = True
             if neon_uyvy and target == NAVIGATION_MODULE:
                 report[target]['neon_uyvy'] = True
+                if paired_uyvy:
+                    report[target]['paired_uyvy'] = True
                 with elf.open('rb') as linked:
                     symbols = ELFFile(linked).get_section_by_name('.symtab')
                     pack = symbols.get_symbol_by_name('i30_neon_pack_uyvy')
@@ -495,6 +505,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['audio_capture'] = bool(audio_capture)
                 if video_worker:
                     report[target]['video_worker'] = 'one-slot-software-gdi'
+                if bt_screen_only:
+                    report[target]['bt_screen_only'] = True
                 if worker_exchange:
                     report[target]['worker_exchange'] = True
                 if vid1_known_stream:
@@ -621,6 +633,9 @@ def main():
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
     parser.add_argument('--vid1-known-stream', action='store_true',
                         help='Bench only: reject X output differing from the four-frame reference')
+    parser.add_argument('--paired-uyvy', action='store_true', help='Bench only: reuse chroma over two output lines')
+    parser.add_argument('--bt-screen-only', action='store_true',
+                        help='Bench only: omit USB audio and microphone services in stock Bluetooth mode')
     parser.add_argument('--worker-exchange', action='store_true',
                         help='Bench only: exchange the complete video message with the idle decoder slot')
     parser.add_argument('--video-worker', action='store_true',
@@ -692,6 +707,10 @@ def main():
         output = output.with_name(f'{output.name}-field-diagnostic')
     if args.video_fast_poll:
         output = output.with_name(f'{output.name}-fast-poll')
+    if args.paired_uyvy:
+        output = output.with_name(f'{output.name}-paired')
+    if args.bt_screen_only:
+        output = output.with_name(f'{output.name}-bt')
     if args.worker_exchange:
         output = output.with_name(f'{output.name}-exchange')
     if args.vid1_known_stream:
@@ -722,7 +741,8 @@ def main():
                    settings_only=args.settings_only, rom_evidence=args.rom_exports,
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
-                   vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange)
+                   vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange,
+                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy)
     print(json.dumps(report, indent=2))
 
 

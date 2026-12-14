@@ -1,0 +1,1667 @@
+{
+  "repeat": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "diagnostics": 110,
+        "dll": "e0497073fc1ee507bf1fc55c0799602acaf2ee48fdccb0982edac061065a3939",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3184082,
+        "ack_ms": [
+          281.0516999961692,
+          204.19189999665832,
+          175.60339999909047,
+          205.0736000019242,
+          157.01070000068285,
+          153.71769999910612,
+          144.79199999914272,
+          145.86689999850933,
+          140.8672999968985,
+          140.99630000418983,
+          140.9704999969108,
+          140.18220000434667
+        ],
+        "video_read_requests": {
+          "512": 265
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 14916800,
+          "poll_projection_calls": 22,
+          "read_link": 57985900,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 241196000,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 11587400,
+          "secure_read_calls": 12,
+          "receive_media": 113300,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1454311200,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 181170300,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 51184900,
+          "i30_video_push_calls": 12,
+          "send_media": 8760500,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.014400000509340316,
+          0.007800001185387373,
+          0.007099995855242014,
+          0.006200003554113209,
+          0.005900001269765198,
+          0.020799998310394585,
+          0.005799993232358247,
+          0.00670000008540228,
+          0.006100002792663872,
+          0.005099995178170502,
+          0.005900001269765198,
+          0.004699999408330768
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "d3c019654947f7c49d9e2deda9aca7de407bb606c06c9989bf7c4196306dbe64",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          195.38930000271648,
+          172.52600000210805,
+          156.357100000605,
+          149.65539999684552,
+          145.1355000026524,
+          144.76989999820944,
+          141.6899000032572,
+          142.4888999972609,
+          143.47249999991618,
+          139.37060000171186,
+          137.66629999736324,
+          143.259800002852
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 14350200,
+          "poll_projection_calls": 22,
+          "read_link": 18889400,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 234259800,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 9918200,
+          "secure_read_calls": 12,
+          "receive_media": 113100,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1295342200,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 172289300,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 48828300,
+          "i30_video_push_calls": 12,
+          "send_media": 9006200,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.014999997802078724,
+          0.005500005499925464,
+          0.005999994755256921,
+          0.005099995178170502,
+          0.005900001269765198,
+          0.00670000008540228,
+          0.005399997462518513,
+          0.004900000931229442,
+          0.005699999746866524,
+          0.00670000008540228,
+          0.005599998985417187,
+          0.02359999780310318
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "7f8e51debe6be7b4c4b2b12358354fe63ae554b891400b5373cb40b1560856e6",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3249618,
+        "ack_ms": [
+          243.53150000388268,
+          194.648499993491,
+          184.78860000323039,
+          210.53450000181329,
+          196.62280000193277,
+          181.0193999990588,
+          228.11530000035418,
+          211.89449999656063,
+          166.98570000153268,
+          167.01409999950556,
+          168.05159999785246,
+          167.03620000043884
+        ],
+        "video_read_requests": {
+          "512": 265
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 29468200,
+          "poll_projection_calls": 23,
+          "read_link": 67733000,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 271963600,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 14126500,
+          "secure_read_calls": 12,
+          "receive_media": 127200,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1472908000,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 192954500,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 56093500,
+          "i30_video_push_calls": 12,
+          "context_stub": 1171800,
+          "send_media": 9342000,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006100002792663872,
+          0.005199995939619839,
+          0.006399997801054269,
+          0.01309999788645655,
+          0.00670000008540228,
+          0.007100003131199628,
+          0.00790000194683671,
+          0.005900001269765198,
+          0.005000001692678779,
+          0.005900001269765198,
+          0.004900000931229442,
+          0.005800000508315861
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "b764c805961df43b1004301e2f59b9b71832e08aae17f95e215d82a75d08cb1c",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          218.99129999655997,
+          181.29540000518318,
+          182.11589999555144,
+          166.1284000001615,
+          167.43330000463175,
+          165.91090000292752,
+          167.5329999998212,
+          164.80329999467358,
+          166.46580000087852,
+          167.40739999659127,
+          151.96790000481997,
+          166.89429999678396
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 25898000,
+          "poll_projection_calls": 23,
+          "read_link": 19693700,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 245426500,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 10796000,
+          "secure_read_calls": 12,
+          "receive_media": 110800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1309452900,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 164553400,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 52168500,
+          "i30_video_push_calls": 12,
+          "context_stub": 1220200,
+          "send_media": 8967200,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006299997039604932,
+          0.006200003554113209,
+          0.004699999408330768,
+          0.006000002031214535,
+          0.007300004654098302,
+          0.006099995516706258,
+          0.007000002369750291,
+          0.005299996701069176,
+          0.007000002369750291,
+          0.010700001439545304,
+          0.006299997039604932,
+          0.005399997462518513
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          210.38090000365628,
+          181.11929999577114,
+          181.4440000016475,
+          167.3369999989518,
+          167.98320000089006,
+          166.2173000004259,
+          168.35909999645082,
+          166.29729999840492,
+          165.21349999675294,
+          152.54920000006678,
+          165.39779999584425,
+          153.07629999733763
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 24029000,
+          "poll_projection_calls": 23,
+          "read_link": 18619700,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 236544100,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 10200000,
+          "secure_read_calls": 12,
+          "receive_media": 106700,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1290220300,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 156541500,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 51680100,
+          "i30_video_push_calls": 12,
+          "context_stub": 804800,
+          "send_media": 8103600,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.004699999408330768,
+          0.013799995940644294,
+          0.006000002031214535,
+          0.006000002031214535,
+          0.006199996278155595,
+          0.006299997039604932,
+          0.006100002792663872,
+          0.01219999830937013,
+          0.005599998985417187,
+          0.006299997039604932,
+          0.00689999433234334,
+          0.006199996278155595
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          212.29119999770774,
+          229.03179999411805,
+          255.0885999953607,
+          306.88930000178516,
+          267.1524000033969,
+          211.79120000306284,
+          196.4019000006374,
+          167.01820000162115,
+          167.35809999954654,
+          165.43019999517128,
+          166.68810000555823,
+          167.8325999964727
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 35270800,
+          "poll_projection_calls": 23,
+          "read_link": 27571000,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 285346500,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 12873300,
+          "secure_read_calls": 12,
+          "receive_media": 149700,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1651416000,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 213808100,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 63687200,
+          "i30_video_push_calls": 12,
+          "context_stub": 1032400,
+          "send_media": 10677000,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.007800001185387373,
+          0.013899996702093631,
+          0.013199998647905886,
+          0.008499999239575118,
+          0.00839999847812578,
+          0.006900001608300954,
+          0.006499998562503606,
+          0.005299996701069176,
+          0.005599998985417187,
+          0.007099995855242014,
+          0.005699999746866524,
+          0.0045000051613897085
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "b764c805961df43b1004301e2f59b9b71832e08aae17f95e215d82a75d08cb1c",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          212.61499999673106,
+          228.23519999656128,
+          212.0020000002114,
+          196.93430000188528,
+          211.73719999933382,
+          195.85430000006454,
+          180.98069999541622,
+          165.95000000233995,
+          167.19169999851147,
+          152.38659999886295,
+          167.1356000006199,
+          167.8055999946082
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 28433200,
+          "poll_projection_calls": 23,
+          "read_link": 22629200,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 270435300,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 11497200,
+          "secure_read_calls": 12,
+          "receive_media": 116800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1455061500,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 188937300,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 56785600,
+          "i30_video_push_calls": 12,
+          "context_stub": 1030700,
+          "send_media": 9500400,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006000002031214535,
+          0.006599999323952943,
+          0.005900001269765198,
+          0.018200000340584666,
+          0.006300004315562546,
+          0.00790000194683671,
+          0.007100003131199628,
+          0.00549999822396785,
+          0.010000003385357559,
+          0.007000002369750291,
+          0.00910000380827114,
+          0.006400005077011883
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "7f8e51debe6be7b4c4b2b12358354fe63ae554b891400b5373cb40b1560856e6",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3249618,
+        "ack_ms": [
+          226.06699999596458,
+          226.6453999982332,
+          275.73849999316735,
+          346.3707999981125,
+          287.73950000322657,
+          260.3653000041959,
+          314.15089999791235,
+          241.60829999891575,
+          241.0424999980023,
+          182.62110000068787,
+          164.90660000272328,
+          168.8750999965123
+        ],
+        "video_read_requests": {
+          "512": 265
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 37383000,
+          "poll_projection_calls": 23,
+          "read_link": 98375900,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 330881400,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 16629900,
+          "secure_read_calls": 12,
+          "receive_media": 211900,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1892318800,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 237731500,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 68456000,
+          "i30_video_push_calls": 12,
+          "context_stub": 1187800,
+          "send_media": 11261300,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.005800000508315861,
+          0.014400000509340316,
+          0.017400001524947584,
+          0.01080000220099464,
+          0.009300005331169814,
+          0.01340000017080456,
+          0.008600000001024455,
+          0.013999997463542968,
+          0.005399997462518513,
+          0.006399997801054269,
+          0.007700000423938036,
+          0.005900001269765198
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "d3c019654947f7c49d9e2deda9aca7de407bb606c06c9989bf7c4196306dbe64",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          200.67659999767784,
+          171.51160000503296,
+          156.34339999814983,
+          149.71730000252137,
+          145.61420000245562,
+          143.70960000087507,
+          145.14090000011493,
+          147.87510000314796,
+          145.0429999968037,
+          156.81300000142073,
+          145.2664000025834,
+          148.62339999672258
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 14780500,
+          "poll_projection_calls": 22,
+          "read_link": 18751300,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 243049300,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 11014700,
+          "secure_read_calls": 12,
+          "receive_media": 115700,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1324504800,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 174879200,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 49500300,
+          "i30_video_push_calls": 12,
+          "send_media": 9634900,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.005599998985417187,
+          0.005399997462518513,
+          0.006100002792663872,
+          0.006000002031214535,
+          0.006800000846851617,
+          0.007000002369750291,
+          0.007199996616691351,
+          0.008100003469735384,
+          0.007099995855242014,
+          0.012799995602108538,
+          0.007399998139590025,
+          0.011099997209385037
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "e0497073fc1ee507bf1fc55c0799602acaf2ee48fdccb0982edac061065a3939",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3184082,
+        "ack_ms": [
+          205.8926000026986,
+          180.96990000049118,
+          176.3007000045036,
+          165.15999999683117,
+          151.662899996154,
+          147.0190999971237,
+          148.58280000044033,
+          151.8268999934662,
+          144.0541999982088,
+          149.5498000003863,
+          148.58370000001742,
+          155.86500000063097
+        ],
+        "video_read_requests": {
+          "512": 265
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 15254800,
+          "poll_projection_calls": 22,
+          "read_link": 61701100,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 251413300,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 12173300,
+          "secure_read_calls": 12,
+          "receive_media": 110800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1335828700,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 179428700,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 51390700,
+          "i30_video_push_calls": 12,
+          "send_media": 9133000,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006099995516706258,
+          0.00670000008540228,
+          0.005200003215577453,
+          0.006299997039604932,
+          0.007299997378140688,
+          0.006000002031214535,
+          0.006599999323952943,
+          0.006900001608300954,
+          0.010199997632298619,
+          0.006300004315562546,
+          0.006999995093792677,
+          0.005599998985417187
+        ]
+      }
+    ]
+  },
+  "btpair": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "diagnostics": 110,
+        "dll": "6738e808db9f83ee7fd3a184630c15cd1eba5bb86f4ec1bb98cba68674466506",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          263.85199999640463,
+          349.7084000046016,
+          366.8383000040194,
+          330.94039999559755,
+          343.76809999957914,
+          206.11939999798778,
+          197.0562999995309,
+          197.68660000409,
+          192.4215000035474,
+          190.42400000034831,
+          187.54099999932805,
+          185.66930000088178
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 28385400,
+          "poll_projection_calls": 22,
+          "read_link": 37054700,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 396985500,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 18719700,
+          "secure_read_calls": 12,
+          "receive_media": 176300,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 2152201900,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 269810000,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 76938000,
+          "i30_video_push_calls": 12,
+          "send_media": 13374500,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.018699996871873736,
+          0.018799997633323073,
+          0.012399999832268804,
+          0.012099997547920793,
+          0.007499998901039362,
+          0.013199998647905886,
+          0.010199997632298619,
+          0.00790000194683671,
+          0.006599999323952943,
+          0.006199996278155595,
+          0.00670000008540228,
+          0.00910000380827114
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          276.6890999992029,
+          240.38239999936195,
+          242.76500000269152,
+          211.63800000067567,
+          213.76450000389013,
+          227.55389999656472,
+          208.3619999975781,
+          196.28680000460008,
+          214.47059999627527,
+          224.09530000004452,
+          196.5139999956591,
+          200.0213999999687
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 48583400,
+          "poll_projection_calls": 23,
+          "read_link": 27189900,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 328926000,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 13314000,
+          "secure_read_calls": 12,
+          "receive_media": 164800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1737443200,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 239461500,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 65317100,
+          "i30_video_push_calls": 12,
+          "context_stub": 1247100,
+          "send_media": 13349900,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.007000002369750291,
+          0.006599999323952943,
+          0.007500006176996976,
+          0.006299997039604932,
+          0.008700000762473792,
+          0.007200003892648965,
+          0.008700000762473792,
+          0.008500006515532732,
+          0.00790000194683671,
+          0.007700000423938036,
+          0.007000002369750291,
+          0.012700002116616815
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          285.512700000254,
+          258.3283999993,
+          424.22000000078697,
+          361.5635999958613,
+          377.2078000038164,
+          332.16109999921173,
+          376.6453000062029,
+          269.27900000009686,
+          194.923100003507,
+          196.20810000196798,
+          198.41810000070836,
+          209.62480000162032
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 65351800,
+          "poll_projection_calls": 23,
+          "read_link": 44854600,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 430120300,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 19425500,
+          "secure_read_calls": 12,
+          "receive_media": 205900,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 2314246500,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 317659000,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 85489800,
+          "i30_video_push_calls": 12,
+          "context_stub": 1444800,
+          "send_media": 14768500,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006800000846851617,
+          0.018200000340584666,
+          0.012600001355167478,
+          0.012700002116616815,
+          0.013899996702093631,
+          0.012099997547920793,
+          0.00839999847812578,
+          0.007399998139590025,
+          0.00549999822396785,
+          0.00689999433234334,
+          0.00790000194683671,
+          0.007099995855242014
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "6738e808db9f83ee7fd3a184630c15cd1eba5bb86f4ec1bb98cba68674466506",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          259.6810999966692,
+          249.22480000532232,
+          238.86020000645658,
+          230.62010000285227,
+          195.51690000662347,
+          196.1012000028859,
+          191.4736999970046,
+          212.842200002342,
+          225.04339999431977,
+          189.90170000324724,
+          187.94250000064494,
+          206.99710000189953
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 24078700,
+          "poll_projection_calls": 22,
+          "read_link": 31750300,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 330488200,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 14069800,
+          "secure_read_calls": 12,
+          "receive_media": 164800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1844786700,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 246735300,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 65833200,
+          "i30_video_push_calls": 12,
+          "send_media": 13054700,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.005900001269765198,
+          0.007299997378140688,
+          0.005500005499925464,
+          0.005799993232358247,
+          0.007399998139590025,
+          0.012300006346777081,
+          0.013199998647905886,
+          0.014599994756281376,
+          0.007300004654098302,
+          0.007099995855242014,
+          0.02939999831141904,
+          0.006599999323952943
+        ]
+      }
+    ]
+  },
+  "usb": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 1,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          210.2043999984744,
+          196.29940000595525,
+          181.78860000625718,
+          167.3889000012423,
+          168.01729999860981,
+          166.57449999911478,
+          164.53000000183238,
+          151.8201999933808,
+          165.76980000536423,
+          166.2283000041498,
+          185.55880000349134,
+          194.32719999895198
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 27514600,
+          "poll_projection_calls": 23,
+          "read_link": 21689200,
+          "read_link_calls": 131,
+          "br_ssl_engine_recvrec_ack": 246628100,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 10600600,
+          "secure_read_calls": 12,
+          "receive_media": 117700,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1344047200,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 164307600,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 50605500,
+          "i30_video_push_calls": 12,
+          "context_stub": 1451300,
+          "send_media": 9095100,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.00670000008540228,
+          0.006199996278155595,
+          0.006199996278155595,
+          0.004499997885432094,
+          0.006399997801054269,
+          0.006000002031214535,
+          0.005500005499925464,
+          0.006400005077011883,
+          0.005699999746866524,
+          0.008299997716676444,
+          0.019899998733308166,
+          0.004900000931229442
+        ]
+      }
+    ]
+  },
+  "short": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "diagnostics": 110,
+        "dll": "6738e808db9f83ee7fd3a184630c15cd1eba5bb86f4ec1bb98cba68674466506",
+        "worker": false,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          275.46210000582505,
+          240.0225000019418,
+          224.86919999937527,
+          203.9952999984962,
+          197.6587999961339,
+          196.072800004913,
+          193.56700000207638,
+          207.0856000063941,
+          185.5297000001883,
+          188.15059999906225,
+          191.90969999908702,
+          187.38029999803985
+        ],
+        "video_read_requests": {
+          "512": 53,
+          "4096": 112,
+          "3584": 16,
+          "3072": 16,
+          "2560": 16,
+          "2048": 17,
+          "1536": 17,
+          "1024": 18
+        },
+        "short_reads": 212,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 21659400,
+          "poll_projection_calls": 22,
+          "read_link": 78460400,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 320496200,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 15762700,
+          "secure_read_calls": 12,
+          "receive_media": 148800,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1735906900,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 234492700,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 58729300,
+          "i30_video_push_calls": 12,
+          "send_media": 13097900,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006800000846851617,
+          0.008499999239575118,
+          0.006599999323952943,
+          0.007899994670879096,
+          0.007299997378140688,
+          0.008200004231184721,
+          0.007100003131199628,
+          0.008199996955227107,
+          0.00670000008540228,
+          0.007499998901039362,
+          0.008000002708286047,
+          0.007599999662488699
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          317.7243999962229,
+          257.6130999950692,
+          242.1191999965231,
+          225.41990000172518,
+          211.39409999886993,
+          227.38979999849107,
+          227.30450000381097,
+          225.7930000050692,
+          212.1627999949851,
+          212.87300000403775,
+          196.30340000003343,
+          194.89810000231955
+        ],
+        "video_read_requests": {
+          "512": 53,
+          "4096": 112,
+          "3584": 16,
+          "3072": 16,
+          "2560": 16,
+          "2048": 17,
+          "1536": 17,
+          "1024": 18
+        },
+        "short_reads": 212,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 39769200,
+          "poll_projection_calls": 23,
+          "read_link": 76951200,
+          "read_link_calls": 327,
+          "br_ssl_engine_recvrec_ack": 319191200,
+          "br_ssl_engine_recvrec_ack_calls": 44,
+          "secure_read": 14637600,
+          "secure_read_calls": 12,
+          "receive_media": 137100,
+          "receive_media_calls": 12,
+          "h264bsdDecode": 1789838300,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 216434000,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 65588100,
+          "i30_video_push_calls": 12,
+          "context_stub": 1254500,
+          "send_media": 11212000,
+          "send_media_calls": 18
+        },
+        "gdi_stub_ms": [
+          0.006400005077011883,
+          0.006900001608300954,
+          0.006399997801054269,
+          0.006399997801054269,
+          0.007100003131199628,
+          0.00670000008540228,
+          0.007299997378140688,
+          0.006400005077011883,
+          0.006300004315562546,
+          0.014700002793688327,
+          0.008000002708286047,
+          0.006600006599910557
+        ]
+      }
+    ]
+  },
+  "packed": [
+    {
+      "size": [
+        320,
+        240
+      ],
+      "level": 20,
+      "input": "3dbb40d118c0dc29419fed16bce4f3401763bbcb5c1b9c324cff8b9dd6ff08a9",
+      "i420": "c043940075740eafdac3848b64549bfccc0a2a86380b5f136d43cb879ebb3388",
+      "slots": [
+        214572,
+        193492
+      ]
+    },
+    {
+      "size": [
+        352,
+        288
+      ],
+      "level": 20,
+      "input": "e27b539abe99650ce64970c2ce8fc3c2dfb75c5352121730bed61a5bb861d826",
+      "i420": "d43d845ddb8b9865d52bb1a451feedb246f922a344b5f08b5a66371b415798d3",
+      "slots": [
+        280428,
+        253972
+      ]
+    },
+    {
+      "size": [
+        640,
+        360
+      ],
+      "level": 30,
+      "input": "0fddbe355921300aa530f1b2043d65bf144b0b308eba959924c58c7b2d33f499",
+      "i420": "9b100b790efbd5af1f0e264c3d8e877db82aa65ac9136fd109cd59dfb8162829",
+      "slots": [
+        609612,
+        563572
+      ]
+    },
+    {
+      "size": [
+        720,
+        480
+      ],
+      "level": 30,
+      "input": "e4555e2a711ce279b5b0ebdfab2664645c7118bcc0aa144e1af380dc197d666e",
+      "i420": "93a565cd696dbb0b1921323d69196aae5b8608c3595ff26df5a1e0211e3139d1",
+      "slots": [
+        908668,
+        842468
+      ]
+    },
+    {
+      "size": [
+        800,
+        480
+      ],
+      "level": 31,
+      "input": "bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf",
+      "i420": "bb3a85f40f46515cf4a8dc3011a02c54c9bb27a96ddf8855bf1872d517e85e72",
+      "slots": [
+        1004668,
+        933668
+      ]
+    }
+  ],
+  "focus": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "diagnostics": 110,
+        "dll": "6738e808db9f83ee7fd3a184630c15cd1eba5bb86f4ec1bb98cba68674466506",
+        "worker": false,
+        "ack_and_paint_at_focus": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ],
+          [
+            12,
+            12
+          ]
+        ],
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3188178,
+        "ack_ms": [
+          259.5056999998633,
+          233.67859999416396,
+          195.89819999964675,
+          193.394800000533,
+          182.03129999892553,
+          180.2839000010863,
+          179.2961999963154,
+          184.89240000053542,
+          182.89910000021337,
+          197.748300000967,
+          180.8071000050404,
+          171.6794000021764
+        ],
+        "video_read_requests": {
+          "512": 35,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 26415800,
+          "poll_projection_calls": 33,
+          "read_link": 27399100,
+          "read_link_calls": 164,
+          "br_ssl_engine_recvrec_ack": 303316000,
+          "br_ssl_engine_recvrec_ack_calls": 66,
+          "secure_read": 16744700,
+          "secure_read_calls": 23,
+          "receive_media": 278400,
+          "receive_media_calls": 23,
+          "h264bsdDecode": 1652904900,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 225927200,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 57522600,
+          "i30_video_push_calls": 12,
+          "send_media": 15602500,
+          "send_media_calls": 29
+        },
+        "gdi_stub_ms": [
+          0.006399997801054269,
+          0.008100003469735384,
+          0.00530000397702679,
+          0.005099995178170502,
+          0.02479999966453761,
+          0.005900001269765198,
+          0.006900001608300954,
+          0.00670000008540228,
+          0.005899993993807584,
+          0.006100002792663872,
+          0.00670000008540228,
+          0.005399997462518513
+        ]
+      },
+      {
+        "diagnostics": 110,
+        "dll": "2e387516ebca2e3793107a4fa62502834a850609451c93cbb962e41cf3ba3e5f",
+        "worker": true,
+        "ack_and_paint_at_focus": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            11
+          ]
+        ],
+        "services": [
+          3,
+          1,
+          2
+        ],
+        "playback_queries": 0,
+        "capture_queries": 0,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3220946,
+        "ack_ms": [
+          261.28869999956805,
+          226.82540000096196,
+          210.06630000192672,
+          212.04080000461545,
+          210.44560000154888,
+          180.403500002285,
+          196.87210000120103,
+          195.19410000066273,
+          195.6179999979213,
+          196.21110000298359,
+          197.43040000321344,
+          212.2481999977026
+        ],
+        "video_read_requests": {
+          "512": 36,
+          "4096": 16,
+          "3584": 10,
+          "1024": 3,
+          "2048": 1,
+          "3072": 2,
+          "2560": 2
+        },
+        "short_reads": 0,
+        "host_wall_ns_excluding_nested_stages": {
+          "poll_projection": 38431400,
+          "poll_projection_calls": 35,
+          "read_link": 29469100,
+          "read_link_calls": 168,
+          "br_ssl_engine_recvrec_ack": 295938100,
+          "br_ssl_engine_recvrec_ack_calls": 68,
+          "secure_read": 14934700,
+          "secure_read_calls": 24,
+          "receive_media": 257900,
+          "receive_media_calls": 24,
+          "h264bsdDecode": 1641059000,
+          "h264bsdDecode_calls": 110,
+          "i30_bgra_blocks": 209913500,
+          "i30_bgra_blocks_calls": 12,
+          "i30_video_push": 61632500,
+          "i30_video_push_calls": 12,
+          "context_stub": 1318400,
+          "send_media": 93611700,
+          "send_media_calls": 30
+        },
+        "gdi_stub_ms": [
+          0.00670000008540228,
+          0.006099995516706258,
+          0.00670000008540228,
+          0.00650000583846122,
+          0.006999995093792677,
+          0.005799993232358247,
+          0.006900001608300954,
+          0.012600001355167478,
+          0.006100002792663872,
+          0.006100002792663872,
+          0.007100003131199628,
+          0.006099995516706258
+        ]
+      }
+    ]
+  }
+}

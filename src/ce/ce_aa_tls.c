@@ -1799,7 +1799,13 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* MediaSinkService, PCM media, 48 kHz / 16-bit / two channels. */
         static const uint8_t audio_channel[] = {0x0a, 18, 8, I30_PROJECTION_AUDIO_CHANNEL,
             0x1a, 14, 8, 1, 16, 3, 0x1a, 8, 8, 0x80, 0xf7, 2, 16, 16, 24, 2};
+#ifdef I30_BT_SCREEN_ONLY
+        /* Do not offer a media sink that cannot play. The phone still
+         * controls routing and may reject a display-only receiver. */
+        playback = usb_audio && i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
+#else
         playback = !usb_audio || i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
+#endif
         if (playback) {
             memcpy(s->control + end, audio_channel, sizeof(audio_channel));
             end += sizeof(audio_channel);
@@ -1811,11 +1817,16 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* MediaSourceService, PCM 16 kHz / 16-bit / mono, unavailable during a call. */
         static const uint8_t mic_channel[] = {0x0a, 17, 8, I30_PROJECTION_MIC_CHANNEL,
             0x2a, 13, 8, 1, 0x12, 7, 8, 0x80, 0x7d, 16, 16, 24, 1, 24, 0};
-        microphone = i30_capture_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
+#ifdef I30_BT_SCREEN_ONLY
+        const int offer_mic = usb_audio;
+#else
+        const int offer_mic = 1;
+#endif
+        microphone = offer_mic && i30_capture_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
         if (microphone) {
             memcpy(s->control + end, mic_channel, sizeof(mic_channel));
             end += sizeof(mic_channel);
-        } else {
+        } else if (offer_mic) {
             OutputDebugStringW(L"i30 CE PCM microphone format is unavailable.\r\n");
         }
 #endif

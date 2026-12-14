@@ -14,8 +14,10 @@
 static inline int i30_pack_uyvy(const I30VideoGeometry *frame, const unsigned char *i420,
                                unsigned char *surface, size_t size, size_t pitch)
 {
+#ifdef I30_PAIR_UYVY_TRIAL
     if (!frame)
         return 0;
+#endif
     const size_t width = frame->width, height = frame->height;
     const size_t coded_w = frame->coded_w, coded_h = frame->coded_h;
     if (!i420 || !surface || !width || !height || !coded_w || !coded_h ||

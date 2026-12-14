@@ -28,8 +28,10 @@ STAGES = ('br_ssl_engine_recvrec_ack', 'receive_media', 'secure_read', 'read_lin
 class Bench(ce.NativeUsbStress):
     instruction_limit = 0
 
-    def __init__(self, path, files, peer, frames, count):
+    def __init__(self, path, files, peer, frames, count, usb_unavailable):
         super().__init__(path, files, peer, frames, fps=30, motion=True, empty_receive="pending")
+        self.focus_probe = False
+        self.control_order = []
         self.short_reads = 0
         self.fragment = False
         self.video_reads = Counter()
@@ -47,6 +49,11 @@ class Bench(ce.NativeUsbStress):
         self.returns = set()
         abi = json.loads(path.with_name('abi.json').read_text())[path.name]
         assert abi['sha256'] == sha256(path.read_bytes()).hexdigest()
+        self.screen_only = abi.get('bt_screen_only', False)
+        self.usb_unavailable = usb_unavailable
+        self.playback_queries = self.capture_queries = 0
+        if self.screen_only or usb_unavailable:
+            self.optional_channels.remove(4)
         self.rvas = abi['video_function_rvas']
         for name in STAGES:
             addr = self.base + self.rvas[name]
@@ -73,6 +80,17 @@ class Bench(ce.NativeUsbStress):
             self.block_hook = self.cpu.hook_add(UC_HOOK_BLOCK, self.block,
                                                 begin=self.base, end=self.base + self.pe.OPTIONAL_HEADER.SizeOfImage - 1)
 
+    def waveInOpen(self, *args):
+        self.capture_queries += 1
+        assert not self.screen_only or self.usb_unavailable
+        return super().waveInOpen(*args)
+
+    def waveOutOpen(self, handle, device, fmt, callback, instance, flags, *_):
+        assert self.usb_unavailable, 'Stock Bluetooth must not open or probe WaveOut'
+        assert (handle, device, callback, instance, flags) == (0, 0xffffffff, 0, 0, 1)
+        self.playback_queries += 1
+        return 32
+
     def bulk(self, pipe, callback, context, flag, size, data, pa):
         if flag & 0x80 and self.started_video and self.video_acks < len(self.frames):
             self.video_reads[size] += 1
@@ -89,6 +107,19 @@ class Bench(ce.NativeUsbStress):
         if self.count and index == 1:
             self.cpu.hook_del(self.block_hook)
         super().send_video(index)
+        if self.focus_probe:
+            self.service_frame(b'\x00\x12\x08\x01')
+
+    def dispatch_secure(self, channel, flags, message):
+        if self.focus_probe and self.started_video and channel == 0 and message[:2] == b'\x00\x13':
+            assert message == b'\x00\x13\x08\x03\x10\x00'
+            self.control_order.append((self.video_acks, self.projected))
+            # A deliberately delayed worker can run after control transmission.
+            if self.task:
+                assert self.handles[self.ready][1]
+                self.cpu.emu_stop()
+            return
+        super().dispatch_secure(channel, flags, message)
 
     def block(self, cpu, address, size, user):
         # ARM state, count translated slots, including condition-failed ones.
@@ -124,6 +155,8 @@ class Bench(ce.NativeUsbStress):
         return super().StretchDIBits(dc, x, y, width)
 
     def GetFileAttributesW(self, path, *_):
+        if self.usb_unavailable and self.text(path) == r'\DiskA3\i30-aa-usb-audio.opt':
+            return 0x80
         if self.text(path) == r'\DiskA3\i30-aa-diagnostics.opt':
             return 0x80
         return super().GetFileAttributesW(path)
@@ -172,7 +205,8 @@ class Bench(ce.NativeUsbStress):
         self.handles[h][1] = op == 3
         if h == self.ready and op == 3:
             assert self.task and not self.worker
-            self.cpu.emu_stop()
+            if not self.focus_probe or self.video_acks == len(self.frames):
+                self.cpu.emu_stop()
         return 1
 
     def WaitForSingleObject(self, h, timeout, *_):
@@ -241,14 +275,22 @@ class Bench(ce.NativeUsbStress):
         raise RuntimeError('Handoff limit')
 
 
-def measure(dll, files, peer, frames, count, fragment):
-    guest = Bench(dll, files, peer, frames, count)
+def measure(dll, files, peer, frames, count, fragment, usb_unavailable, focus_probe):
+    guest = Bench(dll, files, peer, frames, count, usb_unavailable)
     guest.fragment = fragment
+    guest.focus_probe = focus_probe
     guest.attach()
     if fragment and guest.max_read > 512:
         assert guest.short_reads > 0
     assert guest.authenticated and guest.closed_gracefully and guest.input_bound
     assert guest.video_acks == guest.projected == len(frames)
+    if focus_probe:
+        offset = 0 if guest.task else 1
+        assert guest.control_order == [(i+offset, i+offset) for i in range(len(frames))], guest.control_order
+    if usb_unavailable:
+        assert guest.playback_queries == guest.capture_queries == 1
+    assert guest.audio_focus_denied
+    assert [event[:3] for event in guest.touch_reports] == list(guest.gesture)
     assert not guest.allocations and not any(guest.stack)
     assert all(record[2] for record in guest.handles.values())
     assert bool(guest.task) == guest.exited
@@ -262,6 +304,9 @@ def measure(dll, files, peer, frames, count, fragment):
         return dict(dll=sha256(dll.read_bytes()).hexdigest(), pixels=guest.pixels.hexdigest(),
                     first_frame_arm_slots=dict(guest.slots))
     return dict(diagnostics=report['decode_calls'], dll=sha256(dll.read_bytes()).hexdigest(), worker=guest.exited,
+                ack_and_paint_at_focus=guest.control_order,
+                services=[channel.id for channel in guest.services.channels],
+                playback_queries=guest.playback_queries, capture_queries=guest.capture_queries, touches=len(guest.touch_reports),
                 pixels=guest.pixels.hexdigest(), frames=guest.projected, peak=guest.peak_bytes, ack_ms=guest.frame_times,
                 video_read_requests=dict(guest.video_reads), short_reads=guest.short_reads,
                 host_wall_ns_excluding_nested_stages=dict(guest.stats),
@@ -272,6 +317,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rom-exports', type=Path, required=True)
     parser.add_argument('--openssl', type=Path, required=True)
+    parser.add_argument('--usb-unavailable', action='store_true', help='Select USB sound with both formats unavailable')
+    parser.add_argument('--focus-probe', action='store_true',
+                        help='Request focus behind each video message, scheduling the worker after the reply')
     parser.add_argument('--fragment', action='store_true', help='Inject 513-byte short batch completions')
     parser.add_argument('--count', action='store_true', help='Count translated ARM slots on first frame instead of timing')
     parser.add_argument('builds', type=Path, nargs='+')
@@ -285,7 +333,7 @@ if __name__ == '__main__':
         pin = sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
         files = {'i30-aare.opt': b'1\n', 'i30-aare-ca.pem': pem, 'i30-aare-client.pem': pem,
                  'i30-aare-client-key.pem': key.read_bytes(), 'i30-aare-peer-sha256.txt': pin + b'\r\n'}
-        runs = [measure(b/'i30usb.dll', files, peer, frames, args.count, args.fragment) for b in args.builds]
+        runs = [measure(b/'i30usb.dll', files, peer, frames, args.count, args.fragment, args.usb_unavailable, args.focus_probe) for b in args.builds]
         assert len({item['pixels'] for item in runs}) == 1
         print(json.dumps(dict(input=sha256(b''.join(frames)).hexdigest(), sizes=list(map(len, frames)),
                               runs=runs)))
