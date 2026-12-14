@@ -2,6 +2,7 @@
 
 import argparse
 from io import BytesIO
+from hashlib import sha256
 import json
 from pathlib import Path
 from struct import unpack_from
@@ -41,6 +42,54 @@ def fat32_inventory(volume, partition_lba):
             'first_copy_different_lbas': sorted({first + i // 128 for i in differences})}
 
 
+def verify_raw_chains(volume, data_clusters):
+    """Bound every chain before PyFatFS sees a possibly cyclic directory."""
+    sector, spc, reserved, copies = unpack_from('<HBHB', volume, 11)
+    fat_sectors, root = unpack_from('<I4xI', volume, 36)
+    size = sector * spc
+    base = sector * (reserved + copies * fat_sectors)
+    owned = bytearray(data_clusters + 2)
+    pending = [(root, None, 0)]
+    while pending:
+        head, expected, depth = pending.pop()
+        if depth > 64:
+            raise ValueError('DiskA directory nesting exceeds bench limit')
+        count = 0
+        scan = expected is None
+        c = head
+        while True:
+            if not 2 <= c < len(owned) or owned[c]:
+                raise ValueError(f'Invalid, shared or cyclic raw DiskA cluster {c}')
+            owned[c] = 1
+            count += 1
+            if scan:
+                pos = base + (c-2) * size
+                for off in range(pos, pos+size, 32):
+                    if volume[off] == 0:
+                        scan = False
+                        break
+                    attr = volume[off+11]
+                    if volume[off] == 0xe5 or attr == 15 or attr & 8:
+                        continue
+                    if volume[off:off+11] in (b'.          ', b'..         '):
+                        continue
+                    high, low, length = unpack_from('<H4xHI', volume, off+20)
+                    first = (high << 16) | low
+                    if not (attr & 16) and not length and not first:
+                        continue
+                    need = None if attr & 16 else (length+size-1)//size
+                    pending.append((first, need, depth+1))
+            nxt = unpack_from('<I', volume, reserved*sector+4*c)[0] & 0x0fffffff
+            if nxt >= 0x0ffffff8:
+                break
+            if nxt >= 0x0ffffff0:
+                raise ValueError('Reserved or bad DiskA cluster')
+            c = nxt
+        if expected is not None and count != expected:
+            raise ValueError(f'DiskA length mismatch at {head}: need {expected}, found {count}')
+    return sum(owned)
+
+
 def verify_allocation(fs, paths, data_clusters):
     """Check ownership even if a host-side marker operation made both tables identical."""
     owned = bytearray(data_clusters + 2)
@@ -73,6 +122,11 @@ def av_layout(chain):
 
 
 def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check_av=False):
+    sources = [media, disk, *journals, *(archive / n for n in ARCHIVE_NAMES)]
+    def stamps():
+        return [(s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+                for s in (p.stat() for p in sources)]
+    before = stamps()
     members = list(app_files(*((archive / name).read_bytes() for name in ARCHIVE_NAMES)))
     expected = {path.casefold(): data for path, data in members}
     if len(members) != len(expected):
@@ -84,6 +138,7 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check
         offset = (start - DISK_START_LBA) * 512
         backing.seek(offset)
         volume = bytearray(backing.read((end - start + 1) * 512))
+    base_hash = sha256(volume).digest()
     for path in journals:
         for lba, data in read_update_journal(path, parts).items():
             if start <= lba <= end:
@@ -96,9 +151,12 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check
             return {**inventory, 'app_members': None, 'fat_views_verified': 0, 'journal_count': len(journals)}
         raise ValueError(f'DiskA FAT32 mirrors disagree: {inventory}')
     # Both tables are byte-identical. Read one view without changing either copy.
+    raw_count = verify_raw_chains(volume, inventory['data_clusters'])
     with PyFatBytesIOFS(BytesIO(volume)) as fs:
         paths = list(fs.walk.files('/'))
         inventory['owned_clusters'] = verify_allocation(fs, paths, inventory['data_clusters'])
+        if raw_count != inventory['owned_clusters']:
+            raise ValueError('Raw and filesystem DiskA ownership differ')
         names = {path.casefold(): path for path in paths}
         install = names.pop('/install.a', None)
         if bool(install) != marker or (install and fs.getsize(install) != 1):
@@ -114,6 +172,23 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check
         for key, path in names.items():
             if fs.readbytes(path) != expected[key]:
                 raise ValueError(f'DiskA has a changed APP member: {path}')
+    # A second, independently opened view catches a changing backing image
+    # even where file size and timestamps have not changed.
+    with media.open('rb') as full, disk.open('rb') as app:
+        backing = AppPartitionOverlay(full,app)
+        backing.seek((start - DISK_START_LBA)*512)
+        fresh = sha256()
+        remaining = len(volume)
+        while remaining:
+            data = backing.read(min(remaining, 1024*1024))
+            if not data or len(data)>remaining:
+                raise ValueError('Short or invalid DiskA reread')
+            fresh.update(data)
+            remaining -= len(data)
+        if fresh.digest() != base_hash:
+            raise ValueError('DiskA changed after snapshot')
+    if before != stamps():
+        raise ValueError('Input changed during DiskA audit')
     return {**inventory, 'app_members': len(expected), 'fat_views_verified': 2,
             'install_marker': marker, 'journal_count': len(journals)}
 

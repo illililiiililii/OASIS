@@ -36,6 +36,18 @@ PC_CAPACITY_PROFILES = {
 }
 
 
+# Confirmed normal OEM FAT32 outcomes. Capacity qualification alone cannot
+# establish the post-install allocation or guarantee reverse response.
+AV_FRAGMENTATION = {
+    ('7f9681aecd844fcb4114362612751a08ad7cb1158018c2efe5c3ac1511e0f64d',
+     '35588359ccf5c0d5ab1ef4851d845d6a15158d6d9364414ea148d4111e462075'): [16],
+    ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',
+     '05571d6df59fccd77b73132c6bfa6c94962688819211811bdf177780ac075563'): [16],
+    ('1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7',
+     '491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61'): [25, 12, 7, 4, 2],
+}
+
+
 def embedded_bench_clock(members):
     # The clock switch can still be present even when its data file is missing.
     markers = (b'I30UTC01', '-i30clock'.encode('utf-16le'), 'i30-emu-utc.bin'.encode('utf-16le'))
@@ -52,6 +64,9 @@ def check(archive, at):
     failures = [f'PC clock helper embedded in {path}' for path in embedded_bench_clock(members)]
     certificate_dates = {}
     capacity_profile = PC_CAPACITY_PROFILES.get(tuple(hashes))
+    av_breaks = AV_FRAGMENTATION.get(tuple(hashes))
+    if av_breaks:
+        failures.append('RBMedia_lit.gcf fragmented after normal PC FAT32 OEM application')
     if capacity_profile is None:
         failures.append('APP archive has no matching PC capacity qualification')
     if len(entries) != len(members):
@@ -105,6 +120,7 @@ def check(archive, at):
         'archive': dict(zip(ARCHIVE_NAMES, hashes)),
         'app_count': len(members),
         'pc_capacity_profile': capacity_profile,
+        'observed_pc_av_chain_breaks': av_breaks,
         'certificates': certificate_dates,
         'failures': failures,
         'physical_installation': 'HOLD',
