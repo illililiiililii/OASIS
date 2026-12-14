@@ -53,6 +53,22 @@ def fat(vm, directory):
     assert (v, section['size']) == (0xc02c1000, 81665)
     vm.cpu.mem_map(v, section['stored_bytes'])
     vm.cpu.mem_write(v, read(int(section['stored_va'], 16), section['stored_bytes'])[0])
+    # The second XIP section is CE compressed. The stored bytes are not IAT words.
+    from phase1_rom import expand
+    from struct import unpack_from
+    core = module_details(next(r for r in rom['contents'] if r['name'].lower() == 'coredll.dll'), read)
+    names = {int(core['virtual_base'],16)+int(r['rva'],16): r['name'] for r in core['exports']}
+    iat = module_details(next(r for r in rom['contents'] if r['name'].lower() == 'exfat.dll'), read)['sections'][1]
+    base = int(iat['runtime_va'],16)
+    assert base == 0xc02d5000
+    raw = read(int(iat['stored_va'],16),iat['stored_bytes'])[0]
+    decoded = expand(raw,int.from_bytes(raw[:3],'little'))
+    for stub, slot, name in ((0xc02d3fcc,0xc02d5084,'EnterCriticalSection'),
+                             (0xc02d3fdc,0xc02d5088,'LeaveCriticalSection')):
+        assert vm.get(stub+12) == slot
+        target, = unpack_from('<I',decoded,slot-base)
+        assert names[target] == name
+        print(hex(stub),hex(slot),hex(target),name)
     obj, vol, table, methods, data, word, leave = range(0x510000, 0x580000, 0x10000)
     for addr, value in ((obj+12, vol), (obj+20, data), (obj+24, vol), (vol+24, table),
                         (vol+0x40, 0xfffff), (vol+0x44, 0xffffe), (vol+0x68, 8),
