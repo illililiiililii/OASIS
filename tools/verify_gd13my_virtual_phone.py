@@ -1308,7 +1308,14 @@ class NativeIntegrationRun(NativeMenuVideoRun):
             self.log_milestone('soak-sample', **resource)
         if self.stage == 'map-button' and monotonic() >= self.restore_at:
             self.map_offset = len(uart)
-            if (b'i30 automatic guest projection started;' in uart or
+            recent = uart[self.detached_at:]
+            if MANUAL_DESTROYED in recent and LISTENER_STOPPED in recent:
+                # The driver already tore down this session. Never tap the
+                # underlying map or wait for a second listener shutdown.
+                self.manual_closed = True
+                self.micom.reply(NAVIGATION_MENU_PACKET)
+                self.stage = 'map-menu'
+            elif (b'i30 automatic guest projection started;' in uart or
                     b'event=projection_usb_out_stall_window_hidden' in uart[self.detached_at:]):
                 # An automatic popup or the OUT watchdog already returned the display.
                 self.micom.reply(NAVIGATION_MENU_PACKET)

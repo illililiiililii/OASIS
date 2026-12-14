@@ -269,6 +269,31 @@ class ReplugTests(unittest.TestCase):
         run.replace_phone.assert_called_once_with(attach=False)
         run.tap.assert_called_once_with(*run.native_menu_touch)
 
+    def test_restore_never_taps_a_destroyed_manual_window(self):
+        run = self.run
+        run.stage, run.restore_at, run.phone_port = 'map-button', 0, None
+        run.tap, run.micom = Mock(), Mock()
+        old = MANUAL_DESTROYED + LISTENER_STOPPED
+        run.detached_at = len(old)
+        run.uart.output = old + DISPLAY_RELEASED + old + NAVIGATION_MENU_ACK
+        run.inspect_projection()
+        self.assertEqual(run.stage, 'map-menu')
+        self.assertEqual(run.map_offset, len(run.uart.output))
+        run.micom.reply.assert_called_once_with(NAVIGATION_MENU_PACKET)
+        run.tap.assert_not_called()
+
+    def test_stale_manual_teardown_is_not_reused(self):
+        run = self.run
+        run.stage, run.restore_at, run.phone_port = 'map-button', 0, None
+        run.tap, run.micom = Mock(), Mock()
+        old = MANUAL_DESTROYED + LISTENER_STOPPED
+        run.detached_at = len(old)
+        run.uart.output = old + DISPLAY_RELEASED
+        run.inspect_projection()
+        self.assertEqual(run.stage, 'map-close')
+        run.micom.reply.assert_not_called()
+        run.tap.assert_called_once_with(400,345)
+
     def test_manual_return_final_cycle_waits_for_new_menu_ack(self):
         run = self.run
         run.expect_manual_return = run.reopen = True
