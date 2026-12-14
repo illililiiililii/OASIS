@@ -14,6 +14,8 @@
 static inline int i30_pack_uyvy(const I30VideoGeometry *frame, const unsigned char *i420,
                                unsigned char *surface, size_t size, size_t pitch)
 {
+    if (!frame)
+        return 0;
     const size_t width = frame->width, height = frame->height;
     const size_t coded_w = frame->coded_w, coded_h = frame->coded_h;
     if (!i420 || !surface || !width || !height || !coded_w || !coded_h ||
@@ -28,6 +30,32 @@ static inline int i30_pack_uyvy(const I30VideoGeometry *frame, const unsigned ch
         size < row_size || height - 1U > (size - row_size) / pitch)
         return 0;
 
+#if defined(I30_PACK_NEON) && defined(I30_PAIR_UYVY_TRIAL)
+    /* An even pair of scan lines shares a single U,V row. A partial
+     * vector or odd crop must use the original bounded path below. */
+    if (!(width & 15U) && !((frame->top | height) & 1U)) {
+        for (size_t row = 0; row < height; row += 2U) {
+            const size_t source_row = frame->top + row;
+            const unsigned char *y = i420 + source_row * coded_w + frame->left;
+            const unsigned char *u = i420 + luma_size + source_row / 2U * (coded_w / 2U) + frame->left / 2U;
+            const unsigned char *v = u + luma_size / 4U;
+            unsigned char *pixel = surface + row * pitch;
+            for (size_t x = 0; x < width; x += 16U) {
+                const uint8x8x2_t uv = vzip_u8(vld1_u8(u), vld1_u8(v));
+                const uint8x16_t chroma = vcombine_u8(uv.val[0], uv.val[1]);
+                const uint8x16x2_t first = {{chroma, vld1q_u8(y)}};
+                const uint8x16x2_t second = {{chroma, vld1q_u8(y + coded_w)}};
+                vst2q_u8(pixel, first);
+                vst2q_u8(pixel + pitch, second);
+                y += 16;
+                u += 8;
+                v += 8;
+                pixel += 32;
+            }
+        }
+        return 1;
+    }
+#endif
     for (size_t row = 0; row < height; ++row) {
         const size_t source_row = frame->top + row;
         const unsigned char *y = i420 + source_row * coded_w + frame->left;
