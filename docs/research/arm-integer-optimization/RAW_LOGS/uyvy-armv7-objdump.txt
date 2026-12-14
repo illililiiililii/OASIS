@@ -1,0 +1,117 @@
+
+D:/GD13MY-Dev-Interim/Workspace/integer-independent/uyvy.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00010000 <uyvy_reference>:
+   10000:	e5903014 	ldr	r3, [r0, #20]
+   10004:	e3530000 	cmp	r3, #0
+   10008:	012fff1e 	bxeq	lr
+   1000c:	e5901010 	ldr	r1, [r0, #16]
+   10010:	e92d41f0 	push	{r4, r5, r6, r7, r8, lr}
+   10014:	e3a08000 	mov	r8, #0
+   10018:	e5905018 	ldr	r5, [r0, #24]
+   1001c:	e5904000 	ldr	r4, [r0]
+   10020:	e1a0e0a8 	lsr	lr, r8, #1
+   10024:	e590c01c 	ldr	ip, [r0, #28]
+   10028:	e3510000 	cmp	r1, #0
+   1002c:	e5902020 	ldr	r2, [r0, #32]
+   10030:	e590300c 	ldr	r3, [r0, #12]
+   10034:	e1c060d4 	ldrd	r6, [r0, #4]
+   10038:	e0244895 	mla	r4, r5, r8, r4
+   1003c:	e00e0e9c 	mul	lr, ip, lr
+   10040:	e0233892 	mla	r3, r2, r8, r3
+   10044:	08bd81f0 	popeq	{r4, r5, r6, r7, r8, pc}
+   10048:	e2845001 	add	r5, r4, #1
+   1004c:	e3a02000 	mov	r2, #0
+   10050:	e08e10a2 	add	r1, lr, r2, lsr #1
+   10054:	e2833004 	add	r3, r3, #4
+   10058:	e7d6c001 	ldrb	ip, [r6, r1]
+   1005c:	e543c004 	strb	ip, [r3, #-4]
+   10060:	e7d4c002 	ldrb	ip, [r4, r2]
+   10064:	e543c003 	strb	ip, [r3, #-3]
+   10068:	e7d71001 	ldrb	r1, [r7, r1]
+   1006c:	e5431002 	strb	r1, [r3, #-2]
+   10070:	e7d51002 	ldrb	r1, [r5, r2]
+   10074:	e2822002 	add	r2, r2, #2
+   10078:	e5431001 	strb	r1, [r3, #-1]
+   1007c:	e5901010 	ldr	r1, [r0, #16]
+   10080:	e1510002 	cmp	r1, r2
+   10084:	8afffff1 	bhi	10050 <uyvy_reference+0x50>
+   10088:	e5903014 	ldr	r3, [r0, #20]
+   1008c:	e2888001 	add	r8, r8, #1
+   10090:	e1580003 	cmp	r8, r3
+   10094:	3affffdf 	bcc	10018 <uyvy_reference+0x18>
+   10098:	e8bd81f0 	pop	{r4, r5, r6, r7, r8, pc}
+
+0001009c <uyvy_paired>:
+   1009c:	e5902014 	ldr	r2, [r0, #20]
+   100a0:	e3520000 	cmp	r2, #0
+   100a4:	012fff1e 	bxeq	lr
+   100a8:	e92d4ff0 	push	{r4, r5, r6, r7, r8, r9, sl, fp, lr}
+   100ac:	e3a0e000 	mov	lr, #0
+   100b0:	e5903010 	ldr	r3, [r0, #16]
+   100b4:	e24dd00c 	sub	sp, sp, #12
+   100b8:	e5904018 	ldr	r4, [r0, #24]
+   100bc:	e1a060ae 	lsr	r6, lr, #1
+   100c0:	e5907000 	ldr	r7, [r0]
+   100c4:	e3530000 	cmp	r3, #0
+   100c8:	e590c01c 	ldr	ip, [r0, #28]
+   100cc:	e5901020 	ldr	r1, [r0, #32]
+   100d0:	e590800c 	ldr	r8, [r0, #12]
+   100d4:	e1c0a0d4 	ldrd	sl, [r0, #4]
+   100d8:	e0277e94 	mla	r7, r4, lr, r7
+   100dc:	e006069c 	mul	r6, ip, r6
+   100e0:	e0288e91 	mla	r8, r1, lr, r8
+   100e4:	0a00002a 	beq	10194 <uyvy_paired+0xf8>
+   100e8:	e1a0c008 	mov	ip, r8
+   100ec:	e2879001 	add	r9, r7, #1
+   100f0:	e3a01000 	mov	r1, #0
+   100f4:	e58de004 	str	lr, [sp, #4]
+   100f8:	e08630a1 	add	r3, r6, r1, lsr #1
+   100fc:	e1a02007 	mov	r2, r7
+   10100:	e28cc004 	add	ip, ip, #4
+   10104:	e7dae003 	ldrb	lr, [sl, r3]
+   10108:	e7db4003 	ldrb	r4, [fp, r3]
+   1010c:	e0883081 	add	r3, r8, r1, lsl #1
+   10110:	e54ce004 	strb	lr, [ip, #-4]
+   10114:	e7f25001 	ldrb	r5, [r2, r1]!
+   10118:	e54c5003 	strb	r5, [ip, #-3]
+   1011c:	e54c4002 	strb	r4, [ip, #-2]
+   10120:	e7d95001 	ldrb	r5, [r9, r1]
+   10124:	e2811002 	add	r1, r1, #2
+   10128:	e54c5001 	strb	r5, [ip, #-1]
+   1012c:	e5905020 	ldr	r5, [r0, #32]
+   10130:	e7c3e005 	strb	lr, [r3, r5]
+   10134:	e590e018 	ldr	lr, [r0, #24]
+   10138:	e7d2500e 	ldrb	r5, [r2, lr]
+   1013c:	e590e020 	ldr	lr, [r0, #32]
+   10140:	e083e00e 	add	lr, r3, lr
+   10144:	e5ce5001 	strb	r5, [lr, #1]
+   10148:	e590e020 	ldr	lr, [r0, #32]
+   1014c:	e083e00e 	add	lr, r3, lr
+   10150:	e5ce4002 	strb	r4, [lr, #2]
+   10154:	e5904018 	ldr	r4, [r0, #24]
+   10158:	e590e020 	ldr	lr, [r0, #32]
+   1015c:	e0822004 	add	r2, r2, r4
+   10160:	e083300e 	add	r3, r3, lr
+   10164:	e5d22001 	ldrb	r2, [r2, #1]
+   10168:	e5c32003 	strb	r2, [r3, #3]
+   1016c:	e5903010 	ldr	r3, [r0, #16]
+   10170:	e1530001 	cmp	r3, r1
+   10174:	8affffdf 	bhi	100f8 <uyvy_paired+0x5c>
+   10178:	e59de004 	ldr	lr, [sp, #4]
+   1017c:	e5902014 	ldr	r2, [r0, #20]
+   10180:	e28ee002 	add	lr, lr, #2
+   10184:	e15e0002 	cmp	lr, r2
+   10188:	3affffca 	bcc	100b8 <uyvy_paired+0x1c>
+   1018c:	e28dd00c 	add	sp, sp, #12
+   10190:	e8bd8ff0 	pop	{r4, r5, r6, r7, r8, r9, sl, fp, pc}
+   10194:	e28ee002 	add	lr, lr, #2
+   10198:	e152000e 	cmp	r2, lr
+   1019c:	9afffffa 	bls	1018c <uyvy_paired+0xf0>
+   101a0:	e28ee002 	add	lr, lr, #2
+   101a4:	e152000e 	cmp	r2, lr
+   101a8:	8afffff9 	bhi	10194 <uyvy_paired+0xf8>
+   101ac:	eafffff6 	b	1018c <uyvy_paired+0xf0>

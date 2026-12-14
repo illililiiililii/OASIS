@@ -1,5 +1,7 @@
 # Astra 인계
 
+8058727의 후방 화면 잔여 지연은 [독립 재분석](REAR_8058727_INDEPENDENT.md)에 기록했다. 첫 화면 관찰 구간은 재현됐지만 UART 파일 가시성으로는 실제 표시권 반환이나 USB·TLS·디코더 비용을 분리할 수 없다. 정수 및 연구용 제한 NEON의 격리 변환 실험은 [별도 보고서](../arm-integer-optimization/README.md)에 있다.
+
 `fc13ee7`에서 별도 연구 worktree를 만들고 기존 자료 및 소스 경로를 확인했다. ACK는 작업 완료 후 전송되고, 모의 ARM 시험에서 디코드가 계측 구간 중 가장 컸다. 실제 10~20초 원인은 미확정이다. [ACK](ACK_ANALYSIS.md), [병목](BOTTLENECKS.md), [기준](BASELINE.md)을 먼저 확인한다.
 
 다음 순서: (1) 기존 WinCE 세션 및 USB 소유자와 충돌하지 않는 시간 확보, 동일 fixture 및 모드별 정확한 설정·해시 고정; (2) [현재 계측](INSTRUMENTATION.md)의 누락 경계를 추가하고 게스트에서 OFF/ON 오버헤드 측정; (3) 로컬 디코드, 무출력, YUV 출력, USB/TLS 및 VID IOCTL을 각각 분리; (4) 각 모드 3회 이상 표시·ACK·유실·CPU/RAM 분포와 guest/host 독립 시계를 기록한다. 실제 DSP 사용 여부 및 드라이버 completion을 별도 검증한다.

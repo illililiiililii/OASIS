@@ -1,0 +1,1395 @@
+{
+  "pe": [
+    {
+      "path": "i30ff9.dll",
+      "sha256": "6995a7877dd1af70b661ca27ebaebe9734ca9593e43c51e03eee2f9642dbdfce",
+      "upper_operand_hits": 4335,
+      "sample": [
+        {
+          "va": "0x112ac",
+          "mnemonic": "vldr",
+          "operands": "d16, [sp, #0x10]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x112b0",
+          "mnemonic": "vldr",
+          "operands": "d17, [sp, #0x18]",
+          "upper": [
+            "d17"
+          ]
+        },
+        {
+          "va": "0x112d0",
+          "mnemonic": "vld1.64",
+          "operands": "{d18, d19}, [sp:0x40]",
+          "upper": [
+            "d18",
+            "d19"
+          ]
+        },
+        {
+          "va": "0x112d4",
+          "mnemonic": "vst1.32",
+          "operands": "{d18, d19}, [r2]!",
+          "upper": [
+            "d18",
+            "d19"
+          ]
+        },
+        {
+          "va": "0x112d8",
+          "mnemonic": "vst1.32",
+          "operands": "{d16, d17}, [r2]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x114e8",
+          "mnemonic": "vld1.8",
+          "operands": "{d20, d21}, [r8], sb",
+          "upper": [
+            "d20",
+            "d21"
+          ]
+        },
+        {
+          "va": "0x114f0",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [r8]",
+          "upper": [
+            "d18",
+            "d19"
+          ]
+        },
+        {
+          "va": "0x114fc",
+          "mnemonic": "vorr",
+          "operands": "q5, q10, q10",
+          "upper": [
+            "q10",
+            "q10"
+          ]
+        },
+        {
+          "va": "0x11500",
+          "mnemonic": "vld1.8",
+          "operands": "{d16}, [r8]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x11504",
+          "mnemonic": "vorr",
+          "operands": "q7, q9, q9",
+          "upper": [
+            "q9",
+            "q9"
+          ]
+        },
+        {
+          "va": "0x11508",
+          "mnemonic": "vld1.8",
+          "operands": "{d17}, [r2]",
+          "upper": [
+            "d17"
+          ]
+        },
+        {
+          "va": "0x11514",
+          "mnemonic": "vzip.8",
+          "operands": "d16, d17",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x11518",
+          "mnemonic": "vorr",
+          "operands": "q4, q8, q8",
+          "upper": [
+            "q8",
+            "q8"
+          ]
+        },
+        {
+          "va": "0x1151c",
+          "mnemonic": "vorr",
+          "operands": "q6, q8, q8",
+          "upper": [
+            "q8",
+            "q8"
+          ]
+        },
+        {
+          "va": "0x11ce4",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x11cf0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x13050",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1305c",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x20]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1341c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x13424",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb:0x40]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x13428",
+          "mnemonic": "vstr",
+          "operands": "d16, [sb, #0x10]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x141d4",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x141e4",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x14200",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x14214",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15c6c",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15c80",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xa0]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15c88",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x98]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15de4",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15de8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xb8]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15ee8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x15efc",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x20]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f00",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x28]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f04",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x30]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f08",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f0c",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x40]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f10",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x48]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x15f14",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r4:0x40]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x17210",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x17220",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x17224",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x18570",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s15",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18574",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18834",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s14",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18838",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1884c",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s14",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18850",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x10]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18864",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s14",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18868",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #8]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x18c98",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x18ca4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x18ca8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x18cac",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r5]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a154",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a168",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a1f8",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a20c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a5b4",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a5c8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a694",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a6a8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a6e8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x1a6f4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a6f8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a6fc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a700",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a768",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a77c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]",
+          "upper": [
+            "d16"
+          ]
+        },
+        {
+          "va": "0x1a7d0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x1a7dc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a7e0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a7e4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a7e8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a8a8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x1a8b8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a8bc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a8c0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1a8c4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x1ae50",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0",
+          "upper": [
+            "q8"
+          ]
+        },
+        {
+          "va": "0x1ae6c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]!",
+          "upper": [
+            "d16",
+            "d17"
+          ]
+        }
+      ],
+      "caveat": "linear ARM text scan includes literal data and omits Thumb/interprocedural proof"
+    },
+    {
+      "path": "i30sf9.dll",
+      "sha256": "7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0",
+      "upper_operand_hits": 2,
+      "sample": [
+        {
+          "va": "0x141814",
+          "mnemonic": "vfnmsvs.f64",
+          "operands": "d30, d25, d17",
+          "upper": [
+            "d30",
+            "d25",
+            "d17"
+          ]
+        },
+        {
+          "va": "0x14e998",
+          "mnemonic": "vext.8",
+          "operands": "d22, d2, d1, #5",
+          "upper": [
+            "d22"
+          ]
+        }
+      ],
+      "caveat": "linear ARM text scan includes literal data and omits Thumb/interprocedural proof"
+    }
+  ],
+  "source": [
+    {
+      "file": "libavcodec/arm/h264cmc_neon.S",
+      "sha256": "b38e726b65e01dbb05427205516f407c080fb486379b2921ec4fa7d924bc2089",
+      "count": 130,
+      "examples": [
+        {
+          "line": 42,
+          "registers": [
+            "d22",
+            "d23"
+          ],
+          "text": "vld1.16         {d22[],d23[]}, [r6,:16]"
+        },
+        {
+          "line": 45,
+          "registers": [
+            "q11"
+          ],
+          "text": "vmov.u16        q11, #28"
+        },
+        {
+          "line": 67,
+          "registers": [
+            "q8"
+          ],
+          "text": "vmull.u8        q8,  d4,  d0"
+        },
+        {
+          "line": 68,
+          "registers": [
+            "q8"
+          ],
+          "text": "vmlal.u8        q8,  d5,  d1"
+        },
+        {
+          "line": 71,
+          "registers": [
+            "q8"
+          ],
+          "text": "vmlal.u8        q8,  d6,  d2"
+        },
+        {
+          "line": 74,
+          "registers": [
+            "q8"
+          ],
+          "text": "vmlal.u8        q8,  d7,  d3"
+        },
+        {
+          "line": 75,
+          "registers": [
+            "q9"
+          ],
+          "text": "vmull.u8        q9,  d6,  d0"
+        },
+        {
+          "line": 77,
+          "registers": [
+            "q9"
+          ],
+          "text": "vmlal.u8        q9,  d7,  d1"
+        },
+        {
+          "line": 78,
+          "registers": [
+            "q9"
+          ],
+          "text": "vmlal.u8        q9,  d4,  d2"
+        },
+        {
+          "line": 79,
+          "registers": [
+            "q9"
+          ],
+          "text": "vmlal.u8        q9,  d5,  d3"
+        },
+        {
+          "line": 82,
+          "registers": [
+            "d16",
+            "q8"
+          ],
+          "text": "vrshrn.u16      d16, q8,  #6"
+        },
+        {
+          "line": 83,
+          "registers": [
+            "d17",
+            "q9"
+          ],
+          "text": "vrshrn.u16      d17, q9,  #6"
+        },
+        {
+          "line": 85,
+          "registers": [
+            "q8",
+            "q8",
+            "q11"
+          ],
+          "text": "vadd.u16        q8,  q8,  q11"
+        },
+        {
+          "line": 86,
+          "registers": [
+            "q9",
+            "q9",
+            "q11"
+          ],
+          "text": "vadd.u16        q9,  q9,  q11"
+        },
+        {
+          "line": 87,
+          "registers": [
+            "d16",
+            "q8"
+          ],
+          "text": "vshrn.u16       d16, q8,  #6"
+        },
+        {
+          "line": 88,
+          "registers": [
+            "d17",
+            "q9"
+          ],
+          "text": "vshrn.u16       d17, q9,  #6"
+        },
+        {
+          "line": 91,
+          "registers": [
+            "d20"
+          ],
+          "text": "vld1.8          {d20}, [lr,:64], r2"
+        },
+        {
+          "line": 92,
+          "registers": [
+            "d21"
+          ],
+          "text": "vld1.8          {d21}, [lr,:64], r2"
+        },
+        {
+          "line": 93,
+          "registers": [
+            "q8",
+            "q8",
+            "q10"
+          ],
+          "text": "vrhadd.u8       q8,  q8,  q10"
+        },
+        {
+          "line": 95,
+          "registers": [
+            "d16"
+          ],
+          "text": "vst1.8          {d16}, [r0,:64], r2"
+        }
+      ]
+    },
+    {
+      "file": "libavcodec/arm/h264dsp_neon.S",
+      "sha256": "73f4798fa56416bc6ac4d659592b081b3578a6dd6c906ef6a8ea7fcbb70cd358",
+      "count": 198,
+      "examples": [
+        {
+          "line": 32,
+          "registers": [
+            "d24"
+          ],
+          "text": "vmov.32         d24[0], r12"
+        },
+        {
+          "line": 42,
+          "registers": [
+            "q11"
+          ],
+          "text": "vdup.8          q11, r2"
+        },
+        {
+          "line": 43,
+          "registers": [
+            "q12",
+            "d24"
+          ],
+          "text": "vmovl.u8        q12, d24"
+        },
+        {
+          "line": 44,
+          "registers": [
+            "q8"
+          ],
+          "text": "vabd.u8         q6,  q8,  q0"
+        },
+        {
+          "line": 45,
+          "registers": [
+            "q12",
+            "d24"
+          ],
+          "text": "vmovl.u16       q12, d24"
+        },
+        {
+          "line": 46,
+          "registers": [
+            "q14",
+            "q9",
+            "q8"
+          ],
+          "text": "vabd.u8         q14, q9,  q8"
+        },
+        {
+          "line": 47,
+          "registers": [
+            "q12",
+            "q12"
+          ],
+          "text": "vsli.16         q12, q12, #8"
+        },
+        {
+          "line": 48,
+          "registers": [
+            "q15"
+          ],
+          "text": "vabd.u8         q15, q1,  q0"
+        },
+        {
+          "line": 49,
+          "registers": [
+            "q12",
+            "q12"
+          ],
+          "text": "vsli.32         q12, q12, #16"
+        },
+        {
+          "line": 50,
+          "registers": [
+            "q11"
+          ],
+          "text": "vclt.u8         q6,  q6,  q11"
+        },
+        {
+          "line": 51,
+          "registers": [
+            "q11"
+          ],
+          "text": "vdup.8          q11, r3"
+        },
+        {
+          "line": 52,
+          "registers": [
+            "q12"
+          ],
+          "text": "vclt.s8         q7,  q12, #0"
+        },
+        {
+          "line": 53,
+          "registers": [
+            "q14",
+            "q14",
+            "q11"
+          ],
+          "text": "vclt.u8         q14, q14, q11"
+        },
+        {
+          "line": 54,
+          "registers": [
+            "q15",
+            "q15",
+            "q11"
+          ],
+          "text": "vclt.u8         q15, q15, q11"
+        },
+        {
+          "line": 56,
+          "registers": [
+            "q10",
+            "q8"
+          ],
+          "text": "vabd.u8         q4,  q10, q8"
+        },
+        {
+          "line": 57,
+          "registers": [
+            "q14"
+          ],
+          "text": "vand            q6,  q6,  q14"
+        },
+        {
+          "line": 59,
+          "registers": [
+            "q11"
+          ],
+          "text": "vclt.u8         q4,  q4,  q11"
+        },
+        {
+          "line": 60,
+          "registers": [
+            "q15"
+          ],
+          "text": "vand            q6,  q6,  q15"
+        },
+        {
+          "line": 61,
+          "registers": [
+            "q11"
+          ],
+          "text": "vclt.u8         q5,  q5,  q11"
+        },
+        {
+          "line": 64,
+          "registers": [
+            "q12",
+            "q12"
+          ],
+          "text": "vand            q12, q12, q6"
+        }
+      ]
+    },
+    {
+      "file": "libavcodec/arm/h264idct_neon.S",
+      "sha256": "d420fa2cf3113c33949ad8241a4ee340b6675c6963028598588dba36c7740fda",
+      "count": 129,
+      "examples": [
+        {
+          "line": 26,
+          "registers": [
+            "q15"
+          ],
+          "text": "vmov.i16        q15, #0"
+        },
+        {
+          "line": 29,
+          "registers": [
+            "q15"
+          ],
+          "text": "vst1.16         {q15},    [r1,:128]!"
+        },
+        {
+          "line": 31,
+          "registers": [
+            "q15"
+          ],
+          "text": "vst1.16         {q15},    [r1,:128]!"
+        },
+        {
+          "line": 32,
+          "registers": [
+            "q8"
+          ],
+          "text": "vshr.s16        q8,  q1,  #1"
+        },
+        {
+          "line": 34,
+          "registers": [
+            "d17"
+          ],
+          "text": "vadd.i16        d6,  d2,  d17"
+        },
+        {
+          "line": 35,
+          "registers": [
+            "d16"
+          ],
+          "text": "vsub.i16        d7,  d16, d3"
+        },
+        {
+          "line": 45,
+          "registers": [
+            "d18"
+          ],
+          "text": "vld1.32         {d18[0]}, [r0,:32], r2"
+        },
+        {
+          "line": 47,
+          "registers": [
+            "q8"
+          ],
+          "text": "vshr.s16        q8,  q1,  #1"
+        },
+        {
+          "line": 48,
+          "registers": [
+            "d19"
+          ],
+          "text": "vld1.32         {d19[1]}, [r0,:32], r2"
+        },
+        {
+          "line": 50,
+          "registers": [
+            "d18"
+          ],
+          "text": "vld1.32         {d18[1]}, [r0,:32], r2"
+        },
+        {
+          "line": 51,
+          "registers": [
+            "d16"
+          ],
+          "text": "vadd.i16        d6,  d16, d3"
+        },
+        {
+          "line": 52,
+          "registers": [
+            "d19"
+          ],
+          "text": "vld1.32         {d19[0]}, [r0,:32], r2"
+        },
+        {
+          "line": 53,
+          "registers": [
+            "d17"
+          ],
+          "text": "vsub.i16        d7,  d2,  d17"
+        },
+        {
+          "line": 61,
+          "registers": [
+            "d18"
+          ],
+          "text": "vaddw.u8        q0,  q0,  d18"
+        },
+        {
+          "line": 62,
+          "registers": [
+            "d19"
+          ],
+          "text": "vaddw.u8        q1,  q1,  d19"
+        },
+        {
+          "line": 188,
+          "registers": [
+            "q14"
+          ],
+          "text": "qb      .req    q14"
+        },
+        {
+          "line": 189,
+          "registers": [
+            "q10"
+          ],
+          "text": "vshr.s16        q2,  q10, #1"
+        },
+        {
+          "line": 190,
+          "registers": [
+            "q8",
+            "q12"
+          ],
+          "text": "vadd.i16        q0,  q8,  q12"
+        },
+        {
+          "line": 191,
+          "registers": [
+            "q14",
+            "q15"
+          ],
+          "text": "vld1.16         {q14-q15},[r1,:128]"
+        },
+        {
+          "line": 194,
+          "registers": [
+            "q8",
+            "q12"
+          ],
+          "text": "vsub.i16        q1,  q8,  q12"
+        }
+      ]
+    },
+    {
+      "file": "libavcodec/arm/h264pred_neon.S",
+      "sha256": "c3d46248f17df0ea789e3af89005c161a5cc0d5b2019d1a14b57b0f85398c160",
+      "count": 8,
+      "examples": [
+        {
+          "line": 123,
+          "registers": [
+            "q8"
+          ],
+          "text": "vaddl.u8        q8,  d2,  d3"
+        },
+        {
+          "line": 141,
+          "registers": [
+            "d16",
+            "d17"
+          ],
+          "text": "vrev64.16       d16, d17"
+        },
+        {
+          "line": 143,
+          "registers": [
+            "d16",
+            "d16"
+          ],
+          "text": "vadd.i16        d16, d16, d0"
+        },
+        {
+          "line": 144,
+          "registers": [
+            "d16"
+          ],
+          "text": "vshl.i16        d2,  d16, #4"
+        },
+        {
+          "line": 203,
+          "registers": [
+            "q8"
+          ],
+          "text": "vaddl.u8        q8,  d2,  d3"
+        },
+        {
+          "line": 220,
+          "registers": [
+            "d16",
+            "d16"
+          ],
+          "text": "vrev64.16       d16, d16"
+        },
+        {
+          "line": 222,
+          "registers": [
+            "d16",
+            "d16"
+          ],
+          "text": "vadd.i16        d16, d16, d0"
+        },
+        {
+          "line": 223,
+          "registers": [
+            "d16"
+          ],
+          "text": "vshl.i16        d2,  d16, #4"
+        }
+      ]
+    },
+    {
+      "file": "libavcodec/arm/h264qpel_neon.S",
+      "sha256": "ce917d12512d889122227032ca547fa79bb28a51b7192bec5d57e094ab3ef080",
+      "count": 129,
+      "examples": [
+        {
+          "line": 35,
+          "registers": [
+            "q8"
+          ],
+          "text": "t1 .req q8"
+        },
+        {
+          "line": 46,
+          "registers": [
+            "d30"
+          ],
+          "text": "vext.8          d30, \\r0, \\r1, #5"
+        },
+        {
+          "line": 47,
+          "registers": [
+            "d30"
+          ],
+          "text": "vaddl.u8        t0,  \\r0, d30"
+        },
+        {
+          "line": 48,
+          "registers": [
+            "d18"
+          ],
+          "text": "vext.8          d18, \\r2, \\r3, #2"
+        },
+        {
+          "line": 50,
+          "registers": [
+            "d19"
+          ],
+          "text": "vext.8          d19, \\r2, \\r3, #3"
+        },
+        {
+          "line": 51,
+          "registers": [
+            "q9",
+            "d18",
+            "d19"
+          ],
+          "text": "vaddl.u8        q9,  d18, d19"
+        },
+        {
+          "line": 52,
+          "registers": [
+            "d20"
+          ],
+          "text": "vext.8          d20, \\r2, \\r3, #1"
+        },
+        {
+          "line": 54,
+          "registers": [
+            "d21"
+          ],
+          "text": "vext.8          d21, \\r2, \\r3, #4"
+        },
+        {
+          "line": 55,
+          "registers": [
+            "q10",
+            "d20",
+            "d21"
+          ],
+          "text": "vaddl.u8        q10, d20, d21"
+        },
+        {
+          "line": 56,
+          "registers": [
+            "d31"
+          ],
+          "text": "vext.8          d31, \\r2, \\r3, #5"
+        },
+        {
+          "line": 57,
+          "registers": [
+            "d31"
+          ],
+          "text": "vaddl.u8        t1,  \\r2, d31"
+        },
+        {
+          "line": 58,
+          "registers": [
+            "q9"
+          ],
+          "text": "vmla.i16        t1,  q9,  d6[1]"
+        },
+        {
+          "line": 59,
+          "registers": [
+            "q10"
+          ],
+          "text": "vmls.i16        t1,  q10, d6[0]"
+        },
+        {
+          "line": 80,
+          "registers": [
+            "d30"
+          ],
+          "text": "vext.8          d30, \\r0, \\r1, #5"
+        },
+        {
+          "line": 81,
+          "registers": [
+            "d30"
+          ],
+          "text": "vaddl.u8        t0,  \\r0, d30"
+        },
+        {
+          "line": 93,
+          "registers": [
+            "q9"
+          ],
+          "text": "vaddl.s16       q9,  d2,  d0"
+        },
+        {
+          "line": 97,
+          "registers": [
+            "q10"
+          ],
+          "text": "vaddl.s16       q10, d4,  d6"
+        },
+        {
+          "line": 101,
+          "registers": [
+            "q8"
+          ],
+          "text": "vaddl.s16       q8,  \\l0, \\l1"
+        },
+        {
+          "line": 103,
+          "registers": [
+            "q9"
+          ],
+          "text": "vshl.i32        q3,  q9,  #4"
+        },
+        {
+          "line": 104,
+          "registers": [
+            "q9",
+            "q9"
+          ],
+          "text": "vshl.i32        q9,  q9,  #2"
+        }
+      ]
+    }
+  ]
+}

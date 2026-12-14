@@ -1,0 +1,81 @@
+{
+  "scope": "host file-size sampling bounds for UART visibility, not actual event time",
+  "uart_sha256": "fc4b2b517ead1c7f9a066ee213956c1f3a8e414bc77b73f9fa1b1533b90a0289",
+  "samples_sha256": "75406dff95c6372594ab0e751f11a6c7ea860891878adba630b6eabc19169331",
+  "observations": [
+    {
+      "button_interval": [
+        1797255839.803,
+        1797255840.369
+      ],
+      "marker_sample_bounds": {
+        "on": {
+          "uart_offset": 492094,
+          "earliest_host_minus_button_start": -4.05690598487854,
+          "latest_host_minus_button_start": 1.6968050003051758
+        },
+        "yielded": {
+          "uart_offset": 498186,
+          "earliest_host_minus_button_start": 1.6968050003051758,
+          "latest_host_minus_button_start": 14.332401990890503
+        },
+        "driver": {
+          "uart_offset": 501511,
+          "earliest_host_minus_button_start": 14.691723108291626,
+          "latest_host_minus_button_start": 15.046614170074463
+        },
+        "closed": {
+          "uart_offset": 503618,
+          "earliest_host_minus_button_start": 32.82391691207886,
+          "latest_host_minus_button_start": 33.17987132072449
+        }
+      },
+      "first_camera_sample_bounds_s": [
+        13.766,
+        14.332
+      ],
+      "rear_frames": [
+        1,
+        5
+      ],
+      "second_sample_gap_s": 0.359
+    },
+    {
+      "button_interval": [
+        1797255918.399,
+        1797255919.018
+      ],
+      "marker_sample_bounds": {
+        "on": {
+          "uart_offset": 516329,
+          "earliest_host_minus_button_start": 1.083160400390625,
+          "latest_host_minus_button_start": 1.4390616416931152
+        },
+        "yielded": {
+          "uart_offset": 520516,
+          "earliest_host_minus_button_start": 1.4390616416931152,
+          "latest_host_minus_button_start": 15.124847650527954
+        },
+        "driver": {
+          "uart_offset": 525288,
+          "earliest_host_minus_button_start": 15.479084730148315,
+          "latest_host_minus_button_start": 15.8335120677948
+        },
+        "closed": {
+          "uart_offset": 527194,
+          "earliest_host_minus_button_start": 29.695525407791138,
+          "latest_host_minus_button_start": 30.05094027519226
+        }
+      },
+      "first_camera_sample_bounds_s": [
+        14.506,
+        15.125
+      ],
+      "rear_frames": [
+        2,
+        5
+      ],
+      "second_sample_gap_s": 0.354
+    }
+  ]
+}

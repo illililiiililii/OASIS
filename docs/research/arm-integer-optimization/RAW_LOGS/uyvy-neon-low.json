@@ -1,0 +1,39 @@
+{
+  "scope": "isolated explicitly enabled Unicorn CPU; not WinCE or hardware",
+  "asm": [
+    "00010000 10402de9 push {r4, lr}",
+    "00010004 08409de5 ldr r4, [sp, #8]",
+    "00010008 0d0721f4 vld1.8 {d0}, [r1]!",
+    "0001000c 0d1722f4 vld1.8 {d1}, [r2]!",
+    "00010010 8101b2f3 vzip.8 d0, d1",
+    "00010014 0d2a20f4 vld1.8 {d2, d3}, [r0]!",
+    "00010018 0d0903f4 vst2.8 {d0, d2}, [r3]!",
+    "0001001c 0d1903f4 vst2.8 {d1, d3}, [r3]!",
+    "00010020 104054e2 subs r4, r4, #0x10",
+    "00010024 f7ffff1a bne #0x10008",
+    "00010028 1080bde8 pop {r4, pc}"
+  ],
+  "results": [
+    {
+      "repeat": 1,
+      "host_wall_ns": 134267500,
+      "host_cpu_ns": 125000000,
+      "translated_block_arm_slots": 193440,
+      "output_sha256": "d6d6e116266a260e9c7d47ee437f8d70b67cee96808b6867a3757e523d91088c"
+    },
+    {
+      "repeat": 2,
+      "host_wall_ns": 120619800,
+      "host_cpu_ns": 109375000,
+      "translated_block_arm_slots": 193440,
+      "output_sha256": "d6d6e116266a260e9c7d47ee437f8d70b67cee96808b6867a3757e523d91088c"
+    },
+    {
+      "repeat": 3,
+      "host_wall_ns": 126061500,
+      "host_cpu_ns": 125000000,
+      "translated_block_arm_slots": 193440,
+      "output_sha256": "d6d6e116266a260e9c7d47ee437f8d70b67cee96808b6867a3757e523d91088c"
+    }
+  ]
+}

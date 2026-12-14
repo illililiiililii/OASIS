@@ -1,0 +1,5953 @@
+{
+  "elf_sha256": "75dbf26302facc6e41d2f2d687ea26009e37048f5992fae719742b82ae12207a",
+  "functions": [
+    {
+      "name": "h264_decode_frame",
+      "address": "0x1b768",
+      "size": 4240,
+      "vector_instructions": 31,
+      "upper_hits": 12,
+      "samples": [
+        {
+          "va": "0x1c080",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s15"
+        },
+        {
+          "va": "0x1c084",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp]"
+        },
+        {
+          "va": "0x1c368",
+          "mnemonic": "vcvt.f64.f32",
+          "operands": "d16, s14"
+        }
+      ]
+    },
+    {
+      "name": "fill_decode_caches",
+      "address": "0x250e0",
+      "size": 3524,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x25394",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x25458",
+          "mnemonic": "vldr",
+          "operands": "d17, [fp]"
+        },
+        {
+          "va": "0x2545c",
+          "mnemonic": "vstr",
+          "operands": "d17, [lr, #4]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_add_pixels4_8_c",
+      "address": "0x69ab4",
+      "size": 288,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x69ab8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x69bc8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x69bcc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_add_pixels4_16_c",
+      "address": "0x6a00c",
+      "size": 304,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x6a018",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x6a128",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x6a12c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_9_c",
+      "address": "0x78d38",
+      "size": 52,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x78d48",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x78d4c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x78d5c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_128_dc_9_c",
+      "address": "0x79108",
+      "size": 40,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x79108",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x79118",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7911c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_9_c",
+      "address": "0x79974",
+      "size": 108,
+      "vector_instructions": 8,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0x79994",
+          "mnemonic": "vldr",
+          "operands": "d19, [r2]"
+        },
+        {
+          "va": "0x799a8",
+          "mnemonic": "vldr",
+          "operands": "d18, [r3]"
+        },
+        {
+          "va": "0x799b0",
+          "mnemonic": "vldr",
+          "operands": "d16, [r2]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_128_dc_9_c",
+      "address": "0x7a5d0",
+      "size": 328,
+      "vector_instructions": 65,
+      "upper_hits": 65,
+      "samples": [
+        {
+          "va": "0x7a5d4",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7a5e4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7a5e8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_9_c",
+      "address": "0x7a718",
+      "size": 172,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x7a72c",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x7a764",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7a77c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_9_c",
+      "address": "0x7a7c4",
+      "size": 368,
+      "vector_instructions": 34,
+      "upper_hits": 34,
+      "samples": [
+        {
+          "va": "0x7a7e0",
+          "mnemonic": "vldr",
+          "operands": "d17, [r3]"
+        },
+        {
+          "va": "0x7a84c",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x7a864",
+          "mnemonic": "vstr",
+          "operands": "d17, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_128_dc_9_c",
+      "address": "0x7b160",
+      "size": 160,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x7b160",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7b180",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7b188",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_128_dc_9_c",
+      "address": "0x7b200",
+      "size": 364,
+      "vector_instructions": 33,
+      "upper_hits": 33,
+      "samples": [
+        {
+          "va": "0x7b204",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7b220",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7b238",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_l00_9",
+      "address": "0x7c1d4",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x7c1e4",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7c1f8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x7c1fc",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_0l0_9",
+      "address": "0x7c234",
+      "size": 84,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x7c234",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7c248",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7c258",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8l_128_dc_9_c",
+      "address": "0x7cb60",
+      "size": 104,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x7cb64",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x7cb74",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7cb78",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8l_vertical_9_c",
+      "address": "0x7d6bc",
+      "size": 480,
+      "vector_instructions": 16,
+      "upper_hits": 16,
+      "samples": [
+        {
+          "va": "0x7d7dc",
+          "mnemonic": "vldr",
+          "operands": "d17, [r0]"
+        },
+        {
+          "va": "0x7d82c",
+          "mnemonic": "vldr",
+          "operands": "d16, [r0, #8]"
+        },
+        {
+          "va": "0x7d844",
+          "mnemonic": "vstr",
+          "operands": "d17, [r2]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_128_dc_10_c",
+      "address": "0x7fb34",
+      "size": 40,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x7fb34",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7fb44",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7fb48",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_128_dc_10_c",
+      "address": "0x7fb74",
+      "size": 328,
+      "vector_instructions": 65,
+      "upper_hits": 65,
+      "samples": [
+        {
+          "va": "0x7fb78",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7fb88",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7fb8c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_128_dc_10_c",
+      "address": "0x7fcbc",
+      "size": 160,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x7fcbc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7fcdc",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7fce4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_128_dc_10_c",
+      "address": "0x7fd5c",
+      "size": 364,
+      "vector_instructions": 33,
+      "upper_hits": 33,
+      "samples": [
+        {
+          "va": "0x7fd60",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7fd7c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7fd94",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_l00_10",
+      "address": "0x7fedc",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x7feec",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7ff00",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x7ff04",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_0l0_10",
+      "address": "0x7ff3c",
+      "size": 84,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x7ff3c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x7ff50",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x7ff60",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8l_128_dc_10_c",
+      "address": "0x80868",
+      "size": 104,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x8086c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x8087c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80880",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_128_dc_12_c",
+      "address": "0x808fc",
+      "size": 40,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x808fc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x8090c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80910",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_128_dc_12_c",
+      "address": "0x8093c",
+      "size": 328,
+      "vector_instructions": 65,
+      "upper_hits": 65,
+      "samples": [
+        {
+          "va": "0x80940",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x80950",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80954",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_128_dc_12_c",
+      "address": "0x80a84",
+      "size": 160,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x80a84",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x80aa4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80aac",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_128_dc_12_c",
+      "address": "0x80b24",
+      "size": 364,
+      "vector_instructions": 33,
+      "upper_hits": 33,
+      "samples": [
+        {
+          "va": "0x80b28",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x80b44",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80b5c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_l00_12",
+      "address": "0x80ca4",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x80cb4",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x80cc8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x80ccc",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_0l0_12",
+      "address": "0x80d04",
+      "size": 84,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x80d04",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x80d18",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x80d28",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8l_128_dc_12_c",
+      "address": "0x81630",
+      "size": 104,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x81634",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x81644",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x81648",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_128_dc_14_c",
+      "address": "0x816c4",
+      "size": 40,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x816c4",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x816d4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x816d8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_128_dc_14_c",
+      "address": "0x81704",
+      "size": 328,
+      "vector_instructions": 65,
+      "upper_hits": 65,
+      "samples": [
+        {
+          "va": "0x81708",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x81718",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x8171c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_128_dc_14_c",
+      "address": "0x8184c",
+      "size": 160,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x8184c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x8186c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x81874",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_128_dc_14_c",
+      "address": "0x818ec",
+      "size": 364,
+      "vector_instructions": 33,
+      "upper_hits": 33,
+      "samples": [
+        {
+          "va": "0x818f0",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x8190c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x81924",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_l00_14",
+      "address": "0x81a6c",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x81a7c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x81a90",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x81a94",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_mad_cow_dc_0l0_14",
+      "address": "0x81acc",
+      "size": 84,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x81acc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x81ae0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x81af0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8l_128_dc_14_c",
+      "address": "0x823f8",
+      "size": 104,
+      "vector_instructions": 17,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0x823fc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x8240c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x82410",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0, #8]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_horizontal_add_8_c",
+      "address": "0x85024",
+      "size": 292,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x85028",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8513c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]!"
+        },
+        {
+          "va": "0x85140",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_add_8_c",
+      "address": "0x85148",
+      "size": 308,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x8514c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x85270",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x85274",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_horizontal_add_9_c",
+      "address": "0x8685c",
+      "size": 300,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x86868",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x86974",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x86978",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_add_9_c",
+      "address": "0x86988",
+      "size": 336,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x86994",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x86ac4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x86ac8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_horizontal_add_8_c",
+      "address": "0x87a30",
+      "size": 320,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x87a30",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x87b60",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x87b64",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_add_8_c",
+      "address": "0x87b70",
+      "size": 348,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x87b70",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x87cbc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]!"
+        },
+        {
+          "va": "0x87cc0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_10_c",
+      "address": "0x87ccc",
+      "size": 52,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x87cdc",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x87ce0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x87cf0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_12_c",
+      "address": "0x87d00",
+      "size": 52,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x87d10",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x87d14",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x87d24",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_14_c",
+      "address": "0x87d34",
+      "size": 52,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x87d44",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x87d48",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x87d58",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_0l0_9",
+      "address": "0x87ee4",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x87efc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x87f10",
+          "mnemonic": "vstr",
+          "operands": "d16, [r5]"
+        },
+        {
+          "va": "0x87f14",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_0l0_10",
+      "address": "0x87f44",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x87f5c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x87f70",
+          "mnemonic": "vstr",
+          "operands": "d16, [r5]"
+        },
+        {
+          "va": "0x87f74",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_0l0_12",
+      "address": "0x87fa4",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x87fbc",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x87fd0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r5]"
+        },
+        {
+          "va": "0x87fd4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_0l0_14",
+      "address": "0x88004",
+      "size": 96,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x8801c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x88030",
+          "mnemonic": "vstr",
+          "operands": "d16, [r5]"
+        },
+        {
+          "va": "0x88034",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_l00_9",
+      "address": "0x88064",
+      "size": 108,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x8807c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x100"
+        },
+        {
+          "va": "0x88094",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x88098",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_l00_10",
+      "address": "0x880d0",
+      "size": 108,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x880e8",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x200"
+        },
+        {
+          "va": "0x88100",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x88104",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_l00_12",
+      "address": "0x8813c",
+      "size": 108,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x88154",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x800"
+        },
+        {
+          "va": "0x8816c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x88170",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_mad_cow_dc_l00_14",
+      "address": "0x881a8",
+      "size": 108,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x881c0",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #0x2000"
+        },
+        {
+          "va": "0x881d8",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x881dc",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_horizontal_add_9_c",
+      "address": "0x88214",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x88214",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x88344",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x88348",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_horizontal_add_10_c",
+      "address": "0x8835c",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8835c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8848c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x88490",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_horizontal_add_12_c",
+      "address": "0x884a4",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x884a4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x885d4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x885d8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_horizontal_add_14_c",
+      "address": "0x885ec",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x885ec",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8871c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x88720",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_horizontal_add_8_c",
+      "address": "0x88734",
+      "size": 320,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x88734",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x88864",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x88868",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_horizontal_add_8_c",
+      "address": "0x8a0f8",
+      "size": 640,
+      "vector_instructions": 6,
+      "upper_hits": 6,
+      "samples": [
+        {
+          "va": "0x8a0f8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8a22c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]!"
+        },
+        {
+          "va": "0x8a230",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_add_9_c",
+      "address": "0x8a448",
+      "size": 388,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8a458",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8a5b4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        },
+        {
+          "va": "0x8a5b8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_add_10_c",
+      "address": "0x8a5cc",
+      "size": 388,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8a5dc",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8a738",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        },
+        {
+          "va": "0x8a73c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_add_12_c",
+      "address": "0x8a750",
+      "size": 388,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8a760",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8a8bc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        },
+        {
+          "va": "0x8a8c0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        }
+      ]
+    },
+    {
+      "name": "pred16x16_vertical_add_14_c",
+      "address": "0x8a8d4",
+      "size": 388,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8a8e4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8aa40",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        },
+        {
+          "va": "0x8aa44",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_add_8_c",
+      "address": "0x8aa58",
+      "size": 348,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x8aa58",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8aba4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]!"
+        },
+        {
+          "va": "0x8aba8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_10_c",
+      "address": "0x8abb4",
+      "size": 172,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x8abc8",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8ac00",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x8ac18",
+          "mnemonic": "vstr",
+          "operands": "d16, [r8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_12_c",
+      "address": "0x8ac60",
+      "size": 172,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x8ac74",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8acac",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x8acc4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_14_c",
+      "address": "0x8ad0c",
+      "size": 172,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x8ad20",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8ad58",
+          "mnemonic": "vstr",
+          "operands": "d16, [r0]"
+        },
+        {
+          "va": "0x8ad70",
+          "mnemonic": "vstr",
+          "operands": "d16, [r8]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_10_c",
+      "address": "0x8adb8",
+      "size": 368,
+      "vector_instructions": 34,
+      "upper_hits": 34,
+      "samples": [
+        {
+          "va": "0x8add4",
+          "mnemonic": "vldr",
+          "operands": "d17, [r3]"
+        },
+        {
+          "va": "0x8ae40",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8ae58",
+          "mnemonic": "vstr",
+          "operands": "d17, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_12_c",
+      "address": "0x8af28",
+      "size": 368,
+      "vector_instructions": 34,
+      "upper_hits": 34,
+      "samples": [
+        {
+          "va": "0x8af44",
+          "mnemonic": "vldr",
+          "operands": "d17, [r3]"
+        },
+        {
+          "va": "0x8afb0",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8afc8",
+          "mnemonic": "vstr",
+          "operands": "d17, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_14_c",
+      "address": "0x8b098",
+      "size": 368,
+      "vector_instructions": 34,
+      "upper_hits": 34,
+      "samples": [
+        {
+          "va": "0x8b0b4",
+          "mnemonic": "vldr",
+          "operands": "d17, [r3]"
+        },
+        {
+          "va": "0x8b120",
+          "mnemonic": "vldr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x8b138",
+          "mnemonic": "vstr",
+          "operands": "d17, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_horizontal_add_9_c",
+      "address": "0x8b208",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8b208",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8b338",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x8b33c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_horizontal_add_10_c",
+      "address": "0x8b350",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8b350",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8b480",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x8b484",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_horizontal_add_12_c",
+      "address": "0x8b498",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8b498",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8b5c8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x8b5cc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_horizontal_add_14_c",
+      "address": "0x8b5e0",
+      "size": 328,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8b5e0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8b710",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x8b714",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_add_8_c",
+      "address": "0x8cc34",
+      "size": 688,
+      "vector_instructions": 6,
+      "upper_hits": 6,
+      "samples": [
+        {
+          "va": "0x8cc34",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8cd84",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x8cd88",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_horizontal_add_9_c",
+      "address": "0x8d040",
+      "size": 672,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8d040",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8d180",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x8d184",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_horizontal_add_10_c",
+      "address": "0x8d2e0",
+      "size": 672,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8d2e0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8d420",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x8d424",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_horizontal_add_12_c",
+      "address": "0x8d580",
+      "size": 672,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8d580",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8d6c0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x8d6c4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_horizontal_add_14_c",
+      "address": "0x8d820",
+      "size": 672,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8d820",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8d960",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        },
+        {
+          "va": "0x8d964",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [lr]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_add_9_c",
+      "address": "0x8de80",
+      "size": 384,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8de90",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8dfe4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        },
+        {
+          "va": "0x8dfec",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_add_10_c",
+      "address": "0x8e000",
+      "size": 384,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e010",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8e164",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        },
+        {
+          "va": "0x8e16c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_add_12_c",
+      "address": "0x8e180",
+      "size": 384,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e190",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8e2e4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        },
+        {
+          "va": "0x8e2ec",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x8_vertical_add_14_c",
+      "address": "0x8e300",
+      "size": 384,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e310",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8e464",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        },
+        {
+          "va": "0x8e46c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_horizontal_add_10_c",
+      "address": "0x8e724",
+      "size": 300,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e730",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8e83c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8e840",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_horizontal_add_12_c",
+      "address": "0x8e850",
+      "size": 300,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e85c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8e968",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8e96c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_horizontal_add_14_c",
+      "address": "0x8e97c",
+      "size": 300,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x8e988",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8ea94",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8ea98",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_add_9_c",
+      "address": "0x8f308",
+      "size": 760,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8f318",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8f47c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8f484",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_add_10_c",
+      "address": "0x8f600",
+      "size": 760,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8f610",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8f774",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8f77c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_add_12_c",
+      "address": "0x8f8f8",
+      "size": 760,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8f908",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8fa6c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8fa74",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred8x16_vertical_add_14_c",
+      "address": "0x8fbf0",
+      "size": 760,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x8fc00",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x8fd64",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x8fd6c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_add_10_c",
+      "address": "0x908f8",
+      "size": 336,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x90904",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x90a34",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x90a38",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_add_12_c",
+      "address": "0x90a48",
+      "size": 336,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x90a54",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x90b84",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x90b88",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "pred4x4_vertical_add_14_c",
+      "address": "0x90b98",
+      "size": 336,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x90ba4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x90cd4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x90cd8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "hl_decode_mb_simple_8",
+      "address": "0x31b38",
+      "size": 6228,
+      "vector_instructions": 12,
+      "upper_hits": 12,
+      "samples": [
+        {
+          "va": "0x31cbc",
+          "mnemonic": "vldrne",
+          "operands": "d16, [r1]"
+        },
+        {
+          "va": "0x31cc8",
+          "mnemonic": "vstrne",
+          "operands": "d16, [r0, #8]"
+        },
+        {
+          "va": "0x31cd0",
+          "mnemonic": "vldr",
+          "operands": "d16, [r5]"
+        }
+      ]
+    },
+    {
+      "name": "hl_decode_mb_simple_16",
+      "address": "0x35bfc",
+      "size": 6576,
+      "vector_instructions": 28,
+      "upper_hits": 28,
+      "samples": [
+        {
+          "va": "0x35d80",
+          "mnemonic": "vldr",
+          "operands": "d16, [r1, #0x10]"
+        },
+        {
+          "va": "0x35d90",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        },
+        {
+          "va": "0x35d98",
+          "mnemonic": "vldr",
+          "operands": "d16, [r1, #0x18]"
+        }
+      ]
+    },
+    {
+      "name": "hl_decode_mb_444_simple_8",
+      "address": "0x3cd00",
+      "size": 4284,
+      "vector_instructions": 58,
+      "upper_hits": 58,
+      "samples": [
+        {
+          "va": "0x3d070",
+          "mnemonic": "vldrne",
+          "operands": "d16, [ip, #8]"
+        },
+        {
+          "va": "0x3d078",
+          "mnemonic": "vldrne",
+          "operands": "d17, [r2]"
+        },
+        {
+          "va": "0x3d07c",
+          "mnemonic": "vstrne",
+          "operands": "d17, [ip, #8]"
+        }
+      ]
+    },
+    {
+      "name": "hl_decode_mb_444_complex",
+      "address": "0x3ddbc",
+      "size": 10348,
+      "vector_instructions": 162,
+      "upper_hits": 162,
+      "samples": [
+        {
+          "va": "0x3f1d4",
+          "mnemonic": "vldr",
+          "operands": "d16, [ip]"
+        },
+        {
+          "va": "0x3f1e8",
+          "mnemonic": "vstr",
+          "operands": "d16, [ip]"
+        },
+        {
+          "va": "0x3f20c",
+          "mnemonic": "vldr",
+          "operands": "d16, [r2, #8]"
+        }
+      ]
+    },
+    {
+      "name": "hl_decode_mb_complex",
+      "address": "0x40628",
+      "size": 13800,
+      "vector_instructions": 136,
+      "upper_hits": 136,
+      "samples": [
+        {
+          "va": "0x41ba4",
+          "mnemonic": "vldr",
+          "operands": "d17, [r0]"
+        },
+        {
+          "va": "0x41bb4",
+          "mnemonic": "vldr",
+          "operands": "d16, [r6]"
+        },
+        {
+          "va": "0x41bb8",
+          "mnemonic": "vstr",
+          "operands": "d17, [r6]"
+        }
+      ]
+    },
+    {
+      "name": "decode_extradata_ps",
+      "address": "0x43cb4",
+      "size": 464,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x43cbc",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x43cf0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r0:0x40]"
+        },
+        {
+          "va": "0x43cf4",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x40]"
+        }
+      ]
+    },
+    {
+      "name": "loop_filter",
+      "address": "0x4e274",
+      "size": 4884,
+      "vector_instructions": 123,
+      "upper_hits": 116,
+      "samples": [
+        {
+          "va": "0x4e428",
+          "mnemonic": "vldr",
+          "operands": "d16, [r6]"
+        },
+        {
+          "va": "0x4e438",
+          "mnemonic": "vstr",
+          "operands": "d16, [sl]"
+        },
+        {
+          "va": "0x4e448",
+          "mnemonic": "vldr",
+          "operands": "d16, [r6, #8]"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_h_lowpass_neon",
+      "address": "0xf05fc",
+      "size": 116,
+      "vector_instructions": 26,
+      "upper_hits": 15,
+      "samples": [
+        {
+          "va": "0xf0600",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r1], r2"
+        },
+        {
+          "va": "0xf0620",
+          "mnemonic": "vext.8",
+          "operands": "d30, d0, d1, #5"
+        },
+        {
+          "va": "0xf0624",
+          "mnemonic": "vaddl.u8",
+          "operands": "q0, d0, d30"
+        }
+      ]
+    },
+    {
+      "name": "avg_h264_qpel8_h_lowpass_neon",
+      "address": "0xf0694",
+      "size": 136,
+      "vector_instructions": 30,
+      "upper_hits": 16,
+      "samples": [
+        {
+          "va": "0xf0698",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r1], r2"
+        },
+        {
+          "va": "0xf06b8",
+          "mnemonic": "vext.8",
+          "operands": "d30, d0, d1, #5"
+        },
+        {
+          "va": "0xf06bc",
+          "mnemonic": "vaddl.u8",
+          "operands": "q0, d0, d30"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_h_lowpass_l2_neon",
+      "address": "0xf0748",
+      "size": 128,
+      "vector_instructions": 29,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0xf074c",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r1], r2"
+        },
+        {
+          "va": "0xf0750",
+          "mnemonic": "vld1.8",
+          "operands": "{d28}, [r3], r2"
+        },
+        {
+          "va": "0xf0754",
+          "mnemonic": "vld1.8",
+          "operands": "{d29}, [r3], r2"
+        }
+      ]
+    },
+    {
+      "name": "avg_h264_qpel8_h_lowpass_l2_neon",
+      "address": "0xf07f4",
+      "size": 144,
+      "vector_instructions": 32,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0xf07f8",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r1], r2"
+        },
+        {
+          "va": "0xf07fc",
+          "mnemonic": "vld1.8",
+          "operands": "{d28}, [r3], r2"
+        },
+        {
+          "va": "0xf0800",
+          "mnemonic": "vld1.8",
+          "operands": "{d29}, [r3], r2"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_v_lowpass_neon",
+      "address": "0xf08e4",
+      "size": 536,
+      "vector_instructions": 133,
+      "upper_hits": 87,
+      "samples": [
+        {
+          "va": "0xf08f4",
+          "mnemonic": "vld1.8",
+          "operands": "{d22}, [r1], r3"
+        },
+        {
+          "va": "0xf08f8",
+          "mnemonic": "vld1.8",
+          "operands": "{d24}, [r1], r3"
+        },
+        {
+          "va": "0xf08fc",
+          "mnemonic": "vld1.8",
+          "operands": "{d26}, [r1], r3"
+        }
+      ]
+    },
+    {
+      "name": "avg_h264_qpel8_v_lowpass_neon",
+      "address": "0xf0b2c",
+      "size": 604,
+      "vector_instructions": 149,
+      "upper_hits": 95,
+      "samples": [
+        {
+          "va": "0xf0b3c",
+          "mnemonic": "vld1.8",
+          "operands": "{d22}, [r1], r3"
+        },
+        {
+          "va": "0xf0b40",
+          "mnemonic": "vld1.8",
+          "operands": "{d24}, [r1], r3"
+        },
+        {
+          "va": "0xf0b44",
+          "mnemonic": "vld1.8",
+          "operands": "{d26}, [r1], r3"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_v_lowpass_l2_neon",
+      "address": "0xf0dc0",
+      "size": 584,
+      "vector_instructions": 145,
+      "upper_hits": 85,
+      "samples": [
+        {
+          "va": "0xf0dd0",
+          "mnemonic": "vld1.8",
+          "operands": "{d22}, [r1], r3"
+        },
+        {
+          "va": "0xf0dd4",
+          "mnemonic": "vld1.8",
+          "operands": "{d24}, [r1], r3"
+        },
+        {
+          "va": "0xf0dd8",
+          "mnemonic": "vld1.8",
+          "operands": "{d26}, [r1], r3"
+        }
+      ]
+    },
+    {
+      "name": "avg_h264_qpel8_v_lowpass_l2_neon",
+      "address": "0xf1040",
+      "size": 652,
+      "vector_instructions": 161,
+      "upper_hits": 101,
+      "samples": [
+        {
+          "va": "0xf1050",
+          "mnemonic": "vld1.8",
+          "operands": "{d22}, [r1], r3"
+        },
+        {
+          "va": "0xf1054",
+          "mnemonic": "vld1.8",
+          "operands": "{d24}, [r1], r3"
+        },
+        {
+          "va": "0xf1058",
+          "mnemonic": "vld1.8",
+          "operands": "{d26}, [r1], r3"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_hv_lowpass_neon_top",
+      "address": "0xf12cc",
+      "size": 1324,
+      "vector_instructions": 323,
+      "upper_hits": 216,
+      "samples": [
+        {
+          "va": "0xf12e0",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r1], r3"
+        },
+        {
+          "va": "0xf1300",
+          "mnemonic": "vext.8",
+          "operands": "d30, d0, d1, #5"
+        },
+        {
+          "va": "0xf1304",
+          "mnemonic": "vaddl.u8",
+          "operands": "q11, d0, d30"
+        }
+      ]
+    },
+    {
+      "name": "put_h264_qpel8_hv_lowpass_neon",
+      "address": "0xf17f8",
+      "size": 48,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "avg_h264_qpel8_hv_lowpass_neon",
+      "address": "0xf1828",
+      "size": 100,
+      "vector_instructions": 20,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "put_h264_qpel8_hv_lowpass_l2_neon",
+      "address": "0xf188c",
+      "size": 80,
+      "vector_instructions": 16,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "avg_h264_qpel8_hv_lowpass_l2_neon",
+      "address": "0xf18dc",
+      "size": 132,
+      "vector_instructions": 28,
+      "upper_hits": 12,
+      "samples": [
+        {
+          "va": "0xf1904",
+          "mnemonic": "vld1.8",
+          "operands": "{d16}, [r0:0x40], r3"
+        },
+        {
+          "va": "0xf1908",
+          "mnemonic": "vld1.8",
+          "operands": "{d17}, [r0:0x40], r3"
+        },
+        {
+          "va": "0xf190c",
+          "mnemonic": "vld1.8",
+          "operands": "{d18}, [r0:0x40], r3"
+        }
+      ]
+    },
+    {
+      "name": "h2645_sei_to_side_data",
+      "address": "0xf313c",
+      "size": 1232,
+      "vector_instructions": 60,
+      "upper_hits": 40,
+      "samples": [
+        {
+          "va": "0xf34e0",
+          "mnemonic": "vcvt.f64.s32",
+          "operands": "d17, s15"
+        },
+        {
+          "va": "0xf34e8",
+          "mnemonic": "vcvt.f64.s32",
+          "operands": "d16, s15"
+        },
+        {
+          "va": "0xf34ec",
+          "mnemonic": "vdiv.f64",
+          "operands": "d18, d17, d16"
+        }
+      ]
+    },
+    {
+      "name": "fill_decode_caches",
+      "address": "0xf5268",
+      "size": 4308,
+      "vector_instructions": 8,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0xf54e0",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0xf55d0",
+          "mnemonic": "vldr",
+          "operands": "d17, [r8]"
+        },
+        {
+          "va": "0xf55d4",
+          "mnemonic": "vstr",
+          "operands": "d17, [r0, #4]"
+        }
+      ]
+    },
+    {
+      "name": "decode_mb_skip",
+      "address": "0xf6698",
+      "size": 2032,
+      "vector_instructions": 14,
+      "upper_hits": 14,
+      "samples": [
+        {
+          "va": "0xf66ac",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0xf66c4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0xf66c8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "try_describe_ambisonic",
+      "address": "0x109468",
+      "size": 552,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x1094b4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1094bc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sp:0x40]"
+        },
+        {
+          "va": "0x1094c0",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x10]"
+        }
+      ]
+    },
+    {
+      "name": "av_frame_unref.part.0",
+      "address": "0x10ba78",
+      "size": 328,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x10bb74",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x10bb8c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xf0]"
+        }
+      ]
+    },
+    {
+      "name": "write_number",
+      "address": "0x110218",
+      "size": 780,
+      "vector_instructions": 71,
+      "upper_hits": 45,
+      "samples": [
+        {
+          "va": "0x110274",
+          "mnemonic": "vmul.f64",
+          "operands": "d17, d8, d10"
+        },
+        {
+          "va": "0x110278",
+          "mnemonic": "vmov",
+          "operands": "d16, r0, r1"
+        },
+        {
+          "va": "0x11027c",
+          "mnemonic": "vmul.f64",
+          "operands": "d16, d16, d9"
+        }
+      ]
+    },
+    {
+      "name": "opt_set_elem",
+      "address": "0x111608",
+      "size": 1776,
+      "vector_instructions": 62,
+      "upper_hits": 45,
+      "samples": [
+        {
+          "va": "0x1116c4",
+          "mnemonic": "vmov.f64",
+          "operands": "d16, #-1.000000e+00"
+        },
+        {
+          "va": "0x1116cc",
+          "mnemonic": "vldr",
+          "operands": "d17, [r5, #0x18]"
+        },
+        {
+          "va": "0x1116d0",
+          "mnemonic": "vcmpe.f64",
+          "operands": "d16, d17"
+        }
+      ]
+    },
+    {
+      "name": "set_string_number",
+      "address": "0x111090",
+      "size": 1400,
+      "vector_instructions": 4,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "etime",
+      "address": "0x11af88",
+      "size": 40,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x11af94",
+          "mnemonic": "vldr",
+          "operands": "d16, [pc, #0xc]"
+        },
+        {
+          "va": "0x11af98",
+          "mnemonic": "vmov",
+          "operands": "d17, r0, r1"
+        },
+        {
+          "va": "0x11af9c",
+          "mnemonic": "vmul.f64",
+          "operands": "d16, d17, d16"
+        }
+      ]
+    },
+    {
+      "name": "eval_expr",
+      "address": "0x11afb0",
+      "size": 5064,
+      "vector_instructions": 119,
+      "upper_hits": 52,
+      "samples": [
+        {
+          "va": "0x11b050",
+          "mnemonic": "vmov",
+          "operands": "d16, r0, r1"
+        },
+        {
+          "va": "0x11b054",
+          "mnemonic": "vcvt.s32.f64",
+          "operands": "s15, d16"
+        },
+        {
+          "va": "0x11b108",
+          "mnemonic": "vsub.f64",
+          "operands": "d16, d8, d13"
+        }
+      ]
+    },
+    {
+      "name": "parse_factor",
+      "address": "0x11dac0",
+      "size": 836,
+      "vector_instructions": 15,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0x11db9c",
+          "mnemonic": "vldrne",
+          "operands": "d17, [sl, #8]"
+        },
+        {
+          "va": "0x11dbac",
+          "mnemonic": "vcvtne.f64.s32",
+          "operands": "d16, s15"
+        },
+        {
+          "va": "0x11dbb0",
+          "mnemonic": "vmulne.f64",
+          "operands": "d17, d17, d16"
+        }
+      ]
+    },
+    {
+      "name": "av_channel_layout_retype",
+      "address": "0x109b80",
+      "size": 1428,
+      "vector_instructions": 9,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x109c28",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x109c34",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3:0x40]"
+        },
+        {
+          "va": "0x109c38",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]"
+        }
+      ]
+    },
+    {
+      "name": "av_packet_ref",
+      "address": "0x1dd20",
+      "size": 368,
+      "vector_instructions": 7,
+      "upper_hits": 7,
+      "samples": [
+        {
+          "va": "0x1dddc",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x1ddf0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]"
+        },
+        {
+          "va": "0x1de30",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc10_neon",
+      "address": "0xf1eb0",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_decode_receive_frame_internal",
+      "address": "0x17c08",
+      "size": 1252,
+      "vector_instructions": 13,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x17c9c",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x17cac",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]"
+        },
+        {
+          "va": "0x17cc8",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc12_neon",
+      "address": "0xf1ba4",
+      "size": 88,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_dc_add_neon",
+      "address": "0xefba0",
+      "size": 72,
+      "vector_instructions": 14,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_add_12_c",
+      "address": "0x6fe70",
+      "size": 1028,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x6fe8c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x7025c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x70260",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_idct8_dc_add_neon",
+      "address": "0xeff78",
+      "size": 152,
+      "vector_instructions": 34,
+      "upper_hits": 18,
+      "samples": [
+        {
+          "va": "0xeff7c",
+          "mnemonic": "vld1.16",
+          "operands": "{d30[], d31[]}, [r1:0x10]"
+        },
+        {
+          "va": "0xeff88",
+          "mnemonic": "vrshr.s16",
+          "operands": "q15, q15, #6"
+        },
+        {
+          "va": "0xeff94",
+          "mnemonic": "vaddw.u8",
+          "operands": "q8, q15, d0"
+        }
+      ]
+    },
+    {
+      "name": "avcodec_open2",
+      "address": "0x15598",
+      "size": 2016,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x157e0",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x157ec",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_vlc_init_table_sparse",
+      "address": "0x14438",
+      "size": 144,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x14440",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x14454",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x28]"
+        },
+        {
+          "va": "0x14460",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x2c]"
+        }
+      ]
+    },
+    {
+      "name": "av_expr_parse",
+      "address": "0x11e2b8",
+      "size": 1368,
+      "vector_instructions": 7,
+      "upper_hits": 7,
+      "samples": [
+        {
+          "va": "0x11e2bc",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x11e2e4",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x28]"
+        },
+        {
+          "va": "0x11e2e8",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x30]"
+        }
+      ]
+    },
+    {
+      "name": "ff_weight_h264_pixels_4_neon",
+      "address": "0xef8a4",
+      "size": 600,
+      "vector_instructions": 107,
+      "upper_hits": 51,
+      "samples": [
+        {
+          "va": "0xef8b8",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r4"
+        },
+        {
+          "va": "0xef8c8",
+          "mnemonic": "vdup.16",
+          "operands": "q9, lr"
+        },
+        {
+          "va": "0xef8d8",
+          "mnemonic": "vorr",
+          "operands": "q1, q8, q8"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_neon",
+      "address": "0xf25e8",
+      "size": 96,
+      "vector_instructions": 16,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0xf260c",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [ip:0x80], r2"
+        },
+        {
+          "va": "0xf2610",
+          "mnemonic": "vrhadd.u8",
+          "operands": "q0, q0, q8"
+        },
+        {
+          "va": "0xf2614",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [ip:0x80], r2"
+        }
+      ]
+    },
+    {
+      "name": "av_stereo3d_create_side_data",
+      "address": "0x117ab4",
+      "size": 84,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x117ad0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x117ae0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x117ae4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc30_neon",
+      "address": "0xf1a70",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc30_neon",
+      "address": "0xf2108",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred16x16_hor_neon",
+      "address": "0xf0184",
+      "size": 28,
+      "vector_instructions": 2,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred16x16_128_dc_neon",
+      "address": "0xf0074",
+      "size": 8,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc22_neon",
+      "address": "0xf2054",
+      "size": 64,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_image_fill_linesizes",
+      "address": "0x10dc18",
+      "size": 972,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x10dc30",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x10dc34",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]"
+        },
+        {
+          "va": "0x10dc54",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sp:0x40]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_x2_no_rnd_neon",
+      "address": "0xf2690",
+      "size": 72,
+      "vector_instructions": 12,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred8x8_l0t_dc_neon",
+      "address": "0xf04c0",
+      "size": 72,
+      "vector_instructions": 15,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_vlc_init_tables_sparse",
+      "address": "0x144c8",
+      "size": 156,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x144d4",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x144dc",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x28]"
+        },
+        {
+          "va": "0x144ec",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x2c]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h2645_sei_to_frame",
+      "address": "0xf45d0",
+      "size": 1200,
+      "vector_instructions": 11,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0xf4658",
+          "mnemonic": "vneg.f64",
+          "operands": "d16, d8"
+        },
+        {
+          "va": "0xf466c",
+          "mnemonic": "vmov.f64",
+          "operands": "d17, d16"
+        },
+        {
+          "va": "0xf4670",
+          "mnemonic": "vmovne.f64",
+          "operands": "d16, d8"
+        }
+      ]
+    },
+    {
+      "name": "av_channel_layout_from_string",
+      "address": "0x10a114",
+      "size": 1784,
+      "vector_instructions": 16,
+      "upper_hits": 6,
+      "samples": [
+        {
+          "va": "0x10a664",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x10a66c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r7]"
+        },
+        {
+          "va": "0x10a670",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "av_frame_alloc",
+      "address": "0x10bff4",
+      "size": 112,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x10c014",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x10c028",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xf0]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels8_x2_neon",
+      "address": "0xf2c74",
+      "size": 68,
+      "vector_instructions": 11,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels8_x2_no_rnd_neon",
+      "address": "0xf2a18",
+      "size": 52,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_decode_mb_cavlc",
+      "address": "0x27248",
+      "size": 19748,
+      "vector_instructions": 35,
+      "upper_hits": 35,
+      "samples": [
+        {
+          "va": "0x27440",
+          "mnemonic": "vmov.i8",
+          "operands": "q8, #0x10"
+        },
+        {
+          "va": "0x27460",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x27464",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "av_display_rotation_set",
+      "address": "0x10b740",
+      "size": 176,
+      "vector_instructions": 24,
+      "upper_hits": 16,
+      "samples": [
+        {
+          "va": "0x10b740",
+          "mnemonic": "vldr",
+          "operands": "d18, [pc, #0x90]"
+        },
+        {
+          "va": "0x10b74c",
+          "mnemonic": "vmov",
+          "operands": "d16, r2, r3"
+        },
+        {
+          "va": "0x10b750",
+          "mnemonic": "vnmul.f64",
+          "operands": "d16, d16, d18"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_idct8_add_neon",
+      "address": "0xefd18",
+      "size": 608,
+      "vector_instructions": 149,
+      "upper_hits": 122,
+      "samples": [
+        {
+          "va": "0xefd1c",
+          "mnemonic": "vld1.16",
+          "operands": "{d16, d17, d18, d19}, [r1:0x80]"
+        },
+        {
+          "va": "0xefd28",
+          "mnemonic": "vld1.16",
+          "operands": "{d20, d21, d22, d23}, [r1:0x80]"
+        },
+        {
+          "va": "0xefd34",
+          "mnemonic": "vld1.16",
+          "operands": "{d24, d25, d26, d27}, [r1:0x80]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_hor_neon",
+      "address": "0xf02cc",
+      "size": 28,
+      "vector_instructions": 2,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_biweight_h264_pixels_4_neon",
+      "address": "0xef288",
+      "size": 716,
+      "vector_instructions": 123,
+      "upper_hits": 43,
+      "samples": [
+        {
+          "va": "0xef2a8",
+          "mnemonic": "vdup.16",
+          "operands": "q9, ip"
+        },
+        {
+          "va": "0xef2b0",
+          "mnemonic": "vmvn",
+          "operands": "q9, q9"
+        },
+        {
+          "va": "0xef2b4",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r6"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred16x16_left_dc_neon",
+      "address": "0xf00a0",
+      "size": 96,
+      "vector_instructions": 22,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred8x8_0lt_dc_neon",
+      "address": "0xf0534",
+      "size": 80,
+      "vector_instructions": 16,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_add_9_c",
+      "address": "0x6c404",
+      "size": 1028,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x6c420",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x6c7f0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x6c7f4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc12_neon",
+      "address": "0xf2228",
+      "size": 84,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred16x16_dc_neon",
+      "address": "0xf0100",
+      "size": 132,
+      "vector_instructions": 27,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_biweight_h264_pixels_16_neon",
+      "address": "0xeedd0",
+      "size": 684,
+      "vector_instructions": 123,
+      "upper_hits": 103,
+      "samples": [
+        {
+          "va": "0xeedf0",
+          "mnemonic": "vdup.16",
+          "operands": "q9, ip"
+        },
+        {
+          "va": "0xeedf8",
+          "mnemonic": "vmvn",
+          "operands": "q9, q9"
+        },
+        {
+          "va": "0xeedfc",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r6"
+        }
+      ]
+    },
+    {
+      "name": "memcpy",
+      "address": "0x129280",
+      "size": 1248,
+      "vector_instructions": 213,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_h_loop_filter_luma_neon",
+      "address": "0xee9c8",
+      "size": 512,
+      "vector_instructions": 116,
+      "upper_hits": 76,
+      "samples": [
+        {
+          "va": "0xee9d8",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        },
+        {
+          "va": "0xee9f4",
+          "mnemonic": "vld1.8",
+          "operands": "{d20}, [r0], r1"
+        },
+        {
+          "va": "0xee9f8",
+          "mnemonic": "vld1.8",
+          "operands": "{d18}, [r0], r1"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_field_end",
+      "address": "0x45db0",
+      "size": 520,
+      "vector_instructions": 8,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0x45f18",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x45f2c",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x10]"
+        },
+        {
+          "va": "0x45f30",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]"
+        }
+      ]
+    },
+    {
+      "name": "av_opt_set_defaults2",
+      "address": "0x11205c",
+      "size": 936,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x112170",
+          "mnemonic": "vldr",
+          "operands": "d16, [r4, #0x10]"
+        },
+        {
+          "va": "0x112194",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x10]"
+        }
+      ]
+    },
+    {
+      "name": "av_buffer_pool_get",
+      "address": "0x108998",
+      "size": 392,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x1089b0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1089bc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb]"
+        },
+        {
+          "va": "0x1089c0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "decoder_pack",
+      "address": "0x14fb8",
+      "size": 596,
+      "vector_instructions": 13,
+      "upper_hits": 9,
+      "samples": [
+        {
+          "va": "0x1519c",
+          "mnemonic": "vld1.8",
+          "operands": "{d20, d21}, [r8], sb"
+        },
+        {
+          "va": "0x151a4",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [r8]"
+        },
+        {
+          "va": "0x151b0",
+          "mnemonic": "vorr",
+          "operands": "q5, q10, q10"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc10_neon",
+      "address": "0xf1a38",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_weight_h264_pixels_16_neon",
+      "address": "0xef554",
+      "size": 488,
+      "vector_instructions": 87,
+      "upper_hits": 71,
+      "samples": [
+        {
+          "va": "0xef568",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r4"
+        },
+        {
+          "va": "0xef578",
+          "mnemonic": "vdup.16",
+          "operands": "q9, lr"
+        },
+        {
+          "va": "0xef58c",
+          "mnemonic": "vld1.8",
+          "operands": "{d20, d21}, [r0:0x80], r1"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc20_neon",
+      "address": "0xf1c90",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc30_neon",
+      "address": "0xf1ee0",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_d2q",
+      "address": "0x113dd8",
+      "size": 392,
+      "vector_instructions": 19,
+      "upper_hits": 7,
+      "samples": [
+        {
+          "va": "0x113e08",
+          "mnemonic": "vabs.f64",
+          "operands": "d16, d8"
+        },
+        {
+          "va": "0x113e0c",
+          "mnemonic": "vldr",
+          "operands": "d17, [pc, #0x144]"
+        },
+        {
+          "va": "0x113e10",
+          "mnemonic": "vcmpe.f64",
+          "operands": "d16, d17"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_decode_mb_cabac",
+      "address": "0xf88bc",
+      "size": 19372,
+      "vector_instructions": 37,
+      "upper_hits": 37,
+      "samples": [
+        {
+          "va": "0xf8df4",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0xf8dfc",
+          "mnemonic": "vstr",
+          "operands": "d16, [lr]"
+        },
+        {
+          "va": "0xf8e00",
+          "mnemonic": "vstr",
+          "operands": "d16, [lr, #8]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc10_neon",
+      "address": "0xf20d8",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_packet_make_refcounted",
+      "address": "0x1ded4",
+      "size": 156,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x1df18",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1df24",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x1df28",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_chroma_mc8_neon",
+      "address": "0xee248",
+      "size": 412,
+      "vector_instructions": 67,
+      "upper_hits": 46,
+      "samples": [
+        {
+          "va": "0xee294",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee298",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d5, d1"
+        },
+        {
+          "va": "0xee2a4",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d6, d2"
+        }
+      ]
+    },
+    {
+      "name": "av_bsf_list_parse_str",
+      "address": "0x16a84",
+      "size": 744,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x16b64",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x16b70",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x20]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc10_neon",
+      "address": "0xf1c74",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_chroma_mc2_neon",
+      "address": "0xee79c",
+      "size": 196,
+      "vector_instructions": 28,
+      "upper_hits": 17,
+      "samples": [
+        {
+          "va": "0xee7fc",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee800",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d5, d1"
+        },
+        {
+          "va": "0xee804",
+          "mnemonic": "vld1.16",
+          "operands": "{d18[0]}, [r0:0x10], r2"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_y2_no_rnd_neon",
+      "address": "0xf274c",
+      "size": 116,
+      "vector_instructions": 21,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0xf2774",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r0:0x80], r2"
+        },
+        {
+          "va": "0xf2778",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [r0:0x80]"
+        },
+        {
+          "va": "0xf277c",
+          "mnemonic": "vrhadd.u8",
+          "operands": "q2, q2, q8"
+        }
+      ]
+    },
+    {
+      "name": "av_packet_unref",
+      "address": "0x1dc90",
+      "size": 144,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1dcfc",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x1dd10",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]"
+        }
+      ]
+    },
+    {
+      "name": "av_sha_init",
+      "address": "0x14bf4",
+      "size": 332,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x14d24",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x14d30",
+          "mnemonic": "vstr",
+          "operands": "d16, [r3, #8]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_top_dc_neon",
+      "address": "0xf03ec",
+      "size": 36,
+      "vector_instructions": 7,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_channel_layout_uninit",
+      "address": "0x108cec",
+      "size": 52,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x108d00",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x108d08",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r0]!"
+        },
+        {
+          "va": "0x108d0c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred16x16_top_dc_neon",
+      "address": "0xf007c",
+      "size": 36,
+      "vector_instructions": 7,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "decoder_step",
+      "address": "0x14e84",
+      "size": 308,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x14f70",
+          "mnemonic": "vldr",
+          "operands": "d16, [sp, #0x10]"
+        },
+        {
+          "va": "0x14f74",
+          "mnemonic": "vldr",
+          "operands": "d17, [sp, #0x18]"
+        },
+        {
+          "va": "0x14f94",
+          "mnemonic": "vld1.64",
+          "operands": "{d18, d19}, [sp:0x40]"
+        }
+      ]
+    },
+    {
+      "name": "av_pix_fmt_count_planes",
+      "address": "0x1136c0",
+      "size": 168,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1136d4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1136e0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sp:0x40]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_l00_dc_neon",
+      "address": "0xf0508",
+      "size": 44,
+      "vector_instructions": 9,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_build_ref_list",
+      "address": "0x4a684",
+      "size": 3936,
+      "vector_instructions": 10,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x4aa94",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x4aa9c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x4aaa0",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_xy2_neon",
+      "address": "0xf27c0",
+      "size": 224,
+      "vector_instructions": 48,
+      "upper_hits": 40,
+      "samples": [
+        {
+          "va": "0xf27dc",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d2"
+        },
+        {
+          "va": "0xf27e0",
+          "mnemonic": "vaddl.u8",
+          "operands": "q10, d1, d3"
+        },
+        {
+          "va": "0xf27e4",
+          "mnemonic": "vaddl.u8",
+          "operands": "q9, d4, d6"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc01_neon",
+      "address": "0xf1cc8",
+      "size": 44,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc02_neon",
+      "address": "0xf1b7c",
+      "size": 40,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_chroma_mc8_neon",
+      "address": "0xee0e0",
+      "size": 360,
+      "vector_instructions": 55,
+      "upper_hits": 34,
+      "samples": [
+        {
+          "va": "0xee128",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee12c",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d5, d1"
+        },
+        {
+          "va": "0xee138",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d6, d2"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels8_y2_neon",
+      "address": "0xf2cb8",
+      "size": 108,
+      "vector_instructions": 19,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc11_neon",
+      "address": "0xf214c",
+      "size": 84,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_set_erpic",
+      "address": "0x45d4c",
+      "size": 100,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x45d4c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x45d58",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x45d5c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_128_dc_neon",
+      "address": "0xf03e4",
+      "size": 8,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_add_10_c",
+      "address": "0x6e340",
+      "size": 1028,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x6e35c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x6e72c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x6e730",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "avcodec_default_get_buffer2",
+      "address": "0x1a9ac",
+      "size": 1604,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x1ad38",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1ad48",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x1ad4c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_chroma_mc4_neon",
+      "address": "0xee554",
+      "size": 420,
+      "vector_instructions": 69,
+      "upper_hits": 39,
+      "samples": [
+        {
+          "va": "0xee5b4",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee5b8",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d6, d2"
+        },
+        {
+          "va": "0xee5cc",
+          "mnemonic": "vmull.u8",
+          "operands": "q9, d6, d0"
+        }
+      ]
+    },
+    {
+      "name": "ff_er_frame_end",
+      "address": "0x203f0",
+      "size": 16012,
+      "vector_instructions": 18,
+      "upper_hits": 18,
+      "samples": [
+        {
+          "va": "0x20500",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x2050c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]"
+        },
+        {
+          "va": "0x20510",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "av_channel_layout_ambisonic_order",
+      "address": "0x108dbc",
+      "size": 372,
+      "vector_instructions": 7,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x108e70",
+          "mnemonic": "vcvt.f64.s32",
+          "operands": "d16, s15"
+        },
+        {
+          "va": "0x108e74",
+          "mnemonic": "vsqrt.f64",
+          "operands": "d16, d16"
+        },
+        {
+          "va": "0x108e78",
+          "mnemonic": "vmov",
+          "operands": "r0, r1, d16"
+        }
+      ]
+    },
+    {
+      "name": "ff_h2645_extract_rbsp",
+      "address": "0x2427c",
+      "size": 904,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x24518",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x24520",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sl]!"
+        },
+        {
+          "va": "0x24524",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sl]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_0l0_dc_neon",
+      "address": "0xf0584",
+      "size": 48,
+      "vector_instructions": 9,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred16x16_plane_neon",
+      "address": "0xf01c0",
+      "size": 268,
+      "vector_instructions": 56,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0xf021c",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d2, d3"
+        },
+        {
+          "va": "0xf0268",
+          "mnemonic": "vrev64.16",
+          "operands": "d16, d17"
+        },
+        {
+          "va": "0xf0270",
+          "mnemonic": "vadd.i16",
+          "operands": "d16, d16, d0"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels16_x2_no_rnd_neon",
+      "address": "0xf2374",
+      "size": 52,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_image_get_linesize",
+      "address": "0x10dacc",
+      "size": 332,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x10daf8",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x10db04",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sp:0x40]"
+        },
+        {
+          "va": "0x10db18",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r0:0x40]"
+        }
+      ]
+    },
+    {
+      "name": "av_packet_move_ref",
+      "address": "0x1de90",
+      "size": 68,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1deb0",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x1dec4",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]"
+        }
+      ]
+    },
+    {
+      "name": "avcodec_parameters_copy",
+      "address": "0x16eb0",
+      "size": 368,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x16f30",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x16f38",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [sb:0x40]"
+        },
+        {
+          "va": "0x16f3c",
+          "mnemonic": "vstr",
+          "operands": "d16, [sb, #0x10]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_filter_mb_fast",
+      "address": "0x102044",
+      "size": 20636,
+      "vector_instructions": 26,
+      "upper_hits": 26,
+      "samples": [
+        {
+          "va": "0x10226c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #4"
+        },
+        {
+          "va": "0x102274",
+          "mnemonic": "vstr",
+          "operands": "d16, [r8]"
+        },
+        {
+          "va": "0x10252c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #4"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc20_neon",
+      "address": "0xf1a54",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_expr_parse_and_eval",
+      "address": "0x11e810",
+      "size": 932,
+      "vector_instructions": 9,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0x11e884",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x11e890",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3:0x40]"
+        },
+        {
+          "va": "0x11e89c",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x48]"
+        }
+      ]
+    },
+    {
+      "name": "av_channel_layout_copy",
+      "address": "0x108d20",
+      "size": 156,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x108d38",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x108d48",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r5]!"
+        },
+        {
+          "va": "0x108d4c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r5]"
+        }
+      ]
+    },
+    {
+      "name": "av_packet_alloc",
+      "address": "0x1d87c",
+      "size": 72,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1d89c",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x1d8b0",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_xy2_no_rnd_neon",
+      "address": "0xf28a0",
+      "size": 260,
+      "vector_instructions": 57,
+      "upper_hits": 49,
+      "samples": [
+        {
+          "va": "0xf28ac",
+          "mnemonic": "vmov.i16",
+          "operands": "q13, #1"
+        },
+        {
+          "va": "0xf28c0",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d2"
+        },
+        {
+          "va": "0xf28c4",
+          "mnemonic": "vaddl.u8",
+          "operands": "q10, d1, d3"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc21_neon",
+      "address": "0xf1b10",
+      "size": 92,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_add_14_c",
+      "address": "0x719a0",
+      "size": 1028,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x719bc",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x71d8c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        },
+        {
+          "va": "0x71d90",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r1]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc21_neon",
+      "address": "0xf1f78",
+      "size": 80,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc22_neon",
+      "address": "0xf1e38",
+      "size": 52,
+      "vector_instructions": 2,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_parse_color",
+      "address": "0x112728",
+      "size": 736,
+      "vector_instructions": 12,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x1128ac",
+          "mnemonic": "vmov.f64",
+          "operands": "d16, #1.000000e+00"
+        },
+        {
+          "va": "0x1128b0",
+          "mnemonic": "vcmpe.f64",
+          "operands": "d7, d16"
+        },
+        {
+          "va": "0x112950",
+          "mnemonic": "vldr",
+          "operands": "d16, [pc, #0xa8]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc11_neon",
+      "address": "0xf1f24",
+      "size": 84,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels8_xy2_no_rnd_neon",
+      "address": "0xf2b70",
+      "size": 160,
+      "vector_instructions": 32,
+      "upper_hits": 18,
+      "samples": [
+        {
+          "va": "0xf2b7c",
+          "mnemonic": "vmov.i16",
+          "operands": "q11, #1"
+        },
+        {
+          "va": "0xf2b90",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d4"
+        },
+        {
+          "va": "0xf2b94",
+          "mnemonic": "vaddl.u8",
+          "operands": "q9, d2, d6"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels16_y2_no_rnd_neon",
+      "address": "0xf23f4",
+      "size": 76,
+      "vector_instructions": 13,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_parse_time",
+      "address": "0x112df8",
+      "size": 1844,
+      "vector_instructions": 10,
+      "upper_hits": 10,
+      "samples": [
+        {
+          "va": "0x112dfc",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x112e10",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x2c]"
+        },
+        {
+          "va": "0x112e1c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels16_neon",
+      "address": "0xf2304",
+      "size": 60,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred16x16_vert_neon",
+      "address": "0xf01a0",
+      "size": 32,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels8_xy2_neon",
+      "address": "0xf2ae4",
+      "size": 140,
+      "vector_instructions": 27,
+      "upper_hits": 13,
+      "samples": [
+        {
+          "va": "0xf2b00",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d4"
+        },
+        {
+          "va": "0xf2b04",
+          "mnemonic": "vaddl.u8",
+          "operands": "q9, d2, d6"
+        },
+        {
+          "va": "0xf2b14",
+          "mnemonic": "vadd.i16",
+          "operands": "q10, q8, q9"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_v_loop_filter_chroma_neon",
+      "address": "0xeebc8",
+      "size": 184,
+      "vector_instructions": 35,
+      "upper_hits": 28,
+      "samples": [
+        {
+          "va": "0xeebd8",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        },
+        {
+          "va": "0xeebf0",
+          "mnemonic": "vld1.8",
+          "operands": "{d18}, [r0:0x40], r1"
+        },
+        {
+          "va": "0xeebf4",
+          "mnemonic": "vld1.8",
+          "operands": "{d16}, [r0:0x40], r1"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc12_neon",
+      "address": "0xf1de0",
+      "size": 88,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_pixels8_xy2_neon",
+      "address": "0xf2d24",
+      "size": 172,
+      "vector_instructions": 35,
+      "upper_hits": 13,
+      "samples": [
+        {
+          "va": "0xf2d40",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d4"
+        },
+        {
+          "va": "0xf2d44",
+          "mnemonic": "vaddl.u8",
+          "operands": "q9, d2, d6"
+        },
+        {
+          "va": "0xf2d54",
+          "mnemonic": "vadd.i16",
+          "operands": "q10, q8, q9"
+        }
+      ]
+    },
+    {
+      "name": "av_packet_side_data_new",
+      "address": "0x1dfb4",
+      "size": 248,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x1dff0",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1e000",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x1e004",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc11_neon",
+      "address": "0xf1cf4",
+      "size": 88,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_pixels16_x2_neon",
+      "address": "0xf2648",
+      "size": 72,
+      "vector_instructions": 12,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc30_neon",
+      "address": "0xf1cac",
+      "size": 28,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_h_loop_filter_chroma422_neon",
+      "address": "0xeed80",
+      "size": 80,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0xeed90",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        },
+        {
+          "va": "0xeedc0",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels16_y2_neon",
+      "address": "0xf23a8",
+      "size": 76,
+      "vector_instructions": 13,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels8_x2_neon",
+      "address": "0xf29e4",
+      "size": 52,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels16_x2_neon",
+      "address": "0xf2340",
+      "size": 52,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc20_neon",
+      "address": "0xf20f0",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred8x8_left_dc_neon",
+      "address": "0xf0410",
+      "size": 60,
+      "vector_instructions": 13,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_pred8x8_dc_neon",
+      "address": "0xf044c",
+      "size": 116,
+      "vector_instructions": 22,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_chroma_mc4_neon",
+      "address": "0xee3e4",
+      "size": 368,
+      "vector_instructions": 57,
+      "upper_hits": 27,
+      "samples": [
+        {
+          "va": "0xee440",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee444",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d6, d2"
+        },
+        {
+          "va": "0xee458",
+          "mnemonic": "vmull.u8",
+          "operands": "q9, d6, d0"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_v_loop_filter_luma_neon",
+      "address": "0xee860",
+      "size": 360,
+      "vector_instructions": 78,
+      "upper_hits": 57,
+      "samples": [
+        {
+          "va": "0xee870",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        },
+        {
+          "va": "0xee898",
+          "mnemonic": "vld1.8",
+          "operands": "{d20, d21}, [r0:0x80], r1"
+        },
+        {
+          "va": "0xee89c",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [r0:0x80], r1"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc01_neon",
+      "address": "0xf1a8c",
+      "size": 44,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc01_neon",
+      "address": "0xf1ef8",
+      "size": 44,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_packet_free",
+      "address": "0x1d8c4",
+      "size": 168,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1d940",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x1d954",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x38]"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc01_neon",
+      "address": "0xf2120",
+      "size": 44,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc22_neon",
+      "address": "0xf1bfc",
+      "size": 52,
+      "vector_instructions": 2,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_pixels8_neon",
+      "address": "0xf2c14",
+      "size": 96,
+      "vector_instructions": 16,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_idct_add_neon",
+      "address": "0xefafc",
+      "size": 164,
+      "vector_instructions": 38,
+      "upper_hits": 15,
+      "samples": [
+        {
+          "va": "0xefb00",
+          "mnemonic": "vmov.i16",
+          "operands": "q15, #0"
+        },
+        {
+          "va": "0xefb08",
+          "mnemonic": "vst1.16",
+          "operands": "{d30, d31}, [r1:0x80]!"
+        },
+        {
+          "va": "0xefb10",
+          "mnemonic": "vst1.16",
+          "operands": "{d30, d31}, [r1:0x80]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels8_neon",
+      "address": "0xf29a8",
+      "size": 60,
+      "vector_instructions": 8,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels8_y2_neon",
+      "address": "0xf2a4c",
+      "size": 76,
+      "vector_instructions": 13,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_opt_set_from_string",
+      "address": "0x1109c8",
+      "size": 524,
+      "vector_instructions": 8,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0x110b28",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x110b40",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r4:0x40]"
+        },
+        {
+          "va": "0x110b44",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x30]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc02_neon",
+      "address": "0xf1fd8",
+      "size": 40,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_biweight_h264_pixels_8_neon",
+      "address": "0xef07c",
+      "size": 524,
+      "vector_instructions": 83,
+      "upper_hits": 39,
+      "samples": [
+        {
+          "va": "0xef09c",
+          "mnemonic": "vdup.16",
+          "operands": "q9, ip"
+        },
+        {
+          "va": "0xef0a4",
+          "mnemonic": "vmvn",
+          "operands": "q9, q9"
+        },
+        {
+          "va": "0xef0a8",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r6"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_filter_mb",
+      "address": "0xfd628",
+      "size": 18972,
+      "vector_instructions": 32,
+      "upper_hits": 23,
+      "samples": [
+        {
+          "va": "0xfd734",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #3"
+        },
+        {
+          "va": "0xfd73c",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4]"
+        },
+        {
+          "va": "0xfd74c",
+          "mnemonic": "vmov.i16",
+          "operands": "d16, #4"
+        }
+      ]
+    },
+    {
+      "name": "ff_refstruct_pool_alloc_ext_c",
+      "address": "0x1e5ec",
+      "size": 188,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x1e620",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1e640",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x1e650",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels8_y2_no_rnd_neon",
+      "address": "0xf2a98",
+      "size": 76,
+      "vector_instructions": 13,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h264_decode_picture_parameter_set",
+      "address": "0x4850c",
+      "size": 6124,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x48f98",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x48fa4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]"
+        },
+        {
+          "va": "0x48fa8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r3]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h2645_packet_split",
+      "address": "0x24604",
+      "size": 2216,
+      "vector_instructions": 5,
+      "upper_hits": 5,
+      "samples": [
+        {
+          "va": "0x24a78",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x24a80",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        },
+        {
+          "va": "0x24a84",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r3]!"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_vert_neon",
+      "address": "0xf02e8",
+      "size": 32,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc20_neon",
+      "address": "0xf1ec8",
+      "size": 24,
+      "vector_instructions": 1,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc22_neon",
+      "address": "0xf227c",
+      "size": 64,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_image_fill_plane_sizes",
+      "address": "0x10dfe4",
+      "size": 312,
+      "vector_instructions": 5,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_chroma_mc2_neon",
+      "address": "0xee6f8",
+      "size": 164,
+      "vector_instructions": 18,
+      "upper_hits": 7,
+      "samples": [
+        {
+          "va": "0xee758",
+          "mnemonic": "vmull.u8",
+          "operands": "q8, d4, d0"
+        },
+        {
+          "va": "0xee75c",
+          "mnemonic": "vmlal.u8",
+          "operands": "q8, d5, d1"
+        },
+        {
+          "va": "0xee760",
+          "mnemonic": "vtrn.32",
+          "operands": "d16, d17"
+        }
+      ]
+    },
+    {
+      "name": "av_image_fill_pointers",
+      "address": "0x10e11c",
+      "size": 240,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x10e124",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x10e13c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r0]"
+        }
+      ]
+    },
+    {
+      "name": "ff_refstruct_pool_alloc",
+      "address": "0x1e568",
+      "size": 132,
+      "vector_instructions": 4,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0x1e58c",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x1e5b4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]!"
+        },
+        {
+          "va": "0x1e5bc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]!"
+        }
+      ]
+    },
+    {
+      "name": "av_sscanf",
+      "address": "0x1182f0",
+      "size": 11048,
+      "vector_instructions": 28,
+      "upper_hits": 16,
+      "samples": [
+        {
+          "va": "0x1182f4",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x11831c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2:0x40]"
+        },
+        {
+          "va": "0x11832c",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [r2]"
+        }
+      ]
+    },
+    {
+      "name": "av_frame_move_ref",
+      "address": "0x10c4bc",
+      "size": 124,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x10c4ec",
+          "mnemonic": "vmov.i8",
+          "operands": "d16, #0xff"
+        },
+        {
+          "va": "0x10c504",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xf0]"
+        }
+      ]
+    },
+    {
+      "name": "ff_pred8x8_plane_neon",
+      "address": "0xf0308",
+      "size": 220,
+      "vector_instructions": 44,
+      "upper_hits": 4,
+      "samples": [
+        {
+          "va": "0xf0340",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d2, d3"
+        },
+        {
+          "va": "0xf0388",
+          "mnemonic": "vrev64.16",
+          "operands": "d16, d16"
+        },
+        {
+          "va": "0xf0390",
+          "mnemonic": "vadd.i16",
+          "operands": "d16, d16, d0"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_idct_add_8_c",
+      "address": "0x6a53c",
+      "size": 940,
+      "vector_instructions": 3,
+      "upper_hits": 3,
+      "samples": [
+        {
+          "va": "0x6a540",
+          "mnemonic": "vmov.i32",
+          "operands": "q8, #0"
+        },
+        {
+          "va": "0x6a8d8",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]!"
+        },
+        {
+          "va": "0x6a8dc",
+          "mnemonic": "vst1.8",
+          "operands": "{d16, d17}, [ip]"
+        }
+      ]
+    },
+    {
+      "name": "ff_h264_h_loop_filter_chroma_neon",
+      "address": "0xeec80",
+      "size": 256,
+      "vector_instructions": 53,
+      "upper_hits": 39,
+      "samples": [
+        {
+          "va": "0xeec90",
+          "mnemonic": "vmov.32",
+          "operands": "d24[0], ip"
+        },
+        {
+          "va": "0xeeca8",
+          "mnemonic": "vld1.32",
+          "operands": "{d18[0]}, [r0], r1"
+        },
+        {
+          "va": "0xeecac",
+          "mnemonic": "vld1.32",
+          "operands": "{d16[0]}, [r0], r1"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_h264_qpel16_mc12_neon",
+      "address": "0xf2000",
+      "size": 84,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_h264_qpel8_mc11_neon",
+      "address": "0xf1ab8",
+      "size": 88,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_channel_layout_describe_bprint",
+      "address": "0x108f30",
+      "size": 1336,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0x1093f8",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x109410",
+          "mnemonic": "vstr",
+          "operands": "d16, [sp, #0x18]"
+        }
+      ]
+    },
+    {
+      "name": "ff_put_pixels16_xy2_neon",
+      "address": "0xf2440",
+      "size": 192,
+      "vector_instructions": 40,
+      "upper_hits": 32,
+      "samples": [
+        {
+          "va": "0xf245c",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d2"
+        },
+        {
+          "va": "0xf2460",
+          "mnemonic": "vaddl.u8",
+          "operands": "q10, d1, d3"
+        },
+        {
+          "va": "0xf2464",
+          "mnemonic": "vaddl.u8",
+          "operands": "q9, d4, d6"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_pixels16_y2_neon",
+      "address": "0xf26d8",
+      "size": 116,
+      "vector_instructions": 21,
+      "upper_hits": 8,
+      "samples": [
+        {
+          "va": "0xf2700",
+          "mnemonic": "vld1.8",
+          "operands": "{d16, d17}, [r0:0x80], r2"
+        },
+        {
+          "va": "0xf2704",
+          "mnemonic": "vld1.8",
+          "operands": "{d18, d19}, [r0:0x80]"
+        },
+        {
+          "va": "0xf2708",
+          "mnemonic": "vrhadd.u8",
+          "operands": "q2, q2, q8"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc21_neon",
+      "address": "0xf21a0",
+      "size": 80,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_put_pixels16_xy2_no_rnd_neon",
+      "address": "0xf2500",
+      "size": 228,
+      "vector_instructions": 49,
+      "upper_hits": 41,
+      "samples": [
+        {
+          "va": "0xf250c",
+          "mnemonic": "vmov.i16",
+          "operands": "q13, #1"
+        },
+        {
+          "va": "0xf2520",
+          "mnemonic": "vaddl.u8",
+          "operands": "q8, d0, d2"
+        },
+        {
+          "va": "0xf2524",
+          "mnemonic": "vaddl.u8",
+          "operands": "q10, d1, d3"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc21_neon",
+      "address": "0xf1d4c",
+      "size": 92,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "av_strtod",
+      "address": "0x11c378",
+      "size": 312,
+      "vector_instructions": 15,
+      "upper_hits": 14,
+      "samples": [
+        {
+          "va": "0x11c3b0",
+          "mnemonic": "vmov",
+          "operands": "d16, r0, r1"
+        },
+        {
+          "va": "0x11c3e4",
+          "mnemonic": "vmoveq.f64",
+          "operands": "d17, #8.000000e+00"
+        },
+        {
+          "va": "0x11c3e8",
+          "mnemonic": "vmuleq.f64",
+          "operands": "d16, d16, d17"
+        }
+      ]
+    },
+    {
+      "name": "ff_avg_h264_qpel8_mc02_neon",
+      "address": "0xf1db8",
+      "size": 40,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_avg_h264_qpel16_mc02_neon",
+      "address": "0xf2200",
+      "size": 40,
+      "vector_instructions": 3,
+      "upper_hits": 0,
+      "samples": []
+    },
+    {
+      "name": "ff_h274_apply_film_grain",
+      "address": "0xe6be8",
+      "size": 5700,
+      "vector_instructions": 2,
+      "upper_hits": 2,
+      "samples": [
+        {
+          "va": "0xe6ff0",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0xe73c4",
+          "mnemonic": "vst1.8",
+          "operands": "{d16}, [r1], r0"
+        }
+      ]
+    },
+    {
+      "name": "ff_weight_h264_pixels_8_neon",
+      "address": "0xef73c",
+      "size": 360,
+      "vector_instructions": 55,
+      "upper_hits": 27,
+      "samples": [
+        {
+          "va": "0xef750",
+          "mnemonic": "vdup.16",
+          "operands": "q8, r4"
+        },
+        {
+          "va": "0xef760",
+          "mnemonic": "vdup.16",
+          "operands": "q9, lr"
+        },
+        {
+          "va": "0xef784",
+          "mnemonic": "vmull.u8",
+          "operands": "q10, d0, d6"
+        }
+      ]
+    },
+    {
+      "name": "ff_decode_preinit",
+      "address": "0x1968c",
+      "size": 1084,
+      "vector_instructions": 13,
+      "upper_hits": 13,
+      "samples": [
+        {
+          "va": "0x1976c",
+          "mnemonic": "vmov.i32",
+          "operands": "d16, #0"
+        },
+        {
+          "va": "0x19780",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0xa0]"
+        },
+        {
+          "va": "0x19788",
+          "mnemonic": "vstr",
+          "operands": "d16, [r4, #0x98]"
+        }
+      ]
+    }
+  ],
+  "thumb_or_invalid_skipped": [
+    "with_errno",
+    "xflow",
+    "sulp",
+    "_strtol_l.part.0",
+    "_strtoul_l.isra.0",
+    "_strtoll_l.isra.0",
+    "_strtoull_l.isra.0",
+    "__sbprintf",
+    "stdio_exit_handler",
+    "cleanup_stdio",
+    "global_stdio_init.part.0",
+    "lflush",
+    "critical_factorization",
+    "two_way_long_needle",
+    "validate_structure",
+    "rshift",
+    "__sbprintf",
+    "quorem",
+    "__jp2uc",
+    "__any_on",
+    "_isatty_r",
+    "strcpy",
+    "_getpid",
+    "expm1",
+    "fabs",
+    "_lseek_r",
+    "log",
+    "cosh",
+    "__sflags",
+    "_gettimeofday_r",
+    "__ieee754_sinh",
+    "__floatdidf",
+    "_kill_r",
+    "sysconf",
+    "_wcrtomb_r",
+    "__sseek",
+    "__sinit",
+    "__ieee754_hypot",
+    "__malloc_unlock",
+    "round",
+    "_strtod_r",
+    "__math_divzero",
+    "_sfread_r",
+    "memmove",
+    "snprintf",
+    "_Balloc",
+    "__errno",
+    "_mallinfo_r",
+    "__aeabi_d2lz",
+    "getenv",
+    "ceil",
+    "_fstat_r",
+    "__ieee754_fmod",
+    "floor",
+    "__seofread",
+    "bsearch",
+    "__xpg_strerror_r",
+    "__ieee754_rem_pio2",
+    "_times_r",
+    "__hexnan",
+    "setvbuf",
+    "__math_invalid",
+    "_svfprintf_r",
+    "__floatsidf",
+    "_strerror_r",
+    "__ratio",
+    "malloc",
+    "__udivsi3",
+    "isatty",
+    "_fstat",
+    "iswspace",
+    "__assert_func",
+    "__kernel_cos",
+    "strtoll",
+    "vsnprintf",
+    "__ssrefill_r",
+    "_getpid_r",
+    "strtoul",
+    "__aeabi_ui2d",
+    "_localeconv_r",
+    "_strtoull_r",
+    "__sfvwrite_r",
+    "__i2b",
+    "__udivmoddi4",
+    "_sbrk_r",
+    "_read_r",
+    "_fclose_r",
+    "__kernel_sin",
+    "__extendsfdf2",
+    "__ssvfscanf_r",
+    "__adddf3",
+    "__b2d",
+    "__malloc_update_mallinfo",
+    "_isatty",
+    "_realloc_r",
+    "__s2b",
+    "abort",
+    "_open",
+    "__floatunsidf",
+    "__mcmp",
+    "gmtime_r",
+    "__ieee754_cosh",
+    "llrint",
+    "strtol",
+    "strnlen",
+    "__aeabi_d2ulz",
+    "__kernel_rem_pio2",
+    "_strtod_l",
+    "__match",
+    "_times",
+    "__tz_unlock",
+    "__hi0bits",
+    "strtod",
+    "__ieee754_atan2",
+    "fprintf",
+    "__aeabi_dadd",
+    "__math_oflow",
+    "__pow5mult",
+    "__aeabi_ul2d",
+    "__retarget_lock_release_recursive",
+    "__ssputs_r",
+    "__math_check_oflow",
+    "__ieee754_asin",
+    "fmod",
+    "cos",
+    "tanh",
+    "__sfp_lock_acquire",
+    "memchr",
+    "exp2",
+    "_free_r",
+    "category",
+    "__locale_mb_cur_max",
+    "_wcsrtombs_r",
+    "_sungetc_r",
+    "__aeabi_dsub",
+    "mktime",
+    "strstr",
+    "_strtoll_r",
+    "sin",
+    "_user_strerror",
+    "__floatundidf",
+    "_lseek",
+    "__lshift",
+    "atan2",
+    "__ssprint_r",
+    "_open_r",
+    "strncmp",
+    "__multiply",
+    "pow",
+    "strncpy",
+    "sinh",
+    "__d2b",
+    "realloc",
+    "_strtoul_r",
+    "_fdopen_r",
+    "_close_r",
+    "__aeabi_i2d",
+    "memcmp",
+    "__retarget_lock_close_recursive",
+    "fdopen",
+    "sscanf",
+    "__swsetup_r",
+    "__aeabi_ldiv0",
+    "__sfp",
+    "__copybits",
+    "__sread",
+    "fread",
+    "__malloc_lock",
+    "_fflush_r",
+    "_calloc_r",
+    "strtoull",
+    "__tz_lock",
+    "gettimeofday",
+    "__retarget_lock_acquire_recursive",
+    "memset",
+    "__retarget_lock_init_recursive",
+    "_fread_r",
+    "__sclose",
+    "fclose",
+    "_strtol_r",
+    "_findenv_r",
+    "_dtoa_r",
+    "_malloc_r",
+    "__ascii_wctomb",
+    "__aeabi_l2d",
+    "__submore",
+    "__env_unlock",
+    "exp",
+    "__divsi3",
+    "_malloc_trim_r",
+    "_wcsnrtombs_l",
+    "finite",
+    "__math_check_uflow",
+    "_tzset_unlocked",
+    "strcmp",
+    "siscanf",
+    "tan",
+    "__fixunsdfdi",
+    "atan",
+    "memalign",
+    "sprintf",
+    "__fixdfdi",
+    "strcspn",
+    "_wcsnrtombs_r",
+    "_write_r",
+    "iswspace_l",
+    "asin",
+    "nanf",
+    "__sflush_r",
+    "scalbn",
+    "_mbrtowc_r",
+    "_fwalk_sglue",
+    "__srefill_r",
+    "__ascii_mbtowc",
+    "__ulp",
+    "mallinfo",
+    "localtime_r",
+    "nan",
+    "__ssvfiscanf_r",
+    "__ieee754_sqrt",
+    "__swhatbuf_r",
+    "__aeabi_uidivmod",
+    "stpncpy",
+    "_write",
+    "_fputs_r",
+    "_tzset_unlocked_r",
+    "__swrite",
+    "fiprintf",
+    "_vfiprintf_r",
+    "__mdiff",
+    "__math_uflow",
+    "_memalign_r",
+    "_kill",
+    "_jp2uc_l",
+    "__sfp_lock_release",
+    "__sccl",
+    "_gettimeofday",
+    "_read",
+    "__aeabi_idiv0",
+    "__retarget_lock_acquire",
+    "__retarget_lock_release",
+    "_exit",
+    "strspn",
+    "__smakebuf_r",
+    "strlen",
+    "open",
+    "__gethex",
+    "clock",
+    "div",
+    "__sprint_r",
+    "strchr",
+    "__aeabi_f2d",
+    "fputs",
+    "acos",
+    "__env_lock",
+    "hypot",
+    "__subdf3",
+    "_vfprintf_r",
+    "trunc",
+    "fcntl",
+    "__lo0bits",
+    "__tzcalc_limits",
+    "__aeabi_idivmod",
+    "__kernel_tan",
+    "frexp",
+    "_close",
+    "__gettzinfo",
+    "raise",
+    "free",
+    "__ieee754_acos",
+    "__multadd",
+    "_Bfree",
+    "_getenv_r"
+  ],
+  "scope": "symbol-sized ARM bodies; no dynamic reachability, indirect dependencies or safety proof"
+}
