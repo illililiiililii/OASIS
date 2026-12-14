@@ -1,0 +1,10 @@
+Command: python -B tools/verify_ce_video_worker.py D:/GD13MY-Dev-Interim/Workspace/after5/test-field-diagnostic-worker --rom-exports D:/GD13MY-Dev-Interim/Tools/phase1-rom.json --baseline D:/GD13MY-Dev-Interim/Workspace/accel6/ref-field-diagnostic
+Exit: 0
+reference ['paint', 'first', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus']
+shutdown []
+revoked ['ack']
+late_revoke ['paint', 'ack']
+normal ['pong', 'focus', 'paint', 'first', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack']
+burst ['pong', 'focus', 'paint', 'first', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack']
+fallback ['paint', 'first', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus']
+noevent ['paint', 'first', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus', 'paint', 'ack', 'pong', 'focus']
