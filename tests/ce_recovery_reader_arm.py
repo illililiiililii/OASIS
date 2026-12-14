@@ -91,8 +91,12 @@ def scenario(pe, imports, root, fault, expected, *, manual=False):
             handles[handle] = path.open('rb')
             return handle
         if name == 'GetFileSize':
-            put(b, 0)
-            return Path(handles[a].name).stat().st_size
+            path = Path(handles[a].name)
+            high = fault == 'high-size' and path == root / 'app.hdr'
+            if high:
+                injected = True
+            put(b, int(high))
+            return path.stat().st_size
         if name == 'CloseHandle':
             handles.pop(a).close()
             return 1
@@ -109,6 +113,9 @@ def scenario(pe, imports, root, fault, expected, *, manual=False):
             if path == root / 'install.exe' and fault == 'after-archive':
                 injected = True
                 return 0
+            if path == root / 'app.hdr' and fault in ('short-read', 'zero-read'):
+                injected = True
+                c = c - 1 if fault == 'short-read' else 0
             data = stream.read(c)
             # Keep the entire first model line correct. Damage only the version suffix.
             if path == root / 'model.bin' and fault in ('unit-tail', 'media-tail') and calls[name] == 1:
@@ -118,7 +125,8 @@ def scenario(pe, imports, root, fault, expected, *, manual=False):
                     (path == root / 'app.spd.000' and fault == 'bad-payload')):
                 injected = True
                 data = bytes([data[0] ^ 1]) + data[1:]
-            cpu.mem_write(b, data)
+            if data:
+                cpu.mem_write(b, data)
             put(d, len(data))
             return 1
         if name in ('FindFirstFileW', 'FindNextFileW'):
@@ -185,6 +193,7 @@ def main():
              ('bad-header', 4), ('read-error', 4)]
     if args.manual_inventory:
         cases = [('media-tail', 4), ('missing-file', 2), ('bad-header', 4), ('read-error', 4)]
+    cases.extend([('short-read', 4), ('zero-read', 4), ('high-size', 3)])
     if args.archive:
         cases.extend([('bad-payload', 4), ('after-archive', 4)])
     results = [scenario(pe, imports, args.tree, *case, manual=args.manual_inventory) for case in cases]

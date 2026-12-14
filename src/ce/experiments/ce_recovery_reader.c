@@ -7,7 +7,7 @@
 #ifdef HOST_TEST
 #include <windows.h>
 #include <stdio.h>
-static int fault;
+static int fault, header_reads;
 #else
 #include "ce_minimal.h"
 typedef CE_HANDLE HANDLE;
@@ -139,6 +139,7 @@ static int scan_file(Scan *s, unsigned i)
 #endif
         if (!exact(source, s->input, n)) return 0;
 #ifdef HOST_TEST
+        if (fault == 8 && i == 1 && ++header_reads == 2) s->input[0] ^= 1;
         if ((fault == 1 && i == 1) || (fault == 2 && i == 2)) s->input[0] ^= 1;
 #endif
         br_sha256_update(&sha, s->input, n);
@@ -290,7 +291,21 @@ static int verify(Scan *s, const WCHAR *root, const WCHAR *model)
     }
     memset(s->seen, 0, sizeof(s->seen));
     if (!inventory(s, root, L"")) return 6;
-    for (i = 0; i < COUNT(files); ++i) if (!s->seen[i]) return 6;
+    /* Enumeration alone cannot detect a changed length on an open handle.
+       Recheck critical control bytes before reporting a snapshot, not a lease. */
+    for (i = 0; i < COUNT(files); ++i) {
+        DWORD hi = 0;
+        DWORD size = GetFileSize(s->handles[i], &hi);
+#ifdef HOST_TEST
+        if (fault == 7 && i == 2) ++size;
+#endif
+        if (!s->seen[i] || hi || size != files[i].size) return 6;
+        /* Model, APP header and installer. scan_file and archive each hash the payload. */
+        if (i == 0 || i == 1 || i == 3) {
+            if (SetFilePointer(s->handles[i], 0, NULL, 0)) return 6;
+            if (!scan_file(s, i)) return 6;
+        }
+    }
 #ifdef GD13MY_MANUAL_INVENTORY
     return 10; /* Data matched. Unit identity unknown. Installation remains on hold. */
 #else

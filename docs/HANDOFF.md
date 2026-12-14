@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[복구 마지막 재확인과 VID1 주소 겹침 시험](research/gd13my-hardware-acceleration/follow-up.md) · 2026-12-14 · 격리 시험, RC5 불변
+
 ## 2026-12-14 [가속 연구와 실폰 비교](research/gd13my-hardware-acceleration/README.md)
 
 8150392 기반 가속 연구와 실폰 분리 시험을 보존했다. 삼성 기본 USB로 복귀했다. 다음 검증은 A2DP 실출력, AOA 동일 케이블 재시작, 카메라와 DMB 전환, 독립 복구다. RC5와 순정 원본 유지, 실기 HOLD.

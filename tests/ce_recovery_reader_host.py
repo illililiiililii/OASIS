@@ -17,6 +17,8 @@ def main():
         (4, 'ReadFile failure', 4),
         (5, 'wrong unit model', 1),
         (6, 'payload changed on second read', 5),
+        (7, 'changed length at final check', 6),
+        (8, 'same-length header drift at final check', 6),
         (0, 'complete reference tree', 10 if args.manual_inventory else 0),
     ]:
         model = args.tree / ('GD14MY/model.bin' if fault == 5 else 'model.bin')

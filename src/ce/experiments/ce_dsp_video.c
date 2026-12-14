@@ -138,8 +138,29 @@ static int allocate_memory(I30DspVideo *video, VidMemory *memory, unsigned bytes
 {
     uint32_t status;
     memory->bytes = bytes;
-    return ioctl_call(video, VID_ALLOC, memory, sizeof(*memory), &status) &&
-           memory->va && memory->pa && memory->bytes >= bytes;
+    if (!ioctl_call(video, VID_ALLOC, memory, sizeof(*memory), &status)) {
+        /* Do not FREE an address returned by a failed allocation. */
+        if (memory->va || memory->pa)
+            video->quarantined = 1;
+        return 0;
+    }
+    if (!memory->va || !memory->pa || !memory->bytes ||
+        memory->bytes - 1U > UINT32_MAX - memory->va ||
+        memory->bytes - 1U > UINT32_MAX - memory->pa) {
+        video->quarantined = 1;
+        return 0;
+    }
+    if (memory == &video->output) {
+        const VidMemory *in = &video->input;
+        /* Check both namespaces before INIT, copying, or freeing either range.
+         * A disjoint CPU mapping may still alias the same DMA storage. */
+        if ((memory->va >= in->va ? memory->va - in->va < in->bytes : in->va - memory->va < memory->bytes) ||
+            (memory->pa >= in->pa ? memory->pa - in->pa < in->bytes : in->pa - memory->pa < memory->bytes)) {
+            video->quarantined = 1;
+            return 0;
+        }
+    }
+    return memory->bytes >= bytes;
 }
 
 static int start(I30DspVideo *video)

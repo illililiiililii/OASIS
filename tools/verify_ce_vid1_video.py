@@ -21,6 +21,16 @@ INPUT, OUTPUT, PACKET = 0x24000000, 0x24100000, 0x24200000
 ALLOC, FREE, INIT, DECODE, CLEANUP = (0x220800, 0x220804, 0x220808, 0x22080c, 0x220810)
 
 
+BAD_MAPS = {
+    'overlap-va': (0, INPUT + 300 * 1024 - 4),
+    'overlap-pa': (4, INPUT + 0x1000 - 4),
+    'wrap-va': (0, 0xfffff000),
+    'wrap-pa': (4, 0xfffff000),
+    'zero-pa': (4, 0),
+    'failed-with-address': (0, OUTPUT),
+}
+
+
 class Vid1(Machine):
     timeout_us = 20_000_000
     instruction_limit = 150_000_000
@@ -180,6 +190,13 @@ class Vid1(Machine):
                 self.buffers.append(address)
                 self.put(request, address)
                 self.put(request + 4, address + 0x1000)
+                if address == OUTPUT and self.mode in BAD_MAPS:
+                    offset, value = BAD_MAPS[self.mode]
+                    self.put(request + offset, value)
+                    if self.mode == 'failed-with-address':
+                        return 0
+                if address == OUTPUT and self.mode == 'adjacent-pa':
+                    self.put(request + 4, INPUT + 0x1000 + 300 * 1024)
                 if ((self.mode == 'short-input' and address == INPUT) or
                         (self.mode == 'short-output' and address == OUTPUT)):
                     self.put(request + 8, length - 1)
@@ -295,7 +312,7 @@ def verify(build, mode, width, height):
     commands = [entry for entry in test.events if isinstance(entry, int)]
     release = [CLEANUP, FREE, FREE]
     normal = [ALLOC, ALLOC, INIT, DECODE, DECODE, DECODE] + release
-    if mode in ('normal', 'zero-status', 'split-headers', 'gdi-output', 'device-close-fails', 'claim-close-fails'):
+    if mode in ('normal', 'adjacent-pa', 'zero-status', 'split-headers', 'gdi-output', 'device-close-fails', 'claim-close-fails'):
         assert commands == normal
         assert (test.hardware_frames, test.software_frames) == (3, 0)
     elif mode == 'large-history':
@@ -317,6 +334,8 @@ def verify(build, mode, width, height):
         count = 1 if mode == 'short-input' else 2
         assert commands == [ALLOC] * count + [FREE] * count
         assert (test.hardware_frames, test.software_frames) == (0, 3)
+    elif mode in BAD_MAPS:
+        assert commands == [ALLOC, ALLOC] and (test.hardware_frames, test.software_frames) == (0, 3)
     elif mode in ('bad-slot', 'init-foreign-table'):
         assert commands == normal[:3] and test.software_frames == 3
     elif mode in ('second-decode-fails', 'second-status-fails', 'second-slot-change',
@@ -327,7 +346,7 @@ def verify(build, mode, width, height):
     elif mode in ('cleanup-fails', 'cleanup-foreign-table'):
         assert commands == normal[:7] and test.hardware_frames == 3
 
-    retained_dma = mode in ('bad-slot', 'init-foreign-table', 'cleanup-foreign-table',
+    retained_dma = mode in BAD_MAPS or mode in ('bad-slot', 'init-foreign-table', 'cleanup-foreign-table',
                             'second-decode-fails', 'second-status-fails', 'second-slot-change', 'second-foreign-table',
                             'restart-idr-then-fail', 'cleanup-fails', 'second-positive-status')
     retained_device = retained_dma or mode == 'device-close-fails'
@@ -399,7 +418,7 @@ if __name__ == '__main__':
     emulate_ce_usb.FORMAT = args.rom_exports.resolve(strict=True)
     for dims in ((320, 240), (480, 272), (640, 352), (800, 480)):
         verify(args.build, 'normal', *dims)
-    for case in ('zero-status', 'second-positive-status', 'split-headers', 'gdi-output', 'present-alloc-fails', 'no-device',
+    for case in (*BAD_MAPS, 'adjacent-pa', 'zero-status', 'second-positive-status', 'split-headers', 'gdi-output', 'present-alloc-fails', 'no-device',
                  'second-alloc-fails', 'short-input', 'short-output', 'bad-slot',
                  'second-decode-fails', 'second-status-fails', 'second-slot-change', 'second-foreign-table',
                  'init-foreign-table', 'cleanup-foreign-table', 'restart-idr-then-fail', 'cleanup-fails',
