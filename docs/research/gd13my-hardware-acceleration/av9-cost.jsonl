@@ -1,0 +1,7 @@
+{"synthetic": 8, "window": [0, 8192, 8]}
+{"synthetic": 9, "window": [0, 9216, 9]}
+{"synthetic": 10, "window": [1024, 10240, 9]}
+{"synthetic": 11, "window": [2048, 11264, 9]}
+{"synthetic": 17, "window": [8192, 17408, 9]}
+{"name": "candidate.img", "runs": [55985, 1, 1504, 39, 11, 14, 21, 7, 1, 4151, 8, 17, 924, 3753, 1487, 1455, 83389], "plain": 0.392441, "counted": 14.654987, "driver_hook_hits": 18944359, "plain_again": 0.363347, "window": [29481984, 78216704, 9]}
+{"name": "rb-only.img", "runs": [152767], "plain": 0.165529, "counted": 11.849506, "driver_hook_hits": 18943159, "plain_again": 0.167326, "window": [0, 78216704, 1]}
