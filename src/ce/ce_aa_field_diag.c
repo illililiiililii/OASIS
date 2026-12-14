@@ -104,6 +104,61 @@ void i30_field_event(I30FieldDiag *diag, const char *event, uint32_t a, uint32_t
     write_records(diag, line, (uint32_t)(end - line));
 }
 
+#ifdef I30_PIPELINE_TRACE
+void *LocalAlloc(uint32_t, uint32_t);
+void *LocalFree(void *);
+enum { TRACE_CAPACITY = 1024 };
+typedef struct { uint32_t event, id, tick; } TraceRecord;
+struct I30PipelineTrace { uint32_t used, dropped; TraceRecord rows[TRACE_CAPACITY]; };
+
+/* The TLS owner alone writes this buffer. Worker timestamps are transferred
+ * with the existing done event before the owner records them. */
+void i30_trace_open(I30FieldDiag *diag)
+{
+    if (!diag || !diag->file || diag->trace)
+        return;
+    diag->trace = LocalAlloc(0, sizeof(*diag->trace));
+    if (diag->trace) {
+        diag->trace->used = diag->trace->dropped = 0;
+        diag->trace_next = diag->trace_assembling = diag->trace_complete = 0;
+    } else {
+        i30_field_event(diag, "trace_alloc_failed", 0, 0);
+    }
+}
+
+void i30_trace_add(I30FieldDiag *diag, unsigned event, uint32_t id, uint32_t tick)
+{
+    if (!diag || !diag->trace)
+        return;
+    struct I30PipelineTrace *trace = diag->trace;
+    if (trace->used == TRACE_CAPACITY) {
+        ++trace->dropped;
+        return;
+    }
+    TraceRecord *row = &trace->rows[trace->used++];
+    row->event = event; row->id = id; row->tick = tick;
+}
+
+void i30_trace_close(I30FieldDiag *diag)
+{
+    static const char *names[] = {"trace_assembly_begin", "trace_assembly_end",
+        "trace_push_begin", "trace_push_end", "trace_ack_begin", "trace_ack_end",
+        "trace_dsp_init_begin", "trace_dsp_init_end", "trace_dsp_decode_begin",
+        "trace_dsp_decode_end", "trace_fallback_begin", "trace_fallback_end"};
+    if (!diag || !diag->trace)
+        return;
+    struct I30PipelineTrace *trace = diag->trace;
+    for (unsigned i = 0; i < trace->used; ++i) {
+        TraceRecord *row = &trace->rows[i];
+        if (row->event < sizeof(names) / sizeof(names[0]))
+            i30_field_event(diag, names[row->event], row->id, row->tick);
+    }
+    i30_field_event(diag, "trace_dropped", trace->dropped, trace->used);
+    LocalFree(trace);
+    diag->trace = 0;
+}
+#endif
+
 void i30_field_begin_samples(I30FieldDiag *diag)
 {
     if (diag->file) {

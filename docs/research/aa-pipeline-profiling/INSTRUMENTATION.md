@@ -1,9 +1,13 @@
 # 계측 현황과 설계
 
-현재 코드의 `I30_FIELD_ACCEL_DETAIL`은 `src/ce/ce_aa_field_diag.h`에 집계형 USB 횟수·바이트·대기, TLS, 복사 바이트/시간, 메시지 수신, ACK 전송, BGRA, GDI, DirectDraw 전달, VID 초기화/완료/실패 카운터를 둔다. `GetTickCount`는 게스트 시간이다. `tools/measure_ce_pipeline.py`는 함수 진입·복귀와 `perf_counter_ns`로 Unicorn 호스트 경과를 따로 수집하며 중첩 단계 시간을 제외한다. `analyze.py`는 그 원시 JSON의 실행별 평균·중앙값·nearest-rank P95·최댓값과 단계별 평균을 CSV로 변환한다. 이것은 신규 게스트 프레임 추적기가 아니다.
+현재 코드의 `I30_FIELD_ACCEL_DETAIL`은 `src/ce/ce_aa_field_diag.h`에 집계형 USB 횟수·바이트·대기, TLS, 복사 바이트/시간, 메시지 수신, ACK 전송, BGRA, GDI, DirectDraw 전달, VID 초기화/완료/실패 카운터를 둔다. `GetTickCount`는 게스트 시간이다. `tools/measure_ce_pipeline.py`는 함수 진입·복귀와 `perf_counter_ns`로 Unicorn 호스트 경과를 따로 수집하며 중첩 단계 시간을 제외한다. `analyze.py`는 그 원시 JSON의 실행별 평균·중앙값·nearest-rank P95·최댓값과 단계별 평균을 CSV로 변환한다.
 
-남은 구현: 고정 크기 메모리 링에 세션/접근단위 순번, 단계, 시작·끝 게스트 tick, 스레드, 바이트, 결과를 기록하고 세션 종료 뒤 덤프한다. 조립 중 USB/TLS 청크와 여러 접근단위의 관계를 별도 이벤트로 표현하고 순번을 작업자 슬롯에 전달해야 한다. `GetTickCount`의 32비트 래핑, 저해상도, 이벤트 유실과 동시 작성 보호를 명시해야 한다. 호스트 단조 시각은 독립 로그로 남기고 공통 마커로만 정렬하며 두 시계를 직접 빼지 않는다. 동기 wait, 초기화, fallback/replay, 복사 횟수 및 프레임 큐와 실제 화면 완료는 현 집계만으로 복원할 수 없다.
+`--pipeline-trace --field-accel-detail` 격리 빌드는 1,024개 고정 메모리 이벤트를 종료 후 기록한다. `ce_aa_tls.c`는 인증된 영상 채널 메시지별 첫 헤더 처리 뒤와 조립 완료를 번호와 함께 기록한다. `ce_aa_projection.c`는 처리와 ACK 전후를 기록하며 단일 슬롯 작업자의 시각은 완료 이벤트로 소유자에게 넘긴다. `ce_dsp_video.c`는 VID 초기화, 동기 DECODE 및 폴백 전체의 전후 시각을 기록한다. 작업자는 로그를 직접 쓰지 않는다. 진단 파일 옵션이 없거나 할당에 실패하면 추적은 꺼진다. 로그의 앞 시간은 종료 후 기록 시각이고 마지막 숫자가 캡처된 게스트 tick이다. overflow 수와 allocation failure를 별도로 기록한다. 32비트 시각 차이는 모듈로 계산하며 반 범위 이상은 거절한다. 번호는 접근단위에 대응하는 영상 메시지 식별자이며 모든 메시지가 표시 프레임이라는 뜻이 아니다. 로그 회전 또는 비정상 종료는 누락을 일으킬 수 있다.
 
-계측 OFF, 카운터만, 링 기록+종료 후 덤프의 순서를 교차해 동일 입력을 반복하고 로그 손실·CPU·RAM 및 latency 차이를 기록한다. 현재 로깅 오버헤드는 측정되지 않았다. ACK 정책과 소유권 변경 없이 진단 전용 빌드를 만들어야 한다.
+첫 USB 헤더를 가져오기 전 대기는 조립 시작에 포함되지 않는다. USB/TLS 청크별 프레임 귀속, 프레임별 디코드·색 변환·복사와 동기화 대기, 표시 완료, 큐 손실, IOCTL 결과·ACK 성공 여부는 아직 이 추적에 없다. 기존 폴백 사유 이벤트는 별도 집계다. 호스트 단조 시각은 독립 로그로 남기고 공통 마커로만 정렬하며 두 시계를 직접 빼지 않는다. `parse_trace.py`는 완료되지 않은 경계를 빈 값으로 보존하고 overflow를 각 행에 기록한다.
+
+계측 켬/끔 ARM 격리 비교 3회는 [벤치마크](BENCHMARK.md)에 있다. 호스트 부하가 흔들려 오버헤드를 신뢰성 있게 분리하지 못했다. 게스트에서 계측 OFF, 카운터만, 버퍼 기록+종료 후 덤프를 교차해 CPU·RAM과 latency 차이를 재측정한다. ACK 정책과 소유권 변경 없이 진단 전용 빌드만 사용한다.
 
 재계산: `python -B analyze.py RAW_LOGS/repeat.json RAW_LOGS/repeat-summary.csv`. 기존 실행 재현은 [기존 ARM fixture 명령](../gd13my-hardware-acceleration/trials.md)을 사용한다.
+
+`tools/profile_aa_fixture.py --control CONTROL --trace TRACE --rom-exports ROM --openssl OPENSSL --output NEW.json`은 진단 플래그와 새 출력 경로, 출력 드라이브 8 GiB 여유를 검사한 뒤 A B B A A B 순서로 실행한다. 기존 WinCE 게스트나 실제 USB에 접근하지 않는다. 실험 fixture와 제어 DLL 경로는 이번 로컬 환경의 `Workspace/pipeline-profiling/` 아래에 있다. 이 도구는 실제 표시 모드 벤치마크를 대체하지 않는다.

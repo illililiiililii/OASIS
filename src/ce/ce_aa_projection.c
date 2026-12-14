@@ -79,6 +79,9 @@ typedef struct VideoWorker {
     unsigned payload_offset;
 #endif
     int pending, can_paint, rendered;
+#ifdef I30_PIPELINE_TRACE
+    uint32_t trace_id, trace_begin, trace_end;
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     /* No handle or reference to the owner's file. Ready/done transfer
      * exclusive ownership of these counters with the access unit. */
@@ -110,6 +113,9 @@ typedef struct Projection {
 #endif
     enum VideoState state;
     uint32_t session;
+#ifdef I30_PIPELINE_TRACE
+    uint32_t trace_id;
+#endif
     unsigned requested_focus, granted_focus;
     int stock_focus_pending;
     int rendered;
@@ -452,12 +458,18 @@ static uint32_t video_worker(void *context)
             continue;
         if (status != 0)
             return 1;
+#ifdef I30_PIPELINE_TRACE
+        job->trace_begin = GetTickCount();
+#endif
 #ifdef I30_WORKER_EXCHANGE
         uint8_t *payload = job->data;
         payload += job->payload_offset;
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, payload, job->size);
 #else
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, job->data, job->size);
+#endif
+#ifdef I30_PIPELINE_TRACE
+        job->trace_end = GetTickCount();
 #endif
         if (!SetEvent(job->done))
             return 1;
@@ -538,6 +550,13 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
         job->submitted = GetTickCount();
 #endif
     job->size = size;
+#ifdef I30_PIPELINE_TRACE
+#ifdef I30_WORKER_EXCHANGE
+    job->trace_id = video->trace_id;
+#else
+    /* The caller sets trace_id before submitting the worker. */
+#endif
+#endif
     job->code = code;
     job->can_paint = can_paint;
     job->pending = 1;
@@ -1458,6 +1477,14 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     const I30VideoTarget target = {video->window, begin_paint, end_paint};
 #endif
     int can_paint = video->granted_focus != NATIVE && i30_projection_surface() == video->window;
+#ifdef I30_PIPELINE_TRACE
+    if (message) {
+        video->trace_id = video->diag ? video->diag->trace_complete : 0;
+#ifdef I30_VIDEO_WORKER
+        video->worker.trace_id = video->trace_id;
+#endif
+    }
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     uint32_t frame_started = i30_field_decode_start(video->diag);
 #endif
@@ -1481,10 +1508,23 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
          * surface or microphone. Keep decode errors and return frame credit. */
         if (rendered > 0 && !can_paint)
             rendered = 0;
-    } else
+    } else {
+#ifdef I30_PIPELINE_TRACE
+        i30_trace_add(video->diag, TRACE_PUSH_BEGIN, video->trace_id, GetTickCount());
+#endif
         rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
+#ifdef I30_PIPELINE_TRACE
+        i30_trace_add(video->diag, TRACE_PUSH_END, video->trace_id, GetTickCount());
+#endif
+    }
 #else
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_PUSH_BEGIN, video->trace_id, GetTickCount());
+#endif
     int rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_PUSH_END, video->trace_id, GetTickCount());
+#endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     if (rendered > 0 && video->diag && video->diag->file) {
@@ -1533,7 +1573,13 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     ack[end++] = 1;
     I30_FIELD_COUNT(video->diag, stages.video_bytes, length - prefix);
     I30_STAGE_BEGIN(ack_tick, video->diag);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_ACK_BEGIN, video->trace_id, GetTickCount());
+#endif
     int acknowledged = wire->send(wire->context, VIDEO_CHANNEL, 0, ack, end);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_ACK_END, video->trace_id, GetTickCount());
+#endif
     I30_STAGE_END(ack_tick, video->diag, ack_ms);
     return acknowledged;
 }
@@ -1549,6 +1595,11 @@ static int poll_worker(Projection *video)
         return WaitForSingleObject(job->thread, 0) == 258U;
     if (status != 0)
         return 0;
+#ifdef I30_PIPELINE_TRACE
+    video->trace_id = job->trace_id;
+    i30_trace_add(video->diag, TRACE_PUSH_BEGIN, job->trace_id, job->trace_begin);
+    i30_trace_add(video->diag, TRACE_PUSH_END, job->trace_id, job->trace_end);
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     if (job->counters.measure_only) {
         I30FieldDiag *out = video->diag, *in = &job->counters;
@@ -1687,6 +1738,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef I30_FIELD_DIAGNOSTICS
     video.diag = diag;
     i30_field_begin_samples(diag);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_open(diag);
+#endif
 #ifdef I30_RUNTIME_ACCELERATION
     i30_field_event(diag, "video_mode", (unsigned)video.acceleration, 0);
 #endif
@@ -1838,6 +1892,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef I30_FIELD_DIAGNOSTICS
     i30_field_sample(video.diag, video.diag_presented, 1);
     FIELD_EVENT(&video, "projection_cleanup", video.diag_presented, video.granted_focus);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_close(video.diag);
+#endif
 #endif
     return graceful;
 }

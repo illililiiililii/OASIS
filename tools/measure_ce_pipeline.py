@@ -45,6 +45,9 @@ class Bench(ce.NativeUsbStress):
         self.exited = self.worker = False
         self.cpu.mem_map(0x61000000, 65536)
         self.stats = Counter()
+        # Fixture uses one credit: attribute hook entry to the current ACK index.
+        # This is host hook time, not WinCE CPU time or a real display completion.
+        self.frame_stats = [Counter() for _ in frames]
         self.stack = [[], []]
         self.returns = set()
         abi = json.loads(path.with_name('abi.json').read_text())[path.name]
@@ -140,15 +143,17 @@ class Bench(ce.NativeUsbStress):
             self.returns.add(ret)
             cpu.hook_add(UC_HOOK_CODE, self.leave, begin=ret, end=ret)
 
-        self.stack[self.worker].append([ret, name, perf_counter_ns(), 0])
+        self.stack[self.worker].append([ret, name, perf_counter_ns(), 0, self.video_acks])
 
     def leave(self, cpu, address, size, user):
         stack = self.stack[self.worker]
         while stack and stack[-1][0] == address:
-            _, name, start, children = stack.pop()
+            _, name, start, children, frame_index = stack.pop()
             elapsed = perf_counter_ns() - start
             self.stats[name] += elapsed - children
             self.stats[name + '_calls'] += 1
+            self.frame_stats[frame_index][name] += elapsed - children
+            self.frame_stats[frame_index][name + '_calls'] += 1
             if stack:
                 stack[-1][3] += elapsed
 
@@ -319,7 +324,10 @@ def measure(dll, files, peer, frames, count, fragment, usb_unavailable, focus_pr
                 pixels=guest.pixels.hexdigest(), frames=guest.projected, peak=guest.peak_bytes, ack_ms=guest.frame_times,
                 video_read_requests=dict(guest.video_reads), short_reads=guest.short_reads,
                 host_wall_ns_excluding_nested_stages=dict(guest.stats),
-                gdi_stub_ms=[1000 * v for v in guest.blit_times])
+                fixture_frame_host_ns=[dict(row) for row in guest.frame_stats],
+                gdi_stub_ms=[1000 * v for v in guest.blit_times],
+                field_log=bytes(guest.log).decode('ascii') if json.loads(
+                    dll.with_name('abi.json').read_bytes())[dll.name].get('pipeline_trace') else None)
 
 
 if __name__ == '__main__':

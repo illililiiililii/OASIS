@@ -20,3 +20,13 @@ USB 없는 로컬 디코드와 화면 없는 디코드, YUV 직접 출력, USB+T
 이 값은 실시간 표시나 실제 전송에 대한 측정이 아니다. 재현은 `tools/measure_ce_pipeline.py --rom-exports D:/GD13MY-Dev-Interim/Tools/phase1-rom.json --openssl 'C:/Program Files/Git/mingw64/bin/openssl.exe'` 뒤에 `Workspace/accel6/ref-field-diagnostic`, `Workspace/accel6/sync-field-diagnostic-batch`, `Workspace/after5/test-field-diagnostic-worker`, `Workspace/after5/mix-field-diagnostic-exchange-worker-batch`의 절대 경로를 위 순서로 전달한다.
 
 동기 묶음 및 작업자 묶음·교환 빌드에 `--fragment`를 적용한 별도 실행은 각각 513 B short 완료 212회, 12장과 동일 픽셀 해시를 확인했다. 원본은 `RAW_LOGS/fragment-20261214.json`이다. 실제 USB 장치의 short 완료 성능은 아니다.
+
+## 추적 오버헤드의 ARM 격리 확인
+
+같은 소스 및 동일 옵션에서 추적만 켜고 끈 작업자 DLL을 A B B A A B 순서로 각 3회 실행했다. 추적 OFF `42bf882a…`의 실행별 ACK 중앙값은 226.96, 403.11, 288.88 ms, ON `50c590fd…`은 241.72, 302.75, 242.47 ms다. 순서별 원본과 메시지별 호스트 함수 구간은 `RAW_LOGS/trace-overhead-unicorn.json`이다. 이 결과의 변동 폭은 관측 차이보다 크며 부하가 통제되지 않아 음수 오버헤드 또는 속도 개선으로 해석하지 않는다. 실제 WinCE·하드웨어 오버헤드는 미측정이다. 이 두 바이너리는 이후 DSP 전용 추적 경계 추가 전 빌드다.
+
+새 `profile_aa_fixture.py`의 실제 동작 확인에서도 같은 A B B A A B를 실행했다. OFF 중앙값은 527.49, 460.82, 443.28 ms, ON은 411.55, 394.39, 407.13 ms이며 원본은 `RAW_LOGS/wrapper-check.json`, 실행별 통계는 `wrapper-check-summary.csv`다. 기존 출력 파일 덮어쓰기 거부도 확인했다. 이 역시 통제되지 않은 호스트 값이다.
+
+`RAW_LOGS/trace-worker-unicorn.json`은 추적기 기능 확인 실행이다. 메시지 12개 모두 조립·처리·ACK 여섯 경계와 동일 ID, 버퍼 유실 0을 확인했다. 이 fixture의 `GetTickCount`는 모의 시계라 0 ms 디코드 값 등을 실제 소요로 사용하지 않는다. `parse_trace.py` 출력에는 제어 메시지도 있고 ACK가 없는 행은 빈 값으로 둔다.
+
+DSP 계측 지점을 추가한 진단 DLL의 동기 GDI 경로에서도 동일하게 12건의 경계와 유실 0을 확인했다(`trace-sync-unicorn.json`). `vid1-mock-trace-regression.txt`는 같은 DLL의 VID1 CPU 대역에서 정상·오류·재생·재열기를 검사한 로그이며 실제 DSP 시험이 아니다. DSP 전용 경계의 실제 장치 타이밍은 미검증이다.

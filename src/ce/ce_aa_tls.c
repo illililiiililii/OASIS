@@ -1578,6 +1578,12 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
 #endif
         }
         int first = (raw & 1U) != 0, last = (raw & 2U) != 0;
+#ifdef I30_PIPELINE_TRACE
+        if (*channel == I30_PROJECTION_VIDEO_CHANNEL && first && s->diag && s->diag->trace) {
+            s->diag->trace_assembling = ++s->diag->trace_next;
+            i30_trace_add(s->diag, TRACE_ASSEMBLY_BEGIN, s->diag->trace_assembling, GetTickCount());
+        }
+#endif
         unsigned message_flags = raw & 4U;
         if (first ? pending->total != 0 : !pending->total || pending->flags != message_flags)
             return -1;
@@ -1631,6 +1637,12 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
             return -1;
 #endif
         if (last) {
+#ifdef I30_PIPELINE_TRACE
+            if (*channel == I30_PROJECTION_VIDEO_CHANNEL && s->diag && s->diag->trace) {
+                s->diag->trace_complete = s->diag->trace_assembling;
+                i30_trace_add(s->diag, TRACE_ASSEMBLY_END, s->diag->trace_complete, GetTickCount());
+            }
+#endif
             unsigned decoded = pending->used;
             pending->used = pending->total = 0;
             *flags = message_flags;

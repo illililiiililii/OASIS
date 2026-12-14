@@ -248,7 +248,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False):
+          paired_uyvy=False, pipeline_trace=False):
+    if pipeline_trace and (not field_accel_detail or device_build or settings_only or virtual_lcd_bench):
+        raise ValueError('Pipeline trace requires an isolated native field diagnostic build')
     if paired_uyvy and (device_build or not (runtime_acceleration and directdraw_output and h264_source)):
         raise ValueError('Paired UYVY requires an isolated runtime DirectDraw build')
     if bt_screen_only and (device_build or not (audio_playback and audio_capture and field_accel_detail)):
@@ -413,6 +415,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         units.append('-DI30_VIDEO_WORKER')
                     if field_accel_detail:
                         units.append('-DI30_FIELD_ACCEL_DETAIL')
+                        if pipeline_trace:
+                            units.append('-DI30_PIPELINE_TRACE')
                         if video_fast_poll:
                             units.append('-DI30_VIDEO_FAST_POLL')
                         if video_batch_read:
@@ -513,6 +517,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['vid1_known_stream'] = True
                 if field_accel_detail:
                     report[target]['field_accel_detail'] = True
+                    if pipeline_trace:
+                        report[target]['pipeline_trace'] = True
                     if video_fast_poll:
                         report[target]['video_fast_poll'] = True
                     if video_batch_read:
@@ -644,6 +650,8 @@ def main():
                         help='Diagnostic only: retry pending projection USB IN after 1 ms once')
     parser.add_argument('--field-accel-detail', action='store_true',
                         help='Build a separate diagnostic image with bounded acceleration counters')
+    parser.add_argument('--pipeline-trace', action='store_true',
+                        help='Bench only: buffer per-message assembly, push and ACK guest timestamps')
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     if args.video_decoder == 'dsp' and (args.virtual_lcd_bench or not args.h264_source):
@@ -681,6 +689,8 @@ def main():
         parser.error('--video-fast-poll requires --field-accel-detail')
     if args.field_accel_detail and not args.runtime_acceleration:
         parser.error('--field-accel-detail requires --runtime-acceleration')
+    if args.pipeline_trace and not args.field_accel_detail:
+        parser.error('--pipeline-trace requires --field-accel-detail')
     try:
         manufacturer_bytes = args.aoa_manufacturer.encode('ascii')
     except UnicodeEncodeError:
@@ -705,6 +715,8 @@ def main():
         output = output.with_name(suffix)
     if args.field_accel_detail:
         output = output.with_name(f'{output.name}-field-diagnostic')
+    if args.pipeline_trace:
+        output = output.with_name(f'{output.name}-pipeline-trace')
     if args.video_fast_poll:
         output = output.with_name(f'{output.name}-fast-poll')
     if args.paired_uyvy:
@@ -742,7 +754,8 @@ def main():
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
                    vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange,
-                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy)
+                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy,
+                   pipeline_trace=args.pipeline_trace)
     print(json.dumps(report, indent=2))
 
 

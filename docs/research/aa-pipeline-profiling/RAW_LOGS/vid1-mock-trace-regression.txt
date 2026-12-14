@@ -1,0 +1,9 @@
+Command: python -B tools/verify_ce_vid1_known_stream.py D:/GD13MY-Dev-Interim/Workspace/pipeline-profiling/run4-field-diagnostic-pipeline-trace-vid1-fixture --rom-exports D:/GD13MY-Dev-Interim/Tools/phase1-rom.json
+Exit: 0. VID1 is a CPU substitute, not a hardware DSP.
+Snapshot allocation failure replayed in software before first DECODE
+Late mapped write did not change presentation
+Two clean sessions, 8 matching UYVY frames
+stale-second suppressed, software replay and reopen matched, no additional IOCTL
+old-row suppressed, software replay and reopen matched, no additional IOCTL
+previous-session suppressed, software replay and reopen matched, no additional IOCTL
+first-fill suppressed, software replay and reopen matched, no additional IOCTL

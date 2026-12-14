@@ -29,7 +29,22 @@ typedef struct I30FieldDiag {
     uint32_t dd_attempts, dd_presented, dd_unavailable;
     uint32_t frame_latency_samples, frame_latency_ms, frame_latency_max;
 #endif
+#ifdef I30_PIPELINE_TRACE
+    struct I30PipelineTrace *trace;
+    uint32_t trace_next, trace_assembling, trace_complete;
+#endif
 } I30FieldDiag;
+
+#ifdef I30_PIPELINE_TRACE
+enum I30TraceEvent { TRACE_ASSEMBLY_BEGIN, TRACE_ASSEMBLY_END, TRACE_PUSH_BEGIN,
+                     TRACE_PUSH_END, TRACE_ACK_BEGIN, TRACE_ACK_END,
+                     TRACE_DSP_INIT_BEGIN, TRACE_DSP_INIT_END,
+                     TRACE_DSP_DECODE_BEGIN, TRACE_DSP_DECODE_END,
+                     TRACE_FALLBACK_BEGIN, TRACE_FALLBACK_END };
+void i30_trace_open(I30FieldDiag *diag);
+void i30_trace_add(I30FieldDiag *diag, unsigned event, uint32_t id, uint32_t tick);
+void i30_trace_close(I30FieldDiag *diag);
+#endif
 
 #ifdef I30_FIELD_ACCEL_DETAIL
 #define I30_MEASURING(diag) ((diag) && ((diag)->file || (diag)->measure_only))

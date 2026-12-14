@@ -368,6 +368,10 @@ static int reserve_history(I30DspVideo *video, unsigned required)
 static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode software,
                     uint8_t *bytes, unsigned size, enum I30DspFallback reason)
 {
+#ifdef I30_PIPELINE_TRACE
+    uint32_t trace_id = video->diag ? video->diag->trace_complete : 0;
+    i30_trace_add(video->diag, TRACE_FALLBACK_BEGIN, trace_id, GetTickCount());
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     const int owned = video->claim || video->device || video->quarantined;
 #endif
@@ -394,7 +398,13 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
     free(video->history);
     video->history = 0;
     video->history_size = video->history_capacity = 0;
+#ifdef I30_PIPELINE_TRACE
+    int result = replay < 0 ? replay : software(context, bytes, size, 1);
+    i30_trace_add(video->diag, TRACE_FALLBACK_END, trace_id, GetTickCount());
+    return result;
+#else
     return replay < 0 ? replay : software(context, bytes, size, 1);
+#endif
 }
 
 I30DspVideo *i30_dsp_video_open(void)
@@ -468,7 +478,14 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
         if (!can_restart)
             return fallback(video, context, software, bytes, size, I30_DSP_NO_RANDOM_ACCESS);
         I30_FIELD_COUNT(video->diag, vid_init_attempts, 1);
+#ifdef I30_PIPELINE_TRACE
+        i30_trace_add(video->diag, TRACE_DSP_INIT_BEGIN, video->diag ? video->diag->trace_complete : 0, GetTickCount());
+        int initialized = start(video);
+        i30_trace_add(video->diag, TRACE_DSP_INIT_END, video->diag ? video->diag->trace_complete : 0, GetTickCount());
+        if (!initialized)
+#else
         if (!start(video))
+#endif
             return fallback(video, context, software, bytes, size, I30_DSP_START_FAILED);
         I30_FIELD_COUNT(video->diag, vid_init_ok, 1);
     }
@@ -507,7 +524,13 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     I30_FIELD_COUNT(video->diag, vid_requests, 1);
     /* An in-place driver response must not redirect later decode or cleanup. */
     const uint32_t owned_slot = request->slot;
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_DSP_DECODE_BEGIN, video->diag ? video->diag->trace_complete : 0, GetTickCount());
+#endif
     int completed = ioctl_call(video, VID_DECODE, request, sizeof(*request), &status);
+#ifdef I30_PIPELINE_TRACE
+    i30_trace_add(video->diag, TRACE_DSP_DECODE_END, video->diag ? video->diag->trace_complete : 0, GetTickCount());
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
     if (video->diag)
         i30_field_decode_end(video->diag, started);
