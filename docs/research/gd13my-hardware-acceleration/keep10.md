@@ -68,3 +68,9 @@ tools/av11_cycle.py MEDIA STOCK 단계명=저널SHA256 ... 에 3개 또는 6개�
 - four-prepared, four-applied, coldfour. 시작은 cold11 직후로 고정. av11_bind.py four와 RETURN-FOUR-NOT-FOR-USB를 사용했다. 실제 OEM 설치기의 LR 0x20e20에서 API 15–18로 네 경로를 각각 삭제 요청했다. DiskA 단계별 최종 섹터 수 4/173395/0. DiskA3 9889/0/913. 원래 RB 구간과 교집합은 세 단계 모두 0. 적용 시 사용량 최대 166449664바이트. 준비와 적용 모두 지정 단계에서 guest_stopped. USB 없는 메뉴 LCD 표식은 19085534틱이다.
 - [감사 기록](av11-return.json). av11_cycle.py에 binding.journals 마지막 세 값을 각각 위 디렉터리 이름과 함께 전달했다. 적용 직후 및 콜드 부팅 뒤 모두 119개 순정 바이트 일치, 양쪽 FAT 일치, 미소유 0, RB 시작·끝과 체인 동일. 정상 파일이 온전히 남아 있는 이 PC 사례의 결과다. 수정한 설치 매체 자체는 공식 전체 복구 매체가 아니다.
 - tools/av11_preflight.py MEDIA STOCK 뒤 저널 없이 [최초](av11-initial.json), 또는 binding 순서로 여섯 writes.bin을 주면 [복원 뒤](av11-reinstall.json)다. 각 입력에서 고정 해시와 연속 체인을 먼저 검사한다. 이 비교는 두 번째 설치를 시작한 뒤 별도로 검산했다. 데이터 클러스터 가용량 189582/189581. 기존 파일 삭제로 공간을 돌려받지 않는다고 산정해 122개 파일 각각 512바이트 단위 올림과 마커 1개로 171878개를 계산했다. 추가로 17704/17703개를 보류하면 잔량 0, 하나 더 보류하면 거부한다. 이 계산에는 디렉터리 증가량·캐시·불량 블록·설정 파티션이 없다. 가용량을 바꾼 행은 산술 대조이며 저장장치에 채움 파일을 쓴 시험이 아니다.
+
+## 보존 복원 직후 재설치
+
+앞선 여섯 저널로 시작했다. tools/av11_cycle.py의 four-prepared, four-applied, coldfour 3단계 검사를 먼저 통과한 뒤 av11_bind.py keep으로 실제 순정 메뉴 재진입, Workspace/rc5/run/approved-update-replay.json 패널 명령, 4.5 MHz 준비와 32 MHz 적용, USB 없는 av11_cold.py candidate 순서로 수행했다. 모두 일회용 PC 부팅이며 저장장치에 파일이나 클러스터를 직접 써 넣지 않았다.
+
+[6단계 대조](av11-cycle.json)의 stages[].sha256을 four-prepared, four-applied, coldfour, again-prepared, again-applied, coldagain 순서로 도구에 전달한다. 재설치 시드 371305/381064섹터. 두 단계 guest_stopped 및 requested_stage_passed. DiskA는 단계별 4/175649/0섹터, DiskA3 9755/0/903섹터. 데이터 사용량 정점 166728192바이트. 콜드 부팅 메뉴 17185852틱. 적용 직후 및 콜드 부팅 뒤 모두 123개 해시 일치, 양 FAT 일치, 324673개 소유, 미소유 0, RB 단절 0. 이 상태에서 일반 설치·복원·재설치 각 한 번을 확인했다. 기존에 단편화된 RB를 복구하는 경로가 아니며 물리 USB·실기 저장소·전원 차단 시험을 대체하지 않는다.

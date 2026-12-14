@@ -1,0 +1,384 @@
+{
+  "initial": "9a67df9bd7c636897a4ca69274eafba03436b8128f9cabede3ed9e11a602ed5c",
+  "stages": [
+    {
+      "sha256": "e0269caa710939494337bb175353322fbe621cd29b57039bfa3e2b6b94311c6d",
+      "app": 4,
+      "settings": 9889,
+      "rb": 0
+    },
+    {
+      "sha256": "31d7aaef2b3ce464209ad4d25e6324f4bfafd7b8f6053ee6a970e0ef955c4373",
+      "app": 173395,
+      "settings": 0,
+      "rb": 0,
+      "layout": {
+        "stage": "rollback",
+        "members": 119,
+        "owned": 322419,
+        "differing": 0,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 14812,
+            "last": 167578,
+            "transitions": []
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 271500,
+            "last": 309433,
+            "transitions": []
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8918,
+            "breaks": 4,
+            "contiguous": false,
+            "first": 312723,
+            "last": 321644,
+            "transitions": [
+              319354,
+              319476,
+              320813,
+              321097
+            ]
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 94610,
+            "breaks": 19,
+            "contiguous": false,
+            "first": 325392,
+            "last": 179572,
+            "transitions": [
+              394624,
+              394752,
+              3,
+              5,
+              2479,
+              2519,
+              2531,
+              2546,
+              2568,
+              2576,
+              2578,
+              6730,
+              6739,
+              6757,
+              7682,
+              11436,
+              12924,
+              14380,
+              167580
+            ]
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 179580,
+            "last": 181918,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 1,
+            "contiguous": false,
+            "first": 262318,
+            "last": 266797,
+            "transitions": [
+              264448
+            ]
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 255965,
+            "last": 260047,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "bec95fab97f824b302d52798fc978da3791bf3ff98bb36c4cf469bf60091b2e2"
+      }
+    },
+    {
+      "sha256": "ff6491a301cabca1199b32a1ac133c1d41f12055ec3d31604e364e2884fe820e",
+      "app": 0,
+      "settings": 913,
+      "rb": 0,
+      "layout": {
+        "stage": "rollback",
+        "members": 119,
+        "owned": 322419,
+        "differing": 0,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 14812,
+            "last": 167578,
+            "transitions": []
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 271500,
+            "last": 309433,
+            "transitions": []
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8918,
+            "breaks": 4,
+            "contiguous": false,
+            "first": 312723,
+            "last": 321644,
+            "transitions": [
+              319354,
+              319476,
+              320813,
+              321097
+            ]
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 94610,
+            "breaks": 19,
+            "contiguous": false,
+            "first": 325392,
+            "last": 179572,
+            "transitions": [
+              394624,
+              394752,
+              3,
+              5,
+              2479,
+              2519,
+              2531,
+              2546,
+              2568,
+              2576,
+              2578,
+              6730,
+              6739,
+              6757,
+              7682,
+              11436,
+              12924,
+              14380,
+              167580
+            ]
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 179580,
+            "last": 181918,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 1,
+            "contiguous": false,
+            "first": 262318,
+            "last": 266797,
+            "transitions": [
+              264448
+            ]
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 255965,
+            "last": 260047,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "bec95fab97f824b302d52798fc978da3791bf3ff98bb36c4cf469bf60091b2e2"
+      }
+    },
+    {
+      "sha256": "153eac46e4dc067c3763d11b8a01fec864eb3b390d044a8833ce8ae95a7055cf",
+      "app": 4,
+      "settings": 9755,
+      "rb": 0
+    },
+    {
+      "sha256": "0ba1da589284947e65256964ceb4d11babb46b03f49c6fcf3f3cc0c53a9646e3",
+      "app": 175649,
+      "settings": 0,
+      "rb": 0,
+      "layout": {
+        "stage": "apply",
+        "members": 123,
+        "owned": 324673,
+        "differing": 14,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 14812,
+            "last": 167578,
+            "transitions": []
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 4,
+            "contiguous": false,
+            "first": 200718,
+            "last": 238655,
+            "transitions": [
+              207486,
+              207488,
+              219544,
+              220941
+            ]
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8970,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 241945,
+            "last": 250914,
+            "transitions": []
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 96251,
+            "breaks": 8,
+            "contiguous": false,
+            "first": 253698,
+            "last": 352964,
+            "transitions": [
+              255804,
+              264448,
+              319354,
+              319476,
+              320813,
+              321097,
+              321747,
+              322422
+            ]
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 352972,
+            "last": 355310,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 193567,
+            "last": 195998,
+            "transitions": []
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 187214,
+            "last": 191296,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "37022d1ddb0c073b8caeda13b2bcaf08a266f5c21906a132f65d057519054381"
+      }
+    },
+    {
+      "sha256": "946957d704b88a6a4029e93c083b239b933830664c87404329526b617edd61d8",
+      "app": 0,
+      "settings": 903,
+      "rb": 0,
+      "layout": {
+        "stage": "apply",
+        "members": 123,
+        "owned": 324673,
+        "differing": 14,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 14812,
+            "last": 167578,
+            "transitions": []
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 4,
+            "contiguous": false,
+            "first": 200718,
+            "last": 238655,
+            "transitions": [
+              207486,
+              207488,
+              219544,
+              220941
+            ]
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8970,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 241945,
+            "last": 250914,
+            "transitions": []
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 96251,
+            "breaks": 8,
+            "contiguous": false,
+            "first": 253698,
+            "last": 352964,
+            "transitions": [
+              255804,
+              264448,
+              319354,
+              319476,
+              320813,
+              321097,
+              321747,
+              322422
+            ]
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 352972,
+            "last": 355310,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 193567,
+            "last": 195998,
+            "transitions": []
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 187214,
+            "last": 191296,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "37022d1ddb0c073b8caeda13b2bcaf08a266f5c21906a132f65d057519054381"
+      }
+    }
+  ],
+  "retained": true
+}
