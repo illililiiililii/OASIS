@@ -24,6 +24,14 @@ int i30_usb_file_exists(const CE_WCHAR *path)
     uint32_t attrs = GetFileAttributesW(path);
     return attrs != 0xffffffffU && !(attrs & 0x10U);
 }
+/* The legacy automatic listener can outlive a settings change. Do not
+ * return success if we observe that the user or safe mode revoked it. */
+static int automatic_enabled(void)
+{
+    return i30_usb_file_exists(autostart) &&
+           !i30_usb_file_exists(WIDE_STRING(I30_SAFE_MODE_PREF));
+}
+
 /* GD13MY .061 USB host groups are decimal VID_PID, device class, interface class. */
 #define LOAD_CLIENTS L"Drivers\\USB\\LoadClients\\"
 static const CE_WCHAR *const client_keys[] = {
@@ -158,7 +166,9 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     const int automatic = mode == I30_USB_AUTOSTART;
     const uint32_t wait_ms = automatic ? 1000 : 35000;
     uint32_t created = 0;
-    int clean = 1;
+    int clean;
+    if (automatic && !automatic_enabled())
+        return L"Android Auto auto-connect stopped.";
     gate = report && cancel ? projection_gate(cancel) : new_event(I30_AA_GATE);
     if (!gate)
         return L"A USB connection test is already running.";
@@ -180,7 +190,9 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     if (switching && signals[0] && signals[1] &&
         (!report || (cancel && opened == sizeof(phase_names) / sizeof(phase_names[0])))) {
         message = L"Could not register the USB test driver.";
-        if (register_clients(&created, cancel) && listener_active(cancel)) {
+        if ((!automatic || automatic_enabled()) &&
+            register_clients(&created, cancel) && listener_active(cancel) &&
+            (!automatic || automatic_enabled())) {
             OutputDebugStringW(L"i30 USB attach ready. Connect Samsung phone.\r\n");
             if (report) {
                 wait_for_projection(events, report, context);
@@ -213,28 +225,27 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
                         L"The phone did not reappear in USB accessory mode." :
                         L"No supported phone attached. Unplug and connect after starting the test.";
                 }
-            } while (automatic && i30_usb_file_exists(autostart));
-            if (automatic && !i30_usb_file_exists(autostart))
-                message = L"Android Auto auto-connect stopped.";
+            } while (automatic && automatic_enabled());
         }
     }
-    SetEvent(gate);
+    clean = SetEvent(gate) != 0;
     for (unsigned i = sizeof(client_keys) / sizeof(client_keys[0]); i; ) {
         --i;
         if (created & (1U << i))
             clean = unregister_client(client_keys[i]) && clean;
     }
-    if (!clean)
-        message = L"USB test ended, but the temporary driver registration could not be removed.";
     while (opened)
-        CloseHandle(events[PROJECTION_VERSION + --opened]);
+        clean = CloseHandle(events[PROJECTION_VERSION + --opened]) && clean;
     if (signals[1])
-        CloseHandle(signals[1]);
+        clean = CloseHandle(signals[1]) && clean;
     if (signals[0])
-        CloseHandle(signals[0]);
+        clean = CloseHandle(signals[0]) && clean;
     if (switching)
-        CloseHandle(switching);
-    CloseHandle(gate);
+        clean = CloseHandle(switching) && clean;
+    if (!CloseHandle(gate) || !clean)
+        return L"USB test ended, but the listener did not shut down cleanly.";
+    if (automatic && !automatic_enabled())
+        return L"Android Auto auto-connect stopped.";
     return message;
 }
 
