@@ -26,10 +26,17 @@ int i30_usb_file_exists(const CE_WCHAR *path)
 }
 /* The legacy automatic listener can outlive a settings change. Do not
  * return success if we observe that the user or safe mode revoked it. */
+int i30_usb_safe_marker_absent(void)
+{
+    /* A directory, inaccessible marker or missing mount must inhibit automatic startup. */
+    return GetFileAttributesW(WIDE_STRING(I30_SAFE_MODE_PREF)) == 0xffffffffU &&
+           GetLastError() == WIN_FILE_NOT_FOUND;
+}
+
 static int automatic_enabled(void)
 {
     return i30_usb_file_exists(autostart) &&
-           !i30_usb_file_exists(WIDE_STRING(I30_SAFE_MODE_PREF));
+           i30_usb_safe_marker_absent();
 }
 
 /* GD13MY .061 USB host groups are decimal VID_PID, device class, interface class. */

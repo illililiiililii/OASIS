@@ -3,7 +3,7 @@
 
 enum {
     NORMAL, DISABLED, SAFE, SAFE_AFTER_SETUP, SAFE_AFTER_REGISTER, SAFE_AT_TIMEOUT,
-    DISABLED_DURING_CLEANUP, SAFE_DURING_CLEANUP, STOP_ERROR, CLOSE_ERROR, CLOSE_SWITCH, CLOSE_READY, CLOSE_FAILURE, N_CASES
+    DISABLED_DURING_CLEANUP, SAFE_DURING_CLEANUP, STOP_ERROR, CLOSE_ERROR, CLOSE_SWITCH, CLOSE_READY, CLOSE_FAILURE, DENIED, PATH_LOST, DIRECTORY, N_CASES
 };
 static unsigned scenario, safe, disabled, opened, closed, waited, created, removed, stops, wrong;
 static const CE_WCHAR safe_path[] = WIDE_STRING(I30_SAFE_MODE_PREF);
@@ -16,7 +16,7 @@ static int same(const CE_WCHAR *left, const CE_WCHAR *right)
 uint32_t GetFileAttributesW(const CE_WCHAR *path)
 {
     if (same(path, autostart)) return disabled ? UINT32_MAX : 0x80;
-    if (same(path, safe_path)) return safe ? 0x80 : UINT32_MAX;
+    if (same(path, safe_path)) return scenario == DIRECTORY ? 0x10 : (safe ? 0x80 : UINT32_MAX);
     wrong = 1;
     return UINT32_MAX;
 }
@@ -27,7 +27,11 @@ CE_HANDLE CreateEventW(void *sa, int manual, int initial, const CE_WCHAR *name)
     if (scenario == SAFE_AFTER_SETUP && opened == 4) safe = 1;
     return (CE_HANDLE)opened;
 }
-uint32_t GetLastError(void) { return 0; }
+uint32_t GetLastError(void)
+{
+    return scenario == DENIED ? WIN_ACCESS_DENIED :
+           (scenario == PATH_LOST ? WIN_PATH_NOT_FOUND : WIN_FILE_NOT_FOUND);
+}
 int CloseHandle(CE_HANDLE h)
 {
     if (!stops || !h || (unsigned)h > opened || (closed & (1U << (unsigned)h))) wrong = 1;
@@ -92,7 +96,7 @@ int exercise(void)
         safe = scenario == SAFE;
         disabled = scenario == DISABLED;
         const CE_WCHAR *message = i30_usb_listen(I30_USB_AUTOSTART, 0);
-        unsigned active = scenario != DISABLED && scenario != SAFE;
+        unsigned active = scenario != DISABLED && scenario != SAFE && scenario < DENIED;
         unsigned registered = active && scenario != SAFE_AFTER_SETUP;
         unsigned wait = registered && scenario != SAFE_AFTER_REGISTER;
         if (!message || (message[0] == L'P') != (scenario == NORMAL) || wrong ||

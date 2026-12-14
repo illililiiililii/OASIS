@@ -16,6 +16,26 @@ class Revoked(ce.Settings):
         self.injected = False
         super().__init__(path, 'usb-auto')
 
+    def CreateFileW(self, name, *args):
+        if self.text(name)==PENDING and self.fault=='competing':
+            self.injected = True
+            self.files.add(PENDING)
+        return super().CreateFileW(name, *args)
+
+    def DeleteFileW(self, name, *_):
+        if self.text(name)==PENDING and self.fault=='stale':
+            self.injected = True
+            self.attribute_error = 5
+            return 0
+        return super().DeleteFileW(name)
+
+    def GetFileAttributesW(self, name, *_):
+        if self.text(name)==SAFE and self.fault in ('denied','directory'):
+            self.injected = True
+            self.attribute_error = 5
+            return 0x10 if self.fault=='directory' else 0xffffffff
+        return super().GetFileAttributesW(name)
+
     def EventModify(self, gate, operation, *_):
         result = super().EventModify(gate, operation)
         if operation == 3 and self.fault == 'stop':
@@ -24,7 +44,7 @@ class Revoked(ce.Settings):
         return result
 
     def CloseHandle(self, handle, *_):
-        if self.fault == 'close' and handle == 4:
+        if (self.fault == 'close' and handle == 4) or (self.fault == 'publish' and handle == 200):
             self.injected = True
             return 0
         return 1
@@ -44,6 +64,18 @@ def verify(path):
         result = window.start()
         assert window.injected and not window.wake_posts and PENDING not in result['files']
         assert not result['result'].startswith('Phone answered')
+    window = Revoked(path, 'competing')
+    window.start()
+    assert window.injected and not window.wake_posts and PENDING in window.files
+    window = Revoked(path, 'publish')
+    window.start()
+    assert window.injected and not window.wake_posts and PENDING not in window.files
+    for fault in ('stale','denied','directory'):
+        window = Revoked(path, fault)
+        if fault=='stale':
+            window.files.add(PENDING)
+        window.start()
+        assert window.injected and not window.wake_posts and not window.registrations, fault
     for case in ('version-ok','version-failed','timeout','no-accessory-reenumeration',
                  'usb-auto','wake','cancel','missing-driver','already-running',
                  'create-failure','write-failure','existing-key','boot-disabled',
@@ -59,7 +91,7 @@ def verify(path):
         elif case in ('boot-disabled','clock-boot','missing-driver','already-running'):
             assert not window.registrations
     ce.Settings(path,'preferences').exercise_preferences()
-    print('settings PE',sha256(executable).hexdigest(),'3 revoked + 16 startup cases + preferences')
+    print('settings PE',sha256(executable).hexdigest(),'8 revoked + 16 startup cases + preferences')
 
 
 if __name__ == '__main__':

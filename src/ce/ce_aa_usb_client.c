@@ -2,12 +2,12 @@
 #include "ce_aa_usb.h"
 #ifdef I30_NATIVE_TLS
 #include "ce_aa_tls.h"
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
 #include "ce_aa_field_diag.h"
 #define USB_FIELD(link, event, a, b) i30_field_event(&(link)->diag, event, a, b)
 #else
 #define USB_FIELD(link, event, a, b) ((void)0)
-#endif
 #endif
 #include <stddef.h>
 #include <string.h>

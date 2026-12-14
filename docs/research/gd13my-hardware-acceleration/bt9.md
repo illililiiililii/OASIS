@@ -33,3 +33,12 @@ if(Test-Path $out){throw 'Choose a fresh output folder'}
 검토 당시 별도 브랜치 research/aa-pipeline-profiling의 HEAD는 768c230이다. git show로 docs/research/aa-pipeline-profiling/RAW_LOGS의 trace-sync-unicorn.csv와 trace-worker-unicorn.csv를 읽었다. 양쪽 모두 메시지 5–16에서 push_end ≤ ack_begin ≤ ack_end, 이후 메시지의 assembly_begin은 직전 ack_end와 같거나 늦다. 12장 각각의 ack_ms는 33, 33, 34, 33, 33, 34, 33, 33, 34, 33, 33, 21이고 합은 387이다. 두 경우의 push_ms 합이 모두 0인 합성 시계이므로 ACK 병목 또는 처리량 개선량에 대한 근거가 아니다. [이전 ARM 계측](runtime8.md)과 같이 조기 ACK·프레임 삭제를 적용하지 않았다.
 
 파일 조회 실패와 파일 부재를 구분하지 않는 기존 조건 및 마지막 확인과 실제 파일 쓰기 사이의 경합은 남는다. 물리 AOA 재열거, 동일 케이블 재연결, 실제 HFP·A2DP와 AA 터치 동시 동작, 전원 차단 후 설정 유지 및 실기 안전성은 미검증이다. 실제 장치, WinCE 뷰어, 인증 자료를 사용하지 않았고 신규 APP을 제작하지 않았다.
+
+## 두 번째 보강 및 재현
+
+첫 시험 뒤 남아 있던 자동 시작 안전 표식 조회 실패와 오래된 pending을 추가 시험했다. 이전 설정 PE에서 대기 파일 삭제를 거부해도 세션이 계속되어 stale 검사가 실패했다. 이전 파일만으로 실제 폰이 다시 연결된 것은 아니다.
+
+- 자동 수신과 wake 및 native 자동·수동 표시 진입에서 안전 표식은 FILE_NOT_FOUND(2)일 때만 부재로 판단한다. 디렉터리, 상위 경로 없음, 접근 거부는 시작하지 않는다. 이 정책은 실제 .061의 파일 부재 오류가 다르면 연결을 보수적으로 막을 수 있다. 파일이 없는데도 시작하지 않으면 실기 GetLastError부터 기록한다.
+- 설정 프로그램이 이전 pending을 제거하지 못하면 수신을 시작하지 않는다. 성공을 확인한 뒤 자동 설정과 안전 표식을 재확인하고 CREATE_NEW로 발행한다. 경쟁 생성 파일은 덮어쓰지 않는다. 닫기 실패 시 제거를 시도하고 성공 인계를 반환하지 않는다. 원자적인 다중 프로세스 임대가 아니므로 동시 재설정·전원 중단이나 별도 매핑 경로까지 보장하지 않는다.
+- ARM 16조건과 기존 회귀 13건 통과. 위 설정 PE 시험은 이제 철회 및 실패 8건(기존 3 + 삭제 실패, 안전 표식 접근 거부·디렉터리, 발행 핸들 닫기 실패, 경쟁 생성), 시작 16조건과 설정 저장을 확인한다. WinCE API 대역에 없는 파일 오류와 CREATE_NEW 동작을 추가했다. 일반 단독 버전 조회 빌드도 USB_FIELD 정의 범위 및 memcpy/memset 링크를 수정해 빌드했다. 이 빌드는 TLS 프로젝션용이 아니다.
+- 전체 시험 빌드는 위 --settings-only 대신 --bearssl-source DEPS/bearssl-0.6 --h264-source DEPS/h264bsd --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker 사용. DEPS는 Workspace/work/renew-26-rear-nav-check/dependencies다. --runtime-acceleration 및 --device-build 유지. 출력 경로에는 -worker가 붙는다. 실험 전용 USB 묶음·교환 플래그와 신뢰 자료를 넣지 않았다. 설정 프로그램 dc5a2e2c102d86f2925d06537d79b659c07e9de21aa918d19b1242d746d3499c, i30nav.dll 20000069127e84672f5b529c822e00f69972fab969b7ba8de3b99328bd05591d, i30usb.dll bf9790d55ede5c16b3b749334c916f1db2c74ea8fc729822ea826cf508ca6a39. 설정 PE와 ARM 수신 함수 시험만 완료. 새 DLL의 실폰·화면 검증과 기본 부재 오류 확인은 미완료다. RC5 및 기존 뷰어 이미지는 그대로다.

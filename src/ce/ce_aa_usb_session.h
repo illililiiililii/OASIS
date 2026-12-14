@@ -16,6 +16,7 @@ enum I30UsbProjectionStatus {
 typedef void (*I30UsbStatus)(void *context, enum I30UsbProjectionStatus status);
 
 int i30_usb_file_exists(const CE_WCHAR *path);
+int i30_usb_safe_marker_absent(void);
 const CE_WCHAR *i30_usb_listen(enum I30UsbListenMode mode, CE_HANDLE cancel);
 const CE_WCHAR *i30_usb_project(CE_HANDLE cancel, I30UsbStatus report, void *context);
 

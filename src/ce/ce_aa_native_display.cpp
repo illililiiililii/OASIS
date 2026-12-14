@@ -6,7 +6,6 @@ extern "C" {
 #include "ce_aa_video.h"
 }
 #include "ce_aa_usb_session.h"
-#include "ce_startup_pref.h"
 #ifdef I30_CE_DDRAW_OUTPUT
 #include "ce_aa_ddraw.h"
 #ifdef I30_CE_NEON_UYVY
@@ -18,9 +17,6 @@ extern "C" int i30_neon_pack_uyvy(const I30VideoGeometry *, const unsigned char 
 
 namespace {
 
-#define I30_WIDE_(text) L##text
-#define I30_WIDE(text) I30_WIDE_(text)
-constexpr CE_WCHAR safe_mode[] = I30_WIDE(I30_SAFE_MODE_PREF);
 constexpr int32_t auto_failure_limit = 2;
 constexpr uint32_t stopped_video_grace_ms = 8000;
 using WindowProc = int32_t (*)(CE_HANDLE, uint32_t, uint32_t, int32_t);
@@ -958,7 +954,7 @@ extern "C" int i30_ce_entry(CE_HANDLE instance, uint32_t reason, void *)
 
 extern "C" int I30ToggleProjection(CE_HANDLE menu)
 {
-    if (i30_usb_file_exists(safe_mode))
+    if (!i30_usb_safe_marker_absent())
         return 0;
     CE_HANDLE map = find_map_window(menu);
     CePoint origin;
@@ -1064,7 +1060,7 @@ extern "C" int I30AutoStartProjection(CE_HANDLE menu)
         return 0;
     last_check = now;
     if (manual_hold || InterlockedCompareExchange(&automatic_failures, 0, 0) >= auto_failure_limit ||
-        i30_usb_file_exists(safe_mode))
+        !i30_usb_safe_marker_absent())
         return 0;
     if (!i30_usb_file_exists(boot_auto) && (!i30_usb_file_exists(usb_auto) ||
         (i30_usb_file_exists(I30_AA_AARE_MODE) && !i30_usb_file_exists(pending))))
