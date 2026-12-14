@@ -95,3 +95,7 @@ $inputs=@("$j/post/base$suffix","$n/unicorn-only$suffix","$u/decoder3.elf",$rom,
 ## WinCE guest probe2
 
 Run tools/ce9_stage_probe.py once against the pinned disposable RC5 source. Only the test copy has 124 files. SHA-256 04c952ca2c079d47218fa94e23de7b1eb45c46cb006c58f4a9047f03d5b3b799. Use as a volatile app-volume on the .061 viewer. The menu home tile invokes i30nav.dll in process. To exercise the PE use 내비설정 → 기타 → Android Auto (SHOT_NMN09). See ce9-neon.txt. DLL loading and symbol resolution succeeded. Feature rejection rc=10 occurred before decoder initialization. A GDDMedia Data Abort was logged earlier, before invocation. No forced NEON, overlay, projection or hardware FPS claim.
+
+## WinCE guest probe3
+
+tools/ce9_stage_probe.py --scalar → disposable SHA-256 a2673cea638f6aed420df0abdeebe89cdd456b5fc295001ff1cf47f6a03ae223. Same .061 guest and settings entry. See ce9-scalar.txt. Two opens, two access units per session, all four planar and packed checks matched expected CRCs, rc=00. This exercises real guest PE loading, DLL calls, decoding, conversion and release in the test process. It does not observe GPU scanout, sustained playback, real AA throughput, memory pressure or ARMv7 NEON scheduling. The loader-only fixtures cannot be installed. The common earlier display exception is investigated in [ddi9](ddi9.md).
