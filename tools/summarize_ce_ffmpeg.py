@@ -9,7 +9,9 @@ from collections import Counter
 def summarize(path):
     header, *rows = [json.loads(line) for line in path.read_text().splitlines()]
     assert header['input'] == '2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50'
-    assert header['pe'] == 'bf6ab7a24754b679368e0839eb17aa043303db3697a399baa15468d86b754f76'
+    assert header['pe'] in (
+            'bf6ab7a24754b679368e0839eb17aa043303db3697a399baa15468d86b754f76',
+            '7476ab8809fcab21445810b6f6aa33667c90f021594e04310ce77d694257b9e3')
     assert header['provider'] == '321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513'
     assert rows and len(header['sizes']) == 12
     print(path.name,hex(header['address']),len(rows))

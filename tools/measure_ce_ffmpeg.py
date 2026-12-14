@@ -281,7 +281,9 @@ if __name__ == '__main__':
         p.error('Overlay and planar tests require --provider')
     if 'no-arena' in args.modes and not args.pe:
         p.error('Arena allocation belongs to the PE decoder')
-    if args.pe and sha256(args.pe.read_bytes()).hexdigest() != 'bf6ab7a24754b679368e0839eb17aa043303db3697a399baa15468d86b754f76':
+    if args.pe and sha256(args.pe.read_bytes()).hexdigest() not in (
+            'bf6ab7a24754b679368e0839eb17aa043303db3697a399baa15468d86b754f76',
+            '7476ab8809fcab21445810b6f6aa33667c90f021594e04310ce77d694257b9e3'):
         p.error('Review the decoder build before running a different PE')
     ce.FORMAT = args.rom
     frames = [f for f,_ in ce.stress_frames(30,12,motion=True)]
