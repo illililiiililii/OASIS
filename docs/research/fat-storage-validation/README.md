@@ -1,5 +1,7 @@
 # FAT 및 저장장치 독립 검증
 
+최신 `43a0f44` 단일 RB 파일 대조와 수정된 검사기 결과는 [RECHECK_43.md](RECHECK_43.md)를 참조한다. 아래는 이전 `fe25087` 기준 결과다.
+
 2026-12-14. 기준 Astra `fe25087`, 독립 브랜치 `research/aa-pipeline-profiling`. 순정 이미지, RC5 이미지, 실기, VendorCo에는 쓰지 않았다. D: 여유 8 GiB 이상. 원본을 D:/GD13MY-Dev-Interim/Workspace/pipeline-fat-validation/에 복제해 오프라인으로 읽었다. 이미지와 펌웨어 바이너리는 커밋하지 않는다. Astra가 WinCE를 사용 중일 때 추가 게스트를 기동하지 않았다.
 
 ## 체인과 레이아웃

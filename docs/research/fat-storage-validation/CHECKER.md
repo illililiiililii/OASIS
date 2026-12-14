@@ -1,5 +1,7 @@
 # fe25087 FAT 검사기 독립 시험
 
+**후속 `43a0f44` 재검증:** 아래 두 미탐은 수정된 감사기의 전체 합성 시험에서 모두 거부됐다. [최신 비교](RECHECK_43.md)를 먼저 참조한다. 아래 내용은 이전 버전의 역사적 증거다.
+
 대상 `tools/audit_gd13my_oem_app.py`의 `fat32_inventory`, `verify_allocation`, `av_layout`, `audit`. 원본 소스를 `git show fe25087:...`로 고정하고 합성 메모리/40 MiB 임시 FAT32에서 실행했다. `--av-resource` 전체 시험은 `check_av=True`이며 APP 내용 비교와 AV 연속 검사도 실행했다. 결과는 [구성요소](RAW_LOGS/checker-components-memory.json), [전체 합성 AV](RAW_LOGS/checker-whole-av-mutation.json)에 있다.
 
 |조건|결과|

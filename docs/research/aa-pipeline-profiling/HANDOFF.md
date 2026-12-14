@@ -9,3 +9,5 @@ Max Unacked 2/3은 규약과 버퍼 소유권 검증 후에만 격리 시험한�
 미완료: 메시지 조립·처리·ACK의 진단 추적은 구현했지만 USB 첫 호출부터의 완전한 프레임별 단계 계측과 모드별 실행 스크립트는 아직 없다. 로깅 오버헤드의 실제 게스트 측정, 화면 표시 모드 비교와 10~20초 원인 확인도 미완료다. Astra의 WinCE 게스트 실행을 확인해 별도 게스트를 시작하지 않았다. 실기 DSP·드라이버 소유권은 확인되지 않았다. 이 자료는 완료된 전체 성능 보고서가 아니라 후속 계측을 위한 부분 인계다.
 
 2026-12-14 후속: [FFmpeg 독립 반복 및 손상 시험](FFMPEG_INDEPENDENT.md), [FAT 검증](../fat-storage-validation/README.md), [검사기 합성 미탐](../fat-storage-validation/CHECKER.md). FFmpeg 결과의 방향은 Astra와 같으나 호스트 성능이다. AV 읽기와 체인 순회의 상관은 재확인했으며 CE와 에뮬레이터의 지연 분리는 미해결이다. 이 AV 부팅 정체를 AA 가속 모드의 10~20초 원인으로 혼동하지 않는다.
+
+2026-12-14 `43a0f44` 후속: [NEON 커널 검증](../neon-kernel-validation/README.md)은 안전성 미확보로 판정한다. 정수 FFmpeg와 h264bsd의 동일 12 AU 3회 ARM 대역 재실행에서 h264bsd DD의 처리율은 1.40/1.22/1.51, FFmpeg 스칼라 UYVY는 1.16/1.20/3.25, 스칼라 I420은 1.36/1.40/3.75 ACK/s였다. [원본](RAW_LOGS/scalar43-independent.jsonl), [실행별 통계](RAW_LOGS/scalar43-independent.csv). 호스트 부하가 크게 흔들려 이 세션으로 속도 우열을 확정할 수 없다. 모든 세션 12 ACK 및 대역 표면 기준 비교를 통과했다. 실제 화면 FPS, 실기 NEON 속도, USB→LCD 전체 추적과 10~20초 원인은 미확인이다. 추가 WinCE 인스턴스는 Astra의 실행을 확인해 시작하지 않았다.

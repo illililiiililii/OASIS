@@ -1,0 +1,45 @@
+{
+  "scope": "Unicorn stock ARM loop, RAM FAT and no-op locks",
+  "cases": [
+    {
+      "runs": 1,
+      "clusters": 2,
+      "lookup_calls": 2,
+      "window_start_bytes": 0,
+      "window_end_bytes": 1024,
+      "last_index": 1
+    },
+    {
+      "runs": 8,
+      "clusters": 16,
+      "lookup_calls": 16,
+      "window_start_bytes": 0,
+      "window_end_bytes": 8192,
+      "last_index": 8
+    },
+    {
+      "runs": 9,
+      "clusters": 18,
+      "lookup_calls": 18,
+      "window_start_bytes": 0,
+      "window_end_bytes": 9216,
+      "last_index": 9
+    },
+    {
+      "runs": 10,
+      "clusters": 20,
+      "lookup_calls": 20,
+      "window_start_bytes": 1024,
+      "window_end_bytes": 10240,
+      "last_index": 9
+    },
+    {
+      "runs": 17,
+      "clusters": 34,
+      "lookup_calls": 34,
+      "window_start_bytes": 8192,
+      "window_end_bytes": 17408,
+      "last_index": 9
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "counterfactual synthetic Unicorn context fragments, not actual WinCE scheduling",
+  "switches": 258,
+  "upper_d_mismatches": 2048,
+  "d0_d15_restored": true,
+  "d16_d31_contamination_reproduced": true,
+  "fpscr_saved_restored": true,
+  "a_fpscr": "0x400000",
+  "b_fpscr": "0x800000",
+  "a_d16_expected": "0xaaaa000000000000",
+  "a_d16_observed": "0xbbbb000000000000",
+  "cpacr_fpexc": "enabled in isolated emulator only"
+}

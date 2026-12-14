@@ -1,0 +1,335 @@
+{
+  "commit": "43a0f44",
+  "cases": [
+    {
+      "case": "eoc_0ffffff0",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff1",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff2",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff3",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff4",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff5",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff6",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff7",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_0ffffff8",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffff9",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffffa",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffffb",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffffc",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffffd",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0ffffffe",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_0fffffff",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffff0",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff1",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff2",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff3",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff4",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff5",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff6",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff7",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_affffff8",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffff9",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffffa",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffffb",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffffc",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffffd",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_affffffe",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_afffffff",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffff0",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff1",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff2",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff3",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff4",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff5",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff6",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff7",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Reserved or bad DiskA cluster"
+    },
+    {
+      "case": "eoc_fffffff8",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffff9",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffffa",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffffb",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffffc",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffffd",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_fffffffe",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "eoc_ffffffff",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 2
+    },
+    {
+      "case": "short_chain",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: DiskA length mismatch at 3: need 2, found 1"
+    },
+    {
+      "case": "excess_chain",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: DiskA length mismatch at 3: need 1, found 2"
+    },
+    {
+      "case": "valid_two_clusters",
+      "expected_accept": true,
+      "accepted": true,
+      "detail": 3
+    },
+    {
+      "case": "outside_table",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Invalid, shared or cyclic raw DiskA cluster 16777214"
+    },
+    {
+      "case": "cycle",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Invalid, shared or cyclic raw DiskA cluster 3"
+    },
+    {
+      "case": "shared_file_cluster",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Invalid, shared or cyclic raw DiskA cluster 3"
+    },
+    {
+      "case": "directory_cycle",
+      "expected_accept": false,
+      "accepted": false,
+      "detail": "ValueError: Invalid, shared or cyclic raw DiskA cluster 3"
+    }
+  ]
+}

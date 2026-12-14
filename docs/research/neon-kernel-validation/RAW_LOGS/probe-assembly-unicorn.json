@@ -1,0 +1,5 @@
+{
+  "scope": "synthetic enabled Unicorn, one thread, no OS scheduling",
+  "d0_d31_pattern_match": true,
+  "callee_saved_d8_d15_restored": true
+}
