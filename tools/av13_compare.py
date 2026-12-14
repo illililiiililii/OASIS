@@ -11,12 +11,20 @@ from PIL import Image
 
 def collect(root):
     status=json.loads((root/'virtual-phone.json').read_bytes())
+    if (status['stop']!='guest_stopped' or status['boot_clock_mhz']!=4.5 or
+            status['usb_clock_mhz']!=16 or status['nominal_fps']!=15 or
+            status['field_log_incomplete_samples'] or status['field_log_malformed_lines']):
+        raise ValueError('Wrong profile or incomplete trace')
     cycle,=status['cycles']
     if not (cycle['mutual_tls'] and cycle['touch_cases_passed'] and cycle['display_released']
             and cycle['camera_resumed'] and status['stock_ui_restored'] and status['field_log_complete']
             and status['field_video_modes']==[68] and status['field_neon_states']==[0]):
         raise ValueError('Incomplete session: '+str(root))
     serial=(root/'virtual-phone.serial.log').read_bytes()
+    if (serial.count(b'FF10: closed')!=1 or
+            serial.count(b'FF10: opened scalar')+serial.count(b'FF10: open fallback')!=1 or
+            (b'FF10: open fallback' in serial and b'FF10: DD accepted' in serial)):
+        raise ValueError('Ambiguous session')
     mode='h264bsd' if b'FF10: open fallback' in serial else (
         'packed' if b'FF10: DD accepted UYVY' in serial else 'planar' if b'FF10: DD accepted I420' in serial else None)
     if (not mode or (mode=='h264bsd')==(b'FF10: opened scalar' in serial) or
@@ -25,6 +33,8 @@ def collect(root):
         raise ValueError('Decoder ambiguous')
     if b'FF10: lost reference' in serial or b'FF10: first fallback' in serial:
         raise ValueError('Decoder changed')
+    if b'route_stock_bt 1 1' not in (root/'field-diagnostics.log').read_bytes():
+        raise ValueError('Wrong audio route')
     samples=[]
     for line in (root/'field-diagnostics.log').read_text().splitlines():
         stamp,key,x,y=line.split()
@@ -56,6 +66,8 @@ def collect(root):
             ('decode','decode_calls_ms',1),('copy','ddraw_copy_send_ms',0),
             ('send','ddraw_copy_send_ms',1),('ack','video_bytes_ack_ms',1))}
     timing=cycle['frame_timing']
+    if total('ddraw_submit_ok',0)!=len(timing) or total('pcm_rx_queued_bytes',1)!=0:
+        raise ValueError('Wrong submission count or active USB output')
     if not timing or len(timing)!=cycle['frames_sent'] or len(timing)!=cycle['frames_acked']:
         raise ValueError('Packet mismatch')
     edges=report(list(map(json.loads,(root/'virtual-phone.av13.jsonl').read_bytes().splitlines())))
