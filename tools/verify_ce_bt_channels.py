@@ -65,6 +65,12 @@ def verify(build, files, peer, frames, runs):
     for index in range(runs):
         if index:
             guest.reconnect(peer)
+        # The Unicorn test heap is a bump allocator. Recycle its address
+        # range only after proving that every session mapping was released.
+        assert not guest.allocations
+        assert all(end < guest.heap or start >= guest.next_heap
+                   for start, end, _ in guest.cpu.mem_regions())
+        guest.next_heap = guest.heap
         guest.begin(index)
         guest.attach()
         assert guest.authenticated and guest.closed_gracefully and guest.input_bound
@@ -82,6 +88,7 @@ def verify(build, files, peer, frames, runs):
                             acks=guest.video_acks, touches=len(guest.touch_reports),
                             wave_in_format=guest.capture_queries, wave_out=guest.playback_queries,
                             focus_loss_replies=guest.denials, peak=guest.peak_bytes,
+                            mapped_span=guest.next_heap - guest.heap,
                             retained_named_events=len(retained)))
     return dict(dll=sha256(dll.read_bytes()).hexdigest(), sessions=results)
 

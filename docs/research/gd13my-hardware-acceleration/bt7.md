@@ -39,3 +39,9 @@ $py=$env:GD13MY_PYTHON
 - i30usb.dll priority b5fbe635600c2eed2d5d742ab6918eb4d233a56319a32790461358d3fc0774bc
 - i30nav.dll priority 518d5e7e0daec8727027897c52d47b84a62110d01b0e39732c17567fc49ae610. Gate 코드는 리스너 쪽이다. i30usb.dll의 반복 시험과 소스 ARM 시험을 구분한다.
 - 로컬 결과 Workspace/accel6/bt7-priority.json. ARM 링크에서 newlib 메모리 함수 wchar_t 폭 경고가 있었다. 6세션은 실시간 장기 안정성 증거로 사용하지 않는다.
+
+## 같은 주소 공간 100회
+
+[ARM 장기 시험 절차](arm7.md)의 두 번째 명령. 최초 100회 시험은 UC_ERR_MAP으로 중단됐다. emulate_ce_usb.py에서 주소를 해제해도 next_heap이 계속 증가했다. 시작 0x50000000, 세션당 매핑 합계 3,317,760 B, measure_ce_pipeline.py의 별도 작업자 스택 0x61000000–0x6100ffff다. 첫 세션 시작 주소만 heap + 85 × 3317760으로 바꾼 격리 대조에서 같은 오류와 다음 주소 0x61009000을 확인했다. 펌웨어의 실제 메모리 고갈로 해석할 수 없다.
+
+매 연결 전 추적 할당이 비어 있고 해당 범위의 Unicorn 매핑도 없을 때만 시험 힙 주소를 재사용하도록 수정했다. 같은 DLL·가상 주소 공간에 새 TLS 세션 100회, 매회 서비스 설정 순서 교대, 영상/ACK 각 1,200건, 터치 600건, 포커스 거부 응답 400건, WaveOut 0건, 실제 녹음 0건. 매회 동일한 이름 있는 이벤트 1개, 힙·전송·파이프 추적 잔량 0. Workspace/accel7/repeat100.json SHA-256 3110be1cf1292e755f4def71390a119513752ec8d9a7edfd9b67256dfb02d27a. CE 프로세스의 전체 핸들 수, 실폰 AOA 재열거, 실제 A2DP/HFP 경로는 이 시험에 포함되지 않는다.

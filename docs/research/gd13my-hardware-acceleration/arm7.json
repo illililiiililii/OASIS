@@ -827,5 +827,728 @@
       "playback_queries": 0,
       "short_reads": 4240
     }
-  ]
+  ],
+  "after_guard": {
+    "decoder_elf": "75dbf26302facc6e41d2f2d687ea26009e37048f5992fae719742b82ae12207a",
+    "hooks": {
+      "size": [
+        800,
+        480
+      ],
+      "profile": "baseline",
+      "level": 31,
+      "encoded": "bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf",
+      "i420": "bb3a85f40f46515cf4a8dc3011a02c54c9bb27a96ddf8855bf1872d517e85e72",
+      "ff": {
+        "after_frame_max": 3171888,
+        "residual": [
+          0
+        ],
+        "wall_ms": [
+          8480.423,
+          11426.777,
+          10772.862,
+          9731.372
+        ],
+        "instruction_hooks": 30949615,
+        "neon_entries": 64277
+      },
+      "bsd": {
+        "after_frame_max": 1489538,
+        "residual": [
+          0
+        ],
+        "wall_ms": [
+          23397.2,
+          25743.506,
+          26685.555,
+          23953.128
+        ],
+        "instruction_hooks": 72940205,
+        "neon_entries": 0
+      }
+    },
+    "matrix": [
+      {
+        "size": [
+          320,
+          240
+        ],
+        "profile": "baseline",
+        "level": 20,
+        "encoded": "3dbb40d118c0dc29419fed16bce4f3401763bbcb5c1b9c324cff8b9dd6ff08a9",
+        "i420": "c043940075740eafdac3848b64549bfccc0a2a86380b5f136d43cb879ebb3388",
+        "uyvy_ms": [
+          30.499,
+          29.49,
+          27.57,
+          16.611,
+          14.856,
+          15.387,
+          14.754,
+          15.021
+        ],
+        "ff": {
+          "after_frame_max": 1708920,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            90.552,
+            60.181,
+            30.314,
+            30.667,
+            45.537,
+            45.255,
+            29.747,
+            30.102
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        },
+        "bsd": {
+          "after_frame_max": 303938,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            104.311,
+            90.887,
+            58.451,
+            65.879,
+            71.762,
+            77.936,
+            72.558,
+            73.397
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          352,
+          288
+        ],
+        "profile": "baseline",
+        "level": 20,
+        "encoded": "e27b539abe99650ce64970c2ce8fc3c2dfb75c5352121730bed61a5bb861d826",
+        "i420": "d43d845ddb8b9865d52bb1a451feedb246f922a344b5f08b5a66371b415798d3",
+        "uyvy_ms": [
+          29.663,
+          29.489,
+          29.529,
+          14.673,
+          14.77,
+          30.966,
+          37.057,
+          30.621
+        ],
+        "ff": {
+          "after_frame_max": 1813160,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            90.433,
+            75.128,
+            45.897,
+            45.738,
+            45.075,
+            60.395,
+            80.237,
+            59.679
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        },
+        "bsd": {
+          "after_frame_max": 398786,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            167.634,
+            138.997,
+            93.83,
+            102.511,
+            113.536,
+            117.4,
+            99.364,
+            103.312
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          640,
+          360
+        ],
+        "profile": "baseline",
+        "level": 30,
+        "encoded": "0fddbe355921300aa530f1b2043d65bf144b0b308eba959924c58c7b2d33f499",
+        "i420": "9b100b790efbd5af1f0e264c3d8e877db82aa65ac9136fd109cd59dfb8162829",
+        "uyvy_ms": [
+          44.682,
+          59.824,
+          44.281,
+          44.303,
+          44.298,
+          45.094,
+          45.371,
+          44.76
+        ],
+        "ff": {
+          "after_frame_max": 2503744,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            180.154,
+            165.717,
+            121.001,
+            105.398,
+            105.667,
+            135.021,
+            119.432,
+            120.256
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        },
+        "bsd": {
+          "after_frame_max": 916498,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            299.673,
+            239.576,
+            223.9,
+            233.22,
+            215.339,
+            228.27,
+            218.795,
+            205.436
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          720,
+          480
+        ],
+        "profile": "baseline",
+        "level": 30,
+        "encoded": "e4555e2a711ce279b5b0ebdfab2664645c7118bcc0aa144e1af380dc197d666e",
+        "i420": "93a565cd696dbb0b1921323d69196aae5b8608c3595ff26df5a1e0211e3139d1",
+        "uyvy_ms": [
+          59.746,
+          59.69,
+          60.565,
+          44.035,
+          59.708,
+          59.255,
+          60.282,
+          73.942
+        ],
+        "ff": {
+          "after_frame_max": 3010160,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            180.94,
+            195.676,
+            180.81,
+            151.195,
+            135.818,
+            181.278,
+            150.129,
+            150.914
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        },
+        "bsd": {
+          "after_frame_max": 1341338,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            346.835,
+            341.874,
+            352.847,
+            383.232,
+            378.75,
+            340.336,
+            319.318,
+            345.797
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          800,
+          480
+        ],
+        "profile": "baseline",
+        "level": 31,
+        "encoded": "bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf",
+        "i420": "bb3a85f40f46515cf4a8dc3011a02c54c9bb27a96ddf8855bf1872d517e85e72",
+        "uyvy_ms": [
+          58.544,
+          74.108,
+          74.404,
+          73.708,
+          74.373,
+          59.912,
+          59.387,
+          60.151
+        ],
+        "ff": {
+          "after_frame_max": 3171888,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            196.206,
+            211.522,
+            181.062,
+            181.044,
+            150.94,
+            209.675,
+            181.192,
+            195.2
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        },
+        "bsd": {
+          "after_frame_max": 1489538,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            396.249,
+            393.545,
+            383.228,
+            375.695,
+            369.448,
+            322.508,
+            382.897,
+            358.029
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          320,
+          240
+        ],
+        "profile": "main",
+        "level": 20,
+        "encoded": "1476aa66058685e4b7479350a540cdbf1473e166e1b0eb11eff602c04f807369",
+        "i420": "766320293e5761592e0fc4b66e37920d1eab2d5f19b73045f6240f717a2ac580",
+        "uyvy_ms": [
+          29.627,
+          29.765,
+          30.539,
+          30.583,
+          29.866,
+          29.785,
+          14.563,
+          15.196
+        ],
+        "ff": {
+          "after_frame_max": 1704584,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            121.157,
+            107.05,
+            75.441,
+            75.829,
+            45.798,
+            75.871,
+            60.63,
+            60.972
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          352,
+          288
+        ],
+        "profile": "main",
+        "level": 20,
+        "encoded": "b7b95e4a4f8834de461906d17764a42425363dc99403ec628677ccb8bebb3617",
+        "i420": "d3d49070084bf265ad506da55b690f561e5453d20559f767bb4653c1a38b4810",
+        "uyvy_ms": [
+          30.107,
+          30.212,
+          28.629,
+          29.757,
+          30.152,
+          14.592,
+          30.004,
+          15.227
+        ],
+        "ff": {
+          "after_frame_max": 1807056,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            121.066,
+            120.379,
+            90.198,
+            90.995,
+            60.679,
+            105.346,
+            74.978,
+            75.018
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          640,
+          360
+        ],
+        "profile": "main",
+        "level": 30,
+        "encoded": "70b238d20c3db9266ff73f602b8b2ceeb596519317b50760baa588aa5a9b18ea",
+        "i420": "22df56ed748455b8de7c28bd2fc210597e81235ba9be8c1d78402d361e2794ad",
+        "uyvy_ms": [
+          45.029,
+          60.562,
+          44.397,
+          60.166,
+          44.013,
+          45.119,
+          44.672,
+          29.734
+        ],
+        "ff": {
+          "after_frame_max": 2498696,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            196.83,
+            181.172,
+            196.659,
+            240.807,
+            135.754,
+            181.543,
+            181.592,
+            211.664
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          720,
+          480
+        ],
+        "profile": "main",
+        "level": 30,
+        "encoded": "c45b66cbb63f1cf8f6b05d06ad15874a372213eb7dcb37e1f4412069a22d68b2",
+        "i420": "f1e95e88be240084ddf40f16646c8aefbac673f97c1d6714c9c21914a29fcbd9",
+        "uyvy_ms": [
+          75.233,
+          74.679,
+          73.754,
+          74.62,
+          59.669,
+          74.497,
+          59.4,
+          58.489
+        ],
+        "ff": {
+          "after_frame_max": 3006432,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            226.878,
+            256.472,
+            227.187,
+            241.217,
+            166.483,
+            226.637,
+            241.238,
+            257.153
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          800,
+          480
+        ],
+        "profile": "main",
+        "level": 31,
+        "encoded": "29562f2309c1ad345b10ab6143d1120abd281fcce4dac66e4d6d2fbd36995659",
+        "i420": "5829e159de40b4775e75cf7ce4a391db4c16c73f62857d77ad1e828e1eed382b",
+        "uyvy_ms": [
+          59.164,
+          58.825,
+          73.724,
+          74.752,
+          88.544,
+          75.083,
+          74.716,
+          89.21
+        ],
+        "ff": {
+          "after_frame_max": 3167888,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            227.402,
+            286.076,
+            287.446,
+            302.051,
+            241.631,
+            362.171,
+            331.756,
+            317.168
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          320,
+          240
+        ],
+        "profile": "high",
+        "level": 20,
+        "encoded": "705bd41af73466c73348fd7468df342a52cb33e7fcd9e1f3f74786a048b3ad6c",
+        "i420": "7dbfe15151ece2e70b481bb94339eabc75e0e1d5aa0a674af9f783a1495c6038",
+        "uyvy_ms": [
+          29.632,
+          30.642,
+          14.324,
+          15.694,
+          14.856,
+          14.693,
+          15.324,
+          14.777
+        ],
+        "ff": {
+          "after_frame_max": 1704592,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            91.235,
+            90.258,
+            59.998,
+            60.512,
+            45.837,
+            60.497,
+            61.035,
+            60.703
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          352,
+          288
+        ],
+        "profile": "high",
+        "level": 20,
+        "encoded": "b90b103c07f7f8223d9d4fe05dd4a05b373c442a56caf6a24c88a0699367d31b",
+        "i420": "d635b08c216cc7009dbe1543366b3db7199cf8358c28162e751343798a315a96",
+        "uyvy_ms": [
+          29.931,
+          16.244,
+          29.729,
+          30.151,
+          29.716,
+          30.294,
+          30.576,
+          29.531
+        ],
+        "ff": {
+          "after_frame_max": 1807064,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            105.763,
+            105.88,
+            75.651,
+            60.767,
+            60.106,
+            105.876,
+            74.947,
+            76.183
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          640,
+          360
+        ],
+        "profile": "high",
+        "level": 30,
+        "encoded": "b9deeaa6b8d8948736911d55068b4cff913bc5344538077dd91d66a7f38d96e5",
+        "i420": "25bbbf7022cf300440345016ab9fa2013b9329d82162c95bfc95c65a0645de66",
+        "uyvy_ms": [
+          60.141,
+          43.562,
+          44.912,
+          44.788,
+          45.45,
+          59.045,
+          59.38,
+          60.456
+        ],
+        "ff": {
+          "after_frame_max": 2498824,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            226.671,
+            211.26,
+            180.406,
+            227.02,
+            150.268,
+            182.67,
+            194.979,
+            256.335
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          720,
+          480
+        ],
+        "profile": "high",
+        "level": 30,
+        "encoded": "dbd4be62f5dd5ca74f0f2afaca04a1be68a0f362d330b9050756a429a6976438",
+        "i420": "7e1a52d63116fee1b88915d731da963f10a3a5b8ecd323403e02acb337af472c",
+        "uyvy_ms": [
+          105.786,
+          74.435,
+          73.68,
+          59.013,
+          58.61,
+          59.124,
+          59.624,
+          59.602
+        ],
+        "ff": {
+          "after_frame_max": 3006896,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            286.5,
+            362.601,
+            242.365,
+            271.949,
+            181.48,
+            211.746,
+            226.489,
+            240.744
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      },
+      {
+        "size": [
+          800,
+          480
+        ],
+        "profile": "high",
+        "level": 31,
+        "encoded": "1b333560c5e2c523e692fbf85476327f0bc301d809bfaec72bde976603c45d34",
+        "i420": "af0b67ecdfbf705c8cfc10fd2730f3fa874add254ee6b4b2c98d959584a48f74",
+        "uyvy_ms": [
+          74.364,
+          59.078,
+          60.277,
+          74.493,
+          60.593,
+          44.539,
+          60.621,
+          59.103
+        ],
+        "ff": {
+          "after_frame_max": 3168352,
+          "residual": [
+            0,
+            0
+          ],
+          "wall_ms": [
+            256.98,
+            286.704,
+            331.815,
+            301.874,
+            195.958,
+            272.32,
+            331.551,
+            317.465
+          ],
+          "instruction_hooks": 0,
+          "neon_entries": 0
+        }
+      }
+    ]
+  }
 }

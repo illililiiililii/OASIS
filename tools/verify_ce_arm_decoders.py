@@ -106,6 +106,16 @@ def check_restart(opt):
     ref = planar_bytes(decoder().decode(av.Packet(packet))[0])
     assert cpu.read_frame(w, h) == ref
     cpu.pack_frame(w, h, ref)
+    # An invalid input must revoke the previous output even before libavcodec.
+    for size in (0, 512 * 1024 + 1, 32):
+        cpu.cpu.mem_write(DATA, bytes(128))
+        assert cpu.call('decoder_step', DATA, size, PLANES) & (1 << 31)
+        assert cpu.call('decoder_pack', 0xb00000, w*h*2, 2*w) == 0, size
+        assert cpu.call('decoder_close') == 0
+        assert cpu.call('decoder_open') == 0
+        cpu.cpu.mem_write(DATA, packet + bytes(64))
+        assert cpu.call('decoder_step', DATA, len(packet), PLANES) == 0
+        assert cpu.read_frame(w, h) == ref
     assert cpu.call('decoder_close') == 0
     print(json.dumps(dict(invalid_packet=hex(bad), restart_frame=sha256(ref).hexdigest(), residual=0)))
 

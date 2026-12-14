@@ -43,8 +43,9 @@ int decoder_open(void) {
 /* Read-only padded input resides in the caller until send returns. Output
  * stays in decoder storage until the next call. Return planes and pitches. */
 int decoder_step(uint8_t *input, int size, uint32_t *planes) {
-    if (size < 1 || size > 512*1024) return -1;
+    if (!frame || !packet || !decoder) return -1;
     av_frame_unref(frame);
+    if (!input || !planes || size < 1 || size > 512*1024) return -1;
     packet->data = input;
     packet->size = size;
     int result = avcodec_send_packet(decoder, packet);
