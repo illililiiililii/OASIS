@@ -329,7 +329,8 @@ if __name__ == '__main__':
 
         with TemporaryDirectory(dir=ROOT / 'build') as folder:
             work = Path(folder)
-            target, _ = build(args.staging_compiler.resolve(strict=True), work, work, rom_exports(),
+            target, _ = build(args.staging_compiler.resolve(strict=True), work, work,
+                              rom_exports(args.rom_exports) if args.rom_exports else rom_exports(),
                               'i30-ddraw-staging', EXIT_API, (ROOT / 'tests/test_ce_ddraw_staging.c',),
                               flags=('-Werror', '-fno-zero-initialized-in-bss'))
             AccelProbe(target).verify()

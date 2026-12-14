@@ -14,8 +14,8 @@ typedef struct I30VideoTarget {
     CE_HANDLE (*begin)(void *context);
     void (*end)(void *context, CE_HANDLE dc);
 #ifdef I30_VIDEO_UYVY_STAGING
-    /* Optional synchronous I420 consumer. Return 1 on success or 0 to use
-     * GDI. The decoder owns the input and may reuse it after this call. */
+    /* Synchronous consumers return 1 when shown, 0 to try GDI, or -1 if
+     * ownership was revoked. Never retain the decoder's input. */
     int (*present_yuv)(void *context, const I30VideoGeometry *geometry, const uint8_t *i420);
 #ifdef I30_CE_DSP_VIDEO
     int (*present_uyvy)(void *context, const I30VideoGeometry *geometry, const uint8_t *uyvy);

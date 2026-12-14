@@ -615,6 +615,11 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     video->ddraw_disabled = result == -1;
     if (video->ddraw_disabled)
         free_ddraw_frame(video);
+    /* The navigation process can lose ownership during Lock. Avoid
+     * converting a suppressed frame for GDI while the camera owns it.
+     * begin_paint still checks ownership again immediately before output. */
+    if (result != 1 && i30_projection_surface() != window)
+        return -1;
     return result == 1;
 }
 
