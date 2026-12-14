@@ -1,0 +1,740 @@
+{
+  "matched_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "packet_time_columns": [
+    "ack_wall_ms",
+    "guest_ticks_32768Hz"
+  ],
+  "source_hashes": [
+    "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+    "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+    "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+    "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+    "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+    "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+    "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+    "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+    "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+    "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+    "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+    "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+    "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+    "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+    "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+    "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+    "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+    "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+    "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+    "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+    "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+    "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+    "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+    "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+    "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+    "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+    "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+    "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+    "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+    "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+    "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+    "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+    "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+    "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+    "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+    "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd"
+  ],
+  "input_sha256": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+  "routes": [
+    {
+      "mode": "planar",
+      "inputs": 40,
+      "prefix_decode_calls": 36,
+      "initial_36_ms": {
+        "decode": 198.31,
+        "copy": 27.58,
+        "send": 182.0,
+        "ack": 13.28
+      },
+      "stream_host_s": 61.5,
+      "stream_host_cpu_s": 58.828,
+      "stream_guest_s": 25.75531005859375,
+      "ack_per_host_s": 0.65,
+      "touch_wall_ms": 143.462,
+      "focus": {
+        "wall_ms": 135.412,
+        "guest_ms": 33.6
+      },
+      "dd_pass": 38,
+      "dd_attempt": 40,
+      "intervals": 6,
+      "calls": 40,
+      "min_guest_free": 108212224,
+      "system_busy_pct": 100.0,
+      "snapshot_number": 76,
+      "black_probe_acks": [
+        36,
+        37,
+        38
+      ],
+      "visible_at_ack": 39,
+      "trace_numbers": [
+        1,
+        2
+      ],
+      "gdi_fallback_seen": true,
+      "payload_bytes_per_dd": 576000,
+      "per_input_guest_ms": {
+        "decode": 200.38,
+        "usb_wait": 135.57,
+        "tls": 10.9,
+        "aap": 182.65,
+        "copy": 27.6,
+        "send": 176.18,
+        "ack": 13.25
+      },
+      "pcm_queued": 0,
+      "two_rear_samples": true,
+      "rear_lcd": [
+        {
+          "event": "lcd",
+          "host_ms": 4573.95,
+          "guest_ms": 1136.05,
+          "cpu_ms": 4515.62,
+          "bytes_read": 1038848,
+          "captures": 2
+        },
+        {
+          "event": "lcd",
+          "host_ms": 4725.26,
+          "guest_ms": 1168.03,
+          "cpu_ms": 4656.25,
+          "bytes_read": 1038848,
+          "captures": 3
+        }
+      ],
+      "focus_return_ms": 191.986,
+      "projection_return_ms": 3168.579,
+      "matched_packet_times": [
+        [
+          3261.542,
+          33633
+        ],
+        [
+          1100.563,
+          17396
+        ],
+        [
+          1058.924,
+          15742
+        ],
+        [
+          836.027,
+          15136
+        ],
+        [
+          876.272,
+          15052
+        ],
+        [
+          815.585,
+          15239
+        ],
+        [
+          818.444,
+          15099
+        ],
+        [
+          845.712,
+          15019
+        ],
+        [
+          812.166,
+          15005
+        ],
+        [
+          831.237,
+          15177
+        ],
+        [
+          863.645,
+          15032
+        ],
+        [
+          823.614,
+          15151
+        ],
+        [
+          816.058,
+          15025
+        ],
+        [
+          721.413,
+          14278
+        ],
+        [
+          850.733,
+          15007
+        ],
+        [
+          1044.375,
+          15306
+        ],
+        [
+          907.636,
+          14940
+        ],
+        [
+          872.1,
+          15097
+        ],
+        [
+          845.683,
+          15037
+        ],
+        [
+          844.109,
+          15262
+        ],
+        [
+          817.371,
+          14925
+        ],
+        [
+          874.138,
+          15328
+        ],
+        [
+          840.01,
+          15221
+        ],
+        [
+          797.083,
+          14839
+        ],
+        [
+          832.137,
+          15041
+        ],
+        [
+          798.157,
+          14536
+        ],
+        [
+          820.332,
+          14953
+        ],
+        [
+          844.712,
+          15048
+        ],
+        [
+          878.714,
+          15012
+        ],
+        [
+          856.558,
+          14903
+        ],
+        [
+          1157.956,
+          15624
+        ],
+        [
+          892.77,
+          15226
+        ],
+        [
+          841.778,
+          14876
+        ],
+        [
+          1133.355,
+          15006
+        ],
+        [
+          1351.851,
+          14911
+        ],
+        [
+          886.86,
+          15257
+        ]
+      ],
+      "matched_mean_ack_ms": 957.49,
+      "matched_guest_mean_ack_ms": 477.55,
+      "matched_median_ack_ms": 845.6975
+    },
+    {
+      "mode": "packed",
+      "inputs": 39,
+      "prefix_decode_calls": 36,
+      "initial_36_ms": {
+        "decode": 198.25,
+        "copy": 146.47,
+        "send": 87.81,
+        "ack": 13.31
+      },
+      "stream_host_s": 64.887,
+      "stream_host_cpu_s": 62.562,
+      "stream_guest_s": 25.92303466796875,
+      "ack_per_host_s": 0.601,
+      "touch_wall_ms": 105.314,
+      "focus": {
+        "wall_ms": 122.592,
+        "guest_ms": 33.386
+      },
+      "dd_pass": 38,
+      "dd_attempt": 39,
+      "intervals": 6,
+      "calls": 39,
+      "min_guest_free": 108015616,
+      "system_busy_pct": 100.0,
+      "snapshot_number": 84,
+      "black_probe_acks": [
+        36,
+        37
+      ],
+      "visible_at_ack": 38,
+      "trace_numbers": [
+        3,
+        4
+      ],
+      "gdi_fallback_seen": true,
+      "payload_bytes_per_dd": 768000,
+      "per_input_guest_ms": {
+        "decode": 200.21,
+        "usb_wait": 133.82,
+        "tls": 11.21,
+        "aap": 180.44,
+        "copy": 146.44,
+        "send": 102.15,
+        "ack": 13.28
+      },
+      "pcm_queued": 0,
+      "two_rear_samples": true,
+      "rear_lcd": [
+        {
+          "event": "lcd",
+          "host_ms": 4418.88,
+          "guest_ms": 1080.02,
+          "cpu_ms": 4187.5,
+          "bytes_read": 1029632,
+          "captures": 4
+        },
+        {
+          "event": "lcd",
+          "host_ms": 4600.41,
+          "guest_ms": 1120.03,
+          "cpu_ms": 4375.0,
+          "bytes_read": 1029632,
+          "captures": 5
+        }
+      ],
+      "focus_return_ms": 208.008,
+      "projection_return_ms": 2392.303,
+      "matched_packet_times": [
+        [
+          3280.91,
+          34399
+        ],
+        [
+          1155.761,
+          17984
+        ],
+        [
+          1234.043,
+          16425
+        ],
+        [
+          981.52,
+          16062
+        ],
+        [
+          946.334,
+          15864
+        ],
+        [
+          966.195,
+          16071
+        ],
+        [
+          932.942,
+          15903
+        ],
+        [
+          964.865,
+          15825
+        ],
+        [
+          961.478,
+          15845
+        ],
+        [
+          969.052,
+          15936
+        ],
+        [
+          959.769,
+          15789
+        ],
+        [
+          972.277,
+          15857
+        ],
+        [
+          929.278,
+          15723
+        ],
+        [
+          984.855,
+          15917
+        ],
+        [
+          1039.436,
+          15772
+        ],
+        [
+          1179.31,
+          16141
+        ],
+        [
+          947.875,
+          15724
+        ],
+        [
+          997.026,
+          15856
+        ],
+        [
+          948.258,
+          15734
+        ],
+        [
+          967.157,
+          15988
+        ],
+        [
+          1002.727,
+          15853
+        ],
+        [
+          1015.3,
+          15997
+        ],
+        [
+          935.491,
+          15831
+        ],
+        [
+          970.605,
+          15744
+        ],
+        [
+          994.975,
+          15610
+        ],
+        [
+          1013.947,
+          15996
+        ],
+        [
+          956.917,
+          15624
+        ],
+        [
+          961.761,
+          16011
+        ],
+        [
+          937.635,
+          15650
+        ],
+        [
+          931.742,
+          15215
+        ],
+        [
+          1187.302,
+          16158
+        ],
+        [
+          977.35,
+          15957
+        ],
+        [
+          1007.852,
+          15806
+        ],
+        [
+          971.581,
+          15736
+        ],
+        [
+          978.671,
+          15687
+        ],
+        [
+          1022.711,
+          16037
+        ]
+      ],
+      "matched_mean_ack_ms": 1060.69,
+      "matched_guest_mean_ack_ms": 501.61,
+      "matched_median_ack_ms": 971.9290000000001
+    },
+    {
+      "mode": "h264bsd",
+      "inputs": 39,
+      "prefix_decode_calls": 260,
+      "initial_36_ms": {
+        "decode": 286.36,
+        "copy": 25.19,
+        "send": 182.22,
+        "ack": 13.33
+      },
+      "stream_host_s": 78.651,
+      "stream_host_cpu_s": 75.344,
+      "stream_guest_s": 28.14501953125,
+      "ack_per_host_s": 0.496,
+      "touch_wall_ms": 101.777,
+      "focus": {
+        "wall_ms": 134.573,
+        "guest_ms": 32.745
+      },
+      "dd_pass": 38,
+      "dd_attempt": 39,
+      "intervals": 6,
+      "calls": 281,
+      "min_guest_free": 112836608,
+      "system_busy_pct": 100.0,
+      "snapshot_number": 74,
+      "black_probe_acks": [
+        36,
+        37
+      ],
+      "visible_at_ack": 38,
+      "trace_numbers": [
+        2,
+        3
+      ],
+      "gdi_fallback_seen": false,
+      "payload_bytes_per_dd": 576000,
+      "per_input_guest_ms": {
+        "decode": 289.85,
+        "usb_wait": 135.59,
+        "tls": 11.41,
+        "aap": 181.33,
+        "copy": 25.18,
+        "send": 190.72,
+        "ack": 13.31
+      },
+      "pcm_queued": 0,
+      "two_rear_samples": true,
+      "rear_lcd": [
+        {
+          "event": "lcd",
+          "host_ms": 3793.0,
+          "guest_ms": 1072.02,
+          "cpu_ms": 3625.0,
+          "bytes_read": 907776,
+          "captures": 3
+        },
+        {
+          "event": "lcd",
+          "host_ms": 3951.31,
+          "guest_ms": 1104.03,
+          "cpu_ms": 3781.25,
+          "bytes_read": 907776,
+          "captures": 4
+        }
+      ],
+      "focus_return_ms": 231.995,
+      "projection_return_ms": 2536.224,
+      "matched_packet_times": [
+        [
+          2450.045,
+          30860
+        ],
+        [
+          1280.828,
+          17598
+        ],
+        [
+          1999.557,
+          26356
+        ],
+        [
+          1325.772,
+          17727
+        ],
+        [
+          1245.03,
+          17036
+        ],
+        [
+          1413.048,
+          17250
+        ],
+        [
+          1222.684,
+          17176
+        ],
+        [
+          1893.925,
+          17132
+        ],
+        [
+          2605.397,
+          17008
+        ],
+        [
+          1576.609,
+          17212
+        ],
+        [
+          1561.328,
+          17043
+        ],
+        [
+          1400.572,
+          16965
+        ],
+        [
+          1364.24,
+          17146
+        ],
+        [
+          1425.072,
+          16958
+        ],
+        [
+          1416.322,
+          17162
+        ],
+        [
+          2077.764,
+          25958
+        ],
+        [
+          1899.515,
+          17589
+        ],
+        [
+          1536.043,
+          16957
+        ],
+        [
+          1256.391,
+          17031
+        ],
+        [
+          1168.982,
+          17280
+        ],
+        [
+          1169.881,
+          17077
+        ],
+        [
+          1628.049,
+          17110
+        ],
+        [
+          2007.212,
+          17016
+        ],
+        [
+          1200.438,
+          17090
+        ],
+        [
+          1189.831,
+          16941
+        ],
+        [
+          1183.22,
+          17140
+        ],
+        [
+          1151.393,
+          17051
+        ],
+        [
+          1166.919,
+          17024
+        ],
+        [
+          1185.021,
+          17122
+        ],
+        [
+          1199.464,
+          17016
+        ],
+        [
+          1817.489,
+          25949
+        ],
+        [
+          1341.335,
+          17960
+        ],
+        [
+          1190.932,
+          16983
+        ],
+        [
+          1180.812,
+          17096
+        ],
+        [
+          1213.38,
+          17077
+        ],
+        [
+          1157.949,
+          17111
+        ]
+      ],
+      "matched_mean_ack_ms": 1475.07,
+      "matched_guest_mean_ack_ms": 557.97,
+      "matched_median_ack_ms": 1333.5535
+    }
+  ]
+}
