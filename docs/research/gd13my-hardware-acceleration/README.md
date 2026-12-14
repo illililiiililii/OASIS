@@ -1,5 +1,11 @@
 # GD13MY.KOR.SOP.00.061 영상 가속 선택
 
+## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
+
+[최신 점검표](checklist.md) · [Terra 재현](lcd9.md) · [재설치](fat9.md) · [스냅샷](binding9.md) · [CE](runtime9.md)
+
+RC5 123개 일치, RBMedia만 연속인 대조군 첫 판독 가능 LCD 2.618초, 설치 원형 184.641초. 순정 복원 후 재설치 13단절로 불합격. RC6 금지. NEON 강제 사용 금지. 4프레임을 검증한 정수 연산 DLL은 실험 전용이다.
+
 ## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
 
 [진행표](checklist.md) · [AA 통합 비교](runtime8.md) · [DMB와 후진 지연](av8.md) · [DSP](dsp8.md) · [Bluetooth](bt8.md) · [복구](recovery8.md)

@@ -1,5 +1,13 @@
 # 최신 인계 진입점
 
+## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
+
+[최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)
+
+RC5 123개 일치, RBMedia만 연속인 대조군 첫 판독 가능 LCD 2.618초, 설치 원형 184.641초. 순정 복원 후 재설치 13단절로 불합격. RC6 금지. NEON 강제 사용 금지. 4프레임을 검증한 정수 연산 DLL은 실험 전용이다.
+
+Workspace/accel9/{lcd9-run,rb-only-run,re-prepared,re-applied,bt14-worker} 보존. 뷰어는 기존 RC5 통합 홈이며 변경 DLL은 미반영. 중복 실행 금지. 다음 대조는 가상 매체 읽기 오류와 자동선국 도중 실제 LCD 번호, 순정 할당자 회전 조건의 독립 확인이다. 복구 선검사 이후 실기 재개방과 네이티브 디스플레이에서 설정 변경 경쟁을 검사한다. Terra 브랜치는 읽기 전용으로 사용했다. 실기·VendorCo 금지.
+
 ## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
 
 [요구별 현황](research/gd13my-hardware-acceleration/checklist.md) · [후방 P0](research/gd13my-hardware-acceleration/av8.md) · [ARM AA 통합](research/gd13my-hardware-acceleration/runtime8.md) · [복구](research/gd13my-hardware-acceleration/recovery8.md)
