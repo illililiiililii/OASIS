@@ -12,7 +12,7 @@ OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed','mic','single') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
@@ -62,6 +62,8 @@ def compile_test(mode):
                     '--night-sensor','--audio-playback','--audio-capture','--aoa-manufacturer','Hyundai',
                     '--runtime-acceleration','--directdraw-output','--neon-bgra-opt-in',
                     '--field-accel-detail','--video-batch-read',str(OUT/mode/'isolated')]
+        if mode=='recheck14':
+            sys.argv.insert(1,'--ddraw-recheck')
         build.main()
 
 

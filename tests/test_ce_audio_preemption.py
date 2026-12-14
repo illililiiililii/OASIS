@@ -31,6 +31,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_ddraw_queued_recheck_at_current_owner(self):
+        self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti',
+                     '-DI30_CE_DDRAW_OUTPUT', '-DI30_DDRAW_RECHECK_TRIAL')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_virtual_direct_mic_open_only_with_active_projection(self):
         self.run_arm('ce_audio_preemption.c', '-DI30_MIC_DIRECT_TRIAL', '-DI30_FIELD_DIAGNOSTICS',
                      '-DI30_FIELD_ACCEL_DETAIL')

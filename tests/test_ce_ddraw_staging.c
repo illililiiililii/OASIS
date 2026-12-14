@@ -1,5 +1,6 @@
 /* ARM fixture for sender-owned WM_COPYDATA staging. */
 #define I30_CE_DDRAW_OUTPUT
+#define I30_DDRAW_RECHECK_TRIAL
 #define I30_CE_DSP_VIDEO
 #define I30_VIDEO_UYVY_STAGING
 #define I30_VIRTUAL_LCD_BENCH
@@ -11,7 +12,16 @@ static int allocation_fails = 0, reply = 1;
 static uint32_t provider_attributes = UINT32_MAX;
 static unsigned expected_size = 0;
 static unsigned expected_tag = I30_DDRAW_FRAME_TAG;
-static unsigned focus_messages = 0;
+static unsigned focus_messages = 0, posts = 0, sends = 0;
+static CE_HANDLE current_window = (CE_HANDLE)1;
+
+int PostMessageW(CE_HANDLE window, uint32_t message, uint32_t param, int32_t detail)
+{
+    if (window != (CE_HANDLE)2 || message != I30_DDRAW_RECHECK_MESSAGE || param || detail ||
+        focus_messages || posts != sends)
+        ExitThread(17);
+    return ++posts == 2; /* First post is rejected by the queue. */
+}
 static const I30VideoGeometry small = {4, 2, 0, 0, 4, 2};
 static const I30VideoGeometry large = {8, 2, 0, 0, 8, 2};
 static const uint8_t frame[24] = {81};
@@ -20,7 +30,7 @@ CE_HANDLE FindWindowW(const CE_WCHAR *class_name, const CE_WCHAR *title)
 {
     (void)class_name;
     (void)title;
-    return (CE_HANDLE)1;
+    return current_window;
 }
 
 int IsWindowVisible(CE_HANDLE window)
@@ -85,6 +95,8 @@ static int send_focus(void *context, unsigned channel, unsigned flags, const uin
     if (channel != VIDEO_CHANNEL || flags || size != sizeof(expected) ||
         __builtin_memcmp(data, expected, size))
         ExitThread(10);
+    if (++sends != posts)
+        ExitThread(18);
     ++focus_messages;
     return *(int *)context;
 }
@@ -115,7 +127,7 @@ void i30_ce_entry(void)
         video.ddraw_frame || video.ddraw_capacity || !video.ddraw_disabled || submitted != 4 ||
         present_i420(&video, &small, frame) || submitted != 4)
         ExitThread(8);
-    video.window = (CE_HANDLE)2;
+    current_window = video.window = (CE_HANDLE)2;
     video.requested_focus = PROJECTED;
     video.granted_focus = PROJECTED;
     int accepted = 0;
@@ -126,6 +138,9 @@ void i30_ce_entry(void)
             video.granted_focus != (accepted ? NATIVE : PROJECTED))
             ExitThread(11);
     }
+    if (posts != 2 || sends != 2)
+        ExitThread(19);
+    current_window = (CE_HANDLE)1;
     video = (Projection){.window = (CE_HANDLE)1};
     allocated = freed = submitted = 0;
     expected_tag = I30_DDRAW_UYVY_TAG;

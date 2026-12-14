@@ -84,8 +84,43 @@ static void start(bool automatic, bool frame)
     refresh(popup, &state);
 }
 
+#ifdef I30_DDRAW_RECHECK_TRIAL
+static unsigned releases;
+static bool clipped;
+static void release(CE_HANDLE w) { releases += w == popup ? 1 : 99; }
+extern "C" CE_HANDLE GetDCEx(CE_HANDLE w, CE_HANDLE, uint32_t) { return w; }
+extern "C" int GetClipBox(CE_HANDLE, CeRect *box)
+{
+    *box = {0, 0, 800, clipped ? 479 : 480};
+    return 2;
+}
+extern "C" int ReleaseDC(CE_HANDLE, CE_HANDLE) { return 1; }
+#endif
+
 extern "C" int exercise()
 {
+#ifdef I30_DDRAW_RECHECK_TRIAL
+    start(false, true);
+    state.ddraw_active = true;
+    state.ddraw_yield = release;
+    recheck_ddraw(popup, &state, 0, 0);
+    if (releases || !state.ddraw_active) return 11;
+    camera = true;
+    recheck_ddraw(popup, &state, 1, 0);
+    recheck_ddraw(popup, &state, 0, 1);
+    if (releases || !state.ddraw_active) return 12;
+    recheck_ddraw(popup, &state, 0, 0);
+    recheck_ddraw(popup, &state, 0, 0);
+    if (releases != 1 || state.ddraw_active) return 13;
+    camera = false;
+    state.ddraw_active = true;
+    recheck_ddraw(popup, &state, 0, 0);
+    if (releases != 1 || !state.ddraw_active) return 14;
+    clipped = true;
+    recheck_ddraw(popup, &state, 0, 0);
+    if (releases != 2 || state.ddraw_active) return 15;
+    clipped = false;
+#endif
     const I30UsbProjectionStatus terminal[] = {
         I30_USB_VERSION_FAILED, I30_USB_MEDIA_FAILED, I30_USB_RECONNECT, I30_USB_UNAVAILABLE
     };

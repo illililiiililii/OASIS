@@ -11,6 +11,9 @@
 #endif
 #ifdef I30_CE_DDRAW_OUTPUT
 #include "ce_aa_ddraw.h"
+#ifdef I30_DDRAW_RECHECK_TRIAL
+int PostMessageW(CE_HANDLE, uint32_t, uint32_t, int32_t);
+#endif
 int32_t SendMessageW(CE_HANDLE, uint32_t, uint32_t, int32_t);
 #endif
 #ifdef I30_CE_WAVE_NATIVE
@@ -648,6 +651,13 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
         return 0;
 #endif
     const uint8_t reply[] = {0x80, 8, 8, (uint8_t)focus, 16, (uint8_t)unsolicited};
+#if defined(I30_CE_DDRAW_OUTPUT) && defined(I30_DDRAW_RECHECK_TRIAL)
+    /* A busy USB writer may delay the regular release. Only ask the current
+     * owner to re-evaluate its lease. No pixels or pointers cross this queue. */
+    if (focus == NATIVE && video->ddraw_attempted && video->window &&
+        video->window == FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0))
+        PostMessageW(video->window, I30_DDRAW_RECHECK_MESSAGE, 0, 0);
+#endif
     /* The owner hides its overlay independently on stock priority changes.
      * Notify the phone before synchronously contacting that same UI thread. */
     int sent = wire->send(wire->context, VIDEO_CHANNEL, 0, reply, sizeof(reply));

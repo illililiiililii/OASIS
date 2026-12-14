@@ -248,7 +248,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False):
+          paired_uyvy=False, ddraw_recheck=False):
+    if ddraw_recheck and (device_build or settings_only or not (runtime_acceleration and directdraw_output and h264_source)):
+        raise ValueError('Display recheck requires an isolated runtime DirectDraw build')
     if paired_uyvy and (device_build or not (runtime_acceleration and directdraw_output and h264_source)):
         raise ValueError('Paired UYVY requires an isolated runtime DirectDraw build')
     if bt_screen_only and (device_build or not (audio_playback and audio_capture and field_accel_detail)):
@@ -352,6 +354,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     api = (*api, *WAVE_CAPTURE_API)
                 if directdraw_output:
                     api = (*api, 'SendMessageW')
+                    if ddraw_recheck:
+                        api = (*api, 'PostMessageW')
             if directdraw_output and target == NAVIGATION_MODULE:
                 api = (*api, 'LoadLibraryW', 'GetProcAddressW', 'FreeLibrary', 'GetClipBox')
                 if neon_uyvy:
@@ -381,6 +385,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     native_flags = []
                     if directdraw_output:
                         native_flags.append('-DI30_CE_DDRAW_OUTPUT')
+                        if ddraw_recheck:
+                            native_flags.append('-DI30_DDRAW_RECHECK_TRIAL')
                     if dsp_video:
                         native_flags.append('-DI30_CE_DSP_VIDEO')
                     if neon_uyvy:
@@ -419,6 +425,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             units.append('-DI30_VIDEO_BATCH_READ')
                     if directdraw_output:
                         units.extend(('-DI30_CE_DDRAW_OUTPUT', '-DI30_VIDEO_UYVY_STAGING'))
+                        if ddraw_recheck:
+                            units.append('-DI30_DDRAW_RECHECK_TRIAL')
                     if dsp_video:
                         units.extend(('-DI30_CE_DSP_VIDEO', source / 'experiments/ce_dsp_video.c'))
                     if neon_bgra or neon_bgra_opt_in:
@@ -480,6 +488,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['aa_diagnostics'] = bool(aa_diagnostics)
             if directdraw_output and target in (DRIVER, NAVIGATION_MODULE):
                 report[target]['directdraw_output'] = True
+                if ddraw_recheck:
+                    report[target]['ddraw_recheck'] = True
             if neon_uyvy and target == NAVIGATION_MODULE:
                 report[target]['neon_uyvy'] = True
                 if paired_uyvy:
@@ -636,6 +646,7 @@ def main():
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
     parser.add_argument('--vid1-known-stream', action='store_true',
                         help='Bench only: reject X output differing from the four-frame reference')
+    parser.add_argument('--ddraw-recheck', action='store_true', help='Bench only: queue an ownership recheck before USB focus send')
     parser.add_argument('--paired-uyvy', action='store_true', help='Bench only: reuse chroma over two output lines')
     parser.add_argument('--bt-screen-only', action='store_true',
                         help='Bench only: omit USB audio and microphone services in stock Bluetooth mode')
@@ -710,6 +721,8 @@ def main():
         output = output.with_name(f'{output.name}-field-diagnostic')
     if args.video_fast_poll:
         output = output.with_name(f'{output.name}-fast-poll')
+    if args.ddraw_recheck:
+        output = output.with_name(f'{output.name}-recheck')
     if args.paired_uyvy:
         output = output.with_name(f'{output.name}-paired')
     if args.bt_screen_only:
@@ -745,7 +758,7 @@ def main():
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
                    vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange,
-                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy)
+                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck)
     print(json.dumps(report, indent=2))
 
 

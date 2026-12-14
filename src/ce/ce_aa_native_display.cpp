@@ -198,6 +198,15 @@ int ddraw_display_safe(void *argument)
            box.right == I30_VIDEO_WIDTH && box.bottom == I30_VIDEO_HEIGHT;
 }
 
+#ifdef I30_DDRAW_RECHECK_TRIAL
+void recheck_ddraw(CE_HANDLE window, Projection *state, uint32_t param, int32_t detail)
+{
+    OverlayOwner owner{window, state};
+    if (!param && !detail && state->ddraw_active && !ddraw_display_safe(&owner))
+        yield_ddraw(window, state);
+}
+#endif
+
 #ifdef I30_CE_DSP_VIDEO
 int copy_packed_uyvy(const I30VideoGeometry *geometry, const unsigned char *source,
                      unsigned char *surface, size_t capacity, size_t stride)
@@ -848,6 +857,14 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
 #ifdef I30_CE_DDRAW_OUTPUT
         if (message == I30_DDRAW_COPY_MESSAGE)
             return ddraw_frame(window, state, reinterpret_cast<const I30DdrawCopy *>(detail));
+#ifdef I30_DDRAW_RECHECK_TRIAL
+        if (message == I30_DDRAW_RECHECK_MESSAGE) {
+            /* An old queued request may outlive reverse or the AA session.
+             * Never revoke a currently safe surface on a stale notification. */
+            recheck_ddraw(window, state, param, detail);
+            return 1;
+        }
+#endif
         if (message == I30_DDRAW_YIELD_MESSAGE) {
             yield_ddraw(window, state);
             return 1;

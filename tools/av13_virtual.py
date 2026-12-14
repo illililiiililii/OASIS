@@ -31,8 +31,18 @@ class VirtualTiming(instrument(v.NativeIntegrationRun)):
             self.log13('lcd',number=index)
 
 
+ACTIVE_BUILDS = {
+    'control14': ('isolated-field-diagnostic-batch',
+                  '54c5dfc4eb6b2fb3e06d452dec84dd47f520b2a0190bd98abef796292d8ebbe6',
+                  'bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e'),
+    'recheck14': ('isolated-field-diagnostic-recheck-batch',
+                  'db44ebc1ead2eb4f33b5353278090db865955ff9deae01c5a00a928bd97724d6',
+                  'ca79d94e7015f1d5c7618ed9b5643a2823af54ad4cc2602f9492895c30f2c377'),
+}
+
+
 def main(mode, name):
-    if (not __debug__ or mode not in ('h264bsd','planar','packed') or
+    if (not __debug__ or mode not in ('h264bsd','planar','packed',*ACTIVE_BUILDS) or
             not name.isascii() or not name.isalnum()):
         raise ValueError('Expected a profile and a new alphanumeric run name')
     if shutil.disk_usage(WORK).free<10*1024**3:
@@ -40,6 +50,10 @@ def main(mode, name):
     out=WORK/'accel10/av13'/name
     out.mkdir()
     build=OUT/('packed' if mode=='packed' else 'planar')/'isolated-field-diagnostic-batch'
+    usb_pin,nav_pin=USB[build.parent.name],PINS['i30nav.dll']
+    if mode in ACTIVE_BUILDS:
+        suffix,usb_pin,nav_pin=ACTIVE_BUILDS[mode]
+        build=OUT/mode/suffix
     sdk=Path('build/accel6-recheck').resolve()
     original=WORK/'accel10/retained-test-only.img'
     if sha256(original.read_bytes()).hexdigest()!=IMAGE:
@@ -48,8 +62,8 @@ def main(mode, name):
     inspect_ce_pe.ROM_EVIDENCE=evidence
     v.rom_exports=lambda: inspect_ce_pe.rom_exports(evidence)
     candidate=v.load_ce_candidate(build)
-    if (sha256(candidate['i30usb.dll']).hexdigest()!=USB[build.parent.name] or
-            sha256(candidate['i30nav.dll']).hexdigest()!=PINS['i30nav.dll']):
+    if (sha256(candidate['i30usb.dll']).hexdigest()!=usb_pin or
+            sha256(candidate['i30nav.dll']).hexdigest()!=nav_pin):
         raise ValueError('Wrong PE')
     pinned(sdk/'i30ddraw.dll')
     base=Path('D:/gd13my-h264-neon/build')
