@@ -36,3 +36,5 @@ Terra `9a2fe59:tools/validate_fat_whole.py`에서 검사기 로딩부만 교체�
 |rc5/candidate.img|123|16|`c433ad37ebf8fe63bd1185505cd32ba838e99b9a130a964a79aa235a1515241d`|불변 입력 반환 거부|
 
 기존 패키지별 단편화 이력과 현 이미지 배치는 별개다. 순정 초기 이미지가 연속이어도 같은 순정 APP를 OEM으로 복원한 다른 이미지가 단편화될 수 있다. 이 검사는 DiskA 외 실제 파티션 내용, 지도, 물리 매체 오류, 이후 WinCE 경로 재개방, 실기 독립 복구를 보장하지 않는다. PIN은 서명이 아니므로 별도 신뢰 기록이 필요하다. 256 MiB DiskA 스냅샷과 APP 원본을 메모리에 유지하는 PC 분석 도구이며 256 MiB 본체에 탑재할 구현이 아니다.
+
+자동 대조는 python tools/verify_terra9.py. 9a2fe59의 git blob baa9f1617f00738839dcd4df185c9ecae854b2e4를 확인하고 해당 시험의 감사 모듈 로딩 부분만 현 checkout으로 바꾼다. 기본 검사와 AV 검사 모두 정상 1건 통과, 의도한 오류 메시지로 5건 거부. FAT 끝 16개 값과 상위 니블 3가지 조합 48건은 tests/test_av9_raw.py로 별도 시험했다.
