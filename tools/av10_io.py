@@ -2,8 +2,8 @@
 from gd13my_mmio import ReadOnlyHsMmc
 
 
-def inject(base, first, mode, delay=16384):
-    if mode not in ('short','delay','control') or first<=0 or delay<=0:
+def inject(base, first, mode, delay=16384, *, sectors=152767):
+    if mode not in ('short','delay','control') or first<=0 or delay<=0 or sectors<=0:
         raise ValueError('Bad fault parameters')
 
     class Probe(base):
@@ -29,7 +29,7 @@ def inject(base, first, mode, delay=16384):
                 arg = card.read(0x108,4)
                 block = card.read(0x104,4)
                 count = block>>16 if cmd==18 else 1
-                if cmd in (17,18) and arg<first+152767 and arg+count>first:
+                if cmd in (17,18) and arg<first+sectors and arg+count>first:
                     if self.retry==arg:
                         self.record('retry',sector=arg)
                         self.retry = None

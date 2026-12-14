@@ -24,6 +24,22 @@ class Bench:
 
 
 class TestProbe(unittest.TestCase):
+    def test_lba_window(self):
+        with self.assertRaises(ValueError):
+            inject(Bench, 101, 'short', sectors=0)
+        for lba,count,expected in ((100,1,False),(100,2,True),(101,1,True),(102,1,False)):
+            with self.subTest(lba=lba,count=count), tempfile.TemporaryFile() as f:
+                f.write(b'q'*1536)
+                f.flush()
+                probe = inject(Bench,101,'short',sectors=1)(f)
+                c=probe.card
+                c.write(0x104,4,512|(count<<16))
+                c.write(0x108,4,lba)
+                c.write(0x10c,4,((18 if count>1 else 17)<<24)|(1<<21))
+                self.assertEqual(probe.fired,expected)
+                self.assertEqual(bool(c.read(0x130,4)&c.DTO),expected)
+                self.assertFalse(c.overlay)
+
     def test_read(self):
         for mode in ('delay','control','short','reset'):
             with self.subTest(mode=mode), tempfile.TemporaryFile() as f:

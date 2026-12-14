@@ -3,6 +3,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from av14_report import interval
+from av14_timing import watch_uart
+from collections import deque
 from av14_touch import Touch, POINT
 from av14_active import Active
 import pefile
@@ -19,6 +21,24 @@ class Av14(unittest.TestCase):
         for field,val in [('rate',4500000),('units',16000000),('idle',1),('read',-1)]:
             with self.assertRaises(ValueError):
                 interval(sample,{**sample,field:val})
+
+    def test_uart(self):
+        marks=[]
+        fifo=deque([99])
+        uart=SimpleNamespace(input=fifo,read=lambda off,size:fifo.popleft() if off==0 and fifo else 0)
+        arm=watch_uart(uart,marks.append)
+        arm(7,True)
+        body=[0x16,7,224,3,149,4,0,7^224^3^149^4]
+        fifo.extend(body+[98])
+        self.assertEqual(uart.read(20,4),0)
+        self.assertEqual(uart.read(0,1),99)
+        self.assertFalse(marks)
+        self.assertEqual([uart.read(0,1) for _ in body],body)
+        self.assertEqual(marks,['uart_first','uart_last'])
+        self.assertEqual(list(fifo),[98])
+        arm(8,False)
+        with self.assertRaises(ValueError):
+            arm(9,False)
 
     def test_touch(self):
         obj=object.__new__(Touch)

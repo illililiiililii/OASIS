@@ -12,13 +12,37 @@ OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if mode=='lower14':
+            # Isolated bench only. Reduce the priority of our own session thread
+            # by one, never alter the camera, display owner or any OEM thread.
+            build.NATIVE_API += ('CeGetThreadPriority','CeSetThreadPriority')
+            start = 'state->worker = CreateThread(nullptr, 0, run_usb, state, 0, nullptr);'
+            patch(src/'ce_aa_native_display.cpp',[
+                ('void (*GetProcAddressW(', '''int CeGetThreadPriority(CE_HANDLE);
+int CeSetThreadPriority(CE_HANDLE, int);
+void (*GetProcAddressW('''),
+                (start, start + r'''
+        if (state->worker) {
+            int before = CeGetThreadPriority(state->worker);
+            if (before >= 248 && before <= 253 &&
+                CeSetThreadPriority(state->worker, before + 1) &&
+                CeGetThreadPriority(state->worker) == before + 1)
+                OutputDebugStringW(L"FF10 session lowered one step.\r\n");
+            else
+                OutputDebugStringW(L"FF10 session priority unverified.\r\n");
+        }''')])
+        if mode=='pause14':
+            # One scheduler opportunity after a complete synchronous decode.
+            # No live surface, exported plane pointer or wire credit yet.
+            patch(src/'ff10_ce.inc',[
+                ('    ff10_planes = planes;', '    extern void Sleep(uint32_t);\n    Sleep(1);\n    ff10_planes = planes;')])
         if mode=='single':
             # Real USBD may not dispatch both interfaces. Bench-only until it does.
             patch(src/'ce_aa_usb_client.c',[

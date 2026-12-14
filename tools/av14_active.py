@@ -63,9 +63,9 @@ class Active(Timed):
         return rva
 
     def poll_devices(self, cpu):
-        if self.armed14 and self.stage == 'touch' and self.clock_units >= self.next_poll_units:
+        if self.armed14 and self.stage in ('touch','rearm14') and self.clock_units >= self.next_poll_units:
             phone = self.phone_port
-            if phone.sent >= 40 and phone.acks >= 40:
+            if phone.acks >= phone.frames:
                 raise RuntimeError('No active provider match')
             if phone.in_flight is not None and phone.sent == phone.acks + 1:
                 rva = self.sample14(cpu)
