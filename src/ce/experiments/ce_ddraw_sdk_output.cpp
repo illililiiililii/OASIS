@@ -106,12 +106,16 @@ HRESULT paint(HWND window, const I30VideoGeometry &geometry, const unsigned char
 
     DDSURFACEDESC lock = {0};
     lock.dwSize = sizeof(lock);
+    if (!safe(context))
+        return E_FAIL;
     HRESULT hr = overlay->Lock(0, &lock, DDLOCK_WRITEONLY, 0);
     if (FAILED(hr))
         return hr;
     bool packed = false;
     const DWORD layout = DDSD_PITCH | DDSD_WIDTH | DDSD_HEIGHT;
-    if ((lock.dwFlags & layout) == layout && lock.dwWidth >= width && lock.dwHeight >= height &&
+    // Lock may yield while the previously displayed surface is still visible.
+    // A revoked owner must unlock without touching the mapped pixels.
+    if (safe(context) && (lock.dwFlags & layout) == layout && lock.dwWidth >= width && lock.dwHeight >= height &&
         lock.lPitch > 0 && height <= (size_t)-1 / (size_t)lock.lPitch) {
         const size_t pitch = (size_t)lock.lPitch;
         size_t capacity = pitch * height;

@@ -35,6 +35,7 @@ class DirectDraw(Machine):
         self.exports = {symbol.name.decode(): symbol.address for symbol in self.pe.DIRECTORY_ENTRY_EXPORT.symbols}
         self.safety = self.hook('safe')
         self.safe_to_present = True
+        self.revoke_on_lock = False
         self.lose_surface = self.bad_pitch = self.bad_unlock = self.reject_show = self.preempt = False
         self.short_surface = self.reject_overlay = False
         self.reject_key = False
@@ -134,6 +135,8 @@ class DirectDraw(Machine):
         if self.lose_surface:
             self.lose_surface = False
             return SURFACE_LOST
+        if self.revoke_on_lock:
+            self.safe_to_present = False
         layout = 14 | (0x80000 if self.short_surface else 0)
         self.cpu.mem_write(desc + 4, struct.pack('<5I', layout, self.height, self.width,
                                                  4 if self.bad_pitch else self.pitch, 0))
@@ -225,6 +228,16 @@ def verify(path):
         permanent = DirectDraw(path)
         permanent.bad_pitch = True
         assert permanent.present_status() == 0xffffffff and not permanent.objects
+        for shown in (False, True):
+            locked = DirectDraw(path)
+            if shown:
+                assert locked.present_status() == 1
+            locked.cpu.mem_write(SURFACE, b'Z' * 24)
+            locked.revoke_on_lock = True
+            assert locked.present_status() == 0
+            assert locked.cpu.mem_read(SURFACE, 24) == b'Z' * 24
+            assert locked.calls['unlock'] == 1 + int(shown) and not locked.objects
+            assert locked.lifecycle.count('hide') == int(shown)
         preempted = DirectDraw(path)
         preempted.preempt = True
         assert preempted.present_status() == 0 and not preempted.calls['update'] and not preempted.objects
@@ -278,7 +291,13 @@ if __name__ == '__main__':
     parser.add_argument('provider', type=Path)
     parser.add_argument('--staging-compiler', type=Path, help='Also exercise the ARM WM_COPYDATA sender')
     parser.add_argument('--neon-build', type=Path, help='Call the linked navigation packer through the SDK provider')
+    parser.add_argument('--rom-exports', type=Path)
     args = parser.parse_args()
+    if not __debug__:
+        parser.error('Assertions required')
+    if args.rom_exports:
+        import emulate_ce_usb
+        emulate_ce_usb.FORMAT = args.rom_exports.resolve(strict=True)
     verify(args.provider)
     print('CE ARM provider: 9 DirectDraw lifecycle scenarios passed')
     if 'I30DdrawPresentStatus' in DirectDraw(args.provider).exports:
