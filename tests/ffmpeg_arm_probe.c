@@ -1,4 +1,4 @@
-/* Isolated bare-metal ARM benchmark. No WinCE binary or shared target memory. */
+/* Single-owner ARM benchmark. Optional PE adapter is for Unicorn only. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <malloc.h>
@@ -9,6 +9,9 @@
 static AVCodecContext *decoder;
 static AVFrame *frame;
 static AVPacket *packet;
+#ifdef I30_CE_PE_BENCH
+#include "ce_ffmpeg_heap.h"
+#else
 static uintptr_t brk_top = 0x1000000;
 void *_sbrk(ptrdiff_t bytes) {
     uintptr_t before = brk_top;
@@ -17,6 +20,8 @@ void *_sbrk(ptrdiff_t bytes) {
     brk_top += bytes;
     return (void *)before;
 }
+
+#endif
 
 unsigned heap_used(void) { return mallinfo().uordblks; }
 
