@@ -64,7 +64,7 @@ class Machine:
     timeout_us = 2_000_000
     instruction_limit = 200_000
 
-    def __init__(self, path, base=None):
+    def __init__(self, path, base=None, *, rom_evidence=None):
         self.pe = pefile.PE(data=path.read_bytes())
         self.base = base if base is not None else self.pe.OPTIONAL_HEADER.ImageBase
         image = self.pe.get_memory_mapped_image(ImageBase=self.base)
@@ -77,7 +77,7 @@ class Machine:
         self.dispatch_hook = self.cpu.hook_add(UC_HOOK_CODE, self.dispatch, begin=STUB, end=MARK - 4)
         self.hooks = {}
         self.calls = Counter()
-        rom = json.loads(FORMAT.read_text(encoding='utf-8'))['modules']['coredll.dll']['exports']
+        rom = json.loads((rom_evidence or FORMAT).read_text(encoding='utf-8'))['modules']['coredll.dll']['exports']
         names = {e['ordinal']: e['name'] for e in rom}
         for entry in self.pe.DIRECTORY_ENTRY_IMPORT[0].imports:
             # pefile applies image relocation after materializing imported symbol metadata.

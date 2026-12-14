@@ -24,7 +24,7 @@ FAILED = 0x80004005
 
 class DirectDraw(Machine):
     def __init__(self, path):
-        super().__init__(path)
+        super().__init__(path, rom_evidence=getattr(path, "rom_evidence", None))
         imports = next(item for item in self.pe.DIRECTORY_ENTRY_IMPORT if item.dll.lower() == b'ddraw.dll')
         create, = imports.imports
         self.put(create.address, self.hook('create_draw'))
@@ -179,6 +179,25 @@ class DirectDraw(Machine):
 
     def OutputDebugStringW(self, *_):
         return 0
+
+
+def require_revocation(provider, rom):
+    """Run ownership checks on exactly the in-memory bytes about to be staged."""
+    if not __debug__:
+        raise ValueError('DirectDraw qualification requires Python assertions')
+    class Snapshot:
+        rom_evidence = rom
+
+        def read_bytes(self):
+            return provider
+
+    try:
+        snapshot = Snapshot()
+        if 'I30DdrawPresentStatus' not in DirectDraw(snapshot).exports:
+            raise ValueError('Provider lacks status and ownership retry support')
+        verify(snapshot)
+    except AssertionError as exc:
+        raise ValueError('DirectDraw lifecycle or camera revocation check failed') from exc
 
 
 def verify(path):

@@ -46,7 +46,8 @@ OUTPUT_STATUS_EXPORTS = OUTPUT_PACKER_EXPORTS | {'I30DdrawPresentStatus'}
 
 
 def audit(exe, probe, evidence):
-    pe = pefile.PE(data=exe.read_bytes())
+    snapshot = exe.read_bytes()
+    pe = pefile.PE(data=snapshot)
     opt = pe.OPTIONAL_HEADER
     if (pe.FILE_HEADER.Machine, opt.Magic, opt.Subsystem,
             opt.MajorSubsystemVersion, opt.MinorSubsystemVersion) != (0x1c2, 0x10b, 9, 6, 0):
@@ -89,7 +90,7 @@ def audit(exe, probe, evidence):
         unexpected = set(loaded['coredll.dll']) - FIELD_PREFLIGHT_IMPORTS
         if unexpected:
             raise ValueError(f'Unexpected field preflight imports: {sorted(unexpected)}')
-    result = {'file': exe.name, 'sha256': hashlib.sha256(exe.read_bytes()).hexdigest(), 'machine': '0x01c2',
+    result = {'file': exe.name, 'sha256': hashlib.sha256(snapshot).hexdigest(), 'machine': '0x01c2',
               'ce_subsystem': '6.0', 'entry_rva': hex(opt.AddressOfEntryPoint), 'imports': loaded}
     if provider:
         exports = getattr(pe, 'DIRECTORY_ENTRY_EXPORT', None)

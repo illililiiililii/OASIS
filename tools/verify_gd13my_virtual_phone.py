@@ -1701,6 +1701,8 @@ def verify(args):
         data = provider.read_bytes()
         if audited != manifest_provider['ddraw-output'] or sha256(data).hexdigest() != audited['sha256']:
             raise ValueError('DirectDraw provider differs from the ROM-audited SDK build')
+        from verify_ce_ddraw_output import require_revocation
+        require_revocation(data, ROM_EVIDENCE)
         candidate[provider.name] = data
     image = read_lcd_image(str(args.frame_image)) if args.frame_image else None
     kernel.VIRTUAL_CPU_UNITS_PER_SECOND = round(args.boot_clock_mhz * 1_000_000)

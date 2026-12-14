@@ -65,6 +65,9 @@ def repack(header, payload, patch_dir, launcher, *, usb_client=None, startup_pat
     if native_projection is not None:
         additions[NATIVE_PROJECTION_PATH] = native_projection
     if ddraw_provider is not None:
+        from inspect_ce_pe import ROM_EVIDENCE
+        from verify_ce_ddraw_output import require_revocation
+        require_revocation(ddraw_provider, ROM_EVIDENCE)
         additions[INACTIVE_DDRAW_PATH if gdi_default else DDRAW_PATH] = ddraw_provider
     if client_identity is not None:
         if usb_client is None:
