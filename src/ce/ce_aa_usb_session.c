@@ -103,15 +103,14 @@ static int register_clients(uint32_t *created, CE_HANDLE cancel)
          * keys this run created; a count cannot express a gap in the list. */
         if (disposition == REG_CREATED_NEW_KEY)
             *created |= 1U << i;
-        if (i && !listener_active(cancel)) {
-            RegCloseKey(key);
-            return 0;
-        }
-        if (i)
+        const int active = !i || listener_active(cancel);
+        if (i && active)
             status = RegSetValueExW(key, L"DLL", 0, REG_SZ, I30_AA_DRIVER_PATH,
                                     sizeof(I30_AA_DRIVER_PATH));
-        RegCloseKey(key);
-        if (status)
+        /* Close exactly once, even after cancellation or a failed write.
+         * An uncertain close must not publish the next route or handoff. */
+        const int32_t close_status = RegCloseKey(key);
+        if (!active || status || close_status)
             return 0;
     }
     return 1;
