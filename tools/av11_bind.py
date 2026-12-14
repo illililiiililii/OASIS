@@ -8,6 +8,7 @@ from pathlib import Path
 from stage_gd13my_media import host_files
 
 PINS = {
+    'four': 'e5ab4578c99d91d520b8dbdc0301c576b8a456bd44e8ab6f0291dd8523e54167',
     'keep': 'b70d6ce2bfb3a7516a032eaa7b61d398f71d9af583ec831736137f5e102d1ad4',
     'return': 'a9c4978d7beb5eacc3d3d8aa6cdb8903bbc0cf0eae484045706c92148a9eb445',
     'official': '817f8e727c245fa673c2cb896b5576301b090d39e9d445adf6c946ed5c591838',

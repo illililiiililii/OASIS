@@ -45,3 +45,13 @@ v.WindowedRun = observe_lcd(inject(fixture(watch(RearObserved)), 160216, mode, 6
 Workspace/accel10/keep-prepared, keep-applied 쓰기 저널만 순서대로 적용했다. 4.5MHz, 순정 경고 동의와 메뉴 명령, 기존 stock-GDdNavi.exe 소프트웨어 GL 보조를 썼다. coldkeep 시도는 메뉴 이벤트 후 화면은 바뀌었으나 기본 순정 색 검사를 통과하지 못하고 28476059틱에서 진행이 멎었다. 마지막 PNG는 사후 대조 7점 일치. 이 실행은 guest_idle이며 이후 상태를 재사용하지 않는다. 멈춘 원인이 화면 검사 자체라고 단정하지 않는다.
 
 같은 시작 상태에서 av11_cold.py candidate를 사용한 cold11은 동의 6780917, 메뉴 6800842, 재시도 17134719, 메뉴 이벤트 17257151, 실제 LCD 표식 17842579틱, guest_stopped, USB 없음. 도구 av10_gate.py에서 prepare, apply에 cold11/writes.bin을 세 번째로 추가하면 DiskA 0섹터, DiskA3 893섹터, 설치본 SHA-256 9a67df9bd7c636897a4ca69274eafba03436b8128f9cabede3ed9e11a602ed5c, 123개 일치, 324673클러스터, RB 단절 0. 이 검사는 정상 부팅 뒤 장시간 안정성을 판정하지 않는다.
+
+## 복원 A/B · 동일한 cold11 직후부터 별개로 시작
+
+각 분기는 keep-prepared, keep-applied, cold11 저널을 순서대로 재사용하여 동일한 초기 상태를 만들었다. 이후 단계는 이전 쓰기 재생 없이 순정 UI 승인부터 다시 실행했다. 4.5 MHz prepare와 Workspace/rc5/restore-ui.json, 32 MHz apply, USB 없는 4.5 MHz av11_cold.py rollback. prepare와 apply에 각각 tools/av11_bind.py official 또는 return 적용. 아래 경로는 Workspace/accel10 기준이다.
+
+1. restore-prepared, restore-applied, coldrestore. 순정 119개 APP에 기존 실험실용 6경로 정리 INI가 붙은 renew23-bench-stock-32k다. 순정 전체 USB 원본 그대로라는 의미는 아니다. API 17–20에서 추가 모듈 4개 삭제 요청, 243/244에서 RB 삭제·생성, 쓰기 75회, 152767개 해제 후 재할당. 첫 클러스터 270172, 끝 100524, 단절 10. 사용 정점 166449664/262144000바이트. 적용 저널에서 RB 이전 구간 152767섹터 모두 기록. 콜드 부팅 메뉴 20603765틱. 두 FAT 일치, 미소유 0, 소유 322419, 119개 정확. 배치 검사 종료 2. [감사 출력](av11-official.json)에 순서별 핀 포함.
+2. ret-prepared, ret-applied, coldret. 118개 단순 생략 대조군은 메뉴 19083980틱, RB 데이터 영역 기록 0, 단절 0. 그런데 119개 검사 실패. 별도 기대 집합으로 119개 전부와 RC5의 i30aa.exe, i30ddraw.dll, i30nav.dll, i30usb.dll 네 개가 각각 그대로인 123개임을 확인했다. 이 매체에는 순정 설치기의 [del] 처리 요청이 없다. 순정 복귀 불합격.
+3. tools/av10_keep.py --return-four는 위 118개 쌍을 SHA-256으로 제한한 뒤 위 네 파일만 기존 순정 [del]에 지정한다. 삭제 성공을 가정하지 않는다. 키·인증 자료나 다른 파일은 목록에 넣지 않는다. APP 외 구성요소 선택 없음, format=0 및 기존 CRC/MD5 검사 유지. ARM 게이트와 44개 파일 대조 통과. 일반 빌드 기본값은 그대로다.
+
+tools/av11_cycle.py MEDIA STOCK 단계명=저널SHA256 ... 에 3개 또는 6개를 순서대로 넣으면 적용 직후와 콜드 부팅 후의 전체 파일·양쪽 FAT·단절 및 원래 RB 영역에 대한 최종 섹터 집합 교집합을 확인한다. 중간 쓰기를 완전히 관측하는 수단은 아니다.

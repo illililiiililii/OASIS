@@ -86,18 +86,23 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--rollback-experiment', action='store_true',
                         help='Lab-only 118 files. Requires intact original RB. Never emergency recovery.')
-    rollback=parser.parse_args().rollback_experiment
+    parser.add_argument('--return-four', action='store_true',
+                        help='Pinned PC rollback including four exact AA deletions')
+    args=parser.parse_args()
+    rollback=args.rollback_experiment or args.return_four
     pair=omit(load(OEM/'GD13MY' if rollback else REF),rollback=rollback)
     root=LAB/('ROLLBACK-EXPERIMENT-NOT-FOR-USB' if rollback else 'KEEP-EXPERIMENT-NOT-FOR-USB')
+    if args.return_four:
+        root=LAB/'RETURN-FOUR-NOT-FOR-USB'
     root.mkdir()
     archive=root/'archive'
     archive.mkdir()
     for name,blob in zip(ARCHIVE_NAMES,pair):
         (archive/name).write_bytes(blob)
-    for name,blob in derive(OEM,archive).items():
+    for name,blob in derive(OEM,archive,retained_return=args.return_four).items():
         (archive/name).write_bytes(blob)
     usb=root/'USB'
     usb.mkdir()
-    expected=stage_install(usb,OEM,inventory(OEM),archive,root)
+    expected=stage_install(usb,OEM,inventory(OEM),archive,root,retained_return=args.return_four)
     print(verify_copy(usb,expected))
     (root/'manifest.json').write_text(json.dumps({'files':expected},indent=2))
