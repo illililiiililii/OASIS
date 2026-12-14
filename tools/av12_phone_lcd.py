@@ -36,6 +36,8 @@ def correlate(serial, samples, intervals):
                        resume=at(b'i30 CE projection resumed',off.start(),end),
                        new_decode=at(b'FF10: first 800x480',off.start(),end),
                        dd=at(b'FF10: DD accepted',off.start(),end))
+        if not (markers['resume'] < markers['new_decode'] < markers['dd']):
+            raise ValueError('Out-of-order decode restart')
         rear = [s for s in samples if b<s['t']<c and s['frame'] is not None
                 and on.start()<s['uart']<=off.start()]
         if not rear:
@@ -45,7 +47,8 @@ def correlate(serial, samples, intervals):
         if not second:
             raise ValueError('No distinct second rear frame')
         post = [s for s in samples if d<s['t']<cutoff and s['frame'] is None
-                and markers['dd']<s['uart']<=end and not s.get('black',False)]
+                and markers['dd']<s['uart']<=end and not s.get('black',False)
+                and s['h']!='dd812c5bb195b1f2cf5178f8a123d7f81f470dfcca1816882fe2acd52e4044a5']
         if len({s['h'] for s in post})<2:
             raise ValueError('No two distinct display updates after DD')
         rows.append(dict(uart_offsets=markers,host_button_s=[a,b,c,d],

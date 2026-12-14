@@ -1,5 +1,11 @@
 # 최신 인계 진입점
 
+## 2026-12-14 · Astra 12 · 실기 HOLD
+
+- P0 [배치와 복원](research/gd13my-hardware-acceleration/keep10.md) PC 전용. 최초 순정 RB 보존 설치 123 → 보존 복원 119 → 재설치 123. 전부 순정 메뉴 승인·적용·가상 USB 없는 콜드 부팅과 두 FAT·해시 확인. 4개 모듈을 지정 삭제해야 한다. 삭제 누락 대조는 4개 잔존, 기존 전체 복원 대조는 RB 10단절. 손상된 RB 또는 공간 부족 시 사용 금지. 실기·RC6·불량 매체 금지.
+- P0 [후방](research/gd13my-hardware-acceleration/keep10.md) 보존본 DMB 선국 중 FRAME 008/010. [실폰](research/gd13my-hardware-acceleration/runtime10.md) single 16단절 대비 보존본 0단절에서 후진 첫 표본까지 호스트 기준 약 35–38초 → 14–15초. 각 2회. 양쪽 모두 AA 복귀 뒤 재디코딩과 LCD 변화. 실기 지연·구조적 해결 미입증. 단축 읽기 장애와 [독립 복구](research/gd13my-hardware-acceleration/recovery10.md) 보호 실패 시 쓰기 위험 유지.
+- P1 개인 시험 경로 Workspace/accel11-usb/{single,contiguous}. 공개 금지. 단일 콜백으로도 기존 AOA에서 TLS 기한 초과. PC USB 모드 초기화 뒤 실폰 투영 가능. 순정 BT 출력 및 자동 재연결 미해결. [DSP](research/gd13my-hardware-acceleration/dsp11.md)와 NEON 강제 사용 금지. 다음 비교는 동일한 리소스 내용 및 같은 호스트 부하에서 UART와 LCD 시간축을 별도 계측한다.
+
 ## 2026-12-14 · Astra 11 · 실기 HOLD
 
 - P0 설치 부분 완료. [keep10](research/gd13my-hardware-acceleration/keep10.md) 122개 변형으로 기존 순정 RB를 연속 보존. USB 없는 메뉴 LCD 재확인. 기존 RC5 불합격 유지. [av11_bind](../tools/av11_bind.py)는 PC의 가상 입력에만 적용. 공식 전체 복원과 118개 실험 복원을 구분한다.

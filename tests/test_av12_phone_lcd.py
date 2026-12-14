@@ -28,6 +28,12 @@ class Samples(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.evaluate()
 
+    def test_stale_dd(self):
+        self.serial=self.serial.replace(b'FF10: first 800x480\nFF10: DD accepted',
+                                       b'FF10: DD accepted\nFF10: first 800x480')
+        with self.assertRaises(ValueError):
+            self.evaluate()
+
     def test_no_new_decode(self):
         self.serial=self.serial.replace(b'FF10: first',b'FF10: stale')
         with self.assertRaises(ValueError):
