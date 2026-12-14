@@ -1,5 +1,11 @@
 # 다음 작업
 
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[요구별 현황](research/gd13my-hardware-acceleration/checklist.md) · [후방 P0](research/gd13my-hardware-acceleration/av8.md) · [ARM AA 통합](research/gd13my-hardware-acceleration/runtime8.md) · [복구](research/gd13my-hardware-acceleration/recovery8.md)
+
+기준은 renew-28-rc5. RC6와 물리 매체 제작 보류. OEM 설치 사본에서 후진 큐→상태 13이 호스트 약 209초, 동일 123개 파일 배치 대조는 1.47–2.47초였다. 대조용 이미지는 설치 금지. 순정 응급 진입도 미확인. 다음 PC 후보는 OEM 검증에 --require-contiguous-av를 추가하고 가상 후진과 DMB 자동선국 전환을 별도 확인한다.
+
 ## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
 
 [원문 행별 진행표](research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](research/gd13my-hardware-acceleration/recovery7.md)

@@ -1,5 +1,13 @@
 # GD13MY 디자인 기준
 
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[요구별 현황](docs/research/gd13my-hardware-acceleration/checklist.md) · [후방 P0](docs/research/gd13my-hardware-acceleration/av8.md) · [ARM AA 통합](docs/research/gd13my-hardware-acceleration/runtime8.md) · [복구](docs/research/gd13my-hardware-acceleration/recovery8.md)
+
+기준은 renew-28-rc5. RC6와 물리 매체 제작 보류. OEM 설치 사본에서 후진 큐→상태 13이 호스트 약 209초, 동일 123개 파일 배치 대조는 1.47–2.47초였다. 대조용 이미지는 설치 금지. 순정 응급 진입도 미확인. 다음 PC 후보는 OEM 검증에 --require-contiguous-av를 추가하고 가상 후진과 DMB 자동선국 전환을 별도 확인한다.
+
+AA 실험은 FFmpeg I420을 수신 측에서 UYVY로 패킹한다. 참조 손상시 중간 GOP를 새 디코더에 넘기지 않는다. 표시권 상실시 GDI 변환을 생략한다. ACK만으로 표시를 인정하지 않는다. 기본 UI와 h264bsd는 보존한다.
+
 ## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
 
 [원문 행별 진행표](docs/research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](docs/research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](docs/research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](docs/research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](docs/research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](docs/research/gd13my-hardware-acceleration/recovery7.md)

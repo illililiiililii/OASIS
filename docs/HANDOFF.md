@@ -1,5 +1,16 @@
 # 최신 인계 진입점
 
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[요구별 현황](research/gd13my-hardware-acceleration/checklist.md) · [후방 P0](research/gd13my-hardware-acceleration/av8.md) · [ARM AA 통합](research/gd13my-hardware-acceleration/runtime8.md) · [복구](research/gd13my-hardware-acceleration/recovery8.md)
+
+기준은 renew-28-rc5. RC6와 물리 매체 제작 보류. OEM 설치 사본에서 후진 큐→상태 13이 호스트 약 209초, 동일 123개 파일 배치 대조는 1.47–2.47초였다. 대조용 이미지는 설치 금지. 순정 응급 진입도 미확인. 다음 PC 후보는 OEM 검증에 --require-contiguous-av를 추가하고 가상 후진과 DMB 자동선국 전환을 별도 확인한다.
+
+- 88a1a62 [BT](research/gd13my-hardware-acceleration/bt8.md), 905f0e5 [DSP](research/gd13my-hardware-acceleration/dsp8.md), ab61444/3476233 표시권, 5cab18f/f73d915 실험 PE, 677b2b6/e9ca084 대조와 배치 검사. Terra 768c230은 별도 브랜치다.
+- Workspace/accel8/strict/decoder.bench는 격리 PE만 허용한다. 재현 명령과 이전 해시 구별은 runtime8.md에 있다. 기존 h264bsd 3.57 → I420 5.49 ACK fps는 호스트 시험이다. CE 로드·30fps·실제 DSP 출력은 미확인.
+- Workspace/accel8의 stock-run, rc5-run, layout-run 관측 기록을 보존했다. 재개 시 장시간 송신과 겹치는 읽기 함수 0xc02c80c0의 객체·오프셋과 FAT 탐색을 묶어 확인한다. 단편화가 없는 OEM 설치를 확인하지 않고 사후 재배치를 실기 해법으로 사용하지 않는다.
+- 사용자 위임으로 로컬 사본 생성, 단일 뷰어 정상 종료·재시작, 격리 시험 및 검증 코드 푸시를 수행했다. 실제 기기·USB·인증 자료 반출 없음. 신규 OEM 설치나 장시간 실폰 시험을 이전 결과로 대체하지 않았다.
+
 ## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
 
 [원문 행별 진행표](research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](research/gd13my-hardware-acceleration/recovery7.md)

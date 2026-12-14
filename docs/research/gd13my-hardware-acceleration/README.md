@@ -1,5 +1,11 @@
 # GD13MY.KOR.SOP.00.061 영상 가속 선택
 
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[진행표](checklist.md) · [AA 통합 비교](runtime8.md) · [DMB와 후진 지연](av8.md) · [DSP](dsp8.md) · [Bluetooth](bt8.md) · [복구](recovery8.md)
+
+기존 RC5 OEM 사본은 파일 검사를 통과해도 후진 신호 처리가 늦다. 배치 대조용 사본과 decoder.bench를 배포하지 않는다.
+
 ## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
 
 [원문 행별 진행표](checklist.md) · [ARM 디코더 비교](arm7.md) · [순정 미디어와 교착](dispatch7.md) · [DSP](dsp7.md) · [Bluetooth](bt7.md) · [독립 복구](recovery7.md)
