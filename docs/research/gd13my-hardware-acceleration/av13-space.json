@@ -1,0 +1,168 @@
+[
+  {
+    "binding": "34809b620fb01854991f2ae7592d9307b6b16593856d78b9e04786d460c400ba",
+    "member": "/application/navi/nfdnavigui_lit.gcf",
+    "conditions": [
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 0,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 189582,
+        "reject": false
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 1,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 94791,
+        "reject": true
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 4,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 37916,
+        "reject": true
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 16,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 11151,
+        "reject": true
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 8192,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 23,
+        "reject": true
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 16384,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 11,
+        "reject": true
+      },
+      {
+        "free": 189582,
+        "runs": 1,
+        "largest": 189582,
+        "reserve": 32768,
+        "charged": 172001,
+        "data_and_directory_room": false,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 5,
+        "reject": true
+      }
+    ]
+  },
+  {
+    "binding": "856906947b1688ba11ce68764a4842af769947931151747de29bd60e5cf90956",
+    "member": "/application/navi/nfdnavigui_lit.gcf",
+    "conditions": [
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 0,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 116309,
+        "reject": false
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 1,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 58154,
+        "reject": true
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 4,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 29077,
+        "reject": true
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 16,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 10138,
+        "reject": true
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 8192,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 23,
+        "reject": true
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 16384,
+        "charged": 172001,
+        "data_and_directory_room": true,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 11,
+        "reject": true
+      },
+      {
+        "free": 189581,
+        "runs": 12,
+        "largest": 116309,
+        "reserve": 32768,
+        "charged": 172001,
+        "data_and_directory_room": false,
+        "largest_member": 96251,
+        "guaranteed_run_floor": 5,
+        "reject": true
+      }
+    ]
+  }
+]
