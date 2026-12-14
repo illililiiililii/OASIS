@@ -15,7 +15,7 @@ from view_gd13my import DISK_START_LBA, NAVIGATION_MENU_ACK, WindowedRun
 
 if find_spec('pyfatfs') is not None:
     from audit_gd13my_fat16_recovery import audit_allocation
-    from audit_gd13my_oem_app import fat32_inventory, verify_allocation
+    from audit_gd13my_oem_app import av_layout, fat32_inventory, verify_allocation
     from gd13my_usb_32k import staged_usb_32k
     from stage_gd13my_media import inventory, verify_copy
     from verify_gd13my_oem_media import (AppSnapshots, OemMediaRun, installer_stage_passed, read_partition_journal,
@@ -26,6 +26,14 @@ else:
 
 @unittest.skipIf(OemMediaRun is None, 'Requires the OEM bench PyFatFS dependency')
 class OemMediaRunTests(unittest.TestCase):
+    def test_av_extent_gate(self):
+        with self.assertRaises(ValueError):
+            av_layout(iter(()))
+        self.assertEqual(av_layout(range(14812, 167579)),
+                         dict(clusters=152767, breaks=0, contiguous=True))
+        self.assertEqual(av_layout(iter((393214, 393215, 3, 5, 6))),
+                         dict(clusters=5, breaks=2, contiguous=False))
+
     def test_app_snapshots_capture_completed_blocks_at_separate_boundaries(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)

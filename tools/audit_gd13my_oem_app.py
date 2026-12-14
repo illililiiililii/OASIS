@@ -59,7 +59,20 @@ def verify_allocation(fs, paths, data_clusters):
     return sum(owned)
 
 
-def audit(media, disk, archive, journals, marker=False, *, diagnose=False):
+def av_layout(chain):
+    previous = None
+    clusters = breaks = 0
+    for cluster in chain:
+        clusters += 1
+        if previous is not None and cluster != previous + 1:
+            breaks += 1
+        previous = cluster
+    if not clusters:
+        raise ValueError('Empty AV resource chain')
+    return dict(clusters=clusters, breaks=breaks, contiguous=not breaks)
+
+
+def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check_av=False):
     members = list(app_files(*((archive / name).read_bytes() for name in ARCHIVE_NAMES)))
     expected = {path.casefold(): data for path, data in members}
     if len(members) != len(expected):
@@ -92,6 +105,12 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False):
             raise ValueError('Unexpected OEM install marker')
         if len(names) + int(marker) != len(paths) or names.keys() != expected.keys():
             raise ValueError('Unexpected files on DiskA')
+        if check_av:
+            resource = names.get('/application/av/rbmedia_lit.gcf')
+            if not resource:
+                raise ValueError('Missing .061 AV resource')
+            first = fs._get_dir_entry(resource).get_cluster()
+            inventory['av_layout'] = av_layout(fs.fs.get_cluster_chain(first))
         for key, path in names.items():
             if fs.readbytes(path) != expected[key]:
                 raise ValueError(f'DiskA has a changed APP member: {path}')
@@ -108,11 +127,16 @@ def main():
     parser.add_argument('--marker', action='store_true', help='Expect the one-byte prepared install marker')
     parser.add_argument('--diagnose', action='store_true',
                         help='On a mismatch print FAT diagnostics, skip traversal and still exit nonzero')
+    parser.add_argument('--require-contiguous-av', action='store_true',
+                        help='Reject fragmented .061 RBMedia on FAT32. No camera safety guarantee.')
     args = parser.parse_args()
-    report = audit(args.media, args.disk, args.archive, args.journal, args.marker, diagnose=args.diagnose)
+    report = audit(args.media, args.disk, args.archive, args.journal, args.marker, diagnose=args.diagnose,
+                   check_av=args.require_contiguous_av)
     print(json.dumps(report))
     if not report['fats_equal']:
         raise SystemExit(1)
+    if args.require_contiguous_av and not report['av_layout']['contiguous']:
+        raise SystemExit(2)
 
 
 if __name__ == '__main__':
