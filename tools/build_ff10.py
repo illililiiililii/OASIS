@@ -1,4 +1,4 @@
-"""Generate only the isolated AA test binaries in Workspace/accel10-ce."""
+"""Generate only the isolated AA test binaries in Workspace/accel11-usb."""
 from pathlib import Path
 import os
 import shutil
@@ -8,17 +8,22 @@ import build_ce_usb as build
 import sys
 
 WORK = Path('D:/GD13MY-Dev-Interim/Workspace')
-OUT = WORK/'accel10-ce'
+OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed','mic') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if mode=='single':
+            # Real USBD may not dispatch both interfaces. Bench-only until it does.
+            patch(src/'ce_aa_usb_client.c',[
+                ('if (data) {\n#ifdef I30_FIELD_DIAGNOSTICS',
+                 'if (data && data == interface) {\n#ifdef I30_FIELD_DIAGNOSTICS')])
         if mode=='mic':
             # BT-priority negative control for playback only. Keep the original
             # capture capability query, USB-audio route and focus protocol.

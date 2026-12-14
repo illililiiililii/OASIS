@@ -8,9 +8,12 @@ from ce9_stage_probe import inventory
 from build_ff10 import OUT,WORK
 
 SOURCES = WORK/'rc5'
-USB = {'planar':'14f768a93cc15c43ca918bd58c9d3042a64903703d9a665cb275062ee5892e5e',
-       'mic':'ba7e4a808d34c5b0ad86e1b8d77b3855f22dfdba8a79ae2ac60579fcae53406b',
-       'packed':'16e02085fd6bc57eb4c2a665ad6328ede1a360e4fa2341b12bdf34791905ba5a'}
+USB = {
+    'planar': '54c5dfc4eb6b2fb3e06d452dec84dd47f520b2a0190bd98abef796292d8ebbe6',
+    'mic': '374b85bf5b02931921d5617a7ddcc33f0b9f6e12017aa8f9a864ac07d8e230c5',
+    'packed': 'e20a5e5d62a593ee06eee0fa05ac5d3f911b26709fa801aa37e159267050ccf2',
+    'single': '2a50dfaa30be8674dea9fcb9f5e5199d30f534a4ce19ddaaa0c525474345ab67',
+}
 PINS = {
     'phone.img':'b3bc43c7ad8b43e0905d9385baa7f10a614cb8026712f1a429310b44238089da',
     'rc-phone-port1.ps1':'cf183681c2158656d62876953a9cba93c62cf551348e2ce0658019c22bcab471',
@@ -29,7 +32,7 @@ def pinned(path):
 
 def generate(mode):
     if not __debug__ or mode not in USB:
-        raise ValueError('Choose planar, mic or packed with assertions enabled')
+        raise ValueError('Choose planar, mic, packed or single with assertions enabled')
     folder=OUT/mode
     assert folder.resolve(strict=True)==folder
     source=SOURCES/'phone.img'
