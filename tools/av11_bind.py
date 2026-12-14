@@ -43,6 +43,41 @@ def read_share(path, *, directory=False):
 
 
 @contextmanager
+def watch_tree(path):
+    """Latch transient subtree changes. This observer cannot roll back writes."""
+    import ctypes as c
+    from ctypes import wintypes as w
+
+    kernel = c.WinDLL('kernel32', use_last_error=True)
+    start = kernel.FindFirstChangeNotificationW
+    start.argtypes = [w.LPCWSTR, w.BOOL, w.DWORD]
+    start.restype = w.HANDLE
+    wait = kernel.WaitForSingleObject
+    wait.argtypes = [w.HANDLE, w.DWORD]
+    wait.restype = w.DWORD
+    close = kernel.FindCloseChangeNotification
+    close.argtypes = [w.HANDLE]
+    close.restype = w.BOOL
+    # File/directory names, attributes, size, last write. Reads are allowed.
+    handle = start(str(path), True, 0x1f)
+    if handle == w.HANDLE(-1).value:
+        raise c.WinError(c.get_last_error())
+
+    def check():
+        result = wait(handle, 0)
+        if result == 0xffffffff:
+            raise c.WinError(c.get_last_error())
+        if result != 258:  # Only WAIT_TIMEOUT means no notification.
+            raise ValueError('Bench tree changed during observation')
+
+    try:
+        yield check
+    finally:
+        if not close(handle):
+            raise c.WinError(c.get_last_error())
+
+
+@contextmanager
 def bind(root, pin):
     if os.name != 'nt' or root.resolve() != root or root.is_junction() or root.is_symlink():
         raise ValueError('Require absolute local Windows bench directory')
@@ -60,6 +95,7 @@ def bind(root, pin):
 
         lock_folder(root)
         lock_folder(tree)
+        check = held.enter_context(watch_tree(tree))
         held.enter_context(read_share(manifest))
         raw = manifest.read_bytes()
         if sha256(raw).hexdigest() != pin:
@@ -82,9 +118,13 @@ def bind(root, pin):
         for key, path in files.items():
             if digest(path) != inventory[key]['sha256']:
                 raise ValueError('Unexpected file hash')
-        yield
-        if manifest.read_bytes() != raw or files != host_files(root / 'USB'):
-            raise ValueError('Bench tree changed')
+        check()
+        try:
+            yield check
+        finally:
+            if manifest.read_bytes() != raw or files != host_files(tree):
+                raise ValueError('Bench tree changed')
+            check()
 
 
 if __name__ == '__main__':
@@ -94,6 +134,22 @@ if __name__ == '__main__':
     if any(sys.argv.count(i) != 1 for i in ('--volatile-writes', '--staged-usb', '--staged-usb-32k')):
         raise ValueError('Only the disposable 32 KiB OEM observer is supported')
     bundle = Path(sys.argv[sys.argv.index('--staged-usb') + 1])
-    with bind(bundle, PINS[profile]):
+    if any(arg.startswith('--staged-usb=') for arg in sys.argv):
+        raise ValueError('Ambiguous USB argument')
+    import gd13my_usb_32k as stage
+    original = stage.staged_usb_32k
+    with bind(bundle, PINS[profile]) as check:
+        def guarded(source, selected, stack):
+            if selected != bundle:
+                raise ValueError('Wrong bundle')
+            check()
+            result = original(source, selected, stack)
+            check()
+            return result
+
+        stage.staged_usb_32k = guarded
         sys.argv[0] = str(Path(__file__).with_name('av9_observe.py'))
-        runpy.run_path(sys.argv[0], run_name='__main__')
+        try:
+            runpy.run_path(sys.argv[0], run_name='__main__')
+        finally:
+            stage.staged_usb_32k = original

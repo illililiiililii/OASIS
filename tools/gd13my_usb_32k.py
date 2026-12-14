@@ -95,6 +95,11 @@ def empty_volume(source):
     per_cluster = CLUSTER // SECTOR
     fat_sectors = ((sectors - RESERVED) + (per_cluster * 128 + COPIES) - 1) // (per_cluster * 128 + COPIES)
     clusters = (sectors - RESERVED - COPIES * fat_sectors) // per_cluster
+    # At the capacity boundary the data-only estimate may omit entries 0 and 1.
+    # Grow both in-memory FATs only when needed, leaving valid geometries intact.
+    if clusters + 2 > fat_sectors * 128:
+        fat_sectors += 1
+        clusters = (sectors - RESERVED - COPIES * fat_sectors) // per_cluster
     if not 65525 <= clusters <= fat_sectors * 128 - 2:
         raise ValueError('Carrier is too small for FAT32 with 32 KiB clusters')
     data_offset = offset + (RESERVED + COPIES * fat_sectors) * SECTOR

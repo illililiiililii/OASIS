@@ -58,6 +58,34 @@ class Binding(unittest.TestCase):
                     folder.rename(folder.with_suffix('.moved'))
         nested.rename(nested.with_suffix('.moved'))
 
+    def test_transient(self):
+        for nested in (False, True):
+            folder = self.data.parent
+            if nested:
+                folder = folder/'child'
+                folder.mkdir()
+            with self.assertRaisesRegex(ValueError, 'tree changed'), bind(self.root, self.pin) as check:
+                check()
+                transient = folder/'temporary.dat'
+                transient.write_bytes(b'x')
+                transient.unlink()
+                with self.assertRaisesRegex(ValueError, 'tree changed'):
+                    check()
+
+    def test_exit_during_change(self):
+        with self.assertRaisesRegex(ValueError, 'tree changed'), bind(self.root, self.pin):
+            extra = self.data.parent/'temporary'
+            extra.mkdir()
+            extra.rmdir()
+            raise SystemExit(0)
+
+    def test_mapping(self):
+        import mmap
+        with self.data.open('r+b') as stream:
+            view = mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_WRITE)
+        with view, self.assertRaises(PermissionError), bind(self.root, self.pin):
+            self.fail('Accepted writable mapping')
+
     def test_added_file(self):
         with self.assertRaisesRegex(ValueError, 'tree changed'), bind(self.root, self.pin):
             (self.data.parent/'extra').touch()
