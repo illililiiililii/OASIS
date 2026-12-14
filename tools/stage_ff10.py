@@ -9,6 +9,7 @@ from build_ff10 import OUT,WORK
 
 SOURCES = WORK/'rc5'
 USB = {'planar':'14f768a93cc15c43ca918bd58c9d3042a64903703d9a665cb275062ee5892e5e',
+       'mic':'ba7e4a808d34c5b0ad86e1b8d77b3855f22dfdba8a79ae2ac60579fcae53406b',
        'packed':'16e02085fd6bc57eb4c2a665ad6328ede1a360e4fa2341b12bdf34791905ba5a'}
 PINS = {
     'phone.img':'b3bc43c7ad8b43e0905d9385baa7f10a614cb8026712f1a429310b44238089da',
@@ -28,7 +29,7 @@ def pinned(path):
 
 def generate(mode):
     if not __debug__ or mode not in USB:
-        raise ValueError('Choose planar or packed with assertions enabled')
+        raise ValueError('Choose planar, mic or packed with assertions enabled')
     folder=OUT/mode
     assert folder.resolve(strict=True)==folder
     source=SOURCES/'phone.img'

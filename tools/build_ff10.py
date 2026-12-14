@@ -12,13 +12,19 @@ OUT = WORK/'accel10-ce'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if mode=='mic':
+            # BT-priority negative control for playback only. Keep the original
+            # capture capability query, USB-audio route and focus protocol.
+            patch(src/'ce_aa_tls.c',[
+                ('playback = !usb_audio || i30_playback_query(WAVE_MAPPER)',
+                 'playback = usb_audio && i30_playback_query(WAVE_MAPPER)')])
         patch(src/'ce_aa_video.c',[
             ('struct I30Video {','static void ff10_stop(I30Video *);\nstruct I30Video {\n'
              '    uint8_t *ff10_data;\n    unsigned ff10, ff10_header, ff10_shown;'),

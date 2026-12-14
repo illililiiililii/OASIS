@@ -66,3 +66,13 @@ $py=$env:GD13MY_PYTHON
 ```
 
 통합 홈의 AA 메뉴로 진입한다. `FF10: opened scalar`, `first 800x480`, `DD accepted I420` 또는 `DD accepted UYVY`, `closed`를 구분한다. `GDI fallback`, `open fallback`, `first fallback` 및 `quarantined`도 함께 본다. DD 성공은 새 LCD 표시와 다르므로 실제 영상 변화, 터치와 후진 복귀는 별도 검증한다. 종료된 저널의 진단 로그는 같은 하위 폴더의 `rc-settings.py`에서 `--read-log`로 추출한다. 본체·물리 설치 USB에는 사용하지 않는다.
+
+## 첫 실폰 관측 · 18시대
+
+개인 인증 사본과 기존 TLS 검증, 실제 삼성폰 및 PC WinCE를 사용했다. 최초 연결은 AOA 전환 직후 장치가 사라져 수동으로 분리·재연결했다. 이후 순정 Bluetooth 경로 선택, TLS 인증, 영상 및 PCM 재생·마이크 채널 열림, FF10 opened scalar → buffered params → first 800x480 → DirectDraw UYVY output presented → DD accepted I420 순서와 AA 지도 및 음악 카드가 나타나는 LCD를 확인했다. 물리 LCD, 하드웨어 오버레이 및 DSP는 검증하지 않았다. 코덱 종료 표식은 없다.
+
+음악은 버즈에서 들리지 않았다는 사용자 관측이다. AA 카드의 재생 버튼을 누른 뒤 폰의 MediaFocusControl에서 18:07:05.661 USAGE_MEDIA 요청, 18:07:10.700 Android Auto의 USAGE_UNKNOWN 요청과 포커스 손실 전파가 보였다. 미디어 세션은 PLAYING을 거쳐 PAUSED, 위치 10505→15671ms였다. 5.039초 간격이라는 사실만으로 AA 포커스 거부 메시지가 원인이라고 확정할 수 없다. ce_aa_projection.c의 audio_focus는 BT 우선 모드에서 WaveOut을 얻지 않고 응답 3을 보낸다. 세션 종료 후 폰 USB를 분리하니 사용자가 버즈 정상 재생을 확인했다. 이는 실차 A2DP/HFP 검증이 아니다.
+
+첫 영상 채널을 포함하는 AAP USB IN 31개 집계 창을 같은 방법으로 뽑아 비교했다. RC5 보관 로그 212.901초/76개/623913바이트, FF10 177.024초/61개/606213바이트. 모두 invalid_headers 0. 초당 보호 메시지는 각각 약 0.357 및 0.345였다. 입력 콘텐츠가 다르고 한 메시지와 한 프레임 대응이 보장되지 않아 이 값은 FPS도 속도 향상 증거도 아니다. FF10 별도 126.674초 표본에서 서로 다른 화면 PNG 해시 52개, 뷰어 프로세스 CPU 128.969초, 작업 집합 377532416–549519360바이트, 핸들 346–354개, 스레드 19–22개. WinCE 게스트의 동일 26918개 여유 페이지 표본은 105.15MiB다. 장시간 누수 판정 불가.
+
+첫 세션은 약 3분 후 USB 핸들을 반환한 채 CE 진행이 멈췄다. 최종 게스트 보고서와 DiskA3 필드 로그가 없었고 뷰어에 권한 오류 및 이미지 경로가 나타났다는 사용자 관측이 있다. 외부 해시 판독과 동시 PNG 기록 충돌은 가설이다. 기존 코드의 PermissionError 전파를 tests/test_av10_live_png.py에서 재현했다. 8346a97 이후 선택적 실시간 PNG만 경고·누락 횟수를 기록하며 다음 화면에서 재시도한다. 마지막 단독 캡처 및 저장 공간 오류는 계속 실패한다. 기존 첫 세션 실패를 정상 종료로 집계하지 않는다.
