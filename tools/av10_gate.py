@@ -14,6 +14,7 @@ PAIR = ('d1bdb413008bec91bef2a1f1932a17ba6903bf4bc3c2535df21cfd4c904239de',
         '7d418e659d1f06ab10bde6ed0bfd75a3f2034680bc5369fdfd092dbb67a3beea')
 JOURNALS = ('4fb70cc90b21a32b87938079ff8a0bc4c8e06c7cef55d8954aa21e4363982b43',
             'f1892408f21c8a91da26f1824582c4846afa396d564f088d7bb121826c58b103')
+COLD = '809860bcfaf4d5831d8c294ec152a8caab776fdfc0c3c792ce1468ac24ecc457'
 IMAGE = '9a67df9bd7c636897a4ca69274eafba03436b8128f9cabede3ed9e11a602ed5c'
 ROOT = LAB/'KEEP-EXPERIMENT-NOT-FOR-USB'
 
@@ -44,11 +45,12 @@ def check(media, disk, journals):
     original = snapshot(volume,'initial',official,expected)['resources'][TARGET]
     start = first + unpack_from('<H',volume,14)[0] + 2*unpack_from('<I',volume,36)[0] + original['first']-2
     records = []
-    if journals and len(journals)!=len(JOURNALS):
-        raise ValueError('Require both recorded journals')
+    pins = JOURNALS + (COLD,)
+    if len(journals) not in (0, len(JOURNALS), len(pins)):
+        raise ValueError('Require prepare and apply, optionally the verified cold boot')
     for index,path in enumerate(journals):
         pin = digest(path.read_bytes())
-        if pin!=JOURNALS[index]:
+        if pin!=pins[index]:
             raise ValueError('Unrecognized journal or order')
         entries = read_update_journal(path,parts)
         contents = sha256()
