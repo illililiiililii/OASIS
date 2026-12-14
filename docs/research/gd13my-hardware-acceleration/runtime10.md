@@ -85,3 +85,11 @@ $py=$env:GD13MY_PYTHON
 - phone.img 69990bad61a4bfd9dba2aa59666285791bf720b3ea7ccf7dd018dacdb296664e
 - PC에서 시험용 ADB가 일반 USB 인터페이스를 점유해 libusb -3이 발생했다. 해당 서버 종료 후 케이블 추가 조작 없이 AOA로 전환했다. TLS 1.2 인증 및 서비스 탐색 완료 직후 폰의 CAR.SERVICE에서 18:23:56.322 오류 2, 상세 72, "No audio playback service"를 확인했다. Startup complete는 false였다. 폰에는 사용자 알림이 보이지 않았다.
 - CE 진단의 route_stock_bt 0 1, video_mode 68, perf_ms_frames 3600 0, decode_calls_ms 0 0, video_bytes_ack_ms 0 0. 이후 USB 제출 실패 및 투영 해제. 재생 상태 PLAYING은 보였지만 AA 영상과 동시 출력은 아니다. 해당 폰은 적어도 재생 서비스가 필요하다. 마이크까지 필수인지, 안내 전용 채널로도 동작할지는 이 대조로 확정하지 않는다. 이 모드는 일반 빌드에 사용하지 않는다.
+
+## 실폰 UYVY 장시간 대조와 재시작 실패
+
+- cbf1903 시점 packed 개인 이미지 5b5e4bc49fdde80695b10053cc7544911fc563d3a565b7d83f5b1481f068eb53, i30usb.dll 16e02085fd6bc57eb4c2a665ad6328ede1a360e4fa2341b12bdf34791905ba5a. 두 오디오 서비스 광고, route_stock_bt 1 1, NEON off. 단일 CE와 삼성폰. 첫 TLS 및 AA 화면, 터치 후 앱 목록과 종료, 지도 복귀, DLL closed, projection_cleanup 698 2. 지도 전환 후에도 투영 해제까지 추가 시간이 걸렸고 중간에 가상 포트 조작도 했으므로 무개입 종료 판정 보류.
+- Workspace/accel10/packed-stats.csv에서 호스트 1820.569초에 채널 3 보호 메시지 730개. 첫 52.599초 이후 80표본의 뷰어 작업 집합 202645504–449859584바이트, 핸들 345–354, 스레드 19–25. 첫 표본 이후 CPU 1792.797초 / 벽시계 1767.970초. 전화 내용과 인증 자료, 원본 로그 및 화면은 저장소에 포함하지 않는다.
+- tools/gd13my_field_accel_log.py Workspace/accel10/packed-diag.log 집계. 종료 시점까지 전체 42구간 CE 224537ms, 표시 698개(게스트 초당 3.109), DD 698/698 제출 성공. LCD 각 프레임의 갱신이나 호스트 FPS는 이 수치로 판정하지 않는다. CE 시스템 busy 224536ms, RAM 여유 110071808–115662848바이트. USB 대기 56971ms, TLS 24891ms, AAP 82205ms, 표시 표본 131968ms, DD 복사/송신 25366/14366ms, 영상 ACK 8068ms. 중첩 가능. PCM 송수신 0. 버즈와 차량 A2DP/HFP 동시 청취 성공 근거 없음.
+- 같은 케이블에서 버전 교환 후 916220–924255, 924275–932310 두 차례 USB IN TLS 단계 기한 만료, 각각 usb_auth_end 3 1. usb_accessory_end 1은 버전 협상 성공만 나타낸다. 11ms 뒤 다시 열린 원인이 복합 인터페이스별 attach인지 추가 추적 필요. ADB 인터페이스 콜백부터 시작하는 기존 ARM 조건을 고려해 단순 차단은 보류한다.
+- 이 실행의 decode_calls_ms 0 0은 FF10 경로 계측 누락이다. 후속 tests/ff10_ce.inc에 decoder_step 전후를 h264bsd와 동일한 게스트 타이머로 포함했다. 이전 표본에 소급하지 않는다. 새 출력 루트 Workspace/accel11-ce에 build_ff10.OUT을 지정하고 planar, packed 각각 별도 프로세스에서 compile_test 호출, 동일 OUT에서 tests/verify_ff10.py 12조건 통과. 새 DLL SHA-256 각각 1df37f3383f780f778d98f2e03054f8d646ea42088d29365733b350f652c24b7, d84e278e0466276abdf1b45ea11df0cc89cdaaee2d048dc87c0b715ab18593c7. ARM 대역 시험이며 새 계측값의 실폰 확인은 남아 있다.

@@ -133,7 +133,15 @@ static int ff10_decode(I30Video *video, const I30VideoTarget *target, uint8_t *d
         return 0;
     }
     unsigned planes[8];
-    if (ff10_step(au,size,planes) || planes[0]!=800 || planes[1]!=480) {
+#ifdef I30_FIELD_DIAGNOSTICS
+    uint32_t started = video->diag ? i30_field_decode_start(video->diag) : 0;
+#endif
+    int failed = ff10_step(au,size,planes);
+#ifdef I30_FIELD_DIAGNOSTICS
+    if (video->diag)
+        i30_field_decode_end(video->diag, started);
+#endif
+    if (failed || planes[0]!=800 || planes[1]!=480) {
         /* No decoder switch across unknown reference state. The first
          * complete AU is still available, including any buffered headers. */
         int result = -1;
