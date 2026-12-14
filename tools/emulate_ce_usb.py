@@ -416,6 +416,7 @@ class UsbClient(Machine):
 
 
 class TlsUsbClient(UsbClient):
+    outbound_channels = (0, 1, 3)
     timeout_us = 20_000_000
     instruction_limit = 160_000_000
     heap = 0x50000000
@@ -770,7 +771,7 @@ class TlsUsbClient(UsbClient):
         self.received.extend(self.cpu.mem_read(data, size))
         while len(self.received) >= 6:
             channel, flags, length = struct.unpack_from('>BBH', self.received)
-            assert channel in (0, 1, 3) and flags in (3, 11, 15)
+            assert channel in self.outbound_channels and flags in (3, 11, 15)
             end = length + 4
             if len(self.received) < end:
                 break

@@ -43,15 +43,17 @@ static inline int i30_stock_display_safe(void)
         return 0;
     int allowed = GetLastError() == CE_ERROR_ALREADY_EXISTS &&
                   WaitForSingleObject(event, 0) == CE_WAIT_OBJECT_0;
+    if (allowed) {
+        /* LibSystem resets Safe before LibVideo sets Camera.Active.
+         * Sample the same Safe object again across that transition. */
+        CE_HANDLE camera = CreateEventW(0, 1, 0, I30_STOCK_CAMERA_ACTIVE);
+        allowed = camera && WaitForSingleObject(camera, 0) == 258U &&
+                  WaitForSingleObject(event, 0) == CE_WAIT_OBJECT_0;
+        if (camera)
+            CloseHandle(camera);
+    }
     CloseHandle(event);
-    if (!allowed)
-        return 0;
-    event = CreateEventW(0, 1, 0, I30_STOCK_CAMERA_ACTIVE);
-    if (!event)
-        return 0;
-    uint32_t camera = WaitForSingleObject(event, 0);
-    CloseHandle(event);
-    return camera == 258U; /* WAIT_TIMEOUT: the stock rear-view latch is clear. */
+    return allowed;
 }
 
 static inline int i30_projection_above_map(CE_HANDLE window, CE_HANDLE map)

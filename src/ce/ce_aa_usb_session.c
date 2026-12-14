@@ -45,6 +45,26 @@ static CE_HANDLE new_event(const CE_WCHAR *name)
     return event;
 }
 
+/* The transport can still hold the signaled stop gate after the old menu
+ * has exited. Wait only on the projection worker, never reset that gate or
+ * reuse its phase events. A live owner (including a competing restart) wins. */
+static CE_HANDLE projection_gate(CE_HANDLE cancel)
+{
+    for (unsigned attempt = 0; attempt <= 40; ++attempt) {
+        if (WaitForSingleObject(cancel, 0) != WIN_WAIT_TIMEOUT)
+            return 0;
+        CE_HANDLE gate = CreateEventW(0, 1, 0, I30_AA_GATE);
+        if (!gate || GetLastError() != WIN_ALREADY_EXISTS)
+            return gate;
+        const int draining = WaitForSingleObject(gate, 0) == 0;
+        /* Drop our reference before waiting so the old object can disappear. */
+        if (!CloseHandle(gate) || !draining || attempt == 40 ||
+            WaitForSingleObject(cancel, 25) != WIN_WAIT_TIMEOUT)
+            return 0;
+    }
+    return 0;
+}
+
 static int register_clients(uint32_t *created)
 {
     for (unsigned i = 0; i < sizeof(client_keys) / sizeof(client_keys[0]); ++i) {
@@ -125,7 +145,7 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     const uint32_t wait_ms = automatic ? 1000 : 35000;
     uint32_t created = 0;
     int clean = 1;
-    gate = new_event(I30_AA_GATE);
+    gate = report && cancel ? projection_gate(cancel) : new_event(I30_AA_GATE);
     if (!gate)
         return L"A USB connection test is already running.";
     switching = new_event(I30_AA_SWITCH);

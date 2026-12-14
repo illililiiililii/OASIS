@@ -3,7 +3,7 @@
 #define I30_CE_WAVE_CAPTURE 1
 #include "../src/ce/ce_aa_projection.c"
 
-static int hidden, camera;
+static int hidden, camera, revoke_on_sample, display_revoked;
 #define PROJECTION ((CE_HANDLE)1)
 #define MAP ((CE_HANDLE)2)
 #define CAMERA ((CE_HANDLE)3)
@@ -24,6 +24,11 @@ uint32_t GetLastError(void) { return CE_ERROR_ALREADY_EXISTS; }
 uint32_t WaitForSingleObject(CE_HANDLE handle, uint32_t ms)
 {
     (void)ms;
+    /* LibSystem can revoke permission before the camera latch is set. */
+    if (handle == CAMERA && revoke_on_sample)
+        display_revoked = 1;
+    if (handle == SIGNALED && display_revoked)
+        return 258U;
     return handle == CAMERA && !camera ? 258U : 0U;
 }
 int IsWindowVisible(CE_HANDLE w) { return w == MAP || (w == PROJECTION && !hidden); }
@@ -57,5 +62,12 @@ int exercise(void)
         return 3;
     if (capture_allowed(&video))
         return 4;
+    hidden = 0;
+    revoke_on_sample = 1;
+    if (i30_stock_display_safe())
+        return 5;
+    revoke_on_sample = display_revoked = 0;
+    if (!i30_stock_display_safe())
+        return 6;
     return 0;
 }
