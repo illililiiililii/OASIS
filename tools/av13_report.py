@@ -33,13 +33,20 @@ def report(rows):
                     timeline=[dict(event=r['event'],**delta(r)) for r in data])
         if origin['event']=='on':
             stages=['rx_on','sys','av','check','open','init','signal','overlay','show']
-            result['missing']=[k for k in stages if not any(r['event']==k for r in data)]
+            pending=iter(stages)
+            required=next(pending)
+            for r in data:
+                if r['event']=='lcd':
+                    break
+                if r['event']==required:
+                    required=next(pending,None)
+            result['missing_or_unordered']=required
             frames=[r for r in data if r['event']=='lcd']
             seen=[r['number'] for r in frames]
             result['numbers']=seen
             captured=next((r for r in data if r['event']=='capture'),None)
             result['two_new_samples']=bool(
-                len(set(seen))>=2 and captured and not result['missing'] and
+                rows[0].get('pixels')=='P6' and len(set(seen))>=2 and captured and result['missing_or_unordered'] is None and
                 captured['ticks']<=frames[0]['ticks'] and
                 origin['frames']<frames[0]['frames']<frames[1]['frames'] and
                 frames[1]['rejected']==origin['rejected'] and
@@ -50,7 +57,7 @@ def report(rows):
             for r in data:
                 if r['event']==wanted:
                     wanted=next(expected,None)
-            result['aa_restart_and_changes']=wanted is None
+            result['aa_restart_and_changes']=wanted is None and rows[0].get('pixels')=='P6'
         results.append(result)
     return results
 

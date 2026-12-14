@@ -4,8 +4,7 @@ from pathlib import Path
 import runpy
 import sys
 from time import perf_counter, process_time
-from PIL import Image
-from av9_lcd import camera_number
+from av9_lcd import camera_number, lcd_pixels
 
 MARKS = {
     b'E0 03 95 04': 'rx_on', b'E0 03 95 00': 'rx_off',
@@ -44,7 +43,7 @@ def instrument(base):
                 self.log13('on' if active else 'off')
                 return original(active)
             self.micom.report_rear_view = signal
-            self.log13('observer')
+            self.log13('observer',pixels='P6')
 
         def log13(self,kind,**extra):
             import emulate_gd13my as em
@@ -85,12 +84,12 @@ def instrument(base):
                     or perf_counter()>self.until13):
                 return
             if self.active13 and len(self.frames13)<2:
-                im=Image.frombytes('RGB', self.last_frame_size,self.last_frame)
+                im=lcd_pixels(self.last_frame_size,self.last_frame)
                 index=camera_number(im)
                 if index is not None and index not in self.frames13:
                     self.frames13.add(index)
                     self.log13('lcd',number=index)
-            elif not self.active13 and self.post13 and any(self.last_frame):
+            elif not self.active13 and self.post13 and lcd_pixels(self.last_frame_size,self.last_frame).getbbox():
                 self.post13-=1
                 self.log13('changed')
     return Timing

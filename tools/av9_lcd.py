@@ -36,6 +36,16 @@ def camera_number(image):
     return None
 
 
+def lcd_pixels(size, frame):
+    # GD13MY display.capture_rgb uses the same binary PPM as the Tk viewer.
+    from PIL import Image
+    width, height = size
+    header = f'P6\n{width} {height}\n255\n'.encode('ascii')
+    if size != (800, 480) or len(frame) != len(header)+width*height*3 or not frame.startswith(header):
+        raise ValueError('Unexpected viewer frame encoding')
+    return Image.frombytes('RGB', size, frame[len(header):])
+
+
 def observe_lcd(base):
     class LCD(base):
         observed = ()
@@ -46,10 +56,9 @@ def observe_lcd(base):
             super().publish_frame()
             if self.step!=3 or len(self.observed)>=2 or self.last_frame is previous:
                 return
-            from PIL import Image
             stamp = time()
             self.polls_changed += 1
-            frame = Image.frombytes('RGB',self.last_frame_size,self.last_frame)
+            frame = lcd_pixels(self.last_frame_size,self.last_frame)
             index = camera_number(frame)
             if index is not None and index not in self.observed:
                 self.observed += (index,)
