@@ -1,0 +1,14 @@
+{
+  "mode": "short",
+  "retries": 0,
+  "scan_rgb": [
+    "03fa719739b1b79920111cf08b270aa6595ba56541b8c9fbc8461e383dae3ab9",
+    "03fa719739b1b79920111cf08b270aa6595ba56541b8c9fbc8461e383dae3ab9",
+    "03fa719739b1b79920111cf08b270aa6595ba56541b8c9fbc8461e383dae3ab9"
+  ],
+  "reverse_s": 72.47656440734863,
+  "uart_delta": 0,
+  "irq_delta": 134337,
+  "lcd": [],
+  "two_frames": false
+}
