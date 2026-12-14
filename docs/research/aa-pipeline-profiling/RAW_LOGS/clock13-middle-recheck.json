@@ -1,0 +1,472 @@
+[
+  {
+    "edge": "on",
+    "rate": 16000000,
+    "timeline": [
+      {
+        "event": "on",
+        "host_ms": 0.0,
+        "guest_ms": 0.0,
+        "cpu_ms": 0.0,
+        "bytes_read": 0,
+        "captures": 0
+      },
+      {
+        "event": "rx_on",
+        "host_ms": 1506.11,
+        "guest_ms": 632.14,
+        "cpu_ms": 1656.25,
+        "bytes_read": 8192,
+        "captures": 0
+      },
+      {
+        "event": "sys",
+        "host_ms": 1623.12,
+        "guest_ms": 656.16,
+        "cpu_ms": 1781.25,
+        "bytes_read": 36864,
+        "captures": 0
+      },
+      {
+        "event": "av",
+        "host_ms": 1662.25,
+        "guest_ms": 664.15,
+        "cpu_ms": 1812.5,
+        "bytes_read": 37888,
+        "captures": 0
+      },
+      {
+        "event": "check",
+        "host_ms": 2060.01,
+        "guest_ms": 744.14,
+        "cpu_ms": 2281.25,
+        "bytes_read": 37888,
+        "captures": 0
+      },
+      {
+        "event": "open",
+        "host_ms": 2955.98,
+        "guest_ms": 1368.38,
+        "cpu_ms": 3203.12,
+        "bytes_read": 37888,
+        "captures": 0
+      },
+      {
+        "event": "yield",
+        "host_ms": 3047.25,
+        "guest_ms": 1392.36,
+        "cpu_ms": 3296.88,
+        "bytes_read": 37888,
+        "captures": 0
+      },
+      {
+        "event": "sys",
+        "host_ms": 4895.8,
+        "guest_ms": 2232.6,
+        "cpu_ms": 5109.38,
+        "bytes_read": 891392,
+        "captures": 0
+      },
+      {
+        "event": "init",
+        "host_ms": 6140.21,
+        "guest_ms": 2944.76,
+        "cpu_ms": 6359.38,
+        "bytes_read": 891392,
+        "captures": 0
+      },
+      {
+        "event": "signal",
+        "host_ms": 6169.9,
+        "guest_ms": 2952.76,
+        "cpu_ms": 6390.62,
+        "bytes_read": 891392,
+        "captures": 0
+      },
+      {
+        "event": "overlay",
+        "host_ms": 7642.86,
+        "guest_ms": 3737.0,
+        "cpu_ms": 7781.25,
+        "bytes_read": 891392,
+        "captures": 0
+      },
+      {
+        "event": "show",
+        "host_ms": 7746.3,
+        "guest_ms": 3760.99,
+        "cpu_ms": 7890.62,
+        "bytes_read": 895488,
+        "captures": 0
+      },
+      {
+        "event": "status",
+        "host_ms": 7790.09,
+        "guest_ms": 3769.01,
+        "cpu_ms": 7921.88,
+        "bytes_read": 895488,
+        "captures": 1
+      },
+      {
+        "event": "capture",
+        "host_ms": 7790.46,
+        "guest_ms": 3769.01,
+        "cpu_ms": 7937.5,
+        "bytes_read": 895488,
+        "captures": 1
+      },
+      {
+        "event": "lcd",
+        "host_ms": 8088.32,
+        "guest_ms": 3825.01,
+        "cpu_ms": 8218.75,
+        "bytes_read": 903680,
+        "captures": 3
+      },
+      {
+        "event": "lcd",
+        "host_ms": 8154.12,
+        "guest_ms": 3833.01,
+        "cpu_ms": 8281.25,
+        "bytes_read": 903680,
+        "captures": 4
+      },
+      {
+        "event": "closed",
+        "host_ms": 12258.86,
+        "guest_ms": 5713.53,
+        "cpu_ms": 12781.25,
+        "bytes_read": 911872,
+        "captures": 45
+      }
+    ],
+    "missing_or_unordered": null,
+    "numbers": [
+      2,
+      3
+    ],
+    "two_new_samples": true
+  },
+  {
+    "edge": "off",
+    "rate": 16000000,
+    "timeline": [
+      {
+        "event": "off",
+        "host_ms": 0.0,
+        "guest_ms": 0.0,
+        "cpu_ms": 0.0,
+        "bytes_read": 0,
+        "captures": 0
+      },
+      {
+        "event": "rx_off",
+        "host_ms": 82.46,
+        "guest_ms": 8.0,
+        "cpu_ms": 93.75,
+        "bytes_read": 0,
+        "captures": 1
+      },
+      {
+        "event": "capture",
+        "host_ms": 83.05,
+        "guest_ms": 8.0,
+        "cpu_ms": 93.75,
+        "bytes_read": 0,
+        "captures": 1
+      },
+      {
+        "event": "sys",
+        "host_ms": 123.52,
+        "guest_ms": 15.99,
+        "cpu_ms": 140.62,
+        "bytes_read": 0,
+        "captures": 1
+      },
+      {
+        "event": "resume",
+        "host_ms": 915.55,
+        "guest_ms": 135.99,
+        "cpu_ms": 1078.12,
+        "bytes_read": 512,
+        "captures": 5
+      },
+      {
+        "event": "decode",
+        "host_ms": 3881.56,
+        "guest_ms": 1080.05,
+        "cpu_ms": 3984.38,
+        "bytes_read": 535552,
+        "captures": 5
+      },
+      {
+        "event": "gdi",
+        "host_ms": 4253.78,
+        "guest_ms": 1184.05,
+        "cpu_ms": 4390.62,
+        "bytes_read": 535552,
+        "captures": 5
+      },
+      {
+        "event": "dd",
+        "host_ms": 17068.62,
+        "guest_ms": 8104.92,
+        "cpu_ms": 17609.38,
+        "bytes_read": 613376,
+        "captures": 5
+      },
+      {
+        "event": "changed",
+        "host_ms": 26850.95,
+        "guest_ms": 11625.4,
+        "cpu_ms": 27453.12,
+        "bytes_read": 666624,
+        "captures": 5
+      },
+      {
+        "event": "changed",
+        "host_ms": 26943.66,
+        "guest_ms": 11649.41,
+        "cpu_ms": 27562.5,
+        "bytes_read": 666624,
+        "captures": 5
+      }
+    ],
+    "aa_restart_and_changes": true
+  },
+  {
+    "edge": "on",
+    "rate": 16000000,
+    "timeline": [
+      {
+        "event": "on",
+        "host_ms": 0.0,
+        "guest_ms": 0.0,
+        "cpu_ms": 0.0,
+        "bytes_read": 0,
+        "captures": 0
+      },
+      {
+        "event": "rx_on",
+        "host_ms": 502.23,
+        "guest_ms": 143.98,
+        "cpu_ms": 531.25,
+        "bytes_read": 0,
+        "captures": 0
+      },
+      {
+        "event": "sys",
+        "host_ms": 621.23,
+        "guest_ms": 168.0,
+        "cpu_ms": 640.62,
+        "bytes_read": 20480,
+        "captures": 0
+      },
+      {
+        "event": "av",
+        "host_ms": 649.63,
+        "guest_ms": 175.99,
+        "cpu_ms": 671.88,
+        "bytes_read": 20480,
+        "captures": 0
+      },
+      {
+        "event": "check",
+        "host_ms": 1033.15,
+        "guest_ms": 264.01,
+        "cpu_ms": 1093.75,
+        "bytes_read": 57344,
+        "captures": 0
+      },
+      {
+        "event": "open",
+        "host_ms": 1033.48,
+        "guest_ms": 264.01,
+        "cpu_ms": 1093.75,
+        "bytes_read": 57344,
+        "captures": 0
+      },
+      {
+        "event": "yield",
+        "host_ms": 2703.53,
+        "guest_ms": 1312.23,
+        "cpu_ms": 2812.5,
+        "bytes_read": 944640,
+        "captures": 0
+      },
+      {
+        "event": "sys",
+        "host_ms": 3050.08,
+        "guest_ms": 1408.23,
+        "cpu_ms": 3171.88,
+        "bytes_read": 965120,
+        "captures": 0
+      },
+      {
+        "event": "init",
+        "host_ms": 4938.71,
+        "guest_ms": 2480.44,
+        "cpu_ms": 5062.5,
+        "bytes_read": 965120,
+        "captures": 0
+      },
+      {
+        "event": "signal",
+        "host_ms": 4970.51,
+        "guest_ms": 2488.43,
+        "cpu_ms": 5093.75,
+        "bytes_read": 965120,
+        "captures": 0
+      },
+      {
+        "event": "overlay",
+        "host_ms": 5593.48,
+        "guest_ms": 2640.44,
+        "cpu_ms": 5703.12,
+        "bytes_read": 965120,
+        "captures": 0
+      },
+      {
+        "event": "show",
+        "host_ms": 5693.61,
+        "guest_ms": 2664.46,
+        "cpu_ms": 5796.88,
+        "bytes_read": 965120,
+        "captures": 0
+      },
+      {
+        "event": "status",
+        "host_ms": 5740.93,
+        "guest_ms": 2672.45,
+        "cpu_ms": 5843.75,
+        "bytes_read": 965120,
+        "captures": 1
+      },
+      {
+        "event": "capture",
+        "host_ms": 5741.3,
+        "guest_ms": 2672.45,
+        "cpu_ms": 5843.75,
+        "bytes_read": 965120,
+        "captures": 1
+      },
+      {
+        "event": "lcd",
+        "host_ms": 5919.27,
+        "guest_ms": 2704.44,
+        "cpu_ms": 6015.62,
+        "bytes_read": 965120,
+        "captures": 2
+      },
+      {
+        "event": "lcd",
+        "host_ms": 5961.48,
+        "guest_ms": 2728.45,
+        "cpu_ms": 6062.5,
+        "bytes_read": 965120,
+        "captures": 3
+      }
+    ],
+    "missing_or_unordered": null,
+    "numbers": [
+      1,
+      2
+    ],
+    "two_new_samples": true
+  },
+  {
+    "edge": "off",
+    "rate": 16000000,
+    "timeline": [
+      {
+        "event": "off",
+        "host_ms": 0.0,
+        "guest_ms": 0.0,
+        "cpu_ms": 0.0,
+        "bytes_read": 0,
+        "captures": 0
+      },
+      {
+        "event": "capture",
+        "host_ms": 120.98,
+        "guest_ms": 32.01,
+        "cpu_ms": 140.62,
+        "bytes_read": 0,
+        "captures": 1
+      },
+      {
+        "event": "rx_off",
+        "host_ms": 1241.8,
+        "guest_ms": 368.16,
+        "cpu_ms": 1375.0,
+        "bytes_read": 0,
+        "captures": 12
+      },
+      {
+        "event": "closed",
+        "host_ms": 1556.22,
+        "guest_ms": 432.16,
+        "cpu_ms": 1718.75,
+        "bytes_read": 4096,
+        "captures": 15
+      },
+      {
+        "event": "sys",
+        "host_ms": 1693.35,
+        "guest_ms": 456.15,
+        "cpu_ms": 1859.38,
+        "bytes_read": 4096,
+        "captures": 17
+      },
+      {
+        "event": "resume",
+        "host_ms": 2392.49,
+        "guest_ms": 592.16,
+        "cpu_ms": 2671.88,
+        "bytes_read": 4096,
+        "captures": 20
+      },
+      {
+        "event": "decode",
+        "host_ms": 5898.02,
+        "guest_ms": 1776.21,
+        "cpu_ms": 6156.25,
+        "bytes_read": 539136,
+        "captures": 20
+      },
+      {
+        "event": "gdi",
+        "host_ms": 6228.33,
+        "guest_ms": 1880.22,
+        "cpu_ms": 6484.38,
+        "bytes_read": 539136,
+        "captures": 20
+      },
+      {
+        "event": "dd",
+        "host_ms": 9219.84,
+        "guest_ms": 3528.56,
+        "cpu_ms": 9421.88,
+        "bytes_read": 571904,
+        "captures": 20
+      },
+      {
+        "event": "changed",
+        "host_ms": 10650.77,
+        "guest_ms": 4200.62,
+        "cpu_ms": 10843.75,
+        "bytes_read": 625152,
+        "captures": 20
+      },
+      {
+        "event": "changed",
+        "host_ms": 10709.76,
+        "guest_ms": 4216.64,
+        "cpu_ms": 10906.25,
+        "bytes_read": 625152,
+        "captures": 20
+      }
+    ],
+    "aa_restart_and_changes": true
+  }
+]

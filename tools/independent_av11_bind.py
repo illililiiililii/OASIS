@@ -14,11 +14,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--astra-repo',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--commit',default='8058727',help='Pinned git revision to test')
     args=p.parse_args()
     sys.path.insert(0,str(args.astra_repo/'tools'))
-    code=subprocess.check_output(['git','-C',str(args.astra_repo),'show','8058727:tools/av11_bind.py'])
+    code=subprocess.check_output(['git','-C',str(args.astra_repo),'show',args.commit+':tools/av11_bind.py'])
     mod=types.ModuleType('av11_bind_pinned')
-    exec(compile(code,'8058727:tools/av11_bind.py','exec'),mod.__dict__)
+    exec(compile(code,args.commit+':tools/av11_bind.py','exec'),mod.__dict__)
     cases=[]
     with TemporaryDirectory() as temp:
         root=Path(temp).resolve()

@@ -1,5 +1,7 @@
 # 계측 현황과 설계
 
+609b07f 병합 후 CE 격리 빌드에는 기존 버퍼 추적 외에 동기 경로의 메시지별 디코드·DD 복사·DD 전달 누적 카운터 차이를 추가했다. 수정은 `tools/terra14_trace_build.py`가 만드는 임시 소스에만 적용된다. `tools/terra14_trace_summary.py`는 이를 기존 조립·push·ACK 경계와 함께 CSV로 바꾸며 첫 메시지 ID 1–3이 조립만 된 경우 이를 강제로 영상 프레임으로 취급하지 않는다. 첫 실행은 처리·ACK 39쌍, 추적 유실 0이며 [원본](RAW_LOGS/terra14trace1-field.log)과 [메시지별 표](RAW_LOGS/terra14trace1-messages.csv)가 있다. 활성·비활성 각 3회 비교는 [WinCE 결과](WINCE_609.md)를 참조한다. 이 번호는 USB 최초 전송이나 실제 LCD scanout과 직접 공유하는 ID가 아니며, 100ms LCD 표본 관측은 별도다.
+
 현재 코드의 `I30_FIELD_ACCEL_DETAIL`은 `src/ce/ce_aa_field_diag.h`에 집계형 USB 횟수·바이트·대기, TLS, 복사 바이트/시간, 메시지 수신, ACK 전송, BGRA, GDI, DirectDraw 전달, VID 초기화/완료/실패 카운터를 둔다. `GetTickCount`는 게스트 시간이다. `tools/measure_ce_pipeline.py`는 함수 진입·복귀와 `perf_counter_ns`로 Unicorn 호스트 경과를 따로 수집하며 중첩 단계 시간을 제외한다. `analyze.py`는 그 원시 JSON의 실행별 평균·중앙값·nearest-rank P95·최댓값과 단계별 평균을 CSV로 변환한다.
 
 `--pipeline-trace --field-accel-detail` 격리 빌드는 1,024개 고정 메모리 이벤트를 종료 후 기록한다. `ce_aa_tls.c`는 인증된 영상 채널 메시지별 첫 헤더 처리 뒤와 조립 완료를 번호와 함께 기록한다. `ce_aa_projection.c`는 처리와 ACK 전후를 기록하며 단일 슬롯 작업자의 시각은 완료 이벤트로 소유자에게 넘긴다. `ce_dsp_video.c`는 VID 초기화, 동기 DECODE 및 폴백 전체의 전후 시각을 기록한다. 작업자는 로그를 직접 쓰지 않는다. 진단 파일 옵션이 없거나 할당에 실패하면 추적은 꺼진다. 로그의 앞 시간은 종료 후 기록 시각이고 마지막 숫자가 캡처된 게스트 tick이다. overflow 수와 allocation failure를 별도로 기록한다. 32비트 시각 차이는 모듈로 계산하며 반 범위 이상은 거절한다. 번호는 접근단위에 대응하는 영상 메시지 식별자이며 모든 메시지가 표시 프레임이라는 뜻이 아니다. 로그 회전 또는 비정상 종료는 누락을 일으킬 수 있다.

@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## Terra 609b07f 독립 WinCE 연구 · 실기 HOLD
+
+[Astra 후속 인계](research/aa-pipeline-profiling/HANDOFF_609B07F.md), [WinCE 15회 비교](research/aa-pipeline-profiling/WINCE_609.md), [DSP 실패 및 폴백](research/aa-pipeline-profiling/DSP_609.md), [USB 대기 후방](research/aa-pipeline-profiling/P0_USB_IDLE_609.md), [저장장치 검사 재검증](research/fat-storage-validation/RECHECK_609.md). 가상 WinCE와 실기 결과를 구별한다. 커널·설치기·복구·후방 아키텍처는 변경하지 않았다.
+
 ## 2026-12-15 · Astra 13 · 8058727 이후 · 실기 HOLD
 
 - P0 부분 완료 [후방 계측](research/gd13my-hardware-acceleration/clock13.md)과 [카메라 ARM](research/gd13my-hardware-acceleration/cam13.md). 실폰 FF10 첫 LCD 8.340/10.490초, USB 가상 시계 16에서 8.088/5.919초. 후진 4회 모두 FF10 종료 전 표시. 디코딩 전 USB 대기에서도 9.477초. CAM 초기화 구간에 카드 읽기 증가가 0인 지연도 있다. 이전 14–15초 로그만으로 대기 원인을 하나로 정할 수 없다. 실기 응답, 반복 터치, DMB·미디어 교착, 오류 동시 발생은 미해결이다. 순정 지연·경고와 화면 소유권 검사를 유지한다.

@@ -1,0 +1,101 @@
+{
+  "scope": "existing Astra virtual WinCE, USB waiting, host samples; not physical head unit",
+  "events_sha256": "68a32a982c11debef6fd89db6f424680237b2d7f38fd0783d79c50f92bc1d839",
+  "samples_sha256": "1ee2d60ea85c071d9c1681afec70077a9d3410309114fd26eab7ea8eb48ac278",
+  "virtual_units_per_second": 64000000,
+  "first_screenshot_host_ms": 9476.764,
+  "first_screenshot_frame": 1,
+  "timeline": [
+    {
+      "event": "rx_on",
+      "host_ms": 54.075,
+      "guest_ms": 2.045,
+      "cpu_ms": 46.875,
+      "read_bytes": 0
+    },
+    {
+      "event": "sys",
+      "host_ms": 171.363,
+      "guest_ms": 8.179,
+      "cpu_ms": 171.875,
+      "read_bytes": 0
+    },
+    {
+      "event": "av",
+      "host_ms": 171.979,
+      "guest_ms": 8.179,
+      "cpu_ms": 171.875,
+      "read_bytes": 0
+    },
+    {
+      "event": "check",
+      "host_ms": 416.43,
+      "guest_ms": 20.477,
+      "cpu_ms": 421.875,
+      "read_bytes": 0
+    },
+    {
+      "event": "open",
+      "host_ms": 416.751,
+      "guest_ms": 20.477,
+      "cpu_ms": 421.875,
+      "read_bytes": 0
+    },
+    {
+      "event": "sys",
+      "host_ms": 1005.894,
+      "guest_ms": 71.686,
+      "cpu_ms": 1015.625,
+      "read_bytes": 840192
+    },
+    {
+      "event": "init",
+      "host_ms": 8412.17,
+      "guest_ms": 583.679,
+      "cpu_ms": 8609.375,
+      "read_bytes": 840192
+    },
+    {
+      "event": "signal",
+      "host_ms": 8515.436,
+      "guest_ms": 589.813,
+      "cpu_ms": 8718.75,
+      "read_bytes": 840192
+    },
+    {
+      "event": "overlay",
+      "host_ms": 9057.774,
+      "guest_ms": 624.634,
+      "cpu_ms": 9281.25,
+      "read_bytes": 840192
+    },
+    {
+      "event": "show",
+      "host_ms": 9247.67,
+      "guest_ms": 636.932,
+      "cpu_ms": 9500.0,
+      "read_bytes": 840192
+    },
+    {
+      "event": "lcd",
+      "host_ms": 9357.767,
+      "guest_ms": 643.066,
+      "cpu_ms": 9609.375,
+      "read_bytes": 840192
+    },
+    {
+      "event": "capture",
+      "host_ms": 9359.165,
+      "guest_ms": 643.066,
+      "cpu_ms": 9609.375,
+      "read_bytes": 840192
+    },
+    {
+      "event": "lcd",
+      "host_ms": 9469.779,
+      "guest_ms": 649.231,
+      "cpu_ms": 9734.375,
+      "read_bytes": 840192
+    }
+  ]
+}

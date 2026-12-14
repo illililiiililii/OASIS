@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## Terra 609b07f 독립 WinCE 연구 · 실기 HOLD
+
+가상폰 동일 입력으로 5개 경로 각 3회와 ACK·LCD 및 DSP 세부 계측을 완료했다. GDI `StretchDIBits` 및 DSP INIT 실패 후 소프트웨어 폴백을 관측했으나 실기 시간과 10–20초 원인은 미확정이다. [인계](research/aa-pipeline-profiling/HANDOFF_609B07F.md).
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)

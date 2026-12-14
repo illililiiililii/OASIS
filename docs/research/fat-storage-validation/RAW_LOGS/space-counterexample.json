@@ -1,0 +1,37 @@
+{
+  "extents": [
+    5,
+    5,
+    5,
+    5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "files": [
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "screening": {
+    "free": 30,
+    "runs": 14,
+    "largest": 5,
+    "reserve": 0,
+    "charged": 27,
+    "data_and_directory_room": true,
+    "largest_member": 4,
+    "guaranteed_run_floor": 5,
+    "reject": false
+  },
+  "every_file_contiguous_feasible": false
+}

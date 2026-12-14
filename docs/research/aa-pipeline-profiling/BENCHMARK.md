@@ -1,5 +1,9 @@
 # 출력 모드 비교 현황
 
+## 609b07f 후속 WinCE 실행
+
+아래 최초 현황 이후, 가상폰 동일 36 입력으로 h264bsd GDI·h264bsd DD·정수 FFmpeg I420 DD·정수 FFmpeg UYVY DD·DSP 요청 후 폴백을 각 3회 실행했다. [조건·시간 분해](WINCE_609.md), [통합 수치](RAW_LOGS/terra14-all-modes-v2.csv), [DSP 초기화](DSP_609.md). 게스트 출력·유실 카운터와 세션 ACK를 별도 열로 기록한다. 실제 패널 FPS, 중복 표시 수, 실기 CPU·RAM, 일부 타임아웃 원인과 실 DSP 연산은 미측정이다. 최초 현황의 '모두 미측정'은 이 새로운 에뮬레이터 결과에는 적용하지 않는다.
+
 동일 입력 모드별 3회 반복, LCD 표시 FPS·지연 분포·CPU·RAM·ACK·중복·드롭·타임아웃·폴백 비교는 완료되지 않았다. GDI, DirectDraw, NEON, VID1, DSP 모두 해당 지표는 미측정이다. NEON은 변환 옵션이고 VID1은 장치 경로여서 출력 백엔드와 디코더 선택을 별도로 기록해야 한다. 가상 VID1/DirectDraw 구현이 실제 DSP 연산을 뜻하지 않는다. 기존 원시 fixture 결과와 P95 계산은 `RAW_LOGS/repeat-summary.csv`; 이는 모의 GDI 경로에서의 ACK 지연으로 화면 FPS가 아니다.
 
 USB 없는 로컬 디코드와 화면 없는 디코드, YUV 직접 출력, USB+TLS 단독, 실제 DSP 초기화/완료는 동일 조건의 새로운 비교가 없다. [기존 구간 분리](../gd13my-hardware-acceleration/trials.md)와 [RC5 보고서](../../testing/GD13MY_RC5_GATE.md)의 수치를 대신 사용할 수 있는 범위만 BASELINE에 적었다. 실기 연산, 실제 표시 및 단일 WinCE 환경에서의 구간별 계측은 별도로 필요하다.

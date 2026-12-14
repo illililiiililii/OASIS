@@ -1,5 +1,7 @@
 # Astra 인계
 
+609b07f 기반 실제 WinCE 가상폰 15회 및 상세 진단 후속은 [Astra 지시서](HANDOFF_609B07F.md), [WinCE 비교](WINCE_609.md), [DSP](DSP_609.md), [USB 대기 후방](P0_USB_IDLE_609.md)에 있다. 실기 설치 HOLD를 유지한다.
+
 8058727의 후방 화면 잔여 지연은 [독립 재분석](REAR_8058727_INDEPENDENT.md)에 기록했다. 첫 화면 관찰 구간은 재현됐지만 UART 파일 가시성으로는 실제 표시권 반환이나 USB·TLS·디코더 비용을 분리할 수 없다. 정수 및 연구용 제한 NEON의 격리 변환 실험은 [별도 보고서](../arm-integer-optimization/README.md)에 있다.
 
 `fc13ee7`에서 별도 연구 worktree를 만들고 기존 자료 및 소스 경로를 확인했다. ACK는 작업 완료 후 전송되고, 모의 ARM 시험에서 디코드가 계측 구간 중 가장 컸다. 실제 10~20초 원인은 미확정이다. [ACK](ACK_ANALYSIS.md), [병목](BOTTLENECKS.md), [기준](BASELINE.md)을 먼저 확인한다.

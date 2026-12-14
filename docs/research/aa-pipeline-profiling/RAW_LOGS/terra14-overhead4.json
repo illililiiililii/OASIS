@@ -1,0 +1,2628 @@
+{
+  "scope": "WinCE emulator, virtual USB phone and synthetic rear camera; no physical DSP",
+  "source_hashes_sha256": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+  "runs": [
+    {
+      "run": "terra14control1",
+      "summary": {
+        "mode": "planar",
+        "inputs": 39,
+        "prefix_decode_calls": 36,
+        "initial_36_ms": {
+          "decode": 198.31,
+          "copy": 27.47,
+          "send": 182.17,
+          "ack": 13.17
+        },
+        "stream_host_s": 52.947,
+        "stream_host_cpu_s": 51.484,
+        "stream_guest_s": 24.907135009765625,
+        "ack_per_host_s": 0.737,
+        "touch_wall_ms": 99.154,
+        "focus": {
+          "wall_ms": 113.222,
+          "guest_ms": 33.844
+        },
+        "dd_pass": 38,
+        "dd_attempt": 39,
+        "intervals": 6,
+        "calls": 39,
+        "min_guest_free": 108122112,
+        "system_busy_pct": 100.0,
+        "snapshot_number": 65,
+        "black_probe_acks": [
+          36,
+          37
+        ],
+        "visible_at_ack": 38,
+        "trace_numbers": [
+          2,
+          4
+        ],
+        "gdi_fallback_seen": true,
+        "payload_bytes_per_dd": 576000,
+        "per_input_guest_ms": {
+          "decode": 200.26,
+          "usb_wait": 135.05,
+          "tls": 11.31,
+          "aap": 181.28,
+          "copy": 27.46,
+          "send": 193.87,
+          "ack": 13.18
+        },
+        "pcm_queued": 0,
+        "two_rear_samples": true,
+        "rear_lcd": [
+          {
+            "event": "lcd",
+            "host_ms": 3750.21,
+            "guest_ms": 1136.02,
+            "cpu_ms": 3640.62,
+            "bytes_read": 1038848,
+            "captures": 3
+          },
+          {
+            "event": "lcd",
+            "host_ms": 3901.58,
+            "guest_ms": 1176.03,
+            "cpu_ms": 3796.88,
+            "bytes_read": 1038848,
+            "captures": 5
+          }
+        ],
+        "focus_return_ms": 224.03,
+        "projection_return_ms": 2232.361,
+        "matched_packet_times": [
+          [
+            3301.376,
+            33595
+          ],
+          [
+            933.901,
+            17009
+          ],
+          [
+            1001.755,
+            15738
+          ],
+          [
+            777.254,
+            15155
+          ],
+          [
+            775.716,
+            15067
+          ],
+          [
+            788.694,
+            15245
+          ],
+          [
+            768.58,
+            15059
+          ],
+          [
+            764.115,
+            14952
+          ],
+          [
+            768.091,
+            14985
+          ],
+          [
+            819.985,
+            15172
+          ],
+          [
+            765.525,
+            15064
+          ],
+          [
+            816.462,
+            15140
+          ],
+          [
+            719.984,
+            14426
+          ],
+          [
+            826.042,
+            14882
+          ],
+          [
+            854.687,
+            15016
+          ],
+          [
+            962.947,
+            15323
+          ],
+          [
+            784.565,
+            14972
+          ],
+          [
+            746.043,
+            14857
+          ],
+          [
+            751.717,
+            14976
+          ],
+          [
+            747.322,
+            15186
+          ],
+          [
+            778.731,
+            15115
+          ],
+          [
+            773.246,
+            15261
+          ],
+          [
+            740.556,
+            15126
+          ],
+          [
+            757.682,
+            15012
+          ],
+          [
+            693.155,
+            14322
+          ],
+          [
+            777.857,
+            15302
+          ],
+          [
+            849.463,
+            14930
+          ],
+          [
+            739.285,
+            15265
+          ],
+          [
+            769.912,
+            14886
+          ],
+          [
+            766.302,
+            15078
+          ],
+          [
+            934.216,
+            15445
+          ],
+          [
+            756.908,
+            15348
+          ],
+          [
+            740.151,
+            14964
+          ],
+          [
+            702.931,
+            14840
+          ],
+          [
+            736.737,
+            14982
+          ],
+          [
+            762.437,
+            15115
+          ]
+        ]
+      },
+      "ack_host_ms": {
+        "n": 36,
+        "mean": 859.8425,
+        "median": 769.2460000000001,
+        "p95": 1001.755,
+        "maximum": 3301.376
+      },
+      "ack_guest_ms": {
+        "n": 36,
+        "mean": 477.0999484592014,
+        "median": 459.9761962890625,
+        "p95": 519.073486328125,
+        "maximum": 1025.238037109375
+      },
+      "packets": [
+        {
+          "index": 0,
+          "sha256": "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+          "host_ack_ms": 3301.376,
+          "guest_ticks": 33595
+        },
+        {
+          "index": 1,
+          "sha256": "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+          "host_ack_ms": 933.901,
+          "guest_ticks": 17009
+        },
+        {
+          "index": 2,
+          "sha256": "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+          "host_ack_ms": 1001.755,
+          "guest_ticks": 15738
+        },
+        {
+          "index": 3,
+          "sha256": "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+          "host_ack_ms": 777.254,
+          "guest_ticks": 15155
+        },
+        {
+          "index": 4,
+          "sha256": "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+          "host_ack_ms": 775.716,
+          "guest_ticks": 15067
+        },
+        {
+          "index": 5,
+          "sha256": "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+          "host_ack_ms": 788.694,
+          "guest_ticks": 15245
+        },
+        {
+          "index": 6,
+          "sha256": "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+          "host_ack_ms": 768.58,
+          "guest_ticks": 15059
+        },
+        {
+          "index": 7,
+          "sha256": "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+          "host_ack_ms": 764.115,
+          "guest_ticks": 14952
+        },
+        {
+          "index": 8,
+          "sha256": "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+          "host_ack_ms": 768.091,
+          "guest_ticks": 14985
+        },
+        {
+          "index": 9,
+          "sha256": "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+          "host_ack_ms": 819.985,
+          "guest_ticks": 15172
+        },
+        {
+          "index": 10,
+          "sha256": "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+          "host_ack_ms": 765.525,
+          "guest_ticks": 15064
+        },
+        {
+          "index": 11,
+          "sha256": "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+          "host_ack_ms": 816.462,
+          "guest_ticks": 15140
+        },
+        {
+          "index": 12,
+          "sha256": "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+          "host_ack_ms": 719.984,
+          "guest_ticks": 14426
+        },
+        {
+          "index": 13,
+          "sha256": "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+          "host_ack_ms": 826.042,
+          "guest_ticks": 14882
+        },
+        {
+          "index": 14,
+          "sha256": "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+          "host_ack_ms": 854.687,
+          "guest_ticks": 15016
+        },
+        {
+          "index": 15,
+          "sha256": "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+          "host_ack_ms": 962.947,
+          "guest_ticks": 15323
+        },
+        {
+          "index": 16,
+          "sha256": "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+          "host_ack_ms": 784.565,
+          "guest_ticks": 14972
+        },
+        {
+          "index": 17,
+          "sha256": "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+          "host_ack_ms": 746.043,
+          "guest_ticks": 14857
+        },
+        {
+          "index": 18,
+          "sha256": "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+          "host_ack_ms": 751.717,
+          "guest_ticks": 14976
+        },
+        {
+          "index": 19,
+          "sha256": "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+          "host_ack_ms": 747.322,
+          "guest_ticks": 15186
+        },
+        {
+          "index": 20,
+          "sha256": "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+          "host_ack_ms": 778.731,
+          "guest_ticks": 15115
+        },
+        {
+          "index": 21,
+          "sha256": "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+          "host_ack_ms": 773.246,
+          "guest_ticks": 15261
+        },
+        {
+          "index": 22,
+          "sha256": "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+          "host_ack_ms": 740.556,
+          "guest_ticks": 15126
+        },
+        {
+          "index": 23,
+          "sha256": "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+          "host_ack_ms": 757.682,
+          "guest_ticks": 15012
+        },
+        {
+          "index": 24,
+          "sha256": "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+          "host_ack_ms": 693.155,
+          "guest_ticks": 14322
+        },
+        {
+          "index": 25,
+          "sha256": "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+          "host_ack_ms": 777.857,
+          "guest_ticks": 15302
+        },
+        {
+          "index": 26,
+          "sha256": "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+          "host_ack_ms": 849.463,
+          "guest_ticks": 14930
+        },
+        {
+          "index": 27,
+          "sha256": "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+          "host_ack_ms": 739.285,
+          "guest_ticks": 15265
+        },
+        {
+          "index": 28,
+          "sha256": "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+          "host_ack_ms": 769.912,
+          "guest_ticks": 14886
+        },
+        {
+          "index": 29,
+          "sha256": "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+          "host_ack_ms": 766.302,
+          "guest_ticks": 15078
+        },
+        {
+          "index": 30,
+          "sha256": "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+          "host_ack_ms": 934.216,
+          "guest_ticks": 15445
+        },
+        {
+          "index": 31,
+          "sha256": "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+          "host_ack_ms": 756.908,
+          "guest_ticks": 15348
+        },
+        {
+          "index": 32,
+          "sha256": "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+          "host_ack_ms": 740.151,
+          "guest_ticks": 14964
+        },
+        {
+          "index": 33,
+          "sha256": "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+          "host_ack_ms": 702.931,
+          "guest_ticks": 14840
+        },
+        {
+          "index": 34,
+          "sha256": "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+          "host_ack_ms": 736.737,
+          "guest_ticks": 14982
+        },
+        {
+          "index": 35,
+          "sha256": "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd",
+          "host_ack_ms": 762.437,
+          "guest_ticks": 15115
+        }
+      ],
+      "rear": [
+        {
+          "edge": "on",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "on",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_on",
+              "host_ms": 66.92,
+              "guest_ms": 8.0,
+              "cpu_ms": 46.88,
+              "bytes_read": 16384,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 379.62,
+              "guest_ms": 95.98,
+              "cpu_ms": 343.75,
+              "bytes_read": 62464,
+              "captures": 0
+            },
+            {
+              "event": "av",
+              "host_ms": 380.76,
+              "guest_ms": 95.98,
+              "cpu_ms": 343.75,
+              "bytes_read": 62464,
+              "captures": 0
+            },
+            {
+              "event": "yield",
+              "host_ms": 505.82,
+              "guest_ms": 127.99,
+              "cpu_ms": 468.75,
+              "bytes_read": 78848,
+              "captures": 0
+            },
+            {
+              "event": "check",
+              "host_ms": 782.54,
+              "guest_ms": 208.01,
+              "cpu_ms": 750.0,
+              "bytes_read": 115712,
+              "captures": 0
+            },
+            {
+              "event": "open",
+              "host_ms": 808.28,
+              "guest_ms": 216.0,
+              "cpu_ms": 781.25,
+              "bytes_read": 115712,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 1866.46,
+              "guest_ms": 568.02,
+              "cpu_ms": 1812.5,
+              "bytes_read": 1022464,
+              "captures": 0
+            },
+            {
+              "event": "init",
+              "host_ms": 2747.84,
+              "guest_ms": 840.03,
+              "cpu_ms": 2687.5,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "signal",
+              "host_ms": 2772.75,
+              "guest_ms": 848.02,
+              "cpu_ms": 2703.12,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "overlay",
+              "host_ms": 3337.15,
+              "guest_ms": 1024.02,
+              "cpu_ms": 3234.38,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "show",
+              "host_ms": 3432.17,
+              "guest_ms": 1048.03,
+              "cpu_ms": 3343.75,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "status",
+              "host_ms": 3487.06,
+              "guest_ms": 1064.03,
+              "cpu_ms": 3390.62,
+              "bytes_read": 1038848,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 3487.38,
+              "guest_ms": 1064.03,
+              "cpu_ms": 3390.62,
+              "bytes_read": 1038848,
+              "captures": 1
+            },
+            {
+              "event": "lcd",
+              "host_ms": 3750.21,
+              "guest_ms": 1136.02,
+              "cpu_ms": 3640.62,
+              "bytes_read": 1038848,
+              "captures": 3
+            },
+            {
+              "event": "lcd",
+              "host_ms": 3901.58,
+              "guest_ms": 1176.03,
+              "cpu_ms": 3796.88,
+              "bytes_read": 1038848,
+              "captures": 5
+            }
+          ],
+          "missing_or_unordered": null,
+          "numbers": [
+            2,
+            4
+          ],
+          "two_new_samples": true
+        },
+        {
+          "edge": "off",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "off",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_off",
+              "host_ms": 26.96,
+              "guest_ms": 8.03,
+              "cpu_ms": 31.25,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 27.26,
+              "guest_ms": 8.03,
+              "cpu_ms": 31.25,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "sys",
+              "host_ms": 74.78,
+              "guest_ms": 24.02,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "resume",
+              "host_ms": 719.54,
+              "guest_ms": 208.04,
+              "cpu_ms": 687.5,
+              "bytes_read": 16896,
+              "captures": 5
+            },
+            {
+              "event": "gdi",
+              "host_ms": 1214.18,
+              "guest_ms": 520.14,
+              "cpu_ms": 1156.25,
+              "bytes_read": 16896,
+              "captures": 5
+            },
+            {
+              "event": "closed",
+              "host_ms": 6264.64,
+              "guest_ms": 2976.53,
+              "cpu_ms": 6078.12,
+              "bytes_read": 49664,
+              "captures": 5
+            }
+          ],
+          "aa_restart_and_changes": false
+        }
+      ]
+    },
+    {
+      "run": "terra14trace1",
+      "summary": {
+        "mode": "planar",
+        "inputs": 39,
+        "prefix_decode_calls": 36,
+        "initial_36_ms": {
+          "decode": 198.31,
+          "copy": 27.36,
+          "send": 182.33,
+          "ack": 13.03
+        },
+        "stream_host_s": 54.431,
+        "stream_host_cpu_s": 53.125,
+        "stream_guest_s": 24.963470458984375,
+        "ack_per_host_s": 0.717,
+        "touch_wall_ms": 102.375,
+        "focus": {
+          "wall_ms": 112.643,
+          "guest_ms": 34.088
+        },
+        "dd_pass": 38,
+        "dd_attempt": 39,
+        "intervals": 6,
+        "calls": 39,
+        "min_guest_free": 108195840,
+        "system_busy_pct": 100.0,
+        "snapshot_number": 69,
+        "black_probe_acks": [
+          36,
+          37
+        ],
+        "visible_at_ack": 38,
+        "trace_numbers": [
+          2,
+          4
+        ],
+        "gdi_fallback_seen": true,
+        "payload_bytes_per_dd": 576000,
+        "per_input_guest_ms": {
+          "decode": 200.26,
+          "usb_wait": 130.82,
+          "tls": 11.08,
+          "aap": 180.28,
+          "copy": 27.38,
+          "send": 197.38,
+          "ack": 13.03
+        },
+        "pcm_queued": 0,
+        "two_rear_samples": true,
+        "rear_lcd": [
+          {
+            "event": "lcd",
+            "host_ms": 3783.05,
+            "guest_ms": 1096.04,
+            "cpu_ms": 3640.62,
+            "bytes_read": 1010176,
+            "captures": 3
+          },
+          {
+            "event": "lcd",
+            "host_ms": 3936.13,
+            "guest_ms": 1136.02,
+            "cpu_ms": 3796.88,
+            "bytes_read": 1010176,
+            "captures": 5
+          }
+        ],
+        "focus_return_ms": 184.021,
+        "projection_return_ms": 2336.304,
+        "matched_packet_times": [
+          [
+            2804.465,
+            33897
+          ],
+          [
+            955.506,
+            17316
+          ],
+          [
+            993.966,
+            15871
+          ],
+          [
+            781.043,
+            15190
+          ],
+          [
+            731.341,
+            15056
+          ],
+          [
+            1042.307,
+            15267
+          ],
+          [
+            759.872,
+            15138
+          ],
+          [
+            710.777,
+            15034
+          ],
+          [
+            729.776,
+            15035
+          ],
+          [
+            704.242,
+            15117
+          ],
+          [
+            721.34,
+            15030
+          ],
+          [
+            711.3,
+            15107
+          ],
+          [
+            700.365,
+            14434
+          ],
+          [
+            718.917,
+            14944
+          ],
+          [
+            740.073,
+            15088
+          ],
+          [
+            879.728,
+            15386
+          ],
+          [
+            749.452,
+            14961
+          ],
+          [
+            708.555,
+            14866
+          ],
+          [
+            710.95,
+            15020
+          ],
+          [
+            710.375,
+            15268
+          ],
+          [
+            736.884,
+            14879
+          ],
+          [
+            741.617,
+            15311
+          ],
+          [
+            734.061,
+            15127
+          ],
+          [
+            723.277,
+            15064
+          ],
+          [
+            673.672,
+            14378
+          ],
+          [
+            755.727,
+            15331
+          ],
+          [
+            1018.883,
+            14961
+          ],
+          [
+            769.303,
+            15020
+          ],
+          [
+            822.226,
+            14888
+          ],
+          [
+            1160.525,
+            15055
+          ],
+          [
+            1187.451,
+            15426
+          ],
+          [
+            754.059,
+            15331
+          ],
+          [
+            1188.435,
+            14973
+          ],
+          [
+            808.288,
+            14898
+          ],
+          [
+            762.451,
+            15043
+          ],
+          [
+            746.307,
+            15174
+          ]
+        ]
+      },
+      "ack_host_ms": {
+        "n": 36,
+        "mean": 865.2087777777778,
+        "median": 747.8795,
+        "p95": 1188.435,
+        "maximum": 2804.465
+      },
+      "ack_guest_ms": {
+        "n": 36,
+        "mean": 478.01038953993054,
+        "median": 459.5947265625,
+        "p95": 528.4423828125,
+        "maximum": 1034.454345703125
+      },
+      "packets": [
+        {
+          "index": 0,
+          "sha256": "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+          "host_ack_ms": 2804.465,
+          "guest_ticks": 33897
+        },
+        {
+          "index": 1,
+          "sha256": "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+          "host_ack_ms": 955.506,
+          "guest_ticks": 17316
+        },
+        {
+          "index": 2,
+          "sha256": "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+          "host_ack_ms": 993.966,
+          "guest_ticks": 15871
+        },
+        {
+          "index": 3,
+          "sha256": "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+          "host_ack_ms": 781.043,
+          "guest_ticks": 15190
+        },
+        {
+          "index": 4,
+          "sha256": "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+          "host_ack_ms": 731.341,
+          "guest_ticks": 15056
+        },
+        {
+          "index": 5,
+          "sha256": "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+          "host_ack_ms": 1042.307,
+          "guest_ticks": 15267
+        },
+        {
+          "index": 6,
+          "sha256": "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+          "host_ack_ms": 759.872,
+          "guest_ticks": 15138
+        },
+        {
+          "index": 7,
+          "sha256": "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+          "host_ack_ms": 710.777,
+          "guest_ticks": 15034
+        },
+        {
+          "index": 8,
+          "sha256": "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+          "host_ack_ms": 729.776,
+          "guest_ticks": 15035
+        },
+        {
+          "index": 9,
+          "sha256": "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+          "host_ack_ms": 704.242,
+          "guest_ticks": 15117
+        },
+        {
+          "index": 10,
+          "sha256": "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+          "host_ack_ms": 721.34,
+          "guest_ticks": 15030
+        },
+        {
+          "index": 11,
+          "sha256": "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+          "host_ack_ms": 711.3,
+          "guest_ticks": 15107
+        },
+        {
+          "index": 12,
+          "sha256": "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+          "host_ack_ms": 700.365,
+          "guest_ticks": 14434
+        },
+        {
+          "index": 13,
+          "sha256": "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+          "host_ack_ms": 718.917,
+          "guest_ticks": 14944
+        },
+        {
+          "index": 14,
+          "sha256": "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+          "host_ack_ms": 740.073,
+          "guest_ticks": 15088
+        },
+        {
+          "index": 15,
+          "sha256": "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+          "host_ack_ms": 879.728,
+          "guest_ticks": 15386
+        },
+        {
+          "index": 16,
+          "sha256": "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+          "host_ack_ms": 749.452,
+          "guest_ticks": 14961
+        },
+        {
+          "index": 17,
+          "sha256": "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+          "host_ack_ms": 708.555,
+          "guest_ticks": 14866
+        },
+        {
+          "index": 18,
+          "sha256": "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+          "host_ack_ms": 710.95,
+          "guest_ticks": 15020
+        },
+        {
+          "index": 19,
+          "sha256": "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+          "host_ack_ms": 710.375,
+          "guest_ticks": 15268
+        },
+        {
+          "index": 20,
+          "sha256": "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+          "host_ack_ms": 736.884,
+          "guest_ticks": 14879
+        },
+        {
+          "index": 21,
+          "sha256": "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+          "host_ack_ms": 741.617,
+          "guest_ticks": 15311
+        },
+        {
+          "index": 22,
+          "sha256": "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+          "host_ack_ms": 734.061,
+          "guest_ticks": 15127
+        },
+        {
+          "index": 23,
+          "sha256": "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+          "host_ack_ms": 723.277,
+          "guest_ticks": 15064
+        },
+        {
+          "index": 24,
+          "sha256": "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+          "host_ack_ms": 673.672,
+          "guest_ticks": 14378
+        },
+        {
+          "index": 25,
+          "sha256": "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+          "host_ack_ms": 755.727,
+          "guest_ticks": 15331
+        },
+        {
+          "index": 26,
+          "sha256": "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+          "host_ack_ms": 1018.883,
+          "guest_ticks": 14961
+        },
+        {
+          "index": 27,
+          "sha256": "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+          "host_ack_ms": 769.303,
+          "guest_ticks": 15020
+        },
+        {
+          "index": 28,
+          "sha256": "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+          "host_ack_ms": 822.226,
+          "guest_ticks": 14888
+        },
+        {
+          "index": 29,
+          "sha256": "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+          "host_ack_ms": 1160.525,
+          "guest_ticks": 15055
+        },
+        {
+          "index": 30,
+          "sha256": "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+          "host_ack_ms": 1187.451,
+          "guest_ticks": 15426
+        },
+        {
+          "index": 31,
+          "sha256": "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+          "host_ack_ms": 754.059,
+          "guest_ticks": 15331
+        },
+        {
+          "index": 32,
+          "sha256": "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+          "host_ack_ms": 1188.435,
+          "guest_ticks": 14973
+        },
+        {
+          "index": 33,
+          "sha256": "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+          "host_ack_ms": 808.288,
+          "guest_ticks": 14898
+        },
+        {
+          "index": 34,
+          "sha256": "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+          "host_ack_ms": 762.451,
+          "guest_ticks": 15043
+        },
+        {
+          "index": 35,
+          "sha256": "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd",
+          "host_ack_ms": 746.307,
+          "guest_ticks": 15174
+        }
+      ],
+      "rear": [
+        {
+          "edge": "on",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "on",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_on",
+              "host_ms": 125.56,
+              "guest_ms": 23.99,
+              "cpu_ms": 109.38,
+              "bytes_read": 20480,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 283.02,
+              "guest_ms": 64.0,
+              "cpu_ms": 250.0,
+              "bytes_read": 53248,
+              "captures": 0
+            },
+            {
+              "event": "av",
+              "host_ms": 316.72,
+              "guest_ms": 71.99,
+              "cpu_ms": 281.25,
+              "bytes_read": 54272,
+              "captures": 0
+            },
+            {
+              "event": "yield",
+              "host_ms": 396.54,
+              "guest_ms": 96.01,
+              "cpu_ms": 343.75,
+              "bytes_read": 54272,
+              "captures": 0
+            },
+            {
+              "event": "check",
+              "host_ms": 697.69,
+              "guest_ms": 175.99,
+              "cpu_ms": 640.62,
+              "bytes_read": 87040,
+              "captures": 0
+            },
+            {
+              "event": "open",
+              "host_ms": 697.99,
+              "guest_ms": 175.99,
+              "cpu_ms": 640.62,
+              "bytes_read": 87040,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 1780.86,
+              "guest_ms": 536.01,
+              "cpu_ms": 1687.5,
+              "bytes_read": 993792,
+              "captures": 0
+            },
+            {
+              "event": "init",
+              "host_ms": 2722.56,
+              "guest_ms": 800.02,
+              "cpu_ms": 2609.38,
+              "bytes_read": 1010176,
+              "captures": 0
+            },
+            {
+              "event": "signal",
+              "host_ms": 2753.6,
+              "guest_ms": 808.01,
+              "cpu_ms": 2640.62,
+              "bytes_read": 1010176,
+              "captures": 0
+            },
+            {
+              "event": "overlay",
+              "host_ms": 3356.13,
+              "guest_ms": 984.01,
+              "cpu_ms": 3250.0,
+              "bytes_read": 1010176,
+              "captures": 0
+            },
+            {
+              "event": "show",
+              "host_ms": 3454.62,
+              "guest_ms": 1008.03,
+              "cpu_ms": 3343.75,
+              "bytes_read": 1010176,
+              "captures": 0
+            },
+            {
+              "event": "status",
+              "host_ms": 3510.04,
+              "guest_ms": 1024.02,
+              "cpu_ms": 3406.25,
+              "bytes_read": 1010176,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 3510.33,
+              "guest_ms": 1024.02,
+              "cpu_ms": 3406.25,
+              "bytes_read": 1010176,
+              "captures": 1
+            },
+            {
+              "event": "lcd",
+              "host_ms": 3783.05,
+              "guest_ms": 1096.04,
+              "cpu_ms": 3640.62,
+              "bytes_read": 1010176,
+              "captures": 3
+            },
+            {
+              "event": "lcd",
+              "host_ms": 3936.13,
+              "guest_ms": 1136.02,
+              "cpu_ms": 3796.88,
+              "bytes_read": 1010176,
+              "captures": 5
+            }
+          ],
+          "missing_or_unordered": null,
+          "numbers": [
+            2,
+            4
+          ],
+          "two_new_samples": true
+        },
+        {
+          "edge": "off",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "off",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_off",
+              "host_ms": 26.65,
+              "guest_ms": 8.0,
+              "cpu_ms": 31.25,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "capture",
+              "host_ms": 56.02,
+              "guest_ms": 15.99,
+              "cpu_ms": 62.5,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "sys",
+              "host_ms": 82.42,
+              "guest_ms": 23.99,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "resume",
+              "host_ms": 659.73,
+              "guest_ms": 184.02,
+              "cpu_ms": 640.62,
+              "bytes_read": 25088,
+              "captures": 4
+            },
+            {
+              "event": "gdi",
+              "host_ms": 1165.66,
+              "guest_ms": 488.07,
+              "cpu_ms": 1156.25,
+              "bytes_read": 37376,
+              "captures": 4
+            },
+            {
+              "event": "closed",
+              "host_ms": 6565.43,
+              "guest_ms": 3120.42,
+              "cpu_ms": 6421.88,
+              "bytes_read": 352768,
+              "captures": 4
+            }
+          ],
+          "aa_restart_and_changes": false
+        }
+      ]
+    },
+    {
+      "run": "terra14trace2",
+      "summary": {
+        "mode": "planar",
+        "inputs": 40,
+        "prefix_decode_calls": 36,
+        "initial_36_ms": {
+          "decode": 198.33,
+          "copy": 27.5,
+          "send": 182.19,
+          "ack": 13.08
+        },
+        "stream_host_s": 56.896,
+        "stream_host_cpu_s": 55.578,
+        "stream_guest_s": 25.7315673828125,
+        "ack_per_host_s": 0.703,
+        "touch_wall_ms": 112.905,
+        "focus": {
+          "wall_ms": 116.812,
+          "guest_ms": 33.386
+        },
+        "dd_pass": 38,
+        "dd_attempt": 40,
+        "intervals": 6,
+        "calls": 40,
+        "min_guest_free": 108154880,
+        "system_busy_pct": 100.0,
+        "snapshot_number": 86,
+        "black_probe_acks": [
+          36,
+          37,
+          38
+        ],
+        "visible_at_ack": 38,
+        "trace_numbers": [
+          3,
+          5
+        ],
+        "gdi_fallback_seen": true,
+        "payload_bytes_per_dd": 576000,
+        "per_input_guest_ms": {
+          "decode": 200.45,
+          "usb_wait": 135.22,
+          "tls": 10.97,
+          "aap": 182.2,
+          "copy": 27.55,
+          "send": 176.38,
+          "ack": 13.05
+        },
+        "pcm_queued": 0,
+        "two_rear_samples": true,
+        "rear_lcd": [
+          {
+            "event": "lcd",
+            "host_ms": 3969.48,
+            "guest_ms": 1088.01,
+            "cpu_ms": 3875.0,
+            "bytes_read": 1026560,
+            "captures": 4
+          },
+          {
+            "event": "lcd",
+            "host_ms": 4139.72,
+            "guest_ms": 1128.02,
+            "cpu_ms": 4031.25,
+            "bytes_read": 1026560,
+            "captures": 6
+          }
+        ],
+        "focus_return_ms": 191.986,
+        "projection_return_ms": 3144.623,
+        "matched_packet_times": [
+          [
+            2842.657,
+            33872
+          ],
+          [
+            940.572,
+            17021
+          ],
+          [
+            961.659,
+            15658
+          ],
+          [
+            797.649,
+            15320
+          ],
+          [
+            736.589,
+            14928
+          ],
+          [
+            860.696,
+            15344
+          ],
+          [
+            801.032,
+            15194
+          ],
+          [
+            791.909,
+            15120
+          ],
+          [
+            739.31,
+            15121
+          ],
+          [
+            787.504,
+            15297
+          ],
+          [
+            758.849,
+            14917
+          ],
+          [
+            807.259,
+            15237
+          ],
+          [
+            752.91,
+            14952
+          ],
+          [
+            674.725,
+            14224
+          ],
+          [
+            753.944,
+            14897
+          ],
+          [
+            941.365,
+            15463
+          ],
+          [
+            765.068,
+            15091
+          ],
+          [
+            757.99,
+            14959
+          ],
+          [
+            743.853,
+            14846
+          ],
+          [
+            765.36,
+            15338
+          ],
+          [
+            763.073,
+            15068
+          ],
+          [
+            770.758,
+            15213
+          ],
+          [
+            762.488,
+            15085
+          ],
+          [
+            800.317,
+            14955
+          ],
+          [
+            760.136,
+            14847
+          ],
+          [
+            714.974,
+            14585
+          ],
+          [
+            750.876,
+            14988
+          ],
+          [
+            733.079,
+            15051
+          ],
+          [
+            987.994,
+            14910
+          ],
+          [
+            828.432,
+            15127
+          ],
+          [
+            1003.24,
+            15548
+          ],
+          [
+            776.709,
+            15196
+          ],
+          [
+            906.822,
+            15084
+          ],
+          [
+            1061.581,
+            14988
+          ],
+          [
+            841.788,
+            14831
+          ],
+          [
+            796.014,
+            15286
+          ]
+        ]
+      },
+      "ack_host_ms": {
+        "n": 36,
+        "mean": 867.7550277777777,
+        "median": 782.1065,
+        "p95": 1061.581,
+        "maximum": 2842.657
+      },
+      "ack_guest_ms": {
+        "n": 36,
+        "mean": 477.736579047309,
+        "median": 460.44921875,
+        "p95": 519.439697265625,
+        "maximum": 1033.69140625
+      },
+      "packets": [
+        {
+          "index": 0,
+          "sha256": "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+          "host_ack_ms": 2842.657,
+          "guest_ticks": 33872
+        },
+        {
+          "index": 1,
+          "sha256": "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+          "host_ack_ms": 940.572,
+          "guest_ticks": 17021
+        },
+        {
+          "index": 2,
+          "sha256": "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+          "host_ack_ms": 961.659,
+          "guest_ticks": 15658
+        },
+        {
+          "index": 3,
+          "sha256": "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+          "host_ack_ms": 797.649,
+          "guest_ticks": 15320
+        },
+        {
+          "index": 4,
+          "sha256": "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+          "host_ack_ms": 736.589,
+          "guest_ticks": 14928
+        },
+        {
+          "index": 5,
+          "sha256": "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+          "host_ack_ms": 860.696,
+          "guest_ticks": 15344
+        },
+        {
+          "index": 6,
+          "sha256": "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+          "host_ack_ms": 801.032,
+          "guest_ticks": 15194
+        },
+        {
+          "index": 7,
+          "sha256": "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+          "host_ack_ms": 791.909,
+          "guest_ticks": 15120
+        },
+        {
+          "index": 8,
+          "sha256": "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+          "host_ack_ms": 739.31,
+          "guest_ticks": 15121
+        },
+        {
+          "index": 9,
+          "sha256": "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+          "host_ack_ms": 787.504,
+          "guest_ticks": 15297
+        },
+        {
+          "index": 10,
+          "sha256": "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+          "host_ack_ms": 758.849,
+          "guest_ticks": 14917
+        },
+        {
+          "index": 11,
+          "sha256": "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+          "host_ack_ms": 807.259,
+          "guest_ticks": 15237
+        },
+        {
+          "index": 12,
+          "sha256": "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+          "host_ack_ms": 752.91,
+          "guest_ticks": 14952
+        },
+        {
+          "index": 13,
+          "sha256": "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+          "host_ack_ms": 674.725,
+          "guest_ticks": 14224
+        },
+        {
+          "index": 14,
+          "sha256": "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+          "host_ack_ms": 753.944,
+          "guest_ticks": 14897
+        },
+        {
+          "index": 15,
+          "sha256": "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+          "host_ack_ms": 941.365,
+          "guest_ticks": 15463
+        },
+        {
+          "index": 16,
+          "sha256": "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+          "host_ack_ms": 765.068,
+          "guest_ticks": 15091
+        },
+        {
+          "index": 17,
+          "sha256": "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+          "host_ack_ms": 757.99,
+          "guest_ticks": 14959
+        },
+        {
+          "index": 18,
+          "sha256": "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+          "host_ack_ms": 743.853,
+          "guest_ticks": 14846
+        },
+        {
+          "index": 19,
+          "sha256": "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+          "host_ack_ms": 765.36,
+          "guest_ticks": 15338
+        },
+        {
+          "index": 20,
+          "sha256": "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+          "host_ack_ms": 763.073,
+          "guest_ticks": 15068
+        },
+        {
+          "index": 21,
+          "sha256": "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+          "host_ack_ms": 770.758,
+          "guest_ticks": 15213
+        },
+        {
+          "index": 22,
+          "sha256": "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+          "host_ack_ms": 762.488,
+          "guest_ticks": 15085
+        },
+        {
+          "index": 23,
+          "sha256": "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+          "host_ack_ms": 800.317,
+          "guest_ticks": 14955
+        },
+        {
+          "index": 24,
+          "sha256": "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+          "host_ack_ms": 760.136,
+          "guest_ticks": 14847
+        },
+        {
+          "index": 25,
+          "sha256": "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+          "host_ack_ms": 714.974,
+          "guest_ticks": 14585
+        },
+        {
+          "index": 26,
+          "sha256": "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+          "host_ack_ms": 750.876,
+          "guest_ticks": 14988
+        },
+        {
+          "index": 27,
+          "sha256": "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+          "host_ack_ms": 733.079,
+          "guest_ticks": 15051
+        },
+        {
+          "index": 28,
+          "sha256": "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+          "host_ack_ms": 987.994,
+          "guest_ticks": 14910
+        },
+        {
+          "index": 29,
+          "sha256": "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+          "host_ack_ms": 828.432,
+          "guest_ticks": 15127
+        },
+        {
+          "index": 30,
+          "sha256": "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+          "host_ack_ms": 1003.24,
+          "guest_ticks": 15548
+        },
+        {
+          "index": 31,
+          "sha256": "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+          "host_ack_ms": 776.709,
+          "guest_ticks": 15196
+        },
+        {
+          "index": 32,
+          "sha256": "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+          "host_ack_ms": 906.822,
+          "guest_ticks": 15084
+        },
+        {
+          "index": 33,
+          "sha256": "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+          "host_ack_ms": 1061.581,
+          "guest_ticks": 14988
+        },
+        {
+          "index": 34,
+          "sha256": "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+          "host_ack_ms": 841.788,
+          "guest_ticks": 14831
+        },
+        {
+          "index": 35,
+          "sha256": "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd",
+          "host_ack_ms": 796.014,
+          "guest_ticks": 15286
+        }
+      ],
+      "rear": [
+        {
+          "edge": "on",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "on",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_on",
+              "host_ms": 71.49,
+              "guest_ms": 8.0,
+              "cpu_ms": 78.12,
+              "bytes_read": 12288,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 319.62,
+              "guest_ms": 56.0,
+              "cpu_ms": 328.12,
+              "bytes_read": 58368,
+              "captures": 0
+            },
+            {
+              "event": "av",
+              "host_ms": 320.91,
+              "guest_ms": 56.0,
+              "cpu_ms": 328.12,
+              "bytes_read": 58368,
+              "captures": 0
+            },
+            {
+              "event": "yield",
+              "host_ms": 455.35,
+              "guest_ms": 87.98,
+              "cpu_ms": 453.12,
+              "bytes_read": 73216,
+              "captures": 0
+            },
+            {
+              "event": "check",
+              "host_ms": 760.74,
+              "guest_ms": 160.0,
+              "cpu_ms": 750.0,
+              "bytes_read": 103424,
+              "captures": 0
+            },
+            {
+              "event": "open",
+              "host_ms": 790.31,
+              "guest_ms": 168.0,
+              "cpu_ms": 765.62,
+              "bytes_read": 103424,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 1938.44,
+              "guest_ms": 528.02,
+              "cpu_ms": 1875.0,
+              "bytes_read": 1010176,
+              "captures": 0
+            },
+            {
+              "event": "init",
+              "host_ms": 2827.38,
+              "guest_ms": 784.03,
+              "cpu_ms": 2750.0,
+              "bytes_read": 1026560,
+              "captures": 0
+            },
+            {
+              "event": "signal",
+              "host_ms": 2855.16,
+              "guest_ms": 792.02,
+              "cpu_ms": 2781.25,
+              "bytes_read": 1026560,
+              "captures": 0
+            },
+            {
+              "event": "overlay",
+              "host_ms": 3486.73,
+              "guest_ms": 968.02,
+              "cpu_ms": 3390.62,
+              "bytes_read": 1026560,
+              "captures": 0
+            },
+            {
+              "event": "show",
+              "host_ms": 3573.04,
+              "guest_ms": 992.03,
+              "cpu_ms": 3468.75,
+              "bytes_read": 1026560,
+              "captures": 0
+            },
+            {
+              "event": "capture",
+              "host_ms": 3603.32,
+              "guest_ms": 1000.03,
+              "cpu_ms": 3500.0,
+              "bytes_read": 1026560,
+              "captures": 1
+            },
+            {
+              "event": "status",
+              "host_ms": 3646.75,
+              "guest_ms": 1008.03,
+              "cpu_ms": 3562.5,
+              "bytes_read": 1026560,
+              "captures": 1
+            },
+            {
+              "event": "lcd",
+              "host_ms": 3969.48,
+              "guest_ms": 1088.01,
+              "cpu_ms": 3875.0,
+              "bytes_read": 1026560,
+              "captures": 4
+            },
+            {
+              "event": "lcd",
+              "host_ms": 4139.72,
+              "guest_ms": 1128.02,
+              "cpu_ms": 4031.25,
+              "bytes_read": 1026560,
+              "captures": 6
+            }
+          ],
+          "missing_or_unordered": null,
+          "numbers": [
+            3,
+            5
+          ],
+          "two_new_samples": true
+        },
+        {
+          "edge": "off",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "off",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_off",
+              "host_ms": 28.93,
+              "guest_ms": 8.0,
+              "cpu_ms": 15.62,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 92.27,
+              "guest_ms": 23.99,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 92.57,
+              "guest_ms": 23.99,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "resume",
+              "host_ms": 783.38,
+              "guest_ms": 191.99,
+              "cpu_ms": 781.25,
+              "bytes_read": 16896,
+              "captures": 4
+            },
+            {
+              "event": "gdi",
+              "host_ms": 1363.71,
+              "guest_ms": 480.07,
+              "cpu_ms": 1328.12,
+              "bytes_read": 16896,
+              "captures": 4
+            },
+            {
+              "event": "closed",
+              "host_ms": 6591.45,
+              "guest_ms": 3792.69,
+              "cpu_ms": 6453.12,
+              "bytes_read": 49664,
+              "captures": 4
+            }
+          ],
+          "aa_restart_and_changes": false
+        }
+      ]
+    },
+    {
+      "run": "terra14control2",
+      "summary": {
+        "mode": "planar",
+        "inputs": 40,
+        "prefix_decode_calls": 36,
+        "initial_36_ms": {
+          "decode": 198.22,
+          "copy": 27.44,
+          "send": 182.39,
+          "ack": 13.19
+        },
+        "stream_host_s": 56.726,
+        "stream_host_cpu_s": 55.297,
+        "stream_guest_s": 25.723602294921875,
+        "ack_per_host_s": 0.705,
+        "touch_wall_ms": 107.379,
+        "focus": {
+          "wall_ms": 109.111,
+          "guest_ms": 31.738
+        },
+        "dd_pass": 38,
+        "dd_attempt": 40,
+        "intervals": 6,
+        "calls": 40,
+        "min_guest_free": 108187648,
+        "system_busy_pct": 100.0,
+        "snapshot_number": 70,
+        "black_probe_acks": [
+          36,
+          37,
+          38
+        ],
+        "visible_at_ack": 38,
+        "trace_numbers": [
+          2,
+          3
+        ],
+        "gdi_fallback_seen": true,
+        "payload_bytes_per_dd": 576000,
+        "per_input_guest_ms": {
+          "decode": 200.35,
+          "usb_wait": 138.93,
+          "tls": 11.12,
+          "aap": 181.75,
+          "copy": 27.5,
+          "send": 176.53,
+          "ack": 13.2
+        },
+        "pcm_queued": 0,
+        "two_rear_samples": true,
+        "rear_lcd": [
+          {
+            "event": "lcd",
+            "host_ms": 5631.85,
+            "guest_ms": 1152.04,
+            "cpu_ms": 5468.75,
+            "bytes_read": 1038848,
+            "captures": 3
+          },
+          {
+            "event": "lcd",
+            "host_ms": 5802.17,
+            "guest_ms": 1192.02,
+            "cpu_ms": 5656.25,
+            "bytes_read": 1038848,
+            "captures": 4
+          }
+        ],
+        "focus_return_ms": 183.99,
+        "projection_return_ms": 3144.623,
+        "matched_packet_times": [
+          [
+            2902.022,
+            33578
+          ],
+          [
+            921.368,
+            16994
+          ],
+          [
+            927.623,
+            15549
+          ],
+          [
+            769.651,
+            15193
+          ],
+          [
+            796.874,
+            15128
+          ],
+          [
+            799.521,
+            15389
+          ],
+          [
+            792.411,
+            15388
+          ],
+          [
+            772.872,
+            15065
+          ],
+          [
+            782.598,
+            15054
+          ],
+          [
+            757.227,
+            15275
+          ],
+          [
+            753.612,
+            14879
+          ],
+          [
+            772.453,
+            15275
+          ],
+          [
+            758.943,
+            14899
+          ],
+          [
+            684.127,
+            14418
+          ],
+          [
+            809.12,
+            15160
+          ],
+          [
+            1019.282,
+            15427
+          ],
+          [
+            811.123,
+            15082
+          ],
+          [
+            766.47,
+            14985
+          ],
+          [
+            750.978,
+            14886
+          ],
+          [
+            866.697,
+            15345
+          ],
+          [
+            775.305,
+            14994
+          ],
+          [
+            765.004,
+            15144
+          ],
+          [
+            812.003,
+            15275
+          ],
+          [
+            763.023,
+            14873
+          ],
+          [
+            801.832,
+            15034
+          ],
+          [
+            693.996,
+            14517
+          ],
+          [
+            775.274,
+            14895
+          ],
+          [
+            839.336,
+            15214
+          ],
+          [
+            755.523,
+            14858
+          ],
+          [
+            781.41,
+            15009
+          ],
+          [
+            997.315,
+            15401
+          ],
+          [
+            787.052,
+            15275
+          ],
+          [
+            743.846,
+            14882
+          ],
+          [
+            769.397,
+            15019
+          ],
+          [
+            767.487,
+            14923
+          ],
+          [
+            805.692,
+            15354
+          ]
+        ]
+      },
+      "ack_host_ms": {
+        "n": 36,
+        "mean": 856.9018611111111,
+        "median": 778.3575,
+        "p95": 1019.282,
+        "maximum": 2902.022
+      },
+      "ack_guest_ms": {
+        "n": 36,
+        "mean": 477.80015733506946,
+        "median": 460.968017578125,
+        "p95": 518.61572265625,
+        "maximum": 1024.71923828125
+      },
+      "packets": [
+        {
+          "index": 0,
+          "sha256": "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+          "host_ack_ms": 2902.022,
+          "guest_ticks": 33578
+        },
+        {
+          "index": 1,
+          "sha256": "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+          "host_ack_ms": 921.368,
+          "guest_ticks": 16994
+        },
+        {
+          "index": 2,
+          "sha256": "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+          "host_ack_ms": 927.623,
+          "guest_ticks": 15549
+        },
+        {
+          "index": 3,
+          "sha256": "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+          "host_ack_ms": 769.651,
+          "guest_ticks": 15193
+        },
+        {
+          "index": 4,
+          "sha256": "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+          "host_ack_ms": 796.874,
+          "guest_ticks": 15128
+        },
+        {
+          "index": 5,
+          "sha256": "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+          "host_ack_ms": 799.521,
+          "guest_ticks": 15389
+        },
+        {
+          "index": 6,
+          "sha256": "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+          "host_ack_ms": 792.411,
+          "guest_ticks": 15388
+        },
+        {
+          "index": 7,
+          "sha256": "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+          "host_ack_ms": 772.872,
+          "guest_ticks": 15065
+        },
+        {
+          "index": 8,
+          "sha256": "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+          "host_ack_ms": 782.598,
+          "guest_ticks": 15054
+        },
+        {
+          "index": 9,
+          "sha256": "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+          "host_ack_ms": 757.227,
+          "guest_ticks": 15275
+        },
+        {
+          "index": 10,
+          "sha256": "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+          "host_ack_ms": 753.612,
+          "guest_ticks": 14879
+        },
+        {
+          "index": 11,
+          "sha256": "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+          "host_ack_ms": 772.453,
+          "guest_ticks": 15275
+        },
+        {
+          "index": 12,
+          "sha256": "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+          "host_ack_ms": 758.943,
+          "guest_ticks": 14899
+        },
+        {
+          "index": 13,
+          "sha256": "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+          "host_ack_ms": 684.127,
+          "guest_ticks": 14418
+        },
+        {
+          "index": 14,
+          "sha256": "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+          "host_ack_ms": 809.12,
+          "guest_ticks": 15160
+        },
+        {
+          "index": 15,
+          "sha256": "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+          "host_ack_ms": 1019.282,
+          "guest_ticks": 15427
+        },
+        {
+          "index": 16,
+          "sha256": "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+          "host_ack_ms": 811.123,
+          "guest_ticks": 15082
+        },
+        {
+          "index": 17,
+          "sha256": "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+          "host_ack_ms": 766.47,
+          "guest_ticks": 14985
+        },
+        {
+          "index": 18,
+          "sha256": "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+          "host_ack_ms": 750.978,
+          "guest_ticks": 14886
+        },
+        {
+          "index": 19,
+          "sha256": "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+          "host_ack_ms": 866.697,
+          "guest_ticks": 15345
+        },
+        {
+          "index": 20,
+          "sha256": "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+          "host_ack_ms": 775.305,
+          "guest_ticks": 14994
+        },
+        {
+          "index": 21,
+          "sha256": "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+          "host_ack_ms": 765.004,
+          "guest_ticks": 15144
+        },
+        {
+          "index": 22,
+          "sha256": "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+          "host_ack_ms": 812.003,
+          "guest_ticks": 15275
+        },
+        {
+          "index": 23,
+          "sha256": "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+          "host_ack_ms": 763.023,
+          "guest_ticks": 14873
+        },
+        {
+          "index": 24,
+          "sha256": "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+          "host_ack_ms": 801.832,
+          "guest_ticks": 15034
+        },
+        {
+          "index": 25,
+          "sha256": "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+          "host_ack_ms": 693.996,
+          "guest_ticks": 14517
+        },
+        {
+          "index": 26,
+          "sha256": "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+          "host_ack_ms": 775.274,
+          "guest_ticks": 14895
+        },
+        {
+          "index": 27,
+          "sha256": "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+          "host_ack_ms": 839.336,
+          "guest_ticks": 15214
+        },
+        {
+          "index": 28,
+          "sha256": "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+          "host_ack_ms": 755.523,
+          "guest_ticks": 14858
+        },
+        {
+          "index": 29,
+          "sha256": "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+          "host_ack_ms": 781.41,
+          "guest_ticks": 15009
+        },
+        {
+          "index": 30,
+          "sha256": "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+          "host_ack_ms": 997.315,
+          "guest_ticks": 15401
+        },
+        {
+          "index": 31,
+          "sha256": "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+          "host_ack_ms": 787.052,
+          "guest_ticks": 15275
+        },
+        {
+          "index": 32,
+          "sha256": "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+          "host_ack_ms": 743.846,
+          "guest_ticks": 14882
+        },
+        {
+          "index": 33,
+          "sha256": "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+          "host_ack_ms": 769.397,
+          "guest_ticks": 15019
+        },
+        {
+          "index": 34,
+          "sha256": "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+          "host_ack_ms": 767.487,
+          "guest_ticks": 14923
+        },
+        {
+          "index": 35,
+          "sha256": "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd",
+          "host_ack_ms": 805.692,
+          "guest_ticks": 15354
+        }
+      ],
+      "rear": [
+        {
+          "edge": "on",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "on",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_on",
+              "host_ms": 201.24,
+              "guest_ms": 15.99,
+              "cpu_ms": 171.88,
+              "bytes_read": 16384,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 547.94,
+              "guest_ms": 64.0,
+              "cpu_ms": 500.0,
+              "bytes_read": 62464,
+              "captures": 0
+            },
+            {
+              "event": "av",
+              "host_ms": 549.17,
+              "guest_ms": 64.0,
+              "cpu_ms": 515.62,
+              "bytes_read": 62464,
+              "captures": 0
+            },
+            {
+              "event": "yield",
+              "host_ms": 794.11,
+              "guest_ms": 96.01,
+              "cpu_ms": 750.0,
+              "bytes_read": 72908,
+              "captures": 0
+            },
+            {
+              "event": "check",
+              "host_ms": 1697.29,
+              "guest_ms": 231.99,
+              "cpu_ms": 1640.62,
+              "bytes_read": 115712,
+              "captures": 0
+            },
+            {
+              "event": "open",
+              "host_ms": 1737.69,
+              "guest_ms": 239.99,
+              "cpu_ms": 1671.88,
+              "bytes_read": 115712,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 2828.05,
+              "guest_ms": 568.02,
+              "cpu_ms": 2750.0,
+              "bytes_read": 1022464,
+              "captures": 0
+            },
+            {
+              "event": "init",
+              "host_ms": 4431.67,
+              "guest_ms": 872.01,
+              "cpu_ms": 4296.88,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "signal",
+              "host_ms": 4499.16,
+              "guest_ms": 888.03,
+              "cpu_ms": 4359.38,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "overlay",
+              "host_ms": 5316.1,
+              "guest_ms": 1072.02,
+              "cpu_ms": 5171.88,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "show",
+              "host_ms": 5375.27,
+              "guest_ms": 1088.01,
+              "cpu_ms": 5234.38,
+              "bytes_read": 1038848,
+              "captures": 0
+            },
+            {
+              "event": "status",
+              "host_ms": 5405.38,
+              "guest_ms": 1096.04,
+              "cpu_ms": 5250.0,
+              "bytes_read": 1038848,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 5405.67,
+              "guest_ms": 1096.04,
+              "cpu_ms": 5250.0,
+              "bytes_read": 1038848,
+              "captures": 1
+            },
+            {
+              "event": "lcd",
+              "host_ms": 5631.85,
+              "guest_ms": 1152.04,
+              "cpu_ms": 5468.75,
+              "bytes_read": 1038848,
+              "captures": 3
+            },
+            {
+              "event": "lcd",
+              "host_ms": 5802.17,
+              "guest_ms": 1192.02,
+              "cpu_ms": 5656.25,
+              "bytes_read": 1038848,
+              "captures": 4
+            }
+          ],
+          "missing_or_unordered": null,
+          "numbers": [
+            2,
+            3
+          ],
+          "two_new_samples": true
+        },
+        {
+          "edge": "off",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "off",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_off",
+              "host_ms": 26.25,
+              "guest_ms": 8.0,
+              "cpu_ms": 15.62,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 78.26,
+              "guest_ms": 23.99,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 78.61,
+              "guest_ms": 23.99,
+              "cpu_ms": 78.12,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "resume",
+              "host_ms": 677.76,
+              "guest_ms": 191.99,
+              "cpu_ms": 625.0,
+              "bytes_read": 16896,
+              "captures": 4
+            },
+            {
+              "event": "gdi",
+              "host_ms": 1113.11,
+              "guest_ms": 480.1,
+              "cpu_ms": 1046.88,
+              "bytes_read": 16896,
+              "captures": 4
+            },
+            {
+              "event": "closed",
+              "host_ms": 6487.64,
+              "guest_ms": 3808.75,
+              "cpu_ms": 6234.38,
+              "bytes_read": 49664,
+              "captures": 4
+            }
+          ],
+          "aa_restart_and_changes": false
+        }
+      ]
+    }
+  ]
+}

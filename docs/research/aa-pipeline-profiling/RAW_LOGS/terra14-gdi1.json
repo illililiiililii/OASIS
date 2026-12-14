@@ -1,0 +1,1245 @@
+{
+  "scope": "emulated WinCE, virtual phone; DSP requests do not prove hardware computation",
+  "runs": [
+    {
+      "name": "terra14gdi1",
+      "mode": "software",
+      "sent": 40,
+      "acked": 40,
+      "ack_host_ms": {
+        "n": 36,
+        "mean": 7210.855194444444,
+        "median": 7113.4145,
+        "p95": 8012.721,
+        "maximum": 8110.126
+      },
+      "ack_guest_ms": {
+        "n": 36,
+        "mean": 5071.079678005643,
+        "median": 5051.605224609375,
+        "p95": 5299.4384765625,
+        "maximum": 5300.35400390625
+      },
+      "stream_host_s": 293.08,
+      "stream_host_cpu_s": 283.234,
+      "stream_guest_s": 195.83511352539062,
+      "mutual_tls": true,
+      "stock_ui_restored": true,
+      "rear": [
+        {
+          "edge": "on",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "on",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "rx_on",
+              "host_ms": 72.65,
+              "guest_ms": 8.0,
+              "cpu_ms": 46.88,
+              "bytes_read": 4096,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 225.82,
+              "guest_ms": 48.0,
+              "cpu_ms": 171.88,
+              "bytes_read": 36864,
+              "captures": 0
+            },
+            {
+              "event": "av",
+              "host_ms": 255.83,
+              "guest_ms": 56.0,
+              "cpu_ms": 203.12,
+              "bytes_read": 37888,
+              "captures": 0
+            },
+            {
+              "event": "yield",
+              "host_ms": 283.65,
+              "guest_ms": 64.0,
+              "cpu_ms": 234.38,
+              "bytes_read": 37888,
+              "captures": 0
+            },
+            {
+              "event": "check",
+              "host_ms": 473.37,
+              "guest_ms": 120.03,
+              "cpu_ms": 421.88,
+              "bytes_read": 37888,
+              "captures": 0
+            },
+            {
+              "event": "open",
+              "host_ms": 508.68,
+              "guest_ms": 128.02,
+              "cpu_ms": 437.5,
+              "bytes_read": 37888,
+              "captures": 0
+            },
+            {
+              "event": "sys",
+              "host_ms": 2026.56,
+              "guest_ms": 480.04,
+              "cpu_ms": 1906.25,
+              "bytes_read": 891392,
+              "captures": 0
+            },
+            {
+              "event": "init",
+              "host_ms": 3000.74,
+              "guest_ms": 704.04,
+              "cpu_ms": 2843.75,
+              "bytes_read": 907776,
+              "captures": 0
+            },
+            {
+              "event": "signal",
+              "host_ms": 3059.53,
+              "guest_ms": 720.03,
+              "cpu_ms": 2906.25,
+              "bytes_read": 907776,
+              "captures": 0
+            },
+            {
+              "event": "overlay",
+              "host_ms": 3785.53,
+              "guest_ms": 896.03,
+              "cpu_ms": 3609.38,
+              "bytes_read": 907776,
+              "captures": 0
+            },
+            {
+              "event": "show",
+              "host_ms": 3918.72,
+              "guest_ms": 928.04,
+              "cpu_ms": 3750.0,
+              "bytes_read": 907776,
+              "captures": 0
+            },
+            {
+              "event": "status",
+              "host_ms": 3978.34,
+              "guest_ms": 944.03,
+              "cpu_ms": 3796.88,
+              "bytes_read": 907776,
+              "captures": 1
+            },
+            {
+              "event": "capture",
+              "host_ms": 3979.0,
+              "guest_ms": 944.03,
+              "cpu_ms": 3796.88,
+              "bytes_read": 907776,
+              "captures": 1
+            },
+            {
+              "event": "lcd",
+              "host_ms": 4253.86,
+              "guest_ms": 1008.03,
+              "cpu_ms": 4078.12,
+              "bytes_read": 907776,
+              "captures": 3
+            },
+            {
+              "event": "lcd",
+              "host_ms": 4411.39,
+              "guest_ms": 1048.03,
+              "cpu_ms": 4234.38,
+              "bytes_read": 907776,
+              "captures": 5
+            }
+          ],
+          "missing_or_unordered": null,
+          "numbers": [
+            2,
+            4
+          ],
+          "two_new_samples": true
+        },
+        {
+          "edge": "off",
+          "rate": 16000000,
+          "timeline": [
+            {
+              "event": "off",
+              "host_ms": 0.0,
+              "guest_ms": 0.0,
+              "cpu_ms": 0.0,
+              "bytes_read": 0,
+              "captures": 0
+            },
+            {
+              "event": "capture",
+              "host_ms": 31.74,
+              "guest_ms": 8.0,
+              "cpu_ms": 31.25,
+              "bytes_read": 0,
+              "captures": 1
+            },
+            {
+              "event": "rx_off",
+              "host_ms": 133.38,
+              "guest_ms": 32.01,
+              "cpu_ms": 125.0,
+              "bytes_read": 0,
+              "captures": 2
+            },
+            {
+              "event": "sys",
+              "host_ms": 195.68,
+              "guest_ms": 48.0,
+              "cpu_ms": 187.5,
+              "bytes_read": 0,
+              "captures": 2
+            },
+            {
+              "event": "resume",
+              "host_ms": 754.96,
+              "guest_ms": 200.01,
+              "cpu_ms": 703.12,
+              "bytes_read": 512,
+              "captures": 5
+            }
+          ],
+          "aa_restart_and_changes": false
+        }
+      ],
+      "dsp_event_counts": {
+        "vid_init_try_ok": 40,
+        "vid_decode_try_ok": 40,
+        "vid_fail_sw_pictures": 40,
+        "vid_return_ok_unknown": 40
+      },
+      "dsp_events": [
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 3
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 1
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_init_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_decode_try_ok",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_fail_sw_pictures",
+          "a": 0,
+          "b": 0
+        },
+        {
+          "event": "vid_return_ok_unknown",
+          "a": 0,
+          "b": 0
+        }
+      ],
+      "packets": [
+        {
+          "index": 0,
+          "sha256": "eb8c6ee10c926a65fe61ebb584d473636cdda1d0a6a9bd3effb29a8cc39052ca",
+          "host_ack_ms": 7623.56,
+          "guest_ticks": 170144
+        },
+        {
+          "index": 1,
+          "sha256": "889eaaa17ac4f5e6ed579957f0c718761ed07a872a0666ade8efbb296efddd2b",
+          "host_ack_ms": 6966.876,
+          "guest_ticks": 166306
+        },
+        {
+          "index": 2,
+          "sha256": "de7ad447a82966487563aa0d8155b33055bac140452ab9964d791c44e329093b",
+          "host_ack_ms": 7027.632,
+          "guest_ticks": 169185
+        },
+        {
+          "index": 3,
+          "sha256": "77cfeec74f1ab770280ac842fef0586ea142c1b7d1479b1b36408dea4836f59d",
+          "host_ack_ms": 7994.926,
+          "guest_ticks": 166433
+        },
+        {
+          "index": 4,
+          "sha256": "93bcbf1d163d5bdf2203167be8a0b53c1c9fd473162a3983e2ab73b6c4b9a452",
+          "host_ack_ms": 6875.152,
+          "guest_ticks": 165270
+        },
+        {
+          "index": 5,
+          "sha256": "4617d6f944e5af2e062f1fc8f78af7a40969fe43f82e1f2fe7ea005ca039fc37",
+          "host_ack_ms": 7191.221,
+          "guest_ticks": 165572
+        },
+        {
+          "index": 6,
+          "sha256": "9187b53d96989137191a234d2c0a1b00b7516c76f52b7dab75c66e5cdf709878",
+          "host_ack_ms": 6911.756,
+          "guest_ticks": 165689
+        },
+        {
+          "index": 7,
+          "sha256": "2045c9375cd11e9e3a40160d30fc58ab375c7c82f5702e20d217f21a60ec254d",
+          "host_ack_ms": 7073.166,
+          "guest_ticks": 165225
+        },
+        {
+          "index": 8,
+          "sha256": "2fdee318b493d3329dff43b798e9494b594c0c2d36b578c67f62547df8090efd",
+          "host_ack_ms": 7437.736,
+          "guest_ticks": 165449
+        },
+        {
+          "index": 9,
+          "sha256": "a441e4305dae7fdc422674151b2899ccb4af9eeedf18b01ffeb97ff6e4eb49c3",
+          "host_ack_ms": 7252.335,
+          "guest_ticks": 165493
+        },
+        {
+          "index": 10,
+          "sha256": "c5c9869fdd3cdcfa232d65fb2d0eadb608d9842a0c0373b4a047a76a76eaf46e",
+          "host_ack_ms": 7397.181,
+          "guest_ticks": 165066
+        },
+        {
+          "index": 11,
+          "sha256": "b4407468282f99c94907edf5655dbf8ab5b34f74752067daff24b2ede72db5d8",
+          "host_ack_ms": 8110.126,
+          "guest_ticks": 165650
+        },
+        {
+          "index": 12,
+          "sha256": "2ebd3e5fc794a2f3d82b86f712cd799509d953117706094fca8b88881db4f642",
+          "host_ack_ms": 7961.45,
+          "guest_ticks": 165186
+        },
+        {
+          "index": 13,
+          "sha256": "7a89d646471a7c661e8bab9c9aea1fd546a9be78e186e16d288cdbd8b32d1320",
+          "host_ack_ms": 7184.366,
+          "guest_ticks": 165005
+        },
+        {
+          "index": 14,
+          "sha256": "d608c86eeef25139211e87a2087f290c45af14d07dbd89aed1712b1c12f3d5ce",
+          "host_ack_ms": 6925.45,
+          "guest_ticks": 165060
+        },
+        {
+          "index": 15,
+          "sha256": "0c182c931f29840e31d5f4a66b2b2fbeaddc500ef8b81215bfc6f25f298b1baf",
+          "host_ack_ms": 7343.418,
+          "guest_ticks": 173682
+        },
+        {
+          "index": 16,
+          "sha256": "c6a97efbd7b35d2c78bc523899d2f881d8795a652d5adf94b910ee719024376d",
+          "host_ack_ms": 6831.955,
+          "guest_ticks": 166125
+        },
+        {
+          "index": 17,
+          "sha256": "2337ba7491d61d925bd6914589636ec779c7bb8fe6abff75e2d63c25d6221600",
+          "host_ack_ms": 6670.245,
+          "guest_ticks": 165105
+        },
+        {
+          "index": 18,
+          "sha256": "5a9378040f88188029b3756fc3c67138782469fd43a90e095ee4dba99e5ddba9",
+          "host_ack_ms": 6760.237,
+          "guest_ticks": 165267
+        },
+        {
+          "index": 19,
+          "sha256": "c9d9c15c392b55f7e32717926ac9276e7ebcabfc37e5f775e5425b7f6516522c",
+          "host_ack_ms": 7368.501,
+          "guest_ticks": 165799
+        },
+        {
+          "index": 20,
+          "sha256": "5e359a0f3cb8ae55bf09106a8114886fa872cae1556d6a46cd6edde7e4e535c1",
+          "host_ack_ms": 7644.996,
+          "guest_ticks": 165310
+        },
+        {
+          "index": 21,
+          "sha256": "fd8b980fea199be0ea0e8fd9ac14a8a13fbb7f6ef2418e763e8f903fa1f18e93",
+          "host_ack_ms": 7021.657,
+          "guest_ticks": 165724
+        },
+        {
+          "index": 22,
+          "sha256": "ffa2319ff29da8214ae5d1f97b21fe4f7ed125cd7b7a8fcd21a650c38857760e",
+          "host_ack_ms": 7027.822,
+          "guest_ticks": 165786
+        },
+        {
+          "index": 23,
+          "sha256": "566d16a467d0e6337568bea7e1cbca4ecef33bcf70ec76eba8a4b3e59dd1e7d8",
+          "host_ack_ms": 7046.266,
+          "guest_ticks": 165034
+        },
+        {
+          "index": 24,
+          "sha256": "2f96360ca8a00e0ba94f9f0626a70f3cf7d273c941f2eaf22d9e781654ab1d3f",
+          "host_ack_ms": 7153.663,
+          "guest_ticks": 165609
+        },
+        {
+          "index": 25,
+          "sha256": "eab9aed0d7c54c9c87f7b323eb2c23f406807d17e38fc56908f52e2c95a50d81",
+          "host_ack_ms": 7226.266,
+          "guest_ticks": 165897
+        },
+        {
+          "index": 26,
+          "sha256": "cafc2a303c7b0e3d748d8c204e44290e68eccaf4998be200dacfb13eedff21ee",
+          "host_ack_ms": 7300.666,
+          "guest_ticks": 165413
+        },
+        {
+          "index": 27,
+          "sha256": "7aa8f80db3048a373196b59aa2bd5f797d41120e7fb7b68f40b69813a0ffd5dc",
+          "host_ack_ms": 7627.43,
+          "guest_ticks": 165649
+        },
+        {
+          "index": 28,
+          "sha256": "81ea583aaf1ff2b55bc18ec2c8ef8669f74f1dc101ca0b645da48652f7955c13",
+          "host_ack_ms": 8012.721,
+          "guest_ticks": 165269
+        },
+        {
+          "index": 29,
+          "sha256": "cba307cee31459c38e2245d8255fad204568be0415951582a6b154e041b4ecc0",
+          "host_ack_ms": 7071.912,
+          "guest_ticks": 165100
+        },
+        {
+          "index": 30,
+          "sha256": "373e819167b0a847457f6209489988faca2ebb702e162b7ba7c6c5ca34a0a77b",
+          "host_ack_ms": 7329.426,
+          "guest_ticks": 173652
+        },
+        {
+          "index": 31,
+          "sha256": "dbd48d361887f21d612aca9ec675dac759873aabfbfa95a471e90e71f1166a78",
+          "host_ack_ms": 6736.676,
+          "guest_ticks": 165569
+        },
+        {
+          "index": 32,
+          "sha256": "6116af25d4805c45590b43293334303efe8356e4c0bb005fbf2b4fd67437e632",
+          "host_ack_ms": 6728.47,
+          "guest_ticks": 165196
+        },
+        {
+          "index": 33,
+          "sha256": "206cabcaab320582e8a7351b5cec2d0a05bba82eb6a7b9915025a18b7eb415c6",
+          "host_ack_ms": 6886.254,
+          "guest_ticks": 165122
+        },
+        {
+          "index": 34,
+          "sha256": "62c12207e8cebe58b1e26f1ab3f9c8fe83756e93d28c1f2d31b6314de068356c",
+          "host_ack_ms": 6861.569,
+          "guest_ticks": 165268
+        },
+        {
+          "index": 35,
+          "sha256": "c351a3d9d627afd32d289c28c4698b0e3859bc0dc5eefc3f345907e4c21367dd",
+          "host_ack_ms": 7007.704,
+          "guest_ticks": 165780
+        }
+      ]
+    }
+  ]
+}

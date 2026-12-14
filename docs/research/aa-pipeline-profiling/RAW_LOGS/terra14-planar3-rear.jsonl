@@ -1,0 +1,24 @@
+{"event": "observer", "t": 111188.2084874, "cpu": 5.34375, "ticks": 0, "rate": 4500000, "uart": 0, "read": 0, "frames": 0, "irq": 0, "rejected": 0, "pixels": "P6"}
+{"event": "on", "t": 111776.5232737, "cpu": 571.59375, "ticks": 19318379, "rate": 16000000, "uart": 382207, "read": 63467520, "frames": 0, "irq": 0, "rejected": 0}
+{"event": "rx_on", "t": 111776.6099102, "cpu": 571.6875, "ticks": 19318641, "rate": 16000000, "uart": 382266, "read": 63485908, "frames": 0, "irq": 0, "rejected": 0, "position": 382242}
+{"event": "sys", "t": 111776.8346403, "cpu": 571.890625, "ticks": 19319952, "rate": 16000000, "uart": 383180, "read": 63521280, "frames": 0, "irq": 0, "rejected": 0, "position": 383028}
+{"event": "av", "t": 111776.8825422, "cpu": 571.9375, "ticks": 19320214, "rate": 16000000, "uart": 383277, "read": 63521792, "frames": 0, "irq": 0, "rejected": 0, "position": 383227}
+{"event": "yield", "t": 111776.9758172, "cpu": 572.03125, "ticks": 19321001, "rate": 16000000, "uart": 383815, "read": 63521792, "frames": 0, "irq": 0, "rejected": 0, "position": 383773}
+{"event": "check", "t": 111777.255596, "cpu": 572.296875, "ticks": 19323360, "rate": 16000000, "uart": 385074, "read": 63554560, "frames": 0, "irq": 0, "rejected": 0, "position": 385044}
+{"event": "open", "t": 111777.283547, "cpu": 572.328125, "ticks": 19323622, "rate": 16000000, "uart": 385370, "read": 63554560, "frames": 0, "irq": 0, "rejected": 0, "position": 385239}
+{"event": "sys", "t": 111778.3469759, "cpu": 573.375, "ticks": 19335419, "rate": 16000000, "uart": 389226, "read": 64461312, "frames": 0, "irq": 0, "rejected": 0, "position": 389023}
+{"event": "init", "t": 111779.2378822, "cpu": 574.234375, "ticks": 19343808, "rate": 16000000, "uart": 392882, "read": 64488960, "frames": 0, "irq": 0, "rejected": 0, "position": 392761}
+{"event": "signal", "t": 111779.2682247, "cpu": 574.265625, "ticks": 19344070, "rate": 16000000, "uart": 393249, "read": 64488960, "frames": 0, "irq": 0, "rejected": 0, "position": 393039}
+{"event": "overlay", "t": 111779.88349, "cpu": 574.828125, "ticks": 19350100, "rate": 16000000, "uart": 393965, "read": 64488960, "frames": 0, "irq": 0, "rejected": 0, "position": 393931}
+{"event": "show", "t": 111780.1466516, "cpu": 575.078125, "ticks": 19352197, "rate": 16000000, "uart": 394976, "read": 64562688, "frames": 0, "irq": 0, "rejected": 0, "position": 394775}
+{"event": "status", "t": 111780.2051427, "cpu": 575.140625, "ticks": 19352721, "rate": 16000000, "uart": 395376, "read": 64562688, "frames": 1, "irq": 0, "rejected": 0, "position": 395254}
+{"event": "capture", "t": 111780.2054262, "cpu": 575.140625, "ticks": 19352721, "rate": 16000000, "uart": 395376, "read": 64562688, "frames": 1, "irq": 0, "rejected": 0}
+{"event": "lcd", "t": 111780.5097346, "cpu": 575.421875, "ticks": 19355343, "rate": 16000000, "uart": 396299, "read": 64591360, "frames": 3, "irq": 3, "rejected": 0, "number": 2}
+{"event": "lcd", "t": 111780.6645047, "cpu": 575.5625, "ticks": 19356391, "rate": 16000000, "uart": 396515, "read": 64603648, "frames": 5, "irq": 5, "rejected": 0, "number": 4}
+{"event": "off", "t": 111786.9343718, "cpu": 581.484375, "ticks": 19419307, "rate": 16000000, "uart": 410631, "read": 64615936, "frames": 67, "irq": 67, "rejected": 0}
+{"event": "rx_off", "t": 111786.9678544, "cpu": 581.515625, "ticks": 19419570, "rate": 16000000, "uart": 410893, "read": 64615936, "frames": 68, "irq": 67, "rejected": 0, "position": 410774}
+{"event": "capture", "t": 111786.9682175, "cpu": 581.515625, "ticks": 19419570, "rate": 16000000, "uart": 410893, "read": 64615936, "frames": 68, "irq": 67, "rejected": 0}
+{"event": "sys", "t": 111787.0269292, "cpu": 581.578125, "ticks": 19420094, "rate": 16000000, "uart": 411533, "read": 64615936, "frames": 69, "irq": 68, "rejected": 0, "position": 411452}
+{"event": "resume", "t": 111787.7310297, "cpu": 582.25, "ticks": 19426123, "rate": 16000000, "uart": 414701, "read": 64645120, "frames": 72, "irq": 72, "rejected": 0, "position": 414654}
+{"event": "gdi", "t": 111788.2393101, "cpu": 582.75, "ticks": 19436086, "rate": 16000000, "uart": 415009, "read": 64661504, "frames": 72, "irq": 72, "rejected": 0, "position": 414989}
+{"event": "closed", "t": 111793.2993822, "cpu": 587.625, "ticks": 19521558, "rate": 16000000, "uart": 421145, "read": 64976896, "frames": 72, "irq": 72, "rejected": 0, "position": 421131}

@@ -1,5 +1,9 @@
 # 다음 작업
 
+## Terra 609b07f 후속 · 실기 HOLD
+
+후방 P0, 보호된 독립 복구, 실기 검증 전 영상·DSP, Bluetooth 및 재연결을 계속한다. VID_INIT 실패 원인, GDI 실제 드라이버 비용, USB 최초 수신과 scanout 연결을 계측한다. 안전 조건과 기존 순정 우선권을 유지한다. [세부 인계](research/aa-pipeline-profiling/HANDOFF_609B07F.md).
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)
