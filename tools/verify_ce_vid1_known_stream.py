@@ -35,6 +35,21 @@ class NoSnapshot(Snapshot):
         return super().HeapAlloc(heap, flags, size, *args)
 
 
+class FirstFill(Snapshot):
+    """Model a successful first DECODE followed by the conditional .061 DSP fill."""
+    injected = False
+
+    def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
+        result = super().DeviceIoControl(handle, command, request, size, output, out_size, actual)
+        if command == DECODE and self.decodes == 1:
+            assert result and self.word(output) == 0 and self.word(request + 4) in (0, 0x65)
+            fill = (0x10801080).to_bytes(4, "little") * (WIDTH * HEIGHT // 2)
+            assert self.cpu.mem_read(OUTPUT, len(fill)) != fill
+            self.cpu.mem_write(OUTPUT, fill)
+            self.injected = True
+        return result
+
+
 class OldSession(Snapshot):
     def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
         result = super().DeviceIoControl(handle, command, request, size, output, out_size, actual)
@@ -101,7 +116,7 @@ def verify(build, control=None):
     assert healthy.commands() == ONE_SESSION * 2
     print('Two clean sessions, 8 matching UYVY frames')
     for cls, mode, good in ((Snapshot, 'stale-second', 1), (Torn, 'old-row', 2),
-                            (OldSession, 'previous-session', 0)):
+                            (OldSession, 'previous-session', 0), (FirstFill, 'first-fill', 0)):
         probe = cls(build, mode)
         if cls is OldSession:
             handle = probe.open_decoder()
@@ -110,6 +125,8 @@ def verify(build, control=None):
             probe.clean()
         handle = probe.open_decoder()
         actual = probe.play(handle, packets)
+        if cls is FirstFill:
+            assert probe.injected
         assert actual == packed[:good] + planar[good:]
         probe.close(handle)
         assert probe.claim_open and probe.device_open and probe.buffers and not probe.allocations
