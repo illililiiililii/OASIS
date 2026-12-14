@@ -65,11 +65,21 @@ static CE_HANDLE projection_gate(CE_HANDLE cancel)
     return 0;
 }
 
-static int register_clients(uint32_t *created)
+/* The UI can be dismissed while the worker is creating events or keys.
+ * A cancelled listener must stop publishing new attach routes. Treat an
+ * invalid cancellation handle as a stop, just like projection_gate. */
+static int listener_active(CE_HANDLE cancel)
+{
+    return !cancel || WaitForSingleObject(cancel, 0) == WIN_WAIT_TIMEOUT;
+}
+
+static int register_clients(uint32_t *created, CE_HANDLE cancel)
 {
     for (unsigned i = 0; i < sizeof(client_keys) / sizeof(client_keys[0]); ++i) {
         CE_HANDLE key;
         uint32_t disposition;
+        if (!listener_active(cancel))
+            return 0;
         int status = RegCreateKeyExW(HKLM, client_keys[i], 0, 0, 0, 0, 0, &key, &disposition);
         if (status)
             return 0;
@@ -78,6 +88,10 @@ static int register_clients(uint32_t *created)
          * keys this run created; a count cannot express a gap in the list. */
         if (disposition == REG_CREATED_NEW_KEY)
             *created |= 1U << i;
+        if (i && !listener_active(cancel)) {
+            RegCloseKey(key);
+            return 0;
+        }
         if (i)
             status = RegSetValueExW(key, L"DLL", 0, REG_SZ, I30_AA_DRIVER_PATH,
                                     sizeof(I30_AA_DRIVER_PATH));
@@ -166,7 +180,7 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     if (switching && signals[0] && signals[1] &&
         (!report || (cancel && opened == sizeof(phase_names) / sizeof(phase_names[0])))) {
         message = L"Could not register the USB test driver.";
-        if (register_clients(&created)) {
+        if (register_clients(&created, cancel) && listener_active(cancel)) {
             OutputDebugStringW(L"i30 USB attach ready. Connect Samsung phone.\r\n");
             if (report) {
                 wait_for_projection(events, report, context);

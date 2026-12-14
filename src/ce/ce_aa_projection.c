@@ -1212,7 +1212,9 @@ static void stop_microphone(Projection *video)
 
 static int capture_allowed(const Projection *video)
 {
-    if (!video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
+    /* Channel discovery and SETUP are also needed on the stock Bluetooth
+     * route. Only the user's USB audio selection permits taking WaveIn. */
+    if (!video->usb_audio || !video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
         video->granted_focus != PROJECTED || !video->window ||
         i30_projection_surface() != video->window)
         return 0;
