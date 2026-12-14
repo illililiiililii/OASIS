@@ -38,3 +38,6 @@ bsp-md5.txt	06_13_00b	645	5e3a62cb210713cfef882fd5916f39f6b6faac427f19d500aa0092
 dv-md5.txt	1_00_00_05a	642	b2af1b73a27fb9d2a18866a659b5d79d13e875cf06c82cbba3526c82fc2b3022	TI copyright, documentation only	https://software-dl.ti.com/dsps/dsps_public_sw/sdo_sb/targetcontent/dvsdk/WinCE/1_00_00_05a/exports/md5sum.txt
 sdk100-md5.txt	01_00_00	1660	3a5e00b296e7006b190bf022e5d8177207ba88a716180d88b74ba772a1a7d7ea	TI copyright, documentation only	https://software-dl.ti.com/sdoemb/sdoemb_public_sw/wince_sdk/01_00_00/exports/md5sum.txt
 filter.html	1_10_00_05	70001	195dc4437f72ad4c06555b26a2d4b9ade1dbf580ce70234e8451402d90765a48	TI HTML, published MD5 mismatch, excluded	https://software-dl.ti.com/dsps/dsps_public_sw/sdo_sb/targetcontent/dvsdk/WinCE/1_00_00_05a/exports/dshow_1_10_00_05_release_notes.html
+dmtrm.pdf	SPRUGN4S	30407879	28d50eb07bf989c481154958d15f6e20c1c9d1698e5bfb542902ec27a2a07f87	TI copyright, documentation only	https://www.ti.com/lit/ug/sprugn4s/sprugn4s.pdf
+id6.c	v6.10	18606	cb3af81dbe86a18f9cdd8a619e786071d0b962e4e9c8a5795c0b9ee8281cfe90	GPL-2.0	https://raw.githubusercontent.com/torvalds/linux/v6.10/arch/arm/mach-omap2/id.c
+ti-cpufreq.c	v6.10	12329	93f4776774f6a364970aa472f4c0b3055068e558e0550ee0178b3d8f686d5720	GPL-2.0	https://raw.githubusercontent.com/torvalds/linux/v6.10/drivers/cpufreq/ti-cpufreq.c

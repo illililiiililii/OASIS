@@ -1,13 +1,13 @@
 # TI 자료 검증과 GD13MY 판정 경계
 
-2026-12-14 · [파일별 버전·출처·SHA-256·권리 범위](ti-inventory.tsv) · 원본은 D:/GD13MY-Dev-Interim/Workspace/ti6 에만 보관한다. 첨부 폴더에 지시서 외 Gemini 보고서는 없어 지시서에서 전달된 주장만 검증했다. PDF 전문을 내려받아 페이지 단위로 추출하고 아래 관련 표와 본문을 확인했다. 3,492쪽 전체를 사람이 정독한 범위로 확대하지 않는다.
+2026-12-14 · [파일별 버전·출처·SHA-256·권리 범위](ti-inventory.tsv) · 원본은 D:/GD13MY-Dev-Interim/Workspace/ti6 에만 보관한다. 추가 첨부된 [Gemini 보고서 대조](gemini.md)에서 두 SoC 계열의 속도 등급 및 DSS 계수 차이를 정리했다. PDF 전문을 내려받아 페이지 단위로 추출하고 아래 관련 표와 본문을 확인했다. 3,492쪽 전체를 사람이 정독한 범위로 확대하지 않는다.
 
 ## 실제 식별과 안전한 확인
 
-- [SPRUF98Y](https://www.ti.com/lit/ug/spruf98y/spruf98y.pdf#page=189) pp.189–191 표 1-6~10, p.932. CONTROL_IDCODE 0x4830A204의 31:28은 리비전, 27:12는 Hawkeye다. ES1.0 B6D6, ES2.0 이후 표의 B7AE는 3530/3525 공통이다. 제품 구분은 0x4800244C 하위 16비트의 표준 패턴 0C00/4C00/1C00/5C00 순서로 3530/3525/3515/3503이다. SGX [14:13] 0 정상, 1 제한, 2 없음. IVA [12] 및 NEON/VFP [4]는 1이면 비활성이다. CONTROL_STATUS 0x480022F0(p.898)는 별개다.
-- [Linux v3.0 control.h](https://github.com/torvalds/linux/blob/v3.0/arch/arm/mach-omap2/control.h#L344) 344–372와 [id.c](https://github.com/torvalds/linux/blob/v3.0/arch/arm/mach-omap2/id.c#L195) 195–201, 251, 292–307에서 오프셋 044C, 비트와 3630 계열 B891 분기를 대조했다. B891만으로 DM3730 품번 확정 불가. SPRS507H pp.1–5에서 두 부품 모두 IVA2.2, 3530만 SGX. SPRS685D pp.1–5는 37xx 비교용이다. 표 1-6 속도 필드는 실시간 클럭이 아니다. BSP 6.13 p.5의 720/520 MHz도 일부 3530 동작점이다.
+- [SPRUF98Y](https://www.ti.com/lit/ug/spruf98y/spruf98y.pdf#page=189) pp.189–191 표 1-6~10, p.932. CONTROL_IDCODE 0x4830A204의 31:28은 리비전, 27:12는 Hawkeye다. ES1.0 B6D6, ES2.0 이후 표의 B7AE는 3530/3525 공통이다. OMAP35x 계열 확인 후 제품 구분은 0x4800244C 하위 16비트의 표준 패턴 0C00/4C00/1C00/5C00 순서로 3530/3525/3515/3503이다. SGX [14:13] 0 정상, 1 제한, 2 없음. IVA [12] 및 NEON/VFP [4]는 1이면 비활성이다. CONTROL_STATUS 0x480022F0(p.898)는 별개다.
+- [Linux v3.0 control.h](https://github.com/torvalds/linux/blob/v3.0/arch/arm/mach-omap2/control.h#L344) 344–372와 [id.c](https://github.com/torvalds/linux/blob/v3.0/arch/arm/mach-omap2/id.c#L195) 195–201, 251, 292–307에서 오프셋 044C, 비트와 3630 계열 B891 분기를 대조했다. B891만으로 DM3730 품번 확정 불가. SPRS507H pp.1–5에서 두 부품 모두 IVA2.2, 3530만 SGX. SPRS685D pp.1–5는 37xx 비교용이다. SPRUF98Y p.192의 0x4830A20C 하위 4비트는 0이면 600/430, 8이면 720/520 MHz 등급이다. AM/DM37x 양산품은 SPRUGN4S pp.198–199에 따라 0x4800244C bit 9로 등급을 구분한다. 실시간 클럭은 별도로 확인해야 한다. BSP 6.13 p.5의 720/520 MHz도 일부 3530 동작점이다.
 - 읽기 전용 확인은 외부 라벨과 승인된 서비스 로그의 실물 IDCODE, OMAP Status, OPP 기록을 우선한다. 누락 시 미확인으로 유지한다. 에뮬레이터 응답, 드라이버 이름, 정적 상수만으로 칩을 결정하지 않는다. 새 물리주소 매핑이나 클럭 변경은 하지 않는다.
-- SPRUFN0A pp.7–10, TRM pp.212,966의 IVA MMU2 0x5D000000은 레지스터다. 예약 RAM 용량이 아니다. pp.1216–1217,1249–1256의 VRFB는 회전 주소 변환이다. pp.2303–2307,2410–2412는 YUV2/UYVY 4:2:2와 색 변환, 스케일링 경로를 보여 준다. I420/NV12 직접 수용이나 WinCE 오버레이 가용성은 별도 확인해야 한다. DSS VID1은 동명의 CE 스트림 장치와 구분한다. 후방 선점 검증 전 직접 점유 금지.
+- SPRUFN0A pp.7–10, TRM pp.212,966의 IVA MMU2 0x5D000000은 레지스터다. 예약 RAM 용량이 아니다. pp.1216–1217,1249–1256의 VRFB는 회전 주소 변환이다. pp.2303–2307,2410–2412는 YUV2/UYVY 4:2:2와 색 변환, 스케일링 경로를 보여 준다. p.2484 VIDFORMAT에 I420/NV12 열거값은 없다. WinCE 드라이버 내 변환과 오버레이 가용성은 별도 확인해야 한다. DSS VID1은 동명의 CE 스트림 장치와 구분한다. 후방 선점 검증 전 직접 점유 금지.
 - [SPRZ278F](https://www.ti.com/lit/er/sprz278f/sprz278f.pdf) pp.13,23,26,61,81,102의 DISPC 축소, IVA 캐시 블록 길이, EDMA 우선순위, 리비전 식별과 DMA·인터럽트 잔류 시 IDLE 복귀 문제를 실리콘 리비전별로 대조해야 한다. DMB 교착 원인으로 확정하지 않는다.
 
 ## 코덱의 가능 범위
