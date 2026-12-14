@@ -43,6 +43,32 @@ def receiver(vm):
             print(raw, present, logged, len(vm.events))
 
 
+def owner_test(vm, core, read):
+    # Validate the owner token before adding it to .061 dispatch observations.
+    # Do not emulate kernel scheduling or treat a busy lock as an actual wait.
+    section = core['sections'][0]
+    base = int(section['runtime_va'],16)
+    offset = 0x4002bd80 - base
+    assert 0 <= offset < section['stored_bytes']-512
+    vm.cpu.mem_map(0x4002b000,4096)
+    vm.cpu.mem_write(0x4002bd80,read(int(section['stored_va'],16)+offset,512)[0])
+    vm.cpu.mem_map(0xffffc000,4096)
+    token, lock = 0x3456, 0x590000
+    vm.put(0xffffc808, token)
+    vm.put(lock,1)
+    vm.put(lock+4,token)
+    vm.run(0x4002bd80-vm.base,lock)
+    assert vm.get(lock) == 2 and vm.get(lock+4) == token
+    vm.run(0x4002be78-vm.base,lock)
+    assert vm.get(lock) == 1 and vm.get(lock+4) == token
+    vm.put(0xffffc808,0x5678)
+    vm.run(0x4002bd80-vm.base,lock,stop=0x4002bdc4)
+    assert vm.cpu.reg_read(UC_ARM_REG_R0) == lock+4
+    assert vm.cpu.reg_read(UC_ARM_REG_R0+1) == 0x5678
+    assert vm.get(lock) == 1 and vm.get(lock+4) == token
+    print('same owner 1->2->1, alternate owner reaches atomic helper')
+
+
 def fat(vm, directory):
     streams = read_members((directory/'BSP.hdr').read_bytes(), (directory/'BSP.spd.000').read_bytes())
     image, = (raw for _, _, raw, entry, _ in streams if entry['name'] == 'kernel')
@@ -53,6 +79,17 @@ def fat(vm, directory):
     assert (v, section['size']) == (0xc02c1000, 81665)
     vm.cpu.mem_map(v, section['stored_bytes'])
     vm.cpu.mem_write(v, read(int(section['stored_va'], 16), section['stored_bytes'])[0])
+    # Bind the observed LR to the read wrapper and both exported entry points.
+    mod = module_details(next(r for r in rom['contents'] if r['name'].lower() == 'exfat.dll'), read)
+    symbols = {r['name']:int(mod['virtual_base'],16)+int(r['rva'],16) for r in mod['exports']}
+    assert symbols['FSD_ReadFile'] == 0xc02c2418
+    assert symbols['FSD_ReadFileWithSeek'] == 0xc02c24f4
+    for site,target in ((0x2484,0x80c0),(0x2570,0x80c0),(0x80dc,0x13fcc),
+                        (0x8100,0x7c70),(0x810c,0x13fdc),(0x7e8c,0xcfe0),(0x7f30,0xcfe0)):
+        op = vm.get(0xc02c0000+site)
+        assert op == 0xeb000000 | (((target-site-8)//4) & 0xffffff)
+    assert vm.get(0xc02c80d8) == vm.get(0xc02c8108) == 0xe28800a0
+    print('FSD read wrapper and nested lock calls matched')
     # The second XIP section is CE compressed. The stored bytes are not IAT words.
     from phase1_rom import expand
     from struct import unpack_from
@@ -69,6 +106,7 @@ def fat(vm, directory):
         target, = unpack_from('<I',decoded,slot-base)
         assert names[target] == name
         print(hex(stub),hex(slot),hex(target),name)
+    owner_test(vm,core,read)
     obj, vol, table, methods, data, word, leave = range(0x510000, 0x580000, 0x10000)
     for addr, value in ((obj+12, vol), (obj+20, data), (obj+24, vol), (vol+24, table),
                         (vol+0x40, 0xfffff), (vol+0x44, 0xffffe), (vol+0x68, 8),
@@ -143,7 +181,26 @@ if __name__ == '__main__':
             if Path(path).stem.lower() == 'gddmedia')
     assert sha256(app).hexdigest() == '2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7'
     machine = Arm(app)
-    receiver(machine)
+    # Run the telemetry hooks against actual ARM receiver instructions. The
+    # isolated VM uses flat addresses, so replace only the MMU lookup.
+    import observe_ce_dispatch as observer
+    from unittest.mock import patch
+    from tempfile import TemporaryDirectory
+    from types import SimpleNamespace
+    class ReceiverFixture:
+        def __init__(self, root):
+            self.output = Path(root)/'probe'
+            self.cpu = machine.cpu
+            self.uart = SimpleNamespace(output=b'')
+            self.irq_counts = {}
+    with TemporaryDirectory() as tmp, patch.object(observer, 'instruction',
+            lambda cpu,addr: 0x3456 if addr == 0xffffc808 else machine.get(addr)):
+        fixture = observer.watch(ReceiverFixture)(tmp)
+        receiver(machine)
+        rows = [json.loads(line) for line in fixture.output.with_suffix('.receiver.jsonl').read_text().splitlines()]
+        assert [r['protocol_available'] for r in rows if 'protocol_available' in r] == [False,True]*2
+        assert len(rows) == 12 and all(r['owner'] == '0x3456' for r in rows)
+        print('receiver hooks',len(rows))
     fat(machine, root)
     for folder in args.traces:
         observe(folder)
