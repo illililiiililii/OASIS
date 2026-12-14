@@ -1,5 +1,9 @@
 # GD13MY Android Auto 에이전트 인계
 
+## 2026-12-14 [가속 연구와 실폰 비교](docs/research/gd13my-hardware-acceleration/README.md)
+
+RC5 유지. 실폰에서 재생과 마이크 서비스를 함께 공지한 경우만 GDI 출력에 도달했다. --bt-screen-only는 비교 전용이다. 실기와 RC6는 보류한다.
+
 2026-12-14 [RC5 PC 시험과 승인 기록](docs/testing/GD13MY_RC5_GATE.md) · 실기 HOLD 52/100. RC4 대비 동일 입력 ACK 중앙값이 1257→1296 ms로 늘어 속도 개선은 미입증. 개인 시험 자료와 호스트 UTC는 실폰 사본에만 사용했다. 실제 본체·불량 매체 쓰기 금지. RC4와 순정 원본 보존.
 
 2026-12-14 [RC4 종료 기록](docs/testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](docs/research/standard-gen4-gd/README.md) · [VID1 격리 시험](docs/testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.

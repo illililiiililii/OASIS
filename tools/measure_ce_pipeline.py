@@ -51,6 +51,7 @@ class Bench(ce.NativeUsbStress):
         assert abi['sha256'] == sha256(path.read_bytes()).hexdigest()
         self.screen_only = abi.get('bt_screen_only', False)
         self.usb_unavailable = usb_unavailable
+        self.bt_mic_format = False
         self.playback_queries = self.capture_queries = 0
         if self.screen_only or usb_unavailable:
             self.optional_channels.remove(4)
@@ -83,7 +84,9 @@ class Bench(ce.NativeUsbStress):
     def waveInOpen(self, *args):
         self.capture_queries += 1
         assert not self.screen_only or self.usb_unavailable
-        return super().waveInOpen(*args)
+        # Base fixture verifies WAVE_FORMAT_QUERY, mapper and exact PCM format.
+        result = super().waveInOpen(*args)
+        return 0 if self.bt_mic_format else result
 
     def waveOutOpen(self, handle, device, fmt, callback, instance, flags, *_):
         assert self.usb_unavailable, 'Stock Bluetooth must not open or probe WaveOut'
@@ -275,8 +278,12 @@ class Bench(ce.NativeUsbStress):
         raise RuntimeError('Handoff limit')
 
 
-def measure(dll, files, peer, frames, count, fragment, usb_unavailable, focus_probe):
+def measure(dll, files, peer, frames, count, fragment, usb_unavailable, focus_probe, bt_mic_format=False):
     guest = Bench(dll, files, peer, frames, count, usb_unavailable)
+    if bt_mic_format:
+        assert not usb_unavailable and not guest.screen_only and 4 in guest.optional_channels
+        guest.bt_mic_format = True
+        guest.optional_channels.append(5)
     guest.fragment = fragment
     guest.focus_probe = focus_probe
     guest.attach()
@@ -289,6 +296,8 @@ def measure(dll, files, peer, frames, count, fragment, usb_unavailable, focus_pr
         assert guest.control_order == [(i+offset, i+offset) for i in range(len(frames))], guest.control_order
     if usb_unavailable:
         assert guest.playback_queries == guest.capture_queries == 1
+    if bt_mic_format:
+        assert guest.playback_queries == 0 and guest.capture_queries == 1
     assert guest.audio_focus_denied
     assert [event[:3] for event in guest.touch_reports] == list(guest.gesture)
     assert not guest.allocations and not any(guest.stack)
@@ -318,6 +327,8 @@ if __name__ == '__main__':
     parser.add_argument('--rom-exports', type=Path, required=True)
     parser.add_argument('--openssl', type=Path, required=True)
     parser.add_argument('--usb-unavailable', action='store_true', help='Select USB sound with both formats unavailable')
+    parser.add_argument('--bt-mic-format', action='store_true',
+                        help='Check stock Bluetooth discovery with supported mic format, without capturing PCM')
     parser.add_argument('--focus-probe', action='store_true',
                         help='Request focus behind each video message, scheduling the worker after the reply')
     parser.add_argument('--fragment', action='store_true', help='Inject 513-byte short batch completions')
@@ -333,7 +344,8 @@ if __name__ == '__main__':
         pin = sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
         files = {'i30-aare.opt': b'1\n', 'i30-aare-ca.pem': pem, 'i30-aare-client.pem': pem,
                  'i30-aare-client-key.pem': key.read_bytes(), 'i30-aare-peer-sha256.txt': pin + b'\r\n'}
-        runs = [measure(b/'i30usb.dll', files, peer, frames, args.count, args.fragment, args.usb_unavailable, args.focus_probe) for b in args.builds]
+        runs = [measure(b/'i30usb.dll', files, peer, frames, args.count, args.fragment, args.usb_unavailable,
+                        args.focus_probe, args.bt_mic_format) for b in args.builds]
         assert len({item['pixels'] for item in runs}) == 1
         print(json.dumps(dict(input=sha256(b''.join(frames)).hexdigest(), sizes=list(map(len, frames)),
                               runs=runs)))

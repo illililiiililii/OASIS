@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## 2026-12-14 [가속 연구와 실폰 비교](research/gd13my-hardware-acceleration/README.md)
+
+8150392 기반 가속 연구와 실폰 분리 시험을 보존했다. 삼성 기본 USB로 복귀했다. 다음 검증은 A2DP 실출력, AOA 동일 케이블 재시작, 카메라와 DMB 전환, 독립 복구다. RC5와 순정 원본 유지, 실기 HOLD.
+
 2026-12-14 [RC5 PC 시험과 승인 기록](testing/GD13MY_RC5_GATE.md) · 실기 HOLD 52/100. RC4 대비 동일 입력 ACK 중앙값이 1257→1296 ms로 늘어 속도 개선은 미입증. Workspace/rc5의 oem-onoff 및 phone-closed 기록을 참조한다. renew-28-rc5-hold에는 개인 인증 자료가 없다. 기존 5회 일반 복원은 그대로 유지한다. VendorCo는 재검사 대상에서 제외한다.
 
 2026-12-14 [RC4 종료 기록](testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](research/standard-gen4-gd/README.md) · [VID1 격리 시험](testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.
