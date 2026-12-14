@@ -100,3 +100,11 @@ $py=$env:GD13MY_PYTHON
 - 진단 옵션을 켜면 usb_accessory_open 두 인자가 이제 콜백 번호와 데이터 인터페이스 번호다. 0,0은 기존 로그와 구분하려면 빌드 확인이 필요하다. 일반 코드의 허용 정책은 그대로다. build_ff10.py single만 두 포인터가 다르면 세션을 시작하지 않는다. ADB만 콜백되면 연결 자체가 안 되는 위험 때문에 이 방식을 일반화하지 않았다.
 - build_ff10.py의 새 출력은 Workspace/accel11-usb다. 이전 accel10-ce 실폰 실험 해시를 재현하려면 cbf1903 소스를 별도 작업 경로에서 사용한다. 새 packed와 single의 isolated-field-diagnostic-batch/i30usb.dll을 이 순서로 tests/verify_av11_attach.py에 준다. ADB 번호 0 및 1, 콜백 순서 양방향 4조합 모두 버전 쓰기 2→1. 가상 USBD로 콜백을 직접 호출해 파이프 선택을 확인한 범위다.
 - tests/verify_ff10.py 12조건 및 verify_ff10_mic.py 2조건 재통과. single은 verify_ff10.run에 planar, revoke-planar, bad-first를 각각 적용해 ACK 12, 표시 12/11/12개, 터치와 해제, 첫 프레임 폴백을 확인했다. stage_ff10.py single로 해시 고정 개인 사본 128개 확인. 이미지 27dd7f5a3a22f766b2dc6e6483a44792fa549a369d6c9d576a22f2215202b075, DLL 2a50dfaa30be8674dea9fcb9f5e5199d30f534a4ce19ddaaa0c525474345ab67. 휴대폰 재연결 및 인증 재시도 개선 미확인.
+
+## 실폰 후진 대조 · single
+
+실폰을 연결한 채 AA를 다시 열었다. 기존 AOA 상태에서 usb_accessory_open(0,0) 1건, usb_deadline(1,1), usb_auth_end(3,1). 단일 콜백도 TLS 응답 지연을 해결하지 못했다. 격리한 PC ADB로 이미 승인된 삼성폰의 accessory,adb 세션만 일시 해제하고 MTP → AOA 재열거로 영상 재개. 앞 session의 진단 파일은 남았으나 재열거 뒤 진단 값은 파일에서 확인할 수 없었다. 아래는 별도 UART와 호스트 집계 및 LCD 표본으로 검증했다. 소리·통화·폰 앱 조작은 하지 않았다.
+
+- Workspace/accel10/single-phone/*.serial.log와 ffcam11.jsonl을 tools/av12_phone_lcd.py에 순서대로 준다. [결과](av12-single.json)의 각 host_button_s를 --interval 네 값으로 두 번 지정. 350ms 간격으로 갱신된 LCD PNG의 해시와 av9_lcd.camera_number, UART 길이 및 호스트 시각을 기록했다. first_sample_s는 버튼 조작 전후 시각을 기준으로 한 최초 **식별 표본**까지의 차이다. 게스트 처리 시간, 첫 스캔아웃이나 실기 지연을 의미하지 않는다.
+- 152767 클러스터, 16단절. 36.914–37.510초에 155/159, 35.052–35.711초에 000/003 확인. 첫 회 순정 ShowCameraInput 상태 로그가 FF10 종료보다 먼저, 둘째는 그 반대였다. 두 번째 첫 표본의 UART 크기 632274는 상태 로그 위치 633340보다 작다. 버퍼 flush 차이도 있어 로그만으로 대기 관계를 추정할 수 없다. 두 번 모두 표시권 양보, 해제 후 복귀, 스칼라 재개, 첫 800×480, GDI 임시 출력과 DD 수락, 이후 LCD 변화 확인. DD 뒤 해시 변화는 화면 내용의 정확성을 입증하지 않는다.
+- tests/test_av12_phone_lcd.py는 부팅 초기 후진 해제를 구분하고 동일 프레임 반복, 순서 오류, 표시 변화 누락, 새 디코딩 누락을 거부한다. PC 보관 증거의 공개 범위는 집계와 SHA-256으로 한정했다.
