@@ -1,0 +1,125 @@
+{
+  "stock": {
+    "sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+    "members": 119,
+    "owned": 322418,
+    "fragmented": {},
+    "rb_breaks": 0
+  },
+  "keep-applied": {
+    "sha256": "c8ed2b6f3ca3d61757feee6baee8ed11034e4d6ad4ee30534703fa6b6534e353",
+    "members": 123,
+    "owned": 324673,
+    "fragmented": {
+      "/application/navi/nfdnavigui_lit.gcf": 21
+    },
+    "rb_breaks": 0,
+    "probes": {
+      "one_fat": {
+        "relative_sector": 3072,
+        "rejected": "FAT disagreement"
+      },
+      "payload": {
+        "relative_sector": 342373,
+        "rejected": "APP content mismatch /application/asr/mediazen/bin/gddvoicehandler.exe"
+      },
+      "retained": {
+        "relative_sector": 27098,
+        "rejected": "APP content mismatch /application/av/rbmedia_lit.gcf"
+      }
+    }
+  },
+  "cold11": {
+    "sha256": "c8ed2b6f3ca3d61757feee6baee8ed11034e4d6ad4ee30534703fa6b6534e353",
+    "members": 123,
+    "owned": 324673,
+    "fragmented": {
+      "/application/navi/nfdnavigui_lit.gcf": 21
+    },
+    "rb_breaks": 0
+  },
+  "four-applied": {
+    "sha256": "bec95fab97f824b302d52798fc978da3791bf3ff98bb36c4cf469bf60091b2e2",
+    "members": 119,
+    "owned": 322419,
+    "fragmented": {
+      "/application/asr/mediazen/bin/vhresdll.dll": 1,
+      "/application/navi/gddnavi.exe": 4,
+      "/application/navi/mnsearch_dll.dll": 1,
+      "/application/navi/mozen.dll": 1,
+      "/application/navi/graphics.dll": 1,
+      "/application/navi/nfdnavigui_lit.gcf": 19,
+      "/application/bgnavi.bmp": 1,
+      "/application/ucomh_new.exe": 1
+    },
+    "rb_breaks": 0,
+    "probes": {
+      "one_fat": {
+        "relative_sector": 3083,
+        "rejected": "FAT disagreement"
+      },
+      "payload": {
+        "relative_sector": 273283,
+        "rejected": "APP content mismatch /application/asr/mediazen/bin/gddvoicehandler.exe"
+      },
+      "retained": {
+        "relative_sector": 27098,
+        "rejected": "APP content mismatch /application/av/rbmedia_lit.gcf"
+      }
+    }
+  },
+  "coldfour": {
+    "sha256": "bec95fab97f824b302d52798fc978da3791bf3ff98bb36c4cf469bf60091b2e2",
+    "members": 119,
+    "owned": 322419,
+    "fragmented": {
+      "/application/asr/mediazen/bin/vhresdll.dll": 1,
+      "/application/navi/gddnavi.exe": 4,
+      "/application/navi/mnsearch_dll.dll": 1,
+      "/application/navi/mozen.dll": 1,
+      "/application/navi/graphics.dll": 1,
+      "/application/navi/nfdnavigui_lit.gcf": 19,
+      "/application/bgnavi.bmp": 1,
+      "/application/ucomh_new.exe": 1
+    },
+    "rb_breaks": 0
+  },
+  "again-applied": {
+    "sha256": "37022d1ddb0c073b8caeda13b2bcaf08a266f5c21906a132f65d057519054381",
+    "members": 123,
+    "owned": 324673,
+    "fragmented": {
+      "/application/bt/dhabiggui_lit.gcf": 4,
+      "/application/navi/mnsearch_dll.dll": 1,
+      "/application/navi/nfdnavigui_lit.gcf": 8,
+      "/application/bgnavi.bmp": 1
+    },
+    "rb_breaks": 0,
+    "probes": {
+      "one_fat": {
+        "relative_sector": 3072,
+        "rejected": "FAT disagreement"
+      },
+      "payload": {
+        "relative_sector": 204532,
+        "rejected": "APP content mismatch /application/asr/mediazen/bin/gddvoicehandler.exe"
+      },
+      "retained": {
+        "relative_sector": 27098,
+        "rejected": "APP content mismatch /application/av/rbmedia_lit.gcf"
+      }
+    }
+  },
+  "coldagain": {
+    "sha256": "37022d1ddb0c073b8caeda13b2bcaf08a266f5c21906a132f65d057519054381",
+    "members": 123,
+    "owned": 324673,
+    "fragmented": {
+      "/application/bt/dhabiggui_lit.gcf": 4,
+      "/application/navi/mnsearch_dll.dll": 1,
+      "/application/navi/nfdnavigui_lit.gcf": 8,
+      "/application/bgnavi.bmp": 1
+    },
+    "rb_breaks": 0
+  }
+}
