@@ -1,0 +1,23 @@
+{
+  "stock-run": {
+    "queued_tick": 20430200,
+    "queue_uart_offset": 541980,
+    "ready_uart_offset": 546864,
+    "host_lower_s": 1.1071202754974365,
+    "host_upper_s": 2.1086392402648926
+  },
+  "rc5-run": {
+    "queued_tick": 20430181,
+    "queue_uart_offset": 500969,
+    "ready_uart_offset": 600335,
+    "host_lower_s": 208.954820394516,
+    "host_upper_s": 209.96131658554077
+  },
+  "layout-run": {
+    "queued_tick": 20430202,
+    "queue_uart_offset": 536016,
+    "ready_uart_offset": 540930,
+    "host_lower_s": 1.4705679416656494,
+    "host_upper_s": 2.472038984298706
+  }
+}

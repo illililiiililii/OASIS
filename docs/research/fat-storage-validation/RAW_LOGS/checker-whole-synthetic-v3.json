@@ -1,0 +1,33 @@
+{
+  "synthetic_only": true,
+  "file_size": 1,
+  "head": 3,
+  "extra_cluster": 4,
+  "cases": [
+    {
+      "case": "normal",
+      "accepted": true,
+      "owned_clusters": 2
+    },
+    {
+      "case": "extra_cluster",
+      "accepted": true,
+      "owned_clusters": 3
+    },
+    {
+      "case": "cycle",
+      "accepted": false,
+      "error": "ValueError: Invalid, shared or cyclic DiskA cluster 3 at /A.BIN"
+    },
+    {
+      "case": "outside_fat",
+      "accepted": true,
+      "owned_clusters": 2
+    },
+    {
+      "case": "fat_mirror_disagreement",
+      "accepted": false,
+      "error": "ValueError: DiskA FAT32 mirrors disagree: {'data_clusters': 80616, 'fats_equal': False, 'fat_entries_different': 1, 'fat_copy_lbas': [32, 668], 'first_last_different_entries': [3, 3], 'first_copy_different_lbas': [32]}"
+    }
+  ]
+}

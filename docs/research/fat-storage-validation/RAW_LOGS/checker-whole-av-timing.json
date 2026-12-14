@@ -1,0 +1,73 @@
+{
+  "synthetic_only": true,
+  "file_size": 1,
+  "head": 5,
+  "extra_cluster": 6,
+  "cases": [
+    {
+      "case": "normal",
+      "accepted": true,
+      "owned_clusters": 4,
+      "av_layout": {
+        "clusters": 1,
+        "breaks": 0,
+        "contiguous": true
+      },
+      "wall_ms": 196.78850000491366,
+      "cpu_ms": 171.875,
+      "rss_bytes": 287510528,
+      "process_peak_working_set_bytes": 415174656
+    },
+    {
+      "case": "extra_cluster",
+      "accepted": true,
+      "owned_clusters": 5,
+      "av_layout": {
+        "clusters": 2,
+        "breaks": 0,
+        "contiguous": true
+      },
+      "wall_ms": 191.53999999980442,
+      "cpu_ms": 203.125,
+      "rss_bytes": 290004992,
+      "process_peak_working_set_bytes": 415846400
+    },
+    {
+      "case": "cycle",
+      "accepted": false,
+      "error": "ValueError: Invalid, shared or cyclic DiskA cluster 5 at /Application/Av/RBMedia_lit.gcf",
+      "wall_ms": 163.35459999390878,
+      "cpu_ms": 156.25,
+      "rss_bytes": 290684928,
+      "process_peak_working_set_bytes": 416526336
+    },
+    {
+      "case": "outside_fat",
+      "accepted": true,
+      "owned_clusters": 4,
+      "av_layout": {
+        "clusters": 1,
+        "breaks": 0,
+        "contiguous": true
+      },
+      "wall_ms": 147.81850000144914,
+      "cpu_ms": 156.25,
+      "rss_bytes": 291397632,
+      "process_peak_working_set_bytes": 417239040
+    },
+    {
+      "case": "fat_mirror_disagreement",
+      "accepted": false,
+      "error": "ValueError: DiskA FAT32 mirrors disagree: {'data_clusters': 80616, 'fats_equal': False, 'fat_entries_different': 1, 'fat_copy_lbas': [32, 668], 'first_last_different_entries': [5, 5], 'first_copy_different_lbas': [32]}",
+      "wall_ms": 63.95959999645129,
+      "cpu_ms": 62.5,
+      "rss_bytes": 291397632,
+      "process_peak_working_set_bytes": 417239040
+    },
+    {
+      "case": "source_changed_after_snapshot",
+      "accepted": true,
+      "source_changed": true
+    }
+  ]
+}

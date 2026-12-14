@@ -1,0 +1,20 @@
+e0021b03 False [] 1
+e0021b03 True [(224, 27, 3)] 3
+e003950400 False [] 1
+e003950400 True [(224, 149, 4)] 2
+receiver hooks 12
+FSD read wrapper and nested lock calls matched
+0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection
+0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection
+same owner 1->2->1, alternate owner reaches atomic helper
+clusters 1 error 0 instructions 170
+clusters 16 error 0 instructions 1985
+clusters 256 error 0 instructions 31025
+clusters 1024 error 0 instructions 123953
+clusters 16 error 23 instructions 1926
+D:\GD13MY-Dev-Interim\Workspace\accel8\stock-run b'[E0 02 1B 03 00 0A 0A]' 522663 526440 3.015 2 0 0 0
+D:\GD13MY-Dev-Interim\Workspace\accel8\stock-run b'[E0 03 95 04 00 0A 0A]' 542014 542383 1.004 0 0 0 0
+D:\GD13MY-Dev-Interim\Workspace\accel8\rc5-run b'[E0 02 1B 03 00 0A 0A]' 487983 498269 17.112 16 11 2 0
+D:\GD13MY-Dev-Interim\Workspace\accel8\rc5-run b'[E0 03 95 04 00 0A 0A]' 593901 594195 1.003 0 0 0 0
+D:\GD13MY-Dev-Interim\Workspace\accel8\layout-run b'[E0 02 1B 03 00 0A 0A]' 516782 520596 4.021 3 0 0 0
+D:\GD13MY-Dev-Interim\Workspace\accel8\layout-run b'[E0 03 95 04 00 0A 0A]' 536076 536316 1.001 0 0 0 0

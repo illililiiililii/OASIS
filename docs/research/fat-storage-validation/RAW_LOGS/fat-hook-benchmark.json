@@ -1,0 +1,203 @@
+{
+  "scope": "Unicorn ARM code; FAT lookup and locks mocked; not physical timing",
+  "samples": [
+    {
+      "per_instruction_hook": false,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 3752000,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 3009800,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 21865600,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 74628000,
+          "host_cpu_ns": 78125000
+        },
+        {
+          "wall_ns": 3175500,
+          "host_cpu_ns": 0
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 0\nclusters 16 error 0 instructions 0\nclusters 256 error 0 instructions 0\nclusters 1024 error 0 instructions 0\nclusters 16 error 23 instructions 0\n"
+    },
+    {
+      "per_instruction_hook": true,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 2885000,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 6224900,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 62025800,
+          "host_cpu_ns": 62500000
+        },
+        {
+          "wall_ns": 175914900,
+          "host_cpu_ns": 156250000
+        },
+        {
+          "wall_ns": 6804400,
+          "host_cpu_ns": 15625000
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 170\nclusters 16 error 0 instructions 1985\nclusters 256 error 0 instructions 31025\nclusters 1024 error 0 instructions 123953\nclusters 16 error 23 instructions 1926\n"
+    },
+    {
+      "per_instruction_hook": true,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 1795800,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 4230600,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 80053800,
+          "host_cpu_ns": 93750000
+        },
+        {
+          "wall_ns": 200451600,
+          "host_cpu_ns": 187500000
+        },
+        {
+          "wall_ns": 4486800,
+          "host_cpu_ns": 15625000
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 170\nclusters 16 error 0 instructions 1985\nclusters 256 error 0 instructions 31025\nclusters 1024 error 0 instructions 123953\nclusters 16 error 23 instructions 1926\n"
+    },
+    {
+      "per_instruction_hook": false,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 3919500,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 3448800,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 24716000,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 52872200,
+          "host_cpu_ns": 62500000
+        },
+        {
+          "wall_ns": 3556100,
+          "host_cpu_ns": 0
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 0\nclusters 16 error 0 instructions 0\nclusters 256 error 0 instructions 0\nclusters 1024 error 0 instructions 0\nclusters 16 error 23 instructions 0\n"
+    },
+    {
+      "per_instruction_hook": false,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 3048400,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 3290600,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 15338300,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 62871200,
+          "host_cpu_ns": 62500000
+        },
+        {
+          "wall_ns": 3666900,
+          "host_cpu_ns": 15625000
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 0\nclusters 16 error 0 instructions 0\nclusters 256 error 0 instructions 0\nclusters 1024 error 0 instructions 0\nclusters 16 error 23 instructions 0\n"
+    },
+    {
+      "per_instruction_hook": true,
+      "lengths": [
+        1,
+        16,
+        256,
+        1024,
+        16
+      ],
+      "runs": [
+        {
+          "wall_ns": 3540200,
+          "host_cpu_ns": 15625000
+        },
+        {
+          "wall_ns": 8078400,
+          "host_cpu_ns": 0
+        },
+        {
+          "wall_ns": 77320800,
+          "host_cpu_ns": 78125000
+        },
+        {
+          "wall_ns": 209233600,
+          "host_cpu_ns": 203125000
+        },
+        {
+          "wall_ns": 4121700,
+          "host_cpu_ns": 0
+        }
+      ],
+      "output": "FSD read wrapper and nested lock calls matched\n0xc02d3fcc 0xc02d5084 0x4002bd80 EnterCriticalSection\n0xc02d3fdc 0xc02d5088 0x4002be78 LeaveCriticalSection\nsame owner 1->2->1, alternate owner reaches atomic helper\nclusters 1 error 0 instructions 170\nclusters 16 error 0 instructions 1985\nclusters 256 error 0 instructions 31025\nclusters 1024 error 0 instructions 123953\nclusters 16 error 23 instructions 1926\n"
+    }
+  ]
+}

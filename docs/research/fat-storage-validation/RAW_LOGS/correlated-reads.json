@@ -1,0 +1,248 @@
+{
+  "trace": "gd13my-window-20261214-134735-652806.av8.jsonl",
+  "target_sha256": "c8ff58bc0114f0352a0e84741ff4b5a76f7ebf7ddb19d893efb6542752a721f1",
+  "transitions": [
+    3,
+    5,
+    2479,
+    2519,
+    2531,
+    2546,
+    2568,
+    2576,
+    2578,
+    6730,
+    6739,
+    6757,
+    7682,
+    11436,
+    12924,
+    14380
+  ],
+  "reads": [
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 16090,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 15.395437717437744,
+      "lock_enter_seconds": 4.00543212890625e-05,
+      "extents_seconds": 15.366203308105469,
+      "extent_ends": [
+        3
+      ],
+      "matching_transition_ends": [
+        3
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 65071975,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 27.51264476776123,
+      "lock_enter_seconds": 0.00020241737365722656,
+      "extents_seconds": 27.444548845291138,
+      "extent_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380,
+        268435455
+      ],
+      "matching_transition_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 2442347,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 14.919804573059082,
+      "lock_enter_seconds": 4.1961669921875e-05,
+      "extents_seconds": 14.902984619140625,
+      "extent_ends": [
+        3
+      ],
+      "matching_transition_ends": [
+        3
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 56885652,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 26.169835090637207,
+      "lock_enter_seconds": 4.0531158447265625e-05,
+      "extents_seconds": 26.111687183380127,
+      "extent_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380,
+        268435455
+      ],
+      "matching_transition_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 5587390,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 17.027741193771362,
+      "lock_enter_seconds": 4.5299530029296875e-05,
+      "extents_seconds": 17.019760131835938,
+      "extent_ends": [
+        3
+      ],
+      "matching_transition_ends": [
+        3
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 49047329,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 30.173109531402588,
+      "lock_enter_seconds": 5.984306335449219e-05,
+      "extents_seconds": 30.11296010017395,
+      "extent_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380,
+        268435455
+      ],
+      "matching_transition_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 6845962,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 16.252718687057495,
+      "lock_enter_seconds": 4.6253204345703125e-05,
+      "extents_seconds": 16.23002815246582,
+      "extent_ends": [
+        3
+      ],
+      "matching_transition_ends": [
+        3
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 54413560,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 25.312186241149902,
+      "lock_enter_seconds": 4.1961669921875e-05,
+      "extents_seconds": 25.24660873413086,
+      "extent_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380,
+        268435455
+      ],
+      "matching_transition_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 19636,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 10.874640941619873,
+      "lock_enter_seconds": 4.076957702636719e-05,
+      "extents_seconds": 10.863146543502808,
+      "extent_ends": [
+        3
+      ],
+      "matching_transition_ends": [
+        3
+      ]
+    },
+    {
+      "object": 2,
+      "owner": "0x5420002",
+      "offset": 77448370,
+      "size": 512,
+      "parent": "0xc02c2488",
+      "host_seconds": 18.969339609146118,
+      "lock_enter_seconds": 4.1484832763671875e-05,
+      "extents_seconds": 18.928515672683716,
+      "extent_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380,
+        268435455
+      ],
+      "matching_transition_ends": [
+        2479,
+        6730,
+        7682,
+        11436,
+        12924,
+        14380
+      ]
+    }
+  ],
+  "matched": [
+    3,
+    2479,
+    6730,
+    7682,
+    11436,
+    12924,
+    14380
+  ]
+}

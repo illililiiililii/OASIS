@@ -1,0 +1,6 @@
+{"cut": 1, "half": true, "wrong": 0, "acks": 1, "painted": 1, "decoded": 1, "packed": 1, "peak": 2416664, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 30770, "graceful": false}
+{"cut": 1, "half": false, "wrong": 0, "acks": 1, "painted": 1, "decoded": 1, "packed": 1, "peak": 2416664, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 22041, "graceful": false}
+{"cut": 5, "half": true, "wrong": 0, "acks": 5, "painted": 5, "decoded": 5, "packed": 5, "peak": 3208104, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 78565, "graceful": false}
+{"cut": 5, "half": false, "wrong": 0, "acks": 5, "painted": 5, "decoded": 5, "packed": 5, "peak": 3208104, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 74223, "graceful": false}
+{"cut": 11, "half": true, "wrong": 0, "acks": 11, "painted": 11, "decoded": 11, "packed": 11, "peak": 3208104, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 127447, "graceful": false}
+{"cut": 11, "half": false, "wrong": 0, "acks": 11, "painted": 11, "decoded": 11, "packed": 11, "peak": 3208104, "left": 0, "owner": 0, "allocs": 0, "surfaces": 0, "bsd": 0, "input_copy": 123673, "graceful": false}

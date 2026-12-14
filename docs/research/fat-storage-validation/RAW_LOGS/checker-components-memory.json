@@ -1,0 +1,114 @@
+{
+  "scope": "component tests, not whole-image audit",
+  "cases": [
+    {
+      "case": "contiguous",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "result": {
+        "clusters": 3,
+        "breaks": 0,
+        "contiguous": true
+      },
+      "wall_ms": 2.071,
+      "traced_peak_bytes": 96
+    },
+    {
+      "case": "fragmented",
+      "expected": "accepted_but_noncontiguous",
+      "outcome": "accepted",
+      "result": {
+        "clusters": 3,
+        "breaks": 1,
+        "contiguous": false
+      },
+      "wall_ms": 0.014,
+      "traced_peak_bytes": 96
+    },
+    {
+      "case": "severely_fragmented_100000",
+      "expected": "accepted_but_noncontiguous",
+      "outcome": "accepted",
+      "result": {
+        "clusters": 100000,
+        "breaks": 99999,
+        "contiguous": false
+      },
+      "wall_ms": 26.174,
+      "traced_peak_bytes": 64
+    },
+    {
+      "case": "cycle",
+      "expected": "rejected",
+      "outcome": "rejected",
+      "result": "ValueError: Invalid, shared or cyclic DiskA cluster 3 at /synthetic",
+      "wall_ms": 0.808,
+      "traced_peak_bytes": 4397
+    },
+    {
+      "case": "out_of_table_reference",
+      "expected": "rejected_expected",
+      "outcome": "accepted",
+      "result": 2,
+      "wall_ms": 0.075,
+      "traced_peak_bytes": 3013
+    },
+    {
+      "case": "overlong_chain_size_mismatch",
+      "expected": "rejected_expected",
+      "outcome": "accepted",
+      "result": 3,
+      "wall_ms": 0.044,
+      "traced_peak_bytes": 3014
+    },
+    {
+      "case": "matching_fat_copies",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "result": {
+        "data_clusters": 65928,
+        "fats_equal": true,
+        "fat_entries_different": 0,
+        "fat_copy_lbas": [
+          32,
+          552
+        ],
+        "first_last_different_entries": [],
+        "first_copy_different_lbas": []
+      },
+      "wall_ms": 2.029,
+      "traced_peak_bytes": 720
+    },
+    {
+      "case": "mismatched_fat_copies",
+      "expected": "detected",
+      "outcome": "accepted",
+      "result": {
+        "data_clusters": 65928,
+        "fats_equal": false,
+        "fat_entries_different": 1,
+        "fat_copy_lbas": [
+          32,
+          552
+        ],
+        "first_last_different_entries": [
+          3,
+          3
+        ],
+        "first_copy_different_lbas": [
+          32
+        ]
+      },
+      "wall_ms": 3.212,
+      "traced_peak_bytes": 4352
+    },
+    {
+      "case": "injected_read_error",
+      "expected": "rejected",
+      "outcome": "rejected",
+      "result": "OSError: injected read failure",
+      "wall_ms": 2.23,
+      "traced_peak_bytes": 265552
+    }
+  ]
+}

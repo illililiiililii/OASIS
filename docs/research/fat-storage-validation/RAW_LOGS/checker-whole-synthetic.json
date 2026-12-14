@@ -1,0 +1,18 @@
+{
+  "synthetic_only": true,
+  "file_size": 1,
+  "head": 3,
+  "extra_cluster": 4,
+  "cases": [
+    {
+      "case": "normal",
+      "accepted": false,
+      "error": "ValueError: negative seek value -66059264"
+    },
+    {
+      "case": "extra_cluster",
+      "accepted": false,
+      "error": "ValueError: negative seek value -66059264"
+    }
+  ]
+}
