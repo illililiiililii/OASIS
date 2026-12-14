@@ -1,5 +1,11 @@
 # GD13MY.KOR.SOP.00.061 영상 가속 선택
 
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](checklist.md) · [ARM 디코더 비교](arm7.md) · [순정 미디어와 교착](dispatch7.md) · [DSP](dsp7.md) · [Bluetooth](bt7.md) · [독립 복구](recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 [복구 마지막 재확인과 VID1 주소 겹침 시험](follow-up.md) · 2026-12-14 · 격리 시험, RC5 불변
 
 2026-12-14 · 기준 8150392, renew-28-rc5 · 실기 설치 HOLD

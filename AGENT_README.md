@@ -1,5 +1,11 @@
 # GD13MY Android Auto 에이전트 인계
 
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](docs/research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](docs/research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](docs/research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](docs/research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](docs/research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](docs/research/gd13my-hardware-acceleration/recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 ## 2026-12-14 [가속 연구와 실폰 비교](docs/research/gd13my-hardware-acceleration/README.md)
 
 RC5 유지. 실폰에서 재생과 마이크 서비스를 함께 공지한 경우만 GDI 출력에 도달했다. --bt-screen-only는 비교 전용이다. 실기와 RC6는 보류한다.

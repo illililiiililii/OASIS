@@ -1,5 +1,11 @@
 # 현재 프로젝트 상태
 
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](research/gd13my-hardware-acceleration/recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 2026-12-14 [RC5 PC 시험과 승인 기록](testing/GD13MY_RC5_GATE.md) · 실기 HOLD 52/100. RC4 대비 동일 입력 ACK 중앙값이 1257→1296 ms로 늘어 속도 개선은 미입증. 가상 OEM 119→123→119, 가상폰 3605초, 실폰 두 번째 세션 30분 이상. 지속 음악·마이크·동일 케이블 재실행 실패. 실물 USB와 독립 복구 미검증.
 
 2026-12-14 [RC4 종료 기록](testing/GD13MY_RC4_GATE.md) · [4세대 심층 대조](research/standard-gen4-gd/README.md) · [VID1 격리 시험](testing/GD13MY_RC4_DSP.md). 실기·USB HOLD 52/100. 가상 OEM 119→123→119, 가상폰 60분, 삼성폰 30분 및 분리 복귀 확인. RC4 설치 파일 불변.

@@ -1,5 +1,11 @@
 # 최신 인계 진입점
 
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](research/gd13my-hardware-acceleration/recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 [복구 마지막 재확인과 VID1 주소 겹침 시험](research/gd13my-hardware-acceleration/follow-up.md) · 2026-12-14 · 격리 시험, RC5 불변
 
 ## 2026-12-14 [가속 연구와 실폰 비교](research/gd13my-hardware-acceleration/README.md)
@@ -150,3 +156,9 @@ TLS 자격 증명 분리 Phase 1은 `experiment/tls-credential-separation`에서
 2026-11-29 연결 안정화·티맵 작업 인계: 사용자 지시가 기존 로드맵보다 우선한다. 작업 카드는 [AARE_CONNECT_STABILITY_TASK](testing/AARE_CONNECT_STABILITY_TASK.md), 전체 결과는 [검증 기록](testing/AARE_CONNECT_STABILITY_VERIFICATION_20261129.md)이다. 기준 성공 이미지 `build/aare-only-v8-rebuild/gd13my-aare-only.img`(`4c79b496…`)와 인증서·AOA 식별자·winusb-direct는 그대로다. 별도 이미지는 `build/connect-stability-20261129/`(`52fe4ab1…`)와 `build/uiconfig-experiment-20261129/`(`fc09556b…`)에 있다. 호스트는 비정상 투사 해제 시 세션당 최대 3회 재연결, 게스트는 남은 드라이버 등록 키를 재사용한다. UiConfig는 옵티인이며 인셋 0이라 티맵 증상 해결은 미검증이다. 단위 114개·ARM/API·가상폰 재연결(재인증+ACK) 통과. 실폰 재연결·시동·터치·후방카메라는 사용자 승인 대기이며, 승인 전 요청하거나 사용자가 닫은 창을 다시 열지 않는다.
 
 2026-11-29 AARE 전용 재빌드 인계: 신규 바이너리와 이미지는 `build/aare-only-v8-rebuild/`, 해시·명령·결과는 [빌드·검증 기록](testing/AARE_ONLY_FIRMWARE_BUILD_VERIFICATION_20261129.md)에 있다. 신규 바이너리 ARM/API 8/8, 단위 36/36 통과. 실폰 뷰어는 새 이미지와 별도 상태 DB `live-aare-only-final.sqlite3`로 1800초 실행 후 정상 종료했고 `gd13my-window-20261129-135100-529015.*`에서 `transport=winusb-direct`, AAP Version Response, TLS 1.2 상호인증, `AUTH_COMPLETE`, 서비스 탐색, H.264 첫 프레임까지 확인했다. 사용자가 화면에서 확인한 Google AA `통신 오류 16`은 `표시되지 않음`이다(도구 관측 아님, 의미 UNKNOWN). 사용자가 요청 범위를 `연결/영상만`으로 제한해 터치·분리·재연결·시동 재시작·후방카메라는 미확인이다. 하네스 수정(`tools/emulate_ce_usb.py`, `tools/verify_gd13my_virtual_phone.py`)만 로컬에 남아 있고 제품 코드·인증서·AOA 식별자는 변경하지 않았다. 가상폰 자동 재연결은 PASS, 스트리밍/카메라는 제품 로그만 관측하고 자동 판정은 하네스·셸 오류로 미확정이다. 문서 확정 후 커밋·푸시한다. 사용자가 닫은 창은 재실행하지 않는다.
+
+### 2026-12-14 후속 인계
+
+- b6ccda2에서 ARM FFmpeg 시험 및 반복 시험기 수정. fc13ee7 뒤 AV 수신 순서 대조 추가. 115307의 RC5 통합 홈 뷰어는 실험 관찰기를 포함한다. 다른 인스턴스를 동시에 열지 않는다.
+- 다음 대조는 튜너 부팅 연결, 내비 동의 후 최초 DMB, 이후 수도권 응답 0 → MEDIA → 가상 후진이다. 수신 창과 게스트 스레드 대기를 추가로 분리해야 한다. 검증된 정상 세션을 다시 돌리는 것만으로는 원인을 분리할 수 없다.
+- 사용자 자율 진행 허용 범위에서 공개 자료 조회, 로컬 격리 빌드, 시험용 뷰어 정상 종료·재시작 및 순정 동의 화면 조작, 가상 튜너와 카메라, 저장소 푸시를 수행했다. Gemini 탭 제어는 초기화 실패로 전송이 없었다. 실기·VendorCo·보호 영역에는 쓰지 않았다.

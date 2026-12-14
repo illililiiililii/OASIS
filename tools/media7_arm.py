@@ -56,6 +56,26 @@ class Arm:
         return self.cpu.reg_read(UC_ARM_REG_R0)
 
 
+def av_change(d):
+    """Reconstruct recipient order and relative WM_COPYDATA stack depth."""
+    vm = Arm(d['ucomh_new'])
+    sent = []
+    def receive(target, msg, param, data):
+        assert msg == 0x4a and param == 0
+        _, size, pointer = unpack('<III', vm.cpu.mem_read(data, 12))
+        payload = bytes(vm.cpu.mem_read(pointer, size))
+        sent.append((target, 0x7f0000-vm.cpu.reg_read(UC_ARM_REG_SP), payload.hex()))
+        return 1
+    vm.cpu.reg_write(UC_ARM_REG_R0+4, 0x700000)
+    vm.cpu.mem_write(0x7f0008, bytes.fromhex('e0021b03'))
+    vm.run(0xdd90, returns={0x4840:0, 0x5e1c:lambda obj, ident, flag, unused: ident,
+                            0x284c8:receive, 0x28924:0, 0x129ac:0}, stop=0x1dee8)
+    assert [target for target, _, _ in sent] == [0x60, 0x70, 0x60, 0xc9, 0xeb]
+    assert sent[0][1]-sent[1][1] == 0x114
+    assert [v for _, _, v in sent] == ['e0021f00'] + ['e0021b03']*4
+    return sent
+
+
 def micom_write(d):
     """Run the stock app packet dispatch through the COREDLL WriteFile boundary."""
     vm = Arm(d['ucomh_new'])
@@ -220,4 +240,4 @@ if __name__ == '__main__':
         if name in ('libmmcodec', 'libvideo', 'gddmedia', 'libipod', 'ucomh_new'):
             assert sha256(data).hexdigest() == expected['DiskA'+path]
             d[name] = data
-    print(json.dumps(dict(micom=micom_write(d), radio_power=radio_power(d), video=video(d), notify=notify(d), isolated_class_pairs=codec(d))))
+    print(json.dumps(dict(av=av_change(d), micom=micom_write(d), radio_power=radio_power(d), video=video(d), notify=notify(d), isolated_class_pairs=codec(d))))

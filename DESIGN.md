@@ -1,5 +1,11 @@
 # GD13MY 디자인 기준
 
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](docs/research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](docs/research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](docs/research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](docs/research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](docs/research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](docs/research/gd13my-hardware-acceleration/recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 ## 2026-12-14 [가속 연구와 실폰 비교](docs/research/gd13my-hardware-acceleration/README.md)
 
 BT 기본값에서 USB 재생 포커스와 서비스 공지를 구분한다. 마이크 형식 지원을 위조하지 않는다. DirectDraw 잠금 뒤에도 표시권을 재검사한다. 두 줄 UYVY와 작업자 버퍼 교환은 별도 검증 대상이다.
