@@ -36,6 +36,18 @@ PC_CAPACITY_PROFILES = {
 }
 
 
+# Confirmed normal OEM FAT32 outcomes. Capacity qualification alone cannot
+# establish the post-install allocation or guarantee reverse response.
+AV_FRAGMENTATION = {
+    ('7f9681aecd844fcb4114362612751a08ad7cb1158018c2efe5c3ac1511e0f64d',
+     '35588359ccf5c0d5ab1ef4851d845d6a15158d6d9364414ea148d4111e462075'): [16],
+    ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',
+     '05571d6df59fccd77b73132c6bfa6c94962688819211811bdf177780ac075563'): [16],
+    ('1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7',
+     '491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61'): [25, 12, 7, 4, 2],
+}
+
+
 def embedded_bench_clock(members):
     # The clock switch can still be present even when its data file is missing.
     markers = (b'I30UTC01', '-i30clock'.encode('utf-16le'), 'i30-emu-utc.bin'.encode('utf-16le'))
@@ -46,12 +58,28 @@ def embedded_bench_clock(members):
 
 def check(archive, at):
     payloads = [(archive / name).read_bytes() for name in ARCHIVE_NAMES]
+    return _check_payloads(payloads, at)
+
+
+def check_bound(archive, at, media, disk, journals, binding_sha256):
+    """Use only the frozen archive pair, never re-open the supplied paths."""
+    from audit_gd13my_oem_app import bound_snapshot
+    snapshot = bound_snapshot(media, disk, archive, journals, binding_sha256)
+    result = _check_payloads(snapshot.payloads, at)
+    result['binding_sha256'] = snapshot.binding_sha256
+    return result
+
+
+def _check_payloads(payloads, at):
     hashes = [sha256(data).hexdigest() for data in payloads]
     entries = list(app_files(*payloads))
     members = {name.casefold(): data for name, data in entries}
     failures = [f'PC clock helper embedded in {path}' for path in embedded_bench_clock(members)]
     certificate_dates = {}
     capacity_profile = PC_CAPACITY_PROFILES.get(tuple(hashes))
+    av_breaks = AV_FRAGMENTATION.get(tuple(hashes))
+    if av_breaks:
+        failures.append('RBMedia_lit.gcf fragmented after normal PC FAT32 OEM application')
     if capacity_profile is None:
         failures.append('APP archive has no matching PC capacity qualification')
     if len(entries) != len(members):
@@ -105,6 +133,7 @@ def check(archive, at):
         'archive': dict(zip(ARCHIVE_NAMES, hashes)),
         'app_count': len(members),
         'pc_capacity_profile': capacity_profile,
+        'observed_pc_av_chain_breaks': av_breaks,
         'certificates': certificate_dates,
         'failures': failures,
         'physical_installation': 'HOLD',
@@ -117,11 +146,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--at', type=datetime.fromisoformat, help='UTC ISO timestamp, defaults to current UTC')
+    parser.add_argument('--media', type=Path)
+    parser.add_argument('--disk', type=Path)
+    parser.add_argument('--journal', type=Path, action='append', default=[])
+    parser.add_argument('--binding-sha256', help='Pin a previous PC DiskA audit including its APP archive')
     args = parser.parse_args()
     at = args.at or datetime.now(timezone.utc)
     if at.utcoffset() is None:
         parser.error('--at must include a UTC offset')
-    result = check(args.archive, at)
+    if args.media or args.disk or args.journal or args.binding_sha256 is not None:
+        if not (args.media and args.disk and args.binding_sha256):
+            parser.error('bound check requires --media, --disk and --binding-sha256 together')
+        result = check_bound(args.archive, at, args.media, args.disk, args.journal, args.binding_sha256)
+    else:
+        result = check(args.archive, at)
     print(json.dumps(result, indent=2))
     return 2 if result['failures'] else 0
 

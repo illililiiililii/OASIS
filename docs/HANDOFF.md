@@ -1,5 +1,59 @@
 # 최신 인계 진입점
 
+## 2026-12-15 · Astra 13 · 8058727 이후 · 실기 HOLD
+
+- P0 부분 완료 [후방 계측](research/gd13my-hardware-acceleration/clock13.md)과 [카메라 ARM](research/gd13my-hardware-acceleration/cam13.md). 실폰 FF10 첫 LCD 8.340/10.490초, USB 가상 시계 16에서 8.088/5.919초. 후진 4회 모두 FF10 종료 전 표시. 디코딩 전 USB 대기에서도 9.477초. CAM 초기화 구간에 카드 읽기 증가가 0인 지연도 있다. 이전 14–15초 로그만으로 대기 원인을 하나로 정할 수 없다. 실기 응답, 반복 터치, DMB·미디어 교착, 오류 동시 발생은 미해결이다. 순정 지연·경고와 화면 소유권 검사를 유지한다.
+- P0 [설치 배치](research/gd13my-hardware-acceleration/keep10.md). 기존 적용·보존 복원·재설치의 전체 체인 재검사와 9개 기록 오류 거부 완료. RB는 보존되나 다른 파일은 최대 21단절. 4fa9878 사전 검사에서 경쟁 1클러스터 조건은 두 이력 모두 거부. Terra cc18906 반영, c8d83ab에서 일시 파일 추가·삭제 감시 및 가상 FAT 경계 교정. 임의 배치에서 연속성, 전원 차단과 재복구, 실기 쓰기 차단은 미확인이다.
+- P0 [독립 복구](research/gd13my-hardware-acceleration/recovery13.md). 보호 비트만으로 크기 변경 export의 MBR 쓰기 전달을 차단할 수 없다. 순정 경로의 실제 호출 여부와 APP 없이 검증기를 먼저 실행할 승인된 진입 경로는 미확인이다. 실제 장치, 불량 USB, RC6 사용 금지.
+- P1 [가상폰 3경로](research/gd13my-hardware-acceleration/clock13.md) 완료. 6dd86d9, Workspace/accel10/av13/vp2·3·4. 동일 36개 입력에서 정수 I420 디코딩 198.31 대 286.36 게스트 ms. 손상 NAL 중단은 ARM 시험. 실폰·가상폰의 장시간 내구성과 실제 A2DP/HFP는 미확인. [DSP](research/gd13my-hardware-acceleration/dsp13.md) UYVY 수용과 새 화면 보장은 별개다. 실 DSP 및 NEON 기본 사용 금지.
+- P1 [재연결](research/gd13my-hardware-acceleration/bt13.md). 247c431 등록 실패 인계 중단은 ARM 시험만 통과했다. 이번 WinCE와 실폰 시험 DLL에는 해당 변경이 없다. 기존 AOA 상태에서 재시도 실패로 PC USB 모드 초기화에 의존했다. 다음에는 동일 PE로 버전 응답부터 재진입 및 실제 음향을 분리 검증한다. 개인 시험 인증 자료는 저장소와 후보에 포함하지 않는다.
+
+## 2026-12-14 · Astra 12 · 실기 HOLD
+
+- P0 [배치와 복원](research/gd13my-hardware-acceleration/keep10.md) PC 전용. 최초 순정 RB 보존 설치 123 → 보존 복원 119 → 재설치 123. 전부 순정 메뉴 승인·적용·가상 USB 없는 콜드 부팅과 두 FAT·해시 확인. 4개 모듈을 지정 삭제해야 한다. 삭제 누락 대조는 4개 잔존, 기존 전체 복원 대조는 RB 10단절. 손상된 RB 또는 공간 부족 시 사용 금지. 실기·RC6·불량 매체 금지.
+- P0 [후방](research/gd13my-hardware-acceleration/keep10.md) 보존본 DMB 선국 중 FRAME 008/010. [실폰](research/gd13my-hardware-acceleration/runtime10.md) single 16단절 대비 보존본 0단절에서 후진 첫 표본까지 호스트 기준 약 35–38초 → 14–15초. 각 2회. 양쪽 모두 AA 복귀 뒤 재디코딩과 LCD 변화. 실기 지연·구조적 해결 미입증. 단축 읽기 장애와 [독립 복구](research/gd13my-hardware-acceleration/recovery10.md) 보호 실패 시 쓰기 위험 유지.
+- P1 개인 시험 경로 Workspace/accel11-usb/{single,contiguous}. 공개 금지. 단일 콜백으로도 기존 AOA에서 TLS 기한 초과. PC USB 모드 초기화 뒤 실폰 투영 가능. 순정 BT 출력 및 자동 재연결 미해결. [DSP](research/gd13my-hardware-acceleration/dsp11.md)와 NEON 강제 사용 금지. 다음 비교는 동일한 리소스 내용 및 같은 호스트 부하에서 UART와 LCD 시간축을 별도 계측한다.
+
+## 2026-12-14 · Astra 11 · 실기 HOLD
+
+- P0 설치 부분 완료. [keep10](research/gd13my-hardware-acceleration/keep10.md) 122개 변형으로 기존 순정 RB를 연속 보존. USB 없는 메뉴 LCD 재확인. 기존 RC5 불합격 유지. [av11_bind](../tools/av11_bind.py)는 PC의 가상 입력에만 적용. 공식 전체 복원과 118개 실험 복원을 구분한다.
+- P0 후방 미해결. 지연 조건 FRAME 005/006 확인, 단축 읽기 뒤 72.477초간 후방 LCD 0. [순정 MMC ARM 대조](research/gd13my-hardware-acceleration/mmc10.md)에서 대기 또는 거짓 성공이 가능해 강제 완료 금지. [독립 복구](research/gd13my-hardware-acceleration/recovery10.md)는 보호 실패 후 쓰기 가능성, 실제 진입과 반복 시 파티션 안전성 미확인.
+- P1 [정수 FFmpeg](research/gd13my-hardware-acceleration/runtime10.md) 개인 실폰 30분 이상, 게스트 DD 698/698, 실제 FPS 우열 미판정. 연결 중 버즈 소리 없음, 분리 재생 정상. 재생 서비스 미광고 시 폰 상세 72. 같은 케이블 TLS 기한 두 차례 초과. 단일 콜백 실험은 ARM에서 중복 요청 2→1, 실폰 확인 전 미통합. 새 빌드 경로 Workspace/accel11-usb, 이전 사본 보존.
+- P1 [DSP](research/gd13my-hardware-acceleration/dsp11.md) 640조건에서 DMB 형식 6의 명령 쌍만 확인. 실제 DSP 완료와 DSS 직접 출력 미검증. Terra 9ef761a의 docs/research/{fat-storage-validation/RECHECK_43.md,neon-kernel-validation/README.md,aa-pipeline-profiling/HANDOFF.md} 대조. 독립 FAT 59조건과 구간 창 9 확인. VFP 소유자 전환 대조에서 D16–31 보존 근거 없음. NEON 강제 금지. 동일 12 AU 3회씩 h264bsd DD 1.40/1.22/1.51, 정수 UYVY 1.16/1.20/3.25, 정수 I420 1.36/1.40/3.75 ARM ACK/s. 부하가 달라 속도 우열 미판정. RC6·불량 USB·실기 쓰기 금지.
+
+## 2026-12-14 · Astra 10 · 43a0f44 후속 · 실기 HOLD
+
+- P0 배치 부분 완료. [보존 실험](research/gd13my-hardware-acceleration/keep10.md)에서 119개 순정 시작 → 순정 설치기 122개 적용 → 합계 123개 정확, 순정 RB 유지, 단절 0. 변형된 RC5 테마를 일부 포기한 사전 조건부 실험이다. 기존 RC5 불합격과 순정 전체 복원 시 재단편화 위험은 유지한다.
+- P0 후방 부분 완료. 보존 실험 DiskA에 종전 DiskA3 설정을 조합한 USB 없는 새 CE에서 순정 경고, DMB→후진 LCD 서로 다른 FRAME 208/223/236, 후진 해제 후 DMB를 육안과 PNG 판독으로 확인했다. 자동 초기 두 장 기록 누락으로 첫 지연 판정 보류. tools/av10_io.py 단위 대조 4조건 통과. 실기 표시·교착 미해결.
+- P0 [보호·독립 재시도](research/gd13my-hardware-acceleration/recovery10.md) 부분 완료. 합성 보호 실패 뒤 하위 쓰기 요청 도달, APP 누락 시 강제 입력 지속 보장 없음. 실제 저장소, 강제 입력, 독립 사전검사와 재파티션은 미해결.
+- P1 [FFmpeg 및 BT 우선](research/gd13my-hardware-acceleration/runtime10.md) ARM 12조건 완료. 실제 AA 연결 성능·복귀·장시간·동일 케이블과 A2DP/HFP 실음 검증 별도. 기존 ACK 및 TLS 유지. NEON, 배포 및 RC6 보류.
+- P1 [DSP](research/gd13my-hardware-acceleration/dsp10.md) ARM 부분 완료. 잔류 슬롯, 대기 인자, 오래된 성공 응답 재현. 실제 DSP 결과·해상도·DSS 공유 미검증. Terra 담당 커널·캐시·독립 FAT 결과는 별도 대조.
+
+## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
+
+[최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)
+
+RC5 123개 일치, RBMedia만 연속인 대조군 첫 판독 가능 LCD 2.618초, 설치 원형 184.641초. 순정 복원 후 재설치 13단절로 불합격. RC6 금지. NEON 강제 사용 금지. 4프레임을 검증한 정수 연산 DLL은 실험 전용이다.
+
+Workspace/accel9/{lcd9-run,rb-only-run,re-prepared,re-applied,bt14-worker} 보존. 뷰어는 기존 RC5 통합 홈이며 변경 DLL은 미반영. 중복 실행 금지. 다음 대조는 가상 매체 읽기 오류와 자동선국 도중 실제 LCD 번호, 순정 할당자 회전 조건의 독립 확인이다. 복구 선검사 이후 실기 재개방과 네이티브 디스플레이에서 설정 변경 경쟁을 검사한다. Terra 브랜치는 읽기 전용으로 사용했다. 실기·VendorCo 금지.
+
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[요구별 현황](research/gd13my-hardware-acceleration/checklist.md) · [후방 P0](research/gd13my-hardware-acceleration/av8.md) · [ARM AA 통합](research/gd13my-hardware-acceleration/runtime8.md) · [복구](research/gd13my-hardware-acceleration/recovery8.md)
+
+기준은 renew-28-rc5. RC6와 물리 매체 제작 보류. OEM 설치 사본에서 후진 큐→상태 13이 호스트 약 209초, 동일 123개 파일 배치 대조는 1.47–2.47초였다. 대조용 이미지는 설치 금지. 순정 응급 진입도 미확인. 다음 PC 후보는 OEM 검증에 --require-contiguous-av를 추가하고 가상 후진과 DMB 자동선국 전환을 별도 확인한다.
+
+- 88a1a62 [BT](research/gd13my-hardware-acceleration/bt8.md), 905f0e5 [DSP](research/gd13my-hardware-acceleration/dsp8.md), ab61444/3476233 표시권, 5cab18f/f73d915 실험 PE, 677b2b6/e9ca084 대조와 배치 검사. Terra 768c230은 별도 브랜치다.
+- Workspace/accel8/strict/decoder.bench는 격리 PE만 허용한다. 재현 명령과 이전 해시 구별은 runtime8.md에 있다. 기존 h264bsd 3.57 → I420 5.49 ACK fps는 호스트 시험이다. CE 로드·30fps·실제 DSP 출력은 미확인.
+- Workspace/accel8의 stock-run, rc5-run, layout-run 관측 기록을 보존했다. detail-run에서 긴 읽기 10건 모두 객체 2의 512 B 요청이었다. [호출별 근거](research/gd13my-hardware-acceleration/av8-extents.json)에 FAT 전환 7개를 대조했다. 다음 검증 대상은 실제 OEM 설치가 만드는 불연속 배치의 재발 조건과 순정 DMB 자동선국 중 미디어 전환이다. 단편화가 없는 OEM 설치를 확인하지 않고 사후 재배치를 실기 해법으로 사용하지 않는다.
+- 사용자 위임으로 로컬 사본 생성, 단일 뷰어 정상 종료·재시작, 격리 시험 및 검증 코드 푸시를 수행했다. 실제 기기·USB·인증 자료 반출 없음. 신규 OEM 설치나 장시간 실폰 시험을 이전 결과로 대체하지 않았다.
+
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](research/gd13my-hardware-acceleration/checklist.md) · [ARM 디코더 비교](research/gd13my-hardware-acceleration/arm7.md) · [순정 미디어와 교착](research/gd13my-hardware-acceleration/dispatch7.md) · [DSP](research/gd13my-hardware-acceleration/dsp7.md) · [Bluetooth](research/gd13my-hardware-acceleration/bt7.md) · [독립 복구](research/gd13my-hardware-acceleration/recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 [복구 마지막 재확인과 VID1 주소 겹침 시험](research/gd13my-hardware-acceleration/follow-up.md) · 2026-12-14 · 격리 시험, RC5 불변
 
 ## 2026-12-14 [가속 연구와 실폰 비교](research/gd13my-hardware-acceleration/README.md)
@@ -150,3 +204,9 @@ TLS 자격 증명 분리 Phase 1은 `experiment/tls-credential-separation`에서
 2026-11-29 연결 안정화·티맵 작업 인계: 사용자 지시가 기존 로드맵보다 우선한다. 작업 카드는 [AARE_CONNECT_STABILITY_TASK](testing/AARE_CONNECT_STABILITY_TASK.md), 전체 결과는 [검증 기록](testing/AARE_CONNECT_STABILITY_VERIFICATION_20261129.md)이다. 기준 성공 이미지 `build/aare-only-v8-rebuild/gd13my-aare-only.img`(`4c79b496…`)와 인증서·AOA 식별자·winusb-direct는 그대로다. 별도 이미지는 `build/connect-stability-20261129/`(`52fe4ab1…`)와 `build/uiconfig-experiment-20261129/`(`fc09556b…`)에 있다. 호스트는 비정상 투사 해제 시 세션당 최대 3회 재연결, 게스트는 남은 드라이버 등록 키를 재사용한다. UiConfig는 옵티인이며 인셋 0이라 티맵 증상 해결은 미검증이다. 단위 114개·ARM/API·가상폰 재연결(재인증+ACK) 통과. 실폰 재연결·시동·터치·후방카메라는 사용자 승인 대기이며, 승인 전 요청하거나 사용자가 닫은 창을 다시 열지 않는다.
 
 2026-11-29 AARE 전용 재빌드 인계: 신규 바이너리와 이미지는 `build/aare-only-v8-rebuild/`, 해시·명령·결과는 [빌드·검증 기록](testing/AARE_ONLY_FIRMWARE_BUILD_VERIFICATION_20261129.md)에 있다. 신규 바이너리 ARM/API 8/8, 단위 36/36 통과. 실폰 뷰어는 새 이미지와 별도 상태 DB `live-aare-only-final.sqlite3`로 1800초 실행 후 정상 종료했고 `gd13my-window-20261129-135100-529015.*`에서 `transport=winusb-direct`, AAP Version Response, TLS 1.2 상호인증, `AUTH_COMPLETE`, 서비스 탐색, H.264 첫 프레임까지 확인했다. 사용자가 화면에서 확인한 Google AA `통신 오류 16`은 `표시되지 않음`이다(도구 관측 아님, 의미 UNKNOWN). 사용자가 요청 범위를 `연결/영상만`으로 제한해 터치·분리·재연결·시동 재시작·후방카메라는 미확인이다. 하네스 수정(`tools/emulate_ce_usb.py`, `tools/verify_gd13my_virtual_phone.py`)만 로컬에 남아 있고 제품 코드·인증서·AOA 식별자는 변경하지 않았다. 가상폰 자동 재연결은 PASS, 스트리밍/카메라는 제품 로그만 관측하고 자동 판정은 하네스·셸 오류로 미확정이다. 문서 확정 후 커밋·푸시한다. 사용자가 닫은 창은 재실행하지 않는다.
+
+### 2026-12-14 후속 인계
+
+- b6ccda2에서 ARM FFmpeg 시험 및 반복 시험기 수정. fc13ee7 뒤 AV 수신 순서 대조 추가. 115307의 RC5 통합 홈 뷰어는 실험 관찰기를 포함한다. 다른 인스턴스를 동시에 열지 않는다.
+- 다음 대조는 튜너 부팅 연결, 내비 동의 후 최초 DMB, 이후 수도권 응답 0 → MEDIA → 가상 후진이다. 수신 창과 게스트 스레드 대기를 추가로 분리해야 한다. 검증된 정상 세션을 다시 돌리는 것만으로는 원인을 분리할 수 없다.
+- 사용자 자율 진행 허용 범위에서 공개 자료 조회, 로컬 격리 빌드, 시험용 뷰어 정상 종료·재시작 및 순정 동의 화면 조작, 가상 튜너와 카메라, 저장소 푸시를 수행했다. Gemini 탭 제어는 초기화 실패로 전송이 없었다. 실기·VendorCo·보호 영역에는 쓰지 않았다.

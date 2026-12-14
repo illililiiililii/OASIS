@@ -171,12 +171,15 @@ static int save_settings(const SettingsView *view)
     return 1;
 }
 
-static const CE_WCHAR *test_usb(int automatic)
+static int test_usb(int automatic)
 {
-    if (i30_usb_file_exists(safe_mode))
-        return L"Android Auto is disabled in safe mode.";
-    if (automatic)
-        DeleteFileW(WIDE_STRING(I30_USB_AUTO_PENDING_PREF));
+    int published = 0;
+    if (automatic) {
+        if (!i30_usb_safe_marker_absent() ||
+            !save_preference(WIDE_STRING(I30_USB_AUTO_PENDING_PREF), 0))
+            return 0;
+    } else if (i30_usb_file_exists(safe_mode))
+        return 0;
     const CE_WCHAR *result = i30_usb_file_exists(I30_AA_DRIVER_PATH) ?
         i30_usb_listen(automatic ? I30_USB_AUTOSTART : I30_USB_TEST, 0) : L"The USB client DLL is missing.";
     if (automatic && result && result[0] == L'P') {
@@ -184,19 +187,28 @@ static const CE_WCHAR *test_usb(int automatic)
         static const CE_WCHAR ready[] = L"Phone answered the Android Auto version request.\r\nProjection setup is pending.";
         unsigned i = 0;
         while (ready[i] && result[i] == ready[i]) ++i;
-        if (!ready[i] && !result[i])
-            save_preference(WIDE_STRING(I30_USB_AUTO_PENDING_PREF), 1);
+        if (!ready[i] && !result[i] && i30_usb_file_exists(autostart) &&
+            i30_usb_safe_marker_absent()) {
+            const CE_WCHAR *path = WIDE_STRING(I30_USB_AUTO_PENDING_PREF);
+            /* CREATE_NEW. A competing publisher's file must not be overwritten. */
+            CE_HANDLE file = CreateFileW(path, 0x40000000, 0, 0, 1, 0x80, 0);
+            if (file != (CE_HANDLE)-1) {
+                published = CloseHandle(file);
+                if (!published)
+                    DeleteFileW(path);
+            }
+        }
     }
     OutputDebugStringW(result);
     OutputDebugStringW(L"\r\n");
-    return result;
+    return published;
 }
 
 static void wake_projection(void)
 {
     for (unsigned elapsed = 0; elapsed < 600000U; elapsed += 500U) {
         if (FindWindowW(projection_class, 0) ||
-            i30_usb_file_exists(safe_mode) ||
+            !i30_usb_safe_marker_absent() ||
             (!i30_usb_file_exists(autostart) && !i30_usb_file_exists(boot_auto)))
             return;
         CE_HANDLE foreground = GetForegroundWindow();
@@ -489,10 +501,8 @@ void i30_ce_entry(void)
         if (i30_usb_file_exists(autostart)) {
             OutputDebugStringW(L"i30 USB startup requested.\r\n");
             const int aare = i30_usb_file_exists(I30_AA_AARE_MODE);
-            if (aare)
-                test_usb(1);
-            /* The native Android Auto listener owns the whole session, including Discovery. */
-            if (!aare || i30_usb_file_exists(WIDE_STRING(I30_USB_AUTO_PENDING_PREF)))
+            /* Only this listener's successful publication can wake the legacy path. */
+            if (!aare || (test_usb(1) && i30_usb_file_exists(WIDE_STRING(I30_USB_AUTO_PENDING_PREF))))
                 wake_projection();
         }
     } else if (has_command(wake, sizeof(wake) / sizeof(*wake) - 1)) {

@@ -454,6 +454,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     if ui_config_discovery:
                         units.append('-DI30_UI_CONFIG_DISCOVERY')
                 units.extend((tls_library, *link_libs))
+            elif target == DRIVER:
+                # The standalone version probe uses memcpy and memset as well.
+                units.extend(link_libs)
             linker = f'-Wl,--emit-relocs,-T,{source / "ce_minimal.ld"}'
             keep_usb_entry = ('-Wl,--gc-sections,-u,USBDeviceAttach',) if video else ()
             link_dirs = ()

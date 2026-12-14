@@ -1,4 +1,4 @@
-/* Isolated bare-metal ARM benchmark. No WinCE binary or shared target memory. */
+/* Single-owner ARM benchmark. Optional PE adapter is for Unicorn only. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <malloc.h>
@@ -9,6 +9,9 @@
 static AVCodecContext *decoder;
 static AVFrame *frame;
 static AVPacket *packet;
+#ifdef I30_CE_PE_BENCH
+#include "ce_ffmpeg_heap.h"
+#else
 static uintptr_t brk_top = 0x1000000;
 void *_sbrk(ptrdiff_t bytes) {
     uintptr_t before = brk_top;
@@ -17,6 +20,8 @@ void *_sbrk(ptrdiff_t bytes) {
     brk_top += bytes;
     return (void *)before;
 }
+
+#endif
 
 unsigned heap_used(void) { return mallinfo().uordblks; }
 
@@ -37,6 +42,10 @@ int decoder_open(void) {
     frame = av_frame_alloc();
     if (!decoder || !packet || !frame) return -3;
     decoder->thread_count = 1;
+#ifdef I30_CE_PE_BENCH
+    /* Never acknowledge a concealed reference picture in this experiment. */
+    decoder->err_recognition |= AV_EF_EXPLODE;
+#endif
     return avcodec_open2(decoder, codec, NULL);
 }
 
@@ -54,6 +63,9 @@ int decoder_step(uint8_t *input, int size, uint32_t *planes) {
     if (result < 0) return result;
     result = avcodec_receive_frame(decoder, frame);
     if (result < 0) return result;
+#ifdef I30_CE_PE_BENCH
+    if ((frame->flags & AV_FRAME_FLAG_CORRUPT) || frame->decode_error_flags) return -3;
+#endif
     if (frame->format != AV_PIX_FMT_YUV420P) return -2;
     planes[0] = frame->width;
     planes[1] = frame->height;

@@ -24,7 +24,7 @@ FAILED = 0x80004005
 
 class DirectDraw(Machine):
     def __init__(self, path):
-        super().__init__(path)
+        super().__init__(path, rom_evidence=getattr(path, "rom_evidence", None))
         imports = next(item for item in self.pe.DIRECTORY_ENTRY_IMPORT if item.dll.lower() == b'ddraw.dll')
         create, = imports.imports
         self.put(create.address, self.hook('create_draw'))
@@ -181,6 +181,25 @@ class DirectDraw(Machine):
         return 0
 
 
+def require_revocation(provider, rom):
+    """Run ownership checks on exactly the in-memory bytes about to be staged."""
+    if not __debug__:
+        raise ValueError('DirectDraw qualification requires Python assertions')
+    class Snapshot:
+        rom_evidence = rom
+
+        def read_bytes(self):
+            return provider
+
+    try:
+        snapshot = Snapshot()
+        if 'I30DdrawPresentStatus' not in DirectDraw(snapshot).exports:
+            raise ValueError('Provider lacks status and ownership retry support')
+        verify(snapshot)
+    except AssertionError as exc:
+        raise ValueError('DirectDraw lifecycle or camera revocation check failed') from exc
+
+
 def verify(path):
     expected = b'\x10\x00\x20\x01\x11\x02\x21\x03' + b'\xa5' * 4
     expected += b'\x10\x04\x20\x05\x11\x06\x21\x07' + b'\xa5' * 4
@@ -310,7 +329,8 @@ if __name__ == '__main__':
 
         with TemporaryDirectory(dir=ROOT / 'build') as folder:
             work = Path(folder)
-            target, _ = build(args.staging_compiler.resolve(strict=True), work, work, rom_exports(),
+            target, _ = build(args.staging_compiler.resolve(strict=True), work, work,
+                              rom_exports(args.rom_exports) if args.rom_exports else rom_exports(),
                               'i30-ddraw-staging', EXIT_API, (ROOT / 'tests/test_ce_ddraw_staging.c',),
                               flags=('-Werror', '-fno-zero-initialized-in-bss'))
             AccelProbe(target).verify()

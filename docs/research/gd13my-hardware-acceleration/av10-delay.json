@@ -1,0 +1,27 @@
+{
+  "mode": "delay",
+  "retries": 0,
+  "scan_rgb": [
+    "d64370f66420c4d35e87d13488a1c9acaeb685f7a336b254d06c339d8364ff14",
+    "65ef89c60e4e5bfff2b32761480c7eb943e8e8a5d31a188420b56e93e920feb5",
+    "d64370f66420c4d35e87d13488a1c9acaeb685f7a336b254d06c339d8364ff14"
+  ],
+  "reverse_s": 131.88484573364258,
+  "uart_delta": 75708,
+  "irq_delta": 28240,
+  "lcd": [
+    {
+      "frame": 5,
+      "host_s": 4.4004552364349365,
+      "ticks": 86519,
+      "sha256": "4a1352bb7e0d36b1e4df0d626acda2aacd3cea5e8a19a9b0046a038f6ff423ca"
+    },
+    {
+      "frame": 6,
+      "host_s": 4.463527202606201,
+      "ticks": 86781,
+      "sha256": "a43a81183f3827778fd4d478230ca6af18d870c4457a9d76fadd57eae28360f1"
+    }
+  ],
+  "two_frames": true
+}

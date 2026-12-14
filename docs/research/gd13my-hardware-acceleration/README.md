@@ -1,5 +1,23 @@
 # GD13MY.KOR.SOP.00.061 영상 가속 선택
 
+## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
+
+[최신 점검표](checklist.md) · [Terra 재현](lcd9.md) · [재설치](fat9.md) · [스냅샷](binding9.md) · [CE](runtime9.md)
+
+RC5 123개 일치, RBMedia만 연속인 대조군 첫 판독 가능 LCD 2.618초, 설치 원형 184.641초. 순정 복원 후 재설치 13단절로 불합격. RC6 금지. NEON 강제 사용 금지. 4프레임을 검증한 정수 연산 DLL은 실험 전용이다.
+
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+[진행표](checklist.md) · [AA 통합 비교](runtime8.md) · [DMB와 후진 지연](av8.md) · [DSP](dsp8.md) · [Bluetooth](bt8.md) · [복구](recovery8.md)
+
+기존 RC5 OEM 사본은 파일 검사를 통과해도 후진 신호 처리가 늦다. 배치 대조용 사본과 decoder.bench를 배포하지 않는다.
+
+## 2026-12-14 · 168a8bf 이후 · 실기 HOLD
+
+[원문 행별 진행표](checklist.md) · [ARM 디코더 비교](arm7.md) · [순정 미디어와 교착](dispatch7.md) · [DSP](dsp7.md) · [Bluetooth](bt7.md) · [독립 복구](recovery7.md)
+
+7778286의 후방 표시권 재검사와 종료 리스너 대기, f16b14b의 순정 대조, 58f9120 이후 ARM 실험을 구분한다. FFmpeg 실험은 Cortex-A8 ELF와 UYVY 메모리까지 진행했다. RC5는 그대로 보존한다. 카메라와 독립 복구 P0가 열려 있으며 RC6 제작과 물리 설치는 보류한다.
+
 [복구 마지막 재확인과 VID1 주소 겹침 시험](follow-up.md) · 2026-12-14 · 격리 시험, RC5 불변
 
 2026-12-14 · 기준 8150392, renew-28-rc5 · 실기 설치 HOLD

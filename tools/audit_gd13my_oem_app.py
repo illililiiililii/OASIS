@@ -2,9 +2,11 @@
 
 import argparse
 from io import BytesIO
+from hashlib import sha256
 import json
 from pathlib import Path
-from struct import unpack_from
+from struct import pack, unpack_from
+from typing import NamedTuple
 
 from pyfatfs.PyFatFS import PyFatBytesIOFS
 
@@ -41,6 +43,54 @@ def fat32_inventory(volume, partition_lba):
             'first_copy_different_lbas': sorted({first + i // 128 for i in differences})}
 
 
+def verify_raw_chains(volume, data_clusters):
+    """Bound every chain before PyFatFS sees a possibly cyclic directory."""
+    sector, spc, reserved, copies = unpack_from('<HBHB', volume, 11)
+    fat_sectors, root = unpack_from('<I4xI', volume, 36)
+    size = sector * spc
+    base = sector * (reserved + copies * fat_sectors)
+    owned = bytearray(data_clusters + 2)
+    pending = [(root, None, 0)]
+    while pending:
+        head, expected, depth = pending.pop()
+        if depth > 64:
+            raise ValueError('DiskA directory nesting exceeds bench limit')
+        count = 0
+        scan = expected is None
+        c = head
+        while True:
+            if not 2 <= c < len(owned) or owned[c]:
+                raise ValueError(f'Invalid, shared or cyclic raw DiskA cluster {c}')
+            owned[c] = 1
+            count += 1
+            if scan:
+                pos = base + (c-2) * size
+                for off in range(pos, pos+size, 32):
+                    if volume[off] == 0:
+                        scan = False
+                        break
+                    attr = volume[off+11]
+                    if volume[off] == 0xe5 or attr == 15 or attr & 8:
+                        continue
+                    if volume[off:off+11] in (b'.          ', b'..         '):
+                        continue
+                    high, low, length = unpack_from('<H4xHI', volume, off+20)
+                    first = (high << 16) | low
+                    if not (attr & 16) and not length and not first:
+                        continue
+                    need = None if attr & 16 else (length+size-1)//size
+                    pending.append((first, need, depth+1))
+            nxt = unpack_from('<I', volume, reserved*sector+4*c)[0] & 0x0fffffff
+            if nxt >= 0x0ffffff8:
+                break
+            if nxt >= 0x0ffffff0:
+                raise ValueError('Reserved or bad DiskA cluster')
+            c = nxt
+        if expected is not None and count != expected:
+            raise ValueError(f'DiskA length mismatch at {head}: need {expected}, found {count}')
+    return sum(owned)
+
+
 def verify_allocation(fs, paths, data_clusters):
     """Check ownership even if a host-side marker operation made both tables identical."""
     owned = bytearray(data_clusters + 2)
@@ -59,23 +109,91 @@ def verify_allocation(fs, paths, data_clusters):
     return sum(owned)
 
 
-def audit(media, disk, archive, journals, marker=False, *, diagnose=False):
-    members = list(app_files(*((archive / name).read_bytes() for name in ARCHIVE_NAMES)))
+def av_layout(chain):
+    previous = None
+    clusters = breaks = 0
+    for cluster in chain:
+        clusters += 1
+        if previous is not None and cluster != previous + 1:
+            breaks += 1
+        previous = cluster
+    if not clusters:
+        raise ValueError('Empty AV resource chain')
+    return dict(clusters=clusters, breaks=breaks, contiguous=not breaks)
+
+
+class DiskASnapshot(NamedTuple):
+    """Only these immutable bytes are bound. No path authorizes later use."""
+    volume: bytes
+    payloads: tuple[bytes, ...]
+    binding_sha256: str
+
+
+def file_sha256(path):
+    digest = sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def bound_snapshot(media, disk, archive, journals, binding_sha256):
+    """Re-audit a previously pinned, contiguous and marker-free offline APP."""
+    if not isinstance(binding_sha256, str) or len(binding_sha256) != 64:
+        raise ValueError('A pinned SHA-256 is required')
+    return _audit(media, disk, archive, journals, False, False, True, binding_sha256)
+
+
+def audit(media, disk, archive, journals, marker=False, *, diagnose=False, check_av=False):
+    return _audit(media, disk, archive, journals, marker, diagnose, check_av, None)
+
+
+def _audit(media, disk, archive, journals, marker, diagnose, check_av, pin):
+    journals = tuple(journals)
+    archives = [archive / name for name in ARCHIVE_NAMES]
+    payloads = tuple(path.read_bytes() for path in archives)
+    members = list(app_files(*payloads))
     expected = {path.casefold(): data for path, data in members}
     if len(members) != len(expected):
         raise ValueError('APP archive contains conflicting path case')
+    sources = [media, disk, *journals, *archives]
+
+    def stamps():
+        return [(s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+                for s in (p.stat() for p in sources)]
+    before = stamps()
     with media.open('rb') as full, disk.open('rb') as app:
-        parts = disk_partition_ranges(full.read(512))
+        mbr, disk_mbr = full.read(512), app.read(512)
+        if len(mbr) != 512 or len(disk_mbr) != 512:
+            raise ValueError('Short MBR read')
+        parts = disk_partition_ranges(mbr)
         start, end = next(part['lba'] for part in parts if part['index'] == 0)
         backing = AppPartitionOverlay(full, app)
         offset = (start - DISK_START_LBA) * 512
         backing.seek(offset)
         volume = bytearray(backing.read((end - start + 1) * 512))
+    if len(volume) != (end - start + 1) * 512:
+        raise ValueError('Short DiskA read')
+    base_hash = sha256(volume).hexdigest()
+    journal_hashes = []
     for path in journals:
+        # read_update_journal requires strictly increasing, unique 516-byte records.
+        journal_hash = sha256()
         for lba, data in read_update_journal(path, parts).items():
+            journal_hash.update(pack('<I', lba))
+            journal_hash.update(data)
             if start <= lba <= end:
                 index = (lba - start) * 512
                 volume[index:index + 512] = data
+        journal_hashes.append(journal_hash.hexdigest())
+
+    binding = dict(scope='GD13MY-PC-DiskA-v1', media_mbr=sha256(mbr).hexdigest(),
+                   disk_mbr=sha256(disk_mbr).hexdigest(), base=base_hash,
+                   journals=journal_hashes, effective=sha256(volume).hexdigest(),
+                   archive={n: sha256(p).hexdigest() for n, p in zip(ARCHIVE_NAMES, payloads)})
+    digest = sha256(json.dumps(binding, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    if pin is not None and digest != pin:
+        raise ValueError('DiskA audit binding changed')
 
     inventory = fat32_inventory(volume, start - DISK_START_LBA)
     if not inventory['fats_equal']:
@@ -83,19 +201,55 @@ def audit(media, disk, archive, journals, marker=False, *, diagnose=False):
             return {**inventory, 'app_members': None, 'fat_views_verified': 0, 'journal_count': len(journals)}
         raise ValueError(f'DiskA FAT32 mirrors disagree: {inventory}')
     # Both tables are byte-identical. Read one view without changing either copy.
+    raw_count = verify_raw_chains(volume, inventory['data_clusters'])
     with PyFatBytesIOFS(BytesIO(volume)) as fs:
         paths = list(fs.walk.files('/'))
         inventory['owned_clusters'] = verify_allocation(fs, paths, inventory['data_clusters'])
+        if raw_count != inventory['owned_clusters']:
+            raise ValueError('Raw and filesystem DiskA ownership differ')
         names = {path.casefold(): path for path in paths}
         install = names.pop('/install.a', None)
         if bool(install) != marker or (install and fs.getsize(install) != 1):
             raise ValueError('Unexpected OEM install marker')
         if len(names) + int(marker) != len(paths) or names.keys() != expected.keys():
             raise ValueError('Unexpected files on DiskA')
+        if check_av:
+            resource = names.get('/application/av/rbmedia_lit.gcf')
+            if not resource:
+                raise ValueError('Missing .061 AV resource')
+            first = fs._get_dir_entry(resource).get_cluster()
+            inventory['av_layout'] = av_layout(fs.fs.get_cluster_chain(first))
         for key, path in names.items():
             if fs.readbytes(path) != expected[key]:
                 raise ValueError(f'DiskA has a changed APP member: {path}')
-    return {**inventory, 'app_members': len(expected), 'fat_views_verified': 2,
+    # A second, independently opened view catches a changing backing image
+    # even where file size and timestamps have not changed.
+    with media.open('rb') as full, disk.open('rb') as app:
+        if full.read(512) != mbr or app.read(512) != disk_mbr:
+            raise ValueError('MBR changed after snapshot')
+        backing = AppPartitionOverlay(full, app)
+        backing.seek((start - DISK_START_LBA)*512)
+        fresh = sha256()
+        remaining = len(volume)
+        while remaining:
+            data = backing.read(min(remaining, 1024*1024))
+            if not data or len(data)>remaining:
+                raise ValueError('Short or invalid DiskA reread')
+            fresh.update(data)
+            remaining -= len(data)
+        if fresh.hexdigest() != base_hash:
+            raise ValueError('DiskA changed after snapshot')
+    if ([file_sha256(p) for p in journals] != journal_hashes or
+            [file_sha256(p) for p in archives] != list(binding['archive'].values())):
+        raise ValueError('APP archive or journal changed after snapshot')
+    if before != stamps():
+        raise ValueError('Input changed during DiskA audit')
+    if pin is not None:
+        if not inventory['av_layout']['contiguous']:
+            raise ValueError('Cannot bind a fragmented AV layout')
+        return DiskASnapshot(bytes(volume), payloads, digest)
+    return {**inventory, 'binding': binding, 'binding_sha256': digest,
+            'app_members': len(expected), 'fat_views_verified': 2,
             'install_marker': marker, 'journal_count': len(journals)}
 
 
@@ -108,11 +262,16 @@ def main():
     parser.add_argument('--marker', action='store_true', help='Expect the one-byte prepared install marker')
     parser.add_argument('--diagnose', action='store_true',
                         help='On a mismatch print FAT diagnostics, skip traversal and still exit nonzero')
+    parser.add_argument('--require-contiguous-av', action='store_true',
+                        help='Reject fragmented .061 RBMedia on FAT32. No camera safety guarantee.')
     args = parser.parse_args()
-    report = audit(args.media, args.disk, args.archive, args.journal, args.marker, diagnose=args.diagnose)
+    report = audit(args.media, args.disk, args.archive, args.journal, args.marker, diagnose=args.diagnose,
+                   check_av=args.require_contiguous_av)
     print(json.dumps(report))
     if not report['fats_equal']:
         raise SystemExit(1)
+    if args.require_contiguous_av and not report['av_layout']['contiguous']:
+        raise SystemExit(2)
 
 
 if __name__ == '__main__':

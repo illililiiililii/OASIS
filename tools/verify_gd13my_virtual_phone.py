@@ -1308,7 +1308,14 @@ class NativeIntegrationRun(NativeMenuVideoRun):
             self.log_milestone('soak-sample', **resource)
         if self.stage == 'map-button' and monotonic() >= self.restore_at:
             self.map_offset = len(uart)
-            if (b'i30 automatic guest projection started;' in uart or
+            recent = uart[self.detached_at:]
+            if MANUAL_DESTROYED in recent and LISTENER_STOPPED in recent:
+                # The driver already tore down this session. Never tap the
+                # underlying map or wait for a second listener shutdown.
+                self.manual_closed = True
+                self.micom.reply(NAVIGATION_MENU_PACKET)
+                self.stage = 'map-menu'
+            elif (b'i30 automatic guest projection started;' in uart or
                     b'event=projection_usb_out_stall_window_hidden' in uart[self.detached_at:]):
                 # An automatic popup or the OUT watchdog already returned the display.
                 self.micom.reply(NAVIGATION_MENU_PACKET)
@@ -1701,6 +1708,8 @@ def verify(args):
         data = provider.read_bytes()
         if audited != manifest_provider['ddraw-output'] or sha256(data).hexdigest() != audited['sha256']:
             raise ValueError('DirectDraw provider differs from the ROM-audited SDK build')
+        from verify_ce_ddraw_output import require_revocation
+        require_revocation(data, ROM_EVIDENCE)
         candidate[provider.name] = data
     image = read_lcd_image(str(args.frame_image)) if args.frame_image else None
     kernel.VIRTUAL_CPU_UNITS_PER_SECOND = round(args.boot_clock_mhz * 1_000_000)

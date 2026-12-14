@@ -24,6 +24,21 @@ int i30_usb_file_exists(const CE_WCHAR *path)
     uint32_t attrs = GetFileAttributesW(path);
     return attrs != 0xffffffffU && !(attrs & 0x10U);
 }
+/* The legacy automatic listener can outlive a settings change. Do not
+ * return success if we observe that the user or safe mode revoked it. */
+int i30_usb_safe_marker_absent(void)
+{
+    /* A directory, inaccessible marker or missing mount must inhibit automatic startup. */
+    return GetFileAttributesW(WIDE_STRING(I30_SAFE_MODE_PREF)) == 0xffffffffU &&
+           GetLastError() == WIN_FILE_NOT_FOUND;
+}
+
+static int automatic_enabled(void)
+{
+    return i30_usb_file_exists(autostart) &&
+           i30_usb_safe_marker_absent();
+}
+
 /* GD13MY .061 USB host groups are decimal VID_PID, device class, interface class. */
 #define LOAD_CLIENTS L"Drivers\\USB\\LoadClients\\"
 static const CE_WCHAR *const client_keys[] = {
@@ -65,11 +80,21 @@ static CE_HANDLE projection_gate(CE_HANDLE cancel)
     return 0;
 }
 
-static int register_clients(uint32_t *created)
+/* The UI can be dismissed while the worker is creating events or keys.
+ * A cancelled listener must stop publishing new attach routes. Treat an
+ * invalid cancellation handle as a stop, just like projection_gate. */
+static int listener_active(CE_HANDLE cancel)
+{
+    return !cancel || WaitForSingleObject(cancel, 0) == WIN_WAIT_TIMEOUT;
+}
+
+static int register_clients(uint32_t *created, CE_HANDLE cancel)
 {
     for (unsigned i = 0; i < sizeof(client_keys) / sizeof(client_keys[0]); ++i) {
         CE_HANDLE key;
         uint32_t disposition;
+        if (!listener_active(cancel))
+            return 0;
         int status = RegCreateKeyExW(HKLM, client_keys[i], 0, 0, 0, 0, 0, &key, &disposition);
         if (status)
             return 0;
@@ -78,11 +103,14 @@ static int register_clients(uint32_t *created)
          * keys this run created; a count cannot express a gap in the list. */
         if (disposition == REG_CREATED_NEW_KEY)
             *created |= 1U << i;
-        if (i)
+        const int active = !i || listener_active(cancel);
+        if (i && active)
             status = RegSetValueExW(key, L"DLL", 0, REG_SZ, I30_AA_DRIVER_PATH,
                                     sizeof(I30_AA_DRIVER_PATH));
-        RegCloseKey(key);
-        if (status)
+        /* Close exactly once, even after cancellation or a failed write.
+         * An uncertain close must not publish the next route or handoff. */
+        const int32_t close_status = RegCloseKey(key);
+        if (!active || status || close_status)
             return 0;
     }
     return 1;
@@ -144,7 +172,9 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     const int automatic = mode == I30_USB_AUTOSTART;
     const uint32_t wait_ms = automatic ? 1000 : 35000;
     uint32_t created = 0;
-    int clean = 1;
+    int clean;
+    if (automatic && !automatic_enabled())
+        return L"Android Auto auto-connect stopped.";
     gate = report && cancel ? projection_gate(cancel) : new_event(I30_AA_GATE);
     if (!gate)
         return L"A USB connection test is already running.";
@@ -166,7 +196,9 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
     if (switching && signals[0] && signals[1] &&
         (!report || (cancel && opened == sizeof(phase_names) / sizeof(phase_names[0])))) {
         message = L"Could not register the USB test driver.";
-        if (register_clients(&created)) {
+        if ((!automatic || automatic_enabled()) &&
+            register_clients(&created, cancel) && listener_active(cancel) &&
+            (!automatic || automatic_enabled())) {
             OutputDebugStringW(L"i30 USB attach ready. Connect Samsung phone.\r\n");
             if (report) {
                 wait_for_projection(events, report, context);
@@ -199,28 +231,27 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
                         L"The phone did not reappear in USB accessory mode." :
                         L"No supported phone attached. Unplug and connect after starting the test.";
                 }
-            } while (automatic && i30_usb_file_exists(autostart));
-            if (automatic && !i30_usb_file_exists(autostart))
-                message = L"Android Auto auto-connect stopped.";
+            } while (automatic && automatic_enabled());
         }
     }
-    SetEvent(gate);
+    clean = SetEvent(gate) != 0;
     for (unsigned i = sizeof(client_keys) / sizeof(client_keys[0]); i; ) {
         --i;
         if (created & (1U << i))
             clean = unregister_client(client_keys[i]) && clean;
     }
-    if (!clean)
-        message = L"USB test ended, but the temporary driver registration could not be removed.";
     while (opened)
-        CloseHandle(events[PROJECTION_VERSION + --opened]);
+        clean = CloseHandle(events[PROJECTION_VERSION + --opened]) && clean;
     if (signals[1])
-        CloseHandle(signals[1]);
+        clean = CloseHandle(signals[1]) && clean;
     if (signals[0])
-        CloseHandle(signals[0]);
+        clean = CloseHandle(signals[0]) && clean;
     if (switching)
-        CloseHandle(switching);
-    CloseHandle(gate);
+        clean = CloseHandle(switching) && clean;
+    if (!CloseHandle(gate) || !clean)
+        return L"USB test ended, but the listener did not shut down cleanly.";
+    if (automatic && !automatic_enabled())
+        return L"Android Auto auto-connect stopped.";
     return message;
 }
 

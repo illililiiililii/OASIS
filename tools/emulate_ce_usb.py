@@ -64,7 +64,7 @@ class Machine:
     timeout_us = 2_000_000
     instruction_limit = 200_000
 
-    def __init__(self, path, base=None):
+    def __init__(self, path, base=None, *, rom_evidence=None):
         self.pe = pefile.PE(data=path.read_bytes())
         self.base = base if base is not None else self.pe.OPTIONAL_HEADER.ImageBase
         image = self.pe.get_memory_mapped_image(ImageBase=self.base)
@@ -77,7 +77,7 @@ class Machine:
         self.dispatch_hook = self.cpu.hook_add(UC_HOOK_CODE, self.dispatch, begin=STUB, end=MARK - 4)
         self.hooks = {}
         self.calls = Counter()
-        rom = json.loads(FORMAT.read_text(encoding='utf-8'))['modules']['coredll.dll']['exports']
+        rom = json.loads((rom_evidence or FORMAT).read_text(encoding='utf-8'))['modules']['coredll.dll']['exports']
         names = {e['ordinal']: e['name'] for e in rom}
         for entry in self.pe.DIRECTORY_ENTRY_IMPORT[0].imports:
             # pefile applies image relocation after materializing imported symbol metadata.
@@ -1634,6 +1634,7 @@ class Settings(Machine):
         self.files = set()
         self.polls = 0
         self.resets = []
+        self.attribute_error = 0
         self.wake_posts = 0
         self.keys = [r'Drivers\USB\ClientDrivers' + self.KEY_SUFFIX]
         self.keys.extend(r'Drivers\USB\LoadClients' + '\\' + group + self.KEY_SUFFIX for group in (
@@ -1761,7 +1762,12 @@ class Settings(Machine):
                 return 202 if path in self.files else -1
             assert path == r'\DiskA\Application\NAVI\i30-emu-utc.bin'
             return 201 if self.case == 'clock-boot' else -1
-        assert (flags, share, security, disposition, attrs, template) == (0x40000000, 0, 0, 2, 0x80, 0)
+        if path == r'\DiskA\i30-aa-usb-pending.opt' and disposition == 1:
+            assert (flags, share, security, attrs, template) == (0x40000000, 0, 0, 0x80, 0)
+            if path in self.files:
+                return -1
+        else:
+            assert (flags, share, security, disposition, attrs, template) == (0x40000000, 0, 0, 2, 0x80, 0)
         self.files.add(path)
         if path == r'\DiskA3\i30-aa-accel.opt':
             self.acceleration_file = b''
@@ -1806,6 +1812,7 @@ class Settings(Machine):
         if path in self.files:
             self.files.remove(path)
             return 1
+        self.attribute_error = 2
         return 0
 
     def EndDialog(self, window, selection, *_):
@@ -1830,6 +1837,7 @@ class Settings(Machine):
         if name in (r'\DiskA3\i30-aa-usb-audio.opt', r'\DiskA3\i30-aa-neon-bgra.opt'):
             return 0x80 if name in self.files else 0xffffffff
         if name == r'\DiskA\i30-aa-safe.opt':
+            self.attribute_error = 0 if name in self.files else 2
             return 0x80 if name in self.files else 0xffffffff
         if name.endswith(r'\NAVI\i30-aare.opt'):
             return 0x80 if self.case in ('resident', 'usb-auto') or name in self.files else 0xffffffff
@@ -1849,6 +1857,7 @@ class Settings(Machine):
         return 0xffffffff if self.case == 'missing-driver' else 0x80
 
     def CreateEventW(self, security, manual, initial, name, *_):
+        self.attribute_error = 0
         assert not security and manual and not initial
         if self.case.startswith('owner-'):
             assert not name
@@ -1875,6 +1884,8 @@ class Settings(Machine):
         return 1
 
     def GetLastError(self, *_):
+        if self.attribute_error:
+            return self.attribute_error
         if self.case == 'preferences':
             return 2
         return 183 if self.case in ('already-running', 'duplicate-settings') else 0

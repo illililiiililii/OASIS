@@ -1,0 +1,247 @@
+{
+  "queue": [
+    [
+      19905078,
+      513158
+    ],
+    [
+      19912157,
+      513505
+    ],
+    [
+      20430211,
+      534763
+    ],
+    [
+      25700046,
+      713300
+    ]
+  ],
+  "calls": [
+    {
+      "sender": "0x5250002",
+      "uart": [
+        515821,
+        516782
+      ],
+      "covered": {
+        "0x52c0002": 0.295,
+        "0x54a0002": 0.3034
+      },
+      "elapsed": 0.3967,
+      "irq": 57,
+      "rx": [],
+      "overlaps": 6,
+      "longest": [
+        "0x54a0002",
+        null,
+        "0xc02c80e0",
+        0.3123
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        517470,
+        519713
+      ],
+      "covered": {
+        "0x54a0002": 0.774
+      },
+      "elapsed": 1.8127,
+      "irq": 367,
+      "rx": [
+        [
+          "0x54a0002",
+          1.6785
+        ]
+      ],
+      "overlaps": 12,
+      "longest": [
+        "0x54a0002",
+        null,
+        "0xc02c80e0",
+        0.4302
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        520143,
+        521835
+      ],
+      "covered": {},
+      "elapsed": 2.1742,
+      "irq": 266,
+      "rx": [],
+      "overlaps": 2,
+      "longest": [
+        "0x52c0002",
+        null,
+        "0xc02c8394",
+        0.0883
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        523480,
+        525600
+      ],
+      "covered": {},
+      "elapsed": 2.1856,
+      "irq": 397,
+      "rx": [],
+      "overlaps": 4,
+      "longest": [
+        "0x52c0002",
+        null,
+        "0xc02c8394",
+        0.0838
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        535163,
+        535766
+      ],
+      "covered": {},
+      "elapsed": 0.0609,
+      "irq": 9,
+      "rx": [
+        [
+          "0x54a0002",
+          0.0087
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        535766,
+        538982
+      ],
+      "covered": {},
+      "elapsed": 1.2383,
+      "irq": 185,
+      "rx": [
+        [
+          "0x54a0002",
+          0.6398
+        ]
+      ],
+      "overlaps": 3,
+      "longest": [
+        "0x54a0002",
+        null,
+        "0xc02c80e0",
+        0.0999
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        538982,
+        541992
+      ],
+      "covered": {},
+      "elapsed": 1.4007,
+      "irq": 198,
+      "rx": [],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        713792,
+        716001
+      ],
+      "covered": {},
+      "elapsed": 0.4558,
+      "irq": 52,
+      "rx": [
+        [
+          "0x54a0002",
+          0.013
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        716001,
+        716171
+      ],
+      "covered": {},
+      "elapsed": 0.0176,
+      "irq": 1,
+      "rx": [
+        [
+          "0x54a0002",
+          0.0027
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        716171,
+        719270
+      ],
+      "covered": {},
+      "elapsed": 0.7487,
+      "irq": 81,
+      "rx": [],
+      "overlaps": 0,
+      "longest": null
+    }
+  ],
+  "uart": {
+    "dmb": [
+      515361,
+      0.314,
+      1.316
+    ],
+    "reverse": [
+      534925,
+      0,
+      0.336
+    ],
+    "ready": [
+      539790,
+      1.337,
+      2.343
+    ],
+    "off": [
+      713552,
+      0,
+      0.352
+    ]
+  },
+  "lcd": [
+    {
+      "number": 2,
+      "changed": 2,
+      "ticks": 84686,
+      "host_s": 2.6178,
+      "sha256": "05dcb76a7ee8fb5387488826cbbfd392a3a7231d0e81b9bd8eb5a780dbe04923"
+    },
+    {
+      "number": 3,
+      "changed": 3,
+      "ticks": 84948,
+      "host_s": 2.7156,
+      "sha256": "6e7d91b3a077de1ce3e654cc0e465ecd623a48c27c051f671e246f48feb01277"
+    }
+  ],
+  "extent_records": 0,
+  "max_extent_s": 0
+}

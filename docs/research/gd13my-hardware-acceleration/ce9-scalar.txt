@@ -1,0 +1,10 @@
+FF9: entry
+FF9: DLL loaded
+FF9: exports resolved
+FF9: opening
+FF9: I420 UYVY match
+FF9: I420 UYVY match
+FF9: opening
+FF9: I420 UYVY match
+FF9: I420 UYVY match
+FF9: rc=00

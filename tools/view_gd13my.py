@@ -335,6 +335,7 @@ class WindowedRun(KernelRun):
         self.stock_renderer = None
         self.last_frame_size = None
         self.live_png = live_png
+        self.live_png_denied = 0
         self.lcd_blit_offset = 0
         self.lcd_blit_serial_length = 0
         self.lcd_blit_active = False
@@ -823,7 +824,18 @@ class WindowedRun(KernelRun):
         if self.last_frame is not None:
             from gd13my_display import scanout_png
 
-            self.output.with_suffix('.png').write_bytes(scanout_png(*self.last_frame_size, self.last_frame))
+            data = scanout_png(*self.last_frame_size, self.last_frame)
+            try:
+                self.output.with_suffix('.png').write_bytes(data)
+            except PermissionError:
+                # Optional live preview only. A locked preview must not tear
+                # down the USB session or prevent a separate journal flush.
+                if not self.live_png:
+                    raise
+                self.live_png_denied += 1
+                if self.live_png_denied == 1:
+                    import logging
+                    logging.getLogger(__name__).warning('Live LCD preview denied. PNG may be stale.')
 
 def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, public_rom, display_mode,
          software_gl_app, assist_navi_start, assist_touch_calibration, app_volume, usb_port, libusb, panel,
@@ -955,6 +967,7 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
                                    'commands': {hex(word): count for word, count in run.touch.commands.items()}}
                 report['wall_seconds_from_guest_init'] = run.boot_timings
                 report['lcd_capture'] = run.lcd_stats
+                report['live_png_denied'] = run.live_png_denied
                 report['lcd_blits'] = run.lcd_blits
                 report['ready_clock_ticks'] = run.ready_ticks
                 if not live_png:

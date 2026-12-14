@@ -1,0 +1,62 @@
+{
+  "uart": "fc4b2b517ead1c7f9a066ee213956c1f3a8e414bc77b73f9fa1b1533b90a0289",
+  "samples": "75406dff95c6372594ab0e751f11a6c7ea860891878adba630b6eabc19169331",
+  "observations": [
+    {
+      "uart_offsets": {
+        "on": 492094,
+        "yielded": 498186,
+        "driver": 501511,
+        "closed": 503618,
+        "off": 504078,
+        "resume": 511168,
+        "new_decode": 511938,
+        "dd": 512559
+      },
+      "host_button_s": [
+        1797255839.803,
+        1797255840.369,
+        1797255881.13,
+        1797255881.706
+      ],
+      "first_sample_s": [
+        13.766,
+        14.332
+      ],
+      "rear": [
+        1,
+        5
+      ],
+      "second_gap_s": 0.359,
+      "post_dd_changes": 9
+    },
+    {
+      "uart_offsets": {
+        "on": 516329,
+        "yielded": 520516,
+        "driver": 525288,
+        "closed": 527194,
+        "off": 527590,
+        "resume": 533110,
+        "new_decode": 533660,
+        "dd": 533997
+      },
+      "host_button_s": [
+        1797255918.399,
+        1797255919.018,
+        1797255953.165,
+        1797255953.79
+      ],
+      "first_sample_s": [
+        14.506,
+        15.125
+      ],
+      "rear": [
+        2,
+        5
+      ],
+      "second_gap_s": 0.354,
+      "post_dd_changes": 105
+    }
+  ]
+}

@@ -62,6 +62,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_usb_gate_drain.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_projection_cancel_during_driver_registration(self):
+        self.run_arm('ce_usb_cancel_registration.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_render_pending_hidden_surface_cannot_authorize_capture(self):
         self.run_arm('ce_mic_surface.c')
 

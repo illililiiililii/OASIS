@@ -1,0 +1,84 @@
+{
+  "members": 123,
+  "bytes": 166199011,
+  "deleted": 118,
+  "large": [
+    {
+      "path": "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh",
+      "delete": 121,
+      "create": 122,
+      "size": 2090234,
+      "writes": 2,
+      "freed": 4083,
+      "allocated": 4083,
+      "first": 325055,
+      "last": 329137
+    },
+    {
+      "path": "/application/asr/mediazen/bin/vhresdll.dll",
+      "delete": 179,
+      "create": 180,
+      "size": 1245184,
+      "writes": 2,
+      "freed": 2432,
+      "allocated": 2432,
+      "first": 331408,
+      "last": 333839
+    },
+    {
+      "path": "/application/av/rbmedia_lit.gcf",
+      "delete": 237,
+      "create": 238,
+      "size": 78216449,
+      "writes": 75,
+      "freed": 152767,
+      "allocated": 152767,
+      "first": 337231,
+      "last": 97768
+    },
+    {
+      "path": "/application/bt/dhabiggui_lit.gcf",
+      "delete": 323,
+      "create": 324,
+      "size": 19421729,
+      "writes": 19,
+      "freed": 37934,
+      "allocated": 37934,
+      "first": 99097,
+      "last": 137030
+    },
+    {
+      "path": "/application/navi/gddnavi.exe",
+      "delete": 362,
+      "create": 363,
+      "size": 4592640,
+      "writes": 5,
+      "freed": 8918,
+      "allocated": 8970,
+      "first": 140320,
+      "last": 149289
+    },
+    {
+      "path": "/application/navi/nfdnavigui_lit.gcf",
+      "delete": 405,
+      "create": 406,
+      "size": 49280201,
+      "writes": 47,
+      "freed": 94610,
+      "allocated": 96251,
+      "first": 152068,
+      "last": 248323
+    },
+    {
+      "path": "/application/navi/resource.rsc",
+      "delete": 457,
+      "create": 458,
+      "size": 1197075,
+      "writes": 2,
+      "freed": 2339,
+      "allocated": 2339,
+      "first": 248331,
+      "last": 250669
+    }
+  ]
+}

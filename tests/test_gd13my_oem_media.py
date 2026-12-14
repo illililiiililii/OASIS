@@ -15,7 +15,7 @@ from view_gd13my import DISK_START_LBA, NAVIGATION_MENU_ACK, WindowedRun
 
 if find_spec('pyfatfs') is not None:
     from audit_gd13my_fat16_recovery import audit_allocation
-    from audit_gd13my_oem_app import fat32_inventory, verify_allocation
+    from audit_gd13my_oem_app import av_layout, fat32_inventory, verify_allocation
     from gd13my_usb_32k import staged_usb_32k
     from stage_gd13my_media import inventory, verify_copy
     from verify_gd13my_oem_media import (AppSnapshots, OemMediaRun, installer_stage_passed, read_partition_journal,
@@ -26,6 +26,14 @@ else:
 
 @unittest.skipIf(OemMediaRun is None, 'Requires the OEM bench PyFatFS dependency')
 class OemMediaRunTests(unittest.TestCase):
+    def test_av_extent_gate(self):
+        with self.assertRaises(ValueError):
+            av_layout(iter(()))
+        self.assertEqual(av_layout(range(14812, 167579)),
+                         dict(clusters=152767, breaks=0, contiguous=True))
+        self.assertEqual(av_layout(iter((393214, 393215, 3, 5, 6))),
+                         dict(clusters=5, breaks=2, contiguous=False))
+
     def test_app_snapshots_capture_completed_blocks_at_separate_boundaries(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)
@@ -69,6 +77,27 @@ class OemMediaRunTests(unittest.TestCase):
             (usb / 'extra.bin').write_bytes(b'extra')
             with self.assertRaisesRegex(ValueError, 'extra.bin'):
                 verify_copy(usb, expected)
+
+    def test_32k_reserved_entries_at_16gib_boundary(self):
+        from gd13my_usb_32k import empty_volume
+        from struct import unpack_from
+
+        with TemporaryDirectory() as folder:
+            carrier = Path(folder)/'synthetic.img'
+            mbr = bytearray(512)
+            mbr[450] = 12
+            mbr[510:] = bytes.fromhex('55aa')
+            for sectors, expected in ((33554432, 4096), (33554368, 4095)):
+                pack_into('<II', mbr, 454, 2048, sectors)
+                carrier.write_bytes(mbr)
+                size = SimpleNamespace(st_size=(2048 + sectors)*512)
+                with carrier.open('rb') as source, patch('gd13my_shell_recovery_usb.fstat', return_value=size):
+                    metadata, offset, clusters = empty_volume(source)
+                fat, = unpack_from('<I', metadata, offset + 36)
+                self.assertEqual(fat, expected)
+                self.assertEqual(clusters, (sectors - 32 - 2*fat)//64)
+                self.assertLessEqual(clusters + 2, fat * 128)
+                self.assertEqual(metadata[offset:offset+512], metadata[offset+3072:offset+3584])
 
     def test_32k_virtual_media_has_one_read_only_partition_and_verified_payload(self):
         with TemporaryDirectory() as folder:

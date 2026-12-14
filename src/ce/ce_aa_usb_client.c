@@ -2,12 +2,12 @@
 #include "ce_aa_usb.h"
 #ifdef I30_NATIVE_TLS
 #include "ce_aa_tls.h"
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
 #include "ce_aa_field_diag.h"
 #define USB_FIELD(link, event, a, b) i30_field_event(&(link)->diag, event, a, b)
 #else
 #define USB_FIELD(link, event, a, b) ((void)0)
-#endif
 #endif
 #include <stddef.h>
 #include <string.h>
@@ -799,7 +799,8 @@ int USBDeviceAttach(CE_HANDLE device, const UsbFunctions *api, const UsbInterfac
         if (data) {
 #ifdef I30_FIELD_DIAGNOSTICS
             i30_field_open(&link.diag);
-            USB_FIELD(&link, "usb_accessory_open", 0, 0);
+            /* Keep composite callbacks distinct from the selected AOA data pipes. */
+            USB_FIELD(&link, "usb_accessory_open", interface->descriptor[2], data->descriptor[2]);
 #endif
             link.out_pending = session_event(I30_AA_OUT_PENDING);
             link.out_progress = open_session_event(I30_AA_OUT_PROGRESS, 0);

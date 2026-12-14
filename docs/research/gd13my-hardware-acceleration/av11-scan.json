@@ -1,0 +1,309 @@
+{
+  "queue": [
+    [
+      19905065,
+      494237
+    ],
+    [
+      19912143,
+      494429
+    ],
+    [
+      22991892,
+      594304
+    ],
+    [
+      25500060,
+      679254
+    ]
+  ],
+  "calls": [
+    {
+      "sender": "0x5250002",
+      "uart": [
+        495476,
+        496067
+      ],
+      "covered": {},
+      "elapsed": 0.3239,
+      "irq": 52,
+      "rx": [],
+      "overlaps": 1,
+      "longest": [
+        "0x5500002",
+        null,
+        "0xc02c80e0",
+        0.0582
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        496565,
+        497266
+      ],
+      "covered": {
+        "0x5500002": 0.3633
+      },
+      "elapsed": 0.5513,
+      "irq": 50,
+      "rx": [],
+      "overlaps": 1,
+      "longest": [
+        "0x5500002",
+        null,
+        "0xc02c80e0",
+        0.379
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        497735,
+        499725
+      ],
+      "covered": {
+        "0x5500002": 0.9001
+      },
+      "elapsed": 2.2096,
+      "irq": 359,
+      "rx": [
+        [
+          "0x5500002",
+          2.1136
+        ]
+      ],
+      "overlaps": 7,
+      "longest": [
+        "0x5500002",
+        null,
+        "0xc02c80e0",
+        0.5671
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        500582,
+        502416
+      ],
+      "covered": {},
+      "elapsed": 2.7919,
+      "irq": 270,
+      "rx": [],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        502626,
+        503850
+      ],
+      "covered": {},
+      "elapsed": 2.0569,
+      "irq": 245,
+      "rx": [
+        [
+          "0x5500002",
+          1.8594
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        504245,
+        506354
+      ],
+      "covered": {},
+      "elapsed": 3.4523,
+      "irq": 423,
+      "rx": [],
+      "overlaps": 3,
+      "longest": [
+        "0x52c0002",
+        null,
+        "0xc02c8394",
+        0.0603
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        594458,
+        595124
+      ],
+      "covered": {},
+      "elapsed": 0.3695,
+      "irq": 198,
+      "rx": [
+        [
+          "0x5500002",
+          0.1829
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        595124,
+        598990
+      ],
+      "covered": {
+        "0x5500002": 0.2578
+      },
+      "elapsed": 2.7723,
+      "irq": 251,
+      "rx": [
+        [
+          "0x5500002",
+          1.2348
+        ]
+      ],
+      "overlaps": 3,
+      "longest": [
+        "0x5500002",
+        null,
+        "0xc02c80e0",
+        0.1711
+      ]
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        598990,
+        601968
+      ],
+      "covered": {},
+      "elapsed": 3.2722,
+      "irq": 551,
+      "rx": [],
+      "overlaps": 3,
+      "longest": [
+        "0x52c0002",
+        null,
+        "0xc02c8394",
+        0.1767
+      ]
+    },
+    {
+      "sender": "0x5150002",
+      "uart": [
+        601505,
+        602231
+      ],
+      "covered": {},
+      "elapsed": 1.6447,
+      "irq": 223,
+      "rx": [],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        679408,
+        680436
+      ],
+      "covered": {},
+      "elapsed": 0.3751,
+      "irq": 34,
+      "rx": [
+        [
+          "0x5500002",
+          0.0044
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        680436,
+        680606
+      ],
+      "covered": {},
+      "elapsed": 0.0368,
+      "irq": 4,
+      "rx": [
+        [
+          "0x5500002",
+          0.0032
+        ]
+      ],
+      "overlaps": 0,
+      "longest": null
+    },
+    {
+      "sender": "0x5250002",
+      "uart": [
+        680606,
+        685118
+      ],
+      "covered": {},
+      "elapsed": 1.0999,
+      "irq": 117,
+      "rx": [],
+      "overlaps": 0,
+      "longest": null
+    }
+  ],
+  "uart": {
+    "dmb": [
+      496225,
+      0.489,
+      1.507
+    ],
+    "reverse": [
+      594338,
+      0,
+      0.299
+    ],
+    "ready": [
+      599152,
+      2.307,
+      3.308
+    ],
+    "off": [
+      679288,
+      0,
+      0.289
+    ]
+  },
+  "lcd": [
+    {
+      "number": 8,
+      "changed": 3,
+      "ticks": 101987,
+      "host_s": 5.3399,
+      "sha256": "206c16c456960585372b7e79ee5fb35af56d10cb9a242033ad3af24ff949aaef"
+    },
+    {
+      "number": 10,
+      "changed": 4,
+      "ticks": 102249,
+      "host_s": 5.4744,
+      "sha256": "63391f846a30885b832898d91fa67cba520a5ea84bbcd667a274e5184b43a8fc"
+    }
+  ],
+  "extent_records": 0,
+  "max_extent_s": 0,
+  "scan": {
+    "start": 594179,
+    "first": 594236,
+    "queued": 594304,
+    "received": 594338,
+    "end": 617669,
+    "subsequent_tunes": 20,
+    "lcd_offsets": [
+      601541,
+      601541
+    ]
+  }
+}

@@ -634,6 +634,11 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     video->ddraw_disabled = result == -1;
     if (video->ddraw_disabled)
         free_ddraw_frame(video);
+    /* The navigation process can lose ownership during Lock. Avoid
+     * converting a suppressed frame for GDI while the camera owns it.
+     * begin_paint still checks ownership again immediately before output. */
+    if (result != 1 && i30_projection_surface() != window)
+        return -1;
     return result == 1;
 }
 
@@ -1231,7 +1236,9 @@ static void stop_microphone(Projection *video)
 
 static int capture_allowed(const Projection *video)
 {
-    if (!video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
+    /* Channel discovery and SETUP are also needed on the stock Bluetooth
+     * route. Only the user's USB audio selection permits taking WaveIn. */
+    if (!video->usb_audio || !video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
         video->granted_focus != PROJECTED || !video->window ||
         i30_projection_surface() != video->window)
         return 0;

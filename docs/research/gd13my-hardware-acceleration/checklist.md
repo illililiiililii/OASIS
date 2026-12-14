@@ -1,5 +1,63 @@
 # 전수 연구 요구사항 대조표
 
+## 2026-12-15 · Astra 13 · 8058727 이후 · 실기 HOLD
+
+- P0 부분 완료 [후방 계측](clock13.md)과 [카메라 ARM](cam13.md). 실폰 FF10 첫 LCD 8.340/10.490초, USB 가상 시계 16에서 8.088/5.919초. 후진 4회 모두 FF10 종료 전 표시. 디코딩 전 USB 대기에서도 9.477초. CAM 초기화 구간에 카드 읽기 증가가 0인 지연도 있다. 이전 14–15초 로그만으로 대기 원인을 하나로 정할 수 없다. 실기 응답, 반복 터치, DMB·미디어 교착, 오류 동시 발생은 미해결이다. 순정 지연·경고와 화면 소유권 검사를 유지한다.
+- P0 [설치 배치](keep10.md). 기존 적용·보존 복원·재설치의 전체 체인 재검사와 9개 기록 오류 거부 완료. RB는 보존되나 다른 파일은 최대 21단절. 4fa9878 사전 검사에서 경쟁 1클러스터 조건은 두 이력 모두 거부. Terra cc18906 반영, c8d83ab에서 일시 파일 추가·삭제 감시 및 가상 FAT 경계 교정. 임의 배치에서 연속성, 전원 차단과 재복구, 실기 쓰기 차단은 미확인이다.
+- P0 [독립 복구](recovery13.md). 보호 비트만으로 크기 변경 export의 MBR 쓰기 전달을 차단할 수 없다. 순정 경로의 실제 호출 여부와 APP 없이 검증기를 먼저 실행할 승인된 진입 경로는 미확인이다. 실제 장치, 불량 USB, RC6 사용 금지.
+- P1 [가상폰 3경로](clock13.md) 완료. 6dd86d9, Workspace/accel10/av13/vp2·3·4. 동일 36개 입력에서 정수 I420 디코딩 198.31 대 286.36 게스트 ms. 손상 NAL 중단은 ARM 시험. 실폰·가상폰의 장시간 내구성과 실제 A2DP/HFP는 미확인. [DSP](dsp13.md) UYVY 수용과 새 화면 보장은 별개다. 실 DSP 및 NEON 기본 사용 금지.
+- P1 [재연결](bt13.md). 247c431 등록 실패 인계 중단은 ARM 시험만 통과했다. 이번 WinCE와 실폰 시험 DLL에는 해당 변경이 없다. 기존 AOA 상태에서 재시도 실패로 PC USB 모드 초기화에 의존했다. 다음에는 동일 PE로 버전 응답부터 재진입 및 실제 음향을 분리 검증한다. 개인 시험 인증 자료는 저장소와 후보에 포함하지 않는다.
+
+## 2026-12-14 · Astra 12 · 실기 HOLD
+
+- P0 [배치와 복원](keep10.md) PC 전용. 최초 순정 RB 보존 설치 123 → 보존 복원 119 → 재설치 123. 전부 순정 메뉴 승인·적용·가상 USB 없는 콜드 부팅과 두 FAT·해시 확인. 4개 모듈을 지정 삭제해야 한다. 삭제 누락 대조는 4개 잔존, 기존 전체 복원 대조는 RB 10단절. 손상된 RB 또는 공간 부족 시 사용 금지. 실기·RC6·불량 매체 금지.
+- P0 [후방](keep10.md) 보존본 DMB 선국 중 FRAME 008/010. [실폰](runtime10.md) single 16단절 대비 보존본 0단절에서 후진 첫 표본까지 호스트 기준 약 35–38초 → 14–15초. 각 2회. 양쪽 모두 AA 복귀 뒤 재디코딩과 LCD 변화. 실기 지연·구조적 해결 미입증. 단축 읽기 장애와 [독립 복구](recovery10.md) 보호 실패 시 쓰기 위험 유지.
+- P1 개인 시험 경로 Workspace/accel11-usb/{single,contiguous}. 공개 금지. 단일 콜백으로도 기존 AOA에서 TLS 기한 초과. PC USB 모드 초기화 뒤 실폰 투영 가능. 순정 BT 출력 및 자동 재연결 미해결. [DSP](dsp11.md)와 NEON 강제 사용 금지. 다음 비교는 동일한 리소스 내용 및 같은 호스트 부하에서 UART와 LCD 시간축을 별도 계측한다.
+
+## 2026-12-14 · Astra 11 · 실기 HOLD
+
+- P0 설치 부분 완료. [keep10](keep10.md) 122개 변형으로 기존 순정 RB를 연속 보존. USB 없는 메뉴 LCD 재확인. 기존 RC5 불합격 유지. [av11_bind](../../../tools/av11_bind.py)는 PC의 가상 입력에만 적용. 공식 전체 복원과 118개 실험 복원을 구분한다.
+- P0 후방 미해결. 지연 조건 FRAME 005/006 확인, 단축 읽기 뒤 72.477초간 후방 LCD 0. [순정 MMC ARM 대조](mmc10.md)에서 대기 또는 거짓 성공이 가능해 강제 완료 금지. [독립 복구](recovery10.md)는 보호 실패 후 쓰기 가능성, 실제 진입과 반복 시 파티션 안전성 미확인.
+- P1 [정수 FFmpeg](runtime10.md) 개인 실폰 30분 이상, 게스트 DD 698/698, 실제 FPS 우열 미판정. 연결 중 버즈 소리 없음, 분리 재생 정상. 재생 서비스 미광고 시 폰 상세 72. 같은 케이블 TLS 기한 두 차례 초과. 단일 콜백 실험은 ARM에서 중복 요청 2→1, 실폰 확인 전 미통합. 새 빌드 경로 Workspace/accel11-usb, 이전 사본 보존.
+- P1 [DSP](dsp11.md) 640조건에서 DMB 형식 6의 명령 쌍만 확인. 실제 DSP 완료와 DSS 직접 출력 미검증. Terra 9ef761a의 docs/research/{fat-storage-validation/RECHECK_43.md,neon-kernel-validation/README.md,aa-pipeline-profiling/HANDOFF.md} 대조. 독립 FAT 59조건과 구간 창 9 확인. VFP 소유자 전환 대조에서 D16–31 보존 근거 없음. NEON 강제 금지. 동일 12 AU 3회씩 h264bsd DD 1.40/1.22/1.51, 정수 UYVY 1.16/1.20/3.25, 정수 I420 1.36/1.40/3.75 ARM ACK/s. 부하가 달라 속도 우열 미판정. RC6·불량 USB·실기 쓰기 금지.
+
+## 2026-12-14 · Astra 10 · 43a0f44 후속 · 실기 HOLD
+
+- P0 배치 부분 완료. [보존 실험](keep10.md)에서 119개 순정 시작 → 순정 설치기 122개 적용 → 합계 123개 정확, 순정 RB 유지, 단절 0. 변형된 RC5 테마를 일부 포기한 사전 조건부 실험이다. 기존 RC5 불합격과 순정 전체 복원 시 재단편화 위험은 유지한다.
+- P0 후방 부분 완료. 보존 실험 DiskA에 종전 DiskA3 설정을 조합한 USB 없는 새 CE에서 순정 경고, DMB→후진 LCD 서로 다른 FRAME 208/223/236, 후진 해제 후 DMB를 육안과 PNG 판독으로 확인했다. 자동 초기 두 장 기록 누락으로 첫 지연 판정 보류. tools/av10_io.py 단위 대조 4조건 통과. 실기 표시·교착 미해결.
+- P0 [보호·독립 재시도](recovery10.md) 부분 완료. 합성 보호 실패 뒤 하위 쓰기 요청 도달, APP 누락 시 강제 입력 지속 보장 없음. 실제 저장소, 강제 입력, 독립 사전검사와 재파티션은 미해결.
+- P1 [FFmpeg 및 BT 우선](runtime10.md) ARM 12조건 완료. 실제 AA 연결 성능·복귀·장시간·동일 케이블과 A2DP/HFP 실음 검증 별도. 기존 ACK 및 TLS 유지. NEON, 배포 및 RC6 보류.
+- P1 [DSP](dsp10.md) ARM 부분 완료. 잔류 슬롯, 대기 인자, 오래된 성공 응답 재현. 실제 DSP 결과·해상도·DSS 공유 미검증. Terra 담당 커널·캐시·독립 FAT 결과는 별도 대조.
+
+## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
+
+|요구|상태|확인 범위 및 남은 조건|
+|---|---|---|
+|FAT 정확도·대상 동일성|PC 완료, 실기 미확인|[바인딩](binding9.md). 두 모드 각각 정상 1·거부 5 및 48개 링크 조합. 불변 스냅샷 소비까지 보호. 독립 CE 재개방은 미보호|
+|설치 배치|재현 완료, 예방 미해결 P0|[OEM 순서·재설치](fat9.md), [캐시 분석](cost9.md). 최초 16→순정 복원 25→재설치 13단절. OEM 호환 연속 할당 보장 없음|
+|후방|단일 파일 대조 완료, P0|[LCD 판독](lcd9.md) 184.641→2.618초. [공통 예외](ddi9.md). 자동선국·미디어 전환, 읽기 오류 시 실제 LCD, 실기 시간 미검증|
+|FFmpeg|부분 완료|[CE 시험](runtime9.md) NEON DLL 로드 및 심볼 확인 뒤 기능 미지원. D16–31 보존 불명. 스칼라 2회·4장 CRC 일치. 실제 AA, 오버레이, OOM, 배포 조건 미완료|
+|DSP|부분 완료·실기 의존|[ARM 분석](dsp9.md) 2040개 중 특정 검사 통과 503개는 모두 폭 720. DSP 최대 폭 증명 아님. 할당 실패 정리, DMA, 새 프레임 및 DSS 출력 미확인|
+|독립 복구|부분 완료 P0|[시작·보호 실패](recovery9.md) 보호 설정 실패 뒤 진행 가능. 기존 18건 유지. APP 외부 승인 경로, 실제 보호, 복구 축소 방지 미확인|
+|BT·자동 인계|부분 완료·외부 의존|[세션](bt9.md) ARM 16, PE 실패 8·시작 16·설정, DLL 게이트 12, 회귀 13. 실폰 재열거·동시 음향 미확인|
+|Terra|독립 재현용 도구 완료|[재시험](lcd9.md). ARM ACK 중앙값 2.16/2.68/4.17은 Terra의 h264bsd/FFmpeg UYVY/I420 대역 시험값. 실제 FPS 아님. 프로토콜 변경 없음|
+|RC6|미제작|RC5 보존. 설치용·복구용 물리 USB 작업 없음. 독립 복구 및 후방 안전 미충족|
+
+## 2026-12-14 · 7831397 / Astra 8 · 실기 HOLD
+
+아래 원문 행별 기록에 대한 최신 판정이다. 같은 주제에서는 이 표를 먼저 본다.
+
+|후속 요구|상태|근거 및 남은 조건|
+|---|---|---|
+|1. FFmpeg ARM AA 비교|PC 시험 완료, CE 배포 부분 완료|[최종 21+6세션 및 손상 6건](runtime8.md). I420 수신 측 패킹 우세. 전용 로더·newlib·ABI·저작권 고지·재링크와 실제 CE 검증 전 배포 제외|
+|2. 후진 동기 호출|부분 완료 P0|[순정·RC5·배치 대조](av8.md). 지연 재현, FAT 읽기와 시간 중첩, 검사 추가. [FAT 경계 7개 대조](av8-extents.json). 현장 배치 보장과 자동선국 전환 미해결|
+|3. DSP·전수 조사|부분 완료 및 실기 의존|[질의 루프, LibMMCodec, VID2](dsp8.md). 1,313개 목록은 전 함수 분석을 의미하지 않는다. 독립 H.264 경로 미확인. 실제 DSP·DMA·캐시·현재 프레임 출력 필요|
+|4. BT·세션|부분 완료 및 외부 의존|[ARM 13건](bt8.md). 선택 경로와 서비스 광고 보존. 실폰 동일 케이블 재시작, A2DP/HFP 동시 음향, 자동 실행과 해제 후 LCD 미검증|
+|5. Terra|완료한 범위 768c230|[ACK 대조](runtime8.md). 읽기 전용. 가상 시각 배제, 조기 ACK 없음|
+|6. 독립 복구|부분 완료 P0|[Launch25 6조건](recovery8.md). 기존 검사 18건 보존. APP 외부 선행 실행 미확보, 응급 축소 및 검사 후 변경 차단 미해결|
+|6. RC6|미제작|설치 후 배치 비보장, 카메라 P0와 독립 복구, CE 로딩 미확인. RC5 유지|
+|7. 작업 관리|체크포인트|실제 USB·본체 미사용. 보호 영역 변경 없음. 제한 없는 설치 승인으로 해석하지 않는다.|
+
 원문 SHA-256 6307ebfde49fb5712cd740eea2c4720f3f4e8de8d038578440e3d62334ecd48c · 기준 168a8bf. 번호는 원문 행이다. 완료는 오른쪽 증거의 시험 범위에 한정한다. 실기 및 외부 의존은 해당 관측에 필요한 조건이다. 설치 승인 점수와 무관하다.
 
 
@@ -61,40 +119,40 @@
 |64|부팅 및 시스템 초기화 구성.|부분 완료|[근거](inventory.md)|
 |65|저장장치별 순정 파일.|부분 완료|[근거](inventory.md)|
 |66|시스템 진단 및 엔지니어링 모드.|부분 완료|[근거](inventory.md)|
-|68|모든 바이너리의 Import, Export, 문자열, 호출 관계 및 내장 데이터 구조를 인덱싱하라.|부분 완료|[근거](inventory.md)|
-|70|확장자나 파일명만으로 판단하지 말고 이름이 변경되었거나 다른 바이너리에 내장된 DSP 코드와 코덱도 탐색하라.|부분 완료|[근거](inventory.md)|
-|74|H.264 / AVC.|부분 완료|[근거](inventory.md)|
-|75|MPEG-2 / MPEG-4 / DivX.|부분 완료|[근거](inventory.md)|
-|76|DSP/BIOS Bridge.|부분 완료|[근거](inventory.md)|
-|77|DSP/BIOS Link.|부분 완료|[근거](inventory.md)|
-|78|Codec Engine.|부분 완료|[근거](inventory.md)|
-|79|XDM / XDAIS / VIDDEC.|부분 완료|[근거](inventory.md)|
-|80|DirectShow.|부분 완료|[근거](inventory.md)|
-|81|OpenMAX IL.|부분 완료|[근거](inventory.md)|
-|82|DirectDraw / DDGPE.|부분 완료|[근거](inventory.md)|
-|83|OpenGL ES / EGL / PowerVR SGX.|부분 완료|[근거](inventory.md)|
-|84|IVA2.2 / DSS / DISPC.|부분 완료|[근거](inventory.md)|
-|85|DMA / VRFB.|부분 완료|[근거](inventory.md)|
-|86|하드웨어 색 변환 및 스케일링.|부분 완료|[근거](inventory.md)|
-|87|물리 메모리 및 공유 버퍼 관리.|부분 완료|[근거](inventory.md)|
-|89|각 모듈의 실제 존재 여부, 호출 프로그램, 지원 기능 및 AA 활용 가능성을 기록하라.|부분 완료|[근거](inventory.md)|
+|68|모든 바이너리의 Import, Export, 문자열, 호출 관계 및 내장 데이터 구조를 인덱싱하라.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|70|확장자나 파일명만으로 판단하지 말고 이름이 변경되었거나 다른 바이너리에 내장된 DSP 코드와 코덱도 탐색하라.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|74|H.264 / AVC.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|75|MPEG-2 / MPEG-4 / DivX.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|76|DSP/BIOS Bridge.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|77|DSP/BIOS Link.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|78|Codec Engine.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|79|XDM / XDAIS / VIDDEC.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|80|DirectShow.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|81|OpenMAX IL.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|82|DirectDraw / DDGPE.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|83|OpenGL ES / EGL / PowerVR SGX.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|84|IVA2.2 / DSS / DISPC.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|85|DMA / VRFB.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|86|하드웨어 색 변환 및 스케일링.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|87|물리 메모리 및 공유 버퍼 관리.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|89|각 모듈의 실제 존재 여부, 호출 프로그램, 지원 기능 및 AA 활용 가능성을 기록하라.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
 
 ## 5. 순정 기능별 하드웨어 가속 분석
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|97| DMB  ·  H.264 DSP 디코더 및 영상 출력 |부분 완료|[근거](inventory.md)|
-|98| CD  ·  오디오 코덱 및 DSP |부분 완료|[근거](inventory.md)|
-|99| DVD  ·  MPEG-2 및 기타 영상 디코더 |부분 완료|[근거](inventory.md)|
-|100| USB 미디어  ·  H.264·MPEG-4 등 범용 코덱 |부분 완료|[근거](inventory.md)|
-|101| iPod  ·  미디어 처리 및 영상 출력 |부분 완료|[근거](inventory.md)|
-|102| AUX  ·  외부 영상 입력 및 오버레이 |부분 완료|[근거](inventory.md)|
-|103| 순정 지도  ·  GPU·DirectDraw·그래픽 가속 |부분 완료|[근거](inventory.md)|
-|104| 후방카메라  ·  DMA·YUV·오버레이·화면 선점 |부분 완료|[근거](inventory.md)|
-|105| 부팅 화면  ·  그래픽 및 영상 처리 |부분 완료|[근거](inventory.md)|
-|106| 시스템 진단  ·  하드웨어 시험 및 디코더 인터페이스 |부분 완료|[근거](inventory.md)|
-|108|해당 기능이 실제 대상 차량에서 지원되는지 먼저 확인하고, 지원되지 않는 기능은 그 근거를 기록하라.|부분 완료|[근거](inventory.md)|
-|110|특히 DMB 외에 범용 H.264 디코더가 존재하거나 D1 이상의 해상도를 처리하는 멀티미디어 경로가 있는지 집중적으로 조사하라.|부분 완료|[근거](inventory.md)|
+|97| DMB  ·  H.264 DSP 디코더 및 영상 출력 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|98| CD  ·  오디오 코덱 및 DSP |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|99| DVD  ·  MPEG-2 및 기타 영상 디코더 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|100| USB 미디어  ·  H.264·MPEG-4 등 범용 코덱 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|101| iPod  ·  미디어 처리 및 영상 출력 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|102| AUX  ·  외부 영상 입력 및 오버레이 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|103| 순정 지도  ·  GPU·DirectDraw·그래픽 가속 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|104| 후방카메라  ·  DMA·YUV·오버레이·화면 선점 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|105| 부팅 화면  ·  그래픽 및 영상 처리 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|106| 시스템 진단  ·  하드웨어 시험 및 디코더 인터페이스 |부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|108|해당 기능이 실제 대상 차량에서 지원되는지 먼저 확인하고, 지원되지 않는 기능은 그 근거를 기록하라.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
+|110|특히 DMB 외에 범용 H.264 디코더가 존재하거나 D1 이상의 해상도를 처리하는 멀티미디어 경로가 있는지 집중적으로 조사하라.|부분 완료|[근거](inventory.md) · [매체·IPC](media7.md)|
 
 ## 6. SoC 및 하드웨어 구성 확인
 
@@ -119,78 +177,78 @@
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|140|DSP/BIOS Bridge 표준 구현인지 확인.|부분 완료|[근거](dsp-mapping.md)|
-|141|DSP/BIOS Link 또는 Codec Engine 사용 여부.|부분 완료|[근거](dsp-mapping.md)|
-|142|현대모비스 또는 협력사의 독자 래퍼 여부.|부분 완료|[근거](dsp-mapping.md)|
-|143|Export 및 Import 함수 전체 분석.|부분 완료|[근거](dsp-mapping.md)|
-|144|IOCTL 코드 및 구조체 정의.|부분 완료|[근거](dsp-mapping.md)|
-|145|DSP 이미지 로드 및 초기화 방식.|부분 완료|[근거](dsp-mapping.md)|
-|146|코덱 노드 식별 및 실행 방식.|부분 완료|[근거](dsp-mapping.md)|
-|147|ARM과 DSP 간 메시지 및 버퍼 교환.|부분 완료|[근거](dsp-mapping.md)|
-|148|디코딩 완료 및 오류 반환 방식.|부분 완료|[근거](dsp-mapping.md)|
-|150|TI 공식 자료와 순정 구현을 대조하여 실제 호환되는 부분과 다른 부분을 구분하라.|부분 완료|[근거](dsp-mapping.md)|
-|154|NK.bin의 ROMHDR 및 OEMAddressTable.|완료|[근거](dsp-mapping.md)|
-|155|DSP 예약 물리 메모리.|부분 완료|[근거](dsp-mapping.md)|
-|156|공유 메모리 및 연속 물리 버퍼.|부분 완료|[근거](dsp-mapping.md)|
-|157|DSP 코드·힙·스크래치 영역.|부분 완료|[근거](dsp-mapping.md)|
-|158|입력 비트스트림 버퍼.|부분 완료|[근거](dsp-mapping.md)|
-|159|참조 프레임 및 출력 버퍼.|부분 완료|[근거](dsp-mapping.md)|
-|160|최대 지원 해상도.|실기 의존|[근거](dsp-mapping.md)|
-|161|H.264 프로파일 및 레벨.|실기 의존|[근거](dsp-mapping.md)|
-|162|최대 비트레이트 및 참조 프레임 제한.|실기 의존|[근거](dsp-mapping.md)|
-|166|1. 순정 DMB 애플리케이션.|완료|[근거](dsp-mapping.md)|
-|167|2. DSP 호출 래퍼.|부분 완료|[근거](dsp-mapping.md)|
-|168|3. 커널 드라이버.|부분 완료|[근거](dsp-mapping.md)|
-|169|4. DSP 코덱 자체.|실기 의존|[근거](dsp-mapping.md)|
-|170|5. 예약 메모리 크기.|부분 완료|[근거](dsp-mapping.md)|
-|172|실제 제한 위치를 확인하기 전에는 800×480 지원 여부를 단정하지 마라.|완료|[근거](dsp-mapping.md)|
+|140|DSP/BIOS Bridge 표준 구현인지 확인.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|141|DSP/BIOS Link 또는 Codec Engine 사용 여부.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|142|현대모비스 또는 협력사의 독자 래퍼 여부.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|143|Export 및 Import 함수 전체 분석.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|144|IOCTL 코드 및 구조체 정의.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|145|DSP 이미지 로드 및 초기화 방식.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|146|코덱 노드 식별 및 실행 방식.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|147|ARM과 DSP 간 메시지 및 버퍼 교환.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|148|디코딩 완료 및 오류 반환 방식.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|150|TI 공식 자료와 순정 구현을 대조하여 실제 호환되는 부분과 다른 부분을 구분하라.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|154|NK.bin의 ROMHDR 및 OEMAddressTable.|완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|155|DSP 예약 물리 메모리.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|156|공유 메모리 및 연속 물리 버퍼.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|157|DSP 코드·힙·스크래치 영역.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|158|입력 비트스트림 버퍼.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|159|참조 프레임 및 출력 버퍼.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|160|최대 지원 해상도.|실기 의존|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|161|H.264 프로파일 및 레벨.|실기 의존|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|162|최대 비트레이트 및 참조 프레임 제한.|실기 의존|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|166|1. 순정 DMB 애플리케이션.|완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|167|2. DSP 호출 래퍼.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|168|3. 커널 드라이버.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|169|4. DSP 코덱 자체.|실기 의존|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|170|5. 예약 메모리 크기.|부분 완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
+|172|실제 제한 위치를 확인하기 전에는 800×480 지원 여부를 단정하지 마라.|완료|[근거](dsp-mapping.md) · [DSP](dsp7.md)|
 
 ## 8. 영상 출력 및 하드웨어 가속 최적화
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|178|DSP 출력 픽셀 포맷.|부분 완료|[근거](trials.md)|
-|179|I420 / NV12 / UYVY / YUY2 지원 여부.|부분 완료|[근거](trials.md)|
-|180|DSS 하드웨어 YUV→RGB 색 변환.|실기 의존|[근거](trials.md)|
-|181|하드웨어 스케일링.|실기 의존|[근거](trials.md)|
-|182|DirectDraw 오버레이.|부분 완료|[근거](trials.md)|
-|183|VID1/VID2 하드웨어 파이프라인.|부분 완료|[근거](trials.md)|
-|184|DMA 및 공유 버퍼.|부분 완료|[근거](trials.md)|
-|185|불필요한 메모리 복사 제거.|부분 완료|[근거](trials.md)|
-|186|NEON 색 변환 및 패킹.|완료|[근거](trials.md)|
-|187|디코더와 출력 버퍼의 직접 연동.|부분 완료|[근거](trials.md)|
-|191|`H.264 → 순정 DSP 디코더 → YUV 버퍼 → DSS 하드웨어 오버레이 → LCD`|실기 의존|[근거](trials.md)|
-|193|직접 YUV 출력이 불가능하다면 최소한의 NEON 변환을 사용하라.|부분 완료|[근거](trials.md)|
-|195|기존 RC4/RC5의 GDI, DirectDraw, NEON, VID1 연구 결과를 재사용하고 불필요한 중복 시험은 피하라.|완료|[근거](trials.md)|
-|197|후방카메라가 사용하는 하드웨어 자원과의 충돌 여부를 반드시 확인하라.|실기 의존|[근거](trials.md)|
+|178|DSP 출력 픽셀 포맷.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|179|I420 / NV12 / UYVY / YUY2 지원 여부.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|180|DSS 하드웨어 YUV→RGB 색 변환.|실기 의존|[근거](trials.md) · [DSP](dsp7.md)|
+|181|하드웨어 스케일링.|실기 의존|[근거](trials.md) · [DSP](dsp7.md)|
+|182|DirectDraw 오버레이.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|183|VID1/VID2 하드웨어 파이프라인.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|184|DMA 및 공유 버퍼.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|185|불필요한 메모리 복사 제거.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|186|NEON 색 변환 및 패킹.|완료|[근거](trials.md) · [DSP](dsp7.md)|
+|187|디코더와 출력 버퍼의 직접 연동.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|191|`H.264 → 순정 DSP 디코더 → YUV 버퍼 → DSS 하드웨어 오버레이 → LCD`|실기 의존|[근거](trials.md) · [DSP](dsp7.md)|
+|193|직접 YUV 출력이 불가능하다면 최소한의 NEON 변환을 사용하라.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|195|기존 RC4/RC5의 GDI, DirectDraw, NEON, VID1 연구 결과를 재사용하고 불필요한 중복 시험은 피하라.|완료|[근거](trials.md) · [DSP](dsp7.md)|
+|197|후방카메라가 사용하는 하드웨어 자원과의 충돌 여부를 반드시 확인하라.|실기 의존|[근거](trials.md) · [DSP](dsp7.md)|
 
 ## 9. 구현 방식별 비교 및 격리 시험
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
 |203|1. 순정 범용 H.264 하드웨어 디코더 재사용.|부분 완료|[근거](trials.md)|
-|204|2. 순정 DMB DSP 디코더 재사용.|부분 완료|[근거](trials.md)|
+|204|2. 순정 DMB DSP 디코더 재사용.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
 |205|3. 호환되는 TI 공식 WinCE 코덱 활용.|외부 의존|[근거](trials.md)|
-|206|4. 순정 DSP 인터페이스 기반 경량 구현.|부분 완료|[근거](trials.md)|
-|207|5. FFmpeg ARMv7 NEON + DSS 오버레이.|미완료|[근거](trials.md)|
-|208|6. 기존 h264bsd + NEON + DSS 오버레이.|부분 완료|[근거](trials.md)|
-|210|각 방식의 호환성, CPU 사용량, RAM 사용량, 메모리 복사량, 예상 성능, 구현 난이도 및 안전성을 평가하라.|부분 완료|[근거](trials.md)|
-|212|Android Auto 전체 런타임에 연결하기 전에 독립적인 디코더 시험 프로그램으로 검증하라.|부분 완료|[근거](trials.md)|
-|216|320×240. (h264bsd Baseline·I420 대조)|완료|[근거](trials.md)|
-|217|352×288. (h264bsd Baseline·I420 대조)|완료|[근거](trials.md)|
-|218|640×360. (h264bsd Baseline·I420 대조)|완료|[근거](trials.md)|
-|219|720×480. (h264bsd Baseline·I420 대조)|완료|[근거](trials.md)|
-|220|800×480. (h264bsd Baseline·I420 대조)|완료|[근거](trials.md)|
-|221|1280×720 — 지원 근거가 있는 경우에만. (해당 근거 없어 제외)|부분 완료|[근거](trials.md)|
-|223|H.264 Baseline/Main/High 프로파일은 실제 지원 근거에 따라 시험하라.|부분 완료|[근거](trials.md)|
-|227|디코딩 정확성.|완료|[근거](trials.md)|
-|228|이전 프레임 반환.|부분 완료|[근거](trials.md)|
-|229|버퍼 소유권.|부분 완료|[근거](follow-up.md)|
-|230|DMA 및 캐시 일관성.|실기 의존|[근거](trials.md)|
-|231|디코더 초기화 및 종료.|완료|[근거](trials.md)|
-|232|반복 실행.|완료|[근거](trials.md)|
-|233|메모리 누수.|부분 완료|[근거](trials.md)|
-|234|오류 복구.|부분 완료|[근거](trials.md)|
+|206|4. 순정 DSP 인터페이스 기반 경량 구현.|부분 완료|[근거](trials.md) · [DSP](dsp7.md)|
+|207|5. FFmpeg ARMv7 NEON + DSS 오버레이.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|208|6. 기존 h264bsd + NEON + DSS 오버레이.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|210|각 방식의 호환성, CPU 사용량, RAM 사용량, 메모리 복사량, 예상 성능, 구현 난이도 및 안전성을 평가하라.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|212|Android Auto 전체 런타임에 연결하기 전에 독립적인 디코더 시험 프로그램으로 검증하라.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|216|320×240. (h264bsd Baseline 및 FFmpeg 3프로파일·UYVY 대조)|완료|[근거](trials.md) · [ARM](arm7.md)|
+|217|352×288. (h264bsd Baseline 및 FFmpeg 3프로파일·UYVY 대조)|완료|[근거](trials.md) · [ARM](arm7.md)|
+|218|640×360. (h264bsd Baseline 및 FFmpeg 3프로파일·UYVY 대조)|완료|[근거](trials.md) · [ARM](arm7.md)|
+|219|720×480. (h264bsd Baseline 및 FFmpeg 3프로파일·UYVY 대조)|완료|[근거](trials.md) · [ARM](arm7.md)|
+|220|800×480. (h264bsd Baseline 및 FFmpeg 3프로파일·UYVY 대조)|완료|[근거](trials.md) · [ARM](arm7.md)|
+|221|1280×720 — 지원 근거가 있는 경우에만. (해당 근거 없어 제외)|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|223|H.264 Baseline/Main/High 프로파일은 실제 지원 근거에 따라 시험하라.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|227|디코딩 정확성.|완료|[근거](trials.md) · [ARM](arm7.md)|
+|228|이전 프레임 반환.|부분 완료|[근거](trials.md) · [DSP](dsp7.md) · [ARM](arm7.md)|
+|229|버퍼 소유권.|부분 완료|[근거](follow-up.md) · [ARM](arm7.md)|
+|230|DMA 및 캐시 일관성.|실기 의존|[근거](trials.md) · [ARM](arm7.md)|
+|231|디코더 초기화 및 종료.|완료|[근거](trials.md) · [ARM](arm7.md)|
+|232|반복 실행.|완료|[근거](trials.md) · [ARM](arm7.md)|
+|233|메모리 누수.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
+|234|오류 복구.|부분 완료|[근거](trials.md) · [ARM](arm7.md)|
 |235|DMB와 후방카메라 자원 충돌.|실기 의존|[근거](trials.md)|
 |236|소프트웨어 폴백.|완료|[근거](trials.md)|
 |238|FFmpeg 장치 대역이나 에뮬레이터의 성공 응답을 실제 DSP 연산 성공으로 보고하지 마라.|완료|[근거](trials.md)|
@@ -200,29 +258,29 @@
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|248|기존 Bluetooth 우선 오디오 정책의 구현 여부 확인.|완료|[근거](bluetooth.md)|
-|249|최신 RC5에서 해당 정책이 유지되는지 확인.|완료|[근거](bluetooth.md)|
-|250|AA 실행 중 순정 Bluetooth A2DP 유지.|실기 의존|[근거](bluetooth.md)|
-|251|AA의 불필요한 WaveOut 및 오디오 장치 점유 방지.|완료|[근거](bluetooth.md)|
-|252|스마트폰의 실제 Bluetooth 오디오 라우팅 확인.|외부 의존|[근거](bluetooth.md)|
-|253|음악 및 길안내 음성의 Bluetooth 출력 가능 여부 확인.|외부 의존|[근거](bluetooth.md)|
-|254|Bluetooth 사용 중 AA 영상 및 터치 정상 동작 확인.|외부 의존|[근거](bluetooth.md)|
-|255|순정 통화 및 마이크 기능 보존.|실기 의존|[근거](bluetooth.md)|
-|257|Android Auto USB 오디오 및 마이크 구현은 삭제하지 말고 선택 기능으로 보존하라.|완료|[근거](bluetooth.md)|
-|259|Bluetooth 우선 모드와 USB 오디오 모드를 선택할 수 있는 기존 설정이 있는지 확인하고, 없다면 구현 가능성을 검토하라.|완료|[근거](bluetooth.md)|
-|261|스마트폰이 AA 연결 중 Bluetooth 오디오 출력을 허용하지 않는 경우에는 그 제한을 명확히 보고하고 강제 우회하지 마라.|완료|[근거](bluetooth.md)|
+|248|기존 Bluetooth 우선 오디오 정책의 구현 여부 확인.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
+|249|최신 RC5에서 해당 정책이 유지되는지 확인.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
+|250|AA 실행 중 순정 Bluetooth A2DP 유지.|실기 의존|[근거](bluetooth.md) · [채널](bt7.md)|
+|251|AA의 불필요한 WaveOut 및 오디오 장치 점유 방지.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
+|252|스마트폰의 실제 Bluetooth 오디오 라우팅 확인.|외부 의존|[근거](bluetooth.md) · [채널](bt7.md)|
+|253|음악 및 길안내 음성의 Bluetooth 출력 가능 여부 확인.|외부 의존|[근거](bluetooth.md) · [채널](bt7.md)|
+|254|Bluetooth 사용 중 AA 영상 및 터치 정상 동작 확인.|외부 의존|[근거](bluetooth.md) · [채널](bt7.md)|
+|255|순정 통화 및 마이크 기능 보존.|실기 의존|[근거](bluetooth.md) · [채널](bt7.md)|
+|257|Android Auto USB 오디오 및 마이크 구현은 삭제하지 말고 선택 기능으로 보존하라.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
+|259|Bluetooth 우선 모드와 USB 오디오 모드를 선택할 수 있는 기존 설정이 있는지 확인하고, 없다면 구현 가능성을 검토하라.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
+|261|스마트폰이 AA 연결 중 Bluetooth 오디오 출력을 허용하지 않는 경우에는 그 제한을 명확히 보고하고 강제 우회하지 마라.|완료|[근거](bluetooth.md) · [채널](bt7.md)|
 
 ## 11. 기존 개발 작업 재개
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|269|P0: 후방카메라 및 DMB 교착 안전성.|부분 완료|[근거](follow-up.md)|
-|270|P0: 독립 순정 복구.|부분 완료|[근거](follow-up.md)|
-|271|P1: 하드웨어 영상 디코딩 및 출력.|부분 완료|[근거](follow-up.md)|
-|272|P1: 순정 Bluetooth + AA 화면 동시 사용.|부분 완료|[근거](follow-up.md)|
+|269|P0: 후방카메라 및 DMB 교착 안전성.|부분 완료|[근거](dispatch7.md) · [매체·IPC](media7.md)|
+|270|P0: 독립 순정 복구.|부분 완료|[근거](recovery7.md)|
+|271|P1: 하드웨어 영상 디코딩 및 출력.|부분 완료|[근거](follow-up.md) · [DSP](dsp7.md) · [ARM](arm7.md)|
+|272|P1: 순정 Bluetooth + AA 화면 동시 사용.|부분 완료|[근거](follow-up.md) · [채널](bt7.md)|
 |273|P1: RC4/RC5 기반 최적화 조합 비교.|완료|[근거](trials.md)|
-|274|P1: AA 자동 실행 및 USB 재연결.|부분 완료|[근거](follow-up.md)|
-|275|P2: USB 오디오 및 마이크 개선.|부분 완료|[근거](follow-up.md)|
+|274|P1: AA 자동 실행 및 USB 재연결.|부분 완료|[근거](follow-up.md) · [채널](bt7.md)|
+|275|P2: USB 오디오 및 마이크 개선.|부분 완료|[근거](follow-up.md) · [채널](bt7.md)|
 |277|RC4의 처리 구조와 RC5의 영상 작업자 구조에 신규 USB 묶음 수신 및 버퍼 최적화를 각각 적용하여 동일 조건으로 비교하라.|완료|[근거](trials.md)|
 |279|성능과 안정성이 더 우수한 구조를 선택하고, 기존 RC5 구조를 무조건 유지하지 마라.|부분 완료|[근거](trials.md)|
 |281|충분한 개선 효과가 확보된 이후에만 RC6 통합 후보를 제작하라.|미완료|[근거](follow-up.md)|
@@ -252,7 +310,7 @@
 
 |행|요구사항|상태|근거·범위|
 |---|---|---|---|
-|310|Astra 활용.|완료|[근거](../../../AGENTS.md)|
+|310|Astra 활용. (Codex 세션, 별도 Astra 모델 선택 미확인)|부분 완료|[근거](../../../AGENTS.md)|
 |311|별도의 전체 작업 시간 제한 없음.|완료|[근거](../../../AGENTS.md)|
 |312|LeanREA, Ghidra, Ghidra MCP, Unicorn, Capstone, Rizin, Serena, Code Review Graph, RTK, Ponytail, Caveman 등 사용 가능한 도구 적극 활용.|완료|[근거](../../../AGENTS.md)|
 |313|하위 에이전트를 활용한 병렬 분석 및 독립 교차 검증.|완료|[근거](../../../AGENTS.md)|
@@ -275,4 +333,4 @@
 |330|2세대 순정 펌웨어에서 사용할 수 있는 모든 하드웨어 가속 기능을 파악하고, 가장 효율적인 Android Auto 영상 처리 방식을 선택하여 실제 구현하라.|부분 완료|[근거](README.md)|
 |332|순정 하드웨어 디코더를 사용할 수 있다면 우선 활용하고, 불가능하다면 검증된 NEON 소프트웨어 디코더와 하드웨어 오버레이 조합으로 최대한 최적화하라.|부분 완료|[근거](README.md)|
 |334|순정 Bluetooth 오디오와 AA 화면·터치 동시 사용을 주 사용 방식으로 완성하라.|외부 의존|[근거](README.md)|
-|336|연구 보고서 작성만으로 종료하지 말고, 구현 가능한 부분은 실제 개발 및 검증까지 자동으로 진행하라.|완료|[근거](README.md)|
+|336|연구 보고서 작성만으로 종료하지 말고, 구현 가능한 부분은 실제 개발 및 검증까지 자동으로 진행하라.|부분 완료|[근거](README.md)|

@@ -309,8 +309,11 @@ static int paint_i420(I30Video *video, const I30VideoTarget *target,
     if (i30_uyvy_overlay_present(video->overlay, geometry, data))
         return 1;
 #endif
-    if (target->present_yuv && target->present_yuv(target->context, geometry, data))
-        return 1;
+    if (target->present_yuv) {
+        int shown = target->present_yuv(target->context, geometry, data);
+        if (shown)
+            return shown > 0;
+    }
 #endif
 #ifdef I30_VIDEO_RGB565
 #ifdef I30_RUNTIME_ACCELERATION
@@ -441,8 +444,11 @@ static int display_dsp(void *context, const I30VideoGeometry *geometry, const ui
     if (!out->target)
         return account_picture(video, 0, 0, 0);
 #ifdef I30_CE_DDRAW_OUTPUT
-    if (out->target->present_uyvy && out->target->present_uyvy(out->target->context, geometry, uyvy))
-        return 1;
+    if (out->target->present_uyvy) {
+        int shown = out->target->present_uyvy(out->target->context, geometry, uyvy);
+        if (shown)
+            return shown > 0;
+    }
 #endif
     /* Each row contains U Y0 V Y1 pairs. For GDI, downsample chroma over
      * two rows to route the packed hardware result through the I420 painter. */

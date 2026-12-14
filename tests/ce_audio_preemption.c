@@ -35,8 +35,10 @@ int32_t SendMessageTimeout(CE_HANDLE window, unsigned message, uint32_t request,
     (void)flags; (void)timeout; (void)result;
     return 0;
 }
+static unsigned capture_attempts;
 I30Capture *i30_capture_acquire(void)
 {
+    ++capture_attempts;
     if (preempt_capture)
         preempt_capture->window = (CE_HANDLE)2;
     return &capture;
@@ -321,12 +323,13 @@ int exercise(void)
         return 28;
 #endif
     const I30SecureChannel stream = {.send = record, .receive = immediate_receive};
-    if (!i30_projection_video(&stream, (CE_HANDLE)1, 0, 0, 1, 0, 0, NULL) ||
+    /* immediate_receive injects an already acquired USB microphone. */
+    if (!i30_projection_video(&stream, (CE_HANDLE)1, 0, 0, 1, 1, 0, NULL) ||
         mic_frames != 3 || mic_reads != 3 || mic_closes != 2)
         return 27;
 
     /* OPEN, explicit request, close. No intervening source SETUP. */
-    Projection probe = {.wire = &channel, .window = (CE_HANDLE)1, .microphone = 1,
+    Projection probe = {.wire = &channel, .window = (CE_HANDLE)1, .usb_audio = 1, .microphone = 1,
                         .state = STREAMING, .granted_focus = PROJECTED};
     const uint8_t open[] = {0, 7, 8, 1, 16, I30_PROJECTION_MIC_CHANNEL};
     const uint8_t request[] = {0x80, 5, 8, 1, 32, 1};
@@ -404,6 +407,15 @@ int exercise(void)
         mic_last_ok || probe.mic_input)
         return 39;
     probe.granted_focus = PROJECTED;
+    /* Replay the same valid source request on an active stock BT surface.
+     * Even a transient device open could interfere with a stock HFP call. */
+    unsigned attempts = capture_attempts;
+    probe.usb_audio = 0;
+    if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||
+        mic_last_ok || probe.mic_input || probe.mic_active || capture_attempts != attempts ||
+        probe.mic_state != CONFIGURED)
+        return 88;
+    probe.usb_audio = 1;
     preempt_capture = &probe;
     unsigned closed = mic_closes;
     if (!microphone_message(&probe, 0, 0x8005, request, sizeof(request)) ||

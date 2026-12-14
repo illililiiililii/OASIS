@@ -49,7 +49,7 @@ int GetClientRect(CE_HANDLE w, CeRect *rect)
 }
 int exercise(void)
 {
-    static Projection video = {.window = PROJECTION, .microphone = 1, .mic_frame_ready = 1,
+    static Projection video = {.window = PROJECTION, .usb_audio = 1, .microphone = 1, .mic_frame_ready = 1,
                                .state = STREAMING, .granted_focus = PROJECTED};
     if (!capture_allowed(&video))
         return 1;
