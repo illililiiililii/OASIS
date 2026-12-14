@@ -1,0 +1,51 @@
+{
+  "binding": "856906947b1688ba11ce68764a4842af769947931151747de29bd60e5cf90956",
+  "cluster_bytes": 512,
+  "members": 122,
+  "payload_bytes": 87982562,
+  "observed_free": 189581,
+  "stress": [
+    {
+      "free": 189581,
+      "withheld": 0,
+      "charged": 171878,
+      "balance": 17703,
+      "data_only_fits": true
+    },
+    {
+      "free": 189581,
+      "withheld": 8192,
+      "charged": 171878,
+      "balance": 9511,
+      "data_only_fits": true
+    },
+    {
+      "free": 189581,
+      "withheld": 16384,
+      "charged": 171878,
+      "balance": 1319,
+      "data_only_fits": true
+    },
+    {
+      "free": 189581,
+      "withheld": 17703,
+      "charged": 171878,
+      "balance": 0,
+      "data_only_fits": true
+    },
+    {
+      "free": 189581,
+      "withheld": 17704,
+      "charged": 171878,
+      "balance": -1,
+      "data_only_fits": false
+    },
+    {
+      "free": 189581,
+      "withheld": 32768,
+      "charged": 171878,
+      "balance": -15065,
+      "data_only_fits": false
+    }
+  ]
+}
