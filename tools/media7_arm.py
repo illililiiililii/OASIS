@@ -56,6 +56,29 @@ class Arm:
         return self.cpu.reg_read(UC_ARM_REG_R0)
 
 
+def micom_write(d):
+    """Run the stock app packet dispatch through the COREDLL WriteFile boundary."""
+    vm = Arm(d['ucomh_new'])
+    assert vm.imports[vm.get(vm.base+0x28644)-vm.base][1] == 171
+    obj, envelope = 0x700000, 0x704000
+    # Only D8/4A and three zero arguments were printed. Length is synthetic.
+    payload = bytes.fromhex('d8044a00000000')
+    vm.cpu.mem_write(envelope+0x11, payload)
+    vm.put(envelope+0x114, len(payload))
+    attempts = []
+    for handle, gated in ((0, 0), (0x2222, 1), (0x2222, 0)):
+        vm.put(obj+0x500, handle)
+        vm.put(obj+0x28c, gated)
+        vm.cpu.reg_write(UC_ARM_REG_R0+1, envelope)
+        vm.run(0x12874, obj, {0x28924: 0, 0x28638: 1})
+        writes = [args[:3] for rva, args in vm.events if rva == 0x28638]
+        attempts.append(len(writes))
+        if writes:
+            assert writes == [(handle, envelope+0x11, len(payload))]
+    assert attempts == [0, 0, 1]
+    return attempts
+
+
 def radio_power(d):
     """Exercise synchronous dispatch boundary. No real Bluetooth, MICOM or window."""
     vm = Arm(d['ucomh_new'])
@@ -197,4 +220,4 @@ if __name__ == '__main__':
         if name in ('libmmcodec', 'libvideo', 'gddmedia', 'libipod', 'ucomh_new'):
             assert sha256(data).hexdigest() == expected['DiskA'+path]
             d[name] = data
-    print(json.dumps(dict(radio_power=radio_power(d), video=video(d), notify=notify(d), isolated_class_pairs=codec(d))))
+    print(json.dumps(dict(micom=micom_write(d), radio_power=radio_power(d), video=video(d), notify=notify(d), isolated_class_pairs=codec(d))))
