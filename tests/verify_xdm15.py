@@ -8,16 +8,18 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_LR, UC_ARM_REG_SP, UC_ARM_REG_R0
 
 
-def run():
+def run(headers=None):
     if not __debug__:
         raise ValueError('assertions required')
     cc=Path(os.environ['GD13MY_HOME_CC'])
     with TemporaryDirectory() as tmp:
         elf=Path(tmp)/'x.elf'
         binary=elf.with_suffix('.bin')
-        subprocess.run([cc,'-Os','-ffreestanding','-marm','-mcpu=cortex-a8','-mfloat-abi=soft',
+        flags=[] if not headers else ['-I',headers/'xdcinc','-I',headers/'includes',
+                    '-fno-short-enums','-Dxdc_target_types__=gnu/targets/arm/std.h']
+        subprocess.run([cc,*flags,'-Os','-ffreestanding','-marm','-mcpu=cortex-a8','-mfloat-abi=soft',
                         '-Wall','-Werror','-nostdlib','-Wl,-Ttext=0x10000,-e,reserve15',
-                        Path(__file__).with_name('xdm15.c'),'-o',elf,'-lc','-lgcc'],check=True)
+                        Path(__file__).with_name('abi_xdm15.c' if headers else 'xdm15.c'),'-o',elf,'-lc','-lgcc'],check=True)
         def tool(name):
             return cc.with_name('arm-none-eabi-'+name+'.exe')
         subprocess.run([tool('objcopy'),'-O','binary',elf,binary],check=True)
@@ -64,8 +66,30 @@ def run():
     for i in range(3600):
         n=reserve(i%8)
         assert n==i+1 and complete([n],[n]) and done(n)
+    if headers:
+        dims=(12,8,1952,8,88,172,1868,1948,84)
+        assert cpu.mem_read(symbols['dimensions15'],36)==pack('<9I',*dims)
+        addr=0x32000
+        for status,size,used,busy in [(0,1952,77,0),(1,1952,77,0),(0,1948,77,0),
+                                      (0,1952,76,0),(0,1952,77,2)]:
+            reset()
+            assert reserve(0)==1
+            cpu.mem_write(addr,bytes(1952))
+            cpu.mem_write(addr,pack('<5I',size,used,1,0,99))
+            cpu.mem_write(addr+1868,pack('<3I',1,0,99))
+            cpu.mem_write(addr+1948,pack('<I',busy))
+            assert not call('accept15',6,status,77,addr)
+            if call('accept15',7,status,77,addr):
+                assert (status,size,used,busy)==(0,1952,77,0)
+                assert not reserve(0) and done(1) and reserve(0)==2
+            else:
+                assert (status,size,used,busy)!=(0,1952,77,0) and not reserve(1)
+        print('IVIDDEC2 ARM32 sizes, offsets and five simulated replies passed')
     print('ARM lease sequence, 5 quarantine cases, 3600 rotations passed')
 
 
 if __name__=='__main__':
-    run()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--headers',type=Path)
+    run(parser.parse_args().headers)

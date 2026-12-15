@@ -32,6 +32,12 @@ class VirtualTiming(instrument(v.NativeIntegrationRun)):
 
 
 ACTIVE_BUILDS = {
+    'fallback15g': ('isolated-field-diagnostic-batch',
+                    '31cf3722e8bf4d77711be386453aa798d8b7864fe11944c781fc2fddc9776167',
+                    'bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e'),
+    'fallback15': ('isolated-field-diagnostic-batch',
+                   '89ec230aec5a1a96c16d0cfefa8a68ed41bcfd1cc03cbd597de189b380d77843',
+                   'bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e'),
     'control14': ('isolated-field-diagnostic-batch',
                   '54c5dfc4eb6b2fb3e06d452dec84dd47f520b2a0190bd98abef796292d8ebbe6',
                   'bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e'),
@@ -97,9 +103,12 @@ def main(mode, name):
             '--host-filetime','--guest-rtc','--stream-frames','36','--gearhead-startup','request',
             '--gearhead-av','inactive','--audio-route','stock-bt-compat','--camera','--rear-camera-source',
             '--restore-map','--min-free-gib','8','--ce-build',str(build),'--ce-ddraw-provider',str(sdk),
-            '--field-log','--acceleration','directdraw']
+            '--field-log','--acceleration','dsp' if mode in ('fallback15','fallback15g') else 'directdraw']
         return v.main()
 
 
 if __name__=='__main__':
+    if sys.argv[1:2] in (['fallback15'],['fallback15g']):
+        from av15_dsp import instrument as trace_driver
+        VirtualTiming=trace_driver(VirtualTiming)
     sys.exit(main(*sys.argv[1:]))
