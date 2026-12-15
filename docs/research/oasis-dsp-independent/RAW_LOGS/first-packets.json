@@ -1,0 +1,34 @@
+{
+  "bridge_sha256": "4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae",
+  "disassembler_sha256": "0c13e892c1206d068dd2bf0105a63b54fba192675fbd95e58a21737e13a10272",
+  "initial_b0": "0xdeadbeef",
+  "model": "exact opcode whitelist, isolated scalar single packets; not a DSP simulator and no hardware execution",
+  "trace": [
+    {
+      "pc": "0x83c00000",
+      "word": "0xd602a",
+      "gnu": "83c00000 mvk .S2 6848,b0",
+      "operation": "MVK sign-extend imm16 to B0",
+      "b0_before": "0xdeadbeef",
+      "b0_after": "0x1ac0",
+      "next_pc": "0x83c00004",
+      "status": "executed simplified ISA model"
+    },
+    {
+      "pc": "0x83c00004",
+      "word": "0x41f96a",
+      "gnu": "83c00004 mvkh .S2 2213675008,b0",
+      "operation": "MVKH replace B0 high half",
+      "b0_before": "0x1ac0",
+      "b0_after": "0x83f21ac0",
+      "next_pc": "0x83c00008",
+      "status": "executed simplified ISA model"
+    },
+    {
+      "pc": "0x83c00008",
+      "word": "0x362",
+      "gnu": "83c00008 b .S2 b0",
+      "status": "unsupported: branch delay and control flow not implemented"
+    }
+  ]
+}

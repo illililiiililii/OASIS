@@ -46,3 +46,13 @@ $dis='D:/gd13my-h264-neon/build/ti-codec-static/gnu/tic6x-dis.exe'
 ```
 
 실기 설치 HOLD, 순정·RC5 보존, NEON 강제 활성화·보호영역 쓰기·불량 USB 금지 및 OEM/TLS 검증 유지를 계속 적용한다.
+
+## 순정 첫 두 패킷 제한적 명령 실행 (후속)
+
+[재현 코드](../../../tools/oasis_dsp_first_packets.py)는 해시 고정 원본에서 시작 512바이트를 읽고 GNU tic6x 역어셈블 결과와 일치하는지 확인한 후, 별도 최소 명령 모델에서 첫 두 단일 명령 패킷을 실행한다. [원본 결과](RAW_LOGS/first-packets.json): 합성 초기 B0 `deadbeef`에서 `83c00000: 000d602a MVK .S2 6848,B0`은 B0=`00001ac0`, 다음 PC=`83c00004`; `83c00004: 0041f96a MVKH .S2 0x83f20000,B0`은 B0=`83f21ac0`, 다음 PC=`83c00008`이다. 이 두 값은 명령 의미로 계산한 결과이며 GNU는 명령 디코드 대조에 사용했다. 두 명령은 병렬 비트가 꺼진 각각의 단일 명령 패킷이다.
+
+첫 미지원 명령은 `83c00008: 00000362 B .S2 B0`이다. 시험 모델은 분기 지연 슬롯 및 제어 흐름을 구현하지 않았으므로 실행 전에 중단한다. 이 제한은 C64x+ ISA 자체의 미지원이 아니라 **이 시험 모델의 미지원**이다. 초기 B0은 합성값이며 결과는 명령 모델의 실행이지 독립된 완전 C64x+ 에뮬레이터, 실제 DSP 부팅, 주변장치 또는 실기 성능의 증거가 아니다. 외부 독립 실행기와 교차 실행은 여전히 필요하다. [geepot 확장](https://github.com/geepot/ghidra-c6000/blob/main/docs/release.md)은 기본 lifting이 완전한 패킷 실행기가 아니라고 명시한다.
+
+```powershell
+& $py -B tools/oasis_dsp_first_packets.py --bridge $rom --dis $dis
+```
