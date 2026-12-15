@@ -1,0 +1,32 @@
+{
+  "arm_sha256": "e5897422539109cb8912f216cce9cbde01a172faf285124418daecfc743ae0ea",
+  "annex_b_sha256": "ac6a23bbf92785a1b52989c126dba89394aca8ddb6900bd387b4da1098458309",
+  "scope": "Host AVC decode and ARM immutable UYVY comparison only",
+  "gops": 2,
+  "frames": 120,
+  "negative_cases": 11,
+  "padded_cases": 2,
+  "sps": {
+    "profile_idc": 66,
+    "constraints": 0,
+    "level_idc": 31,
+    "sps_id": 0,
+    "chroma": 1,
+    "separate_planes": 0,
+    "luma_bits": 8,
+    "frame_num_bits": 4,
+    "poc_type": 2,
+    "max_num_ref_frames": 1,
+    "frame_mbs_only": 1,
+    "coded": [
+      800,
+      480
+    ],
+    "visible": [
+      800,
+      480
+    ],
+    "picture_mbs": 1500,
+    "timing": null
+  }
+}
