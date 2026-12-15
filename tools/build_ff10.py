@@ -12,7 +12,7 @@ OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
@@ -54,18 +54,47 @@ void (*GetProcAddressW('''),
             patch(src/'ce_aa_tls.c',[
                 ('playback = !usb_audio || i30_playback_query(WAVE_MAPPER)',
                  'playback = usb_audio && i30_playback_query(WAVE_MAPPER)')])
+        dsp = mode in ('fallback15','fallback15g')
+        if mode=='fallback15g':
+            shutil.copy(build.ROOT/'tests/replay_fallback15.inc',src/'experiments')
+            patch(src/'experiments/ce_dsp_video.c',[
+                ('unsigned history_size,', 'unsigned au_bytes[4], au_count, aggregate;\n    unsigned history_size,'),
+                ('static int fallback(', '#include "replay_fallback15.inc"\nstatic int fallback('),
+                ('const int replay = video->history_size ?\n'
+                 '        software(context, video->history, video->history_size, 0) : 0;',
+                 'const int replay = replay15(video,context,software);'),
+                ('if (!picture) {','if (!picture) {\n        video->aggregate = 1;'),
+                ('video->pending_offset = video->history_size;',
+                 'remember15(video, size + (can_restart ? restart_size : 0), can_restart);\n'
+                 '    video->pending_offset = video->history_size;')])
+            patch(src/'ce_aa_video.c',[
+                ('display ? out->target : 0, bytes, size, !display',
+                 'display > 0 ? out->target : 0, bytes, size, display < 0 ? 2 : !display')])
+            patch(src/'ff10_ce.inc', [('(replay &&','(replay == 1 &&')])
+        if dsp:
+            patch(src/'experiments/ce_dsp_video.c',[
+                ('Switching to h264bsd.', 'Entering software fallback.'),
+                ('DSP switching to h264bsd.', 'DSP entering software fallback.')])
+            # VID1 already supplies UYVY. Permit planar packets only from
+            # this private synchronous FF10 publisher on the DSP setting.
+            patch(src/'ce_aa_projection.c',[
+                ('video->acceleration == I30_ACCEL_DSP && tag == I30_DDRAW_UYVY_TAG',
+                 'video->acceleration == I30_ACCEL_DSP && (tag == I30_DDRAW_UYVY_TAG || '
+                 '(tag == I30_DDRAW_FRAME_TAG && !pixels))')])
+        selector = 'I30_ACCEL_DSP' if dsp else 'I30_ACCEL_DDRAW'
+        request = 'video->dsp_requested = acceleration == I30_ACCEL_DSP;'
         patch(src/'ce_aa_video.c',[
             ('struct I30Video {','static void ff10_stop(I30Video *);\nstruct I30Video {\n'
              '    uint8_t *ff10_data;\n    unsigned ff10, ff10_header, ff10_shown;'),
             ('video->picture = 0;', '''video->picture = 0;
-    video->ff10 = acceleration == I30_ACCEL_DDRAW;
+    video->ff10 = acceleration == '''+selector+''';
     video->ff10_data = 0;
     video->ff10_header = video->ff10_shown = 0;'''),
             ('IsProcessorFeaturePresent(I30_PF_ARM_NEON) ?', '0 ?'),
-            ('video->dsp_requested = acceleration == I30_ACCEL_DSP;', 'video->dsp_requested = 0;'),
+            (request,request if dsp else 'video->dsp_requested = 0;'),
             ('i30_dsp_video_close(video->dsp);','ff10_stop(video);\n        i30_dsp_video_close(video->dsp);'),
             ('typedef struct DspOutput {',('#define FF10_PACKED 1\n' if mode=='packed' else '')+
-             '#include "ff10_ce.inc"\ntypedef struct DspOutput {'),
+             ('#define FF10_DSP_FALLBACK 1\n' if dsp else '')+'#include "ff10_ce.inc"\ntypedef struct DspOutput {'),
             ('return decode_software(out->video,','return ff10_decode(out->video,')])
         patch(src/'ce_aa_native_display.cpp',[
             ('state->ddraw_neon = IsProcessorFeaturePresent(I30_PF_ARM_NEON) != 0;', 'state->ddraw_neon = false;')])

@@ -115,6 +115,18 @@ static int ff10_headers(const uint8_t *p, unsigned n)
 
 static int ff10_decode(I30Video *video, const I30VideoTarget *target, uint8_t *data, unsigned n, int replay)
 {
+#ifdef FF10_DSP_FALLBACK
+    /* VID1 replays a concatenated GOP. FF10 accepts one AU per call.
+     * Only a bounded header-only prefix may be joined to the first AU.
+     * Otherwise let h264bsd rebuild all references from the complete GOP. */
+    if (video->ff10 == 3)
+        return -1;
+    if (video->ff10 == 1 && (n > 524288 || (replay &&
+        (n > 16384 || !ff10_headers(data,n))))) {
+        video->ff10 = 0;
+        FF10_LOG("history to h264bsd");
+    }
+#endif
     if (video->ff10 == 1 && !ff10_start(video)) {
         FF10_LOG("open fallback");
         ff10_stop(video);
@@ -152,6 +164,11 @@ static int ff10_decode(I30Video *video, const I30VideoTarget *target, uint8_t *d
             FF10_LOG("lost reference");
         }
         ff10_stop(video);
+#ifdef FF10_DSP_FALLBACK
+        /* Never start a cold h264bsd decoder on a dependent slice. */
+        if (result < 0)
+            video->ff10 = 3;
+#endif
         return result;
     }
     video->ff10_header = 0;
