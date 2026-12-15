@@ -108,3 +108,11 @@ analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin
 부정 대조는 원본의 사설 512바이트 복사본에만 적용했다. 첫 MVK의 조건 필드를 바꾼 경우와 첫 작성 명령을 NOP로 바꾼 경우 모두 `unresolved register branch B.S2 B0`로 거부됐다. 중간 쓰기 삽입은 최초 두 명령과 분기가 바로 연속된 정확한 패턴 조건 때문에 허용되지 않지만 별도 삽입 시험은 수행하지 않았다. 원본 및 펌웨어는 바꾸지 않았다.
 
 재현: [입력 생성기](../../../tools/oasis-dsp-experiment/make-inputs.py)는 bridge 해시를 확인한 뒤 격리 디렉터리에 원본 첫 세그먼트와 두 합성 대조군을 만든다. geepot commit `aadef295d203f4e6eca894431b5ea0416880cd4d` 사본에 패치를 적용하고, 앞 절의 Ghidra 12.2/JDK25 경로에서 수정된 `C6000PipelineCompiler.java`를 전체 Ghidra `lib/*` 및 원본 C6000.jar classpath로 `javac -J-Xmx256m` 컴파일한다. 생성된 `C6000PipelineCompiler*.class`를 **격리 사용자 폴더의 C6000.jar 사본에만** 교체한다. 위 headless 재현 명령을 [실행 스크립트](../../../tools/oasis-dsp-experiment/OasisScheduleProbe.java)와 각 입력에 대해 수행한다. `stock-reset`은 92 p-code 실행 결과를, 두 대조군은 컴파일 거부를 출력한다. 실험 확장을 제품이나 순정 Ghidra에 설치하지 않는다.
+
+## 첫 분기 목적지의 상태 인계와 CSR 차단
+
+[a2b91b9의 제한적 스케줄 실행](RAW_LOGS/ghidra-schedule-patched.log)에서 반환된 목적지와 **같은 `BytesPcodeExecutorState`**를 이용해 첫 순정 블록의 각 명령 p-code를 순서대로 실행했다. [코드](../../../tools/oasis-dsp-experiment/OasisFirstBlock.java), [실행 로그 발췌](RAW_LOGS/ghidra-first-block.log). 실행기가 캡처한 주소 `83f21ac0`에서 시작했으며 목적지나 계산 결과를 레지스터에 따로 넣지 않았다. 결과: `B15=83d76928`, `B14=83eff840`, `B3=0`, `IER=0`, `AMR=0`. IER은 지연 슬롯의 0과 첫 블록의 재설정이 이어진 것이다.
+
+입력 레지스터 저장소는 시험을 위해 초기화됐으며 B0 `deadbeef`, IER `ffff`도 합성 시작값이다. B15/B14/B3/AMR의 의미 있는 값은 블록의 해당 쓰기 이후만 주장한다. 블록은 원문에 일치하는 12개 명령을 확인하고 memory load/store·외부 흐름 등을 거부하며 각 명령 p-code를 순차 실행했다. 따라서 **값 의미의 모델 시험**이며 이 구간의 파이프라인 타이밍이나 병렬성은 검증하지 않는다. 명령 실행 후 메모리/MMIO 접근은 없었고 `83f21af0 MVC B3,CSR`의 기존 CSR 상태가 미확정이므로 실행 전에 중단했다. 별도 예비 Ghidra 실행에서 이 명령은 CSR 미초기화 경고를 낸 바 있다. 이는 이 시험의 첫 검증 차단점이지 실제 기기 부팅 실패의 증거가 아니다.
+
+[원본 50개 로드 레코드 대조](RAW_LOGS/ghidra-first-block-map.json): 코드 `83f21ac0`은 `[83f21860,83f21ca0)` 안, `B15=83d76928`은 `[83d76940,83dad5a0)` 시작보다 24바이트 앞, `B14=83eff840`은 `[83efcde0,83eff840)`의 배타적 끝 주소다. 적재 레코드에 속하지 않는다는 사실은 예약되지 않은 RAM이나 잘못된 스택을 의미하지 않는다. 실제 RAM 맵·예약·사용 가능 여부는 미검증이다. [세그먼트 추출기](../../../tools/oasis-dsp-experiment/extract-target.py)는 원본 bridge와 해당 세그먼트 해시를 검증한다. 위 headless 명령에서 `-postScript OasisFirstBlock.java <stock-target.bin>`을 사용한다. 실기 DSP, 장치, WinCE 및 USB는 사용하지 않았다.
