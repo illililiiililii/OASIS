@@ -1,0 +1,197 @@
+[
+  {
+    "run": "terra14trace1",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "average_ms": {
+      "assembly": 13.417,
+      "push": 418.528,
+      "ack": 13.028,
+      "decode": 198.306,
+      "copy": 27.361,
+      "send": 182.333,
+      "host_ack": 865.209,
+      "guest_ack": 478.01,
+      "gap": 45.057
+    },
+    "first_to_feedback_guest_ms": 1328.186,
+    "down": {
+      "wall_ms": 1337.675,
+      "guest_ms": 639.587
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5102,
+      "tls_chunks_ms": 432,
+      "plain_copy_bytes_ms": 3,
+      "aap_messages_ms": 7031,
+      "video_bytes_ack_ms": 508,
+      "trace_count": 357,
+      "frames": 39,
+      "cpu": 53.125,
+      "wall": 54.431,
+      "camera_return": 2336.304
+    }
+  },
+  {
+    "run": "terra14trace2",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "average_ms": {
+      "assembly": 13.5,
+      "push": 418.583,
+      "ack": 13.083,
+      "decode": 198.333,
+      "copy": 27.5,
+      "send": 182.194,
+      "host_ack": 867.755,
+      "guest_ack": 477.737,
+      "gap": 45.143
+    },
+    "first_to_feedback_guest_ms": 1320.16,
+    "down": {
+      "wall_ms": 1081.055,
+      "guest_ms": 562.988
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5409,
+      "tls_chunks_ms": 439,
+      "plain_copy_bytes_ms": 5,
+      "aap_messages_ms": 7288,
+      "video_bytes_ack_ms": 522,
+      "trace_count": 366,
+      "frames": 40,
+      "cpu": 55.578,
+      "wall": 56.896,
+      "camera_return": 3144.623
+    }
+  },
+  {
+    "run": "terra14trace3",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "bbee8173ddccb2fd0e8605d35ca0f01d466c2e74b522decbcc68656bb847a28e",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "average_ms": {
+      "assembly": 13.528,
+      "push": 418.583,
+      "ack": 13.194,
+      "decode": 198.389,
+      "copy": 27.5,
+      "send": 182.167,
+      "host_ack": 897.085,
+      "guest_ack": 477.787,
+      "gap": 45.029
+    },
+    "first_to_feedback_guest_ms": 1328.094,
+    "down": {
+      "wall_ms": 1175.919,
+      "guest_ms": 595.886
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5461,
+      "tls_chunks_ms": 443,
+      "plain_copy_bytes_ms": 0,
+      "aap_messages_ms": 7296,
+      "video_bytes_ack_ms": 529,
+      "trace_count": 366,
+      "frames": 40,
+      "cpu": 53.484,
+      "wall": 55.21,
+      "camera_return": 3160.553
+    }
+  },
+  {
+    "run": "pair17a",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "865a34644e6c6ce8ec8ed6daa4eec732e94261711b98c0d17dee45dd5d78ad63",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "average_ms": {
+      "assembly": 13.5,
+      "push": 1185.694,
+      "ack": 13.028,
+      "decode": 197.778,
+      "copy": 27.611,
+      "send": 949.75,
+      "host_ack": 3131.58,
+      "guest_ack": 1270.225,
+      "gap": 71.057
+    },
+    "first_to_feedback_guest_ms": 2888.184,
+    "down": {
+      "wall_ms": 3587.881,
+      "guest_ms": 1382.172
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5135,
+      "tls_chunks_ms": 513,
+      "plain_copy_bytes_ms": 6,
+      "aap_messages_ms": 7126,
+      "video_bytes_ack_ms": 507,
+      "trace_count": 357,
+      "frames": 39,
+      "cpu": 135.875,
+      "wall": 140.318,
+      "camera_return": 2984.314
+    }
+  },
+  {
+    "run": "word17a",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "4af7b9cd3ad41b2f0878a8ac0f13834f89ea27d66cb078f72bce5fd98a057f18",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "average_ms": {
+      "assembly": 13.417,
+      "push": 392.889,
+      "ack": 12.917,
+      "decode": 198.5,
+      "copy": 27.528,
+      "send": 156.444,
+      "host_ack": 770.841,
+      "guest_ack": 449.855,
+      "gap": 43.743
+    },
+    "first_to_feedback_guest_ms": 1304.138,
+    "down": {
+      "wall_ms": 1058.051,
+      "guest_ms": 554.352
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5142,
+      "tls_chunks_ms": 418,
+      "plain_copy_bytes_ms": 7,
+      "aap_messages_ms": 6921,
+      "video_bytes_ack_ms": 504,
+      "trace_count": 357,
+      "frames": 39,
+      "cpu": 47.766,
+      "wall": 49.643,
+      "camera_return": 2192.291
+    }
+  }
+]
