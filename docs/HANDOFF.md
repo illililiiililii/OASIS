@@ -1,5 +1,15 @@
 # 최신 인계 진입점
 
+## 2026-12-15 · OASIS 16 · Astra 270bcf8 · 실기 HOLD 및 RC6 보류
+
+[OASIS 상세 결과와 재현](research/gd13my-hardware-acceleration/oasis16.md) · [Level 3.1](research/gd13my-hardware-acceleration/level16.md) · [USB](research/gd13my-hardware-acceleration/usb16.md) · [정수 FFmpeg](research/gd13my-hardware-acceleration/ff16.md). 기존 경로 및 원본 보존. 아래 15차 기록을 보완한다.
+
+- 완료한 PC 검증. Terra 8638a65까지 대조. 부팅 시 생존 응답 미관측과 할당 분기, 합성 풀 6조건 30개 게시 확인. guard16에서 확인되지 않은 VID 반환을 일반 경로에서 차단하고 소프트웨어 전환. ARM 72/72 연속 대조. 5400장 정답 대조는 호스트 복호에 한정.
+- 부분 완료. 312b3e8 실폰 시험 3회에서 후방 두 표본, 복귀 뒤 두 변화 확인. 지연 STOP 두 건 복귀. 5a759a2 이후 시험 옵션에만 복귀권 만료 적용. 15건 ARM 시험 통과. 후속 검증은 별도 새 사본에서 9cb80988… DLL 해시와 이미지 목록을 다시 고정하고 반복 후진·만료 경계·명시적 종료를 실폰 대조한다. 기존 stage_phone16.py는 최초 시험본에 고정돼 있다.
+- 미해결. 후방 첫 두 표본 및 AA 복귀 속도, DMB 교착, 자동 재열거, 순정 독립 복구 및 불리한 초기 설치 배치. 측정된 아이콘 변화 27.59초. ACK 앞당김·NEON 강제·시험 기능 기본화 없음.
+- 실기 의존. C64x+ 동작과 L3.1 수용, 셔틀·DMA·표시 반납 및 차량 LCD, 실제 카메라 전환, A2DP/HFP·저장장치 형상·복구 진입. 완료 근거 없이는 DSP 직접 표시·실기 설치 보류.
+- 작업 중 D 여유 58.65GiB, C 약 7.50GiB. 추가 정리·프로그램 삭제·개인 자료 이동 없음. 불량 USB 미사용. Terra에 독립 결과 공유.
+
 ## 2026-12-15 · Astra 15 · 10bb4b3 · 실기 HOLD, RC6 보류
 
 - 완료 범위는 [TI 패키지·ABI 및 저장 기록](research/gd13my-hardware-acceleration/ti15.md), [ARM 77개 대조·WinCE 명령 추적](research/gd13my-hardware-acceleration/dsp15.md), [소프트웨어 폴백](research/gd13my-hardware-acceleration/fallback15.md), [AVC 조건·실폰 후진 3회](research/gd13my-hardware-acceleration/sps15.md)에 명시했다. SDK와 인증 자료는 저장소에 없다. TI 예제 RAM 충돌 47MiB+4KiB와 실폰 L3.1이 확인됐다.
