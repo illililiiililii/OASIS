@@ -1,0 +1,68 @@
+{
+  "sha256": "a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4",
+  "scope": "isolated ARM branches, synthetic state and intercepted calls; input and PKEV direction meanings unproven",
+  "cases": [
+    {
+      "entry": "0x31b78",
+      "input": 1,
+      "guard_result": 1,
+      "calls": [
+        {
+          "action": 5,
+          "arg3": 1
+        }
+      ]
+    },
+    {
+      "entry": "0x31b78",
+      "input": 2,
+      "guard_result": 1,
+      "calls": [
+        {
+          "action": 4,
+          "arg3": 1
+        }
+      ]
+    },
+    {
+      "entry": "0x31b78",
+      "input": 0,
+      "guard_result": 1,
+      "calls": []
+    },
+    {
+      "entry": "0x31b78",
+      "input": 1,
+      "guard_result": 0,
+      "calls": []
+    },
+    {
+      "entry": "0x743e0",
+      "input": 0,
+      "guard_result": null,
+      "calls": [
+        {
+          "action": 5,
+          "arg3": 1
+        }
+      ]
+    },
+    {
+      "entry": "0x743e0",
+      "input": 1,
+      "guard_result": null,
+      "calls": [
+        {
+          "action": 4,
+          "arg3": 1
+        }
+      ]
+    },
+    {
+      "entry": "0x743e0",
+      "input": 2,
+      "guard_result": null,
+      "calls": []
+    }
+  ]
+}

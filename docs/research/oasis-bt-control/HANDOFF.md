@@ -28,3 +28,16 @@ $py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
 ```
 
 원본 EXE는 `Workspace/rc5/archive`의 `APP.hdr`·`APP.spd.000`에서 `build_gd13my_diska.app_files`로 추출해 임시 경로에 두었다. 스크립트는 해시 확인 후 Unicorn 사설 RAM에서만 실행하며 통신 콜백을 대체한다. 펌웨어를 저장소에 포함하지 않는다. 실기 설치 HOLD, 순정 및 RC5 보존, OEM/TLS 검증 유지, 보호영역 쓰기·불량 USB·강제 NEON 금지.
+
+## 곡 이동 입력과 내부 PKEV 대조
+
+`0x31b78`은 `0x73e24`의 결과가 0이면 조작 호출을 생략한다. 결과가 0이 아닌 경우 입력 `r1=1`은 `0x67124`의 `r2=5`, 입력 2는 `r2=4`로 이어진다. 별도 `0x743e0`은 입력 데이터 `[r2+3]=0`을 action 5로, 1을 action 4로 변환한다. 입력 2는 그 호출을 거치지 않는다. 각 분기와 guard 대조는 [inputs.json](RAW_LOGS/inputs.json)의 합성 상태 ARM 격리 실행으로 확인했다. guard 반환값은 시험에서 직접 제공했으므로 그 실체와 운영 조건은 확인되지 않았다.
+
+`0x67238`의 실제 ARM switch에서 action 4는 `0x674d8`을 거쳐 `0x7d7e8`에 selector `0x34`, 개수 2, 값 `(8,1)`과 `(8,0)`을 차례로 보낸다. action 5는 `0x67578`에서 `(4,1)`, `(4,0)`을 보낸다. 숫자 1과 0의 순서를 press/release 후보로 기록하되 외부 Bluetooth 전송 성공은 확인하지 못했다. [keys.json](RAW_LOGS/keys.json)에서 호출을 차단해 관찰했다.
+
+**action 4와 5 중 어느 쪽이 이전 또는 다음 곡인지는 미확정이다.** UI 입력 번호와 PKEV 숫자만으로 방향을 결정할 수 없고, 표준 AVRCP opcode라고 가정할 근거도 없다. 순정 화면의 실제 버튼과 입력 번호를 연결하거나 PKEV 수신 측에서 표준 AVRCP 전송값을 추적해야 한다. 본 시험은 장치·게스트를 사용하지 않았다.
+
+```powershell
+& $py -B tools/oasis_bt_input_arm.py --exe D:/GD13MY-Dev-Interim/Temp/oasis-bt/btHAbigP.exe
+& $py -B tools/oasis_bt_key_arm.py --exe D:/GD13MY-Dev-Interim/Temp/oasis-bt/btHAbigP.exe
+```

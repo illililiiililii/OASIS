@@ -1,0 +1,40 @@
+{
+  "sha256": "a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4",
+  "scope": "stock ARM switch slice with synthetic object; calls intercepted, direction semantics not established",
+  "cases": [
+    {
+      "internal_action": 4,
+      "calls": [
+        {
+          "selector": "0x34",
+          "argc": 2,
+          "word0": 8,
+          "word1": 1
+        },
+        {
+          "selector": "0x34",
+          "argc": 2,
+          "word0": 8,
+          "word1": 0
+        }
+      ]
+    },
+    {
+      "internal_action": 5,
+      "calls": [
+        {
+          "selector": "0x34",
+          "argc": 2,
+          "word0": 4,
+          "word1": 1
+        },
+        {
+          "selector": "0x34",
+          "argc": 2,
+          "word0": 4,
+          "word1": 0
+        }
+      ]
+    }
+  ]
+}
