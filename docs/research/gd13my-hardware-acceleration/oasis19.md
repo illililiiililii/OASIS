@@ -86,7 +86,11 @@ $ssl='C:/Program Files/Git/mingw64/bin/openssl.exe'
 
 ## 보완한 분기 실험
 
-Terra 연구 브랜치 a2b91b9의 tools/oasis-dsp-experiment와 RAW_LOGS/ghidra-schedule-patched.log를 대조했다. 순정 reset 첫 12바이트 2a600d006af9410062030000을 한정 승인하는 외부 도구 패치다. Ghidra PcodeExecutor의 92개 연산에서 분기 시점 B0=83f21ac0을 캡처했고 이후 슬롯 1에서 B0=0, 슬롯 2에서 IER=0, 나머지 3 NOP를 지나 캡처값을 반환했다. 합성 조건부 작성 및 NOP 대조는 거절했다. 진입 시 미완료 명령이 없고 B0=deadbeef, IER=ffff로 가정했다. 목적지 코드 실행, DSP 생존, 명령 소비, 복호 완료는 각각 미확인이다. 순정 이미지와 에뮬레이터는 변경하지 않았다.
+Terra 연구 브랜치 a2b91b9의 tools/oasis-dsp-experiment와 RAW_LOGS/ghidra-schedule-patched.log를 대조했다. 순정 reset 첫 12바이트 2a600d006af9410062030000을 한정 승인하는 외부 도구 패치다. Ghidra PcodeExecutor의 92개 연산에서 분기 시점 B0=83f21ac0을 캡처했고 이후 슬롯 1에서 B0=0, 슬롯 2에서 IER=0, 나머지 3 NOP를 지나 캡처값을 반환했다. 합성 조건부 작성 및 NOP 대조는 거절했다. 진입 시 미완료 명령이 없고 B0=deadbeef, IER=ffff로 가정했다. 이 단계는 목적지 진입 전에 끝난다.
+
+후속 e4605c5에서 Terra의 tools/oasis-dsp-experiment/OasisFirstBlock.java, ghidra-first-block.log, ghidra-first-block-map.json을 교차 검토했다. 같은 BytesPcodeExecutorState와 첫 스케줄에서 캡처한 값을 이어 사용했다. 목적지 0x83f21ac0부터 0x83f21aec까지 정확히 12개 연속 주소인지 검사했다. B15 = (0x83d36930 + 0x3fffc) & ~7 = 0x83d76928, B14 = 0x83eff840, B3·IER·AMR=0을 명령 피연산자와 마지막 행에서 대조했다. B15는 다음 적재 구간 24바이트 전이고 B14는 앞 구간의 배타적 끝이다. 두 값 모두 적재 레코드 밖이라는 사실만으로 잘못된 주소라고 판단할 수 없다.
+
+목적지 블록은 순차 p-code로 실행했고 일부 초기 레지스터는 합성값이다. 0x83f21af0 MVC B3,CSR은 이전 CSR과 필드별 쓰기 동작 근거가 없어 실행 전에 실험자가 중단했다. 실제 CPU가 이 명령에서 멈춘 것으로 해석하지 않는다. 이 이후에는 해당 변형의 리셋 상태·제어 레지스터 의미와 메모리 매핑을 확인해야 한다. 실기 DSP 생존, 명령 소비, 복호 완료는 각각 미확인이다. 순정 이미지와 에뮬레이터는 변경하지 않았다.
 
 ## 19b 실폰과 WinCE
 
