@@ -130,7 +130,12 @@ def replay(dll, frames, cert, key, peer, short, damage, local=None):
              'i30-aa-accel.opt':b'S'}
     guest = (LocalExit if local else Checked)(dll, files, peer, frames, False, False)
     guest.silent_exit = local == "timeout"
-    guest.exchange = json.loads(dll.with_name('abi.json').read_bytes())[dll.name].get('worker_exchange', False)
+    profile = json.loads(dll.with_name('abi.json').read_bytes())[dll.name]
+    if profile.get('oasis19_read_limit'):
+        assert guest.max_read == 4096 and profile['oasis19_read_limit'] == 8192
+        assert profile['sha256'] == sha256(dll.read_bytes()).hexdigest()
+        guest.max_read = 8192
+    guest.exchange = profile.get('worker_exchange', False)
     guest.incoming = None
     if guest.exchange:
         addr = guest.base + guest.rvas['exchange_media']

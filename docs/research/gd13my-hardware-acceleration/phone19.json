@@ -1,0 +1,469 @@
+{
+  "perf_ms_frames": [
+    37139,
+    69
+  ],
+  "decode_calls_ms": [
+    79,
+    12434
+  ],
+  "rx_waits_ms": [
+    1455,
+    16087
+  ],
+  "tls_chunks_ms": [
+    244,
+    3686
+  ],
+  "plain_copy_bytes_ms": [
+    954130,
+    56
+  ],
+  "aap_messages_ms": [
+    96,
+    19870
+  ],
+  "video_bytes_ack_ms": [
+    921018,
+    924
+  ],
+  "ddraw_copy_send_ms": [
+    473,
+    2635
+  ],
+  "bgra_gdi_ms": [
+    0,
+    0
+  ],
+  "display_dropped_suppressed": [
+    0,
+    0
+  ],
+  "rx_calls_bytes": [
+    462,
+    925978
+  ],
+  "ddraw_submit_ok": [
+    69,
+    69
+  ],
+  "pcm_rx_queued_bytes": [
+    0,
+    0
+  ],
+  "mic_sent_bytes_acks": [
+    0,
+    0
+  ],
+  "intervals": 6,
+  "incomplete": 0,
+  "min_free": 109420544,
+  "cpu_unknown": 0,
+  "busy_known_ms": 37135,
+  "events": {
+    "physical": 6,
+    "InitShuttle": 1,
+    "DSP Version FAILED": 2,
+    "i30 CE projection resumed": 3,
+    "OASIS16 START request": 1,
+    "FF10: first 800x480": 2,
+    "FF10: DD accepted": 2,
+    "OASIS19 window down": 6,
+    "OASIS17 DOWN sent": 6,
+    "OASIS19 window up": 6,
+    "OASIS17 UP sent": 6,
+    "OASIS17 packet": 24,
+    "OASIS17 DD copy": 24,
+    "OASIS17 DD accepted": 24,
+    "OASIS17 ACK sent": 24,
+    "i30 CE projection yielded": 1,
+    "OASIS16 STOP projected": 1,
+    "FF10: closed": 2,
+    "R15: STOP after regrant": 1,
+    "OASIS16 START empty": 1,
+    "R15: START on authorized surface": 1,
+    "OASIS16 FOCUS other": 1,
+    "OASIS16 STOP other": 1,
+    "i30 CE USB read cancelled": 1
+  },
+  "protected_video_units": 114,
+  "invalid_meter": 0,
+  "joined": 88,
+  "icons": {
+    "icon19a": {
+      "initial": 9,
+      "transitions": [
+        [
+          32759.3,
+          1
+        ],
+        [
+          41146.4,
+          9
+        ]
+      ],
+      "window_and_wire_ms_from_release": [
+        [
+          -67.88,
+          18561144,
+          "OASIS19 window down"
+        ],
+        [
+          195.26,
+          18561546,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          2660.36,
+          18570742,
+          "OASIS19 window up"
+        ],
+        [
+          2660.88,
+          18570742,
+          "OASIS19 window down"
+        ],
+        [
+          2703.82,
+          18570809,
+          "OASIS19 window up"
+        ],
+        [
+          3002.5,
+          18571413,
+          "OASIS17 UP sent"
+        ],
+        [
+          3184.55,
+          18571816,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          3337.58,
+          18572152,
+          "OASIS17 UP sent"
+        ]
+      ]
+    },
+    "icon19b": {
+      "initial": 9,
+      "transitions": [
+        [
+          31538.6,
+          1
+        ],
+        [
+          43044.2,
+          -1
+        ]
+      ],
+      "window_and_wire_ms_from_release": [
+        [
+          19.11,
+          18718272,
+          "OASIS19 window down"
+        ],
+        [
+          520.14,
+          18719010,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          1436.41,
+          18720554,
+          "OASIS19 window up"
+        ],
+        [
+          3575.59,
+          18729616,
+          "OASIS17 UP sent"
+        ]
+      ]
+    },
+    "icon19c": {
+      "initial": 1,
+      "transitions": [],
+      "window_and_wire_ms_from_release": [
+        [
+          2127.13,
+          19037630,
+          "OASIS19 window down"
+        ],
+        [
+          2165.27,
+          19037697,
+          "OASIS19 window up"
+        ],
+        [
+          2165.75,
+          19037697,
+          "OASIS19 window down"
+        ],
+        [
+          2405.17,
+          19038167,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          2604.61,
+          19038569,
+          "OASIS17 UP sent"
+        ],
+        [
+          2755.29,
+          19038905,
+          "OASIS19 window up"
+        ],
+        [
+          2786.75,
+          19038972,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          2984.3,
+          19039375,
+          "OASIS17 UP sent"
+        ]
+      ]
+    }
+  },
+  "camera": [
+    {
+      "edge": "on",
+      "rate": 64000000,
+      "timeline": [
+        {
+          "event": "on",
+          "host_ms": 0.0,
+          "guest_ms": 0.0,
+          "cpu_ms": 0.0,
+          "bytes_read": 0,
+          "captures": 0
+        },
+        {
+          "event": "rx_on",
+          "host_ms": 680.34,
+          "guest_ms": 43.03,
+          "cpu_ms": 656.25,
+          "bytes_read": 20480,
+          "captures": 0
+        },
+        {
+          "event": "sys",
+          "host_ms": 823.58,
+          "guest_ms": 49.16,
+          "cpu_ms": 812.5,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "av",
+          "host_ms": 867.15,
+          "guest_ms": 51.21,
+          "cpu_ms": 843.75,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "check",
+          "host_ms": 1100.34,
+          "guest_ms": 61.46,
+          "cpu_ms": 1109.38,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "open",
+          "host_ms": 1138.82,
+          "guest_ms": 63.51,
+          "cpu_ms": 1156.25,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "sys",
+          "host_ms": 1786.71,
+          "guest_ms": 114.72,
+          "cpu_ms": 1812.5,
+          "bytes_read": 891392,
+          "captures": 0
+        },
+        {
+          "event": "yield",
+          "host_ms": 4311.19,
+          "guest_ms": 454.74,
+          "cpu_ms": 4390.62,
+          "bytes_read": 903680,
+          "captures": 0
+        },
+        {
+          "event": "init",
+          "host_ms": 8864.64,
+          "guest_ms": 934.05,
+          "cpu_ms": 8890.62,
+          "bytes_read": 940544,
+          "captures": 0
+        },
+        {
+          "event": "signal",
+          "host_ms": 8996.15,
+          "guest_ms": 940.22,
+          "cpu_ms": 9031.25,
+          "bytes_read": 940544,
+          "captures": 0
+        },
+        {
+          "event": "overlay",
+          "host_ms": 10180.9,
+          "guest_ms": 983.22,
+          "cpu_ms": 10156.25,
+          "bytes_read": 948736,
+          "captures": 0
+        },
+        {
+          "event": "show",
+          "host_ms": 10460.26,
+          "guest_ms": 995.51,
+          "cpu_ms": 10421.88,
+          "bytes_read": 956928,
+          "captures": 0
+        },
+        {
+          "event": "lcd",
+          "host_ms": 10660.05,
+          "guest_ms": 1003.69,
+          "cpu_ms": 10640.62,
+          "bytes_read": 973312,
+          "captures": 1
+        },
+        {
+          "event": "status",
+          "host_ms": 10660.5,
+          "guest_ms": 1003.69,
+          "cpu_ms": 10640.62,
+          "bytes_read": 973312,
+          "captures": 1
+        },
+        {
+          "event": "capture",
+          "host_ms": 10660.65,
+          "guest_ms": 1003.69,
+          "cpu_ms": 10640.62,
+          "bytes_read": 973312,
+          "captures": 1
+        },
+        {
+          "event": "lcd",
+          "host_ms": 10802.46,
+          "guest_ms": 1009.86,
+          "cpu_ms": 10796.88,
+          "bytes_read": 977408,
+          "captures": 2
+        }
+      ],
+      "missing_or_unordered": null,
+      "numbers": [
+        0,
+        1
+      ],
+      "two_new_samples": true
+    },
+    {
+      "edge": "off",
+      "rate": 64000000,
+      "timeline": [
+        {
+          "event": "off",
+          "host_ms": 0.0,
+          "guest_ms": 0.0,
+          "cpu_ms": 0.0,
+          "bytes_read": 0,
+          "captures": 0
+        },
+        {
+          "event": "rx_off",
+          "host_ms": 96.58,
+          "guest_ms": 2.08,
+          "cpu_ms": 125.0,
+          "bytes_read": 8192,
+          "captures": 1
+        },
+        {
+          "event": "capture",
+          "host_ms": 96.96,
+          "guest_ms": 2.08,
+          "cpu_ms": 125.0,
+          "bytes_read": 8192,
+          "captures": 1
+        },
+        {
+          "event": "sys",
+          "host_ms": 241.27,
+          "guest_ms": 6.16,
+          "cpu_ms": 265.62,
+          "bytes_read": 16384,
+          "captures": 2
+        },
+        {
+          "event": "resume",
+          "host_ms": 2520.31,
+          "guest_ms": 305.24,
+          "cpu_ms": 2750.0,
+          "bytes_read": 66048,
+          "captures": 9
+        },
+        {
+          "event": "closed",
+          "host_ms": 10228.18,
+          "guest_ms": 925.87,
+          "cpu_ms": 10453.12,
+          "bytes_read": 90624,
+          "captures": 9
+        },
+        {
+          "event": "resume",
+          "host_ms": 10646.46,
+          "guest_ms": 950.44,
+          "cpu_ms": 10875.0,
+          "bytes_read": 90624,
+          "captures": 9
+        },
+        {
+          "event": "decode",
+          "host_ms": 14063.56,
+          "guest_ms": 1214.63,
+          "cpu_ms": 14375.0,
+          "bytes_read": 625664,
+          "captures": 9
+        },
+        {
+          "event": "dd",
+          "host_ms": 14745.95,
+          "guest_ms": 1280.18,
+          "cpu_ms": 15078.12,
+          "bytes_read": 625664,
+          "captures": 9
+        },
+        {
+          "event": "changed",
+          "host_ms": 16544.61,
+          "guest_ms": 1489.11,
+          "cpu_ms": 16906.25,
+          "bytes_read": 658432,
+          "captures": 9
+        },
+        {
+          "event": "changed",
+          "host_ms": 23059.19,
+          "guest_ms": 2222.38,
+          "cpu_ms": 23531.25,
+          "bytes_read": 678912,
+          "captures": 9
+        }
+      ],
+      "aa_restart_and_changes": true
+    }
+  ],
+  "first_dd_to_last_rx_s": 290.021,
+  "largest_rx_gap_s": 12.326
+}

@@ -5,6 +5,9 @@ static CE_HANDLE map = (CE_HANDLE)1, popup = (CE_HANDLE)2, worker = (CE_HANDLE)3
 static CE_HANDLE cancel = (CE_HANDLE)4, video = (CE_HANDLE)5, stopped = (CE_HANDLE)6;
 static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
+#ifdef OASIS_GRACE19
+static unsigned exits;
+#endif
 
 extern "C" {
 uint32_t GetTickCount() { return tick; }
@@ -46,6 +49,11 @@ int HeapFree(CE_HANDLE, uint32_t, void *) { return 1; }
 CE_HANDLE CreateThread(void *, uint32_t, CE_THREAD, void *, uint32_t, uint32_t *) { return nullptr; }
 CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
 {
+#ifdef OASIS_GRACE19
+    const CE_WCHAR *local = I30_AA_LOCAL_EXIT, *n = name;
+    while (*local && *local == *n) { ++local; ++n; }
+    if (!*local && !*n) return (CE_HANDLE)9;
+#endif
     const CE_WCHAR *safe = I30_STOCK_DISPLAY_SAFE;
     while (*safe && *safe == *name) { ++safe; ++name; }
     return !*safe && !*name ? (CE_HANDLE)7 : (CE_HANDLE)8;
@@ -59,6 +67,9 @@ uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t)
 }
 int EventModify(CE_HANDLE event, uint32_t op)
 {
+#ifdef OASIS_GRACE19
+    if (event == (CE_HANDLE)9 && op == 3) ++exits;
+#endif
     if (event == cancel && op == 3) cancelled = true;
     return 1;
 }
@@ -171,5 +182,31 @@ extern "C" int exercise()
     report_status(&state, I30_USB_VERSION_FAILED);
     refresh(popup, &state);
     if (!cancelled || visible || !state.closing) return 9;
+#ifdef OASIS_GRACE19
+    if (exits) return 20;
+    start(false, true);
+    active = false;
+    video_stop = true;
+    refresh(popup, &state);
+    tick += stopped_video_grace_ms;
+    refresh(popup, &state);
+    if (exits != 1 || visible || cancelled || !state.draining) return 21;
+    tick += 599;
+    refresh(popup, &state);
+    if (cancelled || visible) return 22;
+    ++tick;
+    refresh(popup, &state);
+    if (!cancelled || visible || exits != 1) return 23;
+    start(false, true);
+    user_exit(popup, &state);
+    if (exits != 2 || cancelled || visible) return 24;
+    camera = true;
+    refresh(popup, &state);
+    if (!cancelled || visible || exits != 2) return 25;
+    start(false, true);
+    camera = true;
+    user_exit(popup, &state);
+    if (exits != 2 || visible || !cancelled) return 26;
+#endif
     return 0;
 }

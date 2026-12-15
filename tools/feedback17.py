@@ -68,7 +68,7 @@ def gesture(events, samples, release, units):
     return row
 
 
-def capture(run, folder):
+def capture(run, folder=None):
     def path(ext):
         p,=run.glob('*.'+ext)
         return p
@@ -83,7 +83,7 @@ def capture(run, folder):
     data['joined']=len(list(groups(units)))
     data.pop('touch')
     data['icons']={}
-    for f in sorted(folder.glob('icon17*.release')):
+    for f in sorted(folder.glob('icon17*.release')) if folder is not None else ():
         data['icons'][f.stem]=gesture(obs,rows(f.with_suffix('.jsonl')),int(f.read_text().strip())/1e6,units)
     data['camera']=av
     first=next(i['t'] for i in obs if i['event']=='FF10: DD accepted')

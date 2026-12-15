@@ -686,9 +686,9 @@ void close_projection(CE_HANDLE window, Projection *state)
 }
 
 #ifdef OASIS_GRACE19
-static void user_exit(CE_HANDLE window, Projection *state)
+static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = false)
 {
-    if (!state->closing && state->worker && video_active(state) && i30_stock_display_safe()) {
+    if (!state->closing && state->worker && (expired_stop || video_active(state)) && i30_stock_display_safe()) {
         CE_HANDLE event = CreateEventW(nullptr,1,0,I30_AA_LOCAL_EXIT);
         bool sent = event && GetLastError() == CE_ERROR_ALREADY_EXISTS && SetEvent(event);
         if (event)
@@ -760,7 +760,15 @@ void refresh(CE_HANDLE window, Projection *state)
     if (stopped && (status == I30_USB_RECONNECT ||
                     (wait_for_video_restart && now - state->video_stopped_since >= stopped_video_grace_ms))) {
         manual_hold = true;
-        close_projection(window, state);
+#ifdef OASIS_GRACE19
+        // The phone Exit action stops video before the UI timer expires.
+        // At this point the video event may already be reset. Never extend
+        // the grace period for a lost link or a safety preemption.
+        if (status == I30_USB_MEDIA && wait_for_video_restart)
+            user_exit(window, state, true);
+        else
+#endif
+            close_projection(window, state);
         if (!IsWindowVisible(window))
             OutputDebugStringW(L"I30_AA_DIAG event=projection_peer_ended_map_return\r\n");
         return;

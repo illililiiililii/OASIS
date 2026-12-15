@@ -69,3 +69,17 @@ $ssl='C:/Program Files/Git/mingw64/bin/openssl.exe'
 & $py -B tests/ce_native_gate9.py "$m/i30nav.dll" $rom
 & $py -B -m unittest test_gd13my_preflight test_gd13my_projection test_gd13my_viewer
 ~~~
+
+## 삼성폰 19a · 20261215-222055
+
+[비식별 집계](phone19.json). 로컬 시험 이미지 317cdb5aa2a4b26027d3f1fd031a00ec9e449fe192062cd60a56e469e126352f, USB d136bae829f5680d8111dde6a1136cf5b4c7bda9caaf420ec4c6a9abe5e524e6, NAV b69fbb1ae7d32c2526ff2f570dd2a57389dc4f6216f04176358dd6f7bbdf4211. 128개 파일과 FAT/할당 대조를 통과한 사설 실험용 사본. 구동 중 실물 USB는 승인된 삼성폰만 사용했다. 새 컨트롤러 작업은 하지 않았다.
+
+- 상호 인증, 서비스 탐색, FF10 정수 800×480 I420 수락. 6개 게스트 계측 구간 총 37139ms에서 DD 제출/수락 69/69, 최소 가용 RAM 109420544바이트. 첫 DD부터 마지막 보호된 영상 수신까지 호스트 290.021초. 두 시간 창을 섞어 FPS로 환산하지 않는다. PCM 수신과 마이크 송신은 0으로 실제 Bluetooth 음향이나 전화 공존을 입증하지 않는다.
+- 호스트 클릭 0.30초 한 번에 AA 창 DOWN·UP 두 쌍과 전송 두 쌍. 첫 UP과 다음 DOWN의 관측 tick은 18570742로 같았다. 앱 아이콘 모양이 해제 뒤 32.759초에 9→1, 41.146초에 1→9로 돌아갔다. 1.35초 입력에서는 한 쌍, 31.539초에 9→1. 후진 해제 후 0.85초 입력은 19037697에 다시 UP/DOWN이 함께 기록됐고 두 쌍 전송, 60초 내 표본상 반대 아이콘은 없었다. 세션 첫 표식 이후 이중 전달 전에 route 또는 reset 기록이 없었다. 이 값은 UART 수집 시각이라 OS가 생성한 두 메시지의 시각이 같다는 보장은 없다. 시간값만 보고 조작을 제거하지 않는다.
+- 실폰 AA 중 가상 후진→첫 LCD 10660.05ms 호스트 / 1003.69ms 게스트, 다음 프레임 10802.46 / 1009.86ms. 후진 해제 뒤 늦은 STOP projected → STOP after regrant → START empty → START on authorized surface → 새 DD 수락 → LCD 변화 16544.61 / 1489.11ms. 첫 복귀 알림은 이보다 앞섰다. 후진 안전 P0는 열려 있다.
+- AA 앱 목록의 종료는 폰이 초점을 가져가고 영상 STOP을 보냈다. 최초 실험에서 이 경로는 직접 닫기와 달리 8초(게스트) 유예 뒤 게이트를 끊어 projection_exit 1 0, usb_auth_end 0 2가 됐다. 같은 케이블에서 메뉴 재실행 시 1.7 버전 응답 후 ClientHello를 전송했으나 tick 604140→612183에 usb_auth_end 3 1. 이는 열기부터 실패까지 8043ms이다. 후속 콜백은 별도 사용자 재시도로 세지 않았다.
+- 19b에서는 8초 유예 중 재시작을 방해하지 않고, 이미 만료돼 닫히던 미디어 세션만 종료 교환에 포함한다. 장치 분리, 버스 오류, 카메라 선점은 기존 즉시 취소 경로를 유지한다. test_ce_audio_preemption ARM 16개 통과. 링크 시 GCC의 wchar_t 4/2바이트 차이 경고는 남아 있으며 시험에서 사용하는 libc 메모리 함수 결과만 확인했다.
+
+## USB 묶음 수신 비교
+
+[실험 수치](batch19.json). tools/build_grace19.py --batch 8192를 새 디렉터리에 실행하면 임시 소스의 상한만 변경한다. 같은 6 AU에 대해 tests/usb16_pipeline.py의 두 DLL 인수와 --local reply, --local timeout --short로 대조한다. 기본 4096에서 8192로 바꾸면 전체 요청 횟수 30→23, 513바이트 단위 짧은 완료에서는 118→118, 피크 3203610→3207706바이트. 픽셀과 ACK/터치, 슬롯 순서가 일치했다. FF10 실폰은 4KiB 묶음 수신과 동기 DD를 사용한다. 소프트웨어 GDI 작업자 실험의 슬롯 교환 결과를 FF10에 적용한 것으로 보지 않는다. 새 상한은 일반 후보에 미적용.

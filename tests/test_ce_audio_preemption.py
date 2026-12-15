@@ -31,6 +31,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_local_exit_deadline_and_camera_override(self):
+        self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti', '-DOASIS_GRACE19')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_ddraw_queued_recheck_at_current_owner(self):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti',
                      '-DI30_CE_DDRAW_OUTPUT', '-DI30_DDRAW_RECHECK_TRIAL')

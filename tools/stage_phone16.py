@@ -4,8 +4,8 @@ import shutil,hashlib,mmap,sys
 from ce9_stage_probe import PyFatFS,fat32_inventory,verify_allocation
 base=Path(__file__).resolve().parents[2]/'Workspace/accel11-usb'
 src=base/'contiguous'
-if sys.argv[1:] not in ([],['bounded17'],['word17']):
-    raise ValueError('expected bounded17, word17 or default return16')
+if sys.argv[1:] not in ([],['bounded17'],['word17'],['grace19b']):
+    raise ValueError('expected grace19b, bounded17, word17 or default return16')
 profile=sys.argv[1] if len(sys.argv)>1 else 'return16'
 folder=base/profile
 dest=folder/'phone.img'
@@ -30,7 +30,11 @@ assert not (folder/'phone.sha').exists()
 assert digest(src/'phone.img')=='a3628e5840215b24ce104cd932ded76ae2eda59ea7439144583db6eb10754a06'
 initial=check(src/'phone.img')
 dll=folder/'isolated-field-diagnostic-batch/i30usb.dll'
-if profile!='return16':
+if profile=='grace19b':
+    trial=base.parent/'oasis-phone19b/return16/isolated-field-diagnostic-batch'
+    dll=trial/'i30usb.dll'
+    assert digest(dll)=='d136bae829f5680d8111dde6a1136cf5b4c7bda9caaf420ec4c6a9abe5e524e6'
+elif profile!='return16':
     dll=base.parent/'oasis-phone17/return16/isolated-field-diagnostic-batch/i30usb.dll'
     assert digest(dll)=='21ce6902fc24fc4d57329c0f2193bd4fa97f6698ac3ce12375b85df589937b7e'
 else:
@@ -38,7 +42,11 @@ else:
 target='/Application/NAVI/i30usb.dll'
 assert len(initial)==128 and target.casefold() in initial
 replacements={target:dll.read_bytes()}
-if profile=='word17':
+if profile=='grace19b':
+    nav=trial/'i30nav.dll'
+    assert digest(nav)=='ce4e59ad0f22e7d7c7a469e36f2ab77f5f2e775e4390d59391f34f46f94986a5'
+    replacements['/Application/NAVI/i30nav.dll']=nav.read_bytes()
+elif profile=='word17':
     nav=base.parent/'oasis-word17/planar/isolated-field-diagnostic-batch/i30nav.dll'
     assert digest(nav)=='4af7b9cd3ad41b2f0878a8ac0f13834f89ea27d66cb078f72bce5fd98a057f18'
     replacements['/Application/NAVI/i30nav.dll']=nav.read_bytes()
