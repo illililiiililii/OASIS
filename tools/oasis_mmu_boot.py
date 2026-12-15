@@ -23,7 +23,7 @@ def check(ok, detail):
         raise ValueError(detail)
 
 
-def replay(image, queue_pa):
+def replay(image, queue_pa, exchange=None):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     for addr, length in [(BASE, len(image)), (STACK - 0x8000, 0x10000),
                          (MMU, 0x5000), (QUEUE, 0x20000), (IMAGE, 4096)]:
@@ -65,6 +65,9 @@ def replay(image, queue_pa):
             cpu.mem_write(r0, bytes(r2))
             result = r0
         elif offset == 0x8a50:
+            if exchange and r0 == 10000 and 10000 not in polls:
+                reply = exchange(word(IMAGE + 0x800))
+                put(IMAGE + 0x804, reply)
             polls.append(r0)
         elif offset not in (0x8b40, 0x82a8, 0x7b78):
             return
@@ -86,13 +89,15 @@ def replay(image, queue_pa):
     run(0x7730, ARM + 0x77dc)  # end after mailbox setup
     run(0x7470)
     run(0x7200)
-    check(run(0x75e8) == 0, 'no DSP present')
+    result = run(0x75e8)
+    if not exchange:
+        check(result == 0, 'no DSP present')
     check(registers[CTRL] == [(0x404, 0), (0x400, 0x83c00000)], registers[CTRL])
     check(registers[MAIL] == [(16, 2), (0x104, 0), (0x100, 12),
                               (0x104, 4), (0x40, queue_pa)], registers[MAIL])
     check(registers[IMAGE] == [(0x800, 0), (0x804, 0), (0x800, 0xabcd5678)],
           registers[IMAGE])
-    check(polls.count(10000) == 101, polls)
+    check(polls.count(10000) == (1 if result else 101), polls)
     # OMAP3530 DSPLink omap3530_hal_mmu.c sizeMask values.
     pages = []
     expected = [(16, 2)]
@@ -107,7 +112,7 @@ def replay(image, queue_pa):
     check(registers[MMU] == expected, registers[MMU])
     check(word(QUEUE) == 0x3000 and word(ARM + 0xa2f4) == 0x20000, "queue sizes")
     check(word(QUEUE + 0x3c) == 0x48094000, "DSP mailbox address")
-    return dict(queue_header_hex=bytes(cpu.mem_read(QUEUE, 0x68)).hex(),
+    return dict(arm_result=result, queue_header_hex=bytes(cpu.mem_read(QUEUE, 0xa0)).hex(),
                 synthetic_queue_pa=hex(queue_pa), initial_identity_pages=pages,
                 queue_descriptor_bytes=word(QUEUE), queue_allocated_bytes=word(ARM + 0xa2f4),
                 polls_without_reply=polls.count(10000),
@@ -125,3 +130,4 @@ if __name__ == '__main__':
     print(json.dumps(dict(sha256=SHA, scope='ARM only, synthetic MMIO and allocators',
                           cases=[replay(mapped, pa) for pa in (0x60100000, 0x60210000)]),
                      indent=2))
+
