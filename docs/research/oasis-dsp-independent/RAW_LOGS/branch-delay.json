@@ -1,0 +1,47 @@
+{
+  "scope": "static bounded trace using TI branch-delay rules, not independent DSP execution",
+  "branch": "83c00008 b .S2 b0",
+  "latched_branch_target": "0x83f21ac0",
+  "slot_1_b0_after": "0x0",
+  "slot_2_ier_write_value": "0x0",
+  "branch_target_depends_on_pre_slot_b0": true,
+  "delay_slots": [
+    {
+      "slot": 1,
+      "pc": "0x83c0000c",
+      "word": "0xa35a",
+      "gnu": "83c0000c mvk .L2 0,b0"
+    },
+    {
+      "slot": 2,
+      "pc": "0x83c00010",
+      "word": "0x20003a2",
+      "gnu": "83c00010 mvc .S2 b0,ier"
+    },
+    {
+      "slot": 3,
+      "pc": "0x83c00014",
+      "word": "0x0",
+      "gnu": "83c00014 nop 1"
+    },
+    {
+      "slot": 4,
+      "pc": "0x83c00018",
+      "word": "0x0",
+      "gnu": "83c00018 nop 1"
+    },
+    {
+      "slot": 5,
+      "pc": "0x83c0001c",
+      "word": "0x0",
+      "gnu": "83c0001c nop 1"
+    }
+  ],
+  "pc_after_five_slots": "0x83f21ac0",
+  "assumptions": [
+    "unconditional execution, no reset/fault, code mapped as table indicates",
+    "MVC control register timing and external interrupt behavior not simulated"
+  ],
+  "bridge_sha256": "4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae",
+  "dis_sha256": "0c13e892c1206d068dd2bf0105a63b54fba192675fbd95e58a21737e13a10272"
+}

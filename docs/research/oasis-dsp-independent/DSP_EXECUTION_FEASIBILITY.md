@@ -56,3 +56,15 @@ $dis='D:/gd13my-h264-neon/build/ti-codec-static/gnu/tic6x-dis.exe'
 ```powershell
 & $py -B tools/oasis_dsp_first_packets.py --bridge $rom --dis $dis
 ```
+
+## 첫 분기와 지연 슬롯 후속 검증
+
+[TI SPRU732J 표 3-3과 B 명령](https://www.ti.com/lit/ug/spru732j/spru732j.pdf#page=64)의 5개 branch delay slot 및 레지스터 분기 의미를 원본 명령에 적용했다. [branch-delay.json](RAW_LOGS/branch-delay.json), [재현 코드](../../../tools/oasis_dsp_branch_trace.py)는 해시 고정된 8개 원본 명령어와 GNU 출력을 검증한다. 조건 없는 정상 실행과 올바른 주소 매핑을 가정한다.
+
+`83c00008 B .S2 B0`은 앞선 두 명령이 만든 `83f21ac0`을 분기 목적지로 읽는다. 이어서 단일 명령 다섯 패킷은 `83c0000c MVK 0,B0`, `83c00010 MVC B0,IER`, `83c00014`, `18`, `1c`의 각각 `NOP 1`이다. B0가 첫 슬롯에서 0이 되어도 앞서 읽힌 목적지는 변경되지 않으며 다섯 슬롯 이후 다음 실행 주소는 `83f21ac0`이다. IER에 0을 쓰는 명령은 확인되지만 제어 레지스터 적용 시점·외부 IRQ는 모델링하지 않았다. 이는 명령 규칙을 적용한 **정적 제한 추적**이며 실제 독립 엔진 실행이나 DSP 시작 성공을 입증하지 않는다.
+
+외부 엔진 대조를 위해 공개 [geepot/ghidra-c6000](https://github.com/geepot/ghidra-c6000) 소스 commit `aadef295d203f4e6eca894431b5ea0416880cd4d`를 별도 임시 폴더에 받아 README, build.gradle 및 release 제한을 읽었다. 요구 조건은 Ghidra 12.x와 해당 JDK이며 `build.gradle`은 `GHIDRA_INSTALL_DIR`의 Ghidra 빌드 스크립트를 요구한다. 이 환경에서 `GHIDRA_INSTALL_DIR` 미설정, `gradle`과 `analyzeHeadless` 명령 미발견이며 확인한 Ghidra 사용자 디렉터리에는 캐시만 있다. 따라서 빌드·외부 엔진 실행은 시도 가능한 준비 상태에 도달하지 못했다. 이는 시스템 전체에 설치가 없다는 증명은 아니다. 다운로드 코드를 실행하거나 펌웨어를 전송하지 않았다. Ghidra와 호환 JDK/Gradle이 준비되면 공개 소스의 테스트 하네스를 검토해 동일 원본 구간을 로컬에서 실행하고 레지스터·PC를 교차 검증해야 한다. 확장 자체도 기본 lifting이 완전한 패킷 에뮬레이터가 아니므로 분기 지연 지원을 따로 확인해야 한다.
+
+```powershell
+& $py -B tools/oasis_dsp_branch_trace.py --bridge $rom --dis $dis
+```
