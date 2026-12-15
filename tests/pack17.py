@@ -4,11 +4,11 @@ import os,subprocess,tempfile,struct
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_ARM
 from unicorn.arm_const import UC_ARM_REG_SP,UC_ARM_REG_PC,UC_ARM_REG_LR,UC_ARM_REG_R0
 
-def run(word):
+def run(word,strip=False):
     cc=Path(os.environ['GD13MY_HOME_CC'])
     with tempfile.TemporaryDirectory() as temp:
         out=Path(temp)/'probe.bin'
-        subprocess.run([cc,'-marm','-march=armv4t', *(['-DOASIS_WORD17'] if word else []),'-mfloat-abi=soft','-Os','-ffreestanding',
+        subprocess.run([cc,'-marm','-march=armv4t', *(['-DOASIS_WORD17'] if word else []), *(['-DOASIS_STRIP19'] if strip else []),'-mfloat-abi=soft','-Os','-ffreestanding',
                         '-nostdlib','-Wl,-Ttext=0x10000,-e,entry',
                         '-Itests','-Isrc/ce','-x','c','-','-lc','-lgcc','-o',out],input=b"""
 #include <stdint.h>
@@ -50,3 +50,4 @@ int entry(const I30VideoGeometry *g, const unsigned char *src, unsigned char *ds
 if __name__=='__main__' and __debug__:
     run(False)
     run(True)
+    run(False,True)

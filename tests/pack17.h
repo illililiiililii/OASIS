@@ -13,7 +13,41 @@ static int oasis_pack17(const I30VideoGeometry *g, const unsigned char *src,
         return i30_pack_uyvy(g,src,dst,capacity,pitch);
     if (pitch < 1600 || capacity < 1600 || pitch > (capacity - 1600) / 479)
         return 0;
-#ifndef OASIS_WORD17
+#ifdef OASIS_STRIP19
+    /* Four adjacent chroma samples per branch. Use only ARM integer
+     * registers, full-word stores into both rows, no reads from DD. */
+    const unsigned char *u=src+384000, *v=u+96000;
+    for (unsigned row=0; row<480; row+=2) {
+        const unsigned char *y=src+row*800, *end=u+400;
+        unsigned char *a=dst+row*pitch, *b=a+pitch;
+        unsigned uv,tmp,x,z;
+        __asm__ volatile (
+            "1:\n\t"
+            ".set offs19,0\n\t"
+            ".rept 4\n\t"
+            "ldrb %[uv],[%[u]],#1\n\t"
+            "ldrb %[tmp],[%[v]],#1\n\t"
+            "ldrb %[x],[%[y],#offs19]\n\t"
+            "orr %[uv],%[uv],%[tmp],lsl #16\n\t"
+            "ldrb %[z],[%[y],#800+offs19]\n\t"
+            "ldrb %[tmp],[%[y],#1+offs19]\n\t"
+            "orr %[x],%[uv],%[x],lsl #8\n\t"
+            "orr %[z],%[uv],%[z],lsl #8\n\t"
+            "orr %[x],%[x],%[tmp],lsl #24\n\t"
+            "ldrb %[tmp],[%[y],#801+offs19]\n\t"
+            "str %[x],[%[a]],#4\n\t"
+            "orr %[z],%[z],%[tmp],lsl #24\n\t"
+            "str %[z],[%[b]],#4\n\t"
+            ".set offs19,offs19+2\n\t"
+            ".endr\n\t"
+            "add %[y],%[y],#8\n\t"
+            "cmp %[u],%[end]\n\t"
+            "bne 1b"
+            : [u] "+&r"(u), [v] "+&r"(v), [y] "+&r"(y), [a] "+&r"(a), [b] "+&r"(b),
+              [uv] "=&r"(uv), [tmp] "=&r"(tmp), [x] "=&r"(x), [z] "=&r"(z)
+            : [end] "r"(end) : "memory","cc");
+    }
+#elif !defined(OASIS_WORD17)
     /* ARM little endian. Four luma bytes and two of each chroma
      * produce two packed words per line. Never read overlay memory. */
     const unsigned char *u = src + 384000, *v = u + 96000;

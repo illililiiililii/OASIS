@@ -1,0 +1,94 @@
+[
+  {
+    "run": "word19a",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "4af7b9cd3ad41b2f0878a8ac0f13834f89ea27d66cb078f72bce5fd98a057f18",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "ack_rate_hz": {
+      "host_ack": 1.363,
+      "guest_ack": 2.2186
+    },
+    "average_ms": {
+      "assembly": 13.417,
+      "push": 392.917,
+      "ack": 13.028,
+      "decode": 198.333,
+      "copy": 27.417,
+      "send": 156.556,
+      "host_ack": 733.665,
+      "guest_ack": 450.739,
+      "gap": 42.657
+    },
+    "first_to_feedback_guest_ms": 1240.143,
+    "down": {
+      "wall_ms": 1067.245,
+      "guest_ms": 561.707
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5090,
+      "tls_chunks_ms": 427,
+      "plain_copy_bytes_ms": 4,
+      "aap_messages_ms": 6963,
+      "video_bytes_ack_ms": 508,
+      "trace_count": 357,
+      "min_guest_free_bytes": 109473792,
+      "guest_busy_ms": 25269,
+      "guest_sample_ms": 25269,
+      "frames": 39,
+      "cpu": 47.469,
+      "wall": 49.621,
+      "camera_return": 2176.27
+    }
+  },
+  {
+    "run": "strip19a",
+    "pe": {
+      "i30aa.exe": "b07488068be50cf9042c58db2209b0523980893bb74a358301a0ac88da43ff65",
+      "i30nav.dll": "ec5dd31f0672c60b74ef8547f13fa26f7c267cd67c22ff04349b679b8ae16421",
+      "i30usb.dll": "8485359c869c600d5e6365af854496f60945ec9a88a7e0691d73dedf3eacea13",
+      "i30ddraw.dll": "321c530d53635c46fd2e9d4518835e45615aae0e417f361810eaaec366cd8513"
+    },
+    "inputs": "e1909d829a33b68c341cba4cf6e5c888bcd65ac36af46bf21f53c25703abaf4d",
+    "ack_rate_hz": {
+      "host_ack": 1.2675,
+      "guest_ack": 2.3703
+    },
+    "average_ms": {
+      "assembly": 13.5,
+      "push": 366.417,
+      "ack": 13.222,
+      "decode": 198.444,
+      "copy": 27.444,
+      "send": 130.139,
+      "host_ack": 788.93,
+      "guest_ack": 421.892,
+      "gap": 41.6
+    },
+    "first_to_feedback_guest_ms": 1248.108,
+    "down": {
+      "wall_ms": 1219.243,
+      "guest_ms": 546.265
+    },
+    "feedback_frame": 3,
+    "whole_session": {
+      "rx_waits_ms": 5520,
+      "tls_chunks_ms": 429,
+      "plain_copy_bytes_ms": 5,
+      "aap_messages_ms": 7258,
+      "video_bytes_ack_ms": 528,
+      "trace_count": 366,
+      "min_guest_free_bytes": 109465600,
+      "guest_busy_ms": 25176,
+      "guest_sample_ms": 25176,
+      "frames": 40,
+      "cpu": 51.375,
+      "wall": 53.261,
+      "camera_return": 3144.562
+    }
+  }
+]

@@ -15,12 +15,20 @@ def measure(folder):
     frames=c['frame_timing'][:36]
     events={}
     totals={}
+    ram=[]
+    busy=[]
+    windows=[]
     for line in (folder/'field-diagnostics.log').read_text(encoding='ascii').splitlines():
         fields=line.split()
         if len(fields)!=4:
             continue
         _,event,i,value=fields
-        if event=='trace_dropped':
+        if event=='system_busy_ms_ram_free':
+            busy.append(int(i))
+            ram.append(int(value))
+        elif event=='perf_ms_frames':
+            windows.append(int(i))
+        elif event=='trace_dropped':
             assert int(i)==0
             totals['trace_count']=int(value)
         elif event.startswith('trace_'):
@@ -48,8 +56,11 @@ def measure(folder):
         prior=e['trace_ack_end']
     marks=[json.loads(s) for s in (folder/'virtual-phone.progress.jsonl').read_bytes().splitlines()]
     stamp={m['stage']:m.get('guest_ticks') for m in marks}
+    if ram and len(windows)==len(busy) and sum(windows):
+        totals.update(min_guest_free_bytes=min(ram),guest_busy_ms=sum(busy),guest_sample_ms=sum(windows))
     return dict(run=folder.name,pe=summary['ce_candidate_sha256'],
                 inputs=sha256(b''.join(bytes.fromhex(f['h264_sha256']) for f in frames)).hexdigest(),
+                ack_rate_hz={k:round(1000/statistics.mean(series[k]),4) for k in ('host_ack','guest_ack')},
                 average_ms={k:round(statistics.mean(v),3) for k,v in series.items()},
                 first_to_feedback_guest_ms=round((stamp['touch-feedback']-stamp['first-frame'])*1000/32768,3),
                 down=c['queued_to_touch_down'][0],feedback_frame=c['feedback_frame'],

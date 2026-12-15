@@ -1,0 +1,71 @@
+# OASIS 19 · DSP 실행 경계와 Android Auto 실험
+
+기준 1df97f7. 실기 설치 HOLD. RC6, 배포 APP, 장치 쓰기 없음. 이 실험은 OEM 설치나 독립 복구를 입증하지 않는다. RC4·RC5와 상위 안전 조건을 유지한다. 홈 및 Bluetooth 컨트롤러 개발은 중단했다.
+
+## 순정 DSP 실행 단계
+
+1. [기존 ARM 적재 시험](oasis16.md)과 Terra d3531d3에 따르면 50개 구간 2,437,588바이트의 ARM 복사와 시작 요청은 존재한다. 현재 로컬 WinCE 보드는 ARM Unicorn만 실행한다. reset 저장소의 쓰기가 DSP 실행을 스케줄하지 않는다. IVA MMU 및 Mailbox는 ResetBank이며 IVA 메모리를 ARM이 읽을 수 있다는 사실만으로 IVA 변환, DSP IRQ 및 캐시 동기화가 성립하지 않는다.
+2. Terra의 독립 브랜치 research/aa-pipeline-profiling 에서 tools/OasisBranchRun.java와 docs/research/oasis-dsp-independent/RAW_LOGS/ghidra-branch.log를 대조했다. Ghidra 12.2 + geepot aadef295에서 83c00000 MVK, +4 MVKH 결과 B0=1ac0, 83f21ac0. 9734e96의 +8 B.S2 B0는 목적지로 즉시 전이했고 복구된 depth 5에도 첫 슬롯 MVK 0,B0 효과가 없다. 3084be7의 별도 tools/OasisScheduleProbe.java는 원래 32바이트 범위를 함수로 지정해 패킷 컴파일을 시도했고 ghidra-schedule.log에 unresolved register branch B.S2 B0가 남았다. 따라서 분기 뒤 PC나 CSR 경고로 부트 진행을 주장할 수 없다. 이 두 구성에 한정한 결론이다.
+3. 생존 응답, 공유 명령 게시 후 DSP의 소비, 디코딩 완료, 가시적인 새 YUV 프레임, LCD 표시와 버퍼 반환은 전부 별도 미검증이다. 순정 TDMB도 AA 시작 전에 실패한다. 초기화 0x220808의 공유 포인터 부재로 0x0A00부터 진행되지 않아 Level 3.1 거부 근거는 없다. TI 예제와 OS의 47MiB+4KiB 중첩 때문에 순정 풀과 이미지를 유지한다. XDM의 outputID/freeBufID를 순정 슬롯으로 가정하지 않는다. 현재 보드에서 완전 실행하려면 패킷·지연 분기·IRQ·MMU·캐시·주변장치 모델 또는 실물 계측이 필요하다. 값 강제 주입과 동일 실패 반복은 배제했다.
+4. 082d309 [진단 시험](../../../tests/vid19_probe.py), [결과](tagged19.json). Baseline Level 3.1 800×480 1 reference, IDR+59P 두 GOP를 호스트에서 복호하고 ARM UYVY 판독기로 120장 대조, 패딩 2조건, 부정 대조 11조건. 실기에는 캐시 가시성과 읽기 소유권을 확인한 표면만 넘겨야 한다. 픽셀 일치도 DMA 완료나 DSS가 버퍼를 놓았다는 증거가 아니다. 일반 경로의 미검증 표면 차단 및 소프트웨어 폴백을 유지한다.
+
+## 연결과 터치
+
+기존 20261215-145700 실폰 사본의 종료에서 projection_exit 1 0, cleanup 384 2, usb_auth_end 0 2 뒤 재실행 시 버전 응답까지 온 경우에도 ClientHello 뒤 약 8초간 응답이 없었다. UI 취소가 곧바로 전송을 끊는 구현은 확인했으나 폰의 다음 TLS 실패 원인으로 확정할 수 없다.
+
+c9b8948의 OASIS_GRACE19 격리 빌드는 명시적 사용자 종료 시 즉시 숨기고, 진행 중인 슬롯에 대한 기존 처리를 먼저 완료한 뒤 제어 채널로 USER_SELECTION 종료 요청을 한 번 보낸다. 송신 측 폴링 기한은 500ms, UI 취소 검사 기준은 600ms다. 블로킹된 OS나 지연된 타이머에 대한 실시간 상한은 아니다. 안전 상태 상실과 기존 취소 경로는 유예하지 않는다. 인증과 ACK 조건을 완화하지 않았다.
+
+ARM USB DLL f919829680f36100917262d4aaf659270c52f4b2ca11924fd4344832caeb4175. 답신 대조와 501ms 경과·별도 핑 대조 각각 같은 주소공간에서 시험 도구가 재부착했다. 후자는 짧은 읽기 95건을 포함했다. 재부착 후 각각 6 ACK, 터치 6건, 픽셀 SHA-256 33ec1697f7c5327c0a2742c45a72218a3554b157604af04ce0bc0a1019b2215f. UI 자동/수동 진입 조건 6+6 통과. 폰이 스스로 AOA를 재열거했다는 뜻은 아니다.
+
+6c48f68은 뷰어 idle 진입 시 SPI 한 칸이 아직 비지 않았거나 다음 표본 시각 전이면 큐를 소비하지 않고 게스트를 먼저 깨운다. 빠른 두 탭을 시간 기준으로 합치지 않는다. 25개 뷰어 단위 시험 통과. 실폰의 이중 UP 원인은 별도 확인 대상이다.
+
+## 독립 복구
+
+38c3491은 PyFat 검사 단계도 CheckedImage에 연결했다. 6개 단위 시험과 3,222,274,048바이트 로컬 rescue.img 전체 검사 통과. SHA-256 d23bfd6ff3976f6f53b0d834764beef3ea54919520899374866d5d3f0a79e60c, 검증 파일 56개, 순정 APP 119개. FAT 검사 후 동일한 잠금 핸들로 첫 섹터 55aa 재확인. [Launch25 보호 실패와 파티션 변경 위험](recovery14.md)은 별개다. 본체 APP 없이 먼저 실행하고 실패 때 쓰기를 막는 신뢰 가능한 진입점이 없어 독립 복구를 승인할 수 없다.
+
+## 실측 비교와 채택 결정
+
+[두 단독 실행 원자료 집계](pipeline19.json). USB·AA·DD 공급자 해시를 고정하고 NAV DLL만 바꿨다. 역방향 신호 이전 가상폰 36개 AU SHA-256 열의 해시가 같다. 상호 TLS, DirectDraw, 빨강→초록 피드백, 후진 터치 억제, 후진 해제 후 AA 표식과 순정 복귀를 모두 확인했다. 두 세션은 각각 1회이며 시간 변동을 제거한 결과가 아니다.
+
+|지표|word19a|strip19a|
+|---|---:|---:|
+|게스트 ACK 평균 ms|450.739|421.892|
+|호스트 ACK 평균 ms|733.665|788.930|
+|게스트 조립 / 디코드 ms|13.42 / 198.33|13.50 / 198.44|
+|I420 복사 / 출력 송신 ms|27.42 / 156.56|27.44 / 130.14|
+|게스트 ACK 송신 / 다음 조립 공백 ms|13.03 / 42.66|13.22 / 41.60|
+|첫 탭 큐→폰 DOWN 게스트 / 호스트 ms|561.71 / 1067.25|546.27 / 1219.24|
+|첫 화면→녹색 피드백 게스트 ms|1240.14|1248.11|
+|후진 해제→AA 화면 게스트 ms|2176.27|3144.56|
+|전체 프레임 / 호스트 CPU초 / 경과초|39 / 47.469 / 49.621|40 / 51.375 / 53.261|
+|전체 최소 게스트 가용 RAM 바이트|109473792|109465600|
+
+전체 구간은 후진 해제 때 프레임 수가 다르다. 두 게스트 모두 busy가 표본 시간과 같아 CPU 절감 근거는 없다. 전체 수신 대기 5090→5520ms, TLS 427→429ms, AAP 6963→7258ms는 중첩되는 합계다. 첫 탭은 첫 화면과 같은 게스트 폴링에서 큐에 들어간다. 피드백은 3번째 프레임의 ACK 및 LCD 색 표본으로 확인한 시점이다. 실폰 터치 지연으로 일반화하지 않는다.
+
+ARM 정수 strip은 인접 색차 4개를 두 행에 공유하고 32비트 단위로 UYVY를 저장한다. 정렬·크기 조건을 벗어나면 기존 처리로 돌아간다. 3개 변형별 7조건에서 바이트·가드 비교를 통과했다. 게스트 ACK 시간이 6.4% 줄었지만 호스트 지연은 7.5% 증가했다. 채택 보류. 가장 긴 구간은 정수 복호와 창간 출력이다. 이미 FFmpeg 평면에서 창간 I420 패킷으로 한 번 복사한다. 창간 포인터 공유 대체에는 가시성과 수명 증명이 필요하다. Max Unacked=1에서 두 번째 대기 슬롯은 다음 입력을 앞당기지 못한다. 슬롯 교환은 유지하며 조기 ACK와 프레임 폐기를 적용하지 않았다.
+
+506c19f에서 PC 감시기가 12바이트 고정 길이만 받던 조건을 기존 버전·옵션 검사기로 통일했다. 64바이트 이내 옵션과 분할 입력을 처리한다. 오류시 CE에 원래 바이트를 그대로 전달한다. 기존 삼성폰은 1.7 12바이트 정상 응답이어서 이 결함에 귀속하지 않는다. 이번 실폰 프로세스는 이 PC 변경 전에 시작했다.
+
+## 재현
+
+저장소에서 ../Ops/Enter-GD13MY.ps1을 dot-source하고 아래 환경을 사용한다. 빌드와 게스트는 비어 있는 출력 경로가 필요하다. 기존 실험 파일을 덮어쓰지 않는다.
+
+~~~powershell
+$py=$env:GD13MY_PYTHON
+$env:PYTHONPATH="$pwd/tools;$pwd/src;$pwd/tests"
+$w='D:/GD13MY-Dev-Interim/Workspace'
+& $py -B tests/vid19_probe.py
+& $py -B tests/pack17.py
+& $py -B tools/build_pack17.py strip
+& $py -B tools/pack17_guest.py word word19a
+& $py -B tools/pack17_guest.py strip strip19a
+& $py -B tools/report17.py "$w/accel10/av13/word19a" "$w/accel10/av13/strip19a"
+& $py -B tools/build_grace19.py "$w/oasis17/grace19b"
+$m="$w/oasis17/grace19b-field-diagnostic-exchange-worker-batch"
+$rom=$env:GD13MY_HOME_EXPORTS
+$ssl='C:/Program Files/Git/mingw64/bin/openssl.exe'
+& $py -B tests/usb16_pipeline.py $rom $ssl "$m/i30usb.dll" --local reply
+& $py -B tests/usb16_pipeline.py $rom $ssl "$m/i30usb.dll" --local timeout --short
+& $py -B tests/ce_native_gate9.py "$m/i30nav.dll" $rom
+& $py -B -m unittest test_gd13my_preflight test_gd13my_projection test_gd13my_viewer
+~~~
