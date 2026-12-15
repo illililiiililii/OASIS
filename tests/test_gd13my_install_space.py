@@ -77,6 +77,11 @@ class FieldAcceleration(unittest.TestCase):
         self.assertEqual(evidence['requested_modes'], ['GDI/software'])
         self.assertEqual(evidence['accelerated_counts_and_local_delay'], 'UNKNOWN')
 
+    def test_no_fence_is_not_a_decode_failure(self):
+        evidence = summarize(b'0 video_mode 88 0\n1000 dsp_fallback 10 0\n')
+        self.assertEqual(evidence['fallback_events'], {'VID1 completion fence unverified': 1})
+        self.assertEqual(evidence['accelerated_counts_and_local_delay'], 'UNKNOWN')
+
     def test_extended_detail_ignores_incomplete_windows(self):
         evidence = summarize(b"""0 video_mode 88 0
 1000 dsp_fallback 6 1

@@ -11,7 +11,8 @@ ROW = re.compile(rb'([0-9]{1,10}) ([a-z0-9_]+) ([0-9]{1,10}) ([0-9]{1,10})')
 MODES = dict(zip(map(ord, 'SNDX'), ('GDI/software', 'NEON/software', 'DirectDraw/software', 'VID1/DSP')))
 FALLBACK = {1: 'unsupported stream', 2: 'history limit', 3: 'input limit',
             4: 'missing random access', 5: 'initialization failed', 6: 'decode failed',
-            7: 'state allocation failed', 8: 'return not confirmed', 9: 'presentation failed'}
+            7: 'state allocation failed', 8: 'return not confirmed', 9: 'presentation failed',
+            10: 'VID1 completion fence unverified'}
 DETAIL = {'vid_init_try_ok', 'vid_decode_try_ok', 'vid_fail_sw_pictures', 'vid_return_ok_unknown',
           'ddraw_submit_ok', 'ddraw_unavailable', 'presentation_samples_ms', 'presentation_max_ms'}
 STAGES = {'rx_calls_bytes', 'rx_waits_ms', 'tls_chunks_ms', 'plain_copy_bytes_ms',
