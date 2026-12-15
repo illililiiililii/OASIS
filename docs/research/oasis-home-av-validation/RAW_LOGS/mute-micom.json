@@ -1,0 +1,8 @@
+{
+  "model_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+  "scope": "in-memory MICOM object; A2 direct command not simulated and no real device",
+  "a2_toggle_reply_bytes": 0,
+  "muted_after_a2": false,
+  "panel_set_muted": true,
+  "panel_wire": "16 00 d0 02 b2 00 60"
+}

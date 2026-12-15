@@ -1,0 +1,72 @@
+{
+  "scope": "isolated OEM ARM; communication callbacks intercepted before real I/O",
+  "libsound_sha256": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "sound_commands_on_off_toggle_raw7": [
+    {
+      "class": "0xd0",
+      "command": "0xa2",
+      "length": 1,
+      "payload": "01"
+    },
+    {
+      "class": "0xd0",
+      "command": "0xa2",
+      "length": 1,
+      "payload": "00"
+    },
+    {
+      "class": "0xd0",
+      "command": "0xa2",
+      "length": 1,
+      "payload": "ff"
+    },
+    {
+      "class": "0xd0",
+      "command": "0xa2",
+      "length": 1,
+      "payload": "07"
+    }
+  ],
+  "sound_status_byte_to_getter": [
+    {
+      "input": "0x0",
+      "getter": "0xfffffffe"
+    },
+    {
+      "input": "0x1",
+      "getter": "0xffffffff"
+    },
+    {
+      "input": "0x2",
+      "getter": "0xfffffffe"
+    },
+    {
+      "input": "0x99",
+      "getter": "0xfffffffd"
+    },
+    {
+      "input": "0x3",
+      "getter": "0x12345678"
+    }
+  ],
+  "libdmb_sha256": "0751a3324f51ad9bea07f4eb0895e0bc75a992372065f403b0afca510370b148",
+  "dmb_mode4_commands_0_1_2": [
+    {
+      "command": "0x13",
+      "length": 2,
+      "payload": "0100"
+    },
+    {
+      "command": "0x13",
+      "length": 2,
+      "payload": "0101"
+    },
+    {
+      "command": "0x13",
+      "length": 2,
+      "payload": "0100"
+    }
+  ],
+  "dmb_mode3_issued_command": false,
+  "warning": "argument meanings and effect on guidance/phone/audio ownership require separate system evidence"
+}
