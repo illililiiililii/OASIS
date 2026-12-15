@@ -59,3 +59,7 @@ $py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
 ```
 
 최신 추가 시험에서는 순정 TDMB의 AA 시작 전 DSP 버전 질의 실패와 활성 alias 2의 null을 기존 UART/게스트 숫자 로그에서 재계산했다. 독립 ARM 크기 경계 시험에서 `0x87b8` 32비트 곱의 감김을 확인했지만 전체 드라이버 취약성이나 실기 수용은 입증하지 않았다. TI 예제 물리 주소를 순정 OS 물리로 그대로 적용하는 경우 47MiB+4KiB 충돌은 합집합 방식으로 재확인했다. 실제 DSP 지원·캐시·DMA·화면 완료는 미검증이고, 장치 사용 전 선행 계약 확보가 필요하다.
+
+## 순정 OS 주소 원본 대조
+
+기존 `tools/verify_gd13my_dsp_mapping.py`를 hash 확인된 순정 BSP 사본 `Workspace/work/renew-28-rc5-hold/USB/GD13MY`에 다시 실행해 OEM VA `0x84000000` → PA `0x80000000`, 추가 CE RAM 물리 `[0x84800000,0x8fc00000)`, 두 videodev 풀 `[0x82800000,0x83600000)`·`[0x83600000,0x83c00000)` 및 표시 메모리 `[0x84000000,0x84800000)`를 재확인했다. 이 시험은 이미 존재한 ARM 대조 코드의 재실행이며 독립적으로 새로 작성된 테스트는 아니다. [원본 출력](RAW_LOGS/stock-map-arm.txt). DSP 주소와 물리 주소로 같은 값을 요청한 것은 DSP MMU의 실제 번역 결과나 풀 전체가 사용 가능하다는 뜻이 아니다. 재현 시 해당 원본 스크립트는 해시가 고정된 `tools/vendor/wince-decompr/wincedecompr.py`가 있는 Astra 저장소에서 읽기 전용으로 실행한다.
