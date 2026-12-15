@@ -673,6 +673,16 @@ class WindowedRun(KernelRun):
         return (NAVIGATION_READY in serial or
                 consent >= 0 and NAVIGATION_RETURN_READY.search(serial, consent + len(NAVIGATION_AGREED)) is not None)
 
+    def service_idle_touch(self, timeout):
+        # Wake the guest to consume its single SPI slot before dequeuing
+        # another contact. Only guest execution can advance the sample clock.
+        if self.touch.pending is not None:
+            return
+        ticks = self.clock_ticks()
+        if ticks < self.next_touch_tick:
+            return
+        self.submit_input(self.pointer.get(timeout=max(0, timeout)), self.clock_ticks())
+
     def submit_input(self, sample, ticks):
         if sample == NAVIGATION_MENU_PACKET:
             self.micom.reply(NAVIGATION_MENU_PACKET)
@@ -719,14 +729,12 @@ class WindowedRun(KernelRun):
                 # The tuner and its audio output keep running while the CE CPU waits.
                 timeout = 0.1 if radio_deadline is None else min(0.1, radio_deadline - now)
                 try:
-                    sample = self.pointer.get(timeout=timeout)
+                    self.service_idle_touch(timeout)
                 except Empty:
                     if self.navigation_ready and self.menu_button.is_set():
                         self.service_menu_button(monotonic())
                     elif not self.service_panel() and (self.phone_port is None or not self.phone_port.poll()):
                         continue
-                else:
-                    self.submit_input(sample, self.clock_ticks())
                 self.entry = self.cpu.reg_read(UC_ARM_REG_PC) | ((self.cpu.reg_read(UC_ARM_REG_CPSR) >> 5) & 1)
                 self.idle_blocked = False
                 self.power.wake()

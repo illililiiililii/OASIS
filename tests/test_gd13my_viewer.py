@@ -190,6 +190,29 @@ class Gd13myWindowInputTests(unittest.TestCase):
         self.assertIsNone(self.run.service_radio_audio(deadline))
         self.run.audio_output.change_virtual_radio.assert_called_with(False)
 
+    def test_idle_never_overwrites_spi_or_coalesces_two_taps(self):
+        guest = self.run
+        guest.touch = SimpleNamespace(pending=None, submit=Mock())
+        guest.pointer = SimpleQueue()
+        guest.next_touch_tick = 0
+        guest.clock_ticks = Mock(return_value=0)
+        taps = [(123, 222, down) for down in (True, False, True, False)]
+        for sample in taps:
+            guest.pointer.put(sample)
+        for index, sample in enumerate(taps):
+            guest.touch.pending = 1
+            guest.clock_ticks.return_value = guest.next_touch_tick
+            guest.service_idle_touch(0)
+            guest.touch.pending = None
+            guest.clock_ticks.return_value -= 1
+            guest.service_idle_touch(0)
+            self.assertEqual(guest.touch.submit.call_count, index)
+            guest.clock_ticks.return_value += 1
+            guest.service_idle_touch(0)
+            guest.touch.submit.assert_called_with(*sample)
+        self.assertTrue(guest.pointer.empty())
+        self.assertEqual(guest.touch.submit.call_count, 4)
+
     def test_pending_touch_does_not_block_menu_delivery(self):
         self.run.navigation_ready = True
         self.run.clock_units = self.run.next_poll_units = self.run.next_touch_tick = 0
