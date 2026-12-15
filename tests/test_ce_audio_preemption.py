@@ -74,6 +74,12 @@ class AudioPreemption(unittest.TestCase):
     def test_render_pending_hidden_surface_cannot_authorize_capture(self):
         self.run_arm('ce_mic_surface.c')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_delayed_stop_after_regrant(self):
+        for mode in ((), ('-DI30_RETURN15_TRIAL',)):
+            self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
+        self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
+
     def run_arm(self, source, *defines):
         with TemporaryDirectory() as folder:
             elf = Path(folder) / 'audio.elf'

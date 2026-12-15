@@ -114,6 +114,11 @@ typedef struct Projection {
     enum VideoState state;
     uint32_t session;
     unsigned requested_focus, granted_focus;
+#ifdef I30_RETURN15_TRIAL
+    /* One previously granted request, bound to the same video channel.
+     * Never paint or send focus in response to STOP. */
+    enum { R15_NONE, R15_YIELDED, R15_RETURNED, R15_WAIT_START } return15;
+#endif
     int stock_focus_pending;
     int rendered;
     int input, input_open, input_bound, touch_enabled, pointer_down;
@@ -367,6 +372,9 @@ static void reset_video(Projection *video)
     video->decoder = 0;
     video->requested_focus = 0;
     video->granted_focus = NATIVE;
+#ifdef I30_RETURN15_TRIAL
+    video->return15 = R15_NONE;
+#endif
 }
 
 static void stop_video(Projection *video)
@@ -376,12 +384,22 @@ static void stop_video(Projection *video)
      * phone's projected focus request so it can receive the return grant. */
     const unsigned resume_focus = streaming && video->granted_focus == NATIVE &&
         i30_projection_surface() != video->window ? video->requested_focus : 0;
+#ifdef I30_RETURN15_TRIAL
+    const int late = streaming && video->return15 == R15_RETURNED &&
+        video->requested_focus == PROJECTED && video->granted_focus == PROJECTED;
+#endif
     if (streaming && video->rendered && video->video_stopped)
         SetEvent(video->video_stopped);
     reset_video(video);
     if (streaming) {
         video->state = CONFIGURED;
         video->requested_focus = resume_focus;
+#ifdef I30_RETURN15_TRIAL
+        if (late) {
+            video->return15 = R15_WAIT_START;
+            OutputDebugStringW(L"R15: STOP after regrant.\r\n");
+        }
+#endif
     }
 }
 
@@ -678,6 +696,15 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
         video->mic_frame_ready = 0;
         stop_microphone(video);
     }
+#endif
+#ifdef I30_RETURN15_TRIAL
+    if (unsolicited && video->state == STREAMING && video->requested_focus == PROJECTED &&
+        focus == NATIVE && video->granted_focus == PROJECTED)
+        video->return15 = R15_YIELDED;
+    else if (unsolicited && video->return15 == R15_YIELDED && focus == PROJECTED)
+        video->return15 = R15_RETURNED;
+    else
+        video->return15 = R15_NONE;
 #endif
     video->granted_focus = focus;
     return 1;
@@ -1617,6 +1644,9 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
     switch (code) {
     case SETUP: {
         const uint8_t config[] = {0x80, 3, 8, 2, 16, 1, 26, 1, 0};
+#ifdef I30_RETURN15_TRIAL
+        video->return15 = R15_NONE;
+#endif
         if (!(present & 1) || one != H264_BASELINE ||
             (video->state != OPENED && video->state != CONFIGURED))
             return 0;
@@ -1650,6 +1680,18 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
 #endif
             i30_video_measure(video->decoder, video->diag);
 #endif
+#ifdef I30_RETURN15_TRIAL
+        if (video->return15 == R15_WAIT_START) {
+            video->return15 = R15_NONE;
+            if (!video->requested_focus && video->granted_focus == NATIVE && video->window &&
+                i30_projection_surface() == video->window) {
+                OutputDebugStringW(L"R15: START on authorized surface.\r\n");
+                video->requested_focus = PROJECTED;
+                if (!update_focus(wire, video, 1))
+                    return 0;
+            }
+        }
+#endif
         video->session = one;
         video->state = STREAMING;
         if (video->video_stopped)
@@ -1670,6 +1712,9 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
     case FOCUS: {
         if (!(present & 2))
             return 0;
+#ifdef I30_RETURN15_TRIAL
+        video->return15 = R15_NONE;
+#endif
         video->stock_focus_pending = 0;
         video->requested_focus = (two == PROJECTED || two == PROJECTED_NO_INPUT) ? two : NATIVE;
         return update_focus(wire, video, 0);

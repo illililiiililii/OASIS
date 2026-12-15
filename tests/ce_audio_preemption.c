@@ -116,7 +116,11 @@ CE_HANDLE CreateEventW(void *security, int manual, int initial, const CE_WCHAR *
 int CloseHandle(CE_HANDLE handle) { (void)handle; return 1; }
 CE_HANDLE GetDC(CE_HANDLE window) { (void)window; return 0; }
 int ReleaseDC(CE_HANDLE window, CE_HANDLE dc) { (void)window; (void)dc; return 1; }
+#ifdef I30_RETURN15_CASES
+I30Video *i30_video_open(void) { return (I30Video *)1; }
+#else
 I30Video *i30_video_open(void) { return 0; }
+#endif
 int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes, unsigned size)
 {
     (void)video; (void)bytes; (void)size;
@@ -182,8 +186,56 @@ static int record(void *context, unsigned channel, unsigned flags, const uint8_t
     return 1;
 }
 
+#ifdef I30_RETURN15_CASES
+static int focus15_send(void *c, unsigned channel, unsigned flags, const uint8_t *m, unsigned n)
+{
+    if (channel != VIDEO_CHANNEL || flags || n != 6 || m[1] != 8)
+        return 0;
+    if (m[3] == PROJECTED)
+        ++*(unsigned *)c;
+    return 1;
+}
+
+static int exercise15(void)
+{
+    unsigned grants = 0;
+    const I30SecureChannel wire = {.context=&grants, .send=focus15_send};
+    uint8_t start[] = {0x80, START & 255U, 8, 11, 16, 0};
+    uint8_t stop[] = {0x80, STOP & 255U};
+    uint8_t native[] = {0x80, FOCUS & 255U, 16, NATIVE};
+    for (unsigned scenario=0; scenario<5; ++scenario) {
+        Projection v = {.wire=&wire, .window=(CE_HANDLE)1, .state=STREAMING,
+            .requested_focus=PROJECTED, .granted_focus=PROJECTED};
+        if (scenario != 1) {
+            v.window=(CE_HANDLE)2;
+            if (!update_focus(&wire,&v,1) || v.granted_focus!=NATIVE) return 101;
+            v.window=(CE_HANDLE)1;
+            if (!update_focus(&wire,&v,1) || v.granted_focus!=PROJECTED) return 102;
+        }
+        unsigned before=grants;
+        if (!media(&wire,&v,STOP,stop,sizeof(stop)) || v.requested_focus ||
+            v.granted_focus!=NATIVE || grants!=before) return 103;
+        if (scenario==2) v.window=(CE_HANDLE)2;
+        if (scenario==3 && !media(&wire,&v,FOCUS,native,sizeof(native))) return 104;
+        if (scenario==4 && !media(&wire,&v,STOP,stop,sizeof(stop))) return 105;
+        if (!media(&wire,&v,START,start,sizeof(start))) return 106;
+        int restore=0;
+#ifdef I30_RETURN15_TRIAL
+        restore=scenario==0;
+#endif
+        if ((v.granted_focus==PROJECTED)!=restore || grants!=before+restore) return 107;
+        if (!update_focus(&wire,&v,1) || grants!=before+restore) return 108;
+        reset_video(&v);
+    }
+    return 0;
+}
+#endif
+
 int exercise(void)
 {
+#ifdef I30_RETURN15_CASES
+    return exercise15();
+#endif
     static const I30SecureChannel channel = {.send = record};
     const uint8_t focus[] = {0, 18, 8, 1};
     const uint8_t pcm[14] = {0};

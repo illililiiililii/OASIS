@@ -12,13 +12,16 @@ OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode):
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if mode=='return15':
+            unit=src/'ce_aa_projection.c'
+            unit.write_bytes(b'#define I30_RETURN15_TRIAL 1\n'+unit.read_bytes())
         if mode=='lower14':
             # Isolated bench only. Reduce the priority of our own session thread
             # by one, never alter the camera, display owner or any OEM thread.
