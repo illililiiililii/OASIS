@@ -377,7 +377,7 @@ def launch(args, image):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--ce-build', type=Path, default=WORK/'accel11-usb-black/stream23/isolated-field-diagnostic-batch')
+    p.add_argument('--ce-build', type=Path, default=WORK/'accel11-usb-long/stream23/isolated-field-diagnostic-batch')
     p.add_argument('--lib', type=Path, required=True)
     p.add_argument('--bridge', type=Path, default=BASE/'ti-codec-static/rom/dsp_bridge.dll')
     p.add_argument('--output', type=Path, required=True)

@@ -22,7 +22,7 @@ from oasis_guest_core import DspMixin
 from stage_ff10 import PINS
 
 SOURCE = WORK/'accel11-usb/contiguous/phone.img'
-BUILD = WORK/'accel11-usb-black/stream23/isolated-field-diagnostic-batch'
+BUILD = WORK/'accel11-usb-long/stream23/isolated-field-diagnostic-batch'
 ROM = BASE.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'
 NAV = BASE/'gd13my-final-recovery/stock-GDdNavi.exe'
 PORT = '1-1'
@@ -218,7 +218,7 @@ class Run(DspMixin, v.NativeMenuVideoRun):
         now = monotonic()
         serial = self.uart.output
         if self.uart_pos < len(serial):
-            for marker in (AUTH, ACK, RELEASE, b'Entering software fallback.', b'VID23 reference gap.', b'VID23 startup fill.'):
+            for marker in (AUTH, ACK, RELEASE, b'Entering software fallback.', b'VID23 reference gap.', b'VID23 startup fill.', b'VID23 recovery waits for IDR.'):
                 count = serial.count(marker, max(0, self.uart_pos-len(marker)+1))
                 if not count:
                     continue

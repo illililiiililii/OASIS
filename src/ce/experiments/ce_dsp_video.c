@@ -47,7 +47,7 @@ _Static_assert(offsetof(VidRequest, slot) == 0x74, "VID decoder slot");
 #if defined(I30_DEVICE_BUILD) || defined(I30_VIDEO_WORKER) || defined(I30_VID1_KNOWN_STREAM) || defined(I30_VID1_SYNTHETIC_TEST)
 #error PC-only synchronous stream observer
 #endif
-enum { PIXELS23 = 800U * 480U * 2U, MAX_AUS23 = 1024 };
+enum { PIXELS23 = 800U * 480U * 2U, MAX_AUS23 = 32 };
 
 static int marker23(void)
 {
@@ -74,7 +74,7 @@ struct I30DspVideo {
     int active, software_only, quarantined;
 #ifdef I30_VID1_STREAM23
     uint32_t sequence, lengths[MAX_AUS23], count;
-    unsigned frame_num, reference, expected_reference, wait_idr;
+    unsigned frame_num, reference, expected_reference, wait_idr, no_replay;
     uint8_t *fixture_snapshot;
 #endif
 #ifdef I30_VID1_KNOWN_STREAM
@@ -470,6 +470,31 @@ static int reserve_history(I30DspVideo *video, unsigned required)
     return 1;
 }
 
+#ifdef I30_VID1_STREAM23
+/* Long-running phones may send a single IDR followed by unbounded P frames.
+ * After discarding the replay window, never feed orphaned P frames to FF10.
+ * Only restart on a complete IDR with this session's validated parameters. */
+static int resume_software(I30DspVideo *video, void *context, I30DspSoftwareDecode software,
+                           uint8_t *bytes, unsigned size)
+{
+    unsigned kinds = 0;
+    if (!inspect_packet(video, bytes, size, &kinds))
+        return -1;
+    if (!(kinds & (1U << IDR)))
+        return 0;
+    unsigned prefix = video->sps_size + video->pps_size;
+    if (size > 524288U - prefix || !reserve_history(video, prefix + size))
+        return -1;
+    memcpy(video->history, video->sps, video->sps_size);
+    memcpy(video->history + video->sps_size, video->pps, video->pps_size);
+    memcpy(video->history + prefix, bytes, size);
+    int result = software(context, video->history, prefix + size, 1);
+    if (result > 0)
+        video->no_replay = 0;
+    return result;
+}
+#endif
+
 static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode software,
                     uint8_t *bytes, unsigned size, enum I30DspFallback reason)
 {
@@ -501,6 +526,8 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
     video->fixture_snapshot = 0;
 #endif
 #ifdef I30_VID1_STREAM23
+    if (video->no_replay)
+        return resume_software(video, context, software, bytes, size);
     /* Retire only complete AUs. The tail may contain separate codec config. */
     unsigned pos = 0;
     int replay = 0;
@@ -598,6 +625,10 @@ void i30_dsp_video_close(I30DspVideo *video)
 int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *context,
                        I30DspSoftwareDecode software, I30DspPresentUyvy present)
 {
+#ifdef I30_VID1_STREAM23
+    if (video && video->software_only && video->no_replay)
+        return resume_software(video, context, software, bytes, size);
+#endif
     if (!video || video->software_only)
         return software(context, bytes, size, 1);
 
@@ -640,6 +671,19 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     }
 #endif
     const unsigned restart_size = (kinds & headers) == headers ? 0 : video->sps_size + video->pps_size;
+#ifdef I30_VID1_STREAM23
+    /* Preserve unsubmitted config. Never truncate a reference chain and
+     * replay its suffix. Bound fallback latency as well as CE heap use. */
+    if (!can_restart && !video->no_replay && video->count &&
+        (video->count >= MAX_AUS23 || size > HISTORY_CAPACITY - video->history_size)) {
+        video->no_replay = 1;
+        video->count = 0;
+        video->history_size -= video->pending_offset;
+        memmove(video->history, video->history + video->pending_offset, video->history_size);
+        video->pending_offset = 0;
+        OutputDebugStringW(L"VID23 recovery waits for IDR.\r\n");
+    }
+#endif
     const unsigned history_needed = can_restart ? restart_size : video->history_size;
     if (size > HISTORY_CAPACITY - history_needed || !reserve_history(video, history_needed + size))
         return fallback(video, context, software, bytes, size, I30_DSP_HISTORY_LIMIT);
@@ -883,6 +927,14 @@ submit_au:
     const int painted = present ? present(context, geometry, frame) : 0;
     if (painted < 0)
         return fallback(video, context, software, bytes, size, I30_DSP_PRESENT_FAILED);
+#ifdef I30_VID1_STREAM23
+    if (video->no_replay && !can_restart) {
+        video->history_size = video->pending_offset = 0;
+        video->expected_reference = (video->frame_num + 1U) & ((1U << video->frame_num_bits) - 1U);
+        return painted;
+    }
+    video->no_replay = 0;
+#endif
     if (can_restart) {
         if (restart_size) {
             memcpy(video->history, video->sps, video->sps_size);

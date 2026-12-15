@@ -187,6 +187,41 @@ def continuity(build):
         gc.collect()
 
 
+def long_gop(build):
+    from ce_level16 import seed, step
+    first = b''.join(seed())
+    for fail in (False, True):
+        q = Machine(build, '5')
+        q.gop, q.reject = 36, 35 if fail else -1
+        q.packets = [first] + [step(i) for i in range(1,36)] + [first, step(1)]
+        q.frames = [bytes([i+1,42])*384000 for i in range(len(q.packets))]
+        q.mount()
+        pc = q.table10['decoder_step']
+        q.cpu.hook_add(UC_HOOK_CODE, q.capture_planes, begin=pc, end=pc)
+        h = q.open_decoder()
+        q.play(h, q.packets[:34])
+        assert q.outputs == q.frames[:34] and q.decodes == 35
+        assert q.events.count('VID23 recovery waits for IDR.') == 1
+        if fail:
+            for au in q.packets[34:36]:
+                assert q.send(h, au) == 0
+            assert q.decodes == 36 and q.outputs == q.frames[:34]
+            codec = decoder()
+            refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in q.packets[36:]]
+            q.play(h, q.packets[36:])
+            assert q.outputs == q.frames[:34]+refs
+        else:
+            q.play(h, q.packets[34:])
+            assert q.outputs == q.frames and q.decodes == 39
+        q.close(h)
+        assert bool(q.claim_open) == fail and bool(q.device_open) == fail
+        assert q.run(q.entry, (BASE,0,0)) == 1
+        assert not q.allocations and not q.loaded
+        print('long GOP', fail, q.decodes, flush=True)
+        del q
+        gc.collect()
+
+
 def verify(build):
     abi = json.loads((build/'abi.json').read_bytes())['i30usb.dll']
     assert abi['vid1_stream23'] and not abi.get('device_build')
@@ -246,6 +281,7 @@ def verify(build):
         gc.collect()
     transitions(build)
     continuity(build)
+    long_gop(build)
 
 
 if __name__ == '__main__':
