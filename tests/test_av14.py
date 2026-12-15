@@ -12,6 +12,31 @@ from av13_virtual import WORK
 
 
 class Av14(unittest.TestCase):
+    def test_driver_binding(self):
+        from av14_driver import driver_base, SITES, match
+        from ce_mmc10 import driver
+        import struct
+        from pathlib import Path
+        rom=Path('D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel')
+        if not rom.is_file():
+            self.skipTest('Local .061 ROM required')
+        _,parts,_=driver(rom)
+        base=0xa0340000
+        def read(cpu,pc):
+            off=pc-base
+            for r,data,_,_ in parts:
+                if r<=off<=r+len(data)-4:
+                    return struct.unpack_from('<I',data,off-r)[0]
+        with patch('av14_driver.instruction',side_effect=read):
+            for off in (0x13bd0,0x13bd4):
+                self.assertEqual(driver_base(None,base+off),base)
+            self.assertIsNone(driver_base(None,base+0x13bd8))
+            for off,words in SITES.items():
+                self.assertTrue(match(None,base+off,words))
+                self.assertFalse(match(None,base+off,(words[0],words[1]^1)))
+        with patch('av14_driver.instruction',return_value=0):
+            self.assertIsNone(driver_base(None,base+0x13bd0))
+
     def test_monotone(self):
         sample=dict(event='a', rate=16000000, t=0, cpu=0, units=0, idle=0, ticks=0, wakes=0,
                     polls=0, poll_seconds=0, pending_polls=0, pending_bytes=0, cmds=0,

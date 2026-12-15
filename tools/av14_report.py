@@ -119,3 +119,38 @@ def repeated(root):
 
 if __name__=='__main__':
     print(json.dumps({p.name:inspect(p) for p in map(Path,sys.argv[1:])},indent=2))
+
+
+def stalled(root):
+    """Describe one specific negative outcome, never count a stopped guest as success."""
+    log=root/'virtual-phone.av13.jsonl'
+    rows=list(map(json.loads,log.read_bytes().splitlines()))
+    status=json.loads((root/'virtual-phone.json').read_bytes())
+    cycle,=status['cycles']
+    def unique(name):
+        row,=[r for r in rows if r['event']==name]
+        return row
+    on=unique('on')
+    off=unique('off')
+    req=unique('mmc_read_request')
+    err=unique('mmc_short-result')
+    end=unique('mmc_deadline')
+    last,=[r for r in rows if r['event']=='uart_last' and r['ticks']<off['ticks']]
+    serial=(root/'virtual-phone.serial.log').read_bytes()
+    if not (on['ticks']<=last['ticks']<req['ticks']<=err['ticks']<off['ticks']<end['ticks']
+            and req['mode']=='short' and req['sector']==469699 and req['count']==8
+            and err['status']==0x108001 and end['fired'] and not end['waiting']
+            and req['read']==end['read'] and req['read_cmds']<=end['read_cmds']
+            and end['frames']==on['frames']==0 and on['sent']==37 and on['acks']==36
+            and on['provider_rva'] and cycle['mutual_tls'] and status['stop']=='guest_stopped'
+            and status['camera_error']=='No native focus response to virtual reverse gear'
+            and serial.count(b'MMCHS_STAT_DTO | MMCHS_STAT_DCRC Error = State : 0x108001')==1
+            and not any(r['event'] in ('capture','lcd','mmc_retry','yield') for r in rows)):
+        raise ValueError('Different failure, review trace manually')
+    return dict(outcome='FAIL',trace_sha256=sha256(log.read_bytes()).hexdigest(),
+                error=status['camera_error'],restored=status['stock_ui_restored'],
+                durations={r['event']:interval(on,r) for r in (last,req,err,off,end)},
+                observations=end.get('observations'),sites=[
+                    {k:v for k,v in r.items() if k in
+                     ('rva','same_stack','n','result','timeout','registers','dma_enabled','ticks')}
+                    for r in rows if r['event']=='driver_site'])

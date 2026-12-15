@@ -1,0 +1,499 @@
+{
+  "short14": {
+    "outcome": "FAIL",
+    "trace_sha256": "766f5bafa9fc9ff1081ac7bb7230dbcaf6b127e51f7b05440dd98bee0c475700",
+    "error": "No native focus response to virtual reverse gear",
+    "restored": false,
+    "durations": {
+      "uart_last": {
+        "start": "on",
+        "end": "uart_last",
+        "wall_ms": 2.06,
+        "process_ms": 0.0,
+        "guest_ms": 0.12,
+        "idle_advance_ms": 0.0,
+        "other_units": 1592,
+        "wakes": 0,
+        "sampled_polls": 1,
+        "poll_ms": 0.04,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 0,
+        "acknowledged": 0
+      },
+      "mmc_read_request": {
+        "start": "on",
+        "end": "mmc_read_request",
+        "wall_ms": 682.42,
+        "process_ms": 656.25,
+        "guest_ms": 412.45,
+        "idle_advance_ms": 0.0,
+        "other_units": 6598962,
+        "wakes": 0,
+        "sampled_polls": 52,
+        "poll_ms": 71.02,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "mmc_short-result": {
+        "start": "on",
+        "end": "mmc_short-result",
+        "wall_ms": 682.93,
+        "process_ms": 656.25,
+        "guest_ms": 412.45,
+        "idle_advance_ms": 0.0,
+        "other_units": 6598962,
+        "wakes": 0,
+        "sampled_polls": 52,
+        "poll_ms": 71.02,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "off": {
+        "start": "on",
+        "end": "off",
+        "wall_ms": 31728.16,
+        "process_ms": 30734.38,
+        "guest_ms": 10000.46,
+        "idle_advance_ms": 0.0,
+        "other_units": 160007306,
+        "wakes": 0,
+        "sampled_polls": 1251,
+        "poll_ms": 1692.72,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      },
+      "mmc_deadline": {
+        "start": "on",
+        "end": "mmc_deadline",
+        "wall_ms": 38275.64,
+        "process_ms": 37140.62,
+        "guest_ms": 12000.52,
+        "idle_advance_ms": 0.0,
+        "other_units": 192008132,
+        "wakes": 0,
+        "sampled_polls": 1500,
+        "poll_ms": 1712.28,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      }
+    },
+    "observations": null,
+    "sites": []
+  },
+  "driver14": {
+    "outcome": "FAIL",
+    "trace_sha256": "cd0d971524825d33765492986a192d018909fdab8e60381dd25b60e5832eaa2b",
+    "error": "No native focus response to virtual reverse gear",
+    "restored": false,
+    "durations": {
+      "uart_last": {
+        "start": "on",
+        "end": "uart_last",
+        "wall_ms": 2.17,
+        "process_ms": 0.0,
+        "guest_ms": 0.15,
+        "idle_advance_ms": 0.0,
+        "other_units": 2398,
+        "wakes": 0,
+        "sampled_polls": 1,
+        "poll_ms": 0.04,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 0,
+        "acknowledged": 0
+      },
+      "mmc_read_request": {
+        "start": "on",
+        "end": "mmc_read_request",
+        "wall_ms": 755.86,
+        "process_ms": 718.75,
+        "guest_ms": 425.32,
+        "idle_advance_ms": 0.0,
+        "other_units": 6805312,
+        "wakes": 0,
+        "sampled_polls": 54,
+        "poll_ms": 81.09,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "mmc_short-result": {
+        "start": "on",
+        "end": "mmc_short-result",
+        "wall_ms": 756.51,
+        "process_ms": 718.75,
+        "guest_ms": 425.32,
+        "idle_advance_ms": 0.0,
+        "other_units": 6805312,
+        "wakes": 0,
+        "sampled_polls": 54,
+        "poll_ms": 81.09,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "off": {
+        "start": "on",
+        "end": "off",
+        "wall_ms": 32599.51,
+        "process_ms": 31453.12,
+        "guest_ms": 10016.54,
+        "idle_advance_ms": 0.0,
+        "other_units": 160264845,
+        "wakes": 0,
+        "sampled_polls": 1253,
+        "poll_ms": 1650.93,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      },
+      "mmc_deadline": {
+        "start": "on",
+        "end": "mmc_deadline",
+        "wall_ms": 39028.12,
+        "process_ms": 37640.62,
+        "guest_ms": 12000.61,
+        "idle_advance_ms": 0.0,
+        "other_units": 192009782,
+        "wakes": 0,
+        "sampled_polls": 1500,
+        "poll_ms": 1669.75,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      }
+    },
+    "observations": null,
+    "sites": []
+  },
+  "driver14b": {
+    "outcome": "FAIL",
+    "trace_sha256": "8fe51e623637f36cb49e9af42bc6dc20e8698d33754a1a7c634af4502ccfa541",
+    "error": "No native focus response to virtual reverse gear",
+    "restored": false,
+    "durations": {
+      "uart_last": {
+        "start": "on",
+        "end": "uart_last",
+        "wall_ms": 1.98,
+        "process_ms": 0.0,
+        "guest_ms": 0.12,
+        "idle_advance_ms": 0.0,
+        "other_units": 2010,
+        "wakes": 0,
+        "sampled_polls": 1,
+        "poll_ms": 0.05,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 0,
+        "acknowledged": 0
+      },
+      "mmc_read_request": {
+        "start": "on",
+        "end": "mmc_read_request",
+        "wall_ms": 732.58,
+        "process_ms": 671.88,
+        "guest_ms": 409.36,
+        "idle_advance_ms": 0.0,
+        "other_units": 6549598,
+        "wakes": 0,
+        "sampled_polls": 52,
+        "poll_ms": 107.18,
+        "cmd": 0,
+        "reads": 0,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "mmc_short-result": {
+        "start": "on",
+        "end": "mmc_short-result",
+        "wall_ms": 733.5,
+        "process_ms": 671.88,
+        "guest_ms": 409.36,
+        "idle_advance_ms": 0.0,
+        "other_units": 6549598,
+        "wakes": 0,
+        "sampled_polls": 52,
+        "poll_ms": 107.18,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 1,
+        "acknowledged": 1
+      },
+      "off": {
+        "start": "on",
+        "end": "off",
+        "wall_ms": 47671.09,
+        "process_ms": 46156.25,
+        "guest_ms": 10000.52,
+        "idle_advance_ms": 0.0,
+        "other_units": 160008436,
+        "wakes": 0,
+        "sampled_polls": 1251,
+        "poll_ms": 2502.81,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      },
+      "mmc_deadline": {
+        "start": "on",
+        "end": "mmc_deadline",
+        "wall_ms": 58202.83,
+        "process_ms": 56375.0,
+        "guest_ms": 12000.58,
+        "idle_advance_ms": 0.0,
+        "other_units": 192009219,
+        "wakes": 0,
+        "sampled_polls": 1500,
+        "poll_ms": 2525.73,
+        "cmd": 1,
+        "reads": 1,
+        "bytes": 0,
+        "pending_samples": 0,
+        "pending_end": 0,
+        "issued": 3,
+        "acknowledged": 4
+      }
+    },
+    "observations": [
+      [
+        "0x14da0",
+        true,
+        null,
+        null,
+        1
+      ],
+      [
+        "0x16878",
+        true,
+        10000,
+        null,
+        58619
+      ],
+      [
+        "0x1687c",
+        true,
+        null,
+        0,
+        58619
+      ],
+      [
+        "0x15134",
+        true,
+        null,
+        null,
+        58619
+      ],
+      [
+        "0x15138",
+        true,
+        null,
+        0,
+        58618
+      ],
+      [
+        "0x150c0",
+        true,
+        null,
+        null,
+        58618
+      ]
+    ],
+    "sites": [
+      {
+        "ticks": 19271219,
+        "rva": "0x14da0",
+        "same_stack": true,
+        "n": 1,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19271219,
+        "rva": "0x16878",
+        "same_stack": true,
+        "n": 1,
+        "timeout": 10000,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19271220,
+        "rva": "0x1687c",
+        "same_stack": true,
+        "n": 1,
+        "result": 0,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19271231,
+        "rva": "0x15134",
+        "same_stack": true,
+        "n": 1,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19271233,
+        "rva": "0x15138",
+        "same_stack": true,
+        "n": 1,
+        "result": 0,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19271233,
+        "rva": "0x150c0",
+        "same_stack": true,
+        "n": 1,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19524723,
+        "rva": "0x16878",
+        "same_stack": true,
+        "n": 32768,
+        "timeout": 10000,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19524725,
+        "rva": "0x1687c",
+        "same_stack": true,
+        "n": 32768,
+        "result": 0,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19524727,
+        "rva": "0x15134",
+        "same_stack": true,
+        "n": 32768,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19524731,
+        "rva": "0x15138",
+        "same_stack": true,
+        "n": 32768,
+        "result": 0,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      },
+      {
+        "ticks": 19524731,
+        "rva": "0x150c0",
+        "same_stack": true,
+        "n": 32768,
+        "registers": [
+          1081345,
+          271777843,
+          271777843
+        ],
+        "dma_enabled": false
+      }
+    ]
+  }
+}
