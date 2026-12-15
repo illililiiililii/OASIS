@@ -642,6 +642,10 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     }
 
     uint8_t *input = (uint8_t *)(uintptr_t)video->input.va;
+#ifdef I30_VID1_STREAM23
+    int retry_startup = 0;
+submit_au:
+#endif
     memcpy(input, video->history + prefix, pending);
     memcpy(input + pending, bytes, size);
     VidRequest *request = &video->request;
@@ -743,19 +747,19 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     frame = snapshot;
     for (unsigned i = 8; i; --i)
         lease[i-1] = 0;
-    if (sequence == 1) {
+    if (sequence == 1 || retry_startup) {
         unsigned i = 0;
         while (i < PIXELS23 && frame[i] == 128 && frame[i+1] == 16)
             i += 2;
         if (i == PIXELS23) {
+            /* The stock first-call fill overwrites a decoded IDR. Only
+             * after retiring that lease, submit the original AU once more.
+             * There is still one history entry, one presentation and one ACK. */
+            if (retry_startup || !can_restart)
+                return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
             OutputDebugStringW(L"VID23 startup fill.\r\n");
-            /* The IDR remains the software reference until the next IDR. */
-            memcpy(snapshot, input, pending + size);
-            video->history_size = video->pending_offset = 0;
-            int first = software(context, snapshot, pending + size, 1);
-            if (first < 0)
-                video->software_only = 1;
-            return first;
+            retry_startup = 1;
+            goto submit_au;
         }
     }
 #elif defined(I30_VID1_KNOWN_STREAM)
