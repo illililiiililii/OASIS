@@ -443,6 +443,14 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     if (!video || video->software_only)
         return software(context, bytes, size, 1);
 
+#if defined(I30_VID1_SYNTHETIC_TEST) && defined(I30_DEVICE_BUILD)
+#error Synthetic VID replies are not a device completion contract
+#endif
+#if !defined(I30_VID1_KNOWN_STREAM) && !defined(I30_VID1_SYNTHETIC_TEST)
+    /* The OEM reply has no demonstrated per-frame completion or release
+     * fence. Do not acquire the shared DMB slot or submit unverified DMA. */
+    return fallback(video, context, software, bytes, size, I30_DSP_NO_FENCE);
+#endif
     unsigned kinds = 0;
     if (!inspect_packet(video, bytes, size, &kinds))
         return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
@@ -497,9 +505,8 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     request->output_pa = 0;
     request->status = UINT32_MAX;
 
-    /* Use the VID allocator's stock mappings. On this experimental path an
-     * ordinary successful synchronous DECODE is the same ownership boundary
-     * at which DMB unlocks the display surface. Never treat an error that way. */
+    /* Restricted fixtures only. A successful IOCTL alone does not establish
+     * that the DSP has written this frame or retired its previous leases. */
     uint32_t status;
 #ifdef I30_FIELD_DIAGNOSTICS
     uint32_t started = video->diag ? i30_field_decode_start(video->diag) : 0;

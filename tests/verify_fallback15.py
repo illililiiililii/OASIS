@@ -8,7 +8,7 @@ import sys
 from verify_ff10 import BASE, DD, Native, OUT, Surface, ce, scalar, reference, test_identity
 
 VARIANT = os.getenv('GD13MY_FALLBACK15', 'fallback15')
-if VARIANT not in ('fallback15','fallback15g'):
+if VARIANT not in ('fallback15','fallback15g','guard16'):
     raise ValueError('Unexpected variant')
 BUILD = OUT/VARIANT/'isolated-field-diagnostic-batch'
 VID = 0x9007
@@ -169,7 +169,10 @@ def verify(mode,files,peer,frames,refs):
     g.attach()
     assert g.run(g.entry,(BASE,0,0))==1
     log=[s for s in g.debug if s.startswith(('FF10:','i30 DSP'))]
-    assert g.attempts==1 and g.requests==[ALLOC,ALLOC,INIT], (g.requests,log)
+    if VARIANT=='guard16':
+        assert g.attempts==0 and not g.requests, (g.requests,log)
+    else:
+        assert g.attempts==1 and g.requests==[ALLOC,ALLOC,INIT], (g.requests,log)
     assert g.authenticated and g.closed_gracefully and g.input_bound and not g.task
     assert [e[:3] for e in g.touch_reports]==list(g.gesture)
     assert g.video_acks==len(g.cpu_frames)==len(frames)
@@ -179,10 +182,12 @@ def verify(mode,files,peer,frames,refs):
     assert g.hashes==[r[0] for r in refs] and g.overlay.hashes==[r[1] for r in refs]
     assert not g.overlay.t.objects and not g.allocations and not g.loaded
     assert g.ff10_guard and g.word(g.ff10_guard)==0
-    assert log[0]=='i30 DSP buffers quarantined. Entering software fallback.',log
+    expected = ('i30 DSP entering software fallback.' if VARIANT=='guard16' else
+                'i30 DSP buffers quarantined. Entering software fallback.')
+    assert log[0]==expected, log
     assert 'FF10: opened scalar' in log and 'FF10: DD accepted I420' in log and 'FF10: closed' in log
     if mode=='split':
-        assert log.count('FF10: buffered params')==1
+        assert log.count('FF10: buffered params')==(2 if VARIANT=='guard16' else 1), log
     print(json.dumps(dict(mode=mode,acks=g.video_acks,shown=g.projected,peak=g.peak_bytes,log=log)),flush=True)
 
 
@@ -202,7 +207,9 @@ if __name__=='__main__':
         files={'i30-aare.opt':b'1\n','i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n',
                'i30-aa-accel.opt':b'X'}
-        for case in sys.argv[1:] or ('reject','status','split','revoke-planar','history','limit','overflow'):
+        cases = ('reject','split','revoke-planar','burst') if VARIANT=='guard16' else (
+            'reject','status','split','revoke-planar','history','limit','overflow')
+        for case in sys.argv[1:] or cases:
             if case in ('history','limit','overflow'):
                 history(files,peer,gop,predictive_refs,{'history':2,'limit':4,'overflow':5}[case])
             elif case=='burst':

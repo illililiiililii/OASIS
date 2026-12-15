@@ -385,6 +385,10 @@ static void stop_video(Projection *video)
     const unsigned resume_focus = streaming && video->granted_focus == NATIVE &&
         i30_projection_surface() != video->window ? video->requested_focus : 0;
 #ifdef I30_RETURN15_TRIAL
+#ifdef I30_TRACE16
+    OutputDebugStringW(video->granted_focus == PROJECTED ?
+        L"OASIS16 STOP projected\r\n" : L"OASIS16 STOP other\r\n");
+#endif
     const int late = streaming && video->return15 == R15_RETURNED &&
         video->requested_focus == PROJECTED && video->granted_focus == PROJECTED;
 #endif
@@ -1681,6 +1685,10 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
             i30_video_measure(video->decoder, video->diag);
 #endif
 #ifdef I30_RETURN15_TRIAL
+#ifdef I30_TRACE16
+        OutputDebugStringW(video->requested_focus ? L"OASIS16 START request\r\n" :
+                           L"OASIS16 START empty\r\n");
+#endif
         if (video->return15 == R15_WAIT_START) {
             video->return15 = R15_NONE;
             if (!video->requested_focus && video->granted_focus == NATIVE && video->window &&
@@ -1714,6 +1722,10 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
             return 0;
 #ifdef I30_RETURN15_TRIAL
         video->return15 = R15_NONE;
+#endif
+#ifdef I30_TRACE16
+        OutputDebugStringW(two == PROJECTED ? L"OASIS16 FOCUS projected\r\n" :
+                           L"OASIS16 FOCUS other\r\n");
 #endif
         video->stock_focus_pending = 0;
         video->requested_focus = (two == PROJECTED || two == PROJECTED_NO_INPUT) ? two : NATIVE;
