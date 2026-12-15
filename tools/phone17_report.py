@@ -40,7 +40,7 @@ def summarize(raw):
         acc['busy_known_ms']=sum(s['system_busy_ms_ram_free'][0] for s in samples if s['system_busy_ms_ram_free'][0]!=0xffffffff)
     return acc
 
-def bench(folder):
+def bench(folder,usb=None):
     def one(ext):
         f,=folder.glob('*.'+ext)
         return f
@@ -61,7 +61,8 @@ def bench(folder):
                                                  guest_ms=round((m['ticks']-trial['ticks'])*1000/32768,2)))
         elif k in ('i30 CE projection yielded','FF10: closed'):
             trial=None
-    usb=one('usb-host.log').read_bytes()
+    if usb is None:
+        usb=one('usb-host.log').read_bytes()
     result['protected_video_units']=usb.count(b'OASIS17 RX ')
     result['invalid_meter']=usb.count(b'OASIS17 invalid')
     return result

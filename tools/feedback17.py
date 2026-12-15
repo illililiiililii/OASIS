@@ -77,7 +77,7 @@ def capture(run, folder):
     bulk=path('usb-host.log').read_bytes()
     units=[(float(a),float(b),int(flags),int(n)) for a,b,flags,n in re.findall(
         rb'OASIS17 RX ([\d.]+) ([\d.]+) (\d+) (\d+)',bulk)]
-    data=bench(run)
+    data=bench(run,usb=bulk)
     if data['invalid_meter'] or data['protected_video_units']!=len(units):
         raise ValueError('invalid transport trace')
     data['joined']=len(list(groups(units)))

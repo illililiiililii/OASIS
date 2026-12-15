@@ -1,7 +1,9 @@
 """OASIS. Negative controls on synthetic, non-identifying timing only."""
 import unittest
 from feedback17 import groups, gesture
-from phone17_report import COUNTERS, summarize
+from phone17_report import COUNTERS, summarize, bench
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class Timing(unittest.TestCase):
@@ -27,6 +29,17 @@ class Timing(unittest.TestCase):
         self.assertIsNone(run(trace,samples[:1])['change_ms'])
         with self.assertRaises(ValueError):
             run(trace,samples[::-1])
+
+    def test_snapshot(self):
+        with TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            for suf in ('boot16.jsonl','serial.log'):
+                (folder/('a.'+suf)).touch()
+            entry=b'OASIS17 RX 1.001 1.002 11 500\n'
+            (folder/'a.usb-host.log').write_bytes(entry*2)
+            self.assertEqual(bench(folder,entry)['protected_video_units'],1)
+            self.assertEqual(bench(folder,b'')['protected_video_units'],0)
+            self.assertEqual(bench(folder)['protected_video_units'],2)
 
     def test_partial(self):
         raw=[('123 '+key+' 3 5\r\n').encode() for key in COUNTERS]
