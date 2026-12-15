@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 20 · 2026-12-16 · [실폰·USB·DSP 인계](research/gd13my-hardware-acceleration/oasis20.md)
+
+28d5c72, ca2f709, 3e7a69d. 삼성폰 직접 ARM에서 이전 링크 유지와 재개방 모두 종료 뒤 두 번째 OUT 10바이트 이후 버전 IN 없음. USB 모드 외부 전환 대조만 10/10. 단일 TLS 표시 복귀 10/10, STOP은 모두 해제 이전. tools/evidence20.py 및 result20.json 참조. 재시험 시 폰 reader 수명과 실제 전기적 재열거를 분리한다. 단순 파이프 초기화 반복 금지. OASIS_TRIAL_READY_POLL은 PC 실험 전용 기본 OFF. Terra 37fcceb는 CSR 합성, 다음 간접분기 이전까지. RC5 뷰어 20261216-001119 통합 홈 복원, 신규 OEM 아님. RC6 및 실기 설치 HOLD.
+
 ## OASIS 19 · 2026-12-15 · 1df97f7 이후
 
 19c 실폰과 FF10 저장 공간 비교까지 완료. 44a91e1 기준 unittest test_ce_audio_preemption test_gd13my_preflight test_gd13my_projection test_gd13my_viewer test_reconnect19 84개 통과. GCC wchar_t 4/2바이트 경고 유지. 기존 설치 RC5 뷰어 20261215-233204 통합 홈 복원, 새 OEM 시험 아님. [실폰 대조](research/gd13my-hardware-acceleration/oasis19.md) 끝부분 참조. 336bb96은 사용자 종료 뒤 다음 리스너 전까지 중복 open 0건, 같은 케이블 재실행은 기존 AOA에서 native 121로 실패했다. 폰의 USB 기능을 바꾼 대조에서만 회복했다. 다음 시험은 폰 쪽 accessory reader 상태 또는 독립된 실제 포트 연결 해제를 관측할 수 있을 때 진행한다. 동일 파이프 초기화만 반복하지 않는다. fbe759d의 소형 버퍼는 사설 ARM 실험 전용이며 OOM도 분리 검증했다. 19c 폰 시험과 섞지 않는다. 실기 HOLD 유지.

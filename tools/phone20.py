@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import ssl
+from evidence20 import recovery_times
 from verify_ff10 import ce, Native, BASE, WORK
 from i30_receiver.cli import libusb_path
 from i30_receiver.transport import GD13MY_ACCESSORY_IDENTITY, request_aoa, Timeout, TransportError, InterfaceNotReady
@@ -181,36 +182,6 @@ class Direct(Native):
         print(json.dumps(dict(markers=[x for x in markers if any(y in x for y in ('route_', 'OASIS16', 'local_', 'projection_exit', 'usb_auth_end','usb_accessory_end'))], last_transfers=self.trace[-6:])), flush=True)
         return dict(stages=stages, presented=self.projected, retired=self.retired,
                     error=self.error, io=self.trace[:3], transfers=len(self.trace), ms=self.GetTickCount())
-
-
-def recovery_times(timeline, expected):
-    state = 'initial'
-    delays = []
-    start = None
-    for tick, event in timeline:
-        if event == 'hide':
-            assert state == 'live'
-            state = 'hidden'
-        elif 'projection yielded' in event:
-            assert state == 'hidden'
-            state = 'yielded'
-        elif event == 'restore':
-            assert state == 'yielded'
-            start = tick
-            state = 'waiting'
-        elif 'projection resumed' in event:
-            assert state in ('initial', 'waiting')
-            state = 'grant'
-        elif event == 'OASIS16 START request':
-            assert state == 'grant'
-            state = 'ready'
-        elif event == 'present':
-            assert state in ('live','ready')
-            if state == 'ready' and start is not None:
-                delays.append(tick-start)
-            state = 'live'
-    assert state == 'live' and len(delays) == expected
-    return delays
 
 
 def acquire(backend, port, initial):

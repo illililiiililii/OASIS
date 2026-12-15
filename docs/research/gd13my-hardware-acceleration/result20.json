@@ -1,0 +1,215 @@
+{
+  "external_cycles": 10,
+  "restore_ms": [
+    267,
+    268,
+    252,
+    262,
+    282,
+    267,
+    317,
+    268,
+    273,
+    260
+  ],
+  "medians": {
+    "fixed19": {
+      "active_s": 6.4235,
+      "cpu_s": 5.9844,
+      "ack_hz": 6.1643,
+      "peak": 5461932,
+      "requests": 165
+    },
+    "small19": {
+      "active_s": 6.3588,
+      "cpu_s": 5.75,
+      "ack_hz": 6.1808,
+      "peak": 4970416,
+      "requests": 165
+    },
+    "large20": {
+      "active_s": 6.8406,
+      "cpu_s": 6.375,
+      "ack_hz": 6.1303,
+      "peak": 4974512,
+      "requests": 125
+    }
+  },
+  "guest19c": {
+    "sha256": "3a8d21cb934bbca60fa49eedb097aed999d7dd346a29c9827608a21f9534a91d",
+    "sessions": [
+      {
+        "tick": 541332,
+        "callback_data": [
+          0,
+          0
+        ],
+        "end": [
+          1,
+          2
+        ],
+        "sum": {
+          "aap_messages_ms": [
+            53,
+            13621
+          ],
+          "ddraw_copy_send_ms": [
+            215,
+            1180
+          ],
+          "ddraw_submit_ok": [
+            31,
+            31
+          ],
+          "decode_calls_ms": [
+            38,
+            5407
+          ],
+          "perf_ms_frames": [
+            21256,
+            31
+          ],
+          "plain_copy_bytes_ms": [
+            463748,
+            31
+          ],
+          "rx_calls_bytes": [
+            228,
+            449783
+          ],
+          "rx_waits_ms": [
+            1068,
+            11782
+          ],
+          "tls_chunks_ms": [
+            130,
+            1790
+          ],
+          "video_bytes_ack_ms": [
+            447174,
+            444
+          ]
+        },
+        "min_free": 110284800,
+        "busy_ms": 21252
+      },
+      {
+        "tick": 567245,
+        "callback_data": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 567268,
+        "callback_data": [
+          1,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 569602,
+        "callback_data": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 569625,
+        "callback_data": [
+          1,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 571941,
+        "callback_data": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 571964,
+        "callback_data": [
+          1,
+          0
+        ],
+        "end": [
+          0,
+          0
+        ]
+      },
+      {
+        "tick": 578642,
+        "callback_data": [
+          0,
+          0
+        ],
+        "sum": {
+          "aap_messages_ms": [
+            54,
+            7123
+          ],
+          "ddraw_copy_send_ms": [
+            285,
+            1591
+          ],
+          "ddraw_submit_ok": [
+            42,
+            42
+          ],
+          "decode_calls_ms": [
+            42,
+            6247
+          ],
+          "perf_ms_frames": [
+            16129,
+            42
+          ],
+          "plain_copy_bytes_ms": [
+            617004,
+            40
+          ],
+          "rx_calls_bytes": [
+            280,
+            603245
+          ],
+          "rx_waits_ms": [
+            422,
+            4663
+          ],
+          "tls_chunks_ms": [
+            142,
+            2401
+          ],
+          "video_bytes_ack_ms": [
+            600400,
+            487
+          ]
+        },
+        "min_free": 110280704,
+        "busy_ms": 16127
+      }
+    ]
+  }
+}
