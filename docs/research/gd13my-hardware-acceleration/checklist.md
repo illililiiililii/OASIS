@@ -1,5 +1,9 @@
 # 전수 연구 요구사항 대조표
 
+## 2026-12-15 · OASIS 18 · 통합 홈 Bluetooth 부분 완료
+
+[ARM 재현과 제한](bluetooth18.md) · a93833b. 순정 UI와 홈의 네 조작을 전송 함수 직전까지 대조했다. 곡명·가수는 합성 입력으로 확인했다. 73건 통과. 다음 검증은 BT HMI 유휴 주기와 실제 기기 메타데이터·통화 경합·가청 출력이다. PC 사본 전용, RC5 보존, 실기 HOLD.
+
 ## 2026-12-15 · OASIS 17 · 실기 HOLD, RC6 보류
 
 [OASIS 실험과 재현](oasis17.md) · [영상 A/B](pipeline17.json) · [실폰 30분](phone17.json) · [RC5 홈 대조](home17.jsonl).
