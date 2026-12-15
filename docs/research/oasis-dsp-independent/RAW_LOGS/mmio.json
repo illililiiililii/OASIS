@@ -1,0 +1,14 @@
+{
+  "device_types": {
+    "mailbox": "ResetBank",
+    "iva2_mmu": "ResetBank"
+  },
+  "stored_word_reads": [
+    "0x9abcdef0",
+    "0x9abcdef0"
+  ],
+  "soft_reset_status": 1,
+  "irq_methods": false,
+  "scope": "class-level contract only; no boot, hardware or DSP execution",
+  "mmio_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476"
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "synthetic_ARM_counterexample_not_real_DSP",
+  "build_sha256": "7f5adec6d25d45ad926c5cf96465a1a44895dd56da7a62deb191aa28431e96d2",
+  "submitted": 3,
+  "return_values": [
+    1,
+    1,
+    1
+  ],
+  "shown_sha256": [
+    "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+    "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492",
+    "0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492"
+  ],
+  "output_writes_by_double": 0,
+  "message": "Successful metadata without pixel writes was presented three times"
+}
