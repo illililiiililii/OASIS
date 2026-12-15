@@ -1,0 +1,10 @@
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00000 MVK.S2 0x1ac0,B0  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00004 MVKH.S2 0x83f2,B0  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00008 B.S2 B0  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c0000c MVK.L2 0x0,B0  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00010 MVC.S2 B0,IER  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00014 NOP 0x1  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c00018 NOP 0x1  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> DIS 83c0001c NOP 0x1  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> STEP ok=true pc=83c00000 b0_before=deadbeef b0_after=00001ac0 next=83c00004 error=null  
+2026-12-15 22:02:45 INFO  (GhidraScript) OasisFirstPackets.java> STEP ok=true pc=83c00004 b0_before=00001ac0 b0_after=83f21ac0 next=83c00008 error=null  
