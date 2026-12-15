@@ -55,7 +55,7 @@ struct I30DspVideo {
     unsigned sps_id, pps_id, pps_sps_id, frame_num_bits;
     int active, software_only, quarantined;
 #ifdef I30_VID1_KNOWN_STREAM
-    unsigned fixture_index;
+    unsigned fixture_index, fixture_stock;
     uint8_t *fixture_snapshot;
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
@@ -518,6 +518,10 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     request->output_va = video->output.va;
     request->output_pa = 0;
     request->status = UINT32_MAX;
+#ifdef I30_VID1_KNOWN_STREAM
+    /* ARM +9b7c/+9b84 copy the picture flag and consumed byte count. */
+    request->reserved34[1] = request->reserved34[2] = UINT32_MAX;
+#endif
 
     /* Restricted fixtures only. A successful IOCTL alone does not establish
      * that the DSP has written this frame or retired its previous leases. */
@@ -557,7 +561,24 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     if (video->diag)
         i30_field_event(video->diag, "vid_fixture", index, actual);
 #endif
-    if (actual != uyvy[index]) {
+    /* Only these four fixed AUs, in a non-device build. The stock first
+     * output is black even though the internal reference picture is ready.
+     * Prime the software decoder once and keep the DSP reference state. */
+    static const uint32_t stock[] = {0x2bcdfdc5, 0xd41af9e7, 0x44a9ec0a, 0x6c330de3};
+    const int metadata = !request->status && request->reserved34[1] == pending + size &&
+                         request->reserved34[2] == (index == 0);
+    if (!index && metadata && actual == stock[0] && !pending && keyframe && headers == (kinds & headers)) {
+        video->fixture_stock = 1;
+        ++video->fixture_index;
+        video->history_size = video->pending_offset = 0;
+        int first = software(context, bytes, size, 1);
+        if (first < 0) {
+            video->quarantined = 1;
+            video->software_only = 1;
+        }
+        return first;
+    }
+    if (video->fixture_stock ? (!metadata || actual != stock[index]) : actual != uyvy[index]) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
