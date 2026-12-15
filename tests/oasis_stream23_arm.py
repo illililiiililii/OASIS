@@ -1,5 +1,6 @@
 """PC ARM replay. CE VID1 and completion trailer are test doubles, FF10 is the integer PE."""
 import argparse
+import gc
 import json
 from pathlib import Path
 from struct import pack, unpack
@@ -63,7 +64,8 @@ class Machine(Replay):
             self.put(req+0x24, INPUT+4096)
             self.put(req+0x30, OUTPUT+4096)
             self.put(req+0x38, len(data))
-            self.put(req+0x3c, int(frame % self.gop == 0))
+            is_idr = frame % self.gop == 0 or (self.mode == 'gap' and frame == self.gop+1)
+            self.put(req+0x3c, int(is_idr))
             fill = self.mode == 'double-fill' or (i == 0 and self.mode != 'nonblack')
             self.cpu.mem_write(OUTPUT, b'\x80\x10'*384000 if fill else self.frames[frame])
             self.cpu.mem_write(TRAILER+16, pack('<4I', 0x23444f4e, i+1, OUTPUT+4096, len(data)))
@@ -85,6 +87,104 @@ class Machine(Replay):
         assert not any(self.cpu.mem_read(TRAILER, 32))
         self.cpu.mem_write(OUTPUT, bytes(768000))
         return super().packed(ctx, geometry, ptr, *args)
+
+
+def transitions(build):
+    """Mutate the next GOP and observe the last submitted AU and visible pixels."""
+    from verify_ce_vid1_matrix import fixture
+    gop = 3
+    units = list(packets(31, 30, gop))
+    surfaces = [bytes([i+1, 42])*384000 for i in range(gop*2)]
+    for mode in ('split-next', 'changed-sps', 'resize', 'truncated-nal', 'gap'):
+        q = Machine(build, mode)
+        q.gop, q.reject, q.packets = gop, -1, units * 2
+        q.frames = surfaces
+        q.mount()
+        step = q.table10['decoder_step']
+        q.cpu.hook_add(UC_HOOK_CODE, q.capture_planes, begin=step, end=step)
+        h = q.open_decoder()
+        assert q.play(h, units) == surfaces[:gop]
+        calls = q.commands()
+        assert calls == [ALLOC, ALLOC, INIT] + [DECODE]*(gop+1)
+        if mode == 'split-next':
+            data = units[0]
+            pps = data.index(b'\0\0\0\1\x68')
+            end = data.index(b'\0\0\1', pps+5)
+            for part in (data[:pps], data[pps:end]):
+                assert q.send(h, part) == 0 and q.commands() == calls
+                assert q.outputs == surfaces[:gop]
+            assert q.send(h, data[end:], data) == 1
+            assert q.play(h, units[1:]) == surfaces[gop+1:]
+            assert q.outputs == surfaces
+            assert 'FF10: opened scalar' not in q.events
+        elif mode == 'changed-sps':
+            changed = list(packets(30, 27, 2))
+            codec = decoder()
+            oracle = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in changed]
+            assert q.play(h, changed) == oracle, q.events
+            assert q.commands() == calls + [CLEANUP, FREE, FREE]
+        elif mode in ('resize', 'truncated-nal'):
+            # A resolution change is outside FF10's fixed 800x480 contract.
+            # A truncated slice cannot be recovered. Neither can display old pixels.
+            data = (fixture(320, 240, 'baseline', 30, 500)[0][0] if mode == 'resize'
+                    else b'\0\0\0\1\x41')
+            result = q.send(h, data)
+            assert q.commands() == calls + [CLEANUP, FREE, FREE]
+            assert result == 0xffffffff and q.outputs == surfaces[:gop], (result, q.events)
+        else:
+            assert q.play(h, units[:1]) == surfaces[gop:gop+1]
+            old = q.commands()
+            # Losing reference 1 makes 2 invalid. A late 1 cannot re-arm the decoder.
+            assert q.send(h, units[2]) == 0 and q.send(h, units[1]) == 0
+            assert q.commands() == old and q.outputs == surfaces[:gop+1]
+            assert q.events.count('VID23 reference gap. Waiting for IDR.') == 1
+            q.packets[gop+1:] = units[:2]
+            assert q.play(h, units[:2]) == surfaces[gop+1:]
+            assert 'FF10: opened scalar' not in q.events
+        q.close(h)
+        assert not q.claim_open and not q.device_open and not q.buffers
+        assert q.run(q.entry, (BASE, 0, 0)) == 1
+        assert not q.allocations and not q.loaded
+        print(mode, list(map(len, q.outputs)), flush=True)
+        del q
+        gc.collect()
+
+
+def continuity(build):
+    from ce_level16 import align, nal, seed, step, ue
+    # POC type 2 with four-bit frame_num. The disposable P omits
+    # dec_ref_pic_marking and skips all 1500 macroblocks.
+    first = b''.join(seed())
+    disposable = nal(1, align(ue(0)*3 + '0001' + '00' + ue(0) + ue(1) + ue(1500) + '1'))
+    for mode in ('wrap', 'non-reference', 'duplicate'):
+        q = Machine(build, mode)
+        q.gop, q.reject = 30, -1
+        q.packets = [first] + [step(i) for i in range(1, 18)]
+        q.frames = [bytes([i+1, 42])*384000 for i in range(18)]
+        q.mount()
+        step_pc = q.table10['decoder_step']
+        q.cpu.hook_add(UC_HOOK_CODE, q.capture_planes, begin=step_pc, end=step_pc)
+        h = q.open_decoder()
+        if mode == 'wrap':
+            assert q.play(h, q.packets) == q.frames
+            assert q.decodes == 19 and 'FF10: opened scalar' not in q.events
+        elif mode == 'duplicate':
+            assert q.play(h, q.packets[:2]) == q.frames[:2]
+            assert q.send(h, step(1)) == 0 and q.send(h, step(2)) == 0
+            assert q.decodes == 3 and q.outputs == q.frames[:2]
+        else:
+            codec = decoder()
+            pictures = [first, disposable, step(1)]
+            oracle = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in pictures]
+            assert q.play(h, pictures) == q.frames[:1] + oracle[1:]
+            assert q.decodes == 2 and 'FF10: opened scalar' in q.events
+        q.close(h)
+        assert not q.claim_open and not q.device_open and not q.buffers
+        assert q.run(q.entry, (BASE, 0, 0)) == 1
+        assert not q.allocations and not q.loaded
+        print(mode, list(map(len, q.outputs)), flush=True)
+        del q
+        gc.collect()
 
 
 def verify(build):
@@ -140,6 +240,10 @@ def verify(build):
         assert q.run(q.entry, (BASE, 0, 0)) == 1
         assert not q.allocations and not q.loaded
         print(mode, list(map(len, q.outputs)), flush=True)
+        del q
+        gc.collect()
+    transitions(build)
+    continuity(build)
 
 
 if __name__ == '__main__':

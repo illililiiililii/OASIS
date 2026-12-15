@@ -74,6 +74,7 @@ struct I30DspVideo {
     int active, software_only, quarantined;
 #ifdef I30_VID1_STREAM23
     uint32_t sequence, lengths[MAX_AUS23], count;
+    unsigned frame_num, reference, expected_reference, wait_idr;
     uint8_t *fixture_snapshot;
 #endif
 #ifdef I30_VID1_KNOWN_STREAM
@@ -321,7 +322,8 @@ static int read_sps(I30DspVideo *video)
         !seq.picHeightInMbs || seq.picHeightInMbs > I30_VIDEO_HEIGHT / 16U)
         return 0;
 #ifdef I30_VID1_STREAM23
-    if (seq.numRefFrames > 1 || seq.picWidthInMbs != 50 || seq.picHeightInMbs != 30)
+    if (seq.maxFrameNum < 16 || seq.maxFrameNum > 65536 ||
+        seq.numRefFrames > 1 || seq.picWidthInMbs != 50 || seq.picHeightInMbs != 30)
         return 0;
 #endif
     const unsigned w = seq.picWidthInMbs * 16U, h = seq.picHeightInMbs * 16U;
@@ -434,6 +436,13 @@ static int inspect_packet(I30DspVideo *video, const uint8_t *data, unsigned size
                                      current.idr != previous.idr || current.first_mb <= previous.first_mb) :
                                     current.first_mb != 0)
                 return 0;
+#ifdef I30_VID1_STREAM23
+            const unsigned reference = (data[offset + 3U] & 0x60U) != 0;
+            if ((type == IDR && !reference) || (previous.nal_type && video->reference != reference))
+                return 0;
+            video->reference = reference;
+            video->frame_num = current.frame;
+#endif
             previous = current;
         } else if (!type || (type >= 2U && type <= 4U) || type >= 13U) {
             return 0;
@@ -595,13 +604,35 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     return fallback(video, context, software, bytes, size, I30_DSP_NO_FENCE);
 #endif
     unsigned kinds = 0;
-    if (!inspect_packet(video, bytes, size, &kinds))
+    if (!inspect_packet(video, bytes, size, &kinds)) {
+#ifdef I30_VID1_STREAM23
+        if (video->wait_idr)
+            return -1; /* No complete software replay exists across a gap. */
+#endif
         return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
+    }
 
     const unsigned headers = (1U << SPS) | (1U << PPS);
     const int keyframe = (kinds & (1U << IDR)) != 0;
     const int picture = keyframe || (kinds & (1U << 1));
     const int can_restart = keyframe && video->sps_size && video->pps_size;
+#ifdef I30_VID1_STREAM23
+    if (picture && !keyframe && video->active) {
+        /* No decoder can recover a missing reference by replaying this GOP.
+         * Suppress dependent pictures until an IDR supplies a fresh reference.
+         * frame_num is modulo MaxFrameNum. Non-reference pictures need not
+         * advance it and are handled by the software parser. */
+        if (video->wait_idr || (video->reference && video->frame_num != video->expected_reference)) {
+            if (!video->wait_idr)
+                OutputDebugStringW(L"VID23 reference gap. Waiting for IDR.\r\n");
+            video->wait_idr = 1;
+            video->history_size = video->pending_offset;
+            return 0;
+        }
+        if (!video->reference)
+            return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
+    }
+#endif
     const unsigned restart_size = (kinds & headers) == headers ? 0 : video->sps_size + video->pps_size;
     const unsigned history_needed = can_restart ? restart_size : video->history_size;
     if (size > HISTORY_CAPACITY - history_needed || !reserve_history(video, history_needed + size))
@@ -856,6 +887,8 @@ submit_au:
         video->pending_offset = 0;
     }
     video->lengths[video->count++] = video->history_size - video->pending_offset;
+    video->expected_reference = (video->frame_num + 1U) & ((1U << video->frame_num_bits) - 1U);
+    video->wait_idr = 0;
 #endif
     video->pending_offset = video->history_size;
     return painted;
