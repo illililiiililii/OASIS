@@ -248,7 +248,11 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False, ddraw_recheck=False):
+          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False):
+    if vid1_stock_stream:
+        if vid1_known_stream or local_mtls_test or custom_peer_validation:
+            raise ValueError('Stock fixture requires standard TLS and exclusive fixture selection')
+        vid1_known_stream = True
     if ddraw_recheck and (device_build or settings_only or not (runtime_acceleration and directdraw_output and h264_source)):
         raise ValueError('Display recheck requires an isolated runtime DirectDraw build')
     if paired_uyvy and (device_build or not (runtime_acceleration and directdraw_output and h264_source)):
@@ -315,6 +319,20 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                       '-mfloat-abi=softfp', '-fno-lto', '-O3', *flags, '-c', source_file, '-o', target])
             return target
 
+        if vid1_stock_stream:
+            # Compare every submitted byte. Only include the reproducible generated test data.
+            from verify_ce_vid1_matrix import fixture
+            packets, level = fixture(800, 480, 'baseline', 30, 1500)
+            digest = sha256(b''.join(packets)).hexdigest()
+            if len(packets) != 4 or level != 31 or digest != (
+                    'bec898abb65eb361a708c4eca942863b6c6664d99d827a4585adfa874d1cadcf'):
+                raise ValueError('Unexpected x264 reference stream')
+            header = ['static const unsigned stock_sizes[] = {' + ','.join(str(len(x)) for x in packets) + '};',
+                      'static const uint8_t stock_bytes[] = {']
+            for packet in packets:
+                for start in range(0, len(packet), 32):
+                    header.append(','.join(map(str, packet[start:start+32])) + ',')
+            (work/'oasis_stock_fixture.h').write_text(chr(10).join(header + ['};']), encoding='ascii')
         tls_library = build_bearssl(compiler, bearssl_source, work, options, run_tool) if bearssl_source is not None else None
         decoder = None
         if h264_source is not None:
@@ -370,6 +388,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 units.append('-DI30_WORKER_EXCHANGE')
             if vid1_known_stream:
                 units.append('-DI30_VID1_KNOWN_STREAM')
+                if vid1_stock_stream:
+                    units.extend(('-DI30_VID1_STOCK_STREAM', f'-I{work}'))
             if device_build:
                 units.append('-DI30_DEVICE_BUILD')
             if runtime_acceleration and target != NAVIGATION_MODULE:
@@ -524,6 +544,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['worker_exchange'] = True
                 if vid1_known_stream:
                     report[target]['vid1_known_stream'] = True
+                    if vid1_stock_stream:
+                        report[target]['vid1_stock_stream'] = digest
                 if field_accel_detail:
                     report[target]['field_accel_detail'] = True
                     if video_fast_poll:
@@ -644,6 +666,8 @@ def main():
                         help='Build the stock settings selector and all optional video paths with software as the safe default')
     parser.add_argument('--video-batch-read', action='store_true',
                         help='Diagnostic only, aggregate known video-phase USB reads up to 4096 bytes')
+    parser.add_argument('--vid1-stock-stream', action='store_true',
+                        help='PC only: admit exactly the four generated AUs and stock DSP output under X')
     parser.add_argument('--vid1-known-stream', action='store_true',
                         help='Bench only: reject X output differing from the four-frame reference')
     parser.add_argument('--ddraw-recheck', action='store_true', help='Bench only: queue an ownership recheck before USB focus send')
@@ -729,6 +753,8 @@ def main():
         output = output.with_name(f'{output.name}-bt')
     if args.worker_exchange:
         output = output.with_name(f'{output.name}-exchange')
+    if args.vid1_stock_stream:
+        output = output.with_name(f'{output.name}-vid1-stock')
     if args.vid1_known_stream:
         output = output.with_name(f'{output.name}-vid1-fixture')
     if args.video_worker:
@@ -757,7 +783,8 @@ def main():
                    settings_only=args.settings_only, rom_evidence=args.rom_exports,
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
-                   vid1_known_stream=args.vid1_known_stream, worker_exchange=args.worker_exchange,
+                   vid1_known_stream=args.vid1_known_stream, vid1_stock_stream=args.vid1_stock_stream,
+                   worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck)
     print(json.dumps(report, indent=2))
 

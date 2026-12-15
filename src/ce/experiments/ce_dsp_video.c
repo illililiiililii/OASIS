@@ -67,6 +67,23 @@ struct I30DspVideo {
 #ifdef I30_DEVICE_BUILD
 #error Known-stream diagnostics are not for deployment
 #endif
+#ifdef I30_VID1_STOCK_STREAM
+#include "oasis_stock_fixture.h"
+
+/* AA may deliver codec configuration separately. Match the entire assembled
+ * AU before acquiring VID1, then check the mapped bytes before submission. */
+static int stock_au(unsigned index, const uint8_t *prefix, unsigned pending,
+                    const uint8_t *data, unsigned size)
+{
+    if (index >= 4 || size > stock_sizes[index] || pending != stock_sizes[index] - size)
+        return 0;
+    const uint8_t *reference = stock_bytes;
+    for (unsigned i = 0; i < index; ++i)
+        reference += stock_sizes[i];
+    return (!pending || !memcmp(reference, prefix, pending)) &&
+           !memcmp(reference + pending, data, size);
+}
+#endif
 /* Only for the four fixed 800x480 Annex B access units in verify_ce_vid1_matrix.
  * Equality to the previous frame alone is valid for a stationary picture.
  * Compare to an independent per-index reference, never to the preceding pixels.
@@ -403,8 +420,29 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
     free(video->fixture_snapshot);
     video->fixture_snapshot = 0;
 #endif
+#ifdef I30_VID1_STOCK_STREAM
+    /* The startup IDR already went to software. Feed each later reference
+     * separately, without presentation or ACK. FF10 accepts one AU per call. */
+    int replay = 0;
+    if (video->fixture_stock) {
+        unsigned pos = 0;
+        for (unsigned i = 1; i < video->fixture_index && pos < video->history_size; ++i) {
+            if (i >= 4 || stock_sizes[i] > video->history_size - pos ||
+                software(context, video->history + pos, stock_sizes[i], 0) < 0) {
+                replay = -1;
+                break;
+            }
+            pos += stock_sizes[i];
+        }
+        if (pos != video->history_size)
+            replay = -1;
+    } else if (video->history_size) {
+        replay = software(context, video->history, video->history_size, 0);
+    }
+#else
     const int replay = video->history_size ?
         software(context, video->history, video->history_size, 0) : 0;
+#endif
     free(video->history);
     video->history = 0;
     video->history_size = video->history_capacity = 0;
@@ -477,6 +515,11 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     const unsigned history_needed = can_restart ? restart_size : video->history_size;
     if (size > HISTORY_CAPACITY - history_needed || !reserve_history(video, history_needed + size))
         return fallback(video, context, software, bytes, size, I30_DSP_HISTORY_LIMIT);
+#ifdef I30_VID1_STOCK_STREAM
+    /* Only the first AU carries separately deliverable codec configuration. */
+    if (!picture && video->fixture_stock)
+        return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
+#endif
     if (!picture) {
         memcpy(video->history + video->history_size, bytes, size);
         video->history_size += size;
@@ -486,6 +529,10 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     const unsigned pending = video->history_size - prefix;
     if (size > INPUT_CAPACITY || pending > INPUT_CAPACITY - size)
         return fallback(video, context, software, bytes, size, I30_DSP_INPUT_LIMIT);
+#ifdef I30_VID1_STOCK_STREAM
+    if (!stock_au(video->fixture_index, video->history + prefix, pending, bytes, size))
+        return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
+#endif
     if (!video->active) {
         if (!can_restart)
             return fallback(video, context, software, bytes, size, I30_DSP_NO_RANDOM_ACCESS);
@@ -505,7 +552,9 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     request->input_size = pending + size;
 #ifdef I30_VID1_KNOWN_STREAM
     static const uint32_t encoded[] = {0x3e93158f, 0x5dfda703, 0xa58f9bd9, 0x2f9df409};
+#ifndef I30_VID1_STOCK_STREAM
     static const uint32_t uyvy[] = {0x0422bdc5, 0x3bfc86ae, 0x82ceb4bc, 0xadd970ef};
+#endif
     if (!video->fixture_snapshot)
         video->fixture_snapshot = malloc(800U * 480U * 2U);
     if (!video->fixture_snapshot)
@@ -513,6 +562,10 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     const unsigned index = video->fixture_index;
     if (index >= 4 || video->geometry.coded_w != 800 || video->geometry.coded_h != 480 ||
         fixture_checksum(input, request->input_size) != encoded[index])
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+#endif
+#ifdef I30_VID1_STOCK_STREAM
+    if (!stock_au(index, 0, 0, input, request->input_size))
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
 #endif
     request->output_va = video->output.va;
@@ -567,7 +620,18 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     static const uint32_t stock[] = {0x2bcdfdc5, 0xd41af9e7, 0x44a9ec0a, 0x6c330de3};
     const int metadata = !request->status && request->reserved34[1] == pending + size &&
                          request->reserved34[2] == (index == 0);
+#ifdef I30_VID1_STOCK_STREAM
+    if (!index && metadata && actual == stock[0] && can_restart) {
+        if (pending) {
+            /* The first matched AU fits the initial 64 KiB allocation.
+             * Software may modify it, so use our private copy. */
+            memcpy(video->history + pending, bytes, size);
+            bytes = video->history;
+            size += pending;
+        }
+#else
     if (!index && metadata && actual == stock[0] && !pending && keyframe && headers == (kinds & headers)) {
+#endif
         video->fixture_stock = 1;
         ++video->fixture_index;
         video->history_size = video->pending_offset = 0;
@@ -578,7 +642,11 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
         }
         return first;
     }
+#ifdef I30_VID1_STOCK_STREAM
+    if (!video->fixture_stock || !metadata || actual != stock[index]) {
+#else
     if (video->fixture_stock ? (!metadata || actual != stock[index]) : actual != uyvy[index]) {
+#endif
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);

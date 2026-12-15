@@ -12,7 +12,7 @@ OUT = WORK/'accel11-usb'
 
 
 def compile_test(mode, *, small_au=False, large_read=False):
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16','stock21') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
@@ -63,7 +63,7 @@ void (*GetProcAddressW('''),
             # Archived fault-injection controls only, never a phone or release build.
             unit=src/'experiments/ce_dsp_video.c'
             unit.write_bytes(b'#define I30_VID1_SYNTHETIC_TEST 1\n'+unit.read_bytes())
-        dsp = mode in ('fallback15','fallback15g','guard16')
+        dsp = mode in ('fallback15','fallback15g','guard16','stock21')
         if mode=='fallback15g':
             shutil.copy(build.ROOT/'tests/replay_fallback15.inc',src/'experiments')
             patch(src/'experiments/ce_dsp_video.c',[
@@ -130,6 +130,8 @@ void (*GetProcAddressW('''),
                     '--night-sensor','--audio-playback','--audio-capture','--aoa-manufacturer','Hyundai',
                     '--runtime-acceleration','--directdraw-output','--neon-bgra-opt-in',
                     '--field-accel-detail','--video-batch-read',str(OUT/mode/'isolated')]
+        if mode=='stock21':
+            sys.argv.insert(1,'--vid1-stock-stream')
         if mode=='recheck14':
             sys.argv.insert(1,'--ddraw-recheck')
         build.main()
