@@ -629,21 +629,34 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
             return 0;
     }
     const unsigned packet_size = sizeof(*geometry) + size;
-    if (packet_size > video->ddraw_capacity) {
-        uint8_t *larger = LocalAlloc(0, packet_size);
-        if (!larger) {
-            yield_ddraw(video);
+    const void *payload;
+#ifdef I30_VID1_STOCK_STREAM
+    /* Only the bounded PC decoder owns a checked, contiguous snapshot.
+     * SendMessageW consumes the private packet before that callback returns. */
+    if (tag == I30_DDRAW_UYVY_TAG) {
+        if (!pixels || pixels != (const uint8_t *)(geometry + 1) || size != 768000U)
             return 0;
+        payload = geometry;
+    } else
+#endif
+    {
+        if (packet_size > video->ddraw_capacity) {
+            uint8_t *larger = LocalAlloc(0, packet_size);
+            if (!larger) {
+                yield_ddraw(video);
+                return 0;
+            }
+            free_ddraw_frame(video);
+            video->ddraw_frame = larger;
+            video->ddraw_capacity = packet_size;
         }
-        free_ddraw_frame(video);
-        video->ddraw_frame = larger;
-        video->ddraw_capacity = packet_size;
+        I30_STAGE_BEGIN(dd_copy_tick, video->diag);
+        __builtin_memcpy(video->ddraw_frame, geometry, sizeof(*geometry));
+        __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
+        payload = video->ddraw_frame;
+        I30_STAGE_END(dd_copy_tick, video->diag, dd_copy_ms);
     }
-    I30_STAGE_BEGIN(dd_copy_tick, video->diag);
-    __builtin_memcpy(video->ddraw_frame, geometry, sizeof(*geometry));
-    __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
-    const I30DdrawCopy copy = {tag, packet_size, video->ddraw_frame};
-    I30_STAGE_END(dd_copy_tick, video->diag, dd_copy_ms);
+    const I30DdrawCopy copy = {tag, packet_size, payload};
     I30_FIELD_COUNT(video->diag, dd_attempts, 1);
     I30_STAGE_BEGIN(dd_send_tick, video->diag);
     const int result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);

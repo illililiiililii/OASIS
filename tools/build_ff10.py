@@ -190,11 +190,12 @@ void (*GetProcAddressW('''),
         patch(src/'ce_aa_projection.c',[
             ('static int present_ddraw(','extern int ff10_present_packet(uint8_t *, unsigned);\nstatic int present_ddraw('),
             ('__builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);',
-             '''if (pixels)
-        __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
-    else if (tag != TRIAL_TAG ||
-             !ff10_present_packet(video->ddraw_frame + sizeof(*geometry), size))
-        return 0;'''.replace('TRIAL_TAG',tag))])
+             '''if (pixels) {
+            __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
+        } else if (tag != TRIAL_TAG ||
+                   !ff10_present_packet(video->ddraw_frame + sizeof(*geometry), size)) {
+            return 0;
+        }'''.replace('TRIAL_TAG',tag))])
         build.ROOT = Path(root)
         build.VIDEO_API += ('LoadLibraryW','GetProcAddressW','FreeLibrary')
         sys.argv = [sys.argv[0],'--compiler',os.environ['GD13MY_HOME_CC'],

@@ -587,7 +587,11 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     static const uint32_t uyvy[] = {0x0422bdc5, 0x3bfc86ae, 0x82ceb4bc, 0xadd970ef};
 #endif
     if (!video->fixture_snapshot)
-        video->fixture_snapshot = malloc(800U * 480U * 2U);
+        video->fixture_snapshot = malloc(800U * 480U * 2U
+#ifdef I30_VID1_STOCK_STREAM
+                                         + sizeof(video->geometry)
+#endif
+        );
     if (!video->fixture_snapshot)
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
     const unsigned index = video->fixture_index;
@@ -646,8 +650,15 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
 #ifdef I30_VID1_KNOWN_STREAM
     /* Check and synchronously present the same private bytes even if the
      * device writes to its mapping again after reporting completion. */
-    memcpy(video->fixture_snapshot, frame, 800U * 480U * 2U);
-    frame = video->fixture_snapshot;
+    uint8_t *snapshot = video->fixture_snapshot;
+#ifdef I30_VID1_STOCK_STREAM
+    /* Own one contiguous packet through synchronous WM_COPYDATA. No driver
+     * mapping escapes to the window, including on a rejected presentation. */
+    memcpy(snapshot, &video->geometry, sizeof(video->geometry));
+    snapshot += sizeof(video->geometry);
+#endif
+    memcpy(snapshot, frame, 800U * 480U * 2U);
+    frame = snapshot;
     uint32_t actual = fixture_checksum(frame, 800U * 480U * 2U);
 #ifdef I30_VID1_STOCK_STREAM
     stock_trace(4, index, actual, can_restart, pending + size);
@@ -707,7 +718,12 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     /* A successful decode can still fail in the presenter, for example
      * allocating its packed-to-planar fallback. Replay up to this packet and
      * let the software path try it once. A hidden surface returns zero. */
-    const int painted = present ? present(context, &video->geometry, frame) : 0;
+#ifdef I30_VID1_STOCK_STREAM
+    const I30VideoGeometry *geometry = (const I30VideoGeometry *)video->fixture_snapshot;
+#else
+    const I30VideoGeometry *geometry = &video->geometry;
+#endif
+    const int painted = present ? present(context, geometry, frame) : 0;
     if (painted < 0)
         return fallback(video, context, software, bytes, size, I30_DSP_PRESENT_FAILED);
     if (can_restart) {
