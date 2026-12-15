@@ -52,3 +52,14 @@ guard16 i30usb.dll SHA-256 2d42595fdcf8d1234ae27744561760249aa25d671d9a26703a097
 격리된 시험 모드에서만 재승인 시각 기준 5000ms 미만으로 제한했다. STOP은 기한을 연장하지 않는다. 표시권 상실이 관측되면 과거 권리를 폐기하고 START 시 다시 소유자를 확인한다. 이는 규격 값이 아니며 창 내에 들어오는 정상 STOP과 뒤늦은 STOP을 식별할 고유 번호도 없다. 4999ms 허용, 5000ms에서 STOP 또는 START 거부, 관측한 중간 표시권 상실, 32비트 tick 경계, 명시적 NATIVE 및 중복 STOP을 포함한 10가지 시나리오를 시험했다.
 
 python -B -m unittest discover -s tests -p test_ce_audio_preemption.py 15건 통과. TRACE16 포함 ARM 별도 통과. ARM 시험 링크에서 libc memset 오브젝트의 wchar_t 4/2바이트 경고가 있었다. memset에는 바이트 배열만 전달한다. 별도 Workspace/oasis-bounded16에 재컴파일한 return16 i30usb.dll SHA-256 9cb80988dcd71eb29225d48db6f217c62342797e2e2493de36a1cace123d66b2. 이 빌드는 실폰 재검증 전이다. 기존 개인 이미지의 해시 고정은 유지했다.
+
+## 할당부터 명령 게시까지
+
+다음 명령으로 순정 ARM 할당기와 videodev, dsp_bridge 전송부를 연결해 대조한다. Enter-GD13MY 환경과 PYTHONPATH에 tools 및 src가 필요하다.
+
+~~~powershell
+$root='D:/gd13my-h264-neon/build/ti-codec-static'
+& $env:GD13MY_PYTHON -B tests/ce_shuttle16.py "$root/rom" $env:GD13MY_HOME_EXPORTS "$root/gnu/tic6x-dis.exe"
+~~~
+
+303번째 폴링에서만 대역이 응답하게 하고, 풀 크기 0x410·0x420·0x600에 따라 예상 CPU 버퍼 위치를 SHARED + 0·0x18·0x1f8로 독립 산출했다. 기준 주소 두 개에서 같은 ARM 인스턴스의 할당 결과를 지우지 않고 CAP부터 DECODE까지 5개 명령을 보냈다. 6조건 모두 각 게시 직전 CPU 쪽 payload 전량 일치, 12바이트 큐 항목의 명령·16비트 단위 길이·변환 주소 일치, 주소 쌍 재기록 0회다. 이때 SHARED−QUEUE는 합성 RAM에서 −0x3000이다. 0x83c00000도 임의 기준값이며 이 산출 주소를 실기에 사용할 수 없다. 소비자와 응답, 슬롯 처리 하부 및 입출력 주소는 대역이다. 실제 DMA, 캐시, 코덱 연산 또는 DSS 소비를 실행하지 않았다. 기존 ce_dsp15.py의 기본 주소는 그대로다. guest15b 회귀 시험 표준 출력 SHA-256은 계측 확장 전후 59d1feb37252e218f57eee0fdf0e5493338fba6a61898f8e6e9d8b2d6a06cbf5로 동일했다.

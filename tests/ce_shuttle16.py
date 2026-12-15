@@ -1,9 +1,11 @@
 """OASIS .061: trace pointer publication across simulated DSP-alive and pool conditions."""
 from pathlib import Path
+from hashlib import sha256
+import pefile
 import sys
 from unicorn import UC_HOOK_MEM_WRITE
 from unicorn.arm_const import UC_ARM_REG_PC
-from ce_dsp15 import BASE, QUEUE, SHARED, Handshake, load
+from ce_dsp15 import BASE, QUEUE, SHARED, Handshake, load, Pipe, REQUEST, INIT, DECODE, response
 
 
 class Probe(Handshake):
@@ -47,7 +49,35 @@ def verify(code):
     print("14 stock allocator and alias checks, 2 timeout checks passed (synthetic pool, no DSP)")
 
 
+def coupled(root, exports, dis):
+    # Independent expected addresses, never derive the oracle from the DLL response.
+    raw=(root/'videodev.dll').read_bytes()
+    assert sha256(raw).hexdigest()=='8ea6bc31284d8225680ff0dad537e037df2126f7bdf05de490739c7771787ebf'
+    code=pefile.PE(data=raw).get_memory_mapped_image()
+    dsp=load(root,exports)
+    body=response(root,dis)
+    for base in (0x10000000,0x83c00000):
+        for block,offset in [(0x410,0),(0x420,0x18),(0x600,0x1f8)]:
+            h=Probe(dsp,(block,),base)
+            h.expected_cpu=SHARED+offset
+            h.expected_alias=base+(SHARED-QUEUE)+offset
+            assert h.start(303)==1 and h.polls==303
+            assert h.word(BASE+0x25a290)==h.expected_cpu
+            assert h.word(BASE+0x25a294)==h.expected_alias
+            pair=list(h.writes)
+            f=Pipe(code,dsp,body,None,None)
+            f.bridge=h
+            f.set(REQUEST,6,0,800,480,0,800,480,1600)
+            assert f.io(INIT)==(1,0)
+            f.set(REQUEST+0x20,0x33000000,0,4096,0x34000000)
+            assert f.io(DECODE)==(1,0)
+            assert len(f.trace)==5 and h.posts==[0]*5 and h.writes==pair
+    print('6 coupled synthetic address cases, 30 stock ARM command posts, no actual DSP')
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Assertions required')
     verify(load(Path(sys.argv[1]),Path(sys.argv[2])))
+    if len(sys.argv)==4:
+        coupled(*map(Path,sys.argv[1:]))

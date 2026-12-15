@@ -20,6 +20,9 @@ QUEUE, MAIL = 0x30005000, 0x30005200
 
 
 class Ring(Bridge):
+    expected_cpu = SHARED
+    expected_alias = 0x1000
+
     def __init__(self,code):
         super().__init__(code)
         self.results=[]
@@ -32,7 +35,7 @@ class Ring(Bridge):
         site=pc-BASE
         if site==0x256f2c:
             assert c.reg_read(UC_ARM_REG_R0)==QUEUE
-            assert bytes(c.mem_read(SHARED,len(self.payload)))==self.payload
+            assert bytes(c.mem_read(self.expected_cpu,len(self.payload)))==self.payload
             return
         if 0x25893c<=site<=0x258950:
             if site==0x258948:
@@ -157,7 +160,7 @@ class Pipe(Capability):
         else:
             assert len(bridge.posts)==before+1 and bridge.results[-1]==0
             entry=QUEUE+0x90+12*(before%2)
-            assert unpack('<III',bridge.c.mem_read(entry,12))==(cmd,ts//2,0x1000)
+            assert unpack('<III',bridge.c.mem_read(entry,12))==(cmd,ts//2,bridge.expected_alias)
             bridge.put(QUEUE+0x24,0)  # model consumer
         c.mem_write(rx,reply)
         c.reg_write(UC_ARM_REG_R0,ok)
