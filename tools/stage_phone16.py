@@ -1,10 +1,13 @@
 """OASIS private emulator fixture. No credential export or device writes."""
 from pathlib import Path
-import shutil,hashlib,mmap
+import shutil,hashlib,mmap,sys
 from ce9_stage_probe import PyFatFS,fat32_inventory,verify_allocation
 base=Path(__file__).resolve().parents[2]/'Workspace/accel11-usb'
 src=base/'contiguous'
-folder=base/'return16'
+if sys.argv[1:] not in ([],['bounded17'],['word17']):
+    raise ValueError('expected bounded17, word17 or default return16')
+profile=sys.argv[1] if len(sys.argv)>1 else 'return16'
+folder=base/profile
 dest=folder/'phone.img'
 def digest(path):
     with path.open('rb') as f:
@@ -20,19 +23,34 @@ def check(path):
         return {p.casefold():hashlib.sha256(fs.readbytes(p)).hexdigest() for p in paths}
 if not __debug__:
     raise ValueError('Assertions required')
-assert not (folder/'phone.sha').exists() and shutil.disk_usage(folder).free>9*1024**3
+assert shutil.disk_usage(base).free>10*1024**3
+if profile!='return16':
+    folder.mkdir(exist_ok=False)
+assert not (folder/'phone.sha').exists()
 assert digest(src/'phone.img')=='a3628e5840215b24ce104cd932ded76ae2eda59ea7439144583db6eb10754a06'
 initial=check(src/'phone.img')
 dll=folder/'isolated-field-diagnostic-batch/i30usb.dll'
-assert digest(dll)=='8597494d498ff6da99d50bcd3c08b275678e88d3b9ff4634b61e2beb8acbca13'
+if profile!='return16':
+    dll=base.parent/'oasis-phone17/return16/isolated-field-diagnostic-batch/i30usb.dll'
+    assert digest(dll)=='21ce6902fc24fc4d57329c0f2193bd4fa97f6698ac3ce12375b85df589937b7e'
+else:
+    assert digest(dll)=='8597494d498ff6da99d50bcd3c08b275678e88d3b9ff4634b61e2beb8acbca13'
 target='/Application/NAVI/i30usb.dll'
 assert len(initial)==128 and target.casefold() in initial
+replacements={target:dll.read_bytes()}
+if profile=='word17':
+    nav=base.parent/'oasis-word17/planar/isolated-field-diagnostic-batch/i30nav.dll'
+    assert digest(nav)=='4af7b9cd3ad41b2f0878a8ac0f13834f89ea27d66cb078f72bce5fd98a057f18'
+    replacements['/Application/NAVI/i30nav.dll']=nav.read_bytes()
+if any(name.casefold() not in initial for name in replacements):
+    raise ValueError('missing fixture member')
 with dest.open('xb') as f,(src/'phone.img').open('rb') as a:
     shutil.copyfileobj(a,f)
 with PyFatFS(str(dest),offset=1048576,preserve_case=True) as fs:
-    fs.remove(target)
-    fs.writebytes(target,dll.read_bytes())
-initial[target.casefold()]=digest(dll)
+    for name,body in replacements.items():
+        fs.remove(name)
+        fs.writebytes(name,body)
+        initial[name.casefold()]=hashlib.sha256(body).hexdigest()
 assert check(dest)==initial
 print(len(initial),digest(dest))
 (folder/'phone.sha').write_text(digest(dest))
@@ -46,5 +64,8 @@ launcher=template.read_text(encoding='utf-8-sig').replace('/contiguous/','/retur
 assert launcher.count('/return16/')==4
 launcher=launcher.replace('@("$r/Repo/tools/sps15.py"','@("$r/Repo/tools/phone16.py","$r/Repo/tools/sps15.py"')
 assert launcher.count('tools/phone16.py')==1
+if profile!='return16':
+    launcher=launcher.replace('/return16/',f'/{profile}/').replace('tools/phone16.py','tools/phone17.py')
+    assert launcher.count('tools/phone17.py')==1
 with (folder/'phone16.ps1').open('x',encoding='utf-8-sig') as f:
     f.write(launcher)
