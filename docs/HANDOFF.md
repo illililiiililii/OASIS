@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## DSP 22 · [WinCE .061 통합 및 PC 전용 검증](research/gd13my-hardware-acceleration/dsp22.md)
+
+experiment/oasis-dsp 브랜치 전용. e878224의 고정 4장 경로로 가상폰, VID2 LCD, 후진·터치, 20회 재연결을 확인했다. 별도 실폰 4장 재전송은 최적화 전 빌드다. 일반 VID1은 계속 차단한다. 실기와 RC6 HOLD.
+
 ## OASIS 20 · 2026-12-16 · [실폰·USB·DSP 인계](research/gd13my-hardware-acceleration/oasis20.md)
 
 28d5c72, ca2f709, 3e7a69d. 삼성폰 직접 ARM에서 이전 링크 유지와 재개방 모두 종료 뒤 두 번째 OUT 10바이트 이후 버전 IN 없음. 30초 대기 대조는 accessory,adb 유지 후 첫 OUT 121. USB 모드 외부 전환 대조만 10/10. 단일 TLS 표시 복귀 10/10, STOP은 모두 해제 이전. tools/evidence20.py 및 result20.json 참조. 재시험 시 폰 reader 수명과 실제 전기적 재열거를 분리한다. 단순 파이프 초기화 반복 금지. OASIS_TRIAL_READY_POLL은 PC 실험 전용 기본 OFF. Terra 37fcceb는 CSR 합성, 다음 간접분기 이전까지. RC5 뷰어 20261216-001119 통합 홈 복원, 신규 OEM 아님. RC6 및 실기 설치 HOLD.

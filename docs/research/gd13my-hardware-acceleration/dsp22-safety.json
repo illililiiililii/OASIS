@@ -1,0 +1,117 @@
+[
+  {
+    "decoder": "dsp",
+    "inputs": [
+      "ec040361d48709d6c99639b99743c732a104ed644a06c0a820325a35de24a357",
+      "854f3a119369960543fc4c0edfd2ac7173c483edb6ea4299423a110e343c1967",
+      "fea5323b380e0025b894f245160f8c583a08bd56dad820d629cac161cf2d0774",
+      "c31d61a2d30929d31b3fc92c28829f7d3b6b6dde847e2123682729203e4c38be"
+    ],
+    "usb": "54a4f3a897022a7f6bbc8e8434a9755f8a040d932637308c0ae83b9bca547c39",
+    "host_ack_ms": [
+      1767.736,
+      1070.482,
+      1928.041,
+      917.974
+    ],
+    "guest_ack_ms": [
+      2200.164794921875,
+      985.504150390625,
+      1611.63330078125,
+      1069.061279296875
+    ],
+    "host_ack_median_after_first": 1070.482,
+    "guest_ack_median_after_first": 1069.061279296875,
+    "guest_decode_calls_and_ms": [
+      5,
+      684
+    ],
+    "guest_min_free_bytes": 108605440,
+    "guest_final_free_bytes": 115658752,
+    "guest_busy_and_elapsed_ms": [
+      11907,
+      11907
+    ],
+    "guest_present_samples_and_ms": [
+      4,
+      3071
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "access_unit_bytes": [
+      7162,
+      10682,
+      12896,
+      14861
+    ],
+    "matched_lcd": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "irq_reads_and_acks": [
+      10,
+      10
+    ],
+    "driver_payload": [
+      {
+        "size": 7162,
+        "consumed": 7162,
+        "packed": false,
+        "black": true,
+        "irq_ack": 18762865
+      },
+      {
+        "size": 10682,
+        "consumed": 10682,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18842505
+      },
+      {
+        "size": 12896,
+        "consumed": 12896,
+        "packed": true,
+        "black": false,
+        "irq_ack": 19001526
+      },
+      {
+        "size": 14861,
+        "consumed": 14861,
+        "packed": true,
+        "black": false,
+        "irq_ack": 19049716
+      }
+    ],
+    "guest_ddraw_copy_send_ms": [
+      27,
+      618
+    ],
+    "output_plane": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "driver_return_ok_unknown": [
+      1,
+      0
+    ],
+    "dsp_model_cycles": [
+      16951296,
+      7900160,
+      7998976,
+      7659008
+    ],
+    "reverse_to_focus_loss_ms": 127.99072265625,
+    "return_to_projection_ms": 1800.140380859375,
+    "queued_tap_to_ack_lcd_ms": 1384.124755859375,
+    "host_cpu_seconds": 7.59375,
+    "host_seconds": 7.9784564999863505,
+    "observed_ack_per_second": 0.376012578373415,
+    "host_max_sampled_rss": 372830208
+  }
+]

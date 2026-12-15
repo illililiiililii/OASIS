@@ -198,16 +198,20 @@ class Run(DspMixin, v.NativeIntegrationRun):
             evidence = dict(session=len(self.sessions)+1, sent=phone.sent, acks=phone.acks,
                             tls=phone.tls.ready, pictures=self.options.pictures, observations=observations,
                             **v.sample_free_pages(self))
+            dsp = options.decoder == 'dsp'
             if (not phone.tls.ready or phone.sent != phone.acks or phone.acks != 4 or
                     [t['h264_sha256'] for t in phone.timing] != source.hashes or
-                    len(self.options.pictures) != 4 or
-                    [r['decode_replies'] for r in observations] != [1,2,3,4]):
+                    len(self.options.pictures) != (4 if dsp else 0) or
+                    [r['decode_replies'] for r in observations] != ([1,2,3,4] if dsp else [0]*4)):
                 raise RuntimeError('incomplete replug')
-            for i, (pic, ack) in enumerate(zip(self.options.pictures, observations, strict=True)):
-                if (pic['consumed'] != pic['size'] or not pic['packed' if i else 'black'] or
-                        pic['irq_ack'] > ack['ticks'] or ack['rgb_matches_au'] != i+1 or
-                        (i and not ack['exact'])):
-                    raise RuntimeError('incorrect frame on replug')
+            for i, ack in enumerate(observations):
+                if ack['rgb_matches_au'] != i+1 or (i and not ack['exact']):
+                    raise RuntimeError('incorrect LCD on replug')
+                if dsp:
+                    pic = self.options.pictures[i]
+                    if (pic['consumed'] != pic['size'] or not pic['packed' if i else 'black']
+                            or pic['irq_ack'] > ack['ticks']):
+                        raise RuntimeError('incorrect frame on replug')
             self.sessions.append(evidence)
             (options.output/'cycles.json').write_text(json.dumps(self.sessions, indent=2))
             print('verified detach', len(self.sessions), flush=True)
@@ -306,9 +310,8 @@ def main():
     p.add_argument('--samsung-replay', choices=['1-1'],
                    help='PC only: authenticate a phone once, then replay four AUs over a virtual AA session')
     options = p.parse_args()
-    if options.repeat > 1 and (options.safety or options.samsung_replay or
-                                options.decoder != 'dsp' or not options.detach):
-        p.error('repeat requires generated DSP AUs with --detach and no safety scenario')
+    if options.repeat > 1 and (options.safety or options.samsung_replay or not options.detach):
+        p.error('repeat requires generated AUs with --detach and no safety scenario')
     if options.decoder != 'dsp' and (options.samsung_replay or options.safety):
         p.error('private replay and safety runs are DSP tests')
     if options.decoder == 'integer':
