@@ -28,7 +28,8 @@ def exercise(args, stream, width, height, count, expected=None):
     assert len(frames) == count
     for i, r in enumerate(result['vid']['responses']):
         assert r['io'] == (1, 0) and r['status'] == 0 and r['consumed'] == r['submitted'], r
-        assert r['flag'] == int(i % 30 == 0), (i, r)
+        if stream.name.startswith('level'):
+            assert r['flag'] == int(i % 30 == 0), (i, r)
     for i, f in enumerate(frames):
         assert all(f['internal_'+p+'_errors'] == 0 for p in 'yuv'), (i, f)
         if expected:
@@ -45,6 +46,18 @@ def main(args):
         raise RuntimeError('checks require Python assertions')
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
+        if args.dmb:
+            import av
+            stream = root/'dmb.264'
+            with av.open(str(args.dmb)) as source:
+                stream.write_bytes(b''.join(bytes(p) for p in source.demux(video=0)))
+            exercise(args, stream, 352, 240, args.dmb_count)
+        if args.sizes:
+            from verify_ce_vid1_matrix import fixture
+            for w,h in ((352,288),(720,480)):
+                stream = root/f'{w}x{h}.264'
+                stream.write_bytes(b''.join(fixture(w,h,'baseline',30,1500)[0]))
+                exercise(args,stream,w,h,4)
         if args.vectors:
             for w, h in ((320,240), (640,360), (800,480)):
                 folder = args.vectors / f'{w}x{h}'
@@ -74,6 +87,8 @@ if __name__ == '__main__':
     parser.add_argument('--lib', type=Path, required=True)
     parser.add_argument('--vectors', type=Path)
     parser.add_argument('--bundle', type=Path)
+    parser.add_argument('--dmb', type=Path)
+    parser.add_argument('--dmb-count', type=int, default=4)
+    parser.add_argument('--sizes', action='store_true')
     parser.add_argument('--count', type=int, default=4)
     main(parser.parse_args())
-

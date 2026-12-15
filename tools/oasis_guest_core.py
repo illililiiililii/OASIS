@@ -10,7 +10,6 @@ from gd13my_mmio import ReadOnlyHsMmc
 from dsp_boot17 import DIGEST
 from hashlib import sha256
 
-
 from oasis_stock_core import execute, BASE, SIZE
 
 
@@ -45,6 +44,12 @@ class Bench(WindowedRun):
         return super().read_mmio(cpu, offset, size, target)
 
     def write_mmio(self, cpu, offset, size, value, target):
+        if target[0] == 0x5d000000 and size == 4:
+            if offset == 0x10 and value & 2:
+                self.tlb = []
+            if offset == 0x54 and value == 1:
+                bank = target[2]
+                self.tlb.append((bank.read(0x58,4), bank.read(0x5c,4), bank.read(0x50,4)))
         if target[0] == 0x48094000 and size == 4:
             print('mail', hex(offset), hex(value), flush=True)
             if offset == 0x10 and value & 2:
@@ -93,6 +98,12 @@ class Bench(WindowedRun):
             raise ValueError('queue PA')
         if struct.unpack('<II',cpu.mem_read(pa+0x38,8)) != (pa,0x48094000):
             raise ValueError('queue descriptor')
+        expected = [(0x4809400e,0x48094040,0), (pa|13,pa|0x1c0,16)]
+        for i in range(4):
+            addr = BASE+(i<<20)
+            expected.append((addr|12,addr|64,(i+2)<<4))
+        if self.tlb[:6] != expected:
+            raise ValueError(('unverified boot TLB', self.tlb[:6]))
         self.options.pa = pa
         self.session = execute(self.options,cpu)
         next(self.session)
@@ -106,6 +117,7 @@ def main(args):
         machine = Bench(args.image.read_bytes(),card,IgnoreViewerMessages(), SimpleQueue(),
                         Event(),Event(),Path(tmp)/'boot',display_mode=2,auto_calibrate=True)
         machine.options = args
+        machine.tlb = []
         machine.irq_controller.sources[26] = machine
         machine.irq_controller._irq_checks = None
         machine.next_poll_units = 0
@@ -118,6 +130,9 @@ def main(args):
         print('ticks', machine.clock_ticks(), 'IRQ26', irq, 'reads', machine.received,
               'acks', machine.acknowledged)
         print([x for x in bytes(machine.uart.output).splitlines() if b'DSP' in x or b'TDMB' in x][-6:])
+        uart = bytes(machine.uart.output)
+        if uart.count(b'ProcessVersionRsp::DSP Version major:6 minor:2 point:61') != 2 or b'DSP Version FAILED' in uart:
+            raise RuntimeError('firmware version not confirmed by TDMB')
         if irq < 2 or machine.received != 2 or machine.acknowledged != 2:
             raise RuntimeError('guest did not acknowledge both mailbox replies')
 

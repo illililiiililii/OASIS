@@ -309,6 +309,9 @@ def execute(args, guest=None):
                     C.memset(C.addressof(pool)+0xe00000, 0, 0x100000)
                     C.memmove(C.addressof(pool)+0xe00000, packet, len(packet))
                     C.memset(C.addressof(pool)+0xf00000, 0xa5, 0x200000)
+                    if getattr(args, 'dmb_driver', None):
+                        args.dmb_driver.surface = memoryview(pool).cast('B')[0xf00000:0xf00000+args.width*args.height*2]
+                        args.dmb_driver.expected = packet
                     first = len(transfers)
                     yield len(packet)
                     out = C.string_at(C.addressof(pool)+0xf00000, args.width*args.height*2)
@@ -352,6 +355,11 @@ def execute(args, guest=None):
                                 f.write(planar)
                     frames[-1].update(y_errors=sum(a != b for a,b in zip(y, out[1::2])),
                                       uv_errors=sum(a != b for a,b in zip(uv, out[::2])))
+                    if (getattr(args, 'plane', None) and len(frames) > 1 and
+                            not frames[-1]['y_errors'] and not frames[-1]['uv_errors']):
+                        from oasis_scanout import capture
+                        path = args.dump.with_suffix('.%d.png' % len(frames)) if args.dump else None
+                        frames[-1]['lcd'] = capture(pool, args.width, args.height, args.plane, path)
                     if args.dump:
                         with args.dump.with_suffix('.%d.uyvy' % len(frames)).open('xb') as f:
                             f.write(out)
@@ -394,6 +402,7 @@ if __name__ == '__main__':
     parser.add_argument('--low', action='store_true')
     parser.add_argument('--explore', action='store_true')
     parser.add_argument('--frames', type=int, default=1)
+    parser.add_argument('--plane', type=int, choices=(1, 2))
     parser.add_argument('--dump', type=Path)
     parser.add_argument('--stream', type=Path)
     parser.add_argument('--width', type=int, default=800)

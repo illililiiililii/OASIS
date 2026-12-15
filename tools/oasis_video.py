@@ -34,12 +34,19 @@ def drive(args, transact, inputs):
     if result['init'] != (1, 0):
         return result
     result['responses'] = []
-    for size in inputs:
+    def decode(size):
         v.set(REQUEST+0x20, 0x83600000, 0, size, 0x83700000)
         ok = v.io(DECODE)
         result['responses'].append(dict(io=ok, status=v.word(REQUEST+4),
                                         consumed=v.word(REQUEST+0x38),
                                         flag=v.word(REQUEST+0x3c), submitted=size))
-        if ok != (1, 0) or v.word(REQUEST+4):
-            break
+        return result['responses'][-1]
+
+    if getattr(args, 'dmb_driver', None):
+        result['markers'] = args.dmb_driver(inputs, decode)
+    else:
+        for size in inputs:
+            reply = decode(size)
+            if reply['io'] != (1, 0) or reply['status']:
+                break
     return result
