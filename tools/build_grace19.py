@@ -1,0 +1,28 @@
+"""OASIS isolated ARM bench builds only. No phone or installed image."""
+from pathlib import Path
+import os
+import shutil
+import sys
+import tempfile
+import build_ce_usb as ce
+
+if __name__ == '__main__':
+    dest = Path(sys.argv[1]).resolve()
+    root = ce.ROOT
+    deps = root.parent / 'Workspace/work/renew-26-rear-nav-check/dependencies'
+    with tempfile.TemporaryDirectory() as tmp:
+        ce.ROOT = Path(tmp)
+        src = ce.ROOT / 'src/ce'
+        shutil.copytree(root / 'src/ce', src)
+        for name in ('ce_aa_projection.c', 'ce_aa_native_display.cpp'):
+            path = src / name
+            path.write_bytes(b'#define OASIS_GRACE19 1\n' + path.read_bytes())
+        sys.argv[1:] = ['--compiler', os.environ['GD13MY_HOME_CC'],
+                        '--rom-exports', os.environ['GD13MY_HOME_EXPORTS'],
+                        '--bearssl-source', str(deps / 'bearssl-0.6'),
+                        '--h264-source', str(deps / 'h264bsd'),
+                        '--night-sensor', '--audio-playback', '--audio-capture',
+                        '--aoa-manufacturer', 'Hyundai', '--runtime-acceleration',
+                        '--directdraw-output', '--neon-bgra-opt-in', '--video-worker',
+                        '--field-accel-detail', '--worker-exchange', '--video-batch-read', str(dest)]
+        ce.main()

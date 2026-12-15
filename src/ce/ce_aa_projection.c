@@ -98,6 +98,11 @@ typedef struct Projection {
 #endif
     CE_HANDLE window;
     CE_HANDLE video_stopped;
+#ifdef OASIS_GRACE19
+    CE_HANDLE local_exit;
+    int goodbye_sent;
+    uint32_t goodbye_start;
+#endif
     I30Video *decoder;
 #ifdef I30_RUNTIME_ACCELERATION
     enum I30Acceleration acceleration;
@@ -809,9 +814,40 @@ static int reset_pointer(Projection *video)
     return send_touch(video, I30_TOUCH_UP, video->x, video->y);
 }
 
+#ifdef OASIS_GRACE19
+static int local_exit_pending(Projection *video)
+{
+    return video->local_exit && WaitForSingleObject(video->local_exit,0) == 0;
+}
+
+static int send_local_exit(Projection *video)
+{
+    static const uint8_t request[] = {0, GOODBYE, 8, 1}; /* USER_SELECTION */
+#ifdef I30_VIDEO_WORKER
+    /* The request can race the end of poll_projection. Do not terminate
+       between a still-owned slot and its normal completion. */
+    if (video->worker.pending)
+        return 1;
+#endif
+    if (video->goodbye_sent)
+        return GetTickCount() - video->goodbye_start < 500U;
+    video->goodbye_start = GetTickCount();
+    if (!reset_pointer(video) ||
+        !video->wire->send(video->wire->context,0,0,request,sizeof(request)))
+        return 0;
+    video->goodbye_sent = 1;
+    FIELD_EVENT(video,"local_goodbye",1,0);
+    return 1;
+}
+#endif
+
 static int poll_touch(void *opaque)
 {
     Projection *video = opaque;
+#ifdef OASIS_GRACE19
+    if (local_exit_pending(video))
+        return send_local_exit(video);
+#endif
     if (!video->input_bound)
         return 1;
     if (video->state != STREAMING || video->granted_focus != PROJECTED)
@@ -1457,6 +1493,19 @@ static int poll_worker(Projection *video);
 static int poll_projection(void *context)
 {
     Projection *video = context;
+#ifdef OASIS_GRACE19
+    if (local_exit_pending(video)) {
+#ifdef I30_VIDEO_WORKER
+        if (video->worker.pending && !video->goodbye_sent) {
+            if (!poll_worker(video))
+                return 0;
+            if (video->worker.pending)
+                return 1;
+        }
+#endif
+        return send_local_exit(video);
+    }
+#endif
     /* Yield the overlay before a wave driver can block in reset or close. */
     if (!update_focus(video->wire, video, 1))
         return 0;
@@ -1647,6 +1696,10 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
                 Sleep(1);
         }
 #endif
+#ifdef OASIS_GRACE19
+        if (video->goodbye_sent)
+            return 1;
+#endif
         return paint_packet(wire, video, code, message, length);
     }
 #ifdef I30_UI_CONFIG_EXPERIMENT
@@ -1783,6 +1836,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #else
     (void)diag;
 #endif
+#ifdef OASIS_GRACE19
+    video.local_exit = CreateEventW(0,1,0,I30_AA_LOCAL_EXIT);
+    if (video.local_exit && GetLastError() == 183U) {
+        CloseHandle(video.local_exit);
+        video.local_exit = 0;
+    }
+#endif
     video.video_stopped = CreateEventW(0, 1, 0, I30_AA_VIDEO_STOPPED);
 #if I30_AA_DIAGNOSTICS
     OutputDebugStringW(L"I30_AA_DIAG event=projection_receive_loop_started\r\n");
@@ -1814,6 +1874,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (video.worker.pending)
             poll = poll_projection;
 #endif
+#ifdef OASIS_GRACE19
+        if (!poll && video.local_exit)
+            poll = poll_touch;
+#endif
         I30_STAGE_BEGIN(receive_tick, video.diag);
         int size = wire->receive(wire->context, &channel, &flags, &message, poll, &video);
         I30_STAGE_END(receive_tick, video.diag, receive_ms);
@@ -1826,6 +1890,15 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         code = ((unsigned)message[0] << 8) | message[1];
 #if I30_AA_DIAGNOSTICS
         report_projection_message(&video, channel, flags, code, (unsigned)size);
+#endif
+#ifdef OASIS_GRACE19
+        if (video.goodbye_sent && channel == 0 && !flags && code == 16 && size == 2) {
+            graceful = 1;
+            exit_reason = 12U;
+            break;
+        }
+        if (video.goodbye_sent && !(channel == 0 && !flags && code == GOODBYE))
+            continue; /* No new work or ACK after explicit session termination. */
 #endif
         if (channel == 0 && !flags) {
             if (code == GOODBYE) {
@@ -1920,6 +1993,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         touch_window(&video, I30_TOUCH_DISABLE, &result);
     }
     reset_video(&video);
+#ifdef OASIS_GRACE19
+    if (video.local_exit)
+        CloseHandle(video.local_exit);
+#endif
     if (video.video_stopped)
         CloseHandle(video.video_stopped);
 #ifdef I30_CE_WAVE_NATIVE

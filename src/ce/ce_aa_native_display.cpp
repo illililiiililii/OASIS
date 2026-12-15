@@ -121,6 +121,10 @@ struct Projection {
     CE_HANDLE map, cancel, worker, video, render_pending, heading, body;
     CE_HANDLE out_pending, out_progress;
     CE_HANDLE video_stopped;
+#ifdef OASIS_GRACE19
+    uint32_t exit_since;
+    bool draining;
+#endif
     uint32_t out_since, video_stopped_since, resume_since;
     volatile int32_t references, status, picture_ready, manual_stream;
     int32_t displayed, painted;
@@ -681,8 +685,40 @@ void close_projection(CE_HANDLE window, Projection *state)
         DestroyWindow(window);
 }
 
+#ifdef OASIS_GRACE19
+static void user_exit(CE_HANDLE window, Projection *state)
+{
+    if (!state->closing && state->worker && video_active(state) && i30_stock_display_safe()) {
+        CE_HANDLE event = CreateEventW(nullptr,1,0,I30_AA_LOCAL_EXIT);
+        bool sent = event && GetLastError() == CE_ERROR_ALREADY_EXISTS && SetEvent(event);
+        if (event)
+            CloseHandle(event);
+        if (sent) {
+            // The UI never waits for USB. Yield immediately, then bound the
+            // authenticated goodbye exchange with the existing UI timer.
+            state->closing = state->draining = true;
+            state->exit_since = GetTickCount();
+            reset_touch(state);
+            hide(window);
+            return;
+        }
+    }
+    close_projection(window,state);
+}
+#else
+#define user_exit close_projection
+#endif
+
 void refresh(CE_HANDLE window, Projection *state)
 {
+#ifdef OASIS_GRACE19
+    if (state->draining) {
+        if (GetTickCount() - state->exit_since < 600 && IsWindow(state->map) &&
+            i30_stock_display_safe() && WaitForSingleObject(state->worker,0) == 258U)
+            return;
+        state->draining = false;
+    }
+#endif
     if (state->closing || !IsWindow(state->map)) {
         close_projection(window, state);
         return;
@@ -833,7 +869,7 @@ void handle_touch(CE_HANDLE window, Projection *state, uint32_t message, int32_t
             return;
         if (button == Button::Cancel) {
             manual_hold = true;
-            close_projection(window, state);
+            user_exit(window, state);
             return;
         }
         switch (button) {
@@ -906,7 +942,7 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
         }
         if (message == wm_close || (message == wm_keydown && param == 27)) {
             manual_hold = true;
-            close_projection(window, state);
+            user_exit(window, state);
             return 0;
         }
         if (message == wm_destroy) {
@@ -995,7 +1031,7 @@ extern "C" int I30ToggleProjection(CE_HANDLE menu)
             return 1;
         }
         manual_hold = true;
-        close_projection(existing, state);
+        user_exit(existing, state);
         return 1;
     }
     WindowClass klass = {0, window_proc, 0, 0, module, nullptr, nullptr, GetStockObject(black_brush),

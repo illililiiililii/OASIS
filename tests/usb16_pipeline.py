@@ -78,13 +78,58 @@ class Checked(Observed):
         super().dispatch_secure(channel, flags, msg)
 
 
-def replay(dll, frames, cert, key, peer, short, damage):
+class LocalExit(Checked):
+    """The user closes the UI at the last ACK instead of a phone-side disconnect."""
+    requested = False
+    local_open = False
+    replies = 0
+    silent_exit = False
+
+    def CreateEventW(self, attrs, manual, initial, name, *_):
+        if name and self.text(name) == 'I30AA.GD13MY.061.USB.LocalExit':
+            assert manual and not initial and not self.local_open
+            self.event_error = 0
+            self.local_open = True
+            self.requested = False
+            return 0x1919
+        return super().CreateEventW(attrs, manual, initial, name)
+
+    def WaitForSingleObject(self, handle, ms, *_):
+        if handle == 0x1919:
+            assert self.local_open and not ms
+            return 0 if self.requested else 258
+        return super().WaitForSingleObject(handle, ms)
+
+    def CloseHandle(self, handle, *_):
+        if handle == 0x1919:
+            assert self.local_open
+            self.local_open = False
+            return 1
+        return super().CloseHandle(handle)
+
+    def end_video(self):
+        assert self.local_open and self.video_acks == len(self.frames)
+        self.requested = True
+
+    def dispatch_secure(self, channel, flags, msg):
+        if not channel and msg[:2] == b'\x00\x0f':
+            assert self.requested and msg == b'\x00\x0f\x08\x01'
+            self.replies += 1
+            if self.silent_exit:
+                self.ms += 501
+                self.service_frame(b'\x00\x0b\x08\x7b')
+                return
+        super().dispatch_secure(channel, flags, msg)
+
+
+def replay(dll, frames, cert, key, peer, short, damage, local=None):
     pem = cert.read_bytes()
     pin = sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
     files = {'i30-aare-ca.pem':pem, 'i30-aare-client.pem':pem,
              'i30-aare-client-key.pem':key.read_bytes(), 'i30-aare-peer-sha256.txt':pin+b'\r\n',
              'i30-aa-accel.opt':b'S'}
-    guest = Checked(dll, files, peer, frames, False, False)
+    guest = (LocalExit if local else Checked)(dll, files, peer, frames, False, False)
+    guest.silent_exit = local == "timeout"
     guest.exchange = json.loads(dll.with_name('abi.json').read_bytes())[dll.name].get('worker_exchange', False)
     guest.incoming = None
     if guest.exchange:
@@ -113,6 +158,12 @@ def replay(dll, frames, cert, key, peer, short, damage):
                 assert guest.signaled == ['Switch','Version','AuthFailed','Ready']
                 assert 'i30 CE TLS ClientHello sent.' in guest.debug
     n = len(frames)
+    if local:
+        assert not guest.local_open and guest.requested and guest.replies == 1
+        assert guest.closed_gracefully == (local == 'reply')
+        assert guest.video_acks == guest.finished == guest.projected == n and guest.exited
+        assert not guest.live and not guest.worker and all(h[2] for h in guest.handles.values())
+        guest.silent_exit = False
     if damage:
         assert guest.incoming is None and guest.authenticated and not guest.closed_gracefully and guest.input_bound
         assert guest.sent == [0,1,2] and guest.projected == guest.finished == guest.video_acks == 2
@@ -120,6 +171,7 @@ def replay(dll, frames, cert, key, peer, short, damage):
         assert guest.control_order == [(0,0),(1,1)]
         assert guest.capture_queries == 1 and not guest.playback_queries
         assert not guest.worker and not any(guest.stack)
+    if damage or local:
         # Only clear host counters and the already-exited simulated thread.
         # Preserve ARM heap arena, DLL, globals, open process events and clock.
         guest.reconnect(peer)
@@ -137,6 +189,8 @@ def replay(dll, frames, cert, key, peer, short, damage):
         guest.short_reads = guest.capture_queries = 0
         assert guest.attach()['accepted']
         assert not (guest.allocations or guest.pipes or guest.transfers)
+    if local:
+        assert guest.replies == 2 and not guest.local_open and guest.requested
     assert guest.incoming is None and guest.authenticated and guest.closed_gracefully and guest.input_bound
     assert guest.video_acks == guest.finished == guest.projected == len(guest.queued) == n
     assert guest.exited and not guest.live and all(h[2] for h in guest.handles.values())
@@ -148,7 +202,7 @@ def replay(dll, frames, cert, key, peer, short, damage):
     ptrs = [a for a,_,_ in guest.queued]
     if guest.exchange:
         assert all(a != b for a,b in zip(ptrs,ptrs[1:]))
-    return dict(reattached_after_damage=damage, sha256=sha256(dll.read_bytes()).hexdigest(), exchange=guest.exchange,
+    return dict(local=local, reattached_after_damage=damage, sha256=sha256(dll.read_bytes()).hexdigest(), exchange=guest.exchange,
                 channels=[c.id for c in guest.services.channels], peak=guest.peak_bytes,
                 frames=n, touches=len(guest.touch_reports), pixels=guest.pixels.hexdigest(),
                 reads=dict(guest.video_reads), short=guest.short_reads,
@@ -163,7 +217,9 @@ if __name__ == '__main__':
     p.add_argument('openssl', type=Path)
     p.add_argument('dll', type=Path, nargs='+')
     p.add_argument('--short', action='store_true')
-    p.add_argument('--damage', action='store_true')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--damage', action='store_true')
+    mode.add_argument('--local', choices=['reply', 'timeout'])
     args = p.parse_args()
     ce.FORMAT = args.rom
     sample = predictive()[:6]
@@ -171,7 +227,7 @@ if __name__ == '__main__':
     with test_identity(args.openssl) as identity:
         hashes=set()
         for path in args.dll:
-            row = replay(path,sample,*identity,args.short,args.damage)
+            row = replay(path,sample,*identity,args.short,args.damage,args.local)
             print(json.dumps(row),flush=True)
             hashes.add(row['pixels'])
         assert len(hashes) == 1
