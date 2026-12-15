@@ -44,3 +44,11 @@ guard16 i30usb.dll SHA-256 2d42595fdcf8d1234ae27744561760249aa25d671d9a26703a097
 - return16 시험 DLL SHA-256 8597494d498ff6da99d50bcd3c08b275678e88d3b9ff4634b61e2beb8acbca13. 17e8d44의 tools/build_ff10.py return16 임시 소스 복사 직후 ce_aa_field_diag.h와 experiments/ce_dsp_video.c 두 파일만 01c74b2 CRLF로 재현해 같은 해시를 확인했다. 보호 코드 반영 뒤 동일 모드 재빌드는 dc1ad37fc6134049d3d36f18b1dffa7e4791bab9b06322779800739df91f743d이며 실폰 결과를 이 파일에 귀속하지 않는다. 두 빌드 모두 DSP 선택을 끈 정수 FF10 시험이다.
 - [격리 배치](../../../tools/stage_phone16.py) 이미지 6825fd048dc762d39f55f50d3c5dd37ddb2dbe02fcb4ca8fac8d923bd1f749c6. 파일 128개 중 DLL만 교체, 양쪽 FAT와 할당 재검사. OEM 설치나 RC6가 아니다. AA 실험 종료 뒤 RC5 OEM 설치 사본으로 돌아갔다.
 - 장시간 일상 사용, 다시 후진하는 경쟁 조건, 실제 카메라·A2DP·HFP·자동 재열거는 미확인이다. 후진 P0 및 독립 복구 HOLD 유지. Terra 8638a65의 OS·영상 풀과 화면 주소 재대조는 DMA 완료나 주소 변환을 증명하지 않는다.
+
+## 재승인 유효 기간의 ARM 대조
+
+312b3e8의 I30_RETURN15_TRIAL은 재승인 이후 오랫동안 다른 FOCUS가 없으면 무관한 STOP과 START에도 과거 요청을 재사용할 수 있었다. 새 tests/ce_audio_preemption.c를 이 소스에 연결한 ARM 시험에서 5초 만료 조건의 예상 승인 횟수가 달라 반환 107을 확인했다. 두 실폰 사건에서 재승인→START 관측 간격은 게스트 카운터로 약 3881ms와 112ms다. GetTickCount와 이 관측 시계의 동일성은 전제하지 않는다.
+
+격리된 시험 모드에서만 재승인 시각 기준 5000ms 미만으로 제한했다. STOP은 기한을 연장하지 않는다. 표시권 상실이 관측되면 과거 권리를 폐기하고 START 시 다시 소유자를 확인한다. 이는 규격 값이 아니며 창 내에 들어오는 정상 STOP과 뒤늦은 STOP을 식별할 고유 번호도 없다. 4999ms 허용, 5000ms에서 STOP 또는 START 거부, 관측한 중간 표시권 상실, 32비트 tick 경계, 명시적 NATIVE 및 중복 STOP을 포함한 10가지 시나리오를 시험했다.
+
+python -B -m unittest discover -s tests -p test_ce_audio_preemption.py 15건 통과. TRACE16 포함 ARM 별도 통과. ARM 시험 링크에서 libc memset 오브젝트의 wchar_t 4/2바이트 경고가 있었다. memset에는 바이트 배열만 전달한다. 별도 Workspace/oasis-bounded16에 재컴파일한 return16 i30usb.dll SHA-256 9cb80988dcd71eb29225d48db6f217c62342797e2e2493de36a1cace123d66b2. 이 빌드는 실폰 재검증 전이다. 기존 개인 이미지의 해시 고정은 유지했다.

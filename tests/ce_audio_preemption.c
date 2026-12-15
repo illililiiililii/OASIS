@@ -203,7 +203,8 @@ static int exercise15(void)
     uint8_t start[] = {0x80, START & 255U, 8, 11, 16, 0};
     uint8_t stop[] = {0x80, STOP & 255U};
     uint8_t native[] = {0x80, FOCUS & 255U, 16, NATIVE};
-    for (unsigned scenario=0; scenario<5; ++scenario) {
+    for (unsigned scenario=0; scenario<10; ++scenario) {
+        now = 0xffffff00U; /* Cross the tick wrap even in the accepted cases. */
         Projection v = {.wire=&wire, .window=(CE_HANDLE)1, .state=STREAMING,
             .requested_focus=PROJECTED, .granted_focus=PROJECTED};
         if (scenario != 1) {
@@ -212,16 +213,29 @@ static int exercise15(void)
             v.window=(CE_HANDLE)1;
             if (!update_focus(&wire,&v,1) || v.granted_focus!=PROJECTED) return 102;
         }
+        now += scenario==5 ? 5000U : 3777U;
         unsigned before=grants;
         if (!media(&wire,&v,STOP,stop,sizeof(stop)) || v.requested_focus ||
             v.granted_focus!=NATIVE || grants!=before) return 103;
+        if (scenario==6) now += 1223U; /* Expire just before START. */
+        else if (scenario==7) now += 1222U; /* Still valid at 4999 ms. */
+        else now += 104U;
+        if (scenario==8 || scenario==9) {
+            if (scenario==8) v.window=(CE_HANDLE)2;
+            else now += 5000U;
+            if (!update_focus(&wire,&v,1)) return 109;
+            v.window=(CE_HANDLE)1;
+#ifdef I30_RETURN15_TRIAL
+            if (scenario==9 && v.return15!=R15_NONE) return 110;
+#endif
+        }
         if (scenario==2) v.window=(CE_HANDLE)2;
         if (scenario==3 && !media(&wire,&v,FOCUS,native,sizeof(native))) return 104;
         if (scenario==4 && !media(&wire,&v,STOP,stop,sizeof(stop))) return 105;
         if (!media(&wire,&v,START,start,sizeof(start))) return 106;
         int restore=0;
 #ifdef I30_RETURN15_TRIAL
-        restore=scenario==0;
+        restore=scenario==0 || scenario==7;
 #endif
         if ((v.granted_focus==PROJECTED)!=restore || grants!=before+restore) return 107;
         if (!update_focus(&wire,&v,1) || grants!=before+restore) return 108;
