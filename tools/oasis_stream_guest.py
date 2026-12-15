@@ -150,6 +150,24 @@ def validate(args, info, uart):
         raise ValueError('unaccounted decoder output')
 
 
+def validate_sessions(args, info, uart):
+    sessions = info['sessions']
+    if (info['stop'] == 'guest_error' or info['truncated'] or len(sessions) != args.repeat
+            or sum(len(s['transactions']) for s in sessions) != info['transactions']
+            or sum(s['retired'] for s in sessions) != info['retired']):
+        raise RuntimeError('incomplete reconnect run')
+    for session in sessions:
+        serial = uart[session['uart_start']:session['uart_end']]
+        tags = [t[0] for t in session['transactions']]
+        video = [tag for tag in tags if tag in (0x802, 0x803)]
+        expected = [0x802]+[0x803]*len(session['pictures']) if args.decoder == 'dsp' else []
+        if (video != expected or len(tags) != session['acknowledged']
+                or session['uart_acks'] != args.count or not session['menu_restored']):
+            raise ValueError(f"transaction or wire ACK mismatch in session {session['session']}")
+        validate(args, session, serial)
+        session['verified'] = True
+
+
 class Reverse:
     """Inject a virtual MICOM packet before the first QDMA row of one AU.
 
@@ -255,6 +273,27 @@ class Run(DspMixin, v.NativeIntegrationRun):
         super().poll_devices(cpu)
         if self.reverse:
             self.reverse.poll()
+        if self.menu_offset is not None:
+            if self.clock_ticks() > self.menu_limit:
+                raise RuntimeError('navigation menu not restored after detach')
+            if v.NAVIGATION_MENU_ACK not in self.uart.output[self.menu_offset:]:
+                return
+            if self.next_launch is None:
+                self.next_launch = monotonic()+2
+                return
+            if monotonic() < self.next_launch:
+                return
+            self.menu_offset = self.next_launch = None
+            self.finish_session()
+            if len(self.sessions) == self.config.repeat:
+                self.closing.set()
+                cpu.emu_stop()
+                return
+            self.replace_phone(attach=False)
+            self.start_session()
+            self.finish_tick = self.detached_at = None
+            self.tap(*self.native_menu_touch)
+            return
         if self.phone_port.acks < self.config.count:
             return
         tick = self.clock_ticks()
@@ -271,13 +310,24 @@ class Run(DspMixin, v.NativeIntegrationRun):
             return
         if not self.detach_finished() and tick < self.release_limit:
             return
+        if self.config.repeat > 1:
+            if not self.detach_finished():
+                raise RuntimeError('display, listener or projection still active')
+            self.menu_offset = len(self.uart.output)
+            self.menu_limit = tick+60*32768
+            self.micom.reply(v.NAVIGATION_MENU_PACKET)
+            return
         self.closing.set()
         cpu.emu_stop()
 
     def run_window(self, seconds):
         args = self.config
         self.finish_tick = self.detached_at = None
-        self.expect_manual_return = False
+        self.expect_manual_return = args.repeat > 1
+        self.menu_offset = self.next_launch = None
+        self.sessions = []
+        if args.repeat > 1:
+            self.uart.trace_limit = max(self.uart.trace_limit, args.repeat*(65536+args.count*64))
         phone = self.phone_port
         phone.encoder, phone.frames = args.source, args.count
         observations = []
@@ -308,15 +358,8 @@ class Run(DspMixin, v.NativeIntegrationRun):
         if self.reverse:
             self.options.dma_probe = self.reverse.dma
         result = {}
-        try:
-            result = super().run_window(seconds)
-        finally:
-            phone.video_ack = original
-            if self.reverse:
-                self.reverse.clear()
-            self.close_dsp()
-            uart = bytes(self.uart.output)
-            (args.output/'guest.uart').write_bytes(uart)
+
+        def capture(uart):
             info = dict(decoder=args.decoder, gop=args.gop, drop_fence=args.drop_fence,
                         stream_sha256=sha(b''.join(args.source.units)), observations=observations,
                         released=self.detached_at is not None and self.detach_finished(),
@@ -337,13 +380,72 @@ class Run(DspMixin, v.NativeIntegrationRun):
                     rss_change_bytes=last['host_rss']-first['host_rss'])
             if self.reverse:
                 info['reverse'] = dict(state=self.reverse.state, events=self.reverse.events)
+            return info
+
+        # One firmware boot spans every connection. Preserve the guest ring,
+        # sequence and release state. Only the .802 command can reset sequence.
+        def counters():
+            return dict(uart=len(self.uart.output), transactions=len(self.options.transactions),
+                        irq26=self.irq_counts.get(26, 0), acknowledged=self.acknowledged,
+                        received=self.received, retired=self.options.surface.retired)
+
+        def finish_session():
+            end = counters()
+            part = bytes(self.uart.output[baseline['uart']:end['uart']])
+            item = capture(part)
+            item.update(session=len(self.sessions)+1, uart_start=baseline['uart'],
+                        uart_end=end['uart'], menu_restored=True,
+                        transactions=self.options.transactions[baseline['transactions']:end['transactions']])
+            for name in ('irq26', 'acknowledged', 'received', 'retired'):
+                item[name] = end[name]-baseline[name]
+            self.sessions.append(item)
+            proof = self.options.surface
+            if (proof.active or proof.pending or proof.published is not None or self.pending
+                    or self.reply is not None or self.uart.truncated_bytes):
+                raise RuntimeError('outstanding DSP transfer or truncated UART after teardown')
+            print('menu restored', item['session'], item['retired'], flush=True)
+
+        def start_session():
+            nonlocal phone, original, observations, baseline
+            phone.video_ack = original
+            phone = self.phone_port
+            phone.encoder, phone.frames = args.source, args.count
+            original = phone.video_ack
+            phone.video_ack = ack
+            observations = []
+            self.options.pictures = []
+            baseline = counters()
+
+        if args.repeat > 1:
+            baseline = counters()
+            self.finish_session, self.start_session = finish_session, start_session
+        try:
+            result = super().run_window(seconds)
+        finally:
+            phone.video_ack = original
+            if self.reverse:
+                self.reverse.clear()
+            self.close_dsp()
+            uart = bytes(self.uart.output)
+            (args.output/'guest.uart').write_bytes(uart)
+            if args.repeat == 1:
+                info = capture(uart)
+            else:
+                info = dict(verified=False, repeat=args.repeat, sessions=self.sessions,
+                            stop=result.get('stop'), truncated=self.uart.truncated_bytes,
+                            transactions=len(self.options.transactions), retired=self.options.surface.retired)
+                if len(self.sessions) < args.repeat:
+                    info['incomplete'] = capture(uart[baseline['uart']:])
             report = args.output/'stream.json'
             report.write_text(json.dumps(info, indent=2), encoding='utf8')
             with DISK.open('rb') as disk, TemporaryDirectory(dir=args.output) as tmp:
                 field = v.read_field_log(disk, self.card, Path(tmp))
                 (args.output/'field-diagnostics.log').write_bytes(field)
         try:
-            validate(args, info, uart)
+            if args.repeat == 1:
+                validate(args, info, uart)
+            else:
+                validate_sessions(args, info, uart)
             info['verified'] = True
         finally:
             report.write_text(json.dumps(info, indent=2), encoding='utf8')
@@ -390,15 +492,19 @@ def main():
     p.add_argument('--check', action='store_true', help='audit inputs without running CE')
     p.add_argument('--reverse-at', type=int, default=0,
                    help='queue virtual reverse at first QDMA of AU N, then verify camera and restoration')
+    p.add_argument('--repeat', type=int, default=1,
+                   help='number of full virtual AA sessions in one boot, each ending with detach')
     args = p.parse_args()
+    if args.repeat < 1 or args.repeat > 1 and (args.reverse_at or args.drop_fence):
+        p.error('repeat needs a positive count and a clean detach between sessions')
     if args.reverse_at and (args.decoder != 'dsp' or args.drop_fence or not 3 <= args.reverse_at < args.count):
         p.error('reverse requires DSP, no dropped fence and 3 <= N < count')
     if not 2 <= args.count <= 108000 or not 2 <= args.gop <= 300:
         p.error('count 2..108000 and gop 2..300 required')
     if args.drop_fence and (args.decoder != 'dsp' or not 1 <= args.drop_fence <= args.count):
         p.error('drop requires DSP with at least one subsequent AU')
-    args.seconds = args.seconds or 1850+30*args.count
-    args.ticks = args.ticks or (1800+10*args.count)*32768
+    args.seconds = args.seconds or args.repeat*(1850+30*args.count)
+    args.ticks = args.ticks or args.repeat*(1800+10*args.count)*32768
     args.stream23 = True
     if not __debug__ or min(shutil.disk_usage(d).free for d in (WORK, args.output.absolute().anchor)) < 10*2**30:
         raise RuntimeError('require assertions and space for temporary images')

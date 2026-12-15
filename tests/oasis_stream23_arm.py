@@ -24,8 +24,14 @@ class Machine(Replay):
 
     def CreateFileW(self, name, *args):
         if self.text(name) == r'\DiskA\Application\NAVI\VID23.PC':
-            assert not self.claim_open
+            assert not self.claim_open or self.mode == "other-owner"
             return -1 if self.mode == 'absent' else MARKER
+        if self.mode == 'dmb-busy' and self.text(name) == 'VID1:':
+            # Model the driver refusing a second client. This does not
+            # assert that the actual DMB application honors our event.
+            assert self.claim_open and self.device_open
+            self.open_attempts += 1
+            return -1
         return super().CreateFileW(name, *args)
 
     def ReadFile(self, h, buf, n, count, *_):
@@ -230,11 +236,13 @@ def verify(build):
     codec = decoder()
     refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in p]
     surfaces = [bytes([i+1, 42])*384000 for i in range(len(p))]
-    cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('split', 8), ('nonblack', 8),
+    cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('other-owner', 0), ('dmb-busy', 0), ('no-device', 0), ('split', 8), ('nonblack', 8),
              ('fault-first', 0), ('bad-retry', 0), ('double-fill', 0), ('real-black', 8),
              ('flag', 1), ('incomplete', 1)] + [(str(i), 7 if i == 5 else 1) for i in range(8)]
     for mode, end in cases:
         q = Machine(build, mode)
+        q.claim_open = mode == 'other-owner'
+        q.device_open = mode == 'dmb-busy'
         q.gop, q.reject, q.packets = gop, end+1, p
         if mode == 'fault-first':
             q.reject = 0
@@ -265,6 +273,11 @@ def verify(build):
             assert q.decodes == q.reject+1 and q.claim_open and q.device_open
         elif mode == 'double-fill':
             assert q.decodes == 2 and q.commands()[-3:] == [CLEANUP, FREE, FREE]
+        elif mode in ('other-owner', 'dmb-busy', 'no-device'):
+            assert not q.commands() and not q.buffers
+            assert q.open_attempts == int(mode != 'other-owner')
+            assert q.claim_open == (mode == 'other-owner')
+            assert q.device_open == (mode == 'dmb-busy')
         elif end == 0:
             assert not q.commands() and not q.claim_open
         elif end < len(p):
