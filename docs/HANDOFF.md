@@ -2,6 +2,8 @@
 
 ## OASIS 19 · 2026-12-15 · 1df97f7 이후
 
+19c 실폰과 FF10 저장 공간 비교까지 완료. [실폰 대조](research/gd13my-hardware-acceleration/oasis19.md) 끝부분 참조. 336bb96은 사용자 종료 뒤 다음 리스너 전까지 중복 open 0건, 같은 케이블 재실행은 기존 AOA에서 native 121로 실패했다. 폰의 USB 기능을 바꾼 대조에서만 회복했다. 다음 시험은 폰 쪽 accessory reader 상태 또는 독립된 실제 포트 연결 해제를 관측할 수 있을 때 진행한다. 동일 파이프 초기화만 반복하지 않는다. fbe759d의 소형 버퍼는 사설 ARM 실험 전용이며 OOM도 분리 검증했다. 19c 폰 시험과 섞지 않는다. 실기 HOLD 유지.
+
 [실험과 재현](research/gd13my-hardware-acceleration/oasis19.md) · [상태표](research/gd13my-hardware-acceleration/checklist.md). 23d80da까지 실험용 소스와 19a 실폰·가상폰 자료를 분리했다. Terra a2b91b9에서 분기 지연 5슬롯까지 제한 실행, 실제 DSP 부팅 미확인. 실폰 AA 창 중복 발생, 후진 해제 뒤 늦은 STOP/START와 실제 화면 변화, 메뉴 재연결 시 1.7 이후 TLS 무응답을 확인했다. 19b 종료 응답 후 추가 USB 콜백을 확인했다. 19c 사설 실험은 tools/build_phone17.py grace19c, tools/stage_phone16.py grace19c이며 기존 파일이 있으면 재생성하지 않는다. PC USB 감시기 변경은 게스트에 주입하지 않는다. RC6 제작 금지, 실기 HOLD, 컨트롤러 추가 작업 중단. Terra의 자료는 연구 브랜치에서만 참조한다.
 
 ## 2026-12-15 · OASIS 18 · 통합 홈 Bluetooth 부분 완료

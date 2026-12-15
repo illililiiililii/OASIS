@@ -1,0 +1,143 @@
+{
+  "listeners": [
+    {
+      "events": [
+        [
+          540540,
+          "usb_accessory_open",
+          0,
+          0
+        ],
+        "TLS ClientHello sent",
+        "authenticated service discovery completed",
+        "FF10: first 800x480",
+        "FF10: DD accepted I420",
+        "OASIS17 DOWN sent",
+        "OASIS17 UP sent",
+        "OASIS16 STOP other",
+        "FF10: first 800x480",
+        "FF10: DD accepted I420",
+        "OASIS17 DOWN sent",
+        "OASIS17 UP sent",
+        "OASIS17 DOWN sent",
+        "OASIS17 UP sent",
+        "OASIS17 DOWN sent",
+        "OASIS17 UP sent",
+        "OASIS16 STOP other",
+        [
+          575082,
+          "local_goodbye",
+          1,
+          0
+        ],
+        [
+          575093,
+          "projection_exit",
+          12,
+          1
+        ],
+        [
+          575103,
+          "usb_auth_end",
+          0,
+          2
+        ],
+        [
+          575104,
+          "usb_accessory_end",
+          1,
+          2
+        ],
+        [
+          575115,
+          "usb_accessory_open",
+          1,
+          0
+        ],
+        [
+          575126,
+          "usb_gate_cancelled",
+          2,
+          0
+        ],
+        [
+          575127,
+          "usb_accessory_end",
+          0,
+          0
+        ]
+      ],
+      "opens_after_confirmed_exit": 1
+    },
+    {
+      "events": [
+        [
+          577445,
+          "usb_accessory_open",
+          0,
+          0
+        ],
+        [
+          577458,
+          "usb_accessory_end",
+          0,
+          0
+        ],
+        [
+          577468,
+          "usb_accessory_open",
+          1,
+          0
+        ],
+        [
+          577481,
+          "usb_accessory_end",
+          0,
+          0
+        ],
+        [
+          579761,
+          "usb_accessory_open",
+          0,
+          0
+        ],
+        [
+          579774,
+          "usb_accessory_end",
+          0,
+          0
+        ],
+        [
+          579784,
+          "usb_accessory_open",
+          1,
+          0
+        ],
+        [
+          579796,
+          "usb_accessory_end",
+          0,
+          0
+        ]
+      ],
+      "opens_after_confirmed_exit": null
+    }
+  ],
+  "host": [
+    "mtp",
+    "detach",
+    "aoa",
+    "version_out",
+    "version_in",
+    "version_out",
+    "aoa",
+    "aoa",
+    "out_timeout_121",
+    "aoa",
+    "out_timeout_121"
+  ],
+  "sha256_serial_usb": [
+    "1cb8c57c11ef5552259136466337013b14cd5ae1ea730f1394fe5ab3569f1c23",
+    "2ea9eb713f065b55e7d8ed2ac84900259acc32d867ee6cca6ace690946de7692"
+  ]
+}
