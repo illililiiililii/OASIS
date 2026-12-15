@@ -20,3 +20,10 @@ Repo에서 . ../Ops/Enter-GD13MY.ps1 실행 후 & $env:GD13MY_PYTHON -B -W ignor
 [PC 계측기](../../../tools/home14_observe.py)를 기존 격리 뷰어의 Python 실행 파일과 view_gd13my.WindowedRun을 import하는 어댑터 경로 사이에 넣을 수 있다. 실행 중인 게스트에는 부착하지 않는다. 새 출력 이름에서 .home14.jsonl을 생성하고 2048행에서 중단한다. 매핑·장치·대역·유효성·창·송수신과 시각만 기록한다. 제목·주파수·창 주소는 남기지 않는다. 반복되는 일부 관찰은 생략한다. 분기 주소와 두 명령 비교는 파일 인증이 아니다. 이 래퍼 자체의 전체 WinCE 부팅은 미확인이다.
 
 다음 대조는 같은 격리 이미지에서 최초 홈과 FM 선택 후 홈의 device → valid → publish → queued → received → accepted와 실제 홈 LCD를 비교한다. 매핑이 생겼는데 device가 없으면 발신 루프·라이브러리 조회를 분리 점검한다. 0 값의 정상 전달과 메시지 미도착은 구별한다. FAT 지연, 실제 전원 상태, 오디오 출력과의 인과관계는 미확인이다.
+
+## RC5 OEM 설치본 가상 부팅 대조
+
+[31행 관찰 기록](home14-trace.jsonl). Workspace/accel7/dispatch-view.ps1의 로컬 복사본 Workspace/accel10/av13/view14.ps1에서 Python 어댑터 앞에 tools/home14_observe.py를 넣었다. -Version 27 -OemInstalled는 이 스크립트에서 Workspace/rc5/candidate.img와 RC5 순정 설치 기록을 확인한다. 새 OEM 설치 시험은 아니다. 단일 WinCE 뷰어 20261215-090233에서 순정 경고 확인 후 지도의 집 아이콘을 눌렀다.
+
+- 첫 홈에서 owner 참, device_id 0xffffffff, matched 참, publish(0,0), queued 참, received와 accepted(0,0). LCD에 AV 상태 미확인. 발신과 수신 양쪽에서 빈 상태가 일치했다. 장치 ID가 왜 초기 미확정인지는 미해결이다.
+- 전체 메뉴 → 뷰어의 가상 라디오 → 순정 FM1 → CLOCK(F9) → 지도에서 홈. device_id 129, band 129, valid 참, matched 참, publish(129,0), queued 참, received와 accepted(129,0). 최종 LCD에 FM1 94.5 MHz와 지도, 홈 메뉴 표시. 전환 경로에 지도 홈 터치가 포함되므로 CLOCK 단독 복귀 성공으로 집계하지 않는다. 실제 방송·음향 미검증.

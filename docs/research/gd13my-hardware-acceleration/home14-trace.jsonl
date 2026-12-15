@@ -1,0 +1,31 @@
+{"event": "attached", "ticks": 0, "host": 133257.2268234}
+{"event": "owner", "ok": false, "ticks": 8993246, "host": 133481.5336655}
+{"event": "map_handle", "ok": true, "ticks": 21357560, "host": 133869.9712005}
+{"event": "existing", "ok": true, "ticks": 21357563, "host": 133869.9723792}
+{"event": "view", "ok": true, "ticks": 21357579, "host": 133869.9741467}
+{"event": "listener", "ok": true, "ticks": 21357591, "host": 133869.9755945}
+{"event": "requested", "ok": true, "ticks": 21357606, "host": 133869.9772259}
+{"event": "owner", "ok": true, "ticks": 21357828, "host": 133869.9887349}
+{"event": "device", "device_id": 4294967295, "ticks": 21358627, "host": 133870.0224547}
+{"event": "panel", "ok": true, "ticks": 21358731, "host": 133870.0287569}
+{"event": "matched", "matched": true, "ticks": 21358731, "host": 133870.0293177}
+{"event": "publish", "band": 0, "source": 0, "ticks": 21358731, "host": 133870.0298728}
+{"event": "queued", "ok": true, "ticks": 21358746, "host": 133870.0349741}
+{"event": "received", "band": 0, "source": 0, "ticks": 21416732, "host": 133871.8316322}
+{"event": "accepted", "band": 0, "source": 0, "ticks": 21416732, "host": 133871.8321325}
+{"event": "owner", "ok": false, "ticks": 25585412, "host": 134007.3911601}
+{"event": "map_handle", "ok": true, "ticks": 27139646, "host": 134057.1268445}
+{"event": "existing", "ok": true, "ticks": 27139649, "host": 134057.1274478}
+{"event": "view", "ok": true, "ticks": 27139665, "host": 134057.1283377}
+{"event": "listener", "ok": true, "ticks": 27139678, "host": 134057.1291665}
+{"event": "requested", "ok": true, "ticks": 27139694, "host": 134057.1301398}
+{"event": "owner", "ok": true, "ticks": 27141352, "host": 134057.2011484}
+{"event": "device", "device_id": 129, "ticks": 27141352, "host": 134057.2016605}
+{"event": "band", "band": 129, "ticks": 27141352, "host": 134057.2019992}
+{"event": "valid", "ok": true, "ticks": 27141352, "host": 134057.2023068}
+{"event": "panel", "ok": true, "ticks": 27141417, "host": 134057.2049932}
+{"event": "matched", "matched": true, "ticks": 27141417, "host": 134057.2052863}
+{"event": "publish", "band": 129, "source": 0, "ticks": 27141418, "host": 134057.2056516}
+{"event": "queued", "ok": true, "ticks": 27141433, "host": 134057.2065582}
+{"event": "received", "band": 129, "source": 0, "ticks": 27204690, "host": 134059.27276}
+{"event": "accepted", "band": 129, "source": 0, "ticks": 27204690, "host": 134059.2733154}

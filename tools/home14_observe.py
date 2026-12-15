@@ -111,5 +111,6 @@ if __name__ == "__main__":
     import view_gd13my as viewer
     viewer.WindowedRun = instrument(viewer.WindowedRun)
     adapter = Path(sys.argv.pop(1)).resolve(strict=True)
+    sys.path.insert(0, str(adapter.parent))
     sys.argv[0] = str(adapter)
     runpy.run_path(str(adapter), run_name="__main__")
