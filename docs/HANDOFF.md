@@ -1,5 +1,12 @@
 # 최신 인계 진입점
 
+## 2026-12-15 · Astra 15 · 10bb4b3 · 실기 HOLD, RC6 보류
+
+- 완료 범위는 [TI 패키지·ABI 및 저장 기록](research/gd13my-hardware-acceleration/ti15.md), [ARM 77개 대조·WinCE 명령 추적](research/gd13my-hardware-acceleration/dsp15.md), [소프트웨어 폴백](research/gd13my-hardware-acceleration/fallback15.md), [AVC 조건·실폰 후진 3회](research/gd13my-hardware-acceleration/sps15.md)에 명시했다. SDK와 인증 자료는 저장소에 없다. TI 예제 RAM 충돌 47MiB+4KiB와 실폰 L3.1이 확인됐다.
+- 실기 의존. 두 가상 AA 실행 모두 VID_INIT의 첫 CAP 전송 실패, 둘째의 dsp_bridge +0x256304 공유 포인터 부재를 직접 관측했다. VID 디코드 0건. FF10 전환 후 가상폰 39/39 및 45/45 ACK가 DSP, 실제 DMA·캐시, 30FPS 또는 DSS 직접 연동의 증거가 되지 않는다. 직접 출력은 현재 차단한다.
+- P0 실패. 실폰 FF10 시험 첫 후방 LCD 호스트 8.637/5.169/6.827초. 첫 해제만 DD 이후 LCD 변화, 둘째 재복호 후 DD 미관측, 셋째 USB read cancelled. 시험 ADB 초기화가 필요했다. raw 경로 Images/Scratch/rc5-phone-rc5-phone-20261215-110827. 실폰 터치 복귀, 실제 A2DP/HFP, 자동 재연결, 순정 복구 및 저장장치 안전은 미확인이다.
+- 부분. I30_RETURN15_TRIAL은 ARM 대조 및 격리 DLL 빌드만 완료했다. 다음에는 기존 창에서 실폰 표시를 시작하기 전 STOP/START/FOCUS 순서, 승인 상태와 세션 전환을 숫자로만 계측한다. 정상 종료·재설정과 늦은 STOP을 구별하기 전 적용 금지. 기존 P0 보류 조건 및 단일 게스트 유지.
+
 ## 2026-12-15 · Astra 14 · 609b07f 이후 · 실기 HOLD, RC6 보류
 
 - P0 실패 [후방카메라](research/gd13my-hardware-acceleration/cam14.md). 가상폰 처리 중 두 차례 후진과 새 AA LCD 복귀, 별도 복귀 터치 대조 완료. DD 선행 재확인, Sleep(1), 세션 우선순위 하향은 채택하지 않았다. 단일 DiskA 4KiB 읽기 1바이트 부족 시 3회 모두 후방 영상 없음. 483c07b의 driver14b에서 moviDisk 0x15134 반복 58619회. 다음에는 정상 읽기에서 0x13bd0 전후와 0x15400 외부 잠금 진입부터 대조하고, 게스트 IRQ 재발행과 실제 드라이버 분기를 분리한다. TC 합성 금지. 실폰·DMB·미디어·실기에서 동일 원인이 확인되지 않았다.
