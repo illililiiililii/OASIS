@@ -137,6 +137,13 @@ class PyUsb:
     def active_configuration(self, raw):
         try:
             return self.invoke(raw.get_active_configuration)
+        except TransportError as exc:
+            # Windows can publish AOA before the interface path exists.
+            # Only classify GET_CONFIGURATION here. Never replay a bulk write.
+            if (sys.platform == 'win32' and getattr(exc.__cause__, 'backend_error_code', None) == -5
+                    and raw.idVendor == 0x18d1 and raw.idProduct in (0x2d00, 0x2d01)):
+                raise InterfaceNotReady("AOA configuration is not available yet") from exc
+            raise
         except NotImplementedError as exc:
             # PyUSB maps libusb's NOT_SUPPORTED to this exception. On Windows
             # the device can enumerate before its interface driver is ready.

@@ -62,6 +62,25 @@ class _FakeConfiguration(list):
 
 
 class UsbPcDiagnosticsTests(unittest.TestCase):
+    def test_aoa_interface_publication_race(self):
+        backend = PyUsb.__new__(PyUsb)
+        raw = Mock(idVendor=0x18d1, idProduct=0x2d01)
+        backend.invoke = Mock()
+        with patch('sys.platform', 'win32'):
+            for product, code, expected in [(0x2d01, -5, InterfaceNotReady),
+                                             (0x2d01, -3, TransportError),
+                                             (0x6860, -5, TransportError)]:
+                raw.idProduct = product
+                cause = OSError(2, 'test')
+                cause.backend_error_code = code
+                error = TransportError('config')
+                error.__cause__ = cause
+                backend.invoke.side_effect = error
+                with self.assertRaises(TransportError) as caught:
+                    backend.active_configuration(raw)
+                self.assertIs(type(caught.exception), expected)
+        self.assertEqual(backend.invoke.call_count, 3)
+
     def test_usb_error_keeps_libusb_and_errno_codes(self):
         from usb.core import USBError
 
