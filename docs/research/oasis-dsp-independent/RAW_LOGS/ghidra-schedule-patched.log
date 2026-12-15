@@ -1,0 +1,22 @@
+2026-12-15 22:04:17 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:05:11 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:13:07 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:13:13 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_REFUSED java.lang.IllegalArgumentException: C6000 schedule 83c00000: unresolved register branch B.S2 B0  
+2026-12-15 22:51:03 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:51:10 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_OK operations=92  
+2026-12-15 22:51:46 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:52:16 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/stock-reset.bin  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_OK operations=92  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00000 b0=deadbeef ier=0000ffff  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00004 b0=00001ac0 ier=0000ffff  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00008 b0=83f21ac0 ier=0000ffff  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c0000c b0=83f21ac0 ier=0000ffff  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00010 b0=00000000 ier=0000ffff  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00014 b0=00000000 ier=00000000  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c00018 b0=00000000 ier=00000000  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> CYCLE pc=83c0001c b0=00000000 ier=00000000  
+2026-12-15 22:52:22 INFO  (GhidraScript) OasisScheduleProbe.java> EXEC done=true steps=92 b0=00000000 ier=00000000 target=83f21ac0  
+2026-12-15 22:53:00 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/control-predicate.bin  
+2026-12-15 22:53:07 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_REFUSED java.lang.IllegalArgumentException: C6000 schedule 83c00000: unresolved register branch B.S2 B0  
+2026-12-15 22:53:21 INFO  (HeadlessAnalyzer) IMPORTING: file:///D:/GD13MY-Dev-Interim/Temp/terra-ghidra-home/control-nop.bin  
+2026-12-15 22:53:27 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_REFUSED java.lang.IllegalArgumentException: C6000 schedule 83c00000: unresolved register branch B.S2 B0  

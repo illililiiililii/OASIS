@@ -98,3 +98,13 @@ analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin
 순정 첫 32바이트를 원 주소에 읽고 8개 명령을 역어셈블해 임시 프로그램의 함수 범위로 지정한 뒤, packet context와 delay-window recovery를 적용하고 전용 컴파일러를 실제 호출했다. [시험 코드](../../../tools/OasisScheduleProbe.java), [원본 출력 발췌](RAW_LOGS/ghidra-schedule.log): `unresolved register branch B.S2 B0`로 거부됐다. 이는 도구의 `C6000PipelineCompiler.java:1294`에서 반환이나 알려진 호출이 아닌 레지스터 분기를 거부하는 코드와 일치한다. 소스 문서는 미해결 레지스터 분기 대상의 범위 제한을 명시한다. 합성 함수 경계는 분석용 메타데이터이며 원본 바이트를 바꾸지 않았다.
 
 따라서 이 전용 경로로도 B0·IER 지연 슬롯 결과는 실행 검증하지 못했다. 원인 자체는 실제 컴파일 거부로 재현했으나, 해당 도구의 다른 API 또는 향후 수정 버전까지 불가능하다고 단정하지 않는다. 목표 주소, B0 결과나 CSR 상태를 주입하지 않았고, 펌웨어를 외부에 보내지 않았다. 위의 Ghidra 재현 명령에서 `-postScript OasisScheduleProbe.java`를 사용한다.
+
+## 제한적 순정 reset 패킷 실행 확장
+
+연구용 [geepot 패치](../../../tools/oasis-dsp-experiment/reset-schedule.patch)는 순정 진입점의 연속 12바이트 `MVK B0; MVKH B0; B B0` 정확한 opcode만 허용하고 다른 쓰기·조건부 명령·다른 입력 및 중간 진입 참조를 거부한다. 범용 상수 전파가 아닌 **특정 순정 패턴 증명**이다. 분기를 종료 경계로 취급해 스케줄러의 기존 return 경로를 재사용하며 목표값은 명령 실행 당시 B0에서 캡처한다. PC, 최종 B0, IER 또는 목적지 값을 주입하지 않는다. 이것은 실제 함수 복귀라는 주장이 아니라 분기 직후 관찰을 위한 경계다. drained entry와 순정 단일 진입을 가정하며 독립적 입증이 필요하다.
+
+패치된 `C6000PipelineCompiler`가 생성한 92개 p-code를 Ghidra `PcodeExecutor`로 실제 실행했다. [원본 로그 발췌](RAW_LOGS/ghidra-schedule-patched.log): 합성 초기 B0 `deadbeef`, IER `ffff`; `83c00008` 분기 직전 B0 `83f21ac0`; 첫 슬롯 완료 후 B0 `0`; 둘째 슬롯 완료 후 IER `0`; 나머지 세 NOP 실행 후 캡처된 목적지 `83f21ac0`. 이는 원본 명령 실행 모델 결과이고 실제 DSP/IRQ/부팅 성공은 아니다. IER의 비트별 실기 하드웨어 동작은 모델로 검증할 수 없다.
+
+부정 대조는 원본의 사설 512바이트 복사본에만 적용했다. 첫 MVK의 조건 필드를 바꾼 경우와 첫 작성 명령을 NOP로 바꾼 경우 모두 `unresolved register branch B.S2 B0`로 거부됐다. 중간 쓰기 삽입은 최초 두 명령과 분기가 바로 연속된 정확한 패턴 조건 때문에 허용되지 않지만 별도 삽입 시험은 수행하지 않았다. 원본 및 펌웨어는 바꾸지 않았다.
+
+재현: [입력 생성기](../../../tools/oasis-dsp-experiment/make-inputs.py)는 bridge 해시를 확인한 뒤 격리 디렉터리에 원본 첫 세그먼트와 두 합성 대조군을 만든다. geepot commit `aadef295d203f4e6eca894431b5ea0416880cd4d` 사본에 패치를 적용하고, 앞 절의 Ghidra 12.2/JDK25 경로에서 수정된 `C6000PipelineCompiler.java`를 전체 Ghidra `lib/*` 및 원본 C6000.jar classpath로 `javac -J-Xmx256m` 컴파일한다. 생성된 `C6000PipelineCompiler*.class`를 **격리 사용자 폴더의 C6000.jar 사본에만** 교체한다. 위 headless 재현 명령을 [실행 스크립트](../../../tools/oasis-dsp-experiment/OasisScheduleProbe.java)와 각 입력에 대해 수행한다. `stock-reset`은 92 p-code 실행 결과를, 두 대조군은 컴파일 거부를 출력한다. 실험 확장을 제품이나 순정 Ghidra에 설치하지 않는다.

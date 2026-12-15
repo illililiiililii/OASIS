@@ -1,0 +1,34 @@
+--- a/src/main/java/c6000/C6000PipelineCompiler.java
++++ b/src/main/java/c6000/C6000PipelineCompiler.java
+@@ -1280,6 +1280,23 @@
+         return new Result(code,states.size(),packets,covered,Map.copyOf(cycleStarts),Map.copyOf(stalls));
+     }
+ 
++    // OASIS experimental bounded reset trace: exact single-write MVK/MVKH + B0.
++    private boolean oasisProvedResetBranch(Instruction instruction) {
++        if (!instruction.getAddress().equals(entry.add(8))) return false;
++        try {
++            byte[] code = new byte[12];
++            if (program.getMemory().getBytes(entry, code) != 12) return false;
++            byte[] pattern = {0x2a,0x60,0x0d,0, 0x6a,(byte)0xf9,0x41,0, 0x62,0x03,0,0};
++            if (!Arrays.equals(code, pattern)) return false;
++            // Only the two adjacent unconditional scalar writes, with no interior entry.
++            for (int i=1;i<3;i++) {
++                var refs=program.getReferenceManager().getReferencesTo(entry.add(4*i));
++                while(refs.hasNext()) { var ref=refs.next(); if(!ref.getFromAddress().equals(entry.add(4*(i-1)))) return false; }
++            }
++            return true;
++        } catch (Exception ex) { return false; }
++    }
++
+     private Varnode ilc(){return new Varnode(program.getRegister("C6000_PIPE_ILC").getAddress(),4);}
+ 
+     private void emitTransfer(State source,ReturnFlow returnFlow,List<Insn> pack,long pc,int idle,List<Flight> flights,List<Branch> branches,List<Hazard> hazards,LoopFrame loop,Insn issueBranch,Map<Long,Map<Long,Varnode>> captured,Map<Long,Eval> issued,boolean updateLoopStatus,boolean finishedCurrentBuffer){
+@@ -1290,6 +1307,7 @@
+         // A B B3 the call analyzer proved a call is not a return; without a closed-call plan it is refused (issue #39).
+         var listed=program.getListing().getInstructionAt(instruction.getAddress());boolean provenCall=listed!=null&&listed.getFlowOverride()==ghidra.program.model.listing.FlowOverride.CALL;
+         boolean returns=!call&&register!=null&&(source.returns().activeCall()!=NO_CALL?origin!=null&&origin==source.returns().activeCall():origin!=null&&origin==ENTRY_LINK||register.getName().equals("B3")&&!provenCall);
++        if (!returns && !call && oasisProvedResetBranch(instruction)) returns=true;
+         if(closedCall!=null&&!call&&register!=null){var active=closedCalls.get(source.returns().activeCall());if(active!=null&&at!=active.calleeReturnPc()||active==null&&!Objects.equals(at,closedCall.callerReturnPc()))throw fail("closed-call undeclared register edge");}
+         if(register!=null&&!returns&&!call)throw fail("unresolved register branch "+instruction);
+         // SPRUFE8B B IRP p.155, B NRP p.157: the target is IRP or NRP, neither a register operand nor a displacement.
