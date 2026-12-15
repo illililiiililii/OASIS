@@ -1,2 +1,3 @@
 tools/build_ffmpeg_arm_probe.sh text eol=lf
 docs/research/aa-pipeline-profiling/RAW_LOGS/terra14* -text whitespace=cr-at-eol
+docs/research/oasis-home-av-validation/RAW_LOGS/astra-home14-trace.jsonl -text whitespace=cr-at-eol
