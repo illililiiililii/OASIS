@@ -1,70 +1,139 @@
-# i30 Gen2 Android Auto
+<div align="center">
 
-## 최신 개발 상태 및 문서 안내
+# OASIS
 
-[현재 상태](docs/PROJECT_STATUS.md) · [다음 작업](docs/NEXT_TASKS.md) · [최신 인계](docs/HANDOFF.md) · [전체 문서 색인](docs/INDEX.md)
+### Open Auto System Integration Suite
 
-아래 Phase별 내용은 당시의 연구 기록이다. 최신 AARE 자동 실행과 실폰 검증 상태는 위 문서를 우선한다.
+**오래된 순정 내비게이션에 새로운 기능을, 기존 기능은 그대로.**
 
-## Phase 7·8 · 순정 CE 에뮬레이터 시험판
+현대 i30 GD(2013) 순정 내비게이션을 대상으로 하는 **Android Auto™ 연동 실험 프로젝트**
 
-순정 내비의 `내비설정 → 기타 → Android Auto`에서 USB 버전 협상을 시험하고 부팅 시 연결 시도 여부를 저장할 수 있다. [실행 방법과 검증 결과](docs/testing/PHASE7_8_RESULTS.md) · [에뮬레이터 아키텍처](docs/emulator/EMULATOR_ARCHITECTURE.md)
+`Windows Embedded CE 6.0` · `순정 기능 보존` · `역공학 및 시스템 통합 연구`
 
-## Phase 6 · 에뮬레이션 우선 검증
+</div>
 
-OMAP3530 EVM Gen2에서 순정 커널의 초기 RAM 쓰기 주소와 에뮬레이터의 메모리 맵이 불일치함을 확인했다. ARM 진단 앱의 정상 및 오류 경로와 짧은 Windows 통합 시험을 검증했다. 실물은 본체 식별부터 진행하며, 펌웨어 변경은 복구 검증까지 보류한다. [준비 상태](docs/safety/PHASE6_READINESS_REPORT.md) · [에뮬레이션 결과](docs/emulator/PHASE6_EMULATION_RESULTS.md) · [벤치 가이드](docs/safety/PHASE6_BENCH_TEST_GUIDE.md) · [벽돌 위험 평가](docs/safety/PHASE6_BRICK_RISK_ASSESSMENT.md)
+---
 
-후속 시험에서는 GD13MY 순정 BIN의 OEM 테이블로 보드 모델을 구성해 RAM 초기화, CE의 페이지 처리, `filesys.dll`과 `pm.dll`의 초기 코드 실행을 확인했다. [순정 커널 메모리 맵과 재현 절차](docs/emulator/GD13MY_EMULATION.md)
+## 프로젝트 소개
 
-## Phase 5 · ARM 빌드와 에뮬레이션
+**OASIS**는 구형 차량의 순정 내비게이션 하드웨어와 소프트웨어를 교체하지 않고, 현대적인 스마트폰 연동 기능을 통합하는 독립 연구 프로젝트입니다.
 
-GD13MY ROM의 `coredll.dll` export를 기준으로 CE 6.0 PE 진단 앱과 Android Auto 버전 협상 라이브러리를 크로스 컴파일했다. 진단 앱은 ARM 명령어 에뮬레이터와 CE API 모의 구현에서 실행했다. 순정 커널은 OMAP3530 평가보드 모델에서 초기 실행 후 메모리 매핑 오류로 중단됐다. [빌드 및 ABI](docs/architecture/CE_SDK_RESEARCH.md) · [에뮬레이션](docs/emulator/CE_EMULATION_FEASIBILITY.md) · [포팅](docs/archive/CE_PORTING_STATUS.md) · [펌웨어 구조](docs/firmware/FIRMWARE_PACKAGING.md) · [테스트 결과](docs/testing/PHASE5_TEST_RESULTS.md) · [Phase 6 계획](docs/archive/PHASE6_PLAN.md)
+첫 번째 연구 대상은 **2013년형 현대 i30 GD의 표준형 2세대 순정 내비게이션(GD13MY)**입니다. Windows CE 환경에서 Android Auto 통신, 영상·음성 처리, 터치·물리 버튼 입력, 순정 기능과의 공존, 설치 및 복구 방법을 연구합니다.
 
-## Phase 3·4 · PC 통합 및 CE 어댑터
+OASIS라는 이름은 업데이트가 중단된 구형 시스템에도 새로운 활용 가능성을 제공하되, 기존 순정 기능을 유지한다는 목표를 담고 있습니다.
 
-기존 수신기에 물리 버튼 라우팅, PCM 음악·안내음 믹싱, 마이크 채널, PC 프로젝션 창을 추가했다. 모의 TLS 세션에서 버튼·터치, 오디오 덕킹, 마이크 전송, USB 분리·재연결, 순정 화면 우선 전환을 검증했다. CE 6.0 ARMV4I용 WaveDev 어댑터와 수신기 프로세스 감독 코드가 있으며, 대상 SDK를 사용한 빌드와 실물 벤치 검증은 남아 있다.
+> [!WARNING]
+> **실험 단계이며 실제 차량 설치는 보류(HOLD) 상태입니다.** PC 및 에뮬레이터 시험 결과만으로 실기 안전성과 호환성을 보장할 수 없습니다. 실제 차량에 적용하기 전에 별도의 검증이 필요합니다.
 
-[실행 방법, 테스트 결과 및 순정 통합 상태](docs/archive/PHASE3_PHASE4_STATUS.md)
+## 개발 목표
 
-## Phase 2 결과 · 실폰 USB 및 버전 협상 확인
+- 외부 디스플레이, 별도 헤드유닛 또는 스마트폰 루팅 없이 순정 화면에서 Android Auto 기능 구현
+- 순정 내비게이션, 후방카메라 우선권, 라디오·미디어, 물리 버튼, 차량 경고 기능 유지
+- 터치·순정 버튼 입력과 음악·안내음·마이크의 우선순위 및 오디오 경로 통합
+- USB 연결, H.264 영상 디코딩, 연결 해제·재연결 및 순정 화면 복귀 안정화
+- 실기 업데이트 전 설치 경로와 **독립적인 순정 복구 절차** 검증
+- 하드웨어 성능을 고려한 순정 UI 현대화
 
-Windows PC용 USB·프로토콜 진단 앱을 빌드했다. 삼성 테스트폰에 대해 PC 쪽 WinUSB 환경에서 AOA 2 전환, bulk 연결과 Android Auto 1.7 버전 응답을 확인했다. 같은 폰과 케이블로 Google DHU 2.0의 TLS 1.2 연결, 800×480 화면 표시 및 앱 런처 탭에 대한 화면 반응을 확인했다. 프로젝트 수신기는 모의 TLS 세션에서 H.264 영상 프레임 출력과 터치 누름·뗌 전송을 검증했다. 이 수신기의 실폰 TLS·서비스·영상·입력 검증에는 등록된 테스트 인증 자료가 필요하다.
+## 연구 대상 환경
 
-| Phase 2 문서 | 내용 |
-|---|---|
-| [아키텍처와 빌드](docs/architecture/PHASE2_ARCHITECTURE.md) | PC 실행 패키지, 수신기 구성, 테스트 재현 |
-| [프로토콜 구현](docs/android-auto/PROTOCOL_IMPLEMENTATION.md) | 프레임, 버전, TLS, 서비스·채널 |
-| [USB 연결 시험](docs/testing/USB_CONNECTION_TEST.md) | 실제 열거, 모의 결과, 실폰 절차 |
-| [포팅 상태](docs/archive/PORTING_STATUS.md) | 후보 빌드 및 Windows CE 적용 조건 |
-| [Phase 3 계획](docs/archive/PHASE3_IMPLEMENTATION_PLAN.md) | 착수 조건, 영상·오디오·입력 계획 |
+| 항목 | 사양 및 확인 상태 |
+| --- | --- |
+| 차량 | 현대 i30 GD, 2013년형 |
+| 내비게이션 | 표준형 2세대 순정 내비게이션(GD13MY) |
+| 순정 소프트웨어 | `GD13MY.KOR.SOP.00.061` (연구 기준) |
+| 운영체제 | Windows Embedded CE 6.0 계열 |
+| 프로세서 | ARM Cortex-A8 / TI OMAP35xx 계열 추정 — 정확한 SoC 미확정 |
+| 메모리 | 256 MiB (연구 기준, 실물 확인 필요) |
+| 화면 | 800 × 480 |
+| 영상 처리 | H.264 소프트웨어 디코딩 시험 중, DSP/IVA 가속 연구 중 |
+| 연결 방식 | USB / AOA / Android Auto 프로토콜 연구 |
 
-## Phase 1 결과
+위 사양 중 추정 항목은 실물 하드웨어에서 최종 확인되지 않았습니다.
 
-PC 기반 Phase 2 MVP는 착수 가능하다. 실물 적용은 USB AOA, Android Auto에 필요한 H.264 스트림 처리, 실행·복구 경로의 벤치 검증까지 보류한다. Phase 1은 CE ROM에서 영상 장치와 레지스트리를 복원하고, 실제 ROM의 ordinal을 사용해 APP의 I/O 호출을 식별했다.
+## 개발 현황
 
-| Phase 1 문서 | 범위 |
-|---|---|
-| [심층 역공학](docs/research/DEEP_REVERSE_ENGINEERING.md) | ROM/CE ABI, 부팅, 런타임, 재현 절차 |
-| [USB 분석](docs/android-auto/USB_ANALYSIS.md) | 호스트, 열거, 미디어 및 AOA |
-| [영상·오디오·입력](docs/android-auto/VIDEO_AUDIO_ANALYSIS.md) | 디코더, 출력과 순정 통합 |
-| [수신기 포팅](docs/android-auto/ANDROID_AUTO_PORTING.md) | 소스 단위 비교와 방안 선택 |
-| [하드웨어 판정](docs/hardware/HARDWARE_COMPATIBILITY.md) | 확인 수준과 추가 실물 자료 |
-| [Phase 2 구현 계획](docs/archive/PHASE2_IMPLEMENTATION_PLAN.md) | PC MVP 및 벤치 통과 기준 |
+| 분야 | 현재 상태 |
+| --- | --- |
+| 펌웨어 분석 및 CE 인터페이스 | 분석·추출 결과 문서화 |
+| PC 환경 스마트폰 통신 및 영상 출력 | 성공 기록 존재, 재현성과 재연결 안정성 추가 검증 필요 |
+| 순정 내비게이션 및 UI 통합 | PC·에뮬레이터 일부 경로 구현 및 시험, 미완료 항목 존재 |
+| 후방카메라 우선 전환 | 지연 및 전환 성능 개선이 최우선 과제 |
+| 영상 디코딩 | 소프트웨어 경로 시험 중, DSP/IVA 하드웨어 가속 미확정 |
+| 순정 버튼·오디오·미디어 | 일부 구현 및 모의 검증, 실기 검증 미완료 |
+| 설치 및 복구 | PC 기반 검증 기록 존재, 실기 복구 검증 미완료 |
+| 실제 차량 적용 | **HOLD — 설치 승인 전 추가 검증 필요** |
 
-## Phase 0 결과
+이 표는 전체적인 연구 현황입니다. 최신 시험 수치와 미해결 문제는 아래 상태 문서를 우선 확인해 주세요.
 
-2013년형 i30 GD 한국형 패키지 `GD13MY.KOR.SOP.00.061`에서 **32비트 ARM/Thumb용 Windows Embedded CE 6.0 계열**의 BSP와 순정 애플리케이션을 확인했다. 순정 디스플레이, USB 호스트, 오디오, 터치용 구성은 존재한다. 현 단계 판정은 **D · 구현 보류**다. 실물 식별, USB AOA, 영상 디코딩 및 설치 경로의 검증을 통과하면 **B · CE용 경량 수신기**를 우선 검토한다.
+## 시스템 구성
 
-| 문서 | 내용 |
-|---|---|
-| [펌웨어](docs/firmware/FIRMWARE.md) | 버전, 파일 구성, 추출, 무결성, 저장 볼륨 |
-| [하드웨어와 순정 기능](docs/hardware/HARDWARE.md) | ROM 및 APP에서 확인한 인터페이스와 미확인 사양 |
-| [Android Auto](docs/android-auto/ANDROID_AUTO.md) | 요구사항 10개와 수신기 후보 |
-| [선행 조사](docs/research/RESEARCH.md) | 요청받은 12개 저장소와 대안 |
-| [타당성](docs/research/FEASIBILITY.md) | 방안 A–D와 판정 기준 |
-| [다음 단계](docs/archive/DEVELOPMENT_PLAN.md) | 장비, 벤치 테스트, 통과 조건 |
-| [Windows 분석 환경](docs/architecture/ENVIRONMENT.md) | 설치 버전과 재현 명령 |
+```text
+Android 스마트폰
+    │ USB / AOA / Android Auto 프로토콜
+    ▼
+OASIS 수신기 및 세션 런타임
+    ├─ H.264 영상 디코딩 및 화면 출력
+    ├─ 오디오·마이크·우선순위 제어
+    ├─ 터치 및 순정 물리 버튼 입력
+    ├─ 순정 UI·내비게이션과의 공존
+    └─ 연결 복구 및 순정 화면 복귀
+    ▼
+기존 Windows CE 순정 내비게이션
 
-`firmware/original/`에 원본과 SHA-256이 일치하는 44개 파일(2,641,179,073바이트)이 있다. `firmware/extracted/`에 분석용 파일이 있다. 두 경로는 Git에서 제외된다. 패키지, 실물 기기, 공개 저장소에 대한 쓰기 작업은 Phase 0 범위에서 제외했다.
+별도 안전 경로: 설치 검증 / 순정 복구
+```
 
-주요 근거는 [전체 파일 목록](research/evidence/inventory.csv), [추출 목록 및 패키지 오프셋](research/evidence/gd13my-streams.json), [CE ROM 목록](research/evidence/ce-rom.json), [상류 저장소 커밋](research/evidence/upstream-metadata.json)에 있다. 오프셋은 별도 표기가 없으면 해당 파일 시작부터 계산한다.
+## 주요 문서
+
+- [최신 프로젝트 상태](docs/PROJECT_STATUS.md)
+- [다음 개발 작업](docs/NEXT_TASKS.md)
+- [최신 개발 인계](docs/HANDOFF.md)
+- [전체 문서 색인](docs/INDEX.md)
+- [하드웨어 분석](docs/hardware/HARDWARE.md)
+- [Android Auto 프로토콜 구현 연구](docs/android-auto/PROTOCOL_IMPLEMENTATION.md)
+- [에뮬레이터 구조](docs/emulator/EMULATOR_ARCHITECTURE.md)
+- [실기 설치 위험 평가](docs/safety/PHASE6_BRICK_RISK_ASSESSMENT.md)
+
+Phase 0~8 연구 기록과 과거 시험 보고서는 기존 문서 경로에 보존합니다. 과거 판정은 최신 검증 결과에 의해 변경되었을 수 있습니다.
+
+## 안전 정책 및 제한사항
+
+- **PC·에뮬레이터 시험 성공만을 근거로 실제 차량에 실험용 펌웨어를 설치하지 않습니다.**
+- 후방카메라 우선권, 순정 경고, 부팅, 전원 차단 후 복구 및 순정 복원은 필수 검증 대상입니다.
+- 시험 결과에는 **모의 시험 / PC 벤치 / 실폰 / 실제 헤드유닛**을 구분해 기록합니다.
+- 하드웨어 가속 성공, 타 차종 호환성 또는 Google 공식 인증을 주장하지 않습니다.
+- 순정 펌웨어, 인증 자료 및 타사 지식재산권을 존중하며, 배포 권한이 없는 자료는 배포하지 않습니다.
+
+## 프로젝트 이름
+
+**OASIS = Open Auto System Integration Suite**
+
+현재 첫 번째 대상은 GD13MY이지만, 프로젝트 이름은 특정 차종에 한정하지 않았습니다. 다른 기기의 지원 여부는 각각 별도로 검증해야 합니다.
+
+기존 저장소명 및 내부 식별자에 남아 있는 `i30-gen2-android-auto`, `GD13MY`는 동일 프로젝트의 과거 명칭 또는 기기 식별자이며, 별개 프로젝트를 뜻하지 않습니다.
+
+## 면책 및 안전 고지
+
+**OASIS는 비공식 오픈소스 연구 프로젝트이며, Google LLC, 현대자동차㈜, 현대오토에버㈜ 및 기타 관련 기업의 공식 제품이나 인증된 소프트웨어가 아닙니다.**
+
+본 프로젝트는 연구 및 실험 목적으로 제공되며, 소프트웨어의 정상 작동, 특정 차량과의 호환성 또는 안전성을 보증하지 않습니다.
+
+OASIS의 설치, 실행 또는 펌웨어 수정으로 인해 내비게이션 시스템의 작동 불능, 데이터 손실, 후방카메라 및 기타 차량 연동 기능의 오작동, 차량 제조사의 보증 제한 등이 발생할 수 있습니다.
+
+사용자는 이러한 위험을 충분히 이해한 상태에서 관련 법령과 안전 기준을 준수해야 합니다. 개발자 및 기여자는 관련 법령이 허용하는 범위 내에서 본 소프트웨어의 사용으로 발생하는 손해에 대한 책임을 제한합니다.
+
+**현재 OASIS는 실제 차량에서의 안전성이 검증되지 않았으며, 실기 설치는 HOLD 상태입니다.**
+
+### 저작권 및 상표권
+
+순정 펌웨어와 관련 소프트웨어의 지식재산권은 각 권리자에게 귀속됩니다. OASIS는 해당 권리에 대한 소유권이나 무단 사용 권한을 주장하지 않습니다.
+
+Android Auto™ 및 Android™는 Google LLC의 상표이며, Hyundai 및 i30 등 차량 관련 명칭은 각 권리자의 상표입니다. 해당 명칭은 연구 대상 및 기술적 호환성 목표를 설명하기 위한 목적으로만 사용됩니다.
+
+별도의 적법한 권한 없이 제3자의 독점 펌웨어, 인증 자료 또는 저작권 보호 대상 소프트웨어를 재배포하지 않습니다.
+
+본 고지는 법률상 배제할 수 없는 책임을 면제하지 않습니다.
+
+## 라이선스 및 배포
+
+실제 적용되는 라이선스와 제3자 고지는 저장소 내 관련 파일을 확인해 주세요. 프로젝트명에 포함된 **Open**이라는 단어만으로 소스 코드의 오픈소스 라이선스나 순정 소프트웨어 재배포 권한이 부여되는 것은 아닙니다.
