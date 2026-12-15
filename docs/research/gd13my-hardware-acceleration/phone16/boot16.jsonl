@@ -1,0 +1,42 @@
+{"event": "physical", "ticks": 0, "t": 146803.9195432, "state": [false, false, true, true]}
+{"event": "physical", "ticks": 2646176, "t": 146960.750507, "state": [true, false, false, true]}
+{"event": "physical", "ticks": 2766239, "t": 146970.0680639, "state": [false, false, true, true]}
+{"event": "physical", "ticks": 2776987, "t": 146970.3728201, "state": [true, false, false, true]}
+{"event": "physical", "ticks": 2897051, "t": 146975.8578333, "state": [false, false, true, true]}
+{"event": "physical", "ticks": 2907799, "t": 146976.3748022, "state": [true, false, false, true]}
+{"event": "InitShuttle", "ticks": 3027600, "t": 146980.6090454, "position": 1520}
+{"event": "DSP Version FAILED", "ticks": 3960707, "t": 147013.0849849, "position": 8507}
+{"event": "DSP Version FAILED", "ticks": 3960707, "t": 147013.0853252, "position": 8646}
+{"event": "i30 CE projection resumed", "ticks": 18996418, "t": 147507.4330778, "position": 439032}
+{"event": "OASIS16 START request", "ticks": 19000088, "t": 147507.9754894, "position": 439149}
+{"event": "FF10: first 800x480", "ticks": 19033645, "t": 147511.0126201, "position": 439709}
+{"event": "FF10: DD accepted", "ticks": 19044131, "t": 147512.0718934, "position": 439772}
+{"event": "i30 CE projection yielded", "ticks": 19198827, "t": 147522.8527865, "position": 444082}
+{"event": "OASIS16 STOP other", "ticks": 19413834, "t": 147540.5049788, "position": 454941}
+{"event": "FF10: closed", "ticks": 19415669, "t": 147540.7155949, "position": 454961}
+{"event": "i30 CE projection resumed", "ticks": 19420650, "t": 147541.3863996, "position": 457105}
+{"event": "OASIS16 START request", "ticks": 19421174, "t": 147541.4530364, "position": 457247}
+{"event": "FF10: first 800x480", "ticks": 19452633, "t": 147544.0960541, "position": 459310}
+{"event": "FF10: GDI fallback", "ticks": 19456041, "t": 147544.4358638, "position": 460354}
+{"event": "FF10: DD accepted", "ticks": 19515294, "t": 147548.3471321, "position": 462041}
+{"event": "i30 CE projection yielded", "ticks": 19770407, "t": 147569.5931113, "position": 470759}
+{"event": "i30 CE projection resumed", "ticks": 19916456, "t": 147580.1444049, "position": 479373}
+{"event": "OASIS16 STOP projected", "ticks": 20040217, "t": 147588.2469636, "position": 484690}
+{"event": "FF10: closed", "ticks": 20042576, "t": 147588.6060623, "position": 484714}
+{"event": "R15: STOP after regrant", "ticks": 20043100, "t": 147588.674185, "position": 484728}
+{"event": "OASIS16 START empty", "ticks": 20043625, "t": 147588.7514541, "position": 484754}
+{"event": "R15: START on authorized surface", "ticks": 20043625, "t": 147588.7518125, "position": 484775}
+{"event": "i30 CE projection resumed", "ticks": 20044149, "t": 147588.8375505, "position": 484810}
+{"event": "FF10: first 800x480", "ticks": 20074559, "t": 147591.6413987, "position": 485360}
+{"event": "FF10: DD accepted", "ticks": 20083996, "t": 147592.4110957, "position": 485423}
+{"event": "i30 CE projection yielded", "ticks": 21499114, "t": 147701.2870483, "position": 516302}
+{"event": "i30 CE projection resumed", "ticks": 21680560, "t": 147715.6164872, "position": 527643}
+{"event": "OASIS16 STOP projected", "ticks": 21681871, "t": 147715.7820113, "position": 528277}
+{"event": "FF10: closed", "ticks": 21683706, "t": 147715.9747785, "position": 528301}
+{"event": "R15: STOP after regrant", "ticks": 21683706, "t": 147715.9751196, "position": 528315}
+{"event": "OASIS16 START empty", "ticks": 21684230, "t": 147716.027198, "position": 528473}
+{"event": "R15: START on authorized surface", "ticks": 21684230, "t": 147716.0275504, "position": 528494}
+{"event": "i30 CE projection resumed", "ticks": 21684755, "t": 147716.090094, "position": 528658}
+{"event": "FF10: first 800x480", "ticks": 21721195, "t": 147719.943545, "position": 530742}
+{"event": "FF10: GDI fallback", "ticks": 21724603, "t": 147720.4045851, "position": 531313}
+{"event": "FF10: DD accepted", "ticks": 21777565, "t": 147723.5149916, "position": 531784}

@@ -1,0 +1,36 @@
+{
+  "sps": {
+    "profile_idc": 66,
+    "constraints": 0,
+    "level_idc": 31,
+    "sps_id": 0,
+    "chroma": 1,
+    "separate_planes": 0,
+    "luma_bits": 8,
+    "frame_num_bits": 4,
+    "poc_type": 2,
+    "max_num_ref_frames": 1,
+    "frame_mbs_only": 1,
+    "coded": [
+      800,
+      480
+    ],
+    "visible": [
+      800,
+      480
+    ],
+    "picture_mbs": 1500,
+    "timing": null
+  },
+  "pps": {
+    "pps_id": 0,
+    "sps_id": 0,
+    "cabac": 0,
+    "groups": 1,
+    "default_l0": 1,
+    "default_l1": 1
+  },
+  "first_slice": "I",
+  "idr": true,
+  "nal_ref_idc": 3
+}
