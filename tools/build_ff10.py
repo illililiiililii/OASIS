@@ -85,7 +85,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None):
     if _private and mode != 'stock21':
         raise ValueError('Private replay requires stock21')
     destination = _private[0] if _private else OUT/mode
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16','stock21') or OUT.resolve()!=OUT or destination.exists() and any(destination.iterdir()):
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16','stock21','stream23') or OUT.resolve()!=OUT or destination.exists() and any(destination.iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
@@ -136,7 +136,12 @@ void (*GetProcAddressW('''),
             # Archived fault-injection controls only, never a phone or release build.
             unit=src/'experiments/ce_dsp_video.c'
             unit.write_bytes(b'#define I30_VID1_SYNTHETIC_TEST 1\n'+unit.read_bytes())
-        dsp = mode in ('fallback15','fallback15g','guard16','stock21')
+        dsp = mode in ('fallback15','fallback15g','guard16','stock21','stream23')
+        if mode=='stream23':
+            # Each replay packet is a complete, length-delimited AU.
+            patch(src/'ff10_ce.inc', [('if (video->ff10 == 1 && (n > 524288 || (replay &&\n'
+                                       '        (n > 16384 || !ff10_headers(data,n))))) {',
+                                       'if (video->ff10 == 1 && n > 524288) {')])
         if mode=='fallback15g':
             shutil.copy(build.ROOT/'tests/replay_fallback15.inc',src/'experiments')
             patch(src/'experiments/ce_dsp_video.c',[
@@ -164,6 +169,8 @@ void (*GetProcAddressW('''),
                  'video->acceleration == I30_ACCEL_DSP && (tag == I30_DDRAW_UYVY_TAG || '
                  '(tag == I30_DDRAW_FRAME_TAG && !pixels))')])
         selector = 'I30_ACCEL_DSP' if dsp else 'I30_ACCEL_DDRAW'
+        if mode=='stream23':
+            selector = '(I30_ACCEL_DSP) || acceleration == I30_ACCEL_DDRAW'
         request = 'video->dsp_requested = acceleration == I30_ACCEL_DSP;'
         patch(src/'ce_aa_video.c',[
             ('struct I30Video {','static void ff10_stop(I30Video *);\nstruct I30Video {\n'
@@ -208,7 +215,7 @@ void (*GetProcAddressW('''),
             sys.argv.insert(1,'--vid1-stock-stream')
         if mode=='recheck14':
             sys.argv.insert(1,'--ddraw-recheck')
-        build.main(_phone_header=_private[1] if _private else None)
+        build.main(_stream23=mode=='stream23', _phone_header=_private[1] if _private else None)
 
 
 if __name__ == '__main__':

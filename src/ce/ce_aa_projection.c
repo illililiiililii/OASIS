@@ -630,7 +630,7 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     }
     const unsigned packet_size = sizeof(*geometry) + size;
     const void *payload;
-#ifdef I30_VID1_STOCK_STREAM
+#if defined(I30_VID1_STOCK_STREAM) || defined(I30_VID1_STREAM23)
     /* Only the bounded PC decoder owns a checked, contiguous snapshot.
      * SendMessageW consumes the private packet before that callback returns. */
     if (tag == I30_DDRAW_UYVY_TAG) {
@@ -1662,6 +1662,10 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     I30_STAGE_BEGIN(ack_tick, video->diag);
     int acknowledged = wire->send(wire->context, VIDEO_CHANNEL, 0, ack, end);
     I30_STAGE_END(ack_tick, video->diag, ack_ms);
+#ifdef I30_VID1_STREAM23
+    if (acknowledged)
+        OutputDebugStringW(L"VID23 ACK\r\n");
+#endif
     return acknowledged;
 }
 

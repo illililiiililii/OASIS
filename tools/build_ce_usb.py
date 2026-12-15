@@ -248,7 +248,11 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None):
+          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False):
+    if _stream23 and (device_build or settings_only or video_worker or not runtime_acceleration or
+                      not h264_source or not bearssl_source or local_mtls_test or custom_peer_validation or
+                      vid1_known_stream or vid1_stock_stream or _phone_header is not None):
+        raise ValueError('Stream23 requires a private PC scalar runtime with standard TLS')
     if _phone_header is not None and not vid1_stock_stream:
         raise ValueError('Private replay requires the bounded stock build')
     if vid1_stock_stream:
@@ -391,6 +395,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 units.append('-DI30_BT_SCREEN_ONLY')
             if worker_exchange:
                 units.append('-DI30_WORKER_EXCHANGE')
+            if _stream23:
+                units.append('-DI30_VID1_STREAM23')
             if vid1_known_stream:
                 units.append('-DI30_VID1_KNOWN_STREAM')
                 if vid1_stock_stream:
@@ -549,6 +555,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['bt_screen_only'] = True
                 if worker_exchange:
                     report[target]['worker_exchange'] = True
+                if _stream23:
+                    report[target]['vid1_stream23'] = True
                 if vid1_known_stream:
                     report[target]['vid1_known_stream'] = True
                     if vid1_stock_stream:
@@ -611,7 +619,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
     return report
 
 
-def main(*, _phone_header=None):
+def main(*, _phone_header=None, _stream23=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compiler', type=Path, required=True)
     parser.add_argument('--rom-exports', type=Path, help='Use a local GD13MY CE ROM export inventory')
@@ -791,7 +799,7 @@ def main(*, _phone_header=None):
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
                    vid1_known_stream=args.vid1_known_stream, vid1_stock_stream=args.vid1_stock_stream,
-                   _phone_header=_phone_header,
+                   _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck)
     print(json.dumps(report, indent=2))
