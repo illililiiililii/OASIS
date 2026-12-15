@@ -11,7 +11,7 @@ WORK = Path('D:/GD13MY-Dev-Interim/Workspace')
 OUT = WORK/'accel11-usb'
 
 
-def compile_test(mode, *, small_au=False):
+def compile_test(mode, *, small_au=False, large_read=False):
     if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
@@ -108,6 +108,8 @@ void (*GetProcAddressW('''),
         patch(src/'ce_aa_native_display.cpp',[
             ('state->ddraw_neon = IsProcessorFeaturePresent(I30_PF_ARM_NEON) != 0;', 'state->ddraw_neon = false;')])
         tag = 'I30_DDRAW_UYVY_TAG' if mode=='packed' else 'I30_DDRAW_FRAME_TAG'
+        if large_read:
+            patch(src/'ce_aa_usb_client.c', [('USB_BATCH_BYTES = 4096','USB_BATCH_BYTES = 8192')])
         if small_au:
             patch(src/'ce_aa_video.c', [
                 ('    uint8_t *ff10_data;', '    unsigned ff10_capacity;\n    uint8_t *ff10_data;'),
