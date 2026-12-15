@@ -59,6 +59,8 @@ class Replay(Snapshot):
             self.put(req+0x3c, int(i == 0))
             late = i == 3 and self.mode == 'late-fault'
             self.cpu.mem_write(OUTPUT, self.frames[i-1 if late else i])
+            if not i and self.mode == 'zero-luma':
+                self.cpu.mem_write(OUTPUT, b'\x80\0'*384000)
         return ok
 
     def capture_planes(self, cpu, pc, size, user):
@@ -86,7 +88,7 @@ def verify(build, data):
     assert [sha256(x).hexdigest() for x in frames] == HASHES
     codec = decoder()
     ref = [planar_bytes(codec.decode(av.Packet(packet))[0]) for packet in p]
-    for mode in ('late-fault', 'split', 'unknown', 'missing', 'fifth'):
+    for mode in ('late-fault', 'split', 'unknown', 'missing', 'fifth', 'zero-luma'):
         q = Replay(build, mode)
         q.frames, q.packets = frames, p
         q.mount()
@@ -104,6 +106,9 @@ def verify(build, data):
             assert q.send(handle, p[0][35:], p[0]) == 1
             q.play(handle, p[1:])
             assert q.outputs == ref[:1] + frames[1:]
+        elif mode == 'zero-luma':
+            assert q.play(handle, p) == ref and q.decodes == 1
+            assert q.claim_open and len(q.buffers) == 2
         elif mode == 'missing':
             assert q.play(handle, p) == ref[:1] + frames[1:]
         elif mode == 'fifth':

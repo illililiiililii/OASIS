@@ -41,6 +41,8 @@ class Vid1(Machine):
         assert sha256(binary.read_bytes()).hexdigest() == manifest['sha256']
         super().__init__(binary, base=0x30000000)
         self.functions = manifest['video_function_rvas']
+        self.expected_csc = ((0, 0, 0) if manifest.get('vid1_stock_stream')
+                             else (0x75720000, 0x15050000, 0x29020000))
         self.field_diag = RAM + 0x800 if manifest.get('field_accel_detail') and mode in (
             'normal', 'second-decode-fails', 'second-slot-change', 'second-foreign-table') else 0
         self.field_log = bytearray()
@@ -208,7 +210,7 @@ class Vid1(Machine):
         r = unpack('<139I', self.cpu.mem_read(request, size))
         assert r[2:4] == (self.width, self.height)
         assert r[5:8] == (self.width, self.height, self.width * 2)
-        assert r[30:33] == (0x75720000, 0x15050000, 0x29020000)
+        assert r[30:33] == self.expected_csc
         if command == INIT:
             assert r[0] == 6 and r[8:13] == (0, 0, 0, 0, 0)
             self.put(output, 0)

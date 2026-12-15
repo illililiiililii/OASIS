@@ -70,6 +70,21 @@ struct I30DspVideo {
 #ifdef I30_VID1_STOCK_STREAM
 #include "oasis_stock_fixture.h"
 
+/* Volatile PC trace. Never log the compressed data or frame pixels. */
+static void stock_trace(unsigned stage, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    CE_WCHAR line[] = L"VID21 0 00000000 00000000 00000000 00000000\r\n";
+    uint32_t values[] = {a, b, c, d};
+    line[6] += stage;
+    for (unsigned i = 0; i < 4; ++i)
+        for (unsigned j = 0; j < 8; ++j)
+            line[8 + 9*i + j] = "0123456789abcdef"[15 & (values[i] >> (28 - 4*j))];
+    OutputDebugStringW(line);
+}
+#ifdef I30_VID1_PHONE_REPLAY
+#include "bearssl_hash.h"
+#endif
+
 /* AA may deliver codec configuration separately. Match the entire assembled
  * AU before acquiring VID1, then check the mapped bytes before submission. */
 static int stock_au(unsigned index, const uint8_t *prefix, unsigned pending,
@@ -77,11 +92,22 @@ static int stock_au(unsigned index, const uint8_t *prefix, unsigned pending,
 {
     if (index >= 4 || size > stock_sizes[index] || pending != stock_sizes[index] - size)
         return 0;
+#ifdef I30_VID1_PHONE_REPLAY
+    br_sha256_context sha;
+    uint8_t digest[32];
+    br_sha256_init(&sha);
+    if (pending)
+        br_sha256_update(&sha, prefix, pending);
+    br_sha256_update(&sha, data, size);
+    br_sha256_out(&sha, digest);
+    return !memcmp(digest, stock_sha256[index], sizeof(digest));
+#else
     const uint8_t *reference = stock_bytes;
     for (unsigned i = 0; i < index; ++i)
         reference += stock_sizes[i];
     return (!pending || !memcmp(reference, prefix, pending)) &&
            !memcmp(reference + pending, data, size);
+#endif
 }
 #endif
 /* Only for the four fixed 800x480 Annex B access units in verify_ce_vid1_matrix.
@@ -219,11 +245,16 @@ static int start(I30DspVideo *video)
     request->width = request->surface_width = w;
     request->height = request->surface_height = h;
     request->pitch = w * 2U;
-    /* Prefixes from the DMB initialization request. The low byte is the
-     * neutral user adjustment, zero. */
+#ifdef I30_VID1_STOCK_STREAM
+    /* On .061 the DMB prefixes with zero adjustment force every output
+     * to Y=0. Use the verified unadjusted codec request for PC replay. */
+    memset(request->csc, 0, sizeof(request->csc));
+#else
+    /* Preserve the original DMB request for the legacy diagnostic. */
     request->csc[0] = 0x75720000;
     request->csc[1] = 0x15050000;
     request->csc[2] = 0x29020000;
+#endif
     uint32_t status;
     if (!ioctl_call(video, VID_INIT, request, sizeof(*request), &status) ||
         status || !request->slot || request->slot > 16U || !valid_surface(video)) {
@@ -551,8 +582,8 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     request->input_pa = 0;
     request->input_size = pending + size;
 #ifdef I30_VID1_KNOWN_STREAM
-    static const uint32_t encoded[] = {0x3e93158f, 0x5dfda703, 0xa58f9bd9, 0x2f9df409};
 #ifndef I30_VID1_STOCK_STREAM
+    static const uint32_t encoded[] = {0x3e93158f, 0x5dfda703, 0xa58f9bd9, 0x2f9df409};
     static const uint32_t uyvy[] = {0x0422bdc5, 0x3bfc86ae, 0x82ceb4bc, 0xadd970ef};
 #endif
     if (!video->fixture_snapshot)
@@ -560,13 +591,15 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     if (!video->fixture_snapshot)
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
     const unsigned index = video->fixture_index;
-    if (index >= 4 || video->geometry.coded_w != 800 || video->geometry.coded_h != 480 ||
-        fixture_checksum(input, request->input_size) != encoded[index])
+    if (index >= 4 || video->geometry.coded_w != 800 || video->geometry.coded_h != 480)
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
-#endif
-#ifdef I30_VID1_STOCK_STREAM
+#ifndef I30_VID1_STOCK_STREAM
+    if (fixture_checksum(input, request->input_size) != encoded[index])
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+#else
     if (!stock_au(index, 0, 0, input, request->input_size))
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+#endif
 #endif
     request->output_va = video->output.va;
     request->output_pa = 0;
@@ -590,6 +623,12 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     if (video->diag)
         i30_field_decode_end(video->diag, started);
 #endif
+#ifdef I30_VID1_STOCK_STREAM
+    stock_trace(1, completed, status, request->status, request->slot ^ owned_slot);
+    stock_trace(2, request->input_pa, request->output_pa, video->input.pa, video->output.pa);
+    stock_trace(3, request->reserved34[1], request->reserved34[2],
+                request->input_va ^ video->input.va, request->output_va ^ video->output.va);
+#endif
     if (!completed || request->slot != owned_slot || !valid_surface(video) ||
         request->input_va != video->input.va || request->output_va != video->output.va ||
         /* .061 +0xb20c/+0xb214 write the translated PAs before submit. */
@@ -610,6 +649,9 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     memcpy(video->fixture_snapshot, frame, 800U * 480U * 2U);
     frame = video->fixture_snapshot;
     uint32_t actual = fixture_checksum(frame, 800U * 480U * 2U);
+#ifdef I30_VID1_STOCK_STREAM
+    stock_trace(4, index, actual, can_restart, pending + size);
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
     if (video->diag)
         i30_field_event(video->diag, "vid_fixture", index, actual);
@@ -617,11 +659,19 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     /* Only these four fixed AUs, in a non-device build. The stock first
      * output is black even though the internal reference picture is ready.
      * Prime the software decoder once and keep the DSP reference state. */
+#ifndef I30_VID1_PHONE_REPLAY
     static const uint32_t stock[] = {0x2bcdfdc5, 0xd41af9e7, 0x44a9ec0a, 0x6c330de3};
+#endif
     const int metadata = !request->status && request->reserved34[1] == pending + size &&
                          request->reserved34[2] == (index == 0);
 #ifdef I30_VID1_STOCK_STREAM
-    if (!index && metadata && actual == stock[0] && can_restart) {
+    if (!index && metadata && can_restart && actual == stock[0] && frame[1] == 16) {
+        for (unsigned i = 0; i < 800U * 480U * 2U; i += 2) {
+            if (frame[i] != 128 || frame[i + 1] != frame[1]) {
+                video->quarantined = 1;
+                return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+            }
+        }
         if (pending) {
             /* The first matched AU fits the initial 64 KiB allocation.
              * Software may modify it, so use our private copy. */

@@ -248,7 +248,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False):
+          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None):
+    if _phone_header is not None and not vid1_stock_stream:
+        raise ValueError('Private replay requires the bounded stock build')
     if vid1_stock_stream:
         if vid1_known_stream or local_mtls_test or custom_peer_validation:
             raise ValueError('Stock fixture requires standard TLS and exclusive fixture selection')
@@ -319,7 +321,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                       '-mfloat-abi=softfp', '-fno-lto', '-O3', *flags, '-c', source_file, '-o', target])
             return target
 
-        if vid1_stock_stream:
+        if _phone_header is not None:
+            (work/'oasis_stock_fixture.h').write_text(_phone_header, encoding='ascii')
+            digest = 'private-four-au-sha256'
+        elif vid1_stock_stream:
             # Compare every submitted byte. Only include the reproducible generated test data.
             from verify_ce_vid1_matrix import fixture
             packets, level = fixture(800, 480, 'baseline', 30, 1500)
@@ -390,6 +395,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 units.append('-DI30_VID1_KNOWN_STREAM')
                 if vid1_stock_stream:
                     units.extend(('-DI30_VID1_STOCK_STREAM', f'-I{work}'))
+                    if _phone_header is not None:
+                        units.append('-DI30_VID1_PHONE_REPLAY')
             if device_build:
                 units.append('-DI30_DEVICE_BUILD')
             if runtime_acceleration and target != NAVIGATION_MODULE:
@@ -604,7 +611,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
     return report
 
 
-def main():
+def main(*, _phone_header=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compiler', type=Path, required=True)
     parser.add_argument('--rom-exports', type=Path, help='Use a local GD13MY CE ROM export inventory')
@@ -784,6 +791,7 @@ def main():
                    field_accel_detail=args.field_accel_detail, video_fast_poll=args.video_fast_poll,
                    video_batch_read=args.video_batch_read, device_build=args.device_build, video_worker=args.video_worker,
                    vid1_known_stream=args.vid1_known_stream, vid1_stock_stream=args.vid1_stock_stream,
+                   _phone_header=_phone_header,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck)
     print(json.dumps(report, indent=2))
