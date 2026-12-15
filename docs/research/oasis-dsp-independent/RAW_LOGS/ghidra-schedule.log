@@ -1,0 +1,2 @@
+2026-12-15 22:13:13 INFO  (GhidraScript) OasisScheduleProbe.java> REPAIRS [Repair[branch=83c00008, end=83c0001f, delayBytes=20, oldDepth=0, newDepth=5, addedBodyBytes=0], Repair[branch=83c0002c, end=83c0003f, delayBytes=16, oldDepth=0, newDepth=4, addedBodyBytes=0]]  
+2026-12-15 22:13:13 INFO  (GhidraScript) OasisScheduleProbe.java> COMPILE_REFUSED java.lang.IllegalArgumentException: C6000 schedule 83c00000: unresolved register branch B.S2 B0  

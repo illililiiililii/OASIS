@@ -90,3 +90,11 @@ analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin
 순정 목적지 세그먼트 `83f21860` 길이 `0x440`, PE 소스 VA `102539d8`를 원 주소에 적재했고 PC를 재주입하지 않았다. 목적지 이후 탐색에서 `83f21af0 MVC B3,CSR`은 CSR 미초기화 경고가 났다. 후속 재현은 이 명령 실행 전에 멈춘다. 앞선 지연 슬롯이 누락되었으므로 이 탐색을 정상 부팅이나 정상 하드웨어 상태로 해석할 수 없다. 처음 시험에서는 `83ef8dd4`에서 미매핑으로 중단했지만, 그 전에 CSR 미초기화와 미검증 두 번째 분기를 지났으므로 실제 MMIO/최초 주변장치 접근이라고 판정할 수 없다. 미지원 명령과 미매핑/미초기화 상태는 구분해 기록한다.
 
 [시험 코드](../../../tools/OasisBranchRun.java)와 [두 실행의 로그 발췌](RAW_LOGS/ghidra-branch.log)를 제공한다. 위 headless 재현 인자에서 `-postScript OasisBranchRun.java <stock-target.bin>`으로 바꾸고, 목적지 파일도 해시 고정 bridge의 레코드에서 로컬 추출한다. 두 세그먼트만 적재하며 실제 DSP 연산·IRQ·DMA를 재현하지 않는다.
+
+## geepot 전용 패킷 스케줄러 시험
+
+공개 소스 `aadef295d203f4e6eca894431b5ea0416880cd4d`의 `docs/pipeline-schedules.md`와 `src/main/java/c6000/C6000PipelineCompiler.java`를 확인했다. 전용 `C6000PipelineCompiler`는 패킷과 미완료 분기 등을 제한된 CFG/p-code로 컴파일하며, 일반 `EmulatorHelper.step`은 이를 자동 실행하지 않는다. 문서는 결과 `Result.code()`를 별도의 p-code executor에서 실행하도록 한다. 이 경로는 임의의 전체 DSP 실행기가 아니며 명시적인 진입 및 범위 근거가 필요하다.
+
+순정 첫 32바이트를 원 주소에 읽고 8개 명령을 역어셈블해 임시 프로그램의 함수 범위로 지정한 뒤, packet context와 delay-window recovery를 적용하고 전용 컴파일러를 실제 호출했다. [시험 코드](../../../tools/OasisScheduleProbe.java), [원본 출력 발췌](RAW_LOGS/ghidra-schedule.log): `unresolved register branch B.S2 B0`로 거부됐다. 이는 도구의 `C6000PipelineCompiler.java:1294`에서 반환이나 알려진 호출이 아닌 레지스터 분기를 거부하는 코드와 일치한다. 소스 문서는 미해결 레지스터 분기 대상의 범위 제한을 명시한다. 합성 함수 경계는 분석용 메타데이터이며 원본 바이트를 바꾸지 않았다.
+
+따라서 이 전용 경로로도 B0·IER 지연 슬롯 결과는 실행 검증하지 못했다. 원인 자체는 실제 컴파일 거부로 재현했으나, 해당 도구의 다른 API 또는 향후 수정 버전까지 불가능하다고 단정하지 않는다. 목표 주소, B0 결과나 CSR 상태를 주입하지 않았고, 펌웨어를 외부에 보내지 않았다. 위의 Ghidra 재현 명령에서 `-postScript OasisScheduleProbe.java`를 사용한다.
