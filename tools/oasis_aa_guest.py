@@ -112,11 +112,34 @@ class Done(Exception):
 
 
 class Run(DspMixin, v.NativeIntegrationRun):
+    def safety_screen(self):
+        return snapshot(self, self.options.expected)
+
     def inspect_projection(self):
         self.next_frame_time = monotonic() + 0.1
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
+        if self.menu_offset is not None:
+            if self.clock_ticks() > self.menu_limit:
+                raise RuntimeError('menu did not return after teardown')
+            if v.NAVIGATION_MENU_ACK not in self.uart.output[self.menu_offset:]:
+                return
+            if self.next_launch is None:
+                self.next_launch = monotonic()+2
+                return
+            if monotonic() < self.next_launch:
+                return
+            self.menu_offset = self.next_launch = None
+            if len(self.sessions) == options.repeat:
+                self.closing.set()
+                cpu.emu_stop()
+                return
+            self.replace_phone(attach=False)
+            self.new_session()
+            self.finish_tick = self.detached_at = None
+            self.tap(*self.native_menu_touch)
+            return
         if self.phone_port.acks < 4:
             return
         if self.finish_tick is None:
@@ -132,11 +155,20 @@ class Run(DspMixin, v.NativeIntegrationRun):
             return
         if options.detach and not self.detach_finished() and self.clock_ticks() < self.release_limit:
             return
+        if options.repeat > 1 and self.detach_finished():
+            self.record_session()
+            self.menu_offset = len(self.uart.output)
+            self.menu_limit = self.clock_ticks()+60*32768
+            self.micom.reply(v.NAVIGATION_MENU_PACKET)
+            return
         self.closing.set()
         cpu.emu_stop()
 
     def run_window(self, seconds):
         self.finish_tick = self.detached_at = None
+        self.menu_offset = self.next_launch = None
+        self.sessions = []
+        self.expect_manual_return = options.repeat > 1
         phone = self.phone_port
         phone.encoder = source = options.source
         phone.frames = len(source.units)
@@ -149,7 +181,7 @@ class Run(DspMixin, v.NativeIntegrationRun):
         def observe_ack():
             original_ack()
             row = snapshot(self, expected)
-            row.update(decode_replies=sum(t[0] == 0x803 for t in self.options.transactions),
+            row.update(decode_replies=len(self.options.pictures),
                        irq_reads=self.received, irq_ack=self.acknowledged)
             with process.oneshot():
                 ct = process.cpu_times()
@@ -162,6 +194,35 @@ class Run(DspMixin, v.NativeIntegrationRun):
             observations.append(row)
             print('AA ACK LCD', row, flush=True)
 
+        def record_session():
+            evidence = dict(session=len(self.sessions)+1, sent=phone.sent, acks=phone.acks,
+                            tls=phone.tls.ready, pictures=self.options.pictures, observations=observations,
+                            **v.sample_free_pages(self))
+            if (not phone.tls.ready or phone.sent != phone.acks or phone.acks != 4 or
+                    [t['h264_sha256'] for t in phone.timing] != source.hashes or
+                    len(self.options.pictures) != 4 or
+                    [r['decode_replies'] for r in observations] != [1,2,3,4]):
+                raise RuntimeError('incomplete replug')
+            for i, (pic, ack) in enumerate(zip(self.options.pictures, observations, strict=True)):
+                if (pic['consumed'] != pic['size'] or not pic['packed' if i else 'black'] or
+                        pic['irq_ack'] > ack['ticks'] or ack['rgb_matches_au'] != i+1 or
+                        (i and not ack['exact'])):
+                    raise RuntimeError('incorrect frame on replug')
+            self.sessions.append(evidence)
+            (options.output/'cycles.json').write_text(json.dumps(self.sessions, indent=2))
+            print('verified detach', len(self.sessions), flush=True)
+
+        def new_session():
+            nonlocal phone, original_ack, observations
+            phone.video_ack = original_ack
+            phone = self.phone_port
+            phone.encoder, phone.frames = source, len(source.units)
+            observations = []
+            self.options.pictures = []
+            original_ack = phone.video_ack
+            phone.video_ack = observe_ack
+
+        self.record_session, self.new_session = record_session, new_session
         phone.video_ack = observe_ack
         self.attach_dsp(options)
         self.options.expected = expected
@@ -193,6 +254,11 @@ class Run(DspMixin, v.NativeIntegrationRun):
             with DISK.open('rb') as disk, TemporaryDirectory(dir=out) as tmp:
                 field = v.read_field_log(disk, self.card, Path(tmp))
                 (out/'field-diagnostics.log').write_bytes(field)
+        if options.repeat > 1 and (len(self.sessions) != options.repeat or
+                self.menu_offset is not None or len(self.options.transactions) != self.acknowledged):
+            raise RuntimeError('repeated detach or map recovery incomplete')
+        if options.safety and self.safety_state != 'complete':
+            raise RuntimeError('incomplete virtual reverse/touch test: ' + self.safety_state)
         if options.decoder != 'dsp':
             if (result.get('stop') == 'guest_error' or not phone.tls.ready or phone.acks != 4 or
                     [t['h264_sha256'] for t in phone.timing] != source.hashes or
@@ -233,12 +299,16 @@ def main():
     p.add_argument('--ticks', type=int, default=1800*32768)
     p.add_argument('--check', action='store_true', help='audit only, do not start CE')
     p.add_argument('--decoder', choices=['dsp','integer','h264bsd'], default='dsp')
+    p.add_argument('--repeat', type=int, choices=range(1,21), default=1)
     p.add_argument('--safety', action='store_true', help='exercise virtual MICOM reverse and touch')
     p.add_argument('--detach', action='store_true', help='require USB detach and projection release after ACK 4')
     p.add_argument('--scalar', action='store_true', help='stage pinned scalar decoder in temporary guest only')
     p.add_argument('--samsung-replay', choices=['1-1'],
                    help='PC only: authenticate a phone once, then replay four AUs over a virtual AA session')
     options = p.parse_args()
+    if options.repeat > 1 and (options.safety or options.samsung_replay or
+                                options.decoder != 'dsp' or not options.detach):
+        p.error('repeat requires generated DSP AUs with --detach and no safety scenario')
     if options.decoder != 'dsp' and (options.samsung_replay or options.safety):
         p.error('private replay and safety runs are DSP tests')
     if options.decoder == 'integer':

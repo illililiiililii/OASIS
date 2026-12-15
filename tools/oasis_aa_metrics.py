@@ -37,11 +37,38 @@ def summarize(folder):
             rows.setdefault(cols[1].decode('ascii'), []).append([int(v) for v in cols[2:]])
     def totals(name):
         return list(map(sum, zip(*rows[name])))
-    require(totals('ddraw_submit_ok') == [4,4], 'DirectDraw submission')
+    cycles = folder/'cycles.json'
+    sessions = json.loads(cycles.read_bytes()) if cycles.exists() else []
+    count = len(sessions) if sessions else 1
+    require(totals('ddraw_submit_ok') == [4*count,4*count], 'DirectDraw submission')
     require(totals('display_dropped_suppressed') == [0,0], 'dropped output')
     if dsp:
-        require('dsp_fallback' not in rows and totals('vid_decode_try_ok') == [4,3], 'unexpected fallback')
-        require(totals('vid_return_ok_unknown') == [1,0], 'driver cleanup was not confirmed')
+        require('dsp_fallback' not in rows and totals('vid_decode_try_ok') == [4*count,3*count], 'unexpected fallback')
+        require(totals('vid_return_ok_unknown') == [count,0], 'driver cleanup was not confirmed')
+    if sessions:
+        require(dsp and 2 <= count <= 20, 'invalid session count')
+        require(len(rows['projection_cleanup']) == count, 'missing teardown')
+        require(sum(tag == 0x803 for tag, _, _ in data['firmware']) == 4*count, 'decode count')
+        previous = 0
+        for index, session in enumerate(sessions, 1):
+            require(session['session'] == index and session['tls'] and
+                    session['sent'] == session['acks'] == 4, 'session transport')
+            for k, (p, a, t, ref) in enumerate(zip(session['pictures'], session['observations'],
+                                                   timing, data['lcd_reference'], strict=True)):
+                require(p['size'] == p['consumed'] == t['bytes'], 'stale AU')
+                require(previous < p['submit'] <= p['reply'] <= p['irq_ack'] <= a['ticks'], 'cycle order')
+                require(a['ack'] == a['decode_replies'] == k+1 and
+                        a['rgb'] == ref['rgb'] and len(a['planes']) == 1 and
+                        a['planes'][0]['uyvy'] == ref['uyvy'], 'cycle display')
+                require(p['packed'] if k else p['black'], 'cycle output')
+                previous = a['ticks']
+        return dict(sessions=count, frames=4*count, dsp_presented=3*count,
+                    idr_software_presented=count, irq_reads=data['received'],
+                    driver_return_ok_unknown=totals('vid_return_ok_unknown'),
+                    dropped_suppressed=totals('display_dropped_suppressed'),
+                    last_decode_irq_ack_ticks=[x['pictures'][-1]['irq_ack'] for x in sessions],
+                    guest_free_bytes_at_detach=[x.get('guest_available_bytes') for x in sessions],
+                    usb=data['usb_sha256'], inputs=[t['h264_sha256'] for t in timing])
     free = [x[1] for x in rows['system_busy_ms_ram_free']]
     require(all(free), 'missing guest RAM sample')
     ms = [r['ack_ms'] for r in timing]
