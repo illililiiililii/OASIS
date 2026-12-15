@@ -1,0 +1,4 @@
+virtual mute 1
+virtual mute 0
+virtual mute 1
+virtual mute 0

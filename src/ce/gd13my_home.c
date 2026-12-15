@@ -86,16 +86,16 @@ static const CeRect shortcuts[] = {
     {0, PREVIEW_TOP, MAP_WIDTH, HOME_HEIGHT},
     {424, 374, 536, 456},
     {544, 374, 656, 456},
-    {516, 287, 592, 343},
-    {608, 287, 684, 343},
+    {424, 285, 540, 348},
+    {660, 285, 776, 348},
     {414, 78, 788, 280},
     {664, 374, 776, 456},
     {601, 8, 776, 52},
-    {562, 287, 638, 343},
+    {540, 285, 660, 348},
     {432, 234, 482, 278}, {489, 234, 539, 278}, {546, 234, 596, 278},
     {603, 234, 653, 278}, {660, 234, 710, 278}, {717, 234, 767, 278},
 };
-static const CeRect media_seek[] = {{470,287,546,343},{654,287,730,343}};
+static const CeRect transport = {424,285,776,348};
 static const CeRect radio_info = {414, 78, 788, 231};
 static const CeRect av_status = {428, 98, 778, 269};
 static const CeRect tuner_status = {428, 98, 778, 231};
@@ -151,8 +151,6 @@ static int radio_active(void)
 
 static const CeRect *button_bounds(unsigned button)
 {
-    if ((home_state.radio_controls & HOME_AV_CAN_PLAY_PAUSE) && (button == 3 || button == 4))
-        return &media_seek[button-3];
     if (button == 5 && radio_active())
         return &radio_info;
     return &shortcuts[button];
@@ -163,6 +161,11 @@ static const CeRect *button_paint_bounds(unsigned button)
     return button == 0 ? &map_footer : button_bounds(button);
 }
 
+static int broadcast(void)
+{
+    return radio_active() || (home_state.radio_controls & HOME_AV_SOURCE_MASK) == HOME_AV_DMB;
+}
+
 static int enabled(unsigned button)
 {
     if (button >= FIRST_PRESET_ACTION-1)
@@ -171,7 +174,7 @@ static int enabled(unsigned button)
     if (button < 3 || button == QUICK_ACTION - 1 || button == STARTUP_ACTION - 1)
         return 1;
     if (button == PLAY_ACTION - 1)
-        return !!(home_state.radio_controls & HOME_AV_CAN_PLAY_PAUSE);
+        return !!(home_state.radio_controls & (broadcast() ? HOME_AV_CAN_MUTE : HOME_AV_CAN_PLAY_PAUSE));
     if (button < 5)
         return !!(home_state.radio_controls & HOME_AV_CAN_SEEK);
     return !!(home_state.radio_controls & HOME_AV_CAN_OPEN);
@@ -277,10 +280,7 @@ static void paint_av(CE_HANDLE dc)
                 i30_ui_text(dc,home_state.heading,source_names[source],
                             (CeRect){432,149,770,220},I30_UI_TEXT,TEXT_END_ELLIPSIS);
             }
-        } else {
-            i30_ui_text(dc, home_state.body, L"AV 상태를 확인할 수 없습니다",
-                        (CeRect){432, 129, 766, 190}, I30_UI_MUTED, 0);
-        }
+        } /* No selected source is a normal empty state. */
         return;
     }
     const CE_WCHAR *name = band == 0x71 ? L"AM" : band == 0x81 ? L"FM 1" : L"FM 2";
@@ -399,21 +399,22 @@ static void paint_action_surface(CE_HANDLE dc, CeRect rect, int pressed, int pri
         i30_ui_fill(dc,(CeRect){face.left,face.top+5,face.right,face.bottom-5},top);
 }
 
-extern const uint16_t home_raster_directory[8];
+extern const uint16_t home_raster_directory[10];
 extern const uint8_t home_raster_spans[];
 
-static void paint_raster_icon(CE_HANDLE dc, unsigned symbol, int x, int y)
+static void paint_raster_icon(CE_HANDLE dc, unsigned symbol, int x, int y, int active)
 {
-    static const unsigned indexes[] = {0,1,2,3,0,0,4,5,6,7};
+    static const unsigned indexes[] = {0,1,2,3,0,0,4,5,6,7,8,9};
     static const uint32_t colors[] = {0xb48b5b,0xe2c7a5,I30_UI_TEXT};
     const uint8_t *spans = home_raster_spans + home_raster_directory[indexes[symbol]];
     for (unsigned tone = 0; tone < sizeof(colors)/sizeof(*colors); ++tone) {
         const unsigned count = *spans++;
         if (!count)
             continue;
-        CE_HANDLE brush = CreateSolidBrush(colors[tone]);
+        CE_HANDLE brush = CreateSolidBrush(active ? colors[tone] : 0x765c44);
         if (!brush) {
-            paint_icon(dc,symbol,x+12,y-12,I30_UI_TEXT);
+            if (symbol < 10 && active)
+                paint_icon(dc,symbol,x+12,y-12,I30_UI_TEXT);
             return;
         }
         for (unsigned i = 0; i < count; ++i, spans += 4) {
@@ -431,7 +432,7 @@ static void paint_shortcut(CE_HANDLE dc, unsigned button, unsigned symbol, const
     const int pressed = home_state.pressed == (int)button + 1;
     paint_action_surface(dc,rect,pressed,label != 0);
     paint_raster_icon(dc,symbol,(rect.left+rect.right)/2,
-                      label ? rect.top+26 : (rect.top+rect.bottom)/2);
+                      label ? rect.top+26 : (rect.top+rect.bottom)/2,1);
     if (label) {
         const CeRect box = {rect.left,rect.top+43,rect.right,rect.bottom-6};
         i30_ui_text(dc,home_state.body,label,box,I30_UI_TEXT,I30_UI_CENTER);
@@ -518,11 +519,25 @@ static void paint(CE_HANDLE window)
             paint_shortcut(dc,i,i-1,shortcut_labels[i-1]);
     if (overlaps(shortcuts[QUICK_ACTION-1],dirty))
         paint_shortcut(dc,QUICK_ACTION-1,6,L"마이 메뉴");
-    for (unsigned i = 3; i <= 4; ++i)
-        if (enabled(i) && overlaps(*button_bounds(i),dirty))
-            paint_shortcut(dc,i,i-1,0);
-    if (enabled(PLAY_ACTION-1) && overlaps(shortcuts[PLAY_ACTION-1],dirty))
-        paint_shortcut(dc,PLAY_ACTION-1,home_state.radio_controls & HOME_AV_PLAYING ? 9 : 8,0);
+    if (overlaps(transport,dirty)) {
+        /* One continuous control strip, with stable, non-overlapping hit targets. */
+        const unsigned controls = home_state.radio_controls;
+        const unsigned center = broadcast() ? (controls & HOME_AV_MUTED ? 11 : 10) :
+                                (controls & HOME_AV_PLAYING ? 9 : 8);
+        const unsigned buttons[] = {3,PLAY_ACTION-1,4};
+        const unsigned symbols[] = {2,center,3};
+        i30_ui_fill(dc,transport,0x422914);
+        i30_ui_fill(dc,(CeRect){424,285,776,286},I30_UI_RULE);
+        for (unsigned i = 0; i < 3; ++i) {
+            unsigned action = buttons[i];
+            CeRect rect = *button_bounds(action);
+            if (home_state.pressed == (int)action+1 && enabled(action))
+                i30_ui_fill(dc,rect,0x804620);
+            if (i)
+                i30_ui_fill(dc,(CeRect){rect.left,297,rect.left+1,336},I30_UI_RULE);
+            paint_raster_icon(dc,symbols[i],(rect.left+rect.right)/2,316,enabled(action));
+        }
+    }
     EndPaint(window, &ps);
 }
 
@@ -579,7 +594,7 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
     if (msg == I30_HOME_RADIO_CHANGED && home_state.panel == window) {
         const unsigned sample = valid_radio(wparam);
         const unsigned controls = (unsigned)lparam & (HOME_AV_CAN_SEEK | HOME_AV_CAN_OPEN |
-                                  HOME_AV_CAN_PLAY_PAUSE | HOME_AV_STATUS_MASK |
+                                  HOME_AV_CAN_PLAY_PAUSE | HOME_AV_CAN_MUTE | HOME_AV_MUTED | HOME_AV_STATUS_MASK |
                                   HOME_AV_SOURCE_MASK | HOME_AV_PRESET_MASK);
         const int32_t version = home_state.radio_state ? home_state.radio_state->title_version : 0;
         if (home_state.radio != sample || home_state.radio_controls != controls ||
@@ -588,7 +603,7 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
             const unsigned changes = controls ^ home_state.radio_controls;
             const int layout_changed = home_source_context(home_state.radio, home_state.radio_controls) !=
                                        home_source_context(sample, controls) ||
-                                       (changes & (HOME_AV_CAN_SEEK | HOME_AV_CAN_OPEN | HOME_AV_CAN_PLAY_PAUSE));
+                                       (changes & (HOME_AV_CAN_SEEK | HOME_AV_CAN_OPEN | HOME_AV_CAN_PLAY_PAUSE | HOME_AV_CAN_MUTE | HOME_AV_MUTED));
             const unsigned changed_presets = (difference >> 24) |
                                              ((changes & HOME_AV_PRESET_MASK) >> HOME_AV_PRESET_SHIFT);
             const unsigned status_changes = changes & HOME_AV_STATUS_MASK;
@@ -712,7 +727,9 @@ static void radio_command(unsigned button)
     if (button >= FIRST_PRESET_ACTION-1)
         command = HOME_AV_PRESET_FIRST + (int32_t)button - FIRST_PRESET_ACTION + 1;
     else if (button == PLAY_ACTION-1)
-        command = HOME_AV_PLAY_PAUSE;
+        command = broadcast() ? HOME_AV_MUTE : HOME_AV_PLAY_PAUSE;
+    if (command == HOME_AV_MUTE)
+        shared->request_context |= home_state.radio_controls & HOME_AV_MUTED;
     if (!InterlockedCompareExchange(&shared->command, command, 0) &&
         !PostMessageW((CE_HANDLE)(uintptr_t)shared->listener, I30_HOME_RADIO_REQUEST, shared->window, 0))
         InterlockedExchange(&shared->command, 0);
@@ -835,7 +852,7 @@ static int32_t entry_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
         if (dc) {
             i30_ui_fill(dc, local, I30_UI_BACKGROUND);
             paint_action_surface(dc,local,state->entry_pressed,1);
-            paint_raster_icon(dc,7,ENTRY_WIDTH/2,ENTRY_HEIGHT/2);
+            paint_raster_icon(dc,7,ENTRY_WIDTH/2,ENTRY_HEIGHT/2,1);
             EndPaint(window, &ps);
         }
         return 0;

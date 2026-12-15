@@ -5,7 +5,7 @@ from struct import pack
 from gd13my_raster_icons import rendered_icon
 
 
-SYMBOLS = ('grid', 'search', 'previous', 'next', 'flag', 'home', 'play', 'pause')
+SYMBOLS = ('grid', 'search', 'media-prev', 'media-next', 'flag', 'home', 'play', 'pause', 'media-mute', 'volume')
 PALETTE = ((91, 139, 180), (165, 199, 226), (239, 246, 255))
 SIDE = 28
 

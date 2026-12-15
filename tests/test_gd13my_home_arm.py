@@ -135,6 +135,11 @@ class HomeArmTests(unittest.TestCase):
             result = 0x660 if self.av_mapping_available else 0
         elif api == 'MapViewOfFile':
             result = STACK + 0x300
+        elif api in ('InterlockedCompareExchange','InterlockedExchange'):
+            slot = cpu.reg_read(UC_ARM_REG_R0)
+            result = word(cpu,slot)
+            if api == 'InterlockedExchange' or result == cpu.reg_read(UC_ARM_REG_R2):
+                cpu.mem_write(slot,pack('<I',cpu.reg_read(UC_ARM_REG_R1)))
         elif api == 'PostMessageW':
             self.av_requests.append(tuple(cpu.reg_read(reg) for reg in
                                     (UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2)))
@@ -319,6 +324,32 @@ class HomeArmTests(unittest.TestCase):
         self.assertEqual(self.invalidations,[(PANEL,(0,394,400,480)),(MAP,None)])
         self.assertEqual(word(self.cpu,self.state),0)
         self.assertEqual(self.msg(0x201,180,225)[0],0xc65000)
+
+    def test_transport_strip(self):
+        shared = STACK+0x400
+        for sample,flags,x,expected in (
+                (0,0,600,0),(0x8124ea,1,600,0),
+                (0x8124ea,1,424,1),(0x8124ea,1,539,1),(0x8124ea,1,660,2),
+                (0x8124ea,1,775,2),(0x8124ea,1,776,0),
+                (0x8124ea,1<<20,540,11),(0,0x100|(3<<20),659,11),
+                (0,0x100|16,600,0),(0,0x210,600,4),(0,0x310,600,4),
+                (0,0x400|(1<<20),600,0)):
+            self.active()
+            self.cpu.mem_write(shared,pack('<7I',sample,flags,PANEL,0,0,0x610,0))
+            self.cpu.mem_write(self.state+48,pack('<II',shared,flags))
+            self.cpu.mem_write(self.state+24,pack('<I',sample))
+            for m in (0x201,0x202):
+                self.msg(m,x,316,window=PANEL)
+            self.assertEqual(word(self.cpu,shared+16),expected,(sample,flags,x))
+            if expected==11:
+                self.assertEqual(word(self.cpu,shared+156),(sample&0xff0000)|(flags&0x200700))
+
+    def test_mute_ack_cancels_pending_gesture(self):
+        self.av_update(0x8124ea,1<<20)
+        self.msg(0x201,600,316,window=PANEL)
+        self.assertEqual(word(self.cpu,self.state+28),9)
+        self.av_update(0x8124ea,3<<20)
+        self.assertEqual(word(self.cpu,self.state+28),0)
 
     def test_empty_preset_does_not_open_radio_or_take_touch(self):
         self.active()
@@ -565,7 +596,7 @@ class AvBridgeArmTests(unittest.TestCase):
             'lAuxGetFlagConnect':lambda:0,
             'lTDMBGetSignalStatus':lambda:self.dmb_signal,
             'InterlockedExchange':self.exchange,
-            'CreateEventW':lambda:0x50,
+            'CreateEventW':self.stock_event,
             'GetLastError':lambda:183,
             'RegisterClassW':self.register_listener,
             'CreateWindowExW':lambda:0x610,
@@ -610,9 +641,16 @@ class AvBridgeArmTests(unittest.TestCase):
         self.cpu.mem_write(address,pack('<I',self.cpu.reg_read(UC_ARM_REG_R1)))
         return prior
 
+    def stock_event(self):
+        name = self.cpu.mem_read(self.cpu.reg_read(UC_ARM_REG_R3),96).decode(
+            'utf-16le',errors='replace').split(chr(0),1)[0]
+        return 0x51 if 'StockCamera' in name else 0x50
+
     def stock_latch(self):
         self.waits += 1
-        return 0 if self.waits % 2 or self.camera else 258
+        handle = self.cpu.reg_read(UC_ARM_REG_R0)
+        self.assertIn(handle, (0x50,0x51))
+        return 258 if handle == 0x51 and not self.camera else 0
 
     def toggle_ipod(self):
         self.ipod_toggle += 1
@@ -725,6 +763,48 @@ class AvBridgeArmTests(unittest.TestCase):
         self.source = 0xa5
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
+
+    def test_media_lab_mute_rechecks_and_waits_for_stock(self):
+        stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True))
+        self.setUp()
+        calls=[]
+        self.mute=0xffffffff
+        for n,(name,call) in enumerate((
+                ('lSoundGetBasicStatusReceived',lambda:1),
+                ('lSoundGetMuteValue',lambda:self.mute),
+                ('lSoundSendMuteToggleCode',lambda:calls.append(self.source) or 0))):
+            self.routes[name]=call
+            self.fake[name]=STOP+0x300+n*4
+            self.stubs[self.fake[name]]=name
+        def sample():
+            self.sample(9450,[0]*6)
+            return word(self.cpu,STACK+4)
+        self.assertTrue(sample() & (1<<20))
+        for field in ('camera','drive','projecting'):
+            setattr(self,field,1)
+            self.command(PANEL,500,11)
+            sample()
+            setattr(self,field,0)
+            sample()
+        self.assertFalse(calls)
+        self.command(PANEL,500,11)
+        sample()
+        self.command(PANEL,500,11)
+        self.assertFalse(sample() & (1<<20))
+        self.assertEqual(calls,[0x81])
+        self.mute=0xfffffffe
+        self.assertEqual(sample()>>20,3)
+        self.command(PANEL,500,11)
+        sample()
+        self.assertEqual(calls,[0x81])
+        self.source=0xb8
+        self.assertEqual(sample()>>20,3)
+        self.command(PANEL,500,11,0x200100)
+        sample()
+        self.assertEqual(calls,[0x81,0xb8])
+        for self.mute in (0xfffffffd,0,1):
+            self.assertEqual(sample()>>20,0)
 
     def test_seek_runs_once_for_current_home_and_expires_on_preemption(self):
         self.sample(9450,[9450,0,0,0,0,0])

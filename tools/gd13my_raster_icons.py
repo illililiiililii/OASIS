@@ -166,6 +166,18 @@ def volume(art):
     art.shape('arc', (7.8, 6.3, 17.8, 17.7), 3, start=307, end=53, width=1.6)
 
 
+def media_mute(art):
+    art.fill(((1.5, 8), (6, 8), (11.2, 4), (11.2, 20), (6, 16), (1.5, 16)))
+    art.path(((14.3, 8.4), (21.5, 15.6)), 2.1, 3)
+    art.path(((14.3, 15.6), (21.5, 8.4)), 2.1, 3)
+
+
+def media_skip(art, forward):
+    for x in (2.5, 12.1):
+        points = ((x, 12), (x+9, 4.5), (x+9, 19.5))
+        art.fill(tuple((24-i if forward else i, j) for i,j in points))
+
+
 def antenna(art):
     art.fill(((3.9, 4.3), (20.1, 4.3), (13.1, 12.3), (13.1, 19.3), (17.2, 19.3),
               (17.2, 21), (6.8, 21), (6.8, 19.3), (10.9, 19.3), (10.9, 12.3)))
@@ -197,6 +209,8 @@ ICONS = {
     'route-info': document, 'device': document, 'satellite': satellite, 'route': route,
     'cancel-route': cancel_route, 'home': home, 'buildings': buildings, 'parcel': buildings,
     'history': history, 'recent': history, 'map': map_tiles, 'phone': telephone, 'grid': grid,
+    'media-mute': media_mute, 'media-prev': lambda art: media_skip(art, False),
+    'media-next': lambda art: media_skip(art, True),
     'volume': volume, 'antenna': antenna, 'finish': finish,
     'previous': lambda art: transport(art, 'previous'), 'next': lambda art: transport(art, 'next'),
     'play': lambda art: transport(art, 'play'), 'pause': lambda art: transport(art, 'pause'),

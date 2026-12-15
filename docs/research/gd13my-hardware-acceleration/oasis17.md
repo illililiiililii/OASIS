@@ -37,3 +37,15 @@ word의 게스트 ACK 평균은 대조 평균 대비 5.9% 단축됐다. 조립 1
 후진 3회 모두 신규 LCD 패턴 2장, 첫 장까지 호스트 6104/8147/7410ms. 2·3차는 늦은 STOP→재승인 START 및 실제 화면 변화 확인. 1차는 GDI 4037 게스트 ms가 복귀를 지연했다. 실기 안전 판정은 유지한다. 5회 아이콘 제어 중 3회가 25.184/16.268/32.541초 후 반대 아이콘으로 바뀌었다. UP 뒤 첫 ACK는 2.10~2.84초여도 아이콘 변화까지 보호 영상 메시지 6~7개가 완성됐다. 영상 내용과 메시지의 1:1 귀속은 미확인이다. 첫·마지막은 UP 전에 수신이 시작된 메시지가 걸쳐 있다. 나머지 2회는 클릭 하나에 DOWN/UP 두 쌍, 변화 미관측. Terra 4b28ee6에서 연속 DOWN만으로 두 쌍이 생기지 않아 임의 디바운스를 적용하지 않는다. 기존 27.59초 대비 실폰 개선 미입증.
 
 AA 종료→순정 메뉴→같은 케이블로 재실행 시 버전 응답 뒤 ClientHello 2회, 게스트 8043/8035ms 읽기 만료. 인증 조건 변경 없음. 게스트 정상 종료 뒤 PC 전용 USB 초기화로 기본 삼성 상태를 복원했고 자동 복귀 성공에 포함하지 않았다.
+
+## OASIS · 통합 홈 재생 바
+
+홈 AV 영역 내부 하단 352×63에 이전·중앙·다음 세 칸을 고정한다. 등록된 소스가 없으면 오류 설명 없이 빈 영역과 비활성 바가 남는다. FM/AM과 DMB는 중앙을 음소거/해제에 사용한다. USB와 iPod은 기존 재생 상태와 제어 가능 여부에 따라 재생·일시정지를 사용한다. 기존 프리셋 6개와 AV 상세 열기는 보존했다. 지원하지 않는 버튼은 비활성으로 둔다. DMB의 lTDMBNextStartChannel 및 lTDMBPrevStartChannel은 .061 0x103758 및 0x1037cc에서 테이블+0x70과 인덱스+0x5c로 주소를 만든 뒤 채널 수를 검사하기 전에 읽는다. 비어 있는 채널 목록 또는 스캔 도중의 안전한 이전·다음 전환을 확인하지 못해 DMB 좌우 조작은 연결하지 않았다.
+
+Terra c34499b와 독립 ARM 코드 대조. .061 LibSound lSoundGetMuteValue는 상태 객체+0x2c를 읽는다. -1 정상, -2 음소거, -3 및 기타 값은 사용하지 않는다. lSoundSendMuteToggleCode의 D0 A2 FF는 AudioOn/Off와 명령을 공유한다. 실차에서 다른 오디오를 침범하지 않는다는 보장이 없으므로 OASIS_MEDIA_LAB에서만 AV 프로세스의 기존 LibSound로 송신한다. 주행 상태, 소유자, 1500ms 만료, 표시 안전성, AA 창, 소스, 이전 음소거 상태를 검증한다. 동일 상태 재전송을 막고 응답이 와야 아이콘을 갱신한다. 사용자 설정 볼륨을 0으로 덮어쓰지 않는다. tools/media17_view.py에서만 가상 장치 A2 FF→B2 응답을 모델링한다. 실물 MICOM, 커널, 원본 SDK에 변경이 없다.
+
+재현은 GD13MY 환경에서 tools/media17_lab.py를 실행한다. 새 Workspace/oasis17/media-lab.img 전용이며 기존 파일이 있으면 거절한다. WinCE 기본 가상 라디오·DMB 뷰어 명령 앞에 tools/media17_view.py를 두고 이 앱 볼륨과 독립 저장 저널을 사용한다. 물리 USB 없음. 기존 OEM 검증본 65133ab6…에서 별도 복사 후 GDdNavi.exe 94db469ca7a856c2be4983ff231334ae523f0a6fa4f14299c073fc9bd1d8c608 및 GDdmedia.exe ccec4d3ee33f40d7504b8fd68076b6991a6be8c55e1f68aea1f91335d9002f1e만 교체했다. 시험 이미지 bd63d08c5143b803c92359b27d695f6f423e94e633b5c2818786df86edfa6aeb. FAT 두 사본 및 123개 파일 확인. 신규 OEM 설치나 RC6 시험으로 집계하지 않는다.
+
+게스트 av-test-20261215-154716에서 빈 상태→가상 라디오→현위치→홈→중앙 두 번→다음→이전→DMB→현위치→홈→중앙 두 번. FM 94.5→101.1→94.5 확인. [가상 응답](mute17.txt)은 1,0,1,0. DMB 순정 화면은 수신 채널 없음, 홈 신호 표시기는 신호 있음이었다. 신호 세기와 채널 재생을 구분한다. 실음·실기 안전 미확인. 로컬 증거 Workspace/oasis17/home-{empty,fm,muted,dmb}.png. 고정 주소 Home14 관측기는 이 빌드에서 위치가 달라 attached 한 줄뿐이므로 이 빌드의 판정에는 사용하지 않았다.
+
+회귀 64건 통과. python -B -m unittest test_gd13my_home_arm test_media17 test_gd13my_guest_audio test_gd13my_reflow_pages test_gd13my_map_viewport_probe test_feedback17 test_ingress17. 기존 ARM 대역은 Safe→Camera→Safe 재확인을 교대 호출로 오인했다. 이벤트 핸들을 분리해 수정하고 커널 안전 검사 유지. [DSP 적재 기록](boot17.jsonl)에서 생존 요청 3회 모두 50개 세그먼트 및 두 워드 제외 전 영역 일치, 응답 0회. 이는 샘플 시점의 적재 증거다.

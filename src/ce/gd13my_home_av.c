@@ -33,8 +33,17 @@ typedef struct {
     uint32_t clock_tick;
     uint32_t usb_load_sample;
     ReadScalar dmb_signal;
+#ifdef OASIS_MEDIA_LAB
+    ReadScalar mute_value, sound_ready;
+    void (*mute_toggle)(void);
+    unsigned mute_pending;
+#endif
 } AvBridge;
+#ifdef OASIS_MEDIA_LAB
+_Static_assert(sizeof(AvBridge) <= 152, "Lab AV state exceeds reservation");
+#else
 _Static_assert(sizeof(AvBridge) <= 132, "AV state exceeds the PE reservation");
+#endif
 extern AvBridge av_bridge;
 
 CE_HANDLE GetModuleHandleW(const CE_WCHAR *);
@@ -226,6 +235,14 @@ void i30_home_publish_radio(void)
         CE_HANDLE aux = GetModuleHandleW(L"LibAUX.dll");
         if (aux)
             bridge->aux_connection = (ReadScalar)GetProcAddressW(aux, L"lAuxGetFlagConnect");
+#ifdef OASIS_MEDIA_LAB
+        CE_HANDLE sound = GetModuleHandleW(L"LibSound.dll");
+        if (sound) {
+            bridge->mute_value = (ReadScalar)GetProcAddressW(sound,L"lSoundGetMuteValue");
+            bridge->sound_ready = (ReadScalar)GetProcAddressW(sound,L"lSoundGetBasicStatusReceived");
+            bridge->mute_toggle = GetProcAddressW(sound,L"lSoundSendMuteToggleCode");
+        }
+#endif
         CE_HANDLE dmb = GetModuleHandleW(L"LibDMB.dll");
         if (dmb)
             bridge->dmb_signal = (ReadScalar)GetProcAddressW(dmb, L"lTDMBGetSignalStatus");
@@ -318,6 +335,22 @@ void i30_home_publish_radio(void)
                     controls |= HOME_AV_CAN_SEEK;
                 if (sample && bridge->preset_read)
                     controls |= available_presets;
+#ifdef OASIS_MEDIA_LAB
+                /* .061 LibSound uses signed -1 / -2. Never infer mute from
+                 * volume or toggle optimistically before a status update. */
+                if ((sample || source_flags == HOME_AV_DMB) && bridge->mute_value &&
+                    bridge->sound_ready && bridge->mute_toggle && bridge->sound_ready() == 1) {
+                    unsigned value = bridge->mute_value();
+                    if (value == UINT32_MAX || value == UINT32_MAX-1U) {
+                        if (value == UINT32_MAX-1U)
+                            controls |= HOME_AV_MUTED;
+                        if (value != bridge->mute_pending) {
+                            bridge->mute_pending = 0;
+                            controls |= HOME_AV_CAN_MUTE;
+                        }
+                    }
+                }
+#endif
                 if (toggle)
                     controls |= HOME_AV_CAN_PLAY_PAUSE;
                 if (bridge->open)
@@ -333,7 +366,8 @@ void i30_home_publish_radio(void)
             const uint32_t context = snapshot->request_context;
             const int32_t command = InterlockedExchange(&snapshot->command, 0);
             if (command && panel && owner == (uint32_t)(uintptr_t)panel &&
-                context == home_source_context(sample, controls) &&
+                context == (home_source_context(sample, controls) |
+                    (command == HOME_AV_MUTE ? (controls & HOME_AV_MUTED) : 0)) &&
                 GetTickCount() - tick <= 1500 && i30_stock_display_safe()) {
                 if ((command == HOME_AV_PREVIOUS || command == HOME_AV_NEXT) &&
                     (controls & HOME_AV_CAN_SEEK)) {
@@ -350,6 +384,18 @@ void i30_home_publish_radio(void)
                     bridge->open(3);
                 else if (command == HOME_AV_PLAY_PAUSE && (controls & HOME_AV_CAN_PLAY_PAUSE))
                     toggle();
+#ifdef OASIS_MEDIA_LAB
+                else if (command == HOME_AV_MUTE && (controls & HOME_AV_CAN_MUTE) &&
+                         !bridge->mute_pending && bridge->source() == source &&
+                         bridge->drive() == 0 && bridge->sound_ready() == 1 &&
+                         !FindWindowW(I30_HOME_PROJECTION_CLASS,0)) {
+                    unsigned expected = controls & HOME_AV_MUTED ? UINT32_MAX-1U : UINT32_MAX;
+                    if (bridge->mute_value() == expected && i30_stock_display_safe()) {
+                        bridge->mute_pending = expected;
+                        bridge->mute_toggle();
+                    }
+                }
+#endif
             }
         }
         if ((bridge->window != panel || sample != bridge->published || controls != bridge->published_controls ||

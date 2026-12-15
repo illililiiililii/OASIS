@@ -1,0 +1,65 @@
+"""OASIS. Build only a private WinCE application volume for Home controls."""
+import os
+import hashlib
+from pathlib import Path
+import shutil
+from ce9_stage_probe import PyFatFS,fat32_inventory,verify_allocation
+import mmap
+from build_gd13my_home_trial import AV_EXE,NAVI_EXE,patch_av,patch_navigation,center_map_clock
+from reflow_gd13my_av_layout import reflow_radio
+from reflow_gd13my_settings import ARCHIVE_NAMES,HOME_SOURCE_SHA,app_files
+from inspect_ce_pe import rom_exports
+
+ROOT=Path(__file__).resolve().parents[1]
+WORK=ROOT.parent/'Workspace'
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inspect(path):
+    with path.open('rb') as stream,mmap.mmap(stream.fileno(),0,access=mmap.ACCESS_READ) as m:
+        with memoryview(m)[1048576:] as raw:
+            meta=fat32_inventory(raw,2048)
+            assert meta['fats_equal']
+    with PyFatFS(str(path),offset=1048576,read_only=True) as fs:
+        paths=list(fs.walk.files('/'))
+        verify_allocation(fs,paths,meta['data_clusters'])
+        return {p:sha(fs.readbytes(p)) for p in paths}
+
+
+def build():
+    base=ROOT/'build/native-faces-lcd/app/GD13MY'
+    pair=tuple((base/n).read_bytes() for n in ARCHIVE_NAMES)
+    assert tuple(map(sha,pair))==HOME_SOURCE_SHA
+    files=dict(app_files(*pair))
+    cc=Path(os.environ['GD13MY_HOME_CC'])
+    exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
+    return {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True)),
+            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True))}
+
+
+if __name__=='__main__':
+    if not __debug__ or shutil.disk_usage(WORK).free<10*1024**3:
+        raise RuntimeError('lab preconditions')
+    old=WORK/'rc5/candidate.img'
+    dest=WORK/'oasis17/media-lab.img'
+    assert not dest.exists()
+    with old.open('rb') as f:
+        assert hashlib.file_digest(f,'sha256').hexdigest()=='65133ab6bca9e79794194a72c58d3ba59d86897538ec87db8b71ae9634885c29'
+    ref=inspect(old)
+    assert len(ref)==123
+    updates=build()
+    for name,body in updates.items():
+        print(name,ref[name],sha(body),len(body))
+    with dest.open('xb') as target,old.open('rb') as source:
+        shutil.copyfileobj(source,target)
+    with PyFatFS(str(dest),offset=1048576,preserve_case=True) as fs:
+        for name,body in updates.items():
+            fs.remove(name)
+            fs.writebytes(name,body)
+            ref[name]=sha(body)
+    assert inspect(dest)==ref
+    with dest.open('rb') as f:
+        print(hashlib.file_digest(f,'sha256').hexdigest())

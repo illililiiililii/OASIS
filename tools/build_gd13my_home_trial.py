@@ -41,7 +41,7 @@ def branch(src, dest):
     return 0xea000000 | ((delta // 4) & 0xffffff)
 
 
-def build_text(compiler, address, api_slots, sources, symbols, entries, assets=None, *, native_clock=False):
+def build_text(compiler, address, api_slots, sources, symbols, entries, assets=None, *, native_clock=False, media_lab=False):
     imports = []
     for name, slot in api_slots.items():
         imports.extend((f'.global {name}', f'{name}:', f'ldr ip, ={slot}',
@@ -70,6 +70,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         command += [f'-Wl,--defsym={name}={value:#x}' for name, value in symbols.items()]
         if native_clock:
             command.append('-DI30_NATIVE_CLOCK')
+        if media_lab:
+            command.append("-DOASIS_MEDIA_LAB")
         subprocess.run(command, check=True, timeout=60)
         with image.open('rb') as stream:
             elf = ELFFile(stream)
@@ -80,7 +82,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
 
 
 def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_name, hooks, section_names,
-                state_bytes=128, code_span=0x4000, assets=None, native_clock=False):
+                state_bytes=128, code_span=0x4000, assets=None, native_clock=False, media_lab=False):
     # These sealed EXEs load at their stock preferred base. The CE loader fills only the new IAT.
     pe = pefile.PE(data=stock)
     hdr = pe.OPTIONAL_HEADER
@@ -104,7 +106,7 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
     if native_clock:
         symbols.update(clock_command_entries=state+192, clock_command_map=state+192+0x360)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
-                             tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock)
+                             tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab)
     if len(code) > data_rva - code_rva:
         raise ValueError('Home code overlaps data')
     result = bytearray(stock)
@@ -176,7 +178,7 @@ def center_map_clock(stock):
     return bytes(result)
 
 
-def patch_av(stock, compiler, exports):
+def patch_av(stock, compiler, exports, *, media_lab=False):
     pe = pefile.PE(data=stock)
     if unpack_from('<I', pe.get_data(0x14f98, 4))[0] != 0x9f6bc:
         raise ValueError('Unexpected stock power-state call in the CLOCK branch')
@@ -196,7 +198,7 @@ def patch_av(stock, compiler, exports):
          'stock_clock_power_iat': 0x9f6bc}, 'av_bridge',
         ((0x25f4c, 0xe1a00008, '_start'), (0x24f24, 0xe59f3070, 'av_clock_short'),
          (0x6aee0, 0xe594305c, 'av_usb_load_status')),
-        (b'.i30av', b'.i30ai'), state_bytes=132,
+        (b'.i30av', b'.i30ai'), state_bytes=152 if media_lab else 132, media_lab=media_lab,
     )
 
 
