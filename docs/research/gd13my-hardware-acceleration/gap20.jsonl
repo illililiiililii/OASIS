@@ -1,0 +1,4 @@
+{"markers": ["1616 route_stock_bt 1 1", "OASIS16 START request", "3004 local_goodbye 1 0", "3013 local_retired 1 0", "3013 projection_exit 12 1", "3037 usb_auth_end 0 2", "3038 usb_accessory_end 1 2"], "last_transfers": [["out", 39, 3001], ["out", 37, 3004], ["in", 512, 3004], ["in", 23, 3005], ["in", 345, 3007], ["in", 35, 3012]]}
+{"cycle": 1, "handle": "reopen", "interface": 0, "endpoints": [129, 1], "stages": ["ClientHello sent", "authenticated service discovery completed", "FF10: first 800x480", "FF10: DD accepted I420", "FF10: closed"], "presented": 4, "retired": true, "error": null, "io": [["out", 10, 121], ["in", 12, 127], ["out", 197, 376]], "transfers": 61, "ms": 3065}
+{"markers": ["1525 usb_accessory_end 0 0"], "last_transfers": []}
+{"cycle": 2, "handle": "reopen", "interface": 0, "endpoints": [129, 1], "stages": [], "presented": 0, "retired": false, "error": ["out", "Timeout", 121], "io": [], "transfers": 0, "ms": 1554}

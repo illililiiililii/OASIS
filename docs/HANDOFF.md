@@ -2,7 +2,7 @@
 
 ## OASIS 20 · 2026-12-16 · [실폰·USB·DSP 인계](research/gd13my-hardware-acceleration/oasis20.md)
 
-28d5c72, ca2f709, 3e7a69d. 삼성폰 직접 ARM에서 이전 링크 유지와 재개방 모두 종료 뒤 두 번째 OUT 10바이트 이후 버전 IN 없음. USB 모드 외부 전환 대조만 10/10. 단일 TLS 표시 복귀 10/10, STOP은 모두 해제 이전. tools/evidence20.py 및 result20.json 참조. 재시험 시 폰 reader 수명과 실제 전기적 재열거를 분리한다. 단순 파이프 초기화 반복 금지. OASIS_TRIAL_READY_POLL은 PC 실험 전용 기본 OFF. Terra 37fcceb는 CSR 합성, 다음 간접분기 이전까지. RC5 뷰어 20261216-001119 통합 홈 복원, 신규 OEM 아님. RC6 및 실기 설치 HOLD.
+28d5c72, ca2f709, 3e7a69d. 삼성폰 직접 ARM에서 이전 링크 유지와 재개방 모두 종료 뒤 두 번째 OUT 10바이트 이후 버전 IN 없음. 30초 대기 대조는 accessory,adb 유지 후 첫 OUT 121. USB 모드 외부 전환 대조만 10/10. 단일 TLS 표시 복귀 10/10, STOP은 모두 해제 이전. tools/evidence20.py 및 result20.json 참조. 재시험 시 폰 reader 수명과 실제 전기적 재열거를 분리한다. 단순 파이프 초기화 반복 금지. OASIS_TRIAL_READY_POLL은 PC 실험 전용 기본 OFF. Terra 37fcceb는 CSR 합성, 다음 간접분기 이전까지. RC5 뷰어 20261216-001119 통합 홈 복원, 신규 OEM 아님. RC6 및 실기 설치 HOLD.
 
 ## OASIS 19 · 2026-12-15 · 1df97f7 이후
 

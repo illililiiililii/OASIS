@@ -216,6 +216,7 @@ def main():
     parser.add_argument('--cycles',type=int,default=10)
     parser.add_argument('--frames',type=int,default=4)
     parser.add_argument('--hide', type=int, choices=range(11), default=0)
+    parser.add_argument('--gap', type=int, choices=(1, 30), default=1)
     args=parser.parse_args()
     if not __debug__ or not 1<=args.cycles<=20 or not 1<=args.frames<=30 or sha256(DLL.read_bytes()).hexdigest()!=DIGEST:
         raise ValueError('unsafe configuration')
@@ -258,7 +259,8 @@ def main():
                     raise Timeout('no external re-enumeration')
                 sleep(2)
                 link=acquire(backend,args.port,True)
-            sleep(1)
+            if index+1 < args.cycles:
+                sleep(args.gap)
     finally:
         if link:
             link.close()
