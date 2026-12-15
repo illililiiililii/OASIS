@@ -16,6 +16,9 @@ def summarize(folder):
     timing = data['timing']
     require(data['tls'] and data['sent'] == data['acks'] == len(events) == len(timing) == 4, 'transport')
     require([r['rgb_matches_au'] for r in events] == [1,2,3,4], 'LCD mismatch')
+    for index, (ref, event) in enumerate(zip(data['lcd_reference'], events, strict=True), 1):
+        require(event['ack'] == index and event['rgb'] == ref['rgb'], 'wrong LCD digest')
+        require(len(event['planes']) == 1 and event['planes'][0]['uyvy'] == ref['uyvy'], 'wrong UYVY digest')
     require(data['display_released'], 'no display release')
     require(data['acknowledged'] == data['received'] == len(data['firmware']), 'IRQ mismatch')
     require(data['dsp_version'] >= 2 and data['stop'] == 'guest_stopped', 'boot or stop')
@@ -38,6 +41,9 @@ def summarize(folder):
     require(totals('display_dropped_suppressed') == [0,0], 'dropped output')
     if dsp:
         require('dsp_fallback' not in rows and totals('vid_decode_try_ok') == [4,3], 'unexpected fallback')
+        require(totals('vid_return_ok_unknown') == [1,0], 'driver cleanup was not confirmed')
+    free = [x[1] for x in rows['system_busy_ms_ram_free']]
+    require(all(free), 'missing guest RAM sample')
     ms = [r['ack_ms'] for r in timing]
     guest = [1000*r['guest_ticks']/32768 for r in timing]
     report = dict(decoder=mode, inputs=[t['h264_sha256'] for t in timing],
@@ -45,11 +51,26 @@ def summarize(folder):
                   host_ack_median_after_first=statistics.median(ms[1:]),
                   guest_ack_median_after_first=statistics.median(guest[1:]),
                   guest_decode_calls_and_ms=totals('decode_calls_ms'),
-                  guest_min_free_bytes=min(x[1] for x in rows['system_busy_ms_ram_free']),
+                  guest_min_free_bytes=min(free), guest_final_free_bytes=free[-1],
+                  guest_busy_and_elapsed_ms=[totals('system_busy_ms_ram_free')[0], totals('perf_ms_frames')[0]],
+                  guest_present_samples_and_ms=totals('presentation_samples_ms'),
+                  guest_dropped_suppressed=totals('display_dropped_suppressed'),
+                  access_unit_bytes=[t['bytes'] for t in timing],
+                  matched_lcd=[e['rgb_matches_au'] for e in events],
+                  irq_reads_and_acks=[data['received'],data['acknowledged']],
+                  driver_payload=[{k:s[k] for k in ('size','consumed','packed','black','irq_ack')}
+                                  for s in data['surfaces']],
                   guest_ddraw_copy_send_ms=totals('ddraw_copy_send_ms'),
                   output_plane=[p['planes'][0]['vid'] for p in events],
                   driver_return_ok_unknown=totals('vid_return_ok_unknown'),
                   dsp_model_cycles=[cycles for op,cycles,_ in data['firmware'] if op == 0x803])
+    if (folder/'aa-safety.json').exists():
+        safety = json.loads((folder/'aa-safety.json').read_bytes())
+        require(safety['state'] == 'complete', 'incomplete safety exercise')
+        ticks = {e['event']: e['ticks'] for e in safety['events']}
+        report.update(reverse_to_focus_loss_ms=1000*(ticks['focus-yielded']-ticks['reverse-requested'])/32768,
+                      return_to_projection_ms=1000*(ticks['projection-restored']-ticks['reverse-cleared'])/32768,
+                      queued_tap_to_ack_lcd_ms=1000*(ticks['last-frame']-ticks['tap-queued'])/32768)
     if 'host_cpu' in events[0]:
         elapsed = events[-1]['host_wall']-events[0]['host_wall']
         report.update(host_cpu_seconds=events[-1]['host_cpu']-events[0]['host_cpu'],
