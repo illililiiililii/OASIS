@@ -49,3 +49,7 @@ Terra c34499b와 독립 ARM 코드 대조. .061 LibSound lSoundGetMuteValue는 �
 게스트 av-test-20261215-154716에서 빈 상태→가상 라디오→현위치→홈→중앙 두 번→다음→이전→DMB→현위치→홈→중앙 두 번. FM 94.5→101.1→94.5 확인. [가상 응답](mute17.txt)은 1,0,1,0. DMB 순정 화면은 수신 채널 없음, 홈 신호 표시기는 신호 있음이었다. 신호 세기와 채널 재생을 구분한다. 실음·실기 안전 미확인. 로컬 증거 Workspace/oasis17/home-{empty,fm,muted,dmb}.png. 고정 주소 Home14 관측기는 이 빌드에서 위치가 달라 attached 한 줄뿐이므로 이 빌드의 판정에는 사용하지 않았다.
 
 회귀 64건 통과. python -B -m unittest test_gd13my_home_arm test_media17 test_gd13my_guest_audio test_gd13my_reflow_pages test_gd13my_map_viewport_probe test_feedback17 test_ingress17. 기존 ARM 대역은 Safe→Camera→Safe 재확인을 교대 호출로 오인했다. 이벤트 핸들을 분리해 수정하고 커널 안전 검사 유지. [DSP 적재 기록](boot17.jsonl)에서 생존 요청 3회 모두 50개 세그먼트 및 두 워드 제외 전 영역 일치, 응답 0회. 이는 샘플 시점의 적재 증거다.
+
+## RC5 원본 홈 대조
+
+[고정 주소 추적](home17.jsonl). 이전 OEM 설치 저널에서 RC5를 복원한 20261215-160414 게스트. GDdmedia 0xaf690 bx r3 진입 시 대상이 lSystemGetCurDevID의 세 ARM 명령 및 객체 상대 거리와 일치했다. 객체+8은 0xffffffff, 직후 0xaf694 반환값도 0xffffffff, band/source 0/0이 PostMessage 성공 후 NAV에서 수신되고 수락됐다. 이 경우 정상적인 빈 소스가 실제로 전달됐다. 부팅 시 가상 MICOM 입력부터 소스 판정까지 전 구간을 실시간 추적한 것은 아니다. tests/verify_home14.py의 잘못된 객체 주소 거부 및 이전 ARM 검사를 통과했다. 변경 전 RC5 통합 홈으로 뷰어를 복원해 두었으므로 새 조작 바는 사설 시험본에서만 보인다.

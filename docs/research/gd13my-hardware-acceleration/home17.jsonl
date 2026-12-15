@@ -1,0 +1,16 @@
+{"event": "attached", "ticks": 0, "host": 158558.649891}
+{"event": "owner", "ok": false, "ticks": 8992729, "host": 158799.1713491}
+{"event": "map_handle", "ok": true, "ticks": 20361414, "host": 159144.7199443}
+{"event": "existing", "ok": true, "ticks": 20361417, "host": 159144.7207875}
+{"event": "view", "ok": true, "ticks": 20361432, "host": 159144.7218161}
+{"event": "listener", "ok": true, "ticks": 20361445, "host": 159144.7244565}
+{"event": "requested", "ok": true, "ticks": 20361461, "host": 159144.7259326}
+{"event": "owner", "ok": true, "ticks": 20361993, "host": 159144.7538415}
+{"event": "getter", "device_id": 4294967295, "target": 1093865928, "ticks": 20362900, "host": 159144.7949193}
+{"event": "device", "device_id": 4294967295, "ticks": 20362900, "host": 159144.7963487}
+{"event": "panel", "ok": true, "ticks": 20362963, "host": 159144.7999752}
+{"event": "matched", "matched": true, "ticks": 20362963, "host": 159144.8005726}
+{"event": "publish", "band": 0, "source": 0, "ticks": 20362964, "host": 159144.8011463}
+{"event": "queued", "ok": true, "ticks": 20362978, "host": 159144.8021932}
+{"event": "received", "band": 0, "source": 0, "ticks": 20422004, "host": 159146.4265781}
+{"event": "accepted", "band": 0, "source": 0, "ticks": 20422005, "host": 159146.427129}

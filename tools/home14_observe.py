@@ -15,6 +15,7 @@ from gd13my_arm import instruction
 # Virtual addresses, two ARM words including the call-return site.
 SITES = {
     0xaf3bc: ("owner", 0xe3530000, 0x1a00002e),
+    0xaf690: ("getter", 0xe12fff13, 0xe24030b8),
     0xaf694: ("device", 0xe24030b8, 0xe3530003),
     0xaf720: ("band", 0xebfffe4f, 0xe3500000),
     0xaf724: ("valid", 0xe3500000, 0x0a000080),
@@ -41,7 +42,23 @@ def decode(cpu, pc, read=instruction):
         return cpu.reg_read(UC_ARM_REG_R0 + n)
 
     row = dict(event=event)
-    if event == "device":
+    if event == "getter":
+        # OASIS. Record only the stock current-source enum. Resolve the
+        # relocated literal rather than assuming the preferred DLL base.
+        target = reg(3)
+        if not target or target & 3 or target > 0xffff0000:
+            return None
+        if tuple(read(cpu, target + n) for n in (0, 4, 8)) != (
+                0xe59f3004, 0xe5930008, 0xe1a0f00e):
+            return None
+        obj = read(cpu, target + 12)
+        if obj != target + (0x10812c - 0x1011c8):
+            return None
+        current = read(cpu, obj + 8)
+        if current is None:
+            return None
+        row.update(device_id=current, target=target)
+    elif event == "device":
         row["device_id"] = reg(0)
     elif event == "band":
         row["band"] = reg(0)
@@ -71,7 +88,7 @@ def attach(cpu, emit, read=instruction):
         if row is None:
             return
         # Avoid logging every dispatch tick. Keep all PostMessage transitions.
-        if pc in (0xaf3bc, 0xaf694, 0xaf720, 0xaf724, 0xaf760, 0xaf774):
+        if pc in (0xaf3bc, 0xaf690, 0xaf694, 0xaf720, 0xaf724, 0xaf760, 0xaf774):
             if last.get(pc) == row:
                 return
             if pc == 0xaf760:

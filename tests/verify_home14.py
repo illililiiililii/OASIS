@@ -97,6 +97,17 @@ if __name__ == "__main__":
         actual = unpack_from("<II", pe.get_data(pc - 0x10000, 8))
         require(actual == (a, b), (name, actual))
         require(decode(None, pc, lambda _, at: a if at == pc else b ^ 1) is None, "wrong image")
+    getter = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+    getter.mem_map(0x10000, 0x100000)
+    getter.mem_write(0xaf690, pack("<II", *SITES[0xaf690][1:]))
+    getter.reg_write(UC_ARM_REG_R0+3, 0x211c8)
+    getter.mem_write(0x211c8, pack("<IIII", 0xe59f3004, 0xe5930008, 0xe1a0f00e, 0x2812c))
+    for source in (0xffffffff, 0x81):
+        getter.mem_write(0x28134, pack("<I", source))
+        require(decode(getter, 0xaf690, lab.word) == dict(
+            event="getter", device_id=source, target=0x211c8), "getter")
+    getter.mem_write(0x211d4, pack("<I", 0x28130))
+    require(decode(getter, 0xaf690, lab.word) is None, "wrong object")
     publisher(av)
     mapping(nav)
     consumer(nav)
