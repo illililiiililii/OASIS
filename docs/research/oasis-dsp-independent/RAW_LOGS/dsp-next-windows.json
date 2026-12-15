@@ -1,0 +1,47 @@
+{
+  "scope": "GNU disassembly, not execution; 01840000 device mapping not established",
+  "bridge_sha256": "4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae",
+  "dis_sha256": "0c13e892c1206d068dd2bf0105a63b54fba192675fbd95e58a21737e13a10272",
+  "windows": [
+    {
+      "pc": "0x83f21afc",
+      "segment_start": "0x83f21860",
+      "segment_end_exclusive": "0x83f21ca0",
+      "source_va": "0x102539d8",
+      "listing": [
+        "83f21afc b .S2 b4",
+        "83f21b00 addkpc .S2 0x83f21b04,b3,4",
+        "83f21b04 mvk .S1 -22560,a4",
+        "83f21b08 mvkh .S1 2213281792,a4",
+        "83f21b0c or .D2 0,b14,b4",
+        "83f21b10 mvk .S2 -30016,b0",
+        "83f21b14 mvkh .S2 2213478400,b0",
+        "83f21b18 mvk .S2 6948,b3",
+        "83f21b1c mvkh .S2 2213675008,b3",
+        "83f21b20 bnop .S2 b0,0",
+        "83f21b22 nop 5"
+      ]
+    },
+    {
+      "pc": "0x83ef8dd4",
+      "segment_start": "0x83ef67e0",
+      "segment_end_exclusive": "0x83ef9b40",
+      "source_va": "0x10236540",
+      "listing": [
+        "83ef8dd4 mvk .L1 0,a3",
+        "83ef8dd8 mvkh .S1 25427968,a3",
+        "83ef8ddc <fetch packet header 0xe3200002>",
+        "83ef8de0 mvk .S2 64,b4",
+        "83ef8de2 mvk .L2 0,b6",
+        "83ef8de4 || add .S2X b4,a3,b4",
+        "83ef8de8 stw .D1T2 b6,*+a3(0)",
+        "83ef8dec || subaw .D2 b4,8,b5",
+        "83ef8df0 ldw .D1T1 *+a3(0),a3",
+        "83ef8df4 || stw .D2T2 b6,*+b4(0)",
+        "83ef8df6 stw .D2T2 b6,*+b5(0)",
+        "83ef8df8 ldw .D2T2 *+b4(0),b4",
+        "83ef8dfa || bnop .S2 b3,0"
+      ]
+    }
+  ]
+}

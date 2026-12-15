@@ -116,3 +116,13 @@ analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin
 입력 레지스터 저장소는 시험을 위해 초기화됐으며 B0 `deadbeef`, IER `ffff`도 합성 시작값이다. B15/B14/B3/AMR의 의미 있는 값은 블록의 해당 쓰기 이후만 주장한다. 블록은 원문에 일치하는 12개 명령을 확인하고 memory load/store·외부 흐름 등을 거부하며 각 명령 p-code를 순차 실행했다. 따라서 **값 의미의 모델 시험**이며 이 구간의 파이프라인 타이밍이나 병렬성은 검증하지 않는다. 명령 실행 후 메모리/MMIO 접근은 없었고 `83f21af0 MVC B3,CSR`의 기존 CSR 상태가 미확정이므로 실행 전에 중단했다. 별도 예비 Ghidra 실행에서 이 명령은 CSR 미초기화 경고를 낸 바 있다. 이는 이 시험의 첫 검증 차단점이지 실제 기기 부팅 실패의 증거가 아니다.
 
 [원본 50개 로드 레코드 대조](RAW_LOGS/ghidra-first-block-map.json): 코드 `83f21ac0`은 `[83f21860,83f21ca0)` 안, `B15=83d76928`은 `[83d76940,83dad5a0)` 시작보다 24바이트 앞, `B14=83eff840`은 `[83efcde0,83eff840)`의 배타적 끝 주소다. 적재 레코드에 속하지 않는다는 사실은 예약되지 않은 RAM이나 잘못된 스택을 의미하지 않는다. 실제 RAM 맵·예약·사용 가능 여부는 미검증이다. [세그먼트 추출기](../../../tools/oasis-dsp-experiment/extract-target.py)는 원본 bridge와 해당 세그먼트 해시를 검증한다. 위 headless 명령에서 `-postScript OasisFirstBlock.java <stock-target.bin>`을 사용한다. 실기 DSP, 장치, WinCE 및 USB는 사용하지 않았다.
+
+## CSR 합성 상태와 다음 분기 조사
+
+[TI SPRU732J 2.9.3](https://www.ti.com/lit/ug/spru732j/spru732j.pdf#page=38)은 CSR의 CPU ID·revision이 MVC로 쓰이지 않으며 EN은 reset 후 불확정이고 일부 필드는 supervisor 권한을 요구한다고 설명한다. geepot `data/languages/c6000_manual.sinc:29–32`도 이전 CSR을 읽어 보존하는 필드가 있다. 따라서 앞 시험에서 0으로 초기화된 미확인 CSR을 실제 기기 상태로 취급해서는 안 된다.
+
+[별도 CSR 대조 시험](../../../tools/oasis-dsp-experiment/OasisCsrProbe.java)은 순정 B3=0을 쓰기 전에 CSR `10000100`을 **합성 가정**으로 지정했다. Ghidra p-code는 CSR `10000100`을 유지했고 이어 원문 MVK/MVKH로 B4 `83ef8dd4`를 만들었다. [로그 발췌](RAW_LOGS/ghidra-csr-probe.log). 이는 선택된 하나의 입력에 대한 ISA 모델 실험이며 실제 OMAP CSR·권한·reset 값 또는 순정 부팅을 증명하지 않는다. 원래 조건이 불명인 상태의 실행은 이전처럼 CSR에서 차단된다. 두 번째 `83f21afc B.S2 B4`는 첫 번째 B0 전용 제한 패치의 허용 대상이 아니고 분기 지연 실행 및 도착 후 주변장치 모델이 없어 **실행 전** 중단했다.
+
+[원본 바이트 GNU 역어셈블](RAW_LOGS/dsp-next-windows.json): 분기 주소와 다음 대상 `83ef8dd4`는 각각 로드 세그먼트 `[83f21860,83f21ca0)`, `[83ef67e0,83ef9b40)` 안이다. 정적 목록에는 `addkpc`와 compact/병렬 명령 및 `01840000` 기반 store/load가 나온다. 명령을 실행하지 않았고 해당 주소의 장치 의미, 접근 허가·순서·DMA/MMIO 효과는 입증하지 못했다. branch delay, compact packet, 메모리 매핑과 실제 외부 상태 모델이 선행되어야 한다. 현재 실제 DSP 부팅·alive 응답·Mailbox/shared-memory 명령 처리 및 실제 코덱 실행은 확인하지 못했으며 강제 성공 응답도 만들지 않았다. 전체 에뮬레이터 구현과 별개로 TI의 C64x+ cycle simulator 또는 적합한 검증된 실행 엔진이 필요하다.
+
+재현은 앞 절의 headless 명령에서 `-postScript OasisCsrProbe.java <stock-target.bin>`을 사용한다. 정적 창은 `python -B tools/oasis-dsp-experiment/inspect-next.py --bridge <dsp_bridge.dll> --dis <tic6x-dis.exe>`로 얻는다. 고정된 합성 CSR은 시험 코드에서 명시적으로 확인할 수 있다. WinCE·기기 미사용, D: 여유 약 57GiB, 순정 원본 불변.
