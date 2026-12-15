@@ -1,0 +1,63 @@
+{
+  "scope": "AST inventory of three modules only; no import, guest or DSP execution",
+  "modules": {
+    "tools/emulate_gd13my.py": {
+      "sha256": "55fb9acf98fd1ec9664fb18f17febc29b20b7f6ae99b34d38dbe57b0155aaeec",
+      "cpu_creation_and_start_calls": [
+        {
+          "line": 110,
+          "call": "Uc(UC_ARCH_ARM, UC_MODE_ARM)"
+        },
+        {
+          "line": 437,
+          "call": "self.cpu.emu_start(entry, 0, timeout=remaining, count=instructions)"
+        }
+      ]
+    },
+    "tools/gd13my_mmio.py": {
+      "sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+      "cpu_creation_and_start_calls": [],
+      "RegisterBank": {
+        "bases": [],
+        "methods": [
+          "__init__",
+          "read",
+          "write"
+        ],
+        "write_body": "def write(self, offset, size, value):\n    self.data[offset:offset + size] = value.to_bytes(size, 'little')"
+      },
+      "PowerRegisters": {
+        "bases": [
+          "RegisterBank"
+        ],
+        "methods": [
+          "__init__",
+          "wake"
+        ]
+      },
+      "ClockManager": {
+        "bases": [
+          "RegisterBank"
+        ],
+        "methods": [
+          "__init__",
+          "read",
+          "write"
+        ]
+      },
+      "ResetBank": {
+        "bases": [
+          "RegisterBank"
+        ],
+        "methods": [
+          "__init__",
+          "write"
+        ]
+      }
+    },
+    "tools/view_gd13my.py": {
+      "sha256": "0997927fee528ff5864ff0fd391c6b77a97e930489a0633ce8ec2f5f263e15e0",
+      "cpu_creation_and_start_calls": []
+    }
+  }
+}

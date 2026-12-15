@@ -1,0 +1,48 @@
+# OASIS · 순정 DSP 독립 실행 가능성 판정
+
+2026-12-15. 기준 독립 브랜치 `8638a65`, Astra 코드 `270bcf8` 이후 사용자 작업 중인 실행 환경의 읽기 전용 소스. WinCE·실폰·USB 미사용, 별도 DSP 실행 및 대형 설치 없음. 이 문서는 기존 주소 재계산이 아니라 실행 엔진, 원본 이미지 복사와 실행 가능성을 조사한다. 결론: **현재 OASIS PC 에뮬레이터에는 C64x+ 실행 엔진이 없어 순정 DSP를 실행할 수 없다. 독립 ISA 실행은 후보가 있으나 실제로 성공한 도구나 실행 결과는 아직 없다.**
+
+## PC 에뮬레이터의 경로
+
+[기계적으로 재현한 AST 결과](RAW_LOGS/cpu-inventory.json): `tools/emulate_gd13my.py:110`은 `Uc(UC_ARCH_ARM, UC_MODE_ARM)` 하나를 만들고 `:437`은 그 ARM CPU만 `emu_start`한다. `:31,138` IVA의 3개 SRAM 구간은 동일 CPU 주소공간의 메모리 매핑이다. `tools/view_gd13my.py`의 실행 스레드는 게스트 작업용이며 두 번째 DSP CPU 생성이 아니다. 이 세 모듈의 정적 스캔이며 다른 저장소·미포함 플러그인 전체를 부정하는 증거는 아니다.
+
+`gd13my_mmio.py:490–507`의 `ClockManager`는 IVA PLL 설정 7에 대해 lock 비트를 돌려준다. `:510–520` `PowerRegisters`는 `RegisterBank`의 write를 그대로 상속한다. `RegisterBank.write`는 바이트 배열에 값을 저장할 뿐 새 코어, 실행 스케줄러 또는 reset-release 콜백을 호출하지 않는다. 이는 순정 ARM이 reset 관련 레지스터 쓰기를 실행할 수 있어도 PC 모델이 그 쓰기에서 DSP 실행을 시작하지 않는다는 코드 근거다. `:1431,1437` mailbox와 IVA MMU는 단순 `ResetBank`; IRQ 라우터 `boot_devices`의 source 목록에는 이 두 인스턴스가 등록되지 않는다. `LcdDisplay`의 UYVY 합성은 별개이며 DSP, 하드웨어 DMA와 실제 LCD scanout 완료가 아니다.
+
+## 순정 이미지와 실행 순서
+
+[해시 고정 이미지 분석](RAW_LOGS/image-execution-evidence.json), [ARM 코드](RAW_LOGS/boot-arm.json): `.061 dsp_bridge.dll` SHA-256 `4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae`, 0으로 종결되는 50개 (목적지, 크기, PE 소스) 레코드, 총 2,437,588바이트, 목적 구간 `[83c00000,84000000)` 안에 있으며 서로 겹치지 않는다. 실제 테이블의 첫 512바이트 목적지 `83c00000`, 소스 VA `10001238`을 독립 파싱했다. GNU tic6x 역어셈블 결과 첫 명령들은 `83f21ac0`을 구성해 분기하고 이 주소는 별도 세그먼트에 존재한다. 이 결과는 **바이트 복원 및 역어셈블**이지 CPU 실행이 아니다.
+
+순정 ARM `0x102577dc`부터 시계·리셋 초기화, `0x102577e8 → 0x10257530`의 테이블 순회, `0x1025759c → 0x10257154 → 0x10257194`의 각 복사 호출, `0x102577f4 → 0x10257200` 시작 경로, `0x102577f8 → 0x102575e8` alive 검사 순서다. `0x10257488–b0`은 객체가 가리키는 레지스터 `+0x50`의 비트 0·1·2를 순서대로 설정한다. 실제 레지스터 매핑/리셋 시퀀스 전체는 ARM과 OAL 매핑을 함께 추적해야 하며 위 사실만으로 reset 물리 주소나 DSP PC를 단정하지 않는다. 시작 코드가 쓰는 인터럽트 제어·스택, DSP MMU, cache, mailbox 및 공유 메모리 응답은 별도의 모델이 필요하다.
+
+핸드셰이크 구간 `0x83d99280`의 32비트 명령 다음 `0x83d99282`에서 16비트 병렬 명령이 출력된다. 따라서 C64x+ compact fetch packet과 명령 지연·병렬 의미를 모르는 C64x 디코더로 실행 성공을 가정할 수 없다. `tic6x-dis.exe`는 역어셈블러이지 시뮬레이터가 아니다.
+
+## 이용 가능한 외부 후보
+
+| 후보 | 확인한 사실 | 이 프로젝트의 판정 |
+|---|---|---|
+| TI 레거시 CCS | [SPRU600I 표 1-1](https://www.ti.com/lit/ug/spru600i/spru600i.pdf)은 C64x+ CPU cycle-accurate 및 C6455/DM6446 device 구성을 열거한다. [CCSv4.2 릴리스 노트](https://software-dl.ti.com/dsps/dsps_public_sw/sdo_ccstudio/CCSv4/CCS_4_2_3/ReleaseNote.htm)는 C64x+ simulator의 장치별 맵 선택과 watchpoint를 설명한다. | ISA 후보. **OMAP3530 전체 SoC 지원, 해당 버전의 현재 다운로드·라이선스·Windows 호환성, raw 분산 세그먼트의 지정 주소 주입과 재설정·주변장치 연결은 미검증.** 로컬의 제한된 검색에서 설치된 CCS는 찾지 못했다. 설치하지 않았으므로 다운로드 크기·실제 RAM·처리 속도는 미측정이다. |
+| Ghidra `geepot/ghidra-c6000` | [프로젝트](https://github.com/geepot/ghidra-c6000)는 Apache-2.0, C64x+ compact fetch 및 p-code 의미를 표기한다. [제작자 릴리스 제한](https://github.com/geepot/ghidra-c6000/blob/main/docs/release.md)은 기본 lifting이 완전한 병렬 패킷 실행기가 아니며 timing은 opt-in, 인터럽트·예외 및 복잡한 호출에 한계가 있다고 설명한다. 버전별 Ghidra/JDK 요구도 다르다. | 소규모 코드의 보조 교차 분석 후보. 현재 버전과 소프트웨어 설치·실행을 시험하지 않았고, 기본 모델의 timing 불일치는 이 펌웨어 실행에서 중대한 한계다. IRQ나 DMA 결과를 대신할 수 없다. |
+| `DragonL/YAC6xSim` | [프로젝트 설명](https://github.com/DragonL/YAC6xSim)은 C64x의 cycle-approximate simulator라고 한다. | C64x+ compact/pipeline 및 50구간 적재 지원 근거는 찾지 못했다. 소스 전체나 테스트를 수행한 것은 아니므로 절대 불가능이라고 단정하지 않는다. |
+| 일반 QEMU | [QEMU 10.1의 지원 아키텍처 목록](https://qemu.readthedocs.io/en/stable-10.1/about/emulation.html)에 TI C6000이 없다. Qualcomm Hexagon은 다른 ISA다. | 해당 공식 지원 목록 기준 즉시 사용 가능한 C64x+ backend가 아니다. 별도 비공식 포크의 존재 가능성은 배제하지 않는다. |
+
+## 최소 검증 제안과 비용
+
+1. **ISA 문턱:** 격리 환경에 사용 가능한 C64x+ 시뮬레이터가 이미 있는지 확인하고, 같은 32비트·16비트 병렬 packet과 branch delay를 TI 또는 실칩의 신뢰 가능한 예상 레지스터 값과 대조한다. 컴파일러/시뮬레이터 버전·라이선스, 입력 해시, 정지 PC와 명령 수를 기록한다. 이 단계는 실제 DSP보다 ISA 모델 검증이다. 현재 실행 불가: 호환 simulator 미설치·미검증, 여유 RAM 약 1GiB, 대형 설치 금지.
+2. **부팅 최소 시험:** 50개 레코드를 사설 메모리에 원래 주소로 복원하고 각 세그먼트 해시와 겹침을 검사한다. 실행 가능한 주소공간·스택·제어 레지스터 초기 조건을 확인한 뒤 원래 reset entry부터 제한된 명령 수로 진행한다. 처음에는 `83d99264` 및 `83c00800/804` watchpoint, 잘못된 명령·미매핑 접근에서 실패로 중단한다. 요청 `abcd5678`은 독립 ARM측 입력으로만 제공하고 `5a5a7c7c`가 **실제 DSP 명령 실행에 의한 쓰기인지** 추적한다. 미응답 대조와 잘못된 요청·비어 있는 이미지 대조는 응답이 없어야 한다. 강제 응답은 계약 테스트일 뿐 실행 성공이 아니다.
+3. **명령 왕복:** 최소 queue·address translation·mailbox/interrupt 대역과 양쪽 스케줄링을 명세하고 0a00의 생성·전달·검증을 한 건씩 추적한다. 가짜 장치 측 완료와 실제 DSP 생성 응답을 구분하고 태그/순서/타임아웃/초과 쓰기를 대조한다. 이 단계는 가상 장치 프로토콜이며 실제 DSP 성능·DMA 동작의 근거가 아니다.
+4. **영상:** codec 메모리·QDMA/iVLCD·캐시·버퍼 수명 및 디스플레이 fence를 별도로 구현·검증한 다음 여러 IDR/P 참조 벡터와 잘못된 성공, stale frame, delayed completion, 중단을 대조한다. 올바른 픽셀만으로 실기 시간이나 안전한 공유를 증명하지 않는다.
+
+복원 원본 바이트는 약 2.33MiB이고 DSP 목적 주소 창은 4MiB지만, 이는 **데이터 크기**다. Ghidra/CCS JVM, 모델·컴파일러·OS의 실제 메모리, 구현 기간과 처리 속도는 측정되지 않았다. Ghidra/CCS를 동시에 Astra 게스트와 실행하거나 임의 대형 설치를 진행하지 않는다. 펌웨어 이미지 파일은 결과물에 포함하지 않는다.
+
+## 재현
+
+```powershell
+$py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
+$rom='D:/gd13my-h264-neon/build/ti-codec-static/rom/dsp_bridge.dll'
+$dis='D:/gd13my-h264-neon/build/ti-codec-static/gnu/tic6x-dis.exe'
+& $py -B tools/oasis_cpu_inventory.py --repo D:/GD13MY-Dev-Interim/Repo
+& $py -B tools/oasis_dsp_image_evidence.py --bridge $rom --dis $dis
+& $py -B tools/oasis_dsp_boot_arm.py --bridge $rom
+```
+
+실기 설치 HOLD, 순정·RC5 보존, NEON 강제 활성화·보호영역 쓰기·불량 USB 금지 및 OEM/TLS 검증 유지를 계속 적용한다.

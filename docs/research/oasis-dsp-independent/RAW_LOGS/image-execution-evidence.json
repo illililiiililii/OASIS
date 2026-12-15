@@ -1,0 +1,57 @@
+{
+  "bridge_sha256": "4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae",
+  "segments": 50,
+  "total_payload_bytes": 2437588,
+  "first_record": {
+    "destination": "0x83c00000",
+    "length": 512,
+    "source_va": "0x10001238"
+  },
+  "overlap_pairs": [],
+  "disassembler_sha256": "0c13e892c1206d068dd2bf0105a63b54fba192675fbd95e58a21737e13a10272",
+  "disassembly_not_execution": {
+    "0x83c00000": {
+      "segment_base": "0x83c00000",
+      "segment_length": 512,
+      "instructions": [
+        "83c00000 mvk .S2 6848,b0",
+        "83c00004 mvkh .S2 2213675008,b0",
+        "83c00008 b .S2 b0",
+        "83c0000c mvk .L2 0,b0",
+        "83c00010 mvc .S2 b0,ier",
+        "83c00014 nop 1",
+        "83c00018 nop 1",
+        "83c0001c nop 1"
+      ]
+    },
+    "0x83f21ac0": {
+      "segment_base": "0x83f21860",
+      "segment_length": 1088,
+      "instructions": [
+        "83f21ac0 mvk .L2 0,b0",
+        "83f21ac4 mvc .S2 b0,ier",
+        "83f21ac8 mvk .S2 26928,b15",
+        "83f21acc mvkh .S2 2211643392,b15",
+        "83f21ad0 mvk .S2 -4,b0",
+        "83f21ad4 mvkh .S2 196608,b0",
+        "83f21ad8 add .D2 b0,b15,b15",
+        "83f21adc and .D2 -8,b15,b15"
+      ]
+    },
+    "0x83d99264": {
+      "segment_base": "0x83d76940",
+      "segment_length": 224352,
+      "instructions": [
+        "83d99264 mvk .S2 22136,b10",
+        "83d99268 mvkh .S2 2882338816,b10",
+        "83d9926c mvk .S1 -17716,a3",
+        "83d99270 mvkh .S1 2212036608,a3",
+        "83d99274 ldw .D2T1 *+b15(4),a4",
+        "83d99278 b .S2X a3",
+        "83d9927c addkpc .S2 0x83d99284,b3,3",
+        "83d99280 mvk .L2 4,b4",
+        "83d99282 || mvk .L1 1,a6"
+      ]
+    }
+  }
+}
