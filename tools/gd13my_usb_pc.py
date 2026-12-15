@@ -3,7 +3,6 @@
 from concurrent.futures import ThreadPoolExecutor, wait
 import os
 from pathlib import Path
-from struct import unpack_from
 import sys
 from time import monotonic
 
@@ -12,6 +11,8 @@ from gd13my_musb import DEVCTL, DMA_INTR, INTRRX, INTRTX, INTRUSB, HostMusb, Usb
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from i30_receiver.cli import libusb_path
+from i30_receiver.protocol import VERSION_OPTIONS_MAX, version_response
+from i30_receiver.wire import Message, ProtocolError
 from i30_receiver.transport import (GD13MY_ACCESSORY_IDENTITY, Disconnected, Timeout, TransportError,
                                     request_aoa)
 from i30_receiver.usb_pc import PyUsb
@@ -20,7 +21,6 @@ from i30_receiver.usb_pc import PyUsb
 # Automatic selection never sends vendor requests to arbitrary USB hardware.
 AUTO_PHONE_IDS = {(0x04e8, 0x6860)}
 VERSION_REQUEST = bytes.fromhex('00030006000100010006')
-VERSION_PREFIX = b'\x00\x03\x00\x08\x00\x02'
 VERSION_REPLY_SECONDS = 4
 VERSION_RECOVERY_LIMIT = 2
 AOA_REENUMERATE_SECONDS = 8
@@ -513,18 +513,25 @@ class PhonePort:
         data = self.read_bulk_packet(link, address, size)
         if self.version_input is not None:
             self.version_input.extend(data)
-            if len(self.version_input) >= 12:
-                packet = bytes(self.version_input)
+            buf = self.version_input
+            if len(buf) < 4:
+                return data
+            expected = 4 + int.from_bytes(buf[2:4], 'big')
+            if buf[:2] != b'\x00\x03' or not 12 <= expected <= 12 + VERSION_OPTIONS_MAX or len(buf) > expected:
                 self.version_input = None
-                if len(packet) == 12 and packet.startswith(VERSION_PREFIX):
-                    major, minor, status = unpack_from('>HHh', packet, 6)
-                    if major == 1 and minor >= 6 and status == 0:
-                        self.version_packet = packet
-                        self.version_deadline = None
-                        self.version_retries = 0
-                        self.diag('version_response', address=getattr(link.device, 'address', None),
-                                  endpoint=_hex(address), hex=packet.hex())
-                        self.notify(f'WinCE에서 실폰 Android Auto 버전 응답 수신 · {packet.hex()}')
+            elif len(buf) == expected:
+                packet = bytes(buf)
+                self.version_input = None
+                try:
+                    version_response(Message(0, 0, int.from_bytes(packet[4:6], 'big'), packet[6:]))
+                except ProtocolError:
+                    return data  # CE still receives and checks every byte.
+                self.version_packet = packet
+                self.version_deadline = None
+                self.version_retries = 0
+                self.diag('version_response', address=getattr(link.device, 'address', None),
+                          endpoint=_hex(address), hex=packet[:12].hex(), size=len(packet))
+                self.notify(f'WinCE에서 실폰 Android Auto 버전 응답 수신 · {packet[:12].hex()}')
         return data
 
     def read_bulk_packet(self, link, address, size):

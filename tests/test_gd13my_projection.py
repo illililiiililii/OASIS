@@ -494,6 +494,26 @@ class Gd13myProjectionTests(unittest.TestCase):
         port.raw.ctrl_transfer.assert_not_called()
         port.trace.assert_called_once_with('WinCE USB SET_INTERFACE alt=3 interface=0')
 
+    def test_version_option_fragments_do_not_trigger_false_recovery(self):
+        valid = bytes.fromhex('0003000e00020001000700000a040a020801')
+        for raw in (valid, valid[:-1], valid+b'x', valid[:-2]+b'\x00\x01',
+                    VERSION_RESPONSE[:9]+b'\x08\x00\x00', b'\x00\x03\xff\xff'):
+            with self.subTest(size=len(raw)):
+                port = PhonePort.__new__(PhonePort)
+                port.device, port.config = Mock(accessory=True), 1
+                port.link = Mock(input_endpoint=0x81)
+                port.notify = port.diag = Mock()
+                port.version_input, port.version_packet = bytearray(), None
+                port.version_deadline, port.version_retries = 7, 1
+                fragments = (raw[:3], raw[3:12], raw[12:])
+                port.read_bulk_packet = Mock(side_effect=fragments)
+                for index, piece in enumerate(fragments):
+                    self.assertEqual(port.read(0x81, 512), piece)
+                    ok = raw == valid and index == 2
+                    self.assertEqual(port.version_packet, valid if ok else None)
+                    self.assertEqual(port.version_deadline, None if ok else 7)
+                    self.assertEqual(port.version_retries, 0 if ok else 1)
+
     def test_phone_port_transfers_a_single_handle_after_complete_version(self):
         port = PhonePort.__new__(PhonePort)
         port.link, port.controller, port.notify, port.trace = Mock(), Mock(), Mock(), Mock()
