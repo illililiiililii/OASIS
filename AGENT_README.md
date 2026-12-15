@@ -1,4 +1,4 @@
-# GD13MY Android Auto 에이전트 인계
+# OASIS · GD13MY 에이전트 인계
 
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 

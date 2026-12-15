@@ -1,4 +1,4 @@
-# i30 Gen2 Android Auto
+# OASIS (Open Auto System Integration Suite)
 
 ## 최신 개발 상태 및 문서 안내
 
