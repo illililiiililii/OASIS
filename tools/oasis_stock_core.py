@@ -66,6 +66,11 @@ def bind(path):
 
 
 def run(args):
+    if not __debug__:
+        raise RuntimeError('stock ARM fixtures require assertions')
+    if getattr(args, 'query', False) and not (0 < args.width <= 800 and 0 < args.height <= 480
+                                              and not (args.width | args.height) & 1):
+        raise ValueError('invalid geometry')
     ram = image(args.bridge)
 
     lib = bind(args.lib)
@@ -84,6 +89,35 @@ def run(args):
     queue[:len(header)] = header
     inbox = [int(arm['writes']['mailbox'][-1][1], 16)]
 
+    commands = []
+    posted = None
+    outbox = []
+    transfers = []
+    regions = []
+
+    def region(addr, size):
+        for base, backing in regions:
+            if base <= addr and addr+size <= base+len(backing):
+                return C.addressof(backing) + (addr-base)
+        raise ValueError(hex(addr))
+
+    def dma(trigger, ch):
+        opt, src, ab, dst, stride, link, cidx, cc = [
+            regs.get(i) for i in range(trigger-28, trigger+1, 4)]
+        if (opt not in (0x8010020c | ch << 12, 0x8010040c | ch << 12) or cc != 1 or link != 65535
+                or regs.get(0x01c00200+4*ch) != (trigger & 0xfff)):
+            raise ValueError('unsupported transfer')
+        a, b = ab & 65535, ab >> 16
+        if not 1 <= b <= 4096 or a*b > 0x400000:
+            raise ValueError('invalid length')
+        si, di = struct.unpack('<hh', struct.pack('<I', stride))
+        if a:
+            rows = [(region(dst+k*di, a), region(src+k*si, a)) for k in range(b)]
+            for d, r in rows:
+                C.memmove(d, r, a)
+        transfers.append([ch, hex(src), hex(dst), a, b])
+        regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
+
     def access(addr, width, value=None):
         event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
                  'read' if value is None else hex(value)]
@@ -96,6 +130,13 @@ def run(args):
                 regs[addr] = value
             if addr in regs:
                 return regs[addr]
+        if getattr(args, 'explore', False) and addr == 0x01c40012 and width == 1:
+            if value is not None:
+                regs[addr] = value
+            return regs.get(addr, 0)
+        if addr == 0x48094044 and width == 4 and value is not None:
+            outbox.append(value)
+            return
         if addr in (0x48094108, 0x4809410c) and width == 4:
             if value is None:
                 return regs.get(addr, 0)
@@ -105,7 +146,7 @@ def run(args):
             return len(inbox)
         if addr == 0x48094040 and width == 4 and value is None and inbox:
             return inbox.pop()
-        if args.model and addr in (0x01844010, 0x01844014, 0x01844018, 0x0184401c) and width == 4:
+        if args.model and addr in (0x01844000, 0x01844004, 0x01844010, 0x01844014, 0x01844018, 0x0184401c, 0x01845004) and width == 4:
             if value is None:
                 return 0
             regs[addr] = 0 if addr & 4 else value
@@ -119,15 +160,16 @@ def run(args):
             regs[addr] = value
             if addr == 0x01c02270:
                 regs[0x01c02268] = regs.get(0x01c02268, 0) & ~value
-            # Only the observed four zero-length QDMA dummy transfers.
+            # QDMA channels 0..3, CCNT trigger, synchronous AB transfer.
             if addr in range(0x01c0481c, 0x01c04880, 32):
                 ch = (addr - 0x01c0481c) // 32
-                if (regs.get(addr-28) == 0x8010020c | (ch << 12)
-                        and regs.get(addr-20) == 0x10000 and value == 1
-                        and regs.get(0x01c00200+4*ch) == (addr & 0xfff)):
-                    regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
-                else:
-                    faults.append(event)
+                try:
+                    dma(addr, ch)
+                except Exception as err:
+                    faults.append(event + [str(err)])
+            return
+        if (getattr(args, 'low', False) and
+                (lib.get_exec_pc(cpu), addr) in ((0x83f08058, 10), (0x83f08068, 12))) and width == 2 and value == 0:
             return
         faults.append(event)
         return 0
@@ -152,26 +194,141 @@ def run(args):
         lib.reset(cpu, BASE)
         lib.watch_writes(cpu, BASE+0x800, BASE+0x80f, watch, None)
         count = Q()
-        reason = 'budget'
-        while lib.get_cycle(cpu) < args.cycles:
-            i = lib.get_cycle(cpu)
-            pc = lib.get_pc(cpu)
-            tail.append(hex(pc))
-            if not BASE <= pc < BASE+SIZE:
-                reason = 'unmapped PC'
-                break
-            if pc in (BASE, 0x83f21ac0, 0x83f21afc, 0x83ef8dd4, 0x83f21b04) and len(checkpoints)<10:
-                checkpoints.append([i, hex(pc), *[hex(lib.get_reg(cpu, r)) for r in (32,35,36,46,47)],
-                                    hex(lib.get_creg(cpu, 1)), hex(lib.get_creg(cpu, 4))])
-            # Batch only the known initialization loop. Every cycle still executes.
-            chunk = min(900000, args.cycles-i) if i == 42000 and pc in range(0x83f219c0, 0x83f219e0) else 1
-            stop = lib.step(cpu, chunk, C.byref(count))
-            if faults or stop:
-                reason = 'unmodeled bus' if faults else ['budget','idle','undef','hook','fault'][stop]
-                break
-            if not args.follow and ram[0x804:0x808] != bytes(4):
-                reason = 'response changed'
-                break
+        def advance(until):
+            reason = 'budget'
+            while lib.get_cycle(cpu) < until and not outbox:
+                i = lib.get_cycle(cpu)
+                pc = lib.get_pc(cpu)
+                tail.append(hex(pc))
+                if not BASE <= pc < BASE+SIZE:
+                    reason = 'unmapped PC'
+                    break
+                if pc in (BASE, 0x83f21ac0, 0x83f21afc, 0x83ef8dd4, 0x83f21b04) and len(checkpoints)<10:
+                    checkpoints.append([i, hex(pc), *[hex(lib.get_reg(cpu, r)) for r in (32,35,36,46,47)],
+                                        hex(lib.get_creg(cpu, 1)), hex(lib.get_creg(cpu, 4))])
+                # Batch only the known initialization loop. Every cycle still executes.
+                chunk = min(900000, until-i) if i == 42000 and pc in range(0x83f219c0, 0x83f219e0) else 1
+                if pc == 0x83daa08e and lib.get_reg(cpu, 38) >= 0x82800000:
+                    chunk = min(512, until-i)
+                if len(commands) >= 5:
+                    chunk = min(512, until-i)
+                stop = lib.step(cpu, chunk, C.byref(count))
+                if faults or stop:
+                    reason = 'unmodeled bus' if faults else ['budget','idle','undef','hook','fault'][stop]
+                    break
+                if not args.follow and not getattr(args, "query", False) and ram[0x804:0x808] != bytes(4):
+                    reason = 'response changed'
+                    break
+            return reason
+
+        def transact(data, previous, slot):
+            size = len(previous)
+            nonlocal posted, reason
+            from oasis_post import post, receive
+            from oasis_mmu_boot import QUEUE
+            if inbox or faults or regs.get(0x4809410c) != 1:
+                raise ValueError('mailbox not ready')
+            word, posted = post(queue, pa, data, args.bridge, reuse=0xc68 if commands else None)
+            inbox.append(word)
+            regs[0x48094108] = 1
+            cmd = int.from_bytes(data[:2], 'little')
+            row = dict(data=data.hex(), cmd=hex(cmd), tx=len(data), rx=size)
+            commands.append(row)
+            reason = advance(args.cycles)
+            if faults or len(outbox) != 1:
+                raise InterruptedError()
+            tag, words, ptr = receive(queue, pa, outbox.pop(), args.bridge)
+            off = ptr - QUEUE
+            if not (tag == cmd | 0x4000 and 0 <= off <= len(queue)-2*words and 2*words >= size):
+                raise ValueError((tag, words, hex(ptr)))
+            # Replay OEM wait/wakeup and reply copy with the actual returned descriptor.
+            from verify_gd13my_bridge10 import Bridge
+            full = bytes(queue[off:off+2*words])
+            ok, payload = Bridge(mapped).transaction(data, previous, slot, full, tag, 1, words)
+            if not ok or payload != struct.pack('<I', tag) + full[4:size]:
+                raise ValueError(('bridge reply copy', ok, size, words))
+            row.update(tag=hex(tag), words=words, offset=hex(off), prefix=payload[:60].hex())
+            reason = 'mailbox reply'
+            return payload
+
+        vid = None
+        frames = []
+        if getattr(args, 'query', False):
+            pool = (C.c_uint8 * 0x1400000)()
+            lib.map_ram(cpu, 0x82800000, len(pool), pool)
+            regions.extend([(0x82800000, pool), (0x10f04000, l1d)])
+            def inputs():
+                if not args.stream:
+                    return
+                import av
+                parser = av.CodecContext.create('h264', 'r')
+                reference = av.CodecContext.create('h264', 'r')
+                reference.thread_count = 1
+                for packet in (parser.parse(args.stream.read_bytes()) + parser.parse(None))[:args.frames]:
+                    frame, = reference.decode(packet)
+                    if (frame.width, frame.height, frame.format.name) != (args.width, args.height, 'yuv420p'):
+                        raise ValueError('expected matching progressive I420 reference')
+                    packet = bytes(packet)
+                    if not 0 < len(packet) < 0x100000:
+                        raise ValueError('invalid AU size')
+                    C.memset(C.addressof(pool)+0xe00000, 0, 0x100000)
+                    C.memmove(C.addressof(pool)+0xe00000, packet, len(packet))
+                    C.memset(C.addressof(pool)+0xf00000, 0xa5, 0x200000)
+                    first = len(transfers)
+                    yield len(packet)
+                    out = C.string_at(C.addressof(pool)+0xf00000, args.width*args.height*2)
+                    frames.append(dict(sha=hashlib.sha256(out).hexdigest(),
+                                       black=out == bytes((128,16))*(len(out)//2),
+                                       distinct=len(set(out))))
+                    def plane(p):
+                        raw = bytes(p)
+                        return b''.join(raw[k*p.line_size:k*p.line_size+p.width] for k in range(p.height))
+                    y, u, v = map(plane, frame.planes)
+                    uv = bytearray(len(y))
+                    step = args.width//2
+                    for r in range(args.height):
+                        j = (r//2)*step
+                        uv[r*args.width:(r+1)*args.width:2] = u[j:j+step]
+                        uv[r*args.width+1:(r+1)*args.width:2] = v[j:j+step]
+                    # Compare the reconstructed planes before the firmware's output stage.
+                    # The padded layout is inferred only for these observed transfers.
+                    rows = transfers[first:]
+                    pitch = args.width + 48
+                    reconstructed = []
+                    for channel, ref, offset, name in ((0, y, 24, 'internal_y_errors'),
+                                                       (1, u, 12, 'internal_u_errors'),
+                                                       (1, v, pitch//2+12, 'internal_v_errors')):
+                        strips = [int(dst, 16) for ch, src, dst, n, b in rows
+                                  if ch == channel and 0x10f04000 <= int(src,16) < 0x10f10000
+                                  and b == 1 and n == pitch*(16 >> channel)]
+                        if len(strips) != (args.height+15)//16:
+                            break
+                        width = args.width >> channel
+                        decoded = b''.join(C.string_at(region(addr+offset+k*pitch, width),
+                                                       width) for addr in strips
+                                           for k in range(16 >> channel))[:len(ref)]
+                        reconstructed.append(decoded)
+                        frames[-1][name] = sum(a != b for a,b in zip(ref,decoded))
+                    if len(reconstructed) == 3:
+                        planar = b''.join(reconstructed)
+                        frames[-1]['i420_sha256'] = hashlib.sha256(planar).hexdigest()
+                        if args.dump:
+                            with args.dump.with_suffix('.%d.i420' % len(frames)).open('xb') as f:
+                                f.write(planar)
+                    frames[-1].update(y_errors=sum(a != b for a,b in zip(y, out[1::2])),
+                                      uv_errors=sum(a != b for a,b in zip(uv, out[::2])))
+                    if args.dump:
+                        with args.dump.with_suffix('.%d.uyvy' % len(frames)).open('xb') as f:
+                            f.write(out)
+            reason = advance(min(args.cycles, 980000))
+            if not faults and not inbox and regs.get(0x4809410c) == 1:
+                from oasis_video import drive
+                try:
+                    vid = drive(args, transact, inputs())
+                except InterruptedError:
+                    pass
+        else:
+            reason = advance(args.cycles)
         def exchange(request):
             if request != struct.unpack_from('<I', ram, 0x800)[0]:
                 raise ValueError('mismatched ARM request')
@@ -180,7 +337,9 @@ def run(args):
         accepted = None
         if not faults and request == 0xabcd5678:
             accepted = oasis_mmu_boot.replay(mapped, pa, exchange)['arm_result']
-        return dict(arm_result=accepted, reason=reason, cycles=lib.get_cycle(cpu), pc=hex(lib.get_pc(cpu)),
+        return dict(exploratory_sysreg=getattr(args, 'explore', False),
+                    ignored_zero_stores=getattr(args, 'low', False), dma=transfers, frames=frames, vid=vid, commands=commands, posted=posted, tx=queue[0x24], rx=queue[0x54],
+                    entry=bytes(queue[0x1068:0x1074]).hex(), arm_result=accepted, reason=reason, cycles=lib.get_cycle(cpu), pc=hex(lib.get_pc(cpu)),
                     trap=hex(lib.trap_pc(cpu)), tail=list(tail), checkpoints=checkpoints,
                     fields='step PC B0 B3 B4 B14 B15 CSR IER', events=events,
                     faults=faults, modeled_peripherals=args.model,
@@ -194,8 +353,19 @@ if __name__ == '__main__':
     parser.add_argument('--bridge', type=Path, required=True)
     parser.add_argument('--lib', type=Path, required=True)
     parser.add_argument('--request', type=lambda x: int(x, 0))
-    parser.add_argument('--cycles', type=int, default=1020000)
+    parser.add_argument('--cycles', type=int, default=30000000)
     parser.add_argument('--model', action='store_true')
     parser.add_argument('--pa', type=lambda x: int(x, 0), choices=(0x60100000, 0x60210000), default=0x60100000)
+    parser.add_argument('--low', action='store_true')
+    parser.add_argument('--explore', action='store_true')
+    parser.add_argument('--frames', type=int, default=1)
+    parser.add_argument('--dump', type=Path)
+    parser.add_argument('--stream', type=Path)
+    parser.add_argument('--width', type=int, default=800)
+    parser.add_argument('--height', type=int, default=480)
+    parser.add_argument('--query', action='store_true')
     parser.add_argument('--follow', action='store_true')
-    print(json.dumps(run(parser.parse_args())))
+    opts = parser.parse_args()
+    if opts.stream and not opts.query or opts.dump and not opts.stream:
+        parser.error('--dump requires --stream and --stream requires --query')
+    print(json.dumps(run(opts)))
