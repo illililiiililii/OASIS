@@ -1,0 +1,45 @@
+{
+  "serial_sha256": "89c96ba09f4461fe5d5cb5373e255ac5d0a86095e0491983aceedf97c3d6454f",
+  "trace_sha256": "5cf8eae8bd4e53afdea3d03068438df9152cc369eec22620548e991e942d3d12",
+  "serial_line_numbers": {
+    "alive_timeout": 40,
+    "tdmb_start": 158,
+    "tdmb_version_failure": 179,
+    "aa_quarantine": 7820,
+    "ff10_open": 7821
+  },
+  "submit": {
+    "ticks": 18538155,
+    "event": "submit",
+    "module": "videodev.dll",
+    "rva": "0xa70c",
+    "alias": 0,
+    "cmd": "0xa00",
+    "tx": 4,
+    "rx": 60,
+    "slot": 0,
+    "rx_slot": 0,
+    "shared_by_alias": [
+      "set",
+      "set",
+      "null"
+    ]
+  },
+  "active_mapping": {
+    "ticks": 18538161,
+    "event": "mapping",
+    "module": "dsp_bridge.dll",
+    "rva": "0x256304",
+    "alias": 2,
+    "missing": true
+  },
+  "init_result": {
+    "ticks": 18538168,
+    "event": "init-result",
+    "module": "videodev.dll",
+    "rva": "0x9e1c",
+    "alias": 0,
+    "result": "0x80004005"
+  },
+  "scope": "recorded emulator only; line order is not a wall-clock latency"
+}

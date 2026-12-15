@@ -1,0 +1,48 @@
+{
+  "rom_sha256": "8ea6bc31284d8225680ff0dad537e037df2126f7bdf05de490739c7771787ebf",
+  "scope": "isolated query branch; no full IOCTL, allocation, codec or hardware",
+  "cases": [
+    {
+      "w": 800,
+      "h": 479,
+      "product_math": 383200,
+      "product_arm32": 383200,
+      "query_44": 5
+    },
+    {
+      "w": 800,
+      "h": 480,
+      "product_math": 384000,
+      "product_arm32": 384000,
+      "query_44": 5
+    },
+    {
+      "w": 800,
+      "h": 481,
+      "product_math": 384800,
+      "product_arm32": 384800,
+      "query_44": 3
+    },
+    {
+      "w": 816,
+      "h": 480,
+      "product_math": 391680,
+      "product_arm32": 391680,
+      "query_44": 3
+    },
+    {
+      "w": 0,
+      "h": 480,
+      "product_math": 0,
+      "product_arm32": 0,
+      "query_44": 5
+    },
+    {
+      "w": 65536,
+      "h": 65536,
+      "product_math": 4294967296,
+      "product_arm32": 0,
+      "query_44": 5
+    }
+  ]
+}

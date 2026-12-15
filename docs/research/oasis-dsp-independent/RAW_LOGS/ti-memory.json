@@ -1,0 +1,37 @@
+{
+  "ce_sha256": "4198607eefdd57a7a83beb64a65ac4a35d114ddb8caa073ca8a7ce1a054acc67",
+  "stock_os_physical_assumption": [
+    "0x84800000",
+    "0x8fc00000"
+  ],
+  "ce_example_regions": {
+    "DDRALGHEAP": [
+      "0x86000000",
+      "0x87800000"
+    ],
+    "DDR2": [
+      "0x87800000",
+      "0x87e00000"
+    ],
+    "DSPLINKMEM": [
+      "0x87e00000",
+      "0x87f00000"
+    ],
+    "RESET_VECTOR": [
+      "0x87f00000",
+      "0x87f01000"
+    ],
+    "CMEM": [
+      "0x85000000",
+      "0x86000000"
+    ]
+  },
+  "union_overlap": [
+    [
+      "0x85000000",
+      "0x87f01000"
+    ]
+  ],
+  "overlap_bytes": 49287168,
+  "note": "CMEM PhysicalEnd treated as exclusive as in existing analysis; source definition must be checked before relying on endpoint"
+}

@@ -36,3 +36,26 @@ $py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
 ## 미결
 
 순정 DMB의 실제 전체 상위 진입, 공유 풀과 각 주소의 live 매핑, 캐시 및 DMA fence, 레벨 검사 위치, 실 DSP 첫 픽셀·버퍼 회수, AA/DMB/후방 자원 경쟁과 늦은 STOP/ACK·복귀는 미검증이다. TI 47MiB+4KiB 예제 배치는 기존 산술만 읽었으며 독립 검증을 이어간다. 실기 설치 HOLD, 원본/RC5 보존, 8GiB 여유, NEON 강제 활성화·보호영역 쓰기·불량 USB 금지 및 OEM/TLS 검증 유지.
+
+## 순정 TDMB가 AA 이전에 겪은 실패 · 원본 재계산
+
+`guest15b` UART SHA-256 `89c96ba09f4461fe5d5cb5373e255ac5d0a86095e0491983aceedf97c3d6454f`: 생존 대기 실패 40행 → `StartUp TDMB` 158행 → `DSP Version FAILED` 179행 → AA 버퍼 격리 7820행 → FF10 열림 7821행. `tools/oasis_guest15b_evidence.py`가 동일 원본에서 재계산한다. [정규화 결과](RAW_LOGS/guest15b-evidence.json). 이는 같은 에뮬레이터에서 AA 전 순정 TDMB 버전 질의도 실패했다는 독립 증거이며, TDMB 실제 디코드 실패나 실기 원인을 확정하지 않는다. 로그 행 순서를 경과 시간으로 환산하지 않는다.
+
+실행 중 포인터를 읽을 때 코드 alias 0·1은 set으로 나타나지만 실제 ARM 명령이 실행된 alias 2에서 null이 관찰됐다. 같은 주소 또는 같은 DLL 이름의 다른 매핑 하나만 조사하는 것은 잘못된 양성 추론을 낳는다. 별도 디스어셈블 [원본](RAW_LOGS/stock-arm.json): `dsp_bridge` RVA `0x25625c`에서 하위 시작 실패는 `0x25627c`에서 할당을 건너뛰며, `0x256304`의 null은 `0x256308`에서 전송 경로를 중단한다. `0x2576b4` 요청 기록 뒤 `0x2576c0` 대기와 `0x2576c8` 응답 읽기가 존재한다. 분석은 순정 PE 바이트를 읽는 정적 근거이며 로그의 하드웨어 성공을 의미하지 않는다.
+
+## 크기 분기와 TI 예제 주소 재검산
+
+별도 Unicorn 도구 `tools/oasis_arm_dimension_probe.py`가 해시 고정 순정 `videodev.dll`의 RVA `0x858c` 코드만 실행했다. 800×480에서 5, 800×481에서 3으로 기존 분기와 일치했다. 0×480 및 65536×65536에서도 5가 되며, 후자는 32비트 곱이 0으로 감긴다. [수치](RAW_LOGS/dimensions.json). `0x87b8 mul`과 `0x87c4 cmp`에서 확인한 국소 동작이지 전체 IOCTL이 잘못된 크기를 수용한다거나 공격 가능하다는 증거가 아니다. 호출자는 0, 범위 및 곱 오버플로를 미리 별도 검증해야 하며 5를 해상도 지원 또는 Level 승인으로 해석하지 않는다.
+
+`tools/oasis_ti_memory_probe.py`는 해시 고정 공식 `ce.tar.gz`의 OMAP3530 예제 설정을 독립적으로 읽고 각 반열림 구간과 순정 OS 물리 `[0x84800000,0x8fc00000)` 간 교집합의 **합집합**을 계산했다. `[0x85000000,0x87f01000)` = 49,287,168 B, 즉 47MiB+4KiB로 기존 계산과 일치한다. [입력 구간과 결과](RAW_LOGS/ti-memory.json). 주소가 같다는 사실은 독립 주소 공간을 섞지 않고 실제 물리로 옮겼다는 가정에서 충돌이며, 예제 링크 주소를 장치에 그대로 주입하지 않는다. 별도 DSPLink 예제 영역을 다시 더하지 않았다. CMEM `PhysicalEnd`의 inclusive/exclusive 의미는 추가 확인이 필요하나 인접한 다음 구간과 겹쳐 이 합집합의 최종 경계는 달라지지 않는다. 순정 OS 범위는 기준 ROM OEM 주소 테이블과 `nk` ARM 추출값에 의존하며 실기 동적 소유량 측정이 아니다.
+
+추가 재현:
+
+```powershell
+& $py -B tools/oasis_guest15b_evidence.py --guest D:/GD13MY-Dev-Interim/Workspace/accel10/av13/guest15b
+& $py -B tools/oasis_arm_dimension_probe.py --rom D:/gd13my-h264-neon/build/ti-codec-static/rom
+& $py -B tools/oasis_stock_arm_disasm.py --rom D:/gd13my-h264-neon/build/ti-codec-static/rom
+& $py -B tools/oasis_ti_memory_probe.py --ce D:/GD13MY-Dev-Interim/Workspace/ti15/ce.tar.gz
+```
+
+최신 추가 시험에서는 순정 TDMB의 AA 시작 전 DSP 버전 질의 실패와 활성 alias 2의 null을 기존 UART/게스트 숫자 로그에서 재계산했다. 독립 ARM 크기 경계 시험에서 `0x87b8` 32비트 곱의 감김을 확인했지만 전체 드라이버 취약성이나 실기 수용은 입증하지 않았다. TI 예제 물리 주소를 순정 OS 물리로 그대로 적용하는 경우 47MiB+4KiB 충돌은 합집합 방식으로 재확인했다. 실제 DSP 지원·캐시·DMA·화면 완료는 미검증이고, 장치 사용 전 선행 계약 확보가 필요하다.
