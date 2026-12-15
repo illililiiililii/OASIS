@@ -1,0 +1,157 @@
+{
+  "package": "19d65e71ba0342670cb217e0fa6617263ff68a513e8444a8dfd5f34bd641b24f",
+  "lib": "a768014c1d5d2fff8ac1f321fe25ca98b1261062f389788334c85188bb89291c",
+  "vector": {
+    "host": "PyAV 19.0.2",
+    "frames": 30,
+    "golden": "a310d7d1dfa5df4b59c341ba7b3741f60173d4a478fba88befdb1d51c2c7a340",
+    "decoded": "a310d7d1dfa5df4b59c341ba7b3741f60173d4a478fba88befdb1d51c2c7a340",
+    "equal": true
+  },
+  "comparison": [
+    {
+      "section": ".const:H264VDEC_TI_dSect1",
+      "full_blocks": 626,
+      "hits": 2,
+      "largest_common_shift": 1
+    },
+    {
+      "section": ".text:H264VDEC_TI_fastMemCsect",
+      "full_blocks": 686,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:H264VDEC_TI_cSect1",
+      "full_blocks": 16761,
+      "hits": 7,
+      "largest_common_shift": 1
+    },
+    {
+      "section": ".text:_H264VDEC_TI_alloc",
+      "full_blocks": 36,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_free",
+      "full_blocks": 7,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_initObj",
+      "full_blocks": 37,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_algreset",
+      "full_blocks": 276,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_moved",
+      "full_blocks": 1,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_numAlloc",
+      "full_blocks": 1,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_activate",
+      "full_blocks": 4,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_decode",
+      "full_blocks": 177,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_control",
+      "full_blocks": 61,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_deactivate",
+      "full_blocks": 4,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_sum_residual",
+      "full_blocks": 7,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_set_prev_concl_buf",
+      "full_blocks": 22,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDEC_TI_getMbTopMv",
+      "full_blocks": 3,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_calculate_display_parameters",
+      "full_blocks": 6,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:__local_call_stub",
+      "full_blocks": 1,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDec_reboot_sequencer",
+      "full_blocks": 1,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264VDec_xfr_recon_output_I",
+      "full_blocks": 8,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_H264_ILF_init",
+      "full_blocks": 1,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_init_ILF_3430",
+      "full_blocks": 20,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_h264d_iLF_frameInitPaRAM_YUV",
+      "full_blocks": 17,
+      "hits": 0,
+      "largest_common_shift": 0
+    },
+    {
+      "section": ".text:_Form_Parameter_Stack",
+      "full_blocks": 4,
+      "hits": 0,
+      "largest_common_shift": 0
+    }
+  ]
+}
