@@ -84,6 +84,14 @@ class LocalExit(Checked):
     local_open = False
     replies = 0
     silent_exit = False
+    retired = False
+
+    def EventModify(self, handle, operation, *_):
+        if handle == 3:
+            assert operation == 3 and self.closed_gracefully and self.requested
+            self.retired = True
+            return 1
+        return super().EventModify(handle, operation)
 
     def CreateEventW(self, attrs, manual, initial, name, *_):
         if name and self.text(name) == 'I30AA.GD13MY.061.USB.LocalExit':
@@ -95,6 +103,9 @@ class LocalExit(Checked):
         return super().CreateEventW(attrs, manual, initial, name)
 
     def WaitForSingleObject(self, handle, ms, *_):
+        if handle == 3 and self.retired:
+            assert not ms
+            return 0
         if handle == 0x1919:
             assert self.local_open and not ms
             return 0 if self.requested else 258
@@ -168,6 +179,12 @@ def replay(dll, frames, cert, key, peer, short, damage, local=None):
         assert guest.closed_gracefully == (local == 'reply')
         assert guest.video_acks == guest.finished == guest.projected == n and guest.exited
         assert not guest.live and not guest.worker and all(h[2] for h in guest.handles.values())
+        assert guest.retired == (local == 'reply')
+        if guest.retired:
+            before = len(guest.wire_writes), len(guest.signaled), guest.calls['close_transfer']
+            assert not guest.attach()['accepted']
+            assert before == (len(guest.wire_writes), len(guest.signaled), guest.calls['close_transfer'])
+            guest.retired = False  # next listener owns a new manual-reset event
         guest.silent_exit = False
     if damage:
         assert guest.incoming is None and guest.authenticated and not guest.closed_gracefully and guest.input_bound

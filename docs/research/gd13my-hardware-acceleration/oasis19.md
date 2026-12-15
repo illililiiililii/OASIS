@@ -83,3 +83,23 @@ $ssl='C:/Program Files/Git/mingw64/bin/openssl.exe'
 ## USB 묶음 수신 비교
 
 [실험 수치](batch19.json). tools/build_grace19.py --batch 8192를 새 디렉터리에 실행하면 임시 소스의 상한만 변경한다. 같은 6 AU에 대해 tests/usb16_pipeline.py의 두 DLL 인수와 --local reply, --local timeout --short로 대조한다. 기본 4096에서 8192로 바꾸면 전체 요청 횟수 30→23, 513바이트 단위 짧은 완료에서는 118→118, 피크 3203610→3207706바이트. 픽셀과 ACK/터치, 슬롯 순서가 일치했다. FF10 실폰은 4KiB 묶음 수신과 동기 DD를 사용한다. 소프트웨어 GDI 작업자 실험의 슬롯 교환 결과를 FF10에 적용한 것으로 보지 않는다. 새 상한은 일반 후보에 미적용.
+
+## 보완한 분기 실험
+
+Terra 연구 브랜치 a2b91b9의 tools/oasis-dsp-experiment와 RAW_LOGS/ghidra-schedule-patched.log를 대조했다. 순정 reset 첫 12바이트 2a600d006af9410062030000을 한정 승인하는 외부 도구 패치다. Ghidra PcodeExecutor의 92개 연산에서 분기 시점 B0=83f21ac0을 캡처했고 이후 슬롯 1에서 B0=0, 슬롯 2에서 IER=0, 나머지 3 NOP를 지나 캡처값을 반환했다. 합성 조건부 작성 및 NOP 대조는 거절했다. 진입 시 미완료 명령이 없고 B0=deadbeef, IER=ffff로 가정했다. 목적지 코드 실행, DSP 생존, 명령 소비, 복호 완료는 각각 미확인이다. 순정 이미지와 에뮬레이터는 변경하지 않았다.
+
+## 19b 실폰과 WinCE
+
+23d80da의 grace19b 시험본과 [익명 수치](phone19b.json). USB SHA-256 d136bae829f5680d8111dde6a1136cf5b4c7bda9caaf420ec4c6a9abe5e524e6. OASIS19_TOUCH=fast는 호스트 표본 간격만 660에서 328틱으로 줄였다. 세 클릭의 DOWN/UP은 각 한 쌍이었다. 동일 조건 반복을 통한 중복 해소 증명은 아니다.
+
+|호스트 초|release→wire UP|UP→첫 ACK|release→아이콘 변화|변화 전 영상 메시지 완성|
+|---|---:|---:|---:|---:|
+|d|4.078|4.561|44.731|7|
+|e|4.036|5.040|39.841|6|
+|f|1.321|3.505|35.119|8|
+
+ACK와 해당 입력의 화면 효과를 일대일 대응시키지 않는다. 후진 입력부터 가상 LCD 후방 영상 1·2까지 11.675/11.798초, 해제부터 AA 화면 변화 11.355초, 이때 게스트 0.965초. 복귀 뒤 터치는 전달됐으나 P0 유지.
+
+20261215-224429 원본 UART 게스트 ms 순서. 575082 local_goodbye, 575093 projection_exit 12 1, 575103 usb_auth_end 0 2, 575104 usb_accessory_end 1 2. 새 attach ready 전에 575115 usb_accessory_open 1 0, 575126 usb_gate_cancelled 2 0, 575127 usb_accessory_end 0 0. 다음 수동 실행은 전송 시간 초과. 버전 요청 중복을 확인했지만 폰이 다음 세션에 응답하지 않는 전체 원인으로 확정하지 않았다.
+
+19c는 OASIS_GRACE19에서 직접 보낸 종료 요청에 인증된 응답이 왔을 때만 기존 수동 리셋 Gate를 signal한다. USB가 기존 핸들을 보유 중이다. 인터페이스 번호에 따라 차단하지 않는다. tools/build_grace19.py의 새 출력으로 tests/usb16_pipeline.py --local reply 및 --local timeout --short를 실행했다. 응답 시 재콜백의 전송·신호 증가 0, 새 리스너 연결 정상. 시간 초과 시 자체 차단 없음. 양쪽 6프레임 동일 픽셀. 실폰 전용 빌드는 tools/build_phone17.py 및 tools/stage_phone16.py grace19c. 128파일 대조, 이미지 9b5326c7074f1b0916037eb52619d393a684a36a4b26e4e6e22c9994ae0f0706. 기존 19b 스크립트는 23d80da 참조.

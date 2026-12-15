@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 19 · 2026-12-15 · 1df97f7 이후
+
+[실험과 재현](research/gd13my-hardware-acceleration/oasis19.md) · [상태표](research/gd13my-hardware-acceleration/checklist.md). 23d80da까지 실험용 소스와 19a 실폰·가상폰 자료를 분리했다. Terra a2b91b9에서 분기 지연 5슬롯까지 제한 실행, 실제 DSP 부팅 미확인. 실폰 AA 창 중복 발생, 후진 해제 뒤 늦은 STOP/START와 실제 화면 변화, 메뉴 재연결 시 1.7 이후 TLS 무응답을 확인했다. 19b 종료 응답 후 추가 USB 콜백을 확인했다. 19c 사설 실험은 tools/build_phone17.py grace19c, tools/stage_phone16.py grace19c이며 기존 파일이 있으면 재생성하지 않는다. PC USB 감시기 변경은 게스트에 주입하지 않는다. RC6 제작 금지, 실기 HOLD, 컨트롤러 추가 작업 중단. Terra의 자료는 연구 브랜치에서만 참조한다.
+
 ## 2026-12-15 · OASIS 18 · 통합 홈 Bluetooth 부분 완료
 
 [ARM 재현과 제한](research/gd13my-hardware-acceleration/bluetooth18.md) · a93833b. 순정 UI와 홈의 네 조작을 전송 함수 직전까지 대조했다. 곡명·가수는 합성 입력으로 확인했다. 73건 통과. 다음 검증은 BT HMI 유휴 주기와 실제 기기 메타데이터·통화 경합·가청 출력이다. PC 사본 전용, RC5 보존, 실기 HOLD.

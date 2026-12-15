@@ -29,7 +29,7 @@ def groups(units):
     # A live snapshot can end in an unfinished message.
 
 
-def gesture(events, samples, release, units):
+def gesture(events, samples, release, units, *, lookback=.55):
     if any(a['t'] >= b['t'] for a,b in zip(samples,samples[1:])):
         raise ValueError('sample order')
     before = [i for i in samples if i['t'] <= release]
@@ -39,7 +39,7 @@ def gesture(events, samples, release, units):
     later = [i for i in samples if i['t']>release]
     edge = next((i['t'] for i in later if i['groups']==10-start), None)
     end = min(edge or release+90,release+90)
-    observed = [i for i in events if release-.55 < i['t'] <= end]
+    observed = [i for i in events if release-lookback < i['t'] <= end]
     down = [i for i in observed if i['event']=='OASIS17 DOWN sent']
     up = [i for i in observed if i['event']=='OASIS17 UP sent']
     row = dict(initial=start,downs=len(down),ups=len(up),change_ms=None)

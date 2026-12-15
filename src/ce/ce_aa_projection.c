@@ -1895,6 +1895,16 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (video.goodbye_sent && channel == 0 && !flags && code == 16 && size == 2) {
             graceful = 1;
             exit_reason = 12U;
+            /* Retire only this listener after the peer confirms our own
+               GOODBYE. USBD may immediately offer the sibling interface
+               before navigation cancels. The transport still holds Gate. */
+            CE_HANDLE gate = CreateEventW(0, 1, 0, I30_AA_GATE);
+            if (gate) {
+                int retired = GetLastError() == 183U && SetEvent(gate);
+                FIELD_EVENT(&video, "local_retired", retired, 0);
+                (void)retired;
+                CloseHandle(gate);
+            }
             break;
         }
         if (video.goodbye_sent && !(channel == 0 && !flags && code == GOODBYE))

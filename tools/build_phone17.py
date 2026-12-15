@@ -9,10 +9,10 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=b.WORK/'oasis-phone17'
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([], ['grace19b']):
-        raise ValueError('expected grace19b or no arguments')
+    if sys.argv[1:] not in ([], ['grace19c']):
+        raise ValueError('expected grace19c or no arguments')
     if sys.argv[1:]:
-        OUT=b.WORK/'oasis-phone19b'
+        OUT=b.WORK/'oasis-phone19c'
     with TemporaryDirectory(dir=b.WORK) as tmp:
         root=Path(tmp)
         src=root/'src/ce'

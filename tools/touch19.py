@@ -4,8 +4,9 @@ import io
 import json
 from pathlib import Path
 import time
+import re
 
-from feedback17 import rows, capture
+from feedback17 import rows, capture, gesture
 
 
 def classify(image):
@@ -65,6 +66,11 @@ if __name__ == '__main__':
     if args.summary:
         events = rows(next(args.run.glob('*.boot16.jsonl')))
         result = capture(args.run)
+        wire = next(args.run.glob('*.usb-host.log')).read_bytes()
+        units = [(float(a),float(b),int(flags),int(n)) for a,b,flags,n in re.findall(
+            rb'OASIS17 RX ([\d.]+) ([\d.]+) (\d+) (\d+)',wire)]
+        if not units or result['protected_video_units'] != len(units):
+            raise ValueError('Run on an idle or closed session')
         result['icons'] = {}
         for release in sorted(args.summary.glob('icon19*.release')):
             when = int(release.read_text().strip()) / 1e6
@@ -77,7 +83,10 @@ if __name__ == '__main__':
                 raise ValueError('unidentified icon')
             end = min(when + 60, next((e['t'] for e in events if e['t']>when and
                       e['event']=='i30 CE projection yielded'), when+60))
-            result['icons'][release.stem] = dict(initial=initial,
+            # Use a two-second lookback for physical holds up to 1.35 s.
+            # Do not assign an edge to a gesture with duplicate UP/DOWN.
+            proof = gesture(events, samples, when, units, lookback=2)
+            result['icons'][release.stem] = dict(initial=initial, timing=proof,
                 transitions=[[round((s['t']-when)*1000,1),s['groups']] for s in samples if when < s['t'] < end],
                 window_and_wire_ms_from_release=[[round((e['t']-when)*1000,2),e['ticks'],e['event']]
                   for e in events if when-2 < e['t'] < min(end,when+10)

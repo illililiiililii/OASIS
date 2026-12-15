@@ -1,0 +1,594 @@
+{
+  "perf_ms_frames": [
+    21413,
+    44
+  ],
+  "decode_calls_ms": [
+    51,
+    8800
+  ],
+  "rx_waits_ms": [
+    564,
+    6257
+  ],
+  "tls_chunks_ms": [
+    182,
+    3162
+  ],
+  "plain_copy_bytes_ms": [
+    807956,
+    53
+  ],
+  "aap_messages_ms": [
+    66,
+    9500
+  ],
+  "video_bytes_ack_ms": [
+    791252,
+    603
+  ],
+  "ddraw_copy_send_ms": [
+    301,
+    1679
+  ],
+  "bgra_gdi_ms": [
+    0,
+    0
+  ],
+  "display_dropped_suppressed": [
+    0,
+    0
+  ],
+  "rx_calls_bytes": [
+    370,
+    794877
+  ],
+  "ddraw_submit_ok": [
+    44,
+    44
+  ],
+  "pcm_rx_queued_bytes": [
+    0,
+    0
+  ],
+  "mic_sent_bytes_acks": [
+    0,
+    0
+  ],
+  "intervals": 4,
+  "incomplete": 0,
+  "min_free": 110243840,
+  "cpu_unknown": 0,
+  "busy_known_ms": 21411,
+  "events": {
+    "physical": 6,
+    "InitShuttle": 1,
+    "DSP Version FAILED": 2,
+    "i30 CE projection resumed": 2,
+    "OASIS16 START request": 2,
+    "FF10: first 800x480": 2,
+    "FF10: DD accepted": 2,
+    "spi_down": 24,
+    "OASIS19 window down": 4,
+    "OASIS17 DOWN sent": 4,
+    "spi_up": 4,
+    "OASIS19 window up": 4,
+    "OASIS17 UP sent": 4,
+    "OASIS17 packet": 24,
+    "OASIS17 DD copy": 24,
+    "OASIS17 DD accepted": 24,
+    "OASIS17 ACK sent": 24,
+    "i30 CE projection yielded": 1,
+    "OASIS16 STOP other": 2,
+    "FF10: closed": 2,
+    "OASIS16 FOCUS other": 1
+  },
+  "protected_video_units": 104,
+  "invalid_meter": 0,
+  "joined": 78,
+  "icons": {
+    "icon19d": {
+      "initial": 9,
+      "timing": {
+        "initial": 9,
+        "downs": 1,
+        "ups": 1,
+        "change_ms": 44731.34,
+        "release_to_up_ms": 4078.16,
+        "up_to_change_ms": 40653.18,
+        "first_packet_ms": 2190.88,
+        "packet_markers": 6,
+        "first_DD_copy_ms": 3934.15,
+        "DD_copy_markers": 6,
+        "first_DD_accepted_ms": 4366.05,
+        "DD_accepted_markers": 6,
+        "first_ACK_sent_ms": 4561.21,
+        "ACK_sent_markers": 6,
+        "completed_messages": 7,
+        "messages_straddling_up": 0,
+        "completed_units": 13,
+        "already_started": 0,
+        "bytes_completed": 165784,
+        "rx_span_sum_ms": 20075.06
+      },
+      "transitions": [
+        [
+          44731.3,
+          1
+        ],
+        [
+          52555.7,
+          -1
+        ]
+      ],
+      "window_and_wire_ms_from_release": [
+        [
+          -260.13,
+          17876145,
+          "spi_down"
+        ],
+        [
+          -170.67,
+          17876480,
+          "spi_down"
+        ],
+        [
+          -12.46,
+          17876816,
+          "spi_down"
+        ],
+        [
+          298.13,
+          17877152,
+          "OASIS19 window down"
+        ],
+        [
+          298.7,
+          17877152,
+          "spi_down"
+        ],
+        [
+          537.29,
+          17877487,
+          "spi_down"
+        ],
+        [
+          700.09,
+          17877756,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          740.01,
+          17877823,
+          "spi_down"
+        ],
+        [
+          927.58,
+          17878158,
+          "spi_up"
+        ],
+        [
+          1001.34,
+          17878293,
+          "OASIS19 window up"
+        ],
+        [
+          4078.16,
+          17889838,
+          "OASIS17 UP sent"
+        ]
+      ]
+    },
+    "icon19e": {
+      "initial": 1,
+      "timing": {
+        "initial": 1,
+        "downs": 1,
+        "ups": 1,
+        "change_ms": 39840.78,
+        "release_to_up_ms": 4035.52,
+        "up_to_change_ms": 35805.26,
+        "first_packet_ms": 2874.77,
+        "packet_markers": 6,
+        "first_DD_copy_ms": 4483.47,
+        "DD_copy_markers": 6,
+        "first_DD_accepted_ms": 4882.41,
+        "DD_accepted_markers": 5,
+        "first_ACK_sent_ms": 5039.73,
+        "ACK_sent_markers": 5,
+        "completed_messages": 6,
+        "messages_straddling_up": 0,
+        "completed_units": 13,
+        "already_started": 0,
+        "bytes_completed": 133142,
+        "rx_span_sum_ms": 15089.44
+      },
+      "transitions": [
+        [
+          39840.8,
+          9
+        ]
+      ],
+      "window_and_wire_ms_from_release": [
+        [
+          -849.11,
+          18168457,
+          "spi_down"
+        ],
+        [
+          -752.67,
+          18168591,
+          "OASIS19 window down"
+        ],
+        [
+          -630.64,
+          18168793,
+          "spi_down"
+        ],
+        [
+          -429.37,
+          18169128,
+          "spi_down"
+        ],
+        [
+          -210.05,
+          18169464,
+          "spi_down"
+        ],
+        [
+          -7.4,
+          18169799,
+          "spi_down"
+        ],
+        [
+          183.24,
+          18170135,
+          "spi_down"
+        ],
+        [
+          363.57,
+          18170471,
+          "spi_up"
+        ],
+        [
+          442.04,
+          18170605,
+          "OASIS19 window up"
+        ],
+        [
+          3822.44,
+          18183828,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          4035.52,
+          18184231,
+          "OASIS17 UP sent"
+        ]
+      ]
+    },
+    "icon19f": {
+      "initial": 9,
+      "timing": {
+        "initial": 9,
+        "downs": 1,
+        "ups": 1,
+        "change_ms": 35118.53,
+        "release_to_up_ms": 1321.24,
+        "up_to_change_ms": 33797.3,
+        "first_packet_ms": 1668.61,
+        "packet_markers": 6,
+        "first_DD_copy_ms": 2700.32,
+        "DD_copy_markers": 6,
+        "first_DD_accepted_ms": 3205.66,
+        "DD_accepted_markers": 6,
+        "first_ACK_sent_ms": 3504.77,
+        "ACK_sent_markers": 6,
+        "completed_messages": 8,
+        "messages_straddling_up": 0,
+        "completed_units": 13,
+        "already_started": 0,
+        "bytes_completed": 138156,
+        "rx_span_sum_ms": 16471.06
+      },
+      "transitions": [
+        [
+          34964.1,
+          10
+        ],
+        [
+          35118.5,
+          1
+        ]
+      ],
+      "window_and_wire_ms_from_release": [
+        [
+          -1339.73,
+          18337331,
+          "spi_down"
+        ],
+        [
+          349.64,
+          18342970,
+          "spi_down"
+        ],
+        [
+          480.38,
+          18343306,
+          "spi_down"
+        ],
+        [
+          538.78,
+          18343641,
+          "spi_down"
+        ],
+        [
+          602.47,
+          18343977,
+          "spi_down"
+        ],
+        [
+          726.6,
+          18344178,
+          "OASIS19 window down"
+        ],
+        [
+          800.44,
+          18344312,
+          "spi_down"
+        ],
+        [
+          978.82,
+          18344648,
+          "spi_up"
+        ],
+        [
+          1054.11,
+          18344782,
+          "OASIS19 window up"
+        ],
+        [
+          1123.43,
+          18344917,
+          "OASIS17 DOWN sent"
+        ],
+        [
+          1321.24,
+          18345319,
+          "OASIS17 UP sent"
+        ]
+      ]
+    }
+  },
+  "camera": [
+    {
+      "edge": "on",
+      "rate": 64000000,
+      "timeline": [
+        {
+          "event": "on",
+          "host_ms": 0.0,
+          "guest_ms": 0.0,
+          "cpu_ms": 0.0,
+          "bytes_read": 0,
+          "captures": 0
+        },
+        {
+          "event": "rx_on",
+          "host_ms": 90.4,
+          "guest_ms": 2.04,
+          "cpu_ms": 78.12,
+          "bytes_read": 20480,
+          "captures": 0
+        },
+        {
+          "event": "sys",
+          "host_ms": 276.0,
+          "guest_ms": 8.21,
+          "cpu_ms": 265.62,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "av",
+          "host_ms": 276.64,
+          "guest_ms": 8.21,
+          "cpu_ms": 265.62,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "check",
+          "host_ms": 640.04,
+          "guest_ms": 18.43,
+          "cpu_ms": 671.88,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "open",
+          "host_ms": 694.91,
+          "guest_ms": 20.48,
+          "cpu_ms": 703.12,
+          "bytes_read": 37888,
+          "captures": 0
+        },
+        {
+          "event": "sys",
+          "host_ms": 1568.39,
+          "guest_ms": 73.73,
+          "cpu_ms": 1593.75,
+          "bytes_read": 891392,
+          "captures": 0
+        },
+        {
+          "event": "yield",
+          "host_ms": 3228.04,
+          "guest_ms": 299.07,
+          "cpu_ms": 3343.75,
+          "bytes_read": 899584,
+          "captures": 0
+        },
+        {
+          "event": "init",
+          "host_ms": 10601.3,
+          "guest_ms": 1120.51,
+          "cpu_ms": 10765.62,
+          "bytes_read": 981504,
+          "captures": 0
+        },
+        {
+          "event": "signal",
+          "host_ms": 10683.52,
+          "guest_ms": 1126.65,
+          "cpu_ms": 10843.75,
+          "bytes_read": 981504,
+          "captures": 0
+        },
+        {
+          "event": "overlay",
+          "host_ms": 11348.19,
+          "guest_ms": 1169.65,
+          "cpu_ms": 11468.75,
+          "bytes_read": 985600,
+          "captures": 0
+        },
+        {
+          "event": "show",
+          "host_ms": 11517.52,
+          "guest_ms": 1181.95,
+          "cpu_ms": 11656.25,
+          "bytes_read": 985600,
+          "captures": 0
+        },
+        {
+          "event": "lcd",
+          "host_ms": 11674.95,
+          "guest_ms": 1190.12,
+          "cpu_ms": 11812.5,
+          "bytes_read": 985600,
+          "captures": 1
+        },
+        {
+          "event": "status",
+          "host_ms": 11675.33,
+          "guest_ms": 1190.12,
+          "cpu_ms": 11812.5,
+          "bytes_read": 985600,
+          "captures": 1
+        },
+        {
+          "event": "capture",
+          "host_ms": 11675.47,
+          "guest_ms": 1190.12,
+          "cpu_ms": 11812.5,
+          "bytes_read": 985600,
+          "captures": 1
+        },
+        {
+          "event": "lcd",
+          "host_ms": 11797.63,
+          "guest_ms": 1196.29,
+          "cpu_ms": 11953.12,
+          "bytes_read": 985600,
+          "captures": 2
+        }
+      ],
+      "missing_or_unordered": null,
+      "numbers": [
+        0,
+        1
+      ],
+      "two_new_samples": true
+    },
+    {
+      "edge": "off",
+      "rate": 64000000,
+      "timeline": [
+        {
+          "event": "off",
+          "host_ms": 0.0,
+          "guest_ms": 0.0,
+          "cpu_ms": 0.0,
+          "bytes_read": 0,
+          "captures": 0
+        },
+        {
+          "event": "rx_off",
+          "host_ms": 96.14,
+          "guest_ms": 2.04,
+          "cpu_ms": 140.62,
+          "bytes_read": 8192,
+          "captures": 1
+        },
+        {
+          "event": "capture",
+          "host_ms": 96.92,
+          "guest_ms": 2.04,
+          "cpu_ms": 140.62,
+          "bytes_read": 8192,
+          "captures": 1
+        },
+        {
+          "event": "sys",
+          "host_ms": 262.74,
+          "guest_ms": 6.13,
+          "cpu_ms": 281.25,
+          "bytes_read": 16384,
+          "captures": 3
+        },
+        {
+          "event": "closed",
+          "host_ms": 3674.13,
+          "guest_ms": 323.64,
+          "cpu_ms": 3734.38,
+          "bytes_read": 82432,
+          "captures": 9
+        },
+        {
+          "event": "resume",
+          "host_ms": 5058.11,
+          "guest_ms": 413.76,
+          "cpu_ms": 5140.62,
+          "bytes_read": 86528,
+          "captures": 9
+        },
+        {
+          "event": "decode",
+          "host_ms": 8762.2,
+          "guest_ms": 692.29,
+          "cpu_ms": 8890.62,
+          "bytes_read": 625664,
+          "captures": 9
+        },
+        {
+          "event": "dd",
+          "host_ms": 9450.78,
+          "guest_ms": 757.84,
+          "cpu_ms": 9562.5,
+          "bytes_read": 625664,
+          "captures": 9
+        },
+        {
+          "event": "changed",
+          "host_ms": 11355.02,
+          "guest_ms": 964.72,
+          "cpu_ms": 11421.88,
+          "bytes_read": 658432,
+          "captures": 9
+        },
+        {
+          "event": "changed",
+          "host_ms": 11429.38,
+          "guest_ms": 968.81,
+          "cpu_ms": 11531.25,
+          "bytes_read": 658432,
+          "captures": 9
+        }
+      ],
+      "aa_restart_and_changes": true
+    }
+  ],
+  "first_dd_to_last_rx_s": 261.019,
+  "largest_rx_gap_s": 4.435
+}
