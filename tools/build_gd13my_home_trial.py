@@ -41,7 +41,7 @@ def branch(src, dest):
     return 0xea000000 | ((delta // 4) & 0xffffff)
 
 
-def build_text(compiler, address, api_slots, sources, symbols, entries, assets=None, *, native_clock=False, media_lab=False):
+def build_text(compiler, address, api_slots, sources, symbols, entries, assets=None, *, native_clock=False, media_lab=False, bt_lab=False):
     imports = []
     for name, slot in api_slots.items():
         imports.extend((f'.global {name}', f'{name}:', f'ldr ip, ={slot}',
@@ -70,6 +70,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         command += [f'-Wl,--defsym={name}={value:#x}' for name, value in symbols.items()]
         if native_clock:
             command.append('-DI30_NATIVE_CLOCK')
+        if bt_lab:
+            command.append('-DOASIS_BT_LAB')
         if media_lab:
             command.append("-DOASIS_MEDIA_LAB")
         subprocess.run(command, check=True, timeout=60)
@@ -82,7 +84,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
 
 
 def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_name, hooks, section_names,
-                state_bytes=128, code_span=0x4000, assets=None, native_clock=False, media_lab=False):
+                state_bytes=128, code_span=0x4000, assets=None, native_clock=False, media_lab=False, bt_lab=False):
     # These sealed EXEs load at their stock preferred base. The CE loader fills only the new IAT.
     pe = pefile.PE(data=stock)
     hdr = pe.OPTIONAL_HEADER
@@ -106,7 +108,7 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
     if native_clock:
         symbols.update(clock_command_entries=state+192, clock_command_map=state+192+0x360)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
-                             tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab)
+                             tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab, bt_lab=bt_lab)
     if len(code) > data_rva - code_rva:
         raise ValueError('Home code overlaps data')
     result = bytearray(stock)
@@ -160,7 +162,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False):
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), state_bytes=192+0x368 if native_clock else 192,
-        code_span=0x6000, assets=home_face_assets(),
+        code_span=0x7000, assets=home_face_assets(),
         native_clock=native_clock,
     )
 
@@ -178,7 +180,24 @@ def center_map_clock(stock):
     return bytes(result)
 
 
-def patch_av(stock, compiler, exports, *, media_lab=False):
+def patch_bluetooth_lab(stock, compiler, exports):
+    """In-memory .061 experiment only. Deliberately absent from the package CLI."""
+    from hashlib import sha256
+    if sha256(stock).hexdigest() != 'a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4':
+        raise ValueError('Unexpected Bluetooth application')
+    return append_code(
+        stock, compiler, exports,
+        ('CreateFileMappingW', 'MapViewOfFile', 'CloseHandle', 'GetTickCount',
+         'InterlockedCompareExchange', 'InterlockedExchange', 'FindWindowW', 'GetForegroundWindow',
+         'MultiByteToWideChar', 'CreateEventW', 'GetLastError', 'WaitForSingleObject'),
+        ('gd13my_home_bt_hook.S', 'gd13my_home_bt.c'),
+        {'bt_resume': 0x111bc, 'bt_singleton': 0xab900, 'bt_transport': 0x67124},
+        'bt_owner', ((0x111b8, 0xe28d0000, '_start'), (0x65bb4, 0xe8bd80f0, 'bt_metadata')),
+        (b'.i30bt', b'.i30bi'), state_bytes=192,
+    )
+
+
+def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False):
     pe = pefile.PE(data=stock)
     if unpack_from('<I', pe.get_data(0x14f98, 4))[0] != 0x9f6bc:
         raise ValueError('Unexpected stock power-state call in the CLOCK branch')
@@ -198,7 +217,7 @@ def patch_av(stock, compiler, exports, *, media_lab=False):
          'stock_clock_power_iat': 0x9f6bc}, 'av_bridge',
         ((0x25f4c, 0xe1a00008, '_start'), (0x24f24, 0xe59f3070, 'av_clock_short'),
          (0x6aee0, 0xe594305c, 'av_usb_load_status')),
-        (b'.i30av', b'.i30ai'), state_bytes=152 if media_lab else 132, media_lab=media_lab,
+        (b'.i30av', b'.i30ai'), state_bytes=152 if media_lab else 132, media_lab=media_lab, bt_lab=bt_lab,
     )
 
 

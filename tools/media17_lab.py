@@ -1,11 +1,12 @@
 """OASIS. Build only a private WinCE application volume for Home controls."""
+import argparse
 import os
 import hashlib
 from pathlib import Path
 import shutil
 from ce9_stage_probe import PyFatFS,fat32_inventory,verify_allocation
 import mmap
-from build_gd13my_home_trial import AV_EXE,NAVI_EXE,patch_av,patch_navigation,center_map_clock
+from build_gd13my_home_trial import AV_EXE,NAVI_EXE,patch_av,patch_navigation,center_map_clock,patch_bluetooth_lab
 from reflow_gd13my_av_layout import reflow_radio
 from reflow_gd13my_settings import ARCHIVE_NAMES,HOME_SOURCE_SHA,app_files
 from inspect_ce_pe import rom_exports
@@ -29,28 +30,35 @@ def inspect(path):
         return {p:sha(fs.readbytes(p)) for p in paths}
 
 
-def build():
+def build(*, bluetooth=False):
     base=ROOT/'build/native-faces-lcd/app/GD13MY'
     pair=tuple((base/n).read_bytes() for n in ARCHIVE_NAMES)
     assert tuple(map(sha,pair))==HOME_SOURCE_SHA
     files=dict(app_files(*pair))
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    return {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True)),
-            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True))}
+    updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True)),
+            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth))}
+    if bluetooth:
+        path = '/Application/BT/btHAbigP.exe'
+        updates[path] = patch_bluetooth_lab(files[path],cc,exp)
+    return updates
 
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--bluetooth',action='store_true',help='Include experimental .061 Bluetooth owner')
+    args = parser.parse_args()
     if not __debug__ or shutil.disk_usage(WORK).free<10*1024**3:
         raise RuntimeError('lab preconditions')
     old=WORK/'rc5/candidate.img'
-    dest=WORK/'oasis17/media-lab.img'
+    dest=WORK/'oasis17'/('bt-lab.img' if args.bluetooth else 'media-lab.img')
     assert not dest.exists()
     with old.open('rb') as f:
         assert hashlib.file_digest(f,'sha256').hexdigest()=='65133ab6bca9e79794194a72c58d3ba59d86897538ec87db8b71ae9634885c29'
     ref=inspect(old)
     assert len(ref)==123
-    updates=build()
+    updates=build(bluetooth=args.bluetooth)
     for name,body in updates.items():
         print(name,ref[name],sha(body),len(body))
     with dest.open('xb') as target,old.open('rb') as source:

@@ -333,7 +333,8 @@ class HomeArmTests(unittest.TestCase):
                 (0x8124ea,1,775,2),(0x8124ea,1,776,0),
                 (0x8124ea,1<<20,540,11),(0,0x100|(3<<20),659,11),
                 (0,0x100|16,600,0),(0,0x210,600,4),(0,0x310,600,4),
-                (0,0x400|(1<<20),600,0)):
+                (0,0x537,470,1),(0,0x537,600,4),(0,0x557,740,2),
+                (0,0x502,600,0),(0,0x400|(1<<20),600,0)):
             self.active()
             self.cpu.mem_write(shared,pack('<7I',sample,flags,PANEL,0,0,0x610,0))
             self.cpu.mem_write(self.state+48,pack('<II',shared,flags))
@@ -343,6 +344,14 @@ class HomeArmTests(unittest.TestCase):
             self.assertEqual(word(self.cpu,shared+16),expected,(sample,flags,x))
             if expected==11:
                 self.assertEqual(word(self.cpu,shared+156),(sample&0xff0000)|(flags&0x200700))
+
+    def test_bt_peer_or_playback_change_cancels_pending_gesture(self):
+        for delta in (1 << 22, 0x60):
+            self.av_update(0,0x537)
+            self.msg(0x201,600,316,window=PANEL)
+            self.assertEqual(word(self.cpu,self.state+28),9)
+            self.av_update(0,0x537 ^ delta)
+            self.assertEqual(word(self.cpu,self.state+28),0)
 
     def test_mute_ack_cancels_pending_gesture(self):
         self.av_update(0x8124ea,1<<20)
@@ -573,7 +582,7 @@ class AvBridgeArmTests(unittest.TestCase):
             'PostMessageW':self.post,
             'lSystemGetCurDevID':lambda:self.source,
             'lRadioGetBand':lambda:self.band,
-            'lRadioGetRadioStatusData':lambda:STACK+0x100,
+            'lRadioGetRadioStatusData':lambda:STACK+0x180,
             'lRadioGetPresetPointer':lambda:STACK+0x200,
             'lRadioSeekDown':lambda:self.seek.append(-1) or 0,
             'lRadioSeekUp':lambda:self.seek.append(1) or 0,
@@ -697,7 +706,7 @@ class AvBridgeArmTests(unittest.TestCase):
             cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
 
     def sample(self,freq,presets):
-        self.cpu.mem_write(STACK+0x100,pack('<I',freq))
+        self.cpu.mem_write(STACK+0x180,pack('<I',freq))
         self.cpu.mem_write(STACK+0x200,pack('<6I',*presets))
         self.cpu.reg_write(UC_ARM_REG_SP,STACK+0x1000)
         self.cpu.reg_write(UC_ARM_REG_R8,41)
@@ -889,8 +898,17 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.ipod_toggle,1)
         self.assertEqual(self.cpu.mem_read(STACK+28,2), b'\0\0')
 
+    def test_stock_source_map_does_not_send_usb_commands_to_cd_or_bt(self):
+        self.usb_status = 2
+        for self.source, flags in ((0xa1,0x602),(0xa2,0x602),(0xc9,0x502),(0xad,0x237)):
+            self.sample(0,[0]*6)
+            self.assertEqual(word(self.cpu,STACK+4),flags)
+            self.command(PANEL,500,4)
+            self.wake_listener(PANEL)
+        self.assertEqual(self.usb_toggle,1)
+
     def test_usb_toggle_is_available_only_during_stock_playback_or_pause(self):
-        self.source = 0xa1
+        self.source = 0xad
         self.sample(0,[0]*6)
         self.assertEqual(word(self.cpu,STACK+4),0x202)
         self.command(PANEL,500,4)
@@ -904,7 +922,7 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.usb_toggle,1)
 
     def test_usb_status_uses_recent_stock_observations_and_preserves_comparison(self):
-        self.source = 0xa1
+        self.source = 0xad
         self.sample(0,[0]*6)
         self.cpu.mem_write(STACK+0x65c,pack('<I',15))
         self.cpu.reg_write(UC_ARM_REG_R4,STACK+0x600)
@@ -929,7 +947,7 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(word(self.cpu,STACK+4),0x202)
 
     def test_usb_uses_stock_current_file_and_skip_arguments_then_clears_on_detach(self):
-        self.source = 0xa1
+        self.source = 0xad
         self.usb_status = 3
         self.usb_title = True
         self.cpu.mem_write(STACK+0x300, 'USB 실제 곡\0'.encode('utf-16le'))

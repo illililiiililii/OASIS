@@ -255,7 +255,7 @@ static void paint_av(CE_HANDLE dc)
     const unsigned band = (home_state.radio >> 16) & 255U;
     const unsigned frequency = home_state.radio & 0xffff;
     if (!band) {
-        static const CE_WCHAR *const source_names[] = {0,L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth"};
+        static const CE_WCHAR *const source_names[] = {0,L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth",L"CD"};
         unsigned source = (home_state.radio_controls & HOME_AV_SOURCE_MASK) >> 8;
         if (source && source < sizeof(source_names)/sizeof(*source_names)) {
             const unsigned controls = home_state.radio_controls;
@@ -270,11 +270,23 @@ static void paint_av(CE_HANDLE dc)
                                      controls & HOME_AV_MEDIA_ERROR ? L"장치를 읽을 수 없음" :
                                      controls & HOME_AV_MEDIA_READY ? (dmb ? L"수신 신호 있음" : L"연결됨") :
                                      controls & HOME_AV_MEDIA_WAITING ? (dmb ? L"수신 대기" : L"연결 대기") : 0;
+            CE_WCHAR *artist = 0;
+            if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT)
+                for (unsigned i = 0; title[i]; ++i)
+                    if (title[i] == 31) {
+                        title[i] = 0;
+                        artist = &title[i+1];
+                        break;
+                    }
             if (title[0] || status) {
                 i30_ui_text(dc,home_state.body,source_names[source],(CeRect){432,105,758,146},I30_UI_MUTED,0);
                 i30_ui_text(dc,home_state.heading,title[0] ? title : status,
                             (CeRect){432,151,770,221},I30_UI_TEXT,TEXT_END_ELLIPSIS);
-                if (title[0] && status)
+                if (artist && *artist) {
+                    i30_ui_text(dc,home_state.body,artist,(CeRect){432,231,760,266},I30_UI_MUTED,TEXT_END_ELLIPSIS);
+                    if (status)
+                        i30_ui_text(dc,home_state.body,status,(CeRect){623,105,770,146},I30_UI_MUTED,0);
+                } else if (title[0] && status)
                     i30_ui_text(dc,home_state.body,status,(CeRect){432,231,758,266},I30_UI_MUTED,0);
             } else {
                 i30_ui_text(dc,home_state.heading,source_names[source],
@@ -595,7 +607,7 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
         const unsigned sample = valid_radio(wparam);
         const unsigned controls = (unsigned)lparam & (HOME_AV_CAN_SEEK | HOME_AV_CAN_OPEN |
                                   HOME_AV_CAN_PLAY_PAUSE | HOME_AV_CAN_MUTE | HOME_AV_MUTED | HOME_AV_STATUS_MASK |
-                                  HOME_AV_SOURCE_MASK | HOME_AV_PRESET_MASK);
+                                  HOME_AV_SOURCE_MASK | HOME_AV_PRESET_MASK | 0xffc00000U);
         const int32_t version = home_state.radio_state ? home_state.radio_state->title_version : 0;
         if (home_state.radio != sample || home_state.radio_controls != controls ||
             home_state.title_version != version) {
@@ -721,6 +733,11 @@ static void radio_command(unsigned button)
     if (!shared || !shared->listener || shared->window != (uint32_t)(uintptr_t)home_state.panel ||
         !enabled(button) || shared->command)
         return;
+    if ((home_state.radio_controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT) {
+        CE_HANDLE front = GetForegroundWindow();
+        if (!front || (front != home_state.panel && front != home_state.map)) return;
+        shared->bt_front = (uint32_t)(uintptr_t)front;
+    }
     shared->request_tick = GetTickCount();
     shared->request_context = home_source_context(home_state.radio, home_state.radio_controls);
     int32_t command = (int32_t)button - 2;

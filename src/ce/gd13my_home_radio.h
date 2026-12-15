@@ -5,7 +5,7 @@
 
 #define I30_HOME_RADIO_CHANGED 0x8051U
 #define I30_HOME_RADIO_REQUEST 0x8052U
-#define I30_HOME_RADIO_MAPPING L"I30.GD13MY.Home.Media.1"
+#define I30_HOME_RADIO_MAPPING L"I30.GD13MY.Home.Media.2"
 #define I30_HOME_PANEL_CLASS L"I30.GD13MY.Home.1"
 
 enum {
@@ -16,7 +16,7 @@ enum {
     HOME_AV_CAN_SEEK = 1, HOME_AV_CAN_OPEN = 2, HOME_AV_MEDIA_READY = 4, HOME_AV_MEDIA_WAITING = 8,
     HOME_AV_CAN_PLAY_PAUSE = 16, HOME_AV_PLAYING = 32, HOME_AV_PAUSED = 64, HOME_AV_STOPPED = 128,
     HOME_AV_DMB = 0x100, HOME_AV_USB = 0x200,
-    HOME_AV_IPOD = 0x300, HOME_AV_AUX = 0x400, HOME_AV_BT = 0x500,
+    HOME_AV_IPOD = 0x300, HOME_AV_AUX = 0x400, HOME_AV_BT = 0x500, HOME_AV_CD = 0x600,
     HOME_AV_SOURCE_MASK = 0x700, HOME_AV_TITLE_CAPACITY = 64,
     HOME_AV_PRESET_SHIFT = 11, HOME_AV_PRESET_MASK = 0x1f800,
     HOME_AV_MEDIA_EMPTY = 1U << 17, HOME_AV_MEDIA_LOADING = 1U << 18, HOME_AV_MEDIA_ERROR = 1U << 19,
@@ -32,10 +32,17 @@ typedef struct {
     int32_t title_version;
     CE_WCHAR title[HOME_AV_TITLE_CAPACITY];
     uint32_t request_context;
+    /* Appended v2. Only the BT HMI writes observations. Only AV issues intents. */
+    int32_t bt_sequence, bt_command;
+    uint32_t bt_seen, bt_state, bt_epoch, bt_requested, bt_owner, bt_deadline_start;
+    uint32_t bt_front, bt_dispatch_front;
+    CE_WCHAR bt_caption[HOME_AV_TITLE_CAPACITY];
 } HomeRadioState;
 
 static inline uint32_t home_source_context(unsigned sample, unsigned controls)
 {
+    if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT)
+        return controls & (0xffc00000U | HOME_AV_SOURCE_MASK | HOME_AV_PLAYING | HOME_AV_PAUSED);
     return (sample & 0x00ff0000U) | (controls & HOME_AV_SOURCE_MASK);
 }
 

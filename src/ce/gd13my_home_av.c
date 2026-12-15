@@ -138,12 +138,14 @@ static unsigned media_source(unsigned source)
     if (source >= 0xb8 && source <= 0xbb)
         return HOME_AV_DMB;
     if (source == 0xa1 || source == 0xa2)
+        return HOME_AV_CD;
+    if (source == 0xad)
         return HOME_AV_USB;
     if (source == 0xa5)
         return HOME_AV_IPOD;
     if (source >= 0xc0 && source <= 0xc3)
         return HOME_AV_AUX;
-    if (source == 0xad)
+    if (source == 0xc9)
         return HOME_AV_BT;
     return 0;
 }
@@ -156,7 +158,7 @@ static int32_t publish_title(volatile HomeRadioState *snapshot, const CE_WCHAR *
         CE_WCHAR ch = title[len];
         if (!ch)
             break;
-        bounded[len++] = ch >= 32 ? ch : L' ';
+        bounded[len++] = ch >= 32 || (ch == 31 && (snapshot->controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT) ? ch : L' ';
     }
     if (len && bounded[len-1] >= 0xd800 && bounded[len-1] <= 0xdbff)
         --len;
@@ -286,6 +288,27 @@ void i30_home_publish_radio(void)
         const CE_WCHAR *title = 0;
         void (*toggle)(void) = 0;
         int usb_seek = 0;
+#ifdef OASIS_BT_LAB
+        CE_WCHAR caption[HOME_AV_TITLE_CAPACITY];
+        const int32_t seq = snapshot->bt_sequence;
+        const uint32_t epoch = snapshot->bt_epoch;
+        int bt_ready = 0;
+        if (controls == HOME_AV_BT && seq && !(seq & 1) && epoch &&
+            GetTickCount() - snapshot->bt_seen <= 1000) {
+            unsigned state = snapshot->bt_state;
+            for (unsigned i = 0; i < HOME_AV_TITLE_CAPACITY; ++i) {
+                caption[i] = snapshot->bt_caption[i];
+                if (!caption[i]) break;
+            }
+            caption[HOME_AV_TITLE_CAPACITY-1] = 0;
+            if (snapshot->bt_sequence == seq && (state == HOME_AV_PLAYING || state == HOME_AV_PAUSED)) {
+                controls |= state | HOME_AV_MEDIA_READY | (epoch << 22);
+                title = caption;
+                bt_ready = !snapshot->bt_command;
+            }
+        } else if (controls != HOME_AV_BT && snapshot->bt_command)
+            InterlockedExchange(&snapshot->bt_command, 0);
+#endif
         if (controls == HOME_AV_USB && bridge->usb_playback) {
             /* .061 LibUSB maps codec playback and pause to 2 and 3.
              * Its Pause export switches between the two stock states. */
@@ -351,12 +374,21 @@ void i30_home_publish_radio(void)
                     }
                 }
 #endif
+#ifdef OASIS_BT_LAB
+                if (bt_ready && !FindWindowW(I30_HOME_PROJECTION_CLASS,0))
+                    controls |= HOME_AV_CAN_SEEK | HOME_AV_CAN_PLAY_PAUSE;
+#endif
                 if (toggle)
                     controls |= HOME_AV_CAN_PLAY_PAUSE;
                 if (bridge->open)
                     controls |= HOME_AV_CAN_OPEN;
             }
         }
+#ifdef OASIS_BT_LAB
+        if (snapshot->bt_command && (!bridge->drive || bridge->drive() != 0 ||
+            FindWindowW(I30_HOME_PROJECTION_CLASS,0) || !i30_stock_display_safe()))
+            InterlockedExchange(&snapshot->bt_command,0);
+#endif
         snapshot->sample = sample;
         snapshot->controls = controls;
         const int32_t title_version = publish_title(snapshot, title);
@@ -369,6 +401,21 @@ void i30_home_publish_radio(void)
                 context == (home_source_context(sample, controls) |
                     (command == HOME_AV_MUTE ? (controls & HOME_AV_MUTED) : 0)) &&
                 GetTickCount() - tick <= 1500 && i30_stock_display_safe()) {
+#ifdef OASIS_BT_LAB
+                if (source_flags == HOME_AV_BT && command != HOME_AV_OPEN) {
+                    if (bt_ready && (controls & HOME_AV_CAN_PLAY_PAUSE) &&
+                        (command == HOME_AV_PREVIOUS || command == HOME_AV_NEXT || command == HOME_AV_PLAY_PAUSE) &&
+                        bridge->source() == source && bridge->drive() == 0 &&
+                        snapshot->bt_sequence == seq && !snapshot->bt_command &&
+                        !FindWindowW(I30_HOME_PROJECTION_CLASS,0)) {
+                        snapshot->bt_dispatch_front = snapshot->bt_front;
+                        snapshot->bt_requested = epoch;
+                        snapshot->bt_owner = owner;
+                        snapshot->bt_deadline_start = tick;
+                        InterlockedExchange(&snapshot->bt_command, command);
+                    }
+                } else
+#endif
                 if ((command == HOME_AV_PREVIOUS || command == HOME_AV_NEXT) &&
                     (controls & HOME_AV_CAN_SEEK)) {
                     if (usb_seek)
