@@ -623,6 +623,59 @@ class Gd13myProjectionTests(unittest.TestCase):
         self.assertEqual(port.close_device.call_count, 2)
         self.assertIn('케이블을 다시 연결', port.notify.call_args.args[0])
 
+    def test_auto_recovery_stays_on_failed_port_and_forgets_old_address(self):
+        class Config(list):
+            bConfigurationValue = 1
+
+        phone = PhonePort.__new__(PhonePort)
+        phone.requested_port = 'auto'
+        phone.port = '1-2'
+        phone.device = Device('1-2', 0x18d1, 0x2d01, 6)
+        phone.version_retries = 1
+        phone.close_device, phone.notify = Mock(), Mock()
+        phone.controller, phone.backend = Mock(), Mock()
+        self.assertTrue(phone.recover_version())
+        self.assertEqual(phone.port, '1-2')
+        self.assertEqual(phone.version_retries, 2)
+        phone.device = None
+        phone.next_poll = 0
+        new = Device('1-2', 0x18d1, 0x2d01, 8)
+        other = Device('1-3', 0x18d1, 0x2d01, 6)
+        phone.backend.devices.return_value = [other, new]
+        phone.backend.get_device.return_value = Mock(speed=3, bMaxPacketSize0=64)
+        phone.backend.active_configuration.return_value = Config()
+        phone.backend.open_accessory.return_value = Mock(input_endpoint=0x81, output_endpoint=1)
+        self.assertTrue(phone.poll())
+        phone.backend.get_device.assert_called_once_with(new)
+        self.assertEqual(phone.version_retries, 0)
+        self.assertIsNone(phone.recovery_candidate)
+        phone.link.reset_bulk_endpoints.assert_not_called()
+
+    def test_trial_ready_poll_drains_only_completed_success_with_guest_request(self):
+        from concurrent.futures import Future
+        port = PhonePort.__new__(PhonePort)
+        port.controller = Mock(pending_reads={1})
+        port.controller.retry_bulk_reads.return_value = True
+        port.version_deadline = None
+        port.next_poll, port.next_bulk_retry = 9, 2.005
+        with patch('gd13my_usb_pc.monotonic', return_value=2.001), patch('gd13my_usb_pc.READY_POLL', True):
+            for status in ('absent', 'waiting', 'cancelled', 'timeout', 'ready'):
+                future = Future()
+                port.bulk_input = None if status == 'absent' else future
+                if status == 'cancelled':
+                    future.cancel()
+                elif status == 'timeout':
+                    future.set_exception(Timeout('slow'))
+                elif status == 'ready':
+                    future.set_result(b'ordered')
+                self.assertEqual(port.poll(), status == 'ready')
+            port.controller.pending_reads.clear()
+            self.assertFalse(port.poll())
+            port.controller.pending_reads.add(1)
+            with patch('gd13my_usb_pc.READY_POLL', False):
+                self.assertFalse(port.poll())
+        port.controller.retry_bulk_reads.assert_called_once_with()
+
     def test_pending_physical_read_does_not_wait_on_the_guest_thread(self):
         ready = Event()
         port = PhonePort.__new__(PhonePort)

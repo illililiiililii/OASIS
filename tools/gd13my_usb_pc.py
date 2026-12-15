@@ -26,6 +26,8 @@ VERSION_RECOVERY_LIMIT = 2
 AOA_REENUMERATE_SECONDS = 8
 USB_DIAGNOSTICS = os.environ.get('I30_USB_DIAGNOSTICS') == '1'
 STARTUP_BULK_OUT_TRACE_LIMIT = 24
+# Bench only. Never request additional packets or synthesize a guest ACK.
+READY_POLL = os.environ.get('OASIS_TRIAL_READY_POLL') == '1'
 
 
 def _backend_code(error):
@@ -209,7 +211,11 @@ class PhonePort:
             self.notify('Android Auto 버전 응답 없음 · 같은 USB 포트에 케이블을 다시 연결하세요')
             return False
         self.version_retries += 1
+        retry_port = self.device.port
         self.reconnect()
+        # Automatic recovery belongs to the failed physical port, even when
+        # discovery was automatic. Never reset a different connected phone.
+        self.port = retry_port
         self.notify(f'Android Auto 버전 응답 없음 · USB 초기화 {self.version_retries}/{VERSION_RECOVERY_LIMIT}')
         self.diag('version_recovery', attempt=self.version_retries)
         return True
@@ -232,7 +238,14 @@ class PhonePort:
         if self.version_deadline is not None and now >= self.version_deadline and self.recover_version():
             return True
         if now < self.next_poll:
-            if self.controller.pending_reads and now >= self.next_bulk_retry:
+            if not self.controller.pending_reads:
+                return False
+            # A completed read is already owned by this port. Deliver on the
+            # emulator thread, never from a future callback. Preserve backoff
+            # on timeout, cancellation, disconnect and unissued work.
+            if now >= self.next_bulk_retry or (
+                    READY_POLL and self.bulk_input is not None and self.bulk_input.done()
+                    and not self.bulk_input.cancelled() and self.bulk_input.exception() is None):
                 self.next_bulk_retry = now + 0.005
                 return self.controller.retry_bulk_reads()
             return False
@@ -271,6 +284,12 @@ class PhonePort:
                 return False
             if candidate == self.device:
                 return False
+            previous = getattr(self, 'recovery_candidate', None)
+            if previous is not None and previous != candidate:
+                # Re-enumeration can finish between two polls with no empty
+                # inventory. Discard the old address and its exhausted budget.
+                self.recovery_candidate = None
+                self.version_retries = 0
             if candidate == getattr(self, 'switch_requested', None):
                 if self.switch_deadline is not None and now >= self.switch_deadline:
                     self.switch_deadline = None
