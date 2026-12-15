@@ -659,7 +659,24 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     const I30DdrawCopy copy = {tag, packet_size, payload};
     I30_FIELD_COUNT(video->diag, dd_attempts, 1);
     I30_STAGE_BEGIN(dd_send_tick, video->diag);
-    const int result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+    int result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+#ifdef I30_VID1_STREAM23
+    /* The native presenter defers reacquisition for 60 ms after a busy
+     * overlay. Retain only this synchronous private snapshot, never a DSP
+     * lease. Recheck stock ownership throughout, including inside WM_COPYDATA. */
+    if (!result && tag == I30_DDRAW_UYVY_TAG && !video->ddraw_attempted) {
+        for (unsigned elapsed = 0; elapsed < 64; elapsed += 4) {
+            if (i30_projection_surface() != window || !IsWindowVisible(window))
+                return -1;
+            Sleep(4);
+        }
+        if (i30_projection_surface() != window || !IsWindowVisible(window) ||
+            FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) != window)
+            return -1;
+        OutputDebugStringW(L"VID23 overlay retry.\r\n");
+        result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+    }
+#endif
     I30_STAGE_END(dd_send_tick, video->diag, dd_send_ms);
     I30_FIELD_COUNT(video->diag, dd_presented, result == 1);
     I30_FIELD_COUNT(video->diag, dd_unavailable, result == -1);

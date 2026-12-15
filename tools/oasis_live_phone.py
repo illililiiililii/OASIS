@@ -22,7 +22,7 @@ from oasis_guest_core import DspMixin
 from stage_ff10 import PINS
 
 SOURCE = WORK/'accel11-usb/contiguous/phone.img'
-BUILD = WORK/'accel11-usb-long/stream23/isolated-field-diagnostic-batch'
+BUILD = WORK/'accel11-usb-rear/stream23/isolated-field-diagnostic-batch'
 ROM = BASE.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'
 NAV = BASE/'gd13my-final-recovery/stock-GDdNavi.exe'
 PORT = '1-1'
