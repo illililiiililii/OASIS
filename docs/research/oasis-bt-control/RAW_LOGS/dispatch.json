@@ -1,0 +1,148 @@
+{
+  "constructed": [
+    {
+      "entry": "0x61358",
+      "constructed_prefix": "c90141",
+      "scope": "reached send routine, transport not run"
+    },
+    {
+      "entry": "0x61444",
+      "constructed_prefix": "c901a0",
+      "scope": "reached send routine, transport not run"
+    },
+    {
+      "entry": "0x61490",
+      "constructed_prefix": "c901a1",
+      "scope": "reached send routine, transport not run"
+    }
+  ],
+  "sha256": "a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4",
+  "scope": "isolated stock ARM fragment and private callbacks; no real transport, no asserted opcode semantics",
+  "cases": [
+    {
+      "class": "0xc9",
+      "opcode": "0x41",
+      "callback": [
+        {
+          "callback_offset": "0x28",
+          "command": "0x41",
+          "packet_pointer_matches": true,
+          "extra": "0xc9"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0xa0",
+      "callback": [
+        {
+          "callback_offset": "0x28",
+          "command": "0xa0",
+          "packet_pointer_matches": true,
+          "extra": "0xc9"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0xa1",
+      "callback": [
+        {
+          "callback_offset": "0x28",
+          "command": "0xa1",
+          "packet_pointer_matches": true,
+          "extra": "0xc9"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0x5e",
+      "callback": [
+        {
+          "callback_offset": "0x2c",
+          "command": "0x5e",
+          "packet_pointer_matches": true,
+          "extra": "0x12345678"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0xfc",
+      "callback": [
+        {
+          "callback_offset": "0x34",
+          "command": "0xfc",
+          "packet_pointer_matches": true,
+          "extra": "0x12345678"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0xfd",
+      "callback": [
+        {
+          "callback_offset": "0x34",
+          "command": "0xfd",
+          "packet_pointer_matches": true,
+          "extra": "0x12345678"
+        }
+      ]
+    },
+    {
+      "class": "0xc9",
+      "opcode": "0xfe",
+      "callback": [
+        {
+          "callback_offset": "0x34",
+          "command": "0xfe",
+          "packet_pointer_matches": true,
+          "extra": "0x12345678"
+        }
+      ]
+    },
+    {
+      "class": "0xe0",
+      "opcode": "0x41",
+      "callback": [
+        {
+          "callback_offset": "0x24",
+          "command": "0x41",
+          "packet_pointer_matches": true,
+          "extra": "0xe0"
+        }
+      ]
+    },
+    {
+      "class": "0xd0",
+      "opcode": "0x41",
+      "callback": [
+        {
+          "callback_offset": "0x30",
+          "command": "0x41",
+          "packet_pointer_matches": true,
+          "extra": "0xd0"
+        }
+      ]
+    },
+    {
+      "class": "0xd4",
+      "opcode": "0x41",
+      "callback": [
+        {
+          "callback_offset": "0x38",
+          "command": "0x41",
+          "packet_pointer_matches": true,
+          "extra": "0xd4"
+        }
+      ]
+    },
+    {
+      "class": "0x99",
+      "opcode": "0x41",
+      "callback": []
+    }
+  ]
+}
