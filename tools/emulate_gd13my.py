@@ -98,6 +98,9 @@ def executable_sections(rom, read):
 
 
 class KernelRun:
+    def map_main_ram(self, start, size):
+        self.cpu.mem_map(start, size)
+
     def __init__(self, image, layout, periphery, *, guest_exceptions=False, empty_mmc=False, virtual_timer=False,
                  card=None, slot=1, display=False, timer_irq=False, boot_trace=False, touch=None,
                  omap_public_rom=None, musb=None, rtc=None, uart2=None, bluetooth=None, camera=None,
@@ -133,7 +136,7 @@ class KernelRun:
             raise ValueError('The OEM table has no window for the kernel entry')
         self.ram = EVM_RAM if layout == 'evm' else ((main.physical, main.size),)
         for start, size in self.ram:
-            self.cpu.mem_map(start, size)
+            self.map_main_ram(start, size)
         if periphery == 'boot':
             for start, size in (SRAM, *IVA2_RAM):
                 self.cpu.mem_map(start, size)

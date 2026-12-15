@@ -245,14 +245,30 @@ def execute(args, guest=None):
             if not any(e[:2] == ['0x83d992a4','0x83c00804'] for e in events):
                 raise ValueError('missing firmware store')
             guest.mem_write(BASE+0x804, bytes(ram[0x804:0x808]))
+            pool = None
             message = yield None
             while True:
+                tag = args.current_tag
+                video = tag in (0xb00, 0xb01, 0x802, 0x803, 0x804)
+                if tag != 0xa00 and not (video and args.video_guest):
+                    raise ValueError(('unsupported guest command', hex(tag)))
+                if video and pool is None:
+                    pool = args.arena
+                    if pool is not guest.oasis_arena or len(pool) != 0x1400000:
+                        raise ValueError('unverified guest pool')
+                    lib.map_ram(cpu, 0x82800000, len(pool), pool)
+                    regions.extend([(0x82800000, pool), (0x10f04000, l1d)])
                 queue[:] = bytes(guest.mem_read(pa, len(queue)))
                 inbox.append(message)
                 regs[0x48094108] = 1
-                reason = advance(lib.get_cycle(cpu)+2000000)
+                before = lib.get_cycle(cpu)
+                reason = advance(before+(50000000 if video else 2000000))
                 if faults or inbox or len(outbox) != 1 or reason != 'budget':
                     raise ValueError((reason, faults[:1], list(tail)))
+                # Both interpreters see the same arena. ARM remains paused
+                # during execution. A bus fault aborts the disposable guest.
+                args.transactions.append((tag, lib.get_cycle(cpu)-before, len(transfers)))
+                transfers.clear()
                 guest.mem_write(pa, bytes(queue))
                 message = yield outbox.pop()
 

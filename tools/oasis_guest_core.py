@@ -13,7 +13,7 @@ from hashlib import sha256
 from oasis_stock_core import execute, BASE, SIZE
 
 
-class Bench(WindowedRun):
+class DspMixin:
     session = None
     queue_pa = None
     reply = None
@@ -21,6 +21,41 @@ class Bench(WindowedRun):
     enabled = 0
     acknowledged = 0
     received = 0
+
+    def map_main_ram(self, start, size):
+        # Bind the stock .061 video arena before loading any BIN records.
+        # The guest retains its own layout. No DSP pointer comes from an AU.
+        import ctypes
+        import mmap
+        from unicorn import UC_PROT_ALL
+        lo, hi = 0x82800000, BASE
+        if not start <= lo < hi <= start+size:
+            return super().map_main_ram(start, size)
+        if start < lo:
+            super().map_main_ram(start, lo-start)
+        arena = mmap.mmap(-1, hi-lo)
+        self.video_arena = (ctypes.c_ubyte * (hi-lo)).from_buffer(arena)
+        # Keep the anonymous allocation alive as long as either CPU can see it.
+        self.cpu.oasis_arena = self.video_arena
+        self.cpu.mem_map_ptr(lo, hi-lo, UC_PROT_ALL, ctypes.addressof(self.video_arena))
+        if hi < start+size:
+            super().map_main_ram(hi, start+size-hi)
+
+    def attach_dsp(self, args, video=True):
+        from argparse import Namespace
+        self.options = Namespace(lib=args.lib, bridge=args.bridge, ticks=args.ticks,
+                                 model=True, follow=True, explore=True, low=video,
+                                 video_guest=video, transactions=[], tlb=[], pictures=[])
+        self.options.arena = self.video_arena
+        self.tlb = self.options.tlb
+        self.irq_controller.sources[26] = self
+        self.irq_controller._irq_checks = None
+        self.next_poll_units = 0
+
+    def close_dsp(self):
+        if self.session:
+            self.session.close()
+            self.session = None
 
     def queue_entry(self, offset, start):
         index = int.from_bytes(self.cpu.mem_read(self.queue_pa+offset, 4), 'little')
@@ -46,7 +81,7 @@ class Bench(WindowedRun):
     def write_mmio(self, cpu, offset, size, value, target):
         if target[0] == 0x5d000000 and size == 4:
             if offset == 0x10 and value & 2:
-                self.tlb = []
+                self.tlb.clear()
             if offset == 0x54 and value == 1:
                 bank = target[2]
                 self.tlb.append((bank.read(0x58,4), bank.read(0x5c,4), bank.read(0x50,4)))
@@ -63,6 +98,8 @@ class Bench(WindowedRun):
             if offset == 0x100 and value & 4:
                 if self.pending and self.reply is None:
                     self.acknowledged += 1
+                    if self.options.current_tag == 0x803:
+                        self.options.pictures[-1]['irq_ack'] = self.clock_ticks()
                 self.pending = False
             if offset == 0x40:
                 if self.session is None:
@@ -74,18 +111,39 @@ class Bench(WindowedRun):
                     if not self.queue_pa <= addr < addr+words*2 <= self.queue_pa+65536:
                         raise ValueError('invalid command span')
                     print('tx', hex(tag), words, hex(addr), flush=True)
+                    if tag == 0x803:
+                        n = len(self.options.pictures)
+                        dest, _, src, length = struct.unpack('<4I',cpu.mem_read(addr+4,16))
+                        if (words != 32 or n >= 4 or length != len(self.options.access_units[n])
+                                or not 0x83600000 <= src < src+length <= 0x83c00000
+                                or not 0x83600000 <= dest < dest+768000 <= 0x83c00000
+                                or not (src+length <= dest or dest+768000 <= src)
+                                or bytes(cpu.mem_read(src,length)) != self.options.access_units[n]):
+                            raise ValueError('unverified guest DMA request')
+                        started = self.clock_ticks()
+                    self.options.current_tag = tag
                     self.reply = self.session.send(value)
                     self.pending = True
                     answer, count, va = self.queue_entry(0x4c, 0x1068)
                     base = int.from_bytes(self.cpu.mem_read(self.queue_pa+8, 4),'little')
                     if answer != tag | 0x4000 or not base <= va < va+2*count <= base+65536:
                         raise ValueError(('invalid reply',hex(answer),count,hex(va)))
+                    if tag == 0x803:
+                        payload = bytes(cpu.mem_read(self.queue_pa+va-base, 48))
+                        raw = bytes(cpu.mem_read(dest,768000))
+                        item = dict(submit=started, reply=self.clock_ticks(), output_pa=dest,
+                                    input_pa=src, size=length, consumed=int.from_bytes(payload[24:28],'little'),
+                                    fill_y=raw[1] if n == 0 else None,
+                                    black=raw == bytes((128,16))*384000,
+                                    packed=sha256(raw).hexdigest() == self.options.expected[n]['uyvy'])
+                        self.options.pictures.append(item)
+                        print('firmware surface', item, payload[:28].hex(), flush=True)
                     print('firmware reply',hex(answer),count,hex(va-base),flush=True)
         super().write_mmio(cpu, offset, size, value, target)
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
-        if self.clock_ticks() > self.options.ticks or self.acknowledged >= 2:
+        if self.clock_ticks() > self.options.ticks or (not self.options.video_guest and self.acknowledged >= 2):
             cpu.emu_stop()
         pa = self.queue_pa
         if not pa or self.session or bytes(cpu.mem_read(BASE+0x800,4)) != bytes.fromhex('7856cdab'):
@@ -110,22 +168,21 @@ class Bench(WindowedRun):
         print('alive',self.clock_ticks(),bytes(cpu.mem_read(BASE+0x800,8)).hex(),flush=True)
 
 
+class Bench(DspMixin, WindowedRun):
+    pass
+
+
 def main(args):
     with args.disk.open('rb') as disk, TemporaryDirectory() as tmp:
         first = DISK_START_LBA
         card = ReadOnlyHsMmc(disk,first_lba=first,writable_lbas=(first,first+args.disk.stat().st_size//512))
         machine = Bench(args.image.read_bytes(),card,IgnoreViewerMessages(), SimpleQueue(),
                         Event(),Event(),Path(tmp)/'boot',display_mode=2,auto_calibrate=True)
-        machine.options = args
-        machine.tlb = []
-        machine.irq_controller.sources[26] = machine
-        machine.irq_controller._irq_checks = None
-        machine.next_poll_units = 0
+        machine.attach_dsp(args, video=False)
         try:
             machine.run(instructions=0, seconds=300)
         finally:
-            if machine.session:
-                machine.session.close()
+            machine.close_dsp()
         irq = machine.irq_counts.get(26, 0)
         print('ticks', machine.clock_ticks(), 'IRQ26', irq, 'reads', machine.received,
               'acks', machine.acknowledged)
