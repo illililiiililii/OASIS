@@ -4,6 +4,8 @@ from pathlib import Path
 p=argparse.ArgumentParser()
 p.add_argument('--astra',type=Path,required=True)
 a=p.parse_args()
+expected='d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476'
+assert hashlib.sha256((a.astra/'tools/gd13my_mmio.py').read_bytes()).hexdigest()==expected
 sys.path.insert(0,str(a.astra/'tools'))
 from gd13my_mmio import boot_devices,DebugUart,ResetBank
 

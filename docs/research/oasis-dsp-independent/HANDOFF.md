@@ -4,7 +4,7 @@
 
 ## 새 반례: 성공 응답과 픽셀 완결은 다르다
 
-`tools/oasis_stale_reply_probe.py`는 01c74b2의 `tools/verify_ce_vid1_video.py` ARM PE 실행기에 **성공 메타데이터를 돌려주되 출력 표면을 갱신하지 않는** 장치 대역을 붙인다. RC5 `release-worker/i30usb.dll` SHA-256 `7f5adec6d25d45ad926c5cf96465a1a44895dd56da7a62deb191aa28431e96d2`; 서로 다른 AU 3개에서 push 반환 1 세 번, 표시 표면 세 번 모두 SHA-256 `0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492` (모두 0, 320×240×2)이다. [원본 결과](RAW_LOGS/stale-reply.json). 성공 메타데이터와 슬롯만으로 화면에 새 프레임이 완성됐다고 입증할 수 없다는 반례다. 실제 DSP가 거짓 성공을 낸다는 증거가 아니다.
+`tools/oasis_stale_reply_probe.py`는 01c74b2의 `tools/verify_ce_vid1_video.py` ARM PE 실행기에 **성공 메타데이터를 돌려주되 출력 표면을 갱신하지 않는** 장치 대역을 붙인다. 대역 내부의 시험용 쓰기는 ARM으로 복귀하기 전에 원래 버퍼로 되돌려, 관측 가능한 출력 갱신이 없도록 한다. RC5 `release-worker/i30usb.dll` SHA-256 `7f5adec6d25d45ad926c5cf96465a1a44895dd56da7a62deb191aa28431e96d2`; 서로 다른 AU 3개에서 push 반환 1 세 번, 표시 표면 세 번 모두 SHA-256 `0c5cc90b079d0d9c1ded1376357d23a9782a704a83e01731f50ccd162e246492` (모두 0, 320×240×2)이다. [원본 결과](RAW_LOGS/stale-reply.json). 성공 메타데이터와 슬롯만으로 화면에 새 프레임이 완성됐다고 입증할 수 없다는 반례다. 실제 DSP가 거짓 성공을 낸다는 증거가 아니다.
 
 코드 `src/ce/experiments/ce_dsp_video.c` 510–552는 BOOL, status, 슬롯 확인 후 프레젠터에 output.va를 넘긴다. `I30_VID1_KNOWN_STREAM`의 고정 벡터 검사는 별도 옵션이며 실기/임의 영상에 대한 일반 완료 증명이 아니다. 순정 bridge의 큐 미게시·이전 응답 합성 반례는 Astra `dsp15.md`에 별도 기록됐다. 권고: 픽셀 완결, 캐시 가시성, DSP·디스플레이 양쪽 반환을 확인할 때까지 해당 경로는 격리하고 소프트웨어 폴백. 정지 화면의 동일 픽셀을 무조건 장애로 판단하지 말고 입력 번호와 독립 참조 벡터 및 완료/fence를 함께 대조한다. 실기용 코드 변경 없음.
 
@@ -35,7 +35,7 @@ $py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
 
 ## 미결
 
-순정 DMB의 실제 전체 상위 진입, 공유 풀과 각 주소의 live 매핑, 캐시 및 DMA fence, 레벨 검사 위치, 실 DSP 첫 픽셀·버퍼 회수, AA/DMB/후방 자원 경쟁과 늦은 STOP/ACK·복귀는 미검증이다. TI 47MiB+4KiB 예제 배치는 기존 산술만 읽었으며 독립 검증을 이어간다. 실기 설치 HOLD, 원본/RC5 보존, 8GiB 여유, NEON 강제 활성화·보호영역 쓰기·불량 USB 금지 및 OEM/TLS 검증 유지.
+순정 DMB의 실제 전체 상위 진입, 공유 풀과 각 주소의 live 매핑, 캐시 및 DMA fence, 레벨 검사 위치, 실 DSP 첫 픽셀·버퍼 회수, AA/DMB/후방 자원 경쟁과 늦은 STOP/ACK·복귀는 미검증이다. TI 47MiB+4KiB 예제 배치는 아래의 별도 합집합 계산으로 재확인했다. 실기 설치 HOLD, 원본/RC5 보존, 8GiB 여유, NEON 강제 활성화·보호영역 쓰기·불량 USB 금지 및 OEM/TLS 검증 유지.
 
 ## 순정 TDMB가 AA 이전에 겪은 실패 · 원본 재계산
 
