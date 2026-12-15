@@ -1,0 +1,12 @@
+{
+  "source_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+  "scope": "local Python MICOM model only; no WinCE UART or physical input",
+  "acc_request_frame": "16 00 e0 01 02 e3",
+  "acc_reply_frames_including_ack": "16 00 06 06 16 00 e0 02 1a 03 fb 16 01 e0 05 14 00 00 00 00 f0",
+  "radio_press_emissions": 0,
+  "radio_release_payloads": [
+    "e0 02 14 81",
+    "e0 02 1b 03"
+  ],
+  "radio_release_wire": "16 02 e0 02 14 81 75 16 03 e0 02 1b 03 f9"
+}
