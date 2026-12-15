@@ -1,0 +1,77 @@
+{
+  "model_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+  "scope": "standalone controller only; no WinCE touch driver, no claim about AAP events",
+  "single_down_then_up": [
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": false,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc010599c"
+    }
+  ],
+  "six_down_then_up": [
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": true,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc110599c"
+    },
+    {
+      "submitted_down": false,
+      "gpio_irq": true,
+      "pin_low_before_transfer": true,
+      "pin_high_after_transfer": true,
+      "reply": "0xc010599c"
+    }
+  ],
+  "overlap_without_spi_transfer": {
+    "first": "0xc110599c",
+    "second": "0xc010599c",
+    "returned": "0xc010599c",
+    "consumed": 1
+  }
+}

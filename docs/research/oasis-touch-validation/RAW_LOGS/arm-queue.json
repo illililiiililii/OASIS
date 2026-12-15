@@ -1,0 +1,29 @@
+{
+  "source_sha256": "c9084f64fbc654ae4c1eae556743ad093bbbee4a57b0131a087532c61ca86834",
+  "scope": "actual queue_touch body compiled ARM; synthetic CE messages, not full route or physical touch",
+  "cases": [
+    {
+      "messages": "down down up up",
+      "queued_actions": [
+        2,
+        3
+      ]
+    },
+    {
+      "messages": "down up down up",
+      "queued_actions": [
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    {
+      "messages": "down up",
+      "queued_actions": [
+        2,
+        3
+      ]
+    }
+  ]
+}
