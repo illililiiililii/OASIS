@@ -1,0 +1,445 @@
+"""PC only. Generated multi-GOP AA stream over virtual TLS to a disposable .061 guest."""
+import argparse
+from fractions import Fraction
+import json
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+from unittest.mock import patch
+
+import psutil
+import inspect_ce_pe
+import verify_gd13my_virtual_phone as v
+from ce9_stage_probe import inventory, PyFatFS
+from gd13my_display import LcdDisplay
+from oasis_aa_guest import BASE, DISK, EXPORTS, IMAGE, SDK, WORK, digest, sha, snapshot
+from oasis_guest_core import DspMixin
+from sps15 import inspect
+from stage_ff10 import pinned
+from verify_ce_vid1_matrix import decoder, planar_bytes
+
+MODES = {'dsp': 'dsp', 'integer': 'directdraw', 'h264bsd': 'directdraw'}
+
+
+class Source:
+    """Single-reference constrained Baseline with moving luma and chroma."""
+    def __init__(self, count, gop):
+        self.units, self.keys = [], []
+        enc = v.av.CodecContext.create('libx264', 'w')
+        enc.width, enc.height, enc.pix_fmt = 800, 480, 'yuv420p'
+        enc.framerate, enc.time_base, enc.thread_count = 30, Fraction(1, 30), 1
+        enc.options = dict(preset='veryfast', profile='baseline', tune='zerolatency',
+                           level='3.1', qp='24')
+        enc.options['x264-params'] = f'keyint={gop}:scenecut=0:bframes=0:ref=1:repeat-headers=1'
+        for idx in range(count):
+            frame = v.av.VideoFrame(800, 480, 'yuv420p')
+            frame.pts = idx
+            for c, plane in enumerate(frame.planes):
+                row = bytes(32+24*((x//(29-5*c)+c) % 8) for x in range(plane.width))
+                shift = idx*(c+3) % len(row)
+                plane.update((row[shift:]+row[:shift]+bytes(plane.line_size-plane.width))*plane.height)
+            packet, = enc.encode(frame)
+            au = bytes(packet)
+            if not 0 < len(au) <= 300*1024 or packet.is_keyframe != (idx % gop == 0):
+                raise ValueError('unexpected AU size or GOP')
+            if packet.is_keyframe:
+                info = inspect(au)
+                s = info['sps']
+                if (not info['idr'] or info['pps']['cabac'] or s['profile_idc'] != 66
+                        or s['level_idc'] != 31 or s['max_num_ref_frames'] != 1
+                        or s['visible'] != [800, 480] or s['timing']['scale_over_two_ticks'] != '30'):
+                    raise ValueError('unexpected IDR parameters')
+            self.units.append(au)
+            self.keys.append(packet.is_keyframe)
+        if enc.encode(None):
+            raise ValueError('delayed frame')
+        self.hashes = list(map(sha, self.units))
+
+    def encode(self, frame):
+        packet = v.av.Packet(self.units[frame.pts])
+        packet.is_keyframe = self.keys[frame.pts]
+        return [packet]
+
+
+def reference(codec, display, au):
+    frame, = codec.decode(v.av.Packet(au))
+    if frame.is_corrupt or (frame.width, frame.height) != (800, 480):
+        raise ValueError('invalid software reference')
+    yuv = planar_bytes(frame)
+    packed = bytearray(768000)
+    packed[1::2] = yuv[:384000]
+    for y in range(480):
+        j = (y//2)*400
+        packed[1600*y:1600*(y+1):4] = yuv[384000+j:384400+j]
+        packed[1600*y+2:1600*(y+1):4] = yuv[480000+j:480400+j]
+    return dict(uyvy=sha(packed), rgb=sha(display.convert_uyvy(
+        bytes(packed), 800, 480, 1600, (800, 480))))
+
+
+def validate(args, info, uart):
+    n, source = args.count, args.source
+    rows, pics = info['observations'], info['pictures']
+    dsp = args.decoder == 'dsp'
+    # A black startup surface is consumed and retired, then the same IDR is
+    # submitted with a fresh sequence number before its single wire ACK.
+    retry = int(bool(dsp and pics and pics[0]['black'] and args.drop_fence != 1))
+    info['startup_retries'] = retry
+    expected = (args.drop_fence or n+retry) if dsp else 0
+    if (info['stop'] == 'guest_error' or not info['released'] or not info['tls']
+            or not n == info['sent'] == info['acks'] == len(rows)
+            or [t['h264_sha256'] for t in info['timing']] != source.hashes
+            or [t['keyframe'] for t in info['timing']] != source.keys
+            or len(pics) != expected or sum(t[0] == 0x803 for t in info['transactions']) != expected
+            or info['received'] != info['acknowledged']
+            or info['retired'] != expected-int(bool(args.drop_fence))):
+        raise ValueError('incomplete transport, firmware exchange or detach')
+    if uart.count(b'VID23 startup fill') != retry:
+        raise ValueError('missing startup fill')
+    if (b'FF10: first 800x480' in uart) != (args.decoder == 'integer' or bool(args.drop_fence)):
+        raise ValueError('unexpected scalar route')
+    if (b'FF10: open fallback' in uart) != (args.decoder == 'h264bsd') or any(
+            s in uart for s in (b'FF10: first fallback', b'FF10: lost reference')):
+        raise ValueError('unexpected software decoder change')
+    if (b'i30 DSP buffers quarantined' in uart) != bool(args.drop_fence):
+        raise ValueError('failed fence did not quarantine the output')
+    if args.reverse_at:
+        reverse = info['reverse']
+        request = reverse['events'][0] if reverse['events'] else {}
+        trigger = pics[args.reverse_at-1+retry]
+        if (reverse['state'] != 'complete' or request.get('event') != 'queued-during-qdma'
+                or request['sent'] != args.reverse_at or request['acks'] != args.reverse_at-1
+                or request['focus'] != 1 or request['replies'] != args.reverse_at-1+retry
+                or not trigger['submit'] <= request['tick'] <= trigger['reply']):
+            raise ValueError('unverified QDMA preemption, camera scanout or restoration')
+    # Decode independently after the guest stops. No reference bytes enter the guest.
+    codec, display = decoder(), LcdDisplay()
+    previous = completed = 0
+    for i, row in enumerate(rows, 1):
+        ref = reference(codec, display, source.units[i-1])
+        row['reference'] = ref
+        end = min(i+retry, expected)
+        if (row['ack'] != i or row['decode_replies'] != end
+                or row['ticks'] < previous or row['rgb'] != ref['rgb']):
+            raise ValueError(f'ACK order, reply count or LCD mismatch at {i}')
+        for seq in range(completed+1, end+1):
+            pic = pics[seq-1]
+            pic['au'] = i
+            fill = seq == 1 and pic['black']
+            if (pic['seq'] != seq or not pic['size'] == pic['consumed'] == len(source.units[i-1])
+                    or not previous <= pic['submit'] <= pic['reply'] <= pic['irq_ack'] <= row['ticks']
+                    or pic['input_sha256'] != source.hashes[i-1] or pic['status']
+                    or pic['outside'] or pic['missing'] or pic['fenced'] != (seq != args.drop_fence)
+                    or (not fill and pic['packed_sha256'] != ref['uyvy'])):
+                raise ValueError(f'firmware order, input or output mismatch at submission {seq}')
+            if pic['fenced']:
+                if not pic['irq_ack'] <= pic['released'] <= row['ticks']:
+                    raise ValueError(f'lease release mismatch at submission {seq}')
+                previous = pic['released']
+            elif 'released' in pic:
+                raise ValueError('unfenced surface unexpectedly reused')
+        if end > completed and pics[end-1]['fenced']:
+            planes = row['planes']
+            if (len(planes) != 1 or tuple(planes[0]['layout'][1:7]) != (0, 0, 800, 480, 800, 480)
+                    or planes[0]['uyvy'] != ref['uyvy']):
+                raise ValueError(f'active UYVY plane mismatch at {i}')
+        completed = end
+        previous = row['ticks']
+    if codec.decode(None):
+        raise ValueError('unaccounted decoder output')
+
+
+class Reverse:
+    """Inject a virtual MICOM packet before the first QDMA row of one AU.
+
+    DSP runs synchronously. CE can only service the queued packet after it
+    resumes. The timing does not simulate concurrent bus arbitration.
+    """
+    def __init__(self, machine, seq):
+        if not machine.camera or machine.rear_camera is None:
+            raise ValueError('missing virtual rear camera')
+        self.machine, self.seq = machine, seq
+        self.state, self.active = 'armed', False
+        self.events, self.numbers = [], set()
+
+    def record(self, event, **extra):
+        m = self.machine
+        p = m.phone_port
+        row = dict(event=event, tick=m.clock_ticks(), focus=p.focus, sent=p.sent,
+                   acks=p.acks, camera_frames=m.rear_camera.frames, **extra)
+        self.events.append(row)
+        print('rear', row, flush=True)
+
+    def dma(self, dst, a, b):
+        m = self.machine
+        proof = m.options.surface
+        if self.state != 'armed' or m.phone_port.sent != self.seq or not proof.active:
+            return
+        p = m.phone_port
+        p.frames = self.seq
+        p.video_paused = True
+        self.start = m.rear_camera.frames
+        self.active = True
+        m.micom.report_rear_view(True)
+        self.record('queued-during-qdma', dst=dst, row_bytes=a, rows=b,
+                    stores=proof.foot.stores, replies=len(m.options.pictures))
+        self.state = 'yield'
+        self.deadline = m.clock_ticks()+15*32768
+
+    def clear(self):
+        if self.active:
+            self.machine.micom.report_rear_view(False)
+            self.active = False
+            self.record('reverse-cleared')
+
+    def poll(self):
+        if self.state in ('armed', 'complete', 'failed'):
+            return
+        m = self.machine
+        now, p = m.clock_ticks(), m.phone_port
+        if now > self.deadline or (self.state != 'resume' and p.sent != self.seq):
+            self.record('timeout-or-unexpected-send', phase=self.state)
+            self.clear()
+            self.state = 'failed'
+            m.closing.set()
+            m.cpu.emu_stop()
+            return
+        if self.state == 'yield' and p.focus == 2:
+            self.record('focus-yielded')
+            self.state = 'rear'
+            self.hold, self.sample = now+3*32768, now
+            self.deadline = now+12*32768
+        elif self.state == 'rear':
+            if p.focus != 2:
+                self.record('unexpected-focus')
+                self.clear()
+                self.state = 'failed'
+                m.closing.set()
+                m.cpu.emu_stop()
+                return
+            if now < self.sample or m.rear_camera.frames <= self.start:
+                return
+            self.sample = now+32768//5
+            from oasis_aa_safety import SafetyMixin
+            number = SafetyMixin.safety_number(m)
+            if number is None:
+                return
+            if number not in self.numbers:
+                self.numbers.add(number)
+                self.record('camera-visible', number=number)
+            if len(self.numbers) >= 2 and now >= self.hold:
+                self.clear()
+                self.state = 'return'
+                self.deadline = now+15*32768
+        elif self.state == 'return' and p.focus == 1:
+            self.record('focus-restored')
+            self.state = 'resume'
+            self.deadline = now+30*32768
+            p.frames = m.config.count
+            p.video_paused = False
+        elif self.state == 'resume' and p.acks > self.seq and p.focus == 1:
+            self.record('projection-resumed')
+            self.state = 'complete'
+
+
+class Done(Exception):
+    pass
+
+
+class Run(DspMixin, v.NativeIntegrationRun):
+    def inspect_projection(self):
+        self.next_frame_time = monotonic()+0.1
+
+    def poll_devices(self, cpu):
+        super().poll_devices(cpu)
+        if self.reverse:
+            self.reverse.poll()
+        if self.phone_port.acks < self.config.count:
+            return
+        tick = self.clock_ticks()
+        if self.finish_tick is None:
+            self.finish_tick = tick+2*32768
+            self.phone_port.quiescing = True
+        if tick < self.finish_tick:
+            return
+        if self.detached_at is None:
+            self.detached_at = len(self.uart.output)
+            self.phone_port.controller.set_cable(False)
+            self.finish_tick = tick+32768
+            self.release_limit = tick+45*32768
+            return
+        if not self.detach_finished() and tick < self.release_limit:
+            return
+        self.closing.set()
+        cpu.emu_stop()
+
+    def run_window(self, seconds):
+        args = self.config
+        self.finish_tick = self.detached_at = None
+        self.expect_manual_return = False
+        phone = self.phone_port
+        phone.encoder, phone.frames = args.source, args.count
+        observations = []
+        process = psutil.Process()
+        original = phone.video_ack
+
+        def ack():
+            original()
+            wall = monotonic()
+            with process.oneshot():
+                ct = process.cpu_times()
+                rss = process.memory_info().rss
+            row = snapshot(self, [])
+            row.update(host_wall=wall, host_cpu=ct.user+ct.system, host_rss=rss)
+            for field in ('exact', 'rgb_matches_au'):
+                row.pop(field)
+            for plane in row['planes']:
+                plane.pop('matches_au')
+            row.update(decode_replies=len(self.options.pictures),
+                       irq_reads=self.received, irq_ack=self.acknowledged,
+                       **v.sample_free_pages(self))
+            observations.append(row)
+            print('ACK', row['ack'], row['ticks'], row['rgb'], flush=True)
+
+        phone.video_ack = ack
+        self.attach_dsp(args)
+        self.reverse = Reverse(self, args.reverse_at) if args.reverse_at else None
+        if self.reverse:
+            self.options.dma_probe = self.reverse.dma
+        result = {}
+        try:
+            result = super().run_window(seconds)
+        finally:
+            phone.video_ack = original
+            if self.reverse:
+                self.reverse.clear()
+            self.close_dsp()
+            uart = bytes(self.uart.output)
+            (args.output/'guest.uart').write_bytes(uart)
+            info = dict(decoder=args.decoder, gop=args.gop, drop_fence=args.drop_fence,
+                        stream_sha256=sha(b''.join(args.source.units)), observations=observations,
+                        released=self.detached_at is not None and self.detach_finished(),
+                        ticks=self.clock_ticks(), stop=result.get('stop'), tls=phone.tls.ready,
+                        sent=phone.sent, acks=phone.acks, timing=phone.timing,
+                        pictures=self.options.pictures, transactions=self.options.transactions,
+                        irq26=self.irq_counts.get(26, 0), acknowledged=self.acknowledged,
+                        received=self.received, usb_sha256=digest(args.ce_build/'i30usb.dll'),
+                        engine_sha256=digest(args.lib), verified=False)
+            info['retired'] = self.options.surface.retired
+            info['uart_acks'] = uart.count(b'VID23 ACK')
+            if len(observations) >= 2:
+                first, last = observations[0], observations[-1]
+                info['host_between_acks'] = dict(intervals=len(observations)-1,
+                    wall_seconds=last['host_wall']-first['host_wall'],
+                    process_cpu_seconds=last['host_cpu']-first['host_cpu'],
+                    peak_sampled_rss_bytes=max(r['host_rss'] for r in observations),
+                    rss_change_bytes=last['host_rss']-first['host_rss'])
+            if self.reverse:
+                info['reverse'] = dict(state=self.reverse.state, events=self.reverse.events)
+            report = args.output/'stream.json'
+            report.write_text(json.dumps(info, indent=2), encoding='utf8')
+            with DISK.open('rb') as disk, TemporaryDirectory(dir=args.output) as tmp:
+                field = v.read_field_log(disk, self.card, Path(tmp))
+                (args.output/'field-diagnostics.log').write_bytes(field)
+        try:
+            validate(args, info, uart)
+            info['verified'] = True
+        finally:
+            report.write_text(json.dumps(info, indent=2), encoding='utf8')
+        raise Done
+
+def launch(args, image):
+    command = [sys.argv[0], '--image', image, '--manifest',
+        BASE/'gd13my-final-recovery/publisher-manifest.json', '--disk', DISK,
+        '--rom', BASE.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel',
+        '--compiler', 'C:/Users/Admin/AppData/Local/i30-phase5-tools/arm-gnu-14.2/bin/arm-none-eabi-gcc.exe',
+        '--openssl', 'C:/Program Files/Git/usr/bin/openssl.exe', '--output', args.output,
+        '--seconds', args.seconds, '--boot-clock-mhz', 4.5, '--usb-clock-mhz', 16,
+        '--native-menu', BASE/'gd13my-final-recovery/stock-GDdNavi.exe',
+        '--native-menu-touch', 400, 400, '--stock-ui', '--auto-preferences', 'off',
+        '--calibrate', '--host-filetime', '--guest-rtc', '--stream-frames', max(12, args.count),
+        '--fps', 30, '--gearhead-startup', 'request', '--gearhead-av', 'inactive',
+        '--audio-route', 'stock-bt-compat', '--min-free-gib', 8, '--ce-build', args.ce_build,
+        '--ce-ddraw-provider', SDK, '--field-log', '--acceleration', MODES[args.decoder]]
+    if args.reverse_at:
+        command.extend(['--camera', '--rear-camera-source'])
+    class Configured(Run):
+        config = args
+    with patch.object(v, 'NativeIntegrationRun', Configured), patch.object(sys, 'argv', list(map(str, command))):
+        try:
+            v.main()
+        except Done:
+            print('verified', args.count, args.decoder, 'detach', flush=True)
+            return
+    raise RuntimeError('stream runner did not complete')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--ce-build', type=Path, default=WORK/'accel11-usb-black/stream23/isolated-field-diagnostic-batch')
+    p.add_argument('--lib', type=Path, required=True)
+    p.add_argument('--bridge', type=Path, default=BASE/'ti-codec-static/rom/dsp_bridge.dll')
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--count', type=int, default=32)
+    p.add_argument('--gop', type=int, default=30)
+    p.add_argument('--seconds', type=int, help='host watchdog, increase for slow emulation')
+    p.add_argument('--ticks', type=int, help='guest watchdog in 32768 Hz ticks')
+    p.add_argument('--decoder', choices=MODES, default='dsp')
+    p.add_argument('--drop-fence', type=int, default=0, help='withhold submission N completion (1-based, startup retry counts)')
+    p.add_argument('--check', action='store_true', help='audit inputs without running CE')
+    p.add_argument('--reverse-at', type=int, default=0,
+                   help='queue virtual reverse at first QDMA of AU N, then verify camera and restoration')
+    args = p.parse_args()
+    if args.reverse_at and (args.decoder != 'dsp' or args.drop_fence or not 3 <= args.reverse_at < args.count):
+        p.error('reverse requires DSP, no dropped fence and 3 <= N < count')
+    if not 2 <= args.count <= 108000 or not 2 <= args.gop <= 300:
+        p.error('count 2..108000 and gop 2..300 required')
+    if args.drop_fence and (args.decoder != 'dsp' or not 1 <= args.drop_fence <= args.count):
+        p.error('drop requires DSP with at least one subsequent AU')
+    args.seconds = args.seconds or 1850+30*args.count
+    args.ticks = args.ticks or (1800+10*args.count)*32768
+    args.stream23 = True
+    if not __debug__ or min(shutil.disk_usage(d).free for d in (WORK, args.output.absolute().anchor)) < 10*2**30:
+        raise RuntimeError('require assertions and space for temporary images')
+    from i30_receiver.schema import _pool
+    _pool()
+    for path in (args.bridge, args.lib, DISK, SDK/'i30ddraw.dll'):
+        path.resolve(strict=True)
+    if digest(IMAGE) != '9a67df9bd7c636897a4ca69274eafba03436b8128f9cabede3ed9e11a602ed5c':
+        raise ValueError('unexpected source image')
+    inspect_ce_pe.ROM_EVIDENCE = EXPORTS
+    v.rom_exports = lambda: inspect_ce_pe.rom_exports(EXPORTS)
+    v.load_ce_candidate(args.ce_build)
+    abi = json.loads((args.ce_build/'abi.json').read_bytes())['i30usb.dll']
+    if abi.get('device_build') or abi.get('vid1_stream23') is not True:
+        raise ValueError('requires PC stream23 build')
+    args.source = Source(args.count, args.gop)
+    print('generated', args.count, 'IDRs', sum(args.source.keys),
+          'sha256', sha(b''.join(args.source.units)), flush=True)
+    additions = {}
+    if args.decoder != 'h264bsd':
+        additions['i30sf9.dll'] = pinned(WORK/'accel9-ce/probe3/i30sf9.dll')
+    if args.decoder == 'dsp':
+        additions['VID23.PC'] = b'PC23'
+    if args.check:
+        return
+    args.output.mkdir(parents=True)
+    with TemporaryDirectory(dir=args.output) as work:
+        image = Path(work)/'trial.img'
+        shutil.copyfile(IMAGE, image)
+        before = inventory(IMAGE)
+        prefix = '/Application/NAVI/'
+        with PyFatFS(str(image), offset=1048576, preserve_case=True) as fs:
+            if any(fs.exists(prefix+name) for name in ('i30sf9.dll', 'VID23.PC')):
+                raise ValueError('decoder or marker already present')
+            for name, data in additions.items():
+                fs.writebytes(prefix+name, data)
+                before[(prefix+name).casefold()] = sha(data)
+        if inventory(image) != before:
+            raise ValueError('unexpected image change')
+        launch(args, image)
+
+
+if __name__ == '__main__':
+    main()
