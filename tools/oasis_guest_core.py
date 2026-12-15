@@ -47,6 +47,12 @@ class DspMixin:
                                  model=True, follow=True, explore=True, low=video,
                                  video_guest=video, transactions=[], tlb=[], pictures=[])
         self.options.arena = self.video_arena
+        self.options.surface = None
+        if video and getattr(args, 'stream23', False):
+            from oasis_surface import Surface
+            self.options.surface = Surface()
+            self.options.drop_fence = getattr(args, 'drop_fence', None)
+            self.options.interrupt = getattr(args, 'interrupt', None)
         self.tlb = self.options.tlb
         self.irq_controller.sources[26] = self
         self.irq_controller._irq_checks = None
@@ -99,6 +105,8 @@ class DspMixin:
                 if self.pending and self.reply is None:
                     self.acknowledged += 1
                     if self.options.current_tag == 0x803:
+                        if self.options.surface:
+                            self.options.surface.acknowledge(cpu)
                         self.options.pictures[-1]['irq_ack'] = self.clock_ticks()
                 self.pending = False
             if offset == 0x40:
@@ -111,7 +119,17 @@ class DspMixin:
                     if not self.queue_pa <= addr < addr+words*2 <= self.queue_pa+65536:
                         raise ValueError('invalid command span')
                     print('tx', hex(tag), words, hex(addr), flush=True)
-                    if tag == 0x803:
+                    proof = self.options.surface
+                    if proof and tag == 0x802:
+                        if proof.active or proof.pending or proof.published is not None:
+                            raise ValueError('attempted reset during outstanding decode')
+                        proof.seq = 0
+                    if proof and tag == 0x803:
+                        if words != 32 or self.pending:
+                            raise ValueError('overlapping decode or invalid length')
+                        proof.submit(cpu, bytes(cpu.mem_read(addr,64)))
+                        started = self.clock_ticks()
+                    elif tag == 0x803:
                         n = len(self.options.pictures)
                         dest, _, src, length = struct.unpack('<4I',cpu.mem_read(addr+4,16))
                         if (words != 32 or n >= 4 or length != len(self.options.access_units[n])
@@ -128,7 +146,17 @@ class DspMixin:
                     base = int.from_bytes(self.cpu.mem_read(self.queue_pa+8, 4),'little')
                     if answer != tag | 0x4000 or not base <= va < va+2*count <= base+65536:
                         raise ValueError(('invalid reply',hex(answer),count,hex(va)))
-                    if tag == 0x803:
+                    if proof and tag == 0x803:
+                        if count < 24:
+                            raise ValueError('short decoder response')
+                        payload = bytes(cpu.mem_read(self.queue_pa+va-base,48))
+                        item = proof.complete(cpu,payload,proof.seq == self.options.drop_fence)
+                        item.update(submit=started, reply=self.clock_ticks())
+                        self.options.pictures.append(item)
+                        if proof.seq <= 3 or proof.seq % 30 == 0:
+                            print('surface23', proof.seq, item['consumed'], item['missing'],
+                                  item['outside'], item['first_pc'], item['last_pc'], flush=True)
+                    elif tag == 0x803:
                         payload = bytes(cpu.mem_read(self.queue_pa+va-base, 48))
                         raw = bytes(cpu.mem_read(dest,768000))
                         item = dict(submit=started, reply=self.clock_ticks(), output_pa=dest,
@@ -145,6 +173,10 @@ class DspMixin:
         super().poll_devices(cpu)
         if self.clock_ticks() > self.options.ticks or (not self.options.video_guest and self.acknowledged >= 2):
             cpu.emu_stop()
+        proof = self.options.surface
+        if proof and proof.published is not None and not any(cpu.mem_read(proof.published, 32)):
+            proof.check_return(cpu)
+            self.options.pictures[-1]['released'] = self.clock_ticks()
         pa = self.queue_pa
         if not pa or self.session or bytes(cpu.mem_read(BASE+0x800,4)) != bytes.fromhex('7856cdab'):
             return

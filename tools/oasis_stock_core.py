@@ -109,6 +109,7 @@ def execute(args, guest=None):
     outbox = []
     transfers = []
     regions = []
+    proof = getattr(args, 'surface', None)
 
     def region(addr, size):
         for base, backing in regions:
@@ -128,7 +129,11 @@ def execute(args, guest=None):
         si, di = struct.unpack('<hh', struct.pack('<I', stride))
         if a:
             rows = [(region(dst+k*di, a), region(src+k*si, a)) for k in range(b)]
-            for d, r in rows:
+            if proof and proof.active and getattr(args, 'dma_probe', None):
+                args.dma_probe(dst, a, b)
+            for k, (d, r) in enumerate(rows):
+                if proof:
+                    proof.dma(dst+k*di, a)
                 C.memmove(d, r, a)
         transfers.append([ch, hex(src), hex(dst), a, b])
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
@@ -150,6 +155,8 @@ def execute(args, guest=None):
                 regs[addr] = value
             return regs.get(addr, 0)
         if addr == 0x48094044 and width == 4 and value is not None:
+            if proof and proof.active:
+                proof.seal()
             outbox.append(value)
             return
         if addr in (0x48094108, 0x4809410c) and width == 4:
@@ -258,6 +265,8 @@ def execute(args, guest=None):
                         raise ValueError('unverified guest pool')
                     lib.map_ram(cpu, 0x82800000, len(pool), pool)
                     regions.extend([(0x82800000, pool), (0x10f04000, l1d)])
+                if proof and tag == 0x803:
+                    proof.install(lib, cpu, Watch)
                 queue[:] = bytes(guest.mem_read(pa, len(queue)))
                 inbox.append(message)
                 regs[0x48094108] = 1
@@ -285,9 +294,14 @@ def execute(args, guest=None):
             cmd = int.from_bytes(data[:2], 'little')
             row = dict(data=data.hex(), cmd=hex(cmd), tx=len(data), rx=size)
             commands.append(row)
+            if proof and cmd == 0x803:
+                proof.begin(int.from_bytes(data[4:8], 'little'))
+                proof.install(lib, cpu, Watch)
             reason = advance(args.cycles)
             if faults or len(outbox) != 1:
                 raise InterruptedError()
+            if proof and cmd == 0x803:
+                row['coverage'] = proof.finish()
             tag, words, ptr = receive(queue, pa, outbox.pop(), args.bridge)
             off = ptr - QUEUE
             if not (tag == cmd | 0x4000 and 0 <= off <= len(queue)-2*words and 2*words >= size):
