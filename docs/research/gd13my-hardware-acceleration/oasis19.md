@@ -103,3 +103,19 @@ ACK와 해당 입력의 화면 효과를 일대일 대응시키지 않는다. �
 20261215-224429 원본 UART 게스트 ms 순서. 575082 local_goodbye, 575093 projection_exit 12 1, 575103 usb_auth_end 0 2, 575104 usb_accessory_end 1 2. 새 attach ready 전에 575115 usb_accessory_open 1 0, 575126 usb_gate_cancelled 2 0, 575127 usb_accessory_end 0 0. 다음 수동 실행은 전송 시간 초과. 버전 요청 중복을 확인했지만 폰이 다음 세션에 응답하지 않는 전체 원인으로 확정하지 않았다.
 
 19c는 OASIS_GRACE19에서 직접 보낸 종료 요청에 인증된 응답이 왔을 때만 기존 수동 리셋 Gate를 signal한다. USB가 기존 핸들을 보유 중이다. 인터페이스 번호에 따라 차단하지 않는다. tools/build_grace19.py의 새 출력으로 tests/usb16_pipeline.py --local reply 및 --local timeout --short를 실행했다. 응답 시 재콜백의 전송·신호 증가 0, 새 리스너 연결 정상. 시간 초과 시 자체 차단 없음. 양쪽 6프레임 동일 픽셀. 실폰 전용 빌드는 tools/build_phone17.py 및 tools/stage_phone16.py grace19c. 128파일 대조, 이미지 9b5326c7074f1b0916037eb52619d393a684a36a4b26e4e6e22c9994ae0f0706. 기존 19b 스크립트는 23d80da 참조.
+
+## FF10 입력 저장 공간
+
+PYTHONPATH에 tools, tests, src를 두고 GD13MY 환경에서 tests/au19.py build로 빈 Workspace/oasis17/{fixed19,small19}에 두 ARM PE를 빌드한 뒤 tests/au19.py 실행. 동일한 정수 DLL과 TLS 시험 상대, DirectDraw 대역, 프레임 열 SHA-256 2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50. i30usb.dll은 각각 11e4c490f4b8019bca5d5e8f5050148a96dbf2511d515778898b63598ccae9b1, 62f488a2ced5ae276246d4becef315785482763c03168f37757078f0f778c2f8.
+
+OASIS_SMALL_AU19는 32KiB에서 512KiB까지 배증하며 64바이트 패딩과 첫 IDR 전 설정을 보존한다. 재할당 중 이전 버퍼와 새 버퍼가 동시에 남는 순간이 있어 최악의 점유량 감소는 보장하지 않는다. 기본값은 그대로다.
+
+|ARM 조건|기존 피크 B|실험 피크 B|ACK / 표시|
+|---|---:|---:|---:|
+|12 AU|5461932|4970416|12 / 12|
+|SPS·PPS 분리|5461932|4970416|14 / 12|
+|분리 후 IDR 앞 filler 33000바이트 추가|5494700|5035952|14 / 12|
+|첫 decode 실패 후 h264bsd|6945922|6454406|12 / 12|
+|세 번째 AU 손상|미집계|미집계|2 / 2|
+
+기준 픽셀 및 출력과 대조했고 두 경로 모두 해제 후 추적 할당 0개였다. 최초 grow 시험은 SEI 앞에 filler를 넣어 fixture의 고정 SEI 오프셋 전제에서 중단됐다. SEI를 보존하고 IDR 직전에 넣어 재검증했다. 에뮬레이터가 별도로 부팅 중이어서 시간은 비교하지 않았다. 메모리는 ARM 시험의 추적 할당량이며 실제 게스트 전체 RAM을 의미하지 않는다.

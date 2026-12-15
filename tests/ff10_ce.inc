@@ -51,7 +51,12 @@ static int ff10_start(I30Video *video)
     if (InterlockedCompareExchange(&ff10_busy,1,0))
         return 0;
     video->ff10 = 2;
+#ifdef OASIS_SMALL_AU19
+    video->ff10_capacity = 32768;
+    video->ff10_data = malloc(video->ff10_capacity + 64);
+#else
     video->ff10_data = malloc(524288 + 64);
+#endif
     if (!video->ff10_data)
         return 0;
     ff10_module = LoadLibraryW(FF10_W("\\DiskA\\Application\\NAVI\\i30sf9.dll"));
@@ -115,6 +120,10 @@ static int ff10_headers(const uint8_t *p, unsigned n)
 
 static int ff10_decode(I30Video *video, const I30VideoTarget *target, uint8_t *data, unsigned n, int replay)
 {
+#ifdef OASIS_SMALL_AU19
+    if (video->ff10 == 3)
+        return -1;
+#endif
 #ifdef FF10_DSP_FALLBACK
     /* VID1 replays a concatenated GOP. FF10 accepts one AU per call.
      * Only a bounded header-only prefix may be joined to the first AU.
@@ -135,6 +144,29 @@ static int ff10_decode(I30Video *video, const I30VideoTarget *target, uint8_t *d
         return decode_software(video,target,data,n,replay);
     if (!data || !n || n>524288-video->ff10_header)
         return -1;
+#ifdef OASIS_SMALL_AU19
+    /* Synchronous only. No FFmpeg plane or packet survives a completed
+       call. The only persistent input is a config-only Annex B prefix. */
+    if (video->ff10_header + n > video->ff10_capacity) {
+        unsigned capacity = video->ff10_capacity;
+        while (capacity < video->ff10_header + n)
+            capacity *= 2;
+        uint8_t *grown = malloc(capacity + 64);
+        if (!grown) {
+            int cold = !video->picture && !video->ff10_header;
+            ff10_stop(video);
+            if (cold)
+                return decode_software(video, target, data, n, replay);
+            video->ff10 = 3;
+            return -1;
+        }
+        if (video->ff10_header)
+            __builtin_memcpy(grown, video->ff10_data, video->ff10_header);
+        free(video->ff10_data);
+        video->ff10_data = grown;
+        video->ff10_capacity = capacity;
+    }
+#endif
     uint8_t *au = video->ff10_data;
     __builtin_memcpy(au+video->ff10_header,data,n);
     unsigned size = n + video->ff10_header;
