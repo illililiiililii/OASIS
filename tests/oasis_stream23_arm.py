@@ -68,7 +68,7 @@ class Machine(Replay):
             self.put(req+0x3c, int(is_idr))
             fill = self.mode == 'double-fill' or (i == 0 and self.mode != 'nonblack')
             self.cpu.mem_write(OUTPUT, b'\x80\x10'*384000 if fill else self.frames[frame])
-            self.cpu.mem_write(TRAILER+16, pack('<4I', 0x23444f4e, i+1, OUTPUT+4096, len(data)))
+            self.cpu.mem_write(TRAILER+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT+4096, len(data)))
             if i == self.reject:
                 if self.mode in ('fault-first', 'bad-retry'):
                     self.put(TRAILER+20, i)  # stale sequence
@@ -196,16 +196,18 @@ def verify(build):
     refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in p]
     surfaces = [bytes([i+1, 42])*384000 for i in range(len(p))]
     cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('split', 8), ('nonblack', 8),
-             ('fault-first', 0), ('bad-retry', 0), ('double-fill', 0),
+             ('fault-first', 0), ('bad-retry', 0), ('double-fill', 0), ('real-black', 8),
              ('flag', 1), ('incomplete', 1)] + [(str(i), 7 if i == 5 else 1) for i in range(8)]
     for mode, end in cases:
         q = Machine(build, mode)
         q.gop, q.reject, q.packets = gop, end+1, p
         if mode == 'fault-first':
             q.reject = 0
-        if mode in ('nonblack', 'double-fill'):
+        if mode in ('nonblack', 'double-fill', 'real-black'):
             q.reject = -1
         q.frames = surfaces.copy()
+        if mode == 'real-black':
+            q.frames[0] = bytes([128,16])*384000
         q.mount()
         step = q.table10['decoder_step']
         q.cpu.hook_add(UC_HOOK_CODE, q.capture_planes, begin=step, end=step)
@@ -234,7 +236,7 @@ def verify(build):
             assert q.decodes == end+2 and q.claim_open and q.device_open and len(q.buffers) == 2
         else:
             assert q.commands()[-3:] == [CLEANUP, FREE, FREE]
-            assert q.decodes == len(p) + int(mode == 'split')
+            assert q.decodes == len(p) + int(mode in ('split', 'real-black'))
             assert 'FF10: opened scalar' not in q.events
         assert q.events.count('VID23 startup fill.') == int(q.decodes > 1 and mode != 'nonblack')
         assert q.run(q.entry, (BASE, 0, 0)) == 1

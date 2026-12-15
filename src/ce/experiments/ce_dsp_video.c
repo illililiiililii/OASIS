@@ -486,9 +486,15 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
 #else
     (void)reason;
 #endif
+#ifdef I30_VID1_STREAM23
+    OutputDebugStringW(video->quarantined ?
+        L"i30 DSP buffers quarantined. Entering software fallback.\r\n" :
+        L"i30 DSP Entering software fallback.\r\n");
+#else
     OutputDebugStringW(video->quarantined ?
         L"i30 DSP buffers quarantined. Switching to h264bsd.\r\n" :
         L"i30 DSP switching to h264bsd.\r\n");
+#endif
     video->software_only = 1;
 #if defined(I30_VID1_KNOWN_STREAM) || defined(I30_VID1_STREAM23)
     free(video->fixture_snapshot);
@@ -763,10 +769,13 @@ submit_au:
     }
     const uint8_t *frame = (const uint8_t *)(uintptr_t)video->output.va;
 #ifdef I30_VID1_STREAM23
+    /* A real all-black IDR and the firmware startup clear have the same
+     * pixels. Only accept black on retry with a single-pass writer proof. */
+    const int normal_black = retry_startup && sequence == 2 && lease[4] == 0x23424c4b;
     if (request->status || request->input_size != pending + size ||
         request->reserved34[1] != pending + size || request->reserved34[2] != (unsigned)keyframe ||
         lease[0] != 0x234c5345 || lease[1] != sequence || lease[2] != video->input.pa ||
-        lease[3] != pending + size || lease[4] != 0x23444f4e || lease[5] != sequence ||
+        lease[3] != pending + size || (!normal_black && lease[4] != 0x23444f4e) || lease[5] != sequence ||
         lease[6] != video->output.pa || lease[7] != pending + size) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;
@@ -782,7 +791,9 @@ submit_au:
         unsigned i = 0;
         while (i < PIXELS23 && frame[i] == 128 && frame[i+1] == 16)
             i += 2;
-        if (i == PIXELS23) {
+        if (normal_black && i != PIXELS23)
+            return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+        if (i == PIXELS23 && !normal_black) {
             /* The stock first-call fill overwrites a decoded IDR. Only
              * after retiring that lease, submit the original AU once more.
              * There is still one history entry, one presentation and one ACK. */

@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import struct
+from time import perf_counter_ns
 from view_gd13my import WindowedRun, IgnoreViewerMessages, DISK_START_LBA
 from tempfile import TemporaryDirectory
 from queue import SimpleQueue
@@ -92,7 +93,8 @@ class DspMixin:
                 bank = target[2]
                 self.tlb.append((bank.read(0x58,4), bank.read(0x5c,4), bank.read(0x50,4)))
         if target[0] == 0x48094000 and size == 4:
-            print('mail', hex(offset), hex(value), flush=True)
+            if self.options.surface is None:
+                print('mail', hex(offset), hex(value), flush=True)
             if offset == 0x10 and value & 2:
                 if self.session:
                     self.session.close()
@@ -118,7 +120,8 @@ class DspMixin:
                     tag, words, addr = self.queue_entry(0x1c, 0x68)
                     if not self.queue_pa <= addr < addr+words*2 <= self.queue_pa+65536:
                         raise ValueError('invalid command span')
-                    print('tx', hex(tag), words, hex(addr), flush=True)
+                    if self.options.surface is None:
+                        print('tx', hex(tag), words, hex(addr), flush=True)
                     proof = self.options.surface
                     if proof and tag == 0x802:
                         if proof.active or proof.pending or proof.published is not None:
@@ -140,7 +143,9 @@ class DspMixin:
                             raise ValueError('unverified guest DMA request')
                         started = self.clock_ticks()
                     self.options.current_tag = tag
+                    start_ns = perf_counter_ns()
                     self.reply = self.session.send(value)
+                    elapsed_ns = perf_counter_ns() - start_ns
                     self.pending = True
                     answer, count, va = self.queue_entry(0x4c, 0x1068)
                     base = int.from_bytes(self.cpu.mem_read(self.queue_pa+8, 4),'little')
@@ -151,7 +156,7 @@ class DspMixin:
                             raise ValueError('short decoder response')
                         payload = bytes(cpu.mem_read(self.queue_pa+va-base,48))
                         item = proof.complete(cpu,payload,proof.seq == self.options.drop_fence)
-                        item.update(submit=started, reply=self.clock_ticks())
+                        item.update(submit=started, reply=self.clock_ticks(), host_dsp_ns=elapsed_ns)
                         self.options.pictures.append(item)
                         if proof.seq <= 3 or proof.seq % 30 == 0:
                             print('surface23', proof.seq, item['consumed'], item['missing'],
@@ -166,7 +171,8 @@ class DspMixin:
                                     packed=sha256(raw).hexdigest() == self.options.expected[n]['uyvy'])
                         self.options.pictures.append(item)
                         print('firmware surface', item, payload[:28].hex(), flush=True)
-                    print('firmware reply',hex(answer),count,hex(va-base),flush=True)
+                    if self.options.surface is None:
+                        print('firmware reply',hex(answer),count,hex(va-base),flush=True)
         super().write_mmio(cpu, offset, size, value, target)
 
     def poll_devices(self, cpu):

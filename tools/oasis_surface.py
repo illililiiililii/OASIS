@@ -115,6 +115,13 @@ class Surface:
         self.pending = None
         address = self.dest+PIXELS
         if valid and bytes(cpu.mem_read(address,32)) == self.header:
-            cpu.mem_write(address+16, pack('<4I',DONE,self.seq,self.dest,self.length))
+            # A normal black second IDR is possible during AA startup.
+            # The .061 startup clear adds 192000 stores ending at 83f08f78.
+            black_retry = (self.seq == 2 and item['black'] and item['stores'] == PIXELS//4
+                           and item['first_pc'] == '0x83d94c18' and item['last_pc'] == '0x83d94fbc'
+                           and not item['dma_bytes'])
+            code = 0x23424c4b if black_retry else DONE
+            item['normal_black_retry'] = black_retry
+            cpu.mem_write(address+16, pack('<4I',code,self.seq,self.dest,self.length))
             self.published = address
             item['fenced'] = True
