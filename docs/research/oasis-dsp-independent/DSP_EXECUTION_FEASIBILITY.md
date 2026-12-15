@@ -68,3 +68,17 @@ $dis='D:/gd13my-h264-neon/build/ti-codec-static/gnu/tic6x-dis.exe'
 ```powershell
 & $py -B tools/oasis_dsp_branch_trace.py --bridge $rom --dis $dis
 ```
+
+## 공개 Ghidra C6000 엔진 교차 실행
+
+앞서 기록한 외부 엔진 준비 차단은 Astra가 Ghidra/JDK/Gradle의 실제 위치를 알려주어 해소됐다. `geepot/ghidra-c6000` commit `aadef295d203f4e6eca894431b5ea0416880cd4d`, Ghidra 12.2, JDK 25, Gradle 9.4 offline으로 `c6000_le.slaspec`을 컴파일하고 확장을 빌드했다. 확장은 격리된 사용자 설정 폴더에만 설치했으며 기존 Ghidra 설치는 변경하지 않았다. JAVA_TOOL_OPTIONS 및 headless JVM 최대 힙은 256MiB, Gradle worker는 1이다. 첫 SLEIGH 컴파일의 Ghidra 런처는 USERPROFILE 변경에도 기존 사용자 AppData의 application.log를 사용했다. 이후 APPDATA와 LOCALAPPDATA도 격리했다.
+
+해시 고정된 `.061 dsp_bridge.dll`의 원본 512바이트를 로컬 임시 파일로 추출하여 `0x83c00000`에 Raw Binary로 적재했다. [Ghidra 실행 스크립트](../../../tools/OasisFirstPackets.java)는 실제 확장의 C6000 p-code와 `EmulatorHelper.step`을 사용한다. [출력 발췌 로그](RAW_LOGS/ghidra-first-packets.log)에서 첫 명령 `MVK.S2 0x1ac0,B0`은 `deadbeef → 00001ac0`, PC `83c00000 → 83c00004`; 두 번째 `MVKH.S2 0x83f2,B0`은 `00001ac0 → 83f21ac0`, PC `83c00004 → 83c00008`로 실행됐다. 두 결과가 앞의 독립 제한 모델과 일치한다. 초기 B0는 합성값이다.
+
+이것은 공개 외부 명령 의미 모델에서 **순정 두 명령의 실행**을 확인한 결과다. 분기와 지연 슬롯은 역어셈블만 했으며 외부 엔진에서 실행하지 않았다. Ghidra 확장 자체도 기본 lifting이 완전한 패킷 에뮬레이터가 아니라고 밝힌다. 실제 DSP 시작, IRQ, DMA, 영상 디코딩 및 실기 성능을 입증하지 않는다. 펌웨어는 저장소나 외부로 반출하지 않았다.
+
+재현: 위 원본 해시를 먼저 확인하고 로컬 원본 PE RVA `0x1238`에서 512바이트를 사설 임시 파일 `stock-reset.bin`으로 추출한다. 공개 확장 소스의 `data/languages/c6000_le.slaspec`을 Ghidra `support/sleigh.bat`으로 컴파일하고, `GHIDRA_INSTALL_DIR`을 지정해 Gradle `--offline --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx256m buildExtension`으로 빌드한다. 생성 ZIP을 격리 사용자 AppData의 `ghidra/ghidra_12.2_PUBLIC/Extensions`에 푼다. `JAVA_HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `JAVA_TOOL_OPTIONS=-Xmx256m`, `GHIDRA_HEADLESS_MAXMEM=256M`을 격리 설정하고 headless를 다음 인자로 실행한다. `OasisFirstPackets.java`를 scriptPath에 둔다.
+
+```text
+analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin> -loader BinaryLoader -loader-baseAddr 0x83c00000 -processor C6000:LE:32:default -noanalysis -scriptPath <script-dir> -postScript OasisFirstPackets.java -deleteProject
+```
