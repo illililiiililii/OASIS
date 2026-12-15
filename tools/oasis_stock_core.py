@@ -66,6 +66,17 @@ def bind(path):
 
 
 def run(args):
+    session = execute(args)
+    try:
+        next(session)
+    except StopIteration as done:
+        return done.value
+    finally:
+        session.close()
+    raise RuntimeError('unexpected live guest')
+
+
+def execute(args, guest=None):
     if not __debug__:
         raise RuntimeError('stock ARM fixtures require assertions')
     if getattr(args, 'query', False) and not (0 < args.width <= 800 and 0 < args.height <= 480
@@ -81,14 +92,18 @@ def run(args):
     import oasis_mmu_boot
     pa = args.pa
     mapped = pefile.PE(data=args.bridge.read_bytes()).get_memory_mapped_image()
-    arm = oasis_mmu_boot.replay(mapped, pa)
-    request = int(arm['writes']['image'][-1][1], 16) if args.request is None else args.request
-    struct.pack_into('<I', ram, 0x800, request)
     queue = (C.c_uint8 * 65536)()
-    header = bytes.fromhex(arm['queue_header_hex'])
-    queue[:len(header)] = header
-    inbox = [int(arm['writes']['mailbox'][-1][1], 16)]
-
+    if guest is None:
+        arm = oasis_mmu_boot.replay(mapped, pa)
+        request = int(arm['writes']['image'][-1][1], 16) if args.request is None else args.request
+        struct.pack_into('<I', ram, 0x800, request)
+        header = bytes.fromhex(arm['queue_header_hex'])
+        queue[:len(header)] = header
+        inbox = [int(arm['writes']['mailbox'][-1][1], 16)]
+    else:
+        ram[:] = guest.mem_read(BASE, SIZE)
+        queue[:] = bytes(guest.mem_read(pa, len(queue)))
+        inbox = [pa]
     commands = []
     posted = None
     outbox = []
@@ -210,7 +225,7 @@ def run(args):
                 chunk = min(900000, until-i) if i == 42000 and pc in range(0x83f219c0, 0x83f219e0) else 1
                 if pc == 0x83daa08e and lib.get_reg(cpu, 38) >= 0x82800000:
                     chunk = min(512, until-i)
-                if len(commands) >= 5:
+                if len(commands) >= 5 or guest is not None and i >= 980000:
                     chunk = min(512, until-i)
                 stop = lib.step(cpu, chunk, C.byref(count))
                 if faults or stop:
@@ -220,6 +235,26 @@ def run(args):
                     reason = 'response changed'
                     break
             return reason
+
+        if guest is not None:
+            # Transfer only completed stock stores. The CE guest owns the ARM
+            # side of the ring and publishes each new request via mailbox 0.
+            reason = advance(980000)
+            if faults or reason != 'budget' or inbox or outbox or regs.get(0x4809410c) != 1:
+                raise ValueError((reason, faults[:1], events[-2:]))
+            if not any(e[:2] == ['0x83d992a4','0x83c00804'] for e in events):
+                raise ValueError('missing firmware store')
+            guest.mem_write(BASE+0x804, bytes(ram[0x804:0x808]))
+            message = yield None
+            while True:
+                queue[:] = bytes(guest.mem_read(pa, len(queue)))
+                inbox.append(message)
+                regs[0x48094108] = 1
+                reason = advance(lib.get_cycle(cpu)+2000000)
+                if faults or inbox or len(outbox) != 1 or reason != 'budget':
+                    raise ValueError((reason, faults[:1], list(tail)))
+                guest.mem_write(pa, bytes(queue))
+                message = yield outbox.pop()
 
         def transact(data, previous, slot):
             size = len(previous)
