@@ -70,21 +70,30 @@ def run(headers=None):
         dims=(12,8,1952,8,88,172,1868,1948,84)
         assert cpu.mem_read(symbols['dimensions15'],36)==pack('<9I',*dims)
         addr=0x32000
-        for status,size,used,busy in [(0,1952,77,0),(1,1952,77,0),(0,1948,77,0),
-                                      (0,1952,76,0),(0,1952,77,2)]:
+        cases= [(0,1952,77,0),(1,1952,77,0),(0,1948,77,0),
+                                      (0,1952,76,0),(0,1952,77,2)]
+        reject=[(0,2),(4,801),(8,479),(12,1599),(16,0x91000000),(20,767999),
+                (20,768001),(52,1),(68,1),(72,1),(76,1),(80,3)]
+        for (status,size,used,busy),change in ([(case,None) for case in cases]+
+                                                [(cases[0],bad) for bad in reject]):
             reset()
             assert reserve(0)==1
             cpu.mem_write(addr,bytes(1952))
             cpu.mem_write(addr,pack('<5I',size,used,1,0,99))
             cpu.mem_write(addr+1868,pack('<3I',1,0,99))
+            cpu.mem_write(addr+1952,pack('<8I',0x90000000,*([0]*7)))
+            cpu.mem_write(addr+172,pack('<6I',1,800,480,1600,0x90000000,768000))
+            cpu.mem_write(addr+172+80,pack('<I',4))
+            if change:
+                cpu.mem_write(addr+172+change[0],pack('<I',change[1]))
             cpu.mem_write(addr+1948,pack('<I',busy))
             assert not call('accept15',6,status,77,addr)
             if call('accept15',7,status,77,addr):
-                assert (status,size,used,busy)==(0,1952,77,0)
+                assert not change and (status,size,used,busy)==(0,1952,77,0)
                 assert not reserve(0) and done(1) and reserve(0)==2
             else:
-                assert (status,size,used,busy)!=(0,1952,77,0) and not reserve(1)
-        print('IVIDDEC2 ARM32 sizes, offsets and five simulated replies passed')
+                assert (change or (status,size,used,busy)!=(0,1952,77,0)) and not reserve(1)
+        print('IVIDDEC2 ARM32 sizes, offsets and five simulated replies and 12 packed descriptor faults passed')
     print('ARM lease sequence, 5 quarantine cases, 3600 rotations passed')
 
 
