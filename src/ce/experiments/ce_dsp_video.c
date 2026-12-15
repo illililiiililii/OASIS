@@ -99,6 +99,17 @@ static int release_memory(I30DspVideo *video, VidMemory *memory)
     return 1;
 }
 
+/* Cleanup uses the in-place codec and slot directly (.061 +0xb2cc,
+ * +0xb2fc). Never let a reply redirect it or resize a subsequent DMA. */
+static int valid_surface(const I30DspVideo *video)
+{
+    const VidRequest *r = &video->request;
+    return r->codec == CODEC_H264 && !r->other_slot &&
+           r->width == video->geometry.coded_w && r->height == video->geometry.coded_h &&
+           r->surface_width == r->width && r->surface_height == r->height &&
+           r->pitch == r->width * 2U;
+}
+
 static void stop(I30DspVideo *video)
 {
     uint32_t status;
@@ -107,8 +118,11 @@ static void stop(I30DspVideo *video)
     if (video->active) {
         /* Match GDDTDMB CloseDSPsession-DecodeVideoCleanup. 0x22081c is
          * encoder cleanup and accesses PM state before checking its slot. */
+        /* .061 returns TRUE even for an empty slot. This is only
+         * wrapper-level cleanup in the isolated bench, never a DMA fence. */
+        const uint32_t slot = video->request.slot;
         if (!ioctl_call(video, VID_CLEANUP, &video->request, sizeof(video->request), &status) ||
-            video->request.other_slot) {
+            video->request.slot != slot || !valid_surface(video)) {
             video->quarantined = 1;
             return;
         }
@@ -195,7 +209,7 @@ static int start(I30DspVideo *video)
     request->csc[2] = 0x29020000;
     uint32_t status;
     if (!ioctl_call(video, VID_INIT, request, sizeof(*request), &status) ||
-        status || !request->slot || request->slot > 16U || request->other_slot) {
+        status || !request->slot || request->slot > 16U || !valid_surface(video)) {
         /* INIT can have sent commands before the failing return. */
         video->quarantined = 1;
         return 0;
@@ -519,7 +533,11 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
     if (video->diag)
         i30_field_decode_end(video->diag, started);
 #endif
-    if (!completed || request->slot != owned_slot || request->other_slot ||
+    if (!completed || request->slot != owned_slot || !valid_surface(video) ||
+        request->input_va != video->input.va || request->output_va != video->output.va ||
+        /* .061 +0xb20c/+0xb214 write the translated PAs before submit. */
+        request->input_pa != video->input.pa ||
+        request->output_pa != video->output.pa ||
         status || (request->status != 0U && request->status != 0x65U)) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;

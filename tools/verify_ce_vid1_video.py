@@ -219,6 +219,9 @@ class Vid1(Machine):
             assert r[0] == 6 and r[1] == 0xffffffff and r[29] == 3
             assert r[8:13] == (INPUT, 0, len(self.expected), OUTPUT, 0)
             assert bytes(self.cpu.mem_read(INPUT, r[10])) == self.expected
+            # Model .061 videodev +0xb20c/+0xb214 VA translation in place.
+            self.put(request + 0x30, INPUT + 0x1000 + 300 * 1024 if self.mode == 'adjacent-pa' else OUTPUT + 0x1000)
+            self.put(request + 0x24, INPUT + 0x1000)
             self.decodes += 1
             if self.mode == 'second-decode-fails' and self.decodes == 2:
                 return 0

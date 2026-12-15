@@ -275,8 +275,12 @@ def verify(root,dis,exports):
             f.set(DEVICE+0x4c,*([1]*(slot-1)))
         if fault=='invalid':
             f.set(DEVICE+0x400,0xffffffff)
+        def check_surface():
+            assert [f.word(REQUEST+i) for i in (0,8,12,20,24,28,0x74,0x18c)] == [
+                6,width,height,width,height,2*width,slot,0]
         result=f.io(INIT)
         if result==(1,0):
+            check_surface()
             assert len(f.trace)==4
             f.set(REQUEST+0x20,0x33000000,0,4096,0x34000000)
             result=f.io(DECODE)
@@ -290,6 +294,10 @@ def verify(root,dis,exports):
         assert f.bridge.posts==[0]*(n-(fault in ('full','stale-full','missing')))
         assert f.active()==list(range(1,slot+1)) and f.used()==([(slot,4096)] if n>=3 else [])
         if accepted:
+            check_surface()
+            # The existing isolated translator maps both virtual bases 1:1.
+            assert [f.word(REQUEST+i) for i in (32,36,44,48)] == [
+                0x33000000,0x33000000,0x34000000,0x34000000]
             cap,query,bind,init,decode=f.trace
             assert cap==bytes.fromhex('000a0400')
             assert unpack_from('<11I',query,4)==(6,2,slot,width,height,width,height,width,height,1,5)
@@ -302,11 +310,13 @@ def verify(root,dis,exports):
             assert f.word(REQUEST+4)==(0x65 if fault=='status' and at==0x803 else 0)
             assert (f.word(REQUEST+0x38),f.word(REQUEST+0x3c))==(0x12345678,0x1122)
         assert f.io(CLEAN)==(1,0xdededede)
+        if accepted:
+            check_surface()
         f.close()
         assert f.active()==list(range(1,slot)) and not f.used() and not f.events and not f.word(DEVICE+4)
         return n
 
-    for w,h in [(320,240),(720,480),(800,480)]:
+    for w,h in [(320,240),(352,288),(640,360),(720,480),(800,480)]:
         cycle(None,None,w,h)
         print(w,h,'full ARM chain, synthetic 4096-byte row and replies')
     for slot in range(2,17):
