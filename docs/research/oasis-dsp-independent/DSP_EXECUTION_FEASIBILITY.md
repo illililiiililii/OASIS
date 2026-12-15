@@ -82,3 +82,11 @@ $dis='D:/gd13my-h264-neon/build/ti-codec-static/gnu/tic6x-dis.exe'
 ```text
 analyzeHeadless.bat <private-project-dir> oasis -import <private-stock-reset.bin> -loader BinaryLoader -loader-baseAddr 0x83c00000 -processor C6000:LE:32:default -noanalysis -scriptPath <script-dir> -postScript OasisFirstPackets.java -deleteProject
 ```
+
+## 외부 엔진의 분기 지연 한계
+
+같은 확장의 `C6000PacketContext.prime`과 `C6000DelaySlots.recover`를 적용해 순정 `83c00008` 지연 윈도 5개를 복구했다는 결과를 얻었다. 그러나 Ghidra `EmulatorHelper.step`에서 분기를 실행하면 PC는 `83f21ac0`이 됐지만 B0는 `83f21ac0`으로 유지됐다. TI 규칙상 첫 지연 슬롯의 `MVK 0,B0` 효과가 관측되어야 한다. 따라서 이 headless 구성에서 분기 지연 실행은 **검증 실패**다. 자동 분석을 끈 직접 스크립트 설정과 공개 엔진의 해당 실행 경로 중 어디에 근본 원인이 있는지는 확정하지 않는다. recovery 전 대조에서도 동일했다.
+
+순정 목적지 세그먼트 `83f21860` 길이 `0x440`, PE 소스 VA `102539d8`를 원 주소에 적재했고 PC를 재주입하지 않았다. 목적지 이후 탐색에서 `83f21af0 MVC B3,CSR`은 CSR 미초기화 경고가 났다. 후속 재현은 이 명령 실행 전에 멈춘다. 앞선 지연 슬롯이 누락되었으므로 이 탐색을 정상 부팅이나 정상 하드웨어 상태로 해석할 수 없다. 처음 시험에서는 `83ef8dd4`에서 미매핑으로 중단했지만, 그 전에 CSR 미초기화와 미검증 두 번째 분기를 지났으므로 실제 MMIO/최초 주변장치 접근이라고 판정할 수 없다. 미지원 명령과 미매핑/미초기화 상태는 구분해 기록한다.
+
+[시험 코드](../../../tools/OasisBranchRun.java)와 [두 실행의 로그 발췌](RAW_LOGS/ghidra-branch.log)를 제공한다. 위 headless 재현 인자에서 `-postScript OasisBranchRun.java <stock-target.bin>`으로 바꾸고, 목적지 파일도 해시 고정 bridge의 레코드에서 로컬 추출한다. 두 세그먼트만 적재하며 실제 DSP 연산·IRQ·DMA를 재현하지 않는다.

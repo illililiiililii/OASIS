@@ -1,0 +1,39 @@
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 0 pc=83c00000 ins=MVK.S2 0x1ac0,B0 b0=deadbeef->00001ac0 next=83c00004 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 1 pc=83c00004 ins=MVKH.S2 0x83f2,B0 b0=00001ac0->83f21ac0 next=83c00008 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 2 pc=83c00008 ins=B.S2 B0 b0=83f21ac0->83f21ac0 next=83f21ac0 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 3 pc=83f21ac0 ins=MVK.L2 0x0,B0 b0=83f21ac0->00000000 next=83f21ac4 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 4 pc=83f21ac4 ins=MVC.S2 B0,IER b0=00000000->00000000 next=83f21ac8 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 5 pc=83f21ac8 ins=MVK.S2 0x6930,B15 b0=00000000->00000000 next=83f21acc ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 6 pc=83f21acc ins=MVKH.S2 0x83d3,B15 b0=00000000->00000000 next=83f21ad0 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 7 pc=83f21ad0 ins=MVK.S2 0xfffc,B0 b0=00000000->fffffffc next=83f21ad4 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 8 pc=83f21ad4 ins=MVKH.S2 0x3,B0 b0=fffffffc->0003fffc next=83f21ad8 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 9 pc=83f21ad8 ins=ADD.D2 B0,B15,B15 b0=0003fffc->0003fffc next=83f21adc ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 10 pc=83f21adc ins=AND.D2 -0x8,B15,B15 b0=0003fffc->0003fffc next=83f21ae0 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 11 pc=83f21ae0 ins=MVK.S2 0xf840,B14 b0=0003fffc->0003fffc next=83f21ae4 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 12 pc=83f21ae4 ins=MVKH.S2 0x83ef,B14 b0=0003fffc->0003fffc next=83f21ae8 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 13 pc=83f21ae8 ins=MVK.L2 0x0,B3 b0=0003fffc->0003fffc next=83f21aec ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 14 pc=83f21aec ins=MVC.S2 B3,AMR b0=0003fffc->0003fffc next=83f21af0 ok=true error=null  
+2026-12-15 22:04:22 WARN  (EmulatorHelper) Uninitialized register read at 83f21af0: CSR  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 15 pc=83f21af0 ins=MVC.S2 B3,CSR b0=0003fffc->0003fffc next=83f21af4 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 16 pc=83f21af4 ins=MVK.S2 0x8dd4,B4 b0=0003fffc->0003fffc next=83f21af8 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 17 pc=83f21af8 ins=MVKH.S2 0x83ef,B4 b0=0003fffc->0003fffc next=83f21afc ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STEP 18 pc=83f21afc ins=B.S2 B4 b0=0003fffc->0003fffc next=83ef8dd4 ok=true error=null  
+2026-12-15 22:04:22 INFO  (GhidraScript) OasisBranchRun.java> STOP no disassembly pc=83ef8dd4  
+2026-12-15 22:05:16 INFO  (C6000DelaySlots) C6000 Delay Slots> recovered 2 proven window(s)  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> REPAIRS [Repair[branch=83c00008, end=83c0001f, delayBytes=20, oldDepth=0, newDepth=5, addedBodyBytes=0], Repair[branch=83c0002c, end=83c0003f, delayBytes=16, oldDepth=0, newDepth=4, addedBodyBytes=0]]  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 0 pc=83c00000 ins=MVK.S2 0x1ac0,B0 b0=deadbeef->00001ac0 next=83c00004 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 1 pc=83c00004 ins=MVKH.S2 0x83f2,B0 b0=00001ac0->83f21ac0 next=83c00008 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 2 pc=83c00008 ins=B.S2 B0 b0=83f21ac0->83f21ac0 next=83f21ac0 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 3 pc=83f21ac0 ins=MVK.L2 0x0,B0 b0=83f21ac0->00000000 next=83f21ac4 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 4 pc=83f21ac4 ins=MVC.S2 B0,IER b0=00000000->00000000 next=83f21ac8 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 5 pc=83f21ac8 ins=MVK.S2 0x6930,B15 b0=00000000->00000000 next=83f21acc ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 6 pc=83f21acc ins=MVKH.S2 0x83d3,B15 b0=00000000->00000000 next=83f21ad0 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 7 pc=83f21ad0 ins=MVK.S2 0xfffc,B0 b0=00000000->fffffffc next=83f21ad4 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 8 pc=83f21ad4 ins=MVKH.S2 0x3,B0 b0=fffffffc->0003fffc next=83f21ad8 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 9 pc=83f21ad8 ins=ADD.D2 B0,B15,B15 b0=0003fffc->0003fffc next=83f21adc ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 10 pc=83f21adc ins=AND.D2 -0x8,B15,B15 b0=0003fffc->0003fffc next=83f21ae0 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 11 pc=83f21ae0 ins=MVK.S2 0xf840,B14 b0=0003fffc->0003fffc next=83f21ae4 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 12 pc=83f21ae4 ins=MVKH.S2 0x83ef,B14 b0=0003fffc->0003fffc next=83f21ae8 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 13 pc=83f21ae8 ins=MVK.L2 0x0,B3 b0=0003fffc->0003fffc next=83f21aec ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STEP 14 pc=83f21aec ins=MVC.S2 B3,AMR b0=0003fffc->0003fffc next=83f21af0 ok=true error=null  
+2026-12-15 22:05:16 INFO  (GhidraScript) OasisBranchRun.java> STOP before uninitialized CSR at 83f21af0  
