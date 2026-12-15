@@ -1,4 +1,5 @@
 """Late read failures must never deliver unchecked bytes to the storage device."""
+import io
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -7,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from gd13my_recovery_preflight import CheckedImage, locked_image
+from gd13my_recovery_preflight import CheckedImage, FatReader, locked_image
 
 
 class PreflightTest(unittest.TestCase):
@@ -31,6 +32,18 @@ class PreflightTest(unittest.TestCase):
         with self.assertRaises(OSError):
             self.reader.read(len(self.data))
         self.assertEqual(self.reader.position, 0)
+
+    def test_fat_does_not_reopen_raw_image_or_pass_changed_block(self):
+        with io.BufferedReader(FatReader(self.reader), CheckedImage.BLOCK) as fat:
+            self.assertEqual(fat.read(1), b'a')
+            self.raw.seek(CheckedImage.BLOCK + 5)
+            self.raw.write(b'x')
+            fat.seek(-512, 2)
+            with self.assertRaises(OSError):
+                fat.read(1)
+        self.assertFalse(self.raw.closed)
+        self.reader.seek(0)
+        self.assertEqual(self.reader.read(1), b'a')
 
     def test_late_short_read(self):
         self.raw.truncate(CheckedImage.BLOCK)

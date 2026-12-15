@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from hashlib import md5, sha256
+import io
 import json
 import os
 from pathlib import Path
@@ -70,6 +71,32 @@ class CheckedImage:
             start += len(piece)
         self.position = end
         return bytes(result)
+
+
+class FatReader(io.RawIOBase):
+    """Expose only authenticated bytes to PyFat. Never own the guest handle."""
+    def __init__(self, checked):
+        self.image = checked
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.image.position
+
+    def seek(self, offset, whence=os.SEEK_SET):
+        origin = {os.SEEK_SET: 0, os.SEEK_CUR: self.tell(), os.SEEK_END: self.image.size}
+        if whence not in origin:
+            raise ValueError('Invalid recovery seek origin')
+        return self.image.seek(origin[whence] + offset)
+
+    def readinto(self, buffer):
+        size = min(len(buffer), self.image.size - self.tell())
+        buffer[:size] = self.image.read(size)
+        return size
 
 
 @contextmanager
@@ -168,7 +195,8 @@ def verify_recovery_image(stream, manifest, rom):
     del expected['tfat16.exe']  # The separately launched service probe is absent from this fixture.
     checked = CheckedImage(stream)
     offset = usb_partition_offset(checked)
-    with os.fdopen(os.dup(stream.fileno()), 'rb', buffering=0) as reader:
+    checked.seek(0)
+    with io.BufferedReader(FatReader(checked), buffer_size=checked.BLOCK) as reader:
         with PyFatBytesIOFS(reader, offset=offset, preserve_case=True) as fs:
             result = verify_contents(fs, expected)
     checked.seek(0)
