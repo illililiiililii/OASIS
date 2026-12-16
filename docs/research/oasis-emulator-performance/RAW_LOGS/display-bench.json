@@ -1,19 +1,34 @@
 {
-  "scope": "synthetic RAM, fake video conversion for timing; not LCD FPS; correctness cases use software converter",
+  "scope": "synthetic RAM; fake and PyAV converters; not real display FPS",
   "cases": 6,
   "frames_per_run": 8,
   "runs": [
     {
-      "before_ms": 101.5851,
-      "after_ms": 24.7835
+      "before_ms": 108.9513,
+      "after_ms": 38.3267
     },
     {
-      "before_ms": 105.8485,
-      "after_ms": 22.9062
+      "before_ms": 135.7067,
+      "after_ms": 33.7167
     },
     {
-      "before_ms": 92.6034,
-      "after_ms": 25.2234
+      "before_ms": 108.1462,
+      "after_ms": 29.0705
+    }
+  ],
+  "native_converter_frames": 4,
+  "native_converter_runs": [
+    {
+      "before_ms": 47.6573,
+      "after_ms": 14.0428
+    },
+    {
+      "before_ms": 44.4918,
+      "after_ms": 16.0467
+    },
+    {
+      "before_ms": 43.1182,
+      "after_ms": 16.8108
     }
   ]
 }

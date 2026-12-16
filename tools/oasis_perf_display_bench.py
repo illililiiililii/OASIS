@@ -22,4 +22,13 @@ def bench(mod):
  for i in range(8):data[0x84000000][0]=i;d.capture_rgb(read,contains)
  return (time.perf_counter_ns()-start)/1e6
 runs=[{'before_ms':bench(old),'after_ms':bench(new)} for _ in range(3)]
-print(json.dumps({'scope':'synthetic RAM, fake video conversion for timing; not LCD FPS; correctness cases use software converter','cases':len(cases),'frames_per_run':8,'runs':runs},indent=2))
+def bench_native(mod):
+ d,data,read,contains=case(mod,800,480,stub=True);d.uyvy_converter=None
+ d.capture_rgb(read,contains);assert isinstance(d.uyvy_converter,mod.UyvyConverter);start=time.perf_counter_ns()
+ for i in range(1,5):data[0x84000000][0]=i;report,frame=d.capture_rgb(read,contains)
+ return (time.perf_counter_ns()-start)/1e6,frame
+native=[]
+for _ in range(3):
+ before,b=bench_native(old);after,a=bench_native(new);assert a==b
+ native.append({'before_ms':before,'after_ms':after})
+print(json.dumps({'scope':'synthetic RAM; fake and PyAV converters; not real display FPS','cases':len(cases),'frames_per_run':8,'runs':runs,'native_converter_frames':4,'native_converter_runs':native},indent=2))

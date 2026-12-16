@@ -42,10 +42,12 @@ Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용�
 
 ### 전체 화면 불투명 UYVY 합성
 
-`tools/gd13my_display.py:capture_rgb`는 색상 키와 alpha 설정이 없고 단일 UYVY 평면이 화면 전체를 불투명하게 덮어도, 가려지는 RGB565 GFX의 전체 색 변환을 먼저 수행하고 결과를 덮어썼다. 이 엄격한 조건에 한해 숨겨진 변환을 생략한다. 기존 RAM 읽기, 레이아웃 검사, 변환기, scanout/cache key, report와 출력 픽셀은 유지한다. 색상 키, alpha, 복수 평면이나 부분 화면은 기존 경로다. 재현 [차등 시험](../../../tools/oasis_perf_display_bench.py)은 실제 소프트웨어 색 변환으로 일반·단색·키·alpha·확대, 별도 memoryview 반환 및 캐시를 대조했다. 기존 관련 DISPC 단위 시험 두 개도 통과했다. [합성 타이밍](RAW_LOGS/display-bench.json)은 800×480, 매번 다른 GFX, 모의 고정 RGB 변환으로 8회 표시 시 기존 92.6–105.8ms → 22.9–25.2ms다. 이 수치는 화면 경로의 특정 조건만 나타내며 실제 변환기·WinCE·디스플레이 FPS가 아니다. 사용자가 보고한 DSP live의 실제 alpha/key 설정이 이 최적화 조건에 해당하는지는 미확인이다. 단독 게스트 픽셀·오버레이·카메라 회귀 및 성능 시험 전 통합하지 않는다.
+`tools/gd13my_display.py:capture_rgb`는 색상 키와 alpha 설정이 없고 단일 UYVY 평면이 화면 전체를 불투명하게 덮어도, 가려지는 RGB565 GFX의 전체 색 변환을 먼저 수행하고 결과를 덮어썼다. 이 엄격한 조건에 한해 숨겨진 변환을 생략한다. 기존 RAM 읽기, 레이아웃 검사, 변환기, scanout/cache key, report와 출력 픽셀은 유지한다. 색상 키, alpha, 복수 평면이나 부분 화면은 기존 경로다. 재현 [차등 시험](../../../tools/oasis_perf_display_bench.py)은 실제 소프트웨어 색 변환으로 일반·단색·키·alpha·확대, 별도 memoryview 반환 및 캐시를 대조했다. 기존 관련 DISPC 단위 시험 두 개도 통과했다. [합성 타이밍](RAW_LOGS/display-bench.json)은 800×480, 매번 다른 GFX, 모의 고정 RGB 변환으로 8회 표시 시 기존 108.1–135.7ms → 29.1–38.3ms다. 이 수치는 화면 경로의 특정 조건만 나타내며 실제 변환기·WinCE·디스플레이 FPS가 아니다. 사용자가 보고한 DSP live의 실제 alpha/key 설정이 이 최적화 조건에 해당하는지는 미확인이다. 단독 게스트 픽셀·오버레이·카메라 회귀 및 성능 시험 전 통합하지 않는다.
 
 ### Gemini 제안과 기존 네이티브 경계
 
 ARM은 Unicorn의 QEMU 기반 네이티브 DBT이며 `UC_HOOK_CODE`는 특정 관찰 주소에만 설치하고 전역 가상 시간 경로는 `UC_HOOK_BLOCK`을 쓴다. native block clock이 없으면 매 블록 Python fallback이고 DLL이 있으면 C에서 deadline까지 처리한다. C64x+는 Python 내부 인터프리터가 아니라 native C `tic6x-emu`이며 Python이 ctypes step·MMIO·QDMA 콜백을 중재한다. native MMC FIFO 및 GPTIMER 보조도 이미 존재한다. 따라서 Cython/C++로 전면 이전하기 전 실제 사용 중인 DLL·활성 hook, 경계 호출 횟수 및 wall/CPU 비중을 따로 확인해야 한다.
 
 타이머는 `service_block`의 다음 deadline이 이미 일부 이벤트 지향이지만 폴링도 남아 있다. 폴링 제거는 IRQ 순서·동시 기기·guest clock 차등 검증 전 제안 수준이다. framebuffer 변경 영역 갱신, SDL2/OpenGL은 LCD readback·키/alpha/후방 우선·scanout 일치가 필요하며 아직 비교하지 않았다. precise/fast는 펌웨어·장치의 필요한 동작과 검증을 건너뛰는 모드가 아니라 측정 및 관찰 빈도 선택으로만 설계해야 한다. CPU 엔진, Python 콜백, DSP native, 렌더링, 저장장치, logging, timer의 독립 wall/CPU 비중은 실행 환경 확보 전 미측정이다.
+
+추가로 실제 PyAV 19.0.2 `UyvyConverter`가 선택된 것을 assert하고 같은 합성 RAM에서 캐시 무효화된 800×480 4장씩 세 차례 비교했다. 각 최종 RGB 프레임은 원본과 변경본이 바이트 단위로 같고 총 시간은 43.1–47.7ms → 14.0–16.8ms였다. 실행 환경은 진행 중인 내구 시험과 자원을 공유했으며 이 시험은 독립적인 단독 A/B가 아니다. 영상 입력·실제 프레임 갱신·게스트 시간의 개선은 아직 미확정이다.
