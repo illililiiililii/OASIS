@@ -29,6 +29,22 @@ class Monitor(unittest.TestCase):
                 live.Run.sample(m)
             return reasons
 
+    def test_contiguous_and_padded_plane(self):
+        packed = bytes(range(256))*3000
+        rgb = bytes(1152000)
+        display = NS(capture_rgb=lambda *_: (dict(width=800, height=480, uyvy_planes=1), rgb),
+                     uyvy=[None, True])
+        for stride in (1600, 1632):
+            data = bytearray(b''.join(packed[i:i+1600]+b'x'*(stride-1600)
+                                      for i in range(0,len(packed),1600)))
+            machine = NS(display=display, contains_ram=None, cpu=NS(mem_read=lambda *_: data),
+                         reference_display=NS(convert_uyvy=lambda pixels, *_: rgb if pixels==packed else b''))
+            layout = (0,0,0,800,480,800,480,stride,len(data))
+            with patch.object(live, 'uyvy_layout', side_effect=[None,layout]):
+                result = live.screen(machine, dict(packed_sha256=live.sha(packed)))
+            self.assertTrue(result['visible'])
+            self.assertEqual(result['vid'],2)
+
     def test_stop(self):
         self.assertEqual(self.simulate(True), ['operator stop'])
 

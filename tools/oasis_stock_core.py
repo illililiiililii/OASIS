@@ -139,9 +139,10 @@ def execute(args, guest=None):
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
 
     def access(addr, width, value=None):
-        event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
-                 'read' if value is None else hex(value)]
+        event = None
         if len(events) < 3000:
+            event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
+                     'read' if value is None else hex(value)]
             events.append(event)
         if args.model and width == 4 and value is None and addr in regs:
             return regs[addr]
@@ -188,11 +189,17 @@ def execute(args, guest=None):
                 try:
                     dma(addr, ch)
                 except Exception as err:
+                    if event is None:
+                        event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
+                                 'read' if value is None else hex(value)]
                     faults.append(event + [str(err)])
             return
         if (getattr(args, 'low', False) and
                 (lib.get_exec_pc(cpu), addr) in ((0x83f08058, 10), (0x83f08068, 12))) and width == 2 and value == 0:
             return
+        if event is None:
+            event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
+                     'read' if value is None else hex(value)]
         faults.append(event)
         return 0
 
@@ -218,8 +225,10 @@ def execute(args, guest=None):
         count = Q()
         def advance(until):
             reason = 'budget'
-            while lib.get_cycle(cpu) < until and not outbox:
+            while not outbox:
                 i = lib.get_cycle(cpu)
+                if i >= until:
+                    break
                 pc = lib.get_pc(cpu)
                 tail.append(hex(pc))
                 if not BASE <= pc < BASE+SIZE:

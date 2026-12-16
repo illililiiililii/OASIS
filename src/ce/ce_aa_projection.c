@@ -664,7 +664,8 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     /* The native presenter defers reacquisition for 60 ms after a busy
      * overlay. Retain only this synchronous private snapshot, never a DSP
      * lease. Recheck stock ownership throughout, including inside WM_COPYDATA. */
-    if (!result && tag == I30_DDRAW_UYVY_TAG && !video->ddraw_attempted) {
+    for (unsigned retry = 0; !result && tag == I30_DDRAW_UYVY_TAG &&
+         !video->ddraw_attempted && retry < 4; ++retry) {
         for (unsigned elapsed = 0; elapsed < 64; elapsed += 4) {
             if (i30_projection_surface() != window || !IsWindowVisible(window))
                 return -1;
