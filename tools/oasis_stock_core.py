@@ -129,12 +129,24 @@ def execute(args, guest=None):
         si, di = struct.unpack('<hh', struct.pack('<I', stride))
         if a:
             rows = [(region(dst+k*di, a), region(src+k*si, a)) for k in range(b)]
-            if proof and proof.active and getattr(args, 'dma_probe', None):
-                args.dma_probe(dst, a, b)
+            probe = getattr(args, 'dma_probe', None) if proof and proof.active else None
+            split = probe and getattr(args, 'split_dma_probe', False)
+            if probe and not split:
+                probe(dst, a, b)
             for k, (d, r) in enumerate(rows):
-                if proof:
-                    proof.dma(dst+k*di, a)
-                C.memmove(d, r, a)
+                if split and not k and a >= 2:
+                    # Stop at a real byte boundary in the private DSP mapping.
+                    # Completion for this transfer has not been posted.
+                    cut = a//2
+                    proof.dma(dst, cut)
+                    C.memmove(d, r, cut)
+                    probe(dst, a, b)
+                    proof.dma(dst+cut, a-cut)
+                    C.memmove(d+cut, r+cut, a-cut)
+                else:
+                    if proof:
+                        proof.dma(dst+k*di, a)
+                    C.memmove(d, r, a)
         transfers.append([ch, hex(src), hex(dst), a, b])
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
 
@@ -283,8 +295,8 @@ def execute(args, guest=None):
                 reason = advance(before+(50000000 if video else 2000000))
                 if faults or inbox or len(outbox) != 1 or reason != 'budget':
                     raise ValueError((reason, faults[:1], list(tail)))
-                # Both interpreters see the same arena. ARM remains paused
-                # during execution. A bus fault aborts the disposable guest.
+                # Sync uses the paused guest arena. Independent uses private
+                # memory and must validate the handoff before raising an IRQ.
                 args.transactions.append((tag, lib.get_cycle(cpu)-before, len(transfers)))
                 transfers.clear()
                 guest.mem_write(pa, bytes(queue))

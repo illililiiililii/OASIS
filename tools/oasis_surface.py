@@ -16,7 +16,7 @@ class Footprint(C.Structure):
 
 
 class Surface:
-    """Single writer while ARM is paused. Only .061 800x480 UYVY, contiguous."""
+    """Single DSP writer per lease. Only .061 800x480 UYVY, contiguous."""
     def __init__(self):
         self.map = bytearray(PIXELS)
         self.foot = Footprint(0, PIXELS, 0, 0, 0, 0, C.addressof(U.from_buffer(self.map)))
