@@ -14,7 +14,7 @@ def verify(r,raw):
     assert r['stop']=='guest_stopped' and r['rom_sha256']==ROM_SHA256
     assert r['stock_launcher'] and r['compact_diska'] and not r['virtual_recovery_input']
     assert r['serial_capture']['truncated_bytes']==0
-    assert r['serial_capture']['total_bytes']==len(raw)
+    assert r['serial_capture']['retained_bytes']==r['serial_capture']['total_bytes']==len(raw)
     assert not r['disk_write_errors'] and r['first_backing_error'] is None
     assert not any(r[x] for x in ('settings_seed_sectors','update_seed_sectors','recovery_seed_sectors'))
     assert r['write_scope']=='volatile' and r['writable_lbas']==[7997438,8128510]
@@ -29,7 +29,9 @@ def verify(r,raw):
     assert [x['command'] for x in r['ui_commands']]==[
         ['tap',str(x),str(y)] for x,y in [(25,467),(93,317),(190,348),(410,71),(18,12),
                                           (35,34),(110,71),(18,12),(35,34)]]+[['stop']]
-    return dict(offsets=offsets,scsi=r['usb_storage']['scsi'],overlay=r['overlay_lba_ranges'],
+    stop=r['ui_commands'][-1]['uart_offset']
+    assert offsets[-1]+len(STEPS[-1])<=stop<=len(raw)
+    return dict(terminal_stop_offset=stop,offsets=offsets,scsi=r['usb_storage']['scsi'],overlay=r['overlay_lba_ranges'],
                 inventory=True,restored=False,device=False,installation='HOLD')
 
 

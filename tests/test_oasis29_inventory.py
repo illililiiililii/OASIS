@@ -8,7 +8,7 @@ class Parser(unittest.TestCase):
         self.raw=b'\r\n'.join(STEPS)
         self.data=dict(stop='guest_stopped',rom_sha256=ROM_SHA256,stock_launcher=True,
                        compact_diska=True,virtual_recovery_input=False,
-                       serial_capture=dict(truncated_bytes=0,total_bytes=len(self.raw)),
+                       serial_capture=dict(truncated_bytes=0,total_bytes=len(self.raw),retained_bytes=len(self.raw)),
                        disk_write_errors=0,first_backing_error=None,settings_seed_sectors=0,
                        recovery_seed_sectors=0,update_seed_sectors=0,write_scope='volatile',
                        writable_lbas=[7997438,8128510],
@@ -20,11 +20,23 @@ class Parser(unittest.TestCase):
                          ('tap 25 467','tap 93 317','tap 190 348','tap 410 71','tap 18 12',
                           'tap 35 34','tap 110 71','tap 18 12','tap 35 34','stop')])
 
+        self.data['ui_commands'][-1]['uart_offset']=len(self.raw)
+
+    def test_stop_during_terminal_output(self):
+        command=self.data['ui_commands'][-1]
+        for n in (len(self.raw)-1,len(self.raw)+1):
+            command['uart_offset']=n
+            with self.assertRaises(AssertionError):
+                verify(self.data,self.raw)
+        command['uart_offset']=len(self.raw)
+        self.data['serial_capture'].update(total_bytes=len(self.raw)+2,retained_bytes=len(self.raw)+2)
+        self.assertTrue(verify(self.data,self.raw+b'\r\n')['inventory'])
+
     def test_log_scope(self):
         self.assertFalse(verify(self.data,self.raw)['restored'])
         for raw in (self.raw[:-1],self.raw+STEPS[-1],self.raw+b'inventory rejected',
                     b' '.join(reversed(STEPS)),self.raw.replace(STEPS[2],b'')):
-            self.data['serial_capture']['total_bytes']=len(raw)
+            self.data['serial_capture'].update(total_bytes=len(raw),retained_bytes=len(raw))
             with self.assertRaises(AssertionError):
                 verify(self.data,raw)
 
