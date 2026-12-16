@@ -110,6 +110,9 @@ def execute(args, guest=None):
     transfers = []
     regions = []
     proof = getattr(args, 'surface', None)
+    audit = getattr(args, 'qdma_audit', None)
+    if audit:
+        from oasis_qdma24 import IPR, ICR, CACHE
 
     def region(addr, size):
         for base, backing in regions:
@@ -147,6 +150,8 @@ def execute(args, guest=None):
                     if proof:
                         proof.dma(dst+k*di, a)
                     C.memmove(d, r, a)
+        if audit:
+            audit.transfer(ch, regs.get(IPR, 0), a*b)
         transfers.append([ch, hex(src), hex(dst), a, b])
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
 
@@ -156,6 +161,10 @@ def execute(args, guest=None):
             event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
                      'read' if value is None else hex(value)]
             events.append(event)
+        if audit and args.model and width == 4 and (addr in (IPR, ICR) or addr in CACHE):
+            seen = audit.access(addr, value, regs.get(IPR, 0), lib.get_exec_pc(cpu))
+            if seen is not None and addr in regs:
+                return seen
         if args.model and width == 4 and value is None and addr in regs:
             return regs[addr]
         if args.model and (0x01848000 <= addr < 0x01848400 or addr in (0x01840000, 0x01840020, 0x01840040, 0x01800104, 0x01800108, 0x0180010c, 0x01c20040)) and width == 4:
@@ -170,6 +179,8 @@ def execute(args, guest=None):
         if addr == 0x48094044 and width == 4 and value is not None:
             if proof and proof.active:
                 proof.seal()
+            if audit:
+                audit.seal(regs.get(IPR, 0), lib.get_exec_pc(cpu))
             outbox.append(value)
             return
         if addr in (0x48094108, 0x4809410c) and width == 4:
@@ -277,6 +288,8 @@ def execute(args, guest=None):
             message = yield None
             while True:
                 tag = args.current_tag
+                if audit:
+                    audit.start(tag)
                 video = tag in (0xb00, 0xb01, 0x802, 0x803, 0x804)
                 if tag != 0xa00 and not (video and args.video_guest):
                     raise ValueError(('unsupported guest command', hex(tag)))

@@ -7,7 +7,7 @@ from verify_gd13my_cap11 import Capability
 from verify_gd13my_vid10 import BASE, DEVICE, REQUEST, INIT, DECODE
 
 
-def drive(args, transact, inputs):
+def dispatcher(args, transact):
     class Video(Capability):
         def hook(self, c, pc, size, user):
             if pc != BASE + 0xe144:
@@ -28,6 +28,11 @@ def drive(args, transact, inputs):
     v = Video(pefile.PE(data=raw).get_memory_mapped_image())
     v.set(BASE+0xf0bc, DEVICE+0x400)
     v.set(DEVICE+0x400, 0x999)
+    return v
+
+
+def drive(args, transact, inputs, *, video=None):
+    v = dispatcher(args, transact) if video is None else video
     w, h = args.width, (args.height + 15) & ~15
     v.set(REQUEST, 6, 0, w, h, 0, w, h, 2*w)
     result = dict(init=v.io(INIT), status=v.word(REQUEST+4), used=v.used())

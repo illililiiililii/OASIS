@@ -121,6 +121,23 @@ def compare(image, build, width, height):
     assert decoder and aa.send(decoder, packets[0]) == 1
     aa.call('i30_video_close', decoder)
     assert [cmd for cmd, _ in aa.requests] == [INIT, DECODE, CLEANUP]
+    def check(cpu, command, ptr, count, index):
+        expected, request = aa.requests[index]
+        assert command == expected
+        fields = (0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 32, 99)
+        dmb_fields = unpack('<139I', cpu.mem_read(ptr, count))
+        aa_fields = unpack('<139I', request)
+        for field in fields:
+            assert dmb_fields[field] == aa_fields[field], (command, field, dmb_fields[field], aa_fields[field])
+        if command == INIT:
+            cpu.mem_write(ptr + 0x74, pack('<I', 3))
+        return 0
+
+    events = requests(image, width, height, len(packets[0]), check)
+    print(f'{width}x{height}: 16 request words per operation matched, {events}')
+
+
+def requests(image, width, height, size, dispatch, src=INPUT, dest=OUTPUT, repeat=1):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     cpu.mem_map(0x10000, (len(image) + 4095) & ~4095)
     cpu.mem_write(0x10000, image)
@@ -140,7 +157,7 @@ def compare(image, build, width, height):
         # Supply the descriptor only. No actual DirectDraw or surfaces.
         events.append('DDraw')
         cpu.mem_write(SURFACE + 8, pack('<III', height, width, width * 2))
-        cpu.mem_write(SURFACE + 0x20, pack('<I', OUTPUT))
+        cpu.mem_write(SURFACE + 0x20, pack('<I', dest))
         return 0
 
     def escape(dc, code, length, data):
@@ -153,17 +170,9 @@ def compare(image, build, width, height):
         assert (handle, ptr, count) == (0x42, REQUEST, 556)
         out, length, written, async_ptr = unpack('<4I', cpu.mem_read(cpu.reg_read(UC_ARM_REG_SP), 16))
         assert (length, written, async_ptr) == (4, 0, 0)
-        expected, request = aa.requests[len(events) - 2]
-        assert command == expected
-        fields = (0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 29, 30, 31, 32, 99)
-        dmb_fields = unpack('<139I', cpu.mem_read(ptr, count))
-        aa_fields = unpack('<139I', request)
-        for field in fields:
-            assert dmb_fields[field] == aa_fields[field], (command, field, dmb_fields[field], aa_fields[field])
+        result = dispatch(cpu, command, ptr, count, len(events)-2)
         events.append(command)
-        cpu.mem_write(out, bytes(4))
-        if command == INIT:
-            cpu.mem_write(ptr + 0x74, pack('<I', 3))
+        cpu.mem_write(out, pack('<I', result))
         return 1
 
     for address in (0x45fa0, 0x46020, 0x46230):
@@ -175,13 +184,14 @@ def compare(image, build, width, height):
     assert call(cpu, 0x57d30) == 1
     # Enter the frame preparation block with the local values after LockOverlay.
     frame = WORK + 0x1000
-    cpu.reg_write(UC_ARM_REG_R7, SURFACE)
-    cpu.reg_write(UC_ARM_REG_FP, frame)
-    cpu.mem_write(frame - 0xf8, pack('<III', INPUT, 0, len(packets[0])))
-    assert call(cpu, 0x5b8d8, stop=0x5b978) == 0
+    for _ in range(repeat):
+        cpu.reg_write(UC_ARM_REG_R7, SURFACE)
+        cpu.reg_write(UC_ARM_REG_FP, frame)
+        cpu.mem_write(frame - 0xf8, pack('<III', src, 0, size))
+        assert call(cpu, 0x5b8d8, stop=0x5b978) == 0
     assert call(cpu, 0x55a64, REQUEST) == 0
-    assert events == ['DDraw', 'ExtEscape', INIT, DECODE, CLEANUP]
-    print(f'{width}x{height}: 16 request words per operation matched, {events}')
+    assert events == ['DDraw', 'ExtEscape', INIT] + [DECODE]*repeat + [CLEANUP]
+    return events
 
 
 if __name__ == '__main__':
