@@ -1,0 +1,116 @@
+{
+  "scope": "fake CPU/intc, no guest; no interrupt delivery or register-read errors",
+  "calls_per_trial": 100000,
+  "results": [
+    {
+      "active": null,
+      "runs": [
+        {
+          "baseline": {
+            "wall_s": 0.0393739000428468,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          },
+          "candidate": {
+            "wall_s": 0.05221950000850484,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          }
+        },
+        {
+          "baseline": {
+            "wall_s": 0.03703539998969063,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          },
+          "candidate": {
+            "wall_s": 0.05217309994623065,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          }
+        },
+        {
+          "baseline": {
+            "wall_s": 0.039055700006429106,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          },
+          "candidate": {
+            "wall_s": 0.07058420003158972,
+            "reads": 100000,
+            "pending_checks": 100000,
+            "next_poll": 2048,
+            "active": null
+          }
+        }
+      ],
+      "median_baseline_s": 0.039055700006429106,
+      "median_candidate_s": 0.05221950000850484
+    },
+    {
+      "active": 7,
+      "runs": [
+        {
+          "baseline": {
+            "wall_s": 0.04267809999873862,
+            "reads": 100000,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          },
+          "candidate": {
+            "wall_s": 0.02748099999735132,
+            "reads": 0,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          }
+        },
+        {
+          "baseline": {
+            "wall_s": 0.03844869998283684,
+            "reads": 100000,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          },
+          "candidate": {
+            "wall_s": 0.024339399999007583,
+            "reads": 0,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          }
+        },
+        {
+          "baseline": {
+            "wall_s": 0.03790969995316118,
+            "reads": 100000,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          },
+          "candidate": {
+            "wall_s": 0.027131800015922636,
+            "reads": 0,
+            "pending_checks": 0,
+            "next_poll": 2048,
+            "active": 7
+          }
+        }
+      ],
+      "median_baseline_s": 0.03844869998283684,
+      "median_candidate_s": 0.027131800015922636
+    }
+  ]
+}

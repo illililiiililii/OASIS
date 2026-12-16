@@ -74,6 +74,8 @@ GNB 관측 두 회에서 GPIO 리셋 assert/release는 각각 834/833회와 836/
 
 ## 직접 CPSR 읽기 후보: 미채택
 
+추가로 IRQ active 상태일 때 기존 코드가 pending 검사를 하지 않으면서도 CPSR을 읽는 점에 착안한 조기 분기 후보를 [가짜 CPU·INTC 시험](../../../tools/oasis_perf_irq_active_bench.py)으로만 점검했다. active 상태 10만 회 중앙값 38.45→27.13ms, inactive는 39.06→52.22ms였다. [원본](RAW_LOGS/irq-active-bench.json). inactive 후보는 실험용 Python wrapper에서 기존 함수를 다시 호출하므로 이 수치를 실제 통합 후 오버헤드로 예측하면 안 된다. 실제 active 비율, Unicorn 레지스터 읽기 오류, IRQ 전달과 타이머 부작용을 검증하지 못했다. 이 후보는 제품 코드에 적용하지 않았으며 실제 성능 개선도 미확정이다.
+
 `poll_irq`의 CPSR 읽기만 Unicorn Python wrapper 대신 같은 공개 C API `uc_reg_read`로 호출하고 반환 오류를 검사하는 실험을 probe에 격리했다. ARM 모드·IRQ 마스크·조건 플래그 7종의 실제 Unicorn 값은 일치했다. [3회 미시 시험](RAW_LOGS/cpsr-bench.json)은 5만 호출 중앙값 wrapper 245.7ms, 직접 86.7ms이나, 이것은 독립 API 비용이고 guest 속도는 아니다.
 
 동일한 보조 동의 조건에서 기존 36.892/50.313/39.143초, 후보 45.281/40.410/44.961초로 후보 중앙값 44.961초가 기존 39.143초보다 길었다. baseline 세 회와 후보 세 회는 교차 배치하지 않았고 tick과 호스트 부하가 달라 후보가 실제로 느리다는 결론도 불가능하다. 그러나 개선이 입증되지 않았으므로 제품 실행 코드에 채택하지 않았다. [원시 요약](RAW_LOGS/irq-and-menu-summary.json), [API 대조](../../../tools/oasis_perf_cpsr_bench.py), 실험은 `oasis_perf_boot.py --fast-cpsr-experiment`다. 이 세 회는 동의 픽셀 및 시리얼 표시만 확인하며 IRQ 이벤트별 순서, 오류 전달, 후방·DSP 회귀는 검증하지 않았다.
