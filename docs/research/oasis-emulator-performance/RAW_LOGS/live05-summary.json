@@ -3,6 +3,8 @@
   "source_sha256": "a3d115b639bc850512f866246a31c07fbb80772f0ff52e4317c7a23e68e7f4e3",
   "sample_count": 3245,
   "host_elapsed_s": 1800.6853,
+  "tagged_dsp_seconds_after_first_ack": 715.402356,
+  "tagged_dsp_seconds_per_host_second": 0.39729449449051424,
   "ack_per_s": 1.8015363373044695,
   "host_dsp_ms": {
     "mean": 220.78474320493066,
