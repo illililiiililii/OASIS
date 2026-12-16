@@ -1,0 +1,50 @@
+{
+  "scope": "actual Unicorn API microbenchmark; no guest or IRQ timing",
+  "cases": [
+    {
+      "requested": "0x10",
+      "actual": "0x10"
+    },
+    {
+      "requested": "0x13",
+      "actual": "0x13"
+    },
+    {
+      "requested": "0x53",
+      "actual": "0x53"
+    },
+    {
+      "requested": "0x93",
+      "actual": "0x93"
+    },
+    {
+      "requested": "0xd3",
+      "actual": "0xd3"
+    },
+    {
+      "requested": "0x20000013",
+      "actual": "0x20000013"
+    },
+    {
+      "requested": "0xa00000d3",
+      "actual": "0xa00000d3"
+    }
+  ],
+  "reads_per_trial": 50000,
+  "runs": [
+    {
+      "wrapper_s": 0.24573279998730868,
+      "direct_s": 0.07122739998158067
+    },
+    {
+      "wrapper_s": 0.23634930001571774,
+      "direct_s": 0.09092239997698925
+    },
+    {
+      "wrapper_s": 0.26579199999105185,
+      "direct_s": 0.08669609998469241
+    }
+  ],
+  "median_wrapper_s": 0.24573279998730868,
+  "median_direct_s": 0.08669609998469241
+}

@@ -25,13 +25,27 @@
 | 현재, 보조 | 36.892, 50.313, 39.143 | 39.143 | 5,729,094–5,772,362 |
 | 현재, 보조와 cProfile | 63.339 | — | 5,755,046 |
 
-현재 중앙값은 초기보다 약 6.0% 길지만 회차 간 변동과 경로 차이가 있어 특정 커밋에 의한 회귀로 결론낼 수 없다. 사용자 관측 1–2분과의 차이는 화면·이미지·실행 설정이 같다고 확인되지 않아 해명하지 못했다. 본 시험은 헤드리스 viewer의 LCD 버퍼 검사이며 물리 LCD의 프레젠테이션 완료 시각이 아니다. 프로파일 1회는 현재 무계측 중앙값보다 약 61.8% 길고, 시계 tick과 화면 검사 횟수도 완전히 같지는 않다. [각 원시 이벤트](RAW_LOGS/assisted-boot-summary.json), [프로파일 집계](RAW_LOGS/assisted-profile-summary.json). 순정 동의 이후의 지도·메뉴 시험은 아직 수행하지 않았다. `rss_bytes`는 종료 시 RSS이며 peak RAM이 아니다.
+현재 중앙값은 초기보다 약 6.0% 길지만 회차 간 변동과 경로 차이가 있어 특정 커밋에 의한 회귀로 결론낼 수 없다. 사용자 관측 1–2분과의 차이는 화면·이미지·실행 설정이 같다고 확인되지 않아 해명하지 못했다. 본 시험은 헤드리스 viewer의 LCD 버퍼 검사이며 물리 LCD의 프레젠테이션 완료 시각이 아니다. 프로파일 1회는 현재 무계측 중앙값보다 약 61.8% 길고, 시계 tick과 화면 검사 횟수도 완전히 같지는 않다. [각 원시 이벤트](RAW_LOGS/assisted-boot-summary.json), [프로파일 집계](RAW_LOGS/assisted-profile-summary.json). 아래의 지도·메뉴 파일럿도 비강제 순정 경로는 아니다. `rss_bytes`는 종료 시 RSS이며 peak RAM이 아니다.
 
 차단 경로를 분리하기 위해 위 APP overlay SHA `a975ae59…`의 `/Application/uComH_New.exe`를 오프라인 읽기 전용 추출했다. 파일 SHA-256 `be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029`, 이미지 베이스 `0x10000`이다. 동명 `stock-guarded.img`라도 기존 `binding9.md`의 해시 `34809b62…`와 동일한 이미지라 가정하지 않는다. [재현 가능한 Capstone 명령과 바이트](RAW_LOGS/ucom-start-branch.json), [추출물 검사 스크립트](../../../tools/oasis_perf_ucom_branch.py):
 
 1. `0x166b4`는 호출 인자 R3를 R4에 복사하고, `0x16708`은 R4를 0과 비교한다.
 2. `0x16718`의 `BNE 0x16968`은 `CStateStandBy:: From App` 로그 분기다. 이 분기 `0x169b0`–`0x16a24`는 `E0/04` 또는 `E0/05`를 확인하고 상태 갱신과 가상 호출을 수행한다.
 3. 비강제 시험의 동일 패킷은 원본 로그에서 `From UCom`으로 수신됐다. 로그와 분기 근거를 합치면 기존 훅은 이 요청을 App 분기로 보내는 보조다. 어떤 정상 앱이 `E0/04`를 언제 발신해야 하는지, 실제 차량 입력과 등가인지, 성능에 미치는 영향은 **미확인**이다.
+
+## 동의 후 내비·메뉴 파일럿
+
+현재 버전에서 기존 R4 시작 보조와 기존 `GuestGL` 모델을 켜고 가상 터치로 동의, 기존 MICOM 경로로 메뉴 요청을 시도했다. 이 단일 예비 시험은 지도 이동이나 화면 FPS의 반복 비교가 아니다. 동의 픽셀은 시작 후 53.818초, 동의 터치 큐 입력도 그때, NAVI의 동의 처리 로그는 235.252초, 내비 준비 로그 및 메뉴 입력 큐는 235.900초였다. 240초 제한에서 메뉴 ACK에 도달하지 못했다. 터치 큐부터 내비 동의 로그까지 약 181.4초는 여러 순정 작업을 포함하며 특정 함수의 소요 시간으로 추정하면 안 된다. 원본 serial에는 동의 버튼 명령 로그가 두 차례 있으나 두 번 실제 눌렸는지 이 실험만으로 확정할 수 없다.
+
+GL 보고서는 `Microsoft Corporation / GDI Generic / 1.1.0` software, guest swap 총 2회, ready 후 0회를 기록했다. 종료 시 [LCD 스냅샷](RAW_LOGS/menu-pilot-final.png)은 동의 화면이나 캐시된 마지막 영상일 수 있어 실제 LCD 표시 시점을 증명하지 않는다. [이벤트·카운터](RAW_LOGS/irq-and-menu-summary.json), 원본 호스트 로그는 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/stock-boot/current-menu-pilot.*`. 해당 파일럿 당시 consent 이벤트의 `lcd_stats`는 가변 객체 참조 때문에 시험 종료 때의 누계가 들어갔다. 이벤트 시각과 tick은 정상 별도 값이며 이후 probe는 통계를 복사하도록 고쳤다. 상태 변화마다 재현 가능한 스냅샷 및 최초 지도 픽셀 판정, GL 경로·호스트 부하 구분, 반복이 필요하다.
+
+이 파일럿은 `guest_rtc=False`다. 원본 serial의 [문자열 집계](RAW_LOGS/menu-serial-summary.json)는 RTC I²C 주소 `0x51` 읽기 실패 문자열 2,433회, `ID_READ_RTC COMMAND FAILED` 804회, `[DrFish]` 4,828회를 기록한다. 문자열 출현 횟수이지 개별 I/O 호출 횟수로 단정하지 않는다. SysMag의 guest 시각 2:21.863부터 5:27.353까지 해당 프로세스 로그가 없는 구간에도 다른 로그 3,657줄 중 DrFish 관련 2,614줄이 있어 모든 게스트가 정지한 것은 아니다. 해당 숫자는 guest 로그 시각이며 host 지연으로 직접 환산할 수 없다. 현재 viewer는 별도 `EpsonRtc` BCD 레지스터 모델을 제공한다. 이 파일럿과 동일 조건에서 모델 유무를 대조하여 실제 읽기 성공, 로그량, 동의·지도 단계별 시각 및 LCD를 검증해야 한다. 아직 반복 대조가 없으므로 RTC 실패를 이 지연의 원인으로 확정하지 않는다. 모델은 저장 상태 없이 격리 실행하며 강제 성공 응답을 새로 만들지 않는다.
+
+## 직접 CPSR 읽기 후보: 미채택
+
+`poll_irq`의 CPSR 읽기만 Unicorn Python wrapper 대신 같은 공개 C API `uc_reg_read`로 호출하고 반환 오류를 검사하는 실험을 probe에 격리했다. ARM 모드·IRQ 마스크·조건 플래그 7종의 실제 Unicorn 값은 일치했다. [3회 미시 시험](RAW_LOGS/cpsr-bench.json)은 5만 호출 중앙값 wrapper 245.7ms, 직접 86.7ms이나, 이것은 독립 API 비용이고 guest 속도는 아니다.
+
+동일한 보조 동의 조건에서 기존 36.892/50.313/39.143초, 후보 45.281/40.410/44.961초로 후보 중앙값 44.961초가 기존 39.143초보다 길었다. baseline 세 회와 후보 세 회는 교차 배치하지 않았고 tick과 호스트 부하가 달라 후보가 실제로 느리다는 결론도 불가능하다. 그러나 개선이 입증되지 않았으므로 제품 실행 코드에 채택하지 않았다. [원시 요약](RAW_LOGS/irq-and-menu-summary.json), [API 대조](../../../tools/oasis_perf_cpsr_bench.py), 실험은 `oasis_perf_boot.py --fast-cpsr-experiment`다. 이 세 회는 동의 픽셀 및 시리얼 표시만 확인하며 IRQ 이벤트별 순서, 오류 전달, 후방·DSP 회귀는 검증하지 않았다.
 
 ## 프로파일 결과와 한계
 

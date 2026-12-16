@@ -18,7 +18,9 @@ def main():
     for name in args.names:
         probe = json.loads((args.directory / (name + '.probe.json')).read_text())
         report = json.loads((args.directory / (name + '.json')).read_text())
-        runs.append({'name': name, 'probe': probe, 'lcd_capture': report['lcd_capture'],
+        runs.append({'name': name, 'probe': probe, 'stop': report.get('stop'),
+                     'stock_map': report.get('stock_map'), 'guest_rtc': report.get('guest_rtc'),
+                     'lcd_capture': report['lcd_capture'],
                      'timer_irqs': report['timer_irqs'], 'idle_wakes': report['idle_wakes'],
                      'first_lcd_frame': report['wall_seconds_from_guest_init'].get('first_lcd_frame')})
     print(json.dumps({'runs': runs, 'median_wall_s': statistics.median(

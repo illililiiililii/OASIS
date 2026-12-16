@@ -1,0 +1,16 @@
+{
+  "bytes": 378923,
+  "lines": 7553,
+  "counts": {
+    "I2C Read failed Slave addr=0x51": 2433,
+    "ReadEPS Error": 811,
+    "ID_READ_RTC COMMAND FAILED": 804,
+    "navDelay": 1605,
+    "[DrFish]": 4828,
+    "[NAVI]": 113,
+    "BUTTON_PUSH_AGREE_ON": 2,
+    "CMAP::APP_AGREE_NAVI2CUBIS()": 1,
+    "CMAP::OnHardKey_NAVIMENU()": 0
+  },
+  "scope": "Occurrences, not necessarily calls or independent failures"
+}
