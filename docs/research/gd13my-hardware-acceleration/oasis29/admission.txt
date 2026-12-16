@@ -1,0 +1,17 @@
+Validated DiskA budget dry 70796 70795
+dry 8a99dcb6caec5bf901407a4436be82b3089b4031a43fdb22a0b53aad0fb95d64
+Validated DiskA budget dry 70795 68545
+dry 0d3e3e55512ad892a6ac8b9d7522233d395feb4891d0ee23c66214f1a7491409
+Validated DiskA budget dry 68545 68545
+dry 4849cb2b289bf53962ac89cf2568f5ebe4c638c3be9aa3cabdbe73bf3be428c5
+Validated DiskA budget dry 68545 68544
+dry 7674c4d91d9a70c0209599ade8083bb942d1c4bfed1f8c832f01fdcd76f85ee4
+Validated DiskA budget dry 68544 70795
+dry 27ebcdbce2966442058e5f51603e37d1686d27a1c9ed949193124632e60683c0
+Validated DiskA budget dry 70795 70795
+dry 813a1d68480d30ba7f5d636e66d4cf1235e9eaf434a4e4463d60647e81e7789a
+Rejected before guest hash Changed seed journal
+Rejected before guest header DiskA reserved FAT entries 000334d4 0fffffff
+Rejected before guest orphan DiskA has 68505 unowned and 0 bad clusters
+Rejected before guest recut DiskA reserved FAT entries 000334d4 0fffffff
+Rejected after guest DiskA has 68505 unowned and 0 bad clusters

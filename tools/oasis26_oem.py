@@ -6,7 +6,8 @@ import subprocess
 import sys
 from shutil import disk_usage
 from contextlib import nullcontext
-from av11_bind import bind
+from av11_bind import bind, read_share
+from oasis29_admission import check, hold
 from av11_cold import reference
 from av10_gate import STOCK_PIN, bound_snapshot, disk_partition_ranges, read_update_journal
 from av10_keep import hashes, load
@@ -76,7 +77,21 @@ def inspect(journals, restored=False):
 
 
 def phase(name, journals, stage, root, *, ordered=False, restore=None):
-    assert disk_usage(WORK).free>10*1024**3
+    if not __debug__ or disk_usage(WORK).free<=10*1024**3:
+        raise RuntimeError('Require assertions and free workspace')
+    # A rejected seed must not even reach the guest process. Keep the same
+    # opened objects protected while the child reopens their pinned paths.
+    with hold(STOCK,MEDIA,journals) as before:
+        j=_run_phase(name,journals,stage,root,ordered=ordered or stage=='applied',restore=restore)
+        with read_share(j):
+            result=(j,file_hash(j))
+            after=check(STOCK,[*journals,result])
+            print('Validated DiskA budget',name,before,after,flush=True)
+            journals.append(result)
+            print(name,result[1],flush=True)
+
+
+def _run_phase(name,journals,stage,root,*,ordered,restore):
     if restore is None:
         restore=root==BACK
     folder=RUN/name
@@ -129,8 +144,7 @@ def phase(name, journals, stage, root, *, ordered=False, restore=None):
     else:
         reference(profile,folder/'oem.png')
         assert report['usb_storage'] is None and report['stock_menu'].get('menu_rendered')
-    journals.append((j,file_hash(j)))
-    print(name,journals[-1][1],flush=True)
+    return j
 
 
 def main():

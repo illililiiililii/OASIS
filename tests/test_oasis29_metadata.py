@@ -47,3 +47,18 @@ class DiskAMetadata(unittest.TestCase):
     def test_short_volume(self):
         with self.assertRaisesRegex(ValueError,'size'):
             verify_raw_chains(self.disk[:512*6],3)
+
+    def test_budget_and_physical_end_are_distinct(self):
+        from oasis29_interlock import END, LIMIT, occupied
+        block=bytearray(512)
+        pack_into('<I',block,0,END-1)
+        self.assertEqual(occupied(block,LIMIT//128),1)
+        self.assertEqual(occupied(block,END//128),1)
+        for target in (1,END,0xffffff7):
+            pack_into('<I',block,0,target)
+            with self.assertRaisesRegex(ValueError,'target'):
+                occupied(block,1)
+        block[:]=bytes(512)
+        pack_into('<I',block,4*(END%128),0xffffff8)
+        with self.assertRaisesRegex(ValueError,'padding'):
+            occupied(block,END//128)

@@ -4,14 +4,25 @@ from audit_gd13my_oem_app import verify_raw_chains
 from verify_gd13my_oem_media import DISK_START_LBA, disk_partition_ranges
 
 START = DISK_START_LBA + 2048
-LIMIT = 393216
+LIMIT = 393216  # Conservative budget. Real stock restore also uses higher clusters.
+END = 512002     # Exclusive FAT index from the checked BPB.
 FLOOR = 65536
 WORDS = Struct('<128I')
 
 
 def occupied(raw, k):
-    return sum(bool(word & 0xfffffff) for j,word in enumerate(WORDS.unpack(raw))
-               if 2 <= k*128+j < LIMIT)
+    used=0
+    for j,word in enumerate(WORDS.unpack(raw)):
+        index=k*128+j
+        if index>=END:
+            if word:
+                raise ValueError('Nonzero FAT padding')
+        elif index>=2:
+            value=word & 0xfffffff
+            if value==1 or END<=value<0xffffff8:
+                raise ValueError('Out-of-range FAT target')
+            used+=bool(value)
+    return used
 
 
 class Interlock:
@@ -43,9 +54,9 @@ class Interlock:
         owned=verify_raw_chains(data,512000)
         fat=data[3072*512:7680*512]
         self.headers=[bytes(data[i*512:(i+1)*512]) for i in range(3072)]
-        self.used=[occupied(fat[k*512:(k+1)*512],k) for k in range(LIMIT//128)]
+        self.used=[occupied(fat[k*512:(k+1)*512],k) for k in range(4608)]
         if sum(self.used)!=owned:
-            raise ValueError('Unsupported initial allocation outside observed window')
+            raise ValueError('Inconsistent physical cluster ownership')
         self.free=LIMIT-2-owned
         self.used=[self.used,self.used.copy()]
         self.balances=[self.free,self.free]
@@ -75,12 +86,8 @@ class Interlock:
             copy,k=divmod(sector-3072,4608)
             if k==0 and unpack_from('<II',block)!=(0xffffff8,0xfffffff):
                 raise ValueError('Reserved FAT entry mutation')
-            if k>=len(self.used[copy]):
-                if any(block):
-                    raise ValueError('Allocation outside observed window')
-            else:
-                changes[copy,k]=occupied(block,k)
-                balances[copy]+=self.used[copy][k]-changes[copy,k]
+            changes[copy,k]=occupied(block,k)
+            balances[copy]+=self.used[copy][k]-changes[copy,k]
         free=min(balances)
         if free<FLOOR:
             raise ValueError(f'Reserve violation at command {self.count}, remaining {free}')
