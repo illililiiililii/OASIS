@@ -1,0 +1,64 @@
+{
+  "revision": "465a02e",
+  "source_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+  "scope": "synthetic CMD24; response and controller status, no real device",
+  "cases": [
+    {
+      "writable_lbas": null,
+      "csre": 0,
+      "before_clear": {
+        "response": 67111168,
+        "status": 1,
+        "irq": true,
+        "lba": null,
+        "outcomes": {
+          "protected_or_unsupported": 1
+        }
+      },
+      "after_clear": {
+        "status": 0,
+        "irq": false,
+        "overlay": 0
+      }
+    },
+    {
+      "writable_lbas": null,
+      "csre": 67108864,
+      "before_clear": {
+        "response": 67111168,
+        "status": 1,
+        "irq": true,
+        "lba": null,
+        "outcomes": {
+          "protected_or_unsupported": 1
+        }
+      },
+      "after_clear": {
+        "status": 0,
+        "irq": false,
+        "overlay": 0
+      }
+    },
+    {
+      "writable_lbas": [
+        1,
+        2
+      ],
+      "csre": 67108864,
+      "before_clear": {
+        "response": 67111168,
+        "status": 1,
+        "irq": true,
+        "lba": null,
+        "outcomes": {
+          "protected": 1
+        }
+      },
+      "after_clear": {
+        "status": 0,
+        "irq": false,
+        "overlay": 0
+      }
+    }
+  ]
+}
