@@ -7,3 +7,5 @@
 순정 추출물의 `GDdNavi.exe`를 읽기 전용으로 검사한 [결과](RAW_LOGS/speednavi-pe.json)는 PE machine `0x1c2`(ARM), subsystem 9(Windows CE), `COREDLL.dll`과 `libGLES_CM.dll` 등의 import다. 이 파일은 ASCII 또는 UTF-16LE의 `SpeedNavi` 연속 문자열을 포함하지 않는다. [검사 코드](../../../tools/oasis_perf_speednavi_pe.py)는 PE 메타데이터만 내보낸다. 문자 부재는 리소스, 다른 실행 파일, 동적으로 만든 창 제목, 또는 영상의 다른 제품을 배제하지 않는다. 로컬 펌웨어나 실행 이미지는 외부로 반출하지 않았다.
 
 해당 영상 구현과 직접 연결된 공개 소스 및 재사용 가능한 엔진은 아직 찾지 못했다. 기존 OASIS의 ARM Unicorn은 이미 QEMU 계열 동적 변환이므로, 외부 엔진의 채택은 동일한 장치 모델·IRQ·메모리 의미와 실제 성능 비교를 충족할 때만 판단한다. 공개 자료의 이름 유사성만으로 Windows 네이티브 포트나 호환 계층의 존재를 추정하지 않는다.
+
+별도 공개 기술로 [Microsoft Device Emulator의 shared-source V1 저장소](https://github.com/gitntel/Microsoft-Device-Emulator)는 ARM→x86 JIT, MMU, 가상 보드와 주변장치를 사용하는 전체 시스템 에뮬레이터라고 설명한다. 이 저장소의 라이선스 및 실제 GD13MY의 ARMv7·보드·DSP 호환성은 검토·실행하지 않았다. [PocketHLE](https://github.com/j92580498-max/PocketHLE)는 CE 앱의 API 경계를 대체하는 고수준 방식으로 소개되며, 순정 커널과 보드를 그대로 검증하는 현재 요구의 직접 대조군은 아니다. 이 두 프로젝트가 영상에 사용됐다는 증거는 없다. OMAP35x EVM과 ARM JIT를 별도로 제공하는 CERF의 더 구체적인 코드·라이선스 대조는 [CERF-ENGINE.md](CERF-ENGINE.md)에 있다.
