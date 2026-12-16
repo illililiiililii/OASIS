@@ -36,3 +36,23 @@ pefile과 capstone이 필요하다. 기본 입력은 D:/gd13my-h264-neon/build/t
 ## 통합 시 판단
 
 [PC 전용 표면 검증](../../../tools/oasis_surface.py)의 전체 쓰기 범위, IRQ 확인, ARM 복사 후 반납 기록은 에뮬레이터에서 별도 관찰한 증거다. 순정 FREE로 이 기록을 대체하지 않는다. 매핑 실패, 응답 불일치, 불명확한 반환에서는 동일 주소 재사용을 피하고 기존 격리와 정수 소프트웨어 폴백을 유지한다. 향후 승인된 실기 관찰에서 확인할 값은 매핑 API별 결과와 실제 페이지 속성, DSP 쓰기 완료와 CPU 읽기 순서, DSS의 마지막 참조 종료 및 매핑 해제 결과다. 화면 내용이나 원시 AA 패킷은 필요하지 않다.
+
+## VID24 추가 검증 · 순정 A32 할당기 오류 주입
+
+[경량 시험](../../../tests/oasis_vid24_faults.py)은 위 정적 분석과 별도로 같은 SHA-256의 videodev.dll을 Unicorn에 읽고 0xd6f0으로 6MiB 풀을 구성한다. 0x9cd0의 실제 VID_IOControl 진입점에서 0x220800과 0x220804를 호출한다. 800×480 UYVY 한 장인 768000바이트(0xbb800)를 두 번 요청한다. 첫 할당이 성공했을 때만 그 VA로 반납하며, 두 번째 요청에서 나온 버퍼도 반납해 목록 연결과 전체 크기를 검사한다.
+
+~~~powershell
+python -B tests/oasis_vid24_faults.py
+~~~
+
+pefile과 unicorn이 필요하다. 원본 PE 바이트를 읽은 뒤 네 조건을 실행한 유닛 구간은 한 번의 측정에서 30.38ms였다. 게스트 성능 수치로 쓰지 않는다. API별 첫 번째 호출만 실패시키고 나머지 호출은 성공시켰다.
+
+| 조건 | 첫 ALLOC | 첫 FREE | 두 번째 ALLOC의 PA | 두 번째 FREE 이후 순정 풀 상태 |
+|---|---|---|---|---|
+| 정상 | TRUE | TRUE | 0x83600000 | 빈 구간 하나 |
+| VirtualSetAttributes 실패 | TRUE | TRUE | 0x83600000 | 빈 구간 하나 |
+| VirtualFreeEx 실패 | TRUE | TRUE | 0x83600000 | 빈 구간 하나 |
+| VirtualCopyEx 실패 | FALSE | 미호출 | 0x836bc000 | 첫 768000바이트 노드에 VA가 남음 |
+
+- **ARM에서 관찰한 결과**. VirtualSetAttributes 실패가 호출자에게 드러나지 않았다. VirtualFreeEx가 0이어도 순정 드라이버가 첫 노드를 병합하고 같은 PA를 재할당했다. VirtualCopyEx 실패에서는 첫 요청의 VA와 PA 출력이 초기값 0이었지만 내부 노드 +0x14는 예약 VA를 보유했다. 다음 빈 구간의 시작은 0x836bb800이며 0x800바이트를 추가 정렬해 0x836bc000을 반환했다.
+- **모형에 귀속되는 결과**. VirtualAllocEx는 앞에서부터 0x50000000, 0x50100000을 주도록 정했다. VirtualFreeEx 실패 시 기존 매핑을 그대로 보존하는 모형에서는 두 VA가 같은 PA를 가리켰다. VirtualCopyEx 실패 시 첫 VA는 예약만 남고 PA와 연결되지 않았다. 이 상태는 테스트의 Python 사전에서만 관리했다. 실제 WinCE의 VA 선택과 실패 시 커널 동작, 해당 PA에 대한 CPU 접근, 캐시 속성, DMA 및 DSP 실행은 시험하지 않았다.
