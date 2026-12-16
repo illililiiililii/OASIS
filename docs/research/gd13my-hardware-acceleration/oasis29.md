@@ -30,3 +30,11 @@
 [대조 시험](../../../tests/oasis_admission29.py)과 [결과](oasis29/admission.txt)는 자식 실행만 기존 기록으로 대체했다. PC26 여섯 단계가 통과했다. 해시 변경, 27C FAT 예약 항목 손상, 3555 중단의 미소유 68505개, 복원 중 재중단 기록은 자식 실행 전에 거부됐다. 3555 기록을 자식 출력으로 사용해도 다음 단계에서 제외됐다. 실제 OEM 재실행이나 기기 보호를 입증하지 않는다.
 
 최초 구현은 393216 이상 할당이 있으면 거부했다. PC26 순정 반환과 콜드 부팅의 nfdNaviGui_lit.gcf 94610개 중 968개는 394624~395692 사이에 정상적으로 연결됐다. 따라서 물리 인덱스 검사는 2~512001 전체에 적용하고, 모든 사용량을 기존 393214개 예산에서 차감한다. 예산을 늘리거나 높은 클러스터를 추가 여유로 사용하지 않는다. 경계 밖 참조, 패딩 기록, 32MiB 미만을 거부한다. 기존 설치 계획의 사전 공간 필터도 유지한다. tests/oasis_fifo29.py 재실행에서 정상 6780개 해시가 일치했고 27C는 2719에서 중단했다.
+
+## OASIS 29 · 읽기 실패가 후속 성공에 가려지는 문제
+
+가상 MMC CMD17·18에서 호스트 seek/read 예외는 기존처럼 호스트 시험을 중단하고 재발생시킨다. 단축 읽기의 기존 모의 오류 응답은 유지한다. 두 경우 모두 이전 수신 버퍼와 DMA 진행 상태를 비우고, 최초 실패는 같은 인스턴스에서 리셋 및 정상 재시도 이후에도 유지한다. OEM 관찰기는 실패가 있으면 정상 설치·복구 판정과 RAM 저널 저장을 차단한다. 물리 쓰기 보호 오류와 구분한다.
+
+가상 CE 10의 CSRE=0은 Terra의 b0755a5·e12cb7f와 [TI SPRUFD2 §1.7.2.3 및 STAT](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/968/OMAP35xx_2D00_MMC_2D00_SD_2D00_SDIO_2D00_Interface.pdf)의 조건을 대조했다. 이 관측에서 CERR를 강제로 세울 근거는 없다. CSRE가 설정된 다른 경우와 BWE=0에서의 DATA 접근은 별도 모델 과제다. 탐색기 대기 원인으로 확정하지 않는다.
+
+GD13MY_CLOCK_DLL에 검증된 gd13my-block-clock.dll(de47267a…65e5)을 지정한 뒤 python -m unittest로 tests.test_oasis29_fault, tests.test_av10_io, tests.test_gd13my_oem_media, tests.test_oasis29_metadata, tests.test_av9_raw, tests.test_oasis27_trace, tests.test_oasis27_menu, tests.test_gd13my_peripherals, tests.test_gd13my_viewer, tests.test_gd13my_native_timer 111건 모두 통과했다. 이 관찰기 수정은 앞의 탐색기 실행 이후 적용했다.

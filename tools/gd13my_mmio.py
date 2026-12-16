@@ -968,6 +968,7 @@ class ReadOnlyHsMmc(EmptyHsMmc):
             raise ValueError('MMC image must contain a whole number of 512-byte sectors')
         self.commands = Counter()
         self.read_requests = deque(maxlen=32)
+        self.first_backing_error = None
         self.write_requests = deque(maxlen=128)
         self.write_outcomes = Counter()
         self.fifo = None
@@ -1120,9 +1121,20 @@ class ReadOnlyHsMmc(EmptyHsMmc):
                     self.set_status(self.DTO | self.ERRI)
                     return (1 << 31) | (self.state << 9)  # Out of range.
                 padding = min(count, max(0, self.first_lba - argument))
-                self.image.seek(max(0, argument - self.first_lba) * self.SECTOR)
-                data = bytes(padding * self.SECTOR) + self.image.read((count - padding) * self.SECTOR)
+                # Transport reset or retry must not erase failed evidence. A host
+                # exception aborts the run; it is not a modeled device timeout.
+                try:
+                    self.image.seek(max(0, argument - self.first_lba) * self.SECTOR)
+                    data = bytes(padding * self.SECTOR) + self.image.read((count - padding) * self.SECTOR)
+                except OSError as error:
+                    self.payload, self.position, self.dma_enabled = b'', 0, False
+                    if self.first_backing_error is None:
+                        self.first_backing_error = (command, argument, count, 'host', error.errno)
+                    raise
                 if len(data) != count * self.SECTOR:
+                    self.payload, self.position = b'', 0
+                    if self.first_backing_error is None:
+                        self.first_backing_error = (command, argument, count, 'short', len(data))
                     self.set_status(self.DTO | self.ERRI)
                     return (1 << 19) | (self.state << 9)
                 if self.overlay or self.initial_sectors:

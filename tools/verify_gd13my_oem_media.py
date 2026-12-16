@@ -376,7 +376,7 @@ def installer_stage_passed(stage, report):
             'file_crc_reject', 'manifest_failure_status', 'model_mismatch', 'app_header_md5_reject'} & trace.keys():
         return False
     # moviDisk can reject a write before it reaches the emulated MMC counters.
-    if report.get('disk_write_errors') or any(
+    if report.get('first_backing_error') is not None or report.get('disk_write_errors') or any(
             '[DoDiskWrite] Disk write error' in line or '[DoDiskWrite] Write failed!' in line
             for line in report.get('serial', ())):
         return False
@@ -794,7 +794,8 @@ def main():
             for partition in partitions:
                 first, last = partition['lba']
                 partition['overlay_sectors'] = sum(first <= lba <= last for lba in card.overlay)
-            if args.ram_journal:
+            report['first_backing_error'] = card.first_backing_error
+            if args.ram_journal and card.first_backing_error is None:
                 save_volatile_journal(args.ram_journal, card.overlay)
             if preflight is not None:
                 report['recovery_preflight'] = preflight
@@ -811,11 +812,13 @@ def main():
         report['requested_stage_passed'] = installer_stage_passed(args.stop_after, report)
     if args.recovery_journal and args.without_usb:
         report['recovery_cold_boot_passed'] = bool(
+            report['first_backing_error'] is None and
             report['stop'] == 'guest_stopped' and report['usb_storage'] is None
             and 'menu_rendered' in report['stock_menu']
             and b'Run \\DiskA\\Application\\UComH_New.EXE' in run.uart.output)
     print(json.dumps(report, indent=2))
-    return 0 if report.get('requested_stage_passed', True) and report.get('recovery_cold_boot_passed', True) else 1
+    return 0 if (report['first_backing_error'] is None and report.get('requested_stage_passed', True)
+                 and report.get('recovery_cold_boot_passed', True)) else 1
 
 
 if __name__ == '__main__':

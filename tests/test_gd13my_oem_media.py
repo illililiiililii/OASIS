@@ -170,6 +170,8 @@ class OemMediaRunTests(unittest.TestCase):
         self.assertFalse(installer_stage_passed('prepared', report))
         trace['handoff_second_return']['r0'] = '0x1'
         self.assertTrue(installer_stage_passed('prepared', report))
+        report['first_backing_error'] = [18, 42, 2, 'short', 512]
+        self.assertFalse(installer_stage_passed('prepared', report))
 
     def test_completion_branch_does_not_hide_failed_marker_removal(self):
         report = {'stop': 'guest_stopped', 'media': {'write_outcomes': {'started': 10, 'completed': 10}},
