@@ -92,6 +92,30 @@ class LeaseTest(unittest.TestCase):
                 self.reply[field] ^= 1
                 self.assertFalse(self.finish())
 
+    def test_late_store(self):
+        self.start()
+        self.surface.foot.bad = 1
+        self.assertFalse(self.finish())
+        with self.assertRaises(ValueError):
+            self.surface.begin(self.dst)
+
+    def test_wrong_length_or_pitch(self):
+        for off, value in ((16,0), (16,300*1024+1), (44,1599)):
+            with self.subTest(offset=off, value=value):
+                self.setUp()
+                struct.pack_into('<I', self.request, off, value)
+                with self.assertRaises(ValueError):
+                    self.start()
+
+    def test_changed_header_at_irq(self):
+        self.start()
+        self.surface.dma(self.dst, PIXELS)
+        self.surface.seal()
+        item = self.surface.complete(self.ram, self.reply)
+        self.ram.mem_write(self.token, bytes(32))
+        self.surface.acknowledge(self.ram)
+        self.assertFalse(item['fenced'])
+
     def test_overlap(self):
         struct.pack_into('<I',self.request,4,START+4)
         with self.assertRaises(ValueError):

@@ -43,13 +43,13 @@ def inventory(image):
         return {p.casefold(): sha(fs.readbytes(p)) for p in files}
 
 
-def stage(image):
+def stage(image, build=BUILD):
     if digest(SOURCE) != 'a3628e5840215b24ce104cd932ded76ae2eda59ea7439144583db6eb10754a06':
         raise ValueError('unexpected private fixture')
     inspect_ce_pe.ROM_EVIDENCE = EXPORTS
     v.rom_exports = lambda: inspect_ce_pe.rom_exports(EXPORTS)
-    files = v.load_ce_candidate(BUILD)
-    abi = json.loads((BUILD/'abi.json').read_bytes())['i30usb.dll']
+    files = v.load_ce_candidate(build)
+    abi = json.loads((build/'abi.json').read_bytes())['i30usb.dll']
     if (abi.get('device_build') or not abi.get('vid1_stream23')
             or ACK.decode().encode('utf-16le') not in files['i30usb.dll']):
         raise ValueError('requires stream23 PC build')
@@ -208,6 +208,10 @@ class Run(DspMixin, v.NativeMenuVideoRun):
         self.last_progress = now
         if not good:
             self.stop_trial('unverified DSP or scanout')
+        elif (self.args.output/'STOP').is_file():
+            # Finish at an observed ACK, while the guest can still release
+            # its display and device. This is never a duration pass.
+            self.stop_trial('operator stop')
         elif self.args.soak_seconds:
             if self.first is not None and now-self.first >= self.args.soak_seconds:
                 self.stop_trial('target')
@@ -302,7 +306,7 @@ def launch(args, image, tmp):
             run.record('end', reason=run.reason, stop=report['stop'], released=run.released,
                        irq26=run.irq_counts.get(26, 0), received=run.received,
                        acknowledged=run.acknowledged, retired=run.options.surface.retired)
-            if (run.reason != 'target' or not run.released or report['stop'] == 'guest_error'
+            if (run.reason not in ('target', 'operator stop') or not run.released or report['stop'] == 'guest_error'
                     or run.received != run.acknowledged or run.observed != run.options.surface.retired
                     or run.observed != len(run.options.pictures)):
                 raise RuntimeError('incomplete direct phone trial')
@@ -316,6 +320,7 @@ if __name__ == '__main__':
     p.add_argument('--output', required=True, type=Path)
     p.add_argument('--lib', required=True, type=Path)
     p.add_argument('--bridge', type=Path, default=BASE/'ti-codec-static/rom/dsp_bridge.dll')
+    p.add_argument('--ce-build', type=Path, default=BUILD)
     p.add_argument('--frames', type=int, default=4)
     p.add_argument('--soak-seconds', type=int, default=0)
     p.set_defaults(stream23=True, ticks=86400*32768)
@@ -328,5 +333,5 @@ if __name__ == '__main__':
     with TemporaryDirectory(dir=args.output) as directory:
         tmp = Path(directory)
         image = tmp/'trial.img'
-        print('stream23', stage(image), flush=True)
+        print('stream23', stage(image, args.ce_build), flush=True)
         launch(args, image, tmp)

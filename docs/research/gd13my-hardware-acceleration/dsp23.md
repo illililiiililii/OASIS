@@ -54,3 +54,4 @@ $lib = "$e/build/oasis23/libc6x.dll"
 
 동일 입력에서 --decoder integer 및 --decoder h264bsd로 단독 실행한다. 각 실행은 새 출력 디렉터리를 쓴다. tools/oasis_stream_metrics.py는 검증 완료된 동일 입력만 비교한다. 실폰 시험기는 tools/oasis_live_phone.py이며 기존 전용 시험 이미지와 지정된 삼성폰 포트 1-1에서만 사용한다.
 
+실폰 시험기는 --ce-build로 PC 시험 모듈 경로를 받을 수 있다. 후속 시험 중 사용자가 조기 종료를 요청하면 해당 시험의 새 출력 폴더에 STOP 파일을 만들면 된다. 다음 정상 영상 ACK 뒤 종료해 화면 해제와 반환을 확인하며 operator stop을 기록한다. 지정 시간 통과 여부는 verified_seconds로 따로 판단한다.
