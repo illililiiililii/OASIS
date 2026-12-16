@@ -1,0 +1,27 @@
+{
+  "scope": "final LCD capture only, clock area excluded; hash agreement does not prove intermediate frames or real LCD",
+  "excluded_rectangle_xyxy": [
+    0,
+    0,
+    125,
+    110
+  ],
+  "images": [
+    {
+      "image": "irq-active-map-1.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "irq-control-map-1.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    }
+  ],
+  "pairs": [
+    {
+      "first": "irq-active-map-1.png",
+      "second": "irq-control-map-1.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    }
+  ]
+}

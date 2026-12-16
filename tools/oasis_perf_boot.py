@@ -9,11 +9,12 @@ from pathlib import Path
 from queue import SimpleQueue
 from threading import Event, Thread
 import psutil
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
 if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
 if a.fast_cpsr_experiment and a.phase_profile:p.error('Select one timing experiment at a time')
+if a.irq_active_count and a.fast_cpsr_experiment:p.error('Cannot combine IRQ counting with CPSR experiment')
 if a.cached_scanout_experiment and a.phase_profile:p.error('Measure cached scanout without the instance-level phase wrapper')
 sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
 import view_gd13my as v
@@ -56,6 +57,15 @@ class Probe(v.WindowedRun):
   super().__init__(*args,**kwargs);self.probe_start=time.monotonic();self.probe_cpu=time.process_time()
   self.navi_scan_offset=0;self.navi_seen=set()
   self.phase_metrics={}
+  if a.irq_active_count:
+   self.irq_active_counts={'due_active':0,'due_idle':0,'early':0}
+   old_poll=self.poll_irq
+   def counted_poll(cpu,address):
+    intc=self.irq_controller
+    key='early' if intc is None or self.clock_units < self.irq_poll_at else ('due_active' if intc.active is not None else 'due_idle')
+    self.irq_active_counts[key]+=1
+    return old_poll(cpu,address)
+   self.poll_irq=counted_poll
   if a.phase_profile:
    def instrument(obj,method,key):
     old=getattr(obj,method);entry=self.phase_metrics[key]={'calls':0,'wall_ns':0,'thread_cpu_ns':0}
@@ -117,6 +127,7 @@ class Probe(v.WindowedRun):
    events.append(dict(event='virtual-micom-navigation-input',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks()))
  def run(self,*args,**kwargs):
   result=super().run(*args,**kwargs)
+  if a.irq_active_count:events.append(dict(event='irq-active-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),counts=self.irq_active_counts))
   if a.cached_scanout_experiment:events.append(dict(event='cached-scanout-stats',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),hits=self.snapshot_reader.hits,misses=self.snapshot_reader.misses,changes=self.snapshot_reader.changes,fallbacks=self.snapshot_reader.fallbacks,size_counts=dict(self.snapshot_reader.size_counts)))
   if a.phase_profile:events.append(dict(event='phase-profile-snapshot',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics)))
   if a.diagnostic_gnb:events.append(dict(event='gnb-reset-edge-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),edges=dict(self.gnb_edges),state=self.gnss.state,transmitted=self.gnss.transmitted))
