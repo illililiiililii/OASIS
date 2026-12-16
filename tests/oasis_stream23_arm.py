@@ -98,6 +98,8 @@ class Machine(Replay):
         assert ptr == geometry+24
         assert not any(self.cpu.mem_read(TRAILER, 64))
         self.cpu.mem_write(OUTPUT, bytes(768000))
+        if self.mode == 'revoked' and self.decodes == 4:
+            return 0xffffffff
         return super().packed(ctx, geometry, ptr, *args)
 
 
@@ -305,7 +307,7 @@ def verify(build):
     codec = decoder()
     refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in p]
     surfaces = [bytes([i+1, 42])*384000 for i in range(len(p))]
-    cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('other-owner', 0), ('dmb-busy', 0), ('no-device', 0), ('split', 8), ('nonblack', 8),
+    cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('other-owner', 0), ('dmb-busy', 0), ('no-device', 0), ('split', 8), ('revoked', 8), ('nonblack', 8),
              ('fault-first', 0), ('bad-retry', 0), ('redirect-csc', 0), ('false-black', 0),
              ('double-fill', 0), ('real-black', 8),
              ('flag', 1), ('incomplete', 1)] + [(str(i), 7 if i == 5 else 1) for i in range(8)]
@@ -316,7 +318,7 @@ def verify(build):
         q.gop, q.reject, q.packets = gop, end+1, p
         if mode in ('fault-first', 'redirect-csc'):
             q.reject = 0
-        if mode in ('nonblack', 'double-fill', 'real-black'):
+        if mode in ('nonblack', 'double-fill', 'real-black', 'revoked'):
             q.reject = -1
         q.frames = surfaces.copy()
         if mode == 'real-black':
@@ -332,9 +334,15 @@ def verify(build):
             assert q.send(handle, p[0][:pos]) == 0 and not q.commands()
             assert q.send(handle, p[0][pos:], p[0]) == 1
             q.play(handle, p[1:limit])
+        elif mode == 'revoked':
+            for i, au in enumerate(p[:limit]):
+                assert q.send(handle, au) == int(i != 2)
+            assert q.events.count('VID24 packed presentation suppressed.') == 1
         else:
             q.play(handle, p[:limit])
         expected = q.frames[:end] + refs[end:limit]
+        if mode == 'revoked':
+            del expected[2]
         assert q.outputs == expected, (mode, q.events, list(map(len, q.outputs)))
         if mode in ('D', 'S'):
             assert ('FF10: opened scalar' in q.events) == (mode == 'D')
@@ -355,9 +363,21 @@ def verify(build):
             assert q.decodes == end+2 and q.claim_open and q.device_open and len(q.buffers) == 2
         else:
             assert q.commands()[-3:] == [CLEANUP, FREE, FREE]
-            assert q.decodes == len(p) + int(mode in ('split', 'real-black'))
+            assert q.decodes == len(p) + int(mode in ('split', 'real-black', 'revoked'))
             assert 'FF10: opened scalar' not in q.events
         assert q.events.count('VID23 startup fill.') == int(q.decodes > 1 and mode != 'nonblack')
+        if mode == 'bad-retry':
+            # Same process, same named claim. A newly opened decoder must
+            # not reacquire or free buffers quarantined by the last one.
+            retained = q.commands(), list(q.buffers), q.open_attempts, q.decodes
+            trailer = bytes(q.cpu.mem_read(TRAILER,64))
+            q.mode = 'other-owner'
+            reopened = q.open_decoder()
+            assert reopened and q.play(reopened, p[:2]) == refs[:2]
+            q.close(reopened)
+            assert retained == (q.commands(),q.buffers,q.open_attempts,q.decodes)
+            assert q.claim_open and q.device_open and q.cpu.mem_read(TRAILER,64) == trailer
+            print('reopen-quarantine',len(q.buffers),flush=True)
         assert q.run(q.entry, (BASE, 0, 0)) == 1
         assert not q.allocations and not q.loaded
         print(mode, list(map(len, q.outputs)), flush=True)

@@ -608,6 +608,22 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
 #endif
     const CE_HANDLE window = video->window;
     const unsigned size = i30_ddraw_packet_pixels(geometry, tag);
+#ifdef I30_VID1_STREAM23
+    /* Remember an observed revocation even if ownership changes again
+     * during yield_ddraw. A later grant can only display a new AU. */
+    if (tag == I30_DDRAW_UYVY_TAG) {
+        if (!window || video->granted_focus == NATIVE ||
+            window != FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) ||
+            i30_projection_surface() != window) {
+            yield_ddraw(video);
+            return -1;
+        }
+        if (video->ddraw_disabled || !size) {
+            yield_ddraw(video);
+            return 0;
+        }
+    } else
+#endif
     if (video->ddraw_disabled || !size || window != FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) ||
         i30_projection_surface() != window) {
         yield_ddraw(video);
@@ -703,7 +719,18 @@ static int present_i420(void *context, const I30VideoGeometry *geometry, const u
 #ifdef I30_CE_DSP_VIDEO
 static int present_uyvy(void *context, const I30VideoGeometry *geometry, const uint8_t *pixels)
 {
+#ifdef I30_VID1_STREAM23
+    int result = present_ddraw(context, geometry, pixels, I30_DDRAW_UYVY_TAG);
+    /* The owner can change while the ARM caller waits for 0x4803. Never
+     * authorize a packed-to-GDI retry for a revoked projection surface. */
+    Projection *video = context;
+    if (!result && (!video->window || video->granted_focus == NATIVE ||
+                    i30_projection_surface() != video->window))
+        return -1;
+    return result;
+#else
     return present_ddraw(context, geometry, pixels, I30_DDRAW_UYVY_TAG);
+#endif
 }
 #endif
 #endif
