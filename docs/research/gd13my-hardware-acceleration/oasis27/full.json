@@ -1,0 +1,105 @@
+{
+  "trace": {
+    "trace": "722bf3840f783b4ea989cdecafc9791940ff27960fcf865cab27287acc11da06",
+    "journal": "0a1b764ac9f883033de3e9e86168f012e6580d8efb673d0c424b7f8e573cbabf",
+    "commands": 3981,
+    "total_sectors": 188073,
+    "distinct": 129006,
+    "initial_diff": 0,
+    "mismatch_commands": 1657,
+    "first_equal": 1,
+    "peak_diff": 1,
+    "windows": 1657,
+    "first": [
+      [
+        2,
+        2
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        9,
+        9
+      ]
+    ],
+    "middle": [
+      [
+        2093,
+        2093
+      ],
+      [
+        2095,
+        2095
+      ]
+    ],
+    "last": [
+      [
+        3892,
+        3892
+      ],
+      [
+        3894,
+        3894
+      ],
+      [
+        3902,
+        3902
+      ]
+    ]
+  },
+  "stop": "time_limit",
+  "last_create": {
+    "api": 285,
+    "kind": "create",
+    "lr": "0x1569c",
+    "ticks": 2169684,
+    "path": "/DiskA/Application/NAVI/oasNaviGui_lit.gcf"
+  },
+  "errors112": 16,
+  "refusal": "Invalid, shared or cyclic raw DiskA cluster 0",
+  "matching_fats": true,
+  "dir_size": 35651584,
+  "expected_size": 49280201,
+  "head": 379782,
+  "traversed": 69810,
+  "tail": 210132,
+  "turns": [
+    [
+      393215,
+      3
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      1508,
+      2479
+    ],
+    [
+      2517,
+      2519
+    ],
+    [
+      2529,
+      2531
+    ],
+    [
+      2544,
+      2546
+    ],
+    [
+      2566,
+      2568
+    ],
+    [
+      2574,
+      2576
+    ]
+  ],
+  "free_below": 1,
+  "free_above": 118786,
+  "contiguous_matching_bytes": 35651584
+}

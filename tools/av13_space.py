@@ -118,8 +118,9 @@ def assess_pair(source, pair, pins):
     for n in (0, 1, 4, 16, 8192, 16384, 32768):
         row=screen(spans,list(sizes.values()),n)
         plan=allocation_window(window,old,sizes,n,cap=cap)
+        plan["reserve_32mib"]=plan["minimum_remaining"]>=65536
         row.update(window=plan, occupied_outside=outside,
-                   reject=row["reject"] or bool(outside) or plan["reject"])
+                   reject=row["reject"] or bool(outside) or plan["reject"] or not plan["reserve_32mib"])
         conditions.append(row)
     return dict(binding=source.binding_sha256, member=max(sizes, key=sizes.get),
                 conditions=conditions)
