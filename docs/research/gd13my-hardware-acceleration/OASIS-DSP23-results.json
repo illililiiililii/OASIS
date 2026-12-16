@@ -135,14 +135,14 @@
     }
   },
   "rear": {
-    "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
-    "frames": 8,
-    "retired": 9,
+    "usb": "8348ce6f077a955daee710f1d259460402eedffae9ffc953a1befbd0f4d5ddab",
+    "frames": 24,
+    "retired": 25,
     "verified": true,
     "events": [
       {
         "event": "queued-during-qdma",
-        "tick": 18759944,
+        "tick": 18508999,
         "focus": 1,
         "sent": 3,
         "acks": 2,
@@ -155,7 +155,7 @@
       },
       {
         "event": "focus-yielded",
-        "tick": 18766252,
+        "tick": 18515358,
         "focus": 2,
         "sent": 3,
         "acks": 3,
@@ -163,34 +163,16 @@
       },
       {
         "event": "camera-visible",
-        "tick": 18797186,
+        "tick": 18553108,
         "focus": 2,
         "sent": 3,
         "acks": 3,
-        "camera_frames": 1,
-        "number": 0
+        "camera_frames": 3,
+        "number": 2
       },
       {
         "event": "camera-visible",
-        "tick": 18803740,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 2,
-        "number": 1
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18810293,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 5,
-        "number": 4
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18816847,
+        "tick": 18559662,
         "focus": 2,
         "sent": 3,
         "acks": 3,
@@ -199,16 +181,7 @@
       },
       {
         "event": "camera-visible",
-        "tick": 18823401,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 9,
-        "number": 8
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18829955,
+        "tick": 18566216,
         "focus": 2,
         "sent": 3,
         "acks": 3,
@@ -217,25 +190,7 @@
       },
       {
         "event": "camera-visible",
-        "tick": 18836508,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 12,
-        "number": 11
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18843062,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 14,
-        "number": 13
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18849616,
+        "tick": 18572769,
         "focus": 2,
         "sent": 3,
         "acks": 3,
@@ -244,25 +199,16 @@
       },
       {
         "event": "camera-visible",
-        "tick": 18856170,
+        "tick": 18579323,
         "focus": 2,
         "sent": 3,
         "acks": 3,
-        "camera_frames": 18,
-        "number": 17
+        "camera_frames": 19,
+        "number": 18
       },
       {
         "event": "camera-visible",
-        "tick": 18862723,
-        "focus": 2,
-        "sent": 3,
-        "acks": 3,
-        "camera_frames": 20,
-        "number": 19
-      },
-      {
-        "event": "camera-visible",
-        "tick": 18869277,
+        "tick": 18585877,
         "focus": 2,
         "sent": 3,
         "acks": 3,
@@ -270,28 +216,73 @@
         "number": 21
       },
       {
-        "event": "reverse-cleared",
-        "tick": 18869277,
+        "event": "camera-visible",
+        "tick": 18592431,
         "focus": 2,
         "sent": 3,
         "acks": 3,
-        "camera_frames": 22
+        "camera_frames": 25,
+        "number": 24
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18598984,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 28,
+        "number": 27
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18605538,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 31,
+        "number": 30
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18612092,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 34,
+        "number": 33
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18618645,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 37,
+        "number": 36
+      },
+      {
+        "event": "reverse-cleared",
+        "tick": 18618645,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 37
       },
       {
         "event": "focus-restored",
-        "tick": 18873734,
+        "tick": 18624151,
         "focus": 1,
         "sent": 3,
         "acks": 3,
-        "camera_frames": 23
+        "camera_frames": 39
       },
       {
         "event": "projection-resumed",
-        "tick": 18906503,
+        "tick": 18657182,
         "focus": 1,
         "sent": 5,
         "acks": 4,
-        "camera_frames": 23
+        "camera_frames": 39
       }
     ]
   },
@@ -307,5 +298,228 @@
     "retired": 35,
     "frames": 30,
     "verified": true
-  }
+  },
+  "rear8": {
+    "usb": "8348ce6f077a955daee710f1d259460402eedffae9ffc953a1befbd0f4d5ddab",
+    "frames": 8,
+    "retired": 9,
+    "verified": true,
+    "events": [
+      {
+        "event": "queued-during-qdma",
+        "tick": 18494312,
+        "focus": 1,
+        "sent": 3,
+        "acks": 2,
+        "camera_frames": 0,
+        "dst": 2189447552,
+        "row_bytes": 13568,
+        "rows": 1,
+        "stores": 0,
+        "replies": 3
+      },
+      {
+        "event": "focus-yielded",
+        "tick": 18500680,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 0
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18531090,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 1,
+        "number": 0
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18537643,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 3,
+        "number": 2
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18544197,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 7,
+        "number": 6
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18550751,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 12,
+        "number": 11
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18557305,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 16,
+        "number": 15
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18563858,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 20,
+        "number": 19
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18570412,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 23,
+        "number": 22
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18576966,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 26,
+        "number": 25
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18583520,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 29,
+        "number": 28
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18590073,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 32,
+        "number": 31
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18596627,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 35,
+        "number": 34
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18603181,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 38,
+        "number": 37
+      },
+      {
+        "event": "reverse-cleared",
+        "tick": 18603181,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 38
+      },
+      {
+        "event": "focus-restored",
+        "tick": 18607900,
+        "focus": 1,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 40
+      },
+      {
+        "event": "projection-resumed",
+        "tick": 18640931,
+        "focus": 1,
+        "sent": 5,
+        "acks": 4,
+        "camera_frames": 40
+      }
+    ]
+  },
+  "paired": [
+    {
+      "case": "baseline24",
+      "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+      "verified": true,
+      "acks": 24,
+      "retired": 25,
+      "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5",
+      "host": {
+        "intervals": 23,
+        "wall_seconds": 24.28832439999678,
+        "process_cpu_seconds": 23.90625,
+        "peak_sampled_rss_bytes": 246300672,
+        "rss_change_bytes": -74530816
+      }
+    },
+    {
+      "case": "patched24",
+      "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+      "verified": true,
+      "acks": 24,
+      "retired": 25,
+      "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5",
+      "host": {
+        "intervals": 23,
+        "wall_seconds": 24.417120400001295,
+        "process_cpu_seconds": 23.125,
+        "peak_sampled_rss_bytes": 281288704,
+        "rss_change_bytes": 5074944
+      }
+    },
+    {
+      "case": "baseline-rear",
+      "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+      "verified": true,
+      "acks": 8,
+      "retired": 9,
+      "stream": "3368c4e8584be3f4d21394f86e7332e34abde6568a20359213824bf0e936fa98",
+      "host": {
+        "intervals": 7,
+        "wall_seconds": 13.955006800009869,
+        "process_cpu_seconds": 13.3125,
+        "peak_sampled_rss_bytes": 351342592,
+        "rss_change_bytes": 30707712
+      }
+    },
+    {
+      "case": "patched-rear",
+      "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+      "verified": true,
+      "acks": 8,
+      "retired": 9,
+      "stream": "3368c4e8584be3f4d21394f86e7332e34abde6568a20359213824bf0e936fa98",
+      "host": {
+        "intervals": 7,
+        "wall_seconds": 13.682110800000373,
+        "process_cpu_seconds": 13.15625,
+        "peak_sampled_rss_bytes": 355078144,
+        "rss_change_bytes": 19668992
+      }
+    }
+  ]
 }
