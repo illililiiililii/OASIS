@@ -6,7 +6,9 @@ from audit_gd13my_oem_app import verify_raw_chains
 
 
 class ChainTests(unittest.TestCase):
-    def fixture(self, end=0xfffffff, length=1, root=0xfffffff, tail=0xfffffff):
+    def fixture(self, end=0xfffffff, length=1, root=0xfffffff, tail=None):
+        if tail is None:
+            tail = 0xfffffff if end == 4 else 0
         data = bytearray(512*6)
         pack_into('<HBHB', data, 11, 512, 1, 1, 2)
         pack_into('<I4xI', data, 36, 1, 2)
@@ -26,6 +28,18 @@ class ChainTests(unittest.TestCase):
                             verify_raw_chains(self.fixture(end=value), 3)
                     else:
                         self.assertEqual(verify_raw_chains(self.fixture(end=value, root=value), 3), 2)
+
+    def test_unreachable_allocation(self):
+        for tail in (0xfffffff, 4, 0xffffff7, 0xffffff0, 0xa0000005):
+            with self.subTest(tail=tail), self.assertRaisesRegex(ValueError, 'unowned'):
+                verify_raw_chains(self.fixture(tail=tail),3)
+        self.assertEqual(verify_raw_chains(self.fixture(tail=0xf0000000),3),2)
+        mismatch = self.fixture()
+        mismatch[1024+16] = 1
+        with self.assertRaisesRegex(ValueError,'FAT disagreement'):
+            verify_raw_chains(mismatch,3)
+        with self.assertRaisesRegex(ValueError,'geometry'):
+            verify_raw_chains(self.fixture(),4)
 
     def test_lengths(self):
         self.assertEqual(verify_raw_chains(self.fixture(end=4,length=513),3),3)

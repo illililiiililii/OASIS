@@ -75,15 +75,17 @@ def inspect(journals, restored=False):
     return result
 
 
-def phase(name, journals, stage, root):
+def phase(name, journals, stage, root, *, ordered=False, restore=None):
     assert disk_usage(WORK).free>10*1024**3
+    if restore is None:
+        restore=root==BACK
     folder=RUN/name
     folder.mkdir()
     command=[sys.executable]
     if stage:
-        command+=['tools/av9_observe.py']
+        command+=['tools/oasis27_trace.py' if ordered else 'tools/av9_observe.py']
     else:
-        profile,ref=('candidate','cold11') if root==ROOT else ('rollback','coldfour')
+        profile,ref=('candidate','cold11') if not restore else ('rollback','coldfour')
         command+=['tools/av11_cold.py',profile,WORK/'accel10'/ref/'oem.png']
     command += [OPS,'--media',MEDIA,'--stock-launcher','--calibrate','--micom-stock-dir',OEM/'GD13MY',
                 '--volatile-writes','--disk',STOCK,'--frame',folder/'oem.png']
@@ -96,7 +98,7 @@ def phase(name, journals, stage, root):
     else:
         command+=['--without-usb']
     if stage=='prepared':
-        command+=['--attach-after-registration','--ui-replay',REPLAY if root==ROOT else RESTORE_UI]
+        command+=['--attach-after-registration','--ui-replay',RESTORE_UI if restore else REPLAY]
     if stage=='applied':
         command+=['--boot-clock-mhz',32]
     else:

@@ -43,7 +43,7 @@ def fat32_inventory(volume, partition_lba):
             'first_copy_different_lbas': sorted({first + i // 128 for i in differences})}
 
 
-def verify_raw_chains(volume, data_clusters):
+def reachable_clusters(volume, data_clusters):
     """Bound every chain before PyFatFS sees a possibly cyclic directory."""
     sector, spc, reserved, copies = unpack_from('<HBHB', volume, 11)
     fat_sectors, root = unpack_from('<I4xI', volume, 36)
@@ -88,7 +88,39 @@ def verify_raw_chains(volume, data_clusters):
             c = nxt
         if expected is not None and count != expected:
             raise ValueError(f'DiskA length mismatch at {head}: need {expected}, found {count}')
-    return sum(owned)
+    return owned
+
+
+def allocation_stats(volume, data_clusters):
+    """Account for every data cluster, including allocated but unreachable chains."""
+    sector, spc, reserved, copies = unpack_from('<HBHB', volume, 11)
+    fat_bytes = sector * unpack_from('<I', volume, 36)[0]
+    first = sector * reserved
+    if (copies != 2 or not sector or not spc or not reserved or data_clusters <= 0 or
+            (data_clusters + 2)*4 > fat_bytes or
+            first + copies*fat_bytes + data_clusters*sector*spc != len(volume)):
+        raise ValueError('Invalid FAT geometry for ownership check')
+    view = memoryview(volume)
+    if view[first:first+fat_bytes] != view[first+fat_bytes:first+2*fat_bytes]:
+        raise ValueError('FAT disagreement')
+    owned = reachable_clusters(volume, data_clusters)
+    unowned = unusable = 0
+    for cluster in range(2, data_clusters+2):
+        if owned[cluster]:
+            continue
+        value = unpack_from('<I', volume, first+4*cluster)[0] & 0x0fffffff
+        if value == 0x0ffffff7:
+            unusable += 1
+        elif value:
+            unowned += 1
+    return dict(owned=sum(owned), unowned=unowned, bad=unusable)
+
+
+def verify_raw_chains(volume, data_clusters):
+    stats = allocation_stats(volume, data_clusters)
+    if stats['unowned'] or stats['bad']:
+        raise ValueError(f"DiskA has {stats['unowned']} unowned and {stats['bad']} bad clusters")
+    return stats['owned']
 
 
 def verify_allocation(fs, paths, data_clusters):
