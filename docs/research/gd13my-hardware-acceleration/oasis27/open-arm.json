@@ -1,0 +1,40 @@
+{
+  "success": {
+    "events": [
+      "miss",
+      "open 1",
+      "read 1 0 44",
+      "close 1",
+      "open 2",
+      "read 2 44 2380",
+      "read 2 2424 44440",
+      "publish",
+      "hit"
+    ],
+    "remaining": [
+      2
+    ]
+  },
+  "short_header": {
+    "events": [
+      "miss",
+      "open 1",
+      "read 1 0 43"
+    ],
+    "remaining": [
+      1
+    ]
+  },
+  "short_index": {
+    "events": [
+      "miss",
+      "open 1",
+      "read 1 0 44",
+      "close 1",
+      "open 2",
+      "read 2 44 2379",
+      "close 2"
+    ],
+    "remaining": []
+  }
+}

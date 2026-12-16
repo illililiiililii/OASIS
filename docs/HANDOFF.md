@@ -2,6 +2,8 @@
 
 ## OASIS 27 · [중단·재시도와 보존 설치](research/gd13my-hardware-acceleration/oasis27.md)
 
+27D 추가 검증으로 43바이트 헤더의 닫기 누락 경로를 확인했다. HEADER27 분리 후 ARM 34건 통과. 다음은 본문 공유 객체의 최종 닫기와 스레드 경합, 헤더와 본문 사이 원본·델타 고정 수명 확인이다. tests/oasis_open27_arm.py 참조. PC26 통합 홈 지도·FM 캡처 확인.
+
 PC26 뷰어가 정상 기준이다. 27C 적용 err 112 불합격, 순정 반환 두 경로 119개·USB 없는 콜드 일치. 복원 중 8번째 쓰기에서 재중단 후 OEM 완료에도 미소유 69809로 실패했다. 27D는 차등 리소스 ARM 판독기 실험이며 패키지가 아니다. tools/oasis27_results.py 및 tests/oasis_fat27_arm.py로 자료 재대조 가능. Workspace/oasis27c 및 oasis26/cycle/side27-* 보존. 실기 HOLD, RC6 보류.
 
 [안전 감사](testing/OASIS_27_GATE.md) 43/100. 8ca3738 DSP 진단만, 8c3f6c1 동시 콜백 격리, 9bc78b0 숨김 실패 격리. 실폰 재열거·장치 DMA 완료로 집계하지 않는다. 27D 단일 슬롯 ARM 27조건 통과. 다음 순서는 실제 지도 로더 동시 핸들·닫기 관측, 최초 쓰기 전 보호 상태를 입증할 독립 진입 조건 확인이다.

@@ -12,7 +12,7 @@ typedef struct {
 } File27;
 
 typedef long (*Cas27)(volatile long *,long,long);
-enum { OPEN27=1, READ27, SEEK27, TELL27, CLOSE27 };
+enum { OPEN27=1, READ27, SEEK27, TELL27, CLOSE27, HEADER27 };
 typedef struct {
     Word op, owner, epoch, length;
     Reader27 *reader;
@@ -28,7 +28,17 @@ static int file27(File27 *f, Request27 *q, Cas27 cas) {
     if(!f || !cas || !q->owner) return 0;
     if(cas(&f->busy,1,0)!=0) return 0;
     int ok=0;
-    if(q->op==OPEN27) {
+    /* Only for the .061 0x2978e4 header call. This path can return
+       after a short read without closing. Never publish a handle here.
+       Backing remains pinned by the caller across both loader phases. */
+    if(q->op==HEADER27) {
+        if(!f->reader && q->reader && !q->epoch && q->length==44 && q->out) {
+            q->reader->cached=0;
+            ok=read27(q->reader,0,44,q->out);
+            q->reader->cached=0;
+            if(ok) q->result=44;
+        }
+    } else if(q->op==OPEN27) {
         if(!f->reader && q->reader && !q->epoch && f->epoch!=0xffffffffu) {
             f->owner=q->owner;
             f->cursor=0;
