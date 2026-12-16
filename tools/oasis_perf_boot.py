@@ -1,0 +1,72 @@
+"""Disposable stock WinCE boot probe; imports emulator from --repo, no USB.
+
+Samples the existing LCD scanout at the viewer's normal publish cadence. It
+stops only after the stock enabled warning signature or the watchdog. No
+firmware, input images, kernel or calibration files are changed.
+"""
+import argparse,cProfile,json,os,sys,time,hashlib
+from pathlib import Path
+from queue import SimpleQueue
+from threading import Event
+import psutil
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);a=p.parse_args()
+if a.out.exists():p.error('output prefix already exists')
+if a.seconds<1:p.error('seconds must be positive')
+sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
+import view_gd13my as v
+from gd13my_display import LcdDisplay
+KERNEL=Path('D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel')
+DISK=Path('D:/gd13my-h264-neon/build/recovery/media/gd13my-media-v2.img')
+APP=Path('C:/Users/Admin/astra27/geometry/stock-guarded.img')
+CLOCK=Path('D:/gd13my-h264-neon/build/gd13my-block-clock.dll')
+if not all(x.is_file() for x in (KERNEL,DISK,APP,CLOCK)):p.error('stock image or clock DLL missing')
+if psutil.disk_usage('D:/').free<8*1024**3:p.error('D: requires 8 GiB free')
+if psutil.virtual_memory().available<512*1024**2:p.error('available RAM below 512 MiB')
+own_pids={os.getpid(),*(parent.pid for parent in psutil.Process().parents())}
+for proc in psutil.process_iter(['pid','name','cmdline']):
+ try:
+  if proc.pid in own_pids:continue
+  name=(proc.info['name'] or '').lower();cmd=' '.join(proc.info['cmdline'] or []).lower()
+  if name.startswith('python') and any(x in cmd for x in ('oasis_perf_boot.py','oasis_stream_guest.py','oasis_live_phone.py','view_gd13my.py','emulate_gd13my.py')):p.error(f'another guest candidate is active: pid {proc.pid}')
+ except (psutil.NoSuchProcess,psutil.AccessDenied):continue
+os.environ['GD13MY_CLOCK_DLL']=str(CLOCK)
+a.out.parent.mkdir(parents=True,exist_ok=True)
+closing=Event();events=[];wall=time.monotonic();cpu=time.process_time();process=psutil.Process()
+# Stock .061 normal enabled button sampled from existing tested UI contract.
+samples=((367,420,b'\0\0\0'),(395,430,b'\0\0\0'),(431,440,b'\0\0\0'),(400,409,b'\xce\xd7\xde'),(400,379,b'\x08\x18\x31'))
+class Sink:
+ def put(self,message):pass
+class Probe(v.WindowedRun):
+ marker=False;matched=False;start_sent=False
+ def __init__(self,*args,**kwargs):
+  super().__init__(*args,**kwargs);self.probe_start=time.monotonic();self.probe_cpu=time.process_time()
+  events.append(dict(event='guest-initialized',wall_s=self.probe_start-wall,cpu_s=self.probe_cpu-cpu,native_clock=self._native_clock is not None))
+ def poll_devices(self,engine):
+  super().poll_devices(engine)
+  if not self.start_sent and all(m in self.uart.output for m in (b'Complete register process -- PATH_Av',b'Calib file write BuffLen')):
+   self.start_sent=True;self.micom.reply(v.NAVIGATION_START_PACKET)
+   events.append(dict(event='virtual-micom-navigation-input',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks()))
+ def run(self,*args,**kwargs):
+  result=super().run(*args,**kwargs)
+  if result.get('stop')=='guest_idle' and not self.matched:
+   events.append(dict(event='guest-idle-without-consent',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),nav_input=self.start_sent));closing.set()
+  return result
+ def publish_frame(self):
+  super().publish_frame();now=time.monotonic();ticks=self.clock_ticks();serial=self.uart.output
+  if not self.marker and b'Showing NAVI AGREE BUTTON' in serial:
+   self.marker=True;events.append(dict(event='consent-log',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
+  if not self.matched and self.display.scanout_matches(800,480,samples):
+   self.matched=True;events.append(dict(event='consent-pixels',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks,serial_marker=self.marker,lcd_stats=self.lcd_stats))
+   closing.set();self.cpu.emu_stop()
+v.WindowedRun=Probe
+profile=cProfile.Profile() if a.profile else None
+if profile:profile.enable()
+try:
+ v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,None,False,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000)
+finally:
+ if profile:
+  profile.disable();profile.dump_stats(str(a.out)+'.pstats')
+result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':process.memory_info().rss,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK)},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':False,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
+Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
+if not any(x['event']=='consent-pixels' for x in events):sys.exit(2)
+

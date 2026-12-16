@@ -1,0 +1,19 @@
+{
+  "scope": "synthetic calibration bitmap; no guest/device",
+  "cases": 8,
+  "calls_per_trial": 25,
+  "runs": [
+    {
+      "baseline_ms": 183.7142,
+      "optimized_ms": 8.7647
+    },
+    {
+      "baseline_ms": 186.5309,
+      "optimized_ms": 8.1993
+    },
+    {
+      "baseline_ms": 181.5933,
+      "optimized_ms": 8.2524
+    }
+  ]
+}

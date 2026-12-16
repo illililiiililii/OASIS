@@ -1,0 +1,16 @@
+{
+  "sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056",
+  "size": 4566016,
+  "machine": "0x1c2",
+  "subsystem": 9,
+  "imported_dlls": [
+    "COREDLL.dll",
+    "MNSearch_DLL.dll",
+    "WS2.dll",
+    "zlibce600.dll",
+    "libGLES_CM.dll",
+    "Mozen.dll"
+  ],
+  "speednavi_ascii_literal": false,
+  "speednavi_utf16le_literal": false
+}

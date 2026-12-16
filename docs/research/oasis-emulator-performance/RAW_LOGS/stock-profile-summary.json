@@ -1,0 +1,412 @@
+{
+  "scope": "cProfile adds overhead; self times nested and native internals not resolved; no causal percent summation",
+  "total_calls": 53892297,
+  "total_wall_seconds": 69.75652389999998,
+  "top_self": [
+    {
+      "file": "unicorn.py",
+      "line": 748,
+      "function": "emu_start",
+      "primitive_calls": 2,
+      "total_calls": 2,
+      "self_seconds": 23.0594672,
+      "cumulative_seconds": 69.1767781
+    },
+    {
+      "file": "unicorn.py",
+      "line": 786,
+      "function": "_do_reg_read",
+      "primitive_calls": 1106462,
+      "total_calls": 1106462,
+      "self_seconds": 2.9080575,
+      "cumulative_seconds": 2.9080575
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 382,
+      "function": "scanout_pixel",
+      "primitive_calls": 3534089,
+      "total_calls": 3534089,
+      "self_seconds": 2.6910196,
+      "cumulative_seconds": 3.5168243
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 273,
+      "function": "service_block",
+      "primitive_calls": 863112,
+      "total_calls": 863112,
+      "self_seconds": 2.3549088,
+      "cumulative_seconds": 34.2424614
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 402,
+      "function": "calibration_contact",
+      "primitive_calls": 339,
+      "total_calls": 339,
+      "self_seconds": 2.0208155000000003,
+      "cumulative_seconds": 8.0265108
+    },
+    {
+      "file": "unicorn.py",
+      "line": 360,
+      "function": "wrapper",
+      "primitive_calls": 1407336,
+      "total_calls": 1407336,
+      "self_seconds": 1.8876407000000002,
+      "cumulative_seconds": 46.1172958
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 240,
+      "function": "capture_rgb",
+      "primitive_calls": 1325,
+      "total_calls": 1325,
+      "self_seconds": 1.771274,
+      "cumulative_seconds": 3.5923807
+    },
+    {
+      "file": "unicorn.py",
+      "line": 436,
+      "function": "_reg_read",
+      "primitive_calls": 1106462,
+      "total_calls": 1106462,
+      "self_seconds": 1.6952617,
+      "cumulative_seconds": 5.913632300000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 923,
+      "function": "pending",
+      "primitive_calls": 807263,
+      "total_calls": 807263,
+      "self_seconds": 1.630757,
+      "cumulative_seconds": 7.9633349
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 295,
+      "function": "poll_irq",
+      "primitive_calls": 863112,
+      "total_calls": 863112,
+      "self_seconds": 1.5503016,
+      "cumulative_seconds": 17.814060100000003
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 410,
+      "function": "pixel",
+      "primitive_calls": 3532520,
+      "total_calls": 3532520,
+      "self_seconds": 1.4281932000000002,
+      "cumulative_seconds": 4.9394317
+    },
+    {
+      "file": "arm.py",
+      "line": 47,
+      "function": "_select_reg_class",
+      "primitive_calls": 1265488,
+      "total_calls": 1265488,
+      "self_seconds": 1.3880557,
+      "cumulative_seconds": 2.8824974
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'unpack_from' of '_struct.Struct' objects>",
+      "primitive_calls": 5426877,
+      "total_calls": 5426877,
+      "self_seconds": 1.3305942000000002,
+      "cumulative_seconds": 1.3305942000000002
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 245,
+      "function": "clock_units",
+      "primitive_calls": 3461089,
+      "total_calls": 3461089,
+      "self_seconds": 1.264443,
+      "cumulative_seconds": 1.264443
+    },
+    {
+      "file": "unicorn.py",
+      "line": 507,
+      "function": "reg_read",
+      "primitive_calls": 1106462,
+      "total_calls": 1106462,
+      "self_seconds": 1.2233581,
+      "cumulative_seconds": 9.6811573
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 862,
+      "function": "irq_pending",
+      "primitive_calls": 807263,
+      "total_calls": 807263,
+      "self_seconds": 1.136867,
+      "cumulative_seconds": 3.3913840000000004
+    },
+    {
+      "file": "unicorn.py",
+      "line": 964,
+      "function": "mem_read",
+      "primitive_calls": 43441,
+      "total_calls": 43441,
+      "self_seconds": 1.1292312,
+      "cumulative_seconds": 1.9808155
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'update' of '_hashlib.HASH' objects>",
+      "primitive_calls": 3531264,
+      "total_calls": 3531264,
+      "self_seconds": 1.0581626000000002,
+      "cumulative_seconds": 1.0581626000000002
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method from_bytes>",
+      "primitive_calls": 3862428,
+      "total_calls": 3862428,
+      "self_seconds": 1.0009825,
+      "cumulative_seconds": 1.0009825
+    },
+    {
+      "file": "unicorn.py",
+      "line": 422,
+      "function": "__get_reg_read_arg",
+      "primitive_calls": 1106462,
+      "total_calls": 1106462,
+      "self_seconds": 0.9019714000000001,
+      "cumulative_seconds": 0.9250867
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.next>",
+      "primitive_calls": 1265490,
+      "total_calls": 1265490,
+      "self_seconds": 0.8158015000000001,
+      "cumulative_seconds": 1.4298326000000001
+    },
+    {
+      "file": "__init__.py",
+      "line": 47,
+      "function": "create_string_buffer",
+      "primitive_calls": 43441,
+      "total_calls": 43441,
+      "self_seconds": 0.7765874,
+      "cumulative_seconds": 0.8110189000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 830,
+      "function": "counter",
+      "primitive_calls": 833410,
+      "total_calls": 833410,
+      "self_seconds": 0.741565,
+      "cumulative_seconds": 2.0690237000000002
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 338,
+      "function": "write_mmio",
+      "primitive_calls": 307953,
+      "total_calls": 307953,
+      "self_seconds": 0.7059797000000001,
+      "cumulative_seconds": 3.1883035000000004
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 268,
+      "function": "refresh_clock_watch",
+      "primitive_calls": 880106,
+      "total_calls": 880106,
+      "self_seconds": 0.6928685,
+      "cumulative_seconds": 0.6928685
+    },
+    {
+      "file": "arm.py",
+      "line": 57,
+      "function": "<genexpr>",
+      "primitive_calls": 1417957,
+      "total_calls": 1417957,
+      "self_seconds": 0.6786418000000001,
+      "cumulative_seconds": 0.6786418000000001
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 307,
+      "function": "clock_ticks",
+      "primitive_calls": 864426,
+      "total_calls": 864426,
+      "self_seconds": 0.6305294,
+      "cumulative_seconds": 1.0170603
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 18,
+      "function": "hx",
+      "primitive_calls": 931747,
+      "total_calls": 931747,
+      "self_seconds": 0.6286187000000001,
+      "cumulative_seconds": 0.6286187000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1175,
+      "function": "irq_pending",
+      "primitive_calls": 764224,
+      "total_calls": 764224,
+      "self_seconds": 0.5542199,
+      "cumulative_seconds": 0.8447663000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 674,
+      "function": "irq_pending",
+      "primitive_calls": 396784,
+      "total_calls": 396784,
+      "self_seconds": 0.5345717,
+      "cumulative_seconds": 0.8312599
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 329,
+      "function": "read_mmio",
+      "primitive_calls": 218401,
+      "total_calls": 218401,
+      "self_seconds": 0.5329755,
+      "cumulative_seconds": 1.4714848
+    },
+    {
+      "file": "unicorn.py",
+      "line": 793,
+      "function": "_do_reg_write",
+      "primitive_calls": 159026,
+      "total_calls": 159026,
+      "self_seconds": 0.3866875,
+      "cumulative_seconds": 0.3866875
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 222,
+      "function": "interrupt",
+      "primitive_calls": 17775,
+      "total_calls": 17775,
+      "self_seconds": 0.3814786,
+      "cumulative_seconds": 5.030565200000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method _ctypes.byref>",
+      "primitive_calls": 1265512,
+      "total_calls": 1265512,
+      "self_seconds": 0.38113090000000005,
+      "cumulative_seconds": 0.38113090000000005
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 129,
+      "function": "irq_pending",
+      "primitive_calls": 770611,
+      "total_calls": 770611,
+      "self_seconds": 0.2992031,
+      "cumulative_seconds": 0.5396866
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 21,
+      "function": "read",
+      "primitive_calls": 308533,
+      "total_calls": 308533,
+      "self_seconds": 0.2856904,
+      "cumulative_seconds": 0.3961218
+    },
+    {
+      "file": "arm.py",
+      "line": 62,
+      "function": "cpr_read",
+      "primitive_calls": 116917,
+      "total_calls": 116917,
+      "self_seconds": 0.2653265,
+      "cumulative_seconds": 1.8262093000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1050,
+      "function": "write_data",
+      "primitive_calls": 85632,
+      "total_calls": 85632,
+      "self_seconds": 0.2651247,
+      "cumulative_seconds": 0.46334020000000004
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 24,
+      "function": "write",
+      "primitive_calls": 187731,
+      "total_calls": 187731,
+      "self_seconds": 0.25661860000000003,
+      "cumulative_seconds": 0.33843870000000004
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 582,
+      "function": "irq_pending",
+      "primitive_calls": 366501,
+      "total_calls": 366501,
+      "self_seconds": 0.24564450000000002,
+      "cumulative_seconds": 0.375823
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 792,
+      "function": "publish_frame",
+      "primitive_calls": 1325,
+      "total_calls": 1325,
+      "self_seconds": 0.24275560000000002,
+      "cumulative_seconds": 11.8667374
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 121,
+      "function": "interrupt_id",
+      "primitive_calls": 770969,
+      "total_calls": 770969,
+      "self_seconds": 0.2406288,
+      "cumulative_seconds": 0.2406288
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.sum>",
+      "primitive_calls": 320,
+      "total_calls": 320,
+      "self_seconds": 0.23696550000000002,
+      "cumulative_seconds": 0.23696550000000002
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 579,
+      "function": "poll_devices",
+      "primitive_calls": 23513,
+      "total_calls": 23513,
+      "self_seconds": 0.23173300000000002,
+      "cumulative_seconds": 12.367441600000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.min>",
+      "primitive_calls": 890391,
+      "total_calls": 890391,
+      "self_seconds": 0.2166576,
+      "cumulative_seconds": 0.2166576
+    }
+  ]
+}
