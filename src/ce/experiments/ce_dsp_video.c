@@ -800,7 +800,14 @@ submit_au:
      * driver sees the unchanged 556-byte request and one UYVY surface. */
     volatile uint32_t *lease = (volatile uint32_t *)(uintptr_t)(video->output.va + PIXELS23);
     const uint32_t sequence = ++video->sequence;
-    lease[0] = 0x234c5345;
+    /* Keep the previous zeroed token visible until the next mailbox post,
+     * even on an immediate IDR retry. Both slots share one picture lease. */
+    if (sequence == 1) {
+        for (unsigned i = 8; i < 16; ++i)
+            lease[i] = 0;
+    }
+    lease += ((sequence - 1U) & 1U) * 8U;
+    lease[0] = 0x244c5345;
     lease[1] = sequence;
     lease[2] = video->input.pa;
     lease[3] = pending + size;
@@ -852,7 +859,7 @@ submit_au:
     const int normal_black = retry_startup && sequence == 2 && lease[4] == 0x23424c4b;
     if (request->status || request->input_size != pending + size ||
         request->reserved34[1] != pending + size || request->reserved34[2] != (unsigned)keyframe ||
-        lease[0] != 0x234c5345 || lease[1] != sequence || lease[2] != video->input.pa ||
+        lease[0] != 0x244c5345 || lease[1] != sequence || lease[2] != video->input.pa ||
         lease[3] != pending + size || (!normal_black && lease[4] != 0x23444f4e) || lease[5] != sequence ||
         lease[6] != video->output.pa || lease[7] != pending + size) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);

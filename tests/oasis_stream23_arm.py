@@ -16,7 +16,7 @@ MARKER = 0x75
 class Machine(Replay):
     def OutputDebugStringW(self, ptr, *args):
         if self.text(ptr).strip() == 'VID23 startup fill.':
-            assert not any(self.cpu.mem_read(TRAILER, 32)) and self.decodes == 1
+            assert not any(self.cpu.mem_read(TRAILER, 64)) and self.decodes == 1
             assert not self.outputs
             # Retry must reassemble the AU from private bytes.
             self.cpu.mem_write(INPUT, bytes(len(self.packets[0])))
@@ -64,8 +64,10 @@ class Machine(Replay):
             frame = max(0, i - int(self.mode != 'nonblack'))
             data = self.packets[frame]
             assert self.cpu.mem_read(INPUT, len(data)) == data
-            assert unpack('<8I', self.cpu.mem_read(TRAILER, 32)) == (
-                0x234c5345, i+1, INPUT+4096, len(data), 0, 0, 0, 0)
+            token = TRAILER + (i % 2)*32
+            assert not any(self.cpu.mem_read(TRAILER + (1-i%2)*32, 32))
+            assert unpack('<8I', self.cpu.mem_read(token, 32)) == (
+                0x244c5345, i+1, INPUT+4096, len(data), 0, 0, 0, 0)
             self.put(req+4, 0)
             self.put(req+0x24, INPUT+4096)
             self.put(req+0x30, OUTPUT+4096)
@@ -74,27 +76,27 @@ class Machine(Replay):
             self.put(req+0x3c, int(is_idr))
             fill = self.mode == 'double-fill' or (i == 0 and self.mode != 'nonblack')
             self.cpu.mem_write(OUTPUT, b'\x80\x10'*384000 if fill else self.frames[frame])
-            self.cpu.mem_write(TRAILER+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT+4096, len(data)))
+            self.cpu.mem_write(token+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT+4096, len(data)))
             if i == self.reject:
                 if self.mode == 'redirect-csc':
                     self.put(req+0x78, 0x75720000)
                 elif self.mode == 'false-black':
-                    self.put(TRAILER+16, 0x23424c4b)
+                    self.put(token+16, 0x23424c4b)
                 elif self.mode in ('fault-first', 'bad-retry'):
-                    self.put(TRAILER+20, i)  # stale sequence
+                    self.put(token+20, i)  # stale sequence
                 elif self.mode == 'flag':
                     self.put(req+0x3c, 1)
                 elif self.mode == 'incomplete':
                     self.put(req+0x38, len(data)-1)
                 else:
-                    self.put(TRAILER+int(self.mode)*4, 0)
+                    self.put(token+int(self.mode)*4, 0)
         else:
-            assert cmd == CLEANUP and not any(self.cpu.mem_read(TRAILER, 32))
+            assert cmd == CLEANUP and not any(self.cpu.mem_read(TRAILER, 64))
         return 1
 
     def packed(self, ctx, geometry, ptr, *args):
         assert ptr == geometry+24
-        assert not any(self.cpu.mem_read(TRAILER, 32))
+        assert not any(self.cpu.mem_read(TRAILER, 64))
         self.cpu.mem_write(OUTPUT, bytes(768000))
         return super().packed(ctx, geometry, ptr, *args)
 
@@ -338,7 +340,7 @@ def verify(build):
             assert ('FF10: opened scalar' in q.events) == (mode == 'D')
         q.close(handle)
         if mode in ('fault-first', 'bad-retry', 'redirect-csc', 'false-black'):
-            assert any(q.cpu.mem_read(TRAILER, 32))
+            assert any(q.cpu.mem_read(TRAILER, 64))
             assert q.decodes == q.reject+1 and q.claim_open and q.device_open
         elif mode == 'double-fill':
             assert q.decodes == 2 and q.commands()[-3:] == [CLEANUP, FREE, FREE]
