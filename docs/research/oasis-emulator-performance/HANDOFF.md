@@ -1,6 +1,8 @@
 # OASIS 성능 연구 인계
 
-기준 `f0aef3a` 이후의 연구 범위와 수치는 [순정 시험](STOCK-BOOT.md), [화면 스냅샷 최적화](SNAPSHOT-OPTIMIZATION.md), [전체 연구](README.md), [외부 사례](SPEEDNAVI.md), `RAW_LOGS/`를 참조한다. 이 인계는 완료 선언이 아니다.
+기준 `f0aef3a` 이후의 연구 범위와 수치는 [순정 시험](STOCK-BOOT.md), [화면 스냅샷 최적화](SNAPSHOT-OPTIMIZATION.md), [전체 연구](README.md), [외부 사례](SPEEDNAVI.md), [CERF 대조](CERF-ENGINE.md), `RAW_LOGS/`를 참조한다. 이 인계는 완료 선언이 아니다.
+
+- 외부 CERF는 OMAP35x EVM과 ARMv7 JIT를 제공하는 관련 후보지만, 확인한 MUSB·IVA2는 스텁을 포함하고 Windows 실행 backend는 소스상 x86 조건이다. 64비트 OASIS Python과 직접 연결·성능은 검증되지 않았다. 비상업 사용 및 배포 조건이 있으므로 코드 통합 전 사용 조건을 검토해야 한다. 영상과의 연관성도 확인되지 않았다.
 
 - 연구용 화면 스냅샷 후보는 정지한 전체 버퍼를 매번 읽은 뒤 동일할 때만 immutable 복사본을 재사용한다. 지도 3+3회 중앙값 180.29→167.03초, 24장 동기 가상 DSP와 수정 DLL 후방 한 쌍의 입력·RGB·DSP cycle·IRQ·ACK·반납 일치를 확인했다. 메모리 차이·기준군의 525픽셀 상태 차이와 비동기·GUI·실폰 미검증을 포함해 [근거](SNAPSHOT-OPTIMIZATION.md)를 확인하라. 기본 경로는 바꾸지 않았고 선택형 `tools/oasis_fast_viewer.py`는 GUI 실사용 미검증이다.
 - 구 DLL `079ee764…`의 캐시 미사용 후방 시험은 첫 복귀 ACK에서 영상 평면 없이 검은 RGB여서 실패했다. DSP UYVY는 참조와 일치했다. retry 변경 DLL `8348ce6f…`의 기준·후보 한 쌍은 첫 복귀 VID2·RGB가 참조와 같고 둘 다 verified다. 구 실패를 성공 사례로 처리하지 말 것. 카메라 전체 화면 해시는 없다.

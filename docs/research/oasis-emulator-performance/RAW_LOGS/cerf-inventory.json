@@ -1,0 +1,18 @@
+{
+  "engine_commit": "73ad69cb18714793f8d64694f6c41da86b2bda36",
+  "core_commit": "fc640837a26ff15ea94b284eaa71dc5e77e86540",
+  "source_sha256": {
+    "engine_cmake": "61c4d50bf5232265f1e6be38e18294d184f04b1167ad572e13d4cdf453527908",
+    "omap_musb": "62c4a5a81b381367d5a7e27eb19c410131db0ef9578f03a83c7572266b66fd18",
+    "omap_prm_iva2": "f8e757f939df3b2d801f3cae351642d4308fa45470098a0d0d3f5e811596af8a"
+  },
+  "windows_msvc_x86_backend_condition": true,
+  "no_backend_source": true,
+  "omap_musb_csr_zero_branch": true,
+  "omap_iva_prcm_stub_header": true,
+  "c64x_c6x_iva2_mailbox_path_matches": [
+    "src/socs/omap3530/omap3530_cm_iva2.cpp",
+    "src/socs/omap3530/omap3530_prm_iva2.cpp"
+  ],
+  "scope": "static source inventory only; path matches do not prove implementation absence"
+}
