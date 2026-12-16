@@ -9,6 +9,9 @@ from PIL import Image
 
 # Include both the stock and modified checks. The signatures share two pixels.
 POINTS = ((40, 21), (12, 300), (500, 473), (721, 33), (45, 42), (61, 35), (596, 375))
+# Stock menu without the transient NAVI VOLUME popup. Pinned independently
+# in docs/testing/GD13MY_DEPLOYMENT_RECOVERY_AND_VID1.md (6424de7).
+CLEAN_STOCK='da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4'
 PINS = {'candidate': '59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb',
         'rollback': 'a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c'}
 
@@ -22,7 +25,8 @@ def signature(raw):
 
 def reference(profile, path):
     raw = path.read_bytes()
-    if sha256(raw).hexdigest() != PINS[profile]:
+    digest = sha256(raw).hexdigest()
+    if digest != PINS[profile] and not (profile == 'rollback' and digest == CLEAN_STOCK):
         raise ValueError('Wrong menu reference')
     return signature(raw)
 
@@ -36,5 +40,13 @@ if __name__ == '__main__':
     if frame.parent.name == 'cold-candidate':
         raise ValueError('Legacy observer overrides this directory')
     bench.STOCK_MENU_PIXELS = reference(profile, Path(path))
+    if profile=='rollback':
+        # Match all seven pixels of either stock reference, never a mixed
+        # subset. The parent still verifies the exact complete PNG afterward.
+        other=Path(path).parent.parent/('coldret' if Path(path).parent.name=='coldfour' else 'coldfour')/'oem.png'
+        alternate=reference(profile,other)
+        if alternate==bench.STOCK_MENU_PIXELS:
+            raise ValueError('Need both independent rollback references')
+        bench.EXTRA_STOCK_MENU_PIXELS=(alternate,)
     sys.argv = [observer, *args]
     runpy.run_path(observer, run_name='__main__')

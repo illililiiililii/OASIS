@@ -1,0 +1,347 @@
+[
+  {
+    "case": "side27-rejected-return",
+    "trace": {
+      "trace": "91adf33e473016adc513bd32ee6b70d6151c2683c5dd91009b42e53cda379485",
+      "journal": "f802c1485d350cee5ab7ba0b9705b2f3609ee76c934300399f11dd305b96fba0",
+      "commands": 4676,
+      "total_sectors": 79499,
+      "distinct": 77323,
+      "initial_diff": 0,
+      "mismatch_commands": 1989,
+      "first_equal": 1,
+      "peak_diff": 1,
+      "windows": 1989,
+      "first": [
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "middle": [
+        [
+          2412,
+          2412
+        ],
+        [
+          2414,
+          2414
+        ]
+      ],
+      "last": [
+        [
+          4671,
+          4671
+        ],
+        [
+          4673,
+          4673
+        ],
+        [
+          4675,
+          4675
+        ]
+      ]
+    },
+    "ownership": {
+      "boundaries": 4676,
+      "counts": {
+        "equal_broken": 2129,
+        "split_broken": 1434,
+        "equal_orphan": 556,
+        "split_orphan": 554,
+        "equal_accounted": 2,
+        "split_accounted": 1
+      },
+      "first": {
+        "equal_broken": 1,
+        "split_broken": 2,
+        "equal_orphan": 29,
+        "split_orphan": 30,
+        "equal_accounted": 4657,
+        "split_accounted": 4675
+      },
+      "peak_unowned_command": {
+        "equal_orphan": [
+          69809,
+          29
+        ],
+        "split_orphan": [
+          69687,
+          30
+        ]
+      },
+      "samples": {
+        "0": [
+          "equal_broken",
+          -2,
+          389300,
+          393213,
+          0,
+          0
+        ]
+      }
+    },
+    "restored": {
+      "stage": "initial",
+      "members": 119,
+      "owned": 322419,
+      "differing": 0,
+      "resources": {
+        "/application/av/rbmedia_lit.gcf": {
+          "clusters": 152767,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 14812,
+          "last": 167578,
+          "transitions": []
+        },
+        "/application/bt/dhabiggui_lit.gcf": {
+          "clusters": 37934,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 338541,
+          "last": 376474,
+          "transitions": []
+        },
+        "/application/navi/gddnavi.exe": {
+          "clusters": 8918,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 379764,
+          "last": 388681,
+          "transitions": []
+        },
+        "/application/navi/nfdnavigui_lit.gcf": {
+          "clusters": 94610,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 221831,
+          "last": 316440,
+          "transitions": []
+        },
+        "/application/navi/resource.rsc": {
+          "clusters": 2339,
+          "breaks": 2,
+          "contiguous": false,
+          "first": 391467,
+          "last": 593,
+          "transitions": [
+            3,
+            5
+          ]
+        },
+        "/application/asr/mediazen/bin/vhresdll.dll": {
+          "clusters": 2432,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 331407,
+          "last": 333838,
+          "transitions": []
+        },
+        "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+          "clusters": 4083,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 325054,
+          "last": 329136,
+          "transitions": []
+        }
+      },
+      "volume_sha256": "2fd1a6dffd114552b58bb2175a81b5188e892a4d1584afb630f35d0abd5f7d72"
+    },
+    "boot_journal": "7f3eaf0884400ca8aa2c7cde45bec115a82907e4ed11cfbda90766739972628e",
+    "stop": "guest_idle",
+    "menu": {
+      "consent_tap": 7259647,
+      "menu": 7279048,
+      "menu_retry": 16905872,
+      "menu_event": 17028828
+    },
+    "screen": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4",
+    "usb": null,
+    "independent": false,
+    "deletion_warnings": 4
+  },
+  {
+    "case": "side27-after-fault-return",
+    "trace": {
+      "trace": "8b61d34c8a4f930be43215e52a2238f4a1f4ad51b40ee4d647d91ad98c3629b7",
+      "journal": "2fe30e6e69db141e27ae53fc11f5298210d507ce9a38846ecff32b0fa16d781d",
+      "commands": 4655,
+      "total_sectors": 79478,
+      "distinct": 77323,
+      "initial_diff": 0,
+      "mismatch_commands": 1980,
+      "first_equal": 1,
+      "peak_diff": 1,
+      "windows": 1980,
+      "first": [
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          9,
+          9
+        ]
+      ],
+      "middle": [
+        [
+          2401,
+          2401
+        ],
+        [
+          2403,
+          2403
+        ]
+      ],
+      "last": [
+        [
+          4650,
+          4650
+        ],
+        [
+          4652,
+          4652
+        ],
+        [
+          4654,
+          4654
+        ]
+      ]
+    },
+    "ownership": {
+      "boundaries": 4655,
+      "counts": {
+        "equal_broken": 2117,
+        "split_broken": 1425,
+        "equal_orphan": 556,
+        "split_orphan": 554,
+        "equal_accounted": 2,
+        "split_accounted": 1
+      },
+      "first": {
+        "equal_broken": 1,
+        "split_broken": 2,
+        "equal_orphan": 8,
+        "split_orphan": 9,
+        "equal_accounted": 4636,
+        "split_accounted": 4654
+      },
+      "peak_unowned_command": {
+        "equal_orphan": [
+          69809,
+          8
+        ],
+        "split_orphan": [
+          69687,
+          9
+        ]
+      },
+      "samples": {
+        "0": [
+          "equal_broken",
+          -2,
+          389300,
+          392246,
+          0,
+          0
+        ]
+      }
+    },
+    "restored": {
+      "stage": "initial",
+      "members": 119,
+      "owned": 322419,
+      "differing": 0,
+      "resources": {
+        "/application/av/rbmedia_lit.gcf": {
+          "clusters": 152767,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 14812,
+          "last": 167578,
+          "transitions": []
+        },
+        "/application/bt/dhabiggui_lit.gcf": {
+          "clusters": 37934,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 338541,
+          "last": 376474,
+          "transitions": []
+        },
+        "/application/navi/gddnavi.exe": {
+          "clusters": 8918,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 379764,
+          "last": 388681,
+          "transitions": []
+        },
+        "/application/navi/nfdnavigui_lit.gcf": {
+          "clusters": 94610,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 221831,
+          "last": 316440,
+          "transitions": []
+        },
+        "/application/navi/resource.rsc": {
+          "clusters": 2339,
+          "breaks": 2,
+          "contiguous": false,
+          "first": 391467,
+          "last": 593,
+          "transitions": [
+            3,
+            5
+          ]
+        },
+        "/application/asr/mediazen/bin/vhresdll.dll": {
+          "clusters": 2432,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 331407,
+          "last": 333838,
+          "transitions": []
+        },
+        "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+          "clusters": 4083,
+          "breaks": 0,
+          "contiguous": true,
+          "first": 325054,
+          "last": 329136,
+          "transitions": []
+        }
+      },
+      "volume_sha256": "62f030eb8b1f978f29aaafccca0b322ba2cee675d46b68542349ffb2bb0e52dd"
+    },
+    "boot_journal": "d54175068f19fe05a423b50f9a62c8264a0b7b7e4d03e2475dbcf2b2fc657df4",
+    "stop": "guest_stopped",
+    "menu": {
+      "consent_tap": 7279317,
+      "menu": 7299766,
+      "menu_retry": 16890937,
+      "menu_event": 17002621,
+      "menu_rendered": 17248544
+    },
+    "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+    "usb": null,
+    "independent": false,
+    "deletion_warnings": 4
+  }
+]

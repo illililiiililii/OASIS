@@ -1,0 +1,8 @@
+{
+  "stop": "guest_idle",
+  "menu": {},
+  "lcd": "4b87232dcf8ec833954f327d20481d045acfa951caf54d24a436637e22c8e6cd",
+  "journal": "f7c8220303d3c616fe3ca2655d245b4b2fde42d93238ad8c257f6c66c440a9fb",
+  "source": "0a1b764ac9f883033de3e9e86168f012e6580d8efb673d0c424b7f8e573cbabf",
+  "installation_approved": false
+}

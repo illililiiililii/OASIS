@@ -30,6 +30,7 @@ from view_gd13my import (AppPartitionOverlay, DISK_START_LBA, IgnoreViewerMessag
 
 API = ('CreateFileW', 'ReadFile', 'CloseHandle', 'Sleep', 'CreateProcessW', 'WaitForSingleObject',
        'OutputDebugStringW', 'ExitThread')
+EXTRA_STOCK_MENU_PIXELS = ()
 STOCK_MENU_PIXELS = ((40, 21, b'\xde\xdf\xe7'), (45, 42, b'\xde\xdf\xe7'),
                      (61, 35, b'\x08\x08\x29'), (596, 375, b'\xc6\xc3\xce'))
 
@@ -122,7 +123,8 @@ class OemMediaRun(WindowedRun):
         if 'menu' in marks and NAVIGATION_MENU_ACK in serial:
             if b'CShotMngr::CreateShot(24)' in serial:
                 marks.setdefault('menu_event', ticks)
-                if self.display.scanout_matches(800, 480, STOCK_MENU_PIXELS):
+                if any(self.display.scanout_matches(800, 480, ref)
+                       for ref in (STOCK_MENU_PIXELS, *EXTRA_STOCK_MENU_PIXELS)):
                     marks['menu_rendered'] = ticks
                     self.closing.set()
             elif 'menu_retry' not in marks and monotonic() - self.menu_at >= 8:

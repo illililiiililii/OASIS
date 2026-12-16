@@ -18,7 +18,7 @@ def count(data, k):
                if 2<=128*k+i<=512001)
 
 
-def examine(data, folder, samples):
+def examine(data, folder, samples, *, initial="equal_accounted"):
     assert fat32_inventory(data,2048)['data_clusters']==512000
     dll=ct.CDLL(str(OUT/'walk.dll'))
     uint=ct.c_uint32
@@ -63,7 +63,7 @@ def examine(data, folder, samples):
                 independent=allocation_stats(data,512000)
                 assert independent['owned']==owned and independent['unowned']==used-owned
         return key
-    assert check(0)=='equal_accounted'
+    assert check(0)==initial
     with (folder/'oem.mmc').open('rb') as stream:
         for n,lba,raw in records(stream):
             pos=lba-DISK_START_LBA-2048
