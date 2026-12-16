@@ -287,7 +287,11 @@ class Reverse:
                 return
             if number not in self.numbers:
                 self.numbers.add(number)
-                self.record('camera-visible', number=number)
+                if m.config.snapshot_audit or m.config.snapshot_reuse:
+                    frame = snapshot(m, [])
+                    self.record('camera-visible', number=number, rgb=frame['rgb'])
+                else:
+                    self.record('camera-visible', number=number)
             if len(self.numbers) >= 2 and now >= self.hold:
                 self.clear()
                 self.state = 'return'
@@ -364,6 +368,10 @@ class Run(DspMixin, v.NativeIntegrationRun):
 
     def run_window(self, seconds):
         args = self.config
+        reader = None
+        if args.snapshot_audit or args.snapshot_reuse:
+            from oasis_perf_snapshot import install_snapshot_reader
+            reader = install_snapshot_reader(self, audit=args.snapshot_audit)
         self.finish_tick = self.detached_at = None
         self.expect_manual_return = args.repeat > 1
         self.menu_offset = self.next_launch = None
@@ -425,6 +433,10 @@ class Run(DspMixin, v.NativeIntegrationRun):
                         irq26=self.irq_counts.get(26, 0), acknowledged=self.acknowledged,
                         received=self.received, usb_sha256=digest(args.ce_build/'i30usb.dll'),
                         engine_sha256=digest(args.lib), verified=False)
+            if reader:
+                info['snapshot_audit'] = dict(full_compare=reader.audit, hits=reader.hits, misses=reader.misses,
+                    changes=reader.changes, fallbacks=reader.fallbacks, compared=reader.compared,
+                    sizes=dict(reader.size_counts))
             info['retired'] = self.options.surface.retired
             info['uart_acks'] = uart.count(b'VID23 ACK')
             if len(observations) >= 2:
@@ -502,6 +514,15 @@ class Run(DspMixin, v.NativeIntegrationRun):
                 validate(args, info, uart, field)
             else:
                 validate_sessions(args, info, uart)
+            if reader and (not reader.hits or reader.fallbacks):
+                raise ValueError("snapshot reader inactive or outside cache limits")
+            if reader and args.reverse_at:
+                samples = [r for r in info['reverse']['events'] if r['event']=='camera-visible']
+                if (not reader.changes
+                        or (reader.audit and reader.compared < len(samples)*2 + args.count)
+                        or len({r['rgb'] for r in samples if r['rgb']}) != len(samples)
+                        or any(r['rgb'] in {a['rgb'] for a in observations} for r in samples)):
+                    raise ValueError('incomplete snapshot or camera audit')
             info['verified'] = True
         finally:
             report.write_text(json.dumps(info, indent=2), encoding='utf8')
@@ -548,11 +569,18 @@ def main():
     p.add_argument('--check', action='store_true', help='audit inputs without running CE')
     p.add_argument('--reverse-at', type=int, default=0,
                    help='queue virtual reverse at first QDMA of AU N, then verify camera and restoration')
+    snapshots = p.add_mutually_exclusive_group()
+    snapshots.add_argument('--snapshot-reuse', action='store_true',
+                           help='reuse byte-identical LCD reads for one virtual DSP reverse trial')
+    snapshots.add_argument('--snapshot-audit', action='store_true',
+                   help='PC reverse trial only: compare every cached capture against uncached RGB')
     p.add_argument('--independent-dsp', action='store_true',
                    help='PC only: nonblocking .803 using a private DSP arena')
     p.add_argument('--repeat', type=int, default=1,
                    help='number of full virtual AA sessions in one boot, each ending with detach')
     args = p.parse_args()
+    if (args.snapshot_audit or args.snapshot_reuse) and not (args.independent_dsp and args.reverse_at):
+        p.error('snapshot options require independent DSP and reverse')
     if args.independent_dsp and args.decoder != 'dsp':
         p.error('independent DSP requires the DSP decoder')
     if args.repeat < 1 or args.repeat > 1 and (args.reverse_at or args.drop_fence):
