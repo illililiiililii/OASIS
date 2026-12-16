@@ -1,0 +1,16 @@
+{"host_verified_files": 57, "bytes": 2678807408}
+{"reduced_arm_bytes": 424979}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "clean", "status": 0, "sizes": 114, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "app.spd.000", "status": 6, "sizes": 3, "bytes": 75788, "rewind_count": 3}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "gd13my/model.bin", "status": 6, "sizes": 10, "bytes": 421975, "rewind_count": 10}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "common/map.spd.001", "status": 6, "sizes": 57, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "late-size", "status": 6, "sizes": 58, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "seek", "status": 6, "sizes": 2, "bytes": 59, "rewind_count": 2}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": false, "fault": "short", "status": 6, "sizes": 2, "bytes": 10251, "rewind_count": 2}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "clean", "status": 10, "sizes": 114, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "app.spd.000", "status": 6, "sizes": 3, "bytes": 75788, "rewind_count": 3}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "gd13my/model.bin", "status": 6, "sizes": 10, "bytes": 421975, "rewind_count": 10}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "common/map.spd.001", "status": 6, "sizes": 57, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "late-size", "status": 6, "sizes": 58, "bytes": 424979, "rewind_count": 57}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "seek", "status": 6, "sizes": 2, "bytes": 59, "rewind_count": 2}
+{"strict": true, "block": "7cddfac9becc8390612b878d9095ec876e734cc4d40497e2d91205fcecf370a3", "manual": true, "fault": "short", "status": 6, "sizes": 2, "bytes": 10251, "rewind_count": 2}

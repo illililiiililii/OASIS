@@ -8,6 +8,9 @@
 #include <windows.h>
 #include <stdio.h>
 static int fault, header_reads;
+#ifdef OASIS_REHASH_ALL
+static int final_pass;
+#endif
 #else
 #include "ce_minimal.h"
 typedef CE_HANDLE HANDLE;
@@ -139,6 +142,11 @@ static int scan_file(Scan *s, unsigned i)
 #endif
         if (!exact(source, s->input, n)) return 0;
 #ifdef HOST_TEST
+#ifdef OASIS_REHASH_ALL
+        /* Test-only equal-length corruption in memory, no changes on disk. */
+        if (final_pass && fault == 29 && i == COUNT(files)-1 && pos+n == f->size)
+            s->input[n-1] ^= 1;
+#endif
         if (fault == 8 && i == 1 && ++header_reads == 2) s->input[0] ^= 1;
         if ((fault == 1 && i == 1) || (fault == 2 && i == 2)) s->input[0] ^= 1;
 #endif
@@ -291,6 +299,9 @@ static int verify(Scan *s, const WCHAR *root, const WCHAR *model)
     }
     memset(s->seen, 0, sizeof(s->seen));
     if (!inventory(s, root, L"")) return 6;
+#if defined(HOST_TEST) && defined(OASIS_REHASH_ALL)
+    final_pass = 1;
+#endif
     /* Enumeration alone cannot detect a changed length on an open handle.
        Recheck critical control bytes before reporting a snapshot, not a lease. */
     for (i = 0; i < COUNT(files); ++i) {
@@ -300,12 +311,25 @@ static int verify(Scan *s, const WCHAR *root, const WCHAR *model)
         if (fault == 7 && i == 2) ++size;
 #endif
         if (!s->seen[i] || hi || size != files[i].size) return 6;
+#ifndef OASIS_REHASH_ALL
         /* Model, APP header and installer. scan_file and archive each hash the payload. */
-        if (i == 0 || i == 1 || i == 3) {
+        if (i == 0 || i == 1 || i == 3)
+#endif
+        {
             if (SetFilePointer(s->handles[i], 0, NULL, 0)) return 6;
             if (!scan_file(s, i)) return 6;
         }
     }
+#ifdef OASIS_REHASH_ALL
+    /* A full pass takes time. Reject namespace or size drift during the pass.
+       No assertion of immutability beyond these observations. */
+    memset(s->seen, 0, sizeof(s->seen));
+    if (!inventory(s, root, L"")) return 6;
+    for (i = 0; i < COUNT(files); ++i) {
+        DWORD hi = 0;
+        if (!s->seen[i] || GetFileSize(s->handles[i], &hi) != files[i].size || hi) return 6;
+    }
+#endif
 #ifdef GD13MY_MANUAL_INVENTORY
     return 10; /* Data matched. Unit identity unknown. Installation remains on hold. */
 #else
