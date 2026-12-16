@@ -12,7 +12,7 @@ from hashlib import sha256
 
 
 @contextmanager
-def attached(seed):
+def attached(seed, *, checkpoint=None):
     path,pin=seed
     assert file_hash(path)==pin
     original=ReadOnlyHsMmc.write_data
@@ -22,7 +22,7 @@ def attached(seed):
         card.initial_sectors.update(read_update_journal(path,disk_partition_ranges(image.read(512))))
         card.state=4
         try:
-            capture(output)
+            capture(output, checkpoint=checkpoint)
             yield card,output
         finally:
             ReadOnlyHsMmc.write_data=original

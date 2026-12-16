@@ -7,7 +7,7 @@ from struct import Struct
 HEADER = Struct('<III')
 
 
-def capture(stream):
+def capture(stream, *, checkpoint=None):
     from gd13my_mmio import ReadOnlyHsMmc
     original = ReadOnlyHsMmc.write_data
     from oasis29_interlock import Interlock
@@ -33,6 +33,10 @@ def capture(stream):
         # Inspect that final span too, before invoking the controller.
         payload[card.position:end] = data
         guard.prepare(card, lba, payload)
+        if checkpoint is not None:
+            # Optional offline experiment. Never grant write authority here.
+            from oasis29_interlock import START
+            checkpoint.confirm(lba - START, bytes(payload))
         original(card, data)
         if card.write_lba is not None:
             raise ValueError('Missing completion')
