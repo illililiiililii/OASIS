@@ -107,6 +107,8 @@ def main():
     parser.add_argument('--gcc', type=Path)
     parser.add_argument('--rom', type=Path)
     parser.add_argument('--host', action='store_true', help='Use cl in a desktop VS developer prompt')
+    parser.add_argument('--rehash-all', action='store_true',
+                        help='OASIS experiment: rescan every pinned handle before final inventory')
     parser.add_argument('--manual-inventory', action='store_true',
                         help='Separate PC experiment, nested data only, always exits HOLD')
     args = parser.parse_args()
@@ -123,6 +125,8 @@ def main():
         tmp = Path(temp)
         (tmp / 'trusted.h').write_text(constants(args.manifest, args.tree), encoding='ascii')
         flags = ['-DZ_SOLO', '-DNO_GZIP', *['-I' + str(p) for p in (tmp, ce, z, b / 'inc', b / 'src')]]
+        if args.rehash_all:
+            flags.append('-DOASIS_REHASH_ALL')
         if args.manual_inventory:
             flags.append('-DGD13MY_MANUAL_INVENTORY')
         if args.host:

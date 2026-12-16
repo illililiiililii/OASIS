@@ -21,7 +21,7 @@ from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_AR
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from build_ce_recovery_reader import constants, PIN
+from build_ce_recovery_reader import array, constants, PIN
 
 API = ('GetFileSize', 'SetFilePointer', 'ReadFile', 'FindFirstFileW', 'FindNextFileW', 'FindClose', 'GetLastError')
 STACK, SCAN, RETURN = 0x10000000, 0x20000000, 0x30000000
@@ -45,6 +45,25 @@ def fixture(manifest, tree):
     assert len(order) == len(files) == 57 and set(order) == set(files)
     assert order[:4] == ['model.bin', 'app.hdr', 'app.spd.000', 'install.exe']
     return trusted, order, files
+
+
+def compact(trusted, order, tree):
+    """ARM-only reduced data. Keep real paths, header and installer. Never a PE."""
+    from zlib import crc32
+    specs = {}
+    prefix = trusted.split('static const File files[] = {')[0]
+    lines = [prefix, 'static const File files[] = {']
+    for i, key in enumerate(order):
+        limit = 65537 if i == 2 else (346112 if i in (1, 3) else 64)
+        with (tree / key).open('rb') as src:
+            data = src.read(limit)
+
+        specs[key] = {'bytes': len(data)}
+        path = json.dumps(str(PureWindowsPath(key)))
+        check = crc32(data)
+        lines.append(f'{{L{path},{len(data)},{array(sha256(data).digest())},'
+                     f'1,{check}U,1,{{{check}U}}}},')
+    return chr(10).join(lines + ['};']), specs
 
 
 def compile_test(tmp, args, trusted, manual):
@@ -71,6 +90,7 @@ def compile_test(tmp, args, trusted, manual):
     subprocess.run([args.gcc.resolve(), '-march=armv4t', '-marm', '-O2', '-ffreestanding',
                     '-fshort-wchar', '-ffunction-sections', '-fdata-sections', '-nostdlib',
                     '-static', '-Wl,--gc-sections,-e,exercise,-Ttext=0x10000', '-DZ_SOLO', '-DNO_GZIP',
+                    *(['-DOASIS_REHASH_ALL'] if args.rehash_all else []),
                     *(['-DGD13MY_MANUAL_INVENTORY'] if manual else []),
                     *['-I' + str(p) for p in (tmp, ce, args.zlib.resolve(), b / 'inc', b / 'src')],
                     *sources, '-lc', '-lgcc', '-o', exe], check=True, cwd=tmp)
@@ -82,7 +102,7 @@ def compile_test(tmp, args, trusted, manual):
         return elf.header['e_entry'], code, api, sha256(final.encode()).hexdigest()
 
 
-def run(image, order, specs, tree, fault, manual):
+def run(image, order, specs, tree, fault, manual, strict=False):
     entry, sections, api, _ = image
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_A8)
@@ -139,11 +159,12 @@ def run(image, order, specs, tree, fault, manual):
             sizes.append(key)
             high = fault == 'high-last' and key == order[-1]
             low = fault == 'size-payload' and key == order[2]
+            low |= fault == 'late-size' and len(sizes) == 58
             injected |= high or low
             put(b, int(high))
             return specs[key]['bytes'] + int(low)
         if name == 'SetFilePointer':
-            assert (b, c, d) == (0, 0, 0) and key in (order[0], order[1], order[3])
+            assert (b, c, d) == (0, 0, 0) and (strict or key in (order[0], order[1], order[3]))
             rewinds.append(key)
             if fault == 'seek' and key == order[1]:
                 injected = True
@@ -153,6 +174,7 @@ def run(image, order, specs, tree, fault, manual):
         assert name == 'ReadFile' and key in positions
         with (tree / key).open('rb') as stream:
             stream.seek(positions[key])
+            assert positions[key] + c <= specs[key]['bytes']
             data = stream.read(c)
         assert len(data) == c
         positions[key] += c
@@ -177,7 +199,8 @@ def run(image, order, specs, tree, fault, manual):
     assert cpu.reg_read(UC_ARM_REG_PC) == RETURN and not searches
     assert injected == bool(fault) and status == (6 if fault else (10 if manual else 0)), (fault, status)
     if not fault:
-        assert sizes == order and rewinds == [order[0], order[1], order[3]]
+        assert sizes == (order * 2 if strict else order)
+        assert rewinds == (order if strict else [order[0], order[1], order[3]])
         assert positions == {k: specs[k]['bytes'] for k in rewinds}
     return dict(fault=fault or 'clean', status=status, sizes=len(sizes), rewind=rewinds, bytes=sum(positions.values()))
 
@@ -186,15 +209,24 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ('manifest', 'tree', 'gcc', 'bearssl', 'zlib'):
         parser.add_argument('--' + arg, required=True, type=Path)
+    parser.add_argument('--rehash-all', action='store_true', help='Reduced ARM fixture only')
     args = parser.parse_args()
     if not __debug__:
         parser.error('Assertions required')
     trusted, order, files = fixture(args.manifest, args.tree)
     print(json.dumps(dict(host_verified_files=len(files), bytes=sum(row['bytes'] for row in files.values()))), flush=True)
+    if args.rehash_all:
+        trusted, files = compact(trusted, order, args.tree)
+        print(json.dumps(dict(reduced_arm_bytes=sum(row['bytes'] for row in files.values()))))
     with TemporaryDirectory() as directory:
         for manual in (False, True):
             image = compile_test(Path(directory), args, trusted, manual)
-            for fault in ('', 'missing', 'duplicate', 'high-last', 'size-payload', 'seek', 'short',
-                          'model.bin', 'app.hdr', 'install.exe'):
-                result = run(image, order, files, args.tree, fault, manual)
-                print(json.dumps(dict(block=image[-1], manual=manual, **result)), flush=True)
+            faults = ('', 'missing', 'duplicate', 'high-last', 'size-payload', 'seek', 'short',
+                      'model.bin', 'app.hdr', 'install.exe')
+            if args.rehash_all:
+                faults = ('', order[2], order[9], order[-1], 'late-size', 'seek', 'short')
+            for fault in faults:
+                result = run(image, order, files, args.tree, fault, manual, args.rehash_all)
+                if args.rehash_all:
+                    result['rewind_count'] = len(result.pop('rewind'))
+                print(json.dumps(dict(strict=args.rehash_all, block=image[-1], manual=manual, **result)), flush=True)
