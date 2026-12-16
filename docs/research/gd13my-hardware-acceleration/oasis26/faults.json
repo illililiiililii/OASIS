@@ -1,0 +1,8 @@
+{
+  "volume": "fb4e3bcde613a96405b50e54957ada079356426373826eac19e4d6ddcce84468",
+  "rejected": {
+    "prepared_only": "Incomplete APP or marker still present",
+    "single_fat": "FAT disagreement",
+    "corrupt_usb_dll": "APP content mismatch /application/navi/i30usb.dll"
+  }
+}
