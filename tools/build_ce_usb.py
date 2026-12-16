@@ -371,7 +371,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     api = (*api, *FIELD_DIAG_API)
                 if neon_bgra_opt_in:
                     api = (*api, 'IsProcessorFeaturePresent')
-                if dsp_video:
+                if dsp_video and not device_build:
                     api = (*api, 'DeviceIoControl', 'SetLastError')
                 if night_sensor:
                     api = (*api, 'GetLocalTime')
@@ -461,7 +461,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         if ddraw_recheck:
                             units.append('-DI30_DDRAW_RECHECK_TRIAL')
                     if dsp_video:
-                        units.extend(('-DI30_CE_DSP_VIDEO', source / 'experiments/ce_dsp_video.c'))
+                        adapter = 'ce_dsp_blocked.c' if device_build else 'experiments/ce_dsp_video.c'
+                        units.extend(('-DI30_CE_DSP_VIDEO', source / adapter))
                     if neon_bgra or neon_bgra_opt_in:
                         units.extend(('-DI30_VIDEO_NEON_BGRA',
                                       compile_neon(source / 'ce_aa_bgra_neon.c', 'bgra-neon.o')))
@@ -544,7 +545,17 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['aoa_version'] = aoa_version
             if video:
                 if dsp_video:
-                    report[target]['video_decoder'] = 'experimental-vid1-with-h264bsd-fallback'
+                    if device_build:
+                        # Check the actual linked import list and PC-only strings as well.
+                        imports = {row['name'] for row in report[target]['imports']}
+                        if (imports.intersection({'DeviceIoControl', 'SetLastError'}) or
+                                any(word.encode('utf-16le') in image for word in
+                                    ('VID1:', 'VID23.PC', 'VID23 ACK', 'i30.GD13MY.VID1.Experimental'))):
+                            raise ValueError('device image contains experimental VID1 access')
+                        report[target]['video_decoder'] = 'h264bsd'
+                        report[target]['vid1_policy'] = 'blocked-no-physical-fence'
+                    else:
+                        report[target]['video_decoder'] = 'experimental-vid1-with-h264bsd-fallback'
                 report[target]['video_format'] = video_format
                 report[target]['night_sensor'] = bool(night_sensor)
                 report[target]['audio_playback'] = bool(audio_playback)

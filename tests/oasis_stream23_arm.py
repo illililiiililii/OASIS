@@ -76,7 +76,11 @@ class Machine(Replay):
             self.cpu.mem_write(OUTPUT, b'\x80\x10'*384000 if fill else self.frames[frame])
             self.cpu.mem_write(TRAILER+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT+4096, len(data)))
             if i == self.reject:
-                if self.mode in ('fault-first', 'bad-retry'):
+                if self.mode == 'redirect-csc':
+                    self.put(req+0x78, 0x75720000)
+                elif self.mode == 'false-black':
+                    self.put(TRAILER+16, 0x23424c4b)
+                elif self.mode in ('fault-first', 'bad-retry'):
                     self.put(TRAILER+20, i)  # stale sequence
                 elif self.mode == 'flag':
                     self.put(req+0x3c, 1)
@@ -228,6 +232,69 @@ def long_gop(build):
         gc.collect()
 
 
+def recovery(build):
+    """Cold recovery must start on a complete IDR, even with the LCD hidden."""
+    from ce_level16 import seed, step
+    from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1
+    fresh = list(packets(30, 27, 2))
+    pps = fresh[0].index(b'\0\0\0\1\x68')
+    body = fresh[0].index(b'\0\0\1', pps+5)
+    codec = decoder()
+    refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in fresh]
+    for mode in ('gap-new', 'gap-split', 'gap-no-pps', 'gap-damaged', 'long-hidden'):
+        q = Machine(build, '5' if mode == 'long-hidden' else mode)
+        q.gop, q.reject = 36, 34 if mode == 'long-hidden' else -1
+        q.packets = [b''.join(seed())] + [step(i) for i in range(1,34)]
+        q.frames = [bytes([12, 42])*384000]*34
+        q.mount()
+        software = []
+        def capture(cpu, pc, size, user):
+            q.capture_planes(cpu, pc, size, user)
+            ptr, count = cpu.reg_read(UC_ARM_REG_R0), cpu.reg_read(UC_ARM_REG_R1)
+            assert 0 < count <= 524288
+            software.append(bytes(cpu.mem_read(ptr, count)))
+        pc = q.table10['decoder_step']
+        q.cpu.hook_add(UC_HOOK_CODE, capture, begin=pc, end=pc)
+        h = q.open_decoder()
+        if mode == 'long-hidden':
+            for au in q.packets[:33]:
+                assert q.send(h, au) == 1
+                assert q.outputs.pop() == q.frames[0]
+            assert q.send(h, q.packets[33]) == 0 and q.decodes == 35
+            assert q.send(h, step(34)) == 0 and not software
+            target, q.target = q.target, 0
+            assert q.send(h, fresh[0]) == 0 and not q.outputs
+            q.target = target
+            assert q.play(h, fresh[1:]) == refs[1:]
+            assert software == fresh and q.decodes == 35
+        else:
+            assert q.play(h, q.packets[:1]) == q.frames[:1]
+            assert q.send(h, step(2)) == 0 and q.decodes == 2
+            if mode == 'gap-new':
+                assert q.play(h, fresh) == refs and software == fresh
+            else:
+                assert q.send(h, fresh[0][:pps]) == 0
+                assert q.commands()[-3:] == [CLEANUP, FREE, FREE]
+                if mode == 'gap-split':
+                    assert q.send(h, fresh[0][pps:body]) == 0
+                    assert not software and q.outputs == q.frames[:1]
+                    assert q.play(h, [fresh[0][body:], fresh[1]]) == refs
+                    assert len(software) == 2
+                else:
+                    if mode == 'gap-damaged':
+                        assert q.send(h, b'\0\0\0\1\x68') == 0xffffffff
+                    assert q.send(h, fresh[0][body:]) == 0xffffffff
+                    assert not software and q.outputs == q.frames[:1]
+            assert q.decodes == 2
+        q.close(h)
+        assert q.claim_open == q.device_open == (mode == 'long-hidden')
+        assert q.run(q.entry, (BASE, 0, 0)) == 1
+        assert not q.allocations and not q.loaded
+        print(mode, q.decodes, len(software), flush=True)
+        del q
+        gc.collect()
+
+
 def verify(build):
     abi = json.loads((build/'abi.json').read_bytes())['i30usb.dll']
     assert abi['vid1_stream23'] and not abi.get('device_build')
@@ -237,14 +304,15 @@ def verify(build):
     refs = [planar_bytes(codec.decode(av.Packet(x))[0]) for x in p]
     surfaces = [bytes([i+1, 42])*384000 for i in range(len(p))]
     cases = [('D', 0), ('S', 0), ('absent', 0), ('extra', 0), ('other-owner', 0), ('dmb-busy', 0), ('no-device', 0), ('split', 8), ('nonblack', 8),
-             ('fault-first', 0), ('bad-retry', 0), ('double-fill', 0), ('real-black', 8),
+             ('fault-first', 0), ('bad-retry', 0), ('redirect-csc', 0), ('false-black', 0),
+             ('double-fill', 0), ('real-black', 8),
              ('flag', 1), ('incomplete', 1)] + [(str(i), 7 if i == 5 else 1) for i in range(8)]
     for mode, end in cases:
         q = Machine(build, mode)
         q.claim_open = mode == 'other-owner'
         q.device_open = mode == 'dmb-busy'
         q.gop, q.reject, q.packets = gop, end+1, p
-        if mode == 'fault-first':
+        if mode in ('fault-first', 'redirect-csc'):
             q.reject = 0
         if mode in ('nonblack', 'double-fill', 'real-black'):
             q.reject = -1
@@ -269,7 +337,8 @@ def verify(build):
         if mode in ('D', 'S'):
             assert ('FF10: opened scalar' in q.events) == (mode == 'D')
         q.close(handle)
-        if mode in ('fault-first', 'bad-retry'):
+        if mode in ('fault-first', 'bad-retry', 'redirect-csc', 'false-black'):
+            assert any(q.cpu.mem_read(TRAILER, 32))
             assert q.decodes == q.reject+1 and q.claim_open and q.device_open
         elif mode == 'double-fill':
             assert q.decodes == 2 and q.commands()[-3:] == [CLEANUP, FREE, FREE]
@@ -295,6 +364,7 @@ def verify(build):
     transitions(build)
     continuity(build)
     long_gop(build)
+    recovery(build)
 
 
 if __name__ == '__main__':

@@ -1,3 +1,7 @@
+#ifdef I30_DEVICE_BUILD
+#error VID1 experimental code is PC-only. Use the device software adapter.
+#endif
+
 #include "ce_dsp_video.h"
 #include "../ce_minimal.h"
 #include "../ce_aa_field_diag.h"
@@ -170,6 +174,12 @@ static int release_memory(I30DspVideo *video, VidMemory *memory)
 static int valid_surface(const I30DspVideo *video)
 {
     const VidRequest *r = &video->request;
+#ifdef I30_VID1_STREAM23
+    /* The next submit reuses the in-place request, including the first IDR
+     * retry. A driver response must not change the unadjusted CSC fields. */
+    if (r->csc[0] || r->csc[1] || r->csc[2])
+        return 0;
+#endif
     return r->codec == CODEC_H264 && !r->other_slot &&
            r->width == video->geometry.coded_w && r->height == video->geometry.coded_h &&
            r->surface_width == r->width && r->surface_height == r->height &&
@@ -329,6 +339,7 @@ static int read_sps(I30DspVideo *video)
     const unsigned w = seq.picWidthInMbs * 16U, h = seq.picHeightInMbs * 16U;
     video->geometry = (I30VideoGeometry){w, h, 0, 0, w, h};
     video->sps_id = seq.seqParameterSetId;
+    video->frame_num_bits = 0;
     for (unsigned n = seq.maxFrameNum; n > 1U; n >>= 1U)
         ++video->frame_num_bits;
     return 1;
@@ -417,6 +428,19 @@ static int inspect_packet(I30DspVideo *video, const uint8_t *data, unsigned size
             return 0;
         const unsigned type = data[offset + 3U] & 31U;
         const unsigned next = find_start(data, size, offset + 3U);
+#ifdef I30_VID1_STREAM23
+        /* Replacement sets are only legal after leaving VID1. Never let a
+         * cached PPS silently bind to an updated SPS, even with the same ID. */
+        if (video->software_only && video->no_replay && (type == SPS || type == PPS)) {
+            if (previous.nal_type || (*kinds & (1U << type)))
+                return 0;
+            if (type == SPS && video->sps_size &&
+                !record_parameter(video->sps, &video->sps_size, data + offset, next - offset))
+                video->sps_size = video->pps_size = 0;
+            if (type == PPS)
+                video->pps_size = 0;
+        }
+#endif
         *kinds |= 1U << type;
         if (type == SPS) {
             const int cached = video->sps_size != 0;
@@ -478,19 +502,31 @@ static int resume_software(I30DspVideo *video, void *context, I30DspSoftwareDeco
                            uint8_t *bytes, unsigned size)
 {
     unsigned kinds = 0;
-    if (!inspect_packet(video, bytes, size, &kinds))
+    if (!inspect_packet(video, bytes, size, &kinds)) {
+        /* Parsing can fail after caching a partial parameter set. */
+        video->sps_size = video->pps_size = 0;
         return -1;
+    }
     if (!(kinds & (1U << IDR)))
         return 0;
-    unsigned prefix = video->sps_size + video->pps_size;
+    const unsigned headers = (1U << SPS) | (1U << PPS);
+    const unsigned prefix = (kinds & headers) == headers ? 0 : video->sps_size + video->pps_size;
     if (size > 524288U - prefix || !reserve_history(video, prefix + size))
         return -1;
-    memcpy(video->history, video->sps, video->sps_size);
-    memcpy(video->history + video->sps_size, video->pps, video->pps_size);
+    if (prefix) {
+        memcpy(video->history, video->sps, video->sps_size);
+        memcpy(video->history + video->sps_size, video->pps, video->pps_size);
+    }
     memcpy(video->history + prefix, bytes, size);
     int result = software(context, video->history, prefix + size, 1);
-    if (result > 0)
-        video->no_replay = 0;
+    /* A decoded IDR while the surface is hidden returns zero. Its reference
+     * is still valid. Waiting for another IDR would discard the next GOP. */
+    if (result >= 0) {
+        video->no_replay = video->wait_idr = 0;
+        free(video->history);
+        video->history = 0;
+        video->history_size = video->history_capacity = video->pending_offset = 0;
+    }
     return result;
 }
 #endif
@@ -526,6 +562,8 @@ static int fallback(I30DspVideo *video, void *context, I30DspSoftwareDecode soft
     video->fixture_snapshot = 0;
 #endif
 #ifdef I30_VID1_STREAM23
+    if (video->wait_idr)
+        video->no_replay = 1;
     if (video->no_replay)
         return resume_software(video, context, software, bytes, size);
     /* Retire only complete AUs. The tail may contain separate codec config. */
@@ -642,10 +680,6 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
 #endif
     unsigned kinds = 0;
     if (!inspect_packet(video, bytes, size, &kinds)) {
-#ifdef I30_VID1_STREAM23
-        if (video->wait_idr)
-            return -1; /* No complete software replay exists across a gap. */
-#endif
         return fallback(video, context, software, bytes, size, I30_DSP_UNSUPPORTED_PACKET);
     }
 
@@ -829,24 +863,31 @@ submit_au:
     uint8_t *snapshot = video->fixture_snapshot + sizeof(video->geometry);
     memcpy(snapshot, frame, PIXELS23);
     frame = snapshot;
-    for (unsigned i = 8; i; --i)
-        lease[i-1] = 0;
+    int black = 0;
     if (sequence == 1 || retry_startup) {
         unsigned i = 0;
         while (i < PIXELS23 && frame[i] == 128 && frame[i+1] == 16)
             i += 2;
-        if (normal_black && i != PIXELS23)
+        black = i == PIXELS23;
+        if (normal_black && !black) {
+            /* The writer's classification contradicts the private copy.
+             * Keep the lease outstanding and never reuse either mapping. */
+            I30_FIELD_COUNT(video->diag, vid_failed, 1);
+            video->quarantined = 1;
             return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
-        if (i == PIXELS23 && !normal_black) {
-            /* The stock first-call fill overwrites a decoded IDR. Only
-             * after retiring that lease, submit the original AU once more.
-             * There is still one history entry, one presentation and one ACK. */
-            if (retry_startup || !can_restart)
-                return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
-            OutputDebugStringW(L"VID23 startup fill.\r\n");
-            retry_startup = 1;
-            goto submit_au;
         }
+    }
+    for (unsigned i = 8; i; --i)
+        lease[i-1] = 0;
+    if (black && !normal_black) {
+        /* The stock first-call fill overwrites a decoded IDR. Only
+         * after retiring that lease, submit the original AU once more.
+         * There is still one history entry, one presentation and one ACK. */
+        if (retry_startup || !can_restart)
+            return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+        OutputDebugStringW(L"VID23 startup fill.\r\n");
+        retry_startup = 1;
+        goto submit_au;
     }
 #elif defined(I30_VID1_KNOWN_STREAM)
     /* Check and synchronously present the same private bytes even if the

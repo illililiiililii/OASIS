@@ -1,6 +1,11 @@
 #ifndef I30_CE_DSP_VIDEO_H
 #define I30_CE_DSP_VIDEO_H
 
+#if defined(I30_DEVICE_BUILD) && (defined(I30_VID1_STREAM23) || defined(I30_VID1_SYNTHETIC_TEST) || \
+    defined(I30_VID1_KNOWN_STREAM) || defined(I30_VID1_STOCK_STREAM) || defined(I30_VID1_PHONE_REPLAY))
+#error PC VID1 fixtures cannot be used in a device image
+#endif
+
 #include "../ce_aa_video_frame.h"
 #include <stdint.h>
 
