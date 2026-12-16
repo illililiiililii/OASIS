@@ -99,7 +99,7 @@ def stage_recovery(usb, stock, rescue, compiler, scratch):
     return expected
 
 
-def stage_install(usb, official, stock, candidate, scratch, *, retained_return=False):
+def stage_install(usb, official, stock, candidate, scratch, *, retained_return=False, side_return=False):
     expected = dict(stock)
     sources = host_files(official)
     for name in INSTALL_FILES:
@@ -107,7 +107,7 @@ def stage_install(usb, official, stock, candidate, scratch, *, retained_return=F
         source = candidate / name
         expected[key] = {'bytes': source.stat().st_size, 'sha256': digest(source)}
         sources[key] = source
-    metadata = derive(official, candidate, retained_return=retained_return)
+    metadata = derive(official, candidate, retained_return=retained_return, side_return=side_return)
     if any((candidate / name).read_bytes() != content for name, content in metadata.items()):
         raise ValueError('Candidate media metadata differs from the deterministic APP-only inventory')
     verify_inventory(official, candidate, metadata)

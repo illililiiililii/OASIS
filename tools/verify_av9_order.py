@@ -6,7 +6,7 @@ from collections import Counter
 from audit_gd13my_oem_app import ARCHIVE_NAMES, app_files
 
 
-def verify(trace, archive):
+def verify(trace, archive, *, side=False):
     if not __debug__:
         raise ValueError('Assertions required')
     entries = [(p.casefold(),len(b)) for p,b in app_files(*[(archive/f).read_bytes() for f in ARCHIVE_NAMES])]
@@ -25,7 +25,7 @@ def verify(trace, archive):
         if deleted:
             counts['delete']+=1
         else:
-            assert path in ('/application/ucomh_new.exe', *('/application/navi/'+s for s in
+            assert (side and path=='/application/navi/oasnavigui_lit.gcf') or path in ('/application/ucomh_new.exe', *('/application/navi/'+s for s in
                 ('i30aa.exe','i30ddraw.dll','i30usb.dll','i30nav.dll')))
         writes=[]
         for event in api[index:]:

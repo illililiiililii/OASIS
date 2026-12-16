@@ -16,7 +16,7 @@ def reference(path, digest):
     return data
 
 
-def derive(source, archive, *, retained_return=False):
+def derive(source, archive, *, retained_return=False, side_return=False):
     model = source / 'GD13MY'
     ini = reference(model / 'install.ini', '6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68')
     manifest = reference(model / 'install.crc', 'c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1')
@@ -32,14 +32,21 @@ def derive(source, archive, *, retained_return=False):
             line = line.replace(b'=1', b'=0', 1)
         lines.append(line)
     ini = b''.join(lines)
-    if retained_return:
-        # Only the pinned PC experiment. No generic deletion list or credential paths.
-        reference(archive / 'APP.hdr', '7aca5ad4f158c1586fe0a175d312eb6c27a0620c2f3b6bd3d0e754a807fad556')
-        reference(archive / 'APP.spd.000', '5bd91cc75275281f541e811fcfadc1ebd0cdbe7834d14a4cb6f8ad2441673404')
+    if retained_return and side_return:
+        raise ValueError('Ambiguous return profile')
+    if retained_return or side_return:
+        pins = (('d1289ee35244414ac6e2bd5347fd40698a8a471bcd9634f26bb453c0ac034799',
+                 '2ac1f9b3904f0fee97b782bd3521bd42783bb96255ce0ec8e7f14de24a67bc68') if side_return else
+                ('7aca5ad4f158c1586fe0a175d312eb6c27a0620c2f3b6bd3d0e754a807fad556',
+                 '5bd91cc75275281f541e811fcfadc1ebd0cdbe7834d14a4cb6f8ad2441673404'))
+        for name, pin in zip(ARCHIVE_NAMES, pins, strict=True):
+            reference(archive / name, pin)
         if b'[del]' in ini.lower():
             raise ValueError('Unexpected deletion section')
         files = (b'i30aa.exe', b'i30ddraw.dll', b'i30nav.dll', b'i30usb.dll')
-        ini = ini.rstrip(b'\r\n') + b'\r\n\r\n[del]\r\ninstall=1\r\nfilecount=4\r\n'
+        if side_return:
+            files += (b'oasNaviGui_lit.gcf',)
+        ini = ini.rstrip(b'\r\n') + b'\r\n\r\n[del]\r\ninstall=1\r\nfilecount=%d\r\n' % len(files)
         for i, name in enumerate(files, 1):
             ini += b'File%02d=\\DiskA\\Application\\NAVI\\%s\r\n' % (i, name)
     sizes[b'install.ini'] = len(ini), crc32(ini)

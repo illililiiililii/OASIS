@@ -1,0 +1,62 @@
+{
+  "mode": "old",
+  "trace": "dcf1b70e9f400058ffd5af096732d4f4c3d2f5a963b04df3f83e74548847c136",
+  "seeds": [
+    "8a99dcb6caec5bf901407a4436be82b3089b4031a43fdb22a0b53aad0fb95d64"
+  ],
+  "boundaries": 6780,
+  "counts": {
+    "equal_size": 72,
+    "split_broken": 1346,
+    "equal_broken": 1470,
+    "split_accounted": 313,
+    "equal_accounted": 814,
+    "equal_orphan": 1442,
+    "split_orphan": 1323
+  },
+  "first": {
+    "equal_size": 1,
+    "split_broken": 2,
+    "equal_broken": 3,
+    "split_accounted": 6,
+    "equal_accounted": 7,
+    "equal_orphan": 15,
+    "split_orphan": 25
+  },
+  "peak_unowned_command": {
+    "equal_orphan": [
+      94610,
+      3147
+    ],
+    "split_orphan": [
+      94489,
+      3148
+    ]
+  },
+  "samples": {
+    "0": [
+      "equal_accounted",
+      0,
+      322419,
+      322419,
+      0,
+      0
+    ],
+    "3554": [
+      "split_orphan",
+      0,
+      228846,
+      297351,
+      0,
+      0
+    ],
+    "3555": [
+      "equal_orphan",
+      0,
+      228846,
+      297351,
+      0,
+      0
+    ]
+  }
+}
