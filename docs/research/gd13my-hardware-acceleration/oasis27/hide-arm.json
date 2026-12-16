@@ -1,0 +1,44 @@
+{
+  "control": {
+    "sha256": "3ea6c01192914cf9900fb21a2803af99d82b819007387060a73de7d8dc6e4a19",
+    "cases": {
+      "yield": {
+        "draws": 2,
+        "hide_error": null
+      },
+      "lost": {
+        "draws": 2,
+        "hide_error": null
+      },
+      "revoked": {
+        "draws": 2,
+        "hide_error": null
+      },
+      "ok": {
+        "draws": 2,
+        "hide_error": null
+      }
+    }
+  },
+  "hide": {
+    "sha256": "f8044d170490e5d32f333cb13b6b1a25e083fb71a3ee8b363d28c4fa055a72e6",
+    "cases": {
+      "yield": {
+        "draws": 1,
+        "hide_error": 2147500037
+      },
+      "lost": {
+        "draws": 1,
+        "hide_error": 2147500037
+      },
+      "revoked": {
+        "draws": 1,
+        "hide_error": 2147500037
+      },
+      "ok": {
+        "draws": 2,
+        "hide_error": null
+      }
+    }
+  }
+}

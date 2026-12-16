@@ -82,3 +82,10 @@ Terra d1d9978 원본에서 due_idle 2320198회와 due_active 0을 대조했다. 
 - tools/oasis27_grace.py --guard-only D:/GD13MY-Dev-Interim/Workspace/oasis27c/owner27 로 별도 빌드한다. --guard-only는 Grace19를 켜지 않고 임시 소스 복사본에서 OASIS_SINGLE_ATTACH27만 켠다. PC26은 수정하지 않는다. tests/oasis_owner27_arm.py가 기준 DLL과 owner27-worker의 DLL을 각각 실행한다. [원본](oasis27/owner-arm.json).
 - 합성 AOA+ADB 두 인터페이스의 콜백 진입 순서를 교차시켜 첫 파이프 열기 중 다른 콜백을 호출했다. 기존 DLL은 두 번째 버전 쓰기 12/12, 명명 이벤트 소유권을 얻은 한 콜백만 허용한 실험 DLL은 0/12. 두 번째 파이프 열기 실패·완료 및 읽기 시간 초과 이후 새 진입 3회씩. CE 이벤트와 USB API는 대역이다. 인증서를 주지 않았으며 인증 필요 상태까지만 본다. 실제 동시 콜백 발생, 직렬 재호출, 분리 신호 및 인터페이스 제거 후 USBD 동작은 입증되지 않았다. 원본 실폰 실패는 중복 호출 없이도 발생하므로 동일 케이블 해결로 집계하지 않는다. 닫기 실패 및 소유자 프로세스 사망 시 재진입, 실제 AOA 열거는 별도 과제다. ARM 빌드에는 기존 wchar_t 4/2바이트 경고, h264bsd POC 초기화 경고가 있다. 일반 활성화하지 않았다.
 - DSP 5d4f361 → 8ca3738. [DDI 경로](dsp28.md)에서 bit set과 시간 초과가 0x6394로 합류하는 제어 흐름을 Capstone으로 재검증했다. ARM 표본 21개와 수명주기 회귀 6개 및 격리 5개 통과. 소유권·DMA·스캔 완료·매핑 해제의 증거가 없는 경우를 기록할 뿐 승인 신호가 아니다.
+
+### DirectDraw 숨김 실패 격리
+
+실험 전용 CE6 Toradex_CE600 SDK와 VS2008 VC/ce로 [출력 DLL](../../../src/ce/experiments/ce_ddraw_sdk_output.cpp)을 두 번 컴파일했다. tools/build_ce_sdk_probes.py --rom-evidence 경로 build --ddraw-output --sdk SDK --ce-tools VC/ce --output build/oasis28-control. 두 번째는 자식 빌드 프로세스의 CL=/DOASIS_HIDE28과 build/oasis28-hide를 사용한다. tests/oasis_hide28_arm.py가 두 DLL을 같은 ARM 시험에서 비교한다. 실제 빌드별 해시는 [원본 결과](oasis27/hide-arm.json)에 기록했다.
+
+- COM 대역에서 DDOVER_HIDE에 0x80004005를 반환시켰다. 일반 양보·표면 소실·잠금 중 자격 회수 세 조건에서 대조본은 다시 DirectDraw 객체를 생성했다. 실험본은 실패 값을 기록하고 로컬 COM 참조를 해제한 뒤, 같은 공급자 동안 이어진 표시 요청 3개에서 재생성을 거부했다. 정상 양보 후에는 양쪽 모두 재개했다. 기존 9개 수명주기 및 busy·영구 거부·선점 회귀도 통과.
+- COM Release는 장치 DMA 및 스캔 완료 증명이 아니다. 다른 프로세스, 모듈 재적재 및 호출자 GDI 전환까지 막는 구현도 아니다. 후진 중 LCD 및 해제 이후 화면·터치 검증이 필요하다. 개발 옵션은 기본 비활성이다.

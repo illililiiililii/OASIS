@@ -16,6 +16,10 @@ LPDIRECTDRAWSURFACE primary, overlay;
 HWND owner;
 unsigned width, height;
 bool shown;
+#ifdef OASIS_HIDE28
+// UI-thread local to this provider lifetime. Not a DMA or scanout fence.
+bool hide_failed;
+#endif
 
 bool paint_destination_key(HWND window, const RECT &client)
 {
@@ -34,8 +38,19 @@ bool paint_destination_key(HWND window, const RECT &client)
 void release()
 {
     if (overlay) {
-        if (shown)
+        if (shown) {
+#ifdef OASIS_HIDE28
+            const HRESULT hide = overlay->UpdateOverlay(0, primary, 0, DDOVER_HIDE, 0);
+            if (FAILED(hide)) {
+                hide_failed = true;
+                wchar_t message[80];
+                wsprintfW(message, L"OASIS DirectDraw hide failed HRESULT=0x%08lX.\r\n", (unsigned long)hide);
+                OutputDebugStringW(message);
+            }
+#else
             overlay->UpdateOverlay(0, primary, 0, DDOVER_HIDE, 0);
+#endif
+        }
         overlay->Release();
     }
     if (primary)
@@ -161,12 +176,20 @@ extern "C" __declspec(dllexport) int I30DdrawPresentStatus(HWND window, const I3
     HRESULT hr = DD_OK;
     if (owner != window || width != geometry->width || height != geometry->height) {
         release();
+#ifdef OASIS_HIDE28
+        if (hide_failed)
+            return I30_DDRAW_DEFERRED;
+#endif
         hr = open(window, *geometry);
     }
     if (SUCCEEDED(hr)) {
         hr = paint(window, *geometry, pixels, safe, context, pack);
         if (hr == DDERR_SURFACELOST && safe(context)) {
             release();
+#ifdef OASIS_HIDE28
+            if (hide_failed)
+                return I30_DDRAW_DEFERRED;
+#endif
             hr = open(window, *geometry);
             if (SUCCEEDED(hr))
                 hr = paint(window, *geometry, pixels, safe, context, pack);
@@ -176,6 +199,10 @@ extern "C" __declspec(dllexport) int I30DdrawPresentStatus(HWND window, const I3
     if (SUCCEEDED(hr) && eligible)
         return I30_DDRAW_PRESENTED;
     release();
+#ifdef OASIS_HIDE28
+    if (hide_failed)
+        return I30_DDRAW_DEFERRED;
+#endif
     if (!eligible || hr == DDERR_WASSTILLDRAWING || hr == DDERR_SURFACEBUSY || hr == DDERR_SURFACELOST)
         return I30_DDRAW_DEFERRED;
     wchar_t message[80];
