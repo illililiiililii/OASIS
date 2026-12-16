@@ -1,0 +1,29 @@
+{
+  "scope": "synthetic Python callback microbenchmark; no emulator or device; results not video FPS",
+  "calls_per_run": 100000,
+  "differential_caps": [
+    0,
+    2999,
+    3000
+  ],
+  "trials": [
+    {
+      "baseline_ms": 37.102,
+      "baseline_pc_calls": 100000,
+      "patched_ms": 16.7322,
+      "patched_pc_calls": 0
+    },
+    {
+      "baseline_ms": 36.1872,
+      "baseline_pc_calls": 100000,
+      "patched_ms": 16.1167,
+      "patched_pc_calls": 0
+    },
+    {
+      "baseline_ms": 36.9502,
+      "baseline_pc_calls": 100000,
+      "patched_ms": 16.1232,
+      "patched_pc_calls": 0
+    }
+  ]
+}

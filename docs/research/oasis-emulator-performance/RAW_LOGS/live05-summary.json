@@ -1,0 +1,16 @@
+{
+  "scope": "ACK records only; host_dsp_ns is sum of calls associated with each recorded ACK; not independent display FPS",
+  "source_sha256": "a3d115b639bc850512f866246a31c07fbb80772f0ff52e4317c7a23e68e7f4e3",
+  "sample_count": 3245,
+  "host_elapsed_s": 1800.6853,
+  "ack_per_s": 1.8015363373044695,
+  "host_dsp_ms": {
+    "mean": 220.78474320493066,
+    "median": 206.7961,
+    "p95_nearest_rank": 377.0673,
+    "max": 1044.1357
+  },
+  "guest_virtual_clock_s_per_host_s": 0.2094886396938276,
+  "host_process_cpu_s_per_host_s": 0.9696742262515277,
+  "host_peak_sample_rss_bytes": 248172544
+}

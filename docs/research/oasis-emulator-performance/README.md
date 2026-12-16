@@ -1,0 +1,31 @@
+# OASIS 에뮬레이터 성능 연구 · 진행 중
+
+## 환경 및 차단
+
+독립 브랜치 `research/oasis-emulator-performance`, 기준 `2de7d2c`. 현재 Astra의 실폰 7200초 내구 시험이 진행 중이며 추가 WinCE 또는 실폰·USB를 사용하지 않았다. 조사 시작 시 가용 RAM 약 647MiB. 최초 비교부터 마지막 조건까지 단독 실행 전이며 초기/현재의 정확한 부팅 시간, 사용자 동의 표시, 지도·메뉴 반응과 LCD fps의 전후 차이 및 회귀 커밋은 **미확정**이다. 이 문서는 중간 결과다.
+
+## 실제 관측과 시간 기준
+
+Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용으로 집계했다. [집계 스크립트](../../../tools/oasis_perf_live_summary.py), [비식별 집계 JSON](RAW_LOGS/live05-summary.json): ACK 레코드 3245개, 첫 ACK부터 마지막까지 1800.6853 host seconds, ACK 처리량 1.8015/s. 로그의 ACK별 `host_dsp_ns`는 해당 ACK에 연결된 DSP 호출들의 합계이며 평균 220.785ms, 중앙값 206.796ms, P95 377.067ms, 최대 1044.136ms다. 이는 별도 실행·구간의 사용자 제시 DSP 호출 중앙값 489ms와 같은 표본이라고 볼 근거가 없다. 호스트 프로세스 user+system CPU 증가/host 경과는 0.9697, 최대 샘플 RSS 236.7MiB. 32,768Hz 가상 타이머의 tick 진행/호스트 경과 0.2095. 가상 타이머는 블록 기반 시계이고, 순정 CE 시계의 정확한 실제 시간이나 물리 LCD FPS로 단정하지 않는다. 원본 로그는 스마트폰 자료를 포함하므로 저장소에 넣지 않는다.
+
+## 코드 경로 및 우선 후보
+
+- `tools/emulate_gd13my.py:112`의 Cortex-A8 Unicorn은 ARM 명령 에뮬레이션을 수행한다. Unicorn은 [QEMU CPU 엔진 기반](https://www.unicorn-engine.org/docs/beyond_qemu)이며 ARM이 순전히 한 명령씩 Python으로 해석된다고 가정하면 안 된다. QEMU 자체도 [TCG 동적 번역](https://www.qemu.org/docs/master/devel/tcg.html)을 사용한다. 엔진 교체의 이득은 비교 전 미확인이다.
+- `tools/oasis_guest_core.py`의 mailbox 0 처리에서 `self.session.send(value)`가 반환될 때까지 ARM을 실행하는 호출이 동기 대기한다. `host_dsp_ns`는 그 시간이며 게스트 시계와 구분된다. 커밋 `650587a`부터 도입된 연결이다. 이것은 직렬 경로의 확인이지 해당 경로가 전체 부팅의 원인이라는 증거는 아니다.
+- `tools/build_oasis_core.ps1`은 외부 [tic6x-emu 7a7d9c98](https://github.com/jason-liu-4980/tic6x-emu/tree/7a7d9c98d9eb20e15dfa8b6c2876d25b42a74ec5)을 Zig `-O1`, `C6X_ENABLE_JIT=0`, stub JIT로 빌드한다. upstream은 GLib 기반 선택적 C-JIT를 제시하지만 Windows 빌드, PM_REFILL +2, surface write 관찰, IRQ·cycle·픽셀 동치, 성능은 미시험이다. `-O2/-O3`도 정확성·실행속도 실측 전 효능을 단정하지 않는다.
+- `tools/gd13my_block_clock.py`는 사용 가능한 경우 native block clock·MMC FIFO/GPTIMER를 제공하며, 불가 시 `tools/emulate_gd13my.py`는 Python block hook으로 폴백한다. 이는 초기 기준 `f2341af`에도 존재한다. 설치 여부와 실제 활성 경로를 로그로 확인해야 한다. 매 MMIO 호출의 Python counters·deque와 LCD `capture`, MMC/FAT, USB/TLS·표면 검증이 후보지만 비중 미측정이다.
+- 초기 `f2341af`와 현재 `2de7d2c`를 동일 세 파일로 비교하면 `emulate_gd13my.py` 58줄, `gd13my_mmio.py` 563줄, `view_gd13my.py` 817줄이 diff에 포함된다. 기능 증가나 코드 줄 수는 실행 속도의 증거가 아니다. 경로별 hot sample과 동일 이미지/조건 단독 실행이 필요하다.
+
+## 안전한 국소 수정과 검증
+
+`tools/oasis_stock_core.py`의 `access`는 events 기록 한도 3000건 이후에도 모든 정상 DSP 버스 접근에서 PC 조회·문자열·리스트를 만들었다. 이를 한도 이후에는 생략하고 예상하지 못한 접근 또는 QDMA 예외가 발생할 때는 같은 오류 기록을 생성하도록 했다. 실행·MMIO 동작과 검사 정책은 유지한다. 기존/변경의 정상 read/write, 알 수 없는 read/write, QDMA 예외를 trace 0·2999·3000건에서 차등 확인하고 Python 컴파일 검사를 통과했다. [재현](../../../tools/oasis_perf_callback_bench.py), [세 차례 합성 결과](RAW_LOGS/callback-bench.json): 10만 처리 36.2–37.1ms → 16.1–16.7ms, 모의 PC 조회 100000 → 0. Python 콜백만의 synthetic microbenchmark이고 실제 FFI 비용·DSP 속도·FPS 개선 수치는 아니다. 실기능 정상성, 실제 trace 분포와 A/B는 단독 실행 전 미검증이므로 Astra에 통합을 요구하지 않는다.
+
+## 외부 영상
+
+[영상](https://www.youtube.com/watch?v=veVSf5n4hBM)의 제목은 `표준형 2세대 순정 내비게이션 구동`, 제작자는 `성이름`, 길이는 230초, 설명은 음성 문제를 조사 중이라는 내용이다. 원래 페이지와 YouTube oEmbed를 통해 확인했다. OCU로 약 5초와 64초 화면을 관찰했으며 녹화 화면의 Windows 창 제목은 `SpeedNavi`, 상단에는 Bandicam 워터마크, 창 안에는 3D 지도와 메뉴가 보인다. 이는 원격 출력·Windows 네이티브 앱·CE 호환 계층·전체 시스템 에뮬레이션 어느 쪽인지 판별하지 못한다. 초기 HTML과 공개 댓글 세 개에는 사용 엔진의 식별이나 저장소가 없다. 동일 채널에 다른 단말기 내비 구동·펌웨어 이식 영상이 있으나 이 영상의 구현 근거가 아니다. 공개 재사용 가능한 해당 구현의 코드는 아직 발견하지 못했다. 녹화물의 지도 반응만으로 OASIS의 전체 WinCE 부팅 속도와 직접 비교하지 않는다.
+
+## 남은 단독 시험과 구현 방향
+
+1. 내구 시험의 종료 PID·로그와 가용 메모리, 다른 게스트 종료를 확인한 후에만 단독 실행한다. 동일 원본 및 복제 오버레이·화면·입력·호스트 전원 조건을 고정하고 `f2341af` 초기와 현재 순정, RC5, DSP 시험본 및 추적 조건을 각각 3회 이상 시도한다. 초기 버전의 장치 차이와 실행 실패는 별도 기록한다.
+2. 호스트 부팅→동의 버튼, 지도 이동·메뉴 응답, LCD 화면 변화와 guest timer/host wall/process CPU, RSS, emu_start·MMIO·IRQ·MMC·USB/TLS·DSP·frame copy 비용을 계측하고 계측 켜기/끄기를 대조한다. 진입/출력 경계가 중첩되는 경우 합산하지 않는다. 화면 인식에 실패하면 원본 스크린 및 탐지 방법을 분리해 실패로 기록한다.
+3. 기존 모델 최적화는 호환성 위험이 작고 계측 후 선택한다. QEMU system 이식은 이미 Unicorn이 번역을 쓰므로 MMIO와 장치 연결 비용·호환성 실증 없이는 효과 미정이며 비용이 크다. DSP C-JIT/컴파일 최적화는 실제 opcode, 타이밍, QDMA, watchpoint 및 픽셀·ACK 동치를 확보해야 한다. ARM/DSP 병렬화는 공유 메모리 소유권·이벤트 순서·중단 및 인터럽트 결정성이 필수다. 정밀/고속 모드는 관측 비용만 선택적으로 바꾸고 필수 HW 동작을 생략하지 않아야 한다. 위 선택지의 수치·비용은 향후 시험 전 추정이다.
