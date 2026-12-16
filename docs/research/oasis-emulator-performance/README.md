@@ -35,3 +35,7 @@ Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용�
 과거 `docs/research/gd13my-hardware-acceleration/av8.md`에는 동일 조건으로 순정 파일 배치와 기존 RC5의 카메라 준비 약 1.1–2.1초 대 209초, 파일 배치 대조군 약 1.5–2.5초가 기록돼 있다. 이는 에뮬레이터 내 FAT 체인·파일 배치가 큰 지연에 관여할 수 있음을 보여주는 기존 대조이며, 같은 영상의 최초 동의 표시 시간이나 초기 에뮬레이터와의 성능 회귀를 보여주지는 않는다.
 
 [프로파일러 준비](../../../tools/oasis_perf_profile.py)는 임시 가상 시험에 한해 Python 함수의 호출 횟수·자기 시간과 누적 시간, 호스트 경과 및 프로세스 CPU를 JSON으로 기록한다. `--help` 실행으로 출력 생성을 확인했다. cProfile 자체가 성능을 바꾸고 native Unicorn/DSP 내부는 분해하지 못하므로 반드시 무계측 실행과 비교해야 한다. 현재 실폰·WinCE 내구 시험 중이며 이 프로파일러로 게스트를 실행하지 않았다.
+
+### DSP 실행 루프 중복 cycle 조회
+
+`oasis_stock_core.execute.advance`는 동기 DSP 실행이 멈춰 있는 상태에서 루프 조건과 본문에서 `lib.get_cycle(cpu)`를 연속 두 번 호출했다. 고정 외부 엔진 `7a7d9c98`의 `core/c6x_core.c:490`은 `return c->cycle`만 수행한다. 루프 반복당 한 번만 읽도록 변경했다. 명령·사이클 생략이나 배치 크기 변경은 없다. [실제 루프 AST를 이용한 대조](../../../tools/oasis_perf_advance_bench.py)에서 빈 예산, 일반 예산, 배치 경계, 응답 도착, fault, undefined의 여섯 조건의 결과·사이클·단계·tail·오류를 비교했다. [세 합성 반복](RAW_LOGS/advance-bench.json): 10000 단계의 조회 20001→10001회, 시간 11.61–12.21→11.05–11.65ms. 모의 객체의 synthetic 미시 시험이며 실제 native FFI·영상 프레임 속도는 측정하지 않았다. 실행기가 비동기로 다른 스레드에서 동시에 진행하지 않는 현재 사용 계약에만 유효하며, 실제 게스트·DSP A/B와 정확성 검증 전 일반 통합을 보류한다.

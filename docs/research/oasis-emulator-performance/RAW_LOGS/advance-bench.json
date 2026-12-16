@@ -1,0 +1,48 @@
+{
+  "scope": "synthetic advance-loop Python/ctypes boundary proxy; no guest/DSP, no video performance claim",
+  "differential_cases": 6,
+  "trials": [
+    {
+      "before": {
+        "ms": 11.6146,
+        "cycle_reads": 20001,
+        "steps": 10000,
+        "reason": "budget"
+      },
+      "after": {
+        "ms": 11.0493,
+        "cycle_reads": 10001,
+        "steps": 10000,
+        "reason": "budget"
+      }
+    },
+    {
+      "before": {
+        "ms": 12.2064,
+        "cycle_reads": 20001,
+        "steps": 10000,
+        "reason": "budget"
+      },
+      "after": {
+        "ms": 11.4218,
+        "cycle_reads": 10001,
+        "steps": 10000,
+        "reason": "budget"
+      }
+    },
+    {
+      "before": {
+        "ms": 11.9342,
+        "cycle_reads": 20001,
+        "steps": 10000,
+        "reason": "budget"
+      },
+      "after": {
+        "ms": 11.647,
+        "cycle_reads": 10001,
+        "steps": 10000,
+        "reason": "budget"
+      }
+    }
+  ]
+}

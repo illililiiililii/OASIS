@@ -225,8 +225,10 @@ def execute(args, guest=None):
         count = Q()
         def advance(until):
             reason = 'budget'
-            while lib.get_cycle(cpu) < until and not outbox:
+            while not outbox:
                 i = lib.get_cycle(cpu)
+                if i >= until:
+                    break
                 pc = lib.get_pc(cpu)
                 tail.append(hex(pc))
                 if not BASE <= pc < BASE+SIZE:
