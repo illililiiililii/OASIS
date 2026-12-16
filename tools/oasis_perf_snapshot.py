@@ -2,7 +2,8 @@
 from collections import Counter, OrderedDict
 import ctypes
 import sys
-import weakref
+from copy import copy
+from threading import get_ident
 
 from unicorn import UcError
 from unicorn.unicorn_py3.unicorn import uclib
@@ -15,10 +16,13 @@ class SnapshotReader:
     bounded cache use the normal public Python API. No guest memory is mapped,
     modified, or sampled only partially.
     """
-    def __init__(self, cpu, *, max_entries=2, max_bytes=4 * 1024 * 1024):
+    def __init__(self, cpu, *, audit=False, max_entries=2, max_bytes=4 * 1024 * 1024):
         if sys.platform != 'win32':
             raise OSError('experimental comparator currently supports Windows only')
         self.cpu = cpu
+        self.owner = get_ident()
+        self.audit = audit
+        self.compared = 0
         self.max_entries = max_entries
         self.max_bytes = max_bytes
         self.cache = OrderedDict()
@@ -55,21 +59,21 @@ class SnapshotReader:
         self.misses += 1
         return data
 
+    def capture(self, display, read_ram, contains_ram):
+        if read_ram != self.cpu.mem_read or get_ident() != self.owner:
+            return display._capture_rgb(read_ram, contains_ram)
+        result = display._capture_rgb(self, contains_ram)
+        if self.audit:
+            reference = copy(display)
+            reference._last_scanout = reference._last_capture = None
+            if result != reference._capture_rgb(read_ram, contains_ram):
+                raise ValueError('snapshot and uncached LCD differ')
+            self.compared += 1
+        return result
 
-def install_snapshot_reader(run):
+
+def install_snapshot_reader(run, *, audit=False):
     """Install only on one run's LCD capture path; keep other readers intact."""
-    cpu = run.cpu
-    reader = SnapshotReader(cpu)
-    original = run.display.capture_rgb
-    capture_ref = weakref.WeakMethod(original)
-
-    def cached_capture(read_ram, contains_ram):
-        capture = capture_ref()
-        if capture is None:
-            raise ReferenceError('LCD display no longer exists')
-        if getattr(read_ram, '__self__', None) is cpu:
-            return capture(reader, contains_ram)
-        return capture(read_ram, contains_ram)
-
-    run.display.capture_rgb = cached_capture
+    reader = SnapshotReader(run.cpu, audit=audit)
+    run.display._snapshot_reader = reader
     return reader

@@ -1,0 +1,6 @@
+{
+  "scope": "actual Unicorn memory, independent copied LCD state",
+  "original_cache_unchanged": false,
+  "clone_frame_changed": true,
+  "clone_owns_result": false
+}

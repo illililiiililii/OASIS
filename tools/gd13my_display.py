@@ -238,6 +238,12 @@ class LcdDisplay(ResetBank):
         return b''.join(rows[row * height // out_height] for row in range(out_height))
 
     def capture_rgb(self, read_ram, contains_ram):
+        reader = getattr(self, '_snapshot_reader', None)
+        if reader is not None:
+            return reader.capture(self, read_ram, contains_ram)
+        return self._capture_rgb(read_ram, contains_ram)
+
+    def _capture_rgb(self, read_ram, contains_ram):
         layout, status = self.layout(self.active, contains_ram)
         if layout is None:
             self._last_scanout = self._last_capture = None

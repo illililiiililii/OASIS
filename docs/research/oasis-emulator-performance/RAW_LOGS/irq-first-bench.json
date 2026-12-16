@@ -1,0 +1,26 @@
+{
+  "scope": "synthetic OMAP interrupt sources; no guest",
+  "cases": 42,
+  "masked_timer_latch": [
+    null,
+    8,
+    1
+  ],
+  "calls_per_trial": 100000,
+  "runs": [
+    {
+      "baseline_s": 0.018711799988523126,
+      "candidate_s": 0.014163399988319725
+    },
+    {
+      "baseline_s": 0.01957370000309311,
+      "candidate_s": 0.014674099977128208
+    },
+    {
+      "baseline_s": 0.01800169999478385,
+      "candidate_s": 0.014065399998798966
+    }
+  ],
+  "baseline_median_s": 0.018711799988523126,
+  "candidate_median_s": 0.014163399988319725
+}

@@ -1,10 +1,12 @@
 # OASIS 화면 메모리 스냅샷 최적화
 
+**2026-12-16 수정:** Astra가 `ed344d4`의 인스턴스별 캡처 클로저가 `copy(display)`에서 원본 display의 캐시를 수정할 수 있음을 발견했다. 독립 [수정 전 재현](RAW_LOGS/snapshot-copy-before.json)은 원본 캐시 오염과 복사본 결과 소유 실패를 확인했다. 그 상태에서 수행한 아래 3+3 지도 및 동기 후방 결과는 당시의 관측으로 보존하되 복사본 안전성이나 수정 후 구현 성능의 증거로 사용하지 않는다. Astra `2d1e5e0`의 객체별 호출 구조를 반영해 현재 구현을 고쳤고, [격리 수정 후 검사](RAW_LOGS/snapshot-copy-after.json)는 원본 캐시 분리, 복사본 결과, 다른 스레드 폴백 및 audit 대조를 확인했다. 수정 후 별도 WinCE 반복과 회귀는 아래에 별도 기록하기 전까지 미검증이다. 기존 `ed344d4`를 그대로 통합하거나 사용하지 말 것.
+
 ## 구현과 범위
 
 기존 `Uc.mem_read`는 매 캡처에 네이티브 임시 버퍼와 별도 Python `bytearray`를 만들고, `LcdDisplay.capture_rgb`는 이전 scanout과 내용을 비교한다. 순정 지도 경로의 실제 GFX 읽기는 800×480 RGB565, stride 3,200, 읽기 범위 `479×3,200+1,600 = 1,534,400`바이트였다. 매번 전체 범위를 공개 Unicorn C API `uc_mem_read`로 읽는 동작을 유지하고 C `memcmp`로 이전 immutable snapshot과 **전체 바이트**가 일치할 때만 기존 객체를 재사용하는 [후보 구현](../../../tools/oasis_perf_snapshot.py)을 작성했다. 달라진 첫 바이트부터 마지막 유효 바이트까지 감지하며 같은 물리 주소가 다른 데이터로 재사용돼도 재독출한다. 실패 시 Unicorn 오류를 그대로 전달하고 한도를 벗어나면 기존 `mem_read`로 폴백한다. 최대 4MiB 읽기 2개를 보관하므로 scratch와 immutable 데이터의 총 상한은 약 16MiB다. 멀티스레드에서 Unicorn 메모리를 동시에 변경하는 동작의 안전성은 이 시험으로 보장하지 않는다.
 
-일반 뷰어는 변경하지 않았다. [선택형 Windows 래퍼](../../../tools/oasis_fast_viewer.py)는 같은 뷰어 인자를 받아 LCD 읽기만 이 후보로 교체한다. `--help`와 설치 함수는 테스트했으며 래퍼 자체의 상호작용 GUI 및 비동기 DSP·실폰은 시험하지 않았다. 게스트 시험은 별도 probe/virtual stream wrapper에서 동일한 읽기 알고리즘을 연결해 수행했다. 따라서 기본 활성화나 물리 장치 사용을 권고하기 전에 Astra가 UI·비동기·장시간 회귀를 검토해야 한다.
+`LcdDisplay.capture_rgb`에 선택형 reader dispatch를 추가했으며 기본 동작은 reader 없이 기존 경로다. [선택형 Windows 래퍼](../../../tools/oasis_fast_viewer.py)는 같은 뷰어 인자를 받아 LCD 읽기만 이 후보로 교체한다. `--help`와 설치 함수는 테스트했으며 래퍼 자체의 상호작용 GUI 및 비동기 DSP·실폰은 시험하지 않았다. 게스트 시험은 별도 probe/virtual stream wrapper에서 동일한 읽기 알고리즘을 연결해 수행했다. 따라서 기본 활성화나 물리 장치 사용을 권고하기 전에 Astra가 UI·비동기·장시간 회귀를 검토해야 한다.
 
 [격리 재현](../../../tools/oasis_perf_snapshot_bench.py)은 실제 Unicorn RAM에서 읽기 오류 뒤 재접근, 주소 재매핑, 같은 주소의 길이 변경, 캐시 축출, 한도 초과 폴백, padded 화면의 마지막 유효 바이트 변경을 검사했다. RGB565, 컬러키와 배경, UYVY, alpha를 포함한 6개 작은 화면 구성에서 baseline과 매 픽셀·보고서가 같았다. 소유한 예전 스냅샷도 다음 변경 이후 불변이었다. [합성 결과](RAW_LOGS/framebuffer-snapshot-bench.json): 정지 800×480 프레임 100회 기준 중앙 약 74.8ms, 후보 8.9ms. 변경 화면 8회는 변환 작업이 포함되며 결과 JSON을 별도 참조한다. 이는 게스트 FPS나 성능 배율이 아니다.
 

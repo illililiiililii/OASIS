@@ -14,6 +14,7 @@ if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name
 if a.seconds<1:p.error('seconds must be positive')
 if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
 if a.fast_cpsr_experiment and a.phase_profile:p.error('Select one timing experiment at a time')
+if a.cached_scanout_experiment and a.phase_profile:p.error('Measure cached scanout without the instance-level phase wrapper')
 sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
 import view_gd13my as v
 from gd13my_display import LcdDisplay
@@ -68,12 +69,8 @@ class Probe(v.WindowedRun):
    instrument(self.card,'command','mmc_command');instrument(self.card.image,'read','backing_read')
    instrument(self.display,'capture_rgb','lcd_capture');instrument(self.uart,'write','uart_write');instrument(self,'flush_serial','serial_flush')
   if a.cached_scanout_experiment:
-   from oasis_perf_snapshot import SnapshotReader
-   self.snapshot_reader=SnapshotReader(self.cpu);original_capture=self.display.capture_rgb
-   def cached_capture(read_ram,contains_ram):
-    if getattr(read_ram,'__self__',None) is self.cpu:return original_capture(self.snapshot_reader,contains_ram)
-    return original_capture(read_ram,contains_ram)
-   self.display.capture_rgb=cached_capture
+   from oasis_perf_snapshot import install_snapshot_reader
+   self.snapshot_reader=install_snapshot_reader(self)
   if a.through_menu:
    original_transfer=self.touch.transfer;seen_contacts=set();contact=((400 & 0x300)<<12)|((420 & 0x300)<<8)|((400 & 0xff)<<8)|(420 & 0xff)
    def touch_transfer(word):

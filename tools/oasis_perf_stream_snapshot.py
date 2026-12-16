@@ -23,7 +23,7 @@ if psutil.disk_usage('D:/').free < 8 * 1024**3:
 
 import view_gd13my as viewer
 import oasis_stream_guest as stream
-from oasis_perf_snapshot import SnapshotReader
+from oasis_perf_snapshot import install_snapshot_reader
 
 if psutil.virtual_memory().available < 512 * 1024**2:
     parser.error('available RAM below 512 MiB after imports')
@@ -64,15 +64,7 @@ def init_with_reader(self, *args, **kwargs):
     if known.baseline:
         instances.append((self, None))
         return
-    reader = SnapshotReader(self.cpu)
-    capture = self.display.capture_rgb
-
-    def cached_capture(read_ram, contains_ram):
-        if getattr(read_ram, '__self__', None) is self.cpu:
-            return capture(reader, contains_ram)
-        return capture(read_ram, contains_ram)
-
-    self.display.capture_rgb = cached_capture
+    reader = install_snapshot_reader(self)
     instances.append((self, reader))
 
 
