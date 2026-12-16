@@ -797,6 +797,18 @@ int USBDeviceAttach(CE_HANDLE device, const UsbFunctions *api, const UsbInterfac
                interface && interface_owned(info, interface)) {
         const UsbInterface *data = accessory_interface(info);
         if (data) {
+#ifdef OASIS_SINGLE_ATTACH27
+            /* A composite callback may be our only route to the AOA data
+             * pair. Serialize owners, not interface numbers. Never wait in
+             * a competing callback or publish a failure over the owner. */
+            CE_HANDLE owner = CreateEventW(0, 1, 0, L"I30.GD13MY.061.AccessoryOwner27");
+            if (!owner || GetLastError() == EVENT_ALREADY_EXISTS || !running(link.stop)) {
+                if (owner)
+                    CloseHandle(owner);
+                CloseHandle(link.stop);
+                return 0;
+            }
+#endif
 #ifdef I30_FIELD_DIAGNOSTICS
             i30_field_open(&link.diag);
             /* Keep composite callbacks distinct from the selected AOA data pipes. */
@@ -818,6 +830,9 @@ int USBDeviceAttach(CE_HANDLE device, const UsbFunctions *api, const UsbInterfac
                 CloseHandle(link.out_progress);
             if (link.out_pending)
                 CloseHandle(link.out_pending);
+#ifdef OASIS_SINGLE_ATTACH27
+            CloseHandle(owner);
+#endif
         }
     }
 #if I30_AA_DIAGNOSTICS

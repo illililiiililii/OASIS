@@ -11,6 +11,7 @@ if __name__ == '__main__':
     import json
     cli = argparse.ArgumentParser()
     cli.add_argument('dest', type=Path)
+    cli.add_argument('--guard-only',action='store_true')
     options = cli.parse_args()
     dest = options.dest.resolve()
     root = ce.ROOT
@@ -19,9 +20,13 @@ if __name__ == '__main__':
         ce.ROOT = Path(tmp)
         src = ce.ROOT / 'src/ce'
         shutil.copytree(root / 'src/ce', src)
-        for name in ('ce_aa_projection.c', 'ce_aa_native_display.cpp'):
-            path = src / name
-            path.write_bytes(b'#define OASIS_GRACE19 1\n' + path.read_bytes())
+        if options.guard_only:
+            path=src/'ce_aa_usb_client.c'
+            path.write_bytes(b'#define OASIS_SINGLE_ATTACH27 1\n'+path.read_bytes())
+        else:
+            for name in ('ce_aa_projection.c', 'ce_aa_native_display.cpp'):
+                path = src / name
+                path.write_bytes(b'#define OASIS_GRACE19 1\n' + path.read_bytes())
         sys.argv[1:] = ['--compiler', os.environ['GD13MY_HOME_CC'],
                         '--rom-exports', os.environ['GD13MY_HOME_EXPORTS'],
                         '--bearssl-source', str(deps / 'bearssl-0.6'),

@@ -1,0 +1,14 @@
+[
+  {
+    "dll": "3427397e1cca1be709939ccc09f3aebdd4a84da308404cfe8aea63003f9d5ed3",
+    "overlaps": 12,
+    "duplicate_version_writes": 12,
+    "clean_reentry": 3
+  },
+  {
+    "dll": "ba3299cceb20d83325bf65485e2e55ff80e80cb0159ebe37cd3e6597d8e70eb5",
+    "overlaps": 12,
+    "duplicate_version_writes": 0,
+    "clean_reentry": 3
+  }
+]
