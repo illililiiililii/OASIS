@@ -1,5 +1,5 @@
 """Low-load differential microbenchmark for DSP MMIO trace cap; no DSP/device."""
-import ast, json, subprocess, time, types
+import ast, json, random, subprocess, time, types
 from pathlib import Path
 class Lib:
  def __init__(self): self.calls=0
@@ -23,5 +23,13 @@ def speed(source):
  return (time.perf_counter_ns()-t)/1e6,c['lib'].calls
 old=subprocess.check_output(['git','show','2de7d2c:tools/oasis_stock_core.py'],text=True,encoding='utf-8');new=Path('tools/oasis_stock_core.py').read_text(encoding='utf-8')
 for cap in (0,2999,3000): assert check(old,cap)==check(new,cap)
+# Independent mixed-access sequence, including queue registers and invalid widths.
+for cap in (0,2999,3000):
+ x,y=load(old,cap),load(new,cap); rng=random.Random(5401)
+ addrs=(0x01840000,0x01840020,0x01848000,0x01c00100,0x01c0481c,0x48094108,0x4809410c,0x480940c0,0x12345678)
+ for _ in range(3000):
+  addr=rng.choice(addrs); width=rng.choice((1,2,4)); value=rng.choice((None,0,1,0x12345678))
+  assert x['access'](addr,width,value)==y['access'](addr,width,value)
+ assert x['events']==y['events'] and x['regs']==y['regs'] and x['faults']==y['faults'] and x['outbox']==y['outbox']
 trials=[{'baseline_ms':(a:=speed(old))[0],'baseline_pc_calls':a[1],'patched_ms':(b:=speed(new))[0],'patched_pc_calls':b[1]} for _ in range(3)]
 print(json.dumps({'scope':'synthetic Python callback microbenchmark; no emulator or device; results not video FPS','calls_per_run':100000,'differential_caps':[0,2999,3000],'trials':trials},indent=2))

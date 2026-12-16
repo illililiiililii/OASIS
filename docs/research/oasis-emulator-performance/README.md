@@ -18,7 +18,7 @@ Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용�
 
 ## 안전한 국소 수정과 검증
 
-`tools/oasis_stock_core.py`의 `access`는 events 기록 한도 3000건 이후에도 모든 정상 DSP 버스 접근에서 PC 조회·문자열·리스트를 만들었다. 이를 한도 이후에는 생략하고 예상하지 못한 접근 또는 QDMA 예외가 발생할 때는 같은 오류 기록을 생성하도록 했다. 실행·MMIO 동작과 검사 정책은 유지한다. 기존/변경의 정상 read/write, 알 수 없는 read/write, QDMA 예외를 trace 0·2999·3000건에서 차등 확인하고 Python 컴파일 검사를 통과했다. [재현](../../../tools/oasis_perf_callback_bench.py), [세 차례 합성 결과](RAW_LOGS/callback-bench.json): 10만 처리 36.2–37.1ms → 16.1–16.7ms, 모의 PC 조회 100000 → 0. Python 콜백만의 synthetic microbenchmark이고 실제 FFI 비용·DSP 속도·FPS 개선 수치는 아니다. 실기능 정상성, 실제 trace 분포와 A/B는 단독 실행 전 미검증이므로 Astra에 통합을 요구하지 않는다.
+`tools/oasis_stock_core.py`의 `access`는 events 기록 한도 3000건 이후에도 모든 정상 DSP 버스 접근에서 PC 조회·문자열·리스트를 만들었다. 이를 한도 이후에는 생략하고 예상하지 못한 접근 또는 QDMA 예외가 발생할 때는 같은 오류 기록을 생성하도록 했다. 실행·MMIO 동작과 검사 정책은 유지한다. 기존/변경의 정상 read/write, 알 수 없는 read/write, QDMA 예외 및 9000개 혼합 읽기·쓰기·미지원 접근을 trace 0·2999·3000건에서 차등 확인하고 Python 컴파일 검사를 통과했다. [재현](../../../tools/oasis_perf_callback_bench.py), [세 차례 합성 결과](RAW_LOGS/callback-bench.json): 10만 처리 72.8–75.7ms → 31.5–32.8ms, 모의 PC 조회 100000 → 0. Python 콜백만의 synthetic microbenchmark이고 실제 FFI 비용·DSP 속도·FPS 개선 수치는 아니다. 실기능 정상성, 실제 trace 분포와 A/B는 단독 실행 전 미검증이므로 Astra에 통합을 요구하지 않는다.
 
 ## 외부 영상
 
@@ -33,3 +33,5 @@ Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용�
 추가 분해: 첫 ACK를 제외한 3244개 ACK에 연결된 `host_dsp_ns`의 합계는 715.4초로 같은 첫→마지막 ACK 구간 1800.7초의 약 39.7%다. `send`가 호출 스레드에서 동기 실행되므로 그 호출 중 ARM 진행이 대기하는 코드 근거가 있다. 단, 별도의 60.3% 전체가 ARM 실행이라는 뜻은 아니다. `oasis_live_phone.py:screen`은 각 ACK마다 RGB 합성·전체 화면 해시, VID 평면 480행 복사·변환·해시를 수행하고, `oasis_surface.py:complete`도 768000바이트 읽기·해시와 footprint 검사를 수행한다. 이 기능은 실측의 안전·정확성 검증에 필수이며, 현재 각 작업의 소요 시간은 분리하지 않았다. 부하가 없는 대조군과 결과 동일성 시험 없이 이 검사를 제거하거나 감소시키지 않는다.
 
 과거 `docs/research/gd13my-hardware-acceleration/av8.md`에는 동일 조건으로 순정 파일 배치와 기존 RC5의 카메라 준비 약 1.1–2.1초 대 209초, 파일 배치 대조군 약 1.5–2.5초가 기록돼 있다. 이는 에뮬레이터 내 FAT 체인·파일 배치가 큰 지연에 관여할 수 있음을 보여주는 기존 대조이며, 같은 영상의 최초 동의 표시 시간이나 초기 에뮬레이터와의 성능 회귀를 보여주지는 않는다.
+
+[프로파일러 준비](../../../tools/oasis_perf_profile.py)는 임시 가상 시험에 한해 Python 함수의 호출 횟수·자기 시간과 누적 시간, 호스트 경과 및 프로세스 CPU를 JSON으로 기록한다. `--help` 실행으로 출력 생성을 확인했다. cProfile 자체가 성능을 바꾸고 native Unicorn/DSP 내부는 분해하지 못하므로 반드시 무계측 실행과 비교해야 한다. 현재 실폰·WinCE 내구 시험 중이며 이 프로파일러로 게스트를 실행하지 않았다.

@@ -8,21 +8,21 @@
   ],
   "trials": [
     {
-      "baseline_ms": 37.102,
+      "baseline_ms": 74.6067,
       "baseline_pc_calls": 100000,
-      "patched_ms": 16.7322,
+      "patched_ms": 32.7897,
       "patched_pc_calls": 0
     },
     {
-      "baseline_ms": 36.1872,
+      "baseline_ms": 72.8334,
       "baseline_pc_calls": 100000,
-      "patched_ms": 16.1167,
+      "patched_ms": 31.849,
       "patched_pc_calls": 0
     },
     {
-      "baseline_ms": 36.9502,
+      "baseline_ms": 75.6846,
       "baseline_pc_calls": 100000,
-      "patched_ms": 16.1232,
+      "patched_ms": 31.5062,
       "patched_pc_calls": 0
     }
   ]
