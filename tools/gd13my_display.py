@@ -264,6 +264,22 @@ class LcdDisplay(ResetBank):
         if scanout == self._last_scanout and self.global_alpha == self._last_alpha:
             report, frame = self._last_capture
             return report.copy(), frame
+        # A single opaque full-screen video plane completely covers GFX.
+        # Keep the source snapshots and cache key above for ownership and
+        # change detection, but avoid converting hidden RGB565 pixels.
+        if self.global_alpha is None and key is None and len(overlays) == 1:
+            _, (_, x, y, w, h, source_w, source_h, video_stride, _), data = overlays[0]
+            if (x, y, w, h) == (0, 0, width, height):
+                overlay = self.convert_uyvy(data, source_w, source_h, video_stride, (w, h))
+                header = f'P6\n{width} {height}\n255\n'.encode('ascii')
+                frame = header + bytes(overlay)
+                report = {'status': 'captured', 'base': hex(base), 'width': width, 'height': height,
+                          'stride': stride, 'uyvy_planes': 1,
+                          'uniform': overlay == bytes(overlay[:3]) * (width * height)}
+                self._last_scanout = scanout
+                self._last_alpha = self.global_alpha
+                self._last_capture = report.copy(), frame
+                return report, frame
         row_bytes = width * 2
         if stride == row_bytes and backdrop is None:
             packed = source
@@ -409,3 +425,4 @@ class LcdDisplay(ResetBank):
             if all(pixel(px, py) == 0 for px, py in arms):
                 return x, y
         return None
+

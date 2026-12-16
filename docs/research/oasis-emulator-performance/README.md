@@ -39,3 +39,13 @@ Astra가 끝낸 로컬 `Workspace/astra-dsp/live05/live.jsonl`을 읽기 전용�
 ### DSP 실행 루프 중복 cycle 조회
 
 `oasis_stock_core.execute.advance`는 동기 DSP 실행이 멈춰 있는 상태에서 루프 조건과 본문에서 `lib.get_cycle(cpu)`를 연속 두 번 호출했다. 고정 외부 엔진 `7a7d9c98`의 `core/c6x_core.c:490`은 `return c->cycle`만 수행한다. 루프 반복당 한 번만 읽도록 변경했다. 명령·사이클 생략이나 배치 크기 변경은 없다. [실제 루프 AST를 이용한 대조](../../../tools/oasis_perf_advance_bench.py)에서 빈 예산, 일반 예산, 배치 경계, 응답 도착, fault, undefined의 여섯 조건의 결과·사이클·단계·tail·오류를 비교했다. [세 합성 반복](RAW_LOGS/advance-bench.json): 10000 단계의 조회 20001→10001회, 시간 11.61–12.21→11.05–11.65ms. 모의 객체의 synthetic 미시 시험이며 실제 native FFI·영상 프레임 속도는 측정하지 않았다. 실행기가 비동기로 다른 스레드에서 동시에 진행하지 않는 현재 사용 계약에만 유효하며, 실제 게스트·DSP A/B와 정확성 검증 전 일반 통합을 보류한다.
+
+### 전체 화면 불투명 UYVY 합성
+
+`tools/gd13my_display.py:capture_rgb`는 색상 키와 alpha 설정이 없고 단일 UYVY 평면이 화면 전체를 불투명하게 덮어도, 가려지는 RGB565 GFX의 전체 색 변환을 먼저 수행하고 결과를 덮어썼다. 이 엄격한 조건에 한해 숨겨진 변환을 생략한다. 기존 RAM 읽기, 레이아웃 검사, 변환기, scanout/cache key, report와 출력 픽셀은 유지한다. 색상 키, alpha, 복수 평면이나 부분 화면은 기존 경로다. 재현 [차등 시험](../../../tools/oasis_perf_display_bench.py)은 실제 소프트웨어 색 변환으로 일반·단색·키·alpha·확대, 별도 memoryview 반환 및 캐시를 대조했다. 기존 관련 DISPC 단위 시험 두 개도 통과했다. [합성 타이밍](RAW_LOGS/display-bench.json)은 800×480, 매번 다른 GFX, 모의 고정 RGB 변환으로 8회 표시 시 기존 92.6–105.8ms → 22.9–25.2ms다. 이 수치는 화면 경로의 특정 조건만 나타내며 실제 변환기·WinCE·디스플레이 FPS가 아니다. 사용자가 보고한 DSP live의 실제 alpha/key 설정이 이 최적화 조건에 해당하는지는 미확인이다. 단독 게스트 픽셀·오버레이·카메라 회귀 및 성능 시험 전 통합하지 않는다.
+
+### Gemini 제안과 기존 네이티브 경계
+
+ARM은 Unicorn의 QEMU 기반 네이티브 DBT이며 `UC_HOOK_CODE`는 특정 관찰 주소에만 설치하고 전역 가상 시간 경로는 `UC_HOOK_BLOCK`을 쓴다. native block clock이 없으면 매 블록 Python fallback이고 DLL이 있으면 C에서 deadline까지 처리한다. C64x+는 Python 내부 인터프리터가 아니라 native C `tic6x-emu`이며 Python이 ctypes step·MMIO·QDMA 콜백을 중재한다. native MMC FIFO 및 GPTIMER 보조도 이미 존재한다. 따라서 Cython/C++로 전면 이전하기 전 실제 사용 중인 DLL·활성 hook, 경계 호출 횟수 및 wall/CPU 비중을 따로 확인해야 한다.
+
+타이머는 `service_block`의 다음 deadline이 이미 일부 이벤트 지향이지만 폴링도 남아 있다. 폴링 제거는 IRQ 순서·동시 기기·guest clock 차등 검증 전 제안 수준이다. framebuffer 변경 영역 갱신, SDL2/OpenGL은 LCD readback·키/alpha/후방 우선·scanout 일치가 필요하며 아직 비교하지 않았다. precise/fast는 펌웨어·장치의 필요한 동작과 검증을 건너뛰는 모드가 아니라 측정 및 관찰 빈도 선택으로만 설계해야 한다. CPU 엔진, Python 콜백, DSP native, 렌더링, 저장장치, logging, timer의 독립 wall/CPU 비중은 실행 환경 확보 전 미측정이다.

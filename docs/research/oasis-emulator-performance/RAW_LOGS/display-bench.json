@@ -1,0 +1,19 @@
+{
+  "scope": "synthetic RAM, fake video conversion for timing; not LCD FPS; correctness cases use software converter",
+  "cases": 6,
+  "frames_per_run": 8,
+  "runs": [
+    {
+      "before_ms": 101.5851,
+      "after_ms": 24.7835
+    },
+    {
+      "before_ms": 105.8485,
+      "after_ms": 22.9062
+    },
+    {
+      "before_ms": 92.6034,
+      "after_ms": 25.2234
+    }
+  ]
+}
