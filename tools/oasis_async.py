@@ -6,10 +6,24 @@ one thread from boot to shutdown, and only a completed .803 can publish.
 from concurrent.futures import ThreadPoolExecutor
 from ctypes import c_ubyte
 from hashlib import sha256
+from struct import unpack_from
 from threading import Event, get_ident
 from time import perf_counter_ns
 
 from oasis_surface import ARENA, LIMIT, PIXELS
+
+
+def decode_reply(before, ring):
+    """Inspect the pending stock RX descriptor before touching ARM RAM."""
+    base, = unpack_from('<I', before, 8)
+    index, _, count = unpack_from('<3I', ring, 0x4c)
+    if (count != 1 or index not in range(0x1068,0x1098,12)
+            or before[8:12] != ring[8:12] or base > 0xffff0000):
+        raise ValueError('invalid pending RX queue')
+    tag, words, va = unpack_from('<3I', ring, index)
+    if tag != 0x4803 or words < 24 or not base <= va < va+words*2 <= base+65536:
+        raise ValueError('invalid decode descriptor')
+    return ring[va-base:va-base+48]
 
 
 class Shadow:
@@ -97,15 +111,16 @@ class Independent:
         self.before = self.ring()
         self.mem.ring = self.before
         self.tick = tick
-        self.identity = p.seq, p.src, p.dest, p.length, p.header, p.input_hash
-        self.original = bytes(self.cpu.mem_read(p.dest, PIXELS+32))
+        self.identity = p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token
+        self.span = PIXELS + (64 if p.rotating else 32)
+        self.original = bytes(self.cpu.mem_read(p.dest, self.span))
         data = bytes(self.cpu.mem_read(p.src, p.length))
-        if self.original[PIXELS:] != p.header or sha256(data).hexdigest() != p.input_hash:
+        if self.original[p.token-p.dest:p.token-p.dest+32] != p.header or sha256(data).hexdigest() != p.input_hash:
             raise ValueError('ARM mutated submission')
         src, dest = p.src-ARENA, p.dest-ARENA
         self.mem.pool[src:src+p.length] = data
-        self.mem.pool[dest:dest+PIXELS+32] = self.original
-        self.callback, self.probe = probe, None
+        self.mem.pool[dest:dest+self.span] = self.original
+        self.callback, self.probe, self.arm_window = probe, None, None
         self.resume.clear()
         self.options.split_dma_probe = bool(probe)
         self.options.dma_probe = self._dma if probe else None
@@ -117,32 +132,43 @@ class Independent:
             return None
         if self.probe and not self.resume.is_set():
             try:
-                self.callback(*self.probe)
+                if self.arm_window is None:
+                    self.arm_window = self.callback(*self.probe)
+                # A PC fault-injection barrier may hold this one partial row
+                # while the owner services a virtual interrupt. Never block ARM.
+                if self.arm_window is not None and not self.arm_window() and not self.job.done():
+                    return None
             except BaseException:
                 self.failed = True
-                raise
-            finally:
                 self.resume.set()
+                raise
+            self.resume.set()
         if not self.job.done():
             return None
         self.failed = True
         reply, elapsed = self.job.result()
         p = self.options.surface
-        if (self.identity != (p.seq, p.src, p.dest, p.length, p.header, p.input_hash) or not p.active
+        if (self.identity != (p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token) or not p.active
                 or self.options.current_tag != 0x803 or self.ring() != self.before
-                or bytes(self.cpu.mem_read(p.dest, PIXELS+32)) != self.original):
+                or bytes(self.cpu.mem_read(p.dest, self.span)) != self.original):
             raise ValueError('ARM changed in-flight ownership or command')
         src, dest = p.src-ARENA, p.dest-ARENA
         data = self.mem.pool[src:src+p.length]
         if (sha256(data).hexdigest() != p.input_hash
                 or data != self.cpu.mem_read(p.src, p.length)
-                or self.mem.pool[dest+PIXELS:dest+PIXELS+32] != p.header):
+                or self.mem.pool[dest+PIXELS:dest+self.span] != self.original[PIXELS:]):
             raise ValueError('stale DSP input or overwritten token')
         # Complete the output handoff before publishing the stock ring/IRQ.
         # A rejected footprint cannot receive the subsequent ARM trailer.
-        if p.foot.size or p.foot.bad or 0 in p.map:
-            raise ValueError('incomplete or escaped DSP stores')
-        self.cpu.mem_write(p.dest, bytes(self.mem.pool[dest:dest+PIXELS]))
+        payload = decode_reply(self.before, self.mem.ring)
+        if p.foot.size or p.foot.bad:
+            raise ValueError('unsealed or escaped DSP stores')
+        # An OEM error still has to reach the waiting ARM caller. Suppress
+        # output publication and let Surface.complete withhold the fence.
+        if p.valid_response(payload):
+            if 0 in p.map:
+                raise ValueError('incomplete DSP stores')
+            self.cpu.mem_write(p.dest, bytes(self.mem.pool[dest:dest+PIXELS]))
         self.cpu.mem_write(self.options.pa, self.mem.ring)
         self.job = self.original = self.before = None
         self.failed = False

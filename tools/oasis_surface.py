@@ -5,6 +5,7 @@ from struct import pack, unpack
 
 ARENA, START, LIMIT = 0x82800000, 0x83600000, 0x83c00000
 CAPACITY, PIXELS = 300*1024, 800*480*2
+ROTATING = 0x244c5345
 REQUEST, DONE = 0x234c5345, 0x23444f4e
 BLACK = bytes((128,16))*384000
 U = C.c_uint32
@@ -43,15 +44,22 @@ class Surface:
                 int.from_bytes(payload[44:48], 'little') != 1600):
             raise ValueError('unsupported VID layout')
         token = dest+PIXELS
-        header = bytes(cpu.mem_read(token, 32))
         seq = self.seq + 1
-        if header != pack('<8I', REQUEST, seq, src, length, 0,0,0,0):
+        if seq == 1:
+            self.rotating = int.from_bytes(cpu.mem_read(token,4),'little') == ROTATING
+        if self.rotating:
+            if any(cpu.mem_read(token+32*(seq & 1),32)):
+                raise ValueError('previous token not clear')
+            token += 32*((seq-1) & 1)
+        header = bytes(cpu.mem_read(token, 32))
+        if header != pack('<8I', ROTATING if self.rotating else REQUEST, seq, src, length, 0,0,0,0):
             raise ValueError('missing or stale PC lease')
         if self.seq and (src,dest) != (self.src,self.dest):
             raise ValueError('redirected DMA')
         if self.published is not None:
             raise ValueError('previous lease has not been retired')
         self.src, self.dest, self.seq = src, dest, seq
+        self.token = token
         self.length, self.header = length, header
         self.input_hash = sha256(cpu.mem_read(src,length)).hexdigest()
         self.begin(dest)
@@ -89,17 +97,22 @@ class Surface:
         return dict(stores=f.stores, first_pc=hex(f.first_pc), last_pc=hex(f.last_pc),
                     dma_bytes=self.dma_bytes, outside=bool(f.bad), missing=self.map.count(0))
 
+    def valid_response(self, response):
+        return (len(response) >= 48 and response[:2] == b'\x03\x48'
+                and not int.from_bytes(response[4:6], 'little')
+                and int.from_bytes(response[24:28], 'little') == self.length
+                and unpack('<HH', response[10:14]) == (800,480))
+
     def complete(self, cpu, response, drop=False):
         if not self.active or len(response) < 48:
             raise ValueError('no outstanding surface or short response')
         coverage = self.finish()
-        pos = self.dest+PIXELS
+        pos = self.token
         data = bytes(cpu.mem_read(self.dest, PIXELS))
         consumed = int.from_bytes(response[24:28], 'little')
         status = int.from_bytes(response[4:6], 'little')
-        size = unpack('<HH', response[10:14])
-        valid = (not self.foot.size and response[:2] == b'\x03\x48' and not status and consumed == self.length and
-                 size == (800,480) and not coverage['outside'] and not coverage['missing'] and
+        valid = (not self.foot.size and self.valid_response(response)
+                 and not coverage['outside'] and not coverage['missing'] and
                  self.header == bytes(cpu.mem_read(pos, 32)) and
                  sha256(cpu.mem_read(self.src,self.length)).hexdigest() == self.input_hash)
         item = dict(seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
@@ -113,7 +126,7 @@ class Surface:
             raise ValueError('unexpected IRQ acknowledgment')
         item, valid = self.pending
         self.pending = None
-        address = self.dest+PIXELS
+        address = self.token
         if valid and bytes(cpu.mem_read(address,32)) == self.header:
             # A normal black second IDR is possible during AA startup.
             # The .061 startup clear adds 192000 stores ending at 83f08f78.

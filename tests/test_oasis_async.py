@@ -2,8 +2,9 @@
 from pathlib import Path
 from struct import pack, pack_into
 import sys
-from threading import get_ident, Event
+from threading import get_ident
 from types import SimpleNamespace
+from time import monotonic, sleep
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
@@ -19,7 +20,7 @@ class Arm:
         self.thread = get_ident()
         self.writes = []
         self.mem = {RING: bytearray(65536), BASE: bytearray(4096),
-                    START: bytearray(96), DEST: bytearray(PIXELS+32)}
+                    START: bytearray(96), DEST: bytearray(PIXELS+64)}
 
     def block(self, addr, length):
         if self.thread != get_ident():
@@ -54,13 +55,20 @@ def worker(args, shadow):
             shadow.pool[TOKEN-ARENA] ^= 1
         if args.fault == 'spill':
             p.foot.bad = 1
-        args.entered.set()
         if args.dma_probe:
             args.dma_probe(DEST, 32, 2)
         if args.fault == 'exception':
             raise ValueError('fault')
         p.seal()
-        shadow.mem_write(RING, bytes([1])+shadow.ring[1:])
+        ring = bytearray(shadow.ring)
+        pack_into('<III',ring,0x4c,0x1068,0,2 if args.fault=='duplicate' else 1)
+        pack_into('<III',ring,0x1068,0x4803,24,65500 if args.fault=='overrun' else 0x1100)
+        pack_into('<H',ring,0x1100,0x4803)
+        pack_into('<HH',ring,0x110a,800,480)
+        pack_into('<I',ring,0x1118,32)
+        if args.fault == 'status':
+            ring[0x1104] = 1
+        shadow.mem_write(RING,ring)
 
 
 class Handoff(unittest.TestCase):
@@ -68,7 +76,7 @@ class Handoff(unittest.TestCase):
         self.arm = Arm()
         self.p = Surface()
         self.opts = SimpleNamespace(pa=RING, surface=self.p, current_tag=0x802,
-                                    entered=Event(), fault=None)
+                                    fault=None)
         self.dsp = Independent(self.opts, self.arm, worker, BASE, 4096)
         self.addCleanup(self.dsp.close)
         self.assertNotEqual(self.opts.worker, get_ident())
@@ -79,7 +87,15 @@ class Handoff(unittest.TestCase):
         pack_into('<5I', payload, 0, 0x803, DEST, 0, START, 32)
         pack_into('<I', payload, 44, 1600)
         self.arm.mem_write(TOKEN, pack('<8I', REQUEST, 1, START, 32, 0,0,0,0))
+        self.payload = payload
         self.p.submit(self.arm, payload)
+
+    def wait_probe(self):
+        until = monotonic()+3
+        while self.dsp.probe is None:
+            if monotonic() >= until:
+                self.fail('no DMA barrier')
+            sleep(0.001)
 
     def test_preemption_and_order(self):
         notified = []
@@ -89,7 +105,7 @@ class Handoff(unittest.TestCase):
             self.assertEqual(self.arm.mem_read(DEST,4), bytes(4))
             notified.append(args)
         self.dsp.issue(0x803, 12, rear)
-        self.assertTrue(self.opts.entered.wait(3))
+        self.wait_probe()
         with self.assertRaises(RuntimeError):
             self.dsp.issue(0x803, 13)
         with self.assertRaises(RuntimeError):
@@ -115,9 +131,77 @@ class Handoff(unittest.TestCase):
         self.assertEqual(self.p.retired,1)
         self.assertIsNone(self.dsp.poll())
 
+    def test_immediate_retry_without_poll(self):
+        from oasis_surface import ROTATING
+        p = self.opts.surface = Surface()
+        reply = bytearray(48)
+        pack_into('<H',reply,0,0x4803)
+        pack_into('<HH',reply,10,800,480)
+        pack_into('<I',reply,24,32)
+        for seq in range(1,5):
+            token = TOKEN+32*((seq-1) & 1)
+            self.arm.mem_write(token, pack('<8I',ROTATING,seq,START,32,0,0,0,0))
+            if seq > 1:
+                with self.assertRaises(ValueError):
+                    p.check_return(self.arm)
+                self.arm.mem_write(p.published,bytes(32))
+                p.check_return(self.arm)
+            p.submit(self.arm,self.payload)
+            self.dsp.issue(0x803,seq)
+            self.dsp.job.result(3)
+            self.assertEqual(self.dsp.poll()[1],seq)
+            item = p.complete(self.arm,reply)
+            p.acknowledge(self.arm)
+            self.assertTrue(item['fenced'])
+            self.assertEqual(p.published,token)
+        self.arm.mem_write(token,bytes(32))
+        p.check_return(self.arm)
+        self.assertEqual(p.retired,4)
+
+    def test_dirty_inactive_token(self):
+        from oasis_surface import ROTATING
+        self.arm.mem_write(TOKEN, pack('<8I',ROTATING,1,START,32,0,0,0,0))
+        self.arm.mem_write(TOKEN+32,b'x')
+        with self.assertRaises(ValueError):
+            Surface().submit(self.arm,self.payload)
+
+    def test_receive_error_but_no_pixels(self):
+        self.opts.fault = 'status'
+        self.dsp.issue(0x803, 12)
+        self.dsp.job.result(3)
+        self.assertEqual(self.dsp.poll()[0],0x42)
+        self.assertEqual(self.arm.writes,[TOKEN,RING])
+        item = self.p.complete(self.arm,self.arm.mem_read(RING+0x1100,48))
+        self.p.acknowledge(self.arm)
+        self.assertEqual(item['status'],1)
+        self.assertFalse(item['fenced'])
+        self.assertIsNone(self.p.published)
+        self.assertEqual(self.arm.mem_read(DEST,4),bytes(4))
+
+    def test_interrupt_barrier(self):
+        queued = [1]
+        notices = []
+        def irq(*args):
+            notices.append(args)
+            return lambda: not queued
+        self.dsp.issue(0x803, 12, irq)
+        self.wait_probe()
+        self.assertIsNone(self.dsp.poll())
+        self.assertEqual(len(notices), 1)
+        self.assertIsNone(self.dsp.poll())
+        self.assertFalse(self.dsp.job.done())
+        self.assertEqual(self.arm.writes,[TOKEN])
+        queued.clear()
+        ready = self.dsp.poll()
+        if ready is None:
+            self.dsp.job.result(3)
+            ready = self.dsp.poll()
+        self.assertEqual(ready[0],0x42)
+        self.assertEqual(len(notices), 1)
+
     def test_shutdown_in_dma(self):
         self.dsp.issue(0x803, 12, lambda *_: self.fail('abandoned callback'))
-        self.assertTrue(self.opts.entered.wait(3))
+        self.wait_probe()
         self.dsp.close()
         self.assertEqual(self.arm.writes,[TOKEN])
         self.assertIsNone(self.opts.arena)
@@ -126,10 +210,9 @@ class Handoff(unittest.TestCase):
         def cancel(*args):
             raise ValueError('cancel handoff')
         self.dsp.issue(0x803, 12, cancel)
-        self.assertTrue(self.opts.entered.wait(3))
+        self.wait_probe()
         with self.assertRaisesRegex(ValueError, 'cancel handoff'):
-            while not self.dsp.resume.is_set():
-                self.dsp.poll()
+            self.dsp.poll()
         self.dsp.close()
         self.assertEqual(self.arm.writes,[TOKEN])
 
@@ -160,7 +243,7 @@ def conflict(mode):
     return test
 
 
-for mode in [RING, START, DEST, TOKEN, 'partial', 'worker-input', 'spill', 'worker-token', 'sequence']:
+for mode in [RING, START, DEST, TOKEN, 'partial', 'worker-input', 'spill', 'worker-token', 'sequence', 'duplicate', 'overrun']:
     setattr(Handoff,'test_conflict_'+str(mode),conflict(mode))
 
 if __name__ == '__main__':
