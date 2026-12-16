@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+## [DSP27](research/gd13my-hardware-acceleration/dsp27.md) · ARM 반환 순서 시험 통과, 물리 완료와 DMB 배타 소유 미확인
+
 ## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 실폰 1시간·비동기 후진·ARM 검사 인계
 
 ## DSP 22 · [WinCE .061 통합 및 PC 전용 검증](research/gd13my-hardware-acceleration/dsp22.md)

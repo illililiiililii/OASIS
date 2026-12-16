@@ -1,5 +1,7 @@
 # 다음 작업
 
+## [DSP27](research/gd13my-hardware-acceleration/dsp27.md) · ARM 반환 순서 시험 통과, 물리 완료와 DMB 배타 소유 미확인
+
 ## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 최종 PA와 배타 소유, 물리 DMA 및 표시 종료 증명 필요
 
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
