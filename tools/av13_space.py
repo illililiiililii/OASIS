@@ -57,9 +57,12 @@ def assess(media, disk, restored):
                  "four-applied", "coldfour")] if restored else []
     source = bound_snapshot(media, disk, OEM/"GD13MY", journals,
                             RETURN_PIN if restored else STOCK_PIN)
+    return assess_pair(source, load(ROOT/"archive"), PAIR)
+
+
+def assess_pair(source, pair, pins):
     volume = source.volume
-    pair = load(ROOT/"archive")
-    if volume[13] != 1 or tuple(map(digest, pair)) != PAIR:
+    if volume[13] != 1 or tuple(map(digest, pair)) != pins:
         raise ValueError("Wrong cluster size or archive")
     sizes = {}
     for path, data in app_files(*pair):
