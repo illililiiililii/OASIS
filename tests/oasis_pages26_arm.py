@@ -10,10 +10,9 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC
 
 
-def run():
+def compile_probe(src):
     with tempfile.TemporaryDirectory() as tmp:
         image = Path(tmp) / 'pages.elf'
-        src = '#include "ce_dsp_pages.h"\nint probe(const I30DspPages *a, unsigned n, const I30DspPages *b, unsigned s){return i30_dsp_video_pair(a,n,b,s);}'
         subprocess.run([os.environ['GD13MY_HOME_CC'], '-Os', '-Wall', '-Werror',
                         '-mcpu=cortex-a8', '-marm', '-mfloat-abi=soft', '-ffreestanding',
                         '-nostdlib', '-Wl,-Ttext=0x10000,-e,probe',
@@ -24,7 +23,16 @@ def run():
         with image.open('rb') as f:
             elf = ELFFile(f)
             pc = elf.header.e_entry
-            cpu.mem_write(0x10000, elf.get_section_by_name('.text').data())
+            for section in elf.iter_sections():
+                if section['sh_flags'] & 2 and section['sh_type'] != 'SHT_NOBITS':
+                    cpu.mem_write(section['sh_addr'], section.data())
+
+    return cpu, pc
+
+
+def run():
+    src = '#include "ce_dsp_pages.h"\nint probe(const I30DspPages *a, unsigned n, const I30DspPages *b, unsigned s){return i30_dsp_video_pair(a,n,b,s);}'
+    cpu, pc = compile_probe(src)
 
     def check(expected, *, va=0x32000000, pa=0x8364b000, pages=188, shift=8,
               locked=1, hole=None, n=2517, count=None):
