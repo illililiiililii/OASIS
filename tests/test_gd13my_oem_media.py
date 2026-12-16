@@ -78,6 +78,23 @@ class OemMediaRunTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'extra.bin'):
                 verify_copy(usb, expected)
 
+    def test_usb_extent_rejects_short_or_invalid_reads(self):
+        from gd13my_usb_32k import FileExtent
+        from tempfile import TemporaryFile
+        with TemporaryFile(buffering=0) as f:
+            f.write(b'01234567')
+            with self.assertRaises(ValueError):
+                FileExtent(f,9)
+            extent=FileExtent(f,8)
+            self.assertEqual(extent[5:8], b'567')
+            self.assertEqual(extent[0:2], b'01')
+            for key in (slice(-1,2),slice(3,2),slice(None,4),slice(0,9)):
+                with self.assertRaises(ValueError):
+                    extent[key]
+            f.truncate(4)
+            with self.assertRaisesRegex(OSError,'Short staged'):
+                extent[2:8]
+
     def test_32k_reserved_entries_at_16gib_boundary(self):
         from gd13my_usb_32k import empty_volume
         from struct import unpack_from

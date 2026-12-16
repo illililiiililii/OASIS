@@ -1,0 +1,44 @@
+{
+  "before": {
+    "files_verified": 58,
+    "cluster_bytes": 32768,
+    "partition_start_lba": 2048,
+    "partition_count": 1,
+    "fat_copies": 2,
+    "initial": 72441856,
+    "after": 2769133568,
+    "peak": 2774380544,
+    "seconds": 3.532287699985318,
+    "cpu": 3.359375,
+    "random_seconds": 0.005662799987476319,
+    "probes": "7bf75eec13ed17f6537dd7985bbad36770db77d3d498cbf1c802771e42a0d4a4"
+  },
+  "after": {
+    "files_verified": 58,
+    "cluster_bytes": 32768,
+    "partition_start_lba": 2048,
+    "partition_count": 1,
+    "fat_copies": 2,
+    "initial": 72605696,
+    "after": 95916032,
+    "peak": 101163008,
+    "seconds": 3.167117499979213,
+    "cpu": 3.09375,
+    "random_seconds": 0.05419090000214055,
+    "probes": "7bf75eec13ed17f6537dd7985bbad36770db77d3d498cbf1c802771e42a0d4a4"
+  },
+  "unbuffered": {
+    "files_verified": 58,
+    "cluster_bytes": 32768,
+    "partition_start_lba": 2048,
+    "partition_count": 1,
+    "fat_copies": 2,
+    "initial": 72814592,
+    "after": 90112000,
+    "peak": 94310400,
+    "seconds": 3.181189799972344,
+    "cpu": 3.046875,
+    "random_seconds": 0.01413750002393499,
+    "probes": "7bf75eec13ed17f6537dd7985bbad36770db77d3d498cbf1c802771e42a0d4a4"
+  }
+}

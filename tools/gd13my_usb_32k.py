@@ -4,8 +4,8 @@ from bisect import bisect_right
 from hashlib import file_digest
 from io import BufferedIOBase
 import json
-from mmap import ACCESS_READ, mmap
 from os import fstat
+import os
 from pathlib import PurePosixPath
 from struct import pack_into, unpack_from
 
@@ -19,6 +19,30 @@ SECTOR = 512
 CLUSTER = 32 * 1024
 RESERVED = 32
 COPIES = 2
+
+
+class FileExtent:
+    """Single-threaded virtual USB extent. Reads stay on one pinned descriptor."""
+    def __init__(self, handle, size):
+        if os.fstat(handle.fileno()).st_size != size:
+            raise ValueError('Staged file length changed before open')
+        self.handle, self.size = handle, size
+
+    def __len__(self):
+        return self.size
+
+    def __getitem__(self, key):
+        if (not isinstance(key, slice) or key.step is not None or
+                not isinstance(key.start, int) or not isinstance(key.stop, int) or
+                not 0 <= key.start <= key.stop <= self.size):
+            raise ValueError('Invalid extent range')
+        n = key.stop - key.start
+        if self.handle.tell() != key.start:
+            self.handle.seek(key.start)
+        chunk = self.handle.read(n)
+        if len(chunk) != n:
+            raise OSError('Short staged file read')
+        return chunk
 
 
 class BenchUsb(BufferedIOBase):
@@ -153,8 +177,8 @@ def staged_usb_32k(source, bundle, stack):
             dentry.filesize = size
             fs.fs.update_directory_entry(dentry.get_parent_dir())
             origin = offset + fs.fs.get_data_cluster_address(chain[0])
-            handle = stack.enter_context(path.open('rb'))
-            extents.append((origin, stack.enter_context(mmap(handle.fileno(), 0, access=ACCESS_READ))))
+            handle = stack.enter_context(path.open('rb', buffering=0))
+            extents.append((origin, FileExtent(handle, size)))
         fs.fs.flush_fat()
         allocated = {i for i in range(2, clusters + 2) if fs.fs.fat[i]}
     next_free = next(i for i in range(2, clusters + 2) if i not in allocated)
