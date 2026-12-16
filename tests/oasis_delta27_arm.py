@@ -12,7 +12,10 @@ from oasis27_delta import build, inspect, ENTRY, FINAL
 def run(consumer=None, *, handles=False):
     stock,target,dll,table,data=parts=build()
     result=inspect(parts)
-    if handles:
+    if handles=='pair':
+        code="""#include "oasis_delta_pair29.h"
+        int probe(Pair29 *f, Request27 *q,Cas27 c){return pair29(f,q,c);}"""
+    elif handles:
         code="""#include "oasis_delta_handle27.h"
         int probe(File27 *f, Request27 *q,Cas27 c){return file27(f,q,c);}"""
     else:

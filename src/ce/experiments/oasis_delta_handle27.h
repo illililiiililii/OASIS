@@ -20,9 +20,40 @@ typedef struct {
     Word result;
 } Request27;
 
+/* Private, only while the caller owns busy. */
+static int operate27(File27 *f, Request27 *q) {
+    int ok=0;
+    if(f->reader && f->epoch==q->epoch && f->owner==q->owner) {
+        switch(q->op) {
+        case SEEK27:
+            if(q->length>49280201u) break;
+            f->cursor=q->length;
+            /* fall through */
+        case TELL27:
+            q->result=f->cursor;
+            ok=1;
+            break;
+        case READ27:
+            if(read27(f->reader,f->cursor,q->length,q->out)) {
+                f->cursor+=q->length;
+                q->result=q->length;
+                ok=1;
+            }
+            break;
+        case CLOSE27:
+            f->reader->cached=0;
+            f->reader=0;
+            f->cursor=f->owner=0;
+            ok=1;
+            break;
+        }
+    }
+    return ok;
+}
+
 /* Caller owns request and output even on contention. Never hold this lock
    across a UI wait. Return 0 invalidates the entire output of that request. */
-static int file27(File27 *f, Request27 *q, Cas27 cas) {
+static inline int file27(File27 *f, Request27 *q, Cas27 cas) {
     if(!q) return 0;
     q->result=0;
     if(!f || !cas || !q->owner) return 0;
@@ -47,30 +78,8 @@ static int file27(File27 *f, Request27 *q, Cas27 cas) {
             q->result=++f->epoch;
             ok=1;
         }
-    } else if(f->reader && f->epoch==q->epoch && f->owner==q->owner) {
-        switch(q->op) {
-        case SEEK27:
-            if(q->length>49280201u) break;
-            f->cursor=q->length;
-            /* fall through */
-        case TELL27:
-            q->result=f->cursor;
-            ok=1;
-            break;
-        case READ27:
-            if(read27(f->reader,f->cursor,q->length,q->out)) {
-                f->cursor+=q->length;
-                q->result=q->length;
-                ok=1;
-            }
-            break;
-        case CLOSE27:
-            f->reader->cached=0;
-            f->reader=0;
-            f->cursor=f->owner=0;
-            ok=1;
-            break;
-        }
+    } else {
+        ok=operate27(f,q);
     }
     if(cas(&f->busy,0,1)!=1) return 0;
     return ok;

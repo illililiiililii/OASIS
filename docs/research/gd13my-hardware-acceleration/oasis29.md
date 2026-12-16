@@ -40,3 +40,11 @@
 GD13MY_CLOCK_DLL에 검증된 gd13my-block-clock.dll(de47267a…65e5)을 지정한 뒤 python -m unittest로 tests.test_oasis29_fault, tests.test_av10_io, tests.test_gd13my_oem_media, tests.test_oasis29_metadata, tests.test_av9_raw, tests.test_oasis27_trace, tests.test_oasis27_menu, tests.test_gd13my_peripherals, tests.test_gd13my_viewer, tests.test_gd13my_native_timer 111건 모두 통과했다. 이 관찰기 수정은 앞의 탐색기 실행 이후 적용했다.
 
 후속 수정에서 명시적인 R1/R1b 보호 거절의 WP_VIOLATION과 CSRE bit26·IE bit28이 모두 설정된 경우에 한해 CERR를 반영했다. BWE=0에서 32비트 DATA 쓰기는 저장하지 않고 IE bit29가 설정된 경우 BADA를 반영한다. ERRI는 32비트 STAT W1C 후 남은 상위 오류에서 계산한다. ISE가 꺼진 경우 인터럽트를 내지 않는 조건도 확인했다. 위와 같은 10개 모듈 112건 통과. 정상 CMD24 거부 관측 조건인 CSRE=0은 그대로 유지한다. 모든 SD 프로토콜 및 타임아웃 구현으로 확대하지 않는다. 후속 검증은 새로운 실제 접근 관측에 따라 결정한다.
+
+## OASIS 29 · 27D의 헤더와 본문 결속 실험
+
+[실험용 슬롯](../../../src/ce/experiments/oasis_delta_pair29.h)은 헤더 44바이트에 성공하면 세대 번호를 반환한다. 본문 열기와 중도 취소에 같은 소유자·세대·읽기 객체를 요구한다. 다른 요청이 읽는 동안 닫기나 취소를 허용하지 않는다. 새 방식은 전용 인터페이스다. 바이트 수를 반환하는 기존 헤더 방식과 혼용하지 않는다.
+
+- [ARM](oasis29/pair.json)에서 tests/oasis_delta_handle27_arm.py --pair 21개, [기존 경로](oasis29/old-handle.json)에서 인자 없이 34개 검증. Unicorn의 원자 연산은 직렬 대역이고 압축 해제에는 순정 ARM 코드를 사용했다.
+- [Windows x64](oasis29/race.json)에서 MSVC 개발자 환경으로 cl.exe /O2 /W4 /WX /std:c11 /Isrc/ce/experiments tests/oasis_pair29_host.c 명령으로 별도 빌드했다. 두 실제 스레드, 합성 입력, Win32 InterlockedCompareExchange와 이벤트 대조로 1000회 열기·읽기·닫기, 점유 중 7000회 거부를 확인했다. 읽는 동안 소유자와 동일한 ID까지 전달해 잠금 자체를 시험했다.
+- 메모리 주소가 같아도 내용을 바꾸거나 객체를 재사용할 수 있다. 실제 파일 및 모듈 수명 고정, WinCE 원자 연산과 로더의 마지막 닫기, 스레드 종료 이후 처리 검증 전에는 제품에 연결하지 않는다.
