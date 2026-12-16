@@ -13,6 +13,9 @@ FALLBACK = {1: 'unsupported stream', 2: 'history limit', 3: 'input limit',
             4: 'missing random access', 5: 'initialization failed', 6: 'decode failed',
             7: 'state allocation failed', 8: 'return not confirmed', 9: 'presentation failed',
             10: 'VID1 completion fence unverified'}
+DSP_UNVERIFIED_V1 = ('exclusive owner generation', 'final pinned mapping and attributes',
+                     'ARM input cache publication', 'last DMA writer stopped',
+                     'output cache visibility', 'last DSS fetch', 'verified unmap')
 DETAIL = {'vid_init_try_ok', 'vid_decode_try_ok', 'vid_fail_sw_pictures', 'vid_return_ok_unknown',
           'ddraw_submit_ok', 'ddraw_unavailable', 'presentation_samples_ms', 'presentation_max_ms'}
 STAGES = {'rx_calls_bytes', 'rx_waits_ms', 'tls_chunks_ms', 'plain_copy_bytes_ms',
@@ -35,6 +38,7 @@ def summarize(data):
     requested = []
     cleanups = []
     fallback = Counter()
+    unverified = Counter()
     sample = {}
     for line in data.splitlines(keepends=True):
         row = _record(line)
@@ -49,6 +53,13 @@ def summarize(data):
             requested.append(MODES.get(a, 'UNKNOWN'))
         elif event == 'projection_cleanup':
             cleanups.append({'presented_frames': a, 'last_focus': b})
+        elif event == 'dsp_unverified':
+            if a != 1 or not b or b >> len(DSP_UNVERIFIED_V1):
+                unverified['unknown policy record'] += 1
+            else:
+                for bit, name in enumerate(DSP_UNVERIFIED_V1):
+                    if b & (1 << bit):
+                        unverified[name] += 1
         elif event == 'dsp_fallback':
             fallback[FALLBACK.get(a, f'unknown reason {a}')] += 1
         if event == 'perf_ms_frames':
@@ -114,6 +125,8 @@ def summarize(data):
             'local_present_max_ms': max(row['presentation_max_ms'][0] for row in detail) if local_samples else 'UNKNOWN',
             'detail_windows': len(detail),
         }
+    if unverified:
+        results['dsp_unverified_policy_counts'] = dict(unverified)
     return results
 
 

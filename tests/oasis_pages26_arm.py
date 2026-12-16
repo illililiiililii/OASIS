@@ -10,14 +10,14 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC
 
 
-def compile_probe(src):
+def compile_probe(src, *, flags=()):
     with tempfile.TemporaryDirectory() as tmp:
         image = Path(tmp) / 'pages.elf'
         subprocess.run([os.environ['GD13MY_HOME_CC'], '-Os', '-Wall', '-Werror',
                         '-mcpu=cortex-a8', '-marm', '-mfloat-abi=soft', '-ffreestanding',
                         '-nostdlib', '-Wl,-Ttext=0x10000,-e,probe',
                         '-I', str(Path(__file__).resolve().parents[1]/'src/ce/experiments'),
-                        '-x', 'c', '-', '-o', str(image)], input=src.encode(), check=True)
+                        *flags, '-x', 'c', '-', '-o', str(image)], input=src.encode(), check=True)
         cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
         cpu.mem_map(0x10000, 0x20000)
         with image.open('rb') as f:
