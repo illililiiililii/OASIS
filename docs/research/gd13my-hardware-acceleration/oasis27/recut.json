@@ -1,0 +1,63 @@
+{
+  "before": {
+    "owned": 322437,
+    "unowned": 69809,
+    "bad": 0
+  },
+  "after": {
+    "owned": 322419,
+    "unowned": 69809,
+    "bad": 0
+  },
+  "cut": "425c55bebdf55f786705775dc08500c01d33a850470c035887421ffa7d1f12e9",
+  "trace": {
+    "trace": "6970fe29e814492498aac7583e07143f99be5a339f3c6a40f3044c6e1ebc7eac",
+    "journal": "042a7c808988a1074fbaed0c4e77fcb98720baf2accd7b3c5e5174d2724798d3",
+    "commands": 3566,
+    "total_sectors": 78389,
+    "distinct": 76237,
+    "initial_diff": 0,
+    "mismatch_commands": 1436,
+    "first_equal": 1,
+    "peak_diff": 1,
+    "windows": 1436,
+    "first": [
+      [
+        2,
+        2
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        12,
+        12
+      ]
+    ],
+    "middle": [
+      [
+        1861,
+        1861
+      ],
+      [
+        1863,
+        1863
+      ]
+    ],
+    "last": [
+      [
+        3561,
+        3561
+      ],
+      [
+        3563,
+        3563
+      ],
+      [
+        3565,
+        3565
+      ]
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 ## OASIS 27 · [중단·재시도와 보존 설치](research/gd13my-hardware-acceleration/oasis27.md)
 
-27C OEM 준비 후 실제 적용 실패 err 112. 보존본과 신규 리소스 동시 적재 금지. av13_space 검사 수정 후 사전 거부. PC26 정전 후 68505개 미소유, 27D 차등 읽기 실험은 ARM 격리만 통과. 실제 DSP·독립 복구·재연결·무선·후진 미완료. RC6 보류, 실기 HOLD.
+PC26 뷰어가 정상 기준이다. 27C 적용 err 112 불합격, 순정 반환 두 경로 119개·USB 없는 콜드 일치. 복원 중 8번째 쓰기에서 재중단 후 OEM 완료에도 미소유 69809로 실패했다. 27D는 차등 리소스 ARM 판독기 실험이며 패키지가 아니다. tools/oasis27_results.py 및 tests/oasis_fat27_arm.py로 자료 재대조 가능. Workspace/oasis27c 및 oasis26/cycle/side27-* 보존. 실기 HOLD, RC6 보류.
 
 ## OASIS 26 · 2026-12-16 · [총괄 통합 및 재현](research/gd13my-hardware-acceleration/oasis26.md)
 

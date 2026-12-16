@@ -1,0 +1,130 @@
+{
+  "stock": {
+    "status": 0,
+    "reads": 11801,
+    "owned": 322418,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "short_bpb": {
+    "status": 1,
+    "reads": 1,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "geometry": {
+    "status": 2,
+    "reads": 1,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "short_mirror": {
+    "status": 1,
+    "reads": 3,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "different_mirror": {
+    "status": 3,
+    "reads": 3,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "root_cycle": {
+    "status": 4,
+    "reads": 11801,
+    "owned": 322418,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "short_directory": {
+    "status": 1,
+    "reads": 9218,
+    "owned": 1,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "full": {
+    "status": 4,
+    "reads": 12323,
+    "owned": 389300,
+    "allocated": 393213,
+    "outside": 0,
+    "largest": 1
+  },
+  "no_usb": {
+    "status": 4,
+    "reads": 12325,
+    "owned": 389300,
+    "allocated": 392246,
+    "outside": 0,
+    "largest": 967
+  },
+  "returned": {
+    "status": 0,
+    "reads": 11817,
+    "owned": 322419,
+    "allocated": 322419,
+    "outside": 0,
+    "largest": 39905
+  },
+  "cut": {
+    "status": 7,
+    "reads": 11819,
+    "owned": 322437,
+    "allocated": 392246,
+    "outside": 0,
+    "largest": 967
+  },
+  "second_return": {
+    "status": 7,
+    "reads": 11819,
+    "owned": 322419,
+    "allocated": 392228,
+    "outside": 0,
+    "largest": 967
+  },
+  "cut_3554": {
+    "status": 3,
+    "reads": 3875,
+    "owned": 0,
+    "allocated": 153757,
+    "outside": 0,
+    "largest": 39905
+  },
+  "retry_3554": {
+    "status": 7,
+    "reads": 11834,
+    "owned": 324669,
+    "allocated": 393174,
+    "outside": 6902,
+    "largest": 2912
+  },
+  "cut_3555": {
+    "status": 7,
+    "reads": 11086,
+    "owned": 228846,
+    "allocated": 297351,
+    "outside": 0,
+    "largest": 39905
+  },
+  "retry_3555": {
+    "status": 7,
+    "reads": 11834,
+    "owned": 324669,
+    "allocated": 393174,
+    "outside": 6902,
+    "largest": 2912
+  }
+}
