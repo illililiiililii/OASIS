@@ -9,7 +9,7 @@ from oasis_pages26_arm import compile_probe
 from oasis27_delta import build, inspect, ENTRY, FINAL
 
 
-def run():
+def run(consumer=None):
     stock,target,dll,table,data=parts=build()
     result=inspect(parts)
     cpu,pc=compile_probe('#include "oasis_delta27.h"\nint probe(Reader27 *r,Word a,Word b,Byte *d){return read27(r,a,b,d);}')
@@ -35,12 +35,15 @@ def run():
     top=heap
     faults=set()
     maximum=0
+    activity=dict(calls=0,source_bytes=0)
     def call(u,address,length,unused):
         nonlocal top,maximum
         arg,b,n,d=[u.reg_read(UC_ARM_REG_R0+i) for i in range(4)]
         ordinal=(address-stub)//4
         ret=arg
         if ordinal==0:
+            activity["calls"]+=1
+            activity["source_bytes"]+=n
             source=(stock,data)[arg]
             assert b+n<=len(source) and n<=33000
             part=source[b:b+n]
@@ -86,11 +89,21 @@ def run():
             block=bytes(cpu.mem_read(out,n))
             assert block==target[start:start+n]
             return block
+    if consumer is not None:
+        def invalidate():
+            cpu.mem_write(ctx+24,word(0))
+        return consumer(read,target,faults,activity,invalidate)
     first=next(a for a,b,c,k,h in ENTRY.iter_unpack(table) if not k)
     for error,start in [('read',0),('oom',0),('damage',0),('damage',first)]:
         faults.add(error)
         read(start,1,False)
         faults.clear()
+    read(0,1)
+    calls=activity["calls"]
+    read(1,1)
+    assert calls==activity["calls"]
+    read(len(target),1,False)
+    assert cpu.mem_read(ctx+24,4)==word(0)
     for start,n in [(len(target),1),(0xffffffff,2),(1,0xffffffff)]:
         read(start,n,False)
     for field,v in [(0,1),(4,0),(8,0xffffffff),(12,33001)]:
