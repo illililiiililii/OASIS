@@ -2,7 +2,7 @@
 
 ## OASIS 27 · [중단·재시도와 보존 설치](research/gd13my-hardware-acceleration/oasis27.md)
 
-476e363 중단 두 건에서 OEM 재시도 후에도 미소유 68505개로 탈락했다. 27C는 Workspace/oasis27c/cycle.log 및 Workspace/oasis26/cycle/side27-* 확인. 기존 작업 폴더 덮어쓰기 금지. 실폰 재연결은 잔여 레코드와 OUT 시간 초과로 분리. DSP ARM 격리 시험 통과, 실제 DMA·무선·후진·독립 복구 미완료. RC6 보류, 실기 HOLD.
+27C OEM 준비 후 실제 적용 실패 err 112. 보존본과 신규 리소스 동시 적재 금지. av13_space 검사 수정 후 사전 거부. PC26 정전 후 68505개 미소유, 27D 차등 읽기 실험은 ARM 격리만 통과. 실제 DSP·독립 복구·재연결·무선·후진 미완료. RC6 보류, 실기 HOLD.
 
 ## OASIS 26 · 2026-12-16 · [총괄 통합 및 재현](research/gd13my-hardware-acceleration/oasis26.md)
 

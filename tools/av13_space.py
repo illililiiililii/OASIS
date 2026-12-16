@@ -60,6 +60,32 @@ def assess(media, disk, restored):
     return assess_pair(source, load(ROOT/"archive"), PAIR)
 
 
+def allocation_window(extents, old, sizes, reserve, *, cap=393216):
+    """Pinned .061 PC observation only. Never infer a physical partition limit.
+
+    Model the observed OEM delete of the same pathname immediately before
+    create, charging one directory cluster per entry plus two markers.
+    No credit for files outside the observed window (caller must refuse them).
+    """
+    if cap < 3 or reserve < 0 or any(n<0 for n in old.values()):
+        raise ValueError("Invalid allocation window")
+    room=sum(extents)-reserve-2
+    low=room
+    limiting=None
+    first=None
+    for path,n in sizes.items():
+        if n<=0:
+            raise ValueError("Invalid file size")
+        room+=old.get(path,0)-n-1
+        if room<low:
+            limiting=path
+            low=room
+        if room<0 and first is None:
+            first=path
+    return dict(end_exclusive=cap, free=sum(extents), minimum_remaining=low,
+                limiting_member=limiting, first_overrun=first, reject=low<0)
+
+
 def assess_pair(source, pair, pins):
     volume = source.volume
     if volume[13] != 1 or tuple(map(digest, pair)) != pins:
@@ -79,9 +105,24 @@ def assess_pair(source, pair, pins):
     spans = list(runs(value & 0xfffffff for value, in entries))
     if sum(spans) != count - verify_raw_chains(volume, count):
         raise ValueError("Different free cluster counts")
+    if count!=512000 or offset!=3072*512+8:
+        raise ValueError("Unsupported .061 allocation model")
+    cap=393216
+    window=list(runs(value & 0xfffffff for value, in
+                     iter_unpack("<I",memoryview(volume)[offset:offset+(cap-2)*4])))
+    # Without the original file-sector map a cluster above the observed
+    # wrap point cannot safely be credited to a replacement.
+    outside=count-(cap-2)-(sum(spans)-sum(window))
+    old={p.casefold():(len(b)+511)//512 for p,b in app_files(*source.payloads)}
+    conditions=[]
+    for n in (0, 1, 4, 16, 8192, 16384, 32768):
+        row=screen(spans,list(sizes.values()),n)
+        plan=allocation_window(window,old,sizes,n,cap=cap)
+        row.update(window=plan, occupied_outside=outside,
+                   reject=row["reject"] or bool(outside) or plan["reject"])
+        conditions.append(row)
     return dict(binding=source.binding_sha256, member=max(sizes, key=sizes.get),
-                conditions=[screen(spans, list(sizes.values()), n)
-                            for n in (0, 1, 4, 16, 8192, 16384, 32768)])
+                conditions=conditions)
 
 
 if __name__ == "__main__":

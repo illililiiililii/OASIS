@@ -25,3 +25,14 @@ class Space(unittest.TestCase):
         for extents, sizes, reserve in (([], [1], 0), ([1], [], 0), ([3], [1], -1)):
             with self.assertRaises(ValueError):
                 screen(extents, sizes, reserve)
+
+    def test_observed_allocator_window(self):
+        from av13_space import allocation_window
+        new={'alt':96251}
+        self.assertFalse(screen([189582], [96251])['reject'])
+        self.assertTrue(allocation_window([70796], {'original':94610}, new,0)['reject'])
+        self.assertFalse(allocation_window([70796], {'alt':94610}, new,0)['reject'])
+        # Only a replacement preceding a new file can make space for it.
+        self.assertTrue(allocation_window([10],{'a':8},{'b':8,'a':1},0)['reject'])
+        self.assertFalse(allocation_window([10],{'a':8},{'a':1,'b':8},0)['reject'])
+        self.assertTrue(allocation_window([10],{'a':8},{'a':1,'b':8},6)['reject'])

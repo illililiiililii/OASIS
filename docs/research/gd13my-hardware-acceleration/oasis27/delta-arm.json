@@ -1,0 +1,15 @@
+{
+  "entries": 3117,
+  "bytes": 1763207,
+  "table": 62340,
+  "stock_reads": 18696379,
+  "output": 49280201,
+  "max_packed": 32397,
+  "table_sha": "abd399a9ecd500125cf6f45f2da78dbdb269ca86c98656495b1563186ae064ec",
+  "data_sha": "00c46b3b21232c824447cbb28a9cc60300d19a67d705def6683f42e96715ec87",
+  "output_sha": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e",
+  "crc_and_uncompress": "stock ARM",
+  "faults": 11,
+  "max_heap": 9520,
+  "arm_sha": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e"
+}
