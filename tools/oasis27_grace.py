@@ -12,7 +12,10 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('dest', type=Path)
     cli.add_argument('--guard-only',action='store_true')
+    cli.add_argument('--return29', action='store_true')
     options = cli.parse_args()
+    if options.return29 and options.guard_only:
+        cli.error('Choose a single experiment')
     dest = options.dest.resolve()
     root = ce.ROOT
     deps = root.parent / 'Workspace/work/renew-26-rear-nav-check/dependencies'
@@ -26,7 +29,10 @@ if __name__ == '__main__':
         else:
             for name in ('ce_aa_projection.c', 'ce_aa_native_display.cpp'):
                 path = src / name
-                path.write_bytes(b'#define OASIS_GRACE19 1\n' + path.read_bytes())
+                flags = b'#define OASIS_GRACE19 1\n'
+                if options.return29 and name == 'ce_aa_projection.c':
+                    flags += b'#define I30_RETURN15_TRIAL 1\n#define I30_TRACE16 1\n'
+                path.write_bytes(flags + path.read_bytes())
         sys.argv[1:] = ['--compiler', os.environ['GD13MY_HOME_CC'],
                         '--rom-exports', os.environ['GD13MY_HOME_EXPORTS'],
                         '--bearssl-source', str(deps / 'bearssl-0.6'),

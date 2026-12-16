@@ -1,0 +1,682 @@
+{
+  "phone": [
+    {
+      "session": 1,
+      "events": [
+        [
+          2680,
+          "present"
+        ],
+        [
+          2827,
+          "present"
+        ],
+        [
+          2988,
+          "present"
+        ],
+        [
+          2990,
+          "hide"
+        ],
+        [
+          3700,
+          "restore"
+        ],
+        [
+          4220,
+          "present"
+        ],
+        [
+          4372,
+          "present"
+        ],
+        [
+          4521,
+          "present"
+        ],
+        [
+          4523,
+          "hide"
+        ],
+        [
+          5233,
+          "restore"
+        ],
+        [
+          5791,
+          "present"
+        ],
+        [
+          6002,
+          "present"
+        ],
+        [
+          6145,
+          "present"
+        ],
+        [
+          6146,
+          "hide"
+        ],
+        [
+          7267,
+          "restore"
+        ],
+        [
+          8006,
+          "present"
+        ],
+        [
+          8601,
+          "present"
+        ],
+        [
+          9119,
+          "present"
+        ],
+        [
+          9121,
+          "hide"
+        ],
+        [
+          9920,
+          "restore"
+        ],
+        [
+          10862,
+          "present"
+        ],
+        [
+          11168,
+          "present"
+        ]
+      ],
+      "first_in": "version-ok",
+      "ms": 45056,
+      "io": [
+        [
+          "out",
+          10,
+          387
+        ],
+        [
+          "in",
+          12,
+          395
+        ],
+        [
+          "out",
+          197,
+          593
+        ]
+      ],
+      "count": 2163,
+      "presented": 14,
+      "distinct": 11,
+      "cancel_at": null,
+      "retired": false,
+      "error": null,
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": true,
+      "hidden": 4,
+      "visible": 4,
+      "peak": 2321450
+    }
+  ],
+  "cycles": [
+    {
+      "session": 1,
+      "events": [
+        [
+          4040,
+          "present"
+        ],
+        [
+          4046,
+          "hide"
+        ],
+        [
+          4969,
+          "restore"
+        ],
+        [
+          5308,
+          "present"
+        ],
+        [
+          5579,
+          "present"
+        ],
+        [
+          5804,
+          "present"
+        ],
+        [
+          6021,
+          "present"
+        ],
+        [
+          6023,
+          "hide"
+        ],
+        [
+          6801,
+          "restore"
+        ],
+        [
+          7081,
+          "present"
+        ],
+        [
+          8495,
+          "present"
+        ],
+        [
+          8497,
+          "hide"
+        ],
+        [
+          9295,
+          "restore"
+        ],
+        [
+          9580,
+          "present"
+        ],
+        [
+          10611,
+          "present"
+        ],
+        [
+          10613,
+          "hide"
+        ],
+        [
+          11449,
+          "restore"
+        ],
+        [
+          12366,
+          "present"
+        ],
+        [
+          12368,
+          "hide"
+        ],
+        [
+          13181,
+          "restore"
+        ],
+        [
+          14033,
+          "present"
+        ],
+        [
+          14446,
+          "hide"
+        ],
+        [
+          15331,
+          "restore"
+        ]
+      ],
+      "first_in": "version-ok",
+      "ms": 35351,
+      "io": [
+        [
+          "out",
+          10,
+          75
+        ],
+        [
+          "in",
+          12,
+          84
+        ],
+        [
+          "out",
+          197,
+          437
+        ]
+      ],
+      "count": 1661,
+      "presented": 11,
+      "distinct": 10,
+      "cancel_at": null,
+      "retired": true,
+      "error": null,
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": true,
+      "hidden": 6,
+      "visible": 6,
+      "peak": 2255914
+    }
+  ],
+  "resume": [
+    {
+      "session": 1,
+      "events": [],
+      "markers": [],
+      "tail": [],
+      "first_in": null,
+      "ms": 1544,
+      "io": [],
+      "count": 0,
+      "presented": 0,
+      "distinct": 0,
+      "cancel_at": null,
+      "retired": false,
+      "error": [
+        "out",
+        "Timeout",
+        121
+      ],
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": false,
+      "hidden": 0,
+      "visible": 0,
+      "peak": 0
+    }
+  ],
+  "return29": [
+    {
+      "session": 1,
+      "events": [
+        [
+          2660,
+          "present"
+        ],
+        [
+          2663,
+          "hide"
+        ],
+        [
+          3502,
+          "restore"
+        ],
+        [
+          3690,
+          "present"
+        ],
+        [
+          4196,
+          "present"
+        ],
+        [
+          4365,
+          "present"
+        ],
+        [
+          4529,
+          "present"
+        ],
+        [
+          4531,
+          "hide"
+        ],
+        [
+          5320,
+          "restore"
+        ],
+        [
+          5987,
+          "present"
+        ],
+        [
+          6630,
+          "present"
+        ],
+        [
+          6632,
+          "hide"
+        ],
+        [
+          7365,
+          "restore"
+        ],
+        [
+          7617,
+          "present"
+        ],
+        [
+          8603,
+          "present"
+        ],
+        [
+          8605,
+          "hide"
+        ],
+        [
+          9375,
+          "restore"
+        ],
+        [
+          10015,
+          "present"
+        ],
+        [
+          10556,
+          "present"
+        ],
+        [
+          10558,
+          "hide"
+        ],
+        [
+          11348,
+          "restore"
+        ],
+        [
+          11969,
+          "present"
+        ],
+        [
+          12469,
+          "present"
+        ],
+        [
+          12471,
+          "hide"
+        ],
+        [
+          13336,
+          "restore"
+        ],
+        [
+          14241,
+          "present"
+        ],
+        [
+          14242,
+          "hide"
+        ],
+        [
+          15033,
+          "restore"
+        ],
+        [
+          15956,
+          "present"
+        ],
+        [
+          15958,
+          "hide"
+        ],
+        [
+          16801,
+          "restore"
+        ],
+        [
+          17717,
+          "present"
+        ],
+        [
+          17719,
+          "hide"
+        ],
+        [
+          18487,
+          "restore"
+        ],
+        [
+          19110,
+          "present"
+        ],
+        [
+          19667,
+          "present"
+        ],
+        [
+          19669,
+          "hide"
+        ],
+        [
+          20369,
+          "restore"
+        ],
+        [
+          21198,
+          "present"
+        ],
+        [
+          21894,
+          "present"
+        ]
+      ],
+      "markers": [
+        [
+          1643,
+          "resume"
+        ],
+        [
+          2669,
+          "yield"
+        ],
+        [
+          3508,
+          "resume"
+        ],
+        [
+          3731,
+          "resume"
+        ],
+        [
+          4537,
+          "yield"
+        ],
+        [
+          5323,
+          "resume"
+        ],
+        [
+          6642,
+          "yield"
+        ],
+        [
+          7372,
+          "resume"
+        ],
+        [
+          8611,
+          "yield"
+        ],
+        [
+          9382,
+          "resume"
+        ],
+        [
+          10564,
+          "yield"
+        ],
+        [
+          11354,
+          "resume"
+        ],
+        [
+          12477,
+          "yield"
+        ],
+        [
+          13341,
+          "resume"
+        ],
+        [
+          14246,
+          "yield"
+        ],
+        [
+          15038,
+          "resume"
+        ],
+        [
+          15964,
+          "yield"
+        ],
+        [
+          16807,
+          "resume"
+        ],
+        [
+          17724,
+          "yield"
+        ],
+        [
+          18493,
+          "resume"
+        ],
+        [
+          19675,
+          "yield"
+        ],
+        [
+          20376,
+          "resume"
+        ]
+      ],
+      "control": [
+        [
+          1683,
+          "OASIS16 START request"
+        ],
+        [
+          3702,
+          "OASIS16 STOP projected"
+        ],
+        [
+          3722,
+          "OASIS16 START empty"
+        ],
+        [
+          6652,
+          "OASIS16 STOP other"
+        ],
+        [
+          6666,
+          "OASIS16 START request"
+        ],
+        [
+          8618,
+          "OASIS16 STOP other"
+        ],
+        [
+          8630,
+          "OASIS16 START request"
+        ],
+        [
+          10570,
+          "OASIS16 STOP other"
+        ],
+        [
+          10582,
+          "OASIS16 START request"
+        ],
+        [
+          12484,
+          "OASIS16 STOP other"
+        ],
+        [
+          12496,
+          "OASIS16 START request"
+        ],
+        [
+          14251,
+          "OASIS16 STOP other"
+        ],
+        [
+          14261,
+          "OASIS16 START request"
+        ],
+        [
+          15970,
+          "OASIS16 STOP other"
+        ],
+        [
+          15984,
+          "OASIS16 START request"
+        ],
+        [
+          17731,
+          "OASIS16 STOP other"
+        ],
+        [
+          17743,
+          "OASIS16 START request"
+        ],
+        [
+          19681,
+          "OASIS16 STOP other"
+        ],
+        [
+          19694,
+          "OASIS16 START request"
+        ]
+      ],
+      "tail": [
+        [
+          "in",
+          512,
+          22022
+        ],
+        [
+          "in",
+          512,
+          22024
+        ],
+        [
+          "in",
+          23,
+          22026
+        ],
+        [
+          "in",
+          35,
+          22037
+        ]
+      ],
+      "first_in": "version-ok",
+      "ms": 22088,
+      "io": [
+        [
+          "out",
+          10,
+          150
+        ],
+        [
+          "in",
+          12,
+          161
+        ],
+        [
+          "out",
+          197,
+          360
+        ]
+      ],
+      "count": 1052,
+      "presented": 20,
+      "distinct": 14,
+      "cancel_at": null,
+      "retired": true,
+      "error": null,
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": true,
+      "hidden": 10,
+      "visible": 10,
+      "peak": 2255914
+    },
+    {
+      "post_close": [
+        [
+          0.04,
+          "aoa"
+        ]
+      ],
+      "seconds": 45.11
+    }
+  ]
+}

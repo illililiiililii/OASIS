@@ -48,3 +48,12 @@ GD13MY_CLOCK_DLL에 검증된 gd13my-block-clock.dll(de47267a…65e5)을 지정�
 - [ARM](oasis29/pair.json)에서 tests/oasis_delta_handle27_arm.py --pair 21개, [기존 경로](oasis29/old-handle.json)에서 인자 없이 34개 검증. Unicorn의 원자 연산은 직렬 대역이고 압축 해제에는 순정 ARM 코드를 사용했다.
 - [Windows x64](oasis29/race.json)에서 MSVC 개발자 환경으로 cl.exe /O2 /W4 /WX /std:c11 /Isrc/ce/experiments tests/oasis_pair29_host.c 명령으로 별도 빌드했다. 두 실제 스레드, 합성 입력, Win32 InterlockedCompareExchange와 이벤트 대조로 1000회 열기·읽기·닫기, 점유 중 7000회 거부를 확인했다. 읽는 동안 소유자와 동일한 ID까지 전달해 잠금 자체를 시험했다.
 - 메모리 주소가 같아도 내용을 바꾸거나 객체를 재사용할 수 있다. 실제 파일 및 모듈 수명 고정, WinCE 원자 연산과 로더의 마지막 닫기, 스레드 종료 이후 처리 검증 전에는 제품에 연결하지 않는다.
+
+## OASIS 29 · 실폰 표시권과 재연결 분리
+
+[측정 원본](oasis29/handset.json)과 tests.test_oasis29_phone을 사용한다. 개인 시험 삼성폰, ARM Unicorn, 가상 CE API, WinUSB, 정수 h264bsd의 D 선택이다. 실제 녹음·화면 저장 없음. TLS 검증 유지. 카메라는 표시권 변수만 모사했다. present는 가상 표시 함수가 성공한 시점이다. 실제 광학 변화나 새 프레임임을 보장하지 않는다. 두 게스트가 별도로 구동 중이라 성능 비교에는 쓰지 않는다.
+
+- phone은 세 장 대기 조건에서 4회 복귀 뒤 두 장만 제출하고 45초 게이트 종료. cycles는 매번 한 장 이상과 900ms를 기다렸다. grace27-worker 01be8c5c…의 6번째 반환 후 새 제출이 없었고 35초 종료 조건에서 정상 종료했다. 정지 화면과 STOP 경합의 원인 구분은 이 대조만으로 불가능하다.
+- 종료 뒤 별도 45.18초 관측 내내 AOA였다. 같은 포트에서 초기화 없이 --resume-aoa로 한 번만 열자 첫 OUT 1544ms에 오류 121이 발생했다. TLS 진입 전 실패. 2초 대기만으로 설명할 수 없다.
+- tools/oasis27_grace.py --return29 Workspace/oasis29/return29로 기존 5초 한정 START 처리와 진단을 격리 빌드했다. DLL e22f329510b02675eb9a0b364cc954bb397637eb9810e3c3fc050514e8f01cd4. tools/oasis29_phone.py --return29 실행에서 첫 반환 3502ms, 제출 3690ms, STOP projected 3702ms, START empty 3722ms, 재승인 3731ms, 다음 제출 4196ms 순서. 한 TLS 세션에서 가상 양보 10회와 복귀 직후 제출 10회, 최소 188ms, 중앙 653.5ms, 최대 923ms. 전체 20장, 서로 다른 해시 14개. worker_created=false로 비동기 작업자는 미검증이다. 종료 후 45.11초 동안 AOA만 관측하여 시험 종료 코드 2. 독립 시험 사이와 마지막 일반 모드 복원에만 승인된 PC 초기화 사용. 자동 재접속 성공 0회.
+- 대조와 실험은 폰의 입력·시점이 달라 개선률을 산출하지 않는다. 실제 LCD와 터치, 긴 정지 화면과 이전 START가 섞이는 경우, 통화·DMB 및 실제 카메라 선점은 별도 조건이다. 일반 빌드와 RC5는 변경하지 않았다.
