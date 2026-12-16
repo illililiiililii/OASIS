@@ -1,0 +1,127 @@
+{
+  "scope": "final LCD capture only, clock area excluded; hash agreement does not prove intermediate frames or real LCD",
+  "excluded_rectangle_xyxy": [
+    0,
+    0,
+    125,
+    110
+  ],
+  "images": [
+    {
+      "image": "fixed-map-baseline-1.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "fixed-map-cached-1.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "fixed-map-baseline-2.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "fixed-map-cached-2.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "fixed-map-baseline-3.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "fixed-map-cached-3.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    }
+  ],
+  "pairs": [
+    {
+      "first": "fixed-map-baseline-1.png",
+      "second": "fixed-map-cached-1.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-1.png",
+      "second": "fixed-map-baseline-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-1.png",
+      "second": "fixed-map-cached-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-1.png",
+      "second": "fixed-map-baseline-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-1.png",
+      "second": "fixed-map-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-1.png",
+      "second": "fixed-map-baseline-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-1.png",
+      "second": "fixed-map-cached-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-1.png",
+      "second": "fixed-map-baseline-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-1.png",
+      "second": "fixed-map-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-2.png",
+      "second": "fixed-map-cached-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-2.png",
+      "second": "fixed-map-baseline-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-2.png",
+      "second": "fixed-map-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-2.png",
+      "second": "fixed-map-baseline-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-cached-2.png",
+      "second": "fixed-map-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "fixed-map-baseline-3.png",
+      "second": "fixed-map-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    }
+  ]
+}
