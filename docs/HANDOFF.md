@@ -1,5 +1,11 @@
 # 최신 인계 진입점
 
+## OASIS 26 · 2026-12-16 · [총괄 통합 및 재현](research/gd13my-hardware-acceleration/oasis26.md)
+
+488796c, 93a3bfb, 92af8f1, 089d22a, 82c2354. Workspace/oasis26/PC-ONLY-HOLD와 cycle 보존. 후보와 복원 메뉴 기준을 분리했다. 설치본의 첫 관찰은 시간 초과 뒤 전체 PNG 해시 확인, 복원 뒤에는 자동 인식. tools/oasis26_results.py로 저장된 자료를 재검사한다. OEM 재실행은 새 실험 폴더가 필요하다. 기존 저널을 재설치 성공으로 재사용하지 않는다.
+
+DSP 장치 활성화 금지. 우선 실제 펜스와 핸들 격리 근거가 필요하다. 기능별 상태는 체크리스트 26 참고. PC 전용 DLL과 개인 키를 설치본에 넣지 않는다. 독립 복구, 실제 후진 및 실물 매체 조건이 남아 있어 RC6와 실기 설치 HOLD.
+
 ## OASIS 20 · 2026-12-16 · [실폰·USB·DSP 인계](research/gd13my-hardware-acceleration/oasis20.md)
 
 28d5c72, ca2f709, 3e7a69d. 삼성폰 직접 ARM에서 이전 링크 유지와 재개방 모두 종료 뒤 두 번째 OUT 10바이트 이후 버전 IN 없음. 30초 대기 대조는 accessory,adb 유지 후 첫 OUT 121. USB 모드 외부 전환 대조만 10/10. 단일 TLS 표시 복귀 10/10, STOP은 모두 해제 이전. tools/evidence20.py 및 result20.json 참조. 재시험 시 폰 reader 수명과 실제 전기적 재열거를 분리한다. 단순 파이프 초기화 반복 금지. OASIS_TRIAL_READY_POLL은 PC 실험 전용 기본 OFF. Terra 37fcceb는 CSR 합성, 다음 간접분기 이전까지. RC5 뷰어 20261216-001119 통합 홈 복원, 신규 OEM 아님. RC6 및 실기 설치 HOLD.
