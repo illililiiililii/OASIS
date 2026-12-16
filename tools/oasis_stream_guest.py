@@ -78,7 +78,7 @@ def reference(codec, display, au):
         bytes(packed), 800, 480, 1600, (800, 480))))
 
 
-def validate(args, info, uart):
+def validate(args, info, uart, field=None):
     n, source = args.count, args.source
     rows, pics = info['observations'], info['pictures']
     dsp = args.decoder == 'dsp'
@@ -104,6 +104,7 @@ def validate(args, info, uart):
         raise ValueError('unexpected software decoder change')
     if (b'i30 DSP buffers quarantined' in uart) != bool(args.drop_fence):
         raise ValueError('failed fence did not quarantine the output')
+    interrupted = None
     if args.reverse_at:
         reverse = info['reverse']
         request = reverse['events'][0] if reverse['events'] else {}
@@ -113,6 +114,25 @@ def validate(args, info, uart):
                 or request['focus'] != 1 or request['replies'] != args.reverse_at-1+retry
                 or not trigger['submit'] <= request['tick'] <= trigger['reply']):
             raise ValueError('unverified QDMA preemption, camera scanout or restoration')
+        if args.independent_dsp:
+            drains = [r for r in reverse['events'] if r['event']=='uart-drained-during-qdma']
+            samples = [r for r in reverse['events'] if r['event']=='camera-visible']
+            states = [r['event'] for r in reverse['events'] if r['event']!='camera-visible']
+            if (states != ['queued-during-qdma', 'uart-drained-during-qdma', 'focus-yielded',
+                           'reverse-cleared', 'focus-restored', 'projection-resumed']
+                    or len({r['number'] for r in samples}) < 2
+                    or any(r['focus'] != 2 or r['sent'] != args.reverse_at for r in samples)
+                    or any(l['tick'] > r['tick'] for l,r in zip(reverse['events'],reverse['events'][1:]))
+                    or reverse['events'][-1]['acks'] <= args.reverse_at):
+                raise ValueError('camera ownership sequence')
+            if (not 0 < request['split_bytes'] < request['row_bytes'] or len(drains) != 1
+                    or drains[0]['replies'] != request['replies']
+                    or not request['tick'] < drains[0]['tick'] <= trigger['reply']):
+                raise ValueError('no ARM UART progress inside partial DMA')
+            from oasis_preempt24 import audit
+            interrupted = audit(info, field, uart, args.reverse_at)
+            info['interrupted_scanout'] = interrupted
+            info['aa_lcd_frames'] = n-int(bool(interrupted))
     # Decode independently after the guest stops. No reference bytes enter the guest.
     codec, display = decoder(), LcdDisplay()
     previous = completed = 0
@@ -120,8 +140,11 @@ def validate(args, info, uart):
         ref = reference(codec, display, source.units[i-1])
         row['reference'] = ref
         end = min(i+retry, expected)
+        # The preemption audit independently requires a suppressed frame
+        # and a known camera or pre-camera scanout. Still verify DSP bytes.
+        suppressed = bool(interrupted and i == args.reverse_at)
         if (row['ack'] != i or row['decode_replies'] != end
-                or row['ticks'] < previous or row['rgb'] != ref['rgb']):
+                or row['ticks'] < previous or (not suppressed and row['rgb'] != ref['rgb'])):
             raise ValueError(f'ACK order, reply count or LCD mismatch at {i}')
         for seq in range(completed+1, end+1):
             pic = pics[seq-1]
@@ -139,11 +162,18 @@ def validate(args, info, uart):
                 previous = pic['released']
             elif 'released' in pic:
                 raise ValueError('unfenced surface unexpectedly reused')
-        if end > completed and pics[end-1]['fenced']:
+        if not suppressed and end > completed and pics[end-1]['fenced']:
             planes = row['planes']
-            if (len(planes) != 1 or tuple(planes[0]['layout'][1:7]) != (0, 0, 800, 480, 800, 480)
+            if (len(planes) != 1 or (args.independent_dsp and planes[0]['vid'] != 2)
+                    or tuple(planes[0]['layout'][1:7]) != (0, 0, 800, 480, 800, 480)
                     or planes[0]['uyvy'] != ref['uyvy']):
                 raise ValueError(f'active UYVY plane mismatch at {i}')
+            if args.independent_dsp:
+                layout = planes[0]['layout']
+                pa = pics[end-1]['output_pa']
+                row['dsp_dss_overlap'] = pa < layout[0]+layout[8] and layout[0] < pa+768000
+                if row['dsp_dss_overlap']:
+                    raise ValueError('unapproved alias between DSP and scanout')
         completed = end
         previous = row['ticks']
     if codec.decode(None):
@@ -169,10 +199,8 @@ def validate_sessions(args, info, uart):
 
 
 class Reverse:
-    """Inject a virtual MICOM packet before the first QDMA row of one AU.
-
-    DSP runs synchronously. CE can only service the queued packet after it
-    resumes. The timing does not simulate concurrent bus arbitration.
+    """Sync queues before QDMA. Independent pauses inside the first row
+    until ARM drains the virtual UART. Neither models bus timings.
     """
     def __init__(self, machine, seq):
         if not machine.camera or machine.rear_camera is None:
@@ -201,9 +229,23 @@ class Reverse:
         self.active = True
         m.micom.report_rear_view(True)
         self.record('queued-during-qdma', dst=dst, row_bytes=a, rows=b,
+                    split_bytes=a//2 if m.independent else 0,
                     stores=proof.foot.stores, replies=len(m.options.pictures))
         self.state = 'yield'
         self.deadline = m.clock_ticks()+15*32768
+        if m.independent:
+            queued = len(m.micom.uart.input)
+            if queued < 8:
+                raise ValueError('rear packet not queued')
+
+            def drained():
+                if m.micom.uart.input:
+                    return False
+                if not proof.active or m.pending or m.session.job.done():
+                    raise ValueError('DMA resumed before UART consumption')
+                self.record('uart-drained-during-qdma', queued=queued, replies=len(m.options.pictures))
+                return True
+            return drained
 
     def clear(self):
         if self.active:
@@ -335,12 +377,23 @@ class Run(DspMixin, v.NativeIntegrationRun):
         original = phone.video_ack
 
         def ack():
+            if args.independent_dsp:
+                proof = self.options.surface
+                if proof.active or proof.pending or self.pending or (self.session and self.session.job):
+                    raise ValueError('wire ACK ahead of DSP reply or IRQ')
+                if proof.published is not None:
+                    proof.check_return(self.cpu)
+                    self.options.pictures[-1].update(released=self.clock_ticks(), release_at_ack=True)
             original()
             wall = monotonic()
             with process.oneshot():
                 ct = process.cpu_times()
                 rss = process.memory_info().rss
             row = snapshot(self, [])
+            if self.reverse and args.independent_dsp and row['ack'] == args.reverse_at:
+                from oasis_aa_safety import SafetyMixin
+                row.update(camera_number=SafetyMixin.safety_number(self), focus_at_ack=phone.focus,
+                           rear_frames=self.rear_camera.frames, reverse_active=self.reverse.active)
             row.update(host_wall=wall, host_cpu=ct.user+ct.system, host_rss=rss)
             for field in ('exact', 'rgb_matches_au'):
                 row.pop(field)
@@ -356,11 +409,14 @@ class Run(DspMixin, v.NativeIntegrationRun):
         self.attach_dsp(args)
         self.reverse = Reverse(self, args.reverse_at) if args.reverse_at else None
         if self.reverse:
-            self.options.dma_probe = self.reverse.dma
+            if args.independent_dsp:
+                self.async_probe = self.reverse.dma
+            else:
+                self.options.dma_probe = self.reverse.dma
         result = {}
 
         def capture(uart):
-            info = dict(decoder=args.decoder, gop=args.gop, drop_fence=args.drop_fence,
+            info = dict(independent_dsp=args.independent_dsp, decoder=args.decoder, gop=args.gop, drop_fence=args.drop_fence,
                         stream_sha256=sha(b''.join(args.source.units)), observations=observations,
                         released=self.detached_at is not None and self.detach_finished(),
                         ticks=self.clock_ticks(), stop=result.get('stop'), tls=phone.tls.ready,
@@ -443,7 +499,7 @@ class Run(DspMixin, v.NativeIntegrationRun):
                 (args.output/'field-diagnostics.log').write_bytes(field)
         try:
             if args.repeat == 1:
-                validate(args, info, uart)
+                validate(args, info, uart, field)
             else:
                 validate_sessions(args, info, uart)
             info['verified'] = True
@@ -492,9 +548,13 @@ def main():
     p.add_argument('--check', action='store_true', help='audit inputs without running CE')
     p.add_argument('--reverse-at', type=int, default=0,
                    help='queue virtual reverse at first QDMA of AU N, then verify camera and restoration')
+    p.add_argument('--independent-dsp', action='store_true',
+                   help='PC only: nonblocking .803 using a private DSP arena')
     p.add_argument('--repeat', type=int, default=1,
                    help='number of full virtual AA sessions in one boot, each ending with detach')
     args = p.parse_args()
+    if args.independent_dsp and args.decoder != 'dsp':
+        p.error('independent DSP requires the DSP decoder')
     if args.repeat < 1 or args.repeat > 1 and (args.reverse_at or args.drop_fence):
         p.error('repeat needs a positive count and a clean detach between sessions')
     if args.reverse_at and (args.decoder != 'dsp' or args.drop_fence or not 3 <= args.reverse_at < args.count):

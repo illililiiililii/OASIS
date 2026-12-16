@@ -15,6 +15,7 @@ from oasis_stock_core import execute, BASE, SIZE
 
 
 class DspMixin:
+    independent = False
     session = None
     queue_pa = None
     reply = None
@@ -48,6 +49,10 @@ class DspMixin:
                                  model=True, follow=True, explore=True, low=video,
                                  video_guest=video, transactions=[], tlb=[], pictures=[])
         self.options.arena = self.video_arena
+        self.independent = bool(getattr(args, 'independent_dsp', False))
+        self.async_probe = None
+        if self.independent and not (video and getattr(args, 'stream23', False)):
+            raise ValueError('independent DSP requires the PC stream observer')
         self.options.surface = None
         if video and getattr(args, 'stream23', False):
             from oasis_surface import Surface
@@ -96,6 +101,9 @@ class DspMixin:
             if self.options.surface is None:
                 print('mail', hex(offset), hex(value), flush=True)
             if offset == 0x10 and value & 2:
+                if self.independent and self.session and self.session.job:
+                    self.close_dsp()
+                    raise ValueError('reset while DSP owns the surface')
                 if self.session:
                     self.session.close()
                 self.session = self.queue_pa = self.reply = None
@@ -115,6 +123,8 @@ class DspMixin:
                 if self.session is None:
                     self.queue_pa = value
                 else:
+                    if self.independent and self.session.job is not None:
+                        raise ValueError('overlapping in-flight DSP transaction')
                     if self.reply is not None:
                         raise ValueError('pending response')
                     tag, words, addr = self.queue_entry(0x1c, 0x68)
@@ -123,6 +133,7 @@ class DspMixin:
                     if self.options.surface is None:
                         print('tx', hex(tag), words, hex(addr), flush=True)
                     proof = self.options.surface
+                    legacy = None
                     if proof and tag == 0x802:
                         if proof.active or proof.pending or proof.published is not None:
                             raise ValueError('attempted reset during outstanding decode')
@@ -130,6 +141,11 @@ class DspMixin:
                     if proof and tag == 0x803:
                         if words != 32 or self.pending:
                             raise ValueError('overlapping decode or invalid length')
+                        # An immediate startup retry may fit between polls.
+                        # The alternating PC token preserves the exact zeroes.
+                        if proof.published is not None:
+                            proof.check_return(cpu)
+                            self.options.pictures[-1].update(released=self.clock_ticks(), release_at_next_post=True)
                         proof.submit(cpu, bytes(cpu.mem_read(addr,64)))
                         started = self.clock_ticks()
                     elif tag == 0x803:
@@ -141,41 +157,67 @@ class DspMixin:
                                 or not (src+length <= dest or dest+768000 <= src)
                                 or bytes(cpu.mem_read(src,length)) != self.options.access_units[n]):
                             raise ValueError('unverified guest DMA request')
+                        legacy = (dest, src, length, n)
                         started = self.clock_ticks()
                     self.options.current_tag = tag
-                    start_ns = perf_counter_ns()
-                    self.reply = self.session.send(value)
-                    elapsed_ns = perf_counter_ns() - start_ns
-                    self.pending = True
-                    answer, count, va = self.queue_entry(0x4c, 0x1068)
-                    base = int.from_bytes(self.cpu.mem_read(self.queue_pa+8, 4),'little')
-                    if answer != tag | 0x4000 or not base <= va < va+2*count <= base+65536:
-                        raise ValueError(('invalid reply',hex(answer),count,hex(va)))
-                    if proof and tag == 0x803:
-                        if count < 24:
-                            raise ValueError('short decoder response')
-                        payload = bytes(cpu.mem_read(self.queue_pa+va-base,48))
-                        item = proof.complete(cpu,payload,proof.seq == self.options.drop_fence)
-                        item.update(submit=started, reply=self.clock_ticks(), host_dsp_ns=elapsed_ns)
-                        self.options.pictures.append(item)
-                        if proof.seq <= 3 or proof.seq % 30 == 0:
-                            print('surface23', proof.seq, item['consumed'], item['missing'],
-                                  item['outside'], item['first_pc'], item['last_pc'], flush=True)
-                    elif tag == 0x803:
-                        payload = bytes(cpu.mem_read(self.queue_pa+va-base, 48))
-                        raw = bytes(cpu.mem_read(dest,768000))
-                        item = dict(submit=started, reply=self.clock_ticks(), output_pa=dest,
-                                    input_pa=src, size=length, consumed=int.from_bytes(payload[24:28],'little'),
-                                    fill_y=raw[1] if n == 0 else None,
-                                    black=raw == bytes((128,16))*384000,
-                                    packed=sha256(raw).hexdigest() == self.options.expected[n]['uyvy'])
-                        self.options.pictures.append(item)
-                        print('firmware surface', item, payload[:28].hex(), flush=True)
-                    if self.options.surface is None:
-                        print('firmware reply',hex(answer),count,hex(va-base),flush=True)
+                    if self.independent and tag == 0x803:
+                        self.session.issue(value, started, self.async_probe)
+                    else:
+                        start_ns = perf_counter_ns()
+                        reply = self.session.send(value)
+                        elapsed_ns = perf_counter_ns() - start_ns
+                        self._deliver(cpu, reply, started if tag == 0x803 else None, elapsed_ns, legacy)
         super().write_mmio(cpu, offset, size, value, target)
 
+    def _deliver(self, cpu, reply, started, elapsed_ns, legacy=None):
+        tag = self.options.current_tag
+        proof = self.options.surface
+        answer, count, va = self.queue_entry(0x4c, 0x1068)
+        base = int.from_bytes(self.cpu.mem_read(self.queue_pa+8, 4),'little')
+        if answer != tag | 0x4000 or not base <= va < va+2*count <= base+65536:
+            raise ValueError(('invalid reply',hex(answer),count,hex(va)))
+        if proof and tag == 0x803:
+            if count < 24:
+                raise ValueError('short decoder response')
+            payload = bytes(cpu.mem_read(self.queue_pa+va-base,48))
+            item = proof.complete(cpu,payload,proof.seq == self.options.drop_fence)
+            item.update(submit=started, reply=self.clock_ticks(), host_dsp_ns=elapsed_ns,
+                        token_pa=proof.token)
+            self.options.pictures.append(item)
+            if proof.seq <= 3 or proof.seq % 30 == 0:
+                print('surface23', proof.seq, item['consumed'], item['missing'],
+                      item['outside'], item['first_pc'], item['last_pc'], flush=True)
+        elif tag == 0x803:
+            payload = bytes(cpu.mem_read(self.queue_pa+va-base, 48))
+            dest, src, length, n = legacy
+            raw = bytes(cpu.mem_read(dest,768000))
+            item = dict(submit=started, reply=self.clock_ticks(), output_pa=dest,
+                        input_pa=src, size=length, consumed=int.from_bytes(payload[24:28],'little'),
+                        fill_y=raw[1] if n == 0 else None,
+                        black=raw == bytes((128,16))*384000,
+                        packed=sha256(raw).hexdigest() == self.options.expected[n]['uyvy'])
+            self.options.pictures.append(item)
+            print('firmware surface', item, payload[:28].hex(), flush=True)
+        if self.options.surface is None:
+            print('firmware reply',hex(answer),count,hex(va-base),flush=True)
+        self.reply = reply
+        self.pending = True
+
+    def _service_dsp(self, cpu):
+        if self.independent and self.session and self.session.job:
+            ready = self.session.poll()
+            if ready is not None:
+                self._deliver(cpu, *ready)
+                return True
+        return False
+
+    def service_panel(self):
+        if self.independent and getattr(self, "idle_blocked", False) and self._service_dsp(self.cpu):
+            return True
+        return super().service_panel()
+
     def poll_devices(self, cpu):
+        self._service_dsp(cpu)
         super().poll_devices(cpu)
         if self.clock_ticks() > self.options.ticks or (not self.options.video_guest and self.acknowledged >= 2):
             cpu.emu_stop()
@@ -201,8 +243,12 @@ class DspMixin:
         if self.tlb[:6] != expected:
             raise ValueError(('unverified boot TLB', self.tlb[:6]))
         self.options.pa = pa
-        self.session = execute(self.options,cpu)
-        next(self.session)
+        if self.independent:
+            from oasis_async import Independent
+            self.session = Independent(self.options, cpu, execute, BASE, SIZE)
+        else:
+            self.session = execute(self.options,cpu)
+            next(self.session)
         print('alive',self.clock_ticks(),bytes(cpu.mem_read(BASE+0x800,8)).hex(),flush=True)
 
 
