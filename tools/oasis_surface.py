@@ -1,0 +1,140 @@
+"""Only the PC interpreter can attest committed surface stores. No device ABI."""
+import ctypes as C
+from hashlib import sha256
+from struct import pack, unpack
+
+ARENA, START, LIMIT = 0x82800000, 0x83600000, 0x83c00000
+CAPACITY, PIXELS = 300*1024, 800*480*2
+ROTATING = 0x244c5345
+REQUEST, DONE = 0x234c5345, 0x23444f4e
+BLACK = bytes((128,16))*384000
+U = C.c_uint32
+
+
+class Footprint(C.Structure):
+    _fields_ = [(name, U) for name in ('dest','size','bad','first_pc','last_pc','stores')] + [
+        ('written', C.c_void_p)]
+
+
+class Surface:
+    """Single DSP writer per lease. Only .061 800x480 UYVY, contiguous."""
+    def __init__(self):
+        self.map = bytearray(PIXELS)
+        self.foot = Footprint(0, PIXELS, 0, 0, 0, 0, C.addressof(U.from_buffer(self.map)))
+        self.active = False
+        self.seq = 0
+        self.pending = None
+        self.published = None
+        self.retired = 0
+
+    def check_return(self, cpu):
+        if self.published is not None:
+            if any(cpu.mem_read(self.published, 32)):
+                raise ValueError('shared output still owned by ARM')
+            self.published = None
+            self.retired += 1
+
+    def submit(self, cpu, payload):
+        if len(payload) != 64 or self.pending is not None or self.active:
+            raise ValueError('invalid or overlapping decode')
+        tag, dest, _, src, length = unpack('<5I', payload[:20])
+        if (tag & 65535 != 0x803 or not 0 < length <= CAPACITY or
+                not START <= dest <= LIMIT-PIXELS-4096 or not START <= src <= LIMIT-CAPACITY or
+                (dest | src) & 3 or not (src+CAPACITY <= dest or dest+PIXELS+4096 <= src) or
+                int.from_bytes(payload[44:48], 'little') != 1600):
+            raise ValueError('unsupported VID layout')
+        token = dest+PIXELS
+        seq = self.seq + 1
+        if seq == 1:
+            self.rotating = int.from_bytes(cpu.mem_read(token,4),'little') == ROTATING
+        if self.rotating:
+            if any(cpu.mem_read(token+32*(seq & 1),32)):
+                raise ValueError('previous token not clear')
+            token += 32*((seq-1) & 1)
+        header = bytes(cpu.mem_read(token, 32))
+        if header != pack('<8I', ROTATING if self.rotating else REQUEST, seq, src, length, 0,0,0,0):
+            raise ValueError('missing or stale PC lease')
+        if self.seq and (src,dest) != (self.src,self.dest):
+            raise ValueError('redirected DMA')
+        if self.published is not None:
+            raise ValueError('previous lease has not been retired')
+        self.src, self.dest, self.seq = src, dest, seq
+        self.token = token
+        self.length, self.header = length, header
+        self.input_hash = sha256(cpu.mem_read(src,length)).hexdigest()
+        self.begin(dest)
+
+    def begin(self, dest):
+        if self.foot.bad:
+            raise ValueError('write outside previous output lease')
+        self.foot.size = PIXELS
+        self.map[:] = bytes(PIXELS)
+        self.foot.dest = dest
+        self.foot.stores = self.foot.first_pc = self.foot.last_pc = self.foot.bad = 0
+        self.dma_bytes = 0
+        self.active = True
+
+    def install(self, lib, cpu, callback_type):
+        fn = C.cast(lib.c6x_surface_write, callback_type)
+        lib.watch_writes(cpu, START, LIMIT-1, fn, C.byref(self.foot))
+
+    def seal(self):
+        # Any later DSP store in the shared arena invalidates the lease.
+        self.foot.size = 0
+
+    def dma(self, dst, size):
+        if dst+size <= START or dst >= LIMIT:
+            return
+        off = dst-self.foot.dest
+        if not self.active or off < 0 or off+size > self.foot.size:
+            raise ValueError('DMA outside output')
+        self.map[off:off+size] = b'\x01'*size
+        self.dma_bytes += size
+
+    def finish(self):
+        self.active = False
+        f = self.foot
+        return dict(stores=f.stores, first_pc=hex(f.first_pc), last_pc=hex(f.last_pc),
+                    dma_bytes=self.dma_bytes, outside=bool(f.bad), missing=self.map.count(0))
+
+    def valid_response(self, response):
+        return (len(response) >= 48 and response[:2] == b'\x03\x48'
+                and not int.from_bytes(response[4:6], 'little')
+                and int.from_bytes(response[24:28], 'little') == self.length
+                and unpack('<HH', response[10:14]) == (800,480))
+
+    def complete(self, cpu, response, drop=False):
+        if not self.active or len(response) < 48:
+            raise ValueError('no outstanding surface or short response')
+        coverage = self.finish()
+        pos = self.token
+        data = bytes(cpu.mem_read(self.dest, PIXELS))
+        consumed = int.from_bytes(response[24:28], 'little')
+        status = int.from_bytes(response[4:6], 'little')
+        valid = (not self.foot.size and self.valid_response(response)
+                 and not coverage['outside'] and not coverage['missing'] and
+                 self.header == bytes(cpu.mem_read(pos, 32)) and
+                 sha256(cpu.mem_read(self.src,self.length)).hexdigest() == self.input_hash)
+        item = dict(seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
+                    consumed=consumed, status=status, black=data == BLACK, fenced=False,
+                    input_sha256=self.input_hash, packed_sha256=sha256(data).hexdigest(), **coverage)
+        self.pending = (item, valid and not drop)
+        return item
+
+    def acknowledge(self, cpu):
+        if self.pending is None:
+            raise ValueError('unexpected IRQ acknowledgment')
+        item, valid = self.pending
+        self.pending = None
+        address = self.token
+        if valid and bytes(cpu.mem_read(address,32)) == self.header:
+            # A normal black second IDR is possible during AA startup.
+            # The .061 startup clear adds 192000 stores ending at 83f08f78.
+            black_retry = (self.seq == 2 and item['black'] and item['stores'] == PIXELS//4
+                           and item['first_pc'] == '0x83d94c18' and item['last_pc'] == '0x83d94fbc'
+                           and not item['dma_bytes'])
+            code = 0x23424c4b if black_retry else DONE
+            item['normal_black_retry'] = black_retry
+            cpu.mem_write(address+16, pack('<4I',code,self.seq,self.dest,self.length))
+            self.published = address
+            item['fenced'] = True

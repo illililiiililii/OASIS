@@ -11,8 +11,81 @@ WORK = Path('D:/GD13MY-Dev-Interim/Workspace')
 OUT = WORK/'accel11-usb'
 
 
-def compile_test(mode, *, small_au=False, large_read=False):
-    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16') or OUT.resolve()!=OUT or (OUT/mode).exists() and any((OUT/mode).iterdir()):
+def _phone_header(packets):
+    '''Produce only admission metadata. Raw input and pixels stay in memory.'''
+    import av
+    import re
+    from hashlib import sha256
+    from sps15 import inspect
+
+    if not isinstance(packets, (list, tuple)) or len(packets) != 4 or any(
+            type(p) is not bytes or not 0 < len(p) < 65536 for p in packets):
+        raise ValueError('Expected four bounded access units')
+    meta = inspect(packets[0])
+    seq = meta['sps']
+    if (not meta['idr'] or meta['first_slice'] != 'I' or seq['profile_idc'] != 66 or
+            seq['level_idc'] != 31 or seq['max_num_ref_frames'] != 1 or
+            seq['coded'] != [800, 480] or seq['visible'] != [800, 480] or
+            not seq['frame_mbs_only'] or meta['pps']['cabac']):
+        raise ValueError('Expected the 800x480 baseline 3.1 phone profile')
+
+    ref = av.CodecContext.create('h264', 'r')
+    ref.thread_count = 1
+    sums, fingerprints = [], []
+    for i, packet in enumerate(packets):
+        nals = re.split(rb'\x00\x00+\x01', packet)
+        if nals[0] or not all(nals[1:]):
+            raise ValueError('Expected Annex B')
+        kinds = {n[0] & 31 for n in nals[1:]}
+        if (not kinds <= {1, 5, 6, 7, 8, 9, 12} or
+                (kinds & {1, 5, 7, 8}) != ({1} if i else {5, 7, 8})):
+            raise ValueError('Expected one IDR and three P pictures')
+        frame, = ref.decode(av.Packet(packet))
+        if (frame.is_corrupt or frame.interlaced_frame or frame.format.name != 'yuv420p' or
+                (frame.width, frame.height) != (800, 480) or frame.pict_type != (2 if i else 1)):
+            raise ValueError('Unexpected reference picture')
+        # Stock output repeats each chroma row twice. Its first picture
+        # initializes the reference but the external surface is black.
+        packed = bytearray(b'\x80\x10' * (800 * 480))
+        if i:
+            for plane, offset, step in zip(frame.planes, (1, 0, 2), (2, 4, 4)):
+                raw = bytes(plane)
+                for y in range(480):
+                    pos = (y if step == 2 else y//2) * plane.line_size
+                    packed[y*1600+offset:(y+1)*1600:step] = raw[pos:pos+plane.width]
+        checksum = 2166136261
+        for x in packed:
+            checksum = ((checksum ^ x) * 16777619) & 0xffffffff
+        sums.append(hex(checksum)+'U')
+        fingerprints.append('{' + ','.join(map(str, sha256(packet).digest())) + '}')
+    if ref.decode(None):
+        raise ValueError('Unexpected pending frames')
+    return ('static const unsigned stock_sizes[] = {' + ','.join(str(len(x)) for x in packets) + '};\n'
+            'static const uint8_t stock_sha256[4][32] = {' + ','.join(fingerprints) + '};\n'
+            'static const uint32_t stock[4] = {' + ','.join(sums) + '};\n')
+
+
+def compile_phone(packets, output_root):
+    '''Call only inside a fresh TemporaryDirectory owned by the caller.'''
+    from tempfile import gettempdir
+    dest = Path(output_root).resolve(strict=True)
+    if (not __debug__ or dest.parent != Path(gettempdir()).resolve() or not dest.name.startswith('tmp')
+            or not dest.is_dir() or any(dest.iterdir())):
+        raise ValueError('Use an empty TemporaryDirectory under the process temp root')
+    header = _phone_header(packets)
+    saved = build.ROOT, build.VIDEO_API, sys.argv
+    try:
+        compile_test('stock21', _private=(dest, header))
+    finally:
+        build.ROOT, build.VIDEO_API, sys.argv = saved
+    return dest/'isolated-field-diagnostic-vid1-stock-batch'
+
+
+def compile_test(mode, *, small_au=False, large_read=False, _private=None):
+    if _private and mode != 'stock21':
+        raise ValueError('Private replay requires stock21')
+    destination = _private[0] if _private else OUT/mode
+    if not __debug__ or mode not in ('planar','packed','mic','single','control14','recheck14','pause14','lower14','fallback15','fallback15g','return15','return16','guard16','stock21','stream23') or OUT.resolve()!=OUT or destination.exists() and any(destination.iterdir()):
         raise ValueError('Choose a fresh, local experiment')
     deps = WORK/'work/renew-26-rear-nav-check/dependencies'
     with TemporaryDirectory() as root:
@@ -63,7 +136,12 @@ void (*GetProcAddressW('''),
             # Archived fault-injection controls only, never a phone or release build.
             unit=src/'experiments/ce_dsp_video.c'
             unit.write_bytes(b'#define I30_VID1_SYNTHETIC_TEST 1\n'+unit.read_bytes())
-        dsp = mode in ('fallback15','fallback15g','guard16')
+        dsp = mode in ('fallback15','fallback15g','guard16','stock21','stream23')
+        if mode=='stream23':
+            # Each replay packet is a complete, length-delimited AU.
+            patch(src/'ff10_ce.inc', [('if (video->ff10 == 1 && (n > 524288 || (replay &&\n'
+                                       '        (n > 16384 || !ff10_headers(data,n))))) {',
+                                       'if (video->ff10 == 1 && n > 524288) {')])
         if mode=='fallback15g':
             shutil.copy(build.ROOT/'tests/replay_fallback15.inc',src/'experiments')
             patch(src/'experiments/ce_dsp_video.c',[
@@ -91,6 +169,8 @@ void (*GetProcAddressW('''),
                  'video->acceleration == I30_ACCEL_DSP && (tag == I30_DDRAW_UYVY_TAG || '
                  '(tag == I30_DDRAW_FRAME_TAG && !pixels))')])
         selector = 'I30_ACCEL_DSP' if dsp else 'I30_ACCEL_DDRAW'
+        if mode=='stream23':
+            selector = '(I30_ACCEL_DSP) || acceleration == I30_ACCEL_DDRAW'
         request = 'video->dsp_requested = acceleration == I30_ACCEL_DSP;'
         patch(src/'ce_aa_video.c',[
             ('struct I30Video {','static void ff10_stop(I30Video *);\nstruct I30Video {\n'
@@ -117,11 +197,12 @@ void (*GetProcAddressW('''),
         patch(src/'ce_aa_projection.c',[
             ('static int present_ddraw(','extern int ff10_present_packet(uint8_t *, unsigned);\nstatic int present_ddraw('),
             ('__builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);',
-             '''if (pixels)
-        __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
-    else if (tag != TRIAL_TAG ||
-             !ff10_present_packet(video->ddraw_frame + sizeof(*geometry), size))
-        return 0;'''.replace('TRIAL_TAG',tag))])
+             '''if (pixels) {
+            __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
+        } else if (tag != TRIAL_TAG ||
+                   !ff10_present_packet(video->ddraw_frame + sizeof(*geometry), size)) {
+            return 0;
+        }'''.replace('TRIAL_TAG',tag))])
         build.ROOT = Path(root)
         build.VIDEO_API += ('LoadLibraryW','GetProcAddressW','FreeLibrary')
         sys.argv = [sys.argv[0],'--compiler',os.environ['GD13MY_HOME_CC'],
@@ -129,10 +210,12 @@ void (*GetProcAddressW('''),
                     '--bearssl-source',str(deps/'bearssl-0.6'),'--h264-source',str(deps/'h264bsd'),
                     '--night-sensor','--audio-playback','--audio-capture','--aoa-manufacturer','Hyundai',
                     '--runtime-acceleration','--directdraw-output','--neon-bgra-opt-in',
-                    '--field-accel-detail','--video-batch-read',str(OUT/mode/'isolated')]
+                    '--field-accel-detail','--video-batch-read',str(destination/'isolated')]
+        if mode=='stock21':
+            sys.argv.insert(1,'--vid1-stock-stream')
         if mode=='recheck14':
             sys.argv.insert(1,'--ddraw-recheck')
-        build.main()
+        build.main(_stream23=mode=='stream23', _phone_header=_private[1] if _private else None)
 
 
 if __name__ == '__main__':

@@ -197,7 +197,7 @@ def maf_stop_case(pe, reload_requested, display_active):
     return trace
 
 
-def frame_case(pe, reply, *, video=None, packets=None):
+def frame_case(pe, reply, *, video=None, packets=None, stock_fields=False):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     base = pe.OPTIONAL_HEADER.ImageBase
     image = pe.get_memory_mapped_image()
@@ -259,7 +259,12 @@ def frame_case(pe, reply, *, video=None, packets=None):
                     encoded = bytes(machine.mem_read(word(r2 + 0x20), word(r2 + 0x28)))
                     consumed = video.decode(encoded, lambda offset, pixels: machine.mem_write(
                         surface_address + offset, bytes(pixels)))
-                    put(r2 + 4, 0x65)
+                    if stock_fields:
+                        assert video.fields['io'] == (1, 0)
+                        put(r2 + 4, video.fields['status'])
+                        put(r2 + 0x3c, video.fields['flag'])
+                    else:
+                        put(r2 + 4, 0x65)
                     put(r2 + 0x38, consumed)
                 put(status, reply)
                 trace.append('decode_call_return')
@@ -273,8 +278,12 @@ def frame_case(pe, reply, *, video=None, packets=None):
 
                 layout = video.layout
                 pixels = machine.mem_read(surface_address, layout.span_bytes)
-                displayed.append(marker(layout.width, layout.height,
-                                        lambda x, y: pixels[y * layout.pitch + x * 2 + 1]))
+                if stock_fields and not displayed:
+                    assert pixels == bytes((128,16)) * (layout.width*layout.height)
+                    displayed.append(None)
+                else:
+                    displayed.append(marker(layout.width, layout.height,
+                                            lambda x, y: pixels[y * layout.pitch + x * 2 + 1]))
             trace.append('unlock')
         elif address == 0x46200:
             assert (r0, r2, r3) == (RECOVERY_QUEUE, 8, 0xFFFFFFFF)

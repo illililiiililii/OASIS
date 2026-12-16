@@ -41,6 +41,8 @@ class Vid1(Machine):
         assert sha256(binary.read_bytes()).hexdigest() == manifest['sha256']
         super().__init__(binary, base=0x30000000)
         self.functions = manifest['video_function_rvas']
+        self.expected_csc = ((0, 0, 0) if manifest.get('vid1_stock_stream')
+                             else (0x75720000, 0x15050000, 0x29020000))
         self.field_diag = RAM + 0x800 if manifest.get('field_accel_detail') and mode in (
             'normal', 'second-decode-fails', 'second-slot-change', 'second-foreign-table') else 0
         self.field_log = bytearray()
@@ -208,7 +210,7 @@ class Vid1(Machine):
         r = unpack('<139I', self.cpu.mem_read(request, size))
         assert r[2:4] == (self.width, self.height)
         assert r[5:8] == (self.width, self.height, self.width * 2)
-        assert r[30:33] == (0x75720000, 0x15050000, 0x29020000)
+        assert r[30:33] == self.expected_csc
         if command == INIT:
             assert r[0] == 6 and r[8:13] == (0, 0, 0, 0, 0)
             self.put(output, 0)
@@ -219,6 +221,9 @@ class Vid1(Machine):
             assert r[0] == 6 and r[1] == 0xffffffff and r[29] == 3
             assert r[8:13] == (INPUT, 0, len(self.expected), OUTPUT, 0)
             assert bytes(self.cpu.mem_read(INPUT, r[10])) == self.expected
+            # Model .061 videodev +0xb20c/+0xb214 VA translation in place.
+            self.put(request + 0x30, INPUT + 0x1000 + 300 * 1024 if self.mode == 'adjacent-pa' else OUTPUT + 0x1000)
+            self.put(request + 0x24, INPUT + 0x1000)
             self.decodes += 1
             if self.mode == 'second-decode-fails' and self.decodes == 2:
                 return 0

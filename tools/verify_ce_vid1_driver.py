@@ -7,7 +7,7 @@ from struct import pack, unpack
 
 import pefile
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE
-from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
+from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_SP
 
 DRIVER_SHA256 = '8ea6bc31284d8225680ff0dad537e037df2126f7bdf05de490739c7771787ebf'
 BASE, OBJ, REQUEST, STOP = 0x10000000, 0x20000000, 0x20001000, 0x20003000
@@ -95,6 +95,24 @@ def verify(driver):
     calls.clear()
     assert call(0xb2a4, REQUEST, device) == 1 and not calls
     print('Decoder slot 3 cleared once. Separate table intact. Repeat returned positive 1')
+
+    # Execute the exported stream dispatcher too. Its nonnegative test at
+    # +0xa224 hides the difference between successful release and empty slot.
+    cpu.mem_write(device, bytes(cpu.mem_read(BASE + 0xa2ac, 4)))
+    sentinel = STOP + 0x80
+    cpu.mem_write(STOP, pack('<III', sentinel, 4, 0))
+    cpu.mem_write(sentinel, pack('<I', 0xffffffff))
+    cpu.mem_write(decoder_entry, pack('<I', OBJ))
+    for populated in (True, False):
+        calls.clear()
+        cpu.reg_write(UC_ARM_REG_R2, REQUEST)
+        cpu.reg_write(UC_ARM_REG_R3, 556)
+        assert call(0x9cd0, device, 0x220810) == 1
+        assert not read(decoder_entry) and read(encoder_entry) == 0xabcd
+        assert read(sentinel) == 0xffffffff and read(REQUEST + 0x74) == 3
+        assert calls == [0xe0f4] + ([0xe0f4, 0x90ac, 0xe0d4, 0x976c, 0xe658]
+                                   if populated else []) + [0xe0d4]
+    print('VID_IOControl cleanup TRUE with unchanged status and slot for both release and no-op')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,382 @@
+[
+  {
+    "decoder": "dsp",
+    "inputs": [
+      "ec040361d48709d6c99639b99743c732a104ed644a06c0a820325a35de24a357",
+      "854f3a119369960543fc4c0edfd2ac7173c483edb6ea4299423a110e343c1967",
+      "fea5323b380e0025b894f245160f8c583a08bd56dad820d629cac161cf2d0774",
+      "c31d61a2d30929d31b3fc92c28829f7d3b6b6dde847e2123682729203e4c38be"
+    ],
+    "usb": "e3893d6594e482b46d417974b25f2c8574b07312436be1f3ea98c68aa161bf40",
+    "host_ack_ms": [
+      2102.773,
+      969.202,
+      1027.736,
+      1096.187
+    ],
+    "guest_ack_ms": [
+      2191.925048828125,
+      1031.768798828125,
+      1057.098388671875,
+      1151.0009765625
+    ],
+    "host_ack_median_after_first": 1027.736,
+    "guest_ack_median_after_first": 1057.098388671875,
+    "guest_decode_calls_and_ms": [
+      5,
+      685
+    ],
+    "guest_min_free_bytes": 109293568,
+    "guest_final_free_bytes": 115707904,
+    "guest_busy_and_elapsed_ms": [
+      7847,
+      7847
+    ],
+    "guest_present_samples_and_ms": [
+      4,
+      3097
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "access_unit_bytes": [
+      7162,
+      10682,
+      12896,
+      14861
+    ],
+    "matched_lcd": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "irq_reads_and_acks": [
+      10,
+      10
+    ],
+    "driver_payload": [
+      {
+        "size": 7162,
+        "consumed": 7162,
+        "packed": false,
+        "black": true,
+        "irq_ack": 18809524
+      },
+      {
+        "size": 10682,
+        "consumed": 10682,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18889040
+      },
+      {
+        "size": 12896,
+        "consumed": 12896,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18923941
+      },
+      {
+        "size": 14861,
+        "consumed": 14861,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18961848
+      }
+    ],
+    "guest_ddraw_copy_send_ms": [
+      129,
+      541
+    ],
+    "output_plane": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "driver_return_ok_unknown": [
+      1,
+      0
+    ],
+    "dsp_model_cycles": [
+      16951296,
+      7900160,
+      7998976,
+      7659008
+    ],
+    "host_cpu_seconds": 3.125,
+    "host_seconds": 3.2070505999727175,
+    "observed_ack_per_second": 0.9354389357079433,
+    "host_max_sampled_rss": 368164864
+  },
+  {
+    "decoder": "integer",
+    "inputs": [
+      "ec040361d48709d6c99639b99743c732a104ed644a06c0a820325a35de24a357",
+      "854f3a119369960543fc4c0edfd2ac7173c483edb6ea4299423a110e343c1967",
+      "fea5323b380e0025b894f245160f8c583a08bd56dad820d629cac161cf2d0774",
+      "c31d61a2d30929d31b3fc92c28829f7d3b6b6dde847e2123682729203e4c38be"
+    ],
+    "usb": "2d42595fdcf8d1234ae27744561760249aa25d671d9a26703a097ab0bd1c9dc6",
+    "host_ack_ms": [
+      1069.355,
+      897.626,
+      891.285,
+      948.844
+    ],
+    "guest_ack_ms": [
+      1682.769775390625,
+      1651.06201171875,
+      1746.917724609375,
+      1803.89404296875
+    ],
+    "host_ack_median_after_first": 897.626,
+    "guest_ack_median_after_first": 1746.917724609375,
+    "guest_decode_calls_and_ms": [
+      4,
+      3236
+    ],
+    "guest_min_free_bytes": 110366720,
+    "guest_final_free_bytes": 115752960,
+    "guest_busy_and_elapsed_ms": [
+      9278,
+      9278
+    ],
+    "guest_present_samples_and_ms": [
+      4,
+      4499
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "access_unit_bytes": [
+      7162,
+      10682,
+      12896,
+      14861
+    ],
+    "matched_lcd": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "irq_reads_and_acks": [
+      2,
+      2
+    ],
+    "driver_payload": [],
+    "guest_ddraw_copy_send_ms": [
+      110,
+      821
+    ],
+    "output_plane": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "driver_return_ok_unknown": [
+      0,
+      0
+    ],
+    "dsp_model_cycles": [],
+    "host_cpu_seconds": 2.671875,
+    "host_seconds": 2.8556548999913502,
+    "observed_ack_per_second": 1.0505471091794345,
+    "host_max_sampled_rss": 284327936
+  },
+  {
+    "decoder": "h264bsd",
+    "inputs": [
+      "ec040361d48709d6c99639b99743c732a104ed644a06c0a820325a35de24a357",
+      "854f3a119369960543fc4c0edfd2ac7173c483edb6ea4299423a110e343c1967",
+      "fea5323b380e0025b894f245160f8c583a08bd56dad820d629cac161cf2d0774",
+      "c31d61a2d30929d31b3fc92c28829f7d3b6b6dde847e2123682729203e4c38be"
+    ],
+    "usb": "e3893d6594e482b46d417974b25f2c8574b07312436be1f3ea98c68aa161bf40",
+    "host_ack_ms": [
+      878.962,
+      923.157,
+      954.429,
+      1017.39
+    ],
+    "guest_ack_ms": [
+      1808.013916015625,
+      1940.49072265625,
+      2095.15380859375,
+      2106.475830078125
+    ],
+    "host_ack_median_after_first": 954.429,
+    "guest_ack_median_after_first": 2095.15380859375,
+    "guest_decode_calls_and_ms": [
+      8,
+      4629
+    ],
+    "guest_min_free_bytes": 113672192,
+    "guest_final_free_bytes": 115732480,
+    "guest_busy_and_elapsed_ms": [
+      10306,
+      10306
+    ],
+    "guest_present_samples_and_ms": [
+      4,
+      5566
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "access_unit_bytes": [
+      7162,
+      10682,
+      12896,
+      14861
+    ],
+    "matched_lcd": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "irq_reads_and_acks": [
+      2,
+      2
+    ],
+    "driver_payload": [],
+    "guest_ddraw_copy_send_ms": [
+      100,
+      824
+    ],
+    "output_plane": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "driver_return_ok_unknown": [
+      0,
+      0
+    ],
+    "dsp_model_cycles": [],
+    "host_cpu_seconds": 2.90625,
+    "host_seconds": 2.9988710999896284,
+    "observed_ack_per_second": 1.0003764416584546,
+    "host_max_sampled_rss": 336027648
+  },
+  {
+    "decoder": "dsp",
+    "inputs": [
+      "ec040361d48709d6c99639b99743c732a104ed644a06c0a820325a35de24a357",
+      "854f3a119369960543fc4c0edfd2ac7173c483edb6ea4299423a110e343c1967",
+      "fea5323b380e0025b894f245160f8c583a08bd56dad820d629cac161cf2d0774",
+      "c31d61a2d30929d31b3fc92c28829f7d3b6b6dde847e2123682729203e4c38be"
+    ],
+    "usb": "54a4f3a897022a7f6bbc8e8434a9755f8a040d932637308c0ae83b9bca547c39",
+    "host_ack_ms": [
+      2029.001,
+      999.348,
+      1024.357,
+      994.871
+    ],
+    "guest_ack_ms": [
+      2192.7490234375,
+      968.56689453125,
+      1024.932861328125,
+      1114.92919921875
+    ],
+    "host_ack_median_after_first": 999.348,
+    "guest_ack_median_after_first": 1024.932861328125,
+    "guest_decode_calls_and_ms": [
+      5,
+      686
+    ],
+    "guest_min_free_bytes": 109449216,
+    "guest_final_free_bytes": 115671040,
+    "guest_busy_and_elapsed_ms": [
+      7721,
+      7721
+    ],
+    "guest_present_samples_and_ms": [
+      4,
+      2988
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "access_unit_bytes": [
+      7162,
+      10682,
+      12896,
+      14861
+    ],
+    "matched_lcd": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "irq_reads_and_acks": [
+      10,
+      10
+    ],
+    "driver_payload": [
+      {
+        "size": 7162,
+        "consumed": 7162,
+        "packed": false,
+        "black": true,
+        "irq_ack": 18779085
+      },
+      {
+        "size": 10682,
+        "consumed": 10682,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18858206
+      },
+      {
+        "size": 12896,
+        "consumed": 12896,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18892010
+      },
+      {
+        "size": 14861,
+        "consumed": 14861,
+        "packed": true,
+        "black": false,
+        "irq_ack": 18928713
+      }
+    ],
+    "guest_ddraw_copy_send_ms": [
+      27,
+      541
+    ],
+    "output_plane": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "driver_return_ok_unknown": [
+      1,
+      0
+    ],
+    "dsp_model_cycles": [
+      16951296,
+      7900160,
+      7998976,
+      7659008
+    ],
+    "host_cpu_seconds": 3.0625,
+    "host_seconds": 3.1474156999902334,
+    "observed_ack_per_second": 0.9531629393630174,
+    "host_max_sampled_rss": 326758400
+  }
+]

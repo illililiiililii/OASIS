@@ -608,6 +608,22 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
 #endif
     const CE_HANDLE window = video->window;
     const unsigned size = i30_ddraw_packet_pixels(geometry, tag);
+#ifdef I30_VID1_STREAM23
+    /* Remember an observed revocation even if ownership changes again
+     * during yield_ddraw. A later grant can only display a new AU. */
+    if (tag == I30_DDRAW_UYVY_TAG) {
+        if (!window || video->granted_focus == NATIVE ||
+            window != FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) ||
+            i30_projection_surface() != window) {
+            yield_ddraw(video);
+            return -1;
+        }
+        if (video->ddraw_disabled || !size) {
+            yield_ddraw(video);
+            return 0;
+        }
+    } else
+#endif
     if (video->ddraw_disabled || !size || window != FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) ||
         i30_projection_surface() != window) {
         yield_ddraw(video);
@@ -629,24 +645,55 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
             return 0;
     }
     const unsigned packet_size = sizeof(*geometry) + size;
-    if (packet_size > video->ddraw_capacity) {
-        uint8_t *larger = LocalAlloc(0, packet_size);
-        if (!larger) {
-            yield_ddraw(video);
+    const void *payload;
+#if defined(I30_VID1_STOCK_STREAM) || defined(I30_VID1_STREAM23)
+    /* Only the bounded PC decoder owns a checked, contiguous snapshot.
+     * SendMessageW consumes the private packet before that callback returns. */
+    if (tag == I30_DDRAW_UYVY_TAG) {
+        if (!pixels || pixels != (const uint8_t *)(geometry + 1) || size != 768000U)
             return 0;
+        payload = geometry;
+    } else
+#endif
+    {
+        if (packet_size > video->ddraw_capacity) {
+            uint8_t *larger = LocalAlloc(0, packet_size);
+            if (!larger) {
+                yield_ddraw(video);
+                return 0;
+            }
+            free_ddraw_frame(video);
+            video->ddraw_frame = larger;
+            video->ddraw_capacity = packet_size;
         }
-        free_ddraw_frame(video);
-        video->ddraw_frame = larger;
-        video->ddraw_capacity = packet_size;
+        I30_STAGE_BEGIN(dd_copy_tick, video->diag);
+        __builtin_memcpy(video->ddraw_frame, geometry, sizeof(*geometry));
+        __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
+        payload = video->ddraw_frame;
+        I30_STAGE_END(dd_copy_tick, video->diag, dd_copy_ms);
     }
-    I30_STAGE_BEGIN(dd_copy_tick, video->diag);
-    __builtin_memcpy(video->ddraw_frame, geometry, sizeof(*geometry));
-    __builtin_memcpy(video->ddraw_frame + sizeof(*geometry), pixels, size);
-    const I30DdrawCopy copy = {tag, packet_size, video->ddraw_frame};
-    I30_STAGE_END(dd_copy_tick, video->diag, dd_copy_ms);
+    const I30DdrawCopy copy = {tag, packet_size, payload};
     I30_FIELD_COUNT(video->diag, dd_attempts, 1);
     I30_STAGE_BEGIN(dd_send_tick, video->diag);
-    const int result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+    int result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+#ifdef I30_VID1_STREAM23
+    /* The native presenter defers reacquisition for 60 ms after a busy
+     * overlay. Retain only this synchronous private snapshot, never a DSP
+     * lease. Recheck stock ownership throughout, including inside WM_COPYDATA. */
+    for (unsigned retry = 0; !result && tag == I30_DDRAW_UYVY_TAG &&
+         !video->ddraw_attempted && retry < 4; ++retry) {
+        for (unsigned elapsed = 0; elapsed < 64; elapsed += 4) {
+            if (i30_projection_surface() != window || !IsWindowVisible(window))
+                return -1;
+            Sleep(4);
+        }
+        if (i30_projection_surface() != window || !IsWindowVisible(window) ||
+            FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, 0) != window)
+            return -1;
+        OutputDebugStringW(L"VID23 overlay retry.\r\n");
+        result = SendMessageW(window, I30_DDRAW_COPY_MESSAGE, 0, (int32_t)(uintptr_t)&copy);
+    }
+#endif
     I30_STAGE_END(dd_send_tick, video->diag, dd_send_ms);
     I30_FIELD_COUNT(video->diag, dd_presented, result == 1);
     I30_FIELD_COUNT(video->diag, dd_unavailable, result == -1);
@@ -672,7 +719,18 @@ static int present_i420(void *context, const I30VideoGeometry *geometry, const u
 #ifdef I30_CE_DSP_VIDEO
 static int present_uyvy(void *context, const I30VideoGeometry *geometry, const uint8_t *pixels)
 {
+#ifdef I30_VID1_STREAM23
+    int result = present_ddraw(context, geometry, pixels, I30_DDRAW_UYVY_TAG);
+    /* The owner can change while the ARM caller waits for 0x4803. Never
+     * authorize a packed-to-GDI retry for a revoked projection surface. */
+    Projection *video = context;
+    if (!result && (!video->window || video->granted_focus == NATIVE ||
+                    i30_projection_surface() != video->window))
+        return -1;
+    return result;
+#else
     return present_ddraw(context, geometry, pixels, I30_DDRAW_UYVY_TAG);
+#endif
 }
 #endif
 #endif
@@ -1649,6 +1707,10 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     I30_STAGE_BEGIN(ack_tick, video->diag);
     int acknowledged = wire->send(wire->context, VIDEO_CHANNEL, 0, ack, end);
     I30_STAGE_END(ack_tick, video->diag, ack_ms);
+#ifdef I30_VID1_STREAM23
+    if (acknowledged)
+        OutputDebugStringW(L"VID23 ACK\r\n");
+#endif
     return acknowledged;
 }
 

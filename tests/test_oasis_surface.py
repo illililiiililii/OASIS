@@ -1,0 +1,126 @@
+"""Adversarial PC-only output lease checks, without firmware or a phone."""
+import struct
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+from oasis_surface import START, REQUEST, DONE, PIXELS, Surface
+
+
+class Ram:
+    def __init__(self):
+        self.data = bytearray(2**21)
+
+    def mem_read(self, addr, n):
+        return self.data[addr-START:addr-START+n]
+
+    def mem_write(self, addr, data):
+        self.data[addr-START:addr-START+len(data)] = data
+
+
+class LeaseTest(unittest.TestCase):
+    def setUp(self):
+        self.ram = Ram()
+        self.dst = START+524288
+        self.token = self.dst+PIXELS
+        self.surface = Surface()
+        self.request = bytearray(64)
+        struct.pack_into('<5I', self.request, 0, 0x803, self.dst, 0, START, 100)
+        struct.pack_into('<I', self.request, 44, 1600)
+        self.ram.mem_write(self.token, struct.pack('<8I', REQUEST,1,START,100,0,0,0,0))
+        self.reply = bytearray(48)
+        struct.pack_into('<H', self.reply, 0, 0x4803)
+        struct.pack_into('<HH', self.reply, 10, 800,480)
+        struct.pack_into('<I', self.reply, 24, 100)
+
+    def start(self):
+        self.surface.submit(self.ram, self.request)
+
+    def finish(self, n=PIXELS, seal=True):
+        s = self.surface
+        s.dma(self.dst, n)
+        if seal:
+            s.seal()
+        item = s.complete(self.ram, self.reply)
+        self.assertFalse(item['fenced'])
+        s.acknowledge(self.ram)
+        return item['fenced']
+
+    def test_lifetime(self):
+        self.start()
+        with self.assertRaises(ValueError):
+            self.start()
+        self.assertTrue(self.finish())
+        self.assertEqual(self.ram.mem_read(self.token+16,16),struct.pack('<4I',DONE,1,self.dst,100))
+        with self.assertRaises(ValueError):
+            self.surface.acknowledge(self.ram)
+        with self.assertRaises(ValueError):
+            self.surface.check_return(self.ram)
+        self.ram.mem_write(self.token, bytes(32))
+        self.surface.check_return(self.ram)
+        self.surface.check_return(self.ram)
+        self.assertEqual(self.surface.retired,1)
+        with self.assertRaises(ValueError):
+            self.start()
+
+    def test_missing_byte_despite_duplicate_writes(self):
+        self.start()
+        self.surface.dma(self.dst, PIXELS-1)
+        self.assertFalse(self.finish(PIXELS-1))
+
+    def test_unsealed(self):
+        self.start()
+        self.assertFalse(self.finish(seal=False))
+
+    def test_late_dma(self):
+        self.start()
+        self.surface.seal()
+        with self.assertRaises(ValueError):
+            self.surface.dma(self.dst, 4)
+
+    def test_mutation(self):
+        self.start()
+        self.ram.mem_write(START, b"x")
+        self.assertFalse(self.finish())
+
+    def test_bad_reply(self):
+        for field in [0,4,10,12,24]:
+            with self.subTest(field=field):
+                self.setUp()
+                self.start()
+                self.reply[field] ^= 1
+                self.assertFalse(self.finish())
+
+    def test_late_store(self):
+        self.start()
+        self.surface.foot.bad = 1
+        self.assertFalse(self.finish())
+        with self.assertRaises(ValueError):
+            self.surface.begin(self.dst)
+
+    def test_wrong_length_or_pitch(self):
+        for off, value in ((16,0), (16,300*1024+1), (44,1599)):
+            with self.subTest(offset=off, value=value):
+                self.setUp()
+                struct.pack_into('<I', self.request, off, value)
+                with self.assertRaises(ValueError):
+                    self.start()
+
+    def test_changed_header_at_irq(self):
+        self.start()
+        self.surface.dma(self.dst, PIXELS)
+        self.surface.seal()
+        item = self.surface.complete(self.ram, self.reply)
+        self.ram.mem_write(self.token, bytes(32))
+        self.surface.acknowledge(self.ram)
+        self.assertFalse(item['fenced'])
+
+    def test_overlap(self):
+        struct.pack_into('<I',self.request,4,START+4)
+        with self.assertRaises(ValueError):
+            self.start()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,7 +8,7 @@ import av
 import emulate_ce_usb
 from verify_ce_rc4_vid1_ownership import Probe, WIDTH, HEIGHT, ONE_SESSION
 from verify_ce_vid1_matrix import decoder, fixture, planar_bytes, uyvy_bytes
-from verify_ce_vid1_video import DECODE, OUTPUT
+from verify_ce_vid1_video import INIT, DECODE, CLEANUP, INPUT, OUTPUT
 
 
 class Snapshot(Probe):
@@ -23,6 +23,16 @@ class Snapshot(Probe):
             self.cpu.mem_write(OUTPUT, self.outputs[0])
         self.outputs.append(bytes(self.cpu.mem_read(data, WIDTH * HEIGHT * 2)))
         return 1
+
+
+class Redirected(Snapshot):
+    def DeviceIoControl(self, handle, command, request, size, output, out_size, actual):
+        result = super().DeviceIoControl(handle, command, request, size, output, out_size, actual)
+        stage, offset, value = self.fault
+        if command == stage:
+            assert result and self.word(request + offset) != value
+            self.put(request + offset, value)
+        return result
 
 
 class NoSnapshot(Snapshot):
@@ -94,6 +104,19 @@ def verify(build, control=None):
         old.close(handle)
         old.clean()
         print('Control repeated frame 0 after late write')
+    for fault in ((INIT, 0, 7), (INIT, 0x1c, 1616), (DECODE, 0x14, 816),
+                  (DECODE, 0x24, 0), (DECODE, 0x2c, INPUT), (DECODE, 0x30, INPUT + 0x1000), (CLEANUP, 0x74, 4)):
+        probe = Redirected(build, 'redirect')
+        probe.fault = fault
+        handle = probe.open_decoder()
+        expected = packed if fault[0] == CLEANUP else planar
+        assert probe.play(handle, packets[:1]) == expected[:1]
+        probe.close(handle)
+        assert probe.claim_open and probe.device_open and probe.buffers == [INPUT, OUTPUT]
+        assert not probe.allocations and probe.commands() == (
+            ONE_SESSION[:3] + ([] if fault[0] == INIT else [DECODE]) +
+            ([CLEANUP] if fault[0] == CLEANUP else []))
+    print('Redirected codec, pitch, surface, VA, PA and cleanup slot quarantined')
     limited = NoSnapshot(build, 'allocation')
     handle = limited.open_decoder()
     assert limited.play(handle, packets) == planar

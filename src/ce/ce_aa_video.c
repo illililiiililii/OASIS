@@ -446,6 +446,12 @@ static int display_dsp(void *context, const I30VideoGeometry *geometry, const ui
 #ifdef I30_CE_DDRAW_OUTPUT
     if (out->target->present_uyvy) {
         int shown = out->target->present_uyvy(out->target->context, geometry, uyvy);
+#ifdef I30_VID1_STREAM23
+        if (shown < 0) {
+            OutputDebugStringW(L"VID24 packed presentation suppressed.\r\n");
+            return account_picture(video, 0, 0, 0);
+        }
+#endif
         if (shown)
             return shown > 0;
     }
