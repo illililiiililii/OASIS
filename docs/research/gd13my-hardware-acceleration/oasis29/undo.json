@@ -1,0 +1,91 @@
+{
+  "verified_files": 119,
+  "owned": 322418,
+  "original": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+  "prep": 4,
+  "footprint": 175659,
+  "bytes": 90640044,
+  "hash": "d72d1762a28b9450c4ac4b4e6b59d243fcddb0c9be9bac050d544e2f3d05de77",
+  "partial": [
+    4629,
+    403816,
+    843
+  ],
+  "tests": [
+    {
+      "command": 3147,
+      "source": "acec891f8794d672c2f731eb0fa0a5f9cf8169ced112f43bdda2836c514f9007",
+      "repeat": [
+        [
+          87829,
+          "ed5ffba2166a9cc4d2fd204903d3c6d98b0447cea382989691d05857e790e904"
+        ]
+      ]
+    },
+    {
+      "command": 3554,
+      "source": "b30026ddfa61c8614664fb4b5c500c051d00e2929a08ac54c22099ee90c6191d",
+      "repeat": [
+        [
+          87829,
+          "ed5ffba2166a9cc4d2fd204903d3c6d98b0447cea382989691d05857e790e904"
+        ]
+      ]
+    },
+    {
+      "command": 3555,
+      "source": "2771150494fe3933c4a09d9b096e34bf7a0d9b3f1553f0e8c7c40f32f1795ccf",
+      "repeat": [
+        [
+          1,
+          "8974b7fa63a6407b8769798b80ddaec0977c7553b88d49a60e5029bb2d1879ec"
+        ],
+        [
+          87829,
+          "ed5ffba2166a9cc4d2fd204903d3c6d98b0447cea382989691d05857e790e904"
+        ],
+        [
+          175658,
+          "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022"
+        ]
+      ]
+    },
+    {
+      "command": 4629,
+      "source": "0b05fff8078ab36cff1914df71c8cf1231259cc219dc97d16d290d95b0075623",
+      "repeat": [
+        [
+          87829,
+          "5f57fe2de7a9bfd762fc62252215843bdc56d2d3573322c314826c0872bc3c88"
+        ]
+      ]
+    },
+    {
+      "command": 6779,
+      "source": "f5baddb2d720aa0ea7fab2db9bb702ecd5d21a12d5882bd1b4254143a3fbbb44",
+      "repeat": [
+        [
+          87829,
+          "a582a1e134c066abb3e8a9f392aec3100303700791795ed4478c23686db7cab8"
+        ]
+      ]
+    },
+    {
+      "command": 6780,
+      "source": "fb4e3bcde613a96405b50e54957ada079356426373826eac19e4d6ddcce84468",
+      "repeat": [
+        [
+          87829,
+          "a582a1e134c066abb3e8a9f392aec3100303700791795ed4478c23686db7cab8"
+        ]
+      ]
+    }
+  ],
+  "settings_included": false,
+  "refusals": [
+    "Missing or changed checkpoint",
+    "Missing or changed checkpoint",
+    "Unexpected fault snapshot",
+    "Recovery plan would not match original"
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "source": "e35907aa4b07414626b9da84b05b3a3677f70a67074538b7f38dd15f0cbb38a7",
+    "owned": 1,
+    "rejection": "Incomplete APP or marker still present",
+    "sectors": 5064,
+    "sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+    "files": 119,
+    "swap_rejected": true
+  },
+  {
+    "source": "706b5df46ebabfbe3ea02b24ceec7f9301f47173f2649529b8a3b7c5a36db1fb",
+    "owned": 322418,
+    "rejection": "APP content mismatch /application/ucomh_new.exe",
+    "sectors": 1,
+    "sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+    "files": 119,
+    "swap_rejected": true
+  }
+]
