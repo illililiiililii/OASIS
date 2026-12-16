@@ -1,0 +1,44 @@
+[
+  {
+    "trace": "dcf1b70e9f400058ffd5af096732d4f4c3d2f5a963b04df3f83e74548847c136",
+    "commands": 6780,
+    "seeded": 4,
+    "sector_prefixes": 178399,
+    "inside": 171619,
+    "rewrites": 2744,
+    "backup_bytes": 90640044,
+    "pin": "d72d1762a28b9450c4ac4b4e6b59d243fcddb0c9be9bac050d544e2f3d05de77",
+    "still_different_after_recut": 255,
+    "torn_sites": [
+      [
+        4629,
+        404659
+      ]
+    ],
+    "byte_pairs": 511,
+    "final": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022"
+  },
+  {
+    "trace": "722bf3840f783b4ea989cdecafc9791940ff27960fcf865cab27287acc11da06",
+    "commands": 3981,
+    "seeded": 4,
+    "sector_prefixes": 188073,
+    "inside": 184092,
+    "rewrites": 59071,
+    "backup_bytes": 66567096,
+    "pin": "a392bdfdb30b16616fea39748e7fbaf44cd239f9611b69d614825757a154b32e",
+    "still_different_after_recut": 38,
+    "torn_sites": [
+      [
+        3902,
+        3072
+      ],
+      [
+        3903,
+        7680
+      ]
+    ],
+    "byte_pairs": 1022,
+    "final": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022"
+  }
+]
