@@ -9,9 +9,11 @@ from pathlib import Path
 from queue import SimpleQueue
 from threading import Event
 import psutil
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
+if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
+if a.fast_cpsr_experiment and a.phase_profile:p.error('Select one timing experiment at a time')
 sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
 import view_gd13my as v
 from gd13my_display import LcdDisplay
@@ -34,13 +36,48 @@ a.out.parent.mkdir(parents=True,exist_ok=True)
 closing=Event();events=[];wall=time.monotonic();cpu=time.process_time();process=psutil.Process()
 # Stock .061 normal enabled button sampled from existing tested UI contract.
 samples=((367,420,b'\0\0\0'),(395,430,b'\0\0\0'),(431,440,b'\0\0\0'),(400,409,b'\xce\xd7\xde'),(400,379,b'\x08\x18\x31'))
+navi_markers={b'CNaviMngr::InitNavi_Step1() ': 'navi-step1-start',b'CNaviMngr::InitNavi_Step1() : End': 'navi-step1-end',b'CNaviMngr::InitMap() : Begin': 'navi-init-map-start',b'CNaviMngr::SetRegPointInfoToMd() end':'navi-init-map-section-end',b'CNaviMngr::InitNavi_Step2()':'navi-step2-start',b'CHcsBackup::SetCfgInfoToCore()':'navi-backup-restore',b'CNaviMngr::CreateCore_DSIM()':'navi-create-dsim'}
 class Sink:
  def put(self,message):pass
 class Probe(v.WindowedRun):
  marker=False;matched=False;start_sent=False
- agreed=False;ready_recorded=False;menu_sent_by_probe=False;menu_observed=False
+ agreed=False;ready_recorded=False;menu_sent_by_probe=False;menu_observed=False;ready_frame_recorded=False;menu_frame_recorded=False
  def __init__(self,*args,**kwargs):
   super().__init__(*args,**kwargs);self.probe_start=time.monotonic();self.probe_cpu=time.process_time()
+  self.navi_scan_offset=0;self.navi_seen=set()
+  self.phase_metrics={}
+  if a.phase_profile:
+   def instrument(obj,method,key):
+    old=getattr(obj,method);entry=self.phase_metrics[key]={'calls':0,'wall_ns':0,'thread_cpu_ns':0}
+    def wrapped(*args,**kwargs):
+     start=time.perf_counter_ns();cpu_start=time.thread_time_ns()
+     try:return old(*args,**kwargs)
+     finally:
+      entry['calls']+=1;entry['wall_ns']+=time.perf_counter_ns()-start;entry['thread_cpu_ns']+=time.thread_time_ns()-cpu_start
+    setattr(obj,method,wrapped)
+   instrument(self,'poll_irq','irq_poll');instrument(self,'poll_devices','devices_poll')
+   instrument(self.card,'command','mmc_command');instrument(self.card.image,'read','backing_read')
+   instrument(self.display,'capture_rgb','lcd_capture');instrument(self.uart,'write','uart_write');instrument(self,'flush_serial','serial_flush')
+  if a.through_menu:
+   original_transfer=self.touch.transfer;seen_contacts=set();contact=((400 & 0x300)<<12)|((420 & 0x300)<<8)|((400 & 0xff)<<8)|(420 & 0xff)
+   def touch_transfer(word):
+    reply=original_transfer(word)
+    if self.matched and reply in (0xc1000000|contact,0xc0000000|contact) and reply not in seen_contacts:
+     seen_contacts.add(reply)
+     events.append(dict(event='consent-spi-down' if reply & 0x01000000 else 'consent-spi-up',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics) if a.phase_profile else None))
+    return reply
+   self.touch.transfer=touch_transfer
+  if a.diagnostic_gnb:
+   gpio=self.irq_controller.sources[29];previous_output=gpio.output_changed;self.gnb_edges={'asserted':0,'released':0,'release_to_assert_ticks':[]};last_release=[None]
+   def observe_reset(changed,value):
+    if changed & 2:
+     now_ticks=self.clock_ticks()
+     self.gnb_edges['asserted' if value & 2 else 'released']+=1
+     if value & 2 and last_release[0] is not None:
+      self.gnb_edges['release_to_assert_ticks'].append(now_ticks-last_release[0]);last_release[0]=None
+     elif not value & 2:last_release[0]=now_ticks
+    previous_output(changed,value)
+   gpio.output_changed=observe_reset
   if a.fast_cpsr_experiment:
    from unicorn import UcError
    from unicorn.arm_const import UC_ARM_REG_CPSR
@@ -67,11 +104,21 @@ class Probe(v.WindowedRun):
    events.append(dict(event='virtual-micom-navigation-input',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks()))
  def run(self,*args,**kwargs):
   result=super().run(*args,**kwargs)
+  if a.phase_profile:events.append(dict(event='phase-profile-snapshot',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics)))
+  if a.diagnostic_gnb:events.append(dict(event='gnb-reset-edge-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),edges=dict(self.gnb_edges),state=self.gnss.state,transmitted=self.gnss.transmitted))
   if result.get('stop')=='guest_idle' and not self.matched:
    events.append(dict(event='guest-idle-without-consent',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),nav_input=self.start_sent));closing.set()
   return result
  def publish_frame(self):
+  prior_frame=self.last_frame;prior_ready=self.ready_recorded;prior_menu=self.menu_observed
   super().publish_frame();now=time.monotonic();ticks=self.clock_ticks();serial=self.uart.output
+  if a.through_menu:
+   tail=serial[max(0,self.navi_scan_offset-128):]
+   for marker,name in navi_markers.items():
+    if name not in self.navi_seen and marker in tail:
+     self.navi_seen.add(name);events.append(dict(event=name,wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks,phase_metrics=copy.deepcopy(self.phase_metrics) if a.phase_profile else None))
+   self.navi_scan_offset=len(serial)
+  changed=self.last_frame is not None and self.last_frame is not prior_frame
   if not self.marker and b'Showing NAVI AGREE BUTTON' in serial:
    self.marker=True;events.append(dict(event='consent-log',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
   if not self.matched and self.display.scanout_matches(800,480,samples):
@@ -84,23 +131,28 @@ class Probe(v.WindowedRun):
     closing.set();self.cpu.emu_stop()
   if a.through_menu and self.matched:
    if not self.agreed and b'CMAP::APP_AGREE_NAVI2CUBIS()' in serial:
-    self.agreed=True;events.append(dict(event='consent-ack',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
+    self.agreed=True;events.append(dict(event='consent-ack',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks,phase_metrics=copy.deepcopy(self.phase_metrics) if a.phase_profile else None))
    if self.navigation_ready and not self.ready_recorded:
     self.ready_recorded=True;events.append(dict(event='navigation-ready-log',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
     self.menu_button.set();self.menu_sent_by_probe=True
     events.append(dict(event='menu-request-queued',wall_s=now-wall,ticks=ticks))
    if self.menu_sent_by_probe and not self.menu_observed and v.NAVIGATION_MENU_ACK in serial:
     self.menu_observed=True;events.append(dict(event='menu-ack-log',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
+   if changed and prior_ready and not self.ready_frame_recorded:
+    self.ready_frame_recorded=True;events.append(dict(event='frame-changed-after-navigation-ready',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
+   if changed and prior_menu and not self.menu_frame_recorded:
+    self.menu_frame_recorded=True;events.append(dict(event='frame-changed-after-menu-ack',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
     closing.set();self.cpu.emu_stop()
 v.WindowedRun=Probe
 profile=cProfile.Profile() if a.profile else None
 if profile:profile.enable()
 try:
- v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,a.software_gl_app,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000,**({'guest_rtc':True} if a.guest_rtc else {}))
+ v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,a.software_gl_app,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000,**({'guest_rtc':True} if a.guest_rtc else {}),**({'virtual_gps':True,'gps_protocol':'gnb'} if a.diagnostic_gnb else {}))
 finally:
  if profile:
   profile.disable();profile.dump_stats(str(a.out)+'.pstats')
-result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':process.memory_info().rss,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'guest_rtc':a.guest_rtc,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
+mem=process.memory_info()
+result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
 Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
-if not any(x['event']==('menu-ack-log' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
+if not any(x['event']==('frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
 

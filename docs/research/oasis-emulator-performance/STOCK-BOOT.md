@@ -41,6 +41,37 @@ GL 보고서는 `Microsoft Corporation / GDI Generic / 1.1.0` software, guest sw
 
 이 파일럿은 `guest_rtc=False`다. 원본 serial의 [문자열 집계](RAW_LOGS/menu-serial-summary.json)는 RTC I²C 주소 `0x51` 읽기 실패 문자열 2,433회, `ID_READ_RTC COMMAND FAILED` 804회, `[DrFish]` 4,828회를 기록한다. 문자열 출현 횟수이지 개별 I/O 호출 횟수로 단정하지 않는다. SysMag의 guest 시각 2:21.863부터 5:27.353까지 해당 프로세스 로그가 없는 구간에도 다른 로그 3,657줄 중 DrFish 관련 2,614줄이 있어 모든 게스트가 정지한 것은 아니다. 해당 숫자는 guest 로그 시각이며 host 지연으로 직접 환산할 수 없다. 현재 viewer는 별도 `EpsonRtc` BCD 레지스터 모델을 제공한다. 이 파일럿과 동일 조건에서 모델 유무를 대조하여 실제 읽기 성공, 로그량, 동의·지도 단계별 시각 및 LCD를 검증해야 한다. 아직 반복 대조가 없으므로 RTC 실패를 이 지연의 원인으로 확정하지 않는다. 모델은 저장 상태 없이 격리 실행하며 강제 성공 응답을 새로 만들지 않는다.
 
+## RTC와 GPS 모델, 터치 소비 및 내비 초기화
+
+현재 viewer의 기존 Epson RTC 모델은 `0e85fc4`에서 추가된 선택 기능이다. 아래 시험은 **모두** RTC 모델을 켰고, 동일 APP·kernel·native clock·소프트웨어 GL·R4 시작 보조를 사용했다. GPS 조건의 `VirtualGnb`는 고정된 합성 `#STAT` 메시지를 포함하는 기존 가상 모델이며 실기 GPS가 아니다. 조건별 3회 중 첫 회는 터치 SPI 관측 전 파일럿, 나머지 2회는 SPI 관측을 사용했다. 타이밍은 host monotonic 초다. [원시 이벤트·조건·카운터](RAW_LOGS/consent-stages.json), [집계 코드](../../../tools/oasis_perf_consent_summary.py).
+
+| 조건 / 회차 | 동의 픽셀·터치 큐 | 게스트 SPI down / up | 앱 동의 로그 | 메뉴키 ACK 뒤 프레임 변화 | GPS reset 로그 / 모델 송신 |
+|---|---:|---:|---:|---:|---:|
+| GPS 없음 1 | 38.49 | 미계측 | 168.09 | 182.53 | 842 / — |
+| GPS 없음 2 | 38.55 | 38.62 / 38.93 | 165.29 | 179.68 | 840 / — |
+| GPS 없음 3 | 37.68 | 37.68 / 37.81 | 169.60 | 186.68 | 838 / — |
+| 가상 GNB 1 | 39.40 | 미계측 | 170.70 | 185.28 | 840 / 0 |
+| 가상 GNB 2 | 38.40 | 38.41 / 38.54 | 165.00 | 180.06 | 832 / 0 |
+| 가상 GNB 3 | 45.55 | 45.55 / 45.70 | 178.59 | 193.26 | 834 / 0 |
+
+SPI 계측 네 회의 큐→down은 2.6–65.6ms, down→up은 0.125–0.312초, up→앱 로그는 126.36–132.90초다. 이 조건의 긴 구간은 첫 SPI 전달 대기가 아니다. 다만 장치가 명령을 소비한 시각은 WinCE 터치 메시지 전달이나 앱의 동의 이벤트 수신 시각과 같다고 보장하지 않는다. 각 회차 종료 PNG를 직접 확인해 모두 순정 지도 이미지임을 확인했다. 메뉴키 로그와 이후 다른 프레임은 확인됐지만 메뉴 화면의 픽셀은 확인되지 않았다. [대표 화면](RAW_LOGS/rtc-map-capture.png)은 물리 LCD가 아닌 에뮬레이터 버퍼다. peak working set은 350–417MiB이며 종료 후 RSS가 아니다.
+
+GNB 관측 두 회에서 GPIO 리셋 assert/release는 각각 834/833회와 836/835회, 최종 상태 `reset asserted`, UART 시작 메시지 전송 0건이었다. 마지막 회의 release→다음 assert 간격은 835개, guest tick 중앙값 3,606, 최대 34,121이다. 모델의 120ms 준비 시작 시점은 첫 장치 서비스 호출이며 UART 조건도 필요하므로 이 간격만으로 송신 실패의 단일 원인을 확정할 수 없다. 두 조건을 정상 GPS 응답 유무 비교로 보고하지 않는다. RTC off 파일럿은 오류가 발생했고 on 시험에서는 해당 오류 문자열이 없었지만, 서로 1회와 3회이고 조건·계측이 완전히 같지 않아 지연 개선의 인과는 미확정이다.
+
+## 내비 단계와 에뮬레이터 경계 계측
+
+선택적 경계 계측 한 회는 SPI up→동의 로그 148.24초였다. SPI 계측만 켠 두 회 126.36/131.79초와 비교하면 오버헤드가 상당하다. 재현 탐색용이며 총 두 phase-profile 회차만 있어 정밀한 구성 비중은 아니다. 동일한 방식의 다음 한 회에서 실제 NAVI serial 마커를 매 LCD 관측 시 확인하고 host wall과 guest tick을 기록했다. [마커 간 원시 차이](RAW_LOGS/navi-phase-markers.json), [동일 조건 대조](RAW_LOGS/consent-profile-comparison.json), [재현 코드](../../../tools/oasis_perf_phase_summary.py). 마커가 화면 폴링 사이에 생성되면 확인이 늦으며, 누적 계측은 아직 반환하지 않은 경계 호출을 마커 시점에서 포함하지 않을 수 있다.
+
+| 로그 마커 구간 | 호스트 초 | IRQ poll 횟수 / 누적 초 | LCD capture 횟수 / 누적 초 |
+|---|---:|---:|---:|
+| 터치 SPI up → InitNavi Step1 시작 | 19.39 | 231,096 / 3.74 | 548 / 1.80 |
+| Step1 시작 → Step1 종료 | 38.66 | 432,711 / 6.66 | 1,098 / 3.04 |
+| InitMap 시작 → SetRegPointInfo 종료 | 38.32 | 520,213 / 6.62 | 1,081 / 2.95 |
+| Step2 시작 → 백업 설정 복원 로그 | 21.66 | 288,489 / 4.07 | 619 / 1.71 |
+| DSIM 생성 로그 → 앱 동의 로그 | 13.09 | 158,077 / 1.80 | 367 / 1.16 |
+
+이 숫자는 로그 마커 간 시간이며 해당 NAVI 함수만의 CPU 시간이나 단독 원인이 아니다. 전체 SPI up→앱 로그 137.20초에서 IRQ poll 1,696,658회/23.89초, LCD capture 3,885회/11.13초, MMC command 13,133회/0.79초, 그 내부 backing read 6,016회/0.46초, UART write 266,893회/0.50초다. `devices_poll` 12.34초에는 LCD가 포함되고 MMC command에는 backing read가 포함되므로 항목들을 합산하면 안 된다. 호스트 파일 읽기 시간은 OS 캐시의 영향을 받으며 guest FAT 순회나 다른 ARM 작업을 제외한다. Windows thread CPU 타이머는 호출별 해상도가 거칠 수 있어 원본 CPU 합계는 참고만 한다. 1회에서 특정 병목의 해결이나 개선 폭을 주장하지 않는다.
+
 ## 직접 CPSR 읽기 후보: 미채택
 
 `poll_irq`의 CPSR 읽기만 Unicorn Python wrapper 대신 같은 공개 C API `uc_reg_read`로 호출하고 반환 오류를 검사하는 실험을 probe에 격리했다. ARM 모드·IRQ 마스크·조건 플래그 7종의 실제 Unicorn 값은 일치했다. [3회 미시 시험](RAW_LOGS/cpsr-bench.json)은 5만 호출 중앙값 wrapper 245.7ms, 직접 86.7ms이나, 이것은 독립 API 비용이고 guest 속도는 아니다.

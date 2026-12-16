@@ -20,6 +20,7 @@ def main():
         report = json.loads((args.directory / (name + '.json')).read_text())
         runs.append({'name': name, 'probe': probe, 'stop': report.get('stop'),
                      'stock_map': report.get('stock_map'), 'guest_rtc': report.get('guest_rtc'),
+                     'virtual_gps': report.get('virtual_gps'),
                      'lcd_capture': report['lcd_capture'],
                      'timer_irqs': report['timer_irqs'], 'idle_wakes': report['idle_wakes'],
                      'first_lcd_frame': report['wall_seconds_from_guest_init'].get('first_lcd_frame')})

@@ -10,7 +10,7 @@ def main():
     args = parser.parse_args()
     text = args.serial.read_text(encoding='ascii', errors='replace')
     markers = ('I2C Read failed Slave addr=0x51', 'ReadEPS Error',
-               'ID_READ_RTC COMMAND FAILED', 'navDelay', '[DrFish]', '[NAVI]',
+               'ID_READ_RTC COMMAND FAILED', 'navDelay', 'backupErrorReport_GpsReset', '[DrFish]', '[NAVI]',
                'BUTTON_PUSH_AGREE_ON', 'CMAP::APP_AGREE_NAVI2CUBIS()',
                'CMAP::OnHardKey_NAVIMENU()')
     print(json.dumps({'bytes': args.serial.stat().st_size, 'lines': len(text.splitlines()),
