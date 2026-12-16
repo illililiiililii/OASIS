@@ -1,0 +1,311 @@
+{
+  "virtual": [
+    {
+      "decoder": "dsp",
+      "frames": 24,
+      "lcd_distinct": 24,
+      "host_fps": 1.1991855798914592,
+      "host_core_equivalents": 0.9531570166256843,
+      "host_peak_rss": 244707328,
+      "host_first_ack_ms": 1858.037,
+      "host_ack_median_ms": 745.06,
+      "guest_ack_median_ms": 291.44287109375,
+      "host_dsp_median_ms": 488.9801,
+      "guest_min_free": 114929664,
+      "guest_decode_calls_ms": [
+        25,
+        16
+      ],
+      "guest_ddraw_copy_send_ms": [
+        0,
+        2161
+      ],
+      "guest_dropped_suppressed": [
+        0,
+        0
+      ],
+      "retired": 25,
+      "usb": "3abe871989928fcff15cfb1aca67252db0e2a93a0ffb0eab18da87844a49ca88",
+      "engine": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5"
+    },
+    {
+      "decoder": "integer",
+      "frames": 24,
+      "lcd_distinct": 24,
+      "host_fps": 1.0078999195688758,
+      "host_core_equivalents": 0.944906174595821,
+      "host_peak_rss": 268075008,
+      "host_first_ack_ms": 1291.755,
+      "host_ack_median_ms": 865.254,
+      "guest_ack_median_ms": 1989.013671875,
+      "host_dsp_median_ms": null,
+      "guest_min_free": 109998080,
+      "guest_decode_calls_ms": [
+        24,
+        37793
+      ],
+      "guest_ddraw_copy_send_ms": [
+        661,
+        4394
+      ],
+      "guest_dropped_suppressed": [
+        0,
+        0
+      ],
+      "retired": 0,
+      "usb": "3abe871989928fcff15cfb1aca67252db0e2a93a0ffb0eab18da87844a49ca88",
+      "engine": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5"
+    },
+    {
+      "decoder": "h264bsd",
+      "frames": 24,
+      "lcd_distinct": 24,
+      "host_fps": 1.0082933619542933,
+      "host_core_equivalents": 0.9637695382266921,
+      "host_peak_rss": 244076544,
+      "host_first_ack_ms": 1169.438,
+      "host_ack_median_ms": 924.997,
+      "guest_ack_median_ms": 2164.36767578125,
+      "host_dsp_median_ms": null,
+      "guest_min_free": 113704960,
+      "guest_decode_calls_ms": [
+        32,
+        41864
+      ],
+      "guest_ddraw_copy_send_ms": [
+        602,
+        4399
+      ],
+      "guest_dropped_suppressed": [
+        0,
+        0
+      ],
+      "retired": 0,
+      "usb": "3abe871989928fcff15cfb1aca67252db0e2a93a0ffb0eab18da87844a49ca88",
+      "engine": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5"
+    }
+  ],
+  "phone": {
+    "live05": {
+      "stop": "target",
+      "frames": 3245,
+      "retired": 3246,
+      "verified_seconds": 1800.6853,
+      "host_fps": 1.8015363373044695,
+      "lcd_distinct": 1590,
+      "startup_retry": true,
+      "touches": 0,
+      "host_core_equivalents": 0.9696742262515277,
+      "host_peak_rss": 248172544,
+      "guest_free_change": -262144,
+      "guest_min_free": 114667520,
+      "median_interval_ms": 504.05,
+      "max_interval_ms": 2377.0,
+      "irq_acknowledged": 3252,
+      "display_released": true,
+      "input_bytes": 14080868,
+      "host_dsp_median_ms": 206.76479999999998,
+      "host_dsp_fraction": 0.39729449449051424,
+      "usb": "3abe871989928fcff15cfb1aca67252db0e2a93a0ffb0eab18da87844a49ca88"
+    },
+    "live06": {
+      "stop": "unexpected release",
+      "frames": 4936,
+      "retired": 4937,
+      "verified_seconds": 3607.8948,
+      "host_fps": 1.3678336740860626,
+      "lcd_distinct": 3748,
+      "startup_retry": true,
+      "touches": 0,
+      "host_core_equivalents": 0.9658593011082252,
+      "host_peak_rss": 277118976,
+      "guest_free_change": -524288,
+      "guest_min_free": 114413568,
+      "median_interval_ms": 602.7,
+      "max_interval_ms": 7461.9,
+      "irq_acknowledged": 4943,
+      "display_released": true,
+      "input_bytes": 31339307,
+      "host_dsp_median_ms": 257.0868,
+      "host_dsp_fraction": 0.3854629659933544,
+      "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f"
+    }
+  },
+  "rear": {
+    "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+    "frames": 8,
+    "retired": 9,
+    "verified": true,
+    "events": [
+      {
+        "event": "queued-during-qdma",
+        "tick": 18759944,
+        "focus": 1,
+        "sent": 3,
+        "acks": 2,
+        "camera_frames": 0,
+        "dst": 2189447552,
+        "row_bytes": 13568,
+        "rows": 1,
+        "stores": 0,
+        "replies": 3
+      },
+      {
+        "event": "focus-yielded",
+        "tick": 18766252,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 0
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18797186,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 1,
+        "number": 0
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18803740,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 2,
+        "number": 1
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18810293,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 5,
+        "number": 4
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18816847,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 7,
+        "number": 6
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18823401,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 9,
+        "number": 8
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18829955,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 11,
+        "number": 10
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18836508,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 12,
+        "number": 11
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18843062,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 14,
+        "number": 13
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18849616,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 16,
+        "number": 15
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18856170,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 18,
+        "number": 17
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18862723,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 20,
+        "number": 19
+      },
+      {
+        "event": "camera-visible",
+        "tick": 18869277,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 22,
+        "number": 21
+      },
+      {
+        "event": "reverse-cleared",
+        "tick": 18869277,
+        "focus": 2,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 22
+      },
+      {
+        "event": "focus-restored",
+        "tick": 18873734,
+        "focus": 1,
+        "sent": 3,
+        "acks": 3,
+        "camera_frames": 23
+      },
+      {
+        "event": "projection-resumed",
+        "tick": 18906503,
+        "focus": 1,
+        "sent": 5,
+        "acks": 4,
+        "camera_frames": 23
+      }
+    ]
+  },
+  "fallback": {
+    "usb": "3abe871989928fcff15cfb1aca67252db0e2a93a0ffb0eab18da87844a49ca88",
+    "skipped": 4,
+    "retired": 3,
+    "verified": true,
+    "frames": 8
+  },
+  "replug": {
+    "sessions": 5,
+    "retired": 35,
+    "frames": 30,
+    "verified": true
+  }
+}

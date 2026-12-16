@@ -48,14 +48,28 @@ def live(folder):
     rows = [json.loads(line) for line in (folder/'live.jsonl').read_bytes().splitlines()]
     frames = [r for r in rows if r['event']=='ack']
     end = rows[-1]
-    if (end['event']!='end' or not end['released'] or end['retired']!=end['pictures']
+    if (len(frames) < 2 or end['event']!='end' or not end['released'] or end['retired']!=end['pictures']
             or end['received']!=end['acknowledged'] or end['verified']!=len(frames)
             or not all(r['lcd']['visible'] and r['lcd']['vid']==2 and r['fenced'] and
                        r['size']==r['consumed'] and not r['missing'] and
                        r['submit']<=r['reply']<=r['irq_ack']<=r['retired']<=r['ticks'] for r in frames)):
         raise ValueError('incomplete phone evidence')
+    seq = previous = 0
+    for index, frame in enumerate(frames, 1):
+        seq += 1 + int(frame['retry'])
+        if (frame['verified'] != index or frame['seq'] != seq or
+                (index != 1 and frame['retry']) or previous > frame['submit'] or
+                frame['packed_sha256'] != frame['lcd']['plane_sha256'] or
+                (frame['retry'] and frame['black'] and not frame.get('normal_black_retry'))):
+            raise ValueError('invalid phone sequence or scanout')
+        previous = frame['ticks']
+    if seq != end['retired']:
+        raise ValueError('trailing unacknowledged output')
     span = frames[-1]['t']-frames[0]['t']
-    return dict(stop=end['reason'], frames=len(frames), retired=end['retired'],
+    if span <= 0:
+        raise ValueError('invalid observation window')
+    elapsed = [r['host_dsp_ns']/1e6 for r in frames[1:] if 'host_dsp_ns' in r]
+    data = dict(stop=end['reason'], frames=len(frames), retired=end['retired'],
                 verified_seconds=span, host_fps=(len(frames)-1)/span,
                 lcd_distinct=len({r['lcd']['lcd_rgb'] for r in frames}),
                 startup_retry=frames[0]['retry'], touches=sum(r['event']=='touch' for r in rows),
@@ -64,7 +78,13 @@ def live(folder):
                 guest_free_change=frames[-1]['guest_available_bytes']-frames[0]['guest_available_bytes'],
                 guest_min_free=min(r['guest_available_bytes'] for r in frames),
                 median_interval_ms=median(r['interval_ms'] for r in frames[1:]),
-                max_interval_ms=max(r['interval_ms'] for r in frames[1:]))
+                max_interval_ms=max(r['interval_ms'] for r in frames[1:]),
+                irq_acknowledged=end['acknowledged'], display_released=end['released'],
+                input_bytes=sum(r['size'] for r in frames))
+    if len(elapsed) == len(frames)-1:
+        data.update(host_dsp_median_ms=median(elapsed),
+                    host_dsp_fraction=sum(elapsed)/(span*1000))
+    return data
 
 
 if __name__ == '__main__':
