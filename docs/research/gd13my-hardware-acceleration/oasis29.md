@@ -38,3 +38,5 @@
 가상 CE 10의 CSRE=0은 Terra의 b0755a5·e12cb7f와 [TI SPRUFD2 §1.7.2.3 및 STAT](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/968/OMAP35xx_2D00_MMC_2D00_SD_2D00_SDIO_2D00_Interface.pdf)의 조건을 대조했다. 이 관측에서 CERR를 강제로 세울 근거는 없다. CSRE가 설정된 다른 경우와 BWE=0에서의 DATA 접근은 별도 모델 과제다. 탐색기 대기 원인으로 확정하지 않는다.
 
 GD13MY_CLOCK_DLL에 검증된 gd13my-block-clock.dll(de47267a…65e5)을 지정한 뒤 python -m unittest로 tests.test_oasis29_fault, tests.test_av10_io, tests.test_gd13my_oem_media, tests.test_oasis29_metadata, tests.test_av9_raw, tests.test_oasis27_trace, tests.test_oasis27_menu, tests.test_gd13my_peripherals, tests.test_gd13my_viewer, tests.test_gd13my_native_timer 111건 모두 통과했다. 이 관찰기 수정은 앞의 탐색기 실행 이후 적용했다.
+
+후속 수정에서 명시적인 R1/R1b 보호 거절의 WP_VIOLATION과 CSRE bit26·IE bit28이 모두 설정된 경우에 한해 CERR를 반영했다. BWE=0에서 32비트 DATA 쓰기는 저장하지 않고 IE bit29가 설정된 경우 BADA를 반영한다. ERRI는 32비트 STAT W1C 후 남은 상위 오류에서 계산한다. ISE가 꺼진 경우 인터럽트를 내지 않는 조건도 확인했다. 위와 같은 10개 모듈 112건 통과. 정상 CMD24 거부 관측 조건인 CSRE=0은 그대로 유지한다. 모든 SD 프로토콜 및 타임아웃 구현으로 확대하지 않는다. 후속 검증은 새로운 실제 접근 관측에 따라 결정한다.

@@ -956,6 +956,7 @@ class ReadOnlyHsMmc(EmptyHsMmc):
     """Sector-addressed eMMC with a read-only backing file and optional volatile writes."""
 
     SECTOR = 512
+    CERR, BADA = 1 << 28, 1 << 29
     CC, TC, BWR, BRR, CTO, DTO, ERRI = 1, 2, 1 << 4, 1 << 5, 1 << 16, 1 << 20, 1 << 15
 
     def __init__(self, image, *, first_lba=0, writable_lbas=None):
@@ -1063,8 +1064,19 @@ class ReadOnlyHsMmc(EmptyHsMmc):
             self.set_status(self.BWR)
 
     def write(self, offset, size, value):
-        if offset == 0x120 and size == 4 and self.write_lba is not None:
-            self.write_data(value.to_bytes(4, 'little'))
+        if offset == 0x120 and size == 4:
+            if self.write_lba is not None:
+                self.write_data(value.to_bytes(4, 'little'))
+            elif self.read(0x134, 4) & self.BADA:
+                # SPRUFD2: BWE=0. Do not store the attempted word.
+                self.set_status(self.BADA | self.ERRI)
+            return
+        if offset == 0x130 and size == 4:
+            # ERRI is the read-only summary of remaining high status bits.
+            remaining = self.read(offset, size) & ~(value | self.ERRI)
+            if remaining & 0xffff0000:
+                remaining |= self.ERRI
+            RegisterBank.write(self, offset, size, remaining)
             return
         if offset == 0x10 and value & 2:
             self.position, self.payload, self.state, self.rca = 0, b'', 0, 0
@@ -1084,6 +1096,11 @@ class ReadOnlyHsMmc(EmptyHsMmc):
             return
         for register in range(4):
             RegisterBank.write(self, 0x110 + 4 * register, 4, (response >> (32 * register)) & 0xffffffff)
+        # Only modeled WP_VIOLATION in an explicit R1/R1b, never R2/R3.
+        if (command in (24, 25, 28, 29, 38) and value & (2 << 16)
+                and response & (1 << 26) & self.read(0x024, 4)
+                and self.read(0x134, 4) & self.CERR):
+            self.set_status(self.CERR | self.ERRI)
         self.set_status(self.CC | (self.BRR if self.payload else 0) |
                         (self.BWR if self.write_lba is not None else 0))
 

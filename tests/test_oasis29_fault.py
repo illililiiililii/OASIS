@@ -43,3 +43,31 @@ class Faults(unittest.TestCase):
                     card.write(0x10c,4,flags)
                     self.assertEqual(card.payload,b'a'*(count*512))
                     self.assertEqual(card.first_backing_error,fault)
+
+    def test_protected_response_and_data(self):
+        with tempfile.TemporaryFile() as f:
+            f.write(b'a'*512)
+            f.flush()
+            for mask,enable,signal,rsp in ((0,1,1,2),(1,0,1,2),(1,1,0,2),(1,1,1,2),
+                                           (1,1,1,3),(1,1,1,0),(1,1,1,1)):
+                with self.subTest(mask=mask,enable=enable,signal=signal,rsp=rsp):
+                    c=ReadOnlyHsMmc(f)
+                    c.state=4
+                    c.write(0x024,4,mask<<26)
+                    c.write(0x134,4,enable*(c.CERR|c.BADA))
+                    c.write(0x138,4,signal*(c.CERR|c.BADA))
+                    c.write(0x10c,4,(24<<24)|(1<<21)|(rsp<<16))
+                    status=lambda: c.read(0x130,4)
+                    error=bool(enable and mask and rsp in (2,3))
+                    self.assertEqual(status(),c.CC|((c.CERR|c.ERRI) if error else 0))
+                    self.assertEqual(c.irq_pending(),bool(signal and error))
+                    c.write(0x130,4,c.CC|c.ERRI)
+                    self.assertEqual(status(),c.CERR|c.ERRI if error else 0)
+                    c.write(0x120,4,123)
+                    c.write(0x130,4,c.CERR)
+                    self.assertEqual(status(),c.BADA|c.ERRI if enable else 0)
+                    self.assertEqual(c.irq_pending(),bool(enable and signal))
+                    c.write(0x130,4,c.BADA)
+                    self.assertFalse(status() or c.irq_pending() or c.overlay)
+                    self.assertIsNone(c.write_lba)
+                    self.assertEqual(c.read(0x120,4),0)
