@@ -82,6 +82,14 @@ IRQ 소스가 하나일 때 `pending()`이 반환하는 임시 리스트를 만�
 
 ## 프로파일 결과와 한계
 
+### Unicorn 블록 경계 독립 실험
+
+기존 소스의 `KernelRun`은 가상 타이머를 사용할 때 `install_block_clock`으로 이미 네이티브 C 블록 훅을 설치한다. C 훅은 매 블록 명령 크기를 누적하고 deadline이나 예외 감시 조건에 도달할 때만 Python `service_block`을 호출한다. DLL 부재 시 Python 블록 훅으로 폴백한다. 따라서 모든 블록에서 Python으로 전환하는 비용을 현재 기본 경로의 미해결 비용으로 해석하면 안 된다. 부팅 probe는 native clock 활성화를 기록했다.
+
+실제 Unicorn ARM 엔진에서 `subs`/`bne` 20만 회를 실행하는 [격리 대조](../../../tools/oasis_perf_block_boundary_bench.py)를 작성했다. DLL SHA-256 `de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5`, 3회에서 Python 훅과 기존 네이티브 훅의 최종 레지스터와 400,000 가상 단위 및 deadline 서비스 390건의 순서·주소·크기가 일치했다. 중앙 host wall은 no hook 2.69ms, 매 블록 Python 248.20ms, native→deadline Python 4.28ms였다. [원본](RAW_LOGS/block-boundary-bench.json). 첫 no-hook 회차는 9.57ms로 작은 시간값의 변동이 크며 Windows CPU 타이머 해상도도 거칠다.
+
+같은 실험을 2만 루프와 세 가지 고정 deadline으로 나눈 탐색적 시험에서는 서비스 20,000회(매 블록)일 때 Python/native 중앙 37.55/43.64ms, 625회일 때 26.31/1.76ms, 39회일 때 30.56/0.59ms였다. [원본](RAW_LOGS/block-boundary-dense.json), [중간](RAW_LOGS/block-boundary-medium.json), [낮은 빈도](RAW_LOGS/block-boundary-sparse.json). 이는 빈번한 Python 경계 호출의 비용과 이미 적용된 필터의 중요성을 보여주지만, 장치·MMU·IRQ·DSP가 없는 2명령 합성 루프다. 관찰한 비율을 전체 부팅 속도 또는 적용 가능한 성능 향상으로 환산하지 않는다. deadline을 늘리면 IRQ·타이머·VFP 예외 순서가 바뀔 수 있으므로 변경하지 않았다. 기존 native timer/MMC 관련 선택 단위 시험 3건 통과만으로 실제 WinCE 동치가 입증되지는 않는다.
+
 현재 조건의 cProfile 1회는 69.803초로 무계측 중앙값 42.795초보다 약 63.1% 길었다. 유휴에 이르는 경로와 tick 수가 완전히 같지 않으며 표본 하나라 오버헤드의 정확한 분포는 아니다. [함수별 원본 집계](RAW_LOGS/stock-profile-summary.json)는 5,389만 호출을 보여준다. Unicorn `emu_start` 자기 시간 23.059초와 누적 69.177초, `service_block` 863,112회/누적 34.242초, `poll_irq` 863,112회/누적 17.814초, `reg_read` 1,106,462회, `calibration_contact` 339회/누적 8.027초, `scanout_pixel` 3,534,089회, `capture_rgb` 1,325회/누적 3.592초다. 함수 누적 시간은 중첩되고 cProfile 비용을 포함하므로 더해서 CPU·MMC·렌더링의 비율로 제시할 수 없다. Unicorn 자기 시간 또한 네이티브 명령 실행만의 시간이 아니다. 순정 환경은 DSP 미실행이라 DSP 비용을 분리하는 대조로 유용하지만, 부팅 성공 및 사용자 응답성의 증거는 아니다.
 
 ## 최적화 실험 및 판단

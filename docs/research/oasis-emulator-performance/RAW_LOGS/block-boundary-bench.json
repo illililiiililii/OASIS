@@ -1,0 +1,99 @@
+{
+  "scope": "synthetic ARM loop, no devices or guest; not system speed",
+  "dll_sha256": "de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5",
+  "iterations": 200000,
+  "rounds": [
+    {
+      "none": {
+        "wall_s": 0.009570399997755885,
+        "cpu_s": 0.0,
+        "r0": 0,
+        "pc": 4104,
+        "units": 0,
+        "python_callbacks": 0,
+        "service_count": 0
+      },
+      "python": {
+        "wall_s": 0.24743040002067573,
+        "cpu_s": 0.234375,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 200000,
+        "service_count": 390
+      },
+      "native": {
+        "wall_s": 0.004282300011254847,
+        "cpu_s": 0.0,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 390,
+        "service_count": 390
+      }
+    },
+    {
+      "native": {
+        "wall_s": 0.004117799981031567,
+        "cpu_s": 0.015625,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 390,
+        "service_count": 390
+      },
+      "python": {
+        "wall_s": 0.24820100000943057,
+        "cpu_s": 0.25,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 200000,
+        "service_count": 390
+      },
+      "none": {
+        "wall_s": 0.0026931999891530722,
+        "cpu_s": 0.0,
+        "r0": 0,
+        "pc": 4104,
+        "units": 0,
+        "python_callbacks": 0,
+        "service_count": 0
+      }
+    },
+    {
+      "none": {
+        "wall_s": 0.0026937999937217683,
+        "cpu_s": 0.0,
+        "r0": 0,
+        "pc": 4104,
+        "units": 0,
+        "python_callbacks": 0,
+        "service_count": 0
+      },
+      "python": {
+        "wall_s": 0.25161830001161434,
+        "cpu_s": 0.25,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 200000,
+        "service_count": 390
+      },
+      "native": {
+        "wall_s": 0.009024800005136058,
+        "cpu_s": 0.015625,
+        "r0": 0,
+        "pc": 4104,
+        "units": 400000,
+        "python_callbacks": 390,
+        "service_count": 390
+      }
+    }
+  ],
+  "median_wall_s": {
+    "none": 0.0026937999937217683,
+    "python": 0.24820100000943057,
+    "native": 0.004282300011254847
+  }
+}
