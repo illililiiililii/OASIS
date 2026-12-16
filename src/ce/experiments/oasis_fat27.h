@@ -12,7 +12,7 @@ static U27 le27(const B27 *p) {
     return p[0]|((U27)p[1]<<8)|((U27)p[2]<<16)|((U27)p[3]<<24);
 }
 
-enum { IO27=1, BPB27, SPLIT27, LINK27, SIZE27, DEPTH27, LOST27, WINDOW27 };
+enum { IO27=1, BPB27, SPLIT27, LINK27, SIZE27, DEPTH27, LOST27, WINDOW27, FLAGS29, BACKUP29, INFO29 };
 
 static int walk27(Scan27 *s,U27 c,U27 depth,int dir,U27 need) {
     U27 count=0;
@@ -64,13 +64,26 @@ static int scan27(Scan27 *s) {
     if(p[510]!=85 || p[511]!=170 || p[11] || p[12]!=2 || p[13]!=1 ||
        p[14] || p[15]!=12 || p[16]!=2 || le27(p+17) || p[22] || p[23] ||
        le27(p+32)!=524288 || le27(p+36)!=4608 || le27(p+40) ||
-       root<2 || root>=512002) return BPB27;
+       root!=2 || p[21]!=0xf8 || le27(p+48)!=0x00060001u) return BPB27;
+    /* Use only the pinned .061 layout. Never elect or repair a mirror. */
+    if(s->read(6,s->other)!=512) return IO27;
+    for(U27 i=0;i<512;i++) if(p[i]!=s->other[i]) return BACKUP29;
+    for(U27 l=1;l<=7;l+=6) {
+        if(s->read(l,p)!=512) return IO27;
+        U27 free_hint=le27(p+488), next_hint=le27(p+492);
+        if(le27(p)!=0x41615252 || le27(p+484)!=0x61417272 ||
+           le27(p+508)!=0xaa550000u ||
+           (free_hint!=0xffffffffu && free_hint>512000) ||
+           (next_hint!=0xffffffffu && (next_hint<2 || next_hint>=512002)))
+            return INFO29;
+    }
     U27 run=0;
     for(U27 k=0;k<4608;k++) {
         if(s->read(3072+k,p)!=512 || s->read(7680+k,s->other)!=512) return IO27;
         for(U27 j=0;j<128;j++) {
             U27 c=k*128+j,v=le27(p+4*j);
             if(v!=le27(s->other+4*j)) return SPLIT27;
+            if(c<2 && (v&0xfffffff)!=(c ? 0xfffffff : 0xffffff8)) return FLAGS29;
             if(c<2 || c>=512002) continue;
             if(v&0xfffffff) {
                 s->allocated++;

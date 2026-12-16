@@ -42,9 +42,15 @@ def review(index):
         timeline=examine(data,root,set(),initial='equal_broken')
     assert timeline['boundaries']==trace['commands']
     installed=seeds+[(root/'writes.bin',pin)]
-    restored=check(installed,True)
-    after=check(installed+[(end/'writes.bin',cold)],True)
-    assert restored==after and after['members']==119
+    for chain in (installed, installed+[(end/'writes.bin',cold)]):
+        try:
+            check(chain,True)
+        except ValueError as exc:
+            if str(exc)!='DiskA reserved FAT entries 000334d4 0fffffff':
+                raise
+            restored=dict(storage_pass=False,reason=str(exc))
+        else:
+            raise AssertionError('Known damaged volume passed')
     return dict(case=name,trace=trace,ownership=timeline,restored=restored,
                 boot_journal=cold,stop=boot['stop'],menu=boot['stock_menu'],
                 screen=file_hash(end/'oem.png'),usb=None,independent=False,

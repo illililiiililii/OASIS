@@ -116,7 +116,36 @@ def allocation_stats(volume, data_clusters):
     return dict(owned=sum(owned), unowned=unowned, bad=unusable)
 
 
+def verify_diska_metadata(volume):
+    """Reject noncanonical .061 metadata, even if both copies agree."""
+    if len(volume) != 524288*512:
+        raise ValueError('Unexpected DiskA size')
+    meta = fat32_inventory(volume, 2048)
+    if (not meta['fats_equal'] or meta['data_clusters'] != 512000 or
+            unpack_from('<HBB', volume, 14) != (3072, 2, 0) or volume[21] != 0xf8 or
+            unpack_from('<IIIIHH', volume, 32) != (524288, 4608, 0, 2, 1, 6)):
+        raise ValueError('Unexpected DiskA layout or mirror disagreement')
+    if volume[:512] != volume[3072:3584]:
+        raise ValueError('DiskA backup boot sector mismatch')
+    for sector in (1, 7):
+        start = sector * 512
+        sig, free, nxt = unpack_from('<III', volume, start+484)
+        if (volume[start:start+4] != b'RRaA' or sig != 0x61417272 or
+                unpack_from('<I',volume,start+508)[0] != 0xaa550000 or
+                (free != 0xffffffff and free > 512000) or
+                (nxt != 0xffffffff and not 2 <= nxt < 512002)):
+            raise ValueError(f'DiskA invalid FSInfo at {sector}')
+    first, second = unpack_from('<II',volume,3072*512)
+    if first & 0xfffffff != 0xffffff8 or second & 0xfffffff != 0xfffffff:
+        raise ValueError(f'DiskA reserved FAT entries {first:08x} {second:08x}')
+
+
 def verify_raw_chains(volume, data_clusters):
+    verify_diska_metadata(volume)
+    return verify_chain_accounting(volume, data_clusters)
+
+
+def verify_chain_accounting(volume, data_clusters):
     stats = allocation_stats(volume, data_clusters)
     if stats['unowned'] or stats['bad']:
         raise ValueError(f"DiskA has {stats['unowned']} unowned and {stats['bad']} bad clusters")

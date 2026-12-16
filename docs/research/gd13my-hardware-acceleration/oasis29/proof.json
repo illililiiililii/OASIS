@@ -1,0 +1,79 @@
+{
+  "cuts": [
+    {
+      "cut": 3555,
+      "unowned": 68505,
+      "same_members": true,
+      "unchanged_sectors": true,
+      "indexed_payload_sha256": "3ae469b7d911aae6dceb54818f6b9e6e863827fada464ef863ff2977c5ec5ce1",
+      "entries": [
+        {
+          "name": "NFDNAVIGGCF",
+          "pos": 119411904,
+          "head": 221831,
+          "size": 48440320,
+          "count": 94610,
+          "end": 268435455,
+          "lost": 68505
+        }
+      ],
+      "changes": [
+        [
+          3147,
+          "NFDNAVIGGCF",
+          229,
+          "e546444e415649474743460000004963795d795d03004963795d87620024e302"
+        ]
+      ]
+    },
+    {
+      "cut": 8,
+      "unowned": 69809,
+      "same_members": true,
+      "unchanged_sectors": true,
+      "indexed_payload_sha256": "84e7efcfe81e24aab671a997962dc73ec1892db10283a5447fd4e2ff47f43082",
+      "entries": [
+        {
+          "name": "OASNAV~1GCF",
+          "pos": 169799264,
+          "head": 379782,
+          "size": 35651584,
+          "count": 69810,
+          "end": 0,
+          "lost": 69809
+        },
+        {
+          "name": "NFDNAVIGGCF",
+          "pos": 119411904,
+          "head": 221831,
+          "size": 48440320,
+          "count": 94610,
+          "end": 268435455,
+          "lost": 0
+        }
+      ],
+      "changes": [
+        [
+          8,
+          "OASNAV~1GCF",
+          229,
+          "e541534e41567e314743462000002300210a210a05004600210a86cb00002002"
+        ]
+      ]
+    }
+  ],
+  "fat0": [
+    [
+      3902,
+      3072,
+      268435448,
+      210132
+    ],
+    [
+      3903,
+      7680,
+      268435448,
+      210132
+    ]
+  ]
+}

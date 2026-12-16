@@ -1,0 +1,210 @@
+{
+  "stock": {
+    "status": 0,
+    "reads": 11804,
+    "owned": 322418,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "short_bpb": {
+    "status": 1,
+    "reads": 1,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "geometry": {
+    "status": 2,
+    "reads": 1,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "short_mirror": {
+    "status": 1,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "different_mirror": {
+    "status": 3,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "root_cycle": {
+    "status": 4,
+    "reads": 11804,
+    "owned": 322418,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "short_directory": {
+    "status": 1,
+    "reads": 9221,
+    "owned": 1,
+    "allocated": 322418,
+    "outside": 0,
+    "largest": 70796
+  },
+  "short_backup": {
+    "status": 1,
+    "reads": 2,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "short_backup_info": {
+    "status": 1,
+    "reads": 4,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "short_info": {
+    "status": 1,
+    "reads": 3,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "backup": {
+    "status": 10,
+    "reads": 2,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "dirty": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "hard_error": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "reserved": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "bad_info": {
+    "status": 11,
+    "reads": 4,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "free_hint": {
+    "status": 11,
+    "reads": 3,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "next_hint": {
+    "status": 11,
+    "reads": 4,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "full": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "no_usb": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "returned": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "cut": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "second_return": {
+    "status": 9,
+    "reads": 6,
+    "owned": 0,
+    "allocated": 0,
+    "outside": 0,
+    "largest": 0
+  },
+  "cut_3554": {
+    "status": 3,
+    "reads": 3878,
+    "owned": 0,
+    "allocated": 153757,
+    "outside": 0,
+    "largest": 39905
+  },
+  "retry_3554": {
+    "status": 7,
+    "reads": 11837,
+    "owned": 324669,
+    "allocated": 393174,
+    "outside": 6902,
+    "largest": 2912
+  },
+  "cut_3555": {
+    "status": 7,
+    "reads": 11089,
+    "owned": 228846,
+    "allocated": 297351,
+    "outside": 0,
+    "largest": 39905
+  },
+  "retry_3555": {
+    "status": 7,
+    "reads": 11837,
+    "owned": 324669,
+    "allocated": 393174,
+    "outside": 6902,
+    "largest": 2912
+  }
+}

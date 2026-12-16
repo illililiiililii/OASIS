@@ -1,5 +1,9 @@
 # OASIS 27 설치 안전성 감사
 
+## OASIS 29 · 27C 저장장치 판정 정정 · 실기 HOLD
+
+27C의 두 순정 반환 경로는 파일 119개 및 화면만 일치했다. 양쪽 FAT[0]이 모두 0x000334d4로 손상되어 콜드 부팅 후에도 저장장치 불합격이다. 기존 정상 PC26 여섯 단계는 재대조 통과했으나 전원 중단 후 재시도는 실패한다. 이전 27C 성공 표현보다 이 판정이 우선한다. 미소유 체인 자동 수리, 동일 매체 재시도, 일반 설치·RC6 금지. 다음은 설치 중 예약 항목 변경 선행 차단과 실제 독립 복구 조건 검증이다. 근거는 docs/research/gd13my-hardware-acceleration/oasis29.md 및 recovery29.md.
+
 2026-12-17 KST · .061 국내 사양 PC 실험 · **실기 HOLD · RC6 미제작**
 
 [기술 근거와 실행 방법](../research/gd13my-hardware-acceleration/oasis27.md) · [기준 빌드](../research/gd13my-hardware-acceleration/oasis26.md) · [DSP 관측 한계](../research/gd13my-hardware-acceleration/dsp28.md)

@@ -1,5 +1,9 @@
 # 전수 연구 요구사항 대조표
 
+## OASIS 29 · 27C 저장장치 판정 정정 · 실기 HOLD
+
+27C의 두 순정 반환 경로는 파일 119개 및 화면만 일치했다. 양쪽 FAT[0]이 모두 0x000334d4로 손상되어 콜드 부팅 후에도 저장장치 불합격이다. 기존 정상 PC26 여섯 단계는 재대조 통과했으나 전원 중단 후 재시도는 실패한다. 이전 27C 성공 표현보다 이 판정이 우선한다. 미소유 체인 자동 수리, 동일 매체 재시도, 일반 설치·RC6 금지. 다음은 설치 중 예약 항목 변경 선행 차단과 실제 독립 복구 조건 검증이다. 근거는 docs/research/gd13my-hardware-acceleration/oasis29.md 및 recovery29.md.
+
 ## OASIS 27 · [중단·재시도와 보존 설치](oasis27.md)
 
 PC26 뷰어가 정상 기준이다. 27C 적용 err 112 불합격, 순정 반환 두 경로 119개·USB 없는 콜드 일치. 복원 중 8번째 쓰기에서 재중단 후 OEM 완료에도 미소유 69809로 실패했다. 27D는 차등 리소스 ARM 판독기 실험이며 패키지가 아니다. tools/oasis27_results.py 및 tests/oasis_fat27_arm.py로 자료 재대조 가능. Workspace/oasis27c 및 oasis26/cycle/side27-* 보존. 실기 HOLD, RC6 보류.
