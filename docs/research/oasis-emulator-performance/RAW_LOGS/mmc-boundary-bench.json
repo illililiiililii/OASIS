@@ -1,0 +1,82 @@
+{
+  "scope": "prefilled synthetic MMC FIFO; excludes storage and real guest",
+  "dll_sha256": "de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5",
+  "runs": [
+    {
+      "python": {
+        "wall_s": 0.26612980000209063,
+        "cpu_s": 0.265625,
+        "mmio_callbacks": {
+          "reads": 65536,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      },
+      "native": {
+        "wall_s": 0.013658299983944744,
+        "cpu_s": 0.015625,
+        "mmio_callbacks": {
+          "reads": 512,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      }
+    },
+    {
+      "native": {
+        "wall_s": 0.014146700006676838,
+        "cpu_s": 0.015625,
+        "mmio_callbacks": {
+          "reads": 512,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      },
+      "python": {
+        "wall_s": 0.3003169000148773,
+        "cpu_s": 0.296875,
+        "mmio_callbacks": {
+          "reads": 65536,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      }
+    },
+    {
+      "python": {
+        "wall_s": 0.30101830000057817,
+        "cpu_s": 0.296875,
+        "mmio_callbacks": {
+          "reads": 65536,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      },
+      "native": {
+        "wall_s": 0.017829300020821393,
+        "cpu_s": 0.015625,
+        "mmio_callbacks": {
+          "reads": 512,
+          "writes": 0
+        },
+        "bytes_read": 262144,
+        "status": 34,
+        "sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be"
+      }
+    }
+  ],
+  "median_wall_s": {
+    "python": 0.3003169000148773,
+    "native": 0.014146700006676838
+  }
+}

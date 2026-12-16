@@ -90,6 +90,12 @@ IRQ 소스가 하나일 때 `pending()`이 반환하는 임시 리스트를 만�
 
 같은 실험을 2만 루프와 세 가지 고정 deadline으로 나눈 탐색적 시험에서는 서비스 20,000회(매 블록)일 때 Python/native 중앙 37.55/43.64ms, 625회일 때 26.31/1.76ms, 39회일 때 30.56/0.59ms였다. [원본](RAW_LOGS/block-boundary-dense.json), [중간](RAW_LOGS/block-boundary-medium.json), [낮은 빈도](RAW_LOGS/block-boundary-sparse.json). 이는 빈번한 Python 경계 호출의 비용과 이미 적용된 필터의 중요성을 보여주지만, 장치·MMU·IRQ·DSP가 없는 2명령 합성 루프다. 관찰한 비율을 전체 부팅 속도 또는 적용 가능한 성능 향상으로 환산하지 않는다. deadline을 늘리면 IRQ·타이머·VFP 예외 순서가 바뀔 수 있으므로 변경하지 않았다. 기존 native timer/MMC 관련 선택 단위 시험 3건 통과만으로 실제 WinCE 동치가 입증되지는 않는다.
 
+### MMC FIFO 경계 독립 실험
+
+기존 native block-clock DLL은 MMC FIFO의 일반적인 4바이트 읽기를 C에서 처리하고 각 512바이트 경계는 Python에 돌려 상태를 갱신한다. 실제 `ReadOnlyHsMmc`와 Unicorn ARM 읽기 루프를 사용해 미리 채운 합성 FIFO 256KiB를 같은 DLL·블록 시계에서 Python MMIO와 native FIFO로 각 세 번 교차 대조했다. 최종 데이터 SHA-256, 262,144바이트 읽기 및 BRR/TC 상태가 일치했다. Python MMIO 호출은 65,536→512회, host wall 중앙값은 300.32→14.15ms였다. [재현 코드](../../../tools/oasis_perf_mmc_boundary_bench.py), [원본](RAW_LOGS/mmc-boundary-bench.json). 각 섹터 경계에서 IRQ 전달 순서까지 검사한 결과는 아니며 실제 FAT, 파일 읽기, 디스크 캐시와 게스트는 포함하지 않는다. 이미 존재하는 경로를 비교한 결과이므로 별도 신규 최적화나 실제 부팅 개선치가 아니다.
+
+### 전체 경로 cProfile의 한계
+
 현재 조건의 cProfile 1회는 69.803초로 무계측 중앙값 42.795초보다 약 63.1% 길었다. 유휴에 이르는 경로와 tick 수가 완전히 같지 않으며 표본 하나라 오버헤드의 정확한 분포는 아니다. [함수별 원본 집계](RAW_LOGS/stock-profile-summary.json)는 5,389만 호출을 보여준다. Unicorn `emu_start` 자기 시간 23.059초와 누적 69.177초, `service_block` 863,112회/누적 34.242초, `poll_irq` 863,112회/누적 17.814초, `reg_read` 1,106,462회, `calibration_contact` 339회/누적 8.027초, `scanout_pixel` 3,534,089회, `capture_rgb` 1,325회/누적 3.592초다. 함수 누적 시간은 중첩되고 cProfile 비용을 포함하므로 더해서 CPU·MMC·렌더링의 비율로 제시할 수 없다. Unicorn 자기 시간 또한 네이티브 명령 실행만의 시간이 아니다. 순정 환경은 DSP 미실행이라 DSP 비용을 분리하는 대조로 유용하지만, 부팅 성공 및 사용자 응답성의 증거는 아니다.
 
 ## 최적화 실험 및 판단
