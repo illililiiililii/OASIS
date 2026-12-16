@@ -27,8 +27,13 @@ def main():
                      'overlay': len(card.overlay)}
             assert before['response'] & (1 << 26) and before['status'] == card.CC
             assert before['irq'] and not after['irq'] and not after['status'] and not after['overlay']
+            pstate = card.read(0x124, 4)
+            card.write(0x120, 4, 0x12345678)
+            invalid_data = {'pstate_before': pstate, 'status': card.read(0x130, 4),
+                            'overlay': len(card.overlay)}
+            assert not pstate & (1 << 10) and not invalid_data['status'] & (1 << 29)
             rows.append({'writable_lbas': allowed, 'csre': card.read(0x024, 4),
-                         'before_clear': before, 'after_clear': after})
+                         'before_clear': before, 'after_clear': after, 'invalid_data': invalid_data})
         print(json.dumps({'revision': '465a02e', 'source_sha256': digest,
                           'scope': 'synthetic CMD24; response and controller status, no real device',
                           'cases': rows}, indent=2))
