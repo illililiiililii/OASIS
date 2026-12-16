@@ -1,0 +1,21 @@
+{
+  "scope": "virtual guest, experimental reader or matching baseline; see stream.json for validation",
+  "baseline": false,
+  "host_min_available_bytes": 575180800,
+  "host_memory_abort": false,
+  "peak_rss_bytes": 664997888,
+  "process_page_faults": 1030870,
+  "instances": [
+    {
+      "hits": 1378,
+      "misses": 115,
+      "changes": 55,
+      "fallbacks": 0,
+      "size_counts": {
+        "1534400": 1473,
+        "768000": 8,
+        "685400": 12
+      }
+    }
+  ]
+}

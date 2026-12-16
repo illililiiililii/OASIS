@@ -1,0 +1,135 @@
+{
+  "scope": "synchronous virtual DSP, synthetic rear patterns; retry messages are whole-session counts, not necessarily ACK4-only",
+  "runs": [
+    {
+      "run": "snapshot-dsp-base-rear",
+      "verified": false,
+      "usb_sha256": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+      "engine_sha256": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream_sha256": "3368c4e8584be3f4d21394f86e7332e34abde6568a20359213824bf0e936fa98",
+      "reverse_state": "complete",
+      "focus_restored_tick": 18680774,
+      "ack4_tick": 18731398,
+      "focus_to_ack4_ticks": 50624,
+      "first_resume_rgb_sha256": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269",
+      "reference_rgb_sha256": "5d74737628038a57e6b83a79f43a2e1ebd863c15c9c0987d1badb844490bb939",
+      "rgb_is_zero": true,
+      "planes": [],
+      "dsp_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "reference_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "camera_pattern_numbers": [
+        0,
+        3,
+        7,
+        11,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30,
+        33,
+        36
+      ],
+      "retry_messages_session": 1,
+      "camera_full_frame_hash_recorded": false
+    },
+    {
+      "run": "snapshot-retry-base-rear",
+      "verified": true,
+      "usb_sha256": "8348ce6f077a955daee710f1d259460402eedffae9ffc953a1befbd0f4d5ddab",
+      "engine_sha256": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream_sha256": "3368c4e8584be3f4d21394f86e7332e34abde6568a20359213824bf0e936fa98",
+      "reverse_state": "complete",
+      "focus_restored_tick": 18622310,
+      "ack4_tick": 18655177,
+      "focus_to_ack4_ticks": 32867,
+      "first_resume_rgb_sha256": "5d74737628038a57e6b83a79f43a2e1ebd863c15c9c0987d1badb844490bb939",
+      "reference_rgb_sha256": "5d74737628038a57e6b83a79f43a2e1ebd863c15c9c0987d1badb844490bb939",
+      "rgb_is_zero": false,
+      "planes": [
+        {
+          "vid": 2,
+          "layout": [
+            2216128512,
+            0,
+            0,
+            800,
+            480,
+            800,
+            480,
+            1600,
+            768000
+          ],
+          "uyvy": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b"
+        }
+      ],
+      "dsp_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "reference_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "camera_pattern_numbers": [
+        3,
+        6,
+        10,
+        15,
+        19,
+        22,
+        24,
+        28,
+        31,
+        34,
+        37
+      ],
+      "retry_messages_session": 1,
+      "camera_full_frame_hash_recorded": false
+    },
+    {
+      "run": "snapshot-retry-cache-rear",
+      "verified": true,
+      "usb_sha256": "8348ce6f077a955daee710f1d259460402eedffae9ffc953a1befbd0f4d5ddab",
+      "engine_sha256": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+      "stream_sha256": "3368c4e8584be3f4d21394f86e7332e34abde6568a20359213824bf0e936fa98",
+      "reverse_state": "complete",
+      "focus_restored_tick": 18645678,
+      "ack4_tick": 18678243,
+      "focus_to_ack4_ticks": 32565,
+      "first_resume_rgb_sha256": "5d74737628038a57e6b83a79f43a2e1ebd863c15c9c0987d1badb844490bb939",
+      "reference_rgb_sha256": "5d74737628038a57e6b83a79f43a2e1ebd863c15c9c0987d1badb844490bb939",
+      "rgb_is_zero": false,
+      "planes": [
+        {
+          "vid": 2,
+          "layout": [
+            2216128512,
+            0,
+            0,
+            800,
+            480,
+            800,
+            480,
+            1600,
+            768000
+          ],
+          "uyvy": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b"
+        }
+      ],
+      "dsp_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "reference_uyvy_sha256": "677965d2683640def962bcc92ee8dae6c498ce8b5253cd5924a02e4888f6089b",
+      "camera_pattern_numbers": [
+        0,
+        2,
+        7,
+        11,
+        14,
+        17,
+        20,
+        23,
+        26,
+        29,
+        32,
+        35
+      ],
+      "retry_messages_session": 1,
+      "camera_full_frame_hash_recorded": false
+    }
+  ]
+}

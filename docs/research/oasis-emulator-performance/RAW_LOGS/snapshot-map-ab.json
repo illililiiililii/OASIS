@@ -1,0 +1,1527 @@
+{
+  "runs": [
+    {
+      "name": "map-ab-baseline-1",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.3637096000020392,
+            "cpu_s": 0.296875,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 37.37851490001776,
+            "cpu_s": 36.15625,
+            "ticks": 5710216
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 38.48379410000052,
+            "cpu_s": 37.25,
+            "ticks": 5801187,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 631,
+                "frames": 32,
+                "capture_seconds": 1.922112700121943
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 38.48379410000052,
+            "ticks": 5801187
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 38.487401899998076,
+            "cpu_s": 37.25,
+            "ticks": 5801461,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 38.631444500002544,
+            "cpu_s": 37.390625,
+            "ticks": 5810899,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 53.714328800007934,
+            "cpu_s": 52.078125,
+            "ticks": 7395218,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 89.68932160001714,
+            "cpu_s": 86.90625,
+            "ticks": 10261780,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 89.8338188000198,
+            "cpu_s": 87.03125,
+            "ticks": 10269907,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 125.54917660000501,
+            "cpu_s": 121.765625,
+            "ticks": 13250503,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 125.6221323000209,
+            "cpu_s": 121.84375,
+            "ticks": 13254960,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 146.01397860000725,
+            "cpu_s": 141.484375,
+            "ticks": 15191052,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 151.54944010000327,
+            "cpu_s": 146.796875,
+            "ticks": 15610524,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 164.22090990000288,
+            "cpu_s": 159.171875,
+            "ticks": 16395977,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 165.2827457000094,
+            "cpu_s": 160.1875,
+            "ticks": 16473316
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 165.2827457000094,
+            "ticks": 16473316
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 173.7968124000181,
+            "cpu_s": 168.421875,
+            "ticks": 17082335
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 177.05938399999286,
+            "cpu_s": 171.640625,
+            "ticks": 17281845
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 178.66569019999588,
+            "cpu_s": 173.171875,
+            "ticks": 17379896
+          }
+        ],
+        "wall_s": 178.88520790002076,
+        "cpu_s": 173.40625,
+        "rss_bytes": 167206912,
+        "peak_rss_bytes": 395239424,
+        "process_page_faults": 4062660,
+        "host_available_before_bytes": 698712064,
+        "host_available_min_bytes": 530616320,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 702496768,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": false,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0631,
+        "copy_window_seconds": 52.952
+      },
+      "guest_rtc": {
+        "reads": 5985,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 4233,
+          "frames": 33,
+          "capture_seconds": 11.987736000446603
+        },
+        "ready": {
+          "polls": 366,
+          "frames": 4,
+          "capture_seconds": 1.3663368002162315
+        }
+      },
+      "timer_irqs": 61068,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.44
+    },
+    {
+      "name": "map-ab-cached-1",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.296989599999506,
+            "cpu_s": 0.296875,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 36.42822010000236,
+            "cpu_s": 35.28125,
+            "ticks": 5684787
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 37.47272879999946,
+            "cpu_s": 36.296875,
+            "ticks": 5769730,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 613,
+                "frames": 32,
+                "capture_seconds": 1.8492855001532007
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 37.47272879999946,
+            "ticks": 5769730
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 37.475508000003174,
+            "cpu_s": 36.296875,
+            "ticks": 5770006,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 37.61785300000338,
+            "cpu_s": 36.4375,
+            "ticks": 5779442,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 52.83928640000522,
+            "cpu_s": 51.1875,
+            "ticks": 7375022,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 88.46704970000428,
+            "cpu_s": 85.96875,
+            "ticks": 10238966,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 88.50248190001003,
+            "cpu_s": 86.0,
+            "ticks": 10240539,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 124.15255620001699,
+            "cpu_s": 120.734375,
+            "ticks": 13212218,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 124.22211920001428,
+            "cpu_s": 120.796875,
+            "ticks": 13216413,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 144.50229820000823,
+            "cpu_s": 140.65625,
+            "ticks": 15149358,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 150.02755160001107,
+            "cpu_s": 145.984375,
+            "ticks": 15568827,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 162.55415929999435,
+            "cpu_s": 158.15625,
+            "ticks": 16354807,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 163.16061360001913,
+            "cpu_s": 158.734375,
+            "ticks": 16394656
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 163.16061360001913,
+            "ticks": 16394656
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 172.1330874999985,
+            "cpu_s": 167.390625,
+            "ticks": 17042742
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 175.3057378999947,
+            "cpu_s": 170.484375,
+            "ticks": 17235435
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 177.23614980001003,
+            "cpu_s": 172.328125,
+            "ticks": 17335321
+          },
+          {
+            "event": "cached-scanout-stats",
+            "wall_s": 177.40229930001078,
+            "ticks": 17335321,
+            "hits": 0,
+            "misses": 0,
+            "changes": 0,
+            "fallbacks": 4978
+          }
+        ],
+        "wall_s": 177.44447879999643,
+        "cpu_s": 172.5,
+        "rss_bytes": 171552768,
+        "peak_rss_bytes": 387387392,
+        "process_page_faults": 4038843,
+        "host_available_before_bytes": 843874304,
+        "host_available_min_bytes": 523743232,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 478416896,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": true,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0699,
+        "copy_window_seconds": 52.792
+      },
+      "guest_rtc": {
+        "reads": 5908,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 4184,
+          "frames": 34,
+          "capture_seconds": 11.86094260084792
+        },
+        "ready": {
+          "polls": 386,
+          "frames": 3,
+          "capture_seconds": 1.4636732001090422
+        }
+      },
+      "timer_irqs": 60759,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.37
+    },
+    {
+      "name": "map-ab-baseline-2",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.32262530000298284,
+            "cpu_s": 0.328125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 37.160275800008094,
+            "cpu_s": 35.828125,
+            "ticks": 5647041
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 38.73596580000594,
+            "cpu_s": 37.359375,
+            "ticks": 5766064,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 637,
+                "frames": 32,
+                "capture_seconds": 2.050190399750136
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 38.73596580000594,
+            "ticks": 5766064
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 38.740257099998416,
+            "cpu_s": 37.359375,
+            "ticks": 5766339,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 38.88583670000662,
+            "cpu_s": 37.5,
+            "ticks": 5775777,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 54.464266700000735,
+            "cpu_s": 52.703125,
+            "ticks": 7389453,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 91.94560090001323,
+            "cpu_s": 88.890625,
+            "ticks": 10248932,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 92.01657770000747,
+            "cpu_s": 88.96875,
+            "ticks": 10252865,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 127.97277950000716,
+            "cpu_s": 124.09375,
+            "ticks": 13226386,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 128.07455630000914,
+            "cpu_s": 124.203125,
+            "ticks": 13232416,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 148.34095460001845,
+            "cpu_s": 144.03125,
+            "ticks": 15166676,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 153.81024869999965,
+            "cpu_s": 149.40625,
+            "ticks": 15583260,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 166.063649800024,
+            "cpu_s": 161.21875,
+            "ticks": 16358489,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 167.2148986000102,
+            "cpu_s": 162.34375,
+            "ticks": 16441070
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 167.2148986000102,
+            "ticks": 16441070
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 175.60991800000193,
+            "cpu_s": 170.609375,
+            "ticks": 17047991
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 178.8259566000197,
+            "cpu_s": 173.71875,
+            "ticks": 17247502
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 180.2931757000042,
+            "cpu_s": 175.09375,
+            "ticks": 17344766
+          }
+        ],
+        "wall_s": 180.5174096999981,
+        "cpu_s": 175.3125,
+        "rss_bytes": 181968896,
+        "peak_rss_bytes": 366710784,
+        "process_page_faults": 4095049,
+        "host_available_before_bytes": 663523328,
+        "host_available_min_bytes": 484966400,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 696475648,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": false,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0591,
+        "copy_window_seconds": 52.0919
+      },
+      "guest_rtc": {
+        "reads": 5873,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 4280,
+          "frames": 34,
+          "capture_seconds": 12.444181700440822
+        },
+        "ready": {
+          "polls": 360,
+          "frames": 4,
+          "capture_seconds": 1.350734299980104
+        }
+      },
+      "timer_irqs": 60773,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.623
+    },
+    {
+      "name": "map-ab-cached-2",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.3023129999928642,
+            "cpu_s": 0.28125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 35.169067400012864,
+            "cpu_s": 34.203125,
+            "ticks": 5625801
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 36.62356400000863,
+            "cpu_s": 35.640625,
+            "ticks": 5746135,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 576,
+                "frames": 33,
+                "capture_seconds": 1.0245159999176394
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 36.62356400000863,
+            "ticks": 5746135
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 36.62961780000478,
+            "cpu_s": 35.640625,
+            "ticks": 5746426,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 36.75681620000978,
+            "cpu_s": 35.78125,
+            "ticks": 5755845,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 51.537133300007554,
+            "cpu_s": 50.0,
+            "ticks": 7363478,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 85.84195070000715,
+            "cpu_s": 83.21875,
+            "ticks": 10227946,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 85.87762780001503,
+            "cpu_s": 83.25,
+            "ticks": 10230044,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 120.15910200000508,
+            "cpu_s": 116.34375,
+            "ticks": 13207761,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 120.26689940001233,
+            "cpu_s": 116.453125,
+            "ticks": 13215102,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 140.2478923999879,
+            "cpu_s": 135.8125,
+            "ticks": 15150143,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 146.39428060001228,
+            "cpu_s": 141.71875,
+            "ticks": 15570137,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 158.7246804999886,
+            "cpu_s": 153.6875,
+            "ticks": 16356377,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 159.14555980000296,
+            "cpu_s": 154.109375,
+            "ticks": 16385740
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 159.14555980000296,
+            "ticks": 16385740
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 167.80397380000795,
+            "cpu_s": 162.40625,
+            "ticks": 17045619
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 170.71762720000697,
+            "cpu_s": 165.234375,
+            "ticks": 17242246
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 172.21588810000685,
+            "cpu_s": 166.671875,
+            "ticks": 17341870
+          },
+          {
+            "event": "cached-scanout-stats",
+            "wall_s": 172.395350900013,
+            "ticks": 17341870,
+            "hits": 4744,
+            "misses": 45,
+            "changes": 43,
+            "fallbacks": 0,
+            "size_counts": {
+              "1534400": 4789
+            }
+          }
+        ],
+        "wall_s": 172.55027249999694,
+        "cpu_s": 166.875,
+        "rss_bytes": 151937024,
+        "peak_rss_bytes": 383401984,
+        "process_page_faults": 328832,
+        "host_available_before_bytes": 832598016,
+        "host_available_min_bytes": 499462144,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 1130565632,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": true,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0604,
+        "copy_window_seconds": 51.8233
+      },
+      "guest_rtc": {
+        "reads": 5901,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 4053,
+          "frames": 34,
+          "capture_seconds": 5.905603699560743
+        },
+        "ready": {
+          "polls": 362,
+          "frames": 3,
+          "capture_seconds": 0.4583238000050187
+        }
+      },
+      "timer_irqs": 60782,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.629
+    },
+    {
+      "name": "map-ab-baseline-3",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.30586559997755103,
+            "cpu_s": 0.296875,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 39.90444809998735,
+            "cpu_s": 38.71875,
+            "ticks": 5664337
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 41.031497199990554,
+            "cpu_s": 39.828125,
+            "ticks": 5750328,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 690,
+                "frames": 33,
+                "capture_seconds": 2.393193799536675
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 41.031497199990554,
+            "ticks": 5750328
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 41.03728669998236,
+            "cpu_s": 39.84375,
+            "ticks": 5750606,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 41.17461029998958,
+            "cpu_s": 39.984375,
+            "ticks": 5760057,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 65.76770639998722,
+            "cpu_s": 62.734375,
+            "ticks": 7362966,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 103.67588429999887,
+            "cpu_s": 99.4375,
+            "ticks": 10226910,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 103.71140929998364,
+            "cpu_s": 99.46875,
+            "ticks": 10228745,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 139.31750379997538,
+            "cpu_s": 134.03125,
+            "ticks": 13200692,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 139.38587389999884,
+            "cpu_s": 134.078125,
+            "ticks": 13204624,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 160.97425269999076,
+            "cpu_s": 154.90625,
+            "ticks": 15436185,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 166.36529719998362,
+            "cpu_s": 159.875,
+            "ticks": 15855392,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 178.49220489998697,
+            "cpu_s": 171.671875,
+            "ticks": 16642156,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 179.2363557999779,
+            "cpu_s": 172.390625,
+            "ticks": 16690657
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 179.2363557999779,
+            "ticks": 16690657
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 187.95747919997666,
+            "cpu_s": 180.96875,
+            "ticks": 17331396
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 191.0486645999772,
+            "cpu_s": 183.953125,
+            "ticks": 17527762
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 192.53739779998432,
+            "cpu_s": 185.40625,
+            "ticks": 17628173
+          }
+        ],
+        "wall_s": 192.73690009998973,
+        "cpu_s": 185.609375,
+        "rss_bytes": 199421952,
+        "peak_rss_bytes": 432173056,
+        "process_page_faults": 4318864,
+        "host_available_before_bytes": 1206333440,
+        "host_available_min_bytes": 923414528,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 1138524160,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": false,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0605,
+        "copy_window_seconds": 53.0546
+      },
+      "guest_rtc": {
+        "reads": 5873,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 4586,
+          "frames": 34,
+          "capture_seconds": 14.349379000341287
+        },
+        "ready": {
+          "polls": 365,
+          "frames": 3,
+          "capture_seconds": 1.3397211999690626
+        }
+      },
+      "timer_irqs": 60831,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.736
+    },
+    {
+      "name": "map-ab-cached-3",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.2902479999756906,
+            "cpu_s": 0.234375,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 34.5292014000006,
+            "cpu_s": 33.21875,
+            "ticks": 5656221
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 35.55513549997704,
+            "cpu_s": 34.1875,
+            "ticks": 5744571,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 559,
+                "frames": 30,
+                "capture_seconds": 0.9545523996348493
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 35.55513549997704,
+            "ticks": 5744571
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 35.559864099981496,
+            "cpu_s": 34.1875,
+            "ticks": 5744847,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 35.67714819998946,
+            "cpu_s": 34.296875,
+            "ticks": 5754284,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 50.12812209999538,
+            "cpu_s": 48.28125,
+            "ticks": 7358521,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 83.77450819997466,
+            "cpu_s": 81.015625,
+            "ticks": 10216431,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 83.80934139998863,
+            "cpu_s": 81.046875,
+            "ticks": 10218266,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 117.06974549998995,
+            "cpu_s": 113.15625,
+            "ticks": 13186803,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 117.1786820999987,
+            "cpu_s": 113.25,
+            "ticks": 13194144,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 136.09437879998586,
+            "cpu_s": 131.59375,
+            "ticks": 15129451,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 141.197892999975,
+            "cpu_s": 136.53125,
+            "ticks": 15545774,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 152.48699929998838,
+            "cpu_s": 147.46875,
+            "ticks": 16331490,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 153.15001250000205,
+            "cpu_s": 148.109375,
+            "ticks": 16381564
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 153.15001250000205,
+            "ticks": 16381564
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 161.2307318999956,
+            "cpu_s": 155.921875,
+            "ticks": 17021257
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 164.01704659999814,
+            "cpu_s": 158.609375,
+            "ticks": 17216836
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 165.39030609998736,
+            "cpu_s": 159.953125,
+            "ticks": 17318296
+          },
+          {
+            "event": "cached-scanout-stats",
+            "wall_s": 165.57078979999642,
+            "ticks": 17318296,
+            "hits": 4558,
+            "misses": 43,
+            "changes": 41,
+            "fallbacks": 0,
+            "size_counts": {
+              "1534400": 4601
+            }
+          }
+        ],
+        "wall_s": 165.61291549997986,
+        "cpu_s": 160.171875,
+        "rss_bytes": 225644544,
+        "peak_rss_bytes": 451489792,
+        "process_page_faults": 295499,
+        "host_available_before_bytes": 1313411072,
+        "host_available_min_bytes": 725385216,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 1025675264,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": true,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0553,
+        "copy_window_seconds": 48.1219
+      },
+      "guest_rtc": {
+        "reads": 5859,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 3906,
+          "frames": 32,
+          "capture_seconds": 5.431148699863115
+        },
+        "ready": {
+          "polls": 338,
+          "frames": 3,
+          "capture_seconds": 0.41556119979941286
+        }
+      },
+      "timer_irqs": 60712,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.021
+    },
+    {
+      "name": "map-ab-cached-4",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.30783529998734593,
+            "cpu_s": 0.28125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 35.02880000000005,
+            "cpu_s": 34.03125,
+            "ticks": 5669572
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 36.10096579999663,
+            "cpu_s": 35.09375,
+            "ticks": 5759757,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 581,
+                "frames": 29,
+                "capture_seconds": 0.9922541998676024
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          },
+          {
+            "event": "consent-touch-queued",
+            "wall_s": 36.10096579999663,
+            "ticks": 5759757
+          },
+          {
+            "event": "consent-spi-down",
+            "wall_s": 36.103547100006836,
+            "cpu_s": 35.09375,
+            "ticks": 5760034,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-spi-up",
+            "wall_s": 36.217654100008076,
+            "cpu_s": 35.203125,
+            "ticks": 5769471,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-start",
+            "wall_s": 50.86216560000321,
+            "cpu_s": 49.671875,
+            "ticks": 7366343,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step1-end",
+            "wall_s": 84.39778800000204,
+            "cpu_s": 82.203125,
+            "ticks": 10233955,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-start",
+            "wall_s": 84.43302269998821,
+            "cpu_s": 82.234375,
+            "ticks": 10236052,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-init-map-section-end",
+            "wall_s": 117.90368069999386,
+            "cpu_s": 114.609375,
+            "ticks": 13215603,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-step2-start",
+            "wall_s": 117.97300339999492,
+            "cpu_s": 114.6875,
+            "ticks": 13219798,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-backup-restore",
+            "wall_s": 137.043646599981,
+            "cpu_s": 133.3125,
+            "ticks": 15145930,
+            "phase_metrics": null
+          },
+          {
+            "event": "navi-create-dsim",
+            "wall_s": 142.2194565999962,
+            "cpu_s": 138.328125,
+            "ticks": 15566186,
+            "phase_metrics": null
+          },
+          {
+            "event": "consent-ack",
+            "wall_s": 153.5985953999916,
+            "cpu_s": 149.28125,
+            "ticks": 16345345,
+            "phase_metrics": null
+          },
+          {
+            "event": "navigation-ready-log",
+            "wall_s": 154.1032339000085,
+            "cpu_s": 149.78125,
+            "ticks": 16381000
+          },
+          {
+            "event": "menu-request-queued",
+            "wall_s": 154.1032339000085,
+            "ticks": 16381000
+          },
+          {
+            "event": "frame-changed-after-navigation-ready",
+            "wall_s": 162.65675229998305,
+            "cpu_s": 158.0625,
+            "ticks": 17036684
+          },
+          {
+            "event": "menu-ack-log",
+            "wall_s": 165.6149260000093,
+            "cpu_s": 160.984375,
+            "ticks": 17236457
+          },
+          {
+            "event": "frame-changed-after-menu-ack",
+            "wall_s": 167.03482860000804,
+            "cpu_s": 162.390625,
+            "ticks": 17338178
+          },
+          {
+            "event": "cached-scanout-stats",
+            "wall_s": 167.20653619998484,
+            "ticks": 17338178,
+            "hits": 4622,
+            "misses": 42,
+            "changes": 40,
+            "fallbacks": 0,
+            "size_counts": {
+              "1534400": 4664
+            }
+          }
+        ],
+        "wall_s": 167.2443471000006,
+        "cpu_s": 162.59375,
+        "rss_bytes": 264716288,
+        "peak_rss_bytes": 451346432,
+        "process_page_faults": 293040,
+        "host_available_before_bytes": 1144909824,
+        "host_available_min_bytes": 848150528,
+        "host_memory_abort": false,
+        "host_available_after_bytes": 915181568,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+          "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "through_menu": true,
+          "fast_cpsr_experiment": false,
+          "phase_profile": false,
+          "cached_scanout_experiment": true,
+          "guest_rtc": true,
+          "simulated_gnb": false,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true,
+          "host_memory_watch_s": 1
+        }
+      },
+      "stop": "guest_stopped",
+      "stock_map": {
+        "host_gl_backend": "software",
+        "host_gl_vendor": "Microsoft Corporation",
+        "host_gl_renderer": "GDI Generic",
+        "host_gl_version": "1.1.0",
+        "guest_swaps": 5,
+        "guest_swaps_after_ready": 3,
+        "video_plane_copies": 5,
+        "copy_seconds": 0.0596,
+        "copy_window_seconds": 48.9273
+      },
+      "guest_rtc": {
+        "reads": 5908,
+        "writes": 2,
+        "offset": 0
+      },
+      "virtual_gps": null,
+      "lcd_capture": {
+        "boot": {
+          "polls": 3939,
+          "frames": 31,
+          "capture_seconds": 5.508894500584574
+        },
+        "ready": {
+          "polls": 355,
+          "frames": 3,
+          "capture_seconds": 0.4226705002656672
+        }
+      },
+      "timer_irqs": 60640,
+      "idle_wakes": 0,
+      "first_lcd_frame": 17.799
+    }
+  ],
+  "median_wall_s": 177.44447879999643
+}

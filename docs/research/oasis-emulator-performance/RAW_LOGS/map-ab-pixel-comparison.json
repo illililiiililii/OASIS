@@ -1,0 +1,152 @@
+{
+  "scope": "final LCD capture only, clock area excluded; hash agreement does not prove intermediate frames or real LCD",
+  "excluded_rectangle_xyxy": [
+    0,
+    0,
+    125,
+    110
+  ],
+  "images": [
+    {
+      "image": "map-ab-baseline-1.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "map-ab-baseline-2.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "map-ab-baseline-3.png",
+      "sha256_clock_masked": "24174e2d6634518a71297f4c669ab4a4fc311eb2249ee3d5e681e9b2016067a8"
+    },
+    {
+      "image": "map-ab-cached-2.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "map-ab-cached-3.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    },
+    {
+      "image": "map-ab-cached-4.png",
+      "sha256_clock_masked": "90bba2ab0fe6f48a6d701031b6c9a279b110dacd856db31ad903d4f131676761"
+    }
+  ],
+  "pairs": [
+    {
+      "first": "map-ab-baseline-1.png",
+      "second": "map-ab-baseline-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-1.png",
+      "second": "map-ab-baseline-3.png",
+      "changed_pixels": 525,
+      "bbox_xyxy": [
+        615,
+        71,
+        792,
+        74
+      ]
+    },
+    {
+      "first": "map-ab-baseline-1.png",
+      "second": "map-ab-cached-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-1.png",
+      "second": "map-ab-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-1.png",
+      "second": "map-ab-cached-4.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-2.png",
+      "second": "map-ab-baseline-3.png",
+      "changed_pixels": 525,
+      "bbox_xyxy": [
+        615,
+        71,
+        792,
+        74
+      ]
+    },
+    {
+      "first": "map-ab-baseline-2.png",
+      "second": "map-ab-cached-2.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-2.png",
+      "second": "map-ab-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-2.png",
+      "second": "map-ab-cached-4.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-baseline-3.png",
+      "second": "map-ab-cached-2.png",
+      "changed_pixels": 525,
+      "bbox_xyxy": [
+        615,
+        71,
+        792,
+        74
+      ]
+    },
+    {
+      "first": "map-ab-baseline-3.png",
+      "second": "map-ab-cached-3.png",
+      "changed_pixels": 525,
+      "bbox_xyxy": [
+        615,
+        71,
+        792,
+        74
+      ]
+    },
+    {
+      "first": "map-ab-baseline-3.png",
+      "second": "map-ab-cached-4.png",
+      "changed_pixels": 525,
+      "bbox_xyxy": [
+        615,
+        71,
+        792,
+        74
+      ]
+    },
+    {
+      "first": "map-ab-cached-2.png",
+      "second": "map-ab-cached-3.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-cached-2.png",
+      "second": "map-ab-cached-4.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    },
+    {
+      "first": "map-ab-cached-3.png",
+      "second": "map-ab-cached-4.png",
+      "changed_pixels": 0,
+      "bbox_xyxy": null
+    }
+  ]
+}

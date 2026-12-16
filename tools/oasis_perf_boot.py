@@ -7,9 +7,9 @@ firmware, input images, kernel or calibration files are changed.
 import argparse,cProfile,json,os,sys,time,hashlib,ctypes,copy
 from pathlib import Path
 from queue import SimpleQueue
-from threading import Event
+from threading import Event, Thread
 import psutil
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
 if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
@@ -33,7 +33,16 @@ for proc in psutil.process_iter(['pid','name','cmdline']):
  except (psutil.NoSuchProcess,psutil.AccessDenied):continue
 os.environ['GD13MY_CLOCK_DLL']=str(CLOCK)
 a.out.parent.mkdir(parents=True,exist_ok=True)
+host_available_before=psutil.virtual_memory().available
 closing=Event();events=[];wall=time.monotonic();cpu=time.process_time();process=psutil.Process()
+memory_watch_stop=Event();host_available_min=[host_available_before];memory_abort=[False]
+def memory_watch():
+ while not memory_watch_stop.wait(1):
+  available=psutil.virtual_memory().available
+  host_available_min[0]=min(host_available_min[0],available)
+  if available < 256*1024**2:
+   memory_abort[0]=True;closing.set();break
+memory_watcher=Thread(target=memory_watch,daemon=True);memory_watcher.start()
 # Stock .061 normal enabled button sampled from existing tested UI contract.
 samples=((367,420,b'\0\0\0'),(395,430,b'\0\0\0'),(431,440,b'\0\0\0'),(400,409,b'\xce\xd7\xde'),(400,379,b'\x08\x18\x31'))
 navi_markers={b'CNaviMngr::InitNavi_Step1() ': 'navi-step1-start',b'CNaviMngr::InitNavi_Step1() : End': 'navi-step1-end',b'CNaviMngr::InitMap() : Begin': 'navi-init-map-start',b'CNaviMngr::SetRegPointInfoToMd() end':'navi-init-map-section-end',b'CNaviMngr::InitNavi_Step2()':'navi-step2-start',b'CHcsBackup::SetCfgInfoToCore()':'navi-backup-restore',b'CNaviMngr::CreateCore_DSIM()':'navi-create-dsim'}
@@ -58,6 +67,13 @@ class Probe(v.WindowedRun):
    instrument(self,'poll_irq','irq_poll');instrument(self,'poll_devices','devices_poll')
    instrument(self.card,'command','mmc_command');instrument(self.card.image,'read','backing_read')
    instrument(self.display,'capture_rgb','lcd_capture');instrument(self.uart,'write','uart_write');instrument(self,'flush_serial','serial_flush')
+  if a.cached_scanout_experiment:
+   from oasis_perf_snapshot import SnapshotReader
+   self.snapshot_reader=SnapshotReader(self.cpu);original_capture=self.display.capture_rgb
+   def cached_capture(read_ram,contains_ram):
+    if getattr(read_ram,'__self__',None) is self.cpu:return original_capture(self.snapshot_reader,contains_ram)
+    return original_capture(read_ram,contains_ram)
+   self.display.capture_rgb=cached_capture
   if a.through_menu:
    original_transfer=self.touch.transfer;seen_contacts=set();contact=((400 & 0x300)<<12)|((420 & 0x300)<<8)|((400 & 0xff)<<8)|(420 & 0xff)
    def touch_transfer(word):
@@ -104,6 +120,7 @@ class Probe(v.WindowedRun):
    events.append(dict(event='virtual-micom-navigation-input',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks()))
  def run(self,*args,**kwargs):
   result=super().run(*args,**kwargs)
+  if a.cached_scanout_experiment:events.append(dict(event='cached-scanout-stats',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),hits=self.snapshot_reader.hits,misses=self.snapshot_reader.misses,changes=self.snapshot_reader.changes,fallbacks=self.snapshot_reader.fallbacks,size_counts=dict(self.snapshot_reader.size_counts)))
   if a.phase_profile:events.append(dict(event='phase-profile-snapshot',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics)))
   if a.diagnostic_gnb:events.append(dict(event='gnb-reset-edge-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),edges=dict(self.gnb_edges),state=self.gnss.state,transmitted=self.gnss.transmitted))
   if result.get('stop')=='guest_idle' and not self.matched:
@@ -149,10 +166,11 @@ if profile:profile.enable()
 try:
  v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,a.software_gl_app,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000,**({'guest_rtc':True} if a.guest_rtc else {}),**({'virtual_gps':True,'gps_protocol':'gnb'} if a.diagnostic_gnb else {}))
 finally:
+ memory_watch_stop.set();memory_watcher.join()
  if profile:
   profile.disable();profile.dump_stats(str(a.out)+'.pstats')
 mem=process.memory_info()
-result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
+result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'process_page_faults':getattr(mem,'num_page_faults',None),'host_available_before_bytes':host_available_before,'host_available_min_bytes':host_available_min[0],'host_memory_abort':memory_abort[0],'host_available_after_bytes':psutil.virtual_memory().available,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'cached_scanout_experiment':a.cached_scanout_experiment,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True,'host_memory_watch_s':1}}
 Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
-if not any(x['event']==('frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
+if memory_abort[0] or not any(x['event']==('frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
 

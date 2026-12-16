@@ -1,0 +1,47 @@
+{
+  "scope": "single paired sequential runs; host ACK throughput, not direct physical display FPS; output and cycle equalities required",
+  "equal": {
+    "usb_sha256": true,
+    "engine_sha256": true,
+    "stream_sha256": true,
+    "transactions": true,
+    "irq26": true,
+    "acknowledged": true,
+    "received": true,
+    "retired": true,
+    "acks": true,
+    "startup_retries": true,
+    "observations_rgb": true,
+    "timing_h264_sha256": true
+  },
+  "baseline_sha256": "e34e4a8688e1db099ebf0bdda015b935abf0eaea57557f074a591fa136453b00",
+  "patched_sha256": "7eb22c5dd4aa68e5fbee374a5c1fe8ff81260d056fd3f50ebb4b438a9e83a27a",
+  "baseline": {
+    "acks": 8,
+    "lcd_distinct": 8,
+    "host_ack_per_s": 0.5079607057559947,
+    "host_ack_median_ms": 990.997,
+    "host_ack_p95_nearest_rank_ms": 1960.136,
+    "host_ack_max_ms": 1960.136,
+    "host_dsp_median_ms": 645.6098,
+    "process_cpu_per_wall": 0.9558278458756775,
+    "rss_peak_sampled_bytes": 344469504,
+    "irq26": 15,
+    "retired": 9,
+    "reverse_state": "complete"
+  },
+  "patched": {
+    "acks": 8,
+    "lcd_distinct": 8,
+    "host_ack_per_s": 0.516315221712825,
+    "host_ack_median_ms": 1007.692,
+    "host_ack_p95_nearest_rank_ms": 2006.692,
+    "host_ack_max_ms": 2006.692,
+    "host_dsp_median_ms": 659.1367,
+    "process_cpu_per_wall": 0.971548508714088,
+    "rss_peak_sampled_bytes": 313724928,
+    "irq26": 15,
+    "retired": 9,
+    "reverse_state": "complete"
+  }
+}
