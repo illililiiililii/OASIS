@@ -1,0 +1,21 @@
+legacy marker present True
+attach 1 elapsed_guest_ms 0 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 2 elapsed_guest_ms 3000 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 3 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 4 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 5 elapsed_guest_ms 9313 ['Switch', 'Version', 'Ready'] ACK 6 authenticated True
+video focus (grant, unsolicited) [(1, 0)] input indices [0, 1, 2, 3, 4, 5]
+legacy marker present False
+attach 1 elapsed_guest_ms 0 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 2 elapsed_guest_ms 3000 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 3 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 4 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 5 elapsed_guest_ms 9334 ['Switch', 'Version', 'Ready'] ACK 7 authenticated True
+video focus (grant, unsolicited) [(1, 1), (1, 0)] input indices [0, 0, 1, 2, 3, 4, 5]
+legacy marker present False
+attach 1 elapsed_guest_ms 0 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 2 elapsed_guest_ms 3000 ['Switch', 'Failure'] ACK 0 authenticated False
+attach 3 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 4 elapsed_guest_ms 8000 ['Switch', 'Version', 'AuthFailed', 'Ready'] ACK 0 authenticated False
+attach 5 elapsed_guest_ms 9313 ['Switch', 'Version', 'Ready'] ACK 6 authenticated True
+video focus (grant, unsolicited) [(1, 1), (1, 0)] input indices [0, 1, 2, 3, 4, 5]

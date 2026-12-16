@@ -1,0 +1,46 @@
+{
+  "verified": true,
+  "runs": [
+    {
+      "camera_samples": 13,
+      "hits": 1525,
+      "misses": 160,
+      "changes": 57,
+      "fallbacks": 0,
+      "compared": 1322,
+      "sizes": {
+        "1534400": 1650,
+        "768000": 8,
+        "685400": 27
+      }
+    },
+    {
+      "camera_samples": 13,
+      "full_compare": false,
+      "hits": 1425,
+      "misses": 156,
+      "changes": 56,
+      "fallbacks": 0,
+      "compared": 0,
+      "sizes": {
+        "1534400": 1547,
+        "768000": 7,
+        "685400": 27
+      }
+    }
+  ],
+  "common_camera_numbers": [
+    2,
+    23,
+    27,
+    31,
+    35
+  ],
+  "matching_camera_numbers": [
+    2,
+    23,
+    27,
+    31,
+    35
+  ]
+}
