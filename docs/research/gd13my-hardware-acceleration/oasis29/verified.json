@@ -1,0 +1,42 @@
+{
+  "terminal_stop_offset": 22672408,
+  "offsets": [
+    2395,
+    4966,
+    205454,
+    22672365
+  ],
+  "scsi": {
+    "00": 10720,
+    "12": 2,
+    "25": 1,
+    "28": 83059
+  },
+  "overlay": [
+    [
+      7997470,
+      7997470
+    ],
+    [
+      7998487,
+      7998487
+    ],
+    [
+      7999505,
+      7999505
+    ],
+    [
+      7999507,
+      7999507
+    ]
+  ],
+  "inventory": true,
+  "restored": false,
+  "device": false,
+  "installation": "HOLD",
+  "case": 13,
+  "report": "67d34c9859e5af4961a8c7137beff35d7d64c12bc316bb84ddb54e9c997cc0b4",
+  "serial": "49e00e427bfe1601b2a21bd0fb8e4ac0e1b14982373fe670ff99128205726105",
+  "manifest": "8dac8a6f0370472da2f7566ae53b444f026e7f3379c4c1c8f743671225759a70",
+  "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb"
+}
