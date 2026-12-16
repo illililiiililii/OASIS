@@ -51,3 +51,9 @@ ARM은 Unicorn의 QEMU 기반 네이티브 DBT이며 `UC_HOOK_CODE`는 특정 �
 타이머는 `service_block`의 다음 deadline이 이미 일부 이벤트 지향이지만 폴링도 남아 있다. 폴링 제거는 IRQ 순서·동시 기기·guest clock 차등 검증 전 제안 수준이다. framebuffer 변경 영역 갱신, SDL2/OpenGL은 LCD readback·키/alpha/후방 우선·scanout 일치가 필요하며 아직 비교하지 않았다. precise/fast는 펌웨어·장치의 필요한 동작과 검증을 건너뛰는 모드가 아니라 측정 및 관찰 빈도 선택으로만 설계해야 한다. CPU 엔진, Python 콜백, DSP native, 렌더링, 저장장치, logging, timer의 독립 wall/CPU 비중은 실행 환경 확보 전 미측정이다.
 
 추가로 실제 PyAV 19.0.2 `UyvyConverter`가 선택된 것을 assert하고 같은 합성 RAM에서 캐시 무효화된 800×480 4장씩 세 차례 비교했다. 각 최종 RGB 프레임은 원본과 변경본이 바이트 단위로 같고 총 시간은 43.1–47.7ms → 14.0–16.8ms였다. 실행 환경은 진행 중인 내구 시험과 자원을 공유했으며 이 시험은 독립적인 단독 A/B가 아니다. 영상 입력·실제 프레임 갱신·게스트 시간의 개선은 아직 미확정이다.
+
+### 라이브 검증용 UYVY 행 복사
+
+`oasis_live_phone.screen`의 800×480 UYVY 평면에서 stride가 1600이면 기존 480개 행 slice와 join은 전체 768000바이트의 연속 복사와 같다. 이 조건만 memoryview를 통한 단일 복사로 바꾸었고 그 외 stride는 원래 경로를 유지한다. [합성 대조](../../../tools/oasis_perf_rowcopy_bench.py)는 bytes/bytearray/memoryview 각 8개 길이에서 바이트 단위 동치를 확인했다. [합성 50회 복사](RAW_LOGS/rowcopy-bench.json)는 45.6–48.4ms → 6.4–16.1ms. 실제 캡처·픽셀 검증 및 USB·FPS는 시험 전이다. 현재 진행 중인 기존 내구 시험과 실행 파일은 바꾸지 않았다.
+
+Astra 제공 단독 시험 계획: 기존 2de7d2c 및 연구 변경에 동일 가상폰 `--count 24 --gop 8`, `oasis23/libc6x.dll`, DSP, LCD/ACK/IRQ/반납 검증을 유지한다. 후진 회귀는 `--count 8 --gop 4 --reverse-at 3`. Astra가 7200초 실폰 내구 시험의 종료와 스마트폰 원복을 통지하고, 프로세스/게스트 및 메모리 상태를 독립 확인한 후에만 실행한다. 본 항목은 아직 실행되지 않았다.

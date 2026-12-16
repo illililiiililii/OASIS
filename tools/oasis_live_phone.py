@@ -121,7 +121,12 @@ def screen(machine, pic):
             continue
         pa, *_, stride, size = layout
         data = machine.cpu.mem_read(pa, size)
-        packed = b''.join(data[i*stride:i*stride+1600] for i in range(480))
+        if stride == 1600:
+            # Contiguous UYVY: preserve the exact first 480 rows without
+            # allocating 480 row slices before joining them.
+            packed = bytes(memoryview(data)[:1600 * 480])
+        else:
+            packed = b''.join(data[i*stride:i*stride+1600] for i in range(480))
         rendered = machine.reference_display.convert_uyvy(packed, 800, 480, 1600, (800, 480))
         result.update(vid=vid, plane_pa=pa, plane_sha256=sha(packed),
                       visible=sha(packed) == pic['packed_sha256'] and sha(rendered) == result['lcd_rgb'])
