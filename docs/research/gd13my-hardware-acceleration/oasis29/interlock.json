@@ -1,0 +1,13 @@
+[
+  {
+    "case": "PC26",
+    "completed": 6780,
+    "minimum": 67577
+  },
+  {
+    "case": "27C",
+    "blocked": 2719,
+    "reason": "Reserve violation at command 2719, remaining 65464",
+    "minimum": 65592
+  }
+]

@@ -13,3 +13,12 @@
 ## 재현
 
 기존 가상 자료 전용. Ops/Enter-GD13MY.ps1 및 PYTHONPATH=tools;src;tests 설정 뒤 프로젝트 Python으로 tools/oasis29_provenance.py, tests/oasis_fat27_arm.py, tools/oasis26_results.py, tools/oasis27_results.py 순서로 실행한다. 마지막 명령은 알려진 손상의 거부를 확인하는 음성 대조이며 프로세스 종료 0은 복원 승인이 아니다. unittest 모듈은 tests.test_oasis29_metadata, tests.test_av9_raw, tests.test_gd13my_oem_media, tests.test_oasis27_trace, tests.test_oasis27_menu를 실행한다.
+
+## 가상 MMC 쓰기 전 중단
+
+[PC 관찰기](../../../tools/oasis27_trace.py)는 ordered 시험에서 첫 요청의 디스크와 시드 섹터를 검사하고, 각 명령 마지막 FIFO 조각을 포함하여 [잔여량과 예약 항목](../../../tools/oasis29_interlock.py)을 확인한 뒤에만 원래 컨트롤러에 최종 조각을 전달한다. 거부는 PC 실험 예외로 종료한다. 이전 요청을 취소하거나 게스트에 성공을 반환하지 않는다. 기존 손상 주입 재현은 보존된 로그에서 읽기 전용으로 수행한다. 거부된 시드로 종전 중단 재실행을 자동으로 허용하지 않는다.
+
+- tests/oasis_interlock29.py [검사](oasis29/interlock.json)에서 관측 구간 두 사본 각각 65536개 여유를 기준으로 PC26 최저 67577개, 27C 명령 2719 예상 65464개로 차단됐다. 이 수치는 전체 공간 또는 실제 컨트롤러 한계가 아니다. 정상 연결과 파일 소유권은 최종 검사에서 별도로 대조한다.
+- tests/oasis_fifo29.py [가상 컨트롤러 재전달](oasis29/fifo.json)에서 실제 AppPartitionOverlay와 ReadOnlyHsMmc를 사용했다. 명령과 본문은 기존 로그, FIFO 호출 분할은 시험기로 구성했다. PC26 6780건 기록은 전체 SHA가 같았다. 27C는 2718건까지만 TC 완료, 2719번째 변경 없음. 두 번째 섹터의 FAT[0] 오류를 합성한 두 시험에서 overlay·로그·TC 게시가 없었다. ARM 게스트를 다시 실행한 결과가 아니다.
+- 순정 디스크의 exfat.dll 베이스 0xc02c0000, RVA 0xd8c0 및 0xd95c 사이에는 인덱스 4배로 위치 획득 후 상태에 따라 상위 4비트를 제외하고 값을 기록하는 ARM 경로가 있다. 직접 호출 지점 0xcb04, 0xdb3c, 0xdc24. 해당 실행에서 어느 호출자가 이 기록을 유발했는지는 미확인이다. 순정 변경 없음.
+- 가상 USB 생성기의 FSInfo 끝 표식이 496에 있던 문제를 508로 수정했다. 496–507은 0이고 기본·백업 섹터가 일치하는지 재검사한다. 이전 OEM 실행과 새로운 USB 메타데이터는 구별한다. 이 오류와 DiskA의 FAT[0] 변경 사이의 인과관계는 확인되지 않았다.

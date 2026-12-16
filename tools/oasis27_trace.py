@@ -10,20 +10,37 @@ HEADER = Struct('<III')
 def capture(stream):
     from gd13my_mmio import ReadOnlyHsMmc
     original = ReadOnlyHsMmc.write_data
+    from oasis29_interlock import Interlock
     seq = 0
+    guard = None
 
     def write(card, data):
-        nonlocal seq
+        nonlocal seq, guard
         lba = card.write_lba
         payload = card.write_payload
-        original(card, data)
-        if lba is None or card.write_lba is not None:
-            return
-        if not payload or len(payload) % 512 or len(payload)>32*1024*1024:
+        end = card.position + len(data)
+        if (lba is None or not data or end > len(payload) or len(payload) % 512
+                or len(payload)>32*1024*1024):
             raise ValueError('Unexpected MMC request')
+        if guard is None:
+            guard = Interlock(card)
+        if guard.failed or guard.card is not card:
+            raise ValueError('Invalid MMC trace state')
+        if end < len(payload):
+            original(card, data)
+            return
+        # The virtual controller publishes every sector on the last FIFO write.
+        # Inspect that final span too, before invoking the controller.
+        payload[card.position:end] = data
+        guard.prepare(card, lba, payload)
+        original(card, data)
+        if card.write_lba is not None:
+            raise ValueError('Missing completion')
         seq += 1
-        stream.write(HEADER.pack(seq, lba, len(payload)//512))
-        stream.write(payload)
+        header = HEADER.pack(seq, lba, len(payload)//512)
+        if stream.write(header)!=len(header) or stream.write(payload)!=len(payload):
+            raise OSError('Incomplete MMC observation')
+        guard.complete()
 
     ReadOnlyHsMmc.write_data = write
 

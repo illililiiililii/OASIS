@@ -118,7 +118,7 @@ def empty_volume(source):
         metadata[location:location + SECTOR] = boot
     for location in (offset + SECTOR, offset + 7 * SECTOR):
         pack_into('<I', metadata, location, 0x41615252)
-        pack_into('<IIII', metadata, location + 484, 0x61417272, clusters - 1, 3, 0xaa550000)
+        pack_into('<III12xI', metadata, location + 484, 0x61417272, clusters - 1, 3, 0xaa550000)
     for copy in range(COPIES):
         pack_into('<III', metadata, offset + (RESERVED + copy * fat_sectors) * SECTOR,
                   0x0ffffff8, 0x0fffffff, 0x0fffffff)
