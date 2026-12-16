@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 27 · [중단·재시도와 보존 설치](research/gd13my-hardware-acceleration/oasis27.md)
+
+476e363 중단 두 건에서 OEM 재시도 후에도 미소유 68505개로 탈락했다. 27C는 Workspace/oasis27c/cycle.log 및 Workspace/oasis26/cycle/side27-* 확인. 기존 작업 폴더 덮어쓰기 금지. 실폰 재연결은 잔여 레코드와 OUT 시간 초과로 분리. DSP ARM 격리 시험 통과, 실제 DMA·무선·후진·독립 복구 미완료. RC6 보류, 실기 HOLD.
+
 ## OASIS 26 · 2026-12-16 · [총괄 통합 및 재현](research/gd13my-hardware-acceleration/oasis26.md)
 
 488796c, 93a3bfb, 92af8f1, 089d22a, 82c2354. Workspace/oasis26/PC-ONLY-HOLD와 cycle 보존. 후보와 복원 메뉴 기준을 분리했다. 설치본의 첫 관찰은 시간 초과 뒤 전체 PNG 해시 확인, 복원 뒤에는 자동 인식. tools/oasis26_results.py로 저장된 자료를 재검사한다. OEM 재실행은 새 실험 폴더가 필요하다. 기존 저널을 재설치 성공으로 재사용하지 않는다.
