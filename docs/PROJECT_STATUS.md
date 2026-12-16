@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 순정 VID 변환 실패와 슬롯 공유 재현, 장치 가속 HOLD
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)

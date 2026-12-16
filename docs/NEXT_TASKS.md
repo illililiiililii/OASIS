@@ -1,5 +1,7 @@
 # 다음 작업
 
+## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 최종 PA와 배타 소유, 물리 DMA 및 표시 종료 증명 필요
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](research/gd13my-hardware-acceleration/lcd9.md) · [재설치](research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](research/gd13my-hardware-acceleration/binding9.md) · [CE](research/gd13my-hardware-acceleration/runtime9.md)

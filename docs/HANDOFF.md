@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 실폰 1시간·비동기 후진·ARM 검사 인계
+
 ## DSP 22 · [WinCE .061 통합 및 PC 전용 검증](research/gd13my-hardware-acceleration/dsp22.md)
 
 experiment/oasis-dsp 브랜치 전용. e878224의 고정 4장 경로로 가상폰, VID2 LCD, 후진·터치, 20회 재연결을 확인했다. 별도 실폰 4장 재전송은 최적화 전 빌드다. 일반 VID1은 계속 차단한다. 실기와 RC6 HOLD.
