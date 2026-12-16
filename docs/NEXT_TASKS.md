@@ -1,5 +1,7 @@
 # 다음 작업
 
+## [DSP28](research/gd13my-hardware-acceleration/dsp28.md) · DDI 시간 초과 합류 확인, 장치 완료 발행 차단
+
 ## [DSP27](research/gd13my-hardware-acceleration/dsp27.md) · ARM 반환 순서 시험 통과, 물리 완료와 DMB 배타 소유 미확인
 
 ## [DSP26](research/gd13my-hardware-acceleration/dsp26.md) · 최종 PA와 배타 소유, 물리 DMA 및 표시 종료 증명 필요
