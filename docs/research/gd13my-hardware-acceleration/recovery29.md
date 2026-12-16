@@ -27,3 +27,18 @@ foreach ($f in 0,29) {
 }
 & $py tools/build_ce_recovery_reader.py @a --manual-inventory --rehash-all --rom ../Tools/phase1-rom.json --output ../Workspace/recovery29-arm
 ```
+
+## OASIS 29 · APP 없는 순정 탐색기에서 수동 검사
+
+[실행별 근거와 SHA-256](oasis29/explorer.json) · [실행기](../../../tools/oasis29_explorer.py) · [판정](../../../tests/oasis_explorer29_results.py)
+
+- 빈 DiskA는 순정 APP 119개를 모두 확인한 뒤 폐기용 사본의 파일과 디렉터리만 파일시스템으로 제거했다. MBR과 파티션은 보존했다. 다시 열어 파일과 하위 디렉터리가 없고 소유 클러스터는 루트 하나임을 확인했다. 이전 삭제 순서에서 항목 12개가 남은 사본은 폐기 대상으로 제외했다.
+- WinCE 순정 런처에서 UComH_New.EXE 오류 2 뒤 보정과 바탕화면 진입. 시작 → Programs → Windows Explorer → DiskB → CHECK.EXE에서 File → Open으로 실행했다. 실제 기기에서 이 화면이 열리는지는 알 수 없다. 강제 복구 입력, 자동 실행, OEM 설치, APP 주입을 쓰지 않았다.
+- 가상 매체 루트에는 진단 EXE와 USB 하위 폴더만 있다. 진단 대상 57개는 복사본이며 59바이트 Model.bin 마지막 한 바이트만 변경하여 크기 검사 이후의 거부를 시험했다. ARM 진단기 SHA-256 c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb. 해당 매체는 설치 금지다.
+- 3·4는 과거 축소 배치 시험 자료에서 로더 실행 실패 후 각각 두 번 본문 검사 거부. APP 0개 증거에는 포함하지 않는다. 7은 축소 MBR과 원본 크기 사본 조합을 준비 단계에서 거부했다.
+- APP 없는 5·6은 각각 시간표 입력과 수동 입력이다. MMC 쓰기 보호 거절 1회, 변경 0섹터. 탐색기 대기 중 진단기 진입을 관측하지 못했다. 10은 같은 사본에서 별도 신호 관찰만 하고 종료했다. CMD24 LBA 7999505 직후 CSRE=0, IE=ISE=0x10330033, 응답 0x04000900 읽기 두 번과 STAT=1 읽기 45번. 초기 표본에서 CERR 조건이 없었다. 거부와 대기의 직접적인 인과관계는 미확정이다. 다음 계측은 긴 구간의 DATA·PSTATE·리셋·IRQ 전이 및 호출 PC가 필요하다.
+- APP 없는 8·9는 동일한 사본에서 설정 파티션만 RAM 쓰기 허용. 5와 8은 같은 입력 시간표, 9는 직접 터치로 확인했다. 부팅 중 DiskA3의 CMD24 다섯 번, 서로 다른 네 섹터 변경. DiskA와 지도에 변경 없음. 두 부팅에서 각각 두 번 본문 검사 단계 거부와 HOLD 확인. **독립 수동 검사기 진입과 손상 거부**까지만 성립한다. 설정 RAM 변경이 있으므로 전체 무기록으로 판정하지 않는다. 검사 종료 뒤의 매체 고정, 실제 장치의 셸 진입, 전원 중단 시 원복, 무인 복구는 미확인이다.
+
+재현은 격리된 새 Workspace/oasis29에서 위 ARM 빌드 출력을 oasis29/reader로 지정한다. 도구와 ROM을 고정하고 기존 작업 디렉터리를 덮어쓰지 않는다. tools/oasis29_empty.py 이후 tools/oasis29_explorer.py에 순서대로 2(음성 매체 준비), 5, 8을 각각 단일 인자로 준다. 2는 실행 후 panel.txt에서 stop으로 종료하며 최초 파일 준비 중 변경 감지 시 원본 대조가 끝나기 전 실행하지 않는다. 6·9는 별도 UI 입력, 10은 초기 신호 관찰 후 stop이다. 원본 runN.json은 stdout, explorer-N은 해당 실행의 로그 폴더다. tests/oasis_explorer29_results.py는 기존 보존 실행 전체를 대조한다.
+
+[가상 USB 메모리](oasis29/memory.json)에서 이전 매핑 방식과 단일 핸들 방식의 58파일 전체 검증 및 임의·경계 읽기 해시가 일치했다. 호스트 최대 작업 집합은 2,774,380,544 → 94,310,400바이트였다. 임의 읽기는 약 5.66 → 14.14ms로 느려졌다. 각 1회이며 WinCE RAM, 실물 매체 성능, 물리 캐시 우회와 무관하다.

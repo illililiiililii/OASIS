@@ -507,6 +507,8 @@ def main():
     launch_arg.add_argument('--stock-launcher', action='store_true', help='Boot with the stock DiskA applications')
     launch_arg.add_argument('--probe-with-stock-handler', action='store_true',
                             help='Replace only SAFPlayer in a disposable DiskA to probe while stock UComH runs')
+    parser.add_argument('--empty-app-diagnostic', action='store_true',
+                        help='No NAVI trace on the pinned empty read-only Explorer fixture')
     parser.add_argument('--shell-profile-probe', action='store_true',
                         help='Add a separate TFAT16 registry probe to the virtual USB for manual WinCE shell launch')
     parser.add_argument('--seconds', default=140, type=int, metavar='1..3600')
@@ -589,6 +591,16 @@ def main():
     if args.without_usb and (not (args.stock_launcher and args.calibrate and args.software_gl_app)
                              or args.attach_marker or args.stop_after):
         parser.error('--without-usb requires a stock calibrated cold boot with the stock GLES model')
+    if args.empty_app_diagnostic:
+        from hashlib import file_digest
+        if (not args.stock_launcher or not args.disk or not args.staged_usb_32k or
+                args.volatile_writes or args.volatile_partition not in (None,2) or args.trace_installer or
+                args.trace_ucomh or args.update_journal or args.recovery_journal or args.settings_journal
+                or args.software_gl_app or args.virtual_recovery_input or not args.calibrate):
+            parser.error('Empty APP diagnostic requires a separate stock shell fixture with read-only DiskA')
+        with args.disk.open('rb') as fixture:
+            if file_digest(fixture,'sha256').hexdigest()!='0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f':
+                parser.error('Wrong empty APP fixture')
     if args.disk is None and (not args.stock_launcher or args.trace_ucomh):
         parser.error('--disk is required without a full-media stock boot or with compact DiskA tracing')
     if args.recovery_journal and not (args.stock_launcher and args.calibrate):
@@ -733,7 +745,7 @@ def main():
                 run.stop_at_installer = installer_trace, checkpoint, settle
             if args.ui_control or ui_replay:
                 run.ui_replay = ui_replay
-            if (args.ui_control or ui_replay) and (args.disk or args.software_gl_app):
+            if (args.ui_control or ui_replay) and (args.disk or args.software_gl_app) and not args.empty_app_diagnostic:
                 if args.disk:
                     with PyFatFS(str(args.disk), offset=PARTITION_OFFSET, read_only=True) as fs:
                         navi, = (path for path in fs.walk.files('/Application')

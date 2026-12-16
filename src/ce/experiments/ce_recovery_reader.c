@@ -371,6 +371,14 @@ void i30_ce_entry(void)
     int status;
     OutputDebugStringW(L"GD13MY inventory only, unit unknown, HOLD\r\n");
     status = run(L"\\DiskB\\USB", NULL);
+#ifdef OASIS_REHASH_ALL
+    if (status == 2) OutputDebugStringW(L"OASIS inventory rejected during enumeration\r\n");
+    if (status == 3) OutputDebugStringW(L"OASIS inventory rejected during open or size\r\n");
+    if (status == 4) OutputDebugStringW(L"OASIS inventory rejected during content scan\r\n");
+    if (status == 5) OutputDebugStringW(L"OASIS inventory rejected during APP extraction\r\n");
+    if (status == 6) OutputDebugStringW(L"OASIS inventory rejected during final recheck\r\n");
+    if (status == 7 || status == 8) OutputDebugStringW(L"OASIS inventory resource error\r\n");
+#endif
     OutputDebugStringW(status == 10 ? L"GD13MY 57 files match, unit unknown, HOLD\r\n"
                                    : L"GD13MY inventory rejected, HOLD\r\n");
     ExitThread(status);

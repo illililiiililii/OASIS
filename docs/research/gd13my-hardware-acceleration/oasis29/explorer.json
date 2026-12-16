@@ -1,0 +1,945 @@
+[
+  {
+    "case": 3,
+    "report": "8206a8e1380e6715a400dc505ad56ca53090bfe2f95436f3090b8ca5bcaa4436",
+    "serial": "c20c0f5fdd462f66a430fde87fee2c9077c4aa07c47689d700615fe55657e793",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        63,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ],
+      [
+        136,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        145,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        146,
+        "GD13MY inventory rejected, HOLD"
+      ],
+      [
+        147,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        150,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        151,
+        "GD13MY inventory rejected, HOLD"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "read-only",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 3515346
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 3714215
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 4085081
+      },
+      {
+        "command": [
+          "tap",
+          "410",
+          "71"
+        ],
+        "ticks": 4331443
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4378152
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4441773
+      },
+      {
+        "command": [
+          "tap",
+          "110",
+          "71"
+        ],
+        "ticks": 4628205
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4681223
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4737327
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 5050061
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 5100259
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 5162672,
+        "uart_offset": 5463,
+        "lcd_sha256": "d1e41b7e46f8b0581bfe4296a1bbc9ac5dbb63f994a0daa4ebd9fb38eea17eca"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [],
+    "changed": []
+  },
+  {
+    "case": 4,
+    "report": "d69e628f4afe9bf4e576761075062c685fe65fc4015d09b2f719a23d0de3329c",
+    "serial": "c20c0f5fdd462f66a430fde87fee2c9077c4aa07c47689d700615fe55657e793",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        63,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ],
+      [
+        136,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        145,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        146,
+        "GD13MY inventory rejected, HOLD"
+      ],
+      [
+        147,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        150,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        151,
+        "GD13MY inventory rejected, HOLD"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "read-only",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 3515346
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 3714215
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 4085081
+      },
+      {
+        "command": [
+          "tap",
+          "410",
+          "71"
+        ],
+        "ticks": 4331443
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4378152
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4441773
+      },
+      {
+        "command": [
+          "tap",
+          "110",
+          "71"
+        ],
+        "ticks": 4628205
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4681223
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4737327
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 5050061
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 5100259
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 5462789,
+        "uart_offset": 5463,
+        "lcd_sha256": "d1e41b7e46f8b0581bfe4296a1bbc9ac5dbb63f994a0daa4ebd9fb38eea17eca"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [],
+    "changed": []
+  },
+  {
+    "case": 5,
+    "report": "18280ecc58dd9e817921464c3807adf4213c80775fae450fdd6eb240bc702a52",
+    "serial": "47749d4bfd8ac9896edd5645a3eaa45ee3f86d7795d127fff8232dc4c470f41d",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        64,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "read-only",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 3515475
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 3714257
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 4085111
+      },
+      {
+        "command": [
+          "tap",
+          "410",
+          "71"
+        ],
+        "ticks": 4331541
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4378250
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4441871
+      },
+      {
+        "command": [
+          "tap",
+          "110",
+          "71"
+        ],
+        "ticks": 4628305
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4681322
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4737427
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 5050163
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 5100362
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 5462760,
+        "uart_offset": 4188,
+        "lcd_sha256": "1bf2f783eaff6b0ebb5891418cc50ac3f3dea41d275d1fa62796130146f23ebf"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [
+      [
+        24,
+        7999505,
+        null,
+        "protected_or_unsupported"
+      ]
+    ],
+    "changed": [],
+    "empty_disk": "0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f"
+  },
+  {
+    "case": 6,
+    "report": "4a3c80464178eab77340d621b9b698f3d643de7c3e383d039e29020dfb274560",
+    "serial": "47749d4bfd8ac9896edd5645a3eaa45ee3f86d7795d127fff8232dc4c470f41d",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        64,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "read-only",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 879932
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 935231
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 1001133
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 3461014,
+        "uart_offset": 4188,
+        "lcd_sha256": "f84a26ad6ce63ef6b55001a1b23a63f1d7ba242eccc535e1eb748a52f4c17506"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [
+      [
+        24,
+        7999505,
+        null,
+        "protected_or_unsupported"
+      ]
+    ],
+    "changed": [],
+    "empty_disk": "0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f"
+  },
+  {
+    "case": 8,
+    "report": "d94bb388597d489f6f984f92515e8ab4b59dc3a3fca2cf2e86c38eb67cd74b98",
+    "serial": "97428c6a824a46c13449ecfbc4028df00db4ddf3b0197a79faba3b0f76b58e3e",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        64,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ],
+      [
+        139,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        148,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        149,
+        "GD13MY inventory rejected, HOLD"
+      ],
+      [
+        150,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        153,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        154,
+        "GD13MY inventory rejected, HOLD"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "volatile",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 3516619
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 3715488
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 4085084
+      },
+      {
+        "command": [
+          "tap",
+          "410",
+          "71"
+        ],
+        "ticks": 4331508
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4378217
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4441838
+      },
+      {
+        "command": [
+          "tap",
+          "110",
+          "71"
+        ],
+        "ticks": 4628270
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4681288
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4737392
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 5050126
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 5100324
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 5462719,
+        "uart_offset": 5555,
+        "lcd_sha256": "d1e41b7e46f8b0581bfe4296a1bbc9ac5dbb63f994a0daa4ebd9fb38eea17eca"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [
+      [
+        24,
+        7999505,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7999507,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7999505,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7997470,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7998487,
+        1,
+        "started"
+      ]
+    ],
+    "changed": [
+      [
+        7997470,
+        7997470
+      ],
+      [
+        7998487,
+        7998487
+      ],
+      [
+        7999505,
+        7999505
+      ],
+      [
+        7999507,
+        7999507
+      ]
+    ],
+    "empty_disk": "0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f"
+  },
+  {
+    "case": 9,
+    "report": "5d5403deff070f8bdf3490eaa573487cc19fdd69ec6450bb92c3a51df1d16560",
+    "serial": "97428c6a824a46c13449ecfbc4028df00db4ddf3b0197a79faba3b0f76b58e3e",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        64,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ],
+      [
+        139,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        148,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        149,
+        "GD13MY inventory rejected, HOLD"
+      ],
+      [
+        150,
+        "GD13MY inventory only, unit unknown, HOLD"
+      ],
+      [
+        153,
+        "OASIS inventory rejected during content scan"
+      ],
+      [
+        154,
+        "GD13MY inventory rejected, HOLD"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "volatile",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "tap",
+          "25",
+          "467"
+        ],
+        "ticks": 3543491
+      },
+      {
+        "command": [
+          "tap",
+          "93",
+          "317"
+        ],
+        "ticks": 3790690
+      },
+      {
+        "command": [
+          "tap",
+          "190",
+          "348"
+        ],
+        "ticks": 4150259
+      },
+      {
+        "command": [
+          "tap",
+          "410",
+          "71"
+        ],
+        "ticks": 4548755
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4589826
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4635864
+      },
+      {
+        "command": [
+          "tap",
+          "110",
+          "71"
+        ],
+        "ticks": 4768206
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 4804580
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 4850617
+      },
+      {
+        "command": [
+          "tap",
+          "18",
+          "12"
+        ],
+        "ticks": 5086980
+      },
+      {
+        "command": [
+          "tap",
+          "35",
+          "34"
+        ],
+        "ticks": 5129930
+      },
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 5224288,
+        "uart_offset": 5555,
+        "lcd_sha256": "d1e41b7e46f8b0581bfe4296a1bbc9ac5dbb63f994a0daa4ebd9fb38eea17eca"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [
+      [
+        24,
+        7999505,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7999507,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7999505,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7997470,
+        1,
+        "started"
+      ],
+      [
+        24,
+        7998487,
+        1,
+        "started"
+      ]
+    ],
+    "changed": [
+      [
+        7997470,
+        7997470
+      ],
+      [
+        7998487,
+        7998487
+      ],
+      [
+        7999505,
+        7999505
+      ],
+      [
+        7999507,
+        7999507
+      ]
+    ],
+    "empty_disk": "0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f"
+  },
+  {
+    "case": 10,
+    "report": "708ca6884ca6657eaeab54a1a74d9e6a675ec268abef13ba4c7f6bffe1827c69",
+    "serial": "47749d4bfd8ac9896edd5645a3eaa45ee3f86d7795d127fff8232dc4c470f41d",
+    "reader": "c69ed84892192b367690d56079bdee9bfcbe4d59a3c3c2048f95e3643360e6cb",
+    "lines": [
+      [
+        64,
+        "ERROR!!! Not Exec \\DiskA\\Application\\UComH_New.EXE(2)"
+      ]
+    ],
+    "staged": {
+      "files_verified": 58,
+      "cluster_bytes": 32768,
+      "partition_start_lba": 2048,
+      "partition_count": 1,
+      "fat_copies": 2
+    },
+    "write_scope": "read-only",
+    "force": false,
+    "actions": [
+      {
+        "command": [
+          "stop"
+        ],
+        "ticks": 1073964,
+        "uart_offset": 4188,
+        "lcd_sha256": "2cffe1b9249c0774d56fb4b45e747394e75e0eb082e8719ce23d0e118f05fa19"
+      }
+    ],
+    "automatic": false,
+    "installation": false,
+    "writes": [
+      [
+        24,
+        7999505,
+        null,
+        "protected_or_unsupported"
+      ]
+    ],
+    "changed": [],
+    "empty_disk": "0c652fd58ab9e8822fc3749e43fa6e56fc9e1b93dda2b724493252caec972f1f",
+    "controller": {
+      "regs": {
+        "csre": "0x0",
+        "arg": "0x7a1011",
+        "rsp": "0x4000900",
+        "stat": "0x1",
+        "ie": "0x10330033",
+        "ise": "0x10330033"
+      },
+      "response_reads": [
+        2,
+        3
+      ],
+      "total": 48,
+      "sha256": "7602e1d8c2508092fc9f2ecc9db2433595f398e61d979d1483c10ada87361296"
+    }
+  }
+]
