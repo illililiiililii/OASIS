@@ -70,6 +70,8 @@ class AppSnapshots:
 
 
 class OemMediaRun(WindowedRun):
+    inventory_cursor = None
+
     def __init__(self, image, card, usb, frame, *, attach_marker, ui_control, assist_navigation, micom_version,
                  virtual_recovery_input=False, attach_with_panel=False):
         self.virtual_recovery_input = virtual_recovery_input
@@ -84,6 +86,7 @@ class OemMediaRun(WindowedRun):
         self.usb_attached_ticks = None
         self.ui_control = ui_control
         self.ui_replay = ()
+
         self.ui_commands = []
         self.next_control_poll = 0
         self.stop_at_installer = None
@@ -132,6 +135,13 @@ class OemMediaRun(WindowedRun):
                 marks['menu_retry'] = ticks
 
     def service_panel(self):
+        if self.inventory_cursor is not None and len(self.uart.output)>self.inventory_cursor:
+            chunk=self.uart.output[max(0,self.inventory_cursor-64):]
+            self.inventory_cursor=len(self.uart.output)
+            if (b'GD13MY 57 files match, unit unknown, HOLD' in chunk or
+                    b'GD13MY inventory rejected, HOLD' in chunk):
+                self.send_panel_command(['stop'])
+                return True
         if self.stop_at_installer is not None:
             trace, checkpoint, settle_ticks = self.stop_at_installer
             # A stock reset handoff can park the CPU with the guest clock frozen.
@@ -556,8 +566,9 @@ def main():
     parser.add_argument('--staged-usb-32k', action='store_true',
                         help='Use a read-only FAT32 32 KiB virtual layout for --staged-usb')
     args = parser.parse_args()
-    if not 1 <= args.seconds <= 3600:
-        parser.error('--seconds must be between 1 and 3600')
+    max_seconds = 14400 if args.empty_app_diagnostic else 3600
+    if not 1 <= args.seconds <= max_seconds:
+        parser.error(f'--seconds must be between 1 and {max_seconds}')
     if not 0.5 <= args.boot_clock_mhz <= 64:
         parser.error('Choose a virtual boot rate from 0.5 to 64 MHz')
     if args.frame and args.frame.exists():
@@ -743,6 +754,10 @@ def main():
                     'applied': ('apply_completion_status', 1_000_000),
                 }[args.stop_after]
                 run.stop_at_installer = installer_trace, checkpoint, settle
+            if args.empty_app_diagnostic and args.seconds>3600:
+                # Two passes through the entire recovery tree emit many UART lines.
+                run.uart.trace_limit=64*1024*1024
+                run.inventory_cursor=0
             if args.ui_control or ui_replay:
                 run.ui_replay = ui_replay
             if (args.ui_control or ui_replay) and (args.disk or args.software_gl_app) and not args.empty_app_diagnostic:

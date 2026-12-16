@@ -58,14 +58,20 @@ def run():
     if folder.exists():
         raise FileExistsError(folder)
     bundle=WORK/'oasis29'/'explorer-2' if int(sys.argv[1])>2 else folder
+    positive=int(sys.argv[1])>=11
+    if positive:
+        bundle=WORK/'oasis29/clean-inventory'
     if bundle!=folder:
         folder.mkdir()
     tree=bundle/'USB'
     manifest=bundle/'manifest.json'
-    if bundle==folder:
-        tree.mkdir(parents=True)
+    if positive or bundle==folder:
+        create=not bundle.exists()
+        if create:
+            tree.mkdir(parents=True)
         exe=tree/'CHECK.EXE'
-        copyfile(WORK/'oasis29/reader/ce-inventory.exe',exe)
+        if create:
+            copyfile(WORK/'oasis29/reader/ce-inventory.exe',exe)
         assert file_hash(exe)==PIN
         contents={'check.exe':dict(bytes=exe.stat().st_size,sha256=PIN)}
         if sys.argv[1]!='1':
@@ -79,16 +85,18 @@ def run():
             assert files.keys()==expected.keys() and len(files)==57
             for k,source in files.items():
                 dest=tree/'USB'/source.relative_to(meta['tree'])
-                dest.parent.mkdir(exist_ok=True,parents=True)
-                copyfile(source,dest)
+                if create:
+                    dest.parent.mkdir(exist_ok=True,parents=True)
+                    copyfile(source,dest)
                 assert file_hash(dest)==expected[k]['sha256']
-                if k=='model.bin':
+                if not positive and k=='model.bin':
                     b=dest.read_bytes()
                     assert len(b)==59
                     dest.write_bytes(b[:-1]+bytes([b[-1]^1]))
                 contents['usb/'+k]=dict(bytes=dest.stat().st_size,sha256=file_hash(dest))
-            assert contents['usb/model.bin']['sha256']!=expected['model.bin']['sha256']
-        manifest.write_text(json.dumps(dict(files=contents)))
+            assert (contents['usb/model.bin']['sha256']==expected['model.bin']['sha256'])==positive
+        if create:
+            manifest.write_text(json.dumps(dict(files=contents)))
     media=BUILD/'accel-recovery-trial/restored/merged.img'
     carrier=BUILD/'oem-full-execution/stock-usb.img'
     bench.ROM_PATH=BUILD.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'
@@ -101,19 +109,24 @@ def run():
          '--boot-clock-mhz','32','--ui-control',folder/'panel.txt',
          '--frame',folder/'oem.png','--seconds','1800']
     pin=file_hash(manifest)
-    if sys.argv[1]!='1':
+    if positive:
+        assert pin=='8dac8a6f0370472da2f7566ae53b444f026e7f3379c4c1c8f743671225759a70'
+    if not positive and sys.argv[1]!='1':
         assert pin=='464f8dd7b1e19c9a50db98142b66486dd1efe4b91162153740bffbb5ac088a46'
     else:
         assert json.loads(manifest.read_bytes())['files']==contents
-    if int(sys.argv[1]) in (4,5,8):
-        # Only the pinned negative fixture with one executable at the root.
+    if int(sys.argv[1]) in (4,5,8) or int(sys.argv[1])>=13:
+        # Only the pinned fixtures with one executable at the root.
         inputs=[(3515346,25,467),(3714215,93,317),(4085081,190,348),
                 (4331443,410,71),(4378152,18,12),(4441773,35,34),
                 (4628205,110,71),(4681223,18,12),(4737327,35,34),
                 (5050061,18,12),(5100259,35,34)]
         replay=folder/'actions.json'
         actions=[dict(ticks=t,command=['tap',str(x),str(y)]) for t,x,y in inputs]
-        actions.append(dict(ticks=5462672,command=['stop']))
+        if positive:
+            actions=actions[:9]  # Wait for the actual inventory terminal UART message.
+        else:
+            actions.append(dict(ticks=5462672,command=['stop']))
         replay.write_text(json.dumps(dict(ui_commands=actions)))
         i=cmd.index('--ui-control')
         cmd[i:i+2]=['--ui-replay',replay]
@@ -125,16 +138,22 @@ def run():
             media=MEDIA
         cmd[1]=media
         cmd+=['--disk',bare,'--empty-app-diagnostic']
-    if int(sys.argv[1]) in (8,9):
+    if positive:
+        cmd[cmd.index('--seconds')+1]='14400'
+    if positive or int(sys.argv[1]) in (8,9):
         cmd+=['--volatile-partition','2']
     if int(sys.argv[1])==10:
         observe_rejection(folder)
     with read_share(media),bind(bundle,pin) as check, (read_share(bare) if int(sys.argv[1])>=5 else nullcontext()):
+        if positive:
+            assert json.loads(manifest.read_bytes())['files']==contents
         if int(sys.argv[1])<5 or int(sys.argv[1])==7:
             assert file_hash(media)==DISK
         sys.argv[1:]=list(map(str,cmd))
         check()
-        return bench.main()
+        result=bench.main()
+        check()
+        return result
 
 
 if __name__=='__main__':
