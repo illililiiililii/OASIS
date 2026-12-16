@@ -1,0 +1,60 @@
+[
+  {
+    "decoder": "dsp",
+    "frames": 24,
+    "lcd_distinct": 24,
+    "host_fps": 0.9469570490421747,
+    "host_core_equivalents": 0.9842692153767169,
+    "host_peak_rss": 246300672,
+    "host_first_ack_ms": 2432.171,
+    "host_ack_median_ms": 1034.685,
+    "guest_ack_median_ms": 284.759521484375,
+    "host_dsp_median_ms": 667.0709,
+    "guest_min_free": 114921472,
+    "guest_decode_calls_ms": [
+      25,
+      12
+    ],
+    "guest_ddraw_copy_send_ms": [
+      0,
+      2161
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "retired": 25,
+    "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+    "engine": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+    "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5"
+  },
+  {
+    "decoder": "dsp",
+    "frames": 24,
+    "lcd_distinct": 24,
+    "host_fps": 0.9419620177651571,
+    "host_core_equivalents": 0.947081376557359,
+    "host_peak_rss": 281288704,
+    "host_first_ack_ms": 2345.917,
+    "host_ack_median_ms": 1008.837,
+    "guest_ack_median_ms": 285.5224609375,
+    "host_dsp_median_ms": 660.3957,
+    "guest_min_free": 114941952,
+    "guest_decode_calls_ms": [
+      25,
+      14
+    ],
+    "guest_ddraw_copy_send_ms": [
+      0,
+      2166
+    ],
+    "guest_dropped_suppressed": [
+      0,
+      0
+    ],
+    "retired": 25,
+    "usb": "079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f",
+    "engine": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+    "stream": "9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5"
+  }
+]

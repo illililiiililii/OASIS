@@ -1,4 +1,6 @@
 """Compare current vs committed DISPC on in-memory fixtures; no WinCE/device."""
+if not __debug__:
+    raise RuntimeError('Differential checks require normal Python, not -O')
 import importlib.util, json, random, subprocess, sys, time, types
 from pathlib import Path
 sys.path.insert(0,str(Path('tools').resolve()))

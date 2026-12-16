@@ -1,4 +1,6 @@
 """Low-load differential microbenchmark for DSP MMIO trace cap; no DSP/device."""
+if not __debug__:
+    raise RuntimeError('Differential checks require normal Python, not -O')
 import ast, json, random, subprocess, time, types
 from pathlib import Path
 class Lib:

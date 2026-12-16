@@ -1,4 +1,6 @@
 """Verify contiguous row packing independently; no guest or physical device."""
+if not __debug__:
+    raise RuntimeError('Differential checks require normal Python, not -O')
 import json,time
 n=1600*480
 for kind in (bytes,bytearray,memoryview):

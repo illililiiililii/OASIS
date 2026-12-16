@@ -57,3 +57,36 @@ ARM은 Unicorn의 QEMU 기반 네이티브 DBT이며 `UC_HOOK_CODE`는 특정 �
 `oasis_live_phone.screen`의 800×480 UYVY 평면에서 stride가 1600이면 기존 480개 행 slice와 join은 전체 768000바이트의 연속 복사와 같다. 이 조건만 memoryview를 통한 단일 복사로 바꾸었고 그 외 stride는 원래 경로를 유지한다. [합성 대조](../../../tools/oasis_perf_rowcopy_bench.py)는 bytes/bytearray/memoryview 각 8개 길이에서 바이트 단위 동치를 확인했다. [합성 50회 복사](RAW_LOGS/rowcopy-bench.json)는 45.6–48.4ms → 6.4–16.1ms. 실제 캡처·픽셀 검증 및 USB·FPS는 시험 전이다. 현재 진행 중인 기존 내구 시험과 실행 파일은 바꾸지 않았다.
 
 Astra 제공 단독 시험 계획: 기존 2de7d2c 및 연구 변경에 동일 가상폰 `--count 24 --gop 8`, `oasis23/libc6x.dll`, DSP, LCD/ACK/IRQ/반납 검증을 유지한다. 후진 회귀는 `--count 8 --gop 4 --reverse-at 3`. Astra가 7200초 실폰 내구 시험의 종료와 스마트폰 원복을 통지하고, 프로세스/게스트 및 메모리 상태를 독립 확인한 후에만 실행한다. 본 항목은 아직 실행되지 않았다.
+
+## 2026-12-16 단독 가상폰 A/B 및 후진 회귀
+
+Astra가 실폰 3607.89초 시험 종료 및 스마트폰 원복을 통지한 후 이전 시험 PID 종료와 다른 게스트 부재를 확인했다. 기준 `2de7d2c`는 별도 detached worktree, 변경 `7d58a45`는 본 연구 worktree에서 차례로 실행했다. 둘 다 임시 FAT와 휘발성 eMMC 오버레이, 동일 가상폰, native clock DLL, DSP `oasis23/libc6x.dll`, CE `i30usb.dll` SHA-256 `079ee7645330eb8138f1db1d0f6802bc6a96b170beb175ec2201076b5bc26a9f`를 썼다. 새 기준 worktree는 기존 `aasdk.pb`를 해시 `98e82b9ce0509f1159a411d8d7b9cded58c9cf0fb05ede7b1e75a45cd475c81d` 확인 후 복사했다. 첫 시도는 이 파일이 없어 게스트 생성 전에 실패했으며 재시도만 집계했다.
+
+`--count 24 --gop 8`: 두 조건의 스트림 SHA-256 `9d83c36b3fdefbb7c72db2afb7c5aed21c271b8242cf63e86d7d0d08b620b9f5`, DSP 엔진 SHA-256 `56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a`, 각 H.264와 24개 RGB 해시, 전체 DSP transactions(사이클·QDMA 횟수)가 일치한다. 각 24/24 ACK, 서로 다른 LCD 24장, 누락·억제 0, IRQ26 및 ACK/수신 각 31, 버퍼 반환 25(초기 재시도 포함)이고 자체 `verified`가 true다. [집계](RAW_LOGS/paired24.json), [원본](RAW_LOGS/baseline24/stream.json), [변경본](RAW_LOGS/patched24/stream.json), 각 field-diagnostics.log 참조.
+
+| 지표 | 기준 | 변경 |
+|---|---:|---:|
+| ACK/호스트 초, 첫 ACK 이후 | 0.9470 | 0.9420 |
+| 호스트 ACK 지연 중앙값 / P95 / 최대 | 1034.7 / 1081.0 / 1085.5 ms | 1008.8 / 1122.8 / 1153.7 ms |
+| DSP 동기 호출 중앙값 | 667.1 ms | 660.4 ms |
+| 호스트 CPU초 / 경과초 | 0.984 | 0.947 |
+| 호스트 RSS 샘플 최대 | 234.9 MiB | 268.3 MiB |
+
+각 조건 1회이며 변경 후 전체 처리량은 약 0.53% 낮았다. 중앙값 변화는 전체 성능 향상의 근거가 아니다. 이는 ACK/가상 LCD 검증 처리량이지 물리 패널 표시 FPS가 아니다. 실폰 라이브 전용 `oasis_live_phone.screen` 복사 변경은 이 가상폰 스크립트에서 실행하지 않아 이 시험으로 검증되지 않았다. 불투명 전체화면 scanout fast path의 실제 적중 횟수는 계측하지 않았다.
+
+`--count 8 --gop 4 --reverse-at 3`: [결과](RAW_LOGS/paired-rear.json), [기준](RAW_LOGS/baseline-rear/stream.json), [변경](RAW_LOGS/patched-rear/stream.json). 각 verified, H.264 8장·LCD RGB 8장·DSP transaction 전부 일치, IRQ/ACK/수신 각 15, buffer 반환 9, 재시도 1, reverse 상태 complete. 가상 후방 패턴의 복수 번호, 포커스 반환과 AA 복귀가 각각 확인됐다. 후진 대기 시간 포함 ACK 처리량을 일반 스트리밍과 비교하지 않는다. 실제 차량의 표시권·물리 카메라 시험은 아니다.
+
+시험 종료 후 고부하 시험을 추가하지 말라는 Astra 요청에 따라 조건별 3회 반복, cProfile on/off 오버헤드 및 기존 초기 emulator vs 최신의 동의 버튼/지도/메뉴·LCD 비교는 수행하지 않았다. Gemini가 요청한 CPU 명령, Python callback, DSP, 렌더, MMC, 로그와 타이머의 완전한 시간 비중도 미확인이다. 기준/변경 1회만으로 회귀 부재 또는 통합 안전성을 보장하지 않으며, 별도 단독 반복과 실폰·사용자 경로를 검토해야 한다. 연구 브랜치 변경의 광범위 통합·배포를 권고하지 않는다.
+
+위 비교 재현:
+```powershell
+$env:PYTHONPATH="$PWD/tools;$PWD/src"
+$env:GD13MY_CLOCK_DLL='D:/gd13my-h264-neon/build/gd13my-block-clock.dll'
+$lib='D:/GD13MY-Dev-Interim/Workspace/astra-dsp/tic6x-emu/build/oasis23/libc6x.dll'
+$ce='D:/GD13MY-Dev-Interim/Workspace/accel11-usb-rear/stream23/isolated-field-diagnostic-batch'
+$py='C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe'
+& $py -B tools/oasis_stream_guest.py --lib $lib --ce-build $ce --output <new-empty-dir> --count 24 --gop 8
+& $py -B tools/oasis_stream_guest.py --lib $lib --ce-build $ce --output <new-rear-dir> --count 8 --gop 4 --reverse-at 3
+& $py -B tools/oasis_perf_pair_compare.py <baseline-dir> <changed-dir>
+```
+실폰·USB 기기가 해제되고 다른 WinCE 프로세스가 없는지 먼저 확인하고 한 번에 하나씩 실행한다. 위 조건에서 실제 전화 연결은 사용하지 않았다. D: 종료 시 여유 약 56.9GiB.

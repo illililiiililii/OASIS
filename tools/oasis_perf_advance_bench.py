@@ -1,4 +1,6 @@
 """Differential tests of the actual DSP advance loop, with synthetic core only."""
+if not __debug__:
+    raise RuntimeError('Differential checks require normal Python, not -O')
 import ast, collections, ctypes, json, subprocess, time, types
 from pathlib import Path
 BASE=0x83c00000; SIZE=0x400000
