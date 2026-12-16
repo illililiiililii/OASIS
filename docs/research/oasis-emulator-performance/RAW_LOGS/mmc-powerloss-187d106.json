@@ -1,0 +1,64 @@
+{
+  "revision": "187d106",
+  "source_sha256": "d9cd49194b27345efca14feb2a203d2c436aad2bb8ca3f107e4ba9cd4f072476",
+  "scope": "synthetic volatile overlay and temporary file; no physical MMC",
+  "after_one_sector": {
+    "status": 16,
+    "irq": true,
+    "overlay_lbas": [],
+    "position": 512,
+    "pending_lba": 1,
+    "outcomes": {
+      "started": 1
+    }
+  },
+  "after_two_sectors": {
+    "status": 2,
+    "irq": true,
+    "overlay_lbas": [
+      1,
+      2
+    ],
+    "position": 1024,
+    "pending_lba": null,
+    "outcomes": {
+      "started": 1,
+      "completed": 1
+    }
+  },
+  "new_instance_overlay": [],
+  "backing_unchanged": true,
+  "cmd12_after_one_sector": {
+    "status": 16,
+    "irq": true,
+    "overlay_lbas": [],
+    "position": 0,
+    "pending_lba": null,
+    "outcomes": {
+      "started": 1
+    }
+  },
+  "injected_error": "injected overlay failure",
+  "injected_error_state": {
+    "status": 16,
+    "irq": true,
+    "overlay_lbas": [
+      1
+    ],
+    "position": 1024,
+    "pending_lba": 1,
+    "outcomes": {
+      "started": 1
+    }
+  },
+  "backing_read_faults": {
+    "short": {
+      "status": 1081345,
+      "error": null
+    },
+    "exception": {
+      "status": 0,
+      "error": "injected backing read failure"
+    }
+  }
+}
