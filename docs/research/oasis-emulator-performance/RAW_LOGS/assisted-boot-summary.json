@@ -1,0 +1,530 @@
+{
+  "runs": [
+    {
+      "name": "initial-assist-1",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.30626320000737906,
+            "cpu_s": 0.28125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 35.572207399993204,
+            "cpu_s": 34.515625,
+            "ticks": 5602459
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 36.75136819999898,
+            "cpu_s": 35.65625,
+            "ticks": 5692906,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 598,
+                "frames": 32,
+                "capture_seconds": 1.8628065007796977
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 36.96952549999696,
+        "cpu_s": 35.875,
+        "rss_bytes": 178184192,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 598,
+          "frames": 32,
+          "capture_seconds": 1.8628065007796977
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 7922,
+      "idle_wakes": 0,
+      "first_lcd_frame": 17.645
+    },
+    {
+      "name": "current-assist-1",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.32674250000854954,
+            "cpu_s": 0.328125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 35.79814590001479,
+            "cpu_s": 34.96875,
+            "ticks": 5639695
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 36.891529500018805,
+            "cpu_s": 36.015625,
+            "ticks": 5729094,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 604,
+                "frames": 36,
+                "capture_seconds": 1.9261793999467045
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 37.10945129999891,
+        "cpu_s": 36.203125,
+        "rss_bytes": 192978944,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 604,
+          "frames": 36,
+          "capture_seconds": 1.9261793999467045
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 7955,
+      "idle_wakes": 0,
+      "first_lcd_frame": 17.762
+    },
+    {
+      "name": "initial-assist-2",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.2882728000113275,
+            "cpu_s": 0.28125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 34.848534700024175,
+            "cpu_s": 33.90625,
+            "ticks": 5595896
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 36.92664200000581,
+            "cpu_s": 35.875,
+            "ticks": 5688703,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 618,
+                "frames": 36,
+                "capture_seconds": 2.0095870998920873
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 37.25579250001465,
+        "cpu_s": 36.171875,
+        "rss_bytes": 177029120,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 618,
+          "frames": 36,
+          "capture_seconds": 2.0095870998920873
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 7911,
+      "idle_wakes": 0,
+      "first_lcd_frame": 17.26
+    },
+    {
+      "name": "current-assist-2",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.3538158999872394,
+            "cpu_s": 0.328125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 49.20132989998092,
+            "cpu_s": 47.46875,
+            "ticks": 5686895
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 50.31349429997499,
+            "cpu_s": 48.53125,
+            "ticks": 5772362,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 866,
+                "frames": 30,
+                "capture_seconds": 3.77366219976102
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 50.60453909999342,
+        "cpu_s": 48.765625,
+        "rss_bytes": 124768256,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 866,
+          "frames": 30,
+          "capture_seconds": 3.77366219976102
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 8165,
+      "idle_wakes": 0,
+      "first_lcd_frame": 21.063
+    },
+    {
+      "name": "initial-assist-3",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.40243220000411384,
+            "cpu_s": 0.375,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 38.60634540001047,
+            "cpu_s": 37.359375,
+            "ticks": 5629973
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 39.72252000001026,
+            "cpu_s": 38.40625,
+            "ticks": 5714652,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 621,
+                "frames": 38,
+                "capture_seconds": 2.049110400432255
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 39.938816400012,
+        "cpu_s": 38.59375,
+        "rss_bytes": 179236864,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 621,
+          "frames": 38,
+          "capture_seconds": 2.049110400432255
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 7993,
+      "idle_wakes": 0,
+      "first_lcd_frame": 20.06
+    },
+    {
+      "name": "current-assist-3",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.3245510999986436,
+            "cpu_s": 0.296875,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 37.86867230001371,
+            "cpu_s": 36.953125,
+            "ticks": 5655167
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 39.14292799998657,
+            "cpu_s": 38.171875,
+            "ticks": 5744566,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 633,
+                "frames": 31,
+                "capture_seconds": 2.038352399802534
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 39.41872690001037,
+        "cpu_s": 38.421875,
+        "rss_bytes": 180387840,
+        "profile_enabled": false,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 633,
+          "frames": 31,
+          "capture_seconds": 2.038352399802534
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 8001,
+      "idle_wakes": 0,
+      "first_lcd_frame": 18.957
+    },
+    {
+      "name": "current-assist-profile",
+      "probe": {
+        "events": [
+          {
+            "event": "guest-initialized",
+            "wall_s": 0.31480680001550354,
+            "cpu_s": 0.3125,
+            "native_clock": true
+          },
+          {
+            "event": "consent-log",
+            "wall_s": 60.627315999998245,
+            "cpu_s": 59.203125,
+            "ticks": 5636810
+          },
+          {
+            "event": "consent-pixels",
+            "wall_s": 63.33915939999861,
+            "cpu_s": 61.84375,
+            "ticks": 5755046,
+            "serial_marker": true,
+            "lcd_stats": {
+              "boot": {
+                "polls": 1108,
+                "frames": 43,
+                "capture_seconds": 3.682419399963692
+              },
+              "ready": {
+                "polls": 0,
+                "frames": 0,
+                "capture_seconds": 0.0
+              }
+            }
+          }
+        ],
+        "wall_s": 63.68627850001212,
+        "cpu_s": 62.1875,
+        "rss_bytes": 166461440,
+        "profile_enabled": true,
+        "input": {
+          "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+          "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+          "disk_size": 4094689280,
+          "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+          "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img"
+        },
+        "conditions": {
+          "clock_units_per_s": 4500000,
+          "display_mode": 2,
+          "auto_calibrate": true,
+          "assist_start": true,
+          "micom_start_input_after_av_registration": true,
+          "usb": false,
+          "saved_state": false,
+          "screen_poll": "viewer default",
+          "no_tk_window": true
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 1108,
+          "frames": 43,
+          "capture_seconds": 3.682419399963692
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      },
+      "timer_irqs": 8048,
+      "idle_wakes": 0,
+      "first_lcd_frame": 25.309
+    }
+  ],
+  "median_wall_s": 39.41872690001037
+}

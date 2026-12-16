@@ -1,0 +1,807 @@
+{
+  "total_calls": 44469331,
+  "self": [
+    {
+      "file": "unicorn.py",
+      "line": 748,
+      "function": "emu_start",
+      "calls": 2,
+      "self_s": 20.566134,
+      "cumulative_s": 63.0387094
+    },
+    {
+      "file": "unicorn.py",
+      "line": 786,
+      "function": "_do_reg_read",
+      "calls": 991605,
+      "self_s": 2.7978751,
+      "cumulative_s": 2.7978751
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 273,
+      "function": "service_block",
+      "calls": 803665,
+      "self_s": 2.3377676000000003,
+      "cumulative_s": 31.565554900000002
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 382,
+      "function": "scanout_pixel",
+      "calls": 2278604,
+      "self_s": 2.0409881000000003,
+      "cumulative_s": 2.66357
+    },
+    {
+      "file": "unicorn.py",
+      "line": 360,
+      "function": "wrapper",
+      "calls": 1261197,
+      "self_s": 1.807649,
+      "cumulative_s": 42.4725605
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 240,
+      "function": "capture_rgb",
+      "calls": 1108,
+      "self_s": 1.6822209000000001,
+      "cumulative_s": 3.4732873000000004
+    },
+    {
+      "file": "unicorn.py",
+      "line": 436,
+      "function": "_reg_read",
+      "calls": 991605,
+      "self_s": 1.6103857000000001,
+      "cumulative_s": 5.6497973
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 923,
+      "function": "pending",
+      "calls": 756435,
+      "self_s": 1.5837553000000002,
+      "cumulative_s": 7.7908448
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 295,
+      "function": "poll_irq",
+      "calls": 803665,
+      "self_s": 1.5341337000000002,
+      "cumulative_s": 17.4542059
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 402,
+      "function": "calibration_contact",
+      "calls": 223,
+      "self_s": 1.5114163,
+      "cumulative_s": 6.0659283
+    },
+    {
+      "file": "arm.py",
+      "line": 47,
+      "function": "_select_reg_class",
+      "calls": 1116637,
+      "self_s": 1.3143785000000001,
+      "cumulative_s": 2.7369920000000003
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'unpack_from' of '_struct.Struct' objects>",
+      "calls": 4913935,
+      "self_s": 1.2982605,
+      "cumulative_s": 1.2982605
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 245,
+      "function": "clock_units",
+      "calls": 3222899,
+      "self_s": 1.2464694,
+      "cumulative_s": 1.2464694
+    },
+    {
+      "file": "unicorn.py",
+      "line": 507,
+      "function": "reg_read",
+      "calls": 991605,
+      "self_s": 1.1446316,
+      "cumulative_s": 9.2428484
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 862,
+      "function": "irq_pending",
+      "calls": 756435,
+      "self_s": 1.1413030000000002,
+      "cumulative_s": 3.3902344
+    },
+    {
+      "file": "unicorn.py",
+      "line": 964,
+      "function": "mem_read",
+      "calls": 35756,
+      "self_s": 1.1023219,
+      "cumulative_s": 1.9122754000000002
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 410,
+      "function": "pixel",
+      "calls": 2277221,
+      "self_s": 1.0707799,
+      "cumulative_s": 3.7285998
+    },
+    {
+      "file": "unicorn.py",
+      "line": 422,
+      "function": "__get_reg_read_arg",
+      "calls": 991605,
+      "self_s": 0.8472845000000001,
+      "cumulative_s": 0.8680511000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'update' of '_hashlib.HASH' objects>",
+      "calls": 2276352,
+      "self_s": 0.8200890000000001,
+      "cumulative_s": 0.8200890000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method from_bytes>",
+      "calls": 2568274,
+      "self_s": 0.7881062000000001,
+      "cumulative_s": 0.7881062000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.next>",
+      "calls": 1116639,
+      "self_s": 0.7840404000000001,
+      "cumulative_s": 1.3636725
+    },
+    {
+      "file": "__init__.py",
+      "line": 47,
+      "function": "create_string_buffer",
+      "calls": 35756,
+      "self_s": 0.7432175000000001,
+      "cumulative_s": 0.7739417000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 830,
+      "function": "counter",
+      "calls": 777958,
+      "self_s": 0.7379717,
+      "cumulative_s": 2.0550819000000002
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 268,
+      "function": "refresh_clock_watch",
+      "calls": 816754,
+      "self_s": 0.682377,
+      "cumulative_s": 0.682377
+    },
+    {
+      "file": "arm.py",
+      "line": 57,
+      "function": "<genexpr>",
+      "calls": 1239556,
+      "self_s": 0.6385745,
+      "cumulative_s": 0.6385745
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 338,
+      "function": "write_mmio",
+      "calls": 251533,
+      "self_s": 0.6352492000000001,
+      "cumulative_s": 3.0205935000000004
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 307,
+      "function": "clock_ticks",
+      "calls": 803008,
+      "self_s": 0.6182588,
+      "cumulative_s": 0.9980978
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 18,
+      "function": "hx",
+      "calls": 774203,
+      "self_s": 0.5795943,
+      "cumulative_s": 0.5795943
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1175,
+      "function": "irq_pending",
+      "calls": 713396,
+      "self_s": 0.5467581,
+      "cumulative_s": 0.8318048
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 674,
+      "function": "irq_pending",
+      "calls": 345956,
+      "self_s": 0.5129729000000001,
+      "cumulative_s": 0.7921802
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 329,
+      "function": "read_mmio",
+      "calls": 191983,
+      "self_s": 0.5065358,
+      "cumulative_s": 1.4347886
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method _ctypes.byref>",
+      "calls": 1116663,
+      "self_s": 0.3691067,
+      "cumulative_s": 0.3691067
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 222,
+      "function": "interrupt",
+      "calls": 13922,
+      "self_s": 0.34648260000000003,
+      "cumulative_s": 4.367581400000001
+    },
+    {
+      "file": "unicorn.py",
+      "line": 793,
+      "function": "_do_reg_write",
+      "calls": 125032,
+      "self_s": 0.34060480000000004,
+      "cumulative_s": 0.34060480000000004
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 129,
+      "function": "irq_pending",
+      "calls": 719729,
+      "self_s": 0.30328350000000004,
+      "cumulative_s": 0.5404253
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 21,
+      "function": "read",
+      "calls": 269536,
+      "self_s": 0.2679557,
+      "cumulative_s": 0.373638
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.sum>",
+      "calls": 320,
+      "self_s": 0.24751990000000001,
+      "cumulative_s": 0.24751990000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 24,
+      "function": "write",
+      "calls": 163889,
+      "self_s": 0.24349140000000002,
+      "cumulative_s": 0.3209844
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 579,
+      "function": "poll_devices",
+      "calls": 21952,
+      "self_s": 0.23840750000000002,
+      "cumulative_s": 10.296447
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 121,
+      "function": "interrupt_id",
+      "calls": 720142,
+      "self_s": 0.23733680000000001,
+      "cumulative_s": 0.23733680000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 582,
+      "function": "irq_pending",
+      "calls": 315672,
+      "self_s": 0.2337278,
+      "cumulative_s": 0.35672000000000004
+    },
+    {
+      "file": "arm.py",
+      "line": 62,
+      "function": "cpr_read",
+      "calls": 95073,
+      "self_s": 0.2316908,
+      "cumulative_s": 1.6145373
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 792,
+      "function": "publish_frame",
+      "calls": 1108,
+      "self_s": 0.23081880000000002,
+      "cumulative_s": 9.7748004
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1050,
+      "function": "write_data",
+      "calls": 65664,
+      "self_s": 0.2270194,
+      "cumulative_s": 0.39217490000000005
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.min>",
+      "calls": 829671,
+      "self_s": 0.21175780000000002,
+      "cumulative_s": 0.21175780000000002
+    },
+    {
+      "file": "unicorn.py",
+      "line": 448,
+      "function": "_reg_write",
+      "calls": 125032,
+      "self_s": 0.1798074,
+      "cumulative_s": 0.8579850000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1027,
+      "function": "read",
+      "calls": 146452,
+      "self_s": 0.1713309,
+      "cumulative_s": 0.5549577
+    },
+    {
+      "file": "unicorn.py",
+      "line": 252,
+      "function": "check_maxbits",
+      "calls": 737518,
+      "self_s": 0.1609954,
+      "cumulative_s": 0.1609954
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'append' of 'collections.deque' objects>",
+      "calls": 316430,
+      "self_s": 0.1587392,
+      "cumulative_s": 0.1587392
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'to_bytes' of 'int' objects>",
+      "calls": 229597,
+      "self_s": 0.1554295,
+      "cumulative_s": 0.1554295
+    }
+  ],
+  "cumulative": [
+    {
+      "file": "view_gd13my.py",
+      "line": 848,
+      "function": "boot",
+      "calls": 1,
+      "self_s": 0.0009454000000000001,
+      "cumulative_s": 63.676149200000005
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 711,
+      "function": "run_window",
+      "calls": 1,
+      "self_s": 1.9200000000000003e-05,
+      "cumulative_s": 63.334929100000004
+    },
+    {
+      "file": "oasis_perf_boot.py",
+      "line": 49,
+      "function": "run",
+      "calls": 1,
+      "self_s": 4.85e-05,
+      "cumulative_s": 63.33180900000001
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 433,
+      "function": "run",
+      "calls": 1,
+      "self_s": 0.0009629,
+      "cumulative_s": 63.3317593
+    },
+    {
+      "file": "unicorn.py",
+      "line": 748,
+      "function": "emu_start",
+      "calls": 2,
+      "self_s": 20.566134,
+      "cumulative_s": 63.0387094
+    },
+    {
+      "file": "unicorn.py",
+      "line": 360,
+      "function": "wrapper",
+      "calls": 1261197,
+      "self_s": 1.807649,
+      "cumulative_s": 42.4725605
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 273,
+      "function": "service_block",
+      "calls": 803665,
+      "self_s": 2.3377676000000003,
+      "cumulative_s": 31.565554900000002
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 295,
+      "function": "poll_irq",
+      "calls": 803665,
+      "self_s": 1.5341337000000002,
+      "cumulative_s": 17.4542059
+    },
+    {
+      "file": "oasis_perf_boot.py",
+      "line": 44,
+      "function": "poll_devices",
+      "calls": 21952,
+      "self_s": 0.059643,
+      "cumulative_s": 10.35609
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 579,
+      "function": "poll_devices",
+      "calls": 21952,
+      "self_s": 0.23840750000000002,
+      "cumulative_s": 10.296447
+    },
+    {
+      "file": "oasis_perf_boot.py",
+      "line": 54,
+      "function": "publish_frame",
+      "calls": 1108,
+      "self_s": 0.022332300000000003,
+      "cumulative_s": 9.827930100000001
+    },
+    {
+      "file": "view_gd13my.py",
+      "line": 792,
+      "function": "publish_frame",
+      "calls": 1108,
+      "self_s": 0.23081880000000002,
+      "cumulative_s": 9.7748004
+    },
+    {
+      "file": "unicorn.py",
+      "line": 507,
+      "function": "reg_read",
+      "calls": 991605,
+      "self_s": 1.1446316,
+      "cumulative_s": 9.2428484
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 923,
+      "function": "pending",
+      "calls": 756435,
+      "self_s": 1.5837553000000002,
+      "cumulative_s": 7.7908448
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 402,
+      "function": "calibration_contact",
+      "calls": 223,
+      "self_s": 1.5114163,
+      "cumulative_s": 6.0659283
+    },
+    {
+      "file": "unicorn.py",
+      "line": 436,
+      "function": "_reg_read",
+      "calls": 991605,
+      "self_s": 1.6103857000000001,
+      "cumulative_s": 5.6497973
+    },
+    {
+      "file": "unicorn.py",
+      "line": 1048,
+      "function": "__hook_intr_cb",
+      "calls": 13922,
+      "self_s": 0.018198600000000002,
+      "cumulative_s": 4.3857800000000005
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 222,
+      "function": "interrupt",
+      "calls": 13922,
+      "self_s": 0.34648260000000003,
+      "cumulative_s": 4.367581400000001
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 410,
+      "function": "pixel",
+      "calls": 2277221,
+      "self_s": 1.0707799,
+      "cumulative_s": 3.7285998
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 240,
+      "function": "capture_rgb",
+      "calls": 1108,
+      "self_s": 1.6822209000000001,
+      "cumulative_s": 3.4732873000000004
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 862,
+      "function": "irq_pending",
+      "calls": 756435,
+      "self_s": 1.1413030000000002,
+      "cumulative_s": 3.3902344
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 338,
+      "function": "write_mmio",
+      "calls": 251533,
+      "self_s": 0.6352492000000001,
+      "cumulative_s": 3.0205935000000004
+    },
+    {
+      "file": "unicorn.py",
+      "line": 786,
+      "function": "_do_reg_read",
+      "calls": 991605,
+      "self_s": 2.7978751,
+      "cumulative_s": 2.7978751
+    },
+    {
+      "file": "arm.py",
+      "line": 47,
+      "function": "_select_reg_class",
+      "calls": 1116637,
+      "self_s": 1.3143785000000001,
+      "cumulative_s": 2.7369920000000003
+    },
+    {
+      "file": "gd13my_display.py",
+      "line": 382,
+      "function": "scanout_pixel",
+      "calls": 2278604,
+      "self_s": 2.0409881000000003,
+      "cumulative_s": 2.66357
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 830,
+      "function": "counter",
+      "calls": 777958,
+      "self_s": 0.7379717,
+      "cumulative_s": 2.0550819000000002
+    },
+    {
+      "file": "unicorn.py",
+      "line": 964,
+      "function": "mem_read",
+      "calls": 35756,
+      "self_s": 1.1023219,
+      "cumulative_s": 1.9122754000000002
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 22,
+      "function": "cp15",
+      "calls": 95073,
+      "self_s": 0.0540741,
+      "cumulative_s": 1.6686114
+    },
+    {
+      "file": "arm.py",
+      "line": 62,
+      "function": "cpr_read",
+      "calls": 95073,
+      "self_s": 0.2316908,
+      "cumulative_s": 1.6145373
+    },
+    {
+      "file": "gd13my_block_clock.py",
+      "line": 54,
+      "function": "write_cb",
+      "calls": 101649,
+      "self_s": 0.0488885,
+      "cumulative_s": 1.6141163
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 167,
+      "function": "exception_entry",
+      "calls": 24296,
+      "self_s": 0.1309558,
+      "cumulative_s": 1.4878437
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 329,
+      "function": "read_mmio",
+      "calls": 191983,
+      "self_s": 0.5065358,
+      "cumulative_s": 1.4347886
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.next>",
+      "calls": 1116639,
+      "self_s": 0.7840404000000001,
+      "cumulative_s": 1.3636725
+    },
+    {
+      "file": "gd13my_arm.py",
+      "line": 42,
+      "function": "translate",
+      "calls": 18936,
+      "self_s": 0.12803,
+      "cumulative_s": 1.3453063
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'unpack_from' of '_struct.Struct' objects>",
+      "calls": 4913935,
+      "self_s": 1.2982605,
+      "cumulative_s": 1.2982605
+    },
+    {
+      "file": "unicorn.py",
+      "line": 523,
+      "function": "reg_write",
+      "calls": 125032,
+      "self_s": 0.145424,
+      "cumulative_s": 1.2919815000000001
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 245,
+      "function": "clock_units",
+      "calls": 3222899,
+      "self_s": 1.2464694,
+      "cumulative_s": 1.2464694
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1064,
+      "function": "write",
+      "calls": 101649,
+      "self_s": 0.1422583,
+      "cumulative_s": 1.0790513000000002
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 307,
+      "function": "clock_ticks",
+      "calls": 803008,
+      "self_s": 0.6182588,
+      "cumulative_s": 0.9980978
+    },
+    {
+      "file": "unicorn.py",
+      "line": 923,
+      "function": "__mmio_map_write_cb",
+      "calls": 120325,
+      "self_s": 0.0630689,
+      "cumulative_s": 0.9706910000000001
+    },
+    {
+      "file": "gd13my_block_clock.py",
+      "line": 50,
+      "function": "read_cb",
+      "calls": 90617,
+      "self_s": 0.0487297,
+      "cumulative_s": 0.9126546000000001
+    },
+    {
+      "file": "unicorn.py",
+      "line": 422,
+      "function": "__get_reg_read_arg",
+      "calls": 991605,
+      "self_s": 0.8472845000000001,
+      "cumulative_s": 0.8680511000000001
+    },
+    {
+      "file": "unicorn.py",
+      "line": 448,
+      "function": "_reg_write",
+      "calls": 125032,
+      "self_s": 0.1798074,
+      "cumulative_s": 0.8579850000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 1175,
+      "function": "irq_pending",
+      "calls": 713396,
+      "self_s": 0.5467581,
+      "cumulative_s": 0.8318048
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'update' of '_hashlib.HASH' objects>",
+      "calls": 2276352,
+      "self_s": 0.8200890000000001,
+      "cumulative_s": 0.8200890000000001
+    },
+    {
+      "file": "gd13my_mmio.py",
+      "line": 674,
+      "function": "irq_pending",
+      "calls": 345956,
+      "self_s": 0.5129729000000001,
+      "cumulative_s": 0.7921802
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method from_bytes>",
+      "calls": 2568274,
+      "self_s": 0.7881062000000001,
+      "cumulative_s": 0.7881062000000001
+    },
+    {
+      "file": "__init__.py",
+      "line": 47,
+      "function": "create_string_buffer",
+      "calls": 35756,
+      "self_s": 0.7432175000000001,
+      "cumulative_s": 0.7739417000000001
+    },
+    {
+      "file": "emulate_gd13my.py",
+      "line": 268,
+      "function": "refresh_clock_watch",
+      "calls": 816754,
+      "self_s": 0.682377,
+      "cumulative_s": 0.682377
+    },
+    {
+      "file": "arm.py",
+      "line": 57,
+      "function": "<genexpr>",
+      "calls": 1239556,
+      "self_s": 0.6385745,
+      "cumulative_s": 0.6385745
+    }
+  ]
+}

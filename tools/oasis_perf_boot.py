@@ -1,7 +1,7 @@
 """Disposable stock WinCE boot probe; imports emulator from --repo, no USB.
 
 Samples the existing LCD scanout at the viewer's normal publish cadence. It
-stops only after the stock enabled warning signature or the watchdog. No
+stops at the stock enabled warning signature, blocked guest, or watchdog. No
 firmware, input images, kernel or calibration files are changed.
 """
 import argparse,cProfile,json,os,sys,time,hashlib
@@ -9,8 +9,8 @@ from pathlib import Path
 from queue import SimpleQueue
 from threading import Event
 import psutil
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);a=p.parse_args()
-if a.out.exists():p.error('output prefix already exists')
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');a=p.parse_args()
+if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
 sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
 import view_gd13my as v
@@ -43,7 +43,7 @@ class Probe(v.WindowedRun):
   events.append(dict(event='guest-initialized',wall_s=self.probe_start-wall,cpu_s=self.probe_cpu-cpu,native_clock=self._native_clock is not None))
  def poll_devices(self,engine):
   super().poll_devices(engine)
-  if not self.start_sent and all(m in self.uart.output for m in (b'Complete register process -- PATH_Av',b'Calib file write BuffLen')):
+  if not a.diagnostic_assist and not self.start_sent and all(m in self.uart.output for m in (b'Complete register process -- PATH_Av',b'Calib file write BuffLen')):
    self.start_sent=True;self.micom.reply(v.NAVIGATION_START_PACKET)
    events.append(dict(event='virtual-micom-navigation-input',wall_s=time.monotonic()-wall,cpu_s=time.process_time()-cpu,ticks=self.clock_ticks()))
  def run(self,*args,**kwargs):
@@ -62,11 +62,11 @@ v.WindowedRun=Probe
 profile=cProfile.Profile() if a.profile else None
 if profile:profile.enable()
 try:
- v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,None,False,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000)
+ v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,None,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000)
 finally:
  if profile:
   profile.disable();profile.dump_stats(str(a.out)+'.pstats')
-result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':process.memory_info().rss,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK)},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':False,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
+result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':process.memory_info().rss,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK)},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True}}
 Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
 if not any(x['event']=='consent-pixels' for x in events):sys.exit(2)
 
