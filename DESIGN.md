@@ -1,5 +1,11 @@
 # OASIS · GD13MY 디자인 기준
 
+## 2026-12-17 · OASIS 27 · 실기 HOLD
+
+사용자 화면 및 설정을 유지한다. 27D는 순정 GCF를 읽기 전용으로 참조하고 데이터를 조립한 뒤 검증한다. 오류가 난 부분 출력은 폐기한다. OASIS_HIDE28은 숨김 실패 이후 재개방 차단 실험이고 DSS 완료를 보증하지 않는다. OASIS_SINGLE_ATTACH27은 동시 USB 진입만 보호한다. 두 옵션 모두 배포 기본값에 포함하지 않는다.
+
+[안전 감사](docs/testing/OASIS_27_GATE.md) · [기술 근거](docs/research/gd13my-hardware-acceleration/oasis27.md)
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](docs/research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](docs/research/gd13my-hardware-acceleration/lcd9.md) · [재설치](docs/research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](docs/research/gd13my-hardware-acceleration/binding9.md) · [CE](docs/research/gd13my-hardware-acceleration/runtime9.md)

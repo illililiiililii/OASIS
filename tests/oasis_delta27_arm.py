@@ -9,10 +9,16 @@ from oasis_pages26_arm import compile_probe
 from oasis27_delta import build, inspect, ENTRY, FINAL
 
 
-def run(consumer=None):
+def run(consumer=None, *, handles=False):
     stock,target,dll,table,data=parts=build()
     result=inspect(parts)
-    cpu,pc=compile_probe('#include "oasis_delta27.h"\nint probe(Reader27 *r,Word a,Word b,Byte *d){return read27(r,a,b,d);}')
+    if handles:
+        code="""#include "oasis_delta_handle27.h"
+        int probe(File27 *f, Request27 *q,Cas27 c){return file27(f,q,c);}"""
+    else:
+        code="""#include "oasis_delta27.h"
+        int probe(Reader27 *r,Word a,Word b,Byte *d){return read27(r,a,b,d);}"""
+    cpu,pc=compile_probe(code)
     image=pefile.PE(data=dll)
     base=image.OPTIONAL_HEADER.ImageBase
     cpu.mem_map(base,image.OPTIONAL_HEADER.SizeOfImage)
@@ -74,6 +80,8 @@ def run(consumer=None):
         u.reg_write(UC_ARM_REG_R0,ret)
         u.reg_write(UC_ARM_REG_PC,u.reg_read(UC_ARM_REG_LR))
     cpu.hook_add(UC_HOOK_CODE,call,begin=stub,end=stub+0x4000)
+    if handles:
+        return consumer(cpu,pc,ctx,out,target,faults,activity)
     def read(start,n,ok=True):
         cpu.mem_write(out-4,b'edge')
         cpu.mem_write(out+min(n,65536),b'tail')

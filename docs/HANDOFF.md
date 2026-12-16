@@ -4,6 +4,8 @@
 
 PC26 뷰어가 정상 기준이다. 27C 적용 err 112 불합격, 순정 반환 두 경로 119개·USB 없는 콜드 일치. 복원 중 8번째 쓰기에서 재중단 후 OEM 완료에도 미소유 69809로 실패했다. 27D는 차등 리소스 ARM 판독기 실험이며 패키지가 아니다. tools/oasis27_results.py 및 tests/oasis_fat27_arm.py로 자료 재대조 가능. Workspace/oasis27c 및 oasis26/cycle/side27-* 보존. 실기 HOLD, RC6 보류.
 
+[안전 감사](testing/OASIS_27_GATE.md) 43/100. 8ca3738 DSP 진단만, 8c3f6c1 동시 콜백 격리, 9bc78b0 숨김 실패 격리. 실폰 재열거·장치 DMA 완료로 집계하지 않는다. 27D 단일 슬롯 ARM 27조건 통과. 다음 순서는 실제 지도 로더 동시 핸들·닫기 관측, 최초 쓰기 전 보호 상태를 입증할 독립 진입 조건 확인이다.
+
 ## OASIS 26 · 2026-12-16 · [총괄 통합 및 재현](research/gd13my-hardware-acceleration/oasis26.md)
 
 488796c, 93a3bfb, 92af8f1, 089d22a, 82c2354. Workspace/oasis26/PC-ONLY-HOLD와 cycle 보존. 후보와 복원 메뉴 기준을 분리했다. 설치본의 첫 관찰은 시간 초과 뒤 전체 PNG 해시 확인, 복원 뒤에는 자동 인식. tools/oasis26_results.py로 저장된 자료를 재검사한다. OEM 재실행은 새 실험 폴더가 필요하다. 기존 저널을 재설치 성공으로 재사용하지 않는다.

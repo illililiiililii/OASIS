@@ -1,5 +1,11 @@
 # OASIS · GD13MY 에이전트 인계
 
+## 2026-12-17 · OASIS 27 · 실기 HOLD
+
+실행 전 HANDOFF와 가상 이미지 핀을 확인한다. PC26은 비교용이다. 27C는 설치 불합격, 27D는 격리 판독기다. Workspace/oasis26/cycle과 oasis27c 보존. tests/oasis_fat27_arm.py와 tools/oasis27_results.py로 재검토한다. 기존 출력 경로에 설치를 재실행하지 않는다.
+
+[안전 감사](docs/testing/OASIS_27_GATE.md) · [기술 근거](docs/research/gd13my-hardware-acceleration/oasis27.md)
+
 ## 2026-12-14 · Astra 9 · fe25087 + Terra 9a2fe59 검토 · 실기 HOLD
 
 [최신 점검표](docs/research/gd13my-hardware-acceleration/checklist.md) · [Terra 재현](docs/research/gd13my-hardware-acceleration/lcd9.md) · [재설치](docs/research/gd13my-hardware-acceleration/fat9.md) · [스냅샷](docs/research/gd13my-hardware-acceleration/binding9.md) · [CE](docs/research/gd13my-hardware-acceleration/runtime9.md)
