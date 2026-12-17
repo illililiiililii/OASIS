@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC USB 브리지의 가상 포트 분리 실패 시 읽기 작업자를 정리한 뒤 데이터 링크와 별도 제어 핸들을 닫는다. 일반 종료·인계 실패 대조를 포함한 관련 시험 64건 통과. [PC USB 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 WinCE 초기 AOA·AAP 전송은 완료 또는 핸들 정리 중 정지 이벤트가 설정되면 성공으로 전달하지 않는다. ARM에서 세 전송 방향·종류와 두 취소 시점을 교차 검증했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
 
 WinCE USB 장치 경로에서 파이프 개방 중 기존 리스너의 취소를 관측하면 Attach를 수락하지 않고 이미 확보한 파이프만 닫는다. ARM 취소·실패 후 재진입 대조와 관련 회귀 23건을 확인했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
