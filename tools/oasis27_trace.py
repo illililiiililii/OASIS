@@ -32,11 +32,19 @@ def capture(stream, *, checkpoint=None):
         # The virtual controller publishes every sector on the last FIFO write.
         # Inspect that final span too, before invoking the controller.
         payload[card.position:end] = data
-        guard.prepare(card, lba, payload)
+        # Bind the admission and optional checkpoint to the same immutable
+        # bytes the controller will publish. A checkpoint callback may fail
+        # or mutate its caller's state; never publish an unconfirmed request.
+        prepared = bytes(payload)
+        position = card.position
+        guard.prepare(card, lba, prepared)
         if checkpoint is not None:
             # Optional offline experiment. Never grant write authority here.
             from oasis29_interlock import START
-            checkpoint.confirm(lba - START, bytes(payload))
+            checkpoint.confirm(lba - START, prepared)
+        if (card.write_lba != lba or card.position != position or
+                card.write_payload is not payload or payload != prepared):
+            raise ValueError('MMC request changed after pre-publication checks')
         original(card, data)
         if card.write_lba is not None:
             raise ValueError('Missing completion')
