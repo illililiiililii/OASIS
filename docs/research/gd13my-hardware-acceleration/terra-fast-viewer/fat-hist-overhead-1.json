@@ -1,0 +1,74 @@
+{
+  "scope": "synthetic Unicorn ARM loop; not WinCE or full observer overhead",
+  "instructions_per_run": 1000000,
+  "runs": [
+    {
+      "mode": "original",
+      "elapsed_s": 0.005585899983998388,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "disabled",
+      "elapsed_s": 0.005552199960220605,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "enabled",
+      "elapsed_s": 0.006201499956659973,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "enabled",
+      "elapsed_s": 0.005895500013139099,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "disabled",
+      "elapsed_s": 0.010590700025204569,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "original",
+      "elapsed_s": 0.005345800018403679,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "disabled",
+      "elapsed_s": 0.006493100023362786,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "original",
+      "elapsed_s": 0.005380099988542497,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    },
+    {
+      "mode": "enabled",
+      "elapsed_s": 0.006075499986764044,
+      "r0": 500000,
+      "units": 1000002,
+      "service_calls": 977
+    }
+  ],
+  "median_s": {
+    "original": 0.005380099988542497,
+    "disabled": 0.006493100023362786,
+    "enabled": 0.006075499986764044
+  }
+}

@@ -277,3 +277,9 @@ extent 안에서 **가상 MMC 전체**의 backing 파일 `seek`와 `read`는 각
 [최종 PNG](terra-fast-viewer/fat-phase-1.png)는 지도이며 메뉴 화면이라고 판정하지 않는다. USB 없음, R4 시작 보조, RTC, software GL 및 phase hook을 사용했다. 원본 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/fat-phase-1.{json,serial.log,probe.json}`에 있다. 재계산: `python -B tools/oasis_fat_phase_summary.py <probe.json> --out <new-summary.json>`; 원본과 대조할 때 프로파일러 간접 비용을 별도로 고려한다.
 
 IRQ 경계에서 기존 `pending()`의 전체 원본 소스 호출 순서와 마스킹된 타이머 샘플을 보존하면서 첫 결과만 돌려주는 [격리 후보](../../../tools/oasis_irq_first_research.py)를 작성했다. IRQ 0, 여러 소스, 마스킹된 소스, cache 무효화 시 원본 초기화 동작의 [대조](../../../tests/test_oasis_irq_first_research.py)를 수행했다. 6개 합성 소스의 10만 회를 교차 3회 비교한 [원본](terra-fast-viewer/irq-first-micro-1.json)은 wall 중앙값 43.20ms→37.42ms다. 소스 상태, 호스트 부하와 Python 경계 비용에 민감한 합성 결과이며 실행 중 뷰어가 있었다. 실제 guest 3+3 성능과 이벤트·타이머 전체 동치가 확인되지 않아 일반 IRQ 경로에는 적용하지 않았다. 매우 작은 합성 차이로 전체 부팅 향상을 주장하지 않는다. 재현: `python -B tools/oasis_irq_first_bench.py --out <new-output.json>`.
+
+### FAT 순회 ARM 블록 집계 준비
+
+기존 native block clock을 호출하는 별도 [연구 DLL](../../../tools/oasis_fat_block_histogram.c)은 대상 FSD read의 핀된 extent 진입 뒤부터 반환 직전까지 4바이트 정렬된 `0xc02c1000..0xc02d5000` 가상 PC별 Unicorn block callback 횟수를 고정 크기 배열에 집계한다. 다른 주소·정렬은 별도 계수한다. 이는 기본 블록 hook 횟수이며 실제 실행 명령어 수·CPU 시간·모든 프로세스의 물리 코드 동일성을 직접 증명하지 않는다. entry의 block hook은 코드 hook보다 앞서 누락될 수 있고 exit를 포함한 block hook은 종료 코드 hook보다 앞선다. 게스트 명령, 인터럽트와 메모리는 변경하지 않는다. 범위 진입·반환은 코드 opcode와 owner·객체·대상 FSD read 범위를 확인하고 중첩 또는 두 번째 대상이 발견되면 관측을 중단한다.
+
+[합성 Unicorn 대조](../../../tests/test_oasis_fat_block_histogram.py)에서 계측 on/off의 레지스터·clock unit·서비스 순서가 일치했고, 지정 범위 밖의 PC 및 대상 외·중복 진입도 시험했다. [3회씩의 합성 루프](terra-fast-viewer/fat-hist-overhead-1.json)는 기존 DLL/연구 DLL off/on 중앙값 각각 5.38/6.49/6.08ms였다. 각 100만 명령 루프에서 레지스터와 서비스 횟수는 같지만, 실행 중인 다른 호스트 부하와 작은 시간 구간의 편차가 있으며 실제 부팅 계측 비용은 별도 측정해야 한다. 이 준비 단계에서는 guest 결과가 없으며 일반 에뮬레이터에 적용하지 않았다.
