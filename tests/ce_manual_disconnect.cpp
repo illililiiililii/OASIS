@@ -7,6 +7,7 @@ static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
 static bool cancel_wait_failed, driver_available;
 static unsigned project_calls;
+static Projection *retire_at_budget_commit;
 #ifdef OASIS_GRACE19
 static unsigned exits;
 #endif
@@ -21,6 +22,11 @@ int32_t InterlockedExchange(volatile int32_t *p, int32_t v)
 }
 int32_t InterlockedCompareExchange(volatile int32_t *p, int32_t v, int32_t expected)
 {
+    if (retire_at_budget_commit && p == &retire_at_budget_commit->automatic_budget && v != expected) {
+        Projection *retiring = retire_at_budget_commit;
+        retire_at_budget_commit = nullptr;
+        retire_automatic_budget(retiring);
+    }
     return *p == expected ? InterlockedExchange(p, v) : *p;
 }
 int32_t InterlockedIncrement(volatile int32_t *p) { return ++*p; }
@@ -98,6 +104,7 @@ static void start(bool automatic, bool frame)
     state.video = video;
     state.video_stopped = stopped;
     state.automatic = automatic;
+    state.automatic_budget = automatic ? automatic_failures : retired_failure_budget;
     active = frame;
     report_status(&state, I30_USB_MEDIA);
     refresh(popup, &state);
@@ -126,6 +133,7 @@ static int worker_exit_status()
             state.status = I30_USB_WAITING;
             state.cancel = cancel;
             state.automatic = true;
+            state.automatic_budget = 0;
             state.references = 2;
             automatic_failures = 0;
             project_calls = 0;
@@ -135,8 +143,11 @@ static int worker_exit_status()
             run_usb(&state);
             if (state.references != 1 || project_calls != driver ||
                 state.status != (live ? I30_USB_UNAVAILABLE : I30_USB_WAITING) ||
-                state.failure_counted != live || automatic_failures != int(live))
+                state.failure_counted != live || state.automatic_budget != int(live) || automatic_failures)
                 return 30 + 3 * driver + index;
+            retire_automatic_budget(&state);
+            if (automatic_failures != int(live))
+                return 43;
         }
     }
     driver_available = cancel_wait_failed = false;
@@ -149,17 +160,62 @@ static int late_status_on_retiring_projection()
     retiring.automatic = true;
     retiring.cancel = cancel;
     retiring.status = I30_USB_WAITING;
-    cancelled = true;
     active = false;
     automatic_failures = 0;
 
-    /* An already-dispatched report can arrive after the UI signaled cancel. */
-    report_status(&retiring, I30_USB_RECONNECT);
-    if (retiring.status != I30_USB_RECONNECT || automatic_failures)
-        return 36;
+    // The worker reads the old budget just before the UI retires it.
+    retire_at_budget_commit = &retiring;
     report_status(&retiring, I30_USB_VERSION_FAILED);
-    if (retiring.status != I30_USB_VERSION_FAILED || automatic_failures != 1 || !retiring.failure_counted)
+    if (retire_at_budget_commit || retiring.automatic_budget != retired_failure_budget ||
+        automatic_failures || retiring.status != I30_USB_VERSION_FAILED || cancelled)
+        return 36;
+
+    Projection next = {};
+    next.automatic = true;
+    next.automatic_budget = automatic_failures;
+    next.cancel = cancel;
+    report_status(&next, I30_USB_VERSION_FAILED);
+    if (next.automatic_budget != 1 || cancelled)
         return 37;
+    retire_automatic_budget(&next);
+    retiring.picture_ready = 1;
+    report_status(&retiring, I30_USB_MEDIA);
+    if (automatic_failures != 1 || retiring.automatic_budget != retired_failure_budget)
+        return 44;
+
+    // A successful current projection resets the carried count. If it
+    // retires at the reset CAS, the old report must not clear that count.
+    Projection current = {};
+    current.automatic = true;
+    current.automatic_budget = automatic_failures;
+    current.cancel = cancel;
+    current.picture_ready = 1;
+    retire_at_budget_commit = &current;
+    report_status(&current, I30_USB_MEDIA);
+    if (retire_at_budget_commit || automatic_failures != 1)
+        return 45;
+
+    // A live current worker still resets on a picture and is suspended
+    // after the existing two consecutive failed attempts.
+    next.automatic_budget = automatic_failures;
+    next.picture_ready = 1;
+    report_status(&next, I30_USB_MEDIA);
+    if (next.automatic_budget || cancelled)
+        return 46;
+    next.picture_ready = 0;
+    report_status(&next, I30_USB_CONNECTING);
+    report_status(&next, I30_USB_VERSION_FAILED);
+    if (next.automatic_budget != 1 || cancelled)
+        return 47;
+    report_status(&next, I30_USB_CONNECTING);
+    report_status(&next, I30_USB_VERSION_FAILED);
+    if (next.automatic_budget != auto_failure_limit || !cancelled)
+        return 48;
+    next.worker = worker;
+    close_projection(popup, &next);
+    if (!next.closing || next.automatic_budget != retired_failure_budget ||
+        automatic_failures != auto_failure_limit)
+        return 49;
     automatic_failures = 0;
     cancelled = false;
     return 0;

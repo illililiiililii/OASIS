@@ -18,6 +18,7 @@ extern "C" int i30_neon_pack_uyvy(const I30VideoGeometry *, const unsigned char 
 namespace {
 
 constexpr int32_t auto_failure_limit = 2;
+constexpr int32_t retired_failure_budget = -1;
 constexpr uint32_t stopped_video_grace_ms = 8000;
 using WindowProc = int32_t (*)(CE_HANDLE, uint32_t, uint32_t, int32_t);
 struct WindowClass {
@@ -126,7 +127,7 @@ struct Projection {
     bool draining;
 #endif
     uint32_t out_since, video_stopped_since, resume_since;
-    volatile int32_t references, status, picture_ready, manual_stream;
+    volatile int32_t references, status, picture_ready, manual_stream, automatic_budget;
     int32_t displayed, painted;
     bool closing, aare, automatic, out_waiting, video_stop_pending, worker_exited;
     bool resume_picture, resume_waiting;
@@ -158,12 +159,38 @@ int32_t automatic_create = -1;
 __attribute__((section(".data"))) volatile int32_t automatic_failures = 0;
 __attribute__((section(".data"))) bool manual_hold = false;
 
-bool automatic_failed()
+// A worker updates only its own budget. The UI retires it and carries the
+// last committed count forward before another projection can start.
+int32_t update_automatic_budget(volatile int32_t *budget, bool failed)
 {
-    if (InterlockedIncrement(&automatic_failures) < auto_failure_limit)
+    int32_t count = InterlockedCompareExchange(budget, 0, 0);
+    while (count != retired_failure_budget) {
+        int32_t next = 0;
+        if (failed)
+            next = count < auto_failure_limit ? count + 1 : auto_failure_limit;
+        const int32_t previous = InterlockedCompareExchange(budget, next, count);
+        if (previous == count)
+            return next;
+        count = previous;
+    }
+    return retired_failure_budget;
+}
+
+bool automatic_failed(volatile int32_t *budget)
+{
+    if (update_automatic_budget(budget, true) < auto_failure_limit)
         return false;
     OutputDebugStringW(L"i30 Android Auto automatic startup suspended after repeated failures.\r\n");
     return true;
+}
+
+void retire_automatic_budget(Projection *state)
+{
+    if (!state->automatic)
+        return;
+    const int32_t count = InterlockedExchange(&state->automatic_budget, retired_failure_budget);
+    if (count != retired_failure_budget)
+        InterlockedExchange(&automatic_failures, count);
 }
 
 Projection *state_for(CE_HANDLE window)
@@ -346,13 +373,13 @@ void report_status(void *argument, I30UsbProjectionStatus status)
         const bool had_picture = InterlockedCompareExchange(&state->picture_ready, 0, 0) ||
                                  (state->video && WaitForSingleObject(state->video, 0) == CE_WAIT_OBJECT_0);
         if (had_picture)
-            InterlockedExchange(&automatic_failures, 0);
+            update_automatic_budget(&state->automatic_budget, false);
         if (status == I30_USB_CONNECTING || status == I30_USB_AUTHENTICATING)
             state->failure_counted = false;
         if (!had_picture && !state->failure_counted && (status == I30_USB_VERSION_FAILED ||
                 status == I30_USB_AUTH_FAILED || status == I30_USB_MEDIA_FAILED || status == I30_USB_UNAVAILABLE)) {
             state->failure_counted = true;
-            if (automatic_failed())
+            if (automatic_failed(&state->automatic_budget))
                 SetEvent(state->cancel);
         }
     }
@@ -681,6 +708,7 @@ bool place(CE_HANDLE window, CE_HANDLE map)
 void close_projection(CE_HANDLE window, Projection *state)
 {
     state->closing = true;
+    retire_automatic_budget(state);
     reset_touch(state);
     hide(window);
     SetEvent(state->cancel);
@@ -691,6 +719,7 @@ void close_projection(CE_HANDLE window, Projection *state)
 #ifdef OASIS_GRACE19
 static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = false)
 {
+    retire_automatic_budget(state);
     if (!state->closing && state->worker && (expired_stop || video_active(state)) && i30_stock_display_safe()) {
         CE_HANDLE event = CreateEventW(nullptr,1,0,I30_AA_LOCAL_EXIT);
         bool sent = event && GetLastError() == CE_ERROR_ALREADY_EXISTS && SetEvent(event);
@@ -837,11 +866,13 @@ void refresh(CE_HANDLE window, Projection *state)
         return;
     }
     if (!state->worker && !state->worker_exited) {
+        if (state->automatic)
+            state->automatic_budget = InterlockedCompareExchange(&automatic_failures, 0, 0);
         InterlockedIncrement(&state->references);
         state->worker = CreateThread(nullptr, 0, run_usb, state, 0, nullptr);
         if (!state->worker) {
             if (state->automatic)
-                automatic_failed();
+                automatic_failed(&state->automatic_budget);
             release(state);
             close_projection(window, state);
             return;
@@ -957,6 +988,7 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
             return 0;
         }
         if (message == wm_destroy) {
+            retire_automatic_budget(state);
 #ifdef I30_CE_DDRAW_OUTPUT
             yield_ddraw(window, state);
             if (state->ddraw_module)
@@ -1057,6 +1089,7 @@ extern "C" int I30ToggleProjection(CE_HANDLE menu)
     *state = {};
     state->map = map;
     state->automatic = automatic_create == 1;
+    state->automatic_budget = retired_failure_budget;
     state->aare = i30_usb_file_exists(I30_AA_AARE_MODE);
     state->cancel = CreateEventW(nullptr, 1, 0, nullptr);
     state->references = 1;
@@ -1141,7 +1174,7 @@ extern "C" int I30AutoStartProjection(CE_HANDLE menu)
     int started = I30ToggleProjection(menu);
     automatic_create = -1;
     if (!started) {
-        automatic_failed();
+        automatic_failed(&automatic_failures);
         return 0;
     }
     CE_HANDLE window = FindWindowW(I30_NAVIGATION_PROJECTION_CLASS, nullptr);
