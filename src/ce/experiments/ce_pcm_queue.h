@@ -63,14 +63,17 @@ static int i30_pcm_stop(I30PcmQueue *q, unsigned mask)
 /* Return 1 with a complete block and ticket, 0 if no full block is ready,
  * -1 for invalid input or while another ticket is outstanding. The generation
  * never wraps: exhaustion is an error rather than a stale-ticket collision. */
-static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uint64_t *ticket)
+static int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity,
+                                uint64_t *ticket, unsigned partial_mask)
 {
     unsigned selected;
     if (!q || !output || !ticket || capacity < I30_MIX_BLOCK_BYTES || q->active ||
+        (partial_mask & ~2U) || (q->used[0] & 3U) || (q->used[1] & 3U) ||
         q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES)
         return -1;
     selected = (q->used[0] == I30_MIX_BLOCK_BYTES ? 1U : 0U) |
-               (q->used[1] == I30_MIX_BLOCK_BYTES ? 2U : 0U);
+               (q->used[1] == I30_MIX_BLOCK_BYTES ||
+                ((partial_mask & 2U) && q->used[1]) ? 2U : 0U);
     if (!selected)
         return 0;
     if (q->generation == UINT64_MAX)
@@ -78,7 +81,7 @@ static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uin
     for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
         int32_t sum = 0;
         for (unsigned s = 0; s < 2U; ++s) {
-            if (selected & (1U << s)) {
+            if ((selected & (1U << s)) && i < q->used[s]) {
                 uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
                 sum += raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
             }
@@ -93,6 +96,11 @@ static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uin
     q->active = 1;
     *ticket = ++q->generation;
     return 1;
+}
+
+static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uint64_t *ticket)
+{
+    return i30_pcm_prepare_mask(q, output, capacity, ticket, 0);
 }
 
 /* A matching accepted ticket consumes selected whole blocks once. Busy/error

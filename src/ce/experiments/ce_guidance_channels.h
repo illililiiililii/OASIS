@@ -9,6 +9,8 @@ typedef struct {
     uint8_t packet[2][I30_TRIAL_PACKET_MAX];
     size_t length[2], offset[2];
     unsigned pending[2], ack_failed;
+    uint64_t tail_deadline;
+    unsigned tail_armed;
 } I30TrialChannels;
 
 static void i30_trial_channels_init(I30TrialChannels *c)
@@ -16,12 +18,16 @@ static void i30_trial_channels_init(I30TrialChannels *c)
     i30_trial_init(&c->audio);
     c->length[0] = c->length[1] = c->offset[0] = c->offset[1] = 0;
     c->pending[0] = c->pending[1] = c->ack_failed = 0;
+    c->tail_deadline = 0;
+    c->tail_armed = 0;
 }
 
 static int i30_trial_channels_start(I30TrialChannels *c, unsigned stream, uint32_t session)
 {
     if (!c || c->ack_failed || stream > 1U || c->pending[stream]) return -1;
-    return i30_trial_start(&c->audio, stream, session);
+    if (i30_trial_start(&c->audio, stream, session)) return -1;
+    if (stream == I30_MIX_GUIDANCE) { c->tail_armed = 0; c->tail_deadline = 0; }
+    return 0;
 }
 
 static int i30_trial_channels_stop(I30TrialChannels *c, unsigned mask)
@@ -30,6 +36,7 @@ static int i30_trial_channels_stop(I30TrialChannels *c, unsigned mask)
     if (i30_trial_stop(&c->audio, mask)) return -1;
     for (unsigned i = 0; i < 2U; ++i)
         if (mask & (1U << i)) c->pending[i] = c->length[i] = c->offset[i] = 0;
+    if (mask & 2U) { c->tail_armed = 0; c->tail_deadline = 0; }
     return 0;
 }
 
@@ -86,51 +93,51 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
 static int i30_trial_channels_render(I30TrialChannels *c,
                                       unsigned (*write)(void *, const uint8_t *, size_t), void *ctx)
 {
+    int result;
+    unsigned guide_full;
     if (!c || c->ack_failed) return -1;
-    return i30_trial_render(&c->audio, write, ctx);
+    guide_full = c->audio.queue.used[1] == I30_MIX_BLOCK_BYTES;
+    result = i30_trial_render(&c->audio, write, ctx);
+    if (result == 1 && guide_full) { c->tail_armed = 0; c->tail_deadline = 0; }
+    return result;
 }
 
-/* Optional research policy only: a serialized caller supplies a stable
- * monotonic deadline. No timer or scheduling guarantee is implied. A partial
+/* Caller supplies one absolute monotonic deadline for the current session.
+ * Cannot replace an armed deadline during backpressure. */
+static int i30_trial_channels_arm_tail(I30TrialChannels *c, uint32_t session, uint64_t deadline)
+{
+    if (!c || c->ack_failed || c->audio.output_in_progress || c->tail_armed ||
+        !c->audio.streaming[1] || c->audio.session[1] != session) return -1;
+    c->tail_deadline = deadline;
+    c->tail_armed = 1;
+    return 0;
+}
+
+/* Optional research policy only. No timer or scheduling guarantee is implied. A partial
  * guidance block is zero-padded only after that deadline and only when no
  * part of its incoming packet is pending. A partial media block is retained.
  * Busy/error preserves the entire queue; accepted consumes selected streams.
- * The caller must preserve the original deadline until accepted or stopped. */
-static int i30_trial_channels_render_tail(I30TrialChannels *c, uint64_t now, uint64_t deadline,
+ * Deadline is discarded on successful render, guidance STOP or session start. */
+static int i30_trial_channels_render_tail(I30TrialChannels *c, uint64_t now,
                                           unsigned (*write)(void *, const uint8_t *, size_t), void *ctx)
 {
     I30PcmQueue *q;
     uint64_t ticket;
-    unsigned selected, result;
+    unsigned result;
+    int ready;
     if (!c || !write || c->ack_failed || c->audio.output_in_progress || c->audio.output_blocked) return -1;
     q = &c->audio.queue;
     if (q->active || q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES ||
         (q->used[0] & 3U) || (q->used[1] & 3U)) return -1;
-    if (now < deadline || !c->audio.streaming[1] || c->pending[1] ||
+    if (!c->tail_armed || now < c->tail_deadline || !c->audio.streaming[1] || c->pending[1] ||
         !q->used[1] || q->used[1] >= I30_MIX_BLOCK_BYTES) return 0;
-    if (q->generation == UINT64_MAX) return -1;
-    selected = 2U | (q->used[0] == I30_MIX_BLOCK_BYTES ? 1U : 0U);
-    for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
-        int32_t sum = 0;
-        for (unsigned s = 0; s < 2U; ++s) {
-            if ((selected & (1U << s)) && i < q->used[s]) {
-                uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
-                sum += raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
-            }
-        }
-        if (sum > 32767) sum = 32767;
-        if (sum < -32768) sum = -32768;
-        uint16_t value = (uint16_t)sum;
-        c->audio.output[i] = (uint8_t)value;
-        c->audio.output[i + 1U] = (uint8_t)(value >> 8);
-    }
-    q->selected = selected;
-    q->active = 1;
-    ticket = ++q->generation;
+    ready = i30_pcm_prepare_mask(q, c->audio.output, sizeof(c->audio.output), &ticket, 2U);
+    if (ready != 1) return ready;
     c->audio.output_in_progress = 1;
     result = write(ctx, c->audio.output, sizeof(c->audio.output));
     c->audio.output_in_progress = 0;
     if (i30_pcm_finish(q, ticket, result == 0U)) return -1;
+    if (!result) { c->tail_armed = 0; c->tail_deadline = 0; }
     return result == 0U ? 1 : result == 1U ? 0 : -1;
 }
 #endif
