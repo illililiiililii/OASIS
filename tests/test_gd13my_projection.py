@@ -620,7 +620,8 @@ class Gd13myProjectionTests(unittest.TestCase):
         port.device, port.config = Mock(), 1
         port.link.output_endpoint = 0x01
         port.version_input, port.version_packet = bytearray(), VERSION_RESPONSE
-        port.backend.invoke.side_effect = Timeout('USB I/O timed out')
+        port.diag = Mock()
+        port.backend.invoke.side_effect = Timeout('USB I/O timed out', native_error=121, operation='bulk write')
 
         with self.assertRaisesRegex(UsbTransferError, 'USB I/O timed out'):
             port.write(0x01, VERSION_REQUEST)
@@ -631,6 +632,35 @@ class Gd13myProjectionTests(unittest.TestCase):
         self.assertIsNone(port.version_input)
         self.assertIsNone(port.take_projection_link())
         port.link.close.assert_not_called()
+        event = port.diag.call_args
+        self.assertEqual(event.args[0], 'first_bulk_out_failed')
+        self.assertEqual(event.kwargs['native_error'], 121)
+        self.assertEqual(event.kwargs['native_operation'], 'bulk_write')
+
+    def test_version_pipe_setup_failure_does_not_schedule_a_reply_timeout(self):
+        port = PhonePort.__new__(PhonePort)
+        port.device, port.config = Mock(), 1
+        port.link = Mock(output_endpoint=0x01)
+        port.backend, port.controller, port.notify, port.diag = Mock(), Mock(pending_reads={}), Mock(), Mock()
+        port.version_input, port.version_packet = bytearray(), VERSION_RESPONSE
+        port.version_deadline, port.next_poll = 2, 20
+        port.recover_version = Mock()
+        port.backend.invoke.side_effect = TransportError('pipe setup failed', native_error=121,
+                                                         operation='pipe timeout setup')
+
+        with patch('gd13my_usb_pc.monotonic', return_value=3):
+            with self.assertRaisesRegex(UsbTransferError, 'pipe setup failed'):
+                port.write(0x01, VERSION_REQUEST)
+            self.assertFalse(port.poll())
+        self.assertIsNone(port.version_deadline)
+        self.assertIsNone(port.version_input)
+        self.assertIsNone(port.take_projection_link())
+        port.recover_version.assert_not_called()
+        port.link.close.assert_not_called()
+        event = port.diag.call_args
+        self.assertEqual(event.args[0], 'first_bulk_out_failed')
+        self.assertEqual(event.kwargs['native_error'], 121)
+        self.assertEqual(event.kwargs['native_operation'], 'pipe_timeout_setup')
 
     def test_stale_version_retry_is_limited_and_uses_the_same_accessory(self):
         port = PhonePort.__new__(PhonePort)
