@@ -1,0 +1,132 @@
+[
+  {
+    "prefix": "main-snapshot-cached-2",
+    "stop": "guest_stopped",
+    "touch": {
+      "samples": 70,
+      "last_reply": "0xc000a060",
+      "commands": {
+        "0x80000000": 70
+      }
+    },
+    "idle_wakes": 1878,
+    "pc": "0xa4018790",
+    "second_target_arms_black": true,
+    "events": [
+      {
+        "event": "guest-idle-without-consent",
+        "wall_s": 44.80958899995312,
+        "ticks": 11556007,
+        "nav_input": false
+      }
+    ]
+  },
+  {
+    "prefix": "main-idlefix-cached-2",
+    "stop": "guest_idle",
+    "touch": {
+      "samples": 70,
+      "last_reply": "0xc000a060",
+      "commands": {
+        "0x80000000": 70
+      }
+    },
+    "idle_wakes": 148,
+    "pc": "0xa4018790",
+    "second_target_arms_black": true,
+    "events": [
+      {
+        "event": "guest-idle-without-consent",
+        "wall_s": 22.70021869998891,
+        "ticks": 6587559,
+        "nav_input": false
+      }
+    ]
+  },
+  {
+    "prefix": "main-idlefix-cached-1",
+    "stop": "guest_stopped",
+    "touch": {
+      "samples": 223,
+      "last_reply": "0xc01190a4",
+      "commands": {
+        "0x80000000": 223,
+        "0x30000037": 1,
+        "0x30000082": 1
+      }
+    },
+    "idle_wakes": 0,
+    "pc": "0x8403e834",
+    "second_target_arms_black": false,
+    "events": [
+      {
+        "event": "consent-pixels",
+        "wall_s": 18.18315509997774,
+        "cpu_s": 17.328125,
+        "ticks": 5869098,
+        "serial_marker": true,
+        "lcd_stats": {
+          "boot": {
+            "polls": 323,
+            "frames": 29,
+            "capture_seconds": 0.37947369896573946
+          },
+          "ready": {
+            "polls": 0,
+            "frames": 0,
+            "capture_seconds": 0.0
+          }
+        }
+      },
+      {
+        "event": "frame-changed-after-menu-ack",
+        "wall_s": 81.50308629998472,
+        "cpu_s": 78.1875,
+        "ticks": 17375950
+      }
+    ]
+  },
+  {
+    "prefix": "main-idlefix-baseline-1",
+    "stop": "guest_stopped",
+    "touch": {
+      "samples": 223,
+      "last_reply": "0xc01190a4",
+      "commands": {
+        "0x80000000": 223,
+        "0x30000037": 1,
+        "0x30000082": 1
+      }
+    },
+    "idle_wakes": 0,
+    "pc": "0x84022810",
+    "second_target_arms_black": false,
+    "events": [
+      {
+        "event": "consent-pixels",
+        "wall_s": 17.336777799995616,
+        "cpu_s": 16.21875,
+        "ticks": 5743774,
+        "serial_marker": true,
+        "lcd_stats": {
+          "boot": {
+            "polls": 300,
+            "frames": 22,
+            "capture_seconds": 0.5492177995038219
+          },
+          "ready": {
+            "polls": 0,
+            "frames": 0,
+            "capture_seconds": 0.0
+          }
+        }
+      },
+      {
+        "event": "frame-changed-after-menu-ack",
+        "wall_s": 85.57367299997713,
+        "cpu_s": 80.8125,
+        "ticks": 17319843
+      }
+    ]
+  }
+]

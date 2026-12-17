@@ -1,0 +1,64 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.1517399000003934,
+      "cpu_s": 0.15625,
+      "native_clock": true
+    },
+    {
+      "event": "cached-scanout-stats",
+      "wall_s": 22.700211899995338,
+      "ticks": 6587559,
+      "hits": 437,
+      "misses": 7,
+      "changes": 6,
+      "fallbacks": 0,
+      "size_counts": {
+        "1534400": 444
+      }
+    },
+    {
+      "event": "guest-idle-without-consent",
+      "wall_s": 22.70021869998891,
+      "ticks": 6587559,
+      "nav_input": false
+    }
+  ],
+  "wall_s": 300.4375870000222,
+  "cpu_s": 21.8125,
+  "rss_bytes": 450822144,
+  "peak_rss_bytes": 460386304,
+  "process_page_faults": 157423,
+  "host_available_before_bytes": 2403475456,
+  "host_available_min_bytes": 1943580672,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 2080399360,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "cached_scanout_experiment": true,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}

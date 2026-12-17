@@ -16,3 +16,11 @@ Terra 독립 브랜치의 수정된 reader는 진단 보조·RTC·software GL �
 개발 브랜치 `2f88983`의 동일 reader와 display를 Terra 독립 worktree의 `oasis_perf_boot.py`에서 각각 선택하여 교차 순서로 실행했다. 기존 R4 시작 보조, RTC, software GL, 동일 APP/kernel과 USB 없음 조건이다. 이 harness는 실행기의 reader 설치 경로를 사용하지만 `oasis_fast_viewer.py` GUI wrapper 자체는 실행하지 않았다. 시작→메뉴 ACK 뒤 프레임 변경은 기준 86.15 / 84.96 / 84.85초, 후보 81.47 / **동의 화면 전 idle** / 83.73초였다. 후보 2는 host RAM 가드 중단이 아니며 시작 보조 mode 로그도 생성되지 않았다. 이 현상이 reader에 의한 것인지 또는 기존 시작 경로의 비결정성인지는 알 수 없다. 실패를 성공으로 대체하거나 제외하여 세 표본의 성능 향상을 주장하지 않는다.
 
 다섯 성공 회차의 [최종 PNG 10쌍 비교](terra-fast-viewer/pixel-comparison.json)는 시계 영역을 제외하고 일치했다. 실패 회차의 PNG와 [여섯 원본 probe](terra-fast-viewer/)도 보존한다. 후보의 성공 회차는 각각 hit 2,315 / 2,387, miss 40 / 37, fallback 0이다. 실행 중 최저 가용 RAM은 1,811–1,972MiB였으며 page fault는 소프트 fault를 포함한다. 메뉴 ACK 및 화면 변경은 실제 메뉴 진입 증거가 아니다. 비식별 요약만 저장소에 두고 원본 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/main-snapshot-*.serial.log`에 보존한다. 이 결과로 기본 모드 승격이나 실차 안전을 승인하지 않는다.
+
+## 보정 단계 유휴와 시험기 보완
+
+원래 연구 probe는 동의 전 `guest_idle`을 즉시 종료했다. 일반 viewer는 이때 `run_window`에서 입력을 기다릴 수 있으므로 진단 보조·메뉴 시험에서만 기존 유휴 대기와 300초 제한을 유지하는 [probe](../../../tools/oasis_perf_boot.py)를 개발 브랜치에 보존했다. 비보조 유휴 기준은 즉시 종료하는 원래 방식이다. 이 변경은 viewer나 게스트를 변경하지 않는다.
+
+새 probe의 탐색 회차는 후보 1회와 기준 1회가 지도까지 도달했으나 후보 두 번째는 300초 후에도 보정 화면에서 `guest_idle`이었다. [원본 probe와 PNG](terra-fast-viewer/). 실패 화면에는 두 번째 보정 표적 `(160,96)`의 검은 팔 네 곳과 흰 배경이 보이며 touch 장치의 샘플은 70개다. 이전 실패도 같은 70개 및 표적을 보였다. [요약 스크립트](../../../tools/oasis_perf_calibration_evidence.py), [결과](terra-fast-viewer/calibration-evidence.json). 이 샘플 수는 게스트가 보정점을 수락했음을 뜻하지 않는다. 즉, 조기 종료는 시험기의 문제였지만 유휴 대기를 허용해도 이 실패가 재발했으므로 그것만으로 실패 원인을 설명할 수 없다.
+
+`view_gd13my.py`는 화면에서 점을 인식하면 터치 샘플을 큐에 넣으면서 즉시 `calibration_points`에 방문 처리하고, 이후 동일 점을 무시한다. 실제 보정 화면 전환이나 수락 전에 방문 처리될 수 있는 구조다. 다만 실패 회차의 방문 집합이 기록되지 않아 이 구조가 실제 정체 원인인지는 아직 모른다. 이를 확인하도록 새 probe는 이후 회차에서 보정점 큐 등록과 그때의 touch 소비 수를 숫자로 기록한다. 검증 전 시간 기반 재전송이나 중복 터치 폐기는 적용하지 않았다. 동일 실패를 재현하는 추가 게스트 실행은 중단했고, 기존 기록 비교와 선택 계측을 먼저 사용한다.

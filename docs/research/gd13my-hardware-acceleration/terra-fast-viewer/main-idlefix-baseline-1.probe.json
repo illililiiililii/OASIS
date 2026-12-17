@@ -1,0 +1,175 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.14833859994541854,
+      "cpu_s": 0.046875,
+      "native_clock": true
+    },
+    {
+      "event": "consent-log",
+      "wall_s": 16.74341529997764,
+      "cpu_s": 15.671875,
+      "ticks": 5653590
+    },
+    {
+      "event": "consent-pixels",
+      "wall_s": 17.336777799995616,
+      "cpu_s": 16.21875,
+      "ticks": 5743774,
+      "serial_marker": true,
+      "lcd_stats": {
+        "boot": {
+          "polls": 300,
+          "frames": 22,
+          "capture_seconds": 0.5492177995038219
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "event": "consent-touch-queued",
+      "wall_s": 17.336777799995616,
+      "ticks": 5743774
+    },
+    {
+      "event": "consent-spi-down",
+      "wall_s": 17.339532299956772,
+      "cpu_s": 16.21875,
+      "ticks": 5744049,
+      "phase_metrics": null
+    },
+    {
+      "event": "consent-spi-up",
+      "wall_s": 17.39599009999074,
+      "cpu_s": 16.265625,
+      "ticks": 5753487,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-step1-start",
+      "wall_s": 24.869125199969858,
+      "cpu_s": 23.328125,
+      "ticks": 7357456,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-step1-end",
+      "wall_s": 42.30292049999116,
+      "cpu_s": 39.859375,
+      "ticks": 10222972,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-init-map-start",
+      "wall_s": 42.37155909999274,
+      "cpu_s": 39.921875,
+      "ticks": 10232148,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-init-map-section-end",
+      "wall_s": 59.31017509999219,
+      "cpu_s": 55.921875,
+      "ticks": 13197271,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-step2-start",
+      "wall_s": 59.375672699999996,
+      "cpu_s": 55.984375,
+      "ticks": 13205398,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-backup-restore",
+      "wall_s": 69.18572759995004,
+      "cpu_s": 65.234375,
+      "ticks": 15138344,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-create-dsim",
+      "wall_s": 72.35988720000023,
+      "cpu_s": 68.265625,
+      "ticks": 15558599,
+      "phase_metrics": null
+    },
+    {
+      "event": "consent-ack",
+      "wall_s": 78.24841859994922,
+      "cpu_s": 73.8125,
+      "ticks": 16336449,
+      "phase_metrics": null
+    },
+    {
+      "event": "navigation-ready-log",
+      "wall_s": 78.48819229996298,
+      "cpu_s": 74.046875,
+      "ticks": 16366073
+    },
+    {
+      "event": "menu-request-queued",
+      "wall_s": 78.48819229996298,
+      "ticks": 16366073
+    },
+    {
+      "event": "frame-changed-after-navigation-ready",
+      "wall_s": 83.07694369996898,
+      "cpu_s": 78.390625,
+      "ticks": 17019659
+    },
+    {
+      "event": "menu-ack-log",
+      "wall_s": 84.81031489995075,
+      "cpu_s": 80.078125,
+      "ticks": 17219956
+    },
+    {
+      "event": "frame-changed-after-menu-ack",
+      "wall_s": 85.57367299997713,
+      "cpu_s": 80.8125,
+      "ticks": 17319843
+    }
+  ],
+  "wall_s": 85.6608001999557,
+  "cpu_s": 80.90625,
+  "rss_bytes": 470327296,
+  "peak_rss_bytes": 497307648,
+  "process_page_faults": 2123337,
+  "host_available_before_bytes": 2472894464,
+  "host_available_min_bytes": 2016096256,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 2039697408,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "cached_scanout_experiment": false,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}
