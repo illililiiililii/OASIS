@@ -84,8 +84,15 @@ def trial_and_close(guest, link):
         print(json.dumps({'event': 'host_close_after_trial_exception',
                           'host_close': getattr(link.device, 'close_status', None)}), flush=True)
         raise
-    link.close()
-    result['host_close'] = getattr(link.device, 'close_status', None)
+    try:
+        link.close()
+    except (OSError, TransportError) as close_error:
+        result['host_close_error_type'] = type(close_error).__name__
+    status = result['host_close'] = getattr(link.device, 'close_status', None)
+    if 'host_close_error_type' in result or (
+        status is not None and (status.get('winusb_free') is False or status.get('file_close') is False)
+    ):
+        result['host_close_failed'] = True
     return result
 
 
@@ -114,8 +121,10 @@ def run_cycles(backend, files, *, resume, observe_failed_out):
         pattern = ['present'] + ['hide','restore','present']*count
         distinct = [tag for j, tag in enumerate(tags) if not j or tag != tags[j-1]]
         del guest
-        if not (result['authenticated'] and result['retired'] and not result['error']
-                and (not result['worker_created'] or result['worker_exited']) and distinct == pattern):
+        if result.get('host_close_failed') or not (
+            result['authenticated'] and result['retired'] and not result['error']
+            and (not result['worker_created'] or result['worker_exited']) and distinct == pattern
+        ):
             failure = result['usb_failure'] or {}
             if (observe_failed_out and result['error'] == ('out', 'Timeout', ERROR_SEM_TIMEOUT)
                     and failure.get('operation') == 'bulk write'):
