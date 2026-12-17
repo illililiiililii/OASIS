@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `e91652f`까지의 선별 변경과 Terra의 연구용 timer DLL·ARM 벤치 입력을 포함한 PC 전체 602개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `45d6405`까지의 선별 변경과 Terra의 연구용 timer DLL·ARM 벤치 입력을 포함한 PC 전체 613개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 
 합성 보정 입력 유실과 제한 재입력 시험의 timer 상위 스택 표본은 `0x8401ff44` 복귀 후보를 가리켰다. 정적 순정 호출과 일치하지만 자연 정체 원인·반복 목적·실기 영향은 미확정이다. [재현과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#합성-재입력-후-상위-복귀-주소-표본).
 

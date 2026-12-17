@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-Terra·Sol 통합 후보는 Sol `e91652f`까지의 선별 변경과 Terra의 보정 입력 장애 대조를 포함해 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 시험 602개 중 실패 0, skip 15다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+Terra·Sol 통합 후보는 Sol `45d6405`까지의 선별 변경과 Terra의 보정 입력 장애 대조를 포함해 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 시험 613개 중 실패 0, skip 15다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
 
 PC USB 브리지는 가상 연결 실패 시 새로 연 핸들을 정리하고, 읽기 작업자 정리가 중단되면 핸들을 보유한 채 재시도한다. WinUSB·libusb의 실제 장치 재접속 및 버스 정체는 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
