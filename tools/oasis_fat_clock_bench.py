@@ -73,14 +73,15 @@ def main():
             raise RuntimeError('extent result does not match the requested chain')
         return elapsed, state, clock.units - before if which and clock else None
 
-    samples = {'baseline': [], 'clock': []}
+    candidate_name = 'mmu' if args.compare_mmu else 'clock'
+    samples = {'baseline': [], candidate_name: []}
     units = []
     for order in ((0, 1), (1, 0), (0, 1)):
         results = {mode: run(mode) for mode in order}
         if results[0][1] != results[1][1]:
             raise RuntimeError('extent states differ')
         samples['baseline'].append(results[0][0])
-        samples['clock'].append(results[1][0])
+        samples[candidate_name].append(results[1][0])
         units.append(results[1][2])
     with args.out.open('x', encoding='utf-8') as out:
         json.dump({'scope': 'isolated stock extent, RAM lookup, no-op locks, no clock services',
