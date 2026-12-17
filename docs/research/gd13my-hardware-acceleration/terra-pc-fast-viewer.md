@@ -359,3 +359,16 @@ $env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-uart3-experiment.
 ### 기존 CPSR 버퍼 재사용 대조 확인
 
 `tools/oasis_perf_boot.py`의 `--fast-cpsr-experiment`는 이미 게스트별 CPSR 읽기 버퍼를 재사용한다. `stock-boot/current-assist-{1,2,3}.probe.json`의 동의 픽셀 시점은 36.892/50.313/39.143초, `fast-cpsr-{1,2,3}.probe.json`은 45.281/40.410/44.961초였다. 두 묶음의 중앙값은 각각 39.143초와 44.961초이며 6개 동의 PNG의 SHA-256은 모두 `a8fc753ae4c4...`로 같다. 다만 회차가 교차 실행되지 않았고 약 16분 이상 떨어진 별도 묶음이어서 호스트 부하·실행 코드·디스크 전체 내용의 동등성이 확인되지 않았다. USB 없는 R4 보조 조건에서 동의 표시까지의 기록이며 이후 지도·IRQ 전체 동치나 성능 개선을 보여 주지 않는다. 기존 실험을 재구현하거나 이 수치를 성능 저하로 단정하지 않는다. 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/stock-boot/`에 보존한다.
+
+### 네이티브 RGB565 키 합성 후보 · PC 격리
+
+`be263ae`가 개선한 aligned RGB565 색상 키 선택을 다시 프레임당 한 번의 C 호출로 수행하는 [연구 helper](../../../tools/oasis_rgb565_key.c)와 [명시적 Python wrapper](../../../tools/oasis_rgb565_key.py)를 작성했다. foreground·background의 유효 영역을 각각 검증하고 패딩을 제외해 새로운 packed 결과를 반환한다. 입력 및 guest memory는 바꾸지 않는다. 잘린 입력, 잘못된 크기, 홀수 패딩과 서로 다른 stride, little-endian 키, 입력 보존을 [단위 대조](../../../tests/test_oasis_rgb565_key.py)에서 확인했다. 일반 뷰어·배포·실기 경로에 연결하지 않았다.
+
+[원본](terra-fast-viewer/rgb565-native-ab-2.json)은 Sol `b1e6164`의 `gd13my_display.py` 해시를 기록하고 그 `rgb565_key_matches`를 이용한 기존 packed-row 알고리즘과 동일한 입력을 비교했다. 800×480, foreground stride 3200, background stride 1600에서 조건마다 기준→후보→후보→기준→기준→후보 3+3회다. 중앙 host wall은 키 없음 1.004→0.606ms, 희소 6.211→0.789ms, 혼합 6.157→1.142ms, 전체 키 1.103→0.883ms였다. 매회 전체 packed 픽셀이 기준과 같았다. 이는 키 합성 구간만의 합성 시험으로 RGB 변환·메모리 읽기·LCD·부팅·AA FPS는 포함하지 않으며 단일 부팅의 LCD 계측 1.118초 전체를 이 차이로 환산할 수 없다. 실제 평면 상태·후방 선점·다중 화면 동치와 단독 guest 3+3 측정은 아직 없다. 기본 사용 여부를 판단하지 않는다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-rgb565-key.dll tools/oasis_rgb565_key.c
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_rgb565_key
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_rgb565_bench.py --baseline-tools <기준-worktree-의-tools> --dll build/oasis-research/oasis-rgb565-key.dll --out <새-JSON>
+```
