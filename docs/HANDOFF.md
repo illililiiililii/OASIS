@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC WinUSB 핸들 개방 시 구성에서 고른 양방향 엔드포인트를 실제 열린 인터페이스의 bulk 파이프 목록과 대조한다. 잘못된 유형은 전송 전에 거부하며 관련 55건이 통과했다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 격리 실폰 벤치의 선택형 `--observe-failed-out`은 bulk OUT 121 실패 뒤 핸들 해제와 USB 재열거 표본을 남긴다. 가짜 장치와 관련 시험 20건 통과. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 PC 복구 모형은 독립 기준 해시와 마지막 확정 기록 해시를 먼저 검증하고 미확정 꼬리를 거부한다. 관련 단위 시험 15건 통과. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).

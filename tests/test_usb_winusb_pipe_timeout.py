@@ -1,14 +1,16 @@
 import ctypes
 from pathlib import Path
+import struct
 import sys
 import unittest
 from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
-from i30_receiver.transport import Disconnected, Timeout, TransportError
-from i30_receiver.usb_winusb import (ERROR_DEVICE_NOT_CONNECTED, ERROR_IO_PENDING, ERROR_SEM_TIMEOUT,
-                                     WAIT_OBJECT_0, WAIT_TIMEOUT, WinUsbBulkHandle, _Overlapped)
+from i30_receiver.transport import Disconnected, InterfaceNotReady, Timeout, TransportError
+from i30_receiver.usb_winusb import (ERROR_DEVICE_NOT_CONNECTED, ERROR_IO_PENDING, ERROR_NO_MORE_ITEMS,
+                                     ERROR_SEM_TIMEOUT, WAIT_OBJECT_0, WAIT_TIMEOUT, WinUsbBulkHandle,
+                                     _Overlapped, _PipeInformation)
 
 
 class WinUsbPipeTimeoutTests(unittest.TestCase):
@@ -53,6 +55,50 @@ class WinUsbPipeTimeoutTests(unittest.TestCase):
         self.handle._set_timeout(0x81, 20)
         self.handle._set_timeout(0x81, 20)
         self.assertEqual(self.winusb.WinUsb_SetPipePolicy.call_count, 4)
+
+    def test_pipe_information_matches_winusb_structure(self):
+        pipe = _PipeInformation.from_buffer_copy(struct.pack('<IBxHB3x', 2, 0x81, 512, 7))
+        self.assertEqual((pipe.PipeType, pipe.PipeId, pipe.MaximumPacketSize, pipe.Interval),
+                         (2, 0x81, 512, 7))
+
+    def test_open_requires_both_expected_endpoints_to_be_bulk_pipes(self):
+        for input_type, output_type in ((2, 2), (3, 2), (2, 1)):
+            with self.subTest(input_type=input_type, output_type=output_type):
+                self.kernel.reset_mock()
+                self.winusb.reset_mock()
+                self.kernel.CreateFileW.return_value = 123
+
+                def initialize(_handle, interface):
+                    ctypes.cast(interface, ctypes.POINTER(ctypes.c_void_p))[0] = 456
+                    return True
+
+                def query(_interface, alternate, index, pipe):
+                    self.assertEqual(alternate, 0)
+                    fixtures = ((3, 0x82), (input_type, 0x81), (output_type, 0x01))
+                    if index == len(fixtures):
+                        return False
+                    kind, address = fixtures[index]
+                    raw = struct.pack('<IBxHB3x', kind, address, 512, 0)
+                    ctypes.memmove(pipe, raw, len(raw))
+                    return True
+
+                self.winusb.WinUsb_Initialize.side_effect = initialize
+                self.winusb.WinUsb_QueryPipe.side_effect = query
+                with (patch.object(WinUsbBulkHandle, '_api', self.handle._api),
+                      patch('ctypes.get_last_error', return_value=ERROR_NO_MORE_ITEMS, create=True)):
+                    if input_type == output_type == 2:
+                        handle = WinUsbBulkHandle('test', 1, 0x81, 0x01)
+                        self.assertEqual(self.winusb.WinUsb_SetPipePolicy.call_count, 2)
+                        self.winusb.WinUsb_Free.assert_not_called()
+                        handle.close()
+                    else:
+                        with self.assertRaisesRegex(InterfaceNotReady, 'unexpected bulk endpoints'):
+                            WinUsbBulkHandle('test', 1, 0x81, 0x01)
+                        self.winusb.WinUsb_SetPipePolicy.assert_not_called()
+                    self.assertEqual(self.winusb.WinUsb_Free.call_args.args[0].value, 456)
+                    self.assertEqual(self.kernel.CloseHandle.call_args.args[0].value, 123)
+                    self.winusb.WinUsb_Free.assert_called_once()
+                    self.kernel.CloseHandle.assert_called_once()
 
     def test_recovery_resets_only_the_accessor_endpoints_and_flushes_input(self):
         interface = self.handle._interface_handle

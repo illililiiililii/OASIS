@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+PC WinUSB에서 엔드포인트 주소와 파이프 유형이 모두 일치해야 전송하도록 보강했다. 실폰의 오류 121에 어떤 영향이 있는지는 미확인이다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 실폰 벤치의 121 실패 경로에 핸들 해제 후 PC USB 열거 진단을 추가했다. 가짜 장치 검증을 완료했으며 실폰의 121 원인과 재접속은 미확인이다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 PC 복구 모형에서 독립 해시 누락과 미확정 저널 꼬리를 거부하고, 끝 해시가 같은 저널도 레코드별로 검증한다. 실제 복구 진입과 영속성은 미확인이다. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).
