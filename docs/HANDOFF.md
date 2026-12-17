@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 31](research/gd13my-hardware-acceleration/oasis31/README.md) A003 remains on HOLD. Device USB retry and ownership guards built separately. Use A003 pinned rollback and CE preflight before further work.
+
 OASIS A003 is a PC-only HOLD comparison with one changed provider. See
 [OASIS A003](research/gd13my-hardware-acceleration/oasis30/README.md).
 Use Workspace/astra30/cycle and cycle-A003 for the completed

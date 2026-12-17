@@ -1,0 +1,249 @@
+{
+  "disk_gib_C_D": [
+    [
+      3.622,
+      28.498
+    ],
+    [
+      6.476,
+      40.248
+    ]
+  ],
+  "offline": {
+    "install": {
+      "cut": 6779,
+      "different": 173136,
+      "old_mid_fat_equal": true,
+      "old_mid_sectors_remaining": 86568,
+      "new_mid_split": true,
+      "torn_prefix": 256,
+      "replanned_before_final": 86568,
+      "missing_write_blocked": true,
+      "full_volume": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+      "physical": false
+    },
+    "restore": {
+      "cut": 6790,
+      "different": 240453,
+      "old_mid_fat_equal": true,
+      "old_mid_sectors_remaining": 120227,
+      "new_mid_split": true,
+      "torn_prefix": 276,
+      "replanned_before_final": 120227,
+      "missing_write_blocked": true,
+      "full_volume": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+      "physical": false
+    }
+  },
+  "stock_arm": {
+    "descriptors": [
+      [
+        4160,
+        1,
+        2172059648,
+        1208434696
+      ],
+      [
+        4160,
+        1,
+        2172076288,
+        1224876040
+      ]
+    ],
+    "virtual_bytes": [
+      [
+        16640,
+        16640
+      ],
+      [
+        8320,
+        16640
+      ],
+      [
+        16640,
+        8320
+      ]
+    ],
+    "physical_audio": false
+  },
+  "a003_lab_phone": [
+    {
+      "first_in": null,
+      "ms": 1531,
+      "io": [],
+      "count": 0,
+      "presented": 0,
+      "distinct": 0,
+      "cancel_at": null,
+      "retired": false,
+      "error": [
+        "out",
+        "Timeout",
+        121
+      ],
+      "usb_failure": {
+        "direction": "out",
+        "requested": 10,
+        "timeout_ms": 1500,
+        "wall_ms": 1508.819,
+        "native_error": 121,
+        "operation": "bulk write"
+      },
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": false,
+      "hidden": 0,
+      "visible": 0,
+      "peak": 0
+    },
+    {
+      "first_in": "version-ok",
+      "ms": 4210,
+      "io": [
+        [
+          "out",
+          10,
+          618
+        ],
+        [
+          "in",
+          12,
+          627
+        ],
+        [
+          "out",
+          197,
+          682
+        ]
+      ],
+      "count": 84,
+      "presented": 8,
+      "distinct": 4,
+      "cancel_at": 8,
+      "retired": false,
+      "error": null,
+      "usb_failure": null,
+      "worker_created": false,
+      "worker_exited": null,
+      "authenticated": true,
+      "hidden": 1,
+      "visible": 1,
+      "peak": 2206762
+    }
+  ],
+  "windows": {
+    "ce_arm_block_sha256": "30bafec93873fef52d46dadc995cdd7d3e0b5e38eb80c12635e28588511ecd2b",
+    "submitted_20ms_blocks": 12,
+    "quiet_control": {
+      "capture_frames": 0,
+      "sample_rate": 48000,
+      "windows_20ms": 0,
+      "matching_windows": 0,
+      "peak_650": 0.0,
+      "peak_1300": 0.0,
+      "peak_control_1900": 0.0,
+      "endpoint_settings_equal": true
+    },
+    "output": {
+      "capture_frames": 30240,
+      "sample_rate": 48000,
+      "windows_20ms": 31,
+      "matching_windows": 11,
+      "peak_650": 0.14851041,
+      "peak_1300": 0.61603528,
+      "peak_control_1900": 0.01912427,
+      "endpoint_settings_equal": true
+    },
+    "scope": "WASAPI render loopback"
+  },
+  "pipe": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "runs": [
+      {
+        "frames": 12,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "peak": 3249610,
+        "dll": "06435408bb65fe8900771ba89b9ffcfe66aee6dee2d904b5321fb1bed0c367c6",
+        "worker": true,
+        "short_reads": 0,
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "frames": 12,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "peak": 3249610,
+        "dll": "649f01ae28e666289e060391abc47607c7a0b2262073ec2229d3293e77ab8d57",
+        "worker": true,
+        "short_reads": 0,
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "services": [
+          3,
+          1,
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "focus": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "runs": [
+      {
+        "frames": 12,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "peak": 3249610,
+        "dll": "06435408bb65fe8900771ba89b9ffcfe66aee6dee2d904b5321fb1bed0c367c6",
+        "worker": true,
+        "short_reads": 0,
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "services": [
+          3,
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "frames": 12,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "peak": 3249610,
+        "dll": "649f01ae28e666289e060391abc47607c7a0b2262073ec2229d3293e77ab8d57",
+        "worker": true,
+        "short_reads": 0,
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "services": [
+          3,
+          1,
+          2,
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "preferences": {
+    "owner_drawn": true,
+    "controls": 10,
+    "cancel_preserved": true,
+    "independent_auto_flags": true,
+    "audio_routes": 2,
+    "acceleration_modes": 4,
+    "zero_write_blocked_auto_start": true,
+    "flush_and_readback_failures_blocked_auto_start": true
+  }
+}

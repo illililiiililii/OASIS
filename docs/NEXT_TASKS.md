@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 31](research/gd13my-hardware-acceleration/oasis31/README.md) Require a documented APP-independent entry before any unit action. Keep guidance and DSP gated pending driver and hardware ownership evidence.
+
 첫 실기 시험의 우선순위는 A001의 APP 비의존 순정 복구 진입, FAT 및 전원 중단 안전성, 정확한 대상 본체와 정상 매체 호환성이다. 동일 케이블 AA 재연결과 PC 30 FPS는 A001 설치 조건에서 제외한다. [A001 승인 전 조건과 시험 절차](testing/GD13MY_FIRST_VEHICLE_TRIAL.md)
 
 Sol의 통합 기준은 `integration/oasis-sol-lead`다. 순정 지도 파일 `HM_LE_3d.hafp`의 95,656바이트 read 안에서 연속 FAT 체인 전체 순회를 확인했다. 순회 21.066초 중 호스트 파일 seek/read 합은 약 0.047초였다. 다음 성능 변경은 순정 파일·FAT·IRQ 순서를 유지하며 게스트 ARM 및 장치 경계의 실행 비용을 줄이는 후보를 먼저 평가한다. 보정 RGB·선택 snapshot의 3+3 부팅 범위는 겹쳤고, 자연 보정 정체 원인은 미확정이다. 단독 guest 전 자원을 조율하고 홈을 복원한다. [FAT 순회와 호스트 읽기](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-부팅에서-host-backing-파일-시간과-fat-순회-분리) · [부팅 A/B](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#현재-소스의-순정-부팅-33-비교).
