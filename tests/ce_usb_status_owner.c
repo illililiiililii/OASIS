@@ -11,6 +11,7 @@
 static unsigned gate_refs, failure_refs, gate_set, failure_set, last_error;
 static unsigned failure_signals, callback_windows, invalid;
 static unsigned ready_refs, ready_set, ready_signals;
+static unsigned restart_during_failure, restart_waits, restart_acquired;
 enum ReadyWindow { NO_RACE, READY_MISSING, READY_SET_FAILS, STOP_BEFORE_READY_SET, STOP_DURING_READY_SET };
 static enum ReadyWindow ready_window;
 
@@ -86,6 +87,8 @@ int EventModify(CE_HANDLE event, uint32_t action)
         ++invalid;
         return 0;
     }
+    if (restart_during_failure)
+        restart_acquired = projection_gate(CANCEL) != 0;
     failure_set = 1;
     ++failure_signals;
     return 1;
@@ -97,6 +100,10 @@ uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t ms)
         return gate_set ? 0 : WIN_WAIT_TIMEOUT;
     if (event == CANCEL && !ms)
         return WIN_WAIT_TIMEOUT;
+    if (event == CANCEL && ms == 25 && restart_during_failure && gate_refs && gate_set) {
+        ++restart_waits;
+        return WIN_WAIT_TIMEOUT;
+    }
     if (event == CANCEL && ms == 25 && gate_refs == 1 && gate_set && !callback_windows) {
         ++callback_windows;
         /* The pending callback publishes before closing its last Gate handle.
@@ -169,9 +176,46 @@ static int verify_ready(enum ReadyWindow window)
     return CloseHandle(GATE) && !invalid && !gate_refs && !ready_refs;
 }
 
+static int verify_cancelled_ready_failure(unsigned old_listener_has_failure)
+{
+    /* The callback still owns the signaled Gate. If the old listener still
+     * owns Failure, it also has not closed its own Gate reference. */
+    gate_refs = 1 + old_listener_has_failure;
+    gate_set = 1;
+    ready_window = NO_RACE;
+    ready_refs = ready_set = ready_signals = 0;
+    failure_refs = old_listener_has_failure;
+    failure_set = failure_signals = callback_windows = invalid = 0;
+    restart_waits = restart_acquired = 0;
+
+    if (signal_status_while_running(I30_AA_READY, GATE) != STATUS_CANCELLED)
+        return 0;
+    restart_during_failure = 1;
+    if (projection_gate(CANCEL))
+        return 0;
+    signal_status(I30_AA_FAILURE); /* USBDeviceAttach's fallback while it still holds Gate. */
+    restart_during_failure = 0;
+    if (gate_refs != 1 + old_listener_has_failure || failure_refs != old_listener_has_failure ||
+        failure_set != old_listener_has_failure || failure_signals != old_listener_has_failure ||
+        restart_acquired || restart_waits != 40 * (1 + old_listener_has_failure))
+        return 0;
+    if (old_listener_has_failure && (!CloseHandle(FAILURE) || !CloseHandle(GATE)))
+        return 0;
+    if (!CloseHandle(GATE) || projection_gate(CANCEL) != GATE || gate_set)
+        return 0;
+
+    CE_HANDLE failure = new_event(I30_AA_FAILURE);
+    if (failure != FAILURE || failure_set)
+        return 0;
+    signal_status(I30_AA_FAILURE);
+    return failure_set && failure_signals == old_listener_has_failure + 1 &&
+           CloseHandle(failure) && CloseHandle(GATE) && !invalid && !gate_refs && !failure_refs;
+}
+
 int exercise(void)
 {
     return !verify(0) || !verify(1) || !verify_ready(READY_MISSING) ||
            !verify_ready(READY_SET_FAILS) || !verify_ready(STOP_BEFORE_READY_SET) ||
-           !verify_ready(STOP_DURING_READY_SET);
+           !verify_ready(STOP_DURING_READY_SET) || !verify_cancelled_ready_failure(0) ||
+           !verify_cancelled_ready_failure(1);
 }

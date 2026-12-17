@@ -17,7 +17,7 @@ static const enum I30UsbProjectionStatus expected[] = {
 };
 static CE_HANDLE handles[PROJECTION_SIGNAL_COUNT];
 static unsigned consumed, resets, statuses, wrong;
-enum CancelPoint { NO_CANCEL, AFTER_WAIT, DURING_RESET };
+enum CancelPoint { NO_CANCEL, AFTER_WAIT, DURING_RESET, AFTER_LAST_CHECK };
 static enum CancelPoint cancel_point;
 static unsigned late_signal, wait_result, injected_result;
 
@@ -25,7 +25,10 @@ uint32_t WaitForSingleObject(CE_HANDLE handle, uint32_t timeout)
 {
     if (handle != handles[PROJECTION_CANCEL] || timeout)
         wrong = 1;
-    return wait_result;
+    const uint32_t sampled = wait_result;
+    if (cancel_point == AFTER_LAST_CHECK && resets == 1 && sampled == WIN_WAIT_TIMEOUT)
+        wait_result = 0;
+    return sampled;
 }
 
 uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *events, int all, uint32_t timeout)
@@ -62,7 +65,15 @@ static void report(void *context, enum I30UsbProjectionStatus status)
 {
     (void)context;
     if (cancel_point) {
-        enum I30UsbProjectionStatus wanted = statuses++ == 0 ? I30_USB_WAITING : I30_USB_UNAVAILABLE;
+        enum I30UsbProjectionStatus wanted = I30_USB_WAITING;
+        if (statuses++) {
+            wanted = I30_USB_UNAVAILABLE;
+            if (cancel_point == AFTER_LAST_CHECK) {
+                if (wait_result != 0)
+                    wrong = 1;
+                wanted = late_signal == PROJECTION_READY ? I30_USB_RECONNECT : I30_USB_VERSION_FAILED;
+            }
+        }
         if (status != wanted)
             wrong = 1;
         return;
@@ -89,6 +100,8 @@ static int stop_sequence(enum CancelPoint point, unsigned signal, uint32_t stop_
     consumed = resets = statuses = wrong = 0;
     wait_result = WIN_WAIT_TIMEOUT;
     wait_for_projection(handles, report, 0);
+    if (point == AFTER_LAST_CHECK)
+        return !wrong && wait_result == 0 && consumed == 2 && resets == 1 && statuses == 2;
     return !wrong && wait_result == stop_result && consumed == 1 &&
            resets == (point == DURING_RESET) && statuses == (stop_result ? 2 : 1);
 }
@@ -101,7 +114,8 @@ int exercise(void)
         return 1;
     for (unsigned signal = PROJECTION_FAILURE; signal <= PROJECTION_READY; ++signal) {
         if (!stop_sequence(AFTER_WAIT, signal, 0) || !stop_sequence(DURING_RESET, signal, 0) ||
-            !stop_sequence(AFTER_WAIT, signal, UINT32_MAX) || !stop_sequence(DURING_RESET, signal, UINT32_MAX))
+            !stop_sequence(AFTER_WAIT, signal, UINT32_MAX) || !stop_sequence(DURING_RESET, signal, UINT32_MAX) ||
+            !stop_sequence(AFTER_LAST_CHECK, signal, 0))
             return signal;
     }
     return !normal_sequence();

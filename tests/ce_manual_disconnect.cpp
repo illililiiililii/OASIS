@@ -143,9 +143,33 @@ static int worker_exit_status()
     return 0;
 }
 
+static int late_status_on_retiring_projection()
+{
+    Projection retiring = {};
+    retiring.automatic = true;
+    retiring.cancel = cancel;
+    retiring.status = I30_USB_WAITING;
+    cancelled = true;
+    active = false;
+    automatic_failures = 0;
+
+    /* An already-dispatched report can arrive after the UI signaled cancel. */
+    report_status(&retiring, I30_USB_RECONNECT);
+    if (retiring.status != I30_USB_RECONNECT || automatic_failures)
+        return 36;
+    report_status(&retiring, I30_USB_VERSION_FAILED);
+    if (retiring.status != I30_USB_VERSION_FAILED || automatic_failures != 1 || !retiring.failure_counted)
+        return 37;
+    automatic_failures = 0;
+    cancelled = false;
+    return 0;
+}
+
 extern "C" int exercise()
 {
     if (const int result = worker_exit_status())
+        return result;
+    if (const int result = late_status_on_retiring_projection())
         return result;
 #ifdef I30_DDRAW_RECHECK_TRIAL
     start(false, true);
