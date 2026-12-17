@@ -56,13 +56,17 @@ def observe(backend, port):
 def trial_and_close(guest, link):
     try:
         result = guest.trial(link)
-    except BaseException:
+    except BaseException as trial_error:
         try:
             link.close()
-        finally:
-            # Preserve close evidence even when the guest trial cannot return a row.
+        except BaseException as close_error:
             print(json.dumps({'event': 'host_close_after_trial_exception',
-                              'host_close': getattr(link.device, 'close_status', None)}), flush=True)
+                              'host_close': getattr(link.device, 'close_status', None),
+                              'close_error_type': type(close_error).__name__}), flush=True)
+            raise trial_error from close_error
+        # Preserve close evidence even when the guest trial cannot return a row.
+        print(json.dumps({'event': 'host_close_after_trial_exception',
+                          'host_close': getattr(link.device, 'close_status', None)}), flush=True)
         raise
     link.close()
     result['host_close'] = getattr(link.device, 'close_status', None)

@@ -51,6 +51,20 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         self.assertEqual(result['host_close']['winusb_error'], 6)
         link.close.assert_called_once()
 
+    def test_close_failure_does_not_hide_trial_failure(self):
+        guest = Mock()
+        guest.trial.side_effect = ValueError('trial private')
+        link = Mock()
+        link.device.close_status = None
+        link.close.side_effect = OSError('close private')
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaisesRegex(ValueError, 'trial private') as error:
+            trial_and_close(guest, link)
+        self.assertIsInstance(error.exception.__cause__, OSError)
+        self.assertEqual(json.loads(output.getvalue())['close_error_type'], 'OSError')
+        self.assertNotIn('private', output.getvalue())
+        link.close.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()
