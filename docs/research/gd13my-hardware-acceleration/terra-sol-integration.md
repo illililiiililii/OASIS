@@ -9,6 +9,7 @@ Sol의 변경은 PC 진단, 복구 관찰 모형, DSP 통계 설명과 선택형
 - 관련 12개 모듈 76개 시험 통과. ARM 격리 링크의 기존 2/4-byte `wchar_t` 경고가 발생했다.
 - 전체 `python -B -m unittest discover -s tests -p 'test_*.py'`: **557개 실행, 통과, 69개 skip**. Skip된 환경·실기 시험을 통과한 것으로 세지 않는다. 원본 로그 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-final-20261217.log`.
 - `b63ff28` 적용 후 관련 57개 시험 통과. 변경된 현재 소스로 PC zipapp을 재생성하고 전체 회귀를 실행해 **559개 실행, 실패 0, 69개 skip**. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-b63-20261217.log`. 이는 PC 모의 파이프 결과이며 실폰에서 오류 121 해결을 입증하지 않는다.
+- Sol `bb3561f`, `6bbac09`, `0ba32fa`의 PC WinUSB 실패 단계 기록과 미전송 요청에 대한 응답 대기 취소를 독립 검토해 통합했다. 관련 USB/TLS 회귀 73개 중 1개 skip, 전체 자동 회귀는 **564개 실행, 실패 0, 69개 skip**. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-0ba-20261217.log`. 세 변경은 실제 121 원인이나 재연결 성공을 입증하지 않는다.
 - 최초 빈 worktree 실행은 556개 중 15 failure, 30 error, 71 skip이었다. 생성된 `aasdk.pb`, PC zipapp, pin 검사하는 `wincedecompr.py`가 없어 재현 실패가 대부분이었다. 이 파일들은 본래 개발 worktree의 descriptor와 decoder를 복사하고 현재 소스에서 zipapp을 생성하여 통합 worktree에만 마련했으며 Git에 추가하지 않았다. 중간에 표준 `zipapp -m`의 종료 코드 전파 차이로 1개 실패했고, 프로젝트 빌드와 동일한 `raise SystemExit(main())` 진입점을 생성한 후 재검증했다. 초기와 중간 로그는 각각 `integration-full-unittest-20261217.log`, `integration-full-unittest-prepared-20261217.log`에 남았다.
 - 별도로 `test_av9_binding`은 기준 `058797a`에서도 40MiB 합성 FAT가 최신의 정식 256MiB DiskA 검사를 통과하지 못해 실패했다. 결속 시험의 합성 픽스처에서만 metadata 검사 호출을 격리하고, 동일 40MiB가 실제 metadata 검사에서 거부되는 부정 시험을 추가했다. 운영 검사 코드는 바꾸지 않았다. 이 모의 픽스처는 실제 정식 DiskA 검사 통과 증거가 아니다.
 
