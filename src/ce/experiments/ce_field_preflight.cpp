@@ -258,11 +258,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     for (unsigned i = 0; i < sizeof(volumes) / sizeof(volumes[0]); ++i) {
         Volume &v = volumes[i];
         observe_volume(v);
-        if (v.reserve && (!v.queried || !v.compatible || v.free.QuadPart < v.reserve))
-            volumes_ok = false;
-        if (v.reserve)
-            log_status(v.name, !v.queried || !v.compatible ? L"space/layout gate UNKNOWN" :
-                      v.free.QuadPart < v.reserve ? L"SPACE GATE FAIL" : L"SPACE GATE PASS");
+        if (v.reference_sectors) {
+            const bool layout_known = v.queried && v.compatible;
+            const bool space_ok = layout_known && v.free.QuadPart >= v.reserve;
+            volumes_ok = volumes_ok && space_ok;
+            log_status(v.name, !layout_known ? L"space/layout gate UNKNOWN" :
+                      !space_ok ? L"SPACE GATE FAIL" : L"SPACE/LAYOUT GATE PASS");
+        }
         if (!v.queried) {
             log_status(v.name, L"space UNKNOWN");
             continue;
