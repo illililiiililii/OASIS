@@ -127,3 +127,17 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_stack_sampler test_oasis_timer_block_evidence test_oasis_timer_pc_sampler
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 150 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --calibration-call-trace --calibration-driver-trace --calibration-drop-second-test --calibration-retry-fault-test --timer-stack-sampler build/oasis-research/oasis-timer-stack-sampler.dll
 ```
+
+## PC timer 산술 특수화 탐색 · 미채택
+
+현재 native GPTIMER counter 읽기에서 자주 쓰는 4.5MHz→32768Hz 나눗셈을 상수로 특수화한 [연구 DLL](../../../tools/oasis_timer_fast_research.c)을 별도로 만들었다. 그 밖의 주파수·너비·정지 조건은 기존 함수를 호출하며 정수 overflow도 기존 C 부호 없는 연산을 그대로 따른다. [20,000개 결정적 경계·무작위 입력](../../../tests/test_oasis_timer_fast_research.py)과 기존 Python timer 대조에서 반환값·읽기 계수가 일치했다. 이는 전체 주변장치·인터럽트의 동등성을 입증하지 않는다.
+
+Unicorn 없이 동일 DLL 내부에서 3천만 회씩 기존·후보 순서를 교차한 다섯 쌍의 [원본](terra-fast-viewer/timer-fast-microbench-1.json)은 wall 중앙값 102.53ms→37.69ms였고 checksum은 일치했다. 뷰어 실행 중의 짧은 합성 산술 시험이며 컴파일러 인라인·호스트 부하가 포함된다. 앞선 실제 guest의 4,263만 timer 읽기는 151초 합성 fault 회차에서 관측됐을 뿐 이 마이크로 실험과 같은 실행 비용이 아니다. 전체 부팅·AA 성능 증가를 입증하지 못하며 예상 절감 규모도 전체 시간에 비해 작아 보이므로 일반 에뮬레이터에 적용하거나 guest A/B에 쓰지 않았다. 이는 PC 산술 후보의 선별 결과이며 실제 차량 개선으로 보고하지 않는다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-timer-fast.dll tools/oasis_timer_fast_research.c
+$env:PYTHONPATH='src;tools;tests'
+$env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-timer-fast.dll).Path
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_fast_research test_gd13my_native_timer
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_timer_fast_bench.py build/oasis-research/oasis-timer-fast.dll
+```
