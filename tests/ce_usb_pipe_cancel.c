@@ -2,7 +2,7 @@
 #include "../src/ce/ce_aa_usb_client.c"
 
 enum Scenario { CANCEL_BEFORE, CANCEL_IN_OPEN, CANCEL_OUT_OPEN, OUT_OPEN_FAIL, OUT_CLOSE_FAIL,
-                CANCEL_OUT_CLOSE, CANCEL_IN_CLOSE, CANCEL_READY_OPEN, LIVE };
+                IN_CLOSE_FAIL, BOTH_CLOSE_FAIL, CANCEL_OUT_CLOSE, CANCEL_IN_CLOSE, CANCEL_READY_OPEN, LIVE };
 static enum Scenario scenario;
 static unsigned cancelled, opened, exchanged, closed;
 enum Event { GATE = 1, SWITCH, READY, FAILURE, EVENTS };
@@ -100,7 +100,9 @@ static int close_pipe(CE_HANDLE pipe)
     if ((scenario == CANCEL_OUT_CLOSE && endpoint == 0x01) ||
         (scenario == CANCEL_IN_CLOSE && endpoint == 0x81))
         cancelled = 1;
-    return scenario != OUT_CLOSE_FAIL || (uintptr_t)pipe != 0x01;
+    return scenario != BOTH_CLOSE_FAIL &&
+           !(scenario == OUT_CLOSE_FAIL && endpoint == 0x01) &&
+           !(scenario == IN_CLOSE_FAIL && endpoint == 0x81);
 }
 
 enum I30WireResult i30_aa_negotiate_version(const I30Link *wire, uint16_t *minor)
@@ -177,5 +179,8 @@ int exercise(void)
            !verify(OUT_CLOSE_FAIL, 2, 0x0181) || !verify(LIVE, 2, 0x0181) ||
            !verify_attach(CANCEL_OUT_CLOSE) || !verify_attach(LIVE) ||
            !verify_attach(CANCEL_IN_CLOSE) || !verify_attach(LIVE) ||
-           !verify_attach(CANCEL_READY_OPEN) || !verify_attach(LIVE) || !verify_attach(OUT_CLOSE_FAIL);
+           !verify_attach(CANCEL_READY_OPEN) || !verify_attach(LIVE) ||
+           !verify_attach(OUT_CLOSE_FAIL) || !verify_attach(LIVE) ||
+           !verify_attach(IN_CLOSE_FAIL) || !verify_attach(LIVE) ||
+           !verify_attach(BOTH_CLOSE_FAIL) || !verify_attach(LIVE);
 }

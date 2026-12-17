@@ -91,6 +91,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_usb_cancel_registration.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_win_ce_usb_listener_can_restart_after_partial_driver_registration(self):
+        self.run_arm('ce_usb_registry_reopen.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_render_pending_hidden_surface_cannot_authorize_capture(self):
         self.run_arm('ce_mic_surface.c')
 
