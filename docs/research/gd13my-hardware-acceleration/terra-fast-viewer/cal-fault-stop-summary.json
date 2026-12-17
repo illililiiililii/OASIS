@@ -1,0 +1,151 @@
+{
+  "scope": "whole-run counters, stop PC is one point not execution profile",
+  "runs": [
+    {
+      "name": "cal-driver-trace-1",
+      "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+      "stop": "guest_stopped",
+      "fault": null,
+      "pc": "0xc019b89c",
+      "pc_module": {
+        "name": "gwes.dll",
+        "rva": "0x0004b89c",
+        "physical": "0x801f789c"
+      },
+      "stop_context": {
+        "lr": "0xc0164f6c",
+        "cpsr": "0x2000015f",
+        "clock_ticks": 17345281
+      },
+      "timer": {
+        "virtual_units_per_second": 4500000,
+        "timer_hz": 32768,
+        "block_clock": "native"
+      },
+      "timer_irqs": 60907,
+      "idle_wakes": 0,
+      "gptimer1": {
+        "physical": "0x48318000",
+        "reads": 1388754,
+        "writes": 195914
+      },
+      "touch": {
+        "samples": 223,
+        "last_reply": "0xc01190a4",
+        "commands": {
+          "0x80000000": 223,
+          "0x30000037": 1,
+          "0x30000082": 1
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 2017,
+          "frames": 26,
+          "capture_seconds": 1.7639743012259714
+        },
+        "ready": {
+          "polls": 176,
+          "frames": 3,
+          "capture_seconds": 0.18714000016916543
+        }
+      }
+    },
+    {
+      "name": "cal-fault-drop-1",
+      "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+      "stop": "guest_idle",
+      "fault": null,
+      "pc": "0xa4018790",
+      "pc_module": {
+        "name": "nk.exe",
+        "rva": "0x00017790",
+        "physical": "0x80018790"
+      },
+      "stop_context": {
+        "lr": "0xa40187a4",
+        "cpsr": "0x200001d3",
+        "clock_ticks": 7196782
+      },
+      "timer": {
+        "virtual_units_per_second": 4500000,
+        "timer_hz": 32768,
+        "block_clock": "native"
+      },
+      "timer_irqs": 14810,
+      "idle_wakes": 385,
+      "gptimer1": {
+        "physical": "0x48318000",
+        "reads": 893362,
+        "writes": 50999
+      },
+      "touch": {
+        "samples": 70,
+        "last_reply": "0xc000a060",
+        "commands": {
+          "0x80000000": 70
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 532,
+          "frames": 6,
+          "capture_seconds": 0.45941560028586537
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "name": "cal-fault-retry-1",
+      "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+      "stop": "time_limit",
+      "fault": null,
+      "pc": "0x8402779c",
+      "pc_module": {
+        "name": "kernel.dll",
+        "rva": "0x0000b79c",
+        "physical": "0x8002779c"
+      },
+      "stop_context": {
+        "lr": "0x840276cc",
+        "cpsr": "0x60000153",
+        "clock_ticks": 65008379
+      },
+      "timer": {
+        "virtual_units_per_second": 4500000,
+        "timer_hz": 32768,
+        "block_clock": "native"
+      },
+      "timer_irqs": 11645,
+      "idle_wakes": 136,
+      "gptimer1": {
+        "physical": "0x48318000",
+        "reads": 56638463,
+        "writes": 40918
+      },
+      "touch": {
+        "samples": 105,
+        "last_reply": "0xc000a060",
+        "commands": {
+          "0x80000000": 105
+        }
+      },
+      "lcd_capture": {
+        "boot": {
+          "polls": 4273,
+          "frames": 8,
+          "capture_seconds": 3.704803201253526
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    }
+  ]
+}
