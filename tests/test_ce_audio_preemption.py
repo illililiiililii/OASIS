@@ -83,6 +83,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_usb_pipe_cancel.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_win_ce_usb_failure_event_cannot_cross_a_retiring_gate(self):
+        self.run_arm('ce_usb_status_owner.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_projection_cancel_during_driver_registration(self):
         self.run_arm('ce_usb_cancel_registration.c')
 
