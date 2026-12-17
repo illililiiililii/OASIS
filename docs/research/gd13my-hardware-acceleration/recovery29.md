@@ -99,3 +99,5 @@ PC 실행기와 기록 판정은 완전한 UART 종료 행의 CRLF까지 확인�
 독립 합성 [시험](../../../tests/test_oasis29_observer_boundaries.py)은 확정된 첫 기록 뒤 두 번째 `flush`, 새 기록 재읽기, 재사용 원문 재읽기, `Capture.release`에서 각각 오류가 나면 이전 tip·offset·count가 유지되고 미확정 꼬리는 이전 tip으로 복구가 거부됨을 확인했다. 별도로 **같은 새 기록**의 재읽기가 성공한 뒤 `release` 직전에 외부 쓰기를 모사해 원문 1바이트를 바꾸면, 공유 mutable sink에는 별도 쓰기 배제가 없어 `confirm`은 성공하지만 `recover`는 이후 `changed checkpoint`로 거부한다. 테스트는 실제 동시 프로세스나 물리 저장장치의 flush·fsync 내구성을 시험하지 않는다.
 
 이 반례는 PC 연구 모형의 독립 신뢰점·변경 방지 저장소가 아직 필요하다는 기존 결론과 일치한다. 복구 시 훼손 탐지는 확인됐으나, `confirm` 성공만으로 나중에도 원문이 보존된다고 판정하거나 실제 장치 안전 계약에 적용할 수 없다. 이번 연구는 권한·설치기·물리 장치 코드를 바꾸지 않았다. 원본 실행 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/observer-boundaries-1.log`; 재현 `PYTHONPATH=src;tools;tests` 후 `python -B -m unittest -v test_oasis29_observer_boundaries`.
+
+현재 확인된 비단위 호출 `tests/oasis_observer29.py`는 새 임시 폴더의 `receipt.bin`을 단일 `x+b` 작성자로 열며 시험 코드가 외부 작성자를 두지 않는다. 위 주입은 그 정상 호출의 발생 결함이나 전원 차단에 따른 물리 내구 실패를 입증하지 않는다. 단일 작성자 전제를 유지하고 별도 tip으로 재시작할 때 손상 레코드를 거부하는 범위의 PC 모형이다. 읽기를 단순히 한 번 더 하는 것으로 외부 경쟁이 원천 차단되지는 않는다.
