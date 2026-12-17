@@ -10,6 +10,16 @@ ROM = Path('D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel')
 
 
 class ExtentObserver(unittest.TestCase):
+    def test_read_scope_is_not_confused_with_direct_object_identity(self):
+        trace = ExtentTrace(None, lambda: 0, threshold_s=0)
+        trace.read_context = lambda owner, obj: {'target_scope': True, 'direct_match': False, 'small_delta': 16}
+        trace.observe(ENTRY, 'a', 1, 10, None, 1, 1.0)
+        trace.observe(EXIT, 'a', 1, 11, 0, 2, 2.0)
+        record = trace.report()['records'][0]
+        self.assertTrue(record['target_fsd_read_scope'])
+        self.assertFalse(record['target_read_active'])
+        self.assertEqual(record['object_delta_bytes'], 16)
+
     def test_pairs_by_thread_and_object_and_applies_threshold(self):
         trace = ExtentTrace(None, lambda: 0, threshold_s=0.05)
         trace.observe(ENTRY, 'a', 1, 322478, None, 100, 1.0)

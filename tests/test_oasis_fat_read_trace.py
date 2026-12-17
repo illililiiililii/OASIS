@@ -22,8 +22,12 @@ class ReadObservation(unittest.TestCase):
         self.assertTrue(self.trace.target_active('a', 0x5555))
         self.assertFalse(self.trace.target_active('b', 0x5555))
         self.assertFalse(self.trace.target_active('a', 0x6666))
+        self.assertEqual(self.trace.context_info('a', 0x5565),
+                         {'target_scope': True, 'direct_match': False, 'small_delta': 16})
+        self.assertIsNone(self.trace.context_info('a', 0x1000000)['small_delta'])
         self.trace.begin('a', SEEK, 0x9999, None, 2, 1.1)
         self.assertFalse(self.trace.target_active('a', 0x5555))
+        self.assertFalse(self.trace.context_info('a', 0x5555)['target_scope'])
         self.trace.end('a', SEEK_END, 1, 3, 1.2)
         self.assertTrue(self.trace.target_active('a', 0x5555))
         self.trace.close(0x1234)
@@ -42,6 +46,14 @@ class ReadObservation(unittest.TestCase):
         self.trace.register('b', 0x1234)
         self.assertEqual(self.trace.files, {})
         self.assertEqual(self.trace.report()['unverified_opens'], 2)
+
+    def test_read_size_is_preserved_only_for_verified_target(self):
+        self.trace.capture_create('a', 0x1234)
+        self.trace.register('a', 0x1234)
+        self.trace.begin('a', READ, 0x1234, 0x5555, 1, 1.0, 4096)
+        self.trace.end('a', READ_END, 1, 2, 2.0)
+        self.assertEqual(self.trace.report()['records'][0]['requested_bytes'], 4096)
+        self.assertEqual(self.trace.report()['records'][0]['kind'], 'read')
 
     def test_unmatched_read_stops_observation(self):
         self.trace.begin('a', READ, 0x1234, None, 1, 1.0)

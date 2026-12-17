@@ -60,7 +60,8 @@ class FileReadTrace:
             elif pc in (READ, SEEK):
                 context = cpu.reg_read(UC_ARM_REG_R0)
                 extent = instruction(cpu, context + 0x10) if context in self.files else None
-                self.begin(owner, pc, context, extent, self.ticks(), self.now())
+                requested = cpu.reg_read(UC_ARM_REG_R2) if context in self.files else None
+                self.begin(owner, pc, context, extent, self.ticks(), self.now(), requested)
             else:
                 self.end(owner, pc, cpu.reg_read(UC_ARM_REG_R0), self.ticks(), self.now())
         except Exception:
@@ -89,19 +90,25 @@ class FileReadTrace:
             del self.files[context]
             self.target_closes += 1
 
-    def begin(self, owner, kind, context, extent, ticks, host):
+    def begin(self, owner, kind, context, extent, ticks, host, requested=None):
         if self.open_count >= self.capacity:
             self.dropped += 1
             self._halt()
             return
         target = context in self.files and extent not in (None, 0)
-        self.reads.setdefault(owner, []).append((kind, target, context, extent, ticks, host))
+        self.reads.setdefault(owner, []).append((kind, target, context, extent, ticks, host, requested))
         self.open_count += 1
         self.starts += 1
 
     def target_active(self, owner, extent):
+        return self.context_info(owner, extent)['direct_match']
+
+    def context_info(self, owner, extent):
         stack = self.reads.get(owner, ())
-        return bool(stack and stack[-1][1] and stack[-1][2] in self.files and stack[-1][3] == extent)
+        scope = bool(stack and stack[-1][1] and stack[-1][2] in self.files)
+        delta = extent - stack[-1][3] if scope else None
+        return {'target_scope': scope, 'direct_match': bool(scope and delta == 0),
+                'small_delta': delta if delta is not None and abs(delta) <= 65536 else None}
 
     def end(self, owner, pc, result, ticks, host):
         self.ends += 1
@@ -110,7 +117,7 @@ class FileReadTrace:
             self.unmatched += 1
             self._halt()
             return
-        _, target, _, _, begin_ticks, begin_host = stack.pop()
+        kind, target, _, _, begin_ticks, begin_host, requested = stack.pop()
         self.open_count -= 1
         if not stack:
             del self.reads[owner]
@@ -121,7 +128,8 @@ class FileReadTrace:
                 return
             self.records.append({'owner_id': self.open_trace.owner_ids.setdefault(owner, len(self.open_trace.owner_ids)),
                                  'succeeded': result != 0, 'start_ticks': begin_ticks, 'end_ticks': ticks,
-                                 'host_start': begin_host, 'host_end': host})
+                                 'host_start': begin_host, 'host_end': host,
+                                 'kind': 'read' if kind == READ else 'seek-read', 'requested_bytes': requested})
 
     def report(self):
         return {'scope': 'known stock target file context; no raw pointer, file data or other paths',

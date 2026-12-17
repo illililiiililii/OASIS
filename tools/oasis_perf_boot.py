@@ -104,7 +104,7 @@ class Probe(v.WindowedRun):
   if a.fat_read_trace:
    from oasis_fat_read_trace import FileReadTrace
    self.fat_read_trace=FileReadTrace(self.cpu,self.clock_ticks,self.fat_open_trace)
-   self.fat_extent_trace.read_context=self.fat_read_trace.target_active;self.fat_read_trace.attach()
+   self.fat_extent_trace.read_context=self.fat_read_trace.context_info;self.fat_read_trace.attach()
   if a.calibration_call_trace:
    from unicorn import UC_HOOK_CODE
    from unicorn.arm_const import UC_ARM_REG_R0

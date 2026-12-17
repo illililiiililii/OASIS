@@ -64,7 +64,7 @@ class ExtentTrace:
                 self.open_count = 0
                 return
             context = self.open_context(owner) if self.open_context else False
-            read_context = self.read_context(owner, obj) if self.read_context else False
+            read_context = self.read_context(owner, obj) if self.read_context else {}
             owner_id = self.owner_ids.setdefault(owner, len(self.owner_ids))
             self.open.setdefault(key, []).append((cluster, ticks, host, owner_id, context, read_context))
             self.open_count += 1
@@ -91,7 +91,9 @@ class ExtentTrace:
                              'status': status, 'start_ticks': begin_ticks, 'end_ticks': ticks,
                              'host_start': begin_host, 'host_end': host,
                              'owner_id': owner_id, 'target_open_active': context,
-                             'target_read_active': read_context})
+                             'target_read_active': read_context.get('direct_match', False),
+                             'target_fsd_read_scope': read_context.get('target_scope', False),
+                             'object_delta_bytes': read_context.get('small_delta')})
 
     def report(self):
         return {'scope': 'pinned stock extent loop; active thread and anonymous object only',

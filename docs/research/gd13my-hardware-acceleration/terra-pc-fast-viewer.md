@@ -247,3 +247,11 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_fat_cluster_bench
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_fat_cluster_bench.py 'D:/i30_2013/GD13MY'
 ```
+
+### 대상 파일 읽기 범위 안의 FAT 전체 순회
+
+동일 스레드의 최상위 FSD 호출 범위와 직접 객체 동일성을 별도 값으로 기록하도록 [관측기](../../../tools/oasis_fat_read_trace.py)와 extent 추적을 확장했다. 중첩된 다른 FSD read, 다른 스레드, close 이후에는 대상 범위를 인정하지 않는다. 게스트 포인터 원값은 남기지 않고 두 객체의 차이가 ±64KiB 이내일 때만 상대 차이를 남긴다. 진입 opcode 및 소유자 검증 실패 시 관측을 중단한다. 관측기 [부정·경계 시험](../../../tests/test_oasis_fat_read_trace.py)과 [extent 시험](../../../tests/test_oasis_fat_extent_trace.py)을 포함해 14건이 통과했다.
+
+[새 원본](terra-fast-viewer/file-context-2.probe.json)에서 대상 open의 생성 문맥과 반환 값은 일치했다. FSD read 진입·종료 3,173쌍, extent 1,155쌍, open 1,220쌍이 모두 짝지어졌고 해당 관측기의 오류·누락·미종료는 0이다. owner 13의 대상 FSD read 진입 R2는 95,656바이트이며 host 24.679초 동안 성공 반환했다. 그 read의 최상위 FSD 호출 범위 안에서 first cluster 322478→EOC의 extent가 24.656초 실행됐다. 최초 관측으로 같은 스레드의 호출 시각 중첩뿐 아니라 대상 FSD read가 추적된 호출 스택 맨 위에 남아 있음을 확인했다. 직접 객체 일치는 여전히 false이며 extent 객체와 파일 문맥+0x10이 가리키는 객체의 상대 차이는 +192바이트다. 구조체의 소유 관계는 디스어셈블리로 확인 전까지 확정하지 않는다. 대형 파일의 작은 읽기에서도 긴 FAT 순회가 호출 안에 나타날 수 있음을 보여 주지만 다른 파일이나 매번 반복된다는 뜻은 아니다.
+
+이 실행은 RTC·R4 보조 시작·소프트웨어 GL, USB 없음과 복수의 읽기 전용 hook을 사용했다. 실행 중 Sol의 경량 ARM 단위 시험이 잠시 겹쳤으므로 경과 시간은 단독 성능 A/B 표본으로 쓰지 않으며 CPU 실행 시간이나 물리 MMC 지연으로 해석하지 않는다. 최종 [PNG](terra-fast-viewer/file-context-2.png)는 지도이고 메뉴 진입은 확인하지 못했다. 원본 guest·serial·콘솔은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/file-context-2.{json,serial.log,probe.json}` 및 `file-context-2-console.log`에 보존한다. 통합 홈 뷰어는 별도 실행으로 복원 중이다.
