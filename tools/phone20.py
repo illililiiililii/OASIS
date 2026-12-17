@@ -49,6 +49,7 @@ class Direct(Native):
         self.mode, self.hashes, self.cpu_frames = 'planar', [], []
         self.pictures = pictures
         self.trace = []
+        self.last_failure = None
         self.timeline = []
         self.hides = self.hide_due = self.restore_due = 0
         self.mount()
@@ -136,12 +137,16 @@ class Direct(Native):
             self.pending_read = handle, size, data
             return handle
         assert pipe == 1
+        started = monotonic()
         try:
             self.link.write(bytes(self.cpu.mem_read(data,size)), 1500)
             self.trace.append(('out',size,self.GetTickCount()))
             return self.issue(size)
         except TransportError as exc:
             self.error = ('out',type(exc).__name__,exc.native_error)
+            self.last_failure = {'direction': 'out', 'requested': size, 'timeout_ms': 1500,
+                                 'wall_ms': round((monotonic()-started)*1000, 3),
+                                 'native_error': exc.native_error}
             return 0
 
     def complete(self, handle, *_):
@@ -181,7 +186,8 @@ class Direct(Native):
         markers=[line for line in self.debug if re.fullmatch(r'\d+ [a-z_0-9]+ \d+ \d+|OASIS(1[5679]) [a-zA-Z0-9 :_]+|FF10: [a-zA-Z0-9 ]+',line)]
         print(json.dumps(dict(markers=[x for x in markers if any(y in x for y in ('route_', 'OASIS16', 'local_', 'projection_exit', 'usb_auth_end','usb_accessory_end'))], last_transfers=self.trace[-6:])), flush=True)
         return dict(stages=stages, presented=self.projected, retired=self.retired,
-                    error=self.error, io=self.trace[:3], transfers=len(self.trace), ms=self.GetTickCount())
+                    error=self.error, usb_failure=self.last_failure,
+                    io=self.trace[:3], transfers=len(self.trace), ms=self.GetTickCount())
 
 
 def acquire(backend, port, initial):
