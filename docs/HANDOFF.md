@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+WinCE 버전 리스너는 `Ready` 설정 실패를 인계 성공으로 처리하지 않는다. 투사 리스너는 취소와 취소 이벤트 대기 실패를 구분해 대기 실패를 `UNAVAILABLE`로 보고한다. [WinCE USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
+
 WinCE USB의 부분 등록 실패 후 새 리스너가 다시 등록하는 경로와 OUT·IN 파이프 반환 실패를 ARM 대역으로 확인했다. 삭제가 거부된 등록 키는 다음 리스너에서도 기존 키로 보존된다. [WinCE USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
 
 WinCE 투사 리스너는 상태 이벤트 대기가 끝난 뒤와 리셋 뒤에 종료를 확인한다. 이전 세대에서 늦게 설정된 `Ready`와 새 Gate의 상태를 ARM 대역으로 대조했다. [WinCE USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).

@@ -205,16 +205,19 @@ static CE_HANDLE session_event(const CE_WCHAR *name)
     return open_session_event(name, 1);
 }
 
-static int signal_status_while_running(const CE_WCHAR *name, CE_HANDLE stop)
+enum StatusPublication { STATUS_FAILED, STATUS_PUBLISHED, STATUS_CANCELLED };
+
+static enum StatusPublication signal_status_while_running(const CE_WCHAR *name, CE_HANDLE stop)
 {
     CE_HANDLE event = session_event(name);
-    const int active = !stop || running(stop);
+    const uint32_t gate_wait = stop ? WaitForSingleObject(stop, 0) : WAIT_TIMEOUT;
+    enum StatusPublication result = gate_wait == 0 ? STATUS_CANCELLED : STATUS_FAILED;
     if (event) {
-        if (active)
-            SetEvent(event);
+        if (gate_wait == WAIT_TIMEOUT && SetEvent(event))
+            result = STATUS_PUBLISHED;
         CloseHandle(event);
     }
-    return active;
+    return result;
 }
 
 static void signal_status(const CE_WCHAR *name)
@@ -850,8 +853,15 @@ int USBDeviceAttach(CE_HANDLE device, const UsbFunctions *api, const UsbInterfac
             /* The version listener may stop while closing a pipe or opening
              * the Ready event. Recheck before authorizing its handoff. */
             CE_HANDLE version_gate = link.stage == USB_STAGE_VERSION ? link.stop : 0;
-            if (!success || !signal_status_while_running(I30_AA_READY, version_gate))
+            if (!success) {
                 signal_status(I30_AA_FAILURE);
+            } else {
+                enum StatusPublication ready = signal_status_while_running(I30_AA_READY, version_gate);
+                if (ready == STATUS_FAILED)
+                    OutputDebugStringW(L"i30 CE USB could not publish Ready.\r\n");
+                if (version_gate && ready != STATUS_PUBLISHED)
+                    signal_status(I30_AA_FAILURE);
+            }
             if (link.out_progress)
                 CloseHandle(link.out_progress);
             if (link.out_pending)

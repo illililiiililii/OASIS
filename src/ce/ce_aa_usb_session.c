@@ -134,6 +134,16 @@ enum { PROJECTION_CANCEL, PROJECTION_SWITCH, PROJECTION_VERSION, PROJECTION_MEDI
        PROJECTION_AUTH, PROJECTION_APPROVAL, PROJECTION_AUTH_FAILED, PROJECTION_MEDIA_FAILED,
        PROJECTION_FAILURE, PROJECTION_READY, PROJECTION_SIGNAL_COUNT };
 
+static int projection_wait_active(CE_HANDLE cancel, I30UsbStatus report, void *context)
+{
+    const uint32_t wait = WaitForSingleObject(cancel, 0);
+    if (wait == WIN_WAIT_TIMEOUT)
+        return 1;
+    if (wait != 0)
+        report(context, I30_USB_UNAVAILABLE);
+    return 0;
+}
+
 static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, void *context)
 {
     static const enum I30UsbProjectionStatus states[] = {
@@ -146,11 +156,11 @@ static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, vo
     report(context, status);
     for (;;) {
         unsigned result = WaitForMultipleObjects(PROJECTION_SIGNAL_COUNT, events, 0, 0xffffffffU);
-        if (result == PROJECTION_CANCEL || !listener_active(cancel))
+        if (result == PROJECTION_CANCEL || !projection_wait_active(cancel, report, context))
             return;
         const int reset = result < PROJECTION_SIGNAL_COUNT && EventModify(events[result], 2U); /* EVENT_RESET */
         /* A stop may arrive after the wait completes or during the reset. */
-        if (!listener_active(cancel))
+        if (!projection_wait_active(cancel, report, context))
             return;
         if (!reset) {
             report(context, I30_USB_UNAVAILABLE);

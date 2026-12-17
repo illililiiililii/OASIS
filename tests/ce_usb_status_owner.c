@@ -11,7 +11,7 @@
 static unsigned gate_refs, failure_refs, gate_set, failure_set, last_error;
 static unsigned failure_signals, callback_windows, invalid;
 static unsigned ready_refs, ready_set, ready_signals;
-enum ReadyWindow { NO_RACE, READY_MISSING, READY_SET_FAILS, STOP_DURING_READY_SET };
+enum ReadyWindow { NO_RACE, READY_MISSING, READY_SET_FAILS, STOP_BEFORE_READY_SET, STOP_DURING_READY_SET };
 static enum ReadyWindow ready_window;
 
 static int event_name(const CE_WCHAR *a, const CE_WCHAR *b)
@@ -139,14 +139,21 @@ static int verify_ready(enum ReadyWindow window)
     gate_refs = 1;
     ready_refs = window != READY_MISSING;
     ready_window = window;
-    gate_set = ready_set = ready_signals = 0;
+    gate_set = window == STOP_BEFORE_READY_SET;
+    ready_set = ready_signals = 0;
     failure_refs = failure_set = failure_signals = callback_windows = invalid = 0;
 
     /* The caller checked Gate before invoking SetEvent. Model cancellation
      * inside that invocation and confirm a late Ready can still be signaled. */
-    if (!signal_status_while_running(I30_AA_READY, GATE) ||
-        ready_refs != (window != READY_MISSING) || ready_signals != (window != READY_MISSING) ||
-        ready_set != (window == STOP_DURING_READY_SET) || gate_set != (window == STOP_DURING_READY_SET))
+    enum StatusPublication expected = STATUS_FAILED;
+    if (window == STOP_BEFORE_READY_SET)
+        expected = STATUS_CANCELLED;
+    else if (window == STOP_DURING_READY_SET)
+        expected = STATUS_PUBLISHED;
+    if (signal_status_while_running(I30_AA_READY, GATE) != expected ||
+        ready_refs != (window != READY_MISSING) ||
+        ready_signals != (window == READY_SET_FAILS || window == STOP_DURING_READY_SET) ||
+        ready_set != (window == STOP_DURING_READY_SET) || gate_set != (window >= STOP_BEFORE_READY_SET))
         return 0;
 
     if (window == STOP_DURING_READY_SET) {
@@ -165,5 +172,6 @@ static int verify_ready(enum ReadyWindow window)
 int exercise(void)
 {
     return !verify(0) || !verify(1) || !verify_ready(READY_MISSING) ||
-           !verify_ready(READY_SET_FAILS) || !verify_ready(STOP_DURING_READY_SET);
+           !verify_ready(READY_SET_FAILS) || !verify_ready(STOP_BEFORE_READY_SET) ||
+           !verify_ready(STOP_DURING_READY_SET);
 }

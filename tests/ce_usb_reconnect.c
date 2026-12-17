@@ -19,13 +19,13 @@ static CE_HANDLE handles[PROJECTION_SIGNAL_COUNT];
 static unsigned consumed, resets, statuses, wrong;
 enum CancelPoint { NO_CANCEL, AFTER_WAIT, DURING_RESET };
 static enum CancelPoint cancel_point;
-static unsigned late_signal, cancelled;
+static unsigned late_signal, wait_result, injected_result;
 
 uint32_t WaitForSingleObject(CE_HANDLE handle, uint32_t timeout)
 {
     if (handle != handles[PROJECTION_CANCEL] || timeout)
         wrong = 1;
-    return cancelled ? 0 : WIN_WAIT_TIMEOUT;
+    return wait_result;
 }
 
 uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *events, int all, uint32_t timeout)
@@ -39,7 +39,7 @@ uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *events, int all, ui
         if (consumed++)
             return PROJECTION_CANCEL;
         if (cancel_point == AFTER_WAIT)
-            cancelled = 1;
+            wait_result = injected_result;
         return late_signal;
     }
     return signals[consumed++];
@@ -54,7 +54,7 @@ int EventModify(CE_HANDLE event, uint32_t action)
         return 0;
     ++resets;
     if (cancel_point == DURING_RESET)
-        cancelled = 1;
+        wait_result = injected_result;
     return 1;
 }
 
@@ -62,7 +62,8 @@ static void report(void *context, enum I30UsbProjectionStatus status)
 {
     (void)context;
     if (cancel_point) {
-        if (statuses++ || status != I30_USB_WAITING)
+        enum I30UsbProjectionStatus wanted = statuses++ == 0 ? I30_USB_WAITING : I30_USB_UNAVAILABLE;
+        if (status != wanted)
             wrong = 1;
         return;
     }
@@ -73,29 +74,35 @@ static void report(void *context, enum I30UsbProjectionStatus status)
 static int normal_sequence(void)
 {
     cancel_point = NO_CANCEL;
-    consumed = resets = statuses = wrong = cancelled = 0;
+    consumed = resets = statuses = wrong = 0;
+    wait_result = WIN_WAIT_TIMEOUT;
     wait_for_projection(handles, report, 0);
     return !wrong && consumed == COUNT(signals) && resets + 1U == consumed &&
            statuses == COUNT(expected);
 }
 
-static int cancel_sequence(enum CancelPoint point, unsigned signal)
+static int stop_sequence(enum CancelPoint point, unsigned signal, uint32_t stop_result)
 {
     cancel_point = point;
     late_signal = signal;
-    consumed = resets = statuses = wrong = cancelled = 0;
+    injected_result = stop_result;
+    consumed = resets = statuses = wrong = 0;
+    wait_result = WIN_WAIT_TIMEOUT;
     wait_for_projection(handles, report, 0);
-    return !wrong && cancelled && consumed == 1 && resets == (point == DURING_RESET) && statuses == 1;
+    return !wrong && wait_result == stop_result && consumed == 1 &&
+           resets == (point == DURING_RESET) && statuses == (stop_result ? 2 : 1);
 }
 
 int exercise(void)
 {
     for (unsigned i = 0; i < COUNT(handles); ++i)
         handles[i] = (CE_HANDLE)(i + 1U);
-    return !normal_sequence() ||
-           !cancel_sequence(AFTER_WAIT, PROJECTION_READY) ||
-           !cancel_sequence(AFTER_WAIT, PROJECTION_FAILURE) ||
-           !cancel_sequence(DURING_RESET, PROJECTION_READY) ||
-           !cancel_sequence(DURING_RESET, PROJECTION_FAILURE) ||
-           !normal_sequence();
+    if (!normal_sequence())
+        return 1;
+    for (unsigned signal = PROJECTION_FAILURE; signal <= PROJECTION_READY; ++signal) {
+        if (!stop_sequence(AFTER_WAIT, signal, 0) || !stop_sequence(DURING_RESET, signal, 0) ||
+            !stop_sequence(AFTER_WAIT, signal, UINT32_MAX) || !stop_sequence(DURING_RESET, signal, UINT32_MAX))
+            return signal;
+    }
+    return !normal_sequence();
 }

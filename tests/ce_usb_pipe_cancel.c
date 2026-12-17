@@ -2,7 +2,8 @@
 #include "../src/ce/ce_aa_usb_client.c"
 
 enum Scenario { CANCEL_BEFORE, CANCEL_IN_OPEN, CANCEL_OUT_OPEN, OUT_OPEN_FAIL, OUT_CLOSE_FAIL,
-                IN_CLOSE_FAIL, BOTH_CLOSE_FAIL, CANCEL_OUT_CLOSE, CANCEL_IN_CLOSE, CANCEL_READY_OPEN, LIVE };
+                IN_CLOSE_FAIL, BOTH_CLOSE_FAIL, CANCEL_OUT_CLOSE, CANCEL_IN_CLOSE, CANCEL_READY_OPEN,
+                READY_OPEN_FAIL, READY_SET_FAIL, READY_GATE_WAIT_FAIL, LIVE };
 static enum Scenario scenario;
 static unsigned cancelled, opened, exchanged, closed;
 enum Event { GATE = 1, SWITCH, READY, FAILURE, EVENTS };
@@ -39,6 +40,8 @@ CE_HANDLE CreateEventW(void *security, int manual, int initial, const CE_WCHAR *
     (void)security; (void)manual; (void)initial;
     for (unsigned event = GATE; event < EVENTS; ++event) {
         if (same_name(name, names[event])) {
+            if (event == READY && scenario == READY_OPEN_FAIL)
+                return 0;
             if (event == READY && scenario == CANCEL_READY_OPEN)
                 cancelled = 1;
             ++references[event];
@@ -67,6 +70,8 @@ int EventModify(CE_HANDLE handle, uint32_t action)
         ++invalid;
         return 0;
     }
+    if (event == READY && scenario == READY_SET_FAIL)
+        return 0;
     ++signals[event];
     return 1;
 }
@@ -77,6 +82,8 @@ void Sleep(uint32_t ms) { (void)ms; }
 uint32_t WaitForSingleObject(CE_HANDLE gate, uint32_t ms)
 {
     (void)gate; (void)ms;
+    if (scenario == READY_GATE_WAIT_FAIL && references[READY])
+        return UINT32_MAX;
     return cancelled ? 0 : WAIT_TIMEOUT;
 }
 
@@ -182,5 +189,8 @@ int exercise(void)
            !verify_attach(CANCEL_READY_OPEN) || !verify_attach(LIVE) ||
            !verify_attach(OUT_CLOSE_FAIL) || !verify_attach(LIVE) ||
            !verify_attach(IN_CLOSE_FAIL) || !verify_attach(LIVE) ||
-           !verify_attach(BOTH_CLOSE_FAIL) || !verify_attach(LIVE);
+           !verify_attach(BOTH_CLOSE_FAIL) || !verify_attach(LIVE) ||
+           !verify_attach(READY_OPEN_FAIL) || !verify_attach(LIVE) ||
+           !verify_attach(READY_SET_FAIL) || !verify_attach(LIVE) ||
+           !verify_attach(READY_GATE_WAIT_FAIL) || !verify_attach(LIVE);
 }
