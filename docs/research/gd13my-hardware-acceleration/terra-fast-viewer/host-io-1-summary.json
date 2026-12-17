@@ -1,0 +1,45 @@
+{
+  "scope": "fully enclosed host backing-file calls; not physical IO latency or guest CPU time",
+  "extent": {
+    "object_id": 8,
+    "first_cluster": 322478,
+    "last_cluster": 268435455,
+    "status": 0,
+    "start_ticks": 7393900,
+    "end_ticks": 10169563,
+    "host_start": 326383.1409134,
+    "host_end": 326404.2073475,
+    "owner_id": 14,
+    "target_open_active": false,
+    "target_read_active": false,
+    "target_fsd_read_scope": true,
+    "object_delta_bytes": 192
+  },
+  "target_fsd_read": {
+    "owner_id": 14,
+    "succeeded": true,
+    "start_ticks": 7393678,
+    "end_ticks": 10171638,
+    "host_start": 326383.138711,
+    "host_end": 326404.2284471,
+    "kind": "read",
+    "requested_bytes": 95656
+  },
+  "crossing_calls_excluded": 0,
+  "calls": {
+    "seek": {
+      "count": 3044,
+      "failed": 0,
+      "wall_s": 0.0124555,
+      "thread_cpu_s": 0.0,
+      "returned_bytes": 0
+    },
+    "read": {
+      "count": 3044,
+      "failed": 0,
+      "wall_s": 0.0345413,
+      "thread_cpu_s": 0.046875,
+      "returned_bytes": 8284672
+    }
+  }
+}

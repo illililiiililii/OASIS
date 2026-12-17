@@ -1,0 +1,34 @@
+{
+  "scope": "BytesIO seek/read in-process only, not a guest or physical IO benchmark",
+  "iterations_per_run": 10000,
+  "runs": [
+    {
+      "enabled": false,
+      "elapsed_s": 0.0012238999479450285
+    },
+    {
+      "enabled": true,
+      "elapsed_s": 0.02955049998126924
+    },
+    {
+      "enabled": true,
+      "elapsed_s": 0.030075600021518767
+    },
+    {
+      "enabled": false,
+      "elapsed_s": 0.0011544000008143485
+    },
+    {
+      "enabled": false,
+      "elapsed_s": 0.0011816000333055854
+    },
+    {
+      "enabled": true,
+      "elapsed_s": 0.02315160003490746
+    }
+  ],
+  "median_s": {
+    "False": 0.0011816000333055854,
+    "True": 0.02955049998126924
+  }
+}

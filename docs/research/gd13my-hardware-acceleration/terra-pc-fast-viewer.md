@@ -255,3 +255,17 @@ $env:PYTHONPATH='src;tools;tests'
 [새 원본](terra-fast-viewer/file-context-2.probe.json)에서 대상 open의 생성 문맥과 반환 값은 일치했다. FSD read 진입·종료 3,173쌍, extent 1,155쌍, open 1,220쌍이 모두 짝지어졌고 해당 관측기의 오류·누락·미종료는 0이다. owner 13의 대상 FSD read 진입 R2는 95,656바이트이며 host 24.679초 동안 성공 반환했다. 그 read의 최상위 FSD 호출 범위 안에서 first cluster 322478→EOC의 extent가 24.656초 실행됐다. 최초 관측으로 같은 스레드의 호출 시각 중첩뿐 아니라 대상 FSD read가 추적된 호출 스택 맨 위에 남아 있음을 확인했다. 직접 객체 일치는 여전히 false이며 extent 객체와 파일 문맥+0x10이 가리키는 객체의 상대 차이는 +192바이트다. 구조체의 소유 관계는 디스어셈블리로 확인 전까지 확정하지 않는다. 대형 파일의 작은 읽기에서도 긴 FAT 순회가 호출 안에 나타날 수 있음을 보여 주지만 다른 파일이나 매번 반복된다는 뜻은 아니다.
 
 이 실행은 RTC·R4 보조 시작·소프트웨어 GL, USB 없음과 복수의 읽기 전용 hook을 사용했다. 실행 중 Sol의 경량 ARM 단위 시험이 잠시 겹쳤으므로 경과 시간은 단독 성능 A/B 표본으로 쓰지 않으며 CPU 실행 시간이나 물리 MMC 지연으로 해석하지 않는다. 최종 [PNG](terra-fast-viewer/file-context-2.png)는 지도이고 메뉴 진입은 확인하지 못했다. 원본 guest·serial·콘솔은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/file-context-2.{json,serial.log,probe.json}` 및 `file-context-2-console.log`에 보존한다. 통합 홈 뷰어는 별도 실행으로 복원 중이다.
+
+### 호스트 저장장치 호출 계측 준비
+
+선택형 [호스트 파일 관측기](../../../tools/oasis_mmc_host_io_trace.py)는 가상 MMC의 기존 backing file에 `seek`와 `read`를 그대로 전달하고 각각 host monotonic 및 호출 스레드 CPU 구간만 기록한다. 데이터·경로는 기록하지 않고 반환 바이트열과 예외를 그대로 전달한다. 실제 디스크 지연 또는 캐시 미스라고 해석하지 않는다. 단축 읽기·예외·기록 용량 초과·관측 실패와 가상 MMC의 정상/단축 읽기 동치는 [격리 시험](../../../tests/test_oasis_mmc_host_io_trace.py)으로 확인했다. 이 기능은 부팅 연구 도구에 명시적으로 `--mmc-host-io-trace`를 줄 때만 실행된다.
+
+[관측 오버헤드 파일럿](terra-fast-viewer/mmc-host-trace-overhead-1.json)은 BytesIO에 대해 seek/read 1만 쌍을 조건별 3회 교차했다. 중앙값은 미관측 0.00118초, 관측 0.02955초다. 메모리 대역에 대한 Python 기록 비용이므로 실제 파일, WinCE 부팅 오버헤드 또는 CPU 비중으로 환산하지 않는다. 게스트 A/B와 이 구간의 원본 대조는 별도로 수행해야 한다. 재현: `python -B tools/oasis_mmc_trace_overhead.py --out <new-output.json>` (`PYTHONPATH=src;tools;tests`).
+
+### 순정 부팅에서 host backing 파일 시간과 FAT 순회 분리
+
+[단독 실행 원본](terra-fast-viewer/host-io-1.probe.json)과 [재계산 요약](terra-fast-viewer/host-io-1-summary.json)은 앞의 파일 문맥·read·extent 관측에 선택형 host 파일 호출 추적을 더한 결과다. Sol의 빌드·ARM 시험은 실행 전부터 종료까지 중지했고 실폰·USB는 사용하지 않았다. 대상 파일 read(R2=95,656)는 host 21.090초였고 같은 스레드의 그 FSD read 범위 내 FAT extent가 host 21.066초였다. 두 객체의 상대 차이는 재차 +192바이트이며 직접 동일성은 false다. 경계에 걸친 host 호출은 0건이다.
+
+extent 안에서 **가상 MMC 전체**의 backing 파일 `seek`와 `read`는 각 3,044건이었다. 다른 요청도 섞인 전체 합이며 그 모두가 지도 파일 요청이라는 뜻은 아니다. 각각의 host 함수 경과 시간 합은 0.01246초와 0.03454초, 합 0.04700초였고 읽기 반환 합계는 8,284,672바이트, 실패와 관측 누락은 0건이었다. 이는 실제 함수 호출 구간만의 합계다. 파일 시스템 캐시, Python 관측 자체, 다른 guest 처리, 인터럽트 및 여러 코드 사이의 시간은 별도이며 물리 MMC 속도를 나타내지 않는다. 개별 `thread_time` 합은 Windows 시계의 거친 양자화 때문에 read 경과 합보다 클 수 있어 구간별 CPU 분해에 사용하지 않는다.
+
+동일 실행의 Step1 마커 사이 host wall은 21.888초, 프로세스 CPU 차이는 21.094초다. 이 수치는 마커 전체와 프로세스의 모든 스레드 기준이며 extent 자체의 순수 CPU 시간은 아니다. 한 회차와 여러 hook의 영향 때문에 개선률이나 다른 기기의 성능으로 일반화하지 않는다. [마지막 화면](terra-fast-viewer/host-io-1.png)은 지도이며 메뉴 진입은 확인하지 못했다. 전체 guest·serial·console은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/host-io-1.{json,serial.log,probe.json}` 및 `host-io-1-console.log`에 보존했다. 재계산은 `python -B tools/oasis_mmc_host_io_summary.py <probe.json> --out <new-summary.json>`이다. 관측기와 요약의 정상·누락·오류 경계 등을 포함한 관련 시험 19건이 통과했다.
