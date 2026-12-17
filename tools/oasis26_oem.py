@@ -36,21 +36,30 @@ def verify_stage(root):
     assert verify_copy(root/'USB',json.loads((root/'manifest.json').read_bytes())['files'])==44
 
 
-def inspect(journals, restored=False):
+def inspect(journals, restored=False, *, candidate=None, archive_pins=None):
     assert file_hash(STOCK)=='a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197'
+    from hashlib import sha256
     base=bound_snapshot(MEDIA,STOCK,OEM/'GD13MY',[],STOCK_PIN)
     official={p:bytes.fromhex(h) for p,h in hashes(base.payloads).items()}
+    if candidate is not None:
+        pair=load(candidate)
+        assert tuple(sha256(b).hexdigest() for b in pair)==archive_pins
     if not journals:
         pins=('55af8655ee58060b3a3607353f09975421bef0dadd6464839e343f5a4a132f07',
               'a33ae79f6fca9b976071b0c80a2cbd94c10ea94eab677394caa5cf802a4b94d9')
-        preflight=assess_pair(base,load(ROOT/'archive'),pins)
+        preflight=assess_pair(base,load(ROOT/'archive'),pins) if candidate is None else assess_pair(base,pair,archive_pins)
         assert not preflight['conditions'][0]['reject']
         print('Capacity',json.dumps(preflight),flush=True)
     assert len(official)==119
-    installed=(ROOT/'installed.json').read_bytes()
-    from hashlib import sha256
-    assert sha256(installed).hexdigest()=='3362c4dad367621d6e2695a72eb30effd435f1427bdee436a86820ce830bfa92'
-    expected={p:bytes.fromhex(h) for p,h in json.loads(installed).items()}
+    if candidate is None:
+        installed=(ROOT/'installed.json').read_bytes()
+        assert sha256(installed).hexdigest()=='3362c4dad367621d6e2695a72eb30effd435f1427bdee436a86820ce830bfa92'
+        expected={p:bytes.fromhex(h) for p,h in json.loads(installed).items()}
+    else:
+        expected={p:bytes.fromhex(h) for p,h in hashes(pair).items()}
+        assert TARGET not in expected
+        expected[TARGET]=official[TARGET]
+        del pair
     assert len(expected)==123 and expected[TARGET]==official[TARGET]
     with STOCK.open('rb') as f:
         parts=disk_partition_ranges(f.read(512))

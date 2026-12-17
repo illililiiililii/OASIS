@@ -1,0 +1,180 @@
+{
+  "files": {
+    "avnrecovery.exe": {
+      "bytes": 7168,
+      "sha256": "3da922bf687d5574f1890bbbc05e41192b06d964a0f0bf45e25b5dbd90e4f770"
+    },
+    "common/map.hdr": {
+      "bytes": 75008,
+      "sha256": "d45e244644db6b6ca09c017558822bcab8518e17ada6eec520ecaf85edc42450"
+    },
+    "common/map.spd.000": {
+      "bytes": 1063906489,
+      "sha256": "f340bd6d7380b6a85042ea9476bada1d5d4d0db0d89b9089d0262fdbba517e39"
+    },
+    "common/map.spd.001": {
+      "bytes": 1069777105,
+      "sha256": "b972154f9300cff55cd8b8e62c50de28bd90242fb80ee5f1505670e079994562"
+    },
+    "common/map.spd.002": {
+      "bytes": 393880506,
+      "sha256": "22bc9c3cf5d2b9a0f274bad408053986c955186ab987a22f4d9e44f5f60bb873"
+    },
+    "gd/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd/app.hdr": {
+      "bytes": 10264,
+      "sha256": "c1d915e0fb139c0cacb473dd03a1b58040365fbc350a45118192704e0f8b05ba"
+    },
+    "gd/app.spd.000": {
+      "bytes": 23779858,
+      "sha256": "e54244935c8745fdd1901ca7e436dab4bb1e79537964b1173883e9c3261a876a"
+    },
+    "gd/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd/install.crc": {
+      "bytes": 1107,
+      "sha256": "94186ce1dfb6f50d563ae0cce6e872af652248ab7e476977393e4084b0a793d3"
+    },
+    "gd/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd/micom.hdr": {
+      "bytes": 360,
+      "sha256": "94a7636b89e5da00809be0f44fbf6a4481bf268e95066bc85d04602857e604c9"
+    },
+    "gd/micom.spd.000": {
+      "bytes": 173308,
+      "sha256": "ce379e32dc68e3ca0746d6c70344762243697d19d94054c10f792ad31ded355e"
+    },
+    "gd/model.bin": {
+      "bytes": 60,
+      "sha256": "cda703d32e57f024f43bffdf22bc3228c8f4f6205d1f009b4ededbb0b5debffc"
+    },
+    "gd13my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd13my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd13my/app.hdr": {
+      "bytes": 10312,
+      "sha256": "49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69"
+    },
+    "gd13my/app.spd.000": {
+      "bytes": 13396014,
+      "sha256": "6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759"
+    },
+    "gd13my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd13my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd13my/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd13my/install.crc": {
+      "bytes": 1107,
+      "sha256": "71fbe9c48fbf0ce0d579922759973ed424ee95ece4be319a6a55ae47c4ec99c6"
+    },
+    "gd13my/install.ini": {
+      "bytes": 2497,
+      "sha256": "a433cacf6273bdd26af2dd1aff22ebd821b73d35f8c217f600ba615db0b9c3de"
+    },
+    "gd13my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "gd13my/micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "gd13my/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "gd14my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd14my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd14my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "709ad5a91f755c3438a3a8c2c0eb8efce1bdc68743ad6c3e3063c9d9e26e16a0"
+    },
+    "gd14my/app.spd.000": {
+      "bytes": 23470980,
+      "sha256": "d049a7bdf74e88de49637020ff9efa062c9a5b097173de9eb18f16b893073b65"
+    },
+    "gd14my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd14my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "d94a513581c16eff4bf98b70aa0cf91a735a91295d4e82a99a7bda42a2346780"
+    },
+    "gd14my/bsp.spd.000": {
+      "bytes": 13148396,
+      "sha256": "f55fdf18fb283b7bdefa69140c895501fa56480fa2604d6507b8fa6dcd405297"
+    },
+    "gd14my/install.crc": {
+      "bytes": 1107,
+      "sha256": "a1f6d44b96dc879134066edfa14633e9f5c56edf6e797a32a9174771d126476d"
+    },
+    "gd14my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd14my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "180ed46b163dbed62396a31f786fa2e63fb270a506011b30e33b132cd4baff47"
+    },
+    "gd14my/micom.spd.000": {
+      "bytes": 173590,
+      "sha256": "a66759e195f8727c7590f181a1bf034d3c40a0b5515bda98d09e0a1ad462398f"
+    },
+    "gd14my/model.bin": {
+      "bytes": 68,
+      "sha256": "880a299aa7d86a712c796783fb7eedd024abd6d8a0580c32f7e9a6c3b99cecda"
+    },
+    "i30_2013.ver": {
+      "bytes": 2218,
+      "sha256": "afd6d2fb18ee6d35bd00eefcfb210c483cc0962a84a70693da34da293d494c6a"
+    },
+    "install.exe": {
+      "bytes": 346112,
+      "sha256": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a"
+    },
+    "install.md5": {
+      "bytes": 16,
+      "sha256": "48af6031fe2eba6b3df4c9d58bbbab305244eff57b722788f98df1ecfef4108e"
+    }
+  }
+}

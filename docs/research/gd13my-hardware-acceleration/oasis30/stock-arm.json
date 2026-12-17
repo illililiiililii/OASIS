@@ -1,0 +1,80 @@
+[
+  {
+    "case": "denied",
+    "exit": 2,
+    "opened": 0,
+    "bytes": 0
+  },
+  {
+    "case": "pending",
+    "exit": 2,
+    "opened": 0,
+    "bytes": 0
+  },
+  {
+    "case": "space",
+    "exit": 2,
+    "opened": 0,
+    "bytes": 0
+  },
+  {
+    "case": "settings",
+    "exit": 2,
+    "opened": 0,
+    "bytes": 0
+  },
+  {
+    "case": "missing",
+    "exit": 3,
+    "opened": 0,
+    "bytes": 0
+  },
+  {
+    "case": "tail",
+    "exit": 4,
+    "opened": 1,
+    "bytes": 0
+  },
+  {
+    "case": "high",
+    "exit": 4,
+    "opened": 1,
+    "bytes": 0
+  },
+  {
+    "case": "short",
+    "exit": 5,
+    "opened": 119,
+    "bytes": 58
+  },
+  {
+    "case": "mutate",
+    "exit": 6,
+    "opened": 119,
+    "bytes": 59
+  },
+  {
+    "case": "clean",
+    "exit": 10,
+    "opened": 119,
+    "bytes": 165045242
+  },
+  {
+    "case": "drift",
+    "exit": 7,
+    "opened": 119,
+    "bytes": 165045242
+  },
+  {
+    "case": "loss",
+    "exit": 8,
+    "opened": 119,
+    "bytes": 165045242
+  },
+  {
+    "case": "close",
+    "exit": 9,
+    "opened": 119,
+    "bytes": 165045242
+  }
+]

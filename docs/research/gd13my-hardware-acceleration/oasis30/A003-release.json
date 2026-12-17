@@ -1,0 +1,20 @@
+{
+  "archive": {
+    "APP.hdr": "49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69",
+    "APP.spd.000": "6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759"
+  },
+  "app_count": 122,
+  "pc_capacity_profile": null,
+  "observed_pc_av_chain_breaks": null,
+  "certificates": {},
+  "failures": [
+    "APP archive has no matching PC capacity qualification",
+    "ca certificate missing from APP",
+    "client certificate missing from APP",
+    "approved peer SHA-256 pin missing or malformed in APP",
+    "client key missing from APP"
+  ],
+  "physical_installation": "HOLD",
+  "physical_rtc_and_peer_enrolment": "UNKNOWN",
+  "approved_independent_recovery_on_target": "UNKNOWN"
+}

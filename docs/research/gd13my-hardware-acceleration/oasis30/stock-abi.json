@@ -1,0 +1,83 @@
+{
+  "file": "stock30.exe",
+  "machine": "0x01c2",
+  "subsystem": 9,
+  "version": "6.0",
+  "entry_rva": "0x11bc",
+  "image_base": "0x10000",
+  "image_size": 32768,
+  "imports": [
+    {
+      "ordinal": 168,
+      "name": "CreateFileW",
+      "iat_rva": "0x705c"
+    },
+    {
+      "ordinal": 172,
+      "name": "GetFileSize",
+      "iat_rva": "0x7060"
+    },
+    {
+      "ordinal": 166,
+      "name": "GetFileAttributesW",
+      "iat_rva": "0x7064"
+    },
+    {
+      "ordinal": 516,
+      "name": "GetLastError",
+      "iat_rva": "0x7068"
+    },
+    {
+      "ordinal": 170,
+      "name": "ReadFile",
+      "iat_rva": "0x706c"
+    },
+    {
+      "ordinal": 553,
+      "name": "CloseHandle",
+      "iat_rva": "0x7070"
+    },
+    {
+      "ordinal": 184,
+      "name": "GetDiskFreeSpaceExW",
+      "iat_rva": "0x7074"
+    },
+    {
+      "ordinal": 50,
+      "name": "GetProcessHeap",
+      "iat_rva": "0x7078"
+    },
+    {
+      "ordinal": 46,
+      "name": "HeapAlloc",
+      "iat_rva": "0x707c"
+    },
+    {
+      "ordinal": 49,
+      "name": "HeapFree",
+      "iat_rva": "0x7080"
+    },
+    {
+      "ordinal": 541,
+      "name": "OutputDebugStringW",
+      "iat_rva": "0x7084"
+    },
+    {
+      "ordinal": 6,
+      "name": "ExitThread",
+      "iat_rva": "0x7088"
+    }
+  ],
+  "sha256": "4ad8a35acf7b65c3dac24c441a178d851d5e99ec9ceedc44a5b48641cb6c2dac",
+  "stock_files": 119,
+  "min_free": 88000512,
+  "source": [
+    "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7",
+    "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+  ],
+  "budget_only": [
+    "f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c",
+    "89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc"
+  ],
+  "installation": "HOLD"
+}

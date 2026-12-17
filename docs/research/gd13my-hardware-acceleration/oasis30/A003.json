@@ -1,0 +1,20 @@
+{
+  "label": "GD13MY.KOR.SOP.00.061.A003",
+  "status": "PC-ONLY-HOLD",
+  "base": [
+    "f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c",
+    "89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc"
+  ],
+  "changed": {
+    "/application/navi/i30ddraw.dll": "728e5ec7007708b1f33d00d3c7d8ee83a9a9244c916a7ce2d71bb3eaad7e4bc3"
+  },
+  "retained": {
+    "/application/av/rbmedia_lit.gcf": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+  },
+  "archive": {
+    "APP.hdr": "49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69",
+    "APP.spd.000": "6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759"
+  },
+  "manifest": "6f3c34cb3020dbbd84a8b7a718c75d3aff688a7d1ed1b1dfd9ac813d96a41d3d",
+  "files": 44
+}

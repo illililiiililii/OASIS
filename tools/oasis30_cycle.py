@@ -1,0 +1,52 @@
+"""OASIS read-only A002 or A003 sources, disposable OEM WinCE journals only."""
+import os
+import json
+import sys
+import oasis26_oem as lab
+
+ROOT = lab.WORK/'first-vehicle-sol-061-a002/INSTALL-HOLD'
+PINS = ('f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c',
+        '89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc')
+MANIFEST = '2300d32d358ef9d796ac9dfff5f41d68826bca8d9dace6cf7713af247b3f2452'
+
+
+def main():
+    candidate = sys.argv[1:] == ['A003']
+    root_path, payloads, manifest = ROOT, PINS, MANIFEST
+    if candidate:
+        root_path = lab.WORK/'astra30/A003-PC-ONLY-HOLD'
+        payloads = ('49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69',
+                    '6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759')
+        manifest = '6f3c34cb3020dbbd84a8b7a718c75d3aff688a7d1ed1b1dfd9ac813d96a41d3d'
+    if not __debug__ or (len(sys.argv)!=1 and not candidate) or lab.disk_usage(lab.WORK).free<12*1024**3:
+        raise ValueError('fresh offline trial only')
+    lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
+    assert lab.RUN.resolve()==lab.RUN
+    lab.RUN.mkdir()
+    lab.MANIFEST[root_path]=manifest
+    assert lab.file_hash(lab.OPS)=='87ec907c7a2a806027b77f9e493d8f1b955c54ce88f63e5bbdb8fd4de0e9a302'
+    assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
+    assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
+    assert lab.file_hash(lab.RESTORE_UI)=='9ea90acc2516045740071487acda4f0ddc8c6a5b469861d81bf96c3c49632ad9'
+    os.environ.update(GD13MY_CLOCK_DLL=str(lab.CLOCK),GD13MY_OBSERVE_ROOT_STORE='1',
+                      GD13MY_LOCAL_ROM=str(lab.BUILD.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'))
+    journals=[]
+    def verify(label,restore=False):
+        with lab.bind(root_path,manifest):
+            result=lab.inspect(journals,restore,candidate=root_path/'USB/GD13MY',archive_pins=payloads)
+        (lab.RUN/(label+'.json')).write_text(json.dumps(result,indent=2))
+        print(label,result['members'],result['owned'],flush=True)
+    lab.verify_stage(root_path)
+    lab.verify_stage(lab.BACK)
+    verify('initial')
+    for name,root in [('install',root_path),('restore',lab.BACK)]:
+        for step in ('prepared','applied','cold'):
+            key=name+'-'+step
+            lab.phase(key,journals,None if step=='cold' else step,root)
+            if step!='prepared':
+                verify(key,root==lab.BACK)
+        lab.verify_stage(root)
+
+
+if __name__=='__main__':
+    main()
