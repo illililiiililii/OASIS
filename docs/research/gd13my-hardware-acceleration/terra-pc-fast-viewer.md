@@ -353,3 +353,5 @@ $env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-uart3-experiment.
 ```
 
 추가 교차 시험에서는 동일 `DebugUart` 모델에 1·2·4바이트 쓰기와 soft reset을 순서대로 적용하고 각 단계에서 후보의 1·2·4바이트 읽기를 기준과 비교했다. UART DLAB 및 0xbf 모드 변경, 전송 바이트·divisor, 범위 밖 주소와 3바이트 fallback, reset 후 읽기, 최종 레지스터 배열과 출력·읽기 수 합계가 일치했다. 이 추가 시험을 포함한 55개 통과 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/uart3-unit-2.log`다. 격리 시험 시 D: 여유 44,780,752,896바이트였고 명시적 WinCE·실폰 시험은 수행하지 않았다. 실시간 IRQ·시스템 전체 동치는 아직 확인하지 않았다.
+
+추가 격리 Unicorn 실행에서는 ARM UART 읽기 루프 도중 실제 `GpTimer`·`OmapIntc` 모델을 가상 clock으로 구동하고 IRQ37 pending 및 타이머 ACK·재설정을 반복했다. 기준/후보의 모든 서비스 PC·크기·clock units·pending 순서와 최종 상태가 일치했고 IRQ37 발생도 확인했다. 이는 실 WinCE 예외 진입이나 후방·USB IRQ 전체 회귀가 아니다.
