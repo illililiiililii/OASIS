@@ -72,3 +72,5 @@ Sol과 조율하고 기존 통합 홈 뷰어를 정상 종료한 뒤, USB 없는
 후자의 backing read는 837회/0.026초로 MMC 명령 내부에 포함될 수 있다. `devices_poll`과 LCD 등 경계도 중첩되고 시간 측정 wrapper 자체의 호출 비용이 포함된다. Windows thread CPU의 개별 호출 해상도가 거칠어 합산을 CPU 비율로 사용하지 않는다. OS 파일 캐시, guest FAT 연산, ARM 실행·스케줄링과 실제 MMC 장치 지연은 이 표로 분리할 수 없다. IRQ poll은 검토 대상이지만 그 수치만으로 전체 지연의 원인을 확정하지 않는다.
 
 [대조 원본](terra-fast-viewer/init-phase-control-1.probe.json), [계측 원본](terra-fast-viewer/init-phase-profile-1.probe.json), [마커 차분](terra-fast-viewer/init-phase-summary-1.json), [차분 도구](../../../tools/oasis_perf_phase_summary.py). PNG도 같은 디렉터리에 보존했다. 이번 관측의 guest·host 속도와 오래된 별도 메모리 압박 회차를 직접 비교하지 않는다. 종료 후 기존 뷰어를 원래 입력 및 상태로 다시 시작했다.
+
+`OmapIntc.pending()`의 임시 리스트 생성을 없애기 위해 모든 소스 콜백은 계속 호출하면서 첫 IRQ만 보관하는 Python 루프를 탐색했다. 부작용 없는 가짜 소스 네 개·모두 비활성인 독립 마이크로 실험에서 20만 회 × 5의 중앙값은 기존 대비 약 1.04배의 시간이었다. 실행 중 통합 홈이 있어 노이즈가 있으며 실제 Unicorn·타이머 부작용을 포함하지 않는다. 개선 근거가 부족해 코어에는 적용하지 않았다. 특히 첫 pending에서 조기 탈출하면 뒤쪽 마스크된 타이머의 latch 갱신을 생략할 수 있으므로 허용하지 않는다.
