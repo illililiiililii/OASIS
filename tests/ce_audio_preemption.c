@@ -66,8 +66,10 @@ static unsigned video_stops, decoder_closes;
 static Projection session;
 #ifdef OASIS_GRACE19
 enum ExitCase { PEER_GOODBYE, LOCAL_ACK, CROSSED_GOODBYE, CROSSED_SEND_FAILURE };
+enum GateCase { EXISTING_GATE, NEW_GATE, CREATE_GATE_FAILED, SIGNAL_GATE_FAILED };
 static enum ExitCase exit_case;
-static unsigned sent_goodbye, sent_reply, retired_gate;
+static enum GateCase gate_case;
+static unsigned sent_goodbye, sent_reply, opened_gate, signaled_gate, closed_gate, closed_local;
 static uint32_t last_error;
 #endif
 static const BYTE *last_pcm;
@@ -84,8 +86,10 @@ void i30_video_close(I30Video *decoder) { if (decoder) ++decoder_closes; }
 int EventModify(CE_HANDLE event, uint32_t action)
 {
 #ifdef OASIS_GRACE19
-    if (event == (CE_HANDLE)4 && action == 3U)
-        ++retired_gate;
+    if (event == (CE_HANDLE)4 && action == 3U) {
+        ++signaled_gate;
+        return gate_case != SIGNAL_GATE_FAILED;
+    }
 #endif
     if (event == session.video_stopped && action == 3U)
         ++video_stops;
@@ -132,7 +136,10 @@ CE_HANDLE CreateEventW(void *security, int manual, int initial, const CE_WCHAR *
         return (CE_HANDLE)3;
     }
     if (!*suffix && *name == L'G') {
-        last_error = 183U;
+        ++opened_gate;
+        if (gate_case == CREATE_GATE_FAILED)
+            return 0;
+        last_error = gate_case == NEW_GATE ? 0 : 183U;
         return (CE_HANDLE)4;
     }
 #endif
@@ -145,7 +152,18 @@ uint32_t WaitForSingleObject(CE_HANDLE handle, uint32_t timeout)
     return handle == (CE_HANDLE)3 && !timeout && exit_case != PEER_GOODBYE ? 0U : 258U;
 }
 #endif
-int CloseHandle(CE_HANDLE handle) { (void)handle; return 1; }
+int CloseHandle(CE_HANDLE handle)
+{
+#ifdef OASIS_GRACE19
+    if (handle == (CE_HANDLE)4)
+        ++closed_gate;
+    if (handle == (CE_HANDLE)3)
+        ++closed_local;
+#else
+    (void)handle;
+#endif
+    return 1;
+}
 CE_HANDLE GetDC(CE_HANDLE window) { (void)window; return 0; }
 int ReleaseDC(CE_HANDLE window, CE_HANDLE dc) { (void)window; (void)dc; return 1; }
 #ifdef I30_RETURN15_CASES
@@ -250,13 +268,18 @@ static int exercise_exit(void)
 {
     static const I30SecureChannel wire = {.send = send_exit, .receive = receive_exit};
     for (exit_case = PEER_GOODBYE; exit_case <= CROSSED_SEND_FAILURE; ++exit_case) {
-        sent_goodbye = sent_reply = retired_gate = 0;
-        int graceful = i30_projection_video(&wire, (CE_HANDLE)1, 0, 0, 0, 0, 0, NULL);
-        if (sent_goodbye != (unsigned)(exit_case != PEER_GOODBYE) ||
-            sent_reply != (unsigned)(exit_case != LOCAL_ACK) ||
-            graceful != (exit_case != CROSSED_SEND_FAILURE) ||
-            retired_gate != (unsigned)(exit_case == LOCAL_ACK || exit_case == CROSSED_GOODBYE))
-            return 120 + exit_case;
+        const int retire = exit_case == LOCAL_ACK || exit_case == CROSSED_GOODBYE;
+        for (gate_case = EXISTING_GATE; gate_case <= SIGNAL_GATE_FAILED; ++gate_case) {
+            sent_goodbye = sent_reply = opened_gate = signaled_gate = closed_gate = closed_local = 0;
+            int graceful = i30_projection_video(&wire, (CE_HANDLE)1, 0, 0, 0, 0, 0, NULL);
+            if (sent_goodbye != (unsigned)(exit_case != PEER_GOODBYE) ||
+                sent_reply != (unsigned)(exit_case != LOCAL_ACK) ||
+                graceful != (exit_case != CROSSED_SEND_FAILURE) ||
+                opened_gate != (unsigned)retire || closed_local != 1 ||
+                closed_gate != (unsigned)(retire && gate_case != CREATE_GATE_FAILED) ||
+                signaled_gate != (unsigned)(retire && (gate_case == EXISTING_GATE || gate_case == SIGNAL_GATE_FAILED)))
+                return 120 + 4 * exit_case + gate_case;
+        }
     }
     return 0;
 }
