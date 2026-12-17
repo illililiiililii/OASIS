@@ -19,6 +19,7 @@ Sol의 변경은 PC 진단, 복구 관찰 모형, DSP 통계 설명과 선택형
 - Terra의 선택형 native timer PC 표본 연구 DLL과 ROM 블록 검사, .061 ARM 벤치 입력을 갖춘 전체 PC 자동 회귀는 **586개 실행, 실패 0, 15개 skip**. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-timer-pc-20261217.log`. 이는 연구 DLL을 지정한 회귀이며 그 DLL을 일반 실행에 채택하거나 실기 정확성을 입증하지 않는다. [표본 조건과 한계](terra-pc-fast-viewer.md#합성-재입력-후-타이머-읽기-위치-표본).
 - LR·CPSR을 기록한 v2 sampler와 .061 ARM 벤치 입력을 지정한 전체 회귀도 **586개 실행, 실패 0, 15개 skip**이었다. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-timer-lr-20261217.log`. 실행 중 추가한 저장 표본 검증까지 포함한 관련 9개 시험을 별도 통과했다. [관측과 한계](terra-pc-fast-viewer.md#타이머-재호출의-lr-및-irq-마스크).
 - Sol `57e2b9a`의 선택형 WinCE 사용자 종료 자원 반환 순서와 `5fba212`의 종료 중 보류 PCM credit 대조를 검토해 반영했다. 현재 소스 및 v2 연구 DLL과 ARM 벤치 입력을 사용한 PC 자동 회귀는 **588개 실행, 실패 0, 15개 skip**이다. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-5fb-20261217.log`. ARM 대역의 종료 중 PCM 폐기는 기존 동작과 동치이나 실제 전화기·CE USB 오류 121 및 동일 케이블 재접속의 검증은 아니다.
+- Sol `7ebf06e`·`410842c`의 WinCE 리스너 취소 시 파이프 개방 및 초기 전송 결과 대조, `24d0d37`의 PC 가상 분리 실패 시 읽기 정리, `aa74b5c`의 이전 실패 이벤트 소유권 부정 시험을 검토해 반영했다. Terra의 격리 보정 stack sampler와 함께 PC 전체 회귀 **596개 실행, 실패 0, 15개 skip**, 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-aa74-20261217.log`. Sol의 이벤트 대조는 모형 명명 이벤트의 수명 규칙을 사용하며 실제 CE 드라이버·폰에서 발생하는 경합이나 USB 오류 121의 해결 증거는 아니다. 진행 중 읽기의 실제 취소 및 종료 보장은 계속 조사한다.
 - 최초 빈 worktree 실행은 556개 중 15 failure, 30 error, 71 skip이었다. 생성된 `aasdk.pb`, PC zipapp, pin 검사하는 `wincedecompr.py`가 없어 재현 실패가 대부분이었다. 이 파일들은 본래 개발 worktree의 descriptor와 decoder를 복사하고 현재 소스에서 zipapp을 생성하여 통합 worktree에만 마련했으며 Git에 추가하지 않았다. 중간에 표준 `zipapp -m`의 종료 코드 전파 차이로 1개 실패했고, 프로젝트 빌드와 동일한 `raise SystemExit(main())` 진입점을 생성한 후 재검증했다. 초기와 중간 로그는 각각 `integration-full-unittest-20261217.log`, `integration-full-unittest-prepared-20261217.log`에 남았다.
 - 별도로 `test_av9_binding`은 기준 `058797a`에서도 40MiB 합성 FAT가 최신의 정식 256MiB DiskA 검사를 통과하지 못해 실패했다. 결속 시험의 합성 픽스처에서만 metadata 검사 호출을 격리하고, 동일 40MiB가 실제 metadata 검사에서 거부되는 부정 시험을 추가했다. 운영 검사 코드는 바꾸지 않았다. 이 모의 픽스처는 실제 정식 DiskA 검사 통과 증거가 아니다.
 
@@ -27,4 +28,4 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-다음 작업: Sol은 USB 오류 121 및 동일 케이블 재연결의 장치 경로를 계속 조사한다. Terra는 합성 입력 장애에서 관측한 타이머 호출의 상위 호출자를 제한적 스택 표본과 부정 대조로 분리한다. 자연 발생 보정 정체의 원인은 미확정이다. WinCE·성능 시험 전 Sol과 자원 배분을 조율하고 기존 뷰어를 복원한다. 장치 조작 없이 증명할 수 없는 복구 진입·영속성, 후방 안전과 물리 DMA는 미완료다.
+다음 작업: Sol은 USB 오류 121 및 동일 케이블 재연결의 장치 경로와 PC 읽기 종료 보장을 계속 조사한다. Terra는 합성 입력 장애에서 관측한 `0x8401ff40` 호출 경로의 반복 조건 및 자연 발생 정체와의 관계를 분리한다. 자연 발생 보정 정체의 원인은 미확정이다. WinCE·성능 시험 전 Sol과 자원 배분을 조율하고 기존 뷰어를 복원한다. 장치 조작 없이 증명할 수 없는 복구 진입·영속성, 후방 안전과 물리 DMA는 미완료다.
