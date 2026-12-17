@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+선택형 WinCE 사용자 종료의 WaveIn·WaveOut 반환 요청을 USB 입력 해제 및 `GOODBYE` 송신 앞으로 옮겼다. ARM 대역에서 두 송신 실패 조건을 확인했다. [WinCE 종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
+
 폰이 먼저 요청한 종료에서도 PC 수신기는 화면과 로컬 오디오를 먼저 반환한다. 응답 쓰기 실패·로컬 반환 실패·동시 종료를 대조했고 관련 PC 시험 73건이 통과했다. [PC 종료 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
 
 PC 수신기의 사용자 종료도 순정 화면과 로컬 오디오를 USB 키 해제보다 먼저 반환한다. 오류 121 대조를 포함한 관련 시험 70건 통과, CE 프로브와 zipapp 2건 건너뜀. [PC 오디오 인계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).

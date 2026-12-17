@@ -873,6 +873,10 @@ static int reset_pointer(Projection *video)
 }
 
 #ifdef OASIS_GRACE19
+#ifdef I30_CE_WAVE_NATIVE
+static void release_audio(Projection *video);
+#endif
+
 static int local_exit_pending(Projection *video)
 {
     return video->local_exit && WaitForSingleObject(video->local_exit,0) == 0;
@@ -890,6 +894,14 @@ static int send_local_exit(Projection *video)
     if (video->goodbye_sent)
         return GetTickCount() - video->goodbye_start < 500U;
     video->goodbye_start = GetTickCount();
+    /* Return local wave devices before an input release or GOODBYE can
+       block on USB. The UI handles hiding its projection window. */
+#ifdef I30_CE_WAVE_CAPTURE
+    stop_microphone(video);
+#endif
+#ifdef I30_CE_WAVE_NATIVE
+    release_audio(video);
+#endif
     if (!reset_pointer(video) ||
         !video->wire->send(video->wire->context,0,0,request,sizeof(request)))
         return 0;
