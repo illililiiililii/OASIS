@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## Terra 인수 이후 · PC 경계 보강
+
+PC MMC 사전 검사와 실제 게시 요청을 결속하고 변조·기존 명령 재생·백업 실패 복구를 검증했다. PC WinUSB의 닫힌 핸들 사용을 거부하고 종료·bulk OUT 실패 진단을 추가했다. [복구 결과](research/gd13my-hardware-acceleration/recovery29.md), [USB 결과](research/gd13my-hardware-acceleration/terra-usb-handoff.md). 이 변경들은 실제 장치 복구, USB 121 해결, 후방 안전 또는 DSP DMA 완료를 입증하지 않는다. ARM 격리 후방·USB 회귀 16건 통과, 기존 `wchar_t` 링크 경고 유지. 43/100, 실기 HOLD, RC6 보류.
+
 ## OASIS 29 · 27C 저장장치 판정 정정 · 실기 HOLD
 
 27C의 두 순정 반환 경로는 파일 119개 및 화면만 일치했다. 양쪽 FAT[0]이 모두 0x000334d4로 손상되어 콜드 부팅 후에도 저장장치 불합격이다. 기존 정상 PC26 여섯 단계는 재대조 통과했으나 전원 중단 후 재시도는 실패한다. 이전 27C 성공 표현보다 이 판정이 우선한다. 미소유 체인 자동 수리, 동일 매체 재시도, 일반 설치·RC6 금지. PC 단계 전후 원본 해시와 소유권 검사 및 적용 중 명령별 사전 차단 구현. APP 없는 가상 WinCE의 수동 검사기 실행과 독립 순정 복원은 별개다. 근거는 docs/research/gd13my-hardware-acceleration/oasis29.md 및 recovery29.md.
