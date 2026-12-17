@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC USB 읽기 대기·작업자 정리 중 예외가 발생하면 브리지가 물리 핸들을 계속 소유하고, 다음 폴링에서 장치 열거 전에 정리를 다시 시도한다. 관련 118건 통과·1건 건너뜀. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 가상 USB 연결 실패 시 새로 연 물리 링크를 정리해 다음 열거에서 같은 장치를 다시 열 수 있다. 실행 중인 가짜 읽기의 정상 종료는 완료를 기다렸고, 대기 예외 주입에서는 링크 추적 유실과 인계 실패의 조기 `close()`를 확인했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 PC USB 브리지의 가상 포트 분리 실패 시 읽기 작업자를 정리한 뒤 데이터 링크와 별도 제어 핸들을 닫는다. 일반 종료·인계 실패 대조를 포함한 관련 시험 64건 통과. [PC USB 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).

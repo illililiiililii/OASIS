@@ -57,6 +57,9 @@ def _count(value):
 
 
 class PhonePort:
+    # These handles are unavailable for I/O or handoff until reader teardown ends.
+    retiring_handles = None
+
     def __init__(self, port, library, status, trace=None, *, wait_for_test=False):
         self.requested_port = port
         self.switch_requested = None
@@ -154,15 +157,21 @@ class PhonePort:
         self.bulk_diag_deadline = now + 1.0
 
     def reset(self):
-        pending, self.bulk_input = self.bulk_input, None
-        if pending is not None and not pending.cancel():
-            wait((pending,))
         self.config = 0
         self.version_input = self.version_packet = None
         self.version_deadline = None
+        pending = self.bulk_input
+        if pending is not None and not pending.cancel():
+            wait((pending,))
+        self.bulk_input = None
 
     def close_device(self, *, keep_link=False):
-        raw, link = self.raw, self.link
+        if self.retiring_handles is None:
+            self.retiring_handles = self.raw, self.link
+        else:
+            # An interrupted handoff no longer has a receiver waiting for it.
+            keep_link = False
+        raw, link = self.retiring_handles
         raw_address = getattr(raw, 'address', None)
         link_address = getattr(getattr(link, 'device', None), 'address', None)
         self.device = self.raw = self.link = None
@@ -183,6 +192,7 @@ class PhonePort:
                 if self.bulk_reader is not None:
                     self.bulk_reader.shutdown(cancel_futures=True)
                     self.bulk_reader = None
+                self.retiring_handles = None
                 try:
                     if link is not None and not keep_link:
                         link.close()
@@ -242,11 +252,14 @@ class PhonePort:
         try:
             self.close_device(keep_link=True)
         except Exception:
-            claimed[0].close()
+            if self.retiring_handles is None:
+                claimed[0].close()
             raise
         return claimed
 
     def poll(self):
+        if self.retiring_handles is not None:
+            self.close_device()
         now = monotonic()
         if self.version_deadline is not None and now >= self.version_deadline and self.recover_version():
             return True

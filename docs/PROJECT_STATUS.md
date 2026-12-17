@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+PC USB 브리지는 가상 연결 실패 시 새로 연 핸들을 정리하고, 읽기 작업자 정리가 중단되면 핸들을 보유한 채 재시도한다. WinUSB·libusb의 실제 장치 재접속 및 버스 정체는 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 WinCE USB 파이프 개방 중 리스너 취소를 관측하면 해당 Attach를 수락하지 않도록 수정했다. ARM 격리 시험을 완료했으며 실제 장치 재연결과 121은 미검증이다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
 
 PC 수신기에서 후방 등 순정 화면 선점 시 USB 요청이 지연되거나 실패하기 전에 로컬 오디오 장치를 반환한다. 실제 헤드유닛과 A2DP/HFP는 미검증이다. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
