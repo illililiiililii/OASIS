@@ -3,14 +3,35 @@ import unittest
 import io
 import json
 from contextlib import redirect_stdout
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from i30_receiver.transport import Timeout
+from i30_receiver.transport import Device, Timeout
 from phone20 import Direct
-from oasis29_phone import trial_and_close
+from oasis29_phone import observe, p, trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
+    def test_observation_separates_mode_and_address_without_printing_address(self):
+        port = 'private-port'
+        backend = Mock()
+        backend.devices.side_effect = [
+            [Device(port, *p.Accessory, 62, False)],
+            [Device(port, *p.Accessory, 87, False)],
+            [],
+            [Device(port, *p.Accessory, None, False)],
+            [Device(port, *p.Samsung, 90, False)],
+        ]
+        output = io.StringIO()
+        with patch('oasis29_phone.sleep'), patch('oasis29_phone.monotonic', return_value=0), redirect_stdout(output):
+            self.assertTrue(observe(backend, port, 62))
+        event = json.loads(output.getvalue())
+        self.assertEqual([mode for _, mode in event['post_close']],
+                         ['aoa', 'absent', 'aoa', 'normal'])
+        self.assertEqual([state for _, state in event['aoa_address']],
+                         ['same', 'different', 'unavailable'])
+        for identifier in (port, 62, 87, 90):
+            self.assertNotIn(str(identifier), output.getvalue())
+
     def test_out_timeout_records_size_and_error_without_payload(self):
         device = Direct.__new__(Direct)
         device.cpu = Mock()

@@ -33,23 +33,34 @@ class Cycling(Device):
         return 258
 
 
-def observe(backend, port):
+def observe(backend, port, session_address):
     start = monotonic()
     transitions = []
+    address_transitions = []
+    mode = 'absent'
     while monotonic() - start < 45:
         rows = [d for d in backend.devices() if d.port == port]
         if len(rows) > 1 or any(d.mass_storage for d in rows):
             raise ValueError('ambiguous or storage port')
         mode = 'absent'
+        address_state = 'unavailable'
         if rows:
             d, = rows
-            mode = {p.Samsung:'normal', p.Accessory:'aoa'}[d.vendor, d.product]
+            mode = {p.Samsung:'normal', p.Accessory:'aoa'}.get((d.vendor, d.product))
+            if mode is None:
+                raise ValueError('unexpected device on observed port')
+            if mode == 'aoa' and session_address is not None and d.address is not None:
+                address_state = 'same' if d.address == session_address else 'different'
+        elapsed = round(monotonic() - start, 2)
         if not transitions or transitions[-1][1] != mode:
-            transitions.append((round(monotonic()-start, 2), mode))
+            transitions.append((elapsed, mode))
+        if not address_transitions or address_transitions[-1][1] != address_state:
+            address_transitions.append((elapsed, address_state))
         if mode == 'normal':
             break
         sleep(1)
-    print(json.dumps(dict(post_close=transitions, seconds=round(monotonic()-start, 2))), flush=True)
+    print(json.dumps(dict(post_close=transitions, aoa_address=address_transitions,
+                          seconds=round(monotonic()-start, 2))), flush=True)
     return mode == 'normal'
 
 
@@ -94,8 +105,12 @@ def main():
         guest = Cycling(files, 3)
         count = guest.hides = 10 if i == 0 and not resume else 1
         link = p.acquire(backend, '1-1', not (resume and i == 0))
+        session_address = link.device.address
         # No device identifiers, payload, or authentication material.
         result = trial_and_close(guest, link)
+        result['host_interface'] = dict(transport=link.transport, configuration=link.configuration,
+                                        interface=link.interface_number, input=link.input_endpoint,
+                                        output=link.output_endpoint)
         events = [(ms, tag) for ms, tag in guest.timeline if tag in ('hide','restore','present')]
         markers = [(ms, 'yield' if 'projection yielded' in t else 'resume') for ms, t in guest.timeline
                    if 'projection yielded' in t or 'projection resumed' in t]
@@ -107,7 +122,7 @@ def main():
                 and (not result['worker_created'] or result['worker_exited']) and distinct == pattern):
             raise SystemExit(1)
         del guest
-        if not observe(backend, '1-1'):
+        if not observe(backend, '1-1', session_address):
             raise SystemExit(2)
 
 

@@ -1,5 +1,7 @@
 # 다음 작업
 
+다음 실폰 벤치에서 새 `host_interface`와 `aoa_address`를 첫 OUT 결과 및 `host_close`와 대조한다. 1초 간격의 USB 주소 표본만으로 재열거 여부나 121의 원인을 확정할 수 없다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
 ## Terra 인수 후 우선 작업
 
 PC 관찰기의 요청 결속과 실패 주입 회귀는 [복구 연구](research/gd13my-hardware-acceleration/recovery29.md)에 기록했다. 다음에는 실제 장치별 원본과 독립 신뢰점 없이 복구 쓰기를 구현하지 말고, USB 121의 종료 후 장치·엔드포인트 상태를 보존된 실폰 기록과 코드에서 분리한다. DSP의 물리 DMA·캐시·자원 반환 계약과 실제 독립 진입은 미확인이다. 실기 HOLD, RC6 보류와 43/100은 유지한다.

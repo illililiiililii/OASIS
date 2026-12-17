@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+OASIS PC USB 진단에서 종료 후 기존 AOA 주소와의 일치 여부와 세션 인터페이스·엔드포인트를 추가 계측한다. 가짜 열거 검증을 완료했다. 실폰 재접속과 121의 원인은 미확인이다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
 ## Terra 인수 이후 · PC 경계 보강
 
 PC MMC 사전 검사와 실제 게시 요청을 결속하고 변조·기존 명령 재생·백업 실패 복구를 검증했다. PC WinUSB의 닫힌 핸들 사용을 거부하고 종료·bulk OUT 실패 진단을 추가했다. [복구 결과](research/gd13my-hardware-acceleration/recovery29.md), [USB 결과](research/gd13my-hardware-acceleration/terra-usb-handoff.md). 이 변경들은 실제 장치 복구, USB 121 해결, 후방 안전 또는 DSP DMA 완료를 입증하지 않는다. ARM 격리 후방·USB 회귀 16건 통과, 기존 `wchar_t` 링크 경고 유지. 43/100, 실기 HOLD, RC6 보류.

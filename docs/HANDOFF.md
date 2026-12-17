@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+Sol의 격리 실폰 시험은 세션별 PC 인터페이스·엔드포인트와 종료 후 AOA 주소 변화 유무를 구분해 기록한다. USB 주소 원문과 인터페이스 경로는 출력하지 않는다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
 ## Terra 인수 · PC 관찰기 요청 결속
 
 가상 MMC 게시 전 guard와 백업 관찰기가 검사한 요청의 주소·위치·버퍼·내용을 다시 결속하도록 PC 시험 경로를 보강했다. 네 변조 부정 대조, 관련 unit 11건, PC26 6,780명령과 27C 2,719번째 차단, 3,556번째 fsync 실패 및 별도 프로세스 복구 대조 통과. [조건과 한계](research/gd13my-hardware-acceleration/recovery29.md). 실제 장치의 보호·영속성·독립 진입은 미검증이며 43/100, 실기 HOLD와 RC6 보류는 변하지 않는다.
