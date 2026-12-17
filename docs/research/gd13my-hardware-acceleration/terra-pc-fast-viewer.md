@@ -220,6 +220,14 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll --mmc-read-trace --fat-extent-trace
 ```
 
+### 지정 지도 파일 열기와 extent는 같은 스레드, 서로 다른 호출
+
+[Microsoft의 CE 5 FSD 인터페이스 문서](https://learn.microsoft.com/en-us/previous-versions/windows/embedded/ms891392(v=msdn.10))는 `MyFSD_CreateFileW`의 세 번째 인자를 파일명으로 명시한다. 순정 `exfat.dll` 수출 `0xc02c2308`의 A32 진입 코드도 R2를 내부 호출에 전달한다. 선택형 [관측기](../../../tools/oasis_fat_open_trace.py)는 진입·반환 opcode를 확인하고 현재 MMU 매핑을 통해 UTF-16 문자열을 제한적으로 읽는다. `map/HM_LE_3d.hafp` 접미사와 일치하는 경우만 기록하며 다른 경로·실제 owner token·핸들 값은 저장하지 않는다. 내부 스레드별 중첩 호출을 추적하고 읽지 못한 이름, 짝 누락 및 용량 초과를 별도 집계한다. 이 접미사만으로 볼륨 절대 경로를 직접 확인하지는 못한다.
+
+[단독 관측](terra-fast-viewer/open-extent-1.probe.json)에서 전체 open 진입·반환은 각각 1,218건, 경로 읽기 실패·짝 누락·기록 유실 0건이었고 대상 접미사 open 한 건이 성공했다. 이 open은 익명 owner 14에서 guest tick `7428196→7428493`으로 끝났다. 동일 owner의 cluster `322478→0x0fffffff` extent는 tick `7447623→10193644`, host 18.750초에 발생했다. open이 extent보다 먼저 반환되어 **open이 실행 중인 상태에서 extent가 중첩된 것은 아니다**. 첫 클러스터·FAT 범위·동일 스레드·파일명은 서로 부합하지만, 현 기록은 반환 핸들과 이후 `FSD_ReadFile` 객체를 연결하지 않았으므로 대상 파일의 호출이라고 확정하지 않는다. 관련 정적 확인 결과 FSD 관리자의 `FSDMGR_CreateFileHandle` 순정 수출 `0xc03144c0`은 R2를 R0로 반환하는 두 명령이다. [Microsoft 설명](https://learn.microsoft.com/en-us/previous-versions/windows/embedded/ms890708(v=msdn.10))은 R2에 해당하는 세 번째 인자가 FSD의 파일별 문맥임을 명시한다. 다음 시험은 이 생성 문맥과 파일 열기 반환·후속 read의 R0, extent 객체를 같은 실행에서 연결하고 close·재사용을 음성 대조한다. 이 단계는 아직 수행하지 않았다.
+
+이번 회차는 추가 hook을 포함해 consent 픽셀 21.345초, Step1 30.252→49.715초, 메뉴 ACK 뒤 화면 변화 101.413초였으며 [마지막 PNG](terra-fast-viewer/open-extent-1.png)는 지도다. 메뉴 진입·순수 CPU 시간·관측 오버헤드를 판정하지 않는다. 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/open-extent-1.{json,serial.log}`에 보존한다. 홈은 복원한다.
+
 ## 순정 ARM extent의 클러스터 수 격리 대조
 
 기존 `av9_cost.setup`을 재사용해 핀된 순정 `exfat.dll` extent 코드만 별도 Unicorn에서 실행했다. FAT 조회는 RAM 대역, 잠금은 no-op이며 guest 운영체제·스케줄러·MMC는 없다. 논리 크기 1,143,225,932바이트의 합성 연속 체인을 4KiB(279,108개)와 32KiB(34,889개) 단위로 구성하고 순서를 교차해 세 번씩 실행했다. [원본](terra-fast-viewer/fat-cluster-bench-1.json)의 host wall 중앙값은 각각 0.3576초와 0.0413초였고, 반환 상태·체인 길이·올림된 extent 바이트 수를 확인했다. 생성한 4KiB 체인과 실제 지도 FAT는 값이 같은 체인이 아니라 **같은 클러스터 수의 합성 체인**이다. 작은 동등 크기와 잘못된 결과를 확인하는 [시험](../../../tests/test_oasis_fat_cluster_bench.py)도 있다.

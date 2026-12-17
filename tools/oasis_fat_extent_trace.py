@@ -17,6 +17,8 @@ class ExtentTrace:
         self.open, self.objects, self.records = {}, {}, []
         self.starts = self.ends = self.unmatched = self.errors = self.dropped = self.open_count = 0
         self.halted = False
+        self.owner_ids = {}
+        self.open_context = None
 
     def attach(self):
         for pc in (ENTRY, EXIT):
@@ -60,7 +62,9 @@ class ExtentTrace:
                 self.open.clear()
                 self.open_count = 0
                 return
-            self.open.setdefault(key, []).append((cluster, ticks, host))
+            context = self.open_context(owner) if self.open_context else False
+            owner_id = self.owner_ids.setdefault(owner, len(self.owner_ids))
+            self.open.setdefault(key, []).append((cluster, ticks, host, owner_id, context))
             self.open_count += 1
             return
         self.ends += 1
@@ -68,7 +72,7 @@ class ExtentTrace:
         if not pending:
             self.unmatched += 1
             return
-        first, begin_ticks, begin_host = pending.pop()
+        first, begin_ticks, begin_host, owner_id, context = pending.pop()
         self.open_count -= 1
         if not pending:
             del self.open[key]
@@ -83,7 +87,8 @@ class ExtentTrace:
         number = self.objects.setdefault(key, len(self.objects))
         self.records.append({'object_id': number, 'first_cluster': first, 'last_cluster': cluster,
                              'status': status, 'start_ticks': begin_ticks, 'end_ticks': ticks,
-                             'host_start': begin_host, 'host_end': host})
+                             'host_start': begin_host, 'host_end': host,
+                             'owner_id': owner_id, 'target_open_active': context})
 
     def report(self):
         return {'scope': 'pinned stock extent loop; active thread and anonymous object only',
