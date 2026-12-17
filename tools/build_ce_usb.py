@@ -249,7 +249,11 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           neon_bgra_opt_in=False, runtime_acceleration=False, field_accel_detail=False,
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
-          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False):
+          paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
+          guidance_trial=False):
+    if guidance_trial and (device_build or not virtual_lcd_bench or not audio_playback or
+                           not bearssl_source or not h264_source or settings_only):
+        raise ValueError('Guidance trial requires isolated virtual LCD, TLS, video and playback; never a device build')
     if _stream23 and (device_build or settings_only or video_worker or not runtime_acceleration or
                       not h264_source or not bearssl_source or local_mtls_test or custom_peer_validation or
                       vid1_known_stream or vid1_stock_stream or _phone_header is not None):
@@ -477,6 +481,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         units.append('-DI30_PROJECTION_NIGHT_SENSOR=1')
                     if audio_playback:
                         units.extend(('-DI30_CE_WAVE_NATIVE=1', source / 'ce_wave.c'))
+                    if guidance_trial:
+                        units.append('-DI30_GUIDANCE_TRIAL=1')
                     if audio_capture:
                         units.append('-DI30_CE_WAVE_CAPTURE=1')
                     if h264_profile:
@@ -523,6 +529,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['local_mtls_test'] = True
             if target == DRIVER:
                 report[target]['aa_diagnostics'] = bool(aa_diagnostics)
+                if guidance_trial:
+                    report[target]['guidance_trial_virtual_only'] = True
             if directdraw_output and target in (DRIVER, NAVIGATION_MODULE):
                 report[target]['directdraw_output'] = True
                 if ddraw_recheck:
@@ -693,6 +701,8 @@ def main(*, _phone_header=None, _stream23=False):
                         help='Advertise the head unit’s clock-based day/night display mode as an AAP sensor')
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
+    parser.add_argument('--guidance-trial', action='store_true',
+                        help='Isolated virtual-only guidance channel experiment; forbidden for device builds')
     parser.add_argument('--audio-capture', action='store_true',
                         help='Advertise a WaveIn microphone that opens on a projected voice request')
     parser.add_argument('--runtime-acceleration', action='store_true',
@@ -761,6 +771,8 @@ def main(*, _phone_header=None, _stream23=False):
     output = args.output
     if args.video_decoder == 'dsp':
         output = output.with_name(f'{output.name}-dsp-experiment')
+    if args.guidance_trial:
+        output = output.with_name(f'{output.name}-guidance-trial')
     if args.neon_uyvy:
         output = output.with_name(f'{output.name}-neon-uyvy')
     if args.neon_bgra:
@@ -819,7 +831,8 @@ def main(*, _phone_header=None, _stream23=False):
                    vid1_known_stream=args.vid1_known_stream, vid1_stock_stream=args.vid1_stock_stream,
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
-                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck)
+                   bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
+                   guidance_trial=args.guidance_trial)
     print(json.dumps(report, indent=2))
 
 

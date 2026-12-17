@@ -6,9 +6,19 @@
 
 #ifdef I30_FIELD_DIAGNOSTICS
 static I30FieldDiag counters = {.file = (CE_HANDLE)1};
+#ifdef I30_GUIDANCE_TRIAL
+static uint32_t trial_exit_reason, trial_exit_graceful;
+#endif
 void i30_field_begin_samples(I30FieldDiag *diag) { (void)diag; }
 void i30_field_event(I30FieldDiag *diag, const char *event, uint32_t a, uint32_t b)
 {
+#ifdef I30_GUIDANCE_TRIAL
+    const char *p = event, *expected = "projection_exit";
+    while (*p && *expected && *p == *expected) { ++p; ++expected; }
+    if (!*p && !*expected) {
+        trial_exit_reason = a; trial_exit_graceful = b;
+    }
+#endif
     (void)diag; (void)event; (void)a; (void)b;
 }
 void i30_field_sample(I30FieldDiag *diag, uint32_t pictures, int final)
@@ -82,11 +92,31 @@ static unsigned busy_writes;
 static uint8_t held[0x4000 + I30_PLAYBACK_BYTES];
 static unsigned held_frees;
 
-void *LocalAlloc(uint32_t flags, uint32_t bytes) { (void)flags; return bytes == sizeof(scratch) ? scratch : bytes == sizeof(held) ? held : 0; }
+#ifdef I30_GUIDANCE_TRIAL
+static I30TrialChannels shared_audio_storage;
+static unsigned shared_audio_allocated, playback_attempts, bad_pcm;
+static const unsigned *expected_pcm;
+static unsigned expected_pcm_count, short_pcm_index = (unsigned)-1;
+#endif
+void *LocalAlloc(uint32_t flags, uint32_t bytes)
+{
+    (void)flags;
+#ifdef I30_GUIDANCE_TRIAL
+    if (bytes == sizeof(shared_audio_storage) && !shared_audio_allocated) {
+        shared_audio_allocated = 1;
+        return &shared_audio_storage;
+    }
+#endif
+    return bytes == sizeof(scratch) ? scratch : bytes == sizeof(held) ? held : 0;
+}
 void *LocalFree(void *buffer)
 {
     if (buffer == held)
         ++held_frees;
+#ifdef I30_GUIDANCE_TRIAL
+    if (buffer == &shared_audio_storage)
+        shared_audio_allocated = 0;
+#endif
     return 0;
 }
 
@@ -121,10 +151,26 @@ MMRESULT i30_playback_release(I30Playback *out)
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
     (void)out;
+#ifdef I30_GUIDANCE_TRIAL
+    ++playback_attempts;
+#endif
     if (busy_writes) {
         --busy_writes;
         return WAVERR_STILLPLAYING;
     }
+#ifdef I30_GUIDANCE_TRIAL
+    if (expected_pcm) {
+        if (out != &device || size != I30_PLAYBACK_BYTES || writes >= expected_pcm_count)
+            ++bad_pcm;
+        else
+            for (unsigned i = 0; i < size; i += 2) {
+                const unsigned sample = pcm[i] | ((unsigned)pcm[i + 1] << 8);
+                const unsigned expected = writes == short_pcm_index && i >= 12U ? 0 : expected_pcm[writes];
+                if (sample != expected)
+                    ++bad_pcm;
+            }
+    }
+#endif
     last_pcm = pcm;
     pcm_head = pcm[0];
     pcm_tail = pcm[size - 1];

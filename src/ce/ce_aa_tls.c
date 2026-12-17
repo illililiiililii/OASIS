@@ -3,6 +3,9 @@
 #include "ce_aa_usb.h"
 #include "bearssl.h"
 #include "ce_aa_field_diag.h"
+#ifdef I30_GUIDANCE_TRIAL
+#include "experiments/ce_guidance_services.h"
+#endif
 #ifdef I30_NATIVE_VIDEO
 #include "ce_aa_projection.h"
 #include "ce_aa_video.h"
@@ -10,6 +13,9 @@
 #endif
 #ifdef I30_CE_WAVE_NATIVE
 #include "ce_wave.h"
+#endif
+#if defined(I30_GUIDANCE_TRIAL) && I30_TRIAL_GUIDANCE_CHANNEL != I30_PROJECTION_GUIDANCE_CHANNEL
+#error Guidance discovery and projection channel mismatch
 #endif
 #ifdef I30_UI_CONFIG_DISCOVERY
 #include "ce_aa_uiconfig.h"
@@ -187,6 +193,10 @@ typedef struct Session {
 #ifdef I30_CE_WAVE_NATIVE
     ProtectedMessage audio_rx;
     uint8_t audio[0x4000];
+#endif
+#ifdef I30_GUIDANCE_TRIAL
+    ProtectedMessage guidance_rx;
+    uint8_t guidance[0x4000];
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
     ProtectedMessage microphone_rx;
@@ -1564,6 +1574,12 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
                 output = s->audio;
                 limit = sizeof(s->audio);
 #endif
+#ifdef I30_GUIDANCE_TRIAL
+            } else if (*channel == I30_PROJECTION_GUIDANCE_CHANNEL) {
+                pending = &s->guidance_rx;
+                output = s->guidance;
+                limit = sizeof(s->guidance);
+#endif
 #ifdef I30_CE_WAVE_CAPTURE
             } else if (*channel == I30_PROJECTION_MIC_CHANNEL) {
                 pending = &s->microphone_rx;
@@ -1812,6 +1828,15 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         } else if (usb_audio) {
             OutputDebugStringW(L"i30 CE PCM playback format is unavailable.\r\n");
         }
+#ifdef I30_GUIDANCE_TRIAL
+        /* Guidance only. System audio is deliberately not offered. */
+        {
+            int added = i30_trial_guidance_service(s->control + end, sizeof(s->control) - end,
+                                                   playback, usb_audio);
+            if (added < 0) return 0;
+            end += (unsigned)added;
+        }
+#endif
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
         /* MediaSourceService, PCM 16 kHz / 16-bit / mono, unavailable during a call. */
