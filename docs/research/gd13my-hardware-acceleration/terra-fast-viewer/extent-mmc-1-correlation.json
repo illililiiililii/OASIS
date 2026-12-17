@@ -1,0 +1,26 @@
+{
+  "scope": "extent and virtual MMC tick overlap, not direct file-handle attribution or physical IO time",
+  "candidate_path": "/Map/map/HM_LE_3d.hafp",
+  "candidate_head": 322478,
+  "candidate_eoc": "0xfffffff",
+  "extent": {
+    "object_id": 12,
+    "first_cluster": 322478,
+    "last_cluster": 268435455,
+    "status": 0,
+    "start_ticks": 7387325,
+    "end_ticks": 10165249,
+    "host_start": 323920.9170774,
+    "host_end": 323940.4501789
+  },
+  "extent_host_span_s": 19.533101499953773,
+  "extent_guest_ticks": 2777924,
+  "extent_last_matches_eoc": true,
+  "all_virtual_mmc_requests_in_extent": 3043,
+  "fat_single_sector_hits": 2181,
+  "fat_unique_sectors": 2181,
+  "fat_first_image_lba": 528887,
+  "fat_last_image_lba": 531067,
+  "fat_covers_range_once_in_order": true,
+  "other_interleaved_requests": 862
+}

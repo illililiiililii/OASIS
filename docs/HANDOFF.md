@@ -2,6 +2,8 @@
 
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `45d6405`까지의 선별 변경과 Terra의 연구용 timer DLL·ARM 벤치 입력을 포함한 PC 전체 613개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 
+보조 순정 부팅 Step1에서 `exfat`의 시작 클러스터 `322478`→EOC 호출은 19.533초였고 동시에 관측된 두 번째 파티션 FAT 요청 범위는 연속 지도 파일 `HM_LE_3d.hafp`의 전체 체인 범위와 일치했다. 다른 요청·선점과 계측이 중첩돼 물리 I/O 시간은 아니며 파일 핸들은 직접 확인하지 않았다. [원본과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-exfat-extent와-지도-fat-범위의-동시-관측).
+
 합성 보정 입력 유실과 제한 재입력 시험의 timer 상위 스택 표본은 `0x8401ff44` 복귀 후보를 가리켰다. 정적 순정 호출과 일치하지만 자연 정체 원인·반복 목적·실기 영향은 미확정이다. [재현과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#합성-재입력-후-상위-복귀-주소-표본).
 
 PC 수신기의 AOA 인터페이스 대기 중 사용자 종료를 대기 시간 초과와 구분한다. 늦게 열린 링크는 요청을 전송하기 전에 반환하며, 취소와 겹친 비복구 오류는 남긴다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).

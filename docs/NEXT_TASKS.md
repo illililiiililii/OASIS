@@ -1,6 +1,6 @@
 # 다음 작업
 
-Terra·Sol 통합 후보는 `45d6405`까지 USB 대조를 반영하고 전체 회귀를 통과했다. Sol은 이전 USB control handle 반환 실패와 재열거 겹침을 수정·검증 중이다. Terra의 순정 보조 부팅 Step1에서는 두 번째 파티션 FAT의 2,181개 섹터를 순차적으로 요청한 필터 결과가 연속 지도 파일 `HM_LE_3d.hafp`의 전체 FAT 범위와 일치했다. 파일 핸들 및 개별 FAT 순회 연결은 미검증이므로 `exfat`의 핀된 extent 진입·종료를 제한적으로 추적한다. 고의 보정 입력 유실 후의 IRQ 마스크 표본은 순정 임계 구간과 일치하며 자연 정체 원인은 미확정이다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md), [저장장치 단서](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#지도-초기화-중-가상-mmc와-fat-범위-대조).
+Terra·Sol 통합 후보는 `45d6405`까지 USB 대조를 반영하고 전체 회귀를 통과했다. Sol의 다음 control handle 반환 실패·재열거 수정은 의존 순서대로 검토한다. Terra의 순정 보조 부팅 Step1에서 `exfat` extent가 지도 파일 `HM_LE_3d.hafp`의 첫 클러스터에서 EOC까지 19.533초에 진행됐고 같은 구간 FAT 요청은 파일 체인 범위와 일치했다. 중첩 요청·선점·계측을 포함하고 파일 핸들을 직접 추적하지 않았으므로 호출자와 재탐색 조건을 계속 조사한다. 고의 보정 입력 유실 후의 IRQ 마스크 표본은 순정 임계 구간과 일치하며 자연 정체 원인은 미확정이다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md), [extent 관측](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-exfat-extent와-지도-fat-범위의-동시-관측).
 
 승인된 실폰 벤치에서 `--observe-failed-out`을 켜고 첫 bulk OUT 121의 핸들 해제 결과와 이후 포트 모드·주소 표본을 수집한다. 실패 회차의 정상 모드 관측을 자동 재접속으로 집계하지 않는다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 

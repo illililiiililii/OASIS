@@ -202,3 +202,20 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_fat_trace_match.py 'D:/gd13my-h264-neon/build/recovery/media/gd13my-media-v2.img' docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1.probe.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1-summary.json
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll --mmc-read-trace
 ```
+
+## 순정 exfat extent와 지도 FAT 범위의 동시 관측
+
+후속 단독 회차는 같은 조건에 추가로 순정 `exfat.dll`의 `0xc02ce914`(첫 클러스터 결과)과 `0xc02ce9a4`(순회 종료) 두 명령만 관측했다. [계측기](../../../tools/oasis_fat_extent_trace.py)는 각 지점의 실행 중 opcode를 핀된 순정 ROM과 확인하고 CE owner token과 객체를 내부적으로 짝지으며 원 주소는 로그에 남기지 않는다. 50ms 이상 호출만 저장하고 짝을 맞출 수 없는 오류 또는 상한 초과 시 기록을 중단한다. 순정 명령·스레드·메모리는 수정하지 않는다. 순정 ROM opcode, 다른 스레드·객체, 짧은 호출 및 중첩과 상한에 대한 [격리 시험](../../../tests/test_oasis_fat_extent_trace.py)을 수행했다.
+
+[원본](terra-fast-viewer/extent-mmc-1.probe.json)에는 진입·종료 각각 1,144건, 짝 없는 종료·검사 오류·기록 유실·미종료 0건, 50ms 이상 26건이 기록됐다. 이 중 익명 객체 12의 호출은 첫 클러스터 `322478`, 종료 값 `0x0fffffff`(EOC), 결과 코드 0이었고 host 19.533초·guest 2,777,924 tick(84.776초)이 걸렸다. 앞서 독립 검사한 `/Map/map/HM_LE_3d.hafp`의 첫 클러스터와 마지막 EOC가 같다. [같은 구간의 MMC 대조](terra-fast-viewer/extent-mmc-1-correlation.json)는 가상 요청 3,043건 중 그 파일의 FAT 섹터 범위 `528887..531067`에 해당하는 단일 섹터 요청이 2,181건이고 중복 없이 오름차순이며, 다른 요청 862건이 끼어 있음을 확인했다. 순정 정적 코드의 `0xc02ce948..0xc02ce994`는 다음 클러스터가 현재+1일 때 순회한다. 따라서 이 **연속 파일 체인에 해당하는 순회와 FAT 접근이 같은 구간에서 발생한다는 근거**가 이전 범위 일치보다 강해졌다. 다만 파일명·핸들을 직접 추적하지 않았고, MMC 기록은 전체 장치의 시간 겹침이므로 각 요청의 소유 스레드를 증명하지 않는다.
+
+이 호출은 Step1 마커 33.456→53.772초 안에서 관측됐다. 전체 시각은 guest ARM 처리·선점·다른 요청과 계측을 포함한다. 가상 FAT 2,181개 섹터나 연속 체인이 물리 MMC에서 19.5초를 소비한다고 말할 수 없다. extent hook이 없는 직전 한 회차의 관련 FAT 범위는 host 16.858초였지만 한 쌍의 경로·호스트 부하가 완전히 같다는 보장이 없어 차이를 계측 오버헤드로 확정하지 않는다. 단일 정상 후보의 순정 파일 배치에서 생긴 일이므로 단편화 제거만으로 사라질 병목으로 보지 않는다. 사용자 경험 향상을 위해서는 이 파일의 open/read 호출자 및 extent 재탐색 조건을 먼저 확인하고, 게스트 FAT·IRQ 순서를 보존하는 PC 최적화를 별도 A/B로 검증해야 한다. 순정 커널 패치나 물리 장치 설치 근거는 아니다.
+
+전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/extent-mmc-1.{json,serial.log}`이며 [PNG](terra-fast-viewer/extent-mmc-1.png)는 지도다. 메뉴 ACK 후 프레임 변경은 103.466초이나 메뉴 화면 확인은 아니다. 단독 시험 뒤 기존 통합 홈을 복원한다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_extent_correlation test_oasis_fat_extent_trace test_oasis_fat_trace_match test_oasis_mmc_read_trace
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_extent_correlation.py docs/research/gd13my-hardware-acceleration/terra-fast-viewer/extent-mmc-1.probe.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1-file-match.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1.probe.json
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll --mmc-read-trace --fat-extent-trace
+```
