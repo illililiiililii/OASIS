@@ -90,6 +90,46 @@ class UsbPcDiagnosticsTests(unittest.TestCase):
         self.assertIn('errno=32', detail)
         self.assertIn('native=unavailable', detail)
 
+    def test_failed_control_release_retains_old_handle_until_a_retry_succeeds(self):
+        import usb.core
+
+        backend = PyUsb.__new__(PyUsb)
+        backend.core, backend.util = usb.core, Mock()
+        device = Device('1-2', 0x04e8, 0x6860, 6)
+        old, fresh = Mock(), Mock(bDeviceClass=0)
+        backend.control_handles = {device: (old, False)}
+        backend.inventory = {device: fresh}
+        backend.active_configuration = Mock(return_value=[])
+        native_error = usb.core.USBError('interface busy', -6, 16)
+        backend.util.dispose_resources.side_effect = [native_error, native_error, None]
+
+        with self.assertRaises(TransportError) as failure:
+            backend.release_control(device)
+        self.assertIs(failure.exception.__cause__, native_error)
+        self.assertEqual(backend.control_handles[device], (old, True))
+        with self.assertRaises(TransportError):
+            backend.control(device)
+        backend.active_configuration.assert_not_called()
+
+        self.assertIs(backend.control(device), fresh)
+        self.assertEqual(backend.control_handles[device], (fresh, False))
+        self.assertEqual(backend.util.dispose_resources.call_args_list, [call(old)] * 3)
+        backend.active_configuration.assert_called_once_with(fresh)
+
+    def test_control_release_disconnection_discards_removed_usb_instance(self):
+        import usb.core
+
+        backend = PyUsb.__new__(PyUsb)
+        backend.core, backend.util = usb.core, Mock()
+        device, raw = Device('1-2', 0x04e8, 0x6860, 6), Mock()
+        backend.control_handles = {device: (raw, False)}
+        backend.util.dispose_resources.side_effect = usb.core.USBError('device removed', -4, 19)
+
+        backend.release_control(device)
+        backend.release_control(device)
+        self.assertNotIn(device, backend.control_handles)
+        backend.util.dispose_resources.assert_called_once_with(raw)
+
     def test_extra_adb_winusb_interface_is_detected(self):
         interfaces = [
             _FakeInterface(0, 0xff, 0xff, 0),

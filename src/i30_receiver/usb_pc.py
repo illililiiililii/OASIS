@@ -94,7 +94,10 @@ class PyUsb:
 
     def control(self, device):
         if device in self.control_handles:
-            return self.control_handles[device]
+            raw, releasing = self.control_handles[device]
+            if not releasing:
+                return raw
+            self.release_control(device)
         raw = self.get_device(device)
         # Many USB sticks identify as per-interface rather than device class 8.
         try:
@@ -104,7 +107,7 @@ class PyUsb:
         except TransportError:
             self.dispose(raw)
             raise
-        self.control_handles[device] = raw
+        self.control_handles[device] = raw, False
         return raw
 
     def get_device(self, device):
@@ -124,9 +127,18 @@ class PyUsb:
             raise TransportError("Short AOA control write")
 
     def release_control(self, device):
-        raw = self.control_handles.pop(device, None)
-        if raw is not None:
-            self.dispose(raw)
+        entry = self.control_handles.get(device)
+        if entry is None:
+            return
+        raw, _ = entry
+        # Retain ownership after an uncertain release, without using that
+        # handle for another control request until cleanup succeeds.
+        self.control_handles[device] = raw, True
+        try:
+            self.invoke(self.util.dispose_resources, raw)
+        except Disconnected:
+            pass  # AOA START can remove the old USB instance during cleanup.
+        del self.control_handles[device]
 
     def dispose(self, raw):
         try:

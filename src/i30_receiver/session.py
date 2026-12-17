@@ -151,8 +151,9 @@ class SessionManager:
             except ConnectionCancelled:
                 break
             except (OSError, TransportError, ProtocolError) as exc:
-                result.errors.append(str(exc))
-                self.change(State.ERROR, str(exc))
+                detail = "\n".join((str(exc), *getattr(exc, "__notes__", ())))
+                result.errors.append(detail)
+                self.change(State.ERROR, detail)
             finally:
                 try:
                     if session is not None:
