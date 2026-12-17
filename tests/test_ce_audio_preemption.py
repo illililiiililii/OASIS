@@ -15,6 +15,10 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_guidance_resampling_packet_boundaries_and_reset(self):
+        self.run_arm('ce_guidance_resample.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_three_source_pcm_render(self):
         self.run_arm('ce_pcm_mix.c')
 
