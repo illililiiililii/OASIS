@@ -1,9 +1,13 @@
 """Exercise the isolated PC phone adapter without a phone or USB access."""
 import unittest
+import io
+import json
+from contextlib import redirect_stdout
 from unittest.mock import Mock
 
 from i30_receiver.transport import Timeout
 from phone20 import Direct
+from oasis29_phone import trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
@@ -22,6 +26,30 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         self.assertEqual(device.last_failure['native_error'], 121)
         self.assertGreaterEqual(device.last_failure['wall_ms'], 0)
         self.assertNotIn('private-data', repr(device.last_failure))
+
+    def test_trial_exception_still_reports_handle_release(self):
+        guest = Mock()
+        guest.trial.side_effect = ValueError('private payload must not be printed')
+        link = Mock()
+        link.device.close_status = {'winusb_free': True, 'file_close': True}
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaises(ValueError):
+            trial_and_close(guest, link)
+        link.close.assert_called_once()
+        event = json.loads(output.getvalue())
+        self.assertEqual(event['event'], 'host_close_after_trial_exception')
+        self.assertEqual(event['host_close']['winusb_free'], True)
+        self.assertNotIn('private payload', output.getvalue())
+
+    def test_success_includes_close_status(self):
+        guest = Mock()
+        guest.trial.return_value = {'authenticated': False}
+        link = Mock()
+        link.device.close_status = {'winusb_free': False, 'winusb_error': 6}
+        result = trial_and_close(guest, link)
+        self.assertFalse(result['host_close']['winusb_free'])
+        self.assertEqual(result['host_close']['winusb_error'], 6)
+        link.close.assert_called_once()
 
 
 if __name__ == '__main__':

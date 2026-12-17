@@ -53,6 +53,22 @@ def observe(backend, port):
     return mode == 'normal'
 
 
+def trial_and_close(guest, link):
+    try:
+        result = guest.trial(link)
+    except BaseException:
+        try:
+            link.close()
+        finally:
+            # Preserve close evidence even when the guest trial cannot return a row.
+            print(json.dumps({'event': 'host_close_after_trial_exception',
+                              'host_close': getattr(link.device, 'close_status', None)}), flush=True)
+        raise
+    link.close()
+    result['host_close'] = getattr(link.device, 'close_status', None)
+    return result
+
+
 def main():
     import argparse
     cli = argparse.ArgumentParser()
@@ -74,13 +90,8 @@ def main():
         guest = Cycling(files, 3)
         count = guest.hides = 10 if i == 0 and not resume else 1
         link = p.acquire(backend, '1-1', not (resume and i == 0))
-        try:
-            result = guest.trial(link)
-        finally:
-            link.close()
         # No device identifiers, payload, or authentication material.
-        # A non-direct backend has no WinUSB-specific close diagnostics.
-        result['host_close'] = getattr(link.device, 'close_status', None)
+        result = trial_and_close(guest, link)
         events = [(ms, tag) for ms, tag in guest.timeline if tag in ('hide','restore','present')]
         markers = [(ms, 'yield' if 'projection yielded' in t else 'resume') for ms, t in guest.timeline
                    if 'projection yielded' in t or 'projection resumed' in t]
