@@ -5,8 +5,9 @@ static CE_HANDLE map = (CE_HANDLE)1, popup = (CE_HANDLE)2, worker = (CE_HANDLE)3
 static CE_HANDLE cancel = (CE_HANDLE)4, video = (CE_HANDLE)5, stopped = (CE_HANDLE)6;
 static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
-static bool cancel_wait_failed, driver_available;
-static unsigned project_calls;
+static bool cancel_wait_failed, driver_available, thread_starts;
+static unsigned project_calls, create_thread_calls;
+static Projection *window_state;
 static Projection *retire_at_budget_commit;
 #ifdef OASIS_GRACE19
 static unsigned exits;
@@ -38,7 +39,38 @@ CE_HANDLE GetWindow(CE_HANDLE w, unsigned flag)
 {
     return w == popup && (flag == CE_GW_OWNER || flag == CE_GW_NEXT) ? map : nullptr;
 }
-int32_t GetWindowLongW(CE_HANDLE, int) { return 0; }
+int32_t GetWindowLongW(CE_HANDLE w, int index)
+{
+    return w == popup && index == CE_GWL_USERDATA ?
+           static_cast<int32_t>(reinterpret_cast<uintptr_t>(window_state)) : 0;
+}
+int32_t SetWindowLongW(CE_HANDLE w, int index, int32_t value)
+{
+    const int32_t previous = GetWindowLongW(w, index);
+    if (w == popup && index == CE_GWL_USERDATA)
+        window_state = reinterpret_cast<Projection *>(static_cast<uint32_t>(value));
+    return previous;
+}
+int KillTimer(CE_HANDLE, uintptr_t) { return 1; }
+int32_t DefWindowProcW(CE_HANDLE, uint32_t, uint32_t, int32_t) { return 0; }
+// Paint is linked through the window procedure but the lifecycle tests must not paint.
+CE_HANDLE CreateSolidBrush(uint32_t) { __builtin_trap(); }
+CE_HANDLE SelectObject(CE_HANDLE, CE_HANDLE) { __builtin_trap(); }
+int FillRect(CE_HANDLE, const CeRect *, CE_HANDLE) { __builtin_trap(); }
+int DrawTextW(CE_HANDLE, const CE_WCHAR *, int, CeRect *, uint32_t) { __builtin_trap(); }
+int SetBkMode(CE_HANDLE, int) { __builtin_trap(); }
+uint32_t SetTextColor(CE_HANDLE, uint32_t) { __builtin_trap(); }
+CE_HANDLE GetStockObject(int) { __builtin_trap(); }
+int ValidateRect(CE_HANDLE, const CeRect *) { __builtin_trap(); }
+#ifndef I30_DDRAW_RECHECK_TRIAL
+CE_HANDLE GetDCEx(CE_HANDLE, CE_HANDLE, uint32_t) { __builtin_trap(); }
+int ReleaseDC(CE_HANDLE, CE_HANDLE) { __builtin_trap(); }
+#endif
+#ifdef I30_CE_DDRAW_OUTPUT
+CE_HANDLE LoadLibraryW(const CE_WCHAR *) { __builtin_trap(); }
+void (*GetProcAddressW(CE_HANDLE, const CE_WCHAR *))(void) { __builtin_trap(); }
+int FreeLibrary(CE_HANDLE) { __builtin_trap(); }
+#endif
 int GetClientRect(CE_HANDLE w, CeRect *r) { *r = {0, 0, 800, 480}; return w == map; }
 int ClientToScreen(CE_HANDLE, CePoint *) { return 1; }
 int SetWindowPos(CE_HANDLE w, CE_HANDLE, int, int, int, int, uint32_t flags)
@@ -54,7 +86,11 @@ int DeleteObject(CE_HANDLE) { return 1; }
 int CloseHandle(CE_HANDLE) { return 1; }
 CE_HANDLE GetProcessHeap() { return nullptr; }
 int HeapFree(CE_HANDLE, uint32_t, void *) { return 1; }
-CE_HANDLE CreateThread(void *, uint32_t, CE_THREAD, void *, uint32_t, uint32_t *) { return nullptr; }
+CE_HANDLE CreateThread(void *, uint32_t, CE_THREAD, void *, uint32_t, uint32_t *)
+{
+    ++create_thread_calls;
+    return thread_starts ? worker : nullptr;
+}
 CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
 {
 #ifdef OASIS_GRACE19
@@ -221,8 +257,57 @@ static int late_status_on_retiring_projection()
     return 0;
 }
 
+static int retire_budget_at_window_boundaries()
+{
+    automatic_failures = 0;
+    start(true, true);
+    state.worker = nullptr;
+    state.references = 1;
+    state.automatic_budget = retired_failure_budget;
+    create_thread_calls = 0;
+    exited = true;
+    refresh(popup, &state);
+    if (create_thread_calls != 1 || !state.closing || !destroyed || !cancelled ||
+        state.references != 1 || state.automatic_budget != retired_failure_budget ||
+        automatic_failures != 1)
+        return 50;
+
+    start(true, false);
+    state.references = 2;
+    window_state = &state;
+    window_proc(popup, wm_destroy, 0, 0);
+    if (window_state || state.closing || !cancelled || state.references != 1 ||
+        state.automatic_budget != retired_failure_budget || automatic_failures != 1)
+        return 51;
+
+    Projection next = {};
+    next.automatic = true;
+    next.automatic_budget = retired_failure_budget;
+    next.references = 1;
+    next.status = I30_USB_WAITING;
+    next.map = map;
+    next.cancel = cancel;
+    next.video = video;
+    next.video_stopped = stopped;
+    cancelled = false;
+    thread_starts = true;
+    refresh(popup, &next);
+    thread_starts = false;
+    report_status(&state, I30_USB_VERSION_FAILED);
+    if (next.worker != worker || next.references != 2 || create_thread_calls != 2 ||
+        automatic_failures != 1 || next.automatic_budget != 1)
+        return 52;
+    report_status(&next, I30_USB_VERSION_FAILED);
+    if (!cancelled || next.automatic_budget != auto_failure_limit)
+        return 53;
+    automatic_failures = 0;
+    return 0;
+}
+
 extern "C" int exercise()
 {
+    if (const int result = retire_budget_at_window_boundaries())
+        return result;
     if (const int result = worker_exit_status())
         return result;
     if (const int result = late_status_on_retiring_projection())
