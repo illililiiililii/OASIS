@@ -55,6 +55,32 @@ class FastCalibration(unittest.TestCase):
         display = LcdDisplay()
         self.assertEqual(calibration_contact(display, set(module.CALIBRATION_POINTS)), None)
 
+    def test_rgb565_color_key_selects_aligned_pixels_across_different_strides(self):
+        width, height = 7, 3
+        geometry = ((height - 1) << 16) | (width - 1)
+        base, other, key = 0x100000, 0x400000, 0x1234
+        # The bytes 0x34, 0x12 also appear across unaligned pixel and padding boundaries.
+        front = ((key, 0x34ff, 0xff12, key, 0x1235, 0xff34, 0x1200),
+                 (key,) * width,
+                 (0x34ff, 0xff12, 0, 7, 0x1235, 0xff34, 0x3407))
+        back = [list(y * 31 + x + 1 for x in range(width)) for y in range(height)]
+        display = LcdDisplay()
+        display.active = (base, 0, geometry, 0x0d, 3, 1)
+        display.video = (other, 0, geometry, 0x0d, 5, 1)
+        display.color_key = key
+        for replacement in (0x079f, 0xf800):
+            back[0][0] = replacement
+            planes = {
+                base: b'\x12\x34'.join(struct.pack('<7H', *row) for row in front),
+                other: b'\xaa\xbb\xcc\xdd'.join(struct.pack('<7H', *row) for row in back),
+            }
+            _, frame = display.capture_rgb(lambda address, size: planes[address][:size],
+                                           lambda address, size: address in planes and size <= len(planes[address]))
+            reference = b''.join(module.RGB565[behind if pixel == key else pixel]
+                                 for foreground, background in zip(front, back)
+                                 for pixel, behind in zip(foreground, background))
+            self.assertEqual(frame, f'P6\n{width} {height}\n255\n'.encode('ascii') + reference)
+
     def test_production_uses_composed_rows_and_falls_back_if_capture_missing(self):
         display = self.make_display(16, True)
         visited = set(module.CALIBRATION_POINTS)

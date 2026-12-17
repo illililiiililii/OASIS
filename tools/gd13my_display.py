@@ -32,6 +32,13 @@ CALIBRATION_POINTS = ((400, 240), (160, 96), (160, 384), (640, 384), (640, 96))
 CALIBRATION_CONFIRM = 'c30666c90ba67003b85bc2c71742ef4741c1ddffb037f324718fcca543af53e2'
 
 
+def rgb565_key_matches(pixels, low_key, high_key):
+    """Return an 8-bit selector per aligned pixel, with 0xff only at the key."""
+    low_matches = int.from_bytes(pixels[::2].translate(low_key), 'little')
+    high_matches = int.from_bytes(pixels[1::2].translate(high_key), 'little')
+    return low_matches & high_matches
+
+
 def png(width, height, rows):
     def chunk(kind, data):
         return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
@@ -274,8 +281,11 @@ class LcdDisplay(ResetBank):
         if stride == row_bytes and backdrop is None:
             packed = source
         else:
-            words = struct.Struct(f'<{width}H')
             key_row = key_bytes * width if key_bytes is not None else None
+            if key_bytes is not None:
+                low_key, high_key = (bytes(255 if value == byte else 0 for value in range(256))
+                                     for byte in key_bytes)
+                selector = bytearray(row_bytes)
             rows = []
             for row in range(height):
                 start = row * stride
@@ -285,10 +295,18 @@ class LcdDisplay(ResetBank):
                     if pixels == key_row:
                         pixels = backdrop[video_start:video_start + row_bytes]
                     else:
-                        front = words.unpack(pixels)
-                        if key in front:
-                            behind = words.unpack_from(backdrop, video_start)
-                            pixels = words.pack(*(v if p == key else p for p, v in zip(front, behind)))
+                        if len(pixels) != row_bytes:
+                            raise struct.error('Incomplete RGB565 foreground scanout row')
+                        matches = rgb565_key_matches(pixels, low_key, high_key)
+                        if matches:
+                            underlay = backdrop[video_start:video_start + row_bytes]
+                            if len(underlay) != row_bytes:
+                                raise struct.error('Incomplete RGB565 backdrop scanout row')
+                            selector[::2] = selector[1::2] = matches.to_bytes(width, 'little')
+                            front = int.from_bytes(pixels, 'little')
+                            behind = int.from_bytes(underlay, 'little')
+                            pixels = (front ^ ((front ^ behind) & int.from_bytes(selector, 'little'))).to_bytes(
+                                row_bytes, 'little')
                 rows.append(pixels)
             packed = b''.join(rows)
         low, high = packed[::2], packed[1::2]
@@ -330,10 +348,7 @@ class LcdDisplay(ResetBank):
                     continue
                 if opaque_keys:
                     if mask in keyed:
-                        # Match each byte lane of the same RGB565 pixel.
-                        low = int.from_bytes(keyed[::2].translate(low_key), 'little')
-                        high = int.from_bytes(keyed[1::2].translate(high_key), 'little')
-                        match = low & high
+                        match = rgb565_key_matches(keyed, low_key, high_key)
                         if match:
                             selected = match.to_bytes(w, 'little')
                             rgb_selector[::3] = rgb_selector[1::3] = rgb_selector[2::3] = selected

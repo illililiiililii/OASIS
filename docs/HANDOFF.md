@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+Sol이 `54924e9`에서 만든 독립 `integration/oasis-sol-lead`를 통합 검토에 사용한다. WinCE의 USB 상태 이벤트 오류, 종료 중 오디오 반환 및 등록·파이프 수명을 관련 PC·ARM 시험에서 검증했다. 실폰의 같은 케이블 재연결은 아직 첫 bulk OUT 121에서 막힌다. 실기 설치 HOLD와 RC6 보류를 유지한다. [실폰 재현](research/gd13my-hardware-acceleration/oasis29.md) · [WinCE 수명 시험](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
+PC LCD의 RGB565 키 합성은 혼합 행에서 픽셀별 Python unpack·pack을 정렬된 바이트 선택으로 대체한다. 800×480 합성 프레임 네 종류에서 전체 출력이 기존과 동일했다. 서로 다른 두 프레임을 반복한 7회 교차 측정에서 희소 키는 10.34→7.48ms, 혼합 키는 46.78→14.24ms였고, 키 없음·전체 키의 범위는 각각 겹쳤다. 이는 합성 캡처별 host 중앙값이며 순정 부팅 전체 개선 수치가 아니다. [합성 회귀](../tests/test_oasis_calibration_fast.py).
+
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `5811b88`까지의 선별 변경과 Terra의 연구용 timer DLL·ARM 벤치 입력을 포함한 PC 전체 646개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 
 보조 순정 부팅 Step1에서 `exfat`의 시작 클러스터 `322478`→EOC 호출은 19.533초였고 동시에 관측된 두 번째 파티션 FAT 요청 범위는 연속 지도 파일 `HM_LE_3d.hafp`의 전체 체인 범위와 일치했다. 다른 요청·선점과 계측이 중첩돼 물리 I/O 시간은 아니며 파일 핸들은 직접 확인하지 않았다. [원본과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-exfat-extent와-지도-fat-범위의-동시-관측).
