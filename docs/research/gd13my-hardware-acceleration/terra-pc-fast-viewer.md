@@ -337,3 +337,17 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_fat_sleep_trace test_oasis_fat_extent_trace test_oasis_fat_read_trace test_oasis_fat_open_trace test_oasis_exfat_hotpath
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_exfat_hotpath.py D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel --out <새-출력.json>
 ```
+
+### UART3 단일 레지스터의 선택형 네이티브 경로
+
+`fat-sleep-1.json`의 전체 실행에서 UART3 `0x49020044` 읽기가 356,109회였다. 현재 `DebugUart.read`는 이 주소를 부작용 없는 `RegisterBank.read`로 전달한다. 실험 후보는 `GD13MY_FAST_UART3_EXPERIMENT=1`과 해당 심벌을 포함하는 native clock DLL이 있을 때만 정확히 이 주소의 1·2·4바이트 읽기를 공유 `bytearray`에서 C로 처리한다. 나머지 주소·폭과 모든 쓰기는 기존 Python 경로다. soft reset 후 기존 배열의 내용도 그대로 읽는다. 시간, IRQ, FAT 또는 ARM 실행은 생략하지 않는다. 기본값은 off다. native 읽기 수는 실행 보고서 생성 시 합산하므로 실행 중 직접 `read_counts`를 보는 외부 관측기에는 즉시 반영되지 않는다. 이런 관측기와의 호환성 및 실제 WinCE 타이밍·IRQ 회귀는 아직 확인하지 않았다.
+
+[독립 Unicorn ARM 반복 대조](terra-fast-viewer/uart3-arm-ab-1.json)는 100,000회 읽기를 기준/후보/후보/기준/기준/후보 순서로 실행했다. 중앙 host wall은 223.57→10.75ms, 프로세스 CPU는 218.75→15.625ms였다. 반환값, 읽기 합계, 게스트 clock units, 예정된 서비스 호출의 주소·크기·clock 순서는 일치했다. 이는 해당 합성 루프의 비용이며 부팅 성능이나 실제 IRQ 동치의 증거가 아니다. 기존 UART/reset, 가상 타이머 및 기타 장치 시험을 포함해 54개가 통과했다. USB·스마트폰·WinCE 게스트는 사용하지 않았다. 개선의 실제 크기와 타당성은 단독 부팅 3+3회 및 전체 기능 회귀 전 미확정이며 통합하지 않았다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-uart3-experiment.dll tools/gd13my_block_clock.c
+$env:PYTHONPATH='src;tools;tests'
+$env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-uart3-experiment.dll).Path
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_uart3_native test_gd13my_native_timer test_gd13my_peripherals
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_uart3_bench.py --out <새-출력.json>
+```

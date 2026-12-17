@@ -35,9 +35,31 @@ typedef struct {
     MmioRead read;
 } MmcFifo;
 
+typedef struct {
+    const uint8_t *data;
+    uint64_t reads;
+    MmioRead read;
+} Uart3FastRead;
+
 EXPORT unsigned gd13my_clock_abi(void)
 {
     return 1;
+}
+
+/* UART3's 0x44 is a plain RegisterBank read, including after soft reset.
+ * Leave all other offsets and unusual widths to the original Python model. */
+EXPORT uint64_t gd13my_uart3_read(void *cpu, uint64_t offset, unsigned size, void *opaque)
+{
+    Uart3FastRead *uart = opaque;
+    if (offset == 0x44 && (size == 1 || size == 2 || size == 4)) {
+        uint64_t value = 0;
+        unsigned i;
+        for (i = 0; i < size; ++i)
+            value |= (uint64_t)uart->data[offset + i] << (8 * i);
+        ++uart->reads;
+        return value;
+    }
+    return uart->read(cpu, offset, size, 0);
 }
 
 EXPORT void gd13my_clock_block(void *cpu, uint64_t address, uint32_t size, void *opaque)

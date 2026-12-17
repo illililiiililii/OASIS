@@ -16,6 +16,10 @@ class MmcFifo(Structure):
                 ('words_read', c_uint64), ('read', MMIO_READ_CFUNC)]
 
 
+class Uart3FastRead(Structure):
+    _fields_ = [('data', c_void_p), ('reads', c_uint64), ('read', MMIO_READ_CFUNC)]
+
+
 class BlockClock(Structure):
     _fields_ = [('units', c_uint64), ('service_at', c_uint64), ('prefetch_pc', c_uint64),
                 ('watch_vfp', c_uint64), ('service', BLOCK_HOOK)]
@@ -81,6 +85,29 @@ class BlockClock(Structure):
         if status:
             raise UcError(status)
         cpu._mmio_callbacks[base, base + size] = (state, state.data_buffer, write_cb)
+        return state
+
+    def map_uart3_experiment(self, cpu, base, size, read, write, target, uart):
+        from unicorn.unicorn_py3.unicorn import MMIO_WRITE_CFUNC, uccallback, uclib
+
+        if not hasattr(self.library, 'gd13my_uart3_read'):
+            return None
+        data = (c_uint8 * len(uart.data)).from_buffer(uart.data)
+
+        @uccallback(cpu, MMIO_READ_CFUNC)
+        def read_cb(engine, offset, width, _):
+            return read(engine, offset, width, target)
+
+        @uccallback(cpu, MMIO_WRITE_CFUNC)
+        def write_cb(engine, offset, width, value, _):
+            write(engine, offset, width, value, target)
+
+        state = Uart3FastRead(cast(data, c_void_p), 0, read_cb)
+        status = uclib.uc_mmio_map(cpu._uch, base, size, self.library.gd13my_uart3_read,
+                                  byref(state), write_cb, None)
+        if status:
+            raise UcError(status)
+        cpu._mmio_callbacks[base, base + size] = (state, data, read_cb, write_cb)
         return state
 
 

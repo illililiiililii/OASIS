@@ -6,6 +6,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from os import environ
 from pathlib import Path
 import struct
 from time import monotonic
@@ -192,6 +193,7 @@ class KernelRun:
         self._native_gptimer = None
         self._gptimer_bank = None
         self._reported_native_timer_reads = 0
+        self._native_uart3_experiment = None
         targets = {'bin_entry': self.entry, 'oem_table_reference': self.table - 12 - int(self.rom['address_alias_delta'], 16),
                    'set_ttbr0': 0x8000ae24, 'kernel_virtual_entry': 0x8400ae60,
                    'clear_high_ram_call': 0x84017eec, 'clear_high_ram_return': 0x84017ef0}
@@ -209,6 +211,13 @@ class KernelRun:
             self.cpu.hook_add(UC_HOOK_BLOCK, self.advance_clock)
         for base, (name, bank) in devices.items():
             target = (base, name, bank)
+            if (self._native_clock is not None and bank is self.uart and
+                    environ.get('GD13MY_FAST_UART3_EXPERIMENT') == '1'):
+                state = self._native_clock.map_uart3_experiment(
+                    self.cpu, base, len(bank.data), self.read_mmio, self.write_mmio, target, bank)
+                if state is not None:
+                    self._native_uart3_experiment = state
+                    continue
             if self._native_clock is not None and bank is card:
                 fifo = self._native_clock.map_mmc(self.cpu, base, len(bank.data), self.read_mmio,
                                                   self.write_mmio, target)
@@ -455,6 +464,12 @@ class KernelRun:
             read_counts[base + 0x120] += fast_reads
             mmio_devices = self.devices | {device: self.devices[device] | {
                 'reads': self.devices[device]['reads'] + fast_reads}}
+        if self._native_uart3_experiment is not None:
+            fast_reads = self._native_uart3_experiment.reads
+            read_counts = read_counts.copy()
+            read_counts[UART3_BASE + 0x44] += fast_reads
+            mmio_devices = mmio_devices | {'UART3': mmio_devices['UART3'] | {
+                'reads': mmio_devices['UART3']['reads'] + fast_reads}}
         raw_serial = self.uart.output.decode('ascii', errors='replace')
         serial = [line for line in raw_serial.splitlines() if line.strip()]
         if error or self.guest_exceptions.stopped:
