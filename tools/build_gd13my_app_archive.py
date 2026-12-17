@@ -1,6 +1,7 @@
 """Repack only the audited .061 APP archive for GD13MY bench verification."""
 
 import argparse
+import os
 from hashlib import md5, sha256
 import json
 from pathlib import Path
@@ -65,9 +66,6 @@ def repack(header, payload, patch_dir, launcher, *, usb_client=None, startup_pat
     if native_projection is not None:
         additions[NATIVE_PROJECTION_PATH] = native_projection
     if ddraw_provider is not None:
-        from inspect_ce_pe import ROM_EVIDENCE
-        from verify_ce_ddraw_output import require_revocation
-        require_revocation(ddraw_provider, ROM_EVIDENCE)
         additions[INACTIVE_DDRAW_PATH if gdi_default else DDRAW_PATH] = ddraw_provider
     if client_identity is not None:
         if usb_client is None:
@@ -98,6 +96,17 @@ def repack(header, payload, patch_dir, launcher, *, usb_client=None, startup_pat
 def assemble(header, payload, stock_files, patches, additions):
     if patches.keys() - stock_files.keys() or additions.keys() & stock_files.keys():
         raise ValueError('APP changes do not match the original member paths')
+    # Direct callers (including retained-resource rebuilds) must pass the same
+    # ownership tests as the CLI, even for a provider staged as inactive.
+    patches, additions = dict(patches), dict(additions)
+    for changes in (patches, additions):
+        for path, data in changes.items():
+            name = path.replace(chr(92), '/').split('/')[-1].casefold().rstrip(' .')
+            if name in ('i30ddraw.dll', 'i30ddraw.bak'):
+                from inspect_ce_pe import ROM_EVIDENCE
+                from verify_ce_ddraw_output import require_revocation
+                changes[path] = bytes(data)
+                require_revocation(changes[path], Path(os.environ.get('GD13MY_HOME_EXPORTS', ROM_EVIDENCE)))
     new_header = bytearray(header)
     new_payload = bytearray()
     directory_size, directory_entries_size, count = struct.unpack_from('<3I', header, NAVI_DIR)

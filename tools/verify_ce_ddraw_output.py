@@ -181,6 +181,38 @@ class DirectDraw(Machine):
         return 0
 
 
+class KeyRevocation(DirectDraw):
+    """Revoke after SHOW but before the first destination key is painted."""
+    stage = None
+
+    def GetDCEx(self, *args):
+        dc = super().GetDCEx(*args)
+        if self.stage == 'dc':
+            self.safe_to_present = False
+        return dc
+
+    def CreateSolidBrush(self, *args):
+        brush = super().CreateSolidBrush(*args)
+        if self.stage == 'brush':
+            self.safe_to_present = False
+        return brush
+
+
+def check_key_acquisition(path, stage):
+    a = KeyRevocation(path)
+    a.stage = stage
+    assert a.present_status() == 0
+    assert a.calls['ReleaseDC'] == 1 and a.calls['DeleteObject'] == 1
+    assert not a.objects and a.lifecycle == ['hide', OVERLAY, PRIMARY, DRAW]
+    paints = a.key_paints
+    a.stage = None
+    a.safe_to_present = True
+    assert a.present_status() == 1 and a.key_paints == paints + 1
+    a.yield_output()
+    assert not a.objects
+    return paints
+
+
 def require_revocation(provider, rom):
     """Run ownership checks on exactly the in-memory bytes about to be staged."""
     if not __debug__:
@@ -196,6 +228,9 @@ def require_revocation(provider, rom):
         if 'I30DdrawPresentStatus' not in DirectDraw(snapshot).exports:
             raise ValueError('Provider lacks status and ownership retry support')
         verify(snapshot)
+        for stage in ('dc', 'brush'):
+            if check_key_acquisition(snapshot, stage):
+                raise ValueError('Key painted after display revocation during ' + stage)
     except AssertionError as exc:
         raise ValueError('DirectDraw lifecycle or camera revocation check failed') from exc
 

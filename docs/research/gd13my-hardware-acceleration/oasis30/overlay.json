@@ -1,0 +1,35 @@
+{
+  "A002": {
+    "sha256": "8305e3c3b9addfbee2c45b101542d10522882b13876356d897f194eb092c0b41",
+    "revoked_paints": {
+      "dc": 1,
+      "brush": 1
+    },
+    "lock_changes": [
+      16,
+      16
+    ]
+  },
+  "base": {
+    "sha256": "3baa44898ba1fa99a2f36dee1ad24b235957f25e6ce74f739b285022f3c5b81a",
+    "revoked_paints": {
+      "dc": 1,
+      "brush": 1
+    },
+    "lock_changes": [
+      0,
+      0
+    ]
+  },
+  "fix": {
+    "sha256": "728e5ec7007708b1f33d00d3c7d8ee83a9a9244c916a7ce2d71bb3eaad7e4bc3",
+    "revoked_paints": {
+      "dc": 0,
+      "brush": 0
+    },
+    "lock_changes": [
+      0,
+      0
+    ]
+  }
+}

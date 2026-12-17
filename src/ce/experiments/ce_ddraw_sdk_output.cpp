@@ -21,14 +21,16 @@ bool shown;
 bool hide_failed;
 #endif
 
-bool paint_destination_key(HWND window, const RECT &client)
+bool paint_destination_key(HWND window, const RECT &client, DisplaySafe safe, void *context)
 {
     // GD13MY .061 uses RGB565 0xf818 as its graphics destination key.
     HDC dc = GetDCEx(window, 0, DCX_CACHE | DCX_CLIPSIBLINGS);
     if (!dc)
         return false;
     HBRUSH key = CreateSolidBrush(RGB(255, 0, 198));
-    bool painted = key && FillRect(dc, &client, key) != 0;
+    // Acquiring a DC or brush can yield after DDOVER_SHOW. Never paint
+    // the destination key into a surface now owned by the rear camera.
+    bool painted = key && safe(context) && FillRect(dc, &client, key) != 0;
     if (key)
         DeleteObject(key);
     ReleaseDC(window, dc);
@@ -147,7 +149,7 @@ HRESULT paint(HWND window, const I30VideoGeometry &geometry, const unsigned char
     hr = overlay->UpdateOverlay(&source, primary, &destination, DDOVER_SHOW, 0);
     if (SUCCEEDED(hr) && !shown) {
         shown = true;
-        if (!safe(context) || !paint_destination_key(window, client))
+        if (!safe(context) || !paint_destination_key(window, client, safe, context))
             return E_FAIL;
     }
     return hr;
