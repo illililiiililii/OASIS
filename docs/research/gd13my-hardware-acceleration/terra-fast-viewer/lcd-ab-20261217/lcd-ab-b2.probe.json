@@ -1,0 +1,484 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.14896600000793114,
+      "cpu_s": 0.15625,
+      "native_clock": true
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 10.351045799965505,
+      "ticks": 3738385,
+      "x": 400,
+      "y": 240,
+      "touch_samples": 0
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.351045799965505,
+      "ticks": 3738385,
+      "target": [
+        400,
+        240
+      ],
+      "touch_samples": 0,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.529558499983978,
+      "ticks": 3768798,
+      "target": null,
+      "touch_samples": 35,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 10.66654219996417,
+      "ticks": 3793180,
+      "x": 160,
+      "y": 96,
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.66654219996417,
+      "ticks": 3793180,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 35,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.802715300000273,
+      "ticks": 3827787,
+      "target": null,
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 10.835568299982697,
+      "ticks": 3836963,
+      "x": 160,
+      "y": 384,
+      "touch_samples": 70
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.835568299982697,
+      "ticks": 3836963,
+      "target": [
+        160,
+        384
+      ],
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.970910299976822,
+      "ticks": 3866064,
+      "target": null,
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.073181000014301,
+      "ticks": 3887300,
+      "x": 640,
+      "y": 384,
+      "touch_samples": 105
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.073181000014301,
+      "ticks": 3887300,
+      "target": [
+        640,
+        384
+      ],
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.208304699975997,
+      "ticks": 3925053,
+      "target": null,
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.241966100002173,
+      "ticks": 3935802,
+      "x": 640,
+      "y": 96,
+      "touch_samples": 140
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.241966100002173,
+      "ticks": 3935802,
+      "target": [
+        640,
+        96
+      ],
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.386805599962827,
+      "ticks": 3965428,
+      "target": null,
+      "touch_samples": 175,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.56329259998165,
+      "ticks": 3995840,
+      "x": 400,
+      "y": 230,
+      "touch_samples": 175
+    },
+    {
+      "event": "consent-log",
+      "wall_s": 20.59054289996857,
+      "cpu_s": 19.828125,
+      "ticks": 5686094
+    },
+    {
+      "event": "consent-pixels",
+      "wall_s": 21.221237000019755,
+      "cpu_s": 20.40625,
+      "ticks": 5773133,
+      "serial_marker": true,
+      "lcd_stats": {
+        "boot": {
+          "polls": 366,
+          "frames": 25,
+          "capture_seconds": 0.4553681005490944
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "event": "consent-touch-queued",
+      "wall_s": 21.221237000019755,
+      "ticks": 5773133
+    },
+    {
+      "event": "consent-spi-down",
+      "wall_s": 21.22463820001576,
+      "cpu_s": 20.40625,
+      "ticks": 5773404,
+      "phase_metrics": null
+    },
+    {
+      "event": "consent-spi-up",
+      "wall_s": 21.290789299993776,
+      "cpu_s": 20.484375,
+      "ticks": 5782845,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-step1-start",
+      "wall_s": 29.6918805000023,
+      "cpu_s": 28.75,
+      "ticks": 7376321,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step1-end",
+      "wall_s": 50.340695299964864,
+      "cpu_s": 49.0,
+      "ticks": 10242358,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-start",
+      "wall_s": 50.37606500001857,
+      "cpu_s": 49.03125,
+      "ticks": 10245766,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-section-end",
+      "wall_s": 76.71246389998123,
+      "cpu_s": 73.671875,
+      "ticks": 13213779,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step2-start",
+      "wall_s": 77.03239499998745,
+      "cpu_s": 73.984375,
+      "ticks": 13220595,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-backup-restore",
+      "wall_s": 96.23920959996758,
+      "cpu_s": 92.71875,
+      "ticks": 15147247,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-create-dsim",
+      "wall_s": 99.4110415999894,
+      "cpu_s": 95.765625,
+      "ticks": 15566979,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "consent-ack",
+      "wall_s": 106.45101149997208,
+      "cpu_s": 102.65625,
+      "ticks": 16339062,
+      "phase_metrics": null
+    },
+    {
+      "event": "navigation-ready-log",
+      "wall_s": 107.56860820000293,
+      "cpu_s": 103.765625,
+      "ticks": 16497673
+    },
+    {
+      "event": "menu-request-queued",
+      "wall_s": 107.56860820000293,
+      "ticks": 16497673
+    },
+    {
+      "event": "frame-changed-after-navigation-ready",
+      "wall_s": 111.70194659999106,
+      "cpu_s": 107.828125,
+      "ticks": 17025679
+    },
+    {
+      "event": "menu-ack-log",
+      "wall_s": 113.27554050000617,
+      "cpu_s": 109.359375,
+      "ticks": 17224927
+    },
+    {
+      "event": "frame-changed-after-menu-ack",
+      "wall_s": 114.0197535000043,
+      "cpu_s": 110.078125,
+      "ticks": 17322978
+    },
+    {
+      "event": "cached-scanout-stats",
+      "wall_s": 114.09116959996754,
+      "ticks": 17322978,
+      "hits": 3209,
+      "misses": 37,
+      "changes": 35,
+      "fallbacks": 0,
+      "size_counts": {
+        "1534400": 3246
+      }
+    }
+  ],
+  "wall_s": 114.11709489999339,
+  "cpu_s": 110.171875,
+  "rss_bytes": 473432064,
+  "peak_rss_bytes": 500621312,
+  "process_page_faults": 264734,
+  "host_available_before_bytes": 3181428736,
+  "host_available_min_bytes": 2465255424,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 2947239936,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "cached_scanout_experiment": true,
+    "legacy_calibration": false,
+    "calibration_observe": true,
+    "calibration_call_trace": false,
+    "calibration_driver_trace": false,
+    "calibration_drop_second_test": false,
+    "calibration_retry_fault_test": false,
+    "timer_pc_sampler_sha256": null,
+    "timer_stack_sampler_sha256": null,
+    "irq_mask_sampler_sha256": null,
+    "block_sampler_sha256": null,
+    "mmc_read_trace": false,
+    "mmc_host_io_trace": false,
+    "fat_phase_profile": false,
+    "fat_block_histogram_sha256": null,
+    "fat_extent_trace": false,
+    "fat_open_trace": false,
+    "fat_read_trace": false,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}

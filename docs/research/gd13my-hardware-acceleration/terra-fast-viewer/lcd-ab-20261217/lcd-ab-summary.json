@@ -1,0 +1,373 @@
+{
+  "scope": "assisted stock guest, menu ACK then frame change; not proof of menu/home/FM",
+  "baseline": "legacy confirmation, no snapshot cache",
+  "candidate": "composed confirmation and snapshot cache",
+  "inputs": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "shared_conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "calibration_observe": true,
+    "calibration_call_trace": false,
+    "calibration_driver_trace": false,
+    "calibration_drop_second_test": false,
+    "calibration_retry_fault_test": false,
+    "timer_pc_sampler_sha256": null,
+    "timer_stack_sampler_sha256": null,
+    "irq_mask_sampler_sha256": null,
+    "block_sampler_sha256": null,
+    "mmc_read_trace": false,
+    "mmc_host_io_trace": false,
+    "fat_phase_profile": false,
+    "fat_block_histogram_sha256": null,
+    "fat_extent_trace": false,
+    "fat_open_trace": false,
+    "fat_read_trace": false,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  },
+  "rows": [
+    {
+      "run": "a1",
+      "consent_pixels_s": 32.400614899990615,
+      "spi_up_to_step1_s": 14.22326569998404,
+      "step1_s": 35.67838060000213,
+      "initmap_s": 20.83809289999772,
+      "menu_ack_frame_s": 130.42157579999184,
+      "process_cpu_s": 125.375,
+      "min_available_bytes": 2335539200,
+      "guest_ticks_at_frame": 17300439
+    },
+    {
+      "run": "b1",
+      "consent_pixels_s": 18.2849516000133,
+      "spi_up_to_step1_s": 7.628106800024398,
+      "step1_s": 18.209627599979285,
+      "initmap_s": 18.398552500002552,
+      "menu_ack_frame_s": 90.39200870000059,
+      "process_cpu_s": 86.828125,
+      "min_available_bytes": 2719768576,
+      "guest_ticks_at_frame": 17372299
+    },
+    {
+      "run": "b2",
+      "consent_pixels_s": 21.221237000019755,
+      "spi_up_to_step1_s": 8.401091200008523,
+      "step1_s": 20.648814799962565,
+      "initmap_s": 26.33639889996266,
+      "menu_ack_frame_s": 114.0197535000043,
+      "process_cpu_s": 110.171875,
+      "min_available_bytes": 2465255424,
+      "guest_ticks_at_frame": 17322978
+    },
+    {
+      "run": "a2",
+      "consent_pixels_s": 18.17563050001627,
+      "spi_up_to_step1_s": 7.634011399990413,
+      "step1_s": 18.552410900010727,
+      "initmap_s": 18.203562600014266,
+      "menu_ack_frame_s": 90.26916610001354,
+      "process_cpu_s": 86.828125,
+      "min_available_bytes": 2814980096,
+      "guest_ticks_at_frame": 17344500
+    },
+    {
+      "run": "a3",
+      "consent_pixels_s": 20.21593499998562,
+      "spi_up_to_step1_s": 8.93345309997676,
+      "step1_s": 20.258486000006087,
+      "initmap_s": 21.57435050001368,
+      "menu_ack_frame_s": 99.27452119998634,
+      "process_cpu_s": 95.25,
+      "min_available_bytes": 2556612608,
+      "guest_ticks_at_frame": 17336108
+    },
+    {
+      "run": "b3",
+      "consent_pixels_s": 18.335046999971382,
+      "spi_up_to_step1_s": 7.66755330003798,
+      "step1_s": 18.0515418999712,
+      "initmap_s": 19.069941800029483,
+      "menu_ack_frame_s": 90.59640249999939,
+      "process_cpu_s": 87.828125,
+      "min_available_bytes": 2633584640,
+      "guest_ticks_at_frame": 17335858
+    }
+  ],
+  "groups": {
+    "a": {
+      "consent_pixels_s": {
+        "median": 20.21593499998562,
+        "min": 18.17563050001627,
+        "max": 32.400614899990615
+      },
+      "spi_up_to_step1_s": {
+        "median": 8.93345309997676,
+        "min": 7.634011399990413,
+        "max": 14.22326569998404
+      },
+      "step1_s": {
+        "median": 20.258486000006087,
+        "min": 18.552410900010727,
+        "max": 35.67838060000213
+      },
+      "initmap_s": {
+        "median": 20.83809289999772,
+        "min": 18.203562600014266,
+        "max": 21.57435050001368
+      },
+      "menu_ack_frame_s": {
+        "median": 99.27452119998634,
+        "min": 90.26916610001354,
+        "max": 130.42157579999184
+      },
+      "process_cpu_s": {
+        "median": 95.25,
+        "min": 86.828125,
+        "max": 125.375
+      },
+      "min_available_bytes": {
+        "median": 2556612608,
+        "min": 2335539200,
+        "max": 2814980096
+      },
+      "guest_ticks_at_frame": {
+        "median": 17336108,
+        "min": 17300439,
+        "max": 17344500
+      }
+    },
+    "b": {
+      "consent_pixels_s": {
+        "median": 18.335046999971382,
+        "min": 18.2849516000133,
+        "max": 21.221237000019755
+      },
+      "spi_up_to_step1_s": {
+        "median": 7.66755330003798,
+        "min": 7.628106800024398,
+        "max": 8.401091200008523
+      },
+      "step1_s": {
+        "median": 18.209627599979285,
+        "min": 18.0515418999712,
+        "max": 20.648814799962565
+      },
+      "initmap_s": {
+        "median": 19.069941800029483,
+        "min": 18.398552500002552,
+        "max": 26.33639889996266
+      },
+      "menu_ack_frame_s": {
+        "median": 90.59640249999939,
+        "min": 90.39200870000059,
+        "max": 114.0197535000043
+      },
+      "process_cpu_s": {
+        "median": 87.828125,
+        "min": 86.828125,
+        "max": 110.171875
+      },
+      "min_available_bytes": {
+        "median": 2633584640,
+        "min": 2465255424,
+        "max": 2719768576
+      },
+      "guest_ticks_at_frame": {
+        "median": 17335858,
+        "min": 17322978,
+        "max": 17372299
+      }
+    }
+  },
+  "clock_exclusion_xyxy": [
+    0,
+    63,
+    110,
+    100
+  ],
+  "image_pairs": [
+    {
+      "a": "a1",
+      "b": "b1",
+      "full_bbox": [
+        57,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a1",
+      "b": "b2",
+      "full_bbox": [
+        57,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a1",
+      "b": "a2",
+      "full_bbox": [
+        57,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a1",
+      "b": "a3",
+      "full_bbox": [
+        57,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a1",
+      "b": "b3",
+      "full_bbox": [
+        57,
+        72,
+        70,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b1",
+      "b": "b2",
+      "full_bbox": [
+        73,
+        72,
+        86,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b1",
+      "b": "a2",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b1",
+      "b": "a3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b1",
+      "b": "b3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b2",
+      "b": "a2",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b2",
+      "b": "a3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "b2",
+      "b": "b3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a2",
+      "b": "a3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        95
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a2",
+      "b": "b3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    },
+    {
+      "a": "a3",
+      "b": "b3",
+      "full_bbox": [
+        73,
+        72,
+        87,
+        96
+      ],
+      "outside_clock_bbox": null
+    }
+  ]
+}
