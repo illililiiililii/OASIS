@@ -1,0 +1,250 @@
+{
+  "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "cases": {
+    "partition_success_first_write": {
+      "pc": "0x12050",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          true
+        ],
+        [
+          "stop_before_attribute_write",
+          "0x11c70",
+          "0x12"
+        ]
+      ]
+    },
+    "partition_fail_gpio_one_before_copy": {
+      "pc": "0x120c0",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          true
+        ],
+        [
+          "gpio_ioctl",
+          1,
+          1
+        ],
+        [
+          "sleep_request_ms",
+          2000
+        ],
+        [
+          "copy",
+          "\\diskb\\avnrecovery.exe",
+          "stop_before_write",
+          "0x11d38"
+        ]
+      ]
+    },
+    "partition_fail_gpio_one_copy_fail": {
+      "pc": "0x40000",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          true
+        ],
+        [
+          "gpio_ioctl",
+          1,
+          1
+        ],
+        [
+          "sleep_request_ms",
+          2000
+        ],
+        [
+          "copy",
+          "\\diskb\\avnrecovery.exe",
+          "failed",
+          "0x11d38"
+        ],
+        [
+          "copy",
+          "\\diska\\avnrecovery.exe",
+          "failed",
+          "0x11d64"
+        ],
+        [
+          "shell",
+          "\\windows\\explorer.exe"
+        ]
+      ]
+    },
+    "partition_fail_gpio_zero_staged_before_delete": {
+      "pc": "0x12030",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          true
+        ],
+        [
+          "gpio_ioctl",
+          1,
+          0
+        ],
+        [
+          "calib_stub",
+          1
+        ],
+        [
+          "file",
+          "\\diska\\install.a",
+          true
+        ],
+        [
+          "file",
+          "\\diska\\application\\ucomh_new.up",
+          true
+        ],
+        [
+          "stop_before_delete",
+          "0x11ae0"
+        ]
+      ]
+    },
+    "partition_fail_gpio_zero_loader_fail": {
+      "pc": "0x40000",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          true
+        ],
+        [
+          "gpio_ioctl",
+          1,
+          0
+        ],
+        [
+          "calib_stub",
+          1
+        ],
+        [
+          "file",
+          "\\diska\\install.a",
+          false
+        ],
+        [
+          "loader",
+          false
+        ],
+        [
+          "shell",
+          "\\windows\\explorer.exe"
+        ]
+      ]
+    },
+    "partition_fail_gpio_open_fail_loader_ok": {
+      "pc": "0x40000",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          false
+        ],
+        [
+          "calib_stub",
+          1
+        ],
+        [
+          "file",
+          "\\diska\\install.a",
+          false
+        ],
+        [
+          "loader",
+          true
+        ]
+      ]
+    },
+    "partition_fail_gpio_ioctl_fail_loader_ok": {
+      "pc": "0x40000",
+      "events": [
+        [
+          "open_partition",
+          "Part00",
+          false
+        ],
+        [
+          "open_partition",
+          "Part02",
+          false
+        ],
+        [
+          "gpio_open",
+          true
+        ],
+        [
+          "gpio_ioctl",
+          0,
+          null
+        ],
+        [
+          "calib_stub",
+          1
+        ],
+        [
+          "file",
+          "\\diska\\install.a",
+          false
+        ],
+        [
+          "loader",
+          true
+        ]
+      ]
+    }
+  }
+}
