@@ -11,3 +11,11 @@ Sol `483391c`의 실제 CE projection 수신 루프를 실행하는 별도 ARM f
 재현: `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest -v test_terra_ce_mix_wire.CeMixedWaveform` 및 ARM GNU·Unicorn 필요. Python이 임시 헤더에 입력과 독립 기대값을 생성한다. 게스트·오디오 장치·실폰은 사용하지 않는다.
 
 `test_terra_rear_wave.RearWaveOwnership`은 별도 ARM 실행에서 실제 `ce_wave.c`와 공통 PCM 큐를 결합하고 모의 드라이버가 이미 큐에 넣은 헤더를 반환하지 않은 상태를 재현한다. 후방 선점의 앱 큐 정리→WaveOut release 순서를 모형으로 호출했을 때 reset이 `WAVERR_STILLPLAYING`이면 드라이버 소유 PCM과 `I30Playback` 저장공간이 유지되고, 반복 acquire 및 retry는 새 장치를 열거나 버퍼를 해제하지 않았다. reset 실패가 해소된 뒤 retry가 닫고, 새 무음 버퍼가 이전 PCM과 섞이지 않았다. **미반환 버퍼가 안전하게 보존된다는 뜻이지 소리가 즉시 멈췄다는 뜻이 아니다.** 이 시험의 후방 전환 순서는 수동 호출이고 실제 CE projection→실제 드라이버·AMP 경로 전체를 실행하지 않는다. 위 projection wire 시험의 선점 대역과 별개로 판독한다.
+
+## 가상 CE 안내 감쇠 대조
+
+Sol `302d8e8`의 실험 CE 경로에 대해서는 위 `483391c` unity 결과와 분리해 [ARM wire fixture](../../../tests/ce_terra_duck_wire.c)를 실행했다. 별도 Python 정수 참조식은 좌·우 음악 각각을 유효한 안내 프레임에서만 `sample*3/4`로 0 방향 절삭하고 16→48kHz 선형 보간 안내를 더해 S16으로 포화한다. 400/700/1200Hz 좌·우·안내와 고진폭 400Hz 두 조합 각각에서 3840바이트 전부 일치했다. WaveOut busy 후 1ms 재시도 전후 동일 출력, 한 샘플짜리 안내 패킷 두 개의 6프레임 경계, 첫 padding 프레임부터 원래 음악 레벨, 안내 STOP 뒤 음악 전체 복원을 확인했다.
+
+별도 대조에서 단독 짧은 안내를 deadline 1ms 전에 STOP한 뒤 새 미디어가 이전 deadline이나 안내를 물려받지 않으며, 후방 화면 대역으로 포커스를 잃으면 앱 큐가 비워지고 추가 모의 쓰기가 없는 것을 확인했다. 모의 WaveOut이 이미 수락한 버퍼나 실제 후방 스피커 잔여음에 대한 보장은 없다. `test_terra_shared_pcm_oracle.SharedPcmOracle`은 기본 큐의 unity 기대값으로 따로 유지된다. `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest -v test_terra_shared_pcm_oracle.SharedPcmOracle test_terra_duck_wire.CeDuckingWaveform`: 3개 테스트 통과, 두 정현파 조합 각각 ARM 실행. 실제 폰·게스트·스피커 미사용, 실기 설치 HOLD.
+
+The integration branch subsequently matches PC media gain at 1/4. The original 3/4 result belongs to 302d8e8 only. The integration tests use revised sample oracles.
