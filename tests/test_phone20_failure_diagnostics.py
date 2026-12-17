@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 from i30_receiver.transport import Device, InterfaceNotReady, Timeout, TransportError
 from phone20 import Direct, acquire
-from oasis29_phone import observe, p, run_cycles, trial_and_close
+from oasis29_phone import Cycling, observe, p, run_cycles, trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
@@ -21,6 +21,34 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         link.device.address = 62
         link.device.close_status = {'winusb_free': True, 'file_close': True}
         return guest, link
+
+    def test_cycling_trial_keeps_native_bulk_out_failure(self):
+        guest = Cycling.__new__(Cycling)
+        guest.allocations = guest.transfers = guest.pipes = guest.loaded = guest.handles = {}
+        guest.worker = guest.projected = guest.hides = 0
+        guest.hashes = guest.trace = guest.timeline = guest.debug = []
+        guest.task = None
+        guest.peak_bytes = 0
+        failure = {'direction': 'out', 'operation': 'bulk write', 'native_error': 121}
+
+        def attach():
+            guest.error = ('out', 'Timeout', 121)
+            guest.last_failure = failure
+
+        guest.attach = Mock(side_effect=attach)
+        _, link = self._successful_cycle()
+        backend = Mock()
+        backend.devices.return_value = [Device('1-1', *p.Accessory, 62, False)]
+        output = io.StringIO()
+        with (patch('oasis29_phone.Cycling', return_value=guest),
+              patch.object(p, 'acquire', return_value=link),
+              patch('oasis29_phone.observe', return_value=False) as observe_mode,
+              redirect_stdout(output), self.assertRaises(SystemExit) as exit_result):
+            run_cycles(backend, [], resume=True, observe_failed_out=True)
+        self.assertEqual(exit_result.exception.code, 1)
+        link.close.assert_called_once_with()
+        observe_mode.assert_called_once_with(backend, '1-1', 62, after_out_timeout=True)
+        self.assertEqual(json.loads(output.getvalue())['usb_failure'], failure)
 
     def test_failed_native_release_stops_successful_trial_before_next_acquire(self):
         for operation in ('winusb_free', 'file_close'):

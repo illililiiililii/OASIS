@@ -77,7 +77,8 @@ class Device(p.Direct):
         assert not self.worker and all(row[2] for row in self.handles.values())
         return dict(first_in=self.first_in,ms=self.GetTickCount(), io=self.trace[:3], count=len(self.trace),
                     presented=self.projected,distinct=len(set(self.hashes)),
-                    cancel_at=getattr(self,'cancel_at',None),retired=self.retired,error=self.error,worker_created=bool(self.task),worker_exited=self.exited if self.task else None,
+                    cancel_at=getattr(self,'cancel_at',None),retired=self.retired,error=self.error,usb_failure=self.last_failure,
+                    worker_created=bool(self.task),worker_exited=self.exited if self.task else None,
                     authenticated=any('authenticated service discovery completed' in line for line in self.debug),
                     hidden=sum(tag=='hide' for _,tag in self.timeline),
                     visible=sum(tag=='restore' for _,tag in self.timeline),
