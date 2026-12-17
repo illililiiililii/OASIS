@@ -18,11 +18,20 @@ import gd13my_release_preflight as preflight
 
 
 class BoundTest(unittest.TestCase):
+    def test_small_diska_fixture_is_not_canonical(self):
+        # The production size gate must still reject the synthetic geometry.
+        with self.assertRaisesRegex(ValueError, 'Unexpected DiskA size'):
+            oem.verify_diska_metadata(bytes(40 * 1024 * 1024))
+
     def test_handoff(self):
         av = '/Application/Av/RBMedia_lit.gcf'
         entries = [(av, b'A')]
+        # This 40 MiB synthetic FAT exercises snapshot binding, not the
+        # separate canonical 256 MiB DiskA metadata gate. Keep production
+        # validation intact and scope the substitute to this fixture alone.
         with TemporaryDirectory() as tmp, patch.object(oem, 'app_files', return_value=entries), \
-                patch.object(preflight, 'app_files', return_value=entries):
+                patch.object(preflight, 'app_files', return_value=entries), \
+                patch.object(oem, 'verify_diska_metadata'):
             root = Path(tmp)
             raw, media, disk = root/'raw', root/'media', root/'disk'
             raw.touch()

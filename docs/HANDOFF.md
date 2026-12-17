@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. PC 전체 557개 시험 중 실패 0, skip 69이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+
 격리 실폰 벤치의 선택형 `--observe-failed-out`은 bulk OUT 121 실패 뒤 핸들 해제와 USB 재열거 표본을 남긴다. 가짜 장치와 관련 시험 20건 통과. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 PC 복구 모형은 독립 기준 해시와 마지막 확정 기록 해시를 먼저 검증하고 미확정 꼬리를 거부한다. 관련 단위 시험 15건 통과. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+Terra·Sol 통합 후보는 PC 전체 시험 557개 중 실패 0, skip 69다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+
 실폰 벤치의 121 실패 경로에 핸들 해제 후 PC USB 열거 진단을 추가했다. 가짜 장치 검증을 완료했으며 실폰의 121 원인과 재접속은 미확인이다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 PC 복구 모형에서 독립 해시 누락과 미확정 저널 꼬리를 거부하고, 끝 해시가 같은 저널도 레코드별로 검증한다. 실제 복구 진입과 영속성은 미확인이다. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).

@@ -1,0 +1,19 @@
+# OASIS Terra–Sol 통합 후보 · 실기 HOLD
+
+기준 `experiment/native-navy` `058797a` 위의 Terra `fdd5910`과 Sol `38f904d`를 별도 `integration/oasis-terra-sol` worktree에서 결합했다. Sol `b63ff28` 이후는 이 후보에 포함하지 않았다. 실행 중인 통합 홈의 원래 개발 worktree와 이미지는 변경하지 않았다.
+
+Sol의 변경은 PC 진단, 복구 관찰 모형, DSP 통계 설명과 선택형 `OASIS_GRACE19` 동시 종료 리스너 처리다. 실제 USB 콜백·121 원인·케이블 재연결, 장치 복구와 DMA 성공을 입증하지 않는다. Terra의 변경은 PC 계측·원본 기록과 시험기의 동시 게스트 후보 감지다. 43/100, 실기 설치 HOLD 및 RC6 보류를 유지한다.
+
+## PC 회귀
+
+- 관련 12개 모듈 76개 시험 통과. ARM 격리 링크의 기존 2/4-byte `wchar_t` 경고가 발생했다.
+- 전체 `python -B -m unittest discover -s tests -p 'test_*.py'`: **557개 실행, 통과, 69개 skip**. Skip된 환경·실기 시험을 통과한 것으로 세지 않는다. 원본 로그 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-final-20261217.log`.
+- 최초 빈 worktree 실행은 556개 중 15 failure, 30 error, 71 skip이었다. 생성된 `aasdk.pb`, PC zipapp, pin 검사하는 `wincedecompr.py`가 없어 재현 실패가 대부분이었다. 이 파일들은 본래 개발 worktree의 descriptor와 decoder를 복사하고 현재 소스에서 zipapp을 생성하여 통합 worktree에만 마련했으며 Git에 추가하지 않았다. 중간에 표준 `zipapp -m`의 종료 코드 전파 차이로 1개 실패했고, 프로젝트 빌드와 동일한 `raise SystemExit(main())` 진입점을 생성한 후 재검증했다. 초기와 중간 로그는 각각 `integration-full-unittest-20261217.log`, `integration-full-unittest-prepared-20261217.log`에 남았다.
+- 별도로 `test_av9_binding`은 기준 `058797a`에서도 40MiB 합성 FAT가 최신의 정식 256MiB DiskA 검사를 통과하지 못해 실패했다. 결속 시험의 합성 픽스처에서만 metadata 검사 호출을 격리하고, 동일 40MiB가 실제 metadata 검사에서 거부되는 부정 시험을 추가했다. 운영 검사 코드는 바꾸지 않았다. 이 모의 픽스처는 실제 정식 DiskA 검사 통과 증거가 아니다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest discover -s tests -p 'test_*.py'
+```
+
+다음 작업: Sol의 `b63ff28`과 이후 변경을 기준 후보와 별도로 검토하고 USB 파이프 부정 조건을 확인한다. Terra는 보정 정체의 실제 실패 시 방문 집합과 TouchCalibrate 경계 계측을 연결하고 순정 부팅의 남은 장시간 구간을 분리한다. WinCE·성능 시험 전 Sol과 자원 배분을 조율하고 기존 뷰어를 복원한다. 장치 조작 없이 증명할 수 없는 복구 진입·영속성, 후방 안전과 물리 DMA는 미완료다.
