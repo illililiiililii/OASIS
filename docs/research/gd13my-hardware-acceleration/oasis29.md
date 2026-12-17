@@ -57,3 +57,22 @@ GD13MY_CLOCK_DLL에 검증된 gd13my-block-clock.dll(de47267a…65e5)을 지정�
 - 종료 뒤 별도 45.18초 관측 내내 AOA였다. 같은 포트에서 초기화 없이 --resume-aoa로 한 번만 열자 첫 OUT 1544ms에 오류 121이 발생했다. TLS 진입 전 실패. 2초 대기만으로 설명할 수 없다.
 - tools/oasis27_grace.py --return29 Workspace/oasis29/return29로 기존 5초 한정 START 처리와 진단을 격리 빌드했다. DLL e22f329510b02675eb9a0b364cc954bb397637eb9810e3c3fc050514e8f01cd4. tools/oasis29_phone.py --return29 실행에서 첫 반환 3502ms, 제출 3690ms, STOP projected 3702ms, START empty 3722ms, 재승인 3731ms, 다음 제출 4196ms 순서. 한 TLS 세션에서 가상 양보 10회와 복귀 직후 제출 10회, 최소 188ms, 중앙 653.5ms, 최대 923ms. 전체 20장, 서로 다른 해시 14개. worker_created=false로 비동기 작업자는 미검증이다. 종료 후 45.11초 동안 AOA만 관측하여 시험 종료 코드 2. 독립 시험 사이와 마지막 일반 모드 복원에만 승인된 PC 초기화 사용. 자동 재접속 성공 0회.
 - 대조와 실험은 폰의 입력·시점이 달라 개선률을 산출하지 않는다. 실제 LCD와 터치, 긴 정지 화면과 이전 START가 섞이는 경우, 통화·DMB 및 실제 카메라 선점은 별도 조건이다. 일반 빌드와 RC5는 변경하지 않았다.
+
+### 12월 17일 실폰 동일 주소 대조
+
+일반 모드 `04e8:6860`의 삼성폰 한 대를 기존 포트에서 격리 ARM 벤치에 연결했다. 승인된 return29 DLL과 비공개 시험 입력의 SHA-256을 확인했으며, TLS 검증을 유지했다. 기존 홈 뷰어를 그대로 두었고 별도 WinCE 게스트는 실행하지 않았다. 아래에서 횟수는 ARM 표시 함수 제출이며 실제 LCD 계측은 아니다.
+
+|대조|관측|
+|---|---|
+|최초 AOA 세션|버전 응답, TLS 및 서비스 검색 성공, 표시 제출 11회, 리스너 정상 종료. `WinUsb_Free`와 `CloseHandle` 모두 성공 보고.|
+|같은 AOA 주소를 약 3초 후 다시 개방|동일 WinUSB 인터페이스와 bulk 파이프 개방 성공. 첫 bulk OUT 1,501.549ms에 native 121. 버전 응답·TLS 없음. 두 반환 API는 모두 성공 보고.|
+|동일 AOA 상태에서 표준 USB 상태 조회|장치 및 IN·OUT 엔드포인트에서 각 2바이트 응답, 각 약 1.1–1.3ms. 두 엔드포인트 HALT 비트는 0. 그 뒤 bulk IN은 200ms 제한에서 209.282ms에 121, 첫 bulk OUT은 1,515.243ms에 121.|
+|OUT 제한을 5초로 늘린 별도 대조|첫 bulk OUT 5,005.453ms에 native 121. 두 반환 API 성공 보고.|
+
+일시적인 별도 ADB 서버로 읽기 전용 상태만 확인했다. Android는 accessory 기능과 USB 서비스의 accessory 항목을 계속 보고했다. Android Auto 패키지는 설치돼 있었고 전체 프로세스 목록을 확인한 회차에서 이름 또는 하위 프로세스가 4개 보였다. accessory 파일을 열고 읽는 프로세스·스레드와 Windows 전송 완료 조건은 직접 추적하지 않았다. ADB 서버는 종료했다. USB 모드 초기화, 포트·파이프 리셋, 폰 앱 중지, 실기 설치를 수행하지 않았다. 종료 직전 일반 모드로 돌아오는 것은 관측되지 않았으며 호스트 링크는 반환했다.
+
+실패는 인터페이스 개방과 파이프 타임아웃 설정 후, TLS 진입 전의 bulk write에서 발생했다. 같은 AOA 상태에서 EP0 응답과 HALT 비트 0도 확인했다. 5초로 늘려도 전송이 끝나지 않았다. 이 자료로 폰 쪽 accessory reader와 호스트 bulk 스택의 책임을 단정할 수 없다. 기존 [핸들 유지 대조](oasis20.md)에서도 두 번째 OUT 뒤 버전 응답이 없었으므로 핸들 유지 자체를 재연결 해결책으로 사용하지 않는다.
+
+같은 AOA 상태에서 읽기 전용 확인을 추가했다. Android Auto 프로세스 4개와 서비스 레코드 2개가 있었고, 패키지 검색에서 USB accessory attach 활동도 확인했다. 네 프로세스의 파일 디스크립터 목록은 모두 권한 오류로 조회할 수 없었다. 따라서 `/dev/usb_accessory`의 개방 여부와 읽기 대기 여부는 미확인이다. 패키지 검색은 등록된 활동을 확인하며 실제 실행이나 accessory 개방을 의미하지 않는다. 활동 실행, 앱 종료, 새 USB 전송, 재열거 요청은 수행하지 않았다. 진단용 ADB 서버는 종료했다.
+
+공개 Android common 커널의 이 버전에서는 사용자 공간의 `acc_read()` 경로가 bulk OUT 수신 요청을 큐에 넣으며, `acc_release()`는 `online`을 유지한 채 `disconnected`를 설정한다. 공개 프레임워크의 `openAccessory()`도 현재 accessory와 일치하는지 및 호출자 권한을 확인한 뒤 별도로 디스크립터를 연다. 이 코드에 따르면 호스트의 EP0 응답과 HALT 비트 0은 수신 앱의 읽기 준비 여부를 보여주지 않는다. 삼성폰이 같은 구현을 사용하거나 해당 실패에서 같은 순서로 실행됐는지는 미확인이다. 다음 원인 분리에는 정상 권한으로 수집한 폰 측 accessory 개방·읽기 수명과 같은 시각의 호스트 첫 OUT을 연결해야 한다. [Android common 커널](https://android.googlesource.com/kernel/common/%2B/ca53b8f1b44ac5a5a9eec34e4c88c2cba0d49d/drivers/usb/gadget/function/f_accessory.c#693) · [Android USB 프레임워크](https://android.googlesource.com/platform/frameworks/base/%2B/1f14eab551c8c0d32b5b922618c41ac3e72d85e3/services/usb/java/com/android/server/usb/UsbDeviceManager.java#1959).

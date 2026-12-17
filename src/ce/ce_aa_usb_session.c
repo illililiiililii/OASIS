@@ -134,6 +134,16 @@ enum { PROJECTION_CANCEL, PROJECTION_SWITCH, PROJECTION_VERSION, PROJECTION_MEDI
        PROJECTION_AUTH, PROJECTION_APPROVAL, PROJECTION_AUTH_FAILED, PROJECTION_MEDIA_FAILED,
        PROJECTION_FAILURE, PROJECTION_READY, PROJECTION_SIGNAL_COUNT };
 
+static int projection_wait_active(CE_HANDLE cancel, I30UsbStatus report, void *context)
+{
+    const uint32_t wait = WaitForSingleObject(cancel, 0);
+    if (wait == WIN_WAIT_TIMEOUT)
+        return 1;
+    if (wait != 0)
+        report(context, I30_USB_UNAVAILABLE);
+    return 0;
+}
+
 static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, void *context)
 {
     static const enum I30UsbProjectionStatus states[] = {
@@ -142,12 +152,17 @@ static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, vo
         I30_USB_VERSION_FAILED, I30_USB_RECONNECT
     };
     enum I30UsbProjectionStatus status = I30_USB_WAITING;
+    CE_HANDLE cancel = events[PROJECTION_CANCEL];
     report(context, status);
     for (;;) {
         unsigned result = WaitForMultipleObjects(PROJECTION_SIGNAL_COUNT, events, 0, 0xffffffffU);
-        if (result == PROJECTION_CANCEL)
+        if (result == PROJECTION_CANCEL || !projection_wait_active(cancel, report, context))
             return;
-        if (result >= PROJECTION_SIGNAL_COUNT || !EventModify(events[result], 2U)) { /* EVENT_RESET */
+        const int reset = result < PROJECTION_SIGNAL_COUNT && EventModify(events[result], 2U); /* EVENT_RESET */
+        /* A stop may arrive after the wait completes or during the reset. */
+        if (!projection_wait_active(cancel, report, context))
+            return;
+        if (!reset) {
             report(context, I30_USB_UNAVAILABLE);
             return;
         }
@@ -158,6 +173,19 @@ static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, vo
         status = states[result];
         report(context, status);
     }
+}
+
+static const CE_WCHAR test_closed[] = L"Android Auto projection closed.";
+static const CE_WCHAR test_wait_error[] = L"The USB connection test could not wait for the phone.";
+
+static const CE_WCHAR *test_cancel_result(CE_HANDLE cancel)
+{
+    if (!cancel)
+        return 0;
+    const uint32_t wait = WaitForSingleObject(cancel, 0);
+    if (wait == WIN_WAIT_TIMEOUT)
+        return 0;
+    return wait == 0 ? test_closed : test_wait_error;
 }
 
 static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
@@ -204,9 +232,15 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
                 wait_for_projection(events, report, context);
                 message = L"Android Auto projection listener stopped.";
             } else do {
-                uint32_t result = WaitForMultipleObjects(cancel ? 3 : 2, signals, 0, wait_ms);
-                if (cancel && result == 2) {
-                    message = L"Android Auto projection closed.";
+                const unsigned signal_count = cancel ? 3 : 2;
+                uint32_t result = WaitForMultipleObjects(signal_count, signals, 0, wait_ms);
+                if (result >= signal_count && result != WIN_WAIT_TIMEOUT) {
+                    message = test_wait_error;
+                    break;
+                }
+                const CE_WCHAR *cancel_result = result == 2 ? test_closed : test_cancel_result(cancel);
+                if (cancel_result) {
+                    message = cancel_result;
                     break;
                 }
                 if (result <= 1U) {
@@ -223,9 +257,6 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
                         if (automatic && result == 0U)
                             break; /* Hand off only after the listener has released its temporary USB driver. */
                     }
-                } else if (result != WIN_WAIT_TIMEOUT) {
-                    message = L"The USB connection test could not wait for the phone.";
-                    break;
                 } else if (!automatic) {
                     message = WaitForSingleObject(switching, 0) == 0U ?
                         L"The phone did not reappear in USB accessory mode." :
@@ -252,6 +283,11 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
         return L"USB test ended, but the listener did not shut down cleanly.";
     if (automatic && !automatic_enabled())
         return L"Android Auto auto-connect stopped.";
+    if (!report && message != test_closed && message != test_wait_error) {
+        const CE_WCHAR *cancel_result = test_cancel_result(cancel);
+        if (cancel_result)
+            return cancel_result;
+    }
     return message;
 }
 

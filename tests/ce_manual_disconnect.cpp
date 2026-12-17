@@ -5,6 +5,8 @@ static CE_HANDLE map = (CE_HANDLE)1, popup = (CE_HANDLE)2, worker = (CE_HANDLE)3
 static CE_HANDLE cancel = (CE_HANDLE)4, video = (CE_HANDLE)5, stopped = (CE_HANDLE)6;
 static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
+static bool cancel_wait_failed, driver_available;
+static unsigned project_calls;
 #ifdef OASIS_GRACE19
 static unsigned exits;
 #endif
@@ -61,6 +63,8 @@ CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
 uint32_t GetLastError() { return CE_ERROR_ALREADY_EXISTS; }
 uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t)
 {
+    if (event == cancel && cancel_wait_failed)
+        return UINT32_MAX;
     return ((event == worker && exited) || (event == cancel && cancelled) ||
             (event == video && active) || (event == stopped && video_stop) ||
             event == (CE_HANDLE)7 || (event == (CE_HANDLE)8 && camera)) ? 0 : 258;
@@ -73,8 +77,12 @@ int EventModify(CE_HANDLE event, uint32_t op)
     if (event == cancel && op == 3) cancelled = true;
     return 1;
 }
-int i30_usb_file_exists(const CE_WCHAR *) { return 0; }
-const CE_WCHAR *i30_usb_project(CE_HANDLE, I30UsbStatus, void *) { return nullptr; }
+int i30_usb_file_exists(const CE_WCHAR *) { return driver_available; }
+const CE_WCHAR *i30_usb_project(CE_HANDLE, I30UsbStatus, void *)
+{
+    ++project_calls;
+    return L"listener ended";
+}
 }
 
 static Projection state;
@@ -108,8 +116,61 @@ extern "C" int GetClipBox(CE_HANDLE, CeRect *box)
 extern "C" int ReleaseDC(CE_HANDLE, CE_HANDLE) { return 1; }
 #endif
 
+static int worker_exit_status()
+{
+    static const uint32_t waits[] = {CE_WAIT_TIMEOUT, CE_WAIT_OBJECT_0, UINT32_MAX};
+    for (unsigned driver = 0; driver < 2; ++driver) {
+        driver_available = driver != 0;
+        for (unsigned index = 0; index < sizeof(waits) / sizeof(waits[0]); ++index) {
+            state = {};
+            state.status = I30_USB_WAITING;
+            state.cancel = cancel;
+            state.automatic = true;
+            state.references = 2;
+            automatic_failures = 0;
+            project_calls = 0;
+            cancelled = waits[index] == CE_WAIT_OBJECT_0;
+            cancel_wait_failed = waits[index] == UINT32_MAX;
+            const bool live = waits[index] == CE_WAIT_TIMEOUT;
+            run_usb(&state);
+            if (state.references != 1 || project_calls != driver ||
+                state.status != (live ? I30_USB_UNAVAILABLE : I30_USB_WAITING) ||
+                state.failure_counted != live || automatic_failures != int(live))
+                return 30 + 3 * driver + index;
+        }
+    }
+    driver_available = cancel_wait_failed = false;
+    return 0;
+}
+
+static int late_status_on_retiring_projection()
+{
+    Projection retiring = {};
+    retiring.automatic = true;
+    retiring.cancel = cancel;
+    retiring.status = I30_USB_WAITING;
+    cancelled = true;
+    active = false;
+    automatic_failures = 0;
+
+    /* An already-dispatched report can arrive after the UI signaled cancel. */
+    report_status(&retiring, I30_USB_RECONNECT);
+    if (retiring.status != I30_USB_RECONNECT || automatic_failures)
+        return 36;
+    report_status(&retiring, I30_USB_VERSION_FAILED);
+    if (retiring.status != I30_USB_VERSION_FAILED || automatic_failures != 1 || !retiring.failure_counted)
+        return 37;
+    automatic_failures = 0;
+    cancelled = false;
+    return 0;
+}
+
 extern "C" int exercise()
 {
+    if (const int result = worker_exit_status())
+        return result;
+    if (const int result = late_status_on_retiring_projection())
+        return result;
 #ifdef I30_DDRAW_RECHECK_TRIAL
     start(false, true);
     state.ddraw_active = true;

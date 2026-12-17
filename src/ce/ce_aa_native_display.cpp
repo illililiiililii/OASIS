@@ -379,8 +379,11 @@ uint32_t run_usb(void *argument)
     else
         OutputDebugStringW(L"i30 Android Auto USB driver is missing.");
     OutputDebugStringW(L"\r\n");
-    if (WaitForSingleObject(state->cancel, 0) != CE_WAIT_OBJECT_0)
+    const uint32_t cancel_wait = WaitForSingleObject(state->cancel, 0);
+    if (cancel_wait == CE_WAIT_TIMEOUT)
         report_status(state, I30_USB_UNAVAILABLE);
+    else if (cancel_wait != CE_WAIT_OBJECT_0)
+        OutputDebugStringW(L"i30 Android Auto USB worker could not check its cancellation event.\r\n");
     release(state);
     return 0;
 }
