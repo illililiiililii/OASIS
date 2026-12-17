@@ -89,4 +89,48 @@ static int i30_trial_channels_render(I30TrialChannels *c,
     if (!c || c->ack_failed) return -1;
     return i30_trial_render(&c->audio, write, ctx);
 }
+
+/* Optional research policy only: a serialized caller supplies a stable
+ * monotonic deadline. No timer or scheduling guarantee is implied. A partial
+ * guidance block is zero-padded only after that deadline and only when no
+ * part of its incoming packet is pending. A partial media block is retained.
+ * Busy/error preserves the entire queue; accepted consumes selected streams.
+ * The caller must preserve the original deadline until accepted or stopped. */
+static int i30_trial_channels_render_tail(I30TrialChannels *c, uint64_t now, uint64_t deadline,
+                                          unsigned (*write)(void *, const uint8_t *, size_t), void *ctx)
+{
+    I30PcmQueue *q;
+    uint64_t ticket;
+    unsigned selected, result;
+    if (!c || !write || c->ack_failed || c->audio.output_in_progress || c->audio.output_blocked) return -1;
+    q = &c->audio.queue;
+    if (q->active || q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES ||
+        (q->used[0] & 3U) || (q->used[1] & 3U)) return -1;
+    if (now < deadline || !c->audio.streaming[1] || c->pending[1] ||
+        !q->used[1] || q->used[1] >= I30_MIX_BLOCK_BYTES) return 0;
+    if (q->generation == UINT64_MAX) return -1;
+    selected = 2U | (q->used[0] == I30_MIX_BLOCK_BYTES ? 1U : 0U);
+    for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
+        int32_t sum = 0;
+        for (unsigned s = 0; s < 2U; ++s) {
+            if ((selected & (1U << s)) && i < q->used[s]) {
+                uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
+                sum += raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
+            }
+        }
+        if (sum > 32767) sum = 32767;
+        if (sum < -32768) sum = -32768;
+        uint16_t value = (uint16_t)sum;
+        c->audio.output[i] = (uint8_t)value;
+        c->audio.output[i + 1U] = (uint8_t)(value >> 8);
+    }
+    q->selected = selected;
+    q->active = 1;
+    ticket = ++q->generation;
+    c->audio.output_in_progress = 1;
+    result = write(ctx, c->audio.output, sizeof(c->audio.output));
+    c->audio.output_in_progress = 0;
+    if (i30_pcm_finish(q, ticket, result == 0U)) return -1;
+    return result == 0U ? 1 : result == 1U ? 0 : -1;
+}
 #endif

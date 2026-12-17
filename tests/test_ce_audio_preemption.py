@@ -27,6 +27,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_guidance_channels.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_trial_guidance_tail_wait_busy_and_stop(self):
+        self.run_arm('ce_guidance_tail.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_trial_transactional_pcm_queue(self):
         self.run_arm('ce_pcm_queue.c')
 
@@ -150,7 +154,7 @@ class AudioPreemption(unittest.TestCase):
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
-                          'ce_guidance_channels.c', 'test_ce_wave.c'):
+                          'ce_guidance_channels.c', 'ce_guidance_tail.c', 'test_ce_wave.c'):
                 limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
