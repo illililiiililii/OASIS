@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tracemalloc
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -20,7 +20,7 @@ from i30_receiver.probe import probe
 from i30_receiver.protocol import ProtocolSession, Stage, ctrl, version_request, version_response
 from i30_receiver.session import SessionManager, State
 from i30_receiver.tls import client_context
-from i30_receiver.transport import AoaTransport, InterfaceNotReady, Timeout
+from i30_receiver.transport import AoaTransport, Device, Disconnected, InterfaceNotReady, Timeout, TransportError
 from i30_receiver.wire import (BULK, ENCRYPTED, FIRST, LAST, Frame, FrameReader, Message,
                                ProtocolError, Reassembler, encode)
 
@@ -254,6 +254,64 @@ class SessionTests(unittest.TestCase):
         transport = AoaTransport(backend, PORT, platform)
         self.assertEqual(probe(transport, platform), (1, 7))
         self.assertEqual((backend.open_attempts, backend.released, backend.closed), (2, 1, 1))
+
+    def test_already_aoa_waits_for_a_fresh_port_inventory_without_switching_usb_mode(self):
+        clock = VirtualClock()
+        backend = Mock()
+        original = Device(PORT, 0x18d1, 0x2d01, 6)
+        reappeared = Device(PORT, 0x18d1, 0x2d01, 7)
+        another_port = Device('1-99', 0x18d1, 0x2d01, 9)
+        opened = Mock()
+        backend.devices.side_effect = ([original], [another_port], [another_port, reappeared])
+        backend.open_accessory.side_effect = (InterfaceNotReady('old interface unavailable'), opened)
+        transport = AoaTransport(backend, PORT, Platform(clock=clock.now, pause=clock.pause))
+
+        self.assertIs(transport.connect(transport.detect()), opened)
+        self.assertEqual(backend.open_accessory.call_args_list, [call(original), call(reappeared)])
+        backend.control_in.assert_not_called()
+        backend.control_out.assert_not_called()
+        backend.release_control.assert_not_called()
+
+    def test_already_aoa_retry_is_bounded_when_the_interface_never_becomes_ready(self):
+        clock = VirtualClock()
+        backend = Mock()
+        accessory = Device(PORT, 0x18d1, 0x2d01, 6)
+        backend.devices.return_value = [accessory]
+        final_error = Disconnected('driver withdrew the interface')
+        backend.open_accessory.side_effect = final_error
+        transport = AoaTransport(backend, PORT, Platform(clock=clock.now, pause=clock.pause),
+                                 reenumerate_seconds=0.25)
+
+        started = clock.now()
+        with self.assertRaisesRegex(Timeout, 'data interface did not become ready') as failure:
+            transport.connect(transport.detect())
+        self.assertIs(failure.exception.__cause__, final_error)
+        self.assertGreaterEqual(clock.now() - started, 0.25)
+        self.assertLess(clock.now() - started, 0.35)
+        self.assertGreater(backend.open_accessory.call_count, 1)
+        backend.control_out.assert_not_called()
+
+    def test_mass_storage_marked_as_aoa_is_never_opened(self):
+        backend = Mock()
+        device = Device(PORT, 0x18d1, 0x2d01, 6, mass_storage=True)
+        transport = AoaTransport(backend, PORT, Platform())
+        with self.assertRaisesRegex(TransportError, 'mass-storage'):
+            transport.connect(device)
+        backend.open_accessory.assert_not_called()
+        backend.control_out.assert_not_called()
+
+    def test_already_aoa_retry_rejects_mass_storage_on_the_same_port(self):
+        clock = VirtualClock()
+        backend = Mock()
+        original = Device(PORT, 0x18d1, 0x2d01, 6)
+        storage = Device(PORT, 0x18d1, 0x2d01, 7, mass_storage=True)
+        backend.devices.return_value = [storage]
+        backend.open_accessory.side_effect = InterfaceNotReady('old interface unavailable')
+        transport = AoaTransport(backend, PORT, Platform(clock=clock.now, pause=clock.pause))
+        with self.assertRaisesRegex(TransportError, 'mass-storage'):
+            transport.connect(original)
+        backend.open_accessory.assert_called_once_with(original)
+        backend.control_out.assert_not_called()
 
     def test_probe_is_not_a_tls_session(self):
         clock = VirtualClock()
