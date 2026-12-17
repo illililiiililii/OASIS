@@ -2113,6 +2113,8 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         CloseHandle(video.video_stopped);
 #ifdef I30_CE_WAVE_NATIVE
     release_audio(&video);
+    if (video.usb_audio)
+        i30_wave_retry_pending();
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
     i30_field_sample(video.diag, video.diag_presented, 1);

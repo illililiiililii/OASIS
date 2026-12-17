@@ -95,9 +95,10 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted);
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size);
 MMRESULT i30_playback_close(I30Playback *out);
 /* One lease per direction. Release ends the caller's lease even when close
- * fails. The next acquire retries close before reusing that direction. */
+ * fails. Acquire and terminal cleanup can retry close before reopening. */
 I30Playback *i30_playback_acquire(void);
 MMRESULT i30_playback_release(I30Playback *out);
+void i30_wave_retry_pending(void);
 #ifdef I30_CE_WAVE_HAS_CAPTURE
 MMRESULT i30_capture_query(UINT device);
 MMRESULT i30_capture_open(I30Capture *in, UINT device, BOOL stock_granted);

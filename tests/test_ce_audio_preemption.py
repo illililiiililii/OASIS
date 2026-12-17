@@ -27,6 +27,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases(self):
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_rejected_video_worker_revocation_releases_only_its_audio(self):
         self.run_arm('ce_worker_wave_preemption.c')
 
@@ -125,7 +129,7 @@ class AudioPreemption(unittest.TestCase):
             cpu.reg_write(UC_ARM_REG_LR, 0xfe000)
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
-            if source == 'ce_pcm_mix.c':
+            if source in ('ce_pcm_mix.c', 'test_ce_wave.c'):
                 limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)

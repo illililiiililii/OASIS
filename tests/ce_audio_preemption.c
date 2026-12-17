@@ -64,6 +64,9 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
 static unsigned acquires, releases, writes, losses, gains, acks, stock_focus_replies, video_gains;
 static unsigned video_stops, decoder_closes;
 static Projection session;
+static unsigned wave_retries;
+
+void i30_wave_retry_pending(void) { ++wave_retries; }
 #ifdef OASIS_GRACE19
 enum ExitCase { PEER_GOODBYE, LOCAL_ACK, CROSSED_GOODBYE, CROSSED_SEND_FAILURE, LOCAL_TIMEOUT };
 enum GateCase { EXISTING_GATE, NEW_GATE, CREATE_GATE_FAILED, SIGNAL_GATE_FAILED };
@@ -611,6 +614,8 @@ int exercise(void)
     if (!i30_projection_video(&stream, (CE_HANDLE)1, 0, 0, 1, 1, 0, NULL) ||
         mic_frames != 3 || mic_reads != 3 || mic_closes != 2)
         return 27;
+    if (wave_retries != 1)
+        return 99;
 
     /* OPEN, explicit request, close. No intervening source SETUP. */
     Projection probe = {.wire = &channel, .window = (CE_HANDLE)1, .usb_audio = 1, .microphone = 1,

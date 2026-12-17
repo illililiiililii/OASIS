@@ -281,3 +281,22 @@ MMRESULT i30_capture_release(I30Capture *in)
     return result;
 }
 #endif
+
+void i30_wave_retry_pending(void)
+{
+    /* Take only idle leases, so a different active session keeps its device. */
+    if (InterlockedCompareExchange(&playback_lease, 1, 0) == 0) {
+        if (retained_playback)
+            (void)i30_playback_release(retained_playback);
+        else
+            InterlockedExchange(&playback_lease, 0);
+    }
+#ifdef I30_CE_WAVE_HAS_CAPTURE
+    if (InterlockedCompareExchange(&capture_lease, 1, 0) == 0) {
+        if (retained_capture)
+            (void)i30_capture_release(retained_capture);
+        else
+            InterlockedExchange(&capture_lease, 0);
+    }
+#endif
+}
