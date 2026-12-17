@@ -2,6 +2,8 @@
 
 **HOLD · PC 보관 및 검증용.** `96560-A5010GU` / `AV111A5DG` / `G51` 대상이다. OEM 모델은 `GD13MY.KOR.SOP.00.061` 그대로다. A001의 보관본과 순정 복구 자료는 별도 유지한다. [A001](GD13MY_FIRST_VEHICLE_TRIAL.md) · [본체 식별](GD13MY_AV111A5DG_IDENTIFICATION.md)
 
+PC 보관 경로는 `D:/GD13MY-Dev-Interim/Workspace/first-vehicle-sol-061-a002/INSTALL-HOLD`다. OEM ARM 무결성 검사 및 전체 설치 파일 44개 대조를 통과했다. USB 밖 매니페스트 SHA-256은 `2300d32d358ef9d796ac9dfff5f41d68826bca8d9dace6cf7713af247b3f2452`다. 양쪽 APP 아카이브 각 122개를 풀어 대조한 결과 바뀐 파일은 `i30usb.dll` 하나다. A002 소스는 `b5db563610382b07a468d5d1a237160e313d6a61`이다. 정확한 A002 아카이브의 PC 용량 프로필과 승인 TLS 등록, 해당 본체의 독립 복구가 남아 있다.
+
 ## APP 없이 실행되는 순정 분기
 
 고정 .061 ROM의 AutoStartUp ARM 기본 여섯 경로와 추가 다섯 경로를 WinCE API 대역만으로 실행했다. ROM·APP·본체는 변경하지 않았다.
