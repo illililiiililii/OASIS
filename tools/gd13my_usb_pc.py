@@ -251,16 +251,32 @@ class PhonePort:
         self.next_poll = float('inf')
         try:
             self.close_device(keep_link=True)
-        except Exception:
+        except Exception as error:
             if self.retiring_handles is None:
                 claimed[0].close()
+            elif isinstance(error, (OSError, RuntimeError)):
+                self.defer_reader_cleanup(error)
+                return None
             raise
         return claimed
 
+    def defer_reader_cleanup(self, error):
+        self.next_poll = monotonic() + 0.25
+        self.diag('reader_cleanup_deferred', error_type=type(error).__name__)
+
     def poll(self):
-        if self.retiring_handles is not None:
-            self.close_device()
         now = monotonic()
+        if self.retiring_handles is not None:
+            if now < self.next_poll:
+                return False
+            try:
+                self.close_device()
+            except (OSError, RuntimeError) as error:
+                if self.retiring_handles is None:
+                    raise
+                self.defer_reader_cleanup(error)
+                return False
+            now = monotonic()
         if self.version_deadline is not None and now >= self.version_deadline and self.recover_version():
             return True
         if now < self.next_poll:
