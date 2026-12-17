@@ -5,7 +5,7 @@ from oasis_inventory29 import verify, STEPS, ROM_SHA256
 
 class Parser(unittest.TestCase):
     def setUp(self):
-        self.raw=b'\r\n'.join(STEPS)
+        self.raw=b'ERROR!!! '+b'\r\n'.join(STEPS)+b'\r\n'
         self.data=dict(stop='guest_stopped',rom_sha256=ROM_SHA256,stock_launcher=True,
                        compact_diska=True,virtual_recovery_input=False,
                        serial_capture=dict(truncated_bytes=0,total_bytes=len(self.raw),retained_bytes=len(self.raw)),
@@ -39,6 +39,16 @@ class Parser(unittest.TestCase):
             self.data['serial_capture'].update(total_bytes=len(raw),retained_bytes=len(raw))
             with self.assertRaises(AssertionError):
                 verify(self.data,raw)
+
+    def test_rejects_partial_or_non_record_terminal_markers(self):
+        for raw in (self.raw[:-1], self.raw[:-2],
+                    self.raw.replace(STEPS[1], b'echo: ' + STEPS[1]),
+                    self.raw.replace(STEPS[-1], STEPS[-1] + b' (preview)'),
+                    self.raw + b'OASIS inventory resource error\r\n'):
+            self.data['serial_capture'].update(total_bytes=len(raw), retained_bytes=len(raw))
+            self.data['ui_commands'][-1]['uart_offset'] = len(raw)
+            with self.assertRaises(AssertionError):
+                verify(self.data, raw)
 
     def test_disturbed_run(self):
         for key,value in [('first_backing_error',[1]),('update_seed_sectors',1),

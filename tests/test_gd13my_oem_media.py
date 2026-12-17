@@ -257,7 +257,7 @@ class OemMediaRunTests(unittest.TestCase):
             run=OemMediaRun.__new__(OemMediaRun)
             run.ui_commands,run.ui_replay,run.ui_control=[],(),None
             run.stop_at_installer=None
-            run.uart=SimpleNamespace(output=bytearray(b'GD13MY inventory only, unit unknown, HOLD'))
+            run.uart=SimpleNamespace(output=bytearray(b'GD13MY inventory only, unit unknown, HOLD\r\n'))
             run.send_panel_command=Mock()
             run.inventory_cursor=0
             self.assertFalse(run.service_panel())
@@ -265,8 +265,27 @@ class OemMediaRunTests(unittest.TestCase):
             self.assertFalse(run.service_panel())
             run.send_panel_command.assert_not_called()
             run.uart.output.extend(final[-1:])
+            self.assertFalse(run.service_panel())
+            run.uart.output.extend(b'\r')
+            self.assertFalse(run.service_panel())
+            run.send_panel_command.assert_not_called()
+            run.uart.output.extend(b'\n')
             self.assertTrue(run.service_panel())
             run.send_panel_command.assert_called_once_with(['stop'])
+
+    def test_inventory_stop_ignores_extra_text_on_the_terminal_line(self):
+        run = OemMediaRun.__new__(OemMediaRun)
+        run.ui_commands, run.ui_replay, run.ui_control = [], (), None
+        run.stop_at_installer = None
+        final = b'GD13MY 57 files match, unit unknown, HOLD'
+        run.uart = SimpleNamespace(output=bytearray(b'echo: ' + final + b'\r\n' + final + b' (preview)\r\n'))
+        run.send_panel_command = Mock()
+        run.inventory_cursor = 0
+        self.assertFalse(run.service_panel())
+        run.send_panel_command.assert_not_called()
+        run.uart.output.extend(final + b'\r\n')
+        self.assertTrue(run.service_panel())
+        run.send_panel_command.assert_called_once_with(['stop'])
 
     def test_handoff_can_finish_when_guest_ticks_stop_advancing(self):
         run = OemMediaRun.__new__(OemMediaRun)

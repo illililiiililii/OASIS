@@ -30,6 +30,11 @@ from view_gd13my import (AppPartitionOverlay, DISK_START_LBA, IgnoreViewerMessag
 
 API = ('CreateFileW', 'ReadFile', 'CloseHandle', 'Sleep', 'CreateProcessW', 'WaitForSingleObject',
        'OutputDebugStringW', 'ExitThread')
+INVENTORY_MATCH = b'GD13MY 57 files match, unit unknown, HOLD'
+INVENTORY_REJECTED = b'GD13MY inventory rejected, HOLD'
+INVENTORY_TERMINAL_LINES = tuple(b'\r\n' + message + b'\r\n'
+                                 for message in (INVENTORY_MATCH, INVENTORY_REJECTED))
+INVENTORY_LOOKBACK = max(map(len, INVENTORY_TERMINAL_LINES)) - 1
 EXTRA_STOCK_MENU_PIXELS = ()
 STOCK_MENU_PIXELS = ((40, 21, b'\xde\xdf\xe7'), (45, 42, b'\xde\xdf\xe7'),
                      (61, 35, b'\x08\x08\x29'), (596, 375, b'\xc6\xc3\xce'))
@@ -135,11 +140,13 @@ class OemMediaRun(WindowedRun):
                 marks['menu_retry'] = ticks
 
     def service_panel(self):
-        if self.inventory_cursor is not None and len(self.uart.output)>self.inventory_cursor:
-            chunk=self.uart.output[max(0,self.inventory_cursor-64):]
-            self.inventory_cursor=len(self.uart.output)
-            if (b'GD13MY 57 files match, unit unknown, HOLD' in chunk or
-                    b'GD13MY inventory rejected, HOLD' in chunk):
+        if self.inventory_cursor is not None and len(self.uart.output) > self.inventory_cursor:
+            start = max(0, self.inventory_cursor - INVENTORY_LOOKBACK)
+            chunk = self.uart.output[start:]
+            self.inventory_cursor = len(self.uart.output)
+            if start == 0:
+                chunk = b'\r\n' + chunk
+            if any(line in chunk for line in INVENTORY_TERMINAL_LINES):
                 self.send_panel_command(['stop'])
                 return True
         if self.stop_at_installer is not None:

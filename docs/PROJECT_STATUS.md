@@ -1,6 +1,8 @@
 # 현재 프로젝트 상태
 
 Terra·Sol 통합 후보는 Sol `0ba32fa`까지 반영한 PC 전체 시험 564개 중 실패 0, skip 69다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+PC 수동 복구 검사에서 UART 종료 행의 끝까지 확인하고 잘린 종료 행과 자원 오류를 거부한다. 기존 13번 저장 기록을 재검사했으며 실제 장치 복구는 미검증이다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
+
 선택형 순정 Bluetooth 제어의 곡 무효화와 대기 명령 취소를 ARM 격리 시험으로 검증했다. 실제 AVRCP 전송, A2DP/HFP 가청 출력과 공존은 미확인이다. [검증 범위](research/gd13my-hardware-acceleration/bluetooth18.md).
 
 격리 실폰 벤치가 AOA 인터페이스를 얻기 전에 종료될 때 마지막 WinUSB 실패 호출과 native 오류 번호를 기록한다. 가짜 API로 검증했으며 실제 USB 연결은 미시험이다. [USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
