@@ -1,0 +1,56 @@
+{
+  "dll_sha256": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "getter": "0x101118",
+  "setter": "0x101108",
+  "scope": "isolated ARM memory, no CE runtime or phone",
+  "rows": [
+    {
+      "input": 0,
+      "before": 0,
+      "set_result": 0,
+      "after": 0
+    },
+    {
+      "input": 1,
+      "before": 0,
+      "set_result": 1,
+      "after": 1
+    },
+    {
+      "input": 9,
+      "before": 1,
+      "set_result": 9,
+      "after": 9
+    },
+    {
+      "input": 32,
+      "before": 9,
+      "set_result": 32,
+      "after": 32
+    },
+    {
+      "input": 34,
+      "before": 32,
+      "set_result": 34,
+      "after": 34
+    },
+    {
+      "input": 35,
+      "before": 34,
+      "set_result": 4294967295,
+      "after": 34
+    },
+    {
+      "input": 4294967295,
+      "before": 34,
+      "set_result": 4294967295,
+      "after": 34
+    },
+    {
+      "input": 0,
+      "before": 34,
+      "set_result": 0,
+      "after": 0
+    }
+  ]
+}
