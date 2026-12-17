@@ -117,6 +117,8 @@ $env:PYTHONPATH='src;tools;tests'
 
 [원본 probe](terra-fast-viewer/cal-fault-stack-1.probe.json)는 35개 응답 유실 후 host 37.989초에 동일 표적에 재입력을 큐에 넣었고 host 151.050초까지 보정 완료를 관측하지 못했다. 재입력 이후 timer 읽기 42,626,535회, 표본 81개, 레지스터 읽기 오류 0, 조건 불일치 0이며 81개 모두 상위 복귀 후보 `0x8401ff44`다. 순정 ROM의 `0x8401ff40: bl 0x84022eb0`과 일치한다. 새 [넓은 정적 코드 추출](terra-fast-viewer/cal-timer-caller-loop.json)은 그 앞에서 두 필드 차이를 r0에 넣고 호출한 뒤 조건에 따라 `0x8401fed4` 쪽으로 되돌아가는 분기를 보여 준다. 변수의 의미, 반복 목적, 실시간 IRQ 마스크 지속 여부와 자연 발생 정체의 원인은 확인되지 않았다. 고정 간격 alias와 callback overhead도 미측정이다. 표본 SP의 정확성은 같은 push와 실제 native→Python MMIO callback을 수행하는 합성 Unicorn 대조로 확인했으나, 이로써 guest의 실행 중 코드가 정적 ROM과 동일함을 별도 검증한 것은 아니다.
 
+추가 정적 대조에서 이 호출 경로 앞의 `0x8401ff10`은 `0x840229a8`을 호출해 CPSR IRQ 마스크 비트를 설정하고, 호출 다음의 `0x8401ff4c`는 `0x84022998`을 호출해 그 비트를 해제한다. [핀된 코드](terra-fast-viewer/cal-timer-irq-switch.json)를 그대로 Unicorn에서 실행한 8개 격리 대조에서도 IRQ 비트만 설정·해제되고 FIQ 마스크 비트는 보존됐다. 따라서 timer 표본의 IRQ 마스크는 정적 코드가 의도한 임계 구간과 부합하며, 그 자체를 IRQ가 영구적으로 막힌 결함의 증거로 해석하지 않는다. 각 표본 사이의 실제 경로 및 활성화 시간 비중은 여전히 미관측이다.
+
 원본 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-fault-stack-1.{json,serial.log}`, probe와 화면은 같은 접두사다. 연구 DLL SHA-256 `caa587bd0e4502f385ebe63868242f9ab05b7b633f60bbc26e79f1e3dd7ccab5`. 보호된 원본 이미지를 바꾸지 않았고 USB는 사용하지 않았다. 아래 빌드·부정 대조는 별도 worktree에서 실행하며, guest 시험 전에는 Sol과 자원을 조율하고 D: 여유·메모리를 확인한 뒤 기존 홈을 정상 종료하고 완료 후 복원한다.
 
 ```powershell
