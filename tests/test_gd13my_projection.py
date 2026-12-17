@@ -165,6 +165,77 @@ class UsbPcDiagnosticsTests(unittest.TestCase):
         self.assertEqual(backend.util.dispose_resources.call_args_list, [call(old)] * 3)
         self.assertEqual(backend.control_handles, {other_device: (other, True)})
 
+    def test_shutdown_releases_control_after_virtual_detach_failure_and_keeps_primary_error(self):
+        for release_fails in (False, True):
+            with self.subTest(release_fails=release_fails):
+                backend, old_device, old, other_device, other = self._pending_control_backend()
+                if not release_fails:
+                    backend.util.dispose_resources.side_effect = None
+                with patch('gd13my_usb_pc.PyUsb', return_value=backend):
+                    port = PhonePort('1-2', 'unused', Mock(), Mock())
+                link = port.link = Mock()
+                port.raw = link.device
+                detach_error = OSError('virtual detach failed')
+                port.controller.set_cable = Mock(side_effect=detach_error)
+                order = Mock()
+                order.attach_mock(link.close, 'data_close')
+                order.attach_mock(backend.util.dispose_resources, 'control_close')
+
+                with self.assertRaises(OSError) as failure:
+                    port.shutdown()
+
+                self.assertIs(failure.exception, detach_error)
+                self.assertEqual(order.mock_calls, [call.data_close(), call.control_close(old)])
+                self.assertIsNone(port.retiring_handles)
+                self.assertEqual(backend.control_handles[other_device], (other, True))
+                self.assertEqual(old_device in backend.control_handles, release_fails)
+                if release_fails:
+                    self.assertIn('libusb=-6', failure.exception.__notes__[0])
+                port.trace.assert_not_called()
+
+    def test_shutdown_defers_control_until_reader_and_data_close_are_complete(self):
+        backend, old_device, old, other_device, other = self._pending_control_backend()
+        backend.util.dispose_resources.side_effect = None
+        with patch('gd13my_usb_pc.PyUsb', return_value=backend):
+            port = PhonePort('1-2', 'unused', Mock())
+        link = port.link = Mock()
+        port.raw = link.device
+        port.reset = Mock(side_effect=[OSError('reader drain failed'), None, None])
+        link.close.side_effect = [OSError('data close failed'), None]
+
+        for error in ('reader drain failed', 'data close failed'):
+            with self.assertRaisesRegex(OSError, error):
+                port.shutdown()
+            self.assertEqual(port.retiring_handles, (link.device, link))
+            backend.util.dispose_resources.assert_not_called()
+            self.assertEqual(backend.control_handles[old_device], (old, True))
+        port.shutdown()
+        self.assertIsNone(port.retiring_handles)
+        self.assertEqual(link.close.call_count, 2)
+        backend.util.dispose_resources.assert_called_once_with(old)
+        self.assertEqual(backend.control_handles, {other_device: (other, True)})
+
+    def test_shutdown_retries_only_the_unreleased_data_or_raw_handle(self):
+        for link_fails in (False, True):
+            with self.subTest(link_fails=link_fails):
+                backend = Mock(inventory={})
+                with patch('gd13my_usb_pc.PyUsb', return_value=backend):
+                    port = PhonePort('1-2', 'unused', Mock())
+                link, raw = Mock(), Mock()
+                port.link, port.raw = link, raw
+                failing_close = link.close if link_fails else backend.dispose
+                failing_close.side_effect = [OSError('release failed'), None]
+
+                with self.assertRaisesRegex(OSError, 'release failed'):
+                    port.shutdown()
+                self.assertEqual(port.retiring_handles, (None, link) if link_fails else (raw, None))
+                backend.retry_pending_control.assert_not_called()
+
+                port.shutdown()
+                self.assertEqual(link.close.call_count, 2 if link_fails else 1)
+                self.assertEqual(backend.dispose.call_args_list, [call(raw)] * (1 if link_fails else 2))
+                backend.retry_pending_control.assert_called_once_with('1-2')
+
     def test_aoa_interface_publication_race(self):
         backend = PyUsb.__new__(PyUsb)
         raw = Mock(idVendor=0x18d1, idProduct=0x2d01)

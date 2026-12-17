@@ -6,6 +6,8 @@ Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `45d6
 
 합성 보정 입력 유실과 제한 재입력 시험의 timer 상위 스택 표본은 `0x8401ff44` 복귀 후보를 가리켰다. 정적 순정 호출과 일치하지만 자연 정체 원인·반복 목적·실기 영향은 미확정이다. [재현과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#합성-재입력-후-상위-복귀-주소-표본).
 
+PC 브리지의 가상 케이블 분리가 실패해도 읽기·데이터 정리가 완료되면 별도 제어 핸들 반환을 시도한다. 읽기나 데이터 정리가 미완료면 객체를 보존하고 다음 종료 호출에서 재시도한다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 PC AOA가 재열거될 때 같은 포트의 보류 제어 핸들 반환이 끝날 때까지 새 데이터 링크를 열지 않는다. 브리지 종료 중 반환 실패도 보고하며, 추적을 보존해 다음 종료 호출에서 재시도할 수 있다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 PC AOA 제어 핸들은 첫 구성 조회 전부터 추적한다. 저장장치 판정 후 반환 실패와 별도 ARM 진단 도구의 구성 조회·반환 동시 실패를 합성 대조했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
