@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from threading import Event
 import tracemalloc
 import unittest
 from unittest.mock import Mock, call
@@ -20,7 +21,8 @@ from i30_receiver.probe import probe
 from i30_receiver.protocol import ProtocolSession, Stage, ctrl, version_request, version_response
 from i30_receiver.session import SessionManager, State
 from i30_receiver.tls import client_context
-from i30_receiver.transport import AoaTransport, Device, Disconnected, InterfaceNotReady, Timeout, TransportError
+from i30_receiver.transport import (AoaTransport, ConnectionCancelled, Device, Disconnected, InterfaceNotReady,
+                                    Timeout, TransportError)
 from i30_receiver.wire import (BULK, ENCRYPTED, FIRST, LAST, Frame, FrameReader, Message,
                                ProtocolError, Reassembler, encode)
 
@@ -312,6 +314,83 @@ class SessionTests(unittest.TestCase):
             transport.connect(original)
         backend.open_accessory.assert_called_once_with(original)
         backend.control_out.assert_not_called()
+
+    def test_user_cancellation_while_waiting_for_aoa_driver_is_not_a_connection_error(self):
+        clock = VirtualClock()
+        started = clock.now()
+        platform = Platform(clock=clock.now, pause=clock.pause,
+                            stop_requested=lambda: clock.now() - started >= 0.09)
+        backend = Mock()
+        backend.devices.return_value = [Device(PORT, 0x18d1, 0x2d01, 6)]
+        backend.open_accessory.side_effect = InterfaceNotReady('driver still starting')
+        tls = Mock()
+        manager = SessionManager(AoaTransport(backend, PORT, platform), tls, platform, DiagnosticSink(quiet))
+
+        result = manager.run(attempts=2)
+        self.assertEqual((result.attempts, result.active_sessions, result.errors), (1, 0, []))
+        self.assertEqual(manager.state, State.DISCONNECTED)
+        backend.control_out.assert_not_called()
+        tls.assert_not_called()
+
+    def test_cancelled_aoa_open_closes_the_late_link_without_sending_version(self):
+        for retry in (False, True):
+            with self.subTest(retry=retry):
+                stop = Event()
+                clock = VirtualClock()
+                platform = Platform(clock=clock.now, pause=clock.pause, stop_requested=stop.is_set)
+                backend = Mock()
+                backend.devices.return_value = [Device(PORT, 0x18d1, 0x2d01, 6)]
+                link = Mock()
+                tls = Mock()
+
+                def open_link(_device):
+                    if retry and backend.open_accessory.call_count == 1:
+                        raise InterfaceNotReady('driver still starting')
+                    stop.set()
+                    return link
+
+                backend.open_accessory.side_effect = open_link
+                manager = SessionManager(AoaTransport(backend, PORT, platform), tls, platform, DiagnosticSink(quiet))
+                result = manager.run(attempts=2)
+                self.assertEqual((result.attempts, result.active_sessions, result.errors), (1, 0, []))
+                link.close.assert_called_once_with()
+                link.write.assert_not_called()
+                backend.control_out.assert_not_called()
+                tls.assert_not_called()
+
+    def test_cancelled_probe_closes_the_link_before_sending_version(self):
+        stop = Event()
+        platform = Platform(stop_requested=stop.is_set)
+        backend = Mock()
+        backend.devices.return_value = [Device(PORT, 0x18d1, 0x2d01, 6)]
+        link = Mock()
+
+        def open_link(_device):
+            stop.set()
+            return link
+
+        backend.open_accessory.side_effect = open_link
+        with self.assertRaises(ConnectionCancelled):
+            probe(AoaTransport(backend, PORT, platform), platform)
+        link.close.assert_called_once_with()
+        link.write.assert_not_called()
+
+    def test_nonretryable_open_failure_is_reported_even_if_the_user_also_cancels(self):
+        stop = Event()
+        clock = VirtualClock()
+        platform = Platform(clock=clock.now, pause=clock.pause, stop_requested=stop.is_set)
+        backend = Mock()
+        backend.devices.return_value = [Device(PORT, 0x18d1, 0x2d01, 6)]
+
+        def open_link(_device):
+            stop.set()
+            raise TransportError('invalid accessory configuration')
+
+        backend.open_accessory.side_effect = open_link
+        manager = SessionManager(AoaTransport(backend, PORT, platform), Mock(), platform, DiagnosticSink(quiet))
+        result = manager.run(attempts=2)
+        self.assertEqual(result.attempts, 1)
+        self.assertEqual(result.errors, ['invalid accessory configuration'])
 
     def test_probe_is_not_a_tls_session(self):
         clock = VirtualClock()
