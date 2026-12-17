@@ -317,3 +317,9 @@ IRQ의 모든 원래 소스 호출과 순서를 유지하는 CPython C 확장도
 기존 `host-io-1.json`의 `0x4809c130` 245,126회는 Python으로 들어오는 상태 읽기다. [후보](../../../tools/gd13my_mmio.py)는 정확히 offset `0x130`, 크기 4인 경우에만 같은 `data` 배열을 `READ_U32`로 읽는다. 다른 크기·주소는 기존 경로다. Unicorn MMIO 콜백, 즉시 카운터와 `last_io`, 상태 비트 및 W1C/IRQ 갱신은 변경하지 않았다. ROM·이미지·장치 쓰기는 없다.
 
 [격리 3+3](terra-fast-viewer/mmc-stat-micro-1.json)에서 25만 회 중앙값은 이전 `0e44ccf` 104.04ms, 후보 34.71ms였다. 중간 상태 설정과 최종 전체 레지스터 바이트가 일치했다. 이는 호스트 Python 단일 메서드의 합성 시험이며 기존 뷰어가 실행 중이었고 전체 MMIO 콜백·WinCE·부팅 속도의 개선 수치가 아니다. 1/2/4바이트 읽기, 상태 W1C와 IRQ, 주변장치·native FIFO·MMC 보호 관련 89개 시험은 통과했다. WinCE 단독 전후 3+3과 전체 기능 회귀가 없으므로 Sol 통합 및 기본 운영 승격은 보류한다. 재현: `PYTHONPATH=src;tools;tests`에서 `python -B tools/oasis_mmc_stat_bench.py --out <새 JSON>`. 연구 브랜치 전용이다.
+
+### 격리 ARM extent의 네이티브 시계 훅 비용
+
+순정 ARM extent의 RAM FAT 조회·무동작 잠금 대역을 유지하고, 5만 합성 연속 클러스터에 대해 clock bookkeeping off/on을 교차 3회씩 비교했다. 시계 서비스 기한은 최대로 두어 **IRQ·장치 서비스는 호출하지 않았다**. 완료 PC·반환값·20바이트 extent 상태는 같고 훅 측의 단위는 매번 6,200,053이었다. 중앙 host wall은 각각 59.77ms와 61.01ms. 실행 중 기존 뷰어가 있었고 범위가 격리된 대역이므로 실제 부팅, MMU 또는 FAT 21초의 원인이나 개선 폭으로 추정하지 않는다. 일반 시계 훅을 끌 근거도 아니다.
+
+[원본 수치](terra-fast-viewer/fat-clock-isolated-1.json)는 첫 성공 inline 실행의 stdout을 옮긴 것이며 재현 도구는 사후 추가했다. 최초 두 준비 시도는 worktree의 압축 해제기 부재와 `bytearray` 전달 오류로 실제 루프 전 중단했다. 압축 해제기는 원본 Repo의 핀 해시 검사된 파일을 읽었고 원본은 바꾸지 않았다. 사후 도구는 1,000개 별도 smoke 통과, 5만 회를 다시 실행하지 않았다. 재현은 `PYTHONPATH=src;tools;tests`와 기존 `GD13MY_CLOCK_DLL` 설정 후 `python -B tools/oasis_fat_clock_bench.py --firmware-root D:/i30_2013/GD13MY --decoder-repo D:/GD13MY-Dev-Interim/Repo --out <새 JSON>`이다.

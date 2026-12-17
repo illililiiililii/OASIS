@@ -1,0 +1,11 @@
+{
+  "origin": "transcribed from the first successful inline tool stdout; script was added subsequently",
+  "scope": "stock ARM extent, 50000 synthetic contiguous clusters, RAM FAT lookup, no-op locks, block-clock service disabled; viewer active",
+  "ordering": ["baseline-clock", "clock-baseline", "baseline-clock"],
+  "samples_s": {"baseline": [0.05351439997320995, 0.07681449997471645, 0.059770299994852394], "clock": [0.06101000000489876, 0.06067719997372478, 0.06140519998734817]},
+  "clock_units": [6200053, 6200053, 6200053],
+  "clock_dll_sha256": "de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5",
+  "app_header_sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7",
+  "app_payload_sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61",
+  "preliminary_failures": ["pinned decompressor absent from worktree; used pinned original Repo path", "Unicorn mem_write rejected bytearray; used immutable bytes"]
+}
