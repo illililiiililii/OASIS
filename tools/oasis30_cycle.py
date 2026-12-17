@@ -9,15 +9,16 @@ PINS = ('f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c',
         '89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc')
 MANIFEST = '2300d32d358ef9d796ac9dfff5f41d68826bca8d9dace6cf7713af247b3f2452'
 
+A003_ROOT = lab.WORK/'astra30/A003-PC-ONLY-HOLD'
+A003_PINS = ('49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69',
+             '6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759')
+A003_MANIFEST = '6f3c34cb3020dbbd84a8b7a718c75d3aff688a7d1ed1b1dfd9ac813d96a41d3d'
 
 def main():
     candidate = sys.argv[1:] == ['A003']
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
     if candidate:
-        root_path = lab.WORK/'astra30/A003-PC-ONLY-HOLD'
-        payloads = ('49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69',
-                    '6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759')
-        manifest = '6f3c34cb3020dbbd84a8b7a718c75d3aff688a7d1ed1b1dfd9ac813d96a41d3d'
+        root_path, payloads, manifest = A003_ROOT, A003_PINS, A003_MANIFEST
     if not __debug__ or (len(sys.argv)!=1 and not candidate) or lab.disk_usage(lab.WORK).free<12*1024**3:
         raise ValueError('fresh offline trial only')
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')

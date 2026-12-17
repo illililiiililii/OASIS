@@ -18,11 +18,11 @@ API=('CreateFileW','GetFileSize','GetFileAttributesW','GetLastError','ReadFile',
      'OutputDebugStringW','ExitThread')
 
 
-def members():
+def members(root=HOLD, pins=PINS):
     pair=load(OEM/'GD13MY')
-    candidate=load(HOLD/'USB/GD13MY')
-    for blobs,pins in ((pair,OFFICIAL),(candidate,PINS)):
-        if tuple(sha256(b).hexdigest() for b in blobs)!=pins:
+    candidate=load(root/'USB/GD13MY')
+    for blobs,expected in ((pair,OFFICIAL),(candidate,pins)):
+        if tuple(sha256(b).hexdigest() for b in blobs)!=expected:
             raise ValueError('Untrusted archive')
     files=list(app_files(*pair))
     updates=list(app_files(*candidate))

@@ -137,7 +137,8 @@ def build(args):
 
     if args.field_preflight:
         from build_stock30 import members, header
-        (output / 'stock30.h').write_text(header(*members()), encoding='ascii')
+        from oasis30_cycle import A003_ROOT, A003_PINS
+        (output / 'stock30.h').write_text(header(*members(A003_ROOT, A003_PINS)), encoding='ascii')
     results = {}
     for probe, (filename, _) in targets.items():
         source = ROOT / 'src/ce/experiments' / filename
