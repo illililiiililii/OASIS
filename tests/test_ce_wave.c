@@ -188,12 +188,25 @@ MMRESULT WINAPI waveInReset(HWAVEIN h) { return reset(&input); }
 MMRESULT WINAPI waveInUnprepareHeader(HWAVEIN h, LPWAVEHDR p, UINT n) { return unprepare(&input, p); }
 MMRESULT WINAPI waveInClose(HWAVEIN h) { return close_wave(&input); }
 
+static BOOL lost_before_queue(void *context)
+{
+    I30Playback *out = context;
+    assert(out->cursor == 0 && (BYTE)out->slots[0].lpData[0] == 17);
+    return FALSE;
+}
+
 static void playback_disconnect(Step failure, unsigned call)
 {
     output = (Driver){0};
     I30Playback *player = i30_playback_acquire();
     const BYTE block[I30_PLAYBACK_BYTES] = {17};
     assert(player && !i30_playback_acquire());
+    player->can_submit = lost_before_queue;
+    player->submit_context = player;
+    assert(i30_playback_write(player, block, sizeof(block)) == MMSYSERR_ALLOCATED);
+    assert(!player->cursor && !output.calls[QUEUE] && !(player->slots[0].dwFlags & WHDR_INQUEUE));
+    player->can_submit = NULL;
+    player->submit_context = NULL;
     assert(!i30_playback_write(player, block, sizeof(block)));
     output.fail = failure;
     output.fail_call = call;

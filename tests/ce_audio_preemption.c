@@ -359,7 +359,7 @@ static int exercise_local_exit_audio(void)
     return 0;
 }
 
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
 typedef struct ExitWithPcm {
     enum ExitCase ending;
     unsigned reads, credits;
@@ -509,7 +509,7 @@ static int exercise15(void)
 
 int exercise(void)
 {
-#if defined(OASIS_GRACE19) && defined(I30_PCM_CREDIT_TRIAL)
+#if defined(OASIS_GRACE19) && defined(I30_PCM_BACKPRESSURE)
     return exercise_exit_with_pcm();
 #elif defined(OASIS_GRACE19)
     return exercise_exit();
@@ -826,7 +826,7 @@ int exercise(void)
         return 53;
     preempt_read = 0;
     empty_read = 0;
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
     static uint8_t pair[10 + 2 * I30_PLAYBACK_BYTES];
     static Projection burst;
     burst.wire = &channel;

@@ -132,6 +132,10 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     if (header->dwFlags & WHDR_INQUEUE)
         return WAVERR_STILLPLAYING;
     CopyMemory(header->lpData, pcm, size);
+    /* Copy may be preempted by the stock UI. Never queue this slot after
+       the owner has gone away. An already queued slot remains driver-owned. */
+    if (out->can_submit && !out->can_submit(out->submit_context))
+        return MMSYSERR_ALLOCATED;
     result = waveOutWrite(out->handle, header, sizeof(*header));
     if (result == MMSYSERR_NOERROR)
         out->cursor = (out->cursor + 1) % I30_WAVE_SLOTS;

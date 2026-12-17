@@ -78,6 +78,9 @@ typedef struct I30Playback {
     BOOL closing, reset_done;
     WAVEHDR slots[I30_WAVE_SLOTS];
     BYTE data[I30_WAVE_SLOTS][I30_PLAYBACK_BYTES];
+    /* Synchronous submit only. Do not leave a borrowed context on a retained lease. */
+    BOOL (*can_submit)(void *);
+    void *submit_context;
 } I30Playback;
 
 #ifdef I30_CE_WAVE_HAS_CAPTURE

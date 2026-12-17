@@ -55,6 +55,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c', '-DI30_PCM_CREDIT_TRIAL')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_device_pcm_backpressure_and_revoke(self):
+        self.run_arm('ce_audio_preemption.c', '-DI30_DEVICE_BUILD')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_native_pcm_and_focus_after_stock_preemption(self):
         self.run_arm('ce_audio_preemption.c')
 

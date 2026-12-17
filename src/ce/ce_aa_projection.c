@@ -150,10 +150,12 @@ typedef struct Projection {
     uint64_t shared_audio_due;
     uint32_t shared_audio_tick;
 #endif
-#ifdef I30_PCM_CREDIT_TRIAL
-#ifndef I30_VIRTUAL_LCD_BENCH
+#if defined(I30_PCM_CREDIT_TRIAL) && !defined(I30_VIRTUAL_LCD_BENCH)
 #error PCM credit experiment requires isolated playback
 #endif
+/* The device uses bounded retry only for USB playback. No service change. */
+#if defined(I30_DEVICE_BUILD) || defined(I30_PCM_CREDIT_TRIAL)
+#define I30_PCM_BACKPRESSURE 1
     uint8_t *held_pcm;
     unsigned held_size, held_offset;
     uint32_t held_since;
@@ -1125,10 +1127,30 @@ static void stop_shared_audio(Projection *video, unsigned mask)
         video->guidance_state = CONFIGURED;
 }
  #endif
+static BOOL still_owns_playback(void *context)
+{
+    Projection *video = context;
+    return video->audio_focused && video->window &&
+           i30_projection_surface() == video->window;
+}
+
+static MMRESULT submit_pcm(Projection *video, const uint8_t *pcm, DWORD size)
+{
+    I30Playback *out = video->audio_output;
+    if (!out || !still_owns_playback(video))
+        return MMSYSERR_ALLOCATED;
+    out->can_submit = still_owns_playback;
+    out->submit_context = video;
+    MMRESULT result = i30_playback_write(out, pcm, size);
+    out->can_submit = NULL;
+    out->submit_context = NULL;
+    return result;
+}
+
 static int release_audio_output(Projection *video)
 {
     video->audio_used = 0;
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
     if (video->held_pcm) {
         LocalFree(video->held_pcm);
         video->held_pcm = 0;
@@ -1181,7 +1203,7 @@ static void release_audio(Projection *video)
     release_audio_output(video);
 }
 
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
 static int audio_credit(Projection *video);
 /* On loss, return the one consumed credit only after dropping the retained
  * bytes. STOP/CLOSE invalidate the stream and must never ACK a new session. */
@@ -1195,7 +1217,7 @@ static int revoke_audio_credit(Projection *video)
 
 static int lose_audio_focus(Projection *video)
 {
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
     if (!revoke_audio_credit(video))
         return 0;
 #else
@@ -1225,7 +1247,7 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         /* STOP can retain focus but return the device. Recheck the lease. */
         video->audio_focused = video->audio_output != NULL;
     } else {
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
         if (!revoke_audio_credit(video))
             return 0;
 #else
@@ -1248,7 +1270,7 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 #endif
 }
 
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
 static int audio_credit(Projection *video)
 {
     uint8_t ack[10] = {0x80, 4, 8};
@@ -1267,7 +1289,7 @@ static int pump_audio_credit(Projection *video)
     if (GetTickCount() - video->held_since >= 250U ||
         !video->audio_focused || !video->audio_output || i30_projection_surface() != video->window)
         return lose_audio_focus(video);
-    MMRESULT rc = i30_playback_write(video->audio_output, video->held_pcm + video->held_offset,
+    MMRESULT rc = submit_pcm(video, video->held_pcm + video->held_offset,
                                      I30_PLAYBACK_BYTES);
     if (rc == WAVERR_STILLPLAYING)
         return 1;
@@ -1335,7 +1357,7 @@ static unsigned write_shared_audio(void *context, const uint8_t *pcm, size_t byt
     Projection *video = context;
     if (i30_projection_surface() != video->window)
         return 2;
-    MMRESULT result = i30_playback_write(video->audio_output, pcm, (DWORD)bytes);
+    MMRESULT result = submit_pcm(video, pcm, (DWORD)bytes);
     I30_FIELD_COUNT(video->diag, pcm_queued, result == MMSYSERR_NOERROR ? bytes : 0U);
     I30_FIELD_COUNT(video->diag, pcm_busy, result == WAVERR_STILLPLAYING);
     if (result != MMSYSERR_NOERROR && result != WAVERR_STILLPLAYING)
@@ -1414,8 +1436,8 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     if (code == DATA) {
         if (video->audio_state != STREAMING || length <= 10U || (length - 10U) % 4U)
             return 0;
-#ifdef I30_PCM_CREDIT_TRIAL
-        if (video->held_pcm || length > 0x4000U)
+#ifdef I30_PCM_BACKPRESSURE
+        if (video->held_pcm || (video->audio_focused && length > 0x4000U))
             return 0;
 #endif
         I30_FIELD_COUNT(video->diag, pcm_received, length - 10U);
@@ -1459,11 +1481,11 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                 pcm = video->audio_block;
             }
             /* WaveOut copies into its retained driver-owned slot before queuing. */
-            MMRESULT result = i30_playback_write(video->audio_output, pcm, I30_PLAYBACK_BYTES);
+            MMRESULT result = submit_pcm(video, pcm, I30_PLAYBACK_BYTES);
             video->audio_used = 0;
             I30_FIELD_COUNT(video->diag, pcm_queued, result == MMSYSERR_NOERROR ? I30_PLAYBACK_BYTES : 0U);
             I30_FIELD_COUNT(video->diag, pcm_busy, result == WAVERR_STILLPLAYING);
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
             if (result == WAVERR_STILLPLAYING) {
                 video->held_pcm = LocalAlloc(0, 0x4000U + I30_PLAYBACK_BYTES);
                 if (!video->held_pcm)
@@ -1807,7 +1829,7 @@ static int poll_projection(void *context)
 #ifdef I30_FIELD_ACCEL_DETAIL
     check_music_start(video);
 #endif
-#ifdef I30_PCM_CREDIT_TRIAL
+#ifdef I30_PCM_BACKPRESSURE
     if (!pump_audio_credit(video))
         return 0;
 #endif
