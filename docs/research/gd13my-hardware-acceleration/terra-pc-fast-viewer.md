@@ -156,3 +156,15 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_irq_mask_sampler
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --irq-mask-sampler build/oasis-research/oasis-irq-sampler.dll
 ```
+
+## 보정 확인 이미지 해시 탐색 · 미채택
+
+보정 다섯 점 뒤 확인 화면의 228×64 RGB 해시는 기존에 `scanout_pixel`을 픽셀마다 호출한다. 별도 [연구 함수](../../../tools/oasis_calibration_fast.py)는 이미 합성된 `_last_capture`의 RGB 행을 사용하고, 해당 화면이 아니거나 capture가 없거나 UYVY 오버레이가 있으면 기존 함수로 돌아간다. 운영 경로를 변경하지 않았다. 실제 `capture_rgb`로 합성한 RGB565 단일·색상키 배경과 두 stride 조건에서 원본·후보의 일치/불일치 결과를 대조했고, 강제로 맞춘 해시의 양성·틀린 해시의 음성도 확인했다. 실제 확인 화면 전체와 모든 구성의 동치는 아직 아니다.
+
+같은 합성 색상키 화면에서 30회씩 교차한 [다섯 쌍](terra-fast-viewer/calibration-fast-microbench-1.json)의 함수 wall 중앙값은 기존 503.89ms, 후보 2.95ms였다. 호스트 통합 홈 실행 중이고 컴포지팅 및 guest는 포함되지 않는다. 위 정상 보조 부팅 1회에서 다섯 번째 표적 큐 등록→확인 큐 등록은 host 10.462→10.987초로 약 0.525초였다. 이 구간은 해시만의 시간이 아니며 다른 회차의 상한도 아니지만, 105초 전체 부팅의 주된 병목을 이 함수가 해결한다는 근거가 되지 않는다. 실제 성능·기능 3+3 검증 전에 일반 경로에 적용하지 않았다. 아래는 합성 재현이다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_calibration_fast test_oasis_calibration_stall
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_calibration_fast_bench.py
+```
