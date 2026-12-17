@@ -54,3 +54,5 @@ Sol 협업 이후 같은 선택 계측의 추가 1회도 여섯 입력이 0 / 35
 계측군에서 순정 `TouchCalibrate` 호출은 host 8.504초, tick 3,675,044, 반환은 host 10.256초, tick 4,064,233, 반환값 1이었다. 호출 전체 구간은 host 1.753초, guest 11.877초(32,768 Hz 환산)이며 개별 입력 수락 시간이나 CPU 사용 시간으로 해석할 수 없다. 다른 물리 매핑 또는 명령으로 판별되어 무시된 실행은 16회다. 여섯 표적이 큐에 들어가고 화면이 전환된 성공 회차이므로 기존 유휴 정체의 원인은 여전히 미확인이다. 두 회차 동의 화면 픽셀은 각각 host 18.203/18.139초에 관찰됐고, 동의 ACK는 77.678/80.256초였다. 메뉴 ACK 후 화면 변화가 메뉴 진입 자체를 증명하지는 않는다.
 
 [대조 probe](terra-fast-viewer/cal-api-control-1.probe.json), [호출 추적 probe](terra-fast-viewer/cal-api-trace-1.probe.json) 및 동명의 PNG가 원본이다. 전체 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-api-{control,trace}-1.serial.log`에 보존했다. 시험 후 원래 뷰어 인수와 저장 상태로 재기동했다. 최초 복원 시 누락된 Python 검색 경로 때문에 실행이 실패해 작업 디렉터리의 원래 모듈 경로와 native clock DLL을 지정해 다시 기동했다.
+
+같은 두 원본에서 동의 터치 SPI up → `InitNavi_Step1` 시작 로그는 host 7.422/7.476초, Step1 시작 → 종료 로그는 17.484/17.875초, `InitMap` 시작 → `SetRegPointInfoToMd` 종료 로그는 16.957/17.283초였다. 로그 마커 간격에는 스케줄링과 대기가 포함되며 개별 함수의 순수 실행 시간이나 단일 병목을 뜻하지 않는다. 두 회차에서 같은 큰 구간이 관찰됐지만 각 조건 1회로 계측 영향·재현성은 판단하지 않는다. 후속 계측에서는 해당 구간의 기존 IRQ·저장장치·LCD·CPU 경계를 같은 host/guest 시계로 나누고 중첩 시간을 이중 합산하지 않는다.
