@@ -1,6 +1,7 @@
 """Run the GD13MY ARM USB client against a selected physical USB port at the CE API boundary."""
 
 import argparse
+from contextlib import closing
 import json
 from pathlib import Path
 import struct
@@ -13,7 +14,7 @@ from emulate_ce_usb import USB_ENDPOINT_RECORD_BYTES, USB_ENDPOINT_TABLE_STRIDE,
 from gd13my_usb_pc import AUTO_PHONE_IDS
 from i30_receiver.cli import libusb_path
 from i30_receiver.transport import (GD13MY_ACCESSORY_IDENTITY, Disconnected, InterfaceNotReady,
-                                    Timeout, TransportError, request_aoa)
+                                    Timeout, TransportError, control_transaction, request_aoa)
 from i30_receiver.usb_pc import PyUsb
 
 DEFAULT_DLL = Path(__file__).resolve().parents[1] / 'build/ce-aa-usb-v6/i30usb.dll'
@@ -127,8 +128,9 @@ class LiveUsbClient(UsbClient):
 
 
 def attach(backend, device, dll, log):
-    raw = backend.get_device(device)
+    link = None
     if device.accessory:
+        raw = backend.get_device(device)
         try:
             # Save the descriptors before the direct WinUSB open releases libusb.
             config = list(backend.active_configuration(raw))
@@ -136,11 +138,9 @@ def attach(backend, device, dll, log):
             backend.dispose(raw)
             raise
         link = backend.open_accessory(device, raw=raw, release_libusb=True)
-    else:
-        raw = backend.control(device)
-        link = None
-    try:
+    with closing(link) if link is not None else control_transaction(backend, device):
         if link is None:
+            raw = backend.control(device)
             config = list(backend.active_configuration(raw))
         client = LiveUsbClient(dll, backend, device, config, link)
         result = client.attach()
@@ -149,11 +149,6 @@ def attach(backend, device, dll, log):
         if client.transfer_error:
             raise TransportError(client.transfer_error)
         return result
-    finally:
-        if link is not None:
-            link.close()
-        else:
-            backend.release_control(device)
 
 
 def run_probe(backend, port, dll, log):
@@ -259,7 +254,8 @@ def main():
             run_probe(backend, args.device, args.dll, log)
         return 0
     except (TransportError, ValueError, OSError, RuntimeError) as error:
-        log('probe_failed', message=str(error), projection=False)
+        message = '\n'.join((str(error), *getattr(error, '__notes__', ())))
+        log('probe_failed', message=message, projection=False)
         return 1
 
 

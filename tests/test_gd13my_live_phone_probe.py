@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from probe_gd13my_phone import InterfaceNotReady, LiveUsbClient, UsbClient, run_probe
-from i30_receiver.transport import Device
+from probe_gd13my_phone import InterfaceNotReady, LiveUsbClient, UsbClient, attach, run_probe
+from i30_receiver.transport import Device, TransportError
 
 
 def interface(number, subclass, endpoints):
@@ -23,6 +23,20 @@ def interface(number, subclass, endpoints):
 
 
 class LivePhoneProbeTests(unittest.TestCase):
+    def test_attach_releases_failed_control_preflight_and_keeps_both_errors(self):
+        backend = Mock()
+        device = Device('1-2', 0x04e8, 0x6860, 6)
+        preflight = TransportError('configuration not readable')
+        backend.control.side_effect = preflight
+        backend.release_control.side_effect = TransportError('release failed')
+
+        with self.assertRaises(TransportError) as failure:
+            attach(backend, device, Path('bench.dll'), Mock())
+
+        self.assertIs(failure.exception, preflight)
+        self.assertIn('release failed', failure.exception.__notes__[0])
+        backend.release_control.assert_called_once_with(device)
+
     def test_maps_bulk_endpoints_to_the_opened_interface(self):
         backend = Mock()
         backend.get_device.return_value.bDeviceClass = 0

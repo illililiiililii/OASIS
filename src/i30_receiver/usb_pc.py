@@ -99,14 +99,13 @@ class PyUsb:
                 return raw
             self.release_control(device)
         raw = self.get_device(device)
+        # Reading the configuration can already open a handle. Track it
+        # before validation so the control transaction can report cleanup errors.
+        self.control_handles[device] = raw, True
         # Many USB sticks identify as per-interface rather than device class 8.
-        try:
-            configuration = self.active_configuration(raw)
-            if raw.bDeviceClass == 9 or any(i.bInterfaceClass in (8, 9) for i in configuration):
-                raise TransportError("Selected configuration contains USB storage or a hub")
-        except TransportError:
-            self.dispose(raw)
-            raise
+        configuration = self.active_configuration(raw)
+        if raw.bDeviceClass == 9 or any(i.bInterfaceClass in (8, 9) for i in configuration):
+            raise TransportError("Selected configuration contains USB storage or a hub")
         self.control_handles[device] = raw, False
         return raw
 

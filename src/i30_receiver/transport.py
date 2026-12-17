@@ -1,5 +1,6 @@
 """USB platform seam and AOA discovery/reenumeration without driver mutation."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Callable, Protocol
 
@@ -82,11 +83,28 @@ def _check_cancelled(stop_requested):
         raise ConnectionCancelled("USB connection cancelled")
 
 
+@contextmanager
+def control_transaction(backend: UsbBackend, device: Device):
+    """Release the device's control handle and preserve the initiating error."""
+    try:
+        yield
+    except BaseException as request_error:
+        try:
+            backend.release_control(device)
+        except Exception as release_error:
+            if isinstance(request_error, ConnectionCancelled):
+                raise
+            request_error.add_note(f"USB control handle release also failed: {release_error}")
+        raise
+    else:
+        backend.release_control(device)
+
+
 def request_aoa(backend: UsbBackend, device: Device, identity: AccessoryIdentity, *,
                 stop_requested: Callable[[], bool] = lambda: False) -> int:
     """Request AOA on a selected device and release control before reenumeration."""
     _check_cancelled(stop_requested)
-    try:
+    with control_transaction(backend, device):
         report = backend.control_in(device, 51, 2, 1000)
         protocol = int.from_bytes(report, "little")
         if len(report) != 2 or protocol not in (1, 2):
@@ -99,16 +117,6 @@ def request_aoa(backend: UsbBackend, device: Device, identity: AccessoryIdentity
             backend.control_out(device, 53, 0, b"", 1000)
         except Disconnected:
             pass  # Device may reenumerate before the control request returns.
-    except BaseException as request_error:
-        try:
-            backend.release_control(device)
-        except Exception as release_error:
-            if isinstance(request_error, ConnectionCancelled):
-                raise
-            request_error.add_note(f"USB control handle release also failed: {release_error}")
-        raise
-    else:
-        backend.release_control(device)
         return protocol
 
 

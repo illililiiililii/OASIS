@@ -20,7 +20,8 @@ from i30_receiver.mock import (ACCESSORY, MockCapture, MockPlayback, MockUsb, PO
                                mock_client, synthetic_h264, test_identity)
 from i30_receiver.platform import Platform
 from i30_receiver.session import SessionManager
-from i30_receiver.transport import AoaTransport, Device, InterfaceNotReady, Timeout, TransportError
+from i30_receiver.transport import (AccessoryIdentity, AoaTransport, Device, InterfaceNotReady, Timeout,
+                                    TransportError, request_aoa)
 from i30_receiver.usb_pc import PyUsb, _has_adb_interface, _usb_error_detail
 from i30_receiver.usb_winusb import SAMSUNG_AOA_INTERFACE_GUID, open_aoa_bulk_handle
 
@@ -129,6 +130,31 @@ class UsbPcDiagnosticsTests(unittest.TestCase):
         backend.release_control(device)
         self.assertNotIn(device, backend.control_handles)
         backend.util.dispose_resources.assert_called_once_with(raw)
+
+    def test_aoa_preflight_failure_keeps_handle_until_cleanup(self):
+        import usb.core
+
+        backend = PyUsb.__new__(PyUsb)
+        backend.core, backend.util = usb.core, Mock()
+        device, raw = Device('1-2', 0x04e8, 0x6860, 6), Mock(bDeviceClass=0)
+        backend.control_handles = {}
+        backend.inventory = {device: raw}
+        raw.get_active_configuration.return_value = [_FakeInterface(0, 8, 6, 0x50)]
+        backend.util.dispose_resources.side_effect = [usb.core.USBError('interface busy', -6, 16), None, None]
+
+        with self.assertRaisesRegex(TransportError, 'contains USB storage') as failure:
+            request_aoa(backend, device, AccessoryIdentity())
+        self.assertIn('libusb=-6', failure.exception.__notes__[0])
+        self.assertEqual(backend.control_handles[device], (raw, True))
+        backend.util.dispose_resources.assert_called_once_with(raw)
+        raw.ctrl_transfer.assert_not_called()
+
+        with self.assertRaisesRegex(TransportError, 'contains USB storage'):
+            request_aoa(backend, device, AccessoryIdentity())
+        self.assertNotIn(device, backend.control_handles)
+        self.assertEqual(backend.util.dispose_resources.call_args_list, [call(raw)] * 3)
+        self.assertEqual(raw.get_active_configuration.call_count, 2)
+        raw.ctrl_transfer.assert_not_called()
 
     def test_extra_adb_winusb_interface_is_detected(self):
         interfaces = [
