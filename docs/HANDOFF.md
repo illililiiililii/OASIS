@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+WinCE 버전 협상 전용 리스너는 파이프 반환이나 `Ready` 이벤트 열기 중 중지가 감지되면 자동 인계 신호를 발행하지 않는다. 실제 Attach 경로의 ARM 대조에서 이벤트 참조와 파이프 정리를 확인했다. [WinCE USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
+
 PC 브리지의 가상 케이블 분리가 실패해도 읽기·데이터 정리가 완료되면 별도 제어 핸들 반환을 시도한다. 읽기나 데이터 정리가 미완료면 객체를 보존하고 다음 종료 호출에서 재시도한다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 PC AOA가 재열거될 때 같은 포트의 보류 제어 핸들 반환이 끝날 때까지 새 데이터 링크를 열지 않는다. 브리지 종료 중 반환 실패도 보고하며, 추적을 보존해 다음 종료 호출에서 재시도할 수 있다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
