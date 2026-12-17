@@ -16,9 +16,9 @@
 | `RECOVERY-HOLD/USB` | 별도로 보존하는 순정 비상 복구 자료 57개 파일 | `a20699142efc22b8765c793bcd1ed49ee49bccbfa5ea7e5824705e0319fa7fcc` |
 | `DIAGNOSTICS-READ-ONLY` | WinCE ARM 본체 점검기, DSP 가속 허용 조건 점검기, 각 ABI 기록 | 해당 없음 |
 
-각 매니페스트는 해당 `USB` 폴더 밖의 `manifest.json`이다. `python tools/stage_gd13my_media.py check <manifest.json 경로> <USB 폴더> --expect-mode <install 또는 recovery> --manifest-sha256 <위 SHA-256>`으로 역할과 전체 파일을 대조한다. 일반 순정 복원 44개와 비상 복구 자료 57개는 목적이 다르다. 정상 USB가 준비되면 두 물리 매체를 제품명, 번호, 용량으로 구분하고 기존 데이터 처리 동의와 해당 역할의 파일시스템 조건을 확인한다. 기존 VendorCo는 사용하지 않는다. 기록 후 다시 연결해 전체 파일을 대조한다. [매체 준비 기준](GD13MY_FIRST_BENCH_INSTALL.md)
+각 매니페스트는 해당 `USB` 폴더 밖의 `manifest.json`이다. `python tools/stage_gd13my_media.py check <manifest.json 경로> <USB 폴더> --expect-mode <install 또는 recovery> --manifest-sha256 <위 SHA-256>`으로 역할과 전체 파일을 대조한다. 표의 두 매체는 A001 설치 및 순정 비상 복구에 각각 사용한다. 순정 UI가 동작할 때 사용하는 일반 순정 복원 44개는 별도 `Workspace/work/renew23-bench-stock-32k/USB` 보존본이다. 일반 복원까지 준비하면 세 번째 매체로 표시한다. 정상 USB가 준비되면 각 매체를 제품명, 번호, 용량으로 구분하고 기존 데이터 처리 동의와 해당 역할의 파일시스템 조건을 확인한다. 기존 VendorCo는 제외한다. 기록 후 다시 연결해 전체 파일을 대조한다. [매체 준비 기준](GD13MY_FIRST_BENCH_INSTALL.md)
 
-설치 후보는 순정 설치기를 유지하고 APP 아카이브의 OEM CRC·MD5 검사 경계를 격리 검증했다. APP 아카이브에는 122개 파일이 있으며 차등 방식으로 기존 순정 `RBMedia_lit.gcf`를 남긴다. 해당 순정 파일이 본체에서 실제로 보존되고 내용이 일치하는지 확인이 필요하다. `release-preflight.log`에는 이 정확한 아카이브의 PC 용량 검증 부재와 승인 TLS 인증서·키·피어 지문 미등록이 남아 있다.
+Terra가 두 보관본의 총 101개 파일을 독립적으로 읽고 각각의 길이와 SHA-256을 확인했다. 설치 후보는 순정 설치기를 유지하고 APP 아카이브의 OEM CRC·MD5 검사 경계를 격리 검증했다. APP 아카이브에는 122개 파일이 있으며 차등 방식으로 기존 순정 `RBMedia_lit.gcf`를 남긴다. 해당 순정 파일이 본체에서 실제로 보존되고 내용이 일치하는지 확인이 필요하다. `pc-archive-space.json`의 32 KiB 클러스터 기준 파일 할당 합은 A001 90,701,824바이트, 순정 167,739,392바이트다. 설치 중 기존 파일, 메타데이터, 임시 쓰기가 동시에 차지하는 최대 공간은 별도다. `release-preflight.log`에는 이 정확한 아카이브의 PC 용량 검증 부재와 승인 TLS 인증서·키·피어 지문 미등록이 남아 있다.
 
 ## 본체 쓰기 승인 전
 
