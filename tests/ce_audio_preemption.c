@@ -264,6 +264,38 @@ static int send_exit(void *context, unsigned channel, unsigned flags, const uint
     return 0;
 }
 
+typedef struct LocalExitAudioTest {
+    unsigned previous_releases, previous_mic_closes;
+    unsigned calls, channel;
+    int audio_returned;
+} LocalExitAudioTest;
+
+static int fail_exit_send(void *context, unsigned channel, unsigned flags, const uint8_t *data, unsigned size)
+{
+    LocalExitAudioTest *test = context;
+    (void)flags; (void)data; (void)size;
+    ++test->calls;
+    test->channel = channel;
+    test->audio_returned = releases == test->previous_releases + 1 &&
+                           mic_closes == test->previous_mic_closes + 1;
+    return 0;
+}
+
+static int exercise_local_exit_audio(void)
+{
+    for (unsigned pointer_down = 0; pointer_down <= 1; ++pointer_down) {
+        LocalExitAudioTest test = { .previous_releases = releases, .previous_mic_closes = mic_closes };
+        const I30SecureChannel wire = { .context = &test, .send = fail_exit_send };
+        Projection closing = { .wire = &wire, .pointer_down = pointer_down, .audio_focused = 1,
+                               .audio_output = &device, .mic_active = 1, .mic_input = &capture };
+        if (send_local_exit(&closing) || closing.goodbye_sent || test.calls != 1 ||
+            test.channel != (pointer_down ? INPUT_CHANNEL : 0) || !test.audio_returned ||
+            closing.audio_output || closing.audio_focused || closing.mic_input || closing.mic_active)
+            return 140 + pointer_down;
+    }
+    return 0;
+}
+
 static int exercise_exit(void)
 {
     static const I30SecureChannel wire = {.send = send_exit, .receive = receive_exit};
@@ -281,7 +313,7 @@ static int exercise_exit(void)
                 return 120 + 4 * exit_case + gate_case;
         }
     }
-    return 0;
+    return exercise_local_exit_audio();
 }
 #endif
 
