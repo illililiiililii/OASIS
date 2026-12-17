@@ -12,6 +12,7 @@ static unsigned gate_refs, failure_refs, gate_set, failure_set, last_error;
 static unsigned failure_signals, callback_windows, invalid;
 static unsigned ready_refs, ready_set, ready_signals;
 static unsigned restart_during_failure, restart_waits, restart_acquired;
+static CE_HANDLE fail_close_once;
 enum ReadyWindow { NO_RACE, READY_MISSING, READY_SET_FAILS, STOP_BEFORE_READY_SET, STOP_DURING_READY_SET };
 static enum ReadyWindow ready_window;
 
@@ -53,6 +54,10 @@ uint32_t GetLastError(void) { return last_error; }
 
 int CloseHandle(CE_HANDLE event)
 {
+    if (fail_close_once && event == fail_close_once) {
+        fail_close_once = 0;
+        return 0; /* Model a failed close that leaves the reference alive. */
+    }
     if (event == GATE && gate_refs) {
         if (!--gate_refs)
             gate_set = 0;
@@ -212,10 +217,59 @@ static int verify_cancelled_ready_failure(unsigned old_listener_has_failure)
            CloseHandle(failure) && CloseHandle(GATE) && !invalid && !gate_refs && !failure_refs;
 }
 
+static int verify_retained_gate_after_failed_close(unsigned stopped)
+{
+    gate_refs = 1;
+    gate_set = stopped;
+    failure_refs = failure_set = invalid = restart_waits = 0;
+    fail_close_once = GATE;
+    if (CloseHandle(GATE) || gate_refs != 1)
+        return 0;
+
+    restart_during_failure = 1;
+    CE_HANDLE acquired = projection_gate(CANCEL);
+    restart_during_failure = 0;
+    if (acquired || restart_waits != (stopped ? 40 : 0) || gate_refs != 1 || gate_set != stopped)
+        return 0;
+
+    /* Model eventual removal of the retained reference, independently of the failed close. */
+    if (!CloseHandle(GATE) || projection_gate(CANCEL) != GATE || gate_set)
+        return 0;
+    CE_HANDLE failure = new_event(I30_AA_FAILURE);
+    return failure == FAILURE && !failure_set && CloseHandle(failure) && CloseHandle(GATE) &&
+           !invalid && !gate_refs && !failure_refs;
+}
+
+static int verify_retained_failure_after_failed_close(unsigned reject_close_fails)
+{
+    gate_set = gate_refs = failure_set = failure_refs = 1;
+    invalid = failure_signals = 0;
+    fail_close_once = FAILURE;
+    if (CloseHandle(FAILURE) || !CloseHandle(GATE) || gate_refs ||
+        failure_refs != 1 || !failure_set || projection_gate(CANCEL) != GATE)
+        return 0;
+
+    fail_close_once = reject_close_fails ? FAILURE : 0;
+    if (new_event(I30_AA_FAILURE) || !failure_set || failure_refs != 1 + reject_close_fails ||
+        failure_signals || !CloseHandle(GATE))
+        return 0;
+
+    /* The next listener can admit only a genuinely new status object. */
+    if (reject_close_fails && !CloseHandle(FAILURE))
+        return 0;
+    if (!CloseHandle(FAILURE) || projection_gate(CANCEL) != GATE)
+        return 0;
+    CE_HANDLE failure = new_event(I30_AA_FAILURE);
+    return failure == FAILURE && !failure_set && CloseHandle(failure) && CloseHandle(GATE) &&
+           !invalid && !gate_refs && !failure_refs;
+}
+
 int exercise(void)
 {
     return !verify(0) || !verify(1) || !verify_ready(READY_MISSING) ||
            !verify_ready(READY_SET_FAILS) || !verify_ready(STOP_BEFORE_READY_SET) ||
            !verify_ready(STOP_DURING_READY_SET) || !verify_cancelled_ready_failure(0) ||
-           !verify_cancelled_ready_failure(1);
+           !verify_cancelled_ready_failure(1) || !verify_retained_gate_after_failed_close(0) ||
+           !verify_retained_gate_after_failed_close(1) ||
+           !verify_retained_failure_after_failed_close(0) || !verify_retained_failure_after_failed_close(1);
 }
