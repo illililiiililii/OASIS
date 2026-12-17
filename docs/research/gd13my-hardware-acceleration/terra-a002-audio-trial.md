@@ -1,0 +1,9 @@
+# OASIS A002 음성 혼합 경계 시험
+
+기준 `6820337`, 독립 브랜치 `experiment/terra-a002-guidance`. 실험 코드는 CE 서비스 광고, AAP 채널, WaveOut 및 빌드 대상에 연결되지 않는다. A001을 변경하지 않는다.
+
+고정 aasdk `9bf6adf933665dee26532201719fac14a047ccf1`의 `AudioStreamType.proto`는 guidance=1, system=2, media=3이다. CE 채널 4와 5는 각각 미디어와 마이크이므로 실험 descriptor는 6과 7을 별도로 사용한다. 안내의 16 kHz 모노는 기존 PC receiver 설정이다. 시스템의 16 kHz 모노는 확인되지 않은 가정이며 실폰의 광고 수락이나 출력을 의미하지 않는다.
+
+`ce_guidance_trial.h`는 이전 `d8b9081`의 단일 스레드 큐와 기존 리샘플러를 결합한 격리 모형이다. 최대 스트림당 3840바이트, 미디어 48 kHz 스테레오 및 안내 16 kHz 모노 입력, 혼합 후 48 kHz 스테레오 출력이다. 각 STOP은 다른 큐를 보존하고 busy/error는 큐를 소비하지 않는다. callback 재진입은 거절한다. 출력 callback 성공은 버퍼를 복사하거나 소유했다는 **호출자 계약**일 뿐 WaveOut 또는 스피커 출력을 검증하지 않는다. 이미 드라이버가 수락한 블록은 STOP으로 취소할 수 없다. 같은 session 번호 재사용 시 입력 자체에 세대를 증명할 수 없으며, 실제 AAP 수신 순서와 경합은 별도다.
+
+검증: 핀된 `aasdk.pb`를 `src/i30_receiver`에 준비하고 `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest test_guidance_services test_guidance_resampler test_ce_audio_preemption`. ARM GNU, Unicorn, 호스트 Zig 필요. 모의 출력의 busy/error/재시도, 재진입 거부, 포화와 STOP, session 번호 재사용을 시험한다. OEM 전화·후방 음향 우선권, 실제 CE 채널 ACK 및 실제 WaveOut 완료/close·재진입은 미검증이므로 제품 통합과 서비스 광고를 보류한다.
