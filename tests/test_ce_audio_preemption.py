@@ -39,6 +39,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c', '-DOASIS_GRACE19')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_goodbye_drops_held_pcm_and_does_not_ack_a_closing_stream(self):
+        self.run_arm('ce_audio_preemption.c', '-DOASIS_GRACE19', '-DI30_PCM_CREDIT_TRIAL')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_ddraw_queued_recheck_at_current_owner(self):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti',
                      '-DI30_CE_DDRAW_OUTPUT', '-DI30_DDRAW_RECHECK_TRIAL')

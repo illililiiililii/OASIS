@@ -65,7 +65,7 @@ static unsigned acquires, releases, writes, losses, gains, acks, stock_focus_rep
 static unsigned video_stops, decoder_closes;
 static Projection session;
 #ifdef OASIS_GRACE19
-enum ExitCase { PEER_GOODBYE, LOCAL_ACK, CROSSED_GOODBYE, CROSSED_SEND_FAILURE };
+enum ExitCase { PEER_GOODBYE, LOCAL_ACK, CROSSED_GOODBYE, CROSSED_SEND_FAILURE, LOCAL_TIMEOUT };
 enum GateCase { EXISTING_GATE, NEW_GATE, CREATE_GATE_FAILED, SIGNAL_GATE_FAILED };
 static enum ExitCase exit_case;
 static enum GateCase gate_case;
@@ -77,9 +77,15 @@ static unsigned pcm_head, pcm_tail;
 static uint8_t scratch[I30_PLAYBACK_BYTES];
 static unsigned busy_writes;
 static uint8_t held[0x4000 + I30_PLAYBACK_BYTES];
+static unsigned held_frees;
 
 void *LocalAlloc(uint32_t flags, uint32_t bytes) { (void)flags; return bytes == sizeof(scratch) ? scratch : bytes == sizeof(held) ? held : 0; }
-void *LocalFree(void *buffer) { (void)buffer; return 0; }
+void *LocalFree(void *buffer)
+{
+    if (buffer == held)
+        ++held_frees;
+    return 0;
+}
 
 void OutputDebugStringW(const CE_WCHAR *text) { (void)text; }
 void i30_video_close(I30Video *decoder) { if (decoder) ++decoder_closes; }
@@ -296,6 +302,74 @@ static int exercise_local_exit_audio(void)
     return 0;
 }
 
+#ifdef I30_PCM_CREDIT_TRIAL
+typedef struct ExitWithPcm {
+    enum ExitCase ending;
+    unsigned reads, credits;
+    int timeout_boundary_ok;
+} ExitWithPcm;
+
+static int receive_exit_with_pcm(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
+                                 I30ReadPoll poll, void *poll_context)
+{
+    static uint8_t pcm[10 + I30_PLAYBACK_BYTES];
+    ExitWithPcm *test = context;
+    if (!test->reads++) {
+        Projection *video = poll_context;
+        video->audio_state = STREAMING;
+        video->audio_session = 9;
+        video->audio_focused = 1;
+        video->audio_output = &device;
+        exit_case = test->ending;
+        *channel = I30_PROJECTION_AUDIO_CHANNEL;
+        *flags = 0;
+        *message = pcm;
+        return sizeof(pcm);
+    }
+    if (exit_case == LOCAL_TIMEOUT) {
+        now += 499;
+        int still_waiting = poll && poll(poll_context);
+        ++now;
+        test->timeout_boundary_ok = still_waiting && !poll(poll_context);
+        return 0;
+    }
+    return receive_exit(context, channel, flags, message, poll, poll_context);
+}
+
+static int send_exit_with_pcm(void *context, unsigned channel, unsigned flags, const uint8_t *data, unsigned size)
+{
+    ExitWithPcm *test = context;
+    if (channel == I30_PROJECTION_AUDIO_CHANNEL && !flags && size >= 2 && data[0] == 0x80 && data[1] == 4) {
+        ++test->credits;
+        return 1;
+    }
+    return send_exit(context, channel, flags, data, size);
+}
+
+static int exercise_exit_with_pcm(void)
+{
+    for (enum ExitCase ending = LOCAL_ACK; ending <= LOCAL_TIMEOUT; ++ending) {
+        ExitWithPcm test = { .ending = ending };
+        const I30SecureChannel wire = {
+            .context = &test, .send = send_exit_with_pcm, .receive = receive_exit_with_pcm
+        };
+        const unsigned before_frees = held_frees, before_releases = releases;
+        const int graceful = ending == LOCAL_ACK || ending == CROSSED_GOODBYE;
+        exit_case = PEER_GOODBYE;
+        gate_case = EXISTING_GATE;
+        sent_goodbye = sent_reply = opened_gate = signaled_gate = closed_gate = closed_local = 0;
+        busy_writes = 1;
+        if (i30_projection_video(&wire, (CE_HANDLE)1, 0, 1, 0, 1, 0, NULL) != graceful ||
+            busy_writes || held_frees != before_frees + 1 || releases != before_releases + 1 ||
+            sent_goodbye != 1 || sent_reply != (unsigned)(ending == CROSSED_GOODBYE || ending == CROSSED_SEND_FAILURE) ||
+            signaled_gate != (unsigned)graceful || test.reads != 2 || test.credits ||
+            test.timeout_boundary_ok != (ending == LOCAL_TIMEOUT))
+            return 150 + ending;
+    }
+    return 0;
+}
+#endif
+
 static int exercise_exit(void)
 {
     static const I30SecureChannel wire = {.send = send_exit, .receive = receive_exit};
@@ -378,7 +452,9 @@ static int exercise15(void)
 
 int exercise(void)
 {
-#ifdef OASIS_GRACE19
+#if defined(OASIS_GRACE19) && defined(I30_PCM_CREDIT_TRIAL)
+    return exercise_exit_with_pcm();
+#elif defined(OASIS_GRACE19)
     return exercise_exit();
 #endif
 #ifdef I30_RETURN15_CASES
