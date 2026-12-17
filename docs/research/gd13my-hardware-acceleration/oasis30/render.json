@@ -1,0 +1,26 @@
+{
+  "ce_arm_block_sha256": "30bafec93873fef52d46dadc995cdd7d3e0b5e38eb80c12635e28588511ecd2b",
+  "endpoint": "Realtek local playback",
+  "submitted_20ms_blocks": 12,
+  "quiet_control": {
+    "capture_frames": 0,
+    "sample_rate": 48000,
+    "windows_20ms": 0,
+    "matching_windows": 0,
+    "peak_650": 0.0,
+    "peak_1300": 0.0,
+    "peak_control_1900": 0.0,
+    "endpoint_settings_equal": true
+  },
+  "output": {
+    "capture_frames": 30720,
+    "sample_rate": 48000,
+    "windows_20ms": 32,
+    "matching_windows": 11,
+    "peak_650": 0.14821566,
+    "peak_1300": 0.61508647,
+    "peak_control_1900": 0.0189418,
+    "endpoint_settings_equal": true
+  },
+  "scope": "WASAPI render loopback"
+}

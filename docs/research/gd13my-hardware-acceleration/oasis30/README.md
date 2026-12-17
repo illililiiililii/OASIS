@@ -22,7 +22,7 @@ including inactive ones. tools/oasis30_package.py requires the exact fix and
 original archives. Use a new empty workspace. The 122-member pair retains
 stock RBMedia_lit.gcf in place and changes only i30ddraw.dll relative to A002.
 ARM checks in oem-gate.json accept the new manifest and select APP only.
-See A003-release.json for the fail-closed release screen. Absent trust material
+A003-release.json is the initial unbound screen. See A003-bound.json after the PC trial. Absent trust material
 prevents authenticated phone projection on this package. No lab secrets shipped.
 
 ## Recovery and space
@@ -63,7 +63,17 @@ Sol 3e6f2cb and Terra 0bd21a3 integrated as virtual-only guidance and music.
 Run unittest on test_ce_audio_preemption, test_terra_ce_mix_wire,
 test_terra_rear_wave, test_terra_pc_pcm_oracle, test_terra_shared_pcm_oracle,
 test_guidance_build_guard and test_guidance_services with PYTHONPATH=tools;src;tests.
-101 tests passed. Unity mix and saturation are distinct from automatic ducking.
+The first run included imported TestCase repetitions. With discovery fixed
+and test_terra_duck_wire included, 40 distinct tests passed. The CE trial now
+uses one-quarter signed media amplitude during real guidance frames only.
+The host test in tests/oasis_host_render_loopback.py requires explicit playback
+with --ce-wire --zig <zig.exe>. The CE projection loop received synthetic
+650 Hz stereo and 1300 Hz mono inputs and produced a busy retry and an
+accepted block at the mock driver. The exact 3840 bytes from ARM memory
+matched the independent reference. WinMM played that block 12 times and
+11 Windows output windows contained both tones. The quiet control had no
+frames. See render.json. No microphone or physical speaker pressure measurement.
+A003 excludes this virtual-only mixer.
 The retained WaveOut buffers cannot be recycled while busy. Actual audible
 stop, HFP, vehicle warnings, Bluetooth coexistence and cabin output remain open.
 

@@ -170,3 +170,5 @@ class AudioPreemption(unittest.TestCase):
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
+            if source == 'ce_terra_duck_wire.c' and '-DOASIS_HOST_CAPTURE' in defines:
+                return bytes(cpu.mem_read(0x10a000, 3840))

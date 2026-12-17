@@ -20,6 +20,7 @@ FROZEN_VOLUME = '439fc51da7d0674953f952cbbbb5cf3031cbc5163fe7095f0b0f306864daae7
 
 PC_CAPACITY_PROFILES = {
     A002_PAIR: 'oasis-a002-pc-guarded-512',
+    A003_PAIR: 'oasis-a003-pc-guarded-512',
     (FROZEN_HEADER, FROZEN_VOLUME): '6aee528',
     ('3e5ef99ac01bd44fad697a2ea097928d269933d030a75bc2105ae7bb47eb9513',
      '6eda3840f21cfcec8ac7dfe8982869001cf8e46af979dc09048910bd9f538a40'): 'renew-22',
@@ -43,6 +44,7 @@ PC_CAPACITY_PROFILES = {
 # establish the post-install allocation or guarantee reverse response.
 AV_FRAGMENTATION = {
     A002_PAIR: [0],
+    A003_PAIR: [0],
     ('7f9681aecd844fcb4114362612751a08ad7cb1158018c2efe5c3ac1511e0f64d',
      '35588359ccf5c0d5ab1ef4851d845d6a15158d6d9364414ea148d4111e462075'): [16],
     ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',

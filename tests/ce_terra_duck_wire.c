@@ -52,6 +52,11 @@ static int receive_wire(void *ctx, unsigned *channel, unsigned *flags, uint8_t *
         ++now;
         if (!poll(opaque) || playback_attempts!=2 || writes!=1) ++failed;
         compare(last_pcm, expected_duck);
+#ifdef OASIS_HOST_CAPTURE
+        /* Unicorn test memory above the synthetic stack. */
+        for (unsigned i=0; i<3840; ++i)
+            ((volatile uint8_t *)0x10a000)[i]=last_pcm[i];
+#endif
         MSG(4,media_frame);
     }
     case 10: *channel=6; *msg=guide_frame; return 12; /* one source sample */
