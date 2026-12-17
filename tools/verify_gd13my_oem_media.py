@@ -459,13 +459,22 @@ def _check_partition_ranges(partitions, media_sectors=None):
         previous = last
 
 
-def iter_recovery_journal(path, mbr, media_sectors):
+def iter_recovery_journal(path, mbr, media_sectors, *, forbid_mbr_write=False):
     if len(mbr) != 512 or mbr[510:] != b'\x55\xaa':
         raise ValueError('Invalid recovery source MBR')
     start, count = unpack_from('<II', mbr, 454)
     if not (0 < start <= start + count - 1 < media_sectors):
         raise ValueError('The recovery source requires a valid DiskA partition')
     _check_partition_ranges(disk_partition_ranges(mbr), media_sectors)
+    if forbid_mbr_write:
+        # This stricter audit accepts only existing DiskA sectors. Starting
+        # before DiskA would touch either the MBR or the leading gap.
+        lower = DISK_START_LBA + start
+        for sector, data in iter_partition_journal(path, DISK_START_LBA, lower + count - 1):
+            if sector < lower:
+                raise ValueError('Recovery journal writes the MBR or the gap before DiskA')
+            yield sector, data
+        return
     entries = iter_partition_journal(path, DISK_START_LBA, DISK_START_LBA + start + count - 1)
     first, recovered = next(entries, (None, b''))
     if first != DISK_START_LBA or recovered[:446] != mbr[:446] or recovered[462:] != mbr[462:]:

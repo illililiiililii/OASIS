@@ -73,24 +73,46 @@ def audit_allocation(volume, data_offset, cluster_bytes, fat_offset, fat_bytes, 
     return {'owned_clusters': len(owners), 'guard_intersections': guarded}
 
 
-def audit_geometry(source, journals):
+def audit_geometry(source, journals, *, require_preserved_geometry=False, disk=None):
     """Measure successive DiskA layouts using only sectors recorded by the bench."""
     media_sectors = source.stat().st_size // 512
     with source.open('rb') as stream:
         mbr = stream.read(512)
+        if len(mbr) != 512 or mbr[510:] != b'\x55\xaa':
+            raise ValueError('Invalid recovery source MBR')
+        if require_preserved_geometry and disk is None:
+            stream.seek(unpack_from('<I', mbr, 454)[0] * 512)
+            baseline = stream.read(512)
+    if disk is not None:
+        if not require_preserved_geometry:
+            raise ValueError('A compact DiskA is supported only for the strict geometry audit')
+        start, count = unpack_from('<II', mbr, 454)
+        with disk.open('rb') as compact:
+            if compact.read(512) != mbr or disk.stat().st_size != (start + count) * 512:
+                raise ValueError('Original compact DiskA does not match the source MBR or partition size')
+            compact.seek(start * 512)
+            baseline = compact.read(512)
     stages = []
     for path in journals:
-        records = iter_recovery_journal(path, mbr, media_sectors)
-        _, recovered = next(records)
         old_start, old_count = unpack_from('<II', mbr, 454)
-        mbr = recovered
+        records = iter_recovery_journal(path, mbr, media_sectors,
+                                        forbid_mbr_write=require_preserved_geometry)
+        mbr_changed = False
+        if not require_preserved_geometry:
+            _, recovered = next(records)
+            mbr_changed = recovered != mbr
+            mbr = recovered
         start, count = unpack_from('<II', mbr, 454)
-        boot = None
-        sectors = 1
+        boot = baseline if require_preserved_geometry else None
+        sectors = 0 if require_preserved_geometry else 1
         for lba, data in records:
             if lba == DISK_START_LBA + start:
+                if require_preserved_geometry and data != baseline:
+                    raise ValueError('Recovery journal changes the original DiskA boot sector')
                 boot = data
             sectors += 1
+        if not sectors:
+            raise ValueError('Empty recovery journal cannot establish geometry preservation')
         if boot is None or boot[510:] != b'\x55\xaa' or unpack_from('<H', boot, 11)[0] != 512:
             raise ValueError('The journal does not include a valid DiskA boot sector')
         total = unpack_from('<H', boot, 19)[0] or unpack_from('<I', boot, 32)[0]
@@ -107,7 +129,8 @@ def audit_geometry(source, journals):
         clusters, tail = divmod(count - overhead, cluster)
         label_offset = 54 if fat16_sectors else 82
         label = boot[label_offset:label_offset + 8].decode('ascii').strip()
-        stages.append({'journal': path.name, 'old_start': old_start, 'start': start,
+        stages.append({'journal': path.name, 'mbr_written': not require_preserved_geometry,
+                       'mbr_changed': mbr_changed, 'old_start': old_start, 'start': start,
                        'old_sectors': old_count, 'sectors': count, 'bpb_sectors': total,
                        'partition_bytes_lost': (old_count - count) * 512, 'journal_sectors': sectors,
                        'last_lba': start + count - 1, 'first_data_lba': start + overhead,
@@ -191,15 +214,21 @@ def main():
     parser.add_argument('--stock', type=Path, help='Official GD13MY APP directory')
     parser.add_argument('--disk', type=Path, help='Same compact DiskA overlay used in the recovery run')
     parser.add_argument('--geometry-only', action='store_true', help='Audit MBR and BPB without reading APP contents')
+    parser.add_argument('--require-preserved-geometry', action='store_true',
+                        help='With --geometry-only, reject MBR writes and any changes to the original DiskA boot sector')
     parser.add_argument('--next-recovery', type=Path, action='append', default=[],
                         help='Additional emergency journals in the order they were applied')
     parser.add_argument('--update-journal', type=Path, action='append', default=[],
                         help='Replay later normal-update journals in order and give the final apply report')
     args = parser.parse_args()
+    if args.require_preserved_geometry and not args.geometry_only:
+        parser.error('--require-preserved-geometry requires --geometry-only')
     if args.geometry_only:
-        if args.report or args.stock or args.update_journal or args.disk:
-            parser.error('--geometry-only accepts recovery journals only')
-        print(json.dumps(audit_geometry(args.media, (args.journal, *args.next_recovery)), indent=2))
+        if args.report or args.stock or args.update_journal or (args.disk and not args.require_preserved_geometry):
+            parser.error('--geometry-only accepts recovery journals and the strict audit can also take --disk')
+        print(json.dumps(audit_geometry(args.media, (args.journal, *args.next_recovery),
+                                        require_preserved_geometry=args.require_preserved_geometry,
+                                        disk=args.disk), indent=2))
         return
     if args.report is None or args.stock is None or args.next_recovery:
         parser.error('APP audit requires an OEM report and --stock')

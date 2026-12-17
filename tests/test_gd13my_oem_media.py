@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from view_gd13my import DISK_START_LBA, NAVIGATION_MENU_ACK, WindowedRun
 
 if find_spec('pyfatfs') is not None:
-    from audit_gd13my_fat16_recovery import audit_allocation
+    from audit_gd13my_fat16_recovery import audit_allocation, audit_geometry
     from audit_gd13my_oem_app import av_layout, fat32_inventory, verify_allocation
     from gd13my_usb_32k import staged_usb_32k
     from stage_gd13my_media import inventory, verify_copy, verify_pinned_manifest
@@ -357,6 +357,56 @@ class OemMediaRunTests(unittest.TestCase):
                 path.write_bytes(invalid)
                 with self.assertRaises(ValueError):
                     read_recovery_journal(path, original, 48)
+
+    def test_strict_recovery_audit_preserves_original_geometry_on_every_attempt(self):
+        media = bytearray(64 * 512)
+        media[510:512] = b'\x55\xaa'
+        media[450] = 6
+        pack_into('<II', media, 454, 8, 40)
+        pack_into('<II', media, 470, 48, 16)
+        boot = bytearray(512)
+        boot[510:512] = b'\x55\xaa'
+        pack_into('<HBHBHH', boot, 11, 512, 1, 1, 2, 16, 40)
+        pack_into('<H', boot, 22, 1)
+        boot[54:62] = b'TFAT16  '
+        media[8 * 512:9 * 512] = boot
+
+        def record(lba, data):
+            return pack('<I', DISK_START_LBA + lba) + data
+
+        with TemporaryDirectory() as folder:
+            source, first, retry = (Path(folder) / name for name in ('media', 'first', 'retry'))
+            source.write_bytes(media)
+            first.write_bytes(record(12, b'A' * 512))
+            retry.write_bytes(record(13, b'B' * 512))
+            report = audit_geometry(source, [first, retry], require_preserved_geometry=True)
+            self.assertEqual([row['sectors'] for row in report['stages']], [40, 40])
+            self.assertFalse(any(row['mbr_written'] for row in report['stages']))
+            changed = bytearray(boot)
+            changed[13] = 2
+            compact = Path(folder) / 'compact'
+            compact_image = bytearray(media[:48 * 512])
+            compact_image[8 * 512:9 * 512] = changed
+            compact.write_bytes(compact_image)
+            retry.write_bytes(record(8, changed))
+            self.assertEqual(audit_geometry(source, [retry], require_preserved_geometry=True,
+                                            disk=compact)['stages'][0]['sectors_per_cluster'], 2)
+            with self.assertRaisesRegex(ValueError, 'compact DiskA'):
+                audit_geometry(source, [retry], require_preserved_geometry=True, disk=source)
+            for data in (record(0, media[:512]), record(7, bytes(512)), record(8, changed),
+                         record(48, bytes(512)), record(13, b'B' * 511), b''):
+                retry.write_bytes(data)
+                with self.subTest(lba=data[:4]), self.assertRaises(ValueError):
+                    audit_geometry(source, [first, retry], require_preserved_geometry=True)
+
+            shrunk_mbr = bytearray(media[:512])
+            shrunk_boot = bytearray(boot)
+            pack_into('<I', shrunk_mbr, 458, 39)
+            pack_into('<H', shrunk_boot, 19, 39)
+            retry.write_bytes(record(0, shrunk_mbr) + record(8, shrunk_boot))
+            self.assertEqual(audit_geometry(source, [retry])['total_partition_bytes_lost'], 512)
+            with self.assertRaises(ValueError):
+                audit_geometry(source, [first, retry], require_preserved_geometry=True)
 
     def test_raw_fat_allocation_and_guard_intersection(self):
         root = 33 * 512
