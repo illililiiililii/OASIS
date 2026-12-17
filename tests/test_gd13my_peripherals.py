@@ -674,6 +674,26 @@ class Gd13myPeripheralTests(unittest.TestCase):
                 self.assertEqual(bank.read(0x14, 4), 1)
                 self.assertEqual(bank.read(0x1c, 4), 0)
 
+    def test_emmc_status_reads_follow_w1c_and_irq_state(self):
+        with tempfile.TemporaryFile() as image:
+            image.write(bytes(512))
+            image.flush()
+            card = ReadOnlyHsMmc(image)
+            card.write(0x134, 4, card.TC | card.DTO)
+            card.write(0x138, 4, card.TC | card.DTO)
+            for flags, cleared in ((card.TC, card.TC), (card.DTO | card.ERRI, card.DTO)):
+                card.set_status(flags)
+                before = bytes(card.data)
+                expected = int.from_bytes(before[0x130:0x134], 'little')
+                self.assertEqual(card.read(0x130, 4), expected)
+                self.assertEqual(card.read(0x130, 2), expected & 0xffff)
+                self.assertEqual(card.read(0x130, 1), expected & 0xff)
+                self.assertEqual(bytes(card.data), before)
+                self.assertTrue(card.irq_pending())
+                card.write(0x130, 4, cleared)
+                self.assertEqual(card.read(0x130, 4), 0)
+                self.assertFalse(card.irq_pending())
+
     def test_native_emmc_fifo_matches_arm_sector_reads(self):
         from unicorn import UC_ARCH_ARM, UC_MODE_ARM, Uc
         from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R3

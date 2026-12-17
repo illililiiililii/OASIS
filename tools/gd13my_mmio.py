@@ -1027,6 +1027,10 @@ class ReadOnlyHsMmc(EmptyHsMmc):
         return bool(self.read(0x130, 4) & self.read(0x134, 4) & self.read(0x138, 4))
 
     def read(self, offset, size):
+        if offset == 0x130 and size == 4:
+            # STAT has no read side effects. Keep the shared register bytes as
+            # the source of truth while avoiding a slice and generic dispatch.
+            return READ_U32(self.data, offset)[0]
         if offset == 0x124:
             present = (1 << 16) | (1 << 17) | (1 << 18)
             if self.write_lba is not None:
