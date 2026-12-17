@@ -9,6 +9,7 @@ from pathlib import Path
 from queue import SimpleQueue
 from threading import Event, Thread
 import psutil
+from oasis_guest_guard import known_guest_candidate
 p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');p.add_argument('--calibration-observe',action='store_true',help='Observe calibration targets without injecting extra input');p.add_argument('--calibration-call-trace',action='store_true',help='Trace pinned stock TouchCalibrate call and return');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
@@ -32,8 +33,7 @@ own_pids={os.getpid(),*(parent.pid for parent in psutil.Process().parents())}
 for proc in psutil.process_iter(['pid','name','cmdline']):
  try:
   if proc.pid in own_pids:continue
-  name=(proc.info['name'] or '').lower();cmd=' '.join(proc.info['cmdline'] or []).lower()
-  if name.startswith('python') and any(x in cmd for x in ('oasis_perf_boot.py','oasis_stream_guest.py','oasis_live_phone.py','view_gd13my.py','emulate_gd13my.py')):p.error(f'another guest candidate is active: pid {proc.pid}')
+  if known_guest_candidate(proc.info['name'],proc.info['cmdline']):p.error(f'another guest candidate is active: pid {proc.pid}')
  except (psutil.NoSuchProcess,psutil.AccessDenied):continue
 os.environ['GD13MY_CLOCK_DLL']=str(CLOCK)
 a.out.parent.mkdir(parents=True,exist_ok=True)
