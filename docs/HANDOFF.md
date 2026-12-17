@@ -4,6 +4,12 @@ Sol이 `54924e9`에서 만든 독립 `integration/oasis-sol-lead`를 통합 검�
 
 PC LCD의 RGB565 키 합성은 혼합 행에서 픽셀별 Python unpack·pack을 정렬된 바이트 선택으로 대체한다. 800×480 합성 프레임 네 종류에서 전체 출력이 기존과 동일했다. 서로 다른 두 프레임을 반복한 7회 교차 측정에서 희소 키는 10.34→7.48ms, 혼합 키는 46.78→14.24ms였고, 키 없음·전체 키의 범위는 각각 겹쳤다. 이는 합성 캡처별 host 중앙값이며 순정 부팅 전체 개선 수치가 아니다. [합성 회귀](../tests/test_oasis_calibration_fast.py).
 
+순정 부팅 A/B 각 3회에서 최종 지도 PNG는 시계 영역 밖에서 일치했다. 메뉴 ACK 뒤 화면 변화까지의 host 중앙값은 99.275초와 90.596초였고 측정 범위가 겹쳐 전체 속도 판정과 기본값 변경은 보류한다. 시험 종료 뒤 기존 통합 홈의 지도와 FM 94.5 표시를 확인했다. [입력과 재계산](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#현재-소스의-순정-부팅-33-비교).
+
+후방 선점 시 영상 워커의 중지 이벤트 설정에 실패해도 Android Auto 오디오의 로컬 소유권을 반환한다. 수정 전 ARM 부정 대조는 실패했고 수정 후 관련 24개 시험이 모두 통과했다. 영상 작업 버퍼 수명과 물리 오디오 반환은 별도다. [후방 선점 ARM 대조](../tests/ce_worker_wave_preemption.c).
+
+Terra가 별도 worktree에서 `68b1b9a`로 진단 zipapp을 재생성하고 .061 ARM 사본을 사용했다. 첫 전체 회귀는 682건 중 오류 2건(고정 WinCE 압축 해제 도구 누락), skip 33건이었다. 도구 해시를 확인해 복사한 뒤 오류 2건이 통과했고 별도 native 시험 18건도 통과했다. 합산하면 667개 확인, 게스트 등 15개 미실행이다. 원본은 `Workspace/terra-perf/integration-full-unittest-68b1b9a-20261217.log`, `integration-retest-decoder-68b1b9a.log`, `integration-optional-native-68b1b9a.log`에 보존했다.
+
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `5811b88`까지의 선별 변경과 Terra의 연구용 timer DLL·ARM 벤치 입력을 포함한 PC 전체 646개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 
 보조 순정 부팅 Step1에서 `exfat`의 시작 클러스터 `322478`→EOC 호출은 19.533초였고 동시에 관측된 두 번째 파티션 FAT 요청 범위는 연속 지도 파일 `HM_LE_3d.hafp`의 전체 체인 범위와 일치했다. 다른 요청·선점과 계측이 중첩돼 물리 I/O 시간은 아니며 파일 핸들은 직접 확인하지 않았다. [원본과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-exfat-extent와-지도-fat-범위의-동시-관측).

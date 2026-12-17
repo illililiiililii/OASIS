@@ -1,8 +1,8 @@
 # 다음 작업
 
-Terra·Sol 통합 후보는 `5811b88`까지 USB control handle 반환 실패·재열거 수정을 반영하고 전체 회귀를 통과했다. Sol의 다음 변경을 독립 검토한다. Terra의 순정 보조 부팅 Step1에서 `exfat` extent가 지도 파일 `HM_LE_3d.hafp`의 첫 클러스터에서 EOC까지 19.533초에 진행됐고 같은 구간 FAT 요청은 파일 체인 범위와 일치했다. 중첩 요청·선점·계측을 포함하고 파일 핸들을 직접 추적하지 않았으므로 호출자와 재탐색 조건을 계속 조사한다. 고의 보정 입력 유실 후의 IRQ 마스크 표본은 순정 임계 구간과 일치하며 자연 정체 원인은 미확정이다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md), [extent 관측](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-exfat-extent와-지도-fat-범위의-동시-관측).
+Sol의 통합 기준은 `integration/oasis-sol-lead`다. 순정 지도 파일 `HM_LE_3d.hafp`의 95,656바이트 read 안에서 연속 FAT 체인 전체 순회를 확인했다. 순회 21.066초 중 호스트 파일 seek/read 합은 약 0.047초였다. 다음 성능 변경은 순정 파일·FAT·IRQ 순서를 유지하며 게스트 ARM 및 장치 경계의 실행 비용을 줄이는 후보를 먼저 평가한다. 보정 RGB·선택 snapshot의 3+3 부팅 범위는 겹쳤고, 자연 보정 정체 원인은 미확정이다. 단독 guest 전 자원을 조율하고 홈을 복원한다. [FAT 순회와 호스트 읽기](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-부팅에서-host-backing-파일-시간과-fat-순회-분리) · [부팅 A/B](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#현재-소스의-순정-부팅-33-비교).
 
-승인된 삼성폰 벤치에서 AOA 주소가 유지됐고 Windows 핸들 반환은 성공했다. EP0 응답과 비정지 OUT 엔드포인트가 확인된 뒤에도 첫 bulk OUT은 5초 뒤 121을 반환했다. 다음 비교는 정상 AOA 진입과 실패 후 동일 케이블 상태에서 Android의 accessory 수신 개시 조건을 확인하는 것이다. Android Auto 프로세스 목록만으로 수신 준비를 추정하지 않는다. 정상 종료 후 같은 케이블에서 새 버전 응답과 TLS 성공까지 확인해야 자동 재접속으로 집계한다. [삼성폰 원본과 남은 조건](research/gd13my-hardware-acceleration/oasis29.md).
+승인된 삼성폰 벤치에서 AOA 주소가 유지됐고 Windows 핸들 반환은 성공했다. EP0 응답과 OUT 엔드포인트의 HALT=0을 확인한 대조에서도 첫 bulk OUT은 121을 반환했다. 별도의 5초 제한 대조도 121이었다. 다음 비교는 정상 AOA 진입과 실패 후 동일 케이블 상태에서 Android의 accessory 수신 개시 조건을 확인하는 것이다. Android Auto 프로세스 목록만으로 수신 준비를 추정하지 않는다. 정상 종료 후 같은 케이블에서 새 버전 응답과 TLS 성공까지 확인해야 자동 재접속으로 집계한다. [삼성폰 원본과 남은 조건](research/gd13my-hardware-acceleration/oasis29.md).
 
 PC 복구 모형의 독립 해시 입력 검증을 보강했다. 실제 장치별 원본, 독립 신뢰점 및 APP 없는 서비스 진입의 읽기 전용 근거가 필요하다. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).
 
