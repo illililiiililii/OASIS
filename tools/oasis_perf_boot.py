@@ -132,7 +132,10 @@ class Probe(v.WindowedRun):
   if a.phase_profile:events.append(dict(event='phase-profile-snapshot',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics)))
   if a.diagnostic_gnb:events.append(dict(event='gnb-reset-edge-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),edges=dict(self.gnb_edges),state=self.gnss.state,transmitted=self.gnss.transmitted))
   if result.get('stop')=='guest_idle' and not self.matched:
-   events.append(dict(event='guest-idle-without-consent',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),nav_input=self.start_sent))
+   events.append(dict(event='guest-idle-without-consent',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),
+                      nav_input=self.start_sent,calibration_queued=sorted(self.calibration_points),
+                      touch_samples=self.touch.consumed,touch_pending=self.touch.pending is not None,
+                      visible_unfiltered=self.display.calibration_contact(set()) if a.through_menu else None))
    # The windowed runner may have queued touch-calibration input and is
    # responsible for resuming idle guests. In assisted through-menu trials,
    # let it service that input until the normal deadline. The unassisted
