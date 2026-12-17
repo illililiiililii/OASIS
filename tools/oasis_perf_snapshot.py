@@ -4,6 +4,7 @@ import ctypes
 import sys
 from copy import copy
 from threading import get_ident
+from types import MethodType
 
 from unicorn import UcError
 from unicorn.unicorn_py3.unicorn import uclib
@@ -59,7 +60,9 @@ class SnapshotReader:
         return data
 
     def capture(self, display, read_ram, contains_ram):
-        if read_ram != self.cpu.mem_read or get_ident() != self.owner:
+        if (type(read_ram) is not MethodType or read_ram.__self__ is not self.cpu or
+                read_ram.__func__ is not getattr(type(self.cpu), 'mem_read', None) or
+                get_ident() != self.owner):
             return display._capture_rgb(read_ram, contains_ram)
         result = display._capture_rgb(self, contains_ram)
         if self.audit:
