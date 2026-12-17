@@ -1,0 +1,116 @@
+{
+  "scope": "static ROM evidence, no touch execution or hardware",
+  "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "app_code_sha256": "10e5034b81467e05ba54d5d69481ff7a22a99556da2647653ef8575138d4e98e",
+  "app_entry_rva": "0x1968",
+  "app_file_offset": "0xd06ac7",
+  "app_call": "0x11628 -> 0x118d8 -> [0x12030]",
+  "import_slot_value": "0x40023968",
+  "export": {
+    "name": "TouchCalibrate",
+    "ordinal": 877,
+    "rva": "0x13968",
+    "name_offset": "0xda961"
+  },
+  "call_window": [
+    {
+      "address": "0x11610",
+      "bytes": "0040b0e1",
+      "mnemonic": "movs",
+      "operands": "r4, r0"
+    },
+    {
+      "address": "0x11614",
+      "bytes": "0300001a",
+      "mnemonic": "bne",
+      "operands": "#0x11628"
+    },
+    {
+      "address": "0x11618",
+      "bytes": "e0019fe5",
+      "mnemonic": "ldr",
+      "operands": "r0, [pc, #0x1e0]"
+    },
+    {
+      "address": "0x1161c",
+      "bytes": "810000eb",
+      "mnemonic": "bl",
+      "operands": "#0x11828"
+    },
+    {
+      "address": "0x11620",
+      "bytes": "0000a0e3",
+      "mnemonic": "mov",
+      "operands": "r0, #0"
+    },
+    {
+      "address": "0x11624",
+      "bytes": "6f0000ea",
+      "mnemonic": "b",
+      "operands": "#0x117e8"
+    },
+    {
+      "address": "0x11628",
+      "bytes": "aa0000eb",
+      "mnemonic": "bl",
+      "operands": "#0x118d8"
+    },
+    {
+      "address": "0x1162c",
+      "bytes": "e0119fe5",
+      "mnemonic": "ldr",
+      "operands": "r1, [pc, #0x1e0]"
+    }
+  ],
+  "core_file_offset": "0x70c3f",
+  "coredll_dispatch": [
+    {
+      "address": "0x40023968",
+      "bytes": "04e02de5",
+      "mnemonic": "str",
+      "operands": "lr, [sp, #-4]!"
+    },
+    {
+      "address": "0x4002396c",
+      "bytes": "14309fe5",
+      "mnemonic": "ldr",
+      "operands": "r3, [pc, #0x14]"
+    },
+    {
+      "address": "0x40023970",
+      "bytes": "003093e5",
+      "mnemonic": "ldr",
+      "operands": "r3, [r3]"
+    },
+    {
+      "address": "0x40023974",
+      "bytes": "303393e5",
+      "mnemonic": "ldr",
+      "operands": "r3, [r3, #0x330]"
+    },
+    {
+      "address": "0x40023978",
+      "bytes": "0fe0a0e1",
+      "mnemonic": "mov",
+      "operands": "lr, pc"
+    },
+    {
+      "address": "0x4002397c",
+      "bytes": "13ff2fe1",
+      "mnemonic": "bx",
+      "operands": "r3"
+    },
+    {
+      "address": "0x40023980",
+      "bytes": "04e09de4",
+      "mnemonic": "pop",
+      "operands": "{lr}"
+    },
+    {
+      "address": "0x40023984",
+      "bytes": "1eff2fe1",
+      "mnemonic": "bx",
+      "operands": "lr"
+    }
+  ]
+}

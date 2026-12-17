@@ -32,3 +32,9 @@ Terra 독립 브랜치의 수정된 reader는 진단 보조·RTC·software GL �
 Sol과 자원 일정을 조율한 뒤 성공한 단독 회차에서 `--calibration-observe`로 현재 화면의 표적, 접촉 큐 등록, SPI 소비 수를 별도 기록했다. 화면 인식은 각 35개 샘플 뒤 기존 표적→미인식→다음 표적 순서였으며 동의 화면에 도달했다. [관측 원본](terra-fast-viewer/cal-observe-instrumented-1.probe.json), [미관측 대조](terra-fast-viewer/cal-observe-control-1.probe.json). 시작→메뉴 ACK 뒤 프레임 변화는 각각 95.49초와 86.04초였지만 각 1회로 관측 오버헤드를 분리·확정할 수 없다. [저장된 실패 화면의 오프라인 단위 대조](../../../tests/test_oasis_calibration_stall.py)는 실제 두 번째 표적이 있어도 방문 집합에 `(160,96)`을 넣으면 같은 점이 다시 반환되지 않음을 확인했다. 실패 당시의 집합과 실제 GUI의 터치 수락은 여전히 기록되지 않았으므로 이것만으로 원인을 확정하지 않는다. 추가 계측은 입력을 주입하거나 재전송하지 않는다.
 
 Sol 협업 이후 같은 선택 계측의 추가 1회도 여섯 입력이 0 / 35 / 70 / 105 / 140 / 175 샘플에서 큐에 들어가 지도로 진행했다. [원본](terra-fast-viewer/solcoord-calibration-cached-1.probe.json). Sol의 저부하 개발이 병행된 시간이라 속도 비교에 사용하지 않으며, 유휴가 없어 실패 원인이나 실제 화면 입력 수락을 입증하지 않는다. 실패 재발을 확정할 때까지 무조건 재전송하지 않는다.
+
+## 순정 보정 호출 경계
+
+핀된 00.061 ROM의 `Touch_Calib.exe` code SHA-256 `10e5034b81467e05ba54d5d69481ff7a22a99556da2647653ef8575138d4e98e`, entry RVA `0x1968`. 정적 ARM 명령 `0x11628`은 `0x118d8` thunk를 통해 `[0x12030]`을 호출하고 이 슬롯은 `coredll!TouchCalibrate` `0x40023968`, ordinal 877을 가리킨다. coredll 해당 코드는 간접 테이블 `+0x330`을 호출한다. [원본 명령·주소](terra-fast-viewer/calibration-rom-trace.json), [핀·부정 대조 포함 추출 스크립트](../../../tools/oasis_calibration_rom_trace.py), `tests.test_oasis_calibration_rom_trace`. 이는 정적 호출 경로이며 개별 표적 수락, GUI thread 또는 실패 원인을 확인하지 않는다.
+
+후속 guest probe의 `--calibration-call-trace`는 진입 `0x11628`과 복귀 `0x1162c`에서만 물리 매핑 `0x80d60628/62c`와 순정 opcode를 함께 확인하고, 일치하는 경우 host wall·guest tick 및 복귀 값만 기록한다. CE 프로세스별 가상 주소 중복에 의한 다른 모듈 오인과 firmware 데이터 로그를 피하기 위한 조건이다. 선택 계측이므로 기본 동작을 바꾸지 않는다. 추가 WinCE 실행은 Sol과 충돌을 피하도록 직접 조율한다. 실제 호출·계측 비용 확인 전에는 정적 후보로만 취급한다.
