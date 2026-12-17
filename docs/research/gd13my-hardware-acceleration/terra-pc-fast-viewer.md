@@ -228,6 +228,14 @@ $env:PYTHONPATH='src;tools;tests'
 
 이번 회차는 추가 hook을 포함해 consent 픽셀 21.345초, Step1 30.252→49.715초, 메뉴 ACK 뒤 화면 변화 101.413초였으며 [마지막 PNG](terra-fast-viewer/open-extent-1.png)는 지도다. 메뉴 진입·순수 CPU 시간·관측 오버헤드를 판정하지 않는다. 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/open-extent-1.{json,serial.log}`에 보존한다. 홈은 복원한다.
 
+### 대상 파일 문맥과 읽기 호출 대조
+
+추가 [격리 관측기](../../../tools/oasis_fat_read_trace.py)는 대상 open이 활성인 스레드에서만 순정 `FSDMGR_CreateFileHandle`에 전달된 파일 문맥을 캡처한다. open 성공 시 반환 핸들과 문맥이 같은 경우에만 이 문맥의 순정 `FSD_ReadFile`/`FSD_ReadFileWithSeek`을 인식하고 `FSD_CloseFile`에서 추적을 종료한다. 포인터 원값·다른 경로·파일 데이터는 저장하지 않는다. 실제 순정 opcode와 export, 문맥 불일치·중복 생성·다른 스레드·중첩 읽기·close·짝 불일치를 [격리 대조](../../../tests/test_oasis_fat_read_trace.py)했다.
+
+[한 회차 원본](terra-fast-viewer/file-read-1.probe.json)에서는 대상 open의 생성 문맥과 반환 핸들이 한 번 일치했고, 읽기 3,190쌍의 진입·종료가 모두 맞았으며 관측 오류·누락·미완료 0건이었다. 대상 파일 문맥의 첫 장시간 read는 익명 owner 13에서 host 19.412초였고, 앞서의 첫 클러스터 `322478`→EOC extent는 같은 owner의 그 read 시간 안에서 19.395초였다. **그러나** 이 관측기의 직접 객체 동일성 조건(`FSD 파일 문맥 + 0x10`과 extent 객체)은 false였다. 따라서 시간 중첩과 같은 스레드, FAT 범위는 강한 근거지만 extent가 read의 어떤 하위 객체에서 호출됐는지는 아직 검증되지 않았다. 다음 관측은 대상 read가 현재 스레드의 최상위 FSD read인지와 두 객체의 상대 관계를 별도로 기록해 직접 일치 여부를 해석한다. 파일 핸들 원값을 공개하거나 잘못된 동일성 조건을 완화하지 않는다.
+
+이 회차 consent 픽셀은 host 19.531초, Step1은 27.685→47.777초, 메뉴 ACK 뒤 프레임 변경은 92.553초다. [마지막 PNG](terra-fast-viewer/file-read-1.png)는 지도며 메뉴 진입은 미확인이다. 계측 hook이 여러 개인 단일 회차이므로 19.4초는 파일 함수의 순수 CPU·물리 I/O 시간이 아니고, 다른 실행과 차이를 계측 오버헤드로 확정하지 않는다. 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/file-read-1.{json,serial.log}`에 보존한다.
+
 ## 순정 ARM extent의 클러스터 수 격리 대조
 
 기존 `av9_cost.setup`을 재사용해 핀된 순정 `exfat.dll` extent 코드만 별도 Unicorn에서 실행했다. FAT 조회는 RAM 대역, 잠금은 no-op이며 guest 운영체제·스케줄러·MMC는 없다. 논리 크기 1,143,225,932바이트의 합성 연속 체인을 4KiB(279,108개)와 32KiB(34,889개) 단위로 구성하고 순서를 교차해 세 번씩 실행했다. [원본](terra-fast-viewer/fat-cluster-bench-1.json)의 host wall 중앙값은 각각 0.3576초와 0.0413초였고, 반환 상태·체인 길이·올림된 extent 바이트 수를 확인했다. 생성한 4KiB 체인과 실제 지도 FAT는 값이 같은 체인이 아니라 **같은 클러스터 수의 합성 체인**이다. 작은 동등 크기와 잘못된 결과를 확인하는 [시험](../../../tests/test_oasis_fat_cluster_bench.py)도 있다.

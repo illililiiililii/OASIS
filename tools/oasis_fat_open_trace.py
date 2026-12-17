@@ -47,6 +47,7 @@ class OpenTrace:
         self.starts = self.ends = self.unmatched = self.errors = self.unreadable = self.dropped = 0
         self.open_count = 0
         self.halted = False
+        self.on_target_open = None
 
     def attach(self):
         for pc in (ENTRY, EXIT):
@@ -118,6 +119,8 @@ class OpenTrace:
                                  'open_succeeded': handle != 0xffffffff,
                                  'start_ticks': begin_ticks, 'end_ticks': ticks,
                                  'host_start': begin_host, 'host_end': host})
+            if self.on_target_open:
+                self.on_target_open(owner, handle)
 
     def report(self):
         return {'scope': 'known stock target path only; no arbitrary guest paths or handle values',
