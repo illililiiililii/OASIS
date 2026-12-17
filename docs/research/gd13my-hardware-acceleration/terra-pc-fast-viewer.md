@@ -90,3 +90,17 @@ USB 없는 별도 probe에서만 `--calibration-drop-second-test`로 `(160,96)` 
 재입력 큐 등록부터 종료 기록까지 guest tick은 6,501,576→65,008,379로 진행했다(32,768 Hz 환산 약 1,785.49초, 같은 구간 host 약 130.07초). 마지막 guest 보고의 종료 이유는 `time_limit`, fault는 없었다. 이는 guest 시계가 진행한 사실이며 보정 UI 스레드가 실행됐거나 표적 애니메이션이 정상 완료됐다는 증거는 아니다. 반면 유실만 넣은 회차의 마지막 보고는 `guest_idle`이었다. 두 상태를 같은 종류의 정체로 단정하지 않는다.
 
 기존 전체 guest 보고를 [동일 형식으로 추출](terra-fast-viewer/cal-fault-stop-summary.json)하면 정상 관측, 유실만 주입, 유실 후 재입력의 전체 실행 GPTIMER1 읽기는 각각 1,388,754 / 893,362 / 56,638,463회이고 timer IRQ는 60,907 / 14,810 / 11,645회였다. 실행 길이와 경로가 달라 속도나 오류 비율로 단순 비교하지 않는다. 재입력 회차의 종료 시점 PC는 순정 `kernel.dll` `0x8402779c`, 물리 `0x8002779c`이고 정적 명령은 `ldr lr, [pc, #0x124]`다. 이는 단 한 종료 시점이며 5,664만 읽기의 발생 함수가 아니다. 일부 native timer 읽기는 일반 MMIO 주소별 집계에서 빠지므로 별도의 GPTIMER1 누계를 사용한다. 다음 독립 계측은 timer 읽기 호출의 **샘플 PC와 IRQ 상태를 시간순으로 함께 관측**해 busy loop 여부를 확인하고, 실제 장치 시각과 구별해야 한다. [재현 요약 도구](../../../tools/oasis_calibration_stop_summary.py)는 원래 guest 보고를 변경하지 않는다.
+
+## 합성 재입력 후 타이머 읽기 위치 표본
+
+별도 USB 없는 고의 유실+재입력 회차에서 기존 native GPTIMER1 읽기 값을 그대로 반환하는 [연구 DLL 소스](../../../tools/oasis_timer_pc_sampler.c)를 사용했다. 재입력 등록 후 offset `0x28`, 4바이트 읽기 32,768회마다 C에서 `uc_reg_read(PC)`를 한 번 호출했다. [원본](terra-fast-viewer/cal-fault-timer-pc-1.probe.json)에서 해당 읽기는 49,990,557회, 표본 1,525개, 읽기 오류 0, 저장 한도 4,096개 미도달이었고 표본 PC는 모두 `0x8400c348`이었다. **고정 간격 표본은 주기적 alias가 가능하므로 모든 읽기가 같은 위치라고 증명하지 않는다.** 전 구간 IRQ 상태와 읽기 호출자도 이번에는 기록하지 않았다.
+
+Unicorn 격리 MMIO 대조에서는 instruction count가 없는 실행에서 `uc_reg_read(PC)`가 실제 load 명령이 아닌 번역 블록 시작을 반환할 수 있었고, instruction count가 있으면 load 위치를 반환했다. 따라서 표본 `0x8400c348`은 읽기 명령 자체라고 표기하지 않는다. 핀된 순정 ROM의 [정적 블록](terra-fast-viewer/cal-timer-rom-block.json)은 `0x8400c348`에서 시작하며 첫 조건 분기 전에 `0x8400c35c: ldr r7, [r3,#0x28]`을 포함한다. 이는 관련 OAL 코드 후보를 좁히지만 실행 중 코드가 정적 ROM과 같다는 별도 런타임 검증, 반복 호출의 상위 원인과 UI 스레드 상태를 대체하지 않는다. 정적 추출은 [핀 확인 도구](../../../tools/oasis_timer_block_evidence.py)로 재현한다.
+
+연구 DLL과 Python sampler는 이 합성 fault probe에서만 선택하고 일반 실행에 적용하지 않는다. DLL SHA-256 `bb2e3087454eace59e0cd25f4ddb33de412e59034ce584faa87f274ac40ffb27`; [sampler](../../../tools/oasis_timer_pc_sampler.py)와 [격리 시험](../../../tests/test_oasis_timer_pc_sampler.py)은 동일 timer 반환값, PC 보고 특성, 비활성/빈번 표본 및 0 stride 거부를 대조했다. 초기 격리 실험에서 null CPU로 직접 timer 함수를 호출할 때 sampler가 잘못 역참조하는 결함을 발견해 guest 실행 **전에** 수정하고 해당 native timer 회귀를 다시 통과시켰다. 계측 DLL 및 `uc_reg_read`의 overhead는 독립적으로 정량화하지 못했으며 watchdog으로 끝나는 두 회차의 총 시간을 성능 차이로 쓰지 않는다. 전체 guest 보고와 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-fault-timer-pc-1.{json,serial.log}`에 보존했고, 시험 후 통합 홈을 복원했다. 실제 차량이나 자연 발생 정체의 원인으로 일반화하지 않는다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-timer-pc-sampler.dll tools/oasis_timer_pc_sampler.c
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_pc_sampler test_oasis_timer_block_evidence test_gd13my_native_timer
+```

@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `52a00e6`과 Terra 보정 입력 장애 대조까지 반영하고 ARM 벤치 입력을 갖춘 PC 전체 579개 시험 중 실패 0, skip 17이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `52a00e6`과 Terra 보정 입력 장애 대조를 포함하고 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 586개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 폰이 먼저 요청한 종료에서도 PC 수신기는 화면과 로컬 오디오를 먼저 반환한다. 응답 쓰기 실패·로컬 반환 실패·동시 종료를 대조했고 관련 PC 시험 73건이 통과했다. [PC 종료 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
 
 PC 수신기의 사용자 종료도 순정 화면과 로컬 오디오를 USB 키 해제보다 먼저 반환한다. 오류 121 대조를 포함한 관련 시험 70건 통과, CE 프로브와 zipapp 2건 건너뜀. [PC 오디오 인계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).

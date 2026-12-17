@@ -1,0 +1,67 @@
+{
+  "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "rom_file_offset": "0xa397",
+  "instructions": [
+    {
+      "address": "0x8400c348",
+      "bytes": "f0432de9",
+      "mnemonic": "push",
+      "operands": "{r4, r5, r6, r7, r8, sb, lr}"
+    },
+    {
+      "address": "0x8400c34c",
+      "bytes": "4c529fe5",
+      "mnemonic": "ldr",
+      "operands": "r5, [pc, #0x24c]"
+    },
+    {
+      "address": "0x8400c350",
+      "bytes": "44129fe5",
+      "mnemonic": "ldr",
+      "operands": "r1, [pc, #0x244]"
+    },
+    {
+      "address": "0x8400c354",
+      "bytes": "003095e5",
+      "mnemonic": "ldr",
+      "operands": "r3, [r5]"
+    },
+    {
+      "address": "0x8400c358",
+      "bytes": "0c2091e5",
+      "mnemonic": "ldr",
+      "operands": "r2, [r1, #0xc]"
+    },
+    {
+      "address": "0x8400c35c",
+      "bytes": "287093e5",
+      "mnemonic": "ldr",
+      "operands": "r7, [r3, #0x28]"
+    },
+    {
+      "address": "0x8400c360",
+      "bytes": "1c3091e5",
+      "mnemonic": "ldr",
+      "operands": "r3, [r1, #0x1c]"
+    },
+    {
+      "address": "0x8400c364",
+      "bytes": "070043e0",
+      "mnemonic": "sub",
+      "operands": "r0, r3, r7"
+    },
+    {
+      "address": "0x8400c368",
+      "bytes": "020050e1",
+      "mnemonic": "cmp",
+      "operands": "r0, r2"
+    },
+    {
+      "address": "0x8400c36c",
+      "bytes": "800000ba",
+      "mnemonic": "blt",
+      "operands": "#0x8400c574"
+    }
+  ],
+  "scope": "static ROM bytes; runtime code and calling context need separate observation"
+}

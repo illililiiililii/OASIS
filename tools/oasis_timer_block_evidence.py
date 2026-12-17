@@ -1,0 +1,36 @@
+"""Extract a fixed ARM timer block from the pinned stock ROM, read-only."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+from inspect_ce import inspect_rom
+
+ROM_SHA256 = '272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
+
+
+def extract(path):
+    image = path.read_bytes()
+    if sha256(image).hexdigest() != ROM_SHA256:
+        raise ValueError('unexpected stock ROM')
+    _, read = inspect_rom(image, include_reader=True)
+    code, offset = read(0x8400c348, 0x28)
+    if code[:4] != bytes.fromhex('f0432de9') or code[0x14:0x18] != bytes.fromhex('287093e5'):
+        raise ValueError('unexpected timer block')
+    instructions = [{'address': hex(i.address), 'bytes': i.bytes.hex(),
+                     'mnemonic': i.mnemonic, 'operands': i.op_str}
+                    for i in Cs(CS_ARCH_ARM, CS_MODE_ARM).disasm(code, 0x8400c348)]
+    return {'rom_sha256': ROM_SHA256, 'rom_file_offset': hex(offset), 'instructions': instructions,
+            'scope': 'static ROM bytes; runtime code and calling context need separate observation'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('kernel', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(extract(args.kernel), indent=2))
+
+
+if __name__ == '__main__':
+    main()
