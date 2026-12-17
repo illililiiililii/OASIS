@@ -604,6 +604,8 @@ class ProtocolSession:
         elif code == media("STOP"):
             schema.parse(SHARED + "Stop", payload)
             channel.session_id = None
+            if self.audio and channel.kind in self.audio.streams:
+                self.audio.clear(channel.kind)
             self.channel_state(number, channel, "open")
             if channel.kind == "video" and self.host:
                 self.host.hide()

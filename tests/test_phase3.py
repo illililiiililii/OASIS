@@ -12,13 +12,59 @@ from i30_receiver.audio import AudioMixer, GUIDANCE, MIC, MUSIC, Microphone, Pcm
 from i30_receiver.integration import ProjectionHost
 from i30_receiver.mock import MockPlayback, MockStockUi, VirtualClock, synthetic_h264
 from i30_receiver.platform import Platform, quiet
-from i30_receiver.protocol import CTL, INPUT_CHANNEL, MIC_CHANNEL, VIDEO, ProtocolSession, Stage, ctrl, keycode
+from i30_receiver.protocol import CTL, INPUT_CHANNEL, MIC_CHANNEL, SHARED, VIDEO, ProtocolSession, Stage, ctrl, keycode, media
 from i30_receiver import schema
 from i30_receiver.transport import Timeout
 from i30_receiver.wire import ProtocolError
 
 
 class Phase3Tests(unittest.TestCase):
+    def test_audio_stop_discards_only_its_stream_before_same_session_restart(self):
+        for number, kind, other in ((4, 'audio', 'guidance'), (5, 'guidance', 'audio')):
+            with self.subTest(kind=kind):
+                output = MockPlayback()
+                mix = AudioMixer(output)
+                session = ProtocolSession(None, None, Platform(), Mock(), quiet, audio=mix)
+                session.emit = Mock()
+                channel = session.channels[number]
+                channel.status, channel.session_id = 'receiving', 77
+                for stream in ('audio', 'guidance'):
+                    fmt = mix.streams[stream]
+                    value = 1000 if stream == 'audio' else 3000
+                    mix.push(stream, pcm_bytes([value]) * (fmt.block_bytes() // 2))
+                saved_other = bytes(mix.queues[other])
+                old_converter = mix.converters[kind]
+                stop = schema.message(SHARED + 'Stop')().SerializeToString()
+                session.handle_media(number, channel, media('STOP'), stop)
+                self.assertEqual(channel.status, 'open')
+                self.assertIsNone(channel.session_id)
+                self.assertEqual(len(mix.queues[kind]), 0)
+                self.assertNotIn(kind, mix.converters)
+                self.assertEqual(bytes(mix.queues[other]), saved_other)
+                mix.tick(0)
+                mix.tick(0.02)
+                self.assertEqual(set(samples(output.last)), {1000 if other == 'audio' else 3000})
+                setup = schema.message(SHARED + 'Setup')(type=channel.codec).SerializeToString()
+                session.handle_media(number, channel, media('SETUP'), setup)
+                start = schema.message(SHARED + 'Start')(session_id=77, configuration_index=0).SerializeToString()
+                session.handle_media(number, channel, media('START'), start)
+                self.assertEqual(channel.session_id, 77)
+                fmt = mix.streams[kind]
+                mix.push(kind, pcm_bytes([1000]) * (fmt.block_bytes() // 2))
+                self.assertIsNot(mix.converters[kind], old_converter)
+                self.assertEqual(len(mix.queues[other]), 0)
+
+    def test_video_stop_preserves_audio_queues(self):
+        mix = AudioMixer(MockPlayback())
+        session = ProtocolSession(None, None, Platform(), Mock(), quiet, audio=mix)
+        video = session.channels[3]
+        video.status, video.session_id = 'receiving', 9
+        mix.push('audio', pcm_bytes([1200]) * (MUSIC.block_bytes() // 2))
+        before = bytes(mix.queues['audio'])
+        session.handle_media(3, video, media('STOP'), schema.message(SHARED + 'Stop')().SerializeToString())
+        self.assertEqual(bytes(mix.queues['audio']), before)
+        self.assertIsNone(video.session_id)
+
     def test_pcm_conversion_keeps_phase_and_bounds_queued_audio(self):
         data = pcm_bytes([1000, 3000, 3000, 6000, -2000, 0] * 200)
         converter = PcmConverter(MUSIC, MIC)
