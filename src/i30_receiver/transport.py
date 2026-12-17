@@ -1,7 +1,7 @@
 """USB platform seam and AOA discovery/reenumeration without driver mutation."""
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 GOOGLE = 0x18d1
 # AOAv2 0x2d02/0x2d03 are audio-only; these four PIDs expose accessory data.
@@ -77,15 +77,24 @@ class AccessoryIdentity:
 GD13MY_ACCESSORY_IDENTITY = AccessoryIdentity(description="i30 GD13MY USB test")
 
 
-def request_aoa(backend: UsbBackend, device: Device, identity: AccessoryIdentity) -> int:
+def _check_cancelled(stop_requested):
+    if stop_requested():
+        raise ConnectionCancelled("USB connection cancelled")
+
+
+def request_aoa(backend: UsbBackend, device: Device, identity: AccessoryIdentity, *,
+                stop_requested: Callable[[], bool] = lambda: False) -> int:
     """Request AOA on a selected device and release control before reenumeration."""
+    _check_cancelled(stop_requested)
     try:
         report = backend.control_in(device, 51, 2, 1000)
         protocol = int.from_bytes(report, "little")
         if len(report) != 2 or protocol not in (1, 2):
             raise TransportError("Selected device did not report AOA 1 or 2")
         for index, value in enumerate(identity.strings()):
+            _check_cancelled(stop_requested)
             backend.control_out(device, 52, index, value, 1000)
+        _check_cancelled(stop_requested)
         try:
             backend.control_out(device, 53, 0, b"", 1000)
         except Disconnected:
@@ -114,8 +123,7 @@ class AoaTransport:
         return matches[0] if matches else None
 
     def connect(self, device: Device):
-        if self.platform.stop_requested():
-            raise ConnectionCancelled("USB connection cancelled")
+        _check_cancelled(self.platform.stop_requested)
         if device.port != self.port:
             raise TransportError("Selected USB device changed")
         if device.mass_storage:
@@ -129,7 +137,7 @@ class AoaTransport:
         if self.original_identity is not None and fingerprint != self.original_identity:
             raise TransportError("A different USB device appeared on the selected port")
         self.original_identity = fingerprint
-        protocol = request_aoa(self.backend, device, self.identity)
+        protocol = request_aoa(self.backend, device, self.identity, stop_requested=self.platform.stop_requested)
         self.platform.log("aoa", port=self.port, protocol=protocol)
         return self._wait_for_accessory()
 
@@ -148,8 +156,7 @@ class AoaTransport:
                     self.platform.log("aoa_accessory", port=self.port, product=f"{accessory.product:04x}")
                     return link
             self.platform.pause(0.1)
-        if self.platform.stop_requested():
-            raise ConnectionCancelled("USB connection cancelled")
+        _check_cancelled(self.platform.stop_requested)
         if last_error is not None:
             raise Timeout("Accessory data interface did not become ready") from last_error
         raise Timeout("Accessory did not reenumerate on the selected port")
