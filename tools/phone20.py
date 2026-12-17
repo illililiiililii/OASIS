@@ -192,6 +192,8 @@ class Direct(Native):
 
 def acquire(backend, port, initial):
     until = monotonic()+12
+    last_operation = 'AOA enumeration'
+    last_error = None
     while monotonic()<until:
         rows = [d for d in backend.devices() if d.port == port]
         if len(rows)>1:
@@ -209,10 +211,11 @@ def acquire(backend, port, initial):
             elif pair == Accessory:
                 try:
                     return backend.open_accessory(d,release_libusb=True)
-                except InterfaceNotReady:
-                    pass
+                except InterfaceNotReady as error:
+                    last_operation = error.operation or 'AOA interface open'
+                    last_error = error.native_error
         sleep(.15)
-    raise Timeout('AOA enumeration timeout')
+    raise Timeout('AOA enumeration timeout', operation=last_operation, native_error=last_error)
 
 
 def main():

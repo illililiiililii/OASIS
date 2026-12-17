@@ -94,7 +94,12 @@ def run_cycles(backend, files, *, resume, observe_failed_out):
     for i in range(10):
         guest = Cycling(files, 3)
         count = guest.hides = 10 if i == 0 and not resume else 1
-        link = p.acquire(backend, port, not (resume and i == 0))
+        try:
+            link = p.acquire(backend, port, not (resume and i == 0))
+        except TransportError as error:
+            print(json.dumps(dict(event='host_acquire_failed', session=i+1,
+                                  operation=error.operation, native_error=error.native_error)), flush=True)
+            raise SystemExit(1) from None
         session_address = link.device.address
         # No device identifiers, payload, or authentication material.
         result = trial_and_close(guest, link)
