@@ -504,19 +504,22 @@ class ProtocolSession:
     def revoke_projection(self):
         if self.stage != Stage.ACTIVE:
             return
-        # The stock owner can preempt while USB is stalled. Release local
-        # devices before attempting any input or focus notification on the wire.
         was_audio_focused = self.audio_focused
-        self.audio_focused = False
-        try:
-            self.stop_microphone()
-        finally:
-            if was_audio_focused:
-                self.audio.close()
+        self.release_local_audio(self.audio if was_audio_focused else None)
         self.release_input()
         if was_audio_focused:
             self.notify_audio_focus(False, unsolicited=True)
         self.update_video_focus(unsolicited=True)
+
+    def release_local_audio(self, playback):
+        # USB may be stalled during preemption or shutdown. Release local
+        # devices before sending input or focus notifications.
+        self.audio_focused = False
+        try:
+            self.stop_microphone()
+        finally:
+            if playback is not None:
+                playback.close()
 
     def stop_microphone(self):
         channel = self.channels.get(MIC_CHANNEL)
@@ -647,13 +650,12 @@ class ProtocolSession:
 
     def shutdown(self):
         if self.stage in (Stage.DISCOVERY, Stage.ACTIVE):
+            try:
+                if self.host:
+                    self.host.hide()
+            finally:
+                self.release_local_audio(self.audio)
             self.release_input()
-            if self.host:
-                self.host.hide()
-            self.stop_microphone()
-            if self.audio:
-                self.audio.close()
-                self.audio_focused = False
             reason = schema.value(CTL + "ByeByeReason", "USER_SELECTION")
             self.emit(ctrl("BYEBYE_REQUEST"), schema.message(CTL + "ByeByeRequest")(reason=reason))
             self.stage = Stage.CLOSING

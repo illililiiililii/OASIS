@@ -148,6 +148,27 @@ class Phase3Tests(unittest.TestCase):
         session.emit.assert_not_called()
         self.assertFalse(host.visible)
 
+    def test_local_shutdown_releases_audio_before_a_failed_input_release(self):
+        host = ProjectionHost(MockStockUi())
+        playback, microphone = Mock(), Mock()
+        session = ProtocolSession(None, None, Platform(clock=VirtualClock().now), None, quiet,
+                                  host=host, audio=playback, microphone=microphone)
+        session.stage = Stage.ACTIVE
+        session.audio_focused = True
+        session.channels[MIC_CHANNEL].session_id = 1
+        session.held_keys.add(keycode('MEDIA_NEXT'))
+        session.emit = Mock(side_effect=Timeout('USB write timed out', native_error=121))
+        host.attach(session)
+        self.assertTrue(host.show())
+
+        with self.assertRaises(Timeout):
+            session.shutdown()
+        microphone.close.assert_called_once_with()
+        playback.close.assert_called_once_with()
+        self.assertFalse(session.audio_focused)
+        self.assertFalse(host.visible)
+        session.emit.assert_called_once()
+
     def test_packaged_mock_reconnect_restores_resources_then_captures_again(self):
         result = subprocess.run([sys.executable, str(ROOT / 'build/i30-receiver.pyz'), 'mock', '--phase3',
                                  '--scenario', 'unplug', '--reconnect', '--tap', '300', '230'],

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC 수신기의 사용자 종료도 순정 화면과 로컬 오디오를 USB 키 해제보다 먼저 반환한다. 오류 121 대조를 포함한 관련 시험 70건 통과, CE 프로브와 zipapp 2건 건너뜀. [PC 오디오 인계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
+
 PC 수신기의 순정 선점 경로가 USB 메시지보다 먼저 로컬 마이크와 재생 장치를 반환한다. 오류 121과 캡처 반환 실패를 각각 주입했고 PC 46건 통과, 선택형 ARM 1건 건너뜀. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
 
 PC 수동 복구 검사 실행기·판정기는 잘리거나 다른 행에 포함된 UART 종료 문구를 거부한다. 관련 26건을 통과했고 기존 13번의 판정은 일치한다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
