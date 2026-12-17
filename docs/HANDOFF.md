@@ -1,6 +1,8 @@
 # 최신 인계 진입점
 
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `52a00e6`과 Terra 보정 입력 장애 대조를 포함하고 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 586개 시험 중 실패 0, skip 15이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+WinCE PCM 크레딧과 사용자 종료 기능을 함께 켠 ARM 대조에서 `57e2b9a` 전후 네 종료 조건 모두 보류 버퍼를 반환하고 오디오 크레딧을 보내지 않았다. 활성 스트림의 포커스 상실은 기존대로 크레딧을 반환한다. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
+
 선택형 WinCE 사용자 종료의 WaveIn·WaveOut 반환 요청을 USB 입력 해제 및 `GOODBYE` 송신 앞으로 옮겼다. ARM 대역에서 두 송신 실패 조건을 확인했다. [WinCE 종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
 
 폰이 먼저 요청한 종료에서도 PC 수신기는 화면과 로컬 오디오를 먼저 반환한다. 응답 쓰기 실패·로컬 반환 실패·동시 종료를 대조했고 관련 PC 시험 73건이 통과했다. [PC 종료 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
