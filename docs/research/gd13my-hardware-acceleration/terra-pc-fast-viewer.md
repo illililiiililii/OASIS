@@ -38,3 +38,9 @@ Sol 협업 이후 같은 선택 계측의 추가 1회도 여섯 입력이 0 / 35
 핀된 00.061 ROM의 `Touch_Calib.exe` code SHA-256 `10e5034b81467e05ba54d5d69481ff7a22a99556da2647653ef8575138d4e98e`, entry RVA `0x1968`. 정적 ARM 명령 `0x11628`은 `0x118d8` thunk를 통해 `[0x12030]`을 호출하고 이 슬롯은 `coredll!TouchCalibrate` `0x40023968`, ordinal 877을 가리킨다. coredll 해당 코드는 간접 테이블 `+0x330`을 호출한다. [원본 명령·주소](terra-fast-viewer/calibration-rom-trace.json), [핀·부정 대조 포함 추출 스크립트](../../../tools/oasis_calibration_rom_trace.py), `tests.test_oasis_calibration_rom_trace`. 이는 정적 호출 경로이며 개별 표적 수락, GUI thread 또는 실패 원인을 확인하지 않는다.
 
 후속 guest probe의 `--calibration-call-trace`는 진입 `0x11628`과 복귀 `0x1162c`에서만 물리 매핑 `0x80d60628/62c`와 순정 opcode를 함께 확인하고, 일치하는 경우 host wall·guest tick 및 복귀 값만 기록한다. CE 프로세스별 가상 주소 중복에 의한 다른 모듈 오인과 firmware 데이터 로그를 피하기 위한 조건이다. 선택 계측이므로 기본 동작을 바꾸지 않는다. 추가 WinCE 실행은 Sol과 충돌을 피하도록 직접 조율한다. 실제 호출·계측 비용 확인 전에는 정적 후보로만 취급한다.
+
+## 오프라인 입력 경로 추가 검증
+
+`tests.test_oasis_calibration_stall`은 실제 `WindowedRun.publish_frame`을 격리 호출하여 같은 표적이 화면에 남아 있을 때 첫 프레임에서 방문 집합이 즉시 갱신되고 34개 down과 1개 up이 큐에 들어간 뒤, 큐를 비워도 다음 동일 프레임에는 추가 샘플이 생성되지 않음을 확인한다. 별도로 저장된 실패 PNG의 실제 표적 검출을 대조한다. 큐 비우기는 합성 조건이며 실제 게스트의 입력 수락을 재현하지 않는다. 두 시험은 설계상 재시도 부재를 입증하지만 기존 실측 정체의 원인을 입증하지 않는다. viewer 로직은 변경하지 않았다. 관련 31개 단위 시험 통과.
+
+2026-12-17 추가 호출 경계 시험 전에 별도 OASIS26 WinCE 뷰어의 실행을 발견해 단독 성능 비교를 시작하지 않았다. 기존 프로세스와 저장 데이터를 건드리지 않고 Sol에 일정 변경을 전달했다. 실행 가능해지면 같은 조건에서 계측 유무 각 1회로 먼저 호출 주소와 시간 차를 살펴보고, 실패 조건에서만 추가 원인 검증을 진행한다. 단일 쌍은 계측 오버헤드의 통계적 결론이 아니다.
