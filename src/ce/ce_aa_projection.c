@@ -2170,7 +2170,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (channel == I30_PROJECTION_GUIDANCE_CHANNEL && video.playback && video.usb_audio) {
             if (!guidance_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
-                exit_reason = 12U;
+                exit_reason = 13U; /* Guidance trial rejection, not GOODBYE. */
                 break;
             }
             continue;

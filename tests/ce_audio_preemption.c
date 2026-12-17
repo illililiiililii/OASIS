@@ -6,9 +6,19 @@
 
 #ifdef I30_FIELD_DIAGNOSTICS
 static I30FieldDiag counters = {.file = (CE_HANDLE)1};
+#ifdef I30_GUIDANCE_TRIAL
+static uint32_t trial_exit_reason, trial_exit_graceful;
+#endif
 void i30_field_begin_samples(I30FieldDiag *diag) { (void)diag; }
 void i30_field_event(I30FieldDiag *diag, const char *event, uint32_t a, uint32_t b)
 {
+#ifdef I30_GUIDANCE_TRIAL
+    const char *p = event, *expected = "projection_exit";
+    while (*p && *expected && *p == *expected) { ++p; ++expected; }
+    if (!*p && !*expected) {
+        trial_exit_reason = a; trial_exit_graceful = b;
+    }
+#endif
     (void)diag; (void)event; (void)a; (void)b;
 }
 void i30_field_sample(I30FieldDiag *diag, uint32_t pictures, int final)

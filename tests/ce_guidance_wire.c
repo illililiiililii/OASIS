@@ -1,10 +1,11 @@
 /* Exercise the real CE projection receive dispatch with a scripted wire. */
 #define I30_GUIDANCE_TRIAL 1
+#define I30_FIELD_DIAGNOSTICS 1
 #define exercise previous_exercise
 #include "ce_audio_preemption.c"
 #undef exercise
 
-static unsigned step, opened, configured, credited, ended;
+static unsigned step, opened, configured, credited, ended, reject_data;
 static uint8_t frame[650];
 static int send_wire(void *ctx, unsigned channel, unsigned flags, const uint8_t *data, unsigned length)
 {
@@ -27,7 +28,8 @@ static int receive_wire(void *ctx, unsigned *channel, unsigned *flags, uint8_t *
     static uint8_t stop[] = {0x80, 2};
     static uint8_t close[] = {0, 9};
     static uint8_t goodbye[] = {0, 15};
-    (void)ctx; (void)poll; (void)poll_context;
+    (void)ctx; (void)poll;
+    if (reject_data && step == 4) ((Projection *)poll_context)->audio_state = STREAMING;
     *channel = step && step < 7 ? 6 : 0;
     *flags = step == 1 || step == 6 ? CONTROL : 0;
     switch (step++) {
@@ -46,7 +48,11 @@ int exercise(void)
     I30SecureChannel wire = {.send = send_wire, .receive = receive_wire};
     if (!i30_projection_video(&wire, (CE_HANDLE)1, 0, 1, 0, 1, 0, 0) ||
         opened != 1 || configured != 1 || credited != 1 || ended != 1 || writes != 1 ||
-        acquires != 1 || releases != 1) return 1;
+        acquires != 1 || releases != 1 || trial_exit_reason != 2 || trial_exit_graceful != 1) return 1;
+    step = 0; reject_data = 1; trial_exit_reason = trial_exit_graceful = 99;
+    if (i30_projection_video(&wire, (CE_HANDLE)1, 0, 1, 0, 1, 0, &counters) ||
+        trial_exit_reason != 13 || trial_exit_graceful != 0 || credited != 1 || ended != 1) return 8;
+    acquires = releases = writes = 1;
     Projection v = {.wire = &wire, .window = (CE_HANDLE)1, .audio_output = &device,
                     .audio_focused = 1, .audio_state = CONFIGURED};
     const uint8_t open[] = {0, 7, 8, 0, 16, 6}, setup[] = {0x80, 0, 8, 1};
