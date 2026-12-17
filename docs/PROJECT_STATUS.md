@@ -2,6 +2,8 @@
 
 Terra·Sol 통합 후보는 Sol `45d6405`까지의 선별 변경과 Terra의 보정 입력 장애 대조를 포함해 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 시험 613개 중 실패 0, skip 15다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
 
+PC AOA 제어 핸들 반환이 실패한 포트는 기존 핸들 반환이 확인될 때까지 새 개방을 보류한다. 주소 변경, 장치 제거, 다른 포트 보호와 반복 종료를 합성 대조했다. 실제 Windows 핸들 반환과 같은 케이블 자동 재연결은 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 PC USB 브리지는 가상 연결 실패 시 새로 연 핸들을 정리하고, 읽기 작업자 정리가 중단되면 핸들을 보유한 채 재시도한다. WinUSB·libusb의 실제 장치 재접속 및 버스 정체는 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 WinCE USB 파이프 개방 중 리스너 취소를 관측하면 해당 Attach를 수락하지 않도록 수정했다. ARM 격리 시험을 완료했으며 실제 장치 재연결과 121은 미검증이다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).

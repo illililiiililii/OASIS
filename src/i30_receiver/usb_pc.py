@@ -93,6 +93,7 @@ class PyUsb:
         return sorted(rows, key=lambda row: (row.port or "", row.address or 0, row.vendor, row.product))
 
     def control(self, device):
+        self.retry_pending_control(device.port)
         if device in self.control_handles:
             raw, releasing = self.control_handles[device]
             if not releasing:
@@ -139,6 +140,14 @@ class PyUsb:
             pass  # AOA START can remove the old USB instance during cleanup.
         del self.control_handles[device]
 
+    def retry_pending_control(self, port):
+        """Retry release through the retained handles for one physical port."""
+        if not port:
+            return
+        for device, (_, releasing) in tuple(self.control_handles.items()):
+            if releasing and device.port == port:
+                self.release_control(device)
+
     def dispose(self, raw):
         try:
             self.util.dispose_resources(raw)
@@ -163,6 +172,7 @@ class PyUsb:
     def open_accessory(self, device, *, raw=None, release_libusb=False):
         if not device.accessory:
             raise TransportError("Device has no AOA accessory data interface")
+        self.retry_pending_control(device.port)
         if raw is None:
             raw = self.get_device(device)
         try:

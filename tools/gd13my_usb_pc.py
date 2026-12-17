@@ -212,9 +212,14 @@ class PhonePort:
     def shutdown(self):
         self.next_poll = float('inf')
         self.close_device()
-        self.backend.inventory.clear()
-        self.diag('inventory_cleared', control_handles=_count(getattr(self.backend, 'control_handles', {})))
-        self.trace('물리 USB 세션 종료 · 읽기 작업 및 핸들 반환')
+        try:
+            self.backend.retry_pending_control(self.port)
+        except TransportError as error:
+            raise OSError(f'물리 USB {self.port} · 제어 핸들 반환 실패 · {error}') from error
+        finally:
+            self.backend.inventory.clear()
+            self.diag('inventory_cleared', control_handles=_count(getattr(self.backend, 'control_handles', {})))
+        self.trace(f'물리 USB {self.port} 세션 종료 · 읽기 작업 및 핸들 반환')
 
     def reconnect(self):
         if self.device is not None and self.device.accessory:
@@ -344,12 +349,14 @@ class PhonePort:
             if host_switch and getattr(self, 'requested_port', self.port) == 'auto':
                 self.notify('이 폰으로 AOA를 시작하려면 실행 시 -UsbPort로 포트를 지정하세요.')
                 return False
+            stage = '이전 USB 제어 핸들 반환'
+            self.backend.retry_pending_control(candidate.port)
+            label = f'{candidate.vendor:04x}:{candidate.product:04x}'
+            stage = f'{label} 장치 열기 및 구성 조회'
             raw = self.backend.get_device(candidate)
             self.diag('device_opened', port=candidate.port, address=candidate.address,
                       vendor=f'{candidate.vendor:04x}', product=f'{candidate.product:04x}',
                       accessory=candidate.accessory)
-            label = f'{candidate.vendor:04x}:{candidate.product:04x}'
-            stage = f'{label} 장치 열기 및 구성 조회'
             try:
                 config = self.backend.active_configuration(raw)
                 if raw.bDeviceClass == 9 or any(item.bInterfaceClass in (8, 9) for item in config):

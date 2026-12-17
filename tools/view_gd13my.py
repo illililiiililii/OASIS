@@ -1031,6 +1031,8 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
         try:
             if phone_port is not None:
                 phone_port.shutdown()
+        except OSError as error:
+            messages.put(('error', str(error)))
         finally:
             if projection is not None:
                 projection.close()
