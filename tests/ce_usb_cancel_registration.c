@@ -8,7 +8,8 @@
 static unsigned stage, cancel_at, events, closed, opened, written, removed, released;
 static unsigned stopped, reports, waits, bad;
 static const unsigned inherited = (1U << 2) | (1U << 4);
-enum LegacyCase { PROJECTION_ONLY, LEGACY_LIVE, CANCEL_AT_WAIT, CANCEL_AT_CLEANUP, CANCEL_AND_CLEANUP_FAIL };
+enum LegacyCase { PROJECTION_ONLY, LEGACY_LIVE, CANCEL_AT_WAIT, CANCEL_AT_CLEANUP, CANCEL_AND_CLEANUP_FAIL,
+                  WAIT_ERROR_AT_STATUS, WAIT_ERROR_AT_CLEANUP, MULTI_WAIT_ERROR_THEN_CANCEL };
 static enum LegacyCase legacy;
 static unsigned result_index;
 
@@ -37,7 +38,9 @@ int EventModify(CE_HANDLE h, uint32_t action)
 uint32_t WaitForSingleObject(CE_HANDLE h, uint32_t ms)
 {
     if (h != CANCEL || ms) bad = 1;
-    return stage >= cancel_at ? 0 : WIN_WAIT_TIMEOUT;
+    if (stage < cancel_at)
+        return WIN_WAIT_TIMEOUT;
+    return legacy == WAIT_ERROR_AT_STATUS || legacy == WAIT_ERROR_AT_CLEANUP ? UINT32_MAX : 0;
 }
 uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *h, int all, uint32_t ms)
 {
@@ -45,8 +48,10 @@ uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *h, int all, uint32_
     if (legacy) {
         if (n != 3 || h[0] != (CE_HANDLE)3 || h[1] != (CE_HANDLE)4 || h[2] != CANCEL ||
             all || ms != 35000) bad = 1;
-        if (legacy == CANCEL_AT_WAIT)
+        if (legacy == CANCEL_AT_WAIT || legacy == WAIT_ERROR_AT_STATUS)
             cancel_at = stage;
+        if (legacy == MULTI_WAIT_ERROR_THEN_CANCEL)
+            return UINT32_MAX;
         return result_index;
     }
     if (n != PROJECTION_SIGNAL_COUNT || h[0] != CANCEL || all || ms != UINT32_MAX) bad = 1;
@@ -89,7 +94,8 @@ int32_t RegDeleteKeyW(CE_HANDLE parent, const CE_WCHAR *name)
     unsigned mask = 1U << index_of(name);
     if (parent != HKLM || !stopped || (removed & mask) || (inherited & mask)) bad = 1;
     removed |= mask;
-    if (legacy == CANCEL_AT_CLEANUP || legacy == CANCEL_AND_CLEANUP_FAIL)
+    if (legacy == CANCEL_AT_CLEANUP || legacy == CANCEL_AND_CLEANUP_FAIL ||
+        legacy == WAIT_ERROR_AT_CLEANUP || legacy == MULTI_WAIT_ERROR_THEN_CANCEL)
         cancel_at = stage;
     return legacy == CANCEL_AND_CLEANUP_FAIL ? 50 : 0;
 }
@@ -125,6 +131,8 @@ static int legacy_wait(enum LegacyCase step, unsigned signal)
         return 0;
     if (step == CANCEL_AND_CLEANUP_FAIL)
         return text_is(result, L"USB test ended, but the listener did not shut down cleanly.");
+    if (step == WAIT_ERROR_AT_STATUS || step == WAIT_ERROR_AT_CLEANUP || step == MULTI_WAIT_ERROR_THEN_CANCEL)
+        return text_is(result, L"The USB connection test could not wait for the phone.");
     if (step != LEGACY_LIVE)
         return text_is(result, L"Android Auto projection closed.");
     return text_is(result, signal == 0 ? L"Phone answered the Android Auto version request.\r\nProjection setup is pending." :
@@ -146,7 +154,8 @@ int exercise(void)
     for (unsigned signal = 0; signal <= 1; ++signal) {
         if (!legacy_wait(LEGACY_LIVE, signal) || !legacy_wait(CANCEL_AT_WAIT, signal) ||
             !legacy_wait(CANCEL_AT_CLEANUP, signal) || !legacy_wait(CANCEL_AND_CLEANUP_FAIL, signal) ||
-            !legacy_wait(LEGACY_LIVE, signal))
+            !legacy_wait(WAIT_ERROR_AT_STATUS, signal) || !legacy_wait(WAIT_ERROR_AT_CLEANUP, signal) ||
+            !legacy_wait(MULTI_WAIT_ERROR_THEN_CANCEL, signal) || !legacy_wait(LEGACY_LIVE, signal))
             return 20 + signal;
     }
     return 0;
