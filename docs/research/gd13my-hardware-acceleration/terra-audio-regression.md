@@ -1,0 +1,5 @@
+# OASIS 음악·안내 오디오 독립 대조 벡터
+
+`tests/test_terra_pc_pcm_oracle.py`는 20ms의 48kHz stereo 음악과 16kHz mono 안내 정현파를 생성한다. 좌 400Hz/우 700Hz 및 안내 1200Hz를 각각 공급해 기존 PC `AudioMixer`의 출력 두 채널을 매 샘플 참조식과 비교한다. 안내 시 음악 25%, 잔여 duck 뒤 100% 복귀는 **PC 기존 정책**이며 CE 또는 순정 음향 정책으로 확정하지 않는다. 400Hz 동위상 고진폭 입력은 양·음 포화를 확인한다. `close()` 뒤 큐가 비고 무음 새 세션에 이전 PCM이 섞이지 않는지 검사한다. 이는 호출자가 전역 정지를 요청한 모형이며 후방 감지, OS가 이미 소유한 버퍼 취소 또는 실제 차량의 무음을 증명하지 않는다.
+
+재현: `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest -v test_terra_pc_pcm_oracle`. 출력을 메모리 모의 객체에 보관하며 오디오 장치와 WinCE를 사용하지 않는다. Sol의 CE 혼합 구현과 연결한 시험은 별도로 결과와 커밋을 명시해야 한다. 기존 PC WinMM→WASAPI 루프백 `experiment/sol-host-audio-proof` `eab1ae7`와도 별개다.
