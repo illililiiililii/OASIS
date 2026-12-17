@@ -1,0 +1,46 @@
+{
+  "scope": "offline memory-only; no device writes or persistence claim",
+  "stock_image": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+  "stock_image_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+  "stock_volume_sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+  "results": [
+    {
+      "case": "full27C",
+      "source_sha256": "2463fb101735f66f62d40e4ef5317e6f0fd218c3e46caf48c05643741029f945",
+      "fat_first_entries": [
+        "0x334d4",
+        "0x334d4"
+      ],
+      "clean_checkpoint_records": 127165,
+      "clean_checkpoint_sha256": "ef04aa760b488fe99d98776f969290b486ec501a10a68050bcbafc7fcbfd9e2f",
+      "duplicate_checkpoint_sha256": "06df337c91bbfd3dd6740bbb473cda65532478a3a8d7f7360a3a753e42230caa",
+      "duplicate_position_from_end": 2,
+      "requested_stop_before_first_write": true,
+      "result": "rejected before scratch replay",
+      "inputs": [
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-install-prepared\\writes.bin",
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-install-applied\\writes.bin"
+      ]
+    },
+    {
+      "case": "recut8",
+      "source_sha256": "6c7c973d5614396edb4479d950217f41111a7a995a9edde1d90dac5276d71656",
+      "fat_first_entries": [
+        "0x334d4",
+        "0x334d4"
+      ],
+      "clean_checkpoint_records": 127150,
+      "clean_checkpoint_sha256": "ddac4f67fd5de96d80427dfd3bb7ecb6e1140aa44e7c80fe11c6531982c2b1a7",
+      "duplicate_checkpoint_sha256": "a0c77578b4576dcb5094bdea92fd82ab9ba5b07daba403bd64725ef1e637ac57",
+      "duplicate_position_from_end": 2,
+      "requested_stop_before_first_write": true,
+      "result": "rejected before scratch replay",
+      "inputs": [
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-install-prepared\\writes.bin",
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-install-applied\\writes.bin",
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-rejected-cold\\writes.bin",
+        "D:\\GD13MY-Dev-Interim\\Workspace\\oasis26\\cycle\\side27-after-fault-return\\cut-8.bin"
+      ]
+    }
+  ]
+}
