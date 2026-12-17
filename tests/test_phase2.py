@@ -21,8 +21,8 @@ from i30_receiver.probe import probe
 from i30_receiver.protocol import ProtocolSession, Stage, ctrl, version_request, version_response
 from i30_receiver.session import SessionManager, State
 from i30_receiver.tls import client_context
-from i30_receiver.transport import (AoaTransport, ConnectionCancelled, Device, Disconnected, InterfaceNotReady,
-                                    Timeout, TransportError)
+from i30_receiver.transport import (AccessoryIdentity, AoaTransport, ConnectionCancelled, Device, Disconnected,
+                                    InterfaceNotReady, Timeout, TransportError)
 from i30_receiver.wire import (BULK, ENCRYPTED, FIRST, LAST, Frame, FrameReader, Message,
                                ProtocolError, Reassembler, encode)
 
@@ -391,6 +391,35 @@ class SessionTests(unittest.TestCase):
         result = manager.run(attempts=2)
         self.assertEqual(result.attempts, 1)
         self.assertEqual(result.errors, ['invalid accessory configuration'])
+
+    def test_stop_during_aoa_control_skips_remaining_strings_and_start(self):
+        device = Device(PORT, 0x04e8, 0x6860, 3)
+        for completed_strings in (0, 1, len(tuple(AccessoryIdentity().strings()))):
+            with self.subTest(completed_strings=completed_strings):
+                stop = Event()
+                backend = Mock()
+                clock = VirtualClock()
+                platform = Platform(clock=clock.now, pause=clock.pause, stop_requested=stop.is_set)
+
+                def read_protocol(*_):
+                    if completed_strings == 0:
+                        stop.set()
+                    return b'\x02\x00'
+
+                def write_control(_device, request, index, _data, _timeout):
+                    if request == 52 and index + 1 == completed_strings:
+                        stop.set()
+
+                backend.control_in.side_effect = read_protocol
+                backend.control_out.side_effect = write_control
+                transport = AoaTransport(backend, PORT, platform)
+                with self.assertRaises(ConnectionCancelled):
+                    transport.connect(device)
+                self.assertEqual([(args[1], args[2]) for args, _ in backend.control_out.call_args_list],
+                                 [(52, index) for index in range(completed_strings)])
+                backend.release_control.assert_called_once_with(device)
+                backend.devices.assert_not_called()
+                backend.open_accessory.assert_not_called()
 
     def test_probe_is_not_a_tls_session(self):
         clock = VirtualClock()
