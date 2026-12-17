@@ -1,9 +1,10 @@
 """Prepare and recheck local GD13MY HOLD media without writing to a device."""
 
 import argparse
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,31 @@ def verify_copy(tree, expected):
         changed = sorted(key for key in actual.keys() | expected.keys() if actual.get(key) != expected.get(key))
         raise ValueError('Media contents differ: ' + ', '.join(changed))
     return len(actual)
+
+
+def verify_pinned_manifest(raw, mode, expected_sha256):
+    """Check one separately pinned HOLD inventory before reading a USB tree."""
+    if not re.fullmatch(r'[0-9a-fA-F]{64}', expected_sha256):
+        raise ValueError('Expected the independently recorded manifest SHA-256')
+    if sha256(raw).hexdigest() != expected_sha256.lower():
+        raise ValueError('HOLD manifest SHA-256 mismatch')
+    if mode not in ('install', 'recovery'):
+        raise ValueError('Unknown HOLD media role')
+    manifest = json.loads(raw)
+    if not isinstance(manifest, dict) or (
+        manifest.get('model'), manifest.get('mode'), manifest.get('installation_status')
+    ) != ('GD13MY.KOR.SOP.00.061', mode, 'HOLD'):
+        raise ValueError('HOLD media model, role or installation status mismatch')
+    files = manifest.get('files')
+    expected_count = 44 if mode == 'install' else 57
+    required = {'install.exe', 'gd13my/app.hdr', 'gd13my/app.spd.000', 'gd13my/install.ini'}
+    if mode == 'recovery':
+        required |= {'app.hdr', 'app.spd.000', PROBE_NAME.lstrip('/').casefold()}
+    if not isinstance(files, dict) or len(files) != expected_count or not required <= files.keys():
+        raise ValueError('Incomplete HOLD inventory for selected media role')
+    if mode == 'install' and (files.keys() & {'app.hdr', 'app.spd.000', PROBE_NAME.lstrip('/').casefold()}):
+        raise ValueError('Recovery entries are present in installation inventory')
+    return files
 
 
 def copy_stream(stream, destination):
@@ -148,10 +174,20 @@ def main():
     check = modes.add_parser('check')
     check.add_argument('manifest', type=Path)
     check.add_argument('usb_directory', type=Path)
+    check.add_argument('--expect-mode', choices=('install', 'recovery'))
+    check.add_argument('--manifest-sha256', help='Independently recorded hash of the off-media HOLD manifest')
     args = parser.parse_args()
     if args.mode == 'check':
-        expected = json.loads(args.manifest.read_bytes())['files']
-        print(json.dumps({'files_verified': verify_copy(args.usb_directory, expected)}))
+        if bool(args.expect_mode) != bool(args.manifest_sha256):
+            parser.error('Specify --expect-mode and --manifest-sha256 together')
+        raw = args.manifest.read_bytes()
+        if args.expect_mode:
+            expected = verify_pinned_manifest(raw, args.expect_mode, args.manifest_sha256)
+            print(json.dumps({'mode': args.expect_mode, 'files_verified': verify_copy(args.usb_directory, expected),
+                              'installation_status': 'HOLD'}))
+        else:
+            expected = json.loads(raw)['files']
+            print(json.dumps({'files_verified': verify_copy(args.usb_directory, expected)}))
         return
 
     official = args.official.resolve(strict=True)

@@ -1,4 +1,5 @@
 from contextlib import ExitStack
+from hashlib import sha256
 from importlib.util import find_spec
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ if find_spec('pyfatfs') is not None:
     from audit_gd13my_fat16_recovery import audit_allocation
     from audit_gd13my_oem_app import av_layout, fat32_inventory, verify_allocation
     from gd13my_usb_32k import staged_usb_32k
-    from stage_gd13my_media import inventory, verify_copy
+    from stage_gd13my_media import inventory, verify_copy, verify_pinned_manifest
     from verify_gd13my_oem_media import (AppSnapshots, OemMediaRun, installer_stage_passed, read_partition_journal,
                                         read_recovery_journal, read_recovery_series, read_update_journal)
 else:
@@ -77,6 +78,30 @@ class OemMediaRunTests(unittest.TestCase):
             (usb / 'extra.bin').write_bytes(b'extra')
             with self.assertRaisesRegex(ValueError, 'extra.bin'):
                 verify_copy(usb, expected)
+
+    def test_pinned_hold_manifest_rejects_changed_hash_role_and_incomplete_media(self):
+        row = {'bytes': 1, 'sha256': sha256(b'x').hexdigest()}
+        required = ('install.exe', 'gd13my/app.hdr', 'gd13my/app.spd.000', 'gd13my/install.ini')
+        files = dict.fromkeys(required, row) | {f'data/{index}.bin': row for index in range(40)}
+        install = {'model': 'GD13MY.KOR.SOP.00.061', 'mode': 'install',
+                   'installation_status': 'HOLD', 'files': files}
+        raw = json.dumps(install).encode()
+        pin = sha256(raw).hexdigest()
+        self.assertEqual(verify_pinned_manifest(raw, 'install', pin), files)
+        with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
+            verify_pinned_manifest(raw + b' ', 'install', pin)
+        with self.assertRaisesRegex(ValueError, 'role'):
+            verify_pinned_manifest(raw, 'recovery', pin)
+        for changes, error in (
+            ({'model': 'GD14MY'}, 'model'),
+            ({'installation_status': 'READY'}, 'installation status'),
+            ({'files': {}}, 'Incomplete'),
+            ({'files': {k: v for k, v in files.items() if k != 'data/0.bin'} | {'tfat16.exe': row}},
+             'Recovery entries'),
+        ):
+            modified = json.dumps(install | changes).encode()
+            with self.subTest(changes=changes.keys()), self.assertRaisesRegex(ValueError, error):
+                verify_pinned_manifest(modified, 'install', sha256(modified).hexdigest())
 
     def test_usb_extent_rejects_short_or_invalid_reads(self):
         from gd13my_usb_32k import FileExtent

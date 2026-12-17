@@ -1,5 +1,7 @@
 # 다음 작업
 
+첫 실기 시험의 우선순위는 A001의 APP 비의존 순정 복구 진입, FAT 및 전원 중단 안전성, 정확한 대상 본체와 정상 매체 호환성이다. 동일 케이블 AA 재연결과 PC 30 FPS는 A001 설치 조건에서 제외한다. [A001 승인 전 조건과 시험 절차](testing/GD13MY_FIRST_VEHICLE_TRIAL.md)
+
 Sol의 통합 기준은 `integration/oasis-sol-lead`다. 순정 지도 파일 `HM_LE_3d.hafp`의 95,656바이트 read 안에서 연속 FAT 체인 전체 순회를 확인했다. 순회 21.066초 중 호스트 파일 seek/read 합은 약 0.047초였다. 다음 성능 변경은 순정 파일·FAT·IRQ 순서를 유지하며 게스트 ARM 및 장치 경계의 실행 비용을 줄이는 후보를 먼저 평가한다. 보정 RGB·선택 snapshot의 3+3 부팅 범위는 겹쳤고, 자연 보정 정체 원인은 미확정이다. 단독 guest 전 자원을 조율하고 홈을 복원한다. [FAT 순회와 호스트 읽기](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#순정-부팅에서-host-backing-파일-시간과-fat-순회-분리) · [부팅 A/B](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#현재-소스의-순정-부팅-33-비교).
 
 승인된 삼성폰 벤치에서 AOA 주소가 유지됐고 Windows 핸들 반환은 성공했다. EP0 응답과 OUT 엔드포인트의 HALT=0을 확인한 대조에서도 첫 bulk OUT은 121을 반환했다. 별도의 5초 제한 대조도 121이었다. 다음 비교는 정상 AOA 진입과 실패 후 동일 케이블 상태에서 Android의 accessory 수신 개시 조건을 확인하는 것이다. Android Auto 프로세스 목록만으로 수신 준비를 추정하지 않는다. 정상 종료 후 같은 케이블에서 새 버전 응답과 TLS 성공까지 확인해야 자동 재접속으로 집계한다. [삼성폰 원본과 남은 조건](research/gd13my-hardware-acceleration/oasis29.md).

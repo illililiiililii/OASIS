@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+`GD13MY.KOR.SOP.00.061.A001`은 최초 실기 시험용 HOLD 후보의 식별자다. PC에 설치 후보 44개와 순정 비상 복구 자료 57개를 별도 스테이징했다. OEM 모델은 기존 .061을 사용한다. [보관 위치·매니페스트·시험 절차](testing/GD13MY_FIRST_VEHICLE_TRIAL.md)
+
 Sol이 `54924e9`에서 만든 독립 `integration/oasis-sol-lead`를 통합 검토에 사용한다. WinCE의 USB 상태 이벤트 오류, 종료 중 오디오 반환 및 등록·파이프 수명을 관련 PC·ARM 시험에서 검증했다. 실폰의 같은 케이블 재연결은 아직 첫 bulk OUT 121에서 막힌다. 실기 설치 HOLD와 RC6 보류를 유지한다. [실폰 재현](research/gd13my-hardware-acceleration/oasis29.md) · [WinCE 수명 시험](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 PC LCD의 RGB565 키 합성은 혼합 행에서 픽셀별 Python unpack·pack을 정렬된 바이트 선택으로 대체한다. 800×480 합성 프레임 네 종류에서 전체 출력이 기존과 동일했다. 서로 다른 두 프레임을 반복한 7회 교차 측정에서 희소 키는 10.34→7.48ms, 혼합 키는 46.78→14.24ms였고, 키 없음·전체 키의 범위는 각각 겹쳤다. 이는 합성 캡처별 host 중앙값이며 순정 부팅 전체 개선 수치가 아니다. [합성 회귀](../tests/test_oasis_calibration_fast.py).
