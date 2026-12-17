@@ -23,6 +23,8 @@ FIELD_PREFLIGHT = ('ce_field_preflight.cpp', {'coredll.dll': {
     'OutputDebugStringW', 'MessageBoxW',
 }})
 FIELD_PREFLIGHT_IMPORTS = FIELD_PREFLIGHT[1]['coredll.dll'] | {
+    'CryptAcquireContextW', 'CryptCreateHash', 'CryptHashData', 'CryptGetHashParam',
+    'CryptDestroyHash', 'CryptReleaseContext', 'GetFileSize',
     'CloseHandle', 'CreateFileW', 'CreateWindowExW', 'DefWindowProcW', 'DeleteCriticalSection',
     'DestroyWindow', 'DispatchMessageW', 'FindClose',
     'FindClosePartition', 'FindCloseStore', 'FindNextPartition', 'FindNextStore',
@@ -133,6 +135,9 @@ def build(args):
         raise ValueError('Use a new directory below build/')
     output.mkdir(parents=True, exist_ok=False)
 
+    if args.field_preflight:
+        from build_stock30 import members, header
+        (output / 'stock30.h').write_text(header(*members()), encoding='ascii')
     results = {}
     for probe, (filename, _) in targets.items():
         source = ROOT / 'src/ce/experiments' / filename
@@ -142,7 +147,7 @@ def build(args):
         subprocess.run([compiler, '/nologo', '/c', '/O2', '/MT', '/GS-', '/GR-', '/QRarch4T',
                         '/QRinterwork-return', '/D_WIN32_WCE=0x600', '/DUNDER_CE=600',
                         '/DARMV4I', '/D_ARM_', '/DARM', '/DTHUMBSUPPORT', '/DUNICODE', '/D_UNICODE',
-                        f'/I{sdk_include}', f'/I{common_include}', f'/I{ce / "include"}',
+                        f'/I{sdk_include}', f'/I{common_include}', f'/I{output}', f'/I{ce / "include"}',
                         f'/Fo{obj}', source], check=True, cwd=output)
         libs = [sdk_lib / 'coredll.lib', corelibc]
         if probe == 'ddraw' or provider:

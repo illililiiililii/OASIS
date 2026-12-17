@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <storemgr.h>
 #include <windbase.h>
+#include <wincrypt.h>
 
 #if !defined(_WIN32_WCE) || _WIN32_WCE != 0x600
 #error Build with a Windows Embedded CE 6.0 SDK.
@@ -108,17 +109,85 @@ static bool partition_inventory(Volume *volumes, unsigned count)
     return complete && matched;
 }
 
+struct Member { const wchar_t *path; DWORD bytes; BYTE sha[32]; };
+#include "stock30.h"
+
+/* No key container is created. Missing provider or unsupported SHA-256
+   leaves the screen blocked. Retain all readers through the second inventory. */
+static bool exact_size(HANDLE h, DWORD expected)
+{
+    DWORD high = 0;
+    return GetFileSize(h, &high) == expected && !high;
+}
+
+static bool hash_member(HCRYPTPROV provider, HANDLE h, const Member &m)
+{
+    static BYTE buffer[32768];
+    HCRYPTHASH hash = 0;
+    if (!CryptCreateHash(provider, CALG_SHA_256, 0, 0, &hash)) return false;
+    bool ok = true;
+    for (DWORD left = m.bytes; left;) {
+        DWORD n = left > sizeof(buffer) ? sizeof(buffer) : left, got = 0;
+        if (!ReadFile(h, buffer, n, &got, 0) || got != n ||
+            !CryptHashData(hash, buffer, got, 0)) { ok = false; break; }
+        left -= n;
+    }
+    BYTE digest[32];
+    DWORD size = sizeof(digest);
+    ok = ok && CryptGetHashParam(hash, HP_HASHVAL, digest, &size, 0) && size == sizeof(digest);
+    for (unsigned j = 0; ok && j < sizeof(digest); ++j) ok = digest[j] == m.sha[j];
+    return CryptDestroyHash(hash) && ok;
+}
+
+static bool stock_model();
+static bool inspect_paths();
+static bool first_install_software();
+
+static bool stock_snapshot(const Volume *initial)
+{
+    const unsigned count = sizeof(stock) / sizeof(stock[0]);
+    HANDLE files[count] = {0};
+    HCRYPTPROV provider = 0;
+    if (count != 119 || !CryptAcquireContextW(&provider, NULL, NULL, PROV_RSA_AES,
+                                               CRYPT_VERIFYCONTEXT | CRYPT_SILENT)) return false;
+    unsigned opened = 0;
+    bool ok = true;
+    for (unsigned i = 0; ok && i < count; ++i) {
+        HANDLE h = CreateFileW(stock[i].path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
+        if (!h || h == INVALID_HANDLE_VALUE) { ok = false; break; }
+        files[opened++] = h;
+        ok = exact_size(h, stock[i].bytes);
+    }
+    for (unsigned i = 0; ok && i < count; ++i)
+        ok = hash_member(provider, files[i], stock[i]);
+    for (unsigned i = 0; ok && i < count; ++i)
+        ok = exact_size(files[i], stock[i].bytes);
+    if (ok) {
+        Volume check[3] = {};
+        for (unsigned i = 0; i < 3; ++i) {
+            check[i] = initial[i];
+            check[i].compatible = check[i].enumerated = false;
+            observe_volume(check[i]);
+            if (!check[i].queried || check[i].total.QuadPart != initial[i].total.QuadPart ||
+                check[i].free.QuadPart != initial[i].free.QuadPart) ok = false;
+        }
+        ok = ok && check[0].free.QuadPart >= MIN_DISKA && partition_inventory(check, 3)
+             && stock_model() && inspect_paths() && first_install_software();
+    }
+    while (opened) if (!CloseHandle(files[--opened])) ok = false;
+    return CryptReleaseContext(provider, 0) && ok;
+}
+
 static bool stock_model()
 {
     const char expected[] = "GD13MY.KOR.SOP.00.061\r\n";
     HANDLE file = CreateFileW(L"\\DiskA\\Model.bin", GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     if (file == INVALID_HANDLE_VALUE)
         return false;
-    char model[sizeof(expected) - 1];
+    char model[sizeof(expected)];
     DWORD count = 0;
     const bool read = ReadFile(file, model, sizeof(model), &count, 0) != 0;
-    CloseHandle(file);
-    if (!read || count != sizeof(model))
+    if (!CloseHandle(file) || !read || count != sizeof(expected) - 1)
         return false;
     for (unsigned i = 0; i < count; ++i)
         if (model[i] != expected[i])
@@ -139,8 +208,7 @@ static bool read_arm_pe(const wchar_t *path)
                  SetFilePointer(file, dos[15], 0, FILE_BEGIN) == dos[15] &&
                  ReadFile(file, pe, sizeof(pe), &read, 0) && read == sizeof(pe) && pe[0] == 0x4550 &&
                  ((pe[1] & 0xffffU) == 0x1c0 || (pe[1] & 0xffffU) == 0x1c2);
-    CloseHandle(file);
-    return valid;
+    return CloseHandle(file) && valid;
 }
 
 /* 0 absent, 1 present, 2 ambiguous/access failure. Never treat a failed query as
@@ -177,7 +245,7 @@ static bool inspect_paths()
         {L"\\DiskA\\i30auto.opt", true}, {L"\\DiskA\\i30boot.opt", true},
         {L"\\DiskA\\i30-aa-safe.opt", true}, {L"\\DiskA3\\i30-aa-usb-audio.opt", false},
         {L"\\DiskA3\\i30-aa-diagnostics.opt", false}, {L"\\DiskA3\\i30-aa-diagnostics.log", false},
-        {L"\\DiskA\\Application\\NAVI\\i30usb.dll", false},
+        {L"\\DiskA\\Application\\NAVI\\i30usb.dll", true},
         {L"\\DiskA\\Application\\NAVI\\i30-aare-ca.der", false},
         {L"\\DiskA\\Application\\NAVI\\i30-aare-peer-sha256.txt", false},
         {L"\\DiskA\\Application\\NAVI\\i30-emu-utc.bin", true},
@@ -207,7 +275,7 @@ static bool first_install_software()
     char value[2];
     DWORD count = 0;
     bool software = ReadFile(file, value, sizeof(value), &count, 0) && count == 1 && value[0] == 'S';
-    CloseHandle(file);
+    if (!CloseHandle(file)) software = false;
     log_status(path, software ? L"SOFTWARE" : L"NONDEFAULT/MALFORMED");
     return software;
 }
@@ -356,7 +424,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
                ? L"LOADED/API PRESENT (presentation UNKNOWN)" : L"UNKNOWN");
     inspect_revision();
     log_status(L"physical recovery and TLS enrolment", L"UNKNOWN");
-    const bool local = volumes_ok && model && cores_ok && clean && software_default && os && clock;
+    const bool contents = volumes_ok && model && cores_ok && clean && software_default && stock_snapshot(volumes);
+    log_status(L"119 stock SHA-256 and repeated inventory", contents ? L"MATCH" : L"BLOCKED/UNKNOWN");
+    const bool local = contents && os && clock;
     log_status(L"local preflight", local ? L"PASS. Physical installation HOLD" : L"FAIL/UNKNOWN. Physical installation HOLD");
 
     wchar_t result[420];

@@ -76,7 +76,7 @@ extern "C" int probe(unsigned test) {
 """
 if __name__=='__main__':
     cpp=(Path(__file__).resolve().parents[1]/'src/ce/experiments/ce_field_preflight.cpp').read_text()
-    src=STUB+cpp[cpp.index('struct Volume'):cpp.index('static bool stock_model')]+END
+    src=STUB+cpp[cpp.index('struct Volume'):cpp.index('struct Member')]+END
     cpu,pc=compile_probe(src,flags=('-fshort-wchar','-fno-exceptions','-fno-rtti'),language='c++')
     for case in range(16):
         cpu.reg_write(UC_ARM_REG_SP,0x2fff0)
