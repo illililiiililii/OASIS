@@ -12,7 +12,7 @@
 #define I30_PROJECTION_AUDIO_CHANNEL 4U
 #define I30_PROJECTION_MIC_CHANNEL 5U
 #ifdef I30_GUIDANCE_TRIAL
-#if !defined(I30_VIRTUAL_LCD_BENCH) || !defined(I30_CE_WAVE_NATIVE)
+#if defined(I30_DEVICE_BUILD) || !defined(I30_VIRTUAL_LCD_BENCH) || !defined(I30_CE_WAVE_NATIVE)
 #error Guidance trial requires isolated virtual LCD and PCM playback
 #endif
 #define I30_PROJECTION_GUIDANCE_CHANNEL 6U

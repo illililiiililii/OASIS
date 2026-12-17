@@ -1,4 +1,4 @@
-/* Isolated packet/credit model. This is not connected to the CE transport. */
+/* Bounded packet and credit handling for the isolated CE guidance trial. */
 #ifndef I30_GUIDANCE_CHANNELS_H
 #define I30_GUIDANCE_CHANNELS_H
 #include "ce_guidance_trial.h"
