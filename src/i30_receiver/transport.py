@@ -112,21 +112,28 @@ class AoaTransport:
     def connect(self, device: Device):
         if device.port != self.port:
             raise TransportError("Selected USB device changed")
-        if device.accessory:
-            return self.backend.open_accessory(device)
         if device.mass_storage:
             raise TransportError("Selected device is a USB mass-storage device")
+        if device.accessory:
+            try:
+                return self.backend.open_accessory(device)
+            except (Disconnected, InterfaceNotReady) as error:
+                return self._wait_for_accessory(last_error=error)
         fingerprint = (device.vendor, device.product)
         if self.original_identity is not None and fingerprint != self.original_identity:
             raise TransportError("A different USB device appeared on the selected port")
         self.original_identity = fingerprint
         protocol = request_aoa(self.backend, device, self.identity)
         self.platform.log("aoa", port=self.port, protocol=protocol)
+        return self._wait_for_accessory()
+
+    def _wait_for_accessory(self, last_error=None):
         deadline = self.platform.clock() + self.reenumerate_seconds
-        last_error = None
         while not self.platform.stop_requested() and self.platform.clock() < deadline:
             accessory = self.detect()
             if accessory and accessory.accessory:
+                if accessory.mass_storage:
+                    raise TransportError("Selected device is a USB mass-storage device")
                 try:
                     link = self.backend.open_accessory(accessory)
                 except (Disconnected, InterfaceNotReady) as exc:
@@ -136,5 +143,5 @@ class AoaTransport:
                     return link
             self.platform.pause(0.1)
         if last_error is not None:
-            raise Timeout("Accessory reenumerated, but its data interface did not become ready") from last_error
+            raise Timeout("Accessory data interface did not become ready") from last_error
         raise Timeout("Accessory did not reenumerate on the selected port")
