@@ -1,0 +1,1011 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.15045949997147545,
+      "cpu_s": 0.140625,
+      "native_clock": true
+    },
+    {
+      "event": "touchcalibrate-call",
+      "wall_s": 8.207144499989226,
+      "ticks": 3675044,
+      "physical": "0x80d60628"
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 8.578028399962932,
+      "ticks": 3746513,
+      "x": 400,
+      "y": 240,
+      "touch_samples": 0
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 8.578028399962932,
+      "ticks": 3746513,
+      "target": [
+        400,
+        240
+      ],
+      "touch_samples": 0,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.581762499990873,
+      "ticks": 3746849,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 1
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.590827799984254,
+      "ticks": 3747627,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 2
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.593165799975395,
+      "ticks": 3748421,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 3
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.59640609996859,
+      "ticks": 3749184,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 4
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.602473099948838,
+      "ticks": 3749968,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 5
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.609247599961236,
+      "ticks": 3750761,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 6
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.610892799973954,
+      "ticks": 3751579,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 7
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.614898899977561,
+      "ticks": 3752333,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 8
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.616897899948526,
+      "ticks": 3753150,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 9
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.618551199964713,
+      "ticks": 3753927,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 10
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.622685199952684,
+      "ticks": 3754691,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 11
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.624957499967422,
+      "ticks": 3755500,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 12
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.629628099966794,
+      "ticks": 3756263,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 13
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.634682599978987,
+      "ticks": 3757071,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 14
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.637663399975281,
+      "ticks": 3757834,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 15
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.640755500004161,
+      "ticks": 3758643,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 16
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.646080299979076,
+      "ticks": 3759413,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 17
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.652200999960769,
+      "ticks": 3760197,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 18
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.656180499994662,
+      "ticks": 3760983,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 19
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.658014099986758,
+      "ticks": 3761800,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 20
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.661257300002035,
+      "ticks": 3762555,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 21
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.666448499949183,
+      "ticks": 3763372,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 22
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.66920730000129,
+      "ticks": 3764148,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 23
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.671102899999823,
+      "ticks": 3764939,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 24
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.679200399958063,
+      "ticks": 3765765,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 25
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.68375719996402,
+      "ticks": 3766490,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 26
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.686193599947728,
+      "ticks": 3767299,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 27
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.689745699986815,
+      "ticks": 3768061,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 28
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.693685199948959,
+      "ticks": 3768890,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 29
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.697583999950439,
+      "ticks": 3769632,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 30
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.699185799981933,
+      "ticks": 3770439,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 31
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.702005899976939,
+      "ticks": 3771204,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 32
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.707245600002352,
+      "ticks": 3771997,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 33
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.709731499955524,
+      "ticks": 3772807,
+      "raw": "0xc11090f0",
+      "status": 3,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 34
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 8.713121599983424,
+      "ticks": 3773598,
+      "raw": "0xc01090f0",
+      "status": 1,
+      "x": 400,
+      "y": 240,
+      "physical": "0x80caa36c",
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 8.747757899982389,
+      "ticks": 3783741,
+      "target": null,
+      "touch_samples": 35,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 8.847346899972763,
+      "ticks": 3805502,
+      "x": 160,
+      "y": 96,
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 8.847346899972763,
+      "ticks": 3805502,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 35,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "synthetic-contact-loss-start",
+      "wall_s": 8.848035699978936,
+      "ticks": 3805773,
+      "touch_samples": 36
+    },
+    {
+      "event": "calibration-trace-count",
+      "wall_s": 21.265728799975477,
+      "ticks": 6501576,
+      "ignored": 8
+    },
+    {
+      "event": "calibration-driver-count",
+      "wall_s": 21.265731599996798,
+      "ticks": 6501576,
+      "seen": 35,
+      "ignored": 0,
+      "dropped": 0
+    },
+    {
+      "event": "synthetic-contact-loss-count",
+      "wall_s": 21.26573439995991,
+      "ticks": 6501576,
+      "dropped": 35
+    },
+    {
+      "event": "cached-scanout-stats",
+      "wall_s": 21.265735899971332,
+      "ticks": 6501576,
+      "hits": 395,
+      "misses": 8,
+      "changes": 7,
+      "fallbacks": 0,
+      "size_counts": {
+        "1534400": 403
+      }
+    },
+    {
+      "event": "guest-idle-without-consent",
+      "wall_s": 21.26573990000179,
+      "ticks": 6501576,
+      "nav_input": false,
+      "calibration_queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ],
+      "touch_samples": 70,
+      "touch_pending": false,
+      "visible_unfiltered": [
+        160,
+        96
+      ]
+    },
+    {
+      "event": "synthetic-fault-retry-queued",
+      "wall_s": 21.26577569998335,
+      "ticks": 6501576,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 70
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.267611199989915,
+      "ticks": 6501625,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 71
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.269583499990404,
+      "ticks": 6502282,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 72
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.27183129999321,
+      "ticks": 6503068,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 73
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.27392119995784,
+      "ticks": 6503853,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 74
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.275657999969553,
+      "ticks": 6504639,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 75
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.277654799981974,
+      "ticks": 6505431,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 76
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.279435899981763,
+      "ticks": 6506209,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 77
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.281038199958857,
+      "ticks": 6506995,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 78
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.282808599993587,
+      "ticks": 6507787,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 79
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.284559399995487,
+      "ticks": 6508572,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 80
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.286367399967276,
+      "ticks": 6509357,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 81
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.289941199996974,
+      "ticks": 6510143,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 82
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.29187809996074,
+      "ticks": 6510928,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 83
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.293640799995046,
+      "ticks": 6511713,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 84
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.295401299954392,
+      "ticks": 6512506,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 85
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.297246699978132,
+      "ticks": 6513299,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 86
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.298857699963264,
+      "ticks": 6514077,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 87
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.301338299992494,
+      "ticks": 6514862,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 88
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.3039671999868,
+      "ticks": 6515647,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 89
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.30586859997129,
+      "ticks": 6516433,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 90
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.30818699998781,
+      "ticks": 6517218,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 91
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.31001119996654,
+      "ticks": 6518018,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 92
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.311900399974547,
+      "ticks": 6518796,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 93
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.31354000000283,
+      "ticks": 6519582,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 94
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.31515949999448,
+      "ticks": 6520374,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 95
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.316742599999998,
+      "ticks": 6521152,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 96
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.3186718999641,
+      "ticks": 6521937,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 97
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.320479499991052,
+      "ticks": 6522729,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 98
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.322260899993125,
+      "ticks": 6523515,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 99
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.324142800003756,
+      "ticks": 6524300,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 100
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.326039899955504,
+      "ticks": 6525086,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 101
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.32787359994836,
+      "ticks": 6525878,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 102
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.32959719997598,
+      "ticks": 6526656,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 103
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.33134539995808,
+      "ticks": 6527449,
+      "raw": "0xc100a060",
+      "status": 3,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 104
+    },
+    {
+      "event": "touch-driver-reply",
+      "wall_s": 21.334570899954997,
+      "ticks": 6528241,
+      "raw": "0xc000a060",
+      "status": 1,
+      "x": 160,
+      "y": 96,
+      "physical": "0x80caa36c",
+      "touch_samples": 105
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 21.37177480000537,
+      "ticks": 6543919,
+      "target": null,
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-trace-count",
+      "wall_s": 151.3330483000027,
+      "ticks": 65008379,
+      "ignored": 8
+    },
+    {
+      "event": "calibration-driver-count",
+      "wall_s": 151.33305649994873,
+      "ticks": 65008379,
+      "seen": 70,
+      "ignored": 0,
+      "dropped": 0
+    },
+    {
+      "event": "synthetic-contact-loss-count",
+      "wall_s": 151.33306089998223,
+      "ticks": 65008379,
+      "dropped": 35
+    },
+    {
+      "event": "cached-scanout-stats",
+      "wall_s": 151.3330633000005,
+      "ticks": 65008379,
+      "hits": 4255,
+      "misses": 9,
+      "changes": 8,
+      "fallbacks": 0,
+      "size_counts": {
+        "1534400": 4264
+      }
+    }
+  ],
+  "wall_s": 151.35374089999823,
+  "cpu_s": 146.1875,
+  "rss_bytes": 451325952,
+  "peak_rss_bytes": 460877824,
+  "process_page_faults": 164997,
+  "host_available_before_bytes": 2246537216,
+  "host_available_min_bytes": 1571213312,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 1808039936,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "cached_scanout_experiment": true,
+    "calibration_observe": true,
+    "calibration_call_trace": true,
+    "calibration_driver_trace": true,
+    "calibration_drop_second_test": true,
+    "calibration_retry_fault_test": true,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}
