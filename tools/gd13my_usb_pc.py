@@ -425,7 +425,8 @@ class PhonePort:
             return True
         except TransportError as error:
             code = _backend_code(error)
-            self.diag('poll_error', stage=stage, error=str(error),
+            detail = '\n'.join((str(error), *getattr(error, '__notes__', ())))
+            self.diag('poll_error', stage=stage, error=detail,
                       backend_error_code=code, native_error=_native_code(error),
                       native_operation=_operation_name(error))
             hint = ''

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC AOA 제어 핸들은 첫 구성 조회 전부터 추적한다. 저장장치 판정 후 반환 실패와 별도 ARM 진단 도구의 구성 조회·반환 동시 실패를 합성 대조했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 PC 수신기에서 AOA 제어 전송과 핸들 반환이 함께 실패하면 전송 오류 유형과 원인을 유지하고 반환 오류도 기록한다. 사용자가 중지하더라도 핸들 반환 실패는 오류로 보고한다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 PC 수신기는 AOA 제어 요청 사이에 중지를 확인하고, 중지가 감지되면 남은 문자열·`START` 요청 없이 제어 핸들을 반환한다. 세 중지 시점과 관련 PC 시험 100건을 통과했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
