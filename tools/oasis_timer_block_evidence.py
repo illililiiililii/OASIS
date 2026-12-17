@@ -18,11 +18,21 @@ def extract(path):
     code, offset = read(0x8400c348, 0x28)
     if code[:4] != bytes.fromhex('f0432de9') or code[0x14:0x18] != bytes.fromhex('287093e5'):
         raise ValueError('unexpected timer block')
-    instructions = [{'address': hex(i.address), 'bytes': i.bytes.hex(),
-                     'mnemonic': i.mnemonic, 'operands': i.op_str}
-                    for i in Cs(CS_ARCH_ARM, CS_MODE_ARM).disasm(code, 0x8400c348)]
-    return {'rom_sha256': ROM_SHA256, 'rom_file_offset': hex(offset), 'instructions': instructions,
-            'scope': 'static ROM bytes; runtime code and calling context need separate observation'}
+    wrapper, wrapper_offset = read(0x84022eb0, 0x20)
+    caller, caller_offset = read(0x8401ff30, 0x1c)
+    if wrapper[0x14:0x18] != bytes.fromhex('13ff2fe1') or caller[0x10:0x14] != bytes.fromhex('da0b00eb'):
+        raise ValueError('unexpected indirect wrapper or static caller')
+    def disassemble(data, address):
+        return [{'address': hex(i.address), 'bytes': i.bytes.hex(),
+                 'mnemonic': i.mnemonic, 'operands': i.op_str}
+                for i in Cs(CS_ARCH_ARM, CS_MODE_ARM).disasm(data, address)]
+    return {'rom_sha256': ROM_SHA256, 'rom_file_offset': hex(offset),
+            'instructions': disassemble(code, 0x8400c348),
+            'indirect_wrapper_file_offset': hex(wrapper_offset),
+            'indirect_wrapper': disassemble(wrapper, 0x84022eb0),
+            'possible_static_caller_file_offset': hex(caller_offset),
+            'possible_static_caller': disassemble(caller, 0x8401ff30),
+            'scope': 'static ROM bytes; possible caller and runtime code require independent observation'}
 
 
 def main():

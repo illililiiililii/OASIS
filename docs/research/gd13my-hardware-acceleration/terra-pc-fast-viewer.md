@@ -93,14 +93,20 @@ USB 없는 별도 probe에서만 `--calibration-drop-second-test`로 `(160,96)` 
 
 ## 합성 재입력 후 타이머 읽기 위치 표본
 
-별도 USB 없는 고의 유실+재입력 회차에서 기존 native GPTIMER1 읽기 값을 그대로 반환하는 [연구 DLL 소스](../../../tools/oasis_timer_pc_sampler.c)를 사용했다. 재입력 등록 후 offset `0x28`, 4바이트 읽기 32,768회마다 C에서 `uc_reg_read(PC)`를 한 번 호출했다. [원본](terra-fast-viewer/cal-fault-timer-pc-1.probe.json)에서 해당 읽기는 49,990,557회, 표본 1,525개, 읽기 오류 0, 저장 한도 4,096개 미도달이었고 표본 PC는 모두 `0x8400c348`이었다. **고정 간격 표본은 주기적 alias가 가능하므로 모든 읽기가 같은 위치라고 증명하지 않는다.** 전 구간 IRQ 상태와 읽기 호출자도 이번에는 기록하지 않았다.
+별도 USB 없는 고의 유실+재입력 회차에서 기존 native GPTIMER1 읽기 값을 그대로 반환하는 [v1 연구 DLL 소스](../../../tools/oasis_timer_pc_sampler_v1.c)를 사용했다. 재입력 등록 후 offset `0x28`, 4바이트 읽기 32,768회마다 C에서 `uc_reg_read(PC)`를 한 번 호출했다. [원본](terra-fast-viewer/cal-fault-timer-pc-1.probe.json)에서 해당 읽기는 49,990,557회, 표본 1,525개, 읽기 오류 0, 저장 한도 4,096개 미도달이었고 표본 PC는 모두 `0x8400c348`이었다. **고정 간격 표본은 주기적 alias가 가능하므로 모든 읽기가 같은 위치라고 증명하지 않는다.** 전 구간 IRQ 상태와 읽기 호출자도 이번에는 기록하지 않았다.
 
 Unicorn 격리 MMIO 대조에서는 instruction count가 없는 실행에서 `uc_reg_read(PC)`가 실제 load 명령이 아닌 번역 블록 시작을 반환할 수 있었고, instruction count가 있으면 load 위치를 반환했다. 따라서 표본 `0x8400c348`은 읽기 명령 자체라고 표기하지 않는다. 핀된 순정 ROM의 [정적 블록](terra-fast-viewer/cal-timer-rom-block.json)은 `0x8400c348`에서 시작하며 첫 조건 분기 전에 `0x8400c35c: ldr r7, [r3,#0x28]`을 포함한다. 이는 관련 OAL 코드 후보를 좁히지만 실행 중 코드가 정적 ROM과 같다는 별도 런타임 검증, 반복 호출의 상위 원인과 UI 스레드 상태를 대체하지 않는다. 정적 추출은 [핀 확인 도구](../../../tools/oasis_timer_block_evidence.py)로 재현한다.
 
-연구 DLL과 Python sampler는 이 합성 fault probe에서만 선택하고 일반 실행에 적용하지 않는다. DLL SHA-256 `bb2e3087454eace59e0cd25f4ddb33de412e59034ce584faa87f274ac40ffb27`; [sampler](../../../tools/oasis_timer_pc_sampler.py)와 [격리 시험](../../../tests/test_oasis_timer_pc_sampler.py)은 동일 timer 반환값, PC 보고 특성, 비활성/빈번 표본 및 0 stride 거부를 대조했다. 초기 격리 실험에서 null CPU로 직접 timer 함수를 호출할 때 sampler가 잘못 역참조하는 결함을 발견해 guest 실행 **전에** 수정하고 해당 native timer 회귀를 다시 통과시켰다. 계측 DLL 및 `uc_reg_read`의 overhead는 독립적으로 정량화하지 못했으며 watchdog으로 끝나는 두 회차의 총 시간을 성능 차이로 쓰지 않는다. 전체 guest 보고와 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-fault-timer-pc-1.{json,serial.log}`에 보존했고, 시험 후 통합 홈을 복원했다. 실제 차량이나 자연 발생 정체의 원인으로 일반화하지 않는다.
+연구 DLL과 Python sampler는 이 합성 fault probe에서만 선택하고 일반 실행에 적용하지 않는다. 실제 v1 시험 DLL SHA-256 `bb2e3087454eace59e0cd25f4ddb33de412e59034ce584faa87f274ac40ffb27`; [v1 sampler](../../../tools/oasis_timer_pc_sampler_v1.py)와 [격리 시험](../../../tests/test_oasis_timer_pc_sampler.py)은 동일 timer 반환값, PC 보고 특성, 비활성/빈번 표본 및 0 stride 거부를 대조했다. 재빌드된 DLL의 해시는 빌드 경로 등에 따라 달라질 수 있다. 초기 격리 실험에서 null CPU로 직접 timer 함수를 호출할 때 sampler가 잘못 역참조하는 결함을 발견해 guest 실행 **전에** 수정하고 해당 native timer 회귀를 다시 통과시켰다. 계측 DLL 및 `uc_reg_read`의 overhead는 독립적으로 정량화하지 못했으며 watchdog으로 끝나는 두 회차의 총 시간을 성능 차이로 쓰지 않는다. 전체 guest 보고와 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-fault-timer-pc-1.{json,serial.log}`에 보존했고, 시험 후 통합 홈을 복원했다. 실제 차량이나 자연 발생 정체의 원인으로 일반화하지 않는다.
 
 ```powershell
 & 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-timer-pc-sampler.dll tools/oasis_timer_pc_sampler.c
 $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_pc_sampler test_oasis_timer_block_evidence test_gd13my_native_timer
 ```
+
+## 타이머 재호출의 LR 및 IRQ 마스크
+
+별도의 동일 합성 유실+재입력 단독 회차에서 [v2 sampler](../../../tools/oasis_timer_pc_sampler.c)는 선택한 timer 읽기 48,877,288회 중 32,768회마다 PC·LR·CPSR을 읽었다. [원본](terra-fast-viewer/cal-fault-timer-lr-1.probe.json)의 1,491개 표본은 모두 PC `0x8400c348`, LR `0x84022ec8`, CPSR `0x600001d3`였고 레지스터 읽기 오류 0이었다. 이 CPSR의 mode는 SVC이고 IRQ 및 FIQ 마스크가 설정돼 있지만, 각 표본이 특정 짧은 임계 구간이라는 가능성을 배제하지 못한다. 정기 표본 alias와 계측 overhead는 미확정이다.
+
+핀된 [정적 ROM 코드](terra-fast-viewer/cal-timer-wrapper-rom.json)는 `0x84022eb0`에서 저장한 포인터의 `+0x3c` 함수를 `0x84022ec4: bx r3`으로 간접 호출하고 복귀점이 `0x84022ec8`임을 보여 준다. 이는 표본 LR과 일치한다. `0x8401ff40`에는 그 wrapper의 직접 `bl` 명령이 있지만 그 명령이 이번 동적 호출자라는 증거는 아직 없다. 다음에는 가상 주소 번역과 읽기 실패를 안전하게 처리하는 제한된 stack/호출점 관측으로 상위 호출과 IRQ 마스크 지속 구간을 분리한다. 해당 정체가 고의 입력 유실에서만 재현된 사실과 실제 차량 미검증은 그대로다. 이번 DLL SHA-256은 `ca74d96fc41c2e14fae8a3854d3471a31fa6d54fc9c4f44dd4f97f73f6a35ece`이며 source와 실제 빌드 DLL은 연구 worktree에만 둔다. 기존 통합 홈은 시험 뒤 복원한다.

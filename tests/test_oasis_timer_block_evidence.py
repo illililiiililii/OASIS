@@ -22,6 +22,10 @@ class TimerBlockEvidence(unittest.TestCase):
         instruction = next(row for row in data['instructions'] if row['address'] == '0x8400c35c')
         self.assertEqual(instruction['bytes'], '287093e5')
         self.assertEqual(instruction['operands'], 'r7, [r3, #0x28]')
+        wrapper = next(row for row in data['indirect_wrapper'] if row['address'] == '0x84022ec4')
+        self.assertEqual((wrapper['mnemonic'], wrapper['operands']), ('bx', 'r3'))
+        caller = next(row for row in data['possible_static_caller'] if row['address'] == '0x8401ff40')
+        self.assertEqual((caller['mnemonic'], caller['operands']), ('bl', '#0x84022eb0'))
 
 
 if __name__ == '__main__':
