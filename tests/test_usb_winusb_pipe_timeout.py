@@ -74,6 +74,18 @@ class WinUsbPipeTimeoutTests(unittest.TestCase):
         self.assertEqual((pipe.PipeType, pipe.PipeId, pipe.MaximumPacketSize, pipe.Interval),
                          (2, 0x81, 512, 7))
 
+    def test_initialize_failure_preserves_native_error_across_file_cleanup(self):
+        self.kernel.CreateFileW.return_value = 123
+        self.kernel.CloseHandle.return_value = False
+        self.winusb.WinUsb_Initialize.return_value = False
+        with (patch.object(WinUsbBulkHandle, '_api', self.handle._api),
+              patch('ctypes.get_last_error', side_effect=(6, 5), create=True),
+              self.assertRaises(InterfaceNotReady) as failure):
+            WinUsbBulkHandle('test', 1, 0x81, 0x01)
+        self.assertEqual((failure.exception.operation, failure.exception.native_error), ('WinUsb_Initialize', 6))
+        self.assertEqual(self.kernel.CloseHandle.call_args.args[0].value, 123)
+        self.winusb.WinUsb_Free.assert_not_called()
+
     def test_open_requires_both_expected_endpoints_to_be_bulk_pipes(self):
         for input_type, output_type in ((2, 2), (3, 2), (2, 1)):
             with self.subTest(input_type=input_type, output_type=output_type):

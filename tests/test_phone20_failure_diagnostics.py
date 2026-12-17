@@ -5,12 +5,50 @@ import json
 from contextlib import redirect_stdout
 from unittest.mock import Mock, patch
 
-from i30_receiver.transport import Device, Timeout, TransportError
-from phone20 import Direct
+from i30_receiver.transport import Device, InterfaceNotReady, Timeout, TransportError
+from phone20 import Direct, acquire
 from oasis29_phone import observe, p, run_cycles, trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
+    def test_acquisition_timeout_keeps_last_failed_interface_operation(self):
+        port = 'private-port'
+        accessory = Device(port, *p.Accessory, 62, False)
+        for rows, operation, number in (
+            (([], []), 'AOA enumeration', None),
+            (([accessory], [accessory]), 'WinUsb_Initialize', 6),
+            (([accessory], []), 'CreateFileW', 32),
+        ):
+            with self.subTest(operation=operation):
+                backend = Mock()
+                backend.devices.side_effect = rows
+                backend.open_accessory.side_effect = (
+                    InterfaceNotReady('private path', native_error=32, operation='CreateFileW'),
+                    InterfaceNotReady('private path', native_error=6, operation='WinUsb_Initialize'),
+                )
+                with (patch('phone20.monotonic', side_effect=(0, 0, 1, 12)), patch('phone20.sleep'),
+                      self.assertRaises(Timeout) as failure):
+                    acquire(backend, port, initial=False)
+                self.assertEqual(backend.open_accessory.call_count, sum(bool(row) for row in rows))
+                self.assertEqual((failure.exception.operation, failure.exception.native_error), (operation, number))
+                self.assertEqual(str(failure.exception), 'AOA enumeration timeout')
+
+    def test_failed_acquire_reports_native_operation_without_opening_a_trial(self):
+        backend, guest = Mock(), Mock()
+        failure = Timeout('private path', native_error=6, operation='WinUsb_Initialize')
+        output = io.StringIO()
+        with (patch('oasis29_phone.Cycling', return_value=guest),
+              patch.object(p, 'acquire', side_effect=failure),
+              redirect_stdout(output), self.assertRaises(SystemExit) as result):
+            run_cycles(backend, [], resume=True, observe_failed_out=True)
+        self.assertEqual(result.exception.code, 1)
+        self.assertTrue(result.exception.__suppress_context__)
+        self.assertEqual(json.loads(output.getvalue()),
+                         {'event': 'host_acquire_failed', 'session': 1,
+                          'operation': 'WinUsb_Initialize', 'native_error': 6})
+        guest.trial.assert_not_called()
+        backend.devices.assert_not_called()
+
     def test_failed_out_observation_keeps_failed_exit_and_never_reopens(self):
         for enabled, operation, number, observation_error in (
             (True, 'bulk write', 121, None),

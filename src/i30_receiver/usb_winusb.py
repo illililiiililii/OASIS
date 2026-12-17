@@ -122,7 +122,8 @@ def interface_paths(guid_text=SAMSUNG_AOA_INTERFACE_GUID):
     invalid = ctypes.c_void_p(-1).value
     if not handle or handle == invalid:
         error = ctypes.get_last_error()
-        raise InterfaceNotReady(f'WinUSB interface enumeration failed [native={error}]')
+        raise InterfaceNotReady(f'WinUSB interface enumeration failed [native={error}]',
+                                native_error=error, operation='SetupDiGetClassDevsW')
     paths = []
     try:
         index = 0
@@ -134,8 +135,8 @@ def interface_paths(guid_text=SAMSUNG_AOA_INTERFACE_GUID):
                 error = ctypes.get_last_error()
                 if error == ERROR_NO_MORE_ITEMS:
                     break
-                raise InterfaceNotReady(
-                    f'WinUSB interface enumeration stopped [native={error}]')
+                raise InterfaceNotReady(f'WinUSB interface enumeration stopped [native={error}]',
+                                        native_error=error, operation='SetupDiEnumDeviceInterfaces')
             required = ctypes.c_uint32(0)
             setup.SetupDiGetDeviceInterfaceDetailW(handle, ctypes.byref(data), None, 0,
                                                    ctypes.byref(required), None)
@@ -147,8 +148,8 @@ def interface_paths(guid_text=SAMSUNG_AOA_INTERFACE_GUID):
                                                               required.value,
                                                               ctypes.byref(required), None):
                     error = ctypes.get_last_error()
-                    raise InterfaceNotReady(
-                        f'WinUSB interface path lookup failed [native={error}]')
+                    raise InterfaceNotReady(f'WinUSB interface path lookup failed [native={error}]',
+                                            native_error=error, operation='SetupDiGetDeviceInterfaceDetailW')
                 paths.append(ctypes.wstring_at(
                     ctypes.addressof(detail.contents) + _InterfaceDetail.DevicePath.offset))
             index += 1
@@ -207,7 +208,8 @@ def open_aoa_bulk_handle(*, vendor, product, address, interface_number,
     try:
         guids = set(_registered_winusb_guids(hardware_id)) | {SAMSUNG_AOA_INTERFACE_GUID}
     except OSError as exc:
-        raise InterfaceNotReady(f'Cannot read the WinUSB binding for {hardware_id}: {exc}') from exc
+        raise InterfaceNotReady(f'Cannot read the WinUSB binding for {hardware_id}: {exc}',
+                                native_error=getattr(exc, 'winerror', None), operation='WinUSB binding lookup') from exc
     paths = {}
     for guid in sorted(guids):
         for path in interface_paths(guid):
@@ -216,9 +218,9 @@ def open_aoa_bulk_handle(*, vendor, product, address, interface_number,
                 # Allow different GUID aliases of the same live device interface.
                 paths.setdefault(tuple(parts[1:3]), path)
     if not paths:
-        raise InterfaceNotReady(f'No live WinUSB AOA path for {hardware_id}')
+        raise InterfaceNotReady(f'No live WinUSB AOA path for {hardware_id}', operation='WinUSB path selection')
     if len(paths) > 1:
-        raise InterfaceNotReady(f'Multiple live WinUSB AOA paths for {hardware_id}')
+        raise InterfaceNotReady(f'Multiple live WinUSB AOA paths for {hardware_id}', operation='WinUSB path selection')
     return WinUsbBulkHandle(next(iter(paths.values())), address, input_endpoint, output_endpoint)
 
 
@@ -297,14 +299,16 @@ class WinUsbBulkHandle:
         invalid = ctypes.c_void_p(-1).value
         if not handle or handle == invalid:
             error = ctypes.get_last_error()
-            raise InterfaceNotReady(f'AOA WinUSB interface open failed [native={error}]')
+            raise InterfaceNotReady(f'AOA WinUSB interface open failed [native={error}]',
+                                    native_error=error, operation='CreateFileW')
         self._file_handle = ctypes.c_void_p(handle)
         self._closed = False
         interface = ctypes.c_void_p()
         if not winusb.WinUsb_Initialize(self._file_handle, ctypes.byref(interface)):
             error = ctypes.get_last_error()
             self.close()
-            raise InterfaceNotReady(f'AOA WinUSB initialization failed [native={error}]')
+            raise InterfaceNotReady(f'AOA WinUSB initialization failed [native={error}]',
+                                    native_error=error, operation='WinUsb_Initialize')
         self._interface_handle = interface
         try:
             bulk_endpoints = set()
@@ -314,12 +318,14 @@ class WinUsbBulkHandle:
                     error = ctypes.get_last_error()
                     if error in (ERROR_NO_MORE_ITEMS, ERROR_INVALID_PARAMETER):
                         break
-                    raise InterfaceNotReady(f'WinUSB pipe query failed [native={error}]')
+                    raise InterfaceNotReady(f'WinUSB pipe query failed [native={error}]',
+                                            native_error=error, operation='WinUsb_QueryPipe')
                 if pipe.PipeType == USBD_PIPE_TYPE_BULK and pipe.PipeId:
                     bulk_endpoints.add(pipe.PipeId)
             expected = {self.input_endpoint, self.output_endpoint}
             if not expected.issubset(bulk_endpoints):
-                raise InterfaceNotReady('AOA WinUSB interface has unexpected bulk endpoints')
+                raise InterfaceNotReady('AOA WinUSB interface has unexpected bulk endpoints',
+                                        operation='WinUSB bulk pipe validation')
             self._set_timeout(self.input_endpoint, DEFAULT_TIMEOUT_MS)
             self._set_timeout(self.output_endpoint, DEFAULT_TIMEOUT_MS)
         except Exception:

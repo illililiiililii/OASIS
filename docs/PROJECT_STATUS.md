@@ -1,6 +1,8 @@
 # 현재 프로젝트 상태
 
 Terra·Sol 통합 후보는 Sol `b63ff28`까지 반영한 PC 전체 시험 559개 중 실패 0, skip 69다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+격리 실폰 벤치가 AOA 인터페이스를 얻기 전에 종료될 때 마지막 WinUSB 실패 호출과 native 오류 번호를 기록한다. 가짜 API로 검증했으며 실제 USB 연결은 미시험이다. [USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 PC 격리 벤치의 OUT 오류에서 실패한 WinUSB 호출을 기록한다. 파이프 설정과 bulk OUT에 같은 오류 121을 주입해 구분했으며 실폰에서는 새 계측을 사용하지 않았다. [오류 분류](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 PC WinUSB에서 엔드포인트 주소와 파이프 유형이 모두 일치해야 전송하도록 보강했다. 실폰의 오류 121에 어떤 영향이 있는지는 미확인이다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
