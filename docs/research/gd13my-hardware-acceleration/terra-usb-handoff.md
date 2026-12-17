@@ -22,6 +22,8 @@ PC 격리 실폰 어댑터의 bulk OUT 실패 결과에는 요청 길이, 설정
 
 `tools/oasis29_phone.py --observe-failed-out`는 bulk OUT 오류 121로 실패한 회차에서도 핸들을 해제한 뒤 최대 45초간 같은 포트의 USB 모드와 주소 변화 여부를 읽는다. 실패한 회차의 관찰은 `post_close_after_out_timeout`으로 표시한다. 열거에 실패하면 예외 형식만 기록한다. 정상 모드가 관찰돼도 시험은 실패 코드 1로 끝나며 새 연결이나 초기화를 시도하지 않는다. 선택 옵션을 끈 경우와 다른 오류에서는 추가 열거하지 않는다. 가짜 USB 대조와 관련 시험 20건이 통과했다. 실폰에는 실행하지 않았다.
 
+실폰 벤치는 `WinUsb_Free` 또는 `CloseHandle`이 실패를 보고하거나 링크 반환에서 전송·OS 예외가 나면 그 회차에 `host_close_failed`를 표시하고 실패 코드 1로 끝낸다. 기존 세션 결과와 121 등 전송 오류는 유지하며, 반환 예외는 형식만 기록한다. `--observe-failed-out`의 121 발생 후 읽기 전용 열거는 허용하지만, 정상 모드를 관측해도 다음 연결을 시작하지 않는다. 정상 회차에서는 선택한 포트의 정상 모드를 확인해야 다음 열거로 진행한다. 다른 포트의 정상 모드는 이 조건을 충족하지 않는다. 합성 대조에서 두 native 반환 호출 각각의 실패, 121과 반환 예외의 동시 발생, 다른 포트가 연결된 정상 복구를 확인했다. 관련 PC 125건 중 124건 통과, 로컬 zipapp 1건 건너뜀. 실폰·WinCE·USB는 사용하지 않았다.
+
 ## PC WinUSB 파이프 유형 확인
 
 `WinUsb_QueryPipe`에서 반환한 구조의 최대 패킷 크기와 간격 필드를 Windows ABI에 맞췄다. PC WinUSB 핸들은 libusb 구성에서 고른 두 주소가 모두 열린 Windows 인터페이스에서 bulk 파이프로 보고된 경우에만 사용한다. 주소가 같지만 인터럽트나 등시성 파이프로 보고되면 timeout 설정·전송 전에 인터페이스와 파일 핸들을 각각 해제한다. 가짜 WinUSB에서 구조체 배치, 정상 bulk 쌍, 입력·출력의 유형 불일치를 재현했고 PC 관련 55건이 통과했다. 실제 오류 121 세션이 이 경계에서 잘못 선택됐다는 증거는 없다. [Windows 구조체 정의](https://learn.microsoft.com/en-us/windows/win32/api/winusbio/ns-winusbio-winusb_pipe_information)

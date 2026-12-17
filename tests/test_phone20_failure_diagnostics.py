@@ -11,6 +11,77 @@ from oasis29_phone import observe, p, run_cycles, trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
+    @staticmethod
+    def _successful_cycle():
+        guest = Mock(timeline=[(0, 'present'), (1, 'hide'), (2, 'restore'), (3, 'present')], trace=[])
+        guest.trial.return_value = {'authenticated': True, 'retired': True, 'error': None,
+                                    'worker_created': True, 'worker_exited': True, 'usb_failure': None}
+        link = Mock(transport='winusb-direct', configuration=1, interface_number=0,
+                    input_endpoint=129, output_endpoint=1)
+        link.device.address = 62
+        link.device.close_status = {'winusb_free': True, 'file_close': True}
+        return guest, link
+
+    def test_failed_native_release_stops_successful_trial_before_next_acquire(self):
+        for operation in ('winusb_free', 'file_close'):
+            with self.subTest(operation=operation):
+                guest, link = self._successful_cycle()
+                link.device.close_status[operation] = False
+                backend, output = Mock(), io.StringIO()
+                with (patch('oasis29_phone.Cycling', return_value=guest),
+                      patch.object(p, 'acquire', return_value=link) as acquire,
+                      patch('oasis29_phone.observe', return_value=True) as observe_mode,
+                      redirect_stdout(output), self.assertRaises(SystemExit) as exit_result):
+                    run_cycles(backend, [], resume=True, observe_failed_out=True)
+                self.assertEqual(exit_result.exception.code, 1)
+                acquire.assert_called_once_with(backend, '1-1', False)
+                link.close.assert_called_once_with()
+                observe_mode.assert_not_called()
+                row = json.loads(output.getvalue())
+                self.assertFalse(row['host_close'][operation])
+                self.assertTrue(row['host_close_failed'])
+                self.assertIsNone(row['error'])
+
+    def test_close_exception_after_out_timeout_preserves_evidence_without_reopening(self):
+        guest, link = self._successful_cycle()
+        guest.trial.return_value.update(authenticated=False, error=('out', 'Timeout', 121),
+                                        usb_failure={'operation': 'bulk write'})
+        link.device.close_status = None
+        link.close.side_effect = OSError('private close detail')
+        backend, output = Mock(), io.StringIO()
+        with (patch('oasis29_phone.Cycling', return_value=guest),
+              patch.object(p, 'acquire', return_value=link) as acquire,
+              patch('oasis29_phone.observe', return_value=True) as observe_mode,
+              redirect_stdout(output), self.assertRaises(SystemExit) as exit_result):
+            run_cycles(backend, [], resume=True, observe_failed_out=True)
+        self.assertEqual(exit_result.exception.code, 1)
+        acquire.assert_called_once_with(backend, '1-1', False)
+        link.close.assert_called_once_with()
+        observe_mode.assert_called_once_with(backend, '1-1', 62, after_out_timeout=True)
+        row = json.loads(output.getvalue())
+        self.assertEqual(row['error'], ['out', 'Timeout', 121])
+        self.assertTrue(row['host_close_failed'])
+        self.assertEqual(row['host_close_error_type'], 'OSError')
+        self.assertNotIn('private close detail', output.getvalue())
+
+    def test_successful_release_requires_normal_mode_on_the_selected_port_to_continue(self):
+        guest, link = self._successful_cycle()
+        backend, output = Mock(), io.StringIO()
+        backend.devices.side_effect = [
+            [Device('1-2', *p.Samsung, 85, False), Device('1-1', *p.Accessory, 62, False)],
+            [Device('1-2', *p.Samsung, 85, False), Device('1-1', *p.Samsung, 86, False)],
+        ]
+        with (patch('oasis29_phone.Cycling', return_value=guest),
+              patch.object(p, 'acquire', side_effect=[link, Timeout('second acquisition')]) as acquire,
+              patch('oasis29_phone.sleep'), redirect_stdout(output), self.assertRaises(SystemExit)):
+            run_cycles(backend, [], resume=True, observe_failed_out=False)
+        self.assertEqual(backend.devices.call_count, 2)
+        self.assertEqual([entry.args for entry in acquire.call_args_list],
+                         [(backend, '1-1', False), (backend, '1-1', True)])
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertNotIn('host_close_failed', rows[0])
+        self.assertEqual([mode for _, mode in rows[1]['post_close']], ['aoa', 'normal'])
+
     def test_acquisition_timeout_keeps_last_failed_interface_operation(self):
         port = 'private-port'
         accessory = Device(port, *p.Accessory, 62, False)
