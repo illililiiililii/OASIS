@@ -6,9 +6,13 @@
 #define CANCEL ((CE_HANDLE)1)
 #define GATE ((CE_HANDLE)2)
 #define FAILURE ((CE_HANDLE)3)
+#define READY ((CE_HANDLE)4)
 
 static unsigned gate_refs, failure_refs, gate_set, failure_set, last_error;
 static unsigned failure_signals, callback_windows, invalid;
+static unsigned ready_refs, ready_set, ready_signals;
+enum ReadyWindow { NO_RACE, READY_MISSING, READY_SET_FAILS, STOP_DURING_READY_SET };
+static enum ReadyWindow ready_window;
 
 static int event_name(const CE_WCHAR *a, const CE_WCHAR *b)
 {
@@ -33,6 +37,13 @@ CE_HANDLE CreateEventW(void *security, int manual, int initial, const CE_WCHAR *
         ++failure_refs;
         return FAILURE;
     }
+    if (event_name(name, I30_AA_READY)) {
+        if (ready_window == READY_MISSING)
+            return 0;
+        last_error = ready_refs ? WIN_ALREADY_EXISTS : 0;
+        ++ready_refs;
+        return READY;
+    }
     ++invalid;
     return 0;
 }
@@ -51,12 +62,26 @@ int CloseHandle(CE_HANDLE event)
             failure_set = 0;
         return 1;
     }
+    if (event == READY && ready_refs) {
+        if (!--ready_refs)
+            ready_set = 0;
+        return 1;
+    }
     ++invalid;
     return 0;
 }
 
 int EventModify(CE_HANDLE event, uint32_t action)
 {
+    if (event == READY && ready_refs && action == 3) {
+        ++ready_signals;
+        if (ready_window == STOP_DURING_READY_SET)
+            gate_set = 1;
+        if (ready_window == READY_SET_FAILS)
+            return 0;
+        ready_set = 1;
+        return 1;
+    }
     if (event != FAILURE || !failure_refs || action != 3) {
         ++invalid;
         return 0;
@@ -79,6 +104,8 @@ uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t ms)
         signal_status(I30_AA_FAILURE);
         if (failure_refs)
             CloseHandle(FAILURE);
+        if (ready_refs)
+            CloseHandle(READY);
         CloseHandle(GATE);
         return WIN_WAIT_TIMEOUT;
     }
@@ -107,7 +134,36 @@ static int verify(unsigned retiring_status_exists)
     return CloseHandle(failure) && CloseHandle(gate) && !invalid && !gate_refs && !failure_refs;
 }
 
+static int verify_ready(enum ReadyWindow window)
+{
+    gate_refs = 1;
+    ready_refs = window != READY_MISSING;
+    ready_window = window;
+    gate_set = ready_set = ready_signals = 0;
+    failure_refs = failure_set = failure_signals = callback_windows = invalid = 0;
+
+    /* The caller checked Gate before invoking SetEvent. Model cancellation
+     * inside that invocation and confirm a late Ready can still be signaled. */
+    if (!signal_status_while_running(I30_AA_READY, GATE) ||
+        ready_refs != (window != READY_MISSING) || ready_signals != (window != READY_MISSING) ||
+        ready_set != (window == STOP_DURING_READY_SET) || gate_set != (window == STOP_DURING_READY_SET))
+        return 0;
+
+    if (window == STOP_DURING_READY_SET) {
+        if (projection_gate(CANCEL) != GATE || callback_windows != 1 || gate_set || ready_refs || ready_set)
+            return 0;
+        ready_window = NO_RACE;
+        CE_HANDLE ready = new_event(I30_AA_READY);
+        if (ready != READY || ready_set || !CloseHandle(ready))
+            return 0;
+    } else if (ready_refs && !CloseHandle(READY)) {
+        return 0;
+    }
+    return CloseHandle(GATE) && !invalid && !gate_refs && !ready_refs;
+}
+
 int exercise(void)
 {
-    return !verify(0) || !verify(1);
+    return !verify(0) || !verify(1) || !verify_ready(READY_MISSING) ||
+           !verify_ready(READY_SET_FAILS) || !verify_ready(STOP_DURING_READY_SET);
 }

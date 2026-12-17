@@ -142,12 +142,17 @@ static void wait_for_projection(const CE_HANDLE *events, I30UsbStatus report, vo
         I30_USB_VERSION_FAILED, I30_USB_RECONNECT
     };
     enum I30UsbProjectionStatus status = I30_USB_WAITING;
+    CE_HANDLE cancel = events[PROJECTION_CANCEL];
     report(context, status);
     for (;;) {
         unsigned result = WaitForMultipleObjects(PROJECTION_SIGNAL_COUNT, events, 0, 0xffffffffU);
-        if (result == PROJECTION_CANCEL)
+        if (result == PROJECTION_CANCEL || !listener_active(cancel))
             return;
-        if (result >= PROJECTION_SIGNAL_COUNT || !EventModify(events[result], 2U)) { /* EVENT_RESET */
+        const int reset = result < PROJECTION_SIGNAL_COUNT && EventModify(events[result], 2U); /* EVENT_RESET */
+        /* A stop may arrive after the wait completes or during the reset. */
+        if (!listener_active(cancel))
+            return;
+        if (!reset) {
             report(context, I30_USB_UNAVAILABLE);
             return;
         }
