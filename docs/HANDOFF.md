@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC 복구 모형은 독립 기준 해시와 마지막 확정 기록 해시를 먼저 검증하고 미확정 꼬리를 거부한다. 관련 단위 시험 15건 통과. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).
+
 선택형 WinCE 종료 경로에서 동시 `GOODBYE`의 성공 응답 뒤 사용자 종료 리스너를 정리한다. ARM 격리 4조건과 관련 시험 21건 통과. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
 
 Sol의 격리 실폰 시험은 세션별 PC 인터페이스·엔드포인트와 종료 후 AOA 주소 변화 유무를 구분해 기록한다. USB 주소 원문과 인터페이스 경로는 출력하지 않는다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
