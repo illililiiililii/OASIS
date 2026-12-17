@@ -79,10 +79,13 @@ void oasis_bt_poll(void)
     volatile uint8_t *m = bt_singleton;
     unsigned state = playback(m), peer = m ? m[0xbb4] : 0xff;
     int switched = b->last != m || b->peer != peer;
-    if (switched || state != b->playback || b->changed || now - b->last_poll > 1000) {
+    int discard_caption = !state || switched || m[0x2a49] != 1;
+    if (switched || state != b->playback || b->changed || now - b->last_poll > 1000 ||
+        (discard_caption && b->caption[0])) {
         if (!++b->epoch) ++b->epoch;
     }
-    if (!state || switched || m[0x2a49] != 1) b->caption[0] = 0;
+    if (discard_caption) b->caption[0] = 0;
+    int caption_present = b->caption[0] != 0;
     b->changed = 0;
     b->last = m;
     b->peer = peer;
@@ -110,7 +113,8 @@ void oasis_bt_poll(void)
         (uintptr_t)FindWindowW(I30_HOME_PANEL_CLASS,0) != owner ||
         !front || (uintptr_t)GetForegroundWindow() != front || FindWindowW(I30_HOME_PROJECTION_CLASS,0) ||
         !i30_stock_display_safe() || GetTickCount()-tick > 750 ||
-        bt_singleton != m || m[0xbb4] != peer || playback(m) != state || b->changed)
+        bt_singleton != m || m[0xbb4] != peer || playback(m) != state || b->changed ||
+        (caption_present && m[0x2a49] != 1))
         return;
     unsigned action = cmd == HOME_AV_PREVIOUS ? 5 : cmd == HOME_AV_NEXT ? 4 :
         cmd == HOME_AV_PLAY_PAUSE ? (state == HOME_AV_PLAYING ? 2 : 1) : 0;

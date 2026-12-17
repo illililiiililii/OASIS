@@ -50,6 +50,7 @@ class BluetoothArm(unittest.TestCase):
         self.buttons = []
         self.front = home.PANEL
         self.camera = False
+        self.invalidate_track_at_foreground = False
         c.hook_add(UC_HOOK_CODE,self.step)
         self.poll()
 
@@ -82,9 +83,14 @@ class BluetoothArm(unittest.TestCase):
                 val = 51 if 'StockCamera' in label else 50
         elif name=='WaitForSingleObject':
             val = 258 if x==51 and not self.camera else 0
+        elif name=='GetForegroundWindow':
+            if self.invalidate_track_at_foreground:
+                c.mem_write(M+0x2a49, b'\0')
+                self.invalidate_track_at_foreground = False
+            val = self.front
         elif name:
             val = dict(CreateFileMappingW=1,MapViewOfFile=SHARED,CloseHandle=1,
-                       GetForegroundWindow=self.front,GetTickCount=self.a.tick,GetLastError=183)[name]
+                       GetTickCount=self.a.tick,GetLastError=183)[name]
         elif pc==0x539d0:
             self.buttons.append((y,w,home.word(c,sp)))
         elif pc==0x5a210:
@@ -202,6 +208,33 @@ class BluetoothArm(unittest.TestCase):
             self.assertEqual(home.word(self.a.cpu,home.STACK+4),0x502)
             self.c.mem_write(off,original)
             self.poll()
+
+    def test_track_invalidation_cancels_queued_toggle_without_blocking_fresh_input(self):
+        self.metadata(1, '기존 곡')
+        self.poll()
+        self.command(4)
+
+        self.c.mem_write(M+0x2a49, b'\0')
+        self.poll()
+        self.assertFalse(self.keys)
+        self.assertEqual(home.word(self.a.cpu, home.STACK+28) & 0xffff, 0)
+
+        self.c.mem_write(M+0x2a49, b'\1')
+        self.metadata(1, '새 곡')
+        self.poll()
+        self.command(4)
+        self.poll()
+        self.assertEqual(self.keys, [(6, 1), (6, 0)])
+
+    def test_track_is_rechecked_after_publishing_the_bluetooth_snapshot(self):
+        self.metadata(1, '기존 곡')
+        self.poll()
+        self.command(4)
+        self.invalidate_track_at_foreground = True
+
+        self.poll()
+        self.assertFalse(self.invalidate_track_at_foreground)
+        self.assertFalse(self.keys)
 
     def test_expired_snapshot_and_metadata_boundaries(self):
         self.metadata(1,'a'*62+'🚗')
