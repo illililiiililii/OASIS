@@ -1,0 +1,35 @@
+{
+  "scope": "Synthetic Unicorn RAM and LCD buffers, not guest FPS",
+  "layout_cases": 6,
+  "pixels_each": [
+    16,
+    8
+  ],
+  "unchanged_reads_per_trial": 100,
+  "changed_reads_per_trial": 8,
+  "runs": [
+    {
+      "baseline_unchanged_s": 0.08783649996621534,
+      "baseline_changed_s": 0.0530686000129208,
+      "cached_unchanged_s": 0.010459000011906028,
+      "cached_changed_s": 0.04423769999993965
+    },
+    {
+      "baseline_unchanged_s": 0.017305399989709258,
+      "baseline_changed_s": 0.04928610002389178,
+      "cached_unchanged_s": 0.009682900039479136,
+      "cached_changed_s": 0.04403970000566915
+    },
+    {
+      "baseline_unchanged_s": 0.020904699980746955,
+      "baseline_changed_s": 0.05036409996682778,
+      "cached_unchanged_s": 0.013296699966304004,
+      "cached_changed_s": 0.04980669997166842
+    }
+  ],
+  "hits": 422,
+  "misses": 209,
+  "changes": 53,
+  "unchanged_median_baseline_s": 0.020904699980746955,
+  "unchanged_median_cached_s": 0.010459000011906028
+}

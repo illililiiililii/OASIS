@@ -845,6 +845,16 @@ class WindowedRun(KernelRun):
                     import logging
                     logging.getLogger(__name__).warning('Live LCD preview denied. PNG may be stale.')
 
+def configure_fast_scanout(run, enabled):
+    if not enabled:
+        return None
+    existing = getattr(run.display, '_snapshot_reader', None)
+    if existing is not None:
+        return existing
+    from oasis_perf_snapshot import install_snapshot_reader
+    return install_snapshot_reader(run)
+
+
 def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, public_rom, display_mode,
          software_gl_app, assist_navi_start, assist_touch_calibration, app_volume, usb_port, libusb, panel,
          state_path=None, usb_on_test=False, projection=None, auto_calibrate=False,
@@ -852,7 +862,7 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
          live_png=False, sample_performance=False, guest_audio_settings=None, host_filetime=False,
          host_gl_backend=None, guest_rtc=False, virtual_gps=False, virtual_bluetooth=False, vid1_host_backend=None,
          virtual_camera=False, gps_pulses_per_km=4000, virtual_radio=False, virtual_dmb=False, dmb_transport=b'',
-         gps_protocol='nmea', dmb_connected=True, stock_phone_event_guard=False):
+         gps_protocol='nmea', dmb_connected=True, stock_phone_event_guard=False, fast_scanout=False):
     phone_port = None
     try:
         if boot_clock_units is not None:
@@ -914,6 +924,7 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
                                   virtual_radio=virtual_radio, virtual_dmb=virtual_dmb,
                                   dmb_transport=dmb_transport, gps_protocol=gps_protocol,
                                   dmb_connected=dmb_connected)
+                snapshot_reader = configure_fast_scanout(run, fast_scanout)
                 rejected_phone_events = None
                 if stock_phone_event_guard:
                     from gd13my_guest_phone_guard import install_phone_event_guard
@@ -975,6 +986,10 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
                                    'commands': {hex(word): count for word, count in run.touch.commands.items()}}
                 report['wall_seconds_from_guest_init'] = run.boot_timings
                 report['lcd_capture'] = run.lcd_stats
+                if snapshot_reader is not None:
+                    report['snapshot_cache'] = {'hits': snapshot_reader.hits, 'misses': snapshot_reader.misses,
+                                                'changes': snapshot_reader.changes,
+                                                'fallbacks': snapshot_reader.fallbacks}
                 report['live_png_denied'] = run.live_png_denied
                 report['lcd_blits'] = run.lcd_blits
                 report['ready_clock_ticks'] = run.ready_ticks
@@ -1111,6 +1126,8 @@ def main():
                         help='Optional software renderer for the extracted stock GDdNavi.exe')
     parser.add_argument('--show-map-preview', action='store_true',
                         help='Open a separate map-only debugging window')
+    parser.add_argument('--fast-scanout', action='store_true',
+                        help='Use the optional Windows bounded framebuffer snapshot cache')
     parser.add_argument('--seconds', type=int, default=900)
     args = parser.parse_args()
     if args.seconds <= 0:
@@ -1342,7 +1359,8 @@ def main():
                     'virtual_radio': args.virtual_radio, 'virtual_dmb': args.virtual_dmb,
                     'dmb_transport': dmb_transport, 'gps_protocol': active_gps_protocol,
                     'dmb_connected': dmb_input.get() if args.virtual_dmb else False,
-                    'stock_phone_event_guard': args.guard_stock_phone_null_event},
+                    'stock_phone_event_guard': args.guard_stock_phone_null_event,
+                    'fast_scanout': args.fast_scanout},
             daemon=True,
         )
         ignition_on.configure(state='disabled')

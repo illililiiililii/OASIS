@@ -54,3 +54,33 @@ class FastCalibration(unittest.TestCase):
     def test_uncaptured_state_falls_back(self):
         display = LcdDisplay()
         self.assertEqual(calibration_contact(display, set(module.CALIBRATION_POINTS)), None)
+
+    def test_production_uses_composed_rows_and_falls_back_if_capture_missing(self):
+        display = self.make_display(16, True)
+        visited = set(module.CALIBRATION_POINTS)
+        scanout = display._last_scanout
+        reference = sha256(b''.join(module.RGB565[display.scanout_pixel(scanout, x, y)]
+            for y in range(18, 82) for x in range(570, 798))).hexdigest()
+        with patch.object(module, 'CALIBRATION_CONFIRM', reference):
+            with patch.object(display, 'scanout_pixel', wraps=display.scanout_pixel) as pixel:
+                self.assertEqual(display.calibration_contact(visited), (400, 230))
+                self.assertEqual(pixel.call_count, 3)
+            display._last_capture = None
+            with patch.object(display, 'scanout_pixel', wraps=display.scanout_pixel) as pixel:
+                self.assertEqual(display.calibration_contact(visited), (400, 230))
+                self.assertEqual(pixel.call_count, 3 + 64 * 228)
+
+    def test_reference_restores_capture_even_when_detection_raises(self):
+        from oasis_calibration_reference import install_legacy_calibration
+        class Display:
+            _last_capture = object()
+            def calibration_contact(self, visited):
+                self.assert_uncached = self._last_capture is None
+                raise RuntimeError('test')
+        display = Display()
+        saved = display._last_capture
+        install_legacy_calibration(Display)
+        with self.assertRaises(RuntimeError):
+            display.calibration_contact(set())
+        self.assertTrue(display.assert_uncached)
+        self.assertIs(display._last_capture, saved)

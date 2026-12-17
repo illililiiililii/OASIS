@@ -404,9 +404,21 @@ class LcdDisplay(ResetBank):
             return None
         if len(visited) == len(CALIBRATION_POINTS):
             digest = sha256()
-            for y in range(18, 82):
-                for x in range(570, 798):
-                    digest.update(RGB565[pixel(x, y)])
+            capture = self._last_capture
+            pixels = width * height * 3
+            if (capture and capture[0].get('width') == width and capture[0].get('height') == height and
+                    isinstance(capture[1], (bytes, bytearray)) and len(capture[1]) >= pixels):
+                # capture_rgb already composed exactly this scanout in RGB.
+                # Hash whole rows in C rather than re-converting each pixel.
+                rgb = memoryview(capture[1])[-pixels:]
+                for y in range(18, 82):
+                    start = (y * width + 570) * 3
+                    digest.update(rgb[start:start + 228 * 3])
+            else:
+                # Preserve detection for externally supplied or partial scanouts.
+                for y in range(18, 82):
+                    for x in range(570, 798):
+                        digest.update(RGB565[pixel(x, y)])
             return (400, 230) if digest.hexdigest() == CALIBRATION_CONFIRM else None
         for x, y in CALIBRATION_POINTS:
             if (x, y) in visited:

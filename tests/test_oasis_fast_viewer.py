@@ -1,11 +1,25 @@
 """Verify the opt-in wrapper without starting a guest or desktop window."""
 import unittest
 from unittest.mock import Mock, patch
+from types import SimpleNamespace
 
 import oasis_fast_viewer as fast
+import view_gd13my as viewer
 
 
 class TestFastViewer(unittest.TestCase):
+    def test_viewer_flag_installs_once_and_default_remains_unmodified(self):
+        run = SimpleNamespace(display=SimpleNamespace())
+        reader = object()
+        with patch('oasis_perf_snapshot.install_snapshot_reader', return_value=reader) as install:
+            self.assertIsNone(viewer.configure_fast_scanout(run, False))
+            install.assert_not_called()
+            self.assertIs(viewer.configure_fast_scanout(run, True), reader)
+            install.assert_called_once_with(run)
+            run.display._snapshot_reader = reader
+            self.assertIs(viewer.configure_fast_scanout(run, True), reader)
+            install.assert_called_once()
+
     def test_opt_in_is_scoped_and_initializes_original_first(self):
         class Window:
             def __init__(self, value):

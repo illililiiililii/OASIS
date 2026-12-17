@@ -283,3 +283,13 @@ IRQ 경계에서 기존 `pending()`의 전체 원본 소스 호출 순서와 마
 기존 native block clock을 호출하는 별도 [연구 DLL](../../../tools/oasis_fat_block_histogram.c)은 대상 FSD read의 핀된 extent 진입 뒤부터 반환 직전까지 4바이트 정렬된 `0xc02c1000..0xc02d5000` 가상 PC별 Unicorn block callback 횟수를 고정 크기 배열에 집계한다. 다른 주소·정렬은 별도 계수한다. 이는 기본 블록 hook 횟수이며 실제 실행 명령어 수·CPU 시간·모든 프로세스의 물리 코드 동일성을 직접 증명하지 않는다. entry의 block hook은 코드 hook보다 앞서 누락될 수 있고 exit를 포함한 block hook은 종료 코드 hook보다 앞선다. 게스트 명령, 인터럽트와 메모리는 변경하지 않는다. 범위 진입·반환은 코드 opcode와 owner·객체·대상 FSD read 범위를 확인하고 중첩 또는 두 번째 대상이 발견되면 관측을 중단한다.
 
 [합성 Unicorn 대조](../../../tests/test_oasis_fat_block_histogram.py)에서 계측 on/off의 레지스터·clock unit·서비스 순서가 일치했고, 지정 범위 밖의 PC 및 대상 외·중복 진입도 시험했다. [3회씩의 합성 루프](terra-fast-viewer/fat-hist-overhead-1.json)는 기존 DLL/연구 DLL off/on 중앙값 각각 5.38/6.49/6.08ms였다. 각 100만 명령 루프에서 레지스터와 서비스 횟수는 같지만, 실행 중인 다른 호스트 부하와 작은 시간 구간의 편차가 있으며 실제 부팅 계측 비용은 별도 측정해야 한다. 이 준비 단계에서는 guest 결과가 없으며 일반 에뮬레이터에 적용하지 않았다.
+
+### 순정 동작을 보존하는 PC 성능 후보 구현
+
+[일반 뷰어](../../../tools/view_gd13my.py)에 Windows 전용 `--fast-scanout` 선택지를 추가했다. 기존 검증된 snapshot reader를 해당 viewer의 실행 스레드에서 설치하고 종료 보고서에 hit/miss/change/fallback을 기록한다. 전체 프레임을 읽고 비교하며 동일할 때만 이전 immutable snapshot을 재사용하므로 DMA나 IRQ를 생략하지 않는다. 기본값은 꺼져 있다. 이 경로의 화면·후방 회귀와 3+3 부팅 자료는 이전 독립 연구에 있지만, **현재 소스와 새 CLI 조합의 전용 guest 반복 검증은 아직 하지 않았다**. 해당 검증 전 기본 활성화하거나 현장 개선으로 단정하지 않는다.
+
+[보정 확인 경로](../../../tools/gd13my_display.py)는 동일한 이전 LCD 스냅샷의 이미 합성된 RGB를 행 단위로 해시한다. 스냅샷이 없거나 길이·화면 크기가 일치하지 않으면 기존 RGB565 픽셀별 경로를 사용한다. 연속·패딩·색상 키 합성과 양성·음성 결과, 빠른 경로가 3개 모서리만 검사하는 점, 캡처가 없을 때 14,592개 픽셀을 기존 방식으로 검사하는 점을 [시험](../../../tests/test_oasis_calibration_fast.py)했다. 관련 LCD 시험 14건 통과. [기존 방식과 후보의 합성 대조](terra-fast-viewer/calibration-production-micro-1.json)는 30회 기준 5쌍 wall 중앙값 0.20877초→0.00132초였다. 이는 확인 화면의 해당 함수만이며 전체 부팅 개선이 아니다. 부팅 대조용 `--legacy-calibration`은 선택적 probe에만 존재하고 예외에도 캡처를 복원한다. 실폰 WinCE 단독 자원을 Sol에게 인계했으므로 실제 3+3회 부팅 및 기능 검증은 반환 후 수행한다.
+
+IRQ의 모든 원래 소스 호출과 순서를 유지하는 CPython C 확장도 별도로 만들어 [예외·목록 변형·IRQ 0·마스크·초기화](../../../tests/test_oasis_irq_native.py)를 대조했다. [1차](terra-fast-viewer/irq-native-micro-1.json), 참조 횟수를 줄인 [2차](terra-fast-viewer/irq-native-micro-2.json) 합성 3회씩의 중앙값은 기존 66.64/51.98ms, native 96.56/74.05ms로 오히려 느렸다. 대역마다 호스트 부하가 다르므로 1·2차를 서로 비교하지 않는다. 이 확장은 에뮬레이터에 연결하지 않았으며, 유의미한 개선이 없는 방식으로 결론 내렸다. 3+3 실폰·부팅 성능 수치로 사용하지 않는다.
+
+현재 소스의 6가지 합성 LCD 구성에 대한 [snapshot 재검증](terra-fast-viewer/fast-scanout-synthetic-current-1.json)은 변경·동일 주소 재사용·오류 뒤 재접근·마지막 유효 픽셀·복사된 display의 독립성과 UYVY/색상 키를 검사했다. 변경 없는 800×480 캡처 100회의 3회 중앙값은 원본 20.90ms, 선택 캐시 10.46ms였다. 이는 합성 RAM 캡처만의 결과이고 실제 부팅이나 화면 FPS 향상 수치가 아니다. 새로운 CLI의 기본 off와 기존 wrapper와 중복 설치 방지, 보정·LCD 및 미채택 IRQ 후보를 포함한 관련 단위 시험 18건이 통과했다.
