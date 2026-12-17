@@ -13,7 +13,7 @@ def run():
         raise RuntimeError('probe did not return')
     if cpu.reg_read(UC_ARM_REG_R0):
         raise AssertionError('failed C line %d' % cpu.reg_read(UC_ARM_REG_R0))
-    print('ARM lease: 6 lifecycles, 12 quarantines and generation exhaustion passed')
+    print('ARM lease: 6 lifecycles, 18 quarantines and generation exhaustion passed')
 
 
 if __name__ == '__main__':

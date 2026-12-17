@@ -35,16 +35,16 @@ int probe(void)
             CHECK(!SUBMIT());
         } else {
             CHECK(SUBMIT() && !SUBMIT());
-            CHECK(!lease_event(&l,other,I30_DMA_QUIESCENT));
-            CHECK(!lease_event(&l,slot,I30_DMA_QUIESCENT));
-            CHECK(!lease_event(&l,old,I30_DMA_QUIESCENT));
+            CHECK(!lease_complete(&l,other,&in,&out,8));
+            CHECK(!lease_complete(&l,slot,&in,&out,8));
+            CHECK(!lease_complete(&l,old,&in,&out,8));
             if (i==3) {
                 lease_block(&l,I30_REAR,1);
                 lease_block(&l,I30_DMB,1);
                 lease_block(&l,I30_REAR,0);
             }
             CHECK(!EVENT(START_RELEASE) && !EVENT(SHOW));
-            CHECK(EVENT(DMA_QUIESCENT) && !EVENT(DMA_QUIESCENT));
+            CHECK(lease_complete(&l,k,&in,&out,8) && !lease_complete(&l,k,&in,&out,8));
             if (i==4) {
                 lease_block(&l,I30_DMB,1);
                 lease_block(&l,I30_DMB,0);
@@ -76,13 +76,13 @@ int probe(void)
             CHECK(BIND() && SUBMIT());
             if (i==3) {
                 lease_block(&l,I30_DMB,1);
-                CHECK(EVENT(DMA_QUIESCENT) && EVENT(START_RELEASE));
+                CHECK(lease_complete(&l,k,&in,&out,8) && EVENT(START_RELEASE));
             }
-            if (i==4) CHECK(EVENT(DMA_QUIESCENT) && EVENT(SHOW));
+            if (i==4) CHECK(lease_complete(&l,k,&in,&out,8) && EVENT(SHOW));
             lease_fault(&l);
         }
         CHECK(l.state==I30_QUARANTINE && !RESERVE());
-        CHECK(!EVENT(DMA_QUIESCENT) && !EVENT(SCAN_ENDED) && !EVENT(UNMAPPED));
+        CHECK(!lease_complete(&l,k,&in,&out,8) && !EVENT(SCAN_ENDED) && !EVENT(UNMAPPED));
         l=saved; /* independent test case only */
     }
     for (i=0; i<7; ++i) {
@@ -99,6 +99,23 @@ int probe(void)
         CHECK(!lease_submit(&l,k,&src_now,&dst_now,i==5?2516:2517,i==6?9:8));
         if (i==0) dst[187]^=1;
         CHECK(l.state==I30_QUARANTINE && !SUBMIT() && !EVENT(START_RELEASE));
+        l=saved;
+    }
+    for (i=0; i<6; ++i) {
+        I30Lease saved=l;
+        I30DspPages src_now=in, dst_now=out;
+        CHECK(RESERVE());
+        k=l.key;
+        CHECK(BIND() && SUBMIT());
+        if (i&1) lease_block(&l,I30_REAR,1);
+        if (i==0) dst[187]^=1;
+        if (i==1) dst_now.va+=4096;
+        if (i==2) src_now.va+=4096;
+        if (i==3) src_now.locked=0;
+        if (i==4) dst_now.locked=0;
+        CHECK(!lease_complete(&l,k,&src_now,&dst_now,i==5?9:8));
+        if (i==0) dst[187]^=1;
+        CHECK(l.state==I30_QUARANTINE && !EVENT(SHOW) && !EVENT(START_RELEASE));
         l=saved;
     }
     l.key.generation=UINT32_MAX;

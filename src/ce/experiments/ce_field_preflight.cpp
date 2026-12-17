@@ -10,7 +10,9 @@
 /* Includes the measured installation peak and a separate operating reserve.
    The published install procedure still requires matching hardware and recovery proof. */
 static const DWORD mib = 1024U * 1024U;
-static const DWORD app_reserve = 32U * mib;
+/* A002 and A003 both require 88,000,512 B rounded to 512 B including
+   the marker. Keep at least 32 MiB plus the measured peak growth. */
+static const DWORD app_reserve = 84U * mib;
 static const DWORD settings_reserve = 8U * mib;
 
 struct Volume {
@@ -27,29 +29,47 @@ struct Volume {
 static void observe_volume(Volume &volume)
 {
     volume.queried = GetDiskFreeSpaceExW(volume.path, &volume.available, &volume.total, &volume.free) != 0;
-    if (volume.queried && volume.available.QuadPart < volume.free.QuadPart)
-        volume.free = volume.available;
-    if (volume.queried && (!volume.total.QuadPart || volume.free.QuadPart > volume.total.QuadPart))
+    if (!volume.queried || !volume.total.QuadPart ||
+        volume.available.QuadPart > volume.free.QuadPart ||
+        volume.free.QuadPart > volume.total.QuadPart) {
         volume.queried = false;
+        return;
+    }
+    volume.free = volume.available;
 }
 
-static void partition_inventory(Volume *volumes, unsigned count)
+static bool partition_inventory(Volume *volumes, unsigned count)
 {
+    static const wchar_t *parts[] = {L"Part00", L"Part01", L"Part02"};
+    if (count != 3) return false;
+    bool complete = true;
+    unsigned matched = 0;
     STOREINFO store = {sizeof(store)};
     HANDLE stores = FindFirstStore(&store);
-    if (stores == INVALID_HANDLE_VALUE)
-        return;
-    for (unsigned s = 0; s < 16; ++s) {
+    if (!stores || stores == INVALID_HANDLE_VALUE) return false;
+    for (unsigned s = 0; ; ++s) {
+        if (s >= 16) { complete = false; break; }
         HANDLE handle = OpenStore(store.szDeviceName);
-        if (handle != INVALID_HANDLE_VALUE) {
+        if (!handle || handle == INVALID_HANDLE_VALUE) {
+            complete = false;
+        } else {
             PARTINFO part = {sizeof(part)};
             HANDLE partitions = FindFirstPartition(handle, &part);
-            if (partitions != INVALID_HANDLE_VALUE) {
-                for (unsigned p = 0; p < 32; ++p) {
+            if (!partitions || partitions == INVALID_HANDLE_VALUE) {
+                complete = false;
+            } else {
+                unsigned p = 0;
+                for (;;) {
+                    if (p >= 32) { complete = false; break; }
+                    ++p;
                     for (unsigned i = 0; i < count; ++i) {
                         Volume &v = volumes[i];
                         if (lstrcmpiW(part.szVolumeName, v.name) != 0)
                             continue;
+                        if (lstrcmpiW(store.szDeviceName, L"DSK1:") ||
+                            lstrcmpiW(part.szPartitionName, parts[i]) ||
+                            (matched && matched != s + 1)) complete = false;
+                        matched = s + 1;
                         /* The .061 storage manager reports exfat.dll even for the
                            baseline's FAT32-formatted DiskA and DiskA3. Require the
                            observed partition type and known profile geometry too. */
@@ -67,17 +87,25 @@ static void partition_inventory(Volume *volumes, unsigned count)
                                   compatible ? L"MATCH" : L"UNKNOWN/CHANGED");
                         OutputDebugStringW(message);
                     }
-                    if (!FindNextPartition(partitions, &part))
+                    if (!FindNextPartition(partitions, &part)) {
+                        if (GetLastError() != ERROR_NO_MORE_ITEMS || p != store.dwPartitionCount)
+                            complete = false;
                         break;
+                    }
                 }
-                FindClosePartition(partitions);
+                if (!FindClosePartition(partitions)) complete = false;
             }
-            CloseHandle(handle);
+            if (!CloseHandle(handle)) complete = false;
         }
-        if (!FindNextStore(stores, &store))
+        if (!FindNextStore(stores, &store)) {
+            if (GetLastError() != ERROR_NO_MORE_ITEMS) complete = false;
             break;
+        }
     }
-    FindCloseStore(stores);
+    if (!FindCloseStore(stores)) complete = false;
+    for (unsigned i = 0; i < count; ++i)
+        if (!volumes[i].compatible) complete = false;
+    return complete && matched;
 }
 
 static bool stock_model()
@@ -253,13 +281,15 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
         {L"DiskA", L"\\DiskA\\", app_reserve, 524288}, {L"DiskA2", L"\\DiskA2\\", 0, 7340032},
         {L"DiskA3", L"\\DiskA3\\", settings_reserve, 131072}, {L"Temp", L"\\Temp\\", 0, 0}
     };
-    partition_inventory(volumes, 3);
-    bool volumes_ok = true;
+    const bool complete = partition_inventory(volumes, 3);
+    bool volumes_ok = complete;
+    log_status(L"complete inventory on DSK1", volumes_ok ? L"MATCH" : L"UNKNOWN/CHANGED");
     for (unsigned i = 0; i < sizeof(volumes) / sizeof(volumes[0]); ++i) {
         Volume &v = volumes[i];
         observe_volume(v);
         if (v.reference_sectors) {
-            const bool layout_known = v.queried && v.compatible;
+            const bool layout_known = complete && v.queried && v.compatible &&
+                v.total.QuadPart <= (ULONGLONG)v.reference_sectors * 512;
             const bool space_ok = layout_known && v.free.QuadPart >= v.reserve;
             volumes_ok = volumes_ok && space_ok;
             log_status(v.name, !layout_known ? L"space/layout gate UNKNOWN" :
