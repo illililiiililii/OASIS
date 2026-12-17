@@ -661,12 +661,18 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
     uint16_t minor = 0;
     int success = 0;
     I30Link wire = {link, read_link, write_link, 0, set_read_size};
-    if (!bulk_pair(interface, &input, &output))
+    if (!bulk_pair(interface, &input, &output) || !running(link->stop))
         return 0;
     link->input = link->api->open_pipe(device, input);
     if (link->input) {
+        /* A driver call can complete after the listener was cancelled. Close
+         * the handles already obtained without claiming a new attachment. */
+        if (!running(link->stop))
+            goto close_input;
         link->output = link->api->open_pipe(device, output);
         if (link->output) {
+            if (!running(link->stop))
+                goto close_output;
             /* USBD owns attachment and removal separately from the AAP session result. */
             *accepted = 1;
             success = i30_aa_negotiate_version(&wire, &minor) == I30_WIRE_OK;
@@ -714,20 +720,22 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
                 }
             }
 #endif
+close_output:
 #if I30_AA_DIAGNOSTICS
             OutputDebugStringW(L"I30_AA_DIAG event=usb_accessory_close_output_pipe\r\n");
 #endif
-            int closed = link->api->close_pipe(link->output);
-            if (!closed)
+            if (!link->api->close_pipe(link->output)) {
                 USB_FIELD(link, "usb_pipe_close_failed", USB_TRANSFER_BULK_OUT, link->stage);
-            success = closed && success;
+                success = 0;
+            }
         } else {
             USB_FIELD(link, "usb_pipe_open_failed", USB_TRANSFER_BULK_OUT, link->stage);
         }
-        int closed = link->api->close_pipe(link->input);
-        if (!closed)
+close_input:
+        if (!link->api->close_pipe(link->input)) {
             USB_FIELD(link, "usb_pipe_close_failed", USB_TRANSFER_BULK_IN, link->stage);
-        success = closed && success;
+            success = 0;
+        }
     } else {
         USB_FIELD(link, "usb_pipe_open_failed", USB_TRANSFER_BULK_IN, link->stage);
     }

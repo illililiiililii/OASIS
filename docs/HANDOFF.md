@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+WinCE USB 장치 경로에서 파이프 개방 중 기존 리스너의 취소를 관측하면 Attach를 수락하지 않고 이미 확보한 파이프만 닫는다. ARM 취소·실패 후 재진입 대조와 관련 회귀 23건을 확인했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
+
 WinCE PCM 크레딧과 사용자 종료 기능을 함께 켠 ARM 대조에서 `57e2b9a` 전후 네 종료 조건 모두 보류 버퍼를 반환하고 오디오 크레딧을 보내지 않았다. 활성 스트림의 포커스 상실은 기존대로 크레딧을 반환한다. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
 
 선택형 WinCE 사용자 종료의 WaveIn·WaveOut 반환 요청을 USB 입력 해제 및 `GOODBYE` 송신 앞으로 옮겼다. ARM 대역에서 두 송신 실패 조건을 확인했다. [WinCE 종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
