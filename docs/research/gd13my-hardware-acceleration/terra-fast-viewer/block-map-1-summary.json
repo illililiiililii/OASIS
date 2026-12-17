@@ -1,0 +1,195 @@
+{
+  "scope": "periodic scheduled-service samples; not host CPU time",
+  "stride": 2048,
+  "eligible": 2379253,
+  "attempts": 1161,
+  "errors": 0,
+  "groups": {
+    "navi-step1-start..navi-step1-end": {
+      "start_tick": 7385241,
+      "end_tick": 10249979,
+      "samples": 192,
+      "module_counts": {
+        "k.coredll.dll": 28,
+        "nk.exe": 24,
+        "exfat.dll": 62,
+        "kernel.dll": 41,
+        "<unresolved>": 10,
+        "coredll.dll": 19,
+        "fsdmgr.dll": 1,
+        "gwes.dll": 4,
+        "bus.dll": 2,
+        "devmgr.dll": 1
+      },
+      "top_pcs": [
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02cf540",
+          "count": 8
+        },
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02cd898",
+          "count": 8
+        },
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02d060c",
+          "count": 8
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x8400c650",
+          "count": 5
+        },
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02d03c4",
+          "count": 5
+        },
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02cf1f8",
+          "count": 4
+        },
+        {
+          "module": "coredll.dll",
+          "pc": "0x40061dec",
+          "count": 4
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x840182a0",
+          "count": 4
+        },
+        {
+          "module": "k.coredll.dll",
+          "pc": "0xc006b2cc",
+          "count": 4
+        },
+        {
+          "module": "k.coredll.dll",
+          "pc": "0xc006b39c",
+          "count": 4
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x84018298",
+          "count": 4
+        },
+        {
+          "module": "k.coredll.dll",
+          "pc": "0xc006b3d8",
+          "count": 3
+        },
+        {
+          "module": "kernel.dll",
+          "pc": "0x8404faa4",
+          "count": 3
+        },
+        {
+          "module": "k.coredll.dll",
+          "pc": "0xc006b29c",
+          "count": 3
+        },
+        {
+          "module": "exfat.dll",
+          "pc": "0xc02cda9c",
+          "count": 3
+        }
+      ]
+    },
+    "navi-init-map-start..navi-init-map-section-end": {
+      "start_tick": 10256795,
+      "end_tick": 13227170,
+      "samples": 199,
+      "module_counts": {
+        "kernel.dll": 37,
+        "coredll.dll": 36,
+        "nk.exe": 17,
+        "<unresolved>": 82,
+        "k.coredll.dll": 11,
+        "quart.dll": 1,
+        "exfat.dll": 10,
+        "gwes.dll": 5
+      },
+      "top_pcs": [
+        {
+          "module": "<unresolved>",
+          "pc": "0x186e68",
+          "count": 16
+        },
+        {
+          "module": "<unresolved>",
+          "pc": "0x186e0c",
+          "count": 16
+        },
+        {
+          "module": "<unresolved>",
+          "pc": "0xd1585c58",
+          "count": 12
+        },
+        {
+          "module": "coredll.dll",
+          "pc": "0x40061dec",
+          "count": 11
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x840182a0",
+          "count": 6
+        },
+        {
+          "module": "<unresolved>",
+          "pc": "0x2af458",
+          "count": 4
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x84017b14",
+          "count": 3
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x840182c8",
+          "count": 3
+        },
+        {
+          "module": "<unresolved>",
+          "pc": "0x27c8d0",
+          "count": 3
+        },
+        {
+          "module": "coredll.dll",
+          "pc": "0x4005cd00",
+          "count": 2
+        },
+        {
+          "module": "coredll.dll",
+          "pc": "0x40076a3c",
+          "count": 2
+        },
+        {
+          "module": "nk.exe",
+          "pc": "0x840182cc",
+          "count": 2
+        },
+        {
+          "module": "kernel.dll",
+          "pc": "0x840268dc",
+          "count": 2
+        },
+        {
+          "module": "kernel.dll",
+          "pc": "0x84022e8c",
+          "count": 2
+        },
+        {
+          "module": "k.coredll.dll",
+          "pc": "0xc009fe44",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

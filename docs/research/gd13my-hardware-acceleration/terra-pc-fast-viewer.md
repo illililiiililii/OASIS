@@ -168,3 +168,19 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_calibration_fast test_oasis_calibration_stall
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_calibration_fast_bench.py
 ```
+
+## 정상 보조 부팅의 ARM 서비스 블록 표본
+
+별도 [native block sampler](../../../tools/oasis_block_sampler.c)는 IRQ 또는 장치 서비스 기한에 도달한 블록 2,048개마다 현재 가상 PC를 Python에 전달하고, 그 순간의 short-descriptor MMU 표와 기존 ROM 섹션 목록으로 물리 주소·모듈을 확인한다. prefetch/VFP 감시 경계는 제외하며 변환 실패·모듈 미확인은 그대로 기록한다. 일반 서비스 콜백과 guest 명령은 변경하지 않는다. 동일 코드의 합성 Unicorn 대조는 sampler on/off의 서비스 순서·레지스터·clock 단위가 일치한다. 이것은 **실행된 모든 블록의 균등 표본도 host CPU 시간 표본도 아니다**. 고정 주기 alias, 서비스 간 실행량 차이, 주소 공간·메모리 비용 및 계측 오버헤드를 고려해야 한다.
+
+USB 없이 R4 시작 보조·RTC·software GL·정상 자동 보정을 사용한 [단독 회차](terra-fast-viewer/block-map-1.probe.json)는 적격 서비스 2,379,253건 중 1,161개 표본, 변환 예외 0건이었다. 모듈을 연결하지 못한 261개는 추정하지 않았다. guest tick 기준 [마커별 집계](terra-fast-viewer/block-map-1-summary.json)에서 Step1 시작→종료 구간의 192개 중 `exfat.dll`은 62개, `kernel.dll` 41개였다. 그 `exfat` 표본 중 `0xc02cf540`과 `0xc02cd898`은 각각 8개였으며, 앞선 [독립 순정 코드 분석](av8.md#파일시스템-측-검증)의 범위/섹터 조회 및 FAT32 계열 인덱스 경로와 같은 코드 위치다. 단, 이번 표본은 호출 스택·파일명·볼륨·읽은 클러스터를 기록하지 않아 **특정 파일의 단편화나 MMC를 해당 지연의 원인으로 결론낼 수 없다**. InitMap 시작→중간 종료 마커의 199개는 모듈 미확인 82개, `kernel.dll` 37개, `coredll.dll` 36개, `exfat.dll` 10개였다. 각 마커도 스케줄링·대기가 섞인 로그 시점이다.
+
+이번 회차의 Step1 마커 간 host 시간은 20.472초, InitMap 구간은 21.848초, 동의 픽셀은 20.466초, 메뉴 ACK 후 프레임 변경은 101.236초였다. [최종 PNG](terra-fast-viewer/block-map-1.png)는 지도이며 메뉴 진입은 미확인이다. host CPU 98.375초와 최저 가용 RAM 약 2.22GiB를 기록했다. 계측 없는 대응 회차가 없어 이번 숫자로 계측 오버헤드나 성능 개선을 판정하지 않는다. 연구 DLL SHA-256 `c818c4fc2db2616f7af42c56fa43e0e95b9055e3cc90319416b11123ed347d61`; 전체 guest와 serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/block-map-1.{json,serial.log}`다. 다음에는 같은 구간에서 파일 핸들·읽기 호출·FAT 클러스터 조회를 읽기 전용으로 연결하고 계측 비용을 대조한다. 실기 지연과 PC의 파일시스템 비용을 혼동하지 않는다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-block-sampler.dll tools/oasis_block_sampler.c
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_block_sampler
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_block_sample_summary.py docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-map-1.probe.json
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll
+```
