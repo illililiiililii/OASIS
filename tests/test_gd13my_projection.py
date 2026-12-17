@@ -614,6 +614,37 @@ class Gd13myProjectionTests(unittest.TestCase):
         self.assertIsNone(port.take_projection_link())
         self.assertEqual(port.next_poll, float('inf'))
 
+    def test_virtual_detach_failure_still_drains_reads_and_closes_physical_handles(self):
+        for handoff in (False, True):
+            with self.subTest(handoff=handoff):
+                port = PhonePort.__new__(PhonePort)
+                port.raw, port.link, port.device = Mock(), Mock(), Mock()
+                raw, link = port.raw, port.link
+                port.controller, port.backend = Mock(connected=False), Mock()
+                port.version_packet = VERSION_RESPONSE
+                port.bulk_reader, port.bulk_input = Mock(), Mock()
+                port.bulk_input.cancel.return_value = False
+                port.controller.set_cable.side_effect = OSError('virtual disconnect failed')
+                order = Mock()
+                order.attach_mock(port.controller.set_cable, 'detach')
+                order.attach_mock(port.bulk_reader.shutdown, 'shutdown_reader')
+                order.attach_mock(link.close, 'close_link')
+                order.attach_mock(port.backend.dispose, 'dispose_raw')
+
+                with (patch('gd13my_usb_pc.wait', order.drain),
+                      self.assertRaisesRegex(OSError, 'virtual disconnect failed')):
+                    if handoff:
+                        port.take_projection_link()
+                    else:
+                        port.close_device()
+                handle_calls = ['dispose_raw', 'close_link'] if handoff else ['close_link', 'dispose_raw']
+                self.assertEqual([call[0] for call in order.mock_calls],
+                                 ['detach', 'drain', 'shutdown_reader', *handle_calls])
+                self.assertIsNone(port.bulk_reader)
+                self.assertIsNone(port.bulk_input)
+                self.assertIsNone(port.link)
+                self.assertIsNone(port.version_packet)
+
     def test_version_write_timeout_schedules_reset_and_discards_old_response(self):
         port = PhonePort.__new__(PhonePort)
         port.link, port.backend, port.notify = Mock(), Mock(), Mock()

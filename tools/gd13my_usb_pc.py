@@ -176,17 +176,19 @@ class PhonePort:
                           pending_reads=sorted(self.controller.pending_reads))
         finally:
             self.bulk_metrics = {}
-            self.controller.set_cable(False)
-            self.reset()
-            if self.bulk_reader is not None:
-                self.bulk_reader.shutdown(cancel_futures=True)
-                self.bulk_reader = None
             try:
-                if link is not None and not keep_link:
-                    link.close()
+                self.controller.set_cable(False)
             finally:
-                if raw is not None and (link is None or raw is not link.device):
-                    self.backend.dispose(raw)
+                self.reset()
+                if self.bulk_reader is not None:
+                    self.bulk_reader.shutdown(cancel_futures=True)
+                    self.bulk_reader = None
+                try:
+                    if link is not None and not keep_link:
+                        link.close()
+                finally:
+                    if raw is not None and (link is None or raw is not link.device):
+                        self.backend.dispose(raw)
         close_status = getattr(getattr(link, 'device', None), 'close_status', None)
         # An open link handed to the receiver has not been released here.
         # Non-WinUSB backends do not report these OS-specific results.
