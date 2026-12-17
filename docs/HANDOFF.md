@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC 수신기의 AOA 인터페이스 대기 중 사용자 종료를 대기 시간 초과와 구분한다. 늦게 열린 링크는 요청을 전송하기 전에 반환하며, 취소와 겹친 비복구 오류는 남긴다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 별도 PC 수신기는 이미 AOA 모드인 폰의 데이터 인터페이스 개방이 일시 실패해도 같은 포트에서 재열거를 기다린다. USB 모드 변경 요청 없이 만료·포트·저장장치 거부를 대조했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 PC 브리지의 실패한 USB 인계에서 읽기 정리 뒤 장치 열거가 재개되도록 수정했다. 정리 중에는 기존 핸들을 보존하고 새 버전 응답을 얻은 링크만 한 번 인계한다. 관련 PC 시험 93건 통과. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).

@@ -5,7 +5,7 @@ from enum import Enum
 from math import isfinite
 
 from .protocol import ProtocolSession, Stage, validate_tap
-from .transport import Timeout, TransportError
+from .transport import ConnectionCancelled, Timeout, TransportError
 from .wire import ProtocolError
 
 
@@ -100,6 +100,8 @@ class SessionManager:
                     self.change(State.DEVICE_DETECTED, f"{device.vendor:04x}:{device.product:04x} on {device.port}")
                     self.change(State.NEGOTIATING, "opening accessory transport")
                     link = self.transport.connect(device)
+                    if self.platform.stop_requested():
+                        break
                 else:
                     link, version_packet = connected
                     if self.platform.stop_requested():
@@ -145,6 +147,8 @@ class SessionManager:
                 result.graceful_shutdown = session.graceful
                 if not session.graceful and not self.platform.stop_requested():
                     raise ProtocolError("Peer did not acknowledge shutdown")
+                break
+            except ConnectionCancelled:
                 break
             except (OSError, TransportError, ProtocolError) as exc:
                 result.errors.append(str(exc))

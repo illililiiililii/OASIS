@@ -1,7 +1,7 @@
 """A short live probe: selected USB port, AOA, bulk link, and plain version."""
 
 from .protocol import version_request, version_response
-from .transport import Timeout
+from .transport import ConnectionCancelled, Timeout
 from .wire import ENCRYPTED, FrameReader, ProtocolError, Reassembler, encode
 
 
@@ -11,8 +11,10 @@ def probe(transport, platform, seconds=5.0):
         raise Timeout("No USB device on the specified port")
     platform.log("device_detected", port=device.port, vid=f"{device.vendor:04x}", pid=f"{device.product:04x}")
     link = transport.connect(device)
-    platform.log("accessory_open", port=device.port)
     try:
+        if platform.stop_requested():
+            raise ConnectionCancelled("USB connection cancelled")
+        platform.log("accessory_open", port=device.port)
         for frame in encode(version_request()):
             link.write(frame, 1000)
         reader = FrameReader(platform.allocate)
@@ -29,6 +31,8 @@ def probe(transport, platform, seconds=5.0):
                 message = assembler.push(frame, frame.payload)
                 if message is not None:
                     return version_response(message)
+        if platform.stop_requested():
+            raise ConnectionCancelled("USB probe cancelled")
         raise Timeout("No Android Auto version response")
     finally:
         link.close()

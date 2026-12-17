@@ -28,6 +28,10 @@ class InterfaceNotReady(TransportError):
     pass
 
 
+class ConnectionCancelled(TransportError):
+    pass
+
+
 @dataclass(frozen=True)
 class Device:
     port: str | None
@@ -110,6 +114,8 @@ class AoaTransport:
         return matches[0] if matches else None
 
     def connect(self, device: Device):
+        if self.platform.stop_requested():
+            raise ConnectionCancelled("USB connection cancelled")
         if device.port != self.port:
             raise TransportError("Selected USB device changed")
         if device.mass_storage:
@@ -142,6 +148,8 @@ class AoaTransport:
                     self.platform.log("aoa_accessory", port=self.port, product=f"{accessory.product:04x}")
                     return link
             self.platform.pause(0.1)
+        if self.platform.stop_requested():
+            raise ConnectionCancelled("USB connection cancelled")
         if last_error is not None:
             raise Timeout("Accessory data interface did not become ready") from last_error
         raise Timeout("Accessory did not reenumerate on the selected port")
