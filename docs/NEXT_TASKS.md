@@ -1,6 +1,6 @@
 # 다음 작업
 
-Terra·Sol 통합 후보 다음에는 Sol `52a00e6` 이후 변경을 독립 검토하고 USB 연결 실패 경계를 계속 분석한다. 보정 실패 시 실제 수락 경계와 부팅 지연을 단독 guest에서 분리한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+Terra·Sol 통합 후보는 `e91652f`까지 USB 읽기 정리·재열거 대조를 반영하고 전체 회귀를 통과했다. Sol은 실제 USB 121과 같은 케이블 재연결의 미해결 경계를 계속 개발한다. Terra는 고의 보정 입력 유실 후 순정 `0x8401ff40` 타이머 호출이 반복되는 조건과 자연 발생 보정 정체의 관계를 분리한다. 해당 IRQ 마스크 표본은 순정 임계 구간과 일치하므로 영구 차단이라고 단정하지 않는다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md).
 
 승인된 실폰 벤치에서 `--observe-failed-out`을 켜고 첫 bulk OUT 121의 핸들 해제 결과와 이후 포트 모드·주소 표본을 수집한다. 실패 회차의 정상 모드 관측을 자동 재접속으로 집계하지 않는다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
