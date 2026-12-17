@@ -2,9 +2,10 @@
 
 OASIS A003 is a PC-only HOLD comparison with one changed provider. See
 [OASIS A003](research/gd13my-hardware-acceleration/oasis30/README.md).
-Use Workspace/astra30/cycle and cycle-A003 for the separate running or completed
-OEM experiments. Check progress and journal hashes before starting any guest.
-The audio trial in 7b558a9 is excluded from the device build and this package.
+Use Workspace/astra30/cycle and cycle-A003 for the completed
+OEM install, cold boot, OEM return and restored cold boot. Both cycles ended
+with 119 verified originals. Read -cycle.json and -cut.json before new runs.
+The quarter-gain CE audio trial and host playback tests in c820a86 are excluded from the device build and this package.
 Do not install or request a service-button experiment.
 
 A002의 장치용 디코더 진단은 명시적 마커가 있을 때 파일 대신 디버그 출력으로 제한했다. .061 ROM에서 보정 실패 뒤 Explorer 요청과 이어지는 일반 APP 실행을 분리 확인했다. [A002 실기 시험 준비](testing/GD13MY_A002_TRIAL.md)

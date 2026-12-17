@@ -84,4 +84,63 @@ The roots Workspace/astra30/cycle and cycle-A003 are exclusive-create.
 Use only with the pinned local inputs. The operator actions use recorded UI
 input in WinCE. An install journal is never the substitute for executing the
 installer. Each run uses an immutable stock backing and separate volatile writes.
-Do not register a capacity profile until results are independently checked.
+The two capacity entries are limited to the pinned stock geometry and retained
+resource. The release screen requires a bound snapshot for these pairs.
+Do not extrapolate this profile to another unit.
+
+## Results after complete cycles
+
+A002 and A003 each ran through the .061 installer with a new stock overlay,
+44 virtual media files, CRC and APP MD5 checks, USB-free restart, retained-RB
+OEM return, and a second USB-free restart. The tests use virtual MICOM,
+calibration and UI input, assisted NAVI launch and software GL. They do not
+test electrical power loss or unassisted hardware boot. Both candidate images
+show the AA menu item. The return frames match two accepted stock references.
+No claim of actual AA connection follows from drawing the menu.
+
+Each install had 123 exact members with 14 different from stock, FAT mirrors
+equal, no unowned clusters and 95,416,832 bytes minimum modeled free DiskA
+data space. RBMedia_lit.gcf retained 152,767 consecutive clusters at 14812.
+NFDNaviGUI_lit.gcf still had 21 discontinuities. Both restored trees contained
+all 119 original files. The extra occupied sector after restore belongs to
+the Application directory. The volume is not byte-identical to the original.
+
+See A002-bound.json, A003-bound.json and the corresponding -cycle.json
+reports. tools/oasis30_post.py takes A002 or A003, locks the disk inputs,
+reopens the completed reports and verifies the restored snapshot independently.
+To reproduce install interruption checks with tools on PYTHONPATH, use
+oasis30_recovery.verify on the install-applied directory with the first
+install-prepared journal and its digest from the cycle report, and the trace
+and journal digests in the corresponding -cut.json. Do not substitute another
+disk, an unreviewed trace or a backup made after corruption.
+
+Both traces contained 2982 split-FAT boundaries in 6780 install commands
+and 2988 in 6791 return commands. These are correlated observations, not
+failure probabilities. At the last split in each install, a private memory
+rollback stopped after 86568 sectors, compared the remaining bytes and
+restored another 86568. The analogous return stopped after 120226 and
+replanned 120227. The original 256 MiB DiskA hash matched in all four
+models. Only an independently preserved original and an execution path
+outside the target filesystem made this possible. No on-unit path has
+been qualified.
+
+## Conditions before a first physical trial
+
+* Obtain applicable manufacturer service documentation for the exact PCB
+  and a qualified service bench. Confirm an APP-independent read-only entry
+  and exit before any media is present. Do not guess a switch, boot pin or
+  service command. If the entry can change partition attributes or start an
+  installer, do not attempt it. No usable no-write sequence is currently known.
+* Verify the actual geometry, recovery image provenance and isolation,
+  stable power, no protected writes, restore after a second interruption,
+  and recovery without a working APP on a disposable test platform first.
+  A normal OEM return requires a working UI and cannot substitute.
+* Keep the software fallback and no DSP acquisition. DMA completion, DMB
+  exclusion and last display fetch need independent hardware evidence.
+  No contact with the vehicle is authorized by the PC results.
+* Provision only authorized AA trust material outside the repository.
+  Rebuild and requalify any changed pair. Bench-test HFP, A2DP, warning
+  priority, reverse camera motion and touch return with an approved build.
+  Abort qualification on any stale frame, missing warning, failed check or
+  unexplained write. No physical install or on-unit retry procedure exists
+  for the current HOLD package.

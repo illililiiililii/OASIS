@@ -1,0 +1,139 @@
+{
+  "install-prepared": {
+    "journal": "663e4170c928e54539598499b79fa5de1accc283ac15393461e1196dfa4a0714",
+    "report": "19fea0b77831e2b37900cb9e58da41b376748177c7f0852823aafd459581b828"
+  },
+  "install-applied": {
+    "journal": "4d245eb33c108f77a45fb2fc36169487072a8fb3b8a0d15885c8ffcc776be19a",
+    "report": "320ae46f330a9aefea75fc7febcfd80391b623e693a17e52dd25443caed3586c",
+    "minimum_free": {
+      "0": 95416832,
+      "2": 65784320
+    }
+  },
+  "install-cold": {
+    "journal": "6395d9efbf4a88ce1b5b384dac94f1e5431b31d7dce3426f2de6a3519feaec4b",
+    "report": "1b6eb624dfe3a9e0d0e5261a36cf8c5c9ff36fd69a0df026009e742926f95d3c",
+    "frame": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb",
+    "usb": false,
+    "navi_assisted": true
+  },
+  "restore-prepared": {
+    "journal": "2d508137d12305825ea3d92cf55049e153000158aa0e6cc42a7a0e94f608de98",
+    "report": "08fd0be9207b5a46050714f306c49f13a802c8ebac334c6dcb4147a5d4c5b379"
+  },
+  "restore-applied": {
+    "journal": "a8c505b77e27ee1f53ae3e212cb89112dc6e37edd6a4e1e1fe8fe0655ec6a865",
+    "report": "fc123a6eb5590c0e79f034607d13d8f3c1756fcb00c0e9e47f9a79262c2016bc",
+    "minimum_free": {
+      "0": 95694336,
+      "2": 65783808
+    }
+  },
+  "restore-cold": {
+    "journal": "7c6628ca2429bd0a8ce2257acf54ae62afc4c2661aec9856e923c0f2a73c225d",
+    "report": "4520b774d6a8051fdc7c350e3f49759bcf5c7f83927939fb40eac21ac67033c1",
+    "frame": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+    "usb": false,
+    "navi_assisted": true
+  },
+  "directory_cluster_deltas": {
+    "/application": 1
+  },
+  "restored": {
+    "data_clusters": 512000,
+    "fats_equal": true,
+    "fat_entries_different": 0,
+    "fat_copy_lbas": [
+      5120,
+      9728
+    ],
+    "first_last_different_entries": [],
+    "first_copy_different_lbas": [],
+    "owned_clusters": 322419,
+    "av_layout": {
+      "clusters": 152767,
+      "breaks": 0,
+      "contiguous": true
+    },
+    "binding": {
+      "scope": "GD13MY-PC-DiskA-v1",
+      "media_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+      "disk_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+      "base": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+      "journals": [
+        "663e4170c928e54539598499b79fa5de1accc283ac15393461e1196dfa4a0714",
+        "4d245eb33c108f77a45fb2fc36169487072a8fb3b8a0d15885c8ffcc776be19a",
+        "6395d9efbf4a88ce1b5b384dac94f1e5431b31d7dce3426f2de6a3519feaec4b",
+        "2d508137d12305825ea3d92cf55049e153000158aa0e6cc42a7a0e94f608de98",
+        "a8c505b77e27ee1f53ae3e212cb89112dc6e37edd6a4e1e1fe8fe0655ec6a865",
+        "7c6628ca2429bd0a8ce2257acf54ae62afc4c2661aec9856e923c0f2a73c225d"
+      ],
+      "effective": "51f6e5501cb57a883aba5f58e4d48df2d23605c5db1a28a9e4fc01566d50c493",
+      "archive": {
+        "APP.hdr": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7",
+        "APP.spd.000": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+      }
+    },
+    "binding_sha256": "12b8be537af1f7b9423388f6fed1fe0e0c6cdb814d26456a4a4b8c1ed754706f",
+    "app_members": 119,
+    "fat_views_verified": 2,
+    "install_marker": false,
+    "journal_count": 6
+  },
+  "rollback_cut": {
+    "trace": "d9c1491b606d2319c083ce63581d292d28fb3b9d5ae4c962082a70cd058a4a6e",
+    "journal": "a8c505b77e27ee1f53ae3e212cb89112dc6e37edd6a4e1e1fe8fe0655ec6a865",
+    "commands": 6791,
+    "total_sectors": 176157,
+    "distinct": 173395,
+    "initial_diff": 0,
+    "mismatch_commands": 2988,
+    "first_equal": 1,
+    "peak_diff": 1,
+    "windows": 2988,
+    "first": [
+      [
+        2,
+        2
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        9,
+        9
+      ]
+    ],
+    "middle": [
+      [
+        3574,
+        3574
+      ],
+      [
+        3576,
+        3576
+      ]
+    ],
+    "last": [
+      [
+        6786,
+        6786
+      ],
+      [
+        6788,
+        6788
+      ],
+      [
+        6790,
+        6790
+      ]
+    ],
+    "interrupted_at": 6790,
+    "rollback_interrupted_after": 120226,
+    "rollback_replanned": 120227,
+    "stock_volume_sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+    "physical_recovery": false
+  }
+}
