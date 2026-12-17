@@ -20,8 +20,8 @@ from i30_receiver.mock import (ACCESSORY, MockCapture, MockPlayback, MockUsb, PO
                                mock_client, synthetic_h264, test_identity)
 from i30_receiver.platform import Platform
 from i30_receiver.session import SessionManager
-from i30_receiver.transport import (AccessoryIdentity, AoaTransport, Device, InterfaceNotReady, Timeout,
-                                    TransportError, request_aoa)
+from i30_receiver.transport import (AccessoryIdentity, AoaTransport, ConnectionCancelled, Device, InterfaceNotReady,
+                                    Timeout, TransportError, request_aoa)
 from i30_receiver.usb_pc import PyUsb, _has_adb_interface, _usb_error_detail
 from i30_receiver.usb_winusb import SAMSUNG_AOA_INTERFACE_GUID, open_aoa_bulk_handle
 
@@ -64,6 +64,107 @@ class _FakeConfiguration(list):
 
 
 class UsbPcDiagnosticsTests(unittest.TestCase):
+    def _pending_control_backend(self):
+        import usb.core
+
+        backend = PyUsb.__new__(PyUsb)
+        backend.core, backend.util = usb.core, Mock()
+        other_device = Device('1-3', 0x04e8, 0x6860, 5)
+        old_device = Device('1-2', 0x04e8, 0x6860, 6)
+        old, other = Mock(name='old'), Mock(name='other')
+        backend.control_handles = {other_device: (other, True), old_device: (old, False)}
+        backend.inventory = {}
+        backend.util.dispose_resources.side_effect = usb.core.USBError('busy', -6, 16)
+        with self.assertRaises(TransportError):
+            backend.release_control(old_device)
+        backend.util.dispose_resources.reset_mock()
+        return backend, old_device, old, other_device, other
+
+    def test_new_control_address_blocks_on_pending_release_and_preserves_other_port(self):
+        backend, old_device, old, other_device, other = self._pending_control_backend()
+        device = Device('1-2', 0x04e8, 0x6860, 8)
+        raw = Mock(bDeviceClass=0)
+        raw.get_active_configuration.return_value = []
+        raw.ctrl_transfer.return_value = b'\x02\x00'
+        backend.inventory = {device: raw}
+
+        for _ in range(2):
+            with self.assertRaises(ConnectionCancelled):
+                request_aoa(backend, device, AccessoryIdentity(), stop_requested=lambda: True)
+        backend.util.dispose_resources.assert_not_called()
+        with self.assertRaisesRegex(TransportError, 'libusb=-6'):
+            request_aoa(backend, device, AccessoryIdentity())
+        raw.get_active_configuration.assert_not_called()
+        raw.ctrl_transfer.assert_not_called()
+        self.assertEqual(backend.control_handles[old_device], (old, True))
+
+        backend.util.dispose_resources.side_effect = None
+        stops = iter((False, True))
+        with self.assertRaises(ConnectionCancelled):
+            request_aoa(backend, device, AccessoryIdentity(), stop_requested=lambda: next(stops))
+        raw.ctrl_transfer.assert_called_once_with(0xc0, 51, 0, 0, 2, timeout=1000)
+        self.assertEqual(backend.util.dispose_resources.call_args_list, [call(old), call(old), call(raw)])
+        self.assertEqual(backend.control_handles, {other_device: (other, True)})
+
+    def test_bridge_gates_accessory_handoff_until_pending_control_is_removed(self):
+        backend, old_device, old, other_device, other = self._pending_control_backend()
+        device = Device('1-2', 0x18d1, 0x2d00, 8)
+        raw = Mock(address=8, bDeviceClass=0, speed=3, bMaxPacketSize0=64)
+        raw.get_active_configuration.return_value = _FakeConfiguration([_FakeInterface(0, 0xff, 0xff, 0)])
+        backend.inventory = {device: raw}
+        backend.devices = Mock(return_value=[device])
+
+        with self.assertRaisesRegex(TransportError, 'libusb=-6'):
+            backend.open_accessory(device)
+        raw.get_active_configuration.assert_not_called()
+        backend.util.claim_interface.assert_not_called()
+
+        with (patch('gd13my_usb_pc.PyUsb', return_value=backend),
+              patch('gd13my_usb_pc.monotonic', return_value=10) as clock):
+            port = PhonePort(device.port, 'unused', Mock())
+            self.assertFalse(port.poll())
+            self.assertFalse(port.controller.connected)
+            self.assertIsNone(port.take_projection_link())
+            raw.get_active_configuration.assert_not_called()
+            backend.util.claim_interface.assert_not_called()
+            self.assertEqual(backend.control_handles[old_device], (old, True))
+
+            backend.util.dispose_resources.side_effect = backend.core.USBError('removed', -4, 19)
+            clock.return_value = 11
+            self.assertTrue(port.poll())
+            backend.util.claim_interface.assert_called_once_with(raw, 0)
+            self.assertTrue(port.controller.connected)
+            link = port.link
+            port.version_packet = VERSION_RESPONSE
+            self.assertEqual(port.take_projection_link(), (link, VERSION_RESPONSE))
+            self.assertIsNone(port.take_projection_link())
+            self.assertEqual(backend.util.dispose_resources.call_args_list, [call(old)] * 3)
+            self.assertEqual(backend.control_handles, {other_device: (other, True)})
+            backend.util.dispose_resources.side_effect = None
+            link.close()
+
+    def test_shutdown_reports_pending_release_failure_and_retries_without_inventory(self):
+        backend, old_device, old, other_device, other = self._pending_control_backend()
+        backend.inventory = {Device('1-2', 0x18d1, 0x2d00, 8): Mock()}
+        with patch('gd13my_usb_pc.PyUsb', return_value=backend):
+            trace = Mock()
+            port = PhonePort('1-2', 'unused', Mock(), trace)
+
+        for _ in range(2):
+            with self.assertRaisesRegex(OSError, 'libusb=-6') as failure:
+                port.shutdown()
+            self.assertIsInstance(failure.exception.__cause__, TransportError)
+            self.assertEqual(port.next_poll, float('inf'))
+            self.assertFalse(backend.inventory)
+            self.assertEqual(backend.control_handles[old_device], (old, True))
+        trace.assert_not_called()
+
+        backend.util.dispose_resources.side_effect = None
+        port.shutdown()
+        port.shutdown()
+        self.assertEqual(backend.util.dispose_resources.call_args_list, [call(old)] * 3)
+        self.assertEqual(backend.control_handles, {other_device: (other, True)})
+
     def test_aoa_interface_publication_race(self):
         backend = PyUsb.__new__(PyUsb)
         raw = Mock(idVendor=0x18d1, idProduct=0x2d01)
@@ -1037,6 +1138,7 @@ class Gd13myProjectionTests(unittest.TestCase):
         physical = Mock()
         for _ in range(5):
             port = PhonePort.__new__(PhonePort)
+            port.port = '1-2'
             port.device, port.raw, port.link = Mock(), physical, Mock(device=physical)
             port.controller, port.backend, port.trace = Mock(), Mock(inventory={1: physical}), Mock()
             port.bulk_reader = ThreadPoolExecutor(max_workers=1)

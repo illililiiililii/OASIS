@@ -130,6 +130,7 @@ class LiveUsbClient(UsbClient):
 def attach(backend, device, dll, log):
     link = None
     if device.accessory:
+        backend.retry_pending_control(device.port)
         raw = backend.get_device(device)
         try:
             # Save the descriptors before the direct WinUSB open releases libusb.

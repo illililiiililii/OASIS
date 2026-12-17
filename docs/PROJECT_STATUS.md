@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+PC AOA 제어 핸들 반환이 실패한 포트는 기존 핸들 반환이 확인될 때까지 새 개방을 보류한다. 주소 변경, 장치 제거, 다른 포트 보호와 반복 종료를 합성 대조했다. 실제 Windows 핸들 반환과 같은 케이블 자동 재연결은 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 PC USB 브리지는 가상 연결 실패 시 새로 연 핸들을 정리하고, 읽기 작업자 정리가 중단되면 핸들을 보유한 채 재시도한다. WinUSB·libusb의 실제 장치 재접속 및 버스 정체는 미확인이다. [PC USB 정리 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
 
 WinCE USB 파이프 개방 중 리스너 취소를 관측하면 해당 Attach를 수락하지 않도록 수정했다. ARM 격리 시험을 완료했으며 실제 장치 재연결과 121은 미검증이다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
