@@ -1,6 +1,8 @@
 # 현재 프로젝트 상태
 
 Terra·Sol 통합 후보는 Sol `34ff77f`와 Terra의 보정 드라이버 관측을 포함해 ARM 벤치 입력을 갖춘 PC 전체 시험 569개 중 실패 0, skip 17이다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+PC 수신기에서 후방 등 순정 화면 선점 시 USB 요청이 지연되거나 실패하기 전에 로컬 오디오 장치를 반환한다. 실제 헤드유닛과 A2DP/HFP는 미검증이다. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
+
 PC 수동 복구 검사에서 UART 종료 행의 끝까지 확인하고 잘린 종료 행과 자원 오류를 거부한다. 기존 13번 저장 기록을 재검사했으며 실제 장치 복구는 미검증이다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
 
 선택형 순정 Bluetooth 제어의 곡 무효화와 대기 명령 취소를 ARM 격리 시험으로 검증했다. 실제 AVRCP 전송, A2DP/HFP 가청 출력과 공존은 미확인이다. [검증 범위](research/gd13my-hardware-acceleration/bluetooth18.md).
