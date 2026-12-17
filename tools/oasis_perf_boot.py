@@ -10,9 +10,10 @@ from queue import SimpleQueue
 from threading import Event, Thread
 import psutil
 from oasis_guest_guard import known_guest_candidate
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');p.add_argument('--calibration-observe',action='store_true',help='Observe calibration targets without injecting extra input');p.add_argument('--calibration-call-trace',action='store_true',help='Trace pinned stock TouchCalibrate call and return');p.add_argument('--calibration-driver-trace',action='store_true',help='Trace synthetic touch-driver replies during calibration');p.add_argument('--calibration-drop-second-test',action='store_true',help='FAULT TEST: discard one synthetic second-target burst');p.add_argument('--calibration-retry-fault-test',action='store_true',help='FAULT TEST: retry that injected loss once after idle');p.add_argument('--timer-pc-sampler',type=Path,help='Research-only native GPTIMER1 read PC sampler DLL');p.add_argument('--timer-stack-sampler',type=Path,help='Read-only, bounded stack samples for the synthetic fault test');p.add_argument('--irq-mask-sampler',type=Path,help='Sample CPSR at scheduled native-clock services');p.add_argument('--block-sampler',type=Path,help='Sample guest PCs at scheduled native-clock services');p.add_argument('--mmc-read-trace',action='store_true',help='Record bounded virtual MMC read LBA and timestamps');p.add_argument('--fat-extent-trace',action='store_true',help='Observe two pinned FAT extent instructions');p.add_argument('--fat-open-trace',action='store_true',help='Observe only stock target map file open context');p.add_argument('--fat-read-trace',action='store_true',help='Link stock target file context to FSD read and extent');p.add_argument('--mmc-host-io-trace',action='store_true',help='Measure backing-file seek/read calls, not physical MMC latency');p.add_argument('--fat-phase-profile',action='store_true',help='Snapshot phase counters for target FAT extent');p.add_argument('--fat-block-histogram',type=Path,help='Count block callbacks in target FAT scope using a research DLL');p.add_argument('--legacy-calibration',action='store_true',help='Probe only: use original per-pixel calibration confirmation');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');p.add_argument('--calibration-observe',action='store_true',help='Observe calibration targets without injecting extra input');p.add_argument('--calibration-call-trace',action='store_true',help='Trace pinned stock TouchCalibrate call and return');p.add_argument('--calibration-driver-trace',action='store_true',help='Trace synthetic touch-driver replies during calibration');p.add_argument('--calibration-drop-second-test',action='store_true',help='FAULT TEST: discard one synthetic second-target burst');p.add_argument('--calibration-retry-fault-test',action='store_true',help='FAULT TEST: retry that injected loss once after idle');p.add_argument('--timer-pc-sampler',type=Path,help='Research-only native GPTIMER1 read PC sampler DLL');p.add_argument('--timer-stack-sampler',type=Path,help='Read-only, bounded stack samples for the synthetic fault test');p.add_argument('--irq-mask-sampler',type=Path,help='Sample CPSR at scheduled native-clock services');p.add_argument('--block-sampler',type=Path,help='Sample guest PCs at scheduled native-clock services');p.add_argument('--mmc-read-trace',action='store_true',help='Record bounded virtual MMC read LBA and timestamps');p.add_argument('--fat-extent-trace',action='store_true',help='Observe two pinned FAT extent instructions');p.add_argument('--fat-open-trace',action='store_true',help='Observe only stock target map file open context');p.add_argument('--fat-read-trace',action='store_true',help='Link stock target file context to FSD read and extent');p.add_argument('--mmc-host-io-trace',action='store_true',help='Measure backing-file seek/read calls, not physical MMC latency');p.add_argument('--fat-phase-profile',action='store_true',help='Snapshot phase counters for target FAT extent');p.add_argument('--fat-block-histogram',type=Path,help='Count block callbacks in target FAT scope using a research DLL');p.add_argument('--legacy-calibration',action='store_true',help='Probe only: use original per-pixel calibration confirmation');p.add_argument('--native-rgb565-validation',type=Path,help='One opt-in stock boot and virtual-rear audit');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
+if a.native_rgb565_validation and (not a.through_menu or a.seconds>180 or not a.native_rgb565_validation.is_file()):p.error('native validation requires --through-menu, DLL, and at most 180 seconds')
 if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
 if a.fast_cpsr_experiment and a.phase_profile:p.error('Select one timing experiment at a time')
 if a.irq_active_count and a.fast_cpsr_experiment:p.error('Cannot combine IRQ counting with CPSR experiment')
@@ -76,6 +77,7 @@ class Probe(v.WindowedRun):
   super().__init__(*args,**kwargs);self.probe_start=time.monotonic();self.probe_cpu=time.process_time()
   self.navi_scan_offset=0;self.navi_seen=set()
   self.observed_calibration_target=None
+  self.rgb_reverse_sent=False;self.rgb_rear_done=False;self.rgb_checkpoints=[]
   self.calibration_fault_retried=False
   if a.timer_pc_sampler:
    from oasis_timer_pc_sampler import TimerPcSampler
@@ -250,6 +252,7 @@ class Probe(v.WindowedRun):
   if a.fat_extent_trace:events.append(dict(event='fat-extent-trace',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),data=self.fat_extent_trace.report()))
   if a.fat_open_trace:events.append(dict(event='fat-open-trace',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),data=self.fat_open_trace.report()))
   if a.fat_read_trace:events.append(dict(event='fat-read-trace',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),data=self.fat_read_trace.report()))
+  if a.native_rgb565_validation:events.append(dict(event='native-rgb565-checkpoints',data=self.rgb_checkpoints))
   if a.fat_block_histogram:events.append(dict(event='fat-block-histogram',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),data=self.fat_histogram_scope.report()))
   if a.irq_active_count:events.append(dict(event='irq-active-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),counts=self.irq_active_counts))
   if a.cached_scanout_experiment:events.append(dict(event='cached-scanout-stats',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),hits=self.snapshot_reader.hits,misses=self.snapshot_reader.misses,changes=self.snapshot_reader.changes,fallbacks=self.snapshot_reader.fallbacks,size_counts=dict(self.snapshot_reader.size_counts)))
@@ -278,6 +281,17 @@ class Probe(v.WindowedRun):
    # baseline continues to stop at idle as before.
    if not (a.diagnostic_assist and a.through_menu):closing.set()
   return result
+ def rgb_check(self,label):
+  if not a.native_rgb565_validation:return
+  from gd13my_display import scanout_png
+  before=getattr(self.display,'_last_capture',None)
+  if not before or not before[1]:raise ValueError('missing composited frame')
+  ref=copy.copy(self.display);ref._rgb565_blender=None;ref._last_scanout=ref._last_capture=None
+  check=ref._capture_rgb(self.cpu.mem_read,self.contains_ram)
+  if check!=before:raise ValueError('native RGB565 fixed-frame mismatch: '+label)
+  frame=before[1];Path(str(a.out)+'.'+label+'.png').write_bytes(scanout_png(before[0]['width'],before[0]['height'],frame))
+  helper=getattr(self.display,'_rgb565_blender',None)
+  self.rgb_checkpoints.append(dict(label=label,ticks=self.clock_ticks(),wall_s=time.monotonic()-wall,native_calls=helper.calls if helper else None,lcd_stats=copy.deepcopy(self.lcd_stats),frame_sha256=hashlib.sha256(frame).hexdigest(),camera_frames=self.rear_camera.frames if self.rear_camera else None,uyvy_planes=before[0].get('uyvy_planes',0)))
  def publish_frame(self):
   prior_frame=self.last_frame;prior_ready=self.ready_recorded;prior_menu=self.menu_observed
   prior_calibration=self.calibration_points.copy() if a.through_menu else None
@@ -305,6 +319,7 @@ class Probe(v.WindowedRun):
   if not self.matched and self.display.scanout_matches(800,480,samples):
    self.matched=True;events.append(dict(event='consent-pixels',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks,serial_marker=self.marker,lcd_stats=copy.deepcopy(self.lcd_stats)))
    if a.through_menu:
+    self.rgb_check('consent')
     for _ in range(12):self.pointer.put((400,420,True))
     self.pointer.put((400,420,False))
     events.append(dict(event='consent-touch-queued',wall_s=now-wall,ticks=ticks))
@@ -323,17 +338,27 @@ class Probe(v.WindowedRun):
     self.ready_frame_recorded=True;events.append(dict(event='frame-changed-after-navigation-ready',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
    if changed and prior_menu and not self.menu_frame_recorded:
     self.menu_frame_recorded=True;events.append(dict(event='frame-changed-after-menu-ack',wall_s=now-wall,cpu_s=time.process_time()-cpu,ticks=ticks))
+    if a.native_rgb565_validation:
+     self.rgb_check('map');self.controls.put(('reverse',True));self.rgb_reverse_sent=True
+     events.append(dict(event='virtual-reverse-queued',wall_s=now-wall,ticks=ticks))
+    else:
+     closing.set();self.cpu.emu_stop()
+   if a.native_rgb565_validation and self.rgb_reverse_sent and not self.rgb_rear_done and changed and self.rear_camera and self.rear_camera.frames:
+    self.rgb_check('rear');self.rgb_rear_done=True
+    events.append(dict(event='virtual-rear-frame-captured',wall_s=now-wall,ticks=ticks,camera_frames=self.rear_camera.frames))
     closing.set();self.cpu.emu_stop()
 v.WindowedRun=Probe
 profile=cProfile.Profile() if a.profile else None
 if profile:profile.enable()
 try:
- v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,a.software_gl_app,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000,**({'guest_rtc':True} if a.guest_rtc else {}),**({'virtual_gps':True,'gps_protocol':'gnb'} if a.diagnostic_gnb else {}))
+ v.boot(KERNEL,DISK,a.seconds,Sink(),SimpleQueue(),Event(),closing,a.out,None,2,a.software_gl_app,a.diagnostic_assist,False,APP,None,None,SimpleQueue(),auto_calibrate=True,boot_clock_units=4500000,native_rgb565_key=a.native_rgb565_validation,virtual_camera=bool(a.native_rgb565_validation),**({'guest_rtc':True} if a.guest_rtc else {}),**({'virtual_gps':True,'gps_protocol':'gnb'} if a.diagnostic_gnb else {}))
 finally:
  memory_watch_stop.set();memory_watcher.join()
  if profile:
   profile.disable();profile.dump_stats(str(a.out)+'.pstats')
 mem=process.memory_info()
 result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'process_page_faults':getattr(mem,'num_page_faults',None),'host_available_before_bytes':host_available_before,'host_available_min_bytes':host_available_min[0],'host_memory_abort':memory_abort[0],'host_available_after_bytes':psutil.virtual_memory().available,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'cached_scanout_experiment':a.cached_scanout_experiment,'legacy_calibration':a.legacy_calibration,'calibration_observe':a.calibration_observe,'calibration_call_trace':a.calibration_call_trace,'calibration_driver_trace':a.calibration_driver_trace,'calibration_drop_second_test':a.calibration_drop_second_test,'calibration_retry_fault_test':a.calibration_retry_fault_test,'timer_pc_sampler_sha256':hashlib.file_digest(CLOCK.open('rb'),'sha256').hexdigest() if a.timer_pc_sampler else None,'timer_stack_sampler_sha256':hashlib.file_digest(CLOCK.open('rb'),'sha256').hexdigest() if a.timer_stack_sampler else None,'irq_mask_sampler_sha256':hashlib.file_digest(CLOCK.open('rb'),'sha256').hexdigest() if a.irq_mask_sampler else None,'block_sampler_sha256':hashlib.file_digest(CLOCK.open('rb'),'sha256').hexdigest() if a.block_sampler else None,'mmc_read_trace':a.mmc_read_trace,'mmc_host_io_trace':a.mmc_host_io_trace,'fat_phase_profile':a.fat_phase_profile,'fat_block_histogram_sha256':hashlib.file_digest(CLOCK.open('rb'),'sha256').hexdigest() if a.fat_block_histogram else None,'fat_extent_trace':a.fat_extent_trace,'fat_open_trace':a.fat_open_trace,'fat_read_trace':a.fat_read_trace,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True,'host_memory_watch_s':1}}
+if a.native_rgb565_validation:
+ result['native_rgb565_validation']={'dll_sha256':hashlib.file_digest(a.native_rgb565_validation.open('rb'),'sha256').hexdigest(),'virtual_camera':True,'fixed_frame_audit':'native versus original on stopped owner thread'}
 Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
-if memory_abort[0] or not any(x['event']==('frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
+if memory_abort[0] or not any(x['event']==('virtual-rear-frame-captured' if a.native_rgb565_validation else 'frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)

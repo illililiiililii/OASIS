@@ -15,3 +15,20 @@ $env:GD13MY_CLOCK_DLL='<기존 native clock DLL>'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_rgb565_key test_oasis_rgb565_viewer test_oasis_calibration_fast test_gd13my_peripherals test_oasis_fast_viewer
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_rgb565_viewer_bench.py --dll build/oasis-research/oasis-rgb565-key.dll --out <새-JSON>
 ```
+
+## 단독 WinCE 후보 1회: 보정 정체로 비교 불성립
+
+2026-12-17 16:43 KST, `9a1787c`과 [별도 probe](../../../tools/oasis_perf_boot.py)의 `--native-rgb565-validation`을 사용해 기존 viewer를 정상 종료한 뒤 USB 없는 단독 guest를 180초 상한으로 실행했다. 순정 kernel SHA-256 `272b17f4...`, APP 사본 `a975ae59...`, software GL `9bd1cc48...`, RTC·R4 내비 시작 보조·자동 보정을 사용했다. 원본 매체는 읽기 전용이고 가상 카메라 모델은 켰지만 보정에서 멈춰 후진 입력은 제출되지 않았다. 시험 DLL SHA-256 `a1d6d341804191830530527bb5a1f95ee91cc6e0a2744c8cd7340d700846ad5a`.
+
+[원본 probe](terra-fast-viewer/rgb-native-guest-1.probe.json)는 두 보정 입력 `(400,240)`, `(160,96)`을 각각 host 8.841초와 9.078초에 큐에 넣었고, 70개 SPI 샘플 소비 뒤 host 29.787초에 `guest_idle_without_consent`를 기록했다. 180.463초에 종료 코드 2, 프로세스 CPU 29.094초, 최저 가용 RAM 1,912,213,504B. 최종 [화면](terra-fast-viewer/rgb-native-guest-1.png)은 `(160,96)` 십자다. 기존 자연 정체와 의도적 유실 화면 각각과 픽셀이 모두 같지만 공통 원인·guest의 입력 수락 여부는 입증하지 않는다.
+
+[guest 보고 요약](terra-fast-viewer/rgb-native-guest-1-summary.json)은 native DLL 사용 가능 및 native 합성 **0회**, 부팅 캡처 657회·변경 7회·누적 1.213초를 기록한다. 따라서 동의·지도·후방 고정 화면 대조는 0건이고 후보의 혼합 화면 출현·전체 속도·실제 후방 동치를 판정할 수 없다. 3+3 실행은 하지 않았다. 전체 guest JSON·serial·console은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/rgb-native-guest-1.{json,serial.log}`와 `rgb-native-guest-1-console.log`에 보존했다. 이 첫 probe 원본에는 새 옵션 해시 필드가 없으므로 위 DLL 해시는 실행에 사용한 DLL에서 별도 대조했으며, 재현용 probe에는 후속 기록 필드를 추가했다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-접두사> --seconds 180 --diagnostic-assist --through-menu --guest-rtc --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --native-rgb565-validation (Resolve-Path build/oasis-research/oasis-rgb565-key.dll).Path
+```
+
+기존 자연 정체 `main-idlefix-cached-2` 및 의도적 유실 `cal-fault-drop-1`과 이번 원본을 대조하면 세 회 모두 종료 PC `0xa4018790`, LR `0xa40187a4`, CPSR `0x200001d3`, SPI 응답 `0xc000a060`, 소비/명령 70이다. 세 회의 guest tick은 각각 6,587,559 / 7,196,782 / 8,292,707, timer IRQ는 11,979 / 14,810 / 19,833, idle wake는 148 / 385 / 760으로 다르다. 마지막 SPI 값과 소비 횟수는 WinCE가 보정 입력을 수락했다는 증거가 아니며 세 회의 원인이 동일하다는 뜻도 아니다.
+
+시험 후 기존 뷰어를 재기동했다. 먼저 FM1 94.5MHz 전체 화면을 확인했고 기존 F9 CLOCK 패널 입력으로 전환한 뒤 지도와 FM1 94.5MHz가 함께 보이는 통합 홈을 직접 확인했다. 화면 증거: `D:/GD13MY-Dev-Interim/Workspace/terra-perf/restore-rgb-native-clock.png`. 시험 guest는 종료됐고 복원된 뷰어만 유지한다.

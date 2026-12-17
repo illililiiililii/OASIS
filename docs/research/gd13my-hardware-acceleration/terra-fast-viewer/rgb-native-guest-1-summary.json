@@ -1,0 +1,36 @@
+{
+  "source_sha256": "93b5d81b58894b1ccd010c6f678e1e93df556e52f669ed189aa71fc01e19e29b",
+  "stop": "guest_idle",
+  "error": null,
+  "fault": null,
+  "timer": {
+    "virtual_units_per_second": 4500000,
+    "timer_hz": 32768,
+    "block_clock": "native"
+  },
+  "native_rgb565_key": {
+    "available": true,
+    "calls": 0
+  },
+  "lcd_capture": {
+    "boot": {
+      "polls": 657,
+      "frames": 7,
+      "capture_seconds": 1.2130727004259825
+    },
+    "ready": {
+      "polls": 0,
+      "frames": 0,
+      "capture_seconds": 0.0
+    }
+  },
+  "touch": {
+    "samples": 70,
+    "last_reply": "0xc000a060",
+    "commands": {
+      "0x80000000": 70
+    }
+  },
+  "timer_irqs": 19833,
+  "pc": "0xa4018790"
+}
