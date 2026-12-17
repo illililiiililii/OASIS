@@ -3,6 +3,7 @@
 #define I30_CE_WAVE_NATIVE 1
 #define I30_CE_WAVE_CAPTURE 1
 #include "../src/ce/ce_wave.c"
+#include "../src/ce/experiments/ce_guidance_trial.h"
 #define WINAPI
 #define TRUE 1
 #define FALSE 0
@@ -298,6 +299,81 @@ static void retry_without_acquiring(void)
 }
 
 #ifdef I30_WAVE_ARM_TEST
+static unsigned write_mixed_block(void *context, const uint8_t *pcm, size_t bytes)
+{
+    MMRESULT result = i30_playback_write(context, pcm, (DWORD)bytes);
+    return result == MMSYSERR_NOERROR ? 0U : result == WAVERR_STILLPLAYING ? 1U : 2U;
+}
+
+static void expect_output_block(const WAVEHDR *header, unsigned sample)
+{
+    const BYTE *bytes = (const BYTE *)header->lpData;
+    assert(header->dwBufferLength == I30_PLAYBACK_BYTES);
+    assert(header->dwFlags & WHDR_INQUEUE);
+    for (unsigned offset = 0; offset < I30_PLAYBACK_BYTES; offset += 2U)
+        assert((bytes[offset] | ((unsigned)bytes[offset + 1U] << 8)) == sample);
+}
+
+static void mixed_playback_keeps_driver_owned_slots(void)
+{
+    output = (Driver){0};
+    I30Playback *player = i30_playback_acquire();
+    assert(player && !i30_playback_acquire() && output.calls[OPEN] == 1);
+    I30GuidanceTrial mixer;
+    i30_trial_init(&mixer);
+    assert(i30_trial_start(&mixer, I30_MIX_MEDIA, 10) == 0);
+    assert(i30_trial_start(&mixer, I30_MIX_GUIDANCE, 11) == 0);
+    uint8_t media[I30_PLAYBACK_BYTES], guidance[I30_PLAYBACK_BYTES / 6U];
+    for (unsigned i = 0; i < sizeof(media); i += 2U) {
+        media[i] = 0x20U;
+        media[i + 1U] = 0x4eU; /* 20000 */
+    }
+    for (unsigned i = 0; i < sizeof(guidance); i += 2U) {
+        guidance[i] = 0x80U;
+        guidance[i + 1U] = 0x3eU; /* 16000 */
+    }
+    for (unsigned slot = 0; slot <= I30_WAVE_SLOTS; ++slot) {
+        size_t consumed;
+        if (slot == I30_WAVE_SLOTS)
+            memset(guidance, 0, sizeof(guidance)); /* Make the busy write different from slot zero. */
+        assert(i30_trial_push(&mixer, I30_MIX_MEDIA, 10, media, sizeof(media), &consumed) == 1);
+        assert(consumed == sizeof(media));
+        assert(i30_trial_push(&mixer, I30_MIX_GUIDANCE, 11, guidance, sizeof(guidance), &consumed) == 1);
+        assert(consumed == sizeof(guidance));
+        const int last = slot == I30_WAVE_SLOTS - 1U;
+        if (last)
+            assert(i30_trial_stop(&mixer, 2U) == 0); /* Clear only guidance before the next write. */
+        const int written = i30_trial_render(&mixer, write_mixed_block, player);
+        if (slot < I30_WAVE_SLOTS) {
+            assert(written == 1 && output.calls[QUEUE] == slot + 1U);
+            expect_output_block(output.slots[slot], last ? 20000U : 32767U);
+        } else {
+            assert(written == 0 && output.calls[QUEUE] == I30_WAVE_SLOTS);
+            assert(mixer.queue.used[I30_MIX_MEDIA] == I30_PLAYBACK_BYTES);
+        }
+        if (last)
+            assert(i30_trial_start(&mixer, I30_MIX_GUIDANCE, 11) == 0);
+        expect_output_block(output.slots[0], 32767U);
+    }
+    assert(output.slots[0]->lpData != (LPSTR)mixer.output);
+    output.slots[0]->dwFlags = WHDR_PREPARED | WHDR_DONE;
+    assert(i30_trial_render(&mixer, write_mixed_block, player) == 1);
+    expect_output_block(output.slots[0], 20000U);
+
+    assert(i30_trial_stop(&mixer, 3U) == 0); /* Projection focus loss drops app-owned PCM. */
+    output.fail = RESET;
+    output.fail_call = 1;
+    assert(i30_playback_release(player) == WAVERR_STILLPLAYING);
+    assert(playback_allocated && output.live && !output.calls[UNPREPARE] && !output.calls[CLOSE]);
+    expect_output_block(output.slots[0], 20000U);
+    assert(!i30_playback_acquire() && output.calls[OPEN] == 1);
+    output.fail_call = 0;
+    i30_wave_retry_pending();
+    assert(!playback_allocated && !output.live && output.calls[CLOSE] == 1);
+}
+#endif
+
+#ifdef I30_WAVE_ARM_TEST
 int exercise(void)
 #else
 int main(void)
@@ -315,6 +391,9 @@ int main(void)
     capture_disconnect(UNPREPARE, 2);
     capture_disconnect(CLOSE, 1);
     retry_without_acquiring();
+#ifdef I30_WAVE_ARM_TEST
+    mixed_playback_keeps_driver_owned_slots();
+#endif
 
     output = (Driver){0};
     output.fail_call = 1; /* Driver returns a non-null output even on failed open. */

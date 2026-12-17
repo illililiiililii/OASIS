@@ -39,3 +39,42 @@ build:
 ```powershell
 python -B tools/build_ce_usb.py --compiler $gcc --rom-exports $exports --bearssl-source $bearssl --h264-source $h264bsd --virtual-lcd-bench --audio-playback --guidance-trial $output
 ```
+
+## Driver ownership and criteria for a standard build
+
+The ARM ownership fixture runs the common mixer into the production
+`ce_wave.c` playback backend with mocked WinMM calls. It fills every prepared
+header, tests a different mixed frame against a busy driver-owned slot, and
+compares every retained PCM sample. It then returns one slot and confirms
+that the pending frame is submitted once. A single-channel STOP preserves
+peer audio. A failed reset after global STOP keeps the queued header and its
+PCM alive, blocks a second lease, and allows cleanup only once reset succeeds.
+This models driver return codes and buffer ownership. A reset failure may
+leave already submitted PCM playing on a real unit.
+
+Focused reproduction in the same Python environment:
+
+```powershell
+python -B -m unittest test_ce_audio_preemption.AudioPreemption.test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases
+```
+
+Keep the experiment out of the standard build until these boundaries are
+verified:
+
+1. On the authorized WinCE guest, capture PCM after the stock wave driver
+   and verify real host playback while a phone sends overlapping media and
+   guidance. Verify both directions of channel STOP/restart, short guidance
+   followed immediately by STOP, and late packets after focus loss. The
+   trial can currently fail the projection when it receives unfocused PCM.
+2. Establish the OEM priority and attenuation policy, including the point
+   at which warnings, HFP and rear-camera priority take effect. The current
+   mixer sums at unity, and the driver's ownership after submission determines
+   what can still be playing when the stock source takes over.
+3. Establish what the WinCE driver does after reset or close failure,
+   including delayed completion and process/DLL shutdown. Record the
+   time from stock priority signal to release and resumed stock output.
+   The ARM mock cannot determine those properties.
+4. Check the gain policy and resource impact on the device, including
+   scheduler timing, queue footprint, CPU time, and audible clipping. Keep
+   the separate system-alert service unadvertised until its phone format,
+   focus, channel and lifecycle are demonstrated.
