@@ -353,6 +353,9 @@ static void free_ddraw_frame(Projection *video)
 #ifdef I30_CE_WAVE_CAPTURE
 static void stop_microphone(Projection *video);
 #endif
+#ifdef I30_CE_WAVE_NATIVE
+static void release_audio(Projection *video);
+#endif
 
 #ifdef I30_VIDEO_WORKER
 static void close_worker(VideoWorker *job);
@@ -766,8 +769,19 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     if (focus == NATIVE)
         yield_ddraw(video);
 #endif
-    if (!sent)
+    if (!sent) {
+        if (focus == NATIVE) {
+            /* Stock owns the surface even when its focus notification fails. */
+#ifdef I30_CE_WAVE_CAPTURE
+            video->mic_frame_ready = 0;
+            stop_microphone(video);
+#endif
+#ifdef I30_CE_WAVE_NATIVE
+            release_audio(video);
+#endif
+        }
         return 0;
+    }
     if (unsolicited) {
         OutputDebugStringW(focus == NATIVE ? L"i30 CE projection yielded to the stock display.\r\n" :
                                              L"i30 CE projection resumed on its authorized surface.\r\n");
@@ -873,10 +887,6 @@ static int reset_pointer(Projection *video)
 }
 
 #ifdef OASIS_GRACE19
-#ifdef I30_CE_WAVE_NATIVE
-static void release_audio(Projection *video);
-#endif
-
 static int local_exit_pending(Projection *video)
 {
     return video->local_exit && WaitForSingleObject(video->local_exit,0) == 0;

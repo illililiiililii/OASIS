@@ -20,7 +20,7 @@ uint32_t i30_field_decode_start(const I30FieldDiag *diag) { (void)diag; return 0
 #endif
 
 static I30Playback device;
-static int deny_acquire, deny_capture;
+static int deny_acquire, deny_capture, fail_wave_release;
 static Projection *preempt_acquire, *preempt_capture, *preempt_read;
 static unsigned mic_frames, mic_reads, mic_closes;
 static int empty_read;
@@ -48,7 +48,7 @@ MMRESULT i30_capture_release(I30Capture *in)
     if (in != &capture)
         return MMSYSERR_INVALHANDLE;
     ++mic_closes;
-    return MMSYSERR_NOERROR;
+    return fail_wave_release ? WAVERR_STILLPLAYING : MMSYSERR_NOERROR;
 }
 MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size)
 {
@@ -113,7 +113,7 @@ MMRESULT i30_playback_release(I30Playback *out)
     if (out != &device)
         return MMSYSERR_INVALHANDLE;
     ++releases;
-    return MMSYSERR_NOERROR;
+    return fail_wave_release ? WAVERR_STILLPLAYING : MMSYSERR_NOERROR;
 }
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
@@ -240,6 +240,14 @@ static int record(void *context, unsigned channel, unsigned flags, const uint8_t
     else
         return 0;
     return 1;
+}
+
+static int reject_stock_focus(void *context, unsigned channel, unsigned flags, const uint8_t *data, unsigned size)
+{
+    unsigned *attempts = context;
+    if (channel == VIDEO_CHANNEL && !flags && size == 6 && data[1] == 8 && data[3] == NATIVE)
+        ++*attempts;
+    return 0;
 }
 
 #ifdef OASIS_GRACE19
@@ -893,5 +901,27 @@ int exercise(void)
         stock_route.mic_input || stock_route.mic_active || acks != stock_acks + 1 ||
         acquires != playback_attempts || capture_attempts != input_attempts)
         return 95;
+
+    for (unsigned backing_driver_fails = 0; backing_driver_fails <= 1; ++backing_driver_fails) {
+        unsigned failed_writes = 0;
+        const I30SecureChannel failing = {.context = &failed_writes, .send = reject_stock_focus};
+        Projection losing = {.wire = &failing, .window = (CE_HANDLE)2, .usb_audio = 1,
+                             .state = STREAMING, .requested_focus = PROJECTED, .granted_focus = PROJECTED,
+                             .audio_focused = 1, .audio_output = &device, .mic_frame_ready = 1,
+                             .mic_active = 1, .mic_pending = 1, .mic_input = &capture};
+        playback_releases = releases;
+        input_releases = mic_closes;
+        fail_wave_release = backing_driver_fails;
+        if (poll_projection(&losing) || failed_writes != 1 ||
+            losing.audio_output || losing.audio_focused || losing.mic_input || losing.mic_active ||
+            losing.mic_pending || losing.mic_frame_ready ||
+            releases != playback_releases + 1 || mic_closes != input_releases + 1)
+            return 96 + backing_driver_fails;
+        release_audio(&losing);
+        stop_microphone(&losing);
+        if (releases != playback_releases + 1 || mic_closes != input_releases + 1)
+            return 98;
+    }
+    fail_wave_release = 0;
     return 0;
 }
