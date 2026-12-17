@@ -1,0 +1,26 @@
+{
+  "scope": "read-only FAT chain and LBA-range correlation; not file-handle attribution",
+  "path": "/Map/map/HM_LE_3d.hafp",
+  "file_size": 1143225932,
+  "first_cluster": 322478,
+  "last_cluster": 601585,
+  "clusters": 279108,
+  "nonconsecutive_transitions": 0,
+  "eoc": "0xfffffff",
+  "fat_sha256": "9047ac47566f7e2164657fa2b5306b4588082e7ea942b60be3cb0e0042603bf9",
+  "fat_copies_equal": true,
+  "file_fat_sector_min": 528887,
+  "file_fat_sector_max": 531067,
+  "observed_filtered_run": {
+    "requests": 2183,
+    "unique_sectors": 2183,
+    "longest_filtered_lba_run_requests": 2181,
+    "interleaved_other_requests": 862,
+    "first_image_lba": 528887,
+    "last_image_lba": 531067,
+    "host_span_s": 16.857761199993547,
+    "guest_tick_span": 2750673
+  },
+  "range_equals_observed": true,
+  "data_content_read": false
+}

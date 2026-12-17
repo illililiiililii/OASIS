@@ -184,3 +184,21 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_block_sample_summary.py docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-map-1.probe.json
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll
 ```
+
+## 지도 초기화 중 가상 MMC와 FAT 범위 대조
+
+같은 보조 부팅에서 service block 표본과 가상 MMC의 **완료된 읽기 요청**을 함께 기록했다. [기록기](../../../tools/oasis_mmc_read_trace.py)는 기존 마지막 32건 deque의 동작을 보존하면서 최대 30,000건의 LBA·섹터 수·guest tick·host monotonic 시각만 별도 저장한다. 전송 데이터와 파일 내용은 기록하지 않으며 관측 오류가 기존 요청 기록을 막지 않도록 했다. 두 단위 시험에서 deque와 상한·관측 실패, 파티션 경계 및 필터 사이의 다른 요청을 확인했다. 기록 지점은 이미지 읽기와 메모리 overlay 적용 이후이므로 개별 backing read의 소요 시간이나 물리 MMC 완료 시간이 아니다.
+
+[원본](terra-fast-viewer/block-mmc-1.probe.json)은 7,938개 요청, 기록 누락·오류 0, block 표본 1,162개를 보존한다. [MBR/BPB와 앱 이미지 해시를 대조한 집계](terra-fast-viewer/block-mmc-1-summary.json)는 Step1 시작→종료 guest tick 구간의 요청 3,132건 중 첫 파티션 932건·14,388섹터, 두 번째 파티션 2,200건·2,874섹터를 확인했다. 두 번째 파티션 FAT에 해당하는 2,183개는 서로 다른 단일 섹터 요청이다. 그중 FAT 요청만 추려 보면 이미지 LBA `528887..531067`의 2,181개가 오름차순으로 연속되며, **그 사이 전체 MMC 요청에는 다른 862건이 섞여 있다**. 첫 FAT 요청 완료부터 마지막까지 host 16.858초, guest 2,750,673 tick(32,768Hz 기준 83.944초)이다. 다른 요청, ARM 실행, 스케줄링 및 계측을 포함하므로 어느 쪽도 2,181개 FAT 읽기의 순수 장치 I/O 시간이라고 할 수 없다. 같은 Step1 구간의 block 표본 190개 중 `exfat.dll`은 53개였다.
+
+실행에 사용한 원본 full media는 읽기 전용으로 열었다. [별도 체인 검사](../../../tools/oasis_fat_trace_match.py)는 파일 내용을 읽지 않고 `/Map/map/HM_LE_3d.hafp` 디렉터리 항목과 두 FAT 사본을 비교했다. 파일 크기는 1,143,225,932바이트, 4,096바이트 클러스터 279,108개가 `322478..601585`로 연속이고 두 FAT가 일치하며 마지막 EOC는 `0x0fffffff`다. 이 체인에 대응하는 첫·마지막 FAT 섹터는 위 관측 범위 `528887..531067`과 정확히 같다. [원본 계산](terra-fast-viewer/block-mmc-1-file-match.json), 순환·짧은 체인·초과 체인·잘못된 EOC에 대한 부정 시험을 보존했다. 이 일치는 큰 지도 파일의 전체 체인 순회라는 **강한 가설**을 제공하지만 현재 기록에는 파일 핸들, 개별 클러스터 조회 및 FAT 요청의 스레드 연결이 없어 직접 증명하지 않는다. 이 파일의 체인은 연속이므로 이 관측을 단편화 자체의 증거로 삼지 않는다.
+
+InitMap 시작→중간 종료 마커에서는 845개 요청 중 두 번째 파티션 639건·32,651섹터, 그중 FAT 영역 195섹터였다. Step1과 동작 양상이 다르다. 한 회차만으로 성능 개선이나 실제 차량의 저장장치 비용을 판정하지 않는다. R4 시작 보조·RTC·software GL을 사용했고 consent 픽셀 19.238초, Step1 마커 27.061→44.606초, InitMap 마커 44.606→62.143초, 메뉴 ACK 후 프레임 변경 87.912초였다. [최종 화면](terra-fast-viewer/block-mmc-1.png)은 지도이고 메뉴 진입은 미확인이다. 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/block-mmc-1.{json,serial.log}`다. 순정 파일과 RC5를 바꾸지 않았고 실행 뒤 통합 홈을 복원한다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_mmc_read_trace test_oasis_fat_trace_match
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_mmc_trace_summary.py docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1.probe.json --disk 'D:/gd13my-h264-neon/build/recovery/media/gd13my-media-v2.img' --app 'C:/Users/Admin/astra27/geometry/stock-guarded.img'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_fat_trace_match.py 'D:/gd13my-h264-neon/build/recovery/media/gd13my-media-v2.img' docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1.probe.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1-summary.json
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll --mmc-read-trace
+```

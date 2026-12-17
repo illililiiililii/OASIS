@@ -1,6 +1,6 @@
 # 다음 작업
 
-Terra·Sol 통합 후보는 `e91652f`까지 USB 읽기 정리·재열거 대조를 반영하고 전체 회귀를 통과했다. Sol은 실제 USB 121과 같은 케이블 재연결의 미해결 경계를 계속 개발한다. Terra는 고의 보정 입력 유실 후 순정 `0x8401ff40` 타이머 호출이 반복되는 조건과 자연 발생 보정 정체의 관계를 분리한다. 해당 IRQ 마스크 표본은 순정 임계 구간과 일치하므로 영구 차단이라고 단정하지 않는다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+Terra·Sol 통합 후보는 `45d6405`까지 USB 대조를 반영하고 전체 회귀를 통과했다. Sol은 이전 USB control handle 반환 실패와 재열거 겹침을 수정·검증 중이다. Terra의 순정 보조 부팅 Step1에서는 두 번째 파티션 FAT의 2,181개 섹터를 순차적으로 요청한 필터 결과가 연속 지도 파일 `HM_LE_3d.hafp`의 전체 FAT 범위와 일치했다. 파일 핸들 및 개별 FAT 순회 연결은 미검증이므로 `exfat`의 핀된 extent 진입·종료를 제한적으로 추적한다. 고의 보정 입력 유실 후의 IRQ 마스크 표본은 순정 임계 구간과 일치하며 자연 정체 원인은 미확정이다. 단독 guest 전 자원을 협의하고 홈을 복원한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md), [저장장치 단서](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#지도-초기화-중-가상-mmc와-fat-범위-대조).
 
 승인된 실폰 벤치에서 `--observe-failed-out`을 켜고 첫 bulk OUT 121의 핸들 해제 결과와 이후 포트 모드·주소 표본을 수집한다. 실패 회차의 정상 모드 관측을 자동 재접속으로 집계하지 않는다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
