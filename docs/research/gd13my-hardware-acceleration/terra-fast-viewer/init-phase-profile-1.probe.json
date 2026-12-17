@@ -1,0 +1,852 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.14828590000979602,
+      "cpu_s": 0.15625,
+      "native_clock": true
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 10.645760100043844,
+      "ticks": 3740745,
+      "x": 400,
+      "y": 240,
+      "touch_samples": 0
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.645760100043844,
+      "ticks": 3740745,
+      "target": [
+        400,
+        240
+      ],
+      "touch_samples": 0,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.92156630003592,
+      "ticks": 3775090,
+      "target": null,
+      "touch_samples": 35,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.059195300040301,
+      "ticks": 3799210,
+      "x": 160,
+      "y": 96,
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.059195300040301,
+      "ticks": 3799210,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 35,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.196004600031301,
+      "ticks": 3832506,
+      "target": null,
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.264884600008372,
+      "ticks": 3845877,
+      "x": 160,
+      "y": 384,
+      "touch_samples": 70
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.264884600008372,
+      "ticks": 3845877,
+      "target": [
+        160,
+        384
+      ],
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.589357500022743,
+      "ticks": 3877862,
+      "target": null,
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.70685630000662,
+      "ticks": 3890447,
+      "x": 640,
+      "y": 384,
+      "touch_samples": 105
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.70685630000662,
+      "ticks": 3890447,
+      "target": [
+        640,
+        384
+      ],
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.94625120004639,
+      "ticks": 3922432,
+      "target": null,
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.16224350000266,
+      "ticks": 3949173,
+      "x": 640,
+      "y": 96,
+      "touch_samples": 140
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.16224350000266,
+      "ticks": 3949173,
+      "target": [
+        640,
+        96
+      ],
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.348570700036362,
+      "ticks": 3978012,
+      "target": null,
+      "touch_samples": 175,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.52921070001321,
+      "ticks": 3996888,
+      "x": 400,
+      "y": 230,
+      "touch_samples": 175
+    },
+    {
+      "event": "consent-log",
+      "wall_s": 21.727422300027683,
+      "cpu_s": 20.765625,
+      "ticks": 5652279
+    },
+    {
+      "event": "consent-pixels",
+      "wall_s": 22.459321800037287,
+      "cpu_s": 21.46875,
+      "ticks": 5751115,
+      "serial_marker": true,
+      "lcd_stats": {
+        "boot": {
+          "polls": 407,
+          "frames": 31,
+          "capture_seconds": 0.9272821005433798
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "event": "consent-touch-queued",
+      "wall_s": 22.459321800037287,
+      "ticks": 5751115
+    },
+    {
+      "event": "consent-spi-down",
+      "wall_s": 22.462656299991067,
+      "cpu_s": 21.484375,
+      "ticks": 5751441,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 802603,
+          "wall_ns": 4228988200,
+          "thread_cpu_ns": 4000000000
+        },
+        "devices_poll": {
+          "calls": 21938,
+          "wall_ns": 1214105500,
+          "thread_cpu_ns": 1312500000
+        },
+        "mmc_command": {
+          "calls": 3232,
+          "wall_ns": 95120800,
+          "thread_cpu_ns": 109375000
+        },
+        "backing_read": {
+          "calls": 1761,
+          "wall_ns": 42124100,
+          "thread_cpu_ns": 31250000
+        },
+        "lcd_capture": {
+          "calls": 407,
+          "wall_ns": 924178700,
+          "thread_cpu_ns": 1015625000
+        },
+        "uart_write": {
+          "calls": 52879,
+          "wall_ns": 44973300,
+          "thread_cpu_ns": 0
+        },
+        "serial_flush": {
+          "calls": 23,
+          "wall_ns": 8748000,
+          "thread_cpu_ns": 0
+        }
+      }
+    },
+    {
+      "event": "consent-spi-up",
+      "wall_s": 22.534695000038482,
+      "cpu_s": 21.546875,
+      "ticks": 5760824,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 804127,
+          "wall_ns": 4238785600,
+          "thread_cpu_ns": 4015625000
+        },
+        "devices_poll": {
+          "calls": 21974,
+          "wall_ns": 1217923000,
+          "thread_cpu_ns": 1328125000
+        },
+        "mmc_command": {
+          "calls": 3246,
+          "wall_ns": 95721400,
+          "thread_cpu_ns": 109375000
+        },
+        "backing_read": {
+          "calls": 1767,
+          "wall_ns": 42509300,
+          "thread_cpu_ns": 31250000
+        },
+        "lcd_capture": {
+          "calls": 409,
+          "wall_ns": 927430200,
+          "thread_cpu_ns": 1031250000
+        },
+        "uart_write": {
+          "calls": 53429,
+          "wall_ns": 45393400,
+          "thread_cpu_ns": 0
+        },
+        "serial_flush": {
+          "calls": 23,
+          "wall_ns": 8748000,
+          "thread_cpu_ns": 0
+        }
+      }
+    },
+    {
+      "event": "navi-step1-start",
+      "wall_s": 31.618125300039537,
+      "cpu_s": 30.140625,
+      "ticks": 7388125,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1039604,
+          "wall_ns": 5696113100,
+          "thread_cpu_ns": 5468750000
+        },
+        "devices_poll": {
+          "calls": 28179,
+          "wall_ns": 1749373200,
+          "thread_cpu_ns": 1937500000
+        },
+        "mmc_command": {
+          "calls": 5506,
+          "wall_ns": 145885600,
+          "thread_cpu_ns": 140625000
+        },
+        "backing_read": {
+          "calls": 2939,
+          "wall_ns": 62732300,
+          "thread_cpu_ns": 46875000
+        },
+        "lcd_capture": {
+          "calls": 675,
+          "wall_ns": 1378221100,
+          "thread_cpu_ns": 1562500000
+        },
+        "uart_write": {
+          "calls": 96417,
+          "wall_ns": 79898100,
+          "thread_cpu_ns": 0
+        },
+        "serial_flush": {
+          "calls": 32,
+          "wall_ns": 12091500,
+          "thread_cpu_ns": 0
+        }
+      }
+    },
+    {
+      "event": "navi-step1-end",
+      "wall_s": 52.547403700009454,
+      "cpu_s": 50.125,
+      "ticks": 10263336,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1472945,
+          "wall_ns": 8741133600,
+          "thread_cpu_ns": 8484375000
+        },
+        "devices_poll": {
+          "calls": 39146,
+          "wall_ns": 2957063200,
+          "thread_cpu_ns": 3125000000
+        },
+        "mmc_command": {
+          "calls": 10770,
+          "wall_ns": 271839500,
+          "thread_cpu_ns": 281250000
+        },
+        "backing_read": {
+          "calls": 6069,
+          "wall_ns": 99582000,
+          "thread_cpu_ns": 78125000
+        },
+        "lcd_capture": {
+          "calls": 1284,
+          "wall_ns": 2407198200,
+          "thread_cpu_ns": 2593750000
+        },
+        "uart_write": {
+          "calls": 177652,
+          "wall_ns": 148454100,
+          "thread_cpu_ns": 109375000
+        },
+        "serial_flush": {
+          "calls": 53,
+          "wall_ns": 19284800,
+          "thread_cpu_ns": 0
+        }
+      }
+    },
+    {
+      "event": "navi-init-map-start",
+      "wall_s": 52.5817847000435,
+      "cpu_s": 50.15625,
+      "ticks": 10267006,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1473500,
+          "wall_ns": 8745200300,
+          "thread_cpu_ns": 8484375000
+        },
+        "devices_poll": {
+          "calls": 39160,
+          "wall_ns": 2958862100,
+          "thread_cpu_ns": 3125000000
+        },
+        "mmc_command": {
+          "calls": 10785,
+          "wall_ns": 272614700,
+          "thread_cpu_ns": 281250000
+        },
+        "backing_read": {
+          "calls": 6079,
+          "wall_ns": 100135100,
+          "thread_cpu_ns": 78125000
+        },
+        "lcd_capture": {
+          "calls": 1285,
+          "wall_ns": 2408723200,
+          "thread_cpu_ns": 2593750000
+        },
+        "uart_write": {
+          "calls": 177703,
+          "wall_ns": 148575400,
+          "thread_cpu_ns": 109375000
+        },
+        "serial_flush": {
+          "calls": 53,
+          "wall_ns": 19284800,
+          "thread_cpu_ns": 0
+        }
+      }
+    },
+    {
+      "event": "navi-init-map-section-end",
+      "wall_s": 73.56818080000812,
+      "cpu_s": 70.171875,
+      "ticks": 13246813,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2037492,
+          "wall_ns": 11860888100,
+          "thread_cpu_ns": 11437500000
+        },
+        "devices_poll": {
+          "calls": 50526,
+          "wall_ns": 4194901400,
+          "thread_cpu_ns": 4265625000
+        },
+        "mmc_command": {
+          "calls": 13502,
+          "wall_ns": 342754800,
+          "thread_cpu_ns": 328125000
+        },
+        "backing_read": {
+          "calls": 6916,
+          "wall_ns": 126359800,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 1891,
+          "wall_ns": 3454944600,
+          "thread_cpu_ns": 3562500000
+        },
+        "uart_write": {
+          "calls": 247349,
+          "wall_ns": 207117000,
+          "thread_cpu_ns": 156250000
+        },
+        "serial_flush": {
+          "calls": 74,
+          "wall_ns": 26465800,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    },
+    {
+      "event": "navi-step2-start",
+      "wall_s": 73.63655819999985,
+      "cpu_s": 70.25,
+      "ticks": 13254417,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2038678,
+          "wall_ns": 11868404200,
+          "thread_cpu_ns": 11437500000
+        },
+        "devices_poll": {
+          "calls": 50555,
+          "wall_ns": 4199227900,
+          "thread_cpu_ns": 4296875000
+        },
+        "mmc_command": {
+          "calls": 13516,
+          "wall_ns": 343300400,
+          "thread_cpu_ns": 328125000
+        },
+        "backing_read": {
+          "calls": 6922,
+          "wall_ns": 126725900,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 1893,
+          "wall_ns": 3458502100,
+          "thread_cpu_ns": 3578125000
+        },
+        "uart_write": {
+          "calls": 247685,
+          "wall_ns": 207382200,
+          "thread_cpu_ns": 156250000
+        },
+        "serial_flush": {
+          "calls": 74,
+          "wall_ns": 26465800,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    },
+    {
+      "event": "navi-backup-restore",
+      "wall_s": 85.49350590002723,
+      "cpu_s": 81.765625,
+      "ticks": 15182641,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2326231,
+          "wall_ns": 13807872000,
+          "thread_cpu_ns": 13078125000
+        },
+        "devices_poll": {
+          "calls": 57910,
+          "wall_ns": 5018024500,
+          "thread_cpu_ns": 4984375000
+        },
+        "mmc_command": {
+          "calls": 14940,
+          "wall_ns": 366718500,
+          "thread_cpu_ns": 343750000
+        },
+        "backing_read": {
+          "calls": 7150,
+          "wall_ns": 133420200,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 2238,
+          "wall_ns": 4088712900,
+          "thread_cpu_ns": 4234375000
+        },
+        "uart_write": {
+          "calls": 290784,
+          "wall_ns": 242693600,
+          "thread_cpu_ns": 203125000
+        },
+        "serial_flush": {
+          "calls": 85,
+          "wall_ns": 32492800,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    },
+    {
+      "event": "navi-create-dsim",
+      "wall_s": 88.45228510000743,
+      "cpu_s": 84.65625,
+      "ticks": 15603424,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2390491,
+          "wall_ns": 14231007000,
+          "thread_cpu_ns": 13546875000
+        },
+        "devices_poll": {
+          "calls": 59515,
+          "wall_ns": 5194743400,
+          "thread_cpu_ns": 5187500000
+        },
+        "mmc_command": {
+          "calls": 15676,
+          "wall_ns": 384481400,
+          "thread_cpu_ns": 343750000
+        },
+        "backing_read": {
+          "calls": 7539,
+          "wall_ns": 140718100,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 2324,
+          "wall_ns": 4229615700,
+          "thread_cpu_ns": 4375000000
+        },
+        "uart_write": {
+          "calls": 303823,
+          "wall_ns": 252841200,
+          "thread_cpu_ns": 218750000
+        },
+        "serial_flush": {
+          "calls": 88,
+          "wall_ns": 33482600,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    },
+    {
+      "event": "consent-ack",
+      "wall_s": 94.62360220000846,
+      "cpu_s": 90.640625,
+      "ticks": 16381016,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2553395,
+          "wall_ns": 14987682900,
+          "thread_cpu_ns": 14359375000
+        },
+        "devices_poll": {
+          "calls": 62481,
+          "wall_ns": 5610723500,
+          "thread_cpu_ns": 5546875000
+        },
+        "mmc_command": {
+          "calls": 16393,
+          "wall_ns": 413344700,
+          "thread_cpu_ns": 390625000
+        },
+        "backing_read": {
+          "calls": 7796,
+          "wall_ns": 153351100,
+          "thread_cpu_ns": 140625000
+        },
+        "lcd_capture": {
+          "calls": 2502,
+          "wall_ns": 4571731100,
+          "thread_cpu_ns": 4656250000
+        },
+        "uart_write": {
+          "calls": 323894,
+          "wall_ns": 267918200,
+          "thread_cpu_ns": 218750000
+        },
+        "serial_flush": {
+          "calls": 95,
+          "wall_ns": 36276100,
+          "thread_cpu_ns": 46875000
+        }
+      }
+    },
+    {
+      "event": "navigation-ready-log",
+      "wall_s": 95.58383409999078,
+      "cpu_s": 91.59375,
+      "ticks": 16523634
+    },
+    {
+      "event": "menu-request-queued",
+      "wall_s": 95.58383409999078,
+      "ticks": 16523634
+    },
+    {
+      "event": "frame-changed-after-navigation-ready",
+      "wall_s": 99.5254447000334,
+      "cpu_s": 95.453125,
+      "ticks": 17071566
+    },
+    {
+      "event": "menu-ack-log",
+      "wall_s": 101.16393969999626,
+      "cpu_s": 97.046875,
+      "ticks": 17270815
+    },
+    {
+      "event": "frame-changed-after-menu-ack",
+      "wall_s": 101.90643339999951,
+      "cpu_s": 97.796875,
+      "ticks": 17365981
+    },
+    {
+      "event": "phase-profile-snapshot",
+      "wall_s": 101.9754479000112,
+      "ticks": 17365981,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2808680,
+          "wall_ns": 15932304400,
+          "thread_cpu_ns": 15343750000
+        },
+        "devices_poll": {
+          "calls": 66239,
+          "wall_ns": 6220700600,
+          "thread_cpu_ns": 6109375000
+        },
+        "mmc_command": {
+          "calls": 17063,
+          "wall_ns": 424059200,
+          "thread_cpu_ns": 390625000
+        },
+        "backing_read": {
+          "calls": 7938,
+          "wall_ns": 157498000,
+          "thread_cpu_ns": 140625000
+        },
+        "lcd_capture": {
+          "calls": 2710,
+          "wall_ns": 5080701100,
+          "thread_cpu_ns": 5093750000
+        },
+        "uart_write": {
+          "calls": 358535,
+          "wall_ns": 293915300,
+          "thread_cpu_ns": 234375000
+        },
+        "serial_flush": {
+          "calls": 102,
+          "wall_ns": 38491100,
+          "thread_cpu_ns": 62500000
+        }
+      }
+    }
+  ],
+  "wall_s": 102.00057910004398,
+  "cpu_s": 97.875,
+  "rss_bytes": 428654592,
+  "peak_rss_bytes": 485302272,
+  "process_page_faults": 2461922,
+  "host_available_before_bytes": 3158745088,
+  "host_available_min_bytes": 2705711104,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 3067432960,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": true,
+    "cached_scanout_experiment": false,
+    "calibration_observe": true,
+    "calibration_call_trace": false,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}
