@@ -1,6 +1,6 @@
 # 다음 작업
 
-승인된 실폰 벤치에서 `--observe-failed-out`을 켜고 첫 bulk OUT 121의 핸들 해제 결과와 이후 포트 모드·주소 표본을 수집한다. `host_close_failed`와 전송 오류를 함께 확인한다. 실패 회차의 정상 모드 관측을 자동 재접속으로 집계하지 않는다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+같은 AOA 주소에서 두 WinUSB 반환 성공, EP0 응답, HALT 비트 0, 5초 bulk OUT 121을 실폰에서 관측했다. 다음 독립 대조는 새 정상 세션에 대해 폰 쪽 accessory 읽기 시작·종료와 실제 첫 bulk OUT을 같은 타임라인에 연결한다. 외부 초기화로 만든 기준 세션이나 AOA 상태 관찰을 자동 재접속 성공으로 집계하지 않는다. [실폰 대조](research/gd13my-hardware-acceleration/oasis29.md#12월-17일-실폰-동일-주소-대조).
 
 PC 복구 모형의 독립 해시 입력 검증을 보강했다. 실제 장치별 원본, 독립 신뢰점 및 APP 없는 서비스 진입의 읽기 전용 근거가 필요하다. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).
 
