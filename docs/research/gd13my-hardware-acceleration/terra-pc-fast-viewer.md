@@ -141,3 +141,18 @@ $env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-timer-fast.dll).P
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_fast_research test_gd13my_native_timer
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_timer_fast_bench.py build/oasis-research/oasis-timer-fast.dll
 ```
+
+## 정상 보조 부팅의 IRQ 마스크 표본
+
+기존 native block-clock 함수를 그대로 호출하는 별도 [연구 DLL](../../../tools/oasis_irq_mask_sampler.c)에서 일정이 된 서비스 경계 256회마다 CPSR을 한 번 읽었다. prefetch 복귀 및 VFP 재시도 감시가 켜진 경계는 제외한다. 기존 `service_block` 및 IRQ·장치 호출 순서는 변경하지 않는다. 이 서비스 경계는 **IRQ와 장치 poll 양쪽을 포함**하므로 모든 표본을 IRQ poll이라고 부르지 않는다. 정상 서비스 전에 취한 표본이기 때문에 제외하지 못한 다른 상태 전이와 고정 주기 alias의 가능성도 남는다. 합성 Unicorn 명령 루프에서는 sampler on/off의 서비스 주소·크기·단위와 최종 레지스터가 일치했고, 마스크/비마스크 및 잘못된 주기를 대조했다.
+
+USB 없는 단일 guest 한 회에서 R4 내비 시작 보조·RTC·software GL과 정상 자동 보정을 사용했고 고의 유실은 주입하지 않았다. [원본](terra-fast-viewer/irq-mask-map-1.probe.json)의 서비스 가능 2,380,457회에서 표본 9,298개 중 IRQ 마스크 362개(3.89%), 비마스크 8,936개, 레지스터 읽기 오류 0이었다. Step1 시작→종료 로그 마커 사이는 표본 1,522개 중 89개, InitMap 시작→중간 종료 마커 사이는 1,591개 중 79개가 마스크였다. 이는 단일 경로의 표본이며 시간 비율·모든 IRQ의 비율·최적화 효과가 아니다. 표본화 영향의 대조 반복이 없어 오버헤드도 확정하지 않는다. 이 조건에서 마스크된 경우만 서비스 경계를 생략하는 후보는 적중 범위가 제한적일 수 있으므로 구현·적용하지 않았다.
+
+동의 픽셀 host 21.523초, 동의 ACK 97.584초, 메뉴 ACK 뒤 프레임 변경 105.187초였다. [마지막 PNG](terra-fast-viewer/irq-mask-map-1.png)는 지도이며 메뉴 진입을 확인하지 않는다. 이 회차의 host CPU 시간은 100.344초, 최저 가용 메모리는 약 2.41GiB였으며 로그 마커 사이 값은 함수 순수 시간으로 해석하지 않는다. 원본 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/irq-mask-map-1.{json,serial.log}`에 보존했고, 실제 연구 DLL SHA-256은 `c5a09c9b9b08708919c82db132ea467328b496b90c19e1b6447d91e624a4c097`다. 단독 시험 후 원래 통합 홈을 복원한다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-irq-sampler.dll tools/oasis_irq_mask_sampler.c
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_irq_mask_sampler
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --irq-mask-sampler build/oasis-research/oasis-irq-sampler.dll
+```
