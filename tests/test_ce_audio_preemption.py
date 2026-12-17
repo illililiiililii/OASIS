@@ -15,6 +15,10 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_guidance_trial_real_projection_wire_dispatch(self):
+        self.run_arm('ce_guidance_wire.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_trial_guidance_service_descriptor_bounds(self):
         self.run_arm('ce_guidance_services.c')
 
@@ -159,7 +163,7 @@ class AudioPreemption(unittest.TestCase):
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c',
-                          'ce_pcm_prepare_equivalence.c', 'test_ce_wave.c'):
+                          'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'test_ce_wave.c'):
                 limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)

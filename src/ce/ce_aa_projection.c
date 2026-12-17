@@ -19,6 +19,9 @@ int32_t SendMessageW(CE_HANDLE, uint32_t, uint32_t, int32_t);
 #ifdef I30_CE_WAVE_NATIVE
 #include "ce_wave.h"
 #endif
+#ifdef I30_GUIDANCE_TRIAL
+#include "experiments/ce_guidance_resample.h"
+#endif
 #ifdef I30_UI_CONFIG_EXPERIMENT
 #include "ce_aa_uiconfig.h"
 #endif
@@ -139,6 +142,13 @@ typedef struct Projection {
     I30Playback *audio_output;
     unsigned audio_used;
     uint8_t *audio_block;
+#ifdef I30_GUIDANCE_TRIAL
+    enum VideoState guidance_state;
+    uint32_t guidance_session;
+    I30GuidanceResampler guidance_resampler;
+    uint8_t *guidance_block;
+    unsigned guidance_used;
+#endif
 #ifdef I30_PCM_CREDIT_TRIAL
 #ifndef I30_VIRTUAL_LCD_BENCH
 #error PCM credit experiment requires isolated playback
@@ -1098,6 +1108,16 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
 #endif
 
 #ifdef I30_CE_WAVE_NATIVE
+ #ifdef I30_GUIDANCE_TRIAL
+static void guidance_stop(Projection *video)
+{
+    if (video->guidance_block) LocalFree(video->guidance_block);
+    video->guidance_block = 0;
+    video->guidance_used = 0;
+    i30_guidance_reset(&video->guidance_resampler);
+    if (video->guidance_state == STREAMING) video->guidance_state = CONFIGURED;
+}
+ #endif
 static int release_audio_output(Projection *video)
 {
     video->audio_used = 0;
@@ -1144,6 +1164,9 @@ static void check_music_start(Projection *video)
 
 static void release_audio(Projection *video)
 {
+#ifdef I30_GUIDANCE_TRIAL
+    guidance_stop(video);
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     video->music_wait = 0;
 #endif
@@ -1395,6 +1418,76 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     }
     return 0;
 }
+
+#ifdef I30_GUIDANCE_TRIAL
+/* Guidance uses the existing projection WaveOut lease. This isolated trial
+ * never fabricates playback: busy/error or absent focus fails the session
+ * without an ACK. It cannot mix with active media or flush a short tail. */
+static int guidance_message(Projection *video, unsigned flags, unsigned code,
+                            const uint8_t *message, unsigned length)
+{
+    const unsigned channel = I30_PROJECTION_GUIDANCE_CHANNEL;
+    uint32_t one = 0, two = 0;
+    int present;
+    if (length < 2U) return 0;
+    if (flags == CONTROL) {
+        if (code == CLOSE) {
+            guidance_stop(video);
+            video->guidance_state = ADVERTISED;
+            return 1;
+        }
+        if (code != OPEN || video->guidance_state != ADVERTISED ||
+            fields(message + 2, length - 2, &one, &two) != 3 || two != channel) return 0;
+        const uint8_t accepted[] = {0, 8, 8, 0};
+        video->guidance_state = OPENED;
+        return video->wire->send(video->wire->context, channel, CONTROL, accepted, sizeof(accepted));
+    }
+    if (flags || video->guidance_state == ADVERTISED) return 0;
+    if (code == DATA) {
+        size_t offset = 10U;
+        if (video->guidance_state != STREAMING || length <= 10U || ((length - 10U) & 1U) ||
+            !video->audio_focused || !video->audio_output || video->audio_state == STREAMING ||
+            i30_projection_surface() != video->window || !video->guidance_block) return 0;
+        while (offset < length || video->guidance_resampler.phase) {
+            size_t consumed = 0, produced = 0;
+            if (i30_guidance_convert(&video->guidance_resampler, message + offset, length - offset,
+                    video->guidance_block + video->guidance_used, I30_PLAYBACK_BYTES - video->guidance_used,
+                    &consumed, &produced)) return 0;
+            offset += consumed;
+            video->guidance_used += (unsigned)produced;
+            if (video->guidance_used == I30_PLAYBACK_BYTES) {
+                if (i30_projection_surface() != video->window ||
+                    i30_playback_write(video->audio_output, video->guidance_block, I30_PLAYBACK_BYTES) != MMSYSERR_NOERROR)
+                    return 0;
+                video->guidance_used = 0;
+            } else if (!consumed && !produced) return 0;
+        }
+        uint8_t ack[10] = {0x80, 4, 8};
+        uint8_t *end = put_varint(ack + 3, video->guidance_session);
+        *end++ = 16; *end++ = 1;
+        return video->wire->send(video->wire->context, channel, 0, ack, (unsigned)(end - ack));
+    }
+    present = fields(message + 2, length - 2, &one, &two);
+    if (present < 0) return 0;
+    if (code == SETUP && (present & 1) && one == 1U &&
+        (video->guidance_state == OPENED || video->guidance_state == CONFIGURED)) {
+        const uint8_t config[] = {0x80, 3, 8, 2, 16, 1, 26, 1, 0};
+        video->guidance_state = CONFIGURED;
+        return video->wire->send(video->wire->context, channel, 0, config, sizeof(config));
+    }
+    if (code == START && present == 3 && !(one & 0x80000000U) && !two &&
+        video->guidance_state == CONFIGURED) {
+        guidance_stop(video);
+        video->guidance_block = LocalAlloc(0, I30_PLAYBACK_BYTES);
+        if (!video->guidance_block) return 0;
+        video->guidance_session = one;
+        video->guidance_state = STREAMING;
+        return 1;
+    }
+    if (code == STOP) { guidance_stop(video); return 1; }
+    return 0;
+}
+#endif
 #endif
 
 #ifdef I30_CE_WAVE_CAPTURE
@@ -2068,6 +2161,16 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             if (!audio_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
                 exit_reason = 10U;
+                break;
+            }
+            continue;
+        }
+#endif
+#ifdef I30_GUIDANCE_TRIAL
+        if (channel == I30_PROJECTION_GUIDANCE_CHANNEL && video.playback && video.usb_audio) {
+            if (!guidance_message(&video, flags, code, message, (unsigned)size)) {
+                report_rejected_message(channel, flags, code);
+                exit_reason = 12U;
                 break;
             }
             continue;
