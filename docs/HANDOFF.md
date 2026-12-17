@@ -1,6 +1,7 @@
 # 최신 인계 진입점
 
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. PC 전체 557개 시험 중 실패 0, skip 69이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+PC WinUSB 핸들 개방 시 구성에서 고른 양방향 엔드포인트를 실제 열린 인터페이스의 bulk 파이프 목록과 대조한다. 잘못된 유형은 전송 전에 거부하며 관련 55건이 통과했다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 격리 실폰 벤치의 선택형 `--observe-failed-out`은 bulk OUT 121 실패 뒤 핸들 해제와 USB 재열거 표본을 남긴다. 가짜 장치와 관련 시험 20건 통과. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 

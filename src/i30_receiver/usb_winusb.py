@@ -22,6 +22,7 @@ FILE_SHARE_READ = 0x1
 FILE_SHARE_WRITE = 0x2
 OPEN_EXISTING = 0x3
 FILE_FLAG_OVERLAPPED = 0x40000000
+USBD_PIPE_TYPE_BULK = 2
 PIPE_TRANSFER_TIMEOUT = 0x3
 ERROR_NO_MORE_ITEMS = 259
 ERROR_INVALID_PARAMETER = 87
@@ -63,9 +64,9 @@ class _InterfaceDetail(ctypes.Structure):
 class _PipeInformation(ctypes.Structure):
     _fields_ = [
         ('PipeType', ctypes.c_uint32),
-        ('EndpointAddress', ctypes.c_ubyte),
-        ('Interval', ctypes.c_uint16),
+        ('PipeId', ctypes.c_ubyte),
         ('MaximumPacketSize', ctypes.c_uint16),
+        ('Interval', ctypes.c_ubyte),
     ]
 
 
@@ -306,7 +307,7 @@ class WinUsbBulkHandle:
             raise InterfaceNotReady(f'AOA WinUSB initialization failed [native={error}]')
         self._interface_handle = interface
         try:
-            endpoints = set()
+            bulk_endpoints = set()
             for index in range(16):
                 pipe = _PipeInformation()
                 if not winusb.WinUsb_QueryPipe(interface, 0, index, ctypes.byref(pipe)):
@@ -314,10 +315,10 @@ class WinUsbBulkHandle:
                     if error in (ERROR_NO_MORE_ITEMS, ERROR_INVALID_PARAMETER):
                         break
                     raise InterfaceNotReady(f'WinUSB pipe query failed [native={error}]')
-                if pipe.EndpointAddress:
-                    endpoints.add(pipe.EndpointAddress)
+                if pipe.PipeType == USBD_PIPE_TYPE_BULK and pipe.PipeId:
+                    bulk_endpoints.add(pipe.PipeId)
             expected = {self.input_endpoint, self.output_endpoint}
-            if not expected.issubset(endpoints):
+            if not expected.issubset(bulk_endpoints):
                 raise InterfaceNotReady('AOA WinUSB interface has unexpected bulk endpoints')
             self._set_timeout(self.input_endpoint, DEFAULT_TIMEOUT_MS)
             self._set_timeout(self.output_endpoint, DEFAULT_TIMEOUT_MS)
