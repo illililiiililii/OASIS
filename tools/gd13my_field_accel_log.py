@@ -121,6 +121,7 @@ def summarize(data):
                                          'vid_fail_sw_pictures', 'vid_return_ok_unknown', 'ddraw_submit_ok')},
             'ddraw_unavailable_events': sums['ddraw_unavailable'][0],
             'vid1_completed_per_second': round(sums['vid_decode_try_ok'][1] * 1000 / dec_ms, 3) if dec_ms else 'UNKNOWN',
+            'vid1_completed_per_second_basis': 'adapter-reported decode before presentation',
             'local_present_mean_ms': round(local_ms / local_samples, 3) if local_samples else 'UNKNOWN',
             'local_present_max_ms': max(row['presentation_max_ms'][0] for row in detail) if local_samples else 'UNKNOWN',
             'detail_windows': len(detail),

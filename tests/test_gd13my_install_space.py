@@ -106,5 +106,8 @@ class FieldAcceleration(unittest.TestCase):
         self.assertEqual(evidence['system_cpu_busy_percent'], 'UNKNOWN')
         accel = evidence['accelerated_counts_and_local_delay']
         self.assertEqual(accel['vid_decode_try_ok'], [61, 60])
+        self.assertEqual(accel['vid1_completed_per_second'], 12.0)
+        self.assertEqual(accel['vid1_completed_per_second_basis'], 'adapter-reported decode before presentation')
+        self.assertEqual(evidence['dma_fence_and_physical_lcd_scanout'], 'UNKNOWN')
         self.assertEqual(accel['local_present_mean_ms'], 3.0)
         self.assertEqual(accel['local_present_max_ms'], 7)
