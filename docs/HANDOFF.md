@@ -1,6 +1,8 @@
 # 최신 인계 진입점
 
 Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `0ba32fa`까지 반영한 PC 전체 564개 시험 중 실패 0, skip 69이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+선택형 통합 홈 Bluetooth 경로에서 순정 곡 표시가 무효화되면 이전 관측에 연결된 대기 명령을 거부한다. ARM 격리 시험으로 게시 전·후 무효화와 새 입력을 대조했다. [Bluetooth 인계](research/gd13my-hardware-acceleration/bluetooth18.md).
+
 격리 실폰 벤치에 AOA 열거 시간 초과와 WinUSB 인터페이스 개방 실패를 구분하는 `host_acquire_failed` 진단을 연결했다. 가짜 API와 관련 PC 시험 65건 통과. [USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 PC USB 브리지는 호스트 파이프 timeout 설정 실패 시 발행하지 않은 버전 요청을 근거로 응답 복구를 시작하지 않는다. 실제 bulk OUT timeout의 기존 동작을 보존하고 두 경우를 로그에서 구분한다. [PC 브리지 결과](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
