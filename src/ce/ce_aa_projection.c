@@ -738,6 +738,19 @@ static int present_uyvy(void *context, const I30VideoGeometry *geometry, const u
 #endif
 #endif
 
+static void release_failed_native_focus_audio(Projection *video)
+{
+    /* Stock owns the surface even if worker revocation or phone notification fails. */
+    (void)video;
+#ifdef I30_CE_WAVE_CAPTURE
+    video->mic_frame_ready = 0;
+    stop_microphone(video);
+#endif
+#ifdef I30_CE_WAVE_NATIVE
+    release_audio(video);
+#endif
+}
+
 static int update_focus(const I30SecureChannel *wire, Projection *video, unsigned unsolicited)
 {
 #ifdef I30_RETURN15_TRIAL
@@ -751,8 +764,10 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     if (unsolicited && focus == video->granted_focus)
         return 1;
 #ifdef I30_VIDEO_WORKER
-    if (focus == NATIVE && video->worker.pending && !SetEvent(video->worker.revoked))
+    if (focus == NATIVE && video->worker.pending && !SetEvent(video->worker.revoked)) {
+        release_failed_native_focus_audio(video);
         return 0;
+    }
 #endif
     const uint8_t reply[] = {0x80, 8, 8, (uint8_t)focus, 16, (uint8_t)unsolicited};
 #if defined(I30_CE_DDRAW_OUTPUT) && defined(I30_DDRAW_RECHECK_TRIAL)
@@ -770,16 +785,8 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
         yield_ddraw(video);
 #endif
     if (!sent) {
-        if (focus == NATIVE) {
-            /* Stock owns the surface even when its focus notification fails. */
-#ifdef I30_CE_WAVE_CAPTURE
-            video->mic_frame_ready = 0;
-            stop_microphone(video);
-#endif
-#ifdef I30_CE_WAVE_NATIVE
-            release_audio(video);
-#endif
-        }
+        if (focus == NATIVE)
+            release_failed_native_focus_audio(video);
         return 0;
     }
     if (unsolicited) {
