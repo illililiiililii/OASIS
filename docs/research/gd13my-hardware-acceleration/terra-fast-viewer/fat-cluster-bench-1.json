@@ -1,0 +1,66 @@
+{
+  "scope": "isolated stock exfat ARM extent with RAM lookup and no-op locks, not WinCE or real MMC",
+  "logical_file_bytes": 1143225932,
+  "samples": [
+    {
+      "repeat": 0,
+      "cluster_bytes": 4096,
+      "clusters": 279108,
+      "extent_bytes": 1143226368,
+      "fat_sha256": "bc9e42381c9c5aedd322f7aef4ff8fc6e6d2217f728e87c8cfc8dff2af826ba0",
+      "status": 0,
+      "wall_s": 0.35756389994639903,
+      "cpu_s": 0.34375
+    },
+    {
+      "repeat": 0,
+      "cluster_bytes": 32768,
+      "clusters": 34889,
+      "extent_bytes": 1143242752,
+      "fat_sha256": "0bd8d9bfbf80163553d12a384c2dd57815557c70e47991583224adfbba526a81",
+      "status": 0,
+      "wall_s": 0.052433300006669015,
+      "cpu_s": 0.03125
+    },
+    {
+      "repeat": 1,
+      "cluster_bytes": 32768,
+      "clusters": 34889,
+      "extent_bytes": 1143242752,
+      "fat_sha256": "0bd8d9bfbf80163553d12a384c2dd57815557c70e47991583224adfbba526a81",
+      "status": 0,
+      "wall_s": 0.0412967000156641,
+      "cpu_s": 0.03125
+    },
+    {
+      "repeat": 1,
+      "cluster_bytes": 4096,
+      "clusters": 279108,
+      "extent_bytes": 1143226368,
+      "fat_sha256": "bc9e42381c9c5aedd322f7aef4ff8fc6e6d2217f728e87c8cfc8dff2af826ba0",
+      "status": 0,
+      "wall_s": 0.32859170000301674,
+      "cpu_s": 0.328125
+    },
+    {
+      "repeat": 2,
+      "cluster_bytes": 4096,
+      "clusters": 279108,
+      "extent_bytes": 1143226368,
+      "fat_sha256": "bc9e42381c9c5aedd322f7aef4ff8fc6e6d2217f728e87c8cfc8dff2af826ba0",
+      "status": 0,
+      "wall_s": 0.3637907999800518,
+      "cpu_s": 0.328125
+    },
+    {
+      "repeat": 2,
+      "cluster_bytes": 32768,
+      "clusters": 34889,
+      "extent_bytes": 1143242752,
+      "fat_sha256": "0bd8d9bfbf80163553d12a384c2dd57815557c70e47991583224adfbba526a81",
+      "status": 0,
+      "wall_s": 0.03993400000035763,
+      "cpu_s": 0.03125
+    }
+  ]
+}

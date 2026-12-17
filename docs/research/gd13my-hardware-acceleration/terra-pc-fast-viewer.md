@@ -219,3 +219,15 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_extent_correlation.py docs/research/gd13my-hardware-acceleration/terra-fast-viewer/extent-mmc-1.probe.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1-file-match.json docs/research/gd13my-hardware-acceleration/terra-fast-viewer/block-mmc-1.probe.json
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 200 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --block-sampler build/oasis-research/oasis-block-sampler.dll --mmc-read-trace --fat-extent-trace
 ```
+
+## 순정 ARM extent의 클러스터 수 격리 대조
+
+기존 `av9_cost.setup`을 재사용해 핀된 순정 `exfat.dll` extent 코드만 별도 Unicorn에서 실행했다. FAT 조회는 RAM 대역, 잠금은 no-op이며 guest 운영체제·스케줄러·MMC는 없다. 논리 크기 1,143,225,932바이트의 합성 연속 체인을 4KiB(279,108개)와 32KiB(34,889개) 단위로 구성하고 순서를 교차해 세 번씩 실행했다. [원본](terra-fast-viewer/fat-cluster-bench-1.json)의 host wall 중앙값은 각각 0.3576초와 0.0413초였고, 반환 상태·체인 길이·올림된 extent 바이트 수를 확인했다. 생성한 4KiB 체인과 실제 지도 FAT는 값이 같은 체인이 아니라 **같은 클러스터 수의 합성 체인**이다. 작은 동등 크기와 잘못된 결과를 확인하는 [시험](../../../tests/test_oasis_fat_cluster_bench.py)도 있다.
+
+이 대조는 순정 함수의 반복 횟수가 클러스터 수에 따라 달라질 수 있음을 격리해 보여 준다. 대역이 실제 조회·잠금·IRQ·저장장치를 생략하므로 위 WinCE의 19.533초에서 빼거나 실제 부팅 향상률로 환산하지 않는다. 32KiB 가상 디스크를 실제로 만들거나 차량 파티션을 재포맷하지 않았고, 기존 순정 이미지의 변경을 권고하지 않는다. 큰 연속 파일도 전체 FAT 순회를 겪을 수 있으므로 다음 최적화는 필요한 게스트 연산·IRQ·I/O 순서를 생략하지 않는 PC 구현과 동치 검증에 한정한다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_fat_cluster_bench
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_fat_cluster_bench.py 'D:/i30_2013/GD13MY'
+```
