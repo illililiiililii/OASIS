@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+WinCE 초기 AOA·AAP 전송은 완료 또는 핸들 정리 중 정지 이벤트가 설정되면 성공으로 전달하지 않는다. ARM에서 세 전송 방향·종류와 두 취소 시점을 교차 검증했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
+
 WinCE USB 장치 경로에서 파이프 개방 중 기존 리스너의 취소를 관측하면 Attach를 수락하지 않고 이미 확보한 파이프만 닫는다. ARM 취소·실패 후 재진입 대조와 관련 회귀 23건을 확인했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).
 
 WinCE PCM 크레딧과 사용자 종료 기능을 함께 켠 ARM 대조에서 `57e2b9a` 전후 네 종료 조건 모두 보류 버퍼를 반환하고 오디오 크레딧을 보내지 않았다. 활성 스트림의 포커스 상실은 기존대로 크레딧을 반환한다. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).

@@ -328,8 +328,14 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         USB_FIELD(link, "usb_transfer_close_failed", kind, link->stage);
         result = -1;
     }
-    if (!completed && !interrupted)
+    /* Startup must not proceed after a stop signaled inside a driver call.
+     * Do not add another event lookup to the resident video transfer path. */
+    if (result >= 0 && link->stage == USB_STAGE_VERSION && !running(link->stop)) {
+        result = -1;
         report_deadline(link, kind);
+    } else if (!completed && !interrupted) {
+        report_deadline(link, kind);
+    }
 #if I30_AA_DIAGNOSTICS
     {
         unsigned sequence = ++link->diag_transfer_count[kind < 3U ? kind : 0U];
