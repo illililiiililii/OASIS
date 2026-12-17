@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `34ff77f`까지 반영하고 ARM 벤치 입력을 갖춘 PC 전체 568개 시험 중 실패 0, skip 17이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
+Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `34ff77f`와 Terra 보정 드라이버 관측까지 반영하고 ARM 벤치 입력을 갖춘 PC 전체 569개 시험 중 실패 0, skip 17이며 실기 승인을 의미하지 않는다. 기준·누락 자산·부정 픽스처와 다음 작업은 [통합 기록](research/gd13my-hardware-acceleration/terra-sol-integration.md)을 따른다. 실기 HOLD, RC6 보류 유지.
 PC 수동 복구 검사 실행기·판정기는 잘리거나 다른 행에 포함된 UART 종료 문구를 거부한다. 관련 26건을 통과했고 기존 13번의 판정은 일치한다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
 
 선택형 통합 홈 Bluetooth 경로에서 순정 곡 표시가 무효화되면 이전 관측에 연결된 대기 명령을 거부한다. ARM 격리 시험으로 게시 전·후 무효화와 새 입력을 대조했다. [Bluetooth 인계](research/gd13my-hardware-acceleration/bluetooth18.md).

@@ -74,3 +74,9 @@ Sol과 조율하고 기존 통합 홈 뷰어를 정상 종료한 뒤, USB 없는
 [대조 원본](terra-fast-viewer/init-phase-control-1.probe.json), [계측 원본](terra-fast-viewer/init-phase-profile-1.probe.json), [마커 차분](terra-fast-viewer/init-phase-summary-1.json), [차분 도구](../../../tools/oasis_perf_phase_summary.py). PNG도 같은 디렉터리에 보존했다. 이번 관측의 guest·host 속도와 오래된 별도 메모리 압박 회차를 직접 비교하지 않는다. 종료 후 기존 뷰어를 원래 입력 및 상태로 다시 시작했다.
 
 `OmapIntc.pending()`의 임시 리스트 생성을 없애기 위해 모든 소스 콜백은 계속 호출하면서 첫 IRQ만 보관하는 Python 루프를 탐색했다. 부작용 없는 가짜 소스 네 개·모두 비활성인 독립 마이크로 실험에서 20만 회 × 5의 중앙값은 기존 대비 약 1.04배의 시간이었다. 실행 중 통합 홈이 있어 노이즈가 있으며 실제 Unicorn·타이머 부작용을 포함하지 않는다. 개선 근거가 부족해 코어에는 적용하지 않았다. 특히 첫 pending에서 조기 탈출하면 뒤쪽 마스크된 타이머의 latch 갱신을 생략할 수 있으므로 허용하지 않는다.
+
+## 보정 중 순정 드라이버 입력 관측
+
+순정 `digen_touch.dll`의 `0xc0841350` 경로가 `0xc0841368`의 SPI 읽기 호출 뒤 `0xc084136c`부터 반환 워드를 상태·X·Y로 분리함을 확인했다. 상위 바이트가 `0xc1`이면 상태 3, 그 밖에는 상태 1로 작성한다. [해석 코드](../../../tools/oasis_touch_decode.py)는 핀된 순정 ROM에서 직접 읽은 `0xc084136c..0xc08413a8` ARM 명령을 Unicorn에서 실행하여 15개 합성 입력의 세 출력과 대조했다. 이 드라이버 입력 자체는 GWES의 보정점 수락 여부를 나타내지 않는다.
+
+선택형 `--calibration-driver-trace`는 `--calibration-call-trace --calibration-observe`와 함께 쓰며, USB 없는 probe의 `TouchCalibrate` 호출 중에만 driver PC의 ARM 명령과 물리 매핑을 확인하고 합성 값·host wall·guest tick·SPI 소비 수를 기록한다. 최대 512건이며 초과·미일치 건수도 별도로 남긴다. 한 단독 정상 회차에서 PC `0xc084136c`는 물리 `0x80caa36c`로 관찰됐고 표적 여섯 개 각각 34개 상태 3과 1개 상태 1, 총 210개가 기록됐으며 누락·매핑 거부는 0이었다. API는 host 8.438초 진입해 10.117초에 1을 반환했다. [원본 probe](terra-fast-viewer/cal-driver-trace-1.probe.json), [화면](terra-fast-viewer/cal-driver-trace-1.png), 전체 serial `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-driver-trace-1.serial.log`. 이는 정상 시 드라이버 입력과 API 반환을 연결한 사례이며 기존 두 정체 회차의 원인은 확인하지 못한다. 계측의 오버헤드도 한 회로 판정할 수 없다. 입력은 추가하거나 재전송하지 않았다.

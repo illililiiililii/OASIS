@@ -10,7 +10,7 @@ from queue import SimpleQueue
 from threading import Event, Thread
 import psutil
 from oasis_guest_guard import known_guest_candidate
-p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');p.add_argument('--calibration-observe',action='store_true',help='Observe calibration targets without injecting extra input');p.add_argument('--calibration-call-trace',action='store_true',help='Trace pinned stock TouchCalibrate call and return');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--profile',action='store_true');p.add_argument('--seconds',type=int,default=900);p.add_argument('--diagnostic-assist',action='store_true',help='Existing viewer R4-changing navigation routing; NOT unmodified stock boot');p.add_argument('--through-menu',action='store_true',help='Tap consent then request menu using the existing viewer input path');p.add_argument('--software-gl-app',type=Path,help='Optional local stock navigation executable for the existing GL model');p.add_argument('--fast-cpsr-experiment',action='store_true',help='Research-only direct Unicorn CPSR read in poll_irq');p.add_argument('--guest-rtc',action='store_true',help='Use current viewer Epson RTC model; no persisted RTC state');p.add_argument('--diagnostic-gnb',action='store_true',help='Use existing simulated GNB, including its fixed startup message; not real GPS');p.add_argument('--phase-profile',action='store_true',help='Measure nested selected emulator boundary wall/thread CPU times');p.add_argument('--cached-scanout-experiment',action='store_true',help='Research-only full Unicorn framebuffer reads with bounded immutable snapshot reuse');p.add_argument('--irq-active-count',action='store_true',help='Instrument due IRQ polls; adds Python overhead');p.add_argument('--calibration-observe',action='store_true',help='Observe calibration targets without injecting extra input');p.add_argument('--calibration-call-trace',action='store_true',help='Trace pinned stock TouchCalibrate call and return');p.add_argument('--calibration-driver-trace',action='store_true',help='Trace synthetic touch-driver replies during calibration');a=p.parse_args()
 if a.out.exists() or (a.out.parent.exists() and any(a.out.parent.glob(a.out.name+'.*'))):p.error('output prefix already exists')
 if a.seconds<1:p.error('seconds must be positive')
 if a.diagnostic_gnb and not a.guest_rtc:p.error('GNB comparison requires the RTC model')
@@ -18,6 +18,7 @@ if a.fast_cpsr_experiment and a.phase_profile:p.error('Select one timing experim
 if a.irq_active_count and a.fast_cpsr_experiment:p.error('Cannot combine IRQ counting with CPSR experiment')
 if a.calibration_observe and not a.through_menu:p.error('Calibration observation requires --through-menu')
 if a.calibration_call_trace and not a.through_menu:p.error('Calibration call tracing requires --through-menu')
+if a.calibration_driver_trace and not (a.calibration_call_trace and a.calibration_observe):p.error('Driver tracing requires calibration call and target observation')
 if a.cached_scanout_experiment and a.phase_profile:p.error('Measure cached scanout without the instance-level phase wrapper')
 sys.path[:0]=[str(a.repo/'tools'),str(a.repo/'src')]
 import view_gd13my as v
@@ -64,6 +65,7 @@ class Probe(v.WindowedRun):
    from unicorn.arm_const import UC_ARM_REG_R0
    from gd13my_arm import translate
    self.calibration_trace_ignored=0
+   self.calibration_call_active=False
    expected={0x11628:bytes.fromhex('aa0000eb'),0x1162c:bytes.fromhex('e0119fe5')}
    def trace_calibration(cpu,address,size,_):
     if address not in expected or size!=4:return
@@ -74,8 +76,26 @@ class Probe(v.WindowedRun):
     record=dict(event='touchcalibrate-call' if address==0x11628 else 'touchcalibrate-return',
                 wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),physical=hex(physical))
     if address==0x1162c:record['return_value']=cpu.reg_read(UC_ARM_REG_R0)
+    self.calibration_call_active=address==0x11628
     events.append(record)
    self.cpu.hook_add(UC_HOOK_CODE,trace_calibration,begin=0x11628,end=0x1162c)
+   if a.calibration_driver_trace:
+    from oasis_touch_decode import decode_driver_reply
+    self.calibration_driver_seen=0
+    self.calibration_driver_ignored=0
+    def trace_driver(cpu,address,size,_):
+     if not self.calibration_call_active:return
+     mapping=translate(cpu,address)
+     if size!=4 or not mapping or mapping.physical is None or not self.contains_ram(mapping.physical,4) or bytes(cpu.mem_read(mapping.physical,4))!=bytes.fromhex('20e4a0e1'):
+      self.calibration_driver_ignored+=1;return
+     self.calibration_driver_seen+=1
+     if self.calibration_driver_seen>512:return
+     raw=cpu.reg_read(UC_ARM_REG_R0)
+     status,x,y=decode_driver_reply(raw)
+     events.append(dict(event='touch-driver-reply',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),
+                        raw=hex(raw),status=status,x=x,y=y,physical=hex(mapping.physical),
+                        touch_samples=self.touch.consumed))
+    self.cpu.hook_add(UC_HOOK_CODE,trace_driver,begin=0xc084136c,end=0xc084136c)
   self.phase_metrics={}
   if a.irq_active_count:
    self.irq_active_counts={'due_active':0,'due_idle':0,'early':0}
@@ -148,6 +168,7 @@ class Probe(v.WindowedRun):
  def run(self,*args,**kwargs):
   result=super().run(*args,**kwargs)
   if a.calibration_call_trace:events.append(dict(event='calibration-trace-count',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),ignored=self.calibration_trace_ignored))
+  if a.calibration_driver_trace:events.append(dict(event='calibration-driver-count',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),seen=self.calibration_driver_seen,ignored=self.calibration_driver_ignored,dropped=max(0,self.calibration_driver_seen-512)))
   if a.irq_active_count:events.append(dict(event='irq-active-counts',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),counts=self.irq_active_counts))
   if a.cached_scanout_experiment:events.append(dict(event='cached-scanout-stats',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),hits=self.snapshot_reader.hits,misses=self.snapshot_reader.misses,changes=self.snapshot_reader.changes,fallbacks=self.snapshot_reader.fallbacks,size_counts=dict(self.snapshot_reader.size_counts)))
   if a.phase_profile:events.append(dict(event='phase-profile-snapshot',wall_s=time.monotonic()-wall,ticks=self.clock_ticks(),phase_metrics=copy.deepcopy(self.phase_metrics)))
@@ -219,6 +240,6 @@ finally:
  if profile:
   profile.disable();profile.dump_stats(str(a.out)+'.pstats')
 mem=process.memory_info()
-result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'process_page_faults':getattr(mem,'num_page_faults',None),'host_available_before_bytes':host_available_before,'host_available_min_bytes':host_available_min[0],'host_memory_abort':memory_abort[0],'host_available_after_bytes':psutil.virtual_memory().available,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'cached_scanout_experiment':a.cached_scanout_experiment,'calibration_observe':a.calibration_observe,'calibration_call_trace':a.calibration_call_trace,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True,'host_memory_watch_s':1}}
+result={'events':events,'wall_s':time.monotonic()-wall,'cpu_s':time.process_time()-cpu,'rss_bytes':mem.rss,'peak_rss_bytes':getattr(mem,'peak_wset',None),'process_page_faults':getattr(mem,'num_page_faults',None),'host_available_before_bytes':host_available_before,'host_available_min_bytes':host_available_min[0],'host_memory_abort':memory_abort[0],'host_available_after_bytes':psutil.virtual_memory().available,'profile_enabled':bool(profile),'input':{'app_sha256':hashlib.file_digest(APP.open('rb'),'sha256').hexdigest(),'kernel_sha256':hashlib.file_digest(KERNEL.open('rb'),'sha256').hexdigest(),'disk_size':DISK.stat().st_size,'app_path':str(APP),'disk_path':str(DISK),'software_gl_sha256':hashlib.file_digest(a.software_gl_app.open('rb'),'sha256').hexdigest() if a.software_gl_app else None},'conditions':{'clock_units_per_s':4500000,'display_mode':2,'auto_calibrate':True,'assist_start':a.diagnostic_assist,'through_menu':a.through_menu,'fast_cpsr_experiment':a.fast_cpsr_experiment,'phase_profile':a.phase_profile,'cached_scanout_experiment':a.cached_scanout_experiment,'calibration_observe':a.calibration_observe,'calibration_call_trace':a.calibration_call_trace,'calibration_driver_trace':a.calibration_driver_trace,'guest_rtc':a.guest_rtc,'simulated_gnb':a.diagnostic_gnb,'micom_start_input_after_av_registration':True,'usb':False,'saved_state':False,'screen_poll':'viewer default','no_tk_window':True,'host_memory_watch_s':1}}
 Path(str(a.out)+'.probe.json').write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps(result,indent=2))
 if memory_abort[0] or not any(x['event']==('frame-changed-after-menu-ack' if a.through_menu else 'consent-pixels') for x in events):sys.exit(2)
