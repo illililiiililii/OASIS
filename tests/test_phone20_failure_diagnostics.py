@@ -5,12 +5,57 @@ import json
 from contextlib import redirect_stdout
 from unittest.mock import Mock, patch
 
-from i30_receiver.transport import Device, Timeout
+from i30_receiver.transport import Device, Timeout, TransportError
 from phone20 import Direct
-from oasis29_phone import observe, p, trial_and_close
+from oasis29_phone import observe, p, run_cycles, trial_and_close
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
+    def test_failed_out_observation_keeps_failed_exit_and_never_reopens(self):
+        for enabled, error_number, observation_error in (
+            (True, 121, None),
+            (True, 121, TransportError('private enumerator error')),
+            (False, 121, None),
+            (True, 31, None),
+        ):
+            with self.subTest(enabled=enabled, error_number=error_number, failed=bool(observation_error)):
+                guest = Mock(timeline=[], trace=[])
+                guest.trial.return_value = {'authenticated': False, 'error': ('out', 'Timeout', error_number)}
+                link = Mock(transport='winusb-direct', configuration=1, interface_number=0,
+                            input_endpoint=129, output_endpoint=1)
+                link.device.address = 62
+                link.device.close_status = {'winusb_free': True, 'file_close': True}
+
+                def enumerate_after_close():
+                    link.close.assert_called_once()
+                    if observation_error:
+                        raise observation_error
+                    return [Device('1-1', *p.Samsung, 85, False)]
+
+                backend = Mock()
+                backend.devices.side_effect = enumerate_after_close
+                output = io.StringIO()
+                with (patch('oasis29_phone.Cycling', return_value=guest),
+                      patch.object(p, 'acquire', return_value=link) as acquire,
+                      redirect_stdout(output), self.assertRaises(SystemExit) as exit_result):
+                    run_cycles(backend, [], resume=True, observe_failed_out=enabled)
+                self.assertEqual(exit_result.exception.code, 1)
+                acquire.assert_called_once_with(backend, '1-1', False)
+                link.close.assert_called_once()
+                rows = [json.loads(line) for line in output.getvalue().splitlines()]
+                self.assertEqual(rows[0]['error'], ['out', 'Timeout', error_number])
+                if enabled and error_number == 121:
+                    backend.devices.assert_called_once()
+                    self.assertEqual(rows[1]['event'], 'post_close_after_out_timeout')
+                    if observation_error:
+                        self.assertEqual(rows[1]['error_type'], 'TransportError')
+                        self.assertNotIn('private', output.getvalue())
+                    else:
+                        self.assertEqual(rows[1]['post_close'][0][1], 'normal')
+                else:
+                    backend.devices.assert_not_called()
+                    self.assertEqual(len(rows), 1)
+
     def test_observation_separates_mode_and_address_without_printing_address(self):
         port = 'private-port'
         backend = Mock()
