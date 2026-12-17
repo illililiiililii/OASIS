@@ -1,4 +1,4 @@
-/* Isolated 20 ms mixer experiment. Not connected to AAP, CE or WaveOut.
+/* Isolated 20 ms mixer for the virtual CE guidance experiment.
  * One owner thread, caller-owned non-overlapping objects/buffers; external
  * synchronization and OS buffer lifetime remain the caller's responsibility.
  * Each stream holds at most one 48 kHz stereo S16LE block. Partial blocks
@@ -6,7 +6,8 @@
  * prepare freezes pushes until finish or STOP. Failed/busy output uses
  * finish(accepted=0), which leaves both PCM queues intact. STOP invalidates
  * the outstanding ticket; an already accepted OS buffer cannot be recalled.
- * Sum is unity gain and saturates to signed 16-bit; no duck/focus policy.
+ * Sum saturates to signed 16-bit. Optional media attenuation follows queued
+ * guidance frames, including zero samples and excluding padding.
  */
 #ifndef I30_CE_PCM_QUEUE_H
 #define I30_CE_PCM_QUEUE_H
@@ -21,7 +22,7 @@ typedef struct {
     uint8_t pcm[2][I30_MIX_BLOCK_BYTES];
     size_t used[2];
     uint64_t generation;
-    unsigned active, selected;
+    unsigned active, selected, attenuate_media;
 } I30PcmQueue;
 
 /* Only for a fresh object with no outstanding tickets. Use stop(mask=3)
@@ -30,7 +31,7 @@ static void i30_pcm_init(I30PcmQueue *q)
 {
     q->used[0] = q->used[1] = 0;
     q->generation = 0;
-    q->active = q->selected = 0;
+    q->active = q->selected = q->attenuate_media = 0;
 }
 
 /* Return 1 on success, 0 on backpressure, -1 for invalid input. No partial
@@ -83,7 +84,11 @@ static int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity
         for (unsigned s = 0; s < 2U; ++s) {
             if ((selected & (1U << s)) && i < q->used[s]) {
                 uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
-                sum += raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
+                int32_t sample = raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
+                if (s == I30_MIX_MEDIA && q->attenuate_media && (selected & 2U) &&
+                    i < q->used[I30_MIX_GUIDANCE])
+                    sample = sample * 3 / 4; /* Signed integer rounding toward zero. */
+                sum += sample;
             }
         }
         if (sum > 32767) sum = 32767;
