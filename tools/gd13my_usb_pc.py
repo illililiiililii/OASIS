@@ -383,7 +383,11 @@ class PhonePort:
             self.port = candidate.port
             self.active_config = config.bConfigurationValue
             self.control_packet_size = packet_size
-            self.controller.set_cable(True, raw.speed == 3)
+            try:
+                self.controller.set_cable(True, raw.speed == 3)
+            except Exception:
+                self.close_device()
+                raise
             if USB_DIAGNOSTICS:
                 regs = self.controller.data
                 self.diag('musb_attach', address=candidate.address,

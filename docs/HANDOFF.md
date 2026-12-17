@@ -4,6 +4,8 @@ Terra·Sol 독립 후보를 별도 통합 worktree에서 결합했다. Sol `aa74
 
 합성 보정 입력 유실과 제한 재입력 시험의 timer 상위 스택 표본은 `0x8401ff44` 복귀 후보를 가리켰다. 정적 순정 호출과 일치하지만 자연 정체 원인·반복 목적·실기 영향은 미확정이다. [재현과 한계](research/gd13my-hardware-acceleration/terra-pc-fast-viewer.md#합성-재입력-후-상위-복귀-주소-표본).
 
+가상 USB 연결 실패 시 새로 연 물리 링크를 정리해 다음 열거에서 같은 장치를 다시 열 수 있다. 실행 중인 가짜 읽기의 정상 종료는 완료를 기다렸고, 대기 예외 주입에서는 링크 추적 유실과 인계 실패의 조기 `close()`를 확인했다. [PC USB 인계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#진행-중인-usb-읽기의-정리-한계).
+
 PC USB 브리지의 가상 포트 분리 실패 시 읽기 작업자를 정리한 뒤 데이터 링크와 별도 제어 핸들을 닫는다. 일반 종료·인계 실패 대조를 포함한 관련 시험 64건 통과. [PC USB 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 WinCE 초기 AOA·AAP 전송은 완료 또는 핸들 정리 중 정지 이벤트가 설정되면 성공으로 전달하지 않는다. ARM에서 세 전송 방향·종류와 두 취소 시점을 교차 검증했다. [개방과 취소 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince-파이프-개방과-리스너-취소).

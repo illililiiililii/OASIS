@@ -1,10 +1,11 @@
+from concurrent.futures import wait as wait_for_futures
 from pathlib import Path
 from queue import SimpleQueue
 import sys
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import Event, Thread
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -645,6 +646,58 @@ class Gd13myProjectionTests(unittest.TestCase):
                 self.assertIsNone(port.link)
                 self.assertIsNone(port.version_packet)
 
+    def test_close_waits_for_a_running_usb_read_before_releasing_the_link(self):
+        port = PhonePort.__new__(PhonePort)
+        raw, link = Mock(), Mock()
+        port.raw, port.link, port.device = raw, link, Mock()
+        port.controller, port.backend = Mock(connected=False), Mock()
+        port.bulk_reader = port.bulk_input = None
+        reading, draining, allow_completion = Event(), Event(), Event()
+        read_finished = Event()
+        errors = []
+
+        def blocked_read(_operation, _address, _size, *, timeout):
+            self.assertEqual(timeout, 15)
+            reading.set()
+            if not allow_completion.wait(3):
+                raise Timeout('test did not release the blocked USB read')
+            read_finished.set()
+            return b''
+
+        def marked_wait(futures):
+            draining.set()
+            return wait_for_futures(futures)
+
+        def close_port():
+            try:
+                port.close_device()
+            except Exception as error:
+                errors.append(error)
+
+        port.backend.invoke.side_effect = blocked_read
+        link.close.side_effect = lambda: self.assertTrue(read_finished.is_set())
+        with self.assertRaises(UsbTransferPending):
+            port.read_bulk_packet(link, 0x81, 512)
+        thread = Thread(target=close_port)
+        try:
+            self.assertTrue(reading.wait(2))
+            with patch('gd13my_usb_pc.wait', marked_wait):
+                thread.start()
+                self.assertTrue(draining.wait(2))
+                self.assertFalse(read_finished.is_set())
+                link.close.assert_not_called()
+                port.backend.dispose.assert_not_called()
+        finally:
+            allow_completion.set()
+            if thread.ident is None:
+                port.close_device()
+            else:
+                thread.join(3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(errors, [])
+        link.close.assert_called_once_with()
+        port.backend.dispose.assert_called_once_with(raw)
+
     def test_version_write_timeout_schedules_reset_and_discards_old_response(self):
         port = PhonePort.__new__(PhonePort)
         port.link, port.backend, port.notify = Mock(), Mock(), Mock()
@@ -736,6 +789,40 @@ class Gd13myProjectionTests(unittest.TestCase):
         self.assertEqual(phone.version_retries, 0)
         self.assertIsNone(phone.recovery_candidate)
         phone.link.reset_bulk_endpoints.assert_not_called()
+
+    def test_failed_virtual_attach_releases_link_and_allows_same_device_to_be_reopened(self):
+        port = PhonePort.__new__(PhonePort)
+        port.requested_port = port.port = '1-2'
+        port.device = port.raw = port.link = None
+        port.bulk_reader = port.bulk_input = None
+        port.version_deadline = port.recovery_candidate = None
+        port.next_poll = 0
+        port.controller, port.backend, port.diag, port.notify = Mock(connected=False), Mock(), Mock(), Mock()
+        port.controller.set_cable.side_effect = [OSError('virtual attach failed'), None, None]
+        device = Device('1-2', 0x18d1, 0x2d01, 6)
+        port.backend.devices.return_value = [device]
+        raw_handles = [Mock(speed=3, bMaxPacketSize0=64, bDeviceClass=0) for _ in range(2)]
+        links = [Mock(input_endpoint=0x81, output_endpoint=0x01) for _ in range(2)]
+        port.backend.get_device.side_effect = raw_handles
+        port.backend.active_configuration.return_value = _FakeConfiguration([])
+        port.backend.open_accessory.side_effect = links
+
+        with patch('gd13my_usb_pc.monotonic', return_value=1):
+            with self.assertRaisesRegex(OSError, 'virtual attach failed'):
+                port.poll()
+        self.assertIsNone(port.device)
+        self.assertIsNone(port.raw)
+        self.assertIsNone(port.link)
+        links[0].close.assert_called_once_with()
+        port.backend.dispose.assert_called_once_with(raw_handles[0])
+
+        with patch('gd13my_usb_pc.monotonic', return_value=2):
+            self.assertTrue(port.poll())
+        self.assertEqual(port.device, device)
+        self.assertIs(port.link, links[1])
+        self.assertEqual(port.controller.set_cable.call_args_list,
+                         [call(True, True), call(False), call(True, True)])
+        links[1].close.assert_not_called()
 
     def test_trial_ready_poll_drains_only_completed_success_with_guest_request(self):
         from concurrent.futures import Future
