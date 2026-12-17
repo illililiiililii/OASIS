@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+선택형 WinCE 종료 경로의 동시 `GOODBYE`에서 응답 송신 뒤의 리스너 정리를 ARM 격리 시험으로 검증했다. USB 121, 같은 케이블 재접속 및 장치 설치는 계속 미검증이다. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
+
 OASIS PC USB 진단에서 종료 후 기존 AOA 주소와의 일치 여부와 세션 인터페이스·엔드포인트를 추가 계측한다. 가짜 열거 검증을 완료했다. 실폰 재접속과 121의 원인은 미확인이다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 ## Terra 인수 이후 · PC 경계 보강

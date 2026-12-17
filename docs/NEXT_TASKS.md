@@ -1,5 +1,7 @@
 # 다음 작업
 
+WinCE의 동시 `GOODBYE` 후보는 실제 USB 호스트가 참여하는 승인된 벤치에서 응답 송신, 기존 Gate 정리, 파이프 반환, 이후 재접속 순서를 대조한다. [ARM 격리 검증](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
+
 다음 실폰 벤치에서 새 `host_interface`와 `aoa_address`를 첫 OUT 결과 및 `host_close`와 대조한다. 1초 간격의 USB 주소 표본만으로 재열거 여부나 121의 원인을 확정할 수 없다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 
 ## Terra 인수 후 우선 작업
