@@ -18,6 +18,8 @@ enum { I30_REAR = 1, I30_DMB = 2 };
 typedef struct {
     I30LeaseKey key;
     uint32_t src, dst, bytes, blockers;
+    uint32_t src_va, dst_va, src_span, dst_span;
+    unsigned pfn_shift;
     enum I30LeaseState state;
     unsigned revoked;
 } I30Lease;
@@ -75,6 +77,11 @@ static inline int lease_bind(I30Lease *l, I30LeaseKey k,
     l->src = in->pa;
     l->dst = out->pa;
     l->bytes = bytes;
+    l->src_va = in->va;
+    l->dst_va = out->va;
+    l->src_span = in->capacity;
+    l->dst_span = out->capacity;
+    l->pfn_shift = shift;
     l->state = l->revoked ? I30_RETIRE : I30_BOUND;
     return 1;
 }
@@ -82,11 +89,18 @@ static inline int lease_bind(I30Lease *l, I30LeaseKey k,
 /* Only at final transport after independent mapping/cache maintenance.
  * DSB orders completed maintenance; it cannot clean lines or wait for DMA. */
 static inline int lease_submit(I30Lease *l, I30LeaseKey k,
-                               uint32_t src, uint32_t dst, uint32_t bytes)
+                               const I30DspPages *in, const I30DspPages *out,
+                               uint32_t bytes, unsigned shift)
 {
     if (!lease_matches(l,k) || l->state != I30_BOUND || l->revoked)
         return 0;
-    if (src != l->src || dst != l->dst || bytes != l->bytes) {
+    /* Supply current locked mappings, not just the first PA of each buffer.
+     * The transport must use the checked lease addresses under the same lock. */
+    if (bytes != l->bytes || shift != l->pfn_shift ||
+        !i30_dsp_video_pair(in, bytes, out, shift) ||
+        in->pa != l->src || out->pa != l->dst ||
+        in->va != l->src_va || out->va != l->dst_va ||
+        in->capacity != l->src_span || out->capacity != l->dst_span) {
         lease_fault(l);
         return 0;
     }
@@ -128,6 +142,8 @@ static inline int lease_event(I30Lease *l, I30LeaseKey k, enum I30LeaseEvent e)
     case I30_UNMAPPED:
         if (l->state != I30_RELEASING) return 0;
         l->src = l->dst = l->bytes = 0;
+        l->src_va = l->dst_va = l->src_span = l->dst_span = 0;
+        l->pfn_shift = 0;
         l->state = I30_FREE;
         return 1;
     default:

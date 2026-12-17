@@ -12,7 +12,7 @@ void *memset(void *dst, int value, size_t size)
 #define EVENT(e) lease_event(&l,k,I30_##e)
 #define RESERVE() lease_reserve(&l,42,1)
 #define BIND() lease_bind(&l,k,&in,2517,&out,8)
-#define SUBMIT() lease_submit(&l,k,in.pa,out.pa,2517)
+#define SUBMIT() lease_submit(&l,k,&in,&out,2517,8)
 
 int probe(void)
 {
@@ -71,7 +71,7 @@ int probe(void)
         if (!i) {
             CHECK(!lease_bind(&l,k,&in,2517,0,8));
         } else if (i==1) {
-            CHECK(BIND() && !lease_submit(&l,k,in.pa,0,2517));
+            CHECK(BIND() && !lease_submit(&l,k,&in,0,2517,8));
         } else {
             CHECK(BIND() && SUBMIT());
             if (i==3) {
@@ -84,6 +84,22 @@ int probe(void)
         CHECK(l.state==I30_QUARANTINE && !RESERVE());
         CHECK(!EVENT(DMA_QUIESCENT) && !EVENT(SCAN_ENDED) && !EVENT(UNMAPPED));
         l=saved; /* independent test case only */
+    }
+    for (i=0; i<7; ++i) {
+        I30Lease saved=l;
+        I30DspPages src_now=in, dst_now=out;
+        CHECK(RESERVE());
+        k=l.key;
+        CHECK(BIND());
+        if (i==0) dst[187]^=1;
+        if (i==1) dst_now.va+=4096;
+        if (i==2) src_now.va+=4096;
+        if (i==3) src_now.locked=0;
+        if (i==4) dst_now.locked=0;
+        CHECK(!lease_submit(&l,k,&src_now,&dst_now,i==5?2516:2517,i==6?9:8));
+        if (i==0) dst[187]^=1;
+        CHECK(l.state==I30_QUARANTINE && !SUBMIT() && !EVENT(START_RELEASE));
+        l=saved;
     }
     l.key.generation=UINT32_MAX;
     CHECK(!RESERVE());
