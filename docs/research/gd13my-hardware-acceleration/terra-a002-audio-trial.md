@@ -7,3 +7,5 @@
 `ce_guidance_trial.h`는 이전 `d8b9081`의 단일 스레드 큐와 기존 리샘플러를 결합한 격리 모형이다. 최대 스트림당 3840바이트, 미디어 48 kHz 스테레오 및 안내 16 kHz 모노 입력, 혼합 후 48 kHz 스테레오 출력이다. 각 STOP은 다른 큐를 보존하고 busy/error는 큐를 소비하지 않는다. callback 재진입은 거절한다. 출력 callback 성공은 버퍼를 복사하거나 소유했다는 **호출자 계약**일 뿐 WaveOut 또는 스피커 출력을 검증하지 않는다. 이미 드라이버가 수락한 블록은 STOP으로 취소할 수 없다. 같은 session 번호 재사용 시 입력 자체에 세대를 증명할 수 없으며, 실제 AAP 수신 순서와 경합은 별도다.
 
 검증: 핀된 `aasdk.pb`를 `src/i30_receiver`에 준비하고 `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest test_guidance_services test_guidance_resampler test_ce_audio_preemption`. ARM GNU, Unicorn, 호스트 Zig 필요. 모의 출력의 busy/error/재시도, 재진입 거부, 포화와 STOP, session 번호 재사용을 시험한다. OEM 전화·후방 음향 우선권, 실제 CE 채널 ACK 및 실제 WaveOut 완료/close·재진입은 미검증이므로 제품 통합과 서비스 광고를 보류한다.
+
+`ce_guidance_channels.h`는 별도 **모형**이다. 입력 스트림당 최대 16 KiB 사본을 보유하고 3840바이트 큐가 가득 차면 ACK를 보류한다. 전체 PCM이 큐에 들어간 뒤에만 모의 ACK를 보내며, 실패한 ACK는 전송 여부가 불명확하므로 재전송하지 않고 해당 모형 세션을 오류로 표시한다. 이때도 전역 STOP으로 대기 데이터를 버릴 수 있다. ARM 시험은 장문 패킷의 대기·재개, 독립 STOP과 같은 번호 재시작, ACK 실패와 정리를 포함한다. 실제 메시지 바이트 파싱, TLS 전송 실패 경계, 재생 완료 및 기기의 오디오 우선권을 검증한 것은 아니다.

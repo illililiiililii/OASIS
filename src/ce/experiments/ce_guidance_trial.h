@@ -52,7 +52,8 @@ static int i30_trial_push(I30GuidanceTrial *t, unsigned stream, uint32_t session
     if (!consumed) return -1;
     *consumed = 0;
     if (!t || stream > 1U || t->output_in_progress || !t->streaming[stream] ||
-        t->session[stream] != session || !data || !bytes ||
+        t->session[stream] != session || (bytes && !data) ||
+        (!bytes && (stream == I30_MIX_MEDIA || !t->resampler.phase)) ||
         t->queue.used[stream] > I30_MIX_BLOCK_BYTES) return -1;
     space = I30_MIX_BLOCK_BYTES - t->queue.used[stream];
     if (stream == I30_MIX_MEDIA) {
