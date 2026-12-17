@@ -2,21 +2,37 @@
 #include "../src/ce/ce_aa_usb_client.c"
 
 static unsigned elapsed, sleeps, checks, closes, cancel, polls;
+static unsigned gate_closed, cancel_on_complete, cancel_on_close;
 static unsigned received = 512;
 
 void OutputDebugStringW(const CE_WCHAR *text) { (void)text; }
-uint32_t WaitForSingleObject(CE_HANDLE h, uint32_t ms) { return cancel && sleeps ? 0 : WAIT_TIMEOUT; }
+uint32_t WaitForSingleObject(CE_HANDLE h, uint32_t ms)
+{
+    return gate_closed || (cancel && sleeps) ? 0 : WAIT_TIMEOUT;
+}
 uint32_t GetTickCount(void) { return elapsed; }
 void Sleep(uint32_t ms) { elapsed += ms; ++sleeps; }
 
-static int complete(CE_HANDLE h) { return ++checks == 3; }
+static int complete(CE_HANDLE h)
+{
+    int done = ++checks == 3;
+    if (done && cancel_on_complete)
+        gate_closed = 1;
+    return done;
+}
 static int status(CE_HANDLE h, uint32_t *length, uint32_t *error)
 {
     *length = received;
     *error = 0;
     return 1;
 }
-static int close_transfer(CE_HANDLE h) { ++closes; return 1; }
+static int close_transfer(CE_HANDLE h)
+{
+    ++closes;
+    if (cancel_on_close)
+        gate_closed = 1;
+    return 1;
+}
 static int poll_input(void *ctx) { ++polls; return 1; }
 
 static int verify(unsigned stage, int reading, unsigned first, int abort)
@@ -28,6 +44,27 @@ static int verify(unsigned stage, int reading, unsigned first, int abort)
     int got = finish(&link, (CE_HANDLE)1, 512, reading, reading ? USB_TRANSFER_BULK_IN : USB_TRANSFER_BULK_OUT);
     return got == (abort ? -1 : 512) && closes == 1 && sleeps == (abort ? 1 : 2) &&
            polls == (reading ? sleeps : 0) && elapsed == first + (abort ? 0 : 10);
+}
+
+static int cancel_completed_transfer(void)
+{
+    static const UsbFunctions api = {.complete = complete, .status = status, .close_transfer = close_transfer};
+    for (unsigned kind = USB_TRANSFER_CONTROL; kind <= USB_TRANSFER_BULK_OUT; ++kind) {
+        int reading = kind == USB_TRANSFER_BULK_IN;
+        for (unsigned after_completion = 0; after_completion <= 1; ++after_completion) {
+            UsbLink link = {.api = &api, .stage = USB_STAGE_VERSION, .timeout = 100};
+            elapsed = sleeps = checks = closes = cancel = gate_closed = 0;
+            cancel_on_complete = !after_completion;
+            cancel_on_close = after_completion;
+            int got = finish(&link, (CE_HANDLE)1, 512, reading, kind);
+            if (got != -1 || !gate_closed || closes != 1 || checks != 3)
+                return 0;
+            gate_closed = cancel_on_complete = cancel_on_close = 0;
+            if (!verify(USB_STAGE_VERSION, reading, 10, 0))
+                return 0;
+        }
+    }
+    return 1;
 }
 
 #ifdef I30_VIDEO_BATCH_READ
@@ -88,7 +125,7 @@ int exercise(void)
         return 1;
     received = 512;
 #endif
-    return !verify(USB_STAGE_VERSION, 1, 10, 0) || !verify(USB_STAGE_TLS, 1, 10, 0) ||
+    return !cancel_completed_transfer() || !verify(USB_STAGE_VERSION, 1, 10, 0) || !verify(USB_STAGE_TLS, 1, 10, 0) ||
            !verify(USB_STAGE_VIDEO, 0, 10, 0) || !verify(USB_STAGE_VIDEO, 1, first, 0) ||
            !verify(USB_STAGE_VIDEO, 1, first, 1);
 }
