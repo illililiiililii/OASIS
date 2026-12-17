@@ -20,7 +20,7 @@ uint32_t i30_field_decode_start(const I30FieldDiag *diag) { (void)diag; return 0
 #endif
 
 static I30Playback device;
-static int deny_acquire;
+static int deny_acquire, deny_capture;
 static Projection *preempt_acquire, *preempt_capture, *preempt_read;
 static unsigned mic_frames, mic_reads, mic_closes;
 static int empty_read;
@@ -41,7 +41,7 @@ I30Capture *i30_capture_acquire(void)
     ++capture_attempts;
     if (preempt_capture)
         preempt_capture->window = (CE_HANDLE)2;
-    return &capture;
+    return deny_capture ? 0 : &capture;
 }
 MMRESULT i30_capture_release(I30Capture *in)
 {
@@ -845,5 +845,53 @@ int exercise(void)
         return 77;
     release_audio(&watch);
 #endif
+    /* The driver may reject the explicitly selected USB route while stock
+     * playback or a call owns a wave device. The two leases are independent. */
+    Projection contention = {.wire = &channel, .window = (CE_HANDLE)1, .playback = 1, .microphone = 1,
+                             .state = STREAMING, .audio_state = STREAMING, .mic_state = CONFIGURED,
+                             .granted_focus = PROJECTED, .mic_frame_ready = 1, .usb_audio = 1};
+    unsigned playback_attempts = acquires;
+    unsigned input_attempts = capture_attempts;
+    unsigned playback_releases = releases;
+    unsigned input_releases = mic_closes;
+    deny_capture = deny_acquire = 1;
+    if (!audio_focus(&contention, focus, sizeof(focus)) ||
+        !microphone_message(&contention, 0, 0x8005, request, sizeof(request)) ||
+        contention.audio_focused || contention.audio_output || mic_last_ok ||
+        contention.mic_input || contention.mic_active || contention.mic_session ||
+        acquires != playback_attempts + 1 || capture_attempts != input_attempts + 1 ||
+        releases != playback_releases || mic_closes != input_releases)
+        return 91;
+    deny_acquire = 0;
+    if (!audio_focus(&contention, focus, sizeof(focus)) ||
+        !microphone_message(&contention, 0, 0x8005, request, sizeof(request)) ||
+        !contention.audio_focused || contention.audio_output != &device || mic_last_ok ||
+        contention.mic_input || contention.mic_active || contention.mic_session ||
+        releases != playback_releases || mic_closes != input_releases)
+        return 92;
+    deny_capture = 0;
+    if (!microphone_message(&contention, 0, 0x8005, request, sizeof(request)) ||
+        !mic_last_ok || contention.mic_input != &capture || !contention.mic_active ||
+        contention.mic_session != 1 || acquires != playback_attempts + 2 ||
+        capture_attempts != input_attempts + 3)
+        return 93;
+    stop_microphone(&contention);
+    release_audio(&contention);
+    if (releases != playback_releases + 1 || mic_closes != input_releases + 1)
+        return 94;
+
+    Projection stock_route = {.wire = &channel, .window = (CE_HANDLE)1, .playback = 1, .microphone = 1,
+                              .state = STREAMING, .audio_state = STREAMING, .mic_state = CONFIGURED,
+                              .granted_focus = PROJECTED, .mic_frame_ready = 1};
+    playback_attempts = acquires;
+    input_attempts = capture_attempts;
+    unsigned stock_acks = acks;
+    if (!audio_focus(&stock_route, focus, sizeof(focus)) ||
+        !microphone_message(&stock_route, 0, 0x8005, request, sizeof(request)) ||
+        !audio_message(&stock_route, 0, DATA, pcm, sizeof(pcm)) ||
+        stock_route.audio_focused || stock_route.audio_output || mic_last_ok ||
+        stock_route.mic_input || stock_route.mic_active || acks != stock_acks + 1 ||
+        acquires != playback_attempts || capture_attempts != input_attempts)
+        return 95;
     return 0;
 }
