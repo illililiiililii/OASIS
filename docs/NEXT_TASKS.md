@@ -1,6 +1,6 @@
 # 다음 작업
 
-Terra·Sol 통합 후보 다음에는 Sol `b63ff28` 이후를 독립 검토하고 USB 연결 실패 경계를 계속 분석한다. 보정 실패 시 실제 수락 경계와 부팅 지연을 단독 guest에서 분리한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+Terra·Sol 통합 후보 다음에는 Sol `b63ff28` 이후 변경을 독립 검토하고 USB 연결 실패 경계를 계속 분석한다. 보정 실패 시 실제 수락 경계와 부팅 지연을 단독 guest에서 분리한다. [통합 회귀와 미검증](research/gd13my-hardware-acceleration/terra-sol-integration.md).
 
 승인된 실폰 벤치에서 `--observe-failed-out`을 켜고 첫 bulk OUT 121의 핸들 해제 결과와 이후 포트 모드·주소 표본을 수집한다. 실패 회차의 정상 모드 관측을 자동 재접속으로 집계하지 않는다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
 

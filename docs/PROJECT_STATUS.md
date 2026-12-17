@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-Terra·Sol 통합 후보는 PC 전체 시험 557개 중 실패 0, skip 69다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
+Terra·Sol 통합 후보는 Sol `b63ff28`까지 반영한 PC 전체 시험 559개 중 실패 0, skip 69다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
 PC WinUSB에서 엔드포인트 주소와 파이프 유형이 모두 일치해야 전송하도록 보강했다. 실폰의 오류 121에 어떤 영향이 있는지는 미확인이다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 실폰 벤치의 121 실패 경로에 핸들 해제 후 PC USB 열거 진단을 추가했다. 가짜 장치 검증을 완료했으며 실폰의 121 원인과 재접속은 미확인이다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
