@@ -78,6 +78,9 @@ def main():
             result = guest.trial(link)
         finally:
             link.close()
+        # No device identifiers, payload, or authentication material.
+        # A non-direct backend has no WinUSB-specific close diagnostics.
+        result['host_close'] = getattr(link.device, 'close_status', None)
         events = [(ms, tag) for ms, tag in guest.timeline if tag in ('hide','restore','present')]
         markers = [(ms, 'yield' if 'projection yielded' in t else 'resume') for ms, t in guest.timeline
                    if 'projection yielded' in t or 'projection resumed' in t]

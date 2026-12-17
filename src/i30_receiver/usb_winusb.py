@@ -235,6 +235,7 @@ class WinUsbBulkHandle:
         self._file_handle = None
         self._interface_handle = None
         self._pipe_timeouts = {}
+        self.close_status = None
         self._open()
 
     @staticmethod
@@ -463,7 +464,14 @@ class WinUsbBulkHandle:
         self._interface_handle = self._file_handle = None
         self._pipe_timeouts.clear()
         kernel32, winusb = self._api()
+        status = {'winusb_free': None, 'winusb_error': None,
+                  'file_close': None, 'file_error': None}
         if interface is not None:
-            winusb.WinUsb_Free(interface)
+            status['winusb_free'] = bool(winusb.WinUsb_Free(interface))
+            if not status['winusb_free']:
+                status['winusb_error'] = ctypes.get_last_error()
         if file_handle is not None:
-            kernel32.CloseHandle(file_handle)
+            status['file_close'] = bool(kernel32.CloseHandle(file_handle))
+            if not status['file_close']:
+                status['file_error'] = ctypes.get_last_error()
+        self.close_status = status

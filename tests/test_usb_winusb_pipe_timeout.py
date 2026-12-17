@@ -73,6 +73,28 @@ class WinUsbPipeTimeoutTests(unittest.TestCase):
                         operation()
                 self.handle._api.assert_not_called()
 
+    def test_close_records_each_failure_and_still_closes_both_handles(self):
+        self.winusb.WinUsb_Free.return_value = False
+        self.kernel.CloseHandle.return_value = False
+        with patch('ctypes.get_last_error', side_effect=[6, 5], create=True):
+            self.handle.close()
+        self.assertEqual(self.handle.close_status,
+                         {'winusb_free': False, 'winusb_error': 6,
+                          'file_close': False, 'file_error': 5})
+        self.winusb.WinUsb_Free.assert_called_once()
+        self.kernel.CloseHandle.assert_called_once()
+        self.handle.close()
+        self.assertEqual(self.winusb.WinUsb_Free.call_count, 1)
+        self.assertEqual(self.kernel.CloseHandle.call_count, 1)
+
+    def test_close_success_is_recorded_without_native_error(self):
+        self.winusb.WinUsb_Free.return_value = True
+        self.kernel.CloseHandle.return_value = True
+        self.handle.close()
+        self.assertEqual(self.handle.close_status,
+                         {'winusb_free': True, 'winusb_error': None,
+                          'file_close': True, 'file_error': None})
+
     def test_pending_control_transfer_is_drained_before_closing_event(self):
         for wait, failure, cancel_result, completed in (
                 (WAIT_TIMEOUT, Timeout, True, False), (WAIT_TIMEOUT, Timeout, False, True),
