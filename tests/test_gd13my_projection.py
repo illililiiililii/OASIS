@@ -703,54 +703,91 @@ class Gd13myProjectionTests(unittest.TestCase):
             with self.subTest(handoff=handoff):
                 port = PhonePort.__new__(PhonePort)
                 raw, link = Mock(), Mock()
-                port.raw, port.link, port.device = raw, link, Mock()
+                device = Device('1-2', 0x18d1, 0x2d01, 6)
+                port.raw, port.link, port.device = raw, link, device
+                port.requested_port = port.port = device.port
+                port.next_poll = 0
+                port.recovery_candidate = None
                 port.version_packet = VERSION_RESPONSE
-                port.controller, port.backend = Mock(connected=False), Mock()
+                port.controller, port.backend = Mock(connected=False, pending_reads=set()), Mock()
+                port.diag, port.notify = Mock(), Mock()
                 port.bulk_reader = None
                 port.bulk_input = Mock()
                 port.bulk_input.cancel.return_value = False
                 pending = port.bulk_input
+                new_raw = Mock(speed=3, bMaxPacketSize0=64, bDeviceClass=0)
+                new_link = Mock(input_endpoint=0x81, output_endpoint=1)
+                port.backend.get_device.return_value = new_raw
+                port.backend.active_configuration.return_value = _FakeConfiguration([])
+                port.backend.open_accessory.return_value = new_link
+
+                def enumerate_after_drain():
+                    link.close.assert_called_once_with()
+                    port.backend.dispose.assert_called_once_with(raw)
+                    return [device]
+
+                port.backend.devices.side_effect = enumerate_after_drain
 
                 with (patch('gd13my_usb_pc.wait', side_effect=InterruptedError('reader wait interrupted')),
-                      self.assertRaisesRegex(InterruptedError, 'reader wait interrupted')):
+                      patch('gd13my_usb_pc.monotonic', return_value=1)):
                     if handoff:
-                        port.take_projection_link()
+                        self.assertIsNone(port.take_projection_link())
                     else:
-                        port.close_device()
+                        with self.assertRaisesRegex(InterruptedError, 'reader wait interrupted'):
+                            port.close_device()
                 link.close.assert_not_called()
                 port.backend.dispose.assert_not_called()
                 self.assertIsNone(port.link)
                 self.assertIs(port.bulk_input, pending)
                 self.assertIsNone(port.take_projection_link())
 
-                port.next_poll = 1
-                port.controller.pending_reads = set()
-                with patch('gd13my_usb_pc.wait') as drain, patch('gd13my_usb_pc.monotonic', return_value=0):
-                    self.assertFalse(port.poll())
+                with patch('gd13my_usb_pc.wait') as drain, patch('gd13my_usb_pc.monotonic', return_value=2):
+                    self.assertTrue(port.poll())
                 drain.assert_called_once_with((pending,))
-                port.backend.devices.assert_not_called()
+                port.backend.devices.assert_called_once_with()
                 link.close.assert_called_once_with()
                 port.backend.dispose.assert_called_once_with(raw)
                 self.assertIsNone(port.bulk_input)
+                self.assertIs(port.link, new_link)
+                self.assertIsNone(port.take_projection_link())
+                port.version_packet = VERSION_RESPONSE
+                self.assertEqual(port.take_projection_link(), (new_link, VERSION_RESPONSE))
+                self.assertEqual(port.next_poll, float('inf'))
+                self.assertIsNone(port.take_projection_link())
+                new_link.close.assert_not_called()
 
     def test_reader_shutdown_error_retains_handles_until_shutdown_succeeds(self):
         port = PhonePort.__new__(PhonePort)
         raw, link, reader = Mock(), Mock(), Mock()
         port.raw, port.link, port.device = raw, link, Mock()
         port.controller, port.backend = Mock(connected=False), Mock()
+        port.diag, port.notify = Mock(), Mock()
+        port.requested_port = port.port = '1-2'
+        port.backend.devices.return_value = []
         port.version_packet = VERSION_RESPONSE
         port.bulk_reader, port.bulk_input = reader, None
-        reader.shutdown.side_effect = [RuntimeError('reader join interrupted'), None]
+        reader.shutdown.side_effect = [RuntimeError('reader join interrupted'), InterruptedError('retry interrupted'), None]
 
-        with self.assertRaisesRegex(RuntimeError, 'reader join interrupted'):
-            port.take_projection_link()
+        with patch('gd13my_usb_pc.monotonic', return_value=1):
+            self.assertIsNone(port.take_projection_link())
+            self.assertFalse(port.poll())
+        reader.shutdown.assert_called_once_with(cancel_futures=True)
+        port.backend.devices.assert_not_called()
         link.close.assert_not_called()
         port.backend.dispose.assert_not_called()
         self.assertIs(port.bulk_reader, reader)
         self.assertIsNone(port.take_projection_link())
 
-        port.close_device()
-        self.assertEqual(reader.shutdown.call_args_list, [call(cancel_futures=True)] * 2)
+        with patch('gd13my_usb_pc.monotonic', return_value=2):
+            self.assertFalse(port.poll())
+        reader.shutdown.assert_has_calls([call(cancel_futures=True)] * 2)
+        port.backend.devices.assert_not_called()
+        link.close.assert_not_called()
+
+        with patch('gd13my_usb_pc.monotonic', return_value=3):
+            self.assertFalse(port.poll())
+        self.assertEqual(reader.shutdown.call_args_list, [call(cancel_futures=True)] * 3)
+        port.backend.devices.assert_called_once_with()
         link.close.assert_called_once_with()
         port.backend.dispose.assert_called_once_with(raw)
         self.assertIsNone(port.bulk_reader)
