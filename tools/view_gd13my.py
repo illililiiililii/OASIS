@@ -1026,13 +1026,13 @@ def boot(image, disk, seconds, messages, pointer, menu_button, closing, output, 
         output.with_suffix('.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
         messages.put(('stopped', report['stop']))
     except (ImportError, OSError, ValueError) as error:
-        messages.put(('error', str(error)))
+        messages.put(('error', '\n'.join((str(error), *getattr(error, '__notes__', ())))))
     finally:
         try:
             if phone_port is not None:
                 phone_port.shutdown()
         except OSError as error:
-            messages.put(('error', str(error)))
+            messages.put(('error', '\n'.join((str(error), *getattr(error, '__notes__', ())))))
         finally:
             if projection is not None:
                 projection.close()

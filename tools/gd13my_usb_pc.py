@@ -192,13 +192,15 @@ class PhonePort:
                 if self.bulk_reader is not None:
                     self.bulk_reader.shutdown(cancel_futures=True)
                     self.bulk_reader = None
-                self.retiring_handles = None
                 try:
                     if link is not None and not keep_link:
                         link.close()
+                        self.retiring_handles = raw, None
                 finally:
                     if raw is not None and (link is None or raw is not link.device):
                         self.backend.dispose(raw)
+                        self.retiring_handles = None, self.retiring_handles[1]
+                self.retiring_handles = None
         close_status = getattr(getattr(link, 'device', None), 'close_status', None)
         # An open link handed to the receiver has not been released here.
         # Non-WinUSB backends do not report these OS-specific results.
@@ -211,7 +213,19 @@ class PhonePort:
 
     def shutdown(self):
         self.next_poll = float('inf')
-        self.close_device()
+        try:
+            self.close_device()
+        except Exception as close_error:
+            if self.retiring_handles is None:
+                try:
+                    self.release_shutdown_controls()
+                except Exception as control_error:
+                    close_error.add_note(str(control_error))
+            raise
+        self.release_shutdown_controls()
+        self.trace(f'물리 USB {self.port} 세션 종료 · 읽기 작업 및 핸들 반환')
+
+    def release_shutdown_controls(self):
         try:
             self.backend.retry_pending_control(self.port)
         except TransportError as error:
@@ -219,7 +233,6 @@ class PhonePort:
         finally:
             self.backend.inventory.clear()
             self.diag('inventory_cleared', control_handles=_count(getattr(self.backend, 'control_handles', {})))
-        self.trace(f'물리 USB {self.port} 세션 종료 · 읽기 작업 및 핸들 반환')
 
     def reconnect(self):
         if self.device is not None and self.device.accessory:
