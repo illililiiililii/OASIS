@@ -183,8 +183,15 @@ class PhonePort:
             finally:
                 if raw is not None and (link is None or raw is not link.device):
                     self.backend.dispose(raw)
+        close_status = getattr(getattr(link, 'device', None), 'close_status', None)
+        # An open link handed to the receiver has not been released here.
+        # Non-WinUSB backends do not report these OS-specific results.
+        if keep_link or not isinstance(close_status, dict):
+            close_status = {}
         self.diag('handle_release', raw_address=raw_address, link_address=link_address,
-                  interface=getattr(link, 'interface_number', None), link_retained=keep_link)
+                  interface=getattr(link, 'interface_number', None), link_retained=keep_link,
+                  winusb_free=close_status.get('winusb_free'), winusb_error=close_status.get('winusb_error'),
+                  file_close=close_status.get('file_close'), file_error=close_status.get('file_error'))
 
     def shutdown(self):
         self.next_poll = float('inf')

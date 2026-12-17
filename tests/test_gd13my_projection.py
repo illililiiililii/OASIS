@@ -555,6 +555,31 @@ class Gd13myProjectionTests(unittest.TestCase):
         link.close.assert_not_called()
         port.backend.dispose.assert_not_called()
 
+    def test_close_diagnostics_do_not_claim_a_retained_handle_was_closed(self):
+        for retained in (False, True):
+            with self.subTest(retained=retained):
+                port = PhonePort.__new__(PhonePort)
+                device = Mock()
+                device.close_status = {'winusb_free': False, 'winusb_error': 6,
+                                       'file_close': True, 'file_error': None}
+                link = Mock(device=device, interface_number=0)
+                port.device, port.raw, port.link = Mock(), device, link
+                port.controller, port.backend = Mock(), Mock()
+                port.controller.connected = False
+                port.bulk_reader = None
+                port.reset = Mock()
+                port.flush_bulk_diagnostics = Mock()
+                port.diag = Mock()
+                port.close_device(keep_link=retained)
+                if retained:
+                    link.close.assert_not_called()
+                else:
+                    link.close.assert_called_once()
+                fields = port.diag.call_args.kwargs
+                self.assertEqual(fields['link_retained'], retained)
+                self.assertEqual(fields['winusb_free'], None if retained else False)
+                self.assertEqual(fields['winusb_error'], None if retained else 6)
+
     def test_handoff_waits_for_reader_then_disposes_only_separate_control_handle(self):
         port = PhonePort.__new__(PhonePort)
         raw, link = Mock(), Mock()
