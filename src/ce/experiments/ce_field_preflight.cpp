@@ -241,6 +241,7 @@ static void discover(const wchar_t *name)
 static bool inspect_paths()
 {
     static const struct { const wchar_t *path; bool require_absent; } paths[] = {
+        {L"\\DiskA\\Application\\uComH_New.up", true},
         {L"\\DiskA\\install.a", true}, {L"\\DiskA\\i30-aa-usb-pending.opt", true},
         {L"\\DiskA\\i30auto.opt", true}, {L"\\DiskA\\i30boot.opt", true},
         {L"\\DiskA\\i30-aa-safe.opt", true}, {L"\\DiskA3\\i30-aa-usb-audio.opt", false},
