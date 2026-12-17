@@ -110,3 +110,18 @@ $env:PYTHONPATH='src;tools;tests'
 별도의 동일 합성 유실+재입력 단독 회차에서 [v2 sampler](../../../tools/oasis_timer_pc_sampler.c)는 선택한 timer 읽기 48,877,288회 중 32,768회마다 PC·LR·CPSR을 읽었다. [원본](terra-fast-viewer/cal-fault-timer-lr-1.probe.json)의 1,491개 표본은 모두 PC `0x8400c348`, LR `0x84022ec8`, CPSR `0x600001d3`였고 레지스터 읽기 오류 0이었다. 이 CPSR의 mode는 SVC이고 IRQ 및 FIQ 마스크가 설정돼 있지만, 각 표본이 특정 짧은 임계 구간이라는 가능성을 배제하지 못한다. 정기 표본 alias와 계측 overhead는 미확정이다.
 
 핀된 [정적 ROM 코드](terra-fast-viewer/cal-timer-wrapper-rom.json)는 `0x84022eb0`에서 저장한 포인터의 `+0x3c` 함수를 `0x84022ec4: bx r3`으로 간접 호출하고 복귀점이 `0x84022ec8`임을 보여 준다. 이는 표본 LR과 일치한다. `0x8401ff40`에는 그 wrapper의 직접 `bl` 명령이 있지만 그 명령이 이번 동적 호출자라는 증거는 아직 없다. 다음에는 가상 주소 번역과 읽기 실패를 안전하게 처리하는 제한된 stack/호출점 관측으로 상위 호출과 IRQ 마스크 지속 구간을 분리한다. 해당 정체가 고의 입력 유실에서만 재현된 사실과 실제 차량 미검증은 그대로다. 이번 DLL SHA-256은 `ca74d96fc41c2e14fae8a3854d3471a31fa6d54fc9c4f44dd4f97f73f6a35ece`이며 source와 실제 빌드 DLL은 연구 worktree에만 둔다. 기존 통합 홈은 시험 뒤 복원한다.
+
+## 합성 재입력 후 상위 복귀 주소 표본
+
+별도의 고의 유실·1회 재입력 회차에서 연구용 [stack sampler](../../../tools/oasis_timer_stack_sampler.c)는 timer 읽기의 524,288회마다 PC·LR·SP·CPSR을 읽고 최대 128회만 Python으로 전달했다. PC `0x8400c348`, LR `0x84022ec8`, SVC mode와 정렬된 SP일 때만 가상 주소를 각각 변환해 RAM의 `SP+24`, `SP+28`을 읽었다. 순정 정적 코드의 7개 레지스터 push와 wrapper의 LR 저장에 대응하는 첫 워드가 LR과 같고 다음 워드가 정렬된 ROM 범위일 때만 주소 후보를 기록한다. 원시 스택 내용은 기록하지 않는다. 이 구현은 guest 메모리와 timer 반환값을 변경하지 않는다. 일반 viewer에는 연결하지 않고 별도 probe의 고의 유실 및 재입력 조건에만 허용한다.
+
+[원본 probe](terra-fast-viewer/cal-fault-stack-1.probe.json)는 35개 응답 유실 후 host 37.989초에 동일 표적에 재입력을 큐에 넣었고 host 151.050초까지 보정 완료를 관측하지 못했다. 재입력 이후 timer 읽기 42,626,535회, 표본 81개, 레지스터 읽기 오류 0, 조건 불일치 0이며 81개 모두 상위 복귀 후보 `0x8401ff44`다. 순정 ROM의 `0x8401ff40: bl 0x84022eb0`과 일치한다. 새 [넓은 정적 코드 추출](terra-fast-viewer/cal-timer-caller-loop.json)은 그 앞에서 두 필드 차이를 r0에 넣고 호출한 뒤 조건에 따라 `0x8401fed4` 쪽으로 되돌아가는 분기를 보여 준다. 변수의 의미, 반복 목적, 실시간 IRQ 마스크 지속 여부와 자연 발생 정체의 원인은 확인되지 않았다. 고정 간격 alias와 callback overhead도 미측정이다. 표본 SP의 정확성은 같은 push와 실제 native→Python MMIO callback을 수행하는 합성 Unicorn 대조로 확인했으나, 이로써 guest의 실행 중 코드가 정적 ROM과 동일함을 별도 검증한 것은 아니다.
+
+원본 전체 guest·serial은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/cal-fault-stack-1.{json,serial.log}`, probe와 화면은 같은 접두사다. 연구 DLL SHA-256 `caa587bd0e4502f385ebe63868242f9ab05b7b633f60bbc26e79f1e3dd7ccab5`. 보호된 원본 이미지를 바꾸지 않았고 USB는 사용하지 않았다. 아래 빌드·부정 대조는 별도 worktree에서 실행하며, guest 시험 전에는 Sol과 자원을 조율하고 D: 여유·메모리를 확인한 뒤 기존 홈을 정상 종료하고 완료 후 복원한다.
+
+```powershell
+& 'C:/Users/Admin/AppData/Local/i30-phase5-tools/zig/zig-x86_64-windows-0.15.2/zig.exe' cc -shared -O2 -o build/oasis-research/oasis-timer-stack-sampler.dll tools/oasis_timer_stack_sampler.c
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_timer_stack_sampler test_oasis_timer_block_evidence test_oasis_timer_pc_sampler
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_perf_boot.py --repo . --out <새-출력-접두사> --seconds 150 --diagnostic-assist --through-menu --software-gl-app 'D:/gd13my-h264-neon/build/gd13my-final-recovery/stock-GDdNavi.exe' --guest-rtc --calibration-observe --calibration-call-trace --calibration-driver-trace --calibration-drop-second-test --calibration-retry-fault-test --timer-stack-sampler build/oasis-research/oasis-timer-stack-sampler.dll
+```

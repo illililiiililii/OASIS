@@ -20,6 +20,7 @@ def extract(path):
         raise ValueError('unexpected timer block')
     wrapper, wrapper_offset = read(0x84022eb0, 0x20)
     caller, caller_offset = read(0x8401ff30, 0x1c)
+    caller_loop, caller_loop_offset = read(0x8401fed4, 0x98)
     if wrapper[0x14:0x18] != bytes.fromhex('13ff2fe1') or caller[0x10:0x14] != bytes.fromhex('da0b00eb'):
         raise ValueError('unexpected indirect wrapper or static caller')
     def disassemble(data, address):
@@ -32,6 +33,8 @@ def extract(path):
             'indirect_wrapper': disassemble(wrapper, 0x84022eb0),
             'possible_static_caller_file_offset': hex(caller_offset),
             'possible_static_caller': disassemble(caller, 0x8401ff30),
+            'caller_loop_file_offset': hex(caller_loop_offset),
+            'caller_loop': disassemble(caller_loop, 0x8401fed4),
             'scope': 'static ROM bytes; possible caller and runtime code require independent observation'}
 
 
