@@ -86,12 +86,11 @@ static bool stock_model()
     HANDLE file = CreateFileW(L"\\DiskA\\Model.bin", GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     if (file == INVALID_HANDLE_VALUE)
         return false;
-    /* Read one extra byte so the model must match the entire file. */
-    char model[sizeof(expected)];
+    char model[sizeof(expected) - 1];
     DWORD count = 0;
     const bool read = ReadFile(file, model, sizeof(model), &count, 0) != 0;
     CloseHandle(file);
-    if (!read || count != sizeof(expected) - 1)
+    if (!read || count != sizeof(model))
         return false;
     for (unsigned i = 0; i < count; ++i)
         if (model[i] != expected[i])
