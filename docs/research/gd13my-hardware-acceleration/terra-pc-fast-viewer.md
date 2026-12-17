@@ -323,3 +323,9 @@ IRQ의 모든 원래 소스 호출과 순서를 유지하는 CPython C 확장도
 순정 ARM extent의 RAM FAT 조회·무동작 잠금 대역을 유지하고, 5만 합성 연속 클러스터에 대해 clock bookkeeping off/on을 교차 3회씩 비교했다. 시계 서비스 기한은 최대로 두어 **IRQ·장치 서비스는 호출하지 않았다**. 완료 PC·반환값·20바이트 extent 상태는 같고 훅 측의 단위는 매번 6,200,053이었다. 중앙 host wall은 각각 59.77ms와 61.01ms. 실행 중 기존 뷰어가 있었고 범위가 격리된 대역이므로 실제 부팅, MMU 또는 FAT 21초의 원인이나 개선 폭으로 추정하지 않는다. 일반 시계 훅을 끌 근거도 아니다.
 
 [원본 수치](terra-fast-viewer/fat-clock-isolated-1.json)는 첫 성공 inline 실행의 stdout을 옮긴 것이며 재현 도구는 사후 추가했다. 최초 두 준비 시도는 worktree의 압축 해제기 부재와 `bytearray` 전달 오류로 실제 루프 전 중단했다. 압축 해제기는 원본 Repo의 핀 해시 검사된 파일을 읽었고 원본은 바꾸지 않았다. 사후 도구는 1,000개 별도 smoke 통과, 5만 회를 다시 실행하지 않았다. 재현은 `PYTHONPATH=src;tools;tests`와 기존 `GD13MY_CLOCK_DLL` 설정 후 `python -B tools/oasis_fat_clock_bench.py --firmware-root D:/i30_2013/GD13MY --decoder-repo D:/GD13MY-Dev-Interim/Repo --out <새 JSON>`이다.
+
+### 격리 ARM extent의 고정 MMU 대조
+
+같은 RAM 조회·무동작 잠금 대역의 순정 extent를 5만 합성 연속 클러스터로 실행했다. Unicorn에서 ARM short-descriptor identity section, TTBR0·DACR을 설정하고 SCTLR MMU 비트만 켠 경우와 끈 경우를 교차 3회씩 비교했다. 완료 PC·반환값·20바이트 extent 상태는 일치했다. [원본 stdout 전사](terra-fast-viewer/fat-mmu-isolated-1.json)의 중앙 host wall은 MMU off 61.09ms, on 61.00ms이며 기존 뷰어 실행 중이었다. 고정된 페이지 매핑의 반복에 한정되며 실제 CE의 TLB flush·프로세스 전환, IRQ·MMC 및 실제 조회·잠금을 포함하지 않는다. 실제 부팅의 MMU 비용이나 시계 훅 비용과 합산하지 않는다.
+
+재현 도구는 원본 측정 후 `tools/oasis_fat_clock_bench.py --compare-mmu`에 추가했다. 1,000클러스터 별도 smoke를 통과했고 위 5만 회는 재실행하지 않았다. 스크립트는 큰 합성 체인을 지원하기 위해 원래 5만 시험에서 접근하지 않은 identity 섹션 두 개를 더 매핑한다. 기존 clock 재현 명령에 `--compare-mmu`와 새 출력 파일을 지정한다. ROM·이미지·게스트는 수정하지 않았다.

@@ -1,4 +1,4 @@
-"""Compare a stock ARM extent with/without C block-clock bookkeeping.
+"""Compare a stock ARM extent with C clock bookkeeping or an identity MMU.
 
 FAT lookup and locks are test doubles. The clock service is disabled; this is
 not a WinCE or IRQ-timing test, and must not be used to justify disabling it.
@@ -22,6 +22,8 @@ def main():
     p.add_argument('--decoder-repo', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--count', type=int, default=50000)
+    p.add_argument('--compare-mmu', action='store_true',
+                   help='compare MMU off with fixed identity sections, without a clock hook')
     args = p.parse_args()
     if not 1 <= args.count <= 700000:
         p.error('count must be 1..700000')
@@ -33,10 +35,21 @@ def main():
         struct.pack_into('<I', table, (first + i) * 4, value)
     table = bytes(table)
     cpus = [setup(args.firmware_root), setup(args.firmware_root)]
-    clock = install_block_clock(cpus[1], lambda *_: None)
-    if clock is None:
-        raise RuntimeError('native block-clock DLL is required')
-    clock.service_at = NO_DEADLINE
+    clock = None
+    if args.compare_mmu:
+        cpu = cpus[1]
+        cpu.mem_map(0x400000, 0x4000)
+        for section in (0x5, 0x6, 0x7, 0x10, 0x11, 0x12, 0xc02):
+            cpu.mem_write(0x400000 + 4 * section, struct.pack('<I', (section << 20) | 0xc02))
+        cpu.cpr_write(15, 0, 2, 0, 0, 0, False, 0x400000)
+        cpu.cpr_write(15, 0, 3, 0, 0, 0, False, 3)
+        sctlr = cpu.cpr_read(15, 0, 1, 0, 0, 0, False)
+        cpu.cpr_write(15, 0, 1, 0, 0, 0, False, sctlr | 1)
+    else:
+        clock = install_block_clock(cpus[1], lambda *_: None)
+        if clock is None:
+            raise RuntimeError('native block-clock DLL is required')
+        clock.service_at = NO_DEADLINE
 
     def run(which):
         cpu = cpus[which]
@@ -49,7 +62,7 @@ def main():
         for reg, value in ((UC_ARM_REG_R0, 0x510000), (UC_ARM_REG_LR, 0x580000),
                            (UC_ARM_REG_SP, 0x760000)):
             cpu.reg_write(reg, value)
-        before = clock.units if which else 0
+        before = clock.units if which and clock else 0
         start = perf_counter()
         cpu.emu_start(0xc02ce8f0, 0x580000, timeout=30000000)
         elapsed = perf_counter() - start
@@ -58,7 +71,7 @@ def main():
                 struct.unpack_from('<I', state, 16)[0] != args.count or
                 struct.unpack_from('<Q', state)[0] != args.count * cluster_size):
             raise RuntimeError('extent result does not match the requested chain')
-        return elapsed, state, clock.units - before if which else None
+        return elapsed, state, clock.units - before if which and clock else None
 
     samples = {'baseline': [], 'clock': []}
     units = []
@@ -71,6 +84,7 @@ def main():
         units.append(results[1][2])
     with args.out.open('x', encoding='utf-8') as out:
         json.dump({'scope': 'isolated stock extent, RAM lookup, no-op locks, no clock services',
+                   'comparison': 'fixed identity MMU' if args.compare_mmu else 'native block clock',
                    'clusters': args.count, 'samples_s': samples, 'clock_units': units,
                    'median_s': {key: median(value) for key, value in samples.items()}}, out, indent=2)
 

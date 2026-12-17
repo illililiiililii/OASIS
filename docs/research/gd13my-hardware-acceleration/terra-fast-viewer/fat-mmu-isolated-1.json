@@ -1,0 +1,8 @@
+{
+ "origin": "transcribed from inline tool stdout; reusable script added subsequently",
+ "scope": "stock ARM extent, 50000 synthetic clusters, RAM FAT lookup, no-op locks, fixed identity MMU sections; viewer active",
+ "ordering": ["off-on", "on-off", "off-on"],
+ "samples_s": {"mmu_off": [0.06618350005010143, 0.061087500012945384, 0.06020669999998063], "mmu_on": [0.059532899991609156, 0.06109999999171123, 0.0609975999686867]},
+ "app_header_sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7",
+ "app_payload_sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+}
