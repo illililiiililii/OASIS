@@ -351,3 +351,5 @@ $env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-uart3-experiment.
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_uart3_native test_gd13my_native_timer test_gd13my_peripherals
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_uart3_bench.py --out <새-출력.json>
 ```
+
+추가 교차 시험에서는 동일 `DebugUart` 모델에 1·2·4바이트 쓰기와 soft reset을 순서대로 적용하고 각 단계에서 후보의 1·2·4바이트 읽기를 기준과 비교했다. UART DLAB 및 0xbf 모드 변경, 전송 바이트·divisor, 범위 밖 주소와 3바이트 fallback, reset 후 읽기, 최종 레지스터 배열과 출력·읽기 수 합계가 일치했다. 이 추가 시험을 포함한 55개 통과 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/uart3-unit-2.log`다. 격리 시험 시 D: 여유 44,780,752,896바이트였고 명시적 WinCE·실폰 시험은 수행하지 않았다. 실시간 IRQ·시스템 전체 동치는 아직 확인하지 않았다.

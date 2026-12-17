@@ -81,6 +81,46 @@ class NativeUartTests(unittest.TestCase):
         self.assertEqual(fallback, [(0x14, 4)])
         self.assertEqual(state.reads, 7)
 
+    def test_interleaved_partial_writes_reset_modes_and_fallback(self):
+        cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        clock = install_block_clock(cpu, lambda *_: None)
+        if clock is None or not hasattr(clock.library, 'gd13my_uart3_read'):
+            self.skipTest('requires experimental native clock DLL')
+        native, baseline = DebugUart(), DebugUart()
+        fallback = Counter()
+        def read(_cpu, offset, width, _target):
+            fallback[offset] += 1
+            return native.read(offset, width)
+        state = clock.map_uart3_experiment(cpu, 0x49020000, 4096, read,
+                                           lambda _c, o, w, v, _t: native.write(o, w, v), None, native)
+        fn = clock.library.gd13my_uart3_read
+        fn.restype = ctypes.c_uint64
+        fn.argtypes = (ctypes.c_void_p, ctypes.c_uint64, ctypes.c_uint, ctypes.c_void_p)
+        expected = Counter()
+        operations = (
+            ('w', 0x44, 4, 0x12345678), ('r', 0x44, 4, 0),
+            ('w', 0x44, 1, 0xa5), ('r', 0x44, 1, 0), ('r', 0x44, 2, 0),
+            ('w', 0x44, 2, 0xbeef), ('r', 0x44, 4, 0),
+            ('w', 0x0c, 1, 0x80), ('w', 0, 1, 0x31), ('r', 0, 1, 0),
+            ('w', 0x0c, 1, 0xbf), ('r', 8, 1, 0), ('w', 0x0c, 1, 0),
+            ('w', 0, 1, 0x41), ('r', 0, 1, 0), ('r', 0x14, 4, 0),
+            ('r', 0x44, 3, 0), ('w', 0x54, 4, 2), ('r', 0x44, 4, 0),
+            ('w', 0x54, 1, 2), ('w', 0x44, 4, 0xcafebabe), ('r', 0x44, 4, 0),
+            ('w', 0x54, 2, 2), ('r', 0x44, 2, 0),
+        )
+        for op, offset, width, value in operations:
+            if op == 'w':
+                native.write(offset, width, value)
+                baseline.write(offset, width, value)
+            else:
+                expected[offset] += 1
+                self.assertEqual(fn(None, offset, width, ctypes.byref(state)), baseline.read(offset, width))
+            self.assertEqual(native.data, baseline.data)
+            self.assertEqual(native.output, baseline.output)
+            self.assertEqual(native.divisor_low, baseline.divisor_low)
+        fallback[0x44] += state.reads
+        self.assertEqual(fallback, expected)
+
 
 if __name__ == '__main__':
     unittest.main()
