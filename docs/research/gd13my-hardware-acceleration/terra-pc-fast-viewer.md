@@ -311,3 +311,9 @@ IRQ의 모든 원래 소스 호출과 순서를 유지하는 CPython C 확장도
 최저 가용 RAM은 기준 2,227–2,685MiB, 후보 2,351–2,594MiB였고 메모리 중단은 없었다. 중앙값 차이는 약 8.7초이나 작은 표본·넓게 겹친 범위·시간 변화와 결합된 두 변경 때문에 안정적인 전체 부팅 향상률이나 개별 변경의 기여도를 확정하지 않는다. 특히 A2 90.269초와 B1 90.392초는 거의 같았다. 기본 `--fast-scanout`은 여전히 off다. 이 결과는 물리 내비게이션 속도나 실폰 회귀 근거가 아니다.
 
 재계산: `python -B tools/oasis_lcd_ab_summary.py <원본_디렉터리> --out <새_요약.json>` (`PYTHONPATH=src;tools;tests`). 전체 guest JSON·serial·console 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/lcd-ab-{a1,a2,a3,b1,b2,b3}.{json,serial.log,probe.json,png}`와 각 `-console.log`에 별도 보존한다.
+
+### MMC STAT 4바이트 읽기 후보 (PC 연구 전용)
+
+기존 `host-io-1.json`의 `0x4809c130` 245,126회는 Python으로 들어오는 상태 읽기다. [후보](../../../tools/gd13my_mmio.py)는 정확히 offset `0x130`, 크기 4인 경우에만 같은 `data` 배열을 `READ_U32`로 읽는다. 다른 크기·주소는 기존 경로다. Unicorn MMIO 콜백, 즉시 카운터와 `last_io`, 상태 비트 및 W1C/IRQ 갱신은 변경하지 않았다. ROM·이미지·장치 쓰기는 없다.
+
+[격리 3+3](terra-fast-viewer/mmc-stat-micro-1.json)에서 25만 회 중앙값은 이전 `0e44ccf` 104.04ms, 후보 34.71ms였다. 중간 상태 설정과 최종 전체 레지스터 바이트가 일치했다. 이는 호스트 Python 단일 메서드의 합성 시험이며 기존 뷰어가 실행 중이었고 전체 MMIO 콜백·WinCE·부팅 속도의 개선 수치가 아니다. 1/2/4바이트 읽기, 상태 W1C와 IRQ, 주변장치·native FIFO·MMC 보호 관련 89개 시험은 통과했다. WinCE 단독 전후 3+3과 전체 기능 회귀가 없으므로 Sol 통합 및 기본 운영 승격은 보류한다. 재현: `PYTHONPATH=src;tools;tests`에서 `python -B tools/oasis_mmc_stat_bench.py --out <새 JSON>`. 연구 브랜치 전용이다.

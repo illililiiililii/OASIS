@@ -1,0 +1,21 @@
+{
+  "baseline_commit": "0e44ccf",
+  "count": 250000,
+  "scope": "isolated Python MMC STAT read; not guest or boot time",
+  "durations_s": {
+    "baseline": [
+      0.11671779997413978,
+      0.09469739999622107,
+      0.10403960000257939
+    ],
+    "candidate": [
+      0.03471109998645261,
+      0.03047179995337501,
+      0.04401239997241646
+    ]
+  },
+  "median_s": {
+    "baseline": 0.10403960000257939,
+    "candidate": 0.03471109998645261
+  }
+}
