@@ -355,3 +355,7 @@ $env:GD13MY_CLOCK_DLL=(Resolve-Path build/oasis-research/oasis-uart3-experiment.
 추가 교차 시험에서는 동일 `DebugUart` 모델에 1·2·4바이트 쓰기와 soft reset을 순서대로 적용하고 각 단계에서 후보의 1·2·4바이트 읽기를 기준과 비교했다. UART DLAB 및 0xbf 모드 변경, 전송 바이트·divisor, 범위 밖 주소와 3바이트 fallback, reset 후 읽기, 최종 레지스터 배열과 출력·읽기 수 합계가 일치했다. 이 추가 시험을 포함한 55개 통과 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/uart3-unit-2.log`다. 격리 시험 시 D: 여유 44,780,752,896바이트였고 명시적 WinCE·실폰 시험은 수행하지 않았다. 실시간 IRQ·시스템 전체 동치는 아직 확인하지 않았다.
 
 추가 격리 Unicorn 실행에서는 ARM UART 읽기 루프 도중 실제 `GpTimer`·`OmapIntc` 모델을 가상 clock으로 구동하고 IRQ37 pending 및 타이머 ACK·재설정을 반복했다. 기준/후보의 모든 서비스 PC·크기·clock units·pending 순서와 최종 상태가 일치했고 IRQ37 발생도 확인했다. 이는 실 WinCE 예외 진입이나 후방·USB IRQ 전체 회귀가 아니다.
+
+### 기존 CPSR 버퍼 재사용 대조 확인
+
+`tools/oasis_perf_boot.py`의 `--fast-cpsr-experiment`는 이미 게스트별 CPSR 읽기 버퍼를 재사용한다. `stock-boot/current-assist-{1,2,3}.probe.json`의 동의 픽셀 시점은 36.892/50.313/39.143초, `fast-cpsr-{1,2,3}.probe.json`은 45.281/40.410/44.961초였다. 두 묶음의 중앙값은 각각 39.143초와 44.961초이며 6개 동의 PNG의 SHA-256은 모두 `a8fc753ae4c4...`로 같다. 다만 회차가 교차 실행되지 않았고 약 16분 이상 떨어진 별도 묶음이어서 호스트 부하·실행 코드·디스크 전체 내용의 동등성이 확인되지 않았다. USB 없는 R4 보조 조건에서 동의 표시까지의 기록이며 이후 지도·IRQ 전체 동치나 성능 개선을 보여 주지 않는다. 기존 실험을 재구현하거나 이 수치를 성능 저하로 단정하지 않는다. 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/stock-boot/`에 보존한다.
