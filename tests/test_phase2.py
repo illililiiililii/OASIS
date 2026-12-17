@@ -22,7 +22,7 @@ from i30_receiver.protocol import ProtocolSession, Stage, ctrl, version_request,
 from i30_receiver.session import SessionManager, State
 from i30_receiver.tls import client_context
 from i30_receiver.transport import (AccessoryIdentity, AoaTransport, ConnectionCancelled, Device, Disconnected,
-                                    InterfaceNotReady, Timeout, TransportError)
+                                    InterfaceNotReady, Timeout, TransportError, request_aoa)
 from i30_receiver.wire import (BULK, ENCRYPTED, FIRST, LAST, Frame, FrameReader, Message,
                                ProtocolError, Reassembler, encode)
 
@@ -420,6 +420,62 @@ class SessionTests(unittest.TestCase):
                 backend.release_control.assert_called_once_with(device)
                 backend.devices.assert_not_called()
                 backend.open_accessory.assert_not_called()
+
+    def test_aoa_start_disconnect_still_releases_control(self):
+        device = Device(PORT, 0x04e8, 0x6860, 3)
+        backend = Mock()
+        backend.control_in.return_value = b'\x02\x00'
+
+        def write_control(_device, request, *_):
+            if request == 53:
+                raise Disconnected('device reenumerated after START')
+
+        backend.control_out.side_effect = write_control
+        self.assertEqual(request_aoa(backend, device, AccessoryIdentity()), 2)
+        backend.release_control.assert_called_once_with(device)
+
+    def test_aoa_request_failure_keeps_its_class_and_cause_when_release_also_fails(self):
+        device = Device(PORT, 0x04e8, 0x6860, 3)
+        backend = Mock()
+        driver_error = OSError('driver request failed')
+        request_error = Timeout('AOA query timed out', native_error=121)
+        request_error.__cause__ = driver_error
+        backend.control_in.side_effect = request_error
+        backend.release_control.side_effect = TransportError('release failed')
+
+        with self.assertRaises(Timeout) as failure:
+            request_aoa(backend, device, AccessoryIdentity())
+        self.assertIs(failure.exception.__cause__, driver_error)
+        self.assertEqual(failure.exception.native_error, 121)
+        self.assertIn('release failed', ' '.join(failure.exception.__notes__))
+        backend.release_control.assert_called_once_with(device)
+        backend.control_out.assert_not_called()
+
+    def test_aoa_control_release_failure_is_not_treated_as_a_clean_stop(self):
+        device = Device(PORT, 0x04e8, 0x6860, 3)
+        backend = Mock()
+        backend.control_in.return_value = b'\x02\x00'
+        backend.release_control.side_effect = TransportError('release failed')
+
+        with self.assertRaisesRegex(TransportError, 'release failed') as failure:
+            request_aoa(backend, device, AccessoryIdentity(),
+                        stop_requested=lambda: backend.control_in.called)
+        self.assertNotIsInstance(failure.exception, ConnectionCancelled)
+        backend.release_control.assert_called_once_with(device)
+        backend.control_out.assert_not_called()
+
+    def test_session_reports_control_request_and_release_failures_together(self):
+        device = Device(PORT, 0x04e8, 0x6860, 3)
+        platform = Platform()
+        backend = Mock()
+        backend.devices.return_value = [device]
+        backend.control_in.side_effect = Timeout('protocol query timed out', native_error=121)
+        backend.release_control.side_effect = TransportError('release failed')
+        manager = SessionManager(AoaTransport(backend, PORT, platform), Mock(), platform, DiagnosticSink(quiet))
+
+        result = manager.run()
+        self.assertEqual(result.errors, ['protocol query timed out\nUSB control handle release also failed: release failed'])
+        backend.release_control.assert_called_once_with(device)
 
     def test_probe_is_not_a_tls_session(self):
         clock = VirtualClock()

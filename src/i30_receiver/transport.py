@@ -99,9 +99,17 @@ def request_aoa(backend: UsbBackend, device: Device, identity: AccessoryIdentity
             backend.control_out(device, 53, 0, b"", 1000)
         except Disconnected:
             pass  # Device may reenumerate before the control request returns.
-        return protocol
-    finally:
+    except BaseException as request_error:
+        try:
+            backend.release_control(device)
+        except Exception as release_error:
+            if isinstance(request_error, ConnectionCancelled):
+                raise
+            request_error.add_note(f"USB control handle release also failed: {release_error}")
+        raise
+    else:
         backend.release_control(device)
+        return protocol
 
 
 class AoaTransport:
