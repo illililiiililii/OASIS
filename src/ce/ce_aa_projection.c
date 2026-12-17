@@ -145,6 +145,7 @@ typedef struct Projection {
 #ifdef I30_GUIDANCE_TRIAL
     enum VideoState guidance_state;
     uint32_t guidance_session;
+    unsigned revoked_inflight;
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
     uint64_t shared_audio_due;
@@ -1194,7 +1195,18 @@ static void check_music_start(Projection *video)
 static void release_audio(Projection *video)
 {
 #ifdef I30_GUIDANCE_TRIAL
-    if (video->usb_audio) stop_shared_audio(video, 3U);
+    if (video->usb_audio) {
+        /* Each channel grants a single outstanding packet. A pending
+         * private copy already consumed that grant. */
+        I30TrialChannels *c = video->shared_audio;
+        if (c && video->audio_focused) {
+            if (video->audio_state == STREAMING && !c->pending[I30_MIX_MEDIA])
+                video->revoked_inflight |= 1U;
+            if (video->guidance_state == STREAMING && !c->pending[I30_MIX_GUIDANCE])
+                video->revoked_inflight |= 2U;
+        }
+        stop_shared_audio(video, 3U);
+    }
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     video->music_wait = 0;
@@ -1327,7 +1339,21 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
         video->shared_audio->audio.queue.attenuate_media = 1;
         video->shared_audio_tick = GetTickCount();
     }
-    return i30_trial_channels_start(video->shared_audio, stream, session) == 0;
+    if (i30_trial_channels_start(video->shared_audio, stream, session)) return 0;
+    video->revoked_inflight &= ~(1U << stream);
+    return 1;
+}
+
+/* Consume at most the orphaned grant after focus loss. No copy, playback,
+ * ACK or session restart. A malformed message must not consume the grant. */
+static int late_audio(Projection *video, unsigned mask, unsigned size)
+{
+    if (size <= 10U || size - 10U > I30_TRIAL_PACKET_MAX ||
+        (size - 10U) % (mask == 1U ? 4U : 2U) || !yield_preempted_audio(video))
+        return -1;
+    if (!(video->revoked_inflight & mask)) return 0;
+    video->revoked_inflight &= ~mask;
+    return 1;
 }
 
 static int receive_shared_audio(Projection *video, unsigned stream, uint32_t session,
@@ -1412,6 +1438,10 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     const I30SecureChannel *wire = video->wire;
     const unsigned channel = I30_PROJECTION_AUDIO_CHANNEL;
     uint32_t one = 0, two = 0;
+#ifdef I30_GUIDANCE_TRIAL
+    if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
+        video->revoked_inflight &= ~1U;
+#endif
     if (flags == CONTROL) {
         if (code == CLOSE) {
 #ifdef I30_GUIDANCE_TRIAL
@@ -1434,6 +1464,12 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     if (flags || video->audio_state == ADVERTISED)
         return 0;
     if (code == DATA) {
+#ifdef I30_GUIDANCE_TRIAL
+        if (video->usb_audio) {
+            int late = late_audio(video, 1U, length);
+            if (late) return late > 0;
+        }
+#endif
         if (video->audio_state != STREAMING || length <= 10U || (length - 10U) % 4U)
             return 0;
 #ifdef I30_PCM_BACKPRESSURE
@@ -1568,6 +1604,8 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     uint32_t one = 0, two = 0;
     int present;
     if (length < 2U) return 0;
+    if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
+        video->revoked_inflight &= ~2U;
     if (flags == CONTROL) {
         if (code == CLOSE) {
             stop_shared_audio(video, 2U);
@@ -1581,6 +1619,10 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
         return video->wire->send(video->wire->context, channel, CONTROL, accepted, sizeof(accepted));
     }
     if (flags || video->guidance_state == ADVERTISED) return 0;
+    if (code == DATA) {
+        int late = late_audio(video, 2U, length);
+        if (late) return late > 0;
+    }
     if (code == DATA)
         return video->guidance_state == STREAMING && length > 10U &&
                receive_shared_audio(video, I30_MIX_GUIDANCE, video->guidance_session,

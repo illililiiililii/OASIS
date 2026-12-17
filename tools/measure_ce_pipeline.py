@@ -49,6 +49,7 @@ class Bench(ce.NativeUsbStress):
         self.returns = set()
         abi = json.loads(path.with_name('abi.json').read_text())[path.name]
         assert abi['sha256'] == sha256(path.read_bytes()).hexdigest()
+        self.debug_metrics = abi.get('field_metrics_sink') == 'opt-in-debug-output'
         self.screen_only = abi.get('bt_screen_only', False)
         self.usb_unavailable = usb_unavailable
         self.bt_mic_format = False
@@ -164,9 +165,18 @@ class Bench(ce.NativeUsbStress):
             return 0x80
         return super().GetFileAttributesW(path)
 
+    def OutputDebugStringW(self, message, *args):
+        if self.debug_metrics:
+            line = self.text(message)
+            if line and line[0] in '0123456789' and line.endswith('\r\n'):
+                record = line[:-2].encode('ascii') + b'\n'
+                assert len(self.log) + len(record) <= 131072
+                self.log.extend(record)
+        return super().OutputDebugStringW(message, *args)
+
     def CreateFileW(self, name, *args):
         if self.text(name) == r'\DiskA3\i30-aa-diagnostics.log':
-            assert not self.worker
+            assert not self.worker and not self.debug_metrics
             return 0x9002
         return super().CreateFileW(name, *args)
 

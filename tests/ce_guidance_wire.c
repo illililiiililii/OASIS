@@ -192,6 +192,20 @@ int exercise(void)
         v.guidance_state != CONFIGURED || v.shared_audio->pending[0] || v.shared_audio->pending[1] ||
         v.shared_audio->audio.queue.used[0] || v.shared_audio->audio.queue.used[1] ||
         media_acks != 3 || guide_acks != 3 || writes != 4 || releases != before + 1) return 4;
+    if (v.revoked_inflight || audio_message(&v,0,DATA,media_frame,sizeof(media_frame))) return 6;
+    v.window = (CE_HANDLE)1;
+    v.audio_focused = 1;
+    v.audio_output = &device;
+    if (!start_shared_audio(&v,0,10) || !start_shared_audio(&v,1,11)) return 7;
+    v.audio_state = v.guidance_state = STREAMING;
+    v.window = (CE_HANDLE)2;
+    if (!audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        guidance_message(&v,0,DATA,guide_frame,11) ||
+        !guidance_message(&v,0,DATA,guide_frame,sizeof(guide_frame)) ||
+        guidance_message(&v,0,DATA,guide_frame,sizeof(guide_frame)) ||
+        v.revoked_inflight || v.audio_output || v.audio_focused || releases!=before+2 ||
+        media_acks!=3 || guide_acks!=3 || writes!=4) return 8;
     LocalFree(v.shared_audio);
     return split_guidance_tail_and_stop(&wire) ? 0 : 5;
 }
