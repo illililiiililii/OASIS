@@ -32,6 +32,14 @@ WinCE 에뮬레이터의 PC USB 브리지도 첫 OUT 실패 및 장치 열기 �
 
 PC USB 브리지에서 가상 포트 분리가 예외로 끝나도 대기 중인 읽기를 정리하고 읽기 작업자가 끝난 뒤 물리 링크를 반환한다. 일반 종료와 실패한 링크 인계에 각각 오류를 주입했다. 수정 전에는 일반 종료에서 두 핸들이 남았고, 인계 실패에서는 읽기가 끝나기 전에 링크를 닫았다. 수정 후에는 두 경우 모두 읽기 정리 뒤 별도 제어 핸들과 데이터 링크를 각각 반환했다. 관련 PC 64건 통과. 실제 USB 핸들 반환과 같은 케이블 동작은 미검증이다.
 
+물리 링크를 연 뒤 가상 포트 연결이 예외로 끝나는 경우에도 같은 정리 경로를 사용한다. 수정 전에는 이미 연결된 것으로 기록된 기기를 다음 열거에서 건너뛰었다. 가짜 장치에서 최초 연결 실패 뒤 이전 링크와 별도 제어 핸들이 닫혔고, 다음 열거에서 같은 주소의 기기를 새 핸들로 연결했다. 관련 PC 66건 통과. 실제 폰의 같은 케이블 재접속과는 별개인 PC 대조다.
+
+### 진행 중인 USB 읽기의 정리 한계
+
+PC 브리지의 bulk IN 작업자는 각 읽기에 15ms timeout을 전달한다. WinUSB는 동기 `WinUsb_ReadPipe`와 파이프 제한 시간을 사용한다. Windows 문서상 카운터는 요청이 호스트 컨트롤러에 제출될 때 시작되므로 WinUSB 대기열 체류 시간은 제외된다. libusb도 동기 호출에 전송 제한 시간을 전달한다. 이 제한값만으로 Python 정리 전체의 시간 상한을 정할 수 없다. [WinUSB 파이프 정책](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/winusb-functions-for-pipe-policy-modification) · [libusb 동기 API](https://libusb.sourceforge.io/api-1.0/group__libusb__syncio.html)
+
+실행 중인 Python Future는 `cancel()`로 중단되지 않는다. 현재 `reset()`의 `wait()`와 작업자 `shutdown()`에는 전체 정리 시간 상한이 없다. 가짜 읽기 작업을 보류한 대조에서 정상 종료는 완료를 기다렸고 보류 중 제어·데이터 핸들을 닫지 않았다. 진행 중의 대기에 `InterruptedError`를 주입한 별도 대조에서는 일반 종료가 링크 추적을 잃었고, 실패한 인계는 가짜 읽기가 진행 중인 상태에서 링크의 `close()`를 호출했다. 물리 드라이버 교착을 재현한 대조는 없다. 이 변경에서는 정리 대기나 읽기 취소 정책을 수정하지 않았다. [Python Future와 Executor](https://docs.python.org/3/library/concurrent.futures.html)
+
 격리 실폰 벤치가 AOA 인터페이스를 얻기 전에 실패하면 `host_acquire_failed`에 세션 번호, 실패 호출, native 오류 번호를 남긴다. 12초 대기 동안 인터페이스 열기가 거부된 적이 있으면 마지막 실패를 기록하고, 열기 시도 없이 끝났으면 `AOA enumeration`으로 기록한다. 경로나 오류 메시지는 출력하지 않는다. 가짜 WinUSB에서 초기화 실패 뒤 파일 핸들 정리에 실패해도 최초 오류 번호가 유지되는 것을 대조했다. PC 관련 65건 통과. 실폰의 새 계측은 미실행이다.
 
 ## WinCE의 동시 종료 요청
