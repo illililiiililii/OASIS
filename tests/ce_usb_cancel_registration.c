@@ -8,6 +8,9 @@
 static unsigned stage, cancel_at, events, closed, opened, written, removed, released;
 static unsigned stopped, reports, waits, bad;
 static const unsigned inherited = (1U << 2) | (1U << 4);
+enum LegacyCase { PROJECTION_ONLY, LEGACY_LIVE, CANCEL_AT_WAIT, CANCEL_AT_CLEANUP, CANCEL_AND_CLEANUP_FAIL };
+static enum LegacyCase legacy;
+static unsigned result_index;
 
 CE_HANDLE CreateEventW(void *sa, int manual, int initial, const CE_WCHAR *name)
 {
@@ -38,8 +41,15 @@ uint32_t WaitForSingleObject(CE_HANDLE h, uint32_t ms)
 }
 uint32_t WaitForMultipleObjects(uint32_t n, const CE_HANDLE *h, int all, uint32_t ms)
 {
-    if (n != PROJECTION_SIGNAL_COUNT || h[0] != CANCEL || all || ms != UINT32_MAX) bad = 1;
     ++waits;
+    if (legacy) {
+        if (n != 3 || h[0] != (CE_HANDLE)3 || h[1] != (CE_HANDLE)4 || h[2] != CANCEL ||
+            all || ms != 35000) bad = 1;
+        if (legacy == CANCEL_AT_WAIT)
+            cancel_at = stage;
+        return result_index;
+    }
+    if (n != PROJECTION_SIGNAL_COUNT || h[0] != CANCEL || all || ms != UINT32_MAX) bad = 1;
     return PROJECTION_CANCEL;
 }
 static unsigned index_of(const CE_WCHAR *name)
@@ -79,17 +89,52 @@ int32_t RegDeleteKeyW(CE_HANDLE parent, const CE_WCHAR *name)
     unsigned mask = 1U << index_of(name);
     if (parent != HKLM || !stopped || (removed & mask) || (inherited & mask)) bad = 1;
     removed |= mask;
-    return 0;
+    if (legacy == CANCEL_AT_CLEANUP || legacy == CANCEL_AND_CLEANUP_FAIL)
+        cancel_at = stage;
+    return legacy == CANCEL_AND_CLEANUP_FAIL ? 50 : 0;
 }
 static void report(void *ctx, enum I30UsbProjectionStatus state)
 {
     if (state != I30_USB_WAITING || stage >= cancel_at || stopped) bad = 1;
     ++reports;
 }
+
+static void reset_fixture(void)
+{
+    stage = events = closed = opened = released = written = removed = stopped = reports = waits = bad = 0;
+}
+
+static int text_is(const CE_WCHAR *a, const CE_WCHAR *b)
+{
+    while (*a && *a == *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+static int legacy_wait(enum LegacyCase step, unsigned signal)
+{
+    legacy = step;
+    result_index = signal;
+    cancel_at = UINT32_MAX;
+    reset_fixture();
+    const CE_WCHAR *result = i30_usb_listen(I30_USB_TEST, CANCEL);
+    if (bad || !stopped || closed != (2U << events) - 2 || waits != 1 ||
+        released != opened || removed != (opened & ~inherited))
+        return 0;
+    if (step == CANCEL_AND_CLEANUP_FAIL)
+        return text_is(result, L"USB test ended, but the listener did not shut down cleanly.");
+    if (step != LEGACY_LIVE)
+        return text_is(result, L"Android Auto projection closed.");
+    return text_is(result, signal == 0 ? L"Phone answered the Android Auto version request.\r\nProjection setup is pending." :
+                                        L"USB accessory found, but the version request failed.");
+}
+
 int exercise(void)
 {
     for (cancel_at = 1; cancel_at <= 2*KEY_COUNT + 1; ++cancel_at) {
-        stage = events = closed = opened = released = written = removed = stopped = reports = waits = bad = 0;
+        reset_fixture();
         i30_usb_project(CANCEL, report, 0);
         unsigned active = cancel_at > 2*KEY_COUNT;
         if (bad || !stopped || closed != (2U << events) - 2 ||
@@ -97,6 +142,12 @@ int exercise(void)
             reports != active || waits != active ||
             stage != (active ? 2*KEY_COUNT : cancel_at) ||
             (active && written != (1U << KEY_COUNT) - 2)) return cancel_at;
+    }
+    for (unsigned signal = 0; signal <= 1; ++signal) {
+        if (!legacy_wait(LEGACY_LIVE, signal) || !legacy_wait(CANCEL_AT_WAIT, signal) ||
+            !legacy_wait(CANCEL_AT_CLEANUP, signal) || !legacy_wait(CANCEL_AND_CLEANUP_FAIL, signal) ||
+            !legacy_wait(LEGACY_LIVE, signal))
+            return 20 + signal;
     }
     return 0;
 }

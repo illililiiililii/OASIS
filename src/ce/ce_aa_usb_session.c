@@ -170,6 +170,7 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
 {
     static const CE_WCHAR *const phase_names[] = {I30_AA_VERSION, I30_AA_MEDIA, I30_AA_AUTH_REQUIRED,
         I30_AA_APPROVAL, I30_AA_AUTH_FAILED, I30_AA_MEDIA_FAILED};
+    static const CE_WCHAR closed[] = L"Android Auto projection closed.";
     CE_HANDLE gate, switching, signals[3];
     CE_HANDLE events[PROJECTION_SIGNAL_COUNT];
     unsigned opened = 0;
@@ -210,8 +211,8 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
                 message = L"Android Auto projection listener stopped.";
             } else do {
                 uint32_t result = WaitForMultipleObjects(cancel ? 3 : 2, signals, 0, wait_ms);
-                if (cancel && result == 2) {
-                    message = L"Android Auto projection closed.";
+                if (cancel && (result == 2 || !listener_active(cancel))) {
+                    message = closed;
                     break;
                 }
                 if (result <= 1U) {
@@ -257,6 +258,8 @@ static const CE_WCHAR *listen(enum I30UsbListenMode mode, CE_HANDLE cancel,
         return L"USB test ended, but the listener did not shut down cleanly.";
     if (automatic && !automatic_enabled())
         return L"Android Auto auto-connect stopped.";
+    if (!report && !listener_active(cancel))
+        return closed;
     return message;
 }
 
