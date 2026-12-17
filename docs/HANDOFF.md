@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC 격리 실폰 벤치에서 같은 오류 121이라도 파이프 timeout 설정 실패와 실제 bulk OUT 실패를 별도로 기록한다. 둘에 같은 오류를 주입한 대조와 관련 PC 시험 58건이 통과했다. [오류 분류](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 PC WinUSB 핸들 개방 시 구성에서 고른 양방향 엔드포인트를 실제 열린 인터페이스의 bulk 파이프 목록과 대조한다. 잘못된 유형은 전송 전에 거부하며 관련 55건이 통과했다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 격리 실폰 벤치의 선택형 `--observe-failed-out`은 bulk OUT 121 실패 뒤 핸들 해제와 USB 재열거 표본을 남긴다. 가짜 장치와 관련 시험 20건 통과. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).

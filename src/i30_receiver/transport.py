@@ -10,9 +10,10 @@ READ_SIZE = 0x8000
 
 
 class TransportError(Exception):
-    def __init__(self, *args, native_error=None):
+    def __init__(self, *args, native_error=None, operation=None):
         super().__init__(*args)
         self.native_error = native_error
+        self.operation = operation
 
 
 class Disconnected(TransportError):

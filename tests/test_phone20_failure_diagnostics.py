@@ -12,15 +12,19 @@ from oasis29_phone import observe, p, run_cycles, trial_and_close
 
 class PhoneFailureDiagnostics(unittest.TestCase):
     def test_failed_out_observation_keeps_failed_exit_and_never_reopens(self):
-        for enabled, error_number, observation_error in (
-            (True, 121, None),
-            (True, 121, TransportError('private enumerator error')),
-            (False, 121, None),
-            (True, 31, None),
+        for enabled, operation, number, observation_error in (
+            (True, 'bulk write', 121, None),
+            (True, 'bulk write', 121, TransportError('private enumerator error')),
+            (False, 'bulk write', 121, None),
+            (True, 'bulk write', 31, None),
+            (True, 'pipe timeout setup', 121, None),
+            (True, None, 121, None),
         ):
-            with self.subTest(enabled=enabled, error_number=error_number, failed=bool(observation_error)):
+            with self.subTest(enabled=enabled, operation=operation, number=number, failed=bool(observation_error)):
                 guest = Mock(timeline=[], trace=[])
-                guest.trial.return_value = {'authenticated': False, 'error': ('out', 'Timeout', error_number)}
+                error_type = 'TransportError' if operation == 'pipe timeout setup' else 'Timeout'
+                guest.trial.return_value = {'authenticated': False, 'error': ('out', error_type, number),
+                                            'usb_failure': {'operation': operation}}
                 link = Mock(transport='winusb-direct', configuration=1, interface_number=0,
                             input_endpoint=129, output_endpoint=1)
                 link.device.address = 62
@@ -43,8 +47,8 @@ class PhoneFailureDiagnostics(unittest.TestCase):
                 acquire.assert_called_once_with(backend, '1-1', False)
                 link.close.assert_called_once()
                 rows = [json.loads(line) for line in output.getvalue().splitlines()]
-                self.assertEqual(rows[0]['error'], ['out', 'Timeout', error_number])
-                if enabled and error_number == 121:
+                self.assertEqual(rows[0]['error'], ['out', error_type, number])
+                if enabled and operation == 'bulk write' and number == 121:
                     backend.devices.assert_called_once()
                     self.assertEqual(rows[1]['event'], 'post_close_after_out_timeout')
                     if observation_error:
@@ -82,7 +86,7 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         device.cpu = Mock()
         device.cpu.mem_read.return_value = b'private-data'
         device.link = Mock()
-        device.link.write.side_effect = Timeout('timeout', native_error=121)
+        device.link.write.side_effect = Timeout('timeout', native_error=121, operation='bulk write')
         device.last_failure = None
         result = device.bulk(1, 0, 0, 0, 12, 0x1000, 0)
         self.assertEqual(result, 0)
@@ -90,6 +94,7 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         self.assertEqual(device.last_failure['requested'], 12)
         self.assertEqual(device.last_failure['timeout_ms'], 1500)
         self.assertEqual(device.last_failure['native_error'], 121)
+        self.assertEqual(device.last_failure['operation'], 'bulk write')
         self.assertGreaterEqual(device.last_failure['wall_ms'], 0)
         self.assertNotIn('private-data', repr(device.last_failure))
 

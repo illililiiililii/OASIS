@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+PC 격리 벤치의 OUT 오류에서 실패한 WinUSB 호출을 기록한다. 파이프 설정과 bulk OUT에 같은 오류 121을 주입해 구분했으며 실폰에서는 새 계측을 사용하지 않았다. [오류 분류](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 PC WinUSB에서 엔드포인트 주소와 파이프 유형이 모두 일치해야 전송하도록 보강했다. 실폰의 오류 121에 어떤 영향이 있는지는 미확인이다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 실폰 벤치의 121 실패 경로에 핸들 해제 후 PC USB 열거 진단을 추가했다. 가짜 장치 검증을 완료했으며 실폰의 121 원인과 재접속은 미확인이다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).

@@ -342,18 +342,19 @@ class WinUsbBulkHandle:
             error = ctypes.get_last_error()
             raise TransportError(f'WinUSB pipe timeout setup failed on endpoint '
                                  f'{endpoint:#04x} at {timeout.value} ms [native={error}]',
-                                 native_error=error)
+                                 native_error=error, operation='pipe timeout setup')
         self._pipe_timeouts[endpoint] = timeout.value
 
     @staticmethod
     def _transfer_failure(operation, error, endpoint=None):
         detail = f' [native={error}]'
         if error in (ERROR_SEM_TIMEOUT, ERROR_OPERATION_ABORTED):
-            return Timeout(f'USB {operation} timed out{detail}', native_error=error)
+            return Timeout(f'USB {operation} timed out{detail}', native_error=error, operation=operation)
         if error in (ERROR_GEN_FAILURE, ERROR_DEVICE_NOT_CONNECTED):
-            return Disconnected(f'USB device removed during {operation}{detail}', native_error=error)
+            return Disconnected(f'USB device removed during {operation}{detail}',
+                                native_error=error, operation=operation)
         pipe = '' if endpoint is None else f' on endpoint {endpoint:#04x}'
-        return TransportError(f'USB {operation} failed{pipe}{detail}', native_error=error)
+        return TransportError(f'USB {operation} failed{pipe}{detail}', native_error=error, operation=operation)
 
     def control_transfer(self, kind, request, value, index, length, data=b'',
                          timeout=DEFAULT_TIMEOUT_MS, **_kwargs):
