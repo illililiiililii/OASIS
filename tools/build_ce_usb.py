@@ -26,7 +26,8 @@ TLS_API = ('CreateFileW', 'ReadFile', 'LocalAlloc', 'LocalFree',
 VIDEO_API = ('FindWindowW', 'GetForegroundWindow', 'GetDC', 'ReleaseDC', 'StretchDIBits',
              'GetProcessHeap', 'HeapAlloc', 'HeapFree', 'GetDCEx', 'GetClipBox',
              'GetWindow', 'IsWindowVisible', 'GetWindowLongW', 'GetClientRect', 'SendMessageTimeout')
-FIELD_DIAG_API = ('GetIdleTime', 'GlobalMemoryStatus', 'SetFilePointer', 'WriteFile')
+FIELD_DIAG_API = ('GetIdleTime', 'GlobalMemoryStatus')
+FIELD_DIAG_FILE_API = ('SetFilePointer', 'WriteFile')
 WAVE_PLAYBACK_API = ('waveOutOpen', 'waveOutPrepareHeader', 'waveOutWrite', 'waveOutReset',
                      'waveOutUnprepareHeader', 'waveOutClose', 'InterlockedCompareExchange', 'InterlockedExchange')
 WAVE_CAPTURE_API = ('waveInOpen', 'waveInPrepareHeader', 'waveInAddBuffer', 'waveInStart',
@@ -369,6 +370,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     api = (*api, 'CreateThread')
                 if not virtual_lcd_bench:
                     api = (*api, *FIELD_DIAG_API)
+                    if not device_build:
+                        api = (*api, *FIELD_DIAG_FILE_API)
                 if neon_bgra_opt_in:
                     api = (*api, 'IsProcessorFeaturePresent')
                 if dsp_video and not device_build:
@@ -544,6 +547,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['aoa_model'] = aoa_model
                 report[target]['aoa_version'] = aoa_version
             if video:
+                if device_build:
+                    if any(row['name'] in FIELD_DIAG_FILE_API for row in report[target]['imports']):
+                        raise ValueError('Device video image must not import field log file writes')
+                    report[target]['field_metrics_sink'] = 'opt-in-debug-output'
                 if dsp_video:
                     if device_build:
                         # Check the actual linked import list and PC-only strings as well.

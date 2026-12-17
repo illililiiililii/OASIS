@@ -39,7 +39,8 @@ def startup_image(rom_path):
 
 
 def launch(image, filesystem, *, loader_error=0, move_error=False, forced=False, removable=False,
-           writable_marker=False, protection_error=False):
+           writable_marker=False, protection_error=False, internal_recovery=False,
+           calibration_ready=True, shell_errors=()):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     cpu.mem_map(BASE, len(image))
     cpu.mem_write(BASE, bytes(image))
@@ -102,11 +103,15 @@ def launch(image, filesystem, *, loader_error=0, move_error=False, forced=False,
             calls.append(['create_process', path, error])
         elif pc == 0x120C0:
             source, destination = wide(a), wide(b)
-            result = int(removable and source.casefold().startswith('\\diskb\\'))
+            drive = source.casefold().split('\\')[1]
+            result = int({'diskb': removable, 'diska': internal_recovery}[drive])
             calls.append(['copy_recovery', source, destination, bool(result)])
             error = 0 if result else 2
         elif pc == 0x120B0:
-            calls.append(['shell_execute', wide(read_word(a + 0x10))])
+            path = wide(read_word(a + 0x10))
+            calls.append(['shell_execute', path])
+            result = int(path not in shell_errors)
+            error = 0 if result else 2
         elif pc == 0x12040:
             result = error
         elif pc == 0x12090:
@@ -128,7 +133,7 @@ def launch(image, filesystem, *, loader_error=0, move_error=False, forced=False,
         elif pc == 0x11894:
             result = int(forced)
         elif pc == 0x11958:
-            result = 1  # Calibration already complete.
+            result = int(calibration_ready)
         elif pc == 0x12430:
             length = cpu.reg_read(UC_ARM_REG_R2)
             cpu.mem_write(a, bytes(length))

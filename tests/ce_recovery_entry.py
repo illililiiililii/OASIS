@@ -82,6 +82,36 @@ def main():
         if paths != expected:
             raise ValueError((case, events))
         outcomes[case] = events
+    explorer = r'\Windows\explorer.exe'
+    temporary = r'\Temp\AVNRecovery.exe'
+    for case, loader, options, expected in (
+        ('missing-calibration-with-loader', True, dict(calibration_ready=False),
+         [('shell_execute', 'Touch_Calib.EXE'), ('create_process', APP.casefold())]),
+        ('calibrator-failure-with-loader', True,
+         dict(calibration_ready=False, shell_errors=('Touch_Calib.EXE',)),
+         [('shell_execute', 'Touch_Calib.EXE'), ('shell_execute', explorer), ('create_process', APP.casefold())]),
+        ('calibrator-failure-without-loader', False,
+         dict(calibration_ready=False, shell_errors=('Touch_Calib.EXE',)),
+         [('shell_execute', 'Touch_Calib.EXE'), ('shell_execute', explorer),
+          ('create_process', APP.casefold()), ('shell_execute', explorer)]),
+        ('forced-internal-root-before-loader', True, dict(forced=True, internal_recovery=True),
+         [('copy_recovery', r'\DiskB\AVNRecovery.exe'), ('copy_recovery', r'\DiskA\AVNRecovery.exe'),
+          ('shell_execute', temporary)]),
+        ('forced-invalid-temp-does-not-start-app', True,
+         dict(forced=True, removable=True, shell_errors=(temporary,)),
+         [('copy_recovery', r'\DiskB\AVNRecovery.exe'), ('shell_execute', temporary), ('shell_execute', explorer)]),
+    ):
+        with MemoryFS() as fs:
+            if loader:
+                fs.makedir('/Application')
+                fs.writebytes(APP, b'MZ')
+            events = launch(startup, fs, **options)
+        actions = [(kind, path.casefold() if kind == 'create_process' else path)
+                   for kind, path, *_ in events
+                   if kind in ('shell_execute', 'create_process', 'copy_recovery')]
+        if actions != expected:
+            raise ValueError((case, events))
+        outcomes[case] = events
     print(json.dumps(dict(values=values, init=init, arm_api_doubles=outcomes), indent=2))
 
 

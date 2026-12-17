@@ -39,4 +39,12 @@ def run(detail):
 if __name__ == '__main__':
     run(False)
     run(True)
+    cpu, pc = compile_probe(Path(__file__).with_name('oasis_device_metrics.c').read_text(),
+                            flags=['-O2', '-fshort-wchar', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections'])
+    cpu.reg_write(UC_ARM_REG_SP, 0x2fff0)
+    cpu.reg_write(UC_ARM_REG_LR, 0x2fff8)
+    cpu.emu_start(pc, 0x2fff8, count=20000)
+    if cpu.reg_read(UC_ARM_REG_PC) != 0x2fff8 or cpu.reg_read(UC_ARM_REG_R0):
+        raise AssertionError(('device metrics', cpu.reg_read(UC_ARM_REG_R0)))
     print('ARM device dispatch: software only, error propagated, late/changed sink, v1 parser passed')
+    print('ARM device metrics: opt-in debug sink, bounded sampling and no file I/O imports passed')

@@ -14,6 +14,7 @@ uint32_t GetIdleTime(void);
 void GlobalMemoryStatus(CeMemoryStatus *);
 int WriteFile(CE_HANDLE, const void *, uint32_t, uint32_t *, void *);
 
+#ifndef I30_DEVICE_BUILD
 static const CE_WCHAR log_path[] = L"\\DiskA3\\i30-aa-diagnostics.log";
 
 static CE_HANDLE open_log(unsigned disposition)
@@ -21,11 +22,14 @@ static CE_HANDLE open_log(unsigned disposition)
     CE_HANDLE file = CreateFileW(log_path, GENERIC_WRITE, FILE_SHARE_READ, 0, disposition, 0, 0);
     return file == (CE_HANDLE)-1 ? 0 : file;
 }
+#endif
 
 void i30_field_close(I30FieldDiag *diag)
 {
+#ifndef I30_DEVICE_BUILD
     if (diag->file)
         CloseHandle(diag->file);
+#endif
     diag->file = 0;
 }
 
@@ -34,6 +38,12 @@ void i30_field_open(I30FieldDiag *diag)
     uint32_t mode = GetFileAttributesW(L"\\DiskA3\\i30-aa-diagnostics.opt");
     if (mode == INVALID_ATTRIBUTES || (mode & 0x10U))
         return;
+#ifdef I30_DEVICE_BUILD
+    /* With the explicit marker present, this is a boolean sink indicator.
+     * No file handle is acquired or released by the device logger. */
+    diag->file = (CE_HANDLE)1;
+    diag->bytes = 0;
+#else
     diag->file = open_log(OPEN_ALWAYS);
     if (!diag->file)
         return;
@@ -43,6 +53,7 @@ void i30_field_open(I30FieldDiag *diag)
         i30_field_close(diag);
         return;
     }
+#endif
     i30_field_begin_samples(diag);
 }
 
@@ -68,6 +79,30 @@ static char *append_number(char *out, uint32_t value)
 
 static void write_records(I30FieldDiag *diag, const char *records, uint32_t size)
 {
+#ifdef I30_DEVICE_BUILD
+    CE_WCHAR line[EVENT_LINE_CAPACITY + 1];
+    unsigned used = 0;
+    if (!diag->file || size > LOG_LIMIT - diag->bytes) {
+        i30_field_close(diag);
+        return;
+    }
+    for (uint32_t i = 0; i < size; ++i) {
+        if (records[i] == '\n') {
+            line[used++] = '\r';
+            line[used++] = '\n';
+            line[used] = 0;
+            OutputDebugStringW(line);
+            used = 0;
+        } else {
+            if (used >= EVENT_LINE_CAPACITY - 2) {
+                i30_field_close(diag);
+                return;
+            }
+            line[used++] = (unsigned char)records[i];
+        }
+    }
+    diag->bytes += size;
+#else
     if (diag->bytes > LOG_LIMIT - size) {
         i30_field_close(diag);
         diag->file = open_log(CREATE_ALWAYS);
@@ -79,6 +114,7 @@ static void write_records(I30FieldDiag *diag, const char *records, uint32_t size
         return;
     }
     diag->bytes += size;
+#endif
 }
 
 static char *append_event(char *out, uint32_t tick, const char *event, uint32_t a, uint32_t b)
