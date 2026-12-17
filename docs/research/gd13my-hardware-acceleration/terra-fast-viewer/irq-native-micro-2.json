@@ -1,0 +1,47 @@
+{
+  "scope": "synthetic Python IRQ source loop; no guest speed claim",
+  "calls_per_run": 100000,
+  "runs": [
+    {
+      "mode": "original",
+      "elapsed_s": 0.05197800003224984
+    },
+    {
+      "mode": "python",
+      "elapsed_s": 0.0452301999903284
+    },
+    {
+      "mode": "native",
+      "elapsed_s": 0.0740487000439316
+    },
+    {
+      "mode": "native",
+      "elapsed_s": 0.07039810001151636
+    },
+    {
+      "mode": "python",
+      "elapsed_s": 0.04484109999611974
+    },
+    {
+      "mode": "original",
+      "elapsed_s": 0.049732399987988174
+    },
+    {
+      "mode": "python",
+      "elapsed_s": 0.04423299996415153
+    },
+    {
+      "mode": "original",
+      "elapsed_s": 0.05387969996081665
+    },
+    {
+      "mode": "native",
+      "elapsed_s": 0.082891300029587
+    }
+  ],
+  "median_s": {
+    "original": 0.05197800003224984,
+    "python": 0.04484109999611974,
+    "native": 0.0740487000439316
+  }
+}
