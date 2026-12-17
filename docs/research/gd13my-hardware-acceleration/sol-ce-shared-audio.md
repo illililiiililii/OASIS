@@ -8,11 +8,17 @@ sink is advertised.
 
 The projection worker owns one staged packet and one 20 ms PCM block per
 stream. Each packet receives one channel-specific ACK when all PCM is queued.
-This ACK records bounded receiver acceptance. The output uses unity mixing
-with S16 saturation and no ducking. The worker gives the streams a 20 ms
+This ACK records bounded receiver acceptance. The virtual CE mixer renders
+media at 75% of its original sample amplitude only in frames containing
+queued guidance. Both stereo samples use signed `sample * 3 / 4` rounded
+toward zero before guidance is added and the result saturates to S16.
+Guidance samples of zero still occupy timeline frames. The first frame after
+the last queued guidance sample restores full media amplitude, including the
+padding of a short guidance block. The worker gives the streams a 20 ms
 coalescing interval and can zero-pad a short guidance tail after its deadline.
 A busy WaveOut keeps the selected PCM queued. A channel STOP/CLOSE drops its
-own pending packet and PCM. Focus loss releases the lease and drops both
+own pending packet and PCM. If no queued work remains, STOP discards the
+stopped stream's presentation deadline too. Focus loss releases the lease and drops both
 streams without returning credits for discarded pending packets. STOP cannot
 withdraw PCM already accepted by WaveOut. A STOP received before the tail
 deadline can discard a previously acknowledged short block.
@@ -68,8 +74,8 @@ verified:
    trial can currently fail the projection when it receives unfocused PCM.
 2. Establish the OEM priority and attenuation policy, including the point
    at which warnings, HFP and rear-camera priority take effect. The current
-   mixer sums at unity, and the driver's ownership after submission determines
-   what can still be playing when the stock source takes over.
+   25% reduction is an experimental PCM policy. The driver's ownership after
+   submission determines what can still be playing when the stock source takes over.
 3. Establish what the WinCE driver does after reset or close failure,
    including delayed completion and process/DLL shutdown. Record the
    time from stock priority signal to release and resumed stock output.
@@ -78,3 +84,12 @@ verified:
    scheduler timing, queue footprint, CPU time, and audible clipping. Keep
    the separate system-alert service unadvertised until its phone format,
    focus, channel and lifecycle are demonstrated.
+
+The legacy isolated queue fixtures still exercise unity mode. The CE wire
+fixture enables attenuation and verifies two separate short packets produce
+six attenuated stereo frames, then restores media for the rest of the same
+output block. It also covers busy retry, STOP before the tail deadline, and
+media timing after discarding a solitary guidance tail. The separate sine
+reference compares positive and negative samples, both stereo channels,
+signed rounding and saturation. A guide packet arriving near a media deadline
+can wait for a subsequent output block while its short-tail deadline matures.

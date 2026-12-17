@@ -1112,14 +1112,17 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
  #ifdef I30_GUIDANCE_TRIAL
 static void stop_shared_audio(Projection *video, unsigned mask)
 {
-    if (video->shared_audio)
-        i30_trial_channels_stop(video->shared_audio, mask);
+    I30TrialChannels *channels = video->shared_audio;
+    if (channels) {
+        i30_trial_channels_stop(channels, mask);
+        if (!channels->audio.queue.used[0] && !channels->audio.queue.used[1] &&
+            !channels->pending[0] && !channels->pending[1])
+            video->shared_audio_due = 0;
+    }
     if ((mask & 1U) && video->audio_state == STREAMING)
         video->audio_state = CONFIGURED;
     if ((mask & 2U) && video->guidance_state == STREAMING)
         video->guidance_state = CONFIGURED;
-    if (mask == 3U || (video->audio_state != STREAMING && video->guidance_state != STREAMING))
-        video->shared_audio_due = 0;
 }
  #endif
 static int release_audio_output(Projection *video)
@@ -1299,6 +1302,7 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
         if (!video->shared_audio)
             return 0;
         i30_trial_channels_init(video->shared_audio);
+        video->shared_audio->audio.queue.attenuate_media = 1;
         video->shared_audio_tick = GetTickCount();
     }
     return i30_trial_channels_start(video->shared_audio, stream, session) == 0;

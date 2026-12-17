@@ -19,7 +19,11 @@ class CeMixedWaveform(unittest.TestCase):
                 right = tone(RATE, FRAMES, right_hz, amplitude)
                 voice = tone(16000, MONO_FRAMES, voice_hz, amplitude)
                 guide = interpolation(voice)
-                expected = pcm_bytes(max(-32768, min(32767, v + guide[i]))
+                def attenuated(sample):
+                    magnitude = abs(sample) * 3 // 4
+                    return -magnitude if sample < 0 else magnitude
+
+                expected = pcm_bytes(max(-32768, min(32767, attenuated(v) + guide[i]))
                                      for i, pair in enumerate(zip(left, right)) for v in pair)
                 vectors = {'music_input': interleave(left, right),
                            'guide_input': pcm_bytes(voice), 'expected_mixed': expected}

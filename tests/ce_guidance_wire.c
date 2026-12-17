@@ -96,9 +96,66 @@ static void fill(uint8_t *frame, unsigned size, unsigned sample)
     }
 }
 
+static int expect_tail_samples(unsigned guide_frames)
+{
+    for (unsigned i = 0; i < I30_PLAYBACK_BYTES; i += 2U) {
+        const unsigned sample = last_pcm[i] | ((unsigned)last_pcm[i + 1U] << 8);
+        if (sample != (i < guide_frames * 4U ? 31000U : 20000U))
+            return 0;
+    }
+    return 1;
+}
+
+static int split_guidance_tail_and_stop(const I30SecureChannel *wire)
+{
+    Projection v = {.wire = wire, .window = (CE_HANDLE)1, .audio_output = &device,
+                    .audio_focused = 1, .usb_audio = 1, .playback = 1, .audio_state = STREAMING,
+                    .guidance_state = STREAMING, .audio_session = 10, .guidance_session = 11};
+    const unsigned before = writes;
+    expected_pcm = 0;
+    if (!start_shared_audio(&v, I30_MIX_MEDIA, 10) || !start_shared_audio(&v, I30_MIX_GUIDANCE, 11) ||
+        !receive_shared_audio(&v, I30_MIX_MEDIA, 10, media_frame + 10, I30_PLAYBACK_BYTES) ||
+        !receive_shared_audio(&v, I30_MIX_GUIDANCE, 11, guide_frame + 10, 2) ||
+        !pump_shared_audio(&v) || writes != before) return 0;
+
+    now += 12U;
+    if (!receive_shared_audio(&v, I30_MIX_GUIDANCE, 11, guide_frame + 12, 2) ||
+        !pump_shared_audio(&v) || writes != before) return 0;
+    now += 7U;
+    if (!pump_shared_audio(&v) || writes != before) return 0;
+    ++now;
+    busy_writes = 1;
+    if (!pump_shared_audio(&v) || busy_writes || writes != before ||
+        v.shared_audio->audio.queue.used[I30_MIX_GUIDANCE] != 24U) return 0;
+    ++now;
+    if (!pump_shared_audio(&v) || writes != before + 1U || !expect_tail_samples(6)) return 0;
+
+    if (!receive_shared_audio(&v, I30_MIX_MEDIA, 10, media_frame + 10, I30_PLAYBACK_BYTES) ||
+        !receive_shared_audio(&v, I30_MIX_GUIDANCE, 11, guide_frame + 10, 2) ||
+        !pump_shared_audio(&v) || writes != before + 1U) return 0;
+    stop_shared_audio(&v, 2U);
+    now += 20U;
+    if (!pump_shared_audio(&v) || writes != before + 2U || !expect_tail_samples(0) ||
+        !v.audio_focused || v.audio_state != STREAMING || v.guidance_state != CONFIGURED) return 0;
+    /* A stopped, solitary guidance tail cannot supply the next media deadline. */
+    if (!start_shared_audio(&v, I30_MIX_GUIDANCE, 11)) return 0;
+    v.guidance_state = STREAMING;
+    if (!receive_shared_audio(&v, I30_MIX_GUIDANCE, 11, guide_frame + 10, 2) ||
+        !pump_shared_audio(&v) || !v.shared_audio_due) return 0;
+    stop_shared_audio(&v, 2U);
+    now += 40U;
+    if (!receive_shared_audio(&v, I30_MIX_MEDIA, 10, media_frame + 10, I30_PLAYBACK_BYTES) ||
+        !pump_shared_audio(&v) || writes != before + 2U) return 0;
+    now += 20U;
+    if (!pump_shared_audio(&v) || writes != before + 3U || !expect_tail_samples(0)) return 0;
+    release_audio(&v);
+    LocalFree(v.shared_audio);
+    return 1;
+}
+
 int exercise(void)
 {
-    static const unsigned expected[] = {0x7fff, 20000, 16000, 16000};
+    static const unsigned expected[] = {31000, 20000, 16000, 16000};
     expected_pcm = expected;
     short_pcm_index = 3;
     expected_pcm_count = sizeof(expected) / sizeof(expected[0]);
@@ -136,5 +193,5 @@ int exercise(void)
         v.shared_audio->audio.queue.used[0] || v.shared_audio->audio.queue.used[1] ||
         media_acks != 3 || guide_acks != 3 || writes != 4 || releases != before + 1) return 4;
     LocalFree(v.shared_audio);
-    return 0;
+    return split_guidance_tail_and_stop(&wire) ? 0 : 5;
 }
