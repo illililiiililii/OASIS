@@ -56,6 +56,19 @@ class WinUsbPipeTimeoutTests(unittest.TestCase):
         self.handle._set_timeout(0x81, 20)
         self.assertEqual(self.winusb.WinUsb_SetPipePolicy.call_count, 4)
 
+    def test_error_121_identifies_the_winusb_operation_that_failed(self):
+        self.winusb.WinUsb_SetPipePolicy.side_effect = [False, True]
+        self.winusb.WinUsb_WritePipe.return_value = False
+        with patch('ctypes.get_last_error', return_value=ERROR_SEM_TIMEOUT, create=True):
+            with self.assertRaises(TransportError) as policy:
+                self.handle.write(0x01, b'x', timeout=1500)
+            self.winusb.WinUsb_WritePipe.assert_not_called()
+            with self.assertRaises(Timeout) as transfer:
+                self.handle.write(0x01, b'x', timeout=1500)
+        self.assertEqual((policy.exception.operation, policy.exception.native_error), ('pipe timeout setup', 121))
+        self.assertEqual((transfer.exception.operation, transfer.exception.native_error), ('bulk write', 121))
+        self.winusb.WinUsb_WritePipe.assert_called_once()
+
     def test_pipe_information_matches_winusb_structure(self):
         pipe = _PipeInformation.from_buffer_copy(struct.pack('<IBxHB3x', 2, 0x81, 512, 7))
         self.assertEqual((pipe.PipeType, pipe.PipeId, pipe.MaximumPacketSize, pipe.Interval),

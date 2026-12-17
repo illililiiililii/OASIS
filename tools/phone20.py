@@ -146,7 +146,7 @@ class Direct(Native):
             self.error = ('out',type(exc).__name__,exc.native_error)
             self.last_failure = {'direction': 'out', 'requested': size, 'timeout_ms': 1500,
                                  'wall_ms': round((monotonic()-started)*1000, 3),
-                                 'native_error': exc.native_error}
+                                 'native_error': exc.native_error, 'operation': exc.operation}
             return 0
 
     def complete(self, handle, *_):

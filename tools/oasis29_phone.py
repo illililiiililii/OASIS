@@ -111,7 +111,9 @@ def run_cycles(backend, files, *, resume, observe_failed_out):
         del guest
         if not (result['authenticated'] and result['retired'] and not result['error']
                 and (not result['worker_created'] or result['worker_exited']) and distinct == pattern):
-            if observe_failed_out and result['error'] == ('out', 'Timeout', ERROR_SEM_TIMEOUT):
+            failure = result['usb_failure'] or {}
+            if (observe_failed_out and result['error'] == ('out', 'Timeout', ERROR_SEM_TIMEOUT)
+                    and failure.get('operation') == 'bulk write'):
                 try:
                     observe(backend, port, session_address, after_out_timeout=True)
                 except (TransportError, ValueError) as exc:
