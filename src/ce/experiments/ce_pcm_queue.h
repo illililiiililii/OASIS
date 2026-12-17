@@ -1,0 +1,111 @@
+/* Isolated 20 ms mixer experiment. Not connected to AAP, CE or WaveOut.
+ * One owner thread, caller-owned non-overlapping objects/buffers; external
+ * synchronization and OS buffer lifetime remain the caller's responsibility.
+ * Each stream holds at most one 48 kHz stereo S16LE block. Partial blocks
+ * wait until full; a complete peer block may render while the partial waits.
+ * prepare freezes pushes until finish or STOP. Failed/busy output uses
+ * finish(accepted=0), which leaves both PCM queues intact. STOP invalidates
+ * the outstanding ticket; an already accepted OS buffer cannot be recalled.
+ * Sum is unity gain and saturates to signed 16-bit; no duck/focus policy.
+ */
+#ifndef I30_CE_PCM_QUEUE_H
+#define I30_CE_PCM_QUEUE_H
+#include <stddef.h>
+#include <stdint.h>
+
+#define I30_MIX_BLOCK_BYTES 3840U
+#define I30_MIX_MEDIA 0U
+#define I30_MIX_GUIDANCE 1U
+
+typedef struct {
+    uint8_t pcm[2][I30_MIX_BLOCK_BYTES];
+    size_t used[2];
+    uint64_t generation;
+    unsigned active, selected;
+} I30PcmQueue;
+
+/* Only for a fresh object with no outstanding tickets. Use stop(mask=3)
+ * between sessions; reinitializing an object can reuse old ticket numbers. */
+static void i30_pcm_init(I30PcmQueue *q)
+{
+    q->used[0] = q->used[1] = 0;
+    q->generation = 0;
+    q->active = q->selected = 0;
+}
+
+/* Return 1 on success, 0 on backpressure, -1 for invalid input. No partial
+ * push: ownership stays with the caller if a block does not fit. */
+static int i30_pcm_push(I30PcmQueue *q, unsigned stream, const uint8_t *data, size_t bytes)
+{
+    if (!q || stream > 1U || (bytes && !data) || (bytes & 3U) ||
+        q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES)
+        return -1;
+    if (q->active || bytes > I30_MIX_BLOCK_BYTES - q->used[stream])
+        return 0;
+    for (size_t i = 0; i < bytes; ++i)
+        q->pcm[stream][q->used[stream] + i] = data[i];
+    q->used[stream] += bytes;
+    return 1;
+}
+
+/* STOP of either stream, or both on global preemption, invalidates an
+ * outstanding ticket without clearing the other stream. */
+static int i30_pcm_stop(I30PcmQueue *q, unsigned mask)
+{
+    if (!q || !mask || (mask & ~3U))
+        return -1;
+    if (mask & 1U) q->used[0] = 0;
+    if (mask & 2U) q->used[1] = 0;
+    q->active = q->selected = 0;
+    return 0;
+}
+
+/* Return 1 with a complete block and ticket, 0 if no full block is ready,
+ * -1 for invalid input or while another ticket is outstanding. The generation
+ * never wraps: exhaustion is an error rather than a stale-ticket collision. */
+static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uint64_t *ticket)
+{
+    unsigned selected;
+    if (!q || !output || !ticket || capacity < I30_MIX_BLOCK_BYTES || q->active ||
+        q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES)
+        return -1;
+    selected = (q->used[0] == I30_MIX_BLOCK_BYTES ? 1U : 0U) |
+               (q->used[1] == I30_MIX_BLOCK_BYTES ? 2U : 0U);
+    if (!selected)
+        return 0;
+    if (q->generation == UINT64_MAX)
+        return -1;
+    for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
+        int32_t sum = 0;
+        for (unsigned s = 0; s < 2U; ++s) {
+            if (selected & (1U << s)) {
+                uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
+                sum += raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
+            }
+        }
+        if (sum > 32767) sum = 32767;
+        if (sum < -32768) sum = -32768;
+        uint16_t value = (uint16_t)sum;
+        output[i] = (uint8_t)value;
+        output[i + 1U] = (uint8_t)(value >> 8);
+    }
+    q->selected = selected;
+    q->active = 1;
+    *ticket = ++q->generation;
+    return 1;
+}
+
+/* A matching accepted ticket consumes selected whole blocks once. Busy/error
+ * rejects without consumption. Invalid/stale/duplicate tickets change nothing. */
+static int i30_pcm_finish(I30PcmQueue *q, uint64_t ticket, unsigned accepted)
+{
+    if (!q || accepted > 1U || !q->active || ticket != q->generation)
+        return -1;
+    if (accepted) {
+        if (q->selected & 1U) q->used[0] = 0;
+        if (q->selected & 2U) q->used[1] = 0;
+    }
+    q->active = q->selected = 0;
+    return 0;
+}
+#endif

@@ -116,6 +116,16 @@ __declspec(dllexport) void reset(I30GuidanceResampler *s) {{ i30_guidance_reset(
         actual = struct.unpack('<36h', output)
         self.assertEqual(list(actual), [sample for value in golden for sample in (value, value)])
 
+    def test_pc_runs_the_same_pcm_queue_fixture_as_arm(self):
+        path = Path(self.temp.name)
+        source = path / 'queue_wrapper.c'
+        fixture = (ROOT / 'tests/ce_pcm_queue.c').as_posix()
+        source.write_text(f'#include "{fixture}"\nint main(void) {{ return exercise(); }}\n', encoding='utf-8')
+        program = path / 'queue_fixture.exe'
+        subprocess.run([str(ZIG), 'cc', '-O2', '-o', str(program), str(source)], check=True)
+        result = subprocess.run([str(program)], check=False)
+        self.assertEqual(result.returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

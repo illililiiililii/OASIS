@@ -15,6 +15,10 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_isolated_pcm_queue_transaction(self):
+        self.run_arm('ce_pcm_queue.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_guidance_resampling_packet_boundaries_and_reset(self):
         self.run_arm('ce_guidance_resample.c')
 
@@ -133,7 +137,7 @@ class AudioPreemption(unittest.TestCase):
             cpu.reg_write(UC_ARM_REG_LR, 0xfe000)
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
-            if source in ('ce_pcm_mix.c', 'test_ce_wave.c'):
+            if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'test_ce_wave.c'):
                 limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
