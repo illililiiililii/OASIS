@@ -1,0 +1,1403 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.15967889997409657,
+      "cpu_s": 0.171875,
+      "native_clock": true
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.591179899987765,
+      "ticks": 3743105,
+      "x": 400,
+      "y": 240,
+      "touch_samples": 0
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.591179899987765,
+      "ticks": 3743105,
+      "target": [
+        400,
+        240
+      ],
+      "touch_samples": 0,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.797646499995608,
+      "ticks": 3773780,
+      "target": null,
+      "touch_samples": 35,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 11.931924799981061,
+      "ticks": 3802618,
+      "x": 160,
+      "y": 96,
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 11.931924799981061,
+      "ticks": 3802618,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 35,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.06602709996514,
+      "ticks": 3834865,
+      "target": null,
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.167857499967795,
+      "ticks": 3856102,
+      "x": 160,
+      "y": 384,
+      "touch_samples": 70
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.167857499967795,
+      "ticks": 3856102,
+      "target": [
+        160,
+        384
+      ],
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.303940499958117,
+      "ticks": 3886776,
+      "target": null,
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.370604399999138,
+      "ticks": 3904341,
+      "x": 640,
+      "y": 384,
+      "touch_samples": 105
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.370604399999138,
+      "ticks": 3904341,
+      "target": [
+        640,
+        384
+      ],
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.506630799965933,
+      "ticks": 3940259,
+      "target": null,
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.540004400012549,
+      "ticks": 3948387,
+      "x": 640,
+      "y": 96,
+      "touch_samples": 140
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.540004400012549,
+      "ticks": 3948387,
+      "target": [
+        640,
+        96
+      ],
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 12.692833699984476,
+      "ticks": 3979061,
+      "target": null,
+      "touch_samples": 175,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 12.972800499992445,
+      "ticks": 4019435,
+      "x": 400,
+      "y": 230,
+      "touch_samples": 175
+    },
+    {
+      "event": "consent-log",
+      "wall_s": 23.705900000000838,
+      "cpu_s": 22.765625,
+      "ticks": 5752159
+    },
+    {
+      "event": "consent-pixels",
+      "wall_s": 24.4044714999618,
+      "cpu_s": 23.4375,
+      "ticks": 5842607,
+      "serial_marker": true,
+      "lcd_stats": {
+        "boot": {
+          "polls": 436,
+          "frames": 26,
+          "capture_seconds": 0.9015041008242406
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "event": "consent-touch-queued",
+      "wall_s": 24.4044714999618,
+      "ticks": 5842607
+    },
+    {
+      "event": "consent-spi-down",
+      "wall_s": 24.406244299956597,
+      "cpu_s": 23.4375,
+      "ticks": 5842883,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 815806,
+          "wall_ns": 4630288000,
+          "thread_cpu_ns": 4765625000
+        },
+        "devices_poll": {
+          "calls": 22287,
+          "wall_ns": 1206617100,
+          "thread_cpu_ns": 1140625000
+        },
+        "mmc_command": {
+          "calls": 3278,
+          "wall_ns": 99547500,
+          "thread_cpu_ns": 140625000
+        },
+        "backing_read": {
+          "calls": 1775,
+          "wall_ns": 44591400,
+          "thread_cpu_ns": 46875000
+        },
+        "lcd_capture": {
+          "calls": 436,
+          "wall_ns": 898363000,
+          "thread_cpu_ns": 843750000
+        },
+        "uart_write": {
+          "calls": 55559,
+          "wall_ns": 48871700,
+          "thread_cpu_ns": 31250000
+        },
+        "serial_flush": {
+          "calls": 24,
+          "wall_ns": 10473800,
+          "thread_cpu_ns": 15625000
+        }
+      }
+    },
+    {
+      "event": "consent-spi-up",
+      "wall_s": 24.4906517000054,
+      "cpu_s": 23.515625,
+      "ticks": 5852328,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 817178,
+          "wall_ns": 4641517500,
+          "thread_cpu_ns": 4765625000
+        },
+        "devices_poll": {
+          "calls": 22323,
+          "wall_ns": 1211544500,
+          "thread_cpu_ns": 1156250000
+        },
+        "mmc_command": {
+          "calls": 3301,
+          "wall_ns": 100107800,
+          "thread_cpu_ns": 140625000
+        },
+        "backing_read": {
+          "calls": 1786,
+          "wall_ns": 44799600,
+          "thread_cpu_ns": 46875000
+        },
+        "lcd_capture": {
+          "calls": 438,
+          "wall_ns": 902150100,
+          "thread_cpu_ns": 859375000
+        },
+        "uart_write": {
+          "calls": 55849,
+          "wall_ns": 49085700,
+          "thread_cpu_ns": 31250000
+        },
+        "serial_flush": {
+          "calls": 25,
+          "wall_ns": 10906400,
+          "thread_cpu_ns": 15625000
+        }
+      }
+    },
+    {
+      "event": "navi-step1-start",
+      "wall_s": 34.67379400000209,
+      "cpu_s": 33.296875,
+      "ticks": 7426384,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1044802,
+          "wall_ns": 6313462200,
+          "thread_cpu_ns": 6484375000
+        },
+        "devices_poll": {
+          "calls": 28325,
+          "wall_ns": 1891809700,
+          "thread_cpu_ns": 1859375000
+        },
+        "mmc_command": {
+          "calls": 5498,
+          "wall_ns": 161640300,
+          "thread_cpu_ns": 203125000
+        },
+        "backing_read": {
+          "calls": 2939,
+          "wall_ns": 66485100,
+          "thread_cpu_ns": 46875000
+        },
+        "lcd_capture": {
+          "calls": 734,
+          "wall_ns": 1485528600,
+          "thread_cpu_ns": 1421875000
+        },
+        "uart_write": {
+          "calls": 93945,
+          "wall_ns": 83788000,
+          "thread_cpu_ns": 109375000
+        },
+        "serial_flush": {
+          "calls": 35,
+          "wall_ns": 14196900,
+          "thread_cpu_ns": 15625000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step1-end",
+      "wall_s": 56.85774239996681,
+      "cpu_s": 54.46875,
+      "ticks": 10265947,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1473048,
+          "wall_ns": 9567590000,
+          "thread_cpu_ns": 9656250000
+        },
+        "devices_poll": {
+          "calls": 39156,
+          "wall_ns": 3242649700,
+          "thread_cpu_ns": 3125000000
+        },
+        "mmc_command": {
+          "calls": 10738,
+          "wall_ns": 299914300,
+          "thread_cpu_ns": 281250000
+        },
+        "backing_read": {
+          "calls": 6069,
+          "wall_ns": 106462000,
+          "thread_cpu_ns": 93750000
+        },
+        "lcd_capture": {
+          "calls": 1378,
+          "wall_ns": 2644164100,
+          "thread_cpu_ns": 2484375000
+        },
+        "uart_write": {
+          "calls": 174136,
+          "wall_ns": 152951600,
+          "thread_cpu_ns": 140625000
+        },
+        "serial_flush": {
+          "calls": 57,
+          "wall_ns": 22287900,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-start",
+      "wall_s": 56.89203639997868,
+      "cpu_s": 54.515625,
+      "ticks": 10269093,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 1473544,
+          "wall_ns": 9571768700,
+          "thread_cpu_ns": 9656250000
+        },
+        "devices_poll": {
+          "calls": 39168,
+          "wall_ns": 3244507200,
+          "thread_cpu_ns": 3125000000
+        },
+        "mmc_command": {
+          "calls": 10749,
+          "wall_ns": 300271600,
+          "thread_cpu_ns": 281250000
+        },
+        "backing_read": {
+          "calls": 6071,
+          "wall_ns": 106633000,
+          "thread_cpu_ns": 93750000
+        },
+        "lcd_capture": {
+          "calls": 1379,
+          "wall_ns": 2646047600,
+          "thread_cpu_ns": 2500000000
+        },
+        "uart_write": {
+          "calls": 174355,
+          "wall_ns": 153132900,
+          "thread_cpu_ns": 140625000
+        },
+        "serial_flush": {
+          "calls": 57,
+          "wall_ns": 22287900,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-section-end",
+      "wall_s": 80.43179219996091,
+      "cpu_s": 77.15625,
+      "ticks": 13238943,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2184177,
+          "wall_ns": 13128644300,
+          "thread_cpu_ns": 13390625000
+        },
+        "devices_poll": {
+          "calls": 50496,
+          "wall_ns": 4712363800,
+          "thread_cpu_ns": 4531250000
+        },
+        "mmc_command": {
+          "calls": 13468,
+          "wall_ns": 375754500,
+          "thread_cpu_ns": 328125000
+        },
+        "backing_read": {
+          "calls": 6916,
+          "wall_ns": 134161600,
+          "thread_cpu_ns": 109375000
+        },
+        "lcd_capture": {
+          "calls": 2050,
+          "wall_ns": 3899713700,
+          "thread_cpu_ns": 3750000000
+        },
+        "uart_write": {
+          "calls": 243508,
+          "wall_ns": 215055100,
+          "thread_cpu_ns": 203125000
+        },
+        "serial_flush": {
+          "calls": 80,
+          "wall_ns": 30111500,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step2-start",
+      "wall_s": 80.50230569997802,
+      "cpu_s": 77.234375,
+      "ticks": 13246284,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2185315,
+          "wall_ns": 13136847500,
+          "thread_cpu_ns": 13406250000
+        },
+        "devices_poll": {
+          "calls": 50524,
+          "wall_ns": 4716209000,
+          "thread_cpu_ns": 4531250000
+        },
+        "mmc_command": {
+          "calls": 13476,
+          "wall_ns": 376445800,
+          "thread_cpu_ns": 328125000
+        },
+        "backing_read": {
+          "calls": 6922,
+          "wall_ns": 134603200,
+          "thread_cpu_ns": 109375000
+        },
+        "lcd_capture": {
+          "calls": 2052,
+          "wall_ns": 3902975600,
+          "thread_cpu_ns": 3765625000
+        },
+        "uart_write": {
+          "calls": 243715,
+          "wall_ns": 215225100,
+          "thread_cpu_ns": 203125000
+        },
+        "serial_flush": {
+          "calls": 80,
+          "wall_ns": 30111500,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-backup-restore",
+      "wall_s": 92.74523010000121,
+      "cpu_s": 89.140625,
+      "ticks": 15184475,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2474877,
+          "wall_ns": 15126161800,
+          "thread_cpu_ns": 15546875000
+        },
+        "devices_poll": {
+          "calls": 57917,
+          "wall_ns": 5575911600,
+          "thread_cpu_ns": 5484375000
+        },
+        "mmc_command": {
+          "calls": 14915,
+          "wall_ns": 402164700,
+          "thread_cpu_ns": 328125000
+        },
+        "backing_read": {
+          "calls": 7153,
+          "wall_ns": 141340400,
+          "thread_cpu_ns": 109375000
+        },
+        "lcd_capture": {
+          "calls": 2408,
+          "wall_ns": 4560679100,
+          "thread_cpu_ns": 4421875000
+        },
+        "uart_write": {
+          "calls": 287550,
+          "wall_ns": 252625600,
+          "thread_cpu_ns": 234375000
+        },
+        "serial_flush": {
+          "calls": 93,
+          "wall_ns": 34434500,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "navi-create-dsim",
+      "wall_s": 95.97933359997114,
+      "cpu_s": 92.265625,
+      "ticks": 15600010,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2538012,
+          "wall_ns": 15584847800,
+          "thread_cpu_ns": 16062500000
+        },
+        "devices_poll": {
+          "calls": 59502,
+          "wall_ns": 5789941000,
+          "thread_cpu_ns": 5671875000
+        },
+        "mmc_command": {
+          "calls": 15642,
+          "wall_ns": 421610900,
+          "thread_cpu_ns": 343750000
+        },
+        "backing_read": {
+          "calls": 7538,
+          "wall_ns": 149070200,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 2502,
+          "wall_ns": 4724551900,
+          "thread_cpu_ns": 4562500000
+        },
+        "uart_write": {
+          "calls": 300083,
+          "wall_ns": 262369000,
+          "thread_cpu_ns": 234375000
+        },
+        "serial_flush": {
+          "calls": 96,
+          "wall_ns": 35359700,
+          "thread_cpu_ns": 31250000
+        }
+      },
+      "irq_samples": null
+    },
+    {
+      "event": "consent-ack",
+      "wall_s": 103.18775290000485,
+      "cpu_s": 99.234375,
+      "ticks": 16374716,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 2699295,
+          "wall_ns": 16468732700,
+          "thread_cpu_ns": 17062500000
+        },
+        "devices_poll": {
+          "calls": 62457,
+          "wall_ns": 6350483700,
+          "thread_cpu_ns": 6218750000
+        },
+        "mmc_command": {
+          "calls": 16344,
+          "wall_ns": 454392900,
+          "thread_cpu_ns": 359375000
+        },
+        "backing_read": {
+          "calls": 7795,
+          "wall_ns": 162288900,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 2709,
+          "wall_ns": 5173766900,
+          "thread_cpu_ns": 5000000000
+        },
+        "uart_write": {
+          "calls": 319906,
+          "wall_ns": 279423400,
+          "thread_cpu_ns": 250000000
+        },
+        "serial_flush": {
+          "calls": 103,
+          "wall_ns": 37570300,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    },
+    {
+      "event": "navigation-ready-log",
+      "wall_s": 103.56817639997462,
+      "cpu_s": 99.578125,
+      "ticks": 16411682
+    },
+    {
+      "event": "menu-request-queued",
+      "wall_s": 103.56817639997462,
+      "ticks": 16411682
+    },
+    {
+      "event": "frame-changed-after-navigation-ready",
+      "wall_s": 109.01162100001238,
+      "cpu_s": 104.75,
+      "ticks": 17063958
+    },
+    {
+      "event": "menu-ack-log",
+      "wall_s": 111.07684039999731,
+      "cpu_s": 106.75,
+      "ticks": 17258226
+    },
+    {
+      "event": "frame-changed-after-menu-ack",
+      "wall_s": 112.15880079998169,
+      "cpu_s": 107.6875,
+      "ticks": 17360471
+    },
+    {
+      "event": "fat-extent-trace",
+      "wall_s": 112.22997049998958,
+      "ticks": 17360471,
+      "data": {
+        "scope": "pinned stock extent loop; active thread and anonymous object only",
+        "threshold_s": 0.05,
+        "starts": 1153,
+        "ends": 1153,
+        "unmatched": 0,
+        "errors": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "records": [
+          {
+            "object_id": 0,
+            "first_cluster": 5,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 3717530,
+            "end_ticks": 3730650,
+            "host_start": 326793.3751903,
+            "host_end": 326793.4458957,
+            "owner_id": 4,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 1,
+            "first_cluster": 318787,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 3790442,
+            "end_ticks": 3803128,
+            "host_start": 326793.8048268,
+            "host_end": 326793.856883,
+            "owner_id": 6,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 2,
+            "first_cluster": 11480,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 3837403,
+            "end_ticks": 3848552,
+            "host_start": 326793.9986804,
+            "host_end": 326794.0581139,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 3,
+            "first_cluster": 13174,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 4230569,
+            "end_ticks": 4258793,
+            "host_start": 326796.3438771,
+            "host_end": 326796.5227902,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 4,
+            "first_cluster": 14812,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 4535773,
+            "end_ticks": 5281747,
+            "host_start": 326798.3835214,
+            "host_end": 326801.9069178,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 5,
+            "first_cluster": 210133,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 5787407,
+            "end_ticks": 5831161,
+            "host_start": 326805.956146,
+            "host_end": 326806.2016168,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 6,
+            "first_cluster": 219817,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 5840868,
+            "end_ticks": 5847733,
+            "host_start": 326806.3102767,
+            "host_end": 326806.3692527,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 7,
+            "first_cluster": 316448,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 6135890,
+            "end_ticks": 6147178,
+            "host_start": 326808.635274,
+            "host_end": 326808.7010009,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 8,
+            "first_cluster": 221831,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 6872860,
+            "end_ticks": 7328847,
+            "host_start": 326812.591837,
+            "host_end": 326815.9383749,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 9,
+            "first_cluster": 168908,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 7560168,
+            "end_ticks": 8054516,
+            "host_start": 326817.9586513,
+            "host_end": 326821.4615289,
+            "owner_id": 13,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 10,
+            "first_cluster": 322478,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 7451225,
+            "end_ticks": 10205708,
+            "host_start": 326816.8306331,
+            "host_end": 326838.2155448,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": true,
+            "object_delta_bytes": 192,
+            "phase_begin": {
+              "irq_poll": {
+                "calls": 1048649,
+                "wall_ns": 6342813900,
+                "thread_cpu_ns": 6531250000
+              },
+              "devices_poll": {
+                "calls": 28420,
+                "wall_ns": 1906351600,
+                "thread_cpu_ns": 1875000000
+              },
+              "mmc_command": {
+                "calls": 5594,
+                "wall_ns": 165320800,
+                "thread_cpu_ns": 203125000
+              },
+              "backing_read": {
+                "calls": 2988,
+                "wall_ns": 68549000,
+                "thread_cpu_ns": 46875000
+              },
+              "lcd_capture": {
+                "calls": 740,
+                "wall_ns": 1495657400,
+                "thread_cpu_ns": 1421875000
+              },
+              "uart_write": {
+                "calls": 94706,
+                "wall_ns": 84509500,
+                "thread_cpu_ns": 109375000
+              },
+              "serial_flush": {
+                "calls": 35,
+                "wall_ns": 14196900,
+                "thread_cpu_ns": 15625000
+              }
+            },
+            "phase_end": {
+              "irq_poll": {
+                "calls": 1463706,
+                "wall_ns": 9496610300,
+                "thread_cpu_ns": 9625000000
+              },
+              "devices_poll": {
+                "calls": 38927,
+                "wall_ns": 3209305500,
+                "thread_cpu_ns": 3093750000
+              },
+              "mmc_command": {
+                "calls": 10651,
+                "wall_ns": 296910100,
+                "thread_cpu_ns": 281250000
+              },
+              "backing_read": {
+                "calls": 6035,
+                "wall_ns": 104752700,
+                "thread_cpu_ns": 93750000
+              },
+              "lcd_capture": {
+                "calls": 1361,
+                "wall_ns": 2613659700,
+                "thread_cpu_ns": 2453125000
+              },
+              "uart_write": {
+                "calls": 172022,
+                "wall_ns": 151216700,
+                "thread_cpu_ns": 140625000
+              },
+              "serial_flush": {
+                "calls": 56,
+                "wall_ns": 21977300,
+                "thread_cpu_ns": 31250000
+              }
+            }
+          },
+          {
+            "object_id": 11,
+            "first_cluster": 288987,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 10934271,
+            "end_ticks": 11022854,
+            "host_start": 326845.4488774,
+            "host_end": 326846.1559879,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 12,
+            "first_cluster": 300827,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 11029068,
+            "end_ticks": 11085024,
+            "host_start": 326846.2169355,
+            "host_end": 326846.6580448,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 13,
+            "first_cluster": 207836,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 11112799,
+            "end_ticks": 11123894,
+            "host_start": 326846.9452427,
+            "host_end": 326847.0340115,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 14,
+            "first_cluster": 286438,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 12076595,
+            "end_ticks": 12082234,
+            "host_start": 326854.076589,
+            "host_end": 326854.1290824,
+            "owner_id": 15,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 15,
+            "first_cluster": 601586,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 13332982,
+            "end_ticks": 13445028,
+            "host_start": 326863.1550348,
+            "host_end": 326864.2559703,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 16,
+            "first_cluster": 714400,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15237707,
+            "end_ticks": 15276026,
+            "host_start": 326875.077794,
+            "host_end": 326875.3487764,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 17,
+            "first_cluster": 689196,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15281279,
+            "end_ticks": 15389197,
+            "host_start": 326875.3937058,
+            "host_end": 326876.1660011,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 18,
+            "first_cluster": 681474,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15399766,
+            "end_ticks": 15423598,
+            "host_start": 326876.254446,
+            "host_end": 326876.4389905,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 19,
+            "first_cluster": 654287,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15438622,
+            "end_ticks": 15447759,
+            "host_start": 326876.5635121,
+            "host_end": 326876.6339961,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 20,
+            "first_cluster": 677183,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15452138,
+            "end_ticks": 15485551,
+            "host_start": 326876.6812485,
+            "host_end": 326876.9312668,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 21,
+            "first_cluster": 812543,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15658146,
+            "end_ticks": 15667613,
+            "host_start": 326878.4140896,
+            "host_end": 326878.4835068,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 22,
+            "first_cluster": 813629,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15720440,
+            "end_ticks": 15737445,
+            "host_start": 326878.9198349,
+            "host_end": 326879.0431917,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 23,
+            "first_cluster": 321555,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 16393067,
+            "end_ticks": 16397971,
+            "host_start": 326885.3113708,
+            "host_end": 326885.3623541,
+            "owner_id": 17,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          }
+        ]
+      }
+    },
+    {
+      "event": "fat-open-trace",
+      "wall_s": 112.22997839999152,
+      "ticks": 17360471,
+      "data": {
+        "scope": "known stock target path only; no arbitrary guest paths or handle values",
+        "starts": 1217,
+        "ends": 1217,
+        "unmatched": 0,
+        "errors": 0,
+        "unreadable": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "records": [
+          {
+            "owner_id": 14,
+            "target_suffix": "map/HM_LE_3d.hafp",
+            "open_succeeded": true,
+            "start_ticks": 7429861,
+            "end_ticks": 7447246,
+            "host_start": 326816.6267372,
+            "host_end": 326816.7816562
+          }
+        ]
+      }
+    },
+    {
+      "event": "fat-read-trace",
+      "wall_s": 112.22998199996073,
+      "ticks": 17360471,
+      "data": {
+        "scope": "known stock target file context; no raw pointer, file data or other paths",
+        "create_seen": 1,
+        "verified_opens": 1,
+        "unverified_opens": 0,
+        "target_closes": 0,
+        "starts": 3172,
+        "ends": 3172,
+        "unmatched": 0,
+        "errors": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "threshold_s": 0.05,
+        "records": [
+          {
+            "owner_id": 14,
+            "succeeded": true,
+            "start_ticks": 7451045,
+            "end_ticks": 10207520,
+            "host_start": 326816.828529,
+            "host_end": 326838.2324283,
+            "kind": "read",
+            "requested_bytes": 95656
+          },
+          {
+            "owner_id": 15,
+            "succeeded": true,
+            "start_ticks": 12404394,
+            "end_ticks": 12411673,
+            "host_start": 326856.5123564,
+            "host_end": 326856.5694649,
+            "kind": "read",
+            "requested_bytes": 563968
+          },
+          {
+            "owner_id": 15,
+            "succeeded": true,
+            "start_ticks": 12433996,
+            "end_ticks": 12445310,
+            "host_start": 326856.7771139,
+            "host_end": 326856.8779046,
+            "kind": "read",
+            "requested_bytes": 644832
+          }
+        ]
+      }
+    },
+    {
+      "event": "phase-profile-snapshot",
+      "wall_s": 112.22998619999271,
+      "ticks": 17360471,
+      "phase_metrics": {
+        "irq_poll": {
+          "calls": 3053888,
+          "wall_ns": 17677951600,
+          "thread_cpu_ns": 18359375000
+        },
+        "devices_poll": {
+          "calls": 66218,
+          "wall_ns": 7208657100,
+          "thread_cpu_ns": 7093750000
+        },
+        "mmc_command": {
+          "calls": 17027,
+          "wall_ns": 467379000,
+          "thread_cpu_ns": 390625000
+        },
+        "backing_read": {
+          "calls": 7938,
+          "wall_ns": 167089100,
+          "thread_cpu_ns": 125000000
+        },
+        "lcd_capture": {
+          "calls": 2960,
+          "wall_ns": 5895371000,
+          "thread_cpu_ns": 5640625000
+        },
+        "uart_write": {
+          "calls": 354662,
+          "wall_ns": 308632100,
+          "thread_cpu_ns": 312500000
+        },
+        "serial_flush": {
+          "calls": 112,
+          "wall_ns": 41585000,
+          "thread_cpu_ns": 31250000
+        }
+      }
+    }
+  ],
+  "wall_s": 112.25922629999695,
+  "cpu_s": 107.734375,
+  "rss_bytes": 470773760,
+  "peak_rss_bytes": 497975296,
+  "process_page_faults": 2669883,
+  "host_available_before_bytes": 2955530240,
+  "host_available_min_bytes": 2570092544,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 2700492800,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": true,
+    "cached_scanout_experiment": false,
+    "calibration_observe": true,
+    "calibration_call_trace": false,
+    "calibration_driver_trace": false,
+    "calibration_drop_second_test": false,
+    "calibration_retry_fault_test": false,
+    "timer_pc_sampler_sha256": null,
+    "timer_stack_sampler_sha256": null,
+    "irq_mask_sampler_sha256": null,
+    "block_sampler_sha256": null,
+    "mmc_read_trace": false,
+    "mmc_host_io_trace": false,
+    "fat_phase_profile": true,
+    "fat_extent_trace": true,
+    "fat_open_trace": true,
+    "fat_read_trace": true,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}

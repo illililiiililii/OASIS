@@ -1,0 +1,34 @@
+{
+  "scope": "synthetic IRQ polling only; no guest or speed claim",
+  "count": 100000,
+  "runs": [
+    {
+      "candidate": false,
+      "elapsed_s": 0.04471200000261888
+    },
+    {
+      "candidate": true,
+      "elapsed_s": 0.03724139998666942
+    },
+    {
+      "candidate": true,
+      "elapsed_s": 0.03742040001088753
+    },
+    {
+      "candidate": false,
+      "elapsed_s": 0.0432005999609828
+    },
+    {
+      "candidate": false,
+      "elapsed_s": 0.040374600037466735
+    },
+    {
+      "candidate": true,
+      "elapsed_s": 0.03821629995945841
+    }
+  ],
+  "median_s": {
+    "False": 0.0432005999609828,
+    "True": 0.03742040001088753
+  }
+}

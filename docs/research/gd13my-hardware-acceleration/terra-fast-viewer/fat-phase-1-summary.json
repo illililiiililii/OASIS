@@ -1,0 +1,41 @@
+{
+  "scope": "nested instrumented Python boundaries, includes wrapper overhead; do not sum",
+  "extent_wall_s": 21.384911699977238,
+  "counters": {
+    "irq_poll": {
+      "calls": 415057,
+      "wall_ns": 3153796400,
+      "thread_cpu_ns": 3093750000
+    },
+    "devices_poll": {
+      "calls": 10507,
+      "wall_ns": 1302953900,
+      "thread_cpu_ns": 1218750000
+    },
+    "mmc_command": {
+      "calls": 5057,
+      "wall_ns": 131589300,
+      "thread_cpu_ns": 78125000
+    },
+    "backing_read": {
+      "calls": 3047,
+      "wall_ns": 36203700,
+      "thread_cpu_ns": 46875000
+    },
+    "lcd_capture": {
+      "calls": 621,
+      "wall_ns": 1118002300,
+      "thread_cpu_ns": 1031250000
+    },
+    "uart_write": {
+      "calls": 77316,
+      "wall_ns": 66707200,
+      "thread_cpu_ns": 31250000
+    },
+    "serial_flush": {
+      "calls": 21,
+      "wall_ns": 7780400,
+      "thread_cpu_ns": 15625000
+    }
+  }
+}

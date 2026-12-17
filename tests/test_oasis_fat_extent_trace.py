@@ -5,11 +5,39 @@ import struct
 import unittest
 
 from oasis_fat_extent_trace import ENTRY, EXIT, OPCODES, ExtentTrace
+from oasis_fat_phase_summary import summarize
 
 ROM = Path('D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel')
 
 
 class ExtentObserver(unittest.TestCase):
+    def test_only_selected_cluster_receives_boundary_profile(self):
+        trace = ExtentTrace(None, lambda: 0, threshold_s=0)
+        samples = iter(({'poll': 1}, {'poll': 3}))
+        trace.profile_cluster = 2
+        trace.profile_snapshot = lambda: next(samples)
+        trace.observe(ENTRY, 'a', 1, 1, None, 1, 1.0)
+        trace.observe(EXIT, 'a', 1, 9, 0, 2, 2.0)
+        trace.observe(ENTRY, 'a', 2, 2, None, 3, 3.0)
+        trace.observe(EXIT, 'a', 2, 9, 0, 4, 4.0)
+        first, second = trace.report()['records']
+        self.assertNotIn('phase_begin', first)
+        self.assertEqual(second['phase_begin'], {'poll': 1})
+        self.assertEqual(second['phase_end'], {'poll': 3})
+
+    def test_profile_summary_requires_complete_monotonic_counters(self):
+        record = {'first_cluster': 2, 'target_fsd_read_scope': True,
+                  'host_start': 1.0, 'host_end': 3.0,
+                  'phase_begin': {'poll': {'calls': 4, 'wall_ns': 10}},
+                  'phase_end': {'poll': {'calls': 9, 'wall_ns': 30}}}
+        data = {'errors': 0, 'dropped': 0, 'unmatched': 0, 'pending': 0,
+                'halted': False, 'records': [record]}
+        probe = {'events': [{'event': 'fat-extent-trace', 'data': data}]}
+        self.assertEqual(summarize(probe, 2)['counters']['poll']['calls'], 5)
+        record['phase_end']['poll']['calls'] = 3
+        with self.assertRaises(ValueError):
+            summarize(probe, 2)
+
     def test_read_scope_is_not_confused_with_direct_object_identity(self):
         trace = ExtentTrace(None, lambda: 0, threshold_s=0)
         trace.read_context = lambda owner, obj: {'target_scope': True, 'direct_match': False, 'small_delta': 16}
