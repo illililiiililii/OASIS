@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
@@ -11,8 +12,9 @@ from i30_receiver.audio import AudioMixer, GUIDANCE, MIC, MUSIC, Microphone, Pcm
 from i30_receiver.integration import ProjectionHost
 from i30_receiver.mock import MockPlayback, MockStockUi, VirtualClock, synthetic_h264
 from i30_receiver.platform import Platform, quiet
-from i30_receiver.protocol import INPUT_CHANNEL, VIDEO, ProtocolSession, Stage, keycode
+from i30_receiver.protocol import INPUT_CHANNEL, MIC_CHANNEL, VIDEO, ProtocolSession, Stage, keycode
 from i30_receiver import schema
+from i30_receiver.transport import Timeout
 from i30_receiver.wire import ProtocolError
 
 
@@ -98,6 +100,53 @@ class Phase3Tests(unittest.TestCase):
         self.assertEqual([key.down for report in reports for key in report.key_event.keys], [True, False])
         self.assertEqual([report.touch_event.action for report in reports if report.HasField('touch_event')], [0, 2, 1])
         self.assertEqual(sorted(set(report.timestamp for report in reports)), [report.timestamp for report in reports])
+
+    def test_rear_preemption_releases_local_audio_before_transport_failure(self):
+        ui = MockStockUi()
+        host = ProjectionHost(ui)
+        order = []
+        playback = Mock()
+        microphone = Mock()
+        playback.close.side_effect = lambda: order.append('playback closed')
+        microphone.close.side_effect = lambda: order.append('microphone closed')
+        session = ProtocolSession(None, None, Platform(clock=VirtualClock().now), None, quiet,
+                                  host=host, audio=playback, microphone=microphone)
+        session.stage = Stage.ACTIVE
+        session.audio_focused = True
+        session.channels[MIC_CHANNEL].session_id = 1
+        session.held_keys.add(keycode('MEDIA_NEXT'))
+
+        def fail_to_send(*args, **kwargs):
+            order.append('USB send failed')
+            raise Timeout('USB write timed out', native_error=121)
+
+        session.emit = fail_to_send
+        host.attach(session)
+        self.assertTrue(host.show())
+        with self.assertRaises(Timeout):
+            host.preempt('reverse_camera', True)
+        self.assertFalse(host.visible)
+        self.assertFalse(session.audio_focused)
+        self.assertIsNone(session.channels[MIC_CHANNEL].session_id)
+        self.assertEqual(order, ['microphone closed', 'playback closed', 'USB send failed'])
+
+    def test_rear_preemption_still_releases_playback_if_capture_close_fails(self):
+        host = ProjectionHost(MockStockUi())
+        playback, microphone = Mock(), Mock()
+        microphone.close.side_effect = OSError('capture close failed')
+        session = ProtocolSession(None, None, Platform(clock=VirtualClock().now), None, quiet,
+                                  host=host, audio=playback, microphone=microphone)
+        session.stage = Stage.ACTIVE
+        session.audio_focused = True
+        session.channels[MIC_CHANNEL].session_id = 1
+        session.emit = Mock()
+        host.attach(session)
+        self.assertTrue(host.show())
+        with self.assertRaisesRegex(OSError, 'capture close failed'):
+            host.preempt('reverse_camera', True)
+        playback.close.assert_called_once_with()
+        session.emit.assert_not_called()
+        self.assertFalse(host.visible)
 
     def test_packaged_mock_reconnect_restores_resources_then_captures_again(self):
         result = subprocess.run([sys.executable, str(ROOT / 'build/i30-receiver.pyz'), 'mock', '--phase3',

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+PC 수신기에서 후방 등 순정 화면 선점 시 USB 요청이 지연되거나 실패하기 전에 로컬 오디오 장치를 반환한다. 실제 헤드유닛과 A2DP/HFP는 미검증이다. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
+
 PC 수동 복구 검사에서 UART 종료 행의 끝까지 확인하고 잘린 종료 행과 자원 오류를 거부한다. 기존 13번 저장 기록을 재검사했으며 실제 장치 복구는 미검증이다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
 
 선택형 순정 Bluetooth 제어의 곡 무효화와 대기 명령 취소를 ARM 격리 시험으로 검증했다. 실제 AVRCP 전송, A2DP/HFP 가청 출력과 공존은 미확인이다. [검증 범위](research/gd13my-hardware-acceleration/bluetooth18.md).

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC 수신기의 순정 선점 경로가 USB 메시지보다 먼저 로컬 마이크와 재생 장치를 반환한다. 오류 121과 캡처 반환 실패를 각각 주입했고 PC 46건 통과, 선택형 ARM 1건 건너뜀. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
+
 PC 수동 복구 검사 실행기·판정기는 잘리거나 다른 행에 포함된 UART 종료 문구를 거부한다. 관련 26건을 통과했고 기존 13번의 판정은 일치한다. [수동 검사 근거](research/gd13my-hardware-acceleration/recovery29.md#oasis-29--13번-정상-대조-완료).
 
 선택형 통합 홈 Bluetooth 경로에서 순정 곡 표시가 무효화되면 이전 관측에 연결된 대기 명령을 거부한다. ARM 격리 시험으로 게시 전·후 무효화와 새 입력을 대조했다. [Bluetooth 인계](research/gd13my-hardware-acceleration/bluetooth18.md).

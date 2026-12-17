@@ -293,6 +293,9 @@ class ProtocolSession:
         self.audio_focused = grant
         if not grant:
             self.audio.close()
+        self.notify_audio_focus(grant, unsolicited=unsolicited)
+
+    def notify_audio_focus(self, grant, *, unsolicited):
         state = schema.value(CTL + "AudioFocusStateType", "AUDIO_FOCUS_STATE_GAIN" if grant else "AUDIO_FOCUS_STATE_LOSS")
         response = schema.message(CTL + "AudioFocusNotification")(focus_state=state, unsolicited=unsolicited)
         self.emit(ctrl("AUDIO_FOCUS_NOTIFICATION"), response)
@@ -501,10 +504,18 @@ class ProtocolSession:
     def revoke_projection(self):
         if self.stage != Stage.ACTIVE:
             return
+        # The stock owner can preempt while USB is stalled. Release local
+        # devices before attempting any input or focus notification on the wire.
+        was_audio_focused = self.audio_focused
+        self.audio_focused = False
+        try:
+            self.stop_microphone()
+        finally:
+            if was_audio_focused:
+                self.audio.close()
         self.release_input()
-        self.stop_microphone()
-        if self.audio_focused:
-            self.audio_focus(False, unsolicited=True)
+        if was_audio_focused:
+            self.notify_audio_focus(False, unsolicited=True)
         self.update_video_focus(unsolicited=True)
 
     def stop_microphone(self):
