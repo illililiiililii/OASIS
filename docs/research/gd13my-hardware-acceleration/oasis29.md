@@ -80,3 +80,11 @@ PC 벤치의 `oasis27_phone.Device.trial()`이 하위 bulk 경로의 `last_failu
 같은 AOA 상태에서 읽기 전용 확인을 추가했다. Android Auto 프로세스 4개와 서비스 레코드 2개가 있었고, 패키지 검색에서 USB accessory attach 활동도 확인했다. 네 프로세스의 파일 디스크립터 목록은 모두 권한 오류로 조회할 수 없었다. 따라서 `/dev/usb_accessory`의 개방 여부와 읽기 대기 여부는 미확인이다. 패키지 검색은 등록된 활동을 확인하며 실제 실행이나 accessory 개방을 의미하지 않는다. 활동 실행, 앱 종료, 새 USB 전송, 재열거 요청은 수행하지 않았다. 진단용 ADB 서버는 종료했다.
 
 공개 Android common 커널의 이 버전에서는 사용자 공간의 `acc_read()` 경로가 bulk OUT 수신 요청을 큐에 넣으며, `acc_release()`는 `online`을 유지한 채 `disconnected`를 설정한다. 공개 프레임워크의 `openAccessory()`도 현재 accessory와 일치하는지 및 호출자 권한을 확인한 뒤 별도로 디스크립터를 연다. 이 코드에 따르면 호스트의 EP0 응답과 HALT 비트 0은 수신 앱의 읽기 준비 여부를 보여주지 않는다. 삼성폰이 같은 구현을 사용하거나 해당 실패에서 같은 순서로 실행됐는지는 미확인이다. 다음 원인 분리에는 정상 권한으로 수집한 폰 측 accessory 개방·읽기 수명과 같은 시각의 호스트 첫 OUT을 연결해야 한다. [Android common 커널](https://android.googlesource.com/kernel/common/%2B/ca53b8f1b44ac5a5a9eec34e4c88c2cba0d49d/drivers/usb/gadget/function/f_accessory.c#693) · [Android USB 프레임워크](https://android.googlesource.com/platform/frameworks/base/%2B/1f14eab551c8c0d32b5b922618c41ac3e72d85e3/services/usb/java/com/android/server/usb/UsbDeviceManager.java#1959).
+
+### 12월 17일 · 한 번 물리 연결한 뒤의 실폰 재접속 시험
+
+사용자가 케이블을 한 번 다시 연결한 직후 일반 삼성 USB 모드를 확인했다. 핀된 return29 ARM 벤치에서 정상 AOA 시작, 버전 응답, TLS와 서비스 검색, 서로 다른 가상 프레임 3개, 로컬 리스너 retire, WinUSB 인터페이스와 파일 핸들 반환 성공을 관측했다. 첫 계측기는 PE 파일 진단을 수집하지 않고 디버그 출력에서만 GOODBYE를 찾았기 때문에 종료 왕복 표식과 최초 AOA 주소를 기록하지 못했다. 케이블을 유지한 별도 프로세스에서 기존 AOA 인터페이스를 다시 열었고 첫 10바이트 bulk OUT은 1507.948ms에 121을 반환했다. 버전 응답·새 TLS는 없었다. 같은 전화의 Android 로그에 투사 해제 관련 이벤트 두 건이 있었지만 accessory 수신기 종료나 USB 전송 책임을 판별할 정보는 없었다.
+
+같은 AOA 상태에서 OUT 약 60ms 전에 IN 호출을 시작한 별도 대조도 둘 다 121이었다. 캡처 도구를 시작하기 전 Windows USB 헤더 추적 권한이 거부됐다. 연결 중 케이블 조작, 포트·파이프 리셋, AOA 상태에서 START, 전화 프로세스 제어 또는 인증 변경은 없었다. AOA 유지와 첫 OUT 실패의 원인이 호스트 bulk 경계인지 전화의 accessory 읽기 수명인지는 미확정이다. 원본은 `Workspace/sol-usb-same-cable-20261217/cycle-1.jsonl`, `android-log-summary.json`, `preposted-in-control.jsonl`에 보존했다. `cycle-1.jsonl`은 두 프로세스의 상대 시계를 쓰며 GOODBYE부터의 연속 기록은 아니다.
+
+PC 전용 `tools/oasis29_phone.py --return29 --same-cable-pair`는 한 프로세스에서 PE 진단 파일의 GOODBYE 송신·로컬 retire·종료 이유와 WinUSB 반환, 동일 포트의 AOA 주소 관계 및 다음 OUT 시작·완료를 기록한다. 기존 정상 GOODBYE 응답 또는 교차 종료 확인 없이 다음 회차를 시작하지 않는다. 20개 PC 시험에서 121, GOODBYE 응답 누락, 진단 필드 제한을 확인했다. 수정된 실행기는 현재 AOA 상태를 실제 읽기 전용 열거로 확인하고 새 세션을 시작하기 전에 종료했다. 전체 새 회차와 실제 재연결 문제는 해결되지 않았다.

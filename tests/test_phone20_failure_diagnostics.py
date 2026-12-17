@@ -7,7 +7,8 @@ from unittest.mock import Mock, patch
 
 from i30_receiver.transport import Device, InterfaceNotReady, Timeout, TransportError
 from phone20 import Direct, acquire
-from oasis29_phone import Cycling, observe, p, run_cycles, trial_and_close
+from oasis29_phone import (Cycling, ReconnectTrial, observe, p, run_cycles,
+                          run_reconnect_pair, trial_and_close)
 
 
 class PhoneFailureDiagnostics(unittest.TestCase):
@@ -21,6 +22,66 @@ class PhoneFailureDiagnostics(unittest.TestCase):
         link.device.address = 62
         link.device.close_status = {'winusb_free': True, 'file_close': True}
         return guest, link
+
+    @staticmethod
+    def _shutdown_records():
+        return [{'event': name, 'guest_ms': index, 'a': number, 'b': value}
+                for index, (name, number, value) in enumerate((
+                    ('local_goodbye', 1, 0), ('local_retired', 1, 0), ('projection_exit', 12, 1)))]
+
+    def test_same_cable_pair_preserves_timeout_after_a_verified_close(self):
+        first, first_link = self._successful_cycle()
+        second, second_link = self._successful_cycle()
+        first.shutdown = self._shutdown_records()
+        second.shutdown = []
+        first.first_out = {'requested': 10, 'succeeded': True}
+        second.first_out = {'requested': 10, 'succeeded': False}
+        second.trial.return_value.update(authenticated=False, retired=False,
+                                         error=('out', 'Timeout', 121))
+        backend, output = Mock(), io.StringIO()
+        normal = Device('1-1', *p.Samsung, 41, False)
+        accessory = Device('1-1', *p.Accessory, 62, False)
+        backend.devices.side_effect = [[normal]] + [[accessory]] * 21
+        with (patch('oasis29_phone.ReconnectTrial', side_effect=(first, second)),
+              patch.object(p, 'acquire', side_effect=(first_link, second_link)) as acquire,
+              patch('oasis29_phone.sleep'), redirect_stdout(output)):
+            self.assertEqual(run_reconnect_pair(backend, []), 1)
+        self.assertEqual([c.args for c in acquire.call_args_list],
+                         [(backend, '1-1', True), (backend, '1-1', False)])
+        first_link.close.assert_called_once_with()
+        second_link.close.assert_called_once_with()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertTrue(rows[2]['verified_close'])
+        self.assertEqual(rows[3]['aoa_address'], 'same')
+        self.assertEqual(rows[-1]['error'], ['out', 'Timeout', 121])
+        self.assertEqual(rows[-1]['first_out'], second.first_out)
+
+    def test_retirement_without_a_goodbye_response_does_not_reopen(self):
+        first, link = self._successful_cycle()
+        first.shutdown = self._shutdown_records()[:2]
+        first.first_out = None
+        backend, output = Mock(), io.StringIO()
+        backend.devices.return_value = [Device('1-1', *p.Samsung, 41, False)]
+        with (patch('oasis29_phone.ReconnectTrial', return_value=first),
+              patch.object(p, 'acquire', return_value=link) as acquire,
+              redirect_stdout(output)):
+            self.assertEqual(run_reconnect_pair(backend, []), 1)
+        acquire.assert_called_once_with(backend, '1-1', True)
+        self.assertFalse(json.loads(output.getvalue().splitlines()[-1])['verified_close'])
+
+    def test_close_recording_reads_only_whitelisted_diagnostic_lines(self):
+        guest = ReconnectTrial.__new__(ReconnectTrial)
+        guest.elapsed = lambda: 20
+        guest.field_size = 0
+        guest.shutdown = []
+        data = b'1 private_marker 2 3\r\n4 local_goodbye 1 0\r\n6 projection_exit 12 1\r\n'
+        guest.cpu = Mock()
+        guest.cpu.mem_read.return_value = data
+        guest.put = Mock()
+        self.assertEqual(guest.WriteFile(guest.log_handle, 10, len(data), 20), 1)
+        self.assertEqual([row['event'] for row in guest.shutdown], ['local_goodbye', 'projection_exit'])
+        self.assertEqual(guest.field_size, len(data))
+        guest.put.assert_called_once_with(20, len(data))
 
     def test_cycling_trial_keeps_native_bulk_out_failure(self):
         guest = Cycling.__new__(Cycling)
