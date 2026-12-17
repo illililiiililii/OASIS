@@ -311,3 +311,29 @@ IRQ의 모든 원래 소스 호출과 순서를 유지하는 CPython C 확장도
 최저 가용 RAM은 기준 2,227–2,685MiB, 후보 2,351–2,594MiB였고 메모리 중단은 없었다. 중앙값 차이는 약 8.7초이나 작은 표본·넓게 겹친 범위·시간 변화와 결합된 두 변경 때문에 안정적인 전체 부팅 향상률이나 개별 변경의 기여도를 확정하지 않는다. 특히 A2 90.269초와 B1 90.392초는 거의 같았다. 기본 `--fast-scanout`은 여전히 off다. 이 결과는 물리 내비게이션 속도나 실폰 회귀 근거가 아니다.
 
 재계산: `python -B tools/oasis_lcd_ab_summary.py <원본_디렉터리> --out <새_요약.json>` (`PYTHONPATH=src;tools;tests`). 전체 guest JSON·serial·console 원본은 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/lcd-ab-{a1,a2,a3,b1,b2,b3}.{json,serial.log,probe.json,png}`와 각 `-console.log`에 별도 보존한다.
+
+### 순정 FAT entry·섹터 캐시·잠금의 실제 ARM 경로
+
+핀된 NK SHA-256 `272b17f4...`의 `exfat.dll`을 읽기 전용으로 풀어 [지정 범위 디스어셈블리와 IAT 대조](terra-fast-viewer/exfat-hotpath-68b1.json)를 만들었다. [재현 도구](../../../tools/oasis_exfat_hotpath.py)는 ROM 해시·섹션 위치·각 import stub 명령과 압축 해제된 IAT·COREDLL/FSDMGR export를 확인한다. FSDMGR target의 `0x803...`/export `0xc03...` 관계는 이 이미지의 주소 alias다. 함수 이름은 export가 없는 내부 구간에 붙인 설명이며 Microsoft 원래 심벌이라고 주장하지 않는다.
+
+| 위치 | 정적 실행 순서 및 부작용 | 미확인 범위 |
+|---|---|---|
+| `0xc02cd840..d8bc`, 표본 `0xc02cd898` | entry 상한을 확인하고 인덱스를 4배 해 가상 슬롯 `+0x38`을 호출한다. 성공 시 `d898..d8b0`은 볼륨 flag `+0x68`의 `0x20`을 검사하고 반환된 32비트 값을 읽어 조건부로 상위 4비트를 제거한 뒤 호출자의 출력에 저장한다. 오류면 이 성공 블록을 건너뛴다. 이 블록 자체에는 직접 I/O나 잠금 호출이 없다. | 가상 슬롯의 런타임 대상과 반환 데이터는 실행 문맥에 따라 달라질 수 있다. |
+| `0xc02cd974..d99c` → `0xc02cf540..f588` | thunk는 객체 `+0xc`을 넘긴다. wrapper는 `0xc02ceb80`을 먼저 호출하고 반환값이 0일 때만 `0xc02cf1f8`을 호출한다. `ceb80`은 요청 범위와 캐시 범위를 비교하고 필요하면 `0xc02ce8f0`으로 범위를 확장한다. | 매 반복마다 확장이나 저장장치 접근이 일어난다는 증거는 없다. |
+| `0xc02cf1f8..f35c` → `0xc02d01e0` | 64비트 요청 위치가 객체 `+0x20..+0x2c` 범위 안에 있는지 검사한다. 범위 내에서 `d01e0`의 범위/연속 구간을 조회하고 섹터 위치·길이를 계산한 뒤 `0xc02ce3c4`를 호출한다. 결과 블록 `+0x14`에 섹터 내 오프셋을 더해 호출자 출력 포인터에 저장한다. | 범위 캐시의 구체적 hit 수와 각 요청의 실제 비용은 이 정적 코드만으로 알 수 없다. |
+| `0xc02ce3c4..e5b4` 캐시 hit | 캐시 객체 `+0xc`에 `EnterCriticalSection`을 호출한다. 스트림 `+0x10`의 기존 entry가 있고 entry `+0x1c`의 bit 8이 꺼졌으며 entry `+0x10` 키가 요청 키와 같으면 `0xc02ce578`로 간다. `0xc02ce9b8`의 연결 상태 확인과 결과 포인터 게시 뒤 `LeaveCriticalSection`을 호출한다. | lock 경쟁·대기와 hit 횟수는 별도 계측이 없다. 해당 잠금을 건너뛰는 최적화는 검증되지 않았다. |
+| 같은 함수의 목록·miss | 기존 entry가 맞지 않으면 `0xc02cea14`로 기존 참조를 해제하고 목록을 탐색한다. entry flag bit 2가 설정된 경로는 lock을 유지하며 `Sleep(2000)` 후 flag를 재검사한다. 다른 miss 경로는 entry 상태를 기록하고 lock을 놓은 뒤 `0xc02c45cc→0xc02c8c20`을 호출한다. dispatch 조건에 따라 `FSDMGR_CachedRead` 또는 `FSDMGR_ReadDisk`로 갈리며, miss 전체를 MMC 읽기로 환산할 수 없다. | 어떤 entry 상태가 실측되는지와 각 경로별 횟수는 미확인이다. Sleep의 2000은 guest API의 ms 인자이며 host wall 2초를 뜻하지 않는다. |
+
+기존 [file-context-2 표본](terra-fast-viewer/file-context-2.probe.json)의 `0xc02ce494`는 PA `0x802c6494`, clock units 1,392,509,123으로 target extent의 tick 범위에 들어간다. [block-mmc-1 표본](terra-fast-viewer/block-mmc-1.probe.json)에도 같은 PC가 있다. 표본에는 owner·호출 스택이 없어 해당 파일의 같은 호출이나 후속 Sleep 실행을 증명하지 못한다. 두 자료에서 `0xc02ce4a4/0xc02ce4a8` 직접 표본은 없다.
+
+### 대상 파일 순회 안의 Sleep 단독 대조
+
+2026-12-17 15:44:32 KST 시작, 단일 guest, R4 시작 보조·RTC·software GL·USB 없음. 순정 타이밍과 동작을 바꾸지 않고 [관측기](../../../tools/oasis_fat_sleep_trace.py)는 대상 FSD read/extent 내부에서만 `0xc02ce4a8` Sleep BL과 `0xc02ce4ac` 복귀를 짝짓는다. 대상 범위 진입 시 두 지점의 실제 PA `0x802c64a8/0x802c64ac`과 opcode를 검증한다. 다른 owner를 제외하고 같은 VA의 다른 PA, 값 불일치, 중첩·짝 누락·대기 중 종료·용량 초과는 결과 무효다. 정상 한 쌍, 유효 0회, 다른 owner, 다른 PA, 미짝 복귀 및 대기 중 종료와 Unicorn 실행 전후 레지스터 동치의 [합성 시험](../../../tests/test_oasis_fat_sleep_trace.py)을 포함해 24건이 통과했다.
+
+[원본](terra-fast-viewer/fat-sleep-1.probe.json) SHA-256 `4a853a4f6421e56d4496f0d3dc16f818993e6871c90e7f631ddd15aea1bc6e6b`: 대상 read owner 14, 요청 95,656B, tick `7397817→10178510`; 내부 cluster `322478→EOC` extent tick `7397998→10176587`, host 17.762초. 대상 진입 시 두 지점의 PA/opcode 검사 1회 성공, Sleep 호출/복귀 **0/0**, 미짝·미완료·오류·유실 모두 0, `valid=true`. 전체 open 1218쌍, read 3173쌍, extent 1153쌍도 오류·유실이 없다. 따라서 이 한 조건의 대상 순회에서 이 Sleep 경로는 관측되지 않았으며 17.762초의 원인으로 채택하지 않는다. 다른 스레드·파일·부팅 조건과 실제 차량은 판단하지 않는다. 최종 [PNG](terra-fast-viewer/fat-sleep-1.png)는 지도다. 전체 guest·serial·console 및 합성 시험 로그는 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/fat-sleep-1.{json,serial.log,probe.json}`와 `fat-sleep-1-console.log`, `fat-sleep-synthetic-1.log`다.
+
+```powershell
+$env:PYTHONPATH='src;tools;tests'
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest test_oasis_fat_sleep_trace test_oasis_fat_extent_trace test_oasis_fat_read_trace test_oasis_fat_open_trace test_oasis_exfat_hotpath
+& 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B tools/oasis_exfat_hotpath.py D:/gd13my-h264-neon/firmware/extracted/GD13MY/BSP/0002dfc7_kernel --out <새-출력.json>
+```

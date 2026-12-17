@@ -22,6 +22,7 @@ class ExtentTrace:
         self.read_context = None
         self.profile_cluster = None
         self.profile_snapshot = None
+        self.scope_observer = None
 
     def attach(self):
         for pc in (ENTRY, EXIT):
@@ -72,6 +73,8 @@ class ExtentTrace:
                        else None)
             self.open.setdefault(key, []).append((cluster, ticks, host, owner_id, context, read_context, profile))
             self.open_count += 1
+            if self.scope_observer and cluster == 322478 and read_context.get('target_scope'):
+                self.scope_observer()
             return
         self.ends += 1
         pending = self.open.get(key)

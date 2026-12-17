@@ -1,0 +1,961 @@
+{
+  "events": [
+    {
+      "event": "guest-initialized",
+      "wall_s": 0.1453114000032656,
+      "cpu_s": 0.125,
+      "native_clock": true
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 9.051210099947639,
+      "ticks": 3744678,
+      "x": 400,
+      "y": 240,
+      "touch_samples": 0
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.051210099947639,
+      "ticks": 3744678,
+      "target": [
+        400,
+        240
+      ],
+      "touch_samples": 0,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.225038599979598,
+      "ticks": 3780858,
+      "target": null,
+      "touch_samples": 35,
+      "queued": [
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 9.294490599946585,
+      "ticks": 3795015,
+      "x": 160,
+      "y": 96,
+      "touch_samples": 35
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.294490599946585,
+      "ticks": 3795015,
+      "target": [
+        160,
+        96
+      ],
+      "touch_samples": 35,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.428522099973634,
+      "ticks": 3833031,
+      "target": null,
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 9.465150199946947,
+      "ticks": 3845615,
+      "x": 160,
+      "y": 384,
+      "touch_samples": 70
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.465150199946947,
+      "ticks": 3845615,
+      "target": [
+        160,
+        384
+      ],
+      "touch_samples": 70,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.601466799969785,
+      "ticks": 3876814,
+      "target": null,
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 9.70162559999153,
+      "ticks": 3900147,
+      "x": 640,
+      "y": 384,
+      "touch_samples": 105
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.70162559999153,
+      "ticks": 3900147,
+      "target": [
+        640,
+        384
+      ],
+      "touch_samples": 105,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.837800799985416,
+      "ticks": 3940784,
+      "target": null,
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 9.871365699975286,
+      "ticks": 3948911,
+      "x": 640,
+      "y": 96,
+      "touch_samples": 140
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 9.871365699975286,
+      "ticks": 3948911,
+      "target": [
+        640,
+        96
+      ],
+      "touch_samples": 140,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-target-observed",
+      "wall_s": 10.015317099983804,
+      "ticks": 3980109,
+      "target": null,
+      "touch_samples": 175,
+      "queued": [
+        [
+          160,
+          96
+        ],
+        [
+          160,
+          384
+        ],
+        [
+          400,
+          240
+        ],
+        [
+          640,
+          96
+        ],
+        [
+          640,
+          384
+        ]
+      ]
+    },
+    {
+      "event": "calibration-contact-queued",
+      "wall_s": 10.150232899992261,
+      "ticks": 3997413,
+      "x": 400,
+      "y": 230,
+      "touch_samples": 175
+    },
+    {
+      "event": "consent-log",
+      "wall_s": 17.73736479994841,
+      "cpu_s": 16.953125,
+      "ticks": 5663813
+    },
+    {
+      "event": "consent-pixels",
+      "wall_s": 18.363177599967457,
+      "cpu_s": 17.5625,
+      "ticks": 5757406,
+      "serial_marker": true,
+      "lcd_stats": {
+        "boot": {
+          "polls": 315,
+          "frames": 22,
+          "capture_seconds": 0.6552828997955658
+        },
+        "ready": {
+          "polls": 0,
+          "frames": 0,
+          "capture_seconds": 0.0
+        }
+      }
+    },
+    {
+      "event": "consent-touch-queued",
+      "wall_s": 18.363177599967457,
+      "ticks": 5757406
+    },
+    {
+      "event": "consent-spi-down",
+      "wall_s": 18.367880299978424,
+      "cpu_s": 17.5625,
+      "ticks": 5757693,
+      "phase_metrics": null
+    },
+    {
+      "event": "consent-spi-up",
+      "wall_s": 18.420676599955186,
+      "cpu_s": 17.609375,
+      "ticks": 5767120,
+      "phase_metrics": null
+    },
+    {
+      "event": "navi-step1-start",
+      "wall_s": 26.033899099973496,
+      "cpu_s": 24.875,
+      "ticks": 7368190,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step1-end",
+      "wall_s": 44.4893533999566,
+      "cpu_s": 42.703125,
+      "ticks": 10237639,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-start",
+      "wall_s": 44.52405239996733,
+      "cpu_s": 42.75,
+      "ticks": 10241309,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-init-map-section-end",
+      "wall_s": 61.9191280999803,
+      "cpu_s": 59.359375,
+      "ticks": 13215615,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-step2-start",
+      "wall_s": 61.9833912999602,
+      "cpu_s": 59.421875,
+      "ticks": 13223218,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-backup-restore",
+      "wall_s": 71.76030819996959,
+      "cpu_s": 68.765625,
+      "ticks": 15150397,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "navi-create-dsim",
+      "wall_s": 74.70118459995138,
+      "cpu_s": 71.625,
+      "ticks": 15569606,
+      "phase_metrics": null,
+      "irq_samples": null
+    },
+    {
+      "event": "consent-ack",
+      "wall_s": 80.95021609996911,
+      "cpu_s": 77.609375,
+      "ticks": 16344048,
+      "phase_metrics": null
+    },
+    {
+      "event": "navigation-ready-log",
+      "wall_s": 81.49799479998183,
+      "cpu_s": 78.125,
+      "ticks": 16420076
+    },
+    {
+      "event": "menu-request-queued",
+      "wall_s": 81.49799479998183,
+      "ticks": 16420076
+    },
+    {
+      "event": "frame-changed-after-navigation-ready",
+      "wall_s": 85.80471119994763,
+      "cpu_s": 82.25,
+      "ticks": 17032242
+    },
+    {
+      "event": "menu-ack-log",
+      "wall_s": 87.38333869999042,
+      "cpu_s": 83.78125,
+      "ticks": 17228608
+    },
+    {
+      "event": "frame-changed-after-menu-ack",
+      "wall_s": 88.16207889997168,
+      "cpu_s": 84.515625,
+      "ticks": 17331116
+    },
+    {
+      "event": "fat-extent-trace",
+      "wall_s": 88.22572899999795,
+      "ticks": 17331116,
+      "data": {
+        "scope": "pinned stock extent loop; active thread and anonymous object only",
+        "threshold_s": 0.05,
+        "starts": 1153,
+        "ends": 1153,
+        "unmatched": 0,
+        "errors": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "records": [
+          {
+            "object_id": 0,
+            "first_cluster": 5,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 3717530,
+            "end_ticks": 3730650,
+            "host_start": 330184.0286538,
+            "host_end": 330184.0852761,
+            "owner_id": 4,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 1,
+            "first_cluster": 11480,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 3898291,
+            "end_ticks": 3967990,
+            "host_start": 330184.7797028,
+            "host_end": 330185.0335924,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 2,
+            "first_cluster": 319489,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 4003607,
+            "end_ticks": 4021746,
+            "host_start": 330185.2700704,
+            "host_end": 330185.3467656,
+            "owner_id": 9,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 3,
+            "first_cluster": 13174,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 4096688,
+            "end_ticks": 4107692,
+            "host_start": 330185.7093023,
+            "host_end": 330185.7645651,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 4,
+            "first_cluster": 14812,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 4470536,
+            "end_ticks": 5291848,
+            "host_start": 330187.431212,
+            "host_end": 330190.3476886,
+            "owner_id": 8,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 5,
+            "first_cluster": 210133,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 5704372,
+            "end_ticks": 5749608,
+            "host_start": 330193.1540346,
+            "host_end": 330193.3675586,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 6,
+            "first_cluster": 219817,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 5757622,
+            "end_ticks": 5768272,
+            "host_start": 330193.4552774,
+            "host_end": 330193.5190419,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 7,
+            "first_cluster": 316448,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 6065283,
+            "end_ticks": 6076856,
+            "host_start": 330195.4258219,
+            "host_end": 330195.478221,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 8,
+            "first_cluster": 221831,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 6812169,
+            "end_ticks": 7269682,
+            "host_start": 330198.5734989,
+            "host_end": 330200.5982044,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 9,
+            "first_cluster": 168908,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 7508345,
+            "end_ticks": 7998400,
+            "host_start": 330202.1297945,
+            "host_end": 330204.851473,
+            "owner_id": 13,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 10,
+            "first_cluster": 322478,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 7397998,
+            "end_ticks": 10176587,
+            "host_start": 330201.3499476,
+            "host_end": 330219.1121988,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": true,
+            "object_delta_bytes": 192
+          },
+          {
+            "object_id": 11,
+            "first_cluster": 288987,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 10903056,
+            "end_ticks": 10992257,
+            "host_start": 330223.7298239,
+            "host_end": 330224.2894523,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 12,
+            "first_cluster": 300827,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 10996211,
+            "end_ticks": 11055176,
+            "host_start": 330224.3175462,
+            "host_end": 330224.6721824,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 13,
+            "first_cluster": 207836,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 11084159,
+            "end_ticks": 11092994,
+            "host_start": 330224.91979,
+            "host_end": 330224.9726011,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 14,
+            "first_cluster": 601586,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 13306331,
+            "end_ticks": 13418230,
+            "host_start": 330237.6925713,
+            "host_end": 330238.3881199,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 15,
+            "first_cluster": 714400,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15205144,
+            "end_ticks": 15243373,
+            "host_start": 330247.2404287,
+            "host_end": 330247.4953525,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 16,
+            "first_cluster": 689196,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15246652,
+            "end_ticks": 15357355,
+            "host_start": 330247.5221781,
+            "host_end": 330248.2433098,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 17,
+            "first_cluster": 681474,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15368056,
+            "end_ticks": 15391543,
+            "host_start": 330248.3257482,
+            "host_end": 330248.4719281,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 18,
+            "first_cluster": 654287,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15407011,
+            "end_ticks": 15416294,
+            "host_start": 330248.590998,
+            "host_end": 330248.6552361,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 19,
+            "first_cluster": 677183,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15420555,
+            "end_ticks": 15454331,
+            "host_start": 330248.6995225,
+            "host_end": 330248.9405379,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 20,
+            "first_cluster": 812543,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15626990,
+            "end_ticks": 15636468,
+            "host_start": 330250.2511688,
+            "host_end": 330250.3182916,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 21,
+            "first_cluster": 813629,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 15689127,
+            "end_ticks": 15706635,
+            "host_start": 330250.7081833,
+            "host_end": 330250.8303506,
+            "owner_id": 14,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          },
+          {
+            "object_id": 22,
+            "first_cluster": 321555,
+            "last_cluster": 268435455,
+            "status": 0,
+            "start_ticks": 16353461,
+            "end_ticks": 16360675,
+            "host_start": 330256.1180743,
+            "host_end": 330256.176693,
+            "owner_id": 17,
+            "target_open_active": false,
+            "target_read_active": false,
+            "target_fsd_read_scope": false,
+            "object_delta_bytes": null
+          }
+        ]
+      }
+    },
+    {
+      "event": "fat-open-trace",
+      "wall_s": 88.22573629999533,
+      "ticks": 17331116,
+      "data": {
+        "scope": "known stock target path only; no arbitrary guest paths or handle values",
+        "starts": 1218,
+        "ends": 1218,
+        "unmatched": 0,
+        "errors": 0,
+        "unreadable": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "records": [
+          {
+            "owner_id": 14,
+            "target_suffix": "map/HM_LE_3d.hafp",
+            "open_succeeded": true,
+            "start_ticks": 7393781,
+            "end_ticks": 7393910,
+            "host_start": 330201.3095328,
+            "host_end": 330201.310821
+          }
+        ]
+      }
+    },
+    {
+      "event": "fat-read-trace",
+      "wall_s": 88.22574009996606,
+      "ticks": 17331116,
+      "data": {
+        "scope": "known stock target file context; no raw pointer, file data or other paths",
+        "create_seen": 1,
+        "verified_opens": 1,
+        "unverified_opens": 0,
+        "target_closes": 0,
+        "starts": 3173,
+        "ends": 3173,
+        "unmatched": 0,
+        "errors": 0,
+        "dropped": 0,
+        "pending": 0,
+        "halted": false,
+        "threshold_s": 0.05,
+        "records": [
+          {
+            "owner_id": 14,
+            "succeeded": true,
+            "start_ticks": 7397817,
+            "end_ticks": 10178510,
+            "host_start": 330201.3486903,
+            "host_end": 330219.1280612,
+            "kind": "read",
+            "requested_bytes": 95656
+          },
+          {
+            "owner_id": 15,
+            "succeeded": true,
+            "start_ticks": 12399470,
+            "end_ticks": 12406863,
+            "host_start": 330232.4001893,
+            "host_end": 330232.451337,
+            "kind": "read",
+            "requested_bytes": 437312
+          },
+          {
+            "owner_id": 15,
+            "succeeded": true,
+            "start_ticks": 12410312,
+            "end_ticks": 12418834,
+            "host_start": 330232.4804335,
+            "host_end": 330232.5429178,
+            "kind": "read",
+            "requested_bytes": 644832
+          }
+        ]
+      }
+    },
+    {
+      "event": "fat-sleep-trace",
+      "wall_s": 88.22574369999347,
+      "ticks": 17331116,
+      "data": {
+        "scope": "Sleep call and return inside one pinned target read/extent; no guest mutation",
+        "valid": true,
+        "starts": 0,
+        "ends": 0,
+        "unmatched": 0,
+        "pending": 0,
+        "errors": 0,
+        "dropped": 0,
+        "other_owner_ignored": 0,
+        "mapping_checks": 0,
+        "opcode_checks": 0,
+        "target_site_checks": 1,
+        "halted": false,
+        "target_extent": {
+          "object_id": 10,
+          "first_cluster": 322478,
+          "last_cluster": 268435455,
+          "status": 0,
+          "start_ticks": 7397998,
+          "end_ticks": 10176587,
+          "host_start": 330201.3499476,
+          "host_end": 330219.1121988,
+          "owner_id": 14,
+          "target_open_active": false,
+          "target_read_active": false,
+          "target_fsd_read_scope": true,
+          "object_delta_bytes": 192
+        },
+        "target_read": {
+          "owner_id": 14,
+          "succeeded": true,
+          "start_ticks": 7397817,
+          "end_ticks": 10178510,
+          "host_start": 330201.3486903,
+          "host_end": 330219.1280612,
+          "kind": "read",
+          "requested_bytes": 95656
+        },
+        "records": []
+      }
+    }
+  ],
+  "wall_s": 88.25466489995597,
+  "cpu_s": 84.609375,
+  "rss_bytes": 470806528,
+  "peak_rss_bytes": 498511872,
+  "process_page_faults": 2173869,
+  "host_available_before_bytes": 2851041280,
+  "host_available_min_bytes": 2562834432,
+  "host_memory_abort": false,
+  "host_available_after_bytes": 2856763392,
+  "profile_enabled": false,
+  "input": {
+    "app_sha256": "a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197",
+    "kernel_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "disk_size": 4094689280,
+    "app_path": "C:\\Users\\Admin\\astra27\\geometry\\stock-guarded.img",
+    "disk_path": "D:\\gd13my-h264-neon\\build\\recovery\\media\\gd13my-media-v2.img",
+    "software_gl_sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+  },
+  "conditions": {
+    "clock_units_per_s": 4500000,
+    "display_mode": 2,
+    "auto_calibrate": true,
+    "assist_start": true,
+    "through_menu": true,
+    "fast_cpsr_experiment": false,
+    "phase_profile": false,
+    "cached_scanout_experiment": false,
+    "legacy_calibration": true,
+    "calibration_observe": true,
+    "calibration_call_trace": false,
+    "calibration_driver_trace": false,
+    "calibration_drop_second_test": false,
+    "calibration_retry_fault_test": false,
+    "timer_pc_sampler_sha256": null,
+    "timer_stack_sampler_sha256": null,
+    "irq_mask_sampler_sha256": null,
+    "block_sampler_sha256": null,
+    "mmc_read_trace": false,
+    "mmc_host_io_trace": false,
+    "fat_phase_profile": false,
+    "fat_sleep_trace": true,
+    "fat_block_histogram_sha256": null,
+    "fat_extent_trace": true,
+    "fat_open_trace": true,
+    "fat_read_trace": true,
+    "guest_rtc": true,
+    "simulated_gnb": false,
+    "micom_start_input_after_av_registration": true,
+    "usb": false,
+    "saved_state": false,
+    "screen_poll": "viewer default",
+    "no_tk_window": true,
+    "host_memory_watch_s": 1
+  }
+}
