@@ -1,0 +1,170 @@
+{
+  "scope": "synthetic full RGB565 capture; not guest or FPS",
+  "dll_sha256": "a1d6d341804191830530527bb5a1f95ee91cc6e0a2744c8cd7340d700846ad5a",
+  "cases": {
+    "none": {
+      "output_sha256": "fe9680bbca6121173cbfaa0acf939289e12ad1d076505f02487d729dca2ab8b6",
+      "rows": [
+        {
+          "mode": "baseline",
+          "wall_s": 0.004783499985933304,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.004961700004059821,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.005992299993522465,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.004272800055332482,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.004360300023108721,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.003935299988370389,
+          "cpu_s": 0.0
+        }
+      ],
+      "native_calls": 0,
+      "unchanged_extra_calls": 0,
+      "median_wall_s": {
+        "baseline": 0.004360300023108721,
+        "native": 0.004961700004059821
+      }
+    },
+    "sparse": {
+      "output_sha256": "2db9f7fe09b5dd9cc3e1246126a48f9dbb3959ce7cbacf84cf2c73eeee06fd0e",
+      "rows": [
+        {
+          "mode": "baseline",
+          "wall_s": 0.013517200015485287,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.005799799982924014,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.004488300008233637,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.00990160001674667,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.014699199993629009,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.004894800018519163,
+          "cpu_s": 0.0
+        }
+      ],
+      "native_calls": 3,
+      "unchanged_extra_calls": 0,
+      "median_wall_s": {
+        "baseline": 0.013517200015485287,
+        "native": 0.004894800018519163
+      }
+    },
+    "mixed": {
+      "output_sha256": "ad858b78a5ba591e6852d1c45756e00783da0abfeeae6d95d0e6603ff1e71a38",
+      "rows": [
+        {
+          "mode": "baseline",
+          "wall_s": 0.010180799989029765,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.003513999981805682,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.0036048999754711986,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.009608499996829778,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.00853539997478947,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.00493369996547699,
+          "cpu_s": 0.0
+        }
+      ],
+      "native_calls": 3,
+      "unchanged_extra_calls": 0,
+      "median_wall_s": {
+        "baseline": 0.009608499996829778,
+        "native": 0.0036048999754711986
+      }
+    },
+    "all": {
+      "output_sha256": "2094371dad515910d1f16ecc9fc887d3d9aba8109720fb7040b4508f276e9290",
+      "rows": [
+        {
+          "mode": "baseline",
+          "wall_s": 0.003852299996651709,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.0033809999586082995,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.003860199998598546,
+          "cpu_s": 0.015625
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.005244500003755093,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "baseline",
+          "wall_s": 0.004004099988378584,
+          "cpu_s": 0.0
+        },
+        {
+          "mode": "native",
+          "wall_s": 0.004110199981369078,
+          "cpu_s": 0.015625
+        }
+      ],
+      "native_calls": 3,
+      "unchanged_extra_calls": 0,
+      "median_wall_s": {
+        "baseline": 0.004004099988378584,
+        "native": 0.003860199998598546
+      }
+    }
+  }
+}

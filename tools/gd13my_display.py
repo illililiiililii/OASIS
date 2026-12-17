@@ -280,6 +280,12 @@ class LcdDisplay(ResetBank):
         row_bytes = width * 2
         if stride == row_bytes and backdrop is None:
             packed = source
+        elif (backdrop is not None and key_bytes is not None and
+              getattr(self, '_rgb565_blender', None) is not None and
+              self._rgb565_snapshot_safe(read_ram) and
+              isinstance(source, (bytes, bytearray)) and isinstance(backdrop, (bytes, bytearray)) and
+              len(source) >= span and len(backdrop) >= video[4]):
+            packed = self._rgb565_blender.blend(source, stride, backdrop, video[3], width, height, key)
         else:
             key_row = key_bytes * width if key_bytes is not None else None
             if key_bytes is not None:
@@ -383,6 +389,19 @@ class LcdDisplay(ResetBank):
         self._last_alpha = self.global_alpha
         self._last_capture = report.copy(), frame
         return report, frame
+
+    def _rgb565_snapshot_safe(self, read_ram):
+        # Unicorn snapshots are detached and accessed on the viewer's owner
+        # thread. Other readers can provide mutable buffers and must fall back.
+        from threading import get_ident
+        from types import MethodType
+        cpu = getattr(self, '_rgb565_cpu', None)
+        if cpu is None or get_ident() != getattr(self, '_rgb565_owner', None):
+            return False
+        snapshot = getattr(self, '_snapshot_reader', None)
+        direct = (type(read_ram) is MethodType and read_ram.__self__ is cpu and
+                  read_ram.__func__ is getattr(type(cpu), 'mem_read', None))
+        return direct or (read_ram is snapshot and getattr(snapshot, 'cpu', None) is cpu)
 
     @staticmethod
     def scanout_pixel(scanout, x, y):
