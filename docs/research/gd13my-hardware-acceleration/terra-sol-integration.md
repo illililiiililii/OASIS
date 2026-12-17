@@ -12,6 +12,7 @@ Sol의 변경은 PC 진단, 복구 관찰 모형, DSP 통계 설명과 선택형
 - Sol `bb3561f`, `6bbac09`, `0ba32fa`의 PC WinUSB 실패 단계 기록과 미전송 요청에 대한 응답 대기 취소를 독립 검토해 통합했다. 관련 USB/TLS 회귀 73개 중 1개 skip, 전체 자동 회귀는 **564개 실행, 실패 0, 69개 skip**. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-0ba-20261217.log`. 세 변경은 실제 121 원인이나 재연결 성공을 입증하지 않는다.
 - Sol `e0423f3`의 Bluetooth 관측 무효화 시 대기 명령 취소와 `34ff77f`의 PC 복구 재고 출력 완전한 레코드 검사도 독립 검토·통합했다. .061 APP 벤치 사본과 ARM 컴파일러·ROM export 자료를 통합 worktree에서 지정해 Bluetooth·홈·복구 관련 **75개 시험 통과**. 이후 같은 준비 환경의 전체 자동 회귀는 **568개 실행, 실패 0, 17개 skip**이었다. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-bt-20261217.log`. ARM 시험은 실제 Bluetooth 전달, 오디오·HFP 동시 동작이나 독립 복구 진입 증거가 아니다.
 - Terra의 선택형 보정 드라이버 추적과 순정 ARM 명령 대조를 추가한 뒤 같은 준비 환경 전체 **569개 실행, 실패 0, 17개 skip**이었다. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-touch-driver-20261217.log`. 단독 정상 guest의 합성 입력 관측은 [보정 연구](terra-pc-fast-viewer.md#보정-중-순정-드라이버-입력-관측)에 있으며 이전 정체의 원인을 확인한 것은 아니다.
+- Sol `c3b9065`의 PC 수신기 후방 선점 시 로컬 마이크·재생 장치의 해제 순서를 독립 검토하고 반영했다. 현재 소스에서 PC zipapp을 재생성한 전체 회귀는 **571개 실행, 실패 0, 17개 skip**이었다. 원본 `D:/GD13MY-Dev-Interim/Workspace/terra-perf/integration-full-unittest-c3-20261217.log`. 이는 PC 모의 USB 오류 및 자원 반환 대조이며 실제 차량 후방카메라나 A2DP/HFP의 안전성 증거가 아니다.
 - 최초 빈 worktree 실행은 556개 중 15 failure, 30 error, 71 skip이었다. 생성된 `aasdk.pb`, PC zipapp, pin 검사하는 `wincedecompr.py`가 없어 재현 실패가 대부분이었다. 이 파일들은 본래 개발 worktree의 descriptor와 decoder를 복사하고 현재 소스에서 zipapp을 생성하여 통합 worktree에만 마련했으며 Git에 추가하지 않았다. 중간에 표준 `zipapp -m`의 종료 코드 전파 차이로 1개 실패했고, 프로젝트 빌드와 동일한 `raise SystemExit(main())` 진입점을 생성한 후 재검증했다. 초기와 중간 로그는 각각 `integration-full-unittest-20261217.log`, `integration-full-unittest-prepared-20261217.log`에 남았다.
 - 별도로 `test_av9_binding`은 기준 `058797a`에서도 40MiB 합성 FAT가 최신의 정식 256MiB DiskA 검사를 통과하지 못해 실패했다. 결속 시험의 합성 픽스처에서만 metadata 검사 호출을 격리하고, 동일 40MiB가 실제 metadata 검사에서 거부되는 부정 시험을 추가했다. 운영 검사 코드는 바꾸지 않았다. 이 모의 픽스처는 실제 정식 DiskA 검사 통과 증거가 아니다.
 
@@ -20,4 +21,4 @@ $env:PYTHONPATH='src;tools;tests'
 & 'C:/Users/Admin/AppData/Local/i30-phase2-venv/Scripts/python.exe' -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-다음 작업: Sol의 `34ff77f` 이후 변경을 후보와 별도로 검토하고 USB 파이프 부정 조건을 확인한다. Terra는 보정 정체의 실제 실패 시 방문 집합과 TouchCalibrate 경계 계측을 연결하고 순정 부팅의 남은 장시간 구간을 분리한다. WinCE·성능 시험 전 Sol과 자원 배분을 조율하고 기존 뷰어를 복원한다. 장치 조작 없이 증명할 수 없는 복구 진입·영속성, 후방 안전과 물리 DMA는 미완료다.
+다음 작업: Sol의 `c3b9065` 이후 변경을 후보와 별도로 검토하고 USB 파이프 부정 조건을 확인한다. Terra는 보정 정체의 실제 실패 시 방문 집합과 TouchCalibrate 경계 계측을 연결하고 순정 부팅의 남은 장시간 구간을 분리한다. WinCE·성능 시험 전 Sol과 자원 배분을 조율하고 기존 뷰어를 복원한다. 장치 조작 없이 증명할 수 없는 복구 진입·영속성, 후방 안전과 물리 DMA는 미완료다.
