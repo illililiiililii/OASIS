@@ -51,7 +51,8 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     return 0;
 }
 
-/* Return 1 after exactly one ACK, 0 while blocked, -1 on fatal error. A
+/* ACK callback must return exactly 1 for success; all other values fail.
+ * Return 1 after exactly one ACK, 0 while blocked, -1 on fatal error. A
  * failed send poisons this session: do not retry ambiguously transmitted ACKs.
  * This ACK means queued by the model, never driver completion or audibility. */
 static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
@@ -77,8 +78,15 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     c->audio.output_in_progress = 1;
     result = ack(ctx, stream, c->audio.session[stream]);
     c->audio.output_in_progress = 0;
-    if (!result) { c->ack_failed = 1; return -1; }
+    if (result != 1) { c->ack_failed = 1; c->audio.output_blocked = 1; return -1; }
     c->pending[stream] = c->length[stream] = c->offset[stream] = 0;
     return 1;
+}
+
+static int i30_trial_channels_render(I30TrialChannels *c,
+                                      unsigned (*write)(void *, const uint8_t *, size_t), void *ctx)
+{
+    if (!c || c->ack_failed) return -1;
+    return i30_trial_render(&c->audio, write, ctx);
 }
 #endif

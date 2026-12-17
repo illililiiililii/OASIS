@@ -9,3 +9,5 @@
 검증: 핀된 `aasdk.pb`를 `src/i30_receiver`에 준비하고 `PYTHONPATH=src;tools;tests`에서 `python -B -m unittest test_guidance_services test_guidance_resampler test_ce_audio_preemption`. ARM GNU, Unicorn, 호스트 Zig 필요. 모의 출력의 busy/error/재시도, 재진입 거부, 포화와 STOP, session 번호 재사용을 시험한다. OEM 전화·후방 음향 우선권, 실제 CE 채널 ACK 및 실제 WaveOut 완료/close·재진입은 미검증이므로 제품 통합과 서비스 광고를 보류한다.
 
 `ce_guidance_channels.h`는 별도 **모형**이다. 입력 스트림당 최대 16 KiB 사본을 보유하고 3840바이트 큐가 가득 차면 ACK를 보류한다. 전체 PCM이 큐에 들어간 뒤에만 모의 ACK를 보내며, 실패한 ACK는 전송 여부가 불명확하므로 재전송하지 않고 해당 모형 세션을 오류로 표시한다. 이때도 전역 STOP으로 대기 데이터를 버릴 수 있다. ARM 시험은 장문 패킷의 대기·재개, 독립 STOP과 같은 번호 재시작, ACK 실패와 정리를 포함한다. 실제 메시지 바이트 파싱, TLS 전송 실패 경계, 재생 완료 및 기기의 오디오 우선권을 검증한 것은 아니다.
+
+ACK callback은 정확히 1일 때만 성공이다. 다른 반환 뒤에는 출력 진입을 차단하며 이미 OS가 수락한 버퍼에는 적용되지 않는다. 단독 안내가 한 블록보다 짧으면 현재 모형은 ACK 후 그 부분을 재생하지 않고 대기한다. 기존 PC `AudioMixer.tick`은 최초 큐 후 20ms에 모자란 샘플을 0으로 채우지만, 이 수치는 PC 정책이며 실폰·OEM이 요구하는 한계가 아니다. 제품 적용에 앞서 시간·STOP 경계 및 기존 음향 우선권 근거가 필요하다.

@@ -10,7 +10,7 @@ typedef struct {
     I30PcmQueue queue;
     I30GuidanceResampler resampler;
     uint32_t session[2];
-    unsigned streaming[2], output_in_progress;
+    unsigned streaming[2], output_in_progress, output_blocked;
     uint8_t converted[I30_MIX_BLOCK_BYTES], output[I30_MIX_BLOCK_BYTES];
 } I30GuidanceTrial;
 
@@ -18,13 +18,13 @@ static void i30_trial_init(I30GuidanceTrial *t)
 {
     i30_pcm_init(&t->queue);
     i30_guidance_reset(&t->resampler);
-    t->streaming[0] = t->streaming[1] = t->output_in_progress = 0;
+    t->streaming[0] = t->streaming[1] = t->output_in_progress = t->output_blocked = 0;
     t->session[0] = t->session[1] = 0;
 }
 
 static int i30_trial_start(I30GuidanceTrial *t, unsigned stream, uint32_t session)
 {
-    if (!t || stream > 1U || t->output_in_progress || t->streaming[stream]) return -1;
+    if (!t || stream > 1U || t->output_in_progress || t->output_blocked || t->streaming[stream]) return -1;
     if (i30_pcm_stop(&t->queue, 1U << stream)) return -1;
     if (stream == I30_MIX_GUIDANCE) i30_guidance_reset(&t->resampler);
     t->session[stream] = session;
@@ -51,7 +51,7 @@ static int i30_trial_push(I30GuidanceTrial *t, unsigned stream, uint32_t session
     int result;
     if (!consumed) return -1;
     *consumed = 0;
-    if (!t || stream > 1U || t->output_in_progress || !t->streaming[stream] ||
+    if (!t || stream > 1U || t->output_in_progress || t->output_blocked || !t->streaming[stream] ||
         t->session[stream] != session || (bytes && !data) ||
         (!bytes && (stream == I30_MIX_MEDIA || !t->resampler.phase)) ||
         t->queue.used[stream] > I30_MIX_BLOCK_BYTES) return -1;
@@ -82,7 +82,7 @@ static int i30_trial_render(I30GuidanceTrial *t,
     uint64_t ticket;
     unsigned result;
     int ready;
-    if (!t || !write || t->output_in_progress) return -1;
+    if (!t || !write || t->output_in_progress || t->output_blocked) return -1;
     ready = i30_pcm_prepare(&t->queue, t->output, sizeof(t->output), &ticket);
     if (ready != 1) return ready;
     t->output_in_progress = 1;
