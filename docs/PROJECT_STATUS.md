@@ -1,5 +1,13 @@
 # 현재 프로젝트 상태
 
+실폰 벤치의 121 실패 경로에 핸들 해제 후 PC USB 열거 진단을 추가했다. 가짜 장치 검증을 완료했으며 실폰의 121 원인과 재접속은 미확인이다. [실폰 진단](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
+PC 복구 모형에서 독립 해시 누락과 미확정 저널 꼬리를 거부하고, 끝 해시가 같은 저널도 레코드별로 검증한다. 실제 복구 진입과 영속성은 미확인이다. [재시작 경계](research/gd13my-hardware-acceleration/recovery29.md#pc-재시작--독립-해시-입력-검사).
+
+선택형 WinCE 종료 경로의 동시 `GOODBYE`에서 응답 송신 뒤의 리스너 정리를 ARM 격리 시험으로 검증했다. USB 121, 같은 케이블 재접속 및 장치 설치는 계속 미검증이다. [종료 경계](research/gd13my-hardware-acceleration/terra-usb-handoff.md#wince의-동시-종료-요청).
+
+OASIS PC USB 진단에서 종료 후 기존 AOA 주소와의 일치 여부와 세션 인터페이스·엔드포인트를 추가 계측한다. 가짜 열거 검증을 완료했다. 실폰 재접속과 121의 원인은 미확인이다. [계측과 한계](research/gd13my-hardware-acceleration/terra-usb-handoff.md).
+
 ## Terra 인수 이후 · PC 경계 보강
 
 PC MMC 사전 검사와 실제 게시 요청을 결속하고 변조·기존 명령 재생·백업 실패 복구를 검증했다. PC WinUSB의 닫힌 핸들 사용을 거부하고 종료·bulk OUT 실패 진단을 추가했다. [복구 결과](research/gd13my-hardware-acceleration/recovery29.md), [USB 결과](research/gd13my-hardware-acceleration/terra-usb-handoff.md). 이 변경들은 실제 장치 복구, USB 121 해결, 후방 안전 또는 DSP DMA 완료를 입증하지 않는다. ARM 격리 후방·USB 회귀 16건 통과, 기존 `wchar_t` 링크 경고 유지. 43/100, 실기 HOLD, RC6 보류.

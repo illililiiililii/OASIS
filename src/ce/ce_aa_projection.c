@@ -897,6 +897,20 @@ static int send_local_exit(Projection *video)
     FIELD_EVENT(video,"local_goodbye",1,0);
     return 1;
 }
+
+/* The transport still holds the existing Gate. Keep an immediate sibling
+   interface callback out until the UI cancels this closing listener. */
+static void retire_local_listener(Projection *video)
+{
+    CE_HANDLE gate = CreateEventW(0, 1, 0, I30_AA_GATE);
+    if (gate) {
+        int retired = GetLastError() == 183U && SetEvent(gate);
+        FIELD_EVENT(video, "local_retired", retired, 0);
+        (void)retired;
+        CloseHandle(gate);
+    }
+    (void)video;
+}
 #endif
 
 static int poll_touch(void *opaque)
@@ -1957,16 +1971,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (video.goodbye_sent && channel == 0 && !flags && code == 16 && size == 2) {
             graceful = 1;
             exit_reason = 12U;
-            /* Retire only this listener after the peer confirms our own
-               GOODBYE. USBD may immediately offer the sibling interface
-               before navigation cancels. The transport still holds Gate. */
-            CE_HANDLE gate = CreateEventW(0, 1, 0, I30_AA_GATE);
-            if (gate) {
-                int retired = GetLastError() == 183U && SetEvent(gate);
-                FIELD_EVENT(&video, "local_retired", retired, 0);
-                (void)retired;
-                CloseHandle(gate);
-            }
+            retire_local_listener(&video);
             break;
         }
         if (video.goodbye_sent && !(channel == 0 && !flags && code == GOODBYE))
@@ -1976,6 +1981,12 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             if (code == GOODBYE) {
                 const uint8_t reply[] = {0, 16};
                 graceful = reset_pointer(&video) && wire->send(wire->context, 0, 0, reply, sizeof(reply));
+#ifdef OASIS_GRACE19
+                /* Both ends can request shutdown at once. After replying,
+                   the locally closing listener still needs retirement. */
+                if (graceful && video.goodbye_sent)
+                    retire_local_listener(&video);
+#endif
                 exit_reason = graceful ? 2U : 3U;
                 break;
             }

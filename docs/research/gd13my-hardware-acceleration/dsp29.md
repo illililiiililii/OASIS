@@ -16,6 +16,8 @@
 6. DSS가 이 표면을 더 읽지 않는다.
 7. 입력·출력 매핑 해제와 풀 복귀가 각각 검증됐다.
 
+PC 로그 요약에서 `vid1_completed_per_second`는 표시 함수 호출 전에 실험용 어댑터가 기록한 디코드 수를 시간으로 나눈 기존 값이다. `vid1_completed_per_second_basis`가 이 범위를 표시한다. 물리 DMA 완료와 LCD 스캔아웃은 요약에서 `UNKNOWN`으로 유지된다.
+
 [직접 가져오기 검사](../../../tests/oasis_cache29.py)는 .061 원본 두 파일과 내보내기 자료 두 개의 해시를 고정한다. videodev.dll 39개 및 dsp_bridge.dll 45개 직접 가져오기에 CacheRangeFlush, CacheSync, FlushInstructionCache가 없다. 브리지의 CEDDK 8·9·22는 MmMapIoSpace, MmUnmapIoSpace, StallExecution이다. VID의 VirtualSetAttributes 실패 은폐는 [DSP24](dsp24-vid.md)에서 확인했다. 가져오기만으로 KernelIoControl 내부, 직접 명령, 실제 매핑 속성 및 DSP 자체 캐시 동작은 판정하지 않는다. [DSP28](dsp28.md)의 완료 차단을 유지한다.
 
 ## 재현

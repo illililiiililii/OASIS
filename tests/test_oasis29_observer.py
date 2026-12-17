@@ -48,6 +48,40 @@ class TestObserver(unittest.TestCase):
                 recover(body+tip,self.pin,tip)
 
     @patch('oasis29_observer.fsync')
+    def test_missing_or_invalid_external_hashes_fail_before_journal_processing(self, _):
+        self.journal.confirm(3072, b'Y' * 512)
+        raw = self.stream.getvalue()
+        tip = self.journal.chain
+        for invalid in (None, b'', bytes(31), bytes(33), bytearray(self.pin), self.pin.hex()):
+            with self.subTest(invalid_type=type(invalid), value=invalid):
+                with patch('oasis29_observer.digest') as journal_digest:
+                    with self.assertRaisesRegex(ValueError, 'baseline hash'):
+                        recover(raw, invalid, tip)
+                    with self.assertRaisesRegex(ValueError, 'transaction tip'):
+                        recover(raw, self.pin, invalid)
+                    journal_digest.assert_not_called()
+
+    @patch('oasis29_observer.fsync')
+    def test_unconfirmed_tip_is_rejected_before_preimages_are_decoded(self, _):
+        self.journal.confirm(3072, b'Y' * 512)
+        confirmed_tip = self.journal.chain
+        self.journal.confirm(3073, b'Z' * 512)
+        raw = self.stream.getvalue()
+        with patch('oasis29_observer.digest') as journal_digest:
+            with self.assertRaisesRegex(ValueError, 'transaction tip'):
+                recover(raw, self.pin, confirmed_tip)
+            journal_digest.assert_not_called()
+
+    @patch('oasis29_observer.fsync')
+    def test_matching_tip_does_not_skip_validation_of_first_record(self, _):
+        self.journal.confirm(3072, b'Y' * 512)
+        self.journal.confirm(3073, b'Z' * 512)
+        raw = bytearray(self.stream.getvalue())
+        raw[HEADER.size + KEY.size] ^= 1
+        with self.assertRaisesRegex(ValueError, 'changed checkpoint'):
+            recover(bytes(raw), self.pin, self.journal.chain)
+
+    @patch('oasis29_observer.fsync')
     def test_changed_readback(self, _):
         with patch.object(self.stream,'read',return_value=b'x'),self.assertRaises(OSError):
             self.journal.confirm(3072,bytes(512))

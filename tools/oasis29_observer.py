@@ -52,8 +52,14 @@ class Observer:
 def recover(raw, pin, expected_tip):
     # A separately trusted tip is required. Neither journal nor hashes
     # are an identity or a substitute for authentication.
-    if type(raw) is not bytes or not raw:
+    if type(pin) is not bytes or len(pin) != 32:
+        raise ValueError('invalid baseline hash')
+    if type(expected_tip) is not bytes or len(expected_tip) != 32:
+        raise ValueError('invalid transaction tip')
+    if type(raw) is not bytes or len(raw) < HEADER.size + 32:
         raise ValueError('missing checkpoint')
+    if raw[-32:] != expected_tip:
+        raise ValueError('wrong transaction tip')
     seen = {}
     pos = seq = 0
     chain = pin
@@ -81,6 +87,4 @@ def recover(raw, pin, expected_tip):
             raise ValueError('extra preimage')
         pos = stop+32
         seq = n
-    if chain != expected_tip:
-        raise ValueError('wrong transaction tip')
     return b''.join(seen[i] for i in sorted(seen))

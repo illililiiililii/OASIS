@@ -64,6 +64,14 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
 static unsigned acquires, releases, writes, losses, gains, acks, stock_focus_replies, video_gains;
 static unsigned video_stops, decoder_closes;
 static Projection session;
+#ifdef OASIS_GRACE19
+enum ExitCase { PEER_GOODBYE, LOCAL_ACK, CROSSED_GOODBYE, CROSSED_SEND_FAILURE };
+enum GateCase { EXISTING_GATE, NEW_GATE, CREATE_GATE_FAILED, SIGNAL_GATE_FAILED };
+static enum ExitCase exit_case;
+static enum GateCase gate_case;
+static unsigned sent_goodbye, sent_reply, opened_gate, signaled_gate, closed_gate, closed_local;
+static uint32_t last_error;
+#endif
 static const BYTE *last_pcm;
 static unsigned pcm_head, pcm_tail;
 static uint8_t scratch[I30_PLAYBACK_BYTES];
@@ -77,6 +85,12 @@ void OutputDebugStringW(const CE_WCHAR *text) { (void)text; }
 void i30_video_close(I30Video *decoder) { if (decoder) ++decoder_closes; }
 int EventModify(CE_HANDLE event, uint32_t action)
 {
+#ifdef OASIS_GRACE19
+    if (event == (CE_HANDLE)4 && action == 3U) {
+        ++signaled_gate;
+        return gate_case != SIGNAL_GATE_FAILED;
+    }
+#endif
     if (event == session.video_stopped && action == 3U)
         ++video_stops;
     return 1;
@@ -111,9 +125,45 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 CE_HANDLE CreateEventW(void *security, int manual, int initial, const CE_WCHAR *name)
 {
     (void)security; (void)manual; (void)initial; (void)name;
+#ifdef OASIS_GRACE19
+    const CE_WCHAR *suffix = L"I30AA.GD13MY.061.USB.";
+    while (*suffix && *name == *suffix) {
+        ++name;
+        ++suffix;
+    }
+    if (!*suffix && *name == L'L') {
+        last_error = 0;
+        return (CE_HANDLE)3;
+    }
+    if (!*suffix && *name == L'G') {
+        ++opened_gate;
+        if (gate_case == CREATE_GATE_FAILED)
+            return 0;
+        last_error = gate_case == NEW_GATE ? 0 : 183U;
+        return (CE_HANDLE)4;
+    }
+#endif
     return 0;
 }
-int CloseHandle(CE_HANDLE handle) { (void)handle; return 1; }
+#ifdef OASIS_GRACE19
+uint32_t GetLastError(void) { return last_error; }
+uint32_t WaitForSingleObject(CE_HANDLE handle, uint32_t timeout)
+{
+    return handle == (CE_HANDLE)3 && !timeout && exit_case != PEER_GOODBYE ? 0U : 258U;
+}
+#endif
+int CloseHandle(CE_HANDLE handle)
+{
+#ifdef OASIS_GRACE19
+    if (handle == (CE_HANDLE)4)
+        ++closed_gate;
+    if (handle == (CE_HANDLE)3)
+        ++closed_local;
+#else
+    (void)handle;
+#endif
+    return 1;
+}
 CE_HANDLE GetDC(CE_HANDLE window) { (void)window; return 0; }
 int ReleaseDC(CE_HANDLE window, CE_HANDLE dc) { (void)window; (void)dc; return 1; }
 #ifdef I30_RETURN15_CASES
@@ -186,6 +236,55 @@ static int record(void *context, unsigned channel, unsigned flags, const uint8_t
     return 1;
 }
 
+#ifdef OASIS_GRACE19
+static int receive_exit(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
+                        I30ReadPoll poll, void *poll_context)
+{
+    static uint8_t goodbye[] = {0, GOODBYE, 8, 1};
+    static uint8_t reply[] = {0, 16};
+    (void)context; (void)poll; (void)poll_context;
+    *channel = *flags = 0;
+    *message = exit_case == LOCAL_ACK ? reply : goodbye;
+    return exit_case == LOCAL_ACK ? sizeof(reply) : sizeof(goodbye);
+}
+
+static int send_exit(void *context, unsigned channel, unsigned flags, const uint8_t *data, unsigned size)
+{
+    (void)context;
+    if (channel || flags)
+        return 0;
+    if (size == 4 && data[0] == 0 && data[1] == GOODBYE && data[2] == 8 && data[3] == 1) {
+        ++sent_goodbye;
+        return 1;
+    }
+    if (size == 2 && data[0] == 0 && data[1] == 16) {
+        ++sent_reply;
+        return exit_case != CROSSED_SEND_FAILURE;
+    }
+    return 0;
+}
+
+static int exercise_exit(void)
+{
+    static const I30SecureChannel wire = {.send = send_exit, .receive = receive_exit};
+    for (exit_case = PEER_GOODBYE; exit_case <= CROSSED_SEND_FAILURE; ++exit_case) {
+        const int retire = exit_case == LOCAL_ACK || exit_case == CROSSED_GOODBYE;
+        for (gate_case = EXISTING_GATE; gate_case <= SIGNAL_GATE_FAILED; ++gate_case) {
+            sent_goodbye = sent_reply = opened_gate = signaled_gate = closed_gate = closed_local = 0;
+            int graceful = i30_projection_video(&wire, (CE_HANDLE)1, 0, 0, 0, 0, 0, NULL);
+            if (sent_goodbye != (unsigned)(exit_case != PEER_GOODBYE) ||
+                sent_reply != (unsigned)(exit_case != LOCAL_ACK) ||
+                graceful != (exit_case != CROSSED_SEND_FAILURE) ||
+                opened_gate != (unsigned)retire || closed_local != 1 ||
+                closed_gate != (unsigned)(retire && gate_case != CREATE_GATE_FAILED) ||
+                signaled_gate != (unsigned)(retire && (gate_case == EXISTING_GATE || gate_case == SIGNAL_GATE_FAILED)))
+                return 120 + 4 * exit_case + gate_case;
+        }
+    }
+    return 0;
+}
+#endif
+
 #ifdef I30_RETURN15_CASES
 static int focus15_send(void *c, unsigned channel, unsigned flags, const uint8_t *m, unsigned n)
 {
@@ -247,6 +346,9 @@ static int exercise15(void)
 
 int exercise(void)
 {
+#ifdef OASIS_GRACE19
+    return exercise_exit();
+#endif
 #ifdef I30_RETURN15_CASES
     return exercise15();
 #endif
