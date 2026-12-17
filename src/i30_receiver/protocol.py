@@ -303,9 +303,13 @@ class ProtocolSession:
     def handle_control(self, code, payload):
         if code == ctrl("BYEBYE_REQUEST"):
             schema.parse(CTL + "ByeByeRequest", payload)
-            self.emit(ctrl("BYEBYE_RESPONSE"), schema.message(CTL + "ByeByeResponse")())
-            self.graceful = True
-            self.stage = Stage.CLOSED
+            try:
+                if self.stage == Stage.ACTIVE:
+                    self.close_local_projection()
+            finally:
+                self.emit(ctrl("BYEBYE_RESPONSE"), schema.message(CTL + "ByeByeResponse")())
+                self.graceful = True
+                self.stage = Stage.CLOSED
             return
         if self.stage == Stage.CLOSING:
             if code == ctrl("BYEBYE_RESPONSE"):
@@ -521,6 +525,13 @@ class ProtocolSession:
             if playback is not None:
                 playback.close()
 
+    def close_local_projection(self):
+        try:
+            if self.host:
+                self.host.hide()
+        finally:
+            self.release_local_audio(self.audio)
+
     def stop_microphone(self):
         channel = self.channels.get(MIC_CHANNEL)
         self.mic_pending = self.mic_window = 0
@@ -650,11 +661,7 @@ class ProtocolSession:
 
     def shutdown(self):
         if self.stage in (Stage.DISCOVERY, Stage.ACTIVE):
-            try:
-                if self.host:
-                    self.host.hide()
-            finally:
-                self.release_local_audio(self.audio)
+            self.close_local_projection()
             self.release_input()
             reason = schema.value(CTL + "ByeByeReason", "USER_SELECTION")
             self.emit(ctrl("BYEBYE_REQUEST"), schema.message(CTL + "ByeByeRequest")(reason=reason))

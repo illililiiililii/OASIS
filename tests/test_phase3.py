@@ -12,7 +12,7 @@ from i30_receiver.audio import AudioMixer, GUIDANCE, MIC, MUSIC, Microphone, Pcm
 from i30_receiver.integration import ProjectionHost
 from i30_receiver.mock import MockPlayback, MockStockUi, VirtualClock, synthetic_h264
 from i30_receiver.platform import Platform, quiet
-from i30_receiver.protocol import INPUT_CHANNEL, MIC_CHANNEL, VIDEO, ProtocolSession, Stage, keycode
+from i30_receiver.protocol import CTL, INPUT_CHANNEL, MIC_CHANNEL, VIDEO, ProtocolSession, Stage, ctrl, keycode
 from i30_receiver import schema
 from i30_receiver.transport import Timeout
 from i30_receiver.wire import ProtocolError
@@ -168,6 +168,65 @@ class Phase3Tests(unittest.TestCase):
         self.assertFalse(session.audio_focused)
         self.assertFalse(host.visible)
         session.emit.assert_called_once()
+
+    def test_peer_shutdown_releases_audio_even_if_the_response_write_fails(self):
+        host = ProjectionHost(MockStockUi())
+        playback, microphone = Mock(), Mock()
+        session = ProtocolSession(None, None, Platform(clock=VirtualClock().now), None, quiet,
+                                  host=host, audio=playback, microphone=microphone)
+        session.stage = Stage.ACTIVE
+        session.audio_focused = True
+        session.channels[MIC_CHANNEL].session_id = 1
+        host.attach(session)
+        self.assertTrue(host.show())
+        reason = schema.value(CTL + 'ByeByeReason', 'USER_SELECTION')
+        request = schema.message(CTL + 'ByeByeRequest')(reason=reason)
+
+        def fail_response(code, _body):
+            self.assertEqual(code, ctrl('BYEBYE_RESPONSE'))
+            microphone.close.assert_called_once_with()
+            playback.close.assert_called_once_with()
+            self.assertFalse(host.visible)
+            raise Timeout('USB write timed out', native_error=121)
+
+        session.emit = Mock(side_effect=fail_response)
+        with self.assertRaises(Timeout):
+            session.handle_control(ctrl('BYEBYE_REQUEST'), request.SerializeToString())
+        self.assertFalse(session.graceful)
+        self.assertFalse(session.audio_focused)
+        session.emit.assert_called_once()
+
+    def test_peer_shutdown_acknowledges_even_if_local_audio_cleanup_fails(self):
+        playback = Mock()
+        playback.close.side_effect = OSError('playback could not close')
+        session = ProtocolSession(None, None, Platform(), None, quiet, audio=playback)
+        session.stage = Stage.ACTIVE
+        session.emit = Mock()
+        reason = schema.value(CTL + 'ByeByeReason', 'USER_SELECTION')
+        request = schema.message(CTL + 'ByeByeRequest')(reason=reason)
+
+        with self.assertRaisesRegex(OSError, 'playback could not close'):
+            session.handle_control(ctrl('BYEBYE_REQUEST'), request.SerializeToString())
+        self.assertEqual(session.emit.call_args.args[0], ctrl('BYEBYE_RESPONSE'))
+        session.emit.assert_called_once()
+        self.assertEqual(session.stage, Stage.CLOSED)
+
+    def test_crossed_shutdown_replies_without_repeating_local_cleanup(self):
+        playback = Mock()
+        session = ProtocolSession(None, None, Platform(), None, quiet, audio=playback)
+        session.stage = Stage.ACTIVE
+        session.emit = Mock()
+        reason = schema.value(CTL + 'ByeByeReason', 'USER_SELECTION')
+        request = schema.message(CTL + 'ByeByeRequest')(reason=reason)
+
+        session.shutdown()
+        self.assertEqual(session.stage, Stage.CLOSING)
+        session.handle_control(ctrl('BYEBYE_REQUEST'), request.SerializeToString())
+        self.assertEqual([call.args[0] for call in session.emit.call_args_list],
+                         [ctrl('BYEBYE_REQUEST'), ctrl('BYEBYE_RESPONSE')])
+        playback.close.assert_called_once_with()
+        self.assertTrue(session.graceful)
+        self.assertEqual(session.stage, Stage.CLOSED)
 
     def test_packaged_mock_reconnect_restores_resources_then_captures_again(self):
         result = subprocess.run([sys.executable, str(ROOT / 'build/i30-receiver.pyz'), 'mock', '--phase3',

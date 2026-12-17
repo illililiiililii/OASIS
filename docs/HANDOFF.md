@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+폰이 먼저 요청한 종료에서도 PC 수신기는 화면과 로컬 오디오를 먼저 반환한다. 응답 쓰기 실패·로컬 반환 실패·동시 종료를 대조했고 관련 PC 시험 73건이 통과했다. [PC 종료 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
+
 PC 수신기의 사용자 종료도 순정 화면과 로컬 오디오를 USB 키 해제보다 먼저 반환한다. 오류 121 대조를 포함한 관련 시험 70건 통과, CE 프로브와 zipapp 2건 건너뜀. [PC 오디오 인계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
 
 PC 수신기의 순정 선점 경로가 USB 메시지보다 먼저 로컬 마이크와 재생 장치를 반환한다. 오류 121과 캡처 반환 실패를 각각 주입했고 PC 46건 통과, 선택형 ARM 1건 건너뜀. [오디오 경계](research/gd13my-hardware-acceleration/bluetooth.md#재현과-남은-조건).
