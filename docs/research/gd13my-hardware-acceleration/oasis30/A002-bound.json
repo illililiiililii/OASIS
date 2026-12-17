@@ -1,0 +1,62 @@
+{
+  "audit": {
+    "data_clusters": 512000,
+    "fats_equal": true,
+    "fat_entries_different": 0,
+    "fat_copy_lbas": [
+      5120,
+      9728
+    ],
+    "first_last_different_entries": [],
+    "first_copy_different_lbas": [],
+    "owned_clusters": 324671,
+    "av_layout": {
+      "clusters": 152767,
+      "breaks": 0,
+      "contiguous": true
+    },
+    "binding": {
+      "scope": "GD13MY-PC-DiskA-v1",
+      "media_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+      "disk_mbr": "3912da94b6d72221c4596687250bd37add0da91e2009ab6b551cb720f7f86316",
+      "base": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+      "journals": [
+        "663e4170c928e54539598499b79fa5de1accc283ac15393461e1196dfa4a0714",
+        "4d245eb33c108f77a45fb2fc36169487072a8fb3b8a0d15885c8ffcc776be19a",
+        "6395d9efbf4a88ce1b5b384dac94f1e5431b31d7dce3426f2de6a3519feaec4b"
+      ],
+      "effective": "1be7ccb17bb91f36143bb2678ea89baee0d230882fd95944e8ea4d1849bd0945",
+      "archive": {
+        "APP.hdr": "f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c",
+        "APP.spd.000": "89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc"
+      }
+    },
+    "binding_sha256": "3a6c514503339ad6de3a48f6f91fb32b0858f8368cc7667f8c0b2de7b2c086e3",
+    "app_members": 123,
+    "fat_views_verified": 2,
+    "install_marker": false,
+    "journal_count": 3
+  },
+  "release": {
+    "archive": {
+      "APP.hdr": "f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c",
+      "APP.spd.000": "89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc"
+    },
+    "app_count": 122,
+    "pc_capacity_profile": "oasis-a002-pc-guarded-512",
+    "observed_pc_av_chain_breaks": [
+      0
+    ],
+    "certificates": {},
+    "failures": [
+      "ca certificate missing from APP",
+      "client certificate missing from APP",
+      "approved peer SHA-256 pin missing or malformed in APP",
+      "client key missing from APP"
+    ],
+    "physical_installation": "HOLD",
+    "physical_rtc_and_peer_enrolment": "UNKNOWN",
+    "approved_independent_recovery_on_target": "UNKNOWN",
+    "binding_sha256": "3a6c514503339ad6de3a48f6f91fb32b0858f8368cc7667f8c0b2de7b2c086e3"
+  }
+}

@@ -10,13 +10,16 @@ import re
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 
+from audit_gd13my_oem_app import A002_PAIR, A003_PAIR
 from build_gd13my_app_archive import ARCHIVE_NAMES
 from build_gd13my_diska import app_files
 
 NAVI = '/application/navi/'
 FROZEN_HEADER = 'efa20d46c92f55880da05b2cc5a663c16762376e4c512947cfd893f42216a826'
 FROZEN_VOLUME = '439fc51da7d0674953f952cbbbb5cf3031cbc5163fe7095f0b0f306864daae77'
+
 PC_CAPACITY_PROFILES = {
+    A002_PAIR: 'oasis-a002-pc-guarded-512',
     (FROZEN_HEADER, FROZEN_VOLUME): '6aee528',
     ('3e5ef99ac01bd44fad697a2ea097928d269933d030a75bc2105ae7bb47eb9513',
      '6eda3840f21cfcec8ac7dfe8982869001cf8e46af979dc09048910bd9f538a40'): 'renew-22',
@@ -39,6 +42,7 @@ PC_CAPACITY_PROFILES = {
 # Confirmed normal OEM FAT32 outcomes. Capacity qualification alone cannot
 # establish the post-install allocation or guarantee reverse response.
 AV_FRAGMENTATION = {
+    A002_PAIR: [0],
     ('7f9681aecd844fcb4114362612751a08ad7cb1158018c2efe5c3ac1511e0f64d',
      '35588359ccf5c0d5ab1ef4851d845d6a15158d6d9364414ea148d4111e462075'): [16],
     ('b4f7dce37a4a758a284a7ee2e51d473b2ad00685d9fc5b718f94b8d4e657df9b',
@@ -58,7 +62,10 @@ def embedded_bench_clock(members):
 
 def check(archive, at):
     payloads = [(archive / name).read_bytes() for name in ARCHIVE_NAMES]
-    return _check_payloads(payloads, at)
+    result = _check_payloads(payloads, at)
+    if tuple(result['archive'].values()) in (A002_PAIR, A003_PAIR):
+        result['failures'].append('Retained .061 resource requires a bound installed DiskA check')
+    return result
 
 
 def check_bound(archive, at, media, disk, journals, binding_sha256):
@@ -78,7 +85,7 @@ def _check_payloads(payloads, at):
     certificate_dates = {}
     capacity_profile = PC_CAPACITY_PROFILES.get(tuple(hashes))
     av_breaks = AV_FRAGMENTATION.get(tuple(hashes))
-    if av_breaks:
+    if av_breaks and any(av_breaks):
         failures.append('RBMedia_lit.gcf fragmented after normal PC FAT32 OEM application')
     if capacity_profile is None:
         failures.append('APP archive has no matching PC capacity qualification')

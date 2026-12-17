@@ -16,6 +16,30 @@ from verify_gd13my_oem_media import (AppPartitionOverlay, DISK_START_LBA, disk_p
                                      read_update_journal)
 
 
+# These exact .061 PC packages omit one OEM resource. No arbitrary extra
+# on-disk member is allowed, including in other 122-entry packages.
+RETAINED_RB = '/application/av/rbmedia_lit.gcf'
+RETAINED_SHA = '4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496'
+A002_PAIR = ('f3df501a031e93ebde353edd872cd3a61ba92411ab97f9014b9988a6e375000c',
+             '89ecd4c527cb4027597e9d2e37a283c887835efc2157c1ba1dac37873278d7bc')
+A003_PAIR = ('49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69',
+             '6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759')
+
+
+def retained_member(pair, expected, names, fs):
+    if pair not in (A002_PAIR, A003_PAIR):
+        return
+    if len(expected) != 122 or names.keys() - expected.keys() != {RETAINED_RB}:
+        raise ValueError('Expected one retained .061 resource')
+    path = names[RETAINED_RB]
+    if fs.getsize(path) != 78216449:
+        raise ValueError('Unexpected retained size')
+    data = fs.readbytes(path)
+    if sha256(data).hexdigest() != RETAINED_SHA:
+        raise ValueError('Unexpected retained content')
+    expected[RETAINED_RB] = data
+
+
 def fat32_inventory(volume, partition_lba):
     """Describe the mirrored FAT32 bench layout before any directory traversal."""
     sector_size, cluster, reserved, copies = unpack_from('<HBHB', volume, 11)
@@ -272,6 +296,10 @@ def _audit(media, disk, archive, journals, marker, diagnose, check_av, pin):
         install = names.pop('/install.a', None)
         if bool(install) != marker or (install and fs.getsize(install) != 1):
             raise ValueError('Unexpected OEM install marker')
+        pair = tuple(binding['archive'].values())
+        retained_member(pair, expected, names, fs)
+        if pair in (A002_PAIR, A003_PAIR):
+            check_av = True
         if len(names) + int(marker) != len(paths) or names.keys() != expected.keys():
             raise ValueError('Unexpected files on DiskA')
         if check_av:
