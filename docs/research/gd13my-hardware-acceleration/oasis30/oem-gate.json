@@ -1,0 +1,39 @@
+{
+  "candidate_manifest_arm_checks": {
+    "parent": {
+      "expected": "871501a0",
+      "computed": "871501a0",
+      "accepted": true,
+      "branch": "0x1dd58",
+      "reached": "0x1f694"
+    },
+    "files": {
+      "APP.hdr": "0x1e5e8",
+      "APP.spd.000": "0x1e5e8",
+      "install.ini": "0x1e5e8"
+    },
+    "damaged": "0x1e64c"
+  },
+  "candidate_ini_arm_checks": {
+    "install_keys": {
+      "bsp": 0,
+      "app": 1,
+      "acc": 0,
+      "map": 0,
+      "micom": 0,
+      "bluetooth": 0
+    },
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dispatch": [
+      "APP"
+    ],
+    "scope": "host INI lookup, native flag stores and component dispatch"
+  }
+}

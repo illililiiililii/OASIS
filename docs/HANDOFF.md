@@ -1,5 +1,12 @@
 # 최신 인계 진입점
 
+OASIS A003 is a PC-only HOLD comparison with one changed provider. See
+[OASIS A003](research/gd13my-hardware-acceleration/oasis30/README.md).
+Use Workspace/astra30/cycle and cycle-A003 for the separate running or completed
+OEM experiments. Check progress and journal hashes before starting any guest.
+The audio trial in 7b558a9 is excluded from the device build and this package.
+Do not install or request a service-button experiment.
+
 A002의 장치용 디코더 진단은 명시적 마커가 있을 때 파일 대신 디버그 출력으로 제한했다. .061 ROM에서 보정 실패 뒤 Explorer 요청과 이어지는 일반 APP 실행을 분리 확인했다. [A002 실기 시험 준비](testing/GD13MY_A002_TRIAL.md)
 
 사용자 본체의 라벨 확대와 동일 품번 사진, KC 재게시 목록을 대조했다. `96560-A5010GU` / `AV111A5DG` / `G51`이며 PCB 리비전과 APP 비의존 서비스 진입은 미확인이다. 새 읽기 전용 진단기는 DiskA2 형상·조회도 전체 로컬 판정에 반영한다. [대상 본체 식별·정비 경로·A001 검증 범위](testing/GD13MY_AV111A5DG_IDENTIFICATION.md)

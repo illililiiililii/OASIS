@@ -1,0 +1,55 @@
+{
+  "trace": "dcf1b70e9f400058ffd5af096732d4f4c3d2f5a963b04df3f83e74548847c136",
+  "journal": "0d3e3e55512ad892a6ac8b9d7522233d395feb4891d0ee23c66214f1a7491409",
+  "commands": 6780,
+  "total_sectors": 178399,
+  "distinct": 175659,
+  "initial_diff": 0,
+  "mismatch_commands": 2982,
+  "first_equal": 1,
+  "peak_diff": 1,
+  "windows": 2982,
+  "first": [
+    [
+      2,
+      2
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      9,
+      9
+    ]
+  ],
+  "middle": [
+    [
+      3554,
+      3554
+    ],
+    [
+      3556,
+      3556
+    ]
+  ],
+  "last": [
+    [
+      6775,
+      6775
+    ],
+    [
+      6777,
+      6777
+    ],
+    [
+      6779,
+      6779
+    ]
+  ],
+  "interrupted_at": 6779,
+  "rollback_interrupted_after": 86567,
+  "rollback_replanned": 86567,
+  "stock_volume_sha256": "f9adfafa29ceb4b35027e522b1919ffcaba3ddf75942b374096f6b440464b022",
+  "physical_recovery": false
+}
