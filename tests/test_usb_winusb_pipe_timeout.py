@@ -61,6 +61,18 @@ class WinUsbPipeTimeoutTests(unittest.TestCase):
                                                 call.WinUsb_ResetPipe(interface, 0x01),
                                                 call.WinUsb_FlushPipe(interface, 0x81)])
 
+    def test_closed_or_uninitialized_bulk_handle_never_calls_native_api(self):
+        for closed, interface in ((True, None), (True, object()), (False, None)):
+            with self.subTest(closed=closed, interface=interface):
+                self.handle._closed = closed
+                self.handle._interface_handle = interface
+                self.handle._api.reset_mock()
+                for operation in (lambda: self.handle.read(0x81, 512),
+                                  lambda: self.handle.write(0x01, b'x')):
+                    with self.assertRaises(Disconnected):
+                        operation()
+                self.handle._api.assert_not_called()
+
     def test_pending_control_transfer_is_drained_before_closing_event(self):
         for wait, failure, cancel_result, completed in (
                 (WAIT_TIMEOUT, Timeout, True, False), (WAIT_TIMEOUT, Timeout, False, True),

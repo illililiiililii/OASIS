@@ -417,6 +417,8 @@ class WinUsbBulkHandle:
             kernel32.CloseHandle(event)
 
     def read(self, endpoint, size, timeout=DEFAULT_TIMEOUT_MS, **_kwargs):
+        if self._closed or self._interface_handle is None:
+            raise Disconnected('AOA WinUSB interface is closed')
         if endpoint != self.input_endpoint or not 0 < size <= 0x8000:
             raise TransportError('Unknown AOA input endpoint or packet size')
         self._set_timeout(endpoint, timeout)
@@ -429,6 +431,8 @@ class WinUsbBulkHandle:
         return bytes(buffer.raw[:transferred.value])
 
     def write(self, endpoint, data, timeout=DEFAULT_TIMEOUT_MS, **_kwargs):
+        if self._closed or self._interface_handle is None:
+            raise Disconnected('AOA WinUSB interface is closed')
         if endpoint != self.output_endpoint:
             raise TransportError('Unknown AOA output endpoint')
         payload = bytes(data)
