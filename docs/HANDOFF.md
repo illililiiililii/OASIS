@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+PC USB 브리지는 호스트 파이프 timeout 설정 실패 시 발행하지 않은 버전 요청을 근거로 응답 복구를 시작하지 않는다. 실제 bulk OUT timeout의 기존 동작을 보존하고 두 경우를 로그에서 구분한다. [PC 브리지 결과](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
+
 PC 격리 실폰 벤치에서 같은 오류 121이라도 파이프 timeout 설정 실패와 실제 bulk OUT 실패를 별도로 기록한다. 둘에 같은 오류를 주입한 대조와 관련 PC 시험 58건이 통과했다. [오류 분류](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).
 
 PC WinUSB 핸들 개방 시 구성에서 고른 양방향 엔드포인트를 실제 열린 인터페이스의 bulk 파이프 목록과 대조한다. 잘못된 유형은 전송 전에 거부하며 관련 55건이 통과했다. [USB 관찰 범위](research/gd13my-hardware-acceleration/terra-usb-handoff.md#pc-winusb-파이프-유형-확인).

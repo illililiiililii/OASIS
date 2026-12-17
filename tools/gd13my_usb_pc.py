@@ -41,6 +41,10 @@ def _native_code(error):
     return code
 
 
+def _operation_name(error):
+    return error.operation.replace(' ', '_') if error.operation else None
+
+
 def _hex(value):
     return None if value is None else f'{value:#04x}'
 
@@ -387,7 +391,8 @@ class PhonePort:
         except TransportError as error:
             code = _backend_code(error)
             self.diag('poll_error', stage=stage, error=str(error),
-                      backend_error_code=code, native_error=_native_code(error))
+                      backend_error_code=code, native_error=_native_code(error),
+                      native_operation=_operation_name(error))
             hint = ''
             if code == -3:
                 hint = ' · ADB 등 같은 장치를 사용 중인 프로그램을 확인하세요'
@@ -518,9 +523,14 @@ class PhonePort:
         except TransportError as error:
             self.record_bulk('out', address, len(data), error=error)
             if version_request:
+                if error.operation == 'pipe timeout setup':
+                    # The request never reached the device. A reply deadline
+                    # here would trigger recovery for an OUT we did not issue.
+                    self.version_deadline = None
                 self.diag('first_bulk_out_failed', address=getattr(link.device, 'address', None),
                           endpoint=_hex(address), error=str(error),
-                          backend_error_code=_backend_code(error), native_error=_native_code(error))
+                          backend_error_code=_backend_code(error), native_error=_native_code(error),
+                          native_operation=_operation_name(error))
             if version_request and isinstance(error, Timeout):
                 self.notify(f'{label} 실패 · {error}')
                 raise UsbTransferError(str(error)) from error
