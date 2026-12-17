@@ -164,7 +164,7 @@ class AudioPreemption(unittest.TestCase):
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c',
-                          'ce_terra_mix_wire.c', 'test_ce_wave.c'):
+                          'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'test_ce_wave.c'):
                 limit = 5000000
             cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
