@@ -111,13 +111,23 @@ PINS = ('8f3241bfefbc685820827f5b543e0338f6e95765534901249814b8e25fa24970',
         '5d57b4e6115d864b072b98184e91c3e0480a837e38a0b7b907c7837ccfc735e4')
 
 
-def installed():
-    return [(RUN/('install-'+stage)/'writes.bin',pin) for stage,pin in
-            zip(('prepared','applied','cold'),PINS,strict=True)]
+WAKE_PINS=('2e7b88b8f92ed89b246f17d7f692731013614fd9cde4fc7a5a31b95b929335b2',
+           'b23f89a67755cf60fc3e3e7dbc3b35513ff7f988c175adbb8f98a7d1ec0a9de3',
+           'aed39e2a75897166d9d7631f8058d7bb0dd29dad25b4d60e92979398d54e157a')
+
+
+def installed(wake=False):
+    source=A004_ROOT.parent/'cycle-A004-wake' if wake else RUN
+    pins=WAKE_PINS if wake else PINS
+    if len(pins)!=3:
+        raise ValueError('No reviewed installation journals for this profile')
+    return [(source/('install-'+stage)/'writes.bin',pin) for stage,pin in
+            zip(('prepared','applied','cold'),pins,strict=True)]
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--wake',action='store_true')
     parser.add_argument('--phone',action='store_true')
     parser.add_argument('--usb-audio',action='store_true')
     parser.add_argument('--check',action='store_true')
@@ -128,11 +138,13 @@ def main():
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
-    journals=installed()
+    journals=installed(args.wake)
+    from oasis30_cycle import WAKE_ROOT,WAKE_MANIFEST,WAKE_PINS as archive
+    root,manifest,pins=(WAKE_ROOT,WAKE_MANIFEST,archive) if args.wake else (A004_ROOT,A004_MANIFEST,A004_PINS)
     with lab.hold(lab.STOCK,lab.MEDIA,journals):
-        with lab.bind(A004_ROOT,A004_MANIFEST):
-            snapshot=lab.inspect(journals,candidate=A004_ROOT/'USB/GD13MY',archive_pins=A004_PINS)
-            assert json.loads(json.dumps(snapshot))==json.loads((RUN/'install-cold.json').read_bytes())
+        with lab.bind(root,manifest):
+            snapshot=lab.inspect(journals,candidate=root/'USB/GD13MY',archive_pins=pins)
+            assert json.loads(json.dumps(snapshot))==json.loads((journals[-1][0].parent.parent/'install-cold.json').read_bytes())
         with lab.STOCK.open('rb') as a, lab.MEDIA.open('rb') as m:
             sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio)
         print(json.dumps(dict(installed=AFTER, private=args.phone, usb_audio=args.usb_audio,

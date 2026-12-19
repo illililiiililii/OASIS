@@ -4,7 +4,8 @@ import json
 import os
 from pathlib import Path
 import ssl
-import sys
+import argparse
+import wave
 import math
 import struct
 from queue import SimpleQueue
@@ -18,7 +19,9 @@ from oasis32_view import Partition, PyFatBytesIOFS, lab, installed, seed, A004_R
 
 class Streams:
     """Separate accepted driver writes from both modeled DMA destinations."""
-    def __init__(self):
+    def __init__(self,clock):
+        self.clock=clock
+        self.events=[]
         self.data={}
         self.rates={}
 
@@ -26,11 +29,15 @@ class Streams:
         if bits==16 and fmt.channels==2:
             self.rates[handle]=fmt.rate
 
-    def control(self,*args): pass
+    def control(self,device,handle,message,value):
+        if handle in self.rates and len(self.events)<512:
+            self.events.append((self.clock(),message,self.rates[handle],0))
     def unsupported_format(self): pass
     def has_stream(self,handle): return handle in self.rates
     def push(self,handle,data):
         key=('wave',self.rates[handle])
+        if len(self.events)<512:
+            self.events.append((self.clock(),9,self.rates[handle],len(data)))
         if len(self.data.get(key,b''))<8<<20:
             self.data.setdefault(key,bytearray()).extend(data)
 
@@ -58,9 +65,15 @@ class Streams:
 class Dual(v.GearheadStartupPhone):
     """Synthetic phone. Obey one media credit per stream, including navigation."""
     guide_session = 45
+    goodbye_sent = goodbye_seen = False
 
-    def __init__(self,ctx):
+    def __init__(self,ctx,blocks=1):
         super().__init__(ctx,16,30,'request','playback','aa-usb',400)
+        self.blocks=blocks
+        self.pcm_burst=24//blocks
+        self.flow=[]
+        self.next_media=0
+        self.paced=False
         self.post=None
         self.post_done=False
         self.post_ack=False
@@ -68,11 +81,26 @@ class Dual(v.GearheadStartupPhone):
         self.guide_busy=False
         self.guide=bytes(8)+v.pcm_bytes(round(2200*math.sin(math.tau*1200*i/16000)) for i in range(320))
 
+    def send(self,code,data=b'',**options):
+        # Keep the same number of PCM samples and ACK each complete packet.
+        if code==0 and options.get('channel') in (4,6):
+            data=data[:8]+data[8:]*self.blocks
+        return super().send(code,data,**options)
+
     def handle(self,m):
         key=m.channel,m.code
+        if key in ((0,19),(4,0x8004),(6,0x8004)):
+            self.flow.append((self.clock(),m.channel,m.code,self.pcm_session,self.pcm_remaining,m.payload.hex()))
+        if key==(0,16):
+            assert self.goodbye_sent and not self.goodbye_seen and not m.payload
+            assert self.controller.connected
+            self.goodbye_seen=True
+            self.steps.append('goodbye-reply')
+            return
         if self.post is not None and key==(0,19) and m.payload==bytes([8,6,16,0]):
             # A new request from the phone after rear release. Do not re-open all services.
-            assert self.pcm_stopped and self.pcm_session==37
+            assert self.pcm_stopped and self.pcm_session==37, (
+                self.pcm_session,self.pcm_remaining,self.guide_acks,self.guide_busy)
             self.pcm_hz=800
             self.pcm_stopped=False
             self.pcm_start_tick=self.clock()
@@ -104,7 +132,7 @@ class Dual(v.GearheadStartupPhone):
             assert self.guide_busy and m.payload==bytes([8,self.guide_session,16,1])
             self.guide_busy=False
             self.guide_acks+=1
-            if self.guide_acks==12:
+            if self.guide_acks==12//self.blocks:
                 self.send(0x8002,channel=6)
         else:
             super().handle(m)
@@ -130,10 +158,16 @@ class Dual(v.GearheadStartupPhone):
 
     def pump_playback(self):
         before=self.pcm_remaining
-        mixing=self.pcm_session==36 and before and self.guide_acks<12
+        mixing=self.pcm_session==36 and before and self.guide_acks<12//self.blocks
+        # The legacy sender waits 20 ms of host time after each credit.
+        # Optionally enforce a lower bound in guest sample time as well.
+        if self.paced and before and self.clock()<self.next_media:
+            return
         if mixing and self.guide_busy:
             return
         super().pump_playback()
+        if self.paced and before>self.pcm_remaining:
+            self.next_media=self.clock()+(v.GUEST_TICKS_PER_SECOND*self.blocks+49)//50
         if mixing and before>self.pcm_remaining:
             self.guide_busy=True
             self.send(0,self.guide,channel=6)
@@ -181,8 +215,32 @@ class ReturnRun(v.NativeIntegrationRun):
                 super().touches_valid(touches[split:],False))
 
     def inspect_projection(self):
-        super().inspect_projection()
         p=self.phone_port
+        if self.goodbye and self.stage=='quiesce':
+            now=v.monotonic()
+            self.next_frame_time=now+.15
+            assert p.controller.connected
+            if not p.goodbye_sent:
+                if p.pongs<p.pings_sent or p.outgoing:
+                    assert now<self.detach_deadline, 'phone did not drain before GOODBYE'
+                    return
+                self.detached_at=len(self.uart.output)
+                p.send(15,bytes([8,1]))
+                p.goodbye_sent=True
+                self.goodbye_limit=now+90
+                self.log_milestone('goodbye-with-cable')
+            # ce_aa_tls emits DISPLAY_RELEASED only when graceful is false.
+            # Require teardown of both the listener and the manual window.
+            elif (p.goodbye_seen and v.MANUAL_DESTROYED in self.uart.output[self.detached_at:]
+                  and v.LISTENER_STOPPED in self.uart.output[self.detached_at:]):
+                self.completed[-1]['display_released']=True
+                self.log_milestone('goodbye-and-display-released')
+                self.restore_at=now+1.5
+                self.stage='map-button'
+            elif now>self.goodbye_limit:
+                raise TimeoutError('GOODBYE response and display release required')
+            return
+        super().inspect_projection()
         if self.stage!='drain' or self.camera_projection_tick is None or p.post_done:
             return
         if p.post is None:
@@ -200,7 +258,10 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out):
+def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False):
+    if (blocks not in (1,2,4) or (auto_bt and (blocks!=1 or ram_mix or goodbye or paced)) or
+            ((ram_wake or strict) and not auto_bt) or (wake and (ram_mix or ram_wake))):
+        raise ValueError('Incompatible profiles')
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('Assertions and free space required')
     folder=A004_ROOT.parent/out
@@ -209,7 +270,7 @@ def run(out):
     folder.mkdir()
     output=folder/'a004'
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
-    journals=installed()
+    journals=installed(wake)
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -223,7 +284,6 @@ def run(out):
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        auto_bt=out.startswith('virtual-autobt-')
         card.initial_sectors=seed(image,journals,credentials,not auto_bt)
         if auto_bt:
             image.seek(0)
@@ -233,7 +293,7 @@ def run(out):
                 prefs.writebytes('/i30boot.opt',b'1\n')
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as prefs:
                 assert prefs.readbytes('/i30boot.opt')==b'1\n'
-        if out.startswith('virtual-autobt-wake-'):
+        if ram_wake:
             wake=(A004_ROOT.parent/'wake32.bin').read_bytes()
             assert sha256(wake).hexdigest()=='1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45'
             target='/Application/uComH_New.exe'
@@ -245,7 +305,7 @@ def run(out):
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as prefs:
                 assert prefs.readbytes(target)==wake
             print('RAM ONLY WAKE',sha256(wake).hexdigest())
-        if out.startswith('virtual-mix3-'):
+        if ram_mix:
             # Isolated experiment only. Never count as OEM-installed bytes.
             dll=(A004_ROOT.parent/'mix3-worker/i30usb.dll').read_bytes()
             assert sha256(dll).hexdigest()=='9fdda94835c222521c896ed9cfed10fe9efaeb705701873415831584c7e44047'
@@ -260,7 +320,9 @@ def run(out):
                 assert fs.readbytes('/Application/NAVI/i30usb.dll')==dll
             print('RAM ONLY MIX3',sha256(dll).hexdigest())
         peer=(v.GearheadStartupPhone(ctx,16,30,'request','inactive','stock-bt-compat')
-              if auto_bt else Dual(ctx))
+              if auto_bt else Dual(ctx,blocks))
+        if not auto_bt:
+            peer.paced=paced
         runner=AutoProbe if auto_bt else ReturnRun
         machine=runner(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
             Event(),output,phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,
@@ -269,8 +331,9 @@ def run(out):
             assist_navi_start=True,assist_touch_calibration=True)
         machine.native_menu_touch=(399,401)
         machine.auto_projection=auto_bt
+        machine.goodbye=goodbye
         if auto_bt:
-            machine.strict=out.startswith('virtual-autobt-wake-strict-')
+            machine.strict=strict
             if machine.strict:
                 machine.menu_requested=True  # suppress automatic harness NAVIMENU input
                 machine.menu_tick=None
@@ -280,9 +343,9 @@ def run(out):
         wav=output.with_suffix('.wav')
         audio=GuestAudioOutput(PcmCapture(wav),GuestAudioSettings(volume=.25,source='dma',capture_only=True),
                                output.with_suffix('.audio.json'))
+        trace=Streams(machine.clock_ticks)
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
-            trace=Streams()
             GuestWaveTap(machine,trace)
             sink=machine.dma.playback_sink
             def observe(dst,data):
@@ -300,22 +363,35 @@ def run(out):
             machine.stock_renderer.close()
             machine.flush_serial()
             print(json.dumps(dict(stage=machine.stage,steps=peer.steps,channels=peer.advertised_channels,
+                                  wodm=trace.events,flow=getattr(peer,"flow",[]),goodbye=getattr(peer,'goodbye_seen',False),connected=peer.controller.connected,
                                   video=peer.acks,guide=getattr(peer,"guide_acks",0),completed=machine.completed,
                                   media=peer.playback_ack,restarted=peer.playback_restart_ack,
                                   tls=peer.tls.ready,map_returned=machine.map_returned,
                                   error=machine.camera_error,manual=machine.projection_tap_sent),default=str))
+        # Stock BT selection may leave the DMA capture unopened.
+        tones=None
+        if not auto_bt or wav.exists():
+            with wave.open(str(wav)) as stream:
+                trace.data[('host',stream.getframerate())]=stream.readframes(stream.getnframes())
+            tones=v.captured_tones(wav,[400,450,1200,800])
         print(json.dumps(trace.report()))
-        tones=v.captured_tones(wav,[400,450,1200,800])
         print(report['stop'],tones)
         if auto_bt:
             assert peer.tls.ready and not machine.projection_tap_sent and not peer.playback_ack
             assert 6 not in peer.advertised_channels
         else:
+            if goodbye:
+                assert peer.goodbye_seen and peer.controller.connected
             assert peer.post_done and min(tones.values())>0
-            assert peer.guide_acks==12 and peer.playback_ack and peer.playback_restart_ack
+            assert peer.guide_acks==12//blocks and peer.playback_ack and peer.playback_restart_ack
         assert report['stop']!='guest_error' and machine.completed and machine.map_returned
         assert machine.completed[0]['camera_resumed'] and machine.completed[0]['touch_cases_passed']
 
 
 if __name__=='__main__':
-    run(sys.argv[1])
+    parser=argparse.ArgumentParser()
+    parser.add_argument('out')
+    parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
+    for option in ('paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+        parser.add_argument('--'+option,action='store_true')
+    run(**vars(parser.parse_args()))

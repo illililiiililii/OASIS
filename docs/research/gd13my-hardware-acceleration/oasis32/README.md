@@ -4,7 +4,54 @@ Vehicle HOLD. This PC candidate is built from e9e64eb with the audio changes
 in 00a3621. It is not ready for vehicle use. Do not copy the lab identity,
 the virtual peer or its sector overlays to a field image.
 
-## Exact candidate
+## Preferred PC build
+
+Use Workspace/astra32/A004-WAKE-PC-ONLY-HOLD, identified by the
+[archive hashes](wake-candidate.json). Its additional change over the first
+A004 is the user-mode startup callback in uComH_New.exe. It observes the
+opt-in after NAVI readiness. No automatic CLOCK input. The USB DLL is
+identical in both. The installed default remains manual with stock BT.
+
+The [second OEM cycle](wake-audit.json) ran through the .061 menu on
+disposable WinCE, then a no-USB cold boot, ordinary OEM restore and another
+no-USB cold boot. Preparation touched DiskA and settings. APP application
+touched only DiskA (175675 sectors installing, 173395 restoring). Both
+allocation tables agreed and the walk found zero orphan clusters. All
+123 and 119 files matched respectively. /application retains one extra
+owned directory cluster. Do not infer emergency recovery or durable writes.
+
+[Guest records](wake-guest.json) use the three pinned install journals for
+subsequent boots, with temporary TLS identity and RAM preferences. No test
+DLL was substituted. Calibration, clock, NAVI and GL assists remain.
+Use tools/oasis32_guest.py virtual-NEW --wake with unique names per run.
+
+| Profile | Additional options | Evidence |
+|---|---|---|
+| wbt | --auto-bt --strict | 19 ACKs, no AA tap or menu injection, camera resume, virtual detach and menu. Post-run WAV reader failed on absent BT capture. Archived protocol and screen evidence was checked separately. Reader now requires a WAV only on USB. |
+| wusb | none | Manual launch, 22 ACKs, virtual detach and stock menu. All four expected tones detected individually. |
+| wbye2 | --goodbye | After reverse, a fresh contact and a phone focus request produced red and fresh audio. Peer requested encrypted shutdown, received its reply, listener and window retired, stock menu responded with cable connected. |
+| w40 | --blocks 2 | 40 ms packets. Overlapping 10 ms windows with both synthetic tones at expected attenuation ratio numbered 27 at WODM, 21 at virtual DMA and 18 at host capture. |
+| wburst, w80 | --blocks 4 | 80 ms stress failed twice. One guide credit and incomplete music. WODM reset and close preceded focus loss and reverse. |
+
+The original shutdown probe incorrectly required DISPLAY_RELEASED. In
+ce_aa_tls.c that string is emitted on a false projection return. The
+corrected probe requires the reply plus listener and window teardown.
+The menu is explicitly requested after teardown. Camera return to AA
+took 1.85 to 1.89 guest seconds in the four completed sessions. These
+are functional runs concurrent with restore, unsuitable for speed claims.
+
+At 20 ms the final capture had separate tones without matching mixed
+windows. The 40 ms result demonstrates some concurrent samples, not
+continuous music. Neither the synthetic peer nor captured PCM proves
+speaker output, HFP mixing, automatic player resume or real app behavior.
+The phone identity check uses tools/oasis32_view.py --wake --check --phone
+--usb-audio without opening USB. The existing AOA device had no new arrival.
+Physical replug and low-volume host endpoint confirmation are outstanding.
+No vehicle or physical installation media were used. D free space moved
+from about 40.5 to 34.75 GiB with both packages and journals retained.
+No user data or earlier builds were removed.
+
+## First PC build
 
 See [package](candidate.json), [write scope](audit.json), [linked ARM](linked.json),
 [initial session](virtual-1.json) and [post-reverse session](virtual-2.json).
