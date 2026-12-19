@@ -234,7 +234,9 @@ class ClockTrial(v.NativeIntegrationRun):
         recent=self.uart.output[-16384:]
         for msg in (b'guest UTC unavailable or invalid', b'trust CA outside device UTC validity',
                     b'head unit certificate expired at guest UTC',
-                    b'head unit certificate not yet valid at guest UTC',
+                    b'head unit certificate is not yet valid at guest UTC',
+                    b'identity outside device UTC validity',
+                    b'phone certificate rejected at guest UTC',
                     b'device UTC changed or expired during handshake'):
             if b'i30 CE TLS '+msg in recent:
                 self.reason=msg.decode()

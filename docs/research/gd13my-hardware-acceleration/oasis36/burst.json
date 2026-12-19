@@ -67,5 +67,35 @@
     }
   },
   "authenticated_goodbye": true,
-  "speaker_verified": false
+  "speaker_verified": false,
+  "guest_tick_hz": 32768,
+  "first_ten_data_ticks": [
+    21624853,
+    21663272,
+    21674592,
+    21682780,
+    21693190,
+    21703571,
+    21713529,
+    21723890,
+    21734277,
+    21744596
+  ],
+  "median_spacing_ms": 316.8,
+  "isolated_mixer": {
+    "dll": "c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78",
+    "mode": "audio between video frames 8 and 9, mock wave",
+    "pairs": 12900,
+    "pattern": [
+      20,
+      80,
+      40
+    ],
+    "credits": 25801,
+    "pcm_ms": 602020,
+    "wave_blocks": 30101,
+    "arm_peak_alloc": 3378966,
+    "frames": 12,
+    "goodbye": true
+  }
 }
