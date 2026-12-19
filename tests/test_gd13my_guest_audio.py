@@ -33,6 +33,21 @@ class GuestAudioTests(unittest.TestCase):
         self.sink.push(1, pcm_bytes([2000, -3000] * 882))
         self.assertEqual(samples(self.sink.take_block()).tolist(), [2000, -3000] * 960)
 
+    def test_pcm_wake_does_not_commit_aborted_dma(self):
+        sink = self.sink
+        sink.open_stream(0, 0, MUSIC, 16)
+        sink.pcm_ready.clear()
+        data = pcm_bytes([1337, -1337]*960)
+        sink.push_mcbsp(OmapSdMa.MCBSP_TX, data)
+        self.assertTrue(sink.pcm_ready.is_set())
+        sink.abort_mcbsp(OmapSdMa.MCBSP_TX)
+        self.assertEqual(sink.stats['reset_discard_bytes'], len(data))
+        self.assertIsNone(sink.take_block())
+        sink.pcm_ready.clear()
+        sink.push_mcbsp(OmapSdMa.MCBSP_TX, bytes(len(data)))
+        self.assertTrue(sink.pcm_ready.is_set())
+        self.assertEqual(sink.take_block(), bytes(len(data)))
+
     def test_wave_tap_keeps_guest_dma_running_without_duplicate_pcm(self):
         dma = SimpleNamespace(playback_clock=None, playback_sink=None)
         run = SimpleNamespace(dma=dma)

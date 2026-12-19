@@ -192,6 +192,7 @@ class GuestAudioOutput:
         self.formats = Counter()
         self.lock = Lock()
         self.closing = Event()
+        self.pcm_ready = Event()
         self.dma = None
         self.source = 'wave'
         self.thread = Thread(target=self.play, name='GD13MY guest PCM', daemon=True)
@@ -201,6 +202,7 @@ class GuestAudioOutput:
 
     def close(self):
         self.closing.set()
+        self.pcm_ready.set()
         if self.thread.is_alive():
             self.thread.join()
 
@@ -291,6 +293,7 @@ class GuestAudioOutput:
                 elif message == WODM_RESTART:
                     stream.paused = False
                 elif message == WODM_RESET:
+                    self.stats['reset_discard_bytes'] += len(stream.queue)
                     stream.queue.clear()
                     stream.converter = PcmConverter(stream.format, MUSIC)
                     stream.paused = False
@@ -321,6 +324,8 @@ class GuestAudioOutput:
                 pcm = pcm_bytes((value - 128) << 8 for value in pcm)
             converted = stream.converter.convert(pcm)
             stream.queue.extend(converted)
+            if converted:
+                self.pcm_ready.set()
             self.stats['peak_stream_bytes'] = max(self.stats['peak_stream_bytes'], len(stream.queue))
 
     def take_block(self):
@@ -415,6 +420,9 @@ class GuestAudioOutput:
                 if monotonic() >= next_report:
                     self.report()
                     next_report = monotonic() + 2
+                # Clear before checking the queue. A push racing take_block
+                # is either visible under the lock or wakes this iteration.
+                self.pcm_ready.clear()
                 if not opened or self.output.ready():
                     data = self.take_block()
                     if data is not None:
@@ -427,7 +435,9 @@ class GuestAudioOutput:
                         with self.lock:
                             self.stats['host_blocks'] += 1
                         continue
-                self.closing.wait(0.008)
+                # Keep polling for output space and stock control changes.
+                # Never defer a stop/reset or wait inside the DMA callback.
+                self.pcm_ready.wait(0.008)
         except (OSError, MemoryError) as exc:
             self.status(f'게스트 오디오 오류 · {exc}')
             with self.lock:
