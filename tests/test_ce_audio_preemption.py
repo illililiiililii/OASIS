@@ -152,6 +152,9 @@ class AudioPreemption(unittest.TestCase):
             self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
         self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
 
+    def test_oasis34_stream(self):
+        self.run_arm('ce_oasis34_soak.c')
+
     def run_arm(self, source, *defines):
         with TemporaryDirectory() as folder:
             elf = Path(folder) / 'audio.elf'
@@ -175,7 +178,10 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000
-            cpu.emu_start(entry, 0xfe000, count=limit)
+            if source == 'ce_oasis34_soak.c':
+                cpu.emu_start(entry, 0xfe000, timeout=120_000_000)
+            else:
+                cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
             if source == 'ce_terra_duck_wire.c' and '-DOASIS_HOST_CAPTURE' in defines:

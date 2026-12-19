@@ -22,6 +22,24 @@ class Mixed(Bench):
 
     local_handle = 0x7aac
     local_open = False
+    user_exit = False
+    requested = False
+    replied = False
+
+    retired = False
+
+    def EventModify(self, handle, operation, *args):
+        if handle == 3 and self.user_exit:
+            assert operation == 3 and self.replied and not self.retired
+            self.retired = True
+            return 1
+        return super().EventModify(handle, operation, *args)
+
+    def end_video(self):
+        if not self.user_exit:
+            return super().end_video()
+        self.requested = True
+
 
     def CreateEventW(self, attrs, manual, initial, name, *args):
         if name and self.text(name).endswith('.LocalExit'):
@@ -34,7 +52,7 @@ class Mixed(Bench):
     def WaitForSingleObject(self, h, timeout, *args):
         if h == self.local_handle:
             assert self.local_open and timeout == 0
-            return 258
+            return 0 if self.requested else 258
         return super().WaitForSingleObject(h, timeout, *args)
 
     def CloseHandle(self, h, *args):
@@ -133,6 +151,11 @@ class Mixed(Bench):
             self.service_frame(bytes(10)+self.music,4)
 
     def dispatch_secure(self, channel, flags, message):
+        if self.requested and not channel and message == bytes([0,15,8,1]):
+            assert flags == 11 and not self.replied and not self.wave_opened
+            self.replied = True
+            self.service_frame(bytes([0,16]))
+            return
         if not channel and message == bytes([0,19,8,6,16,0]):
             self.service_frame(bytes([0,7,8,0,16,4]),4,4)
             return
@@ -155,7 +178,7 @@ class Mixed(Bench):
         return super().dispatch_secure(channel,flags,message)
 
 
-def session(tones=False, av=False, a005=False, a006=False):
+def session(tones=False, av=False, a005=False, a006=False, user_exit=False):
     if not __debug__: raise ValueError('assertions required')
     from oasis32_av import NEW, DRIVER
     dll = DEST.parent/('mix5-worker' if av else 'mix-worker')/'i30usb.dll'
@@ -179,6 +202,9 @@ def session(tones=False, av=False, a005=False, a006=False):
         files={'i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
+        if user_exit:
+            assert a006
+            g.user_exit=True
         g.slot_count=4 if av or a005 or a006 else 3
         if tones:
             from test_terra_duck_wire import tone, pcm_bytes, interleave, interpolation, toward_zero
@@ -192,7 +218,9 @@ def session(tones=False, av=False, a005=False, a006=False):
             g.guide=struct.pack('<h',6000)*320
             expected=struct.pack('<hh',11000,1000)*960
         g.attach()
-        assert g.authenticated and g.closed_gracefully and g.input_bound
+        assert g.authenticated and (g.replied if user_exit else g.closed_gracefully) and g.input_bound
+        if user_exit:
+            assert g.retired and g.debug.count('OASIS authenticated GOODBYE reply.') == 1, g.debug[-7:]
         assert g.video_acks==g.projected==len(frames)
         assert [e[:3] for e in g.touch_reports]==list(g.gesture)
         assert not g.local_open and not g.wave_opened and not g.wave_slots and not g.allocations and not any(g.stack)
@@ -201,7 +229,7 @@ def session(tones=False, av=False, a005=False, a006=False):
         assert g.accepted==[expected,g.music], [struct.unpack('<hh',b[:4]) for b in g.accepted]
         if tones:
             return g.accepted[0]
-        print(json.dumps(dict(dll=expected_driver, channels=[v.id for v in g.services.channels], frames=g.projected,
+        print(json.dumps(dict(dll=expected_driver, channels=[v.id for v in g.services.channels], frames=g.projected,local_reply=g.replied,
                               focus=g.focus_history,touches=len(g.touch_reports), credits=g.credits, peak=g.peak_bytes,
                               output=sha256(expected).hexdigest(),physical=False)))
 
@@ -212,5 +240,6 @@ if __name__=='__main__':
     parser.add_argument('--av', action='store_true')
     parser.add_argument('--a005', action='store_true')
     parser.add_argument('--a006', action='store_true')
+    parser.add_argument('--user-exit', action='store_true')
     args = parser.parse_args()
-    session(av=args.av, a005=args.a005, a006=args.a006)
+    session(av=args.av, a005=args.a005, a006=args.a006,user_exit=args.user_exit)
