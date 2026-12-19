@@ -558,7 +558,19 @@ void queue_touch(Projection *state, uint32_t message, int32_t detail)
     uint32_t sample = (action << 19) | position;
     unsigned tail = (state->touch_head + state->touch_count) % capacity;
     unsigned previous = (tail + capacity - 1) % capacity;
-    if (action == I30_TOUCH_MOVE && state->touch_count && I30_TOUCH_ACTION(state->touches[previous]) == action) {
+    // Keep the previous waypoint and the newest point across a short reader
+    // stall. Never shift a DOWN/UP, borrow from another contact, or take
+    // the last slot needed for release. Below pressure, roll two MOVEs.
+    bool moving = action == I30_TOUCH_MOVE && state->touch_count &&
+                  I30_TOUCH_ACTION(state->touches[previous]) == action;
+    if (action == I30_TOUCH_MOVE && state->touch_count >= capacity - 1) {
+        if (moving)
+            state->touches[previous] = sample;
+        return;
+    }
+    unsigned older = (previous + capacity - 1) % capacity;
+    if (moving && state->touch_count >= 2 && I30_TOUCH_ACTION(state->touches[older]) == action) {
+        state->touches[older] = state->touches[previous];
         state->touches[previous] = sample;
     } else if (state->touch_count == capacity) {
         reset_touch(state);

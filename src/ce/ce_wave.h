@@ -68,6 +68,11 @@ MMRESULT waveInClose(HWAVEIN);
 #endif
 
 #define I30_WAVE_SLOTS 3
+#if defined(OASIS_PLAYBACK_FOUR)
+#define I30_PLAYBACK_SLOTS 4
+#else
+#define I30_PLAYBACK_SLOTS I30_WAVE_SLOTS
+#endif
 #define I30_PLAYBACK_BYTES 3840 /* 48 kHz stereo, 20 ms */
 #define I30_CAPTURE_BYTES 640   /* 16 kHz mono, 20 ms */
 
@@ -76,8 +81,8 @@ typedef struct I30Playback {
     HWAVEOUT handle;
     UINT cursor, prepared;
     BOOL closing, reset_done;
-    WAVEHDR slots[I30_WAVE_SLOTS];
-    BYTE data[I30_WAVE_SLOTS][I30_PLAYBACK_BYTES];
+    WAVEHDR slots[I30_PLAYBACK_SLOTS];
+    BYTE data[I30_PLAYBACK_SLOTS][I30_PLAYBACK_BYTES];
     /* Synchronous submit only. Do not leave a borrowed context on a retained lease. */
     BOOL (*can_submit)(void *);
     void *submit_context;

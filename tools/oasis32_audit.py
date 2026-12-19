@@ -10,10 +10,14 @@ from oasis32_package import AFTER, BEFORE, DRIVER
 RUN=A004_ROOT.parent/'cycle-A004'
 
 
-def package(wake=False):
+def package(wake=False, av=False):
     from oasis30_cycle import WAKE_ROOT, WAKE_MANIFEST
     from oasis32_wake import MANAGER,WAKE
     selected,manifest=(WAKE_ROOT,WAKE_MANIFEST) if wake else (A004_ROOT,A004_MANIFEST)
+    from oasis30_cycle import AV_ROOT,AV_MANIFEST
+    from oasis32_av import NAV,NEW,OLD
+    if av:
+        selected,manifest=AV_ROOT,AV_MANIFEST
     assert lab.file_hash(A004_ROOT/'manifest.json')==A004_MANIFEST
     assert lab.file_hash(A003_ROOT/'manifest.json')==A003_MANIFEST
     assert lab.file_hash(selected/'manifest.json')==manifest
@@ -39,11 +43,17 @@ def package(wake=False):
     assert len(previous)==123 and previous[DRIVER]==BEFORE and installed==previous|{DRIVER:AFTER}
     if wake:
         assert json.loads((selected/'installed.json').read_bytes())==installed|{MANAGER.lower():WAKE}
-    abi=json.loads((A004_ROOT.parent/'mix2-worker/abi.json').read_bytes())['i30usb.dll']
+    worker=A004_ROOT.parent/('mix5-worker' if av else 'mix2-worker')
+    driver=NEW[DRIVER] if av else AFTER
+    abi=json.loads((worker/'abi.json').read_bytes())['i30usb.dll']
+    if av:
+        assert abi['playback_slots']==4 and installed[NAV]==OLD
+        assert lab.file_hash(worker/'i30nav.dll')==NEW[NAV]
+        assert json.loads((selected/'installed.json').read_bytes())==installed|{MANAGER.lower():WAKE}|NEW
     assert abi['device_build'] and abi['video_decoder']=='h264bsd' and abi['usb_guidance']
     assert abi['vid1_policy']=='blocked-no-physical-fence'
-    assert abi['sha256']==AFTER==lab.file_hash(A004_ROOT.parent/'mix2-worker/i30usb.dll')
-    return dict(files=len(actual),changed=diff,driver=AFTER,manifest=manifest,
+    assert abi['sha256']==driver==lab.file_hash(worker/'i30usb.dll')
+    return dict(files=len(actual),changed=diff,driver=driver,manifest=manifest,
                 app_only=True,format=False,partitioning=False,dsp=abi['vid1_policy'])
 
 
@@ -114,9 +124,12 @@ def folder_delta(reports):
 
 if __name__=='__main__':
     if not __debug__: raise ValueError('Assertions required')
-    if sys.argv[1:] not in ([],['--wake']): raise ValueError('unexpected profile')
-    wake=bool(sys.argv[1:])
+    if sys.argv[1:] not in ([],['--wake'],['--av']): raise ValueError('unexpected profile')
+    wake=sys.argv[1:]==['--wake']
+    av=sys.argv[1:]==['--av']
+    if av:
+        RUN=A004_ROOT.parent/'cycle-A004-av'
     if wake:
         RUN=A004_ROOT.parent/'cycle-A004-wake'
     reports={side:scope(side) for side in ('install','restore')}
-    print(json.dumps(dict(package=package(wake),**reports,folder_delta=folder_delta(reports)),indent=2))
+    print(json.dumps(dict(package=package(wake,av),**reports,folder_delta=folder_delta(reports)),indent=2))

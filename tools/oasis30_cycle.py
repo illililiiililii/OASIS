@@ -25,10 +25,18 @@ WAKE_PINS=('568ce05cd782a3888d0b13fc234f2c3d5835f4cdaa6f3fcac0b35b8bf7b206ce',
 WAKE_MANIFEST='80324e52e9af2bbfbad741edd4bd0eaee3e1ab53f6a1e3326438258caff5b00c'
 
 
+AV_ROOT=lab.WORK/'astra32/A004-AV-PC-ONLY-HOLD'
+AV_PINS=('f0cdf1cac223f8ca266a822c56f96a7aaed6f9cb79cfc1ef90707841f27baab3',
+         '88687bc07b7ed8526837b8ceda150635c75e10fbe9841147d197ba7a94bb4a4c')
+AV_MANIFEST='a2ef91479a994123e792f22510ac80861b77976b8557d23b1433b18aae41ed8b'
+
+
 def main():
-    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'])
+    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'])
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
-    if sys.argv[1:] == ['A004-wake']:
+    if sys.argv[1:] == ['A004-av']:
+        root_path, payloads, manifest = AV_ROOT, AV_PINS, AV_MANIFEST
+    elif sys.argv[1:] == ['A004-wake']:
         root_path, payloads, manifest = WAKE_ROOT, WAKE_PINS, WAKE_MANIFEST
     elif sys.argv[1:] == ['A004']:
         root_path, payloads, manifest = A004_ROOT, A004_PINS, A004_MANIFEST
@@ -39,6 +47,8 @@ def main():
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
     if root_path == A004_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004'
+    if root_path == AV_ROOT:
+        lab.RUN=lab.WORK/'astra32/cycle-A004-av'
     if root_path == WAKE_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004-wake'
     assert lab.RUN.resolve()==lab.RUN

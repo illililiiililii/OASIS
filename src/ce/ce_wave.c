@@ -65,7 +65,7 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
     out->handle = handle;
     out->cursor = out->prepared = 0;
     out->closing = out->reset_done = 0;
-    for (i = 0; i < I30_WAVE_SLOTS; ++i) {
+    for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         WAVEHDR *header = &out->slots[i];
         ZeroMemory(header, sizeof(*header));
         header->lpData = (LPSTR)out->data[i];
@@ -138,7 +138,7 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
         return MMSYSERR_ALLOCATED;
     result = waveOutWrite(out->handle, header, sizeof(*header));
     if (result == MMSYSERR_NOERROR)
-        out->cursor = (out->cursor + 1) % I30_WAVE_SLOTS;
+        out->cursor = (out->cursor + 1) % I30_PLAYBACK_SLOTS;
     return result;
 }
 
@@ -181,7 +181,7 @@ MMRESULT i30_playback_close(I30Playback *out)
             return result;
         out->reset_done = 1;
     }
-    for (i = 0; i < I30_WAVE_SLOTS; ++i) {
+    for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         if (!(out->prepared & (1U << i)))
             continue;
         result = waveOutUnprepareHeader(out->handle, &out->slots[i], sizeof(WAVEHDR));

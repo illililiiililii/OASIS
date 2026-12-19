@@ -22,7 +22,7 @@ typedef uintptr_t DWORD_PTR;
 typedef enum { OPEN, PREPARE, QUEUE, START, RESET, UNPREPARE, CLOSE } Step;
 typedef struct {
     unsigned calls[CLOSE + 1];
-    WAVEHDR *slots[I30_WAVE_SLOTS];
+    WAVEHDR *slots[I30_PLAYBACK_SLOTS];
     Step fail;
     unsigned fail_call;
     BOOL live;
@@ -101,7 +101,7 @@ static MMRESULT prepare(Driver *driver, WAVEHDR *header)
     MMRESULT result = request(driver, PREPARE);
     if (result)
         return result;
-    for (unsigned i = 0; i < I30_WAVE_SLOTS; ++i) {
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         if (!driver->slots[i]) {
             driver->slots[i] = header;
             header->dwFlags = WHDR_PREPARED;
@@ -126,7 +126,7 @@ static MMRESULT reset(Driver *driver)
     assert(driver->live);
     MMRESULT result = request(driver, RESET);
     if (!result)
-        for (unsigned i = 0; i < I30_WAVE_SLOTS; ++i)
+        for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
             if (driver->slots[i])
                 driver->slots[i]->dwFlags &= ~WHDR_INQUEUE;
     return result;
@@ -138,7 +138,7 @@ static MMRESULT unprepare(Driver *driver, WAVEHDR *header)
     MMRESULT result = request(driver, UNPREPARE);
     if (result)
         return result;
-    for (unsigned i = 0; i < I30_WAVE_SLOTS; ++i) {
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         if (driver->slots[i] == header) {
             driver->slots[i] = NULL;
             header->dwFlags = 0;
@@ -152,7 +152,7 @@ static MMRESULT unprepare(Driver *driver, WAVEHDR *header)
 static MMRESULT close_wave(Driver *driver)
 {
     assert(driver->live);
-    for (unsigned i = 0; i < I30_WAVE_SLOTS; ++i)
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
         assert(!driver->slots[i]);
     MMRESULT result = request(driver, CLOSE);
     if (!result)
@@ -222,7 +222,7 @@ static void playback_disconnect(Step failure, unsigned call)
     }
     output.fail_call = 0;
     assert(i30_playback_acquire() == player);
-    assert(output.calls[OPEN] == 2 && player->prepared == 7);
+    assert(output.calls[OPEN] == 2 && player->prepared == (1U << I30_PLAYBACK_SLOTS) - 1U);
     assert(!i30_playback_release(player) && !output.live);
 }
 
@@ -345,23 +345,23 @@ static void mixed_playback_keeps_driver_owned_slots(void)
         guidance[i] = 0x80U;
         guidance[i + 1U] = 0x3eU; /* 16000 */
     }
-    for (unsigned slot = 0; slot <= I30_WAVE_SLOTS; ++slot) {
+    for (unsigned slot = 0; slot <= I30_PLAYBACK_SLOTS; ++slot) {
         size_t consumed;
-        if (slot == I30_WAVE_SLOTS)
+        if (slot == I30_PLAYBACK_SLOTS)
             memset(guidance, 0, sizeof(guidance)); /* Make the busy write different from slot zero. */
         assert(i30_trial_push(&mixer, I30_MIX_MEDIA, 10, media, sizeof(media), &consumed) == 1);
         assert(consumed == sizeof(media));
         assert(i30_trial_push(&mixer, I30_MIX_GUIDANCE, 11, guidance, sizeof(guidance), &consumed) == 1);
         assert(consumed == sizeof(guidance));
-        const int last = slot == I30_WAVE_SLOTS - 1U;
+        const int last = slot == I30_PLAYBACK_SLOTS - 1U;
         if (last)
             assert(i30_trial_stop(&mixer, 2U) == 0); /* Clear only guidance before the next write. */
         const int written = i30_trial_render(&mixer, write_mixed_block, player);
-        if (slot < I30_WAVE_SLOTS) {
+        if (slot < I30_PLAYBACK_SLOTS) {
             assert(written == 1 && output.calls[QUEUE] == slot + 1U);
             expect_output_block(output.slots[slot], last ? 20000U : 32767U);
         } else {
-            assert(written == 0 && output.calls[QUEUE] == I30_WAVE_SLOTS);
+            assert(written == 0 && output.calls[QUEUE] == I30_PLAYBACK_SLOTS);
             assert(mixer.queue.used[I30_MIX_MEDIA] == I30_PLAYBACK_BYTES);
         }
         if (last)
@@ -379,6 +379,8 @@ static void mixed_playback_keeps_driver_owned_slots(void)
     assert(i30_playback_release(player) == WAVERR_STILLPLAYING);
     assert(playback_allocated && output.live && !output.calls[UNPREPARE] && !output.calls[CLOSE]);
     expect_output_block(output.slots[0], 20000U);
+    expect_output_block(output.slots[I30_PLAYBACK_SLOTS - 1U], 20000U);
+    assert(output.slots[I30_PLAYBACK_SLOTS - 1U]->dwFlags & WHDR_INQUEUE);
     assert(!i30_playback_acquire() && output.calls[OPEN] == 1);
     output.fail_call = 0;
     i30_wave_retry_pending();
@@ -394,6 +396,10 @@ int main(void)
 {
     playback_disconnect(RESET, 1);
     playback_disconnect(UNPREPARE, 2);
+#ifdef OASIS_PLAYBACK_FOUR
+    playback_disconnect(UNPREPARE, 4);
+    assert(I30_WAVE_SLOTS == 3 && I30_PLAYBACK_SLOTS == 4);
+#endif
     playback_disconnect(CLOSE, 1);
     capture_start_failure(PREPARE, 2);
     capture_start_failure(QUEUE, 2);

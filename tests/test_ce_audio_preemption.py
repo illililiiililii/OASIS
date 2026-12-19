@@ -67,6 +67,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_extended_output_ring_preserves_driver_ownership(self):
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DOASIS_PLAYBACK_FOUR=1')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_rejected_video_worker_revocation_releases_only_its_audio(self):
         self.run_arm('ce_worker_wave_preemption.c')
 

@@ -74,6 +74,8 @@ class Dual(v.GearheadStartupPhone):
         self.flow=[]
         self.next_media=0
         self.paced=False
+        self.active_rear=False
+        self.stopped_by_rear=False
         self.post=None
         self.post_done=False
         self.post_ack=False
@@ -91,6 +93,11 @@ class Dual(v.GearheadStartupPhone):
         key=m.channel,m.code
         if key in ((0,19),(4,0x8004),(6,0x8004)):
             self.flow.append((self.clock(),m.channel,m.code,self.pcm_session,self.pcm_remaining,m.payload.hex()))
+        if self.active_rear and key==(0,19) and m.payload==bytes([8,3,16,1]):
+            assert self.pcm_session==37 and self.playback_restart_ack and not self.pcm_stopped
+            self.pcm_due=None
+            self.pcm_stopped=self.stopped_by_rear=True
+            self.send(0x8002,channel=4)
         if key==(0,16):
             assert self.goodbye_sent and not self.goodbye_seen and not m.payload
             assert self.controller.connected
@@ -136,12 +143,18 @@ class Dual(v.GearheadStartupPhone):
                 self.send(0x8002,channel=6)
         else:
             super().handle(m)
+            if self.active_rear and key==(4,0x8004) and self.pcm_session==37 and not self.pcm_remaining:
+                # Continue 450 Hz playback, with one credit, until focus loss.
+                self.pcm_remaining=1
+                self.pcm_due=v.monotonic()+.020
             if key==(4,0x8004) and self.pcm_session==38 and not self.pcm_remaining:
                 self.post_ack=True
 
     def awaiting_pcm(self):
         if self.after_reverse or (self.post is not None and not self.post_done):
             return True
+        if self.active_rear and self.pcm_session==37 and self.playback_restart_ack:
+            return False
         return super().awaiting_pcm()
 
     def touch_report(self,event):
@@ -157,6 +170,8 @@ class Dual(v.GearheadStartupPhone):
         super().start_playback(session)
 
     def pump_playback(self):
+        if self.stopped_by_rear and self.pcm_session==37:
+            return
         before=self.pcm_remaining
         mixing=self.pcm_session==36 and before and self.guide_acks<12//self.blocks
         # The legacy sender waits 20 ms of host time after each credit.
@@ -240,7 +255,11 @@ class ReturnRun(v.NativeIntegrationRun):
             elif now>self.goodbye_limit:
                 raise TimeoutError('GOODBYE response and display release required')
             return
+        before=self.stage
         super().inspect_projection()
+        if p.active_rear and before=='touch' and self.stage=='camera':
+            assert not p.pcm_stopped and p.pcm_session==37 and p.playback_restart_ack
+            self.log_milestone('reverse-during-media',session=p.pcm_session)
         if self.stage!='drain' or self.camera_projection_tick is None or p.post_done:
             return
         if p.post is None:
@@ -258,8 +277,14 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False):
-    if (blocks not in (1,2,4) or (auto_bt and (blocks!=1 or ram_mix or goodbye or paced)) or
+def run(out,*,blocks=1,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False):
+    if av and (wake or ram_wake or ram_mix or four or waypoints):
+        raise ValueError('Installed AV runs cannot substitute executables')
+    if waypoints and not four:
+        raise ValueError("Waypoint trial requires four-slot trial")
+    if four and (not wake or ram_mix or ram_wake or auto_bt):
+        raise ValueError("Four-slot RAM trial requires the wake USB snapshot")
+    if (blocks not in (1,2,4) or (auto_bt and (blocks!=1 or ram_mix or goodbye or paced or active_rear)) or
             ((ram_wake or strict) and not auto_bt) or (wake and (ram_mix or ram_wake))):
         raise ValueError('Incompatible profiles')
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3:
@@ -270,7 +295,7 @@ def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_
     folder.mkdir()
     output=folder/'a004'
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
-    journals=installed(wake)
+    journals=installed(wake,av)
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -284,7 +309,7 @@ def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors=seed(image,journals,credentials,not auto_bt)
+        card.initial_sectors=seed(image,journals,credentials,not auto_bt,av)
         if auto_bt:
             image.seek(0)
             bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
@@ -305,10 +330,12 @@ def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as prefs:
                 assert prefs.readbytes(target)==wake
             print('RAM ONLY WAKE',sha256(wake).hexdigest())
-        if ram_mix:
+        if ram_mix or four:
             # Isolated experiment only. Never count as OEM-installed bytes.
-            dll=(A004_ROOT.parent/'mix3-worker/i30usb.dll').read_bytes()
-            assert sha256(dll).hexdigest()=='9fdda94835c222521c896ed9cfed10fe9efaeb705701873415831584c7e44047'
+            source,pin=(('mix4-worker','80bc57d91c884b3a40fba98cfcbb93f4cedccc3411f104c75a9c58f59756e895')
+                        if four else ('mix3-worker','9fdda94835c222521c896ed9cfed10fe9efaeb705701873415831584c7e44047'))
+            dll=(A004_ROOT.parent/source/'i30usb.dll').read_bytes()
+            assert sha256(dll).hexdigest()==pin
             image.seek(0)
             bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors,True)) as fs:
@@ -318,11 +345,24 @@ def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_
                     assert stream.write(dll)==len(dll)
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as fs:
                 assert fs.readbytes('/Application/NAVI/i30usb.dll')==dll
-            print('RAM ONLY MIX3',sha256(dll).hexdigest())
+            if waypoints:
+                nav=(A004_ROOT.parent/'mix5-worker/i30nav.dll').read_bytes()
+                assert sha256(nav).hexdigest()=='8bcb50e64b0b2d739f36ead3fd78e542684c15acbfadc2eb5ba0abf21870c399'
+                target='/Application/NAVI/i30nav.dll'
+                with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors,True)) as fs:
+                    with fs.openbin(target,'r+') as stream:
+                        original=stream.read()
+                        assert len(original)==len(nav) and sha256(original).hexdigest()=='110f2e6ce07fe35ab54cf10974cbf9e62c065b7c14143604145c39d53ea0cba9'
+                        stream.seek(0)
+                        assert stream.write(nav)==len(nav)
+                with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as fs:
+                    assert fs.readbytes(target)==nav
+            print('RAM ONLY '+source,sha256(dll).hexdigest())
         peer=(v.GearheadStartupPhone(ctx,16,30,'request','inactive','stock-bt-compat')
               if auto_bt else Dual(ctx,blocks))
         if not auto_bt:
             peer.paced=paced
+            peer.active_rear=active_rear
         runner=AutoProbe if auto_bt else ReturnRun
         machine=runner(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
             Event(),output,phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,
@@ -380,6 +420,8 @@ def run(out,*,blocks=1,paced=False,goodbye=False,auto_bt=False,strict=False,ram_
             assert peer.tls.ready and not machine.projection_tap_sent and not peer.playback_ack
             assert 6 not in peer.advertised_channels
         else:
+            if active_rear:
+                assert peer.stopped_by_rear
             if goodbye:
                 assert peer.goodbye_seen and peer.controller.connected
             assert peer.post_done and min(tones.values())>0
@@ -392,6 +434,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out')
     parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
-    for option in ('paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+    for option in ('av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
         parser.add_argument('--'+option,action='store_true')
     run(**vars(parser.parse_args()))
