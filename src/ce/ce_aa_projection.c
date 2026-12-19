@@ -1521,8 +1521,15 @@ next_block:
     /* A delayed receive can exceed several periods. Retain the cadence
      * only while music is backlogged. Limit work to one WaveOut ring and
      * never wait for a slot, bypass a prompt, or reuse an accepted block. */
+    /* Some phones leave navigation STARTed between prompts. A silent
+     * channel must not prevent an overdue 8 KiB burst from reaching its
+     * first credit. Require actual backlog, not just an open stream.
+     * Stop at the first queued prompt, including an incomplete tail. */
+    const int silent_burst = channels->pending[I30_MIX_MEDIA] >= 2U &&
+        channels->length[I30_MIX_MEDIA] == 8192U &&
+        !channels->pending[I30_MIX_GUIDANCE] && !channels->tail_armed;
     if (rendered && --budget && channels->pending[I30_MIX_MEDIA] &&
-        !guide && video->guidance_state != STREAMING &&
+        !guide && (video->guidance_state != STREAMING || silent_burst) &&
         now - video->shared_audio_due >= SHARED_AUDIO_PERIOD_MS) {
         video->shared_audio_due += SHARED_AUDIO_PERIOD_MS;
         goto next_block;

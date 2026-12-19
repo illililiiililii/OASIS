@@ -155,7 +155,7 @@ static int split_guidance_tail_and_stop(const I30SecureChannel *wire)
 
 #ifdef OASIS_MEDIA_BURST
 static uint8_t burst[8202];
-static int pump_delayed(void)
+static int pump_delayed(int guidance)
 {
     I30SecureChannel wire = {.send = send_wire, .receive = receive_wire};
     Projection v = {.wire = &wire, .window = (CE_HANDLE)1, .audio_output = &device,
@@ -163,17 +163,29 @@ static int pump_delayed(void)
                     .audio_session = 10, .guidance_state = CONFIGURED};
     now = UINT32_MAX - 40U;
     if (!start_shared_audio(&v, 0, 10)) return 1;
+    if (guidance) {
+        if (!start_shared_audio(&v, 1, 11)) return 9;
+        v.guidance_state = STREAMING;
+        v.guidance_session = 11;
+    }
     for (unsigned i = 0; i < 4; ++i)
         if (!audio_message(&v, 0, DATA, burst, sizeof(burst))) return 2;
     if (!pump_shared_audio(&v) || writes || media_acks) return 3;
     now += 200U;
     if (!pump_shared_audio(&v) || writes != 4 || media_acks != 1) return 4;
     if (!pump_shared_audio(&v) || writes != 4) return 5;
+    if (guidance) {
+        /* The fifth packet would have filled the old silent-prompt path
+         * beyond capacity. Give the next output period to a real prompt. */
+        if (!audio_message(&v, 0, DATA, burst, sizeof(burst)) ||
+            !receive_shared_audio(&v, 1, 11, guide_frame + 10, 640)) return 10;
+    }
     busy_writes = 1;
     now += 100U;
     if (!pump_shared_audio(&v) || writes != 4 || !v.busy_deadline) return 6;
     ++now;
     if (!pump_shared_audio(&v) || writes != 5 || v.busy_deadline) return 7;
+    if (guidance && (bad_pcm || guide_acks != 1)) return 11;
     v.window = (CE_HANDLE)2;
     now += 240U;
     if (!pump_shared_audio(&v) || writes != 5 || v.audio_focused || v.audio_output ||
@@ -251,8 +263,16 @@ int exercise(void)
     LocalFree(v.shared_audio);
     if (!split_guidance_tail_and_stop(&wire)) return 5;
 #ifdef OASIS_MEDIA_BURST
+    static const unsigned mixed[] = {20000,20000,20000,20000,21000};
+    fill(burst, sizeof(burst), 20000);
+    expected_pcm = 0;
     writes = media_acks = busy_writes = 0;
-    return pump_delayed();
+    if (pump_delayed(0)) return 12;
+    expected_pcm = mixed;
+    expected_pcm_count = 5;
+    short_pcm_index = (unsigned)-1;
+    writes = media_acks = guide_acks = busy_writes = bad_pcm = 0;
+    return pump_delayed(1);
 #else
     return 0;
 #endif
