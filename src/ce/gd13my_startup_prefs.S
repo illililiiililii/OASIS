@@ -61,6 +61,7 @@ finish:
     mov r5, #1                     @ Displaced stock instruction
     b stock_resume
 
+#ifndef I30_DEVICE_BUILD
 .global clock_entry
 .type clock_entry, %function
 clock_entry:
@@ -74,6 +75,7 @@ clock_entry:
 clock_done:
     pop {r0-r3, r5-r7, lr}
     b stock_entry
+#endif
 
 spawn_settings:
     push {r4, lr}
@@ -127,15 +129,19 @@ startup_args:
 wake_args:
     .string16 "-i30wake"
     .balign 4
+#ifndef I30_DEVICE_BUILD
 clock_args:
     .string16 I30_EMULATOR_CLOCK_COMMAND
     .balign 4
+#endif
 auto_path:
     .string16 I30_USB_STARTUP_PREF
 boot_auto_path:
     .string16 I30_BOOT_AUTO_PREF
+#ifndef I30_DEVICE_BUILD
 emulator_clock_path:
     .string16 I30_EMULATOR_UTC_FILE
+#endif
 gate_name:
     .string16 "I30.GD13MY.Startup.1"
 launcher:

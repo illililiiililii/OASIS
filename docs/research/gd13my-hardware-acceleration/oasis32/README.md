@@ -1,0 +1,134 @@
+# OASIS A004 • GD13MY.KOR.SOP.00.061.A004
+
+Vehicle HOLD. This PC candidate is built from e9e64eb with the audio changes
+in 00a3621. It is not ready for vehicle use. Do not copy the lab identity,
+the virtual peer or its sector overlays to a field image.
+
+## Exact candidate
+
+See [package](candidate.json), [write scope](audit.json), [linked ARM](linked.json),
+[initial session](virtual-1.json) and [post-reverse session](virtual-2.json).
+The fresh local path is Workspace/astra32/A004-PC-ONLY-HOLD. The attached
+OEM metadata still says GD13MY.KOR.SOP.00.061. Relative to A003 the only
+new installed file content is i30usb.dll. The A003 DirectDraw provider is
+retained. The audio selection defaults to stock Bluetooth. USB selection
+enables music on 4 and mono 16 kHz guidance on 6 when the WaveOut query
+succeeds. The shared queue interpolates to 48 kHz and uses one quarter of
+music amplitude during guidance. No separate notification sink was offered.
+A timeout or loss of ownership cannot authorize freeing an OS-owned buffer.
+
+The actual PE uses h264bsd and DirectDraw. The selected VID1 mode is blocked
+before acquisition, including when software is available. No DSP observer,
+FFmpeg or forced NEON. d24cf96 strengthens the separate ARM lease policy at
+publication, scan end and release. The missing facts are a DMB-exclusive
+allocator, physical writer completion, coherent cache visibility, proof of
+last DSS fetch and confirmed unmap on cancellation. Mailbox success is
+insufficient. No real DSP output or vehicle FPS was measured.
+
+## What ran
+
+* The OEM source has 44 files. Five changed, listed in audit.json. The
+  installer and its MD5, BSP, MICOM and map payloads are unchanged. APP
+  enabled, partitioning and format disabled. Official checks were retained.
+* The disposable .061 guest used recorded UI input, staged virtual USB,
+  calibration and software GL with an assisted NAVI start. Preparation
+  changed DiskA and settings sectors. APP application changed DiskA only.
+  No overlay writes were observed outside the partitions or in the reserved
+  ranges checked by the observer. This excludes neither hidden physical
+  controller effects nor model-specific installer behavior on a real unit.
+* Both cold boots were without USB. All 123 candidate files, including the
+  retained stock RBMedia_lit.gcf, and all 119 official files after ordinary
+  restore were checked. Both FAT views agreed and the allocation walk
+  accounted for the chains. The extra restored cluster belongs to the
+  Application directory. No physical power-cut durability is inferred.
+* The virtual guest starts from the actual install and cold-boot journals,
+  with an ephemeral mutual TLS identity and audio preference in RAM. The DLL
+  is hash checked before and after provisioning. No injection of a new DLL
+  in virtual-1 or virtual-2. This tests a subsequent guest boot from the
+  installed state. There is no private credential in the staged firmware.
+* Virtual-2 entered through the menu and sent 22 frames with 22 ACKs.
+  A tap changed the image from red to green. Reverse suppressed input. A
+  new blue image appeared after release, then a new tap requested red.
+  A separate phone focus request started 800 Hz audio after return. This
+  does not demonstrate automatic resume by an actual player. The peer
+  detached and the map menu returned. The camera focus timing does not
+  measure the first moving rear pixel. The first two virtual trials ran
+  alongside the separate ordinary restoration and are functional tests only.
+* Both tones in separate windows cannot establish simultaneous output.
+  The linked ARM test checks exact combined and restored samples, while
+  the guest capture checks the emulated 44.1 kHz McBSP path resampled for
+  the host. The endpoint preflight for audible playback reported unavailable
+  or muted. The machine volume and mute were left alone.
+
+## Reproduction
+
+Use the project Python with PYTHONPATH set to tools, src and tests. Build
+with tools/build_ce_usb.py using the .061 export table, BearSSL and h264bsd,
+and these flags in addition to the compiler and source paths.
+
+```
+--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture
+--aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance
+```
+
+The corrected ABI description in mix2-worker has the same PE SHA-256 as
+mix-worker. GNU linker warnings about differing wchar_t sizes in helper
+objects were observed. No claim of exhaustive ABI compatibility.
+tools/oasis32_package.py requires a new destination. tools/oasis30_cycle.py
+A004 requires a new cycle folder. Do not overwrite the archived trial.
+tools/oasis32_audit.py reads its results. tools/oasis32_view.py --check
+--phone --usb-audio verifies the existing snapshot and the private RAM-only
+test mount without opening a phone connection. tools/oasis32_guest.py
+virtual-NEW uses only a virtual phone. New OEM runs require deliberate
+review of the three journal pins before reuse.
+
+## Vehicle boundary
+
+Hard-brick exposure from changing the boot chain is reduced by limiting
+the update to APP. The official updater itself and MMC still carry risks.
+An interrupted deletion, FAT split or stalled APP can leave a powered
+unit without usable UI or camera. An automatic recovery feature is not a
+requirement. The [manual fallback](../recovery29.md) reached Explorer and
+a reader on DiskB with no APP in a disposable guest. No proof exists for
+entry on AV111A5DG or a full manual recovery there. A loader that starts
+then stalls may never invoke Explorer. The emergency path with observed
+partition shrink remains unsuitable.
+
+First identify a service-documented read-only entry on a matching spare,
+with no update medium attached and no erase, format or repair request.
+Stop at any write prompt or unexpected reset. Require evidence of actual
+DiskA and removable-media access and a verified backup with matching
+partition geometry before approving any destructive bench test. If the
+filesystem is inconsistent, do not copy files onto it. Use offline service
+recovery with the verified unit-specific backup. No guessed service input.
+Vehicle installation still requires separate approval, a healthy qualified
+medium, stable power, field credentials, working recovery and verification
+of camera, DMB, calls, warnings, volume and real vehicle sound.
+
+## Follow-up revisions
+
+[Paired observations](comparison.json). The original package started manually
+under Bluetooth preference and retained input, camera and map return. With
+i30boot.opt present there was no automatic launch. The device manager lacked
+the opt-in NAVI-ready callback. In a disposable RAM-only application revision
+the existing startup helper is linked without the PC clock code and without
+changing the process entry point. Its input is the stock UI manager plus the
+verified prior UI differences. It accepts only the NAVI MAIN acknowledgment
+with NAVI already current and no pending switch. The strict run omitted
+NAVIMENU and projection input until video. It authenticated, received 19
+frames and restored the display. No A2DP radio or HFP call was exercised.
+
+[Second package](wake-candidate.json) keeps the same external A004 and OEM
+.061 identifiers and the identical USB DLL. Identify the revision by hash.
+The virtual-autobt-wake-strict-1 run is only a precursor on the first
+package's in-memory image. Use tools/oasis32_wake.py and
+tools/oasis30_cycle.py A004-wake with separate new destinations.
+
+A different experimental change delays an overdue isolated music packet
+while an active guidance stream is empty. Both ARM vectors first failed at
+return 13 and passed with the new window. On WinCE, 10 ms spectral windows
+with half overlap and the 400/1200 Hz amplitude ratio rose from 4 to 57 at
+the driver boundary and from 0 to 4 on the virtual DMA path. The final
+20 ms output detector found zero guidance windows in that experiment.
+Neither package uses OASIS_MIX_WINDOW_TRIAL. These signatures are specific
+to the synthetic input. No claim of sustained cabin mixing.

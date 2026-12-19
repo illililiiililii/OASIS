@@ -1,5 +1,6 @@
 """OASIS A004 package and actual emulator write scope. Never replays an installer."""
 import configparser
+import sys
 import json
 from build_gd13my_bench_metadata import verify_inventory
 from stage_gd13my_media import inventory
@@ -9,34 +10,40 @@ from oasis32_package import AFTER, BEFORE, DRIVER
 RUN=A004_ROOT.parent/'cycle-A004'
 
 
-def package():
+def package(wake=False):
+    from oasis30_cycle import WAKE_ROOT, WAKE_MANIFEST
+    from oasis32_wake import MANAGER,WAKE
+    selected,manifest=(WAKE_ROOT,WAKE_MANIFEST) if wake else (A004_ROOT,A004_MANIFEST)
     assert lab.file_hash(A004_ROOT/'manifest.json')==A004_MANIFEST
     assert lab.file_hash(A003_ROOT/'manifest.json')==A003_MANIFEST
-    actual=inventory(A004_ROOT/'USB')
-    assert actual==json.loads((A004_ROOT/'manifest.json').read_bytes())['files']
+    assert lab.file_hash(selected/'manifest.json')==manifest
+    actual=inventory(selected/'USB')
+    assert actual==json.loads((selected/'manifest.json').read_bytes())['files']
     stock=inventory(lab.OEM)
     assert len(stock)==44 and stock.keys()==actual.keys()
     diff=sorted(k for k in actual if stock[k]!=actual[k])
     assert set(diff)=={'gd13my/app.hdr','gd13my/app.spd.000','gd13my/install.crc',
                        'gd13my/install.ini','i30_2013.ver'},diff
-    usb=A004_ROOT/'USB'
+    usb=selected/'USB'
     meta={name:(usb/'GD13MY'/name).read_bytes() for name in ('install.ini','install.crc')}
     meta['i30_2013.ver']=(usb/'i30_2013.ver').read_bytes()
     assert meta['i30_2013.ver'].split(b'|')[2]==b'GD13MY.KOR.SOP.00.061'
     verify_inventory(lab.OEM,usb/'GD13MY',meta)
     cfg=configparser.ConfigParser(interpolation=None)
-    cfg.read_string((A004_ROOT/'USB/GD13MY/install.ini').read_bytes().decode('utf-8'))
+    cfg.read_string((selected/'USB/GD13MY/install.ini').read_bytes().decode('utf-8'))
     assert all(cfg.getint(k,'install')==int(k=='app') for k in
                ('app','acc','map','micom','bluetooth','bsp'))
     assert cfg.getint('app','format')==cfg.getint('option','partitioning')==0
     previous=json.loads((A003_ROOT/'installed.json').read_bytes())
     installed=json.loads((A004_ROOT/'installed.json').read_bytes())
     assert len(previous)==123 and previous[DRIVER]==BEFORE and installed==previous|{DRIVER:AFTER}
+    if wake:
+        assert json.loads((selected/'installed.json').read_bytes())==installed|{MANAGER.lower():WAKE}
     abi=json.loads((A004_ROOT.parent/'mix2-worker/abi.json').read_bytes())['i30usb.dll']
     assert abi['device_build'] and abi['video_decoder']=='h264bsd' and abi['usb_guidance']
     assert abi['vid1_policy']=='blocked-no-physical-fence'
     assert abi['sha256']==AFTER==lab.file_hash(A004_ROOT.parent/'mix2-worker/i30usb.dll')
-    return dict(files=len(actual),changed=diff,driver=AFTER,manifest=A004_MANIFEST,
+    return dict(files=len(actual),changed=diff,driver=AFTER,manifest=manifest,
                 app_only=True,format=False,partitioning=False,dsp=abi['vid1_policy'])
 
 
@@ -78,6 +85,38 @@ def scope(side):
     return result
 
 
+def folder_delta(reports):
+    from oasis32_view import Partition, PyFatBytesIOFS
+    journals=[(RUN/(side+'-'+step)/'writes.bin',item['journal'])
+              for side,stages in reports.items() for step,item in stages.items()]
+    with lab.hold(lab.STOCK,lab.MEDIA,journals), lab.STOCK.open('rb') as app:
+        parts=lab.disk_partition_ranges(app.read(512))
+        changes={}
+        def counts():
+            with PyFatBytesIOFS(Partition(app,parts[0]['lba'],changes)) as fs:
+                result={}
+                for name in ['/',*fs.walk.dirs('/')]:
+                    entry=fs.fs.root_dir if name=='/' else fs._get_dir_entry(name)
+                    result[name.casefold()]=len(list(fs.fs.get_cluster_chain(entry.get_cluster())))
+                return result
+        before=counts()
+        for path,pin in journals:
+            assert lab.file_hash(path)==pin
+            changes.update(lab.read_update_journal(path,parts))
+        after=counts()
+        assert before.keys()==after.keys()
+        delta={k:after[k]-before[k] for k in before if after[k]!=before[k]}
+        def allocated(stage):
+            return json.loads((RUN/(stage+'.json')).read_bytes())['owned']
+        assert sum(delta.values())==allocated('restore-cold')-allocated('initial')
+        return delta
+
+
 if __name__=='__main__':
     if not __debug__: raise ValueError('Assertions required')
-    print(json.dumps(dict(package=package(),install=scope('install'),restore=scope('restore')),indent=2))
+    if sys.argv[1:] not in ([],['--wake']): raise ValueError('unexpected profile')
+    wake=bool(sys.argv[1:])
+    if wake:
+        RUN=A004_ROOT.parent/'cycle-A004-wake'
+    reports={side:scope(side) for side in ('install','restore')}
+    print(json.dumps(dict(package=package(wake),**reports,folder_delta=folder_delta(reports)),indent=2))

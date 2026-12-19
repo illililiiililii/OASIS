@@ -1,0 +1,20 @@
+{
+  "label": "GD13MY.KOR.SOP.00.061.A004",
+  "status": "PC-ONLY-HOLD",
+  "base": [
+    "e373adc186da0495ecb2e03f6a51608c48c7fc142504d0ba1244d21d4a9765c4",
+    "c987786835119c1149ca8e0071e8b218d51e0b89a71b84b5e5fedeb2013e0a6a"
+  ],
+  "changed": {
+    "/application/ucomh_new.exe": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+  },
+  "retained": {
+    "/application/av/rbmedia_lit.gcf": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+  },
+  "archive": {
+    "APP.hdr": "568ce05cd782a3888d0b13fc234f2c3d5835f4cdaa6f3fcac0b35b8bf7b206ce",
+    "APP.spd.000": "d97ae0670e773ed7ce52566d4cf68b34c46144310a4e35106831d2e8061b7431"
+  },
+  "manifest": "80324e52e9af2bbfbad741edd4bd0eaee3e1ab53f6a1e3326438258caff5b00c",
+  "files": 44
+}

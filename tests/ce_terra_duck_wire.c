@@ -1,5 +1,6 @@
 /* Independent busy/retry and tail-boundary waveform check of CE projection. */
 #define I30_GUIDANCE_TRIAL 1
+#define OASIS_MIX_WINDOW_TRIAL 1
 #define I30_FIELD_DIAGNOSTICS 1
 #define exercise previous_exercise
 #include "ce_audio_preemption.c"
@@ -107,6 +108,27 @@ int exercise(void)
     ++now;
     if (!pump_shared_audio(&v) || writes!=4) return 6;
     compare(last_pcm,music_input);
+    /* After an underrun, one overdue media packet must leave one bounded
+       mixing window for the immediately following active guidance stream. */
+    v.guidance_state=STREAMING;
+    if (!start_shared_audio(&v,1,11)) return 12;
+    now+=90;
+    if (!receive_shared_audio(&v,0,10,media_frame+10,3840) ||
+        !pump_shared_audio(&v) || writes!=4) return 13;
+    now+=8;
+    if (!receive_shared_audio(&v,1,11,guide_frame+10,640) ||
+        !pump_shared_audio(&v) || writes!=4) return 14;
+    now+=12;
+    if (!pump_shared_audio(&v) || writes!=5) return 15;
+    compare(last_pcm,expected_duck);
+    now+=80;
+    if (!receive_shared_audio(&v,0,10,media_frame+10,3840) ||
+        !pump_shared_audio(&v) || writes!=5) return 16;
+    now+=19;
+    if (!pump_shared_audio(&v) || writes!=5) return 17;
+    ++now;
+    if (!pump_shared_audio(&v) || writes!=6) return 18;
+    compare(last_pcm,music_input);
     stop_shared_audio(&v,3);
     LocalFree(v.shared_audio);
     if (failed || shared_audio_allocated) return 7;
@@ -120,7 +142,7 @@ int exercise(void)
     if (!yield_preempted_audio(&rear) || rear.audio_focused || rear.audio_output ||
         rear.shared_audio->audio.queue.used[0] || rear.shared_audio->audio.queue.used[1]) return 9;
     now+=30;
-    if (!pump_shared_audio(&rear) || writes!=4) return 10;
+    if (!pump_shared_audio(&rear) || writes!=6) return 10;
     LocalFree(rear.shared_audio);
     if (shared_audio_allocated) return 11;
     return 0;

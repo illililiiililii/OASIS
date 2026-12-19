@@ -1,0 +1,275 @@
+{
+  "3": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "video": 22,
+    "guide": 12,
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "display_released": true,
+    "frames_acked": 22,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "taps": {
+      "0x48074008-44100": {
+        "bytes": 2762240,
+        "mixed_windows": 0,
+        "examples": []
+      },
+      "wave44100": {
+        "bytes": 2363392,
+        "mixed_windows": 4,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            991,
+            2143
+          ]
+        ]
+      }
+    },
+    "captured": "guest_stopped {400: 11, 450: 14, 1200: 7, 800: 10}",
+    "overlay": null
+  },
+  "mix3-3": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "video": 22,
+    "guide": 12,
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "display_released": true,
+    "frames_acked": 22,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "taps": {
+      "0x48074008-44100": {
+        "bytes": 2770560,
+        "mixed_windows": 4,
+        "examples": [
+          [
+            14300,
+            360,
+            780
+          ],
+          [
+            14520,
+            644,
+            1395
+          ],
+          [
+            14740,
+            751,
+            1627
+          ],
+          [
+            14960,
+            742,
+            1612
+          ]
+        ]
+      },
+      "wave44100": {
+        "bytes": 2420736,
+        "mixed_windows": 57,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            958,
+            2081
+          ]
+        ]
+      }
+    },
+    "captured": "guest_stopped {400: 8, 450: 17, 1200: 0, 800: 10}",
+    "overlay": "RAM ONLY MIX3 9fdda94835c222521c896ed9cfed10fe9efaeb705701873415831584c7e44047"
+  },
+  "autobt-2": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-3",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "open-5",
+      "video-setup",
+      "video-focus-1-unsolicited-1",
+      "night-sensor-event",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "video": 19,
+    "guide": 0,
+    "media": false,
+    "restarted": false,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "display_released": true,
+    "frames_acked": 19,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "taps": {},
+    "captured": "guest_stopped {400: 0, 450: 0, 1200: 0, 800: 0}",
+    "overlay": null
+  },
+  "autobt-wake-strict-1": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-3",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "open-5",
+      "video-setup",
+      "video-focus-1-unsolicited-1",
+      "night-sensor-event",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "video": 19,
+    "guide": 0,
+    "media": false,
+    "restarted": false,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": false,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "display_released": true,
+    "frames_acked": 19,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "taps": {},
+    "captured": "guest_stopped {400: 0, 450: 0, 1200: 0, 800: 0}",
+    "overlay": "RAM ONLY WAKE 1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+  }
+}

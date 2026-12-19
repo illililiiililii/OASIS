@@ -6,13 +6,53 @@ from pathlib import Path
 import ssl
 import sys
 import math
+import struct
 from queue import SimpleQueue
 from threading import Event
 
 import verify_gd13my_virtual_phone as v
-from gd13my_guest_audio import GuestAudioOutput, GuestAudioSettings, PcmCapture
+from gd13my_guest_audio import GuestWaveTap, MCBSP_RATE, GuestAudioOutput, GuestAudioSettings, PcmCapture
 from gd13my_guest_clock import install_test_filetime
 from oasis32_view import Partition, PyFatBytesIOFS, lab, installed, seed, A004_ROOT, ROM
+
+
+class Streams:
+    """Separate accepted driver writes from both modeled DMA destinations."""
+    def __init__(self):
+        self.data={}
+        self.rates={}
+
+    def open_stream(self,handle,device,fmt,bits):
+        if bits==16 and fmt.channels==2:
+            self.rates[handle]=fmt.rate
+
+    def control(self,*args): pass
+    def unsupported_format(self): pass
+    def has_stream(self,handle): return handle in self.rates
+    def push(self,handle,data):
+        key=('wave',self.rates[handle])
+        if len(self.data.get(key,b''))<8<<20:
+            self.data.setdefault(key,bytearray()).extend(data)
+
+    def report(self):
+        result={}
+        for (name,rate),data in self.data.items():
+            # 10 ms analysis with 50% overlap. Seek simultaneous 400 and
+            # 1200 Hz on stable windows, rejecting boundary leakage.
+            n=rate//100
+            bases=[[complex(math.cos(i*math.tau*f/rate),math.sin(i*math.tau*f/rate))
+                    for i in range(n)] for f in (400,450,1200,800)]
+            windows=[]
+            for index in range(0,len(data)-n*4+1,(n//2)*4):
+                samples=struct.unpack_from('<'+'h'*2*n,data,index)[::2]
+                if not any(samples):continue
+                values=[round(2*abs(sum(x*y for x,y in zip(samples,z)))/n) for z in bases]
+                # Mixed block expected 1000 and 2200 before downstream gain.
+                a,b,c,d=values
+                if c>50 and .33*c<a<.60*c and d<.13*c:
+                    windows.append([index//4,a,c])
+            result[name+str(rate)]=dict(bytes=len(data),mixed_windows=len(windows),examples=windows[:4])
+        return result
 
 
 class Dual(v.GearheadStartupPhone):
@@ -99,6 +139,39 @@ class Dual(v.GearheadStartupPhone):
             self.send(0,self.guide,channel=6)
 
 
+class AutoProbe(v.NativeIntegrationRun):
+    """Check untouched boot, then native menu activation, then a separate manual fallback."""
+    menu_tick=None
+    escalated=False
+    automatic=False
+    def publish_frame(self):
+        super().publish_frame()
+        if self.phone_port.version or self.projection_tap_sent or not self.menu_requested:
+            return
+        if not self.navigation_ready: return
+        now=self.clock_ticks()
+        if self.menu_tick is None:
+            self.menu_tick=now
+        age=(now-self.menu_tick)/v.GUEST_TICKS_PER_SECOND
+        if self.strict:
+            if age>=120:
+                self.capture_evidence('auto-timeout')
+                self.closing.set()
+            return
+        if age>=25 and not self.escalated:
+            self.capture_evidence('before-second-menu')
+            self.log_milestone('no-auto-after-first-menu')
+            self.menu_button.set()
+            self.escalated=True
+        if age>=55 and not self.automatic:
+            self.capture_evidence('before-manual')
+            self.log_milestone('manual-fallback')
+            self.automatic=True
+            self.auto_projection=False
+        if age>=100:
+            self.closing.set()
+
+
 class ReturnRun(v.NativeIntegrationRun):
     def touches_valid(self, touches, first):
         split=self.phone_port.post
@@ -150,7 +223,28 @@ def run(out):
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors=seed(image,journals,credentials,True)
+        auto_bt=out.startswith('virtual-autobt-')
+        card.initial_sectors=seed(image,journals,credentials,not auto_bt)
+        if auto_bt:
+            image.seek(0)
+            bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
+            with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors,True)) as prefs:
+                assert not prefs.exists('/i30boot.opt')
+                prefs.writebytes('/i30boot.opt',b'1\n')
+            with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as prefs:
+                assert prefs.readbytes('/i30boot.opt')==b'1\n'
+        if out.startswith('virtual-autobt-wake-'):
+            wake=(A004_ROOT.parent/'wake32.bin').read_bytes()
+            assert sha256(wake).hexdigest()=='1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45'
+            target='/Application/uComH_New.exe'
+            with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors,True)) as prefs:
+                with prefs.openbin(target,'r+') as f:
+                    assert sha256(f.read()).hexdigest()=='c0c4d29636521b4a52acc9c9b2ea35f379017448d94efc15995e9d28fb826aa9'
+                    f.seek(0)
+                    assert f.write(wake)==len(wake)
+            with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as prefs:
+                assert prefs.readbytes(target)==wake
+            print('RAM ONLY WAKE',sha256(wake).hexdigest())
         if out.startswith('virtual-mix3-'):
             # Isolated experiment only. Never count as OEM-installed bytes.
             dll=(A004_ROOT.parent/'mix3-worker/i30usb.dll').read_bytes()
@@ -158,17 +252,28 @@ def run(out):
             image.seek(0)
             bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors,True)) as fs:
-                fs.writebytes('/Application/NAVI/i30usb.dll',dll)
+                with fs.openbin('/Application/NAVI/i30usb.dll','r+') as stream:
+                    assert len(stream.read())==len(dll)
+                    stream.seek(0)
+                    assert stream.write(dll)==len(dll)
             with PyFatBytesIOFS(Partition(image,bounds,card.initial_sectors)) as fs:
                 assert fs.readbytes('/Application/NAVI/i30usb.dll')==dll
             print('RAM ONLY MIX3',sha256(dll).hexdigest())
-        peer=Dual(ctx)
-        machine=ReturnRun(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
+        peer=(v.GearheadStartupPhone(ctx,16,30,'request','inactive','stock-bt-compat')
+              if auto_bt else Dual(ctx))
+        runner=AutoProbe if auto_bt else ReturnRun
+        machine=runner(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
             Event(),output,phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,
             virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
             cycles=1,camera=True,restore_map=True,min_free_bytes=9<<30,display_mode=2,
             assist_navi_start=True,assist_touch_calibration=True)
         machine.native_menu_touch=(399,401)
+        machine.auto_projection=auto_bt
+        if auto_bt:
+            machine.strict=out.startswith('virtual-autobt-wake-strict-')
+            if machine.strict:
+                machine.menu_requested=True  # suppress automatic harness NAVIMENU input
+                machine.menu_tick=None
         peer.clock=machine.clock_ticks
         install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
@@ -177,6 +282,15 @@ def run(out):
                                output.with_suffix('.audio.json'))
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
+            trace=Streams()
+            GuestWaveTap(machine,trace)
+            sink=machine.dma.playback_sink
+            def observe(dst,data):
+                sink(dst,data)
+                key=(hex(dst)+'-',MCBSP_RATE)
+                if len(trace.data.get(key,b''))<8<<20:
+                    trace.data.setdefault(key,bytearray()).extend(data)
+            machine.dma.playback_sink=observe
             machine.audio_output=audio
             machine.micom.media_changed=audio.set_stock_media
             audio.start()
@@ -186,16 +300,21 @@ def run(out):
             machine.stock_renderer.close()
             machine.flush_serial()
             print(json.dumps(dict(stage=machine.stage,steps=peer.steps,channels=peer.advertised_channels,
-                                  video=peer.acks,guide=peer.guide_acks,completed=machine.completed,
+                                  video=peer.acks,guide=getattr(peer,"guide_acks",0),completed=machine.completed,
                                   media=peer.playback_ack,restarted=peer.playback_restart_ack,
                                   tls=peer.tls.ready,map_returned=machine.map_returned,
                                   error=machine.camera_error,manual=machine.projection_tap_sent),default=str))
+        print(json.dumps(trace.report()))
         tones=v.captured_tones(wav,[400,450,1200,800])
         print(report['stop'],tones)
-        assert peer.post_done and min(tones.values())>0
+        if auto_bt:
+            assert peer.tls.ready and not machine.projection_tap_sent and not peer.playback_ack
+            assert 6 not in peer.advertised_channels
+        else:
+            assert peer.post_done and min(tones.values())>0
+            assert peer.guide_acks==12 and peer.playback_ack and peer.playback_restart_ack
         assert report['stop']!='guest_error' and machine.completed and machine.map_returned
-        assert peer.guide_acks==12 and peer.playback_ack and peer.playback_restart_ack
-        assert machine.completed[0]['camera_resumed']
+        assert machine.completed[0]['camera_resumed'] and machine.completed[0]['touch_cases_passed']
 
 
 if __name__=='__main__':

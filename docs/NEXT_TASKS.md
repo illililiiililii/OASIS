@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 32 · A004](research/gd13my-hardware-acceleration/oasis32/README.md) OEM install and ordinary stock restore passed on disposable WinCE. USB music and guidance enabled by selection. Vehicle HOLD. Earlier entries below describe their own builds.
+
 [OASIS 31](research/gd13my-hardware-acceleration/oasis31/README.md) Require a documented APP-independent entry before any unit action. Keep guidance and DSP gated pending driver and hardware ownership evidence.
 
 첫 실기 시험의 우선순위는 A001의 APP 비의존 순정 복구 진입, FAT 및 전원 중단 안전성, 정확한 대상 본체와 정상 매체 호환성이다. 동일 케이블 AA 재연결과 PC 30 FPS는 A001 설치 조건에서 제외한다. [A001 승인 전 조건과 시험 절차](testing/GD13MY_FIRST_VEHICLE_TRIAL.md)

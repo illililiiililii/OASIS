@@ -29,7 +29,7 @@ def verify_stock_startup(stock):
         raise ValueError('Expected the original GD13MY Korean .061 system manager')
 
 
-def patch_startup(stock, compiler):
+def patch_startup(stock, compiler, *, device=False):
     from elftools.elf.elffile import ELFFile
     import pefile
 
@@ -51,13 +51,15 @@ def patch_startup(stock, compiler):
         compiled = Path(directory) / 'startup.elf'
         source = ROOT / 'src' / 'ce' / 'gd13my_startup_prefs.S'
         addresses = [f'-Wl,--defsym,{name}={address:#x}' for name, address in STOCK.items()]
-        subprocess.run([compiler, '-march=armv4t', '-marm', '-nostdlib', '-static',
+        defines = ['-DI30_DEVICE_BUILD'] if device else []
+        subprocess.run([compiler, *defines, '-march=armv4t', '-marm', '-nostdlib', '-static',
                         f'-Wl,-Ttext,{base + rva:#x},--entry,startup_prefs', *addresses,
                         '-o', compiled, source], check=True, timeout=45)
         with compiled.open('rb') as stream:
             executable = ELFFile(stream)
             code = executable.get_section_by_name('.text').data()
-            clock_entry = executable.get_section_by_name('.symtab').get_symbol_by_name('clock_entry')[0]['st_value']
+            clock_entry = (base+rva if device else
+                           executable.get_section_by_name('.symtab').get_symbol_by_name('clock_entry')[0]['st_value'])
             if executable.header.e_entry != base + rva or not base + rva <= clock_entry < base + rva + len(code):
                 raise ValueError('The startup patch entry did not link at the expected address')
     new = bytearray(stock)
@@ -69,12 +71,35 @@ def patch_startup(stock, compiler):
     struct.pack_into('<8s6I2HI', new, section, b'.i30boot', len(code), rva, raw_size, storage,
                      0, 0, 0, 0, 0x60000020)
     struct.pack_into('<H', new, pe.FILE_HEADER.get_field_absolute_offset('NumberOfSections'), len(pe.sections) + 1)
-    struct.pack_into('<I', new, image.get_field_absolute_offset('AddressOfEntryPoint'), clock_entry - base)
+    if not device:
+        struct.pack_into('<I', new, image.get_field_absolute_offset('AddressOfEntryPoint'), clock_entry - base)
     struct.pack_into('<I', new, image.get_field_absolute_offset('SizeOfCode'), image.SizeOfCode + raw_size)
     struct.pack_into('<I', new, image.get_field_absolute_offset('SizeOfImage'),
                      align(rva + len(code), image.SectionAlignment))
     new.extend(bytes(storage - len(stock)) + code + bytes(raw_size - len(code)))
     return bytes(new)
+
+
+def a004_wake(stock, previous, compiler):
+    """PC experiment on the A004 application. Preserve the application entry and resources."""
+    import pefile
+    verify_stock_startup(stock)
+    if sha256(previous).hexdigest()!='c0c4d29636521b4a52acc9c9b2ea35f379017448d94efc15995e9d28fb826aa9':
+        raise ValueError('Unexpected A004 application')
+    base=pefile.PE(data=stock)
+    resources=next(s for s in base.sections if s.Name.rstrip(bytes(1))==b'.rsrc')
+    pos=resources.PointerToRawData
+    if (len(previous)!=len(stock) or stock[:0x928]!=previous[:0x928] or
+            stock[0x929:pos]!=previous[0x929:pos] or previous[0x928]!=0x70 or stock[0x928]!=0x95):
+        raise ValueError('Unexpected application differences')
+    data=bytearray(patch_startup(stock,compiler,device=True))
+    data[0x928]=previous[0x928]
+    data[pos:len(stock)]=previous[pos:]
+    image=pefile.PE(data=bytes(data))
+    if (image.OPTIONAL_HEADER.AddressOfEntryPoint!=base.OPTIONAL_HEADER.AddressOfEntryPoint or
+            any(item.encode('utf-16le') in data for item in ('-i30clock','i30-emu-utc.bin'))):
+        raise ValueError('Unexpected clock helper or entry change')
+    return bytes(data)
 
 
 def main():

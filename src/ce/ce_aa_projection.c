@@ -1404,6 +1404,10 @@ static int pump_shared_audio(Projection *video)
     const uint64_t now = video->shared_audio_time;
     if (video->busy_deadline && now >= video->busy_deadline)
         return lose_audio_focus(video);
+#ifdef OASIS_MIX_WINDOW_TRIAL
+    const int new_media = channels->pending[I30_MIX_MEDIA] &&
+                          !channels->audio.queue.used[I30_MIX_MEDIA];
+#endif
     for (unsigned stream = 0; stream < 2U; ++stream)
         if (channels->pending[stream] &&
             i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video) < 0)
@@ -1418,7 +1422,17 @@ static int pump_shared_audio(Projection *video)
         return 0;
     if (!full && !channels->tail_armed)
         return 1;
+#ifdef OASIS_MIX_WINDOW_TRIAL
+    /* A deadline left behind by an empty queue can already be expired
+     * when music arrives. During an active prompt, let the receiver read
+     * its next packet before sending music alone. Arm once per fresh block.
+     * Never delay a queued prompt, a busy retry or a preemption. */
+    if (!video->shared_audio_due ||
+        (new_media && !guide && !video->busy_deadline && now >= video->shared_audio_due &&
+         video->guidance_state == STREAMING))
+#else
     if (!video->shared_audio_due)
+#endif
         video->shared_audio_due = now + SHARED_AUDIO_PERIOD_MS;
     if (now < video->shared_audio_due)
         return 1;

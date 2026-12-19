@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 32 · A004](research/gd13my-hardware-acceleration/oasis32/README.md) OEM install and ordinary stock restore passed on disposable WinCE. USB music and guidance enabled by selection. Vehicle HOLD. Earlier entries below describe their own builds.
+
 [OASIS 31](research/gd13my-hardware-acceleration/oasis31/README.md) A003 USB module authenticated after physical replug on an ARM bench. No device installation approval or A004.
 
 Terra·Sol 통합 후보는 Sol `5811b88`까지의 선별 변경과 Terra의 보정 입력 장애 대조를 포함해 연구 timer DLL·ARM 벤치 입력을 갖춘 PC 전체 시험 646개 중 실패 0, skip 15다. 실폰 재접속, 독립 복구, 물리 DMA 및 실기 안전성은 미검증이며 43/100·실기 HOLD를 유지한다. [통합 범위](research/gd13my-hardware-acceleration/terra-sol-integration.md).
