@@ -1,6 +1,7 @@
 """A007 private DLL A/B. Authenticated synthetic peer and in-memory WinMM."""
 from hashlib import sha256
 from pathlib import Path
+import argparse
 import json
 import os
 import ssl
@@ -11,6 +12,9 @@ from oasis35_package import ROOT
 
 BEFORE = 'c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78'
 AFTER = 'c740742efe879d1622d3f38f94c47d41ec7c7ee31fb607d951528d1021be06e1'
+
+
+COMBINED = 'c9d9ec905cb97c65f2aedf0867f1c976c44cd0e0a5517e59e6c40cb074368bda'
 
 
 class Music(Continuous):
@@ -84,9 +88,13 @@ def run(dirname,pin,files,peer,frames,fragment):
 if __name__ == '__main__':
     ce.FORMAT = Path(os.environ['GD13MY_HOME_EXPORTS'])
     sequence = [f for f,_ in ce.stress_frames(30,12,motion=True)]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--combined', action='store_true', help='Latest peer expiry + music-only build')
+    args = parser.parse_args()
+    builds = [('pcm43-worker', COMBINED, False), ('pcm43-worker', COMBINED, True)] if args.combined else [
+        ('burst39-worker', BEFORE, False), ('pcm41-worker', AFTER, False), ('pcm41-worker', AFTER, True)]
     results = []
-    for name,pin,fragment in [('burst39-worker',BEFORE,False), ('pcm41-worker',AFTER,False),
-                              ('pcm41-worker',AFTER,True)]:
+    for name,pin,fragment in builds:
         with test_identity(Path('C:/Program Files/Git/usr/bin/openssl.exe')) as (cert,key,peer):
             pem = cert.read_bytes()
             fingerprint = sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
@@ -94,4 +102,5 @@ if __name__ == '__main__':
                      'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':fingerprint+b'\r\n'}
             results.append(run(name,pin,files,peer,sequence,fragment))
     assert len({r[1] for r in results}) == 1
-    assert sum(results[1][0].values()) < sum(results[0][0].values())
+    expected = [60, 255] if args.combined else [255, 60, 255]
+    assert [sum(r[0].values()) for r in results] == expected
