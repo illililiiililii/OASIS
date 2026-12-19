@@ -178,11 +178,16 @@ class Mixed(Bench):
         return super().dispatch_secure(channel,flags,message)
 
 
-def session(tones=False, av=False, a005=False, a006=False, user_exit=False, rear=False):
+def session(tones=False, av=False, a005=False, a006=False, user_exit=False, rear=False, utc=False):
     if not __debug__: raise ValueError('assertions required')
     from oasis32_av import NEW, DRIVER
     dll = DEST.parent/('mix5-worker' if av else 'mix-worker')/'i30usb.dll'
     expected_driver=NEW[DRIVER] if av else AFTER
+    if utc:
+        if av or a005 or a006 or rear:
+            raise ValueError('Choose one pinned DLL')
+        from oasis35_package import DLL, PIN
+        dll, expected_driver = DLL, PIN
     if a006 or rear:
         if av or a005 or (a006 and rear):
             raise ValueError('Conflicting DLLs')
@@ -206,9 +211,9 @@ def session(tones=False, av=False, a005=False, a006=False, user_exit=False, rear
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
         if user_exit:
-            assert a006 or rear
+            assert a006 or rear or utc
             g.user_exit=True
-        g.slot_count=4 if av or a005 or a006 or rear else 3
+        g.slot_count=4 if av or a005 or a006 or rear or utc else 3
         if tones:
             from test_terra_duck_wire import tone, pcm_bytes, interleave, interpolation, toward_zero
             mono=tone(48000,960,650,1200)
@@ -244,6 +249,7 @@ if __name__=='__main__':
     parser.add_argument('--a005', action='store_true')
     parser.add_argument('--a006', action='store_true')
     parser.add_argument('--rear', action='store_true')
+    parser.add_argument('--utc', action='store_true')
     parser.add_argument('--user-exit', action='store_true')
     args = parser.parse_args()
-    session(av=args.av, a005=args.a005, a006=args.a006,user_exit=args.user_exit,rear=args.rear)
+    session(av=args.av, a005=args.a005, a006=args.a006,user_exit=args.user_exit,rear=args.rear,utc=args.utc)

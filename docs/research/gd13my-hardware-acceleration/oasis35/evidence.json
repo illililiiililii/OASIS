@@ -1,0 +1,87 @@
+{
+  "qualification": "RAM overlay only on A006 rear OEM journals, simulated phone, lab UTC and credentials",
+  "linked": {
+    "dll": "33ca8c560d06e6e31ec2c8891392f0d8e1a52497f4f80bdd992ff82dcc72445c",
+    "channels": [
+      3,
+      1,
+      2,
+      4,
+      6
+    ],
+    "frames": 12,
+    "local_reply": true,
+    "focus": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "touches": 6,
+    "credits": [
+      4,
+      6,
+      4
+    ],
+    "peak": 3329798,
+    "output": "d8e1e0b8b0023d3243577a9427aae52d34592ef3b1d27e5879888f195c815d9a",
+    "physical": false
+  },
+  "arm_enrolled_test": [
+    "authenticated, touch, mix and goodbye 0 2",
+    "enrollment mismatch 0 1",
+    "enrollment mismatch 0 1",
+    "trust anchor mismatch 0 1",
+    "UTC changed or expired -1 2",
+    "UTC changed or expired 3600 2",
+    "UTC changed or expired 86401 2"
+  ],
+  "speaker": "RuntimeError: Render endpoint muted. Playback skipped.",
+  "log_sha256": "06e0badc32d887dd458fa65a33dbedf682f6756fb472be5e71c77c9db04a9955",
+  "run": {
+    "tls": true,
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "goodbye": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null
+  },
+  "timing": {
+    "frames_sent": 22,
+    "frames_acked": 22,
+    "touch_cases_passed": true,
+    "camera_preempt_ms": 75.775,
+    "camera_return_projection_ms": 1865.906,
+    "stream_wall_seconds": 67.461,
+    "stream_guest_seconds": 40.162872314453125,
+    "camera_resumed": true,
+    "display_released": true
+  },
+  "mixed_windows": {
+    "0x48074008-44100": 4,
+    "wave44100": 55,
+    "host48000": 4
+  }
+}

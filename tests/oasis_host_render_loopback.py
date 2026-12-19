@@ -98,6 +98,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zig', required=True, type=Path)
     mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--utc', action='store_true')
     mode.add_argument('--a006', action='store_true')
     mode.add_argument('--a005', action='store_true')
     mode.add_argument('--av', action='store_true')
@@ -105,9 +106,9 @@ def main():
     mode.add_argument('--ce-wire', action='store_true')
     args = parser.parse_args()
     block = None
-    if args.a004 or args.av or args.a005 or args.a006:
+    if args.a004 or args.av or args.a005 or args.a006 or args.utc:
         from oasis32_linked import session
-        block = session(tones=True, av=args.av, a005=args.a005, a006=args.a006)
+        block = session(tones=True, av=args.av, a005=args.a005, a006=args.a006, utc=args.utc)
     elif args.ce_wire:
         from test_terra_duck_wire import run_vector
         block = run_vector(650, 650, 1300, 1200, 900)
