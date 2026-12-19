@@ -227,6 +227,26 @@ class AutoProbe(v.NativeIntegrationRun):
             self.closing.set()
 
 
+class ClockTrial(v.NativeIntegrationRun):
+    """Observe the unmodified guest clock. Never install a clock provider."""
+    reason=None
+    def publish_frame(self):
+        recent=self.uart.output[-16384:]
+        for msg in (b'guest UTC unavailable or invalid', b'trust CA outside device UTC validity',
+                    b'head unit certificate expired at guest UTC',
+                    b'head unit certificate not yet valid at guest UTC',
+                    b'device UTC changed or expired during handshake'):
+            if b'i30 CE TLS '+msg in recent:
+                self.reason=msg.decode()
+                self.closing.set()
+                return
+        if b'i30 CE authenticated service discovery completed.' in recent:
+            self.reason='authenticated'
+            self.closing.set()
+            return
+        super().publish_frame()
+
+
 class ReturnRun(v.NativeIntegrationRun):
     def touches_valid(self, touches, first):
         split=self.phone_port.post
@@ -296,7 +316,9 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False,a006=False,rear=False,utc=False):
+def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False,a006=False,rear=False,utc=False,ce_clock=False):
+    if ce_clock and (not utc or active_rear or goodbye or auto_bt or paced or blocks!=1 or guide_first):
+        raise ValueError('use the dedicated A007 clock trial alone')
     if sum((av,a005,a006,rear,utc))>1 or ((av or a005 or a006 or rear or utc) and (wake or ram_wake or ram_mix or four or waypoints)):
         raise ValueError('Installed AV runs cannot substitute executables')
     if waypoints and not four:
@@ -384,7 +406,7 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
             peer.paced=paced
             peer.active_rear=active_rear
             peer.guide_first=guide_first
-        runner=AutoProbe if auto_bt else ReturnRun
+        runner=ClockTrial if ce_clock else AutoProbe if auto_bt else ReturnRun
         machine=runner(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
             Event(),output,phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,
             virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
@@ -399,7 +421,8 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
                 machine.menu_requested=True  # suppress automatic harness NAVIMENU input
                 machine.menu_tick=None
         peer.clock=machine.clock_ticks
-        install_test_filetime(machine)
+        if not ce_clock:
+            install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
         wav=output.with_suffix('.wav')
         audio=GuestAudioOutput(PcmCapture(wav),GuestAudioSettings(volume=.25,source='dma',capture_only=True),
@@ -429,6 +452,15 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
                                   media=peer.playback_ack,restarted=peer.playback_restart_ack,
                                   tls=peer.tls.ready,map_returned=machine.map_returned,
                                   error=machine.camera_error,manual=machine.projection_tap_sent),default=str))
+        if ce_clock:
+            if not machine.reason or report['stop']=='guest_error':
+                raise ValueError('no conclusive clock decision')
+            lines=[line.decode('ascii','replace') for line in bytes(machine.uart.output).splitlines()
+                   if b'i30 CE TLS clock UTC ' in line]
+            if machine.reason!='authenticated':
+                assert not peer.acks and not peer.playback_ack and not peer.discovery
+            print(json.dumps(dict(native_guest_clock=True,reason=machine.reason,utc=lines[-4:])))
+            return
         # Stock BT selection may leave the DMA capture unopened.
         tones=None
         if not auto_bt or wav.exists():
@@ -455,6 +487,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out')
     parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
-    for option in ('guide-first','utc','rear','a006','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+    for option in ('guide-first','ce-clock','utc','rear','a006','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
         parser.add_argument('--'+option,action='store_true')
     run(**vars(parser.parse_args()))
