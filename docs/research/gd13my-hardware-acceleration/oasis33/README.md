@@ -1,0 +1,49 @@
+# OASIS A005 · AV111A5DG · PC only
+
+Vehicle installation remains on hold. The target is 96560-A5010GU with stock .061. The package is under Workspace/astra33/A005-PC-ONLY-HOLD. [Package hashes](candidate.json), [audit](audit.json), [installed files and layout summary](install-cold.json), [ordinary restore](restore-cold.json).
+
+## Device build and integrity
+
+The base is A004-AV. Only i30usb.dll changed. Use the [A004-AV build](../oasis32/README.md) with --playback-four and --join-20. The device DLL SHA-256 is 453a45d9f53b56223a7f607bca035927fb5b0f218e107c01c69ee953e808d6c6. Keep the existing i30nav.dll. The 44-file tree retains OEM .061, the APP-only selection and stock integrity checks. Real and synthetic phone identities, test clock, emulator code and output capture remain outside the USB tree. Consequently an installed package alone does not provision a working AA receiver identity.
+
+Use the phase2 interpreter with PYTHONPATH tools, src and tests. Only create a package and cycle in new disposable workspace directories. tools/oasis33_package.py and tools/oasis30_cycle.py A005 refuse existing destinations. tools/oasis32_audit.py --a005 verifies the existing evidence. tools/oasis32_view.py --a005 --check checks the stock source, pinned final sectors and executable hashes. Private options and identity are session-local overlays. No installer replay or DLL substitution supplied the installation result.
+
+The genuine guest installer ran from the official baseline, then booted without the update volume. The ordinary official rollback ran against this installation and also booted without USB. FAT copies and raw ownership checks passed on DiskA. All 123 installed and 119 restored file hashes matched. The restored /application directory occupies one more cluster than initially. The preserved RBMedia_lit.gcf stayed contiguous. NFDNaviGUI_lit.gcf has 21 discontinuities. This layout depends on the initial volume. Do not extrapolate available contiguous space to another unit.
+
+Preparation wrote four virtual sectors in partition 0 and 10,536 in partition 2. Application wrote 175,675 in partition 0. Cold boot wrote 895 in partition 2. No observed write outside modeled partitions or within the audited reserved ranges. No evidence of an attempted boot or MICOM update. The emulator cannot prove physical write persistence or unobserved controller behavior. APP loss, FAT divergence on power interruption and subsequent UI or rear display loss remain material risks. The candidate relies on an intact retained resource and adds AA libraries, audio ownership and surface transitions.
+
+The virtual panel showed the stock map and the integrated home after a tap at (142,38). Home initially showed an unknown AV source. Radio showed FM1. The FM screen was still visible at the sample after a short CLOCK request. DMB showed its no-channel screen with the tuner disconnected. These checks cover UI transitions only. See [panel sample hashes](panel.json).
+
+## Android Auto
+
+[Manual USB](phone5.json) and [automatic Bluetooth preference](phone6.json) use the same OEM-installed executable hashes in separate guest starts. The emulator used calibration, navigation startup assistance, software GL, lab credentials and a test certificate clock. Timestamps and counts are samples. The UART excerpts were collected after the run and are separate from the operator event timeline. No personal screens, keys or phone content are included.
+
+* Manual menu launch reached mutual TLS and TMAP. A dashboard map gesture opened TMAP. The app grid took over after tapping the dashboard control. Virtual reverse displayed changing camera numbers 31 and 37. After release the grid returned and selecting TMAP opened the map. Exit returned to the stock menu, but UART also reported cancelled read and failed protected receive. A clean phone GOODBYE exchange is unproven.
+* With Bluetooth selected and auto enabled in the RAM preferences, there was no menu input. The phone dashboard appeared, then TMAP. Dragging across the visible map from x480 to x675 shifted the roads. Reverse showed camera 20 and release returned to TMAP. While the session was live the authorized Samsung ADB connection reset accessory mode to MTP. UART recorded submission failures, display release, a second TLS authentication and a second frame presentation. TMAP returned without a second menu action. This requires external intervention and does not test physical disconnection or error 121 recovery. Real Bluetooth audio routing remains unknown.
+* Screen changes took tens of host seconds. Two guests ran during the manual functional test. No vehicle FPS inference is justified. The A004-AV auto control had returned to the map following reverse and cancelled a USB write. Reaching the AA screen again in these A005 runs does not establish a universal camera fix.
+
+## Audio
+
+A single 20 ms music packet can wait up to 60 guest ms for an active guidance stream. A miss disables further pairing waits until guide data or a stream reset. STOP, preemption and busy retries do not prolong it. Credits still follow queue consumption. Ducked music retains one quarter amplitude. ARM wire cases include 45 ms skew, a silent stream followed by normal cadence, retry, stop and loss of display. The linked device DLL mixed test samples bit-for-bit, presented 12 frames, emitted six touch reports and released allocations under the ARM harness.
+
+Run tools/oasis32_guest.py virtual-NEW --a005 --active-rear --goodbye with independent output names. Add --guide-first or --blocks 2 or --blocks 4 for the other cases. [Results](mix.json) use synthetic dual-tone H.264 sessions with the installed DLL. Counts are overlapping 10 ms analysis windows, never duration or speaker evidence.
+
+| Input | WODM | Virtual McBSP DMA | Host PCM capture |
+| --- | ---: | ---: | ---: |
+| Music first 20 ms, initial | 55 | 4 | 0 |
+| Guidance first 20 ms | 25 | 4 | 4 |
+| 40 ms | 27 | 21 | 18 |
+| 80 ms | 44 | 36 | 37 |
+| Music first 20 ms with host wake, two runs | 57 / 55 | 4 / 4 | 4 / 4 |
+
+An instrumented control already saw four host matches before wake optimization, so timing sensitivity remains. In that probe virtual DMA submitted block seven at tick 18590647 and aborted at 18590651. No proof this exact schedule caused the original loss. The PC bridge now wakes on arrival while respecting reset. Both final runs discarded zero pending bytes at reset. [Host ABBA timings](wake.json) measure push to a memory sink with 80 blocks per run, using the same process and inputs with the source from 0668808 and the modified module. tests/oasis33_wake.py reproduces one leg in the selected environment. Neither the 0.39 ms median nor credit counts establish sustained music. The final session 36 music credit intervals (ticks / 32768) had medians 240.9 and 233.9 ms for 20 ms input, minima 131.3 and 130.7 ms. The virtual sender waits on credits and also gates paired traffic on guidance, so continuous playback is unproven even with no host queue loss. Twelve guide packets still yield only four DMA mix windows. Separate command transport and sender gating from .061 driver refill before changing playback depth. Do not hide aborts or bypass the reset.
+
+tests/oasis_host_render_loopback.py --a005 stopped before playback because the endpoint was muted. The two real phone sessions confirm routes and screens only. Notification sound, music continuity, HFP, speaker output and vehicle warning priority are open.
+
+## DSP and vehicle gates
+
+tests/oasis_device24.py verified selected X/D/S with four reference frames each on this DLL, no VID1 or leaked heap. Device h264bsd is retained. No FFmpeg or emulated C64x+ backend is shipped. The experimental [pool](../../../../src/ce/ce_dsp_pool.h) and tests/oasis_pool33_arm.py are outside the package. They bind epochs, actual PFN spans, maintenance callbacks, ordered release and quarantine. A retired writer can supply a private 768,000-byte packed packet instead of exporting a DMA address to DSS. The ARM test rejects a short or aliased buffer and cancels on row 23. An interrupted snapshot never yields a display packet. Direct scanout still needs separate retirement. Test callbacks are fixtures, not hardware evidence.
+
+1. Before any vehicle write confirm the exact software and an authorized, documented non-writing Explorer/service entry on a matching spare without an update medium. Stop on any erase, partition, format, repair or install prompt. No guessed keys. The [prior manual recovery](../recovery29.md) only proves guest access. A hung loader may never reach Explorer. Require a read-only enumeration of USB and DiskA and a verified stock restore method preserving geometry. An unknown state goes to qualified service, never the shrinking emergency path.
+2. On an authorized instrumented bench independently establish a common DMB/AA lease, allocator and unmap results, cache maintenance, a final per-generation writer fence and DSS last fetch or a detached private surface. [Unresolved .061 contracts](../dsp28.md) preclude enabling VID1. Stop on timeout, stale frame, overlapping ownership or ambiguous mapping. Keep uncertain pages quarantined and use software on a fresh verified session. No physical fault injection.
+3. Only after separate approval and verified replacement media, stable power and a recovery plan, test a stationary spare. Confirm stock camera first. Compare manual and optional automatic AA, physical phone reconnect, media plus prompts and notification, volume/mute, HFP and warnings at low level with an observer. Confirm new rear frames before audio recovery and a fresh interactive map after release. Stop testing on missing camera, lost warning, hang or abnormal sound. If the standard UI remains healthy use the verified ordinary stock package under service supervision. If inaccessible do not improvise writes. No installation authorization has been given.

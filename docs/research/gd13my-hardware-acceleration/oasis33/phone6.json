@@ -1,0 +1,46 @@
+{
+  "raw_log_sha256": "5ff7f3edb550ef858de174f7a65265f15f3b96fff7719e74ebdcad8088798dab",
+  "first_sample": {
+    "t": 104,
+    "tick": 17403578,
+    "menu": false,
+    "tls": true,
+    "first": true,
+    "release": false,
+    "lcd": "45d9a7f44e100244"
+  },
+  "final": {
+    "t": 394,
+    "tick": 23141738,
+    "menu": false,
+    "tls": true,
+    "first": true,
+    "release": true,
+    "lcd": "9470f4b6c3aba3d6"
+  },
+  "unique_lcd_samples": 37,
+  "uart_and_issued": [
+    "issued tap 232 160 18532315",
+    "issued drag 19440041",
+    "issued rear 20363605",
+    "issued clear 20689630",
+    "issued end 23271404",
+    "i30 CE TLS 1.2 authenticated; cipher suite (decimal): 49199",
+    "i30 CE audio route: stock Bluetooth.",
+    "i30 CE projection resumed on its authorized surface.",
+    "i30 CE H.264 video stream started.",
+    "i30 CE projection frame presented.",
+    "i30 CE projection yielded to the stock display.",
+    "i30 CE projection resumed on its authorized surface.",
+    "i30 CE H.264 video stream started.",
+    "i30 CE USB transfer submission failed.",
+    "i30 CE projection rejected AAP channel 03 flags 0 id 0000.",
+    "i30 CE projection released the display.",
+    "i30 CE USB transfer submission failed.",
+    "i30 CE TLS 1.2 authenticated; cipher suite (decimal): 49199",
+    "i30 CE audio route: stock Bluetooth.",
+    "i30 CE projection resumed on its authorized surface.",
+    "i30 CE H.264 video stream started.",
+    "i30 CE projection frame presented."
+  ]
+}

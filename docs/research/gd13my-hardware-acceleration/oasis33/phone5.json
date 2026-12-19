@@ -1,0 +1,47 @@
+{
+  "raw_log_sha256": "15bb6229e8e42c8971847e2e844d5ef6265b7628eafc53a8a28e4788954c2be5",
+  "first_sample": {
+    "t": 148,
+    "tick": 18789514,
+    "menu": true,
+    "tls": true,
+    "first": true,
+    "release": false,
+    "lcd": "45d9a7f44e100244"
+  },
+  "final": {
+    "t": 787,
+    "tick": 28404258,
+    "menu": true,
+    "tls": true,
+    "first": true,
+    "release": true,
+    "lcd": "95ecbe6815397b47"
+  },
+  "unique_lcd_samples": 75,
+  "uart_and_issued": [
+    "issued tap 46 440 19778114",
+    "issued drag 20610066",
+    "issued tap 44 441 21311886",
+    "issued tap 44 440 22102497",
+    "issued rear 22761627",
+    "issued clear 23058793",
+    "issued tap 305 215 23940354",
+    "issued tap 523 163 24656332",
+    "issued tap 44 440 25660570",
+    "issued tap 44 440 26353327",
+    "issued tap 110 65 27103738",
+    "issued end 28500969",
+    "i30 CE TLS 1.2 authenticated; cipher suite (decimal): 49199",
+    "i30 CE audio route: Android Auto USB.",
+    "i30 CE projection resumed on its authorized surface.",
+    "i30 CE H.264 video stream started.",
+    "i30 CE projection frame presented.",
+    "i30 CE projection yielded to the stock display.",
+    "i30 CE projection resumed on its authorized surface.",
+    "i30 CE H.264 video stream started.",
+    "i30 CE USB read cancelled.",
+    "i30 CE projection could not receive a protected AAP message.",
+    "i30 CE projection released the display."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "events": [
+    {
+      "ticks": 12000205,
+      "host": 511569.9420208,
+      "event": "agree"
+    },
+    {
+      "ticks": 12040054,
+      "host": 511570.1616,
+      "event": "up"
+    },
+    {
+      "ticks": 20300145,
+      "host": 511622.0069266,
+      "event": "map"
+    },
+    {
+      "ticks": 21100014,
+      "host": 511627.8438209,
+      "event": "tap"
+    },
+    {
+      "ticks": 21140125,
+      "host": 511628.1656691,
+      "event": "up"
+    },
+    {
+      "ticks": 26000172,
+      "host": 511661.6952517,
+      "event": "home"
+    },
+    {
+      "ticks": 27000074,
+      "host": 511668.2665088,
+      "event": "radio"
+    },
+    {
+      "ticks": 27040186,
+      "host": 511668.5350104,
+      "event": "release"
+    },
+    {
+      "ticks": 32200178,
+      "host": 511702.9126857,
+      "event": "fm"
+    },
+    {
+      "ticks": 32800019,
+      "host": 511706.8325148,
+      "event": "clock"
+    },
+    {
+      "ticks": 39700258,
+      "host": 511753.3062618,
+      "event": "post"
+    },
+    {
+      "ticks": 41200114,
+      "host": 511763.5795356,
+      "event": "dmb"
+    },
+    {
+      "ticks": 41240226,
+      "host": 511763.8554169,
+      "event": "dmbup"
+    },
+    {
+      "ticks": 49200217,
+      "host": 511820.111745,
+      "event": "tv"
+    }
+  ],
+  "lcd": {
+    "stock.fm.png": "744b068d64bbb3fe21d2333750f904de7bea3e2201b159d20103f9b342c37768",
+    "stock.home.png": "babc073e38b7d5091c002ae6b1c39f9c53703868c12f104c242408d3b377c1b8",
+    "stock.map.png": "bf08205ca2220c3c1b6d8b8ef48a87d5897e7c58c244efc8ebefa9db372fe4f1",
+    "stock.post.png": "9763f32ee3d8f8206b23b17eb8afcbf715d125972936a4895f3210a9e1b1c5bb",
+    "stock.tv.png": "ec519b8fa0b2400a7e5ea1014a5c2f4871e94cc51a8f1b9a85fc90bfe8bb6cf6"
+  }
+}
