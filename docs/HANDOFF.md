@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-[OASIS A007](research/gd13my-hardware-acceleration/oasis35/README.md) PC-ONLY-HOLD. UTC guard in astra35/A007-UTC-PC-ONLY-HOLD, no production identity. Virtual AA ran on an A006 RAM overlay only. Keep A006 as OEM baseline. Device VID pool remains isolated pending real writer, scan, allocator and exclusion providers. Require authorized enrollment, actual RTC, physical audio and recovery evidence before vehicle use.
+[OASIS A007 OEM](research/gd13my-hardware-acceleration/oasis36/README.md) PC-ONLY-HOLD. 01cd24a A007-UTC-PC-ONLY-HOLD remains pinned. Fresh stock OEM install, cold without USB, 123 APP files, real phone on its cold journal and official OEM restore to 119 verified. Read the [identity instructions](research/gd13my-hardware-acceleration/oasis35/README.md) before interpreting TLS results. Bench clock and ephemeral credentials were used. Native guest RTC failed closed. DSP stays blocked pending physical writer, scan, allocator and exclusion evidence. No A008, vehicle writes or release approval.
 
 [OASIS A006](research/gd13my-hardware-acceleration/oasis34/README.md) PC-ONLY-HOLD. Use only astra34/A006-REAR-PC-ONLY-HOLD with --rear journals. OEM install, cold boot, normal restore, Samsung manual USB and automatic Bluetooth preference returned from rear and exchanged GOODBYE. Retain the first virtual duplicate-input failure. Keep device DSP blocked. Verify credentials and UTC, rear priority, warning audibility, stock resource layout, physical replacement media and a service recovery path before any vehicle trial. No vehicle writes.
 

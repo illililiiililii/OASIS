@@ -1216,11 +1216,15 @@ static void release_audio(Projection *video)
 {
 #ifdef I30_SHARED_AUDIO
     if (video->usb_audio) {
-        /* Each channel grants a single outstanding packet. A pending
-         * private copy already consumed that grant. */
+        /* A phone can already have serialized several music packets
+         * when we revoke focus. The old media session can no longer play. */
         I30TrialChannels *c = video->shared_audio;
         if (c && video->audio_focused) {
-            if (video->audio_state == STREAMING && !c->pending[I30_MIX_MEDIA])
+            if (video->audio_state == STREAMING
+#ifndef OASIS_MEDIA_BURST
+                && !c->pending[I30_MIX_MEDIA]
+#endif
+            )
                 video->revoked_inflight |= 1U;
             if (video->guidance_state == STREAMING && !c->pending[I30_MIX_GUIDANCE])
                 video->revoked_inflight |= 2U;
@@ -1364,14 +1368,19 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
     return 1;
 }
 
-/* Consume at most the orphaned grant after focus loss. No copy, playback,
- * ACK or session restart. A malformed message must not consume the grant. */
+/* Discard only correctly framed data from a revoked stream. No PCM copy,
+ * playback, ACK or restart. STOP/CLOSE and the next START clear the bit. */
 static int late_audio(Projection *video, unsigned mask, unsigned size)
 {
     if (size <= 10U || size - 10U > I30_TRIAL_PACKET_MAX ||
         (size - 10U) % (mask == 1U ? 4U : 2U) || !yield_preempted_audio(video))
         return -1;
     if (!(video->revoked_inflight & mask)) return 0;
+#ifdef OASIS_MEDIA_BURST
+    /* No sequence ID on DATA. Keep the old music stream retired through
+     * the entire in-flight burst, even if the display has returned. */
+    if (mask == 1U) return video->audio_state == CONFIGURED ? 1 : -1;
+#endif
     video->revoked_inflight &= ~mask;
     return 1;
 }
@@ -1422,6 +1431,12 @@ static int pump_shared_audio(Projection *video)
     const uint64_t now = video->shared_audio_time;
     if (video->busy_deadline && now >= video->busy_deadline)
         return lose_audio_focus(video);
+#ifdef OASIS_MEDIA_BURST
+    unsigned budget = 4U;
+next_block:
+    if (!yield_preempted_audio(video)) return 0;
+    if (!video->audio_focused || !video->audio_output) return 1;
+#endif
 #ifdef OASIS_JOIN_20
     /* Bridge inter-channel skew only on the first block of a fresh packet.
      * A multi-block packet after an idle gap can also see a past-due clock.
@@ -1441,10 +1456,19 @@ static int pump_shared_audio(Projection *video)
     const int new_media = channels->pending[I30_MIX_MEDIA] &&
                           !channels->audio.queue.used[I30_MIX_MEDIA];
 #endif
-    for (unsigned stream = 0; stream < 2U; ++stream)
-        if (channels->pending[stream] &&
+    for (unsigned stream = 0; stream < 2U; ++stream) {
+        if (!channels->pending[stream]) continue;
+        int queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
+        if (queued < 0) return 0;
+#ifdef OASIS_MEDIA_BURST
+        /* 8192-byte music payloads straddle 3840-byte output blocks. Allow
+         * one successor to finish a partial block, never ACK it early. */
+        if (queued && stream == I30_MIX_MEDIA && channels->pending[stream] &&
+            channels->audio.queue.used[stream] < I30_MIX_BLOCK_BYTES &&
             i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video) < 0)
             return 0;
+#endif
+    }
 
     const size_t guide = channels->audio.queue.used[I30_MIX_GUIDANCE];
     const int full = channels->audio.queue.used[I30_MIX_MEDIA] == I30_MIX_BLOCK_BYTES ||
@@ -1493,6 +1517,17 @@ static int pump_shared_audio(Projection *video)
         video->busy_deadline = 0;
     else if (!video->busy_deadline)
         video->busy_deadline = now + 250U;
+#ifdef OASIS_MEDIA_BURST
+    /* A delayed receive can exceed several periods. Retain the cadence
+     * only while music is backlogged. Limit work to one WaveOut ring and
+     * never wait for a slot, bypass a prompt, or reuse an accepted block. */
+    if (rendered && --budget && channels->pending[I30_MIX_MEDIA] &&
+        !guide && video->guidance_state != STREAMING &&
+        now - video->shared_audio_due >= SHARED_AUDIO_PERIOD_MS) {
+        video->shared_audio_due += SHARED_AUDIO_PERIOD_MS;
+        goto next_block;
+    }
+#endif
     /* Retry a busy driver without consuming queued data or spinning at one tick. */
     video->shared_audio_due = now + (rendered ? SHARED_AUDIO_PERIOD_MS : 1U);
     return 1;

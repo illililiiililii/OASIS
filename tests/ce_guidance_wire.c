@@ -153,6 +153,36 @@ static int split_guidance_tail_and_stop(const I30SecureChannel *wire)
     return 1;
 }
 
+#ifdef OASIS_MEDIA_BURST
+static uint8_t burst[8202];
+static int pump_delayed(void)
+{
+    I30SecureChannel wire = {.send = send_wire, .receive = receive_wire};
+    Projection v = {.wire = &wire, .window = (CE_HANDLE)1, .audio_output = &device,
+                    .audio_focused = 1, .usb_audio = 1, .playback = 1, .audio_state = STREAMING,
+                    .audio_session = 10, .guidance_state = CONFIGURED};
+    now = UINT32_MAX - 40U;
+    if (!start_shared_audio(&v, 0, 10)) return 1;
+    for (unsigned i = 0; i < 4; ++i)
+        if (!audio_message(&v, 0, DATA, burst, sizeof(burst))) return 2;
+    if (!pump_shared_audio(&v) || writes || media_acks) return 3;
+    now += 200U;
+    if (!pump_shared_audio(&v) || writes != 4 || media_acks != 1) return 4;
+    if (!pump_shared_audio(&v) || writes != 4) return 5;
+    busy_writes = 1;
+    now += 100U;
+    if (!pump_shared_audio(&v) || writes != 4 || !v.busy_deadline) return 6;
+    ++now;
+    if (!pump_shared_audio(&v) || writes != 5 || v.busy_deadline) return 7;
+    v.window = (CE_HANDLE)2;
+    now += 240U;
+    if (!pump_shared_audio(&v) || writes != 5 || v.audio_focused || v.audio_output ||
+        v.shared_audio->pending[0] || v.shared_audio->audio.queue.used[0]) return 8;
+    LocalFree(v.shared_audio);
+    return 0;
+}
+#endif
+
 int exercise(void)
 {
     static const unsigned expected[] = {21000, 20000, 16000, 16000};
@@ -192,6 +222,13 @@ int exercise(void)
         v.guidance_state != CONFIGURED || v.shared_audio->pending[0] || v.shared_audio->pending[1] ||
         v.shared_audio->audio.queue.used[0] || v.shared_audio->audio.queue.used[1] ||
         media_acks != 3 || guide_acks != 3 || writes != 4 || releases != before + 1) return 4;
+#ifdef OASIS_MEDIA_BURST
+    static const uint8_t stop_music[] = {0x80, 2};
+    if (v.revoked_inflight != 1U || audio_message(&v,0,DATA,media_frame,11) ||
+        !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        !audio_message(&v,0,STOP,stop_music,2)) return 9;
+#endif
     if (v.revoked_inflight || audio_message(&v,0,DATA,media_frame,sizeof(media_frame))) return 6;
     v.window = (CE_HANDLE)1;
     v.audio_focused = 1;
@@ -200,12 +237,23 @@ int exercise(void)
     v.audio_state = v.guidance_state = STREAMING;
     v.window = (CE_HANDLE)2;
     if (!audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+#ifdef OASIS_MEDIA_BURST
+        !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        !audio_message(&v,0,STOP,stop_music,2) ||
+#else
         audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+#endif
         guidance_message(&v,0,DATA,guide_frame,11) ||
         !guidance_message(&v,0,DATA,guide_frame,sizeof(guide_frame)) ||
         guidance_message(&v,0,DATA,guide_frame,sizeof(guide_frame)) ||
         v.revoked_inflight || v.audio_output || v.audio_focused || releases!=before+2 ||
         media_acks!=3 || guide_acks!=3 || writes!=4) return 8;
     LocalFree(v.shared_audio);
-    return split_guidance_tail_and_stop(&wire) ? 0 : 5;
+    if (!split_guidance_tail_and_stop(&wire)) return 5;
+#ifdef OASIS_MEDIA_BURST
+    writes = media_acks = busy_writes = 0;
+    return pump_delayed();
+#else
+    return 0;
+#endif
 }

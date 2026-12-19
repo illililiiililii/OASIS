@@ -11,11 +11,20 @@ typedef struct {
     unsigned pending[2], ack_failed;
     uint64_t tail_deadline;
     unsigned tail_armed;
+#ifdef OASIS_MEDIA_BURST
+    /* Head zero uses packet[MEDIA]. Keep guidance independent. */
+    uint8_t extra_media[3][I30_TRIAL_PACKET_MAX];
+    size_t media_lengths[4];
+    unsigned media_head;
+#endif
 } I30TrialChannels;
 
 static void i30_trial_channels_init(I30TrialChannels *c)
 {
     i30_trial_init(&c->audio);
+#ifdef OASIS_MEDIA_BURST
+    c->media_head = 0;
+#endif
     c->length[0] = c->length[1] = c->offset[0] = c->offset[1] = 0;
     c->pending[0] = c->pending[1] = c->ack_failed = 0;
     c->tail_deadline = 0;
@@ -36,25 +45,48 @@ static int i30_trial_channels_stop(I30TrialChannels *c, unsigned mask)
     if (i30_trial_stop(&c->audio, mask)) return -1;
     for (unsigned i = 0; i < 2U; ++i)
         if (mask & (1U << i)) c->pending[i] = c->length[i] = c->offset[i] = 0;
+#ifdef OASIS_MEDIA_BURST
+    if (mask & 1U) c->media_head = 0;
+#endif
     if (mask & 2U) { c->tail_armed = 0; c->tail_deadline = 0; }
     return 0;
 }
 
 /* Take a private copy before returning. No ACK here: pump acknowledges only
- * after every input byte is queued. The caller must not submit another packet
- * on this stream while its one credit is pending. Invalid input changes no
- * state. A session ID is a local state check, not a wire-level generation. */
+ * after every input byte of the head packet is queued. Some phones send a
+ * burst even with one advertised credit. Never replace a pending payload.
+ * A session ID is a local state check, not a wire-level generation. */
 static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
                                       uint32_t session, const uint8_t *pcm, size_t bytes)
 {
-    if (!c || c->ack_failed || c->audio.output_in_progress || stream > 1U || c->pending[stream] ||
+    if (!c || c->ack_failed || c->audio.output_in_progress || stream > 1U ||
         !c->audio.streaming[stream] || c->audio.session[stream] != session ||
         !pcm || !bytes || bytes > I30_TRIAL_PACKET_MAX ||
         (bytes & (stream == I30_MIX_MEDIA ? 3U : 1U))) return -1;
-    for (size_t i = 0; i < bytes; ++i) c->packet[stream][i] = pcm[i];
-    c->length[stream] = bytes;
-    c->offset[stream] = 0;
-    c->pending[stream] = 1;
+    unsigned slot = 0;
+    unsigned capacity = 1U;
+#ifdef OASIS_MEDIA_BURST
+    if (stream == I30_MIX_MEDIA) {
+        capacity = 4U;
+        slot = (c->media_head + c->pending[stream]) % capacity;
+    }
+#endif
+    if (c->pending[stream] >= capacity) return -1;
+    uint8_t *dest = c->packet[stream];
+#ifdef OASIS_MEDIA_BURST
+    if (slot) {
+        dest = c->extra_media[slot - 1U];
+    }
+    if (stream == I30_MIX_MEDIA) c->media_lengths[slot] = bytes;
+#else
+    (void)slot;
+#endif
+    for (size_t i = 0; i < bytes; ++i) dest[i] = pcm[i];
+    if (!c->pending[stream]) {
+        c->length[stream] = bytes;
+        c->offset[stream] = 0;
+    }
+    ++c->pending[stream];
     return 0;
 }
 
@@ -74,8 +106,13 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     if (!space) return 0;
     if (stream == I30_MIX_MEDIA && remaining > space) remaining = space;
     if (!remaining && (stream == I30_MIX_MEDIA || !c->audio.resampler.phase)) return -1;
+    const uint8_t *head = c->packet[stream];
+#ifdef OASIS_MEDIA_BURST
+    if (stream == I30_MIX_MEDIA && c->media_head)
+        head = c->extra_media[c->media_head - 1U];
+#endif
     result = i30_trial_push(&c->audio, stream, c->audio.session[stream],
-                            c->packet[stream] + c->offset[stream], remaining, &consumed);
+                            head + c->offset[stream], remaining, &consumed);
     if (result < 0) return -1;
     if (!result) return 0;
     c->offset[stream] += consumed;
@@ -86,7 +123,14 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     result = ack(ctx, stream, c->audio.session[stream]);
     c->audio.output_in_progress = 0;
     if (result != 1) { c->ack_failed = 1; c->audio.output_blocked = 1; return -1; }
-    c->pending[stream] = c->length[stream] = c->offset[stream] = 0;
+    c->offset[stream] = c->length[stream] = 0;
+    --c->pending[stream];
+#ifdef OASIS_MEDIA_BURST
+    if (stream == I30_MIX_MEDIA) {
+        c->media_head = c->pending[stream] ? (c->media_head + 1U) % 4U : 0U;
+        if (c->pending[stream]) c->length[stream] = c->media_lengths[c->media_head];
+    }
+#endif
     return 1;
 }
 

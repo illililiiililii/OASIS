@@ -152,6 +152,10 @@ class AudioPreemption(unittest.TestCase):
             self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
         self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
 
+    def test_oasis36_burst(self):
+        self.run_arm('ce_oasis36_burst.c')
+        self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST')
+
     def test_oasis34_stream(self):
         self.run_arm('ce_oasis34_soak.c')
 
@@ -173,7 +177,7 @@ class AudioPreemption(unittest.TestCase):
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if '-DI30_VIDEO_BATCH_READ' in defines else 100000
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
-                          'ce_guidance_channels.c', 'ce_guidance_tail.c',
+                          'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):

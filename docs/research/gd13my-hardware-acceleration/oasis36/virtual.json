@@ -1,0 +1,46 @@
+{
+  "virtual": {
+    "stage": "map-restored",
+    "guide": 12,
+    "video": 22,
+    "tls": true,
+    "media": true,
+    "restarted": true,
+    "goodbye": true,
+    "map_returned": true,
+    "error": null,
+    "frames_sent": 22,
+    "frames_acked": 22,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "gearhead_av_passed": true,
+    "display_released": true,
+    "mixed_windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 55,
+      "host48000": 4
+    }
+  },
+  "ram39": {
+    "stage": "map-restored",
+    "guide": 3,
+    "video": 22,
+    "tls": true,
+    "media": true,
+    "restarted": true,
+    "goodbye": true,
+    "map_returned": true,
+    "error": null,
+    "frames_sent": 22,
+    "frames_acked": 22,
+    "touch_cases_passed": true,
+    "camera_resumed": true,
+    "gearhead_av_passed": true,
+    "display_released": true,
+    "mixed_windows": {
+      "0x48074008-44100": 36,
+      "wave44100": 51,
+      "host48000": 30
+    }
+  }
+}

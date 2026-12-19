@@ -1,0 +1,71 @@
+{
+  "dll": "c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78",
+  "guest": "A007 OEM install-cold, private volatile DLL replacement",
+  "bench_utc": true,
+  "phone": "physical, USB audio",
+  "dispatch": "guest ARM code entry counters; WaveOut return value zero is OS acceptance only",
+  "snapshots": {
+    "rear_input": {
+      "start": 1,
+      "media_data": 10,
+      "media_reject": 0,
+      "queued_input_calls": 10,
+      "credit_calls": 10,
+      "lost_focus": 0,
+      "write_calls": 21,
+      "driver_accepted": 21,
+      "virtual_port_bytes": 440960,
+      "virtual_port_bytes_in_nonzero_blocks": 149760
+    },
+    "before_release_sample": {
+      "start": 1,
+      "media_data": 33,
+      "media_reject": 0,
+      "queued_input_calls": 10,
+      "credit_calls": 10,
+      "lost_focus": 1,
+      "write_calls": 21,
+      "driver_accepted": 21,
+      "virtual_port_bytes": 490880,
+      "virtual_port_bytes_in_nonzero_blocks": 166400
+    },
+    "after_release_sample": {
+      "start": 1,
+      "media_data": 38,
+      "media_reject": 0,
+      "queued_input_calls": 10,
+      "credit_calls": 10,
+      "lost_focus": 1,
+      "write_calls": 21,
+      "driver_accepted": 21,
+      "virtual_port_bytes": 490880,
+      "virtual_port_bytes_in_nonzero_blocks": 166400
+    },
+    "prior_to_media_restart": {
+      "start": 1,
+      "media_data": 38,
+      "media_reject": 0,
+      "queued_input_calls": 10,
+      "credit_calls": 10,
+      "lost_focus": 1,
+      "write_calls": 21,
+      "driver_accepted": 21,
+      "virtual_port_bytes": 490880,
+      "virtual_port_bytes_in_nonzero_blocks": 166400
+    },
+    "user_exit": {
+      "start": 2,
+      "media_data": 70,
+      "media_reject": 0,
+      "queued_input_calls": 42,
+      "credit_calls": 42,
+      "lost_focus": 1,
+      "write_calls": 89,
+      "driver_accepted": 89,
+      "virtual_port_bytes": 2163200,
+      "virtual_port_bytes_in_nonzero_blocks": 723840
+    }
+  },
+  "authenticated_goodbye": true,
+  "speaker_verified": false
+}

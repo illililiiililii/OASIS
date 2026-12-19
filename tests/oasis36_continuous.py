@@ -84,9 +84,12 @@ class Continuous(Mixed):
         super().dispatch_secure(channel,flags,message)
 
 
-def run(cycles, revised=False, gap80=False):
+def run(cycles, revised=False, gap80=False, burst=False):
     from oasis35_package import DLL, PIN
-    if revised:
+    if burst:
+        DLL=DLL.parent.parent/'burst39-worker/i30usb.dll'
+        PIN='c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78'
+    elif revised:
         DLL=DLL.parent.parent/'pair36-worker/i30usb.dll'
         PIN='43271b1d2fb84060afcba0fa93faf64b65f64c21a09b5a2a3dfc4ef1b0b5df6a'
     if not __debug__ or cycles<1 or sha256(DLL.read_bytes()).hexdigest()!=PIN:
@@ -117,7 +120,9 @@ def run(cycles, revised=False, gap80=False):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('cycles',type=int)
-    p.add_argument('--revised', action='store_true')
+    revision=p.add_mutually_exclusive_group()
+    revision.add_argument('--revised', action='store_true')
+    revision.add_argument('--burst', action='store_true')
     p.add_argument('--gap80',action='store_true',help='80 ms rather than 40 ms on first overdue block')
     args=p.parse_args()
-    run(args.cycles,args.revised,args.gap80)
+    run(args.cycles,args.revised,args.gap80,args.burst)
