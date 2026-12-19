@@ -1,0 +1,161 @@
+"""OASIS lab only. Boot the installed A004 sectors, no persisted overlay or phone identity."""
+import argparse
+from hashlib import sha256
+from io import RawIOBase
+import json
+import os
+import sys
+
+from pyfatfs.PyFatFS import PyFatBytesIOFS
+from oasis30_cycle import A004_ROOT, A004_MANIFEST, A004_PINS, lab
+from oasis32_package import AFTER
+
+RUN = A004_ROOT.parent/'cycle-A004'
+ROM = lab.BUILD.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'
+
+
+class Partition(RawIOBase):
+    """512-byte copy-on-write overlay for a single FAT partition."""
+    def __init__(self, image, lbounds, sectors, allow=False):
+        self.allow=allow
+        self.image, self.changes = image, sectors
+        self.first, last = lbounds
+        self.size = (last-self.first+1)*512
+        self.pos = 0
+
+    def readable(self): return True
+    def writable(self): return bool(self.allow)
+    def seekable(self): return True
+    def tell(self): return self.pos
+
+    def seek(self, offset, whence=0):
+        new = (0, self.pos, self.size)[whence] + offset
+        if not 0 <= new <= self.size:
+            raise ValueError('Outside partition')
+        self.pos = new
+        return new
+
+    def sector(self, lba):
+        if lba in self.changes:
+            return self.changes[lba]
+        self.image.seek((lba-lab.DISK_START_LBA)*512)
+        data = self.image.read(512)
+        if len(data)!=512:
+            raise IOError('Short sector')
+        return data
+
+    def read(self, size=-1):
+        n = self.size-self.pos
+        end = self.pos + (n if size<0 else min(size,n))
+        result = bytearray()
+        while self.pos < end:
+            i, start = divmod(self.pos,512)
+            length = min(512-start,end-self.pos)
+            result.extend(self.sector(self.first+i)[start:start+length])
+            self.pos += length
+        return bytes(result)
+
+    def write(self, data):
+        if not self.allow or self.pos+len(data)>self.size:
+            raise ValueError('Partition overrun')
+        used=0
+        while used<len(data):
+            i, start = divmod(self.pos,512)
+            length = min(512-start,len(data)-used)
+            lba = self.first+i
+            raw = bytearray(self.sector(lba))
+            raw[start:start+length]=data[used:used+length]
+            self.changes[lba] = bytes(raw)
+            self.pos+=length
+            used+=length
+        return used
+
+
+def seed(image, journals, identity=False, usb_audio=False):
+    image.seek(0)
+    parts = lab.disk_partition_ranges(image.read(512))
+    sectors = {}
+    for path,pin in journals:
+        assert lab.file_hash(path)==pin
+        sectors.update(lab.read_update_journal(path,parts))
+    def mount(index,allow=False):
+        return PyFatBytesIOFS(Partition(image,parts[index]['lba'],sectors,allow))
+    folder='/Application/NAVI/'
+    with mount(0,identity) as fs:
+        assert not fs.exists('/i30-aa-safe.opt')
+        assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==AFTER
+        if identity:
+            from phone20 import bench_files
+            files = bench_files() if identity is True else identity
+            assert set(files) >= {'i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'}
+            for name in ('i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'):
+                assert not fs.exists(folder+name) and files[name]
+                fs.writebytes(folder+name,files[name])
+    if identity:
+        with mount(0) as fs:
+            for name in files:
+                if name in ('i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'):
+                    assert fs.readbytes(folder+name)==files[name]
+            assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==AFTER
+    with mount(2,usb_audio) as fs:
+        marker='/i30-aa-usb-audio.opt'
+        if usb_audio and not fs.exists(marker):
+            fs.writebytes(marker,b'')
+        assert fs.isfile(marker)==usb_audio
+        assert not fs.exists('/i30-aa-neon-bgra.opt')
+    return sectors
+
+
+PINS = ('8f3241bfefbc685820827f5b543e0338f6e95765534901249814b8e25fa24970',
+        'efa2d49676d20f7f84479f718d205397f423a700baf9179b420dd7ffa0f4784b',
+        '5d57b4e6115d864b072b98184e91c3e0480a837e38a0b7b907c7837ccfc735e4')
+
+
+def installed():
+    return [(RUN/('install-'+stage)/'writes.bin',pin) for stage,pin in
+            zip(('prepared','applied','cold'),PINS,strict=True)]
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--phone',action='store_true')
+    parser.add_argument('--usb-audio',action='store_true')
+    parser.add_argument('--check',action='store_true')
+    args=parser.parse_args()
+    if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3 or args.usb_audio and not args.phone:
+        raise ValueError('Check assertions, scratch space and phone mode')
+    import view_gd13my as viewer
+    assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
+    assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
+    os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
+    journals=installed()
+    with lab.hold(lab.STOCK,lab.MEDIA,journals):
+        with lab.bind(A004_ROOT,A004_MANIFEST):
+            snapshot=lab.inspect(journals,candidate=A004_ROOT/'USB/GD13MY',archive_pins=A004_PINS)
+            assert json.loads(json.dumps(snapshot))==json.loads((RUN/'install-cold.json').read_bytes())
+        with lab.STOCK.open('rb') as a, lab.MEDIA.open('rb') as m:
+            sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio)
+        print(json.dumps(dict(installed=AFTER, private=args.phone, usb_audio=args.usb_audio,
+                              sectors=len(sectors), journals=[pin for _,pin in journals])),flush=True)
+        if args.check:
+            return
+
+        class Installed(viewer.ReadOnlyHsMmc):
+            def __init__(self,image,**kw):
+                super().__init__(image,**kw)
+                assert image.media.name==str(lab.MEDIA) and image.app.name==str(lab.STOCK)
+                self.initial_sectors=sectors
+        viewer.ReadOnlyHsMmc=Installed
+        sys.argv=[sys.argv[0],'--image',str(ROM),'--disk',str(lab.MEDIA),'--app-volume',str(lab.STOCK),
+                  '--output-dir',str(A004_ROOT.parent/'live'),'--micom-display','navi','--assist-navi-start',
+                  '--assist-touch-calibration','--auto-calibrate','--software-gl-app',str(lab.NAV),
+                  '--virtual-radio','--virtual-dmb','--virtual-camera','--virtual-bluetooth',
+                  '--guest-clock-mhz','4.5','--usb-clock-mhz','4.5','--seconds','5400','--host-filetime']
+        if args.phone:
+            from phone20 import libusb_path
+            sys.argv+=['--usb-port','1-1','--usb-on-test','--libusb',str(libusb_path())]
+        viewer.main()
+
+
+if __name__=='__main__':
+    main()

@@ -1,0 +1,83 @@
+{
+  "usb": {
+    "dll": "2e678310fb304bde146b8f78d67c78b63d2bbcaa3ed6cd2016d642a04bc94271",
+    "channels": [
+      3,
+      1,
+      2,
+      4,
+      6
+    ],
+    "frames": 12,
+    "focus": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "touches": 6,
+    "credits": [
+      4,
+      6,
+      4
+    ],
+    "peak": 3325902,
+    "output": "d8e1e0b8b0023d3243577a9427aae52d34592ef3b1d27e5879888f195c815d9a",
+    "physical": false
+  },
+  "bt": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "sizes": [
+      22009,
+      17522,
+      14073,
+      10846,
+      9741,
+      8748,
+      8658,
+      8679,
+      7856,
+      7967,
+      7542,
+      7613
+    ],
+    "runs": [
+      {
+        "dll": "06435408bb65fe8900771ba89b9ffcfe66aee6dee2d904b5321fb1bed0c367c6",
+        "services": [
+          3,
+          1,
+          2,
+          4,
+          5
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3249610
+      },
+      {
+        "dll": "2e678310fb304bde146b8f78d67c78b63d2bbcaa3ed6cd2016d642a04bc94271",
+        "services": [
+          3,
+          1,
+          2,
+          4,
+          5
+        ],
+        "playback_queries": 0,
+        "capture_queries": 1,
+        "touches": 6,
+        "pixels": "e56fa28f83f7bf6f4d125021da396a8f4d8ed216ad85ce8d2344f3056371bf6d",
+        "frames": 12,
+        "peak": 3266010
+      }
+    ]
+  }
+}

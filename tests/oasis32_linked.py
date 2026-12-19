@@ -93,6 +93,14 @@ class Mixed(Bench):
         self.wave_opened = False
         return 0
 
+    def video_reply(self, flags, message):
+        if message[:2]==bytes([128,8]):
+            self.focus_history.append((message[3],message[5]))
+            if len(self.focus_history)>1:
+                assert self.focus_history==[(1,1),(1,0)]
+                return
+        super().video_reply(flags,message)
+
     def send_video(self, index):
         super().send_video(index)
         if index == 1:
@@ -131,7 +139,7 @@ def session(tones=False):
     with test_identity(Path('C:/Program Files/Git/usr/bin/openssl.exe')) as (cert,key,peer):
         pem=cert.read_bytes()
         pin=sha256(ssl.PEM_cert_to_DER_cert(pem.decode())).hexdigest().encode()
-        files={'i30-aare.opt':b'1\n','i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
+        files={'i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
         if tones:
@@ -156,7 +164,7 @@ def session(tones=False):
         if tones:
             return g.accepted[0]
         print(json.dumps(dict(dll=AFTER, channels=[v.id for v in g.services.channels], frames=g.projected,
-                              touches=len(g.touch_reports), credits=g.credits, peak=g.peak_bytes,
+                              focus=g.focus_history,touches=len(g.touch_reports), credits=g.credits, peak=g.peak_bytes,
                               output=sha256(expected).hexdigest(),physical=False)))
 
 
