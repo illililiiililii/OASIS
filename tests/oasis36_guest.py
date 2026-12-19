@@ -4,11 +4,16 @@ from hashlib import sha256
 import oasis32_guest as guest
 from oasis35_package import PIN
 
-def main(name):
+def main(name, pcm_window=False):
     if not __debug__ or not name.startswith("virtual-burst-"):
         raise ValueError("Use assertions and a fresh virtual-burst-* folder")
-    dll=(guest.lab.WORK/"astra35/burst39-worker/i30usb.dll").read_bytes()
-    assert sha256(dll).hexdigest()=="c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78"
+    if pcm_window:
+        from oasis37_pcm import AFTER
+        folder,pin = "pcm41-worker", AFTER
+    else:
+        folder,pin = "burst39-worker","c5aecaf4c4cb93513859a905728bdc09abd64aa456376825cd1c0c5070f47a78"
+    dll=(guest.lab.WORK/"astra35"/folder/"i30usb.dll").read_bytes()
+    assert sha256(dll).hexdigest()==pin
     seed = guest.seed
 
     def overlay(image, *args):
@@ -32,4 +37,6 @@ def main(name):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[2:] not in ([], ["--pcm-window"]):
+        raise ValueError("unexpected options")
+    main(sys.argv[1], bool(sys.argv[2:]))

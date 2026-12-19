@@ -34,6 +34,10 @@ typedef struct I30Link {
     void (*poll_read)(void *context, I30ReadPoll poll, void *poll_context);
     /* Optional exact-read sizing for trailing plaintext version options. */
     void (*set_read_size)(void *context, unsigned size);
+#ifdef OASIS_PCM_WINDOW
+    /* Same transport, only for a bounded encrypted audio payload. */
+    int (*read_pcm)(void *context, uint8_t *buffer, unsigned capacity);
+#endif
 } I30Link;
 
 enum I30WireResult i30_wire_header(const uint8_t *data, unsigned size, I30FrameHeader *header);

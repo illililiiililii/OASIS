@@ -425,7 +425,7 @@ class TlsUsbClient(UsbClient):
                  video_deadline=False, handshake_reply=None, interleave_control=False):
         super().__init__(path, 'version')
         profile = json.loads(path.with_name('abi.json').read_text(encoding='utf-8'))[path.name]
-        self.max_read = 4096 if profile.get('video_batch_read') else 512
+        self.max_read = 4096 if profile.get('video_batch_read') or profile.get('pcm_read_limit') == 4096 else 512
         self.read_requests = {}
         # Default stock Bluetooth path advertises the media channel but denies
         # USB playback focus. This fixture has no microphone device.

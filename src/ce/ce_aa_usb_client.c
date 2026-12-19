@@ -100,7 +100,7 @@ enum { USB_VERSION_MS = 3000, USB_TLS_MS = 8000, USB_VIDEO_MS = 20000 };
 
 enum UsbDeadlineStage { USB_STAGE_VERSION, USB_STAGE_TLS, USB_STAGE_VIDEO };
 
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
 enum { USB_BATCH_BYTES = 4096 };
 CE_HANDLE LocalAlloc(uint32_t, uint32_t);
 CE_HANDLE LocalFree(CE_HANDLE);
@@ -123,7 +123,7 @@ typedef struct UsbLink {
     void *poll_context;
     int resident;
 #endif
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     uint8_t *batch;
 #endif
     uint8_t staged[512];
@@ -337,6 +337,12 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
     if (!link->api->close_transfer(transfer)) {
         OutputDebugStringW(L"i30 CE USB transfer cleanup failed.\r\n");
         USB_FIELD(link, "usb_transfer_close_failed", kind, link->stage);
+#ifdef OASIS_PCM_WINDOW
+        if (!completed && kind == USB_TRANSFER_BULK_IN &&
+            capacity > sizeof(link->staged) && link->batch) {
+            link->batch = 0; /* Intentionally retain this one uncertain allocation. */
+        }
+#endif
         result = -1;
     }
     /* Startup must not proceed after a stop signaled inside a driver call.
@@ -433,11 +439,12 @@ static int write_link(void *opaque, const uint8_t *data, unsigned size)
                   size, request, 0), size, 0, USB_TRANSFER_BULK_OUT);
 }
 
-static int read_link(void *opaque, uint8_t *data, unsigned capacity)
+static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggregate)
 {
     UsbLink *link = opaque;
     unsigned count;
     int length;
+    (void)aggregate;
     if (!capacity)
         return -1;
     if (!transfer_allowed(link)) {
@@ -448,10 +455,10 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
         unsigned flags = USB_IN | USB_NO_WAIT;
         unsigned request = link->read_size;
         uint8_t *buffer = link->staged;
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
         /* Only aggregate complete packets requested by read_exact. Reading past
          * a TLS body can deadlock if the phone is waiting for our response. */
-        if (link->stage == USB_STAGE_VIDEO && link->batch && capacity >= 2U * sizeof(link->staged)) {
+        if (aggregate && link->stage == USB_STAGE_VIDEO && link->batch && capacity >= 2U * sizeof(link->staged)) {
             request = capacity < USB_BATCH_BYTES ? capacity : USB_BATCH_BYTES;
             request -= request % sizeof(link->staged);
             buffer = link->batch;
@@ -490,7 +497,7 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
         }
         if (length <= 0)
             return -1;
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
         if (buffer == link->batch) {
             memcpy(data, buffer, (unsigned)length);
             return length;
@@ -509,6 +516,22 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
 
 /* The minimum version frame is one bounded bulk read. Only trailing options,
  * when present, use an exact transfer so no partial frame remains staged. */
+static int read_link(void *opaque, uint8_t *data, unsigned capacity)
+{
+#ifdef I30_VIDEO_BATCH_READ
+    return read_window(opaque, data, capacity, 1);
+#else
+    return read_window(opaque, data, capacity, 0);
+#endif
+}
+
+#ifdef OASIS_PCM_WINDOW
+static int read_pcm(void *opaque, uint8_t *data, unsigned capacity)
+{
+    return read_window(opaque, data, capacity, 1);
+}
+#endif
+
 static void set_read_size(void *opaque, unsigned size)
 {
     UsbLink *link = opaque;
@@ -527,7 +550,7 @@ static void start_video(void *opaque)
     link->start = GetTickCount();
     link->timeout = USB_VIDEO_MS;
     link->stage = USB_STAGE_VIDEO;
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     if (!link->batch)
         link->batch = LocalAlloc(0, USB_BATCH_BYTES);
 #endif
@@ -677,7 +700,10 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
     const uint8_t *input = 0, *output = 0;
     uint16_t minor = 0;
     int success = 0;
-    I30Link wire = {link, read_link, write_link, 0, set_read_size};
+    I30Link wire = {.context=link, .read=read_link, .write=write_link, .set_read_size=set_read_size};
+#ifdef OASIS_PCM_WINDOW
+    wire.read_pcm = read_pcm;
+#endif
     if (!bulk_pair(interface, &input, &output) || !running(link->stop))
         return 0;
     link->input = link->api->open_pipe(device, input);
@@ -708,7 +734,7 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
                 diag = &link->diag;
 #endif
                 enum I30AuthResult result = i30_ce_authenticate(&wire, start_video, video_presented, diag);
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
                 if (link->batch)
                     LocalFree(link->batch);
                 link->batch = 0;

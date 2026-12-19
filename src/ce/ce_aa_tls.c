@@ -1505,6 +1505,17 @@ static int secure_read_payload(Session *s, const I30Link *link, unsigned channel
     (void)channel;
     (void)flags;
 #endif
+#ifdef OASIS_PCM_WINDOW
+    /* AAP channel is a scheduling hint only. Keep the transport, record
+     * boundaries, BearSSL verification and AAP credit policy unchanged. */
+    I30Link pcm;
+    if (link->read_pcm && (channel == I30_PROJECTION_AUDIO_CHANNEL ||
+                           channel == I30_PROJECTION_GUIDANCE_CHANNEL)) {
+        pcm = *link;
+        pcm.read = link->read_pcm;
+        link = &pcm;
+    }
+#endif
     while (length) {
         uint8_t *record = br_ssl_engine_recvrec_buf(engine, &capacity);
         if (!record || !capacity) {

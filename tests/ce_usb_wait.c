@@ -31,6 +31,9 @@ static int close_transfer(CE_HANDLE h)
     ++closes;
     if (cancel_on_close)
         gate_closed = 1;
+#ifdef OASIS_PCM_WINDOW
+    if (cancel_on_close == 2) return 0;
+#endif
     return 1;
 }
 static int poll_input(void *ctx) { ++polls; return 1; }
@@ -67,7 +70,7 @@ static int cancel_completed_transfer(void)
     return 1;
 }
 
-#ifdef I30_VIDEO_BATCH_READ
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
 static uint8_t batch[4096], data[8192];
 static unsigned requested;
 static CE_HANDLE bulk(CE_HANDLE h, UsbNotify n, void *ctx, uint32_t flags, uint32_t size,
@@ -90,7 +93,11 @@ static int batch_case(unsigned stage, int available, unsigned capacity, unsigned
     cancel = elapsed = sleeps = checks = closes = requested = 0;
     received = actual;
     data[capacity] = 0x55;
+#ifdef OASIS_PCM_WINDOW
+    int got = available == 2 ? read_link(&link, data, capacity) : read_pcm(&link, data, capacity);
+#else
     int got = read_link(&link, data, capacity);
+#endif
     if (requested != request || closes != 1 || data[capacity] != 0x55)
         return 0;
     if (actual > request)
@@ -114,7 +121,10 @@ int exercise(void)
 #else
     const unsigned first = 10;
 #endif
-#ifdef I30_VIDEO_BATCH_READ
+#ifdef OASIS_PCM_WINDOW
+    if (!batch_case(USB_STAGE_VIDEO, 2, 4096, 512, 512)) return 2;
+#endif
+#if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     if (!batch_case(USB_STAGE_TLS, 1, 4096, 512, 512) ||
         !batch_case(USB_STAGE_VIDEO, 0, 4096, 512, 512) ||
         !batch_case(USB_STAGE_VIDEO, 1, 4, 512, 512) ||
@@ -123,6 +133,18 @@ int exercise(void)
         !batch_case(USB_STAGE_VIDEO, 1, 4096, 4096, 4097) ||
         !batch_case(USB_STAGE_VIDEO, 1, 8191, 4096, 4096))
         return 1;
+#ifdef OASIS_PCM_WINDOW
+    static const UsbFunctions api = {.complete = complete, .status = status,
+                                     .close_transfer = close_transfer, .bulk_transfer = bulk};
+    UsbLink link = {.api = &api, .stage = USB_STAGE_VIDEO, .timeout = 100, .read_size = 512,
+                    .batch = batch};
+    cancel = 1;
+    cancel_on_close = 2;
+    elapsed = sleeps = checks = closes = requested = 0;
+    if (read_pcm(&link, data, 4096) != -1 || closes != 1 || link.batch || requested != 4096)
+        return 3;
+    cancel = gate_closed = cancel_on_close = 0;
+#endif
     received = 512;
 #endif
     return !cancel_completed_transfer() || !verify(USB_STAGE_VERSION, 1, 10, 0) || !verify(USB_STAGE_TLS, 1, 10, 0) ||
