@@ -5,6 +5,9 @@
 #define exercise previous_exercise
 #include "ce_audio_preemption.c"
 #undef exercise
+#ifndef OASIS_AUDIO_ROUNDS
+#define OASIS_AUDIO_ROUNDS 600U
+#endif
 static unsigned credits[2];
 static int ack(void *ctx,unsigned ch,unsigned flags,const uint8_t *data,unsigned n)
 {
@@ -24,9 +27,9 @@ int exercise(void)
         .guidance_state=STREAMING,.guidance_session=11,.diag=&counters};
     now=0xfffff000U;
     if (!start_shared_audio(&v,0,10) || !start_shared_audio(&v,1,11)) return 1;
-    for (unsigned j=0;j<1800;j++) {
+    for (unsigned j=0;j<3U*OASIS_AUDIO_ROUNDS;j++) {
         unsigned blocks=1U<<(j%3);
-        for (unsigned i=0;i<1920*blocks;i++) music[i]=4*(1+writes+i/1920);
+        for (unsigned i=0;i<1920*blocks;i++) music[i]=4*(1+(writes+i/1920)%8000U);
         for (unsigned i=0;i<320*blocks;i++) guide[i]=1000;
         for (unsigned k=0;k<2;k++) {
             unsigned s=k^(j&1);
@@ -43,11 +46,12 @@ int exercise(void)
             }
             if (!pump_shared_audio(&v) || writes!=before+1 || !last_pcm) return 4;
             for (unsigned i=0;i<3840;i+=2)
-                if (last_pcm[i]+256U*last_pcm[i+1]!=1000+writes) return 5;
+                if (last_pcm[i]+256U*last_pcm[i+1]!=1001+(writes-1)%8000U) return 5;
         }
         if (credits[0]!=j+1 || credits[1]!=j+1) return 6;
     }
     stop_shared_audio(&v,3);
     LocalFree(v.shared_audio);
-    return writes!=4200 || shared_audio_allocated ? 7 : 0;
+    return writes!=7U*OASIS_AUDIO_ROUNDS || playback_attempts!=writes+(writes+12)/13 ||
+           shared_audio_allocated ? 7 : 0;
 }

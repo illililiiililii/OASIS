@@ -11,7 +11,7 @@
 typedef struct {
     I30Lease lease;
     uint32_t owner_epoch, frame, writer, scan, released;
-    uint64_t submission;
+    uint64_t submission, retired_write;
 } OASISPool;
 
 typedef struct {
@@ -100,13 +100,16 @@ static inline int pool_retired_writer(OASISPool *p,const OASISFrame *f,
         return 0;
     if (done->error) return pool_fail(p);
     if (done->pending || done->retained) return 0;
-    if (!done->last_write || done->visible_through!=done->last_write ||
+    /* The provider must extend the fence monotonically across the pool
+     * lifetime. Never accept a recycled write watermark on a new work ID. */
+    if (done->last_write<=p->retired_write || done->visible_through!=done->last_write ||
         done->released_through!=done->last_write || done->consumed!=l->bytes ||
         done->produced!=800u*480u*2u) return pool_fail(p);
     __asm__ volatile("dsb sy" ::: "memory");
     if (!lease_mapping(l,in,out,l->bytes,shift) || !invalidate ||
         invalidate(l->dst_va,l->dst_span)!=1 || !lease_complete(l,f->key,in,out,shift))
         return pool_fail(p);
+    p->retired_write=done->last_write;
     p->writer=1;
     return 1;
 }

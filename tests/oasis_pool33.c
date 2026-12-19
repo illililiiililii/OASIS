@@ -49,7 +49,7 @@ int probe(void){
     I30DspPages out = {0x32000000,0x8364b000,188*4096,188,dst,1};
 
     for(i=0;i<188;++i)dst[i]=(out.pa+i*4096)>>8;
-    for(int j=0;j<=24;j++){
+    for(int j=0;j<=26;j++){
         OASISPool p={0};
         OASISFrame f,old;
         fail=j;calls=0;
@@ -79,6 +79,8 @@ int probe(void){
                     if(j==22)c.released_through--;
                     if(j==23)c.consumed--;
                     if(j==24)c.produced--;
+                    if(j==25)p.retired_write=71;
+                    if(j==26)p.retired_write=0x100000047ULL;
                     CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
                     CHECK(p.lease.state==I30_QUARANTINE && !FREE() && calls==2);
                     continue;
@@ -86,6 +88,7 @@ int probe(void){
                 CHECK(pool_retired_writer(&p,&f,&in,&out,8,cache,&c)==(j!=3));
                 CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
                 if(j!=3){
+                    CHECK(p.retired_write==71);
                     if(j>=9 && j<=12){
                         OASISPacket *buf=(OASISPacket *)0x33000000;
                         I30DdrawCopy msg={1,1,buf};
