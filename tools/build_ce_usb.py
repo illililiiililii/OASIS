@@ -276,7 +276,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -286,6 +286,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if media_rejoin and not (pcm_window and contact_release and return_probe):
+        raise ValueError('Media rejoin requires private PCM, contact and return trials')
     if contact_release and (not device_build or not video_worker or settings_only):
         raise ValueError('Contact release requires device worker and native display')
     if pcm_window and (not media_burst or not device_build or not video_worker or settings_only):
@@ -554,6 +556,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                                     units.append('-DOASIS_MEDIA_BURST=1')
                                     if pcm_window:
                                         units.append('-DOASIS_PCM_WINDOW=1')
+                                    if media_rejoin:
+                                        units.append('-DOASIS_MEDIA_REJOIN=1')
                     if audio_capture:
                         units.append('-DI30_CE_WAVE_CAPTURE=1')
                     if h264_profile:
@@ -792,6 +796,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
     parser.add_argument('--device-identity', type=Path, help='Pin public client, ca and peer DER SHA-256 from JSON')
     parser.add_argument('--bounded-exit', action='store_true', help='Yield display then negotiate authenticated local shutdown')
+    parser.add_argument('--media-rejoin', action='store_true', help='Private ordered audio regrant experiment')
     parser.add_argument('--contact-release', action='store_true', help='Wait for UP after cancelling a held AA contact')
     parser.add_argument('--pcm-window', action='store_true', help='Bounded USB reads for encrypted audio bodies')
     parser.add_argument('--media-burst', action='store_true', help='Buffer up to four back-to-back USB music packets')
@@ -930,7 +935,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin)
     print(json.dumps(report, indent=2))
 
 

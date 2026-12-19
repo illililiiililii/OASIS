@@ -153,6 +153,9 @@ class AudioPreemption(unittest.TestCase):
             self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
         self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
 
+    def test_oasis38_rejoin(self):
+        self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')
+
     def test_oasis36_burst(self):
         self.run_arm('ce_oasis36_burst.c')
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST')

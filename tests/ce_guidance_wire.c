@@ -195,6 +195,73 @@ static int pump_delayed(int guidance)
 }
 #endif
 
+#ifdef OASIS_MEDIA_REJOIN
+static uint8_t pong[8];
+static unsigned pong_size;
+
+static int rejoin_send(void *ctx,unsigned ch,unsigned flags,const uint8_t *msg,unsigned n)
+{
+    if (!ch && !flags && n>=4 && n<=sizeof(pong) && msg[1]==11) {
+        for (unsigned i=0;i<n;i++) pong[i]=msg[i];
+        pong[1]=12;
+        pong_size=n;
+        return 1;
+    }
+    return send_wire(ctx,ch,flags,msg,n);
+}
+
+static int rejoin_case(unsigned fault)
+{
+    I30SecureChannel wire = {.send=rejoin_send};
+    Projection v = {.wire=&wire,.window=(CE_HANDLE)1,.audio_output=&device,
+                    .audio_focused=1,.usb_audio=1,.playback=1,.audio_state=STREAMING,
+                    .state=STREAMING,.granted_focus=PROJECTED,.audio_session=10};
+    uint8_t gain[]={0,18,8,1}, stop[]={0x80,2};
+    static const unsigned expected[]={5432};
+    expected_pcm=expected;
+    expected_pcm_count=1;
+    short_pcm_index=(unsigned)-1;
+    now=150;
+    writes=bad_pcm=busy_writes=media_acks=pong_size=0;
+    fill(media_frame,sizeof(media_frame),15555);
+    if (!start_shared_audio(&v,0,10) ||
+        !audio_message(&v,0,DATA,media_frame,sizeof(media_frame))) return 31;
+    v.window=(CE_HANDLE)2;
+    fail_wave_release=fault==1;
+    if (!yield_preempted_audio(&v) || v.audio_output || v.shared_audio->pending[0]) return 32;
+    fail_wave_release=0;
+    v.window=(CE_HANDLE)1;
+    if (!audio_focus(&v,gain,sizeof(gain)) || !media_barrier(&v) || pong_size) return 33;
+    v.resume_picture=1;
+    if (!media_barrier(&v) || !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+        writes || media_acks || v.shared_audio->pending[0]) return 34;
+    if (fault==1) {
+        if (pong_size || v.resume_phase!=RESUME_OFF) return 35;
+    } else {
+        if (!pong_size) return 36;
+        pong[3]^=1;
+        media_echo(&v,pong,pong_size);
+        if (v.resume_phase!=RESUME_WAIT) return 37;
+        pong[3]^=1;
+        if (fault==2 && !audio_message(&v,0,STOP,stop,sizeof(stop))) return 38;
+        if (fault==3) now+=3001;
+        if (fault==4) v.window=(CE_HANDLE)2;
+        media_echo(&v,pong,pong_size);
+        if (fault && v.resume_phase==RESUME_READY) return 39;
+        if (!fault) {
+            fill(media_frame,sizeof(media_frame),5432);
+            if (!audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
+                !pump_shared_audio(&v) || media_acks!=1 || writes) return 40;
+            now+=21;
+            if (!pump_shared_audio(&v) || bad_pcm || writes!=1 || media_acks!=1) return 41;
+        }
+    }
+    release_audio(&v);
+    LocalFree(v.shared_audio);
+    return 0;
+}
+#endif
+
 int exercise(void)
 {
     static const unsigned expected[] = {21000, 20000, 16000, 16000};
@@ -272,7 +339,11 @@ int exercise(void)
     expected_pcm_count = 5;
     short_pcm_index = (unsigned)-1;
     writes = media_acks = guide_acks = busy_writes = bad_pcm = 0;
-    return pump_delayed(1);
+    int result=pump_delayed(1);
+#ifdef OASIS_MEDIA_REJOIN
+    for (unsigned i=0; !result && i<5; i++) result=rejoin_case(i);
+#endif
+    return result;
 #else
     return 0;
 #endif

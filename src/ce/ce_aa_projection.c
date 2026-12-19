@@ -147,6 +147,11 @@ typedef struct Projection {
     enum VideoState guidance_state;
     uint32_t guidance_session;
     unsigned revoked_inflight;
+#ifdef OASIS_MEDIA_REJOIN
+    enum { RESUME_OFF, RESUME_PAUSED, RESUME_GRANTED, RESUME_WAIT, RESUME_READY } resume_phase;
+    uint32_t paused_session, resume_seq, resume_tick;
+    int resume_picture, close_pending;
+#endif
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
     uint64_t shared_audio_due, busy_deadline;
@@ -838,6 +843,12 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     } else
         video->return15 = R15_NONE;
 #endif
+#ifdef OASIS_MEDIA_REJOIN
+    if (focus != PROJECTED) {
+        video->resume_picture = 0;
+        if (video->resume_phase != RESUME_OFF) video->resume_phase = RESUME_PAUSED;
+    }
+#endif
     video->granted_focus = focus;
     return 1;
 }
@@ -1183,6 +1194,9 @@ static int release_audio_output(Projection *video)
     }
     if (video->audio_output) {
         MMRESULT result = i30_playback_release(video->audio_output);
+#ifdef OASIS_MEDIA_REJOIN
+        video->close_pending = result != MMSYSERR_NOERROR;
+#endif
         if (result != MMSYSERR_NOERROR)
             OutputDebugStringW(L"i30 CE playback close pending; retaining wave buffers.\r\n");
         FIELD_EVENT(video, "waveout_close", result, 0);
@@ -1265,7 +1279,21 @@ static int lose_audio_focus(Projection *video)
 
 static int yield_preempted_audio(Projection *video)
 {
-    return !video->audio_focused || i30_projection_surface() == video->window || lose_audio_focus(video);
+    if (!video->audio_focused || i30_projection_surface() == video->window) return 1;
+#ifdef OASIS_MEDIA_REJOIN
+    int playing = video->usb_audio && video->shared_audio && video->audio_output &&
+                  video->audio_state == STREAMING;
+    video->resume_phase = RESUME_OFF;
+    video->resume_picture = 0;
+    if (!lose_audio_focus(video)) return 0;
+    if (playing && !video->close_pending && (video->revoked_inflight & 1U)) {
+        video->paused_session = video->audio_session;
+        video->resume_phase = RESUME_PAUSED;
+    }
+    return 1;
+#else
+    return lose_audio_focus(video);
+#endif
 }
 
 static int audio_focus(Projection *video, const uint8_t *message, unsigned length)
@@ -1292,6 +1320,14 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     }
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
+#ifdef OASIS_MEDIA_REJOIN
+    if (video->resume_phase != RESUME_OFF) {
+        if (reply[3] != 6U)
+            video->resume_phase = RESUME_PAUSED;
+        else if (video->resume_phase == RESUME_PAUSED)
+            video->resume_phase = RESUME_GRANTED;
+    }
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     int sent = video->wire->send(video->wire->context, 0, 0, reply, sizeof(reply));
     if (!sent || reply[3] != 6U || video->audio_state == STREAMING || !video->diag || !video->diag->file) {
@@ -1367,6 +1403,48 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
     video->revoked_inflight &= ~(1U << stream);
     return 1;
 }
+
+#ifdef OASIS_MEDIA_REJOIN
+/* The phone can pause without STOP. Keep only its original wire session
+ * number. Never retain PCM or treat the restored window as a PLAY request.
+ * This is a transport ordering check, not a clock shared with the phone. */
+static int resume_owner(Projection *v)
+{
+    return v->usb_audio && v->audio_state == CONFIGURED &&
+        (v->revoked_inflight & 1U) && v->audio_session == v->paused_session &&
+        v->audio_focused && v->audio_output && v->window &&
+        v->granted_focus == PROJECTED && v->state == STREAMING &&
+        i30_projection_surface() == v->window;
+}
+
+static int media_barrier(Projection *v)
+{
+    if (v->resume_phase != RESUME_GRANTED || !v->resume_picture || !resume_owner(v))
+        return 1;
+    if (v->resume_seq == 0x7fffffffU) {
+        v->resume_phase = 0;
+        return 1;
+    }
+    uint8_t ping[8] = {0, PING, 8};
+    if (!v->resume_seq) v->resume_seq = GetTickCount() & 0x3fffffffU;
+    uint8_t *end = put_varint(ping + 3, ++v->resume_seq);
+    v->resume_tick = GetTickCount();
+    v->resume_phase = RESUME_WAIT;
+    return v->wire->send(v->wire->context, 0, 0, ping, (unsigned)(end - ping));
+}
+
+static void media_echo(Projection *v, const uint8_t *msg, unsigned len)
+{
+    if (v->resume_phase != RESUME_WAIT || !resume_owner(v) ||
+        GetTickCount() - v->resume_tick > 3000U) return;
+    uint8_t buf[8] = {0, 12, 8};
+    unsigned n = (unsigned)(put_varint(buf + 3, v->resume_seq) - buf);
+    if (len != n) return;
+    for (unsigned i = 0; i < n; i++) if (msg[i] != buf[i]) return;
+    v->resume_phase = RESUME_READY;
+    OutputDebugStringW(L"OASIS38 media focus echo.\r\n");
+}
+#endif
 
 /* Discard only correctly framed data from a revoked stream. No PCM copy,
  * playback, ACK or restart. STOP/CLOSE and the next START clear the bit. */
@@ -1548,6 +1626,11 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     const unsigned channel = I30_PROJECTION_AUDIO_CHANNEL;
     uint32_t one = 0, two = 0;
 #ifdef I30_SHARED_AUDIO
+#ifdef OASIS_MEDIA_REJOIN
+    if ((flags == CONTROL && code == CLOSE) ||
+        (!flags && (code == STOP || code == SETUP || code == START)))
+        video->resume_phase = RESUME_OFF;
+#endif
     if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
         video->revoked_inflight &= ~1U;
 #endif
@@ -1576,6 +1659,17 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
 #ifdef I30_SHARED_AUDIO
         if (video->usb_audio) {
             int late = late_audio(video, 1U, length);
+#ifdef OASIS_MEDIA_REJOIN
+            if (late > 0 && video->resume_phase == RESUME_READY &&
+                GetTickCount() - video->resume_tick <= 3000U && resume_owner(video)) {
+                video->resume_phase = RESUME_OFF;
+                if (!start_shared_audio(video, I30_MIX_MEDIA, video->audio_session))
+                    return lose_audio_focus(video);
+                video->audio_state = STREAMING;
+                OutputDebugStringW(L"OASIS38 resumed open media stream.\r\n");
+                late = 0;
+            }
+#endif
             if (late) return late > 0;
         }
 #endif
@@ -1974,6 +2068,9 @@ static int poll_projection(void *context)
     if (!yield_preempted_audio(video))
         return 0;
 #ifdef I30_SHARED_AUDIO
+#ifdef OASIS_MEDIA_REJOIN
+    if (!media_barrier(video)) return 0;
+#endif
     if (!pump_shared_audio(video))
         return 0;
 #endif
@@ -2025,8 +2122,12 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     uint8_t ack[10] = {0x80, 4, 8};
     unsigned end = 3;
     uint32_t session = video->session;
-    if (video->state != STREAMING || length <= prefix)
+    if (video->state != STREAMING || length <= prefix) {
+#ifdef OASIS_MEDIA_REJOIN
+        OutputDebugStringW(L"OASIS38 video inactive or short.\r\n");
+#endif
         return 0;
+    }
 #ifdef I30_CE_DDRAW_OUTPUT
     const I30VideoTarget target = {video, begin_ddraw_fallback, end_ddraw_fallback, present_i420
 #ifdef I30_CE_DSP_VIDEO
@@ -2075,6 +2176,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     }
 #endif
     if (rendered < 0) {
+#ifdef OASIS_MEDIA_REJOIN
+        OutputDebugStringW(L"OASIS38 video push failed.\r\n");
+#endif
         FIELD_EVENT(video, "video_packet_error", code, length - prefix);
         return 0;
     }
@@ -2107,6 +2211,11 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         OutputDebugStringW(L"OASIS16 restart picture accepted\r\n");
     }
 #endif
+#ifdef OASIS_MEDIA_REJOIN
+    if (rendered > 0 && can_paint && video->granted_focus == PROJECTED &&
+        i30_projection_surface() == video->window)
+        video->resume_picture = 1;
+#endif
     if (rendered && !video->rendered) {
         video->rendered = 1;
         wire->presented(wire->context);
@@ -2129,6 +2238,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef I30_VID1_STREAM23
     if (acknowledged)
         OutputDebugStringW(L"VID23 ACK\r\n");
+#endif
+#ifdef OASIS_MEDIA_REJOIN
+    if (!acknowledged) OutputDebugStringW(L"OASIS38 video credit failed.\r\n");
 #endif
     return acknowledged;
 }
@@ -2171,8 +2283,12 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
         /* Our video window is one. Serialize a second arrival without skipping
          * references or issuing credit for unfinished work. */
         while (video->worker.pending) {
-            if (!poll_projection(video))
+            if (!poll_projection(video)) {
+#ifdef OASIS_MEDIA_REJOIN
+                OutputDebugStringW(L"OASIS38 video serialized poll failed.\r\n");
+#endif
                 return 0;
+            }
             if (video->worker.pending)
                 Sleep(1);
         }
@@ -2407,6 +2523,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
                     exit_reason = 4U;
                     break;
                 }
+#ifdef OASIS_MEDIA_REJOIN
+            } else if (code == 12U) {
+                media_echo(&video, message, (unsigned)size);
+#endif
             } else if (code == AUDIO_FOCUS_REQUEST) {
 #ifdef I30_CE_WAVE_NATIVE
                 if (!audio_focus(&video, message, (unsigned)size)) {
