@@ -153,6 +153,9 @@ class AudioPreemption(unittest.TestCase):
             self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
         self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
 
+    def test_oasis38_soak(self):
+        self.run_arm('ce_oasis38_soak.c')
+
     def test_oasis38_rejoin(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')
 
@@ -186,7 +189,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000
-            if source == 'ce_oasis34_soak.c':
+            if source in ('ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
                 cpu.emu_start(entry, 0xfe000, timeout=600_000_000)
             else:
                 cpu.emu_start(entry, 0xfe000, count=limit)
