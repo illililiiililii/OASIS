@@ -1,4 +1,4 @@
-"""OASIS read-only A002 or A003 sources, disposable OEM WinCE journals only."""
+"""OASIS read-only A002, A003 or A004 sources, disposable OEM WinCE journals only."""
 import os
 import json
 import sys
@@ -14,14 +14,23 @@ A003_PINS = ('49ab566ff9a343473adb1c85b0707b64e4608fe0fd4e3697d41311adcf49ed69',
              '6e639a2e8f5972c6de49fc5f053152d73751eaff004ea0a8d4f1ad71b717b759')
 A003_MANIFEST = '6f3c34cb3020dbbd84a8b7a718c75d3aff688a7d1ed1b1dfd9ac813d96a41d3d'
 
+A004_ROOT = lab.WORK/'astra32/A004-PC-ONLY-HOLD'
+A004_PINS = ('e373adc186da0495ecb2e03f6a51608c48c7fc142504d0ba1244d21d4a9765c4',
+             'c987786835119c1149ca8e0071e8b218d51e0b89a71b84b5e5fedeb2013e0a6a')
+A004_MANIFEST = '11f091013fc51454ce59e7e5f859319a141c7c50c94c16234963f253da7cb85f'
+
 def main():
-    candidate = sys.argv[1:] == ['A003']
+    candidate = sys.argv[1:] in (['A003'],['A004'])
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
-    if candidate:
+    if sys.argv[1:] == ['A004']:
+        root_path, payloads, manifest = A004_ROOT, A004_PINS, A004_MANIFEST
+    elif candidate:
         root_path, payloads, manifest = A003_ROOT, A003_PINS, A003_MANIFEST
     if not __debug__ or (len(sys.argv)!=1 and not candidate) or lab.disk_usage(lab.WORK).free<12*1024**3:
         raise ValueError('fresh offline trial only')
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
+    if root_path == A004_ROOT:
+        lab.RUN=lab.WORK/'astra32/cycle-A004'
     assert lab.RUN.resolve()==lab.RUN
     lab.RUN.mkdir()
     lab.MANIFEST[root_path]=manifest

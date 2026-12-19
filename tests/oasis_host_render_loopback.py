@@ -97,16 +97,21 @@ def play_ce_block(playback, block):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zig', required=True, type=Path)
-    parser.add_argument('--ce-wire', action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--a004', action='store_true')
+    mode.add_argument('--ce-wire', action='store_true')
     args = parser.parse_args()
     block = None
-    if args.ce_wire:
+    if args.a004:
+        from oasis32_linked import session
+        block = session(tones=True)
+    elif args.ce_wire:
         from test_terra_duck_wire import run_vector
         block = run_vector(650, 650, 1300, 1200, 900)
     outputs = [row for row in wave_devices() if row['direction'] == 'playback']
     if len(outputs) != 1 or 'realtek' not in outputs[0]['name'].casefold():
         raise SystemExit('Expected the single local Realtek speaker endpoint')
-    with TemporaryDirectory() as temp:
+    with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         executable = Path(temp) / 'host-loopback.exe'
         source = Path(__file__).with_name('oasis_host_render_loopback.cpp')
         subprocess.run([str(args.zig), 'c++', '-O2', str(source), '-lole32',
@@ -117,7 +122,7 @@ def main():
             raise SystemExit('Test tones already present before playback')
         device = outputs[0]['device']
         observed = capture(executable, lambda: blocks.append(
-            play_ce_block(device, block) if args.ce_wire else play_tones(device)))
+            play_ce_block(device, block) if block else play_tones(device)))
     from hashlib import sha256
     print(json.dumps({'ce_arm_block_sha256': sha256(block).hexdigest() if block else None,
                       'endpoint': outputs[0]['name'], 'submitted_20ms_blocks': blocks[0],

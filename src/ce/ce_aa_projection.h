@@ -15,6 +15,15 @@
 #if defined(I30_DEVICE_BUILD) || !defined(I30_VIRTUAL_LCD_BENCH) || !defined(I30_CE_WAVE_NATIVE)
 #error Guidance trial requires isolated virtual LCD and PCM playback
 #endif
+#define I30_SHARED_AUDIO 1
+#endif
+#ifdef I30_USB_GUIDANCE
+#if !defined(I30_DEVICE_BUILD) || !defined(I30_CE_WAVE_NATIVE) || defined(I30_VIRTUAL_LCD_BENCH)
+#error USB guidance requires the native device audio build
+#endif
+#define I30_SHARED_AUDIO 1
+#endif
+#ifdef I30_SHARED_AUDIO
 #define I30_PROJECTION_GUIDANCE_CHANNEL 6U
 #endif
 

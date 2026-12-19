@@ -250,7 +250,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
-          guidance_trial=False):
+          guidance_trial=False, usb_guidance=False):
+    if usb_guidance and (not device_build or virtual_lcd_bench or not audio_playback or
+                         not bearssl_source or not h264_source or settings_only or guidance_trial):
+        raise ValueError('USB guidance requires native device playback, TLS and video')
     if guidance_trial and (device_build or not virtual_lcd_bench or not audio_playback or
                            not bearssl_source or not h264_source or settings_only):
         raise ValueError('Guidance trial requires isolated virtual LCD, TLS, video and playback; never a device build')
@@ -483,6 +486,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         units.extend(('-DI30_CE_WAVE_NATIVE=1', source / 'ce_wave.c'))
                     if guidance_trial:
                         units.append('-DI30_GUIDANCE_TRIAL=1')
+                    if usb_guidance:
+                        units.append('-DI30_USB_GUIDANCE=1')
                     if audio_capture:
                         units.append('-DI30_CE_WAVE_CAPTURE=1')
                     if h264_profile:
@@ -531,6 +536,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['aa_diagnostics'] = bool(aa_diagnostics)
                 if guidance_trial:
                     report[target]['guidance_trial_virtual_only'] = True
+                if usb_guidance:
+                    report[target]['usb_guidance'] = 'USB selection only, PCM16 mono 16 kHz, 25% media gain'
             if directdraw_output and target in (DRIVER, NAVIGATION_MODULE):
                 report[target]['directdraw_output'] = True
                 if ddraw_recheck:
@@ -701,6 +708,7 @@ def main(*, _phone_header=None, _stream23=False):
                         help='Advertise the head unit’s clock-based day/night display mode as an AAP sensor')
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
+    parser.add_argument('--usb-guidance', action='store_true', help='Device USB music and guidance mixer')
     parser.add_argument('--guidance-trial', action='store_true',
                         help='Isolated virtual-only guidance channel experiment; forbidden for device builds')
     parser.add_argument('--audio-capture', action='store_true',
@@ -832,7 +840,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance)
     print(json.dumps(report, indent=2))
 
 

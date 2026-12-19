@@ -3,9 +3,6 @@
 #include "ce_aa_usb.h"
 #include "bearssl.h"
 #include "ce_aa_field_diag.h"
-#ifdef I30_GUIDANCE_TRIAL
-#include "experiments/ce_guidance_services.h"
-#endif
 #ifdef I30_NATIVE_VIDEO
 #include "ce_aa_projection.h"
 #include "ce_aa_video.h"
@@ -14,7 +11,10 @@
 #ifdef I30_CE_WAVE_NATIVE
 #include "ce_wave.h"
 #endif
-#if defined(I30_GUIDANCE_TRIAL) && I30_TRIAL_GUIDANCE_CHANNEL != I30_PROJECTION_GUIDANCE_CHANNEL
+#ifdef I30_SHARED_AUDIO
+#include "experiments/ce_guidance_services.h"
+#endif
+#if defined(I30_SHARED_AUDIO) && I30_TRIAL_GUIDANCE_CHANNEL != I30_PROJECTION_GUIDANCE_CHANNEL
 #error Guidance discovery and projection channel mismatch
 #endif
 #ifdef I30_UI_CONFIG_DISCOVERY
@@ -194,7 +194,7 @@ typedef struct Session {
     ProtectedMessage audio_rx;
     uint8_t audio[0x4000];
 #endif
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     ProtectedMessage guidance_rx;
     uint8_t guidance[0x4000];
 #endif
@@ -1574,7 +1574,7 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
                 output = s->audio;
                 limit = sizeof(s->audio);
 #endif
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
             } else if (*channel == I30_PROJECTION_GUIDANCE_CHANNEL) {
                 pending = &s->guidance_rx;
                 output = s->guidance;
@@ -1828,7 +1828,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         } else if (usb_audio) {
             OutputDebugStringW(L"i30 CE PCM playback format is unavailable.\r\n");
         }
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         /* Guidance only. System audio is deliberately not offered. */
         {
             int added = i30_trial_guidance_service(s->control + end, sizeof(s->control) - end,

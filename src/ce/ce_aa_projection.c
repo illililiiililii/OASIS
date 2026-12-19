@@ -19,7 +19,7 @@ int32_t SendMessageW(CE_HANDLE, uint32_t, uint32_t, int32_t);
 #ifdef I30_CE_WAVE_NATIVE
 #include "ce_wave.h"
 #endif
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
 #include "experiments/ce_guidance_channels.h"
 #endif
 #ifdef I30_UI_CONFIG_EXPERIMENT
@@ -142,13 +142,13 @@ typedef struct Projection {
     I30Playback *audio_output;
     unsigned audio_used;
     uint8_t *audio_block;
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     enum VideoState guidance_state;
     uint32_t guidance_session;
     unsigned revoked_inflight;
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
-    uint64_t shared_audio_due;
+    uint64_t shared_audio_due, busy_deadline;
     uint32_t shared_audio_tick;
 #endif
 #if defined(I30_PCM_CREDIT_TRIAL) && !defined(I30_VIRTUAL_LCD_BENCH)
@@ -1112,15 +1112,17 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
 #endif
 
 #ifdef I30_CE_WAVE_NATIVE
- #ifdef I30_GUIDANCE_TRIAL
+ #ifdef I30_SHARED_AUDIO
 static void stop_shared_audio(Projection *video, unsigned mask)
 {
     I30TrialChannels *channels = video->shared_audio;
     if (channels) {
         i30_trial_channels_stop(channels, mask);
         if (!channels->audio.queue.used[0] && !channels->audio.queue.used[1] &&
-            !channels->pending[0] && !channels->pending[1])
+            !channels->pending[0] && !channels->pending[1]) {
             video->shared_audio_due = 0;
+            video->busy_deadline = 0;
+        }
     }
     if ((mask & 1U) && video->audio_state == STREAMING)
         video->audio_state = CONFIGURED;
@@ -1194,7 +1196,7 @@ static void check_music_start(Projection *video)
 
 static void release_audio(Projection *video)
 {
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     if (video->usb_audio) {
         /* Each channel grants a single outstanding packet. A pending
          * private copy already consumed that grant. */
@@ -1326,7 +1328,7 @@ static int pump_audio_credit(Projection *video)
 }
 #endif
 
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
 #define SHARED_AUDIO_PERIOD_MS 20U
 
 static int start_shared_audio(Projection *video, unsigned stream, uint32_t session)
@@ -1400,6 +1402,8 @@ static int pump_shared_audio(Projection *video)
     video->shared_audio_time += (uint32_t)(tick - video->shared_audio_tick);
     video->shared_audio_tick = tick;
     const uint64_t now = video->shared_audio_time;
+    if (video->busy_deadline && now >= video->busy_deadline)
+        return lose_audio_focus(video);
     for (unsigned stream = 0; stream < 2U; ++stream)
         if (channels->pending[stream] &&
             i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video) < 0)
@@ -1426,6 +1430,10 @@ static int pump_shared_audio(Projection *video)
                           i30_trial_channels_render(channels, write_shared_audio, video);
     if (rendered < 0)
         return lose_audio_focus(video);
+    if (rendered)
+        video->busy_deadline = 0;
+    else if (!video->busy_deadline)
+        video->busy_deadline = now + 250U;
     /* Retry a busy driver without consuming queued data or spinning at one tick. */
     video->shared_audio_due = now + (rendered ? SHARED_AUDIO_PERIOD_MS : 1U);
     return 1;
@@ -1438,13 +1446,13 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     const I30SecureChannel *wire = video->wire;
     const unsigned channel = I30_PROJECTION_AUDIO_CHANNEL;
     uint32_t one = 0, two = 0;
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
         video->revoked_inflight &= ~1U;
 #endif
     if (flags == CONTROL) {
         if (code == CLOSE) {
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
             if (video->usb_audio)
                 stop_shared_audio(video, 1U);
             else
@@ -1464,7 +1472,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     if (flags || video->audio_state == ADVERTISED)
         return 0;
     if (code == DATA) {
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         if (video->usb_audio) {
             int late = late_audio(video, 1U, length);
             if (late) return late > 0;
@@ -1477,7 +1485,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             return 0;
 #endif
         I30_FIELD_COUNT(video->diag, pcm_received, length - 10U);
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         if (video->usb_audio)
             return receive_shared_audio(video, I30_MIX_MEDIA, video->audio_session,
                                         message + 10U, length - 10U);
@@ -1568,7 +1576,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                     GetTickCount() - video->music_wait_tick : 0xffffffffU);
         video->music_wait = 0;
 #endif
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         if (video->usb_audio && !start_shared_audio(video, I30_MIX_MEDIA, one))
             return 0;
 #endif
@@ -1583,7 +1591,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
 #endif
         if (video->audio_state != STREAMING)
             return 1;
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         if (video->usb_audio) {
             stop_shared_audio(video, 1U);
             return 1;
@@ -1596,7 +1604,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     return 0;
 }
 
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
 static int guidance_message(Projection *video, unsigned flags, unsigned code,
                             const uint8_t *message, unsigned length)
 {
@@ -1864,7 +1872,7 @@ static int poll_projection(void *context)
 #ifdef I30_CE_WAVE_NATIVE
     if (!yield_preempted_audio(video))
         return 0;
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     if (!pump_shared_audio(video))
         return 0;
 #endif
@@ -2328,7 +2336,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             continue;
         }
 #endif
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
         if (channel == I30_PROJECTION_GUIDANCE_CHANNEL && video.playback && video.usb_audio) {
             if (!guidance_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
@@ -2378,7 +2386,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         CloseHandle(video.video_stopped);
 #ifdef I30_CE_WAVE_NATIVE
     release_audio(&video);
-#ifdef I30_GUIDANCE_TRIAL
+#ifdef I30_SHARED_AUDIO
     if (video.shared_audio)
         LocalFree(video.shared_audio);
 #endif
