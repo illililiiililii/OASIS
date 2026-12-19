@@ -299,6 +299,9 @@ def execute(args, guest=None):
                 raise ValueError((reason, faults[:1], events[-2:]))
             if not any(e[:2] == ['0x83d992a4','0x83c00804'] for e in events):
                 raise ValueError('missing firmware store')
+            inspect_boot = getattr(args, 'inspect_boot', None)
+            if inspect_boot:
+                inspect_boot(dict(regs))
             guest.mem_write(BASE+0x804, bytes(ram[0x804:0x808]))
             pool = None
             message = yield None
