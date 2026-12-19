@@ -1,0 +1,47 @@
+{
+  "baseline36": "AssertionError: (2, 1, 0, b'\\x84>|\\xc1', b'\\xa1\\x1f_\\x00')",
+  "gap80before": "AssertionError: (2, 1, 0, b'\\x84>|\\xc1', b'\\xa1\\x1f_\\x00')",
+  "rev36": {
+    "dll": "43271b1d2fb84060afcba0fa93faf64b65f64c21a09b5a2a3dfc4ef1b0b5df6a",
+    "mode": "audio between video frames 8 and 9, mock wave",
+    "pairs": 6,
+    "credits": 13,
+    "pcm_ms": 300,
+    "wave_blocks": 15,
+    "arm_peak_alloc": 3329798,
+    "frames": 12,
+    "goodbye": true
+  },
+  "gap80after": {
+    "dll": "43271b1d2fb84060afcba0fa93faf64b65f64c21a09b5a2a3dfc4ef1b0b5df6a",
+    "mode": "audio between video frames 8 and 9, mock wave",
+    "pairs": 6,
+    "pattern": [
+      20,
+      80,
+      40
+    ],
+    "credits": 13,
+    "pcm_ms": 300,
+    "wave_blocks": 15,
+    "arm_peak_alloc": 3329798,
+    "frames": 12,
+    "goodbye": true
+  },
+  "paced36": {
+    "dll": "43271b1d2fb84060afcba0fa93faf64b65f64c21a09b5a2a3dfc4ef1b0b5df6a",
+    "mode": "audio between video frames 8 and 9, mock wave",
+    "pairs": 12900,
+    "credits": 25801,
+    "pcm_ms": 602020,
+    "wave_blocks": 30101,
+    "arm_peak_alloc": 3329798,
+    "frames": 12,
+    "goodbye": true,
+    "pattern": [
+      20,
+      40,
+      80
+    ]
+  }
+}

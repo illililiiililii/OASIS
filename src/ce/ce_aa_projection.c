@@ -1423,11 +1423,19 @@ static int pump_shared_audio(Projection *video)
     if (video->busy_deadline && now >= video->busy_deadline)
         return lose_audio_focus(video);
 #ifdef OASIS_JOIN_20
-    /* Only bridge inter-channel skew on a new single 20 ms packet.
-     * Do not extend a deadline for a second packet or a driver retry. */
-    const int single = channels->pending[0] && !channels->offset[0] &&
-                       channels->length[0] == I30_MIX_BLOCK_BYTES &&
-                       !channels->audio.queue.used[0];
+    /* Bridge inter-channel skew only on the first block of a fresh packet.
+     * A multi-block packet after an idle gap can also see a past-due clock.
+     * Never start a new deadline on a partial pump or a driver retry. */
+    const unsigned packet_bytes = channels->length[I30_MIX_MEDIA];
+    const int pairable = channels->pending[I30_MIX_MEDIA] &&
+                          !channels->offset[I30_MIX_MEDIA] &&
+                          !channels->audio.queue.used[I30_MIX_MEDIA] &&
+                          (packet_bytes == I30_MIX_BLOCK_BYTES
+#ifdef OASIS_PAIR_MULTIBLOCK
+                           || packet_bytes == 2U * I30_MIX_BLOCK_BYTES
+                           || packet_bytes == 4U * I30_MIX_BLOCK_BYTES
+#endif
+                          );
 #endif
 #ifdef OASIS_MIX_WINDOW_TRIAL
     const int new_media = channels->pending[I30_MIX_MEDIA] &&
@@ -1463,7 +1471,7 @@ static int pump_shared_audio(Projection *video)
     if (guide) video->missed_prompt = 0;
     if (guide || video->guidance_state != STREAMING || video->busy_deadline)
         video->pair_until = 0;
-    else if (single && !video->missed_prompt && !video->pair_until)
+    else if (pairable && !video->missed_prompt && !video->pair_until)
         video->pair_until = now + 3U * SHARED_AUDIO_PERIOD_MS;
     if (video->pair_until && now < video->pair_until)
         return 1;

@@ -275,7 +275,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
-          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, bounded_exit=False, return_probe=False,
+          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, bounded_exit=False, return_probe=False,
           device_identity=None):
     profile = None
     if device_identity is not None:
@@ -286,6 +286,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if pair_multiblock and not join_20:
+        raise ValueError('Multi-block pairing requires bounded pairing')
     if join_20 and not playback_four:
         raise ValueError('Paired audio requires extended USB output')
     if playback_four and not usb_guidance:
@@ -538,6 +540,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             units.append('-DOASIS_PLAYBACK_FOUR=1')
                         if join_20:
                             units.append('-DOASIS_JOIN_20=1')
+                            if pair_multiblock:
+                                units.append('-DOASIS_PAIR_MULTIBLOCK=1')
                     if audio_capture:
                         units.append('-DI30_CE_WAVE_CAPTURE=1')
                     if h264_profile:
@@ -593,6 +597,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['guidance_trial_virtual_only'] = True
                 if usb_guidance:
                     report[target]['prompt_pair_ms'] = 60 if join_20 else 0
+                    if pair_multiblock:
+                        report[target]['prompt_packet_ms'] = [20, 40, 80]
                     report[target]['playback_slots'] = 4 if playback_four else 3
                     report[target]['usb_guidance'] = 'USB selection only, PCM16 mono 16 kHz, 25% media gain'
             if directdraw_output and target in (DRIVER, NAVIGATION_MODULE):
@@ -768,6 +774,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
     parser.add_argument('--device-identity', type=Path, help='Pin public client, ca and peer DER SHA-256 from JSON')
     parser.add_argument('--bounded-exit', action='store_true', help='Yield display then negotiate authenticated local shutdown')
+    parser.add_argument('--pair-multiblock', action='store_true', help='Pair fresh 40/80 ms music after idle gaps')
     parser.add_argument('--join-20', action='store_true', help='Bound the short USB music and prompt pairing interval')
     parser.add_argument('--playback-four', action='store_true', help='Opt-in fourth 20 ms output slot for USB guidance')
     parser.add_argument('--usb-guidance', action='store_true', help='Device USB music and guidance mixer')
@@ -902,7 +909,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity)
     print(json.dumps(report, indent=2))
 
 

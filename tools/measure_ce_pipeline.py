@@ -258,7 +258,7 @@ class Bench(ce.NativeUsbStress):
                 self.put(ce.STACK + (i-4)*4, value)
         cpu.reg_write(PC, self.base + rva)
         for _ in range(getattr(self, 'handoff_limit', len(self.frames) + 4)):
-            cpu.emu_start(cpu.reg_read(PC), ce.MARK, timeout=90_000_000)
+            cpu.emu_start(cpu.reg_read(PC), ce.MARK, timeout=getattr(self, 'owner_timeout_us', 90_000_000))
             if cpu.reg_read(PC) == ce.MARK:
                 return cpu.reg_read(R0)
             assert self.task and self.handles[self.ready][1]
