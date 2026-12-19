@@ -5,6 +5,7 @@
 #ifndef OASIS_DEVICE_POOL_H
 #define OASIS_DEVICE_POOL_H
 #include "experiments/ce_dsp_lease.h"
+#include "ce_aa_ddraw.h"
 
 typedef struct {
     I30Lease lease;
@@ -91,6 +92,48 @@ static inline int pool_display(OASISPool *p,const OASISFrame *f,enum I30LeaseEve
         return 0;
     if (!lease_event(&p->lease,f->key,event,in,out,shift)) return 0;
     p->scan=event==I30_SHOW;
+    return 1;
+}
+
+/* Alternative to direct DSS scanout. Copy exactly once into a private
+ * CPU allocation in the existing WM_COPYDATA format, never export a DMA
+ * address. Caller guarantees no physical alias to VIDEO, stable page locks
+ * and a separate live display grant until delivery. Poll the revocation
+ * latch between rows. Never call SendMessage under the pool lock. */
+typedef struct {
+    I30VideoGeometry shape;
+    uint32_t pixels[800*480/2];
+} OASISPacket;
+typedef int (*OASISGranted)(const OASISFrame *);
+static inline int pool_snapshot(OASISPool *p,const OASISFrame *f,
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,
+    OASISPacket *private_packet,size_t capacity,OASISGranted granted,I30DdrawCopy *copy)
+{
+    I30Lease *l=&p->lease;
+    if (!copy) return 0;
+    *copy=(I30DdrawCopy){0};
+    if (!pool_matches(p,f) || !p->writer || l->state!=I30_READY ||
+        l->revoked || l->blockers || !lease_mapping(l,in,out,l->bytes,shift))
+        return 0;
+    /* One attempt per retired writer. Never retry an abandoned snapshot. */
+    l->state=I30_RETIRE;
+    const uintptr_t start=(uintptr_t)private_packet;
+    if (!granted || !start || (start&3U) || capacity<sizeof(*private_packet) ||
+        start>UINTPTR_MAX-sizeof(*private_packet)) return 0;
+    const uintptr_t end=start+sizeof(*private_packet);
+    if ((start<l->dst_va+l->dst_span && end>l->dst_va) ||
+        (start<l->src_va+l->src_span && end>l->src_va)) return 0;
+    const volatile uint32_t *pixels=(const volatile uint32_t *)(uintptr_t)l->dst_va;
+    for (unsigned y=0;y<480;y++){
+        if (granted(f)!=1) return 0;
+        for (unsigned x=y*400;x<(y+1)*400;x++)
+            private_packet->pixels[x]=pixels[x];
+    }
+    __asm__ volatile("dsb sy" ::: "memory");
+    if (granted(f)!=1 || l->revoked || l->blockers ||
+        !lease_mapping(l,in,out,l->bytes,shift)) return 0;
+    private_packet->shape=(I30VideoGeometry){800,480,0,0,800,480};
+    *copy=(I30DdrawCopy){I30_DDRAW_UYVY_TAG,sizeof(*private_packet),private_packet};
     return 1;
 }
 
