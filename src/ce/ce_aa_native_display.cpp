@@ -134,6 +134,9 @@ struct Projection {
     Button pressed;
     unsigned guide_page;
     bool touch_enabled, touch_pressed, touch_reset, failure_counted;
+#ifdef OASIS_CONTACT_RELEASE
+    bool touch_await_up;
+#endif
     unsigned touch_head, touch_count;
     uint32_t touch_position;
     uint32_t touches[32];
@@ -504,6 +507,12 @@ bool video_active(const Projection *state)
 
 void reset_touch(Projection *state)
 {
+#ifdef OASIS_CONTACT_RELEASE
+    // AA will synthesize UP for this contact. Re-enabling the reader
+    // cannot establish a new physical contact while it is still held.
+    if (state->touch_pressed)
+        state->touch_await_up = true;
+#endif
     state->touch_head = state->touch_count = 0;
     state->touch_pressed = false;
     state->touch_reset = true;
@@ -540,6 +549,13 @@ uint32_t read_touch(CE_HANDLE window, Projection *state, uint32_t request)
 void queue_touch(Projection *state, uint32_t message, int32_t detail)
 {
     constexpr unsigned capacity = sizeof(state->touches) / sizeof(state->touches[0]);
+#ifdef OASIS_CONTACT_RELEASE
+    if (state->touch_await_up) {
+        if (message == wm_lbuttonup)
+            state->touch_await_up = false;
+        return;
+    }
+#endif
     int x = static_cast<int16_t>(detail);
     int y = static_cast<int16_t>(static_cast<uint32_t>(detail) >> 16);
     bool inside = x >= 0 && x < I30_VIDEO_WIDTH && y >= 0 && y < I30_VIDEO_HEIGHT;
@@ -904,12 +920,22 @@ void refresh(CE_HANDLE window, Projection *state)
 
 void handle_touch(CE_HANDLE window, Projection *state, uint32_t message, int32_t detail)
 {
+#ifdef OASIS_CONTACT_RELEASE
+    // Preserve ordinary status-button handling if AA lost the window.
+    if (message == wm_lbuttonup)
+        state->touch_await_up = false;
+#endif
     if (video_active(state)) {
         state->pressed = Button::None;
         if (state->touch_enabled && touch_visible(window, state))
             queue_touch(state, message, detail);
-        else
+        else {
             reset_touch(state);
+#ifdef OASIS_CONTACT_RELEASE
+            if (message == wm_lbuttonup)
+                state->touch_await_up = false;
+#endif
+        }
     } else if (message == wm_lbuttondown) {
         state->pressed = button_at(state, detail);
         if (state->pressed != Button::None)
@@ -1045,6 +1071,10 @@ extern "C" int I30RouteProjectionTouch(CE_HANDLE source, uint32_t message, int32
         if ((hit != window && hit != source && hit != state->map) || !ScreenToClient(window, &point)) {
             state->pressed = Button::None;
             reset_touch(state);
+#ifdef OASIS_CONTACT_RELEASE
+            if (message == wm_lbuttonup)
+                state->touch_await_up = false;
+#endif
             return 0;
         }
         detail = static_cast<int32_t>((static_cast<uint32_t>(point.y) << 16) | (static_cast<uint32_t>(point.x) & 0xffffU));

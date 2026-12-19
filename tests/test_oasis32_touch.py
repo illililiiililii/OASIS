@@ -22,12 +22,13 @@ class ContactQueue(unittest.TestCase):
 
 
 PRE = """
+#define OASIS_CONTACT_RELEASE 1
 #include <stdint.h>
 enum { wm_lbuttondown=0x201, wm_lbuttonup=0x202, wm_mousemove=0x200,
        I30_VIDEO_WIDTH=800, I30_VIDEO_HEIGHT=480 };
 struct Projection {
     uint32_t touches[32], touch_position, touch_head, touch_count;
-    bool touch_pressed, touch_reset;
+    bool touch_pressed, touch_reset, touch_await_up;
 };
 """
 CASES = """
@@ -57,6 +58,26 @@ extern "C" int exercise() {
     reset_touch(&s);
     queue_touch(&s,wm_mousemove,200);
     queue_touch(&s,wm_lbuttonup,200);
-    return s.touch_reset && !s.touch_count && !s.touch_pressed ? 0 : 3;
+    if (!s.touch_reset || s.touch_count || s.touch_pressed) return 3;
+    // A DOWN already reached AA. RESET emits its synthetic UP. A held
+    // digitizer sample after re-enable must not generate a second tap.
+    s.touch_reset=false;
+    queue_touch(&s,wm_lbuttondown,75);
+    if (s.touch_count!=1) return 4;
+    s.touch_count=0;
+    reset_touch(&s);
+    reset_touch(&s);
+    s.touch_reset=false;
+    queue_touch(&s,wm_lbuttondown,75);
+    queue_touch(&s,wm_mousemove,88);
+    queue_touch(&s,wm_lbuttondown,89);
+    queue_touch(&s,wm_lbuttonup,89);
+    if (s.touch_count || s.touch_pressed || s.touch_await_up) return 5;
+    // Distinct rapid taps, even at the same pixel, must both survive.
+    for (int i=0;i<2;++i) {
+        queue_touch(&s,wm_lbuttondown,75);
+        queue_touch(&s,wm_lbuttonup,75);
+    }
+    return s.touch_count==4 && !s.touch_pressed ? 0 : 6;
 }
 """
