@@ -46,7 +46,8 @@ static int drop(const OASISFrame *f,uint32_t va,uint32_t pa,uint32_t n){
         (va==0x31000000 && pa==f->source && n==4096);
 }
 #define FREE() pool_release_ce061(&p,&f,&in,&out,8,drop)
-#define SHOW(e) pool_display(&p,&f,I30_##e,&in,&out,8)
+#define SCAN(id) pool_begin_scan(&p,&f,&in,&out,8,id)
+#define END() pool_end_scan(&p,&end,&in,&out,8)
 static int rows,cut;
 static int granted(const OASISFrame *f){return ++rows!=cut && f->epoch==1;}
 int probe(void){
@@ -67,14 +68,28 @@ int probe(void){
             CHECK(!pool_bind(&p,p.lease.key,&in,2517,0,8,&f));
         }else{
             CHECK(pool_bind(&p,p.lease.key,&in,2517,&out,8,&f));
-            int sent=pool_publish(&p,&f,&in,&out,8,cache,cache,0x100000001ULL);
+            OASISVid061 req;
+            int sent=pool_publish(&p,&f,&in,&out,8,cache,cache,0x100000001ULL,&req);
             CHECK(sent==(j!=1 && j!=2));
             if(sent){
                 OASISCompletion c={f,0x100000001ULL,71,71,71,2517,768000,0,0,0};
+                CHECK(req.input_va==in.va && req.output_va==out.va && !req.input_pa &&
+                      !req.output_pa && req.input_size==2517 && req.reserved34[1]==UINT32_MAX);
+                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
+                OASISPool alt=p;
+                CHECK(!pool_vid_reply(&alt,&f,c.work_id,&req,1,0) && alt.lease.state==I30_QUARANTINE);
+                req.input_pa=in.pa;req.output_pa=out.pa;
+                req.reserved34[1]=2517;req.reserved34[2]=1;
+                alt=p;
+                CHECK(!pool_vid_reply(&alt,&f,c.work_id,&req,1,0) && alt.lease.state==I30_QUARANTINE);
+                req.status=0;
+                CHECK(!pool_vid_reply(&p,&f,c.work_id-1,&req,1,0));
+                CHECK(pool_vid_reply(&p,&f,c.work_id,&req,1,0) && p.lease.state==I30_DMA);
+                CHECK(!pool_vid_reply(&p,&f,c.work_id,&req,1,0));
                 old=f;old.frame++;
                 CHECK(!pool_retired_writer(&p,&old,&in,&out,8,cache,&c) && calls==2);
                 if(j==7){lease_block(&p.lease,I30_REAR,1);lease_block(&p.lease,I30_REAR,0);}
-                CHECK(!FREE() && !SHOW(SHOW));
+                CHECK(!FREE() && !SCAN(17));
                 c.work_id=1;
                 CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
                 c.work_id=p.submission;c.pending=1;
@@ -134,7 +149,12 @@ int probe(void){
                             CHECK(!pool_matches(&q,&f) && !lease_matches(&q.lease,f.key));
                             CHECK(q.submission==c.work_id && q.retired_write==71 && calls==3);
                             calls=0;
-                            CHECK(pool_publish(&q,&next,&in,&out,8,cache,cache,c.work_id+1));
+                            CHECK(pool_publish(&q,&next,&in,&out,8,cache,cache,c.work_id+1,&req));
+                            CHECK(!q.reply && !req.output_pa && req.reserved34[2]==UINT32_MAX);
+                            req.input_pa=in.pa;req.output_pa=out.pa;
+                            req.status=0;req.reserved34[1]=4096;req.reserved34[2]=0;
+                            CHECK(!pool_vid_reply(&q,&f,c.work_id+1,&req,1,0));
+                            CHECK(pool_vid_reply(&q,&next,c.work_id+1,&req,1,0));
                             CHECK(!pool_retired_writer(&q,&next,&in,&out,8,cache,&c));
                             c.identity=next;
                             c.work_id++;
@@ -149,13 +169,33 @@ int probe(void){
                             CHECK(q.lease.state==I30_RETIRE && !q.copied && calls==3);
 #undef AGAIN
                         }else CHECK(!msg.data && !msg.tag && !msg.size);
-                        CHECK((j!=10 || rows==23) && !SHOW(SHOW) && FREE() && !FREE());
+                        CHECK((j!=10 || rows==23) && !SCAN(17) && FREE() && !FREE());
                         continue;
                     }
-                    CHECK(SHOW(SHOW)==(j!=7));
+                    CHECK(!SCAN(0) && SCAN(17)==(j!=7));
                     if(j!=7){
                         if(j==8)lease_block(&p.lease,I30_DMB,1);
-                        CHECK(!FREE() && SHOW(SCAN_ENDED));
+                        OASISScanEnd end={f,c.work_id,17,17,0,0,0};
+                        CHECK(!FREE() && !SCAN(18));
+                        end.identity.frame++;
+                        CHECK(!END());
+                        end.identity=f;
+                        end.work_id--;
+                        CHECK(!END());
+                        end.work_id++;
+                        end.display_id--;
+                        CHECK(!END());
+                        end.display_id++;
+                        end.active_banks=2;
+                        CHECK(!END() && !FREE());
+                        end.active_banks=0;
+                        end.pending_reads=1;
+                        CHECK(!END() && !FREE());
+                        end.pending_reads=0;
+                        end.retired_id--;
+                        CHECK(!END() && !FREE());
+                        end.retired_id++;
+                        CHECK(END() && !END());
                     }
                     if(j>=13){
                         CHECK(!FREE() && !FREE() && p.lease.state==I30_QUARANTINE);

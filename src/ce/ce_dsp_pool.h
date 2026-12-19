@@ -7,11 +7,12 @@
 #include "experiments/ce_dsp_lease.h"
 #include "ce_aa_ddraw.h"
 #include "ce_dsp_vm.h"
+#include "ce_vid061.h"
 
 typedef struct {
     I30Lease lease;
-    uint32_t owner_epoch, frame, writer, scan, released, copied;
-    uint64_t submission, retired_write;
+    uint32_t owner_epoch, frame, writer, scan, released, copied, reply;
+    uint64_t submission, retired_write, display_id;
 } OASISPool;
 
 typedef struct {
@@ -41,7 +42,7 @@ static inline int pool_claim(OASISPool *p,uint32_t epoch,uint32_t handle,uint32_
     p->owner_epoch=epoch;
     ++p->frame;
     p->released=0;
-    p->writer=p->scan=p->copied=0;
+    p->writer=p->scan=p->copied=p->reply=0;
     return 1;
 }
 
@@ -62,10 +63,11 @@ static inline int pool_bind(OASISPool *p, I30LeaseKey key,
 typedef int (*OASISCache)(uint32_t va,uint32_t length);
 static inline int pool_publish(OASISPool *p,const OASISFrame *f,
     const I30DspPages *in,const I30DspPages *out,unsigned shift,
-    OASISCache clean,OASISCache prepare_output,uint64_t submission)
+    OASISCache clean,OASISCache prepare_output,uint64_t submission,OASISVid061 *request)
 {
     I30Lease *l=&p->lease;
-    if (!pool_matches(p,f) || l->state!=I30_BOUND || l->blockers) return 0;
+    if (!request || !pool_matches(p,f) || l->state!=I30_BOUND || l->blockers ||
+        l->revoked || l->bytes>300u*1024u) return 0;
     /* A driver-issued, never-recycled work ID under the pool lock.
      * A caller-local counter or the VID slot is not a submission ID. */
     if (!submission || submission<=p->submission) return pool_fail(p);
@@ -73,7 +75,33 @@ static inline int pool_publish(OASISPool *p,const OASISFrame *f,
     if (!lease_mapping(l,in,out,l->bytes,shift) || !clean || !prepare_output ||
         clean(l->src_va,l->src_span)!=1 || prepare_output(l->dst_va,l->dst_span)!=1)
         return pool_fail(p);
+    /* Caller supplies distinct private storage under the same lock.
+     * Never forward a previous in-place response or populate its PA fields.
+     * Only the verified 800x480 UYVY, no CSC adjustment profile. */
+    *request=(OASISVid061){.codec=6,.status=UINT32_MAX,.width=800,.height=480,
+        .surface_width=800,.surface_height=480,.pitch=1600,
+        .input_va=l->src_va,.input_size=l->bytes,.output_va=l->dst_va,.slot=f->key.slot};
+    request->reserved34[1]=request->reserved34[2]=UINT32_MAX;
     return lease_submit(l,f->key,in,out,l->bytes,shift);
+}
+
+/* Consume the synchronous metadata before accepting a separately sourced
+ * retirement. VID success alone cannot move the lease out of I30_DMA. */
+static inline int pool_vid_reply(OASISPool *p,const OASISFrame *f,uint64_t work,
+    const OASISVid061 *r,int accepted,uint32_t status)
+{
+    I30Lease *l=&p->lease;
+    if (!pool_matches(p,f) || l->state!=I30_DMA || p->reply || work!=p->submission)
+        return 0;
+    if (!r || accepted!=1 || status || r->status || r->slot!=f->key.slot ||
+        r->other_slot || r->codec!=6 || r->width!=800 || r->height!=480 ||
+        r->surface_width!=800 || r->surface_height!=480 || r->pitch!=1600 ||
+        r->csc[0] || r->csc[1] || r->csc[2] || r->input_va!=l->src_va ||
+        r->output_va!=l->dst_va || r->input_pa!=l->src || r->output_pa!=l->dst ||
+        r->input_size!=l->bytes || r->reserved34[1]!=l->bytes || r->reserved34[2]>1)
+        return pool_fail(p);
+    p->reply=1;
+    return 1;
 }
 
 /* Internal normalized completion, not the VID or TI wire layout.
@@ -99,7 +127,7 @@ static inline int pool_retired_writer(OASISPool *p,const OASISFrame *f,
     if (!done || done->work_id!=p->submission || !pool_matches(p,&done->identity))
         return 0;
     if (done->error) return pool_fail(p);
-    if (done->pending || done->retained) return 0;
+    if (!p->reply || done->pending || done->retained) return 0;
     /* The provider must extend the fence monotonically across the pool
      * lifetime. Never accept a recycled write watermark on a new work ID. */
     if (done->last_write<=p->retired_write || done->visible_through!=done->last_write ||
@@ -114,13 +142,35 @@ static inline int pool_retired_writer(OASISPool *p,const OASISFrame *f,
     return 1;
 }
 
-static inline int pool_display(OASISPool *p,const OASISFrame *f,enum I30LeaseEvent event,
+/* A VID writer fence does not retire the LCD reader. A hardware display
+ * provider must reserve a monotonically extending presentation ID and
+ * retire it only after both DSS banks and all outstanding reads are clear.
+ * Neither a register flip nor a single vsync proves this. */
+typedef struct {
+    OASISFrame identity;
+    uint64_t work_id, display_id, retired_id;
+    uint32_t active_banks, pending_reads, error;
+} OASISScanEnd;
+
+static inline int pool_begin_scan(OASISPool *p,const OASISFrame *f,
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,uint64_t display_id)
+{
+    if (!pool_matches(p,f) || !p->writer || p->scan || display_id<=p->display_id ||
+        !lease_event(&p->lease,f->key,I30_SHOW,in,out,shift)) return 0;
+    p->display_id=display_id;
+    p->scan=1;
+    return 1;
+}
+
+static inline int pool_end_scan(OASISPool *p,const OASISScanEnd *end,
     const I30DspPages *in,const I30DspPages *out,unsigned shift)
 {
-    if (!pool_matches(p,f) || !p->writer || (event!=I30_SHOW && event!=I30_SCAN_ENDED))
-        return 0;
-    if (!lease_event(&p->lease,f->key,event,in,out,shift)) return 0;
-    p->scan=event==I30_SHOW;
+    if (!p->scan || !end || !pool_matches(p,&end->identity) ||
+        end->work_id!=p->submission || end->display_id!=p->display_id) return 0;
+    if (end->error) return pool_fail(p);
+    if (end->active_banks || end->pending_reads || end->retired_id!=p->display_id) return 0;
+    if (!lease_event(&p->lease,end->identity.key,I30_SCAN_ENDED,in,out,shift)) return 0;
+    p->scan=0;
     return 1;
 }
 
@@ -192,7 +242,7 @@ static inline int pool_next_au(OASISPool *p,const OASISFrame *previous,
     ++p->frame;
     l->bytes=bytes;
     l->state=I30_BOUND;
-    p->copied=p->writer=0;
+    p->copied=p->writer=p->reply=0;
     *next=(OASISFrame){l->key,p->owner_epoch,p->frame,l->src,l->dst};
     return 1;
 }
