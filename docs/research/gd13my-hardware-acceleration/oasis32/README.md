@@ -1,10 +1,99 @@
 # OASIS A004 • GD13MY.KOR.SOP.00.061.A004
 
-Vehicle HOLD. This PC candidate is built from e9e64eb with the audio changes
-in 00a3621. It is not ready for vehicle use. Do not copy the lab identity,
-the virtual peer or its sector overlays to a field image.
+## Current integrated PC build
 
-## Preferred PC build
+Vehicle HOLD. Use Workspace/astra32/A004-AV-PC-ONLY-HOLD. Keep earlier
+A004 builds distinct by hash. [Candidate](av-candidate.json),
+[package and write scope](av-audit.json), [WinCE sessions](av-guest.json),
+[linked driver](av-linked.json). The 44-file manifest SHA-256 is
+`a2ef91479a994123e792f22510ac80861b77976b8557d23b1433b18aae41ed8b`.
+Do not copy this trial or a RAM credential overlay to vehicle media.
+
+The USB driver now has four output slots for 20 ms PCM and three input
+slots. The default build flag remains off. The A004-AV build explicitly
+uses --playback-four along with --usb-guidance. Compared with WAKE this
+adds 3872 bytes to the ARM playback owner and up to 20 ms of queued
+audio. The ownership checks, timeout, reset and deferred close remain.
+The previous 80 ms failure also occurred after peer pacing. A RAM-only
+trace saw an already returned header when service resumed after the
+busy deadline. This points to a delayed poll. It does not prove a
+hardware underrun. The four-slot build handled the same burst.
+
+The native display keeps up to two adjacent drag samples and reserves
+release space during MOVE pressure. The earlier live-audio test missed
+the 550,350 waypoint before reverse. With the change that point arrived
+and the complete gesture passed. ARM checks exercise wrap, release and
+reset. Timing variation and loss upstream remain possible.
+
+### Installed-image evidence
+
+The disposable stock guest followed the OEM menu with .061 checks.
+Preparation touched DiskA and settings. APP application wrote 175675
+sectors in DiskA only. Normal restore wrote 173395 sectors in DiskA
+during application. No observed MBR or protected-area writes. No
+format or partitioning. USB-free boots matched 123 and 119 files.
+RBMedia_lit.gcf remained contiguous. The one extra directory cluster on
+restore is accounted for. No physical power-cut guarantee follows.
+
+The following subsequent boots used only pinned installed sectors,
+temporary mutual TLS credentials and RAM preferences. The viewer uses
+clock, calibration, NAVI and software GL assists. No substituted DLL in
+any --av run. AA used h264bsd and GDI in these runs. Stock BT is the
+default. DirectDraw remains available. The DSP block is intentional.
+The PC DSP observer and integer FFmpeg are absent from this package.
+
+| Run | Guest options after --av | ACKs | Mixed 10 ms windows at WODM / DMA / host capture | AA visible after reverse, guest ms |
+|---|---|---:|---|---:|
+| avbt | --auto-bt --strict | 19 | USB audio inactive | 1843 |
+| av20 | defaults | 22 | 4 / 0 / 0 | 1882 |
+| avguide | --guide-first | 22 | 4 / 0 / 0 | 1911 |
+| av40 | --active-rear --blocks 2 --goodbye | 22 | 28 / 22 / 13 | 1843 |
+| av80 | --blocks 4 | 22 | 44 / 36 / 37 | 1850 |
+
+Windows overlap by half. Separate tones were detected even in the two
+20 ms cases but sustained mixing is unproven. Each USB test included
+music, a guide, a restarted music stream and a new phone focus request
+after reverse. In av40 WODM reset and close occurred 72.75 and 72.85
+guest ms after the reverse event. No further observed WODM write
+between close and reverse release. The virtual rear capture reported
+55 frames. These observations do not time first moving rear video or
+last acoustic output. The new touch triggered a red image after blue.
+The peer received its encrypted shutdown reply with cable present.
+The listener and window closed, then a menu request succeeded. Other
+runs used virtual detach. Concurrent restore precludes speed claims.
+
+Build with tools/oasis32_av.py after the pinned mix5-worker build,
+run tools/oasis30_cycle.py A004-av in a new scratch setup, then
+tools/oasis32_audit.py --av. Review and pin the three new journals
+before tools/oasis32_guest.py virtual-NEW --av. Use
+tools/oasis32_view.py --av --check --phone --usb-audio for an offline
+private fixture check. Never reuse an output directory. The local
+scratch runs left about 31.86 GiB on D and 7.35 GiB on C. All earlier
+candidates remain.
+
+### Next device checks
+
+1. Physically replug only the Samsung phone into the PC and unlock.
+   Its old AOA instance had no fresh arrival. Confirm a new arrival,
+   then run the checked viewer without --check. Verify real app list,
+   dashboard and TMAP with a tap and drag. Test both exit and unplug.
+   Stop on authentication failure, stale picture or lost touch.
+2. With the user's endpoint at a quiet audible level run the host
+   loopback with --av. The endpoint reported muted, so playback was
+   skipped. This checks render routing, not cabin sound. Confirm A2DP,
+   HFP and alert priority on matching hardware, including mute and a
+   parked reverse transition. No dedicated notification sink was added.
+3. Use only an approved spare for any future vehicle-side write. First
+   confirm a documented manual CE route without any write request,
+   access to removable media and DiskA, matching geometry, a verified
+   stock backup, a healthy independent USB and stable power. Stop if
+   these checks cannot be met. No speculative key combinations. The
+   emergency path that shrinks the partition is excluded. For a damaged
+   FAT use the offline recovery plan in the vehicle boundary below.
+   Do not assume that an APP hang triggers the missing-loader fallback.
+   Hold field installation pending separate user approval.
+
+## Earlier WAKE PC build
 
 Use Workspace/astra32/A004-WAKE-PC-ONLY-HOLD, identified by the
 [archive hashes](wake-candidate.json). Its additional change over the first

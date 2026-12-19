@@ -36,9 +36,12 @@ int run()
     auto volume = activate<IAudioEndpointVolume>(device);
     BOOL muted = TRUE, muted_after = TRUE;
     float level = -1.0f, level_after = -1.0f;
-    if (!volume || FAILED(volume->GetMute(&muted)) || FAILED(volume->GetMasterVolumeLevelScalar(&level)) ||
-            muted || level <= 0.0f) {
-        std::puts("Render endpoint is unavailable or muted; playback skipped.");
+    if (!volume || FAILED(volume->GetMute(&muted)) || FAILED(volume->GetMasterVolumeLevelScalar(&level))) {
+        std::puts("Render endpoint controls unavailable. Playback skipped.");
+        return 4;
+    }
+    if (muted || level <= 0.0f) {
+        std::puts(muted ? "Render endpoint muted. Playback skipped." : "Render endpoint at zero. Playback skipped.");
         return 4;
     }
     auto stream = activate<IAudioClient>(device);

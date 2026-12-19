@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-[OASIS 32 · A004](research/gd13my-hardware-acceleration/oasis32/README.md) Prefer A004-WAKE-PC-ONLY-HOLD by hash. OEM install and ordinary restore passed. Opt-in launch, USB mix at 40 ms and connected peer shutdown observed. Investigate 80 ms focus loss before field use. Vehicle HOLD. Earlier entries below describe their own builds.
+[OASIS 32 · A004](research/gd13my-hardware-acceleration/oasis32/README.md) Prefer A004-AV-PC-ONLY-HOLD by hash. OEM install and ordinary restore passed. Installed virtual AA passed 40/80 ms mixing and stock return. Verify 20 ms audio, physical phone and speaker routing, rear priority and manual recovery. Vehicle HOLD. Earlier entries below describe their own builds.
 
 [OASIS 31](research/gd13my-hardware-acceleration/oasis31/README.md) A003 remains on HOLD. Device USB retry and ownership guards built separately. Use A003 pinned rollback and CE preflight before further work.
 

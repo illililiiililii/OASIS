@@ -1,0 +1,5182 @@
+{
+  "avbt": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-3",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "open-5",
+      "video-setup",
+      "video-focus-1-unsolicited-1",
+      "night-sensor-event",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "flow": [],
+    "goodbye": false,
+    "connected": false,
+    "video": 19,
+    "guide": 0,
+    "completed": [
+      {
+        "version": true,
+        "mutual_tls": true,
+        "video_service": true,
+        "input_bound": true,
+        "frames_sent": 19,
+        "frames_acked": 19,
+        "feedback_frame": 3,
+        "before_rgb": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "after_rgb": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "touches": [
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 2969000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3184000
+          },
+          {
+            "action": 0,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 21514000
+          },
+          {
+            "action": 1,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 22212000
+          },
+          {
+            "action": 0,
+            "x": 75,
+            "y": 75,
+            "timestamp_us": 22265000
+          },
+          {
+            "action": 2,
+            "x": 250,
+            "y": 170,
+            "timestamp_us": 22410000
+          },
+          {
+            "action": 2,
+            "x": 550,
+            "y": 350,
+            "timestamp_us": 22598000
+          },
+          {
+            "action": 2,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 22760000
+          },
+          {
+            "action": 1,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 22918000
+          },
+          {
+            "action": 0,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 22931000
+          },
+          {
+            "action": 1,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 23161000
+          },
+          {
+            "action": 0,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 23241000
+          },
+          {
+            "action": 1,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 23466000
+          }
+        ],
+        "frame_timing": [
+          {
+            "ack_ms": 3049.591,
+            "guest_ticks": 44660,
+            "bytes": 2008,
+            "keyframe": true,
+            "h264_sha256": "d97ca4fff18ed727fb52ff6954c7707eabc1d338e33df74d733d99dad9a909bb"
+          },
+          {
+            "ack_ms": 2729.311,
+            "guest_ticks": 43273,
+            "bytes": 158,
+            "keyframe": false,
+            "h264_sha256": "4c5d62606e796ae6d74333292ca41e9350e2099f0adfaf9e016e49b23b222aa6"
+          },
+          {
+            "ack_ms": 2903.841,
+            "guest_ticks": 45116,
+            "bytes": 2083,
+            "keyframe": false,
+            "h264_sha256": "941c8b35ff3e50d392e3294894d86380876fc77cf3f6782c859abb1f52dfc008"
+          },
+          {
+            "ack_ms": 2718.558,
+            "guest_ticks": 42348,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "f6b419ee01663eee09318d15ed16948dce557e2cadd152383afd395d1490d90d"
+          },
+          {
+            "ack_ms": 2746.524,
+            "guest_ticks": 42369,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "73d07d23f8b1ea7fb70828a596bcce62927f381b8852a42f71751dd46d6ad389"
+          },
+          {
+            "ack_ms": 2723.544,
+            "guest_ticks": 42420,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "d30b3951f6920e7f51ea8b1a3ba6184196ed5193d5e1168d7a3d031df86b0a13"
+          },
+          {
+            "ack_ms": 2746.465,
+            "guest_ticks": 42304,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "1c327f902fe8c3146fde793273591cc42aa0295bbc169d1c068454ff782f83af"
+          },
+          {
+            "ack_ms": 2594.098,
+            "guest_ticks": 42644,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "fe57f0190a73a18b8316ed863b846b2e34e076b8a109cd0a673461cba59160ab"
+          },
+          {
+            "ack_ms": 2647.267,
+            "guest_ticks": 42853,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "471145227d68f5aa9517473d0e30c8e524fc9d3e896d7867c2b45d5ee188bdc9"
+          },
+          {
+            "ack_ms": 2449.719,
+            "guest_ticks": 41876,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "dd9e61613ccae1f479d5bf4bd442245ca63de652d780c82e796472b505972bc2"
+          },
+          {
+            "ack_ms": 2600.744,
+            "guest_ticks": 42143,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "44e3f37ffc11cf7ebe75b88c85820fd45b5e069011bc1eae566872ba7fc47c77"
+          },
+          {
+            "ack_ms": 2430.926,
+            "guest_ticks": 42719,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "215fa7f990ed082464acef1f138739ec9b9f8ac344e0c3fac5db89a94ca0dfdc"
+          },
+          {
+            "ack_ms": 2514.462,
+            "guest_ticks": 42080,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "77e0d9223c2994f3c12430e99b6916efa326b46426bce9787bbda70622e4e339"
+          },
+          {
+            "ack_ms": 2636.223,
+            "guest_ticks": 43116,
+            "bytes": 105,
+            "keyframe": false,
+            "h264_sha256": "534801a040abb9812968a16f3f84a71b2c2f8712888b15404b667825fcdb3fa5"
+          },
+          {
+            "ack_ms": 2392.141,
+            "guest_ticks": 41547,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "c6ab4b00026ac57ccd9fe3f7c635b8c428b4ccdd7e1f015a82621489202e77ad"
+          },
+          {
+            "ack_ms": 2481.27,
+            "guest_ticks": 42372,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "69a199f73cecdd002aecc0feddf64159b36abc9609c6fccccc521a6493155905"
+          },
+          {
+            "ack_ms": 824.459,
+            "guest_ticks": 12462,
+            "bytes": 90,
+            "keyframe": false,
+            "h264_sha256": "d5fb2cbc4c097e0f742138b708986c31be1367204e0540487fae3af1257bfd38"
+          },
+          {
+            "ack_ms": 2694.184,
+            "guest_ticks": 45261,
+            "bytes": 2118,
+            "keyframe": false,
+            "h264_sha256": "09e447cdeb736d37146c60ec3949a7b7d824f93c50b4c08a35ff2fd4d3bee597"
+          },
+          {
+            "ack_ms": 2488.755,
+            "guest_ticks": 42460,
+            "bytes": 100,
+            "keyframe": false,
+            "h264_sha256": "d936bae1f0e588b5573a58b52ff75883b46c58f9beaa8ab468dcd6a2e6861e9f"
+          }
+        ],
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "queued_to_touch_down": [
+          {
+            "wall_ms": 2776.553,
+            "guest_ms": 1346.649
+          },
+          {
+            "wall_ms": 43.234,
+            "guest_ms": 22.156
+          },
+          {
+            "wall_ms": 57.233,
+            "guest_ms": 25.543
+          },
+          {
+            "wall_ms": 17.515,
+            "guest_ms": 7.263
+          },
+          {
+            "wall_ms": 22.103,
+            "guest_ms": 10.315
+          }
+        ],
+        "startup_audio_focus": {
+          "wall_ms": 53.941,
+          "guest_ms": 24.048
+        },
+        "touch_cases_passed": true,
+        "camera_resumed": true,
+        "detached_in_reverse": false,
+        "camera_preempt_ms": 34.821,
+        "camera_return_focus_ms": 67.566,
+        "camera_return_projection_ms": 1843.384,
+        "gearhead_av_passed": true,
+        "pcm_hz": null,
+        "stream_guest_seconds": 28.088470458984375,
+        "stream_wall_seconds": 56.971,
+        "stream_host_cpu_seconds": 55.312,
+        "display_released": true
+      }
+    ],
+    "media": false,
+    "restarted": false,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": false,
+    "spectra": {},
+    "milestones": [
+      {
+        "stage": "first-frame",
+        "guest_ticks": 17289439,
+        "session": 1
+      },
+      {
+        "stage": "touch-feedback",
+        "guest_ticks": 17387225,
+        "session": 1,
+        "frame": 3
+      },
+      {
+        "stage": "camera-preempted",
+        "guest_ticks": 18007497
+      },
+      {
+        "stage": "camera-capture-written",
+        "guest_ticks": 18107693,
+        "frames": 48,
+        "video_planes": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            31392543,
+            36471,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "frame_dma": {
+          "address": "0x84177000",
+          "clocks": 1440,
+          "height": 576,
+          "pitch": 1440,
+          "field_lines": 288,
+          "field_offset": "0x249"
+        }
+      },
+      {
+        "stage": "camera-returned",
+        "guest_ticks": 18109907,
+        "touch_suppressed": true
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 18109907,
+        "acks": 16,
+        "sent": 17,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 18121922,
+        "acks": 17,
+        "sent": 18,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-projection-visible",
+        "guest_ticks": 18168097,
+        "acks": 18
+      },
+      {
+        "stage": "stream-drained",
+        "guest_ticks": 18209842,
+        "session": 1,
+        "frames": 19
+      },
+      {
+        "stage": "usb-detach",
+        "guest_ticks": 18212795,
+        "pings": 59,
+        "pongs": 59
+      },
+      {
+        "stage": "display-released",
+        "guest_ticks": 18215211,
+        "session": 1
+      },
+      {
+        "stage": "stock-menu-after-close",
+        "guest_ticks": 18248766
+      }
+    ],
+    "log_sha256": "6b0876860bc16836a2ea95b6bdf4ea86232e1b8fcbe59872e5cb1e4fc9860351",
+    "serial_sha256": "f38ca6e4dcbae865b4c3bafed1623f38abf139d274c5d3e7ab50885cdb14893d",
+    "screens": {
+      "a004-after-touch.png": "7283483e94d093a65a7ec73769a56a7e008ea028f17577604d28564ef4ad278d",
+      "a004-before-touch.png": "2e38e56307e5a202027f8f208eefa203c7e4b0c4bff6bb64becdbda12adb2b1d",
+      "a004-rear-camera-1.png": "449be2fa548dcbaace6f6f34a92df6e5689a6d2256126bf2a4896f478a22a3d8",
+      "a004-restored-stock.png": "84572e78052cb857d111f6dc1b3b3e04b965c63390281f1991305a28ee684c92"
+    },
+    "reset_close": []
+  },
+  "av20": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "flow": [
+      [
+        18636008,
+        0,
+        19,
+        null,
+        0,
+        "08061000"
+      ],
+      [
+        18696152,
+        4,
+        32772,
+        36,
+        23,
+        "08241001"
+      ],
+      [
+        18697470,
+        6,
+        32772,
+        36,
+        23,
+        "082d1001"
+      ],
+      [
+        18702177,
+        4,
+        32772,
+        36,
+        22,
+        "08241001"
+      ],
+      [
+        18703693,
+        6,
+        32772,
+        36,
+        22,
+        "082d1001"
+      ],
+      [
+        18709713,
+        4,
+        32772,
+        36,
+        21,
+        "08241001"
+      ],
+      [
+        18743702,
+        6,
+        32772,
+        36,
+        21,
+        "082d1001"
+      ],
+      [
+        18752120,
+        4,
+        32772,
+        36,
+        20,
+        "08241001"
+      ],
+      [
+        18753534,
+        6,
+        32772,
+        36,
+        20,
+        "082d1001"
+      ],
+      [
+        18759958,
+        4,
+        32772,
+        36,
+        19,
+        "08241001"
+      ],
+      [
+        18761539,
+        6,
+        32772,
+        36,
+        19,
+        "082d1001"
+      ],
+      [
+        18769865,
+        4,
+        32772,
+        36,
+        18,
+        "08241001"
+      ],
+      [
+        18770934,
+        6,
+        32772,
+        36,
+        18,
+        "082d1001"
+      ],
+      [
+        18777373,
+        4,
+        32772,
+        36,
+        17,
+        "08241001"
+      ],
+      [
+        18778928,
+        6,
+        32772,
+        36,
+        17,
+        "082d1001"
+      ],
+      [
+        18814202,
+        4,
+        32772,
+        36,
+        16,
+        "08241001"
+      ],
+      [
+        18816057,
+        6,
+        32772,
+        36,
+        16,
+        "082d1001"
+      ],
+      [
+        18823027,
+        4,
+        32772,
+        36,
+        15,
+        "08241001"
+      ],
+      [
+        18824409,
+        6,
+        32772,
+        36,
+        15,
+        "082d1001"
+      ],
+      [
+        18830371,
+        4,
+        32772,
+        36,
+        14,
+        "08241001"
+      ],
+      [
+        18866731,
+        6,
+        32772,
+        36,
+        14,
+        "082d1001"
+      ],
+      [
+        18874463,
+        4,
+        32772,
+        36,
+        13,
+        "08241001"
+      ],
+      [
+        18875857,
+        6,
+        32772,
+        36,
+        13,
+        "082d1001"
+      ],
+      [
+        18880433,
+        4,
+        32772,
+        36,
+        12,
+        "08241001"
+      ],
+      [
+        18881951,
+        6,
+        32772,
+        36,
+        12,
+        "082d1001"
+      ],
+      [
+        18887904,
+        4,
+        32772,
+        36,
+        11,
+        "08241001"
+      ],
+      [
+        18924935,
+        4,
+        32772,
+        36,
+        10,
+        "08241001"
+      ],
+      [
+        18932215,
+        4,
+        32772,
+        36,
+        9,
+        "08241001"
+      ],
+      [
+        18936532,
+        4,
+        32772,
+        36,
+        8,
+        "08241001"
+      ],
+      [
+        18942989,
+        4,
+        32772,
+        36,
+        7,
+        "08241001"
+      ],
+      [
+        18980669,
+        4,
+        32772,
+        36,
+        6,
+        "08241001"
+      ],
+      [
+        18988296,
+        4,
+        32772,
+        36,
+        5,
+        "08241001"
+      ],
+      [
+        18992729,
+        4,
+        32772,
+        36,
+        4,
+        "08241001"
+      ],
+      [
+        18997912,
+        4,
+        32772,
+        36,
+        3,
+        "08241001"
+      ],
+      [
+        19033424,
+        4,
+        32772,
+        36,
+        2,
+        "08241001"
+      ],
+      [
+        19041023,
+        4,
+        32772,
+        36,
+        1,
+        "08241001"
+      ],
+      [
+        19046261,
+        4,
+        32772,
+        36,
+        0,
+        "08241001"
+      ],
+      [
+        19088579,
+        4,
+        32772,
+        37,
+        23,
+        "08251001"
+      ],
+      [
+        19096848,
+        4,
+        32772,
+        37,
+        22,
+        "08251001"
+      ],
+      [
+        19101784,
+        4,
+        32772,
+        37,
+        21,
+        "08251001"
+      ],
+      [
+        19136553,
+        4,
+        32772,
+        37,
+        20,
+        "08251001"
+      ],
+      [
+        19144148,
+        4,
+        32772,
+        37,
+        19,
+        "08251001"
+      ],
+      [
+        19149286,
+        4,
+        32772,
+        37,
+        18,
+        "08251001"
+      ],
+      [
+        19153920,
+        4,
+        32772,
+        37,
+        17,
+        "08251001"
+      ],
+      [
+        19189169,
+        4,
+        32772,
+        37,
+        16,
+        "08251001"
+      ],
+      [
+        19196755,
+        4,
+        32772,
+        37,
+        15,
+        "08251001"
+      ],
+      [
+        19201136,
+        4,
+        32772,
+        37,
+        14,
+        "08251001"
+      ],
+      [
+        19205987,
+        4,
+        32772,
+        37,
+        13,
+        "08251001"
+      ],
+      [
+        19241691,
+        4,
+        32772,
+        37,
+        12,
+        "08251001"
+      ],
+      [
+        19249299,
+        4,
+        32772,
+        37,
+        11,
+        "08251001"
+      ],
+      [
+        19253727,
+        4,
+        32772,
+        37,
+        10,
+        "08251001"
+      ],
+      [
+        19258908,
+        4,
+        32772,
+        37,
+        9,
+        "08251001"
+      ],
+      [
+        19294335,
+        4,
+        32772,
+        37,
+        8,
+        "08251001"
+      ],
+      [
+        19301885,
+        4,
+        32772,
+        37,
+        7,
+        "08251001"
+      ],
+      [
+        19306173,
+        4,
+        32772,
+        37,
+        6,
+        "08251001"
+      ],
+      [
+        19311172,
+        4,
+        32772,
+        37,
+        5,
+        "08251001"
+      ],
+      [
+        19346827,
+        4,
+        32772,
+        37,
+        4,
+        "08251001"
+      ],
+      [
+        19354381,
+        4,
+        32772,
+        37,
+        3,
+        "08251001"
+      ],
+      [
+        19359594,
+        4,
+        32772,
+        37,
+        2,
+        "08251001"
+      ],
+      [
+        19364671,
+        4,
+        32772,
+        37,
+        1,
+        "08251001"
+      ],
+      [
+        19402823,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19559211,
+        0,
+        19,
+        37,
+        0,
+        "08031001"
+      ],
+      [
+        19721272,
+        0,
+        19,
+        37,
+        0,
+        "08061000"
+      ],
+      [
+        19725353,
+        4,
+        32772,
+        38,
+        23,
+        "08261001"
+      ],
+      [
+        19730006,
+        4,
+        32772,
+        38,
+        22,
+        "08261001"
+      ],
+      [
+        19769332,
+        4,
+        32772,
+        38,
+        21,
+        "08261001"
+      ],
+      [
+        19777022,
+        4,
+        32772,
+        38,
+        20,
+        "08261001"
+      ],
+      [
+        19781325,
+        4,
+        32772,
+        38,
+        19,
+        "08261001"
+      ],
+      [
+        19786502,
+        4,
+        32772,
+        38,
+        18,
+        "08261001"
+      ],
+      [
+        19793249,
+        4,
+        32772,
+        38,
+        17,
+        "08261001"
+      ],
+      [
+        19797381,
+        4,
+        32772,
+        38,
+        16,
+        "08261001"
+      ],
+      [
+        19801963,
+        4,
+        32772,
+        38,
+        15,
+        "08261001"
+      ],
+      [
+        19839099,
+        4,
+        32772,
+        38,
+        14,
+        "08261001"
+      ],
+      [
+        19845944,
+        4,
+        32772,
+        38,
+        13,
+        "08261001"
+      ],
+      [
+        19853664,
+        4,
+        32772,
+        38,
+        12,
+        "08261001"
+      ],
+      [
+        19857965,
+        4,
+        32772,
+        38,
+        11,
+        "08261001"
+      ],
+      [
+        19862317,
+        4,
+        32772,
+        38,
+        10,
+        "08261001"
+      ],
+      [
+        19900239,
+        4,
+        32772,
+        38,
+        9,
+        "08261001"
+      ],
+      [
+        19907925,
+        4,
+        32772,
+        38,
+        8,
+        "08261001"
+      ],
+      [
+        19912262,
+        4,
+        32772,
+        38,
+        7,
+        "08261001"
+      ],
+      [
+        19949468,
+        4,
+        32772,
+        38,
+        6,
+        "08261001"
+      ],
+      [
+        19957009,
+        4,
+        32772,
+        38,
+        5,
+        "08261001"
+      ],
+      [
+        19961271,
+        4,
+        32772,
+        38,
+        4,
+        "08261001"
+      ],
+      [
+        19966267,
+        4,
+        32772,
+        38,
+        3,
+        "08261001"
+      ],
+      [
+        19970538,
+        4,
+        32772,
+        38,
+        2,
+        "08261001"
+      ],
+      [
+        19975383,
+        4,
+        32772,
+        38,
+        1,
+        "08261001"
+      ],
+      [
+        19979724,
+        4,
+        32772,
+        38,
+        0,
+        "08261001"
+      ]
+    ],
+    "goodbye": false,
+    "connected": false,
+    "video": 22,
+    "guide": 12,
+    "completed": [
+      {
+        "version": true,
+        "mutual_tls": true,
+        "video_service": true,
+        "input_bound": true,
+        "frames_sent": 22,
+        "frames_acked": 22,
+        "feedback_frame": 3,
+        "before_rgb": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "after_rgb": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "touches": [
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3353000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3615000
+          },
+          {
+            "action": 0,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 26140000
+          },
+          {
+            "action": 1,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 26834000
+          },
+          {
+            "action": 0,
+            "x": 75,
+            "y": 75,
+            "timestamp_us": 26919000
+          },
+          {
+            "action": 2,
+            "x": 250,
+            "y": 170,
+            "timestamp_us": 27094000
+          },
+          {
+            "action": 2,
+            "x": 550,
+            "y": 350,
+            "timestamp_us": 27242000
+          },
+          {
+            "action": 2,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 27417000
+          },
+          {
+            "action": 1,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 27592000
+          },
+          {
+            "action": 0,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 27620000
+          },
+          {
+            "action": 1,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 27828000
+          },
+          {
+            "action": 0,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 27913000
+          },
+          {
+            "action": 1,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 28118000
+          },
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 34653000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 34981000
+          }
+        ],
+        "frame_timing": [
+          {
+            "ack_ms": 3068.697,
+            "guest_ticks": 45966,
+            "bytes": 2008,
+            "keyframe": true,
+            "h264_sha256": "d97ca4fff18ed727fb52ff6954c7707eabc1d338e33df74d733d99dad9a909bb"
+          },
+          {
+            "ack_ms": 3222.048,
+            "guest_ticks": 53352,
+            "bytes": 158,
+            "keyframe": false,
+            "h264_sha256": "4c5d62606e796ae6d74333292ca41e9350e2099f0adfaf9e016e49b23b222aa6"
+          },
+          {
+            "ack_ms": 3609.368,
+            "guest_ticks": 60291,
+            "bytes": 2083,
+            "keyframe": false,
+            "h264_sha256": "941c8b35ff3e50d392e3294894d86380876fc77cf3f6782c859abb1f52dfc008"
+          },
+          {
+            "ack_ms": 3158.605,
+            "guest_ticks": 52474,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "f6b419ee01663eee09318d15ed16948dce557e2cadd152383afd395d1490d90d"
+          },
+          {
+            "ack_ms": 3460.21,
+            "guest_ticks": 58155,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "73d07d23f8b1ea7fb70828a596bcce62927f381b8852a42f71751dd46d6ad389"
+          },
+          {
+            "ack_ms": 3493.752,
+            "guest_ticks": 55739,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "d30b3951f6920e7f51ea8b1a3ba6184196ed5193d5e1168d7a3d031df86b0a13"
+          },
+          {
+            "ack_ms": 3254.585,
+            "guest_ticks": 52724,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "1c327f902fe8c3146fde793273591cc42aa0295bbc169d1c068454ff782f83af"
+          },
+          {
+            "ack_ms": 3105.913,
+            "guest_ticks": 50873,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "fe57f0190a73a18b8316ed863b846b2e34e076b8a109cd0a673461cba59160ab"
+          },
+          {
+            "ack_ms": 3203.375,
+            "guest_ticks": 52214,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "471145227d68f5aa9517473d0e30c8e524fc9d3e896d7867c2b45d5ee188bdc9"
+          },
+          {
+            "ack_ms": 3346.553,
+            "guest_ticks": 52623,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "dd9e61613ccae1f479d5bf4bd442245ca63de652d780c82e796472b505972bc2"
+          },
+          {
+            "ack_ms": 3255.044,
+            "guest_ticks": 52466,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "44e3f37ffc11cf7ebe75b88c85820fd45b5e069011bc1eae566872ba7fc47c77"
+          },
+          {
+            "ack_ms": 3293.344,
+            "guest_ticks": 52606,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "215fa7f990ed082464acef1f138739ec9b9f8ac344e0c3fac5db89a94ca0dfdc"
+          },
+          {
+            "ack_ms": 3361.12,
+            "guest_ticks": 52482,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "77e0d9223c2994f3c12430e99b6916efa326b46426bce9787bbda70622e4e339"
+          },
+          {
+            "ack_ms": 3226.847,
+            "guest_ticks": 51450,
+            "bytes": 105,
+            "keyframe": false,
+            "h264_sha256": "534801a040abb9812968a16f3f84a71b2c2f8712888b15404b667825fcdb3fa5"
+          },
+          {
+            "ack_ms": 3179.964,
+            "guest_ticks": 49421,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "c6ab4b00026ac57ccd9fe3f7c635b8c428b4ccdd7e1f015a82621489202e77ad"
+          },
+          {
+            "ack_ms": 2702.128,
+            "guest_ticks": 42655,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "69a199f73cecdd002aecc0feddf64159b36abc9609c6fccccc521a6493155905"
+          },
+          {
+            "ack_ms": 579.126,
+            "guest_ticks": 9595,
+            "bytes": 90,
+            "keyframe": false,
+            "h264_sha256": "d5fb2cbc4c097e0f742138b708986c31be1367204e0540487fae3af1257bfd38"
+          },
+          {
+            "ack_ms": 2844.032,
+            "guest_ticks": 45105,
+            "bytes": 2118,
+            "keyframe": false,
+            "h264_sha256": "09e447cdeb736d37146c60ec3949a7b7d824f93c50b4c08a35ff2fd4d3bee597"
+          },
+          {
+            "ack_ms": 2936.711,
+            "guest_ticks": 50565,
+            "bytes": 100,
+            "keyframe": false,
+            "h264_sha256": "d936bae1f0e588b5573a58b52ff75883b46c58f9beaa8ab468dcd6a2e6861e9f"
+          },
+          {
+            "ack_ms": 3443.673,
+            "guest_ticks": 57734,
+            "bytes": 2528,
+            "keyframe": false,
+            "h264_sha256": "e2032ad0a9697f7168658679a281e040428cebbd746df0a4122c305bd40f6c31"
+          },
+          {
+            "ack_ms": 3307.131,
+            "guest_ticks": 56936,
+            "bytes": 1461,
+            "keyframe": false,
+            "h264_sha256": "1ea3422b159ee899085b5e09b406a7453055da24f6df4d601a635e6b4e056792"
+          },
+          {
+            "ack_ms": 3002.233,
+            "guest_ticks": 53368,
+            "bytes": 157,
+            "keyframe": false,
+            "h264_sha256": "7b635dab4b9eac7cd54f96b97a36018f2c23d72fbff7c616ab69691884c7ae7c"
+          }
+        ],
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "queued_to_touch_down": [
+          {
+            "wall_ms": 3269.637,
+            "guest_ms": 1658.569
+          },
+          {
+            "wall_ms": 65.154,
+            "guest_ms": 28.87
+          },
+          {
+            "wall_ms": 46.221,
+            "guest_ms": 21.423
+          },
+          {
+            "wall_ms": 24.215,
+            "guest_ms": 7.629
+          },
+          {
+            "wall_ms": 47.004,
+            "guest_ms": 22.125
+          }
+        ],
+        "startup_audio_focus": {
+          "wall_ms": 64.456,
+          "guest_ms": 26.001
+        },
+        "touch_cases_passed": true,
+        "camera_resumed": true,
+        "detached_in_reverse": false,
+        "camera_preempt_ms": 30.731,
+        "camera_return_focus_ms": 208.923,
+        "camera_return_projection_ms": 1882.324,
+        "gearhead_av_passed": true,
+        "pcm_hz": 800,
+        "stream_guest_seconds": 39.644683837890625,
+        "stream_wall_seconds": 80.496,
+        "stream_host_cpu_seconds": 78.078,
+        "display_released": true
+      }
+    ],
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "tones": "guest_stopped {400: 9, 450: 17, 1200: 7, 800: 9}",
+    "spectra": {
+      "0x48074008-44100": {
+        "bytes": 2687360,
+        "mixed_windows": 0,
+        "examples": []
+      },
+      "wave44100": {
+        "bytes": 2322432,
+        "mixed_windows": 4,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            991,
+            2143
+          ]
+        ]
+      },
+      "host48000": {
+        "bytes": 3479040,
+        "mixed_windows": 0,
+        "examples": []
+      }
+    },
+    "milestones": [
+      {
+        "stage": "first-frame",
+        "guest_ticks": 18691068,
+        "session": 1
+      },
+      {
+        "stage": "touch-feedback",
+        "guest_ticks": 18815096,
+        "session": 1,
+        "frame": 3
+      },
+      {
+        "stage": "camera-preempted",
+        "guest_ticks": 19559203
+      },
+      {
+        "stage": "camera-capture-written",
+        "guest_ticks": 19658660,
+        "frames": 51,
+        "video_planes": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            31392543,
+            36471,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "frame_dma": {
+          "address": "0x84177000",
+          "clocks": 1440,
+          "height": 576,
+          "pitch": 1440,
+          "field_lines": 288,
+          "field_offset": "0x249"
+        }
+      },
+      {
+        "stage": "camera-returned",
+        "guest_ticks": 19665506,
+        "touch_suppressed": true
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19665506,
+        "acks": 16,
+        "sent": 17,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19674232,
+        "acks": 17,
+        "sent": 18,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-projection-visible",
+        "guest_ticks": 19720340,
+        "acks": 18
+      },
+      {
+        "stage": "return-request",
+        "guest_ticks": 19720340,
+        "touches": 13
+      },
+      {
+        "stage": "return-red-after-touch-audio-ack",
+        "guest_ticks": 19987326,
+        "frames": 22
+      },
+      {
+        "stage": "stream-drained",
+        "guest_ticks": 19990145,
+        "session": 1,
+        "frames": 22
+      },
+      {
+        "stage": "usb-detach",
+        "guest_ticks": 19992762,
+        "pings": 82,
+        "pongs": 82
+      },
+      {
+        "stage": "display-released",
+        "guest_ticks": 19994440,
+        "session": 1
+      },
+      {
+        "stage": "stock-menu-after-close",
+        "guest_ticks": 20029813
+      }
+    ],
+    "log_sha256": "a683231d710c1f87d5330a99c47165e34457153496fff39603ee30135d0434fe",
+    "serial_sha256": "998d2350491090acb6add7c1e4db99071cd44a747133588116e10567c7fd0e18",
+    "screens": {
+      "a004-after-touch.png": "7283483e94d093a65a7ec73769a56a7e008ea028f17577604d28564ef4ad278d",
+      "a004-before-touch.png": "ea2a9e25153a9abf647e92aeed4ffae58f8b967926d318ead51ab5e40640fba1",
+      "a004-rear-camera-1.png": "c399766651b225ffb080aff88e400d9a5dd40581bb28b49b92b028a8030b2d39",
+      "a004-restored-stock.png": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "reset_close": [
+      [
+        19559180,
+        12,
+        44100,
+        0
+      ],
+      [
+        19559183,
+        6,
+        44100,
+        0
+      ]
+    ]
+  },
+  "av40": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "flow": [
+      [
+        18649143,
+        0,
+        19,
+        null,
+        0,
+        "08061000"
+      ],
+      [
+        18714574,
+        4,
+        32772,
+        36,
+        11,
+        "08241001"
+      ],
+      [
+        18715006,
+        6,
+        32772,
+        36,
+        11,
+        "082d1001"
+      ],
+      [
+        18759789,
+        4,
+        32772,
+        36,
+        10,
+        "08241001"
+      ],
+      [
+        18761164,
+        6,
+        32772,
+        36,
+        10,
+        "082d1001"
+      ],
+      [
+        18774332,
+        4,
+        32772,
+        36,
+        9,
+        "08241001"
+      ],
+      [
+        18775853,
+        6,
+        32772,
+        36,
+        9,
+        "082d1001"
+      ],
+      [
+        18788097,
+        4,
+        32772,
+        36,
+        8,
+        "08241001"
+      ],
+      [
+        18788749,
+        6,
+        32772,
+        36,
+        8,
+        "082d1001"
+      ],
+      [
+        18829350,
+        4,
+        32772,
+        36,
+        7,
+        "08241001"
+      ],
+      [
+        18830893,
+        6,
+        32772,
+        36,
+        7,
+        "082d1001"
+      ],
+      [
+        18843537,
+        4,
+        32772,
+        36,
+        6,
+        "08241001"
+      ],
+      [
+        18844557,
+        6,
+        32772,
+        36,
+        6,
+        "082d1001"
+      ],
+      [
+        18890882,
+        4,
+        32772,
+        36,
+        5,
+        "08241001"
+      ],
+      [
+        18901087,
+        4,
+        32772,
+        36,
+        4,
+        "08241001"
+      ],
+      [
+        18947628,
+        4,
+        32772,
+        36,
+        3,
+        "08241001"
+      ],
+      [
+        18958542,
+        4,
+        32772,
+        36,
+        2,
+        "08241001"
+      ],
+      [
+        18996740,
+        4,
+        32772,
+        36,
+        1,
+        "08241001"
+      ],
+      [
+        19008562,
+        4,
+        32772,
+        36,
+        0,
+        "08241001"
+      ],
+      [
+        19055009,
+        4,
+        32772,
+        37,
+        11,
+        "08251001"
+      ],
+      [
+        19065624,
+        4,
+        32772,
+        37,
+        10,
+        "08251001"
+      ],
+      [
+        19104884,
+        4,
+        32772,
+        37,
+        9,
+        "08251001"
+      ],
+      [
+        19116287,
+        4,
+        32772,
+        37,
+        8,
+        "08251001"
+      ],
+      [
+        19155868,
+        4,
+        32772,
+        37,
+        7,
+        "08251001"
+      ],
+      [
+        19167205,
+        4,
+        32772,
+        37,
+        6,
+        "08251001"
+      ],
+      [
+        19206486,
+        4,
+        32772,
+        37,
+        5,
+        "08251001"
+      ],
+      [
+        19217791,
+        4,
+        32772,
+        37,
+        4,
+        "08251001"
+      ],
+      [
+        19228477,
+        4,
+        32772,
+        37,
+        3,
+        "08251001"
+      ],
+      [
+        19272556,
+        4,
+        32772,
+        37,
+        2,
+        "08251001"
+      ],
+      [
+        19283557,
+        4,
+        32772,
+        37,
+        1,
+        "08251001"
+      ],
+      [
+        19322732,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19334438,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19345098,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19389242,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19400646,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19439482,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19451224,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19461557,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19499965,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19511302,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19550888,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19562411,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19573471,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19584539,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19595418,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19606852,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19618160,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19628778,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19640144,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19642580,
+        0,
+        19,
+        37,
+        0,
+        "08031001"
+      ],
+      [
+        19806859,
+        0,
+        19,
+        37,
+        0,
+        "08061000"
+      ],
+      [
+        19815603,
+        4,
+        32772,
+        38,
+        11,
+        "08261001"
+      ],
+      [
+        19862377,
+        4,
+        32772,
+        38,
+        10,
+        "08261001"
+      ],
+      [
+        19875372,
+        4,
+        32772,
+        38,
+        9,
+        "08261001"
+      ],
+      [
+        19916189,
+        4,
+        32772,
+        38,
+        8,
+        "08261001"
+      ],
+      [
+        19928609,
+        4,
+        32772,
+        38,
+        7,
+        "08261001"
+      ],
+      [
+        19939009,
+        4,
+        32772,
+        38,
+        6,
+        "08261001"
+      ],
+      [
+        19980015,
+        4,
+        32772,
+        38,
+        5,
+        "08261001"
+      ],
+      [
+        19992105,
+        4,
+        32772,
+        38,
+        4,
+        "08261001"
+      ],
+      [
+        20030621,
+        4,
+        32772,
+        38,
+        3,
+        "08261001"
+      ],
+      [
+        20042340,
+        4,
+        32772,
+        38,
+        2,
+        "08261001"
+      ],
+      [
+        20052982,
+        4,
+        32772,
+        38,
+        1,
+        "08261001"
+      ],
+      [
+        20063672,
+        4,
+        32772,
+        38,
+        0,
+        "08261001"
+      ]
+    ],
+    "goodbye": true,
+    "connected": true,
+    "video": 22,
+    "guide": 6,
+    "completed": [
+      {
+        "version": true,
+        "mutual_tls": true,
+        "video_service": true,
+        "input_bound": true,
+        "frames_sent": 22,
+        "frames_acked": 22,
+        "feedback_frame": 3,
+        "before_rgb": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "after_rgb": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "touches": [
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3768000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3781000
+          },
+          {
+            "action": 0,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 27587000
+          },
+          {
+            "action": 1,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 28535000
+          },
+          {
+            "action": 0,
+            "x": 75,
+            "y": 75,
+            "timestamp_us": 28867000
+          },
+          {
+            "action": 2,
+            "x": 250,
+            "y": 170,
+            "timestamp_us": 28879000
+          },
+          {
+            "action": 2,
+            "x": 550,
+            "y": 350,
+            "timestamp_us": 29216000
+          },
+          {
+            "action": 2,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 29228000
+          },
+          {
+            "action": 1,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 29562000
+          },
+          {
+            "action": 0,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 29601000
+          },
+          {
+            "action": 1,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 29897000
+          },
+          {
+            "action": 0,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 30231000
+          },
+          {
+            "action": 1,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 30244000
+          },
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 37002000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 37015000
+          }
+        ],
+        "frame_timing": [
+          {
+            "ack_ms": 2826.492,
+            "guest_ticks": 45993,
+            "bytes": 2008,
+            "keyframe": true,
+            "h264_sha256": "d97ca4fff18ed727fb52ff6954c7707eabc1d338e33df74d733d99dad9a909bb"
+          },
+          {
+            "ack_ms": 3172.447,
+            "guest_ticks": 56352,
+            "bytes": 158,
+            "keyframe": false,
+            "h264_sha256": "4c5d62606e796ae6d74333292ca41e9350e2099f0adfaf9e016e49b23b222aa6"
+          },
+          {
+            "ack_ms": 3264.827,
+            "guest_ticks": 57318,
+            "bytes": 2083,
+            "keyframe": false,
+            "h264_sha256": "941c8b35ff3e50d392e3294894d86380876fc77cf3f6782c859abb1f52dfc008"
+          },
+          {
+            "ack_ms": 2851.746,
+            "guest_ticks": 50074,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "f6b419ee01663eee09318d15ed16948dce557e2cadd152383afd395d1490d90d"
+          },
+          {
+            "ack_ms": 3197.954,
+            "guest_ticks": 57115,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "73d07d23f8b1ea7fb70828a596bcce62927f381b8852a42f71751dd46d6ad389"
+          },
+          {
+            "ack_ms": 3512.488,
+            "guest_ticks": 59708,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "d30b3951f6920e7f51ea8b1a3ba6184196ed5193d5e1168d7a3d031df86b0a13"
+          },
+          {
+            "ack_ms": 3274.932,
+            "guest_ticks": 56551,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "1c327f902fe8c3146fde793273591cc42aa0295bbc169d1c068454ff782f83af"
+          },
+          {
+            "ack_ms": 3054.568,
+            "guest_ticks": 51564,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "fe57f0190a73a18b8316ed863b846b2e34e076b8a109cd0a673461cba59160ab"
+          },
+          {
+            "ack_ms": 3082.529,
+            "guest_ticks": 50939,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "471145227d68f5aa9517473d0e30c8e524fc9d3e896d7867c2b45d5ee188bdc9"
+          },
+          {
+            "ack_ms": 3003.191,
+            "guest_ticks": 50592,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "dd9e61613ccae1f479d5bf4bd442245ca63de652d780c82e796472b505972bc2"
+          },
+          {
+            "ack_ms": 3617.981,
+            "guest_ticks": 64861,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "44e3f37ffc11cf7ebe75b88c85820fd45b5e069011bc1eae566872ba7fc47c77"
+          },
+          {
+            "ack_ms": 3168.667,
+            "guest_ticks": 51349,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "215fa7f990ed082464acef1f138739ec9b9f8ac344e0c3fac5db89a94ca0dfdc"
+          },
+          {
+            "ack_ms": 3787.405,
+            "guest_ticks": 65203,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "77e0d9223c2994f3c12430e99b6916efa326b46426bce9787bbda70622e4e339"
+          },
+          {
+            "ack_ms": 3167.166,
+            "guest_ticks": 51455,
+            "bytes": 105,
+            "keyframe": false,
+            "h264_sha256": "534801a040abb9812968a16f3f84a71b2c2f8712888b15404b667825fcdb3fa5"
+          },
+          {
+            "ack_ms": 3630.6,
+            "guest_ticks": 60468,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "c6ab4b00026ac57ccd9fe3f7c635b8c428b4ccdd7e1f015a82621489202e77ad"
+          },
+          {
+            "ack_ms": 3043.223,
+            "guest_ticks": 50918,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "69a199f73cecdd002aecc0feddf64159b36abc9609c6fccccc521a6493155905"
+          },
+          {
+            "ack_ms": 569.801,
+            "guest_ticks": 9282,
+            "bytes": 90,
+            "keyframe": false,
+            "h264_sha256": "d5fb2cbc4c097e0f742138b708986c31be1367204e0540487fae3af1257bfd38"
+          },
+          {
+            "ack_ms": 2919.184,
+            "guest_ticks": 45103,
+            "bytes": 2118,
+            "keyframe": false,
+            "h264_sha256": "09e447cdeb736d37146c60ec3949a7b7d824f93c50b4c08a35ff2fd4d3bee597"
+          },
+          {
+            "ack_ms": 2929.451,
+            "guest_ticks": 46442,
+            "bytes": 100,
+            "keyframe": false,
+            "h264_sha256": "d936bae1f0e588b5573a58b52ff75883b46c58f9beaa8ab468dcd6a2e6861e9f"
+          },
+          {
+            "ack_ms": 3356.329,
+            "guest_ticks": 53870,
+            "bytes": 2528,
+            "keyframe": false,
+            "h264_sha256": "e2032ad0a9697f7168658679a281e040428cebbd746df0a4122c305bd40f6c31"
+          },
+          {
+            "ack_ms": 4035.074,
+            "guest_ticks": 63810,
+            "bytes": 1461,
+            "keyframe": false,
+            "h264_sha256": "1ea3422b159ee899085b5e09b406a7453055da24f6df4d601a635e6b4e056792"
+          },
+          {
+            "ack_ms": 2984.807,
+            "guest_ticks": 50577,
+            "bytes": 157,
+            "keyframe": false,
+            "h264_sha256": "7b635dab4b9eac7cd54f96b97a36018f2c23d72fbff7c616ab69691884c7ae7c"
+          }
+        ],
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "queued_to_touch_down": [
+          {
+            "wall_ms": 3746.425,
+            "guest_ms": 2025.299
+          },
+          {
+            "wall_ms": 24.94,
+            "guest_ms": 10.498
+          },
+          {
+            "wall_ms": 504.138,
+            "guest_ms": 263.611
+          },
+          {
+            "wall_ms": 21.763,
+            "guest_ms": 9.064
+          },
+          {
+            "wall_ms": 547.626,
+            "guest_ms": 272.614
+          }
+        ],
+        "startup_audio_focus": {
+          "wall_ms": 61.028,
+          "guest_ms": 25.909
+        },
+        "touch_cases_passed": true,
+        "camera_resumed": true,
+        "detached_in_reverse": false,
+        "camera_preempt_ms": 112.64,
+        "camera_return_focus_ms": 180.237,
+        "camera_return_projection_ms": 1843.384,
+        "gearhead_av_passed": true,
+        "pcm_hz": 800,
+        "stream_guest_seconds": 41.70892333984375,
+        "stream_wall_seconds": 82.85,
+        "stream_host_cpu_seconds": 80.812,
+        "display_released": true
+      }
+    ],
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "tones": "guest_stopped {400: 3, 450: 23, 1200: 8, 800: 7}",
+    "spectra": {
+      "0x48074008-44100": {
+        "bytes": 3153280,
+        "mixed_windows": 22,
+        "examples": [
+          [
+            13200,
+            27,
+            59
+          ],
+          [
+            13420,
+            106,
+            232
+          ],
+          [
+            13640,
+            213,
+            463
+          ],
+          [
+            13860,
+            217,
+            471
+          ]
+        ]
+      },
+      "wave44100": {
+        "bytes": 2441216,
+        "mixed_windows": 28,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            998,
+            2158
+          ]
+        ]
+      },
+      "host48000": {
+        "bytes": 3882240,
+        "mixed_windows": 13,
+        "examples": [
+          [
+            15840,
+            26,
+            56
+          ],
+          [
+            63120,
+            32,
+            70
+          ],
+          [
+            63360,
+            70,
+            152
+          ],
+          [
+            63600,
+            82,
+            177
+          ]
+        ]
+      }
+    },
+    "milestones": [
+      {
+        "stage": "first-frame",
+        "guest_ticks": 18705792,
+        "session": 1
+      },
+      {
+        "stage": "touch-feedback",
+        "guest_ticks": 18831632,
+        "session": 1,
+        "frame": 3
+      },
+      {
+        "stage": "reverse-during-media",
+        "guest_ticks": 19640164,
+        "session": 37
+      },
+      {
+        "stage": "camera-preempted",
+        "guest_ticks": 19643855
+      },
+      {
+        "stage": "camera-capture-written",
+        "guest_ticks": 19744521,
+        "frames": 55,
+        "video_planes": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            31392543,
+            36471,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "frame_dma": {
+          "address": "0x84177000",
+          "clocks": 1440,
+          "height": 576,
+          "pitch": 1440,
+          "field_lines": 288,
+          "field_offset": "0x249"
+        }
+      },
+      {
+        "stage": "camera-returned",
+        "guest_ticks": 19750427,
+        "touch_suppressed": true
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19750427,
+        "acks": 16,
+        "sent": 17,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19760629,
+        "acks": 17,
+        "sent": 18,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-projection-visible",
+        "guest_ticks": 19804925,
+        "acks": 18
+      },
+      {
+        "stage": "return-request",
+        "guest_ticks": 19804925,
+        "touches": 13
+      },
+      {
+        "stage": "return-red-after-touch-audio-ack",
+        "guest_ticks": 20070094,
+        "frames": 22
+      },
+      {
+        "stage": "stream-drained",
+        "guest_ticks": 20072510,
+        "session": 1,
+        "frames": 22
+      },
+      {
+        "stage": "goodbye-with-cable",
+        "guest_ticks": 20074859
+      },
+      {
+        "stage": "goodbye-and-display-released",
+        "guest_ticks": 20078885
+      },
+      {
+        "stage": "stock-menu-after-close",
+        "guest_ticks": 20109622
+      }
+    ],
+    "log_sha256": "e1ba10b285aece0357d7fb7687aba9acd08658872edac07c89ee63a73542f38e",
+    "serial_sha256": "0d8c4ca66f1c990ddd7779f0660458b6b7ce7c5e99484344101a50875cf1fc2e",
+    "screens": {
+      "a004-after-touch.png": "7283483e94d093a65a7ec73769a56a7e008ea028f17577604d28564ef4ad278d",
+      "a004-before-touch.png": "ea2a9e25153a9abf647e92aeed4ffae58f8b967926d318ead51ab5e40640fba1",
+      "a004-rear-camera-1.png": "c108483d3821de449603d13008b90a13d3ca7c9163af917e38ceb5ff13e3927c",
+      "a004-restored-stock.png": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "reset_close": [
+      [
+        19642548,
+        12,
+        44100,
+        0
+      ],
+      [
+        19642551,
+        6,
+        44100,
+        0
+      ]
+    ]
+  },
+  "av80": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "flow": [
+      [
+        18652224,
+        0,
+        19,
+        null,
+        0,
+        "08061000"
+      ],
+      [
+        18727458,
+        4,
+        32772,
+        36,
+        5,
+        "08241001"
+      ],
+      [
+        18727885,
+        6,
+        32772,
+        36,
+        5,
+        "082d1001"
+      ],
+      [
+        18776711,
+        4,
+        32772,
+        36,
+        4,
+        "08241001"
+      ],
+      [
+        18780797,
+        6,
+        32772,
+        36,
+        4,
+        "082d1001"
+      ],
+      [
+        18799778,
+        4,
+        32772,
+        36,
+        3,
+        "08241001"
+      ],
+      [
+        18802010,
+        6,
+        32772,
+        36,
+        3,
+        "082d1001"
+      ],
+      [
+        18850241,
+        4,
+        32772,
+        36,
+        2,
+        "08241001"
+      ],
+      [
+        18899625,
+        4,
+        32772,
+        36,
+        1,
+        "08241001"
+      ],
+      [
+        18947826,
+        4,
+        32772,
+        36,
+        0,
+        "08241001"
+      ],
+      [
+        18997092,
+        4,
+        32772,
+        37,
+        5,
+        "08251001"
+      ],
+      [
+        19044654,
+        4,
+        32772,
+        37,
+        4,
+        "08251001"
+      ],
+      [
+        19092955,
+        4,
+        32772,
+        37,
+        3,
+        "08251001"
+      ],
+      [
+        19141256,
+        4,
+        32772,
+        37,
+        2,
+        "08251001"
+      ],
+      [
+        19189556,
+        4,
+        32772,
+        37,
+        1,
+        "08251001"
+      ],
+      [
+        19237469,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19519300,
+        0,
+        19,
+        37,
+        0,
+        "08031001"
+      ],
+      [
+        19681446,
+        0,
+        19,
+        37,
+        0,
+        "08061000"
+      ],
+      [
+        19727486,
+        4,
+        32772,
+        38,
+        5,
+        "08261001"
+      ],
+      [
+        19748648,
+        4,
+        32772,
+        38,
+        4,
+        "08261001"
+      ],
+      [
+        19798873,
+        4,
+        32772,
+        38,
+        3,
+        "08261001"
+      ],
+      [
+        19851373,
+        4,
+        32772,
+        38,
+        2,
+        "08261001"
+      ],
+      [
+        19899964,
+        4,
+        32772,
+        38,
+        1,
+        "08261001"
+      ],
+      [
+        19919491,
+        4,
+        32772,
+        38,
+        0,
+        "08261001"
+      ]
+    ],
+    "goodbye": false,
+    "connected": false,
+    "video": 22,
+    "guide": 3,
+    "completed": [
+      {
+        "version": true,
+        "mutual_tls": true,
+        "video_service": true,
+        "input_bound": true,
+        "frames_sent": 22,
+        "frames_acked": 22,
+        "feedback_frame": 4,
+        "before_rgb": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "after_rgb": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "touches": [
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3871000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 4396000
+          },
+          {
+            "action": 0,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 24482000
+          },
+          {
+            "action": 1,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 25180000
+          },
+          {
+            "action": 0,
+            "x": 75,
+            "y": 75,
+            "timestamp_us": 25268000
+          },
+          {
+            "action": 2,
+            "x": 250,
+            "y": 170,
+            "timestamp_us": 25413000
+          },
+          {
+            "action": 2,
+            "x": 550,
+            "y": 350,
+            "timestamp_us": 25588000
+          },
+          {
+            "action": 2,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 25736000
+          },
+          {
+            "action": 1,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 25911000
+          },
+          {
+            "action": 0,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 25937000
+          },
+          {
+            "action": 1,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 26144000
+          },
+          {
+            "action": 0,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 26157000
+          },
+          {
+            "action": 1,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 26380000
+          },
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 33352000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 33365000
+          }
+        ],
+        "frame_timing": [
+          {
+            "ack_ms": 2681.181,
+            "guest_ticks": 45934,
+            "bytes": 2008,
+            "keyframe": true,
+            "h264_sha256": "d97ca4fff18ed727fb52ff6954c7707eabc1d338e33df74d733d99dad9a909bb"
+          },
+          {
+            "ack_ms": 3629.583,
+            "guest_ticks": 68145,
+            "bytes": 158,
+            "keyframe": false,
+            "h264_sha256": "4c5d62606e796ae6d74333292ca41e9350e2099f0adfaf9e016e49b23b222aa6"
+          },
+          {
+            "ack_ms": 3226.514,
+            "guest_ticks": 60174,
+            "bytes": 166,
+            "keyframe": false,
+            "h264_sha256": "b8b5eef754f68bed771d90c3c4d0cdecd2520738de1114b3c558edff8d501bab"
+          },
+          {
+            "ack_ms": 2787.134,
+            "guest_ticks": 51378,
+            "bytes": 2042,
+            "keyframe": false,
+            "h264_sha256": "c78c16c8e31d3be85d9a787a31014bf818ed945c3f50c8c108041a50c950c060"
+          },
+          {
+            "ack_ms": 2644.017,
+            "guest_ticks": 48194,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "73d07d23f8b1ea7fb70828a596bcce62927f381b8852a42f71751dd46d6ad389"
+          },
+          {
+            "ack_ms": 2759.29,
+            "guest_ticks": 48555,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "925808a4c746d869611e9be17dc216615dd10591d4fedc9153c136c32e0e6c1a"
+          },
+          {
+            "ack_ms": 2571.509,
+            "guest_ticks": 48144,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "1c327f902fe8c3146fde793273591cc42aa0295bbc169d1c068454ff782f83af"
+          },
+          {
+            "ack_ms": 2602.51,
+            "guest_ticks": 48189,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "fe57f0190a73a18b8316ed863b846b2e34e076b8a109cd0a673461cba59160ab"
+          },
+          {
+            "ack_ms": 2697.309,
+            "guest_ticks": 48233,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "471145227d68f5aa9517473d0e30c8e524fc9d3e896d7867c2b45d5ee188bdc9"
+          },
+          {
+            "ack_ms": 2659.052,
+            "guest_ticks": 48343,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "dd9e61613ccae1f479d5bf4bd442245ca63de652d780c82e796472b505972bc2"
+          },
+          {
+            "ack_ms": 2671.244,
+            "guest_ticks": 48218,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "44e3f37ffc11cf7ebe75b88c85820fd45b5e069011bc1eae566872ba7fc47c77"
+          },
+          {
+            "ack_ms": 2541.692,
+            "guest_ticks": 45016,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "215fa7f990ed082464acef1f138739ec9b9f8ac344e0c3fac5db89a94ca0dfdc"
+          },
+          {
+            "ack_ms": 2434.494,
+            "guest_ticks": 42711,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "77e0d9223c2994f3c12430e99b6916efa326b46426bce9787bbda70622e4e339"
+          },
+          {
+            "ack_ms": 2335.486,
+            "guest_ticks": 43011,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "58f6c4fb65f3bda01696abef43a4856d65af695e44dc13a05138b64491483229"
+          },
+          {
+            "ack_ms": 2392.174,
+            "guest_ticks": 42495,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "b139f19244ffa10cf5691fd49696ae5eaf90808ee009c30a3c8ee0497f61ee87"
+          },
+          {
+            "ack_ms": 2469.109,
+            "guest_ticks": 42674,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "34929c640c813e0e6da56e2bf106163bb3c83aa9352e2efcebf54e6bddb79c1b"
+          },
+          {
+            "ack_ms": 506.02,
+            "guest_ticks": 8824,
+            "bytes": 90,
+            "keyframe": false,
+            "h264_sha256": "d5fb2cbc4c097e0f742138b708986c31be1367204e0540487fae3af1257bfd38"
+          },
+          {
+            "ack_ms": 2646.439,
+            "guest_ticks": 45569,
+            "bytes": 2118,
+            "keyframe": false,
+            "h264_sha256": "09e447cdeb736d37146c60ec3949a7b7d824f93c50b4c08a35ff2fd4d3bee597"
+          },
+          {
+            "ack_ms": 2603.845,
+            "guest_ticks": 45733,
+            "bytes": 100,
+            "keyframe": false,
+            "h264_sha256": "d936bae1f0e588b5573a58b52ff75883b46c58f9beaa8ab468dcd6a2e6861e9f"
+          },
+          {
+            "ack_ms": 3201.3,
+            "guest_ticks": 51856,
+            "bytes": 2528,
+            "keyframe": false,
+            "h264_sha256": "e2032ad0a9697f7168658679a281e040428cebbd746df0a4122c305bd40f6c31"
+          },
+          {
+            "ack_ms": 2876.617,
+            "guest_ticks": 52411,
+            "bytes": 1461,
+            "keyframe": false,
+            "h264_sha256": "1ea3422b159ee899085b5e09b406a7453055da24f6df4d601a635e6b4e056792"
+          },
+          {
+            "ack_ms": 2904.045,
+            "guest_ticks": 48649,
+            "bytes": 157,
+            "keyframe": false,
+            "h264_sha256": "7b635dab4b9eac7cd54f96b97a36018f2c23d72fbff7c616ab69691884c7ae7c"
+          }
+        ],
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "queued_to_touch_down": [
+          {
+            "wall_ms": 3795.693,
+            "guest_ms": 2175.476
+          },
+          {
+            "wall_ms": 61.272,
+            "guest_ms": 28.87
+          },
+          {
+            "wall_ms": 63.627,
+            "guest_ms": 28.412
+          },
+          {
+            "wall_ms": 19.223,
+            "guest_ms": 10.834
+          },
+          {
+            "wall_ms": 18.488,
+            "guest_ms": 7.66
+          }
+        ],
+        "startup_audio_focus": {
+          "wall_ms": 58.101,
+          "guest_ms": 25.879
+        },
+        "touch_cases_passed": true,
+        "camera_resumed": true,
+        "detached_in_reverse": false,
+        "camera_preempt_ms": 34.821,
+        "camera_return_focus_ms": 212.982,
+        "camera_return_projection_ms": 1849.518,
+        "gearhead_av_passed": true,
+        "pcm_hz": 800,
+        "stream_guest_seconds": 37.262725830078125,
+        "stream_wall_seconds": 69.633,
+        "stream_host_cpu_seconds": 67.656,
+        "display_released": true
+      }
+    ],
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "tones": "guest_stopped {400: 8, 450: 18, 1200: 10, 800: 17}",
+    "spectra": {
+      "0x48074008-44100": {
+        "bytes": 1148160,
+        "mixed_windows": 36,
+        "examples": [
+          [
+            13200,
+            27,
+            59
+          ],
+          [
+            13420,
+            106,
+            232
+          ],
+          [
+            13640,
+            213,
+            463
+          ],
+          [
+            13860,
+            320,
+            695
+          ]
+        ]
+      },
+      "wave44100": {
+        "bytes": 897024,
+        "mixed_windows": 44,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            998,
+            2158
+          ]
+        ]
+      },
+      "host48000": {
+        "bytes": 1432320,
+        "mixed_windows": 37,
+        "examples": [
+          [
+            18720,
+            31,
+            67
+          ],
+          [
+            18960,
+            43,
+            92
+          ],
+          [
+            19200,
+            37,
+            78
+          ],
+          [
+            19920,
+            32,
+            70
+          ]
+        ]
+      }
+    },
+    "milestones": [
+      {
+        "stage": "first-frame",
+        "guest_ticks": 18708057,
+        "session": 1
+      },
+      {
+        "stage": "touch-feedback",
+        "guest_ticks": 18897730,
+        "session": 1,
+        "frame": 4
+      },
+      {
+        "stage": "camera-preempted",
+        "guest_ticks": 19519684
+      },
+      {
+        "stage": "camera-capture-written",
+        "guest_ticks": 19619276,
+        "frames": 47,
+        "video_planes": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            31392543,
+            36471,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "frame_dma": {
+          "address": "0x84177000",
+          "clocks": 1440,
+          "height": 576,
+          "pitch": 1440,
+          "field_lines": 288,
+          "field_offset": "0x249"
+        }
+      },
+      {
+        "stage": "camera-returned",
+        "guest_ticks": 19626255,
+        "touch_suppressed": true
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19626255,
+        "acks": 16,
+        "sent": 17,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19635048,
+        "acks": 17,
+        "sent": 18,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-projection-visible",
+        "guest_ticks": 19679881,
+        "acks": 18
+      },
+      {
+        "stage": "return-request",
+        "guest_ticks": 19679881,
+        "touches": 13
+      },
+      {
+        "stage": "return-red-after-touch-audio-ack",
+        "guest_ticks": 19926867,
+        "frames": 22
+      },
+      {
+        "stage": "stream-drained",
+        "guest_ticks": 19929082,
+        "session": 1,
+        "frames": 22
+      },
+      {
+        "stage": "usb-detach",
+        "guest_ticks": 19931565,
+        "pings": 78,
+        "pongs": 78
+      },
+      {
+        "stage": "display-released",
+        "guest_ticks": 19933377,
+        "session": 1
+      },
+      {
+        "stage": "stock-menu-after-close",
+        "guest_ticks": 19966935
+      }
+    ],
+    "log_sha256": "6bf1e483d4a4e69809d0ee96e957b09f7e0dd9c0a39dd27fad02868a44afbd4b",
+    "serial_sha256": "2f78e7f7f387bbc4bddb00b9554fc82d9ed983c050f5fb4ca682a77a4163a6fa",
+    "screens": {
+      "a004-after-touch.png": "9df13baeceb25871b58665b5108a69725cfe67bb0cde9b22a867ea7552942fe3",
+      "a004-before-touch.png": "ea2a9e25153a9abf647e92aeed4ffae58f8b967926d318ead51ab5e40640fba1",
+      "a004-rear-camera-1.png": "b1078a5f177c2f931f7a88492c690328f5b416f3c98aae63c8ce983e4f020ca5",
+      "a004-restored-stock.png": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "reset_close": [
+      [
+        19519269,
+        12,
+        44100,
+        0
+      ],
+      [
+        19519271,
+        6,
+        44100,
+        0
+      ],
+      [
+        19931891,
+        12,
+        44100,
+        0
+      ],
+      [
+        19931893,
+        6,
+        44100,
+        0
+      ]
+    ]
+  },
+  "avguide": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "flow": [
+      [
+        18642263,
+        0,
+        19,
+        null,
+        0,
+        "08061000"
+      ],
+      [
+        18699630,
+        6,
+        32772,
+        36,
+        23,
+        "082d1001"
+      ],
+      [
+        18703707,
+        4,
+        32772,
+        36,
+        23,
+        "08241001"
+      ],
+      [
+        18705692,
+        6,
+        32772,
+        36,
+        22,
+        "082d1001"
+      ],
+      [
+        18709964,
+        4,
+        32772,
+        36,
+        22,
+        "08241001"
+      ],
+      [
+        18711982,
+        6,
+        32772,
+        36,
+        21,
+        "082d1001"
+      ],
+      [
+        18749736,
+        4,
+        32772,
+        36,
+        21,
+        "08241001"
+      ],
+      [
+        18753649,
+        6,
+        32772,
+        36,
+        20,
+        "082d1001"
+      ],
+      [
+        18759583,
+        4,
+        32772,
+        36,
+        20,
+        "08241001"
+      ],
+      [
+        18761503,
+        6,
+        32772,
+        36,
+        19,
+        "082d1001"
+      ],
+      [
+        18767473,
+        4,
+        32772,
+        36,
+        19,
+        "08241001"
+      ],
+      [
+        18771199,
+        6,
+        32772,
+        36,
+        18,
+        "082d1001"
+      ],
+      [
+        18777050,
+        4,
+        32772,
+        36,
+        18,
+        "08241001"
+      ],
+      [
+        18778483,
+        6,
+        32772,
+        36,
+        17,
+        "082d1001"
+      ],
+      [
+        18784414,
+        4,
+        32772,
+        36,
+        17,
+        "08241001"
+      ],
+      [
+        18786235,
+        6,
+        32772,
+        36,
+        16,
+        "082d1001"
+      ],
+      [
+        18822647,
+        4,
+        32772,
+        36,
+        16,
+        "08241001"
+      ],
+      [
+        18825486,
+        6,
+        32772,
+        36,
+        15,
+        "082d1001"
+      ],
+      [
+        18831696,
+        4,
+        32772,
+        36,
+        15,
+        "08241001"
+      ],
+      [
+        18833684,
+        6,
+        32772,
+        36,
+        14,
+        "082d1001"
+      ],
+      [
+        18839857,
+        4,
+        32772,
+        36,
+        14,
+        "08241001"
+      ],
+      [
+        18841286,
+        6,
+        32772,
+        36,
+        13,
+        "082d1001"
+      ],
+      [
+        18879566,
+        4,
+        32772,
+        36,
+        13,
+        "08241001"
+      ],
+      [
+        18882246,
+        6,
+        32772,
+        36,
+        12,
+        "082d1001"
+      ],
+      [
+        18888453,
+        4,
+        32772,
+        36,
+        12,
+        "08241001"
+      ],
+      [
+        18895044,
+        4,
+        32772,
+        36,
+        11,
+        "08241001"
+      ],
+      [
+        18899964,
+        4,
+        32772,
+        36,
+        10,
+        "08241001"
+      ],
+      [
+        18937309,
+        4,
+        32772,
+        36,
+        9,
+        "08241001"
+      ],
+      [
+        18944920,
+        4,
+        32772,
+        36,
+        8,
+        "08241001"
+      ],
+      [
+        18949312,
+        4,
+        32772,
+        36,
+        7,
+        "08241001"
+      ],
+      [
+        18954527,
+        4,
+        32772,
+        36,
+        6,
+        "08241001"
+      ],
+      [
+        18989932,
+        4,
+        32772,
+        36,
+        5,
+        "08241001"
+      ],
+      [
+        18997534,
+        4,
+        32772,
+        36,
+        4,
+        "08241001"
+      ],
+      [
+        19003047,
+        4,
+        32772,
+        36,
+        3,
+        "08241001"
+      ],
+      [
+        19007860,
+        4,
+        32772,
+        36,
+        2,
+        "08241001"
+      ],
+      [
+        19046014,
+        4,
+        32772,
+        36,
+        1,
+        "08241001"
+      ],
+      [
+        19053930,
+        4,
+        32772,
+        36,
+        0,
+        "08241001"
+      ],
+      [
+        19098543,
+        4,
+        32772,
+        37,
+        23,
+        "08251001"
+      ],
+      [
+        19106814,
+        4,
+        32772,
+        37,
+        22,
+        "08251001"
+      ],
+      [
+        19111911,
+        4,
+        32772,
+        37,
+        21,
+        "08251001"
+      ],
+      [
+        19149691,
+        4,
+        32772,
+        37,
+        20,
+        "08251001"
+      ],
+      [
+        19157051,
+        4,
+        32772,
+        37,
+        19,
+        "08251001"
+      ],
+      [
+        19161288,
+        4,
+        32772,
+        37,
+        18,
+        "08251001"
+      ],
+      [
+        19197113,
+        4,
+        32772,
+        37,
+        17,
+        "08251001"
+      ],
+      [
+        19204696,
+        4,
+        32772,
+        37,
+        16,
+        "08251001"
+      ],
+      [
+        19209097,
+        4,
+        32772,
+        37,
+        15,
+        "08251001"
+      ],
+      [
+        19213947,
+        4,
+        32772,
+        37,
+        14,
+        "08251001"
+      ],
+      [
+        19249658,
+        4,
+        32772,
+        37,
+        13,
+        "08251001"
+      ],
+      [
+        19257262,
+        4,
+        32772,
+        37,
+        12,
+        "08251001"
+      ],
+      [
+        19261689,
+        4,
+        32772,
+        37,
+        11,
+        "08251001"
+      ],
+      [
+        19266871,
+        4,
+        32772,
+        37,
+        10,
+        "08251001"
+      ],
+      [
+        19302415,
+        4,
+        32772,
+        37,
+        9,
+        "08251001"
+      ],
+      [
+        19309981,
+        4,
+        32772,
+        37,
+        8,
+        "08251001"
+      ],
+      [
+        19315190,
+        4,
+        32772,
+        37,
+        7,
+        "08251001"
+      ],
+      [
+        19320268,
+        4,
+        32772,
+        37,
+        6,
+        "08251001"
+      ],
+      [
+        19358391,
+        4,
+        32772,
+        37,
+        5,
+        "08251001"
+      ],
+      [
+        19366373,
+        4,
+        32772,
+        37,
+        4,
+        "08251001"
+      ],
+      [
+        19370714,
+        4,
+        32772,
+        37,
+        3,
+        "08251001"
+      ],
+      [
+        19407886,
+        4,
+        32772,
+        37,
+        2,
+        "08251001"
+      ],
+      [
+        19415966,
+        4,
+        32772,
+        37,
+        1,
+        "08251001"
+      ],
+      [
+        19420551,
+        4,
+        32772,
+        37,
+        0,
+        "08251001"
+      ],
+      [
+        19575303,
+        0,
+        19,
+        37,
+        0,
+        "08031001"
+      ],
+      [
+        19738833,
+        0,
+        19,
+        37,
+        0,
+        "08061000"
+      ],
+      [
+        19742917,
+        4,
+        32772,
+        38,
+        23,
+        "08261001"
+      ],
+      [
+        19782246,
+        4,
+        32772,
+        38,
+        22,
+        "08261001"
+      ],
+      [
+        19789815,
+        4,
+        32772,
+        38,
+        21,
+        "08261001"
+      ],
+      [
+        19794429,
+        4,
+        32772,
+        38,
+        20,
+        "08261001"
+      ],
+      [
+        19801428,
+        4,
+        32772,
+        38,
+        19,
+        "08261001"
+      ],
+      [
+        19805668,
+        4,
+        32772,
+        38,
+        18,
+        "08261001"
+      ],
+      [
+        19812524,
+        4,
+        32772,
+        38,
+        17,
+        "08261001"
+      ],
+      [
+        19847393,
+        4,
+        32772,
+        38,
+        16,
+        "08261001"
+      ],
+      [
+        19854978,
+        4,
+        32772,
+        38,
+        15,
+        "08261001"
+      ],
+      [
+        19861112,
+        4,
+        32772,
+        38,
+        14,
+        "08261001"
+      ],
+      [
+        19865402,
+        4,
+        32772,
+        38,
+        13,
+        "08261001"
+      ],
+      [
+        19902626,
+        4,
+        32772,
+        38,
+        12,
+        "08261001"
+      ],
+      [
+        19910216,
+        4,
+        32772,
+        38,
+        11,
+        "08261001"
+      ],
+      [
+        19915003,
+        4,
+        32772,
+        38,
+        10,
+        "08261001"
+      ],
+      [
+        19919830,
+        4,
+        32772,
+        38,
+        9,
+        "08261001"
+      ],
+      [
+        19955041,
+        4,
+        32772,
+        38,
+        8,
+        "08261001"
+      ],
+      [
+        19962622,
+        4,
+        32772,
+        38,
+        7,
+        "08261001"
+      ],
+      [
+        19967052,
+        4,
+        32772,
+        38,
+        6,
+        "08261001"
+      ],
+      [
+        19971673,
+        4,
+        32772,
+        38,
+        5,
+        "08261001"
+      ],
+      [
+        19976090,
+        4,
+        32772,
+        38,
+        4,
+        "08261001"
+      ],
+      [
+        19980641,
+        4,
+        32772,
+        38,
+        3,
+        "08261001"
+      ],
+      [
+        19985573,
+        4,
+        32772,
+        38,
+        2,
+        "08261001"
+      ],
+      [
+        19990219,
+        4,
+        32772,
+        38,
+        1,
+        "08261001"
+      ],
+      [
+        19994664,
+        4,
+        32772,
+        38,
+        0,
+        "08261001"
+      ]
+    ],
+    "goodbye": false,
+    "connected": false,
+    "video": 22,
+    "guide": 12,
+    "completed": [
+      {
+        "version": true,
+        "mutual_tls": true,
+        "video_service": true,
+        "input_bound": true,
+        "frames_sent": 22,
+        "frames_acked": 22,
+        "feedback_frame": 3,
+        "before_rgb": [
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ],
+          [
+            255,
+            0,
+            0
+          ]
+        ],
+        "after_rgb": [
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            255,
+            0
+          ]
+        ],
+        "touches": [
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3359000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 3609000
+          },
+          {
+            "action": 0,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 26391000
+          },
+          {
+            "action": 1,
+            "x": 701,
+            "y": 430,
+            "timestamp_us": 27115000
+          },
+          {
+            "action": 0,
+            "x": 75,
+            "y": 75,
+            "timestamp_us": 27173000
+          },
+          {
+            "action": 2,
+            "x": 250,
+            "y": 170,
+            "timestamp_us": 27321000
+          },
+          {
+            "action": 2,
+            "x": 550,
+            "y": 350,
+            "timestamp_us": 27509000
+          },
+          {
+            "action": 2,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 27657000
+          },
+          {
+            "action": 1,
+            "x": 735,
+            "y": 430,
+            "timestamp_us": 27835000
+          },
+          {
+            "action": 0,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 27921000
+          },
+          {
+            "action": 1,
+            "x": 5,
+            "y": 5,
+            "timestamp_us": 28127000
+          },
+          {
+            "action": 0,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 28215000
+          },
+          {
+            "action": 1,
+            "x": 794,
+            "y": 474,
+            "timestamp_us": 28421000
+          },
+          {
+            "action": 0,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 34831000
+          },
+          {
+            "action": 1,
+            "x": 400,
+            "y": 240,
+            "timestamp_us": 35190000
+          }
+        ],
+        "frame_timing": [
+          {
+            "ack_ms": 2573.732,
+            "guest_ticks": 45968,
+            "bytes": 2008,
+            "keyframe": true,
+            "h264_sha256": "d97ca4fff18ed727fb52ff6954c7707eabc1d338e33df74d733d99dad9a909bb"
+          },
+          {
+            "ack_ms": 2895.841,
+            "guest_ticks": 53235,
+            "bytes": 158,
+            "keyframe": false,
+            "h264_sha256": "4c5d62606e796ae6d74333292ca41e9350e2099f0adfaf9e016e49b23b222aa6"
+          },
+          {
+            "ack_ms": 3437.9,
+            "guest_ticks": 61981,
+            "bytes": 2083,
+            "keyframe": false,
+            "h264_sha256": "941c8b35ff3e50d392e3294894d86380876fc77cf3f6782c859abb1f52dfc008"
+          },
+          {
+            "ack_ms": 3160.188,
+            "guest_ticks": 56886,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "f6b419ee01663eee09318d15ed16948dce557e2cadd152383afd395d1490d90d"
+          },
+          {
+            "ack_ms": 3158.622,
+            "guest_ticks": 57713,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "73d07d23f8b1ea7fb70828a596bcce62927f381b8852a42f71751dd46d6ad389"
+          },
+          {
+            "ack_ms": 2931.977,
+            "guest_ticks": 52615,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "d30b3951f6920e7f51ea8b1a3ba6184196ed5193d5e1168d7a3d031df86b0a13"
+          },
+          {
+            "ack_ms": 2825.259,
+            "guest_ticks": 51517,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "1c327f902fe8c3146fde793273591cc42aa0295bbc169d1c068454ff782f83af"
+          },
+          {
+            "ack_ms": 2887.006,
+            "guest_ticks": 52401,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "fe57f0190a73a18b8316ed863b846b2e34e076b8a109cd0a673461cba59160ab"
+          },
+          {
+            "ack_ms": 2838.763,
+            "guest_ticks": 51587,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "471145227d68f5aa9517473d0e30c8e524fc9d3e896d7867c2b45d5ee188bdc9"
+          },
+          {
+            "ack_ms": 2852.405,
+            "guest_ticks": 51585,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "dd9e61613ccae1f479d5bf4bd442245ca63de652d780c82e796472b505972bc2"
+          },
+          {
+            "ack_ms": 2947.153,
+            "guest_ticks": 52535,
+            "bytes": 91,
+            "keyframe": false,
+            "h264_sha256": "44e3f37ffc11cf7ebe75b88c85820fd45b5e069011bc1eae566872ba7fc47c77"
+          },
+          {
+            "ack_ms": 3058.008,
+            "guest_ticks": 52739,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "215fa7f990ed082464acef1f138739ec9b9f8ac344e0c3fac5db89a94ca0dfdc"
+          },
+          {
+            "ack_ms": 2909.242,
+            "guest_ticks": 51407,
+            "bytes": 96,
+            "keyframe": false,
+            "h264_sha256": "77e0d9223c2994f3c12430e99b6916efa326b46426bce9787bbda70622e4e339"
+          },
+          {
+            "ack_ms": 3050.122,
+            "guest_ticks": 54055,
+            "bytes": 105,
+            "keyframe": false,
+            "h264_sha256": "534801a040abb9812968a16f3f84a71b2c2f8712888b15404b667825fcdb3fa5"
+          },
+          {
+            "ack_ms": 2929.582,
+            "guest_ticks": 53274,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "c6ab4b00026ac57ccd9fe3f7c635b8c428b4ccdd7e1f015a82621489202e77ad"
+          },
+          {
+            "ack_ms": 2340.398,
+            "guest_ticks": 42747,
+            "bytes": 98,
+            "keyframe": false,
+            "h264_sha256": "69a199f73cecdd002aecc0feddf64159b36abc9609c6fccccc521a6493155905"
+          },
+          {
+            "ack_ms": 591.989,
+            "guest_ticks": 9216,
+            "bytes": 90,
+            "keyframe": false,
+            "h264_sha256": "d5fb2cbc4c097e0f742138b708986c31be1367204e0540487fae3af1257bfd38"
+          },
+          {
+            "ack_ms": 2615.903,
+            "guest_ticks": 45552,
+            "bytes": 2118,
+            "keyframe": false,
+            "h264_sha256": "09e447cdeb736d37146c60ec3949a7b7d824f93c50b4c08a35ff2fd4d3bee597"
+          },
+          {
+            "ack_ms": 2712.84,
+            "guest_ticks": 46455,
+            "bytes": 100,
+            "keyframe": false,
+            "h264_sha256": "d936bae1f0e588b5573a58b52ff75883b46c58f9beaa8ab468dcd6a2e6861e9f"
+          },
+          {
+            "ack_ms": 3213.73,
+            "guest_ticks": 52939,
+            "bytes": 2528,
+            "keyframe": false,
+            "h264_sha256": "e2032ad0a9697f7168658679a281e040428cebbd746df0a4122c305bd40f6c31"
+          },
+          {
+            "ack_ms": 3415.659,
+            "guest_ticks": 55232,
+            "bytes": 1461,
+            "keyframe": false,
+            "h264_sha256": "1ea3422b159ee899085b5e09b406a7453055da24f6df4d601a635e6b4e056792"
+          },
+          {
+            "ack_ms": 3154.837,
+            "guest_ticks": 52428,
+            "bytes": 157,
+            "keyframe": false,
+            "h264_sha256": "7b635dab4b9eac7cd54f96b97a36018f2c23d72fbff7c616ab69691884c7ae7c"
+          }
+        ],
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "queued_to_touch_down": [
+          {
+            "wall_ms": 2919.349,
+            "guest_ms": 1652.435
+          },
+          {
+            "wall_ms": 20.328,
+            "guest_ms": 6.775
+          },
+          {
+            "wall_ms": 53.579,
+            "guest_ms": 22.888
+          },
+          {
+            "wall_ms": 64.971,
+            "guest_ms": 31.433
+          },
+          {
+            "wall_ms": 65.567,
+            "guest_ms": 30.518
+          }
+        ],
+        "startup_audio_focus": {
+          "wall_ms": 75.183,
+          "guest_ms": 25.94
+        },
+        "touch_cases_passed": true,
+        "camera_resumed": true,
+        "detached_in_reverse": false,
+        "camera_preempt_ms": 34.821,
+        "camera_return_focus_ms": 215.027,
+        "camera_return_projection_ms": 1910.98,
+        "gearhead_av_passed": true,
+        "pcm_hz": 800,
+        "stream_guest_seconds": 39.853485107421875,
+        "stream_wall_seconds": 75.949,
+        "stream_host_cpu_seconds": 73.969,
+        "display_released": true
+      }
+    ],
+    "media": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "error": null,
+    "manual": true,
+    "tones": "guest_stopped {400: 8, 450: 14, 1200: 10, 800: 15}",
+    "spectra": {
+      "0x48074008-44100": {
+        "bytes": 2787200,
+        "mixed_windows": 0,
+        "examples": []
+      },
+      "wave44100": {
+        "bytes": 2441216,
+        "mixed_windows": 4,
+        "examples": [
+          [
+            5940,
+            562,
+            1172
+          ],
+          [
+            6160,
+            998,
+            2158
+          ],
+          [
+            6380,
+            998,
+            2158
+          ],
+          [
+            6600,
+            989,
+            2143
+          ]
+        ]
+      },
+      "host48000": {
+        "bytes": 3632640,
+        "mixed_windows": 0,
+        "examples": []
+      }
+    },
+    "milestones": [
+      {
+        "stage": "first-frame",
+        "guest_ticks": 18697895,
+        "session": 1
+      },
+      {
+        "stage": "touch-feedback",
+        "guest_ticks": 18825278,
+        "session": 1,
+        "frame": 3
+      },
+      {
+        "stage": "camera-preempted",
+        "guest_ticks": 19575753
+      },
+      {
+        "stage": "camera-capture-written",
+        "guest_ticks": 19675748,
+        "frames": 50,
+        "video_planes": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            31392543,
+            36471,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "frame_dma": {
+          "address": "0x84177000",
+          "clocks": 1440,
+          "height": 576,
+          "pitch": 1440,
+          "field_lines": 288,
+          "field_offset": "0x249"
+        }
+      },
+      {
+        "stage": "camera-returned",
+        "guest_ticks": 19682794,
+        "touch_suppressed": true
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19682794,
+        "acks": 16,
+        "sent": 17,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-return-probe",
+        "guest_ticks": 19690849,
+        "acks": 17,
+        "sent": 18,
+        "focus": 1,
+        "pixels": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "overlay": [
+          [
+            2214594112,
+            0,
+            31392543,
+            525,
+            1601,
+            1,
+            31392543
+          ],
+          [
+            2216128512,
+            0,
+            0,
+            36470,
+            41,
+            1,
+            31130299
+          ]
+        ],
+        "active": "(2214592512, 0, 31392543, 173, 1601, 1)"
+      },
+      {
+        "stage": "camera-projection-visible",
+        "guest_ticks": 19738367,
+        "acks": 18
+      },
+      {
+        "stage": "return-request",
+        "guest_ticks": 19738367,
+        "touches": 13
+      },
+      {
+        "stage": "return-red-after-touch-audio-ack",
+        "guest_ticks": 20001533,
+        "frames": 22
+      },
+      {
+        "stage": "stream-drained",
+        "guest_ticks": 20003814,
+        "session": 1,
+        "frames": 22
+      },
+      {
+        "stage": "usb-detach",
+        "guest_ticks": 20006029,
+        "pings": 83,
+        "pongs": 83
+      },
+      {
+        "stage": "display-released",
+        "guest_ticks": 20007572,
+        "session": 1
+      },
+      {
+        "stage": "stock-menu-after-close",
+        "guest_ticks": 20035155
+      }
+    ],
+    "log_sha256": "abc3c2d1db2cb59c1f4effda99c2f8fc395d3d10a5c66878e79634b247bcb982",
+    "serial_sha256": "ebaa06c32c778684a6fffe40e4d8369e7997d4728a44a8e6a3ce8d7bed965afc",
+    "screens": {
+      "a004-after-touch.png": "7283483e94d093a65a7ec73769a56a7e008ea028f17577604d28564ef4ad278d",
+      "a004-before-touch.png": "ea2a9e25153a9abf647e92aeed4ffae58f8b967926d318ead51ab5e40640fba1",
+      "a004-rear-camera-1.png": "dae8e5d919d238d73d53b09b60cf4ad1207abdc9ff257d9986d94387666c1544",
+      "a004-restored-stock.png": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "reset_close": [
+      [
+        19575272,
+        12,
+        44100,
+        0
+      ],
+      [
+        19575274,
+        6,
+        44100,
+        0
+      ]
+    ]
+  }
+}

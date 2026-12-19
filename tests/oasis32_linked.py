@@ -52,7 +52,7 @@ class Mixed(Bench):
             # LMEM_ZEROINIT is an allocation flag. This exact WAVEHDR owner
             # contains PCM, not the TLS allocation checked by the base class.
             size, mapped, zero_init = self.allocations[handle]
-            assert zero_init and size == 20+3*32+3*3840+8
+            assert zero_init and size == 20+self.slot_count*(32+3840)+8
             assert not self.wave_opened and not self.wave_slots
             assert self.word(handle) == self.word(handle+8) == 0
             assert bytes(self.cpu.mem_read(handle+size-8,8)) == bytes(8)
@@ -66,7 +66,8 @@ class Mixed(Bench):
         assert self.wave_opened and dev == 0x4321 and hdr not in self.wave_slots and size == 32
         base = hdr-20-32*len(self.wave_slots)
         assert base in self.allocations and self.word(base)==dev
-        assert self.word(hdr)==base+116+3840*len(self.wave_slots)
+        assert len(self.wave_slots)<self.slot_count
+        assert self.word(hdr)==base+20+32*self.slot_count+3840*len(self.wave_slots)
         self.playback_base = base
         self.wave_slots.add(hdr)
         self.put(hdr+16, 2)
@@ -130,10 +131,12 @@ class Mixed(Bench):
         return super().dispatch_secure(channel,flags,message)
 
 
-def session(tones=False):
+def session(tones=False, av=False):
     if not __debug__: raise ValueError('assertions required')
-    dll = DEST.parent/'mix-worker/i30usb.dll'
-    assert sha256(dll.read_bytes()).hexdigest()==AFTER
+    from oasis32_av import NEW, DRIVER
+    dll = DEST.parent/('mix5-worker' if av else 'mix-worker')/'i30usb.dll'
+    expected_driver=NEW[DRIVER] if av else AFTER
+    assert sha256(dll.read_bytes()).hexdigest()==expected_driver
     ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS'])
     frames=[f for f,_ in ce.stress_frames(30,12,motion=True)]
     with test_identity(Path('C:/Program Files/Git/usr/bin/openssl.exe')) as (cert,key,peer):
@@ -142,6 +145,7 @@ def session(tones=False):
         files={'i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
+        g.slot_count=4 if av else 3
         if tones:
             from test_terra_duck_wire import tone, pcm_bytes, interleave, interpolation, toward_zero
             mono=tone(48000,960,650,1200)
@@ -163,10 +167,13 @@ def session(tones=False):
         assert g.accepted==[expected,g.music], [struct.unpack('<hh',b[:4]) for b in g.accepted]
         if tones:
             return g.accepted[0]
-        print(json.dumps(dict(dll=AFTER, channels=[v.id for v in g.services.channels], frames=g.projected,
+        print(json.dumps(dict(dll=expected_driver, channels=[v.id for v in g.services.channels], frames=g.projected,
                               focus=g.focus_history,touches=len(g.touch_reports), credits=g.credits, peak=g.peak_bytes,
                               output=sha256(expected).hexdigest(),physical=False)))
 
 
 if __name__=='__main__':
-    session()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--av', action='store_true')
+    session(av=parser.parse_args().av)

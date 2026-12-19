@@ -1,0 +1,99 @@
+{
+  "package": {
+    "files": 44,
+    "changed": [
+      "gd13my/app.hdr",
+      "gd13my/app.spd.000",
+      "gd13my/install.crc",
+      "gd13my/install.ini",
+      "i30_2013.ver"
+    ],
+    "driver": "80bc57d91c884b3a40fba98cfcbb93f4cedccc3411f104c75a9c58f59756e895",
+    "manifest": "a2ef91479a994123e792f22510ac80861b77976b8557d23b1433b18aae41ed8b",
+    "app_only": true,
+    "format": false,
+    "partitioning": false,
+    "dsp": "blocked-no-physical-fence"
+  },
+  "install": {
+    "prepared": {
+      "journal": "a135ddce60a30d6c70d6cb13057b49260d27673fe3599a64e20840afe20ab8b6",
+      "report": "b959cc2185b87b097c5cbd929616b442ff984c69dd415a35263f2e544c90dc3e",
+      "sectors": {
+        "0": 4,
+        "1": 0,
+        "2": 10545
+      }
+    },
+    "applied": {
+      "journal": "34e2a84bf6bd57fcc8e58359a1f971cb57b3bc10212ce23821c1a79a2259d282",
+      "report": "878ffeb38d169a1c0e27edeb7431b50043cfcc3e689dbcca3472d969a48f9734",
+      "sectors": {
+        "0": 175675,
+        "1": 0,
+        "2": 0
+      },
+      "minimum_free": {
+        "0": 95409664,
+        "2": 65783808
+      },
+      "snapshot": "0cafeab4e1090381f572e511d1cde3fe1e06aacb29a45d7888e702718fe82ad4",
+      "members": 123
+    },
+    "cold": {
+      "journal": "46827602aef9291620d0fefbdc066abc94cc212c23809514874dfe5586dd19e1",
+      "report": "1a0a9b26d5d1529b13a81b2d87ac7e4292a6e8c6e1c8e2560831b3689c187b20",
+      "sectors": {
+        "0": 0,
+        "1": 0,
+        "2": 903
+      },
+      "usb": false,
+      "screen": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb",
+      "snapshot": "0cafeab4e1090381f572e511d1cde3fe1e06aacb29a45d7888e702718fe82ad4",
+      "members": 123
+    }
+  },
+  "restore": {
+    "prepared": {
+      "journal": "869d1f00cc1fca3d6dddb03667db7ff0b3eb519d7f762820dafb87735a6fdbda",
+      "report": "faaf00ba5a948d69c970ce7e4994f746c1f23ceb5ee205546bcd37e3556239bd",
+      "sectors": {
+        "0": 4,
+        "1": 0,
+        "2": 10014
+      }
+    },
+    "applied": {
+      "journal": "d4b67dd6aae01f906d7adbb5476e66b6268a3a668fb181c1fb22056049ef520f",
+      "report": "111d49b95b1df16a606e0dbe9cbb130f999d2e3d061a5a0f1d05ec3e7ef8ab05",
+      "sectors": {
+        "0": 173395,
+        "1": 0,
+        "2": 0
+      },
+      "minimum_free": {
+        "0": 95693312,
+        "2": 65783808
+      },
+      "snapshot": "cd436d84fc5ba6465df6e9f28d6655bbf04811452d7ed6e5a1a46809d667568c",
+      "members": 119
+    },
+    "cold": {
+      "journal": "c4f88c6311e19b6635fe81a2731a95497855d971a2eace539dedd18058bb3c12",
+      "report": "cce7a88cfe9fad28d0f553d94af3ed2d5a2ec0c9a05eda22023377e29ea0cb3e",
+      "sectors": {
+        "0": 0,
+        "1": 0,
+        "2": 918
+      },
+      "usb": false,
+      "screen": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4",
+      "snapshot": "cd436d84fc5ba6465df6e9f28d6655bbf04811452d7ed6e5a1a46809d667568c",
+      "members": 119
+    }
+  },
+  "folder_delta": {
+    "/application": 1
+  }
+}

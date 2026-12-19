@@ -80,12 +80,18 @@ class Dual(v.GearheadStartupPhone):
         self.post_done=False
         self.post_ack=False
         self.guide_acks=0
+        self.guide_first=False
         self.guide_busy=False
         self.guide=bytes(8)+v.pcm_bytes(round(2200*math.sin(math.tau*1200*i/16000)) for i in range(320))
 
     def send(self,code,data=b'',**options):
         # Keep the same number of PCM samples and ACK each complete packet.
         if code==0 and options.get('channel') in (4,6):
+            if (self.guide_first and options['channel']==4 and self.pcm_session==36 and
+                    self.guide_acks<12//self.blocks):
+                assert not self.guide_busy
+                self.guide_busy=True
+                self.send(0,self.guide,channel=6)
             data=data[:8]+data[8:]*self.blocks
         return super().send(code,data,**options)
 
@@ -183,7 +189,7 @@ class Dual(v.GearheadStartupPhone):
         super().pump_playback()
         if self.paced and before>self.pcm_remaining:
             self.next_media=self.clock()+(v.GUEST_TICKS_PER_SECOND*self.blocks+49)//50
-        if mixing and before>self.pcm_remaining:
+        if mixing and not self.guide_first and before>self.pcm_remaining:
             self.guide_busy=True
             self.send(0,self.guide,channel=6)
 
@@ -277,14 +283,14 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out,*,blocks=1,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False):
+def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False):
     if av and (wake or ram_wake or ram_mix or four or waypoints):
         raise ValueError('Installed AV runs cannot substitute executables')
     if waypoints and not four:
         raise ValueError("Waypoint trial requires four-slot trial")
     if four and (not wake or ram_mix or ram_wake or auto_bt):
         raise ValueError("Four-slot RAM trial requires the wake USB snapshot")
-    if (blocks not in (1,2,4) or (auto_bt and (blocks!=1 or ram_mix or goodbye or paced or active_rear)) or
+    if (blocks not in (1,2,4) or (auto_bt and (blocks!=1 or ram_mix or goodbye or paced or active_rear or guide_first)) or
             ((ram_wake or strict) and not auto_bt) or (wake and (ram_mix or ram_wake))):
         raise ValueError('Incompatible profiles')
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3:
@@ -363,6 +369,7 @@ def run(out,*,blocks=1,av=False,waypoints=False,active_rear=False,four=False,pac
         if not auto_bt:
             peer.paced=paced
             peer.active_rear=active_rear
+            peer.guide_first=guide_first
         runner=AutoProbe if auto_bt else ReturnRun
         machine=runner(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),
             Event(),output,phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,
@@ -434,6 +441,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out')
     parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
-    for option in ('av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+    for option in ('guide-first','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
         parser.add_argument('--'+option,action='store_true')
     run(**vars(parser.parse_args()))

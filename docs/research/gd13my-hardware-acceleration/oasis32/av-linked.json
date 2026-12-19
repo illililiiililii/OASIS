@@ -1,0 +1,30 @@
+{
+  "dll": "80bc57d91c884b3a40fba98cfcbb93f4cedccc3411f104c75a9c58f59756e895",
+  "channels": [
+    3,
+    1,
+    2,
+    4,
+    6
+  ],
+  "frames": 12,
+  "focus": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "touches": 6,
+  "credits": [
+    4,
+    6,
+    4
+  ],
+  "peak": 3329774,
+  "output": "d8e1e0b8b0023d3243577a9427aae52d34592ef3b1d27e5879888f195c815d9a",
+  "physical": false
+}
