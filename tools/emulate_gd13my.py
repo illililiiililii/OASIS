@@ -307,6 +307,10 @@ class KernelRun:
     def clock_ticks(self):
         return self.clock_units * TIMER_HZ // VIRTUAL_CPU_UNITS_PER_SECOND
 
+    def service_before_timer(self, deadline):
+        """Return whether input was serviced before the timer match."""
+        return False
+
     def wake_from_idle(self, cpu, address, _size, physical):
         mapping = translate(cpu, address)
         if mapping is None or mapping.physical != physical:
@@ -319,8 +323,11 @@ class KernelRun:
                 self.idle_blocked = True
                 return
             deadline = self.clock_ticks() + distance
-            self.clock_units = (deadline * VIRTUAL_CPU_UNITS_PER_SECOND + TIMER_HZ - 1) // TIMER_HZ
-            intc.pending()  # Latch the timer match even when CPSR currently masks IRQ delivery.
+            # WFI cannot skip a pending input deadline. Only a routed IRQ
+            # actually interrupts the jump, never the mere existence of input.
+            if not self.service_before_timer(deadline) or not intc.pending():
+                self.clock_units = (deadline * VIRTUAL_CPU_UNITS_PER_SECOND + TIMER_HZ - 1) // TIMER_HZ
+                intc.pending()  # Latch timer match even with CPSR masking IRQs.
         self.idle_wakes += 1
         self.idle_blocked = False
         self.power.wake()

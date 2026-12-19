@@ -328,6 +328,7 @@ class WindowedRun(KernelRun):
         self.usb_test_offset = 0
         self.usb_auth_status = None
         self.usb_recovery_attempts = 0
+        self.idle_pointer_samples = 0
         self.next_touch_tick = 0
         self.held_contact = None
         self.last_frame = None
@@ -612,12 +613,7 @@ class WindowedRun(KernelRun):
             if self.dma is not None:
                 self.dma.service_dmb()
         if self.touch.pending is None and ticks >= self.next_touch_tick:
-            try:
-                sample = self.pointer.get_nowait()
-            except Empty:
-                sample = self.held_contact
-            if sample is not None:
-                self.submit_input(sample, ticks)
+            self.poll_pointer(ticks)
         now = monotonic()
         self.observe_lcd_blit(now)
         self.service_panel()
@@ -672,6 +668,25 @@ class WindowedRun(KernelRun):
         consent = serial.find(NAVIGATION_AGREED)
         return (NAVIGATION_READY in serial or
                 consent >= 0 and NAVIGATION_RETURN_READY.search(serial, consent + len(NAVIGATION_AGREED)) is not None)
+
+    def poll_pointer(self, ticks):
+        try:
+            sample = self.pointer.get_nowait()
+        except Empty:
+            sample = self.held_contact
+        if sample is not None:
+            self.submit_input(sample, ticks)
+
+    def service_before_timer(self, deadline):
+        if (self.held_contact is None or self.touch.pending is not None
+                or self.next_touch_tick >= deadline):
+            return False
+        rate = emulate_gd13my.VIRTUAL_CPU_UNITS_PER_SECOND
+        units = (self.next_touch_tick * rate + TIMER_HZ - 1) // TIMER_HZ
+        self.clock_units = max(self.clock_units, units)
+        self.idle_pointer_samples += 1
+        self.poll_pointer(self.clock_ticks())
+        return True
 
     def service_idle_touch(self, timeout):
         # Wake the guest to consume its single SPI slot before dequeuing

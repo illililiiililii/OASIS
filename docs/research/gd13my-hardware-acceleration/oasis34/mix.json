@@ -1,0 +1,488 @@
+{
+  "media20": {
+    "stage": "drain",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up"
+    ],
+    "guide": 12,
+    "media": true,
+    "goodbye": false,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": false,
+    "video": 22,
+    "error": null,
+    "log": "d21f5fc09edb7546d39153d26abd4465f39b5bba377f4928bb441d4000656ef5",
+    "tones": "guest_idle {400: 6, 450: 27, 1200: 1, 800: 14}",
+    "windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 55,
+      "host48000": 4
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35638000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35651000
+      },
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35663000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35815000
+      }
+    ],
+    "last_event": {
+      "stage": "blocked-idle",
+      "guest_ticks": 21711400,
+      "counter": 21708896,
+      "previous": 21708896,
+      "match": 21708896,
+      "control": 67,
+      "enabled": 1,
+      "status": 0,
+      "routed": true,
+      "irq": null
+    }
+  },
+  "guide20": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 12,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "101e1edaa7cd4bb67ffbf8f298d61efe694f19431f96e38335e0de3881566ff9",
+    "tones": "guest_stopped {400: 10, 450: 28, 1200: 6, 800: 15}",
+    "windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 25,
+      "host48000": 4
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35600000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35832000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20350754
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 172.028,
+      "camera_return_projection_ms": 1890.472,
+      "stream_wall_seconds": 60.174,
+      "stream_guest_seconds": 40.8326416015625,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  },
+  "media40": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 6,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "f7b52075baa256b436cb4c8c8ffbdc0669e6d5aab38712f787228c84dbf46263",
+    "tones": "guest_stopped {400: 7, 450: 28, 1200: 9, 800: 12}",
+    "windows": {
+      "0x48074008-44100": 18,
+      "wave44100": 29,
+      "host48000": 13
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 36309000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 36322000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20341278
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 268.311,
+      "camera_return_projection_ms": 1859.772,
+      "stream_wall_seconds": 60.723,
+      "stream_guest_seconds": 41.119476318359375,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  },
+  "media80": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "video-focus-2-unsolicited-1",
+      "audio-focus-3",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 3,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "fe954205b2a615b7abd201f564e948c481243080bb52f81e3a94a3c726d67b4e",
+    "tones": "guest_stopped {400: 9, 450: 48, 1200: 10, 800: 18}",
+    "windows": {
+      "0x48074008-44100": 36,
+      "wave44100": 44,
+      "host48000": 37
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35204000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35726000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20190365
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 49.133,
+      "camera_return_projection_ms": 1845.428,
+      "stream_wall_seconds": 62.932,
+      "stream_guest_seconds": 39.602081298828125,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  },
+  "paced": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 12,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "e1950275605633141116f545ad2f80e81895061bf2928e494539ce0ba87e16dc",
+    "tones": "guest_stopped {400: 8, 450: 31, 1200: 1, 800: 16}",
+    "windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 57,
+      "host48000": 4
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35975000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 36144000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20348330
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 155.67,
+      "camera_return_projection_ms": 1851.593,
+      "stream_wall_seconds": 64.022,
+      "stream_guest_seconds": 40.945892333984375,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  },
+  "observe": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 12,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "e4ea520010742b18e53a1cb72b88865690e280ef5600bccef5daf79b5aeb6304",
+    "tones": "guest_stopped {400: 9, 450: 30, 1200: 1, 800: 13}",
+    "windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 57,
+      "host48000": 4
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35627000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35785000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20320405
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 149.536,
+      "camera_return_projection_ms": 1929.413,
+      "stream_wall_seconds": 64.739,
+      "stream_guest_seconds": 40.601348876953125,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  },
+  "edge": {
+    "stage": "map-restored",
+    "steps": [
+      "discovery",
+      "audio-focus-6",
+      "open-3",
+      "open-1",
+      "open-2",
+      "open-4",
+      "video-setup",
+      "night-sensor-event",
+      "video-focus-1-unsolicited-1",
+      "playback-setup",
+      "video-start",
+      "audio-focus-3",
+      "video-focus-2-unsolicited-1",
+      "video-focus-1-unsolicited-1",
+      "post-touch-up",
+      "goodbye-reply"
+    ],
+    "guide": 12,
+    "media": true,
+    "goodbye": true,
+    "manual": true,
+    "restarted": true,
+    "tls": true,
+    "map_returned": true,
+    "video": 22,
+    "error": null,
+    "log": "772c94f0af1c6501b66b4178edf565e1be83c4205d16e8a583df3eaaa9114c5e",
+    "tones": "guest_stopped {400: 7, 450: 32, 1200: 1, 800: 12}",
+    "windows": {
+      "0x48074008-44100": 4,
+      "wave44100": 55,
+      "host48000": 4
+    },
+    "after_reverse": [
+      {
+        "session": 1,
+        "action": 0,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 35937000
+      },
+      {
+        "session": 1,
+        "action": 1,
+        "x": 400,
+        "y": 240,
+        "timestamp_us": 36095000
+      }
+    ],
+    "last_event": {
+      "stage": "stock-menu-after-close",
+      "guest_ticks": 20258553
+    },
+    "timing": {
+      "frames_sent": 22,
+      "frames_acked": 22,
+      "touch_cases_passed": true,
+      "camera_preempt_ms": 116.76,
+      "camera_return_projection_ms": 1849.548,
+      "stream_wall_seconds": 64.148,
+      "stream_guest_seconds": 40.809234619140625,
+      "camera_resumed": true,
+      "display_released": true
+    }
+  }
+}

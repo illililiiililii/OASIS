@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS A006](research/gd13my-hardware-acceleration/oasis34/README.md) PC-ONLY-HOLD. Use only astra34/A006-REAR-PC-ONLY-HOLD with --rear journals. OEM install, cold boot, normal restore, Samsung manual USB and automatic Bluetooth preference returned from rear and exchanged GOODBYE. Retain the first virtual duplicate-input failure. Keep device DSP blocked. Verify credentials and UTC, rear priority, warning audibility, stock resource layout, physical replacement media and a service recovery path before any vehicle trial. No vehicle writes.
+
 [OASIS A005](research/gd13my-hardware-acceleration/oasis33/README.md) PC-ONLY-HOLD. Use astra33/A005-PC-ONLY-HOLD with pinned A005 journals. OEM install and ordinary restore passed. Real Samsung manual USB and automatic Bluetooth preferences reached AA, rear and return. Keep VID1 blocked. Next separate the slow 20 ms credit cadence from driver underruns and verify audibility, clean exit, physical media and service recovery. No vehicle writes. Older reports describe earlier builds.
 
 [OASIS 32 · A004](research/gd13my-hardware-acceleration/oasis32/README.md) Prefer A004-AV-PC-ONLY-HOLD by hash. OEM install and ordinary restore passed. Installed virtual AA passed 40/80 ms mixing and stock return. Verify 20 ms audio, physical phone and speaker routing, rear priority and manual recovery. Vehicle HOLD. Earlier entries below describe their own builds.

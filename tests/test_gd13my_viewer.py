@@ -343,6 +343,31 @@ class Gd13myWindowInputTests(unittest.TestCase):
         self.assertEqual(self.run.usb_recovery_attempts, 0)
 
 
+    def test_wfi_respects_held_pointer_deadline_and_irq_routing(self):
+        for routed, occupied, distance, expected, count in (
+                (True, False, 3300, 660, 1), (False, False, 3300, 3300, 1),
+                (True, True, 3300, 3300, 0), (True, False, 330, 330, 0)):
+            g = self.run
+            g.clock_units = g.idle_wakes = g.idle_pointer_samples = 0
+            g.touch = SimpleNamespace(pending=occupied or None, submit=Mock())
+            g.pointer = SimpleQueue()
+            g.held_contact = (10, 20, True)
+            g.pointer.put((10, 20, False))
+            g.next_touch_tick = 660
+            g.power = Mock()
+            g.irq_controller = SimpleNamespace(
+                sources={37: SimpleNamespace(ticks_to_match=lambda: distance)},
+                routes_irq=lambda irq: irq == 37,
+                pending=lambda: (routed and g.touch.submit.called) or g.clock_ticks() >= distance)
+            with patch('emulate_gd13my.translate', return_value=SimpleNamespace(physical=16)):
+                g.wake_from_idle(Mock(), 16, 4, 16)
+            self.assertEqual((g.clock_ticks(), g.idle_pointer_samples), (expected, count))
+            self.assertEqual(g.pointer.empty(), bool(count))
+            if count:
+                g.touch.submit.assert_called_once_with(10, 20, False)
+                self.assertIsNone(g.held_contact)
+
+
 class Gd13myDiskStateTests(unittest.TestCase):
     def test_diska_slice_can_keep_only_the_identical_stock_mbr(self):
         with TemporaryDirectory() as directory:

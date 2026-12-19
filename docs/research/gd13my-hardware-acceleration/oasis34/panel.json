@@ -1,0 +1,99 @@
+{
+  "stock.fm.png": {
+    "sha256": "744b068d64bbb3fe21d2333750f904de7bea3e2201b159d20103f9b342c37768",
+    "changed_box_from_a005": null
+  },
+  "stock.home.png": {
+    "sha256": "babc073e38b7d5091c002ae6b1c39f9c53703868c12f104c242408d3b377c1b8",
+    "changed_box_from_a005": null
+  },
+  "stock.map.png": {
+    "sha256": "bf08205ca2220c3c1b6d8b8ef48a87d5897e7c58c244efc8ebefa9db372fe4f1",
+    "changed_box_from_a005": null
+  },
+  "stock.post.png": {
+    "sha256": "9763f32ee3d8f8206b23b17eb8afcbf715d125972936a4895f3210a9e1b1c5bb",
+    "changed_box_from_a005": null
+  },
+  "stock.tv.png": {
+    "sha256": "9b7252ca73402597a06378612fe520c0f548c1d88b22d0062fb4068b64e09286",
+    "changed_box_from_a005": [
+      395,
+      28,
+      414,
+      52
+    ]
+  },
+  "events": [
+    {
+      "ticks": 12000199,
+      "host": 525777.3676931,
+      "event": "agree"
+    },
+    {
+      "ticks": 12040048,
+      "host": 525777.5964757,
+      "event": "up"
+    },
+    {
+      "ticks": 20300143,
+      "host": 525826.3889497,
+      "event": "map"
+    },
+    {
+      "ticks": 21100015,
+      "host": 525831.3189881,
+      "event": "tap"
+    },
+    {
+      "ticks": 21140127,
+      "host": 525831.6004171,
+      "event": "up"
+    },
+    {
+      "ticks": 26000174,
+      "host": 525862.3058957,
+      "event": "home"
+    },
+    {
+      "ticks": 27000080,
+      "host": 525868.6405599,
+      "event": "radio"
+    },
+    {
+      "ticks": 27040191,
+      "host": 525868.8851002,
+      "event": "release"
+    },
+    {
+      "ticks": 32200179,
+      "host": 525902.3118878,
+      "event": "fm"
+    },
+    {
+      "ticks": 32800017,
+      "host": 525906.2543753,
+      "event": "clock"
+    },
+    {
+      "ticks": 39700254,
+      "host": 525950.7015954,
+      "event": "post"
+    },
+    {
+      "ticks": 41200109,
+      "host": 525960.4360686,
+      "event": "dmb"
+    },
+    {
+      "ticks": 41240221,
+      "host": 525960.7105823,
+      "event": "dmbup"
+    },
+    {
+      "ticks": 49200214,
+      "host": 526011.7676023,
+      "event": "tv"
+    }
+  ]
+}

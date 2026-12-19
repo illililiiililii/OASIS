@@ -274,6 +274,19 @@ class ReturnRun(v.NativeIntegrationRun):
             self.contact(self.gestures[0])
             p.send(18,bytes([8,1]))
         pixels=self.projection_pixels()
+        # The phone can drain PCM before its touch response is visible.
+        # Retain evidence at the failing boundary even if WFI stops guest time.
+        progress=(p.acks,len(p.touches),p.pcm_session,p.post_ack,p.pcm_stopped)
+        if progress!=getattr(self,'_return_progress',None):
+            self._return_progress=progress
+            self.log_milestone('return-progress',progress=progress,pixels=pixels,
+                               idle_samples=self.idle_pointer_samples,
+                               valid=self.touches_valid(p.touches,True))
+        post_actions=[e['action'] for e in p.touches[p.post:]]
+        if 1 in post_actions[:-1]:
+            self.log_milestone('return-extra-input',actions=post_actions)
+            self.closing.set()
+            return
         if (not p.after_reverse and pixels and all(r>210 and g<35 and b<35 for r,g,b in pixels)
                 and p.post_ack and p.pcm_stopped and self.touches_valid(p.touches,True)):
             self.log_milestone('return-red-after-touch-audio-ack',frames=p.acks)
