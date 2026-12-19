@@ -238,6 +238,31 @@ def inset_defines(name, value):
                  for key, edge in zip(('TOP', 'BOTTOM', 'LEFT', 'RIGHT'), edges))
 
 
+def device_identity_header(path):
+    """Only public certificate fingerprints enter the CE build."""
+    def unique(items):
+        if len(dict(items)) != len(items):
+            raise ValueError('duplicate identity field')
+        return dict(items)
+    if path.stat().st_size > 1024:
+        raise ValueError('expected small public identity JSON')
+    data = json.loads(path.read_text(encoding='ascii'), object_pairs_hook=unique)
+    fields = ('client', 'ca', 'peer')
+    if type(data) is not dict or set(data) != set(fields):
+        raise ValueError('expected exactly client, ca and peer SHA-256 values')
+    values = []
+    for name in fields:
+        value = data[name]
+        if type(value) is not str or len(value) != 64 or any(
+                ch not in '0123456789abcdefABCDEF' for ch in value):
+            raise ValueError('invalid public SHA-256 value')
+        values.append(bytes.fromhex(value))
+    if len(set(values)) != 3 or bytes(32) in values:
+        raise ValueError('distinct nonzero credential fingerprints required')
+    return ''.join('static const unsigned char oasis_' + k + '[32]={' +
+                   ','.join(map(str, v)) + '};\n' for k, v in zip(fields, values))
+
+
 def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_bench=False,
           video_format='bgra', codegen='armv4t-os', h264_profile=False, h264_fast_copy=False,
           aoa_model='Android Auto', aoa_version='1.0', aoa_manufacturer='i30 Research',
@@ -250,7 +275,13 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
-          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, bounded_exit=False, return_probe=False):
+          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, bounded_exit=False, return_probe=False,
+          device_identity=None):
+    profile = None
+    if device_identity is not None:
+        if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
+            raise ValueError('identity requires standard device TLS')
+        profile = device_identity_header(device_identity)
     if return_probe and not bounded_exit:
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
@@ -454,6 +485,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 else:
                     units.append(source / unit)
             if tls:
+                if profile and target == DRIVER:
+                    (work/'oasis_identity.h').write_text(profile, encoding='ascii')
+                    units.extend(('-DOASIS_ENROLLED=1', f'-I{work}'))
                 units.extend(('-DI30_NATIVE_TLS', f'-I{bearssl_source / "inc"}', source / 'ce_aa_tls.c'))
                 if aa_diagnostics:
                     units.append('-DI30_AA_DIAGNOSTICS=1')
@@ -547,6 +581,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             if device_build:
                 report[target]['device_build'] = True
                 report[target]['bounded_exit'] = bounded_exit
+                if profile and target == DRIVER:
+                    report[target]['identity_binding'] = sha256(profile.encode('ascii')).hexdigest()
                 if return_probe:
                     report[target]['lab_return_probe'] = True
             if local_mtls_test:
@@ -730,6 +766,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
     parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
+    parser.add_argument('--device-identity', type=Path, help='Pin public client, ca and peer DER SHA-256 from JSON')
     parser.add_argument('--bounded-exit', action='store_true', help='Yield display then negotiate authenticated local shutdown')
     parser.add_argument('--join-20', action='store_true', help='Bound the short USB music and prompt pairing interval')
     parser.add_argument('--playback-four', action='store_true', help='Opt-in fourth 20 ms output slot for USB guidance')
@@ -865,7 +902,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, bounded_exit=args.bounded_exit, return_probe=args.return_probe)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity)
     print(json.dumps(report, indent=2))
 
 

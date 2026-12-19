@@ -1,0 +1,93 @@
+"""Ephemeral ARM TLS test, no phone or CE files. PYTHONPATH=src;tools;tests."""
+import json
+import os
+from pathlib import Path
+import ssl
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from hashlib import sha256
+
+from oasis32_linked import Mixed, ce
+
+
+def exercise(dll, files, ctx, jump=0, expected=None):
+    class Guest(Mixed):
+        reads = 0
+        def GetSystemTimeAsFileTime(self, output, *args):
+            self.reads += 1
+            if self.reads == 2:
+                self.clock += jump
+            return super().GetSystemTimeAsFileTime(output, *args)
+
+    frames = [f for f, _ in ce.stress_frames(30, 12, motion=True)]
+    g = Guest(dll, files, ctx, frames, False, False)
+    g.user_exit = True
+    g.slot_count = 4
+    g.music = b'\x20\x4e\xe0\xb1'*960
+    g.guide = b'\x70\x17'*320
+    g.attach()
+    if expected:
+        # The remote TLS endpoint can finish before the CE final UTC check.
+        # AAP must remain closed in either case.
+        assert g.authenticated == bool(jump) and g.services is None and not g.projected
+        assert 'i30 CE Android Auto AUTH_COMPLETE sent.' not in g.debug
+        assert any(expected in m for m in g.debug), g.debug[-6:]
+    else:
+        assert g.authenticated and g.replied and g.retired and g.reads == 2, g.debug[-8:]
+        assert g.video_acks == g.projected == len(frames)
+        assert [e[:3] for e in g.touch_reports] == list(g.gesture)
+        assert g.accepted[0] == b'\xf8\x2a\xe8\x03'*960
+    print(expected or 'authenticated, touch, mix and goodbye', jump, g.reads, flush=True)
+
+
+def run(tmp, deps):
+    def openssl(*args):
+        subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
+                       capture_output=True, check=True)
+
+    def pem(name):
+        return (tmp/(name+'.pem')).read_bytes()
+
+    def digest(name):
+        return sha256(ssl.PEM_cert_to_DER_cert(pem(name).decode())).hexdigest()
+
+    openssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
+            '-subj', '/CN=local-ca', '-addext', 'basicConstraints=critical,CA:TRUE',
+            '-out', 'ca.pem', '-keyout', 'ca.key')
+    for name in ('client', 'peer'):
+        openssl('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN='+name,
+                '-out', name+'.csr', '-keyout', name+'.key')
+        openssl('x509', '-req', '-in', name+'.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key',
+                '-CAcreateserial', '-days', '1', '-out', name+'.pem')
+    profile = tmp/'public.json'
+    profile.write_text(json.dumps({n:digest(n) for n in ('client','ca','peer')}))
+    ce.FORMAT = Path(os.environ['GD13MY_HOME_EXPORTS'])
+    subprocess.run([sys.executable, '-B', 'tools/build_ce_usb.py', '--compiler', os.environ['GD13MY_HOME_CC'],
+                    '--rom-exports', ce.FORMAT, '--bearssl-source', deps/'bearssl-0.6',
+                    '--h264-source', deps/'h264bsd', '--device-identity', profile,
+                    *'--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance --playback-four --join-20 --bounded-exit --return-probe'.split(), tmp/'trial'],
+                   stdout=subprocess.DEVNULL, check=True)
+    dll = tmp/'trial-worker/i30usb.dll'
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ctx.maximum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(tmp/'peer.pem', tmp/'peer.key')
+    ctx.load_verify_locations(cafile=str(tmp/'ca.pem'))
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    files = {'i30-aare-ca.pem':pem('ca'), 'i30-aare-client.pem':pem('client'),
+             'i30-aare-client-key.pem':(tmp/'client.key').read_bytes(),
+             'i30-aare-peer-sha256.txt':digest('peer').encode()}
+    exercise(dll, files, ctx)
+    for name, value, msg in [('client.pem',pem('peer'),'enrollment mismatch'),
+                             ('peer-sha256.txt',digest('client').encode(),'enrollment mismatch'),
+                             ('ca.pem',pem('client'),'trust anchor mismatch')]:
+        exercise(dll, files | {'i30-aare-'+name:value}, ctx, expected=msg)
+    for jump in (-1,3600,86401):
+        exercise(dll, files, ctx, jump, 'UTC changed or expired')
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('requires assertions')
+    with TemporaryDirectory(prefix='oasis35-') as folder:
+        run(Path(folder), Path(sys.argv[1]))

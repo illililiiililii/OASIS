@@ -158,7 +158,17 @@ typedef struct CustomValidator {
 } CustomValidator;
 #endif
 
+#ifdef OASIS_ENROLLED
+#if !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error Invalid device identity profile
+#endif
+#include "oasis_identity.h"
+#endif
+
 typedef struct Session {
+#ifdef I30_DEVICE_BUILD
+    uint32_t start_day, start_second, start_tick, end_day, end_second;
+#endif
     br_ssl_client_context client;
     br_x509_minimal_context validation;
     br_x509_decoder_context cert;
@@ -992,6 +1002,20 @@ static int read_utc(Utc *utc)
     return utc->day >= 730485U && utc->day < 3652425U;
 }
 
+#ifdef I30_DEVICE_BUILD
+/* Check again before AUTH_COMPLETE. Never set the CE clock or extend
+ * a certificate lifetime when GPS/RTC synchronization changes UTC. */
+static int device_time_ok(Session *s)
+{
+    Utc now, start={s->start_day,s->start_second}, end={s->end_day,s->end_second};
+    if (!read_utc(&now) || utc_before(now,start) || utc_before(end,now)) return 0;
+    uint32_t elapsed=(uint32_t)(GetTickCount()-s->start_tick);
+    if (elapsed>120000u || now.day-start.day>1u) return 0;
+    uint32_t delta=((now.day-start.day)*86400u+now.second-start.second)*1000u;
+    return delta<=elapsed+2000u && elapsed<=delta+2000u;
+}
+#endif
+
 static void append_dn(void *context, const void *data, size_t count)
 {
     Session *s = context;
@@ -1089,6 +1113,14 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     }
     if (!read_utc(&now))
         return L"i30 CE TLS guest UTC unavailable or invalid.\r\n";
+#ifdef I30_DEVICE_BUILD
+    s->start_day=now.day;
+    s->start_second=now.second;
+    s->start_tick=GetTickCount();
+    Utc earliest;
+    if (!client_validity(&ca,&start,&earliest) || utc_before(now,start) || utc_before(earliest,now))
+        return L"i30 CE TLS trust CA outside device UTC validity.\r\n";
+#endif
     name_size = 0U;
     pin_size = bounded_file(TLS_PATH L"i30-aare-peer-sha256.txt", pin, sizeof(pin));
     name_size = trim_line(s->peer, name_size);
@@ -1126,6 +1158,24 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
         return L"i30 CE TLS head unit certificate is not yet valid at guest UTC.\r\n";
     if (utc_before(end, now))
         return L"i30 CE TLS head unit certificate expired at guest UTC.\r\n";
+#ifdef I30_DEVICE_BUILD
+    for (int i=0; i<identity_count; ++i) {
+        if (!client_validity(&s->identity[i],&start,&end) || utc_before(now,start) || utc_before(end,now))
+            return L"i30 CE TLS identity outside device UTC validity.\r\n";
+        if (utc_before(end,earliest)) earliest=end;
+    }
+    s->end_day=earliest.day;
+    s->end_second=earliest.second;
+#endif
+#ifdef OASIS_ENROLLED
+    if (memcmp(digest,oasis_client,32) || !pin_size || memcmp(s->pinned.expected,oasis_peer,32))
+        return L"i30 CE TLS device enrollment mismatch.\r\n";
+    br_sha256_init(&hash);
+    br_sha256_update(&hash,ca.data,ca.data_len);
+    br_sha256_out(&hash,digest);
+    if (memcmp(digest,oasis_ca,32))
+        return L"i30 CE TLS device trust anchor mismatch.\r\n";
+#endif
     result = read_credentials(s, TLS_PATH L"i30-aare-client-key.der",
                               TLS_PATH L"i30-aare-client-key.pem",
                               s->key_der, sizeof(s->key_der), &key_file, 1, 1);
@@ -1957,6 +2007,10 @@ static const CE_WCHAR *handshake(Session *s, const I30Link *link)
                 return L"i30 CE TLS invalid Android Auto handshake frame.\r\n";
             if (br_ssl_engine_last_error(engine))
                 return handshake_error(s);
+#ifdef I30_DEVICE_BUILD
+            if (!device_time_ok(s))
+                return L"i30 CE TLS device UTC changed or expired during handshake.\r\n";
+#endif
 #if I30_AA_DIAGNOSTICS
             OutputDebugStringW(L"I30_AA_DIAG event=tls_authenticated\r\n");
             debug_number(L"I30_AA_DIAG guest_tick=", GetTickCount());
