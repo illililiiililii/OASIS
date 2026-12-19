@@ -1,4 +1,4 @@
-"""OASIS read-only A002 through A006 sources, disposable OEM WinCE journals only."""
+"""OASIS read-only A002 through A007 sources, disposable OEM WinCE journals only."""
 import os
 import json
 import sys
@@ -47,10 +47,18 @@ A006_PINS=('8fb2ee27fe7f49c0cf4d8e17efe790ea9f166d35e716698793c66b95174810f6',
 A006_MANIFEST='edc71b996e14e3bc0f247db8b1a9c6cb19b74e007dadefa9ee24ffd45911a224'
 
 
+UTC_ROOT=lab.WORK/'astra35/A007-UTC-PC-ONLY-HOLD'
+UTC_PINS=('adfed7b8e7d595b21315789fa09973ffea90b475e4ba9b4c2c41202a7d063ef8',
+          '3efb7abaf8b1d2160436f79524b65a4520bc20a2092612e78671a6380674c8f5')
+UTC_MANIFEST='25e44081b3801e31a20001e309a3ad341a7eec2702ceef6f8ae554638f7fe664'
+
+
 def main():
-    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'],['A006'],['A006-rear'])
+    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'],['A006'],['A006-rear'],['A007'])
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
-    if sys.argv[1:] == ['A006-rear']:
+    if sys.argv[1:] == ['A007']:
+        root_path, payloads, manifest = UTC_ROOT, UTC_PINS, UTC_MANIFEST
+    elif sys.argv[1:] == ['A006-rear']:
         root_path, payloads, manifest = REAR_ROOT, REAR_PINS, REAR_MANIFEST
     elif sys.argv[1:] == ['A006']:
         root_path, payloads, manifest = A006_ROOT, A006_PINS, A006_MANIFEST
@@ -67,6 +75,8 @@ def main():
     if not __debug__ or (len(sys.argv)!=1 and not candidate) or lab.disk_usage(lab.WORK).free<12*1024**3:
         raise ValueError('fresh offline trial only')
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
+    if root_path == UTC_ROOT:
+        lab.RUN=lab.WORK/'astra35/cycle-A007'
     if root_path == A004_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004'
     if root_path == REAR_ROOT:
