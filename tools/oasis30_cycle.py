@@ -1,4 +1,4 @@
-"""OASIS read-only A002, A003 or A004 sources, disposable OEM WinCE journals only."""
+"""OASIS read-only A002 through A006 sources, disposable OEM WinCE journals only."""
 import os
 import json
 import sys
@@ -37,10 +37,18 @@ A005_PINS=('9b98f595b6c10158dfbdb62392495ef50d7cc5c8e824b5beba7a151209dce93a',
 A005_MANIFEST='6d981f6054f6456f76606d7e4a8edc60823c98664d2e249686f3ab89e6e0f55a'
 
 
+A006_ROOT=lab.WORK/'astra34/A006-PC-ONLY-HOLD'
+A006_PINS=('8fb2ee27fe7f49c0cf4d8e17efe790ea9f166d35e716698793c66b95174810f6',
+           'ad1cbc761456c0943eb7c6a14586fa05e3e63e4c9e74f8343ecff2c88132e6e2')
+A006_MANIFEST='edc71b996e14e3bc0f247db8b1a9c6cb19b74e007dadefa9ee24ffd45911a224'
+
+
 def main():
-    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'])
+    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'],['A006'])
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
-    if sys.argv[1:] == ['A005']:
+    if sys.argv[1:] == ['A006']:
+        root_path, payloads, manifest = A006_ROOT, A006_PINS, A006_MANIFEST
+    elif sys.argv[1:] == ['A005']:
         root_path, payloads, manifest = A005_ROOT, A005_PINS, A005_MANIFEST
     elif sys.argv[1:] == ['A004-av']:
         root_path, payloads, manifest = AV_ROOT, AV_PINS, AV_MANIFEST
@@ -55,6 +63,8 @@ def main():
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
     if root_path == A004_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004'
+    if root_path == A006_ROOT:
+        lab.RUN=lab.WORK/'astra34/cycle-A006'
     if root_path == A005_ROOT:
         lab.RUN=lab.WORK/'astra33/cycle-A005'
     if root_path == AV_ROOT:

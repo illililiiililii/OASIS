@@ -941,6 +941,7 @@ static int send_local_exit(Projection *video)
         !video->wire->send(video->wire->context,0,0,request,sizeof(request)))
         return 0;
     video->goodbye_sent = 1;
+    OutputDebugStringW(L"OASIS local GOODBYE sent.\r\n");
     FIELD_EVENT(video,"local_goodbye",1,0);
     return 1;
 }
@@ -2304,6 +2305,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (video.goodbye_sent && channel == 0 && !flags && code == 16 && size == 2) {
             graceful = 1;
             exit_reason = 12U;
+            OutputDebugStringW(L"OASIS authenticated GOODBYE reply.\r\n");
             retire_local_listener(&video);
             break;
         }

@@ -20,6 +20,30 @@ class Mixed(Bench):
         self.credits = []
         self.wave_slots = set()
 
+    local_handle = 0x7aac
+    local_open = False
+
+    def CreateEventW(self, attrs, manual, initial, name, *args):
+        if name and self.text(name).endswith('.LocalExit'):
+            assert manual and not initial and not self.local_open
+            self.local_open = True
+            self.event_error = 0
+            return self.local_handle
+        return super().CreateEventW(attrs, manual, initial, name, *args)
+
+    def WaitForSingleObject(self, h, timeout, *args):
+        if h == self.local_handle:
+            assert self.local_open and timeout == 0
+            return 258
+        return super().WaitForSingleObject(h, timeout, *args)
+
+    def CloseHandle(self, h, *args):
+        if h == self.local_handle:
+            assert self.local_open
+            self.local_open = False
+            return 1
+        return super().CloseHandle(h, *args)
+
     def GetFileAttributesW(self, path, *args):
         if self.text(path) == r'\DiskA3\i30-aa-usb-audio.opt':
             return 0x80
@@ -131,11 +155,16 @@ class Mixed(Bench):
         return super().dispatch_secure(channel,flags,message)
 
 
-def session(tones=False, av=False, a005=False):
+def session(tones=False, av=False, a005=False, a006=False):
     if not __debug__: raise ValueError('assertions required')
     from oasis32_av import NEW, DRIVER
     dll = DEST.parent/('mix5-worker' if av else 'mix-worker')/'i30usb.dll'
     expected_driver=NEW[DRIVER] if av else AFTER
+    if a006:
+        if av or a005:
+            raise ValueError('Conflicting DLLs')
+        from oasis34_package import ROOT, NEW as CURRENT
+        dll, expected_driver = ROOT.parent/'join-worker/i30usb.dll', CURRENT[DRIVER]
     if a005:
         if av:
             raise ValueError('Choose one pinned device DLL')
@@ -150,7 +179,7 @@ def session(tones=False, av=False, a005=False):
         files={'i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
-        g.slot_count=4 if av or a005 else 3
+        g.slot_count=4 if av or a005 or a006 else 3
         if tones:
             from test_terra_duck_wire import tone, pcm_bytes, interleave, interpolation, toward_zero
             mono=tone(48000,960,650,1200)
@@ -166,7 +195,7 @@ def session(tones=False, av=False, a005=False):
         assert g.authenticated and g.closed_gracefully and g.input_bound
         assert g.video_acks==g.projected==len(frames)
         assert [e[:3] for e in g.touch_reports]==list(g.gesture)
-        assert not g.wave_opened and not g.wave_slots and not g.allocations and not any(g.stack)
+        assert not g.local_open and not g.wave_opened and not g.wave_slots and not g.allocations and not any(g.stack)
         assert all(row[2] for row in g.handles.values())
         assert g.playback_queries==1 and sorted(g.credits)==[4,4,6]
         assert g.accepted==[expected,g.music], [struct.unpack('<hh',b[:4]) for b in g.accepted]
@@ -182,5 +211,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--av', action='store_true')
     parser.add_argument('--a005', action='store_true')
+    parser.add_argument('--a006', action='store_true')
     args = parser.parse_args()
-    session(av=args.av, a005=args.a005)
+    session(av=args.av, a005=args.a005, a006=args.a006)
