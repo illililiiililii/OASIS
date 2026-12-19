@@ -387,6 +387,13 @@ static void close_worker(VideoWorker *job);
 
 static void reset_video(Projection *video)
 {
+#ifdef OASIS_MEDIA_REJOIN
+    /* A late video STOP can keep the audio lease, never the old picture
+     * or its in-flight echo. A new START must present before we ping. */
+    video->resume_picture = 0;
+    if (video->resume_phase == RESUME_WAIT || video->resume_phase == RESUME_READY)
+        video->resume_phase = RESUME_GRANTED;
+#endif
 #ifdef I30_VIDEO_WORKER
     close_worker(&video->worker);
 #endif
@@ -1281,8 +1288,12 @@ static int yield_preempted_audio(Projection *video)
 {
     if (!video->audio_focused || i30_projection_surface() == video->window) return 1;
 #ifdef OASIS_MEDIA_REJOIN
+    /* Repeated rear entry during regrant must drop the output handle and
+     * old echo again, but must not lose the still-open media session. */
+    int resuming = video->resume_phase != RESUME_OFF && video->audio_state == CONFIGURED &&
+                   (video->revoked_inflight & 1U) && video->audio_session == video->paused_session;
     int playing = video->usb_audio && video->shared_audio && video->audio_output &&
-                  video->audio_state == STREAMING;
+                  (video->audio_state == STREAMING || resuming);
     video->resume_phase = RESUME_OFF;
     video->resume_picture = 0;
     if (!lose_audio_focus(video)) return 0;

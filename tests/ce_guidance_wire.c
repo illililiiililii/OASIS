@@ -243,6 +243,30 @@ static int rejoin_case(unsigned fault)
         media_echo(&v,pong,pong_size);
         if (v.resume_phase!=RESUME_WAIT) return 37;
         pong[3]^=1;
+        if (fault==5 || fault==6) {
+            /* A late video STOP can arrive between the new picture and the
+             * transport echo. Or rear can claim the surface a second time. */
+            uint8_t old[8];
+            unsigned old_size=pong_size;
+            for (unsigned k=0;k<old_size;k++) old[k]=pong[k];
+            pong_size=0;
+            if (fault==5) {
+                stop_video(&v);
+                v.state=STREAMING;
+                v.granted_focus=PROJECTED;
+            } else {
+                v.window=(CE_HANDLE)2;
+                if (!yield_preempted_audio(&v) || v.audio_output) return 42;
+                v.window=(CE_HANDLE)1;
+                if (!audio_focus(&v,gain,sizeof(gain))) return 43;
+            }
+            if (v.resume_picture || !media_barrier(&v) || pong_size) return 44;
+            v.resume_picture=1;
+            if (!media_barrier(&v) || !pong_size) return 45;
+            media_echo(&v,old,old_size);
+            if (v.resume_phase!=RESUME_WAIT || media_acks || writes) return 46;
+            fault=0;
+        }
         if (fault==2 && !audio_message(&v,0,STOP,stop,sizeof(stop))) return 38;
         if (fault==3) now+=3001;
         if (fault==4) v.window=(CE_HANDLE)2;
@@ -341,7 +365,7 @@ int exercise(void)
     writes = media_acks = guide_acks = busy_writes = bad_pcm = 0;
     int result=pump_delayed(1);
 #ifdef OASIS_MEDIA_REJOIN
-    for (unsigned i=0; !result && i<5; i++) result=rejoin_case(i);
+    for (unsigned i=0; !result && i<7; i++) result=rejoin_case(i);
 #endif
     return result;
 #else
