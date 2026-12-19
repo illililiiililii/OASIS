@@ -6,10 +6,12 @@
 #define OASIS_DEVICE_POOL_H
 #include "experiments/ce_dsp_lease.h"
 #include "ce_aa_ddraw.h"
+#include "ce_dsp_vm.h"
 
 typedef struct {
     I30Lease lease;
     uint32_t owner_epoch, frame, writer, scan, released;
+    uint64_t submission;
 } OASISPool;
 
 typedef struct {
@@ -60,23 +62,47 @@ static inline int pool_bind(OASISPool *p, I30LeaseKey key,
 typedef int (*OASISCache)(uint32_t va,uint32_t length);
 static inline int pool_publish(OASISPool *p,const OASISFrame *f,
     const I30DspPages *in,const I30DspPages *out,unsigned shift,
-    OASISCache clean,OASISCache prepare_output)
+    OASISCache clean,OASISCache prepare_output,uint64_t submission)
 {
     I30Lease *l=&p->lease;
     if (!pool_matches(p,f) || l->state!=I30_BOUND || l->blockers) return 0;
+    /* A driver-issued, never-recycled work ID under the pool lock.
+     * A caller-local counter or the VID slot is not a submission ID. */
+    if (!submission || submission<=p->submission) return pool_fail(p);
+    p->submission=submission;
     if (!lease_mapping(l,in,out,l->bytes,shift) || !clean || !prepare_output ||
         clean(l->src_va,l->src_span)!=1 || prepare_output(l->dst_va,l->dst_span)!=1)
         return pool_fail(p);
     return lease_submit(l,f->key,in,out,l->bytes,shift);
 }
 
+/* Internal normalized completion, not the VID or TI wire layout.
+ * The platform must sample all writers after the last descriptor and
+ * correlate the allocation release with the displayed picture. Per-channel
+ * status bits can repeat within one AU and must not populate this record. */
+typedef struct {
+    OASISFrame identity;
+    uint64_t work_id, last_write, visible_through, released_through;
+    uint32_t consumed, produced, pending, retained, error;
+} OASISCompletion;
+
 /* A generation-qualified hardware writer retirement is a prerequisite.
  * Retire a revoked frame without presenting it, even if the camera left. */
 static inline int pool_retired_writer(OASISPool *p,const OASISFrame *f,
-    const I30DspPages *in,const I30DspPages *out,unsigned shift,OASISCache invalidate)
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,OASISCache invalidate,
+    const OASISCompletion *done)
 {
     I30Lease *l=&p->lease;
     if (!pool_matches(p,f) || l->state!=I30_DMA || p->writer) return 0;
+    /* Old interrupts never retire a newer frame. Pending work may report
+     * again, but timeouts or contradictory terminal records quarantine it. */
+    if (!done || done->work_id!=p->submission || !pool_matches(p,&done->identity))
+        return 0;
+    if (done->error) return pool_fail(p);
+    if (done->pending || done->retained) return 0;
+    if (!done->last_write || done->visible_through!=done->last_write ||
+        done->released_through!=done->last_write || done->consumed!=l->bytes ||
+        done->produced!=800u*480u*2u) return pool_fail(p);
     __asm__ volatile("dsb sy" ::: "memory");
     if (!lease_mapping(l,in,out,l->bytes,shift) || !invalidate ||
         invalidate(l->dst_va,l->dst_span)!=1 || !lease_complete(l,f->key,in,out,shift))
@@ -139,18 +165,35 @@ static inline int pool_snapshot(OASISPool *p,const OASISFrame *f,
 
 typedef int (*OASISRelease)(const OASISFrame *,uint32_t va,uint32_t pa,uint32_t span);
 static inline int pool_release(OASISPool *p,const OASISFrame *f,
-    const I30DspPages *in,const I30DspPages *out,unsigned shift,OASISRelease unmap)
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,OASISRelease unmap,OASISQuery query)
 {
     I30Lease *l=&p->lease;
     if (!pool_matches(p,f) || p->scan || p->released || !unmap ||
         !lease_event(l,f->key,I30_START_RELEASE,in,out,shift)) return 0;
-    if (unmap(f,l->dst_va,l->dst,l->dst_span)!=1) return pool_fail(p);
+    /* Both page locks are still held here. The provider releases the
+     * matching lock and issues exactly one FREE under the pool mutex. */
+    if (!oasis_vm_range(query,l->src_va,l->src_span,OASIS_COMMITTED) ||
+        !oasis_vm_range(query,l->dst_va,l->dst_span,OASIS_COMMITTED) ||
+        unmap(f,l->dst_va,l->dst,l->dst_span)!=1 ||
+        !oasis_vm_range(query,l->dst_va,l->dst_span,OASIS_FREE)) return pool_fail(p);
     p->released=2;
     /* The output mapping is gone. Never dereference its PFN array again. */
     if (!i30_dsp_pages_valid(in,l->bytes,shift) || in->va!=l->src_va ||
         in->pa!=l->src || in->capacity!=l->src_span ||
-        unmap(f,l->src_va,l->src,l->src_span)!=1) return pool_fail(p);
+        !oasis_vm_range(query,l->src_va,l->src_span,OASIS_COMMITTED) ||
+        unmap(f,l->src_va,l->src,l->src_span)!=1 ||
+        !oasis_vm_range(query,l->src_va,l->src_span,OASIS_FREE) ||
+        !oasis_vm_range(query,l->dst_va,l->dst_span,OASIS_FREE)) return pool_fail(p);
     p->released=3;
     return lease_event(l,f->key,I30_UNMAPPED,0,0,shift);
 }
+#ifdef OASIS_CE061_VM
+/* Same-process CE only. The release provider must check ownership, unlock
+ * and return each mapping once. No VID handles are opened by this code. */
+static inline int pool_release_ce061(OASISPool *p,const OASISFrame *f,
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,OASISRelease unmap)
+{
+    return pool_release(p,f,in,out,shift,unmap,VirtualQuery);
+}
+#endif
 #endif

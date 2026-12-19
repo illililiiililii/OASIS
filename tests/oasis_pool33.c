@@ -6,9 +6,28 @@ void *memset(void *dst, int value, size_t size)
     while (size--) *p++ = (unsigned char)value;
     return dst;
 }
+#define OASIS_CE061_VM
 #include "../ce_dsp_pool.h"
 #define CHECK(x) do {if(!(x))return __LINE__;}while(0)
 static int calls,fail;
+uint32_t VirtualQuery(const void *ptr,OASISRegion *m,uint32_t size){
+    uint32_t va=(uintptr_t)ptr;
+    int output=va>=0x32000000;
+    if(size!=28) return 0;
+    m->base=va;
+    m->bytes=4096;
+    m->allocation=output?0x32000000:0x31000000;
+    m->protect=4;
+    m->state=calls>=(output?4:5)?OASIS_FREE:OASIS_COMMITTED;
+    if(fail==13 && va==0x320bb000 && calls==4) m->state=OASIS_COMMITTED;
+    if(fail==14 && !output && calls==5) m->state=0x2000;
+    if(fail==15 && output && calls==5) m->state=OASIS_COMMITTED;
+    if(fail==16 && output) m->bytes=0;
+    if(fail==17 && output) m->allocation+=4096;
+    if(fail==18 && output) return 24;
+    if(fail==19 && output) m->protect|=0x100;
+    return 28;
+}
 static int cache(uint32_t va,uint32_t n){
     ++calls;
     if(fail==calls)return -1;
@@ -20,7 +39,7 @@ static int drop(const OASISFrame *f,uint32_t va,uint32_t pa,uint32_t n){
     return calls==4?(va==0x32000000 && pa==f->dest && n==188*4096):
         (va==0x31000000 && pa==f->source && n==4096);
 }
-#define FREE() pool_release(&p,&f,&in,&out,8,drop)
+#define FREE() pool_release_ce061(&p,&f,&in,&out,8,drop)
 #define SHOW(e) pool_display(&p,&f,I30_##e,&in,&out,8)
 static int rows,cut;
 static int granted(const OASISFrame *f){return ++rows!=cut && f->epoch==1;}
@@ -30,7 +49,7 @@ int probe(void){
     I30DspPages out = {0x32000000,0x8364b000,188*4096,188,dst,1};
 
     for(i=0;i<188;++i)dst[i]=(out.pa+i*4096)>>8;
-    for(int j=0;j<=12;j++){
+    for(int j=0;j<=24;j++){
         OASISPool p={0};
         OASISFrame f,old;
         fail=j;calls=0;
@@ -39,17 +58,35 @@ int probe(void){
             CHECK(!pool_bind(&p,p.lease.key,&in,2517,0,8,&f));
         }else{
             CHECK(pool_bind(&p,p.lease.key,&in,2517,&out,8,&f));
-            int sent=pool_publish(&p,&f,&in,&out,8,cache,cache);
+            int sent=pool_publish(&p,&f,&in,&out,8,cache,cache,0x100000001ULL);
             CHECK(sent==(j!=1 && j!=2));
             if(sent){
+                OASISCompletion c={f,0x100000001ULL,71,71,71,2517,768000,0,0,0};
                 old=f;old.frame++;
-                CHECK(!pool_retired_writer(&p,&old,&in,&out,8,cache) && calls==2);
+                CHECK(!pool_retired_writer(&p,&old,&in,&out,8,cache,&c) && calls==2);
                 if(j==7){lease_block(&p.lease,I30_REAR,1);lease_block(&p.lease,I30_REAR,0);}
                 CHECK(!FREE() && !SHOW(SHOW));
-                CHECK(pool_retired_writer(&p,&f,&in,&out,8,cache)==(j!=3));
-                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache));
+                c.work_id=1;
+                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
+                c.work_id=p.submission;c.pending=1;
+                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
+                c.pending=0;c.retained=1;
+                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c) && calls==2 && !FREE());
+                c.retained=0;
+                if(j>=20){
+                    if(j==20)c.error=1;
+                    if(j==21)c.visible_through--;
+                    if(j==22)c.released_through--;
+                    if(j==23)c.consumed--;
+                    if(j==24)c.produced--;
+                    CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
+                    CHECK(p.lease.state==I30_QUARANTINE && !FREE() && calls==2);
+                    continue;
+                }
+                CHECK(pool_retired_writer(&p,&f,&in,&out,8,cache,&c)==(j!=3));
+                CHECK(!pool_retired_writer(&p,&f,&in,&out,8,cache,&c));
                 if(j!=3){
-                    if(j>=9){
+                    if(j>=9 && j<=12){
                         OASISPacket *buf=(OASISPacket *)0x33000000;
                         I30DdrawCopy msg={1,1,buf};
                         rows=0;cut=j==10?23:0;
@@ -72,6 +109,12 @@ int probe(void){
                     if(j!=7){
                         if(j==8)lease_block(&p.lease,I30_DMB,1);
                         CHECK(!FREE() && SHOW(SCAN_ENDED));
+                    }
+                    if(j>=13){
+                        CHECK(!FREE() && !FREE() && p.lease.state==I30_QUARANTINE);
+                        CHECK(calls==(j==13?4:j<=15?5:3));
+                        CHECK(!pool_claim(&p,2,42,1));
+                        continue;
                     }
                     CHECK(FREE()==(j!=4 && j!=5));
                     CHECK(!FREE() && calls==(j==4?4:5));
