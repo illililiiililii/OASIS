@@ -64,8 +64,8 @@ static int i30_pcm_stop(I30PcmQueue *q, unsigned mask)
 /* Return 1 with a complete block and ticket, 0 if no full block is ready,
  * -1 for invalid input or while another ticket is outstanding. The generation
  * never wraps: exhaustion is an error rather than a stale-ticket collision. */
-static int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity,
-                                uint64_t *ticket, unsigned partial_mask)
+static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity,
+                                uint64_t *ticket, unsigned partial_mask, const uint8_t **view)
 {
     unsigned selected;
     if (!q || !output || !ticket || capacity < I30_MIX_BLOCK_BYTES || q->active ||
@@ -79,23 +79,29 @@ static int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity
         return 0;
     if (q->generation == UINT64_MAX)
         return -1;
-    for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
-        int32_t sum = 0;
-        for (unsigned s = 0; s < 2U; ++s) {
-            if ((selected & (1U << s)) && i < q->used[s]) {
-                uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
-                int32_t sample = raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
-                if (s == I30_MIX_MEDIA && q->attenuate_media && (selected & 2U) &&
-                    i < q->used[I30_MIX_GUIDANCE])
-                    sample = sample / 4; /* Signed integer rounding toward zero. */
-                sum += sample;
+    /* A whole unaccompanied stereo block already has the WaveOut format.
+     * Only a synchronous consumer may borrow it, until finish or STOP.
+     * A partial guidance tail selected by the deadline still needs mixing. */
+    if (view) *view = selected == 1U ? q->pcm[I30_MIX_MEDIA] : output;
+    if (!view || selected != 1U) {
+        for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
+            int32_t sum = 0;
+            for (unsigned s = 0; s < 2U; ++s) {
+                if ((selected & (1U << s)) && i < q->used[s]) {
+                    uint32_t raw = (uint32_t)q->pcm[s][i] | ((uint32_t)q->pcm[s][i + 1U] << 8);
+                    int32_t sample = raw < 0x8000U ? (int32_t)raw : (int32_t)raw - 65536;
+                    if (s == I30_MIX_MEDIA && q->attenuate_media && (selected & 2U) &&
+                        i < q->used[I30_MIX_GUIDANCE])
+                        sample = sample / 4; /* Signed integer rounding toward zero. */
+                    sum += sample;
+                }
             }
+            if (sum > 32767) sum = 32767;
+            if (sum < -32768) sum = -32768;
+            uint16_t value = (uint16_t)sum;
+            output[i] = (uint8_t)value;
+            output[i + 1U] = (uint8_t)(value >> 8);
         }
-        if (sum > 32767) sum = 32767;
-        if (sum < -32768) sum = -32768;
-        uint16_t value = (uint16_t)sum;
-        output[i] = (uint8_t)value;
-        output[i + 1U] = (uint8_t)(value >> 8);
     }
     q->selected = selected;
     q->active = 1;
@@ -103,7 +109,13 @@ static int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity
     return 1;
 }
 
-static int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uint64_t *ticket)
+static inline int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity,
+                                       uint64_t *ticket, unsigned partial_mask)
+{
+    return i30_pcm_prepare_view(q, output, capacity, ticket, partial_mask, NULL);
+}
+
+static inline int i30_pcm_prepare(I30PcmQueue *q, uint8_t *output, size_t capacity, uint64_t *ticket)
 {
     return i30_pcm_prepare_mask(q, output, capacity, ticket, 0);
 }

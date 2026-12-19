@@ -25,6 +25,12 @@ static int credit(void *ctx, unsigned stream, uint32_t session)
 static unsigned write_block(void *ctx, const uint8_t *buf, size_t n)
 {
     (void)ctx;
+    /* Borrowed only for the duration of write(). Reject the first call
+     * and check that the same bytes survive until acceptance. */
+    static int busy = 1;
+    if (buf != c.audio.queue.pcm[0] || !c.audio.queue.active ||
+        !c.audio.output_in_progress || n != I30_MIX_BLOCK_BYTES) ++bad;
+    if (busy) { busy = 0; return 1; }
     for (size_t i = 0; i < n; ++i)
         if (buf[i] != 1 + (rendered + i) / sizeof(data)) ++bad;
     rendered += n;
@@ -40,8 +46,11 @@ int exercise(void)
     while (c.pending[0]) {
         if (i30_trial_channels_pump(&c, 0, credit, 0) < 0) return 4;
         if (sent < 15 && c.pending[0] < 4 && receive_packet()) return 5;
-        if (c.audio.queue.used[0] == I30_MIX_BLOCK_BYTES &&
-            i30_trial_channels_render(&c, write_block, 0) != 1) return 6;
+        if (c.audio.queue.used[0] == I30_MIX_BLOCK_BYTES) {
+            if (!rendered && (i30_trial_channels_render(&c, write_block, 0) != 0 ||
+                c.audio.queue.used[0] != I30_MIX_BLOCK_BYTES)) return 10;
+            if (i30_trial_channels_render(&c, write_block, 0) != 1) return 6;
+        }
     }
     if (credited != 15 || rendered != 15 * sizeof(data) || bad) return 7;
     if (receive_packet() || receive_packet() || i30_trial_channels_stop(&c, 1) ||

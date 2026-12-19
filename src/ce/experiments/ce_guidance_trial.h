@@ -83,10 +83,15 @@ static int i30_trial_render(I30GuidanceTrial *t,
     unsigned result;
     int ready;
     if (!t || !write || t->output_in_progress || t->output_blocked) return -1;
+    const uint8_t *payload = t->output;
+#ifdef OASIS_MEDIA_BURST
+    ready = i30_pcm_prepare_view(&t->queue, t->output, sizeof(t->output), &ticket, 0, &payload);
+#else
     ready = i30_pcm_prepare(&t->queue, t->output, sizeof(t->output), &ticket);
+#endif
     if (ready != 1) return ready;
     t->output_in_progress = 1;
-    result = write(ctx, t->output, sizeof(t->output));
+    result = write(ctx, payload, sizeof(t->output));
     t->output_in_progress = 0;
     if (i30_pcm_finish(&t->queue, ticket, result == 0U)) return -1;
     return result == 0U ? 1 : result == 1U ? 0 : -1;
