@@ -10,7 +10,7 @@
 
 typedef struct {
     I30Lease lease;
-    uint32_t owner_epoch, frame, writer, scan, released;
+    uint32_t owner_epoch, frame, writer, scan, released, copied;
     uint64_t submission, retired_write;
 } OASISPool;
 
@@ -41,7 +41,7 @@ static inline int pool_claim(OASISPool *p,uint32_t epoch,uint32_t handle,uint32_
     p->owner_epoch=epoch;
     ++p->frame;
     p->released=0;
-    p->writer=p->scan=0;
+    p->writer=p->scan=p->copied=0;
     return 1;
 }
 
@@ -163,6 +163,37 @@ static inline int pool_snapshot(OASISPool *p,const OASISFrame *f,
         !lease_mapping(l,in,out,l->bytes,shift)) return 0;
     private_packet->shape=(I30VideoGeometry){800,480,0,0,800,480};
     *copy=(I30DdrawCopy){I30_DDRAW_UYVY_TAG,sizeof(*private_packet),private_packet};
+    p->copied=1;
+    return 1;
+}
+
+/* Stay within one exclusive VID allocation. No FREE or re-ALLOC per AU.
+ * Only the detached UYVY path qualifies: no DSS read of the source pool.
+ * Caller holds the platform lock, retains both page locks and owns a
+ * non-aliasing private display packet. Never infer ownership from a timeout.
+ * Frame and lease generation both advance, including for same-length AUs. */
+static inline int pool_next_au(OASISPool *p,const OASISFrame *previous,
+    const I30DspPages *in,const I30DspPages *out,unsigned shift,
+    uint32_t bytes,OASISGranted granted,OASISFrame *next)
+{
+    I30Lease *l=&p->lease;
+    if (!next || !pool_matches(p,previous) || l->state!=I30_RETIRE ||
+        !p->copied || !p->writer || p->scan || p->released || !p->retired_write ||
+        !bytes || bytes>l->src_span || p->frame==UINT32_MAX ||
+        l->key.generation==UINT32_MAX || l->revoked || l->blockers) return 0;
+    if (!granted || granted(previous)!=1) {
+        l->revoked=1;
+        return 0;
+    }
+    if (l->revoked || l->blockers || l->state!=I30_RETIRE ||
+        !lease_mapping(l,in,out,l->bytes,shift)) return 0;
+    __asm__ volatile("dsb sy" ::: "memory");
+    ++l->key.generation;
+    ++p->frame;
+    l->bytes=bytes;
+    l->state=I30_BOUND;
+    p->copied=p->writer=0;
+    *next=(OASISFrame){l->key,p->owner_epoch,p->frame,l->src,l->dst};
     return 1;
 }
 

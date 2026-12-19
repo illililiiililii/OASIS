@@ -17,7 +17,7 @@ static inline int i30_dsp_pages_valid(const I30DspPages *p, uint32_t need,
                                       unsigned shift)
 {
     uint32_t i;
-    if (!p || !p->locked || !p->pfns || !need || p->capacity < need ||
+    if (!p || p->locked != 1 || !p->pfns || !need || p->capacity < need ||
         !p->va || ((p->va | p->pa | p->capacity) & 4095u) ||
         p->va > UINT32_MAX - p->capacity ||
         p->pa < 0x83600000u || p->pa >= 0x83c00000u ||

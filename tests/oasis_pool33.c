@@ -6,6 +6,12 @@ void *memset(void *dst, int value, size_t size)
     while (size--) *p++ = (unsigned char)value;
     return dst;
 }
+void *memcpy(void *dst,const void *src,size_t size){
+    unsigned char *p=dst;
+    const unsigned char *q=src;
+    while(size--) *p++=*q++;
+    return dst;
+}
 #define OASIS_CE061_VM
 #include "../ce_dsp_pool.h"
 #define CHECK(x) do {if(!(x))return __LINE__;}while(0)
@@ -49,6 +55,9 @@ int probe(void){
     I30DspPages out = {0x32000000,0x8364b000,188*4096,188,dst,1};
 
     for(i=0;i<188;++i)dst[i]=(out.pa+i*4096)>>8;
+    in.locked=-1;
+    CHECK(!i30_dsp_video_pair(&in,2517,&out,8));
+    in.locked=1;
     for(int j=0;j<=26;j++){
         OASISPool p={0};
         OASISFrame f,old;
@@ -104,6 +113,41 @@ int probe(void){
                             const volatile uint32_t *expected=(volatile uint32_t *)(uintptr_t)out.va;
                             for(unsigned x=0;x<192000;x++) CHECK(buf->pixels[x]==expected[x]);
                             CHECK(i30_ddraw_packet_pixels(&buf->shape,msg.tag)==768000);
+                            /* Reuse the locked pair without any allocator call.
+                             * Each branch starts at a completed detached copy. */
+                            OASISPool q=p;
+                            OASISFrame next;
+#define AGAIN(n) pool_next_au(&q,&f,&in,&out,8,n,granted,&next)
+                            CHECK(!AGAIN(0) && !AGAIN(4097));
+                            lease_block(&q.lease,I30_REAR,1);
+                            lease_block(&q.lease,I30_REAR,0);
+                            CHECK(!AGAIN(12));
+                            q=p;
+                            cut=rows+1;
+                            CHECK(!AGAIN(12) && !AGAIN(12));
+                            q=p;
+                            dst[187]++;
+                            CHECK(!AGAIN(12) && q.lease.state==I30_QUARANTINE);
+                            dst[187]--;
+                            q=p;
+                            CHECK(AGAIN(4096) && !AGAIN(4096));
+                            CHECK(!pool_matches(&q,&f) && !lease_matches(&q.lease,f.key));
+                            CHECK(q.submission==c.work_id && q.retired_write==71 && calls==3);
+                            calls=0;
+                            CHECK(pool_publish(&q,&next,&in,&out,8,cache,cache,c.work_id+1));
+                            CHECK(!pool_retired_writer(&q,&next,&in,&out,8,cache,&c));
+                            c.identity=next;
+                            c.work_id++;
+                            c.consumed=4096;
+                            c.last_write=c.visible_through=c.released_through=72;
+                            c.pending=1;
+                            CHECK(!pool_retired_writer(&q,&next,&in,&out,8,cache,&c));
+                            CHECK(!pool_release_ce061(&q,&next,&in,&out,8,drop) && calls==2);
+                            lease_block(&q.lease,I30_DMB,1);
+                            c.pending=0;
+                            CHECK(pool_retired_writer(&q,&next,&in,&out,8,cache,&c));
+                            CHECK(q.lease.state==I30_RETIRE && !q.copied && calls==3);
+#undef AGAIN
                         }else CHECK(!msg.data && !msg.tag && !msg.size);
                         CHECK((j!=10 || rows==23) && !SHOW(SHOW) && FREE() && !FREE());
                         continue;
