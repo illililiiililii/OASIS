@@ -140,21 +140,30 @@ enum I30LeaseEvent {
 /* External facts required: DMA_QUIESCENT after all writers and cache sync,
  * SCAN_ENDED after last DSS fetch, UNMAPPED after both releases verified.
  * Never derive these events from VID BOOL, mailbox ACK or a timer. */
-static inline int lease_event(I30Lease *l, I30LeaseKey k, enum I30LeaseEvent e)
+/* Remap or loss of either lock after decode must also stop DSS publication
+ * and allocator hand-back. UNMAPPED is post-release, never dereference old PFNs. */
+static inline int lease_event(I30Lease *l, I30LeaseKey k, enum I30LeaseEvent e,
+                              const I30DspPages *in, const I30DspPages *out, unsigned shift)
 {
     if (!lease_matches(l,k))
         return 0;
     switch (e) {
     case I30_SHOW:
         if (l->state != I30_READY || l->revoked) return 0;
+        if (!lease_mapping(l,in,out,l->bytes,shift)) return 0;
+        __asm__ volatile("dsb sy" ::: "memory");
         l->state = I30_SCAN;
         return 1;
     case I30_SCAN_ENDED:
         if (l->state != I30_SCAN) return 0;
+        if (!lease_mapping(l,in,out,l->bytes,shift)) return 0;
+        __asm__ volatile("dsb sy" ::: "memory");
         l->state = I30_RETIRE;
         return 1;
     case I30_START_RELEASE:
         if (l->state != I30_RETIRE) return 0;
+        if (!lease_mapping(l,in,out,l->bytes,shift)) return 0;
+        __asm__ volatile("dsb sy" ::: "memory");
         l->state = I30_RELEASING;
         return 1;
     case I30_UNMAPPED:

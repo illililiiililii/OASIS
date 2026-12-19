@@ -9,7 +9,7 @@ void *memset(void *dst, int value, size_t size)
 #include "ce_dsp_lease.h"
 
 #define CHECK(test) do { if (!(test)) return __LINE__; } while (0)
-#define EVENT(e) lease_event(&l,k,I30_##e)
+#define EVENT(e) lease_event(&l,k,I30_##e,&in,&out,8)
 #define RESERVE() lease_reserve(&l,42,1)
 #define BIND() lease_bind(&l,k,&in,2517,&out,8)
 #define SUBMIT() lease_submit(&l,k,&in,&out,2517,8)
@@ -57,7 +57,7 @@ int probe(void)
             }
         }
         CHECK(!EVENT(SHOW) && !EVENT(UNMAPPED));
-        CHECK(!lease_event(&l,other,I30_START_RELEASE));
+        CHECK(!lease_event(&l,other,I30_START_RELEASE,&in,&out,8));
         CHECK(EVENT(START_RELEASE) && !EVENT(START_RELEASE));
         CHECK(!RESERVE() && EVENT(UNMAPPED) && !EVENT(UNMAPPED));
         if (i && i!=4) CHECK(!RESERVE());
@@ -116,6 +116,25 @@ int probe(void)
         CHECK(!lease_complete(&l,k,&src_now,&dst_now,i==5?9:8));
         if (i==0) dst[187]^=1;
         CHECK(l.state==I30_QUARANTINE && !EVENT(SHOW) && !EVENT(START_RELEASE));
+        l=saved;
+    }
+    for (i=0; i<4; ++i) {
+        I30Lease saved=l;
+        CHECK(RESERVE());
+        k=l.key;
+        CHECK(BIND() && SUBMIT() && lease_complete(&l,k,&in,&out,8));
+        if (i==1) {
+            CHECK(EVENT(SHOW));
+            lease_block(&l,I30_REAR,1);
+        } else if (i>=2) {
+            lease_block(&l,I30_DMB,1);
+        }
+        if (i==3) in.locked=0;
+        else dst[187]^=1;
+        CHECK(!(i==0 ? EVENT(SHOW) : i==1 ? EVENT(SCAN_ENDED) : EVENT(START_RELEASE)));
+        CHECK(l.state==I30_QUARANTINE && !EVENT(UNMAPPED) && !RESERVE());
+        if (i==3) in.locked=1;
+        else dst[187]^=1;
         l=saved;
     }
     l.key.generation=UINT32_MAX;
