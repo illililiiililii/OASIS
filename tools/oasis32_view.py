@@ -10,6 +10,7 @@ from pyfatfs.PyFatFS import PyFatBytesIOFS
 from oasis30_cycle import A004_ROOT, A004_MANIFEST, A004_PINS, lab
 from oasis32_package import AFTER, DRIVER
 from oasis32_av import NAV, NEW
+from oasis34_package import NEW as SIX
 from oasis33_package import PIN as A005_DRIVER
 
 RUN = A004_ROOT.parent/'cycle-A004'
@@ -73,7 +74,7 @@ class Partition(RawIOBase):
         return used
 
 
-def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False):
+def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False):
     image.seek(0)
     parts = lab.disk_partition_ranges(image.read(512))
     sectors = {}
@@ -85,9 +86,9 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False)
     folder='/Application/NAVI/'
     with mount(0,identity) as fs:
         assert not fs.exists('/i30-aa-safe.opt')
-        driver=A005_DRIVER if a005 else NEW[DRIVER] if av else AFTER
-        if av or a005:
-            assert sha256(fs.readbytes(folder+'i30nav.dll')).hexdigest()==NEW[NAV]
+        driver=SIX[DRIVER] if a006 else A005_DRIVER if a005 else NEW[DRIVER] if av else AFTER
+        if av or a005 or a006:
+            assert sha256(fs.readbytes(folder+'i30nav.dll')).hexdigest()==(SIX if a006 else NEW)[NAV]
         assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==driver
         if identity:
             from phone20 import bench_files
@@ -126,13 +127,16 @@ AV_JOURNALS=('a135ddce60a30d6c70d6cb13057b49260d27673fe3599a64e20840afe20ab8b6',
              '46827602aef9291620d0fefbdc066abc94cc212c23809514874dfe5586dd19e1')
 
 
+A006_JOURNALS=('6d570c4d29c3b64e0d07f533c2755c297e7f91cc078cc24cc222275979c0cfd7',
+               '26faba459bfedc7a014c516b4a6cf5db033b14f1aa637eb8627c4445b8b5e5aa',
+               'ef4743d36b29c0a15381e83c4b59b545639f96a8da7f4aef6df5f773afe563eb')
 A005_JOURNALS=('3a858feb973a462c64a431a3b70a7b6a27cd68dca84616f1a2b118c8076482c2',
                'ac867c6c4c1422509f28f314f294f0091b42b28fe920c3f09c82d2af3223f360',
                '73e6042e85e00a4929104b85307b1111060c6893b534b29a218419939e2a7f64')
 
 
-def installed(wake=False,av=False,a005=False):
-    if sum((wake,av,a005))>1:
+def installed(wake=False,av=False,a005=False,a006=False):
+    if sum((wake,av,a005,a006))>1:
         raise ValueError('Conflicting images')
     source=A004_ROOT.parent/'cycle-A004-wake' if wake else RUN
     pins=WAKE_PINS if wake else PINS
@@ -140,6 +144,8 @@ def installed(wake=False,av=False,a005=False):
         source,pins=A004_ROOT.parent/'cycle-A004-av',AV_JOURNALS
     if a005:
         source,pins=lab.WORK/'astra33/cycle-A005',A005_JOURNALS
+    if a006:
+        source,pins=lab.WORK/'astra34/cycle-A006',A006_JOURNALS
     if len(pins)!=3:
         raise ValueError('No reviewed installation journals for this profile')
     return [(source/('install-'+stage)/'writes.bin',pin) for stage,pin in
@@ -148,6 +154,7 @@ def installed(wake=False,av=False,a005=False):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--a006',action='store_true')
     parser.add_argument('--a005',action='store_true')
     parser.add_argument('--av',action='store_true')
     parser.add_argument('--wake',action='store_true')
@@ -161,9 +168,12 @@ def main():
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
-    journals=installed(args.wake,args.av,args.a005)
+    journals=installed(args.wake,args.av,args.a005,args.a006)
     from oasis30_cycle import WAKE_ROOT,WAKE_MANIFEST,WAKE_PINS as archive
     root,manifest,pins=(WAKE_ROOT,WAKE_MANIFEST,archive) if args.wake else (A004_ROOT,A004_MANIFEST,A004_PINS)
+    if args.a006:
+        from oasis30_cycle import A006_ROOT,A006_MANIFEST,A006_PINS
+        root,manifest,pins=A006_ROOT,A006_MANIFEST,A006_PINS
     if args.a005:
         from oasis30_cycle import A005_ROOT,A005_MANIFEST,A005_PINS
         root,manifest,pins=A005_ROOT,A005_MANIFEST,A005_PINS
@@ -175,8 +185,8 @@ def main():
             snapshot=lab.inspect(journals,candidate=root/'USB/GD13MY',archive_pins=pins)
             assert json.loads(json.dumps(snapshot))==json.loads((journals[-1][0].parent.parent/'install-cold.json').read_bytes())
         with lab.STOCK.open('rb') as a, lab.MEDIA.open('rb') as m:
-            sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio,args.av,args.a005)
-        print(json.dumps(dict(installed=A005_DRIVER if args.a005 else NEW[DRIVER] if args.av else AFTER, private=args.phone, usb_audio=args.usb_audio,
+            sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio,args.av,args.a005,args.a006)
+        print(json.dumps(dict(installed=SIX[DRIVER] if args.a006 else A005_DRIVER if args.a005 else NEW[DRIVER] if args.av else AFTER, private=args.phone, usb_audio=args.usb_audio,
                               sectors=len(sectors), journals=[pin for _,pin in journals])),flush=True)
         if args.check:
             return

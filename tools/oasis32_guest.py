@@ -283,8 +283,8 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False):
-    if (av and a005) or ((av or a005) and (wake or ram_wake or ram_mix or four or waypoints)):
+def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False,a006=False):
+    if sum((av,a005,a006))>1 or ((av or a005 or a006) and (wake or ram_wake or ram_mix or four or waypoints)):
         raise ValueError('Installed AV runs cannot substitute executables')
     if waypoints and not four:
         raise ValueError("Waypoint trial requires four-slot trial")
@@ -295,14 +295,14 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
         raise ValueError('Incompatible profiles')
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('Assertions and free space required')
-    parent=lab.WORK/'astra33' if a005 else A004_ROOT.parent
+    parent=lab.WORK/"astra34" if a006 else lab.WORK/'astra33' if a005 else A004_ROOT.parent
     folder=parent/out
     if folder.parent!=parent or folder.resolve()!=folder or not out.startswith('virtual-'):
         raise ValueError('New local scratch directory required')
     folder.mkdir()
-    output=folder/('a005' if a005 else 'a004')
+    output=folder/('a006' if a006 else 'a005' if a005 else 'a004')
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
-    journals=installed(wake,av,a005)
+    journals=installed(wake,av,a005,a006)
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -316,7 +316,7 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors=seed(image,journals,credentials,not auto_bt,av,a005)
+        card.initial_sectors=seed(image,journals,credentials,not auto_bt,av,a005,a006)
         if auto_bt:
             image.seek(0)
             bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
@@ -442,6 +442,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out')
     parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
-    for option in ('guide-first','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+    for option in ('guide-first','a006','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
         parser.add_argument('--'+option,action='store_true')
     run(**vars(parser.parse_args()))
