@@ -11,7 +11,7 @@ from hashlib import sha256
 from oasis32_linked import Mixed, ce
 
 
-def exercise(dll, files, ctx, jump=0, expected=None):
+def exercise(dll, files, ctx, jump=0, expected=None, clock=None):
     class Guest(Mixed):
         reads = 0
         def GetSystemTimeAsFileTime(self, output, *args):
@@ -22,6 +22,8 @@ def exercise(dll, files, ctx, jump=0, expected=None):
 
     frames = [f for f, _ in ce.stress_frames(30, 12, motion=True)]
     g = Guest(dll, files, ctx, frames, False, False)
+    if clock is not None:
+        g.clock = clock
     g.user_exit = True
     g.slot_count = 4
     g.music = b'\x20\x4e\xe0\xb1'*960
@@ -43,8 +45,8 @@ def exercise(dll, files, ctx, jump=0, expected=None):
 
 def run(tmp, deps):
     def openssl(*args):
-        subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
-                       capture_output=True, check=True)
+        return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
+                              capture_output=True, check=True).stdout
 
     def pem(name):
         return (tmp/(name+'.pem')).read_bytes()
@@ -59,7 +61,7 @@ def run(tmp, deps):
         openssl('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN='+name,
                 '-out', name+'.csr', '-keyout', name+'.key')
         openssl('x509', '-req', '-in', name+'.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key',
-                '-CAcreateserial', '-days', '1', '-out', name+'.pem')
+                '-CAcreateserial', '-days', '1' if name == 'peer' else '2', '-out', name+'.pem')
     profile = tmp/'public.json'
     profile.write_text(json.dumps({n:digest(n) for n in ('client','ca','peer')}))
     ce.FORMAT = Path(os.environ['GD13MY_HOME_EXPORTS'])
@@ -78,6 +80,12 @@ def run(tmp, deps):
              'i30-aare-client-key.pem':(tmp/'client.key').read_bytes(),
              'i30-aare-peer-sha256.txt':digest('peer').encode()}
     exercise(dll, files, ctx)
+    # Only the phone leaf expires between BearSSL and AUTH_COMPLETE. Both
+    # samples stay inside normal RTC drift and client/CA validity.
+    end = openssl('x509', '-in', 'peer.pem', '-enddate', '-noout').decode('ascii').strip()
+    expiry = ssl.cert_time_to_seconds(end.split('=',1)[1])
+    exercise(dll, files, ctx, 1, clock=expiry-1)
+    exercise(dll, files, ctx, 2, 'UTC changed or expired', clock=expiry-1)
     for name, value, msg in [('client.pem',pem('peer'),'enrollment mismatch'),
                              ('peer-sha256.txt',digest('client').encode(),'enrollment mismatch'),
                              ('ca.pem',pem('client'),'trust anchor mismatch')]:

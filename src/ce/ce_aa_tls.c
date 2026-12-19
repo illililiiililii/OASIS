@@ -109,6 +109,10 @@ void GetSystemTimeAsFileTime(uint64_t *time);
 
 enum { FILE_MISSING = -1, FILE_UNREADABLE = -2, FILE_FORMAT = -3 };
 
+typedef struct Utc {
+    uint32_t day, second;
+} Utc;
+
 typedef struct PinnedChain {
     const br_x509_class *vtable;
     const br_x509_class **chain;
@@ -116,6 +120,11 @@ typedef struct PinnedChain {
     uint8_t expected[32];
     unsigned count;
     int matched, rejected;
+#ifdef I30_DEVICE_BUILD
+    br_x509_decoder_context *dates;
+    Utc peer_end;
+    int dates_failed;
+#endif
 } PinnedChain;
 
 typedef struct Credential {
@@ -236,9 +245,7 @@ typedef struct Der {
     size_t length;
 } Der;
 
-typedef struct Utc {
-    uint32_t day, second;
-} Utc;
+static int utc_before(Utc first, Utc second);
 
 static void pin_start(const br_x509_class **context, const char *name)
 {
@@ -246,6 +253,10 @@ static void pin_start(const br_x509_class **context, const char *name)
     pin->count = 0;
     pin->matched = 0;
     pin->rejected = 0;
+#ifdef I30_DEVICE_BUILD
+    pin->peer_end = (Utc){UINT32_MAX, 0};
+    pin->dates_failed = 0;
+#endif
     br_sha256_init(&pin->leaf);
     (*pin->chain)->start_chain(pin->chain, name);
 }
@@ -253,6 +264,9 @@ static void pin_start(const br_x509_class **context, const char *name)
 static void pin_certificate(const br_x509_class **context, uint32_t length)
 {
     PinnedChain *pin = (PinnedChain *)context;
+#ifdef I30_DEVICE_BUILD
+    br_x509_decoder_init(pin->dates, 0, 0);
+#endif
     (*pin->chain)->start_cert(pin->chain, length);
 }
 
@@ -261,6 +275,9 @@ static void pin_append(const br_x509_class **context, const uint8_t *bytes, size
     PinnedChain *pin = (PinnedChain *)context;
     if (!pin->count)
         br_sha256_update(&pin->leaf, bytes, length);
+#ifdef I30_DEVICE_BUILD
+    br_x509_decoder_push(pin->dates, bytes, length);
+#endif
     (*pin->chain)->append(pin->chain, bytes, length);
 }
 
@@ -275,6 +292,18 @@ static void pin_end_certificate(const br_x509_class **context)
             difference |= digest[i] ^ pin->expected[i];
         pin->matched = difference == 0;
     }
+#ifdef I30_DEVICE_BUILD
+    /* The minimal validator checks the chain at the initial UTC sample.
+     * Preserve only the most restrictive peer expiry for the final sample.
+     * BearSSL 0.6 decoder dates use the same day epoch as the validator. */
+    if (br_x509_decoder_last_error(pin->dates)) {
+        pin->dates_failed = 1;
+    } else {
+        Utc end = {pin->dates->notafter_days, pin->dates->notafter_seconds};
+        if (!end.day || end.second >= 86400U) pin->dates_failed = 1;
+        if (utc_before(end, pin->peer_end)) pin->peer_end = end;
+    }
+#endif
     (*pin->chain)->end_cert(pin->chain);
 }
 
@@ -1008,7 +1037,11 @@ static int read_utc(Utc *utc)
 static int device_time_ok(Session *s)
 {
     Utc now, start={s->start_day,s->start_second}, end={s->end_day,s->end_second};
-    if (!read_utc(&now) || utc_before(now,start) || utc_before(end,now)) return 0;
+    const PinnedChain *peer = &s->pinned;
+    if (!peer->count || !peer->matched || peer->dates_failed ||
+        peer->peer_end.day == UINT32_MAX || !read_utc(&now) ||
+        utc_before(now,start) || utc_before(end,now) ||
+        utc_before(peer->peer_end,now)) return 0;
     uint32_t elapsed=(uint32_t)(GetTickCount()-s->start_tick);
     if (elapsed>120000u || now.day-start.day>1u) return 0;
     uint32_t delta=((now.day-start.day)*86400u+now.second-start.second)*1000u;
@@ -1209,6 +1242,11 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
         br_sha256_out(&hash, digest);
         debug_fingerprint(L"i30 CE TLS trust anchor SHA-256: ", digest);
         debug_fingerprint(L"i30 CE TLS expected phone leaf SHA-256: ", s->pinned.expected);
+#ifdef I30_DEVICE_BUILD
+        /* Client-chain checking has finished. The live trust anchor uses
+         * s->cert, not client_decoder. No extra DER buffer or key copy. */
+        s->pinned.dates = &s->client_decoder;
+#endif
         s->pinned.vtable = &pinned_chain;
         s->pinned.chain = &s->validation.vtable;
         br_ssl_engine_set_x509(&s->client.eng, &s->pinned.vtable);
