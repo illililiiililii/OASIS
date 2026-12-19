@@ -1,0 +1,150 @@
+{
+  "scope": "offline only, no proof of physical completion or reclaim",
+  "bridge": "4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae",
+  "base": "56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a",
+  "observer": "8ebd51c93f7fb70f794f7d65c1791ba523a9e03b636ac6730a299bbd58de3a5c",
+  "hashes": [
+    [
+      "f5614e7d8864667543b9c65c049593e0df8e103c1d84a40f60b607704048b69a",
+      "6857c95ece8b5ee6f0f6833e5736220d7e0a64e06a88998b8c02e998f6f340c8"
+    ],
+    [
+      "f5614e7d8864667543b9c65c049593e0df8e103c1d84a40f60b607704048b69a",
+      "4704a29d1a28ad2da5233c7ce517f62263456b2b2d101cd346999399614db33c"
+    ],
+    [
+      "b916a863684cc7acb0eca42483e791d9ace9e058b4503bffe904d1a1d6bb1382",
+      "7d229b6ac4db6cb67385976594f16af5c94a6042be31a1613a806b15a98233a1"
+    ],
+    [
+      "87f7ef40f3d85968b58da784e89b0b69e86cf46cf50fcbaddf7b24110dc4b361",
+      "d0558bf6b86449c3d30dc77d522a482e7533cc96078775453b29c255063a6bf1"
+    ],
+    [
+      "345014f0210ca6b0f1f4ed3916e444d1d3d6ee4a34dff8bcc742e0c3e8042b92",
+      "bc0f3dbb62444575697cf4e266e4f64414002abcbbfa8934816ba3847169cea2"
+    ]
+  ],
+  "runs": [
+    {
+      "profile": "observer",
+      "licfg": "0x0",
+      "queue": "0x60100000",
+      "queue_mar": 0,
+      "read_regions": [
+        "0x1",
+        "0x60",
+        "0x83"
+      ],
+      "stores_queue_mar83": [
+        [
+          384000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          125
+        ],
+        [
+          192000,
+          7,
+          126
+        ]
+      ],
+      "last_ipr": 15,
+      "post_pc": "0x83da09a4"
+    },
+    {
+      "profile": "reset",
+      "licfg": "0xf0",
+      "queue": "0x60100000",
+      "queue_mar": 0,
+      "read_regions": [
+        "0x1",
+        "0x60",
+        "0x83"
+      ],
+      "stores_queue_mar83": [
+        [
+          384000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          125
+        ],
+        [
+          192000,
+          7,
+          126
+        ]
+      ],
+      "last_ipr": 15,
+      "post_pc": "0x83da09a4"
+    },
+    {
+      "profile": "queue",
+      "licfg": "0xf0",
+      "queue": "0x85100000",
+      "queue_mar": 1,
+      "read_regions": [
+        "0x1",
+        "0x83",
+        "0x85"
+      ],
+      "stores_queue_mar83": [
+        [
+          384000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          126
+        ],
+        [
+          192000,
+          7,
+          125
+        ],
+        [
+          192000,
+          7,
+          126
+        ]
+      ],
+      "last_ipr": 15,
+      "post_pc": "0x83da09a4"
+    }
+  ]
+}

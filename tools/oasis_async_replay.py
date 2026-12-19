@@ -40,7 +40,13 @@ def run(args):
     args.surface = proof = Surface()
     args.transactions = []
     from oasis_qdma24 import Audit
-    args.qdma_audit = Audit(args.delay_reads)
+    if getattr(args, 'ownership', False):
+        from oasis36_ownership import Ownership
+        if args.delay_reads:
+            raise ValueError('ownership observation requires unchanged timing')
+        args.qdma_audit = Ownership()
+    else:
+        args.qdma_audit = Audit(args.delay_reads)
     src = Source(args.count, args.gop)
     records = []
     heartbeats = []
@@ -225,12 +231,20 @@ if __name__ == '__main__':
     p.add_argument('--dmb', type=Path)
     p.add_argument('--neutral-control', action='store_true',
                    help='compare a detached DMB request with AA color settings')
+    p.add_argument('--ownership', action='store_true')
+    p.add_argument('--licfg-reset', action='store_true')
+    p.add_argument('--sdram-queue', action='store_true',
+                   help='synthetic mapped queue in the OS RAM range (offline only)')
     p.add_argument('--delay-reads', type=int, default=0, choices=range(17))
     p.add_argument('--count', type=int, default=6)
     p.add_argument('--gop', type=int, default=3)
     p.set_defaults(pa=0x60100000, model=True, explore=True, follow=True, low=True,
                    video_guest=True, width=800, height=480)
     args = p.parse_args()
+    if (args.licfg_reset or args.sdram_queue) and not args.ownership:
+        p.error('model comparisons require --ownership')
+    if args.sdram_queue:
+        args.pa = 0x85100000
     if args.neutral_control and not args.dmb:
         p.error('neutral control requires --dmb')
     if not __debug__ or not 2 <= args.gop <= args.count <= 120:

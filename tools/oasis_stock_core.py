@@ -111,6 +111,16 @@ def execute(args, guest=None):
     regions = []
     proof = getattr(args, 'surface', None)
     audit = getattr(args, 'qdma_audit', None)
+    if getattr(args, 'ownership', False):
+        if getattr(args, 'licfg_reset', False):
+            # SPRUF98Y table 14-559, reserved bits only. Never set bits 8 or 15.
+            regs[0x01c20040] = 0xf0
+        if hasattr(lib, 'oasis36_begin'):
+            lib.oasis36_begin.argtypes = [C.c_uint32]
+            lib.oasis36_begin.restype = None
+            lib.oasis36_begin(pa)
+        elif pa != 0x60100000:
+            raise ValueError('variable queue requires matching observer')
     if audit:
         from oasis_qdma24 import IPR, ICR, CACHE
 
@@ -151,6 +161,8 @@ def execute(args, guest=None):
                         proof.dma(dst+k*di, a)
                     C.memmove(d, r, a)
         if audit:
+            if hasattr(audit, 'descriptor'):
+                audit.descriptor(ch, opt, regs[0x01c20040], src, dst, a, b, si, di, lib.get_exec_pc(cpu))
             audit.transfer(ch, regs.get(IPR, 0), a*b)
         transfers.append([ch, hex(src), hex(dst), a, b])
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
@@ -161,6 +173,8 @@ def execute(args, guest=None):
             event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
                      'read' if value is None else hex(value)]
             events.append(event)
+        if audit and addr == 0x01c20040 and width == 4 and hasattr(audit, 'licfg'):
+            audit.licfg(regs[addr], value, lib.get_exec_pc(cpu))
         if audit and args.model and width == 4 and (addr in (IPR, ICR) or addr in CACHE):
             seen = audit.access(addr, value, regs.get(IPR, 0), lib.get_exec_pc(cpu))
             if seen is not None and addr in regs:
@@ -181,6 +195,8 @@ def execute(args, guest=None):
                 proof.seal()
             if audit:
                 audit.seal(regs.get(IPR, 0), lib.get_exec_pc(cpu))
+                if hasattr(audit, 'at_reply'):
+                    audit.at_reply(regs[0x01c20040], lib, pa)
             outbox.append(value)
             return
         if addr in (0x48094108, 0x4809410c) and width == 4:

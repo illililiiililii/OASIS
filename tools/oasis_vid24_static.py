@@ -17,6 +17,8 @@ WINDOWS = {
     'allocate': [(0xa99c, 0xa9d0), (0xd7a0, 0xd8e4)],
     'translate': [(0xb1c0, 0xb2a0), (0xa8f8, 0xa96c), (0x9af8, 0x9b44), (0xa68c, 0xa730)],
     'release': [(0xa9d4, 0xaa04), (0xd8e4, 0xd948), (0xd4d4, 0xd518), (0xd59c, 0xd640)],
+    'decoder_stop': [(0x9d64, 0x9d74), (0x9da0, 0x9dc0), (0xb2a4, 0xb3a4),
+                     (0xdeac, 0xdf10), (0x90ac, 0x9118), (0x8d9c, 0x8e40)],
     'close': [(0xa42c, 0xa4b0), (0xa2d0, 0xa2fc), (0xa3f4, 0xa424)],
     'teardown': [(0xae4c, 0xae64), (0xaee4, 0xaf5c), (0xa5bc, 0xa5fc),
                  (0xa7e4, 0xa878), (0xd774, 0xd7a0), (0xd640, 0xd684)],
@@ -75,7 +77,8 @@ def evidence(driver, exports):
                         extra = f' IAT {slot-base:#x} COREDLL #{ordinal} {names[ordinal]}'
                 listing[name].append(f'{rva:04x} {op}{extra}')
 
-    expected = {0xd858: 'GetCallerProcess', 0xd870: 'VirtualAllocEx',
+    expected = {0xdee0: 'EventModify', 0xdeec: 'WaitForSingleObject',
+                0xdef4: 'CloseHandle', 0xdefc: 'CloseHandle', 0xd858: 'GetCallerProcess', 0xd870: 'VirtualAllocEx',
                 0xd880: 'GetCallerProcess', 0xd8a4: 'VirtualCopyEx',
                 0xd8c8: 'VirtualSetAttributes', 0xd4e8: 'GetCallerProcess',
                 0xd4f8: 'VirtualFreeEx', 0xa92c: 'LockPages', 0xa70c: 'DeviceIoControl',
