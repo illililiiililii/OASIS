@@ -37,6 +37,10 @@ A005_PINS=('9b98f595b6c10158dfbdb62392495ef50d7cc5c8e824b5beba7a151209dce93a',
 A005_MANIFEST='6d981f6054f6456f76606d7e4a8edc60823c98664d2e249686f3ab89e6e0f55a'
 
 
+REAR_ROOT=lab.WORK/'astra34/A006-REAR-PC-ONLY-HOLD'
+REAR_PINS=('47f0594f8e6f5515159cf5bb81e2a40895d55e73c9c2af998c7e8125eb05de38',
+           '2a51d9e50f0db93dcef84f9932005a50c5432b7b0cea9397011f5d72e02b6a63')
+REAR_MANIFEST='4e552f0dde79e47592fe50eb34de98762fada50a8cea455a9ad2272f1450f471'
 A006_ROOT=lab.WORK/'astra34/A006-PC-ONLY-HOLD'
 A006_PINS=('8fb2ee27fe7f49c0cf4d8e17efe790ea9f166d35e716698793c66b95174810f6',
            'ad1cbc761456c0943eb7c6a14586fa05e3e63e4c9e74f8343ecff2c88132e6e2')
@@ -44,9 +48,11 @@ A006_MANIFEST='edc71b996e14e3bc0f247db8b1a9c6cb19b74e007dadefa9ee24ffd45911a224'
 
 
 def main():
-    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'],['A006'])
+    candidate = sys.argv[1:] in (['A003'],['A004'],['A004-wake'],['A004-av'],['A005'],['A006'],['A006-rear'])
     root_path, payloads, manifest = ROOT, PINS, MANIFEST
-    if sys.argv[1:] == ['A006']:
+    if sys.argv[1:] == ['A006-rear']:
+        root_path, payloads, manifest = REAR_ROOT, REAR_PINS, REAR_MANIFEST
+    elif sys.argv[1:] == ['A006']:
         root_path, payloads, manifest = A006_ROOT, A006_PINS, A006_MANIFEST
     elif sys.argv[1:] == ['A005']:
         root_path, payloads, manifest = A005_ROOT, A005_PINS, A005_MANIFEST
@@ -63,6 +69,8 @@ def main():
     lab.RUN=lab.WORK/('astra30/cycle-A003' if candidate else 'astra30/cycle')
     if root_path == A004_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004'
+    if root_path == REAR_ROOT:
+        lab.RUN=lab.WORK/'astra34/cycle-A006-rear'
     if root_path == A006_ROOT:
         lab.RUN=lab.WORK/'astra34/cycle-A006'
     if root_path == A005_ROOT:

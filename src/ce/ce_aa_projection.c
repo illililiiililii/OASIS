@@ -127,6 +127,7 @@ typedef struct Projection {
      * Never paint or send focus in response to STOP. */
     enum { R15_NONE, R15_YIELDED, R15_RETURNED, R15_WAIT_START } return15;
     uint32_t return15_tick;
+    unsigned await_restart_picture;
 #endif
     int stock_focus_pending;
     int rendered;
@@ -429,8 +430,12 @@ static void stop_video(Projection *video)
     const int late = streaming && video->return15 == R15_RETURNED && return15_valid(video) &&
         video->requested_focus == PROJECTED && video->granted_focus == PROJECTED;
 #endif
-    if (streaming && video->rendered && video->video_stopped)
+    if (streaming && video->rendered && video->video_stopped) {
         SetEvent(video->video_stopped);
+#ifdef I30_RETURN15_TRIAL
+        video->await_restart_picture = 1;
+#endif
+    }
     reset_video(video);
     if (streaming) {
         video->state = CONFIGURED;
@@ -773,8 +778,12 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
 {
 #ifdef I30_RETURN15_TRIAL
     if ((video->return15 == R15_WAIT_START || video->return15 == R15_RETURNED) &&
-        !return15_valid(video))
+        !return15_valid(video)) {
+#ifdef I30_TRACE16
+        OutputDebugStringW(L"OASIS16 return expired or revoked\r\n");
+#endif
         video->return15 = R15_NONE;
+    }
 #endif
     if (!video->requested_focus)
         return 1;
@@ -2036,6 +2045,18 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     if (rendered > 0 && can_paint && video->granted_focus == PROJECTED)
         video->mic_frame_ready = 1;
 #endif
+#ifdef I30_RETURN15_TRIAL
+    /* A new START without a usable focus can keep an old AA picture
+     * on screen forever. Leave the stock-map watchdog armed until a
+     * new frame actually reaches the still-authorized surface. */
+    if (video->await_restart_picture && rendered > 0 && can_paint &&
+        video->window && i30_projection_surface() == video->window) {
+        if (!EventModify(video->video_stopped, 2U))
+            return 0;
+        video->await_restart_picture = 0;
+        OutputDebugStringW(L"OASIS16 restart picture accepted\r\n");
+    }
+#endif
     if (rendered && !video->rendered) {
         video->rendered = 1;
         wire->presented(wire->context);
@@ -2129,6 +2150,9 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
     case SETUP: {
         const uint8_t config[] = {0x80, 3, 8, 2, 16, 1, 26, 1, 0};
 #ifdef I30_RETURN15_TRIAL
+#ifdef I30_TRACE16
+        OutputDebugStringW(L"OASIS16 video SETUP\r\n");
+#endif
         video->return15 = R15_NONE;
 #endif
         if (!(present & 1) || one != H264_BASELINE ||
@@ -2181,8 +2205,10 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
 #endif
         video->session = one;
         video->state = STREAMING;
+#ifndef I30_RETURN15_TRIAL
         if (video->video_stopped)
             EventModify(video->video_stopped, 2U);
+#endif
         OutputDebugStringW(L"i30 CE H.264 video stream started.\r\n");
 #if I30_AA_DIAGNOSTICS
         OutputDebugStringW(L"I30_AA_DIAG event=media_start_accepted\r\n");

@@ -10,18 +10,22 @@ from oasis32_package import AFTER, BEFORE, DRIVER
 RUN=A004_ROOT.parent/'cycle-A004'
 
 
-def package(wake=False, av=False, a005=False,a006=False):
+def package(wake=False, av=False, a005=False,a006=False,rear=False):
     from oasis30_cycle import WAKE_ROOT, WAKE_MANIFEST
     from oasis32_wake import MANAGER,WAKE
     selected,manifest=(WAKE_ROOT,WAKE_MANIFEST) if wake else (A004_ROOT,A004_MANIFEST)
     from oasis30_cycle import AV_ROOT,AV_MANIFEST
     from oasis32_av import NAV,NEW,OLD
-    if sum((wake,av,a005,a006))>1:
+    if sum((wake,av,a005,a006,rear))>1:
         raise ValueError('Choose a single package')
-    if a006:
+    if a006 or rear:
         from oasis30_cycle import A005_ROOT,A006_ROOT,A006_MANIFEST
         from oasis34_package import NEW as SIX,PIN
         selected,manifest=A006_ROOT,A006_MANIFEST
+        if rear:
+            from oasis30_cycle import REAR_ROOT,REAR_MANIFEST
+            from oasis34_package import REAR as SIX
+            selected,manifest=REAR_ROOT,REAR_MANIFEST
     if a005:
         from oasis30_cycle import A005_ROOT,A005_MANIFEST
         selected,manifest=A005_ROOT,A005_MANIFEST
@@ -57,13 +61,14 @@ def package(wake=False, av=False, a005=False,a006=False):
     if a005:
         from oasis33_package import BINARY,PIN
         worker,driver=BINARY.parent,PIN
-    if a006:
-        worker,driver=selected.parent/'join-worker',SIX[DRIVER]
+    if a006 or rear:
+        worker,driver=selected.parent/('probe9-worker' if rear else 'join-worker'),SIX[DRIVER]
         prior=installed|{MANAGER.lower():WAKE}|NEW|{DRIVER:PIN}
         assert json.loads((A005_ROOT/'installed.json').read_bytes())==prior
         assert json.loads((selected/'installed.json').read_bytes())==prior|SIX
         assert lab.file_hash(worker/'i30nav.dll')==SIX[NAV]
         records=json.loads((worker/'abi.json').read_bytes())
+        assert bool(records['i30usb.dll'].get('lab_return_probe'))==rear
         assert all(records[k]['bounded_exit'] for k in ('i30usb.dll','i30nav.dll'))
     abi=json.loads((worker/'abi.json').read_bytes())['i30usb.dll']
     if a005:
@@ -150,12 +155,15 @@ def folder_delta(reports):
 
 if __name__=='__main__':
     if not __debug__: raise ValueError('Assertions required')
-    if sys.argv[1:] not in ([],['--wake'],['--av'],['--a005'],['--a006']): raise ValueError('unexpected profile')
+    if sys.argv[1:] not in ([],['--wake'],['--av'],['--a005'],['--a006'],['--rear']): raise ValueError('unexpected profile')
     wake=sys.argv[1:]==['--wake']
     av=sys.argv[1:]==['--av']
+    rear=sys.argv[1:]==['--rear']
     a006=sys.argv[1:]==['--a006']
     a005=sys.argv[1:]==['--a005']
-    if a006:
+    if rear:
+        RUN=lab.WORK/'astra34/cycle-A006-rear'
+    elif a006:
         RUN=lab.WORK/'astra34/cycle-A006'
     elif a005:
         RUN=lab.WORK/'astra33/cycle-A005'
@@ -164,4 +172,4 @@ if __name__=='__main__':
     if wake:
         RUN=A004_ROOT.parent/'cycle-A004-wake'
     reports={side:scope(side) for side in ('install','restore')}
-    print(json.dumps(dict(package=package(wake,av,a005,a006),**reports,folder_delta=folder_delta(reports)),indent=2))
+    print(json.dumps(dict(package=package(wake,av,a005,a006,rear),**reports,folder_delta=folder_delta(reports)),indent=2))

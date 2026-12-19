@@ -451,6 +451,8 @@ static int exercise_exit(void)
 #ifdef I30_RETURN15_CASES
 static int focus15_send(void *c, unsigned channel, unsigned flags, const uint8_t *m, unsigned n)
 {
+    if (channel == VIDEO_CHANNEL && !flags && n == 6 && m[1] == 4)
+        return 1;
     if (channel != VIDEO_CHANNEL || flags || n != 6 || m[1] != 8)
         return 0;
     if (m[3] == PROJECTED)
@@ -476,6 +478,8 @@ static int exercise15(void)
             if (!update_focus(&wire,&v,1) || v.granted_focus!=PROJECTED) return 102;
         }
         now += scenario==5 ? 5000U : 3777U;
+        v.rendered=1;
+        v.video_stopped=(CE_HANDLE)3;
         unsigned before=grants;
         if (!media(&wire,&v,STOP,stop,sizeof(stop)) || v.requested_focus ||
             v.granted_focus!=NATIVE || grants!=before) return 103;
@@ -501,6 +505,11 @@ static int exercise15(void)
 #endif
         if ((v.granted_focus==PROJECTED)!=restore || grants!=before+restore) return 107;
         if (!update_focus(&wire,&v,1) || grants!=before+restore) return 108;
+#ifdef I30_RETURN15_TRIAL
+        uint8_t au[11]={0};
+        if (!v.await_restart_picture || !media(&wire,&v,DATA,au,sizeof(au)) ||
+            v.await_restart_picture==restore) return 111;
+#endif
         reset_video(&v);
     }
     return 0;

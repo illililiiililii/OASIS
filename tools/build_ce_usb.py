@@ -250,7 +250,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           settings_only=False, rom_evidence=None, video_fast_poll=False, device_build=False, video_batch_read=False,
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
-          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, bounded_exit=False):
+          guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, bounded_exit=False, return_probe=False):
+    if return_probe and not bounded_exit:
+        raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
     if join_20 and not playback_four:
@@ -421,6 +423,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         units.append('-DI30_VID1_PHONE_REPLAY')
             if bounded_exit:
                 units.append('-DOASIS_GRACE19=1')
+            if return_probe and target == 'i30usb.dll':
+                units.extend(('-DI30_RETURN15_TRIAL=1','-DI30_TRACE16=1'))
             if device_build:
                 units.append('-DI30_DEVICE_BUILD')
             if runtime_acceleration and target != NAVIGATION_MODULE:
@@ -543,6 +547,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             if device_build:
                 report[target]['device_build'] = True
                 report[target]['bounded_exit'] = bounded_exit
+                if return_probe:
+                    report[target]['lab_return_probe'] = True
             if local_mtls_test:
                 report[target]['local_mtls_test'] = True
             if target == DRIVER:
@@ -723,6 +729,7 @@ def main(*, _phone_header=None, _stream23=False):
                         help='Advertise the head unit’s clock-based day/night display mode as an AAP sensor')
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
+    parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
     parser.add_argument('--bounded-exit', action='store_true', help='Yield display then negotiate authenticated local shutdown')
     parser.add_argument('--join-20', action='store_true', help='Bound the short USB music and prompt pairing interval')
     parser.add_argument('--playback-four', action='store_true', help='Opt-in fourth 20 ms output slot for USB guidance')
@@ -858,7 +865,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, bounded_exit=args.bounded_exit)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, bounded_exit=args.bounded_exit, return_probe=args.return_probe)
     print(json.dumps(report, indent=2))
 
 
