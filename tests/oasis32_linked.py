@@ -131,11 +131,16 @@ class Mixed(Bench):
         return super().dispatch_secure(channel,flags,message)
 
 
-def session(tones=False, av=False):
+def session(tones=False, av=False, a005=False):
     if not __debug__: raise ValueError('assertions required')
     from oasis32_av import NEW, DRIVER
     dll = DEST.parent/('mix5-worker' if av else 'mix-worker')/'i30usb.dll'
     expected_driver=NEW[DRIVER] if av else AFTER
+    if a005:
+        if av:
+            raise ValueError('Choose one pinned device DLL')
+        from oasis33_package import PIN, BINARY
+        dll, expected_driver = BINARY, PIN
     assert sha256(dll.read_bytes()).hexdigest()==expected_driver
     ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS'])
     frames=[f for f,_ in ce.stress_frames(30,12,motion=True)]
@@ -145,7 +150,7 @@ def session(tones=False, av=False):
         files={'i30-aare-ca.pem':pem,'i30-aare-client.pem':pem,
                'i30-aare-client-key.pem':key.read_bytes(),'i30-aare-peer-sha256.txt':pin+b'\r\n'}
         g=Mixed(dll,files,peer,frames,False,False)
-        g.slot_count=4 if av else 3
+        g.slot_count=4 if av or a005 else 3
         if tones:
             from test_terra_duck_wire import tone, pcm_bytes, interleave, interpolation, toward_zero
             mono=tone(48000,960,650,1200)
@@ -176,4 +181,6 @@ if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--av', action='store_true')
-    session(av=parser.parse_args().av)
+    parser.add_argument('--a005', action='store_true')
+    args = parser.parse_args()
+    session(av=args.av, a005=args.a005)

@@ -149,6 +149,10 @@ typedef struct Projection {
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
     uint64_t shared_audio_due, busy_deadline;
+#ifdef OASIS_JOIN_20
+    uint64_t pair_until;
+    unsigned missed_prompt;
+#endif
     uint32_t shared_audio_tick;
 #endif
 #if defined(I30_PCM_CREDIT_TRIAL) && !defined(I30_VIRTUAL_LCD_BENCH)
@@ -1118,6 +1122,10 @@ static void stop_shared_audio(Projection *video, unsigned mask)
     I30TrialChannels *channels = video->shared_audio;
     if (channels) {
         i30_trial_channels_stop(channels, mask);
+#ifdef OASIS_JOIN_20
+        video->pair_until = 0;
+        video->missed_prompt = 0;
+#endif
         if (!channels->audio.queue.used[0] && !channels->audio.queue.used[1] &&
             !channels->pending[0] && !channels->pending[1]) {
             video->shared_audio_due = 0;
@@ -1404,6 +1412,13 @@ static int pump_shared_audio(Projection *video)
     const uint64_t now = video->shared_audio_time;
     if (video->busy_deadline && now >= video->busy_deadline)
         return lose_audio_focus(video);
+#ifdef OASIS_JOIN_20
+    /* Only bridge inter-channel skew on a new single 20 ms packet.
+     * Do not extend a deadline for a second packet or a driver retry. */
+    const int single = channels->pending[0] && !channels->offset[0] &&
+                       channels->length[0] == I30_MIX_BLOCK_BYTES &&
+                       !channels->audio.queue.used[0];
+#endif
 #ifdef OASIS_MIX_WINDOW_TRIAL
     const int new_media = channels->pending[I30_MIX_MEDIA] &&
                           !channels->audio.queue.used[I30_MIX_MEDIA];
@@ -1434,6 +1449,18 @@ static int pump_shared_audio(Projection *video)
     if (!video->shared_audio_due)
 #endif
         video->shared_audio_due = now + SHARED_AUDIO_PERIOD_MS;
+#ifdef OASIS_JOIN_20
+    if (guide) video->missed_prompt = 0;
+    if (guide || video->guidance_state != STREAMING || video->busy_deadline)
+        video->pair_until = 0;
+    else if (single && !video->missed_prompt && !video->pair_until)
+        video->pair_until = now + 3U * SHARED_AUDIO_PERIOD_MS;
+    if (video->pair_until && now < video->pair_until)
+        return 1;
+    /* A silent prompt channel must not throttle every music block. */
+    if (video->pair_until) video->missed_prompt = 1;
+    video->pair_until = 0;
+#endif
     if (now < video->shared_audio_due)
         return 1;
     const int tail = channels->tail_armed && now >= channels->tail_deadline && guide &&

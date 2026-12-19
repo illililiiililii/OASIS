@@ -1,6 +1,8 @@
 /* Independent busy/retry and tail-boundary waveform check of CE projection. */
 #define I30_GUIDANCE_TRIAL 1
+#ifndef OASIS_JOIN_20
 #define OASIS_MIX_WINDOW_TRIAL 1
+#endif
 #define I30_FIELD_DIAGNOSTICS 1
 #define exercise previous_exercise
 #include "ce_audio_preemption.c"
@@ -115,20 +117,39 @@ int exercise(void)
     now+=90;
     if (!receive_shared_audio(&v,0,10,media_frame+10,3840) ||
         !pump_shared_audio(&v) || writes!=4) return 13;
+#ifdef OASIS_JOIN_20
+    now+=45;
+    if (!pump_shared_audio(&v) || writes!=4) return 22;
+    if (!receive_shared_audio(&v,1,11,guide_frame+10,640) ||
+        !pump_shared_audio(&v) || writes!=5) return 23;
+#else
     now+=8;
     if (!receive_shared_audio(&v,1,11,guide_frame+10,640) ||
         !pump_shared_audio(&v) || writes!=4) return 14;
     now+=12;
     if (!pump_shared_audio(&v) || writes!=5) return 15;
+#endif
     compare(last_pcm,expected_duck);
     now+=80;
     if (!receive_shared_audio(&v,0,10,media_frame+10,3840) ||
         !pump_shared_audio(&v) || writes!=5) return 16;
+#ifdef OASIS_JOIN_20
+    now+=59;
+#else
     now+=19;
+#endif
     if (!pump_shared_audio(&v) || writes!=5) return 17;
     ++now;
     if (!pump_shared_audio(&v) || writes!=6) return 18;
     compare(last_pcm,music_input);
+#ifdef OASIS_JOIN_20
+    if (!receive_shared_audio(&v,0,10,media_frame+10,3840) ||
+        !pump_shared_audio(&v) || writes!=6) return 24;
+    now+=20;
+    if (!pump_shared_audio(&v) || writes!=7) return 25;
+    compare(last_pcm,music_input);
+#endif
+    unsigned before_rear=writes;
     stop_shared_audio(&v,3);
     LocalFree(v.shared_audio);
     if (failed || shared_audio_allocated) return 7;
@@ -142,7 +163,7 @@ int exercise(void)
     if (!yield_preempted_audio(&rear) || rear.audio_focused || rear.audio_output ||
         rear.shared_audio->audio.queue.used[0] || rear.shared_audio->audio.queue.used[1]) return 9;
     now+=30;
-    if (!pump_shared_audio(&rear) || writes!=6) return 10;
+    if (!pump_shared_audio(&rear) || writes!=before_rear) return 10;
     LocalFree(rear.shared_audio);
     if (shared_audio_allocated) return 11;
     return 0;

@@ -1,4 +1,4 @@
-"""OASIS A004 package and actual emulator write scope. Never replays an installer."""
+"""OASIS A004/A005 package and actual emulator write scope. Never replays an installer."""
 import configparser
 import sys
 import json
@@ -10,12 +10,17 @@ from oasis32_package import AFTER, BEFORE, DRIVER
 RUN=A004_ROOT.parent/'cycle-A004'
 
 
-def package(wake=False, av=False):
+def package(wake=False, av=False, a005=False):
     from oasis30_cycle import WAKE_ROOT, WAKE_MANIFEST
     from oasis32_wake import MANAGER,WAKE
     selected,manifest=(WAKE_ROOT,WAKE_MANIFEST) if wake else (A004_ROOT,A004_MANIFEST)
     from oasis30_cycle import AV_ROOT,AV_MANIFEST
     from oasis32_av import NAV,NEW,OLD
+    if sum((wake,av,a005))>1:
+        raise ValueError('Choose a single package')
+    if a005:
+        from oasis30_cycle import A005_ROOT,A005_MANIFEST
+        selected,manifest=A005_ROOT,A005_MANIFEST
     if av:
         selected,manifest=AV_ROOT,AV_MANIFEST
     assert lab.file_hash(A004_ROOT/'manifest.json')==A004_MANIFEST
@@ -45,7 +50,16 @@ def package(wake=False, av=False):
         assert json.loads((selected/'installed.json').read_bytes())==installed|{MANAGER.lower():WAKE}
     worker=A004_ROOT.parent/('mix5-worker' if av else 'mix2-worker')
     driver=NEW[DRIVER] if av else AFTER
+    if a005:
+        from oasis33_package import BINARY,PIN
+        worker,driver=BINARY.parent,PIN
     abi=json.loads((worker/'abi.json').read_bytes())['i30usb.dll']
+    if a005:
+        assert abi['prompt_pair_ms']==60 and abi['playback_slots']==4
+        prior=installed|{MANAGER.lower():WAKE}|NEW
+        assert json.loads((AV_ROOT/'installed.json').read_bytes())==prior
+        assert json.loads((selected/'installed.json').read_bytes())==prior|{DRIVER:PIN}
+        assert lab.file_hash(worker/'i30nav.dll')==prior[NAV]
     if av:
         assert abi['playback_slots']==4 and installed[NAV]==OLD
         assert lab.file_hash(worker/'i30nav.dll')==NEW[NAV]
@@ -124,12 +138,15 @@ def folder_delta(reports):
 
 if __name__=='__main__':
     if not __debug__: raise ValueError('Assertions required')
-    if sys.argv[1:] not in ([],['--wake'],['--av']): raise ValueError('unexpected profile')
+    if sys.argv[1:] not in ([],['--wake'],['--av'],['--a005']): raise ValueError('unexpected profile')
     wake=sys.argv[1:]==['--wake']
     av=sys.argv[1:]==['--av']
+    a005=sys.argv[1:]==['--a005']
+    if a005:
+        RUN=lab.WORK/'astra33/cycle-A005'
     if av:
         RUN=A004_ROOT.parent/'cycle-A004-av'
     if wake:
         RUN=A004_ROOT.parent/'cycle-A004-wake'
     reports={side:scope(side) for side in ('install','restore')}
-    print(json.dumps(dict(package=package(wake,av),**reports,folder_delta=folder_delta(reports)),indent=2))
+    print(json.dumps(dict(package=package(wake,av,a005),**reports,folder_delta=folder_delta(reports)),indent=2))

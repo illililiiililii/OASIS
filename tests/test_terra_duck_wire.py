@@ -27,7 +27,11 @@ class CeDuckingWaveform(unittest.TestCase):
                            1200 if amplitude == 6000 else 400, amplitude, amplitude)
 
 
-def run_vector(left_hz, right_hz, voice_hz, amplitude, voice_amplitude):
+    def test_short_packet_skew(self):
+        run_vector(400,700,1200,6000,6000,paired=True)
+
+
+def run_vector(left_hz, right_hz, voice_hz, amplitude, voice_amplitude, paired=False):
     with TemporaryDirectory() as directory:
         left = tone(RATE, FRAMES, left_hz, amplitude)
         right = tone(RATE, FRAMES, right_hz, amplitude)
@@ -46,7 +50,7 @@ def run_vector(left_hz, right_hz, voice_hz, amplitude, voice_amplitude):
                            (name, ','.join(map(str, data))) for name, data in vectors.items())
         Path(directory, 'terra_duck_vectors.h').write_text(header, encoding='ascii')
         actual = arm.AudioPreemption().run_arm('ce_terra_duck_wire.c', '-I' + directory,
-                                                 '-DOASIS_HOST_CAPTURE')
+                                                 '-DOASIS_HOST_CAPTURE', *(['-DOASIS_JOIN_20'] if paired else []))
         if actual != duck:
             raise AssertionError('CE mixed bytes do not match the reference')
         return actual
