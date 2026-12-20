@@ -1,4 +1,5 @@
 """Local emulator only. Require pinned A008 media before any OEM phase."""
+from hashlib import sha256
 import json
 import sys
 
@@ -28,6 +29,45 @@ def selection(service):
     return DEST, NEW, MANIFEST, PINS, RUN, JOURNALS
 
 
+def offline_trust(entries):
+    """Recognize only the reviewed A008 binary. Never qualify a physical target."""
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
+    from gd13my_release_preflight import embedded_bench_clock
+    members = {}
+    for path, data in entries:
+        key = path.casefold()
+        if (key in members or 'i30-aare-' in key or key.endswith(('.pem', '.key', '.der', '.p12', '.pfx')) or
+                b'PRIVATE KEY-----' in data or b'BEGIN CERTIFICATE' in data):
+            raise ValueError('Duplicate path or external credential in candidate')
+        members[key] = data
+    if any(embedded_bench_clock(members)):
+        raise ValueError('Embedded bench clock')
+    driver = members[DRIVER]
+    if sha256(driver).hexdigest() != SERVICE[DRIVER]:
+        raise ValueError('Unreviewed USB driver')
+    # Read the public certificate from the reviewed PE itself, without any
+    # dependency on the local build profile or on the phone fixture.
+    der = driver[0x331ee:0x331ee+909]
+    fingerprint = sha256(der).hexdigest()
+    if fingerprint != '49e52efc13ad2ed09f204c3b10698bd84bb7105f510558aa14b8119a5c4ad17f' or driver.count(der) != 1:
+        raise ValueError('Embedded public CA mismatch')
+    root = x509.load_der_x509_certificate(der)
+    key = root.public_key()
+    if (not root.extensions.get_extension_for_class(x509.BasicConstraints).value.ca or
+            not isinstance(key, RSAPublicKey) or key.key_size != 2048):
+        raise ValueError('Unexpected offline root')
+    spki = key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    client = 'e323cc6dd52d1f2a280360a0e92efa04ab3664dd68fab3dd187f03d663feed6d'
+    if driver.count(bytes.fromhex(client)) != 1:
+        raise ValueError('Head unit binding mismatch')
+    return dict(ca_der_sha256=fingerprint, ca_spki_sha256=sha256(spki).hexdigest(),
+                ca_expires=root.not_valid_after_utc.isoformat(), client_der_sha256=client,
+                service='CarService', target_identity='unverified', target_utc='unverified',
+                physical_installation='HOLD')
+
+
 def verify(service=False):
     dest, new, manifest, pins, _, _ = selection(service)
     if not __debug__ or not manifest or len(pins) != 2:
@@ -37,15 +77,18 @@ def verify(service=False):
     previous = load(UTC_ROOT / 'USB/GD13MY')
     current = load(dest / 'USB/GD13MY')
     stock = load(lab.OEM / 'GD13MY')
-    from hashlib import sha256
-    for pair, pins in ((previous, UTC_PINS), (current, pins), (stock, OFFICIAL)):
-        assert tuple(sha256(d).hexdigest() for d in pair) == pins
+    for pair, expected in ((previous, UTC_PINS), (current, pins), (stock, OFFICIAL)):
+        assert tuple(sha256(d).hexdigest() for d in pair) == expected
     members = hashes(current)
     assert len(members) == 122 and TARGET not in members and members == hashes(previous) | new
     assert json.loads((dest / 'installed.json').read_bytes()) == members | {TARGET: hashes(stock)[TARGET]}
     assert not any('i30-aare-' in name or name.endswith(('.pem', '.der', '.key')) for name in members)
-    return dict(files=len(actual), changed=diff, driver=new[DRIVER], manifest=manifest,
-                app_only=True, format=False, partitioning=False, dsp='blocked-no-physical-fence')
+    result = dict(files=len(actual), changed=diff, driver=new[DRIVER], manifest=manifest,
+                  app_only=True, format=False, partitioning=False, dsp='blocked-no-physical-fence')
+    if service:
+        from oasis40_package import app_files
+        result['offline_trust'] = offline_trust(app_files(*current))
+    return result
 
 
 def main():
