@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Stock TV exercised through original demux, VID, interpreted C64x+ and modeled VID2 with tuner loss, rear and re-entry. No device release.
+
 [OASIS A007](research/gd13my-hardware-acceleration/oasis35/README.md) PC-ONLY-HOLD. UTC guard in astra35/A007-UTC-PC-ONLY-HOLD, no production identity. Virtual AA ran on an A006 RAM overlay only. Keep A006 as OEM baseline. Device VID pool remains isolated pending real writer, scan, allocator and exclusion providers. Require authorized enrollment, actual RTC, physical audio and recovery evidence before vehicle use.
 
 [OASIS A006](research/gd13my-hardware-acceleration/oasis34/README.md) PC-ONLY-HOLD. Use only astra34/A006-REAR-PC-ONLY-HOLD with --rear journals. OEM install, cold boot, normal restore, Samsung manual USB and automatic Bluetooth preference returned from rear and exchanged GOODBYE. Retain the first virtual duplicate-input failure. Keep device DSP blocked. Verify credentials and UTC, rear priority, warning audibility, stock resource layout, physical replacement media and a service recovery path before any vehicle trial. No vehicle writes.

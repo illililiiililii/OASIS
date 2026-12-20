@@ -310,6 +310,12 @@ def execute(args, guest=None):
                 if audit:
                     audit.start(tag)
                 video = tag in (0xb00, 0xb01, 0x802, 0x803, 0x804)
+                # .061 stock TV uses a second stream before VID decode.
+                # Only the isolated tuner bench can opt in. Execute the
+                # original C64x+ consumer with the same bounded RAM map.
+                if getattr(args, 'stock_tdmb', False) and tag in (
+                        0xb02, 0xb03, 0xc02, 0xc03):
+                    video = True
                 if tag != 0xa00 and not (video and args.video_guest):
                     raise ValueError(('unsupported guest command', hex(tag)))
                 if video and pool is None:

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+OASIS 39 live .061 TV: see research/gd13my-hardware-acceleration/oasis39-stock.md. stock8 guest ended cleanly. 427 real guest requests, 71 matching flips, rear takes VID2 before the input free call. 3 status-4 replies filled the entire target. Never use coverage as completion. Post-rear menu, FM then tuner loss/reacquire with fresh TV video. Physical writer and scanout retirement still open. No A008 or device use.
+
 OASIS 39 pinned command: src/ce/ce_vid_pinned.h assembles the 64-byte stock codec-6 command from the original fully locked spans, avoiding a second page lookup. tests/oasis39_vid_work_arm.py matches every byte at slots 1/16 to +999c, +b1c0, +9af8 under zeroed slot/CSC conditions. DMB block before publication yields no command. The metadata parser matches all 300 archived .061 C64x+ PC DMB replies (352x240 only) and rejects AA geometry for them. No public PA submission API or hardware transport. A trusted exclusive owner, fresh work binding and independent writer retirement are still required. Keep A007 unchanged.
 
 OASIS 39 CE: new ce_vid_work.h worker (unlinked). tests/oasis39_vid_work_arm.py compiles ARM and follows pinned .061 videodev +b1c0 to +b264, using modeled VM/slot and original +9af8. Independent caller pins do not repair an internal LockPages failure. Either PA was zero at pre-bridge in the corresponding negative test. No DSP result injected. Keep shipping software. Preserve detached display, retire only on matching real producer evidence.
