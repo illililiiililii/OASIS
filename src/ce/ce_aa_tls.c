@@ -138,10 +138,16 @@ typedef struct ProtectedMessage {
 } ProtectedMessage;
 
 typedef struct HandshakeTrace {
+#ifdef OASIS_ENROLLED
+    /* Retain record boundaries for alert handling, never trace identities. */
+    uint8_t record[5];
+    unsigned record_used, record_left;
+#else
     br_sha256_context leaf_hash;
     uint8_t record[5], message[4], certificate[6];
     unsigned record_used, message_used, certificate_used;
     unsigned record_left, message_left, leaf_left;
+#endif
     int encrypted;
 } HandshakeTrace;
 
@@ -600,6 +606,9 @@ static void aa_diag_rx_fragment(Session *s, unsigned channel, unsigned flags, un
 }
 #endif
 
+#ifdef OASIS_ENROLLED
+#define debug_fingerprint(label, digest) ((void)0)
+#else
 static void debug_fingerprint(const CE_WCHAR *label, const uint8_t *digest)
 {
     static const char hex[] = "0123456789abcdef";
@@ -616,6 +625,8 @@ static void debug_fingerprint(const CE_WCHAR *label, const uint8_t *digest)
     line[length] = 0;
     OutputDebugStringW(line);
 }
+
+#endif
 
 static void debug_file_error(int result)
 {
@@ -934,6 +945,7 @@ static unsigned big_endian(const uint8_t *bytes, unsigned size)
     return value;
 }
 
+#ifndef OASIS_ENROLLED
 static void trace_certificate(HandshakeTrace *trace, const CE_WCHAR *label, const uint8_t *bytes, unsigned size)
 {
     while (size && trace->certificate_used < sizeof(trace->certificate)) {
@@ -991,6 +1003,8 @@ static void trace_handshake(Session *s, HandshakeTrace *trace, const uint8_t *by
     }
 }
 
+#endif
+
 static void trace_records(Session *s, HandshakeTrace *trace, const uint8_t *bytes, unsigned size)
 {
     while (size && !trace->encrypted) {
@@ -1002,8 +1016,10 @@ static void trace_records(Session *s, HandshakeTrace *trace, const uint8_t *byte
             trace->record_left = big_endian(trace->record + 3, 2);
         }
         unsigned take = size < trace->record_left ? size : trace->record_left;
+#ifndef OASIS_ENROLLED
         if (trace->record[0] == 22U)
             trace_handshake(s, trace, bytes, take);
+#endif
         bytes += take;
         size -= take;
         trace->record_left -= take;
@@ -1237,11 +1253,13 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     s->anchor = (br_x509_trust_anchor){{s->dn, s->dn_size}, BR_X509_TA_CA, *key};
     br_ssl_client_init_full(&s->client, &s->validation, &s->anchor, 1);
     if (pin_size) {
+#ifndef OASIS_ENROLLED
         br_sha256_init(&hash);
         br_sha256_update(&hash, ca.data, ca.data_len);
         br_sha256_out(&hash, digest);
         debug_fingerprint(L"i30 CE TLS trust anchor SHA-256: ", digest);
         debug_fingerprint(L"i30 CE TLS expected phone leaf SHA-256: ", s->pinned.expected);
+#endif
 #ifdef I30_DEVICE_BUILD
         /* Client-chain checking has finished. The live trust anchor uses
          * s->cert, not client_decoder. No extra DER buffer or key copy. */

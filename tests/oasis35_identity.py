@@ -29,6 +29,7 @@ def exercise(dll, files, ctx, jump=0, expected=None, clock=None):
     g.music = b'\x20\x4e\xe0\xb1'*960
     g.guide = b'\x70\x17'*320
     g.attach()
+    assert not any("SHA-256:" in line or "TLS handshake message" in line for line in g.debug)
     if expected:
         # The remote TLS endpoint can finish before the CE final UTC check.
         # AAP must remain closed in either case.
@@ -57,7 +58,7 @@ def run(tmp, deps, integrated=False):
     openssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
             '-subj', '/CN=local-ca', '-addext', 'basicConstraints=critical,CA:TRUE',
             '-out', 'ca.pem', '-keyout', 'ca.key')
-    for name in ('client', 'peer'):
+    for name in ('client', 'peer', 'replacement'):
         openssl('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN='+name,
                 '-out', name+'.csr', '-keyout', name+'.key')
         openssl('x509', '-req', '-in', name+'.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key',
@@ -81,7 +82,14 @@ def run(tmp, deps, integrated=False):
     files = {'i30-aare-ca.pem':pem('ca'), 'i30-aare-client.pem':pem('client'),
              'i30-aare-client-key.pem':(tmp/'client.key').read_bytes(),
              'i30-aare-peer-sha256.txt':digest('peer').encode()}
+    for tag in ("received phone leaf SHA-256", "expected phone leaf SHA-256", "loaded leaf SHA-256"):
+        assert tag.encode("utf-16le") not in dll.read_bytes()
     exercise(dll, files, ctx)
+    # Realistic rotation with an unchanged CA and enrollment file. A second
+    # valid cert must still fail until it has been independently enrolled.
+    ctx.load_cert_chain(tmp/'replacement.pem', tmp/'replacement.key')
+    exercise(dll, files, ctx, expected="phone certificate fingerprint does not match")
+    ctx.load_cert_chain(tmp/'peer.pem', tmp/'peer.key')
     # Only the phone leaf expires between BearSSL and AUTH_COMPLETE. Both
     # samples stay inside normal RTC drift and client/CA validity.
     end = openssl('x509', '-in', 'peer.pem', '-enddate', '-noout').decode('ascii').strip()
