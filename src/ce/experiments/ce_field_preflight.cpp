@@ -11,8 +11,7 @@
 /* Includes the measured installation peak and a separate operating reserve.
    The published install procedure still requires matching hardware and recovery proof. */
 static const DWORD mib = 1024U * 1024U;
-/* A002 and A003 both require 88,000,512 B rounded to 512 B including
-   the marker. Keep at least 32 MiB plus the measured peak growth. */
+/* Keep the existing 84 MiB floor and check the selected archive separately. */
 static const DWORD app_reserve = 84U * mib;
 static const DWORD settings_reserve = 8U * mib;
 
@@ -344,6 +343,8 @@ static void show_result(HINSTANCE instance, const wchar_t *result)
     MessageBoxW(0, result, title, MB_OK | MB_ICONINFORMATION);
 }
 
+#include "ce_preflight_clock.h"
+
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 {
     Volume volumes[] = {
@@ -407,10 +408,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     }
     GetSystemInfo(&cpu);
     const bool os = GetVersionExW(&version) && version.dwMajorVersion == 6 && version.dwMinorVersion == 0;
+    const DWORD clock_start = GetTickCount();
     GetSystemTime(&utc);
-    const bool clock = utc.wYear >= 2026 && utc.wYear <= 2044 && utc.wMonth >= 1 &&
-                       utc.wMonth <= 12 && utc.wDay >= 1 && utc.wDay <= 31;
-    log_status(L"UTC", clock ? L"year in baseline range; exact UTC/cert dates require verification" : L"INVALID/UNKNOWN");
     wchar_t system[240];
     wsprintfW(system, L"GD13MY CE %lu.%lu cpu_arch=%u revision=%u cores=%lu NEON=%u RAM_total=%lu RAM_available=%lu UTC=%04u-%02u-%02u\r\n",
               version.dwMajorVersion, version.dwMinorVersion, (DWORD)cpu.wProcessorArchitecture,
@@ -427,6 +426,17 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
     log_status(L"physical recovery and TLS enrolment", L"UNKNOWN");
     const bool contents = volumes_ok && model && cores_ok && clean && software_default && stock_snapshot(volumes);
     log_status(L"119 stock SHA-256 and repeated inventory", contents ? L"MATCH" : L"BLOCKED/UNKNOWN");
+    SYSTEMTIME end = {0};
+    GetSystemTime(&end);
+    const DWORD clock_end = GetTickCount();
+    const bool clock = preflight_elapsed(utc, end, clock_start, clock_end);
+    wsprintfW(system, L"GD13MY UTC %04u-%02u-%02uT%02u:%02u:%02uZ to %04u-%02u-%02uT%02u:%02u:%02uZ ticks_ms=%lu\r\n",
+              (DWORD)utc.wYear, (DWORD)utc.wMonth, (DWORD)utc.wDay,
+              (DWORD)utc.wHour, (DWORD)utc.wMinute, (DWORD)utc.wSecond,
+              (DWORD)end.wYear, (DWORD)end.wMonth, (DWORD)end.wDay,
+              (DWORD)end.wHour, (DWORD)end.wMinute, (DWORD)end.wSecond, clock_end-clock_start);
+    OutputDebugStringW(system);
+    log_status(L"CE clock progression", clock ? L"CONSISTENT. Absolute UTC and RTC retention UNKNOWN" : L"INVALID/UNKNOWN");
     const bool local = contents && os && clock;
     log_status(L"local preflight", local ? L"PASS. Physical installation HOLD" : L"FAIL/UNKNOWN. Physical installation HOLD");
 

@@ -15,6 +15,32 @@ from measure_ce_pipeline import Bench, ce, test_identity
 class StockAudio(Bench):
     outbound_channels = (0, 1, 3, 4, 5)
 
+    # Device workers may open the manual shutdown event. In this fixture
+    # only the peer initiates GOODBYE. Never signal a request on its behalf.
+    local_exit_open = False
+    exit_handle = 0x7aac
+
+    def CreateEventW(self, attrs, manual, initial, name, *args):
+        if name and self.text(name).endswith('.USB.LocalExit'):
+            assert not attrs and manual and not initial and not self.local_exit_open
+            self.local_exit_open = True
+            self.event_error = 0
+            return self.exit_handle
+        return super().CreateEventW(attrs, manual, initial, name, *args)
+
+    def WaitForSingleObject(self, handle, timeout, *args):
+        if handle == self.exit_handle:
+            assert self.local_exit_open and timeout == 0
+            return 258
+        return super().WaitForSingleObject(handle, timeout, *args)
+
+    def CloseHandle(self, handle, *args):
+        if handle == self.exit_handle:
+            assert self.local_exit_open
+            self.local_exit_open = False
+            return 1
+        return super().CloseHandle(handle, *args)
+
     def begin(self, index):
         self.order = [5, 4] if index % 2 else [4, 5]
         self.bt_mic_format = True
@@ -74,6 +100,7 @@ def verify(build, files, peer, frames, runs):
         guest.begin(index)
         guest.attach()
         assert guest.authenticated and guest.closed_gracefully and guest.input_bound
+        assert not guest.local_exit_open
         assert guest.audio_focus_denied and guest.denials == 4 and guest.configured == guest.order
         assert guest.playback_queries == 0 and guest.capture_queries == 1
         assert guest.projected == guest.video_acks == len(frames)

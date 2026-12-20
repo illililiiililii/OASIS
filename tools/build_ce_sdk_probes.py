@@ -28,7 +28,7 @@ FIELD_PREFLIGHT_IMPORTS = FIELD_PREFLIGHT[1]['coredll.dll'] | {
     'CloseHandle', 'CreateFileW', 'CreateWindowExW', 'DefWindowProcW', 'DeleteCriticalSection',
     'DestroyWindow', 'DispatchMessageW', 'FindClose',
     'FindClosePartition', 'FindCloseStore', 'FindNextPartition', 'FindNextStore',
-    'GetLastError', 'GetMessageW', 'GetModuleHandleW', 'GetProcAddressW', 'GetSystemInfo', 'GetSystemTime',
+    'GetLastError', 'GetMessageW', 'GetModuleHandleW', 'GetProcAddressW', 'GetSystemInfo', 'GetSystemTime', 'GetTickCount',
     'InterlockedExchange', 'IsProcessorFeaturePresent', 'OpenStore', 'RegCloseKey',
     'PostQuitMessage', 'RegisterClassW', 'RegOpenKeyExW', 'RegQueryValueExW',
     'SetFilePointer', 'ShowWindow', 'TerminateProcess', 'TranslateMessage',
@@ -137,8 +137,11 @@ def build(args):
 
     if args.field_preflight:
         from build_stock30 import members, header
-        from oasis30_cycle import A003_ROOT, A003_PINS
-        (output / 'stock30.h').write_text(header(*members(A003_ROOT, A003_PINS)), encoding='ascii')
+        if args.a008:
+            from oasis40_cycle import DEST as root, PINS as pins
+        else:
+            from oasis30_cycle import A003_ROOT as root, A003_PINS as pins
+        (output / 'stock30.h').write_text(header(*members(root, pins)), encoding='ascii')
     results = {}
     for probe, (filename, _) in targets.items():
         source = ROOT / 'src/ce/experiments' / filename
@@ -171,6 +174,7 @@ def main():
     compile_mode.add_argument('--sdk', type=Path, required=True)
     compile_mode.add_argument('--ce-tools', type=Path, required=True, help='Legacy Visual Studio VC/ce directory')
     compile_mode.add_argument('--output', type=Path, required=True)
+    compile_mode.add_argument('--a008', action='store_true', help='Use pinned A008 sizes in the field preflight')
     target = compile_mode.add_mutually_exclusive_group()
     target.add_argument('--ddraw-output', action='store_true', help='Build only the experimental provider DLL')
     target.add_argument('--dsp-only', action='store_true', help='Build only the read-only DSP admission probe')
@@ -179,6 +183,8 @@ def main():
     inspect_mode.add_argument('probe', choices=(*PROBES, 'ddraw-output', 'field-preflight'))
     inspect_mode.add_argument('exe', type=Path)
     args = parser.parse_args()
+    if args.mode == 'build' and args.a008 and not args.field_preflight:
+        parser.error('--a008 only applies to --field-preflight')
     try:
         result = build(args) if args.mode == 'build' else audit(args.exe, args.probe, args.rom_evidence)
     except (OSError, ValueError, KeyError, pefile.PEFormatError, subprocess.CalledProcessError) as error:
