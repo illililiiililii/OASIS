@@ -1544,6 +1544,26 @@ static int bridge_prompt_gap(Projection *v, uint64_t now)
 }
 #endif
 
+#ifdef OASIS_MUSIC_HEAD
+/* PC comparison only. Consume the first music block through a normal ticket,
+ * retaining the entire first prompt. Never wait for the next music block. */
+static int submit_music_head(Projection *v, I30TrialChannels *c)
+{
+    I30GuidanceTrial *a = &c->audio;
+    I30PcmQueue *q = &a->queue;
+    if (c->ack_failed || a->output_in_progress || a->output_blocked || q->active ||
+        q->generation == UINT64_MAX || q->used[0] != I30_MIX_BLOCK_BYTES ||
+        q->used[1] != I30_MIX_BLOCK_BYTES) return -1;
+    const uint64_t ticket = ++q->generation;
+    q->selected = q->active = 1U;
+    a->output_in_progress = 1;
+    unsigned result = write_shared_audio(v, q->pcm[I30_MIX_MEDIA], I30_MIX_BLOCK_BYTES);
+    a->output_in_progress = 0;
+    if (i30_pcm_finish(q, ticket, result == 0U)) return -1;
+    return result == 0U ? 1 : result == 1U ? 0 : -1;
+}
+#endif
+
 static int pump_shared_audio(Projection *video)
 {
     I30TrialChannels *channels = video->shared_audio;
@@ -1647,7 +1667,15 @@ next_block:
                      guide < I30_MIX_BLOCK_BYTES && !channels->pending[I30_MIX_GUIDANCE];
     if (!full && !tail)
         return 1;
-    int rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :
+    int rendered;
+#ifdef OASIS_MUSIC_HEAD
+    if (first_pair && channels->pending[0] && channels->pending[1] &&
+        channels->length[0] - channels->offset[0] >= I30_MIX_BLOCK_BYTES &&
+        channels->length[1] - channels->offset[1] >= 640U)
+        rendered = submit_music_head(video, channels);
+    else
+#endif
+        rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :
                           i30_trial_channels_render(channels, write_shared_audio, video);
     if (rendered < 0)
         return lose_audio_focus(video);

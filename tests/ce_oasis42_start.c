@@ -16,7 +16,11 @@ static int ack(void *ctx, unsigned ch, unsigned flags, const uint8_t *data, unsi
 
 int exercise(void)
 {
+#ifdef OASIS_MUSIC_HEAD
+    static const unsigned samples[] = {20000, 21000, 21000};
+#else
     static const unsigned samples[] = {21000, 21000, 21000};
+#endif
     expected_pcm = samples;
     expected_pcm_count = 3;
     I30SecureChannel wire = {.send=ack};
@@ -34,12 +38,22 @@ int exercise(void)
     if (!pump_shared_audio(&v) || writes || v.mixed_started || acks || playback_attempts!=1) return 4;
     if (!pump_shared_audio(&v) || playback_attempts!=1) return 5;
     ++now;
+#ifdef OASIS_MUSIC_HEAD
+    if (!pump_shared_audio(&v) || writes!=2 || acks!=1 || bad_pcm || !v.mixed_started) return 6;
+    if (!receive_shared_audio(&v,0,10,m,3840)) return 7;
+#else
     if (!pump_shared_audio(&v) || writes!=2 || acks!=2 || bad_pcm || !v.mixed_started) return 6;
     if (!receive_shared_audio(&v,0,10,m,3840) || !receive_shared_audio(&v,1,11,g,640)) return 7;
+#endif
     now+=19;
     if (!pump_shared_audio(&v) || writes!=2) return 8;
     ++now;
-    if (!pump_shared_audio(&v) || writes!=3 || acks!=4 || bad_pcm) return 9;
+    if (!pump_shared_audio(&v) || writes!=3 || bad_pcm) return 9;
+#ifdef OASIS_MUSIC_HEAD
+    if (acks!=3) return 13;
+#else
+    if (acks!=4) return 13;
+#endif
     stop_shared_audio(&v,2);
     if (v.mixed_started || v.gap_end || !pump_shared_audio(&v) || writes!=3) return 10;
     v.window=(CE_HANDLE)2;

@@ -169,6 +169,9 @@ class AudioPreemption(unittest.TestCase):
                             '-Dh264bsdDecodePicOrderCnt=previous_poc', '-c', src/name, '-o', old], check=True)
             self.run_arm('ce_oasis42_poc.c', '-I', str(current), str(old), str(current/name))
 
+    def test_oasis42_head(self):
+        self.run_arm('ce_oasis42_start.c', '-DOASIS_MUSIC_HEAD=1')
+
     def test_oasis42_start(self):
         self.run_arm('ce_oasis42_start.c')
         self.run_arm('ce_oasis38_soak.c', '-DOASIS_A009=1', '-DOASIS_PROMPT_GAP=1', '-DOASIS_PLAYBACK_FOUR=1',
