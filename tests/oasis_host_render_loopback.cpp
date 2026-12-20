@@ -76,7 +76,11 @@ int run()
     std::fflush(stdout);
     const auto start = GetTickCount64();
     const double radians = 6.283185307179586 / format->nSamplesPerSec;
+#ifdef OASIS_CHAIN39_CAPTURE
+    const double frequency[] = {400.0, 1200.0, 800.0};
+#else
     const double frequency[] = {650.0, 1300.0, 1900.0};
+#endif
     double peak[3] = {};
     double x[3] = {}, y[3] = {};
     UINT32 frames = 0;
@@ -128,8 +132,13 @@ int run()
         FAILED(volume->GetMasterVolumeLevelScalar(&level_after)))
         return 14;
     std::printf("{\"capture_frames\":%llu,\"sample_rate\":%lu,\"windows_20ms\":%u,"
+#ifdef OASIS_CHAIN39_CAPTURE
+                "\"matching_windows\":%u,\"peak_400\":%.8f,\"peak_1200\":%.8f,"
+                "\"peak_800\":%.8f,\"endpoint_settings_equal\":%s}\n",
+#else
                 "\"matching_windows\":%u,\"peak_650\":%.8f,\"peak_1300\":%.8f,"
                 "\"peak_control_1900\":%.8f,\"endpoint_settings_equal\":%s}\n",
+#endif
                 (unsigned long long)total, (unsigned long)format->nSamplesPerSec, windows, both,
                 peak[0], peak[1], peak[2], muted == muted_after && level == level_after ? "true" : "false");
     return 0;

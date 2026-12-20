@@ -74,10 +74,14 @@ def play_tones(playback):
 
 def play_ce_block(playback, block):
     # Render only the accepted synthetic CE output, no Python remix.
+    return play_blocks(playback, [block] * 12)
+
+
+def play_blocks(playback, blocks):
     output = WavePlayback(playback)
     output.start()
     try:
-        for _ in range(12):
+        for block in blocks:
             deadline = time.monotonic() + .25
             while not output.ready():
                 if time.monotonic() >= deadline:
@@ -89,7 +93,7 @@ def play_ce_block(playback, block):
             if time.monotonic() >= deadline:
                 raise RuntimeError('Host buffer still queued')
             time.sleep(.002)
-        return 12
+        return len(blocks)
     finally:
         output.close()
 

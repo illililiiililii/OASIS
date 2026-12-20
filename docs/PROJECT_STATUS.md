@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-[OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Stock TV exercised through original demux, VID, interpreted C64x+ and modeled VID2 with tuner loss, rear and re-entry. No device release.
+[OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Stock TV exercised through original demux, VID, interpreted C64x+ and modeled VID2 with tuner loss, rear and re-entry. No device release. CE6 three-buffer output now exercised on A007 in volatile RAM with a Samsung phone. Two rear cycles and authenticated exit. PC tap replay fixed on virtual peer only. Guide and resumed audio reached synthetic host capture with staggered start, not with simultaneous startup. Speaker muted.
 
 [OASIS A007](research/gd13my-hardware-acceleration/oasis35/README.md) PC-ONLY-HOLD. UTC guard in astra35/A007-UTC-PC-ONLY-HOLD, no production identity. Virtual AA ran on an A006 RAM overlay only. Keep A006 as OEM baseline. Device VID pool remains isolated pending real writer, scan, allocator and exclusion providers. Require authorized enrollment, actual RTC, physical audio and recovery evidence before vehicle use.
 

@@ -1,6 +1,6 @@
 # 다음 작업
 
-[OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Keep TV surfaces driver-owned. Verify actual producer retirement and allocator return independently before any device activation.
+[OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Keep TV surfaces driver-owned. Verify actual producer retirement and allocator return independently before any device activation. Distinguish early SAF acceptance from the first actual McBSP DMA source read using the same 20 ms sequence at offsets 0 and 8. Keep the timing controls out of firmware. Recheck PC tap generation with Samsung.
 
 [OASIS A007](research/gd13my-hardware-acceleration/oasis35/README.md) PC-ONLY-HOLD. UTC guard in astra35/A007-UTC-PC-ONLY-HOLD, no production identity. Virtual AA ran on an A006 RAM overlay only. Keep A006 as OEM baseline. Device VID pool remains isolated pending real writer, scan, allocator and exclusion providers. Require authorized enrollment, actual RTC, physical audio and recovery evidence before vehicle use.
 
