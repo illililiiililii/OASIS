@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) A008 가상 OEM 설치·복원 기록과 적용된 파일을 대조한 뒤 가상 폰과 Samsung을 구분한다. 실제 순정 서비스 진입, UTC, 복구와 DSP 소유권은 독립적인 실기 증거가 필요하다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Keep TV surfaces driver-owned. Verify actual producer retirement and allocator return independently before any device activation. Distinguish early SAF acceptance from the first actual McBSP DMA source read using the same 20 ms sequence at offsets 0 and 8. Keep the timing controls out of firmware. Recheck PC tap generation with Samsung.
 
 [OASIS A007](research/gd13my-hardware-acceleration/oasis35/README.md) PC-ONLY-HOLD. UTC guard in astra35/A007-UTC-PC-ONLY-HOLD, no production identity. Virtual AA ran on an A006 RAM overlay only. Keep A006 as OEM baseline. Device VID pool remains isolated pending real writer, scan, allocator and exclusion providers. Require authorized enrollment, actual RTC, physical audio and recovery evidence before vehicle use.

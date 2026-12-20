@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) 2026-12-20 · A008 PC-ONLY-HOLD. A007 보존. Workspace/astra40에서 가상 OEM 주기 진행 중. 같은 폴더에 재실행하지 않는다. 순정 믹서 첫 구간 손실은 일부 개선했고 무음 선행 시험은 제외했다. DSP 관찰 헤더와 CE 사전 검사기는 설치본에서 제외한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 OASIS 39 guide timing control. In tools/oasis39_late_guide.py use the pinned DD DLL, a fresh virtual-chain39-* folder and --offset8. guide2.log SHA256 f5129f6a478f317af46af17db138dd52800a738a124fbd53cb6b7e16e34ddee0. 23/23 frames credited, 12 guide ACKs, rear and post-rear touch/color, 800 Hz after restart, authenticated exit and stock map. Mixed 10 ms windows (overlap) 56 Wave / 8 McBSP / 10 host. At offset 12, guide1 reached 10/12 then missed the rear session gate, despite 20 mixed host windows. Initial concurrent start check3/4 still fails downstream. Do not delay actual guidance as a workaround. tests/oasis39_host_capture.py <zig> Workspace/astra35/virtual-chain39-guide2/utc.wav pinned 47f12633cd9aeff8f21d8cc7071bac5f6cbb6378cf4d62fcad025235e1ffe7d0. Realtek muted, playback skipped, no physical sound claim.
 
 OASIS 39 stock8 correlation tightened. All 427 submissions inside live compressed descriptors. 12 alloc/free request pairs. New lock invalidates old result, including the 42 no-decode locks. All 71 BA0 matches remain. Distinct last store 83f02b50 on 101 complete status-zero replies. Four altered memory-only traces rejected. See oasis39-stock.md for exact flip caller split and 5ba18 static exception.

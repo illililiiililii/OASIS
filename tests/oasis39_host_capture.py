@@ -15,14 +15,19 @@ from oasis_host_render_loopback import capture, play_blocks, wave_devices
 SHA = '47f12633cd9aeff8f21d8cc7071bac5f6cbb6378cf4d62fcad025235e1ffe7d0'
 
 
+WINDOWS = {SHA: (341, 727),
+           'd15dc1f6841795230590a64a2ca56d256fe25f5806892090ae40225149e31284': (142, 797)}
+
+
 def clips(path):
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != SHA:
-        raise ValueError('only the reviewed virtual-chain39-guide2 fixture is allowed')
+    offsets = WINDOWS.get(hashlib.sha256(data).hexdigest())
+    if offsets is None:
+        raise ValueError('only reviewed virtual guide2 and gap40 captures are allowed')
     with wave.open(io.BytesIO(data)) as f:
         if f.getparams()[:3] != (2, 2, 48000):
             raise ValueError('unexpected format')
-        for start in (341, 727):
+        for start in offsets:
             f.setpos(start * 960)
             blocks = [f.readframes(960) for _ in range(20)]
             if any(len(b) != 3840 for b in blocks):
