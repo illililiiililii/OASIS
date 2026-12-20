@@ -61,3 +61,23 @@ $deps="$env:LOCALAPPDATA/i30-gd13my/aare-build"
 ```
 
 패키지 생성기는 tools/oasis40_package.py, 새 가상 설치·복원은 tools/oasis40_cycle.py --cycle, 기존 기록 감사는 --audit이다. 호스트 캡처는 검토된 합성 WAV만 허용한다. 시험용 PC 프로그램을 설치 트리에 넣지 않는다.
+
+## OEM 설치 기록을 재생한 가상 폰
+
+설치 준비·적용·무매체 부팅 저널을 tools/oasis40_cycle.py의 JOURNALS 순서대로 검증한다. 설치한 세 DLL의 바이트를 다시 확인한다. 실행 파일을 교체하지 않는다. 시험 인증 자료와 경로 설정은 휘발성 RAM에만 넣는다. 순정 GL과 NAVI 시작 보조, 터치 보정, 가상 카메라·라디오·Bluetooth를 쓰는 PC 환경이다. 실제 차의 기동 시간 또는 카메라 전환 시간을 추정하지 않는다.
+
+| astra40 로그 | 조건 | 관찰 | SHA-256 |
+|---|---|---|---|
+| usb1.log | 수동, USB, D, PC 시각 | 영상 23/23 ACK, 안내 12, 터치·후방, 재생 재개, 연결 유지 중 GOODBYE와 지도 복귀 | 908798621a68bb98694cbdd103f0bb63f74a40d0f63488e0213675e113dda86d |
+| bt1.log | 자동, 순정 BT, PC 시각, 메뉴 조작 없음 | 영상 19/19 ACK, 채널 6 미공고, USB 음악 0, 터치·후방과 분리 후 지도 복귀 | d9d8f4022a531505764cde466afd059d9e16e0253a3dabc905f4f11e5ac43e82 |
+| clock1.log | CE 기본 시각, PC 시각 미공급 | UTC 일수 584754, 잘못된 UTC 거부, 서비스 탐색·영상·음악 0 | f89d3ca248a32eb0c89f05c54766c82aebdc530b32ad7f649c9b7962fe22d2e4 |
+
+usb1은 800×480 UYVY 합성 평면 1개를 확인했다. 동시 혼합 창 53/32/38, 호스트 400/450/1200/800 Hz 검출 5/13/4/12. 초기 유음 12개 구간에서 믹서 채움 85건을 관찰했고 매핑 오류는 없었다. 첫 네 구간의 최대 양의 샘플은 1, 다음 여덟 구간은 2760이었다. 따라서 전체 클립에서 혼합이 검출되어도 첫 안내 검사는 **미통과**다. 영상 ACK는 표시 FPS가 아니다.
+
+기존 결과는 유지하고 재현이 꼭 필요할 때 새 이름을 쓴다.
+
+```powershell
+& $py -B tools/oasis32_guest.py virtual-usb-new --a008 --dd-chain --active-rear --goodbye
+& $py -B tools/oasis32_guest.py virtual-bt-new --a008 --auto-bt --strict
+& $py -B tools/oasis32_guest.py virtual-clock-new --a008 --ce-clock
+```

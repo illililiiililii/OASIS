@@ -1,4 +1,4 @@
-"""OASIS lab only. Boot the installed A004-A007 sectors, no persisted overlay or phone identity."""
+"""OASIS lab only. Boot the installed A004-A008 sectors, no persisted overlay or phone identity."""
 import argparse
 from hashlib import sha256
 from io import RawIOBase
@@ -75,7 +75,11 @@ class Partition(RawIOBase):
         return used
 
 
-def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False):
+def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False,a008=False,dd_chain=False):
+    if a008 and (not __debug__ or av or a005 or a006 or rear or utc or journals != installed(a008=True)):
+        raise ValueError('A008 requires its reviewed OEM journals alone')
+    if dd_chain and not a008:
+        raise ValueError('chain requires A008')
     image.seek(0)
     parts = lab.disk_partition_ranges(image.read(512))
     sectors = {}
@@ -88,7 +92,12 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
     with mount(0,identity) as fs:
         assert not fs.exists('/i30-aa-safe.opt')
         driver=UTC_DRIVER if utc else REAR[DRIVER] if rear else SIX[DRIVER] if a006 else A005_DRIVER if a005 else NEW[DRIVER] if av else AFTER
-        if av or a005 or a006 or rear or utc:
+        if a008:
+            from oasis40_package import NEW as integrated, DLL
+            driver = integrated[DRIVER]
+            for key in (NAV, DLL):
+                assert sha256(fs.readbytes(folder+key.split('/')[-1])).hexdigest() == integrated[key]
+        elif av or a005 or a006 or rear or utc:
             assert sha256(fs.readbytes(folder+'i30nav.dll')).hexdigest()==(REAR if rear or utc else SIX if a006 else NEW)[NAV]
         assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==driver
         if identity:
@@ -104,12 +113,19 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
                 if name in ('i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'):
                     assert fs.readbytes(folder+name)==files[name]
             assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==driver
-    with mount(2,usb_audio) as fs:
+    with mount(2,usb_audio or dd_chain) as fs:
+        if a008:
+            assert not fs.exists('/i30-aa-accel.opt')
+            if dd_chain:
+                fs.writebytes('/i30-aa-accel.opt', b'D')
         marker='/i30-aa-usb-audio.opt'
         if usb_audio and not fs.exists(marker):
             fs.writebytes(marker,b'')
         assert fs.isfile(marker)==usb_audio
         assert not fs.exists('/i30-aa-neon-bgra.opt')
+    if dd_chain:
+        with mount(2) as fs:
+            assert fs.readbytes('/i30-aa-accel.opt') == b'D'
     return sectors
 
 
@@ -144,8 +160,8 @@ UTC_JOURNALS=('07cdb9106062a7be959064936a8590ef0d6b32e642d34334f8b7735e6996f896'
               '16127e6587d6872ae828103d0349a93f68743928197ec87e2ddeef274a9e2b7e')
 
 
-def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False):
-    if sum((wake,av,a005,a006,rear,utc))>1:
+def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a008=False):
+    if sum((wake,av,a005,a006,rear,utc,a008))>1:
         raise ValueError('Conflicting images')
     source=A004_ROOT.parent/'cycle-A004-wake' if wake else RUN
     pins=WAKE_PINS if wake else PINS
@@ -159,6 +175,8 @@ def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False):
         source,pins=lab.WORK/'astra34/cycle-A006-rear',REAR_JOURNALS
     if utc:
         source,pins=lab.WORK/'astra35/cycle-A007',UTC_JOURNALS
+    if a008:
+        from oasis40_cycle import RUN as source, JOURNALS as pins
     if len(pins)!=3:
         raise ValueError('No reviewed installation journals for this profile')
     return [(source/('install-'+stage)/'writes.bin',pin) for stage,pin in

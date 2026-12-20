@@ -1,4 +1,4 @@
-"""OASIS A004 full virtual AA peer on verified OEM-installed RAM sectors. No USB hardware."""
+"""OASIS A004-A008 full virtual AA peer on verified OEM-installed RAM sectors. No USB hardware."""
 from hashlib import sha256
 import json
 import os
@@ -24,6 +24,7 @@ class Streams:
         self.events=[]
         self.data={}
         self.rates={}
+        self.saf=None
 
     def open_stream(self,handle,device,fmt,bits):
         if bits==16 and fmt.channels==2:
@@ -35,6 +36,8 @@ class Streams:
     def unsupported_format(self): pass
     def has_stream(self,handle): return handle in self.rates
     def push(self,handle,data):
+        if self.saf and self.rates[handle]==44100:
+            self.saf.write(data)
         key=('wave',self.rates[handle])
         if len(self.events)<512:
             self.events.append((self.clock(),9,self.rates[handle],len(data)))
@@ -318,10 +321,12 @@ class ReturnRun(v.NativeIntegrationRun):
             self.closing.set()
 
 
-def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False,a006=False,rear=False,utc=False,ce_clock=False):
-    if ce_clock and (not utc or active_rear or goodbye or auto_bt or paced or blocks!=1 or guide_first):
-        raise ValueError('use the dedicated A007 clock trial alone')
-    if sum((av,a005,a006,rear,utc))>1 or ((av or a005 or a006 or rear or utc) and (wake or ram_wake or ram_mix or four or waypoints)):
+def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=False,four=False,paced=False,goodbye=False,auto_bt=False,strict=False,ram_mix=False,ram_wake=False,wake=False,a005=False,a006=False,rear=False,utc=False,ce_clock=False,a008=False,dd_chain=False):
+    if dd_chain and (not a008 or ce_clock):
+        raise ValueError("installed A008 display trial only")
+    if ce_clock and (not (utc or a008) or active_rear or goodbye or auto_bt or paced or blocks!=1 or guide_first):
+        raise ValueError('use the dedicated installed clock trial alone')
+    if sum((av,a005,a006,rear,utc,a008))>1 or ((av or a005 or a006 or rear or utc or a008) and (wake or ram_wake or ram_mix or four or waypoints)):
         raise ValueError('Installed AV runs cannot substitute executables')
     if waypoints and not four:
         raise ValueError("Waypoint trial requires four-slot trial")
@@ -332,14 +337,14 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
         raise ValueError('Incompatible profiles')
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('Assertions and free space required')
-    parent=lab.WORK/"astra35" if utc else lab.WORK/"astra34" if a006 or rear else lab.WORK/'astra33' if a005 else A004_ROOT.parent
+    parent=lab.WORK/"astra40" if a008 else lab.WORK/"astra35" if utc else lab.WORK/"astra34" if a006 or rear else lab.WORK/'astra33' if a005 else A004_ROOT.parent
     folder=parent/out
     if folder.parent!=parent or folder.resolve()!=folder or not out.startswith('virtual-'):
         raise ValueError('New local scratch directory required')
     folder.mkdir()
-    output=folder/('utc' if utc else 'rear' if rear else 'a006' if a006 else 'a005' if a005 else 'a004')
+    output=folder/('a008' if a008 else 'utc' if utc else 'rear' if rear else 'a006' if a006 else 'a005' if a005 else 'a004')
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
-    journals=installed(wake,av,a005,a006,rear,utc)
+    journals=installed(wake,av,a005,a006,rear,utc,a008)
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -353,7 +358,7 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors=seed(image,journals,credentials,not auto_bt,av,a005,a006,rear,utc)
+        card.initial_sectors=seed(image,journals,credentials,not auto_bt,av,a005,a006,rear,utc,a008,dd_chain)
         if auto_bt:
             image.seek(0)
             bounds=lab.disk_partition_ranges(image.read(512))[0]['lba']
@@ -415,6 +420,8 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
             cycles=1,camera=True,restore_map=True,min_free_bytes=9<<30,display_mode=2,
             assist_navi_start=True,assist_touch_calibration=True)
         machine.native_menu_touch=(399,401)
+        if dd_chain:
+            machine.capture_ddraw=True
         machine.auto_projection=auto_bt
         machine.goodbye=goodbye
         if auto_bt:
@@ -433,6 +440,9 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,trace)
+            if a008 and not auto_bt and not ce_clock:
+                from oasis40_saf import FillTrace
+                trace.saf=FillTrace(machine)
             sink=machine.dma.playback_sink
             def observe(dst,data):
                 sink(dst,data)
@@ -469,7 +479,10 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
             with wave.open(str(wav)) as stream:
                 trace.data[('host',stream.getframerate())]=stream.readframes(stream.getnframes())
             tones=v.captured_tones(wav,[400,450,1200,800])
-        print(json.dumps(trace.report()))
+        if trace.saf:
+            print(json.dumps(dict(mixer=trace.saf.report())))
+        levels = trace.report()
+        print(json.dumps(levels))
         print(report['stop'],tones)
         if auto_bt:
             assert peer.tls.ready and not machine.projection_tap_sent and not peer.playback_ack
@@ -480,6 +493,9 @@ def run(out,*,blocks=1,guide_first=False,av=False,waypoints=False,active_rear=Fa
             if goodbye:
                 assert peer.goodbye_seen and peer.controller.connected
             assert peer.post_done and min(tones.values())>0
+            if a008:
+                for key in ('wave44100', '0x48074008-44100', 'host48000'):
+                    assert levels[key]['mixed_windows'] > 0, key
             assert peer.guide_acks==12//blocks and peer.playback_ack and peer.playback_restart_ack
         assert report['stop']!='guest_error' and machine.completed and machine.map_returned
         assert machine.completed[0]['camera_resumed'] and machine.completed[0]['touch_cases_passed']
@@ -489,6 +505,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('out')
     parser.add_argument('--blocks',type=int,default=1,choices=[1,2,4])
-    for option in ('guide-first','ce-clock','utc','rear','a006','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
+    for option in ('a008','dd-chain','guide-first','ce-clock','utc','rear','a006','a005','av','waypoints','active-rear','four','paced','goodbye','auto-bt','strict','ram-mix','ram-wake','wake'):
         parser.add_argument('--'+option,action='store_true')
     run(**vars(parser.parse_args()))

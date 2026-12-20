@@ -11,6 +11,9 @@ PINS = ('4bbe6174d317452db9928a3c387fa3f0fc7dbc91d688d550b6a6b62d97b0825e',
         'd8b88cb9479e00f021109b92113196005222f917c7a6f5b7dc42d2aeb0d4757c')
 MANIFEST = '3306710e7dfd9f02b25f6407c7f48ef0f0e5d4cb3c63f5039e146a5d471ed25a'
 RUN = ROOT / 'cycle-A008'
+JOURNALS = ('3327d6b32bcc351469bffe27cd4f6906463df5fe28547a49f12ae8f15edf09d1',
+            'f0ec5769f726db353fe46d6061e0ffacbac34431e64b84cca39d5e66b6cfa86c',
+            '9a5a9686b16599e5b20d4feb840b324ec240fbf8ac84c302bb21e5bd9efc77ee')
 
 
 def verify():
@@ -42,6 +45,8 @@ def main():
     if sys.argv[1] != '--verify':
         audit.RUN = RUN
         stages = {side: audit.scope(side) for side in ('install', 'restore')}
+        if sys.argv[1] == '--audit':
+            assert tuple(stage['journal'] for stage in stages['install'].values()) == JOURNALS
         for phases in stages.values():
             for stage in phases.values():
                 assert not any(n for index, n in stage['sectors'].items() if index not in (0, 2))
