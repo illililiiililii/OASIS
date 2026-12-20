@@ -75,8 +75,10 @@ class Partition(RawIOBase):
         return used
 
 
-def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False,a008=False,dd_chain=False):
-    if a008 and (not __debug__ or av or a005 or a006 or rear or utc or journals != installed(a008=True)):
+def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False,a008=False,dd_chain=False,*,service=False):
+    if service and not a008:
+        raise ValueError('Offline CA requires A008')
+    if a008 and (not __debug__ or av or a005 or a006 or rear or utc or journals != installed(a008=True,service=service)):
         raise ValueError('A008 requires its reviewed OEM journals alone')
     if dd_chain and not a008:
         raise ValueError('chain requires A008')
@@ -93,7 +95,9 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
         assert not fs.exists('/i30-aa-safe.opt')
         driver=UTC_DRIVER if utc else REAR[DRIVER] if rear else SIX[DRIVER] if a006 else A005_DRIVER if a005 else NEW[DRIVER] if av else AFTER
         if a008:
-            from oasis40_package import NEW as integrated, DLL
+            from oasis40_package import NEW as integrated, DLL, SERVICE
+            if service:
+                integrated = SERVICE
             driver = integrated[DRIVER]
             for key in (NAV, DLL):
                 assert sha256(fs.readbytes(folder+key.split('/')[-1])).hexdigest() == integrated[key]
@@ -103,15 +107,20 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
         if identity:
             from phone20 import bench_files
             files = bench_files() if identity is True else identity
-            assert set(files) >= {'i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'}
-            for name in ('i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'):
+            needed = ('i30-aare-client.pem','i30-aare-client-key.pem')
+            if not service:
+                needed += ('i30-aare-ca.der','i30-aare-peer-sha256.txt')
+            assert set(files) >= set(needed)
+            for name in needed:
                 assert not fs.exists(folder+name) and files[name]
                 fs.writebytes(folder+name,files[name])
     if identity:
         with mount(0) as fs:
-            for name in files:
-                if name in ('i30-aare-ca.der','i30-aare-client.pem','i30-aare-client-key.pem','i30-aare-peer-sha256.txt'):
-                    assert fs.readbytes(folder+name)==files[name]
+            for name in needed:
+                assert fs.readbytes(folder+name)==files[name]
+            if service:
+                for name in ('i30-aare-ca.der', 'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'):
+                    assert not fs.exists(folder+name)
             assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==driver
     with mount(2,usb_audio or dd_chain) as fs:
         if a008:
@@ -160,7 +169,9 @@ UTC_JOURNALS=('07cdb9106062a7be959064936a8590ef0d6b32e642d34334f8b7735e6996f896'
               '16127e6587d6872ae828103d0349a93f68743928197ec87e2ddeef274a9e2b7e')
 
 
-def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a008=False):
+def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a008=False,*,service=False):
+    if service and not a008:
+        raise ValueError('Offline CA requires A008')
     if sum((wake,av,a005,a006,rear,utc,a008))>1:
         raise ValueError('Conflicting images')
     source=A004_ROOT.parent/'cycle-A004-wake' if wake else RUN
@@ -176,7 +187,8 @@ def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a00
     if utc:
         source,pins=lab.WORK/'astra35/cycle-A007',UTC_JOURNALS
     if a008:
-        from oasis40_cycle import RUN as source, JOURNALS as pins
+        from oasis40_cycle import selection
+        _, _, _, _, source, pins = selection(service)
     if len(pins)!=3:
         raise ValueError('No reviewed installation journals for this profile')
     return [(source/('install-'+stage)/'writes.bin',pin) for stage,pin in
@@ -194,16 +206,22 @@ def main():
     parser.add_argument('--phone',action='store_true')
     parser.add_argument('--usb-audio',action='store_true')
     parser.add_argument('--check',action='store_true')
+    parser.add_argument('--service', action='store_true', help='Check the A008 offline CA journals in RAM')
     args=parser.parse_args()
     if not __debug__ or lab.disk_usage(lab.WORK).free<10*1024**3 or args.usb_audio and not args.phone:
         raise ValueError('Check assertions, scratch space and phone mode')
+    if args.service and not args.check:
+        raise ValueError('Use --service with --check only')
     import view_gd13my as viewer
     assert lab.file_hash(ROM)=='272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
     assert lab.file_hash(lab.CLOCK)=='de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
-    journals=installed(args.wake,args.av,args.a005,args.a006,args.rear,args.utc)
+    journals=installed(args.wake,args.av,args.a005,args.a006,args.rear,args.utc,args.service,service=args.service)
     from oasis30_cycle import WAKE_ROOT,WAKE_MANIFEST,WAKE_PINS as archive
     root,manifest,pins=(WAKE_ROOT,WAKE_MANIFEST,archive) if args.wake else (A004_ROOT,A004_MANIFEST,A004_PINS)
+    if args.service:
+        from oasis40_cycle import selection
+        root, drivers, manifest, pins, _, _ = selection(True)
     if args.utc:
         from oasis30_cycle import UTC_ROOT,UTC_MANIFEST,UTC_PINS
         root,manifest,pins=UTC_ROOT,UTC_MANIFEST,UTC_PINS
@@ -224,8 +242,9 @@ def main():
             snapshot=lab.inspect(journals,candidate=root/'USB/GD13MY',archive_pins=pins)
             assert json.loads(json.dumps(snapshot))==json.loads((journals[-1][0].parent.parent/'install-cold.json').read_bytes())
         with lab.STOCK.open('rb') as a, lab.MEDIA.open('rb') as m:
-            sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio,args.av,args.a005,args.a006,args.rear,args.utc)
-        print(json.dumps(dict(installed=UTC_DRIVER if args.utc else REAR[DRIVER] if args.rear else SIX[DRIVER] if args.a006 else A005_DRIVER if args.a005 else NEW[DRIVER] if args.av else AFTER, private=args.phone, usb_audio=args.usb_audio,
+            sectors=seed(viewer.AppPartitionOverlay(m,a),journals,args.phone,args.usb_audio,args.av,args.a005,args.a006,args.rear,args.utc,
+                         a008=args.service,dd_chain=args.service,service=args.service)
+        print(json.dumps(dict(installed=drivers[DRIVER] if args.service else UTC_DRIVER if args.utc else REAR[DRIVER] if args.rear else SIX[DRIVER] if args.a006 else A005_DRIVER if args.a005 else NEW[DRIVER] if args.av else AFTER, private=args.phone, usb_audio=args.usb_audio,
                               sectors=len(sectors), journals=[pin for _,pin in journals])),flush=True)
         if args.check:
             return
