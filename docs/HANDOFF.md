@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+OASIS 39 A007 RAM chain only (no package): tools/oasis39_chain_guest.py build/oasis39-chain/i30ddraw.dll virtual-chain39-<fresh> [pcm48]. Original pair check3, pcm48 check4. Both failed the 1200 Hz host gate. Keep this failure. Both passed mutual TLS, 23 ACKs, touch color feedback, rear during session 37, restored LCD + touch and PCM 38, goodbye and map. Three 768000-byte BA0 buffers before and after rear, no direct DSP page attached. Do not promote. See oasis39-stock.md.
+
 OASIS 39 CE6 optional driver chain: CL=/DOASIS_HIDE28 /DOASIS_DD_CHAIN39, build_ce_sdk_probes.py --rom-evidence <phase1-rom.json> build --ddraw-output --sdk <CE600> --ce-tools <VC/ce> --output build/oasis39-chain. GDDTDMB 574e0..575bc (1027,14,2), 57238, 57150, 5721c and 57064 inform allocation/enum/flip. Use nonwaiting back Lock, no stock busy loop. tests/oasis39_chain_arm.py <chain.dll> <hide28-only.dll> passed nine presentations and error cases plus legacy suite. Device-capable detached presentation, not a DSP producer or evidence of physical completion. No changes to A007.
 
 OASIS 39 live .061 TV: see research/gd13my-hardware-acceleration/oasis39-stock.md. stock8 guest ended cleanly. 427 real guest requests, 71 matching flips, rear takes VID2 before the input free call. 3 status-4 replies filled the entire target. Never use coverage as completion. Post-rear menu, FM then tuner loss/reacquire with fresh TV video. Physical writer and scanout retirement still open. No A008 or device use.

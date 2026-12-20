@@ -1,5 +1,15 @@
 # OASIS 39 • .061 stock TV on PC
 
+## Transfer into WinCE AA
+
+CL=/DOASIS_HIDE28 /DOASIS_DD_CHAIN39 with CE600 SDK and VC/ce, isolated DLL 6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9. GDDTDMB 574e0..575bc requests caps 14h, flags 1027h with 1/2 back buffers depending on mode, callback 57238 saves the first attachment. At 57150 the stock lock can wait. At 57064 the owner flips. Our CE path asks for two backs and never loops on DDERR_WASSTILLDRAWING. No stock surface address imported. Software frames exercised, detached UYVY producer still gated.
+
+A007 RAM-only check3 and optional pcm48 check4 used the same generated virtual AA sequence with ephemeral trust material and bench UTC. Run tools/oasis39_chain_guest.py with the pinned DLL, fresh virtual-chain39-* name and optional pcm48. Initial setup check1 failed on pyfatfs truncation (replaced with r+). Stopped check2 because its RGB-only sampler could not see overlays. Use composite samples. Both completed runs reached menu after GOODBYE, 23/23 video ACK, touch plus camera suppression and resumed touch driving three red probes after blue. First frame to reverse had five BA0 changes per backing (84177000/84232800/842ee000). No claim about physical scanout. Logs astra39/check3.log SHA256 7e84811fcbd33afd164ea32a062c13e66c541c860cb98d22db641b471e69ff51, check4.log 3c33d8b112c3cac8058c91e82c9d540a07c3b5533fd34adc9d48f83b8c65e7d6.
+
+Both runs **failed** the intact audio oracle. Initial 400+1200 Hz mixed windows: 51 at SAF driver acceptance, zero at modeled McBSP2 and host. 800 Hz occurs only in the post-rear session, detected in 10 and 12 host windows. No physical sound check. Legacy virtual-oem had one host guide window. Timing and build differences do not establish causality.
+
+## Stock TV procedure
+
 Run from Repo with the existing phase2 environment and PYTHONPATH=tools;src;tests. No USB, credentials, installed image changes or phone.
 
 * `python -B tools/oasis39_stock.py <fresh-directory> --aac` with stdout saved alongside the directory. The inputs are the .061 guarded DiskA, original ROM and the local astra35/read36f interpreter. The original disk is read only and the controller overlay is volatile. The PC supplies modeled tuner, camera, peripheral timing and map rendering. No ARM/DSP result injection. Omitting --aac is the video-only control. The AAC-LC control remuxes the same 30 seconds with a silent audio PID and requires 300 matching decoded reference pixel hashes.
