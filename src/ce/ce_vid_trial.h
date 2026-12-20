@@ -16,7 +16,7 @@ typedef struct {
     enum OASISTrialPhase phase;
     enum OASISTrialStop stop;
     uint32_t epoch, frame, generation, handle, slot;
-    uint32_t start_ms, elapsed_ms, count, worst_ms, min_free, free_floor, timeout_ms;
+    uint32_t start_ms, elapsed_ms, polled_ms, count, worst_ms, min_free, free_floor, timeout_ms;
     uint32_t source, dest;
     uint64_t last_work, last_write, total_ms;
 } OASISVidTrial;
@@ -48,15 +48,35 @@ static inline int trial_manual(OASISVidTrial *t, enum OASISTrialPhase phase,
     return 1;
 }
 
+/* Serialized periodic check even when a completion never arrives. The
+ * budget covers a whole frame interval including input stalls. Polling
+ * cannot extend it or return an in-flight buffer to the allocator. */
+static inline int trial_watch(OASISVidTrial *t, const OASISPool *p,
+    uint32_t now, uint32_t free_bytes)
+{
+    if (!t || !t->phase) return 0;
+    if (!p || p->lease.revoked || p->lease.blockers)
+        return trial_stop(t,OASIS_PREEMPT);
+    if (p->released || p->owner_epoch != t->epoch ||
+        p->lease.key.handle != t->handle || p->lease.key.slot != t->slot)
+        return trial_stop(t,OASIS_STALE);
+    uint32_t elapsed = now - t->start_ms;
+    if (elapsed < t->polled_ms || elapsed > 0x7fffffffU ||
+        elapsed - t->elapsed_ms > t->timeout_ms)
+        return trial_stop(t,OASIS_TIMEOUT);
+    t->polled_ms = elapsed;
+    if (free_bytes < t->min_free) t->min_free = free_bytes;
+    if (free_bytes < t->free_floor) return trial_stop(t,OASIS_MEMORY);
+    return 1;
+}
+
 /* Called on the worker at snapshot, before any rebind or release. Count
  * only an independently retired writer with a detached CPU copy. This
  * measures submission through copy, never presentation or physical FPS. */
 static inline int trial_observe(OASISVidTrial *t, const OASISPool *p,
     const OASISFrame *f, uint32_t submitted_ms, uint32_t now, uint32_t free_bytes)
 {
-    if (!t || !t->phase) return 0;
-    if (!p || p->lease.revoked || p->lease.blockers)
-        return trial_stop(t,OASIS_PREEMPT);
+    if (!trial_watch(t,p,now,free_bytes)) return 0;
     if (!pool_matches(p,f) || f->epoch != t->epoch || f->frame != t->frame ||
         f->key.generation != t->generation || f->key.handle != t->handle ||
         f->key.slot != t->slot || f->source != t->source || f->dest != t->dest ||
@@ -65,12 +85,9 @@ static inline int trial_observe(OASISVidTrial *t, const OASISPool *p,
     if (p->lease.state != I30_RETIRE || !p->reply || !p->writer || !p->copied ||
         p->scan || p->released || p->retired_write <= t->last_write)
         return trial_stop(t,OASIS_NO_RETIREMENT);
-    uint32_t elapsed = now - t->start_ms, duration = now - submitted_ms;
-    if (elapsed < t->elapsed_ms || elapsed > 0x7fffffffU ||
-        duration > elapsed - t->elapsed_ms || duration > t->timeout_ms)
+    uint32_t elapsed = t->polled_ms, duration = now - submitted_ms;
+    if (duration > elapsed - t->elapsed_ms)
         return trial_stop(t,OASIS_TIMEOUT);
-    if (free_bytes < t->min_free) t->min_free = free_bytes;
-    if (free_bytes < t->free_floor) return trial_stop(t,OASIS_MEMORY);
     t->elapsed_ms = elapsed;
     if (duration > t->worst_ms) t->worst_ms = duration;
     t->total_ms += duration;

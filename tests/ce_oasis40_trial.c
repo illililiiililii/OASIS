@@ -41,7 +41,28 @@ int exercise(void)
     t=initial;
     t.phase=OASIS_SOAK;
     trial_observe(&t,&p,&f,start+1799990,start+1800000,80);
-    if (t.phase || t.stop!=OASIS_LIMIT || t.count!=1 || t.total_ms!=10) return 10;
+    if (t.phase || t.stop!=OASIS_TIMEOUT || t.count) return 10;
+    t=initial;
+    if (!trial_watch(&t,&p,start+99,50) || trial_watch(&t,&p,start+101,80) ||
+        t.stop!=OASIS_TIMEOUT || t.min_free!=50 || p.lease.state!=I30_RETIRE) return 14;
+    t=initial;
+    if (!trial_watch(&t,&p,start+15,60) || trial_watch(&t,&p,start+14,60) ||
+        t.stop!=OASIS_TIMEOUT) return 15;
+    t=initial;
+    t.phase=OASIS_SOAK;
+    t.timeout_ms=1000;
+    OASISPool other=p;
+    OASISFrame frame=f;
+    for (unsigned i=0;i<1800;++i) {
+        uint32_t at=start+i*1000;
+        if (!trial_watch(&t,&other,at+500,70)) return 16;
+        trial_observe(&t,&other,&frame,at+990,at+1000,80);
+        ++other.submission; ++other.retired_write;
+        ++frame.frame; ++other.frame;
+        ++frame.key.generation; ++other.lease.key.generation;
+    }
+    if (t.phase || t.stop!=OASIS_LIMIT || t.count!=1800 || t.min_free!=70 ||
+        t.total_ms!=18000 || trial_millifps(&t)!=1000) return 17;
     t=initial;
     t.phase=OASIS_SEQUENCE;
     for (unsigned i=0;i<300;++i) {
