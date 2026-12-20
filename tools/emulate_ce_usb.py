@@ -485,6 +485,8 @@ class TlsUsbClient(UsbClient):
         encrypted = self.outbox.read()
         self.pending.extend(struct.pack('>BBH', channel, 11 | flags, len(encrypted)) + encrypted)
 
+    discovery_delay_ms = 7900  # Default near-timeout test for the 8 s TLS budget.
+
     def dispatch_frame(self, channel, flags, payload):
         if flags & 8:
             self.inbox.write(payload)
@@ -494,7 +496,7 @@ class TlsUsbClient(UsbClient):
         if code == 4:
             assert self.authenticated and payload[2:] == b'\x08\x00'
             if self.video:
-                self.ms += 7900  # Discovery finishes just before the authentication budget expires.
+                self.ms += self.discovery_delay_ms
             self.service_frame(b'\x00\x05\x2a\x04Test')
             return
         assert code == 3

@@ -13,8 +13,8 @@ def utc_mailbox():
                        now.hour, now.minute, now.second, now.microsecond // 1000)
 
 
-def install_test_filetime(run):
-    """Supply host UTC at the guest FILETIME API in an isolated test run."""
+def install_test_filetime(run, *, guest_hz=None, observer=None):
+    """Bench only. Optionally advance the initial host UTC at guest RTC speed."""
     from time import time_ns
     from unicorn import UC_HOOK_CODE
     from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0
@@ -24,6 +24,9 @@ def install_test_filetime(run):
     rom, read = inspect_rom(run.image, include_reader=True)
     alias = int(rom['address_alias_delta'], 16)
     calls = []
+    epoch = None
+    if guest_hz is not None and (type(guest_hz) is not int or guest_hz <= 0):
+        raise ValueError('Expected positive guest ticks per second')
 
     def filetime(cpu, address, _size, expected):
         code = translate(cpu, address)
@@ -33,7 +36,19 @@ def install_test_filetime(run):
         # A regular FILETIME output is an aligned pair of writable DWORDs.
         if not pointer or pointer & 3:
             raise ValueError('Invalid guest FILETIME result pointer')
-        buffer = struct.pack('<Q', time_ns() // 100 + 116444736000000000)
+        nonlocal epoch
+        if observer is not None:
+            observer(cpu, cpu.reg_read(UC_ARM_REG_LR))
+        if guest_hz is None:
+            ns = time_ns()
+        else:
+            ticks = run.clock_ticks()
+            if epoch is None:
+                epoch = ticks, time_ns()
+            if ticks < epoch[0]:
+                raise ValueError('Guest RTC clock went backwards')
+            ns = epoch[1] + (ticks - epoch[0]) * 1_000_000_000 // guest_hz
+        buffer = struct.pack('<Q', ns // 100 + 116444736000000000)
         for offset in (0, 4):
             target = translate(cpu, pointer + offset)
             if target is None or target.physical is None or not run.contains_ram(target.physical, 4):

@@ -247,9 +247,10 @@ def device_identity_header(path):
     if path.stat().st_size > 1024:
         raise ValueError('expected small public identity JSON')
     data = json.loads(path.read_text(encoding='ascii'), object_pairs_hook=unique)
-    fields = ('client', 'ca', 'peer')
-    if type(data) is not dict or set(data) != set(fields):
-        raise ValueError('expected exactly client, ca and peer SHA-256 values')
+    service = type(data) is dict and data.get('service') == 'CarService'
+    fields = ('client', 'ca') if service else ('client', 'ca', 'peer')
+    if type(data) is not dict or set(data) != set(fields) | ({'service'} if service else set()):
+        raise ValueError('expected client and ca SHA-256 values with peer digest or service CarService')
     values = []
     for name in fields:
         value = data[name]
@@ -257,9 +258,10 @@ def device_identity_header(path):
                 ch not in '0123456789abcdefABCDEF' for ch in value):
             raise ValueError('invalid public SHA-256 value')
         values.append(bytes.fromhex(value))
-    if len(set(values)) != 3 or bytes(32) in values:
+    if len(set(values)) != len(fields) or bytes(32) in values:
         raise ValueError('distinct nonzero credential fingerprints required')
-    return ''.join('static const unsigned char oasis_' + k + '[32]={' +
+    mode = '#define OASIS_CARSERVICE 1\n' if service else ''
+    return mode + ''.join('static const unsigned char oasis_' + k + '[32]={' +
                    ','.join(map(str, v)) + '};\n' for k, v in zip(fields, values))
 
 
@@ -611,6 +613,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['bounded_exit'] = bounded_exit
                 if profile and target == DRIVER:
                     report[target]['identity_binding'] = sha256(profile.encode('ascii')).hexdigest()
+                    if profile.startswith('#define OASIS_CARSERVICE '):
+                        report[target]['peer_service'] = 'CarService'
                 if target == DRIVER and media_rejoin:
                     report[target]['media_rejoin'] = True
                     report[target]['ordered_return'] = ordered_return

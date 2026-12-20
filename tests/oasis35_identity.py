@@ -44,6 +44,19 @@ def exercise(dll, files, ctx, jump=0, expected=None, clock=None):
     print(expected or 'authenticated, touch, mix and goodbye', jump, g.reads, flush=True)
 
 
+def build_enrolled(tmp, deps, profile, integrated):
+    ce.FORMAT = Path(os.environ['GD13MY_HOME_EXPORTS'])
+    subprocess.run([sys.executable, '-B', 'tools/build_ce_usb.py', '--compiler', os.environ['GD13MY_HOME_CC'],
+                    '--rom-exports', ce.FORMAT, '--bearssl-source', deps/'bearssl-0.6',
+                    '--h264-source', deps/'h264bsd', '--device-identity', profile,
+                    *'--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance --playback-four --join-20 --bounded-exit'.split(),
+                    *('--ordered-return --pair-multiblock --media-burst --pcm-window --contact-release '
+                      '--media-rejoin --prompt-gap'.split() if integrated else ['--return-probe']), tmp/'trial'],
+                   stdout=subprocess.DEVNULL, check=True)
+    dll = tmp/'trial-worker/i30usb.dll'
+    return dll
+
+
 def run(tmp, deps, integrated=False):
     def openssl(*args):
         return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
@@ -65,15 +78,7 @@ def run(tmp, deps, integrated=False):
                 '-CAcreateserial', '-days', '1' if name == 'peer' else '2', '-out', name+'.pem')
     profile = tmp/'public.json'
     profile.write_text(json.dumps({n:digest(n) for n in ('client','ca','peer')}))
-    ce.FORMAT = Path(os.environ['GD13MY_HOME_EXPORTS'])
-    subprocess.run([sys.executable, '-B', 'tools/build_ce_usb.py', '--compiler', os.environ['GD13MY_HOME_CC'],
-                    '--rom-exports', ce.FORMAT, '--bearssl-source', deps/'bearssl-0.6',
-                    '--h264-source', deps/'h264bsd', '--device-identity', profile,
-                    *'--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance --playback-four --join-20 --bounded-exit'.split(),
-                    *('--ordered-return --pair-multiblock --media-burst --pcm-window --contact-release '
-                      '--media-rejoin --prompt-gap'.split() if integrated else ['--return-probe']), tmp/'trial'],
-                   stdout=subprocess.DEVNULL, check=True)
-    dll = tmp/'trial-worker/i30usb.dll'
+    dll = build_enrolled(tmp, deps, profile, integrated)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.minimum_version = ctx.maximum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(tmp/'peer.pem', tmp/'peer.key')

@@ -113,11 +113,27 @@ typedef struct Utc {
     uint32_t day, second;
 } Utc;
 
+#ifdef OASIS_ENROLLED
+#if !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error Invalid device identity profile
+#endif
+#include "oasis_identity.h"
+#endif
+
+#if defined(OASIS_CARSERVICE) && !defined(OASIS_ENROLLED)
+#error CarService requires an enrolled CA and head unit
+#endif
+
 typedef struct PinnedChain {
     const br_x509_class *vtable;
     const br_x509_class **chain;
+#ifdef OASIS_CARSERVICE
+    uint8_t *leaf_der;
+    size_t capacity, used;
+#else
     br_sha256_context leaf;
     uint8_t expected[32];
+#endif
     unsigned count;
     int matched, rejected;
 #ifdef I30_DEVICE_BUILD
@@ -173,13 +189,6 @@ typedef struct CustomValidator {
 } CustomValidator;
 #endif
 
-#ifdef OASIS_ENROLLED
-#if !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
-#error Invalid device identity profile
-#endif
-#include "oasis_identity.h"
-#endif
-
 typedef struct Session {
 #ifdef I30_DEVICE_BUILD
     uint32_t start_day, start_second, start_tick, end_day, end_second;
@@ -203,7 +212,13 @@ typedef struct Session {
     HandshakeTrace tx, rx;
     uint8_t io[BR_SSL_BUFSIZE_BIDI];
     uint8_t wire[TLS_FRAME_MAX + 6U];
+#ifdef OASIS_ENROLLED
+    /* PEM/DER input is temporary. All validated credentials have separate
+     * storage before the first TLS record. Scrub before switching to AAP. */
+    union { uint8_t encoded[12289]; uint8_t control[0x4000]; };
+#else
     uint8_t control[0x4000];
+#endif
     ProtectedMessage control_rx, input_rx;
 #ifdef I30_NATIVE_VIDEO
     ProtectedMessage video_rx;
@@ -229,8 +244,12 @@ typedef struct Session {
 #endif
     uint8_t ca[4096], dn[512];
     uint8_t client_cert[8192], key_der[4096];
+#ifndef OASIS_ENROLLED
     uint8_t encoded[12289];
+#endif
+#ifndef OASIS_CARSERVICE
     char peer[256];
+#endif
     unsigned dn_size, fragment_remaining, message_remaining;
 #if I30_AA_DIAGNOSTICS
     unsigned diag_tx_messages, diag_rx_messages, diag_rx_fragments;
@@ -253,6 +272,10 @@ typedef struct Der {
 
 static int utc_before(Utc first, Utc second);
 
+#ifdef OASIS_CARSERVICE
+static int carservice_leaf(Der input);
+#endif
+
 static void pin_start(const br_x509_class **context, const char *name)
 {
     PinnedChain *pin = (PinnedChain *)context;
@@ -263,7 +286,11 @@ static void pin_start(const br_x509_class **context, const char *name)
     pin->peer_end = (Utc){UINT32_MAX, 0};
     pin->dates_failed = 0;
 #endif
+#ifdef OASIS_CARSERVICE
+    pin->used = 0;
+#else
     br_sha256_init(&pin->leaf);
+#endif
     (*pin->chain)->start_chain(pin->chain, name);
 }
 
@@ -279,8 +306,19 @@ static void pin_certificate(const br_x509_class **context, uint32_t length)
 static void pin_append(const br_x509_class **context, const uint8_t *bytes, size_t length)
 {
     PinnedChain *pin = (PinnedChain *)context;
+#ifdef OASIS_CARSERVICE
+    if (!pin->count) {
+        if (length > pin->capacity - pin->used) {
+            pin->dates_failed = 1;
+        } else {
+            memcpy(pin->leaf_der + pin->used, bytes, length);
+            pin->used += length;
+        }
+    }
+#else
     if (!pin->count)
         br_sha256_update(&pin->leaf, bytes, length);
+#endif
 #ifdef I30_DEVICE_BUILD
     br_x509_decoder_push(pin->dates, bytes, length);
 #endif
@@ -291,12 +329,17 @@ static void pin_end_certificate(const br_x509_class **context)
 {
     PinnedChain *pin = (PinnedChain *)context;
     if (!pin->count++) {
+#ifdef OASIS_CARSERVICE
+        pin->matched = !pin->dates_failed && !br_x509_decoder_last_error(pin->dates) &&
+            !br_x509_decoder_isCA(pin->dates) && carservice_leaf((Der){pin->leaf_der, pin->used});
+#else
         uint8_t digest[32];
         unsigned difference = 0;
         br_sha256_out(&pin->leaf, digest);
         for (unsigned i = 0; i < sizeof(digest); ++i)
             difference |= digest[i] ^ pin->expected[i];
         pin->matched = difference == 0;
+#endif
     }
 #ifdef I30_DEVICE_BUILD
     /* The minimal validator checks the chain at the initial UTC sample.
@@ -342,11 +385,14 @@ static unsigned read_bounded(CE_HANDLE file, void *bytes, unsigned capacity)
     return length;
 }
 
+#ifndef OASIS_CARSERVICE
 static unsigned bounded_file(const CE_WCHAR *path, void *bytes, unsigned capacity)
 {
     CE_HANDLE file = CreateFileW(path, 0x80000000U, 1, 0, 3, 0x80, 0);
     return file == (CE_HANDLE)-1 ? 0 : read_bounded(file, bytes, capacity);
 }
+
+#endif
 
 static void append_credential(void *context, const void *data, size_t length)
 {
@@ -457,6 +503,57 @@ static int der_read(Der *source, uint8_t tag, Der *field)
     source->length -= header + length;
     return 1;
 }
+
+#ifdef OASIS_CARSERVICE
+/* The minimal validator establishes the chain and TLS key usage. The service
+ * has no DNS hostname. Require exactly one signed O=CarService on the leaf
+ * and an explicit serverAuth purpose whenever EKU is present. */
+static int carservice_leaf(Der input)
+{
+    static const uint8_t org[] = {0x55, 4, 10}, eku[] = {0x55, 0x1d, 0x25};
+    static const uint8_t server[] = {0x2b, 6, 1, 5, 5, 7, 3, 1};
+    Der outer, tbs, field, subject, extensions, list;
+    if (!der_read(&input,0x30,&outer) || input.length || !der_read(&outer,0x30,&tbs))
+        return 0;
+    if (tbs.length && tbs.bytes[0]==0xa0 && !der_read(&tbs,0xa0,&field)) return 0;
+    if (!der_read(&tbs,2,&field) || !der_read(&tbs,0x30,&field) ||
+        !der_read(&tbs,0x30,&field) || !der_read(&tbs,0x30,&field) ||
+        !der_read(&tbs,0x30,&subject) || !der_read(&tbs,0x30,&field)) return 0;
+    int found = 0, seen_eku = 0;
+    while (subject.length) {
+        Der rdn, pair, oid, text;
+        if (!der_read(&subject,0x31,&rdn) || !rdn.length) return 0;
+        while (rdn.length) {
+            if (!der_read(&rdn,0x30,&pair) || !der_read(&pair,6,&oid)) return 0;
+            if (oid.length != sizeof(org) || memcmp(oid.bytes,org,sizeof(org))) continue;
+            if (found || (!der_read(&pair,0x0c,&text) && !der_read(&pair,0x13,&text)) ||
+                pair.length || text.length != 10 || memcmp(text.bytes,"CarService",10)) return 0;
+            found = 1;
+        }
+    }
+    if (!found) return 0;
+    if (!tbs.length) return 1;
+    if (!der_read(&tbs,0xa3,&extensions) || tbs.length ||
+        !der_read(&extensions,0x30,&list) || extensions.length) return 0;
+    while (list.length) {
+        Der ext, oid, contents, uses;
+        if (!der_read(&list,0x30,&ext) || !der_read(&ext,6,&oid)) return 0;
+        if (oid.length != sizeof(eku) || memcmp(oid.bytes,eku,sizeof(eku))) continue;
+        if (seen_eku++) return 0;
+        if (ext.length && ext.bytes[0]==1 && !der_read(&ext,1,&field)) return 0;
+        if (!der_read(&ext,4,&contents) || ext.length ||
+            !der_read(&contents,0x30,&uses) || contents.length) return 0;
+        int allowed = 0;
+        while (uses.length) {
+            if (!der_read(&uses,6,&oid)) return 0;
+            if (oid.length == sizeof(server) && !memcmp(oid.bytes,server,sizeof(server)))
+                allowed = 1;
+        }
+        if (!allowed) return 0;
+    }
+    return 1;
+}
+#endif
 
 static unsigned date_number(const uint8_t *text, unsigned length)
 {
@@ -1076,6 +1173,7 @@ static void append_dn(void *context, const void *data, size_t count)
     s->dn_size += count;
 }
 
+#ifndef OASIS_CARSERVICE
 static unsigned trim_line(const char *data, unsigned size)
 {
     while (size && (data[size - 1U] == '\r' || data[size - 1U] == '\n'))
@@ -1103,6 +1201,8 @@ static int parse_pin(uint8_t *digest, const char *text, unsigned size)
     }
     return 1;
 }
+
+#endif
 
 static int client_chain_valid(Session *s, unsigned count, Utc now)
 {
@@ -1149,9 +1249,11 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
 {
     uint8_t seed[32], digest[32];
     br_sha256_context hash;
+#ifndef OASIS_CARSERVICE
     char pin[67];
-    Utc now, start, end;
     unsigned name_size, pin_size;
+#endif
+    Utc now, start, end;
     br_x509_certificate ca, key_file;
     const br_x509_pkey *key;
     const br_rsa_private_key *client_key;
@@ -1160,8 +1262,23 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
         debug_file_error(result);
         return L"i30 CE TLS trust CA missing, unreadable or invalid.\r\n";
     }
+#ifdef OASIS_CARSERVICE
+    /* The OEM clock may settle while the USB link starts. Never authorize
+     * against an invented date or a time supplied by the peer. */
+    if (!read_utc(&now) || now.day < 739982U) { /* 2026-01-01 UTC */
+        OutputDebugStringW(L"i30 CE TLS waiting for stock UTC synchronization.\r\n");
+        unsigned attempts = 0;
+        do {
+            Sleep(100);
+            if (read_utc(&now) && now.day >= 739982U) break;
+        } while (++attempts < 15);
+        if (attempts == 15)
+            return L"i30 CE TLS guest UTC unavailable or invalid.\r\n";
+    }
+#else
     if (!read_utc(&now))
         return L"i30 CE TLS guest UTC unavailable or invalid.\r\n";
+#endif
 #ifdef I30_DEVICE_BUILD
     s->start_day=now.day;
     s->start_second=now.second;
@@ -1170,6 +1287,7 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     if (!client_validity(&ca,&start,&earliest) || utc_before(now,start) || utc_before(earliest,now))
         return L"i30 CE TLS trust CA outside device UTC validity.\r\n";
 #endif
+#ifndef OASIS_CARSERVICE
     name_size = 0U;
     pin_size = bounded_file(TLS_PATH L"i30-aare-peer-sha256.txt", pin, sizeof(pin));
     name_size = trim_line(s->peer, name_size);
@@ -1184,6 +1302,7 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
             return L"i30 CE TLS peer hostname or fingerprint configuration invalid.\r\n";
     }
     s->peer[name_size] = '\0';
+#endif
     int identity_count = read_credentials(s, TLS_PATH L"i30-aare-client.der",
                                           TLS_PATH L"i30-aare-client.pem",
                                           s->client_cert, sizeof(s->client_cert), s->identity, CLIENT_CHAIN_MAX, 0);
@@ -1217,7 +1336,11 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     s->end_second=earliest.second;
 #endif
 #ifdef OASIS_ENROLLED
+#ifdef OASIS_CARSERVICE
+    if (memcmp(digest,oasis_client,32))
+#else
     if (memcmp(digest,oasis_client,32) || !pin_size || memcmp(s->pinned.expected,oasis_peer,32))
+#endif
         return L"i30 CE TLS device enrollment mismatch.\r\n";
     br_sha256_init(&hash);
     br_sha256_update(&hash,ca.data,ca.data_len);
@@ -1252,7 +1375,13 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
         return L"i30 CE TLS trust CA missing, unreadable or invalid.\r\n";
     s->anchor = (br_x509_trust_anchor){{s->dn, s->dn_size}, BR_X509_TA_CA, *key};
     br_ssl_client_init_full(&s->client, &s->validation, &s->anchor, 1);
+#ifdef OASIS_CARSERVICE
+    {
+        s->pinned.leaf_der = s->encoded;
+        s->pinned.capacity = sizeof(s->encoded);
+#else
     if (pin_size) {
+#endif
 #ifndef OASIS_ENROLLED
         br_sha256_init(&hash);
         br_sha256_update(&hash, ca.data, ca.data_len);
@@ -1279,7 +1408,11 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     br_ssl_engine_inject_entropy(&s->client.eng, seed, sizeof(seed));
     for (unsigned i = 0; i < sizeof(seed); ++i)
         ((volatile uint8_t *)seed)[i] = 0;
+#ifdef OASIS_CARSERVICE
+    if (!br_ssl_client_reset(&s->client, 0, 0)) {
+#else
     if (!br_ssl_client_reset(&s->client, pin_size ? 0 : s->peer, 0)) {
+#endif
         debug_number(L"i30 CE TLS BearSSL error: ", br_ssl_engine_last_error(&s->client.eng));
         return L"i30 CE TLS client initialization failed.\r\n";
     }
@@ -2043,7 +2176,11 @@ static const CE_WCHAR *handshake_error(Session *s)
     if (error == BR_ERR_X509_BAD_SERVER_NAME)
         return L"i30 CE TLS phone certificate hostname does not match.\r\n";
     if (error == BR_ERR_X509_NOT_TRUSTED)
+#ifdef OASIS_CARSERVICE
+        return s->pinned.rejected ? L"i30 CE TLS phone service identity or usage rejected.\r\n" :
+#else
         return s->pinned.rejected ? L"i30 CE TLS phone certificate fingerprint does not match.\r\n" :
+#endif
             L"i30 CE TLS phone certificate chain has no trusted anchor.\r\n";
     if (error == BR_ERR_BAD_CIPHER_SUITE)
         return L"i30 CE TLS cipher suite rejected.\r\n";
@@ -2150,6 +2287,12 @@ enum I30AuthResult i30_ce_authenticate(const I30Link *link, void (*start_video)(
     const CE_WCHAR *status = configure_local_test(session);
 #else
     const CE_WCHAR *status = configure(session, ca_file);
+#endif
+#ifdef OASIS_ENROLLED
+    /* Includes a possible encoded private key. Even a failed configuration
+     * must never carry it into output or expose it beyond setup. */
+    for (unsigned i = 0; i < sizeof(session->encoded); ++i)
+        ((volatile uint8_t *)session->encoded)[i] = 0;
 #endif
     enum I30AuthResult result = I30_AUTH_CONFIG;
     if (!status) {
