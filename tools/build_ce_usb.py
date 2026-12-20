@@ -154,6 +154,36 @@ FAST_COPY_BODY = '''    if (center >= 4 && !((u32)ref & 3) && !((u32)fill & 3))
 '''
 
 
+def prepare_h264_poc(source, work):
+    """Keep type-1 cycle arithmetic and its only uses under one guard."""
+    root = work / 'h264_poc_source'
+    shutil.copytree(source, root)
+    target = root / 'h264bsd_pic_order_cnt.c'
+    text = target.read_text(encoding='utf-8')
+    block = """            }
+
+            /* step 4 */
+            expectedDeltaPicOrderCntCycle = 0;
+            for (i = 0; i < sps->numRefFramesInPicOrderCntCycle; i++)
+                expectedDeltaPicOrderCntCycle += sps->offsetForRefFrame[i];
+
+            /* step 5 (picOrderCnt used to store expectedPicOrderCnt) */
+            /*lint -esym(644,picOrderCntCycleCnt) always initialized */
+            /*lint -esym(644,frameNumInPicOrderCntCycle) always initialized */
+            if (absFrameNum > 0)
+            {"""
+    if text.count(block) != 1 or text.count('if (absFrameNum > 0)') != 2:
+        raise ValueError('Unexpected type-1 POC source')
+    replacement = """
+                /* Steps 4-5. No cycle sum is needed for absolute frame zero. */
+                expectedDeltaPicOrderCntCycle = 0;
+                for (i = 0; i < sps->numRefFramesInPicOrderCntCycle; i++)
+                    expectedDeltaPicOrderCntCycle += sps->offsetForRefFrame[i];
+"""
+    target.write_text(text.replace(block, replacement), encoding='utf-8')
+    return root
+
+
 def prepare_h264_fast_copy(source, work):
     """Copy the h264bsd source tree and specialize only FillRow1's memcpy."""
     root = work / 'h264_fast_source'
@@ -287,7 +317,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -297,6 +327,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if a009 and not (prompt_gap and media_burst and playback_four and pcm_window and usb_guidance):
+        raise ValueError('A009 requires integrated USB audio and the paired video worker')
     if prompt_gap and not ordered_return:
         raise ValueError('Prompt gap requires ordered return')
     if ordered_return and (return_probe or not bounded_exit or not media_rejoin):
@@ -418,6 +450,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         decoder = None
         if h264_source is not None:
             decoder_source = prepare_h264_fast_copy(h264_source / 'src', work) if h264_fast_copy else h264_source / 'src'
+            if a009:
+                decoder_source = prepare_h264_poc(decoder_source, work)
             if h264_neon_chroma:
                 decoder_source = prepare_h264_neon_chroma(decoder_source, work)
             decoder_flags_extra = ('-finstrument-functions',) if h264_profile else ()
@@ -483,6 +517,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 units.append('-DI30_RETURN15_TRIAL=1')
                 if prompt_gap:
                     units.append('-DOASIS_PROMPT_GAP=1')
+                if a009:
+                    units.append('-DOASIS_A009=1')
             if return_probe and target == 'i30usb.dll':
                 units.extend(('-DI30_RETURN15_TRIAL=1','-DI30_TRACE16=1'))
             if device_build:
@@ -629,6 +665,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['ordered_return'] = ordered_return
                     if prompt_gap:
                         report[target]['prompt_gap_ms'] = 400
+                    if a009:
+                        report[target]['prompt_start_slots'] = 2
+                        report[target]['poc_single_guard'] = True
                 if return_probe:
                     report[target]['lab_return_probe'] = True
             if local_mtls_test:
@@ -819,6 +858,7 @@ def main(*, _phone_header=None, _stream23=False):
                         help='Advertise the head unit’s clock-based day/night display mode as an AAP sensor')
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
+    parser.add_argument('--a009', action='store_true', help='Bounded mixed onset, direct resampling and POC guard')
     parser.add_argument('--prompt-gap', action='store_true', help='Bounded silence after mixed underruns')
     parser.add_argument('--ordered-return', action='store_true', help='Bounded STOP/START recovery without trace logging')
     parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
@@ -963,7 +1003,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009)
     print(json.dumps(report, indent=2))
 
 

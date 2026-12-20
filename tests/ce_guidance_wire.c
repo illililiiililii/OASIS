@@ -56,8 +56,12 @@ static int receive_wire(void *ctx, unsigned *channel, unsigned *flags, uint8_t *
         }
         MESSAGE(6, guide_frame);
     case 9:
+#ifdef OASIS_A009
+        if (!poll || playback_attempts != 1 || media_acks != 1 || guide_acks != 1) ++bad_order;
+#else
         if (!poll || playback_attempts || media_acks != 1 || guide_acks != 1) ++bad_order;
         now += 20U;
+#endif
         if (!poll(poll_context) || playback_attempts != 1 || writes) ++bad_order;
         if (!poll(poll_context) || playback_attempts != 1) ++bad_order;
         ++now;

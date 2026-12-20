@@ -157,6 +157,9 @@ typedef struct Projection {
     uint64_t shared_audio_due, busy_deadline;
 #ifdef OASIS_PROMPT_GAP
     uint64_t gap_next, gap_end;
+#ifdef OASIS_A009
+    unsigned mixed_started;
+#endif
 #endif
 #ifdef OASIS_JOIN_20
     uint64_t pair_until;
@@ -1153,6 +1156,9 @@ static void stop_shared_audio(Projection *video, unsigned mask)
     I30TrialChannels *channels = video->shared_audio;
 #ifdef OASIS_PROMPT_GAP
     video->gap_end = 0;
+#ifdef OASIS_A009
+    video->mixed_started = 0;
+#endif
 #endif
     if (channels) {
         i30_trial_channels_stop(channels, mask);
@@ -1626,6 +1632,15 @@ next_block:
     if (video->pair_until) video->missed_prompt = 1;
     video->pair_until = 0;
 #endif
+#ifdef OASIS_A009
+    /* Start on the first complete pair. An already queued second pair
+     * can occupy a different WaveOut slot without waiting for a timer.
+     * Never wait here for another packet or overtake a busy retry. */
+    const int first_pair = !video->mixed_started && guide == I30_MIX_BLOCK_BYTES &&
+                           channels->audio.queue.used[I30_MIX_MEDIA] == I30_MIX_BLOCK_BYTES;
+    if (first_pair && !video->busy_deadline)
+        video->shared_audio_due = now;
+#endif
     if (now < video->shared_audio_due)
         return 1;
     const int tail = channels->tail_armed && now >= channels->tail_deadline && guide &&
@@ -1648,6 +1663,18 @@ next_block:
     else if (!video->busy_deadline)
         video->busy_deadline = now + 250U;
 #ifdef OASIS_MEDIA_BURST
+#ifdef OASIS_A009
+    if (rendered && first_pair) {
+        video->mixed_started = 1;
+        if (budget > 1 && channels->pending[0] && channels->pending[1] &&
+            channels->length[0] - channels->offset[0] >= I30_MIX_BLOCK_BYTES &&
+            channels->length[1] - channels->offset[1] >= 640U) {
+            budget = 1;
+            video->shared_audio_due = now;
+            goto next_block;
+        }
+    }
+#endif
     /* A delayed receive can exceed several periods. Retain the cadence
      * only while music is backlogged. Limit work to one WaveOut ring and
      * never wait for a slot, bypass a prompt, or reuse an accepted block. */
@@ -2260,7 +2287,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         if (!EventModify(video->video_stopped, 2U))
             return 0;
         video->await_restart_picture = 0;
+#ifndef OASIS_A009
         OutputDebugStringW(L"OASIS16 restart picture accepted\r\n");
+#endif
     }
 #endif
 #ifdef OASIS_MEDIA_REJOIN

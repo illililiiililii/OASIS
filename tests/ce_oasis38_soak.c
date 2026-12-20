@@ -76,7 +76,9 @@ int exercise(void)
                 ++sent;
             }
             unsigned before=writes;
+#ifndef OASIS_A009 /* A009 starts on the first complete pair. */
             if (!i && (!cycle || cycle%4==1) && (!pump_shared_audio(&v) || writes!=before)) return 9;
+#endif
             now+=20;
             if (before%13==0) {
                 busy_writes=1;

@@ -156,6 +156,13 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis40_passive_trial(self):
         self.run_arm('ce_oasis40_trial.c')
 
+    def test_oasis42_start(self):
+        self.run_arm('ce_oasis42_start.c')
+        self.run_arm('ce_oasis38_soak.c', '-DOASIS_A009=1', '-DOASIS_PROMPT_GAP=1', '-DOASIS_PLAYBACK_FOUR=1',
+                     '-DOASIS_CYCLES=1000')
+        self.run_arm('ce_guidance_wire.c', '-DOASIS_A009=1', '-DOASIS_MEDIA_BURST=1',
+                     '-DOASIS_PROMPT_GAP=1', '-DOASIS_PLAYBACK_FOUR=1', '-DOASIS_MEDIA_REJOIN=1')
+
     def test_oasis40_gap(self):
         self.run_arm('ce_oasis40_gap.c')
 
@@ -191,7 +198,7 @@ class AudioPreemption(unittest.TestCase):
             limit = 500000 if set(defines) & {'-DI30_VIDEO_BATCH_READ','-DOASIS_PCM_WINDOW'} else 100000
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
-                          'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c',
+                          'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000

@@ -11,7 +11,10 @@ typedef struct {
     I30GuidanceResampler resampler;
     uint32_t session[2];
     unsigned streaming[2], output_in_progress, output_blocked;
-    uint8_t converted[I30_MIX_BLOCK_BYTES], output[I30_MIX_BLOCK_BYTES];
+#ifndef OASIS_A009
+    uint8_t converted[I30_MIX_BLOCK_BYTES];
+#endif
+    uint8_t output[I30_MIX_BLOCK_BYTES];
 } I30GuidanceTrial;
 
 static void i30_trial_init(I30GuidanceTrial *t)
@@ -66,11 +69,25 @@ static int i30_trial_push(I30GuidanceTrial *t, unsigned stream, uint32_t session
     if (bytes & 1U) return -1;
     if (!space) return 0;
     next = t->resampler;
+#ifdef OASIS_A009
+    /* Publish only after conversion. No alias with the borrowed packet or
+     * outstanding render ticket, and no second 3840-byte staging block. */
+    if (t->queue.used[0] > I30_MIX_BLOCK_BYTES) return -1;
+    if (t->queue.active) return 0;
+    uint8_t *dst = t->queue.pcm[stream] + t->queue.used[stream];
+    if (i30_guidance_convert(&next, data, bytes, dst, space, &in, &out)) return -1;
+    if (!in && !out) return 0;
+    t->queue.used[stream] += out;
+    t->resampler = next;
+    *consumed = in;
+    return 1;
+#else
     if (i30_guidance_convert(&next, data, bytes, t->converted, space, &in, &out)) return -1;
     if (!in && !out) return 0;
     result = i30_pcm_push(&t->queue, stream, t->converted, out);
     if (result == 1) { t->resampler = next; *consumed = in; }
     return result;
+#endif
 }
 
 /* Callback returns 0 for accepted, 1 for busy, 2 for error. Buffer is only

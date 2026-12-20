@@ -44,7 +44,7 @@ class Timed(Mixed):
         return super().GetSystemTimeAsFileTime(output, *args)
 
 
-def run(tmp, deps):
+def run(tmp, deps, a009=False):
     def cmd(*args):
         return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
                               check=True, capture_output=True).stdout
@@ -84,7 +84,7 @@ def run(tmp, deps):
             pass
         else:
             raise AssertionError('accepted invalid enrollment')
-    current = build_enrolled(tmp, deps, profile, True)
+    current = build_enrolled(tmp, deps, profile, True, a009)
     previous = WORKER/'i30usb.dll'
     assert sha256(previous.read_bytes()).hexdigest() == NEW[DRIVER]
     assert 'i30-aare-peer-sha256.txt'.encode('utf-16le') not in current.read_bytes()
@@ -130,19 +130,22 @@ def run(tmp, deps):
         return [g.session_size, g.live, g.peak_bytes, round((g.complete_tick-g.config)/1e6,3),
                 round((g.complete_tick-g.hello)/1e6,3)]
     print('first', trial('first'), flush=True)
-    print('rotated', trial('second'), flush=True)
-    trial('second', previous, 'fingerprint does not match')
-    for name in ('wrong', 'wrongusage', 'duplicate'):
-        trial(name, failure='service identity or usage rejected')
-    trial('unknown', failure='no trusted anchor')
-    trial('as_ca', failure='service identity or usage rejected')
-    trial('via', failure='no trusted anchor')
-    (tmp/'via.pem').write_bytes(pem('via') + pem('intermediate'))
-    print('signed intermediate', trial('via'), flush=True)
-    trial('first', override={'i30-aare-ca.pem':pem('foreign')})
-    trial('unknown', failure='no trusted anchor', override={'i30-aare-ca.pem':pem('foreign')})
-    trial('first', failure='enrollment mismatch', override={'i30-aare-client.pem':pem('second')})
-    trial('first', failure='UTC unavailable', unset=20)
+    if a009:
+        print('RTC recovered after 2s', trial('first', unset=20, delay=5000), flush=True)
+    else:
+        print('rotated', trial('second'), flush=True)
+        trial('second', previous, 'fingerprint does not match')
+        for name in ('wrong', 'wrongusage', 'duplicate'):
+            trial(name, failure='service identity or usage rejected')
+        trial('unknown', failure='no trusted anchor')
+        trial('as_ca', failure='service identity or usage rejected')
+        trial('via', failure='no trusted anchor')
+        (tmp/'via.pem').write_bytes(pem('via') + pem('intermediate'))
+        print('signed intermediate', trial('via'), flush=True)
+        trial('first', override={'i30-aare-ca.pem':pem('foreign')})
+        trial('unknown', failure='no trusted anchor', override={'i30-aare-ca.pem':pem('foreign')})
+        trial('first', failure='enrollment mismatch', override={'i30-aare-client.pem':pem('second')})
+    trial('first', failure='UTC unavailable', unset=30 if a009 else 20)
     trial('first', unset=3, late=True)
     print('RTC recovered', trial('first', unset=3, delay=7000), flush=True)
     trial('first', failure='UTC changed or expired', jump=3600)
@@ -153,6 +156,8 @@ def run(tmp, deps):
     expiry = ssl.cert_time_to_seconds(end.split('=',1)[1])
     trial('first', failure='phone certificate rejected at guest UTC', at=expiry+1)
     trial('first', failure='UTC changed or expired', at=expiry-1, jump=2)
+    if a009:
+        return
     times = {'before':[], 'after':[]}
     for i in range(5):
         for key in (('before','after') if i%2==0 else ('after','before')):
@@ -166,4 +171,4 @@ if __name__=='__main__':
     if not __debug__:
         raise ValueError('assertions required')
     with TemporaryDirectory(prefix='oasis41-') as tmp:
-        run(Path(tmp), Path(sys.argv[1]))
+        run(Path(tmp), Path(sys.argv[1]), '--a009' in sys.argv[2:])

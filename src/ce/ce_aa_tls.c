@@ -1141,8 +1141,10 @@ static int read_utc(Utc *utc)
     uint64_t seconds = filetime / 10000000U;
     utc->day = (uint32_t)(seconds / SECONDS_PER_DAY) + FILETIME_EPOCH_DAY;
     utc->second = (uint32_t)(seconds % SECONDS_PER_DAY);
+#ifndef OASIS_A009
     debug_number(L"i30 CE TLS clock UTC day since 0000-01-01: ", utc->day);
     debug_number(L"i30 CE TLS clock UTC second of day: ", utc->second);
+#endif
     /* This firmware is newer than 2000. Reject an unset or out-of-range clock. */
     return utc->day >= 730485U && utc->day < 3652425U;
 }
@@ -1277,13 +1279,31 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
      * against an invented date or a time supplied by the peer. */
     if (!read_utc(&now) || now.day < 739982U) { /* 2026-01-01 UTC */
         OutputDebugStringW(L"i30 CE TLS waiting for stock UTC synchronization.\r\n");
+#ifdef OASIS_A009
+        /* One pre-ClientHello wait on this AOA attachment. This uses the
+         * existing eight-second link budget and never resets the timer. */
+        const unsigned polls = 25;
+        const uint32_t began = GetTickCount();
+#else
+        const unsigned polls = 15;
+#endif
         unsigned attempts = 0;
         do {
+#ifdef OASIS_A009
+            if (GetTickCount() - began >= polls * 100U) {
+                attempts = polls;
+                break;
+            }
+#endif
             Sleep(100);
             if (read_utc(&now) && now.day >= 739982U) break;
-        } while (++attempts < 15);
-        if (attempts == 15)
+        } while (++attempts < polls);
+        if (attempts == polls)
+#ifdef OASIS_A009
+            return L"i30 CE TLS guest UTC unavailable. Check vehicle clock and reconnect USB.\r\n";
+#else
             return L"i30 CE TLS guest UTC unavailable or invalid.\r\n";
+#endif
     }
 #else
     if (!read_utc(&now))
