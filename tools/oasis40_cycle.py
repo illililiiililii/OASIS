@@ -16,6 +16,10 @@ SERVICE_JOURNALS = ('cca14a6221453575ad1065927d8d01de23875c79b85be25935100955421
                     '504d94abc7826ac723cf2b0771c584ce7e16a4037fe905c009caae62843985f0',
                     'dfa5e4ab0795e946388c524d02d566cd5f099378f64aa98f7fe2985b99da3c8e')
 
+SERVICE_RESTORE = ('0c4a4601bc7c5b6c6886da7f8310402bf37373b322198d70dd5d83c88b784051',
+                   '96511f375000a8fe3709b41fb64b1b3ac425cdf3efb7573970d08a62bc4f656a',
+                   'b8742ba9b2d15a0583d6e47f412e2114f622cf1a07f0301565285f31fa8d07c6')
+
 PINS = ('4bbe6174d317452db9928a3c387fa3f0fc7dbc91d688d550b6a6b62d97b0825e',
         'd8b88cb9479e00f021109b92113196005222f917c7a6f5b7dc42d2aeb0d4757c')
 MANIFEST = '3306710e7dfd9f02b25f6407c7f48ef0f0e5d4cb3c63f5039e146a5d471ed25a'
@@ -110,6 +114,8 @@ def main():
         stages = {side: audit.scope(side) for side in ('install', 'restore')}
         if args[0] == '--audit':
             assert tuple(stage['journal'] for stage in stages['install'].values()) == journals
+            if service:
+                assert tuple(stage['journal'] for stage in stages['restore'].values()) == SERVICE_RESTORE
         for phases in stages.values():
             for stage in phases.values():
                 assert not any(n for index, n in stage['sectors'].items() if index not in (0, 2))

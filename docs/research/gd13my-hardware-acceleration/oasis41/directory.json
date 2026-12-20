@@ -1,0 +1,24 @@
+{
+  "directory": "/Application",
+  "original_slots": 16,
+  "temporary": "UComH_new.up",
+  "clusters": [
+    4,
+    322421
+  ],
+  "extra_bytes": 512,
+  "install": {
+    "mmc": "10028c532025f0155a18c445d477f5954dd105198bb1136ed4949058780a4b82",
+    "create": 8,
+    "bytes": 495104,
+    "link_observed": 9,
+    "delete": 6766
+  },
+  "restore": {
+    "mmc": "63e68c65fac30634fb2e40466cc49c0046aa3e60750c2e7702912d454ea64731",
+    "create": 30,
+    "bytes": 496128,
+    "link_observed": 3216,
+    "delete": 6775
+  }
+}

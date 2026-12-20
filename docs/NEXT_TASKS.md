@@ -1,6 +1,6 @@
 # 다음 작업
 
-[OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) 음악 적체와 짧은 후방 복귀를 분리하고 첫 안내 출력, 실제 UTC·수동 복구를 확인한다. 설치와 미검증 물리 쓰기는 보류한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) USB 적체가 큰 상태의 짧은 선점은 8초 복귀 조건과 수신 진행을 함께 관찰한다. 첫 안내 실음 표식, 장시간 재생, 실제 RTC 유지·수동 복구, 경고·전화·카메라 우선권 확인 전 실기 설치를 보류한다. A008 무변경 OEM 주기는 반복하지 않는다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) PC 시험의 신뢰 정책을 먼저 결정한다. 사전에 보관한 CA와 서비스 신원을 검증하는 방안을 제안했으며 단일 새 리프 등록이나 임의 상대 허용은 적용하지 않았다. 그 뒤 실폰 영상 정체와 첫 안내 손실을 구분한다. 실기 서비스 진입·복구, RTC, DSP 쓰기 완료·소유권 확보는 아직 열려 있다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
