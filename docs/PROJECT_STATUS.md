@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-[OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) 2026-12-21 · A009 신규 OEM 자격 시험 진행. 실차와 실제 DSP 제출 HOLD. 순정 시간 공급 경로와 ARM 혼합·POC 시험을 기록했다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) A009 신규 가상 OEM 주기와 삼성폰 4회 결과를 기록했다. 음악에 의한 영상 정체와 선점 후 재생, PHONE 전환, 첫 음절과 장시간 회수 검증은 미완료다. 장치용 DSP는 계속 차단한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) 가상 설치·복원과 저널 대조 통과. 실폰에서 오류 62 해소. USB 음악 선점 뒤 151개 잔여 패킷, 짧은 복귀 실패 1회. 실차 UTC·복구·실음과 DSP 미확인. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 

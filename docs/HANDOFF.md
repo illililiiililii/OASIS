@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-[OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) 2026-12-21 · A009 PC 전용. 8aeaeb2의 혼합 시작·리샘플링, POC와 로컬 시간 변경, 684b54b의 RTC·DSP 점검, 3fc9dd8의 POC 대조와 계측. 신규 OEM 주기 Workspace/astra42/cycle-A009와 실폰 결과를 확인한다. 실차·DSP 설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) 2026-12-21 · A009 PC 전용. 새 OEM 44개 → 설치 123개 → 공식 복원 119개와 양쪽 콜드 부팅 확인. 실폰 4회 인증과 첫 영상, 2회 정상 종료. 첫 WODM 유음 직후 후방 5회 연속 새 영상, DMA 진행 중 별도 2회 복귀 실패. 음악만 405개 연속 수신, 첫 안내·자동 복귀·전화·핸들 미확정. 세 시험 옵션은 패키지에서 제외했다. Workspace/astra42의 저널 보존. 실차와 DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) 78f415a 기반, eccb9bd의 A008-OFFLINE-PC-ONLY-HOLD. 기존 본체 신원·키와 CA 원본 보존. 내장 CA로 실폰 TLS·탐색·TMAP·터치·USB 음향 및 수동 재생 재개·후방·정상 종료 확인. 짧은 후방 전환 취소 1회. 가상 OEM 44개 → 설치 123개 → 공식 순정 119개와 양쪽 무매체 부팅 확인. 복원 뒤 512B는 UComH_new.up 임시 슬롯의 디렉터리 확장이다. 실차 설치와 DSP 활성화는 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
