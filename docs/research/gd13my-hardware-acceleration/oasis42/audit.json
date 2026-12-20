@@ -1,0 +1,106 @@
+{
+  "package": {
+    "files": 44,
+    "changed": [
+      "gd13my/app.hdr",
+      "gd13my/app.spd.000",
+      "gd13my/install.crc",
+      "gd13my/install.ini",
+      "i30_2013.ver"
+    ],
+    "driver": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c",
+    "manifest": "b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff",
+    "app_only": true,
+    "format": false,
+    "partitioning": false,
+    "dsp": "blocked-no-physical-fence",
+    "offline_trust": {
+      "ca_der_sha256": "49e52efc13ad2ed09f204c3b10698bd84bb7105f510558aa14b8119a5c4ad17f",
+      "ca_spki_sha256": "1fe3b1332b634aaeaa2eac59289a38dfd43475183b58bb88e6e48bab71f4ab56",
+      "ca_expires": "2044-06-05T18:28:19+00:00",
+      "client_der_sha256": "e323cc6dd52d1f2a280360a0e92efa04ab3664dd68fab3dd187f03d663feed6d",
+      "service": "CarService",
+      "target_identity": "unverified",
+      "target_utc": "unverified",
+      "physical_installation": "HOLD"
+    }
+  },
+  "install": {
+    "prepared": {
+      "journal": "49e6a09b077e77774e0bc8e7f0acd427b4fdc4dcbb4b3e1ec4c2a00b848dbea2",
+      "report": "c1c6d41c0acb942e234d29d1e7ad359307f34228bb2c320eda9f38bad0f2f69e",
+      "sectors": {
+        "0": 4,
+        "1": 0,
+        "2": 10539
+      }
+    },
+    "applied": {
+      "journal": "2e71c92ecf2b50613596ef22e083b91edec317eb35566d954ba90e42f72b5a08",
+      "report": "3f7b6678b28e7066143411e311dd84d0d50a1a408325d95504dab449528a9d09",
+      "sectors": {
+        "0": 175697,
+        "1": 0,
+        "2": 0
+      },
+      "minimum_free": {
+        "0": 95398400,
+        "2": 65783296
+      },
+      "snapshot": "5028a3bc1b11197fdac85d75b4de2097bc7c8714bc2a89da4d9f2fd98ebb3c6e",
+      "members": 123
+    },
+    "cold": {
+      "journal": "8057011e802c9a744c74cc03f58a9b716f23895cd1d07c3933b8062371c57667",
+      "report": "46c02f82afd24e4e8231687c04e53b6883d4e0a470fb51cc440ff0ee0cbceb51",
+      "sectors": {
+        "0": 0,
+        "1": 0,
+        "2": 900
+      },
+      "usb": false,
+      "screen": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb",
+      "snapshot": "5028a3bc1b11197fdac85d75b4de2097bc7c8714bc2a89da4d9f2fd98ebb3c6e",
+      "members": 123
+    }
+  },
+  "restore": {
+    "prepared": {
+      "journal": "1a8d6134d005e2eca1c85516eaba5cabb3007ff79fd3f7be9726660cc0e34963",
+      "report": "ece111de61f4bce3a18874ac863b955b2a283737414bbf63de3c609520c35614",
+      "sectors": {
+        "0": 4,
+        "1": 0,
+        "2": 10005
+      }
+    },
+    "applied": {
+      "journal": "1d7c744c64ccf62e36451fc9f17e527778647dd4d052c5d30946df0bf843d52a",
+      "report": "a62c64bbf5bffe757956985749d96f13fd312ee324448123649ec8d675710ec9",
+      "sectors": {
+        "0": 173395,
+        "1": 0,
+        "2": 0
+      },
+      "minimum_free": {
+        "0": 95693312,
+        "2": 65783296
+      },
+      "snapshot": "c7606821757c1be4feef073ac65037cd8109ad29d1523defeeba562d4f2745e0",
+      "members": 119
+    },
+    "cold": {
+      "journal": "2e7e423933cc5f43624cf1285a6617334415e44729e3a512374550c2bb31ed34",
+      "report": "bd3f4e25788807b72b6a2de1c668ba006eea04126ff9878d38c9bda5dc1a61cc",
+      "sectors": {
+        "0": 0,
+        "1": 0,
+        "2": 903
+      },
+      "usb": false,
+      "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+      "snapshot": "c7606821757c1be4feef073ac65037cd8109ad29d1523defeeba562d4f2745e0",
+      "members": 119
+    }
+  }
+}

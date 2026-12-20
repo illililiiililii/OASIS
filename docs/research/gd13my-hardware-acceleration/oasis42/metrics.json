@@ -1,0 +1,1197 @@
+[
+  {
+    "longest_music_without_video": {
+      "first": 18495398,
+      "last": 18893087,
+      "packets": 103,
+      "span": {
+        "guest_s": 12.1365,
+        "wall_s": 41.352
+      },
+      "first_151": null
+    },
+    "log_sha256": "5e056899b659872dbf48bde2377a0b7778964b34e11f406acd84f9fe9b500094",
+    "ticks": {
+      "auth": [
+        18404209
+      ],
+      "complete": [
+        18404209
+      ],
+      "discovery": [
+        18405082
+      ],
+      "first": [
+        18430517
+      ],
+      "yield": [
+        18547764
+      ],
+      "cancel": [
+        18908719
+      ],
+      "goodbye": [],
+      "loss": [
+        18545815
+      ],
+      "loss_return": [
+        18546230
+      ],
+      "rear": [
+        18544006
+      ],
+      "clear": [
+        18642601
+      ],
+      "picture": [],
+      "present": [
+        18430517
+      ]
+    },
+    "cycles": [
+      {
+        "present": null,
+        "clear_to_present_s": null,
+        "rear": 18544006,
+        "clear": 18642601,
+        "picture": null,
+        "rear_to_yield_s": 0.1147,
+        "yield_to_loss_return_s": -0.0468,
+        "yield_to_stop_s": 10.5515,
+        "clear_to_picture_s": null,
+        "late_8192": 98,
+        "late_after_loss_return": 98
+      }
+    ],
+    "video_pushes": 11,
+    "inputs": [],
+    "pcm": {
+      "8192": 104
+    },
+    "pts_deltas": [
+      [
+        42706,
+        2
+      ],
+      [
+        85219,
+        2
+      ],
+      [
+        85314,
+        2
+      ],
+      [
+        85246,
+        2
+      ]
+    ],
+    "video_faults": 0,
+    "nonzero_dma_bytes": 83200,
+    "final_resources": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 46,
+        "wave_open_max": 24,
+        "wave_write": 10,
+        "wave_write_ticks": 139,
+        "wave_write_max": 40,
+        "wave_reset": 1,
+        "wave_reset_ticks": 8,
+        "wave_reset_max": 8,
+        "wave_close": 1,
+        "wave_close_ticks": 18,
+        "wave_close_max": 18
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 12,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "nonzero_wave_writes": 10,
+    "final": {
+      "auth": true,
+      "goodbye": false,
+      "manual_closed": false,
+      "listener_closed": true
+    },
+    "sampled_s": 81,
+    "timeline": [
+      {
+        "t": 193,
+        "live": 0,
+        "peak": 0,
+        "allocs": 0,
+        "handles": {
+          "file": 2
+        }
+      },
+      {
+        "t": 258,
+        "live": 0,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 274,
+        "live": 0,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      }
+    ],
+    "last_sample": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 46,
+        "wave_open_max": 24,
+        "wave_write": 10,
+        "wave_write_ticks": 139,
+        "wave_write_max": 40,
+        "wave_reset": 1,
+        "wave_reset_ticks": 8,
+        "wave_reset_max": 8,
+        "wave_close": 1,
+        "wave_close_ticks": 18,
+        "wave_close_max": 18
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 12,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "usb": {
+      "write_us": 13062,
+      "write_bytes": 3129,
+      "write_calls": 49,
+      "write_lt_ms": 48,
+      "read_us": 574419,
+      "read_bytes": 916819,
+      "read_calls": 1916,
+      "read_lt_ms": 1898,
+      "read_failed": 1,
+      "read_wait_us": 22920
+    }
+  },
+  {
+    "longest_music_without_video": {
+      "first": 18491685,
+      "last": 18663616,
+      "packets": 46,
+      "span": {
+        "guest_s": 5.2469,
+        "wall_s": 18.156
+      },
+      "first_151": null
+    },
+    "log_sha256": "caa87414e94d7acc48c08a301b3f56b3eabc9284c6b001ec9b0412293aececb4",
+    "ticks": {
+      "auth": [
+        18391596
+      ],
+      "complete": [
+        18393207
+      ],
+      "discovery": [
+        18393207
+      ],
+      "first": [
+        18417775
+      ],
+      "yield": [
+        18482404
+      ],
+      "cancel": [
+        19058243
+      ],
+      "goodbye": [],
+      "loss": [
+        18481676
+      ],
+      "loss_return": [
+        18484987
+      ],
+      "rear": [
+        18478579
+      ],
+      "clear": [
+        18578045
+      ],
+      "picture": [],
+      "present": [
+        18417775,
+        18739725
+      ]
+    },
+    "cycles": [
+      {
+        "present": 18739725,
+        "clear_to_present_s": 4.9341,
+        "rear": 18478579,
+        "clear": 18578045,
+        "picture": null,
+        "rear_to_yield_s": 0.1167,
+        "yield_to_loss_return_s": 0.0788,
+        "yield_to_stop_s": 5.5441,
+        "clear_to_picture_s": null,
+        "late_8192": 46,
+        "late_after_loss_return": 46
+      }
+    ],
+    "video_pushes": 27,
+    "inputs": [],
+    "pcm": {
+      "8192": 48
+    },
+    "pts_deltas": [
+      [
+        85161,
+        2
+      ],
+      [
+        42610,
+        1
+      ],
+      [
+        42681,
+        1
+      ],
+      [
+        42750,
+        1
+      ]
+    ],
+    "video_faults": 0,
+    "nonzero_dma_bytes": 33280,
+    "final_resources": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 48,
+        "wave_open_max": 25,
+        "wave_write": 4,
+        "wave_write_ticks": 56,
+        "wave_write_max": 40,
+        "wave_reset": 1,
+        "wave_reset_ticks": 15,
+        "wave_reset_max": 15,
+        "wave_close": 1,
+        "wave_close_ticks": 2887,
+        "wave_close_max": 2887
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 24,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "nonzero_wave_writes": 4,
+    "final": {
+      "auth": true,
+      "goodbye": false,
+      "manual_closed": false,
+      "listener_closed": true
+    },
+    "sampled_s": 113,
+    "timeline": [
+      {
+        "t": 202,
+        "live": 0,
+        "peak": 0,
+        "allocs": 0,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 267,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 24,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 315,
+        "live": 0,
+        "peak": 1489538,
+        "allocs": 24,
+        "handles": {
+          "file": 3
+        }
+      }
+    ],
+    "last_sample": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 48,
+        "wave_open_max": 25,
+        "wave_write": 4,
+        "wave_write_ticks": 56,
+        "wave_write_max": 40,
+        "wave_reset": 1,
+        "wave_reset_ticks": 15,
+        "wave_reset_max": 15,
+        "wave_close": 1,
+        "wave_close_ticks": 2887,
+        "wave_close_max": 2887
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 24,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "usb": {
+      "write_us": 15460,
+      "write_bytes": 3673,
+      "write_calls": 63,
+      "write_lt_ms": 63,
+      "read_us": 426299,
+      "read_bytes": 722310,
+      "read_calls": 1500,
+      "read_lt_ms": 1495,
+      "read_failed": 1,
+      "read_wait_us": 23736
+    }
+  },
+  {
+    "longest_music_without_video": {
+      "first": 22798249,
+      "last": 23917863,
+      "packets": 310,
+      "span": {
+        "guest_s": 34.1679,
+        "wall_s": 120.205
+      },
+      "first_151": {
+        "guest_s": 16.6342,
+        "wall_s": 53.526
+      }
+    },
+    "log_sha256": "93d835fbbead04e086caf30cfb1fdf50659c4eeb3e66041f38cfcfce6c9ae98d",
+    "ticks": {
+      "auth": [
+        18398294
+      ],
+      "complete": [
+        18399569
+      ],
+      "discovery": [
+        18401046
+      ],
+      "first": [
+        18425278
+      ],
+      "yield": [
+        19616137,
+        20734911,
+        24171565,
+        25561139,
+        26470922
+      ],
+      "cancel": [],
+      "goodbye": [
+        31064882
+      ],
+      "loss": [
+        18895524,
+        19612959,
+        20733004,
+        24168855,
+        25558103,
+        26467070
+      ],
+      "loss_return": [
+        18895932,
+        19615319,
+        20734019,
+        24171087,
+        25560450,
+        26469304
+      ],
+      "rear": [
+        19611104,
+        20728669,
+        24166799,
+        25556374,
+        26464345
+      ],
+      "clear": [
+        19710504,
+        20827393,
+        24265386,
+        25655304,
+        26564417
+      ],
+      "picture": [
+        19788557,
+        20876816,
+        24294312,
+        25737134,
+        26684191
+      ],
+      "present": [
+        18425278,
+        19742987,
+        19788489,
+        20861420,
+        20876989,
+        24296057,
+        25697923,
+        25737451,
+        26601264,
+        26684952
+      ]
+    },
+    "cycles": [
+      {
+        "present": 19788489,
+        "clear_to_present_s": 2.3799,
+        "rear": 19611104,
+        "clear": 19710504,
+        "picture": 19788557,
+        "rear_to_yield_s": 0.1536,
+        "yield_to_loss_return_s": -0.025,
+        "yield_to_stop_s": 3.1123,
+        "clear_to_picture_s": 2.382,
+        "late_8192": 29,
+        "late_after_loss_return": 29
+      },
+      {
+        "present": 20876989,
+        "clear_to_present_s": 1.5135,
+        "rear": 20728669,
+        "clear": 20827393,
+        "picture": 20876816,
+        "rear_to_yield_s": 0.1905,
+        "yield_to_loss_return_s": -0.0272,
+        "yield_to_stop_s": 0.209,
+        "clear_to_picture_s": 1.5083,
+        "late_8192": 2,
+        "late_after_loss_return": 2
+      },
+      {
+        "present": 24296057,
+        "clear_to_present_s": 0.936,
+        "rear": 24166799,
+        "clear": 24265386,
+        "picture": 24294312,
+        "rear_to_yield_s": 0.1454,
+        "yield_to_loss_return_s": -0.0146,
+        "yield_to_stop_s": 0.2207,
+        "clear_to_picture_s": 0.8828,
+        "late_8192": 2,
+        "late_after_loss_return": 2
+      },
+      {
+        "present": 25737451,
+        "clear_to_present_s": 2.5069,
+        "rear": 25556374,
+        "clear": 25655304,
+        "picture": 25737134,
+        "rear_to_yield_s": 0.1454,
+        "yield_to_loss_return_s": -0.021,
+        "yield_to_stop_s": 3.7643,
+        "clear_to_picture_s": 2.4973,
+        "late_8192": 35,
+        "late_after_loss_return": 35
+      },
+      {
+        "present": 26684952,
+        "clear_to_present_s": 3.6784,
+        "rear": 26464345,
+        "clear": 26564417,
+        "picture": 26684191,
+        "rear_to_yield_s": 0.2007,
+        "yield_to_loss_return_s": -0.0494,
+        "yield_to_stop_s": 3.4979,
+        "clear_to_picture_s": 3.6552,
+        "late_8192": 33,
+        "late_after_loss_return": 33
+      }
+    ],
+    "video_pushes": 614,
+    "inputs": [
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3
+    ],
+    "pcm": {
+      "8192": 581
+    },
+    "pts_deltas": [
+      [
+        42815,
+        4
+      ],
+      [
+        85465,
+        4
+      ],
+      [
+        42525,
+        3
+      ],
+      [
+        85272,
+        3
+      ]
+    ],
+    "video_faults": 0,
+    "nonzero_dma_bytes": 266240,
+    "final_resources": {
+      "wave": {
+        "wave_open": 11,
+        "wave_open_ticks": 183,
+        "wave_open_max": 24,
+        "wave_write": 221,
+        "wave_write_ticks": 1479,
+        "wave_write_max": 41,
+        "wave_reset": 10,
+        "wave_reset_ticks": 203,
+        "wave_reset_max": 37,
+        "wave_close": 10,
+        "wave_close_ticks": 12775,
+        "wave_close_max": 2569
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 3025538,
+      "allocs": 73,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "nonzero_wave_writes": 39,
+    "final": {
+      "auth": true,
+      "goodbye": true,
+      "manual_closed": true,
+      "listener_closed": true
+    },
+    "sampled_s": 1457,
+    "timeline": [
+      {
+        "t": 209,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 274,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 338,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 403,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 24,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 468,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 533,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 597,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 662,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 727,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 791,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 856,
+        "live": 3025538,
+        "peak": 3025538,
+        "allocs": 49,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 921,
+        "live": 3025538,
+        "peak": 3025538,
+        "allocs": 49,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 985,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 61,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1050,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 61,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1115,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1179,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1244,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1309,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1374,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1439,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1504,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1569,
+        "live": 1489538,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1634,
+        "live": 0,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 1666,
+        "live": 0,
+        "peak": 3025538,
+        "allocs": 73,
+        "handles": {
+          "file": 3
+        }
+      }
+    ],
+    "last_sample": {
+      "wave": {
+        "wave_open": 11,
+        "wave_open_ticks": 183,
+        "wave_open_max": 24,
+        "wave_write": 221,
+        "wave_write_ticks": 1479,
+        "wave_write_max": 41,
+        "wave_reset": 10,
+        "wave_reset_ticks": 203,
+        "wave_reset_max": 37,
+        "wave_close": 10,
+        "wave_close_ticks": 12775,
+        "wave_close_max": 2569
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 3025538,
+      "allocs": 73,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "usb": {
+      "write_us": 343056,
+      "write_bytes": 40952,
+      "write_calls": 996,
+      "write_lt_ms": 983,
+      "read_us": 6355054,
+      "read_bytes": 10491238,
+      "read_calls": 21660,
+      "read_lt_ms": 21590,
+      "read_failed": 1392,
+      "read_wait_us": 30265253
+    }
+  },
+  {
+    "longest_music_without_video": {
+      "first": 18488014,
+      "last": 20172709,
+      "packets": 405,
+      "span": {
+        "guest_s": 51.4128,
+        "wall_s": 169.663
+      },
+      "first_151": {
+        "guest_s": 20.3967,
+        "wall_s": 64.669
+      }
+    },
+    "log_sha256": "56ff283f52e4f86e760e7c22c455bd87c149fddcbf5aa851ce04cd5671d07f54",
+    "ticks": {
+      "auth": [
+        18391044
+      ],
+      "complete": [
+        18391044
+      ],
+      "discovery": [
+        18392185
+      ],
+      "first": [
+        18416144
+      ],
+      "yield": [
+        19647617,
+        20102001
+      ],
+      "cancel": [],
+      "goodbye": [
+        21816858
+      ],
+      "loss": [
+        19645489
+      ],
+      "loss_return": [
+        19646875
+      ],
+      "rear": [],
+      "clear": [],
+      "picture": [
+        20458945
+      ],
+      "present": [
+        18416144,
+        20458907
+      ],
+      "radio": [
+        19607213
+      ],
+      "media": [
+        20069853
+      ],
+      "dmb": [
+        20168247
+      ],
+      "phone": [
+        20264354,
+        20714943,
+        21938394
+      ],
+      "nav": [
+        19717553,
+        20401997
+      ]
+    },
+    "cycles": [],
+    "video_pushes": 73,
+    "inputs": [
+      2,
+      3,
+      2,
+      3
+    ],
+    "pcm": {
+      "8192": 407
+    },
+    "pts_deltas": [
+      [
+        85182,
+        2
+      ],
+      [
+        85462,
+        2
+      ],
+      [
+        85278,
+        2
+      ],
+      [
+        85367,
+        2
+      ]
+    ],
+    "video_faults": 0,
+    "nonzero_dma_bytes": 4459520,
+    "final_resources": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 47,
+        "wave_open_max": 25,
+        "wave_write": 554,
+        "wave_write_ticks": 2179,
+        "wave_write_max": 81,
+        "wave_reset": 1,
+        "wave_reset_ticks": 8,
+        "wave_reset_max": 8,
+        "wave_close": 1,
+        "wave_close_ticks": 1005,
+        "wave_close_max": 1005
+      },
+      "sites": {
+        "file0x3c44": 2,
+        "file0x9e24": 1
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 36,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "nonzero_wave_writes": 554,
+    "final": {
+      "auth": true,
+      "goodbye": true,
+      "manual_closed": true,
+      "listener_closed": true
+    },
+    "focus_requests": [
+      [
+        18392329,
+        4
+      ],
+      [
+        18451081,
+        1
+      ],
+      [
+        18451967,
+        1
+      ],
+      [
+        18452785,
+        1
+      ],
+      [
+        18453604,
+        1
+      ],
+      [
+        18454423,
+        1
+      ],
+      [
+        18455243,
+        1
+      ],
+      [
+        18456062,
+        1
+      ],
+      [
+        18456883,
+        1
+      ]
+    ],
+    "sampled_s": 348,
+    "timeline": [
+      {
+        "t": 209,
+        "live": 0,
+        "peak": 0,
+        "allocs": 0,
+        "handles": {
+          "file": 1
+        }
+      },
+      {
+        "t": 274,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 338,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 12,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 403,
+        "live": 5548,
+        "peak": 1489538,
+        "allocs": 14,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 468,
+        "live": 1489538,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 532,
+        "live": 0,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      },
+      {
+        "t": 557,
+        "live": 0,
+        "peak": 1489538,
+        "allocs": 36,
+        "handles": {
+          "file": 3
+        }
+      }
+    ],
+    "last_sample": {
+      "wave": {
+        "wave_open": 2,
+        "wave_open_ticks": 47,
+        "wave_open_max": 25,
+        "wave_write": 554,
+        "wave_write_ticks": 2179,
+        "wave_write_max": 81,
+        "wave_reset": 1,
+        "wave_reset_ticks": 8,
+        "wave_reset_max": 8,
+        "wave_close": 1,
+        "wave_close_ticks": 1005,
+        "wave_close_max": 1005
+      },
+      "sites": {
+        "file0x3c44": 2,
+        "file0x9e24": 1
+      },
+      "blocks": 0,
+      "live": 0,
+      "peak": 1489538,
+      "allocs": 36,
+      "errors": 0,
+      "unmatched": 0,
+      "reused": 0,
+      "handles": {
+        "file": 3
+      }
+    },
+    "usb": {
+      "write_us": 83155,
+      "write_bytes": 15903,
+      "write_calls": 375,
+      "write_lt_ms": 375,
+      "read_us": 2413383,
+      "read_bytes": 4187658,
+      "read_calls": 8632,
+      "read_lt_ms": 8599,
+      "read_failed": 976,
+      "read_wait_us": 21015454
+    }
+  }
+]

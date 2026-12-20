@@ -50,6 +50,8 @@ class Resources:
         self.pending = {}
         self.blocks = {}
         self.handles = {}
+        self.sites = Counter()
+        self.base = base
         self.live = self.peak = self.calls = self.errors = self.replaced = 0
         for off in range(0x1330, 0x32000, 4):
             word = int.from_bytes(pe[off:off+4], 'little')
@@ -96,12 +98,14 @@ class Resources:
             else:
                 self.errors += 1
         elif name == 'close':
+            self.sites[('closed' if ret else 'close_failed') + hex(pc-self.base-4)] += 1
             if ret:
                 self.handles.pop(arg, None)
         elif ret not in (0, 0xffffffff):
+            self.sites[name + hex(pc-self.base-4)] += 1
             self.handles[ret] = name
 
     def sample(self):
-        return dict(wave=dict(self.wave), blocks=len(self.blocks), live=self.live, peak=self.peak,
+        return dict(wave=dict(self.wave), sites=dict(self.sites), blocks=len(self.blocks), live=self.live, peak=self.peak,
                     allocs=self.calls, errors=self.errors, unmatched=len(self.pending),
                     reused=self.replaced, handles=dict(Counter(self.handles.values())))
