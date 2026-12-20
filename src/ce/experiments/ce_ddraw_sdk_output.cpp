@@ -16,6 +16,24 @@ LPDIRECTDRAWSURFACE primary, overlay;
 HWND owner;
 unsigned width, height;
 bool shown;
+#ifdef OASIS_DD_CHAIN39
+#ifndef OASIS_HIDE28
+#error Chain trials require the retained hide-failure gate.
+#endif
+// .061 GDDTDMB 575bc -> 57238 selects the first attached surface.
+// Keep only the enumerated reference, not any descriptor address.
+// This is exclusively for detached, immutable CPU input. No physical
+// mapping, VID lease or DSP handover to a surface in this chain.
+LPDIRECTDRAWSURFACE back;
+HRESULT WINAPI select_back(LPDIRECTDRAWSURFACE s, LPDDSURFACEDESC d, LPVOID)
+{
+    if (s && d && s != overlay && !back && (d->ddsCaps.dwCaps & DDSCAPS_BACKBUFFER))
+        back = s;
+    else if (s)
+        s->Release();
+    return DDENUMRET_CANCEL;
+}
+#endif
 #ifdef OASIS_HIDE28
 // UI-thread local to this provider lifetime. Not a DMA or scanout fence.
 bool hide_failed;
@@ -53,6 +71,12 @@ void release()
             overlay->UpdateOverlay(0, primary, 0, DDOVER_HIDE, 0);
 #endif
         }
+#ifdef OASIS_DD_CHAIN39
+        if (back) {
+            back->Release();
+            back = 0;
+        }
+#endif
         overlay->Release();
     }
     if (primary)
@@ -85,13 +109,25 @@ HRESULT open(HWND window, const I30VideoGeometry &geometry)
     desc.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
     desc.dwWidth = geometry.width;
     desc.dwHeight = geometry.height;
+#ifdef OASIS_DD_CHAIN39
+    // .061 GDDTDMB 574e0-5756c: flags 1027, caps 14, two back buffers.
+    desc.dwFlags |= DDSD_BACKBUFFERCOUNT;
+    desc.dwBackBufferCount = 2;
+    desc.ddsCaps.dwCaps = DDSCAPS_OVERLAY | DDSCAPS_FLIP;
+#else
     desc.ddsCaps.dwCaps = DDSCAPS_OVERLAY | DDSCAPS_VIDEOMEMORY;
+#endif
     desc.ddpfPixelFormat.dwSize = sizeof(desc.ddpfPixelFormat);
     desc.ddpfPixelFormat.dwFlags = DDPF_FOURCC;
     desc.ddpfPixelFormat.dwFourCC = MAKEFOURCC('U', 'Y', 'V', 'Y');
     hr = draw->CreateSurface(&desc, &overlay, 0);
     if (FAILED(hr) || !overlay)
         return FAILED(hr) ? hr : E_FAIL;
+#ifdef OASIS_DD_CHAIN39
+    hr = overlay->EnumAttachedSurfaces(0, select_back);
+    if (FAILED(hr) || !back)
+        return FAILED(hr) ? hr : E_FAIL;
+#endif
     owner = window;
     width = geometry.width;
     height = geometry.height;
@@ -125,7 +161,12 @@ HRESULT paint(HWND window, const I30VideoGeometry &geometry, const unsigned char
     lock.dwSize = sizeof(lock);
     if (!safe(context))
         return E_FAIL;
-    HRESULT hr = overlay->Lock(0, &lock, DDLOCK_WRITEONLY, 0);
+#ifdef OASIS_DD_CHAIN39
+    LPDIRECTDRAWSURFACE target = back;
+#else
+    LPDIRECTDRAWSURFACE target = overlay;
+#endif
+    HRESULT hr = target->Lock(0, &lock, DDLOCK_WRITEONLY, 0);
     if (FAILED(hr))
         return hr;
     bool packed = false;
@@ -140,11 +181,20 @@ HRESULT paint(HWND window, const I30VideoGeometry &geometry, const unsigned char
             capacity = lock.dwSurfaceSize;
         packed = pack(&geometry, pixels, (unsigned char *)lock.lpSurface, capacity, pitch);
     }
-    hr = overlay->Unlock(0);
+    hr = target->Unlock(0);
     if (FAILED(hr))
         return hr;
     if (!packed || !safe(context))
         return E_FAIL;
+#ifdef OASIS_DD_CHAIN39
+    // 57064: let DD rotate backing allocations without waiting for idle.
+    // No right to recycle a physical allocation is inferred from Flip.
+    hr = overlay->Flip(0, 0);
+    if (FAILED(hr) || !safe(context))
+        return FAILED(hr) ? hr : E_FAIL;
+    if (shown)
+        return DD_OK;
+#endif
     RECT source = {0, 0, (LONG)width, (LONG)height};
     hr = overlay->UpdateOverlay(&source, primary, &destination, DDOVER_SHOW, 0);
     if (SUCCEEDED(hr) && !shown) {
