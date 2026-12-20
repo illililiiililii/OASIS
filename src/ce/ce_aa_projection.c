@@ -155,6 +155,9 @@ typedef struct Projection {
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
     uint64_t shared_audio_due, busy_deadline;
+#ifdef OASIS_PROMPT_GAP
+    uint64_t gap_next, gap_end;
+#endif
 #ifdef OASIS_JOIN_20
     uint64_t pair_until;
     unsigned missed_prompt;
@@ -1148,6 +1151,9 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
 static void stop_shared_audio(Projection *video, unsigned mask)
 {
     I30TrialChannels *channels = video->shared_audio;
+#ifdef OASIS_PROMPT_GAP
+    video->gap_end = 0;
+#endif
     if (channels) {
         i30_trial_channels_stop(channels, mask);
 #ifdef OASIS_JOIN_20
@@ -1509,6 +1515,29 @@ static unsigned write_shared_audio(void *context, const uint8_t *pcm, size_t byt
     return result == MMSYSERR_NOERROR ? 0U : result == WAVERR_STILLPLAYING ? 1U : 2U;
 }
 
+#ifdef OASIS_PROMPT_GAP
+/* The .061 SAF mixer restarts its fade on a starved stream. Bridge only
+ * gaps between real mixed blocks, never hold a prompt for its next packet.
+ * No wire credit, audio deadline change, queued catch-up or repeated PCM. */
+static int bridge_prompt_gap(Projection *v, uint64_t now)
+{
+    static const uint8_t silence[I30_PLAYBACK_BYTES] = {0};
+    I30TrialChannels *c = v->shared_audio;
+    if (now < v->gap_next || now >= v->gap_end || v->busy_deadline ||
+        v->audio_state != STREAMING || v->guidance_state != STREAMING ||
+        c->pending[0] || c->pending[1] || c->audio.queue.used[0] || c->audio.queue.used[1])
+        return 1;
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
+        if (v->audio_output->slots[i].dwFlags & WHDR_INQUEUE)
+            return 1;
+    v->gap_next = now + SHARED_AUDIO_PERIOD_MS;
+    MMRESULT rc = submit_pcm(v, silence, sizeof(silence));
+    if (rc == MMSYSERR_NOERROR || rc == WAVERR_STILLPLAYING) return 1;
+    v->gap_end = 0;
+    return lose_audio_focus(v);
+}
+#endif
+
 static int pump_shared_audio(Projection *video)
 {
     I30TrialChannels *channels = video->shared_audio;
@@ -1566,8 +1595,13 @@ next_block:
         !channels->tail_armed &&
         i30_trial_channels_arm_tail(channels, video->guidance_session, now + SHARED_AUDIO_PERIOD_MS))
         return 0;
-    if (!full && !channels->tail_armed)
+    if (!full && !channels->tail_armed) {
+#ifdef OASIS_PROMPT_GAP
+        return bridge_prompt_gap(video, now);
+#else
         return 1;
+#endif
+    }
 #ifdef OASIS_MIX_WINDOW_TRIAL
     /* A deadline left behind by an empty queue can already be expired
      * when music arrives. During an active prompt, let the receiver read
@@ -1602,6 +1636,13 @@ next_block:
                           i30_trial_channels_render(channels, write_shared_audio, video);
     if (rendered < 0)
         return lose_audio_focus(video);
+#ifdef OASIS_PROMPT_GAP
+    if (rendered) {
+        video->gap_next = now + SHARED_AUDIO_PERIOD_MS;
+        video->gap_end = guide && video->audio_state == STREAMING &&
+                         video->guidance_state == STREAMING ? now + 400U : 0;
+    }
+#endif
     if (rendered)
         video->busy_deadline = 0;
     else if (!video->busy_deadline)

@@ -58,11 +58,11 @@ class Music(Continuous):
         return result
 
 
-def run(dirname,pin,files,peer,frames,fragment):
+def run(dirname,pin,files,peer,frames,fragment, *, receiver=Music):
     dll = ROOT/dirname/'i30usb.dll'
     if not __debug__ or sha256(dll.read_bytes()).hexdigest() != pin:
         raise ValueError('check worker binary and assertions')
-    g = Music(dll,files,peer,frames,False,False)
+    g = receiver(dll,files,peer,frames,False,False)
     g.plan(2, True)
     g.fragment = fragment
     g.attach()

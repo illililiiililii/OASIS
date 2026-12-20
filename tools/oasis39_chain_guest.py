@@ -27,7 +27,7 @@ class Observe(guest.ReturnRun):
 
 
 def main(dll, name, profile='a007'):
-    if profile not in ('a007', 'pcm48', 'clean40'):
+    if profile not in ('a007', 'pcm48', 'clean40', 'gap40'):
         raise ValueError(profile)
     if not __debug__ or not name.startswith('virtual-chain39-'):
         raise ValueError('use a new virtual-chain39-* directory')
@@ -49,15 +49,18 @@ def main(dll, name, profile='a007'):
         pref = '/i30-aa-accel.opt'
         replacements = {}
         if profile != 'a007':
-            worker = 'astra35/pcm48-worker' if profile == 'pcm48' else 'astra40/clean-worker'
-            for file, old, new in (
-                ('i30nav.dll', 'c6792de5b1c128fd247ec5d4ed40db05e24566c0689c85a680082d2ccf0b6a92',
-                 'ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216'),
-                ('i30usb.dll', '33ca8c560d06e6e31ec2c8891392f0d8e1a52497f4f80bdd992ff82dcc72445c',
-                 'f5a3b69d8d1a576873c5bc19c4a2f615bf108cdbd3e9a6d15c085d5b5d02ce82' if profile == 'pcm48'
-                 else '403355a466bf83ce38f373fab55505132979a890b970b45bb71aebe4d242b2c6'),
-            ):
-                data = (guest.lab.WORK/worker/file).read_bytes()
+            from oasis40_package import NEW, WORKER, NAV, DRIVER
+            from oasis34_package import REAR
+            from oasis35_package import PIN
+            worker, usb = WORKER, NEW[DRIVER]
+            if profile == 'pcm48':
+                worker = guest.lab.WORK / 'astra35/pcm48-worker'
+                usb = 'f5a3b69d8d1a576873c5bc19c4a2f615bf108cdbd3e9a6d15c085d5b5d02ce82'
+            elif profile == 'clean40':
+                worker = guest.lab.WORK / 'astra40/clean-worker'
+                usb = '403355a466bf83ce38f373fab55505132979a890b970b45bb71aebe4d242b2c6'
+            for file, old, new in (('i30nav.dll', REAR[NAV], NEW[NAV]), ('i30usb.dll', PIN, usb)):
+                data = (worker/file).read_bytes()
                 assert sha256(data).hexdigest() == new
                 replacements['/Application/NAVI/'+file] = old, data
         with mount(0, True) as fs:

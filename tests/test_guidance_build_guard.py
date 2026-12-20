@@ -4,6 +4,12 @@ from build_ce_usb import build
 
 
 class GuidanceBuildGuard(unittest.TestCase):
+    def test_ordered_return_requires_bounded_rejoin_without_lab_trace(self):
+        for options in (dict(prompt_gap=True), dict(ordered_return=True),
+                        dict(ordered_return=True, bounded_exit=True, return_probe=True, media_rejoin=True)):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'Prompt gap|Ordered return|Bounded exit'):
+                build(Path('unused'), Path('unused'), **options)
+
     def test_device_guidance_requires_complete_native_stack(self):
         config = dict(device_build=True, audio_playback=True, bearssl_source=Path('unused'),
                       h264_source=Path('unused'), usb_guidance=True)

@@ -9,7 +9,7 @@ import struct
 from tempfile import TemporaryDirectory
 
 import pefile
-from unicorn.arm_const import UC_ARM_REG_C1_C0_2, UC_ARM_REG_FPEXC, UC_ARM_REG_R1
+from unicorn.arm_const import UC_ARM_REG_C1_C0_2, UC_ARM_REG_FPEXC, UC_ARM_REG_R1, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R2
 
 from emulate_ce_usb import Machine, RAM
 
@@ -23,6 +23,9 @@ FAILED = 0x80004005
 
 
 class DirectDraw(Machine):
+    teardown = ['hide', OVERLAY, PRIMARY, DRAW]
+    span = 24
+
     def __init__(self, path):
         super().__init__(path, rom_evidence=getattr(path, "rom_evidence", None))
         imports = next(item for item in self.pe.DIRECTORY_ENTRY_IMPORT if item.dll.lower() == b'ddraw.dll')
@@ -181,6 +184,71 @@ class DirectDraw(Machine):
         return 0
 
 
+BACK = RAM + 0x500
+DESC = RAM + 0x800
+CHAIN39 = '6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9'
+
+
+class Chain(DirectDraw):
+    teardown = ['hide', BACK, OVERLAY, PRIMARY, DRAW]
+    span = 96
+    mode = ''
+    index = 0
+
+    def __init__(self, path):
+        super().__init__(path)
+        self.com(OVERLAY, {5: 'attached', 7: 'flip'})
+        self.com(BACK, {2: 'release', 19: 'lock', 26: 'unlock'})
+        self.history = []
+        self.cpu.mem_write(SURFACE, b'\xa5' * self.span)
+
+    def create_surface(self, draw, desc, out, outer, *_):
+        caps = self.word(desc + 100)
+        if caps == 0x40:
+            return super().create_surface(draw, desc, out, outer)
+        assert draw == DRAW and PRIMARY in self.objects and OVERLAY not in self.objects and not outer
+        assert caps == 0x14 and self.word(desc+4) == 0x1027 and self.word(desc+24) == 2
+        assert self.cpu.mem_read(desc+76,4) == b'UYVY'
+        if self.reject_overlay:
+            return FAILED
+        self.objects.add(OVERLAY)
+        self.put(out, OVERLAY)
+        return 0
+
+    def attached(self, instance, user, callback, *_):
+        assert instance == OVERLAY and not user and BACK not in self.objects
+        if self.mode == 'absent':
+            return 0
+        self.objects.add(BACK)
+        self.put(DESC, 108)
+        self.put(DESC+100, 8 if self.mode == 'front' else 2)
+        # Tail-call the actual compiled enumeration callback. CANCEL=DD_OK=0.
+        self.cpu.reg_write(UC_ARM_REG_R0, BACK)
+        self.cpu.reg_write(UC_ARM_REG_R1, DESC)
+        self.cpu.reg_write(UC_ARM_REG_R2, user)
+        self.cpu.reg_write(UC_ARM_REG_PC, callback)
+
+    def lock(self, instance, *args):
+        assert instance == BACK and BACK in self.objects
+        self.surface = SURFACE + 32 * ((self.index+1) % 3)
+        self.history.append(self.surface)
+        return super().lock(OVERLAY, *args)
+
+    def unlock(self, instance, rect, *_):
+        assert instance == BACK
+        return super().unlock(OVERLAY, rect)
+
+    def flip(self, instance, override, flags, *_):
+        assert instance == OVERLAY and not (override or flags)
+        assert self.calls['unlock'] == self.calls['flip']
+        if self.mode == 'busy':
+            return STILL_DRAWING
+        if self.mode == 'lose':
+            self.safe_to_present = False
+        self.index += 1
+        return 0
+
+
 class KeyRevocation(DirectDraw):
     """Revoke after SHOW but before the first destination key is painted."""
     stage = None
@@ -198,12 +266,16 @@ class KeyRevocation(DirectDraw):
         return brush
 
 
-def check_key_acquisition(path, stage):
-    a = KeyRevocation(path)
+class ChainRevocation(KeyRevocation, Chain):
+    pass
+
+
+def check_key_acquisition(path, stage, factory=KeyRevocation):
+    a = factory(path)
     a.stage = stage
     assert a.present_status() == 0
     assert a.calls['ReleaseDC'] == 1 and a.calls['DeleteObject'] == 1
-    assert not a.objects and a.lifecycle == ['hide', OVERLAY, PRIMARY, DRAW]
+    assert not a.objects and a.lifecycle == a.teardown
     paints = a.key_paints
     a.stage = None
     a.safe_to_present = True
@@ -227,72 +299,73 @@ def require_revocation(provider, rom):
         snapshot = Snapshot()
         if 'I30DdrawPresentStatus' not in DirectDraw(snapshot).exports:
             raise ValueError('Provider lacks status and ownership retry support')
-        verify(snapshot)
+        chain = sha256(provider).hexdigest() == CHAIN39
+        verify(snapshot, Chain if chain else DirectDraw)
         for stage in ('dc', 'brush'):
-            if check_key_acquisition(snapshot, stage):
+            if check_key_acquisition(snapshot, stage, ChainRevocation if chain else KeyRevocation):
                 raise ValueError('Key painted after display revocation during ' + stage)
     except AssertionError as exc:
         raise ValueError('DirectDraw lifecycle or camera revocation check failed') from exc
 
 
-def verify(path):
+def verify(path, factory=DirectDraw):
     expected = b'\x10\x00\x20\x01\x11\x02\x21\x03' + b'\xa5' * 4
     expected += b'\x10\x04\x20\x05\x11\x06\x21\x07' + b'\xa5' * 4
-    normal = DirectDraw(path)
+    normal = factory(path)
     assert normal.present() == 1
-    assert normal.cpu.mem_read(SURFACE, len(expected)) == expected
+    assert normal.cpu.mem_read(normal.surface, len(expected)) == expected
     assert normal.present() == 1 and normal.calls['create_draw'] == 1
     if normal.calls['GetDCEx']:
         assert normal.key_paints == 1 and normal.calls['ReleaseDC'] == 1
-        key_failure = DirectDraw(path)
+        key_failure = factory(path)
         key_failure.reject_key = True
         assert key_failure.present() == 0 and not key_failure.objects
-        assert key_failure.lifecycle == ['hide', OVERLAY, PRIMARY, DRAW]
+        assert key_failure.lifecycle == factory.teardown
         assert key_failure.key_paints == 0
     normal.yield_output()
-    assert normal.lifecycle == ['hide', OVERLAY, PRIMARY, DRAW]
-    lost = DirectDraw(path)
+    assert normal.lifecycle == factory.teardown
+    lost = factory(path)
     lost.lose_surface = True
     assert lost.present() == 1 and lost.calls['create_draw'] == 2
     lost.yield_output()
     for fault in ('bad_pitch', 'short_surface', 'bad_unlock', 'reject_show', 'preempt'):
-        test = DirectDraw(path)
+        test = factory(path)
         setattr(test, fault, True)
         assert test.present() == 0 and not test.objects, fault
         assert test.calls['unlock'] == 1, fault
         assert test.calls['update'] == (fault == 'reject_show'), fault
         if fault in ('bad_pitch', 'short_surface'):
-            assert test.cpu.mem_read(SURFACE, 24) == b'\xa5' * 24
-    partial = DirectDraw(path)
+            assert test.cpu.mem_read(SURFACE, factory.span) == b'\xa5' * factory.span
+    partial = factory(path)
     partial.reject_overlay = True
     assert partial.present() == 0 and not partial.objects
     assert partial.lifecycle == [PRIMARY, DRAW]
-    denied = DirectDraw(path)
+    denied = factory(path)
     denied.safe_to_present = False
     assert denied.present() == 0 and not denied.calls['create_draw']
     if 'I30DdrawPresentStatus' in normal.exports:
-        busy = DirectDraw(path)
+        busy = factory(path)
         assert busy.present_status() == 1
         busy.busy = True
-        assert busy.present_status() == 0 and busy.lifecycle == ['hide', OVERLAY, PRIMARY, DRAW]
+        assert busy.present_status() == 0 and busy.lifecycle == factory.teardown
         assert not busy.objects
         busy.busy = False
         assert busy.present_status() == 1
         busy.yield_output()
-        permanent = DirectDraw(path)
+        permanent = factory(path)
         permanent.bad_pitch = True
         assert permanent.present_status() == 0xffffffff and not permanent.objects
         for shown in (False, True):
-            locked = DirectDraw(path)
+            locked = factory(path)
             if shown:
                 assert locked.present_status() == 1
-            locked.cpu.mem_write(SURFACE, b'Z' * 24)
+            locked.cpu.mem_write(SURFACE, b'Z' * factory.span)
             locked.revoke_on_lock = True
             assert locked.present_status() == 0
-            assert locked.cpu.mem_read(SURFACE, 24) == b'Z' * 24
+            assert locked.cpu.mem_read(SURFACE, factory.span) == b'Z' * factory.span
             assert locked.calls['unlock'] == 1 + int(shown) and not locked.objects
             assert locked.lifecycle.count('hide') == int(shown)
-        preempted = DirectDraw(path)
+        preempted = factory(path)
         preempted.preempt = True
         assert preempted.present_status() == 0 and not preempted.calls['update'] and not preempted.objects
 

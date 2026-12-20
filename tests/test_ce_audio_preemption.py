@@ -153,6 +153,9 @@ class AudioPreemption(unittest.TestCase):
             self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_CASES',*mode)
         self.run_arm('ce_audio_preemption.c','-DI30_RETURN15_TRIAL')
 
+    def test_oasis40_gap(self):
+        self.run_arm('ce_oasis40_gap.c')
+
     def test_oasis38_soak(self):
         self.run_arm('ce_oasis38_soak.c')
 
@@ -185,7 +188,7 @@ class AudioPreemption(unittest.TestCase):
             limit = 500000 if set(defines) & {'-DI30_VIDEO_BATCH_READ','-DOASIS_PCM_WINDOW'} else 100000
             if source in ('ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
-                          'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c',
+                          'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000

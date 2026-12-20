@@ -12,9 +12,9 @@ from oasis35_package import PIN
 
 ROOT = lab.WORK / 'astra40'
 DEST = ROOT / 'A008-PC-ONLY-HOLD'
-WORKER = ROOT / 'clean-worker'
+WORKER = ROOT / 'gap-worker'
 DD = Path(__file__).resolve().parents[1] / 'build/oasis39-chain/i30ddraw.dll'
-NEW = {DRIVER: '403355a466bf83ce38f373fab55505132979a890b970b45bb71aebe4d242b2c6',
+NEW = {DRIVER: '09d7ad92cb0c2191ca474dd5772d4611c5dfd3bae5de5238b29b2c7fe4b23257',
        NAV: 'ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216',
        DLL: '6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9'}
 
@@ -32,6 +32,7 @@ def providers():
     usb = records['i30usb.dll']
     assert usb['ordered_return'] and usb['media_rejoin'] and records['i30nav.dll']['wait_up_on_reset']
     assert usb['video_decoder'] == 'h264bsd' and usb['vid1_policy'] == 'blocked-no-physical-fence'
+    assert usb['prompt_gap_ms'] == 400
     assert usb['pcm_read_limit'] == 4096 and usb['media_packet_slots'] == usb['playback_slots'] == 4
     assert usb['prompt_packet_ms'] == [20, 40, 80] and usb['usb_guidance']
     result = {k: (DD if k == DLL else WORKER / Path(k).name).read_bytes() for k in NEW}

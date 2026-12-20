@@ -3,70 +3,7 @@ from pathlib import Path
 import os
 
 import emulate_ce_usb as ce
-from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2
-from verify_ce_ddraw_output import (
-    DirectDraw, OVERLAY, PRIMARY, SURFACE, I420, FAILED, STILL_DRAWING, verify,
-)
-
-BACK = ce.RAM + 0x500
-DESC = ce.RAM + 0x800
-
-
-class Chain(DirectDraw):
-    mode = ''
-    index = 0
-
-    def __init__(self, path):
-        super().__init__(path)
-        self.com(OVERLAY, {5: 'attached', 7: 'flip'})
-        self.com(BACK, {2: 'release', 19: 'lock', 26: 'unlock'})
-        self.history = []
-
-    def create_surface(self, draw, desc, out, outer, *_):
-        caps = self.word(desc + 100)
-        if caps == 0x40:
-            return super().create_surface(draw, desc, out, outer)
-        assert PRIMARY in self.objects and not outer
-        assert caps == 0x14 and self.word(desc+4) == 0x1027 and self.word(desc+24) == 2
-        assert self.cpu.mem_read(desc+76,4) == b'UYVY'
-        if self.reject_overlay:
-            return FAILED
-        self.objects.add(OVERLAY)
-        self.put(out, OVERLAY)
-        return 0
-
-    def attached(self, instance, user, callback, *_):
-        assert instance == OVERLAY and not user and BACK not in self.objects
-        if self.mode == 'absent':
-            return 0
-        self.objects.add(BACK)
-        self.put(DESC, 108)
-        self.put(DESC+100, 8 if self.mode == 'front' else 2)
-        # Tail-call the actual compiled enumeration callback. CANCEL=DD_OK=0.
-        self.cpu.reg_write(UC_ARM_REG_R0, BACK)
-        self.cpu.reg_write(UC_ARM_REG_R1, DESC)
-        self.cpu.reg_write(UC_ARM_REG_R2, user)
-        self.cpu.reg_write(UC_ARM_REG_PC, callback)
-
-    def lock(self, instance, *args):
-        assert instance == BACK and BACK in self.objects
-        self.surface = SURFACE + 32 * ((self.index+1) % 3)
-        self.history.append(self.surface)
-        return super().lock(OVERLAY, *args)
-
-    def unlock(self, instance, rect, *_):
-        assert instance == BACK
-        return super().unlock(OVERLAY, rect)
-
-    def flip(self, instance, override, flags, *_):
-        assert instance == OVERLAY and not (override or flags)
-        assert self.calls['unlock'] == self.calls['flip']
-        if self.mode == 'busy':
-            return STILL_DRAWING
-        if self.mode == 'lose':
-            self.safe_to_present = False
-        self.index += 1
-        return 0
+from verify_ce_ddraw_output import Chain, BACK, OVERLAY, SURFACE, I420, verify
 
 
 def run(path):
