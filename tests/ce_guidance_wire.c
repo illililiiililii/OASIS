@@ -327,6 +327,21 @@ int exercise(void)
         media_acks != 3 || guide_acks != 3 || writes != 4 || releases != before + 1) return 4;
 #ifdef OASIS_MEDIA_BURST
     static const uint8_t stop_music[] = {0x80, 2};
+#ifdef OASIS_MEDIA_REJOIN
+    /* A008 offline Samsung observation. Ordered TLS still has to consume
+     * 151 old 8192-byte payloads before STOP. Returning the surface early
+     * must neither re-enable stale audio nor grant it new credits. */
+    fill(burst, sizeof(burst), 20000);
+    for (unsigned i = 0; i < 151; ++i) {
+        now += 105;
+        if (i == 50) v.window = (CE_HANDLE)1;
+        if (!audio_message(&v, 0, DATA, burst, sizeof(burst)) || !pump_shared_audio(&v) ||
+            v.audio_focused || v.audio_output || v.shared_audio->pending[0] ||
+            v.shared_audio->audio.queue.used[0] || v.revoked_inflight != 1U ||
+            media_acks != 3 || writes != 4 || releases != before + 1) return 61;
+    }
+    v.window = (CE_HANDLE)2;
+#endif
     if (v.revoked_inflight != 1U || audio_message(&v,0,DATA,media_frame,11) ||
         !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
         !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||

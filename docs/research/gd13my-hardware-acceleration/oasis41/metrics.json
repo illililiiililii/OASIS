@@ -1,0 +1,200 @@
+{
+  "before": {
+    "file_bytes": 240128,
+    "image": 258048,
+    "writable": {
+      ".idata": 468,
+      ".data": 20
+    }
+  },
+  "after": {
+    "file_bytes": 240128,
+    "image": 258048,
+    "writable": {
+      ".idata": 468,
+      ".data": 20
+    }
+  },
+  "arm": [
+    {
+      "log": "0152ed3f5e646adf8df78e67efbc34db4318f2d8ca87647ded2ce3b4b80f0ac8",
+      "before": {
+        "session": 141256,
+        "live": 141256,
+        "peak": 3383078,
+        "config_to_auth_ms": [
+          535.976,
+          721.272,
+          735.062,
+          667.093,
+          732.383
+        ],
+        "hello_to_auth_ms": [
+          445.697,
+          589.017,
+          596.689,
+          552.676,
+          599.401
+        ]
+      },
+      "after": {
+        "session": 124192,
+        "live": 124192,
+        "peak": 3366014,
+        "config_to_auth_ms": [
+          760.617,
+          658.298,
+          815.445,
+          1047.227,
+          839.029
+        ],
+        "hello_to_auth_ms": [
+          653.346,
+          535.158,
+          646.107,
+          852.148,
+          663.002
+        ]
+      },
+      "delta_median_config_to_auth_ms": 94.173,
+      "delta_median_hello_to_auth_ms": 64.329
+    },
+    {
+      "log": "61748523aa5a0bf037d2816856ab392ce20a2a1498b884e8f7fb139f4150dcba",
+      "before": {
+        "session": 141256,
+        "live": 141256,
+        "peak": 3383078,
+        "config_to_auth_ms": [
+          942.579,
+          1032.598,
+          958.925,
+          919.712,
+          621.344
+        ],
+        "hello_to_auth_ms": [
+          763.046,
+          874.592,
+          809.894,
+          807.029,
+          500.286
+        ]
+      },
+      "after": {
+        "session": 124192,
+        "live": 124192,
+        "peak": 3366014,
+        "config_to_auth_ms": [
+          1183.48,
+          823.895,
+          1239.842,
+          1352.877,
+          578.057
+        ],
+        "hello_to_auth_ms": [
+          967.946,
+          705.939,
+          1026.905,
+          1089.917,
+          490.226
+        ]
+      },
+      "delta_median_config_to_auth_ms": 240.901,
+      "delta_median_hello_to_auth_ms": 160.917
+    }
+  ],
+  "guest_hz": 32768,
+  "samsung": [
+    {
+      "log": "c41d5a75bef2ac706742436c1546dbf351693f5c7572474864796178ed85dd1c",
+      "ticks": {
+        "auth": [
+          18390127
+        ],
+        "complete": [
+          18390127
+        ],
+        "discovery": [
+          18391671
+        ],
+        "present": [
+          18416770
+        ],
+        "yield": [
+          18793069,
+          19722968
+        ],
+        "resume": [
+          18401536,
+          18923738,
+          19896464
+        ],
+        "restart": [
+          18945886
+        ],
+        "cancel": [
+          20156812
+        ],
+        "reply": []
+      },
+      "touch_pairs": 3,
+      "video_push_calls": 62,
+      "pcm_attempts": 123,
+      "dma_bytes": 1539200,
+      "dma_bytes_in_blocks_containing_sound": 732160,
+      "final": {
+        "auth": true,
+        "goodbye": false,
+        "manual_closed": false,
+        "listener_closed": true
+      },
+      "last_resume_to_cancel_s": 7.9451904296875
+    },
+    {
+      "log": "0e60a13e503390d1cdb36923d4cd8653bc5f3d94c3b88d2cc263e70c46be39ba",
+      "ticks": {
+        "auth": [
+          18347854
+        ],
+        "complete": [
+          18347854
+        ],
+        "discovery": [
+          18349263
+        ],
+        "present": [
+          18375705
+        ],
+        "yield": [
+          18858217
+        ],
+        "resume": [
+          18360940
+        ],
+        "restart": [
+          19606955
+        ],
+        "cancel": [],
+        "reply": [
+          21365951
+        ]
+      },
+      "touch_pairs": 4,
+      "video_push_calls": 75,
+      "pcm_attempts": 464,
+      "dma_bytes": 5416320,
+      "dma_bytes_in_blocks_containing_sound": 3120000,
+      "final": {
+        "auth": true,
+        "goodbye": true,
+        "manual_closed": true,
+        "listener_closed": true
+      },
+      "music_after_yield": 151,
+      "music_pcm_bytes": 1236992,
+      "yield_to_audio_stop_s": 15.91217041015625,
+      "clear_to_restart_s": 0.852020263671875,
+      "nz_bytes_before_clear": 1505920
+    }
+  ]
+}

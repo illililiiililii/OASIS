@@ -56,12 +56,15 @@ def run(tmp, deps):
         cmd('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2',
             '-subj', '/CN=' + authority, '-addext', 'basicConstraints=critical,CA:TRUE',
             '-out', authority+'.pem', '-keyout', authority+'.key')
-    for name in ('client', 'first', 'second', 'wrong', 'wrongusage', 'unknown', 'duplicate'):
-        authority = 'foreign' if name == 'unknown' else 'ca'
+    for name in ('client', 'first', 'second', 'wrong', 'wrongusage', 'unknown', 'duplicate',
+                 'intermediate', 'via', 'as_ca'):
+        authority = {'unknown': 'foreign', 'via': 'intermediate'}.get(name, 'ca')
         subject = {'client':'/CN=client', 'wrong':'/O=Other', 'duplicate':'/O=CarService/O=Other'}.get(
             name, '/O=CarService')
         usage = 'clientAuth' if name in ('wrongusage', 'client') else 'serverAuth'
-        (tmp/'usage.cnf').write_text('basicConstraints=CA:FALSE\nextendedKeyUsage='+usage+'\n')
+        is_ca = name in ('intermediate', 'as_ca')
+        constraints = 'basicConstraints=critical,CA:' + ('TRUE' if is_ca else 'FALSE')
+        (tmp/'usage.cnf').write_text(constraints+'\nextendedKeyUsage='+usage+'\n')
         cmd('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', subject,
             '-out', name+'.csr', '-keyout', name+'.key')
         cmd('x509', '-req', '-in', name+'.csr', '-CA', authority+'.pem', '-CAkey', authority+'.key',
@@ -70,6 +73,17 @@ def run(tmp, deps):
     profile = tmp/'service.json'
     profile.write_text(json.dumps(dict(client=digest('client'), ca=digest('ca'), service='CarService',
                                        ca_der=ssl.PEM_cert_to_DER_cert(pem('ca').decode()).hex())))
+    from build_ce_usb import device_identity_header
+    for name, pin in [('foreign', 'ca'), ('first', 'first')]:
+        invalid = tmp/'invalid.json'
+        invalid.write_text(json.dumps(dict(client=digest('client'), ca=digest(pin), service='CarService',
+                                           ca_der=ssl.PEM_cert_to_DER_cert(pem(name).decode()).hex())))
+        try:
+            device_identity_header(invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('accepted invalid enrollment')
     current = build_enrolled(tmp, deps, profile, True)
     previous = WORKER/'i30usb.dll'
     assert sha256(previous.read_bytes()).hexdigest() == NEW[DRIVER]
@@ -121,6 +135,10 @@ def run(tmp, deps):
     for name in ('wrong', 'wrongusage', 'duplicate'):
         trial(name, failure='service identity or usage rejected')
     trial('unknown', failure='no trusted anchor')
+    trial('as_ca', failure='service identity or usage rejected')
+    trial('via', failure='no trusted anchor')
+    (tmp/'via.pem').write_bytes(pem('via') + pem('intermediate'))
+    print('signed intermediate', trial('via'), flush=True)
     trial('first', override={'i30-aare-ca.pem':pem('foreign')})
     trial('unknown', failure='no trusted anchor', override={'i30-aare-ca.pem':pem('foreign')})
     trial('first', failure='enrollment mismatch', override={'i30-aare-client.pem':pem('second')})
@@ -128,6 +146,9 @@ def run(tmp, deps):
     trial('first', unset=3, late=True)
     print('RTC recovered', trial('first', unset=3, delay=7000), flush=True)
     trial('first', failure='UTC changed or expired', jump=3600)
+    trial('first', failure='UTC changed or expired', jump=-5)
+    trial('first', failure='UTC unavailable', at=946684800)
+    trial('first', failure='trust CA outside device UTC validity', at=4102444800)
     end = cmd('x509', '-in', 'first.pem', '-enddate', '-noout').decode().strip()
     expiry = ssl.cert_time_to_seconds(end.split('=',1)[1])
     trial('first', failure='phone certificate rejected at guest UTC', at=expiry+1)
