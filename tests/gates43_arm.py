@@ -73,6 +73,7 @@ class Gate(p.ProbeMachine):
     def CreateFileW(self,path,access,share,security,creation,flags,template):
         name=self.utf16(path)
         assert creation==3
+        if self.fault=='missing':return 0xffffffff
         if access==0x80000000:
             assert name=='\\DiskA\\Application\\test.bin'
             self.opened.add(19)
@@ -93,7 +94,7 @@ class Gate(p.ProbeMachine):
 
     def ReadFile(self,h,ptr,n,got,*_):
         if h==19:
-            data=b'' if self.appread else b'abc'
+            data=b'' if self.appread or self.fault=='truncated' else b'abc'
             self.appread=True
         else:
             assert h==21
@@ -142,6 +143,9 @@ class Gate(p.ProbeMachine):
         return 0
 
     def GetFileAttributesW(self,path,*_):
+        if self.fault=='stop':
+            assert self.utf16(path) in (ROOT+'LONG.RUN',ROOT+'STOP')
+            return 32
         return 0xffffffff
 
     def GetIdleTime(self,*_):return self.ticks//2
@@ -226,18 +230,24 @@ class Gate(p.ProbeMachine):
             print(self.disk.decode()[-370:],flush=True)
             assert not self.heap and b'END OK' in self.disk
         assert self.exit_status==expected and not self.opened
-        if expected in (80,82): assert self.flushed==0 and 'WriteFile' not in self.calls
+        if expected in (80,81,82): assert self.flushed==0 and 'WriteFile' not in self.calls
         if expected==91: assert 'LocalAlloc' not in self.calls
         return self.disk
 
 
 def verify(folder):
     for exe in sorted(folder.glob('*.exe')):
-        for mode,rc in [('internal',80),('nonusb',80),('alias',80),('used',82),
+        for mode,rc in [('internal',80),('nonusb',80),('alias',80),('missing',81),('used',82),
                         ('short',91),('flush',91),('readback',91)]:
             Gate(exe,mode).run_gate(rc)
         if exe.stem!='gate0_probe':
             Gate(exe,'low').run_gate(20)
+        if exe.stem=='sw_decode_bench':
+            stop=Gate(exe,'stop').run_gate(20)
+            assert b'pairs=150' in stop and b'FAIL stop_budget' in stop and b' OPEN ' not in stop
+        if exe.stem=='gate0_probe':
+            partial=Gate(exe,'truncated').run_gate(1)
+            assert b'UNREAD ' in partial and b'END PARTIAL' in partial and b'sha256=' not in partial
         out=Gate(exe,'normal').run_gate(0)
         if exe.stem=='sw_decode_bench':
             assert out.count(b'CRC_OK')==4 and out.count(b'FRAME ')==24
