@@ -43,7 +43,7 @@ def exercise(dll, files, ctx, jump=0, expected=None, clock=None):
     print(expected or 'authenticated, touch, mix and goodbye', jump, g.reads, flush=True)
 
 
-def run(tmp, deps):
+def run(tmp, deps, integrated=False):
     def openssl(*args):
         return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
                               capture_output=True, check=True).stdout
@@ -68,7 +68,9 @@ def run(tmp, deps):
     subprocess.run([sys.executable, '-B', 'tools/build_ce_usb.py', '--compiler', os.environ['GD13MY_HOME_CC'],
                     '--rom-exports', ce.FORMAT, '--bearssl-source', deps/'bearssl-0.6',
                     '--h264-source', deps/'h264bsd', '--device-identity', profile,
-                    *'--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance --playback-four --join-20 --bounded-exit --return-probe'.split(), tmp/'trial'],
+                    *'--device-build --runtime-acceleration --night-sensor --audio-playback --audio-capture --aoa-manufacturer Hyundai --directdraw-output --neon-bgra-opt-in --video-worker --usb-guidance --playback-four --join-20 --bounded-exit'.split(),
+                    *('--ordered-return --pair-multiblock --media-burst --pcm-window --contact-release '
+                      '--media-rejoin --prompt-gap'.split() if integrated else ['--return-probe']), tmp/'trial'],
                    stdout=subprocess.DEVNULL, check=True)
     dll = tmp/'trial-worker/i30usb.dll'
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -98,4 +100,6 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('requires assertions')
     with TemporaryDirectory(prefix='oasis35-') as folder:
-        run(Path(folder), Path(sys.argv[1]))
+        if sys.argv[2:] not in ([], ['--gap40']):
+            raise ValueError('expected dependency directory and optional --gap40')
+        run(Path(folder), Path(sys.argv[1]), bool(sys.argv[2:]))
