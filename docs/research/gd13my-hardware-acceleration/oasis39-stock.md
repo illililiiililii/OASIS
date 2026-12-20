@@ -27,6 +27,12 @@ Local Workspace/astra39/stock8.log SHA256 93274634645a7a4a63d570ad7d8766d969bb3f
 * Three backings 84177000/841a0400/841c9800 at pitch 704, 98/123/206 submissions. No target equal to either observed selected base during submit. Compressed pool descriptor bf0000/83600000/4c1f20 appears at alloc and free sites. Physical addresses are PC guest observations only.
 * Rear request 166.11 → VID2 disabled 166.15 → VID cleanup 220810 at 167.52 → camera geometry and plane enabled by 169.67, then camera pixels (rear.png), no further 803 during rear. Free site 201.14. No observed 804 post to infer quiescence. Camera uses the same plane with a different geometry, without observed TV decode for camera frames. Rear release 279.99 restored TV menu only before switching to FM at 307.53. TV again ~324, 803 by 357.71. Tuner dropped 358.69, two more posts, plane disabled 360.54, free site 363.53. Tuner restored 373.75 → new 803 at 378.15 → visible numbered video (tv-after.png). Media request 401.72 → plane disabled 403.33, free 406.47, close 406.48, iPod UI only. No evidence for general movie playback from this switch.
 
+## Lifetime cross-check
+
+12 alloc-reply descriptors matched 12 later free-request descriptors. 469 lock/unlock pairs include 42 with no observed 803. Ignore any previous reply across a new lock or allocator boundary. The 101 status-zero writers started at 83d94c18 and ended at 83f02b50. A final instruction is not an external bus completion. The 71 BA0 matches survive this stricter correlation.
+
+GDDTDMB 55958 initially stores 80004005. At 559b8 it reloads the output word after 46150. 5b974 saves that result. 5b9c8–5b9f8 branches away for 80004001, 8007000e and 80004005. Other negative returns outside mode 6 can reach 5ba14 unlock → 5ba18 flip. This is static only. All logged flips returned to 5bd78 (2), 5c07c (5) or 5c08c (64). No observation of the negative-status branch. Reuse the DD allocation model without admitting that branch as proof of successful decode.
+
 ## Device boundary
 
 The firmware, not the radio tuner, executed the stock decode in the PC model. It did not model DDR retirement, cache coherency or physical DSS reads. Keep tested software and A007. Reuse the display driver as owner of the scanout chain, not its addresses. Keep the decoded copy separate until the producer can be proven retired. The stock app's visible plane relinquish precedes freeing the compressed pool. Never wait for free on rear entry.
