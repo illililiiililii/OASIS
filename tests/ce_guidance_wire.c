@@ -230,13 +230,26 @@ static int rejoin_case(unsigned fault)
     fill(media_frame,sizeof(media_frame),15555);
     if (!start_shared_audio(&v,0,10) ||
         !audio_message(&v,0,DATA,media_frame,sizeof(media_frame))) return 31;
-    v.window=(CE_HANDLE)2;
-    fail_wave_release=fault==1;
-    if (!yield_preempted_audio(&v) || v.audio_output || v.shared_audio->pending[0]) return 32;
-    fail_wave_release=0;
-    v.window=(CE_HANDLE)1;
-    if (!audio_focus(&v,gain,sizeof(gain)) || !media_barrier(&v) || pong_size) return 33;
-    v.resume_picture=1;
+#ifdef OASIS_DRAIN_TRIAL
+    if (fault==7) {
+        const uint8_t pause[]={0,18,8,4};
+        v.rendered=1;
+        if (!audio_focus(&v,pause,sizeof(pause)) || v.audio_output ||
+            v.resume_phase!=RESUME_PAUSED || v.shared_audio->pending[0]) return 47;
+        if (!audio_focus(&v,gain,sizeof(gain)) || !media_barrier(&v) || !pong_size ||
+            v.resume_phase!=RESUME_WAIT) return 48;
+        fault=0;
+    } else
+#endif
+    {
+        v.window=(CE_HANDLE)2;
+        fail_wave_release=fault==1;
+        if (!yield_preempted_audio(&v) || v.audio_output || v.shared_audio->pending[0]) return 32;
+        fail_wave_release=0;
+        v.window=(CE_HANDLE)1;
+        if (!audio_focus(&v,gain,sizeof(gain)) || !media_barrier(&v) || pong_size) return 33;
+        v.resume_picture=1;
+    }
     if (!media_barrier(&v) || !audio_message(&v,0,DATA,media_frame,sizeof(media_frame)) ||
         writes || media_acks || v.shared_audio->pending[0]) return 34;
     if (fault==1) {
@@ -385,6 +398,9 @@ int exercise(void)
     int result=pump_delayed(1);
 #ifdef OASIS_MEDIA_REJOIN
     for (unsigned i=0; !result && i<7; i++) result=rejoin_case(i);
+#ifdef OASIS_DRAIN_TRIAL
+    if (!result) result=rejoin_case(7);
+#endif
 #endif
     return result;
 #else

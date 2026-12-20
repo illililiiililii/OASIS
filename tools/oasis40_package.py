@@ -56,6 +56,7 @@ def providers(service=False, *, a009=False):
     assert usb['video_decoder'] == 'h264bsd' and usb['vid1_policy'] == 'blocked-no-physical-fence'
     if a009:
         assert usb['prompt_start_slots'] == 2 and usb['poc_single_guard']
+        assert not any(usb.get(k) for k in ('lab_drain_ms', 'lab_music_head_ms'))
     assert usb['prompt_gap_ms'] == 400
     assert usb['pcm_read_limit'] == 4096 and usb['media_packet_slots'] == usb['playback_slots'] == 4
     assert usb['prompt_packet_ms'] == [20, 40, 80] and usb['usb_guidance']

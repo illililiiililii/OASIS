@@ -317,7 +317,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -327,6 +327,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if drain_trial and (not a009 or device_identity or music_head):
+        raise ValueError('Run the audio drain comparison alone on synthetic A009')
     if music_head and (not a009 or device_identity):
         raise ValueError('Music head comparison requires A009 with synthetic credentials')
     if a009 and not (prompt_gap and media_burst and playback_four and pcm_window and usb_guidance):
@@ -523,6 +525,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     units.append('-DOASIS_A009=1')
                     if music_head:
                         units.append('-DOASIS_MUSIC_HEAD=1')
+                    if drain_trial:
+                        units.append('-DOASIS_DRAIN_TRIAL=1')
             if return_probe and target == 'i30usb.dll':
                 units.extend(('-DI30_RETURN15_TRIAL=1','-DI30_TRACE16=1'))
             if device_build:
@@ -674,6 +678,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         report[target]['poc_single_guard'] = True
                         if music_head:
                             report[target]['lab_music_head_ms'] = 20
+                        if drain_trial:
+                            report[target]['lab_drain_ms'] = 2000
                 if return_probe:
                     report[target]['lab_return_probe'] = True
             if local_mtls_test:
@@ -864,6 +870,7 @@ def main(*, _phone_header=None, _stream23=False):
                         help='Advertise the head unit’s clock-based day/night display mode as an AAP sensor')
     parser.add_argument('--audio-playback', action='store_true',
                         help='Advertise and handle a WinCE PCM media sink when its WaveOut format is available')
+    parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
     parser.add_argument('--a009', action='store_true', help='Bounded mixed onset, direct resampling and POC guard')
     parser.add_argument('--prompt-gap', action='store_true', help='Bounded silence after mixed underruns')
@@ -1010,7 +1017,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, music_head=args.music_head)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, music_head=args.music_head, drain_trial=args.drain_trial)
     print(json.dumps(report, indent=2))
 
 

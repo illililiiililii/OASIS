@@ -127,6 +127,10 @@ typedef struct Projection {
      * Never paint or send focus in response to STOP. */
     enum { R15_NONE, R15_YIELDED, R15_RETURNED, R15_WAIT_START } return15;
     uint32_t return15_tick;
+#ifdef OASIS_DRAIN_TRIAL
+    unsigned withholding;
+    uint32_t withhold_since;
+#endif
     unsigned await_restart_picture;
 #endif
     int stock_focus_pending;
@@ -421,6 +425,9 @@ static void reset_video(Projection *video)
 #ifdef I30_RETURN15_TRIAL
     video->return15 = R15_NONE;
 #endif
+#ifdef OASIS_DRAIN_TRIAL
+    video->withholding = 0;
+#endif
 }
 
 #ifdef I30_RETURN15_TRIAL
@@ -439,7 +446,11 @@ static void stop_video(Projection *video)
     /* STOP after yielding to a stock screen closes the decoder. Keep the
      * phone's projected focus request so it can receive the return grant. */
     const unsigned resume_focus = streaming && video->granted_focus == NATIVE &&
-        i30_projection_surface() != video->window ? video->requested_focus : 0;
+        (i30_projection_surface() != video->window
+#ifdef OASIS_DRAIN_TRIAL
+         || (video->withholding && video->return15 == R15_YIELDED)
+#endif
+        ) ? video->requested_focus : 0;
 #ifdef I30_RETURN15_TRIAL
 #ifdef I30_TRACE16
     OutputDebugStringW(video->granted_focus == PROJECTED ?
@@ -806,6 +817,24 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     if (!video->requested_focus)
         return 1;
     unsigned focus = i30_projection_surface() == video->window ? video->requested_focus : NATIVE;
+#ifdef OASIS_DRAIN_TRIAL
+    /* Bounded PC experiment. Keep the existing NATIVE grant while a retired
+     * audio stream is still draining. Continue receiving and servicing all
+     * channels. Do not sleep, move either UI deadline, or postpone a reply. */
+    if (unsolicited && focus == PROJECTED && video->granted_focus == NATIVE &&
+        video->return15 == R15_YIELDED && video->state == STREAMING &&
+        video->usb_audio && video->resume_phase == RESUME_PAUSED &&
+        (video->revoked_inflight & 1U) && video->audio_state == CONFIGURED &&
+        video->audio_session == video->paused_session) {
+        uint32_t now = GetTickCount();
+        if (!video->withholding) {
+            video->withholding = 1;
+            video->withhold_since = now;
+        }
+        if (now - video->withhold_since < 2000U) return 1;
+    }
+    video->withholding = 0;
+#endif
     if (unsolicited && focus == video->granted_focus)
         return 1;
 #ifdef I30_VIDEO_WORKER
@@ -1323,6 +1352,17 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 {
     uint32_t request = 0, ignored = 0;
     const int present = fields(message + 2, length - 2, &request, &ignored);
+#ifdef OASIS_DRAIN_TRIAL
+    /* A phone can release focus after START, before sending any music.
+     * Retain only that session identity. Require a fresh gain AND the
+     * existing matching transport echo before permitting any output. */
+    const int peer_pause = present == 1 && request == 4U && video->usb_audio &&
+        video->audio_focused && video->audio_output && video->shared_audio &&
+        video->audio_state == STREAMING && video->state == STREAMING &&
+        video->rendered && !video->await_restart_picture &&
+        video->granted_focus == PROJECTED && video->window &&
+        i30_projection_surface() == video->window;
+#endif
     if (video->usb_audio && video->playback && present > 0 && (present & 1) && request >= 1U && request <= 3U &&
         i30_projection_surface() == video->window) {
         if (!video->audio_output) {
@@ -1341,6 +1381,14 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         release_audio(video);
 #endif
     }
+#ifdef OASIS_DRAIN_TRIAL
+    if (peer_pause && (video->revoked_inflight & 1U) && !video->close_pending &&
+        i30_projection_surface() == video->window) {
+        video->paused_session = video->audio_session;
+        video->resume_phase = RESUME_PAUSED;
+        video->resume_picture = 1;
+    }
+#endif
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
 #ifdef OASIS_MEDIA_REJOIN
