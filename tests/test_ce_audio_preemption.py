@@ -156,6 +156,19 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis40_passive_trial(self):
         self.run_arm('ce_oasis40_trial.c')
 
+    def test_oasis42_poc(self):
+        src = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-gd13my/aare-build/h264bsd/src'
+        if not src.is_dir():
+            self.skipTest('local h264bsd source required')
+        from build_ce_usb import prepare_h264_poc
+        with TemporaryDirectory() as tmp:
+            current = prepare_h264_poc(src, Path(tmp))
+            old = Path(tmp) / 'previous.o'
+            name = 'h264bsd_pic_order_cnt.c'
+            subprocess.run([CC, '-mcpu=cortex-a8', '-marm', '-Os', '-fshort-wchar',
+                            '-Dh264bsdDecodePicOrderCnt=previous_poc', '-c', src/name, '-o', old], check=True)
+            self.run_arm('ce_oasis42_poc.c', '-I', str(current), str(old), str(current/name))
+
     def test_oasis42_start(self):
         self.run_arm('ce_oasis42_start.c')
         self.run_arm('ce_oasis38_soak.c', '-DOASIS_A009=1', '-DOASIS_PROMPT_GAP=1', '-DOASIS_PLAYBACK_FOUR=1',
@@ -202,7 +215,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000
-            if source in ('ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
+            if source in ('ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
                 cpu.emu_start(entry, 0xfe000, timeout=600_000_000)
             else:
                 cpu.emu_start(entry, 0xfe000, count=limit)
