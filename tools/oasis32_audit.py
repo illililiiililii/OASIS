@@ -38,24 +38,7 @@ def package(wake=False, av=False, a005=False,a006=False,rear=False,utc=False):
         selected,manifest=AV_ROOT,AV_MANIFEST
     assert lab.file_hash(A004_ROOT/'manifest.json')==A004_MANIFEST
     assert lab.file_hash(A003_ROOT/'manifest.json')==A003_MANIFEST
-    assert lab.file_hash(selected/'manifest.json')==manifest
-    actual=inventory(selected/'USB')
-    assert actual==json.loads((selected/'manifest.json').read_bytes())['files']
-    stock=inventory(lab.OEM)
-    assert len(stock)==44 and stock.keys()==actual.keys()
-    diff=sorted(k for k in actual if stock[k]!=actual[k])
-    assert set(diff)=={'gd13my/app.hdr','gd13my/app.spd.000','gd13my/install.crc',
-                       'gd13my/install.ini','i30_2013.ver'},diff
-    usb=selected/'USB'
-    meta={name:(usb/'GD13MY'/name).read_bytes() for name in ('install.ini','install.crc')}
-    meta['i30_2013.ver']=(usb/'i30_2013.ver').read_bytes()
-    assert meta['i30_2013.ver'].split(b'|')[2]==b'GD13MY.KOR.SOP.00.061'
-    verify_inventory(lab.OEM,usb/'GD13MY',meta)
-    cfg=configparser.ConfigParser(interpolation=None)
-    cfg.read_string((selected/'USB/GD13MY/install.ini').read_bytes().decode('utf-8'))
-    assert all(cfg.getint(k,'install')==int(k=='app') for k in
-               ('app','acc','map','micom','bluetooth','bsp'))
-    assert cfg.getint('app','format')==cfg.getint('option','partitioning')==0
+    actual,diff=verify_media(selected,manifest)
     previous=json.loads((A003_ROOT/'installed.json').read_bytes())
     installed=json.loads((A004_ROOT/'installed.json').read_bytes())
     assert len(previous)==123 and previous[DRIVER]==BEFORE and installed==previous|{DRIVER:AFTER}
@@ -93,6 +76,28 @@ def package(wake=False, av=False, a005=False,a006=False,rear=False,utc=False):
     assert abi['sha256']==driver==lab.file_hash(worker/'i30usb.dll')
     return dict(files=len(actual),changed=diff,driver=driver,manifest=manifest,
                 app_only=True,format=False,partitioning=False,dsp=abi['vid1_policy'])
+
+
+def verify_media(selected,manifest):
+    assert lab.file_hash(selected/'manifest.json')==manifest
+    actual=inventory(selected/'USB')
+    assert actual==json.loads((selected/'manifest.json').read_bytes())['files']
+    stock=inventory(lab.OEM)
+    assert len(stock)==44 and stock.keys()==actual.keys()
+    diff=sorted(k for k in actual if stock[k]!=actual[k])
+    assert set(diff)=={'gd13my/app.hdr','gd13my/app.spd.000','gd13my/install.crc',
+                       'gd13my/install.ini','i30_2013.ver'},diff
+    usb=selected/'USB'
+    meta={name:(usb/'GD13MY'/name).read_bytes() for name in ('install.ini','install.crc')}
+    meta['i30_2013.ver']=(usb/'i30_2013.ver').read_bytes()
+    assert meta['i30_2013.ver'].split(b'|')[2]==b'GD13MY.KOR.SOP.00.061'
+    verify_inventory(lab.OEM,usb/'GD13MY',meta)
+    cfg=configparser.ConfigParser(interpolation=None)
+    cfg.read_string((selected/'USB/GD13MY/install.ini').read_bytes().decode('utf-8'))
+    assert all(cfg.getint(k,'install')==int(k=='app') for k in
+               ('app','acc','map','micom','bluetooth','bsp'))
+    assert cfg.getint('app','format')==cfg.getint('option','partitioning')==0
+    return actual,diff
 
 
 def scope(side):

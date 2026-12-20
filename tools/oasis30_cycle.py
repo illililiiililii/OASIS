@@ -89,6 +89,12 @@ def main():
         lab.RUN=lab.WORK/'astra32/cycle-A004-av'
     if root_path == WAKE_ROOT:
         lab.RUN=lab.WORK/'astra32/cycle-A004-wake'
+    cycle(root_path, payloads, manifest)
+
+
+def cycle(root_path, payloads, manifest):
+    if not __debug__ or lab.disk_usage(lab.WORK).free < 12*1024**3:
+        raise ValueError('fresh offline trial only')
     assert lab.RUN.resolve()==lab.RUN
     lab.RUN.mkdir()
     lab.MANIFEST[root_path]=manifest
