@@ -836,7 +836,12 @@ class NativeMenuVideoRun(GuestVideoRun):
         pass
 
     def tap(self, x, y):
-        for _ in range(12):
+        # .061 digen_touch ends a press if another sample is not serviced
+        # within 100 ms. Replaying a backlog of identical DOWNs after that
+        # timeout starts a second contact. For a projected tap queue just
+        # the two edges. The viewer waits for SPI consumption before UP.
+        # Preserve boot/menu holds and caller-defined drag samples.
+        for _ in range(1 if FIRST_FRAME in self.uart.output else 12):
             self.pointer.put((x, y, True))
         self.pointer.put((x, y, False))
 

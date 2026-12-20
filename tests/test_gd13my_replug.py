@@ -26,6 +26,24 @@ def touch(action, x, y, stamp):
     return dict(action=action, x=x, y=y, timestamp_us=stamp)
 
 
+class ProjectionTapTests(unittest.TestCase):
+    def test_two_rapid_identical_taps_keep_all_four_edges(self):
+        from verify_gd13my_virtual_phone import FIRST_FRAME
+        run = SimpleNamespace(pointer=SimpleQueue(), uart=SimpleNamespace(output=FIRST_FRAME))
+        for _ in range(2):
+            NativeMenuVideoRun.tap(run, 339, 238)
+        self.assertEqual([run.pointer.get_nowait() for _ in range(4)],
+                         [(339, 238, True), (339, 238, False)] * 2)
+        self.assertTrue(run.pointer.empty())
+
+    def test_stock_startup_hold_kept(self):
+        run = SimpleNamespace(pointer=SimpleQueue(), uart=SimpleNamespace(output=b''))
+        NativeMenuVideoRun.tap(run, 399, 401)
+        self.assertEqual([run.pointer.get_nowait() for _ in range(13)],
+                         [(399, 401, True)] * 12 + [(399, 401, False)])
+        self.assertTrue(run.pointer.empty())
+
+
 class ModeJournalTests(unittest.TestCase):
     def test_failed_detach_does_not_replace_or_block_next_attempt(self):
         import verify_gd13my_mode_boot as modes
