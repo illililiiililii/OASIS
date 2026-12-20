@@ -71,7 +71,7 @@ static int cancel_completed_transfer(void)
 }
 
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
-static uint8_t batch[4096], data[8192];
+static uint8_t batch[USB_BATCH_BYTES], data[8192];
 static unsigned requested;
 static CE_HANDLE bulk(CE_HANDLE h, UsbNotify n, void *ctx, uint32_t flags, uint32_t size,
                       void *dst, uint32_t pa)
@@ -131,7 +131,9 @@ int exercise(void)
         !batch_case(USB_STAGE_VIDEO, 1, 1023, 512, 512) ||
         !batch_case(USB_STAGE_VIDEO, 1, 1535, 1024, 987) ||
         !batch_case(USB_STAGE_VIDEO, 1, 4096, 4096, 4097) ||
-        !batch_case(USB_STAGE_VIDEO, 1, 8191, 4096, 4096))
+        !batch_case(USB_STAGE_VIDEO, 1, 8191, USB_BATCH_BYTES, USB_BATCH_BYTES) ||
+        !batch_case(USB_STAGE_VIDEO, 1, 8191, USB_BATCH_BYTES, 512) ||
+        !batch_case(USB_STAGE_VIDEO, 1, 8191, USB_BATCH_BYTES, USB_BATCH_BYTES + 1))
         return 1;
 #ifdef OASIS_PCM_WINDOW
     static const UsbFunctions api = {.complete = complete, .status = status,
@@ -141,7 +143,7 @@ int exercise(void)
     cancel = 1;
     cancel_on_close = 2;
     elapsed = sleeps = checks = closes = requested = 0;
-    if (read_pcm(&link, data, 4096) != -1 || closes != 1 || link.batch || requested != 4096)
+    if (read_pcm(&link, data, USB_BATCH_BYTES) != -1 || closes != 1 || link.batch || requested != USB_BATCH_BYTES)
         return 3;
     cancel = gate_closed = cancel_on_close = 0;
 #endif

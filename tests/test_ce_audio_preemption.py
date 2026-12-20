@@ -118,6 +118,7 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_usb_wait.c', '-DI30_VIDEO_FAST_POLL')
         self.run_arm('ce_usb_wait.c', '-DI30_VIDEO_BATCH_READ')
         self.run_arm('ce_usb_wait.c', '-DOASIS_PCM_WINDOW')
+        self.run_arm('ce_usb_wait.c', '-DOASIS_PCM_WINDOW', '-DOASIS_PCM_SPAN_TRIAL')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_reconnect_version_ready_preserves_auth_errors_across_attempts(self):

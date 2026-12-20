@@ -101,7 +101,13 @@ enum { USB_VERSION_MS = 3000, USB_TLS_MS = 8000, USB_VIDEO_MS = 20000 };
 enum UsbDeadlineStage { USB_STAGE_VERSION, USB_STAGE_TLS, USB_STAGE_VIDEO };
 
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
+#ifdef OASIS_PCM_SPAN_TRIAL
+/* PC A/B only. After the first 512-byte packet, the encrypted 8 KiB
+ * message has 15 full packets before its final partial transfer. */
+enum { USB_BATCH_BYTES = 15 * 512 };
+#else
 enum { USB_BATCH_BYTES = 4096 };
+#endif
 CE_HANDLE LocalAlloc(uint32_t, uint32_t);
 CE_HANDLE LocalFree(CE_HANDLE);
 #endif
