@@ -1,0 +1,22 @@
+{
+  "label": "GD13MY.KOR.SOP.00.061.A009",
+  "status": "PC-ONLY-HOLD",
+  "base": [
+    "adfed7b8e7d595b21315789fa09973ffea90b475e4ba9b4c2c41202a7d063ef8",
+    "3efb7abaf8b1d2160436f79524b65a4520bc20a2092612e78671a6380674c8f5"
+  ],
+  "changed": {
+    "/application/navi/i30usb.dll": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c",
+    "/application/navi/i30nav.dll": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216",
+    "/application/navi/i30ddraw.dll": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+  },
+  "retained": {
+    "/application/av/rbmedia_lit.gcf": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+  },
+  "archive": {
+    "APP.hdr": "0c56ce9ba4aefb89b1ad80144534ac1483aef6d229eb143fac822cabc7492e2d",
+    "APP.spd.000": "b455f025a47d0b4a83acb18995bc658395127a3dc17fc90166d4528f2b0735a7"
+  },
+  "manifest": "b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff",
+  "files": 44
+}

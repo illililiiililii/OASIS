@@ -27,8 +27,17 @@ SERVICE = NEW | {DRIVER: 'db5c0d9eda37f6c470a5406e228598cab33774ce821c62a42f2cbd
 BINDING = '18e49d48bc87870e62b876ea4bda4ab9e44c379cb7343938a05b0ceff898000c'
 
 
-def providers(service=False):
+FOLLOW_ROOT = lab.WORK / 'astra42'
+FOLLOW_DEST = FOLLOW_ROOT / 'A009-PC-ONLY-HOLD'
+FOLLOW = SERVICE | {DRIVER: 'b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c'}
+
+
+def providers(service=False, *, a009=False):
     worker, selected = (SERVICE_WORKER, SERVICE) if service else (WORKER, NEW)
+    if a009:
+        if not service:
+            raise ValueError('A009 requires offline service verification')
+        worker, selected = FOLLOW_ROOT / 'candidate-worker', FOLLOW
     if not __debug__:
         raise ValueError('requires assertions')
     records = json.loads((worker / 'abi.json').read_bytes())
@@ -45,6 +54,8 @@ def providers(service=False):
     usb = records['i30usb.dll']
     assert usb['ordered_return'] and usb['media_rejoin'] and records['i30nav.dll']['wait_up_on_reset']
     assert usb['video_decoder'] == 'h264bsd' and usb['vid1_policy'] == 'blocked-no-physical-fence'
+    if a009:
+        assert usb['prompt_start_slots'] == 2 and usb['poc_single_guard']
     assert usb['prompt_gap_ms'] == 400
     assert usb['pcm_read_limit'] == 4096 and usb['media_packet_slots'] == usb['playback_slots'] == 4
     assert usb['prompt_packet_ms'] == [20, 40, 80] and usb['usb_guidance']
@@ -58,9 +69,11 @@ def providers(service=False):
     return result
 
 
-def main(service=False):
+def main(service=False, *, a009=False):
     dest, selected = (SERVICE_DEST, SERVICE) if service else (DEST, NEW)
-    changes = providers(service)
+    if a009:
+        dest, selected = FOLLOW_DEST, FOLLOW
+    changes = providers(service, a009=a009)
     if dest.exists() or dest.resolve() != dest:
         raise ValueError('fresh local output required')
     assert lab.file_hash(UTC_ROOT / 'manifest.json') == UTC_MANIFEST
@@ -86,11 +99,14 @@ def main(service=False):
     if service:
         old = json.loads((DEST/'installed.json').read_bytes())
         assert expected == old | {DRIVER: selected[DRIVER]} and old[DRIVER] == NEW[DRIVER]
-    package(dest, 'GD13MY.KOR.SOP.00.061.A008' + ('-OFFLINE' if service else ''),
+    if a009:
+        assert expected == json.loads((SERVICE_DEST/'installed.json').read_bytes()) | {DRIVER: selected[DRIVER]}
+    suffix = 'A009' if a009 else ('A008-OFFLINE' if service else 'A008')
+    package(dest, 'GD13MY.KOR.SOP.00.061.' + suffix,
             result, expected, UTC_PINS, selected)
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] not in ([], ['--service']):
+    if sys.argv[1:] not in ([], ['--service'], ['--a009']):
         raise ValueError('unexpected profile')
-    main(bool(sys.argv[1:]))
+    main(bool(sys.argv[1:]), a009='--a009' in sys.argv)

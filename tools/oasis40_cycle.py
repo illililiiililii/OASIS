@@ -6,7 +6,7 @@ import sys
 import oasis32_audit as audit
 from oasis30_cycle import lab, cycle, UTC_ROOT, UTC_PINS
 from oasis40_package import ROOT, DEST, NEW, providers, DRIVER, hashes, load, TARGET
-from oasis40_package import SERVICE_ROOT, SERVICE_DEST, SERVICE
+from oasis40_package import SERVICE_ROOT, SERVICE_DEST, SERVICE, FOLLOW_ROOT, FOLLOW_DEST, FOLLOW
 from av10_keep import OFFICIAL
 
 SERVICE_PINS = ('76438ebd1ae9139e84edf50c73111b41c3808037c60e99029a06da6824cce81f',
@@ -29,14 +29,25 @@ JOURNALS = ('3327d6b32bcc351469bffe27cd4f6906463df5fe28547a49f12ae8f15edf09d1',
             '9a5a9686b16599e5b20d4feb840b324ec240fbf8ac84c302bb21e5bd9efc77ee')
 
 
-def selection(service):
+FOLLOW_PINS = ('0c56ce9ba4aefb89b1ad80144534ac1483aef6d229eb143fac822cabc7492e2d',
+               'b455f025a47d0b4a83acb18995bc658395127a3dc17fc90166d4528f2b0735a7')
+FOLLOW_MANIFEST = 'b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff'
+FOLLOW_JOURNALS = ()
+FOLLOW_RESTORE = ()
+
+
+def selection(service, *, a009=False):
+    if a009:
+        if not service:
+            raise ValueError('A009 requires the offline profile')
+        return FOLLOW_DEST, FOLLOW, FOLLOW_MANIFEST, FOLLOW_PINS, FOLLOW_ROOT / 'cycle-A009', FOLLOW_JOURNALS
     if service:
         return SERVICE_DEST, SERVICE, SERVICE_MANIFEST, SERVICE_PINS, SERVICE_ROOT / 'cycle-A008-OFFLINE', SERVICE_JOURNALS
     return DEST, NEW, MANIFEST, PINS, RUN, JOURNALS
 
 
-def offline_trust(entries):
-    """Recognize only the reviewed A008 binary. Never qualify a physical target."""
+def offline_trust(entries, *, a009=False):
+    """Recognize only the reviewed offline binary. Never qualify a physical target."""
     from cryptography import x509
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
@@ -51,11 +62,12 @@ def offline_trust(entries):
     if any(embedded_bench_clock(members)):
         raise ValueError('Embedded bench clock')
     driver = members[DRIVER]
-    if sha256(driver).hexdigest() != SERVICE[DRIVER]:
+    if sha256(driver).hexdigest() != (FOLLOW if a009 else SERVICE)[DRIVER]:
         raise ValueError('Unreviewed USB driver')
     # Read the public certificate from the reviewed PE itself, without any
     # dependency on the local build profile or on the phone fixture.
-    der = driver[0x331ee:0x331ee+909]
+    offset = 0x3313e if a009 else 0x331ee
+    der = driver[offset:offset+909]
     fingerprint = sha256(der).hexdigest()
     if fingerprint != '49e52efc13ad2ed09f204c3b10698bd84bb7105f510558aa14b8119a5c4ad17f' or driver.count(der) != 1:
         raise ValueError('Embedded public CA mismatch')
@@ -74,11 +86,11 @@ def offline_trust(entries):
                 physical_installation='HOLD')
 
 
-def verify(service=False):
-    dest, new, manifest, pins, _, _ = selection(service)
+def verify(service=False, *, a009=False):
+    dest, new, manifest, pins, _, _ = selection(service, a009=a009)
     if not __debug__ or not manifest or len(pins) != 2:
         raise ValueError('requires reviewed A008 manifest and payload hashes')
-    providers(service)
+    providers(service, a009=a009)
     actual, diff = audit.verify_media(dest, manifest)
     previous = load(UTC_ROOT / 'USB/GD13MY')
     current = load(dest / 'USB/GD13MY')
@@ -93,19 +105,20 @@ def verify(service=False):
                   app_only=True, format=False, partitioning=False, dsp='blocked-no-physical-fence')
     if service:
         from oasis40_package import app_files
-        result['offline_trust'] = offline_trust(app_files(*current))
+        result['offline_trust'] = offline_trust(app_files(*current), a009=a009)
     return result
 
 
 def main():
     args = sys.argv[1:]
-    service = args[:1] == ['--service']
+    a009 = args[:1] == ['--a009']
+    service = a009 or args[:1] == ['--service']
     if service:
         args = args[1:]
-    dest, _, manifest, pins, run, journals = selection(service)
+    dest, _, manifest, pins, run, journals = selection(service, a009=a009)
     if args not in (['--verify'], ['--cycle'], ['--audit']):
         raise ValueError('choose --verify, --cycle or --audit')
-    result = dict(package=verify(service))
+    result = dict(package=verify(service, a009=a009))
     if args[0] == '--cycle':
         lab.RUN = run
         cycle(dest, pins, manifest)
@@ -115,11 +128,13 @@ def main():
         if args[0] == '--audit':
             assert tuple(stage['journal'] for stage in stages['install'].values()) == journals
             if service:
-                assert tuple(stage['journal'] for stage in stages['restore'].values()) == SERVICE_RESTORE
+                assert tuple(stage['journal'] for stage in stages['restore'].values()) == (FOLLOW_RESTORE if a009 else SERVICE_RESTORE)
         for phases in stages.values():
             for stage in phases.values():
                 assert not any(n for index, n in stage['sectors'].items() if index not in (0, 2))
-        result.update(stages, folder_delta=audit.folder_delta(stages))
+        result.update(stages)
+        if not a009:
+            result.update(folder_delta=audit.folder_delta(stages))
     print(json.dumps(result, indent=2))
 
 

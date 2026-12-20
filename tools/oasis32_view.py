@@ -1,4 +1,4 @@
-"""OASIS lab only. Boot the installed A004-A008 sectors, no persisted overlay or phone identity."""
+"""OASIS lab only. Boot the installed A004-A009 sectors, no persisted overlay or phone identity."""
 import argparse
 from hashlib import sha256
 from io import RawIOBase
@@ -75,10 +75,14 @@ class Partition(RawIOBase):
         return used
 
 
-def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False,a008=False,dd_chain=False,*,service=False):
+def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,a006=False,rear=False,utc=False,a008=False,dd_chain=False,*,service=False,a009=False):
+    if a009:
+        if a008 or not service:
+            raise ValueError("A009 requires its own offline journals")
+        a008 = True
     if service and not a008:
         raise ValueError('Offline CA requires A008')
-    if a008 and (not __debug__ or av or a005 or a006 or rear or utc or journals != installed(a008=True,service=service)):
+    if a008 and (not __debug__ or av or a005 or a006 or rear or utc or journals != installed(a008=not a009,service=service,a009=a009)):
         raise ValueError('A008 requires its reviewed OEM journals alone')
     if dd_chain and not a008:
         raise ValueError('chain requires A008')
@@ -95,9 +99,9 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
         assert not fs.exists('/i30-aa-safe.opt')
         driver=UTC_DRIVER if utc else REAR[DRIVER] if rear else SIX[DRIVER] if a006 else A005_DRIVER if a005 else NEW[DRIVER] if av else AFTER
         if a008:
-            from oasis40_package import NEW as integrated, DLL, SERVICE
+            from oasis40_package import NEW as integrated, DLL, SERVICE, FOLLOW
             if service:
-                integrated = SERVICE
+                integrated = FOLLOW if a009 else SERVICE
             driver = integrated[DRIVER]
             for key in (NAV, DLL):
                 assert sha256(fs.readbytes(folder+key.split('/')[-1])).hexdigest() == integrated[key]
@@ -122,6 +126,9 @@ def seed(image, journals, identity=False, usb_audio=False, av=False, a005=False,
                 for name in ('i30-aare-ca.der', 'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'):
                     assert not fs.exists(folder+name)
             assert sha256(fs.readbytes(folder+'i30usb.dll')).hexdigest()==driver
+            if a009:
+                for key in (NAV, DLL):
+                    assert sha256(fs.readbytes(folder+key.split('/')[-1])).hexdigest() == integrated[key]
     with mount(2,usb_audio or dd_chain) as fs:
         if a008:
             assert not fs.exists('/i30-aa-accel.opt')
@@ -169,7 +176,11 @@ UTC_JOURNALS=('07cdb9106062a7be959064936a8590ef0d6b32e642d34334f8b7735e6996f896'
               '16127e6587d6872ae828103d0349a93f68743928197ec87e2ddeef274a9e2b7e')
 
 
-def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a008=False,*,service=False):
+def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a008=False,*,service=False,a009=False):
+    if a009:
+        if a008 or not service:
+            raise ValueError("A009 requires its own offline journals")
+        a008 = True
     if service and not a008:
         raise ValueError('Offline CA requires A008')
     if sum((wake,av,a005,a006,rear,utc,a008))>1:
@@ -188,7 +199,7 @@ def installed(wake=False,av=False,a005=False,a006=False,rear=False,utc=False,a00
         source,pins=lab.WORK/'astra35/cycle-A007',UTC_JOURNALS
     if a008:
         from oasis40_cycle import selection
-        _, _, _, _, source, pins = selection(service)
+        _, _, _, _, source, pins = selection(service, a009=a009)
     if len(pins)!=3:
         raise ValueError('No reviewed installation journals for this profile')
     return [(source/('install-'+stage)/'writes.bin',pin) for stage,pin in

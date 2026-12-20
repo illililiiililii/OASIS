@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) 2026-12-21 · A009 신규 OEM 자격 시험 진행. 실차와 실제 DSP 제출 HOLD. 순정 시간 공급 경로와 ARM 혼합·POC 시험을 기록했다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) 가상 설치·복원과 저널 대조 통과. 실폰에서 오류 62 해소. USB 음악 선점 뒤 151개 잔여 패킷, 짧은 복귀 실패 1회. 실차 UTC·복구·실음과 DSP 미확인. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) A008 PC 통합본의 가상 OEM 설치와 복원, 수동 USB·자동 BT·후방·터치·지도 복귀를 확인했다. 가상 음향은 최초 네 구간에서 손실이 있다. 실폰은 등록 지문과 다른 CA 서명 인증서로 인해 서비스 탐색 이전에 중단했다. A007 보존. 실물 USB와 설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
