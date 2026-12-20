@@ -33,7 +33,9 @@ static inline int trial_stop(OASISVidTrial *t, enum OASISTrialStop why)
  * bound the existing pool. The caller sets the measured board-specific
  * memory floor and per-frame watchdog. Zero means unknown, so refuse. */
 static inline int trial_manual(OASISVidTrial *t, enum OASISTrialPhase phase,
-    const OASISPool *p, const OASISFrame *f, uint32_t now, uint32_t free_bytes,
+    const OASISPool *p, const OASISFrame *f,
+    const I30DspPages *in, const I30DspPages *out, unsigned shift,
+    uint32_t now, uint32_t free_bytes,
     uint32_t floor_bytes, uint32_t timeout_ms)
 {
     if (!t || t->phase || t->stop || phase < OASIS_SINGLE || phase > OASIS_SOAK ||
@@ -41,6 +43,12 @@ static inline int trial_manual(OASISVidTrial *t, enum OASISTrialPhase phase,
         p->lease.revoked || p->lease.blockers || p->scan || p->released ||
         p->writer || p->reply || p->copied || !floor_bytes || free_bytes < floor_bytes ||
         !timeout_ms || timeout_ms > 0x7fffffffU) return 0;
+    /* A BOUND flag is insufficient. Validate the caller's current page
+     * vectors without faulting or changing the real lease from an observer. */
+    I30Lease check = p->lease;
+    if (!check.key.handle || check.key.handle == UINT32_MAX || !check.key.slot ||
+        check.key.slot > 16 || check.bytes > 300u*1024u ||
+        !lease_mapping(&check, in, out, check.bytes, shift)) return 0;
     *t = (OASISVidTrial){.phase=phase,.epoch=f->epoch,.frame=f->frame,
         .generation=f->key.generation,.handle=f->key.handle,.slot=f->key.slot,
         .source=f->source,.dest=f->dest,.start_ms=now,.min_free=free_bytes,.free_floor=floor_bytes,.timeout_ms=timeout_ms,
@@ -57,7 +65,9 @@ static inline int trial_watch(OASISVidTrial *t, const OASISPool *p,
     if (!t || !t->phase) return 0;
     if (!p || p->lease.revoked || p->lease.blockers)
         return trial_stop(t,OASIS_PREEMPT);
-    if (p->released || p->owner_epoch != t->epoch ||
+    if (p->released || p->owner_epoch != t->epoch || p->frame != t->frame ||
+        p->lease.key.generation != t->generation ||
+        p->lease.src != t->source || p->lease.dst != t->dest ||
         p->lease.key.handle != t->handle || p->lease.key.slot != t->slot)
         return trial_stop(t,OASIS_STALE);
     uint32_t elapsed = now - t->start_ms;

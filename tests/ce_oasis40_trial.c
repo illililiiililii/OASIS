@@ -3,14 +3,35 @@
 int exercise(void)
 {
     OASISVidTrial t = {0};
-    OASISPool p = {.lease={.key={2,1,9},.state=I30_BOUND}, .owner_epoch=4,.frame=11};
-    OASISFrame f = {p.lease.key,4,11,0,0};
+    uint32_t src = 0x836000, dst[188];
+    I30DspPages in = {0x31000000,0x83600000,4096,1,&src,1};
+    I30DspPages out = {0x32000000,0x8364b000,188*4096,188,dst,1};
+    for (unsigned i=0;i<188;++i) dst[i]=(out.pa+i*4096)>>8;
+    OASISPool p = {0};
+    OASISFrame f;
+    if (!pool_claim(&p,4,2,1) || !pool_bind(&p,p.lease.key,&in,2517,&out,8,&f)) return 18;
     uint32_t start = 0xfffffff0U;
     trial_observe(&t,&p,&f,start,start,100);
-    if (t.count || t.phase || trial_manual(&t,OASIS_OFF,&p,&f,start,100,40,100)) return 1;
-    if (trial_manual(&t,OASIS_SINGLE,&p,&f,start,39,40,100)) return 2;
-    if (!trial_manual(&t,OASIS_SINGLE,&p,&f,start,100,40,100)) return 3;
+    if (t.count || t.phase || trial_manual(&t,OASIS_OFF,&p,&f,&in,&out,8,start,100,40,100)) return 1;
+    if (trial_manual(&t,OASIS_SINGLE,&p,&f,&in,&out,8,start,39,40,100)) return 2;
+    ++dst[187];
+    if (trial_manual(&t,OASIS_SINGLE,&p,&f,&in,&out,8,start,100,40,100) ||
+        p.lease.state != I30_BOUND || t.phase) return 19;
+    --dst[187];
+    if (trial_manual(&t,OASIS_SINGLE,&p,&f,&in,&out,12,start,100,40,100)) return 20;
+    if (!trial_manual(&t,OASIS_SINGLE,&p,&f,&in,&out,8,start,100,40,100)) return 3;
     OASISVidTrial initial=t;
+    OASISPool pending=p;
+    pending.lease.state=I30_DMA;
+    pending.submission=1;
+    lease_block(&pending.lease,I30_DMB,1);
+    if (trial_watch(&t,&pending,start+1,80) || t.stop!=OASIS_PREEMPT ||
+        pending.lease.state!=I30_DMA || pending.released) return 21;
+    t=initial;
+    pending=p;
+    ++pending.lease.key.generation;
+    if (trial_watch(&t,&pending,start+1,80) || t.stop!=OASIS_STALE) return 22;
+    t=initial;
     p.submission=1;
     p.lease.state=I30_DMA;
     p.reply=1;
@@ -76,7 +97,7 @@ int exercise(void)
     if (trial_millifps(&t) != 30306 || trial_millifps(&initial)) return 12;
     t=initial;
     trial_stop(&t,OASIS_CANCEL);
-    if (t.phase || t.stop!=OASIS_CANCEL || trial_manual(&t,OASIS_SINGLE,&p,&f,start,100,40,100))
+    if (t.phase || t.stop!=OASIS_CANCEL || trial_manual(&t,OASIS_SINGLE,&p,&f,&in,&out,8,start,100,40,100))
         return 13;
     return 0;
 }
