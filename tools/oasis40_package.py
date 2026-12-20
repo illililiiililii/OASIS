@@ -1,6 +1,7 @@
 """A008, software decoding only. Build on D: for offline PC qualification."""
 from hashlib import sha256
 import json
+import sys
 from pathlib import Path
 
 from oasis30_cycle import UTC_ROOT, UTC_MANIFEST, UTC_PINS, lab
@@ -19,30 +20,48 @@ NEW = {DRIVER: '09d7ad92cb0c2191ca474dd5772d4611c5dfd3bae5de5238b29b2c7fe4b23257
        DLL: '6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9'}
 
 
-def providers():
+SERVICE_ROOT = lab.WORK / 'astra41'
+SERVICE_DEST = SERVICE_ROOT / 'A008-OFFLINE-PC-ONLY-HOLD'
+SERVICE_WORKER = SERVICE_ROOT / 'offline-worker'
+SERVICE = NEW | {DRIVER: 'db5c0d9eda37f6c470a5406e228598cab33774ce821c62a42f2cbd21afa7e577'}
+BINDING = '18e49d48bc87870e62b876ea4bda4ab9e44c379cb7343938a05b0ceff898000c'
+
+
+def providers(service=False):
+    worker, selected = (SERVICE_WORKER, SERVICE) if service else (WORKER, NEW)
     if not __debug__:
         raise ValueError('requires assertions')
-    records = json.loads((WORKER / 'abi.json').read_bytes())
+    records = json.loads((worker / 'abi.json').read_bytes())
     for file in ('i30usb.dll', 'i30nav.dll'):
         r = records[file]
         assert r['device_build'] and r['bounded_exit'] and r['directdraw_output']
-        assert not any(r.get(k) for k in ('identity_binding', 'lab_return_probe', 'local_mtls_test',
+        if service and file == 'i30usb.dll':
+            assert r['identity_binding'] == BINDING and r['peer_service'] == 'CarService'
+        else:
+            assert not r.get('identity_binding') and not r.get('peer_service')
+        assert not any(r.get(k) for k in ('custom_peer_validation', 'lab_return_probe', 'local_mtls_test',
                                          'aa_diagnostics', 'guidance_trial_virtual_only'))
-        assert r['sha256'] == NEW['/application/navi/' + file]
+        assert r['sha256'] == selected['/application/navi/' + file]
     usb = records['i30usb.dll']
     assert usb['ordered_return'] and usb['media_rejoin'] and records['i30nav.dll']['wait_up_on_reset']
     assert usb['video_decoder'] == 'h264bsd' and usb['vid1_policy'] == 'blocked-no-physical-fence'
     assert usb['prompt_gap_ms'] == 400
     assert usb['pcm_read_limit'] == 4096 and usb['media_packet_slots'] == usb['playback_slots'] == 4
     assert usb['prompt_packet_ms'] == [20, 40, 80] and usb['usb_guidance']
-    result = {k: (DD if k == DLL else WORKER / Path(k).name).read_bytes() for k in NEW}
-    assert {k: sha256(v).hexdigest() for k, v in result.items()} == NEW
+    result = {k: (DD if k == DLL else worker / Path(k).name).read_bytes() for k in selected}
+    assert {k: sha256(v).hexdigest() for k, v in result.items()} == selected
+    if service:
+        driver = result[DRIVER]
+        for label in ('i30-aare-ca.der', 'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt', 'expected phone leaf SHA-256', 'OASIS16 video SETUP'):
+            assert label.encode('utf-16le') not in driver
+        assert b'CarService' in driver and 'phone service identity or usage rejected'.encode('utf-16le') in driver
     return result
 
 
-def main():
-    changes = providers()
-    if DEST.exists() or ROOT.resolve() != ROOT:
+def main(service=False):
+    dest, selected = (SERVICE_DEST, SERVICE) if service else (DEST, NEW)
+    changes = providers(service)
+    if dest.exists() or dest.resolve() != dest:
         raise ValueError('fresh local output required')
     assert lab.file_hash(UTC_ROOT / 'manifest.json') == UTC_MANIFEST
     stock, prior = load(OEM / 'GD13MY'), load(UTC_ROOT / 'USB/GD13MY')
@@ -60,12 +79,18 @@ def main():
     extra = {k: v for k, v in files.items() if k not in original}
     assert len(patches) == 10 and len(extra) == 4
     full = assemble(*stock, original, patches, extra)
-    expected = before | NEW | {TARGET: hashes(stock)[TARGET]}
+    expected = before | selected | {TARGET: hashes(stock)[TARGET]}
     assert hashes(full) == expected
     result = _without_rb(full, expected.copy())
-    assert hashes(result) == before | NEW
-    package(DEST, 'GD13MY.KOR.SOP.00.061.A008', result, expected, UTC_PINS, NEW)
+    assert hashes(result) == before | selected
+    if service:
+        old = json.loads((DEST/'installed.json').read_bytes())
+        assert expected == old | {DRIVER: selected[DRIVER]} and old[DRIVER] == NEW[DRIVER]
+    package(dest, 'GD13MY.KOR.SOP.00.061.A008' + ('-OFFLINE' if service else ''),
+            result, expected, UTC_PINS, selected)
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] not in ([], ['--service']):
+        raise ValueError('unexpected profile')
+    main(bool(sys.argv[1:]))

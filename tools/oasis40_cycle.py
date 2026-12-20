@@ -5,7 +5,13 @@ import sys
 import oasis32_audit as audit
 from oasis30_cycle import lab, cycle, UTC_ROOT, UTC_PINS
 from oasis40_package import ROOT, DEST, NEW, providers, DRIVER, hashes, load, TARGET
+from oasis40_package import SERVICE_ROOT, SERVICE_DEST, SERVICE
 from av10_keep import OFFICIAL
+
+SERVICE_PINS = ('76438ebd1ae9139e84edf50c73111b41c3808037c60e99029a06da6824cce81f',
+                '17b6664be08994462c8bf60aa596597478264e35d76ebca2bd9425988a4edfae')
+SERVICE_MANIFEST = 'ba7315e2b4cb0afbb6db645b87e308175aedf5f090c8c3a683219583c73ea033'
+SERVICE_JOURNALS = ()
 
 PINS = ('4bbe6174d317452db9928a3c387fa3f0fc7dbc91d688d550b6a6b62d97b0825e',
         'd8b88cb9479e00f021109b92113196005222f917c7a6f5b7dc42d2aeb0d4757c')
@@ -16,37 +22,49 @@ JOURNALS = ('3327d6b32bcc351469bffe27cd4f6906463df5fe28547a49f12ae8f15edf09d1',
             '9a5a9686b16599e5b20d4feb840b324ec240fbf8ac84c302bb21e5bd9efc77ee')
 
 
-def verify():
-    if not __debug__ or not MANIFEST or len(PINS) != 2:
+def selection(service):
+    if service:
+        return SERVICE_DEST, SERVICE, SERVICE_MANIFEST, SERVICE_PINS, SERVICE_ROOT / 'cycle-A008-OFFLINE', SERVICE_JOURNALS
+    return DEST, NEW, MANIFEST, PINS, RUN, JOURNALS
+
+
+def verify(service=False):
+    dest, new, manifest, pins, _, _ = selection(service)
+    if not __debug__ or not manifest or len(pins) != 2:
         raise ValueError('requires reviewed A008 manifest and payload hashes')
-    providers()
-    actual, diff = audit.verify_media(DEST, MANIFEST)
+    providers(service)
+    actual, diff = audit.verify_media(dest, manifest)
     previous = load(UTC_ROOT / 'USB/GD13MY')
-    current = load(DEST / 'USB/GD13MY')
+    current = load(dest / 'USB/GD13MY')
     stock = load(lab.OEM / 'GD13MY')
     from hashlib import sha256
-    for pair, pins in ((previous, UTC_PINS), (current, PINS), (stock, OFFICIAL)):
+    for pair, pins in ((previous, UTC_PINS), (current, pins), (stock, OFFICIAL)):
         assert tuple(sha256(d).hexdigest() for d in pair) == pins
     members = hashes(current)
-    assert len(members) == 122 and TARGET not in members and members == hashes(previous) | NEW
-    assert json.loads((DEST / 'installed.json').read_bytes()) == members | {TARGET: hashes(stock)[TARGET]}
+    assert len(members) == 122 and TARGET not in members and members == hashes(previous) | new
+    assert json.loads((dest / 'installed.json').read_bytes()) == members | {TARGET: hashes(stock)[TARGET]}
     assert not any('i30-aare-' in name or name.endswith(('.pem', '.der', '.key')) for name in members)
-    return dict(files=len(actual), changed=diff, driver=NEW[DRIVER], manifest=MANIFEST,
+    return dict(files=len(actual), changed=diff, driver=new[DRIVER], manifest=manifest,
                 app_only=True, format=False, partitioning=False, dsp='blocked-no-physical-fence')
 
 
 def main():
-    if sys.argv[1:] not in (['--verify'], ['--cycle'], ['--audit']):
+    args = sys.argv[1:]
+    service = args[:1] == ['--service']
+    if service:
+        args = args[1:]
+    dest, _, manifest, pins, run, journals = selection(service)
+    if args not in (['--verify'], ['--cycle'], ['--audit']):
         raise ValueError('choose --verify, --cycle or --audit')
-    result = dict(package=verify())
-    if sys.argv[1] == '--cycle':
-        lab.RUN = RUN
-        cycle(DEST, PINS, MANIFEST)
-    if sys.argv[1] != '--verify':
-        audit.RUN = RUN
+    result = dict(package=verify(service))
+    if args[0] == '--cycle':
+        lab.RUN = run
+        cycle(dest, pins, manifest)
+    if args[0] != '--verify':
+        audit.RUN = run
         stages = {side: audit.scope(side) for side in ('install', 'restore')}
-        if sys.argv[1] == '--audit':
-            assert tuple(stage['journal'] for stage in stages['install'].values()) == JOURNALS
+        if args[0] == '--audit':
+            assert tuple(stage['journal'] for stage in stages['install'].values()) == journals
         for phases in stages.values():
             for stage in phases.values():
                 assert not any(n for index, n in stage['sectors'].items() if index not in (0, 2))

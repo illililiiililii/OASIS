@@ -68,7 +68,8 @@ def run(tmp, deps):
             '-CAcreateserial', '-days', '2' if name == 'client' else '1', '-extfile', 'usage.cnf',
             '-out', name+'.pem')
     profile = tmp/'service.json'
-    profile.write_text(json.dumps(dict(client=digest('client'), ca=digest('ca'), service='CarService')))
+    profile.write_text(json.dumps(dict(client=digest('client'), ca=digest('ca'), service='CarService',
+                                       ca_der=ssl.PEM_cert_to_DER_cert(pem('ca').decode()).hex())))
     current = build_enrolled(tmp, deps, profile, True)
     previous = WORKER/'i30usb.dll'
     assert sha256(previous.read_bytes()).hexdigest() == NEW[DRIVER]
@@ -85,6 +86,8 @@ def run(tmp, deps):
         creds = files.copy()
         if dll == previous:
             creds['i30-aare-peer-sha256.txt'] = digest('first').encode()
+        else:
+            del creds['i30-aare-ca.pem']
         creds.update(override or {})
         g = Timed(dll, creds, ctx, frames, False, False)
         g.unset, g.jump, g.user_exit, g.slot_count = unset, jump, True, 4
@@ -118,7 +121,8 @@ def run(tmp, deps):
     for name in ('wrong', 'wrongusage', 'duplicate'):
         trial(name, failure='service identity or usage rejected')
     trial('unknown', failure='no trusted anchor')
-    trial('first', failure='trust anchor mismatch', override={'i30-aare-ca.pem':pem('foreign')})
+    trial('first', override={'i30-aare-ca.pem':pem('foreign')})
+    trial('unknown', failure='no trusted anchor', override={'i30-aare-ca.pem':pem('foreign')})
     trial('first', failure='enrollment mismatch', override={'i30-aare-client.pem':pem('second')})
     trial('first', failure='UTC unavailable', unset=20)
     trial('first', unset=3, late=True)

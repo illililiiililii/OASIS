@@ -239,18 +239,18 @@ def inset_defines(name, value):
 
 
 def device_identity_header(path):
-    """Only public certificate fingerprints enter the CE build."""
+    """Only public certificate digests and, for CarService, the public CA enter CE."""
     def unique(items):
         if len(dict(items)) != len(items):
             raise ValueError('duplicate identity field')
         return dict(items)
-    if path.stat().st_size > 1024:
+    if path.stat().st_size > 9216:
         raise ValueError('expected small public identity JSON')
     data = json.loads(path.read_text(encoding='ascii'), object_pairs_hook=unique)
     service = type(data) is dict and data.get('service') == 'CarService'
     fields = ('client', 'ca') if service else ('client', 'ca', 'peer')
-    if type(data) is not dict or set(data) != set(fields) | ({'service'} if service else set()):
-        raise ValueError('expected client and ca SHA-256 values with peer digest or service CarService')
+    if type(data) is not dict or set(data) != set(fields) | ({'service', 'ca_der'} if service else set()):
+        raise ValueError('expected client and ca SHA-256 values with peer digest or service CarService and public ca_der hex')
     values = []
     for name in fields:
         value = data[name]
@@ -260,7 +260,16 @@ def device_identity_header(path):
         values.append(bytes.fromhex(value))
     if len(set(values)) != len(fields) or bytes(32) in values:
         raise ValueError('distinct nonzero credential fingerprints required')
-    mode = '#define OASIS_CARSERVICE 1\n' if service else ''
+    mode = ''
+    if service:
+        der = bytes.fromhex(data['ca_der'])
+        if not 1 <= len(der) <= 4096 or sha256(der).digest() != values[1]:
+            raise ValueError('public CA does not match enrollment')
+        from cryptography import x509
+        root = x509.load_der_x509_certificate(der)
+        if not root.extensions.get_extension_for_class(x509.BasicConstraints).value.ca:
+            raise ValueError('CA certificate required')
+        mode = '#define OASIS_CARSERVICE 1\nstatic const unsigned char oasis_root[]={' + ','.join(map(str, der)) + '};\n'
     return mode + ''.join('static const unsigned char oasis_' + k + '[32]={' +
                    ','.join(map(str, v)) + '};\n' for k, v in zip(fields, values))
 
@@ -813,7 +822,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--prompt-gap', action='store_true', help='Bounded silence after mixed underruns')
     parser.add_argument('--ordered-return', action='store_true', help='Bounded STOP/START recovery without trace logging')
     parser.add_argument('--return-probe', action='store_true', help='Isolated STOP/START experiment only, not an OEM candidate')
-    parser.add_argument('--device-identity', type=Path, help='Pin public client, ca and peer DER SHA-256 from JSON')
+    parser.add_argument('--device-identity', type=Path, help='Public client and ca hashes plus peer hash or CarService and ca_der hex')
     parser.add_argument('--bounded-exit', action='store_true', help='Yield display then negotiate authenticated local shutdown')
     parser.add_argument('--media-rejoin', action='store_true', help='Private ordered audio regrant experiment')
     parser.add_argument('--contact-release', action='store_true', help='Wait for UP after cancelling a held AA contact')

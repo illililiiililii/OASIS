@@ -242,7 +242,10 @@ typedef struct Session {
     ProtectedMessage microphone_rx;
     uint8_t microphone[128];
 #endif
-    uint8_t ca[4096], dn[512];
+#ifndef OASIS_CARSERVICE
+    uint8_t ca[4096];
+#endif
+    uint8_t dn[512];
     uint8_t client_cert[8192], key_der[4096];
 #ifndef OASIS_ENROLLED
     uint8_t encoded[12289];
@@ -1257,11 +1260,18 @@ static const CE_WCHAR *configure(Session *s, CE_HANDLE ca_file)
     br_x509_certificate ca, key_file;
     const br_x509_pkey *key;
     const br_rsa_private_key *client_key;
+#ifdef OASIS_CARSERVICE
+    /* BearSSL's certificate descriptor is non-const. The DER is read only. */
+    (void)ca_file;
+    int result;
+    ca = (br_x509_certificate){(unsigned char *)oasis_root, sizeof(oasis_root)};
+#else
     int result = decode_credentials(s, ca_file, s->ca, sizeof(s->ca), &ca, 1, 0);
     if (result < 0) {
         debug_file_error(result);
         return L"i30 CE TLS trust CA missing, unreadable or invalid.\r\n";
     }
+#endif
 #ifdef OASIS_CARSERVICE
     /* The OEM clock may settle while the USB link starts. Never authorize
      * against an invented date or a time supplied by the peer. */
@@ -2261,7 +2271,9 @@ static void notify_aare_untrusted_phone(Session *s, const I30Link *link)
 enum I30AuthResult i30_ce_authenticate(const I30Link *link, void (*start_video)(void *),
                                       void (*video_presented)(void *), struct I30FieldDiag *diag)
 {
-#if !I30_LOCAL_MTLS_TEST
+#ifdef OASIS_CARSERVICE
+    CE_HANDLE ca_file = 0;
+#elif !I30_LOCAL_MTLS_TEST
     CE_HANDLE ca_file = open_credential(TLS_PATH L"i30-aare-ca.der", TLS_PATH L"i30-aare-ca.pem");
     if (ca_file == (CE_HANDLE)-1) {
         if (missing_file(GetLastError())) {
@@ -2275,7 +2287,7 @@ enum I30AuthResult i30_ce_authenticate(const I30Link *link, void (*start_video)(
 #endif
     Session *session = LocalAlloc(0x40, sizeof(*session)); /* Fixed, zero initialized. */
     if (!session) {
-#if !I30_LOCAL_MTLS_TEST
+#if !I30_LOCAL_MTLS_TEST && !defined(OASIS_CARSERVICE)
         CloseHandle(ca_file);
 #endif
         OutputDebugStringW(L"i30 CE TLS session allocation failed.\r\n");
