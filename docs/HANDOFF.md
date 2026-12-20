@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) 2026-12-20 · A008 PC-ONLY-HOLD. A007 보존. Workspace/astra40에서 가상 OEM 주기 진행 중. 같은 폴더에 재실행하지 않는다. 순정 믹서 첫 구간 손실은 일부 개선했고 무음 선행 시험은 제외했다. DSP 관찰 헤더와 CE 사전 검사기는 설치본에서 제외한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) 2026-12-20 · A008 PC-ONLY-HOLD. Workspace/astra40의 OEM 주기 종료 0, APP 123개와 공식 복원 119개, 무매체 콜드 부팅 2회 통과. /Application 디렉터리 512바이트 추가. 기존 결과는 --audit으로 재독한다. 가상 USB·BT와 Samsung을 구분한다. Samsung은 기본 검증으로 오류 62, 두 번의 새 AOA 관찰에서 같은 CA 서명 리프를 확인했다. PC의 CA 기반 검증은 제안 상태다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 OASIS 39 guide timing control. In tools/oasis39_late_guide.py use the pinned DD DLL, a fresh virtual-chain39-* folder and --offset8. guide2.log SHA256 f5129f6a478f317af46af17db138dd52800a738a124fbd53cb6b7e16e34ddee0. 23/23 frames credited, 12 guide ACKs, rear and post-rear touch/color, 800 Hz after restart, authenticated exit and stock map. Mixed 10 ms windows (overlap) 56 Wave / 8 McBSP / 10 host. At offset 12, guide1 reached 10/12 then missed the rear session gate, despite 20 mixed host windows. Initial concurrent start check3/4 still fails downstream. Do not delay actual guidance as a workaround. tests/oasis39_host_capture.py <zig> Workspace/astra35/virtual-chain39-guide2/utc.wav pinned 47f12633cd9aeff8f21d8cc7071bac5f6cbb6378cf4d62fcad025235e1ffe7d0. Realtek muted, playback skipped, no physical sound claim.
 

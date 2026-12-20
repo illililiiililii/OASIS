@@ -1,6 +1,6 @@
 # 다음 작업
 
-[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) A008 가상 OEM 설치·복원 기록과 적용된 파일을 대조한 뒤 가상 폰과 Samsung을 구분한다. 실제 순정 서비스 진입, UTC, 복구와 DSP 소유권은 독립적인 실기 증거가 필요하다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) PC 시험의 신뢰 정책을 먼저 결정한다. 사전에 보관한 CA와 서비스 신원을 검증하는 방안을 제안했으며 단일 새 리프 등록이나 임의 상대 허용은 적용하지 않았다. 그 뒤 실폰 영상 정체와 첫 안내 손실을 구분한다. 실기 서비스 진입·복구, RTC, DSP 쓰기 완료·소유권 확보는 아직 열려 있다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Keep TV surfaces driver-owned. Verify actual producer retirement and allocator return independently before any device activation. Distinguish early SAF acceptance from the first actual McBSP DMA source read using the same 20 ms sequence at offsets 0 and 8. Keep the timing controls out of firmware. Recheck PC tap generation with Samsung.
 

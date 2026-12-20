@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) A008 세 DLL 통합본과 APP 단독 가상 매체를 생성했다. 관련 회귀 51건 통과. 실물 설치와 USB 기록 HOLD. 실제 DSP 활성화, 가청 출력과 장치 RTC는 미검증이다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 40](research/gd13my-hardware-acceleration/oasis40/README.md) A008 PC 통합본의 가상 OEM 설치와 복원, 수동 USB·자동 BT·후방·터치·지도 복귀를 확인했다. 가상 음향은 최초 네 구간에서 손실이 있다. 실폰은 등록 지문과 다른 CA 서명 인증서로 인해 서비스 탐색 이전에 중단했다. A007 보존. 실물 USB와 설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 39](research/gd13my-hardware-acceleration/oasis39-stock.md) Stock TV exercised through original demux, VID, interpreted C64x+ and modeled VID2 with tuner loss, rear and re-entry. No device release. CE6 three-buffer output now exercised on A007 in volatile RAM with a Samsung phone. Two rear cycles and authenticated exit. PC tap replay fixed on virtual peer only. Guide and resumed audio reached synthetic host capture with staggered start, not with simultaneous startup. Speaker muted.
 
