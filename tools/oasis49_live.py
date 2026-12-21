@@ -30,12 +30,14 @@ class Controls:
             self.clear_at=None
             print('clear',self.cycles,tick,flush=True)
         if self.armed is not None and m.first:
-            music,wave,loss,deadline=self.armed
+            music,wave,loss,stops,deadline,target=self.armed
             stats=m.monitor.stats
-            if stats['loss_attempt']!=loss or now>deadline:
+            if (stats['loss_attempt']!=loss or stats['music_stop']!=stops or now>deadline or
+                    (target and (stats['music_ack_failed'] or stats['pcm_error'] or stats['peer_goodbye']))):
                 self.armed=None
                 print('auto rear cancelled',tick,flush=True)
-            elif stats['music_data']>=music+2 and stats['wave_nonzero']>wave:
+            elif (stats['music_data']>=max(music+2,target) and stats['wave_nonzero']>wave
+                  and (not target or stats['music_ack_sent']>=target)):
                 self.rear(m,tick)
         if now-self.last<.3:return
         self.last=now
@@ -61,7 +63,19 @@ class Controls:
             self.rear(m,tick)
         elif op=='arm' and m.first and self.clear_at is None:
             stats=m.monitor.stats
-            self.armed=(stats['music_data'],stats['wave_nonzero'],stats['loss_attempt'],now+60)
+            # A single PC-side trigger, evaluated only on the regular display
+            # poll. Do not sleep the guest or synthesize audio to hit a target.
+            self.armed=None
+            if len(args)==1:
+                target=0
+            elif len(args)==2 and args[1].isdigit() and len(args[1])<=4:
+                target=int(args[1])
+                if not 2<=target<=4096 or target<stats['music_data']+2:
+                    return
+            else:
+                return
+            self.armed=(stats['music_data'],stats['wave_nonzero'],stats['loss_attempt'],
+                        stats['music_stop'],now+60,target)
         elif op=='nav':
             m.micom.request_display('navigation')
         elif op=='menu':

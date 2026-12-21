@@ -38,9 +38,9 @@ def check(tmp):
     assert m.dma.playback_transfers==m.dma.playback_halves==1
     stats=m.monitor.stats
     assert stats['dma_nonzero_block_bytes_'+str(m.dma.MCBSP_TX)]==3528
-    def arm():
+    def arm(cmd='arm'):
         harness.last=0
-        (harness.path/'input').write_text('arm')
+        (harness.path/'input').write_text(cmd)
         harness.poll(m)
     arm()
     stats['music_data']+=2
@@ -62,6 +62,24 @@ def check(tmp):
     stats.update(music_data=2,wave_nonzero=1,loss_attempt=1)
     harness.poll(m)
     assert rear==[True,False] and harness.armed is None
+    for bad in ('arm -1','arm bad','arm 4','arm 4097','arm 99999','arm 9 extra'):
+        arm(bad)
+        assert harness.armed is None
+    for key in ('music_stop','music_ack_failed','pcm_error','peer_goodbye'):
+        arm('arm 430')
+        assert harness.armed
+        stats[key]+=1
+        harness.poll(m)
+        assert harness.armed is None and rear==[True,False]
+        stats[key]=0
+    arm('arm 430')
+    stats.update(music_data=426,wave_nonzero=1,music_ack_sent=429)
+    harness.poll(m)
+    assert rear==[True,False]
+    stats['music_ack_sent']+=1
+    harness.poll(m)
+    harness.poll(m)
+    assert rear==[True,False,True] and harness.armed is None
     print('unclocked 0/0, clocked 1/1, nonzero bytes 3528, clear and cancellation OK')
 
 
