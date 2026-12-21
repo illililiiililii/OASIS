@@ -48,7 +48,11 @@ def bench(lines):
 
 def summarize(path):
     assert 0<path.stat().st_size<=1048576
-    data=path.read_bytes()
+    return summarize_bytes(path.read_bytes())
+
+
+def summarize_bytes(data):
+    assert 0<len(data)<=1048576
     lines=data.decode('ascii').splitlines()
     tag,name,ticket=lines[0].split()
     assert (tag,ticket)==('OASIS43','NEW') and lines[1].startswith('BEGIN '+name+' tick=')

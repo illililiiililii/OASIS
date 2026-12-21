@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import re
 import sys
-from gates43_results import summarize
+from gates43_results import summarize_bytes
 
 BASE=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis45/inventory.json'
 RB='/application/av/rbmedia_lit.gcf'
@@ -11,10 +11,15 @@ MANAGER='/application/ucomh_new.exe'
 
 
 def compare(log):
+    with log.open('rb') as f:
+        return compare_bytes(f.read(1048577))
+
+
+def compare_bytes(data):
     if not __debug__:
         raise RuntimeError('Assertions required')
-    report=summarize(log)
-    lines=log.read_bytes().decode('ascii').splitlines()
+    report=summarize_bytes(data)
+    lines=data.decode('ascii').splitlines()
     if report['tool']!='gate0_probe' or not re.fullmatch(r'install.a_absent tick=\d+',lines[2]):
         raise ValueError('Expected a completed Gate47 inventory')
     reference=json.loads(BASE.read_bytes())
