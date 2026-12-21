@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 50 · 음향 경로](research/gd13my-hardware-acceleration/oasis50/README.md) 12월 22일. 삼성폰 유선 raw/ADTS 협상, 고정소수점 ADTS 실폰 복호와 가상폰 안내 혼합 확인. PC 전용 join 후보에서 가상 후방·대시보드 복귀 5/5, 각각 재생 터치 후 비무음 출력 재개 5/5. 자동 음악 복귀 미확인. 정체 구간 PCM 28.4~28.5%, Null 31.1%, LC 32.6%. 전송량 감소로도 영상 정체가 남는다. 기본 PCM 유지. 다음은 브리지 요청 간격·CE 유휴와 정상 종료 분리, 활성 A2DP 수신기에서 안내와 미디어 경로 확인. [현장 기준](research/gd13my-hardware-acceleration/oasis40/FIELD.md) 유지.
+
 [OASIS 49 삼성폰 대조](research/gd13my-hardware-acceleration/oasis49/PAIR.md) 12월 22일. 동일 재생 시계에서 pc4는 음악 없이 가상 후방 5회 복귀했다. 자동 음악 중 pc4와 trial2는 영상 정체, 최장 535·507개 연속 음악 DATA와 후방 복귀 실패를 재현했다. pc4에서 새 프레임 대기 만료를 확인했다. 다음은 선점 전 영상 정체가 시작되는 구간의 폰 송신과 게스트 수신 경계 분리다. 입력·ACK 순서와 8초 제한 유지. 앱 종료, 첫 안내와 실제 가청 출력은 미확인이다. A009 보존, A010 동결, [실기·DSP HOLD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) 순정 관리자 복구 분기는 동일하다. 자동 실행 보존을 위해 기존 구조 유지. pc4 혼합 재생 모형의 추가 무음과 대기 0. 실제 가청 출력·전화·후방 반복은 미확인. NEON 종료, 물리 DSP HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
