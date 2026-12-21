@@ -1,5 +1,6 @@
 """Read-only PC counters. No pointers to audio, images or input coordinates."""
-from collections import Counter
+from collections import Counter, deque
+from time import monotonic_ns
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R6
 
@@ -20,6 +21,27 @@ class Monitor:
         self.stats = Counter()
         self.run = 0
         self.bound = False
+        self.clock = None
+        self.loss = None
+        self.windows = deque(maxlen=8)
+
+    def stamp(self):
+        return (self.clock(), monotonic_ns(), self.stats['music_data'], self.stats['music_bytes'])
+
+    def interval(self, end):
+        tick, wall, packets, size = self.stamp()
+        start, began, first, offset = self.loss
+        return dict(end=end, guest_ticks=tick-start, host_ms=(wall-began)//1000000,
+                    music_packets=packets-first, music_bytes=size-offset)
+
+    def report(self):
+        return dict(bound=self.bound, counts=dict(self.stats), recent=list(self.windows),
+                    pending=self.interval('open') if self.loss is not None else None)
+
+    def mark_loss(self):
+        # Start at the first attempt. A retry cannot shorten an outstanding span.
+        if self.clock and self.loss is None:
+            self.loss = self.stamp()
 
     def record(self, channel, code, length):
         # Same definition as oasis42_metrics.pcm_run. Guidance and control
@@ -29,6 +51,10 @@ class Monitor:
             self.stats['peak_8192_run'] = max(self.run, self.stats['peak_8192_run'])
         elif channel in (3, 4):
             self.run = 0
+        if self.loss is not None and channel == 4 and code in (0x8001, 0x8002):
+            # A new START closes the old interval without claiming a STOP.
+            self.windows.append(self.interval('stop' if code == 0x8002 else 'restart'))
+            self.loss = None
         if channel in (3, 4, 6):
             name = {3:'video', 4:'music', 6:'guide'}[channel]
             if code == 0 and length > 10:
@@ -58,3 +84,5 @@ class Monitor:
                         cpu.reg_read(UC_ARM_REG_R6))
         else:
             self.stats[name] += 1
+            if name == 'loss_attempt':
+                self.mark_loss()

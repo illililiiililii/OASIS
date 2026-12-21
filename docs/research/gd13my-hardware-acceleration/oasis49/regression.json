@@ -1,0 +1,141 @@
+{
+  "pressure": [
+    "pressure 1048576 12 12 1 True True 851968 0 False ['O47 scalar ready', 'O48 scalar memory fallback', 'O47 h264bsd fallback']",
+    "pressure 3145728 12 12 7 True True 3145728 0 False ['O47 scalar ready', 'O48 scalar memory fallback', 'O47 h264bsd fallback']",
+    "pressure 4194304 12 12 0 True True 3473408 0 False ['O47 scalar ready']",
+    "pressure 1048576 12 12 1 True True 851968 0 False ['O47 scalar ready', 'O48 scalar memory fallback', 'O47 h264bsd fallback']",
+    "pressure 3145728 7 12 1 True True 3145728 0 False ['O47 scalar ready', 'O48 scalar memory fallback', 'O47 h264bsd fallback', 'O47 waiting IDR', 'O47 IDR restored']"
+  ],
+  "audio": [
+    {
+      "model": "Gap",
+      "max_lead": 20,
+      "reset_blocks": 1,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082872,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        }
+      ],
+      "peak": 4687352,
+      "gap_silence": 1,
+      "audio_ack_pairs_before_ping": 24,
+      "pings_before_video_ack": 24
+    },
+    {
+      "model": "Paced",
+      "max_lead": 0,
+      "reset_blocks": 0,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082872,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        },
+        {
+          "n": 36,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 36,
+          "credits": 72
+        },
+        {
+          "n": 48,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 48,
+          "credits": 96
+        },
+        {
+          "n": 60,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 60,
+          "credits": 120
+        },
+        {
+          "n": 72,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 72,
+          "credits": 144
+        },
+        {
+          "n": 84,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 84,
+          "credits": 168
+        },
+        {
+          "n": 96,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 96,
+          "credits": 192
+        },
+        {
+          "n": 108,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 108,
+          "credits": 216
+        },
+        {
+          "n": 120,
+          "active": 1082872,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 120,
+          "credits": 240
+        }
+      ],
+      "peak": 4687352,
+      "gap_silence": 0,
+      "audio_ack_pairs_before_ping": 120,
+      "pings_before_video_ack": 120
+    }
+  ]
+}

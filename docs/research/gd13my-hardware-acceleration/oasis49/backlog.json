@@ -1,0 +1,37 @@
+{
+  "arrivals": 405,
+  "progress": [
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315,
+    360,
+    405
+  ],
+  "hidden": 0,
+  "video": 11,
+  "ack": 12,
+  "focus": [
+    2,
+    1
+  ],
+  "counts": {
+    "rear": 1,
+    "closed": 2,
+    "loss": 1,
+    "gain": 1
+  },
+  "credits": [
+    4,
+    6,
+    4,
+    6
+  ],
+  "mix": 2,
+  "goodbye": true,
+  "peak": 4900344,
+  "live": 0
+}

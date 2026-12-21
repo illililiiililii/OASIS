@@ -29,8 +29,13 @@ def check(profile):
     cpu.mem_write(stack+0x24,(stack+256).to_bytes(4,'little'))
     hook=base+mon.sites[0]
     lines=[]
+    mon.clock=lambda: tick
+    tick=0
+    mon.mark_loss()
     for n,(channel,code,size) in enumerate([(4,0,8202)]*405+[(6,0,650),(0,18,4),(3,0,151),
                                                 (4,0,8202),(4,0x8002,2),(4,0,8202)]):
+        tick=n*64
+        if n==300:mon.mark_loss()
         cpu.mem_write(stack+0x1c,channel.to_bytes(4,'little'))
         cpu.mem_write(stack+256,code.to_bytes(2,'big'))
         cpu.reg_write(UC_ARM_REG_R6,size)
@@ -39,6 +44,15 @@ def check(profile):
     assert mon.stats['peak_8192_run']==pcm_run(lines)['packets']==405 and mon.run==1
     assert mon.stats['music_data']==407 and mon.stats['music_stop']==1
     assert mon.stats['focus_requests']==mon.stats['guide_data']==mon.stats['video_data']==1
+    window,=mon.report()['recent']
+    assert window['end']=='stop' and window['guest_ticks']==(405+3+1)*64
+    assert window['music_packets']==406 and window['music_bytes']==406*8192
+    assert window['host_ms']>=0 and mon.report()['pending'] is None
+    for _ in range(10):
+        mon.mark_loss()
+        assert mon.report()['pending']['end']=='open'
+        mon.record(4,0x8001,6)
+    assert len(mon.windows)==8 and all(row['end']=='restart' for row in mon.windows)
     print(profile,dict(mon.stats),pcm_run(lines))
 
 

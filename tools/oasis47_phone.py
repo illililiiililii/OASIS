@@ -39,7 +39,7 @@ class Trial(v.NativeMenuVideoRun):
 
     def report_media(self):
         if self.monitor:
-            print("AAP counters",self.monitor.bound,dict(self.monitor.stats),flush=True)
+            print("AAP counters",self.monitor.report(),flush=True)
 
     def flush_serial(self):
         self.uart.drain_diagnostics()
@@ -140,6 +140,7 @@ def main():
             machine.metrics = metrics
             machine.start_wall = monotonic()
             machine.capture_ddraw = False
+            if monitor:monitor.clock = machine.clock_ticks
             machine.monitor = monitor
             install_test_filetime(machine, guest_hz=v.GUEST_TICKS_PER_SECOND,
                                   observer=machine.observe if monitor else None)
