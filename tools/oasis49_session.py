@@ -6,10 +6,12 @@ from pathlib import Path
 import re
 import sys
 
-EVENTS = ('discovery','scalar','bsd','memory_fallback','frame','bgra','goodbye','local_exit','read_deadline','read_cancel','receive_failed','release','fault')
+EVENTS = ('discovery','scalar','bsd','memory_fallback','frame','bgra','goodbye','local_exit','read_deadline','read_cancel','receive_failed',
+          'resume_timeout','stop_exit','out_stall','release','fault')
 ACTIONS = ('tap','drag','arm','radio','media','dmb','nav','menu','end')
 METRICS = ('music_data','music_bytes','guide_data','guide_bytes','music_stop','guide_stop','video_stop',
-           'peer_goodbye','peer_goodbye_reply','peer_ping','peer_pong','focus_requests',
+           'video_start','data_at_last_video_stop','peer_goodbye','peer_goodbye_reply','peer_ping','peer_pong','focus_requests',
+           'last_video_start_tick','last_video_stop_tick','first_data_after_stop_tick',
            'loss_attempt','video_data','video_bytes','pcm_queued','pcm_busy','pcm_error',
            'video_codec','video_ack_sent','video_ack_failed','music_ack_sent','music_ack_failed',
            'guide_ack_sent','guide_ack_failed','wave_nonzero','peak_8192_run','touch_down','touch_move','touch_up','touch_failed')
@@ -58,9 +60,25 @@ def summarize(raw):
                     before=cycle['at_request']
                     after=counters['counts']
                     checks=('video_stop','video_codec','video_data','video_ack_sent')
-                    if (tick>cycle['clear_tick'] and 'post_clear_progress' not in cycle
-                            and all(after.get(k,0)>before.get(k,0) for k in checks)):
-                        cycle['post_clear_progress']=dict(sample_tick=tick,**{k:after[k] for k in checks})
+                    if tick>cycle['clear_tick']:
+                        seen=cycle.get('post_clear_first_increase',{})
+                        for key in checks:
+                            if key not in seen and after.get(key,0)>before.get(key,0):
+                                seen[key]=[tick,after[key]]
+                        if seen:
+                            cycle['post_clear_first_increase']=seen
+                        # DATA can precede a delayed STOP. Require fresh DATA
+                        # *after* a sampled STOP before flagging a restart.
+                        stop=seen.get('video_stop')
+                        if stop and 'stop_sample_data' not in cycle:
+                            cycle['stop_sample_data']=after.get('video_data',0)
+                        boundary=after.get('data_at_last_video_stop')
+                        if stop and boundary is not None:
+                            cycle['data_at_last_video_stop']=boundary
+                        if (stop and len(seen)==len(checks)
+                                and after.get('video_data',0)>cycle.get('data_at_last_video_stop',cycle['stop_sample_data'])
+                                and 'data_after_stop_tick' not in cycle):
+                            cycle['data_after_stop_tick']=tick
                 usb=literal_eval(line[line.index('{'):line.index('}')+1])
                 transfers.append([usb.get(k,0) for k in
                                   ('read_calls','read_bytes','read_us','read_failed','read_wait_us','write_us')])

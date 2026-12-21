@@ -63,6 +63,9 @@ class Trial(v.NativeMenuVideoRun):
                       ('memory_fallback',b'O48 scalar memory fallback'),('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
                       ('read_deadline',b'USB read deadline reached'),('read_cancel',b'USB read cancelled'),
                       ('receive_failed',b'could not receive a protected AAP message'),
+                      ('resume_timeout',b'event=projection_resume_frame_timeout_map_return'),
+                      ('stop_exit',b'event=projection_peer_ended_map_return'),
+                      ('out_stall',b'event=projection_usb_out_stalled_returning_map'),
                       ('local_exit',b'OASIS local GOODBYE sent'),('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
                   'idr',u.count(b'O47 waiting IDR'),u.count(b'O47 IDR restored'),flush=True)
         if self.trial_operator:

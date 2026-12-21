@@ -60,10 +60,23 @@ class Monitor:
             if code == 0 and length > 10:
                 self.stats[name + '_data'] += 1
                 self.stats[name + '_bytes'] += length - 10
+                if channel == 3 and self.clock and self.stats.get('last_video_stop_tick') is not None:
+                    if 'first_data_after_stop_tick' not in self.stats:
+                        self.stats['first_data_after_stop_tick'] = self.clock()
+            elif channel == 3 and code == 0x8001:
+                self.stats['video_start'] += 1
+                if self.clock:
+                    self.stats['last_video_start_tick'] = self.clock()
             elif channel == 3 and code == 1:
                 self.stats['video_codec'] += 1
             elif code == 0x8002:
                 self.stats[name + '_stop'] += 1
+                if channel == 3:
+                    # Take the boundary at dispatch, between periodic polls.
+                    self.stats['data_at_last_video_stop'] = self.stats['video_data']
+                    if self.clock:
+                        self.stats['last_video_stop_tick'] = self.clock()
+                        self.stats.pop('first_data_after_stop_tick', None)
         elif channel == 0 and code in (11, 12, 15, 16, 18):
             key = {11:'peer_ping', 12:'peer_pong', 15:'peer_goodbye',
                    16:'peer_goodbye_reply', 18:'focus_requests'}[code]

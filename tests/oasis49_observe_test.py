@@ -51,6 +51,18 @@ def check(profile):
     assert window['end']=='stop' and window['guest_ticks']==(405+3+1)*64
     assert window['music_packets']==406 and window['music_bytes']==406*8192
     assert window['host_ms']>=0 and mon.report()['pending'] is None
+    mon.record(3,0x8002,2)
+    tick+=1
+    mon.record(3,0x8001,6)
+    tick+=1
+    mon.record(3,0,151)
+    assert mon.stats['video_start']==mon.stats['data_at_last_video_stop']==1
+    assert mon.stats['video_data']==2
+    assert mon.stats['last_video_stop_tick']==tick-2
+    assert mon.stats['last_video_start_tick']==tick-1
+    assert mon.stats['first_data_after_stop_tick']==tick
+    mon.record(3,0x8002,2)
+    assert 'first_data_after_stop_tick' not in mon.stats
     for _ in range(10):
         mon.mark_loss()
         assert mon.report()['pending']['end']=='open'

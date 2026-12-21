@@ -41,14 +41,21 @@ AAP counters {'bound':True,'counts':{'music_data':3,'video_data':11,'wave_nonzer
         self.assertEqual((window['video_ack_sent'],window['music_ack_sent']),(0,2))
 
     def test_progress_requires_fresh_post_clear_sample(self):
-        row=b"AAP counters {'bound':True,'counts':{'video_stop':1,'video_codec':2,'video_data':9,'video_ack_sent':10}}\n"
+        row=b"AAP counters {'bound':True,'counts':{'video_stop':1,'video_codec':2,'video_data':9,'video_ack_sent':10},'pending':None,'recent':[]}\n"
         for at,expected in ((b'clear 1',False),(b'135 100000',True)):
             raw=self.sample.replace(at,row+at)
             cycle=summarize(raw)['rear'][0]
-            self.assertEqual('post_clear_progress' in cycle,expected)
-        self.assertEqual(cycle['post_clear_progress']['sample_tick'],100000)
+            self.assertEqual('post_clear_first_increase' in cycle,expected)
+        self.assertEqual(cycle['post_clear_first_increase']['video_data'],[100000,9])
+        self.assertNotIn('data_after_stop_tick',cycle)
+        for before,restarted in ((8,True),(9,False)):
+            exact=raw.replace(b"'video_data':9",b"'video_data':9,'data_at_last_video_stop':%d"%before)
+            self.assertEqual('data_after_stop_tick' in summarize(exact)['rear'][0],restarted)
+        extra=row.replace(b"'video_data':9",b"'video_data':10")+b'136 101000 True {} [] idr 0 0\n'
+        more=summarize(raw.replace(b'final True',extra+b'final True'))['rear'][0]
+        self.assertEqual(more['data_after_stop_tick'],101000)
         for missing in (b'video_stop',b'video_codec',b'video_data',b'video_ack_sent'):
-            self.assertNotIn('post_clear_progress',summarize(raw.replace(missing,b'other'))['rear'][0])
+            self.assertNotIn(missing.decode(),summarize(raw.replace(missing,b'other'))['rear'][0]['post_clear_first_increase'])
         with self.assertRaises(ValueError):
             summarize(raw.replace(b'clear 1 99072',b'clear 1 200'))
 
