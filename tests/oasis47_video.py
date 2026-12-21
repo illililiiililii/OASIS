@@ -11,6 +11,17 @@ from emulate_ce_usb import TlsUsbClient
 from verify_ff10 import Native,BASE
 
 
+def ping_id(index):
+    # AAP ping timestamp is a protobuf varint.
+    value=index+1
+    data=bytearray()
+    while value>=128:
+        data.append((value&127)|128)
+        value>>=7
+    data.append(value)
+    return bytes(data)
+
+
 class Phone(Timed):
     loaded=False
     LoadLibraryW=Native.LoadLibraryW
@@ -27,11 +38,11 @@ class Phone(Timed):
         super().send_video(index)
         self.focus_probe=wait
         if wait:
-            self.service_frame(bytes([0,11,8,index+1]))
+            self.service_frame(bytes([0,11,8])+ping_id(index))
 
     def dispatch_secure(self,channel,flags,message):
         if self.focus_probe and channel==0 and message[:2]==bytes([0,12]):
-            assert message==bytes([0,12,8,len(self.control_order)+1])
+            assert message==bytes([0,12,8])+ping_id(len(self.control_order))
             self.control_order.append((self.video_acks,self.projected))
             assert self.task and self.handles[self.ready][1]
             self.cpu.emu_stop()

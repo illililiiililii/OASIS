@@ -7,6 +7,7 @@ import json
 from oasis36_continuous import Continuous,Bench
 from oasis48_pipeline import Current,BASE,DEPS,run
 from oasis48_pressure import gop
+from oasis47_video import ping_id
 
 
 class Overlap(Current):
@@ -23,7 +24,7 @@ class Overlap(Current):
             self.pair()
             self.service_frame(bytes(10)+self.music,4)
             self.service_frame(bytes(10)+self.guide,6)
-        self.service_frame(bytes([0,11,8,index+1]))
+        self.service_frame(bytes([0,11,8])+ping_id(index))
 
     def dispatch_secure(self,ch,flags,msg):
         if self.started_video and ch==0 and msg[:2]==bytes([0,12]):
@@ -72,8 +73,8 @@ class Paced(Overlap):
 class Gap(Paced): pass
 
 
-def measure(dll,creds,ctx,cls):
-    stream=gop()*(2 if cls==Gap else 10)
+def measure(dll,creds,ctx,cls,cycles=10):
+    stream=gop()*(2 if cls==Gap else cycles)
     total=len(stream)
     g=cls(dll,creds,ctx,stream,False,False)
     g.mode,g.user_exit,g.slot_count='overlap',True,4

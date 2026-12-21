@@ -1,0 +1,78 @@
+{
+  "model": "Paced",
+  "max_lead": 0,
+  "reset_blocks": 0,
+  "peak": 4687332,
+  "gap_silence": 0,
+  "audio_ack_pairs_before_ping": 1200,
+  "pings_before_video_ack": 1200,
+  "source": "4fd346b",
+  "ranges": {
+    "n": [
+      12,
+      1200
+    ],
+    "active": [
+      1082852,
+      1082852
+    ],
+    "committed": [
+      3473408,
+      3604480
+    ],
+    "handles": [
+      4,
+      4
+    ],
+    "wave": [
+      4,
+      4
+    ],
+    "blocks": [
+      12,
+      1200
+    ],
+    "credits": [
+      24,
+      2400
+    ]
+  },
+  "every_300": [
+    {
+      "n": 300,
+      "active": 1082852,
+      "committed": 3604480,
+      "handles": 4,
+      "wave": 4,
+      "blocks": 300,
+      "credits": 600
+    },
+    {
+      "n": 600,
+      "active": 1082852,
+      "committed": 3604480,
+      "handles": 4,
+      "wave": 4,
+      "blocks": 600,
+      "credits": 1200
+    },
+    {
+      "n": 900,
+      "active": 1082852,
+      "committed": 3604480,
+      "handles": 4,
+      "wave": 4,
+      "blocks": 900,
+      "credits": 1800
+    },
+    {
+      "n": 1200,
+      "active": 1082852,
+      "committed": 3604480,
+      "handles": 4,
+      "wave": 4,
+      "blocks": 1200,
+      "credits": 2400
+    }
+  ]
+}
