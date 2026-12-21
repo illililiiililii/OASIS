@@ -89,7 +89,7 @@ class Scratch(ReadOnlyUsbStorage):
         super().write(endpoint,data)
 
 
-def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False):
+def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False, study48=None):
     if not __debug__ or len(sys.argv)!=3 or not all(s.isalnum() for s in sys.argv[1:]):
         raise ValueError('bundle and fresh run ID')
     assert sum((sw44,ram44,compare45,sw46,gate47))<=1
@@ -99,6 +99,9 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False):
         from gates47_media import ROOT, validate
         bundle = ROOT/sys.argv[1]/'gate0_probe'
         folder = ROOT/sys.argv[2]
+    if study48:
+        assert gate47 and study48 in ('control','probe')
+        folder=WORK/'astra48'/sys.argv[2]
     folder.mkdir()
     pin='a9029adcc50958892cc32c4febb3999c0f45d894adccd75af26d345d6985fb24' if compare45 else PIN
     if ram44:
@@ -127,6 +130,9 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False):
     start=bench.OemMediaRun.__init__
     def watch(run,*args,**kwargs):
         start(run,*args,**kwargs)
+        if study48:
+            from gates48_writes import instrument
+            instrument(run,args[1],folder)
         # Common import veneers are identical. Match each EXE by its
         # separate entry point, never by shared import stubs.
         for exe in (bundle/'USB/OASIS43').glob('*.exe'):
@@ -142,7 +148,13 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False):
     if gate47:actions[-3]=(5050061,112,71)
     if sw44 or sw46:actions[-3]=(5050061,262,71)
     if ram44 or compare45:actions[-3]=(5050061,35,71)
+    if study48=='control':
+        # Select the same EXE but never open the File menu.
+        del actions[-2:]
     def navigate(run):
+        if study48 and run.clock_ticks()>=5650000:
+            run.send_panel_command(['stop'])
+            return True
         if actions and run.clock_ticks()>=actions[0][0]:
             _,x,y=actions.pop(0)
             run.send_panel_command(['tap',str(x),str(y)])
@@ -155,6 +167,8 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False):
          '--usb-disk',carrier,'--staged-usb',bundle,'--staged-usb-32k',
          '--boot-clock-mhz','32','--ui-control',panel,'--frame',folder/'oem.png',
          '--seconds','3000' if sw46 else '1800','--disk',bare,'--empty-app-diagnostic','--volatile-partition','2']
+    if study48:
+        cmd+=['--ram-journal',folder/'settings.bin']
     with read_share(MEDIA),bind(bundle,pin) as check,read_share(bare):
         sys.argv[1:]=list(map(str,cmd))
         check()

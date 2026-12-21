@@ -13,11 +13,13 @@ from oasis26_oem import OEM
 from unicorn.arm_const import UC_ARM_REG_R4,UC_ARM_REG_R5,UC_ARM_REG_R6,UC_ARM_REG_R11,UC_ARM_REG_R2
 
 
-def cases():
+def cases(exe=None):
     name='/application/ucomh_new.exe'
-    exe,=[v for k,v in app_files(*load(OEM/'GD13MY')) if k.casefold()==name]
+    if exe is None:
+        exe,=[v for k,v in app_files(*load(OEM/'GD13MY')) if k.casefold()==name]
     digest=sha256(exe).hexdigest()
-    assert digest==baseline()['stock_app'][name]['sha256']
+    ref=baseline()
+    assert digest in {ref[key][name]['sha256'] for key in ('stock_app','a009_app')}
     vm=Arm(exe)
     def wide(p):
         return bytes(vm.cpu.mem_read(p,100)).decode('utf16','ignore').split('\0')[0]

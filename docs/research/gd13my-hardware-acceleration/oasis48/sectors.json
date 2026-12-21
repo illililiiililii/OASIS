@@ -1,0 +1,81 @@
+{
+  "entry": 5176403,
+  "control": {
+    "trace": [
+      {
+        "tick": 768743,
+        "lba": 7999505,
+        "digest": "52e0488053de2e309b045d9d4e4e9a3690397433b26527f6d03f5d07d6423551",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 768788,
+        "lba": 7999507,
+        "digest": "2b51dd5b36038ff06d6e6de54c674886c1da27415045f0c26a4f4f302a37ec0a",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 768800,
+        "lba": 7999505,
+        "digest": "6a6aacea4b459801019b3a10e8b4a16a77e7d57e7b9cfe9f8e5e442c99a97e1a",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 768807,
+        "lba": 7997470,
+        "digest": "85fcc12d238c836eddc7a1eb0cf4e481398d62b08d89dd0bebabdbdf1da600bf",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 768812,
+        "lba": 7998487,
+        "digest": "85fcc12d238c836eddc7a1eb0cf4e481398d62b08d89dd0bebabdbdf1da600bf",
+        "pc": "0xd1585c74"
+      }
+    ],
+    "journal": "fe8c58490461f33aa332e3292130f5cf58637215d4609b1f446c6d30cc6ebb0d"
+  },
+  "probe": {
+    "trace": [
+      {
+        "tick": 769337,
+        "lba": 7999505,
+        "digest": "52e0488053de2e309b045d9d4e4e9a3690397433b26527f6d03f5d07d6423551",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 769382,
+        "lba": 7999507,
+        "digest": "2b51dd5b36038ff06d6e6de54c674886c1da27415045f0c26a4f4f302a37ec0a",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 769394,
+        "lba": 7999505,
+        "digest": "6a6aacea4b459801019b3a10e8b4a16a77e7d57e7b9cfe9f8e5e442c99a97e1a",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 769401,
+        "lba": 7997470,
+        "digest": "85fcc12d238c836eddc7a1eb0cf4e481398d62b08d89dd0bebabdbdf1da600bf",
+        "pc": "0xd1585c74"
+      },
+      {
+        "tick": 769406,
+        "lba": 7998487,
+        "digest": "85fcc12d238c836eddc7a1eb0cf4e481398d62b08d89dd0bebabdbdf1da600bf",
+        "pc": "0xd1585c74"
+      }
+    ],
+    "journal": "fe8c58490461f33aa332e3292130f5cf58637215d4609b1f446c6d30cc6ebb0d"
+  },
+  "path": "/System/calib.cgf",
+  "bytes": 82,
+  "fat": [
+    7997470,
+    7998487
+  ],
+  "directory": 7999505,
+  "data": 7999507
+}

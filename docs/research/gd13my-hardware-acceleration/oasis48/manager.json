@@ -1,0 +1,203 @@
+{
+  "stock": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "a009": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "headers": {
+    "0xee": [
+      5,
+      6
+    ],
+    "0x105": [
+      156,
+      160
+    ],
+    "0x139": [
+      176,
+      192
+    ],
+    "0x2a8": [
+      0,
+      46
+    ],
+    "0x2a9": [
+      0,
+      105
+    ],
+    "0x2aa": [
+      0,
+      51
+    ],
+    "0x2ab": [
+      0,
+      48
+    ],
+    "0x2ac": [
+      0,
+      98
+    ],
+    "0x2ad": [
+      0,
+      111
+    ],
+    "0x2ae": [
+      0,
+      111
+    ],
+    "0x2af": [
+      0,
+      116
+    ],
+    "0x2b0": [
+      0,
+      68
+    ],
+    "0x2b1": [
+      0,
+      2
+    ],
+    "0x2b5": [
+      0,
+      176
+    ],
+    "0x2b6": [
+      0,
+      7
+    ],
+    "0x2b9": [
+      0,
+      4
+    ],
+    "0x2bd": [
+      0,
+      142
+    ],
+    "0x2be": [
+      0,
+      7
+    ],
+    "0x2cc": [
+      0,
+      32
+    ],
+    "0x2cf": [
+      0,
+      96
+    ]
+  },
+  "sections": {
+    ".text": {
+      "start": "0x400",
+      "bytes": 171008,
+      "changed": 5,
+      "added": 0
+    },
+    ".rdata": {
+      "start": "0x2a000",
+      "bytes": 34304,
+      "changed": 0,
+      "added": 0
+    },
+    ".data": {
+      "start": "0x32600",
+      "bytes": 3072,
+      "changed": 0,
+      "added": 0
+    },
+    ".pdata": {
+      "start": "0x33200",
+      "bytes": 8192,
+      "changed": 0,
+      "added": 0
+    },
+    ".rsrc": {
+      "start": "0x35200",
+      "bytes": 277504,
+      "changed": 40203,
+      "added": 0
+    },
+    ".i30boot": {
+      "start": "0x78e00",
+      "bytes": 1024,
+      "changed": 0,
+      "added": 1024
+    }
+  },
+  "instructions": {
+    "0x11528": {
+      "file": "0x928",
+      "old": "orr r3, r3, #0x95",
+      "new": "orr r3, r3, #0x70"
+    },
+    "0x1ffdc": {
+      "file": "0xf3dc",
+      "old": "mov r5, #1",
+      "new": "b #0x8b000"
+    }
+  },
+  "resources": {
+    "(2, 101, 1042)": {
+      "size": 20604,
+      "stock": "f2731243974e65eb7738af09b2faa898b9e7c9bb3224f7dccabca0cbf030190b",
+      "a009": "a1c3f3e2c4aceab35bcfcf0dd00ef003c64bda5ed350dd2b9254ed8a0ab3cbde"
+    },
+    "(2, 102, 1042)": {
+      "size": 19828,
+      "stock": "b5915296ea3eef46603ad72261f8d7b50eac858bdc441afeb6bd8ffc14fc4dff",
+      "a009": "7e175ea380fe39df2f6aed10eacd16b25451226bdd20041dc37d8514b1e40827"
+    }
+  },
+  "button": [
+    [
+      336,
+      405,
+      129,
+      53
+    ],
+    [
+      336,
+      368,
+      129,
+      53
+    ]
+  ],
+  "marker": {
+    "missing": "0x442c4",
+    "present": "0x44304",
+    "1": 1,
+    "2": 2,
+    "255": 1
+  },
+  "resume": [
+    {
+      "attrs": "0xffffffff",
+      "copy": null,
+      "pc": "0x16370",
+      "fault": "0x11"
+    },
+    {
+      "attrs": "0x20",
+      "copy": null,
+      "pc": "0x16370",
+      "fault": "0x11"
+    },
+    {
+      "attrs": "0x10",
+      "copy": 0,
+      "pc": "0x16330",
+      "source": "\\DiskB\\install.exe",
+      "launch_request": "\\temp\\install.exe"
+    },
+    {
+      "attrs": "0x10",
+      "copy": 1,
+      "pc": "0x16330",
+      "source": "\\DiskB\\install.exe",
+      "launch_request": "\\temp\\install.exe"
+    }
+  ],
+  "omission_model": {
+    "members": 121,
+    "different": [
+      "/application/ucomh_new.exe"
+    ]
+  }
+}
