@@ -1,0 +1,450 @@
+{
+  "profile": "strict synthetic TLS; guest cadence only, no physical audio",
+  "before": [
+    {
+      "model": "Paced",
+      "max_lead": 20,
+      "reset_blocks": 1,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082852,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        },
+        {
+          "n": 36,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 36,
+          "credits": 72
+        },
+        {
+          "n": 48,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 48,
+          "credits": 96
+        },
+        {
+          "n": 60,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 60,
+          "credits": 120
+        },
+        {
+          "n": 72,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 72,
+          "credits": 144
+        },
+        {
+          "n": 84,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 84,
+          "credits": 168
+        },
+        {
+          "n": 96,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 96,
+          "credits": 192
+        },
+        {
+          "n": 108,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 108,
+          "credits": 216
+        },
+        {
+          "n": 120,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 120,
+          "credits": 240
+        }
+      ],
+      "peak": 4687332,
+      "gap_silence": 1,
+      "audio_ack_pairs_before_ping": 120,
+      "pings_before_video_ack": 120
+    },
+    {
+      "model": "Overlap",
+      "max_lead": null,
+      "reset_blocks": 0,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082852,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        },
+        {
+          "n": 36,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 36,
+          "credits": 72
+        },
+        {
+          "n": 48,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 48,
+          "credits": 96
+        },
+        {
+          "n": 60,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 60,
+          "credits": 120
+        },
+        {
+          "n": 72,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 72,
+          "credits": 144
+        },
+        {
+          "n": 84,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 84,
+          "credits": 168
+        },
+        {
+          "n": 96,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 96,
+          "credits": 192
+        },
+        {
+          "n": 108,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 108,
+          "credits": 216
+        },
+        {
+          "n": 120,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 120,
+          "credits": 240
+        }
+      ],
+      "peak": 4687332,
+      "gap_silence": 118,
+      "audio_ack_pairs_before_ping": 120,
+      "pings_before_video_ack": 120
+    }
+  ],
+  "after": [
+    {
+      "model": "Paced",
+      "max_lead": 0,
+      "reset_blocks": 0,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082852,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        },
+        {
+          "n": 36,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 36,
+          "credits": 72
+        },
+        {
+          "n": 48,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 48,
+          "credits": 96
+        },
+        {
+          "n": 60,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 60,
+          "credits": 120
+        },
+        {
+          "n": 72,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 72,
+          "credits": 144
+        },
+        {
+          "n": 84,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 84,
+          "credits": 168
+        },
+        {
+          "n": 96,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 96,
+          "credits": 192
+        },
+        {
+          "n": 108,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 108,
+          "credits": 216
+        },
+        {
+          "n": 120,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 120,
+          "credits": 240
+        }
+      ],
+      "peak": 4687332,
+      "gap_silence": 0,
+      "audio_ack_pairs_before_ping": 120,
+      "pings_before_video_ack": 120
+    },
+    {
+      "model": "Overlap",
+      "max_lead": null,
+      "reset_blocks": 0,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082852,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        },
+        {
+          "n": 36,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 36,
+          "credits": 72
+        },
+        {
+          "n": 48,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 48,
+          "credits": 96
+        },
+        {
+          "n": 60,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 60,
+          "credits": 120
+        },
+        {
+          "n": 72,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 72,
+          "credits": 144
+        },
+        {
+          "n": 84,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 84,
+          "credits": 168
+        },
+        {
+          "n": 96,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 96,
+          "credits": 192
+        },
+        {
+          "n": 108,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 108,
+          "credits": 216
+        },
+        {
+          "n": 120,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 120,
+          "credits": 240
+        }
+      ],
+      "peak": 4687332,
+      "gap_silence": 0,
+      "audio_ack_pairs_before_ping": 120,
+      "pings_before_video_ack": 120
+    },
+    {
+      "model": "Gap",
+      "max_lead": 20,
+      "reset_blocks": 1,
+      "samples": [
+        {
+          "n": 12,
+          "active": 1082852,
+          "committed": 3473408,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 12,
+          "credits": 24
+        },
+        {
+          "n": 24,
+          "active": 1082852,
+          "committed": 3604480,
+          "handles": 4,
+          "wave": 4,
+          "blocks": 24,
+          "credits": 48
+        }
+      ],
+      "peak": 4687332,
+      "gap_silence": 1,
+      "audio_ack_pairs_before_ping": 24,
+      "pings_before_video_ack": 24
+    }
+  ],
+  "phone_pins": {
+    "i30usb.dll": {
+      "bytes": 244224,
+      "sha256": "c32c959f57b904f4bb1b5b152ef08384c969d9eec03bf829a79e5355a65b5519"
+    },
+    "i30sf48.dll": {
+      "bytes": 1713152,
+      "sha256": "e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4"
+    }
+  }
+}

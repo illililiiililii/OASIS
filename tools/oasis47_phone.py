@@ -55,11 +55,11 @@ def selection(args):
         return ROOT,DRIVER,CODEC,PINS
     if args == ['--samsung','--dev48']:
         root=lab.WORK/'astra48'
-        driver=root/'pc3-dev48-worker/i30usb.dll'
+        driver=root/'pc4-dev48-worker/i30usb.dll'
         codec=root/'pressure/i30sf48.dll'
         return root,driver,codec,{
             ROM:PINS[ROM], lab.CLOCK:PINS[lab.CLOCK],
-            driver:'afb398e5d59e92f39d2314084e9d1354989189077e72eb1ea60c1fc9ea9021dc',
+            driver:'c32c959f57b904f4bb1b5b152ef08384c969d9eec03bf829a79e5355a65b5519',
             codec:'e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4'}
     raise ValueError('choose --samsung or --samsung --dev48')
 

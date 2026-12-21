@@ -1768,6 +1768,13 @@ next_block:
 #ifdef OASIS_PROMPT_GAP
     if (rendered) {
         video->gap_next = now + SHARED_AUDIO_PERIOD_MS;
+#ifdef OASIS_DEV48
+        /* At exactly the next PCM boundary, a video-fragment poll may run
+         * before the following music and guidance packets are dispatched.
+         * A gap exists only after that boundary. Never postpone real PCM,
+         * and retain the normal cadence between subsequent silent blocks. */
+        ++video->gap_next;
+#endif
         video->gap_end = guide && video->audio_state == STREAMING &&
                          video->guidance_state == STREAMING ? now + 400U : 0;
     }
