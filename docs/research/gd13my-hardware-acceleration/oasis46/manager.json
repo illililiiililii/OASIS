@@ -1,0 +1,32 @@
+{
+  "manager": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "model": "USB branch, simulated file calls only",
+  "cases": [
+    {
+      "attrs": "0xffffffff",
+      "copy": null,
+      "pc": "0x16370",
+      "fault": "0x11"
+    },
+    {
+      "attrs": "0x20",
+      "copy": null,
+      "pc": "0x16370",
+      "fault": "0x11"
+    },
+    {
+      "attrs": "0x10",
+      "copy": 0,
+      "pc": "0x16330",
+      "source": "\\DiskB\\install.exe",
+      "launch_request": "\\temp\\install.exe"
+    },
+    {
+      "attrs": "0x10",
+      "copy": 1,
+      "pc": "0x16330",
+      "source": "\\DiskB\\install.exe",
+      "launch_request": "\\temp\\install.exe"
+    }
+  ]
+}

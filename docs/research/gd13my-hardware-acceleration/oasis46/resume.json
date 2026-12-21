@@ -1,0 +1,157 @@
+{
+  "branch": "resume",
+  "seeds": [
+    "49e6a09b077e77774e0bc8e7f0acd427b4fdc4dcbb4b3e1ec4c2a00b848dbea2",
+    "60a1456fe886feff2da0da4583f261e5f37ffdc7526c1b38dea27d00efacdb82"
+  ],
+  "phases": {
+    "applied": {
+      "journal": "2ddece3f1db5e08b75d546fa5d9a24946274abba76893355f1324fe17818efa2",
+      "report": "cb868c885d4ab0188e66a2f50d65e08ffd5aeda030f35358a17cab17ecb1f51f",
+      "sectors": [
+        328562,
+        0,
+        0
+      ],
+      "spans": 11,
+      "protected_writes": 0,
+      "normal": true,
+      "marker_delete": "0x1",
+      "delete_fail_messages": 4,
+      "minimum_free": {
+        "0": 96568832,
+        "2": 65782272
+      },
+      "native_ucomh": {
+        "resume_usb_directory_attrs": {
+          "va": "0x162ac",
+          "ticks": 748284,
+          "r0": "0x110",
+          "r1": "0xd349fc7c"
+        },
+        "resume_usb_copy_return": {
+          "va": "0x162cc",
+          "ticks": 751762,
+          "r0": "0x1",
+          "r1": "0xd349fc7c"
+        },
+        "resume_temp_launch": {
+          "va": "0x16330",
+          "ticks": 751762,
+          "r0": "0x9fc34",
+          "r1": "0x9fb70"
+        },
+        "add_installer_device": {
+          "va": "0x15c00",
+          "ticks": 753088,
+          "r0": "0x9fc34",
+          "r1": "0xe4"
+        },
+        "register_installer_request": {
+          "va": "0x18104",
+          "ticks": 757139,
+          "r0": "0x9fc34",
+          "r1": "0xe4",
+          "device_ids": [
+            228
+          ]
+        }
+      },
+      "stock_matches": 119,
+      "rb": {
+        "clusters": 152767,
+        "breaks": 16,
+        "contiguous": false,
+        "first": 337216,
+        "last": 97753,
+        "transitions": [
+          3,
+          5,
+          2479,
+          2519,
+          2531,
+          2546,
+          2568,
+          2576,
+          2578,
+          6730,
+          6739,
+          6757,
+          7682,
+          11436,
+          12924,
+          14380
+        ]
+      },
+      "volume": "dd07b368ca1e5751720ba678deffde974b6758feabf3ad23935c0f4c7c57727a",
+      "noncontiguous": [
+        "/application/av/rbmedia_lit.gcf",
+        "/application/navi/nfdnavigui_lit.gcf"
+      ],
+      "marker": null,
+      "config_files": 20,
+      "config_delta": [],
+      "touched_original_rb": 152767
+    },
+    "cold": {
+      "journal": "8855747c98d9a9f68feefe4d155f02c88fd291b98362710ede7ec93775c0379e",
+      "report": "2e79e3fa7ba61c1436c7665721d29d4425850a96769a7c7b11b39a9ce9157b23",
+      "sectors": [
+        0,
+        0,
+        1118
+      ],
+      "spans": 20,
+      "protected_writes": 0,
+      "observed_emulator_signatures": [
+        "DSP_RunCmd RESTARTED after DSP fault",
+        "ddi.dll+0x00004e04",
+        "btHAbigP.exe+0x00023b60"
+      ],
+      "screen": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+      "menu": true,
+      "usb": false,
+      "stock_matches": 119,
+      "rb": {
+        "clusters": 152767,
+        "breaks": 16,
+        "contiguous": false,
+        "first": 337216,
+        "last": 97753,
+        "transitions": [
+          3,
+          5,
+          2479,
+          2519,
+          2531,
+          2546,
+          2568,
+          2576,
+          2578,
+          6730,
+          6739,
+          6757,
+          7682,
+          11436,
+          12924,
+          14380
+        ]
+      },
+      "volume": "dd07b368ca1e5751720ba678deffde974b6758feabf3ad23935c0f4c7c57727a",
+      "noncontiguous": [
+        "/application/av/rbmedia_lit.gcf",
+        "/application/navi/nfdnavigui_lit.gcf"
+      ],
+      "marker": null,
+      "config_files": 20,
+      "config_delta": [
+        "/drfish/ergpsres.log"
+      ],
+      "touched_original_rb": 0
+    }
+  },
+  "cfg_net": [
+    "/drfish/ergpsres.log"
+  ],
+  "synthetic_data": true
+}

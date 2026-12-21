@@ -1,0 +1,61 @@
+{
+  "manifest": "e5ab4578c99d91d520b8dbdc0301c576b8a456bd44e8ab6f0291dd8523e54167",
+  "ini": {
+    "bytes": 2703,
+    "sha256": "395f22e31e19f195ed90f4e0f36d7f8d2e07ebfa3d3e8e693cf7051fa8be6437"
+  },
+  "delta_from_return45": {
+    "gd13my/app.hdr": {
+      "before": {
+        "bytes": 10192,
+        "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+      },
+      "after": {
+        "bytes": 10056,
+        "sha256": "7aca5ad4f158c1586fe0a175d312eb6c27a0620c2f3b6bd3d0e754a807fad556"
+      }
+    },
+    "gd13my/app.spd.000": {
+      "before": {
+        "bytes": 23456390,
+        "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+      },
+      "after": {
+        "bytes": 16518106,
+        "sha256": "5bd91cc75275281f541e811fcfadc1ebd0cdbe7834d14a4cb6f8ad2441673404"
+      }
+    },
+    "gd13my/install.crc": {
+      "before": {
+        "bytes": 1107,
+        "sha256": "2ade45d7be56b9e49bdaa12bd2ba5b50a5db5a0f0265970cce7c37bd0428cf4d"
+      },
+      "after": {
+        "bytes": 1107,
+        "sha256": "7ef719a3c7831937c153e6e1e1027c147a8cf0116d03ad00b58fec5efca67251"
+      }
+    },
+    "i30_2013.ver": {
+      "before": {
+        "bytes": 2215,
+        "sha256": "8e518739f6d01c9557284cff193556301661e9d78cc9348778128d036a584ad3"
+      },
+      "after": {
+        "bytes": 2216,
+        "sha256": "f3d33f576a77cad179ef40f6796d07d0d3fc8b3f97799465bff14c8ac9511a5e"
+      }
+    }
+  },
+  "stock_files_in_archive": 118,
+  "retained": {
+    "/application/av/rbmedia_lit.gcf": {
+      "bytes": 78216449,
+      "sha256": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+    }
+  },
+  "prior_restore": [
+    "1a8d6134d005e2eca1c85516eaba5cabb3007ff79fd3f7be9726660cc0e34963",
+    "1d7c744c64ccf62e36451fc9f17e527778647dd4d052c5d30946df0bf843d52a",
+    "2e7e423933cc5f43624cf1285a6617334415e44729e3a512374550c2bb31ed34"
+  ]
+}
