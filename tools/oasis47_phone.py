@@ -1,6 +1,7 @@
 """Explicit PC-only Samsung test. No disk journal, captures or installed DLL edits."""
 import os
 from pathlib import Path
+from hashlib import sha256
 from queue import SimpleQueue
 import sys
 from tempfile import TemporaryDirectory
@@ -65,9 +66,14 @@ def selection(args):
 
 
 def main():
-    root,driver,codec,pins=selection(sys.argv[1:])
+    preflight=sys.argv[1:]==['--preflight','--dev48']
+    root,driver,codec,pins=selection(['--samsung','--dev48'] if preflight else sys.argv[1:])
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10*1024**3:
         raise ValueError('explicit PC Samsung test only')
+    # Keep the validated images in memory so a replacement on disk between
+    # validation and staging can never substitute a different decoder.
+    binaries={p:p.read_bytes() for p in (driver,codec)}
+    assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     journals = installed(a009=True,service=True)
     assert all(lab.file_hash(path)==pin for path,pin in pins.items())
@@ -85,12 +91,15 @@ def main():
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
             assert not fs.exists('/Application/NAVI/'+codec.name)
             for p in (driver,codec):
-                fs.writebytes('/Application/NAVI/'+p.name,p.read_bytes())
+                fs.writebytes('/Application/NAVI/'+p.name,binaries[p])
         with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
             for p in (driver,codec):
-                assert fs.readbytes('/Application/NAVI/'+p.name)==p.read_bytes()
+                assert fs.readbytes('/Application/NAVI/'+p.name)==binaries[p]
         card.initial_sectors = sectors
         print('volatile candidate verified',flush=True)
+        if preflight:
+            print('preflight only, no phone or guest started',flush=True)
+            return
         phone = Samsung()
         try:
             metrics = Bulk(phone)
