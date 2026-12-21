@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 43](research/gd13my-hardware-acceleration/oasis43/README.md) 2026-12-21 · cfc6a92의 A009 보존, A010 동결. 독립 ARM 3종과 검증 ZIP은 Workspace/astra43/kit43 및 OASIS43-PC-HOLD.zip에 있다. 빈 APP 게스트 Gate 0 부분 수집, SW 48장 CRC 일치, DSP dry-run만 통과. 405개 적체와 순정 BT 초기화 미완료를 분리했다. 공장 배포본과 normal_restore는 3개 파일이 다르다. 매체·실기·DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) 2026-12-21 · A009 PC 전용. 새 OEM 44개 → 설치 123개 → 공식 복원 119개와 양쪽 콜드 부팅 확인. 실폰 4회 인증과 첫 영상, 2회 정상 종료. 첫 WODM 유음 직후 후방 5회 연속 새 영상, DMA 진행 중 별도 2회 복귀 실패. 음악만 405개 연속 수신, 첫 안내·자동 복귀·전화·핸들 미확정. 세 시험 옵션은 패키지에서 제외했다. Workspace/astra42의 저널 보존. 실차와 DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) 78f415a 기반, eccb9bd의 A008-OFFLINE-PC-ONLY-HOLD. 기존 본체 신원·키와 CA 원본 보존. 내장 CA로 실폰 TLS·탐색·TMAP·터치·USB 음향 및 수동 재생 재개·후방·정상 종료 확인. 짧은 후방 전환 취소 1회. 가상 OEM 44개 → 설치 123개 → 공식 순정 119개와 양쪽 무매체 부팅 확인. 복원 뒤 512B는 UComH_new.up 임시 슬롯의 디렉터리 확장이다. 실차 설치와 DSP 활성화는 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

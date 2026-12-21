@@ -1,0 +1,295 @@
+{
+  "physical": false,
+  "live_dsp": false,
+  "source": "831e7ae",
+  "kit": {
+    "manifest_sha256": "0ee2a0a0e12a27261f937a1cb1108dc107b8bec05f2cc4cfc73eff87b49de27b",
+    "files": {
+      "oasis43/bearssl.txt": {
+        "bytes": 1080,
+        "sha256": "771bf18c8633ea69ec9b07d2e604c4b99b7bef41b0f5ce6385d24df4448f61ca"
+      },
+      "oasis43/ffmpeg-lgpl.txt": {
+        "bytes": 26526,
+        "sha256": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe"
+      },
+      "oasis43/gate0_probe.exe": {
+        "bytes": 67584,
+        "sha256": "60700dc827f6669cfb3745d3f6f8708d9c44aa3baeca445857d3abc9e581cebc"
+      },
+      "oasis43/gate0_probe.log": {
+        "bytes": 25,
+        "sha256": "2f571ddef8705497aa623eefe60893a0747286e7c4e2248a25e3fc1296e35390"
+      },
+      "oasis43/h264bsd.txt": {
+        "bytes": 2002,
+        "sha256": "e1317f6f77c23132495235246070c1d124bf02ae8308fe3690b4448aa22932be"
+      },
+      "oasis43/stock_dmb_dsp_probe.exe": {
+        "bytes": 832512,
+        "sha256": "260eec1a47bd6f22629b6a7a56fcd0497ec53f29cd5c8d257a79d45cae24b5fb"
+      },
+      "oasis43/stock_dmb_dsp_probe.log": {
+        "bytes": 33,
+        "sha256": "666d93847515d7aa002887a0501c4ccf836a20066432719876657ad6f110f3b3"
+      },
+      "oasis43/sw_decode_bench.exe": {
+        "bytes": 2798080,
+        "sha256": "3db0751c01753811f20e2ffb586af033437ad2f10933e11d767c910fe169ddff"
+      },
+      "oasis43/sw_decode_bench.log": {
+        "bytes": 29,
+        "sha256": "7d4aa497dd9ee93ec30be1d4df21bdbfdfb8951b4b2bba4da213fc102640dd4b"
+      }
+    },
+    "zip_sha256": "ae3076e7bb66eaf161842668c8cf8eb99ec9ce6d0a01b741a07d2239003e1e99"
+  },
+  "recovery": {
+    "pc_rollback": {
+      "role": "PC rollback with modified installation metadata",
+      "expected_files": 44,
+      "version_rows": 43,
+      "crc_manifests": 3,
+      "installer_md5": true,
+      "excluded_directories": [],
+      "manifest": "817f8e727c245fa673c2cb896b5576301b090d39e9d445adf6c946ed5c591838"
+    },
+    "factory_files": 44,
+    "factory_delta": {
+      "gd13my/install.crc": "c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1",
+      "gd13my/install.ini": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68",
+      "i30_2013.ver": "0c7015aa0ee9295f7fb5c08a85c6465be9157387f074af2506e03e714233f6a9"
+    },
+    "independent_sha256": "a20699142efc22b8765c793bcd1ed49ee49bccbfa5ea7e5824705e0319fa7fcc",
+    "independent_files": 57
+  },
+  "guest_test": {
+    "empty_app": true,
+    "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "stop": "guest_stopped",
+    "disk_write_errors": 0,
+    "write_scope": "volatile",
+    "timer_irqs": 39385,
+    "internal_partitions": [
+      {
+        "index": 0,
+        "lba": [
+          133118,
+          657405
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 1,
+        "lba": [
+          657406,
+          7997437
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 2,
+        "lba": [
+          7997438,
+          8128509
+        ],
+        "overlay_sectors": 4
+      }
+    ],
+    "overlay_lba_ranges": [
+      [
+        7997470,
+        7997470
+      ],
+      [
+        7998487,
+        7998487
+      ],
+      [
+        7999505,
+        7999505
+      ],
+      [
+        7999507,
+        7999507
+      ]
+    ],
+    "entries": [
+      {
+        "checkpoint": "gate0_probe",
+        "va": "0x11f54",
+        "ticks": 5176377,
+        "r0": "0x5ef0006",
+        "r1": "0x0"
+      },
+      {
+        "checkpoint": "stock_dmb_dsp_probe",
+        "va": "0x11e38",
+        "ticks": 5574489,
+        "r0": "0x482000a",
+        "r1": "0x0"
+      },
+      {
+        "checkpoint": "sw_decode_bench",
+        "va": "0x11c38",
+        "ticks": 5968797,
+        "r0": "0x4c9000a",
+        "r1": "0x0"
+      }
+    ],
+    "receipts": [
+      {
+        "tool": "sw_decode_bench",
+        "sha256": "7d55b3a680ef171ccb178c710a01f3a2cf50f9165a7f24eeb7a718067337037b",
+        "status": "OK",
+        "stats": {
+          "H264BSD": {
+            "frames": 24,
+            "decode_ms_per_frame": 303.274,
+            "conversion_ms_per_frame": 116.943,
+            "decode_fps": 3.297,
+            "combined_fps": 2.38,
+            "sampled_heap_peak": 1486184,
+            "min_available": 180264960,
+            "thread_percent_including_crc": 95.77
+          },
+          "FFMPEG": {
+            "frames": 24,
+            "decode_ms_per_frame": 167.442,
+            "conversion_ms_per_frame": 85.965,
+            "decode_fps": 5.972,
+            "combined_fps": 3.946,
+            "sampled_heap_peak": 3208056,
+            "min_available": 180264960,
+            "thread_percent_including_crc": 98.17
+          }
+        }
+      },
+      {
+        "tool": "gate0_probe",
+        "sha256": "11f55be2c8d25446cd35a39c63dd817262cf87dc2a7bf1d2242aeb13106d8ca1",
+        "status": "PARTIAL",
+        "app": {
+          "files": 0,
+          "bytes": 0
+        },
+        "explorer_seen": true
+      },
+      {
+        "tool": "stock_dmb_dsp_probe",
+        "sha256": "25894d895c8898dfeac9781ce8385766308925eb4ba05ab1cde85a8c184e98b9",
+        "status": "OK",
+        "live": false
+      }
+    ]
+  },
+  "factory_phone": {
+    "actions": [
+      "phone",
+      "radio",
+      "phone",
+      "media",
+      "end"
+    ],
+    "before_png_sha256": [
+      "cd24e9502c3ee34834acb87c81dcd606675183818e96a54d3e50779a43870a55",
+      "cd24e9502c3ee34834acb87c81dcd606675183818e96a54d3e50779a43870a55",
+      "2d1a3c92cabfc4a769597ca87b25d688dcf13ff2741ca57680edbe5a8da1794a",
+      "2d1a3c92cabfc4a769597ca87b25d688dcf13ff2741ca57680edbe5a8da1794a",
+      "f6e354a6f14ba246d81cb8079aac572c848b0836e2c241b680cb204f39c4ba52"
+    ],
+    "bt_not_complete": 2,
+    "uart_sha256": "f103e78abce0b4dd105681d61ed95d76281380decd4c5e1c00a947bd7bb4e7ad"
+  },
+  "pcm": {
+    "saved": {
+      "sha256": "56ff283f52e4f86e760e7c22c455bd87c149fddcbf5aa851ce04cd5671d07f54",
+      "phone_ticks": [
+        20264354,
+        20714943,
+        21938394
+      ],
+      "samples_without_stop": 405,
+      "pts_deltas": 404,
+      "pts_sum": 117759864,
+      "pts_median": 298954.0,
+      "pts_steps_ge_80000": 390,
+      "after_yield": {
+        "packets": 146,
+        "pts_sum": 49749286,
+        "pts_median": 342071.0
+      },
+      "stop_tick": 20173236,
+      "yield_to_stop_guest_s": 16.040618896484375,
+      "host_s": 169.663,
+      "guest_s": 51.412811279296875
+    },
+    "synthetic": [
+      {
+        "rate": 0.25,
+        "packets": 405,
+        "reads": 1657,
+        "host_s": 68.970374,
+        "model_ms": 68949,
+        "stop_to_pong_ms": 20.731,
+        "focus_replies": 9,
+        "video_ack_ms": 228.242,
+        "worst_send_lateness_ms": 69.824
+      },
+      {
+        "rate": 0.5,
+        "packets": 405,
+        "reads": 1657,
+        "host_s": 34.498123,
+        "model_ms": 34475,
+        "stop_to_pong_ms": 22.934,
+        "focus_replies": 9,
+        "video_ack_ms": 267.794,
+        "worst_send_lateness_ms": 196.733
+      },
+      {
+        "rate": 1.0,
+        "packets": 405,
+        "reads": 1657,
+        "host_s": 17.287564,
+        "model_ms": 17250,
+        "stop_to_pong_ms": 36.776,
+        "focus_replies": 9,
+        "video_ack_ms": 300.698,
+        "worst_send_lateness_ms": 274.411
+      },
+      {
+        "rate": "unpaced",
+        "packets": 12,
+        "reads": 49,
+        "host_s": 12.527564,
+        "model_ms": 11493,
+        "stop_to_pong_ms": 1033.88,
+        "focus_replies": 1,
+        "median_arm_slots": 657475,
+        "instrumented_slots_s": 632456
+      },
+      {
+        "rate": "unpaced",
+        "packets": 405,
+        "reads": 1621,
+        "host_s": 8.106315,
+        "model_ms": 8074,
+        "stop_to_pong_ms": 31.338,
+        "focus_replies": 9,
+        "bytes_s": 409281
+      },
+      {
+        "rate": 1.0,
+        "packets": 405,
+        "reads": 1657,
+        "host_s": 17.258798,
+        "model_ms": 17237,
+        "stop_to_pong_ms": 20.86,
+        "focus_replies": 9,
+        "video_ack_ms": 205.792,
+        "worst_send_lateness_ms": 174.572
+      }
+    ]
+  }
+}

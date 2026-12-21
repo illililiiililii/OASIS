@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 43](research/gd13my-hardware-acceleration/oasis43/README.md) Gate 0 승인 전 서비스 진입, install.a 부재, 복구 담당자와 전원을 먼저 확인한다. Gate 1A SW는 독립 진행한다. 실제 DSP는 커널 페이지 소유자와 추가 쓰기 종료 증거가 필요하다. 순정 PHONE은 실물 BT 초기화부터 검증한다. 실기·매체 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 42](research/gd13my-hardware-acceleration/oasis42/README.md) PCM 405개 수신 구간과 소비 크레딧을 대조한다. 지연 STOP, 포커스 반납·재획득, 순정 믹서 첫 안내, PHONE 표시와 핸들 회수를 별도로 검증한다. 같은 설치 주기와 512 B 원인 재검토는 불필요하다. 실제 DSP 반환·배타 소유와 실물 복구가 확인되기 전에는 설치하지 않는다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 41](research/gd13my-hardware-acceleration/oasis41/README.md) USB 적체가 큰 상태의 짧은 선점은 8초 복귀 조건과 수신 진행을 함께 관찰한다. 첫 안내 실음 표식, 장시간 재생, 실제 RTC 유지·수동 복구, 경고·전화·카메라 우선권 확인 전 실기 설치를 보류한다. A008 무변경 OEM 주기는 반복하지 않는다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
