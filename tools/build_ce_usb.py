@@ -317,7 +317,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -327,6 +327,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if audio50 and (not dev49 or audio50 not in ('null','bt','adts','raw') or
+                    not profile or not profile.startswith('#define OASIS_CARSERVICE ') or bt_screen_only):
+        raise ValueError('audio50 requires the strict dev49 PC overlay')
     if dev49:
         if dev48 or dev47:
             raise ValueError('Choose one development revision')
@@ -526,6 +529,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     units.append('-DOASIS_DEV48')
                 if dev49:
                     units.append('-DOASIS_DEV49')
+                    if audio50:
+                        units.append('-DOASIS_AUDIO50=' + str(dict(bt=0,null=1,raw=2,adts=4)[audio50]))
             if bt_screen_only:
                 units.append('-DI30_BT_SCREEN_ONLY')
             if worker_exchange:
@@ -768,6 +773,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 report[target]['video_format'] = 'rgb565' if dev47 else video_format
                 if dev48:
                     if dev49:
+                        if audio50:
+                            report[target]['pc_audio50'] = audio50
                         report[target]['dev49'] = 'PC only, preemption-aware mixed audio'
                     report[target]['dev48'] = 'authenticated PCM slots and padded video exchange, scalar GDI only'
                     report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
@@ -905,6 +912,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pcm-span-trial', action='store_true', help='PC only, group 15 full PCM packets')
     parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
+    parser.add_argument('--audio50', choices=('null','bt','adts','raw'), help='PC-only dev49 audio experiment')
     parser.add_argument('--dev49', action='store_true', help='Separate PC candidate with stock audio handoff')
     parser.add_argument('--dev48', action='store_true', help='Separate scalar and PCM PC candidate')
     parser.add_argument('--dev47', action='store_true', help='Separate scalar PC experiment only')
@@ -1023,6 +1031,8 @@ def main(*, _phone_header=None, _stream23=False):
         output = output.with_name(f'{output.name}-vid1-stock')
     if args.vid1_known_stream:
         output = output.with_name(f'{output.name}-vid1-fixture')
+    if args.audio50:
+        output = output.with_name(f'{output.name}-audio50-{args.audio50}')
     if args.video_worker:
         if args.dev49:
             output = output.with_name(f'{output.name}-dev49')
@@ -1059,7 +1069,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, dev47=args.dev47, dev48=args.dev48, dev49=args.dev49, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, dev47=args.dev47, dev48=args.dev48, dev49=args.dev49, audio50=args.audio50, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
     print(json.dumps(report, indent=2))
 
 

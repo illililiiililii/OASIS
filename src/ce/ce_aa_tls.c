@@ -1974,17 +1974,45 @@ typedef struct MediaLink {
     void (*presented)(void *);
 } MediaLink;
 
+#include "experiments/ce_audio50.h"
+#ifdef OASIS_AUDIO50
+/* PC monitor hook. Only scalar event fields cross this boundary. */
+__attribute__((naked,noipa))
+void o50(unsigned type __attribute__((unused)), unsigned channel __attribute__((unused)),
+         unsigned value __attribute__((unused)), unsigned length __attribute__((unused)))
+{
+    __asm__ volatile ("mov r12,r12\n mov r10,r10\n mov r11,r11\n bx lr");
+}
+#endif
+
 static int send_media(void *context, unsigned channel, unsigned flags, const uint8_t *message, unsigned length)
 {
     MediaLink *media = context;
-    return secure_write(media->session, media->link, channel, flags, message, length);
+    int ok = secure_write(media->session, media->link, channel, flags, message, length);
+#ifdef OASIS_AUDIO50
+    if (length >= 2) {
+        unsigned id = message[0] * 256u + message[1];
+        unsigned field = length >= 4 && (id == 19 || id == 0x8008) ? message[3] : 0;
+        o50(ok ? 2 : 3, channel, id, field);
+    }
+#endif
+    return ok;
 }
 
 static int receive_media(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
                          I30ReadPoll poll, void *poll_context)
 {
     MediaLink *media = context;
-    return secure_read(media->session, media->link, channel, flags, 1, message, poll, poll_context);
+    int n = secure_read(media->session, media->link, channel, flags, 1, message, poll, poll_context);
+#ifdef OASIS_AUDIO50
+    if (n >= 2) {
+        unsigned id = (*message)[0] * 256u + (*message)[1];
+        o50(1, *channel, id, n);
+        if (n >= 4 && (*message)[2] == 8 && (id == 18 || id == 0x8000 || id == 0x8007))
+            o50(4, *channel, id, (*message)[3]);
+    }
+#endif
+    return n;
 }
 
 #if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
@@ -2123,7 +2151,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
 #ifdef I30_CE_WAVE_NATIVE
         /* MediaSinkService, PCM media, 48 kHz / 16-bit / two channels. */
         static const uint8_t audio_channel[] = {0x0a, 18, 8, I30_PROJECTION_AUDIO_CHANNEL,
-            0x1a, 14, 8, 1, 16, 3, 0x1a, 8, 8, 0x80, 0xf7, 2, 16, 16, 24, 2};
+            0x1a, 14, 8, O50_MEDIA_CODEC, 16, 3, 0x1a, 8, 8, 0x80, 0xf7, 2, 16, 16, 24, 2};
 #ifdef I30_BT_SCREEN_ONLY
         /* Do not offer a media sink that cannot play. The phone still
          * controls routing and may reject a display-only receiver. */
@@ -2131,10 +2159,13 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
 #else
         playback = !usb_audio || i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
 #endif
-        if (playback) {
+#ifdef OASIS_AUDIO50
+        if (!usb_audio || !playback) return 0;
+#endif
+        if (playback && O50_MEDIA_CODEC) {
             memcpy(s->control + end, audio_channel, sizeof(audio_channel));
             end += sizeof(audio_channel);
-        } else if (usb_audio) {
+        } else if (usb_audio && !playback) {
             OutputDebugStringW(L"i30 CE PCM playback format is unavailable.\r\n");
         }
 #ifdef I30_SHARED_AUDIO
@@ -2176,6 +2207,9 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         debug_number(L"I30_AA_DIAG response_plain_len=", end);
 #endif
         OutputDebugStringW(L"i30 CE authenticated service discovery completed.\r\n");
+#ifdef OASIS_AUDIO50
+        o50(5, O50_MEDIA_CODEC, playback, end);
+#endif
         start_video(link->context);
 #ifdef I30_FIELD_ACCEL_DETAIL
         s->diag = diag;

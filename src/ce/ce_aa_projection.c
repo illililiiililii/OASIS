@@ -1,4 +1,5 @@
 #include "ce_aa_projection.h"
+#include "experiments/ce_audio50.h"
 #include "ce_aa_usb.h"
 
 #include "ce_aa_video.h"
@@ -976,6 +977,9 @@ static int send_touch(Projection *video, unsigned action, unsigned x, unsigned y
     *length = (uint8_t)(pointer - (length + 1));
     if (!video->wire->send(video->wire->context, INPUT_CHANNEL, 0, report, (unsigned)(pointer - report)))
         return 0;
+#ifdef OASIS_AUDIO50
+    o50(7, 1, action, 0);
+#endif
     video->pointer_down = action != I30_TOUCH_UP;
     video->x = x;
     video->y = y;
@@ -1259,7 +1263,14 @@ static MMRESULT submit_pcm(Projection *video, const uint8_t *pcm, DWORD size)
         return MMSYSERR_ALLOCATED;
     out->can_submit = still_owns_playback;
     out->submit_context = video;
+#if defined(OASIS_AUDIO50) && OASIS_AUDIO50 == 1
+    /* Retain acquisition, focus, mixer, pacing, ACK and teardown. Only
+     * replace submission, including any resulting slot backpressure. */
+    MMRESULT result = pcm && size && size <= I30_PLAYBACK_BYTES ? MMSYSERR_NOERROR : MMSYSERR_ALLOCATED;
+    o50(6, 4, result, size);
+#else
     MMRESULT result = i30_playback_write(out, pcm, size);
+#endif
     out->can_submit = NULL;
     out->submit_context = NULL;
     return result;
@@ -1863,6 +1874,10 @@ next_block:
 }
 #endif
 
+#if O50_MEDIA_CODEC == 2 || O50_MEDIA_CODEC == 4
+#include "experiments/ce_aac50.h"
+#endif
+
 static int audio_message(Projection *video, unsigned flags, unsigned code,
                          const uint8_t *message, unsigned length)
 {
@@ -1899,6 +1914,25 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     }
     if (flags || video->audio_state == ADVERTISED)
         return 0;
+#if O50_MEDIA_CODEC == 2 || O50_MEDIA_CODEC == 4
+    /* Never present compressed data to the PCM mixer. Codec-only messages
+     * carry no timestamp. DATA carries the normal 8-byte media timestamp. */
+    if (code == CODEC || code == DATA) {
+        unsigned prefix = code == CODEC ? 2u : 10u;
+        if (video->audio_state != STREAMING || length <= prefix ||
+            !yield_preempted_audio(video)) return 0;
+        if (video->revoked_inflight & 1u) return 1;
+        if (!video->audio_focused || i30_projection_surface() != video->window) return 0;
+        unsigned bytes = length - prefix;
+        const uint8_t *payload = message + prefix;
+        unsigned frames = o50_adts(payload, bytes);
+        int asc = code == CODEC && o50_asc(payload, bytes);
+        o50(8, code, asc ? 0xffffu : frames, bytes);
+        if (!asc && (O50_MEDIA_CODEC == 4 ? !frames : (frames || bytes > 1536u)))
+            return 0;
+        return audio_credit(video);
+    }
+#endif
     if (code == DATA) {
 #ifdef I30_SHARED_AUDIO
         if (video->usb_audio) {
@@ -2003,7 +2037,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     int present = fields(message + 2, length - 2, &one, &two);
     if (present < 0)
         return 0;
-    if (code == SETUP && (present & 1) && one == 1U &&
+    if (code == SETUP && (present & 1) && one == O50_MEDIA_CODEC &&
         (video->audio_state == OPENED || video->audio_state == CONFIGURED)) {
         const uint8_t config[] = {0x80, 3, 8, 2, 16, 1, 26, 1, 0};
         video->audio_state = CONFIGURED;
@@ -2827,7 +2861,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         }
 #endif
 #ifdef I30_CE_WAVE_NATIVE
-        if (channel == I30_PROJECTION_AUDIO_CHANNEL && video.playback) {
+        if (O50_MEDIA_CODEC && channel == I30_PROJECTION_AUDIO_CHANNEL && video.playback) {
             if (!audio_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
                 exit_reason = 10U;

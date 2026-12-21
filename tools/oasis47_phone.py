@@ -95,9 +95,16 @@ def selection(args):
     raise ValueError('choose --samsung with optional --dev48 or --dev49')
 
 
-def main(controls=None):
+def main(controls=None, *, audio50=None):
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
-    root,driver,codec,pins=selection(['--samsung',sys.argv[2]] if preflight else sys.argv[1:])
+    if audio50:
+        import oasis50_audio as experiment
+        if sys.argv[1:] not in (['--samsung',audio50],['--preflight',audio50]):
+            raise ValueError('explicit audio50 test only')
+        preflight=sys.argv[1]=='--preflight'
+        root,driver,codec,pins=experiment.selection(audio50,lab.WORK/'astra50',selection(['--samsung','--dev49']))
+    else:
+        root,driver,codec,pins=selection(['--samsung',sys.argv[2]] if preflight else sys.argv[1:])
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10*1024**3:
         raise ValueError('explicit PC Samsung test only')
     # Keep the validated images in memory so a replacement on disk between
@@ -105,7 +112,9 @@ def main(controls=None):
     binaries={p:p.read_bytes() for p in (driver,codec)}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     monitor = None
-    if len(sys.argv)==3:
+    if audio50:
+        monitor=experiment.AudioMonitor(binaries[driver])
+    elif len(sys.argv)==3:
         import pefile
         from oasis49_observe import Monitor, CLOCK_LR, CLOCK, DISPATCH
         monitor=Monitor(sys.argv[2])
@@ -141,6 +150,7 @@ def main(controls=None):
         phone = Samsung()
         try:
             metrics = Bulk(phone)
+            if audio50:monitor.watch(phone)
             machine = Trial(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                 Path(t)/'live',phone_port=phone,auto_calibrate=True,display_mode=2,usb_clock_units=64000000,
                 virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
@@ -163,6 +173,7 @@ def main(controls=None):
             finally:
                 machine.stock_renderer.close()
                 machine.report_media()
+                if audio50:monitor.finish()
                 u = machine.uart.output
                 print('final',AUTH in u,v.FIRST_FRAME in u,v.MANUAL_DESTROYED in u,v.LISTENER_STOPPED in u)
         finally:

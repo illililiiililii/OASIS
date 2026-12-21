@@ -1,0 +1,142 @@
+"""Passive USB framing and authenticated projection counters for PC overlays only."""
+from collections import Counter, deque
+from time import monotonic_ns
+from unicorn import UC_HOOK_CODE
+from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3
+from oasis49_observe import Monitor, CLOCK
+
+MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
+PINS = {
+    'raw':'c1045df376fae8b6c36d05eee92e518e80899d9dad921c47de052494ae3ad021',
+    'adts':'3618fd3ec45ae3ec4169f2710b31954fd6ab8643f202688cc1c3aaaa2f13c4da',
+    'bt':'5f710f0e5e08e9545e033d06c3d48f3b62ef00f402a8a4a11cca207a65a64160',
+    'null':'577c7cc70088e7e1951d58779a46dda84e8f099394435670cba2d0bfc5a0c0e4',
+}
+
+
+def selection(name, root, base):
+    _, _, codec, pins = base
+    driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
+    return root, driver, codec, {**{p:v for p,v in pins.items() if p.name!='i30usb.dll'},driver:PINS[name]}
+
+
+class Wire:
+    """Count only public transport headers. Skip all body bytes, never resync by scanning."""
+    def __init__(self):
+        self.header = bytearray()
+        self.left = self.total = 0
+        self.failed = False
+        self.counts = Counter()
+
+    def feed(self, data):
+        if self.failed:
+            return
+        data = memoryview(data).cast('B')
+        while data:
+            if not self.left:
+                take = min(4-len(self.header),len(data))
+                self.header.extend(data[:take])
+                data = data[take:]
+                if len(self.header)<4:
+                    break
+                ch, flags, hi, lo = self.header
+                self.header.clear()
+                self.left = hi*256+lo
+                if not self.left or flags & 0xf0:
+                    self.failed = True
+                    return
+                if flags & 3 == 1:
+                    self.left += 4
+                self.ch = ch if ch in (0,1,2,3,4,5,6) else 99
+                self.end = flags & 10 == 10
+            take = min(self.left,len(data))
+            data = data[take:]
+            self.total += take
+            self.left -= take
+            if not self.left and self.end:
+                self.counts[self.ch]+=1
+
+
+class AudioMonitor(Monitor):
+    def __init__(self, image):
+        super().__init__('--dev49')
+        import pefile
+        with pefile.PE(data=image,fast_load=True) as pe:
+            mapped = pe.get_memory_mapped_image()
+        if mapped.count(MARK)!=1 or mapped.count(CLOCK)!=1:
+            raise ValueError('unreviewed monitor anchors')
+        self.marker = mapped.index(MARK)
+        self.lr = mapped.index(CLOCK)+8
+        self.wire = Wire()
+        self.start = monotonic_ns()
+        self.lines = deque(maxlen=4096)
+
+    def watch(self, port):
+        invoke = port.backend.invoke
+        def sample(fn,*args,**kwargs):
+            result = invoke(fn,*args,**kwargs)
+            if getattr(fn,'__name__','')=='read' and not self.wire.failed:
+                try:
+                    self.wire.feed(result)
+                except (TypeError, ValueError, BufferError):
+                    self.wire.failed=True
+            return result
+        port.backend.invoke=sample
+
+    def install(self,cpu,lr,read):
+        base=lr-self.lr
+        if self.bound or base<0 or base & 4095:
+            return
+        pc=base+self.marker
+        if read(lr-8,len(CLOCK))!=CLOCK or read(pc,len(MARK))!=MARK:
+            return
+        cpu.hook_add(UC_HOOK_CODE,self.observe,begin=pc,end=pc)
+        self.bound=True
+
+    def observe(self,cpu,pc,size,unused):
+        self.note(*(cpu.reg_read(reg) for reg in (UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3)))
+
+    def note(self,kind,ch,code,n):
+        stats=self.stats
+        if kind==1:
+            self.record(ch,code,n)
+            stats['rx_ch'+str(ch)]+=1
+            if ch==4 and code in (7,0x8000,0x8001,1):
+                stats[{7:'music_open',0x8000:'music_setup',0x8001:'music_start',1:'music_config'}[code]]+=1
+        elif kind in (2,3):
+            if code==0x8004 and ch in (3,4,6):
+                stats[{3:'video',4:'music',6:'guide'}[ch]+('_ack_sent' if kind==2 else '_ack_failed')]+=1
+            if kind==2 and ch==0 and code==19 and n==3:
+                stats['focus_loss_reply']+=1
+        elif kind==4 and ch==4 and code==0x8000:
+            stats['music_requested_codec']=n
+        elif kind==5:
+            stats['advertised']=ch
+            stats['sdp_length']=n
+        elif kind==6:
+            stats['null_blocks' if code==0 else 'null_errors']+=1
+            return
+        elif kind==8:
+            if code==65535:
+                stats['aac_asc']+=1
+            elif code:
+                stats['adts_frames']+=code
+                stats['adts_bytes']+=n
+            else:
+                stats['unframed']+=1
+        elif kind==7:
+            stats[{2:'touch_down',3:'touch_up',4:'touch_move'}.get(code,'other_touch')]+=1
+        if kind==1 and code==0 and ch==4 and stats['music_data']%32 not in (0,1):
+            return
+        if kind==2 and code==0x8004 and ch==4 and stats['music_ack_sent']%32 not in (0,1):
+            return
+        self.lines.append([(monotonic_ns()-self.start)//1000000,self.clock(),kind,ch,code,n,
+                           self.wire.counts[3],self.wire.counts[4],stats['video_data'],stats['music_data']])
+
+    def report(self):
+        result=super().report()
+        result['headers']=(dict(self.wire.counts),self.wire.failed)
+        return result
+
+    def finish(self):
+        print('timeline50',list(self.lines),flush=True)
