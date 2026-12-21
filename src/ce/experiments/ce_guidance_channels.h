@@ -114,7 +114,12 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     return 0;
 }
 
-/* ACK callback must return exactly 1 for success; all other values fail.
+#ifdef OASIS_DEV49
+/* Only the local owner may cancel before any transport call. The caller must
+ * immediately retire the queued generation, after leaving the callback. */
+enum { I30_ACK_PREEMPTED = -2 };
+#endif
+/* ACK callback must return exactly 1 for success. Uncertain sends are fatal.
  * Return 1 after exactly one ACK, 0 while blocked, -1 on fatal error. A
  * failed send poisons this session: do not retry ambiguously transmitted ACKs.
  * This ACK means queued by the model, never driver completion or audibility. */
@@ -150,6 +155,9 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     c->audio.output_in_progress = 1;
     result = ack(ctx, stream, c->audio.session[stream]);
     c->audio.output_in_progress = 0;
+#ifdef OASIS_DEV49
+    if (result == I30_ACK_PREEMPTED) return I30_ACK_PREEMPTED;
+#endif
     if (result != 1) { c->ack_failed = 1; c->audio.output_blocked = 1; return -1; }
     c->offset[stream] = c->length[stream] = 0;
     --c->pending[stream];

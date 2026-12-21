@@ -1,0 +1,214 @@
+{
+  "dev48": [
+    {
+      "point": "receive_shared_audio",
+      "counts": {
+        "rear": 1,
+        "closed": 1
+      },
+      "focus": [],
+      "video": 2,
+      "ack": 2,
+      "hidden_writes": 0,
+      "credits": 2,
+      "mix": 1,
+      "goodbye": false,
+      "live": 0,
+      "failures": [
+        "i30 CE projection rejected AAP channel 04 flags 0 id 0000."
+      ]
+    },
+    {
+      "point": "send_shared_audio_credit",
+      "counts": {
+        "rear": 1,
+        "closed": 1
+      },
+      "focus": [],
+      "video": 2,
+      "ack": 2,
+      "hidden_writes": 0,
+      "credits": 2,
+      "mix": 1,
+      "goodbye": false,
+      "live": 0,
+      "failures": []
+    },
+    {
+      "point": "write_shared_audio",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 22,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    },
+    {
+      "point": "between",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 12,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    }
+  ],
+  "dev49": [
+    {
+      "point": "receive_shared_audio",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 12,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    },
+    {
+      "point": "send_shared_audio_credit",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 12,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    },
+    {
+      "point": "write_shared_audio",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 22,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    },
+    {
+      "point": "between",
+      "counts": {
+        "rear": 5,
+        "closed": 6,
+        "loss": 5,
+        "gain": 5
+      },
+      "focus": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "video": 7,
+      "ack": 12,
+      "hidden_writes": 0,
+      "credits": 12,
+      "mix": 6,
+      "goodbye": true,
+      "live": 0,
+      "failures": []
+    }
+  ]
+}

@@ -1360,9 +1360,8 @@ static int lose_audio_focus(Projection *video)
     return video->wire->send(video->wire->context, 0, 0, loss, sizeof(loss));
 }
 
-static int yield_preempted_audio(Projection *video)
+static int retire_preempted_audio(Projection *video)
 {
-    if (!video->audio_focused || i30_projection_surface() == video->window) return 1;
 #ifdef OASIS_MEDIA_REJOIN
     /* Repeated rear entry during regrant must drop the output handle and
      * old echo again, but must not lose the still-open media session. */
@@ -1381,6 +1380,12 @@ static int yield_preempted_audio(Projection *video)
 #else
     return lose_audio_focus(video);
 #endif
+}
+
+static int yield_preempted_audio(Projection *video)
+{
+    if (!video->audio_focused || i30_projection_surface() == video->window) return 1;
+    return retire_preempted_audio(video);
 }
 
 static int audio_focus(Projection *video, const uint8_t *message, unsigned length)
@@ -1575,23 +1580,41 @@ static int late_audio(Projection *video, unsigned mask, unsigned size)
 static int receive_shared_audio(Projection *video, unsigned stream, uint32_t session,
                                 const uint8_t *pcm, unsigned bytes)
 {
-    return video->audio_focused && video->audio_output &&
-           i30_projection_surface() == video->window &&
-           i30_trial_channels_receive(video->shared_audio, stream, session, pcm, bytes) == 0;
+    if (!video->audio_focused || !video->audio_output) return 0;
+    if (i30_projection_surface() != video->window) {
+#ifdef OASIS_DEV49
+        /* Ownership changed after late_audio validated this DATA. Preserve
+         * the same retired-stream semantics as loss before dispatch. */
+        return retire_preempted_audio(video) &&
+               late_audio(video, 1U << stream, bytes + 10U) == 1;
+#else
+        return 0;
+#endif
+    }
+    return i30_trial_channels_receive(video->shared_audio, stream, session, pcm, bytes) == 0;
 }
 
 static int send_shared_audio_credit(void *context, unsigned stream, uint32_t session)
 {
     Projection *video = context;
     if (i30_projection_surface() != video->window)
+#ifdef OASIS_DEV49
+        return I30_ACK_PREEMPTED;
+#else
         return 0;
+#endif
     const unsigned channel = stream == I30_MIX_MEDIA ? I30_PROJECTION_AUDIO_CHANNEL :
                                                         I30_PROJECTION_GUIDANCE_CHANNEL;
     uint8_t ack[10] = {0x80, 4, 8};
     uint8_t *end = put_varint(ack + 3, session);
     *end++ = 16;
     *end++ = 1;
-    return video->wire->send(video->wire->context, channel, 0, ack, (unsigned)(end - ack));
+    int sent = video->wire->send(video->wire->context, channel, 0, ack, (unsigned)(end - ack));
+#ifdef OASIS_DEV49
+    return sent == 1;
+#else
+    return sent;
+#endif
 }
 
 static unsigned write_shared_audio(void *context, const uint8_t *pcm, size_t bytes)
@@ -1689,14 +1712,21 @@ next_block:
     for (unsigned stream = 0; stream < 2U; ++stream) {
         if (!channels->pending[stream]) continue;
         int queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
+#ifdef OASIS_DEV49
+        if (queued == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
+#endif
         if (queued < 0) return 0;
 #ifdef OASIS_MEDIA_BURST
         /* 8192-byte music payloads straddle 3840-byte output blocks. Allow
          * one successor to finish a partial block, never ACK it early. */
         if (queued && stream == I30_MIX_MEDIA && channels->pending[stream] &&
-            channels->audio.queue.used[stream] < I30_MIX_BLOCK_BYTES &&
-            i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video) < 0)
-            return 0;
+            channels->audio.queue.used[stream] < I30_MIX_BLOCK_BYTES) {
+            queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
+#ifdef OASIS_DEV49
+            if (queued == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
+#endif
+            if (queued < 0) return 0;
+        }
 #endif
     }
 
