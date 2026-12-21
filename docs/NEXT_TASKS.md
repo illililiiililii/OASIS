@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 47](research/gd13my-hardware-acceleration/oasis47/README.md) 회수된 순정 Gate 0 로그가 있으면 119개와 RBMedia·관리자 해시, 원래 부팅·후방을 확인한다. 매체 작성·삽입, 현장 실행·설치 승인 전 HOLD. PC에서는 삼성폰 물리 재삽입 후 최종 후보·정상 종료 검증이 남았다. SW46과 하드웨어 조회는 별도 단계다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 46](research/gd13my-hardware-acceleration/oasis46/README.md) 물리 매체 사용 전 독립 진입과 마커 부재 확인 및 별도 승인 필요. Gate 0 이후 SW46만 독립 검토한다. APP-return45는 배치 불합격, 기존 보존형도 원본 RBMedia 무결성·연속성 및 실기 후방 안전 미확인. DSP dry-run 유지. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 과거 .061 Explorer 실제 절차와 순정 APP 의존성 확인 후 별도 승인된 Gate 0에서 순정 기준을 확보한다. Gate 1A SW는 DSP와 독립. 실기 설치와 USB 작업 HOLD. RAM AA 연구 종료, PCM·PHONE은 실기 이관. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

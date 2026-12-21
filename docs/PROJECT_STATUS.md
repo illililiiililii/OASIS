@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 47](research/gd13my-hardware-acceleration/oasis47/README.md) 별도 정수 FFmpeg 후보의 가상폰 ACK 평균 179.0 → 139.2 ms, 추적 힙 증가. 제한 NEON의 문맥 예외 처리 불충분. Gate 0 PC 준비 완료. 실제 단말 미검증. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 46](research/gd13my-hardware-acceleration/oasis46/README.md) 설정이 동일한 기존 118개 보존형 대비 APP-return45 적용 시 155,153섹터 추가 기록. 보호 구간 기록 0, 설정·인증 표식 유지. SW46은 기존·개선·동시 비교를 지원한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 예약 풀 재사용과 Bridge 동적 매핑 확인. 물리 제출은 정지 증명과 소유권 미확보로 보류. PC 색 변환 96회 CRC 일치, 정수 FFmpeg의 UYVY 약 29%, RGB565 약 32% 단축. 기존 배포본은 유지했다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
