@@ -1,6 +1,6 @@
 # 최신 인계 진입점
 
-[OASIS 49](research/gd13my-hardware-acceleration/oasis49/README.md) 후방 선점 중 수신·ACK 단절과 열린 음악 채널 복귀 누락을 고쳤다. 대형 영상 버퍼 회수와 가상폰 405개·제어 응답을 확인했다. 새 PC 후보 trial2와 공용 i30sf48.dll은 가상 FAT 재독 통과. 삼성폰이 이전 액세서리 모드다. 물리 재연결 후 pc4부터 진행한다. A009 보존, A010 동결, 실기·DSP HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 49 실폰 후속](research/gd13my-hardware-acceleration/oasis49/LIVE.md) 12월 22일 pc4로 인증·서비스 검색, FFmpeg 화면, TMAP 터치·드래그와 가상 후방 표시를 확인했다. 후방 복귀 실패, 정상 종료 미확인. 기존 PC 재생 시계 누락을 수정했다. 활성 음악 405개 ARM 합성 시험은 두 후보 모두 통과했다. 삼성폰 물리 재연결 후 trial2를 먼저, 별도 재연결 후 pc4를 동일 재생 시계로 비교한다. [후보 해시](research/gd13my-hardware-acceleration/oasis49/README.md) · [실기 HOLD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) pc4와 pressure/i30sf48.dll이 최종 PC 조합이다. 영상·PCM 교환, 메모리 거절 시 IDR 폴백, 드래그 취소와 불필요한 무음 수정. 가상 CE 24장 및 가상폰 동시 120장 통과. 삼성폰 재삽입 대기. Gate 0 매체 47 유지, 4섹터는 순정 보정. A009 보존·A010 동결, 물리 매체·본체·설치·DSP HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 

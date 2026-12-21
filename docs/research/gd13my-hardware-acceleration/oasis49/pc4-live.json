@@ -1,0 +1,92 @@
+{
+  "candidate": "pc4",
+  "pc_mcbsp_rate": null,
+  "sha256_log": "1e510741c816e04956eebaa52836608538aa9e225ad35a11b4446d2b3ca06c24",
+  "first_seen_host_s_guest_tick": {
+    "discovery": [
+      170,
+      18406105
+    ],
+    "scalar": [
+      170,
+      18406105
+    ],
+    "frame": [
+      178,
+      18465238
+    ],
+    "release": [
+      365,
+      20621973
+    ]
+  },
+  "actions_tick_last_sample_music": [
+    [
+      "tap",
+      19113761,
+      15
+    ],
+    [
+      "drag",
+      19412584,
+      15
+    ],
+    [
+      "tap",
+      19664290,
+      15
+    ],
+    [
+      "rear",
+      20232234,
+      33
+    ],
+    [
+      "clear",
+      20331766,
+      74
+    ],
+    [
+      "end",
+      20699428,
+      156
+    ]
+  ],
+  "metrics": {
+    "bound": true,
+    "counts": {
+      "focus_requests": 21,
+      "touch_attempt": 488,
+      "video_data": 65,
+      "video_bytes": 767631,
+      "peak_8192_run": 139,
+      "music_data": 156,
+      "music_bytes": 1277952,
+      "mix_attempt": 18,
+      "loss_attempt": 2,
+      "music_stop": 1
+    },
+    "recent": [
+      {
+        "end": "stop",
+        "guest_ticks": 368888,
+        "host_ms": 31898,
+        "music_packets": 10,
+        "music_bytes": 81920
+      }
+    ],
+    "pending": {
+      "end": "open",
+      "guest_ticks": 900103,
+      "host_ms": 95069,
+      "music_packets": 136,
+      "music_bytes": 1114112
+    }
+  },
+  "discovery_frame_destroyed_listener": [
+    true,
+    true,
+    false,
+    true
+  ]
+}

@@ -1,6 +1,6 @@
 # 다음 작업
 
-[OASIS 49](research/gd13my-hardware-acceleration/oasis49/README.md) 물리 재삽입 후 정상 모드 삼성폰에서 pc4를 먼저 검사한다. 별도 연결에서 trial2를 비교한다. 최근 포커스 반납과 STOP 간 시간, 열린 세션과 재시작을 구별한다. A009 보존, A010 동결, 실기 설치·DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 49 실폰 후속](research/gd13my-hardware-acceleration/oasis49/LIVE.md) 12월 22일 pc4로 인증·서비스 검색, FFmpeg 화면, TMAP 터치·드래그와 가상 후방 표시를 확인했다. 후방 복귀 실패, 정상 종료 미확인. 기존 PC 재생 시계 누락을 수정했다. 활성 음악 405개 ARM 합성 시험은 두 후보 모두 통과했다. 삼성폰 물리 재연결 후 trial2를 먼저, 별도 재연결 후 pc4를 동일 재생 시계로 비교한다. [후보 해시](research/gd13my-hardware-acceleration/oasis49/README.md) · [실기 HOLD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) PC에서는 삼성폰 정상 모드 물리 재삽입 후 pc4를 시험한다. Gate 0 로그 사본은 tools/gates48_review.py로 요약한다. 마커 잔존·불명은 중단한다. 47 키트와 SW46을 유지하며 실물 매체 작성·삽입·본체 실행·설치와 물리 DSP 제출은 별도 승인 전 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
