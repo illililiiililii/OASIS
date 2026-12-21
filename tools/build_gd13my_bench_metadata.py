@@ -16,7 +16,7 @@ def reference(path, digest):
     return data
 
 
-def derive(source, archive, *, retained_return=False, side_return=False):
+def derive(source, archive, *, retained_return=False, side_return=False, a009_stock_return=False):
     model = source / 'GD13MY'
     ini = reference(model / 'install.ini', '6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68')
     manifest = reference(model / 'install.crc', 'c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1')
@@ -32,13 +32,17 @@ def derive(source, archive, *, retained_return=False, side_return=False):
             line = line.replace(b'=1', b'=0', 1)
         lines.append(line)
     ini = b''.join(lines)
-    if retained_return and side_return:
+    if sum((retained_return, side_return, a009_stock_return)) > 1:
         raise ValueError('Ambiguous return profile')
-    if retained_return or side_return:
+    if retained_return or side_return or a009_stock_return:
         pins = (('d1289ee35244414ac6e2bd5347fd40698a8a471bcd9634f26bb453c0ac034799',
                  '2ac1f9b3904f0fee97b782bd3521bd42783bb96255ce0ec8e7f14de24a67bc68') if side_return else
                 ('7aca5ad4f158c1586fe0a175d312eb6c27a0620c2f3b6bd3d0e754a807fad556',
                  '5bd91cc75275281f541e811fcfadc1ebd0cdbe7834d14a4cb6f8ad2441673404'))
+        if a009_stock_return:
+            # Original .061 payload only. Preserve credentials, options and user files.
+            pins = ('1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7',
+                    '491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61')
         for name, pin in zip(ARCHIVE_NAMES, pins, strict=True):
             reference(archive / name, pin)
         if b'[del]' in ini.lower():

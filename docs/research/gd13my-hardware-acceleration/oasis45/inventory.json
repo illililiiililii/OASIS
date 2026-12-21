@@ -1,0 +1,2115 @@
+{
+  "A009_ARM": {
+    "crc": {
+      "accepted": true,
+      "branch": "0x1dd58",
+      "computed": "63d0ae6c",
+      "expected": "63d0ae6c",
+      "reached": "0x1f694"
+    },
+    "damaged": {
+      "accepted": false,
+      "branch": "0x1dd18",
+      "computed": "af7aaef2",
+      "expected": "63d0ae6c"
+    },
+    "format_branch": {
+      "1": "0x143e8",
+      "3": "0x14404",
+      "4": "0x14404"
+    },
+    "ini_changed": "0x1e64c",
+    "ini_match": "0x1e5e8",
+    "moviDISK_emergency": {
+      "calls": [
+        [
+          "resolve_volume",
+          "\\DiskA"
+        ],
+        [
+          "open_partition",
+          51
+        ],
+        [
+          "dismount_partition",
+          52
+        ],
+        [
+          "delete_partition",
+          51
+        ],
+        [
+          "create_partition",
+          51
+        ],
+        [
+          "close_handle",
+          52
+        ],
+        [
+          "close_handle",
+          51
+        ]
+      ],
+      "result": 1
+    },
+    "reads": {
+      "acc": 0,
+      "app": 1,
+      "bluetooth": 0,
+      "bsp": 0,
+      "map": 0,
+      "micom": 0
+    }
+  },
+  "A009_archive_diff": {
+    "/application/av/gddmedia.exe": {
+      "after": {
+        "bytes": 632832,
+        "sha256": "965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e"
+      },
+      "before": {
+        "bytes": 626176,
+        "sha256": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7"
+      }
+    },
+    "/application/av/libsystem.dll": {
+      "after": {
+        "bytes": 27648,
+        "sha256": "eff356fa853088b5e94a8b638eb2f2a74ff4a3da6214ee405ef626a2d9d11a56"
+      },
+      "before": {
+        "bytes": 26624,
+        "sha256": "7821aa8c5d2f058004f46fbd3be3011e1322d0ec5fd25fe5d1bf0b61c7280e6b"
+      }
+    },
+    "/application/av/libvideo.dll": {
+      "after": {
+        "bytes": 41984,
+        "sha256": "95a201507f584a829767ffd3db8ae78e6a1c41662b3e9e44aaf393d5494e66b1"
+      },
+      "before": {
+        "bytes": 40960,
+        "sha256": "9a68a11ee3ce40442d38073164745cf82bbc318d898a1ecf8596d081533b3f5c"
+      }
+    },
+    "/application/av/rbmedia_lit.gcf": {
+      "after": null,
+      "before": {
+        "bytes": 78216449,
+        "sha256": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+      }
+    },
+    "/application/bgnavi.bmp": {
+      "after": {
+        "bytes": 768070,
+        "sha256": "2760970a4c1f38c45368a8796e4078c0599dd9ec99e44c1dd1de72e92592869d"
+      },
+      "before": {
+        "bytes": 768070,
+        "sha256": "6678ea962bd56b1cf7c27b98cf34f255c5e9463b6ae250fa83df8f01e87dfd24"
+      }
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "after": {
+        "bytes": 19421729,
+        "sha256": "929ca27de2242911f04340515144366224b289766006b94df84caa15c0d811d9"
+      },
+      "before": {
+        "bytes": 19421729,
+        "sha256": "2ff59fe0b60fa6098a88fa666fd97774a851ca564d2f24866af86a9f987068f5"
+      }
+    },
+    "/application/navi/gddnavi.exe": {
+      "after": {
+        "bytes": 4592640,
+        "sha256": "7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485"
+      },
+      "before": {
+        "bytes": 4566016,
+        "sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+      }
+    },
+    "/application/navi/i30aa.exe": {
+      "after": {
+        "bytes": 15872,
+        "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+      },
+      "before": null
+    },
+    "/application/navi/i30ddraw.dll": {
+      "after": {
+        "bytes": 7680,
+        "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+      },
+      "before": null
+    },
+    "/application/navi/i30nav.dll": {
+      "after": {
+        "bytes": 31232,
+        "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+      },
+      "before": null
+    },
+    "/application/navi/i30usb.dll": {
+      "after": {
+        "bytes": 240128,
+        "sha256": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c"
+      },
+      "before": null
+    },
+    "/application/navi/lccode_korean_lit.lcs": {
+      "after": {
+        "bytes": 62822,
+        "sha256": "cce48ebc7bfd58883f9d479600335afeab477a5bd909350b35bb8a918f906336"
+      },
+      "before": {
+        "bytes": 62790,
+        "sha256": "faea97d10351b8aa3eb0bc14c48eec812051e3b7a897d679320be5d31f5abfa1"
+      }
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "after": {
+        "bytes": 49280201,
+        "sha256": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e"
+      },
+      "before": {
+        "bytes": 48440320,
+        "sha256": "ee0260fe6a97651b34dfebc3fbbe7bfaafef50dc8daa2a84e75f53d1f93afeeb"
+      }
+    },
+    "/application/navi/resource.rsc": {
+      "after": {
+        "bytes": 1197075,
+        "sha256": "c302f47e4b826e58432403b15b1f661d5bee07cdc33063bb4794713cbb086420"
+      },
+      "before": {
+        "bytes": 1197075,
+        "sha256": "356ecb531cce2272fdf3f44fd2e8628560670af798c884a594ef78ad35ef1bcf"
+      }
+    },
+    "/application/ucomh_new.exe": {
+      "after": {
+        "bytes": 496128,
+        "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+      },
+      "before": {
+        "bytes": 495104,
+        "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029"
+      }
+    }
+  },
+  "A009_disk_diff": {
+    "/application/av/gddmedia.exe": {
+      "after": {
+        "bytes": 632832,
+        "sha256": "965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e"
+      },
+      "before": {
+        "bytes": 626176,
+        "sha256": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7"
+      }
+    },
+    "/application/av/libsystem.dll": {
+      "after": {
+        "bytes": 27648,
+        "sha256": "eff356fa853088b5e94a8b638eb2f2a74ff4a3da6214ee405ef626a2d9d11a56"
+      },
+      "before": {
+        "bytes": 26624,
+        "sha256": "7821aa8c5d2f058004f46fbd3be3011e1322d0ec5fd25fe5d1bf0b61c7280e6b"
+      }
+    },
+    "/application/av/libvideo.dll": {
+      "after": {
+        "bytes": 41984,
+        "sha256": "95a201507f584a829767ffd3db8ae78e6a1c41662b3e9e44aaf393d5494e66b1"
+      },
+      "before": {
+        "bytes": 40960,
+        "sha256": "9a68a11ee3ce40442d38073164745cf82bbc318d898a1ecf8596d081533b3f5c"
+      }
+    },
+    "/application/bgnavi.bmp": {
+      "after": {
+        "bytes": 768070,
+        "sha256": "2760970a4c1f38c45368a8796e4078c0599dd9ec99e44c1dd1de72e92592869d"
+      },
+      "before": {
+        "bytes": 768070,
+        "sha256": "6678ea962bd56b1cf7c27b98cf34f255c5e9463b6ae250fa83df8f01e87dfd24"
+      }
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "after": {
+        "bytes": 19421729,
+        "sha256": "929ca27de2242911f04340515144366224b289766006b94df84caa15c0d811d9"
+      },
+      "before": {
+        "bytes": 19421729,
+        "sha256": "2ff59fe0b60fa6098a88fa666fd97774a851ca564d2f24866af86a9f987068f5"
+      }
+    },
+    "/application/navi/gddnavi.exe": {
+      "after": {
+        "bytes": 4592640,
+        "sha256": "7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485"
+      },
+      "before": {
+        "bytes": 4566016,
+        "sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+      }
+    },
+    "/application/navi/i30aa.exe": {
+      "after": {
+        "bytes": 15872,
+        "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+      },
+      "before": null
+    },
+    "/application/navi/i30ddraw.dll": {
+      "after": {
+        "bytes": 7680,
+        "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+      },
+      "before": null
+    },
+    "/application/navi/i30nav.dll": {
+      "after": {
+        "bytes": 31232,
+        "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+      },
+      "before": null
+    },
+    "/application/navi/i30usb.dll": {
+      "after": {
+        "bytes": 240128,
+        "sha256": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c"
+      },
+      "before": null
+    },
+    "/application/navi/lccode_korean_lit.lcs": {
+      "after": {
+        "bytes": 62822,
+        "sha256": "cce48ebc7bfd58883f9d479600335afeab477a5bd909350b35bb8a918f906336"
+      },
+      "before": {
+        "bytes": 62790,
+        "sha256": "faea97d10351b8aa3eb0bc14c48eec812051e3b7a897d679320be5d31f5abfa1"
+      }
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "after": {
+        "bytes": 49280201,
+        "sha256": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e"
+      },
+      "before": {
+        "bytes": 48440320,
+        "sha256": "ee0260fe6a97651b34dfebc3fbbe7bfaafef50dc8daa2a84e75f53d1f93afeeb"
+      }
+    },
+    "/application/navi/resource.rsc": {
+      "after": {
+        "bytes": 1197075,
+        "sha256": "c302f47e4b826e58432403b15b1f661d5bee07cdc33063bb4794713cbb086420"
+      },
+      "before": {
+        "bytes": 1197075,
+        "sha256": "356ecb531cce2272fdf3f44fd2e8628560670af798c884a594ef78ad35ef1bcf"
+      }
+    },
+    "/application/ucomh_new.exe": {
+      "after": {
+        "bytes": 496128,
+        "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+      },
+      "before": {
+        "bytes": 495104,
+        "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029"
+      }
+    }
+  },
+  "A009_media_diff": {
+    "gd13my/app.hdr": {
+      "after": {
+        "bytes": 10312,
+        "sha256": "0c56ce9ba4aefb89b1ad80144534ac1483aef6d229eb143fac822cabc7492e2d"
+      },
+      "before": {
+        "bytes": 10192,
+        "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+      }
+    },
+    "gd13my/app.spd.000": {
+      "after": {
+        "bytes": 13404225,
+        "sha256": "b455f025a47d0b4a83acb18995bc658395127a3dc17fc90166d4528f2b0735a7"
+      },
+      "before": {
+        "bytes": 23456390,
+        "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+      }
+    },
+    "gd13my/install.crc": {
+      "after": {
+        "bytes": 1107,
+        "sha256": "f468e402d746b07278b9d7770964c457c147e7c4e5e7fac9f15b6549cd122165"
+      },
+      "before": {
+        "bytes": 1107,
+        "sha256": "c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1"
+      }
+    },
+    "gd13my/install.ini": {
+      "after": {
+        "bytes": 2497,
+        "sha256": "a433cacf6273bdd26af2dd1aff22ebd821b73d35f8c217f600ba615db0b9c3de"
+      },
+      "before": {
+        "bytes": 2497,
+        "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+      }
+    },
+    "i30_2013.ver": {
+      "after": {
+        "bytes": 2217,
+        "sha256": "110cc45760ed999aa4d388ae5be52df588f012d585c2c96b477e8f6aa00c2f44"
+      },
+      "before": {
+        "bytes": 2215,
+        "sha256": "0c7015aa0ee9295f7fb5c08a85c6465be9157387f074af2506e03e714233f6a9"
+      }
+    }
+  },
+  "a009_app": {
+    "/application/asr/mediazen/asr/costs.1024.bin": {
+      "bytes": 9032,
+      "sha256": "a038c3a1bdf4a39bb84455a180ac01d6cf8d28a4a025be732b956d1f31fb0710"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc1.dat": {
+      "bytes": 480,
+      "sha256": "67c9e4e6bccf146922e61b9e1ef48a7f3efbecfb586abab4ed1070f3a91d61a2"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc1_256.dat": {
+      "bytes": 228,
+      "sha256": "6b2d0bfb7d7fb03b52e53f96eb88898b3ddb9143f772cb916aa55f17f812ad72"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc3.dat": {
+      "bytes": 480,
+      "sha256": "1b5d904642da84cd0728db9f0f2910618e15f011a2c3884873e17f8bd78efd9e"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc3_256.dat": {
+      "bytes": 228,
+      "sha256": "51b27531f581269a39f17da58daa6102c4ca32814e7465e68b45d222b0f8c009"
+    },
+    "/application/asr/mediazen/asr/estkdb/cv.bin": {
+      "bytes": 52,
+      "sha256": "714f4b7341129256dd3d8a80c27f0dcacee0434d61f6a27544b4b796f5e5bae5"
+    },
+    "/application/asr/mediazen/asr/estkdb/dctmatrix.dat": {
+      "bytes": 1196,
+      "sha256": "03f57db39667dbf66deeeda701b08269d4a0bb1b6d07b6d0f5e7f1d36b5b3875"
+    },
+    "/application/asr/mediazen/asr/estkdb/earmodel.dat": {
+      "bytes": 1028,
+      "sha256": "1eceec8d46005e9202fab49c86deaf2bfe1d280864e75ce73ecb3ff7884fae5c"
+    },
+    "/application/asr/mediazen/asr/estkdb/filter_wind.dat": {
+      "bytes": 68,
+      "sha256": "f47670cbde11d638d0df94cdd87168ad427844c52bee53441160a9aa962ced0e"
+    },
+    "/application/asr/mediazen/asr/estkdb/fp_dctmat.dat": {
+      "bytes": 1196,
+      "sha256": "03f57db39667dbf66deeeda701b08269d4a0bb1b6d07b6d0f5e7f1d36b5b3875"
+    },
+    "/application/asr/mediazen/asr/estkdb/global_cms": {
+      "bytes": 118,
+      "sha256": "d0505b9339a62b9b2e943fdf9f4c6a847a507b2cea0cce6dcb168681b0267319"
+    },
+    "/application/asr/mediazen/asr/estkdb/hamming_wind.dat": {
+      "bytes": 1280,
+      "sha256": "2c149e977e6d1a8e7f167d9cefd4292eca872272919eadfdf41b732f66018858"
+    },
+    "/application/asr/mediazen/asr/estkdb/hanning_wind.dat": {
+      "bytes": 1600,
+      "sha256": "8dc99f5887b4dfe361b34ad4df97feac190e647d638a4d8baac0e6296ee28776"
+    },
+    "/application/asr/mediazen/asr/estkdb/hanning_wind_256.dat": {
+      "bytes": 1024,
+      "sha256": "2b9260f996053291e914add85613a50cde3a586cc3052ea73e8d8b1ae7a0d480"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/cv.bin": {
+      "bytes": 52,
+      "sha256": "7c94119ae7935518fcb5a5864c78c842b2d404f4c313b5b23d98b6da8f576796"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/dtree": {
+      "bytes": 33845,
+      "sha256": "9918eee941b92a8378e5c6e5820fbca83fd55eda62eed9789c369d1a4d2c3833"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+      "bytes": 2090234,
+      "sha256": "d61078cac5eb98f39606fedd2c962b5ca5aaaca0e935bca6f8155c68d7ebe144"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/config.estk": {
+      "bytes": 244,
+      "sha256": "b0ccb491e9668033ddb2cf52654d7f4e0f1d38eab4442d2606cb2249ec52e58f"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit": {
+      "bytes": 82,
+      "sha256": "5dbfa21a372ab22775717b219b1a8588995cb6b35660f620f54e0a1f9e4d7b53"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.bak": {
+      "bytes": 163,
+      "sha256": "4568842da7e0b8d97538ab9298bc52edc303027bbcb49b83dbeafd218db7aef0"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.voc": {
+      "bytes": 769,
+      "sha256": "193b271b4439f11cf995eabe9eb4bc32e4b5756ad488b969f2c7b7f7386ee940"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.bfsn": {
+      "bytes": 137,
+      "sha256": "6e629f422338ee97c2b990883f33862f0b716a697cb4b287da21c04d2a781699"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.fsn": {
+      "bytes": 1155,
+      "sha256": "d160bf78713dbeae8bf44d7c562a88c7d5289e89d35fb4870949b4a4cb7ea316"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.bfsn": {
+      "bytes": 137,
+      "sha256": "6e629f422338ee97c2b990883f33862f0b716a697cb4b287da21c04d2a781699"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.fsn": {
+      "bytes": 719,
+      "sha256": "8e533c7292a94ff9cfaf249c15a95b0a3cdbced0c6089028695fe09fc0688171"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-randomcode.fsn": {
+      "bytes": 2430,
+      "sha256": "4a45832e5c0c804e3944c5810527a2230a27bf36ed28033e8e5a61868c3c1301"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-zipcode.fsn": {
+      "bytes": 4270,
+      "sha256": "02ee1b5c5f3db5adf639a0baa9ce58aab85b5837bfe00c4d19e7f67a9d2fd3b9"
+    },
+    "/application/asr/mediazen/asr/estkdb/lochan.dat": {
+      "bytes": 1028,
+      "sha256": "33296ffc571421402016482749886b65c1a3762ac7ba378c37b393b7bc799b1e"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt.dat": {
+      "bytes": 1132,
+      "sha256": "e8244c661cbb2ca48a572c8676068f184b3744e95c271dc0795b3158e073d16f"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt_256.dat": {
+      "bytes": 620,
+      "sha256": "9ab42622b5d8b6b4a2454ca68b31801304b103b84f7319a5d96e0b81f89b01ae"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt_25fb.dat": {
+      "bytes": 1132,
+      "sha256": "ef82cb36ee2da79aae97fc67e2fa9e89ad7c1f182666e6d20b37d6a889657281"
+    },
+    "/application/asr/mediazen/asr/estkdb/melidctbasis.dat": {
+      "bytes": 2500,
+      "sha256": "b3d0fd14d06cfc2e0f8b7e99aef5dffd22dd856fb545c70e60312bfdb0bfac75"
+    },
+    "/application/asr/mediazen/asr/estkdb/melidctbasis_256.dat": {
+      "bytes": 2500,
+      "sha256": "6ab6c2e000c0ed141fcf9fb15d3b3e4813d5e56bcc6d9cf4907786358005c291"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss1.dat": {
+      "bytes": 480,
+      "sha256": "a6913f471f05de575e05c4b0e2b796d2e7b6eb02f984e3214b98affb7bfff038"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss1_256.dat": {
+      "bytes": 228,
+      "sha256": "f429da36c59c1db5c340f428cccb32e13d8b9716ce034121dc6987510171bfd9"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss3.dat": {
+      "bytes": 480,
+      "sha256": "c4f005f2d4fb66296f895e84bb3aba0e814541b3a0d2bcca1e21e20a6188ec91"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss3_256.dat": {
+      "bytes": 228,
+      "sha256": "23d1950f830ec715e0431686be8d1ee79e51c5eb6894201ab9e0027f413daf2d"
+    },
+    "/application/asr/mediazen/asr/estkdb/weights.dat": {
+      "bytes": 1028,
+      "sha256": "082cd1d6d89bfcaf0410465060563dec9b137cb20ad24b2ac84b54d43f17c919"
+    },
+    "/application/asr/mediazen/asr/laser.cfg": {
+      "bytes": 1140,
+      "sha256": "d2d33f0d39f63b67a4ac5801d16635421368c43a7b40b5ec11ef6ff95d20a6f0"
+    },
+    "/application/asr/mediazen/asr/monophones.unsorted.bin": {
+      "bytes": 438,
+      "sha256": "df65863bc3e7626bead4d2f3b6f666702365d6afa5d80b052255c249dad2bfa0"
+    },
+    "/application/asr/mediazen/asr/trans.1024.bin": {
+      "bytes": 8656,
+      "sha256": "2bea6d4887cbe0af834ff577d7ad83b1d094c9b44a0ec18755fc6b63f8fcebfb"
+    },
+    "/application/asr/mediazen/bin/festkasr_11k.dll": {
+      "bytes": 255488,
+      "sha256": "00135d245edfb4a76882194161a5f4f2d9947d15775181c74e5822e1118e235b"
+    },
+    "/application/asr/mediazen/bin/festkg2pl.dll": {
+      "bytes": 107520,
+      "sha256": "240071a7777b3f499e5922f3cbe0a23a7a1bb965110326d72735e96b7633656c"
+    },
+    "/application/asr/mediazen/bin/festklasermz_11k.dll": {
+      "bytes": 35840,
+      "sha256": "802124aa7e422977dbb9343505b4f14fda33529df218b7a064a5ee30e63e9374"
+    },
+    "/application/asr/mediazen/bin/festkutilv4_11k.dll": {
+      "bytes": 59392,
+      "sha256": "384a1a1721f58bee80c577c246add1249af49009e093575801889be31fd49ce3"
+    },
+    "/application/asr/mediazen/bin/flsearch.dll": {
+      "bytes": 14848,
+      "sha256": "5cbde44218c417a98261faadeba97c8bbe8a209ddaf50f39721229725e7ece0b"
+    },
+    "/application/asr/mediazen/bin/gddvoicehandler.exe": {
+      "bytes": 153600,
+      "sha256": "a4582a6824b79e518876da9d502fc6b4d214fd89b7819a0b30809e0d90f364a8"
+    },
+    "/application/asr/mediazen/bin/sif.environment": {
+      "bytes": 1120,
+      "sha256": "22993bca63fda88deb996ebe1f2a4fbcbcd2f64c6aeb1e011b75c3288ce43f27"
+    },
+    "/application/asr/mediazen/bin/sre2celib_11k.dll": {
+      "bytes": 375808,
+      "sha256": "57c589b95a0fe855ca2af3f6375f291869bc66a084f87c84fa0c10dfd182a7db"
+    },
+    "/application/asr/mediazen/bin/tima.exe": {
+      "bytes": 145408,
+      "sha256": "4186605885d5990d41827fbd426a174d2fe792bc046d79f38a06a5cdaf8f6e10"
+    },
+    "/application/asr/mediazen/bin/vhresdll.dll": {
+      "bytes": 1245184,
+      "sha256": "cfea7b051e9b70acb9cd6720277ec0e36c143d85c28eef8af3413074404961da"
+    },
+    "/application/av/cdpcore.exe": {
+      "bytes": 22528,
+      "sha256": "c4411f1511ece3c710f7782743ca9956b35d7cdf41a251a4275276eed8df31e0"
+    },
+    "/application/av/gddmedia.exe": {
+      "bytes": 632832,
+      "sha256": "965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e"
+    },
+    "/application/av/libaux.dll": {
+      "bytes": 6656,
+      "sha256": "a63e4f0f349f88f40c42a6b0c95173021e3bd730f42e0f079e97cc294b50525c"
+    },
+    "/application/av/libbackup.dll": {
+      "bytes": 8704,
+      "sha256": "66f66d2007497f35219c1abac2003a27160333b5234acdb9979aa8272ed91e6b"
+    },
+    "/application/av/libcdp.dll": {
+      "bytes": 73728,
+      "sha256": "f45fc76115c05fd9adee68dce43a05e91f556338cd0d973a94f15eba5e5159b3"
+    },
+    "/application/av/libclock.dll": {
+      "bytes": 13312,
+      "sha256": "1e12ff580833353a35d0cd4bbba229ffc3859e0a38792172289dfca3a2a1b469"
+    },
+    "/application/av/libcomm.dll": {
+      "bytes": 10240,
+      "sha256": "b1c6fdd50e1111813a4c2491232964a825e25499c827c94b168d5197ec0c0b41"
+    },
+    "/application/av/libcubis.dll": {
+      "bytes": 57344,
+      "sha256": "ffd611d4541a35a3bffde023d14c93ee87cd4e432bfe7c2fbfee20dc4625c297"
+    },
+    "/application/av/libdatc.dll": {
+      "bytes": 18432,
+      "sha256": "6923d4dc552a759c941d66f746034876c38d6370a604ad6038dc35fd3e6669c0"
+    },
+    "/application/av/libdmb.dll": {
+      "bytes": 22528,
+      "sha256": "0751a3324f51ad9bea07f4eb0895e0bc75a992372065f403b0afca510370b148"
+    },
+    "/application/av/libipod.dll": {
+      "bytes": 29696,
+      "sha256": "1964a484771b47393261a388909bddfc8de32b294fecbc67c12cc1d4edda9079"
+    },
+    "/application/av/libmmcodec.dll": {
+      "bytes": 580608,
+      "sha256": "b152e2238304acd3aa2dae947a17872ec3cff7165995faa87f802d09543bbfc2"
+    },
+    "/application/av/libpgs.dll": {
+      "bytes": 10240,
+      "sha256": "c8cc7de0eb5ec93792eafe6ff31ca079519455b3bfdf8ad6ef15197d8fb26d42"
+    },
+    "/application/av/libradio.dll": {
+      "bytes": 26112,
+      "sha256": "24dbe4911ff2db795904a74801861d4cb7a7b520355b6e362adfc04b336c75e1"
+    },
+    "/application/av/libsound.dll": {
+      "bytes": 14336,
+      "sha256": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79"
+    },
+    "/application/av/libsystem.dll": {
+      "bytes": 27648,
+      "sha256": "eff356fa853088b5e94a8b638eb2f2a74ff4a3da6214ee405ef626a2d9d11a56"
+    },
+    "/application/av/libusb.dll": {
+      "bytes": 139264,
+      "sha256": "ee79d6f73e93c8682d68541bed66ee4f8ff8c082fe8b4c183e45aa68cca6d87a"
+    },
+    "/application/av/libvideo.dll": {
+      "bytes": 41984,
+      "sha256": "95a201507f584a829767ffd3db8ae78e6a1c41662b3e9e44aaf393d5494e66b1"
+    },
+    "/application/av/rbmedia_lit.gcf": {
+      "bytes": 78216449,
+      "sha256": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+    },
+    "/application/bgnavi.bmp": {
+      "bytes": 768070,
+      "sha256": "2760970a4c1f38c45368a8796e4078c0599dd9ec99e44c1dd1de72e92592869d"
+    },
+    "/application/bt/bt_hcs_helper.dat": {
+      "bytes": 2406,
+      "sha256": "c4bdfbcfc0164ee8354c4a90612d8c86e14cf26731e352a341c465dbee59531f"
+    },
+    "/application/bt/btdb.dll": {
+      "bytes": 34304,
+      "sha256": "f77ab63caaafec393d0ec23780fcbf8fb53e90eb68369b88890c540c5e8d63bd"
+    },
+    "/application/bt/bthabigp.exe": {
+      "bytes": 643072,
+      "sha256": "a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4"
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "bytes": 19421729,
+      "sha256": "929ca27de2242911f04340515144366224b289766006b94df84caa15c0d811d9"
+    },
+    "/application/bt/gddpcomh.exe": {
+      "bytes": 36864,
+      "sha256": "21f8481993c85d4fcfdf81347c9c7ef8967fb2f0cc6337f655398e9cba20f269"
+    },
+    "/application/bt/sqlite.dll": {
+      "bytes": 292352,
+      "sha256": "b09a158f36e8ce156c55637e87a99e73fff94aa498e51f98d90043b616550044"
+    },
+    "/application/bt/timbre_param.dat": {
+      "bytes": 370,
+      "sha256": "9e6b2bd8f0d085390ab9a1a19c8de81c1fddf0bfb2c36adcacd666f37541a2be"
+    },
+    "/application/navi/an100_3d.mst": {
+      "bytes": 177688,
+      "sha256": "dbde32254585c477bd6a8f0426dc1ab40f6495a486fc5feb341255238dc34a25"
+    },
+    "/application/navi/app_3d.iaf": {
+      "bytes": 566393,
+      "sha256": "4397f4a48e803abe39a291814d3b1324b5c665f18aac65ee1196deaf767b65f7"
+    },
+    "/application/navi/drfish.exe": {
+      "bytes": 609280,
+      "sha256": "53146613f6ff1a361d5a9f37b7557b43a66ebcd1f9d1660900eeec57d91a37b7"
+    },
+    "/application/navi/gddnavi.exe": {
+      "bytes": 4592640,
+      "sha256": "7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485"
+    },
+    "/application/navi/graphics.dll": {
+      "bytes": 169984,
+      "sha256": "f2ca67c2dda9bc61d536a3a86755d63a24c0ce4a476b82bd3a742760ed89f7ae"
+    },
+    "/application/navi/hcstbase.dll": {
+      "bytes": 36864,
+      "sha256": "3f20d244ae787e5877035ea7df062c7e57e771c87ba2f965ec46aeb2776b1b7e"
+    },
+    "/application/navi/hcstctrl.dll": {
+      "bytes": 45056,
+      "sha256": "fc108bfa5311e538ed178791721c3ae569481f342cd3c970d0ef50f2f76bace4"
+    },
+    "/application/navi/hm_city.mst": {
+      "bytes": 3467,
+      "sha256": "11312ae9a66cd19c5d2db2612ed402ec02cd18933794bfe8d65584c5c36c8d06"
+    },
+    "/application/navi/i30aa.exe": {
+      "bytes": 15872,
+      "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+    },
+    "/application/navi/i30ddraw.dll": {
+      "bytes": 7680,
+      "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+    },
+    "/application/navi/i30nav.dll": {
+      "bytes": 31232,
+      "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+    },
+    "/application/navi/i30usb.dll": {
+      "bytes": 240128,
+      "sha256": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c"
+    },
+    "/application/navi/itaskmgr.exe": {
+      "bytes": 29696,
+      "sha256": "4c774b48faeda48f90925bc73ddb5cd64d2119a524a5bb524a6b1f61dba67485"
+    },
+    "/application/navi/knavi_3d.inf": {
+      "bytes": 1618,
+      "sha256": "740dd388d59bffc60f217ebce7e537a8ac451efa0eabde1b89d08a5a3c0ef72c"
+    },
+    "/application/navi/lccode_korean_lit.lcs": {
+      "bytes": 62822,
+      "sha256": "cce48ebc7bfd58883f9d479600335afeab477a5bd909350b35bb8a918f906336"
+    },
+    "/application/navi/mafx.dll": {
+      "bytes": 40448,
+      "sha256": "f31a0ccec670f279356a9c88e6f749691db78504941e65b9f9d734e7977235ee"
+    },
+    "/application/navi/md_3d.xml": {
+      "bytes": 975,
+      "sha256": "ca56a94054a7a5129d5860785acd578f8ead3c850585e197252c001ecf86c8d9"
+    },
+    "/application/navi/mnsearch_dll.dll": {
+      "bytes": 574976,
+      "sha256": "0faa7339b9967ebd192e9ecc2dd7349b0458ea499abe5bf76841e5f5c99fcabc"
+    },
+    "/application/navi/mozen.db": {
+      "bytes": 29841,
+      "sha256": "4c4d76d09fd64697481c6cd44a5401b8fada9ce417e8fa676068a696ef04ab0c"
+    },
+    "/application/navi/mozen.dll": {
+      "bytes": 425472,
+      "sha256": "48fc82ca14b29744b2854cc80ce0aed5ef74f5dab3c5d5088a025541bf2789c8"
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "bytes": 49280201,
+      "sha256": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e"
+    },
+    "/application/navi/posinfo.txt": {
+      "bytes": 3546,
+      "sha256": "94f556bf77f77c0a2effef2c9ee7900fbd84f7a9d36d28ab07a23b49e0e6a95d"
+    },
+    "/application/navi/resource.rsc": {
+      "bytes": 1197075,
+      "sha256": "c302f47e4b826e58432403b15b1f661d5bee07cdc33063bb4794713cbb086420"
+    },
+    "/application/navi/safplayer.exe": {
+      "bytes": 192512,
+      "sha256": "9d747149c509e31ef17cfa96eb18823473f961cbb85fb9c5e7dd0b0e3db77d9b"
+    },
+    "/application/navi/zlibce.dll": {
+      "bytes": 97280,
+      "sha256": "0fee955bbfd079e6e60a53b0080c89565d58bd8e6948d6d44d543e984c72e64d"
+    },
+    "/application/navi/zlibce600.dll": {
+      "bytes": 61952,
+      "sha256": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297"
+    },
+    "/application/systemcfg.xml": {
+      "bytes": 1057,
+      "sha256": "dbaeeb5af1407dd849cbbe03c6b5e191e4a450df7e2bd28f98d889d76e1f10c6"
+    },
+    "/application/tdmb/ensemble_bak.bin": {
+      "bytes": 6180,
+      "sha256": "68314f60a6f0ddee3d159a0e462660159d2715450dce7ec2aa08c4447040e8f8"
+    },
+    "/application/tdmb/gddtdmb.exe": {
+      "bytes": 677376,
+      "sha256": "ef49d83e77d0430510b85d38656550449b144383c1dfaca6faffeedb885d023f"
+    },
+    "/application/tpeg/datadec.dll": {
+      "bytes": 44032,
+      "sha256": "3d8734b6ed4b83cf80ffb72790f60017ce3051055ec6a5ef0a3730399ada09f1"
+    },
+    "/application/tpeg/devauth_4_hmc.dll": {
+      "bytes": 4608,
+      "sha256": "b74bdc49c3c109118d7d1768c51c14848829e1aad362bb4a9f9aec19358f90d9"
+    },
+    "/application/tpeg/ensembletpg_bak.bin": {
+      "bytes": 6180,
+      "sha256": "fa870544bb626a321aaadcd52db74a080ea5d7ec9b555d2d21c52fed07cf6f64"
+    },
+    "/application/tpeg/terminalcert.dll": {
+      "bytes": 10752,
+      "sha256": "ed022b699fcb27a5a0f344ae70b2eb024aec80abde1462eb11e99b8dfeb84914"
+    },
+    "/application/tpeg/tpeghandler.exe": {
+      "bytes": 78848,
+      "sha256": "e0143aae6af056ad6ef405dd3f9f42d49acf9f3a4b5f533c82d6e273e3f687e6"
+    },
+    "/application/tpeg/tpegloader.exe": {
+      "bytes": 234496,
+      "sha256": "f57581b71ba80181e959a5454277630ff06b56271515c0dc991bfea7de17635c"
+    },
+    "/application/tpeg/zlib_fortpeg.dll": {
+      "bytes": 97792,
+      "sha256": "38c8536e6a82911c65dfda9d5b76f2dbaab35d43d50a710a546b497647390409"
+    },
+    "/application/ucomh_new.exe": {
+      "bytes": 496128,
+      "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+    },
+    "/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "/shared/celog.dll": {
+      "bytes": 17704,
+      "sha256": "a6109a6429066ff915b4f5e86c16d22d1313ffb5305f065244efee2b2d75cad6"
+    },
+    "/shared/ewclass.dll": {
+      "bytes": 71680,
+      "sha256": "9823bf49e6b34231e130020e8455286dda9328bb739670f56ff83edd199aaff2"
+    },
+    "/shared/gfile.dll": {
+      "bytes": 37376,
+      "sha256": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b"
+    },
+    "/shared/graphics.dll": {
+      "bytes": 102912,
+      "sha256": "e7c9ca5c0163afb016fec701c810502f4a65ff785e17ae2d74eab0d360e9adbc"
+    },
+    "/shared/hmi.dll": {
+      "bytes": 38400,
+      "sha256": "afa2f31dff68652030e3bddc8d7e446623fdfbb925578371a3a91bcb42d6c9f4"
+    },
+    "/shared/osapi.dll": {
+      "bytes": 14336,
+      "sha256": "5bc63bb2d997905411ef89c5b6c119650e166dca55530dcb415b9a5201709e5d"
+    },
+    "/shared/zlibce600.dll": {
+      "bytes": 61952,
+      "sha256": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297"
+    }
+  },
+  "factory": {
+    "avnrecovery.exe": {
+      "bytes": 7168,
+      "sha256": "3da922bf687d5574f1890bbbc05e41192b06d964a0f0bf45e25b5dbd90e4f770"
+    },
+    "common/map.hdr": {
+      "bytes": 75008,
+      "sha256": "d45e244644db6b6ca09c017558822bcab8518e17ada6eec520ecaf85edc42450"
+    },
+    "common/map.spd.000": {
+      "bytes": 1063906489,
+      "sha256": "f340bd6d7380b6a85042ea9476bada1d5d4d0db0d89b9089d0262fdbba517e39"
+    },
+    "common/map.spd.001": {
+      "bytes": 1069777105,
+      "sha256": "b972154f9300cff55cd8b8e62c50de28bd90242fb80ee5f1505670e079994562"
+    },
+    "common/map.spd.002": {
+      "bytes": 393880506,
+      "sha256": "22bc9c3cf5d2b9a0f274bad408053986c955186ab987a22f4d9e44f5f60bb873"
+    },
+    "gd/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd/app.hdr": {
+      "bytes": 10264,
+      "sha256": "c1d915e0fb139c0cacb473dd03a1b58040365fbc350a45118192704e0f8b05ba"
+    },
+    "gd/app.spd.000": {
+      "bytes": 23779858,
+      "sha256": "e54244935c8745fdd1901ca7e436dab4bb1e79537964b1173883e9c3261a876a"
+    },
+    "gd/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd/install.crc": {
+      "bytes": 1107,
+      "sha256": "94186ce1dfb6f50d563ae0cce6e872af652248ab7e476977393e4084b0a793d3"
+    },
+    "gd/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd/micom.hdr": {
+      "bytes": 360,
+      "sha256": "94a7636b89e5da00809be0f44fbf6a4481bf268e95066bc85d04602857e604c9"
+    },
+    "gd/micom.spd.000": {
+      "bytes": 173308,
+      "sha256": "ce379e32dc68e3ca0746d6c70344762243697d19d94054c10f792ad31ded355e"
+    },
+    "gd/model.bin": {
+      "bytes": 60,
+      "sha256": "cda703d32e57f024f43bffdf22bc3228c8f4f6205d1f009b4ededbb0b5debffc"
+    },
+    "gd13my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd13my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd13my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+    },
+    "gd13my/app.spd.000": {
+      "bytes": 23456390,
+      "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+    },
+    "gd13my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd13my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd13my/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd13my/install.crc": {
+      "bytes": 1107,
+      "sha256": "c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1"
+    },
+    "gd13my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd13my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "gd13my/micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "gd13my/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "gd14my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd14my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd14my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "709ad5a91f755c3438a3a8c2c0eb8efce1bdc68743ad6c3e3063c9d9e26e16a0"
+    },
+    "gd14my/app.spd.000": {
+      "bytes": 23470980,
+      "sha256": "d049a7bdf74e88de49637020ff9efa062c9a5b097173de9eb18f16b893073b65"
+    },
+    "gd14my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd14my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "d94a513581c16eff4bf98b70aa0cf91a735a91295d4e82a99a7bda42a2346780"
+    },
+    "gd14my/bsp.spd.000": {
+      "bytes": 13148396,
+      "sha256": "f55fdf18fb283b7bdefa69140c895501fa56480fa2604d6507b8fa6dcd405297"
+    },
+    "gd14my/install.crc": {
+      "bytes": 1107,
+      "sha256": "a1f6d44b96dc879134066edfa14633e9f5c56edf6e797a32a9174771d126476d"
+    },
+    "gd14my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd14my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "180ed46b163dbed62396a31f786fa2e63fb270a506011b30e33b132cd4baff47"
+    },
+    "gd14my/micom.spd.000": {
+      "bytes": 173590,
+      "sha256": "a66759e195f8727c7590f181a1bf034d3c40a0b5515bda98d09e0a1ad462398f"
+    },
+    "gd14my/model.bin": {
+      "bytes": 68,
+      "sha256": "880a299aa7d86a712c796783fb7eedd024abd6d8a0580c32f7e9a6c3b99cecda"
+    },
+    "i30_2013.ver": {
+      "bytes": 2215,
+      "sha256": "0c7015aa0ee9295f7fb5c08a85c6465be9157387f074af2506e03e714233f6a9"
+    },
+    "install.exe": {
+      "bytes": 346112,
+      "sha256": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a"
+    },
+    "install.md5": {
+      "bytes": 16,
+      "sha256": "48af6031fe2eba6b3df4c9d58bbbab305244eff57b722788f98df1ecfef4108e"
+    }
+  },
+  "install": {
+    "avnrecovery.exe": {
+      "bytes": 7168,
+      "sha256": "3da922bf687d5574f1890bbbc05e41192b06d964a0f0bf45e25b5dbd90e4f770"
+    },
+    "common/map.hdr": {
+      "bytes": 75008,
+      "sha256": "d45e244644db6b6ca09c017558822bcab8518e17ada6eec520ecaf85edc42450"
+    },
+    "common/map.spd.000": {
+      "bytes": 1063906489,
+      "sha256": "f340bd6d7380b6a85042ea9476bada1d5d4d0db0d89b9089d0262fdbba517e39"
+    },
+    "common/map.spd.001": {
+      "bytes": 1069777105,
+      "sha256": "b972154f9300cff55cd8b8e62c50de28bd90242fb80ee5f1505670e079994562"
+    },
+    "common/map.spd.002": {
+      "bytes": 393880506,
+      "sha256": "22bc9c3cf5d2b9a0f274bad408053986c955186ab987a22f4d9e44f5f60bb873"
+    },
+    "gd/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd/app.hdr": {
+      "bytes": 10264,
+      "sha256": "c1d915e0fb139c0cacb473dd03a1b58040365fbc350a45118192704e0f8b05ba"
+    },
+    "gd/app.spd.000": {
+      "bytes": 23779858,
+      "sha256": "e54244935c8745fdd1901ca7e436dab4bb1e79537964b1173883e9c3261a876a"
+    },
+    "gd/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd/install.crc": {
+      "bytes": 1107,
+      "sha256": "94186ce1dfb6f50d563ae0cce6e872af652248ab7e476977393e4084b0a793d3"
+    },
+    "gd/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd/micom.hdr": {
+      "bytes": 360,
+      "sha256": "94a7636b89e5da00809be0f44fbf6a4481bf268e95066bc85d04602857e604c9"
+    },
+    "gd/micom.spd.000": {
+      "bytes": 173308,
+      "sha256": "ce379e32dc68e3ca0746d6c70344762243697d19d94054c10f792ad31ded355e"
+    },
+    "gd/model.bin": {
+      "bytes": 60,
+      "sha256": "cda703d32e57f024f43bffdf22bc3228c8f4f6205d1f009b4ededbb0b5debffc"
+    },
+    "gd13my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd13my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd13my/app.hdr": {
+      "bytes": 10312,
+      "sha256": "0c56ce9ba4aefb89b1ad80144534ac1483aef6d229eb143fac822cabc7492e2d"
+    },
+    "gd13my/app.spd.000": {
+      "bytes": 13404225,
+      "sha256": "b455f025a47d0b4a83acb18995bc658395127a3dc17fc90166d4528f2b0735a7"
+    },
+    "gd13my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd13my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd13my/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd13my/install.crc": {
+      "bytes": 1107,
+      "sha256": "f468e402d746b07278b9d7770964c457c147e7c4e5e7fac9f15b6549cd122165"
+    },
+    "gd13my/install.ini": {
+      "bytes": 2497,
+      "sha256": "a433cacf6273bdd26af2dd1aff22ebd821b73d35f8c217f600ba615db0b9c3de"
+    },
+    "gd13my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "gd13my/micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "gd13my/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "gd14my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd14my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd14my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "709ad5a91f755c3438a3a8c2c0eb8efce1bdc68743ad6c3e3063c9d9e26e16a0"
+    },
+    "gd14my/app.spd.000": {
+      "bytes": 23470980,
+      "sha256": "d049a7bdf74e88de49637020ff9efa062c9a5b097173de9eb18f16b893073b65"
+    },
+    "gd14my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd14my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "d94a513581c16eff4bf98b70aa0cf91a735a91295d4e82a99a7bda42a2346780"
+    },
+    "gd14my/bsp.spd.000": {
+      "bytes": 13148396,
+      "sha256": "f55fdf18fb283b7bdefa69140c895501fa56480fa2604d6507b8fa6dcd405297"
+    },
+    "gd14my/install.crc": {
+      "bytes": 1107,
+      "sha256": "a1f6d44b96dc879134066edfa14633e9f5c56edf6e797a32a9174771d126476d"
+    },
+    "gd14my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd14my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "180ed46b163dbed62396a31f786fa2e63fb270a506011b30e33b132cd4baff47"
+    },
+    "gd14my/micom.spd.000": {
+      "bytes": 173590,
+      "sha256": "a66759e195f8727c7590f181a1bf034d3c40a0b5515bda98d09e0a1ad462398f"
+    },
+    "gd14my/model.bin": {
+      "bytes": 68,
+      "sha256": "880a299aa7d86a712c796783fb7eedd024abd6d8a0580c32f7e9a6c3b99cecda"
+    },
+    "i30_2013.ver": {
+      "bytes": 2217,
+      "sha256": "110cc45760ed999aa4d388ae5be52df588f012d585c2c96b477e8f6aa00c2f44"
+    },
+    "install.exe": {
+      "bytes": 346112,
+      "sha256": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a"
+    },
+    "install.md5": {
+      "bytes": 16,
+      "sha256": "48af6031fe2eba6b3df4c9d58bbbab305244eff57b722788f98df1ecfef4108e"
+    }
+  },
+  "rollback": {
+    "avnrecovery.exe": {
+      "bytes": 7168,
+      "sha256": "3da922bf687d5574f1890bbbc05e41192b06d964a0f0bf45e25b5dbd90e4f770"
+    },
+    "common/map.hdr": {
+      "bytes": 75008,
+      "sha256": "d45e244644db6b6ca09c017558822bcab8518e17ada6eec520ecaf85edc42450"
+    },
+    "common/map.spd.000": {
+      "bytes": 1063906489,
+      "sha256": "f340bd6d7380b6a85042ea9476bada1d5d4d0db0d89b9089d0262fdbba517e39"
+    },
+    "common/map.spd.001": {
+      "bytes": 1069777105,
+      "sha256": "b972154f9300cff55cd8b8e62c50de28bd90242fb80ee5f1505670e079994562"
+    },
+    "common/map.spd.002": {
+      "bytes": 393880506,
+      "sha256": "22bc9c3cf5d2b9a0f274bad408053986c955186ab987a22f4d9e44f5f60bb873"
+    },
+    "gd/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd/app.hdr": {
+      "bytes": 10264,
+      "sha256": "c1d915e0fb139c0cacb473dd03a1b58040365fbc350a45118192704e0f8b05ba"
+    },
+    "gd/app.spd.000": {
+      "bytes": 23779858,
+      "sha256": "e54244935c8745fdd1901ca7e436dab4bb1e79537964b1173883e9c3261a876a"
+    },
+    "gd/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd/install.crc": {
+      "bytes": 1107,
+      "sha256": "94186ce1dfb6f50d563ae0cce6e872af652248ab7e476977393e4084b0a793d3"
+    },
+    "gd/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd/micom.hdr": {
+      "bytes": 360,
+      "sha256": "94a7636b89e5da00809be0f44fbf6a4481bf268e95066bc85d04602857e604c9"
+    },
+    "gd/micom.spd.000": {
+      "bytes": 173308,
+      "sha256": "ce379e32dc68e3ca0746d6c70344762243697d19d94054c10f792ad31ded355e"
+    },
+    "gd/model.bin": {
+      "bytes": 60,
+      "sha256": "cda703d32e57f024f43bffdf22bc3228c8f4f6205d1f009b4ededbb0b5debffc"
+    },
+    "gd13my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd13my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd13my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+    },
+    "gd13my/app.spd.000": {
+      "bytes": 23456390,
+      "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+    },
+    "gd13my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd13my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd13my/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd13my/install.crc": {
+      "bytes": 1107,
+      "sha256": "2ade45d7be56b9e49bdaa12bd2ba5b50a5db5a0f0265970cce7c37bd0428cf4d"
+    },
+    "gd13my/install.ini": {
+      "bytes": 2703,
+      "sha256": "395f22e31e19f195ed90f4e0f36d7f8d2e07ebfa3d3e8e693cf7051fa8be6437"
+    },
+    "gd13my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "gd13my/micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "gd13my/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "gd14my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd14my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd14my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "709ad5a91f755c3438a3a8c2c0eb8efce1bdc68743ad6c3e3063c9d9e26e16a0"
+    },
+    "gd14my/app.spd.000": {
+      "bytes": 23470980,
+      "sha256": "d049a7bdf74e88de49637020ff9efa062c9a5b097173de9eb18f16b893073b65"
+    },
+    "gd14my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd14my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "d94a513581c16eff4bf98b70aa0cf91a735a91295d4e82a99a7bda42a2346780"
+    },
+    "gd14my/bsp.spd.000": {
+      "bytes": 13148396,
+      "sha256": "f55fdf18fb283b7bdefa69140c895501fa56480fa2604d6507b8fa6dcd405297"
+    },
+    "gd14my/install.crc": {
+      "bytes": 1107,
+      "sha256": "a1f6d44b96dc879134066edfa14633e9f5c56edf6e797a32a9174771d126476d"
+    },
+    "gd14my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd14my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "180ed46b163dbed62396a31f786fa2e63fb270a506011b30e33b132cd4baff47"
+    },
+    "gd14my/micom.spd.000": {
+      "bytes": 173590,
+      "sha256": "a66759e195f8727c7590f181a1bf034d3c40a0b5515bda98d09e0a1ad462398f"
+    },
+    "gd14my/model.bin": {
+      "bytes": 68,
+      "sha256": "880a299aa7d86a712c796783fb7eedd024abd6d8a0580c32f7e9a6c3b99cecda"
+    },
+    "i30_2013.ver": {
+      "bytes": 2215,
+      "sha256": "8e518739f6d01c9557284cff193556301661e9d78cc9348778128d036a584ad3"
+    },
+    "install.exe": {
+      "bytes": 346112,
+      "sha256": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a"
+    },
+    "install.md5": {
+      "bytes": 16,
+      "sha256": "48af6031fe2eba6b3df4c9d58bbbab305244eff57b722788f98df1ecfef4108e"
+    }
+  },
+  "rollback_ARM": {
+    "crc": {
+      "accepted": true,
+      "branch": "0x1dd58",
+      "computed": "99980b8a",
+      "expected": "99980b8a",
+      "reached": "0x1f694"
+    },
+    "damaged": {
+      "accepted": false,
+      "branch": "0x1dd18",
+      "computed": "55320b14",
+      "expected": "99980b8a"
+    },
+    "format_branch": {
+      "1": "0x143e8",
+      "3": "0x14404",
+      "4": "0x14404"
+    },
+    "ini_changed": "0x1e64c",
+    "ini_match": "0x1e5e8",
+    "moviDISK_emergency": {
+      "calls": [
+        [
+          "resolve_volume",
+          "\\DiskA"
+        ],
+        [
+          "open_partition",
+          51
+        ],
+        [
+          "dismount_partition",
+          52
+        ],
+        [
+          "delete_partition",
+          51
+        ],
+        [
+          "create_partition",
+          51
+        ],
+        [
+          "close_handle",
+          52
+        ],
+        [
+          "close_handle",
+          51
+        ]
+      ],
+      "result": 1
+    },
+    "reads": {
+      "acc": 0,
+      "app": 1,
+      "bluetooth": 0,
+      "bsp": 0,
+      "map": 0,
+      "micom": 0
+    }
+  },
+  "rollback_disk_diff": {
+    "/application/av/gddmedia.exe": {
+      "after": {
+        "bytes": 626176,
+        "sha256": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7"
+      },
+      "before": {
+        "bytes": 632832,
+        "sha256": "965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e"
+      }
+    },
+    "/application/av/libsystem.dll": {
+      "after": {
+        "bytes": 26624,
+        "sha256": "7821aa8c5d2f058004f46fbd3be3011e1322d0ec5fd25fe5d1bf0b61c7280e6b"
+      },
+      "before": {
+        "bytes": 27648,
+        "sha256": "eff356fa853088b5e94a8b638eb2f2a74ff4a3da6214ee405ef626a2d9d11a56"
+      }
+    },
+    "/application/av/libvideo.dll": {
+      "after": {
+        "bytes": 40960,
+        "sha256": "9a68a11ee3ce40442d38073164745cf82bbc318d898a1ecf8596d081533b3f5c"
+      },
+      "before": {
+        "bytes": 41984,
+        "sha256": "95a201507f584a829767ffd3db8ae78e6a1c41662b3e9e44aaf393d5494e66b1"
+      }
+    },
+    "/application/bgnavi.bmp": {
+      "after": {
+        "bytes": 768070,
+        "sha256": "6678ea962bd56b1cf7c27b98cf34f255c5e9463b6ae250fa83df8f01e87dfd24"
+      },
+      "before": {
+        "bytes": 768070,
+        "sha256": "2760970a4c1f38c45368a8796e4078c0599dd9ec99e44c1dd1de72e92592869d"
+      }
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "after": {
+        "bytes": 19421729,
+        "sha256": "2ff59fe0b60fa6098a88fa666fd97774a851ca564d2f24866af86a9f987068f5"
+      },
+      "before": {
+        "bytes": 19421729,
+        "sha256": "929ca27de2242911f04340515144366224b289766006b94df84caa15c0d811d9"
+      }
+    },
+    "/application/navi/gddnavi.exe": {
+      "after": {
+        "bytes": 4566016,
+        "sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+      },
+      "before": {
+        "bytes": 4592640,
+        "sha256": "7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485"
+      }
+    },
+    "/application/navi/i30aa.exe": {
+      "after": null,
+      "before": {
+        "bytes": 15872,
+        "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+      }
+    },
+    "/application/navi/i30ddraw.dll": {
+      "after": null,
+      "before": {
+        "bytes": 7680,
+        "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9"
+      }
+    },
+    "/application/navi/i30nav.dll": {
+      "after": null,
+      "before": {
+        "bytes": 31232,
+        "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+      }
+    },
+    "/application/navi/i30usb.dll": {
+      "after": null,
+      "before": {
+        "bytes": 240128,
+        "sha256": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c"
+      }
+    },
+    "/application/navi/lccode_korean_lit.lcs": {
+      "after": {
+        "bytes": 62790,
+        "sha256": "faea97d10351b8aa3eb0bc14c48eec812051e3b7a897d679320be5d31f5abfa1"
+      },
+      "before": {
+        "bytes": 62822,
+        "sha256": "cce48ebc7bfd58883f9d479600335afeab477a5bd909350b35bb8a918f906336"
+      }
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "after": {
+        "bytes": 48440320,
+        "sha256": "ee0260fe6a97651b34dfebc3fbbe7bfaafef50dc8daa2a84e75f53d1f93afeeb"
+      },
+      "before": {
+        "bytes": 49280201,
+        "sha256": "badf25b37b67758dc74a0316ed14fe9e2683f0c9527f039c1b04c9b72248be3e"
+      }
+    },
+    "/application/navi/resource.rsc": {
+      "after": {
+        "bytes": 1197075,
+        "sha256": "356ecb531cce2272fdf3f44fd2e8628560670af798c884a594ef78ad35ef1bcf"
+      },
+      "before": {
+        "bytes": 1197075,
+        "sha256": "c302f47e4b826e58432403b15b1f661d5bee07cdc33063bb4794713cbb086420"
+      }
+    },
+    "/application/ucomh_new.exe": {
+      "after": {
+        "bytes": 495104,
+        "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029"
+      },
+      "before": {
+        "bytes": 496128,
+        "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45"
+      }
+    }
+  },
+  "rollback_media_diff": {
+    "gd13my/install.crc": {
+      "after": {
+        "bytes": 1107,
+        "sha256": "2ade45d7be56b9e49bdaa12bd2ba5b50a5db5a0f0265970cce7c37bd0428cf4d"
+      },
+      "before": {
+        "bytes": 1107,
+        "sha256": "c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1"
+      }
+    },
+    "gd13my/install.ini": {
+      "after": {
+        "bytes": 2703,
+        "sha256": "395f22e31e19f195ed90f4e0f36d7f8d2e07ebfa3d3e8e693cf7051fa8be6437"
+      },
+      "before": {
+        "bytes": 2497,
+        "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+      }
+    },
+    "i30_2013.ver": {
+      "after": {
+        "bytes": 2215,
+        "sha256": "8e518739f6d01c9557284cff193556301661e9d78cc9348778128d036a584ad3"
+      },
+      "before": {
+        "bytes": 2215,
+        "sha256": "0c7015aa0ee9295f7fb5c08a85c6465be9157387f074af2506e03e714233f6a9"
+      }
+    }
+  },
+  "stock_app": {
+    "/application/asr/mediazen/asr/costs.1024.bin": {
+      "bytes": 9032,
+      "sha256": "a038c3a1bdf4a39bb84455a180ac01d6cf8d28a4a025be732b956d1f31fb0710"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc1.dat": {
+      "bytes": 480,
+      "sha256": "67c9e4e6bccf146922e61b9e1ef48a7f3efbecfb586abab4ed1070f3a91d61a2"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc1_256.dat": {
+      "bytes": 228,
+      "sha256": "6b2d0bfb7d7fb03b52e53f96eb88898b3ddb9143f772cb916aa55f17f812ad72"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc3.dat": {
+      "bytes": 480,
+      "sha256": "1b5d904642da84cd0728db9f0f2910618e15f011a2c3884873e17f8bd78efd9e"
+    },
+    "/application/asr/mediazen/asr/estkdb/cc3_256.dat": {
+      "bytes": 228,
+      "sha256": "51b27531f581269a39f17da58daa6102c4ca32814e7465e68b45d222b0f8c009"
+    },
+    "/application/asr/mediazen/asr/estkdb/cv.bin": {
+      "bytes": 52,
+      "sha256": "714f4b7341129256dd3d8a80c27f0dcacee0434d61f6a27544b4b796f5e5bae5"
+    },
+    "/application/asr/mediazen/asr/estkdb/dctmatrix.dat": {
+      "bytes": 1196,
+      "sha256": "03f57db39667dbf66deeeda701b08269d4a0bb1b6d07b6d0f5e7f1d36b5b3875"
+    },
+    "/application/asr/mediazen/asr/estkdb/earmodel.dat": {
+      "bytes": 1028,
+      "sha256": "1eceec8d46005e9202fab49c86deaf2bfe1d280864e75ce73ecb3ff7884fae5c"
+    },
+    "/application/asr/mediazen/asr/estkdb/filter_wind.dat": {
+      "bytes": 68,
+      "sha256": "f47670cbde11d638d0df94cdd87168ad427844c52bee53441160a9aa962ced0e"
+    },
+    "/application/asr/mediazen/asr/estkdb/fp_dctmat.dat": {
+      "bytes": 1196,
+      "sha256": "03f57db39667dbf66deeeda701b08269d4a0bb1b6d07b6d0f5e7f1d36b5b3875"
+    },
+    "/application/asr/mediazen/asr/estkdb/global_cms": {
+      "bytes": 118,
+      "sha256": "d0505b9339a62b9b2e943fdf9f4c6a847a507b2cea0cce6dcb168681b0267319"
+    },
+    "/application/asr/mediazen/asr/estkdb/hamming_wind.dat": {
+      "bytes": 1280,
+      "sha256": "2c149e977e6d1a8e7f167d9cefd4292eca872272919eadfdf41b732f66018858"
+    },
+    "/application/asr/mediazen/asr/estkdb/hanning_wind.dat": {
+      "bytes": 1600,
+      "sha256": "8dc99f5887b4dfe361b34ad4df97feac190e647d638a4d8baac0e6296ee28776"
+    },
+    "/application/asr/mediazen/asr/estkdb/hanning_wind_256.dat": {
+      "bytes": 1024,
+      "sha256": "2b9260f996053291e914add85613a50cde3a586cc3052ea73e8d8b1ae7a0d480"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/cv.bin": {
+      "bytes": 52,
+      "sha256": "7c94119ae7935518fcb5a5864c78c842b2d404f4c313b5b23d98b6da8f576796"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/dtree": {
+      "bytes": 33845,
+      "sha256": "9918eee941b92a8378e5c6e5820fbca83fd55eda62eed9789c369d1a4d2c3833"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+      "bytes": 2090234,
+      "sha256": "d61078cac5eb98f39606fedd2c962b5ca5aaaca0e935bca6f8155c68d7ebe144"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/config.estk": {
+      "bytes": 244,
+      "sha256": "b0ccb491e9668033ddb2cf52654d7f4e0f1d38eab4442d2606cb2249ec52e58f"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit": {
+      "bytes": 82,
+      "sha256": "5dbfa21a372ab22775717b219b1a8588995cb6b35660f620f54e0a1f9e4d7b53"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.bak": {
+      "bytes": 163,
+      "sha256": "4568842da7e0b8d97538ab9298bc52edc303027bbcb49b83dbeafd218db7aef0"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.voc": {
+      "bytes": 769,
+      "sha256": "193b271b4439f11cf995eabe9eb4bc32e4b5756ad488b969f2c7b7f7386ee940"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.bfsn": {
+      "bytes": 137,
+      "sha256": "6e629f422338ee97c2b990883f33862f0b716a697cb4b287da21c04d2a781699"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.fsn": {
+      "bytes": 1155,
+      "sha256": "d160bf78713dbeae8bf44d7c562a88c7d5289e89d35fb4870949b4a4cb7ea316"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.bfsn": {
+      "bytes": 137,
+      "sha256": "6e629f422338ee97c2b990883f33862f0b716a697cb4b287da21c04d2a781699"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.fsn": {
+      "bytes": 719,
+      "sha256": "8e533c7292a94ff9cfaf249c15a95b0a3cdbced0c6089028695fe09fc0688171"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-randomcode.fsn": {
+      "bytes": 2430,
+      "sha256": "4a45832e5c0c804e3944c5810527a2230a27bf36ed28033e8e5a61868c3c1301"
+    },
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-zipcode.fsn": {
+      "bytes": 4270,
+      "sha256": "02ee1b5c5f3db5adf639a0baa9ce58aab85b5837bfe00c4d19e7f67a9d2fd3b9"
+    },
+    "/application/asr/mediazen/asr/estkdb/lochan.dat": {
+      "bytes": 1028,
+      "sha256": "33296ffc571421402016482749886b65c1a3762ac7ba378c37b393b7bc799b1e"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt.dat": {
+      "bytes": 1132,
+      "sha256": "e8244c661cbb2ca48a572c8676068f184b3744e95c271dc0795b3158e073d16f"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt_256.dat": {
+      "bytes": 620,
+      "sha256": "9ab42622b5d8b6b4a2454ca68b31801304b103b84f7319a5d96e0b81f89b01ae"
+    },
+    "/application/asr/mediazen/asr/estkdb/mel_filt_25fb.dat": {
+      "bytes": 1132,
+      "sha256": "ef82cb36ee2da79aae97fc67e2fa9e89ad7c1f182666e6d20b37d6a889657281"
+    },
+    "/application/asr/mediazen/asr/estkdb/melidctbasis.dat": {
+      "bytes": 2500,
+      "sha256": "b3d0fd14d06cfc2e0f8b7e99aef5dffd22dd856fb545c70e60312bfdb0bfac75"
+    },
+    "/application/asr/mediazen/asr/estkdb/melidctbasis_256.dat": {
+      "bytes": 2500,
+      "sha256": "6ab6c2e000c0ed141fcf9fb15d3b3e4813d5e56bcc6d9cf4907786358005c291"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss1.dat": {
+      "bytes": 480,
+      "sha256": "a6913f471f05de575e05c4b0e2b796d2e7b6eb02f984e3214b98affb7bfff038"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss1_256.dat": {
+      "bytes": 228,
+      "sha256": "f429da36c59c1db5c340f428cccb32e13d8b9716ce034121dc6987510171bfd9"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss3.dat": {
+      "bytes": 480,
+      "sha256": "c4f005f2d4fb66296f895e84bb3aba0e814541b3a0d2bcca1e21e20a6188ec91"
+    },
+    "/application/asr/mediazen/asr/estkdb/ss3_256.dat": {
+      "bytes": 228,
+      "sha256": "23d1950f830ec715e0431686be8d1ee79e51c5eb6894201ab9e0027f413daf2d"
+    },
+    "/application/asr/mediazen/asr/estkdb/weights.dat": {
+      "bytes": 1028,
+      "sha256": "082cd1d6d89bfcaf0410465060563dec9b137cb20ad24b2ac84b54d43f17c919"
+    },
+    "/application/asr/mediazen/asr/laser.cfg": {
+      "bytes": 1140,
+      "sha256": "d2d33f0d39f63b67a4ac5801d16635421368c43a7b40b5ec11ef6ff95d20a6f0"
+    },
+    "/application/asr/mediazen/asr/monophones.unsorted.bin": {
+      "bytes": 438,
+      "sha256": "df65863bc3e7626bead4d2f3b6f666702365d6afa5d80b052255c249dad2bfa0"
+    },
+    "/application/asr/mediazen/asr/trans.1024.bin": {
+      "bytes": 8656,
+      "sha256": "2bea6d4887cbe0af834ff577d7ad83b1d094c9b44a0ec18755fc6b63f8fcebfb"
+    },
+    "/application/asr/mediazen/bin/festkasr_11k.dll": {
+      "bytes": 255488,
+      "sha256": "00135d245edfb4a76882194161a5f4f2d9947d15775181c74e5822e1118e235b"
+    },
+    "/application/asr/mediazen/bin/festkg2pl.dll": {
+      "bytes": 107520,
+      "sha256": "240071a7777b3f499e5922f3cbe0a23a7a1bb965110326d72735e96b7633656c"
+    },
+    "/application/asr/mediazen/bin/festklasermz_11k.dll": {
+      "bytes": 35840,
+      "sha256": "802124aa7e422977dbb9343505b4f14fda33529df218b7a064a5ee30e63e9374"
+    },
+    "/application/asr/mediazen/bin/festkutilv4_11k.dll": {
+      "bytes": 59392,
+      "sha256": "384a1a1721f58bee80c577c246add1249af49009e093575801889be31fd49ce3"
+    },
+    "/application/asr/mediazen/bin/flsearch.dll": {
+      "bytes": 14848,
+      "sha256": "5cbde44218c417a98261faadeba97c8bbe8a209ddaf50f39721229725e7ece0b"
+    },
+    "/application/asr/mediazen/bin/gddvoicehandler.exe": {
+      "bytes": 153600,
+      "sha256": "a4582a6824b79e518876da9d502fc6b4d214fd89b7819a0b30809e0d90f364a8"
+    },
+    "/application/asr/mediazen/bin/sif.environment": {
+      "bytes": 1120,
+      "sha256": "22993bca63fda88deb996ebe1f2a4fbcbcd2f64c6aeb1e011b75c3288ce43f27"
+    },
+    "/application/asr/mediazen/bin/sre2celib_11k.dll": {
+      "bytes": 375808,
+      "sha256": "57c589b95a0fe855ca2af3f6375f291869bc66a084f87c84fa0c10dfd182a7db"
+    },
+    "/application/asr/mediazen/bin/tima.exe": {
+      "bytes": 145408,
+      "sha256": "4186605885d5990d41827fbd426a174d2fe792bc046d79f38a06a5cdaf8f6e10"
+    },
+    "/application/asr/mediazen/bin/vhresdll.dll": {
+      "bytes": 1245184,
+      "sha256": "cfea7b051e9b70acb9cd6720277ec0e36c143d85c28eef8af3413074404961da"
+    },
+    "/application/av/cdpcore.exe": {
+      "bytes": 22528,
+      "sha256": "c4411f1511ece3c710f7782743ca9956b35d7cdf41a251a4275276eed8df31e0"
+    },
+    "/application/av/gddmedia.exe": {
+      "bytes": 626176,
+      "sha256": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7"
+    },
+    "/application/av/libaux.dll": {
+      "bytes": 6656,
+      "sha256": "a63e4f0f349f88f40c42a6b0c95173021e3bd730f42e0f079e97cc294b50525c"
+    },
+    "/application/av/libbackup.dll": {
+      "bytes": 8704,
+      "sha256": "66f66d2007497f35219c1abac2003a27160333b5234acdb9979aa8272ed91e6b"
+    },
+    "/application/av/libcdp.dll": {
+      "bytes": 73728,
+      "sha256": "f45fc76115c05fd9adee68dce43a05e91f556338cd0d973a94f15eba5e5159b3"
+    },
+    "/application/av/libclock.dll": {
+      "bytes": 13312,
+      "sha256": "1e12ff580833353a35d0cd4bbba229ffc3859e0a38792172289dfca3a2a1b469"
+    },
+    "/application/av/libcomm.dll": {
+      "bytes": 10240,
+      "sha256": "b1c6fdd50e1111813a4c2491232964a825e25499c827c94b168d5197ec0c0b41"
+    },
+    "/application/av/libcubis.dll": {
+      "bytes": 57344,
+      "sha256": "ffd611d4541a35a3bffde023d14c93ee87cd4e432bfe7c2fbfee20dc4625c297"
+    },
+    "/application/av/libdatc.dll": {
+      "bytes": 18432,
+      "sha256": "6923d4dc552a759c941d66f746034876c38d6370a604ad6038dc35fd3e6669c0"
+    },
+    "/application/av/libdmb.dll": {
+      "bytes": 22528,
+      "sha256": "0751a3324f51ad9bea07f4eb0895e0bc75a992372065f403b0afca510370b148"
+    },
+    "/application/av/libipod.dll": {
+      "bytes": 29696,
+      "sha256": "1964a484771b47393261a388909bddfc8de32b294fecbc67c12cc1d4edda9079"
+    },
+    "/application/av/libmmcodec.dll": {
+      "bytes": 580608,
+      "sha256": "b152e2238304acd3aa2dae947a17872ec3cff7165995faa87f802d09543bbfc2"
+    },
+    "/application/av/libpgs.dll": {
+      "bytes": 10240,
+      "sha256": "c8cc7de0eb5ec93792eafe6ff31ca079519455b3bfdf8ad6ef15197d8fb26d42"
+    },
+    "/application/av/libradio.dll": {
+      "bytes": 26112,
+      "sha256": "24dbe4911ff2db795904a74801861d4cb7a7b520355b6e362adfc04b336c75e1"
+    },
+    "/application/av/libsound.dll": {
+      "bytes": 14336,
+      "sha256": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79"
+    },
+    "/application/av/libsystem.dll": {
+      "bytes": 26624,
+      "sha256": "7821aa8c5d2f058004f46fbd3be3011e1322d0ec5fd25fe5d1bf0b61c7280e6b"
+    },
+    "/application/av/libusb.dll": {
+      "bytes": 139264,
+      "sha256": "ee79d6f73e93c8682d68541bed66ee4f8ff8c082fe8b4c183e45aa68cca6d87a"
+    },
+    "/application/av/libvideo.dll": {
+      "bytes": 40960,
+      "sha256": "9a68a11ee3ce40442d38073164745cf82bbc318d898a1ecf8596d081533b3f5c"
+    },
+    "/application/av/rbmedia_lit.gcf": {
+      "bytes": 78216449,
+      "sha256": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496"
+    },
+    "/application/bgnavi.bmp": {
+      "bytes": 768070,
+      "sha256": "6678ea962bd56b1cf7c27b98cf34f255c5e9463b6ae250fa83df8f01e87dfd24"
+    },
+    "/application/bt/bt_hcs_helper.dat": {
+      "bytes": 2406,
+      "sha256": "c4bdfbcfc0164ee8354c4a90612d8c86e14cf26731e352a341c465dbee59531f"
+    },
+    "/application/bt/btdb.dll": {
+      "bytes": 34304,
+      "sha256": "f77ab63caaafec393d0ec23780fcbf8fb53e90eb68369b88890c540c5e8d63bd"
+    },
+    "/application/bt/bthabigp.exe": {
+      "bytes": 643072,
+      "sha256": "a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4"
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "bytes": 19421729,
+      "sha256": "2ff59fe0b60fa6098a88fa666fd97774a851ca564d2f24866af86a9f987068f5"
+    },
+    "/application/bt/gddpcomh.exe": {
+      "bytes": 36864,
+      "sha256": "21f8481993c85d4fcfdf81347c9c7ef8967fb2f0cc6337f655398e9cba20f269"
+    },
+    "/application/bt/sqlite.dll": {
+      "bytes": 292352,
+      "sha256": "b09a158f36e8ce156c55637e87a99e73fff94aa498e51f98d90043b616550044"
+    },
+    "/application/bt/timbre_param.dat": {
+      "bytes": 370,
+      "sha256": "9e6b2bd8f0d085390ab9a1a19c8de81c1fddf0bfb2c36adcacd666f37541a2be"
+    },
+    "/application/navi/an100_3d.mst": {
+      "bytes": 177688,
+      "sha256": "dbde32254585c477bd6a8f0426dc1ab40f6495a486fc5feb341255238dc34a25"
+    },
+    "/application/navi/app_3d.iaf": {
+      "bytes": 566393,
+      "sha256": "4397f4a48e803abe39a291814d3b1324b5c665f18aac65ee1196deaf767b65f7"
+    },
+    "/application/navi/drfish.exe": {
+      "bytes": 609280,
+      "sha256": "53146613f6ff1a361d5a9f37b7557b43a66ebcd1f9d1660900eeec57d91a37b7"
+    },
+    "/application/navi/gddnavi.exe": {
+      "bytes": 4566016,
+      "sha256": "9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056"
+    },
+    "/application/navi/graphics.dll": {
+      "bytes": 169984,
+      "sha256": "f2ca67c2dda9bc61d536a3a86755d63a24c0ce4a476b82bd3a742760ed89f7ae"
+    },
+    "/application/navi/hcstbase.dll": {
+      "bytes": 36864,
+      "sha256": "3f20d244ae787e5877035ea7df062c7e57e771c87ba2f965ec46aeb2776b1b7e"
+    },
+    "/application/navi/hcstctrl.dll": {
+      "bytes": 45056,
+      "sha256": "fc108bfa5311e538ed178791721c3ae569481f342cd3c970d0ef50f2f76bace4"
+    },
+    "/application/navi/hm_city.mst": {
+      "bytes": 3467,
+      "sha256": "11312ae9a66cd19c5d2db2612ed402ec02cd18933794bfe8d65584c5c36c8d06"
+    },
+    "/application/navi/itaskmgr.exe": {
+      "bytes": 29696,
+      "sha256": "4c774b48faeda48f90925bc73ddb5cd64d2119a524a5bb524a6b1f61dba67485"
+    },
+    "/application/navi/knavi_3d.inf": {
+      "bytes": 1618,
+      "sha256": "740dd388d59bffc60f217ebce7e537a8ac451efa0eabde1b89d08a5a3c0ef72c"
+    },
+    "/application/navi/lccode_korean_lit.lcs": {
+      "bytes": 62790,
+      "sha256": "faea97d10351b8aa3eb0bc14c48eec812051e3b7a897d679320be5d31f5abfa1"
+    },
+    "/application/navi/mafx.dll": {
+      "bytes": 40448,
+      "sha256": "f31a0ccec670f279356a9c88e6f749691db78504941e65b9f9d734e7977235ee"
+    },
+    "/application/navi/md_3d.xml": {
+      "bytes": 975,
+      "sha256": "ca56a94054a7a5129d5860785acd578f8ead3c850585e197252c001ecf86c8d9"
+    },
+    "/application/navi/mnsearch_dll.dll": {
+      "bytes": 574976,
+      "sha256": "0faa7339b9967ebd192e9ecc2dd7349b0458ea499abe5bf76841e5f5c99fcabc"
+    },
+    "/application/navi/mozen.db": {
+      "bytes": 29841,
+      "sha256": "4c4d76d09fd64697481c6cd44a5401b8fada9ce417e8fa676068a696ef04ab0c"
+    },
+    "/application/navi/mozen.dll": {
+      "bytes": 425472,
+      "sha256": "48fc82ca14b29744b2854cc80ce0aed5ef74f5dab3c5d5088a025541bf2789c8"
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "bytes": 48440320,
+      "sha256": "ee0260fe6a97651b34dfebc3fbbe7bfaafef50dc8daa2a84e75f53d1f93afeeb"
+    },
+    "/application/navi/posinfo.txt": {
+      "bytes": 3546,
+      "sha256": "94f556bf77f77c0a2effef2c9ee7900fbd84f7a9d36d28ab07a23b49e0e6a95d"
+    },
+    "/application/navi/resource.rsc": {
+      "bytes": 1197075,
+      "sha256": "356ecb531cce2272fdf3f44fd2e8628560670af798c884a594ef78ad35ef1bcf"
+    },
+    "/application/navi/safplayer.exe": {
+      "bytes": 192512,
+      "sha256": "9d747149c509e31ef17cfa96eb18823473f961cbb85fb9c5e7dd0b0e3db77d9b"
+    },
+    "/application/navi/zlibce.dll": {
+      "bytes": 97280,
+      "sha256": "0fee955bbfd079e6e60a53b0080c89565d58bd8e6948d6d44d543e984c72e64d"
+    },
+    "/application/navi/zlibce600.dll": {
+      "bytes": 61952,
+      "sha256": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297"
+    },
+    "/application/systemcfg.xml": {
+      "bytes": 1057,
+      "sha256": "dbaeeb5af1407dd849cbbe03c6b5e191e4a450df7e2bd28f98d889d76e1f10c6"
+    },
+    "/application/tdmb/ensemble_bak.bin": {
+      "bytes": 6180,
+      "sha256": "68314f60a6f0ddee3d159a0e462660159d2715450dce7ec2aa08c4447040e8f8"
+    },
+    "/application/tdmb/gddtdmb.exe": {
+      "bytes": 677376,
+      "sha256": "ef49d83e77d0430510b85d38656550449b144383c1dfaca6faffeedb885d023f"
+    },
+    "/application/tpeg/datadec.dll": {
+      "bytes": 44032,
+      "sha256": "3d8734b6ed4b83cf80ffb72790f60017ce3051055ec6a5ef0a3730399ada09f1"
+    },
+    "/application/tpeg/devauth_4_hmc.dll": {
+      "bytes": 4608,
+      "sha256": "b74bdc49c3c109118d7d1768c51c14848829e1aad362bb4a9f9aec19358f90d9"
+    },
+    "/application/tpeg/ensembletpg_bak.bin": {
+      "bytes": 6180,
+      "sha256": "fa870544bb626a321aaadcd52db74a080ea5d7ec9b555d2d21c52fed07cf6f64"
+    },
+    "/application/tpeg/terminalcert.dll": {
+      "bytes": 10752,
+      "sha256": "ed022b699fcb27a5a0f344ae70b2eb024aec80abde1462eb11e99b8dfeb84914"
+    },
+    "/application/tpeg/tpeghandler.exe": {
+      "bytes": 78848,
+      "sha256": "e0143aae6af056ad6ef405dd3f9f42d49acf9f3a4b5f533c82d6e273e3f687e6"
+    },
+    "/application/tpeg/tpegloader.exe": {
+      "bytes": 234496,
+      "sha256": "f57581b71ba80181e959a5454277630ff06b56271515c0dc991bfea7de17635c"
+    },
+    "/application/tpeg/zlib_fortpeg.dll": {
+      "bytes": 97792,
+      "sha256": "38c8536e6a82911c65dfda9d5b76f2dbaab35d43d50a710a546b497647390409"
+    },
+    "/application/ucomh_new.exe": {
+      "bytes": 495104,
+      "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029"
+    },
+    "/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "/shared/celog.dll": {
+      "bytes": 17704,
+      "sha256": "a6109a6429066ff915b4f5e86c16d22d1313ffb5305f065244efee2b2d75cad6"
+    },
+    "/shared/ewclass.dll": {
+      "bytes": 71680,
+      "sha256": "9823bf49e6b34231e130020e8455286dda9328bb739670f56ff83edd199aaff2"
+    },
+    "/shared/gfile.dll": {
+      "bytes": 37376,
+      "sha256": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b"
+    },
+    "/shared/graphics.dll": {
+      "bytes": 102912,
+      "sha256": "e7c9ca5c0163afb016fec701c810502f4a65ff785e17ae2d74eab0d360e9adbc"
+    },
+    "/shared/hmi.dll": {
+      "bytes": 38400,
+      "sha256": "afa2f31dff68652030e3bddc8d7e446623fdfbb925578371a3a91bcb42d6c9f4"
+    },
+    "/shared/osapi.dll": {
+      "bytes": 14336,
+      "sha256": "5bc63bb2d997905411ef89c5b6c119650e166dca55530dcb415b9a5201709e5d"
+    },
+    "/shared/zlibce600.dll": {
+      "bytes": 61952,
+      "sha256": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297"
+    }
+  }
+}

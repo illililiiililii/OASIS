@@ -1,0 +1,144 @@
+{
+  "absent1": {
+    "stop": "guest_stopped",
+    "pc": "0x840229a8",
+    "error": null,
+    "fault": null,
+    "stop_context": {
+      "lr": "0x8401ff14",
+      "cpsr": "0x60000153",
+      "clock_ticks": 9779179
+    },
+    "native_ucomh": {
+      "resume_usb_directory_attrs": {
+        "va": "0x162ac",
+        "ticks": 785995,
+        "r0": "0xffffffff",
+        "r1": "0xd349fc7c"
+      },
+      "resume_fault": {
+        "va": "0x16354",
+        "ticks": 785995,
+        "r0": "0xffffffff",
+        "r1": "0xd349fc7c"
+      }
+    },
+    "internal_partitions": [
+      {
+        "index": 0,
+        "lba": [
+          133118,
+          657405
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 1,
+        "lba": [
+          657406,
+          7997437
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 2,
+        "lba": [
+          7997438,
+          8128509
+        ],
+        "overlay_sectors": 0
+      }
+    ],
+    "disk_write_errors": 0,
+    "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "hashes": {
+      "report.json": "671ad22372a9bd722e55e625ecad7c12597a55e1f45d8c3a8c663a8c355e5b87",
+      "oem.serial.log": "bc051ba761d3554ed478d993b366966005de4beefb8672c5bad165aa0f101678",
+      "writes.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "serial": [
+      "\\DiskA\\install.a exist",
+      "[SysMag-0:0:0:77]: CStateUpgrade::onEntrys -- USB MODE",
+      "[SysMag-0:0:7:101]: CStateUpgrade::onTimer -- Check Update mode USB or DECK -- 0x1",
+      "[SysMag-0:0:7:102]: CStateUpgrade -- Error handling transition to FAULT state",
+      "[SysMag-0:0:7:103]: CStateSystemFault::onEntry for 0x11 !!!",
+      "[SysMag-0:0:8:102]: CStateSystemFault::onTimer --",
+      "[SysMag-0:0:9:105]: CStateSystemFault::onTimer --"
+    ]
+  },
+  "diag1": {
+    "stop": "time_limit",
+    "pc": "0x84027780",
+    "error": null,
+    "fault": null,
+    "stop_context": {
+      "lr": "0x840276cc",
+      "cpsr": "0x60000153",
+      "clock_ticks": 27060684
+    },
+    "native_ucomh": {
+      "resume_usb_directory_attrs": {
+        "va": "0x162ac",
+        "ticks": 748284,
+        "r0": "0x110",
+        "r1": "0xd349fc7c"
+      },
+      "resume_usb_copy_return": {
+        "va": "0x162cc",
+        "ticks": 748419,
+        "r0": "0x0",
+        "r1": "0xd349fc7c"
+      },
+      "resume_temp_launch": {
+        "va": "0x16330",
+        "ticks": 748419,
+        "r0": "0x9fc34",
+        "r1": "0x9fb70"
+      },
+      "add_installer_device": {
+        "va": "0x15c00",
+        "ticks": 748479,
+        "r0": "0x9fc34",
+        "r1": "0xe4"
+      }
+    },
+    "internal_partitions": [
+      {
+        "index": 0,
+        "lba": [
+          133118,
+          657405
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 1,
+        "lba": [
+          657406,
+          7997437
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 2,
+        "lba": [
+          7997438,
+          8128509
+        ],
+        "overlay_sectors": 0
+      }
+    ],
+    "disk_write_errors": 0,
+    "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "hashes": {
+      "report.json": "bb71086b341456000f9d4b46fe1e34275ea55b371beafa7c4fb94e5bf1b6ef5e",
+      "oem.serial.log": "3f5c454ef632e7338d1753a5549a80da28c5871b46fed331a1842998ebe054b1",
+      "writes.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "serial": [
+      "\\DiskA\\install.a exist",
+      "[SysMag-0:0:0:120]: CStateUpgrade::onEntrys -- USB MODE",
+      "[SysMag-0:0:6:143]: CStateUpgrade::onTimer -- Check Update mode USB or DECK -- 0x1"
+    ]
+  }
+}

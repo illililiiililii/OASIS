@@ -1,0 +1,46 @@
+--- factory/gd13my/install.ini
++++ A009/gd13my/install.ini
+@@ -2 +2 @@
+-install=1
++install=0
+@@ -6 +6 @@
+-format=1
++format=0
+@@ -11,2 +11,2 @@
+-install=1
+-format=1
++install=0
++format=0
+@@ -59,2 +59,2 @@
+-install=1
+-format=1
++install=0
++format=0
+@@ -63 +63 @@
+-install=1
++install=0
+--- factory/gd13my/install.crc
++++ A009/gd13my/install.crc
+@@ -1 +1 @@
+-da46babf
++63d0ae6c
+@@ -4,2 +4,2 @@
+-APP.hdr	10192	d3539ab4
+-APP.spd.000	23456390	f10d17ac
++APP.hdr	10312	d192f63d
++APP.spd.000	13404225	09f58734
+@@ -9 +9 @@
+-install.ini	2497	fe08fa3f
++install.ini	2497	99ddaa17
+--- factory/i30_2013.ver
++++ A009/i30_2013.ver
+@@ -21,2 +21,2 @@
+-i30_2013\GD13MY|APP.hdr|217095|-749495628|10192|1
+-i30_2013\GD13MY|APP.spd.000|217096|-250800212|23456390|1
++i30_2013\GD13MY|APP.hdr|217095|-778897859|10312|1
++i30_2013\GD13MY|APP.spd.000|217096|167085876|13404225|1
+@@ -28,2 +28,2 @@
+-i30_2013\GD13MY|install.crc|217102|1310887942|1107|1
+-i30_2013\GD13MY|install.ini|217103|-32966081|2497|1
++i30_2013\GD13MY|install.crc|217102|-1461650246|1107|1
++i30_2013\GD13MY|install.ini|217103|-1713526249|2497|1
