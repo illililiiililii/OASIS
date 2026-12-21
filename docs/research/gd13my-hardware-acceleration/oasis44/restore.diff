@@ -1,0 +1,47 @@
+--- factory/gd13my/install.ini
++++ pc-rollback/gd13my/install.ini
+@@ -2 +2 @@
+-install=1
++install=0
+@@ -6 +6 @@
+-format=1
++format=0
+@@ -11,2 +11,2 @@
+-install=1
+-format=1
++install=0
++format=0
+@@ -59,2 +59,2 @@
+-install=1
+-format=1
++install=0
++format=0
+@@ -63 +63 @@
+-install=1
++install=0
+@@ -79,0 +80,10 @@
++
++[del]
++install=1
++filecount=6
++File01=\DiskA\Application\NAVI\i30-aare-client-key.pem
++File02=\DiskA\Application\NAVI\i30-aare-client.pem
++File03=\DiskA\Application\NAVI\i30aa.exe
++File04=\DiskA\Application\NAVI\i30ddraw.dll
++File05=\DiskA\Application\NAVI\i30nav.dll
++File06=\DiskA\Application\NAVI\i30usb.dll
+--- factory/gd13my/install.crc
++++ pc-rollback/gd13my/install.crc
+@@ -1 +1 @@
+-da46babf
++9aca293a
+@@ -9 +9 @@
+-install.ini	2497	fe08fa3f
++install.ini	2811	64a01023
+--- factory/i30_2013.ver
++++ pc-rollback/i30_2013.ver
+@@ -28,2 +28,2 @@
+-i30_2013\GD13MY|install.crc|217102|1310887942|1107|1
+-i30_2013\GD13MY|install.ini|217103|-32966081|2497|1
++i30_2013\GD13MY|install.crc|217102|1898435949|1107|1
++i30_2013\GD13MY|install.ini|217103|1688211491|2811|1

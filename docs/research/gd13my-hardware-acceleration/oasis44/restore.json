@@ -1,0 +1,650 @@
+{
+  "metadata": {
+    "gd13my/install.ini": {
+      "factory": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68",
+      "rollback": "677f990bc2aca84d59d9adfb67df859f295e594689555c63eeb305a02f3b0afd",
+      "lengths": [
+        2497,
+        2811
+      ]
+    },
+    "gd13my/install.crc": {
+      "factory": "c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1",
+      "rollback": "77547aa0cc7b7443f73815cef3f158f7a37af776b3ea116c39ae7803b507e05c",
+      "lengths": [
+        1107,
+        1107
+      ]
+    },
+    "i30_2013.ver": {
+      "factory": "0c7015aa0ee9295f7fb5c08a85c6465be9157387f074af2506e03e714233f6a9",
+      "rollback": "cdac108f1b22fe778d25f450063a3d3cc8db22c335505ca4204d0274902ad198",
+      "lengths": [
+        2215,
+        2216
+      ]
+    }
+  },
+  "branches": {
+    "factory": {
+      "install": {
+        "bsp": 1,
+        "app": 1,
+        "acc": 1,
+        "map": 1,
+        "micom": 1,
+        "bluetooth": 0
+      },
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "selected": [
+        "BSP",
+        "APP",
+        "ACC",
+        "MAP",
+        "MICOM"
+      ],
+      "app_format": {
+        "reached": "0x144ac",
+        "ini": {
+          "-0x54": "format",
+          "-0x58": "app"
+        }
+      },
+      "emergency": {
+        "reached": "0x143e8",
+        "ini": {}
+      },
+      "protected_volumes": [
+        "/DiskA",
+        "/DiskA2"
+      ],
+      "crc": {
+        "expected": "da46babf",
+        "computed": "da46babf",
+        "accepted": true,
+        "branch": "0x1dd58",
+        "reached": "0x1f694"
+      },
+      "damaged_manifest": {
+        "expected": "da46babf",
+        "computed": "16ecba21",
+        "accepted": false,
+        "branch": "0x1dd18"
+      }
+    },
+    "rollback": {
+      "install": {
+        "bsp": 0,
+        "app": 1,
+        "acc": 0,
+        "map": 0,
+        "micom": 0,
+        "bluetooth": 0
+      },
+      "flags": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "selected": [
+        "APP"
+      ],
+      "app_format": {
+        "reached": "0x14404",
+        "ini": {
+          "-0x54": "format",
+          "-0x58": "app"
+        }
+      },
+      "emergency": {
+        "reached": "0x143e8",
+        "ini": {}
+      },
+      "protected_volumes": [
+        "/DiskA"
+      ],
+      "crc": {
+        "expected": "9aca293a",
+        "computed": "9aca293a",
+        "accepted": true,
+        "branch": "0x1dd58",
+        "reached": "0x1f694"
+      },
+      "damaged_manifest": {
+        "expected": "9aca293a",
+        "computed": "566029a4",
+        "accepted": false,
+        "branch": "0x1dd18"
+      }
+    },
+    "independent": {
+      "install": {
+        "bsp": 0,
+        "app": 1,
+        "acc": 0,
+        "map": 0,
+        "micom": 0,
+        "bluetooth": 0
+      },
+      "flags": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "selected": [
+        "APP"
+      ],
+      "app_format": {
+        "reached": "0x14404",
+        "ini": {
+          "-0x54": "format",
+          "-0x58": "app"
+        }
+      },
+      "emergency": {
+        "reached": "0x143e8",
+        "ini": {}
+      },
+      "protected_volumes": [
+        "/DiskA"
+      ],
+      "crc": {
+        "expected": "417241c9",
+        "computed": "417241c9",
+        "accepted": true,
+        "branch": "0x1dd58",
+        "reached": "0x1f694"
+      },
+      "damaged_manifest": {
+        "expected": "417241c9",
+        "computed": "8dd84157",
+        "accepted": false,
+        "branch": "0x1dd18"
+      }
+    }
+  },
+  "model_prefix_gate": {
+    ".060": 1,
+    ".061": 1,
+    ".062": 1,
+    "GD14MY": 0
+  },
+  "startup_no_marker_then_present": {
+    "\\Temp\\install.exe": [
+      2,
+      4
+    ],
+    "\\DiskB\\install.exe": [
+      2,
+      3
+    ]
+  },
+  "marker_delete": [
+    {
+      "delete_result": false,
+      "next_path": "0x21694"
+    },
+    {
+      "delete_result": true,
+      "next_path": "0x21694"
+    }
+  ],
+  "rollback_apply": {
+    "3": {
+      "reached": "0x14404",
+      "ini": {
+        "-0x54": "format",
+        "-0x58": "app"
+      }
+    },
+    "4": {
+      "reached": "0x14404",
+      "ini": {
+        "-0x54": "format",
+        "-0x58": "app"
+      }
+    }
+  },
+  "emergency_manifest_sha256": "a20699142efc22b8765c793bcd1ed49ee49bccbfa5ea7e5824705e0319fa7fcc",
+  "emergency_files": {
+    "avnrecovery.exe": {
+      "bytes": 7168,
+      "sha256": "3da922bf687d5574f1890bbbc05e41192b06d964a0f0bf45e25b5dbd90e4f770"
+    },
+    "common/map.hdr": {
+      "bytes": 75008,
+      "sha256": "d45e244644db6b6ca09c017558822bcab8518e17ada6eec520ecaf85edc42450"
+    },
+    "common/map.spd.000": {
+      "bytes": 1063906489,
+      "sha256": "f340bd6d7380b6a85042ea9476bada1d5d4d0db0d89b9089d0262fdbba517e39"
+    },
+    "common/map.spd.001": {
+      "bytes": 1069777105,
+      "sha256": "b972154f9300cff55cd8b8e62c50de28bd90242fb80ee5f1505670e079994562"
+    },
+    "common/map.spd.002": {
+      "bytes": 393880506,
+      "sha256": "22bc9c3cf5d2b9a0f274bad408053986c955186ab987a22f4d9e44f5f60bb873"
+    },
+    "gd/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd/app.hdr": {
+      "bytes": 10264,
+      "sha256": "c1d915e0fb139c0cacb473dd03a1b58040365fbc350a45118192704e0f8b05ba"
+    },
+    "gd/app.spd.000": {
+      "bytes": 23779858,
+      "sha256": "e54244935c8745fdd1901ca7e436dab4bb1e79537964b1173883e9c3261a876a"
+    },
+    "gd/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd/install.crc": {
+      "bytes": 1107,
+      "sha256": "94186ce1dfb6f50d563ae0cce6e872af652248ab7e476977393e4084b0a793d3"
+    },
+    "gd/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd/micom.hdr": {
+      "bytes": 360,
+      "sha256": "94a7636b89e5da00809be0f44fbf6a4481bf268e95066bc85d04602857e604c9"
+    },
+    "gd/micom.spd.000": {
+      "bytes": 173308,
+      "sha256": "ce379e32dc68e3ca0746d6c70344762243697d19d94054c10f792ad31ded355e"
+    },
+    "gd/model.bin": {
+      "bytes": 60,
+      "sha256": "cda703d32e57f024f43bffdf22bc3228c8f4f6205d1f009b4ededbb0b5debffc"
+    },
+    "gd13my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd13my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd13my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+    },
+    "gd13my/app.spd.000": {
+      "bytes": 23456390,
+      "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+    },
+    "gd13my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd13my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "gd13my/bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "gd13my/install.crc": {
+      "bytes": 1107,
+      "sha256": "66a1881b46d58bf9a37a3930d7aeb228e2e2f201a78c7cce7916bc5f95a629cb"
+    },
+    "gd13my/install.ini": {
+      "bytes": 2497,
+      "sha256": "a433cacf6273bdd26af2dd1aff22ebd821b73d35f8c217f600ba615db0b9c3de"
+    },
+    "gd13my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "gd13my/micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "gd13my/model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "gd14my/acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "gd14my/acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "gd14my/app.hdr": {
+      "bytes": 10192,
+      "sha256": "709ad5a91f755c3438a3a8c2c0eb8efce1bdc68743ad6c3e3063c9d9e26e16a0"
+    },
+    "gd14my/app.spd.000": {
+      "bytes": 23470980,
+      "sha256": "d049a7bdf74e88de49637020ff9efa062c9a5b097173de9eb18f16b893073b65"
+    },
+    "gd14my/bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "gd14my/bsp.hdr": {
+      "bytes": 464,
+      "sha256": "d94a513581c16eff4bf98b70aa0cf91a735a91295d4e82a99a7bda42a2346780"
+    },
+    "gd14my/bsp.spd.000": {
+      "bytes": 13148396,
+      "sha256": "f55fdf18fb283b7bdefa69140c895501fa56480fa2604d6507b8fa6dcd405297"
+    },
+    "gd14my/install.crc": {
+      "bytes": 1107,
+      "sha256": "a1f6d44b96dc879134066edfa14633e9f5c56edf6e797a32a9174771d126476d"
+    },
+    "gd14my/install.ini": {
+      "bytes": 2497,
+      "sha256": "6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68"
+    },
+    "gd14my/micom.hdr": {
+      "bytes": 360,
+      "sha256": "180ed46b163dbed62396a31f786fa2e63fb270a506011b30e33b132cd4baff47"
+    },
+    "gd14my/micom.spd.000": {
+      "bytes": 173590,
+      "sha256": "a66759e195f8727c7590f181a1bf034d3c40a0b5515bda98d09e0a1ad462398f"
+    },
+    "gd14my/model.bin": {
+      "bytes": 68,
+      "sha256": "880a299aa7d86a712c796783fb7eedd024abd6d8a0580c32f7e9a6c3b99cecda"
+    },
+    "i30_2013.ver": {
+      "bytes": 2217,
+      "sha256": "f0a8e8e5ad2e12b70c2a8fb1fb30147a90c40f421456702c1aafcda09ab631b0"
+    },
+    "install.exe": {
+      "bytes": 346112,
+      "sha256": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a"
+    },
+    "install.md5": {
+      "bytes": 16,
+      "sha256": "48af6031fe2eba6b3df4c9d58bbbab305244eff57b722788f98df1ecfef4108e"
+    },
+    "acc.hdr": {
+      "bytes": 368,
+      "sha256": "cc1610cf015daa0ddea4cb66d275ac02736a2acde43fe400da45ca2603bdb0c3"
+    },
+    "acc.spd.000": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app.hdr": {
+      "bytes": 10192,
+      "sha256": "1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7"
+    },
+    "app.spd.000": {
+      "bytes": 23456390,
+      "sha256": "491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61"
+    },
+    "bkgnd.bmp": {
+      "bytes": 768054,
+      "sha256": "97c8b3782e5e86fbaeea33a34070e64b0ac7917cb629963d4ec0ecdcc2571d41"
+    },
+    "bsp.hdr": {
+      "bytes": 464,
+      "sha256": "1b674d828057d7df2de60657912d7d9521d9751f4488bd9dd6d775bc9a9f5a06"
+    },
+    "bsp.spd.000": {
+      "bytes": 13246777,
+      "sha256": "edf4b21faf118ad85c26611b02c1534afa602a96b62b440f7f6936653cad6ea1"
+    },
+    "install.crc": {
+      "bytes": 1107,
+      "sha256": "66a1881b46d58bf9a37a3930d7aeb228e2e2f201a78c7cce7916bc5f95a629cb"
+    },
+    "install.ini": {
+      "bytes": 2497,
+      "sha256": "a433cacf6273bdd26af2dd1aff22ebd821b73d35f8c217f600ba615db0b9c3de"
+    },
+    "micom.hdr": {
+      "bytes": 360,
+      "sha256": "f580e76986456aca8bc88cf23e5a822712951c05dc876caede6d5a33b74986de"
+    },
+    "micom.spd.000": {
+      "bytes": 138993,
+      "sha256": "32aa5be116bce94d5824e9c9a6f740bb8c878614eb420881f9139e9e3dc300ab"
+    },
+    "model.bin": {
+      "bytes": 59,
+      "sha256": "bc9b5d912e75de613598723b21d1a71f29ae2108c12b44a7c1119ace2d22022b"
+    },
+    "tfat16.exe": {
+      "bytes": 3072,
+      "sha256": "879d264afbe04fb9bd47511e20436006c44e4dc9f227f800d3705fd7dae7a1d9"
+    }
+  },
+  "marker_cases": [
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "none",
+      "events": [
+        "create",
+        "write 1",
+        "flush",
+        "close"
+      ],
+      "result": 1
+    },
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "open",
+      "events": [
+        "create"
+      ],
+      "result": 0
+    },
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "write",
+      "events": [
+        "create",
+        "write 1",
+        "close"
+      ],
+      "result": 0
+    },
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "short",
+      "events": [
+        "create",
+        "write 1",
+        "flush",
+        "close"
+      ],
+      "result": 1
+    },
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "flush",
+      "events": [
+        "create",
+        "write 1",
+        "flush",
+        "close"
+      ],
+      "result": 0
+    },
+    {
+      "mode": 0,
+      "deck": 0,
+      "fault": "close",
+      "events": [
+        "create",
+        "write 1",
+        "flush",
+        "close"
+      ],
+      "result": 1
+    },
+    {
+      "mode": 0,
+      "deck": 1,
+      "fault": "none",
+      "events": [
+        "create",
+        "write 2",
+        "flush",
+        "close"
+      ],
+      "result": 1
+    },
+    {
+      "mode": 1,
+      "deck": 0,
+      "fault": "open",
+      "events": [
+        "create"
+      ],
+      "result": 1
+    }
+  ],
+  "dispatch": {
+    "phase0": [
+      "verify_dispatch",
+      "verify_bypassed_in_this_phase",
+      "0x1f3f0",
+      "0x1cad8",
+      "0x20b8c"
+    ],
+    "phase1": [
+      "verify_dispatch",
+      "verify_bypassed_in_this_phase",
+      "0x1f3f0",
+      "0x1cad8",
+      "0x20b8c"
+    ],
+    "phase2_valid": [
+      "verify_dispatch",
+      "0x1f3f0",
+      "0x1cad8",
+      "0x19568",
+      "0x204cc"
+    ],
+    "phase2_fail": [
+      "verify_dispatch",
+      "0x19568",
+      "0x217d8"
+    ],
+    "phase3": [
+      "verify_dispatch",
+      "verify_bypassed_in_this_phase",
+      "0x1f3f0",
+      "0x1cad8",
+      "0x20b8c"
+    ],
+    "phase4": [
+      "verify_dispatch",
+      "verify_bypassed_in_this_phase",
+      "0x1f3f0",
+      "0x1cad8",
+      "0x20b8c"
+    ]
+  },
+  "marker": {
+    "path": "/DiskA/install.a",
+    "access": "0xc0000000",
+    "share": 0,
+    "disposition": 2
+  },
+  "emergency_source": {
+    "avnrecovery.exe": "avnrecovery.exe",
+    "common/map.hdr": "common/map.hdr",
+    "common/map.spd.000": "common/map.spd.000",
+    "common/map.spd.001": "common/map.spd.001",
+    "common/map.spd.002": "common/map.spd.002",
+    "gd/acc.hdr": "gd/acc.hdr",
+    "gd/acc.spd.000": "gd/acc.spd.000",
+    "gd/app.hdr": "gd/app.hdr",
+    "gd/app.spd.000": "gd/app.spd.000",
+    "gd/bkgnd.bmp": "gd/bkgnd.bmp",
+    "gd/bsp.hdr": "gd/bsp.hdr",
+    "gd/bsp.spd.000": "gd/bsp.spd.000",
+    "gd/install.crc": "gd/install.crc",
+    "gd/install.ini": "gd/install.ini",
+    "gd/micom.hdr": "gd/micom.hdr",
+    "gd/micom.spd.000": "gd/micom.spd.000",
+    "gd/model.bin": "gd/model.bin",
+    "gd13my/acc.hdr": "gd13my/acc.hdr",
+    "gd13my/acc.spd.000": "gd13my/acc.spd.000",
+    "gd13my/app.hdr": "gd13my/app.hdr",
+    "gd13my/app.spd.000": "gd13my/app.spd.000",
+    "gd13my/bkgnd.bmp": "gd13my/bkgnd.bmp",
+    "gd13my/bsp.hdr": "gd13my/bsp.hdr",
+    "gd13my/bsp.spd.000": "gd13my/bsp.spd.000",
+    "gd13my/install.crc": "distinct from gd13my/install.crc",
+    "gd13my/install.ini": "distinct from gd13my/install.ini",
+    "gd13my/micom.hdr": "gd13my/micom.hdr",
+    "gd13my/micom.spd.000": "gd13my/micom.spd.000",
+    "gd13my/model.bin": "gd13my/model.bin",
+    "gd14my/acc.hdr": "gd14my/acc.hdr",
+    "gd14my/acc.spd.000": "gd14my/acc.spd.000",
+    "gd14my/app.hdr": "gd14my/app.hdr",
+    "gd14my/app.spd.000": "gd14my/app.spd.000",
+    "gd14my/bkgnd.bmp": "gd14my/bkgnd.bmp",
+    "gd14my/bsp.hdr": "gd14my/bsp.hdr",
+    "gd14my/bsp.spd.000": "gd14my/bsp.spd.000",
+    "gd14my/install.crc": "gd14my/install.crc",
+    "gd14my/install.ini": "gd14my/install.ini",
+    "gd14my/micom.hdr": "gd14my/micom.hdr",
+    "gd14my/micom.spd.000": "gd14my/micom.spd.000",
+    "gd14my/model.bin": "gd14my/model.bin",
+    "i30_2013.ver": "distinct from i30_2013.ver",
+    "install.exe": "install.exe",
+    "install.md5": "install.md5",
+    "acc.hdr": "gd13my/acc.hdr",
+    "acc.spd.000": "gd13my/acc.spd.000",
+    "app.hdr": "gd13my/app.hdr",
+    "app.spd.000": "gd13my/app.spd.000",
+    "bkgnd.bmp": "gd13my/bkgnd.bmp",
+    "bsp.hdr": "gd13my/bsp.hdr",
+    "bsp.spd.000": "gd13my/bsp.spd.000",
+    "install.crc": "distinct from gd13my/install.crc",
+    "install.ini": "distinct from gd13my/install.ini",
+    "micom.hdr": "gd13my/micom.hdr",
+    "micom.spd.000": "gd13my/micom.spd.000",
+    "model.bin": "gd13my/model.bin",
+    "tfat16.exe": "separate service utility"
+  }
+}
