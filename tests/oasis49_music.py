@@ -13,6 +13,9 @@ class MusicRun(Stream):
     writes=0
     sent=0
 
+    def next_video(self):
+        Bench.send_video(self,9)
+
     def send_video(self,index):
         if index!=9:return super().send_video(index)
         assert not self.samples
@@ -61,7 +64,7 @@ class MusicRun(Stream):
                 self.put(hdr+16,18)
             if not self.samples:
                 self.active=False
-                Bench.send_video(self,9)
+                self.next_video()
         return rc
 
     def waveOutReset(self,*args):
