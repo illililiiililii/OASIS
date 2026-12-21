@@ -91,6 +91,8 @@ def build(name, target, *, bench44=False, compare45=False, bench46=False, gate47
         api = BASE + ['GetFileAttributesW','GetLastError']
         api += (['LoadLibraryW','GetProcAddressW','FreeLibrary'] if name=='ddraw_caps' else
                 ['waveOutGetNumDevs','waveOutGetDevCaps'])
+    elif name=='arena48':
+        api=BASE+'GlobalMemoryStatus GetFileAttributesW GetLastError LoadLibraryW GetProcAddressW FreeLibrary'.split()
     elif name=='ram44':
         api=BASE+'GlobalMemoryStatus GetStoreInformation GetSystemMemoryDivision GetFileAttributesW GetDiskFreeSpaceExW'.split()
     else:
@@ -112,6 +114,8 @@ def build(name, target, *, bench44=False, compare45=False, bench46=False, gate47
             if bench44:
                 from build_gates44 import rgb_reference
                 rgb_reference(tmp)
+        elif name=='arena48':
+            vectors(tmp)
         elif name == 'gate0_probe':
             b = DEPS/'bearssl-0.6'
             extra = ['-I'+str(b/'inc'), '-I'+str(b/'src'), b/'src/hash/sha2small.c',

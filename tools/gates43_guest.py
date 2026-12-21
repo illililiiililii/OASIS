@@ -89,7 +89,7 @@ class Scratch(ReadOnlyUsbStorage):
         super().write(endpoint,data)
 
 
-def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False, study48=None):
+def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False, study48=None, arena48=None):
     if not __debug__ or len(sys.argv)!=3 or not all(s.isalnum() for s in sys.argv[1:]):
         raise ValueError('bundle and fresh run ID')
     assert sum((sw44,ram44,compare45,sw46,gate47))<=1
@@ -99,11 +99,16 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False, 
         from gates47_media import ROOT, validate
         bundle = ROOT/sys.argv[1]/'gate0_probe'
         folder = ROOT/sys.argv[2]
+    if arena48:
+        assert not any((sw44,ram44,compare45,sw46,gate47,study48))
+        bundle,folder=[WORK/'astra48'/n for n in sys.argv[1:]]
     if study48:
         assert gate47 and study48 in ('control','probe')
         folder=WORK/'astra48'/sys.argv[2]
     folder.mkdir()
     pin='a9029adcc50958892cc32c4febb3999c0f45d894adccd75af26d345d6985fb24' if compare45 else PIN
+    if arena48:
+        pin=arena48
     if ram44:
         assert not sw44
         pin='c22080bbb6b0cd89d20def4e9e6b6fa881bbf2799e88da39190fa3901000dab3'
@@ -147,11 +152,17 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False, gate47=False, 
              (5050061,187,71),(5100259,18,12),(5167410,35,34)]
     if gate47:actions[-3]=(5050061,112,71)
     if sw44 or sw46:actions[-3]=(5050061,262,71)
-    if ram44 or compare45:actions[-3]=(5050061,35,71)
+    if ram44 or compare45 or arena48:actions[-3]=(5050061,35,71)
     if study48=='control':
         # Select the same EXE but never open the File menu.
         del actions[-2:]
     def navigate(run):
+        if arena48 and not actions and run.clock_ticks()>=5650000:
+            if run.clock_ticks()>=19000000 or any(
+                    b'END OK' in f.read_bytes() or b'FAIL ' in f.read_bytes()
+                    for f in folder.glob('*.usb')):
+                run.send_panel_command(['stop'])
+                return True
         if study48 and run.clock_ticks()>=5650000:
             run.send_panel_command(['stop'])
             return True
