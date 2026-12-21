@@ -28,6 +28,7 @@ class Trial(v.NativeMenuVideoRun):
     check = 0
 
     monitor = None
+    trial_operator = None
 
     def observe(self, cpu, lr):
         from gd13my_arm import translate
@@ -62,7 +63,9 @@ class Trial(v.NativeMenuVideoRun):
                       ('memory_fallback',b'O48 scalar memory fallback'),('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
                       ('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
                   'idr',u.count(b'O47 waiting IDR'),u.count(b'O47 IDR restored'),flush=True)
-        if now-self.start_wall > 520 or (self.first and now-self.first > 150):
+        if self.trial_operator:
+            self.trial_operator.poll(self)
+        elif now-self.start_wall > 520 or (self.first and now-self.first > 150):
             self.closing.set()
 
 
@@ -87,7 +90,7 @@ def selection(args):
     raise ValueError('choose --samsung with optional --dev48 or --dev49')
 
 
-def main():
+def main(controls=None):
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     root,driver,codec,pins=selection(['--samsung',sys.argv[2]] if preflight else sys.argv[1:])
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10*1024**3:
@@ -146,7 +149,9 @@ def main():
                                   observer=machine.observe if monitor else None)
             machine.stock_renderer = v.GuestGL(machine,lab.NAV)
             try:
-                result = machine.run_window(540)
+                if controls:controls.attach(machine)
+                machine.trial_operator = controls
+                result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
             finally:
                 machine.stock_renderer.close()
