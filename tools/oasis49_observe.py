@@ -86,3 +86,39 @@ class Monitor:
             self.stats[name] += 1
             if name == 'loss_attempt':
                 self.mark_loss()
+
+
+def attach_playback(m,timer_hz):
+    # Reuse the .061 model from oasis42_phone. Counters only, no audio files.
+    from gd13my_guest_audio import GuestWaveTap, MCBSP_RATE
+    counters=m.monitor.stats
+
+    class Wave:
+        def __init__(self):
+            self.handles=set()
+
+        def open_stream(self,h,device,fmt,bits):
+            self.handles.add(h)
+
+        def has_stream(self,h):
+            return h in self.handles
+
+        def control(self,device,h,msg,value):
+            if msg==6:self.handles.discard(h)
+
+        def unsupported_format(self):
+            counters['wave_unsupported']+=1
+
+        def push(self,h,data):
+            if m.first and any(data):counters['wave_nonzero']+=1
+
+    def receive(port,data):
+        if m.first and any(data):
+            counters['dma_nonzero_block_bytes_'+str(port)]+=len(data)
+
+    if m.dma.playback_clock is not None:
+        raise ValueError("playback clock already configured")
+    m.wave_counter=GuestWaveTap(m,Wave())
+    m.dma.playback_sink=receive
+    m.dma.playback_clock=(timer_hz,MCBSP_RATE)
+    print('PC McBSP clock',MCBSP_RATE,flush=True)

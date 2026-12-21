@@ -14,40 +14,6 @@ class Controls:
         self.cycles=0
         self.armed=None
 
-    def attach(self,m):
-        # Reuse the .061 model from oasis42_phone. Counters only, no audio files.
-        from gd13my_guest_audio import GuestWaveTap, MCBSP_RATE
-        counters=m.monitor.stats
-
-        class Wave:
-            def __init__(self):
-                self.handles=set()
-
-            def open_stream(self,h,device,fmt,bits):
-                self.handles.add(h)
-
-            def has_stream(self,h):
-                return h in self.handles
-
-            def control(self,device,h,msg,value):
-                if msg==6:self.handles.discard(h)
-
-            def unsupported_format(self):
-                counters['wave_unsupported']+=1
-
-            def push(self,h,data):
-                if m.first and any(data):counters['wave_nonzero']+=1
-
-        def receive(port,data):
-            if m.first and any(data):
-                counters['dma_nonzero_block_bytes_'+str(port)]+=len(data)
-
-        assert m.dma.playback_clock is None
-        m.wave_counter=GuestWaveTap(m,Wave())
-        m.dma.playback_sink=receive
-        m.dma.playback_clock=(phone.v.GUEST_TICKS_PER_SECOND,MCBSP_RATE)
-        print('PC McBSP clock',MCBSP_RATE,flush=True)
-
     def rear(self,m,tick):
         self.armed=None
         self.cycles+=1

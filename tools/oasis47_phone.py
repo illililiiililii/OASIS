@@ -149,7 +149,9 @@ def main(controls=None):
                                   observer=machine.observe if monitor else None)
             machine.stock_renderer = v.GuestGL(machine,lab.NAV)
             try:
-                if controls:controls.attach(machine)
+                if monitor:
+                    from oasis49_observe import attach_playback
+                    attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from gd13my_mmio import OmapSdMa
 from oasis49_live import Controls, phone
-from oasis49_observe import Monitor
+from oasis49_observe import Monitor, attach_playback
 
 
 def channel():
@@ -31,7 +31,7 @@ def check(tmp):
     for n in (0,328,656,1312):
         m.dma.service_playback(n)
     assert not m.dma.playback_transfers and not m.dma.playback_halves
-    harness.attach(m)
+    attach_playback(m,phone.v.GUEST_TICKS_PER_SECOND)
     assert m.dma.playback_clock==(32768,44100)
     for n in (0,328,656,1312):
         m.dma.service_playback(n)
