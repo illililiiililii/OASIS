@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 49](research/gd13my-hardware-acceleration/oasis49/README.md) 물리 재삽입 후 정상 모드 삼성폰에서 pc4를 먼저 검사한다. 별도 연결에서 trial2를 비교한다. 최근 포커스 반납과 STOP 간 시간, 열린 세션과 재시작을 구별한다. A009 보존, A010 동결, 실기 설치·DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) PC에서는 삼성폰 정상 모드 물리 재삽입 후 pc4를 시험한다. Gate 0 로그 사본은 tools/gates48_review.py로 요약한다. 마커 잔존·불명은 중단한다. 47 키트와 SW46을 유지하며 실물 매체 작성·삽입·본체 실행·설치와 물리 DSP 제출은 별도 승인 전 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 47](research/gd13my-hardware-acceleration/oasis47/README.md) 회수된 순정 Gate 0 로그가 있으면 119개와 RBMedia·관리자 해시, 원래 부팅·후방을 확인한다. 매체 작성·삽입, 현장 실행·설치 승인 전 HOLD. PC에서는 삼성폰 물리 재삽입 후 최종 후보·정상 종료 검증이 남았다. SW46과 하드웨어 조회는 별도 단계다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 49](research/gd13my-hardware-acceleration/oasis49/README.md) 후방 4종 각 5회, 열린 음악 채널 재개, 대형 영상 후 메모리 회수, 합성 적체 405개를 PC에서 검증했다. 실폰 405개 해소와 가청 출력은 미확인. Gate 0 키트 유지. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) 순정 관리자 복구 분기는 동일하다. 자동 실행 보존을 위해 기존 구조 유지. pc4 혼합 재생 모형의 추가 무음과 대기 0. 실제 가청 출력·전화·후방 반복은 미확인. NEON 종료, 물리 DSP HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 47](research/gd13my-hardware-acceleration/oasis47/README.md) 별도 정수 FFmpeg 후보의 가상폰 ACK 평균 179.0 → 139.2 ms, 추적 힙 증가. 제한 NEON의 문맥 예외 처리 불충분. Gate 0 PC 준비 완료. 실제 단말 미검증. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
