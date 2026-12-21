@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 예약 풀 재사용과 Bridge 동적 매핑 확인. 물리 제출은 정지 증명과 소유권 미확보로 보류. PC 색 변환 96회 CRC 일치, 정수 FFmpeg의 UYVY 약 29%, RGB565 약 32% 단축. 기존 배포본은 유지했다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) 디코더별 240장 I420·UYVY·RGB565 기준 일치. PC의 RAMFS와 DSP 정리 순서를 계측했다. 실차 성능과 복구 승인은 미확인이다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 43](research/gd13my-hardware-acceleration/oasis43/README.md) 순정 무설치 도구 3개를 WinCE Explorer에서 실행했다. 실제 본체와 장시간 성능은 미확인이다. 실물 조사와 SW 시험은 DSP와 분리한다. A009 유지, A010 동결. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

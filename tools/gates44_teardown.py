@@ -71,7 +71,7 @@ def vid(present,alternate=False,wait_result=0):
     return rows
 
 
-def general():
+def general(wait_result=0):
     cpu,thunk=module(OUT/'stock/GDDTDMB.exe',DMB)
     for pc,target in [(0x524b0,0x51d84),(0x524b4,0x522b4),(0x524b8,0x508d4),
                       (0x524c0,0x55668),(0x524c8,0x55a64),(0x524d0,0x55c20),(0x524d4,0x554ac)]:
@@ -89,7 +89,7 @@ def general():
             assert name in ('EventModify','WaitForSingleObject','Sleep','CloseHandle','NKDbgPrintfW')
             calls[site]=name
     cpu.reg_write(UC_ARM_REG_LR,0x2000f000)
-    rows=scenario(cpu,thunk,0x522b4,0x2000f000,calls)
+    rows=scenario(cpu,thunk,0x522b4,0x2000f000,calls,wait_result)
     assert [r[1] for r in rows if r[0]=='WaitForSingleObject']==['0x51','0x52','0x53']
     return rows
 

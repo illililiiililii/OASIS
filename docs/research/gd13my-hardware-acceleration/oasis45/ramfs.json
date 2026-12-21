@@ -1,0 +1,62 @@
+{
+  "rom": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "components": [
+    "explorer.exe",
+    "usbd.dll",
+    "usbhid.dll",
+    "hidparse.dll",
+    "kbdhid.dll",
+    "mouhid.dll",
+    "musbhcd.dll"
+  ],
+  "hive_offsets": {
+    "mouhid.dll": [
+      "0x26d48"
+    ],
+    "usbhid.dll": [
+      "0x286c4",
+      "0x28724",
+      "0x288f4"
+    ],
+    "kbdhid.dll": [
+      "0x26c08",
+      "0x26e88"
+    ]
+  },
+  "hub_states": [
+    "DEVICE_CONFIG_STATUS_CREATE_NEW_HUB",
+    "DEVICE_CONFIG_STATUS_SCHEDULING_GET_HUB_DESCRIPTOR"
+  ],
+  "denied": [
+    [
+      "gate0_probe.exe",
+      "temp",
+      80
+    ],
+    [
+      "gate0_probe.exe",
+      "ram_alias",
+      80
+    ],
+    [
+      "stock_dmb_dsp_probe.exe",
+      "temp",
+      80
+    ],
+    [
+      "stock_dmb_dsp_probe.exe",
+      "ram_alias",
+      80
+    ],
+    [
+      "sw_decode_bench.exe",
+      "temp",
+      80
+    ],
+    [
+      "sw_decode_bench.exe",
+      "ram_alias",
+      80
+    ]
+  ]
+}

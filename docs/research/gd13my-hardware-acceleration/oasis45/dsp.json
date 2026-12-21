@@ -1,0 +1,140 @@
+{
+  "initial_mmu": [
+    {
+      "slot": 0,
+      "address": "0x48094000",
+      "code": 2,
+      "commit_to_scratch": true
+    },
+    {
+      "slot": 1,
+      "address": "dynamic_128K_base",
+      "code": 1,
+      "commit_to_scratch": true
+    },
+    {
+      "slot": 2,
+      "address": "0x83c00000",
+      "code": 0,
+      "commit_to_scratch": true
+    },
+    {
+      "slot": 3,
+      "address": "0x83d00000",
+      "code": 0,
+      "commit_to_scratch": true
+    },
+    {
+      "slot": 4,
+      "address": "0x83e00000",
+      "code": 0,
+      "commit_to_scratch": true
+    },
+    {
+      "slot": 5,
+      "address": "0x83f00000",
+      "code": 0,
+      "commit_to_scratch": true
+    }
+  ],
+  "allocator": {
+    "codec_pool": [
+      "0x82800000",
+      "0x828bc000",
+      "0x82800000"
+    ],
+    "whole_extent_recovered": true,
+    "runs": [
+      {
+        "length": 4988704,
+        "pa": "0x83600000",
+        "occupied_full_size": "rejected_without_OS_allocation"
+      },
+      {
+        "length": 768000,
+        "pa": "0x83600000",
+        "occupied_full_size": "rejected_without_OS_allocation"
+      }
+    ],
+    "mocked_calls": [
+      "malloc",
+      "malloc",
+      "malloc",
+      "free",
+      "free",
+      "malloc",
+      "malloc",
+      "GetCallerProcess",
+      "VirtualAllocEx",
+      "GetCallerProcess",
+      "VirtualCopyEx",
+      "VirtualSetAttributes",
+      "GetCallerProcess",
+      "VirtualFreeEx",
+      "free",
+      "malloc",
+      "GetCallerProcess",
+      "VirtualAllocEx",
+      "GetCallerProcess",
+      "VirtualCopyEx",
+      "VirtualSetAttributes",
+      "GetCallerProcess",
+      "VirtualFreeEx",
+      "free"
+    ]
+  },
+  "slot_for_used": {
+    "0": 1,
+    "1": 2,
+    "15": 16,
+    "16": 0
+  },
+  "trace": {
+    "same_pa_replies": 12,
+    "workers": [
+      [
+        "mafThread",
+        "0x5cba4",
+        "0x1014f8"
+      ],
+      [
+        "armThread",
+        "0x49040",
+        "0x1014e4"
+      ],
+      [
+        "bsiThread",
+        "0x4cb1c",
+        "0x1014ec"
+      ]
+    ],
+    "exit_flag": "0x1014e0",
+    "event": "0x1014a0",
+    "wait_failure_same_cleanup": true,
+    "input_end_exclusive": "0x8361bd8b",
+    "output_requests": {
+      "0x841c9800": 206,
+      "0x841a0400": 123,
+      "0x84177000": 98
+    },
+    "store_counts": {
+      "42240": 3,
+      "0": 323,
+      "126720": 101
+    },
+    "traced_dma_bytes": 0,
+    "posts": {
+      "0xa00": 39,
+      "0xb02": 11,
+      "0xb03": 11,
+      "0xc02": 11,
+      "0xc03": 500,
+      "0xb00": 4,
+      "0xb01": 4,
+      "0x802": 4,
+      "0x803": 427
+    },
+    "vid_open": 12,
+    "frames": 427
+  }
+}

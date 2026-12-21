@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 과거 .061 Explorer 실제 절차와 순정 APP 의존성 확인 후 별도 승인된 Gate 0에서 순정 기준을 확보한다. Gate 1A SW는 DSP와 독립. 실기 설치와 USB 작업 HOLD. RAM AA 연구 종료, PCM·PHONE은 실기 이관. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) 승인 전 실물 작업 금지. 독립 Explorer 진입과 복귀, 전원, 진단 전용 USB 분리를 먼저 확인한다. SW와 DSP를 분리하며 3,600장은 실물 이관. 비상 모드에 일반 APP format=0 보장을 적용하지 않는다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 43](research/gd13my-hardware-acceleration/oasis43/README.md) Gate 0 승인 전 서비스 진입, install.a 부재, 복구 담당자와 전원을 먼저 확인한다. Gate 1A SW는 독립 진행한다. 실제 DSP는 커널 페이지 소유자와 추가 쓰기 종료 증거가 필요하다. 순정 PHONE은 실물 BT 초기화부터 검증한다. 실기·매체 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

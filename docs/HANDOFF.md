@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) A009 보존·A010 동결. APP 복원 편집본 45에서 PEM 삭제를 제외하고 원본 대비 설정·파일 전수표와 외부 사전·사후 검사를 추가했다. install.a 잔존·불명 시 진단 매체도 연결하지 않는다. 비상 파티션 경로 제외. Gate 0 PC 준비 완료, 실물 매체·실행·설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) Gate 0 PC 준비 완료. 진단 전용 gate0 ZIP과 새 SW 판독기를 사용한다. .061 게스트 각 240장 CRC·종료 정상. RAMFS 용량은 충분했지만 HKLM·USBD·인증·화면 소유권 미해결로 AA 임시 실행은 보류했다. APP 일반 복원과 비상 분기를 분리했다. DSP 정지 미확인. A009 보존, A010 동결, 실물 매체·실기·설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 43](research/gd13my-hardware-acceleration/oasis43/README.md) 2026-12-21 · cfc6a92의 A009 보존, A010 동결. 독립 ARM 3종과 검증 ZIP은 Workspace/astra43/kit43 및 OASIS43-PC-HOLD.zip에 있다. 빈 APP 게스트 Gate 0 부분 수집, SW 48장 CRC 일치, DSP dry-run만 통과. 405개 적체와 순정 BT 초기화 미완료를 분리했다. 공장 배포본과 normal_restore는 3개 파일이 다르다. 매체·실기·DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
