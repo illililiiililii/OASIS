@@ -86,7 +86,7 @@ def scalar(tmp):
             FF/'libavcodec/aom_film_grain.c', *libs]
 
 
-def build(name, target):
+def build(name, target, *, bench44=False):
     api = BASE + EXTRAS[name].split()
     exports = rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
     with TemporaryDirectory(dir=OUT) as root:
@@ -98,6 +98,9 @@ def build(name, target):
         extra = []
         if name == 'sw_decode_bench':
             extra = scalar(tmp)
+            if bench44:
+                from build_gates44 import rgb_reference
+                rgb_reference(tmp)
         elif name == 'gate0_probe':
             b = DEPS/'bearssl-0.6'
             extra = ['-I'+str(b/'inc'), '-I'+str(b/'src'), b/'src/hash/sha2small.c',
@@ -105,11 +108,12 @@ def build(name, target):
         else:
             from gate43_dsp import fixture
             fixture(tmp, vectors(tmp))
+        source = 'sw_decode_bench44' if bench44 else name
         cmd = [os.environ['GD13MY_HOME_CC'], '-mcpu=arm926ej-s','-marm','-mfloat-abi=soft',
                '-fshort-wchar','-fno-short-enums','-O3','-ffreestanding','-fno-strict-aliasing',
                '-ffunction-sections','-fdata-sections','-nostdlib','-static',
                '-I'+str(CE),'-I'+str(tmp),'-DTOOL="'+name+'"',
-               f'-Wl,--gc-sections,-T,{ld}',asm,CE/'gates/gate.c',CE/f'gates/{name}.c',
+               f'-Wl,--gc-sections,-T,{ld}',asm,CE/'gates/gate.c',CE/f'gates/{source}.c',
                *extra,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf]
         subprocess.run(cmd, cwd=tmp, check=True)
         raw = pe_image(*native_sections(elf), api=api)

@@ -1,0 +1,111 @@
+{
+  "log_sha256": "165e36016e64a01b68ebddad673cdcb6fc470cce06de4ffd576a246f87f08d93",
+  "header": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "hz": 32768,
+    "gops": 20,
+    "runs": 2,
+    "display": "not_opened"
+  },
+  "sessions": [
+    {
+      "codec": "H264BSD",
+      "summary": {
+        "run": 0,
+        "frames": 240,
+        "dec": 2336153,
+        "uyvy": 747445,
+        "rgb": 4135583,
+        "wall_ms": 339611,
+        "idle_ms": 0,
+        "thread_100ns": 3375250000,
+        "decode_mfps": 3366,
+        "uyvy_mfps": 2550,
+        "rgb_mfps": 1215,
+        "heap_peak_sample": 1486184,
+        "heap_before": 0,
+        "heap_after": 0,
+        "arena_peak": 1495040,
+        "free_min": 180383744,
+        "tick": 497695
+      },
+      "gop_heap_range": [
+        1486184,
+        1486184
+      ],
+      "gop_heap_delta": 0,
+      "ms_per_frame": {
+        "dec": 297.057,
+        "uyvy": 95.043,
+        "rgb": 525.867
+      }
+    },
+    {
+      "codec": "FFMPEG",
+      "summary": {
+        "run": 1,
+        "frames": 240,
+        "dec": 1220449,
+        "uyvy": 723674,
+        "rgb": 4136670,
+        "wall_ms": 305113,
+        "idle_ms": 0,
+        "thread_100ns": 3036550000,
+        "decode_mfps": 6443,
+        "uyvy_mfps": 4045,
+        "rgb_mfps": 1468,
+        "heap_peak_sample": 3208728,
+        "heap_before": 0,
+        "heap_after": 0,
+        "arena_peak": 3764224,
+        "free_min": 180301824,
+        "tick": 803099
+      },
+      "gop_heap_range": [
+        3207960,
+        3207960
+      ],
+      "gop_heap_delta": 0,
+      "ms_per_frame": {
+        "dec": 155.188,
+        "uyvy": 92.02,
+        "rgb": 526.005
+      }
+    }
+  ],
+  "pc_empty_app": {
+    "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "stop": "guest_stopped",
+    "error": null,
+    "fault": null,
+    "disk_write_errors": 0,
+    "first_backing_error": null,
+    "write_scope": "volatile",
+    "internal_partitions": [
+      {
+        "index": 0,
+        "lba": [
+          133118,
+          657405
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 1,
+        "lba": [
+          657406,
+          7997437
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 2,
+        "lba": [
+          7997438,
+          8128509
+        ],
+        "overlay_sectors": 4
+      }
+    ]
+  }
+}

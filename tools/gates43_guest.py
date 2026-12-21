@@ -89,13 +89,18 @@ class Scratch(ReadOnlyUsbStorage):
         super().write(endpoint,data)
 
 
-def main():
+def main(*, sw44=False):
     if not __debug__ or len(sys.argv)!=3 or not all(s.isalnum() for s in sys.argv[1:]):
         raise ValueError('bundle and fresh run ID')
-    root=WORK/'astra43'
+    root=WORK/('astra44' if sw44 else 'astra43')
     bundle,folder=[root/n for n in sys.argv[1:]]
     folder.mkdir()
-    assert file_hash(bundle/'manifest.json')==PIN
+    pin=PIN
+    if sw44:
+        from gates44_media import validate
+        validate(bundle/'USB','sw','mid')
+        pin=file_hash(bundle/'manifest.json')
+    assert file_hash(bundle/'manifest.json')==pin
     carrier=BUILD/'oem-full-execution/stock-usb.img'
     bare=WORK/'oasis29/bare29.img'
     bench.ROM_PATH=BUILD.parent/'firmware/extracted/GD13MY/BSP/0002dfc7_kernel'
@@ -119,6 +124,7 @@ def main():
              (4331443,410,71),(4378152,18,12),(4441773,35,34),
              (4628205,35,71),(4681223,18,12),(4737327,35,34),
              (5050061,187,71),(5100259,18,12),(5167410,35,34)]
+    if sw44:actions[-3]=(5050061,262,71)
     def navigate(run):
         if actions and run.clock_ticks()>=actions[0][0]:
             _,x,y=actions.pop(0)
@@ -132,7 +138,7 @@ def main():
          '--usb-disk',carrier,'--staged-usb',bundle,'--staged-usb-32k',
          '--boot-clock-mhz','32','--ui-control',panel,'--frame',folder/'oem.png',
          '--seconds','1800','--disk',bare,'--empty-app-diagnostic','--volatile-partition','2']
-    with read_share(MEDIA),bind(bundle,PIN) as check,read_share(bare):
+    with read_share(MEDIA),bind(bundle,pin) as check,read_share(bare):
         sys.argv[1:]=list(map(str,cmd))
         check()
         result=bench.main()
