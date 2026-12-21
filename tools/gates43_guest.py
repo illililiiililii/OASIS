@@ -89,13 +89,14 @@ class Scratch(ReadOnlyUsbStorage):
         super().write(endpoint,data)
 
 
-def main(*, sw44=False, ram44=False):
+def main(*, sw44=False, ram44=False, compare45=False):
     if not __debug__ or len(sys.argv)!=3 or not all(s.isalnum() for s in sys.argv[1:]):
         raise ValueError('bundle and fresh run ID')
-    root=WORK/('astra44' if sw44 or ram44 else 'astra43')
+    assert sum((sw44,ram44,compare45))<=1
+    root=WORK/('astra45' if compare45 else 'astra44' if sw44 or ram44 else 'astra43')
     bundle,folder=[root/n for n in sys.argv[1:]]
     folder.mkdir()
-    pin=PIN
+    pin='a9029adcc50958892cc32c4febb3999c0f45d894adccd75af26d345d6985fb24' if compare45 else PIN
     if ram44:
         assert not sw44
         pin='c22080bbb6b0cd89d20def4e9e6b6fa881bbf2799e88da39190fa3901000dab3'
@@ -128,7 +129,7 @@ def main(*, sw44=False, ram44=False):
              (4628205,35,71),(4681223,18,12),(4737327,35,34),
              (5050061,187,71),(5100259,18,12),(5167410,35,34)]
     if sw44:actions[-3]=(5050061,262,71)
-    if ram44:actions[-3]=(5050061,35,71)
+    if ram44 or compare45:actions[-3]=(5050061,35,71)
     def navigate(run):
         if actions and run.clock_ticks()>=actions[0][0]:
             _,x,y=actions.pop(0)

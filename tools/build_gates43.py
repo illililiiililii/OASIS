@@ -86,7 +86,7 @@ def scalar(tmp):
             FF/'libavcodec/aom_film_grain.c', *libs]
 
 
-def build(name, target, *, bench44=False):
+def build(name, target, *, bench44=False, compare45=False):
     if name=='ram44':
         api=BASE+'GlobalMemoryStatus GetStoreInformation GetSystemMemoryDivision GetFileAttributesW GetDiskFreeSpaceExW'.split()
     else:
@@ -112,6 +112,9 @@ def build(name, target, *, bench44=False):
             from gate43_dsp import fixture
             fixture(tmp, vectors(tmp))
         source = 'sw_decode_bench44' if bench44 else name
+        if compare45:
+            assert bench44 and name=='sw_decode_bench'
+            source='compare45'
         cmd = [os.environ['GD13MY_HOME_CC'], '-mcpu=arm926ej-s','-marm','-mfloat-abi=soft',
                '-fshort-wchar','-fno-short-enums','-O3','-ffreestanding','-fno-strict-aliasing',
                '-ffunction-sections','-fdata-sections','-nostdlib','-static',
@@ -119,6 +122,7 @@ def build(name, target, *, bench44=False):
                f'-Wl,--gc-sections,-T,{ld}',asm,CE/'gates/gate.c',CE/f'gates/{source}.c',
                *extra,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf]
         subprocess.run(cmd, cwd=tmp, check=True)
+        if compare45:shutil.copyfile(elf,target.parent.parent/"compare45.elf")
         raw = pe_image(*native_sections(elf), api=api)
         exe = target/(name+'.exe')
         exe.write_bytes(raw)
