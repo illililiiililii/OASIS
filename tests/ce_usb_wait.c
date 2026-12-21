@@ -45,9 +45,26 @@ static int verify(unsigned stage, int reading, unsigned first, int abort)
     elapsed = sleeps = checks = closes = polls = 0;
     cancel = abort;
     int got = finish(&link, (CE_HANDLE)1, 512, reading, reading ? USB_TRANSFER_BULK_IN : USB_TRANSFER_BULK_OUT);
+    unsigned second = 10;
+#ifdef OASIS_PACE51
+    if (stage == USB_STAGE_VIDEO) second = first = 1;
+#endif
     return got == (abort ? -1 : 512) && closes == 1 && sleeps == (abort ? 1 : 2) &&
-           polls == (reading ? sleeps : 0) && elapsed == first + (abort ? 0 : 10);
+           polls == (reading ? sleeps : 0) && elapsed == first + (abort ? 0 : second);
 }
+
+#ifdef OASIS_PACE51
+static int pending(CE_HANDLE h) { return ++checks == 6; }
+static int backoff(void)
+{
+    static const UsbFunctions api = {.complete=pending,.status=status,.close_transfer=close_transfer};
+    UsbLink link = {.api=&api,.stage=USB_STAGE_VIDEO,.timeout=100,.poll=poll_input};
+    elapsed=sleeps=checks=closes=polls=cancel=0;
+    received=512;
+    return finish(&link,(CE_HANDLE)1,512,1,USB_TRANSFER_BULK_IN)==512 &&
+           closes==1 && sleeps==5 && polls==5 && elapsed==1+1+3+10+10;
+}
+#endif
 
 static int cancel_completed_transfer(void)
 {
@@ -116,6 +133,9 @@ static int batch_case(unsigned stage, int available, unsigned capacity, unsigned
 
 int exercise(void)
 {
+#ifdef OASIS_PACE51
+    if (!backoff()) return 5;
+#endif
 #ifdef I30_VIDEO_FAST_POLL
     const unsigned first = 1;
 #else

@@ -125,7 +125,11 @@ def main(controls=None, *, audio50=None):
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     monitor = None
     if audio50:
-        monitor=experiment.AudioMonitor(binaries[driver])
+        observer=experiment.AudioMonitor
+        if audio50 in ('join','pace') and os.environ.get('OASIS_PROFILE51')=='1':
+            from oasis51_profile import Phases
+            observer=Phases
+        monitor=observer(binaries[driver])
     elif len(sys.argv)==3:
         import pefile
         from oasis49_observe import Monitor, CLOCK_LR, CLOCK, DISPATCH

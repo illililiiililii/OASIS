@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'pace':'08d3265b6cb9b7181bb09c610b36d5f73d70c5bd43dbe1650f9188999790dafc',
     'join':'04b256a821bf02f1e75c02dccb406a276405de2c8cfdf6a8f299bb269beec729',
     'lc':'03c729a508527867fbfd06b1e0e5a5196baa4e10ad236d3b8ad357733b69de1e',
     'raw':'c1045df376fae8b6c36d05eee92e518e80899d9dad921c47de052494ae3ad021',
@@ -19,7 +20,9 @@ PINS = {
 def selection(name, root, base):
     _, _, codec, pins = base
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
-    if name=='join':
+    if name=='pace':
+        driver=root.parent/'astra51'/driver.parent.name/driver.name
+    if name in ('join','pace'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
@@ -69,10 +72,16 @@ class AudioMonitor(Monitor):
         import pefile
         with pefile.PE(data=image,fast_load=True) as pe:
             mapped = pe.get_memory_mapped_image()
-        if mapped.count(MARK)!=1 or mapped.count(CLOCK)!=1:
+        # Synthetic peers enroll a fresh CA, changing the image digest.
+        # Live drivers are independently pinned in the launcher.
+        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8')) if x in mapped]
+        if len(clocks)!=1:
+            raise ValueError('unknown clock anchor')
+        self.clock_code=clocks[0]
+        if mapped.count(MARK)!=1 or mapped.count(self.clock_code)!=1:
             raise ValueError('unreviewed monitor anchors')
         self.marker = mapped.index(MARK)
-        self.lr = mapped.index(CLOCK)+8
+        self.lr = mapped.index(self.clock_code)+8
         self.wire = Wire()
         self.start = monotonic_ns()
         self.lines = deque(maxlen=4096)
@@ -94,7 +103,7 @@ class AudioMonitor(Monitor):
         if self.bound or base<0 or base & 4095:
             return
         pc=base+self.marker
-        if read(lr-8,len(CLOCK))!=CLOCK or read(pc,len(MARK))!=MARK:
+        if read(lr-8,len(self.clock_code))!=self.clock_code or read(pc,len(MARK))!=MARK:
             return
         cpu.hook_add(UC_HOOK_CODE,self.observe,begin=pc,end=pc)
         self.bound=True

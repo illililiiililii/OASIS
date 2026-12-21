@@ -192,6 +192,10 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_soak(self):
         self.run_arm('ce_oasis38_soak.c')
 
+    def test_pace51_short_polls_and_backoff(self):
+        self.run_arm('ce_usb_wait.c','-DOASIS_PCM_WINDOW','-DOASIS_PACE51')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_oasis38_rejoin(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')
 

@@ -266,7 +266,9 @@ static void aa_diag_number(const CE_WCHAR *label, uint32_t value)
 
 static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int reading, unsigned kind)
 {
-#ifdef I30_VIDEO_FAST_POLL
+#ifdef OASIS_PACE51
+    unsigned fast = link->stage == USB_STAGE_VIDEO ? 3 : 0;
+#elif defined(I30_VIDEO_FAST_POLL)
     unsigned pause_ms = reading && link->stage == USB_STAGE_VIDEO ? 1U : 10U;
 #endif
     uint32_t length = 0, error = 1;
@@ -328,7 +330,12 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         if (reading && link->stage == USB_STAGE_VIDEO && link->diag.file)
             ++link->diag.stages.rx_waits;
 #endif
-#ifdef I30_VIDEO_FAST_POLL
+#ifdef OASIS_PACE51
+        /* Short IN and ACK transfers share the same sequential session thread.
+         * Bound extra polls even if no data arrives. Keep the stop check. */
+        Sleep(fast > 1 ? 1 : fast ? 3 : 10);
+        if (fast) --fast;
+#elif defined(I30_VIDEO_FAST_POLL)
         Sleep(pause_ms);
         pause_ms = 10U;
 #else

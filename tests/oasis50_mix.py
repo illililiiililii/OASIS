@@ -14,8 +14,13 @@ class Dual:
     audio_loaded=False
 
     def mount_audio(self):
-        path=WORK/'astra50/i30lc50.dll'
-        assert sha256(path.read_bytes()).hexdigest()=='01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'
+        if getattr(self,'prepared',False):
+            path=WORK/'astra50/prepared/i30lc50.dll'
+            fingerprint='a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'
+        else:
+            path=WORK/'astra50/i30lc50.dll'
+            fingerprint='01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'
+        assert sha256(path.read_bytes()).hexdigest()==fingerprint
         self.lc=Library.__new__(Library)
         self.lc.bind(path,self.cpu)
         self.audio_entry=self.lc.sym['entry50']-self.base
@@ -82,7 +87,7 @@ class Peer(Dual,Current):
         return super().send_video(index)
 
 
-def exercise(dll,creds,ctx,frames):
+def exercise(dll,creds,ctx,frames,*,prepared=False):
     g=Peer(dll,creds,ctx,frames,False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.ack_ms=[]
@@ -100,6 +105,7 @@ def exercise(dll,creds,ctx,frames):
     g.music=wrap(au)
     g.guide=b'\x70\x17'*320
     g.mount()
+    g.prepared=prepared
     g.mount_audio()
     monitor=AudioMonitor(dll.read_bytes())
     monitor.clock=lambda:g.ms
@@ -125,5 +131,11 @@ def exercise(dll,creds,ctx,frames):
 
 
 if __name__=='__main__':
+    import argparse
+    from functools import partial
+    cli=argparse.ArgumentParser()
+    cli.add_argument('--pace',action='store_true')
+    pace=cli.parse_args().pace
     with TemporaryDirectory() as tmp:
-        run(Path(tmp),DEPS,True,candidate=exercise,dev49=True,audio50='lc')
+        run(Path(tmp),DEPS,True,candidate=partial(exercise,prepared=pace),
+            dev49=True,audio50='pace' if pace else 'lc')
