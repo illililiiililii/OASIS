@@ -27,6 +27,20 @@ class Trial(v.NativeMenuVideoRun):
     first = None
     check = 0
 
+    monitor = None
+
+    def observe(self, cpu, lr):
+        from gd13my_arm import translate
+        def read(address, length):
+            mapping = translate(cpu, address)
+            if mapping and mapping.physical and self.contains_ram(mapping.physical,length):
+                return bytes(cpu.mem_read(mapping.physical,length))
+        self.monitor.install(cpu, lr, read)
+
+    def report_media(self):
+        if self.monitor:
+            print("AAP counters",self.monitor.bound,dict(self.monitor.stats),flush=True)
+
     def flush_serial(self):
         self.uart.drain_diagnostics()
 
@@ -41,6 +55,7 @@ class Trial(v.NativeMenuVideoRun):
             self.first = now
         if now >= self.check:
             self.check = now+8
+            self.report_media()
             print(round(now-self.start_wall),self.clock_ticks(),self.projection_tap_sent,
                   dict(self.metrics.stats),[k for k,x in (
                       ('discovery',AUTH),('scalar',b'O47 scalar ready'),('bsd',b'O47 h264bsd'),
@@ -62,18 +77,33 @@ def selection(args):
             ROM:PINS[ROM], lab.CLOCK:PINS[lab.CLOCK],
             driver:'c32c959f57b904f4bb1b5b152ef08384c969d9eec03bf829a79e5355a65b5519',
             codec:'e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4'}
-    raise ValueError('choose --samsung or --samsung --dev48')
+    if args == ['--samsung','--dev49']:
+        root=lab.WORK/'astra49'
+        driver=root/'trial2-dev49-worker/i30usb.dll'
+        _,_,codec,old=selection(['--samsung','--dev48'])
+        return root,driver,codec,{
+            ROM:PINS[ROM], lab.CLOCK:PINS[lab.CLOCK], codec:old[codec],
+            driver:'f3b0f62ee817a0035e60acab022d0c94c52beddc7986c555f4dc387185a48990'}
+    raise ValueError('choose --samsung with optional --dev48 or --dev49')
 
 
 def main():
-    preflight=sys.argv[1:]==['--preflight','--dev48']
-    root,driver,codec,pins=selection(['--samsung','--dev48'] if preflight else sys.argv[1:])
+    preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
+    root,driver,codec,pins=selection(['--samsung',sys.argv[2]] if preflight else sys.argv[1:])
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10*1024**3:
         raise ValueError('explicit PC Samsung test only')
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
     binaries={p:p.read_bytes() for p in (driver,codec)}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
+    monitor = None
+    if len(sys.argv)==3:
+        import pefile
+        from oasis49_observe import Monitor, CLOCK_LR, CLOCK, DISPATCH
+        monitor=Monitor(sys.argv[2])
+        with pefile.PE(data=binaries[driver],fast_load=True) as pe:
+            assert pe.get_data(CLOCK_LR-8,len(CLOCK))==CLOCK
+            assert pe.get_data(monitor.sites[0]-16,len(DISPATCH))==DISPATCH
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     journals = installed(a009=True,service=True)
     assert all(lab.file_hash(path)==pin for path,pin in pins.items())
@@ -110,13 +140,16 @@ def main():
             machine.metrics = metrics
             machine.start_wall = monotonic()
             machine.capture_ddraw = False
-            install_test_filetime(machine, guest_hz=v.GUEST_TICKS_PER_SECOND)
+            machine.monitor = monitor
+            install_test_filetime(machine, guest_hz=v.GUEST_TICKS_PER_SECOND,
+                                  observer=machine.observe if monitor else None)
             machine.stock_renderer = v.GuestGL(machine,lab.NAV)
             try:
                 result = machine.run_window(540)
                 print(result['stop'])
             finally:
                 machine.stock_renderer.close()
+                machine.report_media()
                 u = machine.uart.output
                 print('final',AUTH in u,v.FIRST_FRAME in u,v.MANUAL_DESTROYED in u,v.LISTENER_STOPPED in u)
         finally:
