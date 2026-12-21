@@ -123,8 +123,20 @@ def data_access(cpu, pc, op):
                 address -= 4 * (count if before else count - 1)
             return tuple((address + i * 4) & 0xffffffff for i in range(count)), write
     extra = op & 0x0e0000f0
-    if extra == 0x000000b0 or (not write and extra in (0x000000d0, 0x000000f0)):
-        # LDRH/STRH and sign-extending loads. The doubleword stores are outside this path.
+    # A32 extra transfers with L=0 and S=1 encode LDRD/STRD. A
+    # demand fault may belong to either word. Only report addresses to
+    # the normal translation and abort path, never execute the store here.
+    pair = write and extra in (0xd0, 0xf0)
+    if pair:
+        rt = (op >> 12) & 15
+        immediate = bool(op & (1 << 22))
+        wb = bool(op & (1 << 21))
+        if (rt & 1 or rt >= 14 or (not before and wb) or
+                ((not before or wb) and rn in (rt, rt+1, 15)) or
+                (rn == 15 and (extra == 0xf0 or not immediate)) or
+                (not immediate and (op & 0xf00 or op & 15 == 15))):
+            return (), False
+    if extra == 0xb0 or extra in (0xd0, 0xf0):
         if before:
             rm = op & 15
             if op & (1 << 22):
@@ -132,6 +144,8 @@ def data_access(cpu, pc, op):
             else:
                 offset = pc + 8 if rm == 15 else cpu.reg_read(RM[rm])
             address += offset if ascending else -offset
+        if pair:
+            return (address & 0xffffffff, (address + 4) & 0xffffffff), extra == 0xf0
         return (address & 0xffffffff,), write
     return (), False
 
