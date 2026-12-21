@@ -1,0 +1,70 @@
+{
+  "dev48": [
+    {
+      "stall": true,
+      "music": 4,
+      "writes": 4,
+      "loss": 1,
+      "pings": [],
+      "credits": 2,
+      "video": 12,
+      "goodbye": true,
+      "live": 0
+    },
+    {
+      "stall": false,
+      "music": 405,
+      "writes": 864,
+      "loss": 0,
+      "pings": [
+        93,
+        189,
+        285,
+        381,
+        477,
+        573,
+        669,
+        765,
+        861
+      ],
+      "credits": 405,
+      "video": 12,
+      "goodbye": true,
+      "live": 0
+    }
+  ],
+  "dev49": [
+    {
+      "stall": true,
+      "music": 4,
+      "writes": 4,
+      "loss": 1,
+      "pings": [],
+      "credits": 2,
+      "video": 12,
+      "goodbye": true,
+      "live": 0
+    },
+    {
+      "stall": false,
+      "music": 405,
+      "writes": 864,
+      "loss": 0,
+      "pings": [
+        93,
+        189,
+        285,
+        381,
+        477,
+        573,
+        669,
+        765,
+        861
+      ],
+      "credits": 405,
+      "video": 12,
+      "goodbye": true,
+      "live": 0
+    }
+  ]
+}

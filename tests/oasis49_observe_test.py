@@ -2,7 +2,7 @@
 from hashlib import sha256
 import pefile
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_ARM
-from unicorn.arm_const import UC_ARM_REG_R6,UC_ARM_REG_SP
+from unicorn.arm_const import UC_ARM_REG_R0,UC_ARM_REG_R6,UC_ARM_REG_SP
 from oasis47_phone import selection
 from oasis49_observe import Monitor, CLOCK_LR
 from oasis42_metrics import pcm_run
@@ -53,6 +53,19 @@ def check(profile):
         assert mon.report()['pending']['end']=='open'
         mon.record(4,0x8001,6)
     assert len(mon.windows)==8 and all(row['end']=='restart' for row in mon.windows)
+    pcm,touch=(base+offset for offset in mon.sites[-2:])
+    # Check the pinned instructions as well as register interpretation.
+    assert cpu.mem_read(pcm,4)==bytes.fromhex('003050e2')
+    assert cpu.mem_read(touch,4)==bytes.fromhex('000050e3')
+    for result in (0,33,1):
+        cpu.reg_write(UC_ARM_REG_R0,result)
+        cpu.emu_start(pcm,pcm+4,count=1)
+    for action in (2,4,3,0):
+        cpu.reg_write(UC_ARM_REG_R0,int(bool(action)))
+        cpu.reg_write(UC_ARM_REG_R6,action)
+        cpu.emu_start(touch,touch+4,count=1)
+    for key in ('pcm_queued','pcm_busy','pcm_error','touch_down','touch_up','touch_move','touch_failed'):
+        assert mon.stats[key]==1
     print(profile,dict(mon.stats),pcm_run(lines))
 
 
