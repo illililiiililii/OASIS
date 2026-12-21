@@ -83,6 +83,12 @@ void i30_ce_entry(void){
     if(GetFileSize(output,&high)!=pos || high ||
        !ReadFile(output,check,pos,&got,0) || got!=pos || memcmp(ticket,check,pos)) stop(82);
     sync_log("BEGIN " TOOL);
+#ifdef GATE47
+    U attr=GetFileAttributesW(L"\\DiskA\\install.a");
+    if(attr!=~0U)fail("install.a_present");
+    if(GetLastError()!=2)fail("install.a_unknown");
+    sync_log("install.a_absent");
+#endif
     int code=inspect_gate();
     sync_log(code?"END PARTIAL":"END OK");
     stop(code);

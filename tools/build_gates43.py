@@ -86,11 +86,19 @@ def scalar(tmp):
             FF/'libavcodec/aom_film_grain.c', *libs]
 
 
-def build(name, target, *, bench44=False, compare45=False, bench46=False):
-    if name=='ram44':
+def build(name, target, *, bench44=False, compare45=False, bench46=False, gate47=False):
+    if gate47 and name in ('ddraw_caps','wave_caps'):
+        api = BASE + ['GetFileAttributesW','GetLastError']
+        api += (['LoadLibraryW','GetProcAddressW','FreeLibrary'] if name=='ddraw_caps' else
+                ['waveOutGetNumDevs','waveOutGetDevCaps'])
+    elif name=='ram44':
         api=BASE+'GlobalMemoryStatus GetStoreInformation GetSystemMemoryDivision GetFileAttributesW GetDiskFreeSpaceExW'.split()
     else:
         api=BASE+EXTRAS[name].split()
+        if gate47:
+            assert name=='gate0_probe'
+            api += ('GetStoreInformation GetSystemMemoryDivision CeGetThreadQuantum '
+                    'QueryPerformanceFrequency QueryPerformanceCounter').split()
     exports = rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
     with TemporaryDirectory(dir=OUT) as root:
         tmp = Path(root)
@@ -108,7 +116,7 @@ def build(name, target, *, bench44=False, compare45=False, bench46=False):
             b = DEPS/'bearssl-0.6'
             extra = ['-I'+str(b/'inc'), '-I'+str(b/'src'), b/'src/hash/sha2small.c',
                      b/'src/codec/enc32be.c', b/'src/codec/dec32be.c']
-        elif name!='ram44':
+        elif name!='ram44' and not gate47:
             from gate43_dsp import fixture
             fixture(tmp, vectors(tmp))
         source = 'sw_decode_bench44' if bench44 else name
@@ -116,6 +124,8 @@ def build(name, target, *, bench44=False, compare45=False, bench46=False):
             assert bench44 and name=='sw_decode_bench'
             source='compare45'
         abi=['-fshort-wchar','-fno-short-enums']
+        if gate47:
+            abi.append("-DGATE47")
         if bench46:
             assert bench44 and not compare45 and name=='sw_decode_bench'
             source='sw_decode_bench46'

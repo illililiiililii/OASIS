@@ -33,6 +33,56 @@ static void setting(const W *path,const W *const *names){
     end();
 }
 
+#ifdef GATE47
+extern int GetStoreInformation(U*);
+extern int GetSystemMemoryDivision(U*,U*,U*);
+extern U CeGetThreadQuantum(H);
+extern int QueryPerformanceFrequency(Q*);
+extern int QueryPerformanceCounter(Q*);
+
+static void environment47(void){
+    U store[2]={0},a=0,b=0,page=0;
+    if(GetStoreInformation(store)){
+        str("RAMFS");key("bytes",store[0]);key("free",store[1]);end();
+    }else str("RAMFS unknown\r\n");
+    if(GetSystemMemoryDivision(&a,&b,&page)){
+        str("DIV");key("store",a);key("ram",b);key("page",page);end();
+    }
+    static const W *const hive[]={L"SystemHive",L"ProfileDir",L"Flags",L"RegistryFlags",0};
+    static const W *const fat[]={L"DefaultFileSystem",L"Dll",L"Flags",L"FriendlyName",0};
+    setting(L"Init\\BootVars",hive);
+    setting(L"System\\StorageManager\\FATFS",fat);
+    setting(L"System\\StorageManager\\Profiles\\SDMemory",fat);
+    str("TIMER");
+    U quantum=CeGetThreadQuantum((H)65);
+    if(quantum!=~0U)key("probe_quantum_ms",quantum);
+    Q f=0,last=0,step=~(Q)0;
+    if(QueryPerformanceFrequency(&f) && f && QueryPerformanceCounter(&last)){
+        key("qpc_hz",f);
+        for(U i=0;i<128;i++){
+            Q t;
+            if(!QueryPerformanceCounter(&t)||t<last){str(" unstable");break;}
+            if(t>last && t-last<step)step=t-last;
+            last=t;
+        }
+        if(step!=~(Q)0)key("min_observed_ticks",step);
+    }
+    end();
+    str("LAYOUT fat_type=unknown cluster_bytes=unknown rb_extents=unknown\r\n");
+}
+
+static int credential47(const W *name,U n){
+    static const W *const suffix[]={L".pem",L".der",L".key",L".crt",L".cer",L".p12",L".pfx",
+        L".p7b",L".p8",L".jks",L".pkcs12",L"i30-aare-peer-sha256.txt",0};
+    for(U i=0;suffix[i];i++){
+        U k=0;
+        while(suffix[i][k])k++;
+        if(n>=k && eq(name+n-k,suffix[i],k+1))return 1;
+    }
+    return 0;
+}
+#endif
+
 static void times(void){
     Time utc={0},local={0};U zone[64]={0};
     U t=GetTickCount();
@@ -181,6 +231,11 @@ static void walk(U len,U depth){
             }else{
                 memcpy(path+len+1,name,(j+1)*2);
                 if(data.a[0]&16)walk(len+j+1,depth+1);
+#ifdef GATE47
+                else if(credential47(name,j)){
+                    str("CREDENTIAL_NAME ");wide(path,260);end();
+                }
+#endif
                 else if(data.a[7] || bytes+data.a[8]>(512ULL<<20) || !hash_file(data.a[8])){
                     str("UNREAD ");wide(path,260);end();incomplete=1;
                 }
@@ -196,6 +251,9 @@ static void walk(U len,U depth){
 
 int inspect_gate(void){
     began=GetTickCount();times();machine();
+#ifdef GATE47
+    environment47();
+#endif
     sync_log("BEFORE_PROCESS_SNAPSHOT");processes();
     drivers();storage();
     sync_log("BEFORE_APP_SCAN");
