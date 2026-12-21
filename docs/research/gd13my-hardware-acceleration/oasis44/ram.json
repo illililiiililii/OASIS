@@ -1,0 +1,63 @@
+{
+  "rom_sha256": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "stop": "guest_stopped",
+  "error": null,
+  "fault": null,
+  "disk_write_errors": 0,
+  "first_backing_error": null,
+  "write_scope": "volatile",
+  "internal_partitions": [
+    {
+      "index": 0,
+      "lba": [
+        133118,
+        657405
+      ],
+      "overlay_sectors": 0
+    },
+    {
+      "index": 1,
+      "lba": [
+        657406,
+        7997437
+      ],
+      "overlay_sectors": 0
+    },
+    {
+      "index": 2,
+      "lba": [
+        7997438,
+        8128509
+      ],
+      "overlay_sectors": 4
+    }
+  ],
+  "log_sha256": "3c65ac674e7ee493c1a94e8591d258e6d08b0e8493531a8ef836c4f9da81b06b",
+  "guest_log": [
+    "OASIS43 ram44 NEW",
+    "BEGIN ram44 tick=157982",
+    "MEM ram=207085568 free=189587456 free_va=1072889856",
+    "STORE bytes=1003520 free=946176",
+    "DIV store=256 ram=50558 page=4096",
+    "PATH \\ attr=16 store= part= flags=73 volume_attr=16 available=946176 total=1003520 free=946176",
+    "PATH \\Temp attr=16 store= part= flags=73 volume_attr=16 available=946176 total=1003520 free=946176",
+    "PATH \\Windows attr=16 store= part= flags=73 volume_attr=16 available=946176 total=1003520 free=946176",
+    "PATH \\Documents%0020and%0020Settings attr=16 store= part= flags=73 volume_attr=16 available=946176 total=1003520 free=946176",
+    "PATH \\DiskA3\\ attr=272 store=DSK1: part=DiskA3 flags=44 volume_attr=0 available=66049024 total=66051072 free=66049024",
+    "END OK tick=157994"
+  ],
+  "A009": {
+    "i30aa.exe": {
+      "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c",
+      "size": 15872
+    },
+    "i30nav.dll": {
+      "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216",
+      "size": 31232
+    },
+    "i30usb.dll": {
+      "sha256": "b86f2fb6192cd0a665a10045db74da08578f56d9dd04113292add94f8b82717c",
+      "size": 240128
+    }
+  }
+}

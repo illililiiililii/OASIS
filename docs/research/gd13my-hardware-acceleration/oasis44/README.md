@@ -2,6 +2,10 @@
 
 2026-12-21 · 기준 3ca5ccf. Gate 0 PC 준비 완료. 물리 매체 작성·삽입·실기 실행·설치 HOLD. A009 보존, A010 동결. [현장 순서](../oasis40/FIELD.md) · [실행 파일 및 ZIP 해시](media.json) · [480장 결과](bench.json)
 
+[설치기, APP 복원과 비상 모드](RECOVERY.md) · [RAM 실행, 제어 지연과 DSP 소유권](OWNERSHIP.md)
+
+Gate 0는 순정 조사만 준비됐다. 승인된 독립 Explorer 진입·복귀와 매체 분리가 선행 조건이다. Gate 1A SW는 독립적으로 진행할 수 있다. DSP는 dry-run만 준비됐다. 1B 설치, 2 DSP 통합, 3 정식 사용은 미승인이다. 기존 [43의 PCM과 PHONE 분석](../oasis43/README.md)은 유지한다.
+
 ## 진단 매체
 
 PC 보관 위치 `..\Workspace\astra44\OASIS44-{gate0,sw,dry}-HOLD.zip`. 한 단계만 선택한다. all은 PC 대조용이다. 기존 프로그램의 경로 검사를 유지하기 위해 폴더는 `\DiskB\OASIS43`이다. Gate 0와 DSP는 [43에서 검증한 동일 바이너리](../oasis43/README.md)다. DSP는 일반 RAM 배치와 카나리만 검사하고 실제 드라이버를 열지 않는다.

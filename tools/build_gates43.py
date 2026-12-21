@@ -87,7 +87,10 @@ def scalar(tmp):
 
 
 def build(name, target, *, bench44=False):
-    api = BASE + EXTRAS[name].split()
+    if name=='ram44':
+        api=BASE+'GlobalMemoryStatus GetStoreInformation GetSystemMemoryDivision GetFileAttributesW GetDiskFreeSpaceExW'.split()
+    else:
+        api=BASE+EXTRAS[name].split()
     exports = rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
     with TemporaryDirectory(dir=OUT) as root:
         tmp = Path(root)
@@ -105,7 +108,7 @@ def build(name, target, *, bench44=False):
             b = DEPS/'bearssl-0.6'
             extra = ['-I'+str(b/'inc'), '-I'+str(b/'src'), b/'src/hash/sha2small.c',
                      b/'src/codec/enc32be.c', b/'src/codec/dec32be.c']
-        else:
+        elif name!='ram44':
             from gate43_dsp import fixture
             fixture(tmp, vectors(tmp))
         source = 'sw_decode_bench44' if bench44 else name
