@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'join':'04b256a821bf02f1e75c02dccb406a276405de2c8cfdf6a8f299bb269beec729',
     'lc':'03c729a508527867fbfd06b1e0e5a5196baa4e10ad236d3b8ad357733b69de1e',
     'raw':'c1045df376fae8b6c36d05eee92e518e80899d9dad921c47de052494ae3ad021',
     'adts':'3618fd3ec45ae3ec4169f2710b31954fd6ab8643f202688cc1c3aaaa2f13c4da',
@@ -18,6 +19,8 @@ PINS = {
 def selection(name, root, base):
     _, _, codec, pins = base
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
+    if name=='join':
+        pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
     return root, driver, codec, {**{p:v for p,v in pins.items() if p.name!='i30usb.dll'},driver:PINS[name]}
@@ -138,6 +141,8 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==13:
+            stats['lc_rejoin']+=1
         elif kind==7:
             stats[{2:'touch_down',3:'touch_up',4:'touch_move'}.get(code,'other_touch')]+=1
         if kind==1 and code==0 and ch==4 and stats['music_data']%32 not in (0,1):

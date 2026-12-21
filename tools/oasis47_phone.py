@@ -30,6 +30,17 @@ class Trial(v.NativeMenuVideoRun):
     monitor = None
     trial_operator = None
 
+    def service_idle_touch(self,timeout):
+        # The frame publisher stops during CE idle. Accept a PC operator
+        # request here too, without advancing the guest clock or faking input.
+        if self.trial_operator:
+            cmd=self.trial_operator.path/'input'
+            if cmd.exists() and cmd.read_bytes().strip()==b'end':
+                cmd.unlink()
+                self.closing.set()
+                print('operator end during idle',self.clock_ticks(),flush=True)
+        return super().service_idle_touch(timeout)
+
     def observe(self, cpu, lr):
         from gd13my_arm import translate
         def read(address, length):
@@ -109,7 +120,7 @@ def main(controls=None, *, audio50=None):
         raise ValueError('explicit PC Samsung test only')
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
-    emitted=(driver,codec,root/'i30lc50.dll') if audio50=='lc' else (driver,codec)
+    emitted=(driver,codec)+tuple(p for p in pins if p.name=='i30lc50.dll')
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     monitor = None

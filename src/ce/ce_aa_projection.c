@@ -1927,6 +1927,27 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
 #ifdef OASIS_LC50
     if (code == CODEC || code == DATA) {
         if (!yield_preempted_audio(video)) return 0;
+#ifdef OASIS_LC_REJOIN50
+        /* Same live START, fresh focus and picture, matching bounded echo.
+         * Never resume using retained PCM or transform history. Only LC
+         * 48 kHz stereo is admitted, including in the reconnecting ADTS. */
+        if (code == DATA && video->resume_phase == RESUME_READY &&
+            GetTickCount() - video->resume_tick <= 3000U && resume_owner(video) &&
+            video->lc.lib && length > 10 && length <= I30_TRIAL_PACKET_MAX &&
+            o50_adts(message+10,length-10) == 1) {
+            static const uint8_t asc[] = {0x11,0x90};
+            video->resume_phase = RESUME_OFF;
+            if (!lc50_start(&video->lc,asc)) return 0;
+            if (!resume_owner(video) || GetTickCount() - video->resume_tick > 3000U) {
+                lc50_stop(&video->lc);
+                return yield_preempted_audio(video);
+            }
+            if (!start_shared_audio(video,I30_MIX_MEDIA,video->audio_session))
+                return lose_audio_focus(video);
+            video->audio_state = STREAMING;
+            o50(13,4,1,0);
+        }
+#endif
         if (video->revoked_inflight & 1u) return 1;
         if (video->audio_state != STREAMING || !video->audio_focused ||
             i30_projection_surface() != video->window) return 0;

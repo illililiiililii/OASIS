@@ -11,7 +11,41 @@ aacps_common aacps_fixed kbdwin sbrdsp_fixed aacpsdsp_fixed cbrt_data_fixed
 adts_header mpeg4audio mpeg4audio_sample_rates""".split()
 
 
-def build(ff, dest):
+def tables(ff,work,seed):
+    """Freeze only AAC LC constants computed by the pinned scalar ARM build."""
+    import struct
+    from hashlib import sha256
+    from oasis50_fixed import Fixed
+    if sha256(seed.read_bytes()).hexdigest()!='6626762dac19495cb9bdba94247ad0e4bc51b92ae3e736a03756651d63df9110':
+        raise ValueError('unreviewed scalar table source')
+    f=Fixed(seed)
+    assert f.start(b'\x11\x90')==0
+
+    def values(name,count):
+        raw=f.cpu.mem_read(f.sym[name],count*4)
+        return '{'+','.join(map(str,struct.unpack('<%di'%count,raw)))+'}'
+
+    gen=Path(work)/'pre.c'
+    src=(ff/'libavcodec/aac/aacdec_fixed.c').read_text()
+    windows='\n'.join('DECLARE_ALIGNED(32, static int, %s)[%d] = %s;'%(key,n,values(key,n))
+                      for n in (96,120,128,480,512,768,960,1024)
+                      for key in ['sine_%d_fixed'%n])
+    src=src.replace('#include "libavcodec/sinewin_fixed_tablegen.h"',windows)
+    src=src.replace('    init_sine_windows_fixed();','')
+    for n in (1024,128,960,120):
+        key='aac_kbd_%s_%d_fixed'%('long' if n>128 else 'short',n)
+        decl=key+')['+str(n)+']'
+        assert src.count(decl+';')==1
+        src=src.replace(decl+';',decl+' = '+values(key,n)+';')
+    src='\n'.join(line for line in src.splitlines() if 'ff_kbd_window_init_fixed(' not in line)
+    src=src.replace('    ff_cbrt_tableinit_fixed();','')
+    src+='\nuint32_t ff_cbrt_tab_fixed[8192] = '+values('ff_cbrt_tab_fixed',8192)+';\n'
+    assert f.stop()==0
+    gen.write_text(src)
+    return gen
+
+
+def build(ff, dest, seed=None):
     ff = ff.resolve()
     dest = dest.resolve()
     if dest.exists() or (ff/'RELEASE').read_text().strip() != '7.1.1':
@@ -59,7 +93,11 @@ def build(ff, dest):
         (Path(work)/'tx_template.c').write_text(chr(10).join(template)+chr(10))
         (Path(work)/'tx_int32.c').write_bytes((util/'tx_int32.c').read_bytes())
         args += ['-iquote',str(util),'tx.c','tx_int32.c',str(SRC/'tests/oasis50_fixed.c')]
-        args += [str(ff/'libavcodec'/(unit+'.c')) for unit in UNITS]
+        units=UNITS
+        if seed:
+            units=[unit for unit in units if unit not in ('aac/aacdec_fixed','cbrt_data_fixed')]
+            args += [str(tables(ff,Path(work),seed)),'-iquote',str(ff/'libavcodec/aac')]
+        args += [str(ff/'libavcodec'/(unit+'.c')) for unit in units]
         pe = dest.name=='i30lc50.dll'
         target = Path(work)/'lc.elf' if pe else dest
         if pe:

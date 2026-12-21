@@ -327,7 +327,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
-    if audio50 and (not dev49 or audio50 not in ('null','bt','adts','raw','lc') or
+    if audio50=='join' and not media_rejoin:
+        raise ValueError('audio50 join requires media rejoin')
+    if audio50 and (not dev49 or audio50 not in ('null','bt','adts','raw','lc','join') or
                     not profile or not profile.startswith('#define OASIS_CARSERVICE ') or bt_screen_only):
         raise ValueError('audio50 requires the strict dev49 PC overlay')
     if dev49:
@@ -530,9 +532,11 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if dev49:
                     units.append('-DOASIS_DEV49')
                     if audio50:
-                        units.append('-DOASIS_AUDIO50=' + str(dict(bt=0,null=1,raw=2,adts=4,lc=4)[audio50]))
-                        if audio50=='lc':
+                        units.append('-DOASIS_AUDIO50=' + str(dict(bt=0,null=1,raw=2,adts=4,lc=4,join=4)[audio50]))
+                        if audio50 in ('lc','join'):
                             units.append('-DOASIS_LC50')
+                        if audio50=='join':
+                            units.append('-DOASIS_LC_REJOIN50')
             if bt_screen_only:
                 units.append('-DI30_BT_SCREEN_ONLY')
             if worker_exchange:
@@ -914,7 +918,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pcm-span-trial', action='store_true', help='PC only, group 15 full PCM packets')
     parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
-    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc'), help='PC-only dev49 audio experiment')
+    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc','join'), help='PC-only dev49 audio experiment')
     parser.add_argument('--dev49', action='store_true', help='Separate PC candidate with stock audio handoff')
     parser.add_argument('--dev48', action='store_true', help='Separate scalar and PCM PC candidate')
     parser.add_argument('--dev47', action='store_true', help='Separate scalar PC experiment only')
