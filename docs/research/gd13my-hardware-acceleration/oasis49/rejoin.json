@@ -1,0 +1,220 @@
+{
+  "dev48": [
+    {
+      "point": "between",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4
+      ],
+      "resumed": 1,
+      "goodbye": true,
+      "events": [
+        "OASIS38 media focus echo.",
+        "OASIS38 resumed open media stream."
+      ]
+    },
+    {
+      "point": "write_shared_audio",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4,
+        6
+      ],
+      "resumed": 0,
+      "goodbye": true,
+      "events": []
+    }
+  ],
+  "dev49": [
+    {
+      "point": "between",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4
+      ],
+      "resumed": 1,
+      "goodbye": true,
+      "events": [
+        "OASIS38 media focus echo.",
+        "OASIS38 resumed open media stream."
+      ]
+    },
+    {
+      "point": "write_shared_audio",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4,
+        6,
+        4
+      ],
+      "resumed": 1,
+      "goodbye": true,
+      "events": [
+        "OASIS38 media focus echo.",
+        "OASIS38 resumed open media stream."
+      ]
+    },
+    {
+      "point": "receive_shared_audio",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4
+      ],
+      "resumed": 1,
+      "goodbye": true,
+      "events": [
+        "OASIS38 media focus echo.",
+        "OASIS38 resumed open media stream."
+      ]
+    },
+    {
+      "point": "send_shared_audio_credit",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4
+      ],
+      "resumed": 1,
+      "goodbye": true,
+      "events": [
+        "OASIS38 media focus echo.",
+        "OASIS38 resumed open media stream."
+      ]
+    },
+    {
+      "point": "wave_error",
+      "counts": {
+        "driver_error": 1,
+        "closed": 1,
+        "loss": 1
+      },
+      "focus": [],
+      "video": 12,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4,
+        6
+      ],
+      "resumed": 0,
+      "goodbye": true,
+      "events": []
+    },
+    {
+      "point": "stale_echo",
+      "counts": {
+        "rear": 1,
+        "closed": 2,
+        "loss": 1,
+        "gain": 1,
+        "barrier": 1
+      },
+      "focus": [
+        2,
+        1
+      ],
+      "video": 11,
+      "ack": 12,
+      "hidden": 0,
+      "credits": [
+        4,
+        6,
+        4,
+        6
+      ],
+      "resumed": 0,
+      "goodbye": true,
+      "events": []
+    }
+  ]
+}

@@ -155,6 +155,9 @@ typedef struct Projection {
     enum { RESUME_OFF, RESUME_PAUSED, RESUME_GRANTED, RESUME_WAIT, RESUME_READY } resume_phase;
     uint32_t paused_session, resume_seq, resume_tick;
     int resume_picture, close_pending;
+#ifdef OASIS_DEV49
+    int output_preempted;
+#endif
 #endif
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
@@ -1620,8 +1623,13 @@ static int send_shared_audio_credit(void *context, unsigned stream, uint32_t ses
 static unsigned write_shared_audio(void *context, const uint8_t *pcm, size_t bytes)
 {
     Projection *video = context;
-    if (i30_projection_surface() != video->window)
+    if (i30_projection_surface() != video->window) {
+#ifdef OASIS_DEV49
+        /* Let the mixer unwind its active ticket before revoking output. */
+        video->output_preempted = 1;
+#endif
         return 2;
+    }
     MMRESULT result = submit_pcm(video, pcm, (DWORD)bytes);
     I30_FIELD_COUNT(video->diag, pcm_queued, result == MMSYSERR_NOERROR ? bytes : 0U);
     I30_FIELD_COUNT(video->diag, pcm_busy, result == WAVERR_STILLPLAYING);
@@ -1784,6 +1792,9 @@ next_block:
     if (!full && !tail)
         return 1;
     int rendered;
+#ifdef OASIS_DEV49
+    video->output_preempted = 0;
+#endif
 #ifdef OASIS_MUSIC_HEAD
     if (first_pair && channels->pending[0] && channels->pending[1] &&
         channels->length[0] - channels->offset[0] >= I30_MIX_BLOCK_BYTES &&
@@ -1793,6 +1804,9 @@ next_block:
 #endif
         rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :
                           i30_trial_channels_render(channels, write_shared_audio, video);
+#ifdef OASIS_DEV49
+    if (video->output_preempted) return retire_preempted_audio(video);
+#endif
     if (rendered < 0)
         return lose_audio_focus(video);
 #ifdef OASIS_PROMPT_GAP
