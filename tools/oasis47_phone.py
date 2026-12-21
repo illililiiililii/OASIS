@@ -43,7 +43,7 @@ class Trial(v.NativeMenuVideoRun):
             print(round(now-self.start_wall),self.clock_ticks(),self.projection_tap_sent,
                   dict(self.metrics.stats),[k for k,x in (
                       ('discovery',AUTH),('scalar',b'O47 scalar ready'),('bsd',b'O47 h264bsd'),
-                      ('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
+                      ('memory_fallback',b'O48 scalar memory fallback'),('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
                       ('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
                   'idr',u.count(b'O47 waiting IDR'),u.count(b'O47 IDR restored'),flush=True)
         if now-self.start_wall > 520 or (self.first and now-self.first > 150):
@@ -55,12 +55,12 @@ def selection(args):
         return ROOT,DRIVER,CODEC,PINS
     if args == ['--samsung','--dev48']:
         root=lab.WORK/'astra48'
-        driver=root/'pc2-dev48-worker/i30usb.dll'
-        codec=root/'i30sf48.dll'
+        driver=root/'pc3-dev48-worker/i30usb.dll'
+        codec=root/'pressure/i30sf48.dll'
         return root,driver,codec,{
             ROM:PINS[ROM], lab.CLOCK:PINS[lab.CLOCK],
-            driver:'f73b5dab95d4b76fa9ccb296742b234b08933d842f39124e1cf54b4056b8a02f',
-            codec:'8c724a535a1e9dafbd7b0fa54e0c760cc85bc85b4b405a38212b2e54a9a90e1b'}
+            driver:'afb398e5d59e92f39d2314084e9d1354989189077e72eb1ea60c1fc9ea9021dc',
+            codec:'e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4'}
     raise ValueError('choose --samsung or --samsung --dev48')
 
 

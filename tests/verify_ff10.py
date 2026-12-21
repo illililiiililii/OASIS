@@ -81,8 +81,8 @@ class Native(Trial):
     def mount(self, codec=DEC):
         scalar(self.cpu)
         if codec!=DEC:
-            assert codec==WORK/'astra48/i30sf48.dll'
-            assert sha256(codec.read_bytes()).hexdigest()=='8c724a535a1e9dafbd7b0fa54e0c760cc85bc85b4b405a38212b2e54a9a90e1b'
+            assert codec==WORK/'astra48/pressure/i30sf48.dll'
+            assert sha256(codec.read_bytes()).hexdigest()=='e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4'
         else:
             assert sha256(DEC.read_bytes()).hexdigest()=='7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0'
         pe=pefile.PE(data=codec.read_bytes())

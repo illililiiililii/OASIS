@@ -3,7 +3,13 @@
 extern void *VirtualAlloc(void *,unsigned,unsigned,unsigned);
 extern int VirtualFree(void *,unsigned,unsigned);
 static unsigned char *arena;
-static unsigned used, committed;
+static unsigned used, committed, denied;
+
+static void *refused48(void)
+{
+    denied=1;
+    return (void *)-1;
+}
 enum { LIMIT=4*1024*1024, CHUNK=65536, RESERVE=0x2000, COMMIT=0x1000, RELEASE=0x8000 };
 
 int i30_ce_entry(void *module,unsigned reason,void *reserved)
@@ -20,16 +26,16 @@ int i30_ce_entry(void *module,unsigned reason,void *reserved)
 
 void *_sbrk(ptrdiff_t delta)
 {
-    if(delta>(ptrdiff_t)(LIMIT-used) || delta<-(ptrdiff_t)used)return (void *)-1;
+    if(delta>(ptrdiff_t)(LIMIT-used) || delta<-(ptrdiff_t)used)return refused48();
     if(!arena){
         arena=VirtualAlloc(0,LIMIT,RESERVE,4);
-        if(!arena)return (void *)-1;
+        if(!arena)return refused48();
     }
     unsigned next=used+delta;
     if(next>committed){
         unsigned high=(next+CHUNK-1)&~(CHUNK-1);
         unsigned char *start=arena+committed;
-        if(VirtualAlloc(start,high-committed,COMMIT,4)!=start)return (void *)-1;
+        if(VirtualAlloc(start,high-committed,COMMIT,4)!=start)return refused48();
         committed=high;
     }
     unsigned char *prev=arena+used;

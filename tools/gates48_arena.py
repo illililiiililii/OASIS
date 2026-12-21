@@ -25,8 +25,8 @@ if __name__=='__main__':
     if not __debug__ or len(sys.argv)!=3 or not all(n.isalnum() for n in sys.argv[1:]):
         raise ValueError('fresh bundle and run IDs')
     root=WORK/'astra48'
-    codec=root/'i30sf48.dll'
-    pin='8c724a535a1e9dafbd7b0fa54e0c760cc85bc85b4b405a38212b2e54a9a90e1b'
+    codec=root/'pressure/i30sf48.dll'
+    pin='e864de269f7b881f045a3889091dcbe7d534ed09309957566d6559363db472f4'
     assert file_hash(codec)==pin
     bundle=root/sys.argv[1]
     folder=bundle/'USB/OASIS43'

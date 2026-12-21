@@ -20,6 +20,9 @@ typedef struct {
     uint8_t *packed;
 #endif
     unsigned capacity, config, wait_idr, skipped, errors, using_bsd;
+#ifdef OASIS_DEV48
+    unsigned need_sync;
+#endif
     uint8_t params[PARAM47];
 } Scalar47;
 

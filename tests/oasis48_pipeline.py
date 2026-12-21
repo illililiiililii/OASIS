@@ -16,7 +16,7 @@ class Arena:
     committed=high=reserved=peak_total=0
 
     def mount(self):
-        return super().mount(WORK/'astra48/i30sf48.dll')
+        return super().mount(WORK/'astra48/pressure/i30sf48.dll')
 
     def LoadLibraryW(self,ptr,*_):
         assert self.text(ptr)==r'\DiskA\Application\NAVI\i30sf48.dll'
@@ -161,6 +161,19 @@ def trial(dll,creds,ctx,frames):
         assert g.projected==g.video_acks==12 and g.replied and g.retired
         assert any('O47 h264bsd fallback' in s for s in g.debug)
         print(mode,'fallback',g.projected,g.peak_total,flush=True)
+    # After one invalid NAL, AUD-only traffic must not hold the last map indefinitely.
+    packets=frames[:2]+[b'\x00\x00\x01\xe5\x10']+[b'\x00\x00\x01\x09\xf0']*92
+    g=Current(dll,creds,ctx,packets,False,False)
+    g.mode,g.user_exit,g.slot_count='headers',True,4
+    g.checks,g.ack_ms=[],[]
+    g.music,g.guide=b'\x20\x4e\xe0\xb1'*960,b'\x70\x17'*320
+    g.mount()
+    g.attach()
+    assert g.run(g.entry,(BASE,0,0))==1
+    print('headers',g.projected,g.video_acks,len(g.allocations),g.debug[-5:],flush=True)
+    assert g.projected==2 and g.video_acks==92
+    assert not g.loaded and not g.reserved and not g.allocations and not g.wave_opened
+    assert not g.touch_armed and not g.wave_slots
 
 
 if __name__=='__main__':

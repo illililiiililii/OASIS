@@ -68,7 +68,18 @@ def scalar(root,compiler,rom,ff,out,*,paged=False):
     patch(src,[('!(av_get_cpu_flags() & AV_CPU_FLAG_NEON)',
                 'av_get_cpu_flags() & (AV_CPU_FLAG_NEON | AV_CPU_FLAG_VFP | AV_CPU_FLAG_VFPV3)')])
     if paged:
-        patch(src,[('ce_ffmpeg_heap.h','ce_ffmpeg_heap48.h')])
+        patch(src,[('ce_ffmpeg_heap.h','ce_ffmpeg_heap48.h'),
+                   ('int decoder_step(', 'static int step_internal(')])
+        # FFmpeg may translate a failed allocation into invalid-data. Preserve
+        # the distinction without retrying a failed inter picture.
+        with src.open('a') as f:
+            f.write('''
+int decoder_step(uint8_t *input, int size, uint32_t *planes) {
+    denied=0;
+    int rc=step_internal(input,size,planes);
+    return rc && denied ? -12 : rc;
+}
+''')
     imp.write_text(import_assembly(exports,api))
     ld.write_text((ROOT/'src/ce/ce_minimal.ld').read_text().replace('*(.data .data.*)','*(.data .data.*) *(.bss .bss.* COMMON)'))
     subprocess.run([compiler,'-mcpu=arm926ej-s','-marm','-mword-relocations','-mfloat-abi=soft',

@@ -53,6 +53,10 @@ static int decode47(I30Video *v,const I30VideoTarget *target,uint8_t *p,unsigned
     unsigned flags=units47(p,n);
     if(!flags)return lost47(s);
     if(!(flags&(IDR47|PRED47))){
+#ifdef OASIS_DEV48
+        /* Parameter-only traffic cannot keep a damaged stream alive forever. */
+        if(s->wait_idr && ++s->errors>90)return -1;
+#endif
         if(flags&(SPS47|PPS47)){
             if(flags&SPS47)s->config=0;
             if(n>PARAM47-s->config)return lost47(s);
@@ -83,16 +87,48 @@ static int decode47(I30Video *v,const I30VideoTarget *target,uint8_t *p,unsigned
     }
     s->config=0;
     __builtin_memset(p+size,0,PAD47);
+    unsigned planes[8]={0};
+#ifdef OASIS_DEV48
+    int scalar=open47(s);
+    int step=scalar?s->step(p,size,planes):0;
+    /* The codec preserves AVERROR(ENOMEM) on a failed step that saw an
+     * allocation refusal. The encoded packet still belongs to the worker. */
+    if(step==-12){
+        s->frame=(Frame47){0};
+        unload47(s);
+        scalar=0;
+        s->need_sync=1;
+        OutputDebugStringW(L"O48 scalar memory fallback\r\n");
+    }
+    if(!scalar){
+#else
     if(!open47(s)){
+#endif
         if(!s->using_bsd)OutputDebugStringW(L"O47 h264bsd fallback\r\n");
         s->using_bsd=1;
+#ifdef OASIS_DEV48
+        if(s->need_sync){
+            /* The standby decoder has no references. Require an independent
+             * picture with parameter sets, including separately sent ones. */
+            const unsigned sync=SPS47|PPS47|IDR47;
+            if((units47(p,size)&sync)!=sync)return lost47(s);
+        }
+        unsigned before=v->picture;
+#endif
         int rc=decode_software(v,target,p,size,0);
         if(rc<0)return lost47(s);
+#ifdef OASIS_DEV48
+        if(s->wait_idr && v->picture==before)return lost47(s);
+        if(s->wait_idr)OutputDebugStringW(L"O47 IDR restored\r\n");
+        s->need_sync=0;
+#endif
         s->wait_idr=0;s->errors=0;
         return rc;
     }
-    unsigned planes[8]={0};
-    if(s->step(p,size,planes) || !planes47(&s->frame,planes))return lost47(s);
+#ifndef OASIS_DEV48
+    int step=s->step(p,size,planes);
+#endif
+    if(step || !planes47(&s->frame,planes))return lost47(s);
     if(s->wait_idr)OutputDebugStringW(L"O47 IDR restored\r\n");
     s->wait_idr=0;s->errors=0;
     v->picture++;
