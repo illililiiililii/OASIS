@@ -23,6 +23,9 @@ static inline unsigned pixel45(const Tables45 *t,int y,int r,int g,int b){
     return t->r[(c+r)>>8] | t->g[(c+g)>>8] | t->b[(c+b)>>8];
 }
 
+#ifdef OASIS_RGB47_FLAT
+__attribute__((noinline, optimize("O2")))
+#endif
 static void rgb45(unsigned width,unsigned height,const uint8_t *y,const uint8_t *u,
                   const uint8_t *v,unsigned sy,unsigned su,unsigned sv,
                   uint32_t *out,const Tables45 *t){
@@ -31,6 +34,17 @@ static void rgb45(unsigned width,unsigned height,const uint8_t *y,const uint8_t 
         for(unsigned i=0;i<width;i+=2){
             int d=u[i/2]-128,e=v[i/2]-128;
             int r=bias+409*e,g=bias-100*d-208*e,b=bias+516*d;
+#ifdef OASIS_RGB47_FLAT
+            /* Both rows use one chroma sample. Four equal lumas are
+             * exactly one colour, including at the clipping boundaries. */
+            if(y[i]==y[i+1] && y[i]==y[sy+i] && y[i]==y[sy+i+1]){
+                uint32_t pixel=pixel45(t,y[i],r,g,b);
+                uint32_t pair=pixel | (pixel<<16);
+                out[i/2]=pair;
+                out[(width+i)/2]=pair;
+                continue;
+            }
+#endif
             out[i/2]=pixel45(t,y[i],r,g,b) | pixel45(t,y[i+1],r,g,b)<<16;
             out[(width+i)/2]=pixel45(t,y[sy+i],r,g,b) | pixel45(t,y[sy+i+1],r,g,b)<<16;
         }

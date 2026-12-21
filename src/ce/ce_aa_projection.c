@@ -536,10 +536,23 @@ static void worker_end(void *context, CE_HANDLE dc)
     end_paint(job->window, dc);
 }
 
+#ifdef OASIS_DEV47
+static int valid47(void *context)
+{
+    VideoWorker *job = context;
+    return WaitForSingleObject(job->revoked, 0) == 258U &&
+           i30_projection_surface() == job->window;
+}
+#endif
+
 static uint32_t video_worker(void *context)
 {
     VideoWorker *job = context;
-    const I30VideoTarget target = { .context = job, .begin = worker_begin, .end = worker_end };
+    const I30VideoTarget target = { .context = job, .begin = worker_begin, .end = worker_end,
+#ifdef OASIS_DEV47
+        .valid = valid47,
+#endif
+    };
     for (;;) {
         uint32_t status = WaitForSingleObject(job->ready, 250);
         if (WaitForSingleObject(job->stop, 0) != 258U)
@@ -552,6 +565,8 @@ static uint32_t video_worker(void *context)
         uint8_t *payload = job->data;
         payload += job->payload_offset;
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, payload, job->size);
+#elif defined(OASIS_DEV47)
+        job->rendered = i30_video_owned47(job->decoder, job->can_paint ? &target : 0, job->data, job->size);
 #else
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, job->data, job->size);
 #endif
@@ -623,7 +638,11 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
         if (job->data)
             LocalFree(job->data);
         job->capacity = (size + 65535U) & ~65535U;
+#ifdef OASIS_DEV47
+        job->data = LocalAlloc(0, job->capacity + 64U);
+#else
         job->data = LocalAlloc(0, job->capacity);
+#endif
         if (!job->data)
             return 0;
     }
@@ -1053,6 +1072,10 @@ static int poll_touch(void *opaque)
         video->touch_timeouts = 0;
         if (sample == I30_TOUCH_EMPTY)
             break;
+#ifdef OASIS_DEV47
+        if (i30_projection_surface() != video->window)
+            return reset_pointer(video);
+#endif
         if (sample == I30_TOUCH_RESET) {
             if (!send_touch(video, I30_TOUCH_UP, video->x, video->y))
                 return 0;
@@ -2288,6 +2311,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef I30_CE_DSP_VIDEO
                                    , present_uyvy
 #endif
+#ifdef OASIS_DEV47
+                                   , 0, 0
+#endif
     };
 #else
     const I30VideoTarget target = {video->window, begin_paint, end_paint};
@@ -2572,7 +2598,11 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
     int graceful = 0;
     unsigned exit_reason = 0;
 #ifdef I30_RUNTIME_ACCELERATION
+#ifdef OASIS_DEV47
+    video.acceleration = I30_ACCEL_SOFTWARE;
+#else
     video.acceleration = i30_acceleration_preference();
+#endif
 #endif
 #ifdef I30_CE_WAVE_NATIVE
     video.playback = playback;

@@ -21,7 +21,16 @@ typedef struct I30VideoTarget {
     int (*present_uyvy)(void *context, const I30VideoGeometry *geometry, const uint8_t *uyvy);
 #endif
 #endif
+#ifdef OASIS_DEV47
+    int (*valid)(void *);
+    /* Synchronous packed consumer. Unset on the WinCE GDI path. */
+    int (*packed47)(void *,const uint8_t *,unsigned);
+#endif
 } I30VideoTarget;
+#ifdef OASIS_DEV47
+/* Only an exclusively owned packet with at least 64 writable tail bytes. */
+int i30_video_owned47(I30Video *,const I30VideoTarget *,uint8_t *,unsigned);
+#endif
 
 #ifdef I30_VIDEO_DDRAW_EXPERIMENT
 struct I30UyvyOverlay;

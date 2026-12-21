@@ -52,7 +52,14 @@ enum { I30_BI_BITFIELDS = 3U, I30_SRCCOPY = 0x00cc0020U };
 int StretchDIBits(CE_HANDLE, int, int, int, int, int, int, int, int,
                   const void *, const BitmapHeader *, unsigned, uint32_t);
 
+#ifdef OASIS_DEV47
+#include "experiments/video47.h"
+static void unload47(Scalar47 *);
+#endif
 struct I30Video {
+#ifdef OASIS_DEV47
+    Scalar47 sw;
+#endif
     storage_t decoder;
 #ifdef I30_FIELD_DIAGNOSTICS
     I30FieldDiag *diag;
@@ -102,6 +109,10 @@ I30Video *i30_video_open(void)
     if (!video)
         return 0;
     video->picture = 0;
+#ifdef OASIS_DEV47
+    __builtin_memset(&video->sw,0,sizeof(video->sw));
+    init45(&video->sw.table);
+#endif
 #ifdef I30_VIDEO_NEON_BGRA_OPT_IN
     video->neon_bgra = NEON_BGRA_OFF;
 #ifdef I30_RUNTIME_ACCELERATION
@@ -183,6 +194,11 @@ void i30_video_close(I30Video *video)
 #endif
 #ifdef I30_VIDEO_DDRAW_EXPERIMENT
         i30_video_yield_overlay(video);
+#endif
+#ifdef OASIS_DEV47
+        if(video->sw.module)unload47(&video->sw);
+        free(video->sw.scratch);
+        free(video->sw.packed);
 #endif
         h264bsdShutdown(&video->decoder);
         free(video->frame565);
@@ -269,6 +285,20 @@ static int paint_from_yuv_bgra(I30Video *video, const I30VideoTarget *target,
 #ifdef I30_VIDEO_RGB565
 enum { RGB565_ALLOC_FAILED = -2, RGB565_BLIT_REJECTED = -1 };
 
+#ifdef OASIS_DEV47
+static int blit47(I30Video *video,const I30VideoTarget *target,
+                  const I30VideoGeometry *geometry,const Frame47 *planes)
+{
+    uint16_t *pixels=frame565_buffer(video);
+    const unsigned pixels_count = geometry->coded_w * geometry->coded_h;
+    if(!pixels)return RGB565_ALLOC_FAILED;
+    if(!convert47(planes,&video->sw.table,geometry->coded_w,geometry->coded_h,
+                  (uint8_t*)pixels,768000,target->packed47!=0))return RGB565_ALLOC_FAILED;
+    if(target->packed47){
+        if(target->valid && !target->valid(target->context))return 0;
+        return target->packed47(target->context,(const uint8_t*)pixels,geometry->coded_w*2)>0;
+    }
+#else
 static int paint_from_yuv565(I30Video *video, const I30VideoTarget *target,
                             const I30VideoGeometry *geometry, const uint8_t *data)
 {
@@ -279,6 +309,7 @@ static int paint_from_yuv565(I30Video *video, const I30VideoTarget *target,
     const size_t chroma = (size_t)pixels_count / 4U;
     i30_yuv420_to_rgb565(geometry->coded_w, geometry->coded_h, data, data + pixels_count,
                          data + pixels_count + chroma, pixels);
+#endif
     const Rgb565BitmapHeader info = {
         {sizeof(info.info), (int32_t)geometry->coded_w, -(int32_t)geometry->coded_h,
          1, 16, I30_BI_BITFIELDS, (uint32_t)pixels_count * 2U, 0, 0, 0, 0},
@@ -298,6 +329,16 @@ static int paint_from_yuv565(I30Video *video, const I30VideoTarget *target,
     OutputDebugStringW(L"i30 LCD blit end\r\n");
 #endif
     return painted > 0 ? 1 : RGB565_BLIT_REJECTED;
+}
+#endif
+
+#ifdef OASIS_DEV47
+static int paint_from_yuv565(I30Video *v,const I30VideoTarget *target,
+                             const I30VideoGeometry *g,const uint8_t *data)
+{
+    unsigned w=g->coded_w,n=w*g->coded_h;
+    Frame47 f={{data,data+n,data+n+n/4},{w,w/2,w/2}};
+    return blit47(v,target,g,&f);
 }
 #endif
 
@@ -372,6 +413,10 @@ static int paint(I30Video *video, const I30VideoTarget *target, int replay)
     const uint8_t *data = h264bsdNextOutputPicture(decoder, &id, &keyframe, &errors);
     if (!data)
         return 0;
+#ifdef OASIS_DEV47
+    if(errors)return -1;
+    if(target && target->valid && !target->valid(target->context))target=0;
+#endif
     return account_picture(video, target, target ? paint_i420(video, target, &geometry, data) : 0, replay);
 }
 
@@ -425,7 +470,7 @@ static int decode_software(I30Video *video, const I30VideoTarget *target, uint8_
     return pictures;
 }
 
-#ifdef I30_CE_DSP_VIDEO
+#if defined(I30_CE_DSP_VIDEO) && !defined(OASIS_DEV47)
 typedef struct DspOutput {
     I30Video *video;
     const I30VideoTarget *target;
@@ -491,8 +536,14 @@ static int display_dsp(void *context, const I30VideoGeometry *geometry, const ui
 }
 #endif
 
+#ifdef OASIS_DEV47
+#include "experiments/video47.inc"
+#endif
 int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes, unsigned size)
 {
+#ifdef OASIS_DEV47
+    return decode47(video,target,bytes,size,0);
+#else
 #ifdef I30_CE_DSP_VIDEO
     if (video && bytes && size && size <= I30_VIDEO_INPUT_LIMIT) {
         DspOutput output = {video, target};
@@ -500,4 +551,5 @@ int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes
     }
 #endif
     return decode_software(video, target, bytes, size, 0);
+#endif
 }

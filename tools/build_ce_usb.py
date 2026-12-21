@@ -317,7 +317,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -327,6 +327,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
+    if dev47 and not (a009 and device_build and video_worker and ordered_return and media_rejoin and
+                      device_identity and not (worker_exchange or music_head or drain_trial or pcm_span_trial)):
+        raise ValueError('dev47 requires the strict integrated worker configuration')
     if pcm_span_trial and (not a009 or not pcm_window or device_identity or music_head or drain_trial):
         raise ValueError('PCM span comparison requires isolated synthetic A009')
     if drain_trial and (not a009 or device_identity or music_head):
@@ -501,10 +504,14 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 api = (*api, 'LoadLibraryW', 'GetProcAddressW', 'FreeLibrary', 'GetClipBox')
                 if neon_uyvy:
                     api = (*api, 'IsProcessorFeaturePresent')
+            if dev47 and target == DRIVER:
+                api = (*api, 'LoadLibraryW', 'GetProcAddressW', 'FreeLibrary')
             asm = work / 'imports.S'
             asm.write_text(import_assembly(exports, api), encoding='ascii')
             elf = work / (target + '.elf')
             units = [asm]
+            if dev47 and target == DRIVER:
+                units.extend(('-DOASIS_DEV47', '-DI30_VIDEO_RGB565'))
             if bt_screen_only:
                 units.append('-DI30_BT_SCREEN_ONLY')
             if worker_exchange:
@@ -740,11 +747,13 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                                 any(word.encode('utf-16le') in image for word in
                                     ('VID1:', 'VID23.PC', 'VID23 ACK', 'i30.GD13MY.VID1.Experimental'))):
                             raise ValueError('device image contains experimental VID1 access')
-                        report[target]['video_decoder'] = 'h264bsd'
+                        report[target]['video_decoder'] = 'i30sf9-or-h264bsd' if dev47 else 'h264bsd'
                         report[target]['vid1_policy'] = 'blocked-no-physical-fence'
                     else:
                         report[target]['video_decoder'] = 'experimental-vid1-with-h264bsd-fallback'
-                report[target]['video_format'] = video_format
+                report[target]['video_format'] = 'rgb565' if dev47 else video_format
+                if dev47:
+                    report[target]['dev47'] = 'external scalar with h264bsd fallback, software GDI'
                 report[target]['night_sensor'] = bool(night_sensor)
                 report[target]['audio_playback'] = bool(audio_playback)
                 report[target]['audio_capture'] = bool(audio_capture)
@@ -877,6 +886,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pcm-span-trial', action='store_true', help='PC only, group 15 full PCM packets')
     parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
+    parser.add_argument('--dev47', action='store_true', help='Separate scalar PC experiment only')
     parser.add_argument('--a009', action='store_true', help='Bounded mixed onset, direct resampling and POC guard')
     parser.add_argument('--prompt-gap', action='store_true', help='Bounded silence after mixed underruns')
     parser.add_argument('--ordered-return', action='store_true', help='Bounded STOP/START recovery without trace logging')
@@ -993,6 +1003,8 @@ def main(*, _phone_header=None, _stream23=False):
     if args.vid1_known_stream:
         output = output.with_name(f'{output.name}-vid1-fixture')
     if args.video_worker:
+        if args.dev47:
+            output = output.with_name(f'{output.name}-dev47')
         output = output.with_name(f'{output.name}-worker')
     if args.video_batch_read:
         output = output.with_name(f'{output.name}-batch')
@@ -1022,7 +1034,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, dev47=args.dev47, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
     print(json.dumps(report, indent=2))
 
 

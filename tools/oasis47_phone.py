@@ -1,0 +1,103 @@
+"""Explicit PC-only Samsung test. No disk journal, captures or installed DLL edits."""
+import os
+from pathlib import Path
+from queue import SimpleQueue
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+from time import monotonic
+
+from gd13my_guest_clock import install_test_filetime
+from oasis32_view import ROM, lab, installed, seed, Partition, PyFatBytesIOFS
+from oasis_live_phone import Samsung, v, AUTH
+from oasis42_observe import Bulk
+
+ROOT = lab.WORK/'astra47'
+CODEC = lab.WORK/'accel9-ce/probe3/i30sf9.dll'
+DRIVER = ROOT/'trial2-dev47-worker/i30usb.dll'
+PINS = {CODEC:'7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0',
+        DRIVER:'243f380f6df445232a9ccaf3f327ed5cabd3aa875a99f4e4bc0b27804b3ba290',
+        ROM:'272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e',
+        lab.CLOCK:'de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5'}
+
+
+class Trial(v.NativeMenuVideoRun):
+    native_menu_touch = (399,401)
+    first = None
+    check = 0
+
+    def flush_serial(self):
+        self.uart.drain_diagnostics()
+
+    def inspect_projection(self):
+        self.next_frame_time = monotonic()+.18
+
+    def publish_frame(self):
+        super().publish_frame()
+        u = self.uart.output
+        now = monotonic()
+        if self.first is None and v.FIRST_FRAME in u:
+            self.first = now
+        if now >= self.check:
+            self.check = now+8
+            print(round(now-self.start_wall),self.clock_ticks(),self.projection_tap_sent,
+                  dict(self.metrics.stats),[k for k,x in (
+                      ('discovery',AUTH),('scalar',b'O47 scalar ready'),('bsd',b'O47 h264bsd'),
+                      ('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
+                      ('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
+                  'idr',u.count(b'O47 waiting IDR'),u.count(b'O47 IDR restored'),flush=True)
+        if now-self.start_wall > 520 or (self.first and now-self.first > 150):
+            self.closing.set()
+
+
+def main():
+    if not __debug__ or sys.argv[1:] != ['--samsung'] or lab.disk_usage(lab.WORK).free < 10*1024**3:
+        raise ValueError('explicit PC Samsung test only')
+    v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
+    journals = installed(a009=True,service=True)
+    assert all(lab.file_hash(path)==pin for path,pin in PINS.items())
+    os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
+    v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
+    with (lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,
+          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=ROOT) as t):
+        image = v.AppPartitionOverlay(m,a)
+        first = lab.DISK_START_LBA
+        card = v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
+        sectors = seed(image,journals,True,True,a009=True,service=True)
+        image.seek(0)
+        lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
+        with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
+            fs.remove("/Application/NAVI/"+DRIVER.name)  # replace only in the volatile FAT map
+            assert not fs.exists('/Application/NAVI/'+CODEC.name)
+            for p in (DRIVER,CODEC):
+                fs.writebytes('/Application/NAVI/'+p.name,p.read_bytes())
+        with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
+            for p in (DRIVER,CODEC):
+                assert fs.readbytes('/Application/NAVI/'+p.name)==p.read_bytes()
+        card.initial_sectors = sectors
+        print('volatile candidate verified',flush=True)
+        phone = Samsung()
+        try:
+            metrics = Bulk(phone)
+            machine = Trial(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+                Path(t)/'live',phone_port=phone,auto_calibrate=True,display_mode=2,usb_clock_units=64000000,
+                virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
+                assist_navi_start=True,assist_touch_calibration=True)
+            machine.metrics = metrics
+            machine.start_wall = monotonic()
+            machine.capture_ddraw = False
+            install_test_filetime(machine, guest_hz=v.GUEST_TICKS_PER_SECOND)
+            machine.stock_renderer = v.GuestGL(machine,lab.NAV)
+            try:
+                result = machine.run_window(540)
+                print(result['stop'])
+            finally:
+                machine.stock_renderer.close()
+                u = machine.uart.output
+                print('final',AUTH in u,v.FIRST_FRAME in u,v.MANUAL_DESTROYED in u,v.LISTENER_STOPPED in u)
+        finally:
+            phone.shutdown()
+
+
+if __name__ == '__main__':
+    main()

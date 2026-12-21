@@ -44,7 +44,7 @@ class Timed(Mixed):
         return super().GetSystemTimeAsFileTime(output, *args)
 
 
-def run(tmp, deps, a009=False):
+def run(tmp, deps, a009=False, *, candidate=None):
     def cmd(*args):
         return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
                               check=True, capture_output=True).stdout
@@ -84,7 +84,7 @@ def run(tmp, deps, a009=False):
             pass
         else:
             raise AssertionError('accepted invalid enrollment')
-    current = build_enrolled(tmp, deps, profile, True, a009)
+    current = build_enrolled(tmp, deps, profile, True, a009, dev47=candidate is not None)
     previous = WORKER/'i30usb.dll'
     assert sha256(previous.read_bytes()).hexdigest() == NEW[DRIVER]
     assert 'i30-aare-peer-sha256.txt'.encode('utf-16le') not in current.read_bytes()
@@ -103,6 +103,8 @@ def run(tmp, deps, a009=False):
         else:
             del creds['i30-aare-ca.pem']
         creds.update(override or {})
+        if candidate:
+            return candidate(dll, creds, ctx, frames)
         g = Timed(dll, creds, ctx, frames, False, False)
         g.unset, g.jump, g.user_exit, g.slot_count = unset, jump, True, 4
         g.discovery_delay_ms = delay
@@ -129,6 +131,8 @@ def run(tmp, deps, a009=False):
         assert g.clock_reads == 2 + unset
         return [g.session_size, g.live, g.peak_bytes, round((g.complete_tick-g.config)/1e6,3),
                 round((g.complete_tick-g.hello)/1e6,3)]
+    if candidate:
+        return trial('first')
     print('first', trial('first'), flush=True)
     if a009:
         print('RTC recovered after 2s', trial('first', unset=20, delay=5000), flush=True)
