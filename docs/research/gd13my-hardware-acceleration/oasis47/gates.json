@@ -1,0 +1,155 @@
+{
+  "gate0_probe": {
+    "bytes": 70144,
+    "sha256": "eb69e282da7b0bf57181a82a12622a4946abae31e0c14855e3e7fd09f155071b",
+    "imports": [
+      "GetModuleFileNameW",
+      "CeGetVolumeInfoW",
+      "FindFirstStore",
+      "FindNextStore",
+      "FindCloseStore",
+      "CreateFileW",
+      "GetFileSize",
+      "SetFilePointer",
+      "ReadFile",
+      "WriteFile",
+      "FlushFileBuffers",
+      "CloseHandle",
+      "GetTickCount",
+      "ExitThread",
+      "GlobalMemoryStatus",
+      "GetFileAttributesW",
+      "GetLastError",
+      "GetDiskFreeSpaceExW",
+      "GetVersionExW",
+      "GetSystemInfo",
+      "GetSystemTime",
+      "GetLocalTime",
+      "GetTimeZoneInformation",
+      "Sleep",
+      "IsProcessorFeaturePresent",
+      "GetSystemMetrics",
+      "RegOpenKeyExW",
+      "RegEnumKeyExW",
+      "RegQueryValueExW",
+      "RegCloseKey",
+      "FindFirstFileW",
+      "FindNextFileW",
+      "FindClose",
+      "LoadLibraryW",
+      "FreeLibrary",
+      "GetProcAddressW",
+      "GetDesktopWindow",
+      "GetWindow",
+      "GetWindowThreadProcessId",
+      "GetClassNameW",
+      "GetStoreInformation",
+      "GetSystemMemoryDivision",
+      "CeGetThreadQuantum",
+      "QueryPerformanceFrequency",
+      "QueryPerformanceCounter"
+    ],
+    "archive": "6a125e88acdbe6bf04638c11cb17fb70d1c1459db9ddcd3a5dd5037a628af698"
+  },
+  "ddraw_caps": {
+    "bytes": 24576,
+    "sha256": "35f83c13cd654ef71807795d8fbadd146cbc4ba8d03a05c60bb09b141ba85857",
+    "imports": [
+      "GetModuleFileNameW",
+      "CeGetVolumeInfoW",
+      "FindFirstStore",
+      "FindNextStore",
+      "FindCloseStore",
+      "CreateFileW",
+      "GetFileSize",
+      "SetFilePointer",
+      "ReadFile",
+      "WriteFile",
+      "FlushFileBuffers",
+      "CloseHandle",
+      "GetTickCount",
+      "ExitThread",
+      "GetFileAttributesW",
+      "GetLastError",
+      "LoadLibraryW",
+      "GetProcAddressW",
+      "FreeLibrary"
+    ],
+    "archive": "9d9c1f51ae139f28e66bb8acb009cc96a5a438f5987161acc1fdf32599071672"
+  },
+  "wave_caps": {
+    "bytes": 23552,
+    "sha256": "ddbf2dcbbd1ddf96eb1f2d75f22e7675bd1438c026d430c5a70354fbefb48e94",
+    "imports": [
+      "GetModuleFileNameW",
+      "CeGetVolumeInfoW",
+      "FindFirstStore",
+      "FindNextStore",
+      "FindCloseStore",
+      "CreateFileW",
+      "GetFileSize",
+      "SetFilePointer",
+      "ReadFile",
+      "WriteFile",
+      "FlushFileBuffers",
+      "CloseHandle",
+      "GetTickCount",
+      "ExitThread",
+      "GetFileAttributesW",
+      "GetLastError",
+      "waveOutGetNumDevs",
+      "waveOutGetDevCaps"
+    ],
+    "archive": "e8e2eaa415c03701be8d8bc65c9551dc6262a8edc9e56a3a088da6aa236c1970"
+  },
+  "sw46_archive": "cd71a8cee836c6d8be7b1234154691aa518cc02510739a6e4424c1cb192b433a",
+  "sw46_exe": "69c4d245b9f47b4da0c505b058de03a96b8fab67d93ebe81f094a8fc5a00438f",
+  "guest_gate0": {
+    "tool": "gate0_probe",
+    "sha256": "d63d71289c13c059d010abd6f8d87baddf6217f3a9405868bdaf12997dfdaaf0",
+    "status": "PARTIAL",
+    "app": {
+      "files": 0,
+      "bytes": 0
+    },
+    "explorer_seen": true,
+    "changed": [],
+    "extra_count": 0,
+    "credential_name_count": 0,
+    "rb_hash_match": false,
+    "manager_hash_match": false,
+    "manager_a009": false,
+    "match_119": false,
+    "placement": "unverified",
+    "installation": "HOLD",
+    "fixture": "empty APP Explorer .061",
+    "internal_partitions": [
+      {
+        "index": 0,
+        "lba": [
+          133118,
+          657405
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 1,
+        "lba": [
+          657406,
+          7997437
+        ],
+        "overlay_sectors": 0
+      },
+      {
+        "index": 2,
+        "lba": [
+          7997438,
+          8128509
+        ],
+        "overlay_sectors": 4
+      }
+    ],
+    "write_scope": "volatile",
+    "disk_write_errors": 0
+  }
+}

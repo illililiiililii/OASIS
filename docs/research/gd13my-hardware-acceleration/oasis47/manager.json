@@ -1,0 +1,30 @@
+{
+  "stock": {
+    "bytes": 495104,
+    "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+    "first_lba": 146913,
+    "file_sectors": 967,
+    "written": 0
+  },
+  "prepared": {
+    "bytes": 495104,
+    "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+    "first_lba": 146913,
+    "file_sectors": 967,
+    "written": 0
+  },
+  "applied": {
+    "bytes": 496128,
+    "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+    "first_lba": 469331,
+    "file_sectors": 969,
+    "written": 969
+  },
+  "cold": {
+    "bytes": 496128,
+    "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+    "first_lba": 469331,
+    "file_sectors": 969,
+    "written": 0
+  }
+}

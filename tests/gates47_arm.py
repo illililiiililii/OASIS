@@ -29,6 +29,22 @@ class Probe(Gate):
         assert h==65
         return 75
 
+    def FindFirstFileW(self,path,data,*args):
+        key=self.utf16(path)
+        if key==r'\DiskA\Application\*':
+            return super().FindFirstFileW(path,data,*args)
+        assert key in (r'\DiskA\Shared\*',r'\DiskA\model.bin')
+        self.write32(data+32,3)
+        self.w(data+40,'shared.dll' if key.endswith('*') else 'Model.bin')
+        return 9
+
+    def CreateFileW(self,path,access,share,security,creation,flags,template):
+        if self.utf16(path) in (r'\DiskA\Shared\shared.dll',r'\DiskA\model.bin'):
+            assert access==0x80000000 and creation==3 and share==1
+            self.w(0x1000000,r'\DiskA\Application\test.bin')
+            path=0x1000000
+        return super().CreateFileW(path,access,share,security,creation,flags,template)
+
     def FindNextFileW(self,h,data,*_):
         if not self.credential:
             self.w(data+40,'test.PEm')
@@ -98,7 +114,7 @@ def main(folder):
         out=probe.run_gate(0)
         if name=='gate0_probe':
             assert b'CREDENTIAL_NAME \\DiskA\\Application\\test.PEm' in out
-            assert b'files=1 bytes=3' in out and b'probe_quantum_ms=75' in out
+            assert b'files=3 bytes=9' in out and b'probe_quantum_ms=75' in out
             assert b'END PARTIAL' in Probe(exe,'truncated').run_gate(1)
         else:
             over=Probe(exe,'many')

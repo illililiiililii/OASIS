@@ -9,7 +9,7 @@ from gates44_media import WORK, OLD, expected, validate_pins
 
 ROOT = WORK/'astra47'
 PINS = {
-    'gate0_probe':'4adef910141ce7d39e0ee41f29b067e2c7a371e842fc9b06d4c590867efbf6db',
+    'gate0_probe':'eb69e282da7b0bf57181a82a12622a4946abae31e0c14855e3e7fd09f155071b',
     'ddraw_caps':'35f83c13cd654ef71807795d8fbadd146cbc4ba8d03a05c60bb09b141ba85857',
     'wave_caps':'ddbf2dcbbd1ddf96eb1f2d75f22e7675bd1438c026d430c5a70354fbefb48e94',
 }

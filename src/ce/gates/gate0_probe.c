@@ -258,6 +258,19 @@ int inspect_gate(void){
     drivers();storage();
     sync_log("BEFORE_APP_SCAN");
     walk(sizeof(L"\\DiskA\\Application")/2-1,0);
+#ifdef GATE47
+    /* The original .061 APP archive also installs seven shared DLLs and
+     * Model.bin. Do not recurse through unrelated storage roots. */
+    memcpy(path,L"\\DiskA\\Shared",sizeof(L"\\DiskA\\Shared"));
+    walk(sizeof(L"\\DiskA\\Shared")/2-1,0);
+    memcpy(path,L"\\DiskA\\model.bin",sizeof(L"\\DiskA\\model.bin"));
+    Find model={0};
+    H found=FindFirstFileW(path,&model);
+    if(!found || found==BAD)incomplete=1;
+    else if(!FindClose(found) || (model.a[0]&0x450) || model.a[7] ||
+            !eq(model.name,L"model.bin",260) || bytes+model.a[8]>(512ULL<<20) ||
+            !hash_file(model.a[8]))incomplete=1;
+#endif
     str("APP_SUMMARY");key("files",files);key("bytes",bytes);end();
     if(GetTickCount()-began<1200)Sleep(1200);
     times();
