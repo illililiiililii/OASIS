@@ -9,8 +9,12 @@ typedef CE_WCHAR W;
 typedef unsigned U;
 typedef uint64_t Q;
 #define BAD ((H)-1)
-#define ROOT L"\\DiskB\\OASIS43\\"
+#define ROOT WSTR("\\DiskB\\OASIS43\\")
+#ifdef SW46_UTF16
+#define WIDE(x) u##x
+#else
 #define WIDE(x) L##x
+#endif
 #define WSTR(x) WIDE(x)
 typedef struct { U size,attr,flags,block; W store[32],part[32]; } Volume;
 typedef struct {

@@ -86,7 +86,7 @@ def scalar(tmp):
             FF/'libavcodec/aom_film_grain.c', *libs]
 
 
-def build(name, target, *, bench44=False, compare45=False):
+def build(name, target, *, bench44=False, compare45=False, bench46=False):
     if name=='ram44':
         api=BASE+'GlobalMemoryStatus GetStoreInformation GetSystemMemoryDivision GetFileAttributesW GetDiskFreeSpaceExW'.split()
     else:
@@ -115,13 +115,20 @@ def build(name, target, *, bench44=False, compare45=False):
         if compare45:
             assert bench44 and name=='sw_decode_bench'
             source='compare45'
+        abi=['-fshort-wchar','-fno-short-enums']
+        if bench46:
+            assert bench44 and not compare45 and name=='sw_decode_bench'
+            source='sw_decode_bench46'
+            abi=['-fno-short-wchar','-fno-short-enums','-DSW46_UTF16','-Werror=incompatible-pointer-types',
+                 '-Wl,--cref,-Map,'+str(target/'sw46.map')]
         cmd = [os.environ['GD13MY_HOME_CC'], '-mcpu=arm926ej-s','-marm','-mfloat-abi=soft',
-               '-fshort-wchar','-fno-short-enums','-O3','-ffreestanding','-fno-strict-aliasing',
+               *abi,'-O3','-ffreestanding','-fno-strict-aliasing',
                '-ffunction-sections','-fdata-sections','-nostdlib','-static',
                '-I'+str(CE),'-I'+str(tmp),'-DTOOL="'+name+'"',
                f'-Wl,--gc-sections,-T,{ld}',asm,CE/'gates/gate.c',CE/f'gates/{source}.c',
                *extra,'-Wl,--start-group','-lm','-lc','-lgcc','-lnosys','-Wl,--end-group','-o',elf]
         subprocess.run(cmd, cwd=tmp, check=True)
+        if bench46:shutil.copyfile(elf,target/"sw46.elf")
         if compare45:shutil.copyfile(elf,target.parent.parent/"compare45.elf")
         raw = pe_image(*native_sections(elf), api=api)
         exe = target/(name+'.exe')

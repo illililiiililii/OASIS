@@ -33,7 +33,10 @@ def expected(profile, mode='short'):
 
 
 def validate(base, profile, mode='short'):
-    pins = expected(profile,mode)
+    return validate_pins(base,expected(profile,mode))
+
+
+def validate_pins(base,pins):
     found = {}
 
     def record(name, size, get_bytes):

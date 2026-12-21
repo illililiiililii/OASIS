@@ -1,0 +1,162 @@
+{
+  "bytes": 2807296,
+  "sha256": "69c4d245b9f47b4da0c505b058de03a96b8fab67d93ebe81f094a8fc5a00438f",
+  "imports": [
+    "GetModuleFileNameW",
+    "CeGetVolumeInfoW",
+    "FindFirstStore",
+    "FindNextStore",
+    "FindCloseStore",
+    "CreateFileW",
+    "GetFileSize",
+    "SetFilePointer",
+    "ReadFile",
+    "WriteFile",
+    "FlushFileBuffers",
+    "CloseHandle",
+    "GetTickCount",
+    "ExitThread",
+    "LocalAlloc",
+    "LocalFree",
+    "GlobalMemoryStatus",
+    "GetIdleTime",
+    "GetThreadTimes",
+    "QueryPerformanceFrequency",
+    "QueryPerformanceCounter",
+    "Sleep",
+    "GetFileAttributesW"
+  ],
+  "zip_sha256": "cd71a8cee836c6d8be7b1234154691aa518cc02510739a6e4424c1cb192b433a",
+  "files": {
+    "oasis43/sw_decode_bench.exe": "69c4d245b9f47b4da0c505b058de03a96b8fab67d93ebe81f094a8fc5a00438f",
+    "oasis43/sw_decode_bench.log": "7d4aa497dd9ee93ec30be1d4df21bdbfdfb8951b4b2bba4da213fc102640dd4b",
+    "oasis43/h264bsd.txt": "e1317f6f77c23132495235246070c1d124bf02ae8308fe3690b4448aa22932be",
+    "oasis43/ffmpeg-lgpl.txt": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe"
+  },
+  "abi": {
+    "reviewed_symbols": [
+      "__ctzdi2",
+      "__errno",
+      "__xpg_strerror_r",
+      "_impure_ptr",
+      "_sbrk",
+      "abort",
+      "acos",
+      "asin",
+      "atan",
+      "atan2",
+      "bsearch",
+      "ceil",
+      "clock",
+      "cos",
+      "cosh",
+      "exp",
+      "exp2",
+      "fabs",
+      "fclose",
+      "fcntl",
+      "fdopen",
+      "floor",
+      "fmod",
+      "fprintf",
+      "fputs",
+      "fread",
+      "free",
+      "frexp",
+      "getenv",
+      "gettimeofday",
+      "gmtime_r",
+      "hypot",
+      "isatty",
+      "llrint",
+      "localtime_r",
+      "log",
+      "mallinfo",
+      "malloc",
+      "memalign",
+      "memchr",
+      "memcmp",
+      "memcpy",
+      "memmove",
+      "memset",
+      "mkstemp",
+      "mktime",
+      "open",
+      "pow",
+      "realloc",
+      "round",
+      "scalbn",
+      "setvbuf",
+      "sin",
+      "sinh",
+      "snprintf",
+      "sqrt",
+      "sscanf",
+      "strchr",
+      "strcmp",
+      "strcpy",
+      "strcspn",
+      "strftime",
+      "strlen",
+      "strncmp",
+      "strrchr",
+      "strspn",
+      "strstr",
+      "strtod",
+      "strtol",
+      "strtoll",
+      "strtoul",
+      "strtoull",
+      "sysconf",
+      "tan",
+      "tanh",
+      "trunc",
+      "vsnprintf"
+    ],
+    "enum_warnings": 200,
+    "nosys_warnings": 12,
+    "wchar_warnings": 0
+  },
+  "ramfs_refused": [
+    "temp",
+    "ram_alias"
+  ],
+  "modeled_arm": {
+    "PAIR": [
+      {
+        "codec": "H264BSD",
+        "frames": 12,
+        "heap_delta": 0
+      },
+      {
+        "codec": "FFMPEG",
+        "frames": 12,
+        "heap_delta": 0
+      }
+    ],
+    "BASE": [
+      {
+        "codec": "H264BSD",
+        "frames": 12,
+        "heap_delta": 0
+      },
+      {
+        "codec": "FFMPEG",
+        "frames": 12,
+        "heap_delta": 0
+      }
+    ],
+    "FAST": [
+      {
+        "codec": "H264BSD",
+        "frames": 12,
+        "heap_delta": 0
+      },
+      {
+        "codec": "FFMPEG",
+        "frames": 12,
+        "heap_delta": 0
+      }
+    ]
+  }
+}
