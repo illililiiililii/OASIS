@@ -78,10 +78,14 @@ class Native(Trial):
     def IsProcessorFeaturePresent(self,*_):
         raise AssertionError('Unexpected feature query')
 
-    def mount(self):
+    def mount(self, codec=DEC):
         scalar(self.cpu)
-        assert sha256(DEC.read_bytes()).hexdigest()=='7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0'
-        pe=pefile.PE(data=DEC.read_bytes())
+        if codec!=DEC:
+            assert codec==WORK/'astra48/i30sf48.dll'
+            assert sha256(codec.read_bytes()).hexdigest()=='8c724a535a1e9dafbd7b0fa54e0c760cc85bc85b4b405a38212b2e54a9a90e1b'
+        else:
+            assert sha256(DEC.read_bytes()).hexdigest()=='7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0'
+        pe=pefile.PE(data=codec.read_bytes())
         image=pe.get_memory_mapped_image(ImageBase=BASE)
         self.cpu.mem_map(BASE,pe.OPTIONAL_HEADER.SizeOfImage)
         self.cpu.mem_write(BASE,bytes(image))

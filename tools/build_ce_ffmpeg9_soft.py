@@ -48,8 +48,15 @@ int decoder_pack(uint8_t *dst, size_t capacity, size_t pitch) {
 """
 
 
-def scalar(root,compiler,rom,ff,out):
-    assert not out.exists() and out.name=='soft.bench'
+def scalar(root,compiler,rom,ff,out,*,paged=False):
+    label='i30sf48.dll' if paged else 'soft.bench'
+    assert not out.exists() and out.name==label
+    api=('VirtualAlloc','VirtualFree') if paged else API
+    if paged:
+        assert [sha256(p.read_bytes()).hexdigest() for p in
+                [ff/'libavcodec/libavcodec.a', ff/'libavutil/libavutil.a']]==[
+            '2fe796ad11330a96d9f76247e8d522f24205a267279f2723a6d4c1d2b5007ad3',
+            '21e8dcaa8158d57a5eec4c738e3670afd8bf5ed498131ff3e0b6e3b10ee91aa8']
     config=(ff/'config.h').read_text().splitlines()
     for flag in ('HAVE_NEON','HAVE_VFP','HAVE_VFPV3','CONFIG_GPL','CONFIG_NONFREE'):
         assert f'#define {flag} 0' in config
@@ -60,7 +67,9 @@ def scalar(root,compiler,rom,ff,out):
     src.write_text(body[0]+PACK)
     patch(src,[('!(av_get_cpu_flags() & AV_CPU_FLAG_NEON)',
                 'av_get_cpu_flags() & (AV_CPU_FLAG_NEON | AV_CPU_FLAG_VFP | AV_CPU_FLAG_VFPV3)')])
-    imp.write_text(import_assembly(exports,API))
+    if paged:
+        patch(src,[('ce_ffmpeg_heap.h','ce_ffmpeg_heap48.h')])
+    imp.write_text(import_assembly(exports,api))
     ld.write_text((ROOT/'src/ce/ce_minimal.ld').read_text().replace('*(.data .data.*)','*(.data .data.*) *(.bss .bss.* COMMON)'))
     subprocess.run([compiler,'-mcpu=arm926ej-s','-marm','-mword-relocations','-mfloat-abi=soft',
                     '-fno-short-enums','-O3','-DI30_CE_PE_BENCH','-ffunction-sections','-fdata-sections',
@@ -72,7 +81,7 @@ def scalar(root,compiler,rom,ff,out):
             if section['sh_type']=='SHT_REL':
                 assert not any(rel['r_info_type'] in (43,44,47,48) for rel in section.iter_relocations())
     sections,entry,directory,iat=native_sections(elf)
-    data=pe_image(build.dll_sections(elf,sections,'soft.bench',NAMES),entry,directory,iat,API,dll=True)
+    data=pe_image(build.dll_sections(elf,sections,label,NAMES),entry,directory,iat,api,dll=True)
     with out.open('xb') as f:
         f.write(data)
     print(sha256(data).hexdigest(),len(data))
@@ -86,4 +95,5 @@ if __name__=='__main__':
             sys.argv.pop(1)
             bridge(Path(tmp))
         else:
-            scalar(Path(tmp),*map(Path,sys.argv[1:]))
+            paged=sys.argv[1]=='--paged48'
+            scalar(Path(tmp),*map(Path,sys.argv[2 if paged else 1:]),paged=paged)

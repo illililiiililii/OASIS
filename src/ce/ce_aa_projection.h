@@ -27,6 +27,15 @@
 #define I30_PROJECTION_GUIDANCE_CHANNEL 6U
 #endif
 
+/* Video storage stays LocalAlloc-based. Both CODEC (+2) and DATA (+10)
+ * then begin on an eight-byte boundary, with decoder padding outside the
+ * protocol capacity. Keep the bench-only exchange option separate. */
+#ifdef OASIS_DEV48
+enum { I30_AU_HEAD = 6, I30_AU_TAIL = 64 };
+#else
+enum { I30_AU_HEAD = 0, I30_AU_TAIL = 0 };
+#endif
+
 typedef struct I30SecureChannel {
     void *context;
     int (*send)(void *context, unsigned channel, unsigned flags, const uint8_t *data, unsigned size);
@@ -34,10 +43,14 @@ typedef struct I30SecureChannel {
     int (*receive)(void *context, unsigned *channel, unsigned *flags, uint8_t **message,
                    I30ReadPoll poll, void *poll_context);
     void (*presented)(void *context);
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
     /* On success the owner swaps complete LocalAlloc buffers and capacities. */
     int (*exchange)(void *context, uint8_t *message, unsigned length,
                     uint8_t **spare, unsigned *capacity);
+#endif
+#ifdef OASIS_DEV48
+    /* One write slot per audio channel, only during this projection. */
+    uint8_t **audio_slots;
 #endif
 } I30SecureChannel;
 struct I30FieldDiag;

@@ -235,6 +235,9 @@ typedef struct Session {
     uint8_t audio[0x4000];
 #endif
 #ifdef I30_SHARED_AUDIO
+#ifdef OASIS_DEV48
+    uint8_t *audio_slots[2];
+#endif
     ProtectedMessage guidance_rx;
     uint8_t guidance[0x4000];
 #endif
@@ -1798,6 +1801,11 @@ static int secure_read_payload(Session *s, const I30Link *link, unsigned channel
 #ifdef I30_NATIVE_VIDEO
 enum { VIDEO_MESSAGE_LIMIT = I30_VIDEO_INPUT_LIMIT + 10U };
 
+static uint8_t *video_message(Session *s)
+{
+    return s->video_buffer ? s->video_buffer + I30_AU_HEAD : 0;
+}
+
 static int reserve_video_message(Session *s, unsigned size)
 {
     if (size <= s->video_capacity)
@@ -1810,7 +1818,7 @@ static int reserve_video_message(Session *s, unsigned size)
     /* Only grow before the first fragment. The previous message was consumed. */
     if (s->video_buffer)
         LocalFree(s->video_buffer);
-    s->video_buffer = LocalAlloc(0, capacity);
+    s->video_buffer = LocalAlloc(0, I30_AU_HEAD + capacity + I30_AU_TAIL);
     s->video_capacity = s->video_buffer ? capacity : 0;
     return s->video_buffer != 0;
 }
@@ -1836,7 +1844,7 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
                 return -1;
             if (*channel == I30_PROJECTION_VIDEO_CHANNEL) {
                 pending = &s->video_rx;
-                output = s->video_buffer;
+                output = video_message(s);
                 limit = VIDEO_MESSAGE_LIMIT;
             } else if (*channel == I30_PROJECTION_INPUT_CHANNEL) {
                 pending = &s->input_rx;
@@ -1851,13 +1859,23 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
 #ifdef I30_CE_WAVE_NATIVE
             } else if (*channel == I30_PROJECTION_AUDIO_CHANNEL) {
                 pending = &s->audio_rx;
+#ifdef OASIS_DEV48
+                output = s->audio_slots[0];
+                if (!output) return -1;
+#else
                 output = s->audio;
+#endif
                 limit = sizeof(s->audio);
 #endif
 #ifdef I30_SHARED_AUDIO
             } else if (*channel == I30_PROJECTION_GUIDANCE_CHANNEL) {
                 pending = &s->guidance_rx;
+#ifdef OASIS_DEV48
+                output = s->audio_slots[1];
+                if (!output) return -1;
+#else
                 output = s->guidance;
+#endif
                 limit = sizeof(s->guidance);
 #endif
 #ifdef I30_CE_WAVE_CAPTURE
@@ -1907,7 +1925,7 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
                     OutputDebugStringW(L"i30 CE video message allocation failed.\r\n");
                     return -1;
                 }
-                output = s->video_buffer;
+                output = video_message(s);
                 I30_STAGE_BEGIN(copy_tick, s->diag);
                 memcpy(output, fragment, (unsigned)size);
                 I30_STAGE_END(copy_tick, s->diag, copy_ms);
@@ -1959,21 +1977,22 @@ static int receive_media(void *context, unsigned *channel, unsigned *flags, uint
     return secure_read(media->session, media->link, channel, flags, 1, message, poll, poll_context);
 }
 
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
 static int exchange_media(void *context, uint8_t *message, unsigned length,
                           uint8_t **spare, unsigned *capacity)
 {
     Session *s = ((MediaLink *)context)->session;
     /* Only secure_read can publish complete, authenticated media. Do not
      * exchange control/scratch storage or an assembly in progress. */
-    if (!message || message != s->video_buffer || length > s->video_capacity ||
-        s->video_rx.used || s->video_rx.total || *spare == message ||
+    if (!message || message != video_message(s) || length > s->video_capacity ||
+        s->video_rx.used || s->video_rx.total || *spare == s->video_buffer ||
         (*spare != 0) != (*capacity != 0) || *capacity > VIDEO_MESSAGE_LIMIT)
         return 0;
+    uint8_t *base = s->video_buffer;
     unsigned ready = s->video_capacity;
     s->video_buffer = *spare;
     s->video_capacity = *capacity;
-    *spare = message;
+    *spare = base;
     *capacity = ready;
     return 1;
 }
@@ -2155,13 +2174,23 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         i30_field_event(diag, usb_audio ? "route_aa_usb" : "route_stock_bt", playback, microphone);
 #endif
         MediaLink media = {s, link, video_presented};
+#ifdef OASIS_DEV48
+        s->audio_slots[0] = s->audio;
+        s->audio_slots[1] = s->guidance;
+#endif
         I30SecureChannel transport = {&media, send_media, receive_media, present_media
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
                                       , exchange_media
+#endif
+#ifdef OASIS_DEV48
+                                      , s->audio_slots
 #endif
         };
         if (!i30_projection_video(&transport, surface, input, playback, microphone, usb_audio, stock_focus, diag))
             OutputDebugStringW(L"i30 CE projection released the display.\r\n");
+#ifdef OASIS_DEV48
+        s->audio_slots[0] = s->audio_slots[1] = 0;
+#endif
         return 1;
     }
 #endif

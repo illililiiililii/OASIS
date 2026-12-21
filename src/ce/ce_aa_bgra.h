@@ -29,11 +29,21 @@ static inline unsigned i30_bgra_pixel(unsigned y, int b, int g, int r)
 /* The decoder exposes tightly packed I420 with macroblock-aligned coded
  * dimensions. One chroma sample is shared by a 2x2 square, even on cropped
  * streams. The caller crops the result only when blitting. */
+#ifdef OASIS_DEV48
+__attribute__((noinline, optimize("O2")))
+static void i30_bgra_planes(unsigned width, unsigned height, const uint8_t *data,
+                            const uint8_t *u, const uint8_t *v, const unsigned stride[3],
+                            unsigned *out)
+{
+    const unsigned pitch = stride[0];
+#else
 __attribute__((noinline, optimize("O2")))
 void i30_bgra_blocks(unsigned width, unsigned height, const uint8_t *data, unsigned *out)
 {
     const unsigned pixels = width * height;
     const uint8_t *u = data + pixels, *v = u + pixels / 4;
+    const unsigned pitch = width;
+#endif
     const int bias = 288 * 256 + 128 - 298 * 16;
     for (unsigned row = 0; row < height; row += 2) {
         for (unsigned x = 0; x < width; x += 2) {
@@ -41,7 +51,7 @@ void i30_bgra_blocks(unsigned width, unsigned height, const uint8_t *data, unsig
             const int b = bias + 516 * d, g = bias - 100 * d - 208 * e, r = bias + 409 * e;
 #ifdef I30_BGRA_FLAT_TRIAL
             /* A constant-luma 2x2 I420 cell has a single exact output color. */
-            if (data[x] == data[x+1] && data[x] == data[x+width] && data[x] == data[x+width+1]) {
+            if (data[x] == data[x+1] && data[x] == data[x+pitch] && data[x] == data[x+pitch+1]) {
                 unsigned pixel = i30_bgra_pixel(data[x], b, g, r);
                 out[x] = out[x+1] = out[x+width] = out[x+width+1] = pixel;
                 continue;
@@ -49,12 +59,27 @@ void i30_bgra_blocks(unsigned width, unsigned height, const uint8_t *data, unsig
 #endif
             out[x] = i30_bgra_pixel(data[x], b, g, r);
             out[x + 1] = i30_bgra_pixel(data[x + 1], b, g, r);
-            out[x + width] = i30_bgra_pixel(data[x + width], b, g, r);
-            out[x + width + 1] = i30_bgra_pixel(data[x + width + 1], b, g, r);
+            out[x + width] = i30_bgra_pixel(data[x + pitch], b, g, r);
+            out[x + width + 1] = i30_bgra_pixel(data[x + pitch + 1], b, g, r);
         }
-        data += width * 2;
+#ifdef OASIS_DEV48
+        if (row + 2 == height) break;
+        u += stride[1] - width / 2;
+        v += stride[2] - width / 2;
+#endif
+        data += pitch * 2;
         out += width * 2;
     }
 }
+
+#ifdef OASIS_DEV48
+__attribute__((noinline))
+void i30_bgra_blocks(unsigned w, unsigned h, const uint8_t *p, unsigned *out)
+{
+    const unsigned stride[3] = {w, w/2, w/2};
+    const unsigned n = w*h;
+    i30_bgra_planes(w, h, p, p+n, p+n+n/4, stride, out);
+}
+#endif
 
 #endif

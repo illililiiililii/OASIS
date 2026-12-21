@@ -25,9 +25,9 @@ class Interrupted(Phone):
         return super().GetClientRect(*args)
 
 
-def verify(dll,creds,ctx,frames):
+def verify(dll,creds,ctx,frames,phone=Interrupted):
     for mode in ('drag','worker'):
-        g=Interrupted(dll,creds,ctx,frames.copy(),False,False)
+        g=phone(dll,creds,ctx,frames.copy(),False,False)
         if mode=='worker':g.gesture=Phone.gesture
         g.mode,g.user_exit,g.slot_count=mode,True,4
         g.checks,g.ack_ms=[],[]

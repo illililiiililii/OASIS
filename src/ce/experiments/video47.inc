@@ -17,7 +17,11 @@ static void unload47(Scalar47 *s){
 static int open47(Scalar47 *s){
     if(s->step)return 1;
     if(s->using_bsd || InterlockedCompareExchange(&owner47,1,0))return 0;
+#ifdef OASIS_DEV48
+    s->module=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30sf48.dll");
+#else
     s->module=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30sf9.dll");
+#endif
     if(s->module){
         int (*start)(void)=GetProcAddressW(s->module,L"decoder_open");
         s->step=GetProcAddressW(s->module,L"decoder_step");
@@ -104,6 +108,10 @@ static int decode47(I30Video *v,const I30VideoTarget *target,uint8_t *p,unsigned
             v->rgb565_rejected=1;free(v->frame565);v->frame565=0;
             OutputDebugStringW(L"O47 GDI32 fallback\r\n");
         }
+#ifdef OASIS_DEV48
+        /* Borrow only until this synchronous GDI conversion returns. */
+        rc=paint_from_yuv_bgra(v,target,&g,0);
+#else
         if(!s->packed)s->packed=malloc(576000);
         if(!s->packed)rc=-1;
         else{
@@ -115,6 +123,7 @@ static int decode47(I30Video *v,const I30VideoTarget *target,uint8_t *p,unsigned
             }
             rc=paint_from_yuv_bgra(v,target,&g,s->packed);
         }
+#endif
     }
     s->frame=(Frame47){0};
     return rc;

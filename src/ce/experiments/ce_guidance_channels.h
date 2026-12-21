@@ -7,6 +7,10 @@
 typedef struct {
     I30GuidanceTrial audio;
     uint8_t packet[2][I30_TRIAL_PACKET_MAX];
+#ifdef OASIS_DEV48
+    uint8_t **receiving;
+    uint8_t *queued[5]; /* 0..3 music, 4 guidance, including AAP prefix */
+#endif
     size_t length[2], offset[2];
     unsigned pending[2], ack_failed;
     uint64_t tail_deadline;
@@ -22,6 +26,13 @@ typedef struct {
 static void i30_trial_channels_init(I30TrialChannels *c)
 {
     i30_trial_init(&c->audio);
+#ifdef OASIS_DEV48
+    _Static_assert(I30_MIX_MEDIA==0 && I30_MIX_GUIDANCE==1,"channel indices");
+    c->receiving=0;
+    c->queued[0]=c->packet[0];
+    for(unsigned i=1;i<4;i++)c->queued[i]=c->extra_media[i-1];
+    c->queued[4]=c->packet[1];
+#endif
 #ifdef OASIS_MEDIA_BURST
     c->media_head = 0;
 #endif
@@ -52,7 +63,7 @@ static int i30_trial_channels_stop(I30TrialChannels *c, unsigned mask)
     return 0;
 }
 
-/* Take a private copy before returning. No ACK here: pump acknowledges only
+/* Obtain exclusive ownership before returning. No ACK here: pump acknowledges only
  * after every input byte of the head packet is queued. Some phones send a
  * burst even with one advertised credit. Never replace a pending payload.
  * A session ID is a local state check, not a wire-level generation. */
@@ -72,6 +83,18 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     }
 #endif
     if (c->pending[stream] >= capacity) return -1;
+#ifdef OASIS_DEV48
+    /* The projection owner is also the only TLS reader. Transfer a complete
+     * authenticated DATA packet, and give that reader the vacated slot.
+     * No pointers change on fragments, capacity failure or rejected DATA. */
+    unsigned index=stream==I30_MIX_MEDIA?slot:4;
+    if(!c->receiving || !c->receiving[stream] || pcm!=c->receiving[stream]+10 ||
+       bytes>I30_TRIAL_PACKET_MAX-10 || c->queued[index]==c->receiving[stream])return -1;
+    uint8_t *spare=c->queued[index];
+    c->queued[index]=c->receiving[stream];
+    c->receiving[stream]=spare;
+    if(stream==I30_MIX_MEDIA)c->media_lengths[slot]=bytes;
+#else
     uint8_t *dest = c->packet[stream];
 #ifdef OASIS_MEDIA_BURST
     if (slot) {
@@ -82,6 +105,7 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     (void)slot;
 #endif
     for (size_t i = 0; i < bytes; ++i) dest[i] = pcm[i];
+#endif
     if (!c->pending[stream]) {
         c->length[stream] = bytes;
         c->offset[stream] = 0;
@@ -106,10 +130,14 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     if (!space) return 0;
     if (stream == I30_MIX_MEDIA && remaining > space) remaining = space;
     if (!remaining && (stream == I30_MIX_MEDIA || !c->audio.resampler.phase)) return -1;
+#ifdef OASIS_DEV48
+    const uint8_t *head=c->queued[stream==I30_MIX_MEDIA?c->media_head:4]+10;
+#else
     const uint8_t *head = c->packet[stream];
 #ifdef OASIS_MEDIA_BURST
     if (stream == I30_MIX_MEDIA && c->media_head)
         head = c->extra_media[c->media_head - 1U];
+#endif
 #endif
     result = i30_trial_push(&c->audio, stream, c->audio.session[stream],
                             head + c->offset[stream], remaining, &consumed);

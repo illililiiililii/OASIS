@@ -81,7 +81,7 @@ typedef struct VideoWorker {
     I30Video *decoder;
     uint8_t *data;
     unsigned capacity, size, code;
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
     unsigned payload_offset;
 #endif
     int pending, can_paint, rendered;
@@ -561,7 +561,10 @@ static uint32_t video_worker(void *context)
             continue;
         if (status != 0)
             return 1;
-#ifdef I30_WORKER_EXCHANGE
+#ifdef OASIS_DEV48
+        job->rendered = i30_video_owned47(job->decoder, job->can_paint ? &target : 0,
+                                          job->data + job->payload_offset, job->size);
+#elif defined(I30_WORKER_EXCHANGE)
         uint8_t *payload = job->data;
         payload += job->payload_offset;
         job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0, payload, job->size);
@@ -617,7 +620,7 @@ static void start_worker(Projection *video)
     }
 }
 
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
 static int submit_worker(Projection *video, unsigned code, uint8_t *message, unsigned prefix,
                          unsigned size, int can_paint)
 {
@@ -628,11 +631,11 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
 #endif
     if (job->pending || size > I30_VIDEO_INPUT_LIMIT || !EventModify(job->revoked, 2U))
         return 0;
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
     if (!video->wire->exchange ||
         !video->wire->exchange(video->wire->context, message, size + prefix, &job->data, &job->capacity))
         return 0;
-    job->payload_offset = prefix;
+    job->payload_offset = I30_AU_HEAD + prefix;
 #else
     if (size > job->capacity) {
         if (job->data)
@@ -983,13 +986,22 @@ static int touch_window(Projection *video, unsigned request, uint32_t *result)
 
 static int reset_pointer(Projection *video)
 {
+#ifdef OASIS_DEV48
+    /* Never put a phone release behind a second wait on an unresponsive
+     * OEM window. Disable capture even if the protected send failed. */
+    int released = send_touch(video, I30_TOUCH_UP, video->x, video->y);
+#endif
     if (video->touch_enabled) {
         uint32_t result;
         touch_window(video, I30_TOUCH_DISABLE, &result);
         video->touch_enabled = 0;
     }
     video->touch_timeouts = 0;
+#ifdef OASIS_DEV48
+    return released;
+#else
     return send_touch(video, I30_TOUCH_UP, video->x, video->y);
+#endif
 }
 
 #ifdef OASIS_GRACE19
@@ -1490,6 +1502,9 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
         if (!video->shared_audio)
             return 0;
         i30_trial_channels_init(video->shared_audio);
+#ifdef OASIS_DEV48
+        video->shared_audio->receiving = video->wire->audio_slots;
+#endif
         video->shared_audio->audio.queue.attenuate_media = 1;
         video->shared_audio_tick = GetTickCount();
     }
@@ -2326,7 +2341,7 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     int rendered;
     if (video->worker.thread) {
         if (message)
-#ifdef I30_WORKER_EXCHANGE
+#if defined(I30_WORKER_EXCHANGE) || defined(OASIS_DEV48)
             return submit_worker(video, code, message, prefix, length - prefix, can_paint);
 #else
             return submit_worker(&video->worker, code, message + prefix, length - prefix, can_paint);

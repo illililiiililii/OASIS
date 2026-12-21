@@ -51,7 +51,7 @@ class Phone(Timed):
         return TlsUsbClient.StretchDIBits(self,dc,x,y,width)
 
 
-def exercise(dll,creds,ctx,frames):
+def exercise(dll,creds,ctx,frames,phone=Phone):
     checks=None
     for mode in ('scalar','control','missing','symbol','split','damage','reject'):
         data=frames.copy()
@@ -59,7 +59,7 @@ def exercise(dll,creds,ctx,frames):
             data=[frames[0][:27],frames[0][27:35],frames[0][35:]]+frames[1:]
         if mode=='damage':
             data=frames[:3]+[b'\0\0\1\xe5\x10',b'\0\0\1\x41\x80']+frames[:7]
-        g=Phone(dll,creds,ctx,data,False,False)
+        g=phone(dll,creds,ctx,data,False,False)
         g.mode,g.user_exit,g.slot_count=mode,True,4
         g.reject_rgb565=mode=='reject'
         g.checks=[]

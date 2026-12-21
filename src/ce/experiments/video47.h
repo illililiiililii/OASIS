@@ -15,7 +15,10 @@ typedef struct {
     void *module;
     int (*step)(uint8_t*,int,unsigned*);
     int (*close)(void);
-    uint8_t *scratch,*packed;
+    uint8_t *scratch;
+#ifndef OASIS_DEV48
+    uint8_t *packed;
+#endif
     unsigned capacity, config, wait_idr, skipped, errors, using_bsd;
     uint8_t params[PARAM47];
 } Scalar47;

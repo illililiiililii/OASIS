@@ -198,7 +198,9 @@ void i30_video_close(I30Video *video)
 #ifdef OASIS_DEV47
         if(video->sw.module)unload47(&video->sw);
         free(video->sw.scratch);
+#ifndef OASIS_DEV48
         free(video->sw.packed);
+#endif
 #endif
         h264bsdShutdown(&video->decoder);
         free(video->frame565);
@@ -245,6 +247,13 @@ static int paint_from_yuv_bgra(I30Video *video, const I30VideoTarget *target,
     if (!pixels)
         return -1;
     I30_STAGE_BEGIN(bgra_tick, video->diag);
+#ifdef OASIS_DEV48
+    if (!data) {
+        const Frame47 *f = &video->sw.frame;
+        i30_bgra_planes(geometry->coded_w, geometry->coded_h, f->plane[0],
+                        f->plane[1], f->plane[2], f->stride, pixels);
+    } else
+#endif
 #ifdef I30_VIDEO_NEON_BGRA
     if (
 #ifdef I30_VIDEO_NEON_BGRA_OPT_IN

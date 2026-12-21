@@ -50,16 +50,31 @@ class Trial(v.NativeMenuVideoRun):
             self.closing.set()
 
 
+def selection(args):
+    if args == ['--samsung']:
+        return ROOT,DRIVER,CODEC,PINS
+    if args == ['--samsung','--dev48']:
+        root=lab.WORK/'astra48'
+        driver=root/'pc2-dev48-worker/i30usb.dll'
+        codec=root/'i30sf48.dll'
+        return root,driver,codec,{
+            ROM:PINS[ROM], lab.CLOCK:PINS[lab.CLOCK],
+            driver:'f73b5dab95d4b76fa9ccb296742b234b08933d842f39124e1cf54b4056b8a02f',
+            codec:'8c724a535a1e9dafbd7b0fa54e0c760cc85bc85b4b405a38212b2e54a9a90e1b'}
+    raise ValueError('choose --samsung or --samsung --dev48')
+
+
 def main():
-    if not __debug__ or sys.argv[1:] != ['--samsung'] or lab.disk_usage(lab.WORK).free < 10*1024**3:
+    root,driver,codec,pins=selection(sys.argv[1:])
+    if not __debug__ or lab.disk_usage(lab.WORK).free < 10*1024**3:
         raise ValueError('explicit PC Samsung test only')
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     journals = installed(a009=True,service=True)
-    assert all(lab.file_hash(path)==pin for path,pin in PINS.items())
+    assert all(lab.file_hash(path)==pin for path,pin in pins.items())
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
     with (lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,
-          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=ROOT) as t):
+          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=root) as t):
         image = v.AppPartitionOverlay(m,a)
         first = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
@@ -67,12 +82,12 @@ def main():
         image.seek(0)
         lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
         with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
-            fs.remove("/Application/NAVI/"+DRIVER.name)  # replace only in the volatile FAT map
-            assert not fs.exists('/Application/NAVI/'+CODEC.name)
-            for p in (DRIVER,CODEC):
+            fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
+            assert not fs.exists('/Application/NAVI/'+codec.name)
+            for p in (driver,codec):
                 fs.writebytes('/Application/NAVI/'+p.name,p.read_bytes())
         with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
-            for p in (DRIVER,CODEC):
+            for p in (driver,codec):
                 assert fs.readbytes('/Application/NAVI/'+p.name)==p.read_bytes()
         card.initial_sectors = sectors
         print('volatile candidate verified',flush=True)
