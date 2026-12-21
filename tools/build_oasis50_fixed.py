@@ -1,0 +1,95 @@
+"""Build an offline ARM ELF or local PC emulator DLL, reusing the local FFmpeg 7.1.1 scalar build."""
+from pathlib import Path
+import os
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+SRC = Path(__file__).resolve().parents[1]
+UNITS = """allcodecs aacsbr aac/aacdec_usac aac/aacdec aac/aacdec_tab aac/aacdec_fixed aactab aacsbr_fixed
+aacps_common aacps_fixed kbdwin sbrdsp_fixed aacpsdsp_fixed cbrt_data_fixed
+adts_header mpeg4audio mpeg4audio_sample_rates""".split()
+
+
+def build(ff, dest):
+    ff = ff.resolve()
+    dest = dest.resolve()
+    if dest.exists() or (ff/'RELEASE').read_text().strip() != '7.1.1':
+        raise ValueError('fresh ELF destination and FFmpeg 7.1.1 required')
+    import json
+    from hashlib import sha256
+    if not __debug__:
+        raise ValueError('checks required')
+    assert [sha256((ff/p).read_bytes()).hexdigest() for p in
+            ('libavcodec/libavcodec.a','libavutil/libavutil.a')]==[
+        '2fe796ad11330a96d9f76247e8d522f24205a267279f2723a6d4c1d2b5007ad3',
+        '21e8dcaa8158d57a5eec4c738e3670afd8bf5ed498131ff3e0b6e3b10ee91aa8']
+    for flag in ('HAVE_NEON','HAVE_VFP','HAVE_VFPV3','CONFIG_GPL','CONFIG_NONFREE'):
+        assert '#define '+flag+' 0' in (ff/'config.h').read_text().splitlines()
+    with TemporaryDirectory(dir=dest.parent) as work:
+        (Path(work)/'libavcodec').mkdir()
+        (Path(work)/'libavcodec/codec_list.c').write_text(
+            'static const FFCodec * const codec_list[] = {&ff_aac_fixed_decoder, NULL};')
+        args = [os.environ['GD13MY_HOME_CC'], '-mcpu=arm926ej-s', '-marm', '-mfloat-abi=soft',
+                '-O3', '-fno-strict-aliasing', '-Wno-error=incompatible-pointer-types', '-fno-tree-vectorize', '-fno-short-enums', '-ffunction-sections',
+                '-fdata-sections', '-std=gnu11','-DHAVE_AV_CONFIG_H', '-I.',
+                '-I'+str(ff), '-I'+str(SRC/'src/ce/experiments')]
+        for name,defs in [('config.h',['ADTS_HEADER','MPEG4AUDIO']),
+                          ('config_components.h',['AAC_FIXED_DECODER'])]:
+            conf = (ff/name).read_text()
+            for d in defs:
+                old = '#define CONFIG_'+d+' 0'
+                if old not in conf:
+                    raise ValueError('unexpected config '+d)
+                conf = conf.replace(old,old[:-1]+'1')
+            (Path(work)/name).write_text(conf)
+            args += ['-include',name]
+        # Bound AVTX to the fixed AAC workload. No edits to shared FFmpeg sources.
+        util = ff/'libavutil'
+        tx = (util/'tx.c').read_text()
+        tx = tx.replace('    ff_tx_codelet_list_float_c,','').replace('    ff_tx_codelet_list_double_c,','')
+        if 'if (!len || type' not in tx:
+            raise ValueError('unexpected AVTX revision')
+        (Path(work)/'tx.c').write_text(tx.replace('if (!len || type','if (len <= 0 || len > 4096 || type'))
+        template = (util/'tx_template.c').read_text().splitlines()
+        for i in range(13,22):
+            n = str(1<<i)
+            template = [line for line in template if not line.strip().startswith(
+                ('SR_TABLE('+n+')','DECL_SR_CODELET('+n+',','&TX_NAME(ff_tx_fft'+n+'_ns_def)'))]
+        (Path(work)/'tx_template.c').write_text(chr(10).join(template)+chr(10))
+        (Path(work)/'tx_int32.c').write_bytes((util/'tx_int32.c').read_bytes())
+        args += ['-iquote',str(util),'tx.c','tx_int32.c',str(SRC/'tests/oasis50_fixed.c')]
+        args += [str(ff/'libavcodec'/(unit+'.c')) for unit in UNITS]
+        pe = dest.name=='i30lc50.dll'
+        target = Path(work)/'lc.elf' if pe else dest
+        if pe:
+            import build_ce_usb as build_usb
+            from build_ce_minimal import import_assembly, native_sections, pe_image
+            api=('VirtualAlloc','VirtualFree')
+            names=('start50','step50','stop50','used50')
+            rom=Path(os.environ['GD13MY_HOME_EXPORTS'])
+            exports={e['name']:e['ordinal'] for e in json.loads(rom.read_bytes())['modules']['coredll.dll']['exports']}
+            (Path(work)/'import.S').write_text(import_assembly(exports,api))
+            (Path(work)/'lc.ld').write_text((SRC/'src/ce/ce_minimal.ld').read_text().replace(
+                '*(.data .data.*)','*(.data .data.*) *(.bss .bss.* COMMON)'))
+            args += ['-DI30_AAC50_DLL','-I'+str(SRC/'tests'),'-mword-relocations','import.S',
+                     '-Wl,--emit-relocs,--gc-sections,-T,lc.ld'+''.join(',-u,'+n for n in names)]
+        elif dest.suffix=='.elf':
+            args += ['-Wl,--gc-sections,-Ttext=0x10000,-e,start50,-u,step50,-u,stop50,-u,used50']
+        else:
+            raise ValueError('use .elf or i30lc50.dll')
+        args += ['-nostdlib',
+                 '-Wl,--start-group',str(ff/'libavcodec/libavcodec.a'),
+                 str(ff/'libavutil/libavutil.a'),'-lm','-lc','-lgcc','-lnosys',
+                 '-Wl,--end-group','-o',str(target)]
+        subprocess.run(args,cwd=work,check=True)
+        if pe:
+            sections,entry,directory,iat=native_sections(target)
+            data=pe_image(build_usb.dll_sections(target,sections,dest.name,names),entry,directory,iat,api,dll=True)
+            with dest.open('xb') as f:
+                f.write(data)
+            print(sha256(data).hexdigest(),len(data))
+
+
+if __name__=='__main__':
+    build(*map(Path,sys.argv[1:]))

@@ -77,15 +77,34 @@ class Direct(Current):
         return 0
 
 
+class Rendered(Direct):
+    nonzero=0
+    blocks=0
+
+    def waveOutWrite(self,dev,hdr,size,*args):
+        result=super().waveOutWrite(dev,hdr,size,*args)
+        assert self.word(hdr+4)==3840
+        self.blocks+=1
+        self.nonzero+=int(any(self.cpu.mem_read(self.word(hdr),3840)))
+        return result
+
+
 def prepare(name):
-    assert name in ('null','adts','raw')
+    assert name in ('null','adts','raw','lc')
     _,dll,_,pins=selection(name,lab.WORK/'astra50',legacy(['--samsung','--dev49']))
     image=dll.read_bytes()
     assert sha256(image).hexdigest()==pins[dll]
     usb.ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS'])
     files=usb.bench_files()
     files={key:value for key,value in files.items() if key.startswith('i30-aare-client')}
-    guest=Direct(dll,files,AudioMonitor(image))
+    if name=='lc':
+        from oasis50_mix import Dual
+        class Playback(Dual,Rendered):
+            pass
+        guest=Playback(dll,files,AudioMonitor(image))
+        guest.mount_audio()
+    else:
+        guest=Direct(dll,files,AudioMonitor(image))
     assert sha256(dll.read_bytes()).hexdigest()==pins[dll]
     return guest
 
@@ -114,6 +133,9 @@ def main():
     try:
         g.started=monotonic()
         g.attach()
+        if isinstance(g,Rendered):
+            g.detach_audio()
+            print('PCM blocks, nonzero, peak commit',g.blocks,g.nonzero,g.lc.high)
         assert g.run(g.entry,(BASE,0,0))==1
         assert not (g.allocations or g.transfers or g.loaded or g.local_open or g.reserved)
         print('released',g.retired,g.error,g.peak_total,flush=True)

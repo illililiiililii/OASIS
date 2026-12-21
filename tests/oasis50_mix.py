@@ -1,0 +1,129 @@
+"""ARM CE AAC DLL + receiver + FFmpeg video under a strict synthetic TLS peer."""
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from oasis41_chain import run
+from oasis48_pipeline import Current, BASE, DEPS
+from oasis50_dll import Library
+from oasis50_compare import wrap,packets
+from oasis50_audio import AudioMonitor
+from verify_ff10 import WORK
+
+
+class Dual:
+    audio_loaded=False
+
+    def mount_audio(self):
+        path=WORK/'astra50/i30lc50.dll'
+        assert sha256(path.read_bytes()).hexdigest()=='01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'
+        self.lc=Library.__new__(Library)
+        self.lc.bind(path,self.cpu)
+        self.audio_entry=self.lc.sym['entry50']-self.base
+        assert self.run(self.audio_entry,(self.lc.base,1,0))==1
+
+    def detach_audio(self):
+        assert not self.audio_loaded
+        assert self.run(self.audio_entry,(self.lc.base,0,0))==1
+        assert not self.lc.reserved and not self.lc.committed
+
+    def LoadLibraryW(self,ptr,*args):
+        if self.text(ptr)==r'\DiskA\Application\NAVI\i30lc50.dll':
+            assert not self.audio_loaded
+            self.audio_loaded=True
+            return self.lc.base
+        return super().LoadLibraryW(ptr,*args)
+
+    def GetProcAddressW(self,h,ptr,*args):
+        if h==self.lc.base:
+            assert self.audio_loaded
+            return self.lc.sym[self.text(ptr)]
+        return super().GetProcAddressW(h,ptr,*args)
+
+    def FreeLibrary(self,h,*args):
+        if h==self.lc.base:
+            assert self.audio_loaded
+            self.audio_loaded=False
+            return 1
+        return super().FreeLibrary(h,*args)
+
+
+class Peer(Dual,Current):
+    owner_timeout_us=60000000
+    configs=0
+
+    def service_frame(self,data,channel=0,flags=0,*args,**kw):
+        if channel==4:
+            if data==bytes([128,0,8,1]):
+                data=bytes([128,0,8,4])
+            elif data==bytes([128,1,8,10,16,0]):
+                super().service_frame(data,4)
+                data=bytes.fromhex('00011190')
+                self.configs+=1
+        return super().service_frame(data,channel,flags,*args,**kw)
+
+    def dispatch_secure(self,ch,flags,msg):
+        if self.configs and ch==4 and msg==bytes([128,4,8,10,16,1]):
+            if not self.started_video:
+                # Let the peer open video independently of the 256-byte tail.
+                self.service_frame(bytes([0,7,8,0,16,3]),3,4)
+            self.configs-=1
+            return
+        if ch in (4,6) and msg[:2]==bytes([128,4]):
+            assert msg==bytes([128,4,8,ch+6,16,1])
+            self.credits.append(ch)
+            return
+        return super().dispatch_secure(ch,flags,msg)
+
+    def send_video(self,index):
+        if index==4:
+            self.service_frame(bytes([128,2]),4)
+            self.service_frame(bytes([128,1,8,10,16,0]),4)
+            self.service_frame(bytes(10)+self.music,4)
+        return super().send_video(index)
+
+
+def exercise(dll,creds,ctx,frames):
+    g=Peer(dll,creds,ctx,frames,False,False)
+    g.user_exit,g.slot_count,g.mode=True,4,'scalar'
+    g.ack_ms=[]
+    g.checks=[]
+    from array import array
+    import av
+    au=bytes(list(packets())[3])
+    ref=av.CodecContext.create('aac_fixed','r')
+    ref.extradata=bytes.fromhex('1190')
+    def block():
+        frame,=ref.decode(av.Packet(au))
+        return [x>>16 for pair in zip(*(array('i',bytes(p)) for p in frame.planes)) for x in pair][:2048]
+    first,second=block(),block()
+    assert any(first)
+    g.music=wrap(au)
+    g.guide=b'\x70\x17'*320
+    g.mount()
+    g.mount_audio()
+    monitor=AudioMonitor(dll.read_bytes())
+    monitor.clock=lambda:g.ms
+    monitor.install(g.cpu,g.base+monitor.lr,g.cpu.mem_read)
+    try:
+        g.attach()
+    finally:
+        print('stats',dict(monitor.stats),'wave',len(g.accepted),'auth',g.authenticated,g.debug[-4:])
+    g.detach_audio()
+    assert g.run(g.entry,(BASE,0,0))==1
+    assert g.authenticated and g.retired and g.replied and not g.allocations and not g.loaded
+    assert g.projected==12 and g.video_acks==12
+    assert monitor.stats['lc_frames']==3 and monitor.stats['lc_open']==2
+    assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
+    assert len(g.accepted)==3 and 6 in g.credits
+    assert monitor.stats['music_stop']==1 and monitor.stats['guide_stop']==1
+    assert monitor.stats['music_ack_sent']==5 and monitor.stats['guide_ack_sent']==1
+    assert monitor.stats['touch_down']==monitor.stats['touch_up']==2
+    assert g.accepted[0]==array('h',(6000+int(x/4) for x in first[:1920])).tobytes()
+    assert g.accepted[1]==array('h',(first+second)[1920:3840]).tobytes()
+    assert g.accepted[2]==array('h',first[:1920]).tobytes()
+    print('mixed, carry, restart: three exact blocks')
+
+
+if __name__=='__main__':
+    with TemporaryDirectory() as tmp:
+        run(Path(tmp),DEPS,True,candidate=exercise,dev49=True,audio50='lc')

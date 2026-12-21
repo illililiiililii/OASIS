@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'lc':'03c729a508527867fbfd06b1e0e5a5196baa4e10ad236d3b8ad357733b69de1e',
     'raw':'c1045df376fae8b6c36d05eee92e518e80899d9dad921c47de052494ae3ad021',
     'adts':'3618fd3ec45ae3ec4169f2710b31954fd6ab8643f202688cc1c3aaaa2f13c4da',
     'bt':'5f710f0e5e08e9545e033d06c3d48f3b62ef00f402a8a4a11cca207a65a64160',
@@ -17,6 +18,8 @@ PINS = {
 def selection(name, root, base):
     _, _, codec, pins = base
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
+    if name=='lc':
+        pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
     return root, driver, codec, {**{p:v for p,v in pins.items() if p.name!='i30usb.dll'},driver:PINS[name]}
 
 
@@ -124,6 +127,17 @@ class AudioMonitor(Monitor):
                 stats['adts_bytes']+=n
             else:
                 stats['unframed']+=1
+        elif kind==9:
+            stats['lc_open' if code else 'lc_open_failed']+=1
+        elif kind==10:
+            stats['lc_unload' if code else 'lc_residual']=n
+        elif kind==11:
+            stats['lc_frames' if code==4096 else 'lc_error']+=1
+            stats['lc_ms']+=n
+            stats['lc_max_ms']=max(stats['lc_max_ms'],n)
+        elif kind==12:
+            stats['lc_heap']=max(stats['lc_heap'],n)
+            return
         elif kind==7:
             stats[{2:'touch_down',3:'touch_up',4:'touch_move'}.get(code,'other_touch')]+=1
         if kind==1 and code==0 and ch==4 and stats['music_data']%32 not in (0,1):

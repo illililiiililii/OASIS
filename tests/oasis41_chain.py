@@ -44,7 +44,7 @@ class Timed(Mixed):
         return super().GetSystemTimeAsFileTime(output, *args)
 
 
-def run(tmp, deps, a009=False, *, candidate=None, dev48=False, dev49=False):
+def run(tmp, deps, a009=False, *, candidate=None, dev48=False, dev49=False, audio50=None):
     def cmd(*args):
         return subprocess.run(['C:/Program Files/Git/usr/bin/openssl.exe', *args], cwd=tmp,
                               check=True, capture_output=True).stdout
@@ -84,7 +84,7 @@ def run(tmp, deps, a009=False, *, candidate=None, dev48=False, dev49=False):
             pass
         else:
             raise AssertionError('accepted invalid enrollment')
-    current = build_enrolled(tmp, deps, profile, True, a009, dev47=candidate is not None and not (dev48 or dev49), dev48=dev48, dev49=dev49)
+    current = build_enrolled(tmp, deps, profile, True, a009, dev47=candidate is not None and not (dev48 or dev49), dev48=dev48, dev49=dev49, audio50=audio50)
     previous = WORKER/'i30usb.dll'
     assert sha256(previous.read_bytes()).hexdigest() == NEW[DRIVER]
     assert 'i30-aare-peer-sha256.txt'.encode('utf-16le') not in current.read_bytes()

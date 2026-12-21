@@ -4,6 +4,9 @@
 
 #include "ce_aa_video.h"
 #include "ce_aa_native_win.h"
+#ifdef OASIS_LC50
+#include "experiments/ce_lc50.h"
+#endif
 #include "ce_aa_field_diag.h"
 #ifdef I30_FIELD_DIAGNOSTICS
 #define FIELD_EVENT(video, name, a, b) i30_field_event((video)->diag, name, a, b)
@@ -140,6 +143,9 @@ typedef struct Projection {
 #ifdef I30_CE_WAVE_NATIVE
     int playback, usb_audio, audio_focused;
     enum VideoState audio_state;
+#ifdef OASIS_LC50
+    LC50 lc;
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     uint32_t music_wait_tick;
     unsigned music_wait;
@@ -1224,6 +1230,9 @@ static void receive_ui_config_reply(Projection *video, const uint8_t *message, u
  #ifdef I30_SHARED_AUDIO
 static void stop_shared_audio(Projection *video, unsigned mask)
 {
+#ifdef OASIS_LC50
+    if (mask & 1u) lc50_stop(&video->lc);
+#endif
     I30TrialChannels *channels = video->shared_audio;
 #ifdef OASIS_PROMPT_GAP
     video->gap_end = 0;
@@ -1915,6 +1924,34 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
     if (flags || video->audio_state == ADVERTISED)
         return 0;
 #if O50_MEDIA_CODEC == 2 || O50_MEDIA_CODEC == 4
+#ifdef OASIS_LC50
+    if (code == CODEC || code == DATA) {
+        if (!yield_preempted_audio(video)) return 0;
+        if (video->revoked_inflight & 1u) return 1;
+        if (video->audio_state != STREAMING || !video->audio_focused ||
+            i30_projection_surface() != video->window) return 0;
+        if (code == CODEC) {
+            if (length != 4 || !o50_asc(message+2,2) || !lc50_start(&video->lc,message+2))
+                return 0;
+            return audio_credit(video);
+        }
+        I30TrialChannels *c = video->shared_audio;
+        if (!video->lc.active || !c || !c->receiving || c->receiving[0] != message ||
+            length <= 10 || length > I30_TRIAL_PACKET_MAX ||
+            ((uintptr_t)(message+10) & 1) || o50_adts(message+10,length-10) != 1)
+            return 0;
+        /* The decoder copies the compressed AU before producing one block in
+         * the same 16 KiB owned receive slot. Queue rotation transfers ownership. */
+        uint8_t *pcm = c->receiving[0]+10;
+        DWORD start = GetTickCount();
+        int bytes = video->lc.step(pcm,length-10,1,(int16_t *)pcm);
+        o50(11,4,bytes,GetTickCount()-start);
+        if (bytes != 4096) return 0;
+        o50(8,0,1,length-10);
+        o50(12,4,0,video->lc.used());
+        return receive_shared_audio(video,I30_MIX_MEDIA,video->audio_session,pcm,4096);
+    }
+#else
     /* Never present compressed data to the PCM mixer. Codec-only messages
      * carry no timestamp. DATA carries the normal 8-byte media timestamp. */
     if (code == CODEC || code == DATA) {
@@ -1932,6 +1969,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             return 0;
         return audio_credit(video);
     }
+#endif
 #endif
     if (code == DATA) {
 #ifdef I30_SHARED_AUDIO
@@ -2920,6 +2958,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         CloseHandle(video.video_stopped);
 #ifdef I30_CE_WAVE_NATIVE
     release_audio(&video);
+#ifdef OASIS_LC50
+    lc50_stop(&video.lc);
+    if (video.lc.lib) o50(10,4,1,FreeLibrary(video.lc.lib));
+#endif
 #ifdef I30_SHARED_AUDIO
     if (video.shared_audio)
         LocalFree(video.shared_audio);

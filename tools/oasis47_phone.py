@@ -109,7 +109,8 @@ def main(controls=None, *, audio50=None):
         raise ValueError('explicit PC Samsung test only')
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
-    binaries={p:p.read_bytes() for p in (driver,codec)}
+    emitted=(driver,codec,root/'i30lc50.dll') if audio50=='lc' else (driver,codec)
+    binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     monitor = None
     if audio50:
@@ -136,11 +137,11 @@ def main(controls=None, *, audio50=None):
         lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
         with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
-            assert not fs.exists('/Application/NAVI/'+codec.name)
-            for p in (driver,codec):
+            assert not any(fs.exists('/Application/NAVI/'+p.name) for p in emitted[1:])
+            for p in emitted:
                 fs.writebytes('/Application/NAVI/'+p.name,binaries[p])
         with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
-            for p in (driver,codec):
+            for p in emitted:
                 assert fs.readbytes('/Application/NAVI/'+p.name)==binaries[p]
         card.initial_sectors = sectors
         print('volatile candidate verified',flush=True)
@@ -170,6 +171,13 @@ def main(controls=None, *, audio50=None):
                 machine.trial_operator = controls
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
+                if audio50 and result['stop']=='guest_error':
+                    # No serial trace, register arguments, stacks or payload bytes.
+                    print('pc,lr,count',result['pc'],result['stop_context']['lr'],result['exception_count'])
+                    for event in result['exceptions'][-3:]:
+                        print({k:event[k] for k in ('kind','number','opcode','pc','lr','access','address','fault_status',
+                                                    'delivery_stopped','instruction_pa') if k in event})
+                    raise RuntimeError('guest stopped during PC audio test')
             finally:
                 machine.stock_renderer.close()
                 machine.report_media()
