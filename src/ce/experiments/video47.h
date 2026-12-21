@@ -5,6 +5,9 @@
 #include "../gates/convert45.h"
 #undef OASIS_RGB47_FLAT
 enum { PARAM47=16384, PACKET47=512*1024, PAD47=64 };
+#ifdef OASIS_DEV49
+_Static_assert((unsigned)PACKET47 == (unsigned)I30_SCALAR_PACKET_LIMIT, "video pool and decoder disagree");
+#endif
 typedef struct {
     const uint8_t *plane[3];
     unsigned stride[3];

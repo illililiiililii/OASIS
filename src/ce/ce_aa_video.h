@@ -6,6 +6,9 @@
 #include "ce_aa_video_frame.h"
 
 enum { I30_VIDEO_INPUT_LIMIT = 2 * 1024 * 1024 };
+#ifdef OASIS_DEV49
+enum { I30_SCALAR_PACKET_LIMIT = 512 * 1024 };
+#endif
 
 typedef struct I30Video I30Video;
 

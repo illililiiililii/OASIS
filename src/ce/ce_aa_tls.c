@@ -1810,11 +1810,21 @@ static int reserve_video_message(Session *s, unsigned size)
 {
     if (size <= s->video_capacity)
         return 1;
+#ifdef OASIS_DEV49
+    /* Round the compressed data, not its AAP timestamp/header. Oversize
+     * messages must still be authenticated and assembled in full, but
+     * the decoder cannot consume them, so don't double the allocation. */
+    unsigned capacity = 16384U;
+    while (capacity + 10U < size && capacity < I30_SCALAR_PACKET_LIMIT)
+        capacity *= 2U;
+    capacity = capacity + 10U < size ? size : capacity + 10U;
+#else
     unsigned capacity = s->video_capacity ? s->video_capacity : 16384U;
     while (capacity < size)
         capacity *= 2U;
     if (capacity > VIDEO_MESSAGE_LIMIT)
         capacity = VIDEO_MESSAGE_LIMIT;
+#endif
     /* Only grow before the first fragment. The previous message was consumed. */
     if (s->video_buffer)
         LocalFree(s->video_buffer);

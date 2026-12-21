@@ -2505,6 +2505,14 @@ static int poll_worker(Projection *video)
     }
 #endif
     job->pending = 0;
+#ifdef OASIS_DEV49
+    /* The done event transfers ownership back. Do not circulate a rejected
+     * multi-megabyte AU through both slots for the rest of the session. */
+    if (job->size > I30_SCALAR_PACKET_LIMIT && !LocalFree(job->data)) {
+        job->data = 0;
+        job->capacity = 0;
+    }
+#endif
     return paint_packet(video->wire, video, job->code, 0, job->size + (job->code == DATA ? 10U : 2U));
 }
 #endif
