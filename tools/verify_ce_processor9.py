@@ -13,7 +13,7 @@ from verify_av8 import inspect_rom, module_details, read_members
 NEON = 0x8000001b
 
 
-def check(folder):
+def check(folder, *, classifier=None):
     streams = read_members((folder/'BSP.hdr').read_bytes(), (folder/'BSP.spd.000').read_bytes())
     image, = (raw for _, _, raw, entry, _ in streams if entry['name'] == 'kernel')
     assert sha256(image).hexdigest() == '272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e'
@@ -117,6 +117,10 @@ def check(folder):
     prev, new = 0x20004000,0x20006000
     put(0x20002000+0xb4,prev)
     put(0x20002000+0x94,new)
+    if classifier:
+        from unicorn.arm_const import UC_ARM_REG_FPSCR
+        cpu.reg_write(UC_ARM_REG_FPSCR,0x400000)
+        put(new+0xa4,0x800000)
     for i in range(32):
         cpu.reg_write(UC_ARM_REG_D0+i,0x101000+i)
         if i<16:
@@ -127,6 +131,21 @@ def check(folder):
     assert all(word(prev+0xac+8*i)==0x101000+i for i in range(16))
     assert all(cpu.reg_read(UC_ARM_REG_D0+i)==0x202000+i for i in range(16))
     assert all(cpu.reg_read(UC_ARM_REG_D0+i)==0x101000+i for i in range(16,32))
+    if classifier:
+        assert word(prev+0xa4)==0x400000 and cpu.reg_read(UC_ARM_REG_FPSCR)==0x800000
+        # Standalone ROM fragment with synthetic data. Opcode values are
+        # arguments, never executed by this kernel fragment.
+        ptr=word(0x8401faf4)
+        assert ptr==0x85515000
+        for enabled in (0,1):
+            put(ptr,enabled)
+            for opcode in classifier:
+                cpu.reg_write(UC_ARM_REG_R0,opcode)
+                cpu.reg_write(UC_ARM_REG_LR,end)
+                run(0x8401fabc,end)
+                result=cpu.reg_read(UC_ARM_REG_R0)
+                assert result==int(enabled and ((opcode>>8)&15) in (10,11))
+                if enabled:classifier[opcode]=result
     return dict(saved_d=16,upper_d_unchanged=16,stub=hex(stub),trap=hex(trap),method=method,kernel=hex(targets[0]),
                 callback=hex(callback),emulated_midr=hex(observed[0]),
                 oem_ids={hex(k):hex(v) for k,v in features.items()},neon=0)
