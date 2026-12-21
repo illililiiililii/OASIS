@@ -61,7 +61,9 @@ class Trial(v.NativeMenuVideoRun):
                   dict(self.metrics.stats),[k for k,x in (
                       ('discovery',AUTH),('scalar',b'O47 scalar ready'),('bsd',b'O47 h264bsd'),
                       ('memory_fallback',b'O48 scalar memory fallback'),('frame',v.FIRST_FRAME),('bgra',b'O47 GDI32'),('goodbye',b'authenticated GOODBYE'),
-                      ('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
+                      ('read_deadline',b'USB read deadline reached'),('read_cancel',b'USB read cancelled'),
+                      ('receive_failed',b'could not receive a protected AAP message'),
+                      ('local_exit',b'OASIS local GOODBYE sent'),('release',v.DISPLAY_RELEASED),('fault',b'FAULT:')) if x in u],
                   'idr',u.count(b'O47 waiting IDR'),u.count(b'O47 IDR restored'),flush=True)
         if self.trial_operator:
             self.trial_operator.poll(self)

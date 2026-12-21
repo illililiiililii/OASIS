@@ -33,7 +33,8 @@ def check(profile):
     tick=0
     mon.mark_loss()
     for n,(channel,code,size) in enumerate([(4,0,8202)]*405+[(6,0,650),(0,18,4),(3,0,151),
-                                                (4,0,8202),(4,0x8002,2),(4,0,8202)]):
+                                                (4,0,8202),(4,0x8002,2),(4,0,8202),
+                                                (0,11,5),(0,12,5),(0,15,4),(0,16,2)]):
         tick=n*64
         if n==300:mon.mark_loss()
         cpu.mem_write(stack+0x1c,channel.to_bytes(4,'little'))
@@ -44,6 +45,8 @@ def check(profile):
     assert mon.stats['peak_8192_run']==pcm_run(lines)['packets']==405 and mon.run==1
     assert mon.stats['music_data']==407 and mon.stats['music_stop']==1
     assert mon.stats['focus_requests']==mon.stats['guide_data']==mon.stats['video_data']==1
+    for tag in ('peer_ping','peer_pong','peer_goodbye','peer_goodbye_reply'):
+        assert mon.stats[tag]==1
     window,=mon.report()['recent']
     assert window['end']=='stop' and window['guest_ticks']==(405+3+1)*64
     assert window['music_packets']==406 and window['music_bytes']==406*8192

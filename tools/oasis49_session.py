@@ -6,9 +6,10 @@ from pathlib import Path
 import re
 import sys
 
-EVENTS = ('discovery','scalar','bsd','memory_fallback','frame','bgra','goodbye','release','fault')
+EVENTS = ('discovery','scalar','bsd','memory_fallback','frame','bgra','goodbye','local_exit','read_deadline','read_cancel','receive_failed','release','fault')
 ACTIONS = ('tap','drag','arm','radio','media','dmb','nav','menu','end')
-METRICS = ('music_data','music_bytes','guide_data','guide_bytes','music_stop','focus_requests',
+METRICS = ('music_data','music_bytes','guide_data','guide_bytes','music_stop','guide_stop','video_stop',
+           'peer_goodbye','peer_goodbye_reply','peer_ping','peer_pong','focus_requests',
            'loss_attempt','video_data','video_bytes','pcm_queued','pcm_busy','pcm_error',
            'video_codec','video_ack_sent','video_ack_failed','music_ack_sent','music_ack_failed',
            'guide_ack_sent','guide_ack_failed','wave_nonzero','peak_8192_run','touch_down','touch_move','touch_up','touch_failed')
@@ -23,6 +24,7 @@ def summarize(raw):
     events={}
     samples=[]
     transfers=[]
+    credits=[]
     actions=[]
     cycles=[]
     counters=None
@@ -31,6 +33,7 @@ def summarize(raw):
     pending=None
     profile=None
     verified=False
+    fresh=False
     for line in raw.decode('utf8',errors='replace').splitlines():
         if line.startswith('control directory '):
             if profile:raise ValueError('multiple sessions')
@@ -41,15 +44,30 @@ def summarize(raw):
             clock=True
         elif line.startswith('AAP counters '):
             counters=literal_eval(line[13:])
+            fresh=True
             if pending is not None:
                 pending['at_request']=numeric(counters['counts'])
                 pending=None
         elif re.match(r'^\d+ \d+ (True|False) ',line):
             sec,tick=map(int,line.split()[:2])
-            if counters and counters['bound']:
+            if fresh and counters and counters['bound']:
+                fresh=False
+                if cycles and 'clear_tick' in cycles[-1]:
+                    cycle=cycles[-1]
+                    # Record protocol progress only. It cannot prove LCD content.
+                    before=cycle['at_request']
+                    after=counters['counts']
+                    checks=('video_stop','video_codec','video_data','video_ack_sent')
+                    if (tick>cycle['clear_tick'] and 'post_clear_progress' not in cycle
+                            and all(after.get(k,0)>before.get(k,0) for k in checks)):
+                        cycle['post_clear_progress']=dict(sample_tick=tick,**{k:after[k] for k in checks})
                 usb=literal_eval(line[line.index('{'):line.index('}')+1])
                 transfers.append([usb.get(k,0) for k in
                                   ('read_calls','read_bytes','read_us','read_failed','read_wait_us','write_us')])
+                # Old observer builds did not monitor credit calls. Preserve
+                # missing counters as null, never infer a failed send.
+                credits.append([counters['counts'].get(k) for k in
+                                ('video_ack_sent','music_ack_sent','music_bytes')])
                 samples.append([sec,tick,*[counters['counts'].get(k,0) for k in
                                ('video_data','music_data','pcm_queued','pcm_busy','wave_nonzero')]])
             for tag in EVENTS:
@@ -60,10 +78,14 @@ def summarize(raw):
             _,idx,tick=line.split()
             pending=dict(index=int(idx),rear_tick=int(tick))
             cycles.append(pending)
+            fresh=False
         elif line.startswith('clear '):
             _,idx,tick=line.split()
             if not cycles or cycles[-1]['index']!=int(idx):raise ValueError('unmatched clear')
+            if pending or 'clear_tick' in cycles[-1] or int(tick)<cycles[-1]['rear_tick']:
+                raise ValueError('invalid clear')
             cycles[-1]['clear_tick']=int(tick)
+            fresh=False
         elif line.startswith('final '):
             fields=line.split()[1:]
             if len(fields)!=4 or any(v not in ('True','False') for v in fields):
@@ -89,6 +111,10 @@ def summarize(raw):
                     video_data=delta[2],music_data=delta[3],queued=delta[4],busy=delta[5],
                     wave_nonzero=delta[6],reads=usbs[0],read_bytes=usbs[1],read_us=usbs[2],
                     read_failed=usbs[3],read_wait_us=usbs[4],write_us=usbs[5])
+        if credits[lo][1] is not None and credits[hi][1] is not None:
+            for j,name in enumerate(('video_ack_sent','music_ack_sent','music_bytes')):
+                if credits[lo][j] is not None and credits[hi][j] is not None:
+                    window[name]=credits[hi][j]-credits[lo][j]
     return dict(profile=profile,log_sha256=sha256(raw).hexdigest(),clock_hz=44100,
                 first_sample_wall_s_guest_tick=events,actions=actions,rear=cycles,
                 columns=['host_s','guest_ticks','video_data','music_data','pcm_queued','pcm_busy','wave_nonzero'],

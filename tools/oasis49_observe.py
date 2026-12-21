@@ -64,8 +64,10 @@ class Monitor:
                 self.stats['video_codec'] += 1
             elif code == 0x8002:
                 self.stats[name + '_stop'] += 1
-        elif channel == 0 and code == 18:
-            self.stats['focus_requests'] += 1
+        elif channel == 0 and code in (11, 12, 15, 16, 18):
+            key = {11:'peer_ping', 12:'peer_pong', 15:'peer_goodbye',
+                   16:'peer_goodbye_reply', 18:'focus_requests'}[code]
+            self.stats[key] += 1
 
     def install(self, cpu, lr, read):
         if self.bound or lr & 4095 != CLOCK_LR & 4095 or lr < CLOCK_LR:
