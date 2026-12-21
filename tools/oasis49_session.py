@@ -130,6 +130,9 @@ def summarize(raw):
                     wave_nonzero=delta[6],reads=usbs[0],read_bytes=usbs[1],read_us=usbs[2],
                     read_failed=usbs[3],read_wait_us=usbs[4],write_us=usbs[5])
         if credits[lo][1] is not None and credits[hi][1] is not None:
+            # A periodic snapshot can fall between dispatch and ACK return.
+            # Preserve both endpoints so a delta discrepancy can be audited.
+            window['music_ack_at_samples']=[credits[lo][1],credits[hi][1]]
             for j,name in enumerate(('video_ack_sent','music_ack_sent','music_bytes')):
                 if credits[lo][j] is not None and credits[hi][j] is not None:
                     window[name]=credits[hi][j]-credits[lo][j]

@@ -35,9 +35,11 @@ AAP counters {'bound':True,'counts':{'music_data':3,'video_data':11,'wave_nonzer
         self.assertEqual(window['video_data'],0)
         self.assertEqual(window['music_data'],2)
         self.assertNotIn('music_ack_sent',window)
+        self.assertNotIn('music_ack_at_samples',window)
         measured=interval.replace(b"'music_data':",b"'video_ack_sent':12,'music_ack_sent':")
         measured=measured.replace(b"'video_data':",b"'music_data':3,'video_data':")
         window=summarize(self.sample.replace(b'operator arm',measured+b'operator arm'))['active_window']
+        self.assertEqual(window['music_ack_at_samples'],[1,3])
         self.assertEqual((window['video_ack_sent'],window['music_ack_sent']),(0,2))
 
     def test_progress_requires_fresh_post_clear_sample(self):

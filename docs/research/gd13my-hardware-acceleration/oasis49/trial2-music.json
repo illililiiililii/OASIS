@@ -1,0 +1,307 @@
+{
+  "profile": "trial2",
+  "log_sha256": "d9f85ecd1736ea6beee6b148b173e68de5b7f7c05f991b92dd4cd29cc761fab0",
+  "clock_hz": 44100,
+  "first_sample_wall_s_guest_tick": {
+    "discovery": [
+      139,
+      18932393
+    ],
+    "scalar": [
+      139,
+      18932393
+    ],
+    "frame": [
+      139,
+      18932393
+    ],
+    "read_cancel": [
+      292,
+      21558568
+    ],
+    "receive_failed": [
+      292,
+      21558568
+    ],
+    "release": [
+      292,
+      21558568
+    ]
+  },
+  "actions": [
+    [
+      "arm",
+      21127087
+    ],
+    [
+      "end",
+      21653599
+    ]
+  ],
+  "rear": [
+    {
+      "index": 1,
+      "rear_tick": 21137356,
+      "at_request": {
+        "focus_requests": 10,
+        "video_codec": 1,
+        "video_data": 13,
+        "video_bytes": 28471,
+        "video_ack_sent": 14,
+        "peak_8192_run": 431,
+        "music_data": 432,
+        "music_bytes": 3538944,
+        "pcm_queued": 921,
+        "music_ack_sent": 432,
+        "wave_nonzero": 921,
+        "dma_nonzero_block_bytes_1208434696": 7413120
+      },
+      "clear_tick": 21235680
+    }
+  ],
+  "columns": [
+    "host_s",
+    "guest_ticks",
+    "video_data",
+    "music_data",
+    "pcm_queued",
+    "pcm_busy",
+    "wave_nonzero"
+  ],
+  "active_window": {
+    "from_sample": 1,
+    "to_sample": 15,
+    "host_seconds": 113,
+    "guest_ticks": 1953389,
+    "video_data": 0,
+    "music_data": 397,
+    "queued": 847,
+    "busy": 0,
+    "wave_nonzero": 847,
+    "reads": 6754,
+    "read_bytes": 3271855,
+    "read_us": 1534944,
+    "read_failed": 0,
+    "read_wait_us": 0,
+    "write_us": 75349,
+    "music_ack_at_samples": [
+      7,
+      404
+    ],
+    "video_ack_sent": 0,
+    "music_ack_sent": 397,
+    "music_bytes": 3252224
+  },
+  "samples": [
+    [
+      139,
+      18932393,
+      6,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      147,
+      19042874,
+      13,
+      7,
+      14,
+      0,
+      14
+    ],
+    [
+      155,
+      19169607,
+      13,
+      33,
+      70,
+      0,
+      70
+    ],
+    [
+      163,
+      19299500,
+      13,
+      60,
+      128,
+      0,
+      128
+    ],
+    [
+      171,
+      19437116,
+      13,
+      89,
+      189,
+      0,
+      189
+    ],
+    [
+      179,
+      19568540,
+      13,
+      116,
+      245,
+      0,
+      245
+    ],
+    [
+      187,
+      19719101,
+      13,
+      145,
+      309,
+      0,
+      309
+    ],
+    [
+      195,
+      19871149,
+      13,
+      176,
+      375,
+      0,
+      373
+    ],
+    [
+      203,
+      20004949,
+      13,
+      203,
+      433,
+      0,
+      432
+    ],
+    [
+      212,
+      20145587,
+      13,
+      231,
+      492,
+      0,
+      492
+    ],
+    [
+      220,
+      20256756,
+      13,
+      255,
+      544,
+      0,
+      544
+    ],
+    [
+      228,
+      20383011,
+      13,
+      282,
+      601,
+      0,
+      599
+    ],
+    [
+      236,
+      20531673,
+      13,
+      310,
+      661,
+      0,
+      661
+    ],
+    [
+      244,
+      20691489,
+      13,
+      342,
+      729,
+      0,
+      729
+    ],
+    [
+      252,
+      20834470,
+      13,
+      372,
+      793,
+      0,
+      791
+    ],
+    [
+      260,
+      20996263,
+      13,
+      404,
+      861,
+      0,
+      861
+    ],
+    [
+      268,
+      21147221,
+      13,
+      434,
+      921,
+      0,
+      921
+    ],
+    [
+      276,
+      21266687,
+      13,
+      460,
+      921,
+      0,
+      921
+    ],
+    [
+      284,
+      21398368,
+      13,
+      489,
+      921,
+      0,
+      921
+    ],
+    [
+      292,
+      21558568,
+      13,
+      508,
+      921,
+      0,
+      921
+    ]
+  ],
+  "totals": {
+    "focus_requests": 10,
+    "video_codec": 1,
+    "video_data": 13,
+    "video_bytes": 28471,
+    "video_ack_sent": 14,
+    "peak_8192_run": 507,
+    "music_data": 508,
+    "music_bytes": 4161536,
+    "pcm_queued": 921,
+    "music_ack_sent": 432,
+    "wave_nonzero": 921,
+    "dma_nonzero_block_bytes_1208434696": 7438080,
+    "loss_attempt": 1
+  },
+  "loss_intervals": [
+    {
+      "end": "open",
+      "guest_ticks": 513474,
+      "host_ms": 30557,
+      "music_packets": 75,
+      "music_bytes": 614400
+    }
+  ],
+  "discovery_frame_destroyed_listener": [
+    true,
+    true,
+    false,
+    true
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "profile": "pc4",
+  "log_sha256": "6bfb21d076238de1cb4a86988fcde02b03484541f049d07f6af89ab6d6dadb94",
+  "clock_hz": 44100,
+  "first_sample_wall_s_guest_tick": {
+    "discovery": [
+      155,
+      18867218
+    ],
+    "scalar": [
+      155,
+      18867218
+    ],
+    "frame": [
+      155,
+      18867218
+    ],
+    "read_cancel": [
+      348,
+      21430548
+    ],
+    "receive_failed": [
+      348,
+      21430548
+    ],
+    "resume_timeout": [
+      348,
+      21430548
+    ],
+    "release": [
+      348,
+      21430548
+    ]
+  },
+  "actions": [
+    [
+      "arm",
+      21029266
+    ],
+    [
+      "end",
+      21498263
+    ]
+  ],
+  "rear": [
+    {
+      "index": 1,
+      "rear_tick": 21036386,
+      "at_request": {
+        "focus_requests": 8,
+        "video_start": 1,
+        "last_video_start_tick": 18785609,
+        "video_codec": 1,
+        "video_data": 11,
+        "video_bytes": 23649,
+        "video_ack_sent": 12,
+        "peak_8192_run": 429,
+        "music_data": 430,
+        "music_bytes": 3522560,
+        "pcm_queued": 917,
+        "music_ack_sent": 430,
+        "wave_nonzero": 917,
+        "dma_nonzero_block_bytes_1208434696": 7429760,
+        "pcm_busy": 1
+      },
+      "clear_tick": 21134776
+    }
+  ],
+  "columns": [
+    "host_s",
+    "guest_ticks",
+    "video_data",
+    "music_data",
+    "pcm_queued",
+    "pcm_busy",
+    "wave_nonzero"
+  ],
+  "active_window": {
+    "from_sample": 2,
+    "to_sample": 17,
+    "host_seconds": 121,
+    "guest_ticks": 1994921,
+    "video_data": 0,
+    "music_data": 407,
+    "queued": 868,
+    "busy": 1,
+    "wave_nonzero": 866,
+    "reads": 6902,
+    "read_bytes": 3343410,
+    "read_us": 1611894,
+    "read_failed": 0,
+    "read_wait_us": 0,
+    "write_us": 85302,
+    "music_ack_at_samples": [
+      10,
+      416
+    ],
+    "video_ack_sent": 0,
+    "music_ack_sent": 406,
+    "music_bytes": 3334144
+  },
+  "samples": [
+    [
+      146,
+      18743118,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      155,
+      18867218,
+      8,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      163,
+      18986624,
+      11,
+      10,
+      21,
+      0,
+      21
+    ],
+    [
+      171,
+      19122132,
+      11,
+      38,
+      81,
+      0,
+      81
+    ],
+    [
+      179,
+      19262286,
+      11,
+      67,
+      142,
+      0,
+      142
+    ],
+    [
+      187,
+      19418679,
+      11,
+      98,
+      209,
+      0,
+      209
+    ],
+    [
+      195,
+      19558825,
+      11,
+      127,
+      270,
+      0,
+      270
+    ],
+    [
+      203,
+      19695433,
+      11,
+      155,
+      330,
+      0,
+      330
+    ],
+    [
+      211,
+      19849947,
+      11,
+      185,
+      394,
+      0,
+      394
+    ],
+    [
+      219,
+      20001095,
+      11,
+      215,
+      458,
+      0,
+      456
+    ],
+    [
+      227,
+      20160628,
+      11,
+      246,
+      524,
+      0,
+      524
+    ],
+    [
+      235,
+      20318358,
+      11,
+      277,
+      590,
+      0,
+      588
+    ],
+    [
+      243,
+      20484669,
+      11,
+      309,
+      659,
+      0,
+      659
+    ],
+    [
+      251,
+      20602053,
+      11,
+      334,
+      712,
+      0,
+      712
+    ],
+    [
+      259,
+      20695006,
+      11,
+      354,
+      755,
+      1,
+      755
+    ],
+    [
+      267,
+      20815760,
+      11,
+      380,
+      810,
+      1,
+      808
+    ],
+    [
+      276,
+      20898377,
+      11,
+      398,
+      849,
+      1,
+      849
+    ],
+    [
+      284,
+      20981545,
+      11,
+      417,
+      889,
+      1,
+      887
+    ],
+    [
+      292,
+      21047930,
+      11,
+      433,
+      917,
+      1,
+      917
+    ],
+    [
+      300,
+      21085849,
+      11,
+      444,
+      917,
+      1,
+      917
+    ],
+    [
+      308,
+      21133568,
+      11,
+      459,
+      917,
+      1,
+      917
+    ],
+    [
+      316,
+      21183568,
+      11,
+      473,
+      917,
+      1,
+      917
+    ],
+    [
+      324,
+      21252025,
+      11,
+      493,
+      917,
+      1,
+      917
+    ],
+    [
+      332,
+      21299475,
+      11,
+      507,
+      917,
+      1,
+      917
+    ],
+    [
+      340,
+      21363033,
+      11,
+      525,
+      917,
+      1,
+      917
+    ],
+    [
+      348,
+      21430548,
+      11,
+      536,
+      917,
+      1,
+      917
+    ]
+  ],
+  "totals": {
+    "focus_requests": 8,
+    "video_start": 1,
+    "last_video_start_tick": 18785609,
+    "video_codec": 1,
+    "video_data": 11,
+    "video_bytes": 23649,
+    "video_ack_sent": 12,
+    "peak_8192_run": 535,
+    "music_data": 536,
+    "music_bytes": 4390912,
+    "pcm_queued": 917,
+    "music_ack_sent": 430,
+    "wave_nonzero": 917,
+    "dma_nonzero_block_bytes_1208434696": 7463040,
+    "pcm_busy": 1,
+    "loss_attempt": 1
+  },
+  "loss_intervals": [
+    {
+      "end": "open",
+      "guest_ticks": 458973,
+      "host_ms": 65424,
+      "music_packets": 105,
+      "music_bytes": 860160
+    }
+  ],
+  "discovery_frame_destroyed_listener": [
+    true,
+    true,
+    false,
+    true
+  ]
+}

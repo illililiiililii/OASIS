@@ -1,6 +1,6 @@
 # 다음 작업
 
-[OASIS 49 재생 시계 복원 후 실폰](research/gd13my-hardware-acceleration/oasis49/CLOCKED.md) trial2에서 인증과 FFmpeg 첫 화면 및 음향 전달 확인. 시작 로고에서 음악 DATA 연속 517개, 후방 표시 후 AA 복귀 실패. 두 ARM 후보의 합성 교차 입력 결과는 동일했다. 다음은 삼성폰 물리 재연결 후 pc4로 tools/oasis49_live.py --samsung --dev48 실행. 시계 누락 pc4 기록은 정량 비교에서 제외한다. [실기 HOLD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+[OASIS 49 삼성폰 대조](research/gd13my-hardware-acceleration/oasis49/PAIR.md) 12월 22일. 동일 재생 시계에서 pc4는 음악 없이 가상 후방 5회 복귀했다. 자동 음악 중 pc4와 trial2는 영상 정체, 최장 535·507개 연속 음악 DATA와 후방 복귀 실패를 재현했다. pc4에서 새 프레임 대기 만료를 확인했다. 다음은 선점 전 영상 정체가 시작되는 구간의 폰 송신과 게스트 수신 경계 분리다. 입력·ACK 순서와 8초 제한 유지. 앱 종료, 첫 안내와 실제 가청 출력은 미확인이다. A009 보존, A010 동결, [실기·DSP HOLD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 48](research/gd13my-hardware-acceleration/oasis48/README.md) PC에서는 삼성폰 정상 모드 물리 재삽입 후 pc4를 시험한다. Gate 0 로그 사본은 tools/gates48_review.py로 요약한다. 마커 잔존·불명은 중단한다. 47 키트와 SW46을 유지하며 실물 매체 작성·삽입·본체 실행·설치와 물리 DSP 제출은 별도 승인 전 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
