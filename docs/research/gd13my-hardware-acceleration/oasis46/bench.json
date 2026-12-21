@@ -1,0 +1,90 @@
+{
+  "log_sha256": "6c0d76678176d1db447952ef9786aef4682e26c8c74b1eadca4010d6f632f466",
+  "header": {
+    "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+    "mask": 15,
+    "hz": 32768,
+    "gops": 20,
+    "runs": 2,
+    "display": "not_opened"
+  },
+  "init_ticks": 13,
+  "sessions": [
+    {
+      "codec": "H264BSD",
+      "summary": {
+        "run": 0,
+        "frames": 240,
+        "dec": 2339399,
+        "wall_ms": 512622,
+        "idle_ms": 0,
+        "thread_100ns": 5098960000,
+        "decode_mfps": 3361,
+        "uy0": 700066,
+        "uy0_mfps": 2587,
+        "uy1": 481629,
+        "uy1_mfps": 2787,
+        "rgb0": 3944008,
+        "rgb0_mfps": 1251,
+        "rgb1": 2694124,
+        "rgb1_mfps": 1562,
+        "heap_peak_sample": 1486184,
+        "heap_before": 0,
+        "heap_after": 0,
+        "arena_peak": 1495040,
+        "free_min": 180379648,
+        "tick": 670719
+      },
+      "gop_heap_range": [
+        1486184,
+        1486184
+      ],
+      "gop_heap_delta": 0,
+      "ms_per_frame": {
+        "dec": 297.47,
+        "uy0": 89.018,
+        "uy1": 61.242,
+        "rgb0": 501.507,
+        "rgb1": 342.576
+      }
+    },
+    {
+      "codec": "FFMPEG",
+      "summary": {
+        "run": 1,
+        "frames": 240,
+        "dec": 1225048,
+        "wall_ms": 478417,
+        "idle_ms": 0,
+        "thread_100ns": 4763280000,
+        "decode_mfps": 6419,
+        "uy0": 674521,
+        "uy0_mfps": 4140,
+        "uy1": 481524,
+        "uy1_mfps": 4608,
+        "rgb0": 3944575,
+        "rgb0_mfps": 1521,
+        "rgb1": 2694599,
+        "rgb1_mfps": 2006,
+        "heap_peak_sample": 3208728,
+        "heap_before": 0,
+        "heap_after": 0,
+        "arena_peak": 3764224,
+        "free_min": 180297728,
+        "tick": 1149412
+      },
+      "gop_heap_range": [
+        3207960,
+        3207960
+      ],
+      "gop_heap_delta": 0,
+      "ms_per_frame": {
+        "dec": 155.773,
+        "uy0": 85.77,
+        "uy1": 61.229,
+        "rgb0": 501.579,
+        "rgb1": 342.636
+      }
+    }
+  ]
+}

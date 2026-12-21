@@ -146,7 +146,7 @@ def main(*, sw44=False, ram44=False, compare45=False, sw46=False):
     cmd=['--media',MEDIA,'--stock-launcher','--calibrate','--micom-stock-dir',OEM/'GD13MY',
          '--usb-disk',carrier,'--staged-usb',bundle,'--staged-usb-32k',
          '--boot-clock-mhz','32','--ui-control',panel,'--frame',folder/'oem.png',
-         '--seconds','1800','--disk',bare,'--empty-app-diagnostic','--volatile-partition','2']
+         '--seconds','3000' if sw46 else '1800','--disk',bare,'--empty-app-diagnostic','--volatile-partition','2']
     with read_share(MEDIA),bind(bundle,pin) as check,read_share(bare):
         sys.argv[1:]=list(map(str,cmd))
         check()

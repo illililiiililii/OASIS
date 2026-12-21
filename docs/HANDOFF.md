@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 46](research/gd13my-hardware-acceleration/oasis46/README.md) A009 보존·A010 동결. APP-return45 정상 복원과 콜드 부팅 119개 일치, 기존 리소스 11구간으로 실기 승격 보류. 관리자 정상·마커 잔존 조건의 내비게이션 손상 모형만 복구했다. SW46 동시 비교 480장 통과. Gate 0 PC 준비 완료, 물리 매체·실기 실행·설치·DSP 제출 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) A009 보존·A010 동결. APP 복원 편집본 45에서 PEM 삭제를 제외하고 원본 대비 설정·파일 전수표와 외부 사전·사후 검사를 추가했다. install.a 잔존·불명 시 진단 매체도 연결하지 않는다. 비상 파티션 경로 제외. Gate 0 PC 준비 완료, 실물 매체·실행·설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) Gate 0 PC 준비 완료. 진단 전용 gate0 ZIP과 새 SW 판독기를 사용한다. .061 게스트 각 240장 CRC·종료 정상. RAMFS 용량은 충분했지만 HKLM·USBD·인증·화면 소유권 미해결로 AA 임시 실행은 보류했다. APP 일반 복원과 비상 분기를 분리했다. DSP 정지 미확인. A009 보존, A010 동결, 실물 매체·실기·설치 HOLD. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

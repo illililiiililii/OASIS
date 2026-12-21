@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 46](research/gd13my-hardware-acceleration/oasis46/README.md) 물리 매체 사용 전 독립 진입과 마커 부재 확인 및 별도 승인 필요. Gate 0 이후 SW46만 독립 검토한다. APP-return45는 배치 불합격, 기존 보존형도 원본 RBMedia 무결성·연속성 및 실기 후방 안전 미확인. DSP dry-run 유지. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 과거 .061 Explorer 실제 절차와 순정 APP 의존성 확인 후 별도 승인된 Gate 0에서 순정 기준을 확보한다. Gate 1A SW는 DSP와 독립. 실기 설치와 USB 작업 HOLD. RAM AA 연구 종료, PCM·PHONE은 실기 이관. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) 승인 전 실물 작업 금지. 독립 Explorer 진입과 복귀, 전원, 진단 전용 USB 분리를 먼저 확인한다. SW와 DSP를 분리하며 3,600장은 실물 이관. 비상 모드에 일반 APP format=0 보장을 적용하지 않는다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

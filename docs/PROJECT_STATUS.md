@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 46](research/gd13my-hardware-acceleration/oasis46/README.md) 설정이 동일한 기존 118개 보존형 대비 APP-return45 적용 시 155,153섹터 추가 기록. 보호 구간 기록 0, 설정·인증 표식 유지. SW46은 기존·개선·동시 비교를 지원한다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
 [OASIS 45](research/gd13my-hardware-acceleration/oasis45/README.md) 예약 풀 재사용과 Bridge 동적 매핑 확인. 물리 제출은 정지 증명과 소유권 미확보로 보류. PC 색 변환 96회 CRC 일치, 정수 FFmpeg의 UYVY 약 29%, RGB565 약 32% 단축. 기존 배포본은 유지했다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
 
 [OASIS 44](research/gd13my-hardware-acceleration/oasis44/README.md) 디코더별 240장 I420·UYVY·RGB565 기준 일치. PC의 RAMFS와 DSP 정리 순서를 계측했다. 실차 성능과 복구 승인은 미확인이다. [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
