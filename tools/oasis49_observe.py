@@ -2,13 +2,13 @@
 from collections import Counter, deque
 from time import monotonic_ns
 from unicorn import UC_HOOK_CODE
-from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R6
+from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R3, UC_ARM_REG_R4, UC_ARM_REG_R6, UC_ARM_REG_R8
 
 # Reviewed ARM builds, selected only after validating the complete PE hashes.
 # Projection loop: after successful receive, R3=channel, R4=type, R6=size.
 SITES = {
-    '--dev48': (0xaf64, 0x77b8, 0x868c, 0x9b90, 0x9bcc, 0x7910),
-    '--dev49': (0xb094, 0x77b4, 0x8688, 0x9c94, 0x9ccc, 0x790c),
+    '--dev48': (0xaf64, 0x77b8, 0x868c, 0x9b90, 0x9bcc, 0x7910, 0x93b4, 0x9ca0),
+    '--dev49': (0xb094, 0x77b4, 0x8688, 0x9c94, 0x9ccc, 0x790c, 0x9498, 0x9da8),
 }
 CLOCK_LR = 0x3a0c
 CLOCK = bytes.fromhex('0c008de8b0f5ffeb4c308fe20c0093e8')
@@ -60,6 +60,8 @@ class Monitor:
             if code == 0 and length > 10:
                 self.stats[name + '_data'] += 1
                 self.stats[name + '_bytes'] += length - 10
+            elif channel == 3 and code == 1:
+                self.stats['video_codec'] += 1
             elif code == 0x8002:
                 self.stats[name + '_stop'] += 1
         elif channel == 0 and code == 18:
@@ -74,7 +76,8 @@ class Monitor:
         if read(base + self.sites[0] - 16, len(DISPATCH)) != DISPATCH:
             return
         # ARM EABI R0 is the result immediately after submit_pcm or wire->send.
-        names=('message','touch_attempt','loss_attempt','mix_attempt','pcm_result','touch_result')
+        names=('message','touch_attempt','loss_attempt','mix_attempt','pcm_result','touch_result',
+               'video_credit','audio_credit')
         for name, offset in zip(names, self.sites):
             pc = base + offset
             cpu.hook_add(UC_HOOK_CODE, self.event, name, begin=pc, end=pc)
@@ -84,6 +87,13 @@ class Monitor:
         if name == 'message':
             self.record(cpu.reg_read(UC_ARM_REG_R3),cpu.reg_read(UC_ARM_REG_R4),
                         cpu.reg_read(UC_ARM_REG_R6))
+        elif name in ('video_credit','audio_credit'):
+            # Return from wire->send, not proof of reception at the phone.
+            # R8 is the callee-preserved channel at both audio call sites.
+            channel='video' if name=='video_credit' else {4:'music',6:'guide'}.get(
+                cpu.reg_read(UC_ARM_REG_R8),'unknown')
+            suffix='_ack_sent' if cpu.reg_read(UC_ARM_REG_R0)==1 else '_ack_failed'
+            self.stats[channel+suffix] += 1
         elif name == 'pcm_result':
             result=cpu.reg_read(UC_ARM_REG_R0)
             self.stats[{0:'pcm_queued',33:'pcm_busy'}.get(result,'pcm_error')] += 1

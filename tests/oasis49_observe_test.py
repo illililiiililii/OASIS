@@ -2,7 +2,7 @@
 from hashlib import sha256
 import pefile
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_ARM
-from unicorn.arm_const import UC_ARM_REG_R0,UC_ARM_REG_R6,UC_ARM_REG_SP
+from unicorn.arm_const import UC_ARM_REG_R0,UC_ARM_REG_R6,UC_ARM_REG_R8,UC_ARM_REG_SP
 from oasis47_phone import selection
 from oasis49_observe import Monitor, CLOCK_LR
 from oasis42_metrics import pcm_run
@@ -53,7 +53,15 @@ def check(profile):
         assert mon.report()['pending']['end']=='open'
         mon.record(4,0x8001,6)
     assert len(mon.windows)==8 and all(row['end']=='restart' for row in mon.windows)
-    pcm,touch=(base+offset for offset in mon.sites[-2:])
+    pcm,touch,video,audio=(base+offset for offset in mon.sites[4:])
+    assert cpu.mem_read(video-12,16)==bytes.fromhex('0310a0e30fe0a0e114ff2fe1004050e2')
+    assert cpu.mem_read(audio-12,12)==bytes.fromhex('00009ce50fe0a0e115ff2fe1')
+    for site,ch,key in [(video,3,'video'),(audio,4,'music'),(audio,6,'guide')]:
+        for result in (1,0):
+            cpu.reg_write(UC_ARM_REG_R8,ch)
+            cpu.reg_write(UC_ARM_REG_R0,result)
+            cpu.emu_start(site,site+4,count=1)
+        assert mon.stats[key+'_ack_sent']==mon.stats[key+'_ack_failed']==1
     # Check the pinned instructions as well as register interpretation.
     assert cpu.mem_read(pcm,4)==bytes.fromhex('003050e2')
     assert cpu.mem_read(touch,4)==bytes.fromhex('000050e3')
