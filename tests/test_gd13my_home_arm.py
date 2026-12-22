@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from build_gd13my_home_trial import NAVI_EXE, AV_EXE, API, patch_navigation, patch_av
+from build_gd13my_home_trial import NAVI_EXE, AV_EXE, API, NATIVE55_API, patch_navigation, patch_av
 from inspect_ce_pe import rom_exports
 from retheme_gd13my_gcf import ARCHIVE_NAMES, app_files
 import pefile
@@ -473,13 +473,20 @@ class HomeArmTests(unittest.TestCase):
                      'Requires sealed APP, GD13MY_HOME_CC and GD13MY_HOME_EXPORTS')
 class NativeClockRowArmTests(unittest.TestCase):
     def test_native_clock_is_appended_once_after_the_last_other_row(self):
+        self.check_appended_row(False)
+
+    def test_native55_keeps_stock_commands_and_only_one_extra_row(self):
+        self.check_appended_row(True)
+
+    def check_appended_row(self,native55):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[NAVI_EXE]
-        pe = pefile.PE(data=patch_navigation(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),native_clock=True))
+        pe = pefile.PE(data=patch_navigation(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),native_clock=True,
+                                             home54=native55,home55=native55,native55=native55))
         cpu = Uc(UC_ARCH_ARM,UC_MODE_ARM)
         cpu.mem_map(0x10000,pe.OPTIONAL_HEADER.SizeOfImage)
         for section in pe.sections:
             cpu.mem_write(0x10000+section.VirtualAddress,section.get_data())
-        imports = dict(zip(API,pe.DIRECTORY_ENTRY_IMPORT[-1].imports,strict=True))
+        imports = dict(zip(NATIVE55_API if native55 else API,pe.DIRECTORY_ENTRY_IMPORT[-1].imports,strict=True))
         cpu.mem_write(imports['OutputDebugStringW'].address,pack('<I',STOP))
         cpu.mem_write(0x7baa64,pack('<I',STACK+0x40))
         cpu.mem_write(STACK+0x4c,pack('<I',STACK+0x60))

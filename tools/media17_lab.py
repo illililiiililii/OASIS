@@ -30,14 +30,14 @@ def inspect(path):
         return {p:sha(fs.readbytes(p)) for p in paths}
 
 
-def build(*, bluetooth=False, home54=False, home55=False):
+def build(*, bluetooth=False, home54=False, home55=False, native55=False):
     base=ROOT/'build/native-faces-lcd/app/GD13MY'
     pair=tuple((base/n).read_bytes() for n in ARCHIVE_NAMES)
     assert tuple(map(sha,pair))==HOME_SOURCE_SHA
     files=dict(app_files(*pair))
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True,home54=home54,home55=home55)),
+    updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True,home54=home54,home55=home55,native55=native55)),
             AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth))}
     if home54:
         # A009 AV resources expect two rows of three preset controls.

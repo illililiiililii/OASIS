@@ -60,6 +60,10 @@ class Home(v.WindowedRun):
                 print('storage',snapshot,flush=True)
                 self.usb_state=snapshot
         import re
+        marks=tuple(u.count(b'O55 '+key) for key in (b'down',b'up',b'request',b'opened',b'cancelled',b'no owner',b'priority'))
+        if any(marks) and getattr(self,'marks',None)!=marks:
+            print('settings events',marks,flush=True)
+            self.marks=marks
         samples=re.findall(rb'O54 D[0-9]{4} B[0-9]{4}',u)
         if samples and len(samples)!=getattr(self,'draws',0):
             self.draws=len(samples)
@@ -80,6 +84,8 @@ class Home(v.WindowedRun):
                 print('ignored before navigation_ready',flush=True)
             elif args==['menu']:
                 self.menu_button.set()
+            elif args==['clock']:
+                self.micom.panel_clock()
             elif args==['radio']:
                 for down in (True,False):
                     self.micom.panel_source('radio',down)

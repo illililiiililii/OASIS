@@ -137,10 +137,16 @@ def selection(args):
 
 def main(controls=None, *, audio50=None, offline55=None):
     panel55=audio50=='resume55'
-    media55=offline55 is not None and sys.argv[1]=='--media55'
-    if offline55 is not None and (audio50 not in ('trace55','resume55') or controls is not None or
-            sys.argv[1:]!=[('--media55' if media55 else '--panel55') if panel55 else '--ce55',offline55] or not offline55.isascii() or not offline55.isalnum()):
-        raise ValueError('isolated trace55 CE run only')
+    offline_mode=None
+    if offline55 is not None:
+        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55'}
+        if (controls is not None or len(sys.argv)!=3 or sys.argv[2]!=offline55 or
+                sys.argv[1] not in allowed or allowed[sys.argv[1]]!=audio50 or
+                not offline55.isascii() or not offline55.isalnum()):
+            raise ValueError('isolated CE run only')
+        offline_mode=sys.argv[1]
+    native55=offline_mode=='--native55'
+    media55=offline_mode=='--media55'
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment
@@ -162,7 +168,7 @@ def main(controls=None, *, audio50=None, offline55=None):
     app55={}
     if audio50 in ('trace55','resume55'):
         import media17_lab
-        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55)
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55)
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
@@ -170,6 +176,8 @@ def main(controls=None, *, audio50=None, offline55=None):
         if panel55:
             name=media17_lab.NAVI_EXE
             expected[name]=(expected[name][0],'3bbf358811ea51f6bb9fe619c5dc7a283c1861f384b8098425dfaafc52ae1a4d')
+        if native55:
+            expected[name]=(expected[name][0],'02493ae8475a1a5770cff241709bedeecb43c7e3acc72880fe97a40136ca012f')
         assert app55.keys()==expected.keys()
         for name,blob in app55.items():
             assert sha256(blob).hexdigest()==expected[name][1]

@@ -188,6 +188,9 @@ static void toggle_startup(void)
         home_state.setting_error=0;
 #endif
         home_state.prefer_home = next;
+#ifdef OASIS_NATIVE55
+        if (home_state.panel)
+#endif
         InvalidateRect(home_state.panel,&shortcuts[STARTUP_ACTION-1],0);
     }
     RegCloseKey(key);
@@ -785,6 +788,14 @@ static void close_home(int refresh_map)
     state->body = state->heading = state->frequency_font = 0;
     if (refresh_map && state->map)
         refresh_map_view();
+#ifdef OASIS_NATIVE55
+    else if (state->map && stock_home_active_shot()==12) {
+        /* Mark the split viewport dirty even when an OEM popup currently
+         * owns the display. Never force a paint or change z-order here. */
+        CE_HANDLE render=stock_home_map_window();
+        if(render) InvalidateRect(render,0,0);
+    }
+#endif
     state->map = 0;
     state->map_input = 0;
     OutputDebugStringW(released ? L"I30_HOME leave\r\n" : L"I30_HOME release failed\r\n");
@@ -1274,13 +1285,22 @@ void i30_home_paint_clock_row(uint32_t *config)
         state->clock_checked = 1;
         state->clock_home = i30_home_clock_preference();
     }
+#ifdef OASIS_NATIVE55
+    stock_clock_set_caption(config,ROW_CAPTION,1,L"OASIS 설정");
+    stock_clock_set_caption(config,ROW_VALUE,1,L"열기");
+    stock_clock_set_state(config[STOCK_CONTROLLER],ROW_VALUE,STOCK_ITEM_ENABLED,config[STOCK_SCENE]);
+#else
     stock_clock_set_caption(config,ROW_CAPTION,1,
                             state->clock_save_failed ? L"시계 버튼 기능  저장 실패" : L"시계 버튼 기능");
     stock_clock_set_caption(config,ROW_VALUE,1,state->clock_home ? L"홈 화면" : L"시계");
     stock_clock_set_state(config[STOCK_CONTROLLER],ROW_VALUE,
                           state->clock_home ? STOCK_ITEM_SELECTED : STOCK_ITEM_ENABLED,config[STOCK_SCENE]);
+#endif
 }
 
+#ifdef OASIS_NATIVE55
+#include "experiments/native55.h"
+#endif
 static int clock_command(const uint32_t *window)
 {
     uint32_t *const config = (uint32_t *)(uintptr_t)window[0x2c/4];
@@ -1290,9 +1310,27 @@ static int clock_command(const uint32_t *window)
     CE_HANDLE owner = map_owner(stock_home_current_window());
     if (!owner)
         owner = map_owner(stock_home_map_window());
+#ifdef OASIS_NATIVE55
+    if(!display_allowed(owner)){
+        OutputDebugStringW(i30_stock_display_safe()?L"O55 no owner\r\n":L"O55 priority\r\n");
+        return 0;
+    }
+#endif
     if (display_allowed(owner)) {
+#ifdef OASIS_NATIVE55
+        /* The native checkbox can issue its command on DOWN. Leave the
+         * rest of that interaction to the stock page, including capture. */
+        home_state.clock_owner=owner;
+        if (!home_state.clock_settings) {
+            home_state.clock_pressed=-1;
+            settings55.tick=GetTickCount();
+            PostMessageW(owner,0,0,0);
+            OutputDebugStringW(L"O55 request\r\n");
+        }
+#else
         clock_change(!home_state.clock_home);
         i30_home_paint_clock_row(config);
+#endif
     }
     return 0;
 }
@@ -1646,6 +1684,39 @@ int i30_home_preprocess(uint32_t *message)
     const CE_HANDLE window = (CE_HANDLE)(uintptr_t)message[0];
     const uint32_t msg = message[1];
     const int touch = msg >= WM_MOUSEMOVE && msg <= WM_UP;
+#ifdef OASIS_NATIVE55
+    if (!state->clock_settings && state->clock_pressed==-1) {
+        U elapsed=GetTickCount()-settings55.tick;
+        if (!owns55() || elapsed>1800 || msg==WM_DOWN || msg==WM_CANCELMODE) {
+            OutputDebugStringW(L"O55 cancelled\r\n");
+            state->clock_pressed=0;
+        } else if (msg==WM_UP) {
+            /* Wake normal dispatch once after the checkbox releases capture.
+             * No polling thread and no synthetic gesture. */
+            PostMessageW(state->clock_owner,0,0,0);
+        } else if (!touch && !GetCapture() && !(GetKeyState(1)&0x8000)) {
+            state->clock_pressed=0;
+            native_open55(state->clock_owner);
+            if(state->clock_settings)OutputDebugStringW(L"O55 opened\r\n");
+        }
+    }
+    if (state->clock_settings) {
+        const int popup=window==state->clock_settings;
+        if (!owns55()) {
+            DestroyWindow(state->clock_settings);
+            if (popup) return 1;
+        } else if (touch && !popup) {
+            /* Like the map panel, .061 may dispatch to the parent. Only
+             * redirect when the real screen point belongs to this window. */
+            CePoint p={(int16_t)message[3],(int16_t)(message[3]>>16)};
+            if (map_owner(window)==state->clock_owner && ClientToScreen(window,&p) &&
+                WindowFromPoint(p)==state->clock_settings && p.x>=0 && p.x<800 && p.y>=0 && p.y<480) {
+                native_proc55(state->clock_settings,msg,message[2],(p.y<<16)|p.x);
+            } else state->clock_pressed=0;
+            return 1;
+        }
+    }
+#endif
     if (window && (window == state->clock_listener || window == state->clock_settings)) {
         DispatchMessageW(message);
         return 1;
