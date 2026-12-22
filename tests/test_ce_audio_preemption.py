@@ -199,6 +199,15 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_rejoin(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_oasis53_preempted_video_is_not_restart_picture(self):
+        self.run_arm('ce_oasis53_tail.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_oasis53_night_sensor_and_clock_fallback(self):
+        self.run_arm('ce_oasis53_night.c')
+        self.run_arm('ce_oasis53_night.c', '-DOASIS_ILLUMINATION53')
+
     def test_cadence51_fractional_poll_lateness(self):
         self.run_arm('ce_guidance_wire.c','-DOASIS_MEDIA_BURST',
                      '-DOASIS_CHECK_CADENCE51','-DOASIS_CADENCE51')

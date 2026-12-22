@@ -686,6 +686,33 @@
         ]
       ]
     ],
+    "bt_module": [
+      [
+        0,
+        306,
+        0
+      ],
+      [
+        1,
+        306,
+        1
+      ],
+      [
+        2,
+        306,
+        0
+      ],
+      [
+        1,
+        306,
+        1
+      ],
+      [
+        0,
+        306,
+        0
+      ]
+    ],
     "imports": {
       "lCommRetailMsg": 64,
       "lVideoSetIlluminate": 2,
@@ -805,5 +832,17 @@
       "coredll.dll#246": 4
     }
   },
+  "menu_text": [
+    [
+      "0x24fd8",
+      "0x1834",
+      "최근목적지"
+    ],
+    [
+      "0x2517c",
+      "0x18d4",
+      "안내중지/재개"
+    ]
+  ],
   "scope": "stock ARM with synthetic memory, reports and import hooks only"
 }

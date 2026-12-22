@@ -1,5 +1,8 @@
 """Read-only capacity model and ARM GCF/zlib checks. No images or assets written."""
+import argparse
 from collections import Counter
+from statistics import median
+from time import perf_counter_ns
 from hashlib import sha256
 import json
 from struct import pack, unpack_from
@@ -77,7 +80,7 @@ def make_pack(entries):
     return bytes(index + body)
 
 
-def unpack_arm(files, image, entries):
+def unpack_arm(files, image, entries, timing):
     # Call the original CE uncompress export. Intercept malloc/free/memcpy/memset only.
     a = Arm(files, '/shared/zlibce600.dll')
     u = a.u
@@ -107,7 +110,9 @@ def unpack_arm(files, image, entries):
     def basic(cpu, pc, size, _):
         nonlocal block_bytes
         block_bytes += size
-    u.hook_add(UC_HOOK_BLOCK, basic)
+    timings = []
+    if not timing:
+        u.hook_add(UC_HOOK_BLOCK, basic)
     for ordinal, f in [(1041, malloc), (1018, release), (1044, copy), (1047, fill)]:
         a.handlers[f'coredll.dll#{ordinal}'] = f
     magic, count, stride, limit = unpack_from('<4I', image)
@@ -129,7 +134,9 @@ def unpack_arm(files, image, entries):
         u.mem_write(src, blob)
         u.mem_write(dst - 1, b'!' * (len(raw) + 2))
         a.put(TMP, len(raw))
+        t0 = perf_counter_ns()
         rc = a.run('uncompress', dst, TMP, src, len(blob))
+        timings.append((perf_counter_ns() - t0) / 1e6)
         assert rc == 0 and not live and a.get(TMP) == len(raw)
         assert bytes(u.mem_read(dst-1, len(raw)+2)) == b'!' + raw + b'!'
         data.extend(u.mem_read(dst, length))
@@ -146,8 +153,11 @@ def unpack_arm(files, image, entries):
     assert rc != 0 and not live
     fallback = ref[entries[0][:2]] if rc else bytes(u.mem_read(dst, len(raw)))
     assert fallback == entries[0][2]
+    cost = dict(unicorn_block_bytes=prior)
+    if timing:
+        cost = dict(pc_total_ms=sum(timings), pc_median_ms=median(timings), pc_max_ms=max(timings))
     return decoded, dict(blocks=calls, output=total, heap_high=high, checksum_error=rc,
-                unicorn_block_bytes=prior, calls_including_fault=a.calls)
+                calls_including_fault=a.calls, **cost)
 
 
 def nav_arm(files, records, data_start):
@@ -210,6 +220,9 @@ def nav_arm(files, records, data_start):
 def main():
     if not __debug__:
         raise RuntimeError('requires assertions')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--timing', action='store_true', help='time PC calls without block tracing')
+    args = parser.parse_args()
     off = load(OEM/'GD13MY')
     pair = load(ROOT/'archive')
     pins = read(DOC.parent/'oasis42/candidate.json')
@@ -221,6 +234,22 @@ def main():
     files[RB] = stock[RB]
     assert len(files) == 123 and {n:sha256(v).hexdigest() for n,v in files.items()} == read(ROOT/'installed.json')
     result = {'usage': capacities()}
+    # PC components as a space envelope only. Do not merge or write them.
+    components = {}
+    for rel, pin in [
+            ('astra51/probe-audio50-recover51-dev49-worker/i30usb.dll',
+             'cc23a6c0f20b8ce33af8addb2697a9e574e0c3a173c1dfbb3125c0d2d40970c2'),
+            ('astra50/prepared/i30lc50.dll',
+             'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'),
+            ('accel9-ce/probe3/i30sf9.dll',
+             '7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0')]:
+        component = WORK/rel
+        payload = component.read_bytes()
+        assert sha256(payload).hexdigest() == pin and len(payload)%512 == 0
+        components[component.name] = len(payload)
+    base_driver = len(files['/application/navi/i30usb.dll'])
+    result['pc_components'] = dict(files=components, replaced_driver=base_driver,
+                                   hypothetical_delta=sum(components.values())-base_driver)
     for name, group in [('factory', stock), ('A009', files)]:
         result[name] = dict(bytes=sum(map(len, group.values())),
                             allocated=sum((len(v)+511)//512*512 for v in group.values()))
@@ -252,7 +281,7 @@ def main():
             report[name].setdefault('samples', []).append([p,len(raw),sum(len(c) for c,_ in chunks)])
     result['resources'] = report
     image = make_pack(entries)
-    decoded, result['zlib'] = unpack_arm(files, image, entries)
+    decoded, result['zlib'] = unpack_arm(files, image, entries, args.timing)
     selected = [(p, data) for (fid,p), data in decoded.items() if fid == 1 and len(data)<BLOCK]
     result['nav_reader'] = nav_arm(files, selected, nav_start)
     result['pack'] = dict(bytes=len(image), header_bytes=16+20*len(blocks),

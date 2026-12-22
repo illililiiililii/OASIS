@@ -1159,6 +1159,17 @@ static int sample_night_mode(Projection *video, int initial)
     GetLocalTime(&time);
     /* This display mode uses the local clock from 18:00 to 06:00. */
     int night = time.hour >= 18U || time.hour < 6U;
+#ifdef OASIS_ILLUMINATION53
+#if !defined(I30_VIRTUAL_LCD_BENCH) || defined(I30_DEVICE_BUILD)
+#error OASIS_ILLUMINATION53 requires the isolated projection bench
+#endif
+    /* PC trial only. An owner must supply a fresh snapshot. A default zero
+     * from another process's uninitialised LibSystem is not a daylight event. */
+    extern int oasis53_illumination(void);
+    int illumination = oasis53_illumination();
+    if (illumination == 0 || illumination == 1)
+        night = illumination;
+#endif
     if (!initial && video->night_mode == night)
         return 1;
     video->night_mode = night;

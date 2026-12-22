@@ -53,6 +53,15 @@
       "root_max_used": 401624
     }
   },
+  "pc_components": {
+    "files": {
+      "i30usb.dll": 245760,
+      "i30lc50.dll": 896512,
+      "i30sf9.dll": 1713152
+    },
+    "replaced_driver": 240128,
+    "hypothetical_delta": 2615296
+  },
   "factory": {
     "bytes": 165045242,
     "allocated": 165063680

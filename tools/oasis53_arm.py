@@ -181,7 +181,13 @@ def system(files):
             assert ['lVideoSetRearviewStatus', 0] in out
         trace.append([bits, rc, vals, out[:]])
         out.clear()
-    return dict(trace=trace, imports=a.calls)
+    module = []
+    for b in (0, 1, 2, 1, 0):
+        rc = a.rx('lSystemHandleReceivedProtocol', 0xe0, [0xf9, 0, b])
+        val = a.run('lSystemGetBTModlStatus')
+        assert rc == 0x132 and val == int(b == 1)
+        module.append([b, rc, val])
+    return dict(trace=trace, bt_module=module, imports=a.calls)
 
 
 def usb(files):
@@ -240,6 +246,20 @@ def auxiliary(files):
     return dict(climate=climate, synthetic_record_counts=count)
 
 
+def menu_text(files):
+    # Exercise two .061 stack copies only, not a command or destination database.
+    a = Arm(files, 'GDdNavi.exe')
+    rows = []
+    for start, off, label in [(0x24fd8, 0x1834, '최근목적지'), (0x2517c, 0x18d4, '안내중지/재개')]:
+        a.u.reg_write(UC_ARM_REG_SP, TMP)
+        a.u.emu_start(start, start+60, count=16)
+        assert a.u.reg_read(UC_ARM_REG_PC) == start+60
+        observed = bytes(a.u.mem_read(TMP+off, 2*(1+len(label))))
+        assert observed == (label+chr(0)).encode('utf-16le')
+        rows.append([hex(start), hex(off), label])
+    return rows
+
+
 def bt_buttons(files):
     # Factory test dialog. No implication that a steering key sends WM_COMMAND.
     from unicorn.arm_const import UC_ARM_REG_R9, UC_ARM_REG_R11
@@ -274,6 +294,6 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('requires assertions')
     files = stock()
-    result = {test.__name__: test(files) for test in (backup, sound, system, usb, auxiliary, bt_buttons)}
+    result = {test.__name__: test(files) for test in (backup, sound, system, usb, auxiliary, bt_buttons, menu_text)}
     result['scope'] = 'stock ARM with synthetic memory, reports and import hooks only'
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, ensure_ascii=False))
