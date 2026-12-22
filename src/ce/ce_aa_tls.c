@@ -2162,7 +2162,15 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
 #ifdef OASIS_AUDIO50
         if (!usb_audio || !playback) return 0;
 #endif
-        if (playback && O50_MEDIA_CODEC) {
+#ifdef OASIS_GUIDE60
+#if !defined(OASIS_ENROLLED) || !defined(OASIS_FUSION58)
+#error PC-only service profile
+#endif
+        enum { media_codec = 0 };
+#else
+        enum { media_codec = O50_MEDIA_CODEC };
+#endif
+        if (playback && media_codec) {
             memcpy(s->control + end, audio_channel, sizeof(audio_channel));
             end += sizeof(audio_channel);
         } else if (usb_audio && !playback) {
@@ -2208,7 +2216,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
 #endif
         OutputDebugStringW(L"i30 CE authenticated service discovery completed.\r\n");
 #ifdef OASIS_AUDIO50
-        o50(5, O50_MEDIA_CODEC, playback, end);
+        o50(5, media_codec, playback, end);
 #endif
         start_video(link->context);
 #ifdef I30_FIELD_ACCEL_DETAIL

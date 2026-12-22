@@ -24,6 +24,16 @@ def finish_short_bulk_in(cpu, address, _size, musb):
         return
     if tuple(instruction(cpu, address + offset) for offset in (-4, 0, 4)) != DMA_RX_BRANCH:
         return
+    trace = getattr(musb, 'short_observer60', None)
+    if trace is not None:
+        trace['matched'] += 1
+        trace['last_bytes'] = received
+        trace['last_requested'] = cpu.reg_read(RM[2])
+        trace['last_used'] = cpu.reg_read(RM[3])
+        if getattr(musb, 'observe_only60', False):
+            # Let the actual .061 branch execute. Do not consume the mark here.
+            return
+        trace['redirected'] += 1
     endpoint.short_dma_count = 0
     cpu.reg_write(UC_ARM_REG_PC, DMA_RX_DONE)
 

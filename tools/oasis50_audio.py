@@ -63,6 +63,7 @@ class Wire:
         self.failed = False
         self.counts = Counter()
         self.fragments = Counter()
+        self.header_observer = None
         self.open_channels = set()
         self.read_calls = self.full512 = self.large_reads = 0
 
@@ -90,6 +91,8 @@ class Wire:
                     self.left += 4
                 self.ch = ch if ch in (0,1,2,3,4,5,6) else 99
                 self.end = flags & 10 == 10
+                if self.header_observer is not None:
+                    self.header_observer(self.ch,flags)
                 if flags & 8:
                     self.fragments[self.ch] += 1
                     self.open_channels.add(self.ch)

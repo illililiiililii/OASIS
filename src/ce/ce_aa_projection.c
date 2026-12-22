@@ -1013,8 +1013,10 @@ static int offer_stock_focus(Projection *video)
         i30_projection_surface() != video->window)
         return 1;
 #ifdef I30_CE_WAVE_NATIVE
+#ifndef OASIS_GUIDE60
     if (video->usb_audio && video->playback && video->audio_state < CONFIGURED)
         return 1;
+#endif
 #endif
     video->stock_focus_pending = 0;
     video->requested_focus = PROJECTED;
@@ -3272,6 +3274,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         }
 #endif
 #ifdef I30_CE_WAVE_NATIVE
+#ifdef OASIS_GUIDE60
+        if (channel == I30_PROJECTION_AUDIO_CHANNEL) {
+            report_rejected_message(channel, flags, code);
+            exit_reason = 10U;
+            break;
+        }
+#endif
         if (O50_MEDIA_CODEC && channel == I30_PROJECTION_AUDIO_CHANNEL && video.playback) {
             if (!audio_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);

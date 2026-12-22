@@ -281,7 +281,10 @@ class HostMusbTests(unittest.TestCase):
         cpu.mem_write(DMA_RX_MORE - 4, struct.pack('<5I', *words))
         install_short_bulk_in(cpu, musb)
 
-        for reported, expected in ((74, 0), (0, 1)):
+        from collections import Counter
+        for reported, expected, observe in ((74, 0, False), (0, 1, False), (74, 1, True)):
+            musb.short_observer60 = Counter()
+            musb.observe_only60 = observe
             with self.subTest(reported=reported):
                 endpoint.short_dma_count = reported
                 cpu.mem_write(0x1000, bytes(4))
@@ -291,7 +294,9 @@ class HostMusbTests(unittest.TestCase):
                            side_effect=lambda _, address: int.from_bytes(cpu.mem_read(address, 4), 'little')):
                     cpu.emu_start(DMA_RX_MORE - 4, DMA_RX_DONE)
                 self.assertEqual(int.from_bytes(cpu.mem_read(0x1000, 4), 'little'), expected)
-                self.assertEqual(endpoint.short_dma_count, 0)
+                self.assertEqual(endpoint.short_dma_count, reported if observe else 0)
+                self.assertEqual(musb.short_observer60['matched'], int(bool(reported)))
+                self.assertEqual(musb.short_observer60['redirected'], int(bool(reported) and not observe))
 
     def test_zero_length_bulk_receive_completes_dma_without_touching_ram(self):
         musb = self.musb

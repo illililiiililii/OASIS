@@ -233,6 +233,14 @@ def launch(args, card, tmp, log):
         args.metrics.watch(phone)
         from oasis59_flow import follow
         flow = follow(phone,args.metrics.wire,tx)
+        if args.probe60:
+            from oasis60_pipe import Fragments, Lookahead
+            from collections import Counter
+            phone.controller.short_observer60=Counter()
+            phone.controller.observe_only60=args.stock_in60
+            video60=Fragments()
+            args.metrics.wire.header_observer=video60.header
+            pipe=Lookahead(phone,args.ahead60) if args.ahead60 else None
         run = Fusion(g.ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
             tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,
             assist_navi_start=True,assist_touch_calibration=True,usb_clock_units=64000000,
@@ -256,6 +264,11 @@ def launch(args, card, tmp, log):
                 result = run.run_window(950+20*args.frames)
             finally:
                 run.stock_renderer.close()
+                if args.probe60:
+                    if pipe:
+                        pipe.stop()
+                    print('probe60',dict(video=dict(video60.metrics),hcd=dict(phone.controller.short_observer60),
+                                         depth=args.ahead60,pipe=dict(pipe.metrics) if pipe else {}),flush=True)
                 u = run.uart.output
                 print('diagnostics58', {k:u.count(k.encode()) for k in
                     ('FAULT:', 'FF10:', 'F58 wait IDR','OASIS38','i30 CE audio route: Android Auto USB.',
@@ -290,6 +303,10 @@ def launch(args, card, tmp, log):
         assert result['stop']!='guest_error' and run.received==run.acknowledged
         assert run.observed==run.options.surface.retired==len(run.options.pictures)
         assert args.metrics.bound and not args.metrics.wire.failed
+        if args.guide60:
+            s=args.metrics.stats
+            assert s.get('advertised')==0 and s['rx_ch6'] and not s['rx_ch4']
+            assert not s['music_data'] and not args.metrics.wire.counts[4] and not tx.counts[4]
         if args.interruptions:
             if args.manual_exit:
                 assert run.verified>=max(run.aa57_count,run.epoch_base58)+4
@@ -326,7 +343,17 @@ if __name__=='__main__':
                         help='start stock interruptions after N decoded blocks and nonzero WaveOut')
     parser.add_argument('--manual-exit',action='store_true',help='require local GOODBYE and authenticated reply before release')
     parser.add_argument('--inspect-dmb',action='store_true',help='local source screenshots for manual review')
+    parser.add_argument('--guide60',action='store_true',help='omit media service while retaining PCM guidance')
+    parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
+    parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
+    parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
     args = parser.parse_args()
+    if args.guide60 and (not args.probe60 or not args.prompt59 or args.after_music):
+        parser.error('guide60 needs probe60, prompt59 and no USB music requirement')
+    if args.stock_in60 and not args.probe60:
+        parser.error('stock-in60 requires probe60')
+    if args.ahead60 and (not args.probe60 or not 1<=args.ahead60<=256):
+        parser.error('host queue requires --probe60 and 1..256 packets')
     if args.inspect_dmb and not (args.controls and args.dmb58 and args.enhanced):
         parser.error('private DMB inspection requires enhanced DMB with controls')
     if args.manual_exit:
@@ -376,4 +403,11 @@ if __name__=='__main__':
         ROOT=g.WORK/'astra59'
         Fusion.fm_body=staticmethod(fm)
         Fusion.stock_dmb58=staticmethod(dmb)
+    if args.guide60:
+        old=g.WORK/'astra59/prompt'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'
+        del PINS[old]
+        PINS[g.WORK/'astra60/guide'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=(
+            '0d8d4a5b70110940dea34bdbca6fbac2b49278516bcb81ee5965eff8868320f7')
+    if args.probe60:
+        ROOT=g.WORK/'astra60'
     g.guest(args, fusion=sys.modules[__name__])
