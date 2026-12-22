@@ -234,6 +234,7 @@ if __name__=='__main__':
     group=cli.add_mutually_exclusive_group()
     group.add_argument('--pace',dest='profile',action='store_const',const='pace')
     group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    group.add_argument('--focus57',dest='profile',action='store_const',const='focus57')
     group.add_argument('--retire56',dest='profile',action='store_const',const='retire56')
     group.add_argument('--claim56',dest='profile',action='store_const',const='claim56')
     group.add_argument('--trace55',dest='profile',action='store_const',const='trace55')
@@ -242,15 +243,15 @@ if __name__=='__main__':
     group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
-        if profile=='retire56':
+        if profile in ('retire56','focus57'):
             for regrant in (False,True):
                 exercise(*args,compact=True,prepared=True,overload=True,late=True,resume=regrant)
             exercise(*args,compact=True,prepared=True,overload=True,late=True,resume=True,earlier=True)
-        exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=profile!='lc')
-        if profile in ('cadence','recover51','compact54','owner54','trace55','claim56','retire56'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=True,overload=True)
-        if profile in ('recover51','compact54','owner54','trace55','claim56','retire56'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=True,overload=True,resume=True)
+        exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56','focus57'),prepared=profile!='lc')
+        if profile in ('cadence','recover51','compact54','owner54','trace55','claim56','retire56','focus57'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56','focus57'),prepared=True,overload=True)
+        if profile in ('recover51','compact54','owner54','trace55','claim56','retire56','focus57'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56','focus57'),prepared=True,overload=True,resume=True)
     with TemporaryDirectory() as tmp:
         run(Path(tmp),DEPS,True,candidate=test,
             dev49=True,audio50=profile)

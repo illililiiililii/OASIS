@@ -167,6 +167,9 @@ typedef struct Projection {
     unsigned startup_aus;
 #ifdef OASIS_RETIRE56
     int lost_music_focus;
+#ifdef OASIS_FOCUS57
+    unsigned media_grant, restore_focus;
+#endif
 #endif
 #endif
 #endif
@@ -1474,7 +1477,17 @@ static int lose_audio_focus(Projection *video)
 #else
     release_audio(video);
 #endif
+#ifdef OASIS_FOCUS57
+    /* AAP transient loss only for a stock display interruption. Never
+     * convert congestion, decoder failure or a peer release into PLAY. */
+    const unsigned temporary = video->restore_focus && !video->close_pending;
+    video->media_grant = 0;
+    if (!temporary) video->restore_focus = 0;
+    const uint8_t loss[] = {0,19,8,temporary ? 5 : 3,16,1};
+    o50(19,4,loss[3],1);
+#else
     const uint8_t loss[] = {0, 19, 8, 3, 16, 1};
+#endif
     return video->wire->send(video->wire->context, 0, 0, loss, sizeof(loss));
 }
 
@@ -1487,6 +1500,11 @@ static int retire_preempted_audio(Projection *video)
                    (video->revoked_inflight & 1U) && video->audio_session == video->paused_session;
     int playing = video->usb_audio && video->shared_audio && video->audio_output &&
                   (video->audio_state == STREAMING || resuming);
+#ifdef OASIS_FOCUS57
+    video->restore_focus = playing && video->media_grant && video->audio_focused &&
+        video->requested_focus == PROJECTED && !video->goodbye_sent && video->window &&
+        i30_projection_surface() != video->window;
+#endif
     video->resume_phase = RESUME_OFF;
     video->resume_picture = 0;
     if (!lose_audio_focus(video)) return 0;
@@ -1550,6 +1568,11 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
 #ifdef OASIS_RETIRE56
     if (video->audio_focused) video->lost_music_focus = 0;
+#ifdef OASIS_FOCUS57
+    /* A subsequent phone request always supersedes our suspended lease. */
+    video->restore_focus = 0;
+    video->media_grant = reply[3] == 6U;
+#endif
 #endif
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
 #ifdef OASIS_MEDIA_REJOIN
@@ -1651,6 +1674,37 @@ static int resume_owner(Projection *v)
         v->granted_focus == PROJECTED && v->state == STREAMING &&
         i30_projection_surface() == v->window;
 }
+
+#ifdef OASIS_FOCUS57
+static int restore_media_focus57(Projection *v)
+{
+    if (!v->restore_focus || !v->resume_picture || !v->input_picture ||
+        !v->window || v->granted_focus != PROJECTED || v->state != STREAMING ||
+        i30_projection_surface() != v->window) return 1;
+    v->restore_focus = 0;
+    if (v->close_pending || v->goodbye_sent || v->audio_focused || v->audio_output ||
+        v->resume_phase != RESUME_PAUSED || v->audio_state != CONFIGURED ||
+        !(v->revoked_inflight & 1U) || v->audio_session != v->paused_session) return 1;
+    v->audio_output = i30_playback_acquire();
+    if (!v->audio_output) return 1;
+    if (i30_projection_surface() != v->window) {
+        release_audio_output(v);
+        return 1;
+    }
+    /* Restore focus once, never synthesize a PLAY key. The phone owns its
+     * pause decision. Keep the fresh PONG barrier before accepting any AU. */
+    const uint8_t gain[] = {0,19,8,6,16,1};
+    if (!v->wire->send(v->wire->context,0,0,gain,sizeof(gain))) {
+        release_audio_output(v);
+        return 0;
+    }
+    o50(19,4,6,1);
+    v->media_grant = v->audio_focused = 1;
+    v->lost_music_focus = 0;
+    v->resume_phase = RESUME_GRANTED;
+    return 1;
+}
+#endif
 
 static int media_barrier(Projection *v)
 {
@@ -2005,8 +2059,12 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
 #ifdef I30_SHARED_AUDIO
 #ifdef OASIS_MEDIA_REJOIN
     if ((flags == CONTROL && code == CLOSE) ||
-        (!flags && (code == STOP || code == SETUP || code == START)))
+        (!flags && (code == STOP || code == SETUP || code == START))) {
         video->resume_phase = RESUME_OFF;
+#ifdef OASIS_FOCUS57
+        video->restore_focus = 0;
+#endif
+    }
 #endif
     if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
         video->revoked_inflight &= ~1U;
@@ -2576,6 +2634,9 @@ static int poll_projection(void *context)
         return 0;
 #ifdef I30_SHARED_AUDIO
 #ifdef OASIS_MEDIA_REJOIN
+#ifdef OASIS_FOCUS57
+    if (!restore_media_focus57(video)) return 0;
+#endif
     if (!media_barrier(video)) return 0;
 #endif
     if (!pump_shared_audio(video))

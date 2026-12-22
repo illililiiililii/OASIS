@@ -136,7 +136,7 @@ def selection(args):
 
 
 def main(controls=None, *, audio50=None, offline55=None):
-    panel55=audio50 in ('resume55','claim56','retire56')
+    panel55=audio50 in ('resume55','claim56','retire56','focus57')
     offline_mode=None
     if offline55 is not None:
         allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56'}
@@ -145,7 +145,7 @@ def main(controls=None, *, audio50=None, offline55=None):
                 not offline55.isascii() or not offline55.isalnum()):
             raise ValueError('isolated CE run only')
         offline_mode=sys.argv[1]
-    native55=audio50 in ('claim56','retire56') or offline_mode in ('--native55','--early-native56')
+    native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
     media55=offline_mode=='--media55'
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
@@ -161,14 +161,14 @@ def main(controls=None, *, audio50=None, offline55=None):
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
     emitted=(driver,codec)+tuple(p for p in pins if p.name=='i30lc50.dll')
-    if audio50 in ('owner54','trace55','resume55','claim56','retire56'):
+    if audio50 in ('owner54','trace55','resume55','claim56','retire56','focus57'):
         emitted+= (driver.with_name('i30nav.dll'),)
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     app55={}
-    if audio50 in ('trace55','resume55','claim56','retire56'):
+    if audio50 in ('trace55','resume55','claim56','retire56','focus57'):
         import media17_lab
-        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode=="--home56" or audio50=="retire56")
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode=="--home56" or audio50 in ("retire56","focus57"))
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
@@ -178,7 +178,7 @@ def main(controls=None, *, audio50=None, offline55=None):
             expected[name]=(expected[name][0],'3bbf358811ea51f6bb9fe619c5dc7a283c1861f384b8098425dfaafc52ae1a4d')
         if native55:
             expected[name]=(expected[name][0],'02493ae8475a1a5770cff241709bedeecb43c7e3acc72880fe97a40136ca012f')
-        if offline_mode=="--home56" or audio50=="retire56":
+        if offline_mode=="--home56" or audio50 in ("retire56","focus57"):
             expected[name]=(expected[name][0],'b48f1509b61d3f57b64af472ca8f0eac427d24720c687263bedf03d1db28c5aa')
         assert app55.keys()==expected.keys()
         for name,blob in app55.items():
@@ -216,7 +216,7 @@ def main(controls=None, *, audio50=None, offline55=None):
                 fs.remove(name)
                 fs.writebytes(name,blob)
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
-            if audio50 in ('owner54','trace55','resume55','claim56','retire56'):
+            if audio50 in ('owner54','trace55','resume55','claim56','retire56','focus57'):
                 nav='/Application/NAVI/i30nav.dll'
                 assert sha256(fs.readbytes(nav)).hexdigest()=='ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216'
                 fs.remove(nav)
@@ -266,7 +266,7 @@ def main(controls=None, *, audio50=None, offline55=None):
                     from oasis49_observe import attach_playback
                     attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
-                machine.idle_controls54 = audio50 in ("compact54","owner54","trace55","resume55","claim56","retire56")
+                machine.idle_controls54 = audio50 in ("compact54","owner54","trace55","resume55","claim56","retire56","focus57")
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
                 if audio50 and result['stop']=='guest_error':

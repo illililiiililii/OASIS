@@ -323,6 +323,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
             raise ValueError('identity requires standard device TLS')
         profile = device_identity_header(device_identity)
+    focus57 = audio50 == 'focus57'
+    if focus57:
+        audio50 = 'retire56'  # identical paired modules except media focus
     if return_probe and not bounded_exit:
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
@@ -547,6 +550,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             units.append('-DOASIS_COMPACT54')
                         if audio50=='retire56':
                             units.append('-DOASIS_RETIRE56')
+                            if focus57:
+                                units.append('-DOASIS_FOCUS57')
                         if audio50 in ('claim56','retire56'):
                             units.append('-DOASIS_CLAIM56')
                         if audio50 in ('trace55','resume55','claim56','retire56'):
@@ -806,7 +811,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if dev48:
                     if dev49:
                         if audio50:
-                            report[target]['pc_audio50'] = audio50
+                            report[target]['pc_audio50'] = 'focus57' if focus57 else audio50
                         report[target]['dev49'] = 'PC only, preemption-aware mixed audio'
                     report[target]['dev48'] = 'authenticated PCM slots and padded video exchange, scalar GDI only'
                     report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
@@ -944,7 +949,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pcm-span-trial', action='store_true', help='PC only, group 15 full PCM packets')
     parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
-    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56','retire56'), help='PC-only dev49 audio experiment')
+    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56','retire56','focus57'), help='PC-only dev49 audio experiment')
     parser.add_argument('--dev49', action='store_true', help='Separate PC candidate with stock audio handoff')
     parser.add_argument('--dev48', action='store_true', help='Separate scalar and PCM PC candidate')
     parser.add_argument('--dev47', action='store_true', help='Separate scalar PC experiment only')
