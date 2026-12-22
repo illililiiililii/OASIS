@@ -1,5 +1,17 @@
 {
   "owner54": {
+    "last_native": 21617050,
+    "late_video_count": 4,
+    "late_retired": 0,
+    "video_ack": 107,
+    "rear": [
+      19547576,
+      20449777
+    ],
+    "clear": [
+      19646573,
+      20549504
+    ],
     "initial_pending_max": 1,
     "music_32_352": {
       "guest_ticks": 340543,
@@ -21,28 +33,60 @@
       "lc_residual": 0,
       "wave_nonzero": 620
     },
-    "fm_grants": [
-      [
-        20220808,
-        2
-      ],
-      [
-        20239451,
-        1
-      ],
-      [
-        20256032,
-        2
-      ]
+    "fm": [
+      {
+        "radio": 20215954,
+        "grants": [
+          [
+            20220808,
+            2
+          ],
+          [
+            20239451,
+            1
+          ],
+          [
+            20256032,
+            2
+          ]
+        ],
+        "commands": [
+          32770,
+          32769,
+          32770
+        ],
+        "nav": 20647822,
+        "start": 20659546,
+        "data": 20661064
+      }
     ],
     "exit_tap": 21498154,
     "stop": 21654284,
     "goodbye": 21917861,
     "reply": 21917935,
     "reply_host_ms": 8,
-    "trace": []
+    "trace": [],
+    "tail": [
+      [
+        21918059,
+        10,
+        1
+      ]
+    ]
   },
   "trace55": {
+    "last_native": 19855017,
+    "late_video_count": 5,
+    "late_retired": 0,
+    "video_ack": 92,
+    "rear": [
+      17957786,
+      18795758
+    ],
+    "clear": [
+      18058194,
+      18896425
+    ],
     "initial_pending_max": 1,
     "music_32_352": {
       "guest_ticks": 335628,
@@ -64,19 +108,32 @@
       "lc_residual": 0,
       "wave_nonzero": 616
     },
-    "fm_grants": [
-      [
-        18602099,
-        2
-      ],
-      [
-        18618778,
-        1
-      ],
-      [
-        18637783,
-        2
-      ]
+    "fm": [
+      {
+        "radio": 18599046,
+        "grants": [
+          [
+            18602099,
+            2
+          ],
+          [
+            18618778,
+            1
+          ],
+          [
+            18637783,
+            2
+          ]
+        ],
+        "commands": [
+          32770,
+          32769,
+          32770
+        ],
+        "nav": 18989643,
+        "start": 19002927,
+        "data": 19005588
+      }
     ],
     "exit_tap": 19773686,
     "stop": 19880912,
@@ -87,9 +144,28 @@
       "exit55 transport 2 20145799",
       "exit55 ui stop 20147183",
       "exit55 ui signal 20147183"
+    ],
+    "tail": [
+      [
+        20146361,
+        10,
+        1
+      ]
     ]
   },
   "resume55": {
+    "last_native": 19903972,
+    "late_video_count": 5,
+    "late_retired": 0,
+    "video_ack": 90,
+    "rear": [
+      18008186,
+      18811056
+    ],
+    "clear": [
+      18108727,
+      18911119
+    ],
     "initial_pending_max": 0,
     "music_32_352": {
       "guest_ticks": 329763,
@@ -111,19 +187,32 @@
       "lc_residual": 0,
       "wave_nonzero": 609
     },
-    "fm_grants": [
-      [
-        18618123,
-        2
-      ],
-      [
-        18633458,
-        1
-      ],
-      [
-        18648270,
-        2
-      ]
+    "fm": [
+      {
+        "radio": 18613471,
+        "grants": [
+          [
+            18618123,
+            2
+          ],
+          [
+            18633458,
+            1
+          ],
+          [
+            18648270,
+            2
+          ]
+        ],
+        "commands": [
+          32770,
+          32769,
+          32770
+        ],
+        "nav": 19054469,
+        "start": 19067545,
+        "data": 19071550
+      }
     ],
     "exit_tap": 19832395,
     "stop": 19926067,
@@ -134,6 +223,217 @@
       "exit55 ui stop 20192194",
       "exit55 ui signal 20192194",
       "exit55 transport 2 20192199"
+    ],
+    "tail": [
+      [
+        20193285,
+        10,
+        1
+      ]
+    ]
+  },
+  "claim56": {
+    "last_native": 21338259,
+    "late_video_count": 5,
+    "late_retired": 0,
+    "video_ack": 125,
+    "rear": [
+      18031956,
+      18826687
+    ],
+    "clear": [
+      18132899,
+      18926012
+    ],
+    "initial_pending_max": 1,
+    "music_32_352": {
+      "guest_ticks": 339671,
+      "host_ms": 18841,
+      "video_delta": 0
+    },
+    "counts": {
+      "video_data": 125,
+      "video_start": 5,
+      "video_stop": 5,
+      "music_start": 2,
+      "music_data": 1332,
+      "music_ack_sent": 708,
+      "lc_frames": 707,
+      "lc_rejoin": 2,
+      "lc_max_ms": 15,
+      "lc_heap": 773520,
+      "lc_unload": 1,
+      "lc_residual": 0,
+      "wave_nonzero": 750
+    },
+    "fm": [
+      {
+        "radio": 18583135,
+        "grants": [
+          [
+            18585749,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 19046476,
+        "start": 19058927,
+        "data": 19062443
+      },
+      {
+        "radio": 19709350,
+        "grants": [
+          [
+            19743114,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 20141686,
+        "start": 20153740,
+        "data": 20156467
+      },
+      {
+        "radio": 20448224,
+        "grants": [
+          [
+            20493632,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 20714743,
+        "start": 20727082,
+        "data": 20730564
+      }
+    ],
+    "exit_tap": 21268882,
+    "stop": 21357144,
+    "goodbye": null,
+    "reply": null,
+    "reply_host_ms": null,
+    "trace": [],
+    "tail": [
+      [
+        21445191,
+        1,
+        32770
+      ],
+      [
+        21445290,
+        1,
+        32769
+      ],
+      [
+        21445891,
+        10,
+        1
+      ]
+    ]
+  },
+  "retire56": {
+    "last_native": 20605961,
+    "late_video_count": 3,
+    "late_retired": 0,
+    "video_ack": 108,
+    "rear": [
+      18083359,
+      18850720
+    ],
+    "clear": [
+      18184301,
+      18951587
+    ],
+    "initial_pending_max": 1,
+    "music_32_352": {
+      "guest_ticks": 337914,
+      "host_ms": 20096,
+      "video_delta": 0
+    },
+    "counts": {
+      "video_data": 108,
+      "video_start": 5,
+      "video_stop": 5,
+      "music_start": 1,
+      "music_data": 1148,
+      "music_ack_sent": 669,
+      "lc_frames": 668,
+      "lc_rejoin": 2,
+      "lc_max_ms": 13,
+      "lc_heap": 773520,
+      "lc_unload": 1,
+      "lc_residual": 0,
+      "wave_nonzero": 708
+    },
+    "fm": [
+      {
+        "radio": 18697969,
+        "grants": [
+          [
+            18701485,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 19127216,
+        "start": 19139864,
+        "data": 19142851
+      },
+      {
+        "radio": 19616441,
+        "grants": [
+          [
+            19651855,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 19724497,
+        "start": 19736536,
+        "data": 19739656
+      },
+      {
+        "radio": 19881623,
+        "grants": [
+          [
+            19923535,
+            2
+          ]
+        ],
+        "commands": [
+          32770
+        ],
+        "nav": 19972166,
+        "start": 19989473,
+        "data": 19991678
+      }
+    ],
+    "exit_tap": 20515290,
+    "stop": 20634019,
+    "goodbye": 20898448,
+    "reply": 20898817,
+    "reply_host_ms": 14,
+    "trace": [
+      "exit55 transport 2 20898381",
+      "exit55 ui stop 20900390",
+      "exit55 ui signal 20900390"
+    ],
+    "tail": [
+      [
+        20898944,
+        10,
+        1
+      ]
     ]
   },
   "stock56": {

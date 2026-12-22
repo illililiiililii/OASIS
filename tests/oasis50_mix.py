@@ -110,28 +110,24 @@ class Blocked(Peer):
     def dispatch_secure(self,ch,flags,msg):
         if self.blocked and not ch and msg==bytes([0,19,8,3,16,1]):
             self.loss+=1
+            if self.late:
+                # The new AAC START is independent of the focus grant.
+                self.late_start()
             return
         return super().dispatch_secure(ch,flags,msg)
 
     def send_video(self,index):
-        if index==7:
+        # Include both immediate shutdown and a one-frame longer drain.
+        if index==(6 if self.earlier else 7):
             self.blocked=1
             for _ in range(11 if self.compact else 7):
                 self.service_frame(bytes(10)+self.music,4)
         return super().send_video(index)
 
-
-class LateStart(Blocked):
-    # Peer starts a fresh AAC session after losing focus. Closing the app
-    # must not depend on the arrival of a fresh grant.
-    def dispatch_secure(self,ch,flags,msg):
-        old=self.loss
-        result=super().dispatch_secure(ch,flags,msg)
-        if self.loss!=old:
-            self.service_frame(bytes([128,2]),4)
-            self.service_frame(bytes([128,1,8,10,16,0]),4)
-            self.service_frame(bytes(10)+self.music,4)
-        return result
+    def late_start(self):
+        self.service_frame(bytes([128,2]),4)
+        self.service_frame(bytes([128,1,8,10,16,0]),4)
+        self.service_frame(bytes(10)+self.music,4)
 
 
 class Resume(Blocked):
@@ -157,10 +153,11 @@ class Resume(Blocked):
         return result
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False,late=False):
-    g=(LateStart if late else Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False,late=False,earlier=False):
+    g=(Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.compact = compact
+    g.late,g.earlier = late,earlier
     g.ack_ms=[]
     g.checks=[]
     from array import array
@@ -199,10 +196,15 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,c
     if overload:
         assert g.busy and g.loss==monitor.stats['lc_congestion_loss']==1
         assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
+        assert monitor.stats['lc_late_retired']==int(late)
         if resume:
             assert monitor.stats['peer_pong']==2 and monitor.stats['lc_rejoin']==1
-            assert monitor.stats['music_start']==2 and monitor.stats['lc_open']==3
-            assert monitor.stats['lc_frames']==(13 if g.compact else 9) and monitor.stats['music_ack_sent']==7
+            assert monitor.stats['music_start']==2+int(late) and monitor.stats['lc_open']==3
+            assert monitor.stats['lc_frames']==(13 if g.compact else 9)
+            if late and not earlier:
+                assert len(g.accepted)==4 and monitor.stats['music_ack_sent']==5
+            else:
+                assert monitor.stats['music_ack_sent']==7
             assert g.accepted[3]==array('h',first[:1920]).tobytes()
             print('same session recovered, stale echo ignored, fresh PCM')
             return
@@ -241,7 +243,9 @@ if __name__=='__main__':
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
         if profile=='retire56':
-            exercise(*args,compact=True,prepared=True,overload=True,late=True)
+            for regrant in (False,True):
+                exercise(*args,compact=True,prepared=True,overload=True,late=True,resume=regrant)
+            exercise(*args,compact=True,prepared=True,overload=True,late=True,resume=True,earlier=True)
         exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=profile!='lc')
         if profile in ('cadence','recover51','compact54','owner54','trace55','claim56','retire56'):
             exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=True,overload=True)
