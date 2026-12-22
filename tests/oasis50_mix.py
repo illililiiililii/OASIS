@@ -87,8 +87,33 @@ class Peer(Dual,Current):
         return super().send_video(index)
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False):
-    g=Peer(dll,creds,ctx,frames,False,False)
+class Blocked(Peer):
+    # A sender has already serialized more than four AUs. No WaveOut
+    # slot can be retired. The link must still deliver video and GOODBYE.
+    blocked=loss=busy=0
+
+    def waveOutWrite(self,*args):
+        if self.blocked:
+            self.busy+=1
+            return 33  # WAVERR_STILLPLAYING
+        return super().waveOutWrite(*args)
+
+    def dispatch_secure(self,ch,flags,msg):
+        if self.blocked and not ch and msg==bytes([0,19,8,3,16,1]):
+            self.loss+=1
+            return
+        return super().dispatch_secure(ch,flags,msg)
+
+    def send_video(self,index):
+        if index==7:
+            self.blocked=1
+            for _ in range(7):
+                self.service_frame(bytes(10)+self.music,4)
+        return super().send_video(index)
+
+
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False):
+    g=(Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.ack_ms=[]
     g.checks=[]
@@ -118,6 +143,12 @@ def exercise(dll,creds,ctx,frames,*,prepared=False):
     assert g.run(g.entry,(BASE,0,0))==1
     assert g.authenticated and g.retired and g.replied and not g.allocations and not g.loaded
     assert g.projected==12 and g.video_acks==12
+    if overload:
+        assert g.busy and g.loss==monitor.stats['lc_congestion_loss']==1
+        assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
+        assert monitor.stats['music_ack_sent']==5
+        print('overload, no early credits, video and shutdown intact')
+        return
     assert monitor.stats['lc_frames']==3 and monitor.stats['lc_open']==2
     assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
     assert len(g.accepted)==3 and 6 in g.credits
@@ -132,10 +163,15 @@ def exercise(dll,creds,ctx,frames,*,prepared=False):
 
 if __name__=='__main__':
     import argparse
-    from functools import partial
     cli=argparse.ArgumentParser()
-    cli.add_argument('--pace',action='store_true')
-    pace=cli.parse_args().pace
+    group=cli.add_mutually_exclusive_group()
+    group.add_argument('--pace',dest='profile',action='store_const',const='pace')
+    group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    profile=cli.parse_args().profile or 'lc'
+    def test(*args):
+        exercise(*args,prepared=profile!='lc')
+        if profile=='cadence':
+            exercise(*args,prepared=True,overload=True)
     with TemporaryDirectory() as tmp:
-        run(Path(tmp),DEPS,True,candidate=partial(exercise,prepared=pace),
-            dev49=True,audio50='pace' if pace else 'lc')
+        run(Path(tmp),DEPS,True,candidate=test,
+            dev49=True,audio50=profile)

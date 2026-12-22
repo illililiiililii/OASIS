@@ -5,14 +5,13 @@ from build_ce_usb import build
 
 class GuidanceBuildGuard(unittest.TestCase):
     def test_pc_audio_requires_strict_profile_and_join_barrier(self):
-        for mode in ('bt','raw','adts','null','lc','join','pace','unknown'):
+        for mode in ('bt','raw','adts','null','lc','join','pace','cadence','unknown'):
             for dev in (False,True):
                 with self.subTest(mode=mode,dev=dev), self.assertRaisesRegex(ValueError,'audio50'):
                     build(Path('unused'), Path('unused'), dev49=dev,audio50=mode,media_rejoin=True)
-        with self.assertRaisesRegex(ValueError,'requires media rejoin'):
-            build(Path('unused'), Path('unused'), dev49=True, audio50='pace')
-        with self.assertRaisesRegex(ValueError,'join requires media rejoin'):
-            build(Path('unused'), Path('unused'), dev49=True, audio50='join')
+        for mode in ('join','pace','cadence'):
+            with self.assertRaisesRegex(ValueError,'requires media rejoin'):
+                build(Path('unused'), Path('unused'), dev49=True, audio50=mode)
 
     def test_ordered_return_requires_bounded_rejoin_without_lab_trace(self):
         for options in (dict(prompt_gap=True), dict(ordered_return=True),

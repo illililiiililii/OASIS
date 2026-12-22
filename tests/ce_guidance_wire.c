@@ -303,8 +303,45 @@ static int rejoin_case(unsigned fault)
 }
 #endif
 
+#ifdef OASIS_CHECK_CADENCE51
+/* 1024 stereo samples per AU versus 960 per output period. A repeating
+ * poll offset is enough to make a now+20 scheduler drift. No sleeping. */
+static int cadence51(void)
+{
+    I30SecureChannel wire = {.send=send_wire,.receive=receive_wire};
+    Projection v = {.wire=&wire,.window=(CE_HANDLE)1,.audio_output=&device,
+                    .audio_focused=1,.usb_audio=1,.playback=1,.audio_state=STREAMING,
+                    .audio_session=10,.guidance_state=CONFIGURED};
+    now=UINT32_MAX-40U;
+    if (!start_shared_audio(&v,0,10)) return 1;
+    unsigned start=now;
+    for (unsigned i=0;i<150;i++) {
+        for (unsigned k=0;k<2048;k++) {
+            unsigned sample=(i*2048U+k)&16383U;
+            burst[10+k*2]=(uint8_t)sample;
+            burst[11+k*2]=(uint8_t)(sample>>8);
+        }
+        if (!receive_shared_audio(&v,0,10,burst+10,4096)) return 2;
+        for (unsigned j=0;j<4;j++) {
+            now=start+i*64/3+j*6;
+            if (!pump_shared_audio(&v)) return 3;
+        }
+    }
+    for (unsigned j=0;j<12;j++) {
+        now=start+3200+j*6;
+        if (!pump_shared_audio(&v)) return 4;
+    }
+    release_audio(&v);
+    LocalFree(v.shared_audio);
+    return !bad_pcm && writes==160 && media_acks==150 ? 0 : 5;
+}
+#endif
+
 int exercise(void)
 {
+#ifdef OASIS_CHECK_CADENCE51
+    return cadence51();
+#endif
     static const unsigned expected[] = {21000, 20000, 16000, 16000};
     expected_pcm = expected;
     short_pcm_index = 3;

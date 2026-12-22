@@ -1877,6 +1877,17 @@ next_block:
         goto next_block;
     }
 #endif
+#ifdef OASIS_CADENCE51
+    /* LC produces 1024 samples, the device consumes 960. Retain fractional
+     * lateness between polls. Never carry a debt across idle or driver retry,
+     * and leave actual guidance and mixed first-pair timing unchanged. */
+    if (rendered && !guide && !channels->pending[1] && !channels->tail_armed &&
+        channels->pending[0] && channels->length[0] == 4096U &&
+        now - video->shared_audio_due < SHARED_AUDIO_PERIOD_MS) {
+        video->shared_audio_due += SHARED_AUDIO_PERIOD_MS;
+        return 1;
+    }
+#endif
     /* Retry a busy driver without consuming queued data or spinning at one tick. */
     video->shared_audio_due = now + (rendered ? SHARED_AUDIO_PERIOD_MS : 1U);
     return 1;
@@ -1961,6 +1972,20 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             length <= 10 || length > I30_TRIAL_PACKET_MAX ||
             ((uintptr_t)(message+10) & 1) || o50_adts(message+10,length-10) != 1)
             return 0;
+#ifdef OASIS_CADENCE51
+        /* A long decode or delayed USB poll can leave all four slots full.
+         * Try the normal nonblocking pump once before expanding a fifth AU.
+         * Never overwrite, grant early credit, or tear down the video session
+         * for playback congestion. Use the existing loss/revoke transition. */
+        if (c->pending[I30_MIX_MEDIA] >= 4U) {
+            if (!pump_shared_audio(video)) return 0;
+            if (video->revoked_inflight & 1u) return 1;
+            if (c->pending[I30_MIX_MEDIA] >= 4U) {
+                o50(14,4,1,0);
+                return lose_audio_focus(video);
+            }
+        }
+#endif
         /* The decoder copies the compressed AU before producing one block in
          * the same 16 KiB owned receive slot. Queue rotation transfers ownership. */
         uint8_t *pcm = c->receiving[0]+10;

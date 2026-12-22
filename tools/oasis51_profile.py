@@ -22,7 +22,7 @@ class Phases(AudioMonitor):
     def __init__(self,image):
         super().__init__(image)
         digest=sha256(image).hexdigest()
-        if digest==PINS['pace']:
+        if digest in (PINS['pace'],PINS['cadence']):
             self.pairs={
                 'submit_in':(0x1bdc,0x1be0),'submit_out':(0x1aa4,0x1aa8),
                 'wait_in':(0x1bf4,0x1bf8),'wait_out':(0x1ac0,0x1ac4),

@@ -126,7 +126,7 @@ def main(controls=None, *, audio50=None):
     monitor = None
     if audio50:
         observer=experiment.AudioMonitor
-        if audio50 in ('join','pace') and os.environ.get('OASIS_PROFILE51')=='1':
+        if audio50 in ('join','pace','cadence') and os.environ.get('OASIS_PROFILE51')=='1':
             from oasis51_profile import Phases
             observer=Phases
         monitor=observer(binaries[driver])

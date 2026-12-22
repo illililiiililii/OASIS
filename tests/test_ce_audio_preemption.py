@@ -199,6 +199,10 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_rejoin(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')
 
+    def test_cadence51_fractional_poll_lateness(self):
+        self.run_arm('ce_guidance_wire.c','-DOASIS_MEDIA_BURST',
+                     '-DOASIS_CHECK_CADENCE51','-DOASIS_CADENCE51')
+
     def test_oasis36_burst(self):
         self.run_arm('ce_oasis36_burst.c')
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST')
@@ -229,6 +233,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if "-DOASIS_CHECK_CADENCE51" in defines:
+                limit = 50_000_000  # 160 stereo renders
             if source in ('ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
                 cpu.emu_start(entry, 0xfe000, timeout=600_000_000)
             else:
