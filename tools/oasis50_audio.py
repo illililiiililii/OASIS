@@ -64,11 +64,15 @@ class Wire:
         self.counts = Counter()
         self.fragments = Counter()
         self.open_channels = set()
+        self.read_calls = self.full512 = self.large_reads = 0
 
     def feed(self, data):
         if self.failed:
             return
         data = memoryview(data).cast('B')
+        self.read_calls += 1
+        self.full512 += len(data)==512
+        self.large_reads += len(data)>512
         while data:
             if not self.left:
                 take = min(4-len(self.header),len(data))
@@ -107,7 +111,8 @@ class AudioMonitor(Monitor):
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
         clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8'),
-                            bytes.fromhex('0c008de870f5ffeb4c308fe20c0093e8')) if x in mapped]
+                            bytes.fromhex('0c008de870f5ffeb4c308fe20c0093e8'),
+                            bytes.fromhex('0c008de852f5ffeb4c308fe20c0093e8')) if x in mapped]
         if len(clocks)!=1:
             raise ValueError('unknown clock anchor')
         self.clock_code=clocks[0]

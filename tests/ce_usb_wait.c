@@ -106,6 +106,9 @@ static int batch_case(unsigned stage, int available, unsigned capacity, unsigned
     static const UsbFunctions api = {.complete = complete, .status = status,
                                      .close_transfer = close_transfer, .bulk_transfer = bulk};
     UsbLink link = {.api = &api, .stage = stage, .timeout = 100, .read_size = 512};
+#ifdef OASIS_TAIL59
+    link.packet59 = available == 3 ? 512 : 64;
+#endif
     link.batch = available ? batch : 0;
     cancel = elapsed = sleeps = checks = closes = requested = 0;
     received = actual;
@@ -124,9 +127,14 @@ static int batch_case(unsigned stage, int available, unsigned capacity, unsigned
     for (int i = 0; i < got; ++i)
         if (data[i] != (uint8_t)(i + 1))
             return 0;
-    if (actual > capacity && (read_link(&link, data, 1) != 1 ||
-                              data[0] != (uint8_t)(capacity + 1) || closes != 1))
-        return 0;
+    if (actual > capacity) {
+        unsigned rest=actual-capacity;
+        if (read_link(&link,data,1)!=1 || data[0]!=(uint8_t)(capacity+1)) return 0;
+        if (rest>1 && read_link(&link,data+1,rest-1)!=(int)rest-1) return 0;
+        for (unsigned i=0;i<rest;++i)
+            if (data[i]!=(uint8_t)(capacity+1+i)) return 0;
+        if (closes!=1 || link.offset!=link.used) return 0;
+    }
     return 1;
 }
 #endif
@@ -135,6 +143,17 @@ int exercise(void)
 {
 #ifdef OASIS_PACE51
     if (!backoff()) return 5;
+#ifdef OASIS_TAIL59
+    if (!batch_case(USB_STAGE_VIDEO,3,512,512,512) ||
+        !batch_case(USB_STAGE_VIDEO,3,513,1024,1024) ||
+        !batch_case(USB_STAGE_VIDEO,3,903,1024,903) ||
+        !batch_case(USB_STAGE_VIDEO,3,904,1024,512) ||
+        !batch_case(USB_STAGE_VIDEO,3,904,1024,1025) ||
+        !batch_case(USB_STAGE_VIDEO,3,1024,1024,1024) ||
+        !batch_case(USB_STAGE_VIDEO,3,1535,1536,1536) ||
+        !batch_case(USB_STAGE_VIDEO,3,4095,4096,4096) ||
+        !batch_case(USB_STAGE_TLS,3,903,512,512)) return 6;
+#endif
 #endif
 #ifdef I30_VIDEO_FAST_POLL
     const unsigned first = 1;

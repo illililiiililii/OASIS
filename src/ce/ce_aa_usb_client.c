@@ -132,6 +132,9 @@ typedef struct UsbLink {
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     uint8_t *batch;
 #endif
+#ifdef OASIS_TAIL59
+    unsigned packet59;
+#endif
     uint8_t staged[512];
 } UsbLink;
 
@@ -469,6 +472,17 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
         unsigned request = link->read_size;
         uint8_t *buffer = link->staged;
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
+#ifdef OASIS_TAIL59
+        /* read_exact still needs a byte of the last packet, so the request
+         * cannot depend on a *subsequent* packet. Allow a short transfer.
+         * A coalesced prefix of the next record stays in staged. */
+        if (aggregate && link->stage == USB_STAGE_VIDEO && link->batch &&
+            link->packet59 == sizeof(link->staged) && link->read_size == link->packet59 &&
+            capacity > sizeof(link->staged) && capacity < USB_BATCH_BYTES) {
+            request = (capacity + 511U) & ~511U;
+            buffer = link->batch;
+        } else
+#endif
         /* Only aggregate complete packets requested by read_exact. Reading past
          * a TLS body can deadlock if the phone is waiting for our response. */
         if (aggregate && link->stage == USB_STAGE_VIDEO && link->batch && capacity >= 2U * sizeof(link->staged)) {
@@ -512,6 +526,16 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
             return -1;
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
         if (buffer == link->batch) {
+#ifdef OASIS_TAIL59
+            if ((unsigned)length > capacity) {
+                unsigned extra = (unsigned)length - capacity;
+                if (extra >= sizeof(link->staged)) return -1;
+                memcpy(link->staged, buffer + capacity, extra);
+                link->offset = 0;
+                link->used = extra;
+                length = (int)capacity;
+            }
+#endif
             memcpy(data, buffer, (unsigned)length);
             return length;
         }
@@ -719,6 +743,9 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
 #endif
     if (!bulk_pair(interface, &input, &output) || !running(link->stop))
         return 0;
+#ifdef OASIS_TAIL59
+    link->packet59 = le16(input + 4);
+#endif
     link->input = link->api->open_pipe(device, input);
     if (link->input) {
         /* A driver call can complete after the listener was cancelled. Close
