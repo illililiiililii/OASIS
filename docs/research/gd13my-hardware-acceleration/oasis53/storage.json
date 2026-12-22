@@ -1,0 +1,193 @@
+{
+  "usage": {
+    "DiskA2": {
+      "source": "media-v2 map partition only",
+      "capacity": 3750744064,
+      "free": 401424384,
+      "cluster": 4096
+    },
+    "install": {
+      "0": {
+        "capacity": 262144000,
+        "start": 165078528,
+        "peak": 166745600,
+        "end": 166249984,
+        "free_end": 95894016,
+        "temporary_over_larger_endpoint": 495616,
+        "free_min": 95398400
+      },
+      "2": {
+        "capacity": 66051072,
+        "start": 267776,
+        "peak": 267776,
+        "end": 267776,
+        "free_end": 65783296,
+        "temporary_over_larger_endpoint": 0,
+        "free_min": 65783296
+      },
+      "root_samples": 411,
+      "root_min_free": 601896,
+      "root_max_used": 401624
+    },
+    "return45": {
+      "0": {
+        "capacity": 262144000,
+        "start": 166250496,
+        "peak": 166450688,
+        "end": 165078528,
+        "free_end": 97065472,
+        "temporary_over_larger_endpoint": 200192,
+        "free_min": 95693312
+      },
+      "2": {
+        "capacity": 66051072,
+        "start": 267776,
+        "peak": 267776,
+        "end": 267776,
+        "free_end": 65783296,
+        "temporary_over_larger_endpoint": 0,
+        "free_min": 65783296
+      },
+      "root_samples": 715,
+      "root_min_free": 601896,
+      "root_max_used": 401624
+    }
+  },
+  "factory": {
+    "bytes": 165045242,
+    "allocated": 165063680
+  },
+  "A009": {
+    "bytes": 166216419,
+    "allocated": 166235136
+  },
+  "resources": {
+    "/application/av/rbmedia_lit.gcf": {
+      "bytes": 78216449,
+      "delta": 0,
+      "header": 26340,
+      "entries": 675,
+      "exact_duplicate_bytes": 1344886,
+      "duplicates": 14,
+      "formats": {
+        "(16, 3)": 661
+      },
+      "samples": [
+        [
+          14736822,
+          3881,
+          974
+        ],
+        [
+          15172827,
+          12241,
+          3373
+        ],
+        [
+          16155849,
+          25163,
+          5527
+        ],
+        [
+          34242552,
+          165579,
+          2473
+        ]
+      ]
+    },
+    "/application/navi/nfdnavigui_lit.gcf": {
+      "bytes": 49280201,
+      "delta": 839881,
+      "header": 984107,
+      "entries": 2222,
+      "exact_duplicate_bytes": 3362289,
+      "duplicates": 33,
+      "formats": {
+        "(16, 3)": 2185,
+        "(16, 0)": 4
+      },
+      "samples": [
+        [
+          10335006,
+          1821,
+          871
+        ],
+        [
+          17483500,
+          6681,
+          518
+        ],
+        [
+          31297830,
+          16437,
+          2143
+        ],
+        [
+          24827916,
+          80109,
+          4893
+        ]
+      ]
+    },
+    "/application/bt/dhabiggui_lit.gcf": {
+      "bytes": 19421729,
+      "delta": 0,
+      "header": 9482,
+      "entries": 257,
+      "exact_duplicate_bytes": 2805630,
+      "duplicates": 10,
+      "formats": {
+        "(16, 3)": 246,
+        "(16, 0)": 1
+      },
+      "samples": [
+        [
+          13041664,
+          3947,
+          1478
+        ],
+        [
+          13348130,
+          10907,
+          2282
+        ],
+        [
+          14761786,
+          21889,
+          4066
+        ],
+        [
+          9603908,
+          198155,
+          1470
+        ]
+      ]
+    }
+  },
+  "zlib": {
+    "blocks": 25,
+    "output": 546810,
+    "heap_high": 9520,
+    "checksum_error": -3,
+    "unicorn_block_bytes": 21263240,
+    "calls_including_fault": {
+      "coredll.dll#1041": 26,
+      "coredll.dll#1018": 26
+    }
+  },
+  "nav_reader": {
+    "read_ok": 3,
+    "injected_read_error": 1,
+    "boundaries": {
+      "seek": 8,
+      "read": 16,
+      "alloc": 3
+    }
+  },
+  "pack": {
+    "bytes": 30584,
+    "header_bytes": 516,
+    "raw": 546810,
+    "largest_input": 5527
+  }
+}
