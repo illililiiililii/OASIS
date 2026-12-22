@@ -129,7 +129,11 @@ class Fusion(g.Interruptions):
             self.mode58 = 'sw' if serial.rfind(b'F58 D start') > serial.rfind(b'F58 X start') else 'dsp'
             self.record('start58', decoder=self.mode58, stream=starts, base=self.observed)
         pictures = len(self.options.pictures)
+        count = serial.count(b'O61 DSP no target')
+        self.notarget61 = count==getattr(self,'nulls61',0)+1
+        self.nulls61 = count
         frames = serial.count(b'F58 D frame') + serial.count(b'F58 X frame')
+        self.notarget61 = self.notarget61 and frames==self.frames58
         if pictures != self.observed:
             if self.mode58 != 'dsp':
                 self.stop_trial('DSP outside ownership')
@@ -232,7 +236,7 @@ class Fusion(g.Interruptions):
     def trace_primary61(self):
         """Continue to collect ownership and teardown evidence after a *failed* LCD test."""
         if (not getattr(self.args,'trace_primary61',False) or not self.authenticated
-                or not self.observed or self.unresolved57>=4
+                or not self.observed
                 or len(self.options.pictures)!=self.observed+1):
             return False
         pic=self.options.pictures[-1]
@@ -246,13 +250,18 @@ class Fusion(g.Interruptions):
         lcd=screen(self,pic)
         if lcd['visible'] or lcd['overlays']!=0 or not lcd.get('lcd_rgb'):
             return False
-        self.unresolved57+=1
+        matches=(getattr(self,'primary_epoch61',0)==self.starts
+                 and lcd['lcd_rgb']==getattr(self,'primary61',None))
+        hidden=matches and getattr(self,'notarget61',False)
+        if not hidden:
+            if self.unresolved57>=4:
+                return False
+            self.unresolved57+=1
         self.acks+=1
         self.observed+=1
         self.previous_ack_tick=tick
-        self.record('unverified-primary61',owner=self.phase57,seq=pic['seq'],
-                    matches_start=(getattr(self,'primary_epoch61',0)==self.starts
-                        and lcd['lcd_rgb']==getattr(self,'primary61',None)),
+        self.record('no-target61' if hidden else 'unverified-primary61',owner=self.phase57,seq=pic['seq'],
+                    matches_start=matches,
                     retired=pic['released'], releases=self.uart.output.count(b'O61 release'))
         return True
 
@@ -319,7 +328,8 @@ def launch(args, card, tmp, log):
                      'Entering software fallback.', 'F58 X start','F58 D start')},flush=True)
                 if args.product61:
                     flow.update(status_sw=u.count(b'O61 SW visible'),status_dsp=u.count(b'O61 DSP visible'),
-                                status_release=u.count(b'O61 release'))
+                                status_release=u.count(b'O61 release'),no_target=u.count(b'O61 DSP no target'),
+                                lost_target=u.count(b'O61 lost target'))
                 flow.update(read_calls=args.metrics.wire.read_calls,full512=args.metrics.wire.full512,
                             large=args.metrics.wire.large_reads,tx_music=tx.counts[4],
                             destroyed=u.count(v.MANUAL_DESTROYED),listener=u.count(v.LISTENER_STOPPED),
@@ -474,5 +484,8 @@ if __name__=='__main__':
         if args.product61 in ('base','home61') and not args.guide60:
             profile=BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'
             del PINS[g.WORK/'astra59/prompt'/profile]
-            PINS[ROOT/'status1'/profile]='41da60060a58c18b698ca7846c1a6b7d5719264c2caa3f9b30e3d8cbd1588d98'
+            if args.trace_primary61:
+                PINS[ROOT/'visible'/profile]='355ce1a8ddf8a7d1571ae0f5aa137303fde7e10512db2ada8082f80cadc33a5a'
+            else:
+                PINS[ROOT/'status1'/profile]='41da60060a58c18b698ca7846c1a6b7d5719264c2caa3f9b30e3d8cbd1588d98'
     g.guest(args, fusion=sys.modules[__name__])

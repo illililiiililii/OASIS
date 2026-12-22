@@ -123,6 +123,20 @@ class Retirement(unittest.TestCase):
 
 
 class Station(unittest.TestCase):
+    def test_dsp_inventory_includes_fill_and_nonvisible(self):
+        from oasis58_review import pictures61
+        rows = [dict(event='start58',decoder='dsp',base=0),
+                dict(event='ack',seq=2,pictures=2,retry=True,lcd=dict(visible=True)),
+                dict(event='held-transition',seq=3,pictures=3),
+                dict(event='no-target61',seq=4,pictures=4,matches_start=True),
+                dict(event='end',pictures=4,retired=4)]
+        self.assertEqual(pictures61(rows), dict(visible=1, fills=1, transitions=1, hidden=1,
+                                                unknown=0, seen=4, errors=[]))
+        rows[3]['matches_start']=False
+        self.assertEqual(pictures61(rows)['unknown'],1)
+        del rows[2]
+        self.assertEqual(pictures61(rows)['errors'],['sequence','inventory'])
+
     def test_abort_is_not_shutdown(self):
         from oasis58_review import anomalies61
         one = dict(event='ack',lcd={'visible':True})
@@ -154,6 +168,13 @@ class Station(unittest.TestCase):
             trial=run()
             trial.unresolved57=4
             self.assertFalse(Fusion.trace_primary61(trial))
+            trial.notarget61=True
+            self.assertFalse(Fusion.trace_primary61(trial))
+            trial.primary_epoch61=1
+            trial.primary61='x'
+            self.assertTrue(Fusion.trace_primary61(trial))
+            self.assertEqual((trial.verified,trial.observed,trial.unresolved57),(1,2,4))
+            self.assertEqual(trial.record.call_args.args,('no-target61',))
             lcd.return_value['overlays']=1
             self.assertFalse(Fusion.trace_primary61(run()))
 

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from PIL import Image, ImageChops
-from oasis58_review import retirement60, anomalies61
+from oasis58_review import retirement60, anomalies61, pictures61
 
 
 def lcd(path):
@@ -40,6 +40,10 @@ def session(events):
             rows.append(json.loads(line))
     audit = retirement60(rows)
     result = dict(sw=0, dsp=0, last_visible=None, retirement=audit, anomalies=anomalies61(rows))
+    if any(row['event']=='primary61' for row in rows):
+        result['inventory']=pictures61(rows)
+        if result['inventory']['errors'] or result['inventory']['unknown']:
+            result['anomalies'].append('DSP inventory')
     for row in rows:
         if row['event'] in ('sw58', 'ack') and row['lcd']['visible']:
             mode = 'sw' if row['event']=='sw58' else 'dsp'

@@ -2885,6 +2885,18 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         OutputDebugStringW(L"F58 wait IDR\r\n");
     int rendered = admitted ? i30_video_push(video->decoder, can_paint ? &target : 0,
                                               message + prefix, length - prefix) : 0;
+#ifdef OASIS_OBSERVE61
+    /* i30_video_push still consumes references with a NULL target. Never
+     * publish a decoder or enable input after losing the surface mid-call. */
+    if (admitted && rendered >= 0 && video->acceleration == I30_ACCEL_DSP && !can_paint)
+        OutputDebugStringW(L"O61 DSP no target\r\n");
+    if (can_paint && (!video->window || i30_projection_surface() != video->window)) {
+        can_paint = 0;
+        if (rendered > 0) rendered = 0;
+        OutputDebugStringW(L"O61 lost target\r\n");
+    }
+    if (!can_paint) clear61(&video->mode61);
+#endif
     if (rendered > 0 && can_paint && video->ready58) {
 #ifdef OASIS_STATUS61
         if (!video->mode61 && video->link61 && video->granted_focus == PROJECTED &&

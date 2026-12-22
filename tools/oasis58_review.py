@@ -38,6 +38,38 @@ def retirement60(rows):
     return dict(receipts=receipts, visible=visible, errors=errors, balanced=balanced)
 
 
+def pictures61(rows):
+    """Reconcile *all* PC DSP slots, including startup fills and unshown handoffs."""
+    visible = hidden = transitions = fills = unknown = seen = base = 0
+    decoder = None
+    errors = []
+    for r in rows:
+        event = r['event']
+        if event == 'start58':
+            decoder, base = r['decoder'], seen
+            if r.get('base',seen) != seen:
+                errors.append('stream boundary')
+        elif event in ('ack','no-target61','unverified-primary61') or event.endswith('-transition'):
+            fill = int(event=='ack' and bool(r.get('retry')))
+            fills += fill
+            seen += 1 + fill
+            if decoder!='dsp' or r.get('pictures')!=seen or r.get('seq')!=seen-base:
+                errors.append('sequence')
+            if event=='ack' and r['lcd']['visible']:
+                visible+=1
+            elif event=='no-target61' and r.get('matches_start') is True:
+                hidden+=1
+            elif event in ('blank-transition','camera-transition','held-transition',
+                           'fm-transition','dmb-transition'):
+                transitions+=1
+            else:
+                unknown+=1
+    if not rows or rows[-1].get('pictures')!=seen or rows[-1].get('retired')!=seen:
+        errors.append('inventory')
+    return dict(visible=visible,hidden=hidden,transitions=transitions,fills=fills,
+                unknown=unknown,seen=seen,errors=errors)
+
+
 def anomalies61(rows):
     """Don't let matched IRQ/retirement counts mask a failed display or aborted run."""
     failures = []
@@ -47,6 +79,7 @@ def anomalies61(rows):
     if end.get('reason') not in ('cycle', 'target', 'authenticated local exit') or end.get('stop') == 'guest_error':
         failures.append('termination')
     if any(r['event'].startswith('unverified') or
+           (r['event']=='no-target61' and r.get('matches_start') is not True) or
            (r['event'] in ('ack','sw58') and not r['lcd']['visible']) for r in rows):
         failures.append('scanout')
     if any(r['event']=='clear' and r.get('numbers',0)<2 or
@@ -223,6 +256,9 @@ def review(path):
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
                for r in rows if r['event']=='nav'],
         unknown=primary_only(rows),anomalies=anomalies61(rows),
+        inventory61=pictures61(rows) if any(r['event']=='primary61' for r in rows) else None,
+        handoff61=[{k:r[k] for k in ('event','owner','seq','matches_start','releases')}
+                   for r in rows if r['event'] in ('unverified-primary61','no-target61')],
         primary61=[{k:r[k] for k in ('at_failure','matches_first','nonblack','phase')}
                    for r in rows if r['event']=='primary61'],
         transition=[r['event'] for r in rows if r['event'].endswith('transition')],
