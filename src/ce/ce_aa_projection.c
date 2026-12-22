@@ -1,6 +1,9 @@
 #include "ce_aa_projection.h"
 #include "experiments/ce_audio50.h"
 #include "ce_aa_usb.h"
+#ifdef OASIS_CLAIM56
+#include "experiments/return56.h"
+#endif
 
 #include "ce_aa_video.h"
 #include "ce_aa_native_win.h"
@@ -116,6 +119,10 @@ typedef struct Projection {
 #endif
     CE_HANDLE window;
     CE_HANDLE video_stopped;
+#ifdef OASIS_CLAIM56
+    CE_HANDLE stop_claim;
+    Return56 regrant;
+#endif
 #ifdef OASIS_GRACE19
     CE_HANDLE local_exit;
     int goodbye_sent;
@@ -427,6 +434,9 @@ static void close_worker(VideoWorker *job);
 
 static void reset_video(Projection *video)
 {
+#ifdef OASIS_CLAIM56
+    video->regrant.pending=0;
+#endif
 #ifdef OASIS_MEDIA_REJOIN
     /* A late video STOP can keep the audio lease, never the old picture
      * or its in-flight echo. A new START must present before we ping. */
@@ -478,8 +488,14 @@ static void stop_video(Projection *video)
     const int streaming = video->state == STREAMING;
     /* STOP after yielding to a stock screen closes the decoder. Keep the
      * phone's projected focus request so it can receive the return grant. */
+#ifdef OASIS_CLAIM56
+    const Return56 held=video->regrant;
+#endif
     const unsigned resume_focus = streaming && video->granted_focus == NATIVE &&
         (i30_projection_surface() != video->window
+#ifdef OASIS_CLAIM56
+         || held.pending
+#endif
 #ifdef OASIS_DRAIN_TRIAL
          || (video->withholding && video->return15 == R15_YIELDED)
 #endif
@@ -493,6 +509,23 @@ static void stop_video(Projection *video)
         video->requested_focus == PROJECTED && video->granted_focus == PROJECTED;
 #endif
     if (streaming && video->rendered && video->video_stopped) {
+#ifdef OASIS_CLAIM56
+        // Arm before publishing STOP. A second STOP without a displayed
+        // restart is not a second grant and cannot renew the deadline.
+        if (!video->await_restart_picture) {
+            if (!video->stop_claim) {
+                video->stop_claim=CreateEventW(0,0,0,I30_AA_STOP_CLAIM);
+                if (video->stop_claim && GetLastError()==183U) {
+                    CloseHandle(video->stop_claim);
+                    video->stop_claim=0;
+                }
+            }
+            if (video->stop_claim && !SetEvent(video->stop_claim)) {
+                CloseHandle(video->stop_claim);
+                video->stop_claim=0;
+            }
+        }
+#endif
         SetEvent(video->video_stopped);
 #ifdef I30_RETURN15_TRIAL
         video->await_restart_picture = 1;
@@ -502,6 +535,9 @@ static void stop_video(Projection *video)
     if (streaming) {
         video->state = CONFIGURED;
         video->requested_focus = resume_focus;
+#ifdef OASIS_CLAIM56
+        if (resume_focus) video->regrant=held;
+#endif
 #ifdef I30_RETURN15_TRIAL
         if (late) {
             video->return15 = R15_WAIT_START;
@@ -872,6 +908,12 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     if (!video->requested_focus)
         return 1;
     unsigned focus = i30_projection_surface() == video->window ? video->requested_focus : NATIVE;
+#ifdef OASIS_CLAIM56
+    const int transient = unsolicited && focus==PROJECTED && video->granted_focus==NATIVE &&
+        (video->regrant.pending || (video->state==STREAMING && video->return15==R15_YIELDED));
+    if (defer_return56(&video->regrant,transient,transient ? GetTickCount() : 0))
+        return 1;
+#endif
 #ifdef OASIS_DRAIN_TRIAL
     /* Bounded PC experiment. Keep the existing NATIVE grant while a retired
      * audio stream is still draining. Continue receiving and servicing all
@@ -2662,6 +2704,12 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
      * new frame actually reaches the still-authorized surface. */
     if (video->await_restart_picture && rendered > 0 && can_paint &&
         video->window && i30_projection_surface() == video->window) {
+#ifdef OASIS_CLAIM56
+        // If timeout already committed, do not report a concurrent resume.
+        // Unavailable claim falls back to the 55 frame validation.
+        if (video->stop_claim && !i30_take_stop(video->stop_claim))
+            goto credit_frame56;
+#endif
         if (!EventModify(video->video_stopped, 2U))
             return 0;
         video->await_restart_picture = 0;
@@ -2687,6 +2735,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         OutputDebugStringW(L"I30_AA_DIAG event=first_frame_presented\r\n");
 #endif
     }
+#ifdef OASIS_CLAIM56
+credit_frame56: /* Still acknowledge the completed video packet normally. */
+#endif
     while (session >= 128U) {
         ack[end++] = (uint8_t)(session | 128U);
         session >>= 7;
@@ -3095,6 +3146,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef OASIS_GRACE19
     if (video.local_exit)
         CloseHandle(video.local_exit);
+#endif
+#ifdef OASIS_CLAIM56
+    if (video.stop_claim) CloseHandle(video.stop_claim);
 #endif
     if (video.video_stopped)
         CloseHandle(video.video_stopped);

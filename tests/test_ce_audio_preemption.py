@@ -96,6 +96,11 @@ class AudioPreemption(unittest.TestCase):
                      '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55','-DOASIS_RECHECK55')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_stop_claim56_both_orderings(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55','-DOASIS_RECHECK55','-DOASIS_CLAIM56')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_manual_usb_export_and_review(self):
         self.run_arm('ce_settings55.c')
 

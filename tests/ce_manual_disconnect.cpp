@@ -1,16 +1,31 @@
 /* Exercise the production manual-session status callback and map timer on ARM. */
 #include "../src/ce/ce_aa_native_display.cpp"
+#ifdef OASIS_CLAIM56
+#include "../src/ce/experiments/return56.h"
+#endif
 
 static CE_HANDLE map = (CE_HANDLE)1, popup = (CE_HANDLE)2, worker = (CE_HANDLE)3;
 static CE_HANDLE cancel = (CE_HANDLE)4, video = (CE_HANDLE)5, stopped = (CE_HANDLE)6;
 static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
+static Projection state;
 #ifdef OASIS_RECHECK55
 static bool resume_on_event;
+#ifdef OASIS_CLAIM56
+static CE_HANDLE token=(CE_HANDLE)10;
+static bool issued56, accepted56, after_check56, after_claim56;
+static void worker56() {
+    if (i30_take_stop(token)) {
+        accepted56=true;
+        video_stop=false;
+        active=true;
+        state.picture_ready=1;
+    }
+}
+#endif
 #endif
 static bool cancel_wait_failed, driver_available, thread_starts;
 static unsigned project_calls, create_thread_calls;
-static Projection state;
 static Projection *window_state;
 static Projection *retire_at_budget_commit;
 #ifdef OASIS_GRACE19
@@ -110,8 +125,20 @@ CE_HANDLE CreateThread(void *, uint32_t, CE_THREAD, void *, uint32_t, uint32_t *
     ++create_thread_calls;
     return thread_starts ? worker : nullptr;
 }
-CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
+CE_HANDLE CreateEventW(void *, int manual, int initial, const CE_WCHAR *name)
 {
+#ifdef OASIS_CLAIM56
+    if (!manual && !initial && name) {
+        const CE_WCHAR *p=I30_AA_STOP_CLAIM, *q=name;
+        while (*p && *p==*q) { ++p; ++q; }
+        if (!*p && !*q) {
+            if (after_check56) worker56();
+            return token;
+        }
+    }
+#else
+    (void)manual; (void)initial;
+#endif
 #ifdef OASIS_GRACE19
     const CE_WCHAR *local = I30_AA_LOCAL_EXIT, *n = name;
     while (*local && *local == *n) { ++local; ++n; }
@@ -133,6 +160,13 @@ CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
 uint32_t GetLastError() { return CE_ERROR_ALREADY_EXISTS; }
 uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t)
 {
+#ifdef OASIS_CLAIM56
+    if (event==token) {
+        if (!issued56) return 258;
+        issued56=false;
+        return 0;
+    }
+#endif
     if (event == cancel && cancel_wait_failed)
         return UINT32_MAX;
     return ((event == worker && exited) || (event == cancel && cancelled) ||
@@ -142,6 +176,9 @@ uint32_t WaitForSingleObject(CE_HANDLE event, uint32_t)
 int EventModify(CE_HANDLE event, uint32_t op)
 {
 #ifdef OASIS_GRACE19
+#ifdef OASIS_CLAIM56
+    if (event==(CE_HANDLE)9 && op==3 && after_claim56) worker56();
+#endif
     if (event == (CE_HANDLE)9 && op == 3) ++exits;
 #endif
     if (event == cancel && op == 3) cancelled = true;
@@ -444,6 +481,25 @@ extern "C" int exercise()
     refresh(popup,&state);
     if(!visible || state.draining)return 58;
 #endif
+#ifdef OASIS_CLAIM56
+    Return56 reveal{};
+    if (!defer_return56(&reveal,1,0xfffffff0u) || !defer_return56(&reveal,1,564) ||
+        defer_return56(&reveal,0,565) || reveal.pending) return 101;
+    if (!defer_return56(&reveal,1,693) || !defer_return56(&reveal,1,1342) ||
+        defer_return56(&reveal,1,1343) || reveal.pending) return 102;
+    // Worker takes the token after the last manual STOP read, before UI claim.
+    start(false,true);
+    active=false;
+    video_stop=issued56=after_check56=true;
+    refresh(popup,&state);
+    tick+=stopped_video_grace_ms;
+    refresh(popup,&state);
+    after_check56=false;
+    if (!accepted56 || issued56 || exits || state.closing || manual_hold || state.draining) return 98;
+    // Opposite ordering: a worker preempting SetEvent must NOT claim a restart.
+    accepted56=false;
+    issued56=after_claim56=true;
+#endif
     if (exits) return 20;
 #ifdef OASIS_EXIT55
     if (trace55) return 55;
@@ -457,6 +513,10 @@ extern "C" int exercise()
     if (exits != 1 || visible || cancelled || !state.draining) return 21;
 #ifdef OASIS_EXIT55
     if (trace55!=12) return 56;
+#ifdef OASIS_CLAIM56
+    if (accepted56 || issued56 || !video_stop) return 99;
+    after_claim56=false;
+#endif
 #endif
     tick += 599;
     refresh(popup, &state);

@@ -6,6 +6,14 @@
 #define I30_AA_DRIVER_PATH L"\\DiskA\\Application\\NAVI\\i30usb.dll"
 #define I30_AA_DRIVER_ID L"I30AA_GD13MY_061_USB_1"
 #define I30_AA_LOCAL_EXIT L"I30AA.GD13MY.061.USB.LocalExit"
+#ifdef OASIS_CLAIM56
+/* PC paired modules only. Auto-reset: one STOP can authorize one decision. */
+#define I30_AA_STOP_CLAIM L"I30AA.GD13MY.061.USB.StopClaim56"
+static inline int i30_take_stop(CE_HANDLE claim)
+{
+    return claim && WaitForSingleObject(claim,0)==0;
+}
+#endif
 #define I30_AA_GATE L"I30AA.GD13MY.061.USB.Gate"
 #define I30_AA_SWITCH L"I30AA.GD13MY.061.USB.Switch"
 #define I30_AA_READY L"I30AA.GD13MY.061.USB.Ready"

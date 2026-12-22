@@ -763,7 +763,33 @@ static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = f
         // Opening the named event can yield to the projection worker. Only
         // a newly presented frame clears its manual-reset STOP, not START.
         const uint32_t check = expired_stop ? WaitForSingleObject(state->video_stopped,0) : static_cast<uint32_t>(CE_WAIT_OBJECT_0);
+#ifdef OASIS_CLAIM56
+        // A single kernel auto-reset operation arbitrates with frame
+        // acceptance in the USB process. Explicit user exits need no token.
+        bool lost=false, unverified=false;
+        if (expired_stop && check==CE_WAIT_OBJECT_0) {
+            CE_HANDLE claim=CreateEventW(nullptr,0,0,I30_AA_STOP_CLAIM);
+            unverified=!claim || GetLastError()!=CE_ERROR_ALREADY_EXISTS;
+            if (!unverified) {
+                const uint32_t result=WaitForSingleObject(claim,0);
+                lost=result==CE_WAIT_TIMEOUT;
+                unverified=!lost && result!=CE_WAIT_OBJECT_0;
+            }
+            if (claim) CloseHandle(claim);
+        }
+        if (unverified) {
+            if (event) CloseHandle(event);
+            // No unverified GOODBYE. Preserve the bounded local fallback.
+            if (WaitForSingleObject(state->video_stopped,0)!=CE_WAIT_TIMEOUT) {
+                manual_hold=true;
+                close_projection(window,state);
+            }
+            return;
+        }
+        if (lost || check==CE_WAIT_TIMEOUT) {
+#else
         if (check==CE_WAIT_TIMEOUT) {
+#endif
             if (event) CloseHandle(event);
             state->video_stop_pending=false;
             OutputDebugStringW(L"O55 restart won\r\n");

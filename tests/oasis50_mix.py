@@ -214,17 +214,18 @@ if __name__=='__main__':
     group=cli.add_mutually_exclusive_group()
     group.add_argument('--pace',dest='profile',action='store_const',const='pace')
     group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    group.add_argument('--claim56',dest='profile',action='store_const',const='claim56')
     group.add_argument('--trace55',dest='profile',action='store_const',const='trace55')
     group.add_argument('--owner54',dest='profile',action='store_const',const='owner54')
     group.add_argument('--compact54',dest='profile',action='store_const',const='compact54')
     group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
-        exercise(*args,compact=profile in ('compact54','owner54','trace55'),prepared=profile!='lc')
-        if profile in ('cadence','recover51','compact54','owner54','trace55'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55'),prepared=True,overload=True)
-        if profile in ('recover51','compact54','owner54','trace55'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55'),prepared=True,overload=True,resume=True)
+        exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=profile!='lc')
+        if profile in ('cadence','recover51','compact54','owner54','trace55','claim56'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=True,overload=True)
+        if profile in ('recover51','compact54','owner54','trace55','claim56'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=True,overload=True,resume=True)
     with TemporaryDirectory() as tmp:
         run(Path(tmp),DEPS,True,candidate=test,
             dev49=True,audio50=profile)

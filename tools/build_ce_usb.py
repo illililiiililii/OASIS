@@ -327,9 +327,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Return probe requires paired bounded exit')
     if bounded_exit and not (device_build and runtime_acceleration and video_worker and not settings_only):
         raise ValueError('Bounded exit requires both device worker and native display')
-    if audio50 in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55') and not media_rejoin:
+    if audio50 in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56') and not media_rejoin:
         raise ValueError(f'audio50 {audio50} requires media rejoin')
-    if audio50 and (not dev49 or audio50 not in ('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55') or
+    if audio50 and (not dev49 or audio50 not in ('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56') or
                     not profile or not profile.startswith('#define OASIS_CARSERVICE ') or bt_screen_only):
         raise ValueError('audio50 requires the strict dev49 PC overlay')
     if dev49:
@@ -532,24 +532,26 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if dev49:
                     units.append('-DOASIS_DEV49')
                     if audio50:
-                        units.append('-DOASIS_AUDIO50=' + str(dict(bt=0,null=1,raw=2,adts=4,lc=4,join=4,pace=4,cadence=4,yield51=4,recover51=4,compact54=4,owner54=4,trace55=4,resume55=4)[audio50]))
-                        if audio50 in ('lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55'):
+                        units.append('-DOASIS_AUDIO50=' + str(dict(bt=0,null=1,raw=2,adts=4,lc=4,join=4,pace=4,cadence=4,yield51=4,recover51=4,compact54=4,owner54=4,trace55=4,resume55=4,claim56=4)[audio50]))
+                        if audio50 in ('lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_LC50')
-                        if audio50 in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55'):
+                        if audio50 in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_LC_REJOIN50')
-                        if audio50 in ('pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55'):
+                        if audio50 in ('pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_PACE51')
-                        if audio50 in ('cadence','yield51','recover51','compact54','owner54','trace55','resume55'):
+                        if audio50 in ('cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_CADENCE51')
                         if audio50=='yield51':
                             units.append('-DOASIS_YIELD51')
-                        if audio50 in ('compact54','owner54','trace55','resume55'):
+                        if audio50 in ('compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_COMPACT54')
-                        if audio50 in ('trace55','resume55'):
+                        if audio50=='claim56':
+                            units.append('-DOASIS_CLAIM56')
+                        if audio50 in ('trace55','resume55','claim56'):
                             units.append('-DOASIS_EXIT55')
-                        if audio50 in ('owner54','trace55','resume55'):
+                        if audio50 in ('owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_OWNER54')
-                        if audio50 in ('recover51','compact54','owner54','trace55','resume55'):
+                        if audio50 in ('recover51','compact54','owner54','trace55','resume55','claim56'):
                             units.append('-DOASIS_RECOVER51')
             if bt_screen_only:
                 units.append('-DI30_BT_SCREEN_ONLY')
@@ -592,11 +594,13 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if target == NAVIGATION_MODULE:
                     native = work / 'navigation.o'
                     native_flags = ['-DOASIS_GRACE19=1'] if bounded_exit else []
-                    if audio50 in ('trace55','resume55'):
+                    if audio50 in ('trace55','resume55','claim56'):
                         native_flags.append('-DOASIS_EXIT55')
-                    if audio50=='resume55':
+                    if audio50=='claim56':
+                        native_flags.append('-DOASIS_CLAIM56')
+                    if audio50 in ('resume55','claim56'):
                         native_flags.append('-DOASIS_RECHECK55')
-                    if audio50 in ('owner54','trace55','resume55'):
+                    if audio50 in ('owner54','trace55','resume55','claim56'):
                         native_flags.append('-DOASIS_OWNER54')
                     if contact_release:
                         native_flags.append('-DOASIS_CONTACT_RELEASE')
@@ -938,7 +942,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pcm-span-trial', action='store_true', help='PC only, group 15 full PCM packets')
     parser.add_argument('--drain-trial', action='store_true', help='PC only, defer unsolicited regrant during retired music')
     parser.add_argument('--music-head', action='store_true', help='PC only, leave the first prompt queued for one music block')
-    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55'), help='PC-only dev49 audio experiment')
+    parser.add_argument('--audio50', choices=('null','bt','adts','raw','lc','join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'), help='PC-only dev49 audio experiment')
     parser.add_argument('--dev49', action='store_true', help='Separate PC candidate with stock audio handoff')
     parser.add_argument('--dev48', action='store_true', help='Separate scalar and PCM PC candidate')
     parser.add_argument('--dev47', action='store_true', help='Separate scalar PC experiment only')
