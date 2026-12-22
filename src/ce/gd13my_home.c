@@ -81,6 +81,7 @@ typedef struct {
     int clock_pressed, clock_save_failed;
     uint32_t av_connect_tick;
 #ifdef OASIS_HOME54
+    uint16_t *backdrop;
     int aa_error;
     uint32_t clear_since, retry_tick;
     int8_t options[3];
@@ -305,19 +306,27 @@ static void paint_coast(CE_HANDLE dc)
 {
     enum { COUNT = 352*128 };
     const uint32_t begin=GetTickCount();
-    uint16_t *pixels = LocalAlloc(0,COUNT*2);
+    CE_HANDLE panel=home_state.panel;
+    uint16_t *pixels=home_state.backdrop;
+    home_state.backdrop=0; /* Never free a borrowed DIB inside a nested close. */
+    const int cold=!pixels;
+    if (cold) pixels=LocalAlloc(0,COUNT*2);
     if (!pixels) return;
-    unsigned used=0;
-    for (const uint16_t *p=coast54; p[0] && p[0]<=COUNT-used; p+=2)
+    unsigned used=cold ? 0 : COUNT;
+    for (const uint16_t *p=coast54; cold && p[0] && p[0]<=COUNT-used; p+=2)
         for (unsigned i=0; i<p[0]; ++i) pixels[used++]=p[1];
     static const uint32_t dib[]={40,352,128,0x00100001,3,COUNT*2,0,0,0,0,0xf800,0x07e0,0x001f};
     const uint32_t loaded=GetTickCount();
     if (used==COUNT)
         StretchDIBits(dc,424,96,352,128,0,0,352,128,pixels,dib,0,0x00cc0020U);
-    LocalFree(pixels);
-    /* PC candidate. Content-free timing of the first paint per home entry. */
-    if (!home_state.art_timed) {
-        home_state.art_timed=1;
+    if (used==COUNT && home_state.active && home_state.panel==panel && !home_state.backdrop)
+        home_state.backdrop=pixels;
+    else
+        LocalFree(pixels);
+    if (!home_state.active || home_state.panel!=panel) return;
+    /* PC timings for the initial draw and first reuse per home entry. */
+    if (!home_state.art_timed || (!cold && home_state.art_timed==1)) {
+        home_state.art_timed=cold ? 1 : 2;
         unsigned a=loaded-begin,b=GetTickCount()-loaded;
         CE_WCHAR text[18];
         const CE_WCHAR *format=L"O54 D0000 B0000\r\n";
@@ -708,6 +717,10 @@ static void close_home(int refresh_map)
     int released = 1;
     state->active = 0;
 #ifdef OASIS_HOME54
+    if (state->backdrop) {
+        released &= LocalFree(state->backdrop)==0;
+        state->backdrop=0;
+    }
     state->settings_open=state->setting_error=state->art_timed=state->restoring=0;
     state->clear_since=0;
 #endif
@@ -1061,13 +1074,26 @@ static void update_entry(CE_HANDLE message_window)
     CE_HANDLE owner = selected ? map_owner(message_window) : 0;
     if (selected && !owner)
         owner = map_owner(stock_home_map_window());
-    if (!display_allowed(owner))
+    if (!display_allowed(owner)) {
+#ifdef OASIS_HOME54
+        if (!state->startup_checked) state->entry_owner=0;
+#endif
         return;
+    }
     CePoint origin;
     CE_HANDLE input = owner;
     if (!home_origin(owner,&origin,&input))
         return;
     if (!state->startup_checked) {
+#ifdef OASIS_HOME54
+        /* The initial map can transfer foreground during its first paint.
+         * Never create the panel on the first observation of that owner. */
+        if (state->entry_owner!=owner) {
+            state->entry_owner=owner;
+            return;
+        }
+        state->entry_owner=0;
+#endif
         state->startup_checked = 1;
         state->prefer_home = selected_startup();
         if (state->prefer_home) {
@@ -1430,7 +1456,8 @@ static void launch_projection54(void)
     CE_HANDLE map=s->map;
     if (!display_allowed(map) || stock_home_active_shot()!=12) return;
     s->aa_error=1;
-    if (GetFileAttributesW(W54(I30_SAFE_MODE_PREF))==UINT32_MAX && GetLastError()==2) {
+    if (GetFileAttributesW(W54(I30_SAFE_MODE_PREF))==UINT32_MAX && GetLastError()==2 &&
+        GetFileAttributesW(L"\\DiskA\\install.a")==UINT32_MAX && GetLastError()==2) {
         CE_HANDLE dll=GetModuleHandleW(L"i30nav.dll");
         if (!dll) dll=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30nav.dll");
         typedef int (*Launch)(CE_HANDLE);
@@ -1439,6 +1466,11 @@ static void launch_projection54(void)
             close_home(1);
             if (display_allowed(map) && stock_home_active_shot()==12 && launch(map)) {
                 s->aa_error=0;
+                /* Only a launch from this card gets a return to Home. No
+                 * foreground change until the projection window is gone. */
+                s->restore_map=map;
+                s->restore_input=map;
+                s->reopen_home=3;
                 return;
             }
             if (display_allowed(map) && stock_home_active_shot()==12) open_home(map);
@@ -1579,11 +1611,20 @@ int i30_home_preprocess(uint32_t *message)
             poll_clock(window,tick);
         }
 #ifdef OASIS_HOME54
-        if (state->restore_map && ((msg==WM_DOWN && !stock_camera_active()) ||
+        if (!state->startup_checked && msg==WM_DOWN && stock_home_active_shot()==12 &&
+            map_owner(window) && display_allowed(map_owner(window))) {
+            state->startup_checked=1;
+            state->prefer_home=selected_startup();
+        }
+        if (state->restore_map && ((msg==WM_DOWN && !stock_camera_active() &&
+            (state->reopen_home!=3 || !FindWindowW(projection_class,0))) ||
+            (state->reopen_home==3 && stock_home_active_shot()!=12) ||
             (state->reopen_home==2 && (stock_home_active_shot()!=12 ||
              tick-state->retry_tick>2500U)))) {
-            state->restore_map=state->restore_input=0;
-            state->reopen_home=state->clear_since=0;
+            /* Cancel only the panel. The map still needs its full-size
+             * viewport invalidated when it regains the display. */
+            state->reopen_home=-1;
+            state->clear_since=0;
         }
 #endif
         if (state->restore_map && tick - state->check_tick >= 100) {
@@ -1596,11 +1637,17 @@ int i30_home_preprocess(uint32_t *message)
 #ifdef OASIS_HOME54
             /* Do not reopen in a transient map grant during camera hand-off.
              * Require consecutive valid samples. A new press cancels replay. */
-            if (state->reopen_home && !display_allowed(map))
+            if (!map && stock_home_active_shot()==12)
+                map=map_owner(stock_home_map_window());
+            if (state->reopen_home==3 && !FindWindowW(projection_class,0)) {
+                state->reopen_home=2;
+                state->retry_tick=tick;
+            }
+            if (state->reopen_home>0 && !display_allowed(map))
                 state->clear_since=0;
-            else if (state->reopen_home && !state->clear_since)
+            else if (state->reopen_home>0 && !state->clear_since)
                 state->clear_since=tick;
-            if (display_allowed(map) && (!state->reopen_home ||
+            if (display_allowed(map) && (state->reopen_home<=0 ||
                 (state->clear_since && tick-state->clear_since>=350U))) {
                 state->clear_since=0;
 #else
@@ -1611,7 +1658,7 @@ int i30_home_preprocess(uint32_t *message)
                 state->restore_map = 0;
                 state->restore_input = 0;
                 state->reopen_home = 0;
-                if (reopen) {
+                if (reopen>0) {
                     open_home(map_owner(input) == map ? input : map);
 #ifdef OASIS_HOME54
                     state->restoring=state->active && reopen==1;

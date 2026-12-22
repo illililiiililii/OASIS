@@ -136,6 +136,7 @@ def main(tag, candidate):
             result=g.run_window(600)
             print('stop',result['stop'],g.stages)
             if result['stop']=='guest_error':
+                print('pc,lr,count',result['pc'],result['stop_context']['lr'],result['exception_count'])
                 raise RuntimeError('CE guest stopped unexpectedly')
         finally:
             g.stock_renderer.close()

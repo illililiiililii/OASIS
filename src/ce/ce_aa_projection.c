@@ -2017,7 +2017,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             return 0;
 #ifdef OASIS_CADENCE51
         /* A long decode or delayed USB poll can leave all four slots full.
-         * Try the normal nonblocking pump once before expanding a fifth AU.
+         * Try the normal nonblocking pump once before decoding another AU.
          * Never overwrite, grant early credit, or tear down the video session
          * for playback congestion. Use the existing loss/revoke transition. */
         if (c->pending[I30_MIX_MEDIA] >= MUSIC_DEPTH) {
