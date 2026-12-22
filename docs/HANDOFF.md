@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+[OASIS 56 · 화면·음향 복귀](research/gd13my-hardware-acceleration/oasis56/README.md) · 84c8d72 기준. 32af2d1 후방 대조 및 삼성 재연결, 1ce0733 STOP 중재, b1b346f 늦은 AAC, 5e70dab 개선형 연결 관리. [실폰 5세션](research/gd13my-hardware-acceleration/oasis56/PHONE.md) · [기능 35개](research/gd13my-hardware-acceleration/oasis56/FEATURES.md) · [개발 계획](research/gd13my-hardware-acceleration/oasis56/PACKAGES.md). 무료 기본형은 순정 UI와 최소 AA 변경, 무료 개선형만 OASIS UI·시동 홈·빠른 설정을 선택한다. 핵심 안정화·필수 안전·순정 복구는 동일하게 적용한다. 배포기·A010 미제작.
+
+다음 PC 시험은 retire56부터. 삼성폰이 AOA에 남으면 PC 시험을 끝내고 `tools/return_oasis56_phone.ps1`로 조회한 뒤 필요한 경우 `-ReturnToMtp` 한 번으로 처리한다. 소프트웨어 복귀 불가 시에만 사용자에게 물리 재삽입을 요청한다. 이번 마지막 시험 뒤 normal을 확인했다. 순정 포함 부팅 초기 후방 지연 미해결. 5회 중 4회 정상 GOODBYE, claim56 예외. retire56 실폰은 정상 종료했으나 늦은 새 START는 ARM 재현으로만 검증했다. A009와 이전 후보 보존, Gate 0 준비 유지, 설치·실물 실행·물리 DSP HOLD.
+
 [OASIS 55 · 순정 설정과 종료 경합](research/gd13my-hardware-acceleration/oasis55/README.md) · 기준 0a9a533. f50aa8c 종료 추적, 18e9d72 재개 화면과 STOP 경합, eb3276e USB 수동 설정, 3360e26 순정 기타 탭, ba2b56c 가상 후진 입력. nativeC 전체 CE와 usbA FAT 재독 통과. [P0 근거](research/gd13my-hardware-acceleration/oasis55/PHONE.md) · [기능 35개](research/gd13my-hardware-acceleration/oasis55/FEATURES.md). 삼성 AOA 잔류로 새 실폰 결과 없음. 물리 재삽입 뒤 owner54부터 대조. 지도 준비 전 후방 해제 지연 미해결. A009 보존, A010 동결, 실물 실행·설치·DSP HOLD.
 
 [OASIS 54 · 제품 개발 후보](research/gd13my-hardware-acceleration/oasis54/README.md) · 기준 9e3fec2. bfd653b compact54 실폰, e443f95 owner54 ARM, 2f622fc 및 fc07bbb 음향·설정, 3fe0efc 홈. [기능 35개](research/gd13my-hardware-acceleration/oasis54/FEATURES.md) · [삼성폰 기록](research/gd13my-hardware-acceleration/oasis54/PHONE.md). 101건 통과. 가상 홈 후방 복귀 5/5는 폰 없이 확인했다. 삼성폰 음악 정체·새 권한 후 0.491초 조기 종료·AOA 잔류 미해결. 실제 폰 재삽입 뒤 owner54로 종료 원인을 먼저 확인한다. 주행·설치·물리 DSP HOLD, A010 동결. Gate 0 및 A009 유지.
