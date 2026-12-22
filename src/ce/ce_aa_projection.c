@@ -136,6 +136,9 @@ typedef struct Projection {
 #error Fusion requires the synchronous PC VID1 receiver
 #endif
     unsigned alternate58, shown58, params58, ready58;
+#ifdef OASIS_STATUS61
+    CE_HANDLE link61, mode61;
+#endif
 #endif
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
@@ -175,6 +178,12 @@ typedef struct Projection {
     int lost_music_focus;
 #ifdef OASIS_FOCUS57
     unsigned media_grant, restore_focus, valid_lc_asc;
+#ifdef OASIS_RESUME61
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_OWNER54) || !defined(OASIS_LC_REJOIN50)
+#error Resume61 requires the PC AAC owner and rejoin profile
+#endif
+    unsigned renewed_echo;
+#endif
 #endif
 #endif
 #endif
@@ -256,6 +265,28 @@ typedef struct Projection {
     I30UiConfig ui_config_reply;
 #endif
 } Projection;
+
+#ifdef OASIS_STATUS61
+/* Session-owned manual events are observations only. They cannot grant focus,
+ * signal a return, change settings or extend the lifetime of a frame. */
+static void clear61(CE_HANDLE *handle)
+{
+    if (*handle) {
+        EventModify(*handle, 2U);
+        CloseHandle(*handle);
+        *handle = 0;
+    }
+}
+static CE_HANDLE publish61(const CE_WCHAR *name)
+{
+    CE_HANDLE h = CreateEventW(0, 1, 0, name);
+    if (h && !SetEvent(h)) {
+        CloseHandle(h);
+        return 0;
+    }
+    return h;
+}
+#endif
 
 #if I30_AA_DIAGNOSTICS
 static void debug_number(const CE_WCHAR *label, uint32_t value)
@@ -477,6 +508,9 @@ static void reset_video(Projection *video)
     video->decoder = 0;
     video->requested_focus = 0;
     video->granted_focus = NATIVE;
+#ifdef OASIS_STATUS61
+    clear61(&video->mode61);
+#endif
 #ifdef I30_RETURN15_TRIAL
     video->return15 = R15_NONE;
 #endif
@@ -1004,6 +1038,9 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
     }
 #endif
     video->granted_focus = focus;
+#ifdef OASIS_STATUS61
+    if (focus != PROJECTED) clear61(&video->mode61);
+#endif
     return 1;
 }
 
@@ -1667,6 +1704,10 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
     }
     if (i30_trial_channels_start(video->shared_audio, stream, session)) return 0;
     video->revoked_inflight &= ~(1U << stream);
+#ifdef OASIS_RESUME61
+    /* Only a newly started music lease replenishes the renewal budget. */
+    if (stream == I30_MIX_MEDIA) video->renewed_echo = 0;
+#endif
     return 1;
 }
 
@@ -1677,6 +1718,10 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
 static int resume_owner(Projection *v)
 {
     return v->usb_audio && v->audio_state == CONFIGURED &&
+#ifdef OASIS_RESUME61
+        !v->close_pending && !v->goodbye_sent && v->media_grant &&
+        v->input_picture && v->resume_picture && v->requested_focus == PROJECTED &&
+#endif
         (v->revoked_inflight & 1U) && v->audio_session == v->paused_session &&
         v->audio_focused && v->audio_output && v->window &&
         v->granted_focus == PROJECTED && v->state == STREAMING &&
@@ -2144,6 +2189,23 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         /* Same live START, fresh focus and picture, matching bounded echo.
          * Never resume using retained PCM or transform history. Only LC
          * 48 kHz stereo is admitted, including in the reconnecting ADTS. */
+#ifdef OASIS_RESUME61
+        /* A late echo, or silence after a timely echo, strands the same
+         * still-open START. Only valid renewed traffic can request one new
+         * ordering check. Never decode/credit this triggering packet, accept
+         * the stale echo, synthesize PLAY or relax the 3 s freshness check. */
+        if (code == DATA && !video->renewed_echo &&
+            (video->resume_phase == RESUME_WAIT || video->resume_phase == RESUME_READY) &&
+            GetTickCount() - video->resume_tick > 3000U && resume_owner(video) &&
+            video->lc.lib && video->shared_audio && video->shared_audio->receiving &&
+            video->shared_audio->receiving[0] == message &&
+            length > 10U && length <= I30_TRIAL_PACKET_MAX &&
+            !((uintptr_t)(message+10) & 1U) && o50_adts(message+10,length-10) == 1) {
+            video->renewed_echo = 1;
+            video->resume_phase = RESUME_GRANTED;
+            return media_barrier(video);
+        }
+#endif
         if (code == DATA && video->resume_phase == RESUME_READY &&
             GetTickCount() - video->resume_tick <= 3000U && resume_owner(video) &&
             video->lc.lib && length > 10 && length <= I30_TRIAL_PACKET_MAX &&
@@ -2824,6 +2886,16 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     int rendered = admitted ? i30_video_push(video->decoder, can_paint ? &target : 0,
                                               message + prefix, length - prefix) : 0;
     if (rendered > 0 && can_paint && video->ready58) {
+#ifdef OASIS_STATUS61
+        if (!video->mode61 && video->link61 && video->granted_focus == PROJECTED &&
+            i30_projection_surface() == video->window &&
+            (video->acceleration == I30_ACCEL_DSP || video->acceleration == I30_ACCEL_DDRAW)) {
+            video->mode61 = publish61(video->acceleration == I30_ACCEL_DSP ?
+                                       L"OASIS.61.DSP" : L"OASIS.61.SW");
+            if (video->mode61) OutputDebugStringW(video->acceleration == I30_ACCEL_DSP ?
+                L"O61 DSP visible\r\n" : L"O61 SW visible\r\n");
+        }
+#endif
         video->shown58 = 1;
         OutputDebugStringW(video->acceleration == I30_ACCEL_DSP ?
                            L"F58 X frame\r\n" : L"F58 D frame\r\n");
@@ -3027,6 +3099,9 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
             return 0;
         if (video->alternate58 && video->shown58)
             video->acceleration = video->acceleration == I30_ACCEL_DSP ? I30_ACCEL_DDRAW : I30_ACCEL_DSP;
+#ifdef OASIS_STATUS61
+        clear61(&video->mode61);
+#endif
         video->shown58 = video->params58 = video->ready58 = 0;
         OutputDebugStringW(video->acceleration == I30_ACCEL_DSP ?
                            L"F58 X start\r\n" : L"F58 D start\r\n");
@@ -3152,6 +3227,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         CloseHandle(video.local_exit);
         video.local_exit = 0;
     }
+#endif
+#ifdef OASIS_STATUS61
+    video.link61 = publish61(L"OASIS.61.Service");
 #endif
     video.video_stopped = CreateEventW(0, 1, 0, I30_AA_VIDEO_STOPPED);
 #if I30_AA_DIAGNOSTICS
@@ -3338,6 +3416,11 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef OASIS_CLAIM56
     if (video.stop_claim) CloseHandle(video.stop_claim);
+#endif
+#ifdef OASIS_STATUS61
+    clear61(&video.mode61);
+    clear61(&video.link61);
+    OutputDebugStringW(L"O61 release\r\n");
 #endif
     if (video.video_stopped)
         CloseHandle(video.video_stopped);

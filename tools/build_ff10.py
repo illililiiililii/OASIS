@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False):
+    if status61 and not (prompt59 and fusion58 and strict57 is not None):
+        raise ValueError('61 requires enrolled PC fusion and guidance')
     if guide60 and not prompt59:
         raise ValueError("guide60 needs the tested guidance queue and pinned PC audio path")
     if prompt59 and (not reclaim59 or tail59):
@@ -125,6 +127,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
                 path.write_bytes(flags.encode('ascii') + path.read_bytes())
 
+            if status61:
+                define('ce_aa_projection.c','OASIS_STATUS61 OASIS_RESUME61')
             if guide60:
                 for name in ('ce_aa_projection.c','ce_aa_tls.c'):
                     define(name,'OASIS_GUIDE60')

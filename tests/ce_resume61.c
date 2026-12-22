@@ -1,0 +1,163 @@
+/* PC ARM projection, CE endpoint doubles, either a stub or the real AAC DLL. */
+#define I30_GUIDANCE_TRIAL 1
+#define I30_FIELD_DIAGNOSTICS 1
+#define I30_RETURN15_TRIAL 1
+#define OASIS_GRACE19 1
+#define OASIS_OWNER54 1
+#define OASIS_DEV48 1
+#define OASIS_DEV49 1
+#define OASIS_AUDIO50 4
+#define OASIS_LC50 1
+#define OASIS_LC_REJOIN50 1
+#define OASIS_COMPACT54 1
+#define OASIS_RETIRE56 1
+#define OASIS_FOCUS57 1
+#define OASIS_MEDIA_BURST 1
+#define OASIS_MEDIA_REJOIN 1
+#define OASIS_A009 1
+#define OASIS_PROMPT_GAP 1
+#define I30_PCM_CREDIT_TRIAL 1
+#include <string.h>
+#define OASIS_PCM_WINDOW 1
+#define OASIS_PROMPT59 1
+#define exercise unused_baseline
+#include "ce_audio_preemption.c"
+#undef exercise
+
+static unsigned sent, decoded, unexpected, ping_size, fail_send;
+static uint8_t ping[8];
+#ifdef REAL_LC61
+static LC50 decoder61;
+static uint8_t *slots[2];
+#else
+static uint8_t packet[18] __attribute__((aligned(4))) = {
+    0,0,0,0,0,0,0,0,0,0,0xff,0xf1,0x4c,0x80,1,0x1f,0xfc,0
+};
+static uint8_t *slots[2]={packet,0};
+#define length61 sizeof(packet)
+#endif
+static int send61(void *ctx,unsigned ch,unsigned flags,const uint8_t *msg,unsigned n)
+{
+    if (ch==0 && !flags && n>=4 && n<=8 && msg[0]==0 && msg[1]==PING) {
+        ++sent;
+        memcpy(ping,msg,n);
+        ping[1]=12;
+        ping_size=n;
+        return !fail_send;
+    }
+    ++unexpected;
+    return 0;
+}
+static const I30SecureChannel wire61 = {.send=send61,.audio_slots=slots};
+static int open61(const uint8_t *asc,unsigned size)
+{ return size!=2 || asc[0]!=0x11 || asc[1]!=0x90; }
+static unsigned zero61(void) { return 0; }
+static int step61(const uint8_t *data,unsigned bytes,unsigned framed,int16_t *output)
+{
+#ifdef REAL_LC61
+    ++decoded;
+    return decoder61.step(data,bytes,framed,output);
+#else
+    if (data!=packet+10 || bytes!=8 || !framed || !output) return 0;
+    ++decoded;
+    return 4096;
+#endif
+}
+void o50(unsigned type,unsigned channel,unsigned value,unsigned length) {}
+CE_HANDLE LoadLibraryW(const CE_WCHAR *path) { return 0; }
+void (*GetProcAddressW(CE_HANDLE h,const CE_WCHAR *name))(void) { return 0; }
+int FreeLibrary(CE_HANDLE h) { return 0; }
+
+#ifdef REAL_LC61
+int exercise(const LC50 *api, uint8_t *packet, unsigned length61, uint8_t *result)
+#else
+int exercise(void)
+#endif
+{
+    Projection v = {
+        .usb_audio=1, .playback=1, .wire=&wire61, .window=(CE_HANDLE)1,
+        .requested_focus=PROJECTED, .granted_focus=PROJECTED,
+        .audio_state=CONFIGURED, .state=STREAMING, .revoked_inflight=1,
+        .audio_session=23, .paused_session=23, .audio_output=&device,
+        .audio_focused=1, .media_grant=1, .resume_phase=RESUME_GRANTED,
+        .resume_picture=1, .input_picture=1, .shared_audio=&shared_audio_storage,
+        .lc={.lib=(CE_HANDLE)1,.step=step61,.used=zero61,.start=open61,.stop=zero61}
+    };
+#ifdef REAL_LC61
+    slots[0]=packet;
+    decoder61=*api;
+    v.lc=*api;
+    v.lc.step=step61;
+#endif
+    i30_trial_channels_init(v.shared_audio);
+    v.shared_audio->receiving=slots;
+    now=0xffffff00U; /* deadline wraps */
+    if (!media_barrier(&v) || sent!=1 || v.resume_phase!=RESUME_WAIT) return 1;
+    uint8_t old[8];
+    unsigned old_length=ping_size;
+    memcpy(old,ping,old_length);
+#if CASE61==1
+    media_echo(&v,old,old_length);
+    if (v.resume_phase!=RESUME_READY) return 2;
+#endif
+    now+=3000;
+#if CASE61==2
+    media_echo(&v,old,old_length); /* last permitted tick */
+    if (!audio_message(&v,0,DATA,packet,length61) ||
+        decoded!=1 || unexpected || sent!=1 || v.audio_state!=STREAMING) return 3;
+    return 0;
+#endif
+    ++now;
+    media_echo(&v,old,old_length);
+#if CASE61==3
+    uint8_t stop[]={128,2};
+    if (!audio_message(&v,0,STOP,stop,sizeof(stop)) || v.resume_phase!=RESUME_OFF ||
+        v.revoked_inflight || !media_barrier(&v) || sent!=1) return 4;
+    return 0;
+#elif CASE61==4
+    v.close_pending=1;
+#elif CASE61==5
+    v.audio_session=25;
+#elif CASE61==6
+    v.media_grant=0;
+#elif CASE61==7
+    v.goodbye_sent=1;
+#elif CASE61==8
+    packet[10]=0;
+#elif CASE61==9
+    v.input_picture=0;
+#elif CASE61==10
+    v.requested_focus=NATIVE;
+#elif CASE61==11
+    fail_send=1;
+#endif
+    int ok=audio_message(&v,0,DATA,packet,length61);
+    if (decoded || writes || unexpected || v.audio_state!=CONFIGURED) return 5;
+#if CASE61==11
+    return ok || sent!=2 ? 6 : 0;
+#elif CASE61>=4
+    return !ok || sent!=1 ? 7 : 0;
+#elif !defined(OASIS_RESUME61)
+    return !ok || sent!=1 || !media_barrier(&v) || sent!=1 ? 8 : 0;
+#else
+    if (!ok || v.resume_phase!=RESUME_WAIT || sent!=2) return 9;
+    media_echo(&v,old,old_length);
+    if (!audio_message(&v,0,DATA,packet,length61) ||
+        v.resume_phase!=RESUME_WAIT || sent!=2 || decoded || writes || unexpected) return 10;
+#if CASE61==0
+    now+=3001;
+    if (!audio_message(&v,0,DATA,packet,length61) || sent!=2 || decoded ||
+        unexpected || writes || v.audio_state!=CONFIGURED) return 11;
+#else
+    media_echo(&v,ping,ping_size);
+    if (v.resume_phase!=RESUME_READY || !audio_message(&v,0,DATA,packet,length61) ||
+        sent!=2 || decoded!=1 || v.audio_state!=STREAMING || v.renewed_echo ||
+        v.shared_audio->pending[0]!=1 || unexpected) return 12;
+#ifdef REAL_LC61
+    memcpy(result,v.shared_audio->decoded[0],4096);
+    if (v.lc.stop()) return 13;
+#endif
+#endif
+    return 0;
+#endif
+}
