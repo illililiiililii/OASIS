@@ -32,7 +32,17 @@ int32_t InterlockedCompareExchange(volatile int32_t *p, int32_t v, int32_t expec
 }
 int32_t InterlockedIncrement(volatile int32_t *p) { return ++*p; }
 int32_t InterlockedDecrement(volatile int32_t *p) { return --*p; }
+#ifdef OASIS_EXIT55
+static unsigned trace55;
+void OutputDebugStringW(const CE_WCHAR *text) {
+    const CE_WCHAR *prefix=L"O55 exit ";
+    while (*prefix) if (*prefix++!=*text++) return;
+    if (text[0]=='s' && text[1]=='t') trace55=trace55*10+1;
+    if (text[0]=='s' && text[1]=='i') trace55=trace55*10+2;
+}
+#else
 void OutputDebugStringW(const CE_WCHAR *) {}
+#endif
 #ifdef OASIS_OWNER54
 static bool covered;
 CE_HANDLE WindowFromPoint(CePoint) { return covered ? (CE_HANDLE)44 : visible ? popup : map; }
@@ -410,6 +420,9 @@ extern "C" int exercise()
     if (!cancelled || visible || !state.closing) return 9;
 #ifdef OASIS_GRACE19
     if (exits) return 20;
+#ifdef OASIS_EXIT55
+    if (trace55) return 55;
+#endif
     start(false, true);
     active = false;
     video_stop = true;
@@ -417,6 +430,9 @@ extern "C" int exercise()
     tick += stopped_video_grace_ms;
     refresh(popup, &state);
     if (exits != 1 || visible || cancelled || !state.draining) return 21;
+#ifdef OASIS_EXIT55
+    if (trace55!=12) return 56;
+#endif
     tick += 599;
     refresh(popup, &state);
     if (cancelled || visible) return 22;

@@ -91,6 +91,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_oasis54_options.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_exit55_stop_before_signal(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_covered_map_is_not_app_list_exit(self):
         self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
                      '-DOASIS_GRACE19','-DOASIS_OWNER54')

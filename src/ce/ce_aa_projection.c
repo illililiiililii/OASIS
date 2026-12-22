@@ -1097,8 +1097,12 @@ static int poll_touch(void *opaque)
 {
     Projection *video = opaque;
 #ifdef OASIS_GRACE19
-    if (local_exit_pending(video))
+    if (local_exit_pending(video)) {
+#ifdef OASIS_EXIT55
+        if (!video->goodbye_sent) o50(17,0,1,0);
+#endif
         return send_local_exit(video);
+    }
 #endif
     if (!video->input_bound)
         return 1;
@@ -2487,6 +2491,9 @@ static int poll_projection(void *context)
             if (video->worker.pending)
                 return 1;
         }
+#endif
+#ifdef OASIS_EXIT55
+        if (!video->goodbye_sent) o50(17,0,2,0);
 #endif
         return send_local_exit(video);
     }

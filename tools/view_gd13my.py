@@ -639,7 +639,9 @@ class WindowedRun(KernelRun):
                 self.navigation_ready = True
                 self.ready_ticks = ticks
                 self.boot_timings['navigation_ready'] = round(now - self.boot_started, 3)
-                if self.wait_for_navigation:
+                # Seed only an unknown gear. Map readiness cannot cancel a
+                # held reverse or conceal a missed release issued during boot.
+                if self.wait_for_navigation and not self.micom.reverse_reported:
                     self.micom.report_rear_view()
                 if self.projection is not None:
                     self.projection.ready.set()

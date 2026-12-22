@@ -745,6 +745,11 @@ void close_projection(CE_HANDLE window, Projection *state)
 }
 
 #ifdef OASIS_GRACE19
+#ifdef OASIS_EXIT55
+#define REPORT_EXIT55(reason) OutputDebugStringW(L"O55 exit " reason L"\r\n")
+#else
+#define REPORT_EXIT55(reason) ((void)0)
+#endif
 static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = false)
 {
     retire_automatic_budget(state);
@@ -756,6 +761,7 @@ static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = f
         if (sent) {
             // The UI never waits for USB. Yield immediately, then bound the
             // authenticated goodbye exchange with the existing UI timer.
+            REPORT_EXIT55(L"signal");
             state->closing = state->draining = true;
             state->exit_since = GetTickCount();
             reset_touch(state);
@@ -838,8 +844,10 @@ void refresh(CE_HANDLE window, Projection *state)
         // The phone Exit action stops video before the UI timer expires.
         // At this point the video event may already be reset. Never extend
         // the grace period for a lost link or a safety preemption.
-        if (status == I30_USB_MEDIA && wait_for_video_restart)
+        if (status == I30_USB_MEDIA && wait_for_video_restart) {
+            REPORT_EXIT55(L"stop");
             user_exit(window, state, true);
+        }
         else
 #endif
             close_projection(window, state);
@@ -966,6 +974,9 @@ void handle_touch(CE_HANDLE window, Projection *state, uint32_t message, int32_t
         if (button == Button::None || button != button_at(state, detail))
             return;
         if (button == Button::Cancel) {
+#ifdef OASIS_EXIT55
+            REPORT_EXIT55(L"button");
+#endif
             manual_hold = true;
             user_exit(window, state);
             return;
@@ -1039,6 +1050,10 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
             return 0;
         }
         if (message == wm_close || (message == wm_keydown && param == 27)) {
+#ifdef OASIS_EXIT55
+            if (message==wm_close) REPORT_EXIT55(L"close");
+            else REPORT_EXIT55(L"escape");
+#endif
             manual_hold = true;
             user_exit(window, state);
             return 0;
@@ -1134,6 +1149,9 @@ extern "C" int I30ToggleProjection(CE_HANDLE menu)
             return 1;
         }
         manual_hold = true;
+#ifdef OASIS_EXIT55
+        REPORT_EXIT55(L"toggle");
+#endif
         user_exit(existing, state);
         return 1;
     }

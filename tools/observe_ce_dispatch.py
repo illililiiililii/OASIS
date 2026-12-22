@@ -27,6 +27,7 @@ def watch(base):
     class ObservedDispatch(base):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
+            self.window_numbers = {}
             for rva, opcode in SITES.items():
                 addr = 0x10000 + rva
                 self.cpu.hook_add(UC_HOOK_CODE, self.dispatch_site, int.from_bytes(bytes.fromhex(opcode), 'little'), begin=addr, end=addr)
@@ -40,7 +41,7 @@ def watch(base):
                     return
             except Exception:
                 return
-            row = dict(host=time.time(), uart=len(self.uart.output), pc=hex(pc),
+            row = dict(host=time.time(), ticks=self.clock_ticks(), uart=len(self.uart.output), pc=hex(pc),
                        owner=owner_token(cpu), sp=hex(cpu.reg_read(UC_ARM_REG_SP)),
                        irq=sum(self.irq_counts.values()))
             if pc == 0x208c8:
@@ -68,10 +69,12 @@ def watch(base):
                     return
             except Exception:
                 return
-            row = dict(host=time.time(), uart=len(self.uart.output), pc=hex(pc),
+            row = dict(host=time.time(), ticks=self.clock_ticks(), uart=len(self.uart.output), pc=hex(pc),
                        owner=owner_token(cpu), lr=hex(cpu.reg_read(UC_ARM_REG_LR)), sp=hex(cpu.reg_read(UC_ARM_REG_SP)),
                        irq=sum(self.irq_counts.values()))
             if pc == 0x1bc98:
+                hwnd=cpu.reg_read(UC_ARM_REG_R0)
+                row['window']=self.window_numbers.setdefault(hwnd,len(self.window_numbers))
                 row.update(wm=hex(cpu.reg_read(UC_ARM_REG_R1)), target=bool(cpu.reg_read(UC_ARM_REG_R0)))
             with self.output.with_suffix('.dispatch.jsonl').open('a') as log:
                 print(json.dumps(row), file=log)

@@ -36,11 +36,13 @@ class Home(v.WindowedRun):
 
     def publish_frame(self):
         super().publish_frame()
+        if getattr(self,"early",None): self.early.observe(self)
         now = monotonic()
         u = self.uart.output
         if not self.consent:
             point = v.navigation_consent_point(self.display,u)
-            if point:
+            if point and (not getattr(self,'early',None) or self.early.accept_consent(self)):
+                print('consent',self.clock_ticks(),flush=True)
                 self.tap(*point)
                 self.consent=now
         if now < self.last+.35:
@@ -69,7 +71,7 @@ class Home(v.WindowedRun):
             print('op',args,self.clock_ticks(),flush=True)
             if args==['end']:
                 self.closing.set()
-            elif not self.navigation_ready:
+            elif not self.navigation_ready and args not in (['rear'],['clear']):
                 print('ignored before navigation_ready',flush=True)
             elif args==['menu']:
                 self.menu_button.set()
@@ -88,7 +90,7 @@ class Home(v.WindowedRun):
             self.save('lcd')
 
 
-def main(tag, candidate):
+def main(tag, candidate,early=False):
     if not __debug__ or not tag.isalnum() or not tag.isascii() or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('local PC test only')
     output=lab.WORK/'astra54'/tag
@@ -127,22 +129,38 @@ def main(tag, candidate):
                     assert fs.readbytes(path)==blob
                     print('volatile',path,len(blob),sha256(blob).hexdigest(),flush=True)
         card.initial_sectors=sectors
-        g=Home(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
-               auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
-               virtual_radio=True,virtual_dmb=True,dmb_connected=False,
-               assist_navi_start=True,assist_touch_calibration=True)
-        g.stock_renderer=v.GuestGL(g,lab.NAV)
-        try:
-            result=g.run_window(600)
-            print('stop',result['stop'],g.stages)
-            if result['stop']=='guest_error':
-                print('pc,lr,count',result['pc'],result['stop_context']['lr'],result['exception_count'])
-                raise RuntimeError('CE guest stopped unexpectedly')
-        finally:
-            g.stock_renderer.close()
+        return run_card(card,output,early)
+
+
+def run_card(card,output,early=False):
+    cls=Home
+    if early:
+        from observe_ce_dispatch import watch
+        cls=watch(Home)
+    g=cls(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
+           auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
+           virtual_radio=True,virtual_dmb=True,dmb_connected=False,
+           assist_navi_start=True,assist_touch_calibration=True)
+    if early:
+        from oasis55_early import Early
+        g.early=Early(early=="before")
+        from oasis_fat_extent_trace import ExtentTrace
+        g.extents=ExtentTrace(g.cpu,g.clock_ticks)
+        g.extents.attach()
+    g.stock_renderer=v.GuestGL(g,lab.NAV)
+    try:
+        result=g.run_window(600)
+        print('stop',result['stop'],g.stages)
+        if early: g.early.verify(g)
+        if result['stop']=='guest_error':
+            print('pc,lr,count',result['pc'],result['stop_context']['lr'],result['exception_count'])
+            raise RuntimeError('CE guest stopped unexpectedly')
+    finally:
+        g.stock_renderer.close()
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54'):
+    if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54','--early55','--early-base55','--early-before55'):
         raise ValueError('specify --baseline or --home54 and a fresh local run name')
-    main(sys.argv[2],sys.argv[1]=='--home54')
+    main(sys.argv[2],sys.argv[1] in ('--home54','--early55','--early-before55'),
+         'before' if sys.argv[1]=='--early-before55' else sys.argv[1].startswith('--early'))

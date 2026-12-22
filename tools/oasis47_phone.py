@@ -74,6 +74,18 @@ class Trial(v.NativeMenuVideoRun):
         self.next_frame_time = monotonic()+.18
 
     def publish_frame(self):
+        if getattr(self,'integrated55',False):
+            # Use the visible Home action once, without a second menu/AA tap.
+            self.menu_requested=True
+            self.auto_projection=True
+            if not self.projection_tap_sent and self.navigation_ready and b'O54 D' in self.uart.output:
+                self.tap(479,30)
+                self.projection_tap_sent=True
+                print('home55 launch',self.clock_ticks(),flush=True)
+            for reason in (b'stop',b'button',b'close',b'escape',b'toggle',b'signal'):
+                if reason not in self.reasons55 and b'O55 exit '+reason in self.uart.output:
+                    self.reasons55.add(reason)
+                    print('exit55 ui',reason.decode(),self.clock_ticks(),flush=True)
         super().publish_frame()
         u = self.uart.output
         now = monotonic()
@@ -120,11 +132,14 @@ def selection(args):
     raise ValueError('choose --samsung with optional --dev48 or --dev49')
 
 
-def main(controls=None, *, audio50=None):
+def main(controls=None, *, audio50=None, offline55=None):
+    if offline55 is not None and (audio50!='trace55' or controls is not None or
+            sys.argv[1:]!=['--ce55',offline55] or not offline55.isascii() or not offline55.isalnum()):
+        raise ValueError('isolated trace55 CE run only')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment
-        if sys.argv[1:] not in (['--samsung',audio50],['--preflight',audio50]):
+        if offline55 is None and sys.argv[1:] not in (['--samsung',audio50],['--preflight',audio50]):
             raise ValueError('explicit audio50 test only')
         preflight=sys.argv[1]=='--preflight'
         root,driver,codec,pins=experiment.selection(audio50,lab.WORK/'astra50',selection(['--samsung','--dev49']))
@@ -135,10 +150,21 @@ def main(controls=None, *, audio50=None):
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
     emitted=(driver,codec)+tuple(p for p in pins if p.name=='i30lc50.dll')
-    if audio50=='owner54':
+    if audio50 in ('owner54','trace55'):
         emitted+= (driver.with_name('i30nav.dll'),)
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
+    app55={}
+    if audio50=='trace55':
+        import media17_lab
+        app55=media17_lab.build(bluetooth=True,home54=True)
+        expected={
+            '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
+            '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
+            '/Application/BT/btHAbigP.exe':('a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4','6cefc8618bfda95ea741c2f42f7c54220fb5583da290f6c7130ffebf82daed75')}
+        assert app55.keys()==expected.keys()
+        for name,blob in app55.items():
+            assert sha256(blob).hexdigest()==expected[name][1]
     monitor = None
     if audio50:
         observer=experiment.AudioMonitor
@@ -163,12 +189,16 @@ def main(controls=None, *, audio50=None):
         image = v.AppPartitionOverlay(m,a)
         first = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        sectors = seed(image,journals,True,True,a009=True,service=True)
+        sectors = seed(image,journals,offline55 is None,True,a009=True,service=True)
         image.seek(0)
         lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
         with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
+            for name,blob in app55.items():
+                assert sha256(fs.readbytes(name)).hexdigest()==expected[name][0]
+                fs.remove(name)
+                fs.writebytes(name,blob)
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
-            if audio50=='owner54':
+            if audio50 in ('owner54','trace55'):
                 nav='/Application/NAVI/i30nav.dll'
                 assert sha256(fs.readbytes(nav)).hexdigest()=='ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216'
                 fs.remove(nav)
@@ -176,6 +206,9 @@ def main(controls=None, *, audio50=None):
             for p in emitted:
                 fs.writebytes('/Application/NAVI/'+p.name,binaries[p])
         with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
+            for name,blob in app55.items():
+                assert fs.readbytes(name)==blob
+            if app55: print('home55 verified',len(app55),fs.getsize('/Application/NAVI/i30usb.dll'),flush=True)
             for p in emitted:
                 assert fs.readbytes('/Application/NAVI/'+p.name)==binaries[p]
         card.initial_sectors = sectors
@@ -183,6 +216,11 @@ def main(controls=None, *, audio50=None):
         if preflight:
             print('preflight only, no phone or guest started',flush=True)
             return
+        if offline55 is not None:
+            from oasis54_home import run_card
+            output=lab.WORK/'astra55'/offline55
+            output.mkdir(exist_ok=False)
+            return run_card(card,output)
         phone = Samsung()
         try:
             metrics = Bulk(phone)
@@ -192,6 +230,8 @@ def main(controls=None, *, audio50=None):
                 virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                 assist_navi_start=True,assist_touch_calibration=True)
             machine.metrics = metrics
+            machine.integrated55=bool(app55)
+            machine.reasons55=set()
             machine.start_wall = monotonic()
             machine.capture_ddraw = False
             if monitor:monitor.clock = machine.clock_ticks
@@ -204,7 +244,7 @@ def main(controls=None, *, audio50=None):
                     from oasis49_observe import attach_playback
                     attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
-                machine.idle_controls54 = audio50 in ("compact54","owner54")
+                machine.idle_controls54 = audio50 in ("compact54","owner54","trace55")
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
                 if audio50 and result['stop']=='guest_error':
