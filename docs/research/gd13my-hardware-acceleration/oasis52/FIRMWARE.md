@@ -6,7 +6,7 @@
 
 - D 드라이브 `The_New_i30_BlueLink`의 버전 레코드 `+|24059|ST.GD.KOR.E553.251022|HM|The_New_i30_BlueLink|251|1`과 기존 분석용 이미지의 build.prop `ro.product.vehicleinfo=GDAS.S4AMC.KR`가 요청 차종과 일치한다. `ro.build.product`에도 같은 KOR 빌드가 있다. .ver SHA-256 `1f5895339cd089d5f85604ad6abdcbd1c7e9ce30f4dd18e9165467163080fb01`, update/system/update.zip `bfb75d53a74bd5726ae60b2e98cc4440827861bf651fe46bb2246097531ff5db`, 기존 ext4 system.img `e56dd7b995c922aa7a585e2d59aeaf22cb6f1b7d8a81f80c397848b6ed04b142` 재대조. [기존 플랫폼 분석](../../standard-gen4-gd/platform.md)과 [파일 목록](../../standard-gen4-gd/inventory.tsv)을 재사용했다.
 - Android 2.3.4 SDK 10, ARD, imx5x, fingerprint의 imx53_ard는 **빌드 대상**이다. 실장 칩 각인·클럭·RAM은 미측정이다. APK의 리소스와 별도 ODEX, framework/Binder, 네이티브 라이브러리가 함께 작동한다. GD13MY .061은 ARM WinCE 6.0의 EXE/DLL, GCF, 창 메시지와 MICOM 연동 구조다. 같은 차종·기능명으로 ABI나 MICOM 명령 호환성을 인정할 근거는 없다.
-- 새로 대조한 4세대 지점은 7개 ODEX 39개 메서드다. 아래 16진수는 내장 DEX code_item과 첫 명령 기준 바이트 거리다. `quick` 호출은 수신 타입·메서드가 확정되지 않으면 슬롯으로 남긴다. 플래그·분기·문자열 참조를 추적한 정적 관찰이다. 한국 실차에서의 실행 빈도, 실제 지연이나 화면 배치를 측정하지 않았다. 2세대도 순정, 과거 PC 후보, 별도 실험 코드의 범위를 구분한다.
+- 새로 대조한 4세대 지점은 8개 ODEX 52개 메서드다. 아래 16진수는 내장 DEX code_item과 첫 명령 기준 바이트 거리다. `quick` 호출은 수신 타입·메서드가 확정되지 않으면 슬롯으로 남긴다. 플래그·분기·문자열 참조를 추적한 정적 관찰이다. 한국 실차에서의 실행 빈도, 실제 지연이나 화면 배치를 측정하지 않았다. 2세대도 순정, 과거 PC 후보, 별도 실험 코드의 범위를 구분한다.
 
 ## 1. 4세대 홈의 Android Auto 버튼은 누가 바꾸는가
 
@@ -33,6 +33,7 @@
 - MediaGate `772c+14`가 모드 가용 여부를 받고 `8bd0+44/+e2..ee`는 모드 목록과 USB 이미지·영상·음악 가용 상태를 따로 본다. `af1c`의 GPM과 BT HFP/A2DP 분기, `c0cc`의 미디어 단축 동작은 [기존 분석](../../standard-gen4-gd/vehicle-ui-spec.md)과 일치한다. 항목이 보인다는 이유만으로 장치가 재생 중이라고 표시하면 안 된다.
 - [전경 전환](../../standard-gen4-gd/session.md)에서 surfaceChanged/Destroyed와 `b2e48`의 PROJECTED/NATIVE, `b9584`의 포커스 전환은 USB 세션과 구분된다. 내비 명령 `bbb94`은 오디오 포커스 실패 시 손실 통보 및 이전 모드 복원 경로가 있다. `b4e2c`의 핸들 키·PTT 처리는 전경, 후방, 수신·통화 상태, 동의와 음성 앱을 검사한다. 모든 버튼을 AA로 전달하거나 뒤로 가면 매번 세션을 끊는 설계를 피할 이유다. 백그라운드에서 영상이 계속 오는지는 미확인이다.
 - [후방](../../standard-gen4-gd/usb-rear-deep.md)의 PgsService는 후진 상태와 카메라 준비를 분리한다. RearMode `231e8+38`은 준비 통지 때 후진 여부를 재조회하고 해제 측 `23290`은 예약 작업을 취소한다. MainActivity의 검은 커버와 SurfaceView는 별도다. AA 커버의 400ms를 카메라 지연으로 복사하지 않는다. 통화는 전환을 거부할 수 있고 음악 OSD `cc69c`는 모드·동의·통화·팝업과 전경을 검사한다. `c0920`은 버전별 안내 음량 조회다. 공조 위젯 `5f480+1c/+3c`는 전원 확인 및 REQUEST_CLIMATE Intent 경로를 갖지만 KH 표기가 있어 GD 적용을 보장하지 않는다. 공조·볼륨 팝업의 전체 우선순위, 표시 지속시간, 실제 앰프 혼합은 확인하지 못했다.
+- 추가로 확인한 공조·볼륨 전달은 서로 다르다. HVACService의 전체 상태 `1a8d3c+816`와 변경 통지 `1ad4d8+30e`가 모두 onDatcStatus에 닿는다. Launcher `3c78c`는 기존 공조 리스너 해제, 새 뷰 생성, Workspace.addInScreen 경로가 있고 `5e3bc`는 송풍·자동·듀얼·경고·제습·냉방을 읽는다. 반면 IBoxSystemUI `13d28`은 리스너 등록 후 현 상태를 요청하고 `ea88`은 온도 단위를 반영한다. MicomAudioService `1c78dc`는 스트림 유효성을 검사하고, MicomVolumePanel `1d8b54`에는 상태에 따른 표시 억제와 PgsManager 조회 후 분기(quick 14)가 있다. IBoxSystemUI `1b5f8`도 별도로 표시 상태를 다룬다. **프레임을 공유하더라도 공조·경고·음량의 표시 조건과 닫힘 시점을 하나로 합치지 않는다.**
 - 렌더링은 위젯별 표시·텍스트·리소스 교체와 앨범아트 처리를 구별한다. AlbumArtTask.doInBackground `47af4+2c`에 decodeByteArray, getArtwork `4d734`에 decodeStream과 특정 경로의 Bitmap.recycle이 있다. 메모리 상한·모든 경로의 회수·무누수 증거는 아니다. WinCE에 Android의 아트 디코딩·캐시를 그대로 추가할 이유는 약하다.
 
 ## 3. 마지막 모드와 자동 재생의 차이
@@ -65,4 +66,4 @@
 & $env:GD13MY_PYTHON -B tools/oasis52_compare.py ../Workspace/gen4-gd/system.img --check docs/research/gd13my-hardware-acceleration/oasis52/evidence.txt
 ```
 
-375행 일치. 다른 입력을 이미지로 지정한 음성 대조에서는 해시 불일치로 추출 전에 거부했다. ODEX 해시는 code_item 헤더와 insns까지며 예외 테이블은 제외한다. 5개 비교 명령의 상수·레지스터·분기 목적지와 2세대 ARM 참조, 내비 포인터를 별도로 검사했다. 조건표는 DEX를 실제 실행한 결과가 아니다. 원본·재패키징 파일·개인정보는 수록하지 않는다.
+425행 일치. 다른 입력을 이미지로 지정한 음성 대조에서는 해시 불일치로 추출 전에 거부했다. ODEX 해시는 code_item 헤더와 insns까지며 예외 테이블은 제외한다. 5개 비교 명령의 상수·레지스터·분기 목적지와 2세대 ARM 참조, 내비 포인터를 별도로 검사했다. 조건표는 DEX를 실제 실행한 결과가 아니다. 원본·재패키징 파일·개인정보는 수록하지 않는다.

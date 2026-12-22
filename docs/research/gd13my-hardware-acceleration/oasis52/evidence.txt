@@ -48,6 +48,27 @@ framework/framework
   +1c op=12 v2 = 1
 
 app/Launcher2
+3c6d4 Launcher.bindAvLandView header+insns c8f3d2b575429d7f46c4cdc6d2252b1a56dbd0a07f1f9c56490483baa6713cd4
+  +c op=70 call Lcom/android/launcher2/view/WidgetAvLandView;.<init>
+3c710 Launcher.bindAvView header+insns e125291ad5a415d7619827cdc02cd2e748fa534f53ac54c4c43387028c1150a9
+  +a op=70 call Lcom/android/launcher2/view/WidgetAvView;.<init>
+3c74c Launcher.bindButtonView header+insns 7f3171515119f1a0950668315846da5512bd819f0f17c1bf6c8505e46fb4ef51
+  +18 op=70 call Lcom/android/launcher2/view/WidgetButtonView;.<init>
+3c978 Launcher.bindNaviView header+insns 50427494ea9fb3f2e459f209968fa56e553715ad6dcd06d9da64929f9dd0fb24
+  +a op=70 call Lcom/android/launcher2/view/WidgetNaviView;.<init>
+3c78c Launcher.bindClimateView header+insns 4b178c260e61206ac37ac75858e3f39e11cebf10d200907b3a889e81910b6938
+  +12 op=6e call Lcom/android/launcher2/view/WidgetClimateView;.unregisterListener
+  +22 op=70 call Lcom/android/launcher2/view/WidgetClimateView;.<init>
+  +3a op=74 call Lcom/android/launcher2/Workspace;.addInScreen
+5e3bc WidgetClimateView$11.onDatcStatus header+insns 559570b9291ed0899879a731c8602581cef039c9b63cb71cf8aa5d0cb7a593b4
+  +0 op=74 call Lcom/hkmc/hvac/DatcStatus;.getMainBlowerLevel
+  +8 op=74 call Lcom/hkmc/hvac/DatcStatus;.getAuto
+  +10 op=74 call Lcom/hkmc/hvac/DatcStatus;.getDual
+  +18 op=74 call Lcom/hkmc/hvac/DatcStatus;.getCo2Warning
+  +20 op=74 call Lcom/hkmc/hvac/DatcStatus;.getAutoDefogBlink
+  +28 op=74 call Lcom/hkmc/hvac/DatcStatus;.getAirconOnOff
+  +38 op=74 call Lcom/hkmc/hvac/DatcStatus;.getClimateScreen
+  +40 op=74 call Lcom/hkmc/hvac/DatcStatus;.getDatcType
 5cacc WidgetButtonView.<init> header+insns 4d5d0c39cfa68529fc20c9644cf0961983b6efaee8b1b75c7022efc824dd2fdd
   +16c op=6e call Lcom/hkmc/gpm/GpmManager;.addGpmListerner
 5c0a8 WidgetButtonView$24.onReceive header+insns b37e4172441ab7acbf24e0564edef54465e3132a95659ee31ea52b7e7456f98a
@@ -174,7 +195,36 @@ app/HKMC_MediaGate
   +e8 op=6a Lcom/hkmc/av/app/mediagate/UsbMediaStatusReceiver;.mAvailableVideo
   +ee op=6a Lcom/hkmc/av/app/mediagate/UsbMediaStatusReceiver;.mAvailableMusic
 
+app/HKMC_IBoxSystemUI
+13d28 StatusBarService.addAmbitionTempListner header+insns f25589d02aad4e572aca615fe30a5ca51657e9a27b9bc5b1aac77f2c0c472d5a
+  +2e op=6e call Lcom/hkmc/hvac/HVACManager;.addHVACListener
+  +52 op=6e call Lcom/hkmc/hvac/HVACManager;.addTemperatureListener
+  +96 op=6e call Lcom/hkmc/hvac/HVACManager;.requestDatcStatus
+ea88 StatusBarService$1.onDatcStatus header+insns c1797108671b28c3654021f10935bfb002f7d6bfd854d25484c41a7d51009c64
+  +0 op=6e call Lcom/hkmc/hvac/DatcStatus;.getTemporatureUnit
+  +1c op=6e call Lcom/android/systemui/statusbar/CarTemperatureView;.setCarTemperatureUnit
+1b5f8 StatusBarPolicy.updateVolume header+insns 085d96e12786f687940c2fa9d18fb63d6f3ed947cf4f73a77ef8659f347a3836
+  +48 op=1a 'visible = '
+  +74 op=1a 'mVolumeVisible = '
+  +ca op=70 call Lcom/android/systemui/statusbar/policy/StatusBarPolicy;.updateVolumeInternal
+
 framework/com.windriver
+1a8d3c HVACService$HVACServiceHandler.callOnAllStatus header+insns 13e373495ee700ab867efd409217165b78ddad67910e5c08de2e202ac4ff660f
+  +816 op=72 call Lcom/hkmc/hvac/IHVACListener;.onDatcStatus
+1ad4d8 HVACService$HVACServiceHandler.callOnStatus header+insns bcb5d316849f53ec231e92497985e0b4a0100411d3e55f50a511b3373a80deda
+  +30e op=72 call Lcom/hkmc/hvac/IHVACListener;.onDatcStatus
+1c78dc MicomAudioService.showVolumePanel header+insns 2ae98a2b8c2038559430cdfee044a4d3481ab6e8d937fe1e40ec246cf00c28c3
+  +7c op=71 call Lcom/hkmc/media/MicomAudioManagerConstant$StreamType;.checkValid
+  +88 op=71 call Lcom/hkmc/media/MicomAudioManagerConstant$StreamType;.checkValid
+1d8b54 MicomVolumePanel.onShowVolumeChanged header+insns 8c2dcde4dd6ad0f740d427698373601ae86e0322a6175f079f860ea45ce32d5d
+  +1c op=39 branch 5a
+  +2e op=1a 'To Blocking to display volume because of mIsStatus = '
+  +f6 op=1a 'Unknown volume setting type !'
+  +11e op=70 call Lcom/hkmc/micom/MicomVolumePanel;.setSmallIcon
+  +1fc op=62 Lcom/hkmc/micom/MicomVolumePanel;.mPgsManager
+  +200 op=38 branch 9f6
+  +208 op=f8 quick slot 14
+  +210 op=38 branch 9f6
 1b8494 LastModeController.restoreLastModeStatus header+insns 39ede31f0b870ad9fee651eb5855eded04f12bc3391b67e3411effa4d23c91e9
   +12 op=1a '/data/system/lastmodestatus.dat'
   +11a op=1a 'currentmode'

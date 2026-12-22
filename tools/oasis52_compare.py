@@ -19,6 +19,8 @@ POINTS = {
         0x4c72b4: '0 a e 16 18 1c', 0x4c7070: '0 a e 16 18 1c',
     },
     'app/Launcher2': {
+        0x3c6d4: 'c', 0x3c710: 'a', 0x3c74c: '18', 0x3c978: 'a',
+        0x3c78c: '12 22 3a', 0x5e3bc: '0 8 10 18 20 28 38 40',
         0x5cacc: '16c', 0x5c0a8: 'ac f2 13c', 0x5d9fc: '58',
         0x5c6fc: '2c 2e 36 38 44 46', 0x5d524: '0',
         0x5d6e8: 'e 12 2a 3c f0 f6 108 10e 122 126 12a 12e 134 138 13c 140 156 174 188 18c',
@@ -31,7 +33,12 @@ POINTS = {
     },
     'app/HKMC_MyMenu': {0xf7d8: '0 32 34 3c 80 82 88', 0x174b0: '0', 0x19464: '134 138'},
     'app/HKMC_MediaGate': {0x772c: '14', 0x8bd0: '44 e2 e8 ee'},
+    'app/HKMC_IBoxSystemUI': {
+        0x13d28: '2e 52 96', 0xea88: '0 1c', 0x1b5f8: '48 74 ca',
+    },
     'framework/com.windriver': {
+        0x1a8d3c: '816', 0x1ad4d8: '30e', 0x1c78dc: '7c 88',
+        0x1d8b54: '1c 2e f6 11e 1fc 200 208 210',
         0x1b8494: '12 11a 130 148 15c 174', 0x1b8b04: '4 3a 48 5e 74 92 98 ac',
         0x1b75c8: '1a 15e 246 358 4f8 9b4 9be',
         0x1b5a24: '80 a8 27c 3c6 3ca 3d2 3da 3ea 3fe 58e 69a',

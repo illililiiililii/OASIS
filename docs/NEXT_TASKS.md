@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 52 · 두 세대 제품 사전 연구](research/gd13my-hardware-acceleration/oasis52/README.md) · 순정 메뉴·내비 전환 유휴와 종료 자원 해제를 앱 목록 종료와 분리한다. 음악 중 DATA→ACK, 실제 OUT 완료, 새 호스트 헤더, 초기 12 AU와 WaveOut 첫 완료를 대조한다. NATIVE 이후 늦게 도착한 영상과 새 START 뒤 표시를 구분한다. 병행 가능한 작업은 상태·오류 안내 기준과 터치 경계 검증이다. 홈·설정·버튼·기본값 확정 전 전체 개편 보류. A010 동결, 실기·DSP HOLD.
+
 [OASIS 51 · USB 대기와 AAC 재개](research/gd13my-hardware-acceleration/oasis51/README.md) 12월 22일. recover51의 기동 초기에 WaveOut 슬롯 4개의 첫 완료, 출력 대기와 음악 수신 시각을 함께 계측한다. 음악 490개 동안 새 영상이 없었던 구간은 USB 영상 헤더 유무부터 구분한다. 포화 없이 음악과 영상을 동시에 유지하고 실제 기기 측정 전에는 후보를 승격하지 않는다. 기존 8초와 ACK, 엄격한 TLS, A010 동결 및 실기·DSP HOLD 유지.
 
 [OASIS 50 · 음향 경로](research/gd13my-hardware-acceleration/oasis50/README.md) 12월 22일. 삼성폰 유선 raw/ADTS 협상, 고정소수점 ADTS 실폰 복호와 가상폰 안내 혼합 확인. PC 전용 join 후보에서 가상 후방·대시보드 복귀 5/5, 각각 재생 터치 후 비무음 출력 재개 5/5. 자동 음악 복귀 미확인. 정체 구간 PCM 28.4~28.5%, Null 31.1%, LC 32.6%. 전송량 감소로도 영상 정체가 남는다. 기본 PCM 유지. 다음은 브리지 요청 간격·CE 유휴와 정상 종료 분리, 활성 A2DP 수신기에서 안내와 미디어 경로 확인. [현장 기준](research/gd13my-hardware-acceleration/oasis40/FIELD.md) 유지.

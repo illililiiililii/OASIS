@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 52 · 두 세대 제품 사전 연구](research/gd13my-hardware-acceleration/oasis52/README.md) · 더 뉴 i30 GDAS.S4AMC.KR E553.251022와 GD13MY .061의 정적 비교 425행 재현. 기능 34개를 순정·별도 실험·미확인으로 나눴다. 기존 삼성폰+가상 CE 세 구간에서 NATIVE 표식 뒤 STOP 전 영상 DATA가 각각 3개였다. 실차 표시 검증은 별도다. 신규 실행 빌드와 설치·복구 시험 없음. A009 보존, A010 동결, 실기·DSP HOLD.
+
 [OASIS 51 · USB 대기와 AAC 재개](research/gd13my-hardware-acceleration/oasis51/README.md) 12월 22일. 삼성폰·가상 CE 자동 음악에서 join → cadence 처리율은 CE 32.57% → 67.93%, 호스트 19.52% → 31.55%다. 영상 없는 320 AU 구간이다. recover51은 9번째 AU 포화 뒤 수동 재생 시 새 START 없이 복호 재개, 가상 후방 복귀와 앱 목록 종료·GOODBYE에 성공했다. 음악 중 영상 정체, 자동 음악 복귀, USB 일반 모드 자동 복원은 미해결이다. 실기 설치·물리 DSP HOLD.
 
 [OASIS 50 · 음향 경로](research/gd13my-hardware-acceleration/oasis50/README.md) 12월 22일. 삼성폰 유선 raw/ADTS 협상, 고정소수점 ADTS 실폰 복호와 가상폰 안내 혼합 확인. PC 전용 join 후보에서 가상 후방·대시보드 복귀 5/5, 각각 재생 터치 후 비무음 출력 재개 5/5. 자동 음악 복귀 미확인. 정체 구간 PCM 28.4~28.5%, Null 31.1%, LC 32.6%. 전송량 감소로도 영상 정체가 남는다. 기본 PCM 유지. 다음은 브리지 요청 간격·CE 유휴와 정상 종료 분리, 활성 A2DP 수신기에서 안내와 미디어 경로 확인. [현장 기준](research/gd13my-hardware-acceleration/oasis40/FIELD.md) 유지.
