@@ -53,6 +53,9 @@ class Home(v.WindowedRun):
                 u.count(b'FAULT:'))
         if self.navigation_ready and now>=getattr(self,'sample_at',0):
             self.sample_at=now+3
+            if getattr(self,'watch58',False):
+                print('source58',self.clock_ticks(),len(self.micom.uart.input),
+                      self.micom.sequence,self.rear_camera.frames,flush=True)
             print('ram', self.clock_ticks(), stages[1:4], v.sample_free_pages(self).get('guest_available_bytes'),flush=True)
         if hasattr(self,'medium'):
             snapshot=(self.medium.configuration,len(self.medium.overlay),self.medium.commands['2a'])
@@ -87,9 +90,19 @@ class Home(v.WindowedRun):
 
     def operator_input(self):
         cmd=self.output.parent/'input'
+        args=None
         if cmd.exists():
             args=cmd.read_text(encoding='ascii').split()
             cmd.unlink()
+            if args==['replay58']:
+                from oasis58_source import SourceTrial
+                self.replay58=SourceTrial
+                return
+        elif getattr(self,'replay58',None) and self.navigation_ready:
+            if isinstance(self.replay58,type):
+                self.replay58=self.replay58(self.clock_ticks())
+            args=self.replay58.step(self)
+        if args:
             print('op',args,self.clock_ticks(),flush=True)
             if args==['end']:
                 self.closing.set()
@@ -99,9 +112,11 @@ class Home(v.WindowedRun):
                 self.menu_button.set()
             elif args==['clock']:
                 self.micom.panel_clock()
-            elif args==['radio']:
+            elif args in (['radio'],['dmb'],['probe-ipod58']):
+                # A5 selects iPod, not a generic USB/media key. Negative control only.
+                self.watch58=True
                 for down in (True,False):
-                    self.micom.panel_source('radio',down)
+                    self.micom.panel_source('media' if args[0]=='probe-ipod58' else args[0],down)
             elif args==['nav']:
                 self.micom.request_display('navigation')
             elif args in (['rear'],['clear']):
@@ -179,6 +194,8 @@ def run_card(card,output,early=False,medium=None):
         result=g.run_window(600)
         print('stop',result['stop'],g.stages)
         if early: g.early.verify(g)
+        if getattr(g,'replay58',None) and not getattr(g,'replay_ok58',False):
+            raise RuntimeError('incomplete source trial or missing numbered reverse frames')
         if result['stop']=='guest_error':
             print('pc,lr,count',result['pc'],result['stop_context']['lr'],result['exception_count'])
             raise RuntimeError('CE guest stopped unexpectedly')

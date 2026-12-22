@@ -139,7 +139,7 @@ def main(controls=None, *, audio50=None, offline55=None):
     panel55=audio50 in ('resume55','claim56','retire56','focus57')
     offline_mode=None
     if offline55 is not None:
-        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56'}
+        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56','--home58':'claim56'}
         if (controls is not None or len(sys.argv)!=3 or sys.argv[2]!=offline55 or
                 sys.argv[1] not in allowed or allowed[sys.argv[1]]!=audio50 or
                 not offline55.isascii() or not offline55.isalnum()):
@@ -168,7 +168,7 @@ def main(controls=None, *, audio50=None, offline55=None):
     app55={}
     if audio50 in ('trace55','resume55','claim56','retire56','focus57'):
         import media17_lab
-        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode=="--home56" or audio50 in ("retire56","focus57"))
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode in ("--home56","--home58") or audio50 in ("retire56","focus57"),home58=offline_mode=="--home58")
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
@@ -180,6 +180,8 @@ def main(controls=None, *, audio50=None, offline55=None):
             expected[name]=(expected[name][0],'02493ae8475a1a5770cff241709bedeecb43c7e3acc72880fe97a40136ca012f')
         if offline_mode=="--home56" or audio50 in ("retire56","focus57"):
             expected[name]=(expected[name][0],'b48f1509b61d3f57b64af472ca8f0eac427d24720c687263bedf03d1db28c5aa')
+        if offline_mode=="--home58":
+            expected[name]=(expected[name][0],'31a643f4892087559bc354656290c209479c32939772984c5f50c9a2f9e10439')
         assert app55.keys()==expected.keys()
         for name,blob in app55.items():
             assert sha256(blob).hexdigest()==expected[name][1]
@@ -210,7 +212,11 @@ def main(controls=None, *, audio50=None, offline55=None):
         sectors = seed(image,journals,offline55 is None,True,a009=True,service=True)
         image.seek(0)
         lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
-        with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
+        volume=Partition(image,lba,sectors,True)
+        with PyFatBytesIOFS(volume) as fs:
+            if offline_mode=='--home58':
+                import oasis58_av
+                layout58=oasis58_av.overlay(fs,volume)
             for name,blob in app55.items():
                 assert sha256(fs.readbytes(name)).hexdigest()==expected[name][0]
                 fs.remove(name)
@@ -224,6 +230,8 @@ def main(controls=None, *, audio50=None, offline55=None):
             for p in emitted:
                 fs.writebytes('/Application/NAVI/'+p.name,binaries[p])
         with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
+            if offline_mode=='--home58':
+                oasis58_av.verify(fs,layout58)
             for name,blob in app55.items():
                 assert fs.readbytes(name)==blob
             if app55: print('home55 verified',len(app55),fs.getsize('/Application/NAVI/i30usb.dll'),flush=True)
@@ -237,7 +245,7 @@ def main(controls=None, *, audio50=None, offline55=None):
         if offline55 is not None:
             from oasis54_home import run_card
             early56=offline_mode=='--early-native56'
-            output=lab.WORK/('astra56' if early56 or offline_mode=='--home56' else 'astra55')/offline55
+            output=lab.WORK/('astra58' if offline_mode=='--home58' else 'astra56' if early56 or offline_mode=='--home56' else 'astra55')/offline55
             output.mkdir(exist_ok=False)
             if media55:
                 from oasis55_media import exercise

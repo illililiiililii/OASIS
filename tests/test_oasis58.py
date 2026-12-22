@@ -106,6 +106,26 @@ class TestEvidence(unittest.TestCase):
                 self.assertEqual(run.observed,1+int(key is None))
 
 
+class SourceReplay(unittest.TestCase):
+    def test_both_reverse_intervals_must_have_changing_frames(self):
+        from oasis58_source import PLAN, READY, SourceTrial, SafetyMixin
+        for passes in (True,False):
+            trial = SourceTrial(0)
+            m = SimpleNamespace(save=Mock(),micom=SimpleNamespace(uart=SimpleNamespace(input=b'')),
+                                rear_camera=SimpleNamespace(frames=0),clock_ticks=Mock())
+            for tick,command in PLAN:
+                m.clock_ticks.return_value=tick-READY
+                with patch.object(SafetyMixin,'safety_number',return_value=None):
+                    self.assertEqual(trial.step(m),command.split())
+                if command=='rear':
+                    for frame in (1,2):
+                        m.clock_ticks.return_value+=4500
+                        value=frame if passes or len(trial.cameras)==1 else 1
+                        with patch.object(SafetyMixin,'safety_number',return_value=value):
+                            self.assertIsNone(trial.step(m))
+            self.assertEqual(m.replay_ok58,passes)
+
+
 class MusicWindow(unittest.TestCase):
     def test_dmb_reference_excludes_clock_only(self):
         from PIL import Image

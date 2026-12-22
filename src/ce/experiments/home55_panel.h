@@ -28,6 +28,9 @@ static const W *source56(void){
     return index<sizeof(sources)/sizeof(*sources) ? sources[index] : L"확인 필요";
 }
 #endif
+#ifdef OASIS_HOME58
+#include "shortcut58.h"
+#endif
 static void redraw55(void){
     InvalidateRect(home_state.panel,&header,0);
     InvalidateRect(home_state.panel,&radio_rect,0);
@@ -95,6 +98,14 @@ static void manage55(U row){
         options54();
         check56();
 #endif
+#ifdef OASIS_HOME58
+    } else if(h->settings_open==6){
+        if(row==3 || select58(row)) h->settings_open=2;
+        else h->setting_error=1;
+    } else if(h->settings_open==2 && row==3){
+        s->shortcut=read58();
+        h->settings_open=6;
+#endif
     } else if(h->settings_open==4 || row==3){
         h->settings_open=h->settings_open==4 ? 2 : 1;
         options54();
@@ -131,8 +142,20 @@ static void line55(CE_HANDLE dc,U i,const W *name,const W *value,int muted){
     if(i<3)i30_ui_fill(dc,(CeRect){432,r.bottom-1,768,r.bottom},I30_UI_RULE);
 }
 static int paint55(CE_HANDLE dc){
+#ifdef OASIS_HOME58
+    if(home_state.settings_open==6){
+        for(int i=0;i<3;i++)
+            line55(dc,i,shortcut58(i),settings55.shortcut==i ? L"사용 중" : L"선택",settings55.shortcut!=i);
+        line55(dc,3,L"변경 없이",L"돌아가기",1);
+        return 1;
+    }
+#endif
     if(home_state.settings_open==2){
         U s=settings55.status;
+#ifdef OASIS_HOME58
+        if(s==USB55_MEDIA) line55(dc,0,L"USB에 백업",L"USB 확인",1);
+        else
+#endif
         line55(dc,0,L"USB에 백업",s==USB55_SAVED ? L"저장 완료" : s==USB55_WRITE ? L"파일 확인" : L"새 파일",s==USB55_BUSY);
         line55(dc,1,L"USB에서 복원",s==USB55_READ ? L"읽기 실패" : L"미리 보기",s==USB55_BUSY);
 #ifdef OASIS_HOME56
@@ -140,7 +163,12 @@ static int paint55(CE_HANDLE dc){
 #else
         line55(dc,2,L"시스템 정보",L"자세히",0);
 #endif
+#ifdef OASIS_HOME58
+        line55(dc,3,L"홈 바로가기",s==USB55_BUSY ? L"처리 중" : settings55.shortcut<0 ?
+               L"확인 필요" : shortcut58(settings55.shortcut),s==USB55_BUSY);
+#else
         line55(dc,3,L"빠른 설정",s==USB55_BUSY ? L"처리 중" : s==USB55_MEDIA ? L"USB 확인" : L"돌아가기",1);
+#endif
         return 1;
     }
 #ifdef OASIS_HOME56
@@ -160,7 +188,11 @@ static int paint55(CE_HANDLE dc){
         U mb=m.free>>20;
         W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
 #ifdef OASIS_HOME56
+#ifdef OASIS_HOME58
+        line55(dc,0,L"소프트웨어",L"OASIS 58",0);
+#else
         line55(dc,0,L"소프트웨어",L"OASIS 56",0);
+#endif
         line55(dc,1,L"가용 메모리",free_mb,0);
         line55(dc,2,L"현재 미디어",source56(),0);
         line55(dc,3,L"연결 관리",L"돌아가기",1);

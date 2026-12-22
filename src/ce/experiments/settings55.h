@@ -16,6 +16,9 @@ typedef struct {
     H thread;
     U status, reading, detached, tick;
     Preferences54 data;
+#ifdef OASIS_HOME58
+    int shortcut;
+#endif
 } Settings55;
 _Static_assert(sizeof(Settings55)<=64,"settings area");
 extern Settings55 settings55;

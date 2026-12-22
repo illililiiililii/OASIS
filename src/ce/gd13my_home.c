@@ -6,7 +6,7 @@
 #include "ce_startup_pref.h"
 #define W54_(s) L##s
 #define W54(s) W54_(s)
-enum { AA_ACTION = 16 };
+enum { AA_ACTION = 16, LINK58 = AA_ACTION+5 };
 CE_HANDLE LoadLibraryW(const CE_WCHAR *);
 void (*GetProcAddressW(CE_HANDLE,const CE_WCHAR *))(void);
 uint32_t GetFileAttributesW(const CE_WCHAR *);
@@ -120,6 +120,9 @@ static const CeRect shortcuts[] = {
 #ifdef OASIS_HOME54
     {348,0,596,59},
     {416,80,784,148}, {416,148,784,216}, {416,216,784,284}, {416,284,784,352},
+#ifdef OASIS_HOME58
+    {148,0,345,59},
+#endif
 #endif
 };
 static const CeRect transport = {424,285,776,348};
@@ -222,6 +225,12 @@ static int enabled(unsigned button)
 {
 #ifdef OASIS_HOME54
 #ifdef OASIS_HOME56
+#ifdef OASIS_HOME58
+    if(button==LINK58-1) return !home_state.settings_open;
+    if(button==AA_ACTION+2 && home_state.settings_open==5)
+        return home_state.radio_state && home_state.radio_state->listener &&
+               (home_state.radio_controls & HOME_AV_CAN_OPEN);
+#endif
     if (button>=AA_ACTION && home_state.settings_open==4)
         return button==AA_ACTION+3;
 #endif
@@ -648,6 +657,15 @@ static void paint(CE_HANDLE window)
         i30_ui_fill(dc,divider,I30_UI_RULE);
     if (overlaps(header,dirty)) {
         paint_header(dc);
+#ifdef OASIS_HOME58
+        if(!home_state.settings_open){
+            const CeRect link={160,8,342,52};
+            paint_action_surface(dc,link,home_state.pressed==LINK58,0);
+            i30_ui_text(dc,home_state.body,shortcut58(settings55.shortcut),link,I30_UI_TEXT,I30_UI_CENTER);
+        } else if(!home_state.setting_error && home_state.settings_open==6) {
+            i30_ui_text(dc,home_state.body,L"홈 바로가기",(CeRect){161,0,340,60},I30_UI_MUTED,0);
+        }
+#endif
 #ifdef OASIS_HOME54
         const CeRect aa={356,8,588,52};
         paint_action_surface(dc,aa,home_state.pressed==AA_ACTION,1);
@@ -872,6 +890,15 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
     if (msg == WM_MOUSEACTIVATE)
         return 3; /* MA_NOACTIVATE */
     if (msg == WM_DESTROY && home_state.panel == window) {
+#ifdef OASIS_HOME58
+        /* An external destroy can bypass the preemption poll. Queue only a
+         * map invalidation; do not replay Home, inputs or a previous owner. */
+        if(home_state.active && home_state.map) {
+            home_state.restore_map=home_state.map;
+            home_state.restore_input=0;
+            home_state.reopen_home=-1;
+        }
+#endif
         home_state.panel = 0;
         close_home(0);
         return 0;
@@ -1036,6 +1063,9 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
 #ifdef OASIS_HOME56
     options54();
     check56();
+#ifdef OASIS_HOME58
+    settings55.shortcut=read58();
+#endif
 #endif
     state->body = i30_ui_font(0);
     state->heading = i30_ui_font(1);
@@ -1635,6 +1665,17 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
         if (msg == WM_UP) {
             state->gesture = OWNER_NONE;
 #ifdef OASIS_HOME54
+#ifdef OASIS_HOME58
+            if (within && action==LINK58) {
+                detach55();
+                state->setting_error=0;
+                options54();
+                check56();
+                state->settings_open=settings55.shortcut==1 ? 4 : settings55.shortcut==2 ? 2 : 5;
+                redraw55();
+                return 1;
+            }
+#endif
             if (within && action==AA_ACTION) {
 #ifdef OASIS_HOME55
                 if(state->settings_open){
