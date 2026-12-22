@@ -1,5 +1,33 @@
 /* Included on the GDdNavi UI thread, after the existing option readers.
  * Pages 1..4 are Quick, Manage, Review and Status respectively. */
+#ifdef OASIS_HOME56
+/* No driver registration, USB enumeration or signal consumption on Home.
+ * "Open" describes an action. The transport owns link and auth state. */
+static void check56(void){
+    HomeState *h=&home_state;
+    if(!absent55(W54(I30_SAFE_MODE_PREF))) h->aa_error=2;
+    else if(!absent55(L"\\DiskA\\install.a")) h->aa_error=3;
+    else if((GetFileAttributesW(L"\\DiskA\\Application\\NAVI\\i30nav.dll")&16U) ||
+            (GetFileAttributesW(L"\\DiskA\\Application\\NAVI\\i30usb.dll")&16U)) h->aa_error=4;
+    else if(h->aa_error!=1) h->aa_error=0;
+}
+static const W *action56(void){
+    switch(home_state.aa_error){
+    case 1:return L"연결 다시 시도";
+    case 2:return L"안전 모드 확인";
+    case 3:return L"업데이트 확인";
+    case 4:return L"AA 파일 확인";
+    default:return L"Android Auto";
+    }
+}
+static const W *source56(void){
+    const W *const sources[]={L"선택 안 됨",L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth",L"CD"};
+    U index=(home_state.radio_controls & HOME_AV_SOURCE_MASK)>>8;
+    if(!home_state.radio_state || !home_state.radio_state->listener)return L"연동 대기";
+    if(radio_active())return L"라디오";
+    return index<sizeof(sources)/sizeof(*sources) ? sources[index] : L"확인 필요";
+}
+#endif
 static void redraw55(void){
     InvalidateRect(home_state.panel,&header,0);
     InvalidateRect(home_state.panel,&radio_rect,0);
@@ -60,11 +88,24 @@ static void manage55(U row){
             else toggle_startup();
         }
         options54();
+#ifdef OASIS_HOME56
+    } else if(h->settings_open==4){
+        if(row!=3)return;
+        h->settings_open=5;
+        options54();
+        check56();
+#endif
     } else if(h->settings_open==4 || row==3){
         h->settings_open=h->settings_open==4 ? 2 : 1;
         options54();
     } else if(row==2){
+#ifdef OASIS_HOME56
+        h->settings_open=5;
+        options54();
+        check56();
+#else
         h->settings_open=4;
+#endif
     } else {
         options54();
         if(!row && (startup55()!=(int)h->prefer_home ||
@@ -94,20 +135,41 @@ static int paint55(CE_HANDLE dc){
         U s=settings55.status;
         line55(dc,0,L"USB에 백업",s==USB55_SAVED ? L"저장 완료" : s==USB55_WRITE ? L"파일 확인" : L"새 파일",s==USB55_BUSY);
         line55(dc,1,L"USB에서 복원",s==USB55_READ ? L"읽기 실패" : L"미리 보기",s==USB55_BUSY);
+#ifdef OASIS_HOME56
+        line55(dc,2,L"연결 관리",L"자세히",0);
+#else
         line55(dc,2,L"시스템 정보",L"자세히",0);
+#endif
         line55(dc,3,L"빠른 설정",s==USB55_BUSY ? L"처리 중" : s==USB55_MEDIA ? L"USB 확인" : L"돌아가기",1);
         return 1;
     }
+#ifdef OASIS_HOME56
+    if(home_state.settings_open==5){
+        const int usb=home_state.options[2];
+        line55(dc,0,action56(),home_state.aa_error>1 ? L"다시 확인" : L"열기",0);
+        line55(dc,1,L"AA 소리 설정",usb<0 ? L"확인 필요" : usb ? L"USB" : L"Bluetooth",0);
+        line55(dc,2,L"현재 미디어",source56(),!(home_state.radio_controls & HOME_AV_CAN_OPEN));
+        line55(dc,3,L"시스템 정보",L"자세히",0);
+        return 1;
+    }
+#endif
     if(home_state.settings_open==4){
         Memory m;
         m.length=sizeof(m);
         GlobalMemoryStatus(&m);
         U mb=m.free>>20;
         W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
+#ifdef OASIS_HOME56
+        line55(dc,0,L"소프트웨어",L"OASIS 56",0);
+        line55(dc,1,L"가용 메모리",free_mb,0);
+        line55(dc,2,L"현재 미디어",source56(),0);
+        line55(dc,3,L"연결 관리",L"돌아가기",1);
+#else
         line55(dc,0,L"소프트웨어",L"OASIS 55",0);
         line55(dc,1,L"가용 메모리",free_mb,0);
         line55(dc,2,L"미디어 연결",home_state.radio_state ? L"연동 중" : L"대기 중",0);
         line55(dc,3,L"설정 관리",L"돌아가기",1);
+#endif
         return 1;
     }
     return 0;

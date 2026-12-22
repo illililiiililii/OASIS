@@ -221,6 +221,10 @@ static int broadcast(void)
 static int enabled(unsigned button)
 {
 #ifdef OASIS_HOME54
+#ifdef OASIS_HOME56
+    if (button>=AA_ACTION && home_state.settings_open==4)
+        return button==AA_ACTION+3;
+#endif
     if (button >= AA_ACTION) return home_state.settings_open;
     if (button == AA_ACTION-1) return 1;
     if (home_state.settings_open && button>=3 && button!=6 && button!=7) return 0;
@@ -656,7 +660,12 @@ static void paint(CE_HANDLE window)
                          (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
         } else
 #endif
-        i30_ui_text(dc,home_state.body,home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
+        i30_ui_text(dc,home_state.body,
+#ifdef OASIS_HOME56
+                    action56(),
+#else
+                    home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
+#endif
                     (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
         paint_icon(dc,5,572,19,I30_UI_TEXT);
 #endif
@@ -1024,6 +1033,10 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
     state->map = map;
     state->map_input = input;
     state->restore_map = 0;
+#ifdef OASIS_HOME56
+    options54();
+    check56();
+#endif
     state->body = i30_ui_font(0);
     state->heading = i30_ui_font(1);
     static const struct {
@@ -1526,6 +1539,14 @@ static void launch_projection54(void)
     HomeState *s=&home_state;
     CE_HANDLE map=s->map;
     if (!display_allowed(map) || stock_home_active_shot()!=12) return;
+#ifdef OASIS_HOME56
+    check56();
+    if (s->aa_error>1) {
+        s->settings_open=5;
+        redraw55();
+        return;
+    }
+#endif
     s->aa_error=1;
     if (GetFileAttributesW(W54(I30_SAFE_MODE_PREF))==UINT32_MAX && GetLastError()==2 &&
         GetFileAttributesW(L"\\DiskA\\install.a")==UINT32_MAX && GetLastError()==2) {
@@ -1642,6 +1663,25 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
             } else if (within && action>AA_ACTION && state->settings_open) {
                 unsigned row=(unsigned)action-AA_ACTION-1U;
 #ifdef OASIS_HOME55
+#ifdef OASIS_HOME56
+                if(state->settings_open==5) {
+                    if (row==0) launch_projection54();
+                    else if (row==1) {
+                        options54();
+                        state->settings_open=1;
+                        redraw55();
+                    } else if (row==2 && state->radio_state && state->radio_state->listener &&
+                               (state->radio_controls & HOME_AV_CAN_OPEN)) {
+                        state->settings_open=0;
+                        redraw55();
+                        radio_command(5);
+                    } else if (row==3) {
+                        state->settings_open=4;
+                        redraw55();
+                    }
+                    return 1;
+                }
+#endif
                 if(state->settings_open>1){
                     manage55(row);
                     return 1;

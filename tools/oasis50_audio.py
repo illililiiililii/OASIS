@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'retire56':'b344ddd67e62dde5f411b59c3de670b427fb7243808944ae1d445b2db18354af',
     'claim56':'a2664e87022e9e9b54ecc1c3fc069c906b2b8bb64bfedb24c42acd8b6376e2c6',
     'resume55':'532b3ff9c2bad751c246a2b3cc2c97b37ef516bb96c903da4ec613d8283ed191',
     'trace55':'532b3ff9c2bad751c246a2b3cc2c97b37ef516bb96c903da4ec613d8283ed191',
@@ -34,8 +35,8 @@ def selection(name, root, base):
         driver=root.parent/'astra54'/('trial-audio50-'+name+'-dev49-worker')/driver.name
         if name=='owner54':
             pins={**pins,driver.with_name('i30nav.dll'):'470bce46e346ae893f1a68c4fd60505171bd817220bd24cd42ee274162f50ace'}
-    if name=='claim56':
-        driver=root.parent/'astra56/pc/trial-audio50-claim56-dev49-worker/i30usb.dll'
+    if name in ('claim56','retire56'):
+        driver=root.parent/'astra56'/('pc' if name=='claim56' else 'pc2')/('trial-audio50-'+name+'-dev49-worker/i30usb.dll')
         pins={**pins,driver.with_name('i30nav.dll'):'bc8b312877ff46275d25e0b35537f496760d8a64ee8006d8d00c883eb4431a06'}
     if name=='resume55':
         driver=root.parent/'astra55/trial-audio50-resume55-dev49-worker/i30usb.dll'
@@ -43,7 +44,7 @@ def selection(name, root, base):
     if name=='trace55':
         driver=root.parent/'astra55/trial-audio50-trace55-dev49-worker/i30usb.dll'
         pins={**pins,driver.with_name('i30nav.dll'):'80b33cb4dea69d5a09882225031f88dc2d334c694b29f6d4337c213a754fa779'}
-    if name in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56'):
+    if name in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55','claim56','retire56'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
@@ -172,6 +173,8 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==18:
+            stats['lc_late_retired']+=1
         elif kind==17:
             stats[{1:'exit_touch_poll',2:'exit_service'}[code]]+=1
             print('exit55 transport',code,self.clock(),flush=True)

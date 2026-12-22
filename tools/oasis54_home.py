@@ -73,6 +73,19 @@ class Home(v.WindowedRun):
             print('stage',self.clock_ticks(),stages,flush=True)
         if self.navigation_ready and not self.ready:
             self.ready=now
+        self.operator_input()
+        if self.ready or self.consent:
+            self.save('lcd')
+
+    def service_idle_touch(self,timeout):
+        # A frame publisher cannot ingest PC input while the guest sleeps.
+        # Reuse the normal touch/IRQ paths, never synthesize a wakeup.
+        self.operator_input()
+        if self.irq_controller.pending():
+            return
+        return super().service_idle_touch(timeout)
+
+    def operator_input(self):
         cmd=self.output.parent/'input'
         if cmd.exists():
             args=cmd.read_text(encoding='ascii').split()
@@ -97,8 +110,7 @@ class Home(v.WindowedRun):
                 x,y=map(int,args[1:])
                 if 0<=x<800 and 0<=y<480:
                     self.tap(x,y)
-        if self.ready or self.consent:
-            self.save('lcd')
+
 
 
 def main(tag, candidate,early=False):
