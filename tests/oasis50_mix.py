@@ -70,6 +70,9 @@ class Peer(Dual,Current):
             if data==bytes([128,0,8,1]):
                 data=bytes([128,0,8,4])
             elif data==bytes([128,1,8,10,16,0]):
+                if self.omit_repeat and self.starts:
+                    return super().service_frame(data,4)
+                self.starts+=1
                 super().service_frame(data,4)
                 data=bytes.fromhex('00011190')
                 self.configs+=1
@@ -153,10 +156,11 @@ class Resume(Blocked):
         return result
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False,late=False,earlier=False):
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False,late=False,earlier=False,omit_repeat=False):
     g=(Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.compact = compact
+    g.starts,g.omit_repeat=0,omit_repeat
     g.late,g.earlier = late,earlier
     g.ack_ms=[]
     g.checks=[]
@@ -216,11 +220,12 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,c
         assert monitor.stats['music_ack_sent']==5
         print('overload, no early credits, video and shutdown intact')
         return
+    assert monitor.stats['lc_restart_adts']==int(omit_repeat)
     assert monitor.stats['lc_frames']==3 and monitor.stats['lc_open']==2
     assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
     assert len(g.accepted)==3 and 6 in g.credits
     assert monitor.stats['music_stop']==1 and monitor.stats['guide_stop']==1
-    assert monitor.stats['music_ack_sent']==5 and monitor.stats['guide_ack_sent']==1
+    assert monitor.stats['music_ack_sent']==5-int(omit_repeat) and monitor.stats['guide_ack_sent']==1
     assert monitor.stats['touch_down']==monitor.stats['touch_up']==2
     assert g.accepted[0]==array('h',(6000+int(x/4) for x in first[:1920])).tobytes()
     assert g.accepted[1]==array('h',(first+second)[1920:3840]).tobytes()
@@ -243,6 +248,8 @@ if __name__=='__main__':
     group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
+        if profile=='focus57':
+            exercise(*args,compact=True,prepared=True,omit_repeat=True)
         if profile in ('retire56','focus57'):
             for regrant in (False,True):
                 exercise(*args,compact=True,prepared=True,overload=True,late=True,resume=regrant)

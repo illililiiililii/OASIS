@@ -37,7 +37,7 @@ def review(lines):
                 focus=[[e[1],e[4]] for e in events if e[2]==19],
                 counts={k:report['counts'].get(k,0) for k in (
                     'touch_up','video_data','video_ack_sent','music_data','lc_frames','lc_rejoin',
-                    'lc_congestion_loss','lc_unload','wave_nonzero','peer_goodbye_reply')},
+                    'lc_congestion_loss','lc_restart_adts','lc_unload','wave_nonzero','peer_goodbye_reply')},
                 finished='final True True True True' in lines)
 
 

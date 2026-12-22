@@ -7,7 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
-    'focus57':'5201271db89e1fa8f069c52cff268d00ee43a710de6ef9251a0473512080dcce',
+    'focus57':'e420a975859f7abc62eab6d98faea90b889f7d2c57dc80ebd3ec408039f78cd4',
     'retire56':'b344ddd67e62dde5f411b59c3de670b427fb7243808944ae1d445b2db18354af',
     'claim56':'a2664e87022e9e9b54ecc1c3fc069c906b2b8bb64bfedb24c42acd8b6376e2c6',
     'resume55':'532b3ff9c2bad751c246a2b3cc2c97b37ef516bb96c903da4ec613d8283ed191',
@@ -37,7 +37,7 @@ def selection(name, root, base):
         if name=='owner54':
             pins={**pins,driver.with_name('i30nav.dll'):'470bce46e346ae893f1a68c4fd60505171bd817220bd24cd42ee274162f50ace'}
     if name=='focus57':
-        driver=root.parent/'astra57/focusB/trial-audio50-focus57-dev49-worker/i30usb.dll'
+        driver=root.parent/'astra57/focusC/trial-audio50-focus57-dev49-worker/i30usb.dll'
         pins={**pins,driver.with_name('i30nav.dll'):'bc8b312877ff46275d25e0b35537f496760d8a64ee8006d8d00c883eb4431a06'}
     if name in ('claim56','retire56'):
         driver=root.parent/'astra56'/('pc' if name=='claim56' else 'pc2')/('trial-audio50-'+name+'-dev49-worker/i30usb.dll')
@@ -177,6 +177,8 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==20:
+            stats['lc_restart_adts']+=1
         elif kind==19:
             stats[{3:'full_loss',5:'temporary_loss',6:'restored_focus'}[code]]+=1
             print('focus57',code,self.clock(),flush=True)

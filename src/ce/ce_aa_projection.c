@@ -168,7 +168,7 @@ typedef struct Projection {
 #ifdef OASIS_RETIRE56
     int lost_music_focus;
 #ifdef OASIS_FOCUS57
-    unsigned media_grant, restore_focus;
+    unsigned media_grant, restore_focus, valid_lc_asc;
 #endif
 #endif
 #endif
@@ -2063,6 +2063,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         video->resume_phase = RESUME_OFF;
 #ifdef OASIS_FOCUS57
         video->restore_focus = 0;
+        if (code == CLOSE || code == SETUP) video->valid_lc_asc = 0;
 #endif
     }
 #endif
@@ -2140,13 +2141,29 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         if (code == CODEC) {
             if (length != 4 || !o50_asc(message+2,2) || !lc50_start(&video->lc,message+2))
                 return 0;
+#ifdef OASIS_FOCUS57
+            video->valid_lc_asc = 1;
+#endif
             return audio_credit(video);
         }
         I30TrialChannels *c = video->shared_audio;
-        if (!video->lc.active || !c || !c->receiving || c->receiving[0] != message ||
+        if (!c || !c->receiving || c->receiving[0] != message ||
             length <= 10 || length > I30_TRIAL_PACKET_MAX ||
             ((uintptr_t)(message+10) & 1) || o50_adts(message+10,length-10) != 1)
             return 0;
+#ifdef OASIS_FOCUS57
+        /* Samsung may issue STOP / new START / ADTS without re-sending
+         * AudioSpecificConfig. Keep only the fact that this SETUP saw
+         * 11 90, never a decoder, credit or PCM from the previous START. */
+        if (!video->lc.active && video->valid_lc_asc && video->audio_output &&
+            video->media_grant && !video->close_pending && !video->goodbye_sent) {
+            static const uint8_t asc[] = {0x11,0x90};
+            if (!lc50_start(&video->lc,asc)) return 0;
+            if (!still_owns_playback(video)) return yield_preempted_audio(video);
+            o50(20,4,1,0);
+        }
+#endif
+        if (!video->lc.active) return 0;
 #ifdef OASIS_CADENCE51
         /* A long decode or delayed USB poll can leave all four slots full.
          * Try the normal nonblocking pump once before decoding another AU.
