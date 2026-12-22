@@ -104,18 +104,18 @@ class Home(v.WindowedRun):
 def main(tag, candidate,early=False):
     if not __debug__ or not tag.isalnum() or not tag.isascii() or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('local PC test only')
-    output=lab.WORK/'astra54'/tag
+    output=lab.WORK/('astra56' if early in ('stock','base56') else 'astra54')/tag
     output.mkdir(exist_ok=False)
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
-    journals=installed(a009=True,service=True)
+    journals=() if early=='stock' else installed(a009=True,service=True)
     with lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a:
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        sectors=seed(image,journals,False,False,a009=True,service=True)
+        sectors={} if early=='stock' else seed(image,journals,False,False,a009=True,service=True)
         image.seek(0)
         lba=lab.disk_partition_ranges(image.read(512))[0]['lba']
         if candidate:
@@ -147,7 +147,7 @@ def run_card(card,output,early=False,medium=None):
     cls=Home
     if early:
         from observe_ce_dispatch import watch
-        cls=watch(Home)
+        cls=watch(Home,nav56=output.parent.name=="astra56")
     g=cls(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
            musb=medium.controller if medium else None,
            auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
@@ -175,7 +175,7 @@ def run_card(card,output,early=False,medium=None):
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54','--early55','--early-base55','--early-before55'):
-        raise ValueError('specify --baseline or --home54 and a fresh local run name')
+    if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54','--early55','--early-stock56','--early-base56','--early-base55','--early-before55'):
+        raise ValueError('choose a known profile and a fresh local run name')
     main(sys.argv[2],sys.argv[1] in ('--home54','--early55','--early-before55'),
-         'before' if sys.argv[1]=='--early-before55' else sys.argv[1].startswith('--early'))
+         'base56' if sys.argv[1]=='--early-base56' else 'stock' if sys.argv[1]=='--early-stock56' else 'before' if sys.argv[1]=='--early-before55' else sys.argv[1].startswith('--early'))

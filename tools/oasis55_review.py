@@ -30,6 +30,7 @@ def review(folder):
             start=pending.pop(key)
             if start['ticks']<clear<=row['ticks']:
                 spans.append(dict(start=start['ticks'],end=row['ticks'],target=start['window'],
+                                  **{k:start[k] for k in ('route56','caller56') if k in start},
                                   irqs=row['irq']-start['irq'],host_ms=round((row['host']-start['host'])*1000)))
     ext=json.loads((folder/'test.extents.json').read_text())
     if ext['errors'] or ext['dropped'] or ext['pending'] or ext['unmatched'] or ext['starts']!=ext['ends']:

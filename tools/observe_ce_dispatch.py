@@ -23,17 +23,30 @@ def owner_token(cpu):
 RECEIVER = {0x208a4:0xe92d47f0, 0x208c8:0xe1b0a000, 0x20940:0xe1a0f007, 0x20944:0xe35900e0}
 
 
-def watch(base):
+def watch(base,*,nav56=False):
     class ObservedDispatch(base):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.window_numbers = {}
+            self.route56 = {}
+            # .061 successful route lookup returns the HWND from item+0x38.
+            self.cpu.hook_add(UC_HOOK_CODE, self.route_site, begin=0x15eac, end=0x15eac)
+            if nav56:
+                from observe_navi56 import Navigator
+                self.nav56=Navigator(self)
             for rva, opcode in SITES.items():
                 addr = 0x10000 + rva
                 self.cpu.hook_add(UC_HOOK_CODE, self.dispatch_site, int.from_bytes(bytes.fromhex(opcode), 'little'), begin=addr, end=addr)
 
             for addr, opcode in RECEIVER.items():
                 self.cpu.hook_add(UC_HOOK_CODE, self.receiver_site, opcode, begin=addr, end=addr)
+
+        def route_site(self,cpu,pc,size,_):
+            if (size == 4 and instruction(cpu,pc)==0xe8bd8070 and
+                    instruction(cpu,pc-4)==0xe5920038 and instruction(cpu,0x1bc98)==0xeb00720a):
+                handle=cpu.reg_read(UC_ARM_REG_R0)
+                if handle:
+                    self.route56[handle]=cpu.reg_read(UC_ARM_REG_R1)
 
         def receiver_site(self, cpu, pc, size, opcode):
             try:
@@ -74,6 +87,11 @@ def watch(base):
                        irq=sum(self.irq_counts.values()))
             if pc == 0x1bc98:
                 hwnd=cpu.reg_read(UC_ARM_REG_R0)
+                row['route56']=self.route56.get(hwnd)
+                # push {r4,lr}; sub sp,sp,#12. Never read the copied message.
+                caller=instruction(cpu,cpu.reg_read(UC_ARM_REG_SP)+16)
+                if caller and 0x10000 <= caller < 0x40000:
+                    row['caller56']=hex(caller)
                 row['window']=self.window_numbers.setdefault(hwnd,len(self.window_numbers))
                 row.update(wm=hex(cpu.reg_read(UC_ARM_REG_R1)), target=bool(cpu.reg_read(UC_ARM_REG_R0)))
             with self.output.with_suffix('.dispatch.jsonl').open('a') as log:

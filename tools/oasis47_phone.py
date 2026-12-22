@@ -139,13 +139,13 @@ def main(controls=None, *, audio50=None, offline55=None):
     panel55=audio50=='resume55'
     offline_mode=None
     if offline55 is not None:
-        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55'}
+        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55'}
         if (controls is not None or len(sys.argv)!=3 or sys.argv[2]!=offline55 or
                 sys.argv[1] not in allowed or allowed[sys.argv[1]]!=audio50 or
                 not offline55.isascii() or not offline55.isalnum()):
             raise ValueError('isolated CE run only')
         offline_mode=sys.argv[1]
-    native55=offline_mode=='--native55'
+    native55=offline_mode in ('--native55','--early-native56')
     media55=offline_mode=='--media55'
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
@@ -234,12 +234,13 @@ def main(controls=None, *, audio50=None, offline55=None):
             return
         if offline55 is not None:
             from oasis54_home import run_card
-            output=lab.WORK/'astra55'/offline55
+            early56=offline_mode=='--early-native56'
+            output=lab.WORK/('astra56' if early56 else 'astra55')/offline55
             output.mkdir(exist_ok=False)
             if media55:
                 from oasis55_media import exercise
                 return exercise(card,output,Path(t),run_card)
-            return run_card(card,output)
+            return run_card(card,output,early=early56)
         phone = Samsung()
         try:
             metrics = Bulk(phone)

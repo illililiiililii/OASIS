@@ -6,7 +6,7 @@ from oasis49_live import Controls, phone
 from oasis50_audio import PINS
 
 if __name__=='__main__':
-    if len(sys.argv)==3 and sys.argv[1] in ('--ce55','--panel55','--media55','--native55'):
+    if len(sys.argv)==3 and sys.argv[1] in ('--ce55','--panel55','--media55','--native55','--early-native56'):
         phone.main(audio50='trace55' if sys.argv[1]=='--ce55' else 'resume55',offline55=sys.argv[2])
         raise SystemExit(0)
     if len(sys.argv)!=3 or sys.argv[1] not in ('--samsung','--preflight') or sys.argv[2] not in PINS:

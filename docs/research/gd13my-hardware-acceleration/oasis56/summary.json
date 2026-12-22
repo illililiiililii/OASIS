@@ -1,0 +1,262 @@
+{
+  "owner54": {
+    "initial_pending_max": 1,
+    "music_32_352": {
+      "guest_ticks": 340543,
+      "host_ms": 17303,
+      "video_delta": 0
+    },
+    "counts": {
+      "video_data": 107,
+      "video_start": 4,
+      "video_stop": 4,
+      "music_start": 1,
+      "music_data": 1016,
+      "music_ack_sent": 584,
+      "lc_frames": 583,
+      "lc_rejoin": 1,
+      "lc_max_ms": 72,
+      "lc_heap": 773520,
+      "lc_unload": 1,
+      "lc_residual": 0,
+      "wave_nonzero": 620
+    },
+    "fm_grants": [
+      [
+        20220808,
+        2
+      ],
+      [
+        20239451,
+        1
+      ],
+      [
+        20256032,
+        2
+      ]
+    ],
+    "exit_tap": 21498154,
+    "stop": 21654284,
+    "goodbye": 21917861,
+    "reply": 21917935,
+    "reply_host_ms": 8,
+    "trace": []
+  },
+  "trace55": {
+    "initial_pending_max": 1,
+    "music_32_352": {
+      "guest_ticks": 335628,
+      "host_ms": 18778,
+      "video_delta": 0
+    },
+    "counts": {
+      "video_data": 92,
+      "video_start": 4,
+      "video_stop": 4,
+      "music_start": 1,
+      "music_data": 1057,
+      "music_ack_sent": 583,
+      "lc_frames": 582,
+      "lc_rejoin": 1,
+      "lc_max_ms": 72,
+      "lc_heap": 773520,
+      "lc_unload": 1,
+      "lc_residual": 0,
+      "wave_nonzero": 616
+    },
+    "fm_grants": [
+      [
+        18602099,
+        2
+      ],
+      [
+        18618778,
+        1
+      ],
+      [
+        18637783,
+        2
+      ]
+    ],
+    "exit_tap": 19773686,
+    "stop": 19880912,
+    "goodbye": 20145866,
+    "reply": 20146235,
+    "reply_host_ms": 28,
+    "trace": [
+      "exit55 transport 2 20145799",
+      "exit55 ui stop 20147183",
+      "exit55 ui signal 20147183"
+    ]
+  },
+  "resume55": {
+    "initial_pending_max": 0,
+    "music_32_352": {
+      "guest_ticks": 329763,
+      "host_ms": 25435,
+      "video_delta": 0
+    },
+    "counts": {
+      "video_data": 90,
+      "video_start": 4,
+      "video_stop": 4,
+      "music_start": 1,
+      "music_data": 991,
+      "music_ack_sent": 575,
+      "lc_frames": 574,
+      "lc_rejoin": 1,
+      "lc_max_ms": 72,
+      "lc_heap": 773520,
+      "lc_unload": 1,
+      "lc_residual": 0,
+      "wave_nonzero": 609
+    },
+    "fm_grants": [
+      [
+        18618123,
+        2
+      ],
+      [
+        18633458,
+        1
+      ],
+      [
+        18648270,
+        2
+      ]
+    ],
+    "exit_tap": 19832395,
+    "stop": 19926067,
+    "goodbye": 20192265,
+    "reply": 20193159,
+    "reply_host_ms": 60,
+    "trace": [
+      "exit55 ui stop 20192194",
+      "exit55 ui signal 20192194",
+      "exit55 transport 2 20192199"
+    ]
+  },
+  "stock56": {
+    "on": 8737253,
+    "clear": 9488896,
+    "capture_off": 17944330,
+    "ready": 18560427,
+    "lag_guest_ms": 258039,
+    "pending_at_clear": [
+      {
+        "start": 8812699,
+        "end": 17936549,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1ce5c",
+        "irqs": 90184,
+        "host_ms": 97144
+      },
+      {
+        "start": 8746169,
+        "end": 17981521,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1d14c",
+        "irqs": 90718,
+        "host_ms": 98669
+      },
+      {
+        "start": 7350631,
+        "end": 17981557,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x14f04",
+        "irqs": 99527,
+        "host_ms": 110478
+      }
+    ],
+    "unreturned_at_end": 0,
+    "interval_end": 17936549,
+    "observed_extent_ticks": 1827816,
+    "extent_threshold_host_s": 0.05,
+    "pairs": 1405
+  },
+  "a00956": {
+    "on": 8735936,
+    "clear": 9484951,
+    "capture_off": 17180891,
+    "ready": 18464462,
+    "lag_guest_ms": 234861,
+    "pending_at_clear": [
+      {
+        "start": 8819667,
+        "end": 17161083,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1ce5c",
+        "irqs": 81964,
+        "host_ms": 99641
+      },
+      {
+        "start": 8770189,
+        "end": 17207913,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1d14c",
+        "irqs": 82455,
+        "host_ms": 100722
+      },
+      {
+        "start": 6806299,
+        "end": 17207949,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x14f04",
+        "irqs": 95194,
+        "host_ms": 118540
+      }
+    ],
+    "unreturned_at_end": 0,
+    "interval_end": 17161083,
+    "observed_extent_ticks": 1104367,
+    "extent_threshold_host_s": 0.05,
+    "pairs": 1352
+  },
+  "latest56": {
+    "on": 8741172,
+    "clear": 9489932,
+    "capture_off": 17203680,
+    "ready": 18510057,
+    "lag_guest_ms": 235404,
+    "pending_at_clear": [
+      {
+        "start": 8823428,
+        "end": 17193462,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1ce5c",
+        "irqs": 82296,
+        "host_ms": 91626
+      },
+      {
+        "start": 8773796,
+        "end": 17239569,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x1d14c",
+        "irqs": 82793,
+        "host_ms": 92748
+      },
+      {
+        "start": 6819094,
+        "end": 17239605,
+        "target": 1,
+        "route56": 96,
+        "caller56": "0x14f04",
+        "irqs": 95430,
+        "host_ms": 111615
+      }
+    ],
+    "unreturned_at_end": 0,
+    "interval_end": 17193462,
+    "observed_extent_ticks": 1120890,
+    "extent_threshold_host_s": 0.05,
+    "pairs": 1339
+  }
+}
