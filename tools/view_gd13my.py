@@ -641,8 +641,8 @@ class WindowedRun(KernelRun):
                 self.boot_timings['navigation_ready'] = round(now - self.boot_started, 3)
                 # Seed only an unknown gear. Map readiness cannot cancel a
                 # held reverse or conceal a missed release issued during boot.
-                if self.wait_for_navigation and not self.micom.reverse_reported:
-                    self.micom.report_rear_view()
+                if self.wait_for_navigation:
+                    self.micom.seed_rear_view()
                 if self.projection is not None:
                     self.projection.ready.set()
                 self.messages.put(('navigation_ready', None))
@@ -1455,7 +1455,6 @@ def main():
                 last_heartbeat = monotonic()
             elif kind == 'navigation_ready':
                 navigation_ready = True
-                rear_control.configure(state='normal')
                 beep_control.configure(state='normal')
                 if not menu_button.is_set():
                     input_status.set('내비 로딩 완료 · F2로 메뉴 열기')
@@ -1513,6 +1512,9 @@ def main():
             stock_frame, _ = latest_frame
             if not guest_visible:
                 guest_visible = True
+                # The first guest frame, not map consent, opens panel input.
+                if worker.is_alive() and not power_stopping:
+                    rear_control.configure(state='normal')
                 root.title('GD13MY 순정 펌웨어 — 게스트 화면')
         if power_stopping and not worker.is_alive():
             power_stopping = False

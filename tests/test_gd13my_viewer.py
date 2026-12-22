@@ -167,6 +167,25 @@ class Gd13myWindowInputTests(unittest.TestCase):
         self.assertEqual(self.run.messages.get()[1], 'F2 전송 완료 · 순정 내비 응답이 늦음')
         self.assertEqual(self.run.messages.get()[1], '순정 내비가 F2 입력을 처리함')
 
+    def test_early_reverse_is_never_overwritten_by_map_readiness(self):
+        run=self.run
+        run.controls=SimpleQueue()
+        run.vehicle_sensors=None
+        for gear in (True,False):
+            run.controls.put(('reverse',gear))
+            run.service_panel()
+            frame=bytes(run.micom.uart.input)
+            self.assertEqual(frame[2:7],bytes([0xe0,3,0x95,4 if gear else 0,0]))
+            run.micom.uart.input.clear()
+            run.micom.seed_rear_view()
+            self.assertFalse(run.micom.uart.input)
+        self.assertEqual(run.micom.sequence,2)
+        unknown=MicomCdp(OmapUart())
+        unknown.seed_rear_view()
+        unknown.seed_rear_view()
+        self.assertEqual(unknown.sequence,1)
+        self.assertEqual(bytes(unknown.uart.input)[2:7],bytes([0xe0,3,0x95,0,0]))
+
     def test_navigation_ready_after_consent_and_return_from_av(self):
         self.run.wait_for_navigation = True
         returned = b'MAIN mode ACK from APP ---Request mode: 0x2,  Current App 0x3 <-- 0x2 '

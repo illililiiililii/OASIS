@@ -191,6 +191,10 @@ class MicomCdp:
         self.uart.input.extend(bytes((0x16,)) + body + bytes((reduce(xor, body),)))
         self.sequence = (self.sequence + 1) & 0xff
 
+    def seed_rear_view(self):
+        if not self.reverse_reported:
+            self.report_rear_view()
+
     def report_rear_view(self, reverse_gear=False):
         self.reverse_reported = True
         # LibSystem .061 decodes bit 2 of SYS 0x95 before its rear-view branch.
