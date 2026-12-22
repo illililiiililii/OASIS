@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 58 · PC 후보](research/gd13my-hardware-acceleration/oasis58/README.md) · fusion58에서 삼성 한 연결로 DSP→SW→DSP 및 SW→DSP→SW를 각각 확인했다. AAC 재합류와 수동 조작 포함 5회 START도 확인했다. 음악 도중 영상 공백, 완전 포커스 상실, 일부 FM 전환 화면, 가상 iPod 강제 선택 후 선점은 미해결이다. home58은 오프라인 개선형 전용이다. [세부 집계](research/gd13my-hardware-acceleration/oasis58/results.json)와 [기능표](research/gd13my-hardware-acceleration/oasis58/FEATURES.md) 기준. A009 보존, A010 동결. 실기 설치·물리 DSP HOLD.
+
 [OASIS 57 · PC 실험](research/gd13my-hardware-acceleration/oasis57/README.md) · focusC에서 삼성폰 재설정 없는 AAC START 3건을 처리하고 음악 재합류 4건, 앱 목록 종료 후 GOODBYE와 홈 복귀 확인. 음악 중 부분 화면과 영상 공백 미해결. 별도 PC DSP 후보는 .061 C64x+와 실폰 AA 16장 가상 LCD 일치, 가상폰은 후방 선점과 완료 표식 누락 시 격리·정수 폴백 통과. 실기 성능은 모른다. A009 보존, A010·실물 실행·설치·물리 DSP HOLD.
 
 [OASIS 56 · 상태](research/gd13my-hardware-acceleration/oasis56/README.md) · 실폰 5회, FM에서 AA로 같은 세션 내 복귀 9회. 마지막 retire56은 후방·FM·앱 종료와 GOODBYE 응답 확인. 순정에서도 재현되는 초기 후방 해제 지연, 양방향 NAVI, 음악 중 영상 정체와 자동 재개, 장기 회수 미완. [구성 원칙](research/gd13my-hardware-acceleration/oasis56/PACKAGES.md). 제품 설치 승인은 없다.

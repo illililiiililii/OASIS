@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+[OASIS 58 · 실행과 검증](research/gd13my-hardware-acceleration/oasis58/README.md) · 기준 09fc17e. 05cd796 fusion58, 543019b 음악별 후진 이득, 78af66d 전송 대조, e875998 무신호 DMB, da26e69 개선형 홈·AV와 선점 재현, 8509e4a 음향 지연 계측 및 START별 검증. [실폰](research/gd13my-hardware-acceleration/oasis58/PHONE.md) · [DSP](research/gd13my-hardware-acceleration/oasis58/DSP.md) · [35개](research/gd13my-hardware-acceleration/oasis58/FEATURES.md).
+
+단일 인증으로 mixD와 dmbI 양방향 전환 통과. traceJ는 수동 조작 포함 5 START, AAC 재합류 3회. 과거 누계 cycle을 자동 시험 통과로 읽지 않는다. 음악 중 영상 공백·포커스 상실과 가상 iPod 대기 중 후방 누락이 남았다. 폰 재연결은 등록된 시험폰의 return_oasis56_phone.ps1 -ReturnToMtp를 먼저 사용한다. 시험 종료 후 일반 모드 확인. 무료 기본형과 개선형 분리, SW 기본, 엄격한 TLS 유지. A009 및 원본 보존, A010 동결, Gate 0 준비 유지, 실기 설치와 물리 DSP HOLD.
+
 [OASIS 57 · 실행과 검증](research/gd13my-hardware-acceleration/oasis57/README.md) · 기준 5b61966. 87414da 1회 포커스 복귀, 27105c1 설정 생략 재시작, 2250eae PC DSP, db6db2f 구간별 판정. [실폰](research/gd13my-hardware-acceleration/oasis57/PHONE.md) · [DSP](research/gd13my-hardware-acceleration/oasis57/DSP.md) · [35개](research/gd13my-hardware-acceleration/oasis57/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md). focusC의 FM·후방 후 재합류 4회와 정지 후 재허가 없음, GOODBYE·홈 복귀를 확인했다. 음악 중 부분 화면 정체는 미해결이다. 실폰 PC 시험 종료 뒤에는 등록된 전용 포트에서 return_oasis56_phone.ps1 -ReturnToMtp로 먼저 복귀를 확인한다. PC DSP는 별도 영상 시험이다. dspG 후방과 dspH FM에서 새 AA 4장씩 확인했으나 FM 전환 한 장 미확인으로 전체 통과 보류. 시험 종료 후 삼성 일반 모드 확인. SW 기본, A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.
 
 [OASIS 56 · 화면·음향 복귀](research/gd13my-hardware-acceleration/oasis56/README.md) · 84c8d72 기준. 32af2d1 후방 대조 및 삼성 재연결, 1ce0733 STOP 중재, b1b346f 늦은 AAC, 5e70dab 개선형 연결 관리. [실폰 5세션](research/gd13my-hardware-acceleration/oasis56/PHONE.md) · [기능 35개](research/gd13my-hardware-acceleration/oasis56/FEATURES.md) · [개발 계획](research/gd13my-hardware-acceleration/oasis56/PACKAGES.md). 무료 기본형은 순정 UI와 최소 AA 변경, 무료 개선형만 OASIS UI·시동 홈·빠른 설정을 선택한다. 핵심 안정화·필수 안전·순정 복구는 동일하게 적용한다. 배포기·A010 미제작.
