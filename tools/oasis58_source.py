@@ -14,6 +14,7 @@ PLAN = (
 
 
 class SourceTrial:
+    plan=PLAN
     def __init__(self, now):
         self.zero = now
         self.i = 0
@@ -22,7 +23,7 @@ class SourceTrial:
         self.next_check = 0
 
     def step(self, m):
-        if self.i==len(PLAN):
+        if self.i==len(self.plan):
             return
         now = m.clock_ticks()
         if self.active and now>=self.next_check:
@@ -30,7 +31,7 @@ class SourceTrial:
             number = SafetyMixin.safety_number(m)
             if number is not None:
                 self.cameras[-1].add(number)
-        due,op = PLAN[self.i]
+        due,op = self.plan[self.i]
         if now-self.zero < due-READY:
             return
         self.i+=1
@@ -43,5 +44,12 @@ class SourceTrial:
         print('replay58',op,now-self.zero-(due-READY),len(m.micom.uart.input),
               m.rear_camera.frames,list(map(len,self.cameras)),flush=True)
         if op=='end':
-            m.replay_ok58=len(self.cameras)==2 and all(len(s)>=2 for s in self.cameras)
+            m.replay_ok58=len(self.cameras)==sum(op=="rear" for _,op in self.plan) and all(len(s)>=2 for s in self.cameras)
         return op.split()
+
+
+class Direct59(SourceTrial):
+    # Keep both original reverse edges. Add one during iPod loading,
+    # before requesting Menu. Preserve the subsequent inter-command gaps.
+    plan=PLAN[:8]+((21699000,'rear'), (22029000,'clear'))+tuple(
+        (tick+700000,op) for tick,op in PLAN[8:])

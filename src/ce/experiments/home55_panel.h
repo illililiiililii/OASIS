@@ -176,7 +176,21 @@ static int paint55(CE_HANDLE dc){
         const int usb=home_state.options[2];
         line55(dc,0,action56(),home_state.aa_error>1 ? L"다시 확인" : L"열기",0);
         line55(dc,1,L"AA 소리 설정",usb<0 ? L"확인 필요" : usb ? L"USB" : L"Bluetooth",0);
+#ifdef OASIS_HOME59
+        const U av=home_state.radio_controls;
+        const int open=home_state.radio_state && home_state.radio_state->listener && (av & HOME_AV_CAN_OPEN);
+        const W *hint=!(av & HOME_AV_SOURCE_MASK) && !radio_active() ? L"현재 미디어" :
+            av & HOME_AV_MEDIA_ERROR ? L"장치 확인" :
+            av & HOME_AV_MEDIA_EMPTY ? L"파일 없음" :
+            av & HOME_AV_MEDIA_LOADING ? L"읽는 중" :
+            av & HOME_AV_MEDIA_WAITING ? ((av & HOME_AV_SOURCE_MASK)==HOME_AV_DMB ? L"수신 대기" : L"연결 대기") :
+            av & HOME_AV_MUTED ? L"음소거" :
+            av & HOME_AV_PAUSED ? L"일시 정지" :
+            av & HOME_AV_PLAYING ? L"재생 중" : open ? L"화면 열기" : L"상태 확인";
+        line55(dc,2,source56(),hint,!open);
+#else
         line55(dc,2,L"현재 미디어",source56(),!(home_state.radio_controls & HOME_AV_CAN_OPEN));
+#endif
         line55(dc,3,L"시스템 정보",L"자세히",0);
         return 1;
     }
@@ -189,7 +203,11 @@ static int paint55(CE_HANDLE dc){
         W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
 #ifdef OASIS_HOME56
 #ifdef OASIS_HOME58
+#ifdef OASIS_HOME59
+        line55(dc,0,L"소프트웨어",L"OASIS 59",0);
+#else
         line55(dc,0,L"소프트웨어",L"OASIS 58",0);
+#endif
 #else
         line55(dc,0,L"소프트웨어",L"OASIS 56",0);
 #endif

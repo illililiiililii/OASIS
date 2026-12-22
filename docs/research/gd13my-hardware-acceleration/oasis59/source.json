@@ -1,0 +1,345 @@
+[
+  {
+    "trial": "stockA",
+    "intervals": [
+      {
+        "op": "radio",
+        "window_ticks": 844730,
+        "returned": {
+          "96": 21,
+          "112": 9,
+          "201": 5,
+          "129": 10
+        },
+        "max_ticks": 209978,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 801720,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 720961,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 374644,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "dmb",
+        "window_ticks": 1031383,
+        "returned": {
+          "112": 2,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 68752,
+        "outstanding": []
+      },
+      {
+        "op": "rear",
+        "window_ticks": 309366,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 52837,
+        "outstanding": []
+      },
+      {
+        "op": "clear",
+        "window_ticks": 472169,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 26673,
+        "outstanding": []
+      },
+      {
+        "op": "probe-ipod58",
+        "window_ticks": 606926,
+        "returned": {
+          "112": 2,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 56199,
+        "outstanding": []
+      },
+      {
+        "op": "menu",
+        "window_ticks": 3994644,
+        "returned": {
+          "112": 2,
+          "96": 2,
+          "201": 1
+        },
+        "max_ticks": 146682,
+        "outstanding": []
+      },
+      {
+        "op": "nav",
+        "window_ticks": 4053093,
+        "returned": {
+          "112": 1,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 5440,
+        "outstanding": []
+      },
+      {
+        "op": "radio",
+        "window_ticks": 886923,
+        "returned": {
+          "112": 2,
+          "96": 4,
+          "201": 2,
+          "129": 1
+        },
+        "max_ticks": 55462,
+        "outstanding": []
+      },
+      {
+        "op": "nav",
+        "window_ticks": 2799955,
+        "returned": {
+          "112": 1,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 17155,
+        "outstanding": []
+      },
+      {
+        "op": "rear",
+        "window_ticks": 964260,
+        "returned": {
+          "112": 2,
+          "96": 2,
+          "201": 2
+        },
+        "max_ticks": 74415,
+        "outstanding": []
+      },
+      {
+        "op": "clear",
+        "window_ticks": 1686521,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 2
+        },
+        "max_ticks": 17135,
+        "outstanding": []
+      }
+    ],
+    "reverse": [
+      [
+        8
+      ],
+      [
+        8,
+        22
+      ]
+    ]
+  },
+  {
+    "trial": "directA",
+    "intervals": [
+      {
+        "op": "radio",
+        "window_ticks": 895329,
+        "returned": {
+          "96": 22,
+          "112": 9,
+          "201": 5,
+          "129": 11
+        },
+        "max_ticks": 217274,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 761870,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 740884,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "tap",
+        "window_ticks": 338465,
+        "returned": {},
+        "max_ticks": null,
+        "outstanding": []
+      },
+      {
+        "op": "dmb",
+        "window_ticks": 1015654,
+        "returned": {
+          "112": 2,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 68931,
+        "outstanding": []
+      },
+      {
+        "op": "rear",
+        "window_ticks": 342921,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 52410,
+        "outstanding": []
+      },
+      {
+        "op": "clear",
+        "window_ticks": 489207,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 26537,
+        "outstanding": []
+      },
+      {
+        "op": "probe-ipod58",
+        "window_ticks": 215506,
+        "returned": {
+          "112": 2,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 59771,
+        "outstanding": []
+      },
+      {
+        "op": "rear",
+        "window_ticks": 349476,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 50585,
+        "outstanding": []
+      },
+      {
+        "op": "clear",
+        "window_ticks": 752944,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 1
+        },
+        "max_ticks": 25698,
+        "outstanding": []
+      },
+      {
+        "op": "menu",
+        "window_ticks": 3951122,
+        "returned": {
+          "112": 2,
+          "96": 2,
+          "201": 1
+        },
+        "max_ticks": 152903,
+        "outstanding": []
+      },
+      {
+        "op": "nav",
+        "window_ticks": 4080372,
+        "returned": {
+          "112": 1,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 3900,
+        "outstanding": []
+      },
+      {
+        "op": "radio",
+        "window_ticks": 895049,
+        "returned": {
+          "112": 2,
+          "96": 4,
+          "201": 2,
+          "129": 1
+        },
+        "max_ticks": 55841,
+        "outstanding": []
+      },
+      {
+        "op": "nav",
+        "window_ticks": 2755125,
+        "returned": {
+          "112": 1,
+          "96": 1,
+          "201": 1
+        },
+        "max_ticks": 16402,
+        "outstanding": []
+      },
+      {
+        "op": "rear",
+        "window_ticks": 974485,
+        "returned": {
+          "112": 2,
+          "96": 2,
+          "201": 2
+        },
+        "max_ticks": 73408,
+        "outstanding": []
+      },
+      {
+        "op": "clear",
+        "window_ticks": 1710901,
+        "returned": {
+          "112": 2,
+          "201": 2,
+          "96": 2
+        },
+        "max_ticks": 15243,
+        "outstanding": []
+      }
+    ],
+    "reverse": [
+      [
+        8
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        8,
+        8,
+        22
+      ]
+    ]
+  }
+]

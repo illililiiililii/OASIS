@@ -846,6 +846,16 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
             const unsigned changed_presets = (difference >> 24) |
                                              ((changes & HOME_AV_PRESET_MASK) >> HOME_AV_PRESET_SHIFT);
             const unsigned status_changes = changes & HOME_AV_STATUS_MASK;
+#ifdef OASIS_HOME59
+            /* The connection manager reuses a settings row as an AV action.
+             * A pending UP must not retarget another AV owner. */
+            if (home_state.settings_open==5 && home_state.pressed==AA_ACTION+3 && layout_changed) {
+                home_state.pressed=0;
+                home_state.gesture=OWNER_NONE;
+            }
+            if (home_state.settings_open==5 && status_changes)
+                InvalidateRect(window,&radio_rect,0);
+#endif
             if (home_state.pressed >= 4 &&
 #ifdef OASIS_HOME54
                 home_state.pressed < AA_ACTION &&
@@ -1713,6 +1723,14 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                         redraw55();
                     } else if (row==2 && state->radio_state && state->radio_state->listener &&
                                (state->radio_controls & HOME_AV_CAN_OPEN)) {
+#ifdef OASIS_HOME59
+                        const volatile HomeRadioState *av=state->radio_state;
+                        if (av->window!=(uint32_t)(uintptr_t)state->panel || av->command ||
+                            !(av->controls & HOME_AV_CAN_OPEN) ||
+                            home_source_context(av->sample,av->controls)!=
+                            home_source_context(state->radio,state->radio_controls))
+                            return 1;
+#endif
                         state->settings_open=0;
                         redraw55();
                         radio_command(5);

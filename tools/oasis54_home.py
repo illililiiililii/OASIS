@@ -128,21 +128,24 @@ class Home(v.WindowedRun):
 
 
 
-def main(tag, candidate,early=False):
+def main(tag, candidate,early=False, *, stock59=False, direct59=False):
     if not __debug__ or not tag.isalnum() or not tag.isascii() or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('local PC test only')
     output=lab.WORK/('astra56' if early in ('stock','base56') else 'astra54')/tag
+    if stock59:
+        assert not candidate and not early
+        output=lab.WORK/'astra59'/tag
     output.mkdir(exist_ok=False)
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
-    journals=() if early=='stock' else installed(a009=True,service=True)
+    journals=() if stock59 or early=='stock' else installed(a009=True,service=True)
     with lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a:
         image=v.AppPartitionOverlay(m,a)
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        sectors={} if early=='stock' else seed(image,journals,False,False,a009=True,service=True)
+        sectors={} if stock59 or early=='stock' else seed(image,journals,False,False,a009=True,service=True)
         image.seek(0)
         lba=lab.disk_partition_ranges(image.read(512))[0]['lba']
         if candidate:
@@ -167,19 +170,23 @@ def main(tag, candidate,early=False):
                     assert fs.readbytes(path)==blob
                     print('volatile',path,len(blob),sha256(blob).hexdigest(),flush=True)
         card.initial_sectors=sectors
-        return run_card(card,output,early)
+        return run_card(card,output,early,observe59=stock59,direct59=direct59)
 
 
-def run_card(card,output,early=False,medium=None):
+def run_card(card,output,early=False,medium=None,*,observe59=False,direct59=False):
     cls=Home
-    if early:
+    if early or observe59:
         from observe_ce_dispatch import watch
-        cls=watch(Home,nav56=output.parent.name=="astra56")
+        cls=watch(Home,nav56=observe59 or output.parent.name=="astra56")
     g=cls(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
            musb=medium.controller if medium else None,
            auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
            virtual_radio=True,virtual_dmb=True,dmb_connected=False,
            assist_navi_start=True,assist_touch_calibration=True)
+    if observe59:
+        from oasis58_source import SourceTrial, Direct59
+        g.replay58=Direct59 if direct59 else SourceTrial
+        g.watch58=True
     if early:
         from oasis55_early import Early
         g.early=Early(early=="before")
@@ -204,6 +211,9 @@ def run_card(card,output,early=False,medium=None):
 
 
 if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1] in ('--stock59','--direct59'):
+        main(sys.argv[2],False,stock59=True,direct59=sys.argv[1]=="--direct59")
+        raise SystemExit(0)
     if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54','--early55','--early-stock56','--early-base56','--early-base55','--early-before55'):
         raise ValueError('choose a known profile and a fresh local run name')
     main(sys.argv[2],sys.argv[1] in ('--home54','--early55','--early-before55'),
