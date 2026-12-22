@@ -1,0 +1,577 @@
+{
+  "virtual_ce": {
+    "sw": {
+      "ack": 12,
+      "irq26": 2,
+      "submissions": 0,
+      "returned": 0,
+      "non_aa_scanout": [],
+      "min_available_at_ack": 109965312
+    },
+    "rear": {
+      "ack": 12,
+      "irq26": 19,
+      "submissions": 13,
+      "returned": 13,
+      "non_aa_scanout": [
+        5
+      ],
+      "min_available_at_ack": 114081792
+    },
+    "missing": {
+      "ack": 8,
+      "irq26": 10,
+      "submissions": 4,
+      "returned": 3,
+      "non_aa_scanout": [],
+      "min_available_at_ack": 109903872
+    }
+  },
+  "samsung_ce": {
+    "retire56": {
+      "taps": [
+        {
+          "tick": 17701273,
+          "unmatched_at_up": 0,
+          "until": "data",
+          "host_ms": 16996,
+          "guest_ticks": 234651,
+          "host_video": 1,
+          "host_music": 220,
+          "video": 1,
+          "music": 220
+        },
+        {
+          "tick": 18634900,
+          "unmatched_at_up": 0,
+          "until": "data",
+          "host_ms": 437,
+          "guest_ticks": 9157,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        },
+        {
+          "tick": 18917590,
+          "unmatched_at_up": 2,
+          "until": "data",
+          "host_ms": 798,
+          "guest_ticks": 14347,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        },
+        {
+          "tick": 19250840,
+          "unmatched_at_up": 0,
+          "until": "data",
+          "host_ms": 391,
+          "guest_ticks": 6599,
+          "host_video": 1,
+          "host_music": 1,
+          "video": 1,
+          "music": 1
+        },
+        {
+          "tick": 19533432,
+          "unmatched_at_up": 2,
+          "until": "data",
+          "host_ms": 513,
+          "guest_ticks": 11616,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        },
+        {
+          "tick": 19700057,
+          "unmatched_at_up": 0,
+          "until": "interruption",
+          "host_ms": 38670,
+          "guest_ticks": 653984,
+          "host_video": 0,
+          "host_music": 629,
+          "video": 0,
+          "music": 629
+        },
+        {
+          "tick": 20768164,
+          "unmatched_at_up": 0,
+          "until": "data",
+          "host_ms": 560,
+          "guest_ticks": 9203,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        }
+      ],
+      "streams": [
+        {
+          "start": 17449790,
+          "codec": 1,
+          "data": 16,
+          "sent": 16,
+          "failed": 0,
+          "stop": 18326038,
+          "unmatched": 1
+        },
+        {
+          "start": 18383939,
+          "codec": 1,
+          "data": 56,
+          "sent": 56,
+          "failed": 0,
+          "stop": 20393240,
+          "unmatched": 1
+        },
+        {
+          "start": 20471786,
+          "codec": 1,
+          "data": 20,
+          "sent": 20,
+          "failed": 0,
+          "stop": 20898785,
+          "unmatched": 1
+        }
+      ],
+      "events": 3274,
+      "possibly_truncated": false,
+      "focus": [],
+      "counts": {
+        "touch_up": 7,
+        "video_data": 92,
+        "video_ack_sent": 92,
+        "music_data": 1776,
+        "lc_frames": 1375,
+        "lc_rejoin": 1,
+        "lc_congestion_loss": 0,
+        "lc_restart_adts": 0,
+        "lc_unload": 1,
+        "wave_nonzero": 1460,
+        "peer_goodbye_reply": 1
+      },
+      "guest_end_flags": true
+    },
+    "focusB": {
+      "taps": [
+        {
+          "tick": 18505696,
+          "unmatched_at_up": 2,
+          "until": "data",
+          "host_ms": 1420,
+          "guest_ticks": 10611,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        }
+      ],
+      "streams": [
+        {
+          "start": 17463094,
+          "codec": 1,
+          "data": 13,
+          "sent": 13,
+          "failed": 0,
+          "stop": 17847232,
+          "unmatched": 1
+        },
+        {
+          "start": 17910016,
+          "codec": 1,
+          "data": 36,
+          "sent": 36,
+          "failed": 0,
+          "stop": null,
+          "unmatched": 1
+        }
+      ],
+      "events": 770,
+      "possibly_truncated": false,
+      "focus": [
+        [
+          17797364,
+          5
+        ],
+        [
+          17925669,
+          6
+        ]
+      ],
+      "counts": {
+        "touch_up": 1,
+        "video_data": 49,
+        "video_ack_sent": 49,
+        "music_data": 402,
+        "lc_frames": 233,
+        "lc_rejoin": 1,
+        "lc_congestion_loss": 0,
+        "lc_restart_adts": 0,
+        "lc_unload": 1,
+        "wave_nonzero": 240,
+        "peer_goodbye_reply": 0
+      },
+      "guest_end_flags": true
+    },
+    "focusC": {
+      "taps": [
+        {
+          "tick": 17694623,
+          "unmatched_at_up": 2,
+          "until": "data",
+          "host_ms": 327,
+          "guest_ticks": 2709,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        },
+        {
+          "tick": 18757552,
+          "unmatched_at_up": 0,
+          "until": "interruption",
+          "host_ms": 19725,
+          "guest_ticks": 214226,
+          "host_video": 0,
+          "host_music": 214,
+          "video": 0,
+          "music": 214
+        },
+        {
+          "tick": 19426641,
+          "unmatched_at_up": 0,
+          "until": "interruption",
+          "host_ms": 23270,
+          "guest_ticks": 355981,
+          "host_video": 0,
+          "host_music": 345,
+          "video": 0,
+          "music": 345
+        },
+        {
+          "tick": 20809778,
+          "unmatched_at_up": 1,
+          "until": "data",
+          "host_ms": 18,
+          "guest_ticks": 248,
+          "host_video": 1,
+          "host_music": 0,
+          "video": 1,
+          "music": 0
+        }
+      ],
+      "streams": [
+        {
+          "start": 17411975,
+          "codec": 1,
+          "data": 28,
+          "sent": 28,
+          "failed": 0,
+          "stop": 18002749,
+          "unmatched": 1
+        },
+        {
+          "start": 18125760,
+          "codec": 1,
+          "data": 7,
+          "sent": 7,
+          "failed": 0,
+          "stop": 18479196,
+          "unmatched": 1
+        },
+        {
+          "start": 18545387,
+          "codec": 1,
+          "data": 7,
+          "sent": 7,
+          "failed": 0,
+          "stop": 19020623,
+          "unmatched": 1
+        },
+        {
+          "start": 19091433,
+          "codec": 1,
+          "data": 6,
+          "sent": 6,
+          "failed": 0,
+          "stop": 19865577,
+          "unmatched": 1
+        },
+        {
+          "start": 20043935,
+          "codec": 1,
+          "data": 11,
+          "sent": 12,
+          "failed": 0,
+          "stop": 20474013,
+          "unmatched": 0
+        },
+        {
+          "start": 20590372,
+          "codec": 1,
+          "data": 26,
+          "sent": 26,
+          "failed": 0,
+          "stop": 20951805,
+          "unmatched": 1
+        }
+      ],
+      "events": 3726,
+      "possibly_truncated": false,
+      "focus": [
+        [
+          17971002,
+          5
+        ],
+        [
+          18140464,
+          6
+        ],
+        [
+          18429000,
+          5
+        ],
+        [
+          18561303,
+          6
+        ],
+        [
+          18975278,
+          5
+        ],
+        [
+          19107415,
+          6
+        ],
+        [
+          19813415,
+          5
+        ],
+        [
+          20060177,
+          6
+        ],
+        [
+          20472100,
+          3
+        ]
+      ],
+      "counts": {
+        "touch_up": 4,
+        "video_data": 85,
+        "video_ack_sent": 86,
+        "music_data": 1823,
+        "lc_frames": 1552,
+        "lc_rejoin": 4,
+        "lc_congestion_loss": 0,
+        "lc_restart_adts": 3,
+        "lc_unload": 1,
+        "wave_nonzero": 1588,
+        "peer_goodbye_reply": 1
+      },
+      "guest_end_flags": true
+    }
+  },
+  "pc_switch": {
+    "switch": {
+      "matched": 84,
+      "switches": 6,
+      "dsp_returns": 39
+    },
+    "soak": {
+      "matched": 510,
+      "switches": 16,
+      "dsp_returns": 248
+    }
+  },
+  "samsung_dsp": {
+    "dspB": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 1,
+        "VID23 startup fill.": 1,
+        "ack": 16,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 16,
+      "irq26": 23,
+      "acknowledged": 23,
+      "received": 23,
+      "retired": 17,
+      "released": true,
+      "reason": "target",
+      "panels": [],
+      "full_trial_passed": true
+    },
+    "dspD": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 1,
+        "VID23 startup fill.": 1,
+        "ack": 5,
+        "rear": 1,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 4,
+      "irq26": 12,
+      "acknowledged": 12,
+      "received": 12,
+      "retired": 6,
+      "released": true,
+      "reason": "unverified DSP or scanout",
+      "panels": [
+        {
+          "event": "rear",
+          "verified": 4
+        }
+      ],
+      "full_trial_passed": false
+    },
+    "dspE": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 2,
+        "VID23 startup fill.": 1,
+        "ack": 4,
+        "rear": 1,
+        "blank-transition": 5,
+        "clear": 1,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 4,
+      "irq26": 16,
+      "acknowledged": 16,
+      "received": 16,
+      "retired": 10,
+      "released": true,
+      "reason": "missing DSP output",
+      "panels": [
+        {
+          "event": "rear",
+          "verified": 4
+        },
+        {
+          "event": "clear",
+          "verified": 4,
+          "numbers": 13
+        }
+      ],
+      "full_trial_passed": false
+    },
+    "dspF": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 1,
+        "VID23 startup fill.": 1,
+        "ack": 5,
+        "rear": 1,
+        "blank-transition": 6,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 4,
+      "irq26": 18,
+      "acknowledged": 18,
+      "received": 18,
+      "retired": 12,
+      "released": true,
+      "reason": "unverified DSP or scanout",
+      "panels": [
+        {
+          "event": "rear",
+          "verified": 4
+        }
+      ],
+      "full_trial_passed": false
+    },
+    "dspG": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 2,
+        "VID23 startup fill.": 2,
+        "ack": 11,
+        "rear": 1,
+        "blank-transition": 5,
+        "camera-transition": 3,
+        "clear": 1,
+        "restart": 1,
+        "fm": 1,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 10,
+      "irq26": 31,
+      "acknowledged": 31,
+      "received": 31,
+      "retired": 21,
+      "released": true,
+      "reason": "unverified DSP or scanout",
+      "panels": [
+        {
+          "event": "rear",
+          "verified": 4
+        },
+        {
+          "event": "clear",
+          "verified": 4,
+          "numbers": 16
+        },
+        {
+          "event": "restart",
+          "verified": 4
+        },
+        {
+          "event": "fm",
+          "verified": 8
+        }
+      ],
+      "full_trial_passed": false
+    },
+    "dspH": {
+      "events": {
+        "authenticated": 1,
+        "ack-no-picture": 2,
+        "VID23 startup fill.": 2,
+        "ack": 16,
+        "fm": 1,
+        "unverified-transition": 1,
+        "fm-transition": 6,
+        "nav": 1,
+        "restart": 1,
+        "detach": 1,
+        "end": 1
+      },
+      "verified": 16,
+      "irq26": 35,
+      "acknowledged": 35,
+      "received": 35,
+      "retired": 25,
+      "released": true,
+      "reason": "target",
+      "panels": [
+        {
+          "event": "fm",
+          "verified": 10
+        },
+        {
+          "event": "nav",
+          "verified": 12,
+          "planes": null,
+          "fm": true,
+          "unresolved": 1
+        },
+        {
+          "event": "restart",
+          "verified": 12
+        }
+      ],
+      "full_trial_passed": false
+    }
+  }
+}

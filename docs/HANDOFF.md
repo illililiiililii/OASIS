@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 57 · 실행과 검증](research/gd13my-hardware-acceleration/oasis57/README.md) · 기준 5b61966. 87414da 1회 포커스 복귀, 27105c1 설정 생략 재시작, 2250eae PC DSP, db6db2f 구간별 판정. [실폰](research/gd13my-hardware-acceleration/oasis57/PHONE.md) · [DSP](research/gd13my-hardware-acceleration/oasis57/DSP.md) · [35개](research/gd13my-hardware-acceleration/oasis57/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md). focusC의 FM·후방 후 재합류 4회와 정지 후 재허가 없음, GOODBYE·홈 복귀를 확인했다. 음악 중 부분 화면 정체는 미해결이다. 실폰 PC 시험 종료 뒤에는 등록된 전용 포트에서 return_oasis56_phone.ps1 -ReturnToMtp로 먼저 복귀를 확인한다. PC DSP는 별도 영상 시험이다. dspG 후방과 dspH FM에서 새 AA 4장씩 확인했으나 FM 전환 한 장 미확인으로 전체 통과 보류. 시험 종료 후 삼성 일반 모드 확인. SW 기본, A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.
+
 [OASIS 56 · 화면·음향 복귀](research/gd13my-hardware-acceleration/oasis56/README.md) · 84c8d72 기준. 32af2d1 후방 대조 및 삼성 재연결, 1ce0733 STOP 중재, b1b346f 늦은 AAC, 5e70dab 개선형 연결 관리. [실폰 5세션](research/gd13my-hardware-acceleration/oasis56/PHONE.md) · [기능 35개](research/gd13my-hardware-acceleration/oasis56/FEATURES.md) · [개발 계획](research/gd13my-hardware-acceleration/oasis56/PACKAGES.md). 무료 기본형은 순정 UI와 최소 AA 변경, 무료 개선형만 OASIS UI·시동 홈·빠른 설정을 선택한다. 핵심 안정화·필수 안전·순정 복구는 동일하게 적용한다. 배포기·A010 미제작.
 
 다음 PC 시험은 retire56부터. 삼성폰이 AOA에 남으면 PC 시험을 끝내고 `tools/return_oasis56_phone.ps1`로 조회한 뒤 필요한 경우 `-ReturnToMtp` 한 번으로 처리한다. 소프트웨어 복귀 불가 시에만 사용자에게 물리 재삽입을 요청한다. 이번 마지막 시험 뒤 normal을 확인했다. 순정 포함 부팅 초기 후방 지연 미해결. 5회 중 4회 정상 GOODBYE, claim56 예외. retire56 실폰은 정상 종료했으나 늦은 새 START는 ARM 재현으로만 검증했다. A009와 이전 후보 보존, Gate 0 준비 유지, 설치·실물 실행·물리 DSP HOLD.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 57 · 후속](research/gd13my-hardware-acceleration/oasis57/README.md) · 음악 재생 중 입력 이후의 영상 공백을 호스트 완결 메시지·미완성 전송·폰 수신 가능 증거 기준으로 구분한다. CODEC과 STOP 경계를 포함한 tools/oasis57_review.py 사용. ACK·8초 제한은 그대로 둔다. 순정 내비 유휴 정지, AA에서 NAVI로 나가는 경로, 반복 세션 GDI·핸들 회수, 동적 연결 상태와 화면 개선은 남아 있다. 초기 후방 지연은 [현장 P0](research/gd13my-hardware-acceleration/oasis40/FIELD.md)이다. 실물 실행은 별도 승인 전까지 HOLD.
+
 [OASIS 56 · 후속 검증](research/gd13my-hardware-acceleration/oasis56/PHONE.md) · (1) 최초 순정 정차 기준선에서 초기 후방 해제 지연을 분리한다. (2) 실제 종료 직전 늦은 음악 START와 정상 종료 표식의 순서를 대조한다. (3) 동일 동작 입력과 정지 화면을 구분해 영상 진전·음악 배압을 측정한다. (4) AA→순정 내비 전환과 부분 지도 잔류, 명시적 일시정지, 장기 GDI·힙·핸들 회수를 확인한다. (5) [기능별 진행표](research/gd13my-hardware-acceleration/oasis56/FEATURES.md)와 [무료 구성 계획](research/gd13my-hardware-acceleration/oasis56/PACKAGES.md)을 따른다. 신규 OEM 및 배포기 제작 보류.
 
 [OASIS 55 · 순정 설정과 종료 경합](research/gd13my-hardware-acceleration/oasis55/README.md) · 삼성 일반 모드 확인 후 owner54와 추적 후보에서 동일 조건의 음악·NAVI·카메라 및 GOODBYE 분기와 종료 자원 회수를 확인. AOA 상태로 리셋하지 않는다. 시동 후방 지연은 송신 창 1의 실제 수신기 작업·대기 객체를 식별한다. usbA 시동 팝업과 분할 지도 잔류도 구별한다. 순정 동기 호출의 수명·권한 보존. A010·실기·DSP HOLD.
