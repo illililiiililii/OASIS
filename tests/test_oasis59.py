@@ -30,6 +30,15 @@ class TestCombined(unittest.TestCase):
         self.assertEqual(operator_actions(['operator screen 172', 'operator screen 196']),0)
         self.assertEqual(operator_actions(['operator tap 171', 'operator nav 211', 'operator new 242']),3)
 
+    def test_music_windows_include_late_stop_and_restarts(self):
+        from oasis58_review import music_intervals59
+        rows=[[0,0,1,3,0x8001,0,0,0,0,0],[5,50,1,4,0x8001,0,1,1,0,0],
+              [60,90,1,4,0x8002,0,2,8,1,6],[65,120,1,4,0x8001,0,4,10,3,7],
+              [85,130,1,3,0,0,5,11,4,8]]
+        self.assertEqual(music_intervals59([]),[])
+        self.assertEqual([(s['phase'],s['ms'],s['video'],s['music']) for s in music_intervals59(rows)],
+                         [('before',5,0,0),('start',55,1,6),('stop',5,2,1),('start',20,1,1)])
+
     def test_censor(self):
         from oasis58_review import inputs59
         touch=[100,1,7,1,3,0,10,0,2,0]

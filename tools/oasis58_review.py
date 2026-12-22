@@ -62,6 +62,27 @@ def inputs59(events, rows, lines):
     return result
 
 
+def music_intervals59(events):
+    """Partition one trace by observed music START/STOP, not inferred playback."""
+    if not events:
+        return []
+    out=[]
+    start=events[0]
+    phase='before'
+    def close(end):
+        if end is not start:
+            out.append(dict(phase=phase,ms=end[0]-start[0],ticks=end[1]-start[1],
+                            ch3=end[6]-start[6],ch4=end[7]-start[7],
+                            video=end[8]-start[8],music=end[9]-start[9]))
+    for e in events:
+        if e[2:4]==[1,4] and e[4] in (0x8001,0x8002):
+            close(e)
+            phase='start' if e[4]==0x8001 else 'stop'
+            start=e
+    close(events[-1])
+    return out
+
+
 def operator_actions(lines):
     # A diagnostic screenshot does not send a touch or a source request.
     # Treat unknown control commands as interventions, too.
@@ -119,7 +140,7 @@ def review(path):
     return dict(trial=path.name,operator_actions=actions,shown=[r['shown'] for r in runs],
         music_cycle=uninterrupted if trigger else None,auth=sum(r['event']=='authenticated' for r in rows),
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
-        streams=streams,counts=stats,gaps=gaps,bulk=writes,inputs=inputs59(events,rows,lines),
+        streams=streams,counts=stats,gaps=gaps,music_intervals=music_intervals59(events),bulk=writes,inputs=inputs59(events,rows,lines),
         transfer=next((ast.literal_eval(line[7:]) for line in lines if line.startswith('flow59 ')),None),
         camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
