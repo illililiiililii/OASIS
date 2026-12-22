@@ -37,7 +37,13 @@ static int toggle_option54(unsigned key,int shown)
         CE_HANDLE f=CreateFileW(path,0x40000000U,0,0,1,0x80,0); /* CREATE_NEW */
         if (!f || f==(CE_HANDLE)-1) return 0;
         int flushed=FlushFileBuffers(f);
-        if (!CloseHandle(f) || !flushed) return 0;
+        if (!CloseHandle(f)) return 0;
+        if (!flushed) {
+            /* Presence itself enables autostart. Only undo our own new
+             * empty marker after a failed flush, never an existing value. */
+            if (read_option54(key)==1) DeleteFileW(path);
+            return 0;
+        }
     }
     return read_option54(key)==!shown;
 }

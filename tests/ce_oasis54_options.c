@@ -55,9 +55,9 @@ int exercise(void)
         blocked=0;
         for(mode=1;mode<=8;mode++){
             present=(mode==7 || mode==3) ? 0 : (1u<<i);
-            if(toggle_option54(i,!!present))return 4;
+            if(toggle_option54(i,!!present) || (mode==7 && present))return 4;
         }
         present=mode=0;
     }
-    return writes==183 && closed==opened && !toggle_option54(3,1) ? 0 : 5;
+    return writes==186 && closed==opened && !toggle_option54(3,1) ? 0 : 5;
 }
