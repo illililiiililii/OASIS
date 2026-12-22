@@ -228,6 +228,8 @@ static int enabled(unsigned button)
 #ifdef OASIS_HOME58
 #ifdef OASIS_HOME61
     if(button==LINK58-1) return !home_state.settings_open || home_state.settings_open==5;
+    if(button>=AA_ACTION && home_state.settings_open==9)
+        return button==AA_ACTION+3 && settings55.status==USB55_PREVIEW && settings55.routing61>=0;
     if(button>=AA_ACTION && home_state.settings_open==8)
         return settings55.routing61>=0 && (button!=AA_ACTION+1 || (settings55.routing61&3)==1);
 #else
@@ -678,7 +680,7 @@ static void paint(CE_HANDLE window)
             const CeRect link={160,8,342,52};
             paint_action_surface(dc,link,home_state.pressed==LINK58,0);
             i30_ui_text(dc,home_state.body,settings55.manager_origin ? L"설정으로" : L"홈으로",link,I30_UI_TEXT,I30_UI_CENTER);
-        } else if(home_state.settings_open==PANEL61_AUDIO && !home_state.setting_error) {
+        } else if((home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==PANEL61_IMPORT) && !home_state.setting_error) {
             i30_ui_text(dc,home_state.body,L"출력 미적용",(CeRect){154,0,344,60},I30_UI_MUTED,I30_UI_CENTER);
 #endif
         } else if(!home_state.setting_error && home_state.settings_open==6) {
@@ -694,6 +696,7 @@ static void paint(CE_HANDLE window)
                 i30_ui_text(dc,home_state.body,L"눌러서 적용",(CeRect){161,0,340,60},I30_UI_TEXT,0);
             i30_ui_text(dc,home_state.body,
 #ifdef OASIS_HOME61
+                         home_state.settings_open==3 && unpack61(&settings55.data)>=0 ? L"소리 설정 보기" :
                          home_state.settings_open==4 ? L"소리 미리보기" :
                          home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==7 ? L"시스템 정보" :
 #endif
@@ -1734,6 +1737,16 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
             if (within && action==AA_ACTION) {
 #ifdef OASIS_HOME55
                 if(state->settings_open){
+#ifdef OASIS_HOME61
+                    if(state->settings_open==3 && settings55.status==USB55_PREVIEW &&
+                       !settings55.thread && unpack61(&settings55.data)>=0){
+                        settings55.routing61=read_route61();
+                        state->setting_error=settings55.routing61<0;
+                        state->settings_open=PANEL61_IMPORT;
+                        redraw55();
+                        return 1;
+                    }
+#endif
                     detach55();
 #ifdef OASIS_HOME61
                     if(state->settings_open==4){

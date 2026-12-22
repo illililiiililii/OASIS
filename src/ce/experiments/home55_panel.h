@@ -91,6 +91,13 @@ static void manage55(U row){
     if(s->thread || row>3)return;
     h->setting_error=0;
 #ifdef OASIS_HOME61
+    if(h->settings_open==PANEL61_IMPORT) {
+        if(row!=3 || s->status!=USB55_PREVIEW)return;
+        if(!save61(unpack61(&s->data)))h->setting_error=1;
+        else {h->settings_open=2;detach55();}
+        redraw55();
+        return;
+    }
     if(h->settings_open==PANEL61_AUDIO) {
         h->setting_error=!choose61(row);
         redraw55();
@@ -157,6 +164,13 @@ static void manage55(U row){
             s->detached=0;
             s->reading=row;
             s->data=(Preferences54){h->prefer_home,h->options[0],h->options[1],h->options[2],0,0,0};
+#ifdef OASIS_HOME61
+            if(!row) {
+                int route=read_route61();
+                if(route<0){h->setting_error=1;redraw55();return;}
+                pack61(&s->data,(U)route);
+            }
+#endif
             s->thread=CreateThread(0,0,worker55,s,0,0);
             s->status=s->thread ? USB55_BUSY : USB55_MEDIA;
         }
@@ -174,14 +188,16 @@ static void line55(CE_HANDLE dc,U i,const W *name,const W *value,int muted){
 }
 static int paint55(CE_HANDLE dc){
 #ifdef OASIS_HOME61
-    if(home_state.settings_open==PANEL61_AUDIO){
-        const int v=settings55.routing61;
+    if(home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==PANEL61_IMPORT){
+        int review=home_state.settings_open==PANEL61_IMPORT;
+        const int v=review ? unpack61(&settings55.data) : settings55.routing61;
         const W *levels[]={L"20%",L"40%",L"60%",L"80%"};
         const W *bad=L"확인 필요";
         line55(dc,0,L"후진 시 음악",v<0 ? bad : (v&3)==1 ? L"감쇠" : (v&3)==2 ? L"음소거" : L"유지",v<0);
         line55(dc,1,L"줄일 음량",v<0 ? bad : (v&3)==1 ? levels[(v>>2)&3] : L"감쇠 선택 시",v<0 || (v&3)!=1);
         line55(dc,2,L"운전석 통화",v<0 ? bad : v&16 ? L"선호" : L"기본",v<0);
-        line55(dc,3,L"후석 취침",settings55.sleep_preview ? L"이번만" : L"해제",v<0);
+        if(review)line55(dc,3,L"소리 설정만",L"저장",0);
+        else line55(dc,3,L"후석 취침",settings55.sleep_preview ? L"이번만" : L"해제",v<0);
         return 1;
     }
 #endif

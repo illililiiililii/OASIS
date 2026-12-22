@@ -6,3 +6,6 @@ import test_ce_audio_preemption as arm
 class Panel(unittest.TestCase):
     def test_status_and_preview(self):
         arm.AudioPreemption.run_arm(self, 'ce_panel61.c')
+
+    def test_enhanced_usb(self):
+        arm.AudioPreemption.run_arm(self, 'ce_backup61.c')

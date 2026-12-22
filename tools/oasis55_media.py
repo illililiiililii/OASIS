@@ -5,7 +5,7 @@ from pyfatfs.PyFatFS import PyFatFS
 from gates43_guest import Scratch
 
 
-def exercise(card,output,work,run):
+def exercise(card,output,work,run,*,enhanced=False):
     path=work/'blank55.img'
     offset=1024*1024
     size=48*1024*1024
@@ -35,5 +35,11 @@ def exercise(card,output,work,run):
         import zlib
         data=fs.readbytes('/OASIS/settings.bin')
         assert len(data)==24 and data[:11]==b'OASISGD13\x01\x18'
-        assert data[15:20]==bytes(5) and zlib.crc32(data[:20])==int.from_bytes(data[20:],'little')
+        assert max(data[11:15])<=1
+        if enhanced:
+            assert data[15]<=2 and data[16] in (20,40,60,80) and data[17]<=1 and not any(data[18:20])
+            print('preview preferences', list(data[15:18]))
+        else:
+            assert data[15:20]==bytes(5)
+        assert zlib.crc32(data[:20])==int.from_bytes(data[20:],'little')
         print('verified settings record',list(data[11:15]),'USB blocks',len(medium.overlay))

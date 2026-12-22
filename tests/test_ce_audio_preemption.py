@@ -290,7 +290,7 @@ class AudioPreemption(unittest.TestCase):
             cpu.reg_write(UC_ARM_REG_LR, 0xfe000)
             # The batch fixture fills and verifies several 4 KiB buffers byte by byte.
             limit = 500000 if set(defines) & {'-DI30_VIDEO_BATCH_READ','-DOASIS_PCM_WINDOW'} else 100000
-            if source in ('ce_preferences54.c', 'ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
+            if source in ('ce_preferences54.c', 'ce_backup61.c', 'ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',

@@ -82,6 +82,20 @@ static int volume55(void){
     return allowed55();
 }
 
+#ifdef OASIS_HOME61
+/* Old backups have all three fields clear. Never infer a preference from them. */
+static int unpack61(const Preferences54 *p){
+    U a=p->attenuation;
+    if(!a && !p->reverse_mode && !p->privacy)return -1;
+    if(!valid54(p) || a<20 || a>80 || a%20)return -2;
+    return (int)(p->reverse_mode|((a/20-1)<<2)|(p->privacy<<4));
+}
+static void pack61(Preferences54 *p,U v){
+    p->reverse_mode=v&3;
+    p->attenuation=20*(((v>>2)&3)+1);
+    p->privacy=(v>>4)&1;
+}
+#endif
 static U worker55(void *arg){
     Settings55 *s=arg;
     static const W file[]=L"\\DiskB\\OASIS\\settings.bin";
@@ -104,8 +118,12 @@ static U worker55(void *arg){
         for(U i=0;i<count;i++)if(saved[i]!=raw[i])return USB55_WRITE;
         return USB55_SAVED;
     }
-    if(!preview54(raw,count,&s->data) || s->data.reverse_mode || s->data.attenuation || s->data.privacy)
-        return USB55_READ;
+    if(!preview54(raw,count,&s->data))return USB55_READ;
+#ifdef OASIS_HOME61
+    if(unpack61(&s->data)<-1)return USB55_READ;
+#else
+    if(s->data.reverse_mode || s->data.attenuation || s->data.privacy)return USB55_READ;
+#endif
     return USB55_PREVIEW;
 }
 #endif

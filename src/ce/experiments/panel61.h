@@ -1,5 +1,5 @@
 /* Enhanced COW UI only. Observations have no authority over AA or the amplifier. */
-enum { PANEL61_AUDIO=8 };
+enum { PANEL61_AUDIO=8, PANEL61_IMPORT=9 };
 static int event61(const W *name)
 {
     H handle=CreateEventW(0,1,0,name);
@@ -36,21 +36,12 @@ static int read_route61(void)
     return (int)(value&31);
 }
 
-static int choose61(U row)
+static int save61(int value)
 {
     Settings55 *s=&settings55;
-    int old=s->routing61;
-    if (s->thread || row>3 || old<0 || !allowed55() || read_route61()!=old) return 0;
-    if (row==3) {
-        s->sleep_preview=!s->sleep_preview;
-        return 1;
-    }
-    U v=(U)old;
-    if (row==0) v=(v&~3U) | (((v&3)+1)%3);
-    else if (row==1) {
-        if ((v&3)!=1) return 0;
-        v=(v&~12U) | ((v+4)&12);
-    } else v^=16;
+    if(value<0 || value>31 || (value&3)==3 || s->thread || s->routing61<0 ||
+       !allowed55() || read_route61()!=s->routing61)return 0;
+    U v=(U)value;
     H key;
     U created;
     v|=0x61310000U;
@@ -59,4 +50,18 @@ static int choose61(U row)
     int closed=RegCloseKey(key);
     s->routing61=read_route61();
     return !closed && !rc && s->routing61==(int)(v&31);
+}
+static int choose61(U row)
+{
+    Settings55 *s=&settings55;
+    int old=s->routing61;
+    if (s->thread || row>3 || old<0)return 0;
+    if (row==3) {
+        if(!allowed55() || read_route61()!=old)return 0;
+        s->sleep_preview=!s->sleep_preview;
+        return 1;
+    }
+    if(row==0)return save61((old&~3)|(((old&3)+1)%3));
+    if(row==1)return (old&3)==1 && save61((old&~12)|((old+4)&12));
+    return save61(old^16);
 }
