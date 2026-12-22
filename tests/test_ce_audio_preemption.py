@@ -79,6 +79,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_compact54_soak.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_isolated_reverse58(self):
+        self.run_arm('ce_reverse58.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_audio54_ownership(self):
         self.run_arm('ce_audio54.c')
 
@@ -280,7 +284,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
-                          'ce_terra_duck_wire.c', 'test_ce_wave.c'):
+                          'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
