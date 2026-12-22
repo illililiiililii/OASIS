@@ -5,8 +5,12 @@ static CE_HANDLE map = (CE_HANDLE)1, popup = (CE_HANDLE)2, worker = (CE_HANDLE)3
 static CE_HANDLE cancel = (CE_HANDLE)4, video = (CE_HANDLE)5, stopped = (CE_HANDLE)6;
 static bool visible, cancelled, destroyed, active, camera, exited, video_stop;
 static uint32_t tick;
+#ifdef OASIS_RECHECK55
+static bool resume_on_event;
+#endif
 static bool cancel_wait_failed, driver_available, thread_starts;
 static unsigned project_calls, create_thread_calls;
+static Projection state;
 static Projection *window_state;
 static Projection *retire_at_budget_commit;
 #ifdef OASIS_GRACE19
@@ -111,7 +115,16 @@ CE_HANDLE CreateEventW(void *, int, int, const CE_WCHAR *name)
 #ifdef OASIS_GRACE19
     const CE_WCHAR *local = I30_AA_LOCAL_EXIT, *n = name;
     while (*local && *local == *n) { ++local; ++n; }
-    if (!*local && !*n) return (CE_HANDLE)9;
+    if (!*local && !*n) {
+#ifdef OASIS_RECHECK55
+        if(resume_on_event) {
+            video_stop=false; /* projection worker accepted a new picture */
+            active=true;
+            state.picture_ready=1;
+        }
+#endif
+        return (CE_HANDLE)9;
+    }
 #endif
     const CE_WCHAR *safe = I30_STOCK_DISPLAY_SAFE;
     while (*safe && *safe == *name) { ++safe; ++name; }
@@ -142,7 +155,6 @@ const CE_WCHAR *i30_usb_project(CE_HANDLE, I30UsbStatus, void *)
 }
 }
 
-static Projection state;
 static void start(bool automatic, bool frame)
 {
     visible = true;
@@ -419,6 +431,19 @@ extern "C" int exercise()
     refresh(popup, &state);
     if (!cancelled || visible || !state.closing) return 9;
 #ifdef OASIS_GRACE19
+#ifdef OASIS_RECHECK55
+    start(false,true);
+    active=false;
+    video_stop=true;
+    refresh(popup,&state);
+    tick+=stopped_video_grace_ms;
+    resume_on_event=true;
+    refresh(popup,&state);
+    resume_on_event=false;
+    if(exits || state.closing || cancelled || manual_hold || state.video_stop_pending)return 57;
+    refresh(popup,&state);
+    if(!visible || state.draining)return 58;
+#endif
     if (exits) return 20;
 #ifdef OASIS_EXIT55
     if (trace55) return 55;

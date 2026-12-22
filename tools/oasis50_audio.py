@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'resume55':'532b3ff9c2bad751c246a2b3cc2c97b37ef516bb96c903da4ec613d8283ed191',
     'trace55':'532b3ff9c2bad751c246a2b3cc2c97b37ef516bb96c903da4ec613d8283ed191',
     'owner54':'fe7cb6892c2328ac3778912ebc90afa27eee0e56908aac554ad06744b77e8647',
     'compact54':'9b08e40a8b2dc151565f16d4aa5ae946c7399757bbf97d3223e2ea38c52d09de',
@@ -32,10 +33,13 @@ def selection(name, root, base):
         driver=root.parent/'astra54'/('trial-audio50-'+name+'-dev49-worker')/driver.name
         if name=='owner54':
             pins={**pins,driver.with_name('i30nav.dll'):'470bce46e346ae893f1a68c4fd60505171bd817220bd24cd42ee274162f50ace'}
+    if name=='resume55':
+        driver=root.parent/'astra55/trial-audio50-resume55-dev49-worker/i30usb.dll'
+        pins={**pins,driver.with_name('i30nav.dll'):'4b5d6fa22c7351749b8b68b4b2dcb5be829be8db2251551a71830be889cee32d'}
     if name=='trace55':
         driver=root.parent/'astra55/trial-audio50-trace55-dev49-worker/i30usb.dll'
         pins={**pins,driver.with_name('i30nav.dll'):'80b33cb4dea69d5a09882225031f88dc2d334c694b29f6d4337c213a754fa779'}
-    if name in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55'):
+    if name in ('join','pace','cadence','yield51','recover51','compact54','owner54','trace55','resume55'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}

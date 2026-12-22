@@ -752,10 +752,32 @@ void close_projection(CE_HANDLE window, Projection *state)
 #endif
 static void user_exit(CE_HANDLE window, Projection *state, bool expired_stop = false)
 {
+#ifdef OASIS_RECHECK55
+    if (!expired_stop)
+#endif
     retire_automatic_budget(state);
     if (!state->closing && state->worker && (expired_stop || video_active(state)) && i30_stock_display_safe()) {
         CE_HANDLE event = CreateEventW(nullptr,1,0,I30_AA_LOCAL_EXIT);
+#ifdef OASIS_RECHECK55
+        const bool linked = event && GetLastError() == CE_ERROR_ALREADY_EXISTS;
+        // Opening the named event can yield to the projection worker. Only
+        // a newly presented frame clears its manual-reset STOP, not START.
+        const uint32_t check = expired_stop ? WaitForSingleObject(state->video_stopped,0) : static_cast<uint32_t>(CE_WAIT_OBJECT_0);
+        if (check==CE_WAIT_TIMEOUT) {
+            if (event) CloseHandle(event);
+            state->video_stop_pending=false;
+            OutputDebugStringW(L"O55 restart won\r\n");
+            return;
+        }
+        bool sent = linked && check==CE_WAIT_OBJECT_0 && SetEvent(event);
+        if (expired_stop) {
+            manual_hold=true;
+            retire_automatic_budget(state);
+            REPORT_EXIT55(L"stop");
+        }
+#else
         bool sent = event && GetLastError() == CE_ERROR_ALREADY_EXISTS && SetEvent(event);
+#endif
         if (event)
             CloseHandle(event);
         if (sent) {
@@ -839,13 +861,18 @@ void refresh(CE_HANDLE window, Projection *state)
     state->video_stop_pending = wait_for_video_restart;
     if (stopped && (status == I30_USB_RECONNECT ||
                     (wait_for_video_restart && now - state->video_stopped_since >= stopped_video_grace_ms))) {
+#ifdef OASIS_RECHECK55
+        if (status != I30_USB_MEDIA || !wait_for_video_restart)
+#endif
         manual_hold = true;
 #ifdef OASIS_GRACE19
         // The phone Exit action stops video before the UI timer expires.
         // At this point the video event may already be reset. Never extend
         // the grace period for a lost link or a safety preemption.
         if (status == I30_USB_MEDIA && wait_for_video_restart) {
+#ifndef OASIS_RECHECK55
             REPORT_EXIT55(L"stop");
+#endif
             user_exit(window, state, true);
         }
         else
