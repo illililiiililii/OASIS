@@ -12,6 +12,15 @@ from verify_ff10 import WORK
 
 class Dual:
     audio_loaded=False
+    worker_closed=False
+
+    def CloseHandle(self,h,*args):
+        from measure_ce_pipeline import THREAD
+        result=super().CloseHandle(h,*args)
+        if h==THREAD:
+            assert result and self.exited and not self.worker_closed
+            self.worker_closed=True
+        return result
 
     def mount_audio(self):
         if getattr(self,'prepared',False):
@@ -112,8 +121,31 @@ class Blocked(Peer):
         return super().send_video(index)
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False):
-    g=(Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
+class Resume(Blocked):
+    # Re-grant the very same session. Queue an invalid echo and stale AU
+    # before the valid echo to catch both early output and excess credits.
+    def dispatch_secure(self,ch,flags,msg):
+        if not ch and self.loss:
+            if msg==bytes([0,19,8,6,16,0]):
+                return
+            if msg[:2]==bytes([0,11]):
+                pong=bytes([0,12])+msg[2:]
+                self.service_frame(pong[:-1]+bytes([pong[-1]^1]))
+                self.service_frame(bytes(10)+self.music,4)
+                self.service_frame(pong)
+                for _ in range(2):
+                    self.service_frame(bytes(10)+self.music,4)
+                return
+        old=self.loss
+        result=super().dispatch_secure(ch,flags,msg)
+        if self.loss!=old:
+            self.blocked=0
+            self.service_frame(bytes([0,18,8,1]))
+        return result
+
+
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False):
+    g=(Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.ack_ms=[]
     g.checks=[]
@@ -142,10 +174,23 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False):
     g.detach_audio()
     assert g.run(g.entry,(BASE,0,0))==1
     assert g.authenticated and g.retired and g.replied and not g.allocations and not g.loaded
+    # The model retains the (entry,arg) tuple after exit. Named events
+    # belong to the simulated stock application. Per-job handles must close.
+    assert g.exited and g.worker_closed and not g.local_open
+    assert not (g.transfers or g.pipes or g.wave_opened or g.wave_slots or g.reserved)
+    assert all(h[2] for h in g.handles.values())
+    print('worker closed, remaining named events',len(g.handles))
     assert g.projected==12 and g.video_acks==12
     if overload:
         assert g.busy and g.loss==monitor.stats['lc_congestion_loss']==1
         assert monitor.stats['lc_unload']==1 and not monitor.stats['lc_residual']
+        if resume:
+            assert monitor.stats['peer_pong']==2 and monitor.stats['lc_rejoin']==1
+            assert monitor.stats['music_start']==2 and monitor.stats['lc_open']==3
+            assert monitor.stats['lc_frames']==9 and monitor.stats['music_ack_sent']==7
+            assert g.accepted[3]==array('h',first[:1920]).tobytes()
+            print('same session recovered, stale echo ignored, fresh PCM')
+            return
         assert monitor.stats['music_ack_sent']==5
         print('overload, no early credits, video and shutdown intact')
         return
@@ -167,11 +212,14 @@ if __name__=='__main__':
     group=cli.add_mutually_exclusive_group()
     group.add_argument('--pace',dest='profile',action='store_const',const='pace')
     group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
         exercise(*args,prepared=profile!='lc')
-        if profile=='cadence':
+        if profile in ('cadence','recover51'):
             exercise(*args,prepared=True,overload=True)
+        if profile=='recover51':
+            exercise(*args,prepared=True,overload=True,resume=True)
     with TemporaryDirectory() as tmp:
         run(Path(tmp),DEPS,True,candidate=test,
             dev49=True,audio50=profile)

@@ -7,6 +7,8 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'recover51':'cc23a6c0f20b8ce33af8addb2697a9e574e0c3a173c1dfbb3125c0d2d40970c2',
+    'yield51':'9478fdb4dd7ef5b981db731e8bd7ff3f1ea52158819e2706c640c684d2c54e92',
     'cadence':'5674c848b0d0a6512543d904372104a6c31dcaa61ac8a4fc7336e7f93316c798',
     'pace':'08d3265b6cb9b7181bb09c610b36d5f73d70c5bd43dbe1650f9188999790dafc',
     'join':'04b256a821bf02f1e75c02dccb406a276405de2c8cfdf6a8f299bb269beec729',
@@ -21,9 +23,9 @@ PINS = {
 def selection(name, root, base):
     _, _, codec, pins = base
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
-    if name in ('pace','cadence'):
+    if name in ('pace','cadence','yield51','recover51'):
         driver=root.parent/'astra51'/driver.parent.name/driver.name
-    if name in ('join','pace','cadence'):
+    if name in ('join','pace','cadence','yield51','recover51'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
@@ -151,6 +153,8 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==15:
+            stats['isolated_loss']+=1
         elif kind==14:
             stats['lc_congestion_loss']+=1
         elif kind==13:

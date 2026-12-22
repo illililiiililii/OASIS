@@ -162,6 +162,9 @@ typedef struct Projection {
     enum { RESUME_OFF, RESUME_PAUSED, RESUME_GRANTED, RESUME_WAIT, RESUME_READY } resume_phase;
     uint32_t paused_session, resume_seq, resume_tick;
     int resume_picture, close_pending;
+#ifdef OASIS_YIELD51
+    unsigned music_without_video, tested_loss;
+#endif
 #ifdef OASIS_DEV49
     int output_preempted;
 #endif
@@ -1982,7 +1985,13 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             if (video->revoked_inflight & 1u) return 1;
             if (c->pending[I30_MIX_MEDIA] >= 4U) {
                 o50(14,4,1,0);
+#ifdef OASIS_RECOVER51
+                /* Release every PCM/decoder lease. Only keep the START ID:
+                 * a fresh picture, grant and matching PONG are still required. */
+                return retire_preempted_audio(video);
+#else
                 return lose_audio_focus(video);
+#endif
             }
         }
 #endif
@@ -1995,6 +2004,9 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         if (bytes != 4096) return 0;
         o50(8,0,1,length-10);
         o50(12,4,0,video->lc.used());
+#ifdef OASIS_YIELD51
+        if (video->music_without_video < 384U) ++video->music_without_video;
+#endif
         return receive_shared_audio(video,I30_MIX_MEDIA,video->audio_session,pcm,4096);
     }
 #else
@@ -2435,6 +2447,20 @@ static int poll_projection(void *context)
 #endif
     if (!pump_shared_audio(video))
         return 0;
+#ifdef OASIS_YIELD51
+    /* Explicit PC-only isolation test. Release only the audio lease once,
+     * without any VIDEO_FOCUS request, camera, touch or fake peer event. */
+    if (!video->tested_loss && video->music_without_video >= 384U &&
+        video->lc.active && video->audio_state == STREAMING && video->audio_focused &&
+        video->audio_output && video->shared_audio && !video->close_pending &&
+        video->guidance_state != STREAMING && !video->shared_audio->pending[1] &&
+        video->state == STREAMING && video->granted_focus == PROJECTED &&
+        video->window && i30_projection_surface() == video->window) {
+        video->tested_loss = 1;
+        o50(15,4,1,0);
+        return retire_preempted_audio(video);
+    }
+#endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     check_music_start(video);
@@ -2480,6 +2506,9 @@ static int control(const I30SecureChannel *wire, Projection *video, unsigned cod
 static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigned code,
                         uint8_t *message, unsigned length)
 {
+#ifdef OASIS_YIELD51
+    if (code == DATA) video->music_without_video = 0;
+#endif
     const unsigned prefix = code == DATA ? 10U : 2U;
     uint8_t ack[10] = {0x80, 4, 8};
     unsigned end = 3;
