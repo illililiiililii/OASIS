@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 61 후속](research/gd13my-hardware-acceleration/oasis61/README.md) · 음악 START 미수신과 실제 음악 DATA 처리 중 영상 공백을 분리한다. 수신기와 단말의 활성 출력부터 확인하고 실제 ch4·ch6가 흐른 세션에서 재합류를 평가한다. 설정 3개·그림 데이터·반환·LCD를 따로 센다. 기본 평면이 달라지면 미확인으로 남긴다. 실제 시동 후방 해제 P0, 순정 전환 유휴 정지, 실연결 NAVI 양방향, 핸들·스레드 장기 회수와 전면 UI 작업은 남아 있다. [기능별 상태](research/gd13my-hardware-acceleration/oasis61/FEATURES.md).
+
 [OASIS 59 이후](research/gd13my-hardware-acceleration/oasis59/README.md) · 순정에서 선택 가능한 미디어와 가상 iPod 강제 선택을 구분한다. 같은 실패가 다시 생기면 [송수신 구간](research/gd13my-hardware-acceleration/oasis59/REVERSE.md)과 실제 LCD를 함께 보존한다. 시동 후방 P0은 별도 실기 항목이다. 음악이 재생되는 동일 조건에서 미완 ch3 앞뒤의 원래 길이·조각별 진행, 다른 채널 간격을 비교하고 실수신기에서 USB 음악 제거 여부를 확인한다. ACK/8초 유지. 실폰 안내 중첩, 무조작 마지막 4장과 정상 종료, 장시간 핸들 반환을 따로 확인한다. 홈과 AA의 상태 전달, BT·USB와 전화·공조 통합이 남았다.
 
 [OASIS 58 · 다음](research/gd13my-hardware-acceleration/oasis58/README.md) · 가상 iPod 대기 중 후방 선점 누락을 먼저 분리한다. 순정 미디어가 확인되지 않은 경우 자동 소스 선택을 추가하지 않는다. 이어서 음악 도중 ch3 최초 조각도 없는 공백과 열린 메시지의 정체를 구분해 대조한다. traceJ에서 발생하지 않은 playF·musicH의 full loss와 전송 예외를 독립적으로 추적한다. ACK와 보호 시간 유지. 무조작 음악 왕복과 정상 GOODBYE, 장시간 반환 후 개선형 연동 확대. [현장 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md) 유지.

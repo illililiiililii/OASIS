@@ -1,5 +1,14 @@
 # 최신 인계 진입점
 
+## OASIS 61 · 8deae32 이후
+
+[총괄 및 CE 화면](research/gd13my-hardware-acceleration/oasis61/README.md) · [실폰·DSP](research/gd13my-hardware-acceleration/oasis61/PHONE.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis61/FEATURES.md) · [회수본 검사](research/gd13my-hardware-acceleration/oasis61/FIELD_TOOLS.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
+- PC COW 한정. 64e5aae AAC 재합류 및 서비스 상태, 5ad0bb4 회수 자료 검토, 252ba81 홈과 소리 선호, 899059c 전환 판독, c943b0d USB 선택 복원, 12dbdc7 표시 권한 재검사, 31403c5 빈 가수명 처리. 초기에 만든 status1과 최종 visible을 구분한다.
+- Workspace/astra61의 ownerH 개선형은 후방·FM, coreI 기본형은 후방·무신호 DMB 뒤 같은 실폰 세션에서 DSP→SW→DSP, NAVI 복귀와 정상 GOODBYE를 통과했다. 51/51와 55/55는 PC DSP 반환 수다. LCD 확인 DSP 36·39장. 실폰 이후 BT 가수명 변경은 ARM과 artJ COW 사전 검사만 통과했다. 67개 회귀 통과. 폰 일반 모드 확인.
+- AAC START/DATA가 없어 실제 음악 영상 공백과 재합류·안내 혼합은 미확인이다. A2DP는 활성 페어링 없음. 장시간 자원, 부분 지도·유휴 정지, 실버튼 NAVI, 시동 후방 P0가 남았다. 이전 화면 판정 실패는 그대로 보존했다. ACK·8초·엄격한 TLS 유지.
+- 무료 기본형·개선형 정책 유지. A009·이전 후보 보존, A010 동결, Gate 0 준비 유지. 실기 설치·물리 DSP·원격 실행 HOLD, NEON 종료.
+
 ## OASIS 60 · 81caa61 이후
 
 [실행 요약](research/gd13my-hardware-acceleration/oasis60/README.md) · [폰과 USB](research/gd13my-hardware-acceleration/oasis60/PHONE.md) · [공개 SDK·대체 경로와 HG](research/gd13my-hardware-acceleration/oasis60/SDK.md) · [기능표](research/gd13my-hardware-acceleration/oasis60/FEATURES.md). d2417be 단축 IN·선읽기 대조와 guide60, 85c2981 DSP 회수와 LCD 검사, d64c088 개선형 제품 정보. 별도 PC 후보이며 기존 prompt59의 ACK와 8초 보호 유지.
