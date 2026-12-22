@@ -1,0 +1,147 @@
+"""Observe the real .061 CE LCD. Local copy-on-write, no identity, phone or OEM writer."""
+import os
+import sys
+from time import monotonic
+from queue import SimpleQueue
+from threading import Event
+from pathlib import Path
+from hashlib import sha256
+from PIL import Image
+from oasis47_phone import lab, v, ROM, PINS, installed, Partition, seed, PyFatBytesIOFS
+
+
+class Home(v.WindowedRun):
+    consent = last = 0
+    stages = None
+    ready = 0
+    request = None
+
+    def flush_serial(self):
+        self.uart.drain_diagnostics()
+
+    def save(self, name):
+        _, pixels = self.display.capture_rgb(self.cpu.mem_read,self.contains_ram)
+        if pixels and len(pixels)>=1152000:
+            tmp=self.output.parent/'writing.png'
+            Image.frombytes('RGB',(800,480),bytes(pixels[-1152000:])).save(tmp)
+            try:
+                tmp.replace(self.output.parent/(name+'.png'))
+            except PermissionError:  # A viewer can hold the previous complete frame.
+                pass
+
+    def tap(self, x, y):
+        for _ in range(12):
+            self.pointer.put((x,y,True))
+        self.pointer.put((x,y,False))
+
+    def publish_frame(self):
+        super().publish_frame()
+        now = monotonic()
+        u = self.uart.output
+        if not self.consent:
+            point = v.navigation_consent_point(self.display,u)
+            if point:
+                self.tap(*point)
+                self.consent=now
+        if now < self.last+.35:
+            return
+        self.last=now
+        stages=(self.navigation_ready,u.count(b'I30_HOME enter'),u.count(b'I30_HOME leave'),
+                u.count(b'I30_HOME stock display preemption'),u.count(b'I30_HOME release failed'),
+                u.count(b'FAULT:'))
+        if self.navigation_ready and now>=getattr(self,'sample_at',0):
+            self.sample_at=now+3
+            print('ram', self.clock_ticks(), stages[1:4], v.sample_free_pages(self).get('guest_available_bytes'),flush=True)
+        import re
+        samples=re.findall(rb'O54 D[0-9]{4} B[0-9]{4}',u)
+        if samples and len(samples)!=getattr(self,'draws',0):
+            self.draws=len(samples)
+            print('draw',self.draws,samples[-1].decode(),flush=True)
+        if self.stages!=stages:
+            self.stages=stages
+            print('stage',self.clock_ticks(),stages,flush=True)
+        if self.navigation_ready and not self.ready:
+            self.ready=now
+        cmd=self.output.parent/'input'
+        if cmd.exists():
+            args=cmd.read_text(encoding='ascii').split()
+            cmd.unlink()
+            print('op',args,self.clock_ticks(),flush=True)
+            if args==['end']:
+                self.closing.set()
+            elif not self.navigation_ready:
+                print('ignored before navigation_ready',flush=True)
+            elif args==['menu']:
+                self.menu_button.set()
+            elif args==['radio']:
+                for down in (True,False):
+                    self.micom.panel_source('radio',down)
+            elif args==['nav']:
+                self.micom.request_display('navigation')
+            elif args in (['rear'],['clear']):
+                self.micom.report_rear_view(args[0]=='rear')
+            elif len(args)==3 and args[0]=='tap':
+                x,y=map(int,args[1:])
+                if 0<=x<800 and 0<=y<480:
+                    self.tap(x,y)
+        if self.ready or self.consent:
+            self.save('lcd')
+
+
+def main(tag, candidate):
+    if not __debug__ or not tag.isalnum() or not tag.isascii() or lab.disk_usage(lab.WORK).free<10*1024**3:
+        raise ValueError('local PC test only')
+    output=lab.WORK/'astra54'/tag
+    output.mkdir(exist_ok=False)
+    os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
+    assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
+    v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
+    v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
+    journals=installed(a009=True,service=True)
+    with lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a:
+        image=v.AppPartitionOverlay(m,a)
+        first=lab.DISK_START_LBA
+        card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
+        sectors=seed(image,journals,False,False,a009=True,service=True)
+        image.seek(0)
+        lba=lab.disk_partition_ranges(image.read(512))[0]['lba']
+        if candidate:
+            import media17_lab
+            nav=media17_lab.NAVI_EXE
+            changes=media17_lab.build(bluetooth=True,home54=True)
+            module='/Application/NAVI/i30nav.dll'
+            changes[module]=(lab.WORK/'astra54/trial-audio50-owner54-dev49-worker/i30nav.dll').read_bytes()
+            assert sha256(changes[module]).hexdigest()=='470bce46e346ae893f1a68c4fd60505171bd817220bd24cd42ee274162f50ace'
+            pins={nav:'7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485',
+                  module:'ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216',
+                  '/Application/Av/GDdmedia.exe':'965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e',
+                  '/Application/BT/btHAbigP.exe':'a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4'}
+            assert changes.keys()==pins.keys()
+            with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
+                for path,blob in changes.items():
+                    assert sha256(fs.readbytes(path)).hexdigest()==pins[path]
+                    fs.remove(path)  # only the COW journal, avoid pyfatfs truncation
+                    fs.writebytes(path,blob)
+            with PyFatBytesIOFS(Partition(image,lba,sectors)) as fs:
+                for path,blob in changes.items():
+                    assert fs.readbytes(path)==blob
+                    print('volatile',path,len(blob),sha256(blob).hexdigest(),flush=True)
+        card.initial_sectors=sectors
+        g=Home(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
+               auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
+               virtual_radio=True,virtual_dmb=True,dmb_connected=False,
+               assist_navi_start=True,assist_touch_calibration=True)
+        g.stock_renderer=v.GuestGL(g,lab.NAV)
+        try:
+            result=g.run_window(600)
+            print('stop',result['stop'],g.stages)
+            if result['stop']=='guest_error':
+                raise RuntimeError('CE guest stopped unexpectedly')
+        finally:
+            g.stock_renderer.close()
+
+
+if __name__=='__main__':
+    if len(sys.argv)!=3 or sys.argv[1] not in ('--baseline','--home54'):
+        raise ValueError('specify --baseline or --home54 and a fresh local run name')
+    main(sys.argv[2],sys.argv[1]=='--home54')

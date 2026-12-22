@@ -68,6 +68,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
                    *(str(SRC / file) for file in sources), str(asm), '-lgcc',
                    '-Wl,-T,' + str(linker), '-o', str(image)]
         command += [f'-Wl,--defsym={name}={value:#x}' for name, value in symbols.items()]
+        if assets and 'coast54' in assets:
+            command.append('-DOASIS_HOME54')
         if native_clock:
             command.append('-DI30_NATIVE_CLOCK')
         if bt_lab:
@@ -133,7 +135,22 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
     return bytes(result)
 
 
-def patch_navigation(stock, compiler, exports, *, native_clock=False):
+def coast54():
+    # Bottom-up RGB565 runs for a single 352x128 WinCE DIB. No PNG decoder on CE.
+    from itertools import groupby
+    from PIL import Image
+    with Image.open(SRC/'art54/coast.png') as image:
+        assert image.size == (352,128)
+        pixels=image.convert('RGB').load()
+        words=[((r>>3)<<11)|((g>>2)<<5)|(b>>3) for y in reversed(range(128))
+               for x in range(352) for r,g,b in (pixels[x,y],)]
+    return b''.join(pack('<HH',len(list(run)),v) for v,run in groupby(words)) + bytes(4)
+
+
+HOME54_API=API+('LoadLibraryW','GetProcAddressW','GetFileAttributesW','LocalAlloc','LocalFree')
+
+
+def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False):
     from gd13my_home_faces import home_face_assets
 
     pe = pefile.PE(data=stock)
@@ -154,7 +171,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False):
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
     return append_code(
-        stock, compiler, exports, API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
+        stock, compiler, exports, HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
         {'existing_menu': menu, 'stock_consumed': 0xabdf4, 'stock_viewport_resume': 0x17de00,
          'stock_preprocess_resume': 0xab520, 'stock_menu_key': 0xe36b4,
          'stock_destination_key': 0xe38d0, 'stock_position_key': 0xe3420,
@@ -162,7 +179,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False):
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), state_bytes=192+0x368 if native_clock else 192,
-        code_span=0x7000, assets=home_face_assets(),
+        code_span=0x11000 if home54 else 0x7000,
+        assets={**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets(),
         native_clock=native_clock,
     )
 

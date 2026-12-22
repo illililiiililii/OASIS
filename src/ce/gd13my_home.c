@@ -2,6 +2,19 @@
 #include "ce_aa_ui.h"
 #include "gd13my_home_clock.h"
 #include "gd13my_home_radio.h"
+#ifdef OASIS_HOME54
+#include "ce_startup_pref.h"
+#define W54_(s) L##s
+#define W54(s) W54_(s)
+enum { AA_ACTION = 16 };
+CE_HANDLE LoadLibraryW(const CE_WCHAR *);
+void (*GetProcAddressW(CE_HANDLE,const CE_WCHAR *))(void);
+uint32_t GetFileAttributesW(const CE_WCHAR *);
+void *LocalAlloc(uint32_t,uint32_t);
+void *LocalFree(void *);
+extern const uint16_t coast54[];
+#include "experiments/home54_options.h"
+#endif
 
 CE_HANDLE GetModuleHandleW(const CE_WCHAR *);
 CE_HANDLE GetForegroundWindow(void);
@@ -67,6 +80,12 @@ typedef struct {
     unsigned clock_checked, clock_home, clock_requested, clock_map_requested, clock_page_open;
     int clock_pressed, clock_save_failed;
     uint32_t av_connect_tick;
+#ifdef OASIS_HOME54
+    int aa_error;
+    uint32_t clear_since, retry_tick;
+    int8_t options[3];
+    uint8_t settings_open, setting_error, art_timed, restoring;
+#endif
 } HomeState;
 _Static_assert(sizeof(HomeState) <= 192, "Home state exceeds the PE reservation");
 extern HomeState home_state;
@@ -94,6 +113,10 @@ static const CeRect shortcuts[] = {
     {540, 285, 660, 348},
     {432, 234, 482, 278}, {489, 234, 539, 278}, {546, 234, 596, 278},
     {603, 234, 653, 278}, {660, 234, 710, 278}, {717, 234, 767, 278},
+#ifdef OASIS_HOME54
+    {348,0,596,59},
+    {416,80,784,148}, {416,148,784,216}, {416,216,784,284}, {416,284,784,352},
+#endif
 };
 static const CeRect transport = {424,285,776,348};
 static const CeRect radio_info = {414, 78, 788, 231};
@@ -121,10 +144,20 @@ static const CeRect map_footer = {0, PREVIEW_BOTTOM, MAP_WIDTH, HOME_HEIGHT};
 static int selected_startup(void)
 {
     CE_HANDLE key;
+#ifdef OASIS_HOME54
+    int32_t opened = RegOpenKeyExW(HOME_USER_REGISTRY, startup_key, 0, 0, &key);
+    if (opened == 2) return 1; /* No preference. Keep errors on the OEM map. */
+    if (opened)
+#else
     if (RegOpenKeyExW(HOME_USER_REGISTRY, startup_key, 0, 0, &key))
+#endif
         return 0;
     uint32_t value = 0, type = 0, size = sizeof(value);
-    const int ok = !RegQueryValueExW(key,startup_value,0,&type,&value,&size) &&
+    int32_t query = RegQueryValueExW(key,startup_value,0,&type,&value,&size);
+#ifdef OASIS_HOME54
+    if (query == 2) { RegCloseKey(key); return 1; }
+#endif
+    const int ok = !query &&
                    type == REG_DWORD && size == sizeof(value);
     RegCloseKey(key);
     return ok && value == 1;
@@ -132,12 +165,24 @@ static int selected_startup(void)
 
 static void toggle_startup(void)
 {
+#ifdef OASIS_HOME54
+    home_state.setting_error=1;
+#endif
     CE_HANDLE key;
     uint32_t disposition;
     if (RegCreateKeyExW(HOME_USER_REGISTRY,startup_key,0,0,0,0,0,&key,&disposition))
         return;
     const uint32_t next = !home_state.prefer_home;
     if (!RegSetValueExW(key,startup_value,0,REG_DWORD,&next,sizeof(next))) {
+#ifdef OASIS_HOME54
+        uint32_t actual=2, type=0, size=sizeof(actual);
+        if (RegQueryValueExW(key,startup_value,0,&type,&actual,&size) ||
+            type!=REG_DWORD || size!=sizeof(actual) || actual!=next) {
+            RegCloseKey(key);
+            return;
+        }
+        home_state.setting_error=0;
+#endif
         home_state.prefer_home = next;
         InvalidateRect(home_state.panel,&shortcuts[STARTUP_ACTION-1],0);
     }
@@ -168,6 +213,11 @@ static int broadcast(void)
 
 static int enabled(unsigned button)
 {
+#ifdef OASIS_HOME54
+    if (button >= AA_ACTION) return home_state.settings_open;
+    if (button == AA_ACTION-1) return 1;
+    if (home_state.settings_open && button>=3 && button!=6 && button!=7) return 0;
+#endif
     if (button >= FIRST_PRESET_ACTION-1)
         return radio_active() &&
                (home_state.radio_controls & (1U << (HOME_AV_PRESET_SHIFT + button - FIRST_PRESET_ACTION + 1)));
@@ -250,10 +300,50 @@ static void read_media_title(CE_WCHAR *title)
         title[0] = 0;
 }
 
+#ifdef OASIS_HOME54
+static void paint_coast(CE_HANDLE dc)
+{
+    enum { COUNT = 352*128 };
+    const uint32_t begin=GetTickCount();
+    uint16_t *pixels = LocalAlloc(0,COUNT*2);
+    if (!pixels) return;
+    unsigned used=0;
+    for (const uint16_t *p=coast54; p[0] && p[0]<=COUNT-used; p+=2)
+        for (unsigned i=0; i<p[0]; ++i) pixels[used++]=p[1];
+    static const uint32_t dib[]={40,352,128,0x00100001,3,COUNT*2,0,0,0,0,0xf800,0x07e0,0x001f};
+    const uint32_t loaded=GetTickCount();
+    if (used==COUNT)
+        StretchDIBits(dc,424,96,352,128,0,0,352,128,pixels,dib,0,0x00cc0020U);
+    LocalFree(pixels);
+    /* PC candidate. Content-free timing of the first paint per home entry. */
+    if (!home_state.art_timed) {
+        home_state.art_timed=1;
+        unsigned a=loaded-begin,b=GetTickCount()-loaded;
+        CE_WCHAR text[18];
+        const CE_WCHAR *format=L"O54 D0000 B0000\r\n";
+        for (unsigned i=0;i<18;i++) text[i]=format[i];
+        for(unsigned i=0; i<4; i++) {
+            text[8-i]+=a%10; text[14-i]+=b%10;
+            a/=10; b/=10;
+        }
+        OutputDebugStringW(text);
+    }
+}
+#endif
+
 static void paint_av(CE_HANDLE dc)
 {
     const unsigned band = (home_state.radio >> 16) & 255U;
     const unsigned frequency = home_state.radio & 0xffff;
+#ifdef OASIS_HOME54
+    if (home_state.pressed!=6) paint_coast(dc);
+    if (!band && !(home_state.radio_controls & HOME_AV_SOURCE_MASK)) {
+        i30_ui_text(dc,home_state.heading,L"미디어",(CeRect){440,109,747,167},I30_UI_TEXT,0);
+        i30_ui_text(dc,home_state.body,L"라디오 또는 미디어를 선택하세요",
+                    (CeRect){432,228,772,282},I30_UI_MUTED,I30_UI_CENTER);
+        return;
+    }
+#endif
     if (!band) {
         static const CE_WCHAR *const source_names[] = {0,L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth",L"CD"};
         unsigned source = (home_state.radio_controls & HOME_AV_SOURCE_MASK) >> 8;
@@ -332,7 +422,11 @@ static void paint_header(CE_HANDLE dc)
 {
     i30_ui_fill(dc, header, I30_UI_HEADER);
     i30_ui_fill(dc, (CeRect){0, PREVIEW_TOP - 1, SCREEN_WIDTH, PREVIEW_TOP}, I30_UI_RULE);
+#ifdef OASIS_HOME54
+    i30_ui_text(dc, home_state.heading, L"OASIS", (CeRect){24,0,220,PREVIEW_TOP},I30_UI_TEXT,0);
+#else
     i30_ui_text(dc, home_state.heading, L"홈", (CeRect){24, 0, 200, PREVIEW_TOP}, I30_UI_TEXT, 0);
+#endif
 }
 
 enum { GRADIENT_ROWS = 32 };
@@ -476,6 +570,29 @@ static void paint_presets(CE_HANDLE dc, CeRect dirty)
     }
 }
 
+#ifdef OASIS_HOME54
+static void options54(void)
+{
+    for (unsigned i=0; i<3; ++i)
+        home_state.options[i]=(int8_t)read_option54(i);
+}
+
+static void paint_options54(CE_HANDLE dc)
+{
+    static const CE_WCHAR *const labels[]={L"시작 화면", L"USB 연결 시 AA", L"시동 시 AA", L"AA 소리 출력"};
+    for (unsigned i=0;i<4;i++) {
+        CeRect r=shortcuts[AA_ACTION+i];
+        int value=i ? home_state.options[i-1] : (int)home_state.prefer_home;
+        const CE_WCHAR *text=value<0 ? L"확인 필요" : !i ? (value ? L"홈" : L"지도") :
+            i==3 ? (value ? L"USB" : L"Bluetooth") : (value ? L"자동" : L"수동");
+        i30_ui_fill(dc,r,home_state.pressed==(int)(AA_ACTION+i+1) ? 0x704326 : 0x311e10);
+        i30_ui_text(dc,home_state.body,labels[i],(CeRect){432,r.top,628,r.bottom},I30_UI_TEXT,0);
+        i30_ui_text(dc,home_state.body,text,(CeRect){625,r.top,784,r.bottom},value<0 ? I30_UI_MUTED : 0xffd582,I30_UI_CENTER);
+        if(i<3) i30_ui_fill(dc,(CeRect){432,r.bottom-1,768,r.bottom},I30_UI_RULE);
+    }
+}
+#endif
+
 static void paint(CE_HANDLE window)
 {
     HomePaint ps;
@@ -494,10 +611,21 @@ static void paint(CE_HANDLE window)
         i30_ui_fill(dc,divider,I30_UI_RULE);
     if (overlaps(header,dirty)) {
         paint_header(dc);
+#ifdef OASIS_HOME54
+        const CeRect aa={356,8,588,52};
+        paint_action_surface(dc,aa,home_state.pressed==AA_ACTION,1);
+        i30_ui_text(dc,home_state.body,home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
+                    (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
+        paint_icon(dc,5,572,19,I30_UI_TEXT);
+#endif
         const CeRect startup = shortcuts[STARTUP_ACTION-1];
         if (overlaps(startup,dirty)) {
             paint_action_surface(dc,startup,home_state.pressed == STARTUP_ACTION,0);
+#ifdef OASIS_HOME54
+            i30_ui_text(dc,home_state.body,home_state.settings_open ? L"닫기" : L"빠른 설정",
+#else
             i30_ui_text(dc,home_state.body,home_state.prefer_home ? L"시작 화면  홈" : L"시작 화면  지도",
+#endif
                         startup,I30_UI_TEXT,I30_UI_CENTER);
         }
     }
@@ -509,6 +637,13 @@ static void paint(CE_HANDLE window)
                     I30_UI_TEXT, 0);
         paint_icon(dc,5,373,(PREVIEW_BOTTOM+HOME_HEIGHT)/2-12,I30_UI_MUTED);
     }
+#ifdef OASIS_HOME54
+    if (home_state.settings_open) {
+        if (overlaps(radio_rect,dirty)) paint_options54(dc);
+        if (home_state.setting_error && overlaps(header,dirty))
+            i30_ui_text(dc,home_state.body,L"저장 확인 필요",(CeRect){165,0,342,60},I30_UI_TEXT,0);
+    } else
+#endif
     if (overlaps(radio_rect,dirty)) {
         if (!media_only) {
             i30_ui_rounded(dc,(CeRect){416,78,784,356},I30_UI_RULE);
@@ -531,7 +666,11 @@ static void paint(CE_HANDLE window)
             paint_shortcut(dc,i,i-1,shortcut_labels[i-1]);
     if (overlaps(shortcuts[QUICK_ACTION-1],dirty))
         paint_shortcut(dc,QUICK_ACTION-1,6,L"마이 메뉴");
-    if (overlaps(transport,dirty)) {
+    if (overlaps(transport,dirty)
+#ifdef OASIS_HOME54
+        && !home_state.settings_open && (tuner || (home_state.radio_controls & HOME_AV_SOURCE_MASK))
+#endif
+       ) {
         /* One continuous control strip, with stable, non-overlapping hit targets. */
         const unsigned controls = home_state.radio_controls;
         const unsigned center = broadcast() ? (controls & HOME_AV_MUTED ? 11 : 10) :
@@ -568,6 +707,10 @@ static void close_home(int refresh_map)
     HomeState *state = &home_state;
     int released = 1;
     state->active = 0;
+#ifdef OASIS_HOME54
+    state->settings_open=state->setting_error=state->art_timed=state->restoring=0;
+    state->clear_since=0;
+#endif
     state->radio = 0;
     state->radio_controls = 0;
     state->title_version = 0;
@@ -619,11 +762,16 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
             const unsigned changed_presets = (difference >> 24) |
                                              ((changes & HOME_AV_PRESET_MASK) >> HOME_AV_PRESET_SHIFT);
             const unsigned status_changes = changes & HOME_AV_STATUS_MASK;
-            if (home_state.pressed >= 4 && home_state.pressed != QUICK_ACTION &&
+            if (home_state.pressed >= 4 &&
+#ifdef OASIS_HOME54
+                home_state.pressed < AA_ACTION &&
+#endif
+                home_state.pressed != QUICK_ACTION &&
                 home_state.pressed != STARTUP_ACTION && layout_changed) {
                 home_state.pressed = 0;
                 home_state.gesture = OWNER_NONE;
             } else if (home_state.pressed >= FIRST_PRESET_ACTION &&
+                       home_state.pressed < FIRST_PRESET_ACTION + HOME_AV_PRESET_COUNT &&
                        !(controls & (1U << (HOME_AV_PRESET_SHIFT +
                                             (unsigned)home_state.pressed - FIRST_PRESET_ACTION)))) {
                 home_state.pressed = 0;
@@ -1273,6 +1421,33 @@ static void poll_clock(CE_HANDLE input, uint32_t tick)
     }
 }
 
+#ifdef OASIS_HOME54
+/* Navigation UI thread only. Keep the module resident like the .061 menu.
+ * Never toggle an already open projection or dispatch through the camera. */
+static void launch_projection54(void)
+{
+    HomeState *s=&home_state;
+    CE_HANDLE map=s->map;
+    if (!display_allowed(map) || stock_home_active_shot()!=12) return;
+    s->aa_error=1;
+    if (GetFileAttributesW(W54(I30_SAFE_MODE_PREF))==UINT32_MAX && GetLastError()==2) {
+        CE_HANDLE dll=GetModuleHandleW(L"i30nav.dll");
+        if (!dll) dll=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30nav.dll");
+        typedef int (*Launch)(CE_HANDLE);
+        Launch launch=dll ? (Launch)GetProcAddressW(dll,L"I30ToggleProjection") : 0;
+        if (launch && display_allowed(map) && stock_home_active_shot()==12) {
+            close_home(1);
+            if (display_allowed(map) && stock_home_active_shot()==12 && launch(map)) {
+                s->aa_error=0;
+                return;
+            }
+            if (display_allowed(map) && stock_home_active_shot()==12) open_home(map);
+        }
+    }
+    if (s->panel) InvalidateRect(s->panel,&header,0);
+}
+#endif
+
 static int hit_shortcut(int x, int y)
 {
     for (unsigned i = 0; i < sizeof(shortcuts) / sizeof(*shortcuts); ++i)
@@ -1335,8 +1510,31 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
         }
         if (msg == WM_UP) {
             state->gesture = OWNER_NONE;
+#ifdef OASIS_HOME54
+            if (within && action==AA_ACTION) {
+                launch_projection54();
+                return 1;
+            }
+#endif
             if (within && action == STARTUP_ACTION) {
+#ifdef OASIS_HOME54
+                state->settings_open=!state->settings_open;
+                state->setting_error=0;
+                if (state->settings_open) options54();
+                InvalidateRect(state->panel,&header,0);
+                InvalidateRect(state->panel,&radio_rect,0);
+            } else if (within && action>AA_ACTION && state->settings_open) {
+                unsigned row=(unsigned)action-AA_ACTION-1U;
+                if (!row) toggle_startup();
+                else if (row<=3) {
+                    state->setting_error=!toggle_option54(row-1,state->options[row-1]);
+                    options54();
+                }
+                InvalidateRect(state->panel,&header,0);
+                InvalidateRect(state->panel,&radio_rect,0);
+#else
                 toggle_startup();
+#endif
             } else if (within && action == QUICK_ACTION) {
                 CE_HANDLE input = state->map_input;
                 close_home(1);
@@ -1380,6 +1578,14 @@ int i30_home_preprocess(uint32_t *message)
             state->clock_update_tick = tick;
             poll_clock(window,tick);
         }
+#ifdef OASIS_HOME54
+        if (state->restore_map && ((msg==WM_DOWN && !stock_camera_active()) ||
+            (state->reopen_home==2 && (stock_home_active_shot()!=12 ||
+             tick-state->retry_tick>2500U)))) {
+            state->restore_map=state->restore_input=0;
+            state->reopen_home=state->clear_since=0;
+        }
+#endif
         if (state->restore_map && tick - state->check_tick >= 100) {
             state->check_tick = tick;
             if (!state->reopen_home)
@@ -1387,14 +1593,30 @@ int i30_home_preprocess(uint32_t *message)
             CE_HANDLE map = stock_home_active_shot() == 12 ? map_owner(state->restore_map) : 0;
             if (!map && state->reopen_home && stock_home_active_shot() == 12)
                 map = map_owner(stock_home_map_window());
+#ifdef OASIS_HOME54
+            /* Do not reopen in a transient map grant during camera hand-off.
+             * Require consecutive valid samples. A new press cancels replay. */
+            if (state->reopen_home && !display_allowed(map))
+                state->clear_since=0;
+            else if (state->reopen_home && !state->clear_since)
+                state->clear_since=tick;
+            if (display_allowed(map) && (!state->reopen_home ||
+                (state->clear_since && tick-state->clear_since>=350U))) {
+                state->clear_since=0;
+#else
             if (display_allowed(map)) {
+#endif
                 CE_HANDLE input = state->restore_input;
                 const int reopen = state->reopen_home;
                 state->restore_map = 0;
                 state->restore_input = 0;
                 state->reopen_home = 0;
-                if (reopen)
+                if (reopen) {
                     open_home(map_owner(input) == map ? input : map);
+#ifdef OASIS_HOME54
+                    state->restoring=state->active && reopen==1;
+#endif
+                }
                 if (!state->active)
                     refresh_map_view();
             }
@@ -1422,6 +1644,16 @@ int i30_home_preprocess(uint32_t *message)
             state->restore_map = state->map;
             state->restore_input = state->map_input;
             state->reopen_home = stock_camera_active() || !!FindWindowW(projection_class, 0);
+#ifdef OASIS_HOME54
+            /* The map may briefly be granted, then revoked before our first
+             * paint. Relinquish it now. Carry only one unpainted camera return
+             * across that edge, never a user action or another selected shot. */
+            if (!state->reopen_home && state->restoring && !state->art_timed &&
+                !touch && shot==12 && !state->quick_input) {
+                state->reopen_home=2;
+                state->retry_tick=tick;
+            }
+#endif
             close_home(0);
             return panel_target || home_touch;
         }
