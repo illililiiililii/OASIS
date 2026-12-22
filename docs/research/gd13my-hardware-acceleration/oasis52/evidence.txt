@@ -1,0 +1,375 @@
+system.img e56dd7b995c922aa7a585e2d59aeaf22cb6f1b7d8a81f80c397848b6ed04b142
+
+app/HKMC_GalReceiver
+b46d0 GalReceiverService$7.onPreparedVideo header+insns 7c9f5bdeea274cc79a2991073f85e1f986bf765d44aafe05632591d98d6cbdad
+  +c op=71 call Lcom/google/android/projection/sink/ui/utils/GPMUtils;.isEmergency
+  +d8 op=12 v4 = 6
+  +da op=6e call Lcom/google/android/projection/service/GalReceiverService;.setGpmStatus
+  +f8 op=1a 'com.android.gpm.GPM_ACTIVATED'
+bf57c GalReceiverService.setGpmStatus header+insns 262cdf54b3bab084cd519977284afab74aee1435f4d8b8aa8268eed013f0c835
+  +2 op=59 Lcom/google/android/projection/service/GalReceiverService;.mGpmStatus
+  +3e op=70 call Lcom/google/android/projection/service/GalReceiverService;.notifyGpmStatus
+bb7bc GalReceiverService.notifyGpmStatus header+insns 4c483fef0466525c5877f0907a10e4f3e0a30aa4c87ad1103b842999bc7550e6
+  +2e op=52 Lcom/google/android/projection/service/GalReceiverService;.mGpmStatus
+  +32 op=72 call Lcom/hkmc/gpm/IGpmListener;.onConnectStatus
+bd720 GalReceiverService.addGpmListener header+insns 69df58e0a2dc7ff68dbf226cabd33f42206245b44b19bbdb4a6a585f1678b3d0
+  +7e op=52 Lcom/google/android/projection/service/GalReceiverService;.mGpmStatus
+  +82 op=72 call Lcom/hkmc/gpm/IGpmListener;.onConnectStatus
+b45b4 GalReceiverService$4.onPowerOn header+insns 36cfda79df5ed22b445f18c23cbf214df275dcb53d2b683318c7423450560135
+  +14 op=71 call Lcom/google/android/projection/service/GalReceiverService;.access$3502
+  +1e op=6e call Lcom/google/android/projection/service/GalReceiverService;.isMetaDataExist
+  +26 op=38 branch 34
+  +2e op=71 call Lcom/google/android/projection/service/GalReceiverService;.access$2000
+b9ddc GalReceiverService.access$2000 header+insns 4eb029fcff4613fb69694abeba788811990188721aa0f0ea8e6116796da16981
+  +0 op=70 call Lcom/google/android/projection/service/GalReceiverService;.updateMusicOSD
+b9fc0 GalReceiverService.access$3502 header+insns 1807bdb0ec50d125b0244946aeb5147886616b10a689d463be9a530cad47e953
+  +0 op=5c Lcom/google/android/projection/service/GalReceiverService;.mIsPowerOff
+
+framework/framework
+4c6568 GpmManager$GpmListenerWrapper.onConnectStatus header+insns f39a4cd39b65cc28c0d61b1e9f0215b7cf490dfcb711991672c2f480dda23640
+  +4 op=71 call Lcom/hkmc/gpm/GpmManager;.access$602
+  +a op=71 call Landroid/os/Message;.obtain
+  +38 op=71 call Lcom/hkmc/gpm/GpmManager;.access$500
+4c6d60 GpmManager.getGpmStatus header+insns 88ffc026a052a2ded690d1feaf6f053ac6df717cbac0cf99fbb4a5b4a37e36c7
+  +12 op=72 call Lcom/hkmc/gpm/IGpmInterfaces;.getGpmStatus
+4c72b4 GpmManager.isGpmConnected header+insns 44b89ca8d76939eec46da407691c88911365024f9fc2ddea68a14edba32f5c43
+  +0 op=12 v2 = 0
+  +a op=38 branch 1e
+  +e op=72 call Lcom/hkmc/gpm/IGpmInterfaces;.getGpmStatus
+  +16 op=12 v4 = 4
+  +18 op=34 branch 1e
+  +1c op=12 v2 = 1
+4c7070 GpmManager.isGpmActivated header+insns 0f2b7cf69777a654aeb84149ab47afd6ec96e69100e0f195883d80a2b2e033a2
+  +0 op=12 v2 = 0
+  +a op=38 branch 1e
+  +e op=72 call Lcom/hkmc/gpm/IGpmInterfaces;.getGpmStatus
+  +16 op=12 v4 = 6
+  +18 op=34 branch 1e
+  +1c op=12 v2 = 1
+
+app/Launcher2
+5cacc WidgetButtonView.<init> header+insns 4d5d0c39cfa68529fc20c9644cf0961983b6efaee8b1b75c7022efc824dd2fdd
+  +16c op=6e call Lcom/hkmc/gpm/GpmManager;.addGpmListerner
+5c0a8 WidgetButtonView$24.onReceive header+insns b37e4172441ab7acbf24e0564edef54465e3132a95659ee31ea52b7e7456f98a
+  +ac op=1a 'com.android.gpm.service.start'
+  +f2 op=6e call Lcom/hkmc/gpm/GpmManager;.removeGpmListener
+  +13c op=6e call Lcom/hkmc/gpm/GpmManager;.addGpmListerner
+5d9fc WidgetButtonView.onDetachedFromWindow header+insns 584661dbae1d10ec1cd73f520681e4e7d1396e3073db8427d9309bdbe2c7f812
+  +58 op=6e call Lcom/hkmc/gpm/GpmManager;.removeGpmListener
+5c6fc WidgetButtonView$26.onConnectStatus header+insns a3b822bc2797877e07f09ba3f56b7f977c167d45e357477387eb4269745fb4da
+  +2c op=12 v0 = 6
+  +2e op=33 branch 40
+  +36 op=12 v1 = 1
+  +38 op=71 call Lcom/android/launcher2/view/WidgetButtonView;.access$2300
+  +44 op=12 v1 = 0
+  +46 op=71 call Lcom/android/launcher2/view/WidgetButtonView;.access$2300
+5d524 WidgetButtonView.access$2300 header+insns 0f0ff02f0a2d7d98282fd459c8431cc96ae193a554085a388a6e06dfdf8e3421
+  +0 op=70 call Lcom/android/launcher2/view/WidgetButtonView;.setGPMIcon
+5d6e8 WidgetButtonView.setGPMIcon header+insns cf61bcc369a6bbcb6f29ab43237bec25f9b551197c568237f5b7d44d90a61b25
+  +e op=6a Lcom/android/launcher2/utils/WidgetAvValues;.mGPMConnected
+  +12 op=38 branch 134
+  +2a op=6e call Landroid/widget/RelativeLayout;.setVisibility
+  +3c op=6e call Landroid/widget/RelativeLayout;.setVisibility
+  +f0 op=14 v1 = 2130837809
+  +f6 op=6e call Landroid/widget/ImageView;.setImageResource
+  +108 op=14 v1 = 2131427436
+  +10e op=6e call Landroid/widget/TextView;.setText
+  +122 op=1a 'com.google.android.projection.sink'
+  +126 op=69 Lcom/android/launcher2/view/WidgetButtonView;.PACKAGE_DIPOGPM
+  +12a op=1a 'com.google.android.projection.sink.ui.MainActivity'
+  +12e op=69 Lcom/android/launcher2/view/WidgetButtonView;.CLASSE_DIPOGPM
+  +134 op=63 Lcom/android/launcher2/utils/WidgetAvValues;.isDipo
+  +138 op=38 branch 132
+  +13c op=63 Lcom/android/launcher2/utils/WidgetAvValues;.mDipoConnected
+  +140 op=39 branch 132
+  +156 op=63 Lcom/android/launcher2/utils/WidgetAvValues;.isSearch
+  +174 op=6e call Landroid/widget/RelativeLayout;.setVisibility
+  +188 op=69 Lcom/android/launcher2/view/WidgetButtonView;.PACKAGE_DIPOGPM
+  +18c op=69 Lcom/android/launcher2/view/WidgetButtonView;.CLASSE_DIPOGPM
+59770 WidgetAvLandView$ModeChangeListener_I.onPowerOn header+insns 4bfee79cd1fa6c99820af45b3c37993634ffc8326f654aafd89da44e6e6020d2
+  +28 op=1a 'widgetstart.widgetupdate'
+  +3e op=6e call Lcom/android/launcher2/Launcher;.sendBroadcast
+  +94 op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.getAvDisabled
+  +aa op=1a 'av.off.widgetupdate'
+  +c0 op=6e call Lcom/android/launcher2/Launcher;.sendBroadcast
+5a074 WidgetAvLandView.actionWidgetAvLandReview header+insns 2aa66945ac11dd37cb6510888931e65e9a164a648bff57be27ef436811a68fa8
+  +8 op=1a 'audio.timeupdate'
+  +20 op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetTimeUpdate
+  +3a op=1a 'dipogpm.audio.timeupdate'
+  +52 op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetDipoGPMTimeUpdate
+  +b2 op=1a 'com.hkmc.av.app.avmusic.select_changed'
+  +ca op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetUpdateTrack
+  +10c op=1a 'dipogpm.audio.iconupdate'
+  +124 op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetGPMIconUpdate
+  +178 op=1a 'android.mobis.regulation.ACTION_ENTER_REGULATION'
+  +190 op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetUpdateRegulation
+  +1a2 op=1a 'android.mobis.regulation.ACTION_EXIT_REGULATION'
+  +1ba op=6e call Lcom/android/launcher2/utils/WidgetAvUtils;.actionWidgetUpdateRegulation
+  +1f6 op=1a 'com.hkmc.audio.btaudio.widgetupdate'
+5b804 WidgetButtonView$10.onClick header+insns 2dde6c8ceec892c35b10064da00dd7ed60b7c6c2586c8cea4657bfd482eb4292
+  +6e op=71 call Lcom/android/launcher2/view/WidgetButtonView;.access$200
+  +a0 op=72 call Lcom/android/internal/telephony/ITelephony;.isCallInHoldIncommingState
+  +ac op=71 call Lcom/android/launcher2/utils/WidgetAvUtils;.drawOSD_Hold
+  +bc op=71 call Lcom/android/launcher2/view/WidgetButtonView;.access$200
+  +c4 op=71 call Lcom/android/launcher2/view/WidgetButtonView;.access$300
+51e3c WidgetAvUtils.actionWidgetGPMIconUpdate header+insns 41b2afeecb56b7004e00425030d04ca79314ba8b709852ed863afc75c4c54114
+  +0 op=1a 'repeat'
+  +4 op=12 v1 = 4
+  +12 op=1a 'shuffle'
+  +16 op=12 v1 = 0
+  +2c op=70 call Lcom/android/launcher2/utils/WidgetAvUtils;.setRepeatIcon
+47af4 WidgetAvUtils$AlbumArtTask.doInBackground header+insns 315299655bdcdf668c07c6d29e4a132fa3ba97e1b7a64fa55dac9e134112f53a
+  +2c op=71 call Landroid/graphics/BitmapFactory;.decodeByteArray
+4d734 WidgetAvUtils.getArtwork header+insns 502a0507189086dfca42c3b139531881d19707e04f346da962a729f219e57ba4
+  +c6 op=71 call Landroid/graphics/BitmapFactory;.decodeByteArray
+  +25c op=71 call Landroid/graphics/BitmapFactory;.decodeStream
+  +3f2 op=6e call Landroid/graphics/Bitmap;.recycle
+5f480 WidgetClimateView$1.onClick header+insns 389ddcf8bede6bc7c1d4291149271eb48517696ce623a33f8f1757b73ec04f9d
+  +1c op=71 call Lcom/android/launcher2/utils/WidgetAvUtils;.isPowerStatus
+  +3c op=1a 'com.hkmc.telematics.service.apps.climate.REQUEST_CLIMATE'
+
+app/HKMC_AllMenu
+10cc4 ApplicationMenu.onCreate header+insns e35c8eebccb362a2f614624670332b1d9aacf1776a66177553651028d46cded7
+  +92 op=6e call Lcom/hkmc/gpm/GpmManager;.addGpmListerner
+10e6c ApplicationMenu.onDestroy header+insns c562df6c322856c9cc47022cea4c8ef35c0263d9638f1def9e849f01994cdf37
+  +6a op=6e call Lcom/hkmc/gpm/GpmManager;.removeGpmListener
+5d64 ApplicationMenu$6.onConnectStatus header+insns 7a0ffe2dec89fca856d5d634e9bcff4c686068fbe0f43b77d8b96d6edf80ca2f
+  +0 op=12 v4 = 1
+  +32 op=12 v1 = 6
+  +34 op=33 branch c0
+  +3c op=71 call Lcom/hkmc/system/app/allmenu/ApplicationMenu;.access$1402
+  +c4 op=12 v2 = 0
+  +c6 op=71 call Lcom/hkmc/system/app/allmenu/ApplicationMenu;.access$1402
+  +cc op=33 branch 84
+c808 ApplicationMenu.access$1402 header+insns 9c110b39833b0e60aa9f25b29a2bfe82c58efe3ef81118e06f770c3e4c7a0a87
+  +0 op=5c Lcom/hkmc/system/app/allmenu/ApplicationMenu;.mGpmConnected
+a6d0 ApplicationMenu$AppsAdapter.getView header+insns e70c98c23fce64d92c63f7e38b52c01ce029cdccad6bcf586afcc749c9f593b7
+  +10ca op=71 call Lcom/hkmc/system/app/allmenu/ApplicationMenu;.access$1400
+  +10fe op=6e call Lcom/hkmc/gpm/GpmManager;.getGpmStatus
+5fcc ApplicationMenu$AppsAdapter$1.onClick header+insns 49c5d1782f9533d6e98c1c870ec5881f589dbefbc0f7c4eb0745d457689bac4e
+  +19c6 op=74 call Lcom/hkmc/gpm/GpmManager;.isBTCallWithOtherDevice
+  +4092 op=74 call Lcom/hkmc/gpm/GpmManager;.getGpmStatus
+
+app/HKMC_MyMenu
+f7d8 MyMenuActivity$5.onConnectStatus header+insns 2af77934cfc29772362534d4f754327e7b5d471bd733e757bc7f89bf8647f29c
+  +0 op=12 v4 = 1
+  +32 op=12 v1 = 6
+  +34 op=33 branch 7c
+  +3c op=71 call Lcom/hkmc/system/app/mymenu/MyMenuActivity;.access$2302
+  +80 op=12 v2 = 0
+  +82 op=71 call Lcom/hkmc/system/app/mymenu/MyMenuActivity;.access$2302
+  +88 op=33 branch 7a
+174b0 MyMenuActivity.access$2302 header+insns 2ebfc1bb5063b5beb1f99e9df03574acfab9843c47c7ea985514856771692395
+  +0 op=5c Lcom/hkmc/system/app/mymenu/MyMenuActivity;.mGpmConnected
+19464 MyMenuActivity.mode_change_index header+insns 92eb82b0ab05c0d66b33c492eaf4ed5927e2c6063d78b89ef4233ef452a4d61d
+  +134 op=1a 'com.google.android.projection.sink'
+  +138 op=1a 'com.google.android.projection.sink.ui.MainActivity'
+
+app/HKMC_MediaGate
+772c MediaGateActivity$MediaModeAvailableReceiver.onReceive header+insns 13de8deadc07c893d61247602acaf5ac57d047250adf40e700936bb772a09a19
+  +14 op=1a 'android.ibox.mode.EXTRA_AVAILABLE'
+8bd0 MediaGateActivity$USBMediaStatusChangeReceiver.onReceive header+insns dc778b7be96e2e37496f006063fba6bd119f91db954a9e2659f6017dc2aab440
+  +44 op=6e call Lcom/hkmc/mode/ModeManager;.getAvailableMediaModes
+  +e2 op=6a Lcom/hkmc/av/app/mediagate/UsbMediaStatusReceiver;.mAvailableImage
+  +e8 op=6a Lcom/hkmc/av/app/mediagate/UsbMediaStatusReceiver;.mAvailableVideo
+  +ee op=6a Lcom/hkmc/av/app/mediagate/UsbMediaStatusReceiver;.mAvailableMusic
+
+framework/com.windriver
+1b8494 LastModeController.restoreLastModeStatus header+insns 39ede31f0b870ad9fee651eb5855eded04f12bc3391b67e3411effa4d23c91e9
+  +12 op=1a '/data/system/lastmodestatus.dat'
+  +11a op=1a 'currentmode'
+  +130 op=1a 'usbvolumeid'
+  +148 op=1a 'usbmediascanfinished'
+  +15c op=1a 'isnavigationforeground'
+  +174 op=70 call Lcom/hkmc/micom/LastModeController;.readModeToggleStatus
+1b8b04 LastModeController.saveLastModeStatus header+insns a6e4b000fc9af7d3ce88163471740670621fbdad5ca404fefb3b0d7833a686b6
+  +4 op=1a '/data/system/lastmodestatus.dat'
+  +3a op=1a 'currentmode'
+  +48 op=1a 'usbvolumeid'
+  +5e op=1a 'usbmediascanfinished'
+  +74 op=1a 'isnavigationforeground'
+  +92 op=70 call Lcom/hkmc/micom/LastModeController;.saveModeChangeStack
+  +98 op=70 call Lcom/hkmc/micom/LastModeController;.saveModeToggleStatus
+  +ac op=1a '/data/system/.tmp'
+1b75c8 LastModeController.onLastDeviceStatus header+insns 3c2d2a0e70ea4ec8d59090bbd69a0f5b72414ca06adf692ba6ef1bb88bcae2e9
+  +1a op=1a 'Update Mode !! - Skip LastDeviceStatus'
+  +15e op=76 call Lcom/hkmc/micom/LastModeController;.getMicomPowerService
+  +246 op=1a 'lastModeOfMicom(0x'
+  +358 op=1a 'Device ID Table Problem. Using default value(FM1)'
+  +4f8 op=1a 'Device ID is not match with IBox'
+  +9b4 op=1a 'com.hkmc.intent.action.LASTMODE_PREPARING'
+  +9be op=1a 'android.ibox.mode.EXTRA_MODE_TYPE'
+1b5a24 LastModeController.restoreLastModeStack_I header+insns 6dd8b9bdb51deea94c57064f1496532317b2a1030abe6738c1aba2692ed2b99a
+  +80 op=1a 'Last Mode resume is pending.'
+  +a8 op=1a 'Last Device Status has not received yet.'
+  +27c op=1a 'Media Scan has not completed yet. (or No items)'
+  +3c6 op=63 Lcom/hkmc/micom/ModeManagerService;.GPM_DIPO_MODEKEY_ENABLED
+  +3ca op=38 branch 1f0
+  +3d2 op=f8 quick slot 229
+  +3da op=39 branch 1f0
+  +3ea op=1a 'GPM is not connected.'
+  +3fe op=70 call Lcom/hkmc/micom/LastModeController;.restoreLastModeStack_I
+  +58e op=1a 'AUX Event has not received yet.'
+  +69a op=1a 'AV off status.'
+
+Predicate examples only (not observed transitions).
+input connected activated home all my
+1 0 0 0 0 0
+2 0 0 0 0 0
+3 0 0 0 0 0
+4 1 0 0 0 0
+5 1 0 0 0 0
+6 1 1 1 1 1
+7 1 1 0 0 0
+
+GD13MY .061 APP 119
+GDDVoiceHandler.exe a4582a6824b79e518876da9d502fc6b4d214fd89b7819a0b30809e0d90f364a8
+  UTF16 file+1df4c 자택
+  UTF16 file+1dfa8 특별등록지점
+GDdmedia.exe 2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7
+  IAT 9f6e0 LibUSB.dll lUSBGetCurFileIdx
+  IAT 9f6e4 LibUSB.dll lUSBgetMaxFolderFileIndex
+  IAT 9f714 LibUSB.dll lUSBgetListMaxIndex
+  IAT 9f71c LibUSB.dll lUSBSetCurFileIdx
+  IAT 9f720 LibUSB.dll lUSBmmGetCurFileInfo
+  IAT 9f738 LibUSB.dll lUSBgetSubFolderInfoByFolderIndex
+  IAT 9f73c LibUSB.dll lUSBgetFolderIndexByFileIndex
+  IAT 9f740 LibUSB.dll lUSBgetFileInfoByFolderIndex
+  IAT 9f744 LibUSB.dll lUSBgetFullPathNameByFolderIndex
+  IAT 9f74c LibUSB.dll lUSBgetSubFolderName
+  IAT 9f758 LibUSB.dll lUSBgetSubFolderRealIndex
+  IAT 9f760 LibUSB.dll lUSBgetUpFolderIndexByFolderIndex
+  IAT 9f5e4 LibSound.dll lSoundSetSoundAuthority
+  IAT 9f5e8 LibSound.dll lSoundGetMuteValue
+  IAT 9f5ec LibSound.dll lSoundGetSoundAuthority
+  IAT 9f5f4 LibSound.dll lSoundGetVolumeValue
+  IAT 9f64c LibSound.dll lSoundSendFadBalCenterCode
+  IAT 9f654 LibSound.dll lSoundGetFaderValue
+  IAT 9f6a8 LibSystem.dll lSystemSetNAVIBootOK
+  IAT 9f6b8 LibSystem.dll lSystemGetRearViewState
+  IAT 9f6bc LibSystem.dll lSystemSendDispMode_New
+  IAT 9f6cc LibSystem.dll lSystemGetCurrentDispMode
+  IAT 9f6d4 LibSystem.dll lSystemModeChange
+  IAT 9f284 LibBackup.dll lBackupSaveBackupData
+  IAT 9f290 LibBackup.dll lBackupReadBackupData
+LibBackup.dll 66f66d2007497f35219c1abac2003a27160333b5234acdb9979aa8272ed91e6b
+  export RVA 1b48 lBackupGetLastMode
+  export RVA 1b68 lBackupGetUsbLastMode
+  export RVA 1ae8 lBackupReadBackupData
+  export RVA 1af4 lBackupSaveBackupData
+  export RVA 1b00 lBackupSaveCubisBackupData
+  export RVA 1b34 lBackupSetLastMode
+  export RVA 1b58 lBackupSetUsbLastMode
+LibDATC.dll 6923d4dc552a759c941d66f746034876c38d6370a604ad6038dc35fd3e6669c0
+  export RVA 2b2c lDATCGetDrTemp
+  export RVA 2c08 lDATCGetDrTempCnt
+  export RVA 2b44 lDATCGetOutSideTemp
+  export RVA 2b38 lDATCGetPsTemp
+  export RVA 2c24 lDATCGetPsTempCnt
+  export RVA 2b74 lDATCGetTempUnit
+  export RVA 2be4 lDATCIsMaxDrTemp
+  export RVA 2c4c lDATCIsMaxOutTemp
+  export RVA 2bfc lDATCIsMaxPsTemp
+  export RVA 2bd8 lDATCIsMinDrTemp
+  export RVA 2c40 lDATCIsMinOutTemp
+  export RVA 2bf0 lDATCIsMinPsTemp
+LibDMB.dll 0751a3324f51ad9bea07f4eb0895e0bc75a992372065f403b0afca510370b148
+  IAT 10607c LibSound.dll lSoundSetSoundAuthority
+  IAT 106058 LibBackup.dll lBackupSaveBackupData
+LibRadio.dll 24dbe4911ff2db795904a74801861d4cb7a7b520355b6e362adfc04b336c75e1
+  IAT 10706c LibSound.dll lSoundSetSoundAuthority
+  IAT 107050 LibBackup.dll lBackupSaveBackupData
+LibSound.dll fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79
+  ARM 1011e0 read 104060+44
+  ARM 10122c read 104060+48
+  ARM 10123c read 104060+4c
+  export RVA 122c lSoundGetBTVolume
+  export RVA 1124 lSoundGetBeforelastMode
+  export RVA 1178 lSoundGetFaderValue
+  export RVA 11d0 lSoundGetMuteValue
+  export RVA 123c lSoundGetNaviVolume
+  export RVA 1118 lSoundGetSoundAuthority
+  export RVA 11e0 lSoundGetVolumeValue
+  export RVA 129c lSoundSendFadBalCenterCode
+  export RVA 1360 lSoundSendMuteCode
+  export RVA 13a0 lSoundSendMuteToggleCode
+  export RVA 1410 lSoundSendVolumeCode
+  export RVA 1420 lSoundSendVolumeDirectCode
+  export RVA 1440 lSoundSendVolumeDnCode
+  export RVA 1430 lSoundSendVolumeUpCode
+  export RVA 1108 lSoundSetSoundAuthority
+LibSystem.dll 7821aa8c5d2f058004f46fbd3be3011e1322d0ec5fd25fe5d1bf0b61c7280e6b
+  IAT 108070 LibBackup.dll lBackupSaveBackupData
+  IAT 1080d8 LibSound.dll lSoundGetSoundAuthority
+  IAT 1080e0 LibSound.dll lSoundSetSoundAuthority
+  export RVA 11a4 lSystemDeviceStart
+  export RVA 11c8 lSystemGetCurDevID
+  export RVA 13e8 lSystemGetCurrentDispMode
+  export RVA 1204 lSystemGetHKeyCancelDevID
+  export RVA 1290 lSystemGetRearViewState
+  export RVA 1194 lSystemHandleReceivedNaviProtocol
+  export RVA 11b4 lSystemModeChange
+  export RVA 11d8 lSystemSendDispMode
+  export RVA 11ec lSystemSendDispMode_New
+  export RVA 14e8 lSystemSetNAVIBootOK
+LibUSB.dll ee79d6f73e93c8682d68541bed66ee4f8ff8c082fe8b4c183e45aa68cca6d87a
+  ARM 112598 literal 112744 indirect call 1125bc IAT 120170
+  ARM 113c28 literal 113fb0 indirect call 113c30 IAT 120178
+  ARM 1148b0 literal 114a90 indirect call 1148b8 IAT 120178
+  IAT 1201dc LibSound.dll lSoundSetSoundAuthority
+  IAT 120170 LibBackup.dll lBackupSetUsbLastMode
+  IAT 120178 LibBackup.dll lBackupGetUsbLastMode
+  IAT 120180 LibBackup.dll lBackupSaveBackupData
+  export RVA 9944 lUSBFBGetCurFile
+  export RVA 995c lUSBFBGetCurFileIndex
+  export RVA 9a30 lUSBFBGetDirList
+  export RVA 9950 lUSBFBGetNumList
+  export RVA 9924 lUSBFBSetCurFile
+  export RVA 9a1c lUSBFBSetDirListData
+  export RVA 9a3c lUSBFBSetNumofFolder
+  export RVA 9cc8 lUSBGetCurFileIdx
+  export RVA 9cd4 lUSBSetCurFileIdx
+  export RVA 9dcc lUSBgetFileInfoByFolderIndex
+  export RVA 9d50 lUSBgetFolderIndexByFileIndex
+  export RVA 9d88 lUSBgetFullPathNameByFolderIndex
+  export RVA 9cfc lUSBgetListMaxIndex
+  export RVA 9cf0 lUSBgetListType
+  export RVA 9d3c lUSBgetMaxFolderFileIndex
+  export RVA 9d9c lUSBgetSubFolderInfoByFolderIndex
+  export RVA 9d28 lUSBgetSubFolderName
+  export RVA 9d14 lUSBgetSubFolderRealIndex
+  export RVA 9d78 lUSBgetUpFolderIndexByFolderIndex
+  export RVA 9b40 lUSBmmGetCurFileInfo
+BTDB.dll f77ab63caaafec393d0ec23780fcbf8fb53e90eb68369b88890c540c5e8d63bd
+  export RVA 160c ?DeletePhoneBookData@CPhoneBook@@QAAHI@Z
+  export RVA 16bc ?DeletePhoneBookData@CPhoneBook@@QAAHPA_W@Z
+  export RVA 3714 ?DeleteRecentPhone@CRecentPhone@@QAAHPA_W@Z
+  export RVA 37c4 ?DeleteRecentPhoneEx@CRecentPhone@@QAAHI@Z
+  export RVA 1564 ?RemovePhoneBook@CPhoneBook@@QAAHXZ
+  export RVA 158c ?RemovePhoneBookEx@CPhoneBook@@QAAHPA_W@Z
+  export RVA 357c ?RemoveRecentPhone@CRecentPhone@@QAAHXZ
+  export RVA 35a4 ?RemoveRecentPhoneEx@CRecentPhone@@QAAHPA_W@Z
+btHAbigP.exe a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4
+  IAT 9d064 BTDB.dll ?RemovePhoneBookEx@CPhoneBook@@QAAHPA_W@Z
+  IAT 9d068 BTDB.dll ?RemoveRecentPhoneEx@CRecentPhone@@QAAHPA_W@Z
+  IAT 9d06c BTDB.dll ?RemovePhoneBook@CPhoneBook@@QAAHXZ
+  IAT 9d070 BTDB.dll ?RemoveRecentPhone@CRecentPhone@@QAAHXZ
+  IAT 9d07c BTDB.dll ?DeleteRecentPhoneEx@CRecentPhone@@QAAHI@Z
+  IAT 9d080 BTDB.dll ?DeletePhoneBookData@CPhoneBook@@QAAHPA_W@Z
+  IAT 9d084 BTDB.dll ?DeletePhoneBookData@CPhoneBook@@QAAHI@Z
+  UTF16 file+801f0 자동연결설정
+  UTF16 file+82794 최근통화목록 삭제
+  UTF16 file+827a8 전화번호부 삭제
+  UTF16 file+82d14 벨소리음량과 통화음량을 설정합니다
+GDdNavi.exe 9bd1cc489d56ae93f0c169e58111a9f94e5a8f297e2c03169253f73d76152056
+  VA 25414 -> 2f3150 등록지점편집
+  VA 25428 -> 2f311c 안내중지/재개
+  VA 25444 -> 2f30c8 최근검색지
+  VA 25448 -> 2f30bc 최근목적지
+  VA 25ea0 -> 2f311c 안내중지/재개
+  UTF16 file+2e2350 등록지점편집
+  UTF16 file+2e7724 자택
+  UTF16 file+2e8f70 특별등록지점
+  UTF16 file+2e22bc 최근목적지
+  UTF16 file+2e22c8 최근검색지
+  UTF16 file+2e231c 안내중지
