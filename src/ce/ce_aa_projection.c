@@ -1868,8 +1868,15 @@ static int pump_shared_audio(Projection *video)
     video->shared_audio_time += (uint32_t)(tick - video->shared_audio_tick);
     video->shared_audio_tick = tick;
     const uint64_t now = video->shared_audio_time;
-    if (video->busy_deadline && now >= video->busy_deadline)
+    if (video->busy_deadline && now >= video->busy_deadline) {
+#ifdef OASIS_STALL58
+        unsigned in_queue = 0;
+        for (unsigned i=0; i<I30_PLAYBACK_SLOTS; ++i)
+            if (video->audio_output->slots[i].dwFlags & WHDR_INQUEUE) in_queue |= 1U << i;
+        o50(21,4,in_queue,(uint32_t)(now-video->busy_deadline));
+#endif
         return lose_audio_focus(video);
+    }
 #ifdef OASIS_MEDIA_BURST
     unsigned budget = 4U;
 next_block:
@@ -1985,8 +1992,12 @@ next_block:
 #ifdef OASIS_DEV49
     if (video->output_preempted) return retire_preempted_audio(video);
 #endif
-    if (rendered < 0)
+    if (rendered < 0) {
+#ifdef OASIS_STALL58
+        o50(22,4,channels->pending[0],channels->pending[1]);
+#endif
         return lose_audio_focus(video);
+    }
 #ifdef OASIS_PROMPT_GAP
     if (rendered) {
         video->gap_next = now + SHARED_AUDIO_PERIOD_MS;

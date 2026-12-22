@@ -20,6 +20,19 @@ def primary_only(rows):
     return out
 
 
+def scanout_runs(rows):
+    """Never combine pictures across a manual NAVI/surface restart."""
+    runs=[]
+    for row in rows:
+        if row['event']=='start58':
+            runs.append(dict(mode=row['decoder'],shown=0))
+        elif row['event'] in ('sw58','ack') and row['lcd']['visible']:
+            if not runs or runs[-1]['mode']!=('sw' if row['event']=='sw58' else 'dsp'):
+                raise ValueError('LCD without matching START')
+            runs[-1]['shown']+=1
+    return runs
+
+
 def review(path):
     rows = [json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
     lines = path.with_suffix('.log').read_text(encoding='utf-8',errors='replace').splitlines()
@@ -32,6 +45,12 @@ def review(path):
     streams, _ = video_balance(events)
     pictures = [r for r in rows if r['event']=='ack']
     samples = [r for r in rows if r['event']=='progress58' and r.get('video')]
+    writes = None
+    for line in lines:
+        if line.startswith('tx58 '):
+            bulk = ast.literal_eval(line[line.rindex('{'):])
+            writes = {k:bulk.get(k,0) for k in
+                      ('write_calls','write_failed','write_wait_us','write_lt_ms','read_bytes')}
     gaps = []
     for a,b in zip(samples,samples[1:]):
         if b['media'][0]!=a['media'][0] or b['media'][2]<=a['media'][2]:
@@ -43,9 +62,21 @@ def review(path):
             invalid=bool(a['wire'][4] or b['wire'][4] or b['video'][3])))
     if rows[-1]['event']!='end':
         raise ValueError('incomplete run')
-    return dict(trial=path.name,auth=sum(r['event']=='authenticated' for r in rows),
+    runs = scanout_runs(rows)
+    if sum(r['shown'] for r in runs)!=rows[-1]['verified']:
+        raise ValueError('inconsistent display history')
+    trigger = any(r['event']=='music-trigger' for r in rows)
+    uninterrupted = (len(runs)==3 and all(r['shown']>=4 for r in runs)
+                     and rows[-1]['reason']=='cycle' and rows[-1]['released']
+                     and any(r['event']=='nav' and (r.get('fm') or r.get('dmb'))
+                             and not r.get('unresolved') for r in rows))
+    return dict(trial=path.name,shown=[r['shown'] for r in runs],
+        music_cycle=uninterrupted if trigger else None,auth=sum(r['event']=='authenticated' for r in rows),
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
-        streams=streams,counts=stats,gaps=gaps,
+        streams=streams,counts=stats,gaps=gaps,bulk=writes,
+        camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
+        stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
+               for r in rows if r['event']=='nav'],
         unknown=primary_only(rows),
         transition=[r['event'] for r in rows if r['event'].endswith('transition')],
         dsp_lcd=sum(r['lcd']['visible'] for r in pictures),

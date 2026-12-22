@@ -103,6 +103,9 @@ class Fusion(g.Interruptions):
                 self.stop_trial('dirty START')
                 return
             self.starts = starts
+            # A manual display action can produce another START while the
+            # automatic test awaits four pictures. Don't pool these epochs.
+            self.epoch_base58 = self.verified
             self.prior_rgb58 = self.prior_plane57 = None
             self.stream_base = self.observed
             self.mode58 = 'sw' if serial.rfind(b'F58 D start') > serial.rfind(b'F58 X start') else 'dsp'
@@ -142,11 +145,12 @@ class Fusion(g.Interruptions):
             self.acks += 1
             self.record('no-picture', waits=serial.count(b'F58 wait IDR'))
         self.frames58 = frames
-        if self.args.after_music and self.phase57 == 'return' and self.verified>=self.aa57_count+4:
+        if (self.args.after_music and self.phase57 == 'return'
+                and self.verified>=max(self.aa57_count,self.epoch_base58)+4):
             self.stop_trial('cycle')
         if (self.args.interruptions and not self.reason and self.phase57 in ('aa','back')
                 and (not self.args.after_music or self.phase57=='back')
-                and self.verified >= self.aa57_count + 4):
+                and self.verified >= max(self.aa57_count,self.epoch_base58)+4):
             self.request57()
 
     def check_trial(self):
@@ -224,6 +228,7 @@ def launch(args, card, tmp, log):
         assert run.released
         if args.after_music:
             assert run.reason=='cycle' and args.metrics.stats['lc_frames']>=args.after_music
+            assert run.starts==3, 'additional START: assisted run, not an automatic cycle'
         else:
             assert run.reason=='target' and run.verified==args.frames
         assert result['stop']!='guest_error' and run.received==run.acknowledged
@@ -251,6 +256,7 @@ if __name__=='__main__':
     parser.add_argument('--swap',action='store_true')
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
+    parser.add_argument('--trace-stall',action='store_true',help='instrument WaveOut recovery and mixer errors')
     parser.add_argument('--dmb',dest='dmb58',action='store_true',help='use stock no-signal DMB instead of FM')
     parser.add_argument('--frames',type=int,default=12)
     parser.add_argument('--after-music',type=int,default=0,
@@ -266,4 +272,8 @@ if __name__=='__main__':
     if (not args.name.isascii() or not args.name.isalnum()
             or not (12 if args.interruptions else 2)<=args.frames<=512):
         parser.error('alphanumeric name and valid frame target required')
+    if args.trace_stall:
+        del PINS[BUILD/'i30usb.dll']
+        PINS[ROOT/'pcTrace'/BUILD.relative_to(ROOT/'pc3')/'i30usb.dll'] = (
+            '19711f60518d60a6187c215b992ed8a05c0e161653d9f681e8f1a70a1d09dab2')
     g.guest(args, fusion=sys.modules[__name__])

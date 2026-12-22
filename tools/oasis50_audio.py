@@ -184,6 +184,14 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==21:
+            stats['wave_busy_timeout']+=1
+            stats['last_inqueue_mask']=code
+            stats['last_deadline_overrun_ms']=n
+            print('busy58',code,n,self.clock(),flush=True)
+        elif kind==22:
+            stats['mixer_error']+=1
+            print('mix58',code,n,self.clock(),flush=True)
         elif kind==20:
             stats['lc_restart_adts']+=1
         elif kind==19:

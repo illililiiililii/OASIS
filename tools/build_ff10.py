@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False):
+    if trace58 and not fusion58:
+        raise ValueError("audio stall probe requires PC fusion58")
     if _private and mode != 'stock21':
         raise ValueError('Private replay requires stock21')
     destination = _private[0] if _private else OUT/mode
@@ -115,6 +117,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
                 path.write_bytes(flags.encode('ascii') + path.read_bytes())
 
+            if trace58:
+                define('ce_aa_projection.c','OASIS_STALL58')
             shared = 'OASIS_GRACE19 OASIS_OWNER54 OASIS_CLAIM56 OASIS_EXIT55'
             define('ce_aa_native_display.cpp', shared + ' OASIS_RECHECK55 OASIS_CONTACT_RELEASE')
             for name in ('ce_aa_projection.c', 'ce_aa_tls.c', 'ce_wave.c',

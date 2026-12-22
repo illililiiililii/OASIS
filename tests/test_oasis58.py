@@ -140,6 +140,20 @@ class MusicWindow(unittest.TestCase):
         self.assertFalse(Fusion.stock_dmb58(rgb))
         self.assertFalse(Fusion.stock_dmb58(rgb[:-1]))
 
+    def test_assisted_cycle_is_not_automatic(self):
+        import json
+        from oasis58_review import scanout_runs
+        event = dict(event='sw58',lcd={'visible':True})
+        start = dict(event='start58',decoder='sw')
+        runs = scanout_runs([start,event,event,event,start,event])
+        self.assertEqual([r['shown'] for r in runs],[3,1])
+        with self.assertRaises(ValueError):
+            scanout_runs([dict(start,decoder='dsp'),event])
+        data=json.loads((ROOT/'docs/research/gd13my-hardware-acceleration/oasis58/results.json').read_text())
+        j=next(r for r in data if r['trial']=='traceJ')
+        self.assertEqual(j['shown'], [9,3,3,3,1])
+        self.assertIs(j['music_cycle'],False)
+
     def test_unrecognized_stock_content(self):
         from oasis58_review import primary_only
         layers = dict(event='layers',ticks=39,pictures=10,lcd='a',primary='a')
