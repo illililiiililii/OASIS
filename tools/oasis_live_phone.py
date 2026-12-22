@@ -168,17 +168,19 @@ class Run(DspMixin, v.NativeMenuVideoRun):
             self.stop_at = monotonic() + 40
             self.phone_port.shutdown()
 
+    stream_base = 0
+
     def sample(self):
         self.acks += 1
         now = monotonic()
         pics = self.options.pictures
         if len(pics) == self.observed:
             self.record('ack-no-picture')
-            if self.observed:
+            if self.observed != self.stream_base:
                 self.stop_trial('missing DSP output')
             return
         replies = pics[self.observed:]
-        retry = (not self.observed and len(replies) == 2 and replies[0]['black']
+        retry = (self.observed == self.stream_base and len(replies) == 2 and replies[0]['black']
                  and replies[0]['input_sha256'] == replies[1]['input_sha256'])
         if len(replies) != 1 and not retry:
             self.stop_trial('unmatched DSP replies')
@@ -194,7 +196,7 @@ class Run(DspMixin, v.NativeMenuVideoRun):
                     and not item['outside'] and not item['missing']
                     and previous <= item['submit'] <= item['reply']
                     <= item.get('irq_ack', -1) <= item.get('released', -1) <= tick
-                    and item['size'] == item['consumed'] and item['seq'] == self.observed)
+                    and item['size'] == item['consumed'] and item['seq'] == self.observed-self.stream_base)
             previous = item.get('released', -1)
         if retry and pic['black'] and not pic.get('normal_black_retry'):
             good = False

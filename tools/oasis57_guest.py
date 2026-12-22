@@ -106,23 +106,56 @@ class Interruptions(Run):
         tick = self.clock_ticks()
         if not (self.previous_ack_tick <= pic['submit'] <= pic['reply'] <=
                 pic.get('irq_ack',-1) <= pic.get('released',-1) <= tick and
-                pic['seq'] == self.observed+1 and pic['fenced'] and
+                pic['seq'] == self.observed-self.stream_base+1 and pic['fenced'] and
                 not (pic['status'] or pic['missing'] or pic['outside']) and
                 pic['size'] == pic['consumed']):
             return False
         lcd = screen(self,pic)
-        if (lcd['visible'] or lcd.get('lcd_rgb') != BLACK or
-                (lcd['overlays'] and (lcd.get('vid') != 2 or
-                 lcd.get('plane_sha256') != self.prior_plane57))):
+        if lcd['visible']:
+            return False
+        label = 'blank-transition'
+        if lcd.get('lcd_rgb') == BLACK:
+            if lcd['overlays'] and (lcd.get('vid') != 2 or
+                    lcd.get('plane_sha256') != self.prior_plane57):
+                return False
+        elif self.phase57 == 'rear' and 'vid' not in lcd:
+            # Recognize the emulator's actual numbered test pattern, not
+            # just an enabled overlay, and never treat it as an AA sample.
+            from oasis_aa_safety import SafetyMixin
+            number = SafetyMixin.safety_number(self)
+            if number is None or self.rear_camera.frames <= self.first_cam57:
+                return False
+            self.camera57.add(number)
+            label = 'camera-transition'
+        else:
             return False
         self.acks += 1
         self.observed += 1
         self.previous_ack_tick = tick
-        self.record('blank-transition',owner=self.phase57,seq=pic['seq'],
+        self.record(label,owner=self.phase57,seq=pic['seq'],
                     retired=pic['released'],planes=lcd['overlays'])
         return True
 
+    last_start57 = -1
+
     def sample(self):
+        # .061 INIT restarts the token sequence at one. The CE receiver
+        # also acknowledges the SPS/PPS before submitting its first IDR.
+        start = self.uart.output.rfind(b'i30 CE H.264 video stream started.')
+        if start > self.last_start57:
+            self.last_start57 = start
+            if self.observed:
+                proof = self.options.surface
+                if (self.phase57 not in ('back','return') or proof.active or proof.pending
+                        or proof.published is not None or proof.retired != self.observed
+                        or len(self.options.pictures) != self.observed):
+                    self.stop_trial('unclean stream boundary')
+                    return
+                self.stream_base = self.observed
+                self.record('restart', base=self.stream_base)
+        elif self.observed and len(self.options.pictures)==self.observed:
+            self.stop_trial('no picture outside START')
+            return
         if self.transition57():
             return
         before = self.verified
@@ -137,6 +170,7 @@ class Interruptions(Run):
         if self.phase57 == 'aa' and not self.args.fm_only:
             self.phase57 = 'rear'
             self.camera57 = set()
+            self.first_cam57 = self.rear_camera.frames
             self.micom.report_rear_view(True)
         else:
             self.phase57 = 'fm'
