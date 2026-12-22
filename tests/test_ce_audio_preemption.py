@@ -75,6 +75,18 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_worker_wave_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_compact54_one_hour_pcm_order(self):
+        self.run_arm('ce_compact54_soak.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_audio54_ownership(self):
+        self.run_arm('ce_audio54.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_checked_home54_options(self):
+        self.run_arm('ce_oasis54_options.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_covered_map_is_not_app_list_exit(self):
         self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
                      '-DOASIS_GRACE19','-DOASIS_OWNER54')
@@ -249,7 +261,7 @@ class AudioPreemption(unittest.TestCase):
                 limit = 5000000
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
-            if source in ('ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
+            if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
                 cpu.emu_start(entry, 0xfe000, timeout=600_000_000)
             else:
                 cpu.emu_start(entry, 0xfe000, count=limit)
