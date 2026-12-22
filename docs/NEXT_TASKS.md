@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 순정 전환 유휴·종료 시 CE와 USB 소유자를 먼저 확인한다. 첫 12 AU의 WaveOut 슬롯 반환과 실제 OUT 완료를 함께 측정한다. 미등과 후진은 AV 원 소유자에서 세션별 최신 상태만 전달한다. 장기 통화 키는 순정 의미 확인 전 보존, 충돌 시 통화 화면 버튼 검토. [35개 근거](research/gd13my-hardware-acceleration/oasis53/FEATURES.md). A010 동결, 실기·DSP HOLD.
+
 [OASIS 52 · 두 세대 제품 사전 연구](research/gd13my-hardware-acceleration/oasis52/README.md) · 순정 메뉴·내비 전환 유휴와 종료 자원 해제를 앱 목록 종료와 분리한다. 음악 중 DATA→ACK, 실제 OUT 완료, 새 호스트 헤더, 초기 12 AU와 WaveOut 첫 완료를 대조한다. NATIVE 이후 늦게 도착한 영상과 새 START 뒤 표시를 구분한다. 병행 가능한 작업은 상태·오류 안내 기준과 터치 경계 검증이다. 홈·설정·버튼·기본값 확정 전 전체 개편 보류. A010 동결, 실기·DSP HOLD.
 
 [OASIS 51 · USB 대기와 AAC 재개](research/gd13my-hardware-acceleration/oasis51/README.md) 12월 22일. recover51의 기동 초기에 WaveOut 슬롯 4개의 첫 완료, 출력 대기와 음악 수신 시각을 함께 계측한다. 음악 490개 동안 새 영상이 없었던 구간은 USB 영상 헤더 유무부터 구분한다. 포화 없이 음악과 영상을 동시에 유지하고 실제 기기 측정 전에는 후보를 승격하지 않는다. 기존 8초와 ACK, 엄격한 TLS, A010 동결 및 실기·DSP HOLD 유지.

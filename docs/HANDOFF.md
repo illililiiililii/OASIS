@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 기준 6c4e764. 2d964b2 순정 ARM 및 공간 검사, 7198a0c 미등·후진·NAVI·영상 시험. [35개 판정](research/gd13my-hardware-acceleration/oasis53/FEATURES.md) A3 B20 C9 D1 U2. 시동 홈, AA 자동 실행 기본 끄기, NAVI 전환 등 확정 요구는 보고서에 반영했다. 사용자 선택과 실제 상태를 구분한다. 일반 음량은 BT·내비 보고로도 바뀐다. 방향 제어와 HFP·경고음 실물 확인 전 쓰기 금지. 51 후보를 유지하고 기동 포화·영상 정체·순정 전환 유휴를 우선한다. A010 동결, 실기·DSP HOLD.
+
 [OASIS 52 · 두 세대 제품 사전 연구](research/gd13my-hardware-acceleration/oasis52/README.md) · 137f1c2 기준. [GDAS와 .061 분기 대조](research/gd13my-hardware-acceleration/oasis52/FIRMWARE.md) 및 [34개 기능](research/gd13my-hardware-acceleration/oasis52/FEATURES.md). 4세대 홈·전체·마이메뉴의 상태 6 비교, LastModeController와 순정 USB·음량·내비 참조를 확인했다. recover51의 영상 38~40은 NATIVE 이후 STOP 전 도착분, 후방 해제·재시작 뒤 첫 DATA는 41이다. 상태 전달·오류 안내와 복귀 판단부터 분리한다. 51 실행 후보와 UI를 변경하지 않았다. 레이아웃·기본값·키 논의 대기. Gate 0 준비 유지, A010 동결, 실기·DSP HOLD.
 
 [OASIS 51 · USB 대기와 AAC 재개](research/gd13my-hardware-acceleration/oasis51/README.md) 12월 22일. ee3958e 기준 PC 후보만 추가했다. c5d6322는 USB 대기, a8911a0은 1024→960 샘플 출력 주기와 포화 격리, cdd6408은 기존 세션 재개다. 개발 기준은 recover51, 비교는 join·cadence다. pace와 yield51은 실패 조건 분석용이다. 실폰 재생 중 영상 정체와 기동 직후 포화가 남는다. 승인된 PC 절차로 삼성폰 일반 USB 복귀를 확인했다. A009·기존 후보 보존, A010 동결, Gate 0 키트 유지, 실기·DSP HOLD.
