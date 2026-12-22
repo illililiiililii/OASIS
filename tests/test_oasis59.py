@@ -36,6 +36,17 @@ class TestCombined(unittest.TestCase):
         self.assertEqual(rows[0]['observed_ms'],540)
         self.assertTrue(inputs59([touch,music,video],[],[])[0]['data'])
 
+    def test_goodbye_requires_local_request_and_ordered_release(self):
+        from oasis58_live import local_exit59, AUTH
+        from oasis_live_phone import RELEASE
+        req=b'OASIS local GOODBYE sent.'
+        ack=b'OASIS authenticated GOODBYE reply.'
+        stats={'exit_service':1}
+        self.assertTrue(local_exit59(AUTH+req+ack+RELEASE,stats))
+        for seq in (AUTH+req+RELEASE,AUTH+ack+req+RELEASE,AUTH+req+ack+RELEASE+RELEASE):
+            self.assertFalse(local_exit59(seq,stats))
+        self.assertFalse(local_exit59(AUTH+req+ack+RELEASE,{}))
+
     def test_body(self):
         rgb=bytes(1152000)
         digest=sha256(rgb[-960000:]).hexdigest()

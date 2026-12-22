@@ -92,7 +92,16 @@ def review(path):
     if sum(r['shown'] for r in runs)!=rows[-1]['verified']:
         raise ValueError('inconsistent display history')
     trigger = any(r['event']=='music-trigger' for r in rows)
-    uninterrupted = (len(runs)==3 and all(r['shown']>=4 for r in runs)
+    sequence=[r['mode'] for r in runs]
+    uninterrupted = (sequence in (['sw','dsp','sw'],['dsp','sw','dsp'])
+                     and all(r['shown']>=4 for r in runs)
+                     and sum(r['event']=='authenticated' for r in rows)==1
+                     and sum(r['event']=='music-trigger' for r in rows)==1
+                     and any(r['event']=='clear' and r.get('numbers',0)>=2 for r in rows)
+                     and len(streams)==3 and all(s['unmatched']==s['failed']==0 for s in streams)
+                     and rows[-1]['received']==rows[-1]['acknowledged']
+                     and rows[-1]['retired']==rows[-1]['pictures']
+                     and not (writes and writes['write_failed'])
                      and rows[-1]['reason']=='cycle' and rows[-1]['released']
                      and any(r['event']=='nav' and (r.get('fm') or r.get('dmb'))
                              and not r.get('unresolved') for r in rows))

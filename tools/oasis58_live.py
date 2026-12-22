@@ -25,7 +25,7 @@ PINS = {
 
 def prepare(args, blobs):
     args.metrics = AudioMonitor(blobs['i30usb.dll'])
-    if args.enhanced or args.tail59 or args.reclaim59:
+    if args.enhanced or args.tail59 or args.reclaim59 or args.return59:
         from collections import deque
         args.metrics.lines = deque(maxlen=32768)
     if args.swap:
@@ -60,6 +60,17 @@ def music_window(stats, prior, target):
                        and not stats['music_ack_failed'])
 
 
+def local_exit59(serial, stats):
+    """The phone response and UI release must belong to this one local exit."""
+    from oasis_live_phone import RELEASE
+    markers=(AUTH,b'OASIS local GOODBYE sent.',b'OASIS authenticated GOODBYE reply.',RELEASE)
+    if any(serial.count(m)!=1 for m in markers):
+        return False
+    indices=[serial.index(m) for m in markers]
+    return (indices==sorted(indices) and
+            stats.get('exit_touch_poll',0)+stats.get('exit_service',0)>0)
+
+
 class Fusion(g.Interruptions):
     music58 = None
     dmb_verified58 = False
@@ -74,6 +85,12 @@ class Fusion(g.Interruptions):
     observe = Trial.observe
     report_media = Trial.report_media
     operator58 = None
+
+    def stop_trial(self,reason):
+        if (reason=='unexpected release' and getattr(self.args,'manual_exit',False)
+                and self.verified>=4 and local_exit59(self.uart.output,self.monitor.stats)):
+            reason='authenticated local exit'
+        super().stop_trial(reason)
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
@@ -241,7 +258,11 @@ def launch(args, card, tmp, log):
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
         assert run.released
-        if args.after_music:
+        if args.manual_exit:
+            assert run.reason=='authenticated local exit' and run.verified>=4
+            assert not tx.failed and not tx.left and not bulk.stats['write_failed']
+            assert not args.metrics.stats['video_ack_failed'] and not args.metrics.stats['music_ack_failed']
+        elif args.after_music:
             assert run.reason=='cycle' and args.metrics.stats['lc_frames']>=args.after_music
             assert run.starts==3, 'additional START: assisted run, not an automatic cycle'
         else:
@@ -272,6 +293,7 @@ if __name__=='__main__':
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
     parser.add_argument('--enhanced',action='store_true',help='add Home, AV and BT only to this COW image')
+    parser.add_argument('--return59',action='store_true',help='completed WaveOut recheck with original USB framing')
     parser.add_argument('--reclaim59',action='store_true',help='tail59 plus completed WaveOut header recheck')
     parser.add_argument('--tail59',action='store_true',help='use bounded final-packet aggregation on music and guidance')
     parser.add_argument('--trace-stall',action='store_true',help='instrument WaveOut recovery and mixer errors')
@@ -279,7 +301,12 @@ if __name__=='__main__':
     parser.add_argument('--frames',type=int,default=12)
     parser.add_argument('--after-music',type=int,default=0,
                         help='start stock interruptions after N decoded blocks and nonzero WaveOut')
+    parser.add_argument('--manual-exit',action='store_true',help='require local GOODBYE and authenticated reply before release')
     args = parser.parse_args()
+    if args.manual_exit:
+        if args.swap or args.interruptions or args.after_music or args.dmb58 or not args.controls:
+            parser.error('manual exit requires controls and a separate uninterrupted trial')
+        args.frames=512
     if args.after_music:
         if not args.controls or not 32<=args.after_music<=1024:
             parser.error('requires --controls and 32..1024 blocks')
@@ -290,9 +317,16 @@ if __name__=='__main__':
     if (not args.name.isascii() or not args.name.isalnum()
             or not (12 if args.interruptions else 2)<=args.frames<=512):
         parser.error('alphanumeric name and valid frame target required')
-    if sum((args.tail59,args.trace_stall,args.reclaim59))>1:
+    if sum((args.tail59,args.trace_stall,args.reclaim59,args.return59))>1:
         parser.error('choose one pinned transport')
-    if args.reclaim59:
+    if args.samsung and (args.tail59 or args.reclaim59):
+        parser.error("tail aggregation stalled before first IDR; preflight only")
+    if args.return59:
+        ROOT=g.WORK/'astra59'
+        del PINS[BUILD/'i30usb.dll']
+        PINS[ROOT/'return59'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+            'f88695e20790837471d1d508530e8203cb352ec1bf95d19743adde04c61419ac')
+    elif args.reclaim59:
         ROOT=g.WORK/'astra59'
         del PINS[BUILD/'i30usb.dll']
         PINS[ROOT/'one'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
