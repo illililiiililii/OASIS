@@ -33,13 +33,39 @@ def scanout_runs(rows):
     return runs
 
 
+def inputs59(events, rows, lines):
+    """Bound observations by release, the next source change or a new touch."""
+    limits=[r['ticks'] for r in rows if r['event'] in ('rear','fm','dmb','nav','detach')]
+    limits.extend(int(line.split()[-1]) for line in lines if line.startswith(
+        ('rear ','operator radio ','operator dmb ','operator menu ','operator nav ')))
+    _,balance=video_balance(events)
+    result=[]
+    for i,e in enumerate(events):
+        if e[2:5]!=[7,1,3]:
+            continue
+        cutoff=min((t for t in limits if t>e[1]),default=events[-1][1]+1)
+        last=e
+        hit=False
+        for r in events[i+1:]:
+            if r[1]>=cutoff or r[2:5] in ([7,1,2],[1,3,0x8001],[1,3,0x8002]):
+                break
+            last=r
+            if r[2:5]==[1,3,0]:
+                hit=True
+                break
+        result.append(dict(data=hit,observed_ms=last[0]-e[0],unmatched=balance.get(i),
+                           music=last[9]-e[9],ch3_complete=last[6]-e[6]))
+    return result
+
+
 def review(path):
     rows = [json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
     lines = path.with_suffix('.log').read_text(encoding='utf-8',errors='replace').splitlines()
     def field(name):
         return ast.literal_eval(next(line[len(name):] for line in lines if line.startswith(name)))
     events = field('timeline50 ')
-    if len(events)>=4096:
+    limits = {r.get('observed_limit',4096) for r in rows if r['event']=='progress58'}
+    if len(limits)>1 or len(events)>=next(iter(limits),4096):
         raise ValueError('timeline may have wrapped, no per-stream credit proof')
     stats = field('stats58 ')
     streams, _ = video_balance(events)
@@ -73,7 +99,8 @@ def review(path):
     return dict(trial=path.name,shown=[r['shown'] for r in runs],
         music_cycle=uninterrupted if trigger else None,auth=sum(r['event']=='authenticated' for r in rows),
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
-        streams=streams,counts=stats,gaps=gaps,bulk=writes,
+        streams=streams,counts=stats,gaps=gaps,bulk=writes,inputs=inputs59(events,rows,lines),
+        transfer=next((ast.literal_eval(line[7:]) for line in lines if line.startswith('flow59 ')),None),
         camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
                for r in rows if r['event']=='nav'],

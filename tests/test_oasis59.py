@@ -1,0 +1,72 @@
+"""OASIS 59 PC evidence and transport regression tests."""
+from types import SimpleNamespace
+import unittest
+from hashlib import sha256
+from oasis58_source import PLAN, Direct59
+from oasis59_dispatch import pair
+from oasis59_flow import follow
+from oasis59_product import body
+from oasis50_audio import Wire
+
+
+class TestCombined(unittest.TestCase):
+    def test_full_sequence(self):
+        ops=[op for tick,op in Direct59.plan]
+        self.assertEqual(ops[7:11],['probe-ipod58','rear','clear','menu'])
+        self.assertEqual(ops[:8]+ops[10:],[op for tick,op in PLAN])
+        self.assertEqual(ops.count('rear'),3)
+        self.assertEqual(ops.count('clear'),3)
+        self.assertEqual(sorted(Direct59.plan),list(Direct59.plan))
+
+    def test_dispatch_is_not_fifo_across_windows(self):
+        def event(owner,sp,t,done=False):
+            return dict(owner=owner,sp=sp,ticks=t,pc='0x1bc9c' if done else '0x1bc98')
+        a,b,c=event(1,3,7),event(2,3,8),event(1,7,9)
+        self.assertEqual(pair([a,b,c,event(1,7,14,True),event(2,3,19,True)]),
+                         ([(c,5),(b,11)],[a]))
+
+    def test_censor(self):
+        from oasis58_review import inputs59
+        touch=[100,1,7,1,3,0,10,0,2,0]
+        music=[640,3,1,4,0,0,10,2,2,2]
+        video=[840,5,1,3,0,0,11,2,3,2]
+        rows=inputs59([touch,music,video],[],['operator radio 4'])
+        self.assertFalse(rows[0]['data'])
+        self.assertEqual(rows[0]['music'],2)
+        self.assertEqual(rows[0]['observed_ms'],540)
+        self.assertTrue(inputs59([touch,music,video],[],[])[0]['data'])
+
+    def test_body(self):
+        rgb=bytes(1152000)
+        digest=sha256(rgb[-960000:]).hexdigest()
+        self.assertTrue(body(b'x'+rgb[1:],digest))
+        self.assertFalse(body(rgb[:-1]+b'x',digest))
+        self.assertFalse(body(rgb[1:],digest))
+
+    def test_timing(self):
+        rx,tx=Wire(),Wire()
+        def read(data):
+            rx.feed(data)
+            return data
+        def write(data):
+            tx.feed(data)
+            return len(data)
+        def invoke(fn,*args):
+            return fn(*args)
+        clock=iter(range(0,20000000,1000000))
+        p=SimpleNamespace(backend=SimpleNamespace(invoke=invoke))
+        c=follow(p,rx,tx,lambda:next(clock))
+        def call(fn,ch):
+            data=bytes((ch,11,0,1,99))
+            self.assertEqual(p.backend.invoke(fn,data),data if fn is read else len(data))
+        call(read,3)
+        call(write,3)
+        call(read,4)
+        call(read,3)
+        self.assertEqual((c['gap_us'],c['music_in_gap'],c['in_calls'],c['since_video_out_us']),
+                         (6000,1,2,4000))
+        def read(_):
+            raise TimeoutError()
+        with self.assertRaises(TimeoutError):
+            p.backend.invoke(read,None)
+        self.assertEqual(c['read_exception'],1)

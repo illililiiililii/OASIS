@@ -25,6 +25,9 @@ PINS = {
 
 def prepare(args, blobs):
     args.metrics = AudioMonitor(blobs['i30usb.dll'])
+    if args.enhanced or args.tail59 or args.reclaim59:
+        from collections import deque
+        args.metrics.lines = deque(maxlen=32768)
     if args.swap:
         blobs['Swap58.PC'] = b'PC58'
 
@@ -161,6 +164,9 @@ class Fusion(g.Interruptions):
             s = self.monitor.stats
             tx = self.tx58
             self.record('progress58', events=len(self.monitor.lines),
+                        usb=[w.read_calls,w.full512,w.large_reads,tx.read_calls],
+                        activity=[s['touch_down'],s['touch_up'],s['temporary_loss'],s['lc_rejoin']],
+                        observed_limit=self.monitor.lines.maxlen,
                         video=[w.fragments[3],int(3 in w.open_channels),tx.counts[3],
                                int(tx.failed),s['rx_ch3'],s['video_ack_failed']],
                         resources=v.sample_free_pages(self), wire=[w.counts[3],w.counts[4],w.total,w.left,int(w.failed)],
@@ -192,6 +198,8 @@ def launch(args, card, tmp, log):
         bulk = Bulk(phone)
         tx = watch_tx(phone)
         args.metrics.watch(phone)
+        from oasis59_flow import follow
+        flow = follow(phone,args.metrics.wire,tx)
         run = Fusion(g.ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
             tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,
             assist_navi_start=True,assist_touch_calibration=True,usb_clock_units=64000000,
@@ -217,6 +225,13 @@ def launch(args, card, tmp, log):
                 print('diagnostics58', {k:u.count(k.encode()) for k in
                     ('FAULT:', 'FF10:', 'F58 wait IDR','OASIS38','i30 CE audio route: Android Auto USB.',
                      'Entering software fallback.', 'F58 X start','F58 D start')},flush=True)
+                flow.update(read_calls=args.metrics.wire.read_calls,full512=args.metrics.wire.full512,
+                            large=args.metrics.wire.large_reads,tx_music=tx.counts[4],
+                            goodbyes=u.count(b'OASIS authenticated GOODBYE reply.'),
+                            rx_failure=u.count(b'could not receive a protected AAP message'),
+                            poll_failure=u.count(b'USB receive interrupted by projection output failure'),
+                            tx_video=tx.counts[3],rx_video=args.metrics.wire.counts[3])
+                print('flow59',dict(flow),flush=True)
                 print('tx58', dict(tx.counts), tx.failed, tx.left, dict(bulk.stats),flush=True)
                 print('stats58',dict(args.metrics.stats),flush=True)
                 args.metrics.finish()
@@ -256,6 +271,9 @@ if __name__=='__main__':
     parser.add_argument('--swap',action='store_true')
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
+    parser.add_argument('--enhanced',action='store_true',help='add Home, AV and BT only to this COW image')
+    parser.add_argument('--reclaim59',action='store_true',help='tail59 plus completed WaveOut header recheck')
+    parser.add_argument('--tail59',action='store_true',help='use bounded final-packet aggregation on music and guidance')
     parser.add_argument('--trace-stall',action='store_true',help='instrument WaveOut recovery and mixer errors')
     parser.add_argument('--dmb',dest='dmb58',action='store_true',help='use stock no-signal DMB instead of FM')
     parser.add_argument('--frames',type=int,default=12)
@@ -272,8 +290,25 @@ if __name__=='__main__':
     if (not args.name.isascii() or not args.name.isalnum()
             or not (12 if args.interruptions else 2)<=args.frames<=512):
         parser.error('alphanumeric name and valid frame target required')
-    if args.trace_stall:
+    if sum((args.tail59,args.trace_stall,args.reclaim59))>1:
+        parser.error('choose one pinned transport')
+    if args.reclaim59:
+        ROOT=g.WORK/'astra59'
+        del PINS[BUILD/'i30usb.dll']
+        PINS[ROOT/'one'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+            '0eed1ad8486180ddc586dbe552b6e6184eb3b87f607c82d1ec231693935fe018')
+    elif args.tail59:
+        ROOT=g.WORK/'astra59'
+        del PINS[BUILD/'i30usb.dll']
+        PINS[ROOT/'tail'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+            '0d7ea4db476dd6160f58332603f9af4f5b0ed1fd9e275c71c9015bd4908d6993')
+    elif args.trace_stall:
         del PINS[BUILD/'i30usb.dll']
         PINS[ROOT/'pcTrace'/BUILD.relative_to(ROOT/'pc3')/'i30usb.dll'] = (
             '19711f60518d60a6187c215b992ed8a05c0e161653d9f681e8f1a70a1d09dab2')
+    if args.enhanced:
+        from oasis59_product import fm, dmb
+        ROOT=g.WORK/'astra59'
+        Fusion.fm_body=staticmethod(fm)
+        Fusion.stock_dmb58=staticmethod(dmb)
     g.guest(args, fusion=sys.modules[__name__])

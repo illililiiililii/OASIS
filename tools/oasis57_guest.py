@@ -66,6 +66,10 @@ def guest(args, *, fusion=None):
         with mount(2,True) as fs:
             assert not fs.exists('/i30-aa-accel.opt')
             fs.writebytes('/i30-aa-accel.opt',accel)
+        enhanced=getattr(args,'enhanced',False)
+        if enhanced:
+            from oasis59_product import install_preview, verify_preview
+            preview=install_preview(image,parts[0]['lba'],sectors)
         with mount(0,True) as fs:
             root='/Application/NAVI/'
             for name,data in blobs.items():
@@ -77,6 +81,8 @@ def guest(args, *, fusion=None):
                     continue
                 fs.writebytes(path,data)
         with mount(0) as fs:
+            if enhanced:
+                verify_preview(fs,preview)
             for name,data in blobs.items():
                 assert fs.readbytes(root+name)==data
         with mount(2) as fs:
@@ -103,6 +109,7 @@ def stock_fm57(frame):
 
 class Interruptions(Run):
     """Exercise stock owners. Count only fresh, fully verified scanout."""
+    fm_body = staticmethod(stock_fm57)
     phase57 = 'aa'
     aa57_count = 0
     fm_verified57 = False
@@ -149,7 +156,7 @@ class Interruptions(Run):
         elif self.phase57 in ('fm','dmb') and (not lcd['overlays'] or
                 lcd.get('plane_sha256') == self.prior_plane57):
             _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
-            if (self.stock_dmb58(frame) if self.phase57=='dmb' else stock_fm57(frame)):
+            if (self.stock_dmb58(frame) if self.phase57=='dmb' else self.fm_body(frame)):
                 label = self.phase57+'-transition'
             else:
                 # Preserve failure, but allow stock to finish painting so
@@ -252,7 +259,7 @@ class Interruptions(Run):
                 self.record('nav', planes=result.get('uyvy_planes'), dmb=self.dmb_verified58,
                             unresolved=self.unresolved57)
             else:
-                self.fm_verified57 = stock_fm57(pixels)
+                self.fm_verified57 = self.fm_body(pixels)
                 self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
                             unresolved=self.unresolved57)
             self.micom.request_display('navigation')

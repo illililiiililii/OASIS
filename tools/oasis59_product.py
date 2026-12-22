@@ -1,0 +1,41 @@
+"""Enhanced PC overlay. Core AA never imports optional artwork by default."""
+from hashlib import sha256
+from oasis32_view import Partition, PyFatBytesIOFS
+from oasis47_phone import home_images
+import oasis58_av
+
+
+def install_preview(image, bounds, sectors):
+    app,pins=home_images('claim56','--home59',True,True)
+    volume=Partition(image,bounds,sectors,True)
+    with PyFatBytesIOFS(volume) as fs:
+        for name in app:
+            if sha256(fs.readbytes(name)).hexdigest()!=pins[name][0]:
+                raise ValueError('unexpected .061 application')
+        layout=oasis58_av.overlay(fs,volume)
+        for name,data in app.items():
+            fs.remove(name)
+            fs.writebytes(name,data)
+    return layout,app
+
+
+def verify_preview(fs, preview):
+    layout,app=preview
+    oasis58_av.verify(fs,layout)
+    for name,data in app.items():
+        if fs.readbytes(name)!=data:
+            raise ValueError('enhanced application readback mismatch')
+    print('home59 readback',len(app),sum(map(len,app.values())),flush=True)
+
+
+def body(frame, digest):
+    # The upper 80 lines include the variable clock and the volume indicator.
+    return bool(frame and len(frame)>=1152000 and sha256(bytes(frame[-960000:])).hexdigest()==digest)
+
+
+def fm(frame):
+    return body(frame,'92807f3cee3ee981a513d1ecde4433f19fe94b2c17d00850346954125b10a2f5')
+
+
+def dmb(frame):
+    return body(frame,'fb3efb5490029b9fb69e36035927ee280339d782f536a5f694031d468b3f31ed')
