@@ -92,6 +92,13 @@ static void manage55(U row){
         }
         options54();
 #ifdef OASIS_HOME56
+#ifdef OASIS_HOME60
+    } else if(h->settings_open==7){
+        if(row!=3)return;
+        h->settings_open=4;
+    } else if(h->settings_open==4 && row==0){
+        h->settings_open=7;
+#endif
     } else if(h->settings_open==4){
         if(row!=3)return;
         h->settings_open=5;
@@ -195,6 +202,22 @@ static int paint55(CE_HANDLE dc){
         return 1;
     }
 #endif
+#ifdef OASIS_HOME60
+    if(home_state.settings_open==7){
+        // Display-only build data. Never touch the OEM version record.
+        i30_ui_text(dc,home_state.heading,L"OASIS",(CeRect){432,82,620,129},I30_UI_TEXT,0);
+        i30_ui_text(dc,home_state.body,L"60.1  개선형",(CeRect){615,82,772,129},0xffd582,I30_UI_CENTER);
+        i30_ui_text(dc,home_state.body,L"Open Auto System",
+                    (CeRect){432,123,768,149},I30_UI_MUTED,0);
+        i30_ui_text(dc,home_state.body,L"Integration Suite",
+                    (CeRect){432,149,768,175},I30_UI_MUTED,0);
+        i30_ui_fill(dc,(CeRect){432,180,768,181},I30_UI_RULE);
+        i30_ui_text(dc,home_state.body,L"기반 소프트웨어",(CeRect){432,181,773,219},I30_UI_MUTED,0);
+        i30_ui_text(dc,home_state.body,L"GD13MY.KOR.SOP.00.061",(CeRect){432,220,773,258},I30_UI_TEXT,0);
+        line55(dc,3,L"시스템 정보",L"돌아가기",0);
+        return 1;
+    }
+#endif
     if(home_state.settings_open==4){
         Memory m;
         m.length=sizeof(m);
@@ -204,7 +227,11 @@ static int paint55(CE_HANDLE dc){
 #ifdef OASIS_HOME56
 #ifdef OASIS_HOME58
 #ifdef OASIS_HOME59
+#ifdef OASIS_HOME60
+        line55(dc,0,L"OASIS  60.1",L"제품 정보",0);
+#else
         line55(dc,0,L"소프트웨어",L"OASIS 59",0);
+#endif
 #else
         line55(dc,0,L"소프트웨어",L"OASIS 58",0);
 #endif
@@ -212,7 +239,12 @@ static int paint55(CE_HANDLE dc){
         line55(dc,0,L"소프트웨어",L"OASIS 56",0);
 #endif
         line55(dc,1,L"가용 메모리",free_mb,0);
+#ifdef OASIS_HOME60
+        /* A stored preference cannot tell us which backend owns a frame. */
+        line55(dc,2,L"영상 가속",FindWindowW(projection_class,0) ? L"확인 중" : L"AA 대기",1);
+#else
         line55(dc,2,L"현재 미디어",source56(),0);
+#endif
         line55(dc,3,L"연결 관리",L"돌아가기",1);
 #else
         line55(dc,0,L"소프트웨어",L"OASIS 55",0);

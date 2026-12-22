@@ -231,6 +231,11 @@ static int enabled(unsigned button)
         return home_state.radio_state && home_state.radio_state->listener &&
                (home_state.radio_controls & HOME_AV_CAN_OPEN);
 #endif
+#ifdef OASIS_HOME60
+    if (button>=AA_ACTION && home_state.settings_open==7)
+        return button==AA_ACTION+3;
+    if (button==AA_ACTION && home_state.settings_open==4) return 1;
+#endif
     if (button>=AA_ACTION && home_state.settings_open==4)
         return button==AA_ACTION+3;
 #endif
