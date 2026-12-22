@@ -107,6 +107,19 @@ class TestEvidence(unittest.TestCase):
 
 
 class MusicWindow(unittest.TestCase):
+    def test_dmb_reference_excludes_clock_only(self):
+        from PIL import Image
+        from oasis58_live import Fusion
+        base=ROOT/'docs/research/gd13my-hardware-acceleration/oasis58'
+        with Image.open(base/'dmb56.png') as lcd:
+            rgb=bytearray(lcd.tobytes())
+        self.assertTrue(Fusion.stock_dmb58(rgb))
+        rgb[0]^=1
+        self.assertTrue(Fusion.stock_dmb58(rgb))
+        rgb[-1]^=1
+        self.assertFalse(Fusion.stock_dmb58(rgb))
+        self.assertFalse(Fusion.stock_dmb58(rgb[:-1]))
+
     def test_unrecognized_stock_content(self):
         from oasis58_review import primary_only
         layers = dict(event='layers',ticks=39,pictures=10,lcd='a',primary='a')

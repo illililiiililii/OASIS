@@ -59,6 +59,15 @@ def music_window(stats, prior, target):
 
 class Fusion(g.Interruptions):
     music58 = None
+    dmb_verified58 = False
+
+    @staticmethod
+    def stock_dmb58(frame):
+        # Below the variable status bar. No simulated tuner or TV payload.
+        return bool(frame and len(frame)>=1152000 and
+                    sha256(bytes(frame[-960000:])).hexdigest() ==
+                    '9917a619a435a9f853b98759d24244ee6b37e75380bc645c371c007fe5878ca2')
+
     observe = Trial.observe
     report_media = Trial.report_media
     operator58 = None
@@ -161,7 +170,7 @@ class Fusion(g.Interruptions):
                 self.stop_trial('operator')
 
     def transition57(self):
-        if self.phase57 == 'fm':
+        if self.phase57 in ('fm','dmb'):
             # Compare the actual composite against the primary-only image without
             # ever touching the guest's registers. No screenshots retained.
             layer = copy(self.display)
@@ -222,7 +231,7 @@ def launch(args, card, tmp, log):
         assert args.metrics.bound and not args.metrics.wire.failed
         if args.interruptions:
             assert run.phase57=='return' and run.verified>run.aa57_count
-            assert run.fm_verified57 and not run.unresolved57
+            assert (run.dmb_verified58 if args.dmb58 else run.fm_verified57) and not run.unresolved57
         if args.swap:
             assert run.sw58 and run.observed and run.starts >= 3
     finally:
@@ -242,6 +251,7 @@ if __name__=='__main__':
     parser.add_argument('--swap',action='store_true')
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
+    parser.add_argument('--dmb',dest='dmb58',action='store_true',help='use stock no-signal DMB instead of FM')
     parser.add_argument('--frames',type=int,default=12)
     parser.add_argument('--after-music',type=int,default=0,
                         help='start stock interruptions after N decoded blocks and nonzero WaveOut')
@@ -251,7 +261,7 @@ if __name__=='__main__':
             parser.error('requires --controls and 32..1024 blocks')
         args.interruptions=True
         args.frames=512
-    if args.swap:
+    if args.swap or args.dmb58:
         args.interruptions=True
     if (not args.name.isascii() or not args.name.isalnum()
             or not (12 if args.interruptions else 2)<=args.frames<=512):

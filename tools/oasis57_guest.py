@@ -112,7 +112,7 @@ class Interruptions(Run):
         # An acknowledged frame during an explicit stock request may be
         # fenced and retired while the display shows only opaque black.
         # Require matching plane provenance and count it separately.
-        if self.phase57 not in ('rear','fm') or not self.authenticated or not self.observed:
+        if self.phase57 not in ('rear','fm','dmb') or not self.authenticated or not self.observed:
             return False
         pics = self.options.pictures
         if len(pics) != self.observed+1:
@@ -146,11 +146,11 @@ class Interruptions(Run):
                 return False
             self.camera57.add(number)
             label = 'camera-transition'
-        elif self.phase57 == 'fm' and (not lcd['overlays'] or
+        elif self.phase57 in ('fm','dmb') and (not lcd['overlays'] or
                 lcd.get('plane_sha256') == self.prior_plane57):
             _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
-            if stock_fm57(frame):
-                label = 'fm-transition'
+            if (self.stock_dmb58(frame) if self.phase57=='dmb' else stock_fm57(frame)):
+                label = self.phase57+'-transition'
             else:
                 # Preserve failure, but allow stock to finish painting so
                 # the following NAVI return can be diagnosed separately.
@@ -209,9 +209,9 @@ class Interruptions(Run):
             self.first_cam57 = self.rear_camera.frames
             self.micom.report_rear_view(True)
         else:
-            self.phase57 = 'fm'
+            self.phase57 = 'dmb' if getattr(self.args,'dmb58',False) else 'fm'
             for down in (True, False):
-                self.micom.panel_source('radio', down)
+                self.micom.panel_source('dmb' if self.phase57=='dmb' else 'radio', down)
         self.record(self.phase57)
         self.check57_at = self.clock_ticks() + 32768
         self.until57 = self.check57_at + 3*32768
@@ -224,7 +224,7 @@ class Interruptions(Run):
                     self.verified >= self.args.frames-5):
                 self.request57()
             return
-        if self.reason or self.phase57 not in ('rear', 'fm'):
+        if self.reason or self.phase57 not in ('rear', 'fm', 'dmb'):
             return
         tick = self.clock_ticks()
         if tick < self.check57_at:
@@ -244,11 +244,17 @@ class Interruptions(Run):
                     self.stop_trial('camera visibility')
         elif tick >= self.until57:
             result, pixels = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
+            source=self.phase57
             self.phase57 = 'return'
             self.aa57_count = self.verified
-            self.fm_verified57 = stock_fm57(pixels)
-            self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
-                        unresolved=self.unresolved57)
+            if source=='dmb':
+                self.dmb_verified58 = self.stock_dmb58(pixels)
+                self.record('nav', planes=result.get('uyvy_planes'), dmb=self.dmb_verified58,
+                            unresolved=self.unresolved57)
+            else:
+                self.fm_verified57 = stock_fm57(pixels)
+                self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
+                            unresolved=self.unresolved57)
             self.micom.request_display('navigation')
 
 
