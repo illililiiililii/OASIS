@@ -155,6 +155,8 @@ def home_images(audio50, offline_mode, panel55, native55):
         if offline_mode=="--home58":
             expected[name]=(expected[name][0],'31a643f4892087559bc354656290c209479c32939772984c5f50c9a2f9e10439')
         if offline_mode=="--home61":
+            bt='/Application/BT/btHAbigP.exe'
+            expected[bt]=(expected[bt][0],'9531484b11d4b3a12cef3a4bea7b154397e6dd362949763d4318b590f790b24b')
             expected[name]=(expected[name][0],'e68aba0fc2c9d80ec1cc95c304312c9cc1ebc340784fd49ece110f0dc6d2455c')
         if offline_mode=="--home60":
             expected[name]=(expected[name][0],'dd7abe882de09ef192499cbfc0e8a604ec0122b8f08e6d348418e54f8c04db73')

@@ -37,7 +37,20 @@ void oasis_bt_metadata(unsigned attr, const char *value)
     int count = n && n < 256 ? MultiByteToWideChar(65001,0,value,(int)n,decoded,256) : 0;
     if (attr == 2) {
         while (b->caption[pos] && b->caption[pos] != 0x1f) ++pos;
+#ifdef OASIS_BT61
+        /* An explicitly empty or undecodable artist invalidates only that
+         * field. Keep the title, never append the previous track's artist. */
+        if (!pos) goto done;
+        if (!count || pos >= HOME_AV_TITLE_CAPACITY-2) {
+            if (b->caption[pos]) {
+                b->caption[pos]=0;
+                b->changed=1;
+            }
+            goto done;
+        }
+#else
         if (!pos || !count || pos >= HOME_AV_TITLE_CAPACITY-2) goto done;
+#endif
         b->caption[pos++] = 0x1f;
     }
     for (int i=0; i<count && pos < HOME_AV_TITLE_CAPACITY-1; ++i)

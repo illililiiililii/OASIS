@@ -44,7 +44,7 @@ def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56
         updates[AV_EXE] = reflow_radio_grid(updates[AV_EXE])
     if bluetooth:
         path = '/Application/BT/btHAbigP.exe'
-        updates[path] = patch_bluetooth_lab(files[path],cc,exp)
+        updates[path] = patch_bluetooth_lab(files[path],cc,exp,bt61=home61)
     return updates
 
 
