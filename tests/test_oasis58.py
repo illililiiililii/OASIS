@@ -106,5 +106,33 @@ class TestEvidence(unittest.TestCase):
                 self.assertEqual(run.observed,1+int(key is None))
 
 
+class MusicWindow(unittest.TestCase):
+    def test_unrecognized_stock_content(self):
+        from oasis58_review import primary_only
+        layers = dict(event='layers',ticks=39,pictures=10,lcd='a',primary='a')
+        frame = dict(event='unverified-transition',seq=8,owner='fm',ticks=39,pictures=10,planes=0)
+        self.assertTrue(primary_only([layers,frame])[0]['primary_only'])
+        for change in (dict(lcd='b'),dict(primary=None),dict(ticks=38),dict(pictures=9)):
+            self.assertFalse(primary_only([{**layers,**change},frame])[0]['primary_only'])
+        self.assertFalse(primary_only([layers,dict(frame,planes=1)])[0]['primary_only'])
+
+    def test_restart_requires_new_audio(self):
+        from collections import Counter
+        from oasis58_live import music_window
+        c = Counter(music_start=1,lc_frames=300,wave_nonzero=290)
+        window,ready = music_window(c,None,32)
+        self.assertFalse(ready)
+        for event in ('full_loss','music_stop','music_start','lc_rejoin'):
+            c.update({event:1, 'lc_frames':40,'wave_nonzero':5})
+            window,ready = music_window(c,window,32)
+            self.assertFalse(ready)
+        c.update(lc_frames=32)
+        self.assertFalse(music_window(c,window,32)[1])
+        c.update(wave_nonzero=1)
+        self.assertTrue(music_window(c,window,32)[1])
+        c.update(music_ack_failed=1)
+        self.assertFalse(music_window(c,window,32)[1])
+
+
 if __name__=='__main__':
     unittest.main()

@@ -45,7 +45,20 @@ def watch_tx(port):
     return tx
 
 
+def music_window(stats, prior, target):
+    """Require fresh decoded + submitted audio within a single uninterrupted run."""
+    generation = tuple(stats[k] for k in ('music_start','music_stop','full_loss',
+                                        'temporary_loss','lc_rejoin','lc_unload'))
+    frames = stats['lc_frames']
+    wave = stats['wave_nonzero']
+    if prior is None or prior[0]!=generation:
+        prior = generation,frames,wave
+    return prior, bool(generation[0] and frames-prior[1]>=target and wave>prior[2]
+                       and not stats['music_ack_failed'])
+
+
 class Fusion(g.Interruptions):
+    music58 = None
     observe = Trial.observe
     report_media = Trial.report_media
     operator58 = None
@@ -54,6 +67,12 @@ class Fusion(g.Interruptions):
         super().poll_devices(cpu)
         if self.operator58 and self.first and not self.reason:
             self.operator58.poll(self)
+
+    def request57(self):
+        if self.phase57 == 'aa' and self.args.after_music:
+            self.record('music-trigger', frames=self.monitor.stats['lc_frames'])
+        super().request57()
+
     starts = frames58 = 0
     sw58 = 0
     next58 = 0
@@ -114,7 +133,10 @@ class Fusion(g.Interruptions):
             self.acks += 1
             self.record('no-picture', waits=serial.count(b'F58 wait IDR'))
         self.frames58 = frames
+        if self.args.after_music and self.phase57 == 'return' and self.verified>=self.aa57_count+4:
+            self.stop_trial('cycle')
         if (self.args.interruptions and not self.reason and self.phase57 in ('aa','back')
+                and (not self.args.after_music or self.phase57=='back')
                 and self.verified >= self.aa57_count + 4):
             self.request57()
 
@@ -131,6 +153,10 @@ class Fusion(g.Interruptions):
                         resources=v.sample_free_pages(self), wire=[w.counts[3],w.counts[4],w.total,w.left,int(w.failed)],
                         media=[s[k] for k in ('video_data','video_ack_sent','lc_frames','music_ack_sent',
                                'wave_nonzero','guide_data','lc_congestion_loss')])
+            if self.args.after_music and self.phase57=='aa' and not self.reason:
+                self.music58, ready = music_window(s,self.music58,self.args.after_music)
+                if self.verified>=4 and ready:
+                    self.request57()
             if (self.args.output/'STOP').exists():
                 self.stop_trial('operator')
 
@@ -186,7 +212,11 @@ def launch(args, card, tmp, log):
         run.record('end',reason=run.reason,stop=result['stop'],released=run.released,sw=run.sw58,
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
-        assert run.reason=='target' and run.verified==args.frames and run.released
+        assert run.released
+        if args.after_music:
+            assert run.reason=='cycle' and args.metrics.stats['lc_frames']>=args.after_music
+        else:
+            assert run.reason=='target' and run.verified==args.frames
         assert result['stop']!='guest_error' and run.received==run.acknowledged
         assert run.observed==run.options.surface.retired==len(run.options.pictures)
         assert args.metrics.bound and not args.metrics.wire.failed
@@ -213,7 +243,14 @@ if __name__=='__main__':
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
     parser.add_argument('--frames',type=int,default=12)
+    parser.add_argument('--after-music',type=int,default=0,
+                        help='start stock interruptions after N decoded blocks and nonzero WaveOut')
     args = parser.parse_args()
+    if args.after_music:
+        if not args.controls or not 32<=args.after_music<=1024:
+            parser.error('requires --controls and 32..1024 blocks')
+        args.interruptions=True
+        args.frames=512
     if args.swap:
         args.interruptions=True
     if (not args.name.isascii() or not args.name.isalnum()
