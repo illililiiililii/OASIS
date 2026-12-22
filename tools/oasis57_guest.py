@@ -88,10 +88,19 @@ def guest(args):
 BLACK = sha256(bytes(800*480*3)).hexdigest()
 
 
+def stock_fm57(frame):
+    # Exact stock FM body below the changing time and status header.
+    return bool(frame and len(frame)>=1152000 and
+        sha256(bytes(frame[-972000:])).hexdigest() ==
+        '60c9dce2d1f5c5a41151dd85682f77d274528d482bb5956d1c55775951e9f4da')
+
+
 class Interruptions(Run):
     """Exercise stock owners. Count only fresh, fully verified scanout."""
     phase57 = 'aa'
     aa57_count = 0
+    fm_verified57 = False
+    unresolved57 = 0
 
     def transition57(self):
         # An acknowledged frame during an explicit stock request may be
@@ -127,6 +136,16 @@ class Interruptions(Run):
                 return False
             self.camera57.add(number)
             label = 'camera-transition'
+        elif self.phase57 == 'fm' and (not lcd['overlays'] or
+                lcd.get('plane_sha256') == self.prior_plane57):
+            _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
+            if stock_fm57(frame):
+                label = 'fm-transition'
+            else:
+                # Preserve failure, but allow stock to finish painting so
+                # the following NAVI return can be diagnosed separately.
+                self.unresolved57 += 1
+                label = 'unverified-transition'
         else:
             return False
         self.acks += 1
@@ -166,8 +185,15 @@ class Interruptions(Run):
             return
         if self.phase57 not in ('aa','back'):
             return
+        if self.args.fm_only:
+            self.phase57 = 'quiet'
+            self.deadline57 = self.clock_ticks()+3*32768
+            return
+        self.request57()
+
+    def request57(self):
         self.aa57_count = self.verified
-        if self.phase57 == 'aa' and not self.args.fm_only:
+        if self.phase57 == 'aa':
             self.phase57 = 'rear'
             self.camera57 = set()
             self.first_cam57 = self.rear_camera.frames
@@ -182,6 +208,12 @@ class Interruptions(Run):
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
+        if not self.reason and self.phase57 == 'quiet':
+            tick = self.clock_ticks()
+            if (tick-self.previous_ack_tick >= 16384 or tick >= self.deadline57 or
+                    self.verified >= self.args.frames-5):
+                self.request57()
+            return
         if self.reason or self.phase57 not in ('rear', 'fm'):
             return
         tick = self.clock_ticks()
@@ -204,7 +236,9 @@ class Interruptions(Run):
             result, pixels = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
             self.phase57 = 'return'
             self.aa57_count = self.verified
-            self.record('nav', planes=result.get('uyvy_planes'), lcd=bool(pixels))
+            self.fm_verified57 = stock_fm57(pixels)
+            self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
+                        unresolved=self.unresolved57)
             self.micom.request_display('navigation')
 
 
@@ -235,6 +269,7 @@ def launch(args,card,tmp,log):
         assert result['stop']!='guest_error' and run.received==run.acknowledged
         if args.interruptions:
             assert run.phase57=="return" and run.verified>run.aa57_count
+            assert run.fm_verified57 and not run.unresolved57, "incomplete FM scanout audit"
         assert run.observed==run.options.surface.retired==len(run.options.pictures)
     finally:
         phone.shutdown()
@@ -246,11 +281,14 @@ if __name__=='__main__':
     group=p.add_mutually_exclusive_group(required=True)
     group.add_argument('--samsung',action='store_true')
     group.add_argument('--preflight',action='store_true')
+    p.add_argument('--audio',choices=['retire56','focus57'],help='SW only, default retire56')
     p.add_argument('--name',default='first')
     p.add_argument('--frames',type=int,default=12)
     p.add_argument('--interruptions',action='store_true',help='request rear then FM, requiring fresh AA scanout after both')
     p.add_argument('--fm-only',action='store_true',help='isolate FM return from the rear test')
     args=p.parse_args()
+    if args.decoder=='dsp' and args.audio:
+        p.error('DSP stream23 does not use the AAC worker')
     if args.fm_only:
         args.interruptions=True
     if args.interruptions and (args.decoder!='dsp' or args.frames<12):
@@ -259,7 +297,7 @@ if __name__=='__main__':
         p.error('require an alphanumeric trial name and 2..256 pictures')
     if args.decoder=='sw':
         import runpy
-        sys.argv=[sys.argv[0],'--preflight' if args.preflight else '--samsung','retire56']
+        sys.argv=[sys.argv[0],'--preflight' if args.preflight else '--samsung',args.audio or 'retire56']
         runpy.run_module("oasis50_live" if args.preflight else "oasis57_motion",run_name="__main__")
     else:
         guest(args)

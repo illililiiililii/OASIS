@@ -3,11 +3,24 @@ from types import SimpleNamespace
 from unittest import TestCase, main
 from unittest.mock import patch, Mock
 
-from oasis57_guest import BLACK, Interruptions
+from oasis57_guest import BLACK, Interruptions, stock_fm57
 from oasis57_review import review, video_balance
 
 
 class Evidence(TestCase):
+    def test_fm_body_is_exact(self):
+        from pathlib import Path
+        from PIL import Image
+        ref = Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis57/fm57.png'
+        with Image.open(ref) as frame:
+            data = bytearray(frame.convert('RGB').tobytes())
+        self.assertTrue(stock_fm57(data))
+        data[123] ^= 1
+        self.assertTrue(stock_fm57(data))
+        data[-1] ^= 1
+        self.assertFalse(stock_fm57(data))
+        self.assertFalse(stock_fm57(None))
+
     def test_fresh_start_requires_idle_returned_surface(self):
         marker = b'i30 CE H.264 video stream started.'
         def observe(phase,returned,offset):
