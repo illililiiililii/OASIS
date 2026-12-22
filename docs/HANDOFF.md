@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[OASIS 55 · 순정 설정과 종료 경합](research/gd13my-hardware-acceleration/oasis55/README.md) · 기준 0a9a533. f50aa8c 종료 추적, 18e9d72 재개 화면과 STOP 경합, eb3276e USB 수동 설정, 3360e26 순정 기타 탭, ba2b56c 가상 후진 입력. nativeC 전체 CE와 usbA FAT 재독 통과. [P0 근거](research/gd13my-hardware-acceleration/oasis55/PHONE.md) · [기능 35개](research/gd13my-hardware-acceleration/oasis55/FEATURES.md). 삼성 AOA 잔류로 새 실폰 결과 없음. 물리 재삽입 뒤 owner54부터 대조. 지도 준비 전 후방 해제 지연 미해결. A009 보존, A010 동결, 실물 실행·설치·DSP HOLD.
+
 [OASIS 54 · 제품 개발 후보](research/gd13my-hardware-acceleration/oasis54/README.md) · 기준 9e3fec2. bfd653b compact54 실폰, e443f95 owner54 ARM, 2f622fc 및 fc07bbb 음향·설정, 3fe0efc 홈. [기능 35개](research/gd13my-hardware-acceleration/oasis54/FEATURES.md) · [삼성폰 기록](research/gd13my-hardware-acceleration/oasis54/PHONE.md). 101건 통과. 가상 홈 후방 복귀 5/5는 폰 없이 확인했다. 삼성폰 음악 정체·새 권한 후 0.491초 조기 종료·AOA 잔류 미해결. 실제 폰 재삽입 뒤 owner54로 종료 원인을 먼저 확인한다. 주행·설치·물리 DSP HOLD, A010 동결. Gate 0 및 A009 유지.
 
 [OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 기준 6c4e764. 2d964b2 순정 ARM 및 공간 검사, 7198a0c 미등·후진·NAVI·영상 시험. [35개 판정](research/gd13my-hardware-acceleration/oasis53/FEATURES.md) A3 B20 C9 D1 U2. 시동 홈, AA 자동 실행 기본 끄기, NAVI 전환 등 확정 요구는 보고서에 반영했다. 사용자 선택과 실제 상태를 구분한다. 일반 음량은 BT·내비 보고로도 바뀐다. 방향 제어와 HFP·경고음 실물 확인 전 쓰기 금지. 51 후보를 유지하고 기동 포화·영상 정체·순정 전환 유휴를 우선한다. A010 동결, 실기·DSP HOLD.

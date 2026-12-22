@@ -1,0 +1,35 @@
+{
+  "on": 8753003,
+  "clear": 9508576,
+  "capture_off": 17216309,
+  "ready": 18562016,
+  "lag_guest_ms": 235221,
+  "pending_at_clear": [
+    {
+      "start": 8833624,
+      "end": 17207488,
+      "target": 1,
+      "irqs": 82143,
+      "host_ms": 64033
+    },
+    {
+      "start": 8801308,
+      "end": 17253068,
+      "target": 1,
+      "irqs": 82532,
+      "host_ms": 64718
+    },
+    {
+      "start": 6846103,
+      "end": 17253104,
+      "target": 1,
+      "irqs": 95104,
+      "host_ms": 77941
+    }
+  ],
+  "unreturned_at_end": 0,
+  "interval_end": 17207488,
+  "observed_extent_ticks": 1089110,
+  "extent_threshold_host_s": 0.05,
+  "pairs": 1344
+}

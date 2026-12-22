@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 55 · 순정 설정과 종료 경합](research/gd13my-hardware-acceleration/oasis55/README.md) · nativeC는 전체 CE 전용, resume55는 별도 통합 후보. 첫 화면과 음향 출력의 USB 수동 복원 및 순정 설정→홈 값 공유 확인. 실제 앰프·HFP·실폰 재개·시동 후방 해제 미확정. 설치와 물리 DSP HOLD.
+
 [OASIS 54 · 개발 후보](research/gd13my-hardware-acceleration/oasis54/README.md) · 가상 CE 시동 홈과 빠른 설정, FM, 후방 복귀, ARM PCM 1시간 분량. 실폰 compact54에서 음악 중 영상 정체와 예상 밖 종료 잔존. 후속 owner54는 실폰 대기. 통합 OEM과 실차 검증은 진행하지 않았다.
 
 [OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 순정 8개 모듈의 함수·부분 경로를 ARM으로 실행했다. 홈·BT 48건, 선점·센서·음향 6건 및 별도 정책 모형 통과. A009 가상 설치 후 DiskA 여유 95,894,016 B. 실물 용량 미확정. 12개 GCF 표본의 CE zlib 해제와 내비 소형 판독을 확인했다. 제품 및 전체 UI 미변경. 실기·DSP HOLD.

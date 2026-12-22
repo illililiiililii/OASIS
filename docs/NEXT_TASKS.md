@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 55 · 순정 설정과 종료 경합](research/gd13my-hardware-acceleration/oasis55/README.md) · 삼성 일반 모드 확인 후 owner54와 추적 후보에서 동일 조건의 음악·NAVI·카메라 및 GOODBYE 분기와 종료 자원 회수를 확인. AOA 상태로 리셋하지 않는다. 시동 후방 지연은 송신 창 1의 실제 수신기 작업·대기 객체를 식별한다. usbA 시동 팝업과 분할 지도 잔류도 구별한다. 순정 동기 호출의 수명·권한 보존. A010·실기·DSP HOLD.
+
 [OASIS 54 · 다음 순서](research/gd13my-hardware-acceleration/oasis54/README.md) · 실폰 물리 재삽입 뒤 owner54로 재개 직후 로컬 GOODBYE의 직접 호출자와 새 DATA·화면 권한을 함께 기록한다. CE 유휴, 기동 중 후방 해제, FM에서 NAVI 전환 시 지난 홈 의도, 음악 정체와 장시간 회수 검증 우선. [기능표](research/gd13my-hardware-acceleration/oasis54/FEATURES.md)의 B·C를 제품 완료로 간주하지 않는다.
 
 [OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 순정 전환 유휴·종료 시 CE와 USB 소유자를 먼저 확인한다. 첫 12 AU의 WaveOut 슬롯 반환과 실제 OUT 완료를 함께 측정한다. 미등과 후진은 AV 원 소유자에서 세션별 최신 상태만 전달한다. 장기 통화 키는 순정 의미 확인 전 보존, 충돌 시 통화 화면 버튼 검토. [35개 근거](research/gd13my-hardware-acceleration/oasis53/FEATURES.md). A010 동결, 실기·DSP HOLD.
