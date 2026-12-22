@@ -1,0 +1,231 @@
+"""Full .061 PC guest with a volatile A009 overlay and stock C64x+ firmware.
+Use --decoder sw for the current AAC worker or dsp for the synchronous VID1 trial.
+No target build or writable storage backend. Only use reviewed local artifacts.
+"""
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+from queue import SimpleQueue
+import os
+import sys
+from tempfile import TemporaryDirectory
+from threading import Event
+
+from oasis_live_phone import Run, Samsung, screen, v, BASE, WORK, install_phone_event_guard, install_test_filetime
+from oasis47_phone import ROM, installed, seed, lab, Partition, PyFatBytesIOFS, PINS, CODEC
+DIGEST = '4e70275cd88034a63710cf863b663fb29d863811bf717b35a9bd2e70b9f665ae'
+from oasis40_package import DD, DLL, NEW
+from verify_ce_ddraw_output import require_revocation
+
+ROOT = WORK/'astra57'
+B = ROOT/'dsp/stream23/isolated-field-diagnostic-batch'
+USB = 'bc3215c2d440efea32f77f503765a59acccd0f62adcdfdd06d07e75828311775'
+NAV = '8a180bd3e7ebbcb76d80fd40fc8d65dc67a0601838f7cbe1f2d018f34bcbe35c'
+ENGINE = '56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a'
+
+def guest(args):
+    if not __debug__ or lab.disk_usage(WORK).free < 10*1024**3:
+        raise ValueError("require checks and 10 GiB free")
+    args.lib = WORK/'astra-dsp/tic6x-emu/build/oasis23/libc6x.dll'
+    args.bridge = BASE/'ti-codec-static/rom/dsp_bridge.dll'
+    args.stream23 = True
+    args.soak_seconds = 0
+    args.ticks = 86400*32768
+    args.output = ROOT/args.name
+    files = {B/'i30usb.dll':USB,B/'i30nav.dll':NAV,CODEC:PINS[CODEC],
+             DD:NEW[DLL]}
+    blobs = {path.name:path.read_bytes() for path in files}
+    for path,key in files.items():
+        assert sha256(blobs[path.name]).hexdigest()==key
+    for path,key in ((ROM,PINS[ROM]),(lab.CLOCK,PINS[lab.CLOCK]),
+                     (args.lib,ENGINE),(args.bridge,DIGEST)):
+        assert lab.file_hash(path)==key, path
+    require_revocation(blobs['i30ddraw.dll'], Path(os.environ['GD13MY_HOME_EXPORTS']))
+    blobs['VID23.PC'] = b'PC23'
+    journals = installed(a009=True,service=True)
+    os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
+    v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
+    v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
+
+    with (lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,
+          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=ROOT) as t):
+        image = v.AppPartitionOverlay(m,a)
+        first = lab.DISK_START_LBA
+        card = v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
+        sectors = seed(image,journals,True,False,a009=True,service=True)
+        image.seek(0)
+        parts=lab.disk_partition_ranges(image.read(512))
+        def mount(index, write=False):
+            return PyFatBytesIOFS(Partition(image,parts[index]['lba'],sectors,write))
+        with mount(2,True) as fs:
+            assert not fs.exists('/i30-aa-accel.opt')
+            fs.writebytes('/i30-aa-accel.opt',b'X')
+        with mount(0,True) as fs:
+            root='/Application/NAVI/'
+            for name,data in blobs.items():
+                path=root+name
+                if name in ('i30usb.dll','i30nav.dll'):
+                    fs.remove(path)
+                elif fs.exists(path):
+                    assert name=='i30ddraw.dll' and fs.readbytes(path)==data
+                    continue
+                fs.writebytes(path,data)
+        with mount(0) as fs:
+            for name,data in blobs.items():
+                assert fs.readbytes(root+name)==data
+        with mount(2) as fs:
+            assert fs.readbytes('/i30-aa-accel.opt')==b'X'
+        print("PC VID1 image verified",flush=True)
+        if args.preflight:
+            return
+        args.output.mkdir()
+        card.initial_sectors=sectors
+
+        with (args.output/'events.jsonl').open('x') as log:
+            launch(args,card,Path(t),log)
+
+
+BLACK = sha256(bytes(800*480*3)).hexdigest()
+
+
+class Interruptions(Run):
+    """Exercise stock owners. Count only fresh, fully verified scanout."""
+    phase57 = 'aa'
+    aa57_count = 0
+
+    def transition57(self):
+        # An acknowledged frame during an explicit stock request may be
+        # fenced and retired while the display shows only opaque black.
+        # Require matching plane provenance and count it separately.
+        if self.phase57 not in ('rear','fm') or not self.authenticated or not self.observed:
+            return False
+        pics = self.options.pictures
+        if len(pics) != self.observed+1:
+            return False
+        pic = pics[-1]
+        tick = self.clock_ticks()
+        if not (self.previous_ack_tick <= pic['submit'] <= pic['reply'] <=
+                pic.get('irq_ack',-1) <= pic.get('released',-1) <= tick and
+                pic['seq'] == self.observed+1 and pic['fenced'] and
+                not (pic['status'] or pic['missing'] or pic['outside']) and
+                pic['size'] == pic['consumed']):
+            return False
+        lcd = screen(self,pic)
+        if (lcd['visible'] or lcd.get('lcd_rgb') != BLACK or
+                (lcd['overlays'] and (lcd.get('vid') != 2 or
+                 lcd.get('plane_sha256') != self.prior_plane57))):
+            return False
+        self.acks += 1
+        self.observed += 1
+        self.previous_ack_tick = tick
+        self.record('blank-transition',owner=self.phase57,seq=pic['seq'],
+                    retired=pic['released'],planes=lcd['overlays'])
+        return True
+
+    def sample(self):
+        if self.transition57():
+            return
+        before = self.verified
+        super().sample()
+        if self.verified != before:
+            self.prior_plane57 = self.options.pictures[-1]['packed_sha256']
+        if self.reason or self.verified < self.aa57_count + 4:
+            return
+        if self.phase57 not in ('aa','back'):
+            return
+        self.aa57_count = self.verified
+        if self.phase57 == 'aa' and not self.args.fm_only:
+            self.phase57 = 'rear'
+            self.camera57 = set()
+            self.micom.report_rear_view(True)
+        else:
+            self.phase57 = 'fm'
+            for down in (True, False):
+                self.micom.panel_source('radio', down)
+        self.record(self.phase57)
+        self.check57_at = self.clock_ticks() + 32768
+        self.until57 = self.check57_at + 3*32768
+
+    def poll_devices(self, cpu):
+        super().poll_devices(cpu)
+        if self.reason or self.phase57 not in ('rear', 'fm'):
+            return
+        tick = self.clock_ticks()
+        if tick < self.check57_at:
+            return
+        self.check57_at = tick + 8192
+        if self.phase57 == 'rear':
+            from oasis_aa_safety import SafetyMixin
+            number = SafetyMixin.safety_number(self)
+            if number is not None:
+                self.camera57.add(number)
+            if tick >= self.until57:
+                self.micom.report_rear_view(False)
+                self.record('clear', numbers=len(self.camera57))
+                self.phase57 = 'back'
+                self.aa57_count = self.verified
+                if len(self.camera57) < 2:
+                    self.stop_trial('camera visibility')
+        elif tick >= self.until57:
+            result, pixels = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
+            self.phase57 = 'return'
+            self.aa57_count = self.verified
+            self.record('nav', planes=result.get('uyvy_planes'), lcd=bool(pixels))
+            self.micom.request_display('navigation')
+
+
+def launch(args,card,tmp,log):
+    phone = Samsung()
+    try:
+        trial = Interruptions if args.interruptions else Run
+        run=trial(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+            tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,
+            assist_navi_start=True,assist_touch_calibration=True,usb_clock_units=64000000,
+            virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,virtual_camera=True)
+        run.monitor(args,log)
+        install_phone_event_guard(run)
+        install_test_filetime(run,guest_hz=v.GUEST_TICKS_PER_SECOND)
+        run.attach_dsp(args)
+        try:
+            run.stock_renderer=v.GuestGL(run,lab.NAV)
+            try:
+                result=run.run_window(950+20*args.frames)
+            finally:
+                run.stock_renderer.close()
+        finally:
+            run.close_dsp()
+        run.record('end',reason=run.reason,stop=result['stop'],released=run.released,
+                   irq26=run.irq_counts.get(26,0),received=run.received,
+                   acknowledged=run.acknowledged,retired=run.options.surface.retired)
+        assert run.reason=='target' and run.verified==args.frames and run.released
+        assert result['stop']!='guest_error' and run.received==run.acknowledged
+        if args.interruptions:
+            assert run.phase57=="return" and run.verified>run.aa57_count
+        assert run.observed==run.options.surface.retired==len(run.options.pictures)
+    finally:
+        phone.shutdown()
+
+
+if __name__=='__main__':
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('--decoder',choices=['sw','dsp'],default='sw')
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument('--samsung',action='store_true')
+    group.add_argument('--preflight',action='store_true')
+    p.add_argument('--name',default='first')
+    p.add_argument('--frames',type=int,default=12)
+    p.add_argument('--interruptions',action='store_true',help='request rear then FM, requiring fresh AA scanout after both')
+    p.add_argument('--fm-only',action='store_true',help='isolate FM return from the rear test')
+    args=p.parse_args()
+    if args.fm_only:
+        args.interruptions=True
+    if args.interruptions and (args.decoder!='dsp' or args.frames<12):
+        p.error('interruptions require --decoder dsp and at least 12 pictures')
+    if not args.name.isascii() or not args.name.isalnum() or not 2<=args.frames<=256:
+        p.error('require an alphanumeric trial name and 2..256 pictures')
+    if args.decoder=='sw':
+        import runpy
+        sys.argv=[sys.argv[0],'--preflight' if args.preflight else '--samsung','retire56']
+        runpy.run_module("oasis50_live" if args.preflight else "oasis57_motion",run_name="__main__")
+    else:
+        guest(args)

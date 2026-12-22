@@ -22,7 +22,7 @@ DEST = 0x83700000
 TAIL = DEST+PIXELS
 
 
-def run(args):
+def run(args, *, source=None):
     from oasis_stream_guest import Source, reference, decoder, LcdDisplay
     arms = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     # Synthetic ARM heartbeat only. The DSP response and pixels must be stock.
@@ -47,7 +47,9 @@ def run(args):
         args.qdma_audit = Ownership()
     else:
         args.qdma_audit = Audit(args.delay_reads)
-    src = Source(args.count, args.gop)
+    src = Source(args.count, args.gop) if source is None else source
+    if len(src.units) != args.count or not src.keys[0]:
+        raise ValueError("require complete IDR-led input")
     records = []
     heartbeats = []
 

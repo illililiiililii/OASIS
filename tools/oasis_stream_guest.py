@@ -540,7 +540,7 @@ def launch(args, image):
         '--calibrate', '--host-filetime', '--guest-rtc', '--stream-frames', max(12, args.count),
         '--fps', 30, '--gearhead-startup', 'request', '--gearhead-av', 'inactive',
         '--audio-route', 'stock-bt-compat', '--min-free-gib', 8, '--ce-build', args.ce_build,
-        '--ce-ddraw-provider', SDK, '--field-log', '--acceleration', MODES[args.decoder]]
+        '--ce-ddraw-provider', args.sdk, '--field-log', '--acceleration', MODES[args.decoder]]
     if args.reverse_at:
         command.extend(['--camera', '--rear-camera-source'])
     class Configured(Run):
@@ -556,6 +556,7 @@ def launch(args, image):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--chain39',action='store_true',help='use the revocation-tested A009 DirectDraw provider')
     p.add_argument('--ce-build', type=Path, default=WORK/'accel11-usb-reacquire/stream23/isolated-field-diagnostic-batch')
     p.add_argument('--lib', type=Path, required=True)
     p.add_argument('--bridge', type=Path, default=BASE/'ti-codec-static/rom/dsp_bridge.dll')
@@ -579,6 +580,17 @@ def main():
     p.add_argument('--repeat', type=int, default=1,
                    help='number of full virtual AA sessions in one boot, each ending with detach')
     args = p.parse_args()
+    args.sdk = SDK
+    if args.chain39:
+        from oasis40_package import DD, DLL, NEW
+        if digest(DD)!=NEW[DLL]:
+            raise ValueError('unexpected DD chain')
+        if args.decoder == 'dsp' and args.reverse_at:
+            # The early stream23 image predates the post-0x4803 revocation
+            # recheck. Require the reviewed synthetic image for this pairing.
+            if digest(args.ce_build/'i30usb.dll') != '59def1950642593f54547ef5502399a574226e7a08badbc48a0e951d8f1aa541':
+                raise ValueError('chain39 rear test requires the reviewed VID24-aware virtual peer build')
+        args.sdk = DD.parent
     if (args.snapshot_audit or args.snapshot_reuse) and not (args.independent_dsp and args.reverse_at):
         p.error('snapshot options require independent DSP and reverse')
     if args.independent_dsp and args.decoder != 'dsp':
@@ -598,7 +610,7 @@ def main():
         raise RuntimeError('require assertions and space for temporary images')
     from i30_receiver.schema import _pool
     _pool()
-    for path in (args.bridge, args.lib, DISK, SDK/'i30ddraw.dll'):
+    for path in (args.bridge, args.lib, DISK, args.sdk/'i30ddraw.dll'):
         path.resolve(strict=True)
     if digest(IMAGE) != '9a67df9bd7c636897a4ca69274eafba03436b8128f9cabede3ed9e11a602ed5c':
         raise ValueError('unexpected source image')

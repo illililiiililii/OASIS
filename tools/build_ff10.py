@@ -81,7 +81,7 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None):
     if _private and mode != 'stock21':
         raise ValueError('Private replay requires stock21')
     destination = _private[0] if _private else OUT/mode
@@ -92,6 +92,19 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None):
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if strict57 is not None:
+            # Strict enrolled TLS translation unit, inside the isolated PC
+            # stream23 build only. The VID1 unit retains ALL its PC gates.
+            from oasis40_package import BINDING
+            from hashlib import sha256
+            if mode!='stream23' or _private or small_au or large_read:
+                raise ValueError('strict57 requires plain stream23')
+            identity=build.device_identity_header(strict57)
+            if not identity.startswith('#define OASIS_CARSERVICE ') or sha256(identity.encode('ascii')).hexdigest()!=BINDING:
+                raise ValueError('unexpected offline enrollment')
+            (src/'oasis_identity.h').write_text(identity,encoding='ascii')
+            unit=src/'ce_aa_tls.c'
+            unit.write_bytes(b'#define I30_DEVICE_BUILD 1\n#define OASIS_ENROLLED 1\n'+unit.read_bytes())
         if mode in ('return15','return16'):
             unit=src/'ce_aa_projection.c'
             unit.write_bytes(b'#define I30_RETURN15_TRIAL 1\n'+unit.read_bytes())
