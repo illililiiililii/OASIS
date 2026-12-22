@@ -189,6 +189,8 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==23:
+            stats['late_submitted' if code else 'late_refused']+=1
         elif kind==21:
             stats['wave_busy_timeout']+=1
             stats['last_inqueue_mask']=code

@@ -159,6 +159,9 @@ static int split_guidance_tail_and_stop(const I30SecureChannel *wire)
 
 #ifdef OASIS_MEDIA_BURST
 static uint8_t burst[8202];
+#ifdef OASIS_RECLAIM59
+static unsigned late;
+#endif
 static int pump_delayed(int guidance)
 {
     I30SecureChannel wire = {.send = send_wire, .receive = receive_wire};
@@ -187,7 +190,22 @@ static int pump_delayed(int guidance)
     busy_writes = 1;
     now += 100U;
     if (!pump_shared_audio(&v) || writes != 4 || !v.busy_deadline) return 6;
+#ifdef OASIS_RECLAIM59
+    now += 269;
+    unsigned attempts=playback_attempts;
+    device.slots[device.cursor].dwFlags = late==2 ? 0 :
+        late==1 ? WHDR_DONE|WHDR_INQUEUE : WHDR_DONE;
+    if (late==3) busy_writes=1;
+    if (late==4) v.window=(CE_HANDLE)2;
+    if (late) {
+        if (!pump_shared_audio(&v) || writes!=4 || v.audio_focused || v.audio_output ||
+            playback_attempts!=attempts+(late==3)) return 13+late;
+        LocalFree(v.shared_audio);
+        return 0;
+    }
+#else
     ++now;
+#endif
     if (!pump_shared_audio(&v) || writes != 5 || v.busy_deadline) return 7;
     if (guidance && (bad_pcm || guide_acks != 1)) return 11;
     v.window = (CE_HANDLE)2;
@@ -427,6 +445,14 @@ int exercise(void)
     fill(burst, sizeof(burst), 20000);
     expected_pcm = 0;
     writes = media_acks = busy_writes = 0;
+#ifdef OASIS_RECLAIM59
+    for(late=4; late; --late) {
+        writes=media_acks=busy_writes=0;
+        int err=pump_delayed(0);
+        if(err) return err;
+    }
+    writes=media_acks=busy_writes=0;
+#endif
     if (pump_delayed(0)) return 12;
     expected_pcm = mixed;
     expected_pcm_count = 5;

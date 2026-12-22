@@ -1868,6 +1868,9 @@ static int pump_shared_audio(Projection *video)
     video->shared_audio_time += (uint32_t)(tick - video->shared_audio_tick);
     video->shared_audio_tick = tick;
     const uint64_t now = video->shared_audio_time;
+#ifdef OASIS_RECLAIM59
+    int late_slot = 0;
+#endif
     if (video->busy_deadline && now >= video->busy_deadline) {
 #ifdef OASIS_STALL58
         unsigned in_queue = 0;
@@ -1875,10 +1878,24 @@ static int pump_shared_audio(Projection *video)
             if (video->audio_output->slots[i].dwFlags & WHDR_INQUEUE) in_queue |= 1U << i;
         o50(21,4,in_queue,(uint32_t)(now-video->busy_deadline));
 #endif
+#ifdef OASIS_RECLAIM59
+        /* A late poll does not imply a stuck driver. Only a completed
+         * current header can go through the normal ownership checks once.
+         * No waiting, timer renewal, credit changes or cursor advance here. */
+        I30Playback *out=video->audio_output;
+        if (out->cursor>=I30_PLAYBACK_SLOTS || out->closing ||
+            (out->slots[out->cursor].dwFlags & (WHDR_DONE|WHDR_INQUEUE))!=WHDR_DONE)
+            return lose_audio_focus(video);
+        late_slot=1;
+#else
         return lose_audio_focus(video);
+#endif
     }
 #ifdef OASIS_MEDIA_BURST
     unsigned budget = 4U;
+#ifdef OASIS_RECLAIM59
+    if (late_slot) budget = 1U;
+#endif
 next_block:
     if (!yield_preempted_audio(video)) return 0;
     if (!video->audio_focused || !video->audio_output) return 1;
@@ -1991,6 +2008,15 @@ next_block:
                           i30_trial_channels_render(channels, write_shared_audio, video);
 #ifdef OASIS_DEV49
     if (video->output_preempted) return retire_preempted_audio(video);
+#endif
+#ifdef OASIS_RECLAIM59
+    if (late_slot) {
+#ifdef OASIS_STALL58
+        o50(23,4,rendered>0,0);
+#endif
+        if (!rendered) return lose_audio_focus(video);
+        late_slot=0;
+    }
 #endif
     if (rendered < 0) {
 #ifdef OASIS_STALL58

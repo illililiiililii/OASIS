@@ -259,6 +259,9 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_guidance_wire.c','-DOASIS_MEDIA_BURST',
                      '-DOASIS_CHECK_CADENCE51','-DOASIS_CADENCE51')
 
+    def test_reclaim59_late_driver_completion(self):
+        self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_RECLAIM59')
+
     def test_oasis36_burst(self):
         self.run_arm('ce_oasis36_burst.c')
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST')
