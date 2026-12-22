@@ -1,0 +1,8 @@
+import unittest
+import test_ce_audio_preemption as arm
+
+
+@unittest.skipUnless(arm.CC.is_file(), 'ARM GNU required')
+class Panel(unittest.TestCase):
+    def test_status_and_preview(self):
+        arm.AudioPreemption.run_arm(self, 'ce_panel61.c')

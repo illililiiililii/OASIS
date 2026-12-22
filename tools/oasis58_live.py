@@ -136,6 +136,23 @@ class Fusion(g.Interruptions):
                 return
             if not self.transition57():
                 Run.sample(self)
+                if getattr(self.args,'product61',None) and (self.reason or
+                        getattr(self,'primary_epoch61',0)!=self.starts):
+                    # Keep the original verdict. Never count an unowned frame.
+                    layer=copy(self.display)
+                    layer.uyvy=[]
+                    _, primary=layer.capture_rgb(self.cpu.mem_read,self.contains_ram)
+                    if primary and len(primary)>=1152000:
+                        from PIL import Image
+                        rgb=bytes(primary[-1152000:])
+                        digest=sha256(rgb).hexdigest()
+                        box=Image.frombytes('RGB',(800,480),rgb).getbbox()
+                        self.record('primary61',at_failure=bool(self.reason),primary=digest,
+                                    matches_first=digest==getattr(self,'primary61',None),
+                                    nonblack=box,phase=self.phase57)
+                        if not self.reason:
+                            self.primary_epoch61=self.starts
+                            self.primary61=digest
                 self.prior_plane57 = self.options.pictures[-1]['packed_sha256']
         elif frames > self.frames58:
             self.acks += 1
@@ -273,6 +290,9 @@ def launch(args, card, tmp, log):
                 print('diagnostics58', {k:u.count(k.encode()) for k in
                     ('FAULT:', 'FF10:', 'F58 wait IDR','OASIS38','i30 CE audio route: Android Auto USB.',
                      'Entering software fallback.', 'F58 X start','F58 D start')},flush=True)
+                if args.product61:
+                    flow.update(status_sw=u.count(b'O61 SW visible'),status_dsp=u.count(b'O61 DSP visible'),
+                                status_release=u.count(b'O61 release'))
                 flow.update(read_calls=args.metrics.wire.read_calls,full512=args.metrics.wire.full512,
                             large=args.metrics.wire.large_reads,tx_music=tx.counts[4],
                             destroyed=u.count(v.MANUAL_DESTROYED),listener=u.count(v.LISTENER_STOPPED),
@@ -347,7 +367,14 @@ if __name__=='__main__':
     parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
+    parser.add_argument('--product61',choices=('base','home60','home61'),
+                        help='isolated COW branch, base never loads the enhanced overlay')
     args = parser.parse_args()
+    if args.product61:
+        if args.guide60 and args.product61!='home60':
+            parser.error('guide60 is a home60 control, not the status61 runtime')
+        if args.enhanced != (args.product61 != 'base') or not args.prompt59 or not args.probe60:
+            parser.error('product61 requires --prompt59 --probe60 and --enhanced only for home variants')
     if args.guide60 and (not args.probe60 or not args.prompt59 or args.after_music):
         parser.error('guide60 needs probe60, prompt59 and no USB music requirement')
     if args.stock_in60 and not args.probe60:
@@ -410,4 +437,10 @@ if __name__=='__main__':
             '0d8d4a5b70110940dea34bdbca6fbac2b49278516bcb81ee5965eff8868320f7')
     if args.probe60:
         ROOT=g.WORK/'astra60'
+    if args.product61:
+        ROOT=g.WORK/'astra61'
+        if args.product61 in ('base','home61') and not args.guide60:
+            profile=BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'
+            del PINS[g.WORK/'astra59/prompt'/profile]
+            PINS[ROOT/'status1'/profile]='41da60060a58c18b698ca7846c1a6b7d5719264c2caa3f9b30e3d8cbd1588d98'
     g.guest(args, fusion=sys.modules[__name__])

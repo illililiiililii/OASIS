@@ -18,6 +18,11 @@ typedef struct {
     Preferences54 data;
 #ifdef OASIS_HOME58
     int shortcut;
+#ifdef OASIS_HOME61
+    U update61;
+    int routing61;
+    uint8_t system_origin, manager_origin, status61, sleep_preview;
+#endif
 #endif
 } Settings55;
 _Static_assert(sizeof(Settings55)<=64,"settings area");

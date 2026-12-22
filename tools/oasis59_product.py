@@ -5,8 +5,10 @@ from oasis47_phone import home_images
 import oasis58_av
 
 
-def install_preview(image, bounds, sectors):
-    app,pins=home_images('claim56','--home59',True,True)
+def install_preview(image, bounds, sectors, home='home59'):
+    if home not in ('home59','home60','home61'):
+        raise ValueError('unknown enhanced UI')
+    app,pins=home_images('claim56','--'+home,True,True)
     volume=Partition(image,bounds,sectors,True)
     with PyFatBytesIOFS(volume) as fs:
         for name in app:
@@ -16,16 +18,16 @@ def install_preview(image, bounds, sectors):
         for name,data in app.items():
             fs.remove(name)
             fs.writebytes(name,data)
-    return layout,app
+    return layout,app,home
 
 
 def verify_preview(fs, preview):
-    layout,app=preview
+    layout,app,home=preview
     oasis58_av.verify(fs,layout)
     for name,data in app.items():
         if fs.readbytes(name)!=data:
             raise ValueError('enhanced application readback mismatch')
-    print('home59 readback',len(app),sum(map(len,app.values())),flush=True)
+    print(home,'readback',len(app),sum(map(len,app.values())),flush=True)
 
 
 def body(frame, digest):

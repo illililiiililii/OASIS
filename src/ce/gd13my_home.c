@@ -226,7 +226,13 @@ static int enabled(unsigned button)
 #ifdef OASIS_HOME54
 #ifdef OASIS_HOME56
 #ifdef OASIS_HOME58
+#ifdef OASIS_HOME61
+    if(button==LINK58-1) return !home_state.settings_open || home_state.settings_open==5;
+    if(button>=AA_ACTION && home_state.settings_open==8)
+        return settings55.routing61>=0 && (button!=AA_ACTION+1 || (settings55.routing61&3)==1);
+#else
     if(button==LINK58-1) return !home_state.settings_open;
+#endif
     if(button==AA_ACTION+2 && home_state.settings_open==5)
         return home_state.radio_state && home_state.radio_state->listener &&
                (home_state.radio_controls & HOME_AV_CAN_OPEN);
@@ -667,6 +673,14 @@ static void paint(CE_HANDLE window)
             const CeRect link={160,8,342,52};
             paint_action_surface(dc,link,home_state.pressed==LINK58,0);
             i30_ui_text(dc,home_state.body,shortcut58(settings55.shortcut),link,I30_UI_TEXT,I30_UI_CENTER);
+#ifdef OASIS_HOME61
+        } else if(home_state.settings_open==5 && !home_state.setting_error) {
+            const CeRect link={160,8,342,52};
+            paint_action_surface(dc,link,home_state.pressed==LINK58,0);
+            i30_ui_text(dc,home_state.body,settings55.manager_origin ? L"설정으로" : L"홈으로",link,I30_UI_TEXT,I30_UI_CENTER);
+        } else if(home_state.settings_open==PANEL61_AUDIO && !home_state.setting_error) {
+            i30_ui_text(dc,home_state.body,L"출력 미적용",(CeRect){154,0,344,60},I30_UI_MUTED,I30_UI_CENTER);
+#endif
         } else if(!home_state.setting_error && home_state.settings_open==6) {
             i30_ui_text(dc,home_state.body,L"홈 바로가기",(CeRect){161,0,340,60},I30_UI_MUTED,0);
         }
@@ -678,7 +692,12 @@ static void paint(CE_HANDLE window)
         if(home_state.settings_open){
             if(!home_state.setting_error && home_state.settings_open==3)
                 i30_ui_text(dc,home_state.body,L"눌러서 적용",(CeRect){161,0,340,60},I30_UI_TEXT,0);
-            i30_ui_text(dc,home_state.body,home_state.settings_open==1 ? L"설정 관리" :
+            i30_ui_text(dc,home_state.body,
+#ifdef OASIS_HOME61
+                         home_state.settings_open==4 ? L"소리 미리보기" :
+                         home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==7 ? L"시스템 정보" :
+#endif
+                         home_state.settings_open==1 ? L"설정 관리" :
                          home_state.settings_open==2 ? L"빠른 설정" : L"설정 관리",
                          (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
         } else
@@ -1080,6 +1099,10 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
     check56();
 #ifdef OASIS_HOME58
     settings55.shortcut=read58();
+#ifdef OASIS_HOME61
+    settings55.status61=observe61();
+    settings55.manager_origin=settings55.system_origin=0;
+#endif
 #endif
 #endif
     state->body = i30_ui_font(0);
@@ -1586,6 +1609,15 @@ static void launch_projection54(void)
     if (!display_allowed(map) || stock_home_active_shot()!=12) return;
 #ifdef OASIS_HOME56
     check56();
+#ifdef OASIS_HOME61
+    settings55.status61=observe61();
+    if(settings55.status61 && s->aa_error<2) {
+        settings55.system_origin=s->settings_open==5 ? 5 : 0;
+        s->settings_open=4;
+        redraw55();
+        return;
+    }
+#endif
     if (s->aa_error>1) {
         s->settings_open=5;
         redraw55();
@@ -1686,6 +1718,14 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 state->setting_error=0;
                 options54();
                 check56();
+#ifdef OASIS_HOME61
+                if(state->settings_open==5){
+                    state->settings_open=settings55.manager_origin;
+                    redraw55();
+                    return 1;
+                }
+                settings55.manager_origin=settings55.system_origin=0;
+#endif
                 state->settings_open=settings55.shortcut==1 ? 4 : settings55.shortcut==2 ? 2 : 5;
                 redraw55();
                 return 1;
@@ -1695,6 +1735,14 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 #ifdef OASIS_HOME55
                 if(state->settings_open){
                     detach55();
+#ifdef OASIS_HOME61
+                    if(state->settings_open==4){
+                        settings55.routing61=read_route61();
+                        state->settings_open=PANEL61_AUDIO;
+                    } else if(state->settings_open==PANEL61_AUDIO || state->settings_open==7)
+                        state->settings_open=4;
+                    else
+#endif
                     state->settings_open=state->settings_open==2 ? 1 : 2;
                     state->setting_error=0;
                     options54();
@@ -1740,6 +1788,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                         redraw55();
                         radio_command(5);
                     } else if (row==3) {
+#ifdef OASIS_HOME61
+                        settings55.system_origin=5;
+#endif
                         state->settings_open=4;
                         redraw55();
                     }
@@ -1750,6 +1801,11 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                     manage55(row);
                     return 1;
                 }
+#endif
+#ifdef OASIS_HOME61
+                if (settings55.thread || !allowed55() || startup55()!=(int)state->prefer_home)
+                    state->setting_error=1;
+                else
 #endif
                 if (!row) toggle_startup();
                 else if (row<=3) {
@@ -1935,6 +1991,16 @@ int i30_home_preprocess(uint32_t *message)
             return panel_target || home_touch;
         }
     }
+#ifdef OASIS_HOME61
+    if (tick-settings55.update61>=1000U && !state->pressed && !touch) {
+        settings55.update61=tick;
+        U mode=observe61();
+        if (mode!=settings55.status61) {
+            settings55.status61=(uint8_t)mode;
+            redraw55();
+        }
+    }
+#endif
     if (!state->radio_state && tick - state->av_connect_tick >= 500)
         connect_radio(state);
     if (touch || msg == WM_CANCELMODE || msg == WM_CAPTURECHANGED) {
