@@ -1,0 +1,283 @@
+[
+  {
+    "file": "bios5_41_00_06.html",
+    "bytes": 12304,
+    "sha256": "add57588af51ff714e62447556a790805cd3ffe373a21c713a9988f0705532ab"
+  },
+  {
+    "file": "bios5_42_02_10.html",
+    "bytes": 20485,
+    "sha256": "23a6ad3fb10966f45b5b907ed580bcf4daf23d61cc04d2815b67913a10be00c4"
+  },
+  {
+    "file": "Bios_5_41_00_06_release_notes.html",
+    "bytes": 17397,
+    "sha256": "c113f06618dbb918ddaff521fb17ba441568bf444cef57f35403a6e37f377447"
+  },
+  {
+    "file": "bios_index.html",
+    "bytes": 9640,
+    "sha256": "e7b15b192478e926afc187715bd49d39aa9d33404c8f909ad4c92f10095e588f"
+  },
+  {
+    "file": "bios_setupwin32_5_41_00_06_ccsv4.exe",
+    "bytes": 46372138,
+    "sha256": "c3bfec8989d185d52aef50ab433c2f32cc0de97b29e5c111c7c03ee783840dbd"
+  },
+  {
+    "file": "bsp.html",
+    "bytes": 19837,
+    "sha256": "84b4478395c785814f6b8b36bda45fdeefffcbe6828a82a6a3bc50987402f4b4"
+  },
+  {
+    "file": "ce_2_25_00_05.html",
+    "bytes": 11851,
+    "sha256": "e15e2131ecbe50645fc00013c4bd9a8ae26ed41a508cced48b6e8da5ad557817"
+  },
+  {
+    "file": "ce_2_25_00_05_exports_codec_engine_2_25_00_05.tar.gz",
+    "bytes": 50381032,
+    "sha256": "81f815159f3dfda0525be6da543644b02c3610bcb080df170cbd27e2d8420ba2"
+  },
+  {
+    "file": "DevKit8500.pdf",
+    "bytes": 5456834,
+    "sha256": "4816326362dfc31a1c8e1935b4844910b6228166e894a9a6fab391a51f33c041"
+  },
+  {
+    "file": "dspbios.html",
+    "bytes": 18477,
+    "sha256": "7181b336b0bd93640c2b60f2ccd617bdf0df72e96f8c8aa58bf2beeaaf4c150a"
+  },
+  {
+    "file": "dsplink_1_65_02_09.tar.gz",
+    "bytes": 14618486,
+    "sha256": "e021cc3fa92e2c0254f82c2a5b727f98eca1f31b2e5e68bf3a3a770a0aacf919"
+  },
+  {
+    "file": "edma.exe",
+    "bytes": 11136813,
+    "sha256": "c86fb22e339c15b5623d1988c8661e623b55847dde925b24838b374ac182bba5"
+  },
+  {
+    "file": "edma.html",
+    "bytes": 21492,
+    "sha256": "4174524e8790120c152736bf5ffd68201721112add35640c9831bfb065591b15"
+  },
+  {
+    "file": "edma3_lld_index.html",
+    "bytes": 139,
+    "sha256": "c6515644a402dd687b62e24825ee8dacdfefda479f52ea0071c97ac6bb98aa14"
+  },
+  {
+    "file": "evm.pdf",
+    "bytes": 10764481,
+    "sha256": "ce7484859c0f4dfa5bf669a6e7debca41996c0708f142be2d2a8f4d7db71da53"
+  },
+  {
+    "file": "index_FDS.html",
+    "bytes": 12125,
+    "sha256": "d3a9f21db5c6c2c4611243ce6ac2a1d9dbcf8b950b1791ca3c7fd850ad422cc0"
+  },
+  {
+    "file": "index_FDS.html.alt",
+    "bytes": 16854,
+    "sha256": "2f4f5b4f0e77d233648882739d600136226887be0aaf440159fffb55ae6f58e3"
+  },
+  {
+    "file": "latest.html",
+    "bytes": 25293,
+    "sha256": "52cd0bbce27706011ec27ff9b5ad3e93fb8c30e381fb5652fd33444547194bc3"
+  },
+  {
+    "file": "link.html",
+    "bytes": 9615,
+    "sha256": "6cac31125713805352eb0ab92a851cff9ef0cc421a90a6a4eee32959539a4799"
+  },
+  {
+    "file": "link165.html",
+    "bytes": 17011,
+    "sha256": "4e5080f832d4a4e2d7b1544b6eaf7603ba6d26fb1a5145dd50a80c81720789cb"
+  },
+  {
+    "file": "local_power_manager_1_24_03_11.tar.gz",
+    "bytes": 1451823,
+    "sha256": "fb70c05b99838fd13d029b6a5304edd5098463a8f9e89f48210c7fefda2cabb0"
+  },
+  {
+    "file": "lpm.html",
+    "bytes": 16901,
+    "sha256": "7ac119bd93db29be6b85838f8afbd0cc27f551d3945e446058abb952c160cac0"
+  },
+  {
+    "file": "lpm_index.html",
+    "bytes": 9898,
+    "sha256": "7144c2febb3abd45505b0e99240c6411dcb80df337bbcc487a1a9ab949eb270f"
+  },
+  {
+    "file": "p0.html",
+    "bytes": 27339,
+    "sha256": "233d1638b346cd329c90466759419eb3557ead20347de56db3a794199997fbae"
+  },
+  {
+    "file": "p1.html",
+    "bytes": 26254,
+    "sha256": "15b495298e7eee8a696a1ab2a299ca9826589d5abf9dd3f2454aad51b91b259c"
+  },
+  {
+    "file": "p2.html",
+    "bytes": 43907,
+    "sha256": "e7b00c958605a090163cb57a9cd47457b19ba6cc4f23be900b9772c5e3fc43d6"
+  },
+  {
+    "file": "p3.html",
+    "bytes": 353237,
+    "sha256": "13fd02a86ae566dcf2bb2ab644f6f41dbcc9d282d5351b610572b96d86f07b7b"
+  },
+  {
+    "file": "p6.html",
+    "bytes": 1166231,
+    "sha256": "58e31be0d02a07222c95660887b0d86ebd0e9bd9bb9ea2908483a11268e6af24"
+  },
+  {
+    "file": "release.pdf",
+    "bytes": 540744,
+    "sha256": "986a24374e4462be2ff9e7f4cde0bae3fbd1eb887fbf5e58a20155396ae14d7e"
+  },
+  {
+    "file": "sdk0/BSP_WINCE_ARM_A8_01_00_00_Release_Notes.pdf",
+    "bytes": 193175,
+    "sha256": "e7063b0f5fff4c61147fe308d3bbab396589502256ae1eb63782cb6e01b3b1b0",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/BSP_WINCE_ARM_A8_Demo_Software_License_Agreement.pdf",
+    "bytes": 96900,
+    "sha256": "b88e361df314c30a585725c4df3eb61391ce214b76cf79a5947e16fb2768f296",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/BSP_WinCE_ARM_A8_Software_License_Agreement.pdf",
+    "bytes": 119907,
+    "sha256": "517131f281d79ab7aca55b6e43f2de9751c466189c8afc712ac5a932591119bc",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/BSP_WINCE_ARM_A8_TI_Default_Demo_ReadMe.txt",
+    "bytes": 4289,
+    "sha256": "fa02359fa77ff6fb765a47009017c06f2a212389cf36f05575a0c65b66db1c2c",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/dvsdk_wince_1_10_00_00_release_notes.html",
+    "bytes": 72741,
+    "sha256": "6f63d3cc0aaa94bc4eea0e40eb628a35e7feba361077c129347d8a54a30149bb",
+    "matches_published_md5": false
+  },
+  {
+    "file": "sdk0/dvsdk_wince_1_10_00_00_Software_License_Agreement.pdf",
+    "bytes": 138176,
+    "sha256": "46c2c9bf03552e80e6d27f793bdae7205975778aa49e0dd0416bd324e492a78e",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/md5sum.txt",
+    "bytes": 1660,
+    "sha256": "3a5e00b296e7006b190bf022e5d8177207ba88a716180d88b74ba772a1a7d7ea"
+  },
+  {
+    "file": "sdk0/wince_gfx_sgx_01_00_00_release_notes.pdf",
+    "bytes": 34899,
+    "sha256": "907e112b371f0765ff588644703a78d7ecc39441e81bf18758747992f6ce0be2",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk0/wince_gfx_sgx_01_00_00_Software_License_Agreement.pdf",
+    "bytes": 117755,
+    "sha256": "9d54f0deaa7de33c9c5cef51b8f08a7e0f078e325d682cacace2523bca1ed4d6",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/BSP_WINCE_ARM_A8_01_01_00_patch_01_Release_Notes.pdf",
+    "bytes": 209129,
+    "sha256": "2acfd983bb0f75d6d1e01b15576476d8387419253a65060fc90d4f1e4522cce4",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/BSP_WINCE_ARM_A8_Demo_Software_License_Agreement.pdf",
+    "bytes": 96900,
+    "sha256": "b88e361df314c30a585725c4df3eb61391ce214b76cf79a5947e16fb2768f296",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/BSP_WinCE_ARM_A8_Software_License_Agreement.pdf",
+    "bytes": 119907,
+    "sha256": "517131f281d79ab7aca55b6e43f2de9751c466189c8afc712ac5a932591119bc",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/BSP_WINCE_ARM_A8_TI_Default_Demo_ReadMe.txt",
+    "bytes": 4641,
+    "sha256": "2cd9f4ba252be3195ac5e200e1f566c6d929e92cabdf85373d34ce9e046be8c0",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/dvsdk_wince_01_11_00_03_patch_01_release_notes.html",
+    "bytes": 89422,
+    "sha256": "e9def9a18375540e902305f7b77b2b3e2ee17aec327755a071c956012f580dda",
+    "matches_published_md5": false
+  },
+  {
+    "file": "sdk1/DVSDK_WinCE_01_11_00_03_patch_01_Software_License_Agreement.pdf",
+    "bytes": 138176,
+    "sha256": "46c2c9bf03552e80e6d27f793bdae7205975778aa49e0dd0416bd324e492a78e",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/md5sum.txt",
+    "bytes": 1415,
+    "sha256": "abf404e9663df088f3786fc2d9cd3d936ab6871ee27ed611df856ce9312b1859"
+  },
+  {
+    "file": "sdk1/WINCE_GFX_SGX_01_01_00_patch_01_Release_Notes.pdf",
+    "bytes": 32952,
+    "sha256": "e7c97b0d9e750d4a5c3ced1146020c727ee755ae97cdc2ae18db017af89fa5ff",
+    "matches_published_md5": true
+  },
+  {
+    "file": "sdk1/WINCE_GFX_SGX_01_01_00_patch_01_Software_License_Agreement.pdf",
+    "bytes": 63315,
+    "sha256": "7e1d42d9df2f56702218cb1daf0c7218e15e4ba2479a8986858d6f952839e45c",
+    "matches_published_md5": true
+  },
+  {
+    "file": "SPRS507.pdf",
+    "bytes": 2923525,
+    "sha256": "37573bd9d9d98ce7f0c7dc4d940f92de92d6840e3cfa47795f5c6a4e473134cb"
+  },
+  {
+    "file": "SPRUF98.pdf",
+    "bytes": 29799335,
+    "sha256": "8653236b6c3a5059330f0ddc43c460893d329099115e0dc5958cc0aba8b9689c"
+  },
+  {
+    "file": "SPRUFN0.pdf",
+    "bytes": 90953,
+    "sha256": "5508581fcda757889ff758514165690ed5cbb2509fa056ce638911bfd32c1855"
+  },
+  {
+    "file": "SPRZ278.pdf",
+    "bytes": 541224,
+    "sha256": "5991980e9da35f3bf26c328a24aabdc2889ae4f854b67dba54ae8ab17771bd4a"
+  },
+  {
+    "file": "xdais_6_26_01_03.html",
+    "bytes": 16111,
+    "sha256": "1f8585487d044fb874471780f2d754788d970d317e627b53d28357ca33823e57"
+  },
+  {
+    "file": "xdais_6_26_01_03_exports_xdais_6_26_01_03.tar.gz",
+    "bytes": 5763475,
+    "sha256": "d7bcbd8bcfe6fdfc5f402e4b125ced6c806dc30bc5296e98d5d43b0b5a237a0d"
+  }
+]

@@ -1,5 +1,12 @@
 # 최신 인계 진입점
 
+## OASIS 60 · 81caa61 이후
+
+[실행 요약](research/gd13my-hardware-acceleration/oasis60/README.md) · [폰과 USB](research/gd13my-hardware-acceleration/oasis60/PHONE.md) · [공개 SDK·대체 경로와 HG](research/gd13my-hardware-acceleration/oasis60/SDK.md) · [기능표](research/gd13my-hardware-acceleration/oasis60/FEATURES.md). d2417be 단축 IN·선읽기 대조와 guide60, 85c2981 DSP 회수와 LCD 검사, d64c088 개선형 제품 정보. 별도 PC 후보이며 기존 prompt59의 ACK와 8초 보호 유지.
+
+- 미보정 stockC 302/512 B 이후 인증 미완. 물리 단축 IN 완료 검증을 최우선으로 분리한다. pauseB 음악 중 새 영상 시작 전 74.222초 공백. 선읽기 기본 비활성. guideD 음악 채널 0건과 정상 종료, 실제 A2DP 미확인. 삼성폰 일반 모드 복귀.
+- DSP 자동 왕복 39/9/4장. 임시 포커스 복원 2, AAC 재합류 1. 다음은 철회 구간별 음악 DATA와 재합류 및 정상 종료를 같은 실행에서 확인한다. home60은 별도 가상 CE 화면 검증이다. 실기 설치·물리 DSP HOLD, Gate 0 유지, A010 동결.
+
 [OASIS 59 · 개선형 통합](research/gd13my-hardware-acceleration/oasis59/README.md) · 기준 8d283ca. adec0a6 홈 소스 재검사, 6662ea1 가상 개선형 AV·BT와 DSP·AAC 결합, 2c9fad8 WaveOut 지연 확인, 5fbaeff 안내 링, 527e908 DMB 재표시 판독, ecfe269 정상 종료 판정. prompt59 + --enhanced로 진행한다. USB tail 실험은 첫 영상 전 실패로 제외했다. 기본형에는 AV 강제 의존성이 없다.
 
 [실폰](research/gd13my-hardware-acceleration/oasis59/PHONE.md) · pauseK의 영상 DATA 70→71 공백 116.215초에 음악 1,580개, 음악 STOP 후 459ms에 같은 영상 스트림 재개. 이 시험과 exitI에서 정상 종료를 확인했다. [DSP](research/gd13my-hardware-acceleration/oasis59/DSP.md) · exitI는 음악 정지 중 후방·DMB·NAVI 왕복 통과, promptE는 AAC 자동 재합류 2회이나 마지막 구간 3장으로 실패. [iPod](research/gd13my-hardware-acceleration/oasis59/REVERSE.md)은 직접 대조에서 재현하지 못해 열린 결함이다. [35개](research/gd13my-hardware-acceleration/oasis59/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis59/../oasis40/FIELD.md). Gate 0 준비만 유지한다. A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.
