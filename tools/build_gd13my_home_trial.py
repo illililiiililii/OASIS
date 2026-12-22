@@ -70,6 +70,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         command += [f'-Wl,--defsym={name}={value:#x}' for name, value in symbols.items()]
         if assets and 'coast54' in assets:
             command.append('-DOASIS_HOME54')
+        if 'settings55' in symbols:
+            command.append('-DOASIS_HOME55')
         if native_clock:
             command.append('-DI30_NATIVE_CLOCK')
         if bt_lab:
@@ -109,6 +111,9 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
     symbols = {**stock_symbols, state_name: state}
     if native_clock:
         symbols.update(clock_command_entries=state+192, clock_command_map=state+192+0x360)
+    if 'FindFirstStore' in slots:
+        assert native_clock and state_bytes==192+0x368+64
+        symbols.update(settings55=state+192+0x368)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
                              tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab, bt_lab=bt_lab)
     if len(code) > data_rva - code_rva:
@@ -150,7 +155,13 @@ def coast54():
 HOME54_API=API+('LoadLibraryW','GetProcAddressW','GetFileAttributesW','LocalAlloc','LocalFree')
 
 
-def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False):
+HOME55_API=HOME54_API+('FindFirstStore','FindNextStore','FindCloseStore','CeGetVolumeInfoW',
+                       'CreateThread','GetExitCodeThread','GlobalMemoryStatus')
+
+
+def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False):
+    if home55 and not (home54 and native_clock):
+        raise ValueError("55 requires the joined navigation layout")
     from gd13my_home_faces import home_face_assets
 
     pe = pefile.PE(data=stock)
@@ -171,14 +182,14 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
     return append_code(
-        stock, compiler, exports, HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
+        stock, compiler, exports, HOME55_API if home55 else HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
         {'existing_menu': menu, 'stock_consumed': 0xabdf4, 'stock_viewport_resume': 0x17de00,
          'stock_preprocess_resume': 0xab520, 'stock_menu_key': 0xe36b4,
          'stock_destination_key': 0xe38d0, 'stock_position_key': 0xe3420,
          'stock_shot_window': 0xb5930,
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
-        (b'.i30hom', b'.i30hi'), state_bytes=192+0x368 if native_clock else 192,
+        (b'.i30hom', b'.i30hi'), state_bytes=192+0x368+64*home55 if native_clock else 192,
         code_span=0x11000 if home54 else 0x7000,
         assets={**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets(),
         native_clock=native_clock,

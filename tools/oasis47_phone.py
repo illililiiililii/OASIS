@@ -82,6 +82,9 @@ class Trial(v.NativeMenuVideoRun):
                 self.tap(479,30)
                 self.projection_tap_sent=True
                 print('home55 launch',self.clock_ticks(),flush=True)
+            if b'restarted' not in self.reasons55 and b'O55 restart won' in self.uart.output:
+                self.reasons55.add(b'restarted')
+                print('exit55 cancelled after new picture',self.clock_ticks(),flush=True)
             for reason in (b'stop',b'button',b'close',b'escape',b'toggle',b'signal'):
                 if reason not in self.reasons55 and b'O55 exit '+reason in self.uart.output:
                     self.reasons55.add(reason)
@@ -133,8 +136,10 @@ def selection(args):
 
 
 def main(controls=None, *, audio50=None, offline55=None):
-    if offline55 is not None and (audio50!='trace55' or controls is not None or
-            sys.argv[1:]!=['--ce55',offline55] or not offline55.isascii() or not offline55.isalnum()):
+    panel55=audio50=='resume55'
+    media55=offline55 is not None and sys.argv[1]=='--media55'
+    if offline55 is not None and (audio50 not in ('trace55','resume55') or controls is not None or
+            sys.argv[1:]!=[('--media55' if media55 else '--panel55') if panel55 else '--ce55',offline55] or not offline55.isascii() or not offline55.isalnum()):
         raise ValueError('isolated trace55 CE run only')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
@@ -150,18 +155,21 @@ def main(controls=None, *, audio50=None, offline55=None):
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
     emitted=(driver,codec)+tuple(p for p in pins if p.name=='i30lc50.dll')
-    if audio50 in ('owner54','trace55'):
+    if audio50 in ('owner54','trace55','resume55'):
         emitted+= (driver.with_name('i30nav.dll'),)
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     app55={}
-    if audio50=='trace55':
+    if audio50 in ('trace55','resume55'):
         import media17_lab
-        app55=media17_lab.build(bluetooth=True,home54=True)
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55)
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
             '/Application/BT/btHAbigP.exe':('a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4','6cefc8618bfda95ea741c2f42f7c54220fb5583da290f6c7130ffebf82daed75')}
+        if panel55:
+            name=media17_lab.NAVI_EXE
+            expected[name]=(expected[name][0],'3bbf358811ea51f6bb9fe619c5dc7a283c1861f384b8098425dfaafc52ae1a4d')
         assert app55.keys()==expected.keys()
         for name,blob in app55.items():
             assert sha256(blob).hexdigest()==expected[name][1]
@@ -198,7 +206,7 @@ def main(controls=None, *, audio50=None, offline55=None):
                 fs.remove(name)
                 fs.writebytes(name,blob)
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
-            if audio50 in ('owner54','trace55'):
+            if audio50 in ('owner54','trace55','resume55'):
                 nav='/Application/NAVI/i30nav.dll'
                 assert sha256(fs.readbytes(nav)).hexdigest()=='ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216'
                 fs.remove(nav)
@@ -220,6 +228,9 @@ def main(controls=None, *, audio50=None, offline55=None):
             from oasis54_home import run_card
             output=lab.WORK/'astra55'/offline55
             output.mkdir(exist_ok=False)
+            if media55:
+                from oasis55_media import exercise
+                return exercise(card,output,Path(t),run_card)
             return run_card(card,output)
         phone = Samsung()
         try:
@@ -244,7 +255,7 @@ def main(controls=None, *, audio50=None, offline55=None):
                     from oasis49_observe import attach_playback
                     attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
-                machine.idle_controls54 = audio50 in ("compact54","owner54","trace55")
+                machine.idle_controls54 = audio50 in ("compact54","owner54","trace55","resume55")
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
                 if audio50 and result['stop']=='guest_error':

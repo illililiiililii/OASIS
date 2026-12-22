@@ -54,6 +54,11 @@ class Home(v.WindowedRun):
         if self.navigation_ready and now>=getattr(self,'sample_at',0):
             self.sample_at=now+3
             print('ram', self.clock_ticks(), stages[1:4], v.sample_free_pages(self).get('guest_available_bytes'),flush=True)
+        if hasattr(self,'medium'):
+            snapshot=(self.medium.configuration,len(self.medium.overlay),self.medium.commands['2a'])
+            if getattr(self,'usb_state',None)!=snapshot:
+                print('storage',snapshot,flush=True)
+                self.usb_state=snapshot
         import re
         samples=re.findall(rb'O54 D[0-9]{4} B[0-9]{4}',u)
         if samples and len(samples)!=getattr(self,'draws',0):
@@ -132,12 +137,13 @@ def main(tag, candidate,early=False):
         return run_card(card,output,early)
 
 
-def run_card(card,output,early=False):
+def run_card(card,output,early=False,medium=None):
     cls=Home
     if early:
         from observe_ce_dispatch import watch
         cls=watch(Home)
     g=cls(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
+           musb=medium.controller if medium else None,
            auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
            virtual_radio=True,virtual_dmb=True,dmb_connected=False,
            assist_navi_start=True,assist_touch_calibration=True)
@@ -147,6 +153,9 @@ def run_card(card,output,early=False):
         from oasis_fat_extent_trace import ExtentTrace
         g.extents=ExtentTrace(g.cpu,g.clock_ticks)
         g.extents.attach()
+    if medium:
+        medium.attach_on_stock_startup(g.cpu)
+        g.medium=medium
     g.stock_renderer=v.GuestGL(g,lab.NAV)
     try:
         result=g.run_window(600)

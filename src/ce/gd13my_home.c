@@ -14,6 +14,9 @@ void *LocalAlloc(uint32_t,uint32_t);
 void *LocalFree(void *);
 extern const uint16_t coast54[];
 #include "experiments/home54_options.h"
+#ifdef OASIS_HOME55
+#include "experiments/settings55.h"
+#endif
 #endif
 
 CE_HANDLE GetModuleHandleW(const CE_WCHAR *);
@@ -586,18 +589,36 @@ static void options54(void)
         home_state.options[i]=(int8_t)read_option54(i);
 }
 
+#ifdef OASIS_HOME55
+#include "experiments/home55_panel.h"
+#endif
 static void paint_options54(CE_HANDLE dc)
 {
+#ifdef OASIS_HOME55
+    if(paint55(dc))return;
+#endif
     static const CE_WCHAR *const labels[]={L"시작 화면", L"USB 연결 시 AA", L"시동 시 AA", L"AA 소리 출력"};
     for (unsigned i=0;i<4;i++) {
+#ifndef OASIS_HOME55
         CeRect r=shortcuts[AA_ACTION+i];
+#endif
         int value=i ? home_state.options[i-1] : (int)home_state.prefer_home;
+#ifdef OASIS_HOME55
+        int review=home_state.settings_open==3;
+        int same=review && value==value55(i);
+        if(review)value=value55(i);
+#endif
         const CE_WCHAR *text=value<0 ? L"확인 필요" : !i ? (value ? L"홈" : L"지도") :
             i==3 ? (value ? L"USB" : L"Bluetooth") : (value ? L"자동" : L"수동");
+#ifdef OASIS_HOME55
+        if(same)text=L"동일";
+        line55(dc,i,labels[i],text,same || value<0);
+#else
         i30_ui_fill(dc,r,home_state.pressed==(int)(AA_ACTION+i+1) ? 0x704326 : 0x311e10);
         i30_ui_text(dc,home_state.body,labels[i],(CeRect){432,r.top,628,r.bottom},I30_UI_TEXT,0);
         i30_ui_text(dc,home_state.body,text,(CeRect){625,r.top,784,r.bottom},value<0 ? I30_UI_MUTED : 0xffd582,I30_UI_CENTER);
         if(i<3) i30_ui_fill(dc,(CeRect){432,r.bottom-1,768,r.bottom},I30_UI_RULE);
+#endif
     }
 }
 #endif
@@ -623,6 +644,15 @@ static void paint(CE_HANDLE window)
 #ifdef OASIS_HOME54
         const CeRect aa={356,8,588,52};
         paint_action_surface(dc,aa,home_state.pressed==AA_ACTION,1);
+#ifdef OASIS_HOME55
+        if(home_state.settings_open){
+            if(!home_state.setting_error && home_state.settings_open==3)
+                i30_ui_text(dc,home_state.body,L"눌러서 적용",(CeRect){161,0,340,60},I30_UI_TEXT,0);
+            i30_ui_text(dc,home_state.body,home_state.settings_open==1 ? L"설정 관리" :
+                         home_state.settings_open==2 ? L"빠른 설정" : L"설정 관리",
+                         (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
+        } else
+#endif
         i30_ui_text(dc,home_state.body,home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
                     (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
         paint_icon(dc,5,572,19,I30_UI_TEXT);
@@ -721,6 +751,9 @@ static void close_home(int refresh_map)
         released &= LocalFree(state->backdrop)==0;
         state->backdrop=0;
     }
+#ifdef OASIS_HOME55
+    detach55();
+#endif
     state->settings_open=state->setting_error=state->art_timed=state->restoring=0;
     state->clear_since=0;
 #endif
@@ -1544,12 +1577,25 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
             state->gesture = OWNER_NONE;
 #ifdef OASIS_HOME54
             if (within && action==AA_ACTION) {
+#ifdef OASIS_HOME55
+                if(state->settings_open){
+                    detach55();
+                    state->settings_open=state->settings_open==2 ? 1 : 2;
+                    state->setting_error=0;
+                    options54();
+                    redraw55();
+                    return 1;
+                }
+#endif
                 launch_projection54();
                 return 1;
             }
 #endif
             if (within && action == STARTUP_ACTION) {
 #ifdef OASIS_HOME54
+#ifdef OASIS_HOME55
+                detach55();
+#endif
                 state->settings_open=!state->settings_open;
                 state->setting_error=0;
                 if (state->settings_open) options54();
@@ -1557,6 +1603,12 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 InvalidateRect(state->panel,&radio_rect,0);
             } else if (within && action>AA_ACTION && state->settings_open) {
                 unsigned row=(unsigned)action-AA_ACTION-1U;
+#ifdef OASIS_HOME55
+                if(state->settings_open>1){
+                    manage55(row);
+                    return 1;
+                }
+#endif
                 if (!row) toggle_startup();
                 else if (row<=3) {
                     state->setting_error=!toggle_option54(row-1,state->options[row-1]);
@@ -1588,6 +1640,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 int i30_home_preprocess(uint32_t *message)
 {
     HomeState *state = &home_state;
+#ifdef OASIS_HOME55
+    poll55();
+#endif
     const CE_HANDLE window = (CE_HANDLE)(uintptr_t)message[0];
     const uint32_t msg = message[1];
     const int touch = msg >= WM_MOUSEMOVE && msg <= WM_UP;
