@@ -38,4 +38,11 @@ def fm(frame):
 
 
 def dmb(frame):
-    return body(frame,'fb3efb5490029b9fb69e36035927ee280339d782f536a5f694031d468b3f31ed')
+    # Both references were captured independently in the offline .061 UI:
+    # first paint (directA before06), then repaint after rear (before08).
+    # Compare every RGB byte below the clock, including the 48 corner pixels.
+    if not frame or len(frame)<1152000:
+        return False
+    return sha256(bytes(frame[-960000:])).hexdigest() in (
+        'fb3efb5490029b9fb69e36035927ee280339d782f536a5f694031d468b3f31ed',
+        'ef44fb6c30bd681db21b92b8f46b5dbee5bda6c8d5755092d6539d8da51312c7')

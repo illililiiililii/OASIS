@@ -47,6 +47,33 @@ class TestCombined(unittest.TestCase):
             self.assertFalse(local_exit59(seq,stats))
         self.assertFalse(local_exit59(AUTH+req+ack+RELEASE,{}))
 
+    def test_dmb_evidence(self):
+        from oasis58_review import primary_only
+        layers=dict(event='layers',ticks=7,pictures=3,primary='a',lcd='a')
+        sample=dict(event='source-sample',ticks=7,pictures=3,sha256='a')
+        frame=dict(event='unverified-transition',owner='dmb',ticks=7,pictures=3,planes=0,seq=1)
+        self.assertTrue(primary_only([layers,sample,frame])[0]['primary_only'])
+        self.assertFalse(primary_only([layers,dict(sample,sha256='b'),frame])[0]['primary_only'])
+        self.assertFalse(primary_only([layers,dict(frame,planes=1)])[0]['primary_only'])
+
+    def test_both_exact_paints_and_no_corner_mask(self):
+        from PIL import Image
+        from pathlib import Path
+        from oasis59_product import dmb
+        base=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration'
+        images=[]
+        for name in ('oasis58/dmb.png','oasis59/dmb-repaint.png'):
+            with Image.open(base/name) as f:
+                images.append(bytearray(f.tobytes()))
+            self.assertTrue(dmb(images[-1]))
+            self.assertFalse(dmb(images[-1][1:]))
+        a,b=images
+        pos=[i for i in range(192000,len(a),3) if a[i:i+3]!=b[i:i+3]]
+        self.assertEqual(len(pos),48)
+        i=pos[0]
+        a[i:i+3]=b[i:i+3]
+        self.assertFalse(dmb(a))
+
     def test_body(self):
         rgb=bytes(1152000)
         digest=sha256(rgb[-960000:]).hexdigest()

@@ -196,6 +196,18 @@ class Fusion(g.Interruptions):
             if (self.args.output/'STOP').exists():
                 self.stop_trial('operator')
 
+    def inspect_dmb59(self, frame):
+        if self.args.inspect_dmb and frame and len(frame)>=1152000:
+            # Like the operator's screen action, save ONLY to the private
+            # local run directory. No frame or title in the evidence JSON.
+            from PIL import Image
+            out=self.args.output/'controls'
+            path=out/('source.png' if self.phase57=='dmb' else 'handoff.png')
+            if not path.exists():
+                Image.frombytes('RGB',(800,480),bytes(frame[-1152000:])).save(path)
+                self.record('source-sample',sha256=sha256(frame[-1152000:]).hexdigest())
+        return type(self).stock_dmb58(frame)
+
     def transition57(self):
         if self.phase57 in ('fm','dmb'):
             # Compare the actual composite against the primary-only image without
@@ -226,6 +238,8 @@ def launch(args, card, tmp, log):
         if args.controls:
             from oasis49_live import Controls
             run.operator58 = Controls(args.output/'controls')
+        if args.inspect_dmb:
+            run.stock_dmb58=run.inspect_dmb59
         run.monitor = args.metrics
         run.monitor.clock = run.clock_ticks
         g.install_phone_event_guard(run)
@@ -271,6 +285,8 @@ def launch(args, card, tmp, log):
         assert run.observed==run.options.surface.retired==len(run.options.pictures)
         assert args.metrics.bound and not args.metrics.wire.failed
         if args.interruptions:
+            if args.manual_exit:
+                assert run.verified>=max(run.aa57_count,run.epoch_base58)+4
             assert run.phase57=='return' and run.verified>run.aa57_count
             assert (run.dmb_verified58 if args.dmb58 else run.fm_verified57) and not run.unresolved57
         if args.swap:
@@ -303,10 +319,13 @@ if __name__=='__main__':
     parser.add_argument('--after-music',type=int,default=0,
                         help='start stock interruptions after N decoded blocks and nonzero WaveOut')
     parser.add_argument('--manual-exit',action='store_true',help='require local GOODBYE and authenticated reply before release')
+    parser.add_argument('--inspect-dmb',action='store_true',help='local source screenshots for manual review')
     args = parser.parse_args()
+    if args.inspect_dmb and not (args.controls and args.dmb58 and args.enhanced):
+        parser.error('private DMB inspection requires enhanced DMB with controls')
     if args.manual_exit:
-        if args.swap or args.interruptions or args.after_music or args.dmb58 or not args.controls:
-            parser.error('manual exit requires controls and a separate uninterrupted trial')
+        if args.after_music or not args.controls:
+            parser.error('manual exit requires controls and cannot replace an after-music target')
         args.frames=512
     if args.after_music:
         if not args.controls or not 32<=args.after_music<=1024:

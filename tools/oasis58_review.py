@@ -8,12 +8,16 @@ from oasis57_review import video_balance
 
 
 def primary_only(rows):
-    """Attribution only. This is NOT authorization to pass an unknown FM picture."""
+    """Attribution only. This is NOT authorization to pass an unknown source picture."""
     out = []
-    for prev,cur in zip(rows,rows[1:]):
+    for index,cur in enumerate(rows[1:],1):
         if cur['event']!='unverified-transition':
             continue
-        same = (prev['event']=='layers' and cur['owner']=='fm' and cur['planes']==0
+        prev=rows[index-1]
+        if (index>=2 and prev['event']=='source-sample' and prev['ticks']==cur['ticks']
+                and prev['pictures']==cur['pictures'] and prev['sha256']==rows[index-2].get('lcd')):
+            prev=rows[index-2]
+        same = (prev['event']=='layers' and cur['owner'] in ('fm','dmb') and cur['planes']==0
                 and prev['ticks']==cur['ticks'] and prev['pictures']==cur['pictures']
                 and prev['primary'] and prev['primary']==prev['lcd'])
         out.append(dict(seq=cur['seq'],primary_only=bool(same)))
