@@ -1,0 +1,2026 @@
+[
+  {
+    "trial": "musicA",
+    "operator_actions": 0,
+    "shown": [
+      0
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "dsp"
+    ],
+    "streams": [
+      {
+        "start": 18078608,
+        "codec": 1,
+        "data": 0,
+        "sent": 1,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "focus_requests": 1,
+      "rx_ch0": 1,
+      "focus_loss_reply": 1,
+      "rx_ch3": 4,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 1,
+      "last_video_start_tick": 18078608,
+      "video_codec": 1,
+      "video_ack_sent": 1
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 1067,
+        "ticks": 17987,
+        "ch3": 4,
+        "ch4": 2,
+        "video": 0,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 24,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 24,
+      "read_bytes": 5450
+    },
+    "inputs": [],
+    "longest_video": null,
+    "transfer": null,
+    "camera": [],
+    "stock": [],
+    "unknown": [],
+    "transition": [],
+    "dsp_lcd": 0,
+    "last": {
+      "event": "end",
+      "t": 175.4449,
+      "ticks": 18748265,
+      "ack": 1,
+      "pictures": 0,
+      "verified": 0,
+      "reason": "unexpected release",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 2,
+      "received": 2,
+      "acknowledged": 2,
+      "retired": 0
+    }
+  },
+  {
+    "trial": "baseB",
+    "operator_actions": 3,
+    "shown": [
+      71
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "dsp"
+    ],
+    "streams": [
+      {
+        "start": 17926073,
+        "codec": 1,
+        "data": 72,
+        "sent": 73,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 77,
+      "rx_ch1": 2,
+      "focus_requests": 8,
+      "rx_ch0": 8,
+      "focus_loss_reply": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 189,
+      "music_open": 1,
+      "rx_ch5": 1,
+      "rx_ch6": 2,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 1,
+      "last_video_start_tick": 17926073,
+      "video_codec": 1,
+      "video_ack_sent": 73,
+      "video_data": 72,
+      "video_bytes": 1080507,
+      "touch_down": 3,
+      "touch_up": 3,
+      "music_start": 1,
+      "music_config": 1,
+      "lc_open": 1,
+      "music_ack_sent": 11,
+      "music_data": 185,
+      "music_bytes": 253881,
+      "lc_frames": 14,
+      "lc_ms": 150,
+      "lc_max_ms": 71,
+      "adts_frames": 14,
+      "adts_bytes": 19212,
+      "lc_heap": 773520,
+      "wave_nonzero": 9,
+      "dma_nonzero_block_bytes_1208434696": 58240,
+      "wave_busy_timeout": 1,
+      "last_inqueue_mask": 0,
+      "last_deadline_overrun_ms": 19,
+      "lc_residual": 0,
+      "full_loss": 1,
+      "lc_unload": 1
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 20394,
+        "ticks": 182165,
+        "ch3": 29,
+        "ch4": 3,
+        "video": 25,
+        "music": 0
+      },
+      {
+        "phase": "start",
+        "ms": 55590,
+        "ticks": 553639,
+        "ch3": 48,
+        "ch4": 186,
+        "video": 47,
+        "music": 185
+      }
+    ],
+    "bulk": {
+      "write_calls": 122,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 122,
+      "read_bytes": 1351393
+    },
+    "inputs": [
+      {
+        "data": true,
+        "observed_ms": 348,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 425,
+        "unmatched": 0,
+        "music": 1,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 381,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      }
+    ],
+    "longest_video": {
+      "ms": 6524,
+      "ticks": 88364,
+      "after_data": 68,
+      "music": 22,
+      "size": 11022,
+      "ch3": 1,
+      "last_ack_ms": 644,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 936285,
+      "in_issue_us": 76716995,
+      "max_issue_us": 1540535,
+      "read_exception": 156,
+      "gap_us": 6541815,
+      "music_in_gap": 22,
+      "in_calls": 88,
+      "since_video_out_us": 5546147,
+      "read_calls": 2760,
+      "full512": 2442,
+      "large": 0,
+      "tx_music": 13,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "tx_video": 77,
+      "rx_video": 77
+    },
+    "camera": [],
+    "stock": [],
+    "unknown": [],
+    "transition": [],
+    "dsp_lcd": 71,
+    "last": {
+      "event": "end",
+      "t": 229.0926,
+      "ticks": 18659098,
+      "ack": 73,
+      "pictures": 73,
+      "verified": 71,
+      "reason": "unverified DSP or scanout",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 79,
+      "received": 79,
+      "acknowledged": 79,
+      "retired": 73
+    }
+  },
+  {
+    "trial": "oneC",
+    "operator_actions": 0,
+    "shown": [
+      0
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "dsp"
+    ],
+    "streams": [
+      {
+        "start": 17751944,
+        "codec": 1,
+        "data": 0,
+        "sent": 1,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 4,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "focus_requests": 1,
+      "rx_ch0": 1,
+      "focus_loss_reply": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 1,
+      "last_video_start_tick": 17751944,
+      "video_codec": 1,
+      "video_ack_sent": 1
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 776,
+        "ticks": 12550,
+        "ch3": 4,
+        "ch4": 2,
+        "video": 0,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 24,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 24,
+      "read_bytes": 5450
+    },
+    "inputs": [],
+    "longest_video": null,
+    "transfer": {
+      "in_wait_us": 27973,
+      "in_issue_us": 2518882,
+      "max_issue_us": 1148292,
+      "read_exception": 15,
+      "gap_us": 473108,
+      "music_in_gap": 0,
+      "in_calls": 1,
+      "since_video_out_us": 492950,
+      "read_calls": 27,
+      "full512": 8,
+      "large": 0,
+      "tx_music": 2,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "tx_video": 4,
+      "rx_video": 5
+    },
+    "camera": [],
+    "stock": [],
+    "unknown": [],
+    "transition": [],
+    "dsp_lcd": 0,
+    "last": {
+      "event": "end",
+      "t": 243.1224,
+      "ticks": 18416579,
+      "ack": 1,
+      "pictures": 0,
+      "verified": 0,
+      "reason": "unexpected release",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 2,
+      "received": 2,
+      "acknowledged": 2,
+      "retired": 0
+    }
+  },
+  {
+    "trial": "returnD",
+    "operator_actions": 1,
+    "shown": [
+      25
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "dsp"
+    ],
+    "streams": [
+      {
+        "start": 17936951,
+        "codec": 1,
+        "data": 25,
+        "sent": 26,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "focus_requests": 9,
+      "rx_ch0": 9,
+      "focus_loss_reply": 1,
+      "rx_ch3": 29,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "rx_ch6": 5,
+      "rx_ch5": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 1,
+      "last_video_start_tick": 17936951,
+      "video_codec": 1,
+      "video_ack_sent": 26,
+      "video_data": 25,
+      "video_bytes": 301881,
+      "touch_down": 1,
+      "touch_up": 1,
+      "guide_data": 2,
+      "guide_bytes": 4096
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 19868,
+        "ticks": 167753,
+        "ch3": 29,
+        "ch4": 2,
+        "video": 25,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 59,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 58,
+      "read_bytes": 311689
+    },
+    "inputs": [
+      {
+        "data": true,
+        "observed_ms": 252,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      }
+    ],
+    "longest_video": {
+      "ms": 1871,
+      "ticks": 16332,
+      "after_data": 20,
+      "music": 0,
+      "size": 40931,
+      "ch3": 1,
+      "last_ack_ms": 631,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 213500,
+      "in_issue_us": 22126600,
+      "max_issue_us": 1637961,
+      "read_exception": 8,
+      "gap_us": 1562120,
+      "music_in_gap": 0,
+      "in_calls": 4,
+      "since_video_out_us": 53924,
+      "read_calls": 653,
+      "full512": 590,
+      "large": 0,
+      "tx_music": 2,
+      "goodbyes": 0,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "tx_video": 29,
+      "rx_video": 29
+    },
+    "camera": [],
+    "stock": [],
+    "unknown": [],
+    "transition": [],
+    "dsp_lcd": 25,
+    "last": {
+      "event": "end",
+      "t": 153.5667,
+      "ticks": 18101587,
+      "ack": 26,
+      "pictures": 26,
+      "verified": 25,
+      "reason": "unexpected release",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 32,
+      "received": 32,
+      "acknowledged": 32,
+      "retired": 26
+    }
+  },
+  {
+    "trial": "promptE",
+    "operator_actions": 1,
+    "shown": [
+      11,
+      4,
+      3
+    ],
+    "music_cycle": false,
+    "auth": 1,
+    "starts": [
+      "dsp",
+      "sw",
+      "dsp"
+    ],
+    "streams": [
+      {
+        "start": 18021001,
+        "codec": 1,
+        "data": 14,
+        "sent": 15,
+        "failed": 0,
+        "stop": 18240746,
+        "unmatched": 0
+      },
+      {
+        "start": 18361166,
+        "codec": 1,
+        "data": 7,
+        "sent": 8,
+        "failed": 0,
+        "stop": 18495383,
+        "unmatched": 0
+      },
+      {
+        "start": 18537982,
+        "codec": 1,
+        "data": 3,
+        "sent": 4,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 34,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 995,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "focus_requests": 11,
+      "rx_ch0": 13,
+      "focus_loss_reply": 1,
+      "rx_ch5": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 3,
+      "last_video_start_tick": 18537982,
+      "video_codec": 3,
+      "video_ack_sent": 27,
+      "video_data": 24,
+      "video_bytes": 228218,
+      "music_start": 1,
+      "music_config": 1,
+      "lc_open": 3,
+      "music_ack_sent": 896,
+      "music_data": 991,
+      "music_bytes": 1359982,
+      "lc_frames": 895,
+      "lc_ms": 5738,
+      "lc_max_ms": 52,
+      "adts_frames": 895,
+      "adts_bytes": 1228238,
+      "lc_heap": 773520,
+      "wave_nonzero": 950,
+      "dma_nonzero_block_bytes_1208434696": 4975360,
+      "wave_busy_timeout": 1,
+      "last_inqueue_mask": 0,
+      "last_deadline_overrun_ms": 13,
+      "late_submitted": 1,
+      "lc_residual": 0,
+      "temporary_loss": 2,
+      "video_stop": 2,
+      "data_at_last_video_stop": 21,
+      "last_video_stop_tick": 18495383,
+      "restored_focus": 2,
+      "peer_pong": 2,
+      "lc_rejoin": 2,
+      "first_data_after_stop_tick": 18540148,
+      "touch_down": 1,
+      "touch_up": 1,
+      "lc_unload": 1
+    },
+    "gaps": [
+      {
+        "ms": 6232,
+        "ticks": 82353,
+        "aac": 79,
+        "wave": 84,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6142,
+        "ticks": 82353,
+        "aac": 81,
+        "wave": 87,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6012,
+        "ticks": 90003,
+        "aac": 87,
+        "wave": 95,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6059,
+        "ticks": 51278,
+        "aac": 53,
+        "wave": 56,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6058,
+        "ticks": 70070,
+        "aac": 69,
+        "wave": 73,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6007,
+        "ticks": 85238,
+        "aac": 83,
+        "wave": 88,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6031,
+        "ticks": 84166,
+        "aac": 82,
+        "wave": 89,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6024,
+        "ticks": 77049,
+        "aac": 77,
+        "wave": 80,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6023,
+        "ticks": 77386,
+        "aac": 76,
+        "wave": 82,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6003,
+        "ticks": 76715,
+        "aac": 75,
+        "wave": 80,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6045,
+        "ticks": 87051,
+        "aac": 84,
+        "wave": 89,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      }
+    ],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 5376,
+        "ticks": 39690,
+        "ch3": 15,
+        "ch4": 3,
+        "video": 11,
+        "music": 0
+      },
+      {
+        "phase": "start",
+        "ms": 102580,
+        "ticks": 1302203,
+        "ch3": 19,
+        "ch4": 992,
+        "video": 13,
+        "music": 991
+      }
+    ],
+    "bulk": {
+      "write_calls": 968,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 968,
+      "read_bytes": 1654024
+    },
+    "inputs": [
+      {
+        "data": false,
+        "observed_ms": 35750,
+        "unmatched": 0,
+        "music": 474,
+        "ch3_complete": 0
+      }
+    ],
+    "longest_video": {
+      "ms": 12916,
+      "ticks": 176537,
+      "after_data": 11,
+      "music": 121,
+      "size": 88214,
+      "ch3": 1,
+      "last_ack_ms": 229,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 1236407,
+      "in_issue_us": 108309262,
+      "max_issue_us": 1454919,
+      "read_exception": 293,
+      "gap_us": 9711453,
+      "music_in_gap": 40,
+      "in_calls": 121,
+      "since_video_out_us": 3807,
+      "read_calls": 3515,
+      "full512": 2452,
+      "large": 0,
+      "tx_music": 898,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "tx_video": 34,
+      "rx_video": 34
+    },
+    "camera": [
+      14
+    ],
+    "stock": [
+      {
+        "fm": true,
+        "unresolved": 0
+      }
+    ],
+    "unknown": [],
+    "transition": [
+      "blank-transition",
+      "blank-transition",
+      "camera-transition"
+    ],
+    "dsp_lcd": 14,
+    "last": {
+      "event": "end",
+      "t": 230.836,
+      "ticks": 19359429,
+      "ack": 27,
+      "pictures": 19,
+      "verified": 18,
+      "reason": "operator",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 4,
+      "irq26": 29,
+      "received": 29,
+      "acknowledged": 29,
+      "retired": 19
+    }
+  },
+  {
+    "trial": "dmbF",
+    "operator_actions": 0,
+    "shown": [
+      8,
+      6,
+      2
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "sw",
+      "dsp",
+      "sw"
+    ],
+    "streams": [
+      {
+        "start": 17893763,
+        "codec": 1,
+        "data": 12,
+        "sent": 13,
+        "failed": 0,
+        "stop": 18006649,
+        "unmatched": 0
+      },
+      {
+        "start": 18082179,
+        "codec": 1,
+        "data": 11,
+        "sent": 12,
+        "failed": 0,
+        "stop": 18190248,
+        "unmatched": 0
+      },
+      {
+        "start": 18260568,
+        "codec": 1,
+        "data": 2,
+        "sent": 3,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 35,
+      "rx_ch1": 2,
+      "focus_requests": 6,
+      "rx_ch0": 6,
+      "focus_loss_reply": 6,
+      "rx_ch2": 2,
+      "rx_ch4": 9,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 3,
+      "last_video_start_tick": 18260568,
+      "video_codec": 3,
+      "video_ack_sent": 28,
+      "video_data": 25,
+      "video_bytes": 299870,
+      "full_loss": 1,
+      "music_start": 1,
+      "music_config": 1,
+      "lc_late_retired": 1,
+      "music_data": 4,
+      "music_bytes": 5489,
+      "music_stop": 1,
+      "video_stop": 2,
+      "data_at_last_video_stop": 23,
+      "last_video_stop_tick": 18190248,
+      "first_data_after_stop_tick": 18265060
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 5235,
+        "ticks": 62726,
+        "ch3": 13,
+        "ch4": 3,
+        "video": 9,
+        "music": 0
+      },
+      {
+        "phase": "start",
+        "ms": 2164,
+        "ticks": 31196,
+        "ch3": 2,
+        "ch4": 6,
+        "video": 2,
+        "music": 4
+      },
+      {
+        "phase": "stop",
+        "ms": 26775,
+        "ticks": 295590,
+        "ch3": 20,
+        "ch4": 0,
+        "video": 14,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 61,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 58,
+      "read_bytes": 312028
+    },
+    "inputs": [],
+    "longest_video": {
+      "ms": 2602,
+      "ticks": 39471,
+      "after_data": 11,
+      "music": 3,
+      "size": 92131,
+      "ch3": 1,
+      "last_ack_ms": 149,
+      "since_music_stop_ms": 666
+    },
+    "transfer": {
+      "in_wait_us": 213091,
+      "in_issue_us": 35826942,
+      "max_issue_us": 5635185,
+      "read_exception": 319,
+      "gap_us": 5645717,
+      "music_in_gap": 0,
+      "in_calls": 1,
+      "since_video_out_us": 3138,
+      "read_calls": 656,
+      "full512": 582,
+      "large": 0,
+      "tx_music": 2,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "tx_video": 35,
+      "rx_video": 35
+    },
+    "camera": [
+      11
+    ],
+    "stock": [
+      {
+        "dmb": false,
+        "unresolved": 5
+      }
+    ],
+    "unknown": [
+      {
+        "seq": 8,
+        "primary_only": true
+      },
+      {
+        "seq": 9,
+        "primary_only": true
+      },
+      {
+        "seq": 10,
+        "primary_only": true
+      },
+      {
+        "seq": 11,
+        "primary_only": true
+      },
+      {
+        "seq": 12,
+        "primary_only": true
+      }
+    ],
+    "transition": [
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition"
+    ],
+    "dsp_lcd": 6,
+    "last": {
+      "event": "end",
+      "t": 188.3928,
+      "ticks": 18281299,
+      "ack": 28,
+      "pictures": 12,
+      "verified": 16,
+      "reason": "target",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 10,
+      "irq26": 18,
+      "received": 18,
+      "acknowledged": 18,
+      "retired": 12
+    }
+  },
+  {
+    "trial": "planeG",
+    "operator_actions": 0,
+    "shown": [
+      8,
+      6,
+      10
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "sw",
+      "dsp",
+      "sw"
+    ],
+    "streams": [
+      {
+        "start": 17876330,
+        "codec": 1,
+        "data": 15,
+        "sent": 16,
+        "failed": 0,
+        "stop": 17998129,
+        "unmatched": 0
+      },
+      {
+        "start": 18059734,
+        "codec": 1,
+        "data": 12,
+        "sent": 13,
+        "failed": 0,
+        "stop": 18169047,
+        "unmatched": 0
+      },
+      {
+        "start": 18227572,
+        "codec": 1,
+        "data": 10,
+        "sent": 11,
+        "failed": 0,
+        "stop": null,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 47,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "focus_requests": 1,
+      "rx_ch0": 1,
+      "focus_loss_reply": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 3,
+      "last_video_start_tick": 18227572,
+      "video_codec": 3,
+      "video_ack_sent": 40,
+      "video_data": 37,
+      "video_bytes": 471009,
+      "video_stop": 2,
+      "data_at_last_video_stop": 27,
+      "last_video_stop_tick": 18169047,
+      "first_data_after_stop_tick": 18231700
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 38070,
+        "ticks": 514719,
+        "ch3": 47,
+        "ch4": 2,
+        "video": 37,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 67,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 67,
+      "read_bytes": 477816
+    },
+    "inputs": [],
+    "longest_video": {
+      "ms": 2319,
+      "ticks": 27099,
+      "after_data": 12,
+      "music": 0,
+      "size": 70191,
+      "ch3": 1,
+      "last_ack_ms": 168,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 341305,
+      "in_issue_us": 39567691,
+      "max_issue_us": 4404626,
+      "read_exception": 237,
+      "gap_us": 4415052,
+      "music_in_gap": 0,
+      "in_calls": 1,
+      "since_video_out_us": 3708,
+      "read_calls": 981,
+      "full512": 905,
+      "large": 0,
+      "tx_music": 2,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "tx_video": 47,
+      "rx_video": 47
+    },
+    "camera": [
+      10
+    ],
+    "stock": [
+      {
+        "dmb": false,
+        "unresolved": 5
+      }
+    ],
+    "unknown": [
+      {
+        "seq": 9,
+        "primary_only": true
+      },
+      {
+        "seq": 10,
+        "primary_only": true
+      },
+      {
+        "seq": 11,
+        "primary_only": true
+      },
+      {
+        "seq": 12,
+        "primary_only": true
+      },
+      {
+        "seq": 13,
+        "primary_only": true
+      }
+    ],
+    "transition": [
+      "dmb-transition",
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition",
+      "unverified-transition"
+    ],
+    "dsp_lcd": 6,
+    "last": {
+      "event": "end",
+      "t": 175.6234,
+      "ticks": 18388639,
+      "ack": 40,
+      "pictures": 13,
+      "verified": 24,
+      "reason": "target",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 18,
+      "irq26": 19,
+      "received": 19,
+      "acknowledged": 19,
+      "retired": 13
+    }
+  },
+  {
+    "trial": "exitH",
+    "operator_actions": 5,
+    "shown": [
+      8,
+      6,
+      33
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "sw",
+      "dsp",
+      "sw"
+    ],
+    "streams": [
+      {
+        "start": 18080213,
+        "codec": 1,
+        "data": 15,
+        "sent": 16,
+        "failed": 0,
+        "stop": 18205092,
+        "unmatched": 0
+      },
+      {
+        "start": 18264370,
+        "codec": 1,
+        "data": 12,
+        "sent": 13,
+        "failed": 0,
+        "stop": 18365425,
+        "unmatched": 0
+      },
+      {
+        "start": 18434238,
+        "codec": 1,
+        "data": 38,
+        "sent": 39,
+        "failed": 0,
+        "stop": 18956888,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 77,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "focus_requests": 1,
+      "rx_ch0": 2,
+      "focus_loss_reply": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 3,
+      "last_video_start_tick": 18434238,
+      "video_codec": 3,
+      "video_ack_sent": 68,
+      "video_data": 65,
+      "video_bytes": 931255,
+      "video_stop": 3,
+      "data_at_last_video_stop": 65,
+      "last_video_stop_tick": 18956888,
+      "touch_down": 2,
+      "touch_up": 2,
+      "exit_service": 1,
+      "peer_goodbye_reply": 1
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 78467,
+        "ticks": 1145086,
+        "ch3": 77,
+        "ch4": 2,
+        "video": 65,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 101,
+      "write_failed": 6,
+      "write_wait_us": 3065340,
+      "write_lt_ms": 101,
+      "read_bytes": 939505
+    },
+    "inputs": [
+      {
+        "data": true,
+        "observed_ms": 489,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 325,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      }
+    ],
+    "longest_video": {
+      "ms": 2857,
+      "ticks": 35867,
+      "after_data": 45,
+      "music": 0,
+      "size": 76026,
+      "ch3": 1,
+      "last_ack_ms": 669,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 612206,
+      "in_issue_us": 79495424,
+      "max_issue_us": 16134392,
+      "read_exception": 702,
+      "gap_us": 4124105,
+      "music_in_gap": 0,
+      "in_calls": 1,
+      "since_video_out_us": 2258,
+      "write_exception": 6,
+      "read_calls": 1907,
+      "full512": 1782,
+      "large": 0,
+      "tx_music": 2,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "tx_video": 76,
+      "rx_video": 77
+    },
+    "camera": [
+      11
+    ],
+    "stock": [
+      {
+        "dmb": true,
+        "unresolved": 0
+      }
+    ],
+    "unknown": [],
+    "transition": [
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition"
+    ],
+    "dsp_lcd": 6,
+    "last": {
+      "event": "end",
+      "t": 337.2313,
+      "ticks": 21736615,
+      "ack": 68,
+      "pictures": 13,
+      "verified": 47,
+      "reason": "no progress",
+      "stop": "guest_stopped",
+      "released": false,
+      "sw": 41,
+      "irq26": 19,
+      "received": 19,
+      "acknowledged": 19,
+      "retired": 13
+    }
+  },
+  {
+    "trial": "exitI",
+    "operator_actions": 2,
+    "shown": [
+      8,
+      5,
+      31
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "sw",
+      "dsp",
+      "sw"
+    ],
+    "streams": [
+      {
+        "start": 18024311,
+        "codec": 1,
+        "data": 15,
+        "sent": 16,
+        "failed": 0,
+        "stop": 18137229,
+        "unmatched": 0
+      },
+      {
+        "start": 18208434,
+        "codec": 1,
+        "data": 11,
+        "sent": 12,
+        "failed": 0,
+        "stop": 18303625,
+        "unmatched": 0
+      },
+      {
+        "start": 18374208,
+        "codec": 1,
+        "data": 38,
+        "sent": 39,
+        "failed": 0,
+        "stop": 18891778,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 76,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 2,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "focus_requests": 1,
+      "rx_ch0": 2,
+      "focus_loss_reply": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 3,
+      "last_video_start_tick": 18374208,
+      "video_codec": 3,
+      "video_ack_sent": 67,
+      "video_data": 64,
+      "video_bytes": 870606,
+      "video_stop": 3,
+      "data_at_last_video_stop": 64,
+      "last_video_stop_tick": 18891778,
+      "touch_down": 2,
+      "touch_up": 2,
+      "exit_service": 1,
+      "peer_goodbye_reply": 1
+    },
+    "gaps": [],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 79755,
+        "ticks": 1136336,
+        "ch3": 76,
+        "ch4": 2,
+        "video": 64,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 100,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 100,
+      "read_bytes": 878920
+    },
+    "inputs": [
+      {
+        "data": true,
+        "observed_ms": 795,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 438,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      }
+    ],
+    "longest_video": {
+      "ms": 2143,
+      "ticks": 27948,
+      "after_data": 47,
+      "music": 0,
+      "size": 45926,
+      "ch3": 1,
+      "last_ack_ms": 772,
+      "since_music_stop_ms": null
+    },
+    "transfer": {
+      "in_wait_us": 563439,
+      "in_issue_us": 80767970,
+      "max_issue_us": 15694955,
+      "read_exception": 754,
+      "gap_us": 5706228,
+      "music_in_gap": 0,
+      "in_calls": 1,
+      "since_video_out_us": 2995,
+      "read_calls": 1791,
+      "full512": 1664,
+      "large": 0,
+      "tx_music": 2,
+      "destroyed": 1,
+      "listener": 1,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "tx_video": 75,
+      "rx_video": 76
+    },
+    "camera": [
+      10
+    ],
+    "stock": [
+      {
+        "dmb": true,
+        "unresolved": 0
+      }
+    ],
+    "unknown": [],
+    "transition": [
+      "held-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition",
+      "dmb-transition"
+    ],
+    "dsp_lcd": 5,
+    "last": {
+      "event": "end",
+      "t": 202.2425,
+      "ticks": 19159775,
+      "ack": 67,
+      "pictures": 12,
+      "verified": 44,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 39,
+      "irq26": 18,
+      "received": 18,
+      "acknowledged": 18,
+      "retired": 12
+    }
+  },
+  {
+    "trial": "pauseK",
+    "operator_actions": 5,
+    "shown": [
+      110
+    ],
+    "music_cycle": null,
+    "auth": 1,
+    "starts": [
+      "sw"
+    ],
+    "streams": [
+      {
+        "start": 17903102,
+        "codec": 1,
+        "data": 115,
+        "sent": 116,
+        "failed": 0,
+        "stop": 21175314,
+        "unmatched": 0
+      }
+    ],
+    "counts": {
+      "advertised": 4,
+      "sdp_length": 134,
+      "rx_ch3": 121,
+      "rx_ch1": 2,
+      "rx_ch2": 2,
+      "rx_ch4": 1585,
+      "music_open": 1,
+      "rx_ch6": 2,
+      "rx_ch5": 1,
+      "focus_requests": 6,
+      "rx_ch0": 7,
+      "focus_loss_reply": 1,
+      "music_setup": 1,
+      "music_requested_codec": 4,
+      "video_start": 1,
+      "last_video_start_tick": 17903102,
+      "video_codec": 1,
+      "video_ack_sent": 116,
+      "video_data": 115,
+      "video_bytes": 1469003,
+      "touch_down": 5,
+      "touch_up": 5,
+      "music_start": 1,
+      "music_config": 1,
+      "lc_open": 1,
+      "music_ack_sent": 1581,
+      "music_data": 1580,
+      "music_bytes": 2168286,
+      "lc_frames": 1580,
+      "lc_ms": 10008,
+      "lc_max_ms": 26,
+      "adts_frames": 1580,
+      "adts_bytes": 2168286,
+      "lc_heap": 773520,
+      "wave_nonzero": 1641,
+      "dma_nonzero_block_bytes_1208434696": 8711040,
+      "music_stop": 1,
+      "lc_residual": 0,
+      "video_stop": 1,
+      "data_at_last_video_stop": 115,
+      "last_video_stop_tick": 21175314,
+      "exit_service": 1,
+      "peer_goodbye_reply": 1,
+      "lc_unload": 1
+    },
+    "gaps": [
+      {
+        "ms": 6041,
+        "ticks": 90070,
+        "aac": 67,
+        "wave": 72,
+        "complete": 0,
+        "fragments": 2,
+        "partial": [
+          0,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6010,
+        "ticks": 83360,
+        "aac": 82,
+        "wave": 87,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6014,
+        "ticks": 82956,
+        "aac": 79,
+        "wave": 83,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6025,
+        "ticks": 89065,
+        "aac": 86,
+        "wave": 92,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6017,
+        "ticks": 90742,
+        "aac": 87,
+        "wave": 94,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6037,
+        "ticks": 84099,
+        "aac": 82,
+        "wave": 87,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6020,
+        "ticks": 96649,
+        "aac": 92,
+        "wave": 98,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6040,
+        "ticks": 69870,
+        "aac": 69,
+        "wave": 74,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6010,
+        "ticks": 93090,
+        "aac": 86,
+        "wave": 92,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6017,
+        "ticks": 82151,
+        "aac": 78,
+        "wave": 82,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6032,
+        "ticks": 93763,
+        "aac": 88,
+        "wave": 95,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6013,
+        "ticks": 84568,
+        "aac": 82,
+        "wave": 85,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6019,
+        "ticks": 86178,
+        "aac": 82,
+        "wave": 89,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6014,
+        "ticks": 87655,
+        "aac": 83,
+        "wave": 89,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6056,
+        "ticks": 82688,
+        "aac": 79,
+        "wave": 83,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6054,
+        "ticks": 86447,
+        "aac": 83,
+        "wave": 89,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6024,
+        "ticks": 93292,
+        "aac": 86,
+        "wave": 93,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6021,
+        "ticks": 96916,
+        "aac": 92,
+        "wave": 97,
+        "complete": 0,
+        "fragments": 0,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      },
+      {
+        "ms": 6013,
+        "ticks": 101749,
+        "aac": 95,
+        "wave": 60,
+        "complete": 0,
+        "fragments": 1,
+        "partial": [
+          1,
+          1
+        ],
+        "out": 0,
+        "invalid": false
+      }
+    ],
+    "music_intervals": [
+      {
+        "phase": "before",
+        "ms": 54779,
+        "ticks": 755999,
+        "ch3": 73,
+        "ch4": 3,
+        "video": 69,
+        "music": 0
+      },
+      {
+        "phase": "start",
+        "ms": 115965,
+        "ticks": 1691092,
+        "ch3": 1,
+        "ch4": 1582,
+        "video": 1,
+        "music": 1580
+      },
+      {
+        "phase": "stop",
+        "ms": 69110,
+        "ticks": 1092939,
+        "ch3": 47,
+        "ch4": 0,
+        "video": 45,
+        "music": 0
+      }
+    ],
+    "bulk": {
+      "write_calls": 1737,
+      "write_failed": 0,
+      "write_wait_us": 0,
+      "write_lt_ms": 1730,
+      "read_bytes": 3716240
+    },
+    "inputs": [
+      {
+        "data": true,
+        "observed_ms": 291,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 113,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 148,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 633,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      },
+      {
+        "data": true,
+        "observed_ms": 354,
+        "unmatched": 0,
+        "music": 0,
+        "ch3_complete": 1
+      }
+    ],
+    "longest_video": {
+      "ms": 116215,
+      "ticks": 1697930,
+      "after_data": 70,
+      "music": 1580,
+      "size": 50250,
+      "ch3": 1,
+      "last_ack_ms": 460,
+      "since_music_stop_ms": 459
+    },
+    "transfer": {
+      "in_wait_us": 2116831,
+      "in_issue_us": 239696839,
+      "max_issue_us": 15335854,
+      "read_exception": 934,
+      "gap_us": 112779150,
+      "music_in_gap": 1567,
+      "in_calls": 4731,
+      "since_video_out_us": 115317416,
+      "read_calls": 7744,
+      "full512": 5970,
+      "large": 0,
+      "tx_music": 1583,
+      "destroyed": 1,
+      "listener": 1,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "tx_video": 120,
+      "rx_video": 121
+    },
+    "camera": [],
+    "stock": [],
+    "unknown": [],
+    "transition": [],
+    "dsp_lcd": 0,
+    "last": {
+      "event": "end",
+      "t": 376.9056,
+      "ticks": 21440625,
+      "ack": 116,
+      "pictures": 0,
+      "verified": 110,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 110,
+      "irq26": 2,
+      "received": 2,
+      "acknowledged": 2,
+      "retired": 0
+    }
+  }
+]

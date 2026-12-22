@@ -83,6 +83,30 @@ def music_intervals59(events):
     return out
 
 
+def longest_video59(events):
+    """Measure complete DATA gaps only within a single active video stream."""
+    active=False
+    last=stop=ack=None
+    best=None
+    for e in events:
+        if e[2:4]==[1,3] and e[4] in (0x8001,0x8002):
+            active=e[4]==0x8001
+            last=stop=ack=None
+        elif active and last is not None and e[2:5]==[1,4,0x8002]:
+            stop=e
+        elif active and last is not None and e[2:5]==[2,3,0x8004]:
+            ack=e
+        elif active and e[2:5]==[1,3,0]:
+            if last is not None and (best is None or e[0]-last[0]>best['ms']):
+                best=dict(ms=e[0]-last[0],ticks=e[1]-last[1],after_data=last[8],
+                          music=e[9]-last[9],size=e[5],ch3=e[6]-last[6],
+                          last_ack_ms=None if ack is None else ack[0]-last[0],
+                          since_music_stop_ms=None if stop is None else e[0]-stop[0])
+            last=e
+            stop=ack=None
+    return best
+
+
 def operator_actions(lines):
     # A diagnostic screenshot does not send a touch or a source request.
     # Treat unknown control commands as interventions, too.
@@ -141,6 +165,7 @@ def review(path):
         music_cycle=uninterrupted if trigger else None,auth=sum(r['event']=='authenticated' for r in rows),
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
         streams=streams,counts=stats,gaps=gaps,music_intervals=music_intervals59(events),bulk=writes,inputs=inputs59(events,rows,lines),
+        longest_video=longest_video59(events),
         transfer=next((ast.literal_eval(line[7:]) for line in lines if line.startswith('flow59 ')),None),
         camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}

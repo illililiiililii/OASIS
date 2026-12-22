@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 59 · PC 통합](research/gd13my-hardware-acceleration/oasis59/README.md) · 개선형 home59와 AV 646개, BT, FF10, C64x+, AAC를 한 가상 CE에서 실행했다. exitI 실폰 음악 정지 상태에서 한 인증으로 SW→후방→DSP→무신호 DMB→NAVI→SW, 앱 목록 종료, 인증된 응답과 리스너 정지까지 확인했다. 자동 재생 promptE에선 AAC 895개를 복호하는 동안 후속 영상 조각이 오지 않는 구간이 있었다. 마지막 구간 3장으로 미달했다. [실폰](research/gd13my-hardware-acceleration/oasis59/PHONE.md) · [판정표](research/gd13my-hardware-acceleration/oasis59/FEATURES.md). A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.
+
 [OASIS 58 · PC 후보](research/gd13my-hardware-acceleration/oasis58/README.md) · fusion58에서 삼성 한 연결로 DSP→SW→DSP 및 SW→DSP→SW를 각각 확인했다. AAC 재합류와 수동 조작 포함 5회 START도 확인했다. 음악 도중 영상 공백, 완전 포커스 상실, 일부 FM 전환 화면, 가상 iPod 강제 선택 후 선점은 미해결이다. home58은 오프라인 개선형 전용이다. [세부 집계](research/gd13my-hardware-acceleration/oasis58/results.json)와 [기능표](research/gd13my-hardware-acceleration/oasis58/FEATURES.md) 기준. A009 보존, A010 동결. 실기 설치·물리 DSP HOLD.
 
 [OASIS 57 · PC 실험](research/gd13my-hardware-acceleration/oasis57/README.md) · focusC에서 삼성폰 재설정 없는 AAC START 3건을 처리하고 음악 재합류 4건, 앱 목록 종료 후 GOODBYE와 홈 복귀 확인. 음악 중 부분 화면과 영상 공백 미해결. 별도 PC DSP 후보는 .061 C64x+와 실폰 AA 16장 가상 LCD 일치, 가상폰은 후방 선점과 완료 표식 누락 시 격리·정수 폴백 통과. 실기 성능은 모른다. A009 보존, A010·실물 실행·설치·물리 DSP HOLD.

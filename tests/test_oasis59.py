@@ -39,6 +39,15 @@ class TestCombined(unittest.TestCase):
         self.assertEqual([(s['phase'],s['ms'],s['video'],s['music']) for s in music_intervals59(rows)],
                          [('before',5,0,0),('start',55,1,6),('stop',5,2,1),('start',20,1,1)])
 
+    def test_longest_video_gap_excludes_decoders_restarting(self):
+        from oasis58_review import longest_video59
+        def e(t,kind=1,ch=3,code=0):
+            return [t,t*10,kind,ch,code,20,t,0,t,t]
+        rows=[e(2,code=0x8001),e(3),e(4,2,3,0x8004),e(6,1,4,0x8002),e(8),e(10,code=0x8002)]
+        self.assertIsNone(longest_video59(rows[:4]))
+        best=longest_video59(rows+[e(60,code=0x8001),e(70),e(71)])
+        self.assertEqual((best['ms'],best['last_ack_ms'],best['since_music_stop_ms']),(5,1,2))
+
     def test_censor(self):
         from oasis58_review import inputs59
         touch=[100,1,7,1,3,0,10,0,2,0]

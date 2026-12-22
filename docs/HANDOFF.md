@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+[OASIS 59 · 개선형 통합](research/gd13my-hardware-acceleration/oasis59/README.md) · 기준 8d283ca. adec0a6 홈 소스 재검사, 6662ea1 가상 개선형 AV·BT와 DSP·AAC 결합, 2c9fad8 WaveOut 지연 확인, 5fbaeff 안내 링, 527e908 DMB 재표시 판독, ecfe269 정상 종료 판정. prompt59 + --enhanced로 진행한다. USB tail 실험은 첫 영상 전 실패로 제외했다. 기본형에는 AV 강제 의존성이 없다.
+
+[실폰](research/gd13my-hardware-acceleration/oasis59/PHONE.md) · pauseK의 영상 DATA 70→71 공백 116.215초에 음악 1,580개, 음악 STOP 후 459ms에 같은 영상 스트림 재개. 이 시험과 exitI에서 정상 종료를 확인했다. [DSP](research/gd13my-hardware-acceleration/oasis59/DSP.md) · exitI는 음악 정지 중 후방·DMB·NAVI 왕복 통과, promptE는 AAC 자동 재합류 2회이나 마지막 구간 3장으로 실패. [iPod](research/gd13my-hardware-acceleration/oasis59/REVERSE.md)은 직접 대조에서 재현하지 못해 열린 결함이다. [35개](research/gd13my-hardware-acceleration/oasis59/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis59/../oasis40/FIELD.md). Gate 0 준비만 유지한다. A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.
+
 [OASIS 58 · 실행과 검증](research/gd13my-hardware-acceleration/oasis58/README.md) · 기준 09fc17e. 05cd796 fusion58, 543019b 음악별 후진 이득, 78af66d 전송 대조, e875998 무신호 DMB, da26e69 개선형 홈·AV와 선점 재현, 8509e4a 음향 지연 계측 및 START별 검증. [실폰](research/gd13my-hardware-acceleration/oasis58/PHONE.md) · [DSP](research/gd13my-hardware-acceleration/oasis58/DSP.md) · [35개](research/gd13my-hardware-acceleration/oasis58/FEATURES.md).
 
 단일 인증으로 mixD와 dmbI 양방향 전환 통과. traceJ는 수동 조작 포함 5 START, AAC 재합류 3회. 과거 누계 cycle을 자동 시험 통과로 읽지 않는다. 음악 중 영상 공백·포커스 상실과 가상 iPod 대기 중 후방 누락이 남았다. 폰 재연결은 등록된 시험폰의 return_oasis56_phone.ps1 -ReturnToMtp를 먼저 사용한다. 시험 종료 후 일반 모드 확인. 무료 기본형과 개선형 분리, SW 기본, 엄격한 TLS 유지. A009 및 원본 보존, A010 동결, Gate 0 준비 유지, 실기 설치와 물리 DSP HOLD.
