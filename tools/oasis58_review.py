@@ -38,6 +38,25 @@ def retirement60(rows):
     return dict(receipts=receipts, visible=visible, errors=errors, balanced=balanced)
 
 
+def anomalies61(rows):
+    """Don't let matched IRQ/retirement counts mask a failed display or aborted run."""
+    failures = []
+    if not rows or rows[-1].get('event') != 'end':
+        return ['incomplete']
+    end = rows[-1]
+    if end.get('reason') not in ('cycle', 'target', 'authenticated local exit') or end.get('stop') == 'guest_error':
+        failures.append('termination')
+    if any(r['event'].startswith('unverified') or
+           (r['event'] in ('ack','sw58') and not r['lcd']['visible']) for r in rows):
+        failures.append('scanout')
+    if any(r['event']=='clear' and r.get('numbers',0)<2 or
+           r['event']=='nav' and (r.get('unresolved') or not (r.get('fm') or r.get('dmb'))) for r in rows):
+        failures.append('interruption')
+    if not any(r['event'] in ('ack','sw58') and r['lcd']['visible'] for r in rows):
+        failures.append('no visible output')
+    return failures
+
+
 def primary_only(rows):
     """Attribution only. This is NOT authorization to pass an unknown source picture."""
     out = []
@@ -203,7 +222,9 @@ def review(path):
         camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
                for r in rows if r['event']=='nav'],
-        unknown=primary_only(rows),
+        unknown=primary_only(rows),anomalies=anomalies61(rows),
+        primary61=[{k:r[k] for k in ('at_failure','matches_first','nonblack','phase')}
+                   for r in rows if r['event']=='primary61'],
         transition=[r['event'] for r in rows if r['event'].endswith('transition')],
         dsp_lcd=sum(r['lcd']['visible'] for r in pictures),
         last=rows[-1])

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from PIL import Image, ImageChops
-from oasis58_review import retirement60
+from oasis58_review import retirement60, anomalies61
 
 
 def lcd(path):
@@ -39,7 +39,7 @@ def session(events):
                 raise ValueError("trace exceeds local review limit")
             rows.append(json.loads(line))
     audit = retirement60(rows)
-    result = dict(sw=0, dsp=0, last_visible=None, retirement=audit)
+    result = dict(sw=0, dsp=0, last_visible=None, retirement=audit, anomalies=anomalies61(rows))
     for row in rows:
         if row['event'] in ('sw58', 'ack') and row['lcd']['visible']:
             mode = 'sw' if row['event']=='sw58' else 'dsp'
@@ -61,7 +61,7 @@ def main():
     if args.events:
         data = out['session'] = session(args.events)
     print(json.dumps(out))
-    if args.events and (data['retirement']['errors'] or not data['retirement']['balanced']):
+    if args.events and (data['anomalies'] or data['retirement']['errors'] or not data['retirement']['balanced']):
         raise SystemExit(1)
 
 

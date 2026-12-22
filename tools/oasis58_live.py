@@ -229,6 +229,33 @@ class Fusion(g.Interruptions):
                 self.record('source-sample',sha256=sha256(frame[-1152000:]).hexdigest())
         return type(self).stock_dmb58(frame)
 
+    def trace_primary61(self):
+        """Continue to collect ownership and teardown evidence after a *failed* LCD test."""
+        if (not getattr(self.args,'trace_primary61',False) or not self.authenticated
+                or not self.observed or self.unresolved57>=4
+                or len(self.options.pictures)!=self.observed+1):
+            return False
+        pic=self.options.pictures[-1]
+        tick=self.clock_ticks()
+        if not (self.previous_ack_tick <= pic['submit'] <= pic['reply'] <=
+                pic.get('irq_ack',-1) <= pic.get('released',-1) <= tick and
+                pic['seq']==self.observed-self.stream_base+1 and pic['fenced']
+                and not (pic['status'] or pic['missing'] or pic['outside'])
+                and pic['size']==pic['consumed']):
+            return False
+        lcd=screen(self,pic)
+        if lcd['visible'] or lcd['overlays']!=0 or not lcd.get('lcd_rgb'):
+            return False
+        self.unresolved57+=1
+        self.acks+=1
+        self.observed+=1
+        self.previous_ack_tick=tick
+        self.record('unverified-primary61',owner=self.phase57,seq=pic['seq'],
+                    matches_start=(getattr(self,'primary_epoch61',0)==self.starts
+                        and lcd['lcd_rgb']==getattr(self,'primary61',None)),
+                    retired=pic['released'], releases=self.uart.output.count(b'O61 release'))
+        return True
+
     def transition57(self):
         if self.phase57 in ('fm','dmb'):
             # Compare the actual composite against the primary-only image without
@@ -239,7 +266,7 @@ class Fusion(g.Interruptions):
                 _, rgb = d.capture_rgb(self.cpu.mem_read,self.contains_ram)
                 return sha256(rgb[-1152000:]).hexdigest() if rgb else None
             self.record('layers', primary=digest(layer), lcd=digest(self.display))
-        return super().transition57()
+        return super().transition57() or self.trace_primary61()
 
 
 def launch(args, card, tmp, log):
@@ -311,6 +338,7 @@ def launch(args, card, tmp, log):
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
         assert run.released
+        assert not run.unresolved57, 'unverified display during handoff'
         if args.manual_exit:
             assert run.reason=='authenticated local exit' and run.verified>=4
             assert not tx.failed and not tx.left and not bulk.stats['write_failed']
@@ -369,7 +397,11 @@ if __name__=='__main__':
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
     parser.add_argument('--product61',choices=('base','home60','home61'),
                         help='isolated COW branch, base never loads the enhanced overlay')
+    parser.add_argument('--trace-primary61',action='store_true',
+                        help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     args = parser.parse_args()
+    if args.trace_primary61 and (args.product61 not in ('home61','base') or not args.manual_exit):
+        parser.error('trace-primary61 requires status61 and manual exit')
     if args.product61:
         if args.guide60 and args.product61!='home60':
             parser.error('guide60 is a home60 control, not the status61 runtime')

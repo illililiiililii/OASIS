@@ -123,6 +123,40 @@ class Retirement(unittest.TestCase):
 
 
 class Station(unittest.TestCase):
+    def test_abort_is_not_shutdown(self):
+        from oasis58_review import anomalies61
+        one = dict(event='ack',lcd={'visible':True})
+        end = dict(event='end', reason='authenticated local exit')
+        self.assertEqual(anomalies61([one,end]),[])
+        self.assertIn('termination', anomalies61([one,end|dict(reason='unverified DSP or scanout')]))
+        self.assertIn('scanout', anomalies61([one,dict(event='unverified-primary61'),end]))
+        self.assertIn('interruption', anomalies61([one,dict(event='clear',numbers=1),end]))
+
+    def test_post_failure_trace_is_retired_bounded_and_never_visible(self):
+        from types import SimpleNamespace as N
+        from unittest.mock import patch, Mock
+        from oasis58_live import Fusion
+        picture = dict(seq=2, submit=1,reply=2,irq_ack=3,released=4,fenced=True,
+                       size=1,consumed=1,status=0,missing=0,outside=0)
+        def run(**extra):
+            return N(args=N(trace_primary61=True),authenticated=True,observed=1,
+                     unresolved57=0,options=N(pictures=[{},picture|extra]),clock_ticks=lambda:5,
+                     previous_ack_tick=0,stream_base=0,acks=1,verified=1,record=Mock(),
+                     phase57='rear',starts=1,uart=N(output=b''))
+        with patch('oasis58_live.screen',return_value=dict(visible=False,overlays=0,lcd_rgb='x')) as lcd:
+            for err in (dict(irq_ack=5),dict(fenced=False),dict(outside=1),dict(seq=1),
+                        dict(status=1),dict(missing=1),dict(consumed=0)):
+                self.assertFalse(Fusion.trace_primary61(run(**err)))
+            trial=run()
+            self.assertTrue(Fusion.trace_primary61(trial))
+            self.assertEqual((trial.verified,trial.observed,trial.unresolved57),(1,2,1))
+            self.assertEqual(trial.record.call_args.args,('unverified-primary61',))
+            trial=run()
+            trial.unresolved57=4
+            self.assertFalse(Fusion.trace_primary61(trial))
+            lcd.return_value['overlays']=1
+            self.assertFalse(Fusion.trace_primary61(run()))
+
     def test_lcd_regions(self):
         from tempfile import TemporaryDirectory
         from pathlib import Path
