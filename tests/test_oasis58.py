@@ -1,0 +1,110 @@
+"""Execute the CE Annex-B gate as ARM, and test PC evidence boundaries."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os
+import struct
+import subprocess
+import unittest
+from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+from unicorn.arm_const import (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
+                               UC_ARM_REG_SP, UC_ARM_REG_LR)
+from oasis50_audio import Wire
+from oasis58_live import watch_tx
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+from oasis57_guest import Interruptions
+
+ROOT = Path(__file__).resolve().parents[1]
+S = bytes.fromhex("000000016742")
+P = bytes.fromhex("00000168aa")
+I = bytes.fromhex("00000165bb")
+DELTA = bytes.fromhex("00000141ff")
+
+
+class TestJoin(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with TemporaryDirectory() as d:
+            f = Path(d)/'gate.bin'
+            cc = os.environ['GD13MY_HOME_CC']
+            subprocess.run([cc,'-march=armv4t','-marm','-Os','-nostdlib','-ffreestanding',
+                            '-Wl,-Ttext=0x10000,-e,gate',
+                            '-x','c','-','-o',str(f)], cwd=ROOT,check=True,
+                           input=b'#include "src/ce/experiments/decoder58.h"\n'
+                                 b'int gate(unsigned*a,unsigned*b,unsigned char*c,unsigned d)'
+                                 b'{return admit58(a,b,c,d);}\n')
+            tool = Path(cc).with_name('arm-none-eabi-objcopy.exe')
+            subprocess.run([tool,'-O','binary','-j','.text',str(f),str(f.with_suffix('.raw'))],check=True)
+            cls.code = f.with_suffix('.raw').read_bytes()
+
+    def setUp(self):
+        self.cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
+        self.cpu.mem_map(0x10000,0x4000)
+        self.cpu.mem_write(0x10000,self.code)
+
+    def feed(self, au):
+        c = self.cpu
+        # Trailing byte adjacent to unmapped RAM to catch out-of-bounds reads.
+        p = 0x14000-len(au)
+        if au:
+            c.mem_write(p,au)
+        for r,v in zip((UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3,
+                        UC_ARM_REG_SP,UC_ARM_REG_LR),(0x11000,0x11004,p,len(au),0x13000,0x10800)):
+            c.reg_write(r,v)
+        c.emu_start(0x10000,0x10800,count=10000)
+        return (c.reg_read(UC_ARM_REG_R0),*struct.unpack('<II',c.mem_read(0x11000,8)))
+
+    def test_reordered_start(self):
+        self.assertEqual(self.feed(I),(0,0,0))
+        self.assertEqual(self.feed(S),(1,1,0))
+        self.assertEqual(self.feed(I),(0,1,0))
+        self.assertEqual(self.feed(P),(1,3,0))
+        self.assertEqual(self.feed(DELTA),(0,3,0))
+        self.assertEqual(self.feed(I),(1,3,1))
+        self.assertEqual(self.feed(DELTA),(1,3,1))
+
+    def test_in_band(self):
+        self.assertEqual(self.feed(S+P+I)[::2],(1,1))
+
+    def test_no_stale_config(self):
+        for bad in [S+P+DELTA, S+P+bytes.fromhex('000001e5ff'), I, *[I[:i] for i in range(len(I))]]:
+            self.assertEqual(self.feed(bad),(0,0,0))
+
+    def test_usb_fragments(self):
+        w = Wire()
+        for x in bytes.fromhex('03090002000000036162040b000163030a0001'):
+            w.feed(bytes([x]))
+        self.assertEqual((w.counts[3],w.counts[4],w.left),(0,1,1))
+        self.assertEqual(w.open_channels,{3})
+        self.assertEqual(w.fragments[3],2)
+        w.feed(b'd')
+        self.assertFalse(w.open_channels)
+        self.assertEqual((w.counts[3],w.left,w.failed),(1,0,False))
+
+
+class TestEvidence(unittest.TestCase):
+    def test_partial_write(self):
+        port = SimpleNamespace(backend=SimpleNamespace(invoke=lambda fn,ep,payload:len(payload)-1))
+        def write():
+            raise AssertionError("passive observer only")
+        tx = watch_tx(port)
+        self.assertEqual(port.backend.invoke(write,1,bytes.fromhex('030b0001aabb')),5)
+        self.assertEqual((tx.counts[3],tx.failed,tx.left),(1,False,0))
+
+    def test_exact_prior_scanout_only(self):
+        pic = dict(submit=4,reply=4,irq_ack=5,released=6,seq=2,fenced=True,status=0,
+                   missing=0,outside=0,consumed=54,size=54)
+        lcd = dict(visible=False,overlays=1,vid=2,plane_sha256='previous',lcd_rgb='verified')
+        for key,bad in ((None,None),('lcd_rgb','other'),('vid',1),('plane_sha256','other')):
+            run = SimpleNamespace(phase57='rear',authenticated=True,observed=1,
+                options=SimpleNamespace(pictures=[{},pic]),clock_ticks=lambda:7,
+                previous_ack_tick=3,stream_base=0,prior_plane57='previous',prior_rgb58='verified',
+                acks=1,verified=1,record=Mock())
+            with patch('oasis57_guest.screen',return_value={**lcd,key:bad}):
+                self.assertEqual(Interruptions.transition57(run),key is None)
+                self.assertEqual(run.verified,1)
+                self.assertEqual(run.observed,1+int(key is None))
+
+
+if __name__=='__main__':
+    unittest.main()

@@ -62,6 +62,8 @@ class Wire:
         self.left = self.total = 0
         self.failed = False
         self.counts = Counter()
+        self.fragments = Counter()
+        self.open_channels = set()
 
     def feed(self, data):
         if self.failed:
@@ -84,12 +86,16 @@ class Wire:
                     self.left += 4
                 self.ch = ch if ch in (0,1,2,3,4,5,6) else 99
                 self.end = flags & 10 == 10
+                if flags & 8:
+                    self.fragments[self.ch] += 1
+                    self.open_channels.add(self.ch)
             take = min(self.left,len(data))
             data = data[take:]
             self.total += take
             self.left -= take
             if not self.left and self.end:
                 self.counts[self.ch]+=1
+                self.open_channels.discard(self.ch)
 
 
 class AudioMonitor(Monitor):
@@ -100,7 +106,8 @@ class AudioMonitor(Monitor):
             mapped = pe.get_memory_mapped_image()
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8')) if x in mapped]
+        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8'),
+                            bytes.fromhex('0c008de870f5ffeb4c308fe20c0093e8')) if x in mapped]
         if len(clocks)!=1:
             raise ValueError('unknown clock anchor')
         self.clock_code=clocks[0]

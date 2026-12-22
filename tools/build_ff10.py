@@ -81,7 +81,7 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False):
     if _private and mode != 'stock21':
         raise ValueError('Private replay requires stock21')
     destination = _private[0] if _private else OUT/mode
@@ -105,6 +105,29 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
             (src/'oasis_identity.h').write_text(identity,encoding='ascii')
             unit=src/'ce_aa_tls.c'
             unit.write_bytes(b'#define I30_DEVICE_BUILD 1\n#define OASIS_ENROLLED 1\n'+unit.read_bytes())
+        if fusion58:
+            if mode != 'stream23' or strict57 is None:
+                raise ValueError("fusion58 requires enrolled PC stream23")
+            # No device/worker flags in the VID1 or projection translation units.
+            # Use the shared mixer directly; all driver and PC marker gates remain.
+            def define(unit, names):
+                path = src / unit
+                flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
+                path.write_bytes(flags.encode('ascii') + path.read_bytes())
+
+            shared = 'OASIS_GRACE19 OASIS_OWNER54 OASIS_CLAIM56 OASIS_EXIT55'
+            define('ce_aa_native_display.cpp', shared + ' OASIS_RECHECK55 OASIS_CONTACT_RELEASE')
+            for name in ('ce_aa_projection.c', 'ce_aa_tls.c', 'ce_wave.c',
+                         'ce_aa_usb_client.c', 'aa_wire.c'):
+                define(name, shared + """
+                    OASIS_FUSION58 I30_SHARED_AUDIO OASIS_DEV48 OASIS_DEV49
+                    OASIS_LC50 OASIS_LC_REJOIN50 OASIS_PACE51 OASIS_CADENCE51
+                    OASIS_COMPACT54 OASIS_RETIRE56 OASIS_FOCUS57 OASIS_RECOVER51
+                    OASIS_PLAYBACK_FOUR OASIS_JOIN_20 OASIS_PAIR_MULTIBLOCK
+                    OASIS_MEDIA_BURST OASIS_PCM_WINDOW OASIS_MEDIA_REJOIN
+                    I30_RETURN15_TRIAL OASIS_PROMPT_GAP OASIS_A009""")
+                unit = src / name
+                unit.write_bytes(b'#define OASIS_AUDIO50 4\n' + unit.read_bytes())
         if mode in ('return15','return16'):
             unit=src/'ce_aa_projection.c'
             unit.write_bytes(b'#define I30_RETURN15_TRIAL 1\n'+unit.read_bytes())

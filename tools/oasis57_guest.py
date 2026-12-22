@@ -23,7 +23,7 @@ USB = 'bc3215c2d440efea32f77f503765a59acccd0f62adcdfdd06d07e75828311775'
 NAV = '8a180bd3e7ebbcb76d80fd40fc8d65dc67a0601838f7cbe1f2d018f34bcbe35c'
 ENGINE = '56809a211e809c175ba442ae83ca6bbcefc7ef67825d7d003aa48ec27cc06f5a'
 
-def guest(args):
+def guest(args, *, fusion=None):
     if not __debug__ or lab.disk_usage(WORK).free < 10*1024**3:
         raise ValueError("require checks and 10 GiB free")
     args.lib = WORK/'astra-dsp/tic6x-emu/build/oasis23/libc6x.dll'
@@ -31,9 +31,12 @@ def guest(args):
     args.stream23 = True
     args.soak_seconds = 0
     args.ticks = 86400*32768
-    args.output = ROOT/args.name
+    scratch = fusion.ROOT if fusion else ROOT
+    args.output = scratch/args.name
     files = {B/'i30usb.dll':USB,B/'i30nav.dll':NAV,CODEC:PINS[CODEC],
              DD:NEW[DLL]}
+    if fusion:
+        files = {CODEC:PINS[CODEC], DD:NEW[DLL], **fusion.PINS}
     blobs = {path.name:path.read_bytes() for path in files}
     for path,key in files.items():
         assert sha256(blobs[path.name]).hexdigest()==key
@@ -42,24 +45,27 @@ def guest(args):
         assert lab.file_hash(path)==key, path
     require_revocation(blobs['i30ddraw.dll'], Path(os.environ['GD13MY_HOME_EXPORTS']))
     blobs['VID23.PC'] = b'PC23'
+    if fusion:
+        fusion.prepare(args, blobs)
     journals = installed(a009=True,service=True)
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
 
     with (lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as m,
-          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=ROOT) as t):
+          lab.STOCK.open('rb') as a,TemporaryDirectory(dir=scratch) as t):
         image = v.AppPartitionOverlay(m,a)
         first = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
-        sectors = seed(image,journals,True,False,a009=True,service=True)
+        sectors = seed(image,journals,True,bool(fusion),a009=True,service=True)
         image.seek(0)
         parts=lab.disk_partition_ranges(image.read(512))
         def mount(index, write=False):
             return PyFatBytesIOFS(Partition(image,parts[index]['lba'],sectors,write))
+        accel = b'D' if fusion and args.first == 'sw' else b'X'
         with mount(2,True) as fs:
             assert not fs.exists('/i30-aa-accel.opt')
-            fs.writebytes('/i30-aa-accel.opt',b'X')
+            fs.writebytes('/i30-aa-accel.opt',accel)
         with mount(0,True) as fs:
             root='/Application/NAVI/'
             for name,data in blobs.items():
@@ -74,7 +80,7 @@ def guest(args):
             for name,data in blobs.items():
                 assert fs.readbytes(root+name)==data
         with mount(2) as fs:
-            assert fs.readbytes('/i30-aa-accel.opt')==b'X'
+            assert fs.readbytes('/i30-aa-accel.opt')==accel
         print("PC VID1 image verified",flush=True)
         if args.preflight:
             return
@@ -82,7 +88,7 @@ def guest(args):
         card.initial_sectors=sectors
 
         with (args.output/'events.jsonl').open('x') as log:
-            launch(args,card,Path(t),log)
+            (fusion.launch if fusion else launch)(args,card,Path(t),log)
 
 
 BLACK = sha256(bytes(800*480*3)).hexdigest()
@@ -127,6 +133,10 @@ class Interruptions(Run):
             if lcd['overlays'] and (lcd.get('vid') != 2 or
                     lcd.get('plane_sha256') != self.prior_plane57):
                 return False
+        elif (lcd.get('vid') == 2 and lcd.get('plane_sha256') == self.prior_plane57
+                and lcd.get('lcd_rgb') and lcd['lcd_rgb'] == getattr(self,'prior_rgb58',None)):
+            # Exact previous verified LCD and plane, never new AA or camera.
+            label = 'held-transition'
         elif self.phase57 == 'rear' and 'vid' not in lcd:
             # Recognize the emulator's actual numbered test pattern, not
             # just an enabled overlay, and never treat it as an AA sample.

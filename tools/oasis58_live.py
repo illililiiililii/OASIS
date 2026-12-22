@@ -1,0 +1,222 @@
+"""Enrolled PC-only .061 guest. One Samsung connection, no persistent disk."""
+from argparse import ArgumentParser
+from copy import copy
+from hashlib import sha256
+import sys
+from time import monotonic
+from threading import Event
+from queue import SimpleQueue
+
+import oasis57_guest as g
+from oasis47_phone import Trial
+from oasis49_observe import attach_playback
+from oasis50_audio import AudioMonitor, Wire
+from oasis42_observe import Bulk
+from oasis_live_phone import Run, screen, v, AUTH
+
+ROOT = g.WORK/'astra58'
+BUILD = ROOT/'pc3/stream23/isolated-field-diagnostic-batch'
+PINS = {
+    BUILD/'i30usb.dll':'4cffa565b55ba772f4337cbb221440cbc0ba041ff0e8fe78d172e5faedacf7da',
+    BUILD/'i30nav.dll':'de2b660c529f15e4b5e07628cb9f5a68b440e8d8f7c610341173841007248927',
+    g.WORK/'astra50/prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'
+}
+
+
+def prepare(args, blobs):
+    args.metrics = AudioMonitor(blobs['i30usb.dll'])
+    if args.swap:
+        blobs['Swap58.PC'] = b'PC58'
+
+
+def watch_tx(port):
+    """Only completed bulk writes. Never copy or save encrypted bodies."""
+    tx = Wire()
+    invoke = port.backend.invoke
+    def sample(fn,*args,**kwargs):
+        done = invoke(fn,*args,**kwargs)
+        if getattr(fn,'__name__','') == 'write' and not tx.failed:
+            try:
+                tx.feed(memoryview(args[1])[:done])
+            except (IndexError, TypeError, ValueError, BufferError):
+                tx.failed = True
+        return done
+    port.backend.invoke = sample
+    return tx
+
+
+class Fusion(g.Interruptions):
+    observe = Trial.observe
+    report_media = Trial.report_media
+    operator58 = None
+
+    def poll_devices(self, cpu):
+        super().poll_devices(cpu)
+        if self.operator58 and self.first and not self.reason:
+            self.operator58.poll(self)
+    starts = frames58 = 0
+    sw58 = 0
+    next58 = 0
+    prior_plane57 = prior_rgb58 = None
+
+    def record(self, event, **data):
+        if event in ('ack','sw58') and data['lcd']['visible']:
+            self.prior_rgb58 = data['lcd']['lcd_rgb']
+        super().record(event, **data)
+
+    def sample(self):
+        serial = self.uart.output
+        starts = serial.count(b'F58 X start') + serial.count(b'F58 D start')
+        if starts != self.starts:
+            proof = self.options.surface
+            if (starts != self.starts+1 or serial.count(AUTH) != 1 or
+                    self.observed and (proof.active or proof.pending or proof.published is not None
+                    or proof.retired != self.observed or len(self.options.pictures) != self.observed)):
+                self.stop_trial('dirty START')
+                return
+            self.starts = starts
+            self.prior_rgb58 = self.prior_plane57 = None
+            self.stream_base = self.observed
+            self.mode58 = 'sw' if serial.rfind(b'F58 D start') > serial.rfind(b'F58 X start') else 'dsp'
+            self.record('start58', decoder=self.mode58, stream=starts, base=self.observed)
+        pictures = len(self.options.pictures)
+        frames = serial.count(b'F58 D frame') + serial.count(b'F58 X frame')
+        if pictures != self.observed:
+            if self.mode58 != 'dsp':
+                self.stop_trial('DSP outside ownership')
+                return
+            if not self.transition57():
+                Run.sample(self)
+                self.prior_plane57 = self.options.pictures[-1]['packed_sha256']
+        elif frames > self.frames58:
+            self.acks += 1
+            lcd = screen(self, {'packed_sha256':None})
+            plane = lcd.get('plane_sha256')
+            if (not self.authenticated or self.mode58 != 'sw' or frames != self.frames58+1
+                    or not plane or b'FF10: DD accepted I420' not in serial):
+                self.record('unverified-sw', lcd=lcd)
+                self.stop_trial('software path')
+                return
+            lcd = screen(self, {'packed_sha256':plane})
+            if not lcd['visible']:
+                self.stop_trial('SW LCD composition')
+                return
+            self.prior_plane57 = plane
+            self.sw58 += 1
+            self.verified += 1
+            self.previous_ack_tick = self.clock_ticks()
+            self.last_progress = monotonic()
+            self.first = self.first or self.last_progress
+            self.record('sw58', lcd=lcd)
+            if self.verified >= self.args.frames:
+                self.stop_trial('target')
+        else:
+            self.acks += 1
+            self.record('no-picture', waits=serial.count(b'F58 wait IDR'))
+        self.frames58 = frames
+        if (self.args.interruptions and not self.reason and self.phase57 in ('aa','back')
+                and self.verified >= self.aa57_count + 4):
+            self.request57()
+
+    def check_trial(self):
+        super().check_trial()
+        if monotonic() > self.next58:
+            self.next58 = monotonic()+6
+            w = self.monitor.wire
+            s = self.monitor.stats
+            tx = self.tx58
+            self.record('progress58', events=len(self.monitor.lines),
+                        video=[w.fragments[3],int(3 in w.open_channels),tx.counts[3],
+                               int(tx.failed),s['rx_ch3'],s['video_ack_failed']],
+                        resources=v.sample_free_pages(self), wire=[w.counts[3],w.counts[4],w.total,w.left,int(w.failed)],
+                        media=[s[k] for k in ('video_data','video_ack_sent','lc_frames','music_ack_sent',
+                               'wave_nonzero','guide_data','lc_congestion_loss')])
+            if (self.args.output/'STOP').exists():
+                self.stop_trial('operator')
+
+    def transition57(self):
+        if self.phase57 == 'fm':
+            # Compare the actual composite against the primary-only image without
+            # ever touching the guest's registers. No screenshots retained.
+            layer = copy(self.display)
+            layer.uyvy = []
+            def digest(d):
+                _, rgb = d.capture_rgb(self.cpu.mem_read,self.contains_ram)
+                return sha256(rgb[-1152000:]).hexdigest() if rgb else None
+            self.record('layers', primary=digest(layer), lcd=digest(self.display))
+        return super().transition57()
+
+
+def launch(args, card, tmp, log):
+    phone = g.Samsung()
+    try:
+        bulk = Bulk(phone)
+        tx = watch_tx(phone)
+        args.metrics.watch(phone)
+        run = Fusion(g.ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+            tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,
+            assist_navi_start=True,assist_touch_calibration=True,usb_clock_units=64000000,
+            virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,virtual_camera=True)
+        run.tx58 = tx
+        run.monitor(args,log)
+        if args.controls:
+            from oasis49_live import Controls
+            run.operator58 = Controls(args.output/'controls')
+        run.monitor = args.metrics
+        run.monitor.clock = run.clock_ticks
+        g.install_phone_event_guard(run)
+        g.install_test_filetime(run,guest_hz=v.GUEST_TICKS_PER_SECOND,observer=run.observe)
+        attach_playback(run,v.GUEST_TICKS_PER_SECOND)
+        run.attach_dsp(args)
+        try:
+            run.stock_renderer = v.GuestGL(run,g.lab.NAV)
+            try:
+                result = run.run_window(950+20*args.frames)
+            finally:
+                run.stock_renderer.close()
+                u = run.uart.output
+                print('diagnostics58', {k:u.count(k.encode()) for k in
+                    ('FAULT:', 'FF10:', 'F58 wait IDR','OASIS38','i30 CE audio route: Android Auto USB.',
+                     'Entering software fallback.', 'F58 X start','F58 D start')},flush=True)
+                print('tx58', dict(tx.counts), tx.failed, tx.left, dict(bulk.stats),flush=True)
+                print('stats58',dict(args.metrics.stats),flush=True)
+                args.metrics.finish()
+        finally:
+            run.close_dsp()
+        run.record('end',reason=run.reason,stop=result['stop'],released=run.released,sw=run.sw58,
+                   irq26=run.irq_counts.get(26,0),received=run.received,
+                   acknowledged=run.acknowledged,retired=run.options.surface.retired)
+        assert run.reason=='target' and run.verified==args.frames and run.released
+        assert result['stop']!='guest_error' and run.received==run.acknowledged
+        assert run.observed==run.options.surface.retired==len(run.options.pictures)
+        assert args.metrics.bound and not args.metrics.wire.failed
+        if args.interruptions:
+            assert run.phase57=='return' and run.verified>run.aa57_count
+            assert run.fm_verified57 and not run.unresolved57
+        if args.swap:
+            assert run.sw58 and run.observed and run.starts >= 3
+    finally:
+        phone.shutdown()
+        if args.controls:
+            for name in ('lcd.png','lcd.tmp'):
+                (args.output/'controls'/name).unlink(missing_ok=True)
+
+
+if __name__=='__main__':
+    parser = ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--preflight',action='store_true')
+    group.add_argument('--samsung',action='store_true')
+    parser.add_argument('--name', required=True)
+    parser.add_argument('--first',choices=['sw','dsp'],default='sw')
+    parser.add_argument('--swap',action='store_true')
+    parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
+    parser.add_argument('--interruptions',action='store_true')
+    parser.add_argument('--frames',type=int,default=12)
+    args = parser.parse_args()
+    if args.swap:
+        args.interruptions=True
+    if (not args.name.isascii() or not args.name.isalnum()
+            or not (12 if args.interruptions else 2)<=args.frames<=512):
+        parser.error('alphanumeric name and valid frame target required')
+    g.guest(args, fusion=sys.modules[__name__])

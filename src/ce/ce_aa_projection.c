@@ -131,6 +131,12 @@ typedef struct Projection {
     I30Video *decoder;
 #ifdef I30_RUNTIME_ACCELERATION
     enum I30Acceleration acceleration;
+#ifdef OASIS_FUSION58
+#if !defined(I30_VID1_STREAM23) || defined(I30_DEVICE_BUILD) || defined(I30_VIDEO_WORKER)
+#error Fusion requires the synchronous PC VID1 receiver
+#endif
+    unsigned alternate58, shown58, params58, ready58;
+#endif
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
     I30FieldDiag *diag;
@@ -218,7 +224,7 @@ typedef struct Projection {
 #error PCM credit experiment requires isolated playback
 #endif
 /* The device uses bounded retry only for USB playback. No service change. */
-#if defined(I30_DEVICE_BUILD) || defined(I30_PCM_CREDIT_TRIAL)
+#if defined(I30_DEVICE_BUILD) || defined(I30_PCM_CREDIT_TRIAL) || defined(OASIS_FUSION58)
 #define I30_PCM_BACKPRESSURE 1
     uint8_t *held_pcm;
     unsigned held_size, held_offset;
@@ -2714,6 +2720,9 @@ static int control(const I30SecureChannel *wire, Projection *video, unsigned cod
     return wire->send(wire->context, VIDEO_CHANNEL, CONTROL, accepted, sizeof(accepted));
 }
 
+#ifdef OASIS_FUSION58
+#include "experiments/decoder58.h"
+#endif
 static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigned code,
                         uint8_t *message, unsigned length)
 {
@@ -2769,7 +2778,20 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     } else
         rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
 #else
+#ifdef OASIS_FUSION58
+    int admitted = admit58(&video->params58, &video->ready58, message + prefix, length - prefix);
+    if (!admitted)
+        OutputDebugStringW(L"F58 wait IDR\r\n");
+    int rendered = admitted ? i30_video_push(video->decoder, can_paint ? &target : 0,
+                                              message + prefix, length - prefix) : 0;
+    if (rendered > 0 && can_paint && video->ready58) {
+        video->shown58 = 1;
+        OutputDebugStringW(video->acceleration == I30_ACCEL_DSP ?
+                           L"F58 X frame\r\n" : L"F58 D frame\r\n");
+    }
+#else
     int rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
+#endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     if (rendered > 0 && video->diag && video->diag->file) {
@@ -2959,6 +2981,17 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
         if (present != 3 || (one & 0x80000000U) || two || video->state != CONFIGURED)
             return 0;
 #ifdef I30_RUNTIME_ACCELERATION
+#ifdef OASIS_FUSION58
+        /* STOP already yielded DirectDraw, retired the old synchronous
+         * decoder and cleared input. Never change a live reference chain. */
+        if (video->decoder)
+            return 0;
+        if (video->alternate58 && video->shown58)
+            video->acceleration = video->acceleration == I30_ACCEL_DSP ? I30_ACCEL_DDRAW : I30_ACCEL_DSP;
+        video->shown58 = video->params58 = video->ready58 = 0;
+        OutputDebugStringW(video->acceleration == I30_ACCEL_DSP ?
+                           L"F58 X start\r\n" : L"F58 D start\r\n");
+#endif
         video->decoder = i30_video_open_selected(video->acceleration);
 #else
         video->decoder = i30_video_open();
@@ -3047,6 +3080,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
     video.acceleration = I30_ACCEL_SOFTWARE;
 #else
     video.acceleration = i30_acceleration_preference();
+#ifdef OASIS_FUSION58
+    video.alternate58 = (video.acceleration == I30_ACCEL_DSP || video.acceleration == I30_ACCEL_DDRAW)
+        && GetFileAttributesW(L"\\DiskA\\Application\\NAVI\\Swap58.PC") != UINT32_MAX;
+#endif
 #endif
 #endif
 #ifdef I30_CE_WAVE_NATIVE
