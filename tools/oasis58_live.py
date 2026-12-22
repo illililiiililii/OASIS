@@ -63,12 +63,16 @@ def music_window(stats, prior, target):
 def local_exit59(serial, stats):
     """The phone response and UI release must belong to this one local exit."""
     from oasis_live_phone import RELEASE
-    markers=(AUTH,b'OASIS local GOODBYE sent.',b'OASIS authenticated GOODBYE reply.',RELEASE)
-    if any(serial.count(m)!=1 for m in markers):
+    # DISPLAY_RELEASED is emitted only on !graceful in ce_aa_tls.c.
+    # UI teardown may precede transport cleanup on another thread.
+    sent=b'OASIS local GOODBYE sent.'
+    reply=b'OASIS authenticated GOODBYE reply.'
+    if RELEASE in serial or any(serial.count(m)!=1 for m in (
+            AUTH,sent,reply,v.MANUAL_DESTROYED,v.LISTENER_STOPPED)):
         return False
-    indices=[serial.index(m) for m in markers]
-    return (indices==sorted(indices) and
-            stats.get('exit_touch_poll',0)+stats.get('exit_service',0)>0)
+    return (serial.index(AUTH)<serial.index(sent)<serial.index(reply)<serial.index(v.LISTENER_STOPPED)
+            and serial.index(AUTH)<serial.index(v.MANUAL_DESTROYED)
+            and stats.get('exit_touch_poll',0)+stats.get('exit_service',0)>0)
 
 
 class Fusion(g.Interruptions):
@@ -85,12 +89,6 @@ class Fusion(g.Interruptions):
     observe = Trial.observe
     report_media = Trial.report_media
     operator58 = None
-
-    def stop_trial(self,reason):
-        if (reason=='unexpected release' and getattr(self.args,'manual_exit',False)
-                and self.verified>=4 and local_exit59(self.uart.output,self.monitor.stats)):
-            reason='authenticated local exit'
-        super().stop_trial(reason)
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
@@ -175,6 +173,12 @@ class Fusion(g.Interruptions):
 
     def check_trial(self):
         super().check_trial()
+        if (self.args.manual_exit and not self.reason and self.verified>=4
+                and v.LISTENER_STOPPED in self.uart.output
+                and local_exit59(self.uart.output,self.monitor.stats)):
+            self.released=True
+            self.stop_trial('authenticated local exit')
+            return
         if monotonic() > self.next58:
             self.next58 = monotonic()+6
             w = self.monitor.wire
@@ -258,6 +262,8 @@ def launch(args, card, tmp, log):
                      'Entering software fallback.', 'F58 X start','F58 D start')},flush=True)
                 flow.update(read_calls=args.metrics.wire.read_calls,full512=args.metrics.wire.full512,
                             large=args.metrics.wire.large_reads,tx_music=tx.counts[4],
+                            destroyed=u.count(v.MANUAL_DESTROYED),listener=u.count(v.LISTENER_STOPPED),
+                            goodbye_sent=u.count(b'OASIS local GOODBYE sent.'),
                             goodbyes=u.count(b'OASIS authenticated GOODBYE reply.'),
                             rx_failure=u.count(b'could not receive a protected AAP message'),
                             poll_failure=u.count(b'USB receive interrupted by projection output failure'),

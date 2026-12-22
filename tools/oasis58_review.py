@@ -62,6 +62,12 @@ def inputs59(events, rows, lines):
     return result
 
 
+def operator_actions(lines):
+    # A diagnostic screenshot does not send a touch or a source request.
+    # Treat unknown control commands as interventions, too.
+    return sum(line.startswith('operator ') and line.split()[1:2]!=['screen'] for line in lines)
+
+
 def review(path):
     rows = [json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
     lines = path.with_suffix('.log').read_text(encoding='utf-8',errors='replace').splitlines()
@@ -97,7 +103,8 @@ def review(path):
         raise ValueError('inconsistent display history')
     trigger = any(r['event']=='music-trigger' for r in rows)
     sequence=[r['mode'] for r in runs]
-    uninterrupted = (sequence in (['sw','dsp','sw'],['dsp','sw','dsp'])
+    actions=operator_actions(lines)
+    uninterrupted = (not actions and sequence in (['sw','dsp','sw'],['dsp','sw','dsp'])
                      and all(r['shown']>=4 for r in runs)
                      and sum(r['event']=='authenticated' for r in rows)==1
                      and sum(r['event']=='music-trigger' for r in rows)==1
@@ -105,11 +112,11 @@ def review(path):
                      and len(streams)==3 and all(s['unmatched']==s['failed']==0 for s in streams)
                      and rows[-1]['received']==rows[-1]['acknowledged']
                      and rows[-1]['retired']==rows[-1]['pictures']
-                     and not (writes and writes['write_failed'])
+                     and writes is not None and not writes['write_failed']
                      and rows[-1]['reason']=='cycle' and rows[-1]['released']
                      and any(r['event']=='nav' and (r.get('fm') or r.get('dmb'))
                              and not r.get('unresolved') for r in rows))
-    return dict(trial=path.name,shown=[r['shown'] for r in runs],
+    return dict(trial=path.name,operator_actions=actions,shown=[r['shown'] for r in runs],
         music_cycle=uninterrupted if trigger else None,auth=sum(r['event']=='authenticated' for r in rows),
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
         streams=streams,counts=stats,gaps=gaps,bulk=writes,inputs=inputs59(events,rows,lines),

@@ -25,6 +25,11 @@ class TestCombined(unittest.TestCase):
         self.assertEqual(pair([a,b,c,event(1,7,14,True),event(2,3,19,True)]),
                          ([(c,5),(b,11)],[a]))
 
+    def test_unattended_requires_no_control_inputs(self):
+        from oasis58_review import operator_actions
+        self.assertEqual(operator_actions(['operator screen 172', 'operator screen 196']),0)
+        self.assertEqual(operator_actions(['operator tap 171', 'operator nav 211', 'operator new 242']),3)
+
     def test_censor(self):
         from oasis58_review import inputs59
         touch=[100,1,7,1,3,0,10,0,2,0]
@@ -42,10 +47,15 @@ class TestCombined(unittest.TestCase):
         req=b'OASIS local GOODBYE sent.'
         ack=b'OASIS authenticated GOODBYE reply.'
         stats={'exit_service':1}
-        self.assertTrue(local_exit59(AUTH+req+ack+RELEASE,stats))
-        for seq in (AUTH+req+RELEASE,AUTH+ack+req+RELEASE,AUTH+req+ack+RELEASE+RELEASE):
+        from oasis58_live import v
+        ui,listener=v.MANUAL_DESTROYED,v.LISTENER_STOPPED
+        self.assertTrue(local_exit59(AUTH+req+ui+ack+listener,stats))
+        self.assertTrue(local_exit59(AUTH+req+ack+listener+ui,stats))
+        for seq in (AUTH+req+ui+listener, AUTH+ack+req+ui+listener, AUTH+req+ack+RELEASE,
+                    AUTH+req+ack+ui+listener+RELEASE, AUTH+req+ack+ui, AUTH+req+ack+listener,
+                    AUTH+req+ack+ui+listener+listener):
             self.assertFalse(local_exit59(seq,stats))
-        self.assertFalse(local_exit59(AUTH+req+ack+RELEASE,{}))
+        self.assertFalse(local_exit59(AUTH+req+ack+listener+ui,{}))
 
     def test_dmb_evidence(self):
         from oasis58_review import primary_only
