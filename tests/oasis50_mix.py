@@ -121,6 +121,19 @@ class Blocked(Peer):
         return super().send_video(index)
 
 
+class LateStart(Blocked):
+    # Peer starts a fresh AAC session after losing focus. Closing the app
+    # must not depend on the arrival of a fresh grant.
+    def dispatch_secure(self,ch,flags,msg):
+        old=self.loss
+        result=super().dispatch_secure(ch,flags,msg)
+        if self.loss!=old:
+            self.service_frame(bytes([128,2]),4)
+            self.service_frame(bytes([128,1,8,10,16,0]),4)
+            self.service_frame(bytes(10)+self.music,4)
+        return result
+
+
 class Resume(Blocked):
     # Re-grant the very same session. Queue an invalid echo and stale AU
     # before the valid echo to catch both early output and excess credits.
@@ -144,8 +157,8 @@ class Resume(Blocked):
         return result
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False):
-    g=(Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False,late=False):
+    g=(LateStart if late else Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
     g.compact = compact
     g.ack_ms=[]
@@ -193,6 +206,11 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,c
             assert g.accepted[3]==array('h',first[:1920]).tobytes()
             print('same session recovered, stale echo ignored, fresh PCM')
             return
+        if late:
+            assert monitor.stats['music_start']==3 and monitor.stats['music_config']==3
+            assert monitor.stats['lc_open']==2 and monitor.stats['lc_frames']==11
+            assert len(g.accepted)==3
+            print('late START after focus loss, no new decode, video and GOODBYE intact')
         assert monitor.stats['music_ack_sent']==5
         print('overload, no early credits, video and shutdown intact')
         return
@@ -214,6 +232,7 @@ if __name__=='__main__':
     group=cli.add_mutually_exclusive_group()
     group.add_argument('--pace',dest='profile',action='store_const',const='pace')
     group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    group.add_argument('--retire56',dest='profile',action='store_const',const='retire56')
     group.add_argument('--claim56',dest='profile',action='store_const',const='claim56')
     group.add_argument('--trace55',dest='profile',action='store_const',const='trace55')
     group.add_argument('--owner54',dest='profile',action='store_const',const='owner54')
@@ -221,11 +240,13 @@ if __name__=='__main__':
     group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
-        exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=profile!='lc')
-        if profile in ('cadence','recover51','compact54','owner54','trace55','claim56'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=True,overload=True)
-        if profile in ('recover51','compact54','owner54','trace55','claim56'):
-            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56'),prepared=True,overload=True,resume=True)
+        if profile=='retire56':
+            exercise(*args,compact=True,prepared=True,overload=True,late=True)
+        exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=profile!='lc')
+        if profile in ('cadence','recover51','compact54','owner54','trace55','claim56','retire56'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=True,overload=True)
+        if profile in ('recover51','compact54','owner54','trace55','claim56','retire56'):
+            exercise(*args,compact=profile in ('compact54','owner54','trace55','claim56','retire56'),prepared=True,overload=True,resume=True)
     with TemporaryDirectory() as tmp:
         run(Path(tmp),DEPS,True,candidate=test,
             dev49=True,audio50=profile)

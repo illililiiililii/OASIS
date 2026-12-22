@@ -165,6 +165,9 @@ typedef struct Projection {
     LC50 lc;
 #ifdef OASIS_COMPACT54
     unsigned startup_aus;
+#ifdef OASIS_RETIRE56
+    int lost_music_focus;
+#endif
 #endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
@@ -1444,6 +1447,9 @@ static void release_audio(Projection *video)
 #ifdef I30_FIELD_ACCEL_DETAIL
     video->music_wait = 0;
 #endif
+#ifdef OASIS_RETIRE56
+    if (video->audio_focused) video->lost_music_focus = 1;
+#endif
     video->audio_focused = 0;
     release_audio_output(video);
 }
@@ -1542,6 +1548,9 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     }
 #endif
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
+#ifdef OASIS_RETIRE56
+    if (video->audio_focused) video->lost_music_focus = 0;
+#endif
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
 #ifdef OASIS_MEDIA_REJOIN
     if (video->resume_phase != RESUME_OFF) {
@@ -2046,6 +2055,25 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                 return lose_audio_focus(video);
             video->audio_state = STREAMING;
             o50(13,4,1,0);
+        }
+#endif
+#ifdef OASIS_RETIRE56
+        /* A new START supersedes the revoked stream but grants no focus.
+         * Leave START-before-grant intact. If the *payload* beats the grant,
+         * validate it and retire only this new music lease as on focus loss.
+         * No playback, new ACK or reuse of the previous echo. */
+        if (!(video->revoked_inflight & 1U) && video->lost_music_focus &&
+            !video->audio_focused && video->usb_audio && video->audio_state == STREAMING) {
+            if (code == CODEC ? (length != 4 || !o50_asc(message+2,2)) :
+                (length <= 10 || length > I30_TRIAL_PACKET_MAX ||
+                 o50_adts(message+10,length-10) != 1)) return 0;
+            stop_shared_audio(video, 1U);
+            video->revoked_inflight |= 1U;
+            video->paused_session = video->audio_session;
+            video->resume_picture = 0;
+            video->resume_phase = video->close_pending ? RESUME_OFF : RESUME_PAUSED;
+            o50(18,4,code,0);
+            return 1;
         }
 #endif
         if (video->revoked_inflight & 1u) return 1;
