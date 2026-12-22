@@ -259,6 +259,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_guidance_wire.c','-DOASIS_MEDIA_BURST',
                      '-DOASIS_CHECK_CADENCE51','-DOASIS_CADENCE51')
 
+    def test_prompt59_burst_and_original_rejection(self):
+        self.run_arm('ce_prompt59.c')
+        self.run_arm('ce_prompt59.c','-DOASIS_PROMPT59')
+
     def test_reclaim59_late_driver_completion(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_RECLAIM59')
 
@@ -292,6 +296,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if source == 'ce_prompt59.c':
+                limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
             if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):

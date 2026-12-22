@@ -4,6 +4,12 @@
 #include "ce_guidance_trial.h"
 
 #define I30_TRIAL_PACKET_MAX 16384U
+#ifdef OASIS_PROMPT59
+#if !defined(OASIS_COMPACT54) || !defined(OASIS_DEV48)
+#error prompt ring requires the compact PC transport
+#endif
+#define PROMPT_DEPTH59 8U
+#endif
 #ifdef OASIS_COMPACT54
 #if !defined(OASIS_LC50) || !defined(OASIS_DEV49) || !defined(OASIS_MEDIA_BURST)
 #error compact ring requires PC dev49 AAC
@@ -17,6 +23,10 @@ typedef struct {
 #ifdef OASIS_COMPACT54
     int16_t decoded[MUSIC_DEPTH][2048];
     uint8_t prompt[I30_TRIAL_PACKET_MAX];
+#ifdef OASIS_PROMPT59
+    uint16_t guide_size[PROMPT_DEPTH59];
+    unsigned guide_head, guide_bytes, guide_pos;
+#endif
 #else
     uint8_t packet[2][I30_TRIAL_PACKET_MAX];
 #endif
@@ -45,7 +55,12 @@ static void i30_trial_channels_init(I30TrialChannels *c)
     _Static_assert(I30_MIX_MEDIA==0 && I30_MIX_GUIDANCE==1,"channel indices");
     c->receiving=0;
 #ifdef OASIS_COMPACT54
+#ifdef OASIS_PROMPT59
+    c->guide_head=c->guide_bytes=c->guide_pos=0;
+    c->queued[4]=0;
+#else
     c->queued[4]=c->prompt;
+#endif
 #else
     c->queued[0]=c->packet[0];
     for(unsigned i=1;i<4;i++)c->queued[i]=c->extra_media[i-1];
@@ -78,6 +93,9 @@ static int i30_trial_channels_stop(I30TrialChannels *c, unsigned mask)
 #ifdef OASIS_MEDIA_BURST
     if (mask & 1U) c->media_head = 0;
 #endif
+#ifdef OASIS_PROMPT59
+    if (mask & 2U) c->guide_head=c->guide_bytes=c->guide_pos=0;
+#endif
     if (mask & 2U) { c->tail_armed = 0; c->tail_deadline = 0; }
     return 0;
 }
@@ -99,6 +117,26 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     if (stream == I30_MIX_MEDIA) {
         capacity = MUSIC_DEPTH;
         slot = (c->media_head + c->pending[stream]) % capacity;
+    }
+#endif
+#ifdef OASIS_PROMPT59
+    if (stream==I30_MIX_GUIDANCE) {
+        /* Keep each authenticated message boundary until its own ACK.
+         * The TLS receive slot never changes hands. The existing 16 KiB
+         * allocation is enough for eight observed 2048-byte prompts. */
+        if (!c->receiving || !c->receiving[stream] || pcm!=c->receiving[stream]+10 ||
+            bytes>I30_TRIAL_PACKET_MAX-10 || bytes>sizeof(c->prompt)-c->guide_bytes ||
+            c->pending[stream]>=PROMPT_DEPTH59) return -1;
+        unsigned end=(c->guide_pos+c->guide_bytes)%sizeof(c->prompt);
+        for (unsigned i=0; i<bytes; ++i) c->prompt[(end+i)%sizeof(c->prompt)]=pcm[i];
+        c->guide_bytes+=bytes;
+        c->guide_size[(c->guide_head+c->pending[stream])%PROMPT_DEPTH59]=(uint16_t)bytes;
+        if (!c->pending[stream]) {
+            c->length[stream]=bytes;
+            c->offset[stream]=0;
+        }
+        ++c->pending[stream];
+        return 0;
     }
 #endif
     if (c->pending[stream] >= capacity) return -1;
@@ -164,8 +202,17 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     if (!remaining && (stream == I30_MIX_MEDIA || !c->audio.resampler.phase)) return -1;
 #ifdef OASIS_DEV48
 #ifdef OASIS_COMPACT54
+#ifdef OASIS_PROMPT59
+    const uint8_t *head=(const uint8_t *)c->decoded[c->media_head];
+    if (stream==I30_MIX_GUIDANCE) {
+        unsigned pos=(c->guide_pos+c->offset[stream])%sizeof(c->prompt);
+        if (remaining>sizeof(c->prompt)-pos) remaining=sizeof(c->prompt)-pos;
+        head=c->prompt+pos;
+    }
+#else
     const uint8_t *head = stream == I30_MIX_MEDIA ?
         (const uint8_t *)c->decoded[c->media_head] : c->queued[4]+10;
+#endif
 #else
     const uint8_t *head=c->queued[stream==I30_MIX_MEDIA?c->media_head:4]+10;
 #endif
@@ -176,8 +223,11 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
         head = c->extra_media[c->media_head - 1U];
 #endif
 #endif
-    result = i30_trial_push(&c->audio, stream, c->audio.session[stream],
-                            head + c->offset[stream], remaining, &consumed);
+#ifdef OASIS_PROMPT59
+    if (stream==I30_MIX_MEDIA)
+#endif
+        head += c->offset[stream];
+    result = i30_trial_push(&c->audio, stream, c->audio.session[stream],head,remaining,&consumed);
     if (result < 0) return -1;
     if (!result) return 0;
     c->offset[stream] += consumed;
@@ -193,6 +243,15 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     if (result != 1) { c->ack_failed = 1; c->audio.output_blocked = 1; return -1; }
     c->offset[stream] = c->length[stream] = 0;
     --c->pending[stream];
+#ifdef OASIS_PROMPT59
+    if (stream==I30_MIX_GUIDANCE) {
+        size_t n=c->guide_size[c->guide_head];
+        c->guide_bytes-=n;
+        c->guide_pos=(c->guide_pos+n)%sizeof(c->prompt);
+        c->guide_head=(c->guide_head+1)%PROMPT_DEPTH59;
+        if (c->pending[stream]) c->length[stream]=c->guide_size[c->guide_head];
+    }
+#endif
 #ifdef OASIS_MEDIA_BURST
     if (stream == I30_MIX_MEDIA) {
         c->media_head = c->pending[stream] ? (c->media_head + 1U) % MUSIC_DEPTH : 0U;

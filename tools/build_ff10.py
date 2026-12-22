@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False):
+    if prompt59 and (not reclaim59 or tail59):
+        raise ValueError("prompt59 requires the original USB path and WaveOut recovery")
     if reclaim59 and not (fusion58 and trace58):
         raise ValueError("reclaim59 needs a traced PC fusion guest")
     if tail59 and not fusion58:
@@ -121,6 +123,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
                 path.write_bytes(flags.encode('ascii') + path.read_bytes())
 
+            if prompt59:
+                define('ce_aa_projection.c','OASIS_PROMPT59')
             if reclaim59:
                 define('ce_aa_projection.c','OASIS_RECLAIM59')
             if tail59:

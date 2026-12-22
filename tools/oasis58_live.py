@@ -25,7 +25,7 @@ PINS = {
 
 def prepare(args, blobs):
     args.metrics = AudioMonitor(blobs['i30usb.dll'])
-    if args.enhanced or args.tail59 or args.reclaim59 or args.return59:
+    if args.enhanced or args.tail59 or args.reclaim59 or args.return59 or args.prompt59:
         from collections import deque
         args.metrics.lines = deque(maxlen=32768)
     if args.swap:
@@ -293,6 +293,7 @@ if __name__=='__main__':
     parser.add_argument('--controls',action='store_true',help='local operator actions during the trial')
     parser.add_argument('--interruptions',action='store_true')
     parser.add_argument('--enhanced',action='store_true',help='add Home, AV and BT only to this COW image')
+    parser.add_argument('--prompt59',action='store_true',help='return59 plus ordered PCM guidance bursts')
     parser.add_argument('--return59',action='store_true',help='completed WaveOut recheck with original USB framing')
     parser.add_argument('--reclaim59',action='store_true',help='tail59 plus completed WaveOut header recheck')
     parser.add_argument('--tail59',action='store_true',help='use bounded final-packet aggregation on music and guidance')
@@ -317,11 +318,16 @@ if __name__=='__main__':
     if (not args.name.isascii() or not args.name.isalnum()
             or not (12 if args.interruptions else 2)<=args.frames<=512):
         parser.error('alphanumeric name and valid frame target required')
-    if sum((args.tail59,args.trace_stall,args.reclaim59,args.return59))>1:
+    if sum((args.tail59,args.trace_stall,args.reclaim59,args.return59,args.prompt59))>1:
         parser.error('choose one pinned transport')
     if args.samsung and (args.tail59 or args.reclaim59):
         parser.error("tail aggregation stalled before first IDR; preflight only")
-    if args.return59:
+    if args.prompt59:
+        ROOT=g.WORK/'astra59'
+        del PINS[BUILD/'i30usb.dll']
+        PINS[ROOT/'prompt'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+            '260ac108726d31a10a5cd8183af841fc2ed5b2fe151d0f96d056091f27ecfc6f')
+    elif args.return59:
         ROOT=g.WORK/'astra59'
         del PINS[BUILD/'i30usb.dll']
         PINS[ROOT/'return59'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
