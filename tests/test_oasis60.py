@@ -102,3 +102,40 @@ class Transport(unittest.TestCase):
         self.assertFalse(rx.open_channels)
         f.header(3,10)
         self.assertEqual(f.metrics['invalid'],1)
+
+
+class Retirement(unittest.TestCase):
+    def test_visible_is_not_release(self):
+        from oasis58_review import retirement60
+        events = [dict(event='start58', decoder='dsp'),
+                  dict(event='ack', seq=1, submit=1, reply=2, irq_ack=3, retired=4,
+                       ticks=5, size=1, consumed=1, missing=0, fenced=True,
+                       lcd=dict(visible=True, plane_sha256='a'), packed_sha256='a'),
+                  dict(event='end', received=2, acknowledged=2, released=True,
+                       pictures=2, retired=2)]
+        self.assertEqual(retirement60(events), dict(receipts=1,visible=1,errors=[],balanced=True))
+        for delta in (dict(retired=2),dict(missing=1),dict(fenced=False),
+                      dict(packed_sha256='b'),dict(consumed=0)):
+            self.assertTrue(retirement60([events[0],events[1]|delta,events[2]])['errors'])
+        self.assertFalse(retirement60(events[:-1])['balanced'])
+        events[-1]['retired']=1
+        self.assertFalse(retirement60(events)['balanced'])
+
+
+class Station(unittest.TestCase):
+    def test_lcd_regions(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from PIL import Image
+        from oasis60_station import compare
+        with TemporaryDirectory() as tmp:
+            a, b = Path(tmp)/'a.png', Path(tmp)/'b.png'
+            img = Image.new('RGB',(800,480))
+            img.save(a)
+            img.putpixel((400,60), (0,0,1))
+            img.putpixel((799,479), (1,0,0))
+            img.save(b)
+            self.assertEqual(compare(a,b),dict(header=0,map=0,panel=1,shortcuts=1))
+            Image.new('RGB',(480,800)).save(b)
+            with self.assertRaises(ValueError):
+                compare(a,b)

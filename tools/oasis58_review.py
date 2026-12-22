@@ -7,6 +7,37 @@ import sys
 from oasis57_review import video_balance
 
 
+def retirement60(rows):
+    """PC event audit only. Display does not establish buffer return or bus idle."""
+    seq = last_retire = visible = receipts = 0
+    decoder = None
+    errors = []
+    for row in rows:
+        event = row['event']
+        if event == 'start58':
+            decoder, seq = row.get('decoder'), 0
+        if event != 'ack':
+            continue
+        receipts += 1
+        if decoder != 'dsp' or row['seq'] <= seq:
+            errors.append('decoder/sequence')
+        seq = row['seq']
+        if not (last_retire <= row['submit'] <= row['reply'] <= row['irq_ack']
+                <= row['retired'] <= row['ticks']):
+            errors.append('order')
+        last_retire = row['retired']
+        if row['missing'] or not row['fenced'] or row['size'] != row['consumed']:
+            errors.append('completion')
+        if row['lcd']['visible']:
+            visible += 1
+            if not row.get('packed_sha256') or row['packed_sha256'] != row['lcd'].get('plane_sha256'):
+                errors.append('plane')
+    end = rows[-1] if rows and rows[-1]['event'] == 'end' else {}
+    balanced = bool(end.get('released') and end.get('received') == end.get('acknowledged')
+                    and end.get('pictures') == end.get('retired') and end.get('retired', -1) >= receipts)
+    return dict(receipts=receipts, visible=visible, errors=errors, balanced=balanced)
+
+
 def primary_only(rows):
     """Attribution only. This is NOT authorization to pass an unknown source picture."""
     out = []
@@ -166,6 +197,8 @@ def review(path):
         starts=[r['decoder'] for r in rows if r['event']=='start58'],
         streams=streams,counts=stats,gaps=gaps,music_intervals=music_intervals59(events),bulk=writes,inputs=inputs59(events,rows,lines),
         longest_video=longest_video59(events),
+        probe=next((ast.literal_eval(line[8:]) for line in lines if line.startswith('probe60 ')),None),
+        retirement=retirement60(rows) if any(line.startswith('probe60 ') for line in lines) else None,
         transfer=next((ast.literal_eval(line[7:]) for line in lines if line.startswith('flow59 ')),None),
         camera=[r['numbers'] for r in rows if r['event']=='clear' and 'numbers' in r],
         stock=[{k:r[k] for k in ('dmb','fm','unresolved') if k in r}
