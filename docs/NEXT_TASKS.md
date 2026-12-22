@@ -1,5 +1,7 @@
 # 다음 작업
 
+[OASIS 54 · 다음 순서](research/gd13my-hardware-acceleration/oasis54/README.md) · 실폰 물리 재삽입 뒤 owner54로 재개 직후 로컬 GOODBYE의 직접 호출자와 새 DATA·화면 권한을 함께 기록한다. CE 유휴, 기동 중 후방 해제, FM에서 NAVI 전환 시 지난 홈 의도, 음악 정체와 장시간 회수 검증 우선. [기능표](research/gd13my-hardware-acceleration/oasis54/FEATURES.md)의 B·C를 제품 완료로 간주하지 않는다.
+
 [OASIS 53 · 기능 실현성](research/gd13my-hardware-acceleration/oasis53/README.md) · 순정 전환 유휴·종료 시 CE와 USB 소유자를 먼저 확인한다. 첫 12 AU의 WaveOut 슬롯 반환과 실제 OUT 완료를 함께 측정한다. 미등과 후진은 AV 원 소유자에서 세션별 최신 상태만 전달한다. 장기 통화 키는 순정 의미 확인 전 보존, 충돌 시 통화 화면 버튼 검토. [35개 근거](research/gd13my-hardware-acceleration/oasis53/FEATURES.md). A010 동결, 실기·DSP HOLD.
 
 [OASIS 52 · 두 세대 제품 사전 연구](research/gd13my-hardware-acceleration/oasis52/README.md) · 순정 메뉴·내비 전환 유휴와 종료 자원 해제를 앱 목록 종료와 분리한다. 음악 중 DATA→ACK, 실제 OUT 완료, 새 호스트 헤더, 초기 12 AU와 WaveOut 첫 완료를 대조한다. NATIVE 이후 늦게 도착한 영상과 새 START 뒤 표시를 구분한다. 병행 가능한 작업은 상태·오류 안내 기준과 터치 경계 검증이다. 홈·설정·버튼·기본값 확정 전 전체 개편 보류. A010 동결, 실기·DSP HOLD.
