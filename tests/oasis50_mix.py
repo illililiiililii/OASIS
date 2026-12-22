@@ -116,7 +116,7 @@ class Blocked(Peer):
     def send_video(self,index):
         if index==7:
             self.blocked=1
-            for _ in range(7):
+            for _ in range(11 if self.compact else 7):
                 self.service_frame(bytes(10)+self.music,4)
         return super().send_video(index)
 
@@ -144,9 +144,10 @@ class Resume(Blocked):
         return result
 
 
-def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False):
+def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False,compact=False):
     g=(Resume if resume else Blocked if overload else Peer)(dll,creds,ctx,frames.copy(),False,False)
     g.user_exit,g.slot_count,g.mode=True,4,'scalar'
+    g.compact = compact
     g.ack_ms=[]
     g.checks=[]
     from array import array
@@ -178,6 +179,7 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False):
     # belong to the simulated stock application. Per-job handles must close.
     assert g.exited and g.worker_closed and not g.local_open
     assert not (g.transfers or g.pipes or g.wave_opened or g.wave_slots or g.reserved)
+    if g.compact: assert not g.handles
     assert all(h[2] for h in g.handles.values())
     print('worker closed, remaining named events',len(g.handles))
     assert g.projected==12 and g.video_acks==12
@@ -187,7 +189,7 @@ def exercise(dll,creds,ctx,frames,*,prepared=False,overload=False,resume=False):
         if resume:
             assert monitor.stats['peer_pong']==2 and monitor.stats['lc_rejoin']==1
             assert monitor.stats['music_start']==2 and monitor.stats['lc_open']==3
-            assert monitor.stats['lc_frames']==9 and monitor.stats['music_ack_sent']==7
+            assert monitor.stats['lc_frames']==(13 if g.compact else 9) and monitor.stats['music_ack_sent']==7
             assert g.accepted[3]==array('h',first[:1920]).tobytes()
             print('same session recovered, stale echo ignored, fresh PCM')
             return
@@ -212,14 +214,15 @@ if __name__=='__main__':
     group=cli.add_mutually_exclusive_group()
     group.add_argument('--pace',dest='profile',action='store_const',const='pace')
     group.add_argument('--cadence',dest='profile',action='store_const',const='cadence')
+    group.add_argument('--compact54',dest='profile',action='store_const',const='compact54')
     group.add_argument('--recover51',dest='profile',action='store_const',const='recover51')
     profile=cli.parse_args().profile or 'lc'
     def test(*args):
-        exercise(*args,prepared=profile!='lc')
-        if profile in ('cadence','recover51'):
-            exercise(*args,prepared=True,overload=True)
-        if profile=='recover51':
-            exercise(*args,prepared=True,overload=True,resume=True)
+        exercise(*args,compact=profile=='compact54',prepared=profile!='lc')
+        if profile in ('cadence','recover51','compact54'):
+            exercise(*args,compact=profile=='compact54',prepared=True,overload=True)
+        if profile in ('recover51','compact54'):
+            exercise(*args,compact=profile=='compact54',prepared=True,overload=True,resume=True)
     with TemporaryDirectory() as tmp:
         run(Path(tmp),DEPS,True,candidate=test,
             dev49=True,audio50=profile)

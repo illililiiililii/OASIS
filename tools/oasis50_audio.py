@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'compact54':'9b08e40a8b2dc151565f16d4aa5ae946c7399757bbf97d3223e2ea38c52d09de',
     'recover51':'cc23a6c0f20b8ce33af8addb2697a9e574e0c3a173c1dfbb3125c0d2d40970c2',
     'yield51':'9478fdb4dd7ef5b981db731e8bd7ff3f1ea52158819e2706c640c684d2c54e92',
     'cadence':'5674c848b0d0a6512543d904372104a6c31dcaa61ac8a4fc7336e7f93316c798',
@@ -25,7 +26,9 @@ def selection(name, root, base):
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
     if name in ('pace','cadence','yield51','recover51'):
         driver=root.parent/'astra51'/driver.parent.name/driver.name
-    if name in ('join','pace','cadence','yield51','recover51'):
+    if name=='compact54':
+        driver=root.parent/'astra54'/'trial-audio50-compact54-dev49-worker'/driver.name
+    if name in ('join','pace','cadence','yield51','recover51','compact54'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}
@@ -88,6 +91,7 @@ class AudioMonitor(Monitor):
         self.wire = Wire()
         self.start = monotonic_ns()
         self.lines = deque(maxlen=4096)
+        self.startup = []
 
     def watch(self, port):
         invoke = port.backend.invoke
@@ -153,6 +157,9 @@ class AudioMonitor(Monitor):
         elif kind==12:
             stats['lc_heap']=max(stats['lc_heap'],n)
             return
+        elif kind==16:
+            if len(self.startup)<12:
+                self.startup.append((ch,code,n,self.clock(),stats['wave_nonzero'],stats['music_ack_sent']))
         elif kind==15:
             stats['isolated_loss']+=1
         elif kind==14:
@@ -174,4 +181,6 @@ class AudioMonitor(Monitor):
         return result
 
     def finish(self):
+        if self.startup:
+            print('startup54 au,pending,mask,tick,wave,ack',self.startup,flush=True)
         print('timeline50',list(self.lines),flush=True)

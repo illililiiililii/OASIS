@@ -2415,6 +2415,9 @@ enum I30AuthResult i30_ce_authenticate(const I30Link *link, void (*start_video)(
                 status = L"i30 CE service discovery incomplete.\r\n";
                 result = I30_AUTH_MEDIA_FAILED;
             }
+#ifdef OASIS_COMPACT54
+            i30_projection_end_discovery();
+#endif
         }
     }
     if (status)

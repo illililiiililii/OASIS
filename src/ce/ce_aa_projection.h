@@ -59,6 +59,9 @@ struct I30FieldDiag;
 CE_HANDLE i30_projection_surface(void);
 /* Service discovery can bind the native window during a temporary stock overlay. */
 CE_HANDLE i30_projection_target(void);
+#ifdef OASIS_COMPACT54
+void i30_projection_end_discovery(void);
+#endif
 int i30_projection_has_input(CE_HANDLE window);
 int i30_projection_video(const I30SecureChannel *transport, CE_HANDLE window, int input,
                          int playback, int microphone, int usb_audio, int stock_focus, struct I30FieldDiag *diag);

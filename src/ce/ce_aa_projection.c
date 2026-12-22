@@ -43,6 +43,17 @@ int32_t SendMessageTimeout(CE_HANDLE, unsigned, uint32_t, int32_t, unsigned, uns
 #ifndef I30_VIRTUAL_LCD_BENCH
 static CE_HANDLE render_pending = (CE_HANDLE)-1;
 
+#ifdef OASIS_COMPACT54
+/* Single authenticated USB owner. discover() has joined the last video
+ * worker, including failed starts, before releasing our named-event ref. */
+void i30_projection_end_discovery(void)
+{
+    if (render_pending && render_pending != (CE_HANDLE)-1)
+        CloseHandle(render_pending);
+    render_pending = (CE_HANDLE)-1;
+}
+#endif
+
 static int automatic_render_pending(void)
 {
     if (render_pending == (CE_HANDLE)-1)
@@ -145,6 +156,9 @@ typedef struct Projection {
     enum VideoState audio_state;
 #ifdef OASIS_LC50
     LC50 lc;
+#ifdef OASIS_COMPACT54
+    unsigned startup_aus;
+#endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     uint32_t music_wait_tick;
@@ -1079,7 +1093,11 @@ static int poll_touch(void *opaque)
 #endif
     if (!video->input_bound)
         return 1;
-    if (video->state != STREAMING || video->granted_focus != PROJECTED)
+    if (video->state != STREAMING || video->granted_focus != PROJECTED
+#ifdef OASIS_COMPACT54
+        || !video->resume_picture || i30_projection_surface() != video->window
+#endif
+       )
         return reset_pointer(video);
     uint32_t now = GetTickCount(), sample;
     if ((int32_t)(now - video->next_poll) < 0)
@@ -1991,11 +2009,11 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
          * Try the normal nonblocking pump once before expanding a fifth AU.
          * Never overwrite, grant early credit, or tear down the video session
          * for playback congestion. Use the existing loss/revoke transition. */
-        if (c->pending[I30_MIX_MEDIA] >= 4U) {
+        if (c->pending[I30_MIX_MEDIA] >= MUSIC_DEPTH) {
             if (!pump_shared_audio(video)) return 0;
             if (video->revoked_inflight & 1u) return 1;
-            if (c->pending[I30_MIX_MEDIA] >= 4U) {
-                o50(14,4,1,0);
+            if (c->pending[I30_MIX_MEDIA] >= MUSIC_DEPTH) {
+                o50(14,4,1,MUSIC_DEPTH);
 #ifdef OASIS_RECOVER51
                 /* Release every PCM/decoder lease. Only keep the START ID:
                  * a fresh picture, grant and matching PONG are still required. */
@@ -2006,11 +2024,27 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             }
         }
 #endif
+#ifdef OASIS_COMPACT54
+        /* TLS retains the full receive slot. Decode into the free FIFO tail;
+         * no slot is published before decode, focus and session checks. */
+        unsigned slot = (c->media_head + c->pending[0]) % MUSIC_DEPTH;
+        uint8_t *pcm = (uint8_t *)c->decoded[slot];
+        DWORD start = GetTickCount();
+        int bytes = video->lc.step(message+10,length-10,1,c->decoded[slot]);
+        if (video->startup_aus < 12) {
+            unsigned mask = 0;
+            if (video->audio_output)
+                for (unsigned i=0; i<I30_PLAYBACK_SLOTS; ++i)
+                    if (video->audio_output->slots[i].dwFlags & WHDR_INQUEUE) mask |= 1U << i;
+            o50(16, ++video->startup_aus, c->pending[0], mask);
+        }
+#else
         /* The decoder copies the compressed AU before producing one block in
          * the same 16 KiB owned receive slot. Queue rotation transfers ownership. */
         uint8_t *pcm = c->receiving[0]+10;
         DWORD start = GetTickCount();
         int bytes = video->lc.step(pcm,length-10,1,(int16_t *)pcm);
+#endif
         o50(11,4,bytes,GetTickCount()-start);
         if (bytes != 4096) return 0;
         o50(8,0,1,length-10);

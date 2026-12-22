@@ -4,9 +4,22 @@
 #include "ce_guidance_trial.h"
 
 #define I30_TRIAL_PACKET_MAX 16384U
+#ifdef OASIS_COMPACT54
+#if !defined(OASIS_LC50) || !defined(OASIS_DEV49) || !defined(OASIS_MEDIA_BURST)
+#error compact ring requires PC dev49 AAC
+#endif
+#define MUSIC_DEPTH 8U
+#else
+#define MUSIC_DEPTH 4U
+#endif
 typedef struct {
     I30GuidanceTrial audio;
+#ifdef OASIS_COMPACT54
+    int16_t decoded[MUSIC_DEPTH][2048];
+    uint8_t prompt[I30_TRIAL_PACKET_MAX];
+#else
     uint8_t packet[2][I30_TRIAL_PACKET_MAX];
+#endif
 #ifdef OASIS_DEV48
     uint8_t **receiving;
     uint8_t *queued[5]; /* 0..3 music, 4 guidance, including AAP prefix */
@@ -17,8 +30,10 @@ typedef struct {
     unsigned tail_armed;
 #ifdef OASIS_MEDIA_BURST
     /* Head zero uses packet[MEDIA]. Keep guidance independent. */
+#ifndef OASIS_COMPACT54
     uint8_t extra_media[3][I30_TRIAL_PACKET_MAX];
-    size_t media_lengths[4];
+#endif
+    size_t media_lengths[MUSIC_DEPTH];
     unsigned media_head;
 #endif
 } I30TrialChannels;
@@ -29,9 +44,13 @@ static void i30_trial_channels_init(I30TrialChannels *c)
 #ifdef OASIS_DEV48
     _Static_assert(I30_MIX_MEDIA==0 && I30_MIX_GUIDANCE==1,"channel indices");
     c->receiving=0;
+#ifdef OASIS_COMPACT54
+    c->queued[4]=c->prompt;
+#else
     c->queued[0]=c->packet[0];
     for(unsigned i=1;i<4;i++)c->queued[i]=c->extra_media[i-1];
     c->queued[4]=c->packet[1];
+#endif
 #endif
 #ifdef OASIS_MEDIA_BURST
     c->media_head = 0;
@@ -78,7 +97,7 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     unsigned capacity = 1U;
 #ifdef OASIS_MEDIA_BURST
     if (stream == I30_MIX_MEDIA) {
-        capacity = 4U;
+        capacity = MUSIC_DEPTH;
         slot = (c->media_head + c->pending[stream]) % capacity;
     }
 #endif
@@ -87,6 +106,13 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     /* The projection owner is also the only TLS reader. Transfer a complete
      * authenticated DATA packet, and give that reader the vacated slot.
      * No pointers change on fragments, capacity failure or rejected DATA. */
+#ifdef OASIS_COMPACT54
+    if (stream == I30_MIX_MEDIA) {
+        if (bytes != sizeof(c->decoded[slot]) || pcm != (const uint8_t *)c->decoded[slot]) return -1;
+        c->media_lengths[slot] = bytes;
+    } else
+#endif
+    {
     unsigned index=stream==I30_MIX_MEDIA?slot:4;
     if(!c->receiving || !c->receiving[stream] || pcm!=c->receiving[stream]+10 ||
        bytes>I30_TRIAL_PACKET_MAX-10 || c->queued[index]==c->receiving[stream])return -1;
@@ -94,6 +120,7 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     c->queued[index]=c->receiving[stream];
     c->receiving[stream]=spare;
     if(stream==I30_MIX_MEDIA)c->media_lengths[slot]=bytes;
+    }
 #else
     uint8_t *dest = c->packet[stream];
 #ifdef OASIS_MEDIA_BURST
@@ -136,7 +163,12 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     if (stream == I30_MIX_MEDIA && remaining > space) remaining = space;
     if (!remaining && (stream == I30_MIX_MEDIA || !c->audio.resampler.phase)) return -1;
 #ifdef OASIS_DEV48
+#ifdef OASIS_COMPACT54
+    const uint8_t *head = stream == I30_MIX_MEDIA ?
+        (const uint8_t *)c->decoded[c->media_head] : c->queued[4]+10;
+#else
     const uint8_t *head=c->queued[stream==I30_MIX_MEDIA?c->media_head:4]+10;
+#endif
 #else
     const uint8_t *head = c->packet[stream];
 #ifdef OASIS_MEDIA_BURST
@@ -163,7 +195,7 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     --c->pending[stream];
 #ifdef OASIS_MEDIA_BURST
     if (stream == I30_MIX_MEDIA) {
-        c->media_head = c->pending[stream] ? (c->media_head + 1U) % 4U : 0U;
+        c->media_head = c->pending[stream] ? (c->media_head + 1U) % MUSIC_DEPTH : 0U;
         if (c->pending[stream]) c->length[stream] = c->media_lengths[c->media_head];
     }
 #endif

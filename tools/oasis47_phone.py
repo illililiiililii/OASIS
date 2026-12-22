@@ -39,6 +39,20 @@ class Trial(v.NativeMenuVideoRun):
                 cmd.unlink()
                 self.closing.set()
                 print('operator end during idle',self.clock_ticks(),flush=True)
+            elif getattr(self,'idle_controls54',False):
+                # Use the normal operator queue even when CE stops publishing
+                # frames. Only a real routed interrupt may resume the guest.
+                intc=self.irq_controller
+                timer=intc.sources[37]
+                now=monotonic()
+                if now>=getattr(self,'idle_report_at',0):
+                    self.idle_report_at=now+5
+                    print('idle54',round(now-self.start_wall,2),self.clock_ticks(),
+                          intc.active,intc.routes_irq(37),timer.ticks_to_match(),
+                          list(timer.data[i] for i in (0x18,0x1c,0x24)),flush=True)
+                self.trial_operator.poll(self)
+                if intc.pending():
+                    return
         return super().service_idle_touch(timeout)
 
     def observe(self, cpu, lr):
@@ -184,6 +198,7 @@ def main(controls=None, *, audio50=None):
                     from oasis49_observe import attach_playback
                     attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
+                machine.idle_controls54 = audio50=="compact54"
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
                 if audio50 and result['stop']=='guest_error':
