@@ -75,6 +75,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_worker_wave_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_covered_map_is_not_app_list_exit(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_manual_disconnect_after_frame_and_rear_priority(self):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti')
 

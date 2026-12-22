@@ -135,6 +135,8 @@ def main(controls=None, *, audio50=None):
     # Keep the validated images in memory so a replacement on disk between
     # validation and staging can never substitute a different decoder.
     emitted=(driver,codec)+tuple(p for p in pins if p.name=='i30lc50.dll')
+    if audio50=='owner54':
+        emitted+= (driver.with_name('i30nav.dll'),)
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
     monitor = None
@@ -166,6 +168,10 @@ def main(controls=None, *, audio50=None):
         lba = lab.disk_partition_ranges(image.read(512))[0]['lba']
         with PyFatBytesIOFS(Partition(image,lba,sectors,True)) as fs:
             fs.remove("/Application/NAVI/"+driver.name)  # replace only in the volatile FAT map
+            if audio50=='owner54':
+                nav='/Application/NAVI/i30nav.dll'
+                assert sha256(fs.readbytes(nav)).hexdigest()=='ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216'
+                fs.remove(nav)
             assert not any(fs.exists('/Application/NAVI/'+p.name) for p in emitted[1:])
             for p in emitted:
                 fs.writebytes('/Application/NAVI/'+p.name,binaries[p])
@@ -198,7 +204,7 @@ def main(controls=None, *, audio50=None):
                     from oasis49_observe import attach_playback
                     attach_playback(machine, v.GUEST_TICKS_PER_SECOND)
                 machine.trial_operator = controls
-                machine.idle_controls54 = audio50=="compact54"
+                machine.idle_controls54 = audio50 in ("compact54","owner54")
                 result = machine.run_window(1800 if controls else 540)
                 print(result['stop'])
                 if audio50 and result['stop']=='guest_error':

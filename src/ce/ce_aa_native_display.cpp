@@ -810,7 +810,21 @@ void refresh(CE_HANDLE window, Projection *state)
     const bool media_ready = status == I30_USB_MEDIA &&
         (picture_ready || (!state->resume_picture && active));
     const bool stopped = WaitForSingleObject(state->video_stopped, 0) == CE_WAIT_OBJECT_0;
+#ifdef OASIS_OWNER54
+    // The display event also permits the OEM menu. A STOP while a different
+    // window covers the map is not an exit from the phone app list.
+    CePoint centre{I30_VIDEO_WIDTH/2,I30_VIDEO_HEIGHT/2};
+    const bool safe = i30_stock_display_safe();
+    CE_HANDLE top = safe && ClientToScreen(state->map,&centre) ? WindowFromPoint(centre) : nullptr;
+    for (unsigned depth=0; top && top!=window && top!=state->map && depth<8; ++depth) {
+        if (!(GetWindowLongW(top,CE_GWL_STYLE) & ws_child))
+            break;
+        top=GetParent(top);
+    }
+    const bool stock_display_safe = safe && (top==window || top==state->map);
+#else
     const bool stock_display_safe = i30_stock_display_safe();
+#endif
     const bool wait_for_video_restart = stopped && stock_display_safe;
     // A phone can stop its video while the stock camera has display priority.
     // Start the grace period when the stock display can accept projection again.
@@ -845,6 +859,10 @@ void refresh(CE_HANDLE window, Projection *state)
         state->out_since = now;
     state->out_waiting = out_pending;
     if (!stock_display_safe) {
+#ifdef OASIS_OWNER54
+        if (state->render_pending)
+            EventModify(state->render_pending, 2U);
+#endif
         if (media_ready) {
             state->resume_picture = true;
             InterlockedExchange(&state->picture_ready, 0);

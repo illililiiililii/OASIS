@@ -33,6 +33,11 @@ int32_t InterlockedCompareExchange(volatile int32_t *p, int32_t v, int32_t expec
 int32_t InterlockedIncrement(volatile int32_t *p) { return ++*p; }
 int32_t InterlockedDecrement(volatile int32_t *p) { return --*p; }
 void OutputDebugStringW(const CE_WCHAR *) {}
+#ifdef OASIS_OWNER54
+static bool covered;
+CE_HANDLE WindowFromPoint(CePoint) { return covered ? (CE_HANDLE)44 : visible ? popup : map; }
+CE_HANDLE GetParent(CE_HANDLE) { return nullptr; }
+#endif
 int IsWindow(CE_HANDLE w) { return w == map || (w == popup && !destroyed); }
 int IsWindowVisible(CE_HANDLE w) { return w == map || (w == popup && visible); }
 CE_HANDLE GetWindow(CE_HANDLE w, unsigned flag)
@@ -306,6 +311,25 @@ static int retire_budget_at_window_boundaries()
 
 extern "C" int exercise()
 {
+#ifdef OASIS_OWNER54
+    start(false,true);
+    covered = video_stop = true;
+    refresh(popup, &state);
+    tick += 45000;
+    refresh(popup, &state);
+    if (state.closing || visible || cancelled || state.video_stop_pending ||
+        !state.resume_picture) return 94;
+    covered = false;
+    refresh(popup,&state);
+    if (!state.video_stop_pending || state.video_stopped_since!=tick) return 95;
+    tick += stopped_video_grace_ms-1;
+    refresh(popup,&state);
+    if (state.closing || visible || cancelled) return 96;
+    video_stop=false;
+    state.picture_ready=1;
+    refresh(popup,&state);
+    if (!visible || state.closing || state.video_stop_pending) return 97;
+#endif
     if (const int result = retire_budget_at_window_boundaries())
         return result;
     if (const int result = worker_exit_status())

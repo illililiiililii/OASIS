@@ -176,6 +176,9 @@ typedef struct Projection {
     enum { RESUME_OFF, RESUME_PAUSED, RESUME_GRANTED, RESUME_WAIT, RESUME_READY } resume_phase;
     uint32_t paused_session, resume_seq, resume_tick;
     int resume_picture, close_pending;
+#ifdef OASIS_OWNER54
+    int input_picture;
+#endif
 #ifdef OASIS_YIELD51
     unsigned music_without_video, tested_loss;
 #endif
@@ -428,6 +431,9 @@ static void reset_video(Projection *video)
     /* A late video STOP can keep the audio lease, never the old picture
      * or its in-flight echo. A new START must present before we ping. */
     video->resume_picture = 0;
+#ifdef OASIS_OWNER54
+    video->input_picture = 0;
+#endif
     if (video->resume_phase == RESUME_WAIT || video->resume_phase == RESUME_READY)
         video->resume_phase = RESUME_GRANTED;
 #endif
@@ -937,6 +943,9 @@ static int update_focus(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef OASIS_MEDIA_REJOIN
     if (focus != PROJECTED) {
         video->resume_picture = 0;
+#ifdef OASIS_OWNER54
+        video->input_picture = 0;
+#endif
         if (video->resume_phase != RESUME_OFF) video->resume_phase = RESUME_PAUSED;
     }
 #endif
@@ -1094,7 +1103,9 @@ static int poll_touch(void *opaque)
     if (!video->input_bound)
         return 1;
     if (video->state != STREAMING || video->granted_focus != PROJECTED
-#ifdef OASIS_COMPACT54
+#ifdef OASIS_OWNER54
+        || !video->input_picture || i30_projection_surface() != video->window
+#elif defined(OASIS_COMPACT54)
         || !video->resume_picture || i30_projection_surface() != video->window
 #endif
        )
@@ -2654,8 +2665,12 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #endif
 #ifdef OASIS_MEDIA_REJOIN
     if (rendered > 0 && can_paint && video->granted_focus == PROJECTED &&
-        i30_projection_surface() == video->window)
+        i30_projection_surface() == video->window) {
         video->resume_picture = 1;
+#ifdef OASIS_OWNER54
+        video->input_picture = 1;
+#endif
+    }
 #endif
     if (rendered && !video->rendered) {
         video->rendered = 1;

@@ -7,6 +7,7 @@ from oasis49_observe import Monitor, CLOCK
 
 MARK = bytes.fromhex('0cc0a0e10aa0a0e10bb0a0e11eff2fe1')
 PINS = {
+    'owner54':'fe7cb6892c2328ac3778912ebc90afa27eee0e56908aac554ad06744b77e8647',
     'compact54':'9b08e40a8b2dc151565f16d4aa5ae946c7399757bbf97d3223e2ea38c52d09de',
     'recover51':'cc23a6c0f20b8ce33af8addb2697a9e574e0c3a173c1dfbb3125c0d2d40970c2',
     'yield51':'9478fdb4dd7ef5b981db731e8bd7ff3f1ea52158819e2706c640c684d2c54e92',
@@ -26,9 +27,11 @@ def selection(name, root, base):
     driver = root / ('probe-audio50-'+name+'-dev49-worker/i30usb.dll')
     if name in ('pace','cadence','yield51','recover51'):
         driver=root.parent/'astra51'/driver.parent.name/driver.name
-    if name=='compact54':
-        driver=root.parent/'astra54'/'trial-audio50-compact54-dev49-worker'/driver.name
-    if name in ('join','pace','cadence','yield51','recover51','compact54'):
+    if name in ('compact54','owner54'):
+        driver=root.parent/'astra54'/('trial-audio50-'+name+'-dev49-worker')/driver.name
+        if name=='owner54':
+            pins={**pins,driver.with_name('i30nav.dll'):'470bce46e346ae893f1a68c4fd60505171bd817220bd24cd42ee274162f50ace'}
+    if name in ('join','pace','cadence','yield51','recover51','compact54','owner54'):
         pins={**pins,root/'prepared/i30lc50.dll':'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0'}
     if name=='lc':
         pins={**pins,root/'i30lc50.dll':'01284e5b90be46906f40371dbc546ebefa67b59a030ba54d76e7b168fdaac5c1'}

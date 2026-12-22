@@ -1,4 +1,5 @@
 /* Frame arrival order only. Stock preemption must not grant input or media. */
+#define OASIS_OWNER54 1
 #define I30_RETURN15_CASES 1
 #define I30_RETURN15_TRIAL 1
 #define I30_GUIDANCE_TRIAL 1
@@ -34,11 +35,11 @@ int exercise(void)
         Projection v = {.wire=&wire, .window=(CE_HANDLE)2, .state=STREAMING,
             .requested_focus=PROJECTED, .granted_focus=PROJECTED, .session=9,
             .decoder=(I30Video *)1, .rendered=1, .frames_presented=37, .diag=&diag,
-            .video_stopped=(CE_HANDLE)3, .resume_phase=RESUME_READY, .resume_picture=1};
+            .video_stopped=(CE_HANDLE)3, .input_picture=1, .resume_phase=RESUME_READY, .resume_picture=1};
         if (!update_focus(&wire,&v,1) || v.granted_focus!=NATIVE) return 1;
         for (unsigned i=0; i<tail; ++i) {
             if (!media(&wire,&v,DATA,packet,sizeof(packet))) return 2;
-            if (v.frames_presented!=37 || v.resume_picture || v.mic_frame_ready) return 3;
+            if (v.input_picture || v.frames_presented!=37 || v.resume_picture || v.mic_frame_ready) return 3;
         }
         if (credits[0]!=tail || credits[1]) return 4;
         if (!media(&wire,&v,STOP,stop,sizeof(stop)) || v.state!=CONFIGURED ||
@@ -47,9 +48,9 @@ int exercise(void)
         v.window=(CE_HANDLE)1;
         if (!update_focus(&wire,&v,1) || v.granted_focus!=PROJECTED) return 7;
         if (!media(&wire,&v,START,start,sizeof(start)) || v.session!=11 ||
-            !v.await_restart_picture || v.resume_picture) return 8;
+            !v.await_restart_picture || v.input_picture || v.resume_picture) return 8;
         if (!media(&wire,&v,DATA,packet,sizeof(packet)) || credits[1]!=1 ||
-            v.frames_presented!=38 || v.await_restart_picture || !v.resume_picture ||
+            !v.input_picture || v.frames_presented!=38 || v.await_restart_picture || !v.resume_picture ||
             !v.mic_frame_ready) return 9;
         reset_video(&v);
     }
