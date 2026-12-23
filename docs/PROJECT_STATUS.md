@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 64 · PC 전용
+
+[변경과 한계](research/gd13my-hardware-acceleration/oasis64/README.md). 삼성폰 DSP AAC 4회에서 앱 목록 정상 종료. IN 선발행은 영상 공백을 없애지 못했다. 홈 하단 바로가기와 USB 선택 복원 연동을 시험했다. 설정 종료 뒤 후방 검은 화면 P0이 남아 후보 승격 보류. Gate 0 순정 읽기 조사 준비 유지. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 63 · PC 시험 중
 
 [변경 및 검증](research/gd13my-hardware-acceleration/oasis63/README.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis63/FEATURES.md). 개선형은 홈 63과 기존 idle1, 기본형은 순정 UI를 사용한다. 삼성폰에서 개선형의 음악 수신·일시정지 뒤 AA 복귀와 인증 종료를 확인했다. 음악 중 영상 공백과 지도 음량 뒤 홈 진입 누락은 미해결이다. 실제 설치·물리 DSP·원격 차량 실행 HOLD, A010 동결.

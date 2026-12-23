@@ -1,5 +1,11 @@
 # 다음 작업
 
+## OASIS 64 우선순위
+
+1. [설정 종료 후 후방 검은 화면](research/gd13my-hardware-acceleration/oasis64/README.md)을 P0으로 관리한다. 홈 버튼이 없어지는 시점과 순정 완료 정체를 구분하고 LCD와 수신 창, 전경 소유권, 스레드 대기, 순정 후방 ON/OFF를 같은 틱으로 대응한다. 강제 종료·포커스 변경은 금지한다.
+2. CE USB OUT 완료 통지와 취소 시 콜백 수명을 확인한다. 음악 수신 중 선발행과 순정 짧은 IN의 확인을 분리하고 8초·USB 기한·ACK·엄격한 TLS를 유지한다. FM 전환 뒤 기본형 GOODBYE, 안내 혼합, A2DP 단말 일치와 장시간 회수 미해결.
+3. 19번 승격 판단 이후 화면 복귀로 확장한다. [전체 기능·누락 항목](research/gd13my-hardware-acceleration/oasis64/FEATURES.md)과 기존 실기 조건을 유지한다.
+
 ## 63 이후 우선순위
 
 1. [기본형](research/gd13my-hardware-acceleration/oasis63/PHONE.md) FM 뒤 정체에서 게스트 틱과 IN 진행·입력·리스너 종료를 함께 확인한다. 개선형은 지도 음량창 해제 전후 첫 DOWN의 수신 창과 좌표를 기록한다. 첫 탭이 지도를 움직이는 실험은 병합하지 않는다.

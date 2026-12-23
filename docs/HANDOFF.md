@@ -1,5 +1,13 @@
 # 최신 인계 진입점
 
+## OASIS 64 · 4f4954f 이후
+
+[결과 및 가상 CE 화면](research/gd13my-hardware-acceleration/oasis64/README.md) · [실폰 계측](research/gd13my-hardware-acceleration/oasis64/PHONE.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis64/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).
+
+- **P0 추가**. tab64f에서 USB 설정 선택 복원 후 순정 완료 정체와 후방 진입·해제 뒤 검은 LCD. tab64g에서 복귀했다. 별도 대조한 63·64 후보(tab64h·i)는 각각 후방 LCD 번호 16개와 전체 지도 복귀를 확인했으나 실패 시점과 부하가 달랐다. 기존 시동 초기 지연과 분리하고 번호가 표시된 후방 프레임과 해제 후 올바른 화면을 확인한다. 64 버튼은 --backup64 PC 전용으로 격리했고 63 실행 파일 해시를 유지했다.
+- 선발행은 512바이트 IN 한 개로 제한한 PC 실험이다. 개선형 호스트 실시간 소비율 34.53 → 39.27%, 기본형 41.30%. WaveOut을 생략해도 정체가 남았다. 기본형 및 개선형 DSP AAC의 앱 목록 종료 경로만 통과했다. ACK·보호 시간·인증을 변경하지 않았다.
+- 19번 하단 바로가기에서 선택·저장·복원·음량창·첫 탭 복귀까지 확인했다. P0과 실기 ACC 확인 전 제품 완료 판정 보류. 무료 기본형·개선형 정책, A009 보존, A010 동결, Gate 0 준비, NEON 종료, 실기 설치·물리 DSP·차량 원격 실행 HOLD 유지.
+
 ## OASIS 63 · 671f75d 이후
 
 [결과와 CE 화면](research/gd13my-hardware-acceleration/oasis63/README.md) · [실폰 전송](research/gd13my-hardware-acceleration/oasis63/PHONE.md) · [순정 FM·위치](research/gd13my-hardware-acceleration/oasis63/STOCK.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis63/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).
