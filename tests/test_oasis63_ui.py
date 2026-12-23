@@ -36,3 +36,18 @@ class OtherScene(unittest.TestCase):
             data[self.pos+i] ^= 1
             with self.assertRaises(ValueError):
                 other_scene(data)
+
+
+class NativeVolumeCapture(unittest.TestCase):
+    def test_home_opens_stock_map_volume(self):
+        from PIL import Image
+        from hashlib import sha256
+        directory = (Path(__file__).resolve().parents[1] / 'docs' / 'research'
+                     / 'gd13my-hardware-acceleration' / 'oasis62' / 'integrated')
+        # Compare only the OEM controls. The map clock and view can differ.
+        for name in ('map-volume.png', 'volume.png'):
+            with self.subTest(name=name), Image.open(directory / name) as lcd:
+                self.assertEqual(lcd.size, (800, 480))
+                controls = lcd.crop((8, 65, 154, 390)).convert('RGB').tobytes()
+                self.assertEqual(sha256(controls).hexdigest(),
+                                 'c1a080b6b7ec69709fe030d8a14b8bb8d7b67521d3765d73fc571f850cb62c43')

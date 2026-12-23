@@ -1,5 +1,11 @@
 # 최신 인계 진입점
 
+## OASIS 62.2 · 개선형 후속 c12373a
+
+[실제 800×480 가상 CE 화면과 판정](research/gd13my-hardware-acceleration/oasis62/integrated/README.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis62/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md). 99684ad에서 설정 진입을 내비설정 → 기타 → 편의 기능으로 통합했다. 연결 관리와 소프트웨어 정보는 시작 및 연결 탭 안에만 있다. 홈 상단은 홈·순정 AV 시계·AA다. 미수신 시 순정 0을 노출하며 속도 가림막이 없다. 안전 판단으로 사용하지 않는다.
+
+tabT는 `tools/oasis50_live.py --map63 <새 실행명>`으로 가상 부팅했다. 마이 메뉴와 지도 음량 중 하단 한 칸을 선택하고 개별 초기화·재진입, 실제 순정 음량창, 지도 북쪽 고정, 연결 관리 재조회, 정보 화면 위 가상 후방 선점과 복귀를 확인했다. 확대 시험 190건 통과. tabQ의 기타 무응답 1회, 음량창 종료·자동 실행 설정 뒤 홈 아이콘 누락, 유효 GPS 미확보는 남았다. 실폰 재시험은 하지 않았다. 아래 linkH는 통합 이전 후보이며 음악 중 영상 정체는 여전히 미해결이다. 설치·물리 DSP·차량 원격 실행 HOLD, A010 동결.
+
 **최종 확인** · [linkH](research/gd13my-hardware-acceleration/oasis62/PHONE.md)에서 23.597초 대기, PING/PONG 3쌍, 홈 복귀, 실제 새 영상과 GOODBYE를 확인했다. 음악 없음. linkD·E·G 실패는 보존한다. 마지막 시험 후 폰은 일반 USB 모드다.
 
 ## OASIS 62 · 16fce86 이후

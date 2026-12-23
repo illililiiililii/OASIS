@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 62.2 · 개선형 설정 통합
+
+[가상 CE 동작 및 화면](research/gd13my-hardware-acceleration/oasis62/integrated/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis62/FEATURES.md). 홈 제목을 ‘홈’으로 변경하고 세부 설정을 순정 내비설정의 기타 탭으로 통합했다. 기존 자동 실행과 소리 출력 값을 유지하고, 후진 및 프라이버시 통화 선호는 저장만 한다. 아래 실폰 기록은 통합 이전 버전이다.
+
 ## OASIS 62 · 개선형 PC 후보
 
 [인계와 CE 화면](research/gd13my-hardware-acceleration/oasis62/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis62/FEATURES.md) · [실폰 원장](research/gd13my-hardware-acceleration/oasis62/PHONE.md)
