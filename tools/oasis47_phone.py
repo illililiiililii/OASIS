@@ -164,6 +164,7 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "b83b54043a25e668bd4a570d8ed2f44b2ca34f2834550ec11430db05c444967d" if map65==3 else
                 "b5341ec998c90e5cb43a57af5a57f35e4f3573bbbb242547f1482c57a4e6c22b" if map65==2 else
                 "fe208ffb401e417fe9e24223f4784e84963a6990facea0ce380d9d8ca020f347" if map65 else
                 "d4bd25dbfa644fd8965e3428275c93ff4c6829cf5f88b5c607699fa974f25817"

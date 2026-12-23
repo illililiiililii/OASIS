@@ -107,6 +107,18 @@ int exercise(void)
                 /* Close returned success but a delayed OS callback would
                  * still see the old argument, never the OUT event. */
                 if(event_ptr!=&in.event || *event_ptr!=(CE_HANDLE)1 || dma!=batch) return 14;
+                /* Delayed completion after the CANCEL path returned. Isolate
+                 * the retired event and DMA even from a subsequent session. */
+                Out65 fresh={.event=(CE_HANDLE)5};
+                uint8_t next[512];
+                next[0]=0;
+                link.batch=next;
+                link.in65=&fresh;
+                ((uint8_t*)dma)[0]=0x87;
+                if(*event_ptr==link.in65->event || link.out65->event==*event_ptr ||
+                   next[0] || data[0]!=0xff || batch[0]!=0x87) return 17;
+                signalled=1;
+                if(WaitForSingleObject(*event_ptr,0) || status_calls || link.in65!=&fresh)return 18;
             } else if(quarantines || status_calls!=(mode!=NO_HANDLE)) return 15;
         }
     }

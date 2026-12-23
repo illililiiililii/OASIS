@@ -12,7 +12,18 @@ static const W *option63(int i,int value){
     if(i==3)return value ? L"USB" : L"Bluetooth";
     return value ? L"자동" : L"수동";
 }
+#ifdef OASIS_CHIME66
+#include "tones66.h"
+#endif
 static void page63(unsigned page){
+#ifdef OASIS_CHIME66
+    cancel66();
+    if(page==TONES66){
+        int t=read66(0);
+        settings55.invalid66=t<0;
+        settings55.tones=t<0?0:t;
+    }
+#endif
     HomeState *h=&home_state;
     if(page!=PANEL61_IMPORT && page!=REVIEW63)detach55();
     h->clock_pressed=0;
@@ -34,7 +45,11 @@ static int row63(unsigned page,int i){
     case START63:return i<5;
     case LINK63:return i==1 || i==3 || i==4;
     case MEDIA63:return 0;
+#ifdef OASIS_CHIME66
+    case INFO63:return i==1;
+#else
     case INFO63:return 0;
+#endif
     case HOME63:return i==0 || (i==1 && s->shortcut>=0);
     case PANEL61_AUDIO:return i<4 && s->routing61>=0 && (i!=1 || (s->routing61&3)==1);
     case USB63:return i<3;
@@ -50,6 +65,14 @@ static int hit55(int32_t xy){
     if(x<24 || x>=776 || y<0 || y>=480)return 0;
     if(y<72)return x>=636 ? 6 : 0;
     if(y>=78 && y<136 && (x-24)%190<182)return FIRST_TAB63+(x-24)/190;
+#ifdef OASIS_CHIME66
+    if(home_state.settings_open==TONES66){
+        if(y<142 || y>=412 || (y-142)%54>=52)return 0;
+        int i=(y-142)/54;
+        if(i==1 || i==2)return x>=604 ? 10+i : x<594 ? i+1 : 0;
+        return x<594 ? i+1 : 0;
+    }
+#endif
     int row=(y-148)/64;
     return y>=148 && (y-148)%64<60 && row63(home_state.settings_open,row) ? row+1 : 0;
 }
@@ -69,6 +92,9 @@ static void paint63(H dc){
     Settings55 *s=&settings55;
     int page=h->settings_open, v=s->routing61;
     int tab=page==LINK63 || page==INFO63 || page==MEDIA63 ? START63 : page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
+#ifdef OASIS_CHIME66
+    if(page==TONES66)tab=PANEL61_AUDIO;
+#endif
     int sub=page!=tab;
     int err=h->setting_error || h->clock_save_failed;
     const W *hint=err ? L"저장 확인 필요" : s->thread ? L"USB 처리 중" :
@@ -77,6 +103,9 @@ static void paint63(H dc){
         page==MEDIA63 ? L"미디어 접근" : page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
         page>=RESET63 ? L"선택 초기화" :
         page==USB63 && s->status==USB55_MEDIA ? L"USB 확인" : L"";
+#ifdef OASIS_CHIME66
+    if(page==TONES66)hint=err ? L"변경 또는 재생 불가" : L"시동음 미리 보기";
+#endif
     i30_ui_fill(dc,(CeRect){0,0,800,480},I30_UI_BACKGROUND);
     i30_ui_fill(dc,(CeRect){0,0,800,72},I30_UI_HEADER);
     i30_ui_text(dc,h->clock_body,L"편의 기능",(CeRect){28,0,278,72},I30_UI_TEXT,0);
@@ -92,6 +121,9 @@ static void paint63(H dc){
         i30_ui_text(dc,h->clock_body,tab_names63[i],r,I30_UI_TEXT,I30_UI_CENTER);
         if(selected)i30_ui_fill(dc,(CeRect){left+62,132,left+120,135},0xffd582);
     }
+#ifdef OASIS_CHIME66
+    if(page==TONES66){panel66(dc);return;}
+#endif
     if(s->thread){
         line63(dc,0,s->reading ? L"백업 읽는 중" : L"백업 저장 중",L"USB 연결 유지");
         return;
@@ -129,7 +161,11 @@ static void paint63(H dc){
             U mb=m.free>>20;
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
+#ifdef OASIS_CHIME66
+            line63(dc,1,L"OASIS 개발 버전",L"66  개선형");
+#else
             line63(dc,1,L"개발 버전",L"63  개선형");
+#endif
             line63(dc,2,L"기반 소프트웨어   GD13MY.KOR.SOP.00.061",L"");
             line63(dc,3,L"영상 가속",video);
             line63(dc,4,L"가용 메모리",free_mb);
@@ -168,6 +204,16 @@ static void select63(int action){
     HomeState *h=&home_state;
     Settings55 *s=&settings55;
     unsigned page=h->settings_open;
+#ifdef OASIS_CHIME66
+    if(page==INFO63 && action==2){
+        if(tap66(&s->tap_tick,&s->taps,GetTickCount(),1))page63(TONES66);
+        return;
+    }
+    if(page==TONES66){
+        if(action==6){page63(INFO63);return;}
+        if(action<6 || action>=11){h->setting_error=!change66(action);return;}
+    }
+#endif
     if(action==6){
         if(page==LINK63)page63(START63);
         else if(page==INFO63 || page==MEDIA63)page63(LINK63);

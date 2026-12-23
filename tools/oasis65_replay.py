@@ -12,6 +12,23 @@ EVIDENCE = ROOT / 'docs/research/gd13my-hardware-acceleration/oasis64/ce.json'
 def schedule(stock=False, source='tab64f'):
     # Stock has no OASIS panel. Keep the two stock settings visits, done,
     # rear, clear and stock map volume tap at identical guest deadlines.
+    if source=='chime66':
+        # Preserve the shortcut write, restore and camera assertions.
+        seq=schedule(False,'idle65')
+        extra=[(21689406+delta,'tap '+op) for delta,op in (
+            (300000,'621 436'),(600000,'621 436'),
+            *((900000+28000*i,'615 244') for i in range(7)),
+            (1400000,'493 166'),(1700000,'490 223'),(2000000,'690 223'),
+            (2300000,'481 273'),(2600000,'500 332'),(2900000,'492 384'),
+            (3200000,'690 277'),(3500000,'704 32'),
+            *((3800000+28000*i,'615 244') for i in range(7)))]
+        # One physical tap outside artwork, inside the new lower touch margin.
+        seq[36]=(seq[36][0],'tap 778 461')
+        return seq[:7]+extra+[(t+4100000,op) for t,op in seq[7:]]
+    if source=='original66':
+        if stock: raise ValueError('the stock system has no shortcut backup')
+        # No inserted rear touches or post-release tap to wake a stalled guest.
+        return [(tick,op) for tick,op in json.loads(EVIDENCE.read_text(encoding='utf8'))['tab64f']['actions']]
     if source=='idle65':
         # Same two owner changes, followed by a legitimate operator request
         # and a third camera cycle. No forced wake or synthetic timer IRQ.
@@ -52,7 +69,8 @@ def schedule(stock=False, source='tab64f'):
 def observed(base, stock, source):
     from observe_ce_dispatch import watch
     from unicorn.arm_const import UC_ARM_REG_PC
-    class Trial(watch(base, nav56=True)):
+    # Chime exercise needs the actual UI, not ARM dispatch instrumentation.
+    class Trial(base if source=='chime66' else watch(base, nav56=True)):
         def __init__(self, *args, **kw):
             super().__init__(*args, **kw)
             self.plan = schedule(stock, source)
@@ -79,6 +97,8 @@ def observed(base, stock, source):
         def run_window(self, seconds):
             # Host-only capture budget for slow read-only instruction hooks.
             result = super().run_window(2 * seconds)
+            if source=='chime66':
+                print('preview66', [self.uart.output.count(b'O66 '+m) for m in (b'done',b'stopped',b'outstanding')])
             if self.plan or not self.closing.is_set() or result['stop'] != 'guest_stopped':
                 raise RuntimeError('incomplete settings replay')
             return result
@@ -96,7 +116,7 @@ def observed(base, stock, source):
                 self.last_idle65 = self.clock_ticks()
                 print('idle65', self.last_idle65, self.timer65(), self.plan[0], flush=True)
                 print('writes65',list(self.timer_writes65),flush=True)
-                if source=='idle65' and self.sequence65>=33 and (self.plan[0][1].startswith('tap ') or self.plan[0][1]=='rear'):
+                if source in ('idle65','chime66') and self.sequence65>=33 and (self.plan[0][1].startswith('tap ') or self.plan[0][1]=='rear'):
                     self.issue65()
             return super().service_idle_touch(timeout)
 
@@ -118,7 +138,7 @@ def observed(base, stock, source):
 
         def save(self, name):
             super().save(name)
-            if name != 'lcd' or self.clock_ticks() < 16000000:
+            if source=='chime66' or name != 'lcd' or self.clock_ticks() < 16000000:
                 return
             p = self.output.parent / 'lcd.png'
             if not p.exists():
@@ -144,10 +164,10 @@ def observed(base, stock, source):
 
 
 def main():
-    if not __debug__ or len(sys.argv) != 4 or sys.argv[1] not in ('stock','63','64','65') or sys.argv[2] not in ('tab64f','tab64g','back65','idle65'):
+    if not __debug__ or len(sys.argv) != 4 or sys.argv[1] not in ('stock','63','64','65') or sys.argv[2] not in ('tab64f','tab64g','back65','idle65','original66','chime66'):
         raise ValueError('choose stock/63/64/65, tab64f/g, fresh tag')
     _, profile, source, tag = sys.argv
-    if source in ('back65','idle65') and profile!='65':
+    if source in ('back65','idle65','chime66') and profile!='65':
         raise ValueError('back65 needs the return candidate')
     import oasis54_home as home
     import oasis47_phone as phone
@@ -159,8 +179,8 @@ def main():
         home.main(tag, False, stock59=True, stock65=True)
     else:
         sys.argv[1:] = ['--backup64' if profile=='65' else '--backup'+profile, tag]
-        phone.main(audio50='claim56', offline55=tag, map65=2 if source in ('back65','idle65') else profile=='65')
-        if profile=='65' and source!='tab64f':
+        phone.main(audio50='claim56', offline55=tag, map65=3 if source=='chime66' else 2 if source in ('back65','idle65') else profile=='65')
+        if profile=='65' and source not in ('tab64f','original66','chime66'):
             from oasis65_compare import surfaces
             print('lcd65',surfaces(ROOT.parent/'Workspace/astra62'/tag,source))
 

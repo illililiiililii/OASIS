@@ -48,5 +48,29 @@ int exercise(void)
            i30_trial_channels_receive(&ring,0,52,(uint8_t *)ring.decoded[0],4096) ||
            ring.pending[0]!=1 || credits!=1 || i30_trial_channels_stop(&ring,3)) return 8;
     }
-    return 0;
+    /* A render can empty the mixer while 256 bytes of the same AU are
+     * outstanding. Exercise every alignment across repeated ring wraps. */
+    i30_trial_channels_init(&ring);
+    if(i30_trial_channels_start(&ring,0,51))return 9;
+    credits=0;
+    unsigned blocks=0;
+    for(unsigned i=0;i<120;i++){
+        unsigned slot=(ring.media_head+ring.pending[0])%MUSIC_DEPTH;
+        if(i30_trial_channels_receive(&ring,0,51,(uint8_t*)ring.decoded[slot],4096))return 10;
+        if(ring.pending[0]<8 && i!=119)continue;
+        do {
+            unsigned before=credits;
+            for(unsigned attempts=0;attempts<3 && before==credits;++attempts){
+                if(i30_trial_channels_pump(&ring,0,credit,0)<0)return 11;
+                if(i==7 && !attempts && (credits || ring.offset[0]!=3840))return 12;
+                if(ring.audio.queue.used[0]==3840){
+                    if(i30_trial_channels_render(&ring,render,0)!=1)return 13;
+                    ++blocks;
+                }
+            }
+            if(credits!=before+1 || credits+ring.pending[0]!=i+1 ||
+               blocks*3840+ring.audio.queue.used[0]!=credits*4096)return 14;
+        }while(i==119 && ring.pending[0]);
+    }
+    return credits!=120 || blocks!=128 || ring.pending[0] || ring.audio.queue.used[0];
 }

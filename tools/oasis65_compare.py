@@ -22,6 +22,8 @@ def surfaces(directory, scenario):
         'back65':{33:'map',34:'home',37:'home',38:'map',39:'home'},
         'idle65':{33:'map',34:'home',37:'home',38:'map',39:'home',41:'home'},
     }
+    if scenario=='chime66':
+        targets[scenario]={i+24:v for i,v in targets['idle65'].items()}
     checks={}
     for seq,expected in targets[scenario].items():
         path=directory/('before%02d.png'%seq)

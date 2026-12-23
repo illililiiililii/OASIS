@@ -75,6 +75,9 @@ static int32_t native_proc55(CE_HANDLE w,uint32_t msg,uint32_t wp,int32_t lp){
         EndPaint(w,&ps);
         return 0;
     }
+#ifdef OASIS_CHIME66
+    if(msg==WM_DESTROY || msg==WM_CANCELMODE || msg==8)cancel66();
+#endif
     if(msg==WM_DESTROY && h->clock_settings==w){
 #ifdef OASIS_SETTINGS63
         detach55();
@@ -89,11 +92,23 @@ static int32_t native_proc55(CE_HANDLE w,uint32_t msg,uint32_t wp,int32_t lp){
         return 0;
     }
     if(msg==WM_MOUSEACTIVATE)return 3;
+#ifdef OASIS_CHIME66
+    /* Let a drag out cancel the original hit, even if UP moves back in. */
+    if(msg==WM_MOUSEMOVE && h->clock_pressed && hit55(lp)!=h->clock_pressed){
+        h->clock_pressed=0;
+        settings55.taps=0;
+        InvalidateRect(w,0,0);
+        return 0;
+    }
+#endif
     if(msg==WM_DOWN || msg==WM_UP || msg==WM_CANCELMODE || msg==WM_CAPTURECHANGED){
         int action=hit55(lp),prior=h->clock_pressed;
         if (msg==WM_DOWN) OutputDebugStringW(L"O55 down\r\n");
         if (msg==WM_UP) OutputDebugStringW(L"O55 up\r\n");
         h->clock_pressed=msg==WM_DOWN && owns55()?action:0;
+#ifdef OASIS_CHIME66
+        if((msg==WM_DOWN && action!=2) || (msg==WM_UP && (!owns55() || prior!=action)))settings55.taps=0;
+#endif
         if(msg==WM_UP && action && prior==action && owns55()){
 #ifdef OASIS_SETTINGS63
             select63(action);
@@ -103,6 +118,10 @@ static int32_t native_proc55(CE_HANDLE w,uint32_t msg,uint32_t wp,int32_t lp){
             native_change55(action);
 #endif
         }
+#ifdef OASIS_CHIME66
+        /* Don't queue fourteen full settings repaints for the version label. */
+        if(h->settings_open==INFO63 && action==2)return 0;
+#endif
         InvalidateRect(w,0,0);
         return 0;
     }

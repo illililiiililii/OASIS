@@ -1959,7 +1959,15 @@ static void launch_projection54(void)
 static int hit_shortcut(int x, int y)
 {
     for (unsigned i = 0; i < sizeof(shortcuts) / sizeof(*shortcuts); ++i)
+#ifdef OASIS_CHIME66
+        /* Keep the three lower controls disjoint. Expand into the empty
+         * bottom margin only. The map, media and modal bounds never grow. */
+        if (enabled(i) && (inside(*button_bounds(i), x, y) ||
+            (!home_state.settings_open && (i==1 || i==2 || i==QUICK_ACTION-1) &&
+             y>=366 && y<468 && x>=shortcuts[i].left-4 && x<shortcuts[i].right+4)))
+#else
         if (enabled(i) && inside(*button_bounds(i), x, y))
+#endif
             return (int)i + 1;
     return 0;
 }

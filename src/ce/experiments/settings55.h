@@ -22,6 +22,11 @@ typedef struct {
     U update61;
 #ifdef OASIS_SETTINGS63
     U minute63;
+#ifdef OASIS_CHIME66
+    U tap_tick;
+    volatile int32_t playing66;
+    uint8_t taps, tones, invalid66;
+#endif
 #endif
     int routing61;
     uint8_t system_origin, manager_origin, status61, sleep_preview;

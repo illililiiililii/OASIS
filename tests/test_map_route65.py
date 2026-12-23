@@ -37,21 +37,25 @@ class RouteFixture(unittest.TestCase):
 @unittest.skipUnless(home.COMPILER and home.EXPORTS and (home.BASE/'APP.hdr').exists(),
                      'Requires local NAVI test inputs')
 class MapRoute65(unittest.TestCase):
+    trial = 2
+    pin = 'b5341ec998c90e5cb43a57af5a57f35e4f3573bbbb242547f1482c57a4e6c22b'
+    extra = ()
     @classmethod
     def setUpClass(cls):
         stock = dict(home.app_files(*[(home.BASE/n).read_bytes() for n in home.ARCHIVE_NAMES]))[home.NAVI_EXE]
         raw=home.patch_navigation(stock,Path(home.COMPILER),home.rom_exports(Path(home.EXPORTS)),
             native_clock=True,home54=True,home55=True,native55=True,home56=True,home58=True,
-            home59=True,home60=True,home61=True,home62=True,home63=True,map64=True,map65=2)
+            home59=True,home60=True,home61=True,home62=True,home63=True,map64=True,map65=cls.trial)
         from media17_lab import center_map_clock
         from hashlib import sha256
         raw=center_map_clock(raw)
-        if sha256(raw).hexdigest()!='b5341ec998c90e5cb43a57af5a57f35e4f3573bbbb242547f1482c57a4e6c22b':
-            raise ValueError('wrong return65 build')
+        if sha256(raw).hexdigest()!=cls.pin:
+            raise ValueError('wrong navigation build')
         cls.image=pefile.PE(data=raw)
 
     def setUp(self):
         f=self.f=RouteFixture()
+        f.home_api += self.extra
         f.pe=self.image
         f.setUp()
         f.visible=f.map_bounds=True
@@ -103,3 +107,21 @@ class MapRoute65(unittest.TestCase):
         self.f.hit=0x708
         self.assertEqual(self.touch(0x202),(0,0))
         self.assertEqual(home.word(self.f.cpu,self.f.state),0)
+
+
+class MapRoute66(MapRoute65):
+    trial = 3
+    pin = 'b83b54043a25e668bd4a570d8ed2f44b2ca34f2834550ec11430db05c444967d'
+    extra = ('waveOutOpen','waveOutPrepareHeader','waveOutWrite','waveOutReset',
+             'waveOutUnprepareHeader','waveOutClose','Sleep')
+
+    def test_lower_hit_margins(self):
+        f=self.f
+        for x,y,hit in ((419,415,0),(420,366,2),(539,467,2),(540,400,3),
+                        (659,400,3),(660,400,7),(778,461,7),(779,467,7),
+                        (780,400,0),(776,468,0),(776,365,0)):
+            home.HomeArmTests.active(f)
+            f.msg(0x201,x,y,window=home.PANEL)
+            self.assertEqual(home.word(f.cpu,f.state+28),hit,(x,y))
+            f.msg(0x1f,x,y,window=home.PANEL)
+            self.assertEqual(home.word(f.cpu,f.state+28),0)
