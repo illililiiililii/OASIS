@@ -33,6 +33,39 @@ static const W *action56(void){
     default:return L"Android Auto";
     }
 }
+#ifdef OASIS_SETTINGS63
+/* AV only publishes while Home owns its panel. Preserve observed capabilities,
+ * never a window handle, title, device identifier or authority to send actions. */
+enum { SEEN63=1U<<22, RADIO63=1U<<23 };
+static U media_snapshot63(U sample,U flags){
+    U bits=flags&(HOME_AV_SOURCE_MASK|HOME_AV_STATUS_MASK|HOME_AV_CAN_OPEN|HOME_AV_CAN_SEEK|HOME_AV_MUTED);
+    if(sample&0xff0000U)return (bits&~HOME_AV_SOURCE_MASK)|RADIO63|SEEN63;
+    U src=bits&HOME_AV_SOURCE_MASK;
+    return !src || src>HOME_AV_CD ? SEEN63 : bits|SEEN63;
+}
+static const W *source63(U av){
+    static const W *const sources[]={L"선택 안 됨",L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth",L"CD"};
+    if(!(av&SEEN63))return L"확인 전";
+    if(av&RADIO63)return L"라디오";
+    U index=(av&HOME_AV_SOURCE_MASK)>>8;
+    return index<sizeof(sources)/sizeof(*sources)?sources[index]:L"확인 필요";
+}
+static const W *access63(U av,U flag){
+    return !(av&SEEN63) ? L"확인 전" : av&flag ? L"가능" : L"사용 불가";
+}
+static const W *playback63(U av){
+    if(!(av&SEEN63))return L"확인 전";
+    if(av&HOME_AV_MEDIA_ERROR)return L"장치 확인";
+    if(av&HOME_AV_MEDIA_EMPTY)return L"파일 없음";
+    if(av&HOME_AV_MEDIA_LOADING)return L"읽는 중";
+    if(av&HOME_AV_MEDIA_WAITING)return (av&HOME_AV_SOURCE_MASK)==HOME_AV_DMB ? L"수신 대기" : L"연결 대기";
+    if(av&HOME_AV_MUTED)return L"음소거";
+    if(av&HOME_AV_PAUSED)return L"일시 정지";
+    if(av&HOME_AV_STOPPED)return L"정지";
+    if(av&HOME_AV_PLAYING)return L"재생 중";
+    return av&RADIO63 ? L"선국됨" : av&HOME_AV_MEDIA_READY ? L"준비됨" : L"미확인";
+}
+#endif
 static const W *source56(void){
     const W *const sources[]={L"선택 안 됨",L"DMB",L"USB",L"iPod",L"AUX",L"Bluetooth",L"CD"};
     U index=(home_state.radio_controls & HOME_AV_SOURCE_MASK)>>8;
@@ -203,12 +236,23 @@ static void manage55(U row){
         } else {
             s->detached=0;
             s->reading=row;
-            s->data=(Preferences54){h->prefer_home,h->options[0],h->options[1],h->options[2],0,0,0};
+            s->data=(Preferences54){h->prefer_home,h->options[0],h->options[1],h->options[2],0,0,0,
+#ifdef OASIS_SETTINGS63
+                0,
+#endif
+            };
 #ifdef OASIS_HOME61
             if(!row) {
                 int route=read_route61();
                 if(route<0){h->setting_error=1;redraw55();return;}
                 pack61(&s->data,(U)route);
+#ifdef OASIS_SETTINGS63
+                int footer=read58();
+                if(footer<0 || footer!=s->shortcut || !save_guard62()){
+                    h->setting_error=1;redraw55();return;
+                }
+                s->data.footer=(uint8_t)(footer+1);
+#endif
             }
 #endif
             s->thread=CreateThread(0,0,worker55,s,0,0);

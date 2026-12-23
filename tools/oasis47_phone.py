@@ -163,7 +163,7 @@ def home_images(audio50, offline_mode, panel55, native55):
             if offline_mode=="--home62":
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
-            expected[name]=(expected[name][0],"3cfbc8b1b8ac878d9298cab591f390b60bb51a7e6fbb8a7fd3d7104c68a33074")
+            expected[name]=(expected[name][0],"f1b5cafebbcec1952426322c1d1cb8d3c53742eafcd2975b8c2422152ca3ead8")
         if offline_mode=="--home60":
             expected[name]=(expected[name][0],'dd7abe882de09ef192499cbfc0e8a604ec0122b8f08e6d348418e54f8c04db73')
         if offline_mode=="--home59":
@@ -272,7 +272,7 @@ def main(controls=None, *, audio50=None, offline55=None):
             output.mkdir(exist_ok=False)
             if media55:
                 from oasis55_media import exercise
-                return exercise(card,output,Path(t),run_card, enhanced=offline_mode in ('--home61','--home63'))
+                return exercise(card,output,Path(t),run_card, enhanced=offline_mode in ('--home61','--home63'), footer=offline_mode=='--home63')
             return run_card(card,output,early=early56,observe59=direct,direct59=direct)
         phone = Samsung()
         try:

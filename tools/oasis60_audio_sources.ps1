@@ -15,9 +15,24 @@ function Wait-OasisAudioEnumeration($op,$typ){
  return $task.Result
 }
 $found=@(Wait-OasisAudioEnumeration ($di::FindAllAsync($selector)) ([Windows.Devices.Enumeration.DeviceInformationCollection,Windows.Devices.Enumeration,ContentType=WindowsRuntime]))
+# DeviceInterface.Pairing is not the Bluetooth association endpoint.
+# Correlate a local SNK interface with the paired classic device inventory.
+# No device address or name leaves this process. Never infer authorization.
+$classic=[Windows.Devices.Bluetooth.BluetoothDevice,Windows.Devices.Bluetooth,ContentType=WindowsRuntime]
+$peers=@(Wait-OasisAudioEnumeration ($di::FindAllAsync($classic::GetDeviceSelectorFromPairingState($true))) ([Windows.Devices.Enumeration.DeviceInformationCollection,Windows.Devices.Enumeration,ContentType=WindowsRuntime]))
+$matched=0
+foreach($endpoint in $found){
+    if(!$endpoint.IsEnabled -or $endpoint.Id -notmatch '&([0-9A-F]{12})_[0-9A-F]+#.*\\SNK$'){continue}
+    $suffix=$Matches[1]
+    $links=@($peers | Where-Object {
+        $_.Id.Replace(':','').EndsWith($suffix,[StringComparison]::OrdinalIgnoreCase)
+    })
+    if($links.Count -eq 1){$matched++}
+}
 # A friendly name cannot establish which phone is authorized. Output aggregate counts only.
 [pscustomobject]@{
     Enumerated = $found.Count
+    UniquePairedClassicMatches = $matched
     Enabled = @($found | Where-Object { $_.IsEnabled }).Count
     EnabledAndPaired = @($found | Where-Object { $_.IsEnabled -and $_.Pairing.IsPaired }).Count
 }

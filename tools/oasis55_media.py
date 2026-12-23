@@ -5,7 +5,7 @@ from pyfatfs.PyFatFS import PyFatFS
 from gates43_guest import Scratch
 
 
-def exercise(card,output,work,run,*,enhanced=False):
+def exercise(card,output,work,run,*,enhanced=False,footer=False):
     path=work/'blank55.img'
     offset=1024*1024
     size=48*1024*1024
@@ -34,10 +34,15 @@ def exercise(card,output,work,run,*,enhanced=False):
     with PyFatFS(str(path),offset=offset,read_only=True) as fs:
         import zlib
         data=fs.readbytes('/OASIS/settings.bin')
-        assert len(data)==24 and data[:11]==b'OASISGD13\x01\x18'
+        assert len(data)==24 and data[:11]==b'OASISGD13'+bytes((2 if footer else 1,24))
+        assert data[19]==0 and data[18] in ((1,2) if footer else (0,))
+        if footer:
+            from oasis62_backup import preview
+            assert len(preview(data))==8
+            print('footer index',data[18]-1)
         assert max(data[11:15])<=1
         if enhanced:
-            assert data[15]<=2 and data[16] in (20,40,60,80) and data[17]<=1 and not any(data[18:20])
+            assert data[15]<=2 and data[16] in (20,40,60,80) and data[17]<=1
             print('preview preferences', list(data[15:18]))
         else:
             assert data[15:20]==bytes(5)

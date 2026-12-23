@@ -40,6 +40,13 @@ int exercise(void){
     if(HIT(550,440)!=5 || HIT(600,39) || HIT(720,34)!=6)return 7;
     home_state.settings_open=LINK63;
     if(HIT(100,166) || HIT(600,373)!=4 || HIT(700,442)!=5)return 25;
+    if(HIT(580,240)!=2)return 33;
+    home_state.settings_open=MEDIA63;
+    if(HIT(520,180) || HIT(700,433) || HIT(705,36)!=6)return 34;
+    U flags=HOME_AV_USB|HOME_AV_CAN_OPEN|HOME_AV_PAUSED;
+    if(media_snapshot63(0,flags|HOME_AV_PRESET_MASK)!=(SEEN63|flags))return 35;
+    if(media_snapshot63(1U<<16,flags)!=(SEEN63|RADIO63|(flags&~HOME_AV_SOURCE_MASK)))return 36;
+    if(media_snapshot63(0,HOME_AV_SOURCE_MASK|HOME_AV_CAN_OPEN)!=SEEN63)return 37;
     home_state.settings_open=INFO63;
     if(HIT(704,40)!=6 || HIT(555,370))return 26;
     home_state.settings_open=HOME63;
@@ -63,6 +70,15 @@ int exercise(void){
     if(HIT(550,440)!=5)return 12;
     home_state.settings_open=PANEL61_IMPORT;
     if(HIT(400,171) || HIT(400,365)!=4)return 13;
+    uint8_t backup[PREF54_BYTES];
+    Preferences54 decoded;
+    if(HIT(600,434) || !export54(&settings55.data,backup,sizeof backup) || backup[9]!=1 ||
+       !preview54(backup,sizeof backup,&decoded) || decoded.footer)return 38;
+    settings55.data.footer=2;
+    if(HIT(600,434)!=5 || !export54(&settings55.data,backup,sizeof backup) || backup[9]!=2 ||
+       !preview54(backup,sizeof backup,&decoded) || decoded.footer!=2)return 39;
+    backup[18]=1;
+    if(preview54(backup,sizeof backup,&decoded) || decoded.footer!=2)return 40;
     settings55.thread=(H)1;
     if(HIT(400,365) || HIT(700,41)!=6)return 14;
     return 0;

@@ -19,6 +19,13 @@ class Backup62(unittest.TestCase):
                 for privacy in (0,1):
                     self.assertEqual(len(preview(record([0,1,1,0,mode,level,privacy]))),7)
 
+    def test_footer_version(self):
+        for index,name in enumerate(('마이 메뉴','지도 음량'),1):
+            self.assertIn(name,preview(record([1,0,1,1,0,40,0],2,index))[-1])
+        for p in (record([1,0,0,1,0,0,0],2,1),record([1,0,1,1,0,40,0],2,3)):
+            with self.assertRaises(ValueError):
+                preview(p)
+
     def test_reject(self):
         p=[1,1,0,1,2,40,1]
         b=record(p)

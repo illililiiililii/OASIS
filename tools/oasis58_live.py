@@ -298,7 +298,7 @@ class Fusion(g.Interruptions):
         self.observed+=1
         self.previous_ack_tick=tick
         self.record('no-target61' if hidden else 'unverified-primary61',owner=self.phase57,seq=pic['seq'],
-                    matches_start=matches,primary=lcd['lcd_rgb'],no_target=bool(self.notarget61),proof=map_proof,
+                    matches_start=matches,primary=lcd['lcd_rgb'],no_target=getattr(self,'notarget61',None),proof=map_proof,
                     retired=pic['released'], releases=self.uart.output.count(b'O61 release'))
         return True
 

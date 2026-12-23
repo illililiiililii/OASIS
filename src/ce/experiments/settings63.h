@@ -1,6 +1,6 @@
 /* Single entry from the stock Other row. Page numbers shared with manage55.
  * No Home window or Home font is required. The UI thread alone changes pages. */
-enum { START63=1, USB63=2, REVIEW63=3, HOME63=6, RESET63=10, FIRST_TAB63=7, LINK63=14, INFO63=15 };
+enum { START63=1, USB63=2, REVIEW63=3, HOME63=6, RESET63=10, FIRST_TAB63=7, LINK63=14, INFO63=15, MEDIA63=16 };
 static const uint8_t tabs63[]={START63,PANEL61_AUDIO,HOME63,USB63};
 static const W *const tab_names63[]={L"시작 및 연결",L"소리",L"홈 및 버튼",L"백업 및 복원"};
 static const W *const reset_names63[]={L"프라이버시 통화",L"후진 음악",L"홈 하단 바로가기"};
@@ -20,7 +20,7 @@ static void page63(unsigned page){
     h->setting_error=h->clock_save_failed=0;
     h->prefer_home=selected_startup();
     options54();
-    if(page==LINK63 || page==INFO63){
+    if(page==LINK63 || page==INFO63 || page==MEDIA63){
         settings55.status61=observe61();
         check56();
     }
@@ -32,14 +32,16 @@ static int row63(unsigned page,int i){
     if(s->thread || i<0 || i>=5)return 0;
     switch(page){
     case START63:return i<5;
-    case LINK63:return i==3 || i==4;
+    case LINK63:return i==1 || i==3 || i==4;
+    case MEDIA63:return 0;
     case INFO63:return 0;
     case HOME63:return i==0 || (i==1 && s->shortcut>=0);
     case PANEL61_AUDIO:return i<4 && s->routing61>=0 && (i!=1 || (s->routing61&3)==1);
     case USB63:return i<3;
     case RESET63:return i<2 || (i==2 && s->shortcut>=0);
     case REVIEW63:return s->status==USB55_PREVIEW && (i<4 || unpack61(&s->data)>=0);
-    case PANEL61_IMPORT:return i==3 && s->status==USB55_PREVIEW && s->routing61>=0;
+    case PANEL61_IMPORT:return s->status==USB55_PREVIEW &&
+        ((i==3 && s->routing61>=0) || (i==4 && s->data.footer && s->shortcut>=0));
     default:return page>=11 && page<=13 && (i==2 || i==3);
     }
 }
@@ -66,13 +68,13 @@ static void paint63(H dc){
     HomeState *h=&home_state;
     Settings55 *s=&settings55;
     int page=h->settings_open, v=s->routing61;
-    int tab=page==LINK63 || page==INFO63 ? START63 : page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
+    int tab=page==LINK63 || page==INFO63 || page==MEDIA63 ? START63 : page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
     int sub=page!=tab;
     int err=h->setting_error || h->clock_save_failed;
     const W *hint=err ? L"저장 확인 필요" : s->thread ? L"USB 처리 중" :
         page==PANEL61_AUDIO ? L"선호 저장만 가능" :
-        page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"소리 복원 미리보기" :
-        page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
+        page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"복원 미리보기" :
+        page==MEDIA63 ? L"미디어 접근" : page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
         page>=RESET63 ? L"선택 초기화" :
         page==USB63 && s->status==USB55_MEDIA ? L"USB 확인" : L"";
     i30_ui_fill(dc,(CeRect){0,0,800,480},I30_UI_BACKGROUND);
@@ -101,15 +103,22 @@ static void paint63(H dc){
             line63(dc,i,startup_names63[i],page==REVIEW63 && val==current ? L"동일" : option63(i,val));
         }
         if(page==START63)line63(dc,4,L"연결 관리",L"열기");
-        if(page==REVIEW63 && unpack61(&s->data)>=0)line63(dc,4,L"후진 음악 및 프라이버시 통화",L"미리 보기");
-    }else if(page==LINK63 || page==INFO63){
+        if(page==REVIEW63 && unpack61(&s->data)>=0)line63(dc,4,s->data.footer ? L"소리 및 홈 바로가기" : L"소리 설정",L"미리 보기");
+    }else if(page==LINK63 || page==INFO63 || page==MEDIA63){
         U mode=s->status61;
         const W *video=mode==3 ? L"DSP" : mode==2 ? L"SW" :
                 mode==1 ? L"영상 대기" : mode ? L"확인 필요" : L"AA 대기";
-        if(page==LINK63){
+        if(page==MEDIA63){
+            U av=h->last_media63;
+            line63(dc,0,L"마지막 홈 미디어",source63(av));
+            line63(dc,1,L"재생 상태",playback63(av));
+            line63(dc,2,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
+            line63(dc,3,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
+            line63(dc,4,L"Android Auto 소리 선호",option63(3,h->options[2]));
+        }else if(page==LINK63){
             line63(dc,0,L"Android Auto",h->aa_error ? action56() :
                    mode==4 ? L"상태 확인" : mode ? L"연결됨" : L"대기");
-            line63(dc,1,L"소리 출력 선호",option63(3,h->options[2]));
+            line63(dc,1,L"미디어 접근 및 소리 선호",L"자세히");
             line63(dc,2,L"영상 가속",video);
             line63(dc,3,L"연결 상태",L"다시 확인");
             line63(dc,4,L"소프트웨어 정보",L"열기");
@@ -120,7 +129,7 @@ static void paint63(H dc){
             U mb=m.free>>20;
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
-            line63(dc,1,L"개발 버전",L"62.2  개선형");
+            line63(dc,1,L"개발 버전",L"63  개선형");
             line63(dc,2,L"기반 소프트웨어   GD13MY.KOR.SOP.00.061",L"");
             line63(dc,3,L"영상 가속",video);
             line63(dc,4,L"가용 메모리",free_mb);
@@ -131,7 +140,11 @@ static void paint63(H dc){
         line63(dc,0,L"후진 시 음악",v<0 ? L"확인 필요" : (v&3)==1 ? L"감쇠" : (v&3)==2 ? L"음소거" : L"유지");
         line63(dc,1,L"줄일 음량",v>=0 && (v&3)==1 ? levels[(v>>2)&3] : L"감쇠 선택 시");
         line63(dc,2,L"프라이버시 통화",v<0 ? L"확인 필요" : v&16 ? L"운전석 선호" : L"기본");
-        if(page==PANEL61_IMPORT)line63(dc,3,L"소리 설정만 복원",L"적용");
+        if(page==PANEL61_IMPORT){
+            line63(dc,3,L"소리 설정만 복원",L"적용");
+            if(s->data.footer)line63(dc,4,L"홈 하단만 복원",
+                s->shortcut==s->data.footer-1 ? L"동일" : shortcut58(s->data.footer-1));
+        }
         else line63(dc,3,L"후석 취침",s->sleep_preview ? L"이번만" : L"해제");
     }else if(page==HOME63){
         line63(dc,0,L"시계 버튼 기능",h->clock_home ? L"홈 화면" : L"시계");
@@ -157,7 +170,7 @@ static void select63(int action){
     unsigned page=h->settings_open;
     if(action==6){
         if(page==LINK63)page63(START63);
-        else if(page==INFO63)page63(LINK63);
+        else if(page==INFO63 || page==MEDIA63)page63(LINK63);
         else if(page==PANEL61_IMPORT)page63(REVIEW63);
         else if(page==REVIEW63 || page==RESET63)page63(USB63);
         else if(page>=11 && page<=13)page63(RESET63);
@@ -173,11 +186,13 @@ static void select63(int action){
     if(!row63(page,row))return;
     if(page==START63 && row==4)page63(LINK63);
     else if(page==START63)native_change55(action+1);
-    else if(page==LINK63)page63(row==4 ? INFO63 : LINK63);
+    else if(page==LINK63)page63(row==1 ? MEDIA63 : row==4 ? INFO63 : LINK63);
     else if(page==HOME63 && row==1)h->setting_error=!save_guard62() || !select58(!s->shortcut);
     else if(page==HOME63)native_change55(1);
     else if(page==USB63 && row==2)page63(RESET63);
     else if(page==REVIEW63 && row==4)page63(PANEL61_IMPORT);
-    else if(page==PANEL61_IMPORT && !save_guard62())h->setting_error=1;
+    else if((page==PANEL61_IMPORT || page==REVIEW63) && !save_guard62())h->setting_error=1;
+    else if(page==PANEL61_IMPORT && row==4)
+        h->setting_error=!select58(s->data.footer-1);
     else manage55(row);
 }

@@ -80,7 +80,11 @@ typedef struct {
     unsigned startup_checked, prefer_home;
     CE_HANDLE clock_listener, clock_settings, clock_owner, clock_body;
     uint32_t clock_update_tick, clock_request_tick;
+#ifdef OASIS_SETTINGS63
+    uint8_t clock_checked, clock_home, clock_requested, clock_map_requested, clock_page_open;
+#else
     unsigned clock_checked, clock_home, clock_requested, clock_map_requested, clock_page_open;
+#endif
     int clock_pressed, clock_save_failed;
     uint32_t av_connect_tick;
 #ifdef OASIS_HOME54
@@ -89,6 +93,10 @@ typedef struct {
     uint32_t clear_since, retry_tick;
     int8_t options[3];
     uint8_t settings_open, setting_error, art_timed, restoring;
+#ifdef OASIS_SETTINGS63
+    uint32_t last_media63;
+    uint8_t entry_refresh63, entry_reason63;
+#endif
 #endif
 } HomeState;
 _Static_assert(sizeof(HomeState) <= 192, "Home state exceeds the PE reservation");
@@ -937,6 +945,11 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
         const unsigned controls = (unsigned)lparam & (HOME_AV_CAN_SEEK | HOME_AV_CAN_OPEN |
                                   HOME_AV_CAN_PLAY_PAUSE | HOME_AV_CAN_MUTE | HOME_AV_MUTED | HOME_AV_STATUS_MASK |
                                   HOME_AV_SOURCE_MASK | HOME_AV_PRESET_MASK | 0xffc00000U);
+#ifdef OASIS_SETTINGS63
+        if (home_state.radio_state && home_state.radio_state->listener &&
+            home_state.radio_state->window == (uint32_t)(uintptr_t)window)
+            home_state.last_media63=media_snapshot63(sample,controls);
+#endif
         const int32_t version = home_state.radio_state ? home_state.radio_state->title_version : 0;
         if (home_state.radio != sample || home_state.radio_controls != controls ||
             home_state.title_version != version) {
@@ -1336,19 +1349,51 @@ static int32_t entry_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
     return DefWindowProcW(window, msg, wparam, lparam);
 }
 
+#ifdef OASIS_SETTINGS63
+static void entry_reason63(unsigned reason){
+    static const W *const msg[]={L"O63 shot\r\n",L"O63 owner\r\n",L"O63 display\r\n",
+        L"O63 geometry\r\n",L"O63 created\r\n",L"O63 refused\r\n",L"O63 exposed\r\n",
+        L"O63 occluded\r\n",L"O63 hidden\r\n",L"O63 revoked\r\n",L"O63 vacant\r\n",
+        L"O63 foreign\r\n",L"O63 render\r\n"};
+    if (home_state.entry_reason63!=reason+1){
+        home_state.entry_reason63=reason+1;
+        OutputDebugStringW(msg[reason]);
+    }
+}
+#else
+#define entry_reason63(x) ((void)0)
+#endif
 static void update_entry(CE_HANDLE message_window)
 {
     HomeState *state = &home_state;
     const int selected = stock_home_active_shot() == 12;
     if (state->entry) {
-        if (!selected || !display_allowed(state->entry_owner))
+        if (!selected || !display_allowed(state->entry_owner)) {
+            entry_reason63(9);
             close_entry();
+        }
+#ifdef OASIS_SETTINGS63
+        else if (state->entry_refresh63 && !state->entry_pressed && IsWindowVisible(state->entry)) {
+            /* The map can blit over the first paint as a native popup leaves.
+             * Only refresh our own exposed client, never change window order. */
+            CePoint p={ENTRY_WIDTH/2,ENTRY_HEIGHT/2};
+            if (ClientToScreen(state->entry,&p) && WindowFromPoint(p)==state->entry) {
+                entry_reason63(6);
+                --state->entry_refresh63;
+                InvalidateRect(state->entry,0,0);
+            } else entry_reason63(7);
+        } else if (!IsWindowVisible(state->entry)) entry_reason63(8);
+#endif
         return;
     }
     CE_HANDLE owner = selected ? map_owner(message_window) : 0;
     if (selected && !owner)
         owner = map_owner(stock_home_map_window());
     if (!display_allowed(owner)) {
+#ifdef OASIS_SETTINGS63
+        entry_reason63(!selected?0:owner?2:!GetForegroundWindow()?10:
+                       !stock_home_map_window()?12:11);
+#endif
 #ifdef OASIS_HOME54
         if (!state->startup_checked) state->entry_owner=0;
 #endif
@@ -1356,8 +1401,10 @@ static void update_entry(CE_HANDLE message_window)
     }
     CePoint origin;
     CE_HANDLE input = owner;
-    if (!home_origin(owner,&origin,&input))
+    if (!home_origin(owner,&origin,&input)) {
+        entry_reason63(3);
         return;
+    }
     if (!state->startup_checked) {
 #ifdef OASIS_HOME54
         /* The initial map can transfer foreground during its first paint.
@@ -1381,11 +1428,15 @@ static void update_entry(CE_HANDLE message_window)
     if (!RegisterClassW(&cls) && GetLastError() != 1410U)
         return;
     state->entry_owner = owner;
+#ifdef OASIS_SETTINGS63
+    state->entry_refresh63=2;
+#endif
     state->entry = CreateWindowExW(0x08000000U, entry_class, L"홈", 0x84000000U,
         origin.x + ENTRY_X, origin.y + ENTRY_Y, ENTRY_WIDTH, ENTRY_HEIGHT, owner, 0, module, 0);
     if (state->entry && !SetWindowPos(state->entry, 0, origin.x+ENTRY_X, origin.y+ENTRY_Y,
                                     ENTRY_WIDTH, ENTRY_HEIGHT, 0x250U))
         close_entry();
+    entry_reason63(state->entry?4:5);
 }
 
 static uint32_t stock_shortcut_point(void)

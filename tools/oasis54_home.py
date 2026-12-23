@@ -68,6 +68,9 @@ class Home(v.WindowedRun):
         if sys.argv[1:2]==['--map63'] and len(u)>getattr(self,'checked63',0):
             # Only report faults, never dump serial payloads or names from the phone.
             for line in u[getattr(self,'checked63',0):].splitlines():
+                match=re.search(rb'O63 (shot|owner|display|geometry|created|refused|exposed|occluded|hidden|revoked|vacant|foreign|render)',line)
+                if match:
+                    print('entry63',self.clock_ticks(),match[1].decode(),flush=True)
                 if b'Exception' in line and b'GDDNAVI' in line.upper():
                     print('diag63',self.clock_ticks(),line[:180],flush=True)
             self.checked63=len(u)
