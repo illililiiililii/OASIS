@@ -1,5 +1,13 @@
 # 최신 인계 진입점
 
+## OASIS 63 · 671f75d 이후
+
+[결과와 CE 화면](research/gd13my-hardware-acceleration/oasis63/README.md) · [실폰 전송](research/gd13my-hardware-acceleration/oasis63/PHONE.md) · [순정 FM·위치](research/gd13my-hardware-acceleration/oasis63/STOCK.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis63/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).
+
+- 개선형 GDdNavi는 1e9ef12 tabW. 미디어 접근 정보와 USB v2 홈 하단 선택 복원을 포함한다. 홈의 별도 설정·연결 버튼은 없다. 음량 해제 뒤 터치가 지도로 흐르는 자식 창 실험은 채택하지 않았다.
+- PC 기본형 base63b의 DSP → 후방 → SW → FM → DSP 후 정상 종료 미확인. 개선형 plus63a·b는 실폰 AAC와 DSP로 인증 종료했지만 음악 중 영상 공백이 있다. 마지막 시험 후 삼성폰은 호스트에서 일반 USB로 반환했다. 연결 대상이 일치하지 않아 A2DP를 열지 않았다.
+- 다음 시험의 호스트 계측은 7374450. 메시지 완료 뒤 요청 사이의 46.909 ms 평균을 USB·게스트·TLS 단계별로 더 나눌 것. 기존 ACK·시간·TLS 보호 유지. A009 보존, A010 동결, Gate 0 준비만 유지. 실기 설치·물리 DSP·차량 원격 실행 HOLD. 시동 직후 후방 복귀는 실기 P0다.
+
 ## OASIS 62.2 · 개선형 후속 c12373a
 
 [실제 800×480 가상 CE 화면과 판정](research/gd13my-hardware-acceleration/oasis62/integrated/README.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis62/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md). 99684ad에서 설정 진입을 내비설정 → 기타 → 편의 기능으로 통합했다. 연결 관리와 소프트웨어 정보는 시작 및 연결 탭 안에만 있다. 홈 상단은 홈·순정 AV 시계·AA다. 미수신 시 순정 0을 노출하며 속도 가림막이 없다. 안전 판단으로 사용하지 않는다.

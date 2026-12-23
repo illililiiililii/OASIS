@@ -1,0 +1,52 @@
+{
+  "drfish.exe": {
+    "sha256": "53146613f6ff1a361d5a9f37b7557b43a66ebcd1f9d1660900eeec57d91a37b7",
+    "references": [
+      {
+        "load": "0x11b20",
+        "literal": "0xa3340",
+        "label": "COM2:"
+      },
+      {
+        "load": "0x16d2c",
+        "literal": "0xa3340",
+        "label": "COM2:"
+      },
+      {
+        "load": "0x17188",
+        "literal": "0xa3760",
+        "label": "navGetFixEx"
+      },
+      {
+        "load": "0x111bc",
+        "literal": "0x9fd68",
+        "label": "Trimble GPS"
+      }
+    ],
+    "post_fix_arm": {
+      "dispatch": 96,
+      "error": 256,
+      "skip": 160
+    }
+  },
+  "gddmedia.exe": {
+    "sha256": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7",
+    "references": [
+      {
+        "load": "0x41ed4",
+        "literal": "0x9750c",
+        "label": "Engineering Mode"
+      }
+    ]
+  },
+  "ucomh_new.exe": {
+    "sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+    "references": [
+      {
+        "load": "0x17764",
+        "literal": "0x3cb60",
+        "label": "explorer.exe"
+      }
+    ]
+  }
+}

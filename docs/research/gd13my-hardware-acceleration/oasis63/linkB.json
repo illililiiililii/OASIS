@@ -1,0 +1,15 @@
+{
+  "pairs": 35,
+  "host_ms": {
+    "data_to_pcm": 11,
+    "pcm_to_ack": 25,
+    "ack_to_data": 52,
+    "data_to_data": 92
+  },
+  "guest_ms": {
+    "data_to_pcm": 6.165,
+    "pcm_to_ack": 5.981,
+    "ack_to_data": 17.426,
+    "data_to_data": 30.609
+  }
+}

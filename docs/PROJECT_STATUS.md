@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 63 · PC 시험 중
+
+[변경 및 검증](research/gd13my-hardware-acceleration/oasis63/README.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis63/FEATURES.md). 개선형은 홈 63과 기존 idle1, 기본형은 순정 UI를 사용한다. 삼성폰에서 개선형의 음악 수신·일시정지 뒤 AA 복귀와 인증 종료를 확인했다. 음악 중 영상 공백과 지도 음량 뒤 홈 진입 누락은 미해결이다. 실제 설치·물리 DSP·원격 차량 실행 HOLD, A010 동결.
+
 ## OASIS 62.2 · 개선형 설정 통합
 
 [가상 CE 동작 및 화면](research/gd13my-hardware-acceleration/oasis62/integrated/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis62/FEATURES.md). 홈 제목을 ‘홈’으로 변경하고 세부 설정을 순정 내비설정의 기타 탭으로 통합했다. 기존 자동 실행과 소리 출력 값을 유지하고, 후진 및 프라이버시 통화 선호는 저장만 한다. 아래 실폰 기록은 통합 이전 버전이다.
