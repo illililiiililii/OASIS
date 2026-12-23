@@ -12,7 +12,7 @@ PITCH = (67, 64, 62, 60, 55, 60)
 BEATS = (0, 1, 2, 3, 5, 7)
 
 
-def midi(dark):
+def midi(dark, grid=False):
     events = []
 
     def send(t, *msg):
@@ -35,6 +35,8 @@ def midi(dark):
         send(t, 144 + c, key, v)
         send(t + length, 128 + c, key, 40)
 
+    if grid:
+        return grid_score(dark, note, send, events)
     for j, (b, k, v, hold) in enumerate(
         zip(
             BEATS,
@@ -73,6 +75,33 @@ def midi(dark):
             note(3, t, key, 38 - j * 3, end - t - 44)
     for j in range(16):
         send(3750 + j * 42, 177, 11, 108 - 7 * j)
+    return encode(events)
+
+
+def grid_score(dark, note, send, events):
+    # The screenshot begins with a cropped empty column. Preserve both full rests.
+    for i, (keys, velocity, length) in enumerate((
+        ((57,), 56, 505), ((62,), 57, 495), ((65,), 59, 469), ((71,), 53, 437),
+        ((72,), 61, 514), ((69,), 54, 484), ((64,), 49, 672), ((), 0, 0),
+        ((55, 62), 49, 728), ((), 0, 0), ((60, 67), 51, 659),
+    )):
+        for j, k in enumerate(keys):
+            note(0, i * 480, k, velocity + j * 2, length)
+            if (i in (0, 4, 8, 10) or (not dark and i in (1, 2, 5))) and k == keys[-1]:
+                note(2, i * 480, k, 34 if dark else 44, length)
+    for t, bass, pad, length in (
+        (0, 38, (45, 53), 1830), (1920, 41, (48, 55), 1830),
+        (3840, 43, (47, 50), 870), (4800, 36, (48, 52), 650)
+    ):
+        note(1, t, bass, 40 if dark else 34, length)
+        for j, key in enumerate(pad):
+            note(3, t + 12 * j, key, 33 - j * 3, length - 24)
+    for j in range(16):
+        send(4950 + j * 32, 177, 11, 108 - 7 * j)
+    return encode(events)
+
+
+def encode(events):
     track = bytearray()
     last = 0
     for t, msg in sorted(events, key=lambda e: e[0]):
@@ -84,7 +113,7 @@ def midi(dark):
     )
 
 
-def main(root, out):
+def main(root, out, grid=False):
     bank = root / "gs.sf2"
     if sha256(bank.read_bytes()).hexdigest() != BANK:
         raise ValueError("bank")
@@ -97,7 +126,7 @@ def main(root, out):
     for i, brand in enumerate(("hyundai-3", "genesis-2")):
         name = brand + "-goodbye"
         mid = raw / (name + ".mid")
-        mid.write_bytes(midi(i))
+        mid.write_bytes(midi(i, grid))
         data = render_take(exe, bank, raw, name, mid)
         original = root / "pairs90" / (brand + "-welcome.wav")
         welcome = pcm(original)
@@ -116,4 +145,4 @@ def main(root, out):
 
 if __name__ == "__main__":
     base = Path(__file__).resolve().parents[2] / "Workspace"
-    main(base / "astra69", base / "astra70/six")
+    main(base / "astra69", base / "astra70/grid", grid=True)

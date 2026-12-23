@@ -6,6 +6,8 @@
 
 - 70-2 peer70 PC 후보. 같은 음악 세션과 영상 소유권·포커스 반환 응답을 확인해 AAC 재합류를 허용한다. USB 중첩 송신 실패 시 콜백·완료·CloseTransfer 확인 전에는 소유권을 유지한다. ARM 포함 37건 통과. 새 굿바이 G4 E4 D4 C4 G3 C4는 Workspace/astra70/six 청취본에만 반영. 시동·종료 연동 보류.
 
+- 70-3 b70b 기본형 실폰 569초 인증 종료, GOODBYE 왕복 및 normal 확인. AAC 197/197 복호, 180 슬롯 ACK, STOP 뒤 17 폐기. DSP 64구간에 AAC 중첩 없음. 새 사용자 그림에 따라 grid에만 90 BPM 굿바이 두 곡 갱신. 7음 뒤 한 칸씩 쉬고 G3+D4, C4+G4. 웰컴 바이트 보존, MIDI 11개 음표 및 ZIP 검증. six 보존.
+
 ## OASIS 69 · b732c8a 이후
 
 - 69-1 기준 b732c8a 확인. Workspace/astra69에 FluidSynth v2.6.4 ZIP SHA 및 GeneralUser GS v2.0.3 Git blob 대조. tools/oasis69_score.py가 직접 작성한 두 계열 각 세 쌍의 MIDI를 렌더링하고 기존 oasis68_listen 재사용. audition/listen.wav 52.5초, OASIS69-WAV.zip. 12개 각각 3.73~3.99초, 스테레오 48 kHz PCM16, -5 dBFS. 통합본 구간별 바이트·ZIP 대조 통과. 제작자 음악 사용 허용, 외부 샘플 출처 일부 미확정. 악기 파일 배포·CE 적용 없음. 다음은 시계와 FM·USB 분석.
