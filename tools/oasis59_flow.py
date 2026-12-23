@@ -12,6 +12,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
     # timeouts. Time outside host IN includes OUT calls and all guest work.
     prior_open=prior_tx=prior_tail=0
     last_attempt=None
+    previous='other'
     window=Counter()
 
     def attempt(start,end,failed):
@@ -19,6 +20,8 @@ def follow(phone, rx, tx, clock=monotonic_ns):
         if last_attempt is not None:
             between=start-last_attempt
             window['outside_ns']+=between
+            window[previous+'_ns']+=between
+            window[previous+'_count']+=1
             window['longest_ns']=max(window['longest_ns'],between)
         last_attempt=end
         window['failed_ns' if failed else 'in_ns']+=end-start
@@ -26,21 +29,27 @@ def follow(phone, rx, tx, clock=monotonic_ns):
 
     def sample(fn,*args,**kwargs):
         nonlocal last_in,last_video,last_out,prior_audio,prior_reads,prior_open,prior_tx,prior_tail
+        nonlocal previous
         name=getattr(fn,'__name__','')
         if name not in ('read','write'):
             return invoke(fn,*args,**kwargs)
-        before=rx.fragments[3],tx.counts[3]
+        before=rx.fragments[3],tx.counts[3],rx.counts[4]
         start=clock()
         try:
             result=invoke(fn,*args,**kwargs)
         except Exception:
             if name=='read':
                 attempt(start,clock(),True)
+                previous='retry'
             counters[name+'_exception']+=1
             raise
         now=clock()
         if name=='read':
             attempt(start,now,False)
+            # This classifies only the previous packet boundary, not CPU time
+            # in any one function. No payload bytes are saved.
+            previous=('after_music' if rx.counts[4]>before[2] else
+                      'within_music' if rx.left and rx.ch==4 else 'other')
             if last_in is not None:
                 idle=(start-last_in)//1000
                 counters['in_issue_us']+=idle
@@ -54,6 +63,10 @@ def follow(phone, rx, tx, clock=monotonic_ns):
                         counters['gap_us']=gap
                         for key in ('outside_ns','longest_ns','in_ns','failed_ns','failures'):
                             counters['gap_'+key]=window[key]
+                        for kind in ('after_music','within_music','other','retry'):
+                            for unit in ('ns','count'):
+                                field=kind+'_'+unit
+                                counters['gap_'+field]=window[field]
                         counters['gap_started_open']=prior_open
                         counters['gap_tail_bytes']=prior_tail
                         counters['gap_read_calls']=rx.read_calls-prior_reads

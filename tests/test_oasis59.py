@@ -121,6 +121,19 @@ class TestCombined(unittest.TestCase):
             p.backend.invoke(read,bytes((3,11 if flags==11 else 10,0,1,0)))
             self.assertEqual((c['gap_started_open'],c['gap_tail_bytes']),(expected,0 if expected else 2))
 
+    def test_split_audio_boundaries(self):
+        rx,tx=Wire(),Wire()
+        p=SimpleNamespace(backend=SimpleNamespace(invoke=lambda fn,d:fn(d)))
+        def read(data):
+            rx.feed(data)
+        c=follow(p,rx,tx,iter(range(0,10000000,1000000)).__next__)
+        for packet in (bytes((3,11,0,1,4)),bytes((4,11,0,7,1)),bytes(3),bytes(3),bytes((3,11,0,1,8))):
+            p.backend.invoke(read,packet)
+        self.assertEqual([c['gap_'+name+'_count'] for name in ('within_music','after_music','other','retry')],
+                         [2,1,1,0])
+        self.assertEqual(c['gap_within_music_ns'],2000000)
+        self.assertEqual(c['gap_after_music_ns'],1000000)
+
     def test_timing(self):
         rx,tx=Wire(),Wire()
         def read(data):
@@ -166,3 +179,7 @@ class TestCombined(unittest.TestCase):
         call(read,3)
         self.assertEqual((c['gap_us'],c['gap_failures'],c['gap_failed_ns'],c['gap_outside_ns'],
                           c['gap_longest_ns'],c['gap_in_ns']),(14000,6,6000000,7000000,1000000,1000000))
+
+        self.assertEqual((c['gap_retry_count'],c['gap_retry_ns'],c['gap_other_count']),(6,6000000,1))
+        self.assertEqual(sum(c['gap_'+kind+'_ns'] for kind in
+                             ('within_music','after_music','other','retry')),c['gap_outside_ns'])
