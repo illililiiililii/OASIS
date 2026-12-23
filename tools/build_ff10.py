@@ -82,6 +82,9 @@ def compile_phone(packets, output_root):
 
 
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None):
+    admit68 = stage64 == 'admit68'
+    if admit68:
+        stage64 = 'refill'
     if stage64 is not None and (stage64 not in ('wave','null','overlap','worker','notify','duplex','pump','edge','publish','relief','refill') or not observe61 or not fusion58 or not trace58 or guide60):
         raise ValueError('64 requires a traced, enrolled PC AAC guest')
     if route62 and not observe61: raise ValueError('route62 requires observed PC ownership')
@@ -136,6 +139,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 define('ce_aa_usb_client.c','OASIS_STAGE64')
                 define('ce_aa_projection.c','OASIS_STAGE64')
                 define('ce_aa_tls.c','OASIS_STAGE64')
+                if admit68:
+                    define('ce_aa_projection.c','OASIS_ADMIT68')
                 if stage64=='edge':
                     define('ce_aa_tls.c','OASIS_EDGE65')
                 if stage64=='refill':

@@ -1834,6 +1834,17 @@ static int receive_shared_audio(Projection *video, unsigned stream, uint32_t ses
     if (!video->audio_focused || !video->audio_output) return 0;
     if (i30_projection_surface() != video->window) {
 #ifdef OASIS_DEV49
+#ifdef OASIS_ADMIT68
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_PUBLISH66) || !defined(OASIS_WORK65)
+#error Admission trace requires the PC AAC publication trial
+#endif
+        /* collect65 already logged a decoded result, but this slot never
+         * entered the mixer. Capture the actual pre-retirement queue. */
+        if (stream == I30_MIX_MEDIA && video->shared_audio && video->aac65 &&
+            bytes == 4096 && pcm == (const uint8_t *)video->shared_audio->decoded[
+                (video->shared_audio->media_head + video->shared_audio->pending[0]) % MUSIC_DEPTH])
+            o50(96,4,video->shared_audio->media_head,video->shared_audio->pending[0]);
+#endif
         /* Ownership changed after late_audio validated this DATA. Preserve
          * the same retired-stream semantics as loss before dispatch. */
         return retire_preempted_audio(video) &&

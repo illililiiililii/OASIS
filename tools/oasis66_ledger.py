@@ -9,7 +9,7 @@ from oasis65_overlap import MAX_ROWS, ROW, publication
 def ledger(rows):
     if not rows or len(rows) >= MAX_ROWS:
         raise ValueError("missing or saturated capture")
-    head = peak = decoded = grants = 0
+    head = peak = prior_peak = decoded = grants = 0
     fifo = []
     borrowed = job = finished = credit = stopping = None
     stop = False
@@ -20,6 +20,11 @@ def ledger(rows):
     delays = []
     pressure = []
     previous = (-1, -1)
+    # Mark 11 is emitted before the ordinary receive_shared_audio call.
+    # Only an explicit PC admission marker may retract that provisional tail.
+    provisional = None
+    rejected = []
+    retiring = False
     in_pressure = config = False
     for ns, t, kind, ch, a, b, seq, _ in rows:
         if ns < previous[0] or t < previous[1]:
@@ -40,6 +45,27 @@ def ledger(rows):
             raise ValueError("send, playback or stop inside borrowed TLS body")
         if ch != 4:
             continue
+        if retiring and kind != 85:
+            raise ValueError("missing retirement after admission rejection")
+        if kind == 96:
+            if (
+                borrowed
+                or stopping
+                or credit
+                or job
+                or not fifo
+                or provisional is None
+                or provisional != (fifo[-1], seq)
+                or (a, b) != (head, len(fifo) - 1)
+                or fifo[-1][1] != (a + b) % 8
+            ):
+                raise ValueError("unverified admission rejection")
+            rejected.append(fifo.pop())
+            retiring = True
+            peak = prior_peak
+            provisional = None
+            continue
+        provisional = None
         if kind == 1 and a == 0x8001:
             if counts["start"] or counts["data"]:
                 raise ValueError("single START required")
@@ -75,6 +101,9 @@ def ledger(rows):
                 awaiting_marker = (job[1], len(fifo) + 1)
             if borrowed and borrowed[0] == 3:
                 video.append([job[0], delay])
+            if not borrowed:
+                provisional = (job, seq)
+                prior_peak = peak
             fifo.append(job)
             peak = max(peak, len(fifo))
             job = finished = None
@@ -110,6 +139,7 @@ def ledger(rows):
         elif kind == 85:
             if stopping or job or credit or (a, b) != (head, len(fifo)):
                 raise ValueError("retirement mismatch")
+            retiring = False
             stopping = (seq, stop, fifo[:])
         elif kind == 86:
             if not stopping or a or b:
@@ -129,13 +159,16 @@ def ledger(rows):
             in_pressure = False
             pressure.append((a, b))
     if (
-        any((stopping, credit, borrowed, job, fifo))
+        any((stopping, credit, borrowed, job, fifo, retiring))
         or len(pressure) != counts["pressure"]
     ):
         raise ValueError("unfinished lifetime")
-    if not decoded or decoded != grants + sum(len(x[2]) for x in resets):
+    if not decoded or decoded != grants + len(rejected) + sum(
+        len(x[2]) for x in resets
+    ):
         raise ValueError("unaccounted PCM")
     return {
+        **({"preempted_before_enqueue": rejected} if rejected else {}),
         "discarded_before_stop": sum(len(x[2]) for x in resets if not x[1]),
         "discarded_after_stop": sum(len(x[2]) for x in resets if x[1]),
         "counts": dict(counts),

@@ -297,7 +297,7 @@ class Fusion(g.Interruptions):
                 self.record('map62-transition',seq=pic['seq'],proof=map_proof,
                             retired=pic['released'],irq_ack=pic['irq_ack'],submit=pic['submit'],reply=pic['reply'])
                 return True
-        if not hidden and getattr(self.args,'stage64',None) in ('ring66','ringbase66'):
+        if not hidden and getattr(self.args,'stage64',None) in ('ring66','ringbase66','admit68'):
             # Manual radio operations don't set phase57. Compare the actual
             # scanout independently. Never grant a picture, change the phase,
             # save pixels, or forgive even the final failed sample.
@@ -386,7 +386,7 @@ def launch(args, card, tmp, log):
             run.operator58 = Controls(args.output/'controls')
         if args.inspect_dmb:
             run.stock_dmb58=run.inspect_dmb59
-        if args.stage64 in ('ring66','ringbase66'):
+        if args.stage64 in ('ring66','ringbase66','admit68'):
             run.sync67 = args.stages64
         run.monitor = args.metrics
         run.monitor.clock = run.clock_ticks
@@ -499,7 +499,7 @@ if __name__=='__main__':
     parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
-    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base','both65','pump65','edge65b','publish66','basic66','flow66','flowbase66','ring66','ringbase66'),help='strict PC profile with per-request timing')
+    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base','both65','pump65','edge65b','publish66','basic66','flow66','flowbase66','ring66','ringbase66','admit68'),help='strict PC profile with per-request timing')
     parser.add_argument('--idle62',action='store_true',help='PC only: check idle stock focus with an authenticated AAP ping')
     parser.add_argument('--product61',choices=('base','home60','home61','home62','home63'),
                         help='isolated COW branch, base never loads the enhanced overlay')
@@ -507,7 +507,7 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     args = parser.parse_args()
     if args.stage64:
-        base64=args.stage64 in ('base1','note65base','basic66','flowbase66','ringbase66')
+        base64=args.stage64 in ('base1','note65base','basic66','flowbase66','ringbase66','admit68')
         if (args.ahead60 or args.stock_in60 or args.guide60 or not args.trace_primary61
                 or (args.product61!='base' if base64 else not args.idle62)):
             parser.error('stage64 needs direct PC USB, primary trace and matching base or idle62')
@@ -605,7 +605,8 @@ if __name__=='__main__':
     if args.stage64:
         old=next(p for p in PINS if p.name=='i30usb.dll')
         del PINS[old]
-        pins64={'ringbase66':'fae84b1cd0b65b984141568076041ad168a087b8cfc3830cfb46a4d24a3b1a3a',
+        pins64={'admit68':'5490802fe9c9093dc415c3c05b7977408f6bde2ecbcd4603a733605653e31617',
+                'ringbase66':'fae84b1cd0b65b984141568076041ad168a087b8cfc3830cfb46a4d24a3b1a3a',
                 'ring66':'54ec6e33e1e44510c6fca9bb23cb64f6651baa07395dbae7422d840bb6f1dbc2',
                 'flowbase66':'49828737ed5ad347b4cbe08089261a01f826771ca9cf33d5f0f1a852c01b528f',
                 'flow66':'4be315d007cc5feec1569394f7dd8c339e8359dc80d6af341f44bca6c04e693b',
@@ -621,5 +622,5 @@ if __name__=='__main__':
                 'overlap1':'ee4c9a3273db61805ce30f768fb28060b19cd21f1c3e5ee4fe7e62a6b99c9d33',
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
-        PINS[g.WORK/'astra64'/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
+        PINS[g.WORK/('astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
     g.guest(args, fusion=sys.modules[__name__])
