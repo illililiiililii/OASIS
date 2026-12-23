@@ -162,6 +162,18 @@ class Fusion(g.Interruptions):
             self.acks += 1
             lcd = screen(self, {'packed_sha256':None})
             plane = lcd.get('plane_sha256')
+            if (not plane and self.args.trace_primary61 and self.authenticated and
+                    self.phase57 in ('rear','fm','dmb') and self.mode58=='sw' and
+                    self.sw58 and frames==self.frames58+1 and self.unresolved57<4 and
+                    lcd.get('overlays')==0 and not lcd['visible'] and lcd.get('lcd_rgb') and
+                    lcd['lcd_rgb']==getattr(self,'primary61',None) and
+                    b'FF10: DD accepted I420' in serial):
+                # Observation only. This remains a failed trial at teardown.
+                self.unresolved57+=1
+                self.frames58=frames
+                self.previous_ack_tick=self.clock_ticks()
+                self.record('unverified-sw',lcd=lcd,owner=self.phase57,prior_primary=True)
+                return
             if (not self.authenticated or self.mode58 != 'sw' or frames != self.frames58+1
                     or not plane or b'FF10: DD accepted I420' not in serial):
                 self.record('unverified-sw', lcd=lcd)
@@ -286,7 +298,7 @@ class Fusion(g.Interruptions):
         self.observed+=1
         self.previous_ack_tick=tick
         self.record('no-target61' if hidden else 'unverified-primary61',owner=self.phase57,seq=pic['seq'],
-                    matches_start=matches,proof=map_proof,
+                    matches_start=matches,primary=lcd['lcd_rgb'],no_target=bool(self.notarget61),proof=map_proof,
                     retired=pic['released'], releases=self.uart.output.count(b'O61 release'))
         return True
 

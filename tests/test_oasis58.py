@@ -9,7 +9,7 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
 from unicorn.arm_const import (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3,
                                UC_ARM_REG_SP, UC_ARM_REG_LR)
 from oasis50_audio import Wire
-from oasis58_live import watch_tx
+from oasis58_live import watch_tx, Fusion
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from oasis57_guest import Interruptions
@@ -19,6 +19,21 @@ S = bytes.fromhex("000000016742")
 P = bytes.fromhex("00000168aa")
 I = bytes.fromhex("00000165bb")
 DELTA = bytes.fromhex("00000141ff")
+
+
+class DisplayTrace(unittest.TestCase):
+    def test_primary_is_never_an_accepted_sw_picture(self):
+        for owner, trace, digest, expected in [('fm',True,'old',1),('fm',False,'old',0),
+                                               ('return',True,'old',0),('rear',True,'new',0)]:
+            trial=SimpleNamespace(uart=SimpleNamespace(output=b'F58 D start FF10: DD accepted I420 F58 D frame'),
+                starts=1,options=SimpleNamespace(pictures=[]),observed=0,frames58=0,acks=0,
+                args=SimpleNamespace(trace_primary61=trace),authenticated=True,phase57=owner,
+                mode58='sw',sw58=4,unresolved57=0,primary61='old',verified=8,
+                record=Mock(),stop_trial=Mock(),clock_ticks=lambda:12)
+            with patch('oasis58_live.screen',return_value=dict(overlays=0,visible=False,lcd_rgb=digest)):
+                Fusion.sample(trial)
+            self.assertEqual((trial.unresolved57,trial.verified,trial.sw58),(expected,8,4))
+            self.assertEqual(trial.stop_trial.call_count,1-expected)
 
 
 class TestJoin(unittest.TestCase):

@@ -131,8 +131,26 @@ class TestCombined(unittest.TestCase):
         call(read,3)
         self.assertEqual((c['gap_us'],c['music_in_gap'],c['in_calls'],c['since_video_out_us']),
                          (6000,1,2,4000))
+        self.assertEqual((c['gap_outside_ns'],c['gap_in_ns'],c['gap_video_out']),
+                         (4000000,2000000,1))
+        success=read
         def read(_):
             raise TimeoutError()
         with self.assertRaises(TimeoutError):
             p.backend.invoke(read,None)
         self.assertEqual(c['read_exception'],1)
+        read=success
+        # One failed request between successful video reads is not host idle.
+        call(read,3)
+        self.assertEqual(c['gap_us'],6000)  # retain the widest completed interval
+        clock=iter(range(20000000,50000000,1000000))
+        call(read,3)
+        def read(_):
+            raise TimeoutError()
+        for _ in range(6):
+            with self.assertRaises(TimeoutError):
+                p.backend.invoke(read,None)
+        read=success
+        call(read,3)
+        self.assertEqual((c['gap_us'],c['gap_failures'],c['gap_failed_ns'],c['gap_outside_ns'],
+                          c['gap_longest_ns'],c['gap_in_ns']),(14000,6,6000000,7000000,1000000,1000000))

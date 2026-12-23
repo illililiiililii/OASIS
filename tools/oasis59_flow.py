@@ -8,9 +8,24 @@ def follow(phone, rx, tx, clock=monotonic_ns):
     invoke=phone.backend.invoke
     last_in=last_video=last_out=None
     prior_audio=prior_reads=0
+    # Partition a video inter-fragment interval at each *attempt*, including
+    # timeouts. Time outside host IN includes OUT calls and all guest work.
+    prior_open=prior_tx=0
+    last_attempt=None
+    window=Counter()
+
+    def attempt(start,end,failed):
+        nonlocal last_attempt
+        if last_attempt is not None:
+            between=start-last_attempt
+            window['outside_ns']+=between
+            window['longest_ns']=max(window['longest_ns'],between)
+        last_attempt=end
+        window['failed_ns' if failed else 'in_ns']+=end-start
+        window['failures']+=int(failed)
 
     def sample(fn,*args,**kwargs):
-        nonlocal last_in,last_video,last_out,prior_audio,prior_reads
+        nonlocal last_in,last_video,last_out,prior_audio,prior_reads,prior_open,prior_tx
         name=getattr(fn,'__name__','')
         if name not in ('read','write'):
             return invoke(fn,*args,**kwargs)
@@ -19,10 +34,13 @@ def follow(phone, rx, tx, clock=monotonic_ns):
         try:
             result=invoke(fn,*args,**kwargs)
         except Exception:
+            if name=='read':
+                attempt(start,clock(),True)
             counters[name+'_exception']+=1
             raise
         now=clock()
         if name=='read':
+            attempt(start,now,False)
             if last_in is not None:
                 idle=(start-last_in)//1000
                 counters['in_issue_us']+=idle
@@ -34,9 +52,16 @@ def follow(phone, rx, tx, clock=monotonic_ns):
                     gap=(now-last_video)//1000
                     if gap>counters['gap_us']:
                         counters['gap_us']=gap
+                        for key in ('outside_ns','longest_ns','in_ns','failed_ns','failures'):
+                            counters['gap_'+key]=window[key]
+                        counters['gap_started_open']=prior_open
+                        counters['gap_video_out']=tx.counts[3]-prior_tx
                         counters['music_in_gap']=rx.counts[4]-prior_audio
                         counters['in_calls']=rx.read_calls-prior_reads
                         counters['since_video_out_us']=-1 if last_out is None else (now-last_out)//1000
+                window.clear()
+                prior_open=int(3 in rx.open_channels)
+                prior_tx=tx.counts[3]
                 last_video=now
                 prior_audio=rx.counts[4]
                 prior_reads=rx.read_calls
