@@ -23,7 +23,14 @@ class Home(v.WindowedRun):
         _, pixels = self.display.capture_rgb(self.cpu.mem_read,self.contains_ram)
         if pixels and len(pixels)>=1152000:
             tmp=self.output.parent/'writing.png'
-            Image.frombytes('RGB',(800,480),bytes(pixels[-1152000:])).save(tmp)
+            image=Image.frombytes('RGB',(800,480),bytes(pixels[-1152000:]))
+            if name=='lcd' and getattr(self,'camera64',None):
+                from av9_lcd import camera_number
+                number=camera_number(image)
+                if self.reverse64 and number is not None:
+                    self.camera64[-1].add(number)
+                self.return64=not self.reverse64 and number is None and bool(image.getbbox())
+            image.save(tmp)
             try:
                 tmp.replace(self.output.parent/(name+'.png'))
             except PermissionError:  # A viewer can hold the previous complete frame.
@@ -65,15 +72,24 @@ class Home(v.WindowedRun):
                 print('storage',snapshot,flush=True)
                 self.usb_state=snapshot
         import re
-        if sys.argv[1:2]==['--map63'] and len(u)>getattr(self,'checked63',0):
+        if sys.argv[1:2] in (['--map63'],['--backup63'],['--backup64']) and len(u)>getattr(self,'checked63',0):
             # Only report faults, never dump serial payloads or names from the phone.
             for line in u[getattr(self,'checked63',0):].splitlines():
-                match=re.search(rb'O63 (shot|owner|display|geometry|created|refused|exposed|occluded|hidden|revoked|vacant|foreign|render)',line)
+                match=re.search(rb'O63 (shot|owner|display|geometry|created|refused|exposed|occluded|hidden|revoked|vacant|foreign|render|child)',line)
                 if match:
                     print('entry63',self.clock_ticks(),match[1].decode(),flush=True)
                 if b'Exception' in line and b'GDDNAVI' in line.upper():
                     print('diag63',self.clock_ticks(),line[:180],flush=True)
             self.checked63=len(u)
+        if sys.argv[1:2] in (['--backup63'],['--backup64']):
+            # Disambiguate a running CE clock, actual camera frames and the
+            # stock display-manager response. Do not gate or emulate inputs.
+            view=(self.rear_camera.started is not None,self.rear_camera.frames,
+                  u.count(b'ShowRearView==> ON'),u.count(b'ShowRearView==> OFF'),
+                  u.count(b'WM_COPYDATA'),u.count(b'Exception'))
+            if getattr(self,'view64',None)!=view:
+                self.view64=view
+                print('view64',self.clock_ticks(),view,flush=True)
         marks=tuple(u.count(b'O55 '+key) for key in (b'down',b'up',b'request',b'opened',b'cancelled',b'no owner',b'priority'))
         if any(marks) and getattr(self,'marks',None)!=marks:
             print('settings events',marks,flush=True)
@@ -140,6 +156,11 @@ class Home(v.WindowedRun):
             elif args==['nav']:
                 self.micom.request_display('navigation')
             elif args in (['rear'],['clear']):
+                if sys.argv[1:2] in (['--backup63'],['--backup64']):
+                    self.reverse64=args[0]=='rear'
+                    if self.reverse64:
+                        if not hasattr(self,'camera64'): self.camera64=[]
+                        self.camera64.append(set())
                 self.micom.report_rear_view(args[0]=='rear')
             elif len(args)==3 and args[0]=='tap':
                 x,y=map(int,args[1:])
@@ -222,6 +243,11 @@ def run_card(card,output,early=False,medium=None,*,observe59=False,direct59=Fals
         result=g.run_window(600)
         print('stop',result['stop'],g.stages)
         if early: g.early.verify(g)
+        if getattr(g,'camera64',None):
+            print('backup64 numbered LCD frames',list(map(len,g.camera64)),flush=True)
+            if (g.reverse64 or not getattr(g,'return64',False) or g.rear_camera.started is not None or
+                    any(len(group)<2 for group in g.camera64) or any(g.stages[4:])):
+                raise RuntimeError('unconfirmed reverse capture or release during settings test')
         if getattr(g,'replay58',None) and not getattr(g,'replay_ok58',False):
             raise RuntimeError('incomplete source trial or missing numbered reverse frames')
         if result['stop']=='guest_error':

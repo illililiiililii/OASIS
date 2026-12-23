@@ -45,7 +45,8 @@ class NativeVolumeCapture(unittest.TestCase):
         directory = (Path(__file__).resolve().parents[1] / 'docs' / 'research'
                      / 'gd13my-hardware-acceleration' / 'oasis62' / 'integrated')
         # Compare only the OEM controls. The map clock and view can differ.
-        for name in ('map-volume.png', 'volume.png'):
+        for name in ('map-volume.png', 'volume.png', '../../oasis64/volume.png',
+                     '../../oasis64/restored.png'):
             with self.subTest(name=name), Image.open(directory / name) as lcd:
                 self.assertEqual(lcd.size, (800, 480))
                 controls = lcd.crop((8, 65, 154, 390)).convert('RGB').tobytes()

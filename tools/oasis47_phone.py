@@ -142,7 +142,7 @@ def home_images(audio50, offline_mode, panel55, native55):
         import media17_lab
         integrated=offline_mode=="--home63"
         if integrated: offline_mode="--home62"
-        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode in ("--home56","--home58","--home59","--home60","--home61","--home62") or audio50 in ("retire56","focus57"),home58=offline_mode in ("--home58","--home59","--home60","--home61","--home62"),home59=offline_mode in ("--home59","--home60","--home61","--home62"),home60=offline_mode in ("--home60","--home61","--home62"),home61=offline_mode in ("--home61","--home62"),home62=offline_mode=="--home62",home63=integrated)
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode in ("--home56","--home58","--home59","--home60","--home61","--home62") or audio50 in ("retire56","focus57"),home58=offline_mode in ("--home58","--home59","--home60","--home61","--home62"),home59=offline_mode in ("--home59","--home60","--home61","--home62"),home60=offline_mode in ("--home60","--home61","--home62"),home61=offline_mode in ("--home61","--home62"),home62=offline_mode=="--home62",home63=integrated,map64=integrated and sys.argv[1:2]==["--backup64"])
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
@@ -163,7 +163,10 @@ def home_images(audio50, offline_mode, panel55, native55):
             if offline_mode=="--home62":
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
-            expected[name]=(expected[name][0],"f1b5cafebbcec1952426322c1d1cb8d3c53742eafcd2975b8c2422152ca3ead8")
+            expected[name]=(expected[name][0],
+                "d4bd25dbfa644fd8965e3428275c93ff4c6829cf5f88b5c607699fa974f25817"
+                if sys.argv[1:2]==["--backup64"] else
+                "f1b5cafebbcec1952426322c1d1cb8d3c53742eafcd2975b8c2422152ca3ead8")
         if offline_mode=="--home60":
             expected[name]=(expected[name][0],'dd7abe882de09ef192499cbfc0e8a604ec0122b8f08e6d348418e54f8c04db73')
         if offline_mode=="--home59":
@@ -178,14 +181,14 @@ def main(controls=None, *, audio50=None, offline55=None):
     panel55=audio50 in ('resume55','claim56','retire56','focus57')
     offline_mode=None
     if offline55 is not None:
-        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56','--home58':'claim56','--home59':'claim56','--home60':'claim56','--home61':'claim56','--home62':'claim56','--map63':'claim56','--home63':'claim56','--backup63':'claim56','--backup61':'claim56','--direct59':'claim56','--prev59':'claim56'}
+        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56','--home58':'claim56','--home59':'claim56','--home60':'claim56','--home61':'claim56','--home62':'claim56','--map63':'claim56','--home63':'claim56','--backup64':'claim56','--backup63':'claim56','--backup61':'claim56','--direct59':'claim56','--prev59':'claim56'}
         if (controls is not None or len(sys.argv)!=3 or sys.argv[2]!=offline55 or
                 sys.argv[1] not in allowed or allowed[sys.argv[1]]!=audio50 or
                 not offline55.isascii() or not offline55.isalnum()):
             raise ValueError('isolated CE run only')
-        offline_mode={'--map63':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
+        offline_mode={'--map63':'--home63','--backup64':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
     native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
-    media55=offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63')
+    media55=offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment

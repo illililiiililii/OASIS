@@ -96,6 +96,9 @@ typedef struct {
 #ifdef OASIS_SETTINGS63
     uint32_t last_media63;
     uint8_t entry_refresh63, entry_reason63;
+#ifdef OASIS_MAP64
+    uint8_t child63;
+#endif
 #endif
 #endif
 } HomeState;
@@ -1323,6 +1326,9 @@ static int32_t entry_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
         return 0;
     }
     case WM_MOUSEACTIVATE:
+#ifdef OASIS_MAP64
+        if (state->child63)break; /* native map activation on real touch */
+#endif
         return 3;
     case WM_DOWN:
         state->entry_pressed = display_allowed(state->entry_owner);
@@ -1354,7 +1360,11 @@ static void entry_reason63(unsigned reason){
     static const W *const msg[]={L"O63 shot\r\n",L"O63 owner\r\n",L"O63 display\r\n",
         L"O63 geometry\r\n",L"O63 created\r\n",L"O63 refused\r\n",L"O63 exposed\r\n",
         L"O63 occluded\r\n",L"O63 hidden\r\n",L"O63 revoked\r\n",L"O63 vacant\r\n",
-        L"O63 foreign\r\n",L"O63 render\r\n"};
+        L"O63 foreign\r\n",L"O63 render\r\n"
+#ifdef OASIS_MAP64
+        ,L"O63 child\r\n"
+#endif
+    };
     if (home_state.entry_reason63!=reason+1){
         home_state.entry_reason63=reason+1;
         OutputDebugStringW(msg[reason]);
@@ -1368,7 +1378,18 @@ static void update_entry(CE_HANDLE message_window)
     HomeState *state = &home_state;
     const int selected = stock_home_active_shot() == 12;
     if (state->entry) {
+#ifdef OASIS_MAP64
+        /* A real child is clipped to the map. A popup may own foreground
+         * without invalidating the underlying map. Never grant input or
+         * open Home from this test: entry_proc rechecks the foreground. */
+        CE_HANDLE parent=GetParent(state->entry);
+        const int clipped=state->child63 && selected && parent && parent==stock_home_map_window() &&
+            IsWindowVisible(parent) && !FindWindowW(projection_class,0) &&
+            !stock_home_tpeg_visible() && i30_stock_display_safe();
+        if (!selected || (!clipped && !display_allowed(state->entry_owner))) {
+#else
         if (!selected || !display_allowed(state->entry_owner)) {
+#endif
             entry_reason63(9);
             close_entry();
         }
@@ -1430,6 +1451,21 @@ static void update_entry(CE_HANDLE message_window)
     state->entry_owner = owner;
 #ifdef OASIS_SETTINGS63
     state->entry_refresh63=2;
+#ifdef OASIS_MAP64
+    state->child63=0;
+    CE_HANDLE render=stock_home_map_window();
+    CeRect bounds;
+    CePoint base={0,0};
+    if (render && map_owner(render)==owner && IsWindowVisible(render) && !origin.x && !origin.y &&
+        GetClientRect(render,&bounds) && full_map_client(bounds) &&
+        ClientToScreen(render,&base) && !base.y && (base.x==0 || base.x==SCREEN_WIDTH)) {
+        /* WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS. No topmost flag,
+         * no activation request, no popup cleanup belonging to another UI. */
+        state->entry=CreateWindowExW(0,entry_class,L"홈",0x54000000U,ENTRY_X,ENTRY_Y,
+                                     ENTRY_WIDTH,ENTRY_HEIGHT,render,0,module,0);
+        if(state->entry){state->child63=1;entry_reason63(13);return;}
+    }
+#endif
 #endif
     state->entry = CreateWindowExW(0x08000000U, entry_class, L"홈", 0x84000000U,
         origin.x + ENTRY_X, origin.y + ENTRY_Y, ENTRY_WIDTH, ENTRY_HEIGHT, owner, 0, module, 0);
@@ -2255,6 +2291,36 @@ int i30_home_preprocess(uint32_t *message)
                     refresh_map_view();
             }
         }
+#ifdef OASIS_MAP64
+        /* On .061 the visible map may dispatch LCD input to its foreground
+         * plane while the child renders exactly one screen to the right.
+         * Never translate arbitrary same-process windows or covered points. */
+        if (state->entry && state->child63 && window && window!=state->entry &&
+            (msg==WM_DOWN || (state->entry_pressed && (msg==WM_UP || msg==WM_MOUSEMOVE)))) {
+            CePoint p={(int16_t)message[3],(int16_t)(message[3]>>16)};
+            CePoint base={0,0}, corner={0,0}, origin;
+            CeRect bounds;
+            CE_HANDLE render=stock_home_map_window(), input=window;
+            if ((unsigned)(p.x-ENTRY_X)<ENTRY_WIDTH && (unsigned)(p.y-ENTRY_Y)<ENTRY_HEIGHT &&
+                stock_home_active_shot()==12 && window==GetForegroundWindow() &&
+                (msg==WM_DOWN || window==state->entry_owner) &&
+                render && render==GetParent(state->entry) && IsWindowVisible(state->entry) &&
+                map_owner(render)==window && display_allowed(window) &&
+                home_origin(window,&origin,&input) && !origin.x && !origin.y &&
+                GetClientRect(render,&bounds) && full_map_client(bounds) &&
+                ClientToScreen(render,&base) && base.x==SCREEN_WIDTH && !base.y &&
+                ClientToScreen(state->entry,&corner) &&
+                corner.x==base.x+ENTRY_X && corner.y==ENTRY_Y && WindowFromPoint(p)==window) {
+                if(msg==WM_DOWN) state->entry_owner=window;
+                entry_proc(state->entry,msg,message[2],((p.y-ENTRY_Y)<<16)|(p.x-ENTRY_X));
+                return 1;
+            }
+            if (state->entry_pressed) {
+                if (msg!=WM_MOUSEMOVE) entry_proc(state->entry,WM_CANCELMODE,0,0);
+                return 1;
+            }
+        }
+#endif
         if (state->entry && window == state->entry) {
             DispatchMessageW(message);
             return 1;

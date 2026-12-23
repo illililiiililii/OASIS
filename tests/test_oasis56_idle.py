@@ -43,6 +43,34 @@ class HomeIdle(unittest.TestCase):
         with self.assertRaises(Empty):
             self.h.service_idle_touch(0)
 
+    def test_backup_requires_new_camera_frames_and_nonblack_return(self):
+        from PIL import Image
+        from unittest.mock import patch
+        h = self.h
+        folder = Path(__file__).resolve().parents[1]/"docs/research/gd13my-hardware-acceleration/oasis64"
+        h.cpu = SimpleNamespace(mem_read=None)
+        h.contains_ram = None
+        h.micom = SimpleNamespace(report_rear_view=lambda active: None)
+
+        def snapshot(stem):
+            with Image.open(folder/(stem+".png")) as frame:
+                raw = frame.convert("RGB").tobytes()
+            h.display = SimpleNamespace(capture_rgb=lambda *a: (None,raw))
+            h.save("lcd")
+
+        with patch("sys.argv",["offline","--backup63","test"]):
+            self.path.write_text("rear")
+            h.operator_input()
+            for stem in ("black","rear","rear"):
+                snapshot(stem)
+            self.assertEqual(h.camera64,[{81}])
+            self.path.write_text("clear")
+            h.operator_input()
+            snapshot("black")
+            self.assertFalse(h.return64)
+            snapshot("after")
+            self.assertTrue(h.return64)
+
     def test_both_gear_edges_before_ready(self):
         h = self.h
         h.navigation_ready = False
