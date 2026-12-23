@@ -128,8 +128,12 @@ def screen(machine, pic):
         else:
             packed = b''.join(data[i*stride:i*stride+1600] for i in range(480))
         rendered = machine.reference_display.convert_uyvy(packed, 800, 480, 1600, (800, 480))
-        result.update(vid=vid, plane_pa=pa, plane_sha256=sha(packed),
-                      visible=sha(packed) == pic['packed_sha256'] and sha(rendered) == result['lcd_rgb'])
+        packed_hash = sha(packed)
+        arrived = packed_hash == pic['packed_sha256']
+        scanned = sha(rendered) == result['lcd_rgb']
+        result.update(vid=vid, plane_pa=pa, plane_sha256=packed_hash,
+                      dsp_matches_plane=arrived, plane_matches_lcd=scanned,
+                      visible=arrived and scanned)
     return result
 
 

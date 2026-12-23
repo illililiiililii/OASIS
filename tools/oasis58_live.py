@@ -148,14 +148,17 @@ class Fusion(g.Interruptions):
                     # overlay can hide AA even when the overlay count is nonzero.
                     from av9_lcd import camera_number, lcd_pixels
                     info, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
-                    number = digest = None
+                    number = digest = fm_body = dmb_body = None
                     if frame and len(frame)>=1152000 and (info['width'],info['height'])==(800,480):
                         digest = sha256(frame[-1152000:]).hexdigest()
                         number = camera_number(lcd_pixels((800,480),frame))
+                        fm_body = self.fm_body(frame)
+                        dmb_body = type(self).stock_dmb58(frame)
                     self.record('failure71', lcd_rgb=digest, numbered=number,
                                 camera_active=self.rear_camera.started is not None,
                                 issued=self.rear_camera.frames, no_target=bool(getattr(self,'notarget61',False)),
-                                overlays=len(self.display.uyvy))
+                                fm_body=fm_body, dmb_body=dmb_body,
+                                slots=len(self.display.uyvy), overlays=info.get('uyvy_planes'))
                 if getattr(self.args,'product61',None) and (self.reason or
                         getattr(self,'primary_epoch61',0)!=self.starts):
                     # Keep the original verdict. Never count an unowned frame.
