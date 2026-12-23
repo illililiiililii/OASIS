@@ -111,7 +111,7 @@ class MapRoute65(unittest.TestCase):
 
 class MapRoute66(MapRoute65):
     trial = 3
-    pin = 'b83b54043a25e668bd4a570d8ed2f44b2ca34f2834550ec11430db05c444967d'
+    pin = '9e25c14981ee3bea3d6c36a240da6d3d2833f357b5d234b1035a3de60196ba3f'
     extra = ('waveOutOpen','waveOutPrepareHeader','waveOutWrite','waveOutReset',
              'waveOutUnprepareHeader','waveOutClose','Sleep')
 

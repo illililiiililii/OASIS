@@ -24,7 +24,10 @@ def schedule(stock=False, source='tab64f'):
             *((3800000+28000*i,'615 244') for i in range(7)))]
         # One physical tap outside artwork, inside the new lower touch margin.
         seq[36]=(seq[36][0],'tap 778 461')
-        return seq[:7]+extra+[(t+4100000,op) for t,op in seq[7:]]
+        # The preview runs on a separate worker. Leave the panel open after
+        # each preview instead of using Back while the second is playing.
+        extra=[(t+500000*(i>=12)+500000*(i>=16),op) for i,(t,op) in enumerate(extra)]
+        return seq[:7]+extra+[(t+5100000,op) for t,op in seq[7:]]
     if source=='original66':
         if stock: raise ValueError('the stock system has no shortcut backup')
         # No inserted rear touches or post-release tap to wake a stalled guest.
@@ -74,6 +77,19 @@ def observed(base, stock, source):
         def __init__(self, *args, **kw):
             super().__init__(*args, **kw)
             self.plan = schedule(stock, source)
+            if source=='chime66':
+                # Offline Home does not attach the .061 audio sink used by AA.
+                # Drive the real guest wave headers with the existing SDMA model.
+                from gd13my_guest_audio import MCBSP_RATE
+                from oasis54_home import v
+                if self.dma.playback_clock is not None or self.dma.playback_sink is not None:
+                    raise ValueError('another sink already owns playback')
+                self.audio_bytes66=0
+                def count66(port,data):
+                    if any(data):
+                        self.audio_bytes66+=len(data)
+                self.dma.playback_clock=(v.GUEST_TICKS_PER_SECOND,MCBSP_RATE)
+                self.dma.playback_sink=count66
             self.sequence65 = 0
             self.start65 = monotonic()
             self.prev65 = None
@@ -98,7 +114,7 @@ def observed(base, stock, source):
             # Host-only capture budget for slow read-only instruction hooks.
             result = super().run_window(2 * seconds)
             if source=='chime66':
-                print('preview66', [self.uart.output.count(b'O66 '+m) for m in (b'done',b'stopped',b'outstanding')])
+                print('preview66', [self.uart.output.count(b'O66 '+m) for m in (b'done',b'stopped',b'outstanding',b'open',b'write',b'cancel',b'timeout')])
             if self.plan or not self.closing.is_set() or result['stop'] != 'guest_stopped':
                 raise RuntimeError('incomplete settings replay')
             return result
@@ -132,6 +148,12 @@ def observed(base, stock, source):
         def operator_input(self):
             tick = self.clock_ticks()
             p = self.output.parent / 'input'
+            if source=='chime66':
+                marks=tuple(self.uart.output.count(b'O66 '+m) for m in
+                            (b'done',b'stopped',b'outstanding',b'open',b'write',b'cancel',b'timeout'))
+                if marks!=getattr(self,'marks66',None):
+                    print('sound',tick,marks,self.audio_bytes66,flush=True)
+                    self.marks66=marks
             if self.plan and tick >= self.plan[0][0] and not p.exists():
                 self.issue65()
             super().operator_input()

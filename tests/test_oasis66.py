@@ -25,6 +25,28 @@ class Replay66(unittest.TestCase):
         tail[-5] = "tap 778 461"
         self.assertEqual([op for _, op in plan[-12:]], tail)
 
+    def test_audition_is_offline_only(self):
+        import sys
+        from unittest.mock import patch
+
+        import oasis47_phone
+        import oasis66_audition
+
+        with self.assertRaises(ValueError):
+            oasis66_audition.trial(object, 100)
+        with patch.object(sys, "argv", ["test", "--preview66", "test"]):
+            for kw in [
+                {},
+                {"map65": 3},
+                {"offline55": "test", "map65": 2},
+                {"offline55": "test", "map65": 3, "controls": object()},
+            ]:
+                with self.assertRaisesRegex(ValueError, "offline chime"):
+                    oasis47_phone.main(**kw)
+        plan = schedule(False, "chime66")
+        self.assertEqual(plan[18][1], "tap 690 223")
+        self.assertEqual(plan[22][1], "tap 690 277")
+
     def test_credit_and_stop(self):
         rows = []
 

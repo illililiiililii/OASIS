@@ -42,8 +42,10 @@ static U preview66(void *arg){
     p->h.lpData=(char*)p->samples;
     p->h.dwBufferLength=sizeof(p->samples);
     if(settings55.playing66!=1 || waveOutOpen(&wave,WAVE_MAPPER,&f,0,0,0))goto done;
+    OutputDebugStringW(L"O66 open\r\n");
     if(!waveOutPrepareHeader(wave,&p->h,sizeof(p->h))){
         if(settings55.playing66==1 && !waveOutWrite(wave,&p->h,sizeof(p->h))){
+            OutputDebugStringW(L"O66 write\r\n");
             volatile WAVEHDR *header=&p->h;
             U start=GetTickCount();
             for(int i=0;i<100 && settings55.playing66==1;i++){
@@ -51,7 +53,12 @@ static U preview66(void *arg){
                 if(GetTickCount()-start>=900)break;
                 Sleep(10);
             }
-            if(!ok && waveOutReset(wave))goto quarantine;
+            if(!ok){
+                if(settings55.playing66!=1)OutputDebugStringW(L"O66 cancel\r\n");
+                else if((header->dwFlags&(WHDR_INQUEUE|WHDR_DONE))==WHDR_DONE)ok=1;
+                else OutputDebugStringW(L"O66 timeout\r\n");
+                if(!ok && waveOutReset(wave))goto quarantine;
+            }
         }
         if(waveOutUnprepareHeader(wave,&p->h,sizeof(p->h)))goto quarantine;
     }
@@ -69,7 +76,7 @@ quarantine:
 static int change66(int a){
     Settings55 *s=&settings55;
     U v=s->tones;
-    if(s->invalid66 || s->playing66 || !owns55() || !save_guard62())return 0;
+    if(s->invalid66 || s->playing66==3 || !owns55() || !save_guard62())return 0;
     if(a==11 || a==12){
         if(observe61() || InterlockedCompareExchange(&s->playing66,1,0))return 0;
         H t=CreateThread(0,0,preview66,(void*)(uintptr_t)(v|(a==12?64:0)),0,0);
