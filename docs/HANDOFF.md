@@ -8,6 +8,8 @@
 
 - 69-3 b69a 실폰에서 고정 DSP 65회 반환, LCD 60회 확인, 71회 IRQ 처리. ACK/보호 정책 유지. 491 DATA에서 146 복호, 슬롯 ACK 139, STOP 뒤 2개와 포커스 처리 중 5개 회수. C64x+ 69.298초 구간 AAC 교집합 0, IN 반환 0. 8.870초 간격 뒤 기존 조각 계속. 종료 시 poll_failure와 IN 취소 미확인 1회, 정상 GOODBYE 실패, 호스트 normal 복귀. ledger(rejoin=True)는 중단·반환 확인 후에만 재시작 수용. 관련 27개 시험 통과.
 
+- 69-4 영상 14→15 헤더 간 8870ms에 DSP 작업 0ms. 65회 작업 직후 모두 영상 ACK 송신 진입. FM 미확인 행 구간 기록 추가. 가상 CE clock69a·b 시계 잔류와 마이 메뉴 회귀 의심. 순정 ARM 시계 분기 9개, PC 단위 시험 32개 통과. 다음은 종료 중 81번 콜백 불확실성과 지도 입력 취소 분리. [기록과 캡처](research/gd13my-hardware-acceleration/oasis69/README.md).
+
 ## OASIS 68 · b279cdf 이후
 
 - 68-1 기준 b279cdf, 작업 트리 정상. tools/oasis58_live.py의 PC probe60+stage64에서 영상 헤더 번호·길이·조각 표시만 95번으로 기록. tools/oasis68_join.py에서 68번 BearSSL 입력의 남은 바이트 및 순서 대조. 병합·누락·겹침 등 6건 통과. 실폰 b68a 기본형 ringbase66 DSP 진행 중. 중단 시 Workspace/astra68/b68a.log, normal68.log 먼저 확인. 이미 종료 시 호스트 복귀 예약, 중복 금지. 다음은 음악 재생 중 FM 왕복, astra61/b68a/stages64.bin 분석, 시계 및 연계 조작. 기존 보호 정책과 두 후방 P0 유지.

@@ -38,6 +38,28 @@ class Windows(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ledger(sample(boundary), rejoin=True)
 
+    def test_gap_intersection_excludes_tail(self):
+        from oasis69_overlap import analyze
+
+        rows = [
+            (t, 0, k, c, a, b, 0, 0)
+            for t, k, c, a, b in [
+                (1, 95, 3, 1, 7),
+                (2, 68, 3, 1, 1),
+                (4, 1, 4, 0, 0),
+                (6, 95, 3, 2, 7),
+                (9, 68, 3, 1, 1),
+            ]
+        ]
+        self.assertEqual(analyze(rows, [(3, 8)])["worker_inside_gap_ms"], 3e-6)
+
+    def test_worker_boundaries(self):
+        rows = [(0, 0, 1, 3), (2, 0, 76, 1), (3, 0, 70, 3), (6, 0, 70, 3)]
+        r = overlap(rows, [(2, 3), (4, 5)])
+        self.assertEqual(
+            (r["markers_inside"], r["next_video70"], r["usb_returns_inside"]), (1, 2, 1)
+        )
+
     def test_overlap(self):
         events = [
             (1, 78, 4),

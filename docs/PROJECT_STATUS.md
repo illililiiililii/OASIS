@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 69
+
+[PC 시험](research/gd13my-hardware-acceleration/oasis69/README.md)에서 DSP 외부의 영상 공백과 종료 실패 확인. 시계 및 마이 메뉴 미해결. 음원 12종 로컬 검토 대기.
+
 ## OASIS 68
 
 기본형 실폰 admit68로 AAC 복호 후 선점과 큐 정리를 구분했다. FM 전환 3회 미확인, 지도 시계 잔류 재현. 개선형 마이 메뉴 가상 CE 확인. 실기 HOLD. [결과](research/gd13my-hardware-acceleration/oasis68/README.md)

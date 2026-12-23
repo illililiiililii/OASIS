@@ -27,6 +27,18 @@ def classify(prior, current, final):
             else "other"
         )
         sums[key] += 1
+    if sums["other"]:
+        # Keep inclusive LCD coordinates only. A partial redraw can span
+        # multiple bands. No inference of ownership from a matching colour.
+        bands = []
+        for i in range(75, 480):
+            if current[i] in (prior[i], final[i]):
+                continue
+            if bands and bands[-1][1] + 1 == i:
+                bands[-1][1] = i
+            else:
+                bands.append([i, i])
+        sums["other_bands69"] = bands
     return sums
 
 

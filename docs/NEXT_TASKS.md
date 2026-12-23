@@ -1,5 +1,9 @@
 # 다음 작업
 
+## OASIS 69 이후
+
+종료 때 81번 IN·OUT과 poll_failure 선후관계 및 AudioFocus 재허가 후 START 없는 DATA를 분리한다. 지도 소유 프로세스에서 실호출 대조점을 확보하고 바로가기 취소 사유를 계측한다. BT·USB·AV 조작, GPS·Engineering Mode 및 후방 P0는 기존 대기 유지.
+
 ## OASIS 68
 
 FM 종료 표본 행 비교를 우선 확인한다. 지도 시계 분기와 게스트 소비 지연을 분리한다. 35개 기능, 후방 P0, Engineering Mode·Explorer·GPS, 사용자 음원 제작 및 장기 시험은 계속 관리한다. [결과](research/gd13my-hardware-acceleration/oasis68/README.md)
