@@ -10,6 +10,8 @@
 
 - 71-4 s71a~d 후방 3회, FM 1회 모두 화면 검증 실패로 중단. 브리지 회수·일반 USB 복귀 확인. s71b 카메라 #2 발행 당시 #1 표시, s71c 최초 발행 전 실패. s71d 기본 평면과 합성 결과 일치. 기존 failure71.overlays는 슬롯 수였으므로 ack.lcd.overlays로 교차 확인. 이후 DSP→평면, 평면→LCD를 분리하고 결합 조건 유지. 합성 시험과 원장 4건 통과. 실폰 재합류·정상 종료 미확인.
 
+- 71-5 [통합 기록](research/gd13my-hardware-acceleration/oasis71/README.md) 및 [35개 기능](research/gd13my-hardware-acceleration/oasis71/FEATURES.md). 지도 갱신은 있으나 0x8bfe4·0x19208은 6회 이후 정지. 수신자 미확인 보정 제외. map65=9 관찰과 8 음원 후보 재빌드 해시 일치. 다음은 화면 실패 경계와 순정 타이머 등록 추적, 10번 안내 설정 복원 확인.
+
 ## OASIS 70 · 832ae15 이후
 
 - 70-1 3cd8597 이후 승인 검토용 음원 변경까지 832ae15에서 승계. PC 전용 map65=6은 pairs90 현대03·제네시스02 WAV 4개 해시 고정 후 모노 48k PCM16으로 변환. p70a 가상 CE O66 done 2회, 미확인 반환 0. 사용자가 새 굿바이 G4 E4 D4 C4 G3 C4를 요청하여 Workspace/astra70/six에 새 PC 청취본 저장. MIDI 음높이·박자·해제 및 ZIP 8개 대조 완료. 새 굿바이 선택 대기이며 p70a와 구분. 시동 이벤트와 물리 출력 미연동.

@@ -2505,3 +2505,10 @@ int i30_home_preprocess(uint32_t *message)
         DispatchMessageW(message);
     return panel_target;
 }
+
+#ifdef OASIS_TIME71
+void mark_time71(unsigned site)
+{
+    OutputDebugStringW(site==1 ? L"O71 timer\r\n" : site==2 ? L"O71 update\r\n" : L"O71 refresh\r\n");
+}
+#endif

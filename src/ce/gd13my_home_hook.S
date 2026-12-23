@@ -175,3 +175,21 @@ stock62:
     ldr     r4, [sp]
     b       stock_menu_resume62
 #endif
+
+#ifdef OASIS_TIME71
+/* Offline .061 only. Record function entry, then replay the original push. */
+.text
+.macro watch71 name, label, saved, resume
+.global \name
+\name:
+    push {r0-r3,ip,lr}
+    mov r0, #\label
+    bl mark_time71
+    pop {r0-r3,ip,lr}
+    .word \saved
+    b \resume
+.endm
+watch71 timer71, 1, 0xe92d4070, timer71_back
+watch71 update71, 2, 0xe92d47f0, update71_back
+watch71 refresh71, 3, 0xe92d4030, refresh71_back
+#endif
