@@ -1,4 +1,4 @@
-"""Read-only .061 camera acquisition chronology. Never changes the rear verdict."""
+"""Read-only .061 acquisition evidence. A setup surface is never a camera frame."""
 from oasis68_planes import overlay_geometry73
 
 
@@ -19,6 +19,11 @@ def observe(run, edge=None):
     if edge == "request":
         run.samples74 = 0
     snapshot = state(run.rear_camera), overlay_geometry73(run.display, run.contains_ram)
+    if edge == "request":
+        run.initial74 = snapshot[0]
+        run.raw74 = None
+    if setup_plane(snapshot[1]) and snapshot[0]["frames"] == run.initial74["frames"]:
+        run.raw74 = setup_plane(snapshot[1])
     if hasattr(run, "pending74"):
         pa, base, irq = run.pending74
         if snapshot[0]["frames"] > base and snapshot[0]["address"] != pa:
@@ -49,11 +54,32 @@ def setup_plane(planes):
 
 def acquired(pending, isp, planes):
     pa, frames, irq = pending
-    return (isp["frames"] > frames and isp["irq"] > irq and isp["address"] == pa
+    return isp["frames"] > frames and isp["irq"] > irq and capturing(pa, isp, planes)
+
+
+def capturing(pa, isp, planes):
+    return (isp["address"] == pa
             and isp["pitch"] == 1440 and isp["active"] and isp["lock"]
             and isp["on"] and isp["write"] and isp["clock"]
             and planes == [dict(vid=2, pa=pa, dest=[0, 0, 800, 480],
                                 source=[700, 476], stride=1440, span=685400)])
+
+
+def setup_witness(initial, raw, cam, planes):
+    if not initial or not cam["lock"] or cam["rejected"] != initial["rejected"]:
+        return None
+    frames, irq = initial["frames"], initial["irq"]
+    if cam["irq"] != irq:
+        return None
+    if (cam["frames"] == frames and not any(cam[k] for k in ("active", "on", "clock", "write"))):
+        pa = setup_plane(planes)
+        if pa:
+            return pa, frames, irq
+    # The first written field may still be behind the opaque primary.
+    # Require the preceding full-size acquisition plane at this same address.
+    if raw and cam["frames"] == frames + 1 and capturing(raw, cam, planes):
+        return raw, frames, irq
+    return None
 
 
 def pre_capture(run, lcd):
@@ -61,12 +87,9 @@ def pre_capture(run, lcd):
             or run.phase57 != "rear" or lcd["overlays"] != 1 or "vid" in lcd):
         return False
     cam = state(run.rear_camera)
-    if (cam["frames"] != run.first_cam57 or cam["active"] or cam["on"]
-            or cam["clock"] or cam["write"] or not cam["lock"]):
-        return False
-    pa = setup_plane(overlay_geometry73(run.display, run.contains_ram))
-    witness = (pa, cam["frames"], cam["irq"])
-    if not pa or getattr(run, "pending74", witness) != witness:
+    witness = setup_witness(run.initial74, run.raw74, cam,
+                            overlay_geometry73(run.display, run.contains_ram))
+    if not witness or getattr(run, "pending74", witness) != witness:
         return False
     run.pending74 = witness
     observe(run, "preroll")

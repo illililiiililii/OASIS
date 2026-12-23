@@ -49,7 +49,7 @@ class Handoff(unittest.TestCase):
         from oasis58_review import pictures61
         raw = dict(vid=2, pa=4096, dest=[0, 0, 800, 480], source=[720, 480], stride=1440, span=691200)
         crop = dict(raw, source=[700, 476], span=685400)
-        isp = dict(lock=True, clock=False, write=False, on=False, active=False, frames=100, irq=97)
+        isp = dict(lock=True, clock=False, write=False, on=False, active=False, frames=100, irq=97, rejected=0)
         active = dict(isp, clock=True, write=True, on=True, active=True, frames=103, irq=98,
                       address=4096, pitch=1440)
         begin = dict(event='capture74', edge='preroll', isp=isp, planes=[raw])
@@ -58,10 +58,17 @@ class Handoff(unittest.TestCase):
                      planes=1, no_target72=True,
                      lcd72=dict(overlays=1, lcd_rgb=sha256(bytes(1152000)).hexdigest()))
         def check(ready=dma, count=2, prior=begin, shown=blank):
-            result = pictures61([dict(event='start58', decoder='dsp'), prior, shown, ready,
+            result = pictures61([dict(event='start58', decoder='dsp'),
+                                 dict(begin, edge='request', planes=[]), prior, shown, ready,
                                  dict(event='clear', numbers=count), dict(event='end', pictures=1, retired=1)])
             return not (result['unknown'] or result['errors'])
         self.assertTrue(check())
+        from oasis74_camera import setup_witness
+        first = dict(active, frames=101, irq=97)
+        self.assertEqual(setup_witness(isp, 4096, first, [crop]), (4096, 100, 97))
+        for invalid in (dict(frames=102), dict(irq=98), dict(rejected=1), dict(address=8192)):
+            self.assertIsNone(setup_witness(isp, 4096, dict(first, **invalid), [crop]))
+        self.assertIsNone(setup_witness(isp, None, first, [crop]))
         self.assertFalse(check(count=1))
         self.assertFalse(check(shown=dict(blank, no_target72=False)))
         self.assertFalse(check(prior=dict(begin, planes=[crop])))

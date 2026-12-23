@@ -45,7 +45,7 @@ def pictures61(rows):
     decoder = None
     errors = []
     painting = False
-    layers = setup = pending = header = None
+    layers = setup = pending = header = initial = raw = None
     waiting_clear = False
     stream = None
     stopped = 0
@@ -55,12 +55,14 @@ def pictures61(rows):
         if event == 'layers':
             layers = r
         if event == 'capture74':
-            from oasis74_camera import acquired, setup_plane
+            from oasis74_camera import acquired, setup_plane, setup_witness
             isp = r['isp']
+            if r['edge'] == 'request':
+                initial, raw, setup = isp, None, None
+            if initial and isp['frames'] == initial['frames'] and setup_plane(r['planes']):
+                raw = setup_plane(r['planes'])
             if r['edge'] == 'preroll':
-                pa = setup_plane(r['planes'])
-                setup = (pa, isp['frames'], isp['irq']) if (pa and isp['lock'] and
-                        not any(isp[k] for k in ('on','write','clock','active'))) else None
+                setup = setup_witness(initial, raw, isp, r['planes'])
             elif pending and acquired(pending, isp, r['planes']):
                 pending = None
         if waiting_clear and event in ('clear','start58','end','rear','fm'):
