@@ -1,6 +1,7 @@
 """Exercise the home shortcut and original navigation volume in a disposable .061 guest."""
 
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 from PIL import Image
@@ -9,6 +10,31 @@ import oasis47_phone as phone
 import oasis54_home as home
 from oasis65_replay import schedule
 from oasis68_clock import Clock
+
+
+def watch_volume(guest):
+    """Read-only .061 dispatch trace. No general event log or real phone input."""
+    from observe_navi56 import Navigator
+    from gd13my_arm import instruction
+    from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R3
+
+    class PointerTrace(Navigator):
+        def note(self, **row):
+            pass
+
+        def receive(self, cpu, pc, size, _):
+            if guest.sequence65 < 13 or size != 4:
+                return
+            msg = cpu.reg_read(UC_ARM_REG_R1)
+            if msg not in (0x201, 0x202, 0x203):
+                return
+            point = cpu.reg_read(UC_ARM_REG_R3)
+            hwnd = cpu.reg_read(UC_ARM_REG_R0)
+            print("pointer73", guest.clock_ticks(), hex(pc), self.identity(cpu),
+                  self.windows.get(hwnd), hex(msg), point & 65535, point >> 16,
+                  instruction(cpu, 0x283f74) == 0x327050, flush=True)
+
+    return PointerTrace(guest)
 
 
 class Volume72(Clock):
@@ -36,6 +62,15 @@ class Volume72(Clock):
                     refs.append(self.panel(image))
                 self.steps72.append((refs, action))
         self.next72 = start
+        self.seen73 = None
+        self.frames73 = set()
+        self.observer73 = watch_volume(self)
+
+    def submit_input(self, sample, ticks):
+        before = self.held_contact
+        super().submit_input(sample, ticks)
+        if (before is None) != (self.held_contact is None) and self.sequence65 >= 13:
+            print("contact73", ticks, sample, flush=True)
 
     @staticmethod
     def panel(image):
@@ -53,7 +88,21 @@ class Volume72(Clock):
             _, pixels = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
             if pixels and len(pixels) >= 1152000:
                 lcd = Image.frombytes("RGB", (800, 480), bytes(pixels[-1152000:]))
-                if self.panel(lcd) in self.steps72[0][0]:
+                panel = self.panel(lcd)
+                digest = sha256(panel).digest()
+                if digest not in self.frames73 and len(self.frames73) < 24:
+                    self.frames73.add(digest)
+                    self.save(f"transition{len(self.frames73)}")
+                    print("transition73", tick, len(self.frames73), flush=True)
+                # A painted panel can still belong to the opening gesture.
+                # Require a released pointer and a stable, exact panel on
+                # two distinct CE ticks before a new operator gesture.
+                if (panel not in self.steps72[0][0] or self.held_contact is not None
+                        or not self.pointer.empty() or self.touch.pending is not None):
+                    self.seen73 = None
+                    return
+                if self.seen73 == panel:
+                    self.seen73 = None
                     _, action = self.steps72.pop(0)
                     self.save(f"match{3 - len(self.steps72)}")
                     print("panel72", tick, len(self.steps72), flush=True)
@@ -61,6 +110,8 @@ class Volume72(Clock):
                         self.plan.insert(0, (tick, action))
                     else:
                         Volume72.restored = True
+                elif self.seen73 != panel:
+                    self.seen73 = panel
 
     def operator_input(self):
         self.observe_panel72()

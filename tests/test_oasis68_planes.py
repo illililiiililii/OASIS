@@ -85,6 +85,52 @@ class Plane(unittest.TestCase):
             self.assertFalse(result["errors"])
             self.assertEqual((result["visible"], result["transitions"]), (0, 1))
 
+    def test_primary_route_requires_current_owner_and_same_start(self):
+        from types import SimpleNamespace as N
+        from oasis58_live import Fusion
+        run = N(phase57="fm", fm_cycle67=True, rear_camera=N(started=None),
+                notarget61=True, primary_epoch61=1, starts=1, primary61="a")
+        match = Fusion.primary_handoff73
+        self.assertTrue(match(run, "a", "a"))
+        self.assertFalse(match(run, "b", "b"))
+        self.assertFalse(match(run, "a", "b"))
+        for override in (dict(phase57="rear"), dict(starts=2), dict(notarget61=False),
+                         dict(fm_cycle67=False), dict(rear_camera=N(started=5))):
+            self.assertFalse(match(N(**{**vars(run), **override}), "a", "a"))
+
+    def test_no_target_fm_dispatch_cannot_count_visible_frame(self):
+        from hashlib import sha256
+        from types import SimpleNamespace as N
+        from unittest.mock import Mock, patch
+        from oasis58_live import Fusion
+
+        class Guest(Fusion):
+            def __init__(self):
+                pass
+
+        m = Guest()
+        frame = b"z"*1152000
+        m.primary61 = sha256(frame).hexdigest()
+        m.phase57, m.fm_cycle67, m.notarget61 = "fm", True, True
+        m.primary_epoch61 = m.starts = m.observed = m.acks = m.verified = 1
+        m.previous_ack_tick, m.stream_base = 3, 0
+        m.display = N(capture_rgb=lambda *args: ({}, frame))
+        m.cpu, m.contains_ram, m.record = Mock(), Mock(), Mock()
+        m.clock_ticks = lambda: 10
+        m.rear_camera, m.uart = N(started=None), N(output=b"")
+        m.rows68, m.pending68, m.fm_strips72 = [1], [], {}
+        m.fm_body = lambda pixels: False
+        m.authenticated, m.args = True, N(trace_primary61=True)
+        pic = dict(submit=4, reply=5, irq_ack=6, released=7, seq=2, fenced=True,
+                   status=0, missing=0, outside=False, size=8, consumed=8)
+        m.options = N(pictures=[{}, pic])
+        lcd = dict(visible=False, overlays=0, lcd_rgb=m.primary61)
+        with patch("oasis58_live.screen", return_value=lcd):
+            self.assertTrue(m.transition57())
+        self.assertTrue(m.paint_pending73)
+        self.assertEqual((m.acks, m.observed, m.verified), (2, 2, 1))
+        self.assertEqual(m.record.call_args.args[0], "no-target61")
+
     def test_row_proof(self):
         prior = bytes(1152000)
         final = b"x" * 1152000

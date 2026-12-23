@@ -415,7 +415,21 @@ class Fusion(g.Interruptions):
                     from oasis68_planes import fm_strip
                     self.pending68.append((self.observed+1,lines(rgb)))
                     self.fm_strips72[self.observed+1]=fm_strip(rgb)
+                    # The generic FM branch consumes unknown frames before
+                    # trace_primary61 can prove a no-target handoff. Check
+                    # only the current epoch's previously recorded base.
+                    if (self.primary_handoff73(primary, lcd)
+                            and self.trace_primary61()):
+                        self.paint_pending73 = True
+                        return True
         return super().transition57() or self.trace_primary61()
+
+    def primary_handoff73(self, primary, lcd):
+        return (self.phase57 == 'fm' and getattr(self, 'fm_cycle67', False)
+                and self.rear_camera.started is None
+                and getattr(self, 'notarget61', False)
+                and getattr(self, 'primary_epoch61', None) == self.starts
+                and bool(primary) and primary == lcd == getattr(self, 'primary61', None))
 
 
 def launch(args, card, tmp, log):
