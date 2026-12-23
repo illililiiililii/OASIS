@@ -18,6 +18,8 @@ class Controls:
         self.armed=None
         self.cycles+=1
         self.clear_at=tick+3*phone.v.GUEST_TICKS_PER_SECOND
+        if getattr(m, 'observe_rear72', None):
+            m.observe_rear72(True)
         m.micom.report_rear_view(True)
         print('rear',self.cycles,tick,flush=True)
         m.report_media()
@@ -28,6 +30,8 @@ class Controls:
         if self.clear_at is not None and tick>=self.clear_at:
             m.micom.report_rear_view(False)
             self.clear_at=None
+            if getattr(m, 'observe_rear72', None):
+                m.observe_rear72(False)
             print('clear',self.cycles,tick,flush=True)
         if self.armed is not None and m.first:
             music,wave,loss,stops,deadline,target=self.armed

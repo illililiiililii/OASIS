@@ -108,7 +108,42 @@ class Fusion(g.Interruptions):
     next58 = 0
     prior_plane57 = prior_rgb58 = None
 
+    manual_rear72 = False
+
+    def observe_rear72(self, entering):
+        # Manual controls still own both MICOM edges at their original ticks.
+        # Route only a valid transition through the existing numbered LCD check.
+        if getattr(self.args, 'stage64', None) != 'late71' or self.args.interruptions:
+            return
+        if entering:
+            if self.phase57 not in ('aa','return','back') or self.rear_camera.started is not None:
+                self.record('rear72-conflict', phase=self.phase57)
+                return
+            self.manual_rear72 = True
+            self.phase57 = 'rear'
+            self.camera57 = set()
+            self.first_cam57 = self.rear_camera.frames
+            self.aa57_count = self.verified
+            self.deadline57_source()
+        elif self.manual_rear72:
+            self.manual_rear72 = False
+            self.record('clear', numbers=len(self.camera57))
+            self.phase57 = 'back'
+            self.aa57_count = self.verified
+            if len(self.camera57) < 2:
+                self.stop_trial('camera visibility')
+
     def record(self, event, **data):
+        if (getattr(self.args,'stage64',None)=='late71' and
+                event in ('ack','camera-transition','blank-transition','held-transition',
+                          'fm-transition','dmb-transition','unverified-transition')):
+            data.update(epoch72=self.starts, phase72=self.phase57,
+                        no_target72=bool(getattr(self,'notarget61',False)),
+                        issued72=self.rear_camera.frames)
+            if event != 'ack' and self.options.pictures:
+                pic=self.options.pictures[-1]
+                data.update(lcd72=screen(self,pic),submit72=pic['submit'],
+                            reply72=pic['reply'],irq72=pic['irq_ack'])
         if event in ('ack','sw58') and data['lcd']['visible']:
             self.prior_rgb58 = data['lcd']['lcd_rgb']
         super().record(event, **data)
@@ -132,6 +167,14 @@ class Fusion(g.Interruptions):
             self.mode58 = 'sw' if serial.rfind(b'F58 D start') > serial.rfind(b'F58 X start') else 'dsp'
             self.record('start58', decoder=self.mode58, stream=starts, base=self.observed)
         pictures = len(self.options.pictures)
+        if getattr(self.args,'stage64',None)=='late71' and pictures==self.observed+1:
+            from oasis72_owner import ack_boundary
+            boundary=ack_boundary(self)
+            if boundary <= self.options.pictures[-1]['submit'] < self.previous_ack_tick:
+                self.record('ack-boundary72',seq=self.options.pictures[-1]['seq'],
+                            sent=boundary,poll=self.previous_ack_tick,
+                            submit=self.options.pictures[-1]['submit'])
+                self.previous_ack_tick=boundary
         count = serial.count(b'O61 DSP no target')
         self.notarget61 = count==getattr(self,'nulls61',0)+1
         self.nulls61 = count
@@ -406,6 +449,9 @@ def launch(args, card, tmp, log):
         g.install_test_filetime(run,guest_hz=v.GUEST_TICKS_PER_SECOND,observer=run.observe)
         attach_playback(run,v.GUEST_TICKS_PER_SECOND)
         run.attach_dsp(args)
+        if args.stage64 == 'late71':
+            import oasis72_owner
+            oasis72_owner.attach(run)
         if args.independent_dsp:
             run.options.worker69_origin = args.stages64.origin
             run.options.worker69_spans = []
