@@ -56,10 +56,11 @@ class Stages:
         print('stages64', self.used // ROW.size, 'truncated', self.dropped, flush=True)
 
 
-def analyze(rows):
+def analyze(rows, *, budget=None):
     """Account for intervals between adjacent, same-stream music DATA observations."""
     samples = defaultdict(list)
     periods = []
+    blocks = []
     start = None
     for i, row in enumerate(rows):
         _, _, event, channel, code, size, seq, request = row
@@ -81,6 +82,8 @@ def analyze(rows):
         if any(b[0]<a[0] or b[1]<a[1] or b[7]-a[7] not in (0,1)
                for a,b in zip(block,block[1:])):
             continue
+        if budget is not None:
+            blocks.append(block)
         periods.append((row[0]-block[0][0],row[1]-block[0][1]))
         for name,left,right in (
             ('aac',(74,4),(11,4)), ('wave',(72,4),(73,4)),
@@ -100,9 +103,61 @@ def analyze(rows):
     if not periods:
         raise ValueError('no uninterrupted AAC periods')
     samples['period'] = periods
+    if budget is not None:
+        budget.update(wait_budget(blocks))
     return {key:[len(values),round(median(a for a,b in values)/1e6,3),
                  round(median(b for a,b in values)*1000/32768,3)]
             for key,values in samples.items()}
+
+
+def wait_budget(blocks):
+    """Disjoint CE wait intervals; a backend return need not mean HCD completion."""
+    total = [0, 0]
+    waits = {1:[0]*6, 2:[0]*6}
+    periods = 0
+    for block in blocks:
+        active = None
+        matched = []
+        for row in block:
+            _, _, kind, ch, code, _, _, req = row
+            if kind==66:
+                if active or ch not in waits:
+                    break
+                active, complete = row, None
+            elif kind==76 and active and ch==active[3]:
+                complete = row
+            elif kind==67:
+                if not active or active[3:5]!=row[3:5]:
+                    break
+                matched.append((active,complete,row))
+                active = None
+        else:
+            if active:
+                continue
+            periods += 1
+            for i in (0,1):
+                total[i] += block[-1][i]-block[0][i]
+            for start,host,end in matched:
+                counts = waits[start[3]]
+                counts[0] += 1
+                counts[1] += end[0]-start[0]
+                counts[2] += end[1]-start[1]
+                if host:
+                    counts[3] += 1
+                    counts[4] += end[0]-host[0]
+                counts[5] += 1 if start[4]>1 else 3 if start[4] else 10
+    if min(total)<=0:
+        return {}
+    result = dict(periods=periods, wall_ms=round(total[0]/1e6,3),
+                  guest_ms=round(total[1]*1000/32768,3))
+    for ch,name in [(1,'in'),(2,'out')]:
+        calls,wall,ticks,returns,tail,requested = waits[ch]
+        result[name] = dict(calls=calls,requested_ms=requested,wall_ms=round(wall/1e6,3),
+                            guest_ms=round(ticks*1000/32768,3),
+                            backend_returns_inside=returns,after_return_ms=round(tail/1e6,3))
+    result['wall_wait_pct']=round(100*sum(x[1] for x in waits.values())/total[0],2)
+    result['guest_wait_pct']=round(100*sum(x[2] for x in waits.values())/total[1],2)
+    return result
 
 
 def streaming(rows):
@@ -158,4 +213,6 @@ if __name__ == '__main__':
     if len(raw)>ROW.size*65536:
         raise ValueError('unbounded trace')
     rows = list(ROW.iter_unpack(raw))
-    print(json.dumps({'stream': streaming(rows), 'ms': analyze(rows)}, indent=2))
+    budget = {}
+    print(json.dumps({'stream': streaming(rows), 'ms': analyze(rows,budget=budget),
+                      'waits':budget}, indent=2))

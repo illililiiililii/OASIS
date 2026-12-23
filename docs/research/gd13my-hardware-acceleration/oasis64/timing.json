@@ -86,6 +86,29 @@
         32.928
       ]
     },
+    "waits": {
+      "periods": 813,
+      "wall_ms": 48454.654,
+      "guest_ms": 26507.599,
+      "in": {
+        "calls": 3683,
+        "requested_ms": 3909,
+        "wall_ms": 15004.122,
+        "guest_ms": 7952.85,
+        "backend_returns_inside": 1163,
+        "after_return_ms": 4159.521
+      },
+      "out": {
+        "calls": 816,
+        "requested_ms": 816,
+        "wall_ms": 6931.187,
+        "guest_ms": 1852.722,
+        "backend_returns_inside": 813,
+        "after_return_ms": 6526.454
+      },
+      "wall_wait_pct": 45.27,
+      "guest_wait_pct": 36.99
+    },
     "flow59": {
       "read_exception": 544,
       "gap_header": 20,
@@ -234,6 +257,29 @@
         55.532,
         28.046
       ]
+    },
+    "waits": {
+      "periods": 839,
+      "wall_ms": 49329.343,
+      "guest_ms": 23526.093,
+      "in": {
+        "calls": 3652,
+        "requested_ms": 3750,
+        "wall_ms": 15599.681,
+        "guest_ms": 6969.421,
+        "backend_returns_inside": 1197,
+        "after_return_ms": 4392.987
+      },
+      "out": {
+        "calls": 839,
+        "requested_ms": 839,
+        "wall_ms": 6995.513,
+        "guest_ms": 1686.615,
+        "backend_returns_inside": 839,
+        "after_return_ms": 6530.018
+      },
+      "wall_wait_pct": 45.8,
+      "guest_wait_pct": 36.79
     },
     "flow59": {
       "read_exception": 411,
@@ -388,6 +434,29 @@
         28.839
       ]
     },
+    "waits": {
+      "periods": 905,
+      "wall_ms": 47844.173,
+      "guest_ms": 25860.901,
+      "in": {
+        "calls": 2813,
+        "requested_ms": 3104,
+        "wall_ms": 13201.799,
+        "guest_ms": 6349.091,
+        "backend_returns_inside": 1254,
+        "after_return_ms": 5677.348
+      },
+      "out": {
+        "calls": 909,
+        "requested_ms": 909,
+        "wall_ms": 7968.315,
+        "guest_ms": 2167.725,
+        "backend_returns_inside": 905,
+        "after_return_ms": 7005.329
+      },
+      "wall_wait_pct": 44.25,
+      "guest_wait_pct": 32.93
+    },
     "flow59": {
       "read_exception": 404,
       "gap_header": 21,
@@ -540,6 +609,29 @@
         48.988,
         28.992
       ]
+    },
+    "waits": {
+      "periods": 755,
+      "wall_ms": 38409.227,
+      "guest_ms": 21638.153,
+      "in": {
+        "calls": 2352,
+        "requested_ms": 2530,
+        "wall_ms": 10528.774,
+        "guest_ms": 5326.324,
+        "backend_returns_inside": 1008,
+        "after_return_ms": 4446.925
+      },
+      "out": {
+        "calls": 758,
+        "requested_ms": 758,
+        "wall_ms": 6612.248,
+        "guest_ms": 1841.187,
+        "backend_returns_inside": 755,
+        "after_return_ms": 5797.031
+      },
+      "wall_wait_pct": 44.63,
+      "guest_wait_pct": 33.12
     },
     "flow59": {
       "read_exception": 406,

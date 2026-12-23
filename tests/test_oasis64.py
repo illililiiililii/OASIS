@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from collections import Counter
-from oasis64_stages import Stages, ROW, analyze, streaming
+from oasis64_stages import Stages, ROW, analyze, streaming, wait_budget
 
 
 class Timing(unittest.TestCase):
@@ -21,6 +21,18 @@ class Timing(unittest.TestCase):
         for r in [(1,4,0x8002,0),(3,4,32772,0),(77,1,0,0)]:
             with self.assertRaises(ValueError):
                 analyze(rows[:3]+[(rows[2][0],123,*r,1,0)]+rows[3:])
+
+    def test_wait_boundary_and_unrelated_backend(self):
+        def point(t,kind,ch):
+            return (t*1_000_000,t*33,kind,ch,3,0,0,1)
+        block=[point(0,1,4),point(1,66,2),point(2,76,2),point(3,76,1),
+               point(9,67,2),point(10,1,4)]
+        budget=wait_budget([block,block[:3],block[2:]])
+        self.assertEqual(budget['periods'],1)
+        self.assertEqual(budget['wall_wait_pct'],80)
+        self.assertEqual(budget['out']['after_return_ms'],7)
+        self.assertEqual(budget['out']['requested_ms'],1)
+        self.assertFalse(wait_budget([block[:2]+block[1:]]))
 
     def test_streaming(self):
         markers=[(64,1,512,0),(76,1,0,512),(1,4,0,1382),(11,4,4096,1),
