@@ -139,7 +139,10 @@ class Interruptions(Run):
         if lcd.get('lcd_rgb') == BLACK:
             if lcd['overlays'] and (lcd.get('vid') != 2 or
                     lcd.get('plane_sha256') != self.prior_plane57):
-                return False
+                from oasis74_camera import pre_capture
+                if not pre_capture(self, lcd):
+                    return False
+                label = 'rear-preroll-transition'
         elif (lcd.get('vid') == 2 and lcd.get('plane_sha256') == self.prior_plane57
                 and lcd.get('lcd_rgb') and lcd['lcd_rgb'] == getattr(self,'prior_rgb58',None)):
             # Exact previous verified LCD and plane, never new AA or camera.
@@ -153,6 +156,9 @@ class Interruptions(Run):
                 return False
             self.camera57.add(number)
             label = 'camera-transition'
+        elif self.phase57 == 'fm' and self.covered_fm74(lcd):
+            self.paint_pending73 = True
+            label = 'fm-covered-transition'
         elif self.phase57 in ('fm','dmb') and (not lcd['overlays'] or
                 lcd.get('plane_sha256') == self.prior_plane57):
             _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
@@ -175,6 +181,14 @@ class Interruptions(Run):
         self.record(label,owner=self.phase57,seq=pic['seq'],
                     retired=pic['released'],planes=lcd['overlays'])
         return True
+
+    def covered_fm74(self, lcd):
+        from oasis68_planes import TRANSITION72
+        return (getattr(self, "fm_cycle67", False)
+                and self.rear_camera.started is None
+                and getattr(self, "base_fm74", None) == lcd.get("lcd_rgb") == TRANSITION72
+                and lcd.get("overlays") == 1 and lcd.get("vid") == 2
+                and lcd.get("dsp_matches_plane") is True and lcd.get("plane_matches_lcd") is False)
 
     last_start57 = -1
 

@@ -45,11 +45,28 @@ def pictures61(rows):
     decoder = None
     errors = []
     painting = False
+    layers = setup = pending = None
+    waiting_clear = False
     stream = None
     stopped = 0
     cancelled = False
     for r in rows:
         event = r['event']
+        if event == 'layers':
+            layers = r
+        if event == 'capture74':
+            from oasis74_camera import acquired, setup_plane
+            isp = r['isp']
+            if r['edge'] == 'preroll':
+                pa = setup_plane(r['planes'])
+                setup = (pa, isp['frames'], isp['irq']) if (pa and isp['lock'] and
+                        not any(isp[k] for k in ('on','write','clock','active'))) else None
+            elif pending and acquired(pending, isp, r['planes']):
+                pending = None
+        if waiting_clear and event in ('clear','start58','end','rear','fm'):
+            if pending or event != 'clear' or r.get('numbers',0)<2:
+                errors.append('unconfirmed camera')
+            waiting_clear = False
         if painting and event in ('nav','start58','fm','rear','end'):
             if event != 'nav' or not r.get('fm') or r.get('planes') or r.get('unresolved'):
                 errors.append('unfinished FM paint')
@@ -84,6 +101,29 @@ def pictures61(rows):
                 visible+=1
             elif event=='no-target61' and r.get('matches_start') is True:
                 hidden+=1
+            elif event == 'rear-preroll-transition':
+                from hashlib import sha256
+                lcd = r.get('lcd72', {})
+                if (setup and (not pending or pending == setup) and r.get('owner') == 'rear'
+                        and r.get('no_target72') and r.get('planes') == lcd.get('overlays') == 1
+                        and 'vid' not in lcd and lcd.get('lcd_rgb') == sha256(bytes(1152000)).hexdigest()):
+                    transitions += 1
+                    pending, waiting_clear = setup, True
+                else:
+                    unknown += 1
+                setup = None
+            elif event == 'fm-covered-transition':
+                from oasis68_planes import TRANSITION72
+                lcd = r.get('lcd72', {})
+                if (layers and layers.get('ticks') == r.get('ticks') and layers.get('pictures') == seen
+                        and r.get('owner') == 'fm' and r.get('planes') == lcd.get('overlays') == 1
+                        and lcd.get('vid') == 2 and lcd.get('dsp_matches_plane') is True
+                        and lcd.get('plane_matches_lcd') is False and lcd.get('visible') is False
+                        and lcd.get('lcd_rgb') == layers.get('primary') == layers.get('lcd') == TRANSITION72):
+                    transitions += 1
+                    painting = True
+                else:
+                    unknown += 1
             elif event == 'fm-paint-transition':
                 from oasis68_planes import TRANSITION72
                 lcd = r.get('lcd72', {})
@@ -100,6 +140,8 @@ def pictures61(rows):
                 transitions+=1
             else:
                 unknown+=1
+    if waiting_clear:
+        errors.append('missing camera release')
     if painting:
         errors.append('unfinished FM paint')
     if not rows or rows[-1].get('pictures')!=seen or rows[-1].get('retired')!=seen:

@@ -136,6 +136,9 @@ class Fusion(g.Interruptions):
         elif self.manual_rear72:
             from oasis74_camera import observe
             observe(self, "clear")
+            if hasattr(self, "pending74"):
+                self.stop_trial("unconfirmed camera DMA")
+                return
             self.manual_rear72 = False
             self.record('clear', numbers=len(self.camera57))
             self.phase57 = 'back'
@@ -149,7 +152,8 @@ class Fusion(g.Interruptions):
             self.strip73 = None
         if (getattr(self.args,'stage64',None)=='late71' and
                 event in ('ack','camera-transition','blank-transition','held-transition',
-                          'fm-transition','fm-paint-transition','dmb-transition','unverified-transition')):
+                          'fm-transition','fm-paint-transition','fm-covered-transition',
+                          'rear-preroll-transition','dmb-transition','unverified-transition')):
             data.update(epoch72=self.starts, phase72=self.phase57,
                         no_target72=bool(getattr(self,'notarget61',False)),
                         issued72=self.rear_camera.frames)
@@ -427,6 +431,7 @@ class Fusion(g.Interruptions):
             primary=digest(layer)
             _, rgb=self.display.capture_rgb(self.cpu.mem_read,self.contains_ram)
             lcd=sha256(rgb[-1152000:]).hexdigest() if rgb else None
+            self.base_fm74 = primary
             self.record('layers', primary=primary, lcd=lcd)
             if (self.phase57=='fm' and getattr(self,'fm_cycle67',False)
                     and getattr(self,'rows68',None) and primary==lcd and rgb):
@@ -556,6 +561,7 @@ def launch(args, card, tmp, log):
             assert not flow['cancel_failure64'], 'uncertain IN buffer quarantined'
             assert not args.stages64.dropped, 'incomplete PC timing trace'
         assert not run.unresolved57, 'unverified display during handoff'
+        assert not hasattr(run, 'pending74'), 'unconfirmed camera DMA'
         assert not getattr(run, 'paint_pending73', False), 'incomplete FM paint'
         if args.manual_exit:
             assert run.reason=='authenticated local exit' and run.verified>=4

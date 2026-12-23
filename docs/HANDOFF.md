@@ -6,6 +6,8 @@
 
 - 74-2 · `oasis_async_replay.py --count 6 --gop 2 --ownership --neutral-control --repeat74 6` 동일 프로세스에서 AA → 순정 DMB 요청 → AA 여섯 번. 96/96 반환, 각 회차 16개 UYVY 해시열 일치. 214.343초, Python 스레드 매회 1, private 77,713,408 → 74,207,232 B, 끝 세 회차 OS 핸들 229. PC 재생기 표본이며 CE 장시간 무누수 판정은 유보한다. 원본 Workspace/astra74/burn74.json. 다음은 실폰 후방과 종료 경계 대조.
 
+- 74-3 · 실폰 rear74a의 FM 13번은 주파수 전 순정 기본면과 LCD 전체 해시 일치, VID2에는 해당 DSP 출력이 남아 기존 판정 실패. rear74b 후방 단독은 720×480 준비 후 536 tick 뒤 같은 주소의 700×476 캡처, 14번호, AA 25+31장, STOP 둘 포함 74/74 반환, IRQ 84/84, 인증 종료와 USB normal. 음악 DATA 없음. PC 관측기는 카메라 준비를 미결로 묶고 실제 동일 주소 캡처·IRQ 및 번호 검증을 요구한다. FM도 정확한 순정 LCD와 직후 FM 완성·평면 해제가 모두 필요하다. 115건 회귀 통과. fm73d 원인 소급 확정 불가. cycle74c에서 FM 결합 재검증 중.
+
 ## OASIS 73 · 4c28a57 이후
 
 - 73-1 PC 전용 Independent.close에서 마지막 poll 전 실패한 Future가 누락되는 회귀를 재현. 직렬 종료 명령 뒤 오류를 확인하고 executor join 이후에만 shadow와 원본 참조를 정리. test_oasis_async 20건 통과. bt73a는 변경 전 프로세스. 물리 DMA 종료 근거로 사용하지 않는다.

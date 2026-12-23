@@ -41,3 +41,50 @@ class Acquisition(unittest.TestCase):
         self.assertEqual(g.record.call_count, 3)
         self.assertEqual(g.record.call_args.kwargs["isp"]["frames"], 2)
         self.assertEqual(g.record.call_args.kwargs["edge"], "failure")
+
+
+class Handoff(unittest.TestCase):
+    def test_camera_requires_dma_irq_crop_and_numbered_release(self):
+        from hashlib import sha256
+        from oasis58_review import pictures61
+        raw = dict(vid=2, pa=4096, dest=[0, 0, 800, 480], source=[720, 480], stride=1440, span=691200)
+        crop = dict(raw, source=[700, 476], span=685400)
+        isp = dict(lock=True, clock=False, write=False, on=False, active=False, frames=100, irq=97)
+        active = dict(isp, clock=True, write=True, on=True, active=True, frames=103, irq=98,
+                      address=4096, pitch=1440)
+        begin = dict(event='capture74', edge='preroll', isp=isp, planes=[raw])
+        dma = dict(event='capture74', edge='acquired', isp=active, planes=[crop])
+        blank = dict(event='rear-preroll-transition', seq=1, owner='rear', pictures=1,
+                     planes=1, no_target72=True,
+                     lcd72=dict(overlays=1, lcd_rgb=sha256(bytes(1152000)).hexdigest()))
+        def check(ready=dma, count=2, prior=begin, shown=blank):
+            result = pictures61([dict(event='start58', decoder='dsp'), prior, shown, ready,
+                                 dict(event='clear', numbers=count), dict(event='end', pictures=1, retired=1)])
+            return not (result['unknown'] or result['errors'])
+        self.assertTrue(check())
+        self.assertFalse(check(count=1))
+        self.assertFalse(check(shown=dict(blank, no_target72=False)))
+        self.assertFalse(check(prior=dict(begin, planes=[crop])))
+        for change in [dict(address=8192), dict(pitch=1600), dict(frames=100),
+                       dict(irq=97), dict(on=False), dict(active=False)]:
+            self.assertFalse(check(dict(dma, isp=dict(active, **change))))
+
+    def test_fm_requires_matching_layers_and_subsequent_complete_fm(self):
+        from oasis68_planes import TRANSITION72
+        from oasis58_review import pictures61
+        layers = dict(event='layers', ticks=9, pictures=1, primary=TRANSITION72, lcd=TRANSITION72)
+        lcd = dict(overlays=1, vid=2, visible=False, plane_matches_lcd=False,
+                   dsp_matches_plane=True, lcd_rgb=TRANSITION72)
+        nav = dict(event='nav', fm=True, planes=0)
+        def check(base=layers, image=lcd, done=nav):
+            entry = dict(event='fm-covered-transition', ticks=9, pictures=1, seq=1,
+                         planes=1, owner='fm', lcd72=image)
+            result = pictures61([dict(event='start58', decoder='dsp'), base, entry, done,
+                                 dict(event='end', pictures=1, retired=1)])
+            return not (result['unknown'] or result['errors'])
+        self.assertTrue(check())
+        self.assertFalse(check(base=dict(layers, primary='wrong')))
+        self.assertFalse(check(base=dict(layers, ticks=8)))
+        self.assertFalse(check(image=dict(lcd, dsp_matches_plane=False)))
+        self.assertFalse(check(done=dict(nav, planes=1)))
+        self.assertFalse(check(done=dict(nav, fm=False)))
