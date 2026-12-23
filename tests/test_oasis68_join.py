@@ -1,4 +1,5 @@
 import unittest
+
 from oasis68_join import join
 
 
@@ -31,7 +32,7 @@ class Join(unittest.TestCase):
         )
         self.assertEqual(r["next_host_to_tls_ms"], 2)
         self.assertEqual(r["session_overlap_ms"], 2)
-        self.assertEqual(r["gap_ms"], dict(aac=3, dsp=3, read=1))
+        self.assertEqual(r["gap_ms"], {"aac": 3, "dsp": 3, "read": 1})
 
     def test_reject_missing_rows(self):
         for i in range(len(self.rows)):
@@ -39,6 +40,13 @@ class Join(unittest.TestCase):
                 continue
             with self.subTest(i=i), self.assertRaises((ValueError, KeyError)):
                 join(self.rows[:i] + self.rows[i + 1 :])
+
+    def test_stop_order(self):
+        for i, sign in [(9, -1), (10, 1)]:
+            rows = self.rows.copy()
+            rows.insert(i, (rows[i][0] - 500000, 0, 1, 4, 0x8002, 2))
+            self.assertEqual(join(rows)["stop_minus_header_ms"], 0.5 * sign)
+        self.assertIsNone(join(self.rows)["stop_minus_header_ms"])
 
     def test_excludes_idle(self):
         extended = self.rows + [

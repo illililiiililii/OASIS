@@ -8,6 +8,8 @@
 
 - 68-3 PC 오프라인 한정 map65=5. 17~19에서 사용한 홈→순정 바로가기의 합성 입력이 실제 입력보다 늦게 도착하는 경합 보완. GDdNavi에서 대기 중 새 누름·캡처 변경·취소가 오면 취소하고 짝 없는 UP도 차단한다. 기존 1초·지도 소유권·후방 검사 유지. tests/test_quick68.py ARM 12건 통과, NAVI 4666368 B. 이전 후보 유지. 다음은 clock68a(기존 4)와 신규 5의 마이 메뉴 실동작·분 경계 대조.
 
+- 68-4 b68a 81→82간 게스트 3307.59ms, 호스트 12195.60ms. 82번은 영상 ACK 성공 표식 10699.58ms 뒤, CE 음악 STOP 처리 표식 0.244ms 전 호스트에 도착. 원장 141 복호·138 DATA ACK·STOP 정리 3. 음원은 Sound 도구 미연결로 생성 전이다. tools/oasis68_listen.py가 3~4초 PCM16 48 kHz 12개를 -5 dBFS로 변환·신규 저장·재독하고 중복 거부. 합성 시험 데이터로만 검증, 펌웨어 불변. 분석·WAV 7건 통과. 다음은 quick68b 확인.
+
 ## OASIS 67 · 4413d79 이후 · 중단 대비 기록
 
 - 시작. experiment/native-navy 기준 해시와 깨끗한 트리 확인. 66의 [35개 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md)와 [실폰 기준](research/gd13my-hardware-acceleration/oasis66/PHONE.md)을 승계한다. 다음은 영상 공백의 호스트 구간 분리와 FM 전환, AV66 가상 CE 연결, 홈·지도 시계, 17~19 연계 조작, 화음과 WAV 검토다. 후방 P0 두 건·Engineering Mode·GPS는 열어 둔다. A009 보존, A010 동결, Gate 0 준비, 엄격 TLS·ACK·보호 시간 유지, PC DSP만 활성, 설치·물리 DSP·원격 실행 HOLD.
