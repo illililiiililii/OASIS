@@ -205,7 +205,7 @@ class Fusion(g.Interruptions):
             w = self.monitor.wire
             s = self.monitor.stats
             tx = self.tx58
-            if getattr(self.args,'product61',None)=='home62':
+            if getattr(self.args,'product61',None) in ('home62','home63'):
                 serial=self.uart.output
                 report=(serial.count(b'O62 park'),serial.count(b'O62 resume'),serial.count(b'OnHardKey_NAVIMENU'),
                         serial.count(b'I30_HOME enter'),serial.count(b'I30_HOME leave'),
@@ -433,16 +433,16 @@ if __name__=='__main__':
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
     parser.add_argument('--idle62',action='store_true',help='PC only: check idle stock focus with an authenticated AAP ping')
-    parser.add_argument('--product61',choices=('base','home60','home61','home62'),
+    parser.add_argument('--product61',choices=('base','home60','home61','home62','home63'),
                         help='isolated COW branch, base never loads the enhanced overlay')
     parser.add_argument('--trace-primary61',action='store_true',
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     args = parser.parse_args()
-    if args.idle62 and args.product61!='home62':
-        parser.error('idle62 requires enhanced home62')
-    if args.product61=='home62' and (not args.trace_primary61 or args.swap or args.interruptions or args.dmb58):
-        parser.error('home62 requires --trace-primary61 and manual controls, no uncalibrated stock screen references')
-    if args.trace_primary61 and (args.product61 not in ('home61','base','home62') or not args.manual_exit):
+    if args.idle62 and args.product61 not in ('home62','home63'):
+        parser.error('idle62 requires enhanced home62 or home63')
+    if args.product61 in ('home62','home63') and (not args.trace_primary61 or args.swap or args.interruptions or args.dmb58):
+        parser.error('home62/63 requires --trace-primary61 and manual controls, no uncalibrated stock screen references')
+    if args.trace_primary61 and (args.product61 not in ('home61','base','home62','home63') or not args.manual_exit):
         parser.error('trace-primary61 requires status61 and manual exit')
     if args.product61:
         if args.guide60 and args.product61!='home60':
@@ -520,7 +520,7 @@ if __name__=='__main__':
                 PINS[ROOT/'visible'/profile]='355ce1a8ddf8a7d1571ae0f5aa137303fde7e10512db2ada8082f80cadc33a5a'
             else:
                 PINS[ROOT/'status1'/profile]='41da60060a58c18b698ca7846c1a6b7d5719264c2caa3f9b30e3d8cbd1588d98'
-        if args.product61=='home62':
+        if args.product61 in ('home62','home63'):
             ROOT=g.WORK/'astra62'
             for name,digest in [('i30usb.dll','355ce1a8ddf8a7d1571ae0f5aa137303fde7e10512db2ada8082f80cadc33a5a'),
                                 ('i30nav.dll','5823a7d2d2af3e3254c329469586e5467f513c162d695fbb8c7da0ddc9690b4b')]:

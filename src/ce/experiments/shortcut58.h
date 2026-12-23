@@ -3,6 +3,9 @@
 static const W key58[] = L"HeaderShortcut";
 static const W *shortcut58(U index)
 {
+#ifdef OASIS_SETTINGS63
+    if(index==2)return L"표시 안 함"; /* Retire the settings link without rewriting its DWORD. */
+#endif
     return index == 1 ? L"시스템 정보" : index == 2 ? L"설정 관리" : L"연결 관리";
 }
 

@@ -118,10 +118,18 @@ static const CeRect shortcuts[] = {
     {432, 234, 482, 278}, {489, 234, 539, 278}, {546, 234, 596, 278},
     {603, 234, 653, 278}, {660, 234, 710, 278}, {717, 234, 767, 278},
 #ifdef OASIS_HOME54
+#ifdef OASIS_SETTINGS63
+    {536,0,792,59},
+#else
     {348,0,596,59},
+#endif
     {416,80,784,148}, {416,148,784,216}, {416,216,784,284}, {416,284,784,352},
 #ifdef OASIS_HOME58
+#ifdef OASIS_SETTINGS63
+    {342,0,530,59},
+#else
     {148,0,345,59},
+#endif
 #endif
 #endif
 };
@@ -232,7 +240,13 @@ static int enabled(unsigned button)
 #ifdef OASIS_HOME58
 #ifdef OASIS_HOME61
 #ifdef OASIS_HOME62
+#ifdef OASIS_SETTINGS63
+    if(button==STARTUP_ACTION-1)return 0; /* retired Home settings slot */
+    if(button==LINK58-1)return home_state.settings_open || (unsigned)settings55.shortcut<2;
+    if(home_state.settings_open==5 && (button==AA_ACTION || button==AA_ACTION+1))return 0;
+#else
     if(button==LINK58-1 && home_state.settings_open==4)return !home_state.setting_error;
+#endif
     if(button>=AA_ACTION && home_state.settings_open>=11)
         return button==AA_ACTION+3 || button==AA_ACTION+2;
 #endif
@@ -476,7 +490,7 @@ static void paint_header(CE_HANDLE dc)
 {
     i30_ui_fill(dc, header, I30_UI_HEADER);
     i30_ui_fill(dc, (CeRect){0, PREVIEW_TOP - 1, SCREEN_WIDTH, PREVIEW_TOP}, I30_UI_RULE);
-#ifdef OASIS_HOME54
+#if defined(OASIS_HOME54) && !defined(OASIS_SETTINGS63)
     i30_ui_text(dc, home_state.heading, L"OASIS", (CeRect){24,0,220,PREVIEW_TOP},I30_UI_TEXT,0);
 #else
     i30_ui_text(dc, home_state.heading, L"홈", (CeRect){24, 0, 200, PREVIEW_TOP}, I30_UI_TEXT, 0);
@@ -688,6 +702,14 @@ static void paint(CE_HANDLE window)
     if (overlaps(header,dirty)) {
         paint_header(dc);
 #ifdef OASIS_HOME58
+#ifdef OASIS_SETTINGS63
+        if(enabled(LINK58-1)){
+            const CeRect link={350,8,522,52};
+            if(home_state.pressed==LINK58)i30_ui_rounded(dc,link,I30_UI_PANEL);
+            i30_ui_text(dc,home_state.body,home_state.settings_open ? L"홈으로" :
+                        shortcut58(settings55.shortcut),link,I30_UI_MUTED,I30_UI_CENTER);
+        }
+#else
         if(!home_state.settings_open){
             const CeRect link={160,8,342,52};
             paint_action_surface(dc,link,home_state.pressed==LINK58,0);
@@ -709,11 +731,16 @@ static void paint(CE_HANDLE window)
         } else if(!home_state.setting_error && home_state.settings_open==6) {
             i30_ui_text(dc,home_state.body,L"홈 바로가기",(CeRect){161,0,340,60},I30_UI_MUTED,0);
         }
-#endif
+#endif /* settings layout */
+#endif /* HOME58 */
 #ifdef OASIS_HOME54
+#ifdef OASIS_SETTINGS63
+        const CeRect aa={544,8,784,52};
+#else
         const CeRect aa={356,8,588,52};
+#endif
         paint_action_surface(dc,aa,home_state.pressed==AA_ACTION,1);
-#ifdef OASIS_HOME55
+#if defined(OASIS_HOME55) && !defined(OASIS_SETTINGS63)
         if(home_state.settings_open){
             if(!home_state.setting_error && home_state.settings_open==3)
                 i30_ui_text(dc,home_state.body,L"눌러서 적용",(CeRect){161,0,340,60},I30_UI_TEXT,0);
@@ -737,14 +764,27 @@ static void paint(CE_HANDLE window)
 #else
                     home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
 #endif
+#ifdef OASIS_SETTINGS63
+                    (CeRect){aa.left+4,8,aa.right-27,52},I30_UI_TEXT,I30_UI_CENTER);
+#else
                     (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
+#endif
 #ifdef OASIS_HOME62
         if(!home_state.settings_open && !home_state.aa_error && settings55.status61>=1 && settings55.status61<=3)
+#ifdef OASIS_SETTINGS63
+            paint_icon(dc,settings55.status61==1 ? 3 : 4,aa.right-16,19,0xffd582);
+#else
             paint_icon(dc,settings55.status61==1 ? 3 : 4,572,19,0xffd582);
+#endif
         else
 #endif
+#ifdef OASIS_SETTINGS63
+        paint_icon(dc,5,aa.right-16,19,I30_UI_TEXT);
+#else
         paint_icon(dc,5,572,19,I30_UI_TEXT);
 #endif
+#endif
+#ifndef OASIS_SETTINGS63
         const CeRect startup = shortcuts[STARTUP_ACTION-1];
         if (overlaps(startup,dirty)) {
             paint_action_surface(dc,startup,home_state.pressed == STARTUP_ACTION,0);
@@ -755,6 +795,7 @@ static void paint(CE_HANDLE window)
 #endif
                         startup,I30_UI_TEXT,I30_UI_CENTER);
         }
+#endif
     }
     if (overlaps(map_footer,dirty)) {
         i30_ui_fill(dc, (CeRect){0, PREVIEW_BOTTOM, MAP_WIDTH, PREVIEW_BOTTOM+1}, I30_UI_RULE);
@@ -1021,13 +1062,30 @@ int home_key62(void)
 }
 #endif
 
+#ifdef OASIS_SETTINGS63
+/* Boot auto may leave an invisible listener alive after a preference edit.
+ * A visible surface, another owner or an ambiguous identity still preempts. */
+static int hidden_or_absent63(CE_HANDLE owner)
+{
+    CE_HANDLE w=FindWindowW(projection_class,0);
+    if(!w)return 1;
+    uint32_t pid=0,other=0;
+    unsigned gui=GetWindowThreadProcessId(owner,&pid);
+    return gui && pid && GetWindowThreadProcessId(w,&other)==gui && pid==other &&
+           GetWindow(w,4)==owner && !IsWindowVisible(w);
+}
+#endif
+
 static int display_allowed(CE_HANDLE map)
 {
     CE_HANDLE foreground = GetForegroundWindow();
     return map && (foreground == map || (home_state.panel && foreground == home_state.panel)) &&
            !stock_home_tpeg_visible() &&
            i30_stock_display_safe() &&
-#ifdef OASIS_HOME62
+#ifdef OASIS_SETTINGS63
+           (!FindWindowW(projection_class,0) || link62(map,O62_QUERY)==O62_PARKED ||
+            (stock_home_active_shot()==12 && hidden_or_absent63(map) && observe61()==0));
+#elif defined(OASIS_HOME62)
            (!FindWindowW(projection_class,0) || link62(map,O62_QUERY)==O62_PARKED);
 #else
            !FindWindowW(projection_class, 0);
@@ -1406,7 +1464,18 @@ enum {
     STOCK_ITEM_SELECTED = 0x20, STOCK_ITEM_ENABLED = 2
 };
 
+#ifdef OASIS_SETTINGS63
+/* .061 0x3af24 -> 0x1d9e4 takes a fixed record, not a string pointer.
+ * The stock copy reads the UTF-16 unit count at +0x800 (0x1da40). */
+typedef struct { CE_WCHAR text[1024]; uint32_t units; } Caption63;
+_Static_assert(offsetof(Caption63,units)==0x800, "stock caption ABI");
+#define CAPTION63(text) {text, sizeof(text)/sizeof(CE_WCHAR)-1}
+static const Caption63 convenience63=CAPTION63(L"편의 기능");
+static const Caption63 open63=CAPTION63(L"열기");
+void stock_clock_set_caption(uint32_t *config, unsigned item, unsigned mode, const Caption63 *text);
+#else
 void stock_clock_set_caption(uint32_t *config, unsigned item, unsigned mode, const CE_WCHAR *text);
+#endif
 void stock_clock_set_state(uint32_t controller, unsigned item, unsigned state, unsigned scene);
 
 void i30_home_append_clock_row(uint32_t *config)
@@ -1452,8 +1521,13 @@ void i30_home_paint_clock_row(uint32_t *config)
         state->clock_home = i30_home_clock_preference();
     }
 #ifdef OASIS_NATIVE55
+#ifdef OASIS_SETTINGS63
+    stock_clock_set_caption(config,ROW_CAPTION,1,&convenience63);
+    stock_clock_set_caption(config,ROW_VALUE,1,&open63);
+#else
     stock_clock_set_caption(config,ROW_CAPTION,1,L"OASIS 설정");
     stock_clock_set_caption(config,ROW_VALUE,1,L"열기");
+#endif
     stock_clock_set_state(config[STOCK_CONTROLLER],ROW_VALUE,STOCK_ITEM_ENABLED,config[STOCK_SCENE]);
 #else
     stock_clock_set_caption(config,ROW_CAPTION,1,
@@ -1463,6 +1537,20 @@ void i30_home_paint_clock_row(uint32_t *config)
                           state->clock_home ? STOCK_ITEM_SELECTED : STOCK_ITEM_ENABLED,config[STOCK_SCENE]);
 #endif
 }
+
+#ifdef OASIS_SETTINGS63
+/* Boot auto can own a hidden listener on shot 101. It is not a parked map
+ * (O62_QUERY requires shot 12). Permit only this stock settings owner,
+ * never a visible projection or a cross-process window. */
+static int settings_owner63(CE_HANDLE owner)
+{
+    if(!owner || stock_home_active_shot()!=CLOCK_SETTINGS_SHOT ||
+       GetForegroundWindow()!=owner || stock_home_tpeg_visible() || !i30_stock_display_safe())return 0;
+    return hidden_or_absent63(owner);
+}
+#else
+#define settings_owner63 display_allowed
+#endif
 
 #ifdef OASIS_NATIVE55
 #include "experiments/native55.h"
@@ -1477,12 +1565,12 @@ static int clock_command(const uint32_t *window)
     if (!owner)
         owner = map_owner(stock_home_map_window());
 #ifdef OASIS_NATIVE55
-    if(!display_allowed(owner)){
+    if(!settings_owner63(owner)){
         OutputDebugStringW(i30_stock_display_safe()?L"O55 no owner\r\n":L"O55 priority\r\n");
         return 0;
     }
 #endif
-    if (display_allowed(owner)) {
+    if (settings_owner63(owner)) {
 #ifdef OASIS_NATIVE55
         /* The native checkbox can issue its command on DOWN. Leave the
          * rest of that interaction to the stock page, including capture. */
@@ -1806,6 +1894,16 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
             state->gesture = OWNER_NONE;
 #ifdef OASIS_HOME54
 #ifdef OASIS_HOME58
+#ifdef OASIS_SETTINGS63
+            if(within && action==LINK58){
+                options54();
+                check56();
+                settings55.system_origin=0;
+                state->settings_open=state->settings_open ? 0 : settings55.shortcut==1 ? 4 : 5;
+                redraw55();
+                return 1;
+            }
+#else
             if (within && action==LINK58) {
                 detach55();
                 state->setting_error=0;
@@ -1832,8 +1930,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 return 1;
             }
 #endif
+#endif
             if (within && action==AA_ACTION) {
-#ifdef OASIS_HOME55
+#if defined(OASIS_HOME55) && !defined(OASIS_SETTINGS63)
                 if(state->settings_open){
 #ifdef OASIS_HOME61
                     if(state->settings_open==3 && settings55.status==USB55_PREVIEW &&
@@ -1869,6 +1968,25 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 return 1;
             }
 #endif
+#ifdef OASIS_SETTINGS63
+            if(within && action>AA_ACTION && state->settings_open){
+                unsigned row=(unsigned)action-AA_ACTION-1U;
+                if(state->settings_open!=5)manage55(row);
+                else if(row==3){
+                    settings55.system_origin=5;
+                    state->settings_open=4;
+                    redraw55();
+                }else if(row==2 && state->radio_state){
+                    const volatile HomeRadioState *av=state->radio_state;
+                    if(av->window==(uint32_t)(uintptr_t)state->panel && !av->command &&
+                       (av->controls & HOME_AV_CAN_OPEN) && home_source_context(av->sample,av->controls)==
+                           home_source_context(state->radio,state->radio_controls)){
+                        state->settings_open=0;
+                        redraw55();
+                        radio_command(5);
+                    }
+                }
+#else
             if (within && action == STARTUP_ACTION) {
 #ifdef OASIS_HOME54
 #ifdef OASIS_HOME55
@@ -1935,6 +2053,7 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 #else
                 toggle_startup();
 #endif
+#endif /* settings layout */
             } else if (within && action == QUICK_ACTION) {
                 CE_HANDLE input = state->map_input;
                 close_home(1);

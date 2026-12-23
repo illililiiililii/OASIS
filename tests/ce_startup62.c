@@ -67,12 +67,34 @@ int32_t RegSetValueExW(H key,const W *name,U r,U type,const void *data,U size)
 }
 int32_t RegCloseKey(H key){++closes; return key==(H)2 && scenario==CLOSE_ERROR ? 5 : 0;}
 int InvalidateRect(H w,const CeRect *rect,int erase){return 1;}
-unsigned stock_home_active_shot(void){return scenario==WRONG_OWNER ? 0 : CLOCK_SETTINGS_SHOT;}
+static unsigned shot=CLOCK_SETTINGS_SHOT;
+unsigned stock_home_active_shot(void){return scenario==WRONG_OWNER ? 0 : shot;}
 H GetForegroundWindow(void){return home_state.clock_owner;}
 int stock_home_tpeg_visible(void){return 0;}
+#ifdef OASIS_SETTINGS63
+enum { IDLE, VISIBLE, FOREIGN_PROCESS, FOREIGN_THREAD, OTHER_PARENT, NO_ID, ABSENT };
+static unsigned projection=ABSENT, media_ready, unsafe;
+H stock_home_current_window(void){return home_state.clock_owner;}
+int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t p){return 0;}
+H WindowFromPoint(CePoint p){return 0;}
+void stock_home_navigation(unsigned key){}
+void OutputDebugStringW(const W *s){}
+H FindWindowW(const W *cls,const W *caption){return projection==ABSENT ? 0 : (H)8;}
+U GetWindowThreadProcessId(H w,U *pid){
+    *pid=projection==FOREIGN_PROCESS && w==(H)8 ? 11 : 10;
+    return projection==NO_ID ? 0 : projection==FOREIGN_THREAD && w==(H)8 ? 21 : 20;
+}
+H GetWindow(H w,unsigned flag){return flag==4 && projection!=OTHER_PARENT ? (H)9 : 0;}
+int IsWindowVisible(H w){return projection==VISIBLE;}
+#else
 H FindWindowW(const W *cls,const W *caption){return 0;}
+#endif
 H CreateEventW(void *a,int b,int c,const W *name){
     last_error=183;
+#ifdef OASIS_SETTINGS63
+    if(media_ready && equal(name,L"OASIS.61.Service"))return (H)3;
+    if(unsafe)return (H)4;
+#endif
     return equal(name,I30_STOCK_DISPLAY_SAFE) ? (H)3 : (H)4;
 }
 U WaitForSingleObject(H h,U timeout){return h==(H)3 ? 0 : 258;}
@@ -80,6 +102,23 @@ int CloseHandle(H h){return 1;}
 
 int exercise(void)
 {
+#ifdef OASIS_SETTINGS63
+    home_state.clock_owner=(H)9;
+    for(projection=IDLE;projection<ABSENT;projection++){
+        if(settings_owner63((H)9)!=(projection==IDLE))return 700+projection;
+        if(settings_owner63((H)10))return 800+projection;
+        shot=12;
+        if(display_allowed((H)9)!=(projection==IDLE))return 900+projection;
+        media_ready=1;
+        if(display_allowed((H)9))return 1000+projection;
+        media_ready=0;
+        unsafe=1;
+        if(display_allowed((H)9))return 1100+projection;
+        shot=CLOCK_SETTINGS_SHOT;
+        if(settings_owner63((H)9))return 1200+projection;
+        unsafe=0;
+    }
+#endif
     for (scenario=0;scenario<=WRONG_OWNER;scenario++) {
         unsigned shown=scenario==READBACK_MISSING ? 0 : 1;
         value=scenario==INVALID ? 2 : scenario==STALE ? 0 : shown;

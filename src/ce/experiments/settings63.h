@@ -1,0 +1,148 @@
+/* Single entry from the stock Other row. Page numbers shared with manage55.
+ * No Home window or Home font is required. The UI thread alone changes pages. */
+enum { START63=1, USB63=2, REVIEW63=3, HOME63=6, RESET63=10, FIRST_TAB63=7 };
+static const uint8_t tabs63[]={START63,PANEL61_AUDIO,HOME63,USB63};
+static const W *const tab_names63[]={L"시작 및 연결",L"소리",L"홈 및 버튼",L"백업 및 복원"};
+static const W *const reset_names63[]={L"프라이버시 통화",L"후진 음악",L"홈 바로가기"};
+static const W *const startup_names63[]={L"시작 화면",L"USB 연결 시 Android Auto",
+                                       L"시동 시 Android Auto",L"Android Auto 소리 출력"};
+static const W *option63(int i,int value){
+    if(value<0)return L"확인 필요";
+    if(i==0)return value ? L"홈" : L"지도";
+    if(i==3)return value ? L"USB" : L"Bluetooth";
+    return value ? L"자동" : L"수동";
+}
+static void page63(unsigned page){
+    HomeState *h=&home_state;
+    if(page!=PANEL61_IMPORT && page!=REVIEW63)detach55();
+    h->clock_pressed=0;
+    h->settings_open=page;
+    h->setting_error=h->clock_save_failed=0;
+    h->prefer_home=selected_startup();
+    options54();
+    settings55.shortcut=read58();
+    settings55.routing61=read_route61();
+}
+static int row63(unsigned page,int i){
+    Settings55 *s=&settings55;
+    if(s->thread || i<0 || i>=5)return 0;
+    switch(page){
+    case START63:return i<4;
+    case HOME63:return i==0 || (i==1 && s->shortcut>=0);
+    case PANEL61_AUDIO:return i<4 && s->routing61>=0 && (i!=1 || (s->routing61&3)==1);
+    case USB63:case RESET63:return i<3;
+    case REVIEW63:return s->status==USB55_PREVIEW && (i<4 || unpack61(&s->data)>=0);
+    case PANEL61_IMPORT:return i==3 && s->status==USB55_PREVIEW && s->routing61>=0;
+    default:return page>=11 && page<=13 && (i==2 || i==3);
+    }
+}
+static int hit55(int32_t xy){
+    int x=(int16_t)xy,y=(int16_t)((uint32_t)xy>>16);
+    if(x<24 || x>=776 || y<0 || y>=480)return 0;
+    if(y<72)return x>=636 ? 6 : 0;
+    if(y>=78 && y<136 && (x-24)%190<182)return FIRST_TAB63+(x-24)/190;
+    int row=(y-148)/64;
+    return y>=148 && (y-148)%64<60 && row63(home_state.settings_open,row) ? row+1 : 0;
+}
+static void line63(H dc,int i,const W *label,const W *value){
+    HomeState *h=&home_state;
+    int top=148+i*64;
+    int active=row63(h->settings_open,i);
+    const CeRect rect={24,top,776,top+60};
+    if(active && h->clock_pressed==i+1)i30_ui_fill(dc,rect,I30_UI_HEADER);
+    i30_ui_text(dc,h->clock_body,label,(CeRect){44,top,529,top+60},I30_UI_TEXT,0);
+    i30_ui_text(dc,h->clock_body,value,(CeRect){529,top,764,top+60},
+                active ? 0xffd582 : I30_UI_MUTED,I30_UI_CENTER);
+    i30_ui_fill(dc,(CeRect){44,top+60,756,top+61},I30_UI_RULE);
+}
+static void paint63(H dc){
+    HomeState *h=&home_state;
+    Settings55 *s=&settings55;
+    int page=h->settings_open, v=s->routing61;
+    int tab=page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
+    int sub=page!=tab;
+    int err=h->setting_error || h->clock_save_failed;
+    const W *hint=err ? L"저장 확인 필요" : s->thread ? L"USB 처리 중" :
+        page==PANEL61_AUDIO ? L"선호 저장만 가능" :
+        page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"소리 복원 미리보기" :
+        page>=RESET63 ? L"선택 초기화" :
+        page==USB63 && s->status==USB55_MEDIA ? L"USB 확인" : L"";
+    i30_ui_fill(dc,(CeRect){0,0,800,480},I30_UI_BACKGROUND);
+    i30_ui_fill(dc,(CeRect){0,0,800,72},I30_UI_HEADER);
+    i30_ui_text(dc,h->clock_body,L"편의 기능",(CeRect){28,0,278,72},I30_UI_TEXT,0);
+    i30_ui_text(dc,h->clock_body,hint,(CeRect){288,0,620,72},err?I30_UI_WARNING:I30_UI_MUTED,I30_UI_CENTER);
+    const CeRect exit={644,9,776,63};
+    paint_action_surface(dc,exit,h->clock_pressed==6,0);
+    i30_ui_text(dc,h->clock_body,sub ? L"뒤로" : L"완료",exit,I30_UI_TEXT,I30_UI_CENTER);
+    for(int i=0;i<4;i++){
+        int left=24+190*i;
+        CeRect r={left,78,left+182,136};
+        int selected=tab==tabs63[i];
+        paint_action_surface(dc,r,h->clock_pressed==FIRST_TAB63+i,selected);
+        i30_ui_text(dc,h->clock_body,tab_names63[i],r,I30_UI_TEXT,I30_UI_CENTER);
+        if(selected)i30_ui_fill(dc,(CeRect){left+62,132,left+120,135},0xffd582);
+    }
+    if(s->thread){
+        line63(dc,0,s->reading ? L"백업 읽는 중" : L"백업 저장 중",L"USB 연결 유지");
+        return;
+    }
+    if(page==START63 || page==REVIEW63){
+        for(int i=0;i<4;i++){
+            int current=i ? h->options[i-1] : (int)h->prefer_home;
+            int val=page==REVIEW63 ? value55(i) : current;
+            line63(dc,i,startup_names63[i],page==REVIEW63 && val==current ? L"동일" : option63(i,val));
+        }
+        if(page==REVIEW63 && unpack61(&s->data)>=0)line63(dc,4,L"후진 음악 및 프라이버시 통화",L"미리 보기");
+    }else if(page==PANEL61_AUDIO || page==PANEL61_IMPORT){
+        static const W *const levels[]={L"20%",L"40%",L"60%",L"80%"};
+        if(page==PANEL61_IMPORT)v=unpack61(&s->data);
+        line63(dc,0,L"후진 시 음악",v<0 ? L"확인 필요" : (v&3)==1 ? L"감쇠" : (v&3)==2 ? L"음소거" : L"유지");
+        line63(dc,1,L"줄일 음량",v>=0 && (v&3)==1 ? levels[(v>>2)&3] : L"감쇠 선택 시");
+        line63(dc,2,L"프라이버시 통화",v<0 ? L"확인 필요" : v&16 ? L"운전석 선호" : L"기본");
+        if(page==PANEL61_IMPORT)line63(dc,3,L"소리 설정만 복원",L"적용");
+        else line63(dc,3,L"후석 취침",s->sleep_preview ? L"이번만" : L"해제");
+    }else if(page==HOME63){
+        line63(dc,0,L"시계 버튼 기능",h->clock_home ? L"홈 화면" : L"시계");
+        line63(dc,1,L"홈 바로가기",s->shortcut<0 ? L"확인 필요" : shortcut58(s->shortcut));
+    }else if(page==USB63){
+        line63(dc,0,L"USB에 백업",s->status==USB55_SAVED ? L"저장 완료" : s->status==USB55_WRITE ? L"파일 확인" : L"새 파일");
+        line63(dc,1,L"USB에서 복원",s->status==USB55_READ ? L"읽기 실패" : L"미리 보기");
+        line63(dc,2,L"개인 설정 초기화",L"항목 선택");
+    }else if(page==RESET63){
+        line63(dc,0,reset_names63[0],v<0 ? L"확인 필요" : v&16 ? L"운전석 선호" : L"기본");
+        line63(dc,1,reset_names63[1],v<0 ? L"확인 필요" : v&15 ? L"사용자 설정" : L"기본");
+        line63(dc,2,reset_names63[2],s->shortcut<0 ? L"확인 필요" : shortcut58(s->shortcut));
+    }else if(page>=11 && page<=13){
+        line63(dc,0,reset_names63[page-11],L"초기화");
+        line63(dc,1,L"변경 후",page==11 ? L"기본" : page==12 ? L"음량 유지" : L"연결 관리");
+        line63(dc,2,L"이 항목만 초기화",L"확인");
+        line63(dc,3,L"변경 없이 돌아가기",L"취소");
+    }
+}
+static void select63(int action){
+    HomeState *h=&home_state;
+    Settings55 *s=&settings55;
+    unsigned page=h->settings_open;
+    if(action==6){
+        if(page==PANEL61_IMPORT)page63(REVIEW63);
+        else if(page==REVIEW63 || page==RESET63)page63(USB63);
+        else if(page>=11 && page<=13)page63(RESET63);
+        else DestroyWindow(h->clock_settings);
+        return;
+    }
+    if(s->thread)return;
+    if(action>=FIRST_TAB63 && action<FIRST_TAB63+4){
+        page63(tabs63[action-FIRST_TAB63]);
+        return;
+    }
+    int row=action-1;
+    if(!row63(page,row))return;
+    if(page==START63)native_change55(action+1);
+    else if(page==HOME63){
+        if(!row)native_change55(1);
+        else h->setting_error=!save_guard62() || !select58((s->shortcut+1)%3);
+    }else if(page==USB63 && row==2)page63(RESET63);
+    else if(page==REVIEW63 && row==4)page63(PANEL61_IMPORT);
+    else if(page==PANEL61_IMPORT && !save_guard62())h->setting_error=1;
+    else manage55(row);
+}

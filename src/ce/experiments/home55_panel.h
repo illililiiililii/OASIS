@@ -45,6 +45,13 @@ static const W *source56(void){
 #include "shortcut58.h"
 #endif
 static void redraw55(void){
+#ifdef OASIS_SETTINGS63
+    if(home_state.clock_settings){
+        InvalidateRect(home_state.clock_settings,0,0);
+        return;
+    }
+    if(!home_state.panel)return;
+#endif
     InvalidateRect(home_state.panel,&header,0);
     InvalidateRect(home_state.panel,&radio_rect,0);
 }
@@ -59,10 +66,24 @@ static void poll55(void){
     int ok=GetExitCodeThread(s->thread,&rc);
     if(!CloseHandle(s->thread))return;
     s->thread=0;
+#ifdef OASIS_SETTINGS63
+    if(s->detached || !home_state.clock_settings || home_state.settings_open!=2){
+#else
     if(s->detached || !home_state.active || home_state.settings_open!=2){
+#endif
         s->status=0;
+#ifdef OASIS_SETTINGS63
+        /* A reopened dialog may still be showing the previous worker as busy. */
+        if(home_state.clock_settings){
+            home_state.clock_pressed=0;
+            redraw55();
+        }
+#endif
         return;
     }
+#ifdef OASIS_SETTINGS63
+    home_state.clock_pressed=0; /* Completion can replace the page under a held finger. */
+#endif
     s->status=ok && rc>=USB55_MEDIA && rc<=USB55_PREVIEW ? rc : USB55_READ;
     if(s->status==USB55_PREVIEW){
         options54();
@@ -272,11 +293,20 @@ static int paint55(CE_HANDLE dc){
     if(home_state.settings_open==5){
         const int usb=home_state.options[2];
 #ifdef OASIS_HOME61
+#ifdef OASIS_SETTINGS63
+        line55(dc,0,L"Android Auto",home_state.aa_error ? action56() :
+               settings55.status61==4 ? L"상태 확인" : settings55.status61 ? L"연결됨" : L"대기",1);
+#else
         line55(dc,0,action56(),home_state.aa_error>1 ? L"다시 확인" : settings55.status61 ? L"상태 보기" : L"열기",0);
+#endif
 #else
         line55(dc,0,action56(),home_state.aa_error>1 ? L"다시 확인" : L"열기",0);
 #endif
+#ifdef OASIS_SETTINGS63
+        line55(dc,1,L"AA 출력 선호",usb<0 ? L"확인 필요" : usb ? L"USB" : L"Bluetooth",1);
+#else
         line55(dc,1,L"AA 소리 설정",usb<0 ? L"확인 필요" : usb ? L"USB" : L"Bluetooth",0);
+#endif
 #ifdef OASIS_HOME59
         const U av=home_state.radio_controls;
         const int open=home_state.radio_state && home_state.radio_state->listener && (av & HOME_AV_CAN_OPEN);
@@ -302,7 +332,11 @@ static int paint55(CE_HANDLE dc){
         i30_ui_text(dc,home_state.heading,L"OASIS",(CeRect){432,82,620,129},I30_UI_TEXT,0);
         i30_ui_text(dc,home_state.body,
 #ifdef OASIS_HOME61
+#ifdef OASIS_SETTINGS63
+                    L"62.2  개선형"
+#else
                     L"61.1  개선형"
+#endif
 #else
                     L"60.1  개선형"
 #endif
@@ -329,7 +363,11 @@ static int paint55(CE_HANDLE dc){
 #ifdef OASIS_HOME59
 #ifdef OASIS_HOME60
 #ifdef OASIS_HOME61
+#ifdef OASIS_SETTINGS63
+        line55(dc,0,L"소프트웨어 정보",L"자세히",0);
+#else
         line55(dc,0,L"OASIS  61.1",L"제품 정보",0);
+#endif
 #else
         line55(dc,0,L"OASIS  60.1",L"제품 정보",0);
 #endif

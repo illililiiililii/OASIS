@@ -72,6 +72,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_HOME54')
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
+        if 'settings63' in symbols:
+            command.append('-DOASIS_SETTINGS63')
         if 'stock_menu_resume62' in symbols:
             command.append('-DOASIS_HOME62')
         if 'home61' in symbols:
@@ -184,7 +186,8 @@ HOME55_API=HOME54_API+('FindFirstStore','FindNextStore','FindCloseStore','CeGetV
 NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
-def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False):
+def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False):
+    if home63 and not home62: raise ValueError("Integrated settings require home62")
     if home62 and not home61: raise ValueError('62 requires 61')
     if home61 and not home60: raise ValueError('61 requires enhanced product info')
     if home60 and not home59: raise ValueError('60 requires enhanced Home')
@@ -213,6 +216,14 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
                          'stock_clock_refresh_selection': 0x49974, 'stock_clock_set_caption': 0x3af24,
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
+    if home63:
+        # Only the .061 legacy Other-tab branch, never the real AA menu.
+        entry = pe.sections[-2].PointerToRawData + 564
+        if stock[entry:entry+16] != bytes.fromhex('65005be30000000a520000eabcc0d9e1'):
+            raise ValueError('Unknown legacy settings branch')
+        # Fall through to the existing resume branch for SHOT_NMN09 too.
+        stock = stock[:entry+4] + pack('<I', 0xe1a00000) + stock[entry+8:]
+        clock_symbols.update(settings63=1)
     if home62:
         hooks += ((0xe36b4,0xe92d4070,'menu62'),)
         clock_symbols.update(stock_menu_resume62=0xe36b8)
@@ -225,7 +236,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), native55=native55, home56=home56, home58=home58, home59=home59, home60=home60, home61=home61, state_bytes=192+0x368+64*home55 if native_clock else 192,
-        code_span=0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
+        code_span=0x16000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
         assets={**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets(),
         native_clock=native_clock,
     )
