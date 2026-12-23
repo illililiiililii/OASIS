@@ -245,6 +245,9 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    def test_peer70_callback_during_interrupted_poll(self):
+        self.run_arm('ce_notify65.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70')
+
     def test_duplex65_notification_ownership(self):
         self.run_arm('ce_notify65.c','-DOASIS_PCM_WINDOW')
 

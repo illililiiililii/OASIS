@@ -4,6 +4,8 @@
 
 - 70-1 3cd8597 이후 승인 검토용 음원 변경까지 832ae15에서 승계. PC 전용 map65=6은 pairs90 현대03·제네시스02 WAV 4개 해시 고정 후 모노 48k PCM16으로 변환. p70a 가상 CE O66 done 2회, 미확인 반환 0. 사용자가 새 굿바이 G4 E4 D4 C4 G3 C4를 요청하여 Workspace/astra70/six에 새 PC 청취본 저장. MIDI 음높이·박자·해제 및 ZIP 8개 대조 완료. 새 굿바이 선택 대기이며 p70a와 구분. 시동 이벤트와 물리 출력 미연동.
 
+- 70-2 peer70 PC 후보. 같은 음악 세션과 영상 소유권·포커스 반환 응답을 확인해 AAC 재합류를 허용한다. USB 중첩 송신 실패 시 콜백·완료·CloseTransfer 확인 전에는 소유권을 유지한다. ARM 포함 37건 통과. 새 굿바이 G4 E4 D4 C4 G3 C4는 Workspace/astra70/six 청취본에만 반영. 시동·종료 연동 보류.
+
 ## OASIS 69 · b732c8a 이후
 
 - 69-1 기준 b732c8a 확인. Workspace/astra69에 FluidSynth v2.6.4 ZIP SHA 및 GeneralUser GS v2.0.3 Git blob 대조. tools/oasis69_score.py가 직접 작성한 두 계열 각 세 쌍의 MIDI를 렌더링하고 기존 oasis68_listen 재사용. audition/listen.wav 52.5초, OASIS69-WAV.zip. 12개 각각 3.73~3.99초, 스테레오 48 kHz PCM16, -5 dBFS. 통합본 구간별 바이트·ZIP 대조 통과. 제작자 음악 사용 허용, 외부 샘플 출처 일부 미확정. 악기 파일 배포·CE 적용 없음. 다음은 시계와 FM·USB 분석.

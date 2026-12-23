@@ -165,6 +165,12 @@ typedef struct UsbLink {
 #error Only the pinned PC audio trial owns one future IN in batch.
 #endif
     CE_HANDLE next_in;
+#ifdef OASIS_PEER70
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_DUPLEX65)
+#error PC duplex callback trial only
+#endif
+    unsigned out_retired70;
+#endif
 #endif
     uint8_t staged[512];
 } UsbLink;
@@ -403,6 +409,17 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         Sleep(10);
 #endif
     }
+#ifdef OASIS_PEER70
+    /* A nested OUT can fail while the outstanding IN completes. Recheck
+     * before CloseTransfer. This proves ownership only, never IO success. */
+    unsigned retired70 = completed;
+    if (!completed && job) {
+        if (!observed) observed = WaitForSingleObject(job->event,0)==0;
+        retired70 = observed && link->api->complete(transfer);
+        o50(100,kind,observed,retired70);
+    }
+    if (retired70 && !completed) completed=1; /* result remains -1 */
+#endif
     /* Stock CloseTransfer aborts unfinished transfers before releasing the handle. */
 #if I30_AA_DIAGNOSTICS
     if (kind == USB_TRANSFER_BULK_OUT && link->stage != USB_STAGE_VERSION)
@@ -436,6 +453,10 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #endif
         result = -1;
     }
+#ifdef OASIS_PEER70
+    else if (kind==USB_TRANSFER_BULK_OUT && retired70)
+        link->out_retired70=1;
+#endif
     /* Startup must not proceed after a stop signaled inside a driver call.
      * Do not add another event lookup to the resident video transfer path. */
     if (result >= 0 && link->stage == USB_STAGE_VERSION && !running(link->stop)) {
@@ -807,6 +828,9 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
 #if I30_AA_DIAGNOSTICS
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_submitted_tick=", GetTickCount());
 #endif
+#ifdef OASIS_PEER70
+        link->out_retired70=0;
+#endif
         int written = finish(link, transfer, count, 0, USB_TRANSFER_BULK_OUT);
 #ifdef OASIS_STAGE64
         o50(65,2,written,count);
@@ -817,6 +841,12 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
             EventModify(link->out_pending, 2U);
         if (written != (int)count) {
 #ifdef OASIS_NOTIFY65
+#ifdef OASIS_PEER70
+            if (link->out_retired70) {
+                o50(101,2,1,0);
+                return -1;
+            }
+#endif
             /* CloseTransfer can return success after exhausting aborts.
              * No callback proof on this path. Retain event and storage. */
             link->out65 = 0;

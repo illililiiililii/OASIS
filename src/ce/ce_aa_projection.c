@@ -1596,7 +1596,10 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 {
     uint32_t request = 0, ignored = 0;
     const int present = fields(message + 2, length - 2, &request, &ignored);
-#ifdef OASIS_DRAIN_TRIAL
+#if defined(OASIS_PEER70) && (defined(I30_DEVICE_BUILD) || !defined(OASIS_RESUME61) || !defined(OASIS_FOCUS57))
+#error PC peer resume requires strict session and picture guards
+#endif
+#if defined(OASIS_DRAIN_TRIAL) || defined(OASIS_PEER70)
     /* A phone can release focus after START, before sending any music.
      * Retain only that session identity. Require a fresh gain AND the
      * existing matching transport echo before permitting any output. */
@@ -1625,8 +1628,13 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         release_audio(video);
 #endif
     }
-#ifdef OASIS_DRAIN_TRIAL
-    if (peer_pause && (video->revoked_inflight & 1U) && !video->close_pending &&
+#if defined(OASIS_DRAIN_TRIAL) || defined(OASIS_PEER70)
+    if (peer_pause
+#ifdef OASIS_PEER70
+        && video->media_grant && video->input_picture && !video->goodbye_sent &&
+        video->requested_focus == PROJECTED
+#endif
+        && (video->revoked_inflight & 1U) && !video->close_pending &&
         i30_projection_surface() == video->window) {
         video->paused_session = video->audio_session;
         video->resume_phase = RESUME_PAUSED;
@@ -1650,6 +1658,9 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         else if (video->resume_phase == RESUME_PAUSED)
             video->resume_phase = RESUME_GRANTED;
     }
+#endif
+#ifdef OASIS_PEER70
+    o50(97,4,video->resume_phase,reply[3]);
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     int sent = video->wire->send(video->wire->context, 0, 0, reply, sizeof(reply));
@@ -1795,6 +1806,9 @@ static int media_barrier(Projection *v)
     uint8_t *end = put_varint(ping + 3, ++v->resume_seq);
     v->resume_tick = GetTickCount();
     v->resume_phase = RESUME_WAIT;
+#ifdef OASIS_PEER70
+    o50(98,4,v->resume_phase,0);
+#endif
     return v->wire->send(v->wire->context, 0, 0, ping, (unsigned)(end - ping));
 }
 
@@ -1807,6 +1821,9 @@ static void media_echo(Projection *v, const uint8_t *msg, unsigned len)
     if (len != n) return;
     for (unsigned i = 0; i < n; i++) if (msg[i] != buf[i]) return;
     v->resume_phase = RESUME_READY;
+#ifdef OASIS_PEER70
+    o50(99,4,v->resume_phase,0);
+#endif
     OutputDebugStringW(L"OASIS38 media focus echo.\r\n");
 }
 #endif

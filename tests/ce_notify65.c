@@ -54,7 +54,13 @@ static int status(CE_HANDLE h,uint32_t *size,uint32_t *err)
     return 1;
 }
 static int release(CE_HANDLE h) { ++closes; return mode!=FAILED_CLOSE; }
-static int poll(void *ctx) { ++polls; return mode!=POLL_STOP; }
+static int poll(void *ctx) {
+    ++polls;
+#ifdef OASIS_PEER70
+    if(mode==POLL_STOP && submissions==3 && completed==70) signalled=1;
+#endif
+    return mode!=POLL_STOP;
+}
 static CE_HANDLE bulk(CE_HANDLE pipe,UsbNotify notify,void *arg,uint32_t flags,
                       uint32_t bytes,void *buf,uint32_t phy)
 {
@@ -96,6 +102,15 @@ int exercise(void)
             signalled=0;
             enum Mode saved=mode;
             mode=POLL_STOP;
+#ifdef OASIS_PEER70
+            if(saved==LATE){
+                completed=70;
+                if(read_link(&link,data,4)!=-1 || link.next_in || !link.batch || link.in65!=&in ||
+                   quarantines || closes!=3 || submissions!=3 || signalled) return 19;
+                mode=saved;
+                continue;
+            }
+#endif
             if(read_link(&link,data,4)!=-1 || link.next_in || link.batch || link.in65 ||
                quarantines!=1 || closes!=3 || submissions!=3) return 10;
             mode=saved;
