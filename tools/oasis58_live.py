@@ -223,6 +223,7 @@ class Fusion(g.Interruptions):
                                 from oasis68_planes import lines
                                 self.rows68=lines(rgb)
                                 self.pending68=[]
+                                self.fm_strips72={}
                 self.prior_plane57 = self.options.pictures[-1]['packed_sha256']
         elif frames > self.frames58:
             self.acks += 1
@@ -402,7 +403,9 @@ class Fusion(g.Interruptions):
                 if self.fm_body(rgb):
                     finish(self,rgb)
                 elif len(self.pending68)<4:
+                    from oasis68_planes import fm_strip
                     self.pending68.append((self.observed+1,lines(rgb)))
+                    self.fm_strips72[self.observed+1]=fm_strip(rgb)
         return super().transition57() or self.trace_primary61()
 
 

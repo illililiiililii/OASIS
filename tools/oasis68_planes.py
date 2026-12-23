@@ -42,11 +42,35 @@ def classify(prior, current, final):
     return sums
 
 
+def fm_strip(rgb):
+    """The recurring s72c mismatch band in the primary plane, never written to disk."""
+    if not rgb or len(rgb) < 1152000:
+        return None
+    return bytes(memoryview(rgb)[-1152000:][123 * 2400 : 173 * 2400])
+
+
+def strip_delta(before, after):
+    from PIL import Image, ImageChops
+
+    if not before or not after:
+        return None
+    a, b = (Image.frombytes("RGB", (800, 50), data) for data in (before, after))
+    box = ImageChops.difference(a, b).getbbox()
+    if box:
+        left, top, right, bottom = box
+        return [left, top + 123, right - 1, bottom + 122]
+    return []
+
+
 def finish(trial, pixels):
     """Flush on the first verified FM body, even with no subsequent AA picture."""
     if not trial.pending68:
         return
     final = lines(pixels)
     for seq, rows in trial.pending68:
-        trial.record("row-comparison68", seq=seq, **classify(trial.rows68, rows, final))
+        evidence = classify(trial.rows68, rows, final)
+        strip = getattr(trial, "fm_strips72", {}).pop(seq, None)
+        if strip:
+            evidence["band123_172_delta72"] = strip_delta(strip, fm_strip(pixels))
+        trial.record("row-comparison68", seq=seq, **evidence)
     trial.pending68.clear()

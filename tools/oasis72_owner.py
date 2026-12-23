@@ -75,13 +75,21 @@ def stopped_picture(run):
 def ack_boundary(run):
     """An ACK is owned by its successful send, never by a later UART poll."""
     observed = run.previous_ack_tick
-    if (not observed or run.args.stages64.dropped or not run.observed or
-            run.acks+1 != run.sent72 or run.mode58!="dsp"):
+    if (
+        not observed
+        or run.args.stages64.dropped
+        or not run.observed
+        or run.acks + 1 != run.sent72
+        or run.mode58 != "dsp"
+    ):
         return observed
-    last=run.options.pictures[run.observed-1]
-    retired=last.get("released")
-    if (retired is None or not retired <= run.previous_send72 <= observed
-            or run.previous_send72 > run.current_send72):
+    last = run.options.pictures[run.observed - 1]
+    retired = last.get("released")
+    if (
+        retired is None
+        or not retired <= run.previous_send72 <= observed
+        or run.previous_send72 > run.current_send72
+    ):
         return observed
     return run.previous_send72
 
@@ -112,8 +120,11 @@ def attach(run):
                 )
                 run.observed += 1
         add(kind, channel, code, size)
-        if (kind,channel,code)==(2,3,0x8004) and not trace.dropped:
+        if (kind, channel, code) == (2, 3, 0x8004) and not trace.dropped:
             run.sent72 += 1
-            run.previous_send72,run.current_send72=run.current_send72,ROW.unpack_from(trace.data,trace.used-ROW.size)[1]
+            run.previous_send72, run.current_send72 = (
+                run.current_send72,
+                ROW.unpack_from(trace.data, trace.used - ROW.size)[1],
+            )
 
     trace.add = observe

@@ -130,15 +130,16 @@ class Stopped(unittest.TestCase):
 
     def test_success_tick_not_poll_tick(self):
         from oasis72_owner import ack_boundary
-        run=self.machine()
-        run.options.pictures[0]=dict(released=18383546)
-        run.sent72=2
-        run.previous_send72=18383569
-        run.current_send72=18386879
-        run.previous_ack_tick=18383613
-        self.assertEqual(ack_boundary(run),18383569)
-        run.sent72+=1
-        self.assertEqual(ack_boundary(run),18383613)
-        run.sent72-=1
-        run.previous_send72=18383545
-        self.assertEqual(ack_boundary(run),18383613)
+
+        run = self.machine()
+        run.options.pictures[0] = dict(released=18383546)
+        run.sent72 = 2
+        run.previous_send72 = 18383569
+        run.current_send72 = 18386879
+        run.previous_ack_tick = 18383613
+        self.assertEqual(ack_boundary(run), 18383569)
+        run.sent72 += 1
+        self.assertEqual(ack_boundary(run), 18383613)
+        run.sent72 -= 1
+        run.previous_send72 = 18383545
+        self.assertEqual(ack_boundary(run), 18383613)

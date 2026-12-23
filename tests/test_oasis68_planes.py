@@ -4,6 +4,28 @@ from oasis68_planes import classify, lines
 
 
 class Plane(unittest.TestCase):
+    def test_fm_delta_is_local_and_does_not_clear_failure(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        from oasis68_planes import finish, fm_strip, strip_delta
+
+        fm = bytes(1152000)
+        pixels = bytearray(fm)
+        for x, y in [(0, 122), (301, 123), (502, 172), (799, 173)]:
+            pixels[(y * 800 + x) * 3 + 2] = 1
+        trial = SimpleNamespace(
+            rows68=lines(fm), pending68=[(16, lines(pixels))], unresolved57=1,
+            fm_strips72={16: fm_strip(pixels)}, record=Mock(),
+        )
+        finish(trial, fm)
+        self.assertEqual(trial.record.call_args.kwargs["band123_172_delta72"],
+                         [301, 123, 502, 172])
+        self.assertFalse(trial.fm_strips72)
+        self.assertEqual(trial.unresolved57, 1)
+        self.assertIsNone(fm_strip(fm[:-1]))
+        self.assertEqual(strip_delta(fm_strip(fm), fm_strip(fm)), [])
+
     def test_row_proof(self):
         prior = bytes(1152000)
         final = b"x" * 1152000
