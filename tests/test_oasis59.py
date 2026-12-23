@@ -109,6 +109,18 @@ class TestCombined(unittest.TestCase):
         self.assertFalse(body(rgb[:-1]+b'x',digest))
         self.assertFalse(body(rgb[1:],digest))
 
+    def test_body_tail_is_not_a_missing_fragment(self):
+        for flags,expected in ((11,0),(9,1)):
+            rx,tx=Wire(),Wire()
+            p=SimpleNamespace(backend=SimpleNamespace(invoke=lambda fn,d:fn(d)))
+            def read(data):
+                rx.feed(data)
+            c=follow(p,rx,tx,iter(range(0,10000000,1000000)).__next__)
+            p.backend.invoke(read,bytes((3,flags,0,3,1)))
+            p.backend.invoke(read,bytes(2 if flags==11 else 6))
+            p.backend.invoke(read,bytes((3,11 if flags==11 else 10,0,1,0)))
+            self.assertEqual((c['gap_started_open'],c['gap_tail_bytes']),(expected,0 if expected else 2))
+
     def test_timing(self):
         rx,tx=Wire(),Wire()
         def read(data):

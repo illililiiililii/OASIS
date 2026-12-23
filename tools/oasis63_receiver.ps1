@@ -1,0 +1,52 @@
+# PC test only. Use the enrolled USB Samsung as the identity source.
+# No new pairings, volume writes, persistent identifiers or automatic playback.
+[CmdletBinding()]
+param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420)
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot\oasis60_audio_sources.ps1" | Out-Null
+$kit=Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'Workspace\work\renew-26-rear-nav-check\android-usb-tools'
+$pins=@{
+    'adb.exe'='bae5ce98846b19caa74a34900850caa8b21d01976932b2ad83baeb5de5651aee'
+    'AdbWinApi.dll'='ed20abfb8b423029a2278d3947c1a1235774afd1b0e0e08405591e6f1d237a49'
+    'AdbWinUsbApi.dll'='ac658211ac7991ce581f4f2efff86358abdca8eb1bc0f38d7686cbf4215f7c1f'
+}
+foreach($file in $pins.Keys){
+    if((Get-FileHash -LiteralPath (Join-Path $kit $file)).Hash -ne $pins[$file]){throw 'Unverified kit'}
+}
+if(Get-NetTCPConnection -LocalPort 5056 -State Listen -ErrorAction SilentlyContinue){throw 'Busy'}
+$adb=Join-Path $kit 'adb.exe'
+& $adb -P 5056 start-server
+if($LASTEXITCODE){throw 'ADB unavailable'}
+try {
+    Start-Sleep -Seconds 2
+    $maker=& $adb -P 5056 -d shell getprop ro.product.manufacturer
+    if($LASTEXITCODE -or $maker -ne 'samsung'){throw 'Single authorized Samsung required'}
+    $local=@(& $adb -P 5056 -d shell dumpsys bluetooth_manager |
+        Select-String '^\s*address:\s*((?:[0-9a-f]{2}:){5}[0-9a-f]{2})\s*$')
+    if($LASTEXITCODE -or $local.Count -ne 1){throw 'No unique address'}
+    $peer=$local[0].Matches[0].Groups[1].Value.Replace(':','')
+} finally {
+    & $adb -P 5056 kill-server
+}
+if($peer -in @('020000000000','000000000000','FFFFFFFFFFFF')){throw 'No usable address'}
+$devices=@($peers | Where-Object {$_.Id.Replace(':','').EndsWith($peer,[StringComparison]::OrdinalIgnoreCase)})
+$targets=@($found | Where-Object {$_.IsEnabled -and $_.Id -match "&$($peer)_[0-9A-F]+#.*\\SNK$"})
+Write-Output "classic $($peers.Count) sinks $($found.Count) matches $($devices.Count) / $($targets.Count)"
+if($devices.Count -ne 1 -or $targets.Count -ne 1){throw 'No unique paired USB phone/A2DP match'}
+Write-Output 'paired USB phone matched'
+if(!$Open){return}
+$session=[Windows.Media.Audio.AudioPlaybackConnection]::TryCreateFromId($targets[0].Id)
+if(!$session){throw 'No receiver'}
+try {
+    $session.Start()
+    $result=Wait-OasisAudioEnumeration ($session.OpenAsync()) ([Windows.Media.Audio.AudioPlaybackConnectionOpenResult,Windows.Media.Audio,ContentType=WindowsRuntime])
+    Write-Output "open $($result.Status) state $($session.State)"
+    if([string]$result.Status -ne 'Success'){throw 'Open failed'}
+    $stop=[DateTime]::UtcNow.AddSeconds($Seconds)
+    while([DateTime]::UtcNow -lt $stop -and [string]$session.State -ne 'Closed'){
+        Start-Sleep -Seconds 2
+    }
+} finally {
+    $session.Dispose()
+    Write-Output 'receiver released'
+}

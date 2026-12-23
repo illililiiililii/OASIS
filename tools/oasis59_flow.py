@@ -10,7 +10,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
     prior_audio=prior_reads=0
     # Partition a video inter-fragment interval at each *attempt*, including
     # timeouts. Time outside host IN includes OUT calls and all guest work.
-    prior_open=prior_tx=0
+    prior_open=prior_tx=prior_tail=0
     last_attempt=None
     window=Counter()
 
@@ -25,7 +25,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
         window['failures']+=int(failed)
 
     def sample(fn,*args,**kwargs):
-        nonlocal last_in,last_video,last_out,prior_audio,prior_reads,prior_open,prior_tx
+        nonlocal last_in,last_video,last_out,prior_audio,prior_reads,prior_open,prior_tx,prior_tail
         name=getattr(fn,'__name__','')
         if name not in ('read','write'):
             return invoke(fn,*args,**kwargs)
@@ -55,12 +55,18 @@ def follow(phone, rx, tx, clock=monotonic_ns):
                         for key in ('outside_ns','longest_ns','in_ns','failed_ns','failures'):
                             counters['gap_'+key]=window[key]
                         counters['gap_started_open']=prior_open
+                        counters['gap_tail_bytes']=prior_tail
+                        counters['gap_read_calls']=rx.read_calls-prior_reads
+                        counters['gap_read_ns']=window['in_ns']+window['failed_ns']
                         counters['gap_video_out']=tx.counts[3]-prior_tx
                         counters['music_in_gap']=rx.counts[4]-prior_audio
                         counters['in_calls']=rx.read_calls-prior_reads
                         counters['since_video_out_us']=-1 if last_out is None else (now-last_out)//1000
                 window.clear()
-                prior_open=int(3 in rx.open_channels)
+                # A final fragment may span several USB reads. A remaining
+                # payload is not evidence that another header must follow.
+                prior_tail=rx.left if rx.ch==3 and rx.end else 0
+                prior_open=int(3 in rx.open_channels and not prior_tail)
                 prior_tx=tx.counts[3]
                 last_video=now
                 prior_audio=rx.counts[4]
