@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from collections import Counter
-from oasis64_stages import Stages, ROW, analyze
+from oasis64_stages import Stages, ROW, analyze, streaming
 
 
 class Timing(unittest.TestCase):
@@ -21,6 +21,18 @@ class Timing(unittest.TestCase):
         for r in [(1,4,0x8002,0),(3,4,32772,0),(77,1,0,0)]:
             with self.assertRaises(ValueError):
                 analyze(rows[:3]+[(rows[2][0],123,*r,1,0)]+rows[3:])
+
+    def test_streaming(self):
+        markers=[(64,1,512,0),(76,1,0,512),(1,4,0,1382),(11,4,4096,1),
+                 (2,4,32772,0),(65,1,512,512),(1,4,0,1382),(11,4,4096,1)]
+        rows=[(i*10_000_000,i*328,*m,int(i>2)+int(i>6),int(i>0))
+              for i,m in enumerate(markers)]
+        profile=streaming(rows)
+        self.assertEqual(profile['host_realtime_pct'],53.33)
+        self.assertEqual(profile['collected_after_ack'],1)
+        self.assertNotIn('host_realtime_pct',streaming(rows[:-1]))
+        self.assertNotIn('collected_after_ack',streaming(rows[:1]+rows[2:]))
+        self.assertNotIn('host_realtime_pct',streaming(rows[:5]+[(45000000,1500,1,4,32770,0,1,1)]+rows[5:]))
 
     def test_monitor_preserves_results(self):
         m=SimpleNamespace(stats=Counter(),clock=lambda:100,note=lambda *a:None)

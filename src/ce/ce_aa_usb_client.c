@@ -141,6 +141,12 @@ typedef struct UsbLink {
 #ifdef OASIS_TAIL59
     unsigned packet59;
 #endif
+#ifdef OASIS_OVERLAP64
+#if !defined(OASIS_STAGE64) || !defined(OASIS_PCM_WINDOW) || defined(OASIS_TAIL59)
+#error Only the pinned PC audio trial owns one future IN in batch.
+#endif
+    CE_HANDLE next_in;
+#endif
     uint8_t staged[512];
 } UsbLink;
 
@@ -367,7 +373,11 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         USB_FIELD(link, "usb_transfer_close_failed", kind, link->stage);
 #ifdef OASIS_PCM_WINDOW
         if (!completed && kind == USB_TRANSFER_BULK_IN &&
-            capacity > sizeof(link->staged) && link->batch) {
+            (capacity > sizeof(link->staged)
+#ifdef OASIS_OVERLAP64
+             || transfer == link->next_in
+#endif
+            ) && link->batch) {
             link->batch = 0; /* Intentionally retain this one uncertain allocation. */
         }
 #endif
@@ -510,12 +520,26 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
             I30FieldDiag *diag = link->stage == USB_STAGE_VIDEO ? &link->diag : 0;
             I30_STAGE_BEGIN(rx_tick, diag);
 #endif
+#ifdef OASIS_OVERLAP64
+            if (link->next_in) {
+                /* The old request owns batch until finish closes its handle.
+                 * The staged copy also preserves a coalesced next header. */
+                request = sizeof(link->staged);
+                buffer = link->staged;
+                length = finish(link, link->next_in, request, 1, USB_TRANSFER_BULK_IN);
+                link->next_in = 0;
+                if (length > 0)
+                    memcpy(buffer, link->batch, (unsigned)length);
+            } else
+#endif
+            {
 #ifdef OASIS_STAGE64
             o50(64,1,request,capacity);
 #endif
             length = finish(link, link->api->bulk_transfer(link->input, 0, 0, flags, request,
                                                           buffer, 0), request, 1,
                             USB_TRANSFER_BULK_IN);
+            }
 #ifdef OASIS_STAGE64
             o50(65,1,length,request);
 #endif
@@ -583,7 +607,23 @@ static int read_link(void *opaque, uint8_t *data, unsigned capacity)
 #ifdef OASIS_PCM_WINDOW
 static int read_pcm(void *opaque, uint8_t *data, unsigned capacity)
 {
-    return read_window(opaque, data, capacity, 1);
+    int n = read_window(opaque, data, capacity, 1);
+#ifdef OASIS_OVERLAP64
+    UsbLink *link = opaque;
+    /* One 512-byte asynchronous IN, no additional thread or TLS consumer.
+     * Never overwrite a staged prefix or speculate on version/handshake. */
+    if (n > 0 && (unsigned)n == capacity && capacity > 5 &&
+        link->stage == USB_STAGE_VIDEO && link->read_size == sizeof(link->staged) &&
+        link->offset == link->used && link->batch && !link->next_in &&
+        transfer_allowed(link)) {
+        o50(64,1,sizeof(link->staged),0);
+        link->next_in = link->api->bulk_transfer(link->input, 0, 0,
+            USB_IN | USB_NO_WAIT | USB_SHORT_TRANSFER_OK,
+            sizeof(link->staged), link->batch, 0);
+        if (!link->next_in) return -1;
+    }
+#endif
+    return n;
 }
 #endif
 
@@ -799,6 +839,16 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
 #endif
                 enum I30AuthResult result = i30_ce_authenticate(&wire, start_video, video_presented, diag);
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
+#ifdef OASIS_OVERLAP64
+                if (link->next_in) {
+                    /* Shutdown cannot wait for a peer that already left. */
+                    if (!link->api->close_transfer(link->next_in)) {
+                        link->batch = 0; /* quarantine if cancellation failed */
+                        OutputDebugStringW(L"O64 IN cancellation failed.\r\n");
+                    }
+                    link->next_in = 0;
+                }
+#endif
                 if (link->batch)
                     LocalFree(link->batch);
                 link->batch = 0;

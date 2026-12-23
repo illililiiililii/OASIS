@@ -1,0 +1,441 @@
+{
+  "wave64b": {
+    "rows": 43063,
+    "stream": {
+      "pcm_blocks": 862,
+      "pcm_bytes": 3530752,
+      "host_span_s": 53.1939,
+      "host_realtime_pct": 34.53,
+      "guest_span_s": 28.7401,
+      "guest_realtime_pct": 63.91
+    },
+    "ms": {
+      "aac": [
+        813,
+        6.08,
+        5.524
+      ],
+      "wave": [
+        870,
+        0.716,
+        0.397
+      ],
+      "ack_encrypt": [
+        813,
+        0.33,
+        0.275
+      ],
+      "ack_to_next_in": [
+        813,
+        3.556,
+        0.854
+      ],
+      "usb_in": [
+        2439,
+        6.626,
+        3.876
+      ],
+      "usb_out": [
+        813,
+        8.764,
+        2.258
+      ],
+      "read_host": [
+        2439,
+        0.24,
+        0.031
+      ],
+      "write_host": [
+        813,
+        0.185,
+        0.0
+      ],
+      "sleep_in": [
+        3683,
+        3.291,
+        1.892
+      ],
+      "sleep_out": [
+        816,
+        7.996,
+        2.136
+      ],
+      "tls_to_plaintext": [
+        813,
+        5.829,
+        5.829
+      ],
+      "assembled": [
+        813,
+        0.015,
+        0.0
+      ],
+      "pcm_to_ack": [
+        813,
+        15.858,
+        5.768
+      ],
+      "ack_to_data": [
+        813,
+        32.858,
+        17.914
+      ],
+      "period": [
+        813,
+        57.484,
+        32.928
+      ]
+    },
+    "flow59": {
+      "read_exception": 544,
+      "gap_header": 20,
+      "gap_previous_header": 19,
+      "gap_us": 52222973,
+      "gap_outside_ns": 51599134000,
+      "gap_in_ns": 623839100,
+      "gap_failed_ns": 0,
+      "gap_failures": 0,
+      "gap_after_music_ns": 36858734300,
+      "gap_after_music_count": 861,
+      "gap_within_music_ns": 13703157400,
+      "gap_within_music_count": 1720,
+      "music_in_gap": 861,
+      "goodbyes": 1
+    },
+    "gap63": {
+      "resume": "new",
+      "last": 0,
+      "outside_mean_ms": {
+        "after_music": 42.809,
+        "within_music": 7.967,
+        "other": 38.416
+      }
+    },
+    "stats58": {
+      "video_ack_sent": 51,
+      "video_data": 50,
+      "music_start": 1,
+      "music_ack_sent": 863,
+      "music_data": 862,
+      "music_bytes": 1182951,
+      "lc_frames": 862,
+      "adts_frames": 862,
+      "lc_heap": 773520,
+      "wave_nonzero": 865,
+      "music_stop": 1,
+      "lc_residual": 0,
+      "touch_down": 2,
+      "touch_up": 2,
+      "peer_goodbye_reply": 1,
+      "lc_unload": 1
+    },
+    "end": {
+      "t": 228.4573,
+      "ticks": 19646095,
+      "ack": 51,
+      "pictures": 51,
+      "verified": 45,
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 57,
+      "received": 57,
+      "acknowledged": 57,
+      "retired": 51
+    }
+  },
+  "null64a": {
+    "rows": 40780,
+    "stream": {
+      "pcm_blocks": 842,
+      "pcm_bytes": 3448832,
+      "host_span_s": 49.8182,
+      "host_realtime_pct": 36.01,
+      "guest_span_s": 23.813,
+      "guest_realtime_pct": 75.34
+    },
+    "ms": {
+      "aac": [
+        839,
+        6.065,
+        5.524
+      ],
+      "wave": [
+        895,
+        0.022,
+        0.0
+      ],
+      "ack_encrypt": [
+        839,
+        0.36,
+        0.275
+      ],
+      "ack_to_next_in": [
+        839,
+        3.848,
+        0.854
+      ],
+      "usb_in": [
+        2517,
+        7.071,
+        3.54
+      ],
+      "usb_out": [
+        839,
+        8.138,
+        2.075
+      ],
+      "read_host": [
+        2517,
+        0.273,
+        0.031
+      ],
+      "write_host": [
+        839,
+        0.205,
+        0.0
+      ],
+      "sleep_in": [
+        3652,
+        3.516,
+        1.862
+      ],
+      "sleep_out": [
+        839,
+        7.189,
+        1.953
+      ],
+      "tls_to_plaintext": [
+        839,
+        6.21,
+        5.829
+      ],
+      "assembled": [
+        839,
+        0.017,
+        0.0
+      ],
+      "pcm_to_ack": [
+        839,
+        15.014,
+        5.096
+      ],
+      "ack_to_data": [
+        839,
+        32.333,
+        16.785
+      ],
+      "period": [
+        839,
+        55.532,
+        28.046
+      ]
+    },
+    "flow59": {
+      "read_exception": 411,
+      "gap_header": 18,
+      "gap_previous_header": 17,
+      "gap_us": 49624694,
+      "gap_outside_ns": 48958519200,
+      "gap_in_ns": 666175600,
+      "gap_failed_ns": 0,
+      "gap_failures": 0,
+      "gap_after_music_ns": 34089417400,
+      "gap_after_music_count": 839,
+      "gap_within_music_ns": 14534441400,
+      "gap_within_music_count": 1676,
+      "music_in_gap": 839,
+      "goodbyes": 1
+    },
+    "gap63": {
+      "resume": "continuation",
+      "last": 0,
+      "outside_mean_ms": {
+        "after_music": 40.631,
+        "within_music": 8.672,
+        "other": 10.458
+      }
+    },
+    "stats58": {
+      "video_ack_sent": 63,
+      "video_data": 62,
+      "music_start": 1,
+      "music_ack_sent": 843,
+      "music_data": 842,
+      "music_bytes": 1155504,
+      "lc_frames": 842,
+      "adts_frames": 842,
+      "lc_heap": 773520,
+      "null_blocks": 898,
+      "music_stop": 1,
+      "lc_residual": 0,
+      "touch_down": 2,
+      "touch_up": 2,
+      "peer_goodbye_reply": 1,
+      "lc_unload": 1
+    },
+    "end": {
+      "t": 231.9699,
+      "ticks": 19638415,
+      "ack": 63,
+      "pictures": 63,
+      "verified": 56,
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 69,
+      "received": 69,
+      "acknowledged": 69,
+      "retired": 63
+    }
+  },
+  "pipe64a": {
+    "rows": 49321,
+    "stream": {
+      "early_in": 1137,
+      "pcm_blocks": 1130,
+      "pcm_bytes": 4628480,
+      "host_return_before_pcm": 1130,
+      "host_return_before_ack": 1125,
+      "collected_after_ack": 1016,
+      "host_span_s": 61.3273,
+      "host_realtime_pct": 39.27,
+      "guest_span_s": 32.8462,
+      "guest_realtime_pct": 73.33
+    },
+    "ms": {
+      "aac": [
+        905,
+        5.229,
+        5.524
+      ],
+      "wave": [
+        1011,
+        0.689,
+        0.397
+      ],
+      "ack_encrypt": [
+        905,
+        0.31,
+        0.275
+      ],
+      "ack_to_next_in": [
+        905,
+        4.757,
+        1.007
+      ],
+      "usb_in": [
+        1816,
+        6.302,
+        2.625
+      ],
+      "usb_out": [
+        905,
+        8.786,
+        2.35
+      ],
+      "read_host": [
+        2747,
+        0.253,
+        0.031
+      ],
+      "write_host": [
+        905,
+        0.197,
+        0.0
+      ],
+      "sleep_in": [
+        2813,
+        3.604,
+        1.923
+      ],
+      "sleep_out": [
+        909,
+        8.093,
+        2.228
+      ],
+      "tls_to_plaintext": [
+        905,
+        6.06,
+        5.859
+      ],
+      "assembled": [
+        905,
+        0.015,
+        0.0
+      ],
+      "pcm_to_ack": [
+        905,
+        14.488,
+        5.737
+      ],
+      "ack_to_data": [
+        905,
+        27.355,
+        14.618
+      ],
+      "period": [
+        905,
+        50.169,
+        28.839
+      ]
+    },
+    "flow59": {
+      "read_exception": 404,
+      "gap_header": 21,
+      "gap_previous_header": 20,
+      "gap_us": 58156468,
+      "gap_outside_ns": 57338602800,
+      "gap_in_ns": 817866000,
+      "gap_failed_ns": 0,
+      "gap_failures": 0,
+      "gap_after_music_ns": 8868739000,
+      "gap_after_music_count": 1097,
+      "gap_within_music_ns": 48104722600,
+      "gap_within_music_count": 2194,
+      "music_in_gap": 1097,
+      "goodbyes": 1
+    },
+    "gap63": {
+      "resume": "continuation",
+      "last": 1,
+      "outside_mean_ms": {
+        "after_music": 8.085,
+        "within_music": 21.926,
+        "other": 11.411
+      }
+    },
+    "stats58": {
+      "video_ack_sent": 58,
+      "video_data": 57,
+      "music_start": 1,
+      "music_ack_sent": 1131,
+      "music_data": 1130,
+      "music_bytes": 1550736,
+      "lc_frames": 1130,
+      "adts_frames": 1130,
+      "lc_heap": 773520,
+      "wave_nonzero": 1127,
+      "music_stop": 1,
+      "lc_residual": 0,
+      "touch_down": 2,
+      "touch_up": 2,
+      "peer_goodbye_reply": 1,
+      "lc_unload": 1
+    },
+    "end": {
+      "t": 224.0651,
+      "ticks": 19961513,
+      "ack": 58,
+      "pictures": 58,
+      "verified": 52,
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 64,
+      "received": 64,
+      "acknowledged": 64,
+      "retired": 58
+    }
+  }
+}

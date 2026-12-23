@@ -236,6 +236,10 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_soak(self):
         self.run_arm('ce_oasis38_soak.c')
 
+    def test_one_pending_music_read(self):
+        self.run_arm('ce_usb_wait.c','-DOASIS_PCM_WINDOW','-DOASIS_PACE51','-DOASIS_STAGE64',
+                     '-DOASIS_FUSION58','-DOASIS_OVERLAP64')
+
     def test_aac_tail59(self):
         self.run_arm('ce_usb_wait.c','-DOASIS_PCM_WINDOW','-DOASIS_PACE51','-DOASIS_TAIL59')
 

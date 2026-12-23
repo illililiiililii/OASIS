@@ -105,6 +105,51 @@ def analyze(rows):
             for key,values in samples.items()}
 
 
+def streaming(rows):
+    """Count decoded samples between DATA markers, and early reads by matching request id."""
+    result = defaultdict(int)
+    pending = None
+    music = []
+    for ns,tick,kind,ch,code,size,seq,req in rows:
+        if (kind,ch,code)==(1,4,0):
+            music.append((ns,tick,seq))
+        if (kind,ch)==(11,4):
+            result['pcm_blocks'] += 1
+            result['pcm_bytes'] += code
+            if code != 4096:
+                result['other_blocks'] += 1
+        if (kind,ch)==(64,1):
+            pending = None
+            if size==0 and code==512:
+                result['early_in'] += 1
+                pending = [req+1, seq, False, False, False]
+        if pending is None:
+            continue
+        if kind==77 or req>pending[0]:
+            pending = None
+        elif (kind,ch)==(76,1) and req==pending[0] and size>0:
+            pending[2] = True
+        elif (kind,ch)==(11,4) and seq==pending[1]+1:
+            pending[3] = True
+            result['host_return_before_pcm'] += int(pending[2])
+        elif (kind,ch,code)==(2,4,0x8004) and pending[3]:
+            pending[4] = True
+            result['host_return_before_ack'] += int(pending[2])
+        elif (kind,ch)==(65,1):
+            if pending[4] and pending[2] and req==pending[0] and 0<code<=512:
+                result['collected_after_ack'] += 1
+            pending = None
+    if (len(music)>1 and len(music)==result['pcm_blocks'] and not result.get('other_blocks')
+            and not any(r[2]==1 and r[3]==4 and r[4]!=0 and music[0][0]<r[0]<music[-1][0] for r in rows)
+            and all(b[2]==a[2]+1 and b[0]>a[0] and b[1]>a[1] for a,b in zip(music,music[1:]))):
+        seconds=(len(music)-1)*1024/48000
+        for i,name,scale in ((0,'host',1e9),(1,'guest',32768)):
+            elapsed=(music[-1][i]-music[0][i])/scale
+            result[name+'_span_s']=round(elapsed,4)
+            result[name+'_realtime_pct']=round(100*seconds/elapsed,2)
+    return dict(result)
+
+
 if __name__ == '__main__':
     import json
     import sys
@@ -112,4 +157,5 @@ if __name__ == '__main__':
     raw = Path(sys.argv[1]).read_bytes()
     if len(raw)>ROW.size*65536:
         raise ValueError('unbounded trace')
-    print(json.dumps(analyze(list(ROW.iter_unpack(raw))), indent=2))
+    rows = list(ROW.iter_unpack(raw))
+    print(json.dumps({'stream': streaming(rows), 'ms': analyze(rows)}, indent=2))

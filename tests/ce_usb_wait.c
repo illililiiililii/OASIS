@@ -1,6 +1,9 @@
 #define I30_NATIVE_TLS 1
 #include "../src/ce/ce_aa_usb_client.c"
 
+#ifdef OASIS_STAGE64
+void o50(unsigned a,unsigned b,unsigned c,unsigned d) {}
+#endif
 static unsigned elapsed, sleeps, checks, closes, cancel, polls;
 static unsigned gate_closed, cancel_on_complete, cancel_on_close;
 static unsigned received = 512;
@@ -185,6 +188,25 @@ int exercise(void)
     if (read_pcm(&link, data, USB_BATCH_BYTES) != -1 || closes != 1 || link.batch || requested != USB_BATCH_BYTES)
         return 3;
     cancel = gate_closed = cancel_on_close = 0;
+#ifdef OASIS_OVERLAP64
+    link.batch = batch;
+    received = 361;
+    elapsed = sleeps = checks = closes = requested = 0;
+    if (read_pcm(&link,data,361)!=361 || !link.next_in || closes!=1 || requested!=512)
+        return 4;
+    received = 209;
+    checks = requested = 0;
+    if (read_link(&link,data,4)!=4 || requested || closes!=2 || link.next_in ||
+        read_link(&link,data+4,205)!=205 || requested || closes!=2)
+        return 5;
+    for (int j=0;j<209;j++) if(data[j]!=j+1)return 6;
+    received = 125;
+    checks = 0;
+    if(read_pcm(&link,data,125)!=125 || !link.next_in)return 7;
+    cancel=1;cancel_on_close=2;checks=sleeps=0;
+    if(read_link(&link,data,4)!=-1 || link.next_in || link.batch)return 8;
+    cancel=gate_closed=cancel_on_close=0;
+#endif
 #endif
     received = 512;
 #endif
