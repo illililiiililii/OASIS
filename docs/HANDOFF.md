@@ -14,6 +14,8 @@
 
 - 67-5 view67a 종료. [FM](research/gd13my-hardware-acceleration/oasis67/ce02.png) → DMB(ce03) → 지도(ce04) 모두 9시 09분. 짧은 구간이라 장기 시계 오차 판정은 보류. 7회 입력 후 [숨은 메뉴](research/gd13my-hardware-acceleration/oasis67/ce22.png) 웰컴·굿바이 64M 시험 프로필에서 완료 2회, 취소·격리·시간 초과 0. 종료 전 가용 RAM 114094080 B. 실제 스피커·BT 화면 미확인. 다음은 실폰 기본형 b67a의 FM 왕복·종료와 DSP 계측 확인. 중단 시 astra67/b67a.log와 normal67.log 우선 확인, 호스트 복귀 중복 실행 금지.
 
+- 67-6 기본형 b67a 종료 및 호스트 normal 복귀 완료. ringbase66 + PC DSP, 제어 fm-cycle 1회 → FM 본체 확인 → 131877틱 후 NAVI(unresolved 0) → AA 대시보드 → 앱 목록 종료. GOODBYE 송수신 각 1, released True, 수신·취소 실패 0. 98장 중 LCD 86, FM 전환 4, 표시 대상 없음 6, primary61 2. DSP 92/93 각 98, 실패 94 없음. 최대 완결 DATA 공백 4036.37 ms 중 DSP 212.14 ms, 음악 없음. 최소 가용 RAM 표본 111329280 B. 회귀 23건 및 ARM 4건 통과. 다음은 음악 DATA 확인 후 같은 조건 재측정. b66a 원인은 미확정이며 시험기 조작 개선과 제품 수정 구별. 원본은 astra61/b67a, astra67/b67a.log. [기록](research/gd13my-hardware-acceleration/oasis67/README.md).
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
