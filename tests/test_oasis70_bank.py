@@ -8,7 +8,7 @@ from pathlib import Path
 from struct import unpack_from
 from tempfile import TemporaryDirectory
 
-from oasis70_bank import ROOT, bank
+from oasis70_bank import APPROVED, ROOT, bank
 from unicorn import UC_ARCH_ARM, UC_MODE_ARM, Uc
 from unicorn.arm_const import (
     UC_ARM_REG_LR,
@@ -20,6 +20,9 @@ from unicorn.arm_const import (
 
 
 class Preview70(unittest.TestCase):
+    def data(self):
+        return bank()
+
     @unittest.skipUnless(
         ROOT.is_dir() and os.environ.get("GD13MY_HOME_CC"),
         "private PC audition assets and cross compiler",
@@ -76,7 +79,7 @@ int play(unsigned prefs,unsigned end){
             cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
             cpu.mem_map(0x10000, 0x400000)
             cpu.mem_write(0x10000, binary.read_bytes())
-            data = bank()
+            data = self.data()
             cpu.mem_write(0x200000, data)
             for clip in range(4):
                 samples = array("h", data[clip * 384000 : (clip + 1) * 384000])
@@ -94,3 +97,10 @@ int play(unsigned prefs,unsigned end){
                         == actual[1::2]
                         == array("h", (int(x * gain / 4) for x in samples))
                     )
+
+
+class Approved71(Preview70):
+    def data(self):
+        if not APPROVED.is_dir():
+            self.skipTest("private approved assets")
+        return bank(APPROVED, approved=True)

@@ -29,9 +29,12 @@ class Preview(trial(home.Home, 64000000)):
 
 
 if __name__ == "__main__":
+    approved = sys.argv[1:2] == ["--approved71"]
+    if approved:
+        del sys.argv[1]
     if not __debug__ or len(sys.argv) != 2:
         raise ValueError("new tag")
     tag = sys.argv[1]
     home.Home = Preview
     sys.argv[1:] = ["--preview66", tag]
-    phone.main(audio50="claim56", offline55=tag, map65=6)
+    phone.main(audio50="claim56", offline55=tag, map65=8 if approved else 6)

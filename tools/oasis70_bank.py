@@ -28,9 +28,18 @@ FILES = (
 )
 
 
-def bank(root=ROOT):
+APPROVED = ROOT.parents[1] / "astra70/grid"
+GRID = (
+    FILES[0],
+    (FILES[1][0], "26d35b59d935d5b7aab6e29e23d36effb388eaa56ec372185fa553429b18b648"),
+    FILES[2],
+    (FILES[3][0], "45344a009d6abf2d34564e85d402be31100b3cb323868110f400e731632bc3c4"),
+)
+
+
+def bank(root=ROOT, *, approved=False):
     data = bytearray()
-    for name, digest in FILES:
+    for name, digest in GRID if approved else FILES:
         path = root / name
         if sys.byteorder != "little" or path.stat().st_size != 768044:
             raise ValueError("expected 4s stereo PCM16")
