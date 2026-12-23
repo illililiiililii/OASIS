@@ -4,6 +4,8 @@
 
 - 시작. experiment/native-navy 기준 해시와 깨끗한 트리 확인. 66의 [35개 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md)와 [실폰 기준](research/gd13my-hardware-acceleration/oasis66/PHONE.md)을 승계한다. 다음은 영상 공백의 호스트 구간 분리와 FM 전환, AV66 가상 CE 연결, 홈·지도 시계, 17~19 연계 조작, 화음과 WAV 검토다. 후방 P0 두 건·Engineering Mode·GPS는 열어 둔다. A009 보존, A010 동결, Gate 0 준비, 엄격 TLS·ACK·보호 시간 유지, PC DSP만 활성, 설치·물리 DSP·원격 실행 HOLD.
 
+- 67-1 전송·FM. tools/oasis67_gap.py에 ../Workspace/astra62/r66c와 ../Workspace/astra61/b66a를 전달했다. 최장 완결 영상 공백 118.545/70.473초 안에도 IN 반환 4394/3579회, 음악 DATA 1445/1146회. AAC 실행 구간 53.211/30.902초, WaveOut 구간 2.352/1.451초는 중첩 가능한 벽시계로 단독 원인은 미확정. 기존 기록의 DSP 시간은 미상. oasis_guest_core 및 oasis58_live의 ring66/ringbase66에 동기 0x803 전후 92/93, 실패 94 표식을 추가했다. oasis49_live의 fm-cycle은 수동 radio와 달리 oasis57_guest의 기존 FM 판독·복귀를 사용하며 미판독 시 중단한다. unittest test_oasis67 test_oasis66 6건 통과. 다음은 음악 중 실폰 fm-cycle과 종료, 신규 92/93 측정이다. 이전 b66a 실패와 두 P0 미해결.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

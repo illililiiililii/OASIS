@@ -76,6 +76,15 @@ class Controls:
                 return
             self.armed=(stats['music_data'],stats['wave_nonzero'],stats['loss_attempt'],
                         stats['music_stop'],now+60,target)
+        elif op=='fm-cycle':
+            if (len(args)==1 and getattr(m,'sync67',None) and m.authenticated and
+                    m.verified and m.phase57 in ('aa','return') and not m.reason and
+                    not m.args.interruptions and not m.unresolved57 and self.clear_at is None
+                    and self.armed is None and m.rear_camera.started is None):
+                m.aa57_count=m.verified
+                m.fm_verified57=False
+                m.fm_cycle67=True
+                m.source57(False)
         elif op=='nav':
             m.micom.request_display('navigation')
         elif op=='menu':

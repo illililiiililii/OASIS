@@ -163,9 +163,19 @@ class DspMixin:
                     if self.independent and tag == 0x803:
                         self.session.issue(value, started, self.async_probe)
                     else:
+                        trace = getattr(self, "sync67", None) if tag == 0x803 else None
+                        if trace:
+                            trace.add(92, 3, 0, 0)
                         start_ns = perf_counter_ns()
-                        reply = self.session.send(value)
+                        try:
+                            reply = self.session.send(value)
+                        except Exception:
+                            if trace:
+                                trace.add(94, 3, 0, 0)
+                            raise
                         elapsed_ns = perf_counter_ns() - start_ns
+                        if trace:
+                            trace.add(93, 3, 0, 0)
                         self._deliver(cpu, reply, started if tag == 0x803 else None, elapsed_ns, legacy)
         super().write_mmio(cpu, offset, size, value, target)
 

@@ -216,9 +216,16 @@ class Interruptions(Run):
             self.first_cam57 = self.rear_camera.frames
             self.micom.report_rear_view(True)
         else:
-            self.phase57 = 'dmb' if getattr(self.args,'dmb58',False) else 'fm'
-            for down in (True, False):
-                self.micom.panel_source('dmb' if self.phase57=='dmb' else 'radio', down)
+            return self.source57(getattr(self.args,'dmb58',False))
+        self.deadline57_source()
+
+    def source57(self, dmb):
+        self.phase57 = 'dmb' if dmb else 'fm'
+        for down in (True, False):
+            self.micom.panel_source('dmb' if dmb else 'radio', down)
+        self.deadline57_source()
+
+    def deadline57_source(self):
         self.record(self.phase57)
         self.check57_at = self.clock_ticks() + 32768
         self.until57 = self.check57_at + 3*32768
@@ -262,6 +269,11 @@ class Interruptions(Run):
                 self.fm_verified57 = self.fm_body(pixels)
                 self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
                             unresolved=self.unresolved57)
+            if getattr(self,'fm_cycle67',False):
+                self.fm_cycle67 = False
+                if not self.fm_verified57 or self.unresolved57:
+                    self.stop_trial('unverified FM cycle')
+                    return
             self.micom.request_display('navigation')
 
 

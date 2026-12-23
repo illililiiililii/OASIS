@@ -362,6 +362,8 @@ def launch(args, card, tmp, log):
             run.operator58 = Controls(args.output/'controls')
         if args.inspect_dmb:
             run.stock_dmb58=run.inspect_dmb59
+        if args.stage64 in ('ring66','ringbase66'):
+            run.sync67 = args.stages64
         run.monitor = args.metrics
         run.monitor.clock = run.clock_ticks
         g.install_phone_event_guard(run)
