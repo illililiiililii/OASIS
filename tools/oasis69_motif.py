@@ -292,6 +292,51 @@ def score(i, *, revised=False, paired=False):
     )
 
 
+def render_take(exe, bank, raw, name, mid):
+    out = raw / (name + ".wav")
+    subprocess.run(
+        [
+            str(exe),
+            "-ni",
+            "-F",
+            str(out),
+            "-T",
+            "wav",
+            "-O",
+            "s16",
+            "-r",
+            str(RATE),
+            "-g",
+            "0.36",
+            "-C",
+            "0",
+            "-o",
+            "synth.reverb.room-size=0.73",
+            "-o",
+            "synth.reverb.damp=0.57",
+            "-o",
+            "synth.reverb.level=0.42",
+            str(bank),
+            str(mid),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    with wave.open(str(out), "rb") as f:
+        samples = array("h", f.readframes(4 * RATE))
+    if len(samples) != 8 * RATE or max(map(abs, samples)) >= 32767:
+        raise ValueError(name)
+    fade = RATE * 54 // 100
+    for j in range(fade):
+        g = sin(pi * j / (2 * fade)) ** 2
+        for c in (1, 2):
+            samples[-2 * j - c] = round(samples[-2 * j - c] * g)
+    cut = raw / (name + "-cut.wav")
+    save(cut, samples.tobytes())
+    data = pcm(cut)
+    return data
+
+
 def render(root, target, original=None, *, farewell=None, paired=False):
     (exe,) = root.glob("fs/*/bin/fluidsynth.exe")
     bank = root / "gs.sf2"
@@ -316,50 +361,10 @@ def render(root, target, original=None, *, farewell=None, paired=False):
                 raise ValueError("changed welcome")
             parts.append(data)
             continue
-        out = raw / (name + ".wav")
-        subprocess.run(
-            [
-                str(exe),
-                "-ni",
-                "-F",
-                str(out),
-                "-T",
-                "wav",
-                "-O",
-                "s16",
-                "-r",
-                str(RATE),
-                "-g",
-                "0.36",
-                "-C",
-                "0",
-                "-o",
-                "synth.reverb.room-size=0.73",
-                "-o",
-                "synth.reverb.damp=0.57",
-                "-o",
-                "synth.reverb.level=0.42",
-                str(bank),
-                str(mid),
-            ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        with wave.open(str(out), "rb") as f:
-            samples = array("h", f.readframes(4 * RATE))
-        if len(samples) != 8 * RATE or max(map(abs, samples)) >= 32767:
-            raise ValueError(name)
-        fade = RATE * 54 // 100
-        for j in range(fade):
-            g = sin(pi * j / (2 * fade)) ** 2
-            for c in (1, 2):
-                samples[-2 * j - c] = round(samples[-2 * j - c] * g)
-        cut = raw / (name + "-cut.wav")
-        save(cut, samples.tobytes())
-        data = pcm(cut)
+        data = render_take(exe, bank, raw, name, mid)
         if data in parts or max(map(abs, array("h", data))) != PEAK:
             raise ValueError("invalid take")
-        save(target / out.name, data)
+        save(target / (name + ".wav"), data)
         parts.append(data)
         print(name, flush=True)
     save(target / "listen.wav", bytes(2 * RATE).join(parts))

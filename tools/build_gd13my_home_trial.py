@@ -74,10 +74,11 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_BT61')
         if 'map65' in symbols:
             command.append('-DOASIS_MAP65')
-            if symbols['map65'] in (2,3,4,5): command.append('-DOASIS_RETURN65')
-            if symbols['map65'] in (3,4,5): command.append('-DOASIS_CHIME66')
+            if symbols['map65'] in (2,3,4,5,6): command.append('-DOASIS_RETURN65')
+            if symbols['map65'] in (3,4,5,6): command.append('-DOASIS_CHIME66')
             if symbols['map65'] in (4,5): command.append('-DOASIS_SCORE67')
-            if symbols['map65']==5: command.append('-DOASIS_QUICK68')
+            if symbols['map65'] in (5,6): command.append('-DOASIS_QUICK68')
+            if symbols['map65']==6: command.append('-DOASIS_PAIR70')
         if 'map64' in symbols:
             command.append('-DOASIS_MAP64')
         if 'settings63' in symbols:
@@ -247,7 +248,10 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         imports = NATIVE55_API + ('SendMessageW', 'GetWindow', 'IsWindowVisible')
     if home63:
         imports += ('GetSystemTime',)
-    if map65 in (3,4,5):
+    if map65==6:
+        from oasis70_bank import bank
+        assets['pair70']=bank()
+    if map65 in (3,4,5,6):
         imports += ('waveOutOpen','waveOutPrepareHeader','waveOutWrite','waveOutReset',
                     'waveOutUnprepareHeader','waveOutClose','Sleep')
     return append_code(
@@ -259,7 +263,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), native55=native55, home56=home56, home58=home58, home59=home59, home60=home60, home61=home61, state_bytes=192+0x368+64*home55 if native_clock else 192,
-        code_span=0x1a000 if map65 in (3,4,5) else 0x18000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
+        code_span=0x192000 if map65==6 else 0x1a000 if map65 in (3,4,5) else 0x18000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
         assets=assets,
         native_clock=native_clock,
     )

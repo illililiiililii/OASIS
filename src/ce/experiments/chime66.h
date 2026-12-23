@@ -4,7 +4,11 @@
 #ifndef OASIS_CHIME66_H
 #define OASIS_CHIME66_H
 #include <stdint.h>
+#ifdef OASIS_PAIR70
+enum { C66_FRAMES=192000, C66_DURATION=4000, C66_MASK=63 };
+#else
 enum { C66_FRAMES=28800, C66_DURATION=600, C66_MASK=63 };
+#endif
 
 static inline int tap66(uint32_t *then, uint8_t *taps, uint32_t now, int valid)
 {
@@ -40,7 +44,19 @@ static inline int note66(uint32_t phase)
     return p<128 ? y : -y;
 }
 
-#ifdef OASIS_SCORE67
+#ifdef OASIS_PAIR70
+/* PC preview only. Pinned mono PCM is scaled offline to the preview ceiling. */
+extern const int16_t pair70[4][C66_FRAMES];
+static inline void render66(int16_t *pcm,unsigned prefs,unsigned goodbye)
+{
+    const int16_t *src=pair70[((prefs>>2)&2) | !!goodbye];
+    int gain=1+((prefs>>4)&3);
+    for(unsigned i=0;i<C66_FRAMES;i++){
+        int16_t s=(int16_t)((src[i]*gain)/4);
+        pcm[2*i]=pcm[2*i+1]=s;
+    }
+}
+#elif defined(OASIS_SCORE67)
 #include "chime67.h"
 #else
 static inline void render66(int16_t *pcm,unsigned prefs,unsigned goodbye)

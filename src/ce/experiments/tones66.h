@@ -48,9 +48,9 @@ static U preview66(void *arg){
             OutputDebugStringW(L"O66 write\r\n");
             volatile WAVEHDR *header=&p->h;
             U start=GetTickCount();
-            for(int i=0;i<100 && settings55.playing66==1;i++){
+            for(int i=0;i<C66_DURATION/10+40 && settings55.playing66==1;i++){
                 if((header->dwFlags&(WHDR_INQUEUE|WHDR_DONE))==WHDR_DONE){ok=1;break;}
-                if(GetTickCount()-start>=900)break;
+                if(GetTickCount()-start>=C66_DURATION+300U)break;
                 Sleep(10);
             }
             if(!ok){
@@ -105,6 +105,11 @@ static void panel66(H dc){
         }
         i30_ui_fill(dc,(CeRect){44,y+52,756,y+53},I30_UI_RULE);
     }
-    i30_ui_text(dc,home_state.clock_body,L"최대 0.6초 지연 · 전원 차단 시 재생이 중단됩니다",
+    i30_ui_text(dc,home_state.clock_body,
+#ifdef OASIS_PAIR70
+                L"최대 4초 지연 · 전원 차단 시 재생이 중단됩니다",
+#else
+                L"최대 0.6초 지연 · 전원 차단 시 재생이 중단됩니다",
+#endif
                 (CeRect){24,415,776,477},I30_UI_WARNING,I30_UI_CENTER);
 }
