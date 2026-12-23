@@ -43,8 +43,16 @@ try {
     Write-Output "open $($result.Status) state $($session.State)"
     if([string]$result.Status -ne 'Success'){throw 'Open failed'}
     $stop=[DateTime]::UtcNow.AddSeconds($Seconds)
-    while([DateTime]::UtcNow -lt $stop -and [string]$session.State -ne 'Closed'){
-        Start-Sleep -Seconds 2
+    # OpenAsync may succeed before the phone starts streaming. Keep this
+    # single authorized receiver available until the original deadline.
+    $lastState = ''
+    while([DateTime]::UtcNow -lt $stop){
+        $state = [string]$session.State
+        if ($state -ne $lastState){
+            Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"
+            $lastState = $state
+        }
+        Start-Sleep -Seconds 1
     }
 } finally {
     $session.Dispose()
