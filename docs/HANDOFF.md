@@ -4,6 +4,8 @@
 
 - 69-1 기준 b732c8a 확인. Workspace/astra69에 FluidSynth v2.6.4 ZIP SHA 및 GeneralUser GS v2.0.3 Git blob 대조. tools/oasis69_score.py가 직접 작성한 두 계열 각 세 쌍의 MIDI를 렌더링하고 기존 oasis68_listen 재사용. audition/listen.wav 52.5초, OASIS69-WAV.zip. 12개 각각 3.73~3.99초, 스테레오 48 kHz PCM16, -5 dBFS. 통합본 구간별 바이트·ZIP 대조 통과. 제작자 음악 사용 허용, 외부 샘플 출처 일부 미확정. 악기 파일 배포·CE 적용 없음. 다음은 시계와 FM·USB 분석.
 
+- 69-2 PC 전용 admit68 고정 DSP 후보에 --independent69 추가. 기존 shadow 작업자와 소유권 검사를 재사용하고 worker69.json의 C64x+ 실행 구간을 AAC 78/79 및 IN 완료와 교차한다. 포화·역순·동기 기록 혼입은 거부. 사전 이미지 검사 및 test_oasis69_overlap/test_oasis_async 20개 통과. b69a 실폰 결과와 clock69a 시계 호출 추적은 별도 기록 예정.
+
 ## OASIS 68 · b279cdf 이후
 
 - 68-1 기준 b279cdf, 작업 트리 정상. tools/oasis58_live.py의 PC probe60+stage64에서 영상 헤더 번호·길이·조각 표시만 95번으로 기록. tools/oasis68_join.py에서 68번 BearSSL 입력의 남은 바이트 및 순서 대조. 병합·누락·겹침 등 6건 통과. 실폰 b68a 기본형 ringbase66 DSP 진행 중. 중단 시 Workspace/astra68/b68a.log, normal68.log 먼저 확인. 이미 종료 시 호스트 복귀 예약, 중복 금지. 다음은 음악 재생 중 FM 왕복, astra61/b68a/stages64.bin 분석, 시계 및 연계 조작. 기존 보호 정책과 두 후방 P0 유지.

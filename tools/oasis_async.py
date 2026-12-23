@@ -99,8 +99,14 @@ class Independent:
                 raise RuntimeError('ARM did not service DMA probe')
 
     def _decode(self, value):
+        spans = getattr(self.options, 'worker69_spans', None)
+        if spans is not None:
+            from time import monotonic_ns
+            begin = monotonic_ns() - self.options.worker69_origin
         start = perf_counter_ns()
         reply = self.session.send(value)
+        if spans is not None and len(spans) <= 1024:
+            spans.append((begin, monotonic_ns() - self.options.worker69_origin))
         return reply, perf_counter_ns()-start
 
     def issue(self, value, tick, probe=None):

@@ -390,6 +390,9 @@ def launch(args, card, tmp, log):
         g.install_test_filetime(run,guest_hz=v.GUEST_TICKS_PER_SECOND,observer=run.observe)
         attach_playback(run,v.GUEST_TICKS_PER_SECOND)
         run.attach_dsp(args)
+        if args.independent_dsp:
+            run.options.worker69_origin = args.stages64.origin
+            run.options.worker69_spans = []
         try:
             run.stock_renderer = v.GuestGL(run,g.lab.NAV)
             try:
@@ -431,6 +434,10 @@ def launch(args, card, tmp, log):
                 args.metrics.finish()
         finally:
             run.close_dsp()
+            if args.independent_dsp:
+                import json
+                with (args.output/'worker69.json').open('x') as out:
+                    json.dump(run.options.worker69_spans, out)
         run.record('end',reason=run.reason,stop=result['stop'],released=run.released,sw=run.sw58,
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
@@ -501,7 +508,11 @@ if __name__=='__main__':
                         help='isolated COW branch, base never loads the enhanced overlay')
     parser.add_argument('--trace-primary61',action='store_true',
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
+    parser.add_argument('--independent69', dest='independent_dsp', action='store_true',
+                        help='PC only: shadow-memory DSP worker with host timing')
     args = parser.parse_args()
+    if args.independent_dsp and (args.stage64 != 'admit68' or args.first != 'dsp' or args.swap or args.dmb58):
+        parser.error('independent69 requires fixed DSP on admit68')
     if args.stage64:
         base64=args.stage64 in ('base1','note65base','basic66','flowbase66','ringbase66','admit68')
         if (args.ahead60 or args.stock_in60 or args.guide60 or not args.trace_primary61
