@@ -19,7 +19,9 @@ def trial(base, clock):
             self.plan.extend([(when + 160000, "tap 690 277"), (when + 320000, "end")])
 
         def issue65(self):
-            if self.sequence65 == 18 and not getattr(self, "audio_rate66", None):
+            if self.plan[0][1] == "tap 690 223" and not getattr(
+                self, "audio_rate66", None
+            ):
                 self.audio_rate66 = clock
                 print("profile66", clock, self.clock_ticks(), flush=True)
                 if clock != 4500000:

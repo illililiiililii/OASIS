@@ -8,6 +8,8 @@
 
 - 67-2 선택 음원. chime67.h는 map65=4 전용, 기존 66은 3으로 유지. 두 화음과 네 음 선율, 600 ms·48 kHz·스테레오·기존 버퍼 유지. tools/oasis66_tones.py 새폴더 --score67 로 ARM 4종 생성·재독, 50% 피크 절댓값 최대 2235, 양쪽 동일·양끝 0. 로컬 Workspace/astra67/score67/listen.wav는 음량 보정 비교본. GDdNavi 4666368 B, SHA256 74fb85965951a5dd952610d497182e74ec10ea79220f340715a1004a471166b4. 다음은 가상 CE 연결·미리 듣기와 사용자 WAV 입력 검증. 자동 재생·종료 지연은 하드웨어에 연결하지 않는다.
 
+- 67-3 tools/oasis67_preview.py view67a 실행 중. Workspace/astra67/view67a.log 및 Workspace/astra62/view67a/before*.png부터 확인. 기존 오프라인 격리 분기에만 map65=4 허용. BT 실제 파일 해시가 66 캡슐과 달라 전체 이식 없이 GUID 일치 8개 픽셀 영역만 이식. oasis67_ui에서 BT 7384 및 AV 5394개 512 B 구간의 COW 변경과 체인·재독 해시 통과. 시험기 시작 후 음원 프로필 선택 기준을 조작 번호에서 첫 미리 듣기 명령으로 정리함. 관련 6개 회귀 통과. 다음은 FM·DMB·지도 캡처, 7회 입력과 음원 결과 확인, BT 실연결 및 실제 볼륨은 별도.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
