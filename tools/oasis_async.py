@@ -181,6 +181,10 @@ class Independent:
         return reply, self.tick, elapsed
 
     def close(self):
+        # Only the ARM owner can retire this lease. A worker waiting for a
+        # close command queued on its own executor would deadlock.
+        if get_ident() != self.owner:
+            raise RuntimeError('only ARM owner can close DSP session')
         if self.closed:
             return
         self.closed = True

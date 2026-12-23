@@ -199,6 +199,20 @@ class Handoff(unittest.TestCase):
         self.assertEqual(ready[0],0x42)
         self.assertEqual(len(notices), 1)
 
+    def test_only_owner_can_close_dma_lease(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.dsp.issue(0x803, 12, lambda *_: self.fail('abandoned callback'))
+        self.wait_probe()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with self.assertRaisesRegex(RuntimeError, 'owner'):
+                pool.submit(self.dsp.close).result(3)
+        self.assertFalse(self.dsp.closed)
+        self.assertFalse(self.dsp.resume.is_set())
+        self.assertIsNotNone(self.opts.arena)
+        self.dsp.close()
+        self.assertIsNone(self.opts.arena)
+        self.assertEqual(self.arm.writes, [TOKEN])
+
     def test_shutdown_in_dma(self):
         self.dsp.issue(0x803, 12, lambda *_: self.fail('abandoned callback'))
         self.wait_probe()
