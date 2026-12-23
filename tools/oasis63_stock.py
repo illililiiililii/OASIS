@@ -43,6 +43,64 @@ def gate(pe):
     return counts
 
 
+def fix64(pe):
+    """Run the .061 get-fix wrapper, emulating only COREDLL's memcpy."""
+    from unicorn.arm_const import UC_ARM_REG_LR, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2
+    pe.parse_data_directories(directories=[1])
+    base = pe.OPTIONAL_HEADER.ImageBase
+    def word(va):
+        return struct.unpack('<I',pe.get_data(va-base,4))[0]
+    assert any(d.dll.lower()==b'coredll.dll' and i.ordinal==1044 and i.address==word(0x188c4)
+               for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports)
+    # BL into the wrapper, MOVS on the result, then conditional processing
+    # before the flag gate at 0x17150. The wrapper alone is not a fix.
+    assert word(0x17140)==0xeb000000|((0x1a010-0x17148)//4)
+    assert word(0x17144)==0xe1b04000 and word(0x1714c)==(0x1b000000|(((0x11820-0x17154)//4)&0xffffff))
+    src, state = word(0x1a05c), word(0x1a060)
+    assert (src,state)==(0xb6920,0xa5428)
+    cpu=Uc(UC_ARCH_ARM,UC_MODE_ARM)
+    cpu.mem_map(0x10000,0xb0000)
+    cpu.mem_write(0x1a010,pe.get_data(0x1a010-base,0x54))
+    cpu.mem_write(src,bytes(range(200))*2)
+    dst=0x80000
+    out=[]
+    for dest,ready in ((0,1),(dst,0),(dst,1)):
+        cpu.reg_write(UC_ARM_REG_SP,0x70000)
+        cpu.reg_write(UC_ARM_REG_LR,0x30000)
+        cpu.reg_write(UC_ARM_REG_R0,dest)
+        cpu.mem_write(state,bytes([ready]))
+        cpu.mem_write(dst-1,b'Z'*402)
+        cpu.emu_start(0x1a010,0x188b8 if dest and ready else 0x30000,count=30)
+        if dest and ready:
+            args=[cpu.reg_read(r) for r in (UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2)]
+            assert cpu.reg_read(UC_ARM_REG_PC)==0x188b8 and args==[dst,src,400]
+            cpu.mem_write(dst,bytes(cpu.mem_read(src,400)))
+            cpu.emu_start(cpu.reg_read(UC_ARM_REG_LR),0x30000,count=4)
+        value=cpu.reg_read(UC_ARM_REG_R0)
+        error=int.from_bytes(cpu.mem_read(state+4,2),'little')
+        assert cpu.reg_read(UC_ARM_REG_PC)==0x30000 and value==int(bool(dest and ready))
+        assert error==(3 if not dest else 4 if not ready else 0)
+        assert cpu.mem_read(dst-1,402)==b'Z'+(bytes(range(200))*2 if value else b'Z'*400)+b'Z'
+        out.append(dict(destination=bool(dest),ready=ready,result=value,error=error,bytes=400*value))
+    return out
+
+
+def branches64(pe, name):
+    """Pin the direct caller and zero-skip edges, without entering either service."""
+    base = pe.OPTIONAL_HEADER.ImageBase
+    def word(va):
+        return struct.unpack('<I',pe.get_data(va-base,4))[0]
+    if name=='gddmedia.exe':
+        assert word(0x96f20+0x18)==0x42ba8 and word(0x42bd0)==0xe1b05000
+        edges=[(0x42bcc,0xeb,0x11cd4),(0x42bd4,0x0a,0x42c64),(0x42bf4,0xeb,0x41ec0)]
+    else:
+        assert word(0x175f0)==0xe356000c
+        edges=[(0x175f4,0x1a,0x177d8),(0x177b0,0xeb,0x38588)]
+    for pc,opcode,target in edges:
+        assert word(pc)==(opcode<<24)|(((target-pc-8)//4)&0xffffff)
+    return [[hex(pc),{0xeb:'bl',0x0a:'beq',0x1a:'bne'}[op],hex(va)] for pc,op,va in edges]
+
+
 def report():
     files={k.lower():v for k,v in stock().items()}
     result={}
@@ -57,6 +115,9 @@ def report():
                           references=[literal(pe,*pair) for pair in items])
         if name=='drfish.exe':
             result[name]['post_fix_arm']=gate(pe)
+            result[name]['fix_wrapper_arm']=fix64(pe)
+        else:
+            result[name]['branches']=branches64(pe,name)
     return result
 
 
