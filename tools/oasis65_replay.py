@@ -68,7 +68,12 @@ def observed(base, stock, source):
                 if offset in (0x18,0x1c,0x24,0x28,0x30,0x38):
                     self.timer_writes65.append((self.clock_ticks(),hex(self.cpu.reg_read(UC_ARM_REG_PC)),
                         hex(offset),value,timer.counter(),timer.previous,timer.read(0x38,4),timer.data[0x18]))
+                if offset == 0x38:
+                    _, pc, _, _, count, _, old, status = self.timer_writes65[-1]
                 write(offset,size,value)
+                if offset == 0x38 and count == value and old != value:
+                    print('match65', self.clock_ticks(), pc, old, value, status,
+                          timer.data[0x18], self.irq_counts[37], flush=True)
             timer.write = record
 
         def run_window(self, seconds):

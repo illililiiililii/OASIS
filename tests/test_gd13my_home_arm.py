@@ -48,7 +48,7 @@ class HomeArmTests(unittest.TestCase):
             self.cpu.mem_write(0x10000 + s.VirtualAddress,s.get_data())
         imports = self.pe.DIRECTORY_ENTRY_IMPORT[-1].imports
         self.state = imports[-1].address + 8
-        self.fake_api = dict(zip(API,(STOP + 4 * (i + 1) for i in range(len(API))),strict=True))
+        self.fake_api = dict(zip(getattr(self, 'home_api', API),(STOP + 4 * (i + 1) for i in range(len(imports))),strict=True))
         # This scratch memory lies in the mapped image's unused BSS rather than a stock execution path.
         for s,addr in zip(imports,self.fake_api.values(),strict=True):
             self.cpu.mem_write(s.address,pack('<I',addr))
