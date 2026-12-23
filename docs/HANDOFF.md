@@ -12,6 +12,8 @@
 
 - 67-4 tools/oasis67_wav.py 입력.wav 새출력.wav 50. PC 전용 사용자 음원 검사와 미리 듣기 파일 생성. 표준 44바이트 헤더, 48 kHz PCM16 모노/스테레오 최대 600 ms, 고음량 억제, 무음 패딩 및 신규 파일 재독. test_oasis67_wav 2건 통과, score67/theme1-welcome.wav로 portable.wav 생성 확인. 메타데이터 청크·기타 형식 미지원. CE에서 외부 파일 자동 재생이나 개인 음원 내장은 하지 않는다. 다음은 view67a 진행 확인.
 
+- 67-5 view67a 종료. [FM](research/gd13my-hardware-acceleration/oasis67/ce02.png) → DMB(ce03) → 지도(ce04) 모두 9시 09분. 짧은 구간이라 장기 시계 오차 판정은 보류. 7회 입력 후 [숨은 메뉴](research/gd13my-hardware-acceleration/oasis67/ce22.png) 웰컴·굿바이 64M 시험 프로필에서 완료 2회, 취소·격리·시간 초과 0. 종료 전 가용 RAM 114094080 B. 실제 스피커·BT 화면 미확인. 다음은 실폰 기본형 b67a의 FM 왕복·종료와 DSP 계측 확인. 중단 시 astra67/b67a.log와 normal67.log 우선 확인, 호스트 복귀 중복 실행 금지.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
