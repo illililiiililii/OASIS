@@ -15,6 +15,10 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_split70_snapshot(self):
+        self.run_arm('ce_snapshot70.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_guidance_trial_real_projection_wire_dispatch(self):
         self.run_arm('ce_guidance_wire.c')
 
@@ -319,6 +323,9 @@ class AudioPreemption(unittest.TestCase):
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
+            if source == 'ce_snapshot70.c':
+                cpu.mem_map(0x200000, 0x200000)
+                limit = 5_000_000
             if source == 'ce_chime66.c':
                 limit = 45_000_000
             if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):

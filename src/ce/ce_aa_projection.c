@@ -106,6 +106,10 @@ typedef struct VideoWorker {
     unsigned payload_offset;
 #endif
     int pending, can_paint, rendered;
+#ifdef OASIS_SPLIT70
+    I30VideoGeometry *snapshot;
+    unsigned format;
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     /* No handle or reference to the owner's file. Ready/done transfer
      * exclusive ownership of these counters with the access unit. */
@@ -135,7 +139,7 @@ typedef struct Projection {
 #ifdef I30_RUNTIME_ACCELERATION
     enum I30Acceleration acceleration;
 #ifdef OASIS_FUSION58
-#if !defined(I30_VID1_STREAM23) || defined(I30_DEVICE_BUILD) || defined(I30_VIDEO_WORKER)
+#if !defined(I30_VID1_STREAM23) || defined(I30_DEVICE_BUILD) || (defined(I30_VIDEO_WORKER) && !defined(OASIS_SPLIT70))
 #error Fusion requires the synchronous PC VID1 receiver
 #endif
     unsigned alternate58, shown58, params58, ready58;
@@ -641,6 +645,9 @@ static void end_paint(void *window, CE_HANDLE dc)
 }
 
 #ifdef I30_VIDEO_WORKER
+#ifdef OASIS_SPLIT70
+#include "experiments/snapshot70.h"
+#else
 static CE_HANDLE worker_begin(void *context)
 {
     VideoWorker *job = context;
@@ -669,14 +676,19 @@ static int valid47(void *context)
 }
 #endif
 
+#endif
 static uint32_t video_worker(void *context)
 {
     VideoWorker *job = context;
+#ifdef OASIS_SPLIT70
+    const I30VideoTarget target = {.context=job, .present_uyvy=packed70, .present_yuv=planar70};
+#else
     const I30VideoTarget target = { .context = job, .begin = worker_begin, .end = worker_end,
 #ifdef OASIS_DEV47
         .valid = valid47,
 #endif
     };
+#endif
     for (;;) {
         uint32_t status = WaitForSingleObject(job->ready, 250);
         if (WaitForSingleObject(job->stop, 0) != 258U)
@@ -685,7 +697,11 @@ static uint32_t video_worker(void *context)
             continue;
         if (status != 0)
             return 1;
-#ifdef OASIS_DEV48
+#ifdef OASIS_SPLIT70
+        job->format = 0;
+        job->rendered = i30_video_push(job->decoder, job->can_paint ? &target : 0,
+                                       job->data + job->payload_offset, job->size);
+#elif defined(OASIS_DEV48)
         job->rendered = i30_video_owned47(job->decoder, job->can_paint ? &target : 0,
                                           job->data + job->payload_offset, job->size);
 #elif defined(I30_WORKER_EXCHANGE)
@@ -717,14 +733,23 @@ static void close_worker(VideoWorker *job)
     if (job->done) CloseHandle(job->done);
     if (job->stop) CloseHandle(job->stop);
     if (job->revoked) CloseHandle(job->revoked);
+#ifdef OASIS_SPLIT70
+    if (job->snapshot) LocalFree(job->snapshot);
+#endif
     if (job->data) LocalFree(job->data);
     *job = (VideoWorker){0};
 }
 
 static void start_worker(Projection *video)
 {
+#ifdef OASIS_SPLIT70
+    if (video->acceleration != I30_ACCEL_DSP) return;
+    video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 768000U);
+    if (!video->worker.snapshot) return;
+#else
     if (video->acceleration != I30_ACCEL_SOFTWARE)
         return;
+#endif
     /* Resolve the process-wide lazy event before two threads query visibility. */
     (void)automatic_render_pending();
     VideoWorker *job = &video->worker;
@@ -3046,7 +3071,7 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef I30_FIELD_ACCEL_DETAIL
     uint32_t frame_started = i30_field_decode_start(video->diag);
 #endif
-#ifdef I30_VIDEO_WORKER
+#if defined(I30_VIDEO_WORKER) && !defined(OASIS_SPLIT70)
     int rendered;
     if (video->worker.thread) {
         if (message)
@@ -3070,10 +3095,30 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         rendered = i30_video_push(video->decoder, can_paint ? &target : 0, message + prefix, length - prefix);
 #else
 #ifdef OASIS_FUSION58
-    int admitted = admit58(&video->params58, &video->ready58, message + prefix, length - prefix);
+    int admitted =
+#ifdef OASIS_SPLIT70
+        !message ||
+#endif
+        admit58(&video->params58, &video->ready58, message + prefix, length - prefix);
     if (!admitted)
         OutputDebugStringW(L"F58 wait IDR\r\n");
-    int rendered = admitted ? i30_video_push(video->decoder, can_paint ? &target : 0,
+    int rendered;
+#ifdef OASIS_SPLIT70
+    VideoWorker *w = &video->worker;
+    if (w->thread && admitted && message)
+        return submit_worker(video, code, message, prefix, length-prefix, can_paint);
+    if (!message) {
+        can_paint = can_paint && w->can_paint && WaitForSingleObject(w->revoked,0)==258U;
+        rendered = w->rendered < 0 ? -1 : 0;
+        if (w->rendered > 0 && can_paint && w->format) {
+            const uint8_t *pixels = (const uint8_t *)(w->snapshot+1);
+            int result = w->format==1 ? present_uyvy(video,w->snapshot,pixels)
+                                      : present_i420(video,w->snapshot,pixels);
+            rendered = result>0 ? 1 : result<0 ? 0 : -1;
+        }
+    } else
+#endif
+    rendered = admitted ? i30_video_push(video->decoder, can_paint ? &target : 0,
                                               message + prefix, length - prefix) : 0;
 #ifdef OASIS_OBSERVE61
     /* i30_video_push still consumes references with a NULL target. Never

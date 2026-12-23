@@ -82,7 +82,8 @@ def compile_phone(packets, output_root):
 
 
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None):
-    peer70 = stage64 == 'peer70'
+    split70 = stage64 == 'split70'
+    peer70 = split70 or stage64 == 'peer70'
     admit68 = peer70 or stage64 == 'admit68'
     if admit68:
         stage64 = 'refill'
@@ -140,6 +141,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 define('ce_aa_usb_client.c','OASIS_STAGE64')
                 define('ce_aa_projection.c','OASIS_STAGE64')
                 define('ce_aa_tls.c','OASIS_STAGE64')
+                if split70:
+                    define('ce_aa_projection.c','OASIS_SPLIT70 I30_VIDEO_WORKER')
                 if peer70:
                     define('ce_aa_projection.c','OASIS_PEER70')
                     define('ce_aa_usb_client.c','OASIS_PEER70')
