@@ -14,6 +14,8 @@
 
 - 72-6 ARM 지도 시계 자정·중첩·소유권 변경과 USB ACK 이후 구간 분리 포함 34개 통과. 마지막 영상 ACK 성공 후 음악 STOP까지 11594.309ms, 이 구간 최장 USB 호출 사이 98.278ms, 음악 DATA 151개. STOP 이후 340ms에 영상 헤더가 왔으나 사이에 음악 START도 있어 음악 정지 단독 효과로 판정하지 않는다.
 
+- 72-7 개선형 PC map65=12로 승인 이스터에그와 지도 분 갱신 결합. v72c 설정→홈→확장 터치→순정 패널 10→11 확인. v72d/e/f 즉시 + 입력 자동 왕복 실패. v72f 26768093 tick 같은 시각에 패널과 입력. 반복 부팅보다 입력 소유 창·DOWN/UP 확인 우선. [결과와 화면](research/gd13my-hardware-acceleration/oasis72/README.md) 및 [기능표](research/gd13my-hardware-acceleration/oasis72/FEATURES.md). 실기 HOLD 유지.
+
 ## OASIS 71 · 1c9405b 이후
 
 - 71-1 map65=8은 승인 grid 4개를 오프라인 개선형 숨김 메뉴에 연결했다. 6번 기존 이미지 해시 유지. p71a 두 미리 듣기 완료, 미반환 0, 설정 닫기·재진입 before25/33 일치. 4곡×4음량 ARM 검증. 전원 이벤트·지연 실행은 실기 확인 전 비활성.

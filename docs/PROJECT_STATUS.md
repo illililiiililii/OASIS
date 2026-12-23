@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 72](research/gd13my-hardware-acceleration/oasis72/README.md) · 실폰 USB 영상과 Windows A2DP 음악, SW 정상 종료 확인. PC DSP 후방 2회 복귀 후 종료 실패, FM 전환 50행 미확인. 개선형 지도 시계 분 경계 수정. [기능표](research/gd13my-hardware-acceleration/oasis72/FEATURES.md). 실기 HOLD.
+
 [OASIS 71](research/gd13my-hardware-acceleration/oasis71/README.md) · 기본형 재합류 ARM 수정. 실폰 후방 3회·FM 1회 검증 중단. 개선형 승인 음원 미리 듣기 확인. 지도 시계 불일치 지속.
 
 [OASIS 70](research/gd13my-hardware-acceleration/oasis70/README.md) · PC DSP와 AAC 실행 중첩 확인. 실폰 GOODBYE 두 회, 영상 공백 98.32초 미해결. 마이 메뉴 두 경로 일치. 설치 HOLD.
