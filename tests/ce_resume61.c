@@ -45,6 +45,10 @@ static int send61(void *ctx,unsigned ch,unsigned flags,const uint8_t *msg,unsign
         ping_size=n;
         return !fail_send;
     }
+#ifdef OASIS_PEER70
+    if (ch==0 && !flags && n==6 && msg[1]==19 && msg[2]==8 &&
+        (msg[3]==3 || msg[3]==6 || msg[3]==2) && !msg[5]) return 1;
+#endif
     ++unexpected;
     return 0;
 }
@@ -92,6 +96,39 @@ int exercise(void)
     i30_trial_channels_init(v.shared_audio);
     v.shared_audio->receiving=slots;
     now=0xffffff00U; /* deadline wraps */
+#ifdef OASIS_PEER70
+    /* Enter through actual START and phone focus messages, no staged grant. */
+    const uint8_t release[]={0,18,8,4}, gain[]={0,18,8,1}, prompt[]={0,18,8,3};
+    const uint8_t start[]={128,1,8,23,16,0};
+    v.rendered=1;
+    v.resume_phase=RESUME_OFF;
+    v.revoked_inflight=0;
+#ifdef TEST_LATE71
+    if (!audio_focus(&v,release,sizeof(release))) return 70;
+#if CASE61==71
+    v.input_picture=0;
+#elif CASE61==72
+    v.await_restart_picture=1;
+#elif CASE61==73
+    v.requested_focus=NATIVE;
+#elif CASE61==74
+    v.resume_picture=0;
+#endif
+#endif
+    if (!audio_message(&v,0,START,start,sizeof(start)) || v.audio_state!=STREAMING) return 71;
+#ifdef TEST_LATE71
+    if (!audio_message(&v,0,DATA,packet,length61) || decoded || writes || sent ||
+        v.resume_phase!=RESUME_PAUSED || v.audio_state!=CONFIGURED) return 75;
+#else
+    if (!audio_focus(&v,release,sizeof(release)) || v.resume_phase!=RESUME_PAUSED ||
+        v.audio_focused || v.audio_output || v.audio_state!=CONFIGURED) return 72;
+#endif
+    if (!audio_focus(&v,prompt,sizeof(prompt)) || !media_barrier(&v) || sent || v.media_grant) return 73;
+    if (!audio_focus(&v,gain,sizeof(gain)) || v.resume_phase!=RESUME_GRANTED) return 74;
+#endif
+#if defined(TEST_LATE71) && CASE61>=71
+    return !media_barrier(&v) || sent || v.resume_picture || decoded || writes || unexpected ? 76 : 0;
+#endif
     if (!media_barrier(&v) || sent!=1 || v.resume_phase!=RESUME_WAIT) return 1;
     uint8_t old[8];
     unsigned old_length=ping_size;

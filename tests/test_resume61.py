@@ -22,7 +22,29 @@ class Resume61(unittest.TestCase):
             with self.subTest(case=case):
                 arm.AudioPreemption.run_arm(self,'ce_resume61.c',f'-DCASE61={case}','-DOASIS_RESUME61')
 
+    def test_peer_release_and_transient_then_gain(self):
+        for case in (1, 2, 3, 4, 10, 11):
+            with self.subTest(case=case):
+                arm.AudioPreemption.run_arm(self, 'ce_resume61.c', f'-DCASE61={case}',
+                                             '-DOASIS_RESUME61', '-DOASIS_PEER70')
+
+    def test_late_start_requires_retained_picture(self):
+        for case in (71, 72, 73, 74):
+            with self.subTest(case=case):
+                arm.AudioPreemption.run_arm(self, 'ce_resume61.c', f'-DCASE61={case}',
+                                             '-DOASIS_RESUME61', '-DOASIS_PEER70',
+                                             '-DTEST_LATE71', '-DOASIS_LATE71')
+
+    def test_late_start_with_arm_lc(self):
+        self.run_lc('-DOASIS_PEER70', '-DTEST_LATE71', '-DOASIS_LATE71')
+
+    def test_peer_with_arm_lc(self):
+        self.run_lc('-DOASIS_PEER70')
+
     def test_projection_with_arm_lc(self):
+        self.run_lc()
+
+    def run_lc(self, *flags):
         from verify_ff10 import WORK
         from oasis50_compare import wrap, packets
         from oasis50_dll import Library
@@ -47,7 +69,7 @@ class Resume61(unittest.TestCase):
             subprocess.run([arm.CC, '-mcpu=cortex-a8', '-marm', '-Os', '-ffunction-sections',
                             '-fdata-sections', '-fshort-wchar', '-nostartfiles',
                             '-Wl,--gc-sections,-e,exercise,-Ttext=0x10000',
-                            '-DOASIS_RESUME61', '-DCASE61=1', '-DREAL_LC61',
+                            '-DOASIS_RESUME61', '-DCASE61=1', '-DREAL_LC61', *flags,
                             arm.ROOT/'tests/ce_resume61.c', '-o', elf], check=True)
             subprocess.run([arm.CC.with_name('arm-none-eabi-objcopy.exe'), '-O', 'binary',
                             elf, binary], check=True)

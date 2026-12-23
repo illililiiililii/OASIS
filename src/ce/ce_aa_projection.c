@@ -2348,7 +2348,21 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             stop_shared_audio(video, 1U);
             video->revoked_inflight |= 1U;
             video->paused_session = video->audio_session;
+#ifdef OASIS_LATE71
+#if !defined(OASIS_PEER70) || defined(I30_DEVICE_BUILD)
+#error late71 requires the strict PC resume owner
+#endif
+            /* Retiring a premature AAC AU does not invalidate an already
+             * presented foreground frame. Never create a new picture lease.
+             * Gain and a new matching echo are still mandatory. */
+            video->resume_picture = video->resume_picture && video->input_picture &&
+                video->rendered && !video->await_restart_picture && !video->goodbye_sent &&
+                video->state==STREAMING && video->requested_focus==PROJECTED &&
+                video->granted_focus==PROJECTED && video->window &&
+                i30_projection_surface()==video->window;
+#else
             video->resume_picture = 0;
+#endif
             video->resume_phase = video->close_pending ? RESUME_OFF : RESUME_PAUSED;
             o50(18,4,code,0);
             return 1;
@@ -3408,6 +3422,9 @@ static int media(const I30SecureChannel *wire, Projection *video, unsigned code,
 #endif
         return 1;
     case STOP:
+#if defined(OASIS_LATE71) && defined(OASIS_SPLIT70)
+        o50(102,3,video->worker.pending,video->worker.pending ? video->worker.code : 0);
+#endif
         stop_video(video);
         return 1;
     case FOCUS: {
