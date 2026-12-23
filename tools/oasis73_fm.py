@@ -5,7 +5,7 @@ from hashlib import sha256
 import oasis54_home as home
 from oasis58_source import PLAN, READY
 from oasis57_guest import stock_fm57
-from oasis68_planes import TRANSITION72
+from oasis68_planes import FM_BODY74, TRANSITION72, fm_parts74
 from pathlib import Path
 from PIL import Image, ImageChops
 
@@ -32,7 +32,8 @@ def validate_pair(blank, tuned):
         raise ValueError("unexpected base FM")
     region = (300, 123, 503, 173)
     target.paste(blank.crop(region), region)
-    if sha256(target.tobytes()).hexdigest() != TRANSITION72:
+    if (sha256(target.tobytes()).hexdigest() != TRANSITION72
+            or fm_parts74(target.tobytes())[1] != FM_BODY74):
         raise ValueError("different intermediate LCD")
     print("stock FM station background verified", TRANSITION72)
     return target.tobytes()

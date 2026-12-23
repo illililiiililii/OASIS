@@ -45,7 +45,7 @@ def pictures61(rows):
     decoder = None
     errors = []
     painting = False
-    layers = setup = pending = None
+    layers = setup = pending = header = None
     waiting_clear = False
     stream = None
     stopped = 0
@@ -67,8 +67,12 @@ def pictures61(rows):
             if pending or event != 'clear' or r.get('numbers',0)<2:
                 errors.append('unconfirmed camera')
             waiting_clear = False
+        if event == 'fm-header-check74':
+            if not header or r.get('header') != header or not r.get('complete'):
+                errors.append('unconfirmed FM header')
+            header = None
         if painting and event in ('nav','start58','fm','rear','end'):
-            if event != 'nav' or not r.get('fm') or r.get('planes') or r.get('unresolved'):
+            if header or event != 'nav' or not r.get('fm') or r.get('planes') or r.get('unresolved'):
                 errors.append('unfinished FM paint')
             painting = False
         if event == 'start58':
@@ -112,6 +116,20 @@ def pictures61(rows):
                 else:
                     unknown += 1
                 setup = None
+            elif event == 'fm-header-transition':
+                from oasis68_planes import FM_BODY74
+                lcd = r.get('lcd72', {})
+                if (layers and layers.get('ticks') == r.get('ticks') and layers.get('pictures') == seen
+                        and r.get('owner') == 'fm' and r.get('planes') == lcd.get('overlays') == 0
+                        and r.get('no_target72') and 'vid' not in lcd
+                        and lcd.get('lcd_rgb') == layers.get('primary') == layers.get('lcd')
+                        and r.get('body') == FM_BODY74 and r.get('header')
+                        and header in (None, r['header'])):
+                    transitions += 1
+                    header = r['header']
+                    painting = True
+                else:
+                    unknown += 1
             elif event == 'fm-covered-transition':
                 from oasis68_planes import TRANSITION72
                 lcd = r.get('lcd72', {})

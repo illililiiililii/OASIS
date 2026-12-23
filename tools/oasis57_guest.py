@@ -162,12 +162,15 @@ class Interruptions(Run):
         elif self.phase57 in ('fm','dmb') and (not lcd['overlays'] or
                 lcd.get('plane_sha256') == self.prior_plane57):
             _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
-            from oasis68_planes import fm_paint73
+            from oasis68_planes import fm_paint73, pending_fm74
             if (self.stock_dmb58(frame) if self.phase57=='dmb' else self.fm_body(frame)):
                 label = self.phase57+'-transition'
             elif fm_paint73(self, lcd, frame):
                 self.paint_pending73 = True
                 label = 'fm-paint-transition'
+            elif pending_fm74(self, lcd, frame):
+                self.paint_pending73 = True
+                label = 'fm-header-transition'
             else:
                 # Preserve failure, but allow stock to finish painting so
                 # the following NAVI return can be diagnosed separately.
@@ -285,6 +288,15 @@ class Interruptions(Run):
                             unresolved=self.unresolved57)
             else:
                 self.fm_verified57 = self.fm_body(pixels)
+                if hasattr(self, 'fm_header74'):
+                    from oasis68_planes import fm_parts74
+                    header, body = fm_parts74(pixels)
+                    complete = self.fm_verified57 and not result.get('uyvy_planes')
+                    self.record('fm-header-check74', header=header, body=body, complete=complete)
+                    if not complete or self.fm_header74 != header:
+                        self.stop_trial('FM header not confirmed')
+                        return
+                    del self.fm_header74
                 self.record('nav', planes=result.get('uyvy_planes'), fm=self.fm_verified57,
                             unresolved=self.unresolved57)
             if getattr(self,'fm_cycle67',False):

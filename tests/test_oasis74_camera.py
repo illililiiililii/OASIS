@@ -88,3 +88,23 @@ class Handoff(unittest.TestCase):
         self.assertFalse(check(image=dict(lcd, dsp_matches_plane=False)))
         self.assertFalse(check(done=dict(nav, planes=1)))
         self.assertFalse(check(done=dict(nav, fm=False)))
+
+    def test_fm_header_must_be_reconfirmed(self):
+        from oasis58_review import pictures61
+        from oasis68_planes import FM_BODY74
+        start = dict(event='start58', decoder='dsp')
+        layers = dict(event='layers', ticks=20, pictures=1, primary='frame', lcd='frame')
+        waiting = dict(event='fm-header-transition', owner='fm', ticks=20, pictures=1, seq=1,
+                       planes=0, no_target72=True, lcd72=dict(overlays=0, lcd_rgb='frame'),
+                       header='clock', body=FM_BODY74)
+        confirmation = dict(event='fm-header-check74', header='clock', complete=True)
+        nav = dict(event='nav', planes=0, fm=True)
+        end = dict(event='end', pictures=1, retired=1)
+        def check(proof, event=waiting):
+            result = pictures61([start, layers, event, *proof, nav, end])
+            return not (result['unknown'] or result['errors'])
+        self.assertTrue(check([confirmation]))
+        self.assertFalse(check([]))
+        self.assertFalse(check([dict(confirmation, header='different')]))
+        self.assertFalse(check([confirmation], dict(waiting, body='unrecognized')))
+        self.assertFalse(check([confirmation], dict(waiting, no_target72=False)))

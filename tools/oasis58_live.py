@@ -147,13 +147,16 @@ class Fusion(g.Interruptions):
                 self.stop_trial('camera visibility')
 
     def record(self, event, **data):
+        if event == 'fm-header-transition':
+            from oasis68_planes import FM_BODY74
+            data.update(header=self.fm_header74, body=FM_BODY74)
         if event == 'fm':
             self.next_fm73 = 0
             self.strip73 = None
         if (getattr(self.args,'stage64',None)=='late71' and
                 event in ('ack','camera-transition','blank-transition','held-transition',
                           'fm-transition','fm-paint-transition','fm-covered-transition',
-                          'rear-preroll-transition','dmb-transition','unverified-transition')):
+                          'rear-preroll-transition','fm-header-transition','dmb-transition','unverified-transition')):
             data.update(epoch72=self.starts, phase72=self.phase57,
                         no_target72=bool(getattr(self,'notarget61',False)),
                         issued72=self.rear_camera.frames)

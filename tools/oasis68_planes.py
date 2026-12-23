@@ -79,6 +79,32 @@ def finish(trial, pixels):
 TRANSITION72 = "4e4a39bd4f885ce9118339589c0752f0a4581ac54d026871dd1cbca42f17c1b7"
 
 
+# Independently reconstructed .061 horizontal FM before the station
+# glyphs are drawn. The header must match the later complete FM scanout.
+FM_BODY74 = "1d327a4ca900f3872b38d3363392dcbb7a2de2e39264d2b4236943a63e7d8b37"
+
+
+def fm_parts74(pixels):
+    if not pixels or len(pixels) < 1152000:
+        return None, None
+    view = memoryview(pixels)[-1152000:]
+    return sha256(view[:180000]).hexdigest(), sha256(view[180000:]).hexdigest()
+
+
+def pending_fm74(trial, lcd, frame):
+    if (trial.phase57 != 'fm' or not getattr(trial, 'fm_cycle67', False)
+            or trial.rear_camera.started is not None or not getattr(trial, 'notarget61', False)
+            or lcd.get('overlays') != 0 or 'vid' in lcd or not frame
+            or lcd.get('lcd_rgb') != getattr(trial, 'base_fm74', None)
+            or sha256(memoryview(frame)[-1152000:]).hexdigest() != lcd.get('lcd_rgb')):
+        return False
+    header, body = fm_parts74(frame)
+    if body != FM_BODY74 or getattr(trial, 'fm_header74', header) != header:
+        return False
+    trial.fm_header74 = header
+    return True
+
+
 def observe_fm73(trial):
     """Sample FM independent of ACKs. Only retain a strip of the pinned stock image."""
     if trial.phase57 != "fm" or not getattr(trial, "fm_cycle67", False):
