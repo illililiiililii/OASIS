@@ -100,6 +100,9 @@ typedef struct {
     uint8_t child63;
 #ifdef OASIS_MAP65
     uint8_t routed65;
+#ifdef OASIS_QUICK68
+    uint8_t quick_down68;
+#endif
 #endif
 #endif
 #endif
@@ -1511,6 +1514,9 @@ static void open_stock_shortcut(CE_HANDLE input)
 {
     const uint32_t point = stock_shortcut_point();
     HomeState *state = &home_state;
+#ifdef OASIS_QUICK68
+    state->quick_down68 = 0;
+#endif
     state->quick_input = input;
     state->quick_tick = GetTickCount();
     if (!PostMessageW(input, WM_DOWN, HOME_QUICK_TOUCH | 1, point) ||
@@ -2207,6 +2213,24 @@ int i30_home_preprocess(uint32_t *message)
     const CE_HANDLE window = (CE_HANDLE)(uintptr_t)message[0];
     const uint32_t msg = message[1];
     const int touch = msg >= WM_MOUSEMOVE && msg <= WM_UP;
+#ifdef OASIS_QUICK68
+    /* Delayed shortcut requests never win over a later physical gesture.
+     * Consume stale synthetic events even if Home has reopened. */
+    if ((msg==WM_DOWN || msg==WM_UP) && (message[2]&HOME_QUICK_TOUCH)) {
+        const int valid = !state->active && window && state->quick_input==window &&
+            state->quick_down68==(msg==WM_UP) && message[3]==stock_shortcut_point() &&
+            GetTickCount()-state->quick_tick<=1000U && stock_home_active_shot()==12 &&
+            display_allowed(map_owner(window));
+        state->quick_down68 = valid && msg==WM_DOWN;
+        if (!state->quick_down68) state->quick_input=0;
+        message[2]&=~HOME_QUICK_TOUCH;
+        return !valid;
+    }
+    if (msg==WM_DOWN || msg==WM_CANCELMODE || msg==WM_CAPTURECHANGED) {
+        state->quick_input=0;
+        state->quick_down68=0;
+    }
+#endif
 #ifdef OASIS_MAP65
     /* A cancel sent to the foreground proxy never reaches the render
      * child. Invalidate the gesture before another window consumes UP. */
@@ -2259,6 +2283,7 @@ int i30_home_preprocess(uint32_t *message)
         return 1;
     }
     if (!state->active) {
+#ifndef OASIS_QUICK68
 #ifdef OASIS_SETTINGS63
         if ((msg == WM_DOWN || msg == WM_UP) && (message[2] & HOME_QUICK_TOUCH)) {
             const int valid = message[3] == stock_shortcut_point() && state->quick_input == window && GetTickCount() - state->quick_tick <= 1000 &&
@@ -2273,6 +2298,7 @@ int i30_home_preprocess(uint32_t *message)
             message[2] &= ~HOME_QUICK_TOUCH;
             return !valid;
         }
+#endif
         const uint32_t tick = GetTickCount();
         if ((state->clock_checked || tick >= 4000) && tick - state->clock_update_tick >= 250) {
             state->clock_update_tick = tick;
