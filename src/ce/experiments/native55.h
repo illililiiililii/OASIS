@@ -15,15 +15,23 @@ static int hit55(int32_t xy){
 }
 static void native_change55(int action){
     HomeState *h=&home_state;
+#ifdef OASIS_HOME62
+    if(!owns55() || !save_guard62()){
+#else
     if(!owns55() || !allowed55() || settings55.thread){
+#endif
         h->setting_error=1;
         return;
     }
     h->setting_error=0;
     if(action==1)clock_change(!h->clock_home);
     if(action==2){
+#ifdef OASIS_HOME62
+        toggle_startup();
+#else
         if(startup55()==(int)h->prefer_home)toggle_startup();
         else h->setting_error=1;
+#endif
     }
     if(action>=3 && action<=5){
         U i=action-3;
