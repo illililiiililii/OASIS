@@ -133,6 +133,18 @@ class TestCombined(unittest.TestCase):
                          [2,1,1,0])
         self.assertEqual(c['gap_within_music_ns'],2000000)
         self.assertEqual(c['gap_after_music_ns'],1000000)
+        from oasis59_flow import gap_summary
+        h = dict(gap_header=2,was_open=0,first=1,last=1)
+        summary = gap_summary(c,h)
+        self.assertEqual(summary['resume'],'new')
+        self.assertEqual(summary['outside_mean_ms'],dict(within_music=1,after_music=1,other=1))
+        for change in (dict(gap_header=3),dict(was_open=1),dict(invalid=1),dict(first=0)):
+            self.assertEqual(gap_summary(c,{**h,**change})['resume'],'unknown')
+        c['gap_started_open']=1
+        h.update(was_open=1,first=0,last=0)
+        self.assertEqual(gap_summary(c,h)['resume'],'continuation')
+        c['gap_previous_header']=0
+        self.assertEqual(gap_summary(c,h)['resume'],'unknown')
 
     def test_timing(self):
         rx,tx=Wire(),Wire()

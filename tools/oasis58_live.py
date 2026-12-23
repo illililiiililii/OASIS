@@ -321,7 +321,7 @@ def launch(args, card, tmp, log):
         bulk = Bulk(phone)
         tx = watch_tx(phone)
         args.metrics.watch(phone)
-        from oasis59_flow import follow
+        from oasis59_flow import follow, gap_summary
         flow = follow(phone,args.metrics.wire,tx)
         if args.probe60:
             from oasis60_pipe import Fragments, Lookahead
@@ -378,6 +378,9 @@ def launch(args, card, tmp, log):
                             poll_failure=u.count(b'USB receive interrupted by projection output failure'),
                             tx_video=tx.counts[3],rx_video=args.metrics.wire.counts[3])
                 print('flow59',dict(flow),flush=True)
+                if args.probe60:
+                    print('gap63',gap_summary(flow,video60.metrics) if not args.metrics.wire.failed
+                          else {'resume':'unknown'},flush=True)
                 print('tx58', dict(tx.counts), tx.failed, tx.left, dict(bulk.stats),flush=True)
                 print('stats58',dict(args.metrics.stats),flush=True)
                 args.metrics.finish()

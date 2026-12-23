@@ -105,6 +105,7 @@ class Fragments:
         if self.last is not None:
             gap=(t-self.last)//1000
             if gap>s['us']:
+                s['gap_header']=s['n']+1
                 s['us'],s['was_open'],s['first'],s['last']=gap,int(self.open),int(first),int(last)
         self.last=t
         if first==self.open:

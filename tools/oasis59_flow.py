@@ -10,7 +10,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
     prior_audio=prior_reads=0
     # Partition a video inter-fragment interval at each *attempt*, including
     # timeouts. Time outside host IN includes OUT calls and all guest work.
-    prior_open=prior_tx=prior_tail=0
+    prior_open=prior_tx=prior_tail=prior_header=0
     last_attempt=None
     previous='other'
     window=Counter()
@@ -29,7 +29,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
 
     def sample(fn,*args,**kwargs):
         nonlocal last_in,last_video,last_out,prior_audio,prior_reads,prior_open,prior_tx,prior_tail
-        nonlocal previous
+        nonlocal previous,prior_header
         name=getattr(fn,'__name__','')
         if name not in ('read','write'):
             return invoke(fn,*args,**kwargs)
@@ -60,6 +60,8 @@ def follow(phone, rx, tx, clock=monotonic_ns):
                 if last_video is not None:
                     gap=(now-last_video)//1000
                     if gap>counters['gap_us']:
+                        counters['gap_header']=rx.fragments[3]
+                        counters['gap_previous_header']=prior_header
                         counters['gap_us']=gap
                         for key in ('outside_ns','longest_ns','in_ns','failed_ns','failures'):
                             counters['gap_'+key]=window[key]
@@ -80,6 +82,7 @@ def follow(phone, rx, tx, clock=monotonic_ns):
                 # payload is not evidence that another header must follow.
                 prior_tail=rx.left if rx.ch==3 and rx.end else 0
                 prior_open=int(3 in rx.open_channels and not prior_tail)
+                prior_header=rx.fragments[3]
                 prior_tx=tx.counts[3]
                 last_video=now
                 prior_audio=rx.counts[4]
@@ -89,3 +92,24 @@ def follow(phone, rx, tx, clock=monotonic_ns):
         return result
     phone.backend.invoke=sample
     return counters
+
+
+def gap_summary(flow, video):
+    """Join by consecutive header numbers, never by similar elapsed times."""
+    result = {'resume': 'unknown'}
+    n = video.get('gap_header', 0)
+    if (n >= 2 and n == flow.get('gap_header') and n-1 == flow.get('gap_previous_header')
+            and not video.get('invalid') and video.get('last') in (0, 1)
+            and video.get('was_open') in (0, 1)
+            and video['was_open'] == flow.get('gap_started_open')
+            and video.get('first') == 1-video['was_open']):
+        result['resume'] = 'continuation' if video['was_open'] else 'new'
+        result['last'] = video['last']
+    kinds = ('after_music', 'within_music', 'other', 'retry')
+    if (sum(flow.get('gap_'+k+'_ns', 0) for k in kinds) == flow.get('gap_outside_ns')
+            and sum(flow.get('gap_'+k+'_count', 0) for k in kinds)
+            == flow.get('gap_read_calls', -1) + flow.get('gap_failures', 0)):
+        result['outside_mean_ms'] = {
+            k: round(flow['gap_'+k+'_ns'] / flow['gap_'+k+'_count'] / 1e6, 3)
+            for k in kinds if flow.get('gap_'+k+'_count')}
+    return result

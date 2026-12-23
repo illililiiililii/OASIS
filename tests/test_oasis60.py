@@ -97,7 +97,7 @@ class Transport(unittest.TestCase):
             for ch,flag in [(3,9),(4,11),(3,10),(3,11)]:
                 for n in bytes([ch,flag,0,1])+bytes(5 if flag==9 else 1):
                     rx.feed(bytes([n]))
-        self.assertEqual(f.metrics,dict(n=3,us=100,was_open=1,first=0,last=1))
+        self.assertEqual(f.metrics,dict(n=3,us=100,was_open=1,first=0,last=1,gap_header=2))
         self.assertEqual(rx.counts[3],2)
         self.assertFalse(rx.open_channels)
         f.header(3,10)
