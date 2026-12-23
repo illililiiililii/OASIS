@@ -1,5 +1,11 @@
 # 현재 프로젝트 상태
 
+## OASIS 62 · 개선형 PC 후보
+
+[인계와 CE 화면](research/gd13my-hardware-acceleration/oasis62/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis62/FEATURES.md) · [실폰 원장](research/gd13my-hardware-acceleration/oasis62/PHONE.md)
+
+linkB/C에서 삼성 실폰 AAC와 DSP를 함께 실행했다. 각각 117.158초와 86.043초의 영상 공백이 남는다. linkF의 같은 인증 세션 내 홈 복귀와 정상 종료를 확인했다. 사용자 설정 단일 항목 초기화와 시동 저장 검사를 연결했다. 기본형은 개선형 리소스를 설치하지 않는다. 실제 설치·물리 DSP·차량 원격 실행은 HOLD다.
+
 [OASIS 61](research/gd13my-hardware-acceleration/oasis61/README.md) · 기본형과 개선형의 COW 실폰 검증을 분리했다. ownerH는 후방·FM·NAVI 복귀 후 DSP에서 정상 종료했다. 음악 영상 공백과 실제 A2DP·동시 안내 출력은 미해결이다. 개선형 가상 CE에서 소리 선호 선택 복원 확인, BT 빈 가수명은 ARM 검증. [전체 35개](research/gd13my-hardware-acceleration/oasis61/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md). A009 보존, A010 동결, 실기 설치·물리 DSP·원격 실행 HOLD.
 
 [OASIS 59 · PC 통합](research/gd13my-hardware-acceleration/oasis59/README.md) · 개선형 home59와 AV 646개, BT, FF10, C64x+, AAC를 한 가상 CE에서 실행했다. exitI 실폰 음악 정지 상태에서 한 인증으로 SW→후방→DSP→무신호 DMB→NAVI→SW, 앱 목록 종료, 인증된 응답과 리스너 정지까지 확인했다. 자동 재생 promptE에선 AAC 895개를 복호하는 동안 후속 영상 조각이 오지 않는 구간이 있었다. 마지막 구간 3장으로 미달했다. [실폰](research/gd13my-hardware-acceleration/oasis59/PHONE.md) · [판정표](research/gd13my-hardware-acceleration/oasis59/FEATURES.md). A009 보존, A010 동결, 실기 설치·물리 DSP HOLD.

@@ -261,6 +261,23 @@ class Fusion(g.Interruptions):
         matches=(getattr(self,'primary_epoch61',0)==self.starts
                  and lcd['lcd_rgb']==getattr(self,'primary61',None))
         hidden=matches and getattr(self,'notarget61',False)
+        map_proof={}
+        if getattr(self.args,'idle62',False) and not matches:
+            from oasis62_map import parked_map
+            serial=self.uart.output
+            park,back=b'O62 park',b'O62 resume'
+            map_proof=dict(digest=lcd['lcd_rgb'],no_target=bool(self.notarget61),
+                           overlays=lcd['overlays'],visible=lcd['visible'],
+                           parks=serial.count(park),resumes=serial.count(back),
+                           last_park=serial.rfind(park),last_resume=serial.rfind(back),
+                           epoch=getattr(self,'primary_epoch61',0)==self.starts)
+            if parked_map(**map_proof):
+                self.acks+=1
+                self.observed+=1
+                self.previous_ack_tick=tick
+                self.record('map62-transition',seq=pic['seq'],proof=map_proof,
+                            retired=pic['released'],irq_ack=pic['irq_ack'],submit=pic['submit'],reply=pic['reply'])
+                return True
         if not hidden:
             if self.unresolved57>=4:
                 return False
@@ -269,7 +286,7 @@ class Fusion(g.Interruptions):
         self.observed+=1
         self.previous_ack_tick=tick
         self.record('no-target61' if hidden else 'unverified-primary61',owner=self.phase57,seq=pic['seq'],
-                    matches_start=matches,
+                    matches_start=matches,proof=map_proof,
                     retired=pic['released'], releases=self.uart.output.count(b'O61 release'))
         return True
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 from oasis57_review import video_balance
+from oasis62_map import valid_transition
 
 
 def retirement60(rows):
@@ -59,6 +60,8 @@ def pictures61(rows):
                 visible+=1
             elif event=='no-target61' and r.get('matches_start') is True:
                 hidden+=1
+            elif valid_transition(r):
+                transitions+=1
             elif event in ('blank-transition','camera-transition','held-transition',
                            'fm-transition','dmb-transition'):
                 transitions+=1
@@ -78,7 +81,8 @@ def anomalies61(rows):
     end = rows[-1]
     if end.get('reason') not in ('cycle', 'target', 'authenticated local exit') or end.get('stop') == 'guest_error':
         failures.append('termination')
-    if any(r['event'].startswith('unverified') or
+    if any((r['event']=='map62-transition' and not valid_transition(r)) or
+           r['event'].startswith('unverified') or
            (r['event']=='no-target61' and r.get('matches_start') is not True) or
            (r['event'] in ('ack','sw58') and not r['lcd']['visible']) for r in rows):
         failures.append('scanout')
@@ -263,6 +267,7 @@ def review(path):
                    for r in rows if r['event']=='primary61'],
         route62=[dict(seconds=r['t'],shown=r['verified'],counts=r['counts'])
                  for r in rows if r['event']=='route62'],
+        map62=[r for r in rows if r['event']=='map62-transition'],
         transition=[r['event'] for r in rows if r['event'].endswith('transition')],
         dsp_lcd=sum(r['lcd']['visible'] for r in pictures),
         last=rows[-1])

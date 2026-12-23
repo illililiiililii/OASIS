@@ -1,5 +1,16 @@
 # 최신 인계 진입점
 
+**최종 확인** · [linkH](research/gd13my-hardware-acceleration/oasis62/PHONE.md)에서 23.597초 대기, PING/PONG 3쌍, 홈 복귀, 실제 새 영상과 GOODBYE를 확인했다. 음악 없음. linkD·E·G 실패는 보존한다. 마지막 시험 후 폰은 일반 USB 모드다.
+
+## OASIS 62 · 16fce86 이후
+
+[실제 CE 화면](research/gd13my-hardware-acceleration/oasis62/README.md) · [실폰과 DSP](research/gd13my-hardware-acceleration/oasis62/PHONE.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis62/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
+- c98b04c 기준 home62 + route1과 선택형 idle1은 PC 전용이다. 등록한 파일과 빌드 옵션은 tools/oasis47_phone.py, tools/oasis58_live.py에 있다. route1은 linkB~F, idle1은 linkG부터다. 개선형 UI만 GDdNavi의 지도/메뉴 처리와 AV 리소스를 사용한다.
+- 단일 폰 인증 중 가상 NAVIMENU로 지도, 집 아이콘과 ‘AA로 복귀’로 투영을 확인했다. 20초 수신 기한에 닿는 문제를 분리하려고 기존 AAP PING을 사용했다. 8초 보호, USB 기한, 엄격한 인증과 ACK 유지. 음악 도중 영상 117.158초·86.043초 공백은 미해결이다.
+- 순정 기타 설정과 홈의 저장 보호 공통화, 선택 초기화·USB 파일 선검사·FM·DMB 수정과 해당 검증 경계는 기능표에 있다. 순정 소유 데이터와 경고음에는 개입하지 않는다.
+- 실기 설치·물리 DSP·차량 원격 실행 HOLD, Gate 0 준비와 초기 후방 해제 P0 유지. A009·이전 후보 보존, A010 동결, NEON 종료. 실폰은 가상 CE를 끝낸 후 전용 도구로 일반 모드 복귀가 우선이다.
+
 ## OASIS 61 · 8deae32 이후
 
 [총괄 및 CE 화면](research/gd13my-hardware-acceleration/oasis61/README.md) · [실폰·DSP](research/gd13my-hardware-acceleration/oasis61/PHONE.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis61/FEATURES.md) · [회수본 검사](research/gd13my-hardware-acceleration/oasis61/FIELD_TOOLS.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

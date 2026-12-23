@@ -1,5 +1,11 @@
 # 다음 작업
 
+## OASIS 62 이후
+
+- [실폰 대조](research/gd13my-hardware-acceleration/oasis62/PHONE.md) 기준으로 영상 공백 중 어디까지 음악이 적체되는지 호스트 실측과 분리한다. USB 음악 없는 세션을 음악 동시 재생 성공에 넣지 않는다. 등록된 수신기에서만 A2DP·안내를 대조한다.
+- linkD의 두 번째 지도 전환에서 달라진 기본 평면은 독립 지도 대조군과 시각별 소유권 근거를 확보한다. 해시 불일치를 그대로 통과시키지 않는다. 같은 인증 유지, 표시와 터치 해제, 예상된 정리, 장시간 GDI·스레드·핸들 수를 함께 확인한다.
+- [기능표](research/gd13my-hardware-acceleration/oasis62/FEATURES.md)의 자동 음악 선호, 시동 준비와 전경 분리, 마지막 소스 및 미디어 선택부터 진행한다. 시동 초기 후방 해제와 단축 IN은 기존 현장 확인 대상으로 유지한다.
+
 [OASIS 61 후속](research/gd13my-hardware-acceleration/oasis61/README.md) · 음악 START 미수신과 실제 음악 DATA 처리 중 영상 공백을 분리한다. 수신기와 단말의 활성 출력부터 확인하고 실제 ch4·ch6가 흐른 세션에서 재합류를 평가한다. 설정 3개·그림 데이터·반환·LCD를 따로 센다. 기본 평면이 달라지면 미확인으로 남긴다. 실제 시동 후방 해제 P0, 순정 전환 유휴 정지, 실연결 NAVI 양방향, 핸들·스레드 장기 회수와 전면 UI 작업은 남아 있다. [기능별 상태](research/gd13my-hardware-acceleration/oasis61/FEATURES.md).
 
 [OASIS 59 이후](research/gd13my-hardware-acceleration/oasis59/README.md) · 순정에서 선택 가능한 미디어와 가상 iPod 강제 선택을 구분한다. 같은 실패가 다시 생기면 [송수신 구간](research/gd13my-hardware-acceleration/oasis59/REVERSE.md)과 실제 LCD를 함께 보존한다. 시동 후방 P0은 별도 실기 항목이다. 음악이 재생되는 동일 조건에서 미완 ch3 앞뒤의 원래 길이·조각별 진행, 다른 채널 간격을 비교하고 실수신기에서 USB 음악 제거 여부를 확인한다. ACK/8초 유지. 실폰 안내 중첩, 무조작 마지막 4장과 정상 종료, 장시간 핸들 반환을 따로 확인한다. 홈과 AA의 상태 전달, BT·USB와 전화·공조 통합이 남았다.
