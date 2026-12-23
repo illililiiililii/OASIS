@@ -160,6 +160,10 @@ class Fusion(g.Interruptions):
                         if not self.reason:
                             self.primary_epoch61=self.starts
                             self.primary61=digest
+                            if getattr(self,'sync67',None):
+                                from oasis68_planes import lines
+                                self.rows68=lines(rgb)
+                                self.pending68=[]
                 self.prior_plane57 = self.options.pictures[-1]['packed_sha256']
         elif frames > self.frames58:
             self.acks += 1
@@ -329,7 +333,21 @@ class Fusion(g.Interruptions):
             def digest(d):
                 _, rgb = d.capture_rgb(self.cpu.mem_read,self.contains_ram)
                 return sha256(rgb[-1152000:]).hexdigest() if rgb else None
-            self.record('layers', primary=digest(layer), lcd=digest(self.display))
+            primary=digest(layer)
+            _, rgb=self.display.capture_rgb(self.cpu.mem_read,self.contains_ram)
+            lcd=sha256(rgb[-1152000:]).hexdigest() if rgb else None
+            self.record('layers', primary=primary, lcd=lcd)
+            if (self.phase57=='fm' and getattr(self,'fm_cycle67',False)
+                    and getattr(self,'rows68',None) and primary==lcd and rgb):
+                from oasis68_planes import lines, classify
+                if self.fm_body(rgb):
+                    if self.pending68:
+                        final=lines(rgb)
+                        for seq, rows in self.pending68:
+                            self.record('row-comparison68',seq=seq,**classify(self.rows68,rows,final))
+                        self.pending68.clear()
+                elif len(self.pending68)<4:
+                    self.pending68.append((self.observed+1,lines(rgb)))
         return super().transition57() or self.trace_primary61()
 
 

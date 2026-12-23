@@ -1,6 +1,7 @@
 """Exercise delayed home shortcuts with the actual ARM preprocessor."""
 
 from struct import pack
+
 import test_map_route65 as route
 
 home = route.home

@@ -29,7 +29,7 @@ class Clock(observed(home.Home, False, "chime66")):
         tick = self.clock_ticks()
         if self.samples68 and tick >= self.samples68[0]:
             target = self.samples68.pop(0)
-            self.save("clock%d" % ((target - 19300000) // 32768))
+            self.save(f"clock{(target - 19300000) // 32768}")
             print("clock68", target, tick, flush=True)
         super().operator_input()
 
