@@ -6,6 +6,8 @@
 
 - 67-1 전송·FM. tools/oasis67_gap.py에 ../Workspace/astra62/r66c와 ../Workspace/astra61/b66a를 전달했다. 최장 완결 영상 공백 118.545/70.473초 안에도 IN 반환 4394/3579회, 음악 DATA 1445/1146회. AAC 실행 구간 53.211/30.902초, WaveOut 구간 2.352/1.451초는 중첩 가능한 벽시계로 단독 원인은 미확정. 기존 기록의 DSP 시간은 미상. oasis_guest_core 및 oasis58_live의 ring66/ringbase66에 동기 0x803 전후 92/93, 실패 94 표식을 추가했다. oasis49_live의 fm-cycle은 수동 radio와 달리 oasis57_guest의 기존 FM 판독·복귀를 사용하며 미판독 시 중단한다. unittest test_oasis67 test_oasis66 6건 통과. 다음은 음악 중 실폰 fm-cycle과 종료, 신규 92/93 측정이다. 이전 b66a 실패와 두 P0 미해결.
 
+- 67-2 선택 음원. chime67.h는 map65=4 전용, 기존 66은 3으로 유지. 두 화음과 네 음 선율, 600 ms·48 kHz·스테레오·기존 버퍼 유지. tools/oasis66_tones.py 새폴더 --score67 로 ARM 4종 생성·재독, 50% 피크 절댓값 최대 2235, 양쪽 동일·양끝 0. 로컬 Workspace/astra67/score67/listen.wav는 음량 보정 비교본. GDdNavi 4666368 B, SHA256 74fb85965951a5dd952610d497182e74ec10ea79220f340715a1004a471166b4. 다음은 가상 CE 연결·미리 듣기와 사용자 WAV 입력 검증. 자동 재생·종료 지연은 하드웨어에 연결하지 않는다.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)

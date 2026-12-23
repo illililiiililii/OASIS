@@ -19,7 +19,7 @@ from unicorn.arm_const import (
 )
 
 
-def render(output):
+def render(output, *, score67=False):
     root = Path(__file__).resolve().parents[1]
     cc = (
         Path(os.environ["LOCALAPPDATA"])
@@ -39,6 +39,7 @@ def render(output):
                 cc,
                 "-I",
                 root / "src/ce/experiments",
+                *(["-DOASIS_SCORE67"] if score67 else []),
                 "-march=armv4t",
                 "-marm",
                 "-Os",
@@ -66,7 +67,7 @@ def render(output):
                 cpu.reg_write(UC_ARM_REG_LR, 0x30000)
                 cpu.reg_write(UC_ARM_REG_R0, 16 + 8 * theme)
                 cpu.reg_write(UC_ARM_REG_R1, end)
-                cpu.emu_start(entry, 0x30000, count=12000000)
+                cpu.emu_start(entry, 0x30000, count=24000000 if score67 else 12000000)
                 if cpu.reg_read(UC_ARM_REG_PC) != 0x30000:
                     raise ValueError("render did not return")
                 pcm = bytes(cpu.mem_read(0x40000, 115200))
@@ -87,4 +88,4 @@ def render(output):
 
 
 if __name__ == "__main__":
-    render(Path(sys.argv[1]))
+    render(Path(sys.argv[1]), score67=sys.argv[2:] == ["--score67"])

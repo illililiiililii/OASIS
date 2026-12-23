@@ -40,6 +40,9 @@ static inline int note66(uint32_t phase)
     return p<128 ? y : -y;
 }
 
+#ifdef OASIS_SCORE67
+#include "chime67.h"
+#else
 static inline void render66(int16_t *pcm,unsigned prefs,unsigned goodbye)
 {
     static const uint16_t pitch[2][3]={{523,659,784},{440,554,831}};
@@ -59,4 +62,5 @@ static inline void render66(int16_t *pcm,unsigned prefs,unsigned goodbye)
         pcm[2*i]=pcm[2*i+1]=(int16_t)(sum*(int)level/6);
     }
 }
+#endif
 #endif
