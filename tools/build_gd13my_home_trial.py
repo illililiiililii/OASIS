@@ -216,7 +216,10 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
                          'stock_clock_refresh_selection': 0x49974, 'stock_clock_set_caption': 0x3af24,
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
+    assets = {**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets()
     if home63:
+        from home_clock63 import clock_assets
+        assets.update(clock_assets())
         # Only the .061 legacy Other-tab branch, never the real AA menu.
         entry = pe.sections[-2].PointerToRawData + 564
         if stock[entry:entry+16] != bytes.fromhex('65005be30000000a520000eabcc0d9e1'):
@@ -227,8 +230,13 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
     if home62:
         hooks += ((0xe36b4,0xe92d4070,'menu62'),)
         clock_symbols.update(stock_menu_resume62=0xe36b8)
+    imports = NATIVE55_API if native55 else HOME55_API if home55 else HOME54_API if home54 else API
+    if home62:
+        imports = NATIVE55_API + ('SendMessageW', 'GetWindow', 'IsWindowVisible')
+    if home63:
+        imports += ('GetSystemTime',)
     return append_code(
-        stock, compiler, exports, NATIVE55_API+('SendMessageW','GetWindow','IsWindowVisible') if home62 else NATIVE55_API if native55 else HOME55_API if home55 else HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
+        stock, compiler, exports, imports, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
         {'existing_menu': menu, 'stock_consumed': 0xabdf4, 'stock_viewport_resume': 0x17de00,
          'stock_preprocess_resume': 0xab520, 'stock_menu_key': 0xe36b4,
          'stock_destination_key': 0xe38d0, 'stock_position_key': 0xe3420,
@@ -236,8 +244,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), native55=native55, home56=home56, home58=home58, home59=home59, home60=home60, home61=home61, state_bytes=192+0x368+64*home55 if native_clock else 192,
-        code_span=0x16000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
-        assets={**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets(),
+        code_span=0x18000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
+        assets=assets,
         native_clock=native_clock,
     )
 

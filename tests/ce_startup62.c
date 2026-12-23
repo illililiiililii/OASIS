@@ -16,6 +16,7 @@ enum { NORMAL, NO_KEY, STALE, BUSY, UPDATE, SAFE, ACCESS, INVALID, WRONG_TYPE,
        WRONG_SIZE, CREATE_ERROR, STALE_ON_OPEN, UPDATE_ON_OPEN, WORK_ON_OPEN,
        WRITE_ERROR, READBACK_MISSING, READBACK_CHANGED, CLOSE_ERROR, WRONG_OWNER };
 static unsigned scenario, value, writes, opens, closes, last_error, created;
+static int footer;
 static int equal(const W *a, const W *b)
 {
     while (*a && *a==*b) { ++a; ++b; }
@@ -50,6 +51,14 @@ int32_t RegCreateKeyExW(H root,const W *key,U r,W *cls,U opt,U access,
 }
 int32_t RegQueryValueExW(H key,const W *name,U *reserved,U *type,void *data,U *size)
 {
+#ifdef OASIS_SETTINGS63
+    if (footer && name==startup_value && *size==4) {
+        *type=REG_DWORD;
+        *(U *)data=1;
+        return 0;
+    }
+    if (footer && equal(name,L"FooterShortcut")) name=startup_value;
+#endif
     if (name!=startup_value || *size!=4) return 5;
     if ((scenario==NO_KEY && !writes) || (scenario==READBACK_MISSING && writes)) return 2;
     *size=scenario==WRONG_SIZE ? 2 : 4;
@@ -60,6 +69,10 @@ int32_t RegQueryValueExW(H key,const W *name,U *reserved,U *type,void *data,U *s
 int32_t RegSetValueExW(H key,const W *name,U r,U type,const void *data,U size)
 {
     ++writes;
+#ifdef OASIS_SETTINGS63
+    if (footer && !equal(name,L"FooterShortcut"))return 5;
+    if (footer)name=startup_value;
+#endif
     if (key!=(H)2 || name!=startup_value || size!=4 || type!=REG_DWORD ||
         scenario==WRITE_ERROR) return 5;
     value=*(const U *)data;
@@ -118,6 +131,23 @@ int exercise(void)
         if(settings_owner63((H)9))return 1200+projection;
         unsafe=0;
     }
+#endif
+#ifdef OASIS_SETTINGS63
+    footer=1;
+    for(scenario=NORMAL;scenario<WRONG_OWNER;scenario++) {
+        writes=opens=closes=created=0;
+        settings55.thread=scenario==BUSY ? (H)1 : 0;
+        home_state.prefer_home=1;
+        /* The missing-readback case tries to reset to zero. */
+        unsigned shown=scenario==READBACK_MISSING;
+        settings55.shortcut=shown;
+        value=scenario==INVALID ? 2 : scenario==STALE ? 1 : shown;
+        int success=scenario==NORMAL || scenario==NO_KEY;
+        int ok=save_guard62() && select58(!shown);
+        if(ok!=success || settings55.shortcut!=(success ? !shown : shown))return 1300+scenario;
+        if(writes!=(success || scenario>=WRITE_ERROR) || opens!=closes)return 1400+scenario;
+    }
+    footer=0;
 #endif
     for (scenario=0;scenario<=WRONG_OWNER;scenario++) {
         unsigned shown=scenario==READBACK_MISSING ? 0 : 1;

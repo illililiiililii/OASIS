@@ -57,12 +57,20 @@ class Home(v.WindowedRun):
                 print('source58',self.clock_ticks(),len(self.micom.uart.input),
                       self.micom.sequence,self.rear_camera.frames,flush=True)
             print('ram', self.clock_ticks(), stages[1:4], v.sample_free_pages(self).get('guest_available_bytes'),flush=True)
+            if self.gnss is not None:
+                print('map63', self.gnss.transmitted, self.vehicle_sensors.report(), flush=True)
         if hasattr(self,'medium'):
             snapshot=(self.medium.configuration,len(self.medium.overlay),self.medium.commands['2a'])
             if getattr(self,'usb_state',None)!=snapshot:
                 print('storage',snapshot,flush=True)
                 self.usb_state=snapshot
         import re
+        if sys.argv[1:2]==['--map63'] and len(u)>getattr(self,'checked63',0):
+            # Only report faults, never dump serial payloads or names from the phone.
+            for line in u[getattr(self,'checked63',0):].splitlines():
+                if b'Exception' in line and b'GDDNAVI' in line.upper():
+                    print('diag63',self.clock_ticks(),line[:180],flush=True)
+            self.checked63=len(u)
         marks=tuple(u.count(b'O55 '+key) for key in (b'down',b'up',b'request',b'opened',b'cancelled',b'no owner',b'priority'))
         if any(marks) and getattr(self,'marks',None)!=marks:
             print('settings events',marks,flush=True)
@@ -94,6 +102,8 @@ class Home(v.WindowedRun):
         if cmd.exists():
             args=cmd.read_text(encoding='ascii').split()
             cmd.unlink()
+            if not args:
+                return
             if args==['replay58']:
                 from oasis58_source import SourceTrial
                 self.replay58=SourceTrial
@@ -108,6 +118,13 @@ class Home(v.WindowedRun):
                 self.closing.set()
             elif not self.navigation_ready and args not in (['rear'],['clear']):
                 print('ignored before navigation_ready',flush=True)
+            elif args[0]=='fix63' and self.gnss is not None and len(args)==5:
+                from gd13my_gnss import GnssFix
+                fix=GnssFix(*map(float,args[1:]))
+                self.gnss.update(self.gps_uart, True, fix)
+            elif args==['nofix63'] and self.gnss is not None:
+                from gd13my_gnss import GnssFix
+                self.gnss.update(self.gps_uart, False, GnssFix())
             elif args==['menu']:
                 self.menu_button.set()
             elif args==['clock']:
@@ -180,6 +197,7 @@ def run_card(card,output,early=False,medium=None,*,observe59=False,direct59=Fals
         cls=watch(Home,nav56=observe59 or output.parent.name=="astra56")
     g=cls(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),output/'test',
            musb=medium.controller if medium else None,
+           virtual_gps=sys.argv[1:2]==['--map63'],
            auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
            virtual_radio=True,virtual_dmb=True,dmb_connected=False,
            assist_navi_start=True,assist_touch_calibration=True)

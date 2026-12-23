@@ -126,7 +126,7 @@ static const CeRect shortcuts[] = {
     {416,80,784,148}, {416,148,784,216}, {416,216,784,284}, {416,284,784,352},
 #ifdef OASIS_HOME58
 #ifdef OASIS_SETTINGS63
-    {342,0,530,59},
+    {0,0,0,0},
 #else
     {148,0,345,59},
 #endif
@@ -242,7 +242,7 @@ static int enabled(unsigned button)
 #ifdef OASIS_HOME62
 #ifdef OASIS_SETTINGS63
     if(button==STARTUP_ACTION-1)return 0; /* retired Home settings slot */
-    if(button==LINK58-1)return home_state.settings_open || (unsigned)settings55.shortcut<2;
+    if(button==LINK58-1)return 0; /* Connection management lives in Other. */
     if(home_state.settings_open==5 && (button==AA_ACTION || button==AA_ACTION+1))return 0;
 #else
     if(button==LINK58-1 && home_state.settings_open==4)return !home_state.setting_error;
@@ -486,6 +486,10 @@ static void paint_av(CE_HANDLE dc)
                 (CeRect){444+extent.x, 178, 776, 228}, I30_UI_MUTED, 0);
 }
 
+#ifdef OASIS_SETTINGS63
+#include "experiments/home_clock63.h"
+#endif
+
 static void paint_header(CE_HANDLE dc)
 {
     i30_ui_fill(dc, header, I30_UI_HEADER);
@@ -703,12 +707,7 @@ static void paint(CE_HANDLE window)
         paint_header(dc);
 #ifdef OASIS_HOME58
 #ifdef OASIS_SETTINGS63
-        if(enabled(LINK58-1)){
-            const CeRect link={350,8,522,52};
-            if(home_state.pressed==LINK58)i30_ui_rounded(dc,link,I30_UI_PANEL);
-            i30_ui_text(dc,home_state.body,home_state.settings_open ? L"홈으로" :
-                        shortcut58(settings55.shortcut),link,I30_UI_MUTED,I30_UI_CENTER);
-        }
+        if(overlaps(clock_rect63,dirty))paint_clock63(dc);
 #else
         if(!home_state.settings_open){
             const CeRect link={160,8,342,52};
@@ -833,7 +832,11 @@ static void paint(CE_HANDLE window)
         if (overlaps(shortcuts[i],dirty))
             paint_shortcut(dc,i,i-1,shortcut_labels[i-1]);
     if (overlaps(shortcuts[QUICK_ACTION-1],dirty))
+#ifdef OASIS_SETTINGS63
+        paint_shortcut(dc,QUICK_ACTION-1,settings55.shortcut==1 ? 11 : 6,shortcut58(settings55.shortcut));
+#else
         paint_shortcut(dc,QUICK_ACTION-1,6,L"마이 메뉴");
+#endif
     if (overlaps(transport,dirty)
 #ifdef OASIS_HOME54
         && !home_state.settings_open && (tuner || (home_state.radio_controls & HOME_AV_SOURCE_MASK))
@@ -1242,6 +1245,9 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
     check56();
 #ifdef OASIS_HOME58
     settings55.shortcut=read58();
+#ifdef OASIS_SETTINGS63
+    settings55.minute63=minute63();
+#endif
 #ifdef OASIS_HOME61
     settings55.status61=observe61();
     settings55.manager_origin=settings55.system_origin=0;
@@ -1382,13 +1388,23 @@ static void update_entry(CE_HANDLE message_window)
         close_entry();
 }
 
-static void open_stock_favourites(CE_HANDLE input)
+static uint32_t stock_shortcut_point(void)
 {
+#ifdef OASIS_SETTINGS63
+    /* .061 full map, not the split preview. Opens the OEM control only. */
+    if (settings55.shortcut==1) return (438U << 16) | 238U;
+#endif
+    return QUICK_POINT;
+}
+
+static void open_stock_shortcut(CE_HANDLE input)
+{
+    const uint32_t point = stock_shortcut_point();
     HomeState *state = &home_state;
     state->quick_input = input;
     state->quick_tick = GetTickCount();
-    if (!PostMessageW(input, WM_DOWN, HOME_QUICK_TOUCH | 1, QUICK_POINT) ||
-        !PostMessageW(input, WM_UP, HOME_QUICK_TOUCH, QUICK_POINT))
+    if (!PostMessageW(input, WM_DOWN, HOME_QUICK_TOUCH | 1, point) ||
+        !PostMessageW(input, WM_UP, HOME_QUICK_TOUCH, point))
         state->quick_input = 0;
 }
 
@@ -1895,14 +1911,6 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 #ifdef OASIS_HOME54
 #ifdef OASIS_HOME58
 #ifdef OASIS_SETTINGS63
-            if(within && action==LINK58){
-                options54();
-                check56();
-                settings55.system_origin=0;
-                state->settings_open=state->settings_open ? 0 : settings55.shortcut==1 ? 4 : 5;
-                redraw55();
-                return 1;
-            }
 #else
             if (within && action==LINK58) {
                 detach55();
@@ -2058,7 +2066,7 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 CE_HANDLE input = state->map_input;
                 close_home(1);
                 if (input && stock_home_active_shot() == 12 && display_allowed(map_owner(input)))
-                    open_stock_favourites(input);
+                    open_stock_shortcut(input);
             } else if (within && action >= 4) {
                 radio_command((unsigned)action-1);
             } else if (within) {
@@ -2119,9 +2127,14 @@ int i30_home_preprocess(uint32_t *message)
         return 1;
     }
     if (!state->active) {
+#ifdef OASIS_SETTINGS63
+        if ((msg == WM_DOWN || msg == WM_UP) && (message[2] & HOME_QUICK_TOUCH)) {
+            const int valid = message[3] == stock_shortcut_point() && state->quick_input == window && GetTickCount() - state->quick_tick <= 1000 &&
+#else
         if ((msg == WM_DOWN || msg == WM_UP) && (message[2] & HOME_QUICK_TOUCH) &&
             message[3] == QUICK_POINT) {
             const int valid = state->quick_input == window && GetTickCount() - state->quick_tick <= 1000 &&
+#endif
                               stock_home_active_shot() == 12 && display_allowed(map_owner(window));
             if (!valid || msg == WM_UP)
                 state->quick_input = 0;
@@ -2231,6 +2244,13 @@ int i30_home_preprocess(uint32_t *message)
 #ifdef OASIS_HOME61
     if (tick-settings55.update61>=1000U && !state->pressed && !touch) {
         settings55.update61=tick;
+#ifdef OASIS_SETTINGS63
+        U minute=minute63();
+        if(minute!=settings55.minute63){
+            settings55.minute63=minute;
+            InvalidateRect(state->panel,&clock_rect63,0);
+        }
+#endif
         U mode=observe61();
         if (mode!=settings55.status61) {
             settings55.status61=(uint8_t)mode;

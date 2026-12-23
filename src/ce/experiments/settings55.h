@@ -20,6 +20,9 @@ typedef struct {
     int shortcut;
 #ifdef OASIS_HOME61
     U update61;
+#ifdef OASIS_SETTINGS63
+    U minute63;
+#endif
     int routing61;
     uint8_t system_origin, manager_origin, status61, sleep_preview;
 #endif

@@ -16,14 +16,20 @@ HomeState home_state;
 Settings55 settings55;
 #define HIT(x,y) hit55(((y)<<16)|(x))
 int exercise(void){
+    W buf[6];
+    if(digits63(0,buf)!=1 || buf[0]!='1' || buf[1]!='2' || buf[2]!=':' || buf[5])return 20;
+    if(digits63(719,buf)!=1 || buf[1]!='1' || buf[3]!='5' || buf[4]!='9')return 21;
+    if(digits63(720,buf)!=2 || buf[1]!='2' || buf[3]!='0' || buf[4]!='0')return 22;
+    if(digits63(781,buf)!=2 || buf[0]!='1' || buf[1]!=':' || buf[3]!='1' || buf[4])return 23;
+    if(digits63(1440,buf) || buf[0])return 24;
     if(convenience63.units!=5 || convenience63.text[5] || open63.units!=2 || open63.text[2])return 15;
     if(sizeof(Caption63)!=0x804 || ((uintptr_t)&convenience63&3) || ((uintptr_t)&open63&3))return 16;
-    if(enabled(STARTUP_ACTION-1) || hit_shortcut(140,29) || hit_shortcut(532,29))return 1;
-    if(hit_shortcut(650,30)!=AA_ACTION || hit_shortcut(425,31)!=LINK58)return 2;
+    if(enabled(STARTUP_ACTION-1) || hit_shortcut(400,29) || hit_shortcut(532,29))return 1;
+    if(hit_shortcut(650,30)!=AA_ACTION || hit_shortcut(164,31))return 2;
     settings55.shortcut=2;
-    if(hit_shortcut(426,30))return 3;
+    if(hit_shortcut(165,30))return 3;
     home_state.settings_open=5;
-    if(hit_shortcut(426,30)!=LINK58 || hit_shortcut(567,177) || hit_shortcut(550,112))return 4;
+    if(hit_shortcut(165,30) || hit_shortcut(567,177) || hit_shortcut(550,112))return 4;
     home_state.settings_open=START63;
     for(int i=0;i<4;i++){
         int left=24+i*190, top=148+i*64;
@@ -31,7 +37,20 @@ int exercise(void){
            HIT(left+182,109) || HIT(left,136))return 5;
         if(HIT(24,top)!=i+1 || HIT(775,top+59)!=i+1 || HIT(776,top) || HIT(24,top+60))return 6;
     }
-    if(HIT(550,440) || HIT(600,39) || HIT(720,34)!=6)return 7;
+    if(HIT(550,440)!=5 || HIT(600,39) || HIT(720,34)!=6)return 7;
+    home_state.settings_open=LINK63;
+    if(HIT(100,166) || HIT(600,373)!=4 || HIT(700,442)!=5)return 25;
+    home_state.settings_open=INFO63;
+    if(HIT(704,40)!=6 || HIT(555,370))return 26;
+    home_state.settings_open=HOME63;
+    settings55.shortcut=-1;
+    if(HIT(480,240) || stock_shortcut_point()!=QUICK_POINT)return 27;
+    settings55.shortcut=1;
+    if(HIT(480,240)!=2 || stock_shortcut_point()!=((438U<<16)|238U))return 28;
+    home_state.settings_open=RESET63;
+    if(HIT(480,308)!=3 || HIT(480,362))return 29;
+    home_state.settings_open=13;
+    if(HIT(480,308)!=3 || HIT(480,362)!=4)return 30;
     home_state.settings_open=PANEL61_AUDIO;
     if(HIT(555,241))return 8;
     settings55.routing61=1;

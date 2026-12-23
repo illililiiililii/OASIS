@@ -163,7 +163,7 @@ def home_images(audio50, offline_mode, panel55, native55):
             if offline_mode=="--home62":
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
-            expected[name]=(expected[name][0],"ead441ce5f27c6502a94a6d9b909ebb10db1d476af3423fc19fb87f6ff035f24")
+            expected[name]=(expected[name][0],"3cfbc8b1b8ac878d9298cab591f390b60bb51a7e6fbb8a7fd3d7104c68a33074")
         if offline_mode=="--home60":
             expected[name]=(expected[name][0],'dd7abe882de09ef192499cbfc0e8a604ec0122b8f08e6d348418e54f8c04db73')
         if offline_mode=="--home59":
@@ -178,12 +178,12 @@ def main(controls=None, *, audio50=None, offline55=None):
     panel55=audio50 in ('resume55','claim56','retire56','focus57')
     offline_mode=None
     if offline55 is not None:
-        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56','--home58':'claim56','--home59':'claim56','--home60':'claim56','--home61':'claim56','--home62':'claim56','--home63':'claim56','--backup63':'claim56','--backup61':'claim56','--direct59':'claim56','--prev59':'claim56'}
+        allowed={'--ce55':'trace55','--panel55':'resume55','--media55':'resume55','--native55':'resume55','--early-native56':'resume55','--home56':'claim56','--home58':'claim56','--home59':'claim56','--home60':'claim56','--home61':'claim56','--home62':'claim56','--map63':'claim56','--home63':'claim56','--backup63':'claim56','--backup61':'claim56','--direct59':'claim56','--prev59':'claim56'}
         if (controls is not None or len(sys.argv)!=3 or sys.argv[2]!=offline55 or
                 sys.argv[1] not in allowed or allowed[sys.argv[1]]!=audio50 or
                 not offline55.isascii() or not offline55.isalnum()):
             raise ValueError('isolated CE run only')
-        offline_mode={'--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
+        offline_mode={'--map63':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
     native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
     media55=offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
