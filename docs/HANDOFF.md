@@ -8,6 +8,8 @@
 
 - 70-3 b70b 기본형 실폰 569초 인증 종료, GOODBYE 왕복 및 normal 확인. AAC 197/197 복호, 180 슬롯 ACK, STOP 뒤 17 폐기. DSP 64구간에 AAC 중첩 없음. 새 사용자 그림에 따라 grid에만 90 BPM 굿바이 두 곡 갱신. 7음 뒤 한 칸씩 쉬고 G3+D4, C4+G4. 웰컴 바이트 보존, MIDI 11개 음표 및 ZIP 검증. six 보존.
 
+- 70-4 r70c에서 마이 메뉴 회귀 의심 해소. 전체 지도만 남는 마지막 화면으로는 판정할 수 없다. 홈 (778,461)과 해시가 일치하는 순정 지도 (53,32)에서 모두 마이 메뉴 2adf90c93b52를 거쳐 지도 91d5ae52a35e로 자동 복귀했다. tools/oasis70_route.py는 두 경로 모두 팝업과 복귀를 확인한다. 시계 불일치는 별도 미해결.
+
 ## OASIS 69 · b732c8a 이후
 
 - 69-1 기준 b732c8a 확인. Workspace/astra69에 FluidSynth v2.6.4 ZIP SHA 및 GeneralUser GS v2.0.3 Git blob 대조. tools/oasis69_score.py가 직접 작성한 두 계열 각 세 쌍의 MIDI를 렌더링하고 기존 oasis68_listen 재사용. audition/listen.wav 52.5초, OASIS69-WAV.zip. 12개 각각 3.73~3.99초, 스테레오 48 kHz PCM16, -5 dBFS. 통합본 구간별 바이트·ZIP 대조 통과. 제작자 음악 사용 허용, 외부 샘플 출처 일부 미확정. 악기 파일 배포·CE 적용 없음. 다음은 시계와 FM·USB 분석.

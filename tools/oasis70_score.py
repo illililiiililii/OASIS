@@ -80,18 +80,30 @@ def midi(dark, grid=False):
 
 def grid_score(dark, note, send, events):
     # The screenshot begins with a cropped empty column. Preserve both full rests.
-    for i, (keys, velocity, length) in enumerate((
-        ((57,), 56, 505), ((62,), 57, 495), ((65,), 59, 469), ((71,), 53, 437),
-        ((72,), 61, 514), ((69,), 54, 484), ((64,), 49, 672), ((), 0, 0),
-        ((55, 62), 49, 728), ((), 0, 0), ((60, 67), 51, 659),
-    )):
+    for i, (keys, velocity, length) in enumerate(
+        (
+            ((57,), 56, 505),
+            ((62,), 57, 495),
+            ((65,), 59, 469),
+            ((71,), 53, 437),
+            ((72,), 61, 514),
+            ((69,), 54, 484),
+            ((64,), 49, 672),
+            ((), 0, 0),
+            ((55, 62), 49, 728),
+            ((), 0, 0),
+            ((60, 67), 51, 659),
+        )
+    ):
         for j, k in enumerate(keys):
             note(0, i * 480, k, velocity + j * 2, length)
             if (i in (0, 4, 8, 10) or (not dark and i in (1, 2, 5))) and k == keys[-1]:
                 note(2, i * 480, k, 34 if dark else 44, length)
     for t, bass, pad, length in (
-        (0, 38, (45, 53), 1830), (1920, 41, (48, 55), 1830),
-        (3840, 43, (47, 50), 870), (4800, 36, (48, 52), 650)
+        (0, 38, (45, 53), 1830),
+        (1920, 41, (48, 55), 1830),
+        (3840, 43, (47, 50), 870),
+        (4800, 36, (48, 52), 650),
     ):
         note(1, t, bass, 40 if dark else 34, length)
         for j, key in enumerate(pad):

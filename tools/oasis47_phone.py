@@ -164,6 +164,7 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "db53d0432e20cb622ad50db757f3d43a87d6766a653db2b5f3c2f3e75d966135" if map65==7 else
                 "38fb5316d29629af34d5c93b542c0aef7022bb9f5dc03461cd4b12a1740c1d30" if map65==6 else
                 "18c067152574fc9eb760477f38c0844b2b0984ecbd747a8829b1cfe698bc2453" if map65==5 else
                 "74fb85965951a5dd952610d497182e74ec10ea79220f340715a1004a471166b4" if map65==4 else
@@ -185,9 +186,9 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
 
 def main(controls=None, *, audio50=None, offline55=None, map65=False):
     if sys.argv[1:2]==["--preview66"]:
-        if map65 not in (3,4,5,6) or not offline55 or controls is not None:
+        if map65 not in (3,4,5,6,7) or not offline55 or controls is not None:
             raise ValueError("offline chime preview only")
-    elif map65 in (4,5,6):
+    elif map65 in (4,5,6,7):
         raise ValueError("score requires isolated preview")
     elif map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
         raise ValueError("map65 requires offline backup64")
@@ -251,7 +252,7 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
         volume=Partition(image,lba,sectors,True)
         with PyFatBytesIOFS(volume) as fs:
             if offline_mode in ('--home58','--home59','--home60','--home61','--home62','--home63'):
-                if map65 in (4,5,6): import oasis67_ui as overlay
+                if map65 in (4,5,6,7): import oasis67_ui as overlay
                 elif offline_mode=='--home63': import oasis63_ui as overlay
                 elif offline_mode=='--home62': import oasis62_av as overlay
                 else: import oasis58_av as overlay

@@ -1517,6 +1517,9 @@ static void open_stock_shortcut(CE_HANDLE input)
 #ifdef OASIS_QUICK68
     state->quick_down68 = 0;
 #endif
+#ifdef OASIS_ROUTE70
+    OutputDebugStringW(point == QUICK_POINT ? L"O70 star\r\n" : L"O70 volume\r\n");
+#endif
     state->quick_input = input;
     state->quick_tick = GetTickCount();
     if (!PostMessageW(input, WM_DOWN, HOME_QUICK_TOUCH | 1, point) ||
@@ -2188,6 +2191,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 #endif /* settings layout */
             } else if (within && action == QUICK_ACTION) {
                 CE_HANDLE input = state->map_input;
+#ifdef OASIS_ROUTE70
+                OutputDebugStringW(input ? L"O70 quick\r\n" : L"O70 absent\r\n");
+#endif
                 close_home(1);
                 if (input && stock_home_active_shot() == 12 && display_allowed(map_owner(input)))
                     open_stock_shortcut(input);
@@ -2221,12 +2227,21 @@ int i30_home_preprocess(uint32_t *message)
             state->quick_down68==(msg==WM_UP) && message[3]==stock_shortcut_point() &&
             GetTickCount()-state->quick_tick<=1000U && stock_home_active_shot()==12 &&
             display_allowed(map_owner(window));
+#ifdef OASIS_ROUTE70
+        OutputDebugStringW(valid ? (msg==WM_DOWN ? L"O70 down\r\n" : L"O70 up\r\n") :
+            !state->quick_input ? L"O70 revoked\r\n" : GetTickCount()-state->quick_tick>1000U ?
+            L"O70 stale\r\n" : L"O70 owner\r\n");
+#endif
         state->quick_down68 = valid && msg==WM_DOWN;
         if (!state->quick_down68) state->quick_input=0;
         message[2]&=~HOME_QUICK_TOUCH;
         return !valid;
     }
     if (msg==WM_DOWN || msg==WM_CANCELMODE || msg==WM_CAPTURECHANGED) {
+#ifdef OASIS_ROUTE70
+        if(state->quick_input) OutputDebugStringW(msg==WM_DOWN ? L"O70 physical\r\n" :
+            msg==WM_CANCELMODE ? L"O70 cancel\r\n" : L"O70 capture\r\n");
+#endif
         state->quick_input=0;
         state->quick_down68=0;
     }
