@@ -7,11 +7,16 @@ from oasis58_live import Fusion
 
 class ManualRear(unittest.TestCase):
     def machine(self):
+        from gd13my_camera import CameraIsp
+        camera = CameraIsp()
+        camera.frames = 17
         return SimpleNamespace(
+            clock_ticks=lambda: 1, starts=1, irq_counts={},
+            display=SimpleNamespace(uyvy=[]), contains_ram=Mock(),
             phase57="aa",
             verified=11,
             args=SimpleNamespace(stage64="late71", interruptions=False),
-            rear_camera=SimpleNamespace(started=None, frames=17),
+            rear_camera=camera,
             record=Mock(),
             deadline57_source=Mock(),
             stop_trial=Mock(),

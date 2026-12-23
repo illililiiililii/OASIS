@@ -100,6 +100,9 @@ class Fusion(g.Interruptions):
             if self.phase57 == 'fm' and getattr(self.args, 'stage64', None) == 'late71':
                 from oasis68_planes import observe_fm73
                 observe_fm73(self)
+            if self.manual_rear72:
+                from oasis74_camera import observe
+                observe(self)
 
     def request57(self):
         if self.phase57 == 'aa' and self.args.after_music:
@@ -122,6 +125,8 @@ class Fusion(g.Interruptions):
             if self.phase57 not in ('aa','return','back') or self.rear_camera.started is not None:
                 self.record('rear72-conflict', phase=self.phase57)
                 return
+            from oasis74_camera import observe
+            observe(self, "request")
             self.manual_rear72 = True
             self.phase57 = 'rear'
             self.camera57 = set()
@@ -129,6 +134,8 @@ class Fusion(g.Interruptions):
             self.aa57_count = self.verified
             self.deadline57_source()
         elif self.manual_rear72:
+            from oasis74_camera import observe
+            observe(self, "clear")
             self.manual_rear72 = False
             self.record('clear', numbers=len(self.camera57))
             self.phase57 = 'back'
@@ -203,6 +210,9 @@ class Fusion(g.Interruptions):
                         number = camera_number(lcd_pixels((800,480),frame))
                         fm_body = self.fm_body(frame)
                         dmb_body = type(self).stock_dmb58(frame)
+                    if self.manual_rear72:
+                        from oasis74_camera import observe
+                        observe(self, "failure")
                     from oasis68_planes import overlay_geometry73
                     self.record('failure71', lcd_rgb=digest, numbered=number,
                                 geometry73=overlay_geometry73(self.display, self.contains_ram),

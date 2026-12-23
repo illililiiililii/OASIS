@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 74 · 4982ab0 이후
+
+- 74-1 신규 후방 P0. PC late71 수동 후방 요청과 해제, 실패 시 가상 ADV7180 잠금·CCDC 클럭/쓰기·PCR·주소·stride·발행/거부·IRQ 및 평면을 기록한다. IRQ37은 카운터만 조회한다. 기존 P0 제한과 카메라 번호 기준 유지. 관련 회귀 18건 통과. rear74a 비교와 v74a 순정 터치 분기 추적 시작.
+
 ## OASIS 73 · 4c28a57 이후
 
 - 73-1 PC 전용 Independent.close에서 마지막 poll 전 실패한 Future가 누락되는 회귀를 재현. 직렬 종료 명령 뒤 오류를 확인하고 executor join 이후에만 shadow와 원본 참조를 정리. test_oasis_async 20건 통과. bt73a는 변경 전 프로세스. 물리 DMA 종료 근거로 사용하지 않는다.
