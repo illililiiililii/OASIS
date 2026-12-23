@@ -286,6 +286,16 @@ class Fusion(g.Interruptions):
             if getattr(self.args, 'stage64', None) == 'late71':
                 from oasis72_owner import account_stop
                 account_stop(self, final=True)
+                pics = self.options.pictures
+                if self.observed < len(pics):
+                    # Keep scalar failure evidence, never credit a missing job.
+                    p = pics[-1]
+                    self.record('stop-unresolved73', sent=self.sent72,
+                                observed=self.observed, retired=self.options.surface.retired,
+                                poll=self.previous_ack_tick, send=self.current_send72,
+                                prior_release=pics[self.observed-1].get('released') if self.observed else None,
+                                job={k:p.get(k) for k in ('seq','submit','reply','irq_ack',
+                                     'released','fenced','missing','outside','size','consumed','status')})
             self.stop_trial('authenticated local exit')
             return
         if monotonic() > self.next58:

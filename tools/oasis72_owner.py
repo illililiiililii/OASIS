@@ -29,6 +29,7 @@ def stopped_picture(run):
     ):
         return None
     phase = 0
+    last_send = None
     starts = 0
     debt = 0
     for _, tick, kind, channel, code, size, *_ in ROW.iter_unpack(
@@ -38,7 +39,7 @@ def stopped_picture(run):
             continue
         if kind == 1 and code == 0x8001:
             starts += 1
-            phase, debt = 1, 0
+            phase, debt, last_send = 1, 0, None
         elif kind == 1 and code in (0, 1):
             if phase != 1:
                 return None
@@ -48,6 +49,7 @@ def stopped_picture(run):
             if phase != 1 or debt == 0:
                 return None
             debt -= 1
+            last_send = tick
         elif kind == 1 and code == 0x8002:
             phase = 2 if phase == 1 and debt == 1 else 0
         elif kind == 102:
@@ -57,11 +59,19 @@ def stopped_picture(run):
                 phase = 0
         elif kind == 1 and code == 9:
             phase = 0
+    # At STOP the cancelled job has no ACK of its own. Reuse the same
+    # send-vs-poll distinction as ack_boundary, with no extra send.
+    boundary = run.previous_ack_tick
+    if (last_send is not None and run.sent72 == run.acks
+            and last_send == run.current_send72 and run.observed > run.stream_base):
+        retired = pics[run.observed - 1].get("released")
+        if retired is not None and retired <= last_send <= boundary:
+            boundary = last_send
     if (
         starts == run.starts
         and phase == 3
         and data_tick <= stop_tick <= run.clock_ticks()
-        and max(data_tick, run.previous_ack_tick)
+        and max(data_tick, boundary)
         <= p["submit"]
         <= p["reply"]
         <= p.get("irq_ack", -1)

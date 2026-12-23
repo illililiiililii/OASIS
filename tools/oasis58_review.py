@@ -45,6 +45,9 @@ def pictures61(rows):
     decoder = None
     errors = []
     painting = False
+    stream = None
+    stopped = 0
+    cancelled = False
     for r in rows:
         event = r['event']
         if painting and event in ('nav','start58','fm','rear','end'):
@@ -53,9 +56,25 @@ def pictures61(rows):
             painting = False
         if event == 'start58':
             decoder, base = r['decoder'], seen
+            stream = r.get('stream')
+            cancelled = False
             if r.get('base',seen) != seen:
                 errors.append('stream boundary')
+        elif event == 'stop-retired72':
+            # A STOP can retire one submitted job with no ACK or LCD update.
+            order = [r.get(k) for k in ('submit', 'reply', 'irq', 'released_at', 'ticks')]
+            if (decoder != 'dsp' or cancelled or not stream or r.get('epoch') != stream
+                    or r.get('pictures') != seen+1 or r.get('seq') != seen+1-base
+                    or not all(type(t) is int and t >= 0 for t in order)
+                    or order != sorted(order)):
+                errors.append('stop retirement')
+                continue
+            cancelled = True
+            seen += 1
+            stopped += 1
         elif event in ('ack','no-target61','unverified-primary61') or event.endswith('-transition'):
+            if cancelled:
+                errors.append('picture after STOP')
             fill = int(event=='ack' and bool(r.get('retry')))
             fills += fill
             seen += 1 + fill
@@ -86,7 +105,7 @@ def pictures61(rows):
     if not rows or rows[-1].get('pictures')!=seen or rows[-1].get('retired')!=seen:
         errors.append('inventory')
     return dict(visible=visible,hidden=hidden,transitions=transitions,fills=fills,
-                unknown=unknown,seen=seen,errors=errors)
+                unknown=unknown,seen=seen,errors=errors, **({'stopped':stopped} if stopped else {}))
 
 
 def anomalies61(rows):

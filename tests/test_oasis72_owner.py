@@ -145,6 +145,23 @@ class Stopped(unittest.TestCase):
             self.assertEqual(run.observed, 1, key)
             run.record.assert_not_called()
 
+    def test_stopped_job_after_send_before_uart_poll(self):
+        from oasis72_owner import stopped_picture
+
+        run = self.machine()
+        run.options.pictures[0] = dict(released=47)
+        run.sent72 = run.acks
+        run.current_send72 = 50
+        run.previous_ack_tick = 62
+        self.assertIs(stopped_picture(run), run.options.pictures[-1])
+        run.current_send72 = 46
+        self.assertIsNone(stopped_picture(run))
+        run.current_send72 = 51  # Not the trace's actual last send.
+        self.assertIsNone(stopped_picture(run))
+        run.current_send72 = 50
+        run.sent72 += 1
+        self.assertIsNone(stopped_picture(run))
+
     def test_success_tick_not_poll_tick(self):
         from oasis72_owner import ack_boundary
 

@@ -137,6 +137,19 @@ class Station(unittest.TestCase):
         del rows[2]
         self.assertEqual(pictures61(rows)['errors'],['sequence','inventory'])
 
+    def test_stop_ledger_is_separate_from_display_inventory(self):
+        from oasis58_review import pictures61
+        start = dict(event='start58', decoder='dsp', stream=1, base=0)
+        stop = dict(event='stop-retired72', epoch=1, pictures=1, seq=1,
+                    submit=1, reply=2, irq=3, released_at=4, ticks=5)
+        end = dict(event='end', pictures=1, retired=1)
+        r = pictures61([start, stop, end])
+        self.assertEqual((r['stopped'],r['visible'],r['errors']), (1,0,[]))
+        for change in (dict(epoch=2), dict(irq=5), dict(released_at=None), dict(seq=3)):
+            self.assertTrue(pictures61([start, stop|change, end])['errors'])
+        self.assertTrue(pictures61([start, stop, stop|dict(seq=2,pictures=2), end])['errors'])
+        self.assertTrue(pictures61([start, end])['errors'])
+
     def test_abort_is_not_shutdown(self):
         from oasis58_review import anomalies61
         one = dict(event='ack',lcd={'visible':True})
