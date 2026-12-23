@@ -1390,7 +1390,15 @@ static void stop_shared_audio(Projection *video, unsigned mask)
 #endif
 #endif
     if (channels) {
+#ifdef OASIS_PUBLISH66
+        if (mask & 1U)
+            o50(85,4,channels->media_head,channels->pending[0]);
+#endif
         i30_trial_channels_stop(channels, mask);
+#ifdef OASIS_PUBLISH66
+        if (mask & 1U)
+            o50(86,4,channels->media_head,channels->pending[0]);
+#endif
 #ifdef OASIS_JOIN_20
         video->pair_until = 0;
         video->missed_prompt = 0;
@@ -1853,6 +1861,10 @@ static int send_shared_audio_credit(void *context, unsigned stream, uint32_t ses
     *end++ = 16;
     *end++ = 1;
     int sent = video->wire->send(video->wire->context, channel, 0, ack, (unsigned)(end - ack));
+#ifdef OASIS_PUBLISH66
+    if (stream==I30_MIX_MEDIA && sent==1)
+        o50(87,4,video->shared_audio->media_head,video->shared_audio->pending[0]);
+#endif
 #ifdef OASIS_DEV49
     return sent == 1;
 #else
@@ -2326,6 +2338,54 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         if (c->pending[I30_MIX_MEDIA] >= MUSIC_DEPTH) {
             if (!pump_shared_audio(video)) return 0;
             if (video->revoked_inflight & 1u) return 1;
+#ifdef OASIS_REFILL66
+            /* The ring head can straddle two 3840-byte WaveOut blocks.
+             * Drain only that head. Refill after the last write even if the
+             * budget elapsed during the driver call. No unbounded retry. */
+            if (c->pending[0]==MUSIC_DEPTH && video->audio_focused && video->audio_output) {
+                DWORD began=GetTickCount();
+                unsigned need=c->length[0]-c->offset[0]+c->audio.queue.used[0];
+                if (need>4096+I30_MIX_BLOCK_BYTES) return 0;
+                unsigned budget=need>I30_MIX_BLOCK_BYTES ? 2*SHARED_AUDIO_PERIOD_MS : SHARED_AUDIO_PERIOD_MS;
+                o50(90,4,c->media_head,c->pending[0]);
+                for(unsigned i=0;i<=budget;i++){
+                    if (!still_owns_playback(video)) return yield_preempted_audio(video);
+                    if (!pump_shared_audio(video)) return 0;
+                    if (video->revoked_inflight & 1u) return 1;
+                    if (!video->audio_focused || !video->audio_output) return 0;
+                    if (c->pending[0]<MUSIC_DEPTH) break;
+                    if (!c->audio.queue.used[0]) {
+                        if (!still_owns_playback(video)) return yield_preempted_audio(video);
+                        int rc=i30_trial_channels_pump(c,0,send_shared_audio_credit,video);
+                        if (rc==I30_ACK_PREEMPTED) return retire_preempted_audio(video);
+                        if (rc<0) return 0;
+                        if (c->pending[0]<MUSIC_DEPTH) break;
+                    }
+                    if (i==budget || GetTickCount()-began>=budget)break;
+                    Sleep(1);
+                }
+                o50(91,4,c->pending[0],GetTickCount()-began);
+            }
+#elif defined(OASIS_RELIEF66)
+            /* A new AU is already authenticated. No TLS read is borrowed here.
+             * At full capacity only, give WaveOut one block period to release
+             * its existing head. Do not reset the busy deadline or issue any
+             * credit outside the ordinary mixer path. */
+            if (c->pending[0]==MUSIC_DEPTH && video->audio_focused && video->audio_output) {
+                DWORD began=GetTickCount();
+                o50(90,4,c->media_head,c->pending[0]);
+                for (unsigned retry=0; retry<SHARED_AUDIO_PERIOD_MS; ++retry) {
+                    if (!still_owns_playback(video)) return yield_preempted_audio(video);
+                    if (GetTickCount()-began>=SHARED_AUDIO_PERIOD_MS) break;
+                    Sleep(1);
+                    if (!pump_shared_audio(video)) return 0;
+                    if (video->revoked_inflight & 1u) return 1;
+                    if (!video->audio_focused || !video->audio_output) return 0;
+                    if (c->pending[0]<MUSIC_DEPTH) break;
+                }
+                o50(91,4,c->pending[0],GetTickCount()-began);
+            }
+#endif
             if (c->pending[I30_MIX_MEDIA] >= MUSIC_DEPTH) {
                 o50(14,4,1,MUSIC_DEPTH);
 #ifdef OASIS_RECOVER51
@@ -2798,10 +2858,24 @@ static int poll_projection(void *context);
 static int wait_in65(void *context)
 {
     Projection *v = context;
+#ifdef OASIS_PUBLISH66
+    /* Don't lend the receive window to a second job behind a backlog. */
+    if (v->shared_audio && v->shared_audio->pending[0]>=2) return poll_projection(v);
+#endif
     if (!collect65(v,0)) return 0;
     if (v->aac65 && v->aac65->pending) return 1;
     return poll_projection(v);
 }
+#ifdef OASIS_PUBLISH66
+#include "experiments/publish66.h"
+
+I30ReadPoll i30_body_poll66(I30ReadPoll poll, void *context)
+{
+    if (poll!=wait_in65 || !context) return 0;
+    Projection *v=context;
+    return v->aac65 && v->aac65->pending ? publish66 : 0;
+}
+#endif
 #endif
 
 static int poll_projection(void *context)
@@ -3340,7 +3414,11 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
      * Service capture and sensors between messages even under continuous video. */
     while (
 #ifdef OASIS_WORK65
-           (video.aac65 && video.aac65->pending) ||
+           (video.aac65 && video.aac65->pending
+#ifdef OASIS_REFILL66
+            && video.shared_audio && video.shared_audio->pending[0]<2
+#endif
+           ) ||
 #endif
            poll_projection(&video)) {
 #ifdef I30_FIELD_DIAGNOSTICS
@@ -3385,7 +3463,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             break;
         }
 #ifdef OASIS_WORK65
+#ifdef OASIS_PUBLISH66
+        /* Even if a borrowed-body callback published the result, run the
+         * ownership, mixer and credit barrier before dispatching STOP. */
+        if (poll==wait_in65 && !poll_projection(&video)) {
+#else
         if (video.aac65 && video.aac65->pending && !poll_projection(&video)) {
+#endif
             exit_reason = 8U;
             break;
         }

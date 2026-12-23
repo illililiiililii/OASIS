@@ -1951,7 +1951,26 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
             if (!poll(poll_context)) return -1;
         }
 #endif
+#ifdef OASIS_PUBLISH66
+#if !defined(OASIS_STAGE64) || !defined(OASIS_ENROLLED) || !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error Isolated enrolled PC profile required
+#endif
+        /* The ordinary poll can transmit. Never install it for a borrowed
+         * BearSSL record. This callback may ONLY publish a prior PCM slot. */
+        extern I30ReadPoll i30_body_poll66(I30ReadPoll, void *);
+        I30ReadPoll body66 = i30_body_poll66(poll,poll_context);
+        if (body66 && link->poll_read) {
+            o50(88,*channel,wire_size,0);
+            link->poll_read(link->context,body66,poll_context);
+        }
+#endif
         int size = secure_read_payload(s, link, *channel, raw, (unsigned)wire_size, fragment, remaining);
+#ifdef OASIS_PUBLISH66
+        if (body66 && link->poll_read) {
+            link->poll_read(link->context,0,0);
+            o50(89,*channel,wire_size,size);
+        }
+#endif
         if (size <= 0)
             return -1;
         if (first) {

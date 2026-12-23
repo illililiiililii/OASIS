@@ -236,6 +236,12 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_soak(self):
         self.run_arm('ce_oasis38_soak.c')
 
+    def test_chime66(self):
+        self.run_arm('ce_chime66.c')
+
+    def test_body66_borrowed_record_publication(self):
+        self.run_arm('ce_publish66.c')
+
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
@@ -310,6 +316,8 @@ class AudioPreemption(unittest.TestCase):
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
+            if source == 'ce_chime66.c':
+                limit = 45_000_000
             if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
                 cpu.emu_start(entry, 0xfe000, timeout=600_000_000)
             else:

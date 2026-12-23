@@ -458,7 +458,7 @@ if __name__=='__main__':
     parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
-    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base','both65','pump65','edge65b'),help='strict PC profile with per-request timing')
+    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base','both65','pump65','edge65b','publish66','basic66','flow66','flowbase66','ring66','ringbase66'),help='strict PC profile with per-request timing')
     parser.add_argument('--idle62',action='store_true',help='PC only: check idle stock focus with an authenticated AAP ping')
     parser.add_argument('--product61',choices=('base','home60','home61','home62','home63'),
                         help='isolated COW branch, base never loads the enhanced overlay')
@@ -466,7 +466,7 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     args = parser.parse_args()
     if args.stage64:
-        base64=args.stage64 in ('base1','note65base')
+        base64=args.stage64 in ('base1','note65base','basic66','flowbase66','ringbase66')
         if (args.ahead60 or args.stock_in60 or args.guide60 or not args.trace_primary61
                 or (args.product61!='base' if base64 else not args.idle62)):
             parser.error('stage64 needs direct PC USB, primary trace and matching base or idle62')
@@ -564,7 +564,13 @@ if __name__=='__main__':
     if args.stage64:
         old=next(p for p in PINS if p.name=='i30usb.dll')
         del PINS[old]
-        pins64={'edge65b':'d7118b95d0d46da7cdfb3acc1581118f046b9d0ee18890d749aa6184c00a46db',
+        pins64={'ringbase66':'fae84b1cd0b65b984141568076041ad168a087b8cfc3830cfb46a4d24a3b1a3a',
+                'ring66':'54ec6e33e1e44510c6fca9bb23cb64f6651baa07395dbae7422d840bb6f1dbc2',
+                'flowbase66':'49828737ed5ad347b4cbe08089261a01f826771ca9cf33d5f0f1a852c01b528f',
+                'flow66':'4be315d007cc5feec1569394f7dd8c339e8359dc80d6af341f44bca6c04e693b',
+                'basic66':'747a7cc373443d45bcd8b0ed2165c573252c5790d5b6799e110e42e050154fc4',
+                'publish66':'c5ddc2cea525d1b6353095d6190476595d9fb54800dc9ad8549ec934a52bd087',
+                'edge65b':'d7118b95d0d46da7cdfb3acc1581118f046b9d0ee18890d749aa6184c00a46db',
                 'pump65':'819a0e5cf100acdfb9d68d0c32d0bd2c7b9a11d6606d507497f01aa05d38e377',
                 'both65':'b018e7df3ff78897bbe9ce3b4a2f4e2961a68345476948d463773986e393a1dd',
                 'note65base':'81a14e5b1ea0f5b7ebd94ef5adf36f7cfd8141151c279a9112c61c9597a4690c',
