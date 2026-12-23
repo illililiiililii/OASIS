@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 70](research/gd13my-hardware-acceleration/oasis70/README.md) · PC DSP와 AAC 실행 중첩 확인. 실폰 GOODBYE 두 회, 영상 공백 98.32초 미해결. 마이 메뉴 두 경로 일치. 설치 HOLD.
+
 ## OASIS 69
 
 [PC 시험](research/gd13my-hardware-acceleration/oasis69/README.md)에서 DSP 외부의 영상 공백과 종료 실패 확인. 시계 및 마이 메뉴 미해결. 음원 12종 로컬 검토 대기.

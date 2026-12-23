@@ -1,5 +1,7 @@
 # 다음 작업
 
+OASIS 70 이후 · split70 STOP 전 영상 ACK 정산, 동일 음악 세션 포커스 재합류, FM·후방 회수와 순정 지도 시계 전달을 우선한다. 새 그림의 굿바이는 청취 대기.
+
 ## OASIS 69 이후
 
 종료 때 81번 IN·OUT과 poll_failure 선후관계 및 AudioFocus 재허가 후 START 없는 DATA를 분리한다. 지도 소유 프로세스에서 실호출 대조점을 확보하고 바로가기 취소 사유를 계측한다. BT·USB·AV 조작, GPS·Engineering Mode 및 후방 P0는 기존 대기 유지.

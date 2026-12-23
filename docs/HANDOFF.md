@@ -12,6 +12,8 @@
 
 - 70-5 split70 기본형 s70a 삼성폰 + 가상 CE 361.71초. 별도 복호 스레드, CPU 스냅샷 768024 B, 표시는 기존 소유자. 실폰 AAC 1302개 중 15개 621.796ms가 PC DSP 작업과 겹쳤고 이 구간들에서 USB 완료 821회. STOP 뒤 2슬롯 폐기, GOODBYE 왕복·USB normal 확인. 98.320초 영상 공백 중 DSP 2.042초, 마지막 영상 ACK 이후 95.563초. 39건 통과, 재빌드 해시 동일. 새 헤더가 STOP 수신 표식보다 0.823ms 빨랐다. 실제 폰 내부 송신 및 장시간 FM·후방 회수 미확인.
 
+- 70-6 [결과·시험 조건](research/gd13my-hardware-acceleration/oasis70/README.md)과 [35개 진행표](research/gd13my-hardware-acceleration/oasis70/FEATURES.md), FIELD 갱신. grid는 최신 청취본, p70a는 이전 음원으로 메뉴 검증. 별도 승인 전 자동 전원 이벤트와 종료 지연 실행 금지. 다음은 마지막 영상 크레딧, 동일 START 포커스 재합류 및 순정 시계 타이머 대조.
+
 ## OASIS 69 · b732c8a 이후
 
 - 69-1 기준 b732c8a 확인. Workspace/astra69에 FluidSynth v2.6.4 ZIP SHA 및 GeneralUser GS v2.0.3 Git blob 대조. tools/oasis69_score.py가 직접 작성한 두 계열 각 세 쌍의 MIDI를 렌더링하고 기존 oasis68_listen 재사용. audition/listen.wav 52.5초, OASIS69-WAV.zip. 12개 각각 3.73~3.99초, 스테레오 48 kHz PCM16, -5 dBFS. 통합본 구간별 바이트·ZIP 대조 통과. 제작자 음악 사용 허용, 외부 샘플 출처 일부 미확정. 악기 파일 배포·CE 적용 없음. 다음은 시계와 FM·USB 분석.
