@@ -239,6 +239,8 @@ if __name__ == '__main__':
                    help='synthetic mapped queue in the OS RAM range (offline only)')
     p.add_argument('--delay-reads', type=int, default=0, choices=range(17))
     p.add_argument('--count', type=int, default=6)
+    p.add_argument('--repeat74', type=int, default=1,
+                   help='repeat in this PC process and sample resources after teardown')
     p.add_argument('--gop', type=int, default=3)
     p.set_defaults(pa=0x60100000, model=True, explore=True, follow=True, low=True,
                    video_guest=True, width=800, height=480)
@@ -251,4 +253,32 @@ if __name__ == '__main__':
         p.error('neutral control requires --dmb')
     if not __debug__ or not 2 <= args.gop <= args.count <= 120:
         p.error('use assertions and 2 <= gop <= count <= 120')
-    print(json.dumps(run(args),indent=2))
+    if args.repeat74 == 1:
+        print(json.dumps(run(args),indent=2))
+    else:
+        if not 2 <= args.repeat74 <= 100:
+            p.error('repeat74 must be 1..100')
+        import gc
+        import psutil
+        import threading
+        from time import monotonic
+
+        proc = psutil.Process()
+        start = monotonic()
+        expected = None
+        for cycle in range(args.repeat74):
+            result = run(type(args)(**vars(args)))
+            signature = [row['packed_sha256'] for row in result['records']]
+            if not (result['verified'] and result['retired'] == len(signature)
+                    and (expected is None or signature == expected)):
+                raise ValueError('ownership or repeated output drift')
+            expected = signature
+            del result
+            gc.collect()
+            mem = proc.memory_info()
+            print(json.dumps(dict(cycle=cycle+1, retired=len(signature),
+                                  elapsed=round(monotonic()-start, 3), rss=mem.rss,
+                                  private=getattr(mem, 'private', None),
+                                  threads=proc.num_threads(), python_threads=threading.active_count(),
+                                  handles=proc.num_handles() if hasattr(proc,'num_handles') else proc.num_fds())),
+                  flush=True)
