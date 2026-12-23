@@ -4,6 +4,8 @@
 
 - 68-1 기준 b279cdf, 작업 트리 정상. tools/oasis58_live.py의 PC probe60+stage64에서 영상 헤더 번호·길이·조각 표시만 95번으로 기록. tools/oasis68_join.py에서 68번 BearSSL 입력의 남은 바이트 및 순서 대조. 병합·누락·겹침 등 6건 통과. 실폰 b68a 기본형 ringbase66 DSP 진행 중. 중단 시 Workspace/astra68/b68a.log, normal68.log 먼저 확인. 이미 종료 시 호스트 복귀 예약, 중복 금지. 다음은 음악 재생 중 FM 왕복, astra61/b68a/stages64.bin 분석, 시계 및 연계 조작. 기존 보호 정책과 두 후방 P0 유지.
 
+- 68-2 b68a 실폰 음악 재생 확인. 헤더 107개 길이 대조. 전체 최장 공백 20.747초는 음악 없음. 음악 포함 최장 81→82 신규 메시지 12.196초, 음악 DATA 140개, USB IN 반환 445회·예외 0, 다음 헤더→TLS 7.86ms. AAC 구간 1.778초, PC DSP 0.809초, 전체 중첩 0. 폰 내부 정책·물리 DSP 성능은 판정 불가. FM 69번은 기존 기본 평면과 동일, 70번 미확인, 71·72 FM. 보호 조건대로 NAVI 요청 전 시험 실패, 정상 GOODBYE 아님. 호스트 normal 복귀. 음악 구간 필터 포함 7건 통과. 다음은 clock68a CE 지도·홈 시계 대조, 전환 평면 근거 확보.
+
 ## OASIS 67 · 4413d79 이후 · 중단 대비 기록
 
 - 시작. experiment/native-navy 기준 해시와 깨끗한 트리 확인. 66의 [35개 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md)와 [실폰 기준](research/gd13my-hardware-acceleration/oasis66/PHONE.md)을 승계한다. 다음은 영상 공백의 호스트 구간 분리와 FM 전환, AV66 가상 CE 연결, 홈·지도 시계, 17~19 연계 조작, 화음과 WAV 검토다. 후방 P0 두 건·Engineering Mode·GPS는 열어 둔다. A009 보존, A010 동결, Gate 0 준비, 엄격 TLS·ACK·보호 시간 유지, PC DSP만 활성, 설치·물리 DSP·원격 실행 HOLD.

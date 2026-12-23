@@ -5,7 +5,7 @@ from pathlib import Path
 from oasis64_stages import ROW, MAX_ROWS
 
 
-def join(rows):
+def join(rows, *, music_only=False):
     if not 0 < len(rows) < MAX_ROWS:
         raise ValueError("empty or saturated")
     pending = deque()
@@ -40,7 +40,17 @@ def join(rows):
                 frames.append((ix, host, n, flags, first, last))
     if remaining or pending or opened or len(frames) < 2:
         raise ValueError("unfinished trace")
-    before, after = max(zip(frames, frames[1:]), key=lambda p: p[1][1] - p[0][1])
+    pairs = zip(frames, frames[1:])
+    if music_only:
+        pairs = (
+            (p, q)
+            for p, q in pairs
+            if any(r[2:5] == (1, 4, 0) for r in rows[p[0] + 1 : q[0]])
+        )
+    selected = max(pairs, key=lambda p: p[1][1] - p[0][1], default=None)
+    if selected is None:
+        return None
+    before, after = selected
     window = rows[before[0] + 1 : after[0]]
     counts = Counter((r[2], r[3], r[4]) for r in window)
     spans = {}
@@ -72,6 +82,10 @@ def join(rows):
 
     return dict(
         headers=number,
+        reads=sum(r[2:4] == (76, 1) for r in window),
+        read_errors=sum(r[2:4] == (77, 1) for r in window),
+        prev_host_to_tls_end_ms=(before[5] - before[1]) / 1e6,
+        usb_bytes=sum(r[5] for r in window if r[2:4] == (76, 1)),
         resume_header=after[2],
         resume="new" if after[3] & 1 else "continuation",
         host_gap_ms=(after[1] - before[1]) / 1e6,
@@ -92,6 +106,6 @@ def join(rows):
 if __name__ == "__main__":
     import sys
 
-    print(
-        join(list(ROW.iter_unpack((Path(sys.argv[1]) / "stages64.bin").read_bytes())))
-    )
+    data = list(ROW.iter_unpack((Path(sys.argv[1]) / "stages64.bin").read_bytes()))
+    print("all", join(data))
+    print("music", join(data, music_only=True))

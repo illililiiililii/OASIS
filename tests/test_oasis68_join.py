@@ -40,6 +40,15 @@ class Join(unittest.TestCase):
             with self.subTest(i=i), self.assertRaises((ValueError, KeyError)):
                 join(self.rows[:i] + self.rows[i + 1 :])
 
+    def test_excludes_idle(self):
+        extended = self.rows + [
+            (100000000, 0, 95, 3, 3, 43),
+            (110000000, 0, 68, 3, 10, 10),
+        ]
+        self.assertEqual(join(extended)["resume_header"], 3)
+        self.assertEqual(join(extended, music_only=True)["resume_header"], 2)
+        self.assertIsNone(join(extended[:5] + extended[6:], music_only=True))
+
     def test_coalesced(self):
         rows = self.rows.copy()
         header = rows.pop(9)
