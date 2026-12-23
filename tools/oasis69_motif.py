@@ -121,7 +121,47 @@ TAKES = [
 ]
 
 
-def score(i):
+# User's second grid, keeping the tonal centre of each paired welcome.
+FAREWELL = ((65,), (71,), (72,), (76,), (72,), (59, 67), (62, 71))
+BEDS90 = (
+    [(0, 43, [50, 57]), (2, 36, [52, 55]), (6, 43, [50]), (8, 43, [47, 55])],
+    [(0, 38, [45, 53]), (2, 41, [48, 57]), (6, 40, [47, 55]), (8, 43, [50, 57])],
+    [(0, 43, [50, 55]), (2, 45, [52, 55]), (6, 40, [47, 52]), (8, 43, [50, 55])],
+    [
+        (0, 31, [50, 57]),
+        (2, 36, [48, 52, 55]),
+        (6, 40, [47, 55]),
+        (8, 31, [47, 50, 55]),
+    ],
+    [
+        (0, 38, [45, 53, 60]),
+        (2, 41, [48, 52, 57]),
+        (6, 43, [50, 55]),
+        (8, 43, [47, 50, 57]),
+    ],
+    [
+        (0, 31, [50, 57]),
+        (2, 29, [48, 52, 57]),
+        (6, 36, [48, 52, 55]),
+        (8, 31, [47, 50, 55]),
+    ],
+)
+
+
+def goodbye90(note, index, leads):
+    for j, (step, notes) in enumerate(
+        zip((0, 1, 2, 3, 4, 6, 8), FAREWELL, strict=True)
+    ):
+        ch = int(leads[j if j < 5 else j + 1])
+        velocity = (62, 56, 62, 69, 57, 51, 54)[j] + (7 if ch == 2 else 0)
+        hold = (442 if index == 0 else 514) if j < 4 else (475, 502, 866)[j - 4]
+        for key in notes:
+            note(ch, step * 480, key, velocity - (6 if key < 65 else 0), hold)
+        if index in (2, 4, 5) and j in (0, 3, 6):
+            note(4, step * 480 + 32, notes[-1], 40, 510)
+
+
+def score(i, *, revised=False):
     index, bye = divmod(i, 2)
     shift, leads, vels, up, down = TAKES[index]
     events = []
@@ -129,7 +169,9 @@ def score(i):
     def emit(t, *data):
         events.append((t, bytes(data)))
 
-    emit(0, 255, 81, 3, *TEMPO.to_bytes(3, "big"))
+    alternate = revised and bye
+    tempo = round(60_000_000 / 90) if alternate else TEMPO
+    emit(0, 255, 81, 3, *tempo.to_bytes(3, "big"))
     for c, (instrument, pan, gain, room) in enumerate(
         [
             (0, 65, 109, 46),
@@ -147,10 +189,10 @@ def score(i):
         emit(t, 144 + ch, key + shift, vel)
         emit(t + hold, 128 + ch, key + shift, 42)
 
-    bed = down if bye else up
+    bed = BEDS90[index] if alternate else down if bye else up
     for j, (step, bass, keys) in enumerate(bed):
         t = step * 480
-        end = bed[j + 1][0] * 480 if j + 1 < len(bed) else 5130
+        end = bed[j + 1][0] * 480 if j + 1 < len(bed) else (4650 if alternate else 5130)
         note(
             1,
             t + 10,
@@ -169,11 +211,17 @@ def score(i):
             )
         if index in (1, 3, 5) and end - t >= 930 and not (index == 5 and step == 0):
             for n, k in enumerate(keys[::-1] if bye else keys):
+                if alternate and 190 + 235 * n >= 480 and step in (6, 8):
+                    break
                 note(4, t + 190 + 235 * n, k + 12, 37 - 3 * n, 520)
     tune = list(DOWN if bye else UP)
     if bye and index in (2, 3, 5):
         tune[-1] = (55, 60)
-    for j, (step, pitch) in enumerate(zip(GRID, tune, strict=True)):
+    if alternate:
+        goodbye90(note, index, leads)
+    for j, (step, pitch) in enumerate(
+        () if alternate else zip(GRID, tune, strict=True)
+    ):
         t = 480 * step
         hold = (425 if index == 0 else 555) if j < 5 else (685, 558, 819)[j - 5]
         if j == 5 and bye:
@@ -190,7 +238,7 @@ def score(i):
             note(4, t + 39, k + 12 if k < 62 else k, 44, 590)
     # Soften the cello release before the room tail.
     for j in range(13):
-        emit(4660 + 43 * j, 177, 11, round(122 * (1 - j / 12)))
+        emit((4180 if alternate else 4660) + 43 * j, 177, 11, round(122 * (1 - j / 12)))
     track = bytearray()
     previous = 0
     for t, msg in sorted(events, key=lambda e: e[0]):
@@ -202,7 +250,7 @@ def score(i):
     )
 
 
-def render(root, target):
+def render(root, target, original=None):
     (exe,) = root.glob("fs/*/bin/fluidsynth.exe")
     bank = root / "gs.sf2"
     if sys.byteorder != "little" or sha256(bank.read_bytes()).hexdigest() != BANK:
@@ -213,7 +261,15 @@ def render(root, target):
     parts = []
     for i, name in enumerate(NAMES):
         mid = raw / (name + ".mid")
-        mid.write_bytes(score(i))
+        mid.write_bytes(score(i, revised=original is not None))
+        if original is not None and i % 2 == 0:
+            old = original / (name + ".wav")
+            data = pcm(old)
+            save(target / old.name, data)
+            if old.read_bytes() != (target / old.name).read_bytes():
+                raise ValueError("changed welcome")
+            parts.append(data)
+            continue
         out = raw / (name + ".wav")
         subprocess.run(
             [
@@ -261,14 +317,22 @@ def render(root, target):
         parts.append(data)
         print(name, flush=True)
     save(target / "listen.wav", bytes(2 * RATE).join(parts))
-    archive = target / "OASIS69-Motif93.zip"
+    if original is not None:
+        save(target / "goodbye.wav", bytes(2 * RATE).join(parts[1::2]))
+    archive = target / (
+        "OASIS69-Motif93.zip" if original is None else "OASIS69-Goodbye90.zip"
+    )
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
         for f in sorted(target.glob("*.wav")):
             z.write(f, f.name)
     with ZipFile(archive) as z:
-        if len(z.namelist()) != 13 or z.testzip():
+        if len(z.namelist()) != 13 + int(original is not None) or z.testzip():
             raise ValueError("archive")
 
 
 if __name__ == "__main__":
-    render(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    render(
+        Path(sys.argv[1]).resolve(),
+        Path(sys.argv[2]).resolve(),
+        Path(sys.argv[3]).resolve() if len(sys.argv) == 4 else None,
+    )
