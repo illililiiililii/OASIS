@@ -1,6 +1,7 @@
 """Reconcile complete media messages against successful sends, per START.
 No inference of phone delivery or of an ACK grant from queue admission.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -49,6 +50,49 @@ def reconcile(rows):
             if code:
                 prior["worker_code"] = size
     return result
+
+
+def gap_credit(rows):
+    """Host-wall residence of complete messages, not downstream playout time."""
+    from oasis68_join import join
+
+    reconcile(rows)
+    span = join(rows, music_only=True)
+    if not span:
+        return None
+    i = span["resume_header"] - 2
+    lo, hi = [r[0] for r in rows if r[2:4] == (95, 3)][i : i + 2]
+    if hi <= lo:
+        raise ValueError("invalid observation interval")
+    outstanding = {3: 0, 4: 0}
+    previous = lo
+    idle = both = area = 0
+    for now, _, k, ch, msg, *_ in rows:
+        dt = max(0, min(now, hi) - previous)
+        previous += dt
+        if outstanding[3] == 0:
+            idle += dt
+            if outstanding[4]:
+                both += dt
+        area += dt * outstanding[4]
+        if now >= hi:
+            break
+        if ch not in outstanding:
+            continue
+        if k == 1 and msg in (0x8001, 0x8002, 9):
+            outstanding[ch] = 0
+        elif k == 1 and msg in (0, 1):
+            outstanding[ch] += 1
+        elif k == 2 and msg == 0x8004:
+            outstanding[ch] -= 1
+    return dict(
+        resume=span["resume"],
+        gap_ms=(hi - lo) / 1e6,
+        video_clear_ms=idle / 1e6,
+        video_clear_music_pending_ms=both / 1e6,
+        avg_music_pending=area / (hi - lo),
+        before_header=outstanding,
+    )
 
 
 if __name__ == "__main__":
