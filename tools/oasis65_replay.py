@@ -60,6 +60,16 @@ def observed(base, stock, source):
             self.start65 = monotonic()
             self.prev65 = None
             self.at65 = 0
+            from collections import deque
+            self.timer_writes65 = deque(maxlen=16)
+            timer = self.irq_controller.sources[37]
+            write = timer.write
+            def record(offset,size,value):
+                if offset in (0x18,0x1c,0x24,0x28,0x30,0x38):
+                    self.timer_writes65.append((self.clock_ticks(),hex(self.cpu.reg_read(UC_ARM_REG_PC)),
+                        hex(offset),value,timer.counter(),timer.previous,timer.read(0x38,4),timer.data[0x18]))
+                write(offset,size,value)
+            timer.write = record
 
         def run_window(self, seconds):
             # Host-only capture budget for slow read-only instruction hooks.
@@ -80,7 +90,8 @@ def observed(base, stock, source):
             if self.plan and self.clock_ticks() != getattr(self,'last_idle65',None):
                 self.last_idle65 = self.clock_ticks()
                 print('idle65', self.last_idle65, self.timer65(), self.plan[0], flush=True)
-                if source=='idle65' and self.sequence65>=36 and self.plan[0][1].startswith('tap '):
+                print('writes65',list(self.timer_writes65),flush=True)
+                if source=='idle65' and self.sequence65>=33 and (self.plan[0][1].startswith('tap ') or self.plan[0][1]=='rear'):
                     self.issue65()
             return super().service_idle_touch(timeout)
 

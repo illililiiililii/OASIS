@@ -852,6 +852,11 @@ class GpTimer(ResetBank):
         if offset == 0x18:
             value = self.read(0x18, 4) & ~value
         if self.clock is not None:
+            if offset == 0x38:
+                # SPRUF98Y 16.2.4.4: TMAR is continuously compared with
+                # TCRR. Latch a match crossed under the old setting first.
+                self.irq_pending()
+                old_match = self.read(0x38, 4)
             if offset == 0x24:
                 super().write(0x28, 4, self.counter())
                 self.epoch = self.clock() if value & 1 else None
@@ -864,6 +869,11 @@ class GpTimer(ResetBank):
         super().write(offset, size, value)
         if offset in (0x10, 0x24, 0x28, 0x30, 0x38):
             self.previous = self.counter()
+            # Reprogramming TMAR to the current tick can itself create
+            # equality. Do not reassert a cleared match on every poll.
+            if (offset == 0x38 and self.clock is not None and self.data[0x24] & 0x40
+                    and old_match != self.previous == self.read(0x38, 4)):
+                self.data[0x18] |= 1
 
     def irq_pending(self):
         count = self.counter()

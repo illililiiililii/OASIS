@@ -1113,6 +1113,41 @@ class Gd13myPeripheralTests(unittest.TestCase):
         clock = (1 << 32) + 17
         self.assertEqual(timer.read(0x10, 4), 17)
 
+    def test_timer_match_programmed_at_current_count(self):
+        clock = 0
+        timer = GpTimer(lambda: clock)
+        intc = OmapIntc({37: timer})
+        timer.write(0x1c,4,1)
+        timer.write(0x24,4,0x43)
+        clock = 38018053
+        timer.write(0x38,4,clock)
+        self.assertFalse(intc.pending())  # masked, flag retained
+        intc.write(0xa8,4,1 << 5)
+        self.assertEqual(intc.pending(),[37])
+        timer.write(0x18,4,1)
+        self.assertFalse(intc.pending())
+        timer.write(0x38,4,clock)
+        self.assertFalse(intc.pending())
+        timer.write(0x38,4,clock+3)
+        clock+=4
+        timer.write(0x38,4,clock+9)
+        self.assertEqual(intc.pending(),[37])
+        timer.write(0x18,4,1)
+        self.assertEqual(timer.ticks_to_match(),9)
+
+    def test_timer_programmed_past_or_disabled_does_not_fire(self):
+        clock = 0
+        timer = GpTimer(lambda: clock)
+        timer.write(0x24,4,1)
+        timer.write(0x1c,4,1)
+        clock = 7
+        timer.write(0x38,4,clock)
+        self.assertFalse(timer.irq_pending())
+        timer.write(0x38,4,clock-1)
+        timer.write(0x24,4,0x41)
+        self.assertFalse(timer.irq_pending())
+        self.assertEqual(timer.ticks_to_match(),0xffffffff)
+
     def test_timer_match_routes_through_unmasked_irq37(self):
         clock = 0
         timer = GpTimer(lambda: clock)

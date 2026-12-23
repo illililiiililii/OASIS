@@ -1,0 +1,50 @@
+{
+  "timer": [
+    {
+      "counter": 41315301,
+      "delta": -1,
+      "pc": "0x8400c688",
+      "immediate": false,
+      "next_tick": false
+    },
+    {
+      "counter": 41315301,
+      "delta": 0,
+      "pc": "0x8400c33c",
+      "immediate": true,
+      "next_tick": true
+    },
+    {
+      "counter": 41315301,
+      "delta": 1,
+      "pc": "0x8400c33c",
+      "immediate": false,
+      "next_tick": true
+    }
+  ],
+  "shot": "ed954cb6-264b-414e-b1db-f5279bf5938b",
+  "create_handle_result": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ],
+  "post_dispatch_accepted": 192,
+  "post_dispatch_cases": 1024
+}
