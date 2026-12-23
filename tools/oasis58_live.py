@@ -349,7 +349,13 @@ def launch(args, card, tmp, log):
             phone.controller.short_observer60=Counter()
             phone.controller.observe_only60=args.stock_in60
             video60=Fragments()
-            args.metrics.wire.header_observer=video60.header
+            def observe68(channel, flags):
+                video60.header(channel, flags)
+                if args.stage64 and channel == 3 and flags & 8:
+                    # Wire includes the 4-byte message total on FIRST without LAST.
+                    size = args.metrics.wire.left - (4 if flags & 3 == 1 else 0)
+                    args.stages64.add(95, 3, video60.metrics['n'], size*4 + (flags & 3))
+            args.metrics.wire.header_observer=observe68
             pipe=Lookahead(phone,args.ahead60) if args.ahead60 else None
         run = Fusion(g.ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
             tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,

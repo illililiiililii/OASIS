@@ -1,0 +1,47 @@
+import unittest
+from oasis68_join import join
+
+
+class Join(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            (n * 1000000, 0, *row)
+            for n, row in enumerate(
+                [
+                    (95, 3, 1, 41),
+                    (68, 3, 5, 10),
+                    (68, 3, 5, 5),
+                    (78, 4, 0, 0),
+                    (92, 3, 0, 0),
+                    (1, 4, 0, 1),
+                    (79, 4, 0, 0),
+                    (93, 3, 0, 0),
+                    (75, 1, 0, 0),
+                    (95, 3, 2, 42),
+                    (76, 1, 0, 14),
+                    (68, 3, 10, 10),
+                ]
+            )
+        ]
+
+    def test_concurrent(self):
+        r = join(self.rows)
+        self.assertEqual(
+            (r["resume"], r["host_gap_ms"], r["music"]), ("continuation", 9, 1)
+        )
+        self.assertEqual(r["next_host_to_tls_ms"], 2)
+        self.assertEqual(r["session_overlap_ms"], 2)
+        self.assertEqual(r["gap_ms"], dict(aac=3, dsp=3, read=1))
+
+    def test_reject_missing_rows(self):
+        for i in range(len(self.rows)):
+            if i in (5,):
+                continue
+            with self.subTest(i=i), self.assertRaises((ValueError, KeyError)):
+                join(self.rows[:i] + self.rows[i + 1 :])
+
+    def test_coalesced(self):
+        rows = self.rows.copy()
+        header = rows.pop(9)
+        rows.insert(1, (0, *header[1:]))
+        self.assertEqual(join(rows)["host_gap_ms"], 0)
