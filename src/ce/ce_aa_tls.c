@@ -1622,6 +1622,13 @@ static int receive_record(Session *s, const I30Link *link, uint8_t *data, size_t
     return (int)capacity;
 }
 
+#ifdef OASIS_STAGE64
+#ifndef OASIS_FUSION58
+#error PC fusion markers only
+#endif
+extern void o50(unsigned, unsigned, unsigned, unsigned);
+#endif
+
 static int secure_write(Session *s, const I30Link *link, unsigned channel, unsigned flags,
                         const uint8_t *message, unsigned length)
 {
@@ -1645,6 +1652,9 @@ static int secure_write(Session *s, const I30Link *link, unsigned channel, unsig
     aa_diag_message(s, 1, channel, flags, message, length);
     debug_number(L"I30_AA_DIAG tls_tx_record_len=", (uint32_t)capacity);
     debug_number(L"I30_AA_DIAG tls_tx_expected=", (uint32_t)capacity + 4U);
+#endif
+#ifdef OASIS_STAGE64
+    o50(71,channel,capacity,length);
 #endif
     int written = link->write(link->context, s->wire, (unsigned)capacity + 4U);
 #if I30_AA_DIAGNOSTICS
@@ -1757,6 +1767,9 @@ static int secure_read_payload(Session *s, const I30Link *link, unsigned channel
 #if I30_AA_DIAGNOSTICS
         record_bytes += (unsigned)capacity;
 #endif
+#ifdef OASIS_STAGE64
+        o50(68,channel,capacity,length);
+#endif
         I30_STAGE_BEGIN(tls_tick, s->diag);
         br_ssl_engine_recvrec_ack(engine, capacity);
         length -= (unsigned)capacity;
@@ -1776,6 +1789,9 @@ static int secure_read_payload(Session *s, const I30Link *link, unsigned channel
             I30_FIELD_COUNT(s->diag, stages.copy_bytes, capacity);
             decoded += capacity;
             br_ssl_engine_recvapp_ack(engine, capacity);
+#ifdef OASIS_STAGE64
+            o50(69,channel,capacity,length);
+#endif
         }
     }
     unsigned error = br_ssl_engine_last_error(engine);
@@ -1988,6 +2004,9 @@ void o50(unsigned type __attribute__((unused)), unsigned channel __attribute__((
 static int send_media(void *context, unsigned channel, unsigned flags, const uint8_t *message, unsigned length)
 {
     MediaLink *media = context;
+#ifdef OASIS_STAGE64
+    o50(70,channel,length>=2 ? message[0]*256u+message[1] : 0,length);
+#endif
     int ok = secure_write(media->session, media->link, channel, flags, message, length);
 #ifdef OASIS_AUDIO50
     if (length >= 2) {

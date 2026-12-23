@@ -1,4 +1,10 @@
 #include "aa_wire.h"
+#ifdef OASIS_STAGE64
+#if !defined(OASIS_FUSION58) || defined(I30_DEVICE_BUILD)
+#error Stage timestamps are confined to the PC USB bridge.
+#endif
+extern void o50(unsigned, unsigned, unsigned, unsigned);
+#endif
 #include "ce_aa_usb.h"
 #ifdef I30_NATIVE_TLS
 #include "ce_aa_tls.h"
@@ -336,7 +342,13 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #ifdef OASIS_PACE51
         /* Short IN and ACK transfers share the same sequential session thread.
          * Bound extra polls even if no data arrives. Keep the stop check. */
+#ifdef OASIS_STAGE64
+        o50(66,kind,fast,0);
+#endif
         Sleep(fast > 1 ? 1 : fast ? 3 : 10);
+#ifdef OASIS_STAGE64
+        o50(67,kind,fast,0);
+#endif
         if (fast) --fast;
 #elif defined(I30_VIDEO_FAST_POLL)
         Sleep(pause_ms);
@@ -498,9 +510,15 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
             I30FieldDiag *diag = link->stage == USB_STAGE_VIDEO ? &link->diag : 0;
             I30_STAGE_BEGIN(rx_tick, diag);
 #endif
+#ifdef OASIS_STAGE64
+            o50(64,1,request,capacity);
+#endif
             length = finish(link, link->api->bulk_transfer(link->input, 0, 0, flags, request,
                                                           buffer, 0), request, 1,
                             USB_TRANSFER_BULK_IN);
+#ifdef OASIS_STAGE64
+            o50(65,1,length,request);
+#endif
 #ifdef I30_FIELD_ACCEL_DETAIL
             I30_STAGE_END(rx_tick, diag, rx_ms);
             I30_FIELD_COUNT(diag, stages.rx_calls, 1);
@@ -634,12 +652,18 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
 #if I30_AA_DIAGNOSTICS
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_submit_tick=", GetTickCount());
 #endif
+#ifdef OASIS_STAGE64
+        o50(64,2,count,0);
+#endif
         CE_HANDLE transfer = link->api->bulk_transfer(link->output, 0, 0, USB_NO_WAIT,
                                                      count, packet, 0);
 #if I30_AA_DIAGNOSTICS
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_submitted_tick=", GetTickCount());
 #endif
         int written = finish(link, transfer, count, 0, USB_TRANSFER_BULK_OUT);
+#ifdef OASIS_STAGE64
+        o50(65,2,written,count);
+#endif
         if (link->out_progress)
             SetEvent(link->out_progress);
         if (link->out_pending)

@@ -1418,13 +1418,19 @@ static MMRESULT submit_pcm(Projection *video, const uint8_t *pcm, DWORD size)
         return MMSYSERR_ALLOCATED;
     out->can_submit = still_owns_playback;
     out->submit_context = video;
-#if defined(OASIS_AUDIO50) && OASIS_AUDIO50 == 1
+#ifdef OASIS_STAGE64
+    o50(72,4,0,size);
+#endif
+#if (defined(OASIS_AUDIO50) && OASIS_AUDIO50 == 1) || defined(OASIS_NULL64)
     /* Retain acquisition, focus, mixer, pacing, ACK and teardown. Only
      * replace submission, including any resulting slot backpressure. */
     MMRESULT result = pcm && size && size <= I30_PLAYBACK_BYTES ? MMSYSERR_NOERROR : MMSYSERR_ALLOCATED;
     o50(6, 4, result, size);
 #else
     MMRESULT result = i30_playback_write(out, pcm, size);
+#endif
+#ifdef OASIS_STAGE64
+    o50(73,4,result,size);
 #endif
     out->can_submit = NULL;
     out->submit_context = NULL;
@@ -2303,6 +2309,9 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         unsigned slot = (c->media_head + c->pending[0]) % MUSIC_DEPTH;
         uint8_t *pcm = (uint8_t *)c->decoded[slot];
         DWORD start = GetTickCount();
+#ifdef OASIS_STAGE64
+        o50(74,4,slot,length);
+#endif
         int bytes = video->lc.step(message+10,length-10,1,c->decoded[slot]);
         if (video->startup_aus < 12) {
             unsigned mask = 0;

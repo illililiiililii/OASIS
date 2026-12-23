@@ -113,7 +113,8 @@ class AudioMonitor(Monitor):
             mapped = pe.get_memory_mapped_image()
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8'),
+        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de850f5ffeb4c308fe20c0093e8'),
+                            bytes.fromhex('0c008de8a6f5ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de870f5ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de852f5ffeb4c308fe20c0093e8')) if x in mapped]
         if len(clocks)!=1:
@@ -148,6 +149,10 @@ class AudioMonitor(Monitor):
         if read(lr-8,len(self.clock_code))!=self.clock_code or read(pc,len(MARK))!=MARK:
             return
         cpu.hook_add(UC_HOOK_CODE,self.observe,begin=pc,end=pc)
+        # The USB wait path can hit the marker before the clock anchor.
+        # Unicorn doesn't instrument already translated code on hook_add.
+        if hasattr(self,'stages64'):
+            cpu.ctl_remove_cache(pc,pc+len(MARK))
         self.bound=True
 
     def observe(self,cpu,pc,size,unused):

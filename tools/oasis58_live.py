@@ -25,6 +25,9 @@ PINS = {
 
 def prepare(args, blobs):
     args.metrics = AudioMonitor(blobs['i30usb.dll'])
+    if getattr(args,'stage64',None):
+        from oasis64_stages import Stages
+        args.stages64 = Stages(args.metrics)
     if args.enhanced or args.tail59 or args.reclaim59 or args.return59 or args.prompt59:
         from collections import deque
         args.metrics.lines = deque(maxlen=32768)
@@ -323,6 +326,8 @@ def launch(args, card, tmp, log):
         args.metrics.watch(phone)
         from oasis59_flow import follow, gap_summary
         flow = follow(phone,args.metrics.wire,tx)
+        if args.stage64:
+            args.stages64.watch(phone)
         if args.probe60:
             from oasis60_pipe import Fragments, Lookahead
             from collections import Counter
@@ -377,6 +382,8 @@ def launch(args, card, tmp, log):
                             rx_failure=u.count(b'could not receive a protected AAP message'),
                             poll_failure=u.count(b'USB receive interrupted by projection output failure'),
                             tx_video=tx.counts[3],rx_video=args.metrics.wire.counts[3])
+                if args.stage64:
+                    args.stages64.save(args.output)
                 print('flow59',dict(flow),flush=True)
                 if args.probe60:
                     print('gap63',gap_summary(flow,video60.metrics) if not args.metrics.wire.failed
@@ -447,12 +454,15 @@ if __name__=='__main__':
     parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
+    parser.add_argument('--stage64',choices=('wave1','null1'),help='strict PC profile with per-request timing')
     parser.add_argument('--idle62',action='store_true',help='PC only: check idle stock focus with an authenticated AAP ping')
     parser.add_argument('--product61',choices=('base','home60','home61','home62','home63'),
                         help='isolated COW branch, base never loads the enhanced overlay')
     parser.add_argument('--trace-primary61',action='store_true',
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     args = parser.parse_args()
+    if args.stage64 and (not args.idle62 or args.ahead60 or args.stock_in60):
+        parser.error('stage64 requires idle62 and direct PC USB')
     if args.idle62 and args.product61 not in ('home62','home63'):
         parser.error('idle62 requires enhanced home62 or home63')
     if args.product61 in ('home62','home63') and (not args.trace_primary61 or args.swap or args.interruptions or args.dmb58):
@@ -544,4 +554,10 @@ if __name__=='__main__':
                 if args.idle62 and name=='i30usb.dll':
                     digest='79fd31d1408219801dd7ff28430975c252d59579be6483f7d053b2b01e1462fd'
                 PINS[ROOT/('idle1' if args.idle62 else 'route1')/BUILD.relative_to(g.WORK/'astra58/pc3')/name]=digest
+    if args.stage64:
+        old=next(p for p in PINS if p.name=='i30usb.dll')
+        del PINS[old]
+        pins64={'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
+                'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
+        PINS[g.WORK/'astra64'/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
     g.guest(args, fusion=sys.modules[__name__])

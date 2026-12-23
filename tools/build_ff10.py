@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None):
+    if stage64 is not None and (stage64 not in ('wave','null') or not idle62 or not fusion58 or not trace58):
+        raise ValueError('64 requires the traced, enrolled PC idle62 guest')
     if route62 and not observe61: raise ValueError('route62 requires observed PC ownership')
     if observe61 and not status61:
         raise ValueError('ownership trace needs status61')
@@ -130,6 +132,12 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
                 path.write_bytes(flags.encode('ascii') + path.read_bytes())
 
+            if stage64:
+                define('ce_aa_usb_client.c','OASIS_STAGE64')
+                define('ce_aa_projection.c','OASIS_STAGE64')
+                define('ce_aa_tls.c','OASIS_STAGE64')
+                if stage64=='null':
+                    define('ce_aa_projection.c','OASIS_NULL64')
             if idle62:
                 if not route62 or not observe61 or not status61:
                     raise ValueError("idle62 requires route62/status61/observe61")
