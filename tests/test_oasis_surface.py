@@ -64,6 +64,29 @@ class LeaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.start()
 
+    def test_no_submit_before_explicit_retirement(self):
+        self.start()
+        self.assertTrue(self.finish())
+        self.ram.mem_write(self.token, struct.pack('<8I', REQUEST,2,START,100,0,0,0,0))
+        with self.assertRaisesRegex(ValueError, 'overlapping'):
+            self.start()
+        self.assertEqual(self.surface.retired, 0)
+
+    def test_dma_preflight_has_no_coverage_side_effects(self):
+        self.start()
+        check = self.surface.check_dma_rows
+        check(self.dst, 1600, 480, 1600)
+        check(self.token-1600, 1600, 480, -1600)
+        for dst, pitch in [(self.dst, 1601), (self.token-1600, -1601),
+                           (0xffffffff, 1), (0, -1)]:
+            with self.assertRaises(ValueError):
+                check(dst, 1600, 480, pitch)
+        self.assertEqual(self.surface.dma_bytes, 0)
+        self.assertEqual(self.surface.map.count(0), PIXELS)
+        self.surface.seal()
+        with self.assertRaises(ValueError):
+            check(self.dst, 1, 1, 0)
+
     def test_missing_byte_despite_duplicate_writes(self):
         self.start()
         self.surface.dma(self.dst, PIXELS-1)

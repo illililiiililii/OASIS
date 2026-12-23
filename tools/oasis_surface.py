@@ -35,7 +35,7 @@ class Surface:
             self.retired += 1
 
     def submit(self, cpu, payload):
-        if len(payload) != 64 or self.pending is not None or self.active:
+        if len(payload) != 64 or self.pending is not None or self.active or self.published is not None:
             raise ValueError('invalid or overlapping decode')
         tag, dest, _, src, length = unpack('<5I', payload[:20])
         if (tag & 65535 != 0x803 or not 0 < length <= CAPACITY or
@@ -81,6 +81,19 @@ class Surface:
     def seal(self):
         # Any later DSP store in the shared arena invalidates the lease.
         self.foot.size = 0
+
+    def check_dma_rows(self, dst, width, count, stride):
+        """Validate the entire signed-stride descriptor before copying row 0."""
+        if width <= 0 or count <= 0:
+            raise ValueError('empty DMA')
+        last = dst + (count - 1) * stride
+        lo, hi = min(dst, last), max(dst, last) + width
+        if lo < 0 or hi > 1 << 32:
+            raise ValueError('DMA address wrap')
+        if hi <= START or lo >= LIMIT:
+            return  # other mapped pools remain subject to region() checks
+        if not self.active or lo < self.foot.dest or hi > self.foot.dest + self.foot.size:
+            raise ValueError('DMA rectangle outside output')
 
     def dma(self, dst, size):
         if dst+size <= START or dst >= LIMIT:

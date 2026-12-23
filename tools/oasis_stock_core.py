@@ -141,6 +141,8 @@ def execute(args, guest=None):
             raise ValueError('invalid length')
         si, di = struct.unpack('<hh', struct.pack('<I', stride))
         if a:
+            if proof:
+                proof.check_dma_rows(dst, a, b, di)
             rows = [(region(dst+k*di, a), region(src+k*si, a)) for k in range(b)]
             probe = getattr(args, 'dma_probe', None) if proof and proof.active else None
             split = probe and getattr(args, 'split_dma_probe', False)

@@ -6,6 +6,8 @@
 
 - 73-2 bt73a 실폰. --guide73은 late71과 independent69에서 음악만 미광고. Android A2DP 활성 미디어 1→0, Windows 수신 Opened지만 Audiosrv 피크 0이라 가청 미확인. ch4 0, 화면 221, IRQ 235/235, 반환 229, GOODBYE 응답 1. 마지막 STOP 뒤 START 없는 종료라 observed 228로 실패. 새 코드는 인증된 종료에도 STOP 증거를 요구하며 ACK·표시 수 불변. fm73a부터 적용. 호스트 복귀는 pwsh에서 직접 return_oasis56_phone.ps1 -ReturnToMtp로 normal.
 
+- 73-3 Surface.submit은 미반환 출력의 새 요청을 거부한다. QDMA 행 복사 전 부호 있는 stride 전체 범위를 검사한다. 38개 단위 시험 통과. oasis_async_replay --count 4 --gop 2 --ownership --dmb GDDTDMB.exe --neutral-control, 실제 .061 C64x+ 출력 AA→DMB 요청→AA 5+2+5개 반환, 12개 중간 DMA 관찰. DMB 방송·실물 캐시·버스 완료 보증 아님.
+
 ## OASIS 72 · 6a09341 이후
 
 - 72-1 bt72a. USB 시험폰과 일치하는 Windows AudioPlaybackConnection 1개. 성공 직후 Closed라도 기존 기한까지 수신기를 유지하고 상태 변화를 기록한다. guide60 SW 실폰에서 음악 재생→목록→정지→종료. Android a2dp 미디어 1→0, PC Audiosrv 25개 중 25개 신호→0, USB 음악 0. 영상 DATA 90 ACK 91 검증 84, GOODBYE 응답·해제·normal. 차량 스피커 및 동시 안내 미확인. 개인 식별 자료 보존 없이 수치만 인계.
