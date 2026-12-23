@@ -82,7 +82,8 @@ def compile_phone(packets, output_root):
 
 
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None):
-    guide73 = stage64 == 'guide73'
+    gain74 = stage64 == 'gain74'
+    guide73 = stage64 == 'guide73' or gain74
     if guide73:
         if not guide60 or route62 or idle62:
             raise ValueError('guide73 needs the enrolled base with music omitted')
@@ -149,6 +150,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 define('ce_aa_tls.c','OASIS_STAGE64')
                 if stage64 == 'refill' and late71:
                     define('ce_aa_projection.c','OASIS_LATE71')
+                if gain74:
+                    define('ce_aa_projection.c','OASIS_GAIN74')
                 if split70:
                     define('ce_aa_projection.c','OASIS_SPLIT70 I30_VIDEO_WORKER')
                 if peer70:

@@ -1666,7 +1666,16 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         video->resume_picture = 1;
     }
 #endif
+#ifdef OASIS_GAIN74
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_GUIDE60) || !defined(OASIS_LATE71)
+#error Paired PC comparison requires the guidance-only profile
+#endif
+    /* No USB media service. Compare a normal GAIN response only after
+     * the same foreground and output checks. Never synthesize a request. */
+    const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 1U : 2U) : 3U, 16, 0};
+#else
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
+#endif
 #ifdef OASIS_RETIRE56
     if (video->audio_focused) video->lost_music_focus = 0;
 #ifdef OASIS_FOCUS57

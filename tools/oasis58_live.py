@@ -630,9 +630,13 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     parser.add_argument('--independent69', dest='independent_dsp', action='store_true',
                         help='PC only: shadow-memory DSP worker with host timing')
+    parser.add_argument('--gain74', action='store_true',
+                        help='PC guidance-only A2DP comparison, reply GAIN to a full gain request')
     parser.add_argument('--guide73', action='store_true',
                         help='late71 PC worker with USB media omitted and PCM guidance retained')
     args = parser.parse_args()
+    if args.gain74 and not args.guide73:
+        parser.error('gain74 requires --guide73')
     if args.guide73 and (args.stage64 != 'late71' or not args.independent_dsp
                          or args.guide60 or args.after_music):
         parser.error('guide73 requires independent late71 without a USB music target')
@@ -760,8 +764,11 @@ if __name__=='__main__':
         if args.guide73:
             # Keep the late71 owner checks and the guide60 no-music assertions.
             args.guide60 = True
-            PINS[g.WORK/'astra73/guide73'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=(
-                'fe487e4cd5f6674e7316dcdd753beb0094fe0ecf75b27c3d82b5c630bf6c67bf')
+            folder, digest = (
+                ('astra74/gain74', 'f1cd7ffe6a1400020a814fec2ee0c6f0e8590d61b126e227c6de045526204590')
+                if args.gain74 else
+                ('astra73/guide73', 'fe487e4cd5f6674e7316dcdd753beb0094fe0ecf75b27c3d82b5c630bf6c67bf'))
+            PINS[g.WORK/folder/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = digest
         else:
             PINS[g.WORK/('astra71' if args.stage64=='late71' else 'astra70' if args.stage64 in ('peer70','split70') else 'astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
     g.guest(args, fusion=sys.modules[__name__])
