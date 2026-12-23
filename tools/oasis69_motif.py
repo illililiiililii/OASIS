@@ -1,0 +1,274 @@
+"""OASIS 69 user grid. Offline MIDI and WAV audition only."""
+
+import subprocess
+import sys
+import wave
+from array import array
+from hashlib import sha256
+from math import pi, sin
+from pathlib import Path
+from struct import pack
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from oasis68_listen import NAMES, PEAK, RATE, pcm, save
+from oasis69_score import BANK, vlq
+
+# Six notes then two separated dyads. Half-beat grid at 93 BPM.
+UP = (57, 62, 65, 71, 72, 77, (57, 65), (62, 71))
+DOWN = (77, 72, 71, 65, 62, 57, (62, 71), (55, 59))
+GRID = (0, 1, 2, 3, 4, 5, 7, 9)
+PPQ = 960
+TEMPO = round(60_000_000 / 93)
+# Transposition, lead channel per onset, dynamics, welcome and farewell
+# foundation (grid time, cello note, soft piano voicing).
+TAKES = [
+    (
+        0,
+        "00000000",
+        (62, 64, 66, 59, 65, 72, 55, 58),
+        [(0, 38, [50, 53]), (4, 41, [48, 57]), (7, 38, [50]), (9, 43, [50, 55])],
+        [(0, 41, [48, 57]), (2, 43, [50, 55]), (3, 38, [50, 57]), (7, 43, [50, 55])],
+    ),
+    (
+        2,
+        "22200022",
+        (69, 67, 73, 62, 67, 68, 65, 62),
+        [
+            (0, 38, [45, 53]),
+            (3, 43, [50, 59]),
+            (4, 41, [48, 55]),
+            (7, 38, [45, 53]),
+            (9, 43, [47, 57]),
+        ],
+        [(0, 38, [45, 53]), (2, 43, [50, 55]), (3, 41, [48, 57]), (7, 43, [47, 50])],
+    ),
+    (
+        -2,
+        "00022200",
+        (66, 60, 65, 70, 72, 77, 60, 57),
+        [
+            (0, 41, [48, 55]),
+            (3, 40, [47, 55]),
+            (4, 38, [45, 53, 60]),
+            (7, 41, [48, 55]),
+            (9, 43, [50, 57]),
+        ],
+        [
+            (0, 38, [45, 53, 60]),
+            (2, 40, [47, 55]),
+            (3, 41, [48, 57]),
+            (7, 43, [50, 57]),
+            (9, 36, [48, 52]),
+        ],
+    ),
+    (
+        -5,
+        "00000000",
+        (56, 61, 65, 62, 58, 69, 58, 54),
+        [
+            (0, 38, [45, 50, 53]),
+            (3, 43, [50, 57]),
+            (4, 41, [48, 52, 57]),
+            (7, 38, [45, 50]),
+            (9, 43, [50, 55, 59]),
+        ],
+        [
+            (0, 41, [48, 52, 57]),
+            (2, 43, [50, 57]),
+            (3, 38, [45, 53]),
+            (7, 43, [50, 55]),
+            (9, 36, [48, 52, 55]),
+        ],
+    ),
+    (
+        -3,
+        "22222000",
+        (68, 68, 70, 62, 71, 64, 56, 55),
+        [
+            (0, 38, [45, 53, 60]),
+            (3, 43, [50, 57]),
+            (4, 45, [52, 60]),
+            (7, 41, [48, 55]),
+            (9, 43, [50, 59]),
+        ],
+        [
+            (0, 38, [45, 53, 60]),
+            (2, 43, [50, 55]),
+            (3, 41, [48, 57]),
+            (5, 38, [45, 53]),
+            (7, 43, [50, 55]),
+        ],
+    ),
+    (
+        0,
+        "00000220",
+        (56, 58, 62, 58, 64, 74, 62, 54),
+        [
+            (0, 26, [45, 50, 53]),
+            (3, 31, [47, 50, 57]),
+            (4, 29, [48, 53, 57]),
+            (7, 38, [45, 53]),
+            (9, 31, [47, 50, 55]),
+        ],
+        [
+            (0, 29, [48, 53, 57]),
+            (2, 31, [47, 50, 55]),
+            (3, 38, [45, 50, 53]),
+            (7, 31, [47, 50, 57]),
+            (9, 36, [48, 52, 55]),
+        ],
+    ),
+]
+
+
+def score(i):
+    index, bye = divmod(i, 2)
+    shift, leads, vels, up, down = TAKES[index]
+    events = []
+
+    def emit(t, *data):
+        events.append((t, bytes(data)))
+
+    emit(0, 255, 81, 3, *TEMPO.to_bytes(3, "big"))
+    for c, (instrument, pan, gain, room) in enumerate(
+        [
+            (0, 65, 109, 46),
+            (42, 55, 73 if index >= 3 else 58, 39),
+            (46, 79, 105, 57),
+            (0, 50, 82, 45),
+            (46, 44, 71, 62),
+        ]
+    ):
+        emit(0, 192 + c, instrument)
+        for cc, v in ((7, gain), (10, pan), (91, room), (93, 0)):
+            emit(0, 176 + c, cc, v)
+
+    def note(ch, t, key, vel, hold):
+        emit(t, 144 + ch, key + shift, vel)
+        emit(t + hold, 128 + ch, key + shift, 42)
+
+    bed = down if bye else up
+    for j, (step, bass, keys) in enumerate(bed):
+        t = step * 480
+        end = bed[j + 1][0] * 480 if j + 1 < len(bed) else 5130
+        note(
+            1,
+            t + 10,
+            bass + 12 if bass + shift < 36 else bass,
+            49 if bye else 53,
+            end - t - 55,
+        )
+        for n, k in enumerate(keys):
+            delay = 25 + n * (47 if index in (2, 4) else 22)
+            note(
+                3,
+                t + delay,
+                k - 12 if bass < 36 and n == 0 else k,
+                43 - n * 3 - (3 if bye else 0),
+                end - t - delay - 8,
+            )
+        if index in (1, 3, 5) and end - t >= 930 and not (index == 5 and step == 0):
+            for n, k in enumerate(keys[::-1] if bye else keys):
+                note(4, t + 190 + 235 * n, k + 12, 37 - 3 * n, 520)
+    tune = list(DOWN if bye else UP)
+    if bye and index in (2, 3, 5):
+        tune[-1] = (55, 60)
+    for j, (step, pitch) in enumerate(zip(GRID, tune, strict=True)):
+        t = 480 * step
+        hold = (425 if index == 0 else 555) if j < 5 else (685, 558, 819)[j - 5]
+        if j == 5 and bye:
+            hold = 710
+        for k in pitch if isinstance(pitch, tuple) else (pitch,):
+            v = (
+                vels[j]
+                if not bye
+                else (69, 64, 56, 61, 58, 54, 51, 49)[j] + (7 if leads[j] == "2" else 0)
+            )
+            note(int(leads[j]), t, k, v - (7 if j >= 6 and k == pitch[0] else 0), hold)
+        if index in (2, 4, 5) and j in (0, 5, 7):
+            k = pitch if j != 7 else pitch[-1]
+            note(4, t + 39, k + 12 if k < 62 else k, 44, 590)
+    # Soften the cello release before the room tail.
+    for j in range(13):
+        emit(4660 + 43 * j, 177, 11, round(122 * (1 - j / 12)))
+    track = bytearray()
+    previous = 0
+    for t, msg in sorted(events, key=lambda e: e[0]):
+        track += vlq(t - previous) + msg
+        previous = t
+    track += vlq(5900 - previous) + bytes((255, 47, 0))
+    return (
+        b"MThd" + pack(">IHHH", 6, 0, 1, PPQ) + b"MTrk" + pack(">I", len(track)) + track
+    )
+
+
+def render(root, target):
+    (exe,) = root.glob("fs/*/bin/fluidsynth.exe")
+    bank = root / "gs.sf2"
+    if sys.byteorder != "little" or sha256(bank.read_bytes()).hexdigest() != BANK:
+        raise ValueError("bank or platform")
+    target.mkdir()
+    raw = target / "work"
+    raw.mkdir()
+    parts = []
+    for i, name in enumerate(NAMES):
+        mid = raw / (name + ".mid")
+        mid.write_bytes(score(i))
+        out = raw / (name + ".wav")
+        subprocess.run(
+            [
+                str(exe),
+                "-ni",
+                "-F",
+                str(out),
+                "-T",
+                "wav",
+                "-O",
+                "s16",
+                "-r",
+                str(RATE),
+                "-g",
+                "0.36",
+                "-C",
+                "0",
+                "-o",
+                "synth.reverb.room-size=0.73",
+                "-o",
+                "synth.reverb.damp=0.57",
+                "-o",
+                "synth.reverb.level=0.42",
+                str(bank),
+                str(mid),
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        with wave.open(str(out), "rb") as f:
+            samples = array("h", f.readframes(4 * RATE))
+        if len(samples) != 8 * RATE or max(map(abs, samples)) >= 32767:
+            raise ValueError(name)
+        fade = RATE * 54 // 100
+        for j in range(fade):
+            g = sin(pi * j / (2 * fade)) ** 2
+            for c in (1, 2):
+                samples[-2 * j - c] = round(samples[-2 * j - c] * g)
+        cut = raw / (name + "-cut.wav")
+        save(cut, samples.tobytes())
+        data = pcm(cut)
+        if data in parts or max(map(abs, array("h", data))) != PEAK:
+            raise ValueError("invalid take")
+        save(target / out.name, data)
+        parts.append(data)
+        print(name, flush=True)
+    save(target / "listen.wav", bytes(2 * RATE).join(parts))
+    archive = target / "OASIS69-Motif93.zip"
+    with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
+        for f in sorted(target.glob("*.wav")):
+            z.write(f, f.name)
+    with ZipFile(archive) as z:
+        if len(z.namelist()) != 13 or z.testzip():
+            raise ValueError("archive")
+
+
+if __name__ == "__main__":
+    render(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
