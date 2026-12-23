@@ -35,6 +35,57 @@ def publication(rows):
                 backend_overlap_jobs=sum(r['backend_returns_during_step']>0 for r in completed))
 
 
+def credits65(rows):
+    """Reconstruct an uninterrupted single START. Don't normalize a failing tail."""
+    if len(rows)>=MAX_ROWS: raise ValueError("full capture")
+    starts=config=codec=seen=peak=head=acked=stopped=0
+    reserved=None
+    pending=[]
+    full=None
+    last=0
+    for r in rows:
+        if r[3]!=4: continue
+        if r[0]<last: raise ValueError("non-monotone capture")
+        last=r[0]
+        kind,code=r[2],r[4]
+        if (kind,code)==(1,0x8001):
+            starts+=1
+            if starts!=1 or codec or seen: raise ValueError("multiple music epochs")
+        elif (kind,code)==(1,1):
+            if starts!=1 or codec or seen: raise ValueError("ambiguous codec")
+            codec=1
+        elif (kind,code)==(1,0):
+            if not config or stopped: raise ValueError("outside streaming")
+            seen+=1
+        elif kind==74:
+            if not seen or reserved or stopped or len(pending)>=8 or code!=(head+len(pending))%8:
+                raise ValueError("slot ownership")
+            if r[6]!=seen or seen!=acked+len(pending)+1: raise ValueError("packet gap")
+            reserved=(seen,code)
+        elif kind==11:
+            if code!=4096 or reserved is None or stopped: raise ValueError("bad publication")
+            pending.append(reserved)
+            if len(pending)==8 and full is None: full=reserved[0]
+            reserved=None
+            peak=max(peak,len(pending))
+        elif (kind,code)==(2,0x8004):
+            if not config:
+                if not codec or seen: raise ValueError("missing codec")
+                config=1
+                continue
+            if stopped or not pending or pending[0]!=(acked+1,head):
+                raise ValueError("unearned credit")
+            pending.pop(0)
+            acked+=1
+            head=(head+1)%8 if pending else 0
+        elif (kind,code)==(1,0x8002):
+            if not config or stopped or reserved: raise ValueError("ambiguous STOP")
+            stopped=1
+    if not seen or reserved or not config: raise ValueError("incomplete run")
+    return dict(data=seen,ack_without_config=acked,peak=peak,first_result_at_full=full,
+                unpaired=pending,unpublished=seen-acked-len(pending),stop=bool(stopped))
+
+
 def measure(rows):
     if not rows or len(rows) >= MAX_ROWS or any(a[0]>b[0] or a[1]>b[1] for a,b in zip(rows,rows[1:])):
         raise ValueError('invalid or full capture')
@@ -109,5 +160,5 @@ if __name__=='__main__':
     from pathlib import Path
     path=Path(sys.argv[1])
     if path.stat().st_size >= ROW.size*MAX_ROWS: raise ValueError('full capture')
-    report=publication if sys.argv[2:]==['--publication-only'] else measure
+    report={():measure,('--publication-only',):publication,('--credits',):credits65}[tuple(sys.argv[2:])]
     print(json.dumps(report(list(ROW.iter_unpack(path.read_bytes()))),indent=2))

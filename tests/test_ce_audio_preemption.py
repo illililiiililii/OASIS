@@ -236,6 +236,12 @@ class AudioPreemption(unittest.TestCase):
     def test_oasis38_soak(self):
         self.run_arm('ce_oasis38_soak.c')
 
+    def test_stop65_with_uncredited_tail(self):
+        self.run_arm('ce_stop65.c')
+
+    def test_duplex65_notification_ownership(self):
+        self.run_arm('ce_notify65.c','-DOASIS_PCM_WINDOW')
+
     def test_one_pending_music_read(self):
         self.run_arm('ce_usb_wait.c','-DOASIS_PCM_WINDOW','-DOASIS_PACE51','-DOASIS_STAGE64',
                      '-DOASIS_FUSION58','-DOASIS_OVERLAP64')
@@ -297,7 +303,7 @@ class AudioPreemption(unittest.TestCase):
             if source in ('ce_preferences54.c', 'ce_backup61.c', 'ce_pcm_mix.c', 'ce_pcm_queue.c', 'ce_guidance_trial.c',
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
-                          'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c',
+                          'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
             if source == 'ce_prompt59.c':

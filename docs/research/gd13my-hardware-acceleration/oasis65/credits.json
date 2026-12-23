@@ -1,0 +1,84 @@
+{
+  "base65a": {
+    "data": 972,
+    "ack_without_config": 972,
+    "peak": 4,
+    "first_result_at_full": null,
+    "unpaired": [],
+    "unpublished": 0,
+    "stop": true
+  },
+  "duo65c": {
+    "data": 1062,
+    "ack_without_config": 1062,
+    "peak": 6,
+    "first_result_at_full": null,
+    "unpaired": [],
+    "unpublished": 0,
+    "stop": true
+  },
+  "duo65d": {
+    "data": 316,
+    "ack_without_config": 49,
+    "peak": 8,
+    "first_result_at_full": 38,
+    "unpaired": [
+      [
+        50,
+        1
+      ],
+      [
+        51,
+        2
+      ],
+      [
+        52,
+        3
+      ],
+      [
+        53,
+        4
+      ],
+      [
+        54,
+        5
+      ],
+      [
+        55,
+        6
+      ],
+      [
+        56,
+        7
+      ],
+      [
+        57,
+        0
+      ]
+    ],
+    "unpublished": 259,
+    "stop": false
+  },
+  "duo65e": {
+    "data": 1042,
+    "ack_without_config": 1039,
+    "peak": 5,
+    "first_result_at_full": null,
+    "unpaired": [
+      [
+        1040,
+        1
+      ],
+      [
+        1041,
+        2
+      ],
+      [
+        1042,
+        3
+      ]
+    ],
+    "unpublished": 0,
+    "stop": true
+  }
+}

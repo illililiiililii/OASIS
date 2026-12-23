@@ -1,7 +1,7 @@
 import unittest
 
 from oasis65_replay import schedule
-from oasis65_overlap import measure
+from oasis65_overlap import measure, credits65
 
 
 class Replay65(unittest.TestCase):
@@ -15,6 +15,30 @@ class Replay65(unittest.TestCase):
                              sum(op=='clear' for _,op in actions))
             self.assertIn('tap 580 103', [op for _,op in schedule(True)])
         self.assertIn((46583581,'tap 720 436'),schedule())
+
+    def test_stop_after_lagging_credits(self):
+        rows=[]
+        def mark(kind,code,seq=0):
+            rows.append((len(rows),0,kind,4,code,0,seq,0))
+        mark(1,0x8001)
+        mark(1,1)
+        mark(2,0x8004)
+        for i in range(4):
+            mark(1,0,i)
+            mark(74,i,i+1)
+            mark(11,4096,i+1)
+        mark(2,0x8004,4)
+        mark(1,0x8002,4)
+        result=credits65(rows)
+        self.assertEqual(result["unpaired"],[(2,1),(3,2),(4,3)])
+        self.assertTrue(result["stop"])
+        self.assertEqual(result["peak"],4)
+        for i in (0,1,2,3,4,5,13):
+            with self.assertRaises(ValueError):
+                credits65(rows[:i]+rows[i+1:])
+        mark(2,0x8004,4)
+        with self.assertRaises(ValueError):
+            credits65(rows)
 
     def test_overlap(self):
         rows=[]
