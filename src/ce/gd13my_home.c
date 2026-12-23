@@ -2210,6 +2210,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 }
 
 /* Run before the stock preprocessor caches a down event for later map dragging. */
+#ifdef OASIS_MAPCLOCK72
+static void tick72(void);
+#endif
 int i30_home_preprocess(uint32_t *message)
 {
     HomeState *state = &home_state;
@@ -2318,6 +2321,9 @@ int i30_home_preprocess(uint32_t *message)
         if ((state->clock_checked || tick >= 4000) && tick - state->clock_update_tick >= 250) {
             state->clock_update_tick = tick;
             poll_clock(window,tick);
+#ifdef OASIS_MAPCLOCK72
+            tick72();
+#endif
         }
 #ifdef OASIS_HOME54
         if (!state->startup_checked && msg==WM_DOWN && stock_home_active_shot()==12 &&
@@ -2510,5 +2516,65 @@ int i30_home_preprocess(uint32_t *message)
 void mark_time71(unsigned site)
 {
     OutputDebugStringW(site==1 ? L"O71 timer\r\n" : site==2 ? L"O71 update\r\n" : L"O71 refresh\r\n");
+}
+#endif
+
+#ifdef OASIS_TIME72
+void clock_trace72(unsigned kind,const unsigned *a)
+{
+    if(kind!=3 && (a[5]<0x80000 || a[5]>=0xa5000))return;
+    const unsigned *o=(const unsigned *)a[0];
+    volatile unsigned v[7];
+    v[0]=kind; v[1]=a[5]; v[2]=a[0]; v[3]=a[1]; v[4]=a[2]; v[5]=v[6]=0;
+    if(kind==3){
+        v[3]=o[3]; v[4]=o[5]; v[5]=o[0x74/4]; v[6]=o[0x9ac/4];
+    }
+    unsigned short line[72];
+    line[0]='O'; line[1]='7'; line[2]='2'; line[3]=32;
+    unsigned n=4;
+    for(unsigned k=0;k<7;k++){
+        for(int j=28;j>=0;j-=4)line[n++]=L"0123456789ABCDEF"[(v[k]>>j)&15];
+        line[n++]=' ';
+    }
+    line[n++]='\r'; line[n++]='\n'; line[n]=0;
+    OutputDebugStringW(line);
+}
+#endif
+
+#ifdef OASIS_MAPCLOCK72
+/* Learn scalar control ID only from a real map clock update. Re-resolve
+ * instance/window before calling. Never call a retained receiver. */
+typedef struct { unsigned app, window, slot, minute; } ClockBinding72;
+extern ClockBinding72 binding72;
+extern void update_map_time72(void *,unsigned,unsigned);
+static void *app72(void)
+{
+    void *app=*(void *volatile *)0x4dd88c;
+    return app==*(void *volatile *)0x7baa64 ? app : 0;
+}
+void learn72(void *app,unsigned slot,unsigned shot)
+{
+    if(shot!=12 || slot==~0U || !app || app!=app72() || stock_home_active_shot()!=12)return;
+    CE_HANDLE window=stock_home_current_window();
+    if(!window)return;
+    binding72.app=(unsigned)app;
+    binding72.window=(unsigned)window;
+    binding72.slot=slot;
+    binding72.minute=minute63()+1;
+    OutputDebugStringW(L"O72 learned\r\n");
+}
+static void tick72(void)
+{
+    if(!binding72.window || home_state.active || home_state.settings_open ||
+       home_state.clock_settings || stock_home_active_shot()!=12)return;
+    unsigned minute=minute63();
+    if(minute>=1440 || minute+1==binding72.minute)return;
+    void *app=app72();
+    CE_HANDLE current=stock_home_current_window();
+    if(!app || binding72.app!=(unsigned)app || binding72.window!=(unsigned)current ||
+       stock_camera_active() || !display_allowed(map_owner(current)))return;
+    binding72.minute=minute+1;
+    OutputDebugStringW(L"O72 minute\r\n");
+    update_map_time72(app,binding72.slot,12);
 }
 #endif

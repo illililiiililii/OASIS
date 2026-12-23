@@ -164,6 +164,8 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "c020c775df8544f5550d4fa10021d29bcb0f0675e41674de5ef344401f196286" if map65==11 else
+                "286fa5fc2e5ffc3e4f7d367d3d9744349a7e6d30aa07569d6afa9c6cc7278054" if map65==10 else
                 "75da9c455e3ea2eb655c235eeadc9ce399c6fe9a97f5584406d44f5d04f71463" if map65==9 else
                 "29a2a1381e89e4009e54fbdaa461d58598ef376a62fb106f4ac5929dbbc902e7" if map65==8 else
                 "db53d0432e20cb622ad50db757f3d43a87d6766a653db2b5f3c2f3e75d966135" if map65==7 else
@@ -188,9 +190,9 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
 
 def main(controls=None, *, audio50=None, offline55=None, map65=False):
     if sys.argv[1:2]==["--preview66"]:
-        if map65 not in (3,4,5,6,7,8,9) or not offline55 or controls is not None:
+        if map65 not in (3,4,5,6,7,8,9,10,11) or not offline55 or controls is not None:
             raise ValueError("offline chime preview only")
-    elif map65 in (4,5,6,7,8,9):
+    elif map65 in (4,5,6,7,8,9,10,11):
         raise ValueError("score requires isolated preview")
     elif map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
         raise ValueError("map65 requires offline backup64")
@@ -254,7 +256,7 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
         volume=Partition(image,lba,sectors,True)
         with PyFatBytesIOFS(volume) as fs:
             if offline_mode in ('--home58','--home59','--home60','--home61','--home62','--home63'):
-                if map65 in (4,5,6,7,8,9): import oasis67_ui as overlay
+                if map65 in (4,5,6,7,8,9,10,11): import oasis67_ui as overlay
                 elif offline_mode=='--home63': import oasis63_ui as overlay
                 elif offline_mode=='--home62': import oasis62_av as overlay
                 else: import oasis58_av as overlay

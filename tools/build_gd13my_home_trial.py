@@ -74,11 +74,13 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_BT61')
         if 'map65' in symbols:
             command.append('-DOASIS_MAP65')
-            if symbols['map65'] in (2,3,4,5,6,7,8,9): command.append('-DOASIS_RETURN65')
-            if symbols['map65'] in (3,4,5,6,7,8,9): command.append('-DOASIS_CHIME66')
-            if symbols['map65'] in (4,5,7,9): command.append('-DOASIS_SCORE67')
-            if symbols['map65'] in (5,6,7,8,9): command.append('-DOASIS_QUICK68')
-            if symbols['map65']==9: command.append('-DOASIS_TIME71')
+            if symbols['map65'] in (2,3,4,5,6,7,8,9,10,11): command.append('-DOASIS_RETURN65')
+            if symbols['map65'] in (3,4,5,6,7,8,9,10,11): command.append('-DOASIS_CHIME66')
+            if symbols['map65'] in (4,5,7,9,10,11): command.append('-DOASIS_SCORE67')
+            if symbols['map65'] in (5,6,7,8,9,10,11): command.append('-DOASIS_QUICK68')
+            if symbols['map65'] in (9,10): command.append('-DOASIS_TIME71')
+            if symbols['map65']==10: command.append('-DOASIS_TIME72')
+            if symbols['map65']==11: command.append('-DOASIS_MAPCLOCK72')
             if symbols['map65']==7: command.append('-DOASIS_ROUTE70')
             if symbols['map65'] in (6,8): command.append('-DOASIS_PAIR70')
         if 'map64' in symbols:
@@ -149,6 +151,9 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
         if home59: symbols.update(home59=1)
         if home58: symbols.update(home58=1)
         if home56: symbols.update(home56=1)
+    if symbols.get('map65')==11:
+        symbols['binding72']=state+state_bytes
+        imports+=bytes(16)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
                              tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab, bt_lab=bt_lab)
     if len(code) > data_rva - code_rva:
@@ -242,8 +247,13 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         clock_symbols.update(settings63=1)
         if map64: clock_symbols.update(map64=1)
         if map65: clock_symbols.update(map65=int(map65))
-        if map65==9:
-            hooks += ((0x8bfe4,0xe92d4070,'timer71'),(0x19208,0xe92d47f0,'update71'),
+        if map65==11:
+            hooks += ((0x19208,0xe92d47f0,'bind72'),)
+            clock_symbols.update(update71_back=0x1920c)
+        if map65==10:
+            hooks += ((0x2840d8,0xe59fc004,'disarm72'),(0x2840f8,0xe59fc004,'arm72'))
+        if map65 in (9,10):
+            hooks += ((0x8bfe4,0xe92d4070,'clock72' if map65==10 else 'timer71'),(0x19208,0xe92d47f0,'update71'),
                       (0x18ee4,0xe92d4030,'refresh71'))
             clock_symbols.update(timer71_back=0x8bfe8,update71_back=0x1920c,refresh71_back=0x18ee8)
     if home62:
@@ -257,7 +267,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
     if map65 in (6,8):
         from oasis70_bank import APPROVED, bank
         assets['pair70']=bank(APPROVED, approved=True) if map65==8 else bank()
-    if map65 in (3,4,5,6,7,8,9):
+    if map65 in (3,4,5,6,7,8,9,10,11):
         imports += ('waveOutOpen','waveOutPrepareHeader','waveOutWrite','waveOutReset',
                     'waveOutUnprepareHeader','waveOutClose','Sleep')
     return append_code(
@@ -269,7 +279,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), native55=native55, home56=home56, home58=home58, home59=home59, home60=home60, home61=home61, state_bytes=192+0x368+64*home55 if native_clock else 192,
-        code_span=0x192000 if map65 in (6,8) else 0x1a000 if map65 in (3,4,5,7,9) else 0x18000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
+        code_span=0x192000 if map65 in (6,8) else 0x1a000 if map65 in (3,4,5,7,9,10,11) else 0x18000 if home63 else 0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
         assets=assets,
         native_clock=native_clock,
     )

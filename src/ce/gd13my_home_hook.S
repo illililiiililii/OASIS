@@ -193,3 +193,44 @@ watch71 timer71, 1, 0xe92d4070, timer71_back
 watch71 update71, 2, 0xe92d47f0, update71_back
 watch71 refresh71, 3, 0xe92d4030, refresh71_back
 #endif
+
+#ifdef OASIS_TIME72
+/* .061 PC probe. Preserve both the caller and original import indirection. */
+.text
+.macro trace72 name, kind, api
+.global \name
+\name:
+    push {r0-r3,ip,lr}
+    mov r0,#\kind
+    mov r1,sp
+    bl clock_trace72
+    pop {r0-r3,ip,lr}
+    ldr ip,=\api
+    ldr ip,[ip]
+    bx ip
+.endm
+trace72 arm72, 1, 0x3270b4
+trace72 disarm72, 2, 0x3270ac
+.global clock72
+clock72:
+    push {r0-r3,ip,lr}
+    mov r0,#3
+    mov r1,sp
+    bl clock_trace72
+    pop {r0-r3,ip,lr}
+    push {r4,r5,r6,lr}
+    b timer71_back
+#endif
+
+#ifdef OASIS_MAPCLOCK72
+.text
+.global bind72
+bind72:
+    push {r0-r3,ip,lr}
+    bl learn72
+    pop {r0-r3,ip,lr}
+.global update_map_time72
+update_map_time72:
+    push {r4-r10,lr}
+    b update71_back
+#endif
