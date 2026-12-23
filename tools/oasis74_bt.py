@@ -8,6 +8,49 @@ import sys
 from oasis62_audio import collect, snapshot
 
 
+def touch_to_focus(rows):
+    """Bound local reply latency and separate input-to-request delays.
+
+    Match the second complete input event in each operator tap. Do not
+    infer when a handset made the request or attribute the gap to it.
+    """
+    prior = []
+    pending = None
+    groups = []
+    reads = video = 0
+    last = -1
+    for t, _, kind, ch, code, value, *_ in rows:
+        if t < last:
+            raise ValueError('unordered stage clock')
+        last = t
+        if (kind, ch, code) == (2, 1, 0x8001):
+            prior.append(t)
+            reads = video = 0
+        elif (kind, ch) == (76, 1):
+            reads += 1
+        elif (kind, ch, code) == (1, 3, 0):
+            video += 1
+        elif (kind, ch, code) == (1, 0, 18):
+            if pending is not None:
+                raise ValueError('unresolved focus request')
+            pending = t
+            if len(prior) == 2:
+                lo = prior[-1]
+                groups.append(dict(input_s=round(lo/1e9, 4), first_ms=round((t-lo)/1e6, 3),
+                                   reads=reads, video=video,
+                                   replies=[]))
+            elif prior:
+                raise ValueError('expected isolated DOWN/UP pair')
+            prior.clear()
+        elif (kind, ch, code) == (2, 0, 19) and pending is not None:
+            if groups:
+                groups[-1]['replies'].append((value, round((t-pending)/1e6, 3)))
+            pending = None
+    if pending is not None:
+        raise ValueError('incomplete focus transaction')
+    return groups
+
+
 def visible(path):
     count = 0
     dsp = False

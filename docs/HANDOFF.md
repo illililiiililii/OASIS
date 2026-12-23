@@ -18,6 +18,8 @@
 
 - 74-8 · bt74d guide73에서 A2DP가 선택됐으나 3회 재생 요청 뒤 Audiosrv 피크 0. 계측한 DSP 화면 186장, IRQ 199/199, 반환 193/193, 인증 종료와 USB normal. 재생 입력마다 제어 요청 10회에 응답 6이 반복돼 guide73 전용 PC 대조 후보 gain74를 분리했다. 기존 빌드는 변경하지 않았다. 117건 회귀 통과. gain74h 실폰 대조 중.
 
+- 74-9 · [시험·결함 기록](research/gd13my-hardware-acceleration/oasis74/README.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis74/FEATURES.md). gain74h FM 및 후방 2회(번호 13/12), AA 90장, STOP 4, 126/126 반환, IRQ 144/144, 인증 종료와 USB normal, PC BT 해제. 음악 포커스 1과 6 모두 10회 응답, 피크 0. 입력 UP→첫 요청 관측 5.181~5.319초, 요청→응답 최대 37.794ms. PC 전용 대조만 유지. 132건 통과. 종료 수정 후 GOP5 4회 96/96 반환. 신규 후방 P0 첫 쓰기 경계는 모의 검증까지, 실폰 재포착 미완. Gate 0 준비만 유지. 차기 작업은 NEXT_TASKS.md.
+
 ## OASIS 73 · 4c28a57 이후
 
 - 73-1 PC 전용 Independent.close에서 마지막 poll 전 실패한 Future가 누락되는 회귀를 재현. 직렬 종료 명령 뒤 오류를 확인하고 executor join 이후에만 shadow와 원본 참조를 정리. test_oasis_async 20건 통과. bt73a는 변경 전 프로세스. 물리 DMA 종료 근거로 사용하지 않는다.

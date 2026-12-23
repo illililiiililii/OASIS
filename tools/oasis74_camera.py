@@ -71,9 +71,16 @@ def setup_witness(initial, raw, cam, planes):
     frames, irq = initial["frames"], initial["irq"]
     if cam["irq"] != irq:
         return None
-    if (cam["frames"] == frames and not any(cam[k] for k in ("active", "on", "clock", "write"))):
+    if cam["frames"] == frames and not (cam["active"] or cam["on"]):
         pa = setup_plane(planes)
-        if pa:
+        cold = not (cam["clock"] or cam["write"])
+        # Second reversal in gain74h: PCR disabled, previous IRQ retired,
+        # clock and write configuration retained on exactly the same buffer.
+        warm = (frames > 0 and frames == irq and not (initial["active"] or initial["on"])
+                and initial["clock"] and initial["write"] and cam["clock"] and cam["write"]
+                and initial["address"] == cam["address"] == pa
+                and initial["pitch"] == cam["pitch"] == 1440)
+        if pa and (cold or warm):
             return pa, frames, irq
     # The first written field may still be behind the opaque primary.
     # Require the preceding full-size acquisition plane at this same address.

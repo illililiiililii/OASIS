@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 74](research/gd13my-hardware-acceleration/oasis74/README.md) · 기본형 PC DSP 실폰에서 FM·후방 2회·인증 종료, 126/126 반환. 가상 CE 10번 내비 안내 음량 증감과 복원 완료. A2DP 동시 출력 미확인, 신규 후방 P0 추적 유지. [35개 기능](research/gd13my-hardware-acceleration/oasis74/FEATURES.md). A010 동결, 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 [OASIS 73](research/gd13my-hardware-acceleration/oasis73/README.md) · PC DSP 종료 오류 전달, QDMA 범위 사전 검사와 IRQ 직전 출력 재확인 적용. 순정 FM 50행은 주파수·MHz 표시 전 배경으로 식별했다. A2DP는 DSP에서 Windows 출력 미확인. 실기 설치·물리 DSP·차량 원격 실행 HOLD. [기능표](research/gd13my-hardware-acceleration/oasis73/FEATURES.md)
 
 [OASIS 72](research/gd13my-hardware-acceleration/oasis72/README.md) · 실폰 USB 영상과 Windows A2DP 음악, SW 정상 종료 확인. PC DSP 후방 2회 복귀 후 종료 실패, FM 전환 50행 미확인. 개선형 지도 시계 분 경계 수정. [기능표](research/gd13my-hardware-acceleration/oasis72/FEATURES.md). 실기 HOLD.
