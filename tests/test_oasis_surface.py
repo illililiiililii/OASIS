@@ -130,6 +130,24 @@ class LeaseTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.start()
 
+    def test_changes_between_completion_and_irq_do_not_publish(self):
+        for target in ("input", "output", "footprint"):
+            with self.subTest(target=target):
+                self.setUp()
+                self.start()
+                self.surface.dma(self.dst, PIXELS)
+                self.surface.seal()
+                item = self.surface.complete(self.ram, self.reply)
+                if target == "footprint":
+                    self.surface.foot.bad = 1
+                else:
+                    addr = START + 99 if target == "input" else self.token - 1
+                    self.ram.mem_write(addr, b"x")
+                self.surface.acknowledge(self.ram)
+                self.assertFalse(item["fenced"])
+                self.assertIsNone(self.surface.published)
+                self.assertEqual(self.ram.mem_read(self.token + 16, 16), bytes(16))
+
     def test_changed_header_at_irq(self):
         self.start()
         self.surface.dma(self.dst, PIXELS)

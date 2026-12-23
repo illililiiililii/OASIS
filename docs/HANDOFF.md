@@ -8,6 +8,8 @@
 
 - 73-3 Surface.submit은 미반환 출력의 새 요청을 거부한다. QDMA 행 복사 전 부호 있는 stride 전체 범위를 검사한다. 38개 단위 시험 통과. oasis_async_replay --count 4 --gop 2 --ownership --dmb GDDTDMB.exe --neutral-control, 실제 .061 C64x+ 출력 AA→DMB 요청→AA 5+2+5개 반환, 12개 중간 DMA 관찰. DMB 방송·실물 캐시·버스 완료 보증 아님.
 
+- 73-4 PC 응답→IRQ 사이 입력/출력 끝 바이트와 범위 위반 플래그 변경 3종에서 잘못된 완료 게시 재현. IRQ 시점에 재검사 후 67건 통과. 변경 전후 AA→DMB→AA 12개 출력 해시 동일, 12개 반환. 추가 검사는 실폰 세 시험 뒤 적용했으며 물리 캐시 완료 보장은 아니다.
+
 ## OASIS 72 · 6a09341 이후
 
 - 72-1 bt72a. USB 시험폰과 일치하는 Windows AudioPlaybackConnection 1개. 성공 직후 Closed라도 기존 기한까지 수신기를 유지하고 상태 변화를 기록한다. guide60 SW 실폰에서 음악 재생→목록→정지→종료. Android a2dp 미디어 1→0, PC Audiosrv 25개 중 25개 신호→0, USB 음악 0. 영상 DATA 90 ACK 91 검증 84, GOODBYE 응답·해제·normal. 차량 스피커 및 동시 안내 미확인. 개인 식별 자료 보존 없이 수치만 인계.

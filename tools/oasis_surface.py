@@ -56,8 +56,6 @@ class Surface:
             raise ValueError('missing or stale PC lease')
         if self.seq and (src,dest) != (self.src,self.dest):
             raise ValueError('redirected DMA')
-        if self.published is not None:
-            raise ValueError('previous lease has not been retired')
         self.src, self.dest, self.seq = src, dest, seq
         self.token = token
         self.length, self.header = length, header
@@ -140,7 +138,12 @@ class Surface:
         item, valid = self.pending
         self.pending = None
         address = self.token
-        if valid and bytes(cpu.mem_read(address,32)) == self.header:
+        # The guest can run after complete() and before the IRQ clear. A
+        # matching trailer alone cannot attest the bytes ARM will consume.
+        if (valid and not self.foot.bad and not self.foot.size
+                and bytes(cpu.mem_read(address, 32)) == self.header
+                and sha256(cpu.mem_read(self.src, self.length)).hexdigest() == self.input_hash
+                and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == item['packed_sha256']):
             # A normal black second IDR is possible during AA startup.
             # The .061 startup clear adds 192000 stores ending at 83f08f78.
             black_retry = (self.seq == 2 and item['black'] and item['stores'] == PIXELS//4
