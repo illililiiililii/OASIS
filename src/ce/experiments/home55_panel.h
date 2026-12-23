@@ -17,6 +17,9 @@ static void check56(void){
 static const W *action56(void){
 #ifdef OASIS_HOME61
     if (!home_state.aa_error) {
+#ifdef OASIS_HOME62
+        if(settings55.status61 && link62(home_state.map,O62_QUERY)==O62_PARKED)return L"AA로 복귀";
+#endif
         if (settings55.status61==1) return L"AA 연결됨";
         if (settings55.status61==2 || settings55.status61==3) return L"AA 실행 중";
         if (settings55.status61==4) return L"AA 상태 확인";
@@ -91,6 +94,22 @@ static void manage55(U row){
     if(s->thread || row>3)return;
     h->setting_error=0;
 #ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+    if(h->settings_open>=10 && h->settings_open<=13){
+        unsigned page=h->settings_open;
+        if(row==3)h->settings_open=page==10 ? 4 : 10;
+        else if(page==10)h->settings_open=11+row;
+        else if(row==2){
+            int v=s->routing61;
+            int ok=save_guard62() && (page==13 ? select58(0) :
+                v>=0 && read_route61()==v && save61(page==11 ? v&15 : v&16));
+            if(ok)h->settings_open=10;
+            else h->setting_error=1;
+        }
+        redraw55();
+        return;
+    }
+#endif
     if(h->settings_open==PANEL61_IMPORT) {
         if(row!=3 || s->status!=USB55_PREVIEW)return;
         if(!save61(unpack61(&s->data)))h->setting_error=1;
@@ -187,6 +206,25 @@ static void line55(CE_HANDLE dc,U i,const W *name,const W *value,int muted){
     if(i<3)i30_ui_fill(dc,(CeRect){432,r.bottom-1,768,r.bottom},I30_UI_RULE);
 }
 static int paint55(CE_HANDLE dc){
+#ifdef OASIS_HOME62
+    if(home_state.settings_open>=10 && home_state.settings_open<=13){
+        const W *names[]={L"운전석 통화",L"후진 음악 설정",L"홈 바로가기"};
+        int v=settings55.routing61;
+        if(home_state.settings_open==10){
+            line55(dc,0,names[0],v<0 ? L"확인 필요" : v&16 ? L"선호" : L"기본",0);
+            line55(dc,1,names[1],v<0 ? L"확인 필요" : v&15 ? L"사용자 설정" : L"기본",0);
+            line55(dc,2,names[2],shortcut58(settings55.shortcut),0);
+            line55(dc,3,L"시스템 정보",L"돌아가기",1);
+        }else{
+            unsigned i=home_state.settings_open-11;
+            line55(dc,0,names[i],L"초기화",1);
+            line55(dc,1,L"변경 후",i==0 ? L"기본" : i==1 ? L"음량 유지" : L"연결 관리",1);
+            line55(dc,2,L"이 항목만",L"초기화",0);
+            line55(dc,3,L"변경 없이",L"취소",0);
+        }
+        return 1;
+    }
+#endif
 #ifdef OASIS_HOME61
     if(home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==PANEL61_IMPORT){
         int review=home_state.settings_open==PANEL61_IMPORT;

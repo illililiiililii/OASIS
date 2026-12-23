@@ -6,7 +6,7 @@ import oasis58_av
 
 
 def install_preview(image, bounds, sectors, home='home59'):
-    if home not in ('home59','home60','home61'):
+    if home not in ('home59','home60','home61','home62'):
         raise ValueError('unknown enhanced UI')
     app,pins=home_images('claim56','--'+home,True,True)
     volume=Partition(image,bounds,sectors,True)
@@ -14,7 +14,9 @@ def install_preview(image, bounds, sectors, home='home59'):
         for name in app:
             if sha256(fs.readbytes(name)).hexdigest()!=pins[name][0]:
                 raise ValueError('unexpected .061 application')
-        layout=oasis58_av.overlay(fs,volume)
+        if home=='home62': import oasis62_av as artwork
+        else: artwork=oasis58_av
+        layout=artwork.overlay(fs,volume)
         for name,data in app.items():
             fs.remove(name)
             fs.writebytes(name,data)
@@ -23,7 +25,9 @@ def install_preview(image, bounds, sectors, home='home59'):
 
 def verify_preview(fs, preview):
     layout,app,home=preview
-    oasis58_av.verify(fs,layout)
+    if home=='home62': import oasis62_av as artwork
+    else: artwork=oasis58_av
+    artwork.verify(fs,layout)
     for name,data in app.items():
         if fs.readbytes(name)!=data:
             raise ValueError('enhanced application readback mismatch')

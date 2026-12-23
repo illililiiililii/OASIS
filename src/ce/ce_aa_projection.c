@@ -1,4 +1,7 @@
 #include "ce_aa_projection.h"
+#ifdef OASIS_IDLE62
+#include "experiments/idle62.h"
+#endif
 #include "experiments/ce_audio50.h"
 #include "ce_aa_usb.h"
 #ifdef OASIS_CLAIM56
@@ -138,6 +141,9 @@ typedef struct Projection {
     unsigned alternate58, shown58, params58, ready58;
 #ifdef OASIS_STATUS61
     CE_HANDLE link61, mode61;
+#ifdef OASIS_IDLE62
+    Idle62 quiet;
+#endif
 #endif
 #endif
 #endif
@@ -2753,6 +2759,18 @@ static int poll_projection(void *context)
     /* Yield the overlay before a wave driver can block in reset or close. */
     if (!update_focus(video->wire, video, 1))
         return 0;
+#ifdef OASIS_IDLE62
+    uint32_t tag=quiet62(&video->quiet,GetTickCount(),
+        video->link61 && video->state==CONFIGURED && video->requested_focus==PROJECTED &&
+        video->granted_focus==NATIVE && !video->goodbye_sent &&
+        i30_projection_surface()!=video->window);
+    if (tag) {
+        uint8_t ping[8]={0,PING,8};
+        uint8_t *end=put_varint(ping+3,tag);
+        if (end!=ping+8 || !video->wire->send(video->wire->context,0,0,ping,sizeof ping))return 0;
+        OutputDebugStringW(L"O62 quiet ping\r\n");
+    }
+#endif
 #ifdef I30_CE_WAVE_NATIVE
     if (!yield_preempted_audio(video))
         return 0;
@@ -3323,6 +3341,12 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
                 }
 #ifdef OASIS_MEDIA_REJOIN
             } else if (code == 12U) {
+#ifdef OASIS_IDLE62
+                if(echo62(&video.quiet,message,(unsigned)size)){
+                    OutputDebugStringW(L"O62 quiet echo\r\n");
+                    continue;
+                }
+#endif
                 media_echo(&video, message, (unsigned)size);
 #endif
             } else if (code == AUDIO_FOCUS_REQUEST) {

@@ -118,7 +118,14 @@ constexpr uint32_t release_qr[] = {
 
 enum ManualStream { NoFrame, Presented, Ended };
 
+#ifdef OASIS_ROUTE62
+#include "experiments/route62.h"
+#endif
 struct Projection {
+#ifdef OASIS_ROUTE62
+    bool parked62;
+    uint32_t route_tick62;
+#endif
     CE_HANDLE map, cancel, worker, video, render_pending, heading, body;
     CE_HANDLE out_pending, out_progress;
     CE_HANDLE video_stopped;
@@ -217,7 +224,11 @@ int ddraw_display_safe(void *argument)
     auto *owner = static_cast<OverlayOwner *>(argument);
     const CE_HANDLE window = owner->window;
     auto *state = owner->state;
-    if (state->closing || !IsWindowVisible(window) ||
+    if (
+#ifdef OASIS_ROUTE62
+        state->parked62 ||
+#endif
+        state->closing || !IsWindowVisible(window) ||
         InterlockedCompareExchange(&state->status, 0, 0) != I30_USB_MEDIA ||
         !i30_projection_above_map(window, state->map) || !i30_stock_display_safe())
         return 0;
@@ -875,7 +886,11 @@ void refresh(CE_HANDLE window, Projection *state)
             break;
         top=GetParent(top);
     }
-    const bool stock_display_safe = safe && (top==window || top==state->map);
+    const bool stock_display_safe = safe &&
+#ifdef OASIS_ROUTE62
+        !state->parked62 &&
+#endif
+        (top==window || top==state->map);
 #else
     const bool stock_display_safe = i30_stock_display_safe();
 #endif
@@ -1048,8 +1063,51 @@ void handle_touch(CE_HANDLE window, Projection *state, uint32_t message, int32_t
     }
 }
 
+#ifdef OASIS_ROUTE62
+static int route62(CE_HANDLE window,Projection *state,unsigned op)
+{
+    uint32_t now=GetTickCount();
+    const bool live=!state->closing && !state->draining && state->worker &&
+        !state->worker_exited && InterlockedCompareExchange(&state->status,0,0)==I30_USB_MEDIA &&
+        WaitForSingleObject(state->cancel,0)==258U;
+    int action=route62_action(op,state->parked62,IsWindowVisible(window),live,
+        i30_stock_display_safe(),video_active(state) && !state->resume_waiting,
+        state->route_tick62 && now-state->route_tick62<450U);
+    if(action==O62_KEY){
+        state->parked62=true;
+        if(state->render_pending) EventModify(state->render_pending,2U);
+        reset_touch(state);
+        if(!hide(window)){
+            state->parked62=false;
+            return 0;
+        }
+        state->resume_picture=true;
+        state->resume_waiting=false;
+        state->video_stop_pending=false;
+        InterlockedExchange(&state->picture_ready,0);
+        InvalidateRect(state->map,nullptr,0);
+        OutputDebugStringW(L"O62 park\r\n");
+    }else if(action==O62_RESUME){
+        state->parked62=false;
+        state->resume_picture=true;
+        state->resume_waiting=false;
+        state->video_stop_pending=false;
+        InterlockedExchange(&state->picture_ready,0);
+        OutputDebugStringW(L"O62 resume\r\n");
+    }else return action;
+    state->route_tick62=now;
+    return O62_HANDLED;
+}
+#endif
 int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t detail)
 {
+#ifdef OASIS_ROUTE62
+    if(message==O62_MESSAGE){
+        Projection *owner=state_for(window);
+        return owner && owner->map==reinterpret_cast<CE_HANDLE>(detail) ?
+            route62(window,owner,param) : 0;
+    }
+#endif
     Projection *state = state_for(window);
     if (state) {
 #ifdef I30_CE_DDRAW_OUTPUT
@@ -1071,6 +1129,9 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
         if (message == I30_TOUCH_MESSAGE)
             return read_touch(window, state, param);
         if (message == I30_FIRST_PICTURE_MESSAGE) {
+#ifdef OASIS_ROUTE62
+            if(state->parked62)return 0;
+#endif
             if (state->closing || !(state->automatic || state->resume_picture) || !i30_stock_display_safe() ||
                 InterlockedCompareExchange(&state->status, 0, 0) != I30_USB_MEDIA)
                 return 0;
@@ -1201,12 +1262,17 @@ extern "C" int I30ToggleProjection(CE_HANDLE menu)
             refresh(existing, state);
             return 1;
         }
+#ifdef OASIS_ROUTE62
+        // Re-entry is not the Exit action. Preserve the phone session.
+        return !state->parked62 || route62(existing,state,O62_RESUME)==O62_HANDLED;
+#else
         manual_hold = true;
 #ifdef OASIS_EXIT55
         REPORT_EXIT55(L"toggle");
 #endif
         user_exit(existing, state);
         return 1;
+#endif
     }
     WindowClass klass = {0, window_proc, 0, 0, module, nullptr, nullptr, GetStockObject(black_brush),
                          nullptr, I30_NAVIGATION_PROJECTION_CLASS};

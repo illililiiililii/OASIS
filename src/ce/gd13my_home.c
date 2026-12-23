@@ -170,6 +170,9 @@ static int selected_startup(void)
     return ok && value == 1;
 }
 
+#ifdef OASIS_HOME62
+#include "experiments/startup62.h"
+#else
 static void toggle_startup(void)
 {
 #ifdef OASIS_HOME54
@@ -199,6 +202,7 @@ static void toggle_startup(void)
     RegCloseKey(key);
 }
 
+#endif
 static int radio_active(void)
 {
     return (home_state.radio & 0x00ff0000U) != 0;
@@ -227,6 +231,11 @@ static int enabled(unsigned button)
 #ifdef OASIS_HOME56
 #ifdef OASIS_HOME58
 #ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+    if(button==LINK58-1 && home_state.settings_open==4)return !home_state.setting_error;
+    if(button>=AA_ACTION && home_state.settings_open>=11)
+        return button==AA_ACTION+3 || button==AA_ACTION+2;
+#endif
     if(button==LINK58-1) return !home_state.settings_open || home_state.settings_open==5;
     if(button>=AA_ACTION && home_state.settings_open==9)
         return button==AA_ACTION+3 && settings55.status==USB55_PREVIEW && settings55.routing61>=0;
@@ -399,7 +408,11 @@ static void paint_av(CE_HANDLE dc)
                                      controls & HOME_AV_MEDIA_LOADING ? L"읽는 중" :
                                      controls & HOME_AV_MEDIA_EMPTY ? L"재생 가능한 파일 없음" :
                                      controls & HOME_AV_MEDIA_ERROR ? L"장치를 읽을 수 없음" :
+#ifdef OASIS_HOME62
+                                     controls & HOME_AV_MEDIA_READY ? (dmb ? L"DMB 화면 열기" : L"연결됨") :
+#else
                                      controls & HOME_AV_MEDIA_READY ? (dmb ? L"수신 신호 있음" : L"연결됨") :
+#endif
                                      controls & HOME_AV_MEDIA_WAITING ? (dmb ? L"수신 대기" : L"연결 대기") : 0;
             CE_WCHAR *artist = 0;
             if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT)
@@ -619,6 +632,10 @@ static void options54(void)
 }
 
 #ifdef OASIS_HOME55
+#ifdef OASIS_HOME62
+#include "experiments/route62.h"
+static int link62(CE_HANDLE map,unsigned op);
+#endif
 #include "experiments/home55_panel.h"
 #endif
 static void paint_options54(CE_HANDLE dc)
@@ -676,6 +693,12 @@ static void paint(CE_HANDLE window)
             paint_action_surface(dc,link,home_state.pressed==LINK58,0);
             i30_ui_text(dc,home_state.body,shortcut58(settings55.shortcut),link,I30_UI_TEXT,I30_UI_CENTER);
 #ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+        } else if(home_state.settings_open==4 && !home_state.setting_error) {
+            const CeRect link={160,8,342,52};
+            paint_action_surface(dc,link,home_state.pressed==LINK58,0);
+            i30_ui_text(dc,home_state.body,L"선택 초기화",link,I30_UI_TEXT,I30_UI_CENTER);
+#endif
         } else if(home_state.settings_open==5 && !home_state.setting_error) {
             const CeRect link={160,8,342,52};
             paint_action_surface(dc,link,home_state.pressed==LINK58,0);
@@ -697,6 +720,9 @@ static void paint(CE_HANDLE window)
             i30_ui_text(dc,home_state.body,
 #ifdef OASIS_HOME61
                          home_state.settings_open==3 && unpack61(&settings55.data)>=0 ? L"소리 설정 보기" :
+#ifdef OASIS_HOME62
+                         home_state.settings_open>=10 ? L"시스템 정보" :
+#endif
                          home_state.settings_open==4 ? L"소리 미리보기" :
                          home_state.settings_open==PANEL61_AUDIO || home_state.settings_open==7 ? L"시스템 정보" :
 #endif
@@ -712,6 +738,11 @@ static void paint(CE_HANDLE window)
                     home_state.aa_error ? L"연결 다시 시도" : L"Android Auto",
 #endif
                     (CeRect){360,8,561,52},I30_UI_TEXT,I30_UI_CENTER);
+#ifdef OASIS_HOME62
+        if(!home_state.settings_open && !home_state.aa_error && settings55.status61>=1 && settings55.status61<=3)
+            paint_icon(dc,settings55.status61==1 ? 3 : 4,572,19,0xffd582);
+        else
+#endif
         paint_icon(dc,5,572,19,I30_UI_TEXT);
 #endif
         const CeRect startup = shortcuts[STARTUP_ACTION-1];
@@ -943,13 +974,64 @@ static int32_t panel_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
     return DefWindowProcW(window, msg, wparam, lparam);
 }
 
+#ifdef OASIS_HOME62
+#include "experiments/route62.h"
+extern int32_t SendMessageW(CE_HANDLE,unsigned,unsigned,int32_t);
+extern CE_HANDLE GetWindow(CE_HANDLE,unsigned);
+extern int IsWindowVisible(CE_HANDLE);
+extern CE_HANDLE WindowFromPoint(CePoint);
+
+static int link62(CE_HANDLE map,unsigned op)
+{
+    CE_HANDLE w=FindWindowW(projection_class,0);
+    if(!w){ if(op==O62_KEY)OutputDebugStringW(L"O62 absent\r\n"); return 0; }
+    uint32_t pid=0,mpid=0;
+    CE_HANDLE current=stock_home_current_window();
+    unsigned gui=current ? GetWindowThreadProcessId(current,&mpid) : 0;
+    if(!gui || GetWindowThreadProcessId(w,&pid)!=gui || !pid || pid!=mpid){
+        if(op==O62_KEY)OutputDebugStringW(L"O62 thread\r\n");
+        return 0;
+    }
+    CE_HANDLE owner=GetWindow(w,4 /* GW_OWNER */);
+    /* .061 can launch AA over its menu (CreateShot 24). Only the
+       foreground projection may leave that menu for the OEM map. */
+    unsigned shot=stock_home_active_shot();
+    int from_menu=op==O62_KEY && shot==24 && IsWindowVisible(w) &&
+        WindowFromPoint((CePoint){400,240})==w;
+    const CE_WCHAR *blocked=!owner || (map && map!=owner) ? L"O62 owner\r\n" :
+        !i30_stock_display_safe() ? L"O62 stock\r\n" :
+        stock_home_tpeg_visible() ? L"O62 tpeg\r\n" :
+        shot!=12 && !from_menu ? L"O62 shot\r\n" : 0;
+    if(blocked){ if(op==O62_KEY)OutputDebugStringW(blocked); return 0; }
+    int result=SendMessageW(w,O62_MESSAGE,op,(int32_t)owner);
+    if(from_menu && result==O62_HANDLED && !IsWindowVisible(w) &&
+       stock_home_active_shot()==24 && i30_stock_display_safe() && !stock_home_tpeg_visible())
+        stock_home_navigation(4);
+    if(!result && op==O62_KEY)OutputDebugStringW(L"O62 declined\r\n");
+    return result;
+}
+
+int home_key62(void)
+{
+    if(home_state.active || home_state.clock_settings || !allowed55()){
+        OutputDebugStringW(L"O62 busy\r\n");
+        return 0;
+    }
+    return link62(0,O62_KEY)==O62_HANDLED;
+}
+#endif
+
 static int display_allowed(CE_HANDLE map)
 {
     CE_HANDLE foreground = GetForegroundWindow();
     return map && (foreground == map || (home_state.panel && foreground == home_state.panel)) &&
            !stock_home_tpeg_visible() &&
            i30_stock_display_safe() &&
+#ifdef OASIS_HOME62
+           (!FindWindowW(projection_class,0) || link62(map,O62_QUERY)==O62_PARKED);
+#else
            !FindWindowW(projection_class, 0);
+#endif
 }
 
 static int stock_camera_active(void)
@@ -1614,6 +1696,14 @@ static void launch_projection54(void)
     check56();
 #ifdef OASIS_HOME61
     settings55.status61=observe61();
+#ifdef OASIS_HOME62
+    if(s->aa_error<2 && link62(map,O62_QUERY)==O62_PARKED) {
+        close_home(1);
+        if(link62(map,O62_RESUME)!=O62_HANDLED)
+            OutputDebugStringW(L"O62 resume cancelled\r\n");
+        return;
+    }
+#endif
     if(settings55.status61 && s->aa_error<2) {
         settings55.system_origin=s->settings_open==5 ? 5 : 0;
         s->settings_open=4;
@@ -1722,6 +1812,14 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                 options54();
                 check56();
 #ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+                if(state->settings_open==4){
+                    settings55.routing61=read_route61();
+                    state->settings_open=10;
+                    redraw55();
+                    return 1;
+                }
+#endif
                 if(state->settings_open==5){
                     state->settings_open=settings55.manager_origin;
                     redraw55();
@@ -1749,6 +1847,10 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
 #endif
                     detach55();
 #ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+                    if(state->settings_open>=10)state->settings_open=4;
+                    else
+#endif
                     if(state->settings_open==4){
                         settings55.routing61=read_route61();
                         state->settings_open=PANEL61_AUDIO;
@@ -1815,7 +1917,10 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
                     return 1;
                 }
 #endif
-#ifdef OASIS_HOME61
+#ifdef OASIS_HOME62
+                if (!save_guard62()) state->setting_error=1;
+                else
+#elif defined(OASIS_HOME61)
                 if (settings55.thread || !allowed55() || startup55()!=(int)state->prefer_home)
                     state->setting_error=1;
                 else

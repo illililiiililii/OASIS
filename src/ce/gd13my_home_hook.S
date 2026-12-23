@@ -150,3 +150,28 @@ clock_list_paint:
     bl      i30_home_paint_clock_row
     b       stock_clock_paint_resume
 #endif
+
+#ifdef OASIS_HOME62
+.text
+.global menu62
+menu62:
+    push    {r4,r5,r6,lr}       /* exact .061 prologue */
+    ldr     r4, =0xe2360
+    cmp     lr, r4
+    ldrne   r4, =0xe68f8
+    cmpne   lr, r4
+    bne     stock62
+    push    {r0-r3}
+    mov     r5, sp
+    bic     sp, sp, #7
+    bl      home_key62
+    mov     sp, r5
+    cmp     r0, #0
+    pop     {r0-r3}
+    movne   r0, #0
+    popne   {r4,r5,r6,pc}
+    ldr     r5, [sp,#4]
+stock62:
+    ldr     r4, [sp]
+    b       stock_menu_resume62
+#endif

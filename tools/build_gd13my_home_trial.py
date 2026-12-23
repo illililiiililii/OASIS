@@ -72,6 +72,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_HOME54')
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
+        if 'stock_menu_resume62' in symbols:
+            command.append('-DOASIS_HOME62')
         if 'home61' in symbols:
             command.append('-DOASIS_HOME61')
         if 'home60' in symbols:
@@ -102,7 +104,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
 
 
 def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_name, hooks, section_names,
-                state_bytes=128, code_span=0x4000, assets=None, native_clock=False, media_lab=False, bt_lab=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False):
+                state_bytes=128, code_span=0x4000, assets=None, native_clock=False, media_lab=False, bt_lab=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False):
     # These sealed EXEs load at their stock preferred base. The CE loader fills only the new IAT.
     pe = pefile.PE(data=stock)
     hdr = pe.OPTIONAL_HEADER
@@ -182,7 +184,8 @@ HOME55_API=HOME54_API+('FindFirstStore','FindNextStore','FindCloseStore','CeGetV
 NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
-def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False):
+def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False):
+    if home62 and not home61: raise ValueError('62 requires 61')
     if home61 and not home60: raise ValueError('61 requires enhanced product info')
     if home60 and not home59: raise ValueError('60 requires enhanced Home')
     if home59 and not home58: raise ValueError('59 requires enhanced Home')
@@ -210,8 +213,11 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
                          'stock_clock_refresh_selection': 0x49974, 'stock_clock_set_caption': 0x3af24,
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
+    if home62:
+        hooks += ((0xe36b4,0xe92d4070,'menu62'),)
+        clock_symbols.update(stock_menu_resume62=0xe36b8)
     return append_code(
-        stock, compiler, exports, NATIVE55_API if native55 else HOME55_API if home55 else HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
+        stock, compiler, exports, NATIVE55_API+('SendMessageW','GetWindow','IsWindowVisible') if home62 else NATIVE55_API if native55 else HOME55_API if home55 else HOME54_API if home54 else API, ('gd13my_home_hook.S', 'gd13my_home.c', 'gd13my_home_clock.c'),
         {'existing_menu': menu, 'stock_consumed': 0xabdf4, 'stock_viewport_resume': 0x17de00,
          'stock_preprocess_resume': 0xab520, 'stock_menu_key': 0xe36b4,
          'stock_destination_key': 0xe38d0, 'stock_position_key': 0xe3420,
@@ -219,7 +225,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
          'stock_update_map': 0x18ee4, 'stock_active_shot': 0xb58ac, **clock_symbols},
         'home_state', hooks,
         (b'.i30hom', b'.i30hi'), native55=native55, home56=home56, home58=home58, home59=home59, home60=home60, home61=home61, state_bytes=192+0x368+64*home55 if native_clock else 192,
-        code_span=0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
+        code_span=0x14000 if home62 else 0x13000 if home61 else 0x12000 if home56 else 0x11000 if home54 else 0x7000,
         assets={**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets(),
         native_clock=native_clock,
     )

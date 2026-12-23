@@ -261,6 +261,8 @@ def review(path):
                    for r in rows if r['event'] in ('unverified-primary61','no-target61')],
         primary61=[{k:r[k] for k in ('at_failure','matches_first','nonblack','phase')}
                    for r in rows if r['event']=='primary61'],
+        route62=[dict(seconds=r['t'],shown=r['verified'],counts=r['counts'])
+                 for r in rows if r['event']=='route62'],
         transition=[r['event'] for r in rows if r['event'].endswith('transition')],
         dsp_lcd=sum(r['lcd']['visible'] for r in pictures),
         last=rows[-1])

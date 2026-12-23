@@ -81,7 +81,8 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False):
+    if route62 and not observe61: raise ValueError('route62 requires observed PC ownership')
     if observe61 and not status61:
         raise ValueError('ownership trace needs status61')
     if status61 and not (prompt59 and fusion58 and strict57 is not None):
@@ -129,6 +130,12 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 flags = ''.join('#define ' + name + ' 1\n' for name in names.split())
                 path.write_bytes(flags.encode('ascii') + path.read_bytes())
 
+            if idle62:
+                if not route62 or not observe61 or not status61:
+                    raise ValueError("idle62 requires route62/status61/observe61")
+                define('ce_aa_projection.c','OASIS_IDLE62')
+            if route62:
+                define('ce_aa_native_display.cpp','OASIS_ROUTE62')
             if status61:
                 define('ce_aa_projection.c','OASIS_STATUS61 OASIS_RESUME61')
                 if observe61: define('ce_aa_projection.c','OASIS_OBSERVE61')
