@@ -250,7 +250,7 @@ def score(i, *, revised=False):
     )
 
 
-def render(root, target, original=None):
+def render(root, target, original=None, *, farewell=None):
     (exe,) = root.glob("fs/*/bin/fluidsynth.exe")
     bank = root / "gs.sf2"
     if sys.byteorder != "little" or sha256(bank.read_bytes()).hexdigest() != BANK:
@@ -261,7 +261,11 @@ def render(root, target, original=None):
     parts = []
     for i, name in enumerate(NAMES):
         mid = raw / (name + ".mid")
-        mid.write_bytes(score(i, revised=original is not None))
+        mid.write_bytes(
+            farewell(i // 2)
+            if farewell and i % 2
+            else score(i, revised=original is not None)
+        )
         if original is not None and i % 2 == 0:
             old = original / (name + ".wav")
             data = pcm(old)
@@ -322,6 +326,8 @@ def render(root, target, original=None):
     archive = target / (
         "OASIS69-Motif93.zip" if original is None else "OASIS69-Goodbye90.zip"
     )
+    if farewell:
+        archive = target / "OASIS69-Rubato.zip"
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
         for f in sorted(target.glob("*.wav")):
             z.write(f, f.name)
