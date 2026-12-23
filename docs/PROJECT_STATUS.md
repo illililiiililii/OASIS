@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 66
+
+[현재 판정](research/gd13my-hardware-acceleration/oasis66/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md). PC 시험에서 TLS 본문 중 AAC 등록, 포화 시 머리 슬롯 처리와 실제 STOP 정리를 확인했다. 영상 공백과 후방 P0는 미해결이다. 개선형 17~19번은 홈 하단과 지도 복귀 범위에서 완료했다. 숨은 시동음과 신규 AV 리소스는 별도 PC 후보이며 배포·실기 승인 대상이 아니다.
+
 ## OASIS 65
 
 [가상 CE 후방 회귀](research/gd13my-hardware-acceleration/oasis65/README.md)에서 타이머 비교 일치 누락을 수정했다. 설정 후 후방 P0는 미종결. [실폰](research/gd13my-hardware-acceleration/oasis65/PHONE.md) 5회 인증 종료, AAC와 USB 대기 일부 개선에도 P1 유지. [35개 상태](research/gd13my-hardware-acceleration/oasis65/FEATURES.md)에서 18·19번의 범위를 구분한다. 실기 설치·물리 DSP·차량 원격 실행 HOLD.

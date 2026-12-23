@@ -1,5 +1,11 @@
 # 다음 작업
 
+## OASIS 66 이후
+
+1. [후방 P0](research/gd13my-hardware-acceleration/oasis66/README.md) 재발 시 타이머·지도 대기와 LCD를 동시 수집한다. 첫 시동 순정 P0와 구분한다. b66a 수동 FM에서 미판독 프레임의 출처와 종료를 owner66으로 확인한다.
+2. [음악 중 영상](research/gd13my-hardware-acceleration/oasis66/PHONE.md)은 ACK 계약 유지 하에 DSP 호스트 연산 구간과 USB IN, AAC 결과 등록을 같은 축에서 비교한다. 실음악과 안내, 전화·후방 후 재합류, A2DP 대응 장치, 장시간 회수를 독립 판정한다.
+3. [화면](research/gd13my-hardware-acceleration/oasis66/UI.md)은 지도와 홈 시계 차이, AV66 적용 전후 실제 BT·USB 및 DMB·공조·전화·일반 알림을 확인한다. 시동음은 저속 환경의 완료 지연부터 확인하고 실제 전원·경고음 확인 전 자동 동작 금지. [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md)의 미완 범위를 유지한다.
+
 ## OASIS 65 이후
 
 1. [P0 추적](research/gd13my-hardware-acceleration/oasis65/README.md)에서 동일 틱 이벤트와 순정 설정 대기·WM_COPYDATA 반환을 구별한다. 실제 추가 실패 시 타이머 쓰기 링과 LCD·후방 번호·수신 창을 함께 보존한다. 저장 작업 중 선점, AA 전경과 실제 후방은 아직 별도다.

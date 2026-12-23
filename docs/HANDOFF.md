@@ -1,5 +1,14 @@
 # 최신 인계 진입점
 
+## OASIS 66 · de91c88 이후
+
+[후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
+
+- 원본 tab64f 조작을 64 앱과 65 PC 타이머로 재생한 origin66a는 해제 검정 후 복귀했다. TMAR 동값 쓰기가 관측되지 않았고 원본 당시 해당 기록이 없어 P0를 닫지 않는다. 순정 시동 초기 지연은 별개다.
+- PC r66c/b66a에서 AAC 1457/1148개 복호. 각각 마지막 2개는 STOP 정리, 소비 ACK와 구분. 영상 공백·수동 FM 이탈과 기본형 후방 전환 미판독은 남는다. b66c에서 음악 없는 SW 왕복과 정상 종료 확인. AAC·안내·DSP 동시 성공으로 해석하지 않는다.
+- 별도 개선형 chime66e에서 17~19번 홈 하단·지도 범위 검증. 7회 터치와 대체음, 설정 재진입 확인. 부팅 환경 미리 듣기 2회 시간 초과, AA 속도 별도 시험 2회 완료. 자동 재생·종료 지연은 정책 시험만 했다. AV66은 메모리 변환만 확인했다.
+- 원본·A009 보존, A010 동결, Gate 0 준비, 엄격한 TLS·기존 보호 시간 유지. NEON 종료, 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 65 · e1b4b23 이후
 
 - [후방 P0와 CE 비교](research/gd13my-hardware-acceleration/oasis65/README.md) · [실폰과 USB](research/gd13my-hardware-acceleration/oasis65/PHONE.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis65/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).
