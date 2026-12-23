@@ -206,6 +206,20 @@ class Handoff(unittest.TestCase):
         self.assertEqual(self.arm.writes,[TOKEN])
         self.assertIsNone(self.opts.arena)
 
+    def test_shutdown_reports_unpolled_fault_after_worker_stops(self):
+        self.opts.fault = 'exception'
+        self.dsp.issue(0x803, 12, lambda *_: self.fail('abandoned callback'))
+        self.wait_probe()
+        job = self.dsp.job
+        with self.assertRaisesRegex(ValueError, 'fault'):
+            self.dsp.close()
+        self.assertTrue(job.done())
+        self.assertIsNone(self.opts.arena)
+        self.assertIsNone(self.dsp.mem)
+        self.assertIsNone(self.dsp.original)
+        self.assertEqual(self.arm.writes, [TOKEN])
+        self.dsp.close()
+
     def test_cancel_from_probe(self):
         def cancel(*args):
             raise ValueError('cancel handoff')

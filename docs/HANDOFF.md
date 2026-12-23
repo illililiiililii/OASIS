@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 73 · 4c28a57 이후
+
+- 73-1 PC 전용 Independent.close에서 마지막 poll 전 실패한 Future가 누락되는 회귀를 재현. 직렬 종료 명령 뒤 오류를 확인하고 executor join 이후에만 shadow와 원본 참조를 정리. test_oasis_async 20건 통과. bt73a는 변경 전 프로세스. 물리 DMA 종료 근거로 사용하지 않는다.
+
 ## OASIS 72 · 6a09341 이후
 
 - 72-1 bt72a. USB 시험폰과 일치하는 Windows AudioPlaybackConnection 1개. 성공 직후 Closed라도 기존 기한까지 수신기를 유지하고 상태 변화를 기록한다. guide60 SW 실폰에서 음악 재생→목록→정지→종료. Android a2dp 미디어 1→0, PC Audiosrv 25개 중 25개 신호→0, USB 음악 0. 영상 DATA 90 ACK 91 검증 84, GOODBYE 응답·해제·normal. 차량 스피커 및 동시 안내 미확인. 개인 식별 자료 보존 없이 수치만 인계.

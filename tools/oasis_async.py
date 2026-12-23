@@ -189,9 +189,19 @@ class Independent:
         # into a restarted guest or issue an IRQ during teardown.
         try:
             self.executor.submit(self.session.close).result()
+            # The close command ran behind the single outstanding job. A
+            # decode fault before the next poll must not look like a clean exit.
+            if self.job is not None and not self.failed:
+                self.failed = True
+                self.job.result()
+                self.failed = False
         finally:
             self.executor.shutdown(wait=True)
             self.job = None
             self.options.split_dma_probe = False
             self.options.dma_probe = None
             self.options.arena = None
+            # Drop the 20 MiB shadow and captured guest references only after
+            # the generator has closed and the executor join has completed.
+            self.mem = self.original = self.before = self.cpu = None
+            self.callback = self.arm_window = self.probe = None
