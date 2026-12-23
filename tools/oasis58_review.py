@@ -44,8 +44,13 @@ def pictures61(rows):
     visible = hidden = transitions = fills = unknown = seen = base = 0
     decoder = None
     errors = []
+    painting = False
     for r in rows:
         event = r['event']
+        if painting and event in ('nav','start58','fm','rear','end'):
+            if event != 'nav' or not r.get('fm') or r.get('planes') or r.get('unresolved'):
+                errors.append('unfinished FM paint')
+            painting = False
         if event == 'start58':
             decoder, base = r['decoder'], seen
             if r.get('base',seen) != seen:
@@ -60,6 +65,15 @@ def pictures61(rows):
                 visible+=1
             elif event=='no-target61' and r.get('matches_start') is True:
                 hidden+=1
+            elif event == 'fm-paint-transition':
+                from oasis68_planes import TRANSITION72
+                lcd = r.get('lcd72', {})
+                if (r.get('owner') == 'fm' and r.get('no_target72') and r.get('planes') == 0
+                        and lcd.get('lcd_rgb') == TRANSITION72 and lcd.get('overlays') == 0):
+                    transitions += 1
+                    painting = True
+                else:
+                    unknown += 1
             elif valid_transition(r):
                 transitions+=1
             elif event in ('blank-transition','camera-transition','held-transition',
@@ -67,6 +81,8 @@ def pictures61(rows):
                 transitions+=1
             else:
                 unknown+=1
+    if painting:
+        errors.append('unfinished FM paint')
     if not rows or rows[-1].get('pictures')!=seen or rows[-1].get('retired')!=seen:
         errors.append('inventory')
     return dict(visible=visible,hidden=hidden,transitions=transitions,fills=fills,

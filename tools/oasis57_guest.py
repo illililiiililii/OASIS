@@ -156,8 +156,12 @@ class Interruptions(Run):
         elif self.phase57 in ('fm','dmb') and (not lcd['overlays'] or
                 lcd.get('plane_sha256') == self.prior_plane57):
             _, frame = self.display.capture_rgb(self.cpu.mem_read, self.contains_ram)
+            from oasis68_planes import fm_paint73
             if (self.stock_dmb58(frame) if self.phase57=='dmb' else self.fm_body(frame)):
                 label = self.phase57+'-transition'
+            elif fm_paint73(self, lcd, frame):
+                self.paint_pending73 = True
+                label = 'fm-paint-transition'
             else:
                 # Preserve failure, but allow stock to finish painting so
                 # the following NAVI return can be diagnosed separately.
@@ -275,6 +279,11 @@ class Interruptions(Run):
                     # No later video ACK is guaranteed after the FM switch.
                     from oasis68_planes import finish
                     finish(self,pixels)
+                if getattr(self, 'paint_pending73', False):
+                    if not self.fm_verified57 or result.get('uyvy_planes'):
+                        self.stop_trial('incomplete FM paint')
+                        return
+                    self.paint_pending73 = False
                 if not self.fm_verified57 or self.unresolved57:
                     self.stop_trial('unverified FM cycle')
                     return

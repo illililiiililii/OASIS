@@ -97,6 +97,9 @@ class Fusion(g.Interruptions):
         super().poll_devices(cpu)
         if self.operator58 and self.first and not self.reason:
             self.operator58.poll(self)
+            if self.phase57 == 'fm' and getattr(self.args, 'stage64', None) == 'late71':
+                from oasis68_planes import observe_fm73
+                observe_fm73(self)
 
     def request57(self):
         if self.phase57 == 'aa' and self.args.after_music:
@@ -134,9 +137,12 @@ class Fusion(g.Interruptions):
                 self.stop_trial('camera visibility')
 
     def record(self, event, **data):
+        if event == 'fm':
+            self.next_fm73 = 0
+            self.strip73 = None
         if (getattr(self.args,'stage64',None)=='late71' and
                 event in ('ack','camera-transition','blank-transition','held-transition',
-                          'fm-transition','dmb-transition','unverified-transition')):
+                          'fm-transition','fm-paint-transition','dmb-transition','unverified-transition')):
             data.update(epoch72=self.starts, phase72=self.phase57,
                         no_target72=bool(getattr(self,'notarget61',False)),
                         issued72=self.rear_camera.frames)
@@ -514,6 +520,7 @@ def launch(args, card, tmp, log):
             assert not flow['cancel_failure64'], 'uncertain IN buffer quarantined'
             assert not args.stages64.dropped, 'incomplete PC timing trace'
         assert not run.unresolved57, 'unverified display during handoff'
+        assert not getattr(run, 'paint_pending73', False), 'incomplete FM paint'
         if args.manual_exit:
             assert run.reason=='authenticated local exit' and run.verified>=4
             assert not tx.failed and not tx.left and not bulk.stats['write_failed']

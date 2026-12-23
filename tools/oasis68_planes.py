@@ -74,3 +74,41 @@ def finish(trial, pixels):
             evidence["band123_172_delta72"] = strip_delta(strip, fm_strip(pixels))
         trial.record("row-comparison68", seq=seq, **evidence)
     trial.pending68.clear()
+
+
+TRANSITION72 = "4e4a39bd4f885ce9118339589c0752f0a4581ac54d026871dd1cbca42f17c1b7"
+
+
+def observe_fm73(trial):
+    """Sample FM independent of ACKs. Only retain a strip of the pinned stock image."""
+    if trial.phase57 != "fm" or not getattr(trial, "fm_cycle67", False):
+        return
+    tick = trial.clock_ticks()
+    if tick < getattr(trial, "next_fm73", 0):
+        return
+    trial.next_fm73 = tick + 1024
+    info, rgb = trial.display.capture_rgb(trial.cpu.mem_read, trial.contains_ram)
+    if (not rgb or len(rgb) < 1152000 or info.get("uyvy_planes")
+            or (info["width"], info["height"]) != (800, 480)):
+        return
+    digest = sha256(memoryview(rgb)[-1152000:]).hexdigest()
+    if digest == TRANSITION72 and getattr(trial, "strip73", None) is None:
+        trial.strip73 = fm_strip(rgb)
+        trial.record("stock-intermediate73", lcd=digest)
+    if getattr(trial, "strip73", None) and trial.fm_body(rgb):
+        trial.record("stock-delta73", box=strip_delta(trial.strip73, fm_strip(rgb)))
+        trial.strip73 = None
+
+
+def fm_paint73(trial, lcd, frame):
+    """Exact base FM without station glyphs. Still requires the later full body."""
+    return bool(
+        trial.phase57 == "fm" and getattr(trial, "fm_cycle67", False)
+        and getattr(trial, "notarget61", False)
+        and trial.rear_camera.started is None
+        and lcd.get("overlays") == 0 and "vid" not in lcd
+        and lcd.get("lcd_rgb") == TRANSITION72
+        and frame and len(frame) >= 1152000
+        and sha256(memoryview(frame)[-1152000:]).hexdigest() == TRANSITION72
+        and getattr(trial, "strip73", None) == fm_strip(frame)
+    )

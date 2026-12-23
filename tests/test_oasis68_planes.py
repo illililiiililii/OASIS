@@ -26,6 +26,65 @@ class Plane(unittest.TestCase):
         self.assertIsNone(fm_strip(fm[:-1]))
         self.assertEqual(strip_delta(fm_strip(fm), fm_strip(fm)), [])
 
+    def test_observe_stock_only_between_ack_samples(self):
+        from hashlib import sha256
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from oasis68_planes import observe_fm73
+
+        initial = bytes(1152000)
+        final = bytearray(initial)
+        final[(142*800+339)*3] = 255
+        info = dict(width=800, height=480)
+        t = SimpleNamespace(
+            cpu=Mock(), contains_ram=Mock(), phase57="fm", fm_cycle67=True,
+            clock_ticks=Mock(side_effect=[0, 1024, 2048, 3072]),
+            display=Mock(), fm_body=lambda rgb: rgb == final,
+            record=Mock(), unresolved57=1,
+        )
+        t.display.capture_rgb.side_effect = [
+            (dict(info, uyvy_planes=1), initial), (info, final),
+            (info, initial), (info, final),
+        ]
+        with patch("oasis68_planes.TRANSITION72", sha256(initial).hexdigest()):
+            for _ in range(4):
+                observe_fm73(t)
+        self.assertEqual(t.record.call_count, 2)
+        t.record.assert_called_with("stock-delta73", box=[339, 142, 339, 142])
+        self.assertEqual(t.unresolved57, 1)
+        self.assertIsNone(t.strip73)
+
+    def test_fm_requires_independent_sample_and_complete_paint(self):
+        from hashlib import sha256
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import oasis68_planes as planes
+        from oasis58_review import pictures61
+
+        frame = bytes(1152000)
+        digest = sha256(frame).hexdigest()
+        t = SimpleNamespace(phase57="fm", fm_cycle67=True, notarget61=True,
+                            rear_camera=SimpleNamespace(started=None))
+        lcd = dict(lcd_rgb=digest, overlays=0)
+        with patch.object(planes, "TRANSITION72", digest):
+            self.assertFalse(planes.fm_paint73(t, lcd, frame))
+            t.strip73 = planes.fm_strip(frame)
+            self.assertTrue(planes.fm_paint73(t, lcd, frame))
+            self.assertFalse(planes.fm_paint73(t, lcd, frame[:-1]+b"x"))
+            self.assertFalse(planes.fm_paint73(t, dict(lcd, overlays=1), frame))
+            t.rear_camera.started = 12
+            self.assertFalse(planes.fm_paint73(t, lcd, frame))
+            rows = [dict(event="start58", decoder="dsp"),
+                    dict(event="fm-paint-transition", owner="fm", planes=0,
+                         no_target72=True, lcd72=lcd, seq=1, pictures=1)]
+            end = dict(event="end", pictures=1, retired=1)
+            nav = dict(event="nav", fm=True, planes=0, unresolved=0)
+            self.assertIn("unfinished FM paint", pictures61(rows+[end])["errors"])
+            self.assertTrue(pictures61(rows+[dict(nav, fm=False), end])["errors"])
+            result = pictures61(rows+[nav, end])
+            self.assertFalse(result["errors"])
+            self.assertEqual((result["visible"], result["transitions"]), (0, 1))
+
     def test_row_proof(self):
         prior = bytes(1152000)
         final = b"x" * 1152000
