@@ -8,6 +8,27 @@ from oasis67_gap import measure
 
 
 class Trial(unittest.TestCase):
+    def test_video_tls_silence(self):
+        rows = [
+            (1, 0, 1, 3, 0),
+            (4, 0, 68, 3, 0),
+            (5, 0, 76, 1, 0),
+            (6, 0, 1, 4, 0),
+            (12, 0, 68, 3, 0),
+            (13, 0, 1, 3, 0),
+        ]
+        for subset, label in [
+            (rows, "between"),
+            (rows[:1] + rows[2:], "before"),
+            (rows[:4] + rows[-1:], "after"),
+            (rows[::5], "no_mark"),
+        ]:
+            self.assertEqual(measure(subset)["video_tls_silence"]["position"], label)
+        self.assertEqual(
+            measure(rows)["video_tls_silence"],
+            dict(position="between", ms=8e-6, music=1, usb_returns=1),
+        )
+
     def test_bounds(self):
         rows = [
             (0, 0, 78, 4, 0),

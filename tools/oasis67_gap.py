@@ -18,6 +18,26 @@ def measure(rows):
     counts = Counter()
     total = Counter()
     overlap = 0
+    # These are BearSSL record input marks, not AAP fragment boundaries.
+    # Attribute silence to stages only within the selected DATA interval.
+    marks = [r[0] for r in rows if left < r[0] < right and r[2:4] == (68, 3)]
+    edges = [left, *marks, right]
+    index = max(range(len(edges) - 1), key=lambda i: edges[i + 1] - edges[i])
+    start, end = edges[index : index + 2]
+    silence = {
+        "position": (
+            "no_mark"
+            if not marks
+            else "before"
+            if not index
+            else "after"
+            if index == len(marks)
+            else "between"
+        ),
+        "ms": (end - start) / 1e6,
+        "music": sum(start < r[0] < end and r[2:5] == (1, 4, 0) for r in rows),
+        "usb_returns": sum(start < r[0] < end and r[2:4] == (76, 1) for r in rows),
+    }
     prev = rows[0][0]
     for now, _, kind, ch, a, *_ in rows:
         if now < prev or (kind, ch) == (94, 3):
@@ -53,6 +73,7 @@ def measure(rows):
     return {
         "gap_ms": (right - left) / 1e6,
         "counts": dict(counts),
+        "video_tls_silence": silence,
         "aac_ms": total["aac"] / 1e6,
         "wave_ms": total["wave"] / 1e6,
         "dsp_ms": total["dsp"] / 1e6 if dsp else None,

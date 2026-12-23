@@ -1,5 +1,9 @@
 # 다음 작업
 
+## OASIS 67
+
+먼저 docs/HANDOFF.md의 67-7을 확인한다. 음악 DATA가 계속되는 FM 왕복에서 영상 헤더 번호·TLS 입력·DSP 구간을 대조한다. 홈과 지도의 분 경계, BT 실화면, 지도 음량 제어 범위도 별도 확인한다.
+
 ## OASIS 66 이후
 
 1. [후방 P0](research/gd13my-hardware-acceleration/oasis66/README.md) 재발 시 타이머·지도 대기와 LCD를 동시 수집한다. 첫 시동 순정 P0와 구분한다. b66a 수동 FM에서 미판독 프레임의 출처와 종료를 owner66으로 확인한다.

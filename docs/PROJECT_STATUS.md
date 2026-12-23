@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 67
+
+[실폰 FM 복귀와 CE 미리 듣기](research/gd13my-hardware-acceleration/oasis67/README.md) 확인. 음악 중 공백 두 유형과 시계 불일치, 후방 P0는 미해결. 설치 HOLD.
+
 ## OASIS 66
 
 [현재 판정](research/gd13my-hardware-acceleration/oasis66/README.md) · [기능별 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md). PC 시험에서 TLS 본문 중 AAC 등록, 포화 시 머리 슬롯 처리와 실제 STOP 정리를 확인했다. 영상 공백과 후방 P0는 미해결이다. 개선형 17~19번은 홈 하단과 지도 복귀 범위에서 완료했다. 숨은 시동음과 신규 AV 리소스는 별도 PC 후보이며 배포·실기 승인 대상이 아니다.

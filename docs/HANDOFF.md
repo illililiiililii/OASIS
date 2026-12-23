@@ -16,6 +16,8 @@
 
 - 67-6 기본형 b67a 종료 및 호스트 normal 복귀 완료. ringbase66 + PC DSP, 제어 fm-cycle 1회 → FM 본체 확인 → 131877틱 후 NAVI(unresolved 0) → AA 대시보드 → 앱 목록 종료. GOODBYE 송수신 각 1, released True, 수신·취소 실패 0. 98장 중 LCD 86, FM 전환 4, 표시 대상 없음 6, primary61 2. DSP 92/93 각 98, 실패 94 없음. 최대 완결 DATA 공백 4036.37 ms 중 DSP 212.14 ms, 음악 없음. 최소 가용 RAM 표본 111329280 B. 회귀 23건 및 ARM 4건 통과. 다음은 음악 DATA 확인 후 같은 조건 재측정. b66a 원인은 미확정이며 시험기 조작 개선과 제품 수정 구별. 원본은 astra61/b67a, astra67/b67a.log. [기록](research/gd13my-hardware-acceleration/oasis67/README.md).
 
+- 67-7 oasis67_gap.py 영상 TLS 입력 공백을 분리했다. r66c 첫 표식 전 117.776초에 음악 1445개, b66a 표식 사이 67.404초에 1136개. gap63은 각각 신규·후속 조각. 표식 경계와 헤더를 시간만으로 결합하지 않는다. test_oasis67 3건 통과. 다음은 공통 헤더 번호로 연결, 음악 중 FM·DSP 시험, 분 경계 시계와 BT 실화면·10번 지도 음량 범위 검증이다. 후방 P0 계측 보존. D 여유 약 21.26 GiB.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
