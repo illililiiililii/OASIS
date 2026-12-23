@@ -18,3 +18,22 @@ class HostWindow(unittest.TestCase):
 
     def test_idle_tail(self):
         self.assertEqual(residence([(2,0,75,1),(3,0,76,1)], 1, 8)["longest_idle"], 5e-6)
+
+    def test_only_last_ack_and_subsequent_stop(self):
+        from oasis72_bus import tail
+
+        rows = [
+            (1, 0, 2, 3, 0x8004, 0),
+            (2, 0, 1, 4, 0x8002, 0),
+            (3, 0, 2, 3, 0x8004, 0),
+            (4, 0, 1, 4, 0, 12),
+            (5, 0, 87, 4, 7, 8),
+            (6, 0, 1, 4, 0x8002, 0),
+            (7, 0, 1, 4, 0x8001, 0),
+        ]
+        self.assertIsNone(tail(rows, 0, 6))
+        report = tail(rows, 0, 8)
+        self.assertEqual(report["data"], 1)
+        self.assertEqual(report["pending_eight"], 1)
+        self.assertEqual(report["duration_ms"], 3e-6)
+        self.assertEqual(report["restarts"], 1)

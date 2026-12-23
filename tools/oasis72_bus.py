@@ -45,7 +45,36 @@ def window(rows):
     h = [r[0] for r in rows if r[2:4] == (95, 3)]
     n = gap["resume_header"]
     lo, hi = h[n-2:n]
-    return residence(rows, lo, hi)
+    report = {"whole_ms": residence(rows, lo, hi)}
+    report["tail"] = tail(rows, lo, hi)
+    return report
+
+
+def tail(rows, lo, hi):
+    """Separate a completed local video send from any later music restart."""
+    ack = None
+    stop = None
+    for i, row in enumerate(rows):
+        if not lo <= row[0] < hi:
+            continue
+        if row[2:5] == (2, 3, 0x8004):
+            ack, stop = i, None
+        elif ack is not None and stop is None and row[2:5] == (1, 4, 0x8002):
+            stop = i
+    if ack is None or stop is None or rows[ack][0] >= rows[stop][0]:
+        return None
+    start, end = rows[ack][0], rows[stop][0]
+    part = rows[ack+1:stop]
+    # Marker 87 is pending[] sampled inside the successful send callback,
+    # before the mixer retires the ticket. This is not a drop count.
+    samples = [r[5] for r in part if r[2:4] == (87, 4)]
+    return dict(bus_ms=residence(rows, start, end),
+                duration_ms=(end-start)/1e6,
+                data=sum(r[2:5] == (1, 4, 0) for r in part),
+                grant_samples=len(samples), pending_eight=samples.count(8),
+                stop_to_header_ms=(hi-end)/1e6,
+                restarts=sum(r[2:5] == (1, 4, 0x8001)
+                             for r in rows[stop+1:] if r[0] < hi))
 
 
 if __name__ == "__main__":
