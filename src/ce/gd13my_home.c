@@ -98,6 +98,9 @@ typedef struct {
     uint8_t entry_refresh63, entry_reason63;
 #ifdef OASIS_MAP64
     uint8_t child63;
+#ifdef OASIS_MAP65
+    uint8_t routed65;
+#endif
 #endif
 #endif
 #endif
@@ -1211,6 +1214,9 @@ static void close_entry(void)
     CE_HANDLE entry = home_state.entry;
     home_state.entry = 0;
     home_state.entry_pressed = 0;
+#ifdef OASIS_MAP65
+    home_state.routed65 = 0;
+#endif
     if (entry)
         DestroyWindow(entry);
 }
@@ -1309,6 +1315,18 @@ static void open_home(CE_HANDLE input)
     create_home(input,map,origin);
 }
 
+#ifdef OASIS_RETURN65
+/* A prior foreground grant belongs to exactly one map window. Same process
+ * alone does not authorize restoring a panel over another stock dialog. */
+static int prior_map65(CE_HANDLE saved, CE_HANDLE map, CE_HANDLE input)
+{
+    CePoint origin;
+    return saved && map==saved && map_owner(input)==map && display_allowed(map) &&
+           stock_home_active_shot()==12 && !stock_camera_active() &&
+           home_origin(map,&origin,&input) && !origin.x && !origin.y;
+}
+#endif
+
 static int32_t entry_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32_t lparam)
 {
     HomeState *state = &home_state;
@@ -1338,6 +1356,11 @@ static int32_t entry_proc(CE_HANDLE window, uint32_t msg, uint32_t wparam, int32
         const int pressed = state->entry_pressed;
         state->entry_pressed = 0;
         InvalidateRect(window, 0, 0);
+#ifdef OASIS_MAP65
+        if (window != state->entry || !IsWindowVisible(window) ||
+            !display_allowed(state->entry_owner) ||
+            (state->child63 && GetParent(window) != stock_home_map_window())) return 0;
+#endif
         if (pressed && inside(local,(int16_t)lparam,(int16_t)((uint32_t)lparam >> 16)) &&
             stock_home_active_shot() == 12)
             open_home(state->entry_owner);
@@ -2176,6 +2199,20 @@ int i30_home_preprocess(uint32_t *message)
     const CE_HANDLE window = (CE_HANDLE)(uintptr_t)message[0];
     const uint32_t msg = message[1];
     const int touch = msg >= WM_MOUSEMOVE && msg <= WM_UP;
+#ifdef OASIS_MAP65
+    /* A cancel sent to the foreground proxy never reaches the render
+     * child. Invalidate the gesture before another window consumes UP. */
+    if (state->routed65==2 && window==state->entry_owner &&
+        (msg==WM_MOUSEMOVE || msg==WM_UP)) {
+        if (msg==WM_UP) state->routed65=0;
+        return 1;
+    }
+    if (state->routed65 && (msg==WM_DOWN || msg==WM_CANCELMODE ||
+        msg==WM_CAPTURECHANGED || (touch && window!=state->entry_owner))) {
+        state->routed65=0;
+        if (state->entry) entry_proc(state->entry,WM_CANCELMODE,0,0);
+    }
+#endif
 #ifdef OASIS_NATIVE55
     if (!state->clock_settings && state->clock_pressed==-1) {
         U elapsed=GetTickCount()-settings55.tick;
@@ -2253,7 +2290,12 @@ int i30_home_preprocess(uint32_t *message)
         if (state->restore_map && tick - state->check_tick >= 100) {
             state->check_tick = tick;
             if (!state->reopen_home)
+#ifdef OASIS_RETURN65
+                state->reopen_home = stock_camera_active() ||
+                    (FindWindowW(projection_class,0) && !hidden_or_absent63(state->restore_map));
+#else
                 state->reopen_home = stock_camera_active() || !!FindWindowW(projection_class, 0);
+#endif
             CE_HANDLE map = stock_home_active_shot() == 12 ? map_owner(state->restore_map) : 0;
             if (!map && state->reopen_home && stock_home_active_shot() == 12)
                 map = map_owner(stock_home_map_window());
@@ -2277,7 +2319,12 @@ int i30_home_preprocess(uint32_t *message)
             if (display_allowed(map)) {
 #endif
                 CE_HANDLE input = state->restore_input;
+#ifdef OASIS_RETURN65
+                const int reopen = state->reopen_home>0 &&
+                    prior_map65(state->restore_map,map,input) ? state->reopen_home : 0;
+#else
                 const int reopen = state->reopen_home;
+#endif
                 state->restore_map = 0;
                 state->restore_input = 0;
                 state->reopen_home = 0;
@@ -2301,6 +2348,13 @@ int i30_home_preprocess(uint32_t *message)
             CePoint base={0,0}, corner={0,0}, origin;
             CeRect bounds;
             CE_HANDLE render=stock_home_map_window(), input=window;
+#ifdef OASIS_MAP65
+            /* A different route cannot finish a native child press. */
+            if (msg != WM_DOWN && !state->routed65) {
+                entry_proc(state->entry,WM_CANCELMODE,0,0);
+                return 0;
+            }
+#endif
             if ((unsigned)(p.x-ENTRY_X)<ENTRY_WIDTH && (unsigned)(p.y-ENTRY_Y)<ENTRY_HEIGHT &&
                 stock_home_active_shot()==12 && window==GetForegroundWindow() &&
                 (msg==WM_DOWN || window==state->entry_owner) &&
@@ -2311,12 +2365,21 @@ int i30_home_preprocess(uint32_t *message)
                 ClientToScreen(render,&base) && base.x==SCREEN_WIDTH && !base.y &&
                 ClientToScreen(state->entry,&corner) &&
                 corner.x==base.x+ENTRY_X && corner.y==ENTRY_Y && WindowFromPoint(p)==window) {
+#ifdef OASIS_MAP65
+                if(msg==WM_DOWN) state->routed65=1;
+                if(msg==WM_UP) state->routed65=0;
+#endif
                 if(msg==WM_DOWN) state->entry_owner=window;
                 entry_proc(state->entry,msg,message[2],((p.y-ENTRY_Y)<<16)|(p.x-ENTRY_X));
                 return 1;
             }
             if (state->entry_pressed) {
+#ifdef OASIS_MAP65
+                state->routed65=msg==WM_MOUSEMOVE ? 2 : 0;
+                entry_proc(state->entry,WM_CANCELMODE,0,0);
+#else
                 if (msg!=WM_MOUSEMOVE) entry_proc(state->entry,WM_CANCELMODE,0,0);
+#endif
                 return 1;
             }
         }
@@ -2343,7 +2406,15 @@ int i30_home_preprocess(uint32_t *message)
             OutputDebugStringW(L"I30_HOME stock display preemption\r\n");
             state->restore_map = state->map;
             state->restore_input = state->map_input;
+#ifdef OASIS_RETURN65
+            /* A parked invisible listener is not a projection interruption. */
+            state->reopen_home = stock_camera_active() ||
+                (FindWindowW(projection_class,0) && !hidden_or_absent63(state->map));
+            state->gesture = OWNER_NONE;
+            state->quick_input = 0;
+#else
             state->reopen_home = stock_camera_active() || !!FindWindowW(projection_class, 0);
+#endif
 #ifdef OASIS_HOME54
             /* The map may briefly be granted, then revoked before our first
              * paint. Relinquish it now. Carry only one unpainted camera return

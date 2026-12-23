@@ -169,7 +169,7 @@ class Home(v.WindowedRun):
 
 
 
-def main(tag, candidate,early=False, *, stock59=False, direct59=False):
+def main(tag, candidate,early=False, *, stock59=False, direct59=False, stock65=False):
     if not __debug__ or not tag.isalnum() or not tag.isascii() or lab.disk_usage(lab.WORK).free<10*1024**3:
         raise ValueError('local PC test only')
     output=lab.WORK/('astra56' if early in ('stock','base56') else 'astra54')/tag
@@ -211,7 +211,7 @@ def main(tag, candidate,early=False, *, stock59=False, direct59=False):
                     assert fs.readbytes(path)==blob
                     print('volatile',path,len(blob),sha256(blob).hexdigest(),flush=True)
         card.initial_sectors=sectors
-        return run_card(card,output,early,observe59=stock59,direct59=direct59)
+        return run_card(card,output,early,observe59=stock59 and not stock65,direct59=direct59)
 
 
 def run_card(card,output,early=False,medium=None,*,observe59=False,direct59=False):

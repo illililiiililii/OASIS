@@ -72,6 +72,9 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_HOME54')
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
+        if 'map65' in symbols:
+            command.append('-DOASIS_MAP65')
+            if symbols['map65']==2: command.append('-DOASIS_RETURN65')
         if 'map64' in symbols:
             command.append('-DOASIS_MAP64')
         if 'settings63' in symbols:
@@ -188,7 +191,8 @@ HOME55_API=HOME54_API+('FindFirstStore','FindNextStore','FindCloseStore','CeGetV
 NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
-def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False):
+def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
+    if map65 and not map64: raise ValueError("65 requires map64 ownership")
     if map64 and not home63: raise ValueError("64 entry requires integrated 63 settings")
     if home63 and not home62: raise ValueError("Integrated settings require home62")
     if home62 and not home61: raise ValueError('62 requires 61')
@@ -231,6 +235,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         stock = stock[:entry+4] + pack('<I', 0xe1a00000) + stock[entry+8:]
         clock_symbols.update(settings63=1)
         if map64: clock_symbols.update(map64=1)
+        if map65: clock_symbols.update(map65=int(map65))
     if home62:
         hooks += ((0xe36b4,0xe92d4070,'menu62'),)
         clock_symbols.update(stock_menu_resume62=0xe36b8)

@@ -135,14 +135,14 @@ def selection(args):
     raise ValueError('choose --samsung with optional --dev48 or --dev49')
 
 
-def home_images(audio50, offline_mode, panel55, native55):
+def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
     expected={}
     app55={}
     if audio50 in ('trace55','resume55','claim56','retire56','focus57'):
         import media17_lab
         integrated=offline_mode=="--home63"
         if integrated: offline_mode="--home62"
-        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode in ("--home56","--home58","--home59","--home60","--home61","--home62") or audio50 in ("retire56","focus57"),home58=offline_mode in ("--home58","--home59","--home60","--home61","--home62"),home59=offline_mode in ("--home59","--home60","--home61","--home62"),home60=offline_mode in ("--home60","--home61","--home62"),home61=offline_mode in ("--home61","--home62"),home62=offline_mode=="--home62",home63=integrated,map64=integrated and sys.argv[1:2]==["--backup64"])
+        app55=media17_lab.build(bluetooth=True,home54=True,home55=panel55,native55=native55,home56=offline_mode in ("--home56","--home58","--home59","--home60","--home61","--home62") or audio50 in ("retire56","focus57"),home58=offline_mode in ("--home58","--home59","--home60","--home61","--home62"),home59=offline_mode in ("--home59","--home60","--home61","--home62"),home60=offline_mode in ("--home60","--home61","--home62"),home61=offline_mode in ("--home61","--home62"),home62=offline_mode=="--home62",home63=integrated,map64=integrated and sys.argv[1:2]==["--backup64"],map65=map65)
         expected={
             '/Application/NAVI/GDdNavi.exe':('7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485','d0abcebbf43335f65605aca13dd324875604b9ed25cb09adf97110239d2d1c1d'),
             '/Application/Av/GDdmedia.exe':('965bab6a208f0d9fab95b851d6ff4deb9686c60399e02c8df01d2abd0911533e','08c9be14a7a26f2a6dabecce99b50ad5e03da1688282032c17b6d90568fc804b'),
@@ -164,6 +164,8 @@ def home_images(audio50, offline_mode, panel55, native55):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "b5341ec998c90e5cb43a57af5a57f35e4f3573bbbb242547f1482c57a4e6c22b" if map65==2 else
+                "fe208ffb401e417fe9e24223f4784e84963a6990facea0ce380d9d8ca020f347" if map65 else
                 "d4bd25dbfa644fd8965e3428275c93ff4c6829cf5f88b5c607699fa974f25817"
                 if sys.argv[1:2]==["--backup64"] else
                 "f1b5cafebbcec1952426322c1d1cb8d3c53742eafcd2975b8c2422152ca3ead8")
@@ -177,7 +179,9 @@ def home_images(audio50, offline_mode, panel55, native55):
     return app55,expected
 
 
-def main(controls=None, *, audio50=None, offline55=None):
+def main(controls=None, *, audio50=None, offline55=None, map65=False):
+    if map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
+        raise ValueError("map65 requires offline backup64")
     panel55=audio50 in ('resume55','claim56','retire56','focus57')
     offline_mode=None
     if offline55 is not None:
@@ -207,7 +211,7 @@ def main(controls=None, *, audio50=None, offline55=None):
         emitted+= (driver.with_name('i30nav.dll'),)
     binaries={p:p.read_bytes() for p in emitted}
     assert all(sha256(data).hexdigest()==pins[p] for p,data in binaries.items())
-    app55,expected = home_images(audio50,offline_mode,panel55,native55)
+    app55,expected = home_images(audio50,offline_mode,panel55,native55,map65=map65)
     monitor = None
     if audio50:
         observer=experiment.AudioMonitor
