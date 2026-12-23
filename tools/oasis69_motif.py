@@ -161,7 +161,46 @@ def goodbye90(note, index, leads):
             note(4, step * 480 + 32, notes[-1], 40, 510)
 
 
-def score(i, *, revised=False):
+def paired90(note, index, leads, up):
+    # Reprise the welcome cadence twice. No pickups, strums or staggered dyads.
+    _, bass, keys = up[-1]
+    middle = [
+        (48, [52, 55]),
+        (45, [52, 60]),
+        (41, [48, 57]),
+        (48, [43, 52, 55]),
+        (45, [48, 52, 55]),
+        (41, [48, 52, 57]),
+    ][index]
+    for t, root, voicing, hold in [
+        (0, bass, keys, 910),
+        (960, *middle, 1340),
+        (2880, bass, keys, 1700),
+    ]:
+        note(1, t, root + 12 if root < 36 else root, 41, hold)
+        for j, key in enumerate(voicing):
+            note(3, t, key - 12 if root < 36 and not j else key, 37 - 3 * j, hold - 50)
+    for j, (step, notes) in enumerate(
+        zip((0, 1, 2, 3, 4, 6, 8), FAREWELL, strict=True)
+    ):
+        ch = int(leads[(0, 1, 2, 3, 4, 6, 7)[j]])
+        # Two pairs start on the root of the welcome closing chord.
+        if j == 0 and index in (1, 4):
+            notes = (67,)
+        velocity = (58, 54, 62, 66, 55, 48, 51)[j] + (8 if ch == 2 else 0)
+        for key in notes:
+            note(
+                ch,
+                step * 480,
+                key,
+                velocity - (6 if key < 65 else 0),
+                (454, 415, 470, 462, 470, 460, 825)[j],
+            )
+        if j in (0, 3, 6) and ch == 0:
+            note(4, step * 480, notes[-1] - 12, 33, 396)
+
+
+def score(i, *, revised=False, paired=False):
     index, bye = divmod(i, 2)
     shift, leads, vels, up, down = TAKES[index]
     events = []
@@ -169,7 +208,8 @@ def score(i, *, revised=False):
     def emit(t, *data):
         events.append((t, bytes(data)))
 
-    alternate = revised and bye
+    paired = paired and bye
+    alternate = (revised or paired) and bye
     tempo = round(60_000_000 / 90) if alternate else TEMPO
     emit(0, 255, 81, 3, *tempo.to_bytes(3, "big"))
     for c, (instrument, pan, gain, room) in enumerate(
@@ -190,7 +230,7 @@ def score(i, *, revised=False):
         emit(t + hold, 128 + ch, key + shift, 42)
 
     bed = BEDS90[index] if alternate else down if bye else up
-    for j, (step, bass, keys) in enumerate(bed):
+    for j, (step, bass, keys) in enumerate(() if paired else bed):
         t = step * 480
         end = bed[j + 1][0] * 480 if j + 1 < len(bed) else (4650 if alternate else 5130)
         note(
@@ -217,7 +257,9 @@ def score(i, *, revised=False):
     tune = list(DOWN if bye else UP)
     if bye and index in (2, 3, 5):
         tune[-1] = (55, 60)
-    if alternate:
+    if paired:
+        paired90(note, index, leads, up)
+    elif alternate:
         goodbye90(note, index, leads)
     for j, (step, pitch) in enumerate(
         () if alternate else zip(GRID, tune, strict=True)
@@ -250,7 +292,7 @@ def score(i, *, revised=False):
     )
 
 
-def render(root, target, original=None, *, farewell=None):
+def render(root, target, original=None, *, farewell=None, paired=False):
     (exe,) = root.glob("fs/*/bin/fluidsynth.exe")
     bank = root / "gs.sf2"
     if sys.byteorder != "little" or sha256(bank.read_bytes()).hexdigest() != BANK:
@@ -264,7 +306,7 @@ def render(root, target, original=None, *, farewell=None):
         mid.write_bytes(
             farewell(i // 2)
             if farewell and i % 2
-            else score(i, revised=original is not None)
+            else score(i, revised=original is not None, paired=paired)
         )
         if original is not None and i % 2 == 0:
             old = original / (name + ".wav")
@@ -328,17 +370,35 @@ def render(root, target, original=None, *, farewell=None):
     )
     if farewell:
         archive = target / "OASIS69-Rubato.zip"
+    if paired:
+        archive = target / "OASIS69-Pairs.zip"
+        for i in range(0, len(parts), 2):
+            save(
+                target / (NAMES[i].removesuffix("-welcome") + "-pair.wav"),
+                parts[i] + bytes(2 * RATE) + parts[i + 1],
+            )
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
         for f in sorted(target.glob("*.wav")):
             z.write(f, f.name)
     with ZipFile(archive) as z:
-        if len(z.namelist()) != 13 + int(original is not None) or z.testzip():
+        if (
+            len(z.namelist()) != 13 + int(original is not None) + 6 * int(paired)
+            or z.testzip()
+        ):
             raise ValueError("archive")
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("original", nargs="?", type=Path)
+    parser.add_argument("--paired", action="store_true")
+    args = parser.parse_args()
+    if args.paired and not args.original:
+        parser.error("paired mode requires original welcomes")
     render(
-        Path(sys.argv[1]).resolve(),
-        Path(sys.argv[2]).resolve(),
-        Path(sys.argv[3]).resolve() if len(sys.argv) == 4 else None,
+        args.root.resolve(), args.target.resolve(), args.original, paired=args.paired
     )

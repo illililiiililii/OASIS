@@ -16,6 +16,8 @@
 
 - 69-7 tools/oasis69_rubato.py로 굿바이 6종의 반음, 경과음, 화성 및 연주 시점 재편곡. Workspace/astra69/rubato에 신곡 6종과 기존 웰컴, goodbye.wav, listen.wav, OASIS69-Rubato.zip 및 별도 compare.wav(번호별 이전→신규). MIDI 음정·타이밍·해제, 48k PCM16 스테레오 4초 피크 -5dBFS, WAV·ZIP 대조 통과. 사용자 선택 전 CE 적용 없음.
 
+- 69-8 웰컴 원본 93 BPM 유지. 굿바이 90 BPM 원래 7개 발음 위치와 두 쉼을 전 악기에서 확인. 웰컴의 끝 화음·베이스·악기를 재사용했다. 각 계열 02만 첫 음을 솔로 조정. tools/oasis69_motif.py astra69 astra69/pairs90 astra69/motif93 --paired (Workspace 기준, 출력 폴더 신규). MIDI, WAV, ZIP 및 6개 pair.wav 구간 대조 통과. 선택 전 펌웨어 적용 없음.
+
 ## OASIS 68 · b279cdf 이후
 
 - 68-1 기준 b279cdf, 작업 트리 정상. tools/oasis58_live.py의 PC probe60+stage64에서 영상 헤더 번호·길이·조각 표시만 95번으로 기록. tools/oasis68_join.py에서 68번 BearSSL 입력의 남은 바이트 및 순서 대조. 병합·누락·겹침 등 6건 통과. 실폰 b68a 기본형 ringbase66 DSP 진행 중. 중단 시 Workspace/astra68/b68a.log, normal68.log 먼저 확인. 이미 종료 시 호스트 복귀 예약, 중복 금지. 다음은 음악 재생 중 FM 왕복, astra61/b68a/stages64.bin 분석, 시계 및 연계 조작. 기존 보호 정책과 두 후방 P0 유지.
