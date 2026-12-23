@@ -4,6 +4,40 @@ from oasis69_overlap import overlap
 
 
 class Windows(unittest.TestCase):
+    def test_rejoin_after_full_retirement_only(self):
+        from oasis66_ledger import ledger
+
+        frame = [(1, 0, 1), (74, 0, 1), (78, 0, 1), (79, 0, 4096), (11, 4096, 1)]
+        start = [(1, 0x8001, 0)]
+        paid = [(2, 0x8004, 0), (87, 0, 1)]
+        release = [(85, 0, 1), (86, 0, 0)]
+
+        def sample(boundary):
+            events = (
+                start
+                + [(1, 1, 0), (2, 0x8004, 0)]
+                + frame
+                + boundary
+                + start
+                + frame
+                + paid
+            )
+            rows = []
+            seq = 0
+            for i, (k, a, b) in enumerate(events):
+                rows.append((i, i, k, 4, a, b, seq, 0))
+                seq += k == 1 and a == 0
+            return rows
+
+        stop = [(1, 0x8002, 0)]
+        rows = sample(stop + release)
+        with self.assertRaises(ValueError):
+            ledger(rows)
+        self.assertEqual(ledger(rows, rejoin=True)["discarded_after_stop"], 1)
+        for boundary in ([], stop, release, stop + release[:1], release + stop):
+            with self.assertRaises(ValueError):
+                ledger(sample(boundary), rejoin=True)
+
     def test_overlap(self):
         events = [
             (1, 78, 4),

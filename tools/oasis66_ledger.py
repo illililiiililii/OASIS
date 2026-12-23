@@ -6,7 +6,7 @@ from statistics import median
 from oasis65_overlap import MAX_ROWS, ROW, publication
 
 
-def ledger(rows):
+def ledger(rows, *, rejoin=False):
     if not rows or len(rows) >= MAX_ROWS:
         raise ValueError("missing or saturated capture")
     head = peak = prior_peak = decoded = grants = 0
@@ -68,7 +68,25 @@ def ledger(rows):
         provisional = None
         if kind == 1 and a == 0x8001:
             if counts["start"] or counts["data"]:
-                raise ValueError("single START required")
+                if not rejoin:
+                    raise ValueError("single START required")
+                # ADTS restart without a second configuration. Do not carry
+                # any pending job, slot, borrowed body or ACK over STOP.
+                if (
+                    not stop
+                    or not counts["non_fifo_ack"]
+                    or not resets
+                    or resets[-1][:2] != (seq, True)
+                    or config
+                    or head
+                    or fifo
+                    or any(
+                        x is not None
+                        for x in (job, credit, borrowed, stopping, finished)
+                    )
+                    or in_pressure
+                ):
+                    raise ValueError("unretired restart")
             counts["start"] += 1
             stop = False
         elif kind == 1 and a == 1:
