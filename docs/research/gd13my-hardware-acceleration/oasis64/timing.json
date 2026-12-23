@@ -100,7 +100,11 @@
       "gap_within_music_ns": 13703157400,
       "gap_within_music_count": 1720,
       "music_in_gap": 861,
-      "goodbyes": 1
+      "destroyed": 1,
+      "listener": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0
     },
     "gap63": {
       "resume": "new",
@@ -245,7 +249,11 @@
       "gap_within_music_ns": 14534441400,
       "gap_within_music_count": 1676,
       "music_in_gap": 839,
-      "goodbyes": 1
+      "destroyed": 1,
+      "listener": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0
     },
     "gap63": {
       "resume": "continuation",
@@ -394,7 +402,11 @@
       "gap_within_music_ns": 48104722600,
       "gap_within_music_count": 2194,
       "music_in_gap": 1097,
-      "goodbyes": 1
+      "destroyed": 1,
+      "listener": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0
     },
     "gap63": {
       "resume": "continuation",
@@ -436,6 +448,160 @@
       "received": 64,
       "acknowledged": 64,
       "retired": 58
+    }
+  },
+  "base64a": {
+    "rows": 42179,
+    "stream": {
+      "early_in": 937,
+      "pcm_blocks": 930,
+      "pcm_bytes": 3809280,
+      "host_return_before_pcm": 930,
+      "host_return_before_ack": 927,
+      "collected_after_ack": 842,
+      "host_span_s": 47.9885,
+      "host_realtime_pct": 41.3,
+      "guest_span_s": 26.8869,
+      "guest_realtime_pct": 73.71
+    },
+    "ms": {
+      "aac": [
+        755,
+        5.029,
+        5.554
+      ],
+      "wave": [
+        840,
+        0.649,
+        0.397
+      ],
+      "ack_encrypt": [
+        755,
+        0.294,
+        0.275
+      ],
+      "ack_to_next_in": [
+        755,
+        4.314,
+        1.007
+      ],
+      "usb_in": [
+        1510,
+        6.178,
+        3.708
+      ],
+      "usb_out": [
+        755,
+        8.819,
+        2.441
+      ],
+      "read_host": [
+        2265,
+        0.228,
+        0.031
+      ],
+      "write_host": [
+        755,
+        0.183,
+        0.0
+      ],
+      "sleep_in": [
+        2352,
+        3.466,
+        1.923
+      ],
+      "sleep_out": [
+        758,
+        8.068,
+        2.319
+      ],
+      "tls_to_plaintext": [
+        755,
+        5.886,
+        5.859
+      ],
+      "assembled": [
+        755,
+        0.015,
+        0.0
+      ],
+      "pcm_to_ack": [
+        755,
+        14.342,
+        5.859
+      ],
+      "ack_to_data": [
+        755,
+        26.365,
+        14.893
+      ],
+      "period": [
+        755,
+        48.988,
+        28.992
+      ]
+    },
+    "flow59": {
+      "read_exception": 406,
+      "gap_header": 19,
+      "gap_previous_header": 18,
+      "gap_us": 40508874,
+      "gap_outside_ns": 39941457700,
+      "gap_in_ns": 567416900,
+      "gap_failed_ns": 0,
+      "gap_failures": 0,
+      "gap_after_music_ns": 6489854000,
+      "gap_after_music_count": 787,
+      "gap_within_music_ns": 32951430900,
+      "gap_within_music_count": 1572,
+      "music_in_gap": 787,
+      "destroyed": 1,
+      "listener": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0
+    },
+    "gap63": {
+      "resume": "continuation",
+      "last": 0,
+      "outside_mean_ms": {
+        "after_music": 8.246,
+        "within_music": 20.961,
+        "other": 15.63
+      }
+    },
+    "stats58": {
+      "video_ack_sent": 56,
+      "video_data": 55,
+      "music_start": 1,
+      "music_ack_sent": 931,
+      "music_data": 930,
+      "music_bytes": 1276270,
+      "lc_frames": 930,
+      "adts_frames": 930,
+      "lc_heap": 773520,
+      "wave_nonzero": 919,
+      "music_stop": 1,
+      "lc_residual": 0,
+      "touch_down": 2,
+      "touch_up": 2,
+      "peer_goodbye_reply": 1,
+      "lc_unload": 1
+    },
+    "end": {
+      "t": 213.4688,
+      "ticks": 19507948,
+      "ack": 56,
+      "pictures": 56,
+      "verified": 48,
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "irq26": 62,
+      "received": 62,
+      "acknowledged": 62,
+      "retired": 56
     }
   }
 }

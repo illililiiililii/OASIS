@@ -383,6 +383,7 @@ def launch(args, card, tmp, log):
                             poll_failure=u.count(b'USB receive interrupted by projection output failure'),
                             tx_video=tx.counts[3],rx_video=args.metrics.wire.counts[3])
                 if args.stage64:
+                    flow['cancel_failure64']=u.count(b'O64 IN cancellation failed.')
                     args.stages64.save(args.output)
                 print('flow59',dict(flow),flush=True)
                 if args.probe60:
@@ -397,6 +398,9 @@ def launch(args, card, tmp, log):
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
         assert run.released
+        if args.stage64:
+            assert not flow['cancel_failure64'], 'uncertain IN buffer quarantined'
+            assert not args.stages64.dropped, 'incomplete PC timing trace'
         assert not run.unresolved57, 'unverified display during handoff'
         if args.manual_exit:
             assert run.reason=='authenticated local exit' and run.verified>=4
