@@ -10,6 +10,8 @@
 
 - 67-3 tools/oasis67_preview.py view67a 실행 중. Workspace/astra67/view67a.log 및 Workspace/astra62/view67a/before*.png부터 확인. 기존 오프라인 격리 분기에만 map65=4 허용. BT 실제 파일 해시가 66 캡슐과 달라 전체 이식 없이 GUID 일치 8개 픽셀 영역만 이식. oasis67_ui에서 BT 7384 및 AV 5394개 512 B 구간의 COW 변경과 체인·재독 해시 통과. 시험기 시작 후 음원 프로필 선택 기준을 조작 번호에서 첫 미리 듣기 명령으로 정리함. 관련 6개 회귀 통과. 다음은 FM·DMB·지도 캡처, 7회 입력과 음원 결과 확인, BT 실연결 및 실제 볼륨은 별도.
 
+- 67-4 tools/oasis67_wav.py 입력.wav 새출력.wav 50. PC 전용 사용자 음원 검사와 미리 듣기 파일 생성. 표준 44바이트 헤더, 48 kHz PCM16 모노/스테레오 최대 600 ms, 고음량 억제, 무음 패딩 및 신규 파일 재독. test_oasis67_wav 2건 통과, score67/theme1-welcome.wav로 portable.wav 생성 확인. 메타데이터 청크·기타 형식 미지원. CE에서 외부 파일 자동 재생이나 개인 음원 내장은 하지 않는다. 다음은 view67a 진행 확인.
+
 ## OASIS 66 · de91c88 이후
 
 [후방 P0와 순정 ARM](research/gd13my-hardware-acceleration/oasis66/README.md) · [삼성폰 6회](research/gd13my-hardware-acceleration/oasis66/PHONE.md) · [화면·시동음](research/gd13my-hardware-acceleration/oasis66/UI.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis66/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md)
