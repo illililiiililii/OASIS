@@ -89,6 +89,23 @@ class Stopped(unittest.TestCase):
         attach(run)
         return run
 
+    def test_final_debt_requires_release_and_complete_irqs(self):
+        from oasis72_owner import account_stop
+
+        for key in (None, "released", "unresolved57", "sent72", "received", "authenticated"):
+            run = self.machine()
+            run.sent72 = run.acks
+            run.unresolved57 = 0
+            run.released = True
+            run.received = run.acknowledged = 3
+            if key:
+                setattr(run, key, int(not getattr(run, key)))
+            for _ in range(2):
+                account_stop(run, final=True)
+            self.assertEqual(run.observed, 1 if key else 2)
+            self.assertEqual((run.verified, run.acks), (1, 1))
+            self.assertEqual(run.record.call_count, 0 if key else 1)
+
     def test_retirement_does_not_create_ack_or_lcd(self):
         run = self.machine()
         run.args.stages64.add(1, 3, 32769, 6)

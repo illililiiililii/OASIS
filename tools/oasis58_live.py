@@ -277,6 +277,9 @@ class Fusion(g.Interruptions):
                 and v.LISTENER_STOPPED in self.uart.output
                 and local_exit59(self.uart.output,self.monitor.stats)):
             self.released=True
+            if getattr(self.args, 'stage64', None) == 'late71':
+                from oasis72_owner import account_stop
+                account_stop(self, final=True)
             self.stop_trial('authenticated local exit')
             return
         if monotonic() > self.next58:
@@ -575,7 +578,12 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     parser.add_argument('--independent69', dest='independent_dsp', action='store_true',
                         help='PC only: shadow-memory DSP worker with host timing')
+    parser.add_argument('--guide73', action='store_true',
+                        help='late71 PC worker with USB media omitted and PCM guidance retained')
     args = parser.parse_args()
+    if args.guide73 and (args.stage64 != 'late71' or not args.independent_dsp
+                         or args.guide60 or args.after_music):
+        parser.error('guide73 requires independent late71 without a USB music target')
     if args.independent_dsp and (args.stage64 not in ('admit68','peer70','split70','late71') or args.first != 'dsp' or args.swap or args.dmb58):
         parser.error('independent69 requires fixed DSP on admit68, peer70, split70 or late71')
     if args.stage64:
@@ -697,5 +705,11 @@ if __name__=='__main__':
                 'overlap1':'ee4c9a3273db61805ce30f768fb28060b19cd21f1c3e5ee4fe7e62a6b99c9d33',
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
-        PINS[g.WORK/('astra71' if args.stage64=='late71' else 'astra70' if args.stage64 in ('peer70','split70') else 'astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
+        if args.guide73:
+            # Keep the late71 owner checks and the guide60 no-music assertions.
+            args.guide60 = True
+            PINS[g.WORK/'astra73/guide73'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=(
+                'fe487e4cd5f6674e7316dcdd753beb0094fe0ecf75b27c3d82b5c630bf6c67bf')
+        else:
+            PINS[g.WORK/('astra71' if args.stage64=='late71' else 'astra70' if args.stage64 in ('peer70','split70') else 'astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
     g.guest(args, fusion=sys.modules[__name__])

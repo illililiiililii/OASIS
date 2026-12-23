@@ -82,13 +82,18 @@ def compile_phone(packets, output_root):
 
 
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None):
+    guide73 = stage64 == 'guide73'
+    if guide73:
+        if not guide60 or route62 or idle62:
+            raise ValueError('guide73 needs the enrolled base with music omitted')
+        stage64 = 'late71'
     split70 = stage64 in ('split70','late71')
     late71 = stage64 == 'late71'
     peer70 = split70 or stage64 == 'peer70'
     admit68 = peer70 or stage64 == 'admit68'
     if admit68:
         stage64 = 'refill'
-    if stage64 is not None and (stage64 not in ('wave','null','overlap','worker','notify','duplex','pump','edge','publish','relief','refill') or not observe61 or not fusion58 or not trace58 or guide60):
+    if stage64 is not None and (stage64 not in ('wave','null','overlap','worker','notify','duplex','pump','edge','publish','relief','refill') or not observe61 or not fusion58 or not trace58 or (guide60 and not guide73)):
         raise ValueError('64 requires a traced, enrolled PC AAC guest')
     if route62 and not observe61: raise ValueError('route62 requires observed PC ownership')
     if observe61 and not status61:

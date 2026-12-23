@@ -94,6 +94,29 @@ def ack_boundary(run):
     return run.previous_send72
 
 
+def account_stop(run, *, final=False):
+    """Account the same proven cancellation on restart or authenticated exit."""
+    if (run.reason or not run.authenticated or
+            len(run.options.pictures) <= run.observed):
+        return
+    if final and (not run.released or run.unresolved57 or
+                  run.sent72 != run.acks or run.received != run.acknowledged):
+        return
+    p = stopped_picture(run)
+    if p is not None:
+        run.record(
+            "stop-retired72",
+            seq=p["seq"],
+            epoch=run.starts,
+            submit=p["submit"],
+            reply=p["reply"],
+            irq=p["irq_ack"],
+            released_at=p["released"],
+            final=final,
+        )
+        run.observed += 1
+
+
 def attach(run):
     trace = run.args.stages64
     add = trace.add
@@ -101,24 +124,8 @@ def attach(run):
 
     def observe(kind, channel, code, size):
         # Check before the new START enters the ledger or submits anything.
-        if (
-            (kind, channel, code) == (1, 3, 0x8001)
-            and not run.reason
-            and run.authenticated
-            and len(run.options.pictures) > run.observed
-        ):
-            p = stopped_picture(run)
-            if p is not None:
-                run.record(
-                    "stop-retired72",
-                    seq=p["seq"],
-                    epoch=run.starts,
-                    submit=p["submit"],
-                    reply=p["reply"],
-                    irq=p["irq_ack"],
-                    released_at=p["released"],
-                )
-                run.observed += 1
+        if (kind, channel, code) == (1, 3, 0x8001):
+            account_stop(run)
         add(kind, channel, code, size)
         if (kind, channel, code) == (2, 3, 0x8004) and not trace.dropped:
             run.sent72 += 1
