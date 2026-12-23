@@ -118,7 +118,23 @@ CE_HANDLE LocalAlloc(uint32_t, uint32_t);
 CE_HANDLE LocalFree(CE_HANDLE);
 #endif
 
+#ifdef OASIS_NOTIFY65
+#if !defined(OASIS_OVERLAP64) || defined(I30_DEVICE_BUILD)
+#error PC .061 only
+#endif
+/* The pinned .061 USBD event thunk dereferences a pointer to a handle.
+ * It resides in the OS, never in the client DLL. Keep both the argument
+ * and the transfer buffer off the stack through cancellation. */
+typedef struct {
+    CE_HANDLE event;
+    uint8_t packet[512];
+} Out65;
+#endif
+
 typedef struct UsbLink {
+#ifdef OASIS_NOTIFY65
+    Out65 *out65;
+#endif
     const UsbFunctions *api;
 #ifdef I30_FIELD_DIAGNOSTICS
     I30FieldDiag diag;
@@ -294,6 +310,10 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #else
     (void)kind;
 #endif
+#ifdef OASIS_NOTIFY65
+    Out65 *job = kind == USB_TRANSFER_BULK_OUT ? link->out65 : 0;
+    int observed = !job;
+#endif
     if (!transfer) {
         USB_FIELD(link, "usb_submit_failed", kind, link->stage);
         OutputDebugStringW(L"i30 CE USB transfer submission failed.\r\n");
@@ -306,7 +326,11 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         return -1;
     }
     while (transfer_allowed(link)) {
+#ifdef OASIS_NOTIFY65
+        if (observed && link->api->complete(transfer)) {
+#else
         if (link->api->complete(transfer)) {
+#endif
             completed = 1;
             if (!link->api->status(transfer, &length, &error)) {
                 OutputDebugStringW(L"i30 CE USB transfer status unavailable.\r\n");
@@ -351,6 +375,13 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #ifdef OASIS_STAGE64
         o50(66,kind,fast,0);
 #endif
+#ifdef OASIS_NOTIFY65
+        if (!observed) {
+            unsigned status = WaitForSingleObject(job->event, fast > 1 ? 1 : fast ? 3 : 10);
+            if (!status) observed = 1;
+            else if (status != WAIT_TIMEOUT) break;
+        } else
+#endif
         Sleep(fast > 1 ? 1 : fast ? 3 : 10);
 #ifdef OASIS_STAGE64
         o50(67,kind,fast,0);
@@ -367,6 +398,12 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #if I30_AA_DIAGNOSTICS
     if (kind == USB_TRANSFER_BULK_OUT && link->stage != USB_STAGE_VERSION)
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_close_tick=", GetTickCount());
+#endif
+#ifdef OASIS_NOTIFY65
+    if (!completed && transfer == link->next_in) {
+        link->batch = 0;
+        OutputDebugStringW(L"O64 IN cancellation failed.\r\n");
+    }
 #endif
     if (!link->api->close_transfer(transfer)) {
         OutputDebugStringW(L"i30 CE USB transfer cleanup failed.\r\n");
@@ -680,12 +717,28 @@ static void poll_read(void *opaque, I30ReadPoll poll, void *context)
 static int write_tls(void *opaque, const uint8_t *data, unsigned size)
 {
     UsbLink *link = opaque;
+#ifdef OASIS_NOTIFY65
+    /* Same callback that USBD supplies for its own blocking transfers.
+     * Verify the three stock entry points before using this ROM-only ABI. */
+    if ((uintptr_t)link->api->bulk_transfer != 0xc0632848U ||
+        (uintptr_t)link->api->complete != 0xc0633038U ||
+        (uintptr_t)link->api->close_transfer != 0xc0633c0cU) return -1;
+    if (!link->out65) {
+        Out65 *job = LocalAlloc(0, sizeof(*job));
+        if (!job) return -1;
+        job->event = CreateEventW(0, 0, 0, 0);
+        if (!job->event) { LocalFree(job); return -1; }
+        link->out65 = job;
+    }
+    uint8_t *packet = link->out65->packet;
+#else
     uint8_t packet[512];
+#endif
     unsigned sent = 0;
     while (sent < size && transfer_allowed(link)) {
         unsigned count = size - sent;
-        if (count > sizeof(packet))
-            count = sizeof(packet);
+        if (count > 512U)
+            count = 512U;
         memcpy(packet, data + sent, count);
         if (link->out_pending)
             SetEvent(link->out_pending);
@@ -695,8 +748,13 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
 #ifdef OASIS_STAGE64
         o50(64,2,count,0);
 #endif
+#ifdef OASIS_NOTIFY65
+        CE_HANDLE transfer = link->api->bulk_transfer(link->output, (UsbNotify)0xc0632070U,
+                                                     &link->out65->event, USB_NO_WAIT, count, packet, 0);
+#else
         CE_HANDLE transfer = link->api->bulk_transfer(link->output, 0, 0, USB_NO_WAIT,
                                                      count, packet, 0);
+#endif
 #if I30_AA_DIAGNOSTICS
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_submitted_tick=", GetTickCount());
 #endif
@@ -708,8 +766,15 @@ static int write_tls(void *opaque, const uint8_t *data, unsigned size)
             SetEvent(link->out_progress);
         if (link->out_pending)
             EventModify(link->out_pending, 2U);
-        if (written != (int)count)
+        if (written != (int)count) {
+#ifdef OASIS_NOTIFY65
+            /* CloseTransfer can return success after exhausting aborts.
+             * No callback proof on this path. Retain event and storage. */
+            link->out65 = 0;
+            o50(81,2,1,0);
+#endif
             return -1;
+        }
         sent += count;
     }
     if (sent < size)
@@ -842,7 +907,12 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
 #ifdef OASIS_OVERLAP64
                 if (link->next_in) {
                     /* Shutdown cannot wait for a peer that already left. */
+#ifdef OASIS_NOTIFY65
+                    int drained = link->api->complete(link->next_in);
+                    if (!link->api->close_transfer(link->next_in) || !drained) {
+#else
                     if (!link->api->close_transfer(link->next_in)) {
+#endif
                         link->batch = 0; /* quarantine if cancellation failed */
                         OutputDebugStringW(L"O64 IN cancellation failed.\r\n");
                     }
@@ -852,6 +922,14 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
                 if (link->batch)
                     LocalFree(link->batch);
                 link->batch = 0;
+#endif
+#ifdef OASIS_NOTIFY65
+                if (link->out65) {
+                    int closed = CloseHandle(link->out65->event);
+                    int freed = !LocalFree(link->out65);
+                    link->out65 = 0;
+                    o50(81,2,0,!closed || !freed);
+                }
 #endif
                 USB_FIELD(link, "usb_auth_end", result, link->stage);
 #if I30_AA_DIAGNOSTICS

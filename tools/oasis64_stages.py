@@ -4,13 +4,14 @@ from statistics import median
 from struct import Struct
 from time import monotonic_ns
 
+MAX_ROWS = 131072  # PC only; independent AAC adds two markers per job
 ROW = Struct('<QQ6I')  # ns, CE ticks, kind, channel, argument, size, Music DATA, USB read id
 
 
 class Stages:
     def __init__(self, monitor):
         self.m = monitor
-        self.data = bytearray(ROW.size * 65536)
+        self.data = bytearray(ROW.size * MAX_ROWS)
         self.used = self.reads = self.dropped = 0
         self.origin = monotonic_ns()
         original = monitor.note
@@ -210,7 +211,7 @@ if __name__ == '__main__':
     import sys
     from pathlib import Path
     raw = Path(sys.argv[1]).read_bytes()
-    if len(raw)>ROW.size*65536:
+    if len(raw)>ROW.size*MAX_ROWS:
         raise ValueError('unbounded trace')
     rows = list(ROW.iter_unpack(raw))
     budget = {}

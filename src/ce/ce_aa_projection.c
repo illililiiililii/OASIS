@@ -178,6 +178,9 @@ typedef struct Projection {
     enum VideoState audio_state;
 #ifdef OASIS_LC50
     LC50 lc;
+#ifdef OASIS_WORK65
+    struct Decode65 *aac65;
+#endif
 #ifdef OASIS_COMPACT54
     unsigned startup_aus;
 #ifdef OASIS_RETIRE56
@@ -2152,6 +2155,31 @@ next_block:
 #include "experiments/ce_aac50.h"
 #endif
 
+#ifdef OASIS_WORK65
+#include "experiments/decode65.h"
+#endif
+#ifdef OASIS_WORK65
+/* Pump only after the reserved PCM slot is published. The next TLS message
+ * may already be assembled, but cannot change focus/session or issue ACKs. */
+static int collect65(Projection *v)
+{
+    Decode65 *job = v->aac65;
+    if (!job || !job->pending) return 1;
+    if (WaitForSingleObject(job->done, 250) != 0) return 0;
+    job->pending = 0;
+    I30TrialChannels *c = v->shared_audio;
+    o50(11,4,job->result,GetTickCount()-job->start);
+    if (job->result != 4096 || !c || !v->lc.active || v->audio_state != STREAMING ||
+        v->audio_session != job->session || c->pending[0] >= MUSIC_DEPTH ||
+        (c->media_head+c->pending[0])%MUSIC_DEPTH != job->slot ||
+        job->output != c->decoded[job->slot]) return 0;
+    o50(8,0,1,job->bytes);
+    o50(12,4,0,v->lc.used());
+    return receive_shared_audio(v,I30_MIX_MEDIA,job->session,
+                                (const uint8_t *)job->output,4096);
+}
+#endif
+
 static int audio_message(Projection *video, unsigned flags, unsigned code,
                          const uint8_t *message, unsigned length)
 {
@@ -2307,6 +2335,12 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         /* TLS retains the full receive slot. Decode into the free FIFO tail;
          * no slot is published before decode, focus and session checks. */
         unsigned slot = (c->media_head + c->pending[0]) % MUSIC_DEPTH;
+#ifdef OASIS_WORK65
+        if (!video->aac65) video->aac65 = open65();
+        o50(74,4,slot,length);
+        return queue65(video->aac65, &video->lc, video->audio_session, slot,
+                       message+10, length-10, c->decoded[slot]);
+#else
         uint8_t *pcm = (uint8_t *)c->decoded[slot];
         DWORD start = GetTickCount();
 #ifdef OASIS_STAGE64
@@ -2320,6 +2354,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                     if (video->audio_output->slots[i].dwFlags & WHDR_INQUEUE) mask |= 1U << i;
             o50(16, ++video->startup_aus, c->pending[0], mask);
         }
+#endif
 #else
         /* The decoder copies the compressed AU before producing one block in
          * the same 16 KiB owned receive slot. Queue rotation transfers ownership. */
@@ -2327,6 +2362,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         DWORD start = GetTickCount();
         int bytes = video->lc.step(pcm,length-10,1,(int16_t *)pcm);
 #endif
+#ifndef OASIS_WORK65
         o50(11,4,bytes,GetTickCount()-start);
         if (bytes != 4096) return 0;
         o50(8,0,1,length-10);
@@ -2335,6 +2371,7 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
         if (video->music_without_video < 384U) ++video->music_without_video;
 #endif
         return receive_shared_audio(video,I30_MIX_MEDIA,video->audio_session,pcm,4096);
+#endif
     }
 #else
     /* Never present compressed data to the PCM mixer. Codec-only messages
@@ -2749,6 +2786,9 @@ static int poll_worker(Projection *video);
 static int poll_projection(void *context)
 {
     Projection *video = context;
+#ifdef OASIS_WORK65
+    if (!collect65(video)) return 0;
+#endif
 #ifdef OASIS_GRACE19
     if (local_exit_pending(video)) {
 #ifdef I30_VIDEO_WORKER
@@ -3277,7 +3317,11 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
     /* Staged data and immediately completed USB reads skip the wait callback.
      * Service capture and sensors between messages even under continuous video. */
-    while (poll_projection(&video)) {
+    while (
+#ifdef OASIS_WORK65
+           (video.aac65 && video.aac65->pending) ||
+#endif
+           poll_projection(&video)) {
 #ifdef I30_FIELD_DIAGNOSTICS
         i30_field_sample(video.diag, video.diag_presented, 0);
 #endif
@@ -3305,6 +3349,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (!poll && video.local_exit)
             poll = poll_touch;
 #endif
+#ifdef OASIS_WORK65
+        if (video.aac65 && video.aac65->pending) poll = poll_projection;
+#endif
         I30_STAGE_BEGIN(receive_tick, video.diag);
         int size = wire->receive(wire->context, &channel, &flags, &message, poll, &video);
         I30_STAGE_END(receive_tick, video.diag, receive_ms);
@@ -3314,6 +3361,12 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             exit_reason = 1U;
             break;
         }
+#ifdef OASIS_WORK65
+        if (video.aac65 && video.aac65->pending && !poll_projection(&video)) {
+            exit_reason = 8U;
+            break;
+        }
+#endif
         code = ((unsigned)message[0] << 8) | message[1];
 #if I30_AA_DIAGNOSTICS
         report_projection_message(&video, channel, flags, code, (unsigned)size);
@@ -3441,6 +3494,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
             break;
         }
     }
+#ifdef OASIS_WORK65
+    join65(video.aac65);
+    video.aac65 = 0;
+#endif
     if (!exit_reason)
         exit_reason = 8U; /* Focus/touch poll stopped before a peer message was handled. */
     FIELD_EVENT(&video, "projection_exit", exit_reason, graceful);
