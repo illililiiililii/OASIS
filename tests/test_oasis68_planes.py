@@ -131,6 +131,18 @@ class Plane(unittest.TestCase):
         self.assertEqual((m.acks, m.observed, m.verified), (2, 2, 1))
         self.assertEqual(m.record.call_args.args[0], "no-target61")
 
+    def test_scaled_plane_is_diagnostic_only(self):
+        from types import SimpleNamespace
+        from oasis68_planes import overlay_geometry73
+
+        dst, src = (479 << 16) + 799, (479 << 16) + 719
+        regs = (4096, 0, dst, 23 | 32, 1, 1, src)
+        d = SimpleNamespace(uyvy=[None, regs])
+        self.assertEqual(overlay_geometry73(d, lambda p, n: False), [])
+        self.assertEqual(overlay_geometry73(d, lambda p, n: True),
+                         [dict(vid=2, pa=4096, dest=[0, 0, 800, 480],
+                               source=[720, 480], stride=1440, span=691200)])
+
     def test_row_proof(self):
         prior = bytes(1152000)
         final = b"x" * 1152000

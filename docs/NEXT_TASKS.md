@@ -1,5 +1,7 @@
 # 다음 작업
 
+73 이후 · P0 우선. fm73d의 검정 LCD와 오버레이 1을 geometry73 및 가상 후방 첫 프레임과 대조. 최종 STOP과 GOODBYE 집계 재검증. FM 주파수 배경과 미표시 기본 평면은 [별도 증거](research/gd13my-hardware-acceleration/oasis73/README.md)로 분리했다. 음악 START가 있는 동일 세션에서 AAC 재합류, 안내, 전환 후 정상 종료를 함께 검증한다. DSP와 PC A2DP 경로는 실제 수신 피크와 일시 정지 대조가 필요하다. 10번은 내비 창의 DOWN 라우팅과 팝업 생존 구간을 먼저 추적한다. 시동 후방 P0 및 실기 소유권 조건은 FIELD 유지. 35개 기능·BT/USB/AV/전화/공조·일반 팝업·GPS·Engineering Mode·Explorer와 승인된 이스터에그는 유지한다.
+
 72 이후 · s72c의 123~172행 변경 열 범위와 순정 FM 주파수 그리기 주체 대조. s72b 종료 원장 보정 이후 DSP 정상 GOODBYE와 회수 재검증. 동일 AAC START에서 포커스 복귀 전후 음악 DATA와 허가·폐기 수를 대조한다. s72a 영상 ACK 준비 시간과 미결 없는 공백은 구분한다. 후방 P0·실차 음향은 FIELD 유지. 개선형은 지도 재생성 및 홈 버튼 표시 복원, BT·USB·전화·공조·일반 팝업과 기존 Engineering Mode·Explorer·GPS 항목을 이어간다.
 
 71 이후 · 이전 음원 청취 대기는 종료. 후방·FM의 DSP→평면→LCD 증거를 먼저 분리하고, 동일 세션 재합류와 정상 종료를 재검증한다. 시계는 타이머 등록 및 해제 시점 확인, 10번은 실제 변경과 원상복구 검증.

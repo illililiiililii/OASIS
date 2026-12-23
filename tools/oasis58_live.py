@@ -203,7 +203,9 @@ class Fusion(g.Interruptions):
                         number = camera_number(lcd_pixels((800,480),frame))
                         fm_body = self.fm_body(frame)
                         dmb_body = type(self).stock_dmb58(frame)
+                    from oasis68_planes import overlay_geometry73
                     self.record('failure71', lcd_rgb=digest, numbered=number,
+                                geometry73=overlay_geometry73(self.display, self.contains_ram),
                                 camera_active=self.rear_camera.started is not None,
                                 issued=self.rear_camera.frames, no_target=bool(getattr(self,'notarget61',False)),
                                 fm_body=fm_body, dmb_body=dmb_body,

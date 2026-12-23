@@ -16,6 +16,8 @@
 
 - 73-7 fm73c FM 주파수 중간 화면→완성 본문→AA→후방 12개 번호→AA 확인. 정상 GOODBYE 1, IRQ 102/102, 88개 반환, 최종 시험기 증거 87개로 실패. ACK 전송과 UART 사이 제출 경쟁을 합성 시험으로 재현·수정. STOP 기록은 실제 순번·시각 기준으로 별도 집계하며 기존 실패는 유지. 단위 회귀 110건 통과.
 
+- 73-8 [결과](research/gd13my-hardware-acceleration/oasis73/README.md) · fm73d FM 복귀 후 후방 P0. 검정 LCD, 오버레이 1, 카메라 발행 0에서 시험 중단. IRQ 47/47, 반환 37, 폰 normal. 시동 P0와 별도. 추가한 geometry73은 모의 검증만 완료. 111개 회귀 통과. 다음은 평면 출처, 최초 카메라 발행 및 최종 STOP 집계 재검증. 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 72 · 6a09341 이후
 
 - 72-1 bt72a. USB 시험폰과 일치하는 Windows AudioPlaybackConnection 1개. 성공 직후 Closed라도 기존 기한까지 수신기를 유지하고 상태 변화를 기록한다. guide60 SW 실폰에서 음악 재생→목록→정지→종료. Android a2dp 미디어 1→0, PC Audiosrv 25개 중 25개 신호→0, USB 음악 0. 영상 DATA 90 ACK 91 검증 84, GOODBYE 응답·해제·normal. 차량 스피커 및 동시 안내 미확인. 개인 식별 자료 보존 없이 수치만 인계.

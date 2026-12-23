@@ -112,3 +112,19 @@ def fm_paint73(trial, lcd, frame):
         and sha256(memoryview(frame)[-1152000:]).hexdigest() == TRANSITION72
         and getattr(trial, "strip73", None) == fm_strip(frame)
     )
+
+
+def overlay_geometry73(display, contains_ram):
+    """Failure diagnostics only. No pixel reads and no inferred owner."""
+    from gd13my_display import uyvy_layout
+
+    planes = []
+    for vid, regs in enumerate(display.uyvy, 1):
+        if not regs:
+            continue
+        layout = uyvy_layout(regs, 800, 480, contains_ram)
+        if layout:
+            pa, x, y, w, h, sw, sh, stride, span = layout
+            planes.append(dict(vid=vid, pa=pa, dest=[x, y, w, h],
+                               source=[sw, sh], stride=stride, span=span))
+    return planes
