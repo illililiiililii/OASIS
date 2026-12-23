@@ -18,7 +18,42 @@ def watch_volume(guest):
     from gd13my_arm import instruction
     from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R3
 
+    from unicorn import UC_HOOK_CODE
+    from unicorn.arm_const import UC_ARM_REG_R5, UC_ARM_REG_R9, UC_ARM_REG_R10
+
     class PointerTrace(Navigator):
+        def __init__(self, g):
+            super().__init__(g)
+            self.poll74 = -1
+            self.targets = {}
+            for addr in (0xab8d8, 0xab8dc):
+                g.cpu.hook_add(UC_HOOK_CODE, self.dispatch, begin=addr, end=addr)
+
+        def entry(self, cpu, pc, size, data):
+            super().entry(cpu, pc, size, data)
+            if (pc == 0x2cf1f4 and guest.sequence65 >= 13 and size == 4
+                    and instruction(cpu, pc+12) == 0x3273b4
+                    and instruction(cpu, 0x283f74) == 0x327050):
+                self.poll74 = guest.clock_ticks()
+
+        def dispatch(self, cpu, pc, size, _):
+            # Korean .061 stock resume and the existing menu branch. Only
+            # observe offline test gestures, not general message contents.
+            if (guest.sequence65 < 13 or size != 4
+                    or instruction(cpu, 0x283f74) != 0x327050
+                    or instruction(cpu, 0xab8d8) >> 24 != 0xea):
+                return
+            msg = cpu.reg_read(UC_ARM_REG_R9)
+            kind = instruction(cpu, msg + 4)
+            if kind not in (0x201, 0x202, 0x203, 0x1f, 0x215):
+                return
+            target = instruction(cpu, msg)
+            point = instruction(cpu, msg + 12) if kind >= 0x201 and kind <= 0x203 else 0
+            print("dispatch74", guest.clock_ticks(), hex(pc), hex(cpu.reg_read(UC_ARM_REG_R5)),
+                  hex(cpu.reg_read(UC_ARM_REG_R10)),
+                  self.targets.setdefault(target, len(self.targets)+1), hex(kind),
+                  point & 65535, point >> 16, flush=True)
+
         def note(self, **row):
             pass
 
@@ -31,7 +66,7 @@ def watch_volume(guest):
             point = cpu.reg_read(UC_ARM_REG_R3)
             hwnd = cpu.reg_read(UC_ARM_REG_R0)
             print("pointer73", guest.clock_ticks(), hex(pc), self.identity(cpu),
-                  self.windows.get(hwnd), hex(msg), point & 65535, point >> 16,
+                  self.targets.setdefault(hwnd, len(self.targets)+1), hex(msg), point & 65535, point >> 16,
                   instruction(cpu, 0x283f74) == 0x327050, flush=True)
 
     return PointerTrace(guest)
@@ -102,6 +137,11 @@ class Volume72(Clock):
                     self.seen73 = None
                     return
                 if self.seen73 == panel:
+                    # First LCD paint can predate the original navigation
+                    # application's return to its GetMessage loop.
+                    if self.observer73.poll74 <= self.paint74:
+                        return
+                    print("ready74", self.paint74, self.observer73.poll74, flush=True)
                     self.seen73 = None
                     _, action = self.steps72.pop(0)
                     self.save(f"match{3 - len(self.steps72)}")
@@ -111,6 +151,7 @@ class Volume72(Clock):
                     else:
                         Volume72.restored = True
                 elif self.seen73 != panel:
+                    self.paint74 = tick
                     self.seen73 = panel
 
     def operator_input(self):
