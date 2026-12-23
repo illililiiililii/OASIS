@@ -1,10 +1,11 @@
 """Offline .061 post-dispatch guards with the original scalar FPCRT helpers."""
 
-from phase1_rom import inspect_rom, module_headers, expand
-from oasis32_view import ROM
-from oasis_timer_block_evidence import ROM_SHA256
 from hashlib import sha256
 from struct import unpack_from
+
+from oasis32_view import ROM
+from oasis_timer_block_evidence import ROM_SHA256
+from phase1_rom import expand, inspect_rom, module_headers
 
 
 def module(name):
@@ -31,16 +32,19 @@ def ordinal(mem, off, n):
 
 
 def check():
-    from oasis65_stock import stock, PINS
-    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+    import json
+    import struct
+
+    import pefile
+    from oasis65_stock import PINS, stock
+    from unicorn import UC_ARCH_ARM, UC_MODE_ARM, Uc
     from unicorn.arm_const import (
-        UC_ARM_REG_R0,
-        UC_ARM_REG_R5,
-        UC_ARM_REG_PC,
         UC_ARM_REG_C1_C0_2,
         UC_ARM_REG_FPEXC,
+        UC_ARM_REG_PC,
+        UC_ARM_REG_R0,
+        UC_ARM_REG_R5,
     )
-    import json, pefile, struct
 
     files = {k.lower(): v for k, v in stock().items()}
     pins = json.loads(PINS.read_text(encoding="utf8"))
@@ -65,7 +69,7 @@ def check():
     for ptr, n in [(0x1DC0C, 998), (0x1DC08, 969)]:
         addr = unpack_from("<I", cpu.mem_read(ptr, 4))[0]
         start = ordinal(core, cd, imports[addr])
-        assert core[start : start + 11] == ("FPCRT.#%d" % n).encode() + b"\0"
+        assert core[start : start + 11] == f"FPCRT.#{n}".encode() + b"\0"
         cpu.mem_write(addr, struct.pack("<I", 0x100000 + ordinal(fp, fd, n)))
     result = []
     for flags, second, x in [

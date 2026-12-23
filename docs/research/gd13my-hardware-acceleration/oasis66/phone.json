@@ -1,0 +1,897 @@
+{
+  "r66a": {
+    "stats": {
+      "lc_frames": 98,
+      "music_data": 466,
+      "music_ack_sent": 91,
+      "wave_nonzero": 87,
+      "lc_congestion_loss": 1,
+      "lc_unload": 1,
+      "lc_max_ms": 58,
+      "full_loss": 1,
+      "video_data": 141,
+      "video_ack_sent": 142
+    },
+    "flow": {
+      "gap_us": 5506568,
+      "gap_in_ns": 87886300,
+      "gap_outside_ns": 5418681800,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 0
+    },
+    "end": {
+      "ack": 142,
+      "pictures": 142,
+      "verified": 136,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 148,
+      "acknowledged": 148,
+      "retired": 142,
+      "irq26": 148
+    },
+    "capture": "stages64 31301 truncated 0",
+    "ledger": {
+      "discarded_before_stop": 8,
+      "discarded_after_stop": 0,
+      "counts": {
+        "start": 1,
+        "non_fifo_ack": 1,
+        "data": 466,
+        "body": 98,
+        "video_body": 2,
+        "published_inside": 3,
+        "stop": 1
+      },
+      "decoded": 98,
+      "grants": 90,
+      "peak": 8,
+      "pressure_full": 0,
+      "pressure_max_ms": 0,
+      "median_ms": 0.031,
+      "max_ms": 8.362,
+      "video_ms": [
+        [
+          8,
+          2.533
+        ],
+        [
+          85,
+          8.362
+        ]
+      ],
+      "resets": [
+        [
+          99,
+          false,
+          [
+            [
+              91,
+              5
+            ],
+            [
+              92,
+              6
+            ],
+            [
+              93,
+              7
+            ],
+            [
+              94,
+              0
+            ],
+            [
+              95,
+              1
+            ],
+            [
+              96,
+              2
+            ],
+            [
+              97,
+              3
+            ],
+            [
+              98,
+              4
+            ]
+          ]
+        ],
+        [
+          466,
+          true,
+          []
+        ],
+        [
+          466,
+          true,
+          []
+        ]
+      ],
+      "worker": {
+        "jobs": 98,
+        "worst": {
+          "seq": 13,
+          "slot": 0,
+          "elapsed_ms": 58,
+          "worker_ms": 57.709,
+          "until_publish_ms": 0.061,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 3,
+          "backend_returns_during_step": 2
+        },
+        "held_across_video": 2,
+        "backend_overlap_jobs": 94
+      }
+    },
+    "cleanup": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      96,
+      27
+    ],
+    "post_stop_ms": [
+      256.155
+    ],
+    "peak_video_data_gap_ms": 9670.788,
+    "min_progress_free": 111796224,
+    "display_faults": [],
+    "lcd_evidence": {
+      "sampled": 136,
+      "reply_after_submit": 0,
+      "submits_between_first_and_last_worker": 0
+    },
+    "proof66": [],
+    "transitions": []
+  },
+  "r66b": {
+    "stats": {
+      "lc_frames": 128,
+      "music_data": 462,
+      "music_ack_sent": 121,
+      "wave_nonzero": 116,
+      "lc_congestion_loss": 1,
+      "lc_unload": 1,
+      "lc_max_ms": 78,
+      "full_loss": 1,
+      "video_data": 67,
+      "video_ack_sent": 68
+    },
+    "flow": {
+      "gap_us": 11601584,
+      "gap_in_ns": 149454000,
+      "gap_outside_ns": 11452130400,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "new",
+      "last": 0
+    },
+    "end": {
+      "ack": 68,
+      "pictures": 68,
+      "verified": 62,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 74,
+      "acknowledged": 74,
+      "retired": 68,
+      "irq26": 74
+    },
+    "capture": "stages64 24628 truncated 0",
+    "ledger": {
+      "discarded_before_stop": 8,
+      "discarded_after_stop": 0,
+      "counts": {
+        "start": 1,
+        "non_fifo_ack": 1,
+        "data": 462,
+        "body": 128,
+        "video_body": 1,
+        "published_inside": 1,
+        "pressure": 16
+      },
+      "decoded": 128,
+      "grants": 120,
+      "peak": 8,
+      "pressure_full": 1,
+      "pressure_max_ms": 21,
+      "median_ms": 0.031,
+      "max_ms": 1.617,
+      "video_ms": [
+        [
+          4,
+          1.617
+        ]
+      ],
+      "resets": [
+        [
+          129,
+          false,
+          [
+            [
+              121,
+              4
+            ],
+            [
+              122,
+              5
+            ],
+            [
+              123,
+              6
+            ],
+            [
+              124,
+              7
+            ],
+            [
+              125,
+              0
+            ],
+            [
+              126,
+              1
+            ],
+            [
+              127,
+              2
+            ],
+            [
+              128,
+              3
+            ]
+          ]
+        ],
+        [
+          462,
+          false,
+          []
+        ],
+        [
+          462,
+          false,
+          []
+        ]
+      ],
+      "worker": {
+        "jobs": 128,
+        "worst": {
+          "seq": 11,
+          "slot": 6,
+          "elapsed_ms": 78,
+          "worker_ms": 78.369,
+          "until_publish_ms": 0.031,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 3,
+          "backend_returns_during_step": 2
+        },
+        "held_across_video": 1,
+        "backend_overlap_jobs": 123
+      }
+    },
+    "cleanup": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      129,
+      52
+    ],
+    "post_stop_ms": [],
+    "peak_video_data_gap_ms": 12560.519,
+    "min_progress_free": 112562176,
+    "display_faults": [],
+    "lcd_evidence": {
+      "sampled": 62,
+      "reply_after_submit": 0,
+      "submits_between_first_and_last_worker": 1
+    },
+    "proof66": [],
+    "transitions": []
+  },
+  "r66c": {
+    "stats": {
+      "lc_frames": 1457,
+      "music_data": 1457,
+      "music_ack_sent": 1456,
+      "wave_nonzero": 1373,
+      "lc_unload": 1,
+      "lc_max_ms": 26,
+      "video_data": 55,
+      "video_ack_sent": 56
+    },
+    "flow": {
+      "gap_us": 118206840,
+      "gap_in_ns": 1593017900,
+      "gap_outside_ns": 116613822800,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "new",
+      "last": 0
+    },
+    "end": {
+      "ack": 56,
+      "pictures": 56,
+      "verified": 48,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 62,
+      "acknowledged": 62,
+      "retired": 56,
+      "irq26": 62
+    },
+    "capture": "stages64 67695 truncated 0",
+    "ledger": {
+      "discarded_before_stop": 0,
+      "discarded_after_stop": 2,
+      "counts": {
+        "start": 1,
+        "non_fifo_ack": 1,
+        "data": 1457,
+        "body": 999,
+        "pressure": 4,
+        "published_inside": 2,
+        "stop": 1
+      },
+      "decoded": 1457,
+      "grants": 1455,
+      "peak": 8,
+      "pressure_full": 0,
+      "pressure_max_ms": 21,
+      "median_ms": 0.031,
+      "max_ms": 6.561,
+      "video_ms": [],
+      "resets": [
+        [
+          1457,
+          true,
+          [
+            [
+              1456,
+              5
+            ],
+            [
+              1457,
+              6
+            ]
+          ]
+        ],
+        [
+          1457,
+          true,
+          []
+        ],
+        [
+          1457,
+          true,
+          []
+        ]
+      ],
+      "worker": {
+        "jobs": 1457,
+        "worst": {
+          "seq": 676,
+          "slot": 6,
+          "elapsed_ms": 26,
+          "worker_ms": 24.475,
+          "until_publish_ms": 0.031,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 3,
+          "backend_returns_during_step": 1
+        },
+        "held_across_video": 0,
+        "backend_overlap_jobs": 989
+      }
+    },
+    "cleanup": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      1552,
+      241
+    ],
+    "post_stop_ms": [
+      784.57
+    ],
+    "peak_video_data_gap_ms": 118545.24,
+    "stream": {
+      "early_in": 1464,
+      "pcm_blocks": 1457,
+      "pcm_bytes": 5967872,
+      "host_return_before_pcm": 1455,
+      "host_return_before_ack": 1445,
+      "collected_after_ack": 1310,
+      "host_span_s": 119.9192,
+      "host_realtime_pct": 25.9,
+      "guest_span_s": 33.2945,
+      "guest_realtime_pct": 93.29
+    },
+    "waits": {
+      "periods": 1,
+      "wall_ms": 119880.148,
+      "guest_ms": 33281.219,
+      "in": {
+        "calls": 3951,
+        "requested_ms": 4124,
+        "wall_ms": 27334.289,
+        "guest_ms": 6083.008,
+        "backend_returns_inside": 1294,
+        "after_return_ms": 10610.271
+      },
+      "out": {
+        "calls": 1465,
+        "requested_ms": 1465,
+        "wall_ms": 3458.659,
+        "guest_ms": 469.635,
+        "backend_returns_inside": 1456,
+        "after_return_ms": 2284.24
+      },
+      "wall_wait_pct": 25.69,
+      "guest_wait_pct": 19.69
+    },
+    "min_progress_free": 113401856,
+    "display_faults": [],
+    "lcd_evidence": {
+      "sampled": 48,
+      "reply_after_submit": 0,
+      "submits_between_first_and_last_worker": 2
+    },
+    "proof66": [],
+    "transitions": []
+  },
+  "b66a": {
+    "stats": {
+      "lc_frames": 1148,
+      "music_data": 1148,
+      "music_ack_sent": 1147,
+      "wave_nonzero": 1067,
+      "lc_unload": 1,
+      "lc_max_ms": 86,
+      "full_loss": 1,
+      "video_data": 52,
+      "video_ack_sent": 53
+    },
+    "flow": {
+      "gap_us": 67641918,
+      "gap_in_ns": 1138003200,
+      "gap_outside_ns": 66503915500,
+      "gap_failures": 0,
+      "goodbye_sent": 0,
+      "goodbyes": 0,
+      "rx_failure": 1,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 1
+    },
+    "end": {
+      "ack": 53,
+      "pictures": 53,
+      "verified": 47,
+      "reason": "unverified DSP or scanout",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 59,
+      "acknowledged": 59,
+      "retired": 53,
+      "irq26": 59
+    },
+    "capture": "stages64 52080 truncated 0",
+    "ledger": {
+      "discarded_before_stop": 0,
+      "discarded_after_stop": 2,
+      "counts": {
+        "start": 1,
+        "non_fifo_ack": 1,
+        "data": 1148,
+        "body": 841,
+        "video_body": 1,
+        "published_inside": 12,
+        "stop": 1
+      },
+      "decoded": 1148,
+      "grants": 1146,
+      "peak": 8,
+      "pressure_full": 0,
+      "pressure_max_ms": 0,
+      "median_ms": 0.031,
+      "max_ms": 12.665,
+      "video_ms": [],
+      "resets": [
+        [
+          1148,
+          true,
+          [
+            [
+              1147,
+              4
+            ],
+            [
+              1148,
+              5
+            ]
+          ]
+        ],
+        [
+          1148,
+          true,
+          []
+        ],
+        [
+          1148,
+          true,
+          []
+        ]
+      ],
+      "worker": {
+        "jobs": 1148,
+        "worst": {
+          "seq": 19,
+          "slot": 3,
+          "elapsed_ms": 86,
+          "worker_ms": 85.602,
+          "until_publish_ms": 0.031,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 3,
+          "backend_returns_during_step": 2
+        },
+        "held_across_video": 1,
+        "backend_overlap_jobs": 826
+      }
+    },
+    "cleanup": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      1222,
+      193
+    ],
+    "post_stop_ms": [
+      155.641
+    ],
+    "peak_video_data_gap_ms": 70473.351,
+    "stream": {
+      "early_in": 1155,
+      "pcm_blocks": 1148,
+      "pcm_bytes": 4702208,
+      "host_return_before_pcm": 1135,
+      "host_return_before_ack": 1127,
+      "collected_after_ack": 1030,
+      "host_span_s": 70.4251,
+      "host_realtime_pct": 34.75,
+      "guest_span_s": 26.8085,
+      "guest_realtime_pct": 91.27
+    },
+    "waits": {
+      "periods": 1,
+      "wall_ms": 70381.903,
+      "guest_ms": 26796.661,
+      "in": {
+        "calls": 3508,
+        "requested_ms": 4180,
+        "wall_ms": 18055.231,
+        "guest_ms": 5971.405,
+        "backend_returns_inside": 1301,
+        "after_return_ms": 7379.621
+      },
+      "out": {
+        "calls": 1148,
+        "requested_ms": 1148,
+        "wall_ms": 2088.714,
+        "guest_ms": 344.177,
+        "backend_returns_inside": 1146,
+        "after_return_ms": 1314.147
+      },
+      "wall_wait_pct": 28.62,
+      "guest_wait_pct": 23.57
+    },
+    "min_progress_free": 110931968,
+    "display_faults": [
+      {
+        "seq": 49,
+        "owner": "aa",
+        "no_target": true,
+        "matches_start": false
+      },
+      {
+        "seq": 50,
+        "owner": "aa",
+        "no_target": true,
+        "matches_start": false
+      },
+      {
+        "seq": 51,
+        "owner": "aa",
+        "no_target": true,
+        "matches_start": false
+      },
+      {
+        "seq": 52,
+        "owner": "aa",
+        "no_target": true,
+        "matches_start": false
+      }
+    ],
+    "lcd_evidence": {
+      "sampled": 48,
+      "reply_after_submit": 0,
+      "submits_between_first_and_last_worker": 1
+    },
+    "proof66": [],
+    "transitions": []
+  },
+  "b66b": {
+    "stats": {
+      "video_data": 68,
+      "video_ack_sent": 71
+    },
+    "flow": {
+      "gap_us": 10801692,
+      "gap_in_ns": 23405900,
+      "gap_outside_ns": 4531110400,
+      "gap_failures": 283,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "new",
+      "last": 1
+    },
+    "end": {
+      "ack": 71,
+      "pictures": 58,
+      "verified": 50,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 6,
+      "received": 68,
+      "acknowledged": 68,
+      "retired": 58,
+      "irq26": 68
+    },
+    "capture": "stages64 12834 truncated 0",
+    "cleanup": [
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      0,
+      0
+    ],
+    "post_stop_ms": [],
+    "peak_video_data_gap_ms": 11686.638,
+    "min_progress_free": 107925504,
+    "display_faults": [
+      {
+        "seq": 10,
+        "owner": "rear",
+        "no_target": true,
+        "matches_start": false
+      }
+    ],
+    "proof66": [],
+    "transitions": [
+      {
+        "event": "rear",
+        "ticks": 17620792
+      },
+      {
+        "event": "clear",
+        "ticks": 17752666,
+        "numbers": 13
+      },
+      {
+        "event": "fm",
+        "ticks": 17804009
+      },
+      {
+        "event": "nav",
+        "ticks": 17935898,
+        "fm": true,
+        "unresolved": 1
+      }
+    ]
+  },
+  "b66c": {
+    "stats": {
+      "video_data": 92,
+      "video_ack_sent": 95
+    },
+    "flow": {
+      "gap_us": 9618615,
+      "gap_in_ns": 220200,
+      "gap_outside_ns": 4127001800,
+      "gap_failures": 247,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "new",
+      "last": 1
+    },
+    "end": {
+      "ack": 95,
+      "pictures": 80,
+      "verified": 73,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 6,
+      "received": 90,
+      "acknowledged": 90,
+      "retired": 80,
+      "irq26": 90
+    },
+    "capture": "stages64 15193 truncated 0",
+    "cleanup": [
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "worker_wave": [
+      0,
+      0
+    ],
+    "post_stop_ms": [],
+    "peak_video_data_gap_ms": 10656.92,
+    "min_progress_free": 106778624,
+    "display_faults": [],
+    "proof66": [],
+    "transitions": [
+      {
+        "event": "rear",
+        "ticks": 17715145
+      },
+      {
+        "event": "clear",
+        "ticks": 17847021,
+        "numbers": 16
+      },
+      {
+        "event": "fm",
+        "ticks": 17912323
+      },
+      {
+        "event": "nav",
+        "ticks": 18044214,
+        "fm": true,
+        "unresolved": 0
+      }
+    ]
+  }
+}

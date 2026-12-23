@@ -293,6 +293,21 @@ class Fusion(g.Interruptions):
                 self.record('map62-transition',seq=pic['seq'],proof=map_proof,
                             retired=pic['released'],irq_ack=pic['irq_ack'],submit=pic['submit'],reply=pic['reply'])
                 return True
+        if not hidden and getattr(self.args,'stage64',None) in ('ring66','ringbase66'):
+            # Manual radio operations don't set phase57. Compare the actual
+            # scanout independently. Never grant a picture, change the phase,
+            # save pixels, or forgive even the final failed sample.
+            from av9_lcd import camera_number, lcd_pixels
+            info, frame=self.display.capture_rgb(self.cpu.mem_read,self.contains_ram)
+            if (frame and (info['width'],info['height'])==(800,480)
+                    and sha256(frame[-1152000:]).hexdigest()==lcd['lcd_rgb']):
+                self.record('owner66',seq=pic['seq'],phase=self.phase57,
+                            fm=self.fm_body(frame),
+                            numbered=camera_number(lcd_pixels((800,480),frame)),
+                            camera_active=self.rear_camera.started is not None,
+                            issued=self.rear_camera.frames,
+                            no_target=bool(self.notarget61),
+                            previous=lcd['lcd_rgb']==getattr(self,'prior_rgb58',None))
         if not hidden:
             if self.unresolved57>=4:
                 return False

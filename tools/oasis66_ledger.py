@@ -2,7 +2,8 @@
 
 from collections import Counter
 from statistics import median
-from oasis65_overlap import publication, ROW, MAX_ROWS
+
+from oasis65_overlap import MAX_ROWS, ROW, publication
 
 
 def ledger(rows):
@@ -14,10 +15,16 @@ def ledger(rows):
     stop = False
     resets = []
     counts = Counter()
+    awaiting_marker = None
     video = []
     delays = []
     pressure = []
+    previous = (-1, -1)
+    in_pressure = config = False
     for ns, t, kind, ch, a, b, seq, _ in rows:
+        if ns < previous[0] or t < previous[1]:
+            raise ValueError("non-monotone clock")
+        previous = ns, t
         if kind == 88:
             if borrowed is not None or job is None:
                 raise ValueError("unexpected borrow")
@@ -26,7 +33,7 @@ def ledger(rows):
             if ch == 3:
                 counts["video_body"] += 1
         elif kind == 89:
-            if borrowed != (ch, a):
+            if borrowed != (ch, a) or awaiting_marker is not None:
                 raise ValueError("body mismatch")
             borrowed = None
         elif borrowed and kind in (2, 70, 71, 72, 73, 85, 86, 87):
@@ -34,14 +41,24 @@ def ledger(rows):
         if ch != 4:
             continue
         if kind == 1 and a == 0x8001:
+            if counts["start"] or counts["data"]:
+                raise ValueError("single START required")
             counts["start"] += 1
             stop = False
+        elif kind == 1 and a == 1:
+            if not counts["start"] or config or counts["non_fifo_ack"] or stop:
+                raise ValueError("ambiguous codec configuration")
+            config = True
         elif kind == 1 and a == 0:
+            if not counts["non_fifo_ack"] or stop:
+                raise ValueError("DATA outside session")
             counts["data"] += 1
         elif kind == 1 and a == 0x8002:
             stop = True
             counts["stop"] += 1
         elif kind == 74:
+            if seq != counts["data"] or seq != decoded + 1:
+                raise ValueError("unattributed PCM job")
             if stop or job or len(fifo) >= 8 or a != (head + len(fifo)) % 8:
                 raise ValueError("slot conflict")
             job = seq, a
@@ -54,6 +71,8 @@ def ledger(rows):
                 raise ValueError("unconfirmed result")
             delay = round((t - finished) / 32.768, 3)
             delays.append(delay)
+            if borrowed:
+                awaiting_marker = (job[1], len(fifo) + 1)
             if borrowed and borrowed[0] == 3:
                 video.append([job[0], delay])
             fifo.append(job)
@@ -61,13 +80,23 @@ def ledger(rows):
             job = finished = None
             decoded += 1
         elif kind == 84:
-            if not borrowed or not fifo or fifo[-1][1] != a or len(fifo) != b:
+            if (
+                not borrowed
+                or awaiting_marker != (a, b)
+                or not fifo
+                or fifo[-1][1] != a
+                or len(fifo) != b
+            ):
                 raise ValueError("wrong borrowed tail")
+            awaiting_marker = None
             counts["published_inside"] += 1
         elif kind == 2 and a == 0x8004:
-            if credit is not None:
+            if credit is not None or stop:
                 raise ValueError("unpaired ACK")
             if not fifo:
+                if not config or counts["data"] or stop:
+                    raise ValueError("credit without PCM or configuration")
+                config = False
                 counts["non_fifo_ack"] += 1
             else:
                 credit = fifo[0]
@@ -90,8 +119,14 @@ def ledger(rows):
             head = 0
             stopping = None
         elif kind == 90:
+            if in_pressure or (a, b) != (head, 8) or len(fifo) != 8:
+                raise ValueError("incorrect full ring")
+            in_pressure = True
             counts["pressure"] += 1
         elif kind == 91:
+            if not in_pressure or a != len(fifo):
+                raise ValueError("wrong relief depth")
+            in_pressure = False
             pressure.append((a, b))
     if (
         any((stopping, credit, borrowed, job, fifo))
@@ -100,23 +135,26 @@ def ledger(rows):
         raise ValueError("unfinished lifetime")
     if not decoded or decoded != grants + sum(len(x[2]) for x in resets):
         raise ValueError("unaccounted PCM")
-    return dict(
-        counts=dict(counts),
-        decoded=decoded,
-        grants=grants,
-        peak=peak,
-        pressure_full=sum(a == 8 for a, b in pressure),
-        pressure_max_ms=max((b for a, b in pressure), default=0),
-        median_ms=round(median(delays), 3),
-        max_ms=max(delays),
-        video_ms=video,
-        resets=resets,
-        worker=publication(rows),
-    )
+    return {
+        "discarded_before_stop": sum(len(x[2]) for x in resets if not x[1]),
+        "discarded_after_stop": sum(len(x[2]) for x in resets if x[1]),
+        "counts": dict(counts),
+        "decoded": decoded,
+        "grants": grants,
+        "peak": peak,
+        "pressure_full": sum(a == 8 for a, b in pressure),
+        "pressure_max_ms": max((b for a, b in pressure), default=0),
+        "median_ms": round(median(delays), 3),
+        "max_ms": max(delays),
+        "video_ms": video,
+        "resets": resets,
+        "worker": publication(rows),
+    }
 
 
 if __name__ == "__main__":
-    import sys, json
+    import json
+    import sys
     from pathlib import Path
 
     print(json.dumps(ledger(list(ROW.iter_unpack(Path(sys.argv[1]).read_bytes())))))

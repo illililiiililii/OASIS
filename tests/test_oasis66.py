@@ -1,5 +1,7 @@
+import itertools
 import json
 import unittest
+
 from oasis65_replay import EVIDENCE, schedule
 from oasis66_ledger import ledger
 
@@ -17,7 +19,7 @@ class Replay66(unittest.TestCase):
 
     def test_settings_with_camera(self):
         plan = schedule(False, "chime66")
-        self.assertTrue(all(a[0] < b[0] for a, b in zip(plan, plan[1:])))
+        self.assertTrue(all(a[0] < b[0] for a, b in itertools.pairwise(plan)))
         self.assertEqual(sum(op == "tap 615 244" for _, op in plan), 14)
         tail = [op for _, op in schedule(False, "idle65")[-12:]]
         tail[-5] = "tap 778 461"
@@ -50,6 +52,9 @@ class Replay66(unittest.TestCase):
         self.assertEqual(ledger(rows)["grants"], 1)
         for bad in (
             rows[:-1],
+            [r for r in rows if r[2] != 84],
+            rows[:10] + rows[9:],
+            rows[:split] + [(*rows[split][:2], 1, 4, 0x8002, 0, 1, 1)] + rows[split:],
             rows[:9] + rows[split : split + 1] + rows[9:],
             rows[:split] + rows[split + 1 :],
             rows[:split] + rows[split + 2 :],
@@ -59,3 +64,6 @@ class Replay66(unittest.TestCase):
         del rows[split : split + 2]
         rows[-2] = (*rows[-2][:5], 1, 1, 1)
         self.assertEqual(ledger(rows)["resets"], [(1, True, [(1, 0)])])
+        self.assertEqual(ledger(rows)["discarded_after_stop"], 1)
+        del rows[-3]
+        self.assertEqual(ledger(rows)["discarded_before_stop"], 1)
