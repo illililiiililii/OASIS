@@ -1,5 +1,12 @@
 # 최신 인계 진입점
 
+## OASIS 65 · e1b4b23 이후
+
+- [후방 P0와 CE 비교](research/gd13my-hardware-acceleration/oasis65/README.md) · [실폰과 USB](research/gd13my-hardware-acceleration/oasis65/PHONE.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis65/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).
+- PC 타이머가 현재 카운터와 같은 TMAR 쓰기를 놓치던 문제 수정. x65h의 후방 3차 실패와 x65i의 3회 복귀를 구분한다. 원본 tab64f는 해당 레지스터 기록이 없어 P0 유지. 19번 하단 선택과 18번 동일 지도 복귀는 개선형 한정 부분 구현이다. 표시와 터치 대상 분리, 선점 뒤 이어진 UP 차단. 홈 설정·연결 관리 버튼 추가 없음.
+- 65 실폰은 타이머 수정 전 별도 PC 후보. IN·OUT 통지 및 AAC 작업자 1개, 기존 ACK·보호 시간 유지. 기본형 base65a, 개선형 duo65c만 전체 단계 짝 검사를 통과했다. 영상 정체 P1 유지. 포화한 pump 및 STOP 대기 3개가 있는 edge는 승격 금지. 마커 손실 duo65a도 처리율에서 제외. 강제 분리와 늦은 통지의 실제 자원 회수 미검증.
+- 무료 기본형과 개선형, 원본·A009 보존, A010 동결, Gate 0 준비, 엄격 TLS, NEON 종료. 실기 설치·물리 DSP·차량 원격 실행 HOLD. 순정 시동 직후 후방 P0 별도 유지.
+
 ## OASIS 64 · 4f4954f 이후
 
 [결과 및 가상 CE 화면](research/gd13my-hardware-acceleration/oasis64/README.md) · [실폰 계측](research/gd13my-hardware-acceleration/oasis64/PHONE.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis64/FEATURES.md) · [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md).

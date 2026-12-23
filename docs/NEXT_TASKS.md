@@ -1,5 +1,11 @@
 # 다음 작업
 
+## OASIS 65 이후
+
+1. [P0 추적](research/gd13my-hardware-acceleration/oasis65/README.md)에서 동일 틱 이벤트와 순정 설정 대기·WM_COPYDATA 반환을 구별한다. 실제 추가 실패 시 타이머 쓰기 링과 LCD·후방 번호·수신 창을 함께 보존한다. 저장 작업 중 선점, AA 전경과 실제 후방은 아직 별도다.
+2. [음향 P1](research/gd13my-hardware-acceleration/oasis65/PHONE.md)의 8칸 포화와 STOP 꼬리를 분리한다. TLS 본문을 차용한 상태로 송신하지 않으며 취소 미확인 자원을 재사용하지 않는다. 기본형 FM 종료, 무음·안내 동시 재생, A2DP 및 SW↔DSP 장기 회수도 남았다.
+3. [기능표](research/gd13my-hardware-acceleration/oasis65/FEATURES.md)의 19번 → 18번 순서와 설정 구조를 유지한다. 실기 승인 없음.
+
 ## OASIS 64 우선순위
 
 1. [설정 종료 후 후방 검은 화면](research/gd13my-hardware-acceleration/oasis64/README.md)을 P0으로 관리한다. 홈 버튼이 없어지는 시점과 순정 완료 정체를 구분하고 LCD와 수신 창, 전경 소유권, 스레드 대기, 순정 후방 ON/OFF를 같은 틱으로 대응한다. 강제 종료·포커스 변경은 금지한다.

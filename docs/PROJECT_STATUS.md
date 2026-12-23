@@ -1,5 +1,9 @@
 # 현재 프로젝트 상태
 
+## OASIS 65
+
+[가상 CE 후방 회귀](research/gd13my-hardware-acceleration/oasis65/README.md)에서 타이머 비교 일치 누락을 수정했다. 설정 후 후방 P0는 미종결. [실폰](research/gd13my-hardware-acceleration/oasis65/PHONE.md) 5회 인증 종료, AAC와 USB 대기 일부 개선에도 P1 유지. [35개 상태](research/gd13my-hardware-acceleration/oasis65/FEATURES.md)에서 18·19번의 범위를 구분한다. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 64 · PC 전용
 
 [변경과 한계](research/gd13my-hardware-acceleration/oasis64/README.md). 삼성폰 DSP AAC 4회에서 앱 목록 정상 종료. IN 선발행은 영상 공백을 없애지 못했다. 홈 하단 바로가기와 USB 선택 복원 연동을 시험했다. 설정 종료 뒤 후방 검은 화면 P0이 남아 후보 승격 보류. Gate 0 순정 읽기 조사 준비 유지. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
