@@ -1,5 +1,9 @@
 # 다음 작업
 
+## OASIS 68
+
+FM 종료 표본 행 비교를 우선 확인한다. 지도 시계 분기와 게스트 소비 지연을 분리한다. 35개 기능, 후방 P0, Engineering Mode·Explorer·GPS, 사용자 음원 제작 및 장기 시험은 계속 관리한다. [결과](research/gd13my-hardware-acceleration/oasis68/README.md)
+
 ## OASIS 67
 
 먼저 docs/HANDOFF.md의 67-7을 확인한다. 음악 DATA가 계속되는 FM 왕복에서 영상 헤더 번호·TLS 입력·DSP 구간을 대조한다. 홈과 지도의 분 경계, BT 실화면, 지도 음량 제어 범위도 별도 확인한다.

@@ -14,6 +14,8 @@
 
 - 68-6 b68b 기본형 실폰 FM 유보. 미확인 40번 본문 405행 중 355행이 FM, 이전 단독 일치 0행, 미분류 50행. 헤더 65→66 음악 310건·STOP 없이 재개. ACK 뒤 15.282초. 324번째 복호 결과 직후 원장 2개와 실제 pending 1개 불일치. 호스트 normal. A2DP USB폰 대응 0/0. 별도 PC admit68에서만 화면 선점 시 큐에 넣지 못한 PCM을 96번으로 구분, 기존 기록 판정 유지. 빌드 262144 B 및 preflight 통과. 원장·ARM 관련 8건 통과. b68c 진행 중, Workspace/astra68/b68c.log 및 normal68c.log 우선, 재연결 중복 금지.
 
+- 68-7 b68c 종료·호스트 normal. 신규 96번 표식 실폰 확인. 복호 384 = DATA ACK 382 + 큐 정리 1 + 등록 전 선점 1. 헤더 공백 24.818초, 선점 2화면 미확인으로 중단. b68a와 동일한 기본 평면 해시 순서 재현. 최종 FM 표본에서 행 비교하도록 보완, 관련 회귀 18건 통과. [68 결과와 다음 작업](research/gd13my-hardware-acceleration/oasis68/README.md). 시계·후방·장기 시험과 음원 미해결. A009·A010·Gate 0·실기 HOLD 유지.
+
 ## OASIS 67 · 4413d79 이후 · 중단 대비 기록
 
 - 시작. experiment/native-navy 기준 해시와 깨끗한 트리 확인. 66의 [35개 상태](research/gd13my-hardware-acceleration/oasis66/FEATURES.md)와 [실폰 기준](research/gd13my-hardware-acceleration/oasis66/PHONE.md)을 승계한다. 다음은 영상 공백의 호스트 구간 분리와 FM 전환, AV66 가상 CE 연결, 홈·지도 시계, 17~19 연계 조작, 화음과 WAV 검토다. 후방 P0 두 건·Engineering Mode·GPS는 열어 둔다. A009 보존, A010 동결, Gate 0 준비, 엄격 TLS·ACK·보호 시간 유지, PC DSP만 활성, 설치·물리 DSP·원격 실행 HOLD.

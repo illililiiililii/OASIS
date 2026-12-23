@@ -339,13 +339,9 @@ class Fusion(g.Interruptions):
             self.record('layers', primary=primary, lcd=lcd)
             if (self.phase57=='fm' and getattr(self,'fm_cycle67',False)
                     and getattr(self,'rows68',None) and primary==lcd and rgb):
-                from oasis68_planes import lines, classify
+                from oasis68_planes import lines, finish
                 if self.fm_body(rgb):
-                    if self.pending68:
-                        final=lines(rgb)
-                        for seq, rows in self.pending68:
-                            self.record('row-comparison68',seq=seq,**classify(self.rows68,rows,final))
-                        self.pending68.clear()
+                    finish(self,rgb)
                 elif len(self.pending68)<4:
                     self.pending68.append((self.observed+1,lines(rgb)))
         return super().transition57() or self.trace_primary61()

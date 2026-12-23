@@ -271,6 +271,10 @@ class Interruptions(Run):
                             unresolved=self.unresolved57)
             if getattr(self,'fm_cycle67',False):
                 self.fm_cycle67 = False
+                if self.fm_verified57 and getattr(self,'pending68',None):
+                    # No later video ACK is guaranteed after the FM switch.
+                    from oasis68_planes import finish
+                    finish(self,pixels)
                 if not self.fm_verified57 or self.unresolved57:
                     self.stop_trial('unverified FM cycle')
                     return

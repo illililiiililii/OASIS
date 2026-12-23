@@ -28,3 +28,13 @@ def classify(prior, current, final):
         )
         sums[key] += 1
     return sums
+
+
+def finish(trial, pixels):
+    """Flush on the first verified FM body, even with no subsequent AA picture."""
+    if not trial.pending68:
+        return
+    final = lines(pixels)
+    for seq, rows in trial.pending68:
+        trial.record("row-comparison68", seq=seq, **classify(trial.rows68, rows, final))
+    trial.pending68.clear()
