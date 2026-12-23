@@ -458,7 +458,7 @@ if __name__=='__main__':
     parser.add_argument('--stock-in60',action='store_true',help='observe stock HCD without the PC short-IN redirect')
     parser.add_argument('--probe60',action='store_true',help='video boundary probe, separate local outputs')
     parser.add_argument('--ahead60',type=int,default=0,help='optional PC host FIFO depth, in 512-byte transfers')
-    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base'),help='strict PC profile with per-request timing')
+    parser.add_argument('--stage64',choices=('wave1','null1','overlap1','base1','note65a','work65b','note65base','both65','pump65','edge65b'),help='strict PC profile with per-request timing')
     parser.add_argument('--idle62',action='store_true',help='PC only: check idle stock focus with an authenticated AAP ping')
     parser.add_argument('--product61',choices=('base','home60','home61','home62','home63'),
                         help='isolated COW branch, base never loads the enhanced overlay')
@@ -564,7 +564,10 @@ if __name__=='__main__':
     if args.stage64:
         old=next(p for p in PINS if p.name=='i30usb.dll')
         del PINS[old]
-        pins64={'note65base':'81a14e5b1ea0f5b7ebd94ef5adf36f7cfd8141151c279a9112c61c9597a4690c',
+        pins64={'edge65b':'d7118b95d0d46da7cdfb3acc1581118f046b9d0ee18890d749aa6184c00a46db',
+                'pump65':'819a0e5cf100acdfb9d68d0c32d0bd2c7b9a11d6606d507497f01aa05d38e377',
+                'both65':'b018e7df3ff78897bbe9ce3b4a2f4e2961a68345476948d463773986e393a1dd',
+                'note65base':'81a14e5b1ea0f5b7ebd94ef5adf36f7cfd8141151c279a9112c61c9597a4690c',
                 'work65b':'f65300dbdd3f9afdf001db74741cfbc8a313542d2bd06cb367e294770735a1e0',
                 'note65a':'3e2955b3afb68caff1d326a71b97ea6e4fc68313367e323f826dfdc127385cc7',
                 'base1':'3738ede675b06ff95dffafb381cbad075911063fe3799ccd5a4121cba940b51c',

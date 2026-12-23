@@ -1,0 +1,789 @@
+{
+  "duo65a": {
+    "stats": {
+      "lc_frames": 1812,
+      "music_data": 1812,
+      "music_ack_sent": 1813,
+      "wave_nonzero": 1867,
+      "lc_unload": 1,
+      "lc_max_ms": 18,
+      "video_data": 66,
+      "video_ack_sent": 67
+    },
+    "flow": {
+      "gap_us": 106953033,
+      "gap_in_ns": 1375585900,
+      "gap_outside_ns": 105577447100,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 1
+    },
+    "end": {
+      "ack": 67,
+      "pictures": 67,
+      "verified": 61,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 73,
+      "acknowledged": 73,
+      "retired": 67,
+      "irq26": 73
+    },
+    "capture": "stages64 65536 truncated 18393"
+  },
+  "base65a": {
+    "stats": {
+      "lc_frames": 972,
+      "music_data": 972,
+      "music_ack_sent": 973,
+      "wave_nonzero": 990,
+      "lc_unload": 1,
+      "lc_max_ms": 15,
+      "video_data": 54,
+      "video_ack_sent": 55
+    },
+    "flow": {
+      "gap_us": 77921887,
+      "gap_in_ns": 954943500,
+      "gap_outside_ns": 76966943800,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 0
+    },
+    "end": {
+      "ack": 55,
+      "pictures": 55,
+      "verified": 47,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 61,
+      "acknowledged": 61,
+      "retired": 55,
+      "irq26": 61
+    },
+    "capture": "stages64 46944 truncated 0",
+    "metrics": {
+      "publication": {
+        "jobs": 972,
+        "worst": {
+          "seq": 407,
+          "slot": 1,
+          "elapsed_ms": 15,
+          "worker_ms": 10.925,
+          "until_publish_ms": 0.031,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 0,
+          "backend_returns_during_step": 0
+        },
+        "held_across_video": 0,
+        "backend_overlap_jobs": 0
+      },
+      "aac_barrier_max_ms": 15,
+      "video_boundary_count": 0,
+      "scalar": {
+        "aac": [
+          807,
+          13.821,
+          6.348
+        ],
+        "wave": [
+          908,
+          0.923,
+          0.397
+        ],
+        "ack_encrypt": [
+          807,
+          0.449,
+          0.275
+        ],
+        "ack_to_next_in": [
+          807,
+          16.349,
+          3.418
+        ],
+        "usb_in": [
+          1620,
+          7.888,
+          1.984
+        ],
+        "usb_out": [
+          807,
+          2.391,
+          0.366
+        ],
+        "read_host": [
+          2453,
+          0.335,
+          0.031
+        ],
+        "write_host": [
+          807,
+          0.218,
+          0.0
+        ],
+        "sleep_in": [
+          3196,
+          5.224,
+          1.892
+        ],
+        "sleep_out": [
+          810,
+          1.427,
+          0.275
+        ],
+        "tls_to_plaintext": [
+          807,
+          8.109,
+          5.859
+        ],
+        "assembled": [
+          807,
+          0.02,
+          0.0
+        ],
+        "pcm_to_ack": [
+          807,
+          10.503,
+          3.784
+        ],
+        "ack_to_data": [
+          807,
+          45.435,
+          16.724
+        ],
+        "period": [
+          807,
+          75.119,
+          29.816
+        ]
+      },
+      "uniform": {
+        "periods": 807,
+        "wall_ms": 65191.658,
+        "guest_ms": 24021.912,
+        "in": {
+          "calls": 3196,
+          "requested_ms": 3430,
+          "wall_ms": 23719.712,
+          "guest_ms": 7242.981,
+          "backend_returns_inside": 1268,
+          "after_return_ms": 7314.908
+        },
+        "out": {
+          "calls": 810,
+          "requested_ms": 810,
+          "wall_ms": 1396.451,
+          "guest_ms": 245.514,
+          "backend_returns_inside": 807,
+          "after_return_ms": 946.968
+        },
+        "wall_wait_pct": 38.53,
+        "guest_wait_pct": 31.17
+      },
+      "stream": {
+        "early_in": 979,
+        "pcm_blocks": 972,
+        "pcm_bytes": 3981312,
+        "host_return_before_pcm": 972,
+        "host_return_before_ack": 970,
+        "collected_after_ack": 889,
+        "host_span_s": 78.5244,
+        "host_realtime_pct": 26.38,
+        "guest_span_s": 29.0121,
+        "guest_realtime_pct": 71.4
+      },
+      "music_ack_including_config": 973,
+      "in_close": [],
+      "joins": [
+        [
+          0,
+          0
+        ]
+      ],
+      "event_close": [
+        [
+          0,
+          0
+        ]
+      ],
+      "worker_step": [
+        972,
+        8.9,
+        5.524
+      ],
+      "data_intervals": [
+        971,
+        74.358,
+        29.724
+      ],
+      "longest_video_data_ms": 80612.034,
+      "worker_in": 972,
+      "worker_backend_returns": 0,
+      "worker_video_data": 0,
+      "worker_tls": 0,
+      "worker_video_tls": 0,
+      "usb_out": [
+        971,
+        2.387,
+        0.397
+      ],
+      "waits": {
+        "periods": 1,
+        "wall_ms": 78524.329,
+        "guest_ms": 29012.054,
+        "in": {
+          "calls": 3853,
+          "requested_ms": 4193,
+          "wall_ms": 28557.622,
+          "guest_ms": 8716.339,
+          "backend_returns_inside": 1541,
+          "after_return_ms": 8910.903
+        },
+        "out": {
+          "calls": 974,
+          "requested_ms": 974,
+          "wall_ms": 1691.291,
+          "guest_ms": 298.187,
+          "backend_returns_inside": 971,
+          "after_return_ms": 1116.463
+        },
+        "wall_wait_pct": 38.52,
+        "guest_wait_pct": 31.07
+      }
+    }
+  },
+  "duo65c": {
+    "stats": {
+      "lc_frames": 1062,
+      "music_data": 1062,
+      "music_ack_sent": 1063,
+      "wave_nonzero": 1042,
+      "lc_unload": 1,
+      "lc_max_ms": 17,
+      "video_data": 76,
+      "video_ack_sent": 77
+    },
+    "flow": {
+      "gap_us": 58864826,
+      "gap_in_ns": 813818500,
+      "gap_outside_ns": 58051007500,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "new",
+      "last": 0
+    },
+    "end": {
+      "ack": 77,
+      "pictures": 77,
+      "verified": 71,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 83,
+      "acknowledged": 83,
+      "retired": 77,
+      "irq26": 83
+    },
+    "capture": "stages64 53040 truncated 0",
+    "metrics": {
+      "publication": {
+        "jobs": 1062,
+        "worst": {
+          "seq": 635,
+          "slot": 3,
+          "elapsed_ms": 17,
+          "worker_ms": 11.261,
+          "until_publish_ms": 0.031,
+          "video_chunks": 0,
+          "video_boundary": 0,
+          "bulk_in": 0,
+          "backend_returns_during_step": 0
+        },
+        "held_across_video": 0,
+        "backend_overlap_jobs": 0
+      },
+      "aac_barrier_max_ms": 17,
+      "video_boundary_count": 0,
+      "scalar": {
+        "aac": [
+          864,
+          11.546,
+          6.5
+        ],
+        "wave": [
+          997,
+          0.73,
+          0.397
+        ],
+        "ack_encrypt": [
+          864,
+          0.379,
+          0.275
+        ],
+        "ack_to_next_in": [
+          864,
+          5.186,
+          1.129
+        ],
+        "usb_in": [
+          1728,
+          6.616,
+          2.045
+        ],
+        "usb_out": [
+          864,
+          1.909,
+          0.397
+        ],
+        "read_host": [
+          2592,
+          0.257,
+          0.031
+        ],
+        "write_host": [
+          864,
+          0.193,
+          0.0
+        ],
+        "sleep_in": [
+          3425,
+          2.752,
+          1.19
+        ],
+        "sleep_out": [
+          868,
+          1.15,
+          0.275
+        ],
+        "tls_to_plaintext": [
+          864,
+          6.695,
+          5.859
+        ],
+        "assembled": [
+          864,
+          0.017,
+          0.0
+        ],
+        "pcm_to_ack": [
+          864,
+          7.881,
+          3.784
+        ],
+        "ack_to_data": [
+          864,
+          28.166,
+          13.046
+        ],
+        "period": [
+          864,
+          52.098,
+          26.154
+        ]
+      },
+      "uniform": {
+        "periods": 864,
+        "wall_ms": 47514.53,
+        "guest_ms": 22256.073,
+        "in": {
+          "calls": 3425,
+          "requested_ms": 3683,
+          "wall_ms": 11980.83,
+          "guest_ms": 4225.372,
+          "backend_returns_inside": 856,
+          "after_return_ms": 4969.782
+        },
+        "out": {
+          "calls": 868,
+          "requested_ms": 868,
+          "wall_ms": 1223.332,
+          "guest_ms": 259.094,
+          "backend_returns_inside": 864,
+          "after_return_ms": 803.767
+        },
+        "wall_wait_pct": 27.79,
+        "guest_wait_pct": 20.15
+      },
+      "stream": {
+        "early_in": 1069,
+        "pcm_blocks": 1062,
+        "pcm_bytes": 4349952,
+        "host_return_before_pcm": 1062,
+        "host_return_before_ack": 1055,
+        "collected_after_ack": 960,
+        "host_span_s": 61.2392,
+        "host_realtime_pct": 36.96,
+        "guest_span_s": 28.2905,
+        "guest_realtime_pct": 80.01
+      },
+      "music_ack_including_config": 1063,
+      "in_close": [
+        [
+          0,
+          0
+        ]
+      ],
+      "joins": [
+        [
+          0,
+          0
+        ]
+      ],
+      "event_close": [
+        [
+          0,
+          0
+        ]
+      ],
+      "worker_step": [
+        1062,
+        6.875,
+        5.554
+      ],
+      "data_intervals": [
+        1061,
+        52.471,
+        26.093
+      ],
+      "longest_video_data_ms": 59034.917,
+      "worker_in": 1062,
+      "worker_backend_returns": 0,
+      "worker_video_data": 0,
+      "worker_tls": 0,
+      "worker_video_tls": 0,
+      "usb_out": [
+        1062,
+        1.912,
+        0.397
+      ],
+      "waits": {
+        "periods": 1,
+        "wall_ms": 61239.052,
+        "guest_ms": 28290.527,
+        "in": {
+          "calls": 4292,
+          "requested_ms": 4924,
+          "wall_ms": 15954.398,
+          "guest_ms": 5705.139,
+          "backend_returns_inside": 1106,
+          "after_return_ms": 6567.09
+        },
+        "out": {
+          "calls": 1066,
+          "requested_ms": 1066,
+          "wall_ms": 1509.087,
+          "guest_ms": 328.247,
+          "backend_returns_inside": 1062,
+          "after_return_ms": 966.75
+        },
+        "wall_wait_pct": 28.52,
+        "guest_wait_pct": 21.33
+      }
+    }
+  },
+  "duo65d": {
+    "stats": {
+      "lc_frames": 57,
+      "music_data": 316,
+      "music_ack_sent": 50,
+      "wave_nonzero": 45,
+      "lc_congestion_loss": 1,
+      "lc_unload": 1,
+      "lc_max_ms": 217,
+      "full_loss": 1,
+      "video_data": 62,
+      "video_ack_sent": 63
+    },
+    "flow": {
+      "gap_us": 4907765,
+      "gap_in_ns": 85053000,
+      "gap_outside_ns": 4822712500,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 0
+    },
+    "end": {
+      "ack": 63,
+      "pictures": 63,
+      "verified": 58,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 69,
+      "acknowledged": 69,
+      "retired": 63,
+      "irq26": 69
+    },
+    "capture": "stages64 18656 truncated 0",
+    "failed_publication": {
+      "jobs": 57,
+      "worst": {
+        "seq": 7,
+        "slot": 2,
+        "elapsed_ms": 217,
+        "worker_ms": 5.981,
+        "until_publish_ms": 210.449,
+        "video_chunks": 2,
+        "video_boundary": 0,
+        "bulk_in": 5,
+        "backend_returns_during_step": 3
+      },
+      "held_across_video": 2,
+      "backend_overlap_jobs": 56
+    },
+    "tail": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "video_headers_with_pending": 0
+  },
+  "duo65e": {
+    "stats": {
+      "lc_frames": 1042,
+      "music_data": 1042,
+      "music_ack_sent": 1040,
+      "wave_nonzero": 1026,
+      "lc_unload": 1,
+      "lc_max_ms": 22,
+      "video_data": 52,
+      "video_ack_sent": 53
+    },
+    "flow": {
+      "gap_us": 67715143,
+      "gap_in_ns": 1052387000,
+      "gap_outside_ns": 66662756400,
+      "gap_failures": 0,
+      "goodbye_sent": 1,
+      "goodbyes": 1,
+      "rx_failure": 0,
+      "poll_failure": 0,
+      "cancel_failure64": 0,
+      "status_release": 1
+    },
+    "gap": {
+      "resume": "continuation",
+      "last": 0
+    },
+    "end": {
+      "ack": 53,
+      "pictures": 53,
+      "verified": 47,
+      "reason": "authenticated local exit",
+      "stop": "guest_stopped",
+      "released": true,
+      "sw": 0,
+      "received": 59,
+      "acknowledged": 59,
+      "retired": 53,
+      "irq26": 59
+    },
+    "capture": "stages64 49908 truncated 0",
+    "failed_publication": {
+      "jobs": 1042,
+      "worst": {
+        "seq": 6,
+        "slot": 1,
+        "elapsed_ms": 22,
+        "worker_ms": 20.966,
+        "until_publish_ms": 0.0,
+        "video_chunks": 0,
+        "video_boundary": 0,
+        "bulk_in": 0,
+        "backend_returns_during_step": 0
+      },
+      "held_across_video": 0,
+      "backend_overlap_jobs": 0
+    },
+    "tail": [
+      [
+        80,
+        4,
+        0,
+        0
+      ],
+      [
+        81,
+        1,
+        0,
+        0
+      ],
+      [
+        81,
+        2,
+        0,
+        0
+      ]
+    ],
+    "video_headers_with_pending": 0,
+    "stream": {
+      "early_in": 1049,
+      "pcm_blocks": 1042,
+      "pcm_bytes": 4268032,
+      "host_return_before_pcm": 1042,
+      "host_return_before_ack": 1037,
+      "collected_after_ack": 952,
+      "host_span_s": 67.9549,
+      "host_realtime_pct": 32.68,
+      "guest_span_s": 26.7451,
+      "guest_realtime_pct": 83.04
+    },
+    "uniform_ms": {
+      "aac": [
+        865,
+        13.181,
+        6.592
+      ],
+      "wave": [
+        996,
+        0.815,
+        0.397
+      ],
+      "ack_encrypt": [
+        865,
+        0.419,
+        0.275
+      ],
+      "ack_to_next_in": [
+        865,
+        5.951,
+        1.129
+      ],
+      "usb_in": [
+        1730,
+        7.287,
+        2.014
+      ],
+      "usb_out": [
+        865,
+        2.184,
+        0.397
+      ],
+      "read_host": [
+        2595,
+        0.328,
+        0.031
+      ],
+      "write_host": [
+        865,
+        0.195,
+        0.0
+      ],
+      "sleep_in": [
+        3343,
+        3.209,
+        1.068
+      ],
+      "sleep_out": [
+        867,
+        1.284,
+        0.275
+      ],
+      "tls_to_plaintext": [
+        865,
+        7.597,
+        5.859
+      ],
+      "assembled": [
+        865,
+        0.019,
+        0.0
+      ],
+      "pcm_to_ack": [
+        865,
+        9.119,
+        3.754
+      ],
+      "ack_to_data": [
+        865,
+        32.664,
+        12.36
+      ],
+      "period": [
+        865,
+        61.126,
+        26.031
+      ]
+    },
+    "waits": {
+      "periods": 865,
+      "wall_ms": 55836.223,
+      "guest_ms": 21987.244,
+      "in": {
+        "calls": 3343,
+        "requested_ms": 3539,
+        "wall_ms": 14248.584,
+        "guest_ms": 3938.507,
+        "backend_returns_inside": 1182,
+        "after_return_ms": 7872.312
+      },
+      "out": {
+        "calls": 867,
+        "requested_ms": 867,
+        "wall_ms": 1409.726,
+        "guest_ms": 254.578,
+        "backend_returns_inside": 865,
+        "after_return_ms": 906.89
+      },
+      "wall_wait_pct": 28.04,
+      "guest_wait_pct": 19.07
+    },
+    "longest_data_ms": 71615.4142,
+    "music_stop_after": [
+      1042
+    ]
+  }
+}

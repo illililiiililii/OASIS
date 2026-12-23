@@ -2161,11 +2161,18 @@ next_block:
 #ifdef OASIS_WORK65
 /* Pump only after the reserved PCM slot is published. The next TLS message
  * may already be assembled, but cannot change focus/session or issue ACKs. */
-static int collect65(Projection *v)
+static int collect65(Projection *v, unsigned timeout)
 {
     Decode65 *job = v->aac65;
     if (!job || !job->pending) return 1;
-    if (WaitForSingleObject(job->done, 250) != 0) return 0;
+    unsigned state = WaitForSingleObject(job->done, timeout);
+#ifdef OASIS_PUMP65
+    if (state == 258U && !timeout) {
+        o50(82,4,job->slot,0);
+        return GetTickCount()-job->start < 250U;
+    }
+#endif
+    if (state) return 0;
     job->pending = 0;
     I30TrialChannels *c = v->shared_audio;
     o50(11,4,job->result,GetTickCount()-job->start);
@@ -2783,11 +2790,25 @@ static int microphone_message(Projection *video, unsigned flags, unsigned code,
 static int poll_worker(Projection *video);
 #endif
 
+#ifdef OASIS_PUMP65
+static int poll_projection(void *context);
+
+/* IN is still in progress. Let the USB event wait overlap a running decoder,
+ * but keep the blocking publication barrier before dispatch, focus or ACK. */
+static int wait_in65(void *context)
+{
+    Projection *v = context;
+    if (!collect65(v,0)) return 0;
+    if (v->aac65 && v->aac65->pending) return 1;
+    return poll_projection(v);
+}
+#endif
+
 static int poll_projection(void *context)
 {
     Projection *video = context;
 #ifdef OASIS_WORK65
-    if (!collect65(video)) return 0;
+    if (!collect65(video,250)) return 0;
 #endif
 #ifdef OASIS_GRACE19
     if (local_exit_pending(video)) {
@@ -3349,7 +3370,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (!poll && video.local_exit)
             poll = poll_touch;
 #endif
-#ifdef OASIS_WORK65
+#ifdef OASIS_PUMP65
+        if (video.aac65 && video.aac65->pending) poll = wait_in65;
+#elif defined(OASIS_WORK65)
         if (video.aac65 && video.aac65->pending) poll = poll_projection;
 #endif
         I30_STAGE_BEGIN(receive_tick, video.diag);

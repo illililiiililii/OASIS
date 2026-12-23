@@ -134,6 +134,9 @@ typedef struct {
 typedef struct UsbLink {
 #ifdef OASIS_NOTIFY65
     Out65 *out65;
+#ifdef OASIS_DUPLEX65
+    Out65 *in65;
+#endif
 #endif
     const UsbFunctions *api;
 #ifdef I30_FIELD_DIAGNOSTICS
@@ -312,7 +315,13 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #endif
 #ifdef OASIS_NOTIFY65
     Out65 *job = kind == USB_TRANSFER_BULK_OUT ? link->out65 : 0;
+#ifdef OASIS_DUPLEX65
+    if (kind == USB_TRANSFER_BULK_IN) job = link->in65;
+#endif
     int observed = !job;
+#ifdef OASIS_DUPLEX65
+    if (transfer && job && WaitForSingleObject(job->event, 0) == 0) observed = 1;
+#endif
 #endif
     if (!transfer) {
         USB_FIELD(link, "usb_submit_failed", kind, link->stage);
@@ -400,6 +409,13 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         aa_diag_number(L"I30_AA_DIAG usb_tls_out_close_tick=", GetTickCount());
 #endif
 #ifdef OASIS_NOTIFY65
+#ifdef OASIS_DUPLEX65
+    if (!completed && reading && job) {
+        link->in65 = 0;
+        link->batch = 0;
+        o50(81,1,1,0);
+    }
+#endif
     if (!completed && transfer == link->next_in) {
         link->batch = 0;
         OutputDebugStringW(L"O64 IN cancellation failed.\r\n");
@@ -514,6 +530,18 @@ static int write_link(void *opaque, const uint8_t *data, unsigned size)
                   size, request, 0), size, 0, USB_TRANSFER_BULK_OUT);
 }
 
+#ifdef OASIS_DUPLEX65
+/* One reader, one persistent batch. Never pass stack storage to notified IN. */
+static CE_HANDLE submit65(UsbLink *link, unsigned flags, unsigned count, uint8_t *buffer)
+{
+    if (!link->in65)
+        return link->api->bulk_transfer(link->input, 0, 0, flags, count, buffer, 0);
+    if (!link->batch || count > USB_BATCH_BYTES) return 0;
+    return link->api->bulk_transfer(link->input, (UsbNotify)0xc0632070U,
+            &link->in65->event, flags, count, link->batch, 0);
+}
+#endif
+
 static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggregate)
 {
     UsbLink *link = opaque;
@@ -573,9 +601,15 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
 #ifdef OASIS_STAGE64
             o50(64,1,request,capacity);
 #endif
+#ifdef OASIS_DUPLEX65
+            length = finish(link, submit65(link, flags, request, buffer), request, 1, USB_TRANSFER_BULK_IN);
+            if (length > 0 && link->in65 && buffer == link->staged)
+                memcpy(buffer, link->batch, (unsigned)length);
+#else
             length = finish(link, link->api->bulk_transfer(link->input, 0, 0, flags, request,
                                                           buffer, 0), request, 1,
                             USB_TRANSFER_BULK_IN);
+#endif
             }
 #ifdef OASIS_STAGE64
             o50(65,1,length,request);
@@ -654,9 +688,14 @@ static int read_pcm(void *opaque, uint8_t *data, unsigned capacity)
         link->offset == link->used && link->batch && !link->next_in &&
         transfer_allowed(link)) {
         o50(64,1,sizeof(link->staged),0);
+#ifdef OASIS_DUPLEX65
+        link->next_in = submit65(link, USB_IN | USB_NO_WAIT | USB_SHORT_TRANSFER_OK,
+                                 sizeof(link->staged), link->batch);
+#else
         link->next_in = link->api->bulk_transfer(link->input, 0, 0,
             USB_IN | USB_NO_WAIT | USB_SHORT_TRANSFER_OK,
             sizeof(link->staged), link->batch, 0);
+#endif
         if (!link->next_in) return -1;
     }
 #endif
@@ -685,6 +724,16 @@ static void start_video(void *opaque)
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     if (!link->batch)
         link->batch = LocalAlloc(0, USB_BATCH_BYTES);
+#ifdef OASIS_DUPLEX65
+    if (link->out65 && link->batch && !link->in65) {
+        Out65 *in = LocalAlloc(0, sizeof(*in));
+        if (in) {
+            in->event = CreateEventW(0, 0, 0, 0);
+            if (in->event) link->in65 = in;
+            else LocalFree(in);
+        }
+    }
+#endif
 #endif
 #ifdef I30_LOCAL_MTLS_TEST
     OutputDebugStringW(L"i30 CE USB video deadline started for the local mTLS diagnostic.\r\n");
@@ -909,6 +958,13 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
                     /* Shutdown cannot wait for a peer that already left. */
 #ifdef OASIS_NOTIFY65
                     int drained = link->api->complete(link->next_in);
+#ifdef OASIS_DUPLEX65
+                    if (link->in65 && (!drained || WaitForSingleObject(link->in65->event,0)!=0)) {
+                        link->in65 = 0;
+                        drained = 0;
+                        o50(81,1,1,0);
+                    }
+#endif
                     if (!link->api->close_transfer(link->next_in) || !drained) {
 #else
                     if (!link->api->close_transfer(link->next_in)) {
@@ -924,6 +980,14 @@ static int negotiate(UsbLink *link, CE_HANDLE device, const UsbInterface *interf
                 link->batch = 0;
 #endif
 #ifdef OASIS_NOTIFY65
+#ifdef OASIS_DUPLEX65
+                if (link->in65) {
+                    int closed = CloseHandle(link->in65->event);
+                    int freed = !LocalFree(link->in65);
+                    link->in65 = 0;
+                    o50(81,1,0,!closed || !freed);
+                }
+#endif
                 if (link->out65) {
                     int closed = CloseHandle(link->out65->event);
                     int freed = !LocalFree(link->out65);

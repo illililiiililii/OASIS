@@ -1937,6 +1937,20 @@ static int secure_read(Session *s, const I30Link *link, unsigned *channel, unsig
         else
 #endif
             fragment = output + pending->used;
+#ifdef OASIS_EDGE65
+/* build_ff10 uses the strict device authentication profile only in
+ * this translation unit. Require the enrolled PC timing harness too. */
+#if !defined(OASIS_STAGE64) || !defined(OASIS_ENROLLED) || !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error Video boundary trial is PC-only
+#endif
+        /* The next body can occupy many USB requests with the TLS record
+         * borrowed. Retire previous work here, before taking that pointer.
+         * Don't act on unverified DATA, change focus or credit this header. */
+        if (pending == &s->video_rx && first && wire_size > 512 && poll) {
+            o50(83,3,wire_size,0);
+            if (!poll(poll_context)) return -1;
+        }
+#endif
         int size = secure_read_payload(s, link, *channel, raw, (unsigned)wire_size, fragment, remaining);
         if (size <= 0)
             return -1;
