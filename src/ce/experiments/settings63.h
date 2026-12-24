@@ -54,9 +54,22 @@ static int row63(unsigned page,int i){
     case PANEL61_AUDIO:return i<4 && s->routing61>=0 && (i!=1 || (s->routing61&3)==1);
     case USB63:return i<3;
     case RESET63:return i<2 || (i==2 && s->shortcut>=0);
+#ifdef OASIS_REVIEW76
+    case REVIEW63:{
+        if(s->status!=USB55_PREVIEW)return 0;
+        if(i==4)return unpack61(&s->data)>=0;
+        int current=i ? home_state.options[i-1] : (int)home_state.prefer_home;
+        return current>=0 && value55(i)!=current;
+    }
+    case PANEL61_IMPORT:
+        if(s->status!=USB55_PREVIEW)return 0;
+        if(i==3)return s->routing61>=0 && unpack61(&s->data)>=0 && unpack61(&s->data)!=s->routing61;
+        return i==4 && s->data.footer && s->shortcut>=0 && s->data.footer!=s->shortcut+1;
+#else
     case REVIEW63:return s->status==USB55_PREVIEW && (i<4 || unpack61(&s->data)>=0);
     case PANEL61_IMPORT:return s->status==USB55_PREVIEW &&
         ((i==3 && s->routing61>=0) || (i==4 && s->data.footer && s->shortcut>=0));
+#endif
     default:return page>=11 && page<=13 && (i==2 || i==3);
     }
 }
@@ -177,7 +190,12 @@ static void paint63(H dc){
         line63(dc,1,L"줄일 음량",v>=0 && (v&3)==1 ? levels[(v>>2)&3] : L"감쇠 선택 시");
         line63(dc,2,L"프라이버시 통화",v<0 ? L"확인 필요" : v&16 ? L"운전석 선호" : L"기본");
         if(page==PANEL61_IMPORT){
+#ifdef OASIS_REVIEW76
+            line63(dc,3,L"소리 설정만 복원",s->routing61<0 || v<0 ? L"확인 필요" :
+                   s->routing61==v ? L"동일" : L"적용");
+#else
             line63(dc,3,L"소리 설정만 복원",L"적용");
+#endif
             if(s->data.footer)line63(dc,4,L"홈 하단만 복원",
                 s->shortcut==s->data.footer-1 ? L"동일" : shortcut58(s->data.footer-1));
         }
@@ -243,6 +261,10 @@ static void select63(int action){
     else if(page==USB63 && row==2)page63(RESET63);
     else if(page==REVIEW63 && row==4)page63(PANEL61_IMPORT);
     else if((page==PANEL61_IMPORT || page==REVIEW63) && !save_guard62())h->setting_error=1;
+#ifdef OASIS_REVIEW76
+    else if(page==PANEL61_IMPORT && row==3)
+        h->setting_error=!save61(unpack61(&s->data));
+#endif
     else if(page==PANEL61_IMPORT && row==4)
         h->setting_error=!select58(s->data.footer-1);
     else manage55(row);
