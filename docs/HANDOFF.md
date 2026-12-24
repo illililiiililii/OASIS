@@ -16,6 +16,8 @@
 
 - 76-7 · usb76y에서 v2 8개 값 변경 및 선택 복원 후 재백업 동일. cycle76a 98단계 중 재읽기·이동 10회 및 61개 전체 LCD 검사 통과, 같은 탭의 시작과 10회 복귀 시 CE 가용 RAM 모두 115093504 B. 실물 USB와 ACC는 미검증. 원본·A009·복구·설치 패키지 변경 없음.
 
+- 76-8 · [결과와 재현](research/gd13my-hardware-acceleration/oasis76/README.md) · [DSP](research/gd13my-hardware-acceleration/oasis76/DSP.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis76/FEATURES.md) · [실기 조건](research/gd13my-hardware-acceleration/oasis40/FIELD.md). 최종 회귀 174건, ARM 15건. 다음은 허가된 로컬 재생을 확인한 SW·DSP 대조, 개선형 22번 직접 복귀, DMB·후방 종료 증거 분리다. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 75 · 91ae822 이후
 
 - 75-1 PC ISP IRQ24의 쓰기 완료와 W1C를 AAP 수신과 독립적으로 기록한다. 첫 8장 이내 합성 화면 번호·VID2·알파·키를 함께 보존하며 기존 74 판정과 시간 제한은 유지한다. test_oasis75_camera 및 test_oasis74_camera 7건 통과. rear75a에서 FM 후 첫 후방 진입 확인 중. 실기 HOLD.
