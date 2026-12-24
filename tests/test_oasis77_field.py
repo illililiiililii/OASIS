@@ -23,6 +23,29 @@ class Field77(unittest.TestCase):
         self.assertEqual(field.budget(r)['space']['headroom_vs_virtual_delta'],0)
         self.assertEqual(r['installation'],'HOLD')
 
+    def test_distinct_usb_roles(self):
+        src=example().replace(b'NODE 61 ',b'NODE 45 Name=UFN1: Key=Drivers\\BuiltIn\\PDCI\r\nNODE 61 ')
+        src=src.replace(b'NODE NDIS ',b'NODE PDCI Dll=ISP1582Function.dll Prefix=UFN\r\nNODE NDIS ')
+        ev=field.evidence.analyze(src)['driver_evidence']
+        self.assertEqual(ev['pdci_active_nodes'],1)
+        self.assertTrue(ev['isp1582_registered'])
+        self.assertEqual(ev['physical_connector'],'unverified')
+        other=src.replace(b'PDCI\r',b'MUSBOTG\r')
+        self.assertEqual(field.evidence.analyze(other)['driver_evidence']['pdci_active_nodes'],0)
+
+    def test_sw(self):
+        with TemporaryDirectory() as tmp:
+            a,b=[Path(tmp)/name for name in ('A','B')]
+            for folder in (a,b):
+                folder.mkdir()
+                (folder/'sw_decode_bench.log').write_bytes(b'partial')
+            with self.assertRaises(ValueError):field.review_sw(a,b)
+            with self.assertRaises(ValueError):field.review_sw(a,a)
+            with patch('gates46_results.parse',return_value={'header':{'gops':1,'mask':15}}):
+                self.assertTrue(field.review_sw(a,b)['copy_checked'])
+                (b/'sw_decode_bench.log').write_bytes(b'changed')
+                with self.assertRaises(ValueError):field.review_sw(a,b)
+
     def test_extra(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)

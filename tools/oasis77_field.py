@@ -109,6 +109,28 @@ def budget(report):
     return report
 
 
+def review_sw(folder,copy):
+    from gates46_results import parse
+    source,duplicate=map(evidence._local,(folder,copy))
+    if source.samefile(duplicate):
+        raise ValueError('two separate copies required')
+    def read(directory):
+        name='sw_decode_bench.log'
+        if {p.name for p in directory.iterdir()}!={name}:
+            raise ValueError('only the SW log expected')
+        return evidence._read(directory/name)
+    data=read(source)
+    if data!=read(duplicate) or data!=read(source):
+        raise ValueError('copy mismatch')
+    try:
+        result=parse(data)
+    except (AssertionError, StopIteration, KeyError, IndexError, ArithmeticError) as exc:
+        raise ValueError('incomplete or inconsistent SW result') from exc
+    if result['header']['gops']!=1 or result['header']['mask']!=15:
+        raise ValueError('expected the isolated short comparison')
+    return dict(result,copy_checked=True,installation='HOLD')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     cmd=p.add_subparsers(dest='command',required=True)
@@ -117,9 +139,10 @@ def main():
     test=cmd.add_parser('check')
     test.add_argument('profile',choices=KITS)
     test.add_argument('root',type=Path)
-    read=cmd.add_parser('review')
-    read.add_argument('folder',type=Path)
-    read.add_argument('copy',type=Path)
+    for action in ('review','review-sw'):
+        read=cmd.add_parser(action)
+        read.add_argument('folder',type=Path)
+        read.add_argument('copy',type=Path)
     args=p.parse_args()
     if args.command=='stage':
         report=stage()
@@ -127,6 +150,8 @@ def main():
         report=lab()
     elif args.command=='check':
         report=check(args.root,args.profile)
+    elif args.command=='review-sw':
+        report=review_sw(args.folder,args.copy)
     else:
         report=budget(evidence.inspect(args.folder,args.copy))
     print(json.dumps(report,indent=2))
@@ -134,4 +159,8 @@ def main():
 
 
 if __name__=='__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError, AssertionError, LookupError, ArithmeticError, TypeError):
+        print(json.dumps(dict(status='invalid_or_incomplete',installation='HOLD')))
+        sys.exit(1)

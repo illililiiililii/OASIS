@@ -105,7 +105,14 @@ def analyze(data):
                   list(mounts.values()).count(usb) == 1)
     if not linked:
         warnings.append('usb_diskb_link_unconfirmed')
+    # The UFN registration is on PDCI. It is not a second role of the HCD port.
+    pdci = builtin.get('pdci', {})
+    function_nodes = [f for _, f in active if
+                      f.get('key', '').removeprefix('\\') == r'drivers\builtin\pdci'
+                      and re.fullmatch(r'ufn[0-9]+:', f.get('name', ''))]
     result['driver_evidence'] = dict(
+        isp1582_registered=pdci.get('dll')=='isp1582function.dll' and pdci.get('prefix')=='ufn',
+        pdci_active_nodes=len(function_nodes), physical_connector='unverified',
         active_matches=sorted(observed),
         registered_dll_matches=[k for k, v in BUILTIN_KEYS.items() if builtin.get(k, {}).get('dll') == v],
         usb_storage_nodes=len(disks), usb_diskb_link=linked,
