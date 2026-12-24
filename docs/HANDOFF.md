@@ -20,6 +20,8 @@
 
 - 78-9 · #12 닫기 완료 전 미점유 표시 문제 수정. ARM에서 기존 실패 확인 후 128회 수명 대조, 최종 기본형 lc78 별도 COW 이미지 검증. 후방 25장 합성 대조 통과가 CE 초기 표시 실패 판정을 변경하지 않는다.
 
+- 78-10 · [종합 인계](research/gd13my-hardware-acceleration/oasis78/README.md) 및 [현장 절차](research/gd13my-hardware-acceleration/oasis78/START.md). 키트와 지도 9경로 시험 종료 후 재확인. 실제 USB 작성·차량 연결 미실시. 후방 첫 검정과 가상 CE 장시간 자원 회수, 실폰 재생·음향 점유·NAVI 복귀는 별도 대기.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+78 · [현장 인계와 개발 결과](research/gd13my-hardware-acceleration/oasis78/README.md). PC DSP 완료 거부 뒤 격리, WaveOut 점유와 홈 복귀 대상 수정. 후방 첫 검정 재현과 가상 합성 원인 대조, 최초 표시 판정 실패 유지. 77 진단 원본과 지도 링크 검증. 실물 매체 작성·연결 미실시. 설치·물리 DSP·원격 실행 HOLD.
+
 77 · [PC 준비 및 검증](research/gd13my-hardware-acceleration/oasis77/README.md). Gate 0와 SW를 별도 로컬 폴더로 준비했다. 132개 매체 항목, ARM 배송 18조건, Bridge와 VID 34건, 회귀 171건 통과. 개선형 CE에서 AA 출력 선호와 장치 점유 표시를 분리하고 원상 복원했다. 12번 실폰 동시 확인은 대기다. 실제 USB 미작성, 실기 설치·물리 DSP·원격 실행 HOLD.
 
 [OASIS 76](research/gd13my-hardware-acceleration/oasis76/README.md) · .061 동적 MMU 풀과 부분 매핑을 분리 검증했다. 실폰 DSP 2세션 종료, FM 2회와 후방 4회 복귀. 카메라 해제 요청 뒤 쓰기와 실제 반환 순서를 가상 CE에서 확인했다. 개선형 USB 설정 선택 복원은 가상 매체에서 완료했다. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
