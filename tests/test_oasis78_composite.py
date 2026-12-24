@@ -17,6 +17,37 @@ class CameraTrace(unittest.TestCase):
         self.assertEqual(r['extended'],'unverified LCD')
         self.assertEqual(r['after_clear'],2)
 
+    def test_camera_key_control_without_guest(self):
+        # Never change a guest register or hide the real warning graphics.
+        # Hold each exact raw frame constant and vary a private RGB565 array.
+        from gd13my_countdown import countdown_luma
+        from gd13my_display import LcdDisplay
+        from hashlib import sha256
+        from oasis78_composite import BLACK
+        d=LcdDisplay()
+        screen=(479<<16)|799
+        d.active=(0x84000000,0,screen,13,1601,1)
+        d.uyvy=((0,)*7,(0x84177000,0,screen,0x77,41,1,(475<<16)|699))
+        d.global_alpha=(255,255)
+        d.color_key=0xf818
+        def contains(addr,size):
+            return (addr,size) in ((0x84000000,1534400),(0x84177000,685400))
+        def read(addr,size):
+            self.assertTrue(contains(addr,size))
+            return frames[addr][:size]
+        def capture():
+            return sha256(d._capture_rgb(read,contains)[1][-1152000:]).hexdigest()
+        for r in self.rows[1:-2:2]:
+            y=countdown_luma(r['expected'],720,576)
+            uyvy=bytearray(b'\x80\x00'*len(y))
+            uyvy[1::2]=y
+            frames={0x84000000:bytes(1534400),0x84177000:bytes(uyvy)}
+            self.assertEqual(capture(),BLACK)
+            frames[0x84000000]=b'\x18\xf8'*767200
+            self.assertEqual(capture(),r['video'])
+            frames[0x84000000]=bytes(1534400)
+            self.assertEqual(capture(),BLACK)
+
     def test_reject_changes_after_first_partial_lcd(self):
         for index,name,value in [(47,'video_number',0),(47,'asserted',False),(48,'epoch',2),
                                  (49,'keys',0),(49,'number',23),(50,'key',0),(-1,'ticks',1)]:

@@ -1499,13 +1499,18 @@ static int release_audio_output(Projection *video)
         video->audio_block = 0;
     }
     if (video->audio_output) {
-#ifdef OASIS_ROUTE77
+#if defined(OASIS_ROUTE77) && !defined(OASIS_LEASE78)
         /* Retire the lease before close. A failed close is not proof of silence. */
         clear61(&video->wave77);
 #endif
         MMRESULT result = i30_playback_release(video->audio_output);
 #ifdef OASIS_ROUTE77
         if (result != MMSYSERR_NOERROR) clear61(&video->monitor77);
+#ifdef OASIS_LEASE78
+        /* Release can block. Keep the observer's lease until it returns.
+         * Invalidate observation first on failure, then retire the event. */
+        clear61(&video->wave77);
+#endif
 #endif
 #ifdef OASIS_MEDIA_REJOIN
         video->close_pending = result != MMSYSERR_NOERROR;

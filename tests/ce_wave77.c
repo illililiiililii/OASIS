@@ -25,7 +25,12 @@ int EventModify(CE_HANDLE handle,uint32_t action){
     if(!(live&bit))bad++;
     if(action==3 && fail_publish && bit==2)return 0;
     if(action==3)held|=bit;
-    else if(action==2)held&=~bit;
+    else if(action==2){
+#ifdef OASIS_LEASE78
+        if(bit==2 && fail_close && (held&1))bad++;
+#endif
+        held&=~bit;
+    }
     else bad++;
     return 1;
 }
@@ -39,7 +44,13 @@ int CloseHandle(CE_HANDLE handle){
 void OutputDebugStringW(const CE_WCHAR *text){(void)text;}
 void *LocalFree(void *data){bad++;return data;}
 MMRESULT i30_playback_release(I30Playback *device){
+#ifdef OASIS_LEASE78
+    /* Yield in a synchronous close. A concurrent snapshot must not
+     * announce a free device before the caller knows the result. */
+    if(held!=(fail_publish?0:3) || device!=&out)bad++;
+#else
     if((held&2)||device!=&out)bad++;
+#endif
     return fail_close?WAVERR_STILLPLAYING:MMSYSERR_NOERROR;
 }
 int exercise(void){

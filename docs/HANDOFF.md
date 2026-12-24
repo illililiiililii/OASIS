@@ -18,6 +18,8 @@
 
 - 78-8 · [가상 CE 후방](research/gd13my-hardware-acceleration/oasis78/REAR.md) 원본 25쌍 정상, 첫 20쌍 키 0, 다음 3쌍 번호 미확인, 24쌍째 표시. 최초 8쌍과 확장 검사 모두 실패 유지. 기타 탭 재진입 4쌍 화면 대조와 판독 회귀 28건 통과. 다음은 키 쓰기 호출과 실제 화면 동기 경계 구분.
 
+- 78-9 · #12 닫기 완료 전 미점유 표시 문제 수정. ARM에서 기존 실패 확인 후 128회 수명 대조, 최종 기본형 lc78 별도 COW 이미지 검증. 후방 25장 합성 대조 통과가 CE 초기 표시 실패 판정을 변경하지 않는다.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

@@ -838,8 +838,8 @@ if __name__=='__main__':
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
         if args.lc78:
-            PINS[g.WORK/'astra78/lc78'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
-                '4a45d2349fd492e1052eb47cc933c557d22851284f39bed342d16beac46981a3')
+            PINS[g.WORK/'astra78/lease78'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+                '535943a82f9572d05aeeb43e4769e1d22588575473c9facbda84778135d176b8')
         elif args.guide73:
             # Keep the late71 owner checks and the guide60 no-music assertions.
             args.guide60 = True

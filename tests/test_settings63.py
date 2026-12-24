@@ -11,6 +11,9 @@ class Settings63(unittest.TestCase):
     def test_wave_observer_handles(self):
         arm.AudioPreemption.run_arm(self, 'ce_wave77.c')
 
+    def test_close_in_progress_does_not_advertise_free(self):
+        arm.AudioPreemption.run_arm(self,'ce_wave77.c','-DOASIS_LEASE78')
+
     def test_audio_lease_and_navigation(self):
         arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77')
 
