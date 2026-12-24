@@ -201,6 +201,28 @@ class LeaseTest(unittest.TestCase):
         self.surface.acknowledge(self.ram)
         self.assertFalse(item['fenced'])
 
+    def test_last_irq_not_sufficient(self):
+        self.start()
+        self.assertTrue(self.finish())
+        self.ram.mem_write(self.token, bytes(32))
+        self.surface.foot.bad=1
+        with self.assertRaisesRegex(ValueError, 'late DSP'):
+            self.surface.check_return(self.ram)
+        self.assertEqual(self.surface.retired,0)
+        self.assertEqual(self.surface.published,self.token)
+
+    def test_owner_change_after_last_irq(self):
+        self.start()
+        self.assertTrue(self.finish())
+        with self.assertRaisesRegex(ValueError, 'outstanding'):
+            self.surface.check_idle()
+        self.ram.mem_write(self.token,bytes(32))
+        self.surface.check_return(self.ram)
+        self.surface.check_idle()
+        self.surface.foot.bad=1
+        with self.assertRaisesRegex(ValueError,'late DSP'):
+            self.surface.check_idle()
+
     def test_overlap(self):
         struct.pack_into('<I',self.request,4,START+4)
         with self.assertRaises(ValueError):

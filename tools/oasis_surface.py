@@ -23,12 +23,29 @@ class Surface:
         self.foot = Footprint(0, PIXELS, 0, 0, 0, 0, C.addressof(U.from_buffer(self.map)))
         self.active = False
         self.seq = 0
+        self.generation = 0
         self.pending = None
         self.published = None
         self.retired = 0
 
+    def restart(self):
+        self.check_idle()
+        self.seq = 0
+        self.generation += 1
+
+    def check_idle(self):
+        """Inspect the last lease too, even if there is no next submit."""
+        if self.foot.bad:
+            raise ValueError('late DSP store in shared arena')
+        if self.active or self.pending is not None or self.published is not None:
+            raise ValueError('outstanding output lease')
+
     def check_return(self, cpu):
         if self.published is not None:
+            # A store can arrive after the C64x+ reply and IRQ acknowledgement.
+            # Never count an empty token as retirement in that case.
+            if self.foot.bad or self.foot.size:
+                raise ValueError('unsealed or late DSP store during return')
             if any(cpu.mem_read(self.published, 32)):
                 raise ValueError('shared output still owned by ARM')
             self.published = None
@@ -136,7 +153,7 @@ class Surface:
                  and not coverage['outside'] and not coverage['missing'] and
                  self.lease_intact(cpu) and
                  sha256(cpu.mem_read(self.src,self.length)).hexdigest() == self.input_hash)
-        item = dict(seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
+        item = dict(generation=self.generation, seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
                     consumed=consumed, status=status, black=data == BLACK, fenced=False,
                     input_sha256=self.input_hash, packed_sha256=sha256(data).hexdigest(), **coverage)
         self.pending = (item, valid and not drop)

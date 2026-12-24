@@ -1,0 +1,302 @@
+[
+  {
+    "cycle": 1,
+    "retired": 20,
+    "elapsed": 36.922,
+    "rss": 91418624,
+    "private": 74797056,
+    "threads": 7,
+    "python_threads": 1,
+    "handles": 239
+  },
+  {
+    "cycle": 2,
+    "retired": 20,
+    "elapsed": 71.918,
+    "rss": 92372992,
+    "private": 76136448,
+    "threads": 4,
+    "python_threads": 1,
+    "handles": 237
+  },
+  {
+    "cycle": 3,
+    "retired": 20,
+    "elapsed": 107.661,
+    "rss": 92176384,
+    "private": 76820480,
+    "threads": 4,
+    "python_threads": 1,
+    "handles": 237
+  },
+  {
+    "cycle": 4,
+    "retired": 20,
+    "elapsed": 143.347,
+    "rss": 91488256,
+    "private": 76365824,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 5,
+    "retired": 20,
+    "elapsed": 177.22,
+    "rss": 92573696,
+    "private": 76800000,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 6,
+    "retired": 20,
+    "elapsed": 213.159,
+    "rss": 91746304,
+    "private": 75472896,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 7,
+    "retired": 20,
+    "elapsed": 248.996,
+    "rss": 91754496,
+    "private": 75268096,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 8,
+    "retired": 20,
+    "elapsed": 285.001,
+    "rss": 92209152,
+    "private": 76484608,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 9,
+    "retired": 20,
+    "elapsed": 322.116,
+    "rss": 92487680,
+    "private": 78008320,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 10,
+    "retired": 20,
+    "elapsed": 357.466,
+    "rss": 92459008,
+    "private": 76308480,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 11,
+    "retired": 20,
+    "elapsed": 391.605,
+    "rss": 92246016,
+    "private": 77041664,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 12,
+    "retired": 20,
+    "elapsed": 418.49,
+    "rss": 92205056,
+    "private": 78163968,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 13,
+    "retired": 20,
+    "elapsed": 445.666,
+    "rss": 91832320,
+    "private": 75108352,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 14,
+    "retired": 20,
+    "elapsed": 479.44,
+    "rss": 92889088,
+    "private": 77381632,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 15,
+    "retired": 20,
+    "elapsed": 512.582,
+    "rss": 92606464,
+    "private": 76443648,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 16,
+    "retired": 20,
+    "elapsed": 544.272,
+    "rss": 92205056,
+    "private": 77389824,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 17,
+    "retired": 20,
+    "elapsed": 575.878,
+    "rss": 91643904,
+    "private": 75096064,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 18,
+    "retired": 20,
+    "elapsed": 613.01,
+    "rss": 93597696,
+    "private": 79261696,
+    "threads": 3,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 19,
+    "retired": 20,
+    "elapsed": 645.181,
+    "rss": 93298688,
+    "private": 77238272,
+    "threads": 3,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 20,
+    "retired": 20,
+    "elapsed": 677.031,
+    "rss": 92393472,
+    "private": 78172160,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 21,
+    "retired": 20,
+    "elapsed": 708.552,
+    "rss": 91803648,
+    "private": 77234176,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 22,
+    "retired": 20,
+    "elapsed": 741.062,
+    "rss": 92495872,
+    "private": 79392768,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 23,
+    "retired": 20,
+    "elapsed": 772.829,
+    "rss": 93442048,
+    "private": 77668352,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 24,
+    "retired": 20,
+    "elapsed": 799.76,
+    "rss": 93102080,
+    "private": 77680640,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 25,
+    "retired": 20,
+    "elapsed": 823.667,
+    "rss": 93376512,
+    "private": 78348288,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 26,
+    "retired": 20,
+    "elapsed": 848.781,
+    "rss": 92876800,
+    "private": 77750272,
+    "threads": 2,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 27,
+    "retired": 20,
+    "elapsed": 872.697,
+    "rss": 92483584,
+    "private": 79237120,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 28,
+    "retired": 20,
+    "elapsed": 898.342,
+    "rss": 91779072,
+    "private": 76967936,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 29,
+    "retired": 20,
+    "elapsed": 921.509,
+    "rss": 92176384,
+    "private": 76152832,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  },
+  {
+    "cycle": 30,
+    "retired": 20,
+    "elapsed": 951.515,
+    "rss": 92741632,
+    "private": 77656064,
+    "threads": 1,
+    "python_threads": 1,
+    "handles": 229
+  }
+]

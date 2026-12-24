@@ -135,9 +135,7 @@ class DspMixin:
                     proof = self.options.surface
                     legacy = None
                     if proof and tag == 0x802:
-                        if proof.active or proof.pending or proof.published is not None:
-                            raise ValueError('attempted reset during outstanding decode')
-                        proof.seq = 0
+                        proof.restart()
                     if proof and tag == 0x803:
                         if words != 32 or self.pending:
                             raise ValueError('overlapping decode or invalid length')

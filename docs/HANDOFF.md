@@ -8,6 +8,8 @@
 
 - 78-3 · [현장 시작 순서](research/gd13my-hardware-acceleration/oasis78/START.md). 출고 hive에서 USBFNS1 기본 및 대체 두 프로필 분리. PC 후보 0. 진단 3·SW 4 파일과 ZIP, 지도 9개 링크 검증. 가상 USB 쓰기 가능 핸들 거부. 관련 47건 통과. 실제 매체 미작성.
 
+- 78-4 · IRQ 뒤 마지막 쓰기 위반을 반환과 종료에서 검출. [PC AA·DMB 30회](research/gd13my-hardware-acceleration/oasis78/DSP.md) 600/600 반환, 종료 private +2859008 B. 전체 CE 내구와 물리 정지 증거는 별도. 후속 실폰은 returns78.json 세대별 대조를 적용한다.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

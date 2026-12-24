@@ -106,7 +106,8 @@ def run(args, *, source=None):
 
     owners = []
     def acquire(owner):
-        if proof.active or proof.pending or proof.published or job.job or v.active() or v.used():
+        proof.check_idle()
+        if job.job or v.active() or v.used():
             raise ValueError('owner still active')
         if owners:
             v.handle = v.run(0x9c68, DEVICE)
@@ -116,6 +117,7 @@ def run(args, *, source=None):
         owners.append(dict(owner=owner, start=len(args.transactions), handle=v.handle))
 
     def release(clean=True):
+        proof.check_idle()
         if clean:
             slot = v.word(VID+0x74)
             if v.active() != [slot] or v.io(CLEAN, slot)[0] != 1:
@@ -205,6 +207,7 @@ def run(args, *, source=None):
                 raise ValueError('AA restart mismatch')
     finally:
         job.close()
+    proof.check_idle()
     if (proof.retired != len(records) or not records[0]['black'] or
             len(report['responses']) != args.count+1 or
             any(r['io'] != (1,0) or r['status'] or r['submitted'] != r['consumed']

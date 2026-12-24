@@ -612,6 +612,10 @@ def launch(args, card, tmp, log):
                 import json
                 with (args.output/'worker69.json').open('x') as out:
                     json.dump(run.options.worker69_spans, out)
+        # Write only after the last worker has stopped. The LCD observer can
+        # legitimately miss a publication during a focus transition.
+        from oasis78_returns import save
+        save(args.output,run.options.surface,run.options.pictures)
         run.record('end',reason=run.reason,stop=result['stop'],released=run.released,sw=run.sw58,
                    irq26=run.irq_counts.get(26,0),received=run.received,
                    acknowledged=run.acknowledged,retired=run.options.surface.retired)
