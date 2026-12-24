@@ -9,6 +9,16 @@ from oasis62_audio import connected, snapshot
 from oasis74_bt import visible
 
 
+def levels(peaks):
+    # A muted/idle endpoint can return ~1e-9. A tiny positive float is
+    # insufficient evidence of signal. Keep the raw peak for later audits.
+    import math
+    if not peaks or not all(math.isfinite(p) and 0 <= p <= 1 for p in peaks):
+        raise ValueError('invalid meter samples')
+    return dict(peak=max(peaks), nonzero=sum(v>0 for v in peaks),
+                above_90dbfs=sum(v > 10**(-90/20) for v in peaks))
+
+
 def monitor(path, decoder, seconds):
     import psutil
     from pycaw.pycaw import AudioUtilities
@@ -37,8 +47,7 @@ def monitor(path, decoder, seconds):
             end = snapshot(path)['event_s']
             result = job.result()
             print(json.dumps(dict(t=round(time.monotonic()-start, 3), event=end,
-                                  streams=len(streams), peak=round(max(peaks), 6),
-                                  nonzero=sum(v>0 for v in peaks), visible=now-count,
+                                  streams=len(streams), **levels(peaks), visible=now-count,
                                   **result)), flush=True)
             count = now
 

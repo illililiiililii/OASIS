@@ -95,6 +95,16 @@ class Fusion(g.Interruptions):
 
     def poll_devices(self, cpu):
         super().poll_devices(cpu)
+        if (self.operator58 and not self.first and not self.reason
+                and getattr(self.args, 'ddi76', False) and self.navigation_ready):
+            # Allow an explicit snapshot of the native launcher before AA.
+            # No input injection, retry or change to the automatic entry path.
+            ctl = self.operator58
+            if monotonic() >= getattr(self, 'peek76', 0):
+                self.peek76 = monotonic()+1
+                action = ctl.path/'input'
+                if action.exists():
+                    ctl.poll(self, snapshot_only=True)
         if self.operator58 and self.first and not self.reason:
             self.operator58.poll(self)
             if self.phase57 == 'fm' and getattr(self.args, 'stage64', None) == 'late71':
@@ -344,6 +354,14 @@ class Fusion(g.Interruptions):
             w = self.monitor.wire
             s = self.monitor.stats
             tx = self.tx58
+            if getattr(self.args, 'ddi76', False) and not self.authenticated:
+                pre = (self.consent_tap_sent, self.navigation_ready, self.menu_requested,
+                       self.menu_retried, self.projection_tap_sent,
+                       self.uart.output.count(b'CShotMngr::CreateShot(24)'),
+                       self.uart.output.count(b'FAULT:'))
+                if pre != getattr(self, 'pre76', None):
+                    self.pre76 = pre
+                    self.record('boot76', flags=pre)
             if getattr(self.args,'product61',None) in ('home62','home63'):
                 serial=self.uart.output
                 report=(serial.count(b'O62 park'),serial.count(b'O62 resume'),serial.count(b'OnHardKey_NAVIMENU'),
@@ -497,8 +515,9 @@ class Fusion(g.Interruptions):
 
 
 def launch(args, card, tmp, log):
-    phone = g.Samsung()
+    phone = g.Samsung(args.samsung_port)
     try:
+        phone.require_normal()
         bulk = Bulk(phone)
         tx = watch_tx(phone)
         args.metrics.watch(phone)
@@ -676,6 +695,7 @@ if __name__=='__main__':
                         help='late71 PC worker with USB media omitted and PCM guidance retained')
     parser.add_argument('--sw-control75', action='store_true',
                         help='fixed SW control for the same enrolled guide73 DLL')
+    parser.add_argument('--samsung-port', choices=('1-1','1-2'), default='1-1')
     parser.add_argument('--ddi76', action='store_true', help='observe .061 display allocations on PC only')
     args = parser.parse_args()
     if args.ddi76 and args.stage64 != 'late71':

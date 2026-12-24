@@ -24,7 +24,7 @@ class Controls:
         print('rear',self.cycles,tick,flush=True)
         m.report_media()
 
-    def poll(self,m):
+    def poll(self,m, *, snapshot_only=False):
         now=monotonic()
         tick=m.clock_ticks()
         if self.clear_at is not None and tick>=self.clear_at:
@@ -48,6 +48,8 @@ class Controls:
         cmd=self.path/'input'
         if not cmd.exists():return
         args=cmd.read_text(encoding='ascii').split()
+        if snapshot_only and args != ['screen']:
+            return
         cmd.unlink()
         if not args:return
         op=args[0]

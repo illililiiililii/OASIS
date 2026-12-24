@@ -77,25 +77,36 @@ def stage(image, build=BUILD):
 class Samsung(PhonePort):
     closed = False
 
-    def __init__(self):
-        super().__init__(PORT, None, lambda _: None, wait_for_test=True)
+    def __init__(self, port=PORT):
+        if port not in (PORT, '1-2'):
+            raise ValueError('unverified PC phone port')
+        super().__init__(port, None, lambda _: None, wait_for_test=True)
         discover = self.backend.devices
         self.seen_samsung = False
 
         def devices():
-            rows = [row for row in discover() if row.port == PORT]
+            rows = [row for row in discover() if row.port == port]
             if not rows:
                 return []
             if len(rows) != 1 or rows[0].mass_storage:
-                raise ValueError('require one phone on port 1-1')
+                raise ValueError(f'require one phone on port {port}')
             pair = rows[0].vendor, rows[0].product
             if pair == (0x04e8, 0x6860):
                 self.seen_samsung = True
             elif not self.seen_samsung or pair != (0x18d1, 0x2d01):
-                raise ValueError('start in Samsung normal mode on port 1-1')
+                raise ValueError(f'start in Samsung normal mode on port {port}')
             return rows
 
         self.backend.devices = devices
+
+    def require_normal(self):
+        # Enumeration only. Do not let this snapshot authorize later AOA.
+        try:
+            rows = self.backend.devices()
+            if not rows or (rows[0].vendor, rows[0].product) != (0x04e8, 0x6860):
+                raise ValueError('missing normal Samsung on the selected port')
+        finally:
+            self.seen_samsung = False
 
     def reconnect(self):
         if not self.closed:
