@@ -7,6 +7,23 @@ from gd13my_countdown import DURATION, FPS
 from oasis74_camera import overlay_geometry73, state
 
 
+def key_count(display, run):
+    layout, _ = display.layout(display.active, run.contains_ram)
+    if not layout or display.color_key is None or layout[1:3] != (800, 480):
+        return None
+    buf = run.cpu.mem_read(layout[0], layout[4])
+    # Compare aligned RGB565 samples only. Cross-pixel byte hits are not keys.
+    import array
+    pixels = array.array('H')
+    stride = layout[3]
+    for offset in range(0, len(buf), stride):
+        pixels.frombytes(buf[offset:offset+1600])
+    import sys
+    if sys.byteorder != 'little':
+        pixels.byteswap()
+    return pixels.count(display.color_key)
+
+
 class FirstField:
     def __init__(self, run):
         self.run = run
@@ -33,8 +50,74 @@ class FirstField:
             self.seen.add(number)
         run.record('camera75', edge=edge, tick75=tick, seq=seq, epoch=run.starts,
                    isp=state(isp), dma=isp.last_dma, planes=planes,
-                   alpha=display.global_alpha, key=display.color_key,
+                   primary=display.layout(display.active, run.contains_ram)[0],
+                   keys=key_count(display, run), alpha=display.global_alpha, key=display.color_key,
                    asserted=isp.irq_pending(), status=isp.read(isp.IRQ_STATUS, 4),
                    expected=expected, number=number, rgb=digest)
         if edge == 'w1c' and len(self.seen) >= 2:
             isp.frame_observer = None
+
+
+def acquisition(rows):
+    """Additional PC proof only. Reject missing pairs, stale numbers and unsafe ranges."""
+    from oasis74_camera import capturing
+    black = sha256(bytes(800*480*3)).hexdigest()
+    result = []
+    start = pair = None
+    for r in rows:
+        if r['event'] == 'capture74' and r['edge'] == 'request':
+            if start:
+                raise ValueError('nested request')
+            start = r
+            seq = 0
+            numbers = set()
+            first = None
+        elif r['event'] == 'camera75':
+            if not start or r['epoch'] != start['epoch']:
+                raise ValueError('orphan field')
+            cam = r['isp']
+            dma = r['dma']
+            pa = int(dma['address'], 16)
+            end = pa + dma['pitch'] * dma['height']
+            if not (0x84000000 <= pa < end <= 0x84800000 and pa % 32 == 0
+                    and dma['pitch'] == dma['clocks'] == 1440
+                    and dma['height'] == 2*dma['field_lines'] == 576
+                    and dma['field_offset'] == '0x249'
+                    and capturing(pa, cam, r['planes'])):
+                raise ValueError('unverified capture range')
+            active = pair is None
+            if (r['seq'] != seq+1 or r['edge'] != ('dma' if active else 'w1c')
+                    or cam['frames'] != start['isp']['frames']+seq+1
+                    or cam['irq'] != start['isp']['irq']+seq+int(not active)
+                    or cam['rejected'] != start['isp']['rejected']
+                    or r['asserted'] != active or r['status'] != (256 if active else 0)):
+                raise ValueError('unpaired frame IRQ')
+            if active:
+                pair = r
+                if not seq:
+                    base = pa
+                if pa != base:
+                    raise ValueError('address changed')
+            elif r['tick75'] < pair['tick75'] or pair['expected'] != r['expected'] or pa != base:
+                raise ValueError('field changed')
+            else:
+                pair = None
+                seq += 1
+            if r['number'] is None:
+                if numbers or r['rgb'] != black or r.get('keys', 0) != 0:
+                    raise ValueError('unverified LCD')
+            elif r['number'] != r['expected'] or not r.get('keys', 1):
+                raise ValueError('stale LCD')
+            else:
+                numbers.add(r['number'])
+                if first is None:
+                    first = r['tick75']
+        elif r['event'] == 'clear' and start:
+            if pair or len(numbers)<2 or r['numbers']<2:
+                raise ValueError('missing acquisition evidence')
+            result.append(dict(pairs=seq, numbers=sorted(numbers), pa=hex(base),
+                               limit=hex(end), first_ticks=first-start['ticks']))
+            start = None
+    if start or not result:
+        raise ValueError('incomplete rear trial')
+    return result

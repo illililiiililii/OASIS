@@ -105,6 +105,12 @@ class Fusion(g.Interruptions):
                 observe(self)
 
     def request57(self):
+        if (self.phase57 == 'aa' and self.args.interruptions and
+                getattr(self.args, 'stage64', None) == 'late71'):
+            from oasis74_camera import observe
+            from oasis75_camera import FirstField
+            observe(self, "request")
+            self.rear_camera.frame_observer = FirstField(self)
         if self.phase57 == 'aa' and self.args.after_music:
             self.record('music-trigger', frames=self.monitor.stats['lc_frames'])
         super().request57()
@@ -150,6 +156,8 @@ class Fusion(g.Interruptions):
                 self.stop_trial('camera visibility')
 
     def record(self, event, **data):
+        if event == 'clear' and getattr(self.args, 'stage64', None) == 'late71':
+            self.rear_camera.frame_observer = None
         if event == 'fm-header-transition':
             from oasis68_planes import FM_BODY74
             data.update(header=self.fm_header74, body=FM_BODY74)

@@ -3,6 +3,16 @@ from gd13my_camera import CameraIsp
 
 
 class FieldEvents(unittest.TestCase):
+    def test_ignore_rgb565_pitch_padding(self):
+        from types import SimpleNamespace
+        from oasis75_camera import key_count
+        pitch = 1632
+        pixels = (bytes(1600)+b'\x18\xf8'*16)*479 + b'\x18\xf8'+bytes(1598)
+        display = SimpleNamespace(active=True, color_key=0xf818,
+            layout=lambda *_: ((4096,800,480,pitch,len(pixels)),None))
+        run = SimpleNamespace(cpu=SimpleNamespace(mem_read=lambda *_: pixels), contains_ram=None)
+        self.assertEqual(key_count(display, run), 1)
+
     def test_isp_notification_order(self):
         cam = CameraIsp(now=lambda: 0)
         events = []
@@ -27,3 +37,38 @@ class FieldEvents(unittest.TestCase):
         cam.write(cam.IRQ_STATUS, 4, cam.FRAME_IRQ)
         self.assertEqual(events, [(4096, 691200, False), ('dma', 1, 0, True),
                                   ('w1c', 1, 1, False)])
+
+    def test_acquisition_requires_real_irq_and_visible_sequence(self):
+        from oasis75_camera import acquisition
+        from copy import deepcopy
+        pa = 0x84177000
+        rows = [dict(event='capture74', edge='request', epoch=1, ticks=0,
+                     isp=dict(frames=0, rejected=0, irq=0))]
+        for i in range(2):
+            for n, edge in enumerate(('dma','w1c')):
+                rows.append(dict(event='camera75', edge=edge, epoch=1, seq=i+1,
+                    dma=dict(address=hex(pa), height=576, pitch=1440, clocks=1440,
+                             field_lines=288, field_offset='0x249'),
+                    isp=dict(address=pa, pitch=1440, active=True, lock=True,
+                             on=True, write=True, clock=True, frames=i+1,
+                             rejected=0, irq=i+n),
+                    planes=[dict(vid=2, pa=pa, dest=[0,0,800,480],
+                                 source=[700,476], stride=1440, span=685400)],
+                    tick75=i*100+n, status=0 if n else 256, asserted=not n,
+                    number=i, expected=i, keys=100))
+        rows.append(dict(event='clear', numbers=2))
+        self.assertEqual(acquisition(rows)[0]['limit'], '0x84241800')
+        for index, key, val in [(2,'status',256), (3,'number',0), (4,'keys',0)]:
+            bad = deepcopy(rows)
+            bad[index][key] = val
+            with self.assertRaises(ValueError):
+                acquisition(bad)
+        with self.assertRaises(ValueError):
+            acquisition(rows[:1]+rows[2:])
+        with self.assertRaises(ValueError):
+            acquisition(rows[:-1])
+        for r in rows[1:-1]:
+            r['dma']['address'] = '0x84750000'
+            r['isp']['address'] = r['planes'][0]['pa'] = 0x84750000
+        with self.assertRaises(ValueError):
+            acquisition(rows)
