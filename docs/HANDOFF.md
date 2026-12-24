@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 76 · 20d47ff 이후
+
+- 76-1 가상 CE 전용 --ddi76을 추가했다. .061 DDI의 두 할당 경로 PA 기록 직후와 반환 진입, camera.dll의 BA0 취득 및 4개 슬롯 구성 지점을 읽는다. 최초 DMA와 IRQ 해제 때 별도 UYVY 번호, 기본면, 키, 전체 LCD를 대조한다. 이전 카메라 회귀 9건 통과. ddi76a 진행 중. 실기 HOLD.
+
 ## OASIS 75 · 91ae822 이후
 
 - 75-1 PC ISP IRQ24의 쓰기 완료와 W1C를 AAP 수신과 독립적으로 기록한다. 첫 8장 이내 합성 화면 번호·VID2·알파·키를 함께 보존하며 기존 74 판정과 시간 제한은 유지한다. test_oasis75_camera 및 test_oasis74_camera 7건 통과. rear75a에서 FM 후 첫 후방 진입 확인 중. 실기 HOLD.

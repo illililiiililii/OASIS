@@ -45,6 +45,19 @@ class FirstField:
         if pixels and (info['width'], info['height']) == (800, 480):
             number = camera_number(lcd_pixels((800, 480), pixels))
             digest = sha256(pixels[-1152000:]).hexdigest()
+        proof = {}
+        if getattr(getattr(run, 'args', None), 'ddi76', False) and len(planes) == 1:
+            plane = planes[0]
+            if plane['vid'] == 2 and plane['dest'] == [0, 0, 800, 480]:
+                from PIL import Image
+                raw = run.cpu.mem_read(plane['pa'], plane['span'])
+                direct = display.convert_uyvy(raw, *plane['source'], plane['stride'], (800, 480))
+                plain = copy(display)
+                plain.uyvy = ()
+                _, base = plain._capture_rgb(run.cpu.mem_read, run.contains_ram)
+                proof = dict(video_number=camera_number(Image.frombytes('RGB', (800, 480), bytes(direct))),
+                             video=sha256(direct).hexdigest(),
+                             base=sha256(base[-1152000:]).hexdigest() if base else None)
         expected = isp.last_index % (DURATION * FPS)
         if number == expected:
             self.seen.add(number)
@@ -53,7 +66,7 @@ class FirstField:
                    primary=display.layout(display.active, run.contains_ram)[0],
                    keys=key_count(display, run), alpha=display.global_alpha, key=display.color_key,
                    asserted=isp.irq_pending(), status=isp.read(isp.IRQ_STATUS, 4),
-                   expected=expected, number=number, rgb=digest)
+                   expected=expected, number=number, rgb=digest, **proof)
         if edge == 'w1c' and len(self.seen) >= 2:
             isp.frame_observer = None
 

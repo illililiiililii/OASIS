@@ -524,6 +524,9 @@ def launch(args, card, tmp, log):
             tmp/'trial',phone_port=phone,display_mode=2,auto_calibrate=True,
             assist_navi_start=True,assist_touch_calibration=True,usb_clock_units=64000000,
             virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,virtual_camera=True)
+        if args.ddi76:
+            from oasis76_ddi import attach
+            attach(run, args.output)
         run.tx58 = tx
         run.monitor(args,log)
         if args.controls:
@@ -673,7 +676,10 @@ if __name__=='__main__':
                         help='late71 PC worker with USB media omitted and PCM guidance retained')
     parser.add_argument('--sw-control75', action='store_true',
                         help='fixed SW control for the same enrolled guide73 DLL')
+    parser.add_argument('--ddi76', action='store_true', help='observe .061 display allocations on PC only')
     args = parser.parse_args()
+    if args.ddi76 and args.stage64 != 'late71':
+        parser.error('DDI tracing requires the pinned late71 PC trial')
     if args.sw_control75 and (not args.guide73 or args.independent_dsp or args.first != 'sw'
                               or args.gain74 or args.swap or args.interruptions or args.dmb58):
         parser.error('SW control requires fixed SW with unmodified guide73 focus')
