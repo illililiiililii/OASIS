@@ -8,7 +8,9 @@
 
 - 77-3 · .061 가상 CE에서 UFN1/PDCI와 MUSBOTG/HCD를 구별했다. 로컬 진단 로그에 PDCI 판독 및 SW 두 사본 검증 추가. 현장 검사 20건 통과. PC는 연결 대상을 열지 않고 후보 개수만 확인한다. 다음은 음악 전송 시간축과 개선형 미디어 재검증.
 
-- 77-4 · [시간축 분석](research/gd13my-hardware-acceleration/oasis77/TIMING.md). ACK 출력 168개, STOP 전용 7개, 합계만 59개. s70a 4초창 속도·음악 DATA r=0.9941. 현재 ADB 0대, 새 비교 미실시. 보존형 118개를 포함한 PC 3구성 132개 및 배송 폴더 ARM 18조건 확인. 다음은 media77d 화면 검증이다.
+- 77-4 · [시간축 분석](research/gd13my-hardware-acceleration/oasis77/TIMING.md). ACK 출력 168개, STOP 전용 7개, 합계만 59개. s70a 4초창 속도·음악 DATA r=0.9941. 현재 ADB 0대, 새 비교 미실시. 보존형 118개를 포함한 PC 3구성 132개 및 현장 폴더 ARM 18조건 확인. 다음은 media77d 화면 검증이다.
+
+- 77-5 · [결과](research/gd13my-hardware-acceleration/oasis77/README.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis77/FEATURES.md). 개선형 media77d에서 USB→Bluetooth→USB 원상 복원, 터치 24쌍과 LCD 대조 통과. route77 PC ARM 128주기, 회귀 171건. 기존 76 해시 유지. 구형 조사 폴더 지도 복제본만 읽기 전용 통합, 수정 시 별도 복사 필수. D 20.73→25.43 GiB. 실기 설치·물리 DSP·원격 실행 HOLD. 다음은 사용자 승인된 Gate 0와 실폰 음향 검증이다.
 
 ## OASIS 76 · 20d47ff 이후
 

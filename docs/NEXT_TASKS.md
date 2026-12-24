@@ -1,5 +1,7 @@
 # 다음 작업
 
+77 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). 먼저 USB 없이 독립 Explorer와 install.a 부재를 확인한다. 별도 승인 후 Gate 0부터 단계별 수행. 실제 단자·PDCI 역할, 시동 후방 P0, HCD 단축 IN, MMU·캐시·EDMA·비정상 종료 뒤 임대는 실기 과제다. ADB 및 실제 A2DP 재생 근거가 확보되면 SW·DSP 비교, route77과 media77의 AA 음향 점유 및 반환 확인. 22·24·3번과 팝업·GPS·Engineering Mode를 승계한다.
+
 76 이후 · 무음 재시험을 피하고 A2DP 사전 재생 증거가 확보된 경우에만 SW/DSP 음악 비교를 진행한다. 후방 첫 검정 재발 시 키·기본면·원시 프레임·LCD를 정렬한다. 실제 MMU와 EDMA·캐시·커널 임대는 [FIELD](research/gd13my-hardware-acceleration/oasis40/FIELD.md)에 분리했다. 31번 실물 내구성, 22번 홈 직접 복귀와 24·3·12번, 장시간 CE 핸들·GDI, GPS·Engineering Mode·Explorer, BT·USB·AV·전화·공조·일반 팝업을 승계한다.
 
 75 이후 · 같은 guide73에서 재생이 확인된 승인 로컬 음원으로 SW·DSP의 A2DP 출력 비교. 음악 도착 시 같은 START의 98/99/13과 실제 ACK·정리 번호를 oasis66_ledger.py --rejoin으로 검증한다. 후방 첫 검정 순간에는 가시 800픽셀의 키·평면·IRQ를 동시에 확보할 때만 원인 재검토. 시동 초기 후방 문제는 FIELD 별도 유지. 31번 추가 선택 항목, 장시간 CE 자원 및 실물 DMB 공존은 미확인.

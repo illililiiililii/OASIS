@@ -145,6 +145,9 @@ typedef struct Projection {
     unsigned alternate58, shown58, params58, ready58;
 #ifdef OASIS_STATUS61
     CE_HANDLE link61, mode61;
+#ifdef OASIS_ROUTE77
+    CE_HANDLE monitor77, wave77;
+#endif
 #ifdef OASIS_IDLE62
     Idle62 quiet;
 #endif
@@ -299,6 +302,15 @@ static CE_HANDLE publish61(const CE_WCHAR *name)
     }
     return h;
 }
+#ifdef OASIS_ROUTE77
+static void wave_lease77(Projection *v)
+{
+    if (v->monitor77 && v->audio_output && !v->wave77) {
+        v->wave77 = publish61(L"OASIS.77.Wave");
+        if (!v->wave77) clear61(&v->monitor77);
+    }
+}
+#endif
 #endif
 
 #if I30_AA_DIAGNOSTICS
@@ -1487,7 +1499,14 @@ static int release_audio_output(Projection *video)
         video->audio_block = 0;
     }
     if (video->audio_output) {
+#ifdef OASIS_ROUTE77
+        /* Retire the lease before close. A failed close is not proof of silence. */
+        clear61(&video->wave77);
+#endif
         MMRESULT result = i30_playback_release(video->audio_output);
+#ifdef OASIS_ROUTE77
+        if (result != MMSYSERR_NOERROR) clear61(&video->monitor77);
+#endif
 #ifdef OASIS_MEDIA_REJOIN
         video->close_pending = result != MMSYSERR_NOERROR;
 #endif
@@ -1639,6 +1658,9 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         i30_projection_surface() == video->window) {
         if (!video->audio_output) {
             video->audio_output = i30_playback_acquire();
+#ifdef OASIS_ROUTE77
+            wave_lease77(video);
+#endif
             /* Stock UI may have preempted projection while opening WaveOut. */
             if (video->audio_output && i30_projection_surface() != video->window)
                 release_audio(video);
@@ -1807,6 +1829,9 @@ static int restore_media_focus57(Projection *v)
         v->resume_phase != RESUME_PAUSED || v->audio_state != CONFIGURED ||
         !(v->revoked_inflight & 1U) || v->audio_session != v->paused_session) return 1;
     v->audio_output = i30_playback_acquire();
+#ifdef OASIS_ROUTE77
+    wave_lease77(v);
+#endif
     if (!v->audio_output) return 1;
     if (i30_projection_surface() != v->window) {
         release_audio_output(v);
@@ -2574,6 +2599,9 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
                 break;
             if (!video->audio_output) {
                 video->audio_output = i30_playback_acquire();
+#ifdef OASIS_ROUTE77
+                wave_lease77(video);
+#endif
                 if (!video->audio_output || i30_projection_surface() != video->window) {
                     if (!lose_audio_focus(video))
                         return 0;
@@ -3503,6 +3531,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef OASIS_STATUS61
     video.link61 = publish61(L"OASIS.61.Service");
+#ifdef OASIS_ROUTE77
+    if (video.link61) video.monitor77 = publish61(L"OASIS.77.Monitor");
+#endif
 #endif
     video.video_stopped = CreateEventW(0, 1, 0, I30_AA_VIDEO_STOPPED);
 #if I30_AA_DIAGNOSTICS
@@ -3727,6 +3758,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef OASIS_STATUS61
     clear61(&video.mode61);
+#ifdef OASIS_ROUTE77
+    clear61(&video.monitor77);
+    clear61(&video.wave77);
+#endif
     clear61(&video.link61);
     OutputDebugStringW(L"O61 release\r\n");
 #endif

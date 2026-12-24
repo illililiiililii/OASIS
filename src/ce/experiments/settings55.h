@@ -34,6 +34,9 @@ typedef struct {
 #endif
     int routing61;
     uint8_t system_origin, manager_origin, status61, sleep_preview;
+#ifdef OASIS_MEDIA77
+    const W *lease77;
+#endif
 #endif
 #endif
 } Settings55;

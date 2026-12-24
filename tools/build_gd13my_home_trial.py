@@ -73,6 +73,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
+        if 'media77' in symbols: command.append('-DOASIS_MEDIA77')
         if 'review76' in symbols: command.append('-DOASIS_REVIEW76')
         if 'map65' in symbols:
             command.append('-DOASIS_MAP65')
@@ -114,6 +115,9 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         subprocess.run(command, check=True, timeout=60)
         with image.open('rb') as stream:
             elf = ELFFile(stream)
+            if 'media77' in symbols and any(s['sh_size'] and s['sh_flags'] & 3 == 3
+                                            for s in elf.iter_sections()):
+                raise ValueError('Home only copies text; mutable state must use the reserved data block')
             symtab = elf.get_section_by_name('.symtab')
             sites = {name: symtab.get_symbol_by_name(name)[0]['st_value']
                      for name in entries}
@@ -205,8 +209,9 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    review76 = map65 == 14
-    backup75 = map65 in (13, 14)
+    media77 = map65 == 15
+    review76 = map65 in (14, 15)
+    backup75 = map65 in (13, 14, 15)
     if backup75:
         map65 = 12  # reuse the clock, shortcut and approved chime configuration
     if map65 and not map64: raise ValueError("65 requires map64 ownership")
@@ -254,6 +259,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if map64: clock_symbols.update(map64=1)
         if map65: clock_symbols.update(map65=int(map65))
         if backup75: clock_symbols.update(backup75=1)
+        if media77: clock_symbols.update(media77=1)
         if review76: clock_symbols.update(review76=1)
         if map65 in (11,12):
             hooks += ((0x19208,0xe92d47f0,'bind72'),)

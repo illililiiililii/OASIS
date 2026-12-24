@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+77 · [PC 준비 및 검증](research/gd13my-hardware-acceleration/oasis77/README.md). Gate 0와 SW를 별도 로컬 폴더로 준비했다. 132개 매체 항목, ARM 배송 18조건, Bridge와 VID 34건, 회귀 171건 통과. 개선형 CE에서 AA 출력 선호와 장치 점유 표시를 분리하고 원상 복원했다. 12번 실폰 동시 확인은 대기다. 실제 USB 미작성, 실기 설치·물리 DSP·원격 실행 HOLD.
+
 [OASIS 76](research/gd13my-hardware-acceleration/oasis76/README.md) · .061 동적 MMU 풀과 부분 매핑을 분리 검증했다. 실폰 DSP 2세션 종료, FM 2회와 후방 4회 복귀. 카메라 해제 요청 뒤 쓰기와 실제 반환 순서를 가상 CE에서 확인했다. 개선형 USB 설정 선택 복원은 가상 매체에서 완료했다. 실기 설치·물리 DSP·차량 원격 실행 HOLD.
 
 [OASIS 75](research/gd13my-hardware-acceleration/oasis75/README.md) · 가상 CE와 삼성폰에서 후방 첫 DMA·IRQ 경계 재현, 같은 세션 SW→후방→DSP→DMB→SW와 인증 종료 확인. PC DSP 교대 슬롯 및 DMA 검증 수정. [35개 기능](research/gd13my-hardware-acceleration/oasis75/FEATURES.md) 중 31번 동일 파일 확인·충돌 보호·하단 선택 복원 검증. 실차 후방 P0와 실제 음악 출력 검증은 남아 있다. A010 동결, 차량 작업 HOLD.

@@ -14,6 +14,20 @@
 
 HomeState home_state;
 Settings55 settings55;
+#ifdef OASIS_MEDIA77
+static U events,opens,closes,race;
+CE_HANDLE CreateEventW(void *a,int b,int c,const CE_WCHAR *name){
+    opens++;
+    /* OASIS.61.Service, SW, DSP and OASIS.77.Monitor, Wave */
+    return (H)(name[9]=='M'?8:name[9]=='W'?16:name[9]=='D'?4:name[10]=='W'?2:1);
+}
+uint32_t GetLastError(void){return 183;}
+uint32_t WaitForSingleObject(CE_HANDLE h,uint32_t timeout){
+    if(race && (U)h==16)events=0;
+    return events&(U)h?0:258;
+}
+int CloseHandle(CE_HANDLE h){closes++;return 1;}
+#endif
 #define HIT(x,y) hit55(((y)<<16)|(x))
 int exercise(void){
     W buf[6];
@@ -42,7 +56,19 @@ int exercise(void){
     if(HIT(100,166) || HIT(600,373)!=4 || HIT(700,442)!=5)return 25;
     if(HIT(580,240)!=2)return 33;
     home_state.settings_open=MEDIA63;
+#ifdef OASIS_MEDIA77
+    if(HIT(520,180) || HIT(700,433)!=5 || HIT(705,36)!=6)return 34;
+    if(HIT(23,433)||HIT(24,404)!=5||HIT(775,463)!=5||HIT(776,433)||HIT(500,464))return 41;
+    if(snapshot77(0)[0]!='A' || snapshot77(1)[0]!=L'미')return 42;
+    events=1|8|4;
+    if(snapshot77(3)[3]!=L'안')return 43;
+    events|=16;
+    if(snapshot77(3)[3]!=L'중'||snapshot77(2)[0]!=L'미')return 44;
+    race=1;
+    if(snapshot77(3)[0]!=L'미'||opens!=closes)return 45;
+#else
     if(HIT(520,180) || HIT(700,433) || HIT(705,36)!=6)return 34;
+#endif
     U flags=HOME_AV_USB|HOME_AV_CAN_OPEN|HOME_AV_PAUSED;
     if(media_snapshot63(0,flags|HOME_AV_PRESET_MASK)!=(SEEN63|flags))return 35;
     if(media_snapshot63(1U<<16,flags)!=(SEEN63|RADIO63|(flags&~HOME_AV_SOURCE_MASK)))return 36;

@@ -15,6 +15,15 @@ static const W *option63(int i,int value){
 #ifdef OASIS_CHIME66
 #include "tones66.h"
 #endif
+#ifdef OASIS_MEDIA77
+static const W *snapshot77(int state){
+    if(!state)return L"AA 대기";
+    if(state==4 || event61(L"OASIS.77.Monitor")!=1)return L"미확인";
+    int held=event61(L"OASIS.77.Wave");
+    if(held<0 || event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
+    return held ? L"사용 중" : L"사용 안 함";
+}
+#endif
 static void page63(unsigned page){
 #ifdef OASIS_CHIME66
     cancel66();
@@ -33,6 +42,9 @@ static void page63(unsigned page){
     options54();
     if(page==LINK63 || page==INFO63 || page==MEDIA63){
         settings55.status61=observe61();
+#ifdef OASIS_MEDIA77
+        if(page==MEDIA63)settings55.lease77=snapshot77(settings55.status61);
+#endif
         check56();
     }
     settings55.routing61=read_route61();
@@ -44,7 +56,11 @@ static int row63(unsigned page,int i){
     switch(page){
     case START63:return i<5;
     case LINK63:return i==1 || i==3 || i==4;
+#ifdef OASIS_MEDIA77
+    case MEDIA63:return i==4;
+#else
     case MEDIA63:return 0;
+#endif
 #ifdef OASIS_CHIME66
     case INFO63:return i==1;
 #else
@@ -113,7 +129,12 @@ static void paint63(H dc){
     const W *hint=err ? L"저장 확인 필요" : s->thread ? L"USB 처리 중" :
         page==PANEL61_AUDIO ? L"선호 저장만 가능" :
         page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"복원 미리보기" :
-        page==MEDIA63 ? L"미디어 접근" : page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
+#ifdef OASIS_MEDIA77
+        page==MEDIA63 ? L"미디어  ·  하단 눌러 갱신" :
+#else
+        page==MEDIA63 ? L"미디어 접근" :
+#endif
+        page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
         page>=RESET63 ? L"선택 초기화" :
         page==USB63 && s->status==USB55_MEDIA ? L"USB 확인" : L"";
 #ifdef OASIS_CHIME66
@@ -159,7 +180,13 @@ static void paint63(H dc){
             line63(dc,1,L"재생 상태",playback63(av));
             line63(dc,2,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,3,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
+#ifdef OASIS_MEDIA77
+            const W *setting=h->options[2]<0 ? L"AA 출력 설정 미확인  ·  장치" :
+                    h->options[2] ? L"AA 출력 설정   USB  ·  장치" : L"AA 출력 설정   Bluetooth  ·  장치";
+            line63(dc,4,setting,s->lease77 ? s->lease77 : L"미확인");
+#else
             line63(dc,4,L"Android Auto 소리 선호",option63(3,h->options[2]));
+#endif
         }else if(page==LINK63){
             line63(dc,0,L"Android Auto",h->aa_error ? action56() :
                    mode==4 ? L"상태 확인" : mode ? L"연결됨" : L"대기");
@@ -174,7 +201,9 @@ static void paint63(H dc){
             U mb=m.free>>20;
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
-#ifdef OASIS_CHIME66
+#ifdef OASIS_MEDIA77
+            line63(dc,1,L"OASIS 개발 버전",L"77  개선형");
+#elif defined(OASIS_CHIME66)
             line63(dc,1,L"OASIS 개발 버전",L"66  개선형");
 #else
             line63(dc,1,L"개발 버전",L"63  개선형");
@@ -255,6 +284,9 @@ static void select63(int action){
     if(!row63(page,row))return;
     if(page==START63 && row==4)page63(LINK63);
     else if(page==START63)native_change55(action+1);
+#ifdef OASIS_MEDIA77
+    else if(page==MEDIA63)page63(MEDIA63);
+#endif
     else if(page==LINK63)page63(row==1 ? MEDIA63 : row==4 ? INFO63 : LINK63);
     else if(page==HOME63 && row==1)h->setting_error=!save_guard62() || !select58(!s->shortcut);
     else if(page==HOME63)native_change55(1);
