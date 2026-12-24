@@ -11,7 +11,11 @@ typedef uint64_t Q;
 extern int WriteFile(H,const void*,U,U*,void*);
 extern void GlobalMemoryStatus(Memory*);
 
-enum { USB55_BUSY=1, USB55_MEDIA, USB55_WRITE, USB55_READ, USB55_SAVED, USB55_PREVIEW };
+enum { USB55_BUSY=1, USB55_MEDIA, USB55_WRITE, USB55_READ, USB55_SAVED,
+#ifdef OASIS_BACKUP75
+       USB75_SAME, USB75_EXISTS,
+#endif
+       USB55_PREVIEW };
 typedef struct {
     H thread;
     U status, reading, detached, tick;
@@ -110,18 +114,41 @@ static U worker55(void *arg){
     uint8_t saved[PREF54_BYTES],raw[PREF54_BYTES+1];
     U count=0;
     if(!volume55())return USB55_MEDIA;
+#ifdef OASIS_BACKUP75
+    int existing=0;
+#endif
     if(!s->reading){
         if(!export54(&s->data,saved,sizeof(saved)))return USB55_WRITE;
         H h=CreateFileW(file,0x40000000U,0,0,1,0x80,0); /* CREATE_NEW */
+#ifdef OASIS_BACKUP75
+        if(!h || h==(H)-1){
+            if(GetLastError()!=80)return USB55_WRITE; /* CREATE_NEW: ERROR_FILE_EXISTS */
+            existing=1;
+        }else
+#else
         if(!h || h==(H)-1)return USB55_WRITE;
+#endif
+        {
         int ok=WriteFile(h,saved,sizeof(saved),&count,0) && count==sizeof(saved) && FlushFileBuffers(h);
         if(!CloseHandle(h) || !ok || !volume55())return USB55_WRITE;
+        }
     }
     H h=CreateFileW(file,0x80000000U,0,0,3,0x80,0);
     if(!h || h==(H)-1)return USB55_READ;
     count=0;
     int ok=ReadFile(h,raw,sizeof(raw),&count,0);
-    if(!CloseHandle(h) || !ok || count!=PREF54_BYTES)return USB55_READ;
+#ifdef OASIS_BACKUP75
+    if(!CloseHandle(h) || !ok)return s->reading ? USB55_READ : USB55_WRITE;
+    if(!volume55())return USB55_MEDIA;
+    if(existing){
+        if(count!=sizeof(saved))return USB75_EXISTS;
+        for(U i=0;i<count;i++)if(saved[i]!=raw[i])return USB75_EXISTS;
+        return USB75_SAME;
+    }
+#else
+    if(!CloseHandle(h) || !ok)return USB55_READ;
+#endif
+    if(count!=PREF54_BYTES)return USB55_READ;
     if(!s->reading){
         for(U i=0;i<count;i++)if(saved[i]!=raw[i])return USB55_WRITE;
         return USB55_SAVED;

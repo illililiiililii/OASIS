@@ -33,6 +33,7 @@ H CreateFileW(const W *path,U access,U share,void *sec,U creation,U attrs,H temp
     if(!eq55(path,L"\\DiskB\\OASIS\\settings.bin",40) || share)return (H)-1;
     if(access==0x40000000U && creation==1 && !len){++opened;return (H)1;}
     if(access==0x80000000U && creation==3 && len){++opened;return (H)2;}
+    error=access==0x40000000U && creation==1 && len ? 80:5;
     return (H)-1;
 }
 int CloseHandle(H h){++closed;return 1;}
@@ -49,6 +50,7 @@ int ReadFile(H h,void *b,U n,U *out,void *ov){
     *out=len;
     for(U i=0;i<len;i++)((uint8_t*)b)[i]=disk[i];
     if(failure==10)((uint8_t*)b)[12]^=1;
+    if(failure==11)failure=7; /* install.a appears before post-read verification */
     return 1;
 }
 int exercise(void){
@@ -61,7 +63,18 @@ int exercise(void){
     }
     failure=len=0;
     if(worker55(&s)!=USB55_SAVED || writes!=4 || len!=24)return 3;
+#ifdef OASIS_BACKUP75
+    if(worker55(&s)!=USB75_SAME || writes!=4)return 4;
+    s.data.on_boot=0;
+    if(worker55(&s)!=USB75_EXISTS || writes!=4)return 41;
+    for(len=23;len<=25;len+=2)if(worker55(&s)!=USB75_EXISTS || writes!=4)return 42;
+    len=24;
+    failure=11;
+    if(worker55(&s)!=USB55_MEDIA || writes!=4)return 43;
+    failure=0;
+#else
     if(worker55(&s)!=USB55_WRITE || writes!=4)return 4;
+#endif
     s.reading=1;
     s.data.on_boot=0;
     if(worker55(&s)!=USB55_PREVIEW || s.data.on_boot!=1)return 5;

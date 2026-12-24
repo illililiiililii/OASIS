@@ -10,6 +10,9 @@ class Panel(unittest.TestCase):
     def test_enhanced_usb(self):
         arm.AudioPreemption.run_arm(self, 'ce_backup61.c')
 
+    def test_checked_backup(self):
+        arm.AudioPreemption.run_arm(self, 'ce_backup61.c', '-DOASIS_BACKUP75')
+
     def test_empty_artist(self):
         for flags in ((), ('-DOASIS_BT61',)):
             arm.AudioPreemption.run_arm(self, 'ce_metadata61.c', *flags)

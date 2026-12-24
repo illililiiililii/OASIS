@@ -72,6 +72,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
             command.append('-DOASIS_HOME54')
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
+        if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
         if 'map65' in symbols:
             command.append('-DOASIS_MAP65')
             if symbols['map65'] in (2,3,4,5,6,7,8,9,10,11,12): command.append('-DOASIS_RETURN65')
@@ -203,6 +204,9 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
+    backup75 = map65 == 13
+    if backup75:
+        map65 = 12  # reuse the clock, shortcut and approved chime configuration
     if map65 and not map64: raise ValueError("65 requires map64 ownership")
     if map64 and not home63: raise ValueError("64 entry requires integrated 63 settings")
     if home63 and not home62: raise ValueError("Integrated settings require home62")
@@ -247,6 +251,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         clock_symbols.update(settings63=1)
         if map64: clock_symbols.update(map64=1)
         if map65: clock_symbols.update(map65=int(map65))
+        if backup75: clock_symbols.update(backup75=1)
         if map65 in (11,12):
             hooks += ((0x19208,0xe92d47f0,'bind72'),)
             clock_symbols.update(update71_back=0x1920c)

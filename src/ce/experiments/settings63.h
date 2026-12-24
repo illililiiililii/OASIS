@@ -186,6 +186,11 @@ static void paint63(H dc){
         line63(dc,0,L"시계 버튼 기능",h->clock_home ? L"홈 화면" : L"시계");
         line63(dc,1,reset_names63[2],s->shortcut<0 ? L"확인 필요" : shortcut58(s->shortcut));
     }else if(page==USB63){
+#ifdef OASIS_BACKUP75
+        if(s->status==USB75_SAME)line63(dc,0,L"USB에 백업",L"이미 저장됨");
+        else if(s->status==USB75_EXISTS)line63(dc,0,L"기존 파일 유지",L"다른 USB 사용");
+        else
+#endif
         line63(dc,0,L"USB에 백업",s->status==USB55_SAVED ? L"저장 완료" : s->status==USB55_WRITE ? L"파일 확인" : L"새 파일");
         line63(dc,1,L"USB에서 복원",s->status==USB55_READ ? L"읽기 실패" : L"미리 보기");
         line63(dc,2,L"개인 설정 초기화",L"항목 선택");

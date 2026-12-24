@@ -164,6 +164,7 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "a6468e7faa218218889e57d7b252dc3fb09b8e6dd6e927a4a1e5895a24cb1d10" if map65==13 else
                 "7091b4e8c0ccee491d60cf73a48b97e423b88b09534c80a49e7a992cb5772e99" if map65==12 else
                 "c020c775df8544f5550d4fa10021d29bcb0f0675e41674de5ef344401f196286" if map65==11 else
                 "286fa5fc2e5ffc3e4f7d367d3d9744349a7e6d30aa07569d6afa9c6cc7278054" if map65==10 else
@@ -191,9 +192,9 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
 
 def main(controls=None, *, audio50=None, offline55=None, map65=False):
     if sys.argv[1:2]==["--preview66"]:
-        if map65 not in (3,4,5,6,7,8,9,10,11,12) or not offline55 or controls is not None:
+        if map65 not in (3,4,5,6,7,8,9,10,11,12,13) or not offline55 or controls is not None:
             raise ValueError("offline chime preview only")
-    elif map65 in (4,5,6,7,8,9,10,11,12):
+    elif map65 in (4,5,6,7,8,9,10,11,12,13):
         raise ValueError("score requires isolated preview")
     elif map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
         raise ValueError("map65 requires offline backup64")
@@ -207,7 +208,7 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
             raise ValueError('isolated CE run only')
         offline_mode={'--preview66':'--home63','--map63':'--home63','--backup64':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
     native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
-    media55=offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
+    media55=map65==13 or offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment
