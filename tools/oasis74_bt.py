@@ -51,9 +51,11 @@ def touch_to_focus(rows):
     return groups
 
 
-def visible(path):
+def visible(path, decoder='dsp'):
+    if decoder not in ('sw','dsp'):
+        raise ValueError('decoder')
     count = 0
-    dsp = False
+    selected = False
     with path.open('rb') as stream:
         while line := stream.readline(65537):
             if len(line) > 65536:
@@ -62,8 +64,8 @@ def visible(path):
                 break
             r = json.loads(line)
             if r['event'] == 'start58':
-                dsp = r['decoder'] == 'dsp'
-            elif dsp and r['event'] == 'ack' and r['lcd']['visible']:
+                selected = r['decoder'] == decoder
+            elif selected and r['event'] == ('ack' if decoder == 'dsp' else 'sw58') and r['lcd']['visible']:
                 count += 1
     return count
 

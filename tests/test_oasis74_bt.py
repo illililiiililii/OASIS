@@ -32,3 +32,8 @@ class WindowsObserver(unittest.TestCase):
             path = Path(folder) / 'events.jsonl'
             path.write_text(''.join(json.dumps(r)+'\n' for r in rows) + '{"event":')
             self.assertEqual(visible(path), 2)
+            self.assertEqual(visible(path, 'sw'), 0)
+            path.write_text(''.join(json.dumps(r)+'\n' for r in [
+                start('sw'), dict(ack, event='sw58'), ack, start('dsp'), ack]))
+            self.assertEqual(visible(path, 'sw'), 1)
+            self.assertEqual(visible(path), 1)

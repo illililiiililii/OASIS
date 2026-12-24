@@ -590,6 +590,8 @@ def launch(args, card, tmp, log):
                 assert run.verified>=max(run.aa57_count,run.epoch_base58)+4
             assert run.phase57=='return' and run.verified>run.aa57_count
             assert (run.dmb_verified58 if args.dmb58 else run.fm_verified57) and not run.unresolved57
+        if args.sw_control75:
+            assert run.sw58 >= 4 and not run.observed and not run.options.pictures
         if args.swap:
             assert run.sw58 and run.observed and run.starts >= 3
     finally:
@@ -637,10 +639,15 @@ if __name__=='__main__':
                         help='PC guidance-only A2DP comparison, reply GAIN to a full gain request')
     parser.add_argument('--guide73', action='store_true',
                         help='late71 PC worker with USB media omitted and PCM guidance retained')
+    parser.add_argument('--sw-control75', action='store_true',
+                        help='fixed SW control for the same enrolled guide73 DLL')
     args = parser.parse_args()
+    if args.sw_control75 and (not args.guide73 or args.independent_dsp or args.first != 'sw'
+                              or args.gain74 or args.swap or args.interruptions or args.dmb58):
+        parser.error('SW control requires fixed SW with unmodified guide73 focus')
     if args.gain74 and not args.guide73:
         parser.error('gain74 requires --guide73')
-    if args.guide73 and (args.stage64 != 'late71' or not args.independent_dsp
+    if args.guide73 and (args.stage64 != 'late71' or not (args.independent_dsp or args.sw_control75)
                          or args.guide60 or args.after_music):
         parser.error('guide73 requires independent late71 without a USB music target')
     if args.independent_dsp and (args.stage64 not in ('admit68','peer70','split70','late71') or args.first != 'dsp' or args.swap or args.dmb58):

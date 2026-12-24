@@ -72,6 +72,10 @@ class Routes(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             audio.collect(self.path)
         self.assertEqual(invoke.call_args.args[0][-1],'kill-server')
+        invoke.side_effect=['accessory','','samsung',AUDIO,AUDIO,'']
+        with audio.connected(self.path) as sample:
+            self.assertEqual(sample()['android'], sample()['android'])
+        self.assertEqual(invoke.call_args.args[0][-1],'kill-server')
         invoke.side_effect=['normal']
         with self.assertRaises(ValueError):
             audio.collect(self.path)

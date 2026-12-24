@@ -1,5 +1,6 @@
 """Read-only local route snapshot. Never log adb, phone names, tracks or user data."""
 import argparse
+from contextlib import contextmanager
 from collections import Counter
 from hashlib import sha256
 import json
@@ -99,7 +100,8 @@ def invoke(cmd):
     return result.stdout.decode('utf-8','replace').strip()
 
 
-def collect(path):
+@contextmanager
+def connected(path):
     snapshot(path)
     mode = invoke(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
                    '-File',str(Path(__file__).with_name('return_oasis56_phone.ps1'))])
@@ -117,16 +119,23 @@ def collect(path):
         time.sleep(2)
         if invoke([*shell,'getprop','ro.product.manufacturer'])!='samsung':
             raise ValueError
-        before=snapshot(path)
-        start=time.monotonic()
-        route=summarize(invoke([*shell,'dumpsys','audio']))
-        elapsed=round((time.monotonic()-start)*1000)
-        after=snapshot(path)
-        if not any(route.values()) or after['event_s'] < before['event_s']:
-            raise ValueError
-        return dict(before=before, android=route, duration_ms=elapsed, after=after)
+        def sample():
+            before=snapshot(path)
+            start=time.monotonic()
+            route=summarize(invoke([*shell,'dumpsys','audio']))
+            elapsed=round((time.monotonic()-start)*1000)
+            after=snapshot(path)
+            if not any(route.values()) or after['event_s'] < before['event_s']:
+                raise ValueError
+            return dict(before=before, android=route, duration_ms=elapsed, after=after)
+        yield sample
     finally:
         invoke([*base,'kill-server'])
+
+
+def collect(path):
+    with connected(path) as sample:
+        return sample()
 
 
 if __name__=='__main__':
