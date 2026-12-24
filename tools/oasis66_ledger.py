@@ -6,9 +6,61 @@ from statistics import median
 from oasis65_overlap import MAX_ROWS, ROW, publication
 
 
+def resumed_jobs(rows):
+    """Identify same-START reopenings, never count a restart or gain alone.
+
+    98/99 bracket the CE ping and verified echo. 13 proves the decoder was
+    actually reopened on a subsequent DATA. Sequence is global input count,
+    including packets not submitted while playback was revoked.
+    """
+    resumed = set()
+    active = False
+    submitted = 0
+    phase = None
+    for _, tick, kind, ch, code, value, seq, _ in rows:
+        if kind == 1 and ch == 4 and code in (0x8001, 0x8002, 9):
+            active = code == 0x8001
+            phase = None
+        elif (kind, ch) == (86, 4):
+            # A focus revocation may run while handling the next DATA;
+            # it cannot account for earlier holes in an active stream.
+            phase = "released" if active and submitted <= seq <= submitted + 1 else None
+        elif ch == 0 and kind in (2, 3) and code == 19:
+            if phase and kind == 2 and value == 6:
+                if phase == "released":
+                    phase = "gain"
+            elif phase:
+                phase = "released"
+        elif (kind, ch, code) == (98, 4, 3) and phase in ("gain", "sent", "pong", "ready", "data"):
+            phase, began = "ping", tick
+        elif (kind, ch, code) == (2, 0, 11) and phase == "ping":
+            phase = "sent"
+        elif (kind, ch, code) == (1, 0, 12) and phase == "sent":
+            phase = "pong"
+        elif (kind, ch, code) == (99, 4, 4) and phase == "pong":
+            phase = "ready"
+        elif (kind, ch, code) == (1, 4, 0) and phase in ("ready", "data"):
+            phase, expected = ("data" if phase == "ready" else None), seq + 1
+        elif (kind, ch) == (13, 4):
+            if (phase != "data" or seq != expected or (code, value) != (1, 0)
+                    or tick - began > 3 * 32768):
+                raise ValueError("unverified same-START reopen")
+            phase = "open"
+        elif (kind, ch) == (74, 4):
+            submitted = seq
+            if phase == "open":
+                if seq != expected:
+                    raise ValueError("wrong resumed DATA")
+                resumed.add(seq)
+            phase = None
+    return resumed
+
+
 def ledger(rows, *, rejoin=False):
     if not rows or len(rows) >= MAX_ROWS:
         raise ValueError("missing or saturated capture")
+    resumed = resumed_jobs(rows) if rejoin else set()
+    last_job = 0
     head = peak = prior_peak = decoded = grants = 0
     fifo = []
     borrowed = job = finished = credit = stopping = None
@@ -101,8 +153,9 @@ def ledger(rows, *, rejoin=False):
             stop = True
             counts["stop"] += 1
         elif kind == 74:
-            if seq != counts["data"] or seq != decoded + 1:
+            if seq != counts["data"] or seq <= last_job or (seq != last_job + 1 and seq not in resumed):
                 raise ValueError("unattributed PCM job")
+            last_job = seq
             if stop or job or len(fifo) >= 8 or a != (head + len(fifo)) % 8:
                 raise ValueError("slot conflict")
             job = seq, a
@@ -150,6 +203,8 @@ def ledger(rows, *, rejoin=False):
         elif kind == 87:
             if not credit or credit != fifo[0] or (a, b) != (head, len(fifo)):
                 raise ValueError("wrong credit")
+            if credit[0] in resumed:
+                counts["resumed_grants"] += 1
             fifo.pop(0)
             head = (head + 1) % 8 if fifo else 0
             credit = None
@@ -190,6 +245,8 @@ def ledger(rows, *, rejoin=False):
         "discarded_before_stop": sum(len(x[2]) for x in resets if not x[1]),
         "discarded_after_stop": sum(len(x[2]) for x in resets if x[1]),
         "counts": dict(counts),
+        "without_job": counts["data"] - decoded,
+        "resumed_jobs": sorted(resumed),
         "decoded": decoded,
         "grants": grants,
         "peak": peak,
@@ -204,8 +261,13 @@ def ledger(rows, *, rejoin=False):
 
 
 if __name__ == "__main__":
+    import argparse
     import json
-    import sys
     from pathlib import Path
 
-    print(json.dumps(ledger(list(ROW.iter_unpack(Path(sys.argv[1]).read_bytes())))))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path)
+    parser.add_argument("--rejoin", action="store_true",
+                        help="audit restart and same-START reopen markers separately")
+    args = parser.parse_args()
+    print(json.dumps(ledger(list(ROW.iter_unpack(args.capture.read_bytes())), rejoin=args.rejoin)))

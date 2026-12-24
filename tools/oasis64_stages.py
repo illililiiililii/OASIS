@@ -17,7 +17,9 @@ class Stages:
         original = monitor.note
 
         def note(kind, ch, code, size):
-            if kind >= 64 or kind in (1, 2, 3, 11):
+            # 13/4 is the existing CE marker for a fresh LC decoder opened
+            # after the bounded same-START echo. Never infer this from DATA.
+            if kind >= 64 or kind in (1, 2, 3, 11) or (kind, ch) == (13, 4):
                 self.add(kind, ch, code, size)
             if kind < 64:
                 original(kind, ch, code, size)

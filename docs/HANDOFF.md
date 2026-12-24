@@ -16,6 +16,8 @@
 
 - 75-7 swap75e 미확인 1건의 분기 순서를 바로잡았다. swap75g 53장, 최종 swap75h에서 같은 세션 SW 13 → 후방 번호 8개 → DSP 6 → 순정 DMB → SW 52. 8번은 동일 tick의 기본면과 LCD 일치 후 NAVI에서 순정 무신호와 평면 해제를 확인했다. IRQ 19/19, 작업 13/13, 인증 종료, USB normal. 149건 회귀 통과. 실차 HOLD와 시동 초기 P0 분리 유지.
 
+- 75-8 음악 DATA 중 복호 미제출과 STOP 정리, 동일 START 재개 작업 및 실제 ACK를 분리했다. capture에 13/4를 유지한다. tools/oasis66_ledger.py --rejoin <stages64.bin>. 과거 7개 로그 재집계, 167건 회귀와 별도 ARM 15건 통과. DSP+A2DP 실출력·동일 START AAC·안내 통화·CE 장기 자원은 미확인. [기록](research/gd13my-hardware-acceleration/oasis75/README.md) 및 [기능표](research/gd13my-hardware-acceleration/oasis75/FEATURES.md). 모든 시험 종료, 삼성폰 일반 모드. A009·보호 정책 유지, A010 동결, 실기 설치·물리 DSP·차량 원격 실행 HOLD.
+
 ## OASIS 74 · 4982ab0 이후
 
 - 74-1 신규 후방 P0. PC late71 수동 후방 요청과 해제, 실패 시 가상 ADV7180 잠금·CCDC 클럭/쓰기·PCR·주소·stride·발행/거부·IRQ 및 평면을 기록한다. IRQ37은 카운터만 조회한다. 기존 P0 제한과 카메라 번호 기준 유지. 관련 회귀 18건 통과. rear74a 비교와 v74a 순정 터치 분기 추적 시작.
