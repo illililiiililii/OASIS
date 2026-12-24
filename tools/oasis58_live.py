@@ -693,6 +693,8 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     parser.add_argument('--independent69', dest='independent_dsp', action='store_true',
                         help='PC only: shadow-memory DSP worker with host timing')
+    parser.add_argument('--lc78', action='store_true',
+                        help='pinned late71 USB music with bounded AAC job and Wave observer')
     parser.add_argument('--gain74', action='store_true',
                         help='PC guidance-only A2DP comparison, reply GAIN to a full gain request')
     parser.add_argument('--guide73', action='store_true',
@@ -702,6 +704,8 @@ if __name__=='__main__':
     parser.add_argument('--samsung-port', choices=('1-1','1-2'), default='1-1')
     parser.add_argument('--ddi76', action='store_true', help='observe .061 display allocations on PC only')
     args = parser.parse_args()
+    if args.lc78 and (args.stage64 != 'late71' or args.guide73 or args.guide60):
+        parser.error('lc78 needs late71 with USB music')
     if args.ddi76 and args.stage64 != 'late71':
         parser.error('DDI tracing requires the pinned late71 PC trial')
     if args.sw_control75 and (not args.guide73 or args.independent_dsp or args.first != 'sw'
@@ -833,7 +837,10 @@ if __name__=='__main__':
                 'overlap1':'ee4c9a3273db61805ce30f768fb28060b19cd21f1c3e5ee4fe7e62a6b99c9d33',
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
-        if args.guide73:
+        if args.lc78:
+            PINS[g.WORK/'astra78/lc78'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+                '4a45d2349fd492e1052eb47cc933c557d22851284f39bed342d16beac46981a3')
+        elif args.guide73:
             # Keep the late71 owner checks and the guide60 no-music assertions.
             args.guide60 = True
             folder, digest = (

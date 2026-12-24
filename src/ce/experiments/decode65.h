@@ -9,7 +9,11 @@ typedef struct Decode65 {
     int16_t *output;
     unsigned bytes, session, slot, start, pending;
     int result;
+#ifdef OASIS_LC78
+    uint8_t input[LC78_CAPACITY+1]; /* queue65 reserves the last byte */
+#else
     uint8_t input[8192]; /* one ADTS frame (13-bit frame_length) */
+#endif
 } Decode65;
 
 static uint32_t decode65(void *opaque)

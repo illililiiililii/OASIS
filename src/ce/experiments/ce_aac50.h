@@ -22,6 +22,20 @@ static unsigned o50_adts(const unsigned char *p, unsigned n)
     return frames;
 }
 
+#ifdef OASIS_LC78
+/* step50 reuses exactly 1536 raw bytes. Check before opening a decoder
+ * on a renewed START, including the CRC-present ADTS form. */
+enum { LC78_RAW=1536, LC78_CAPACITY=LC78_RAW+9 };
+static int owned78(const unsigned char *expected,const unsigned char *msg,unsigned size)
+{
+    if (!msg || msg!=expected || ((uintptr_t)msg&1u) || size<=10u+7u ||
+        size>10u+LC78_CAPACITY || size>I30_TRIAL_PACKET_MAX)
+        return 0;
+    unsigned head=(msg[11]&1u)?7u:9u;
+    return size<=10u+head+LC78_RAW && o50_adts(msg+10,size-10u)==1;
+}
+#endif
+
 static int o50_asc(const unsigned char *p, unsigned n)
 {
     /* AudioSpecificConfig: AOT 2, frequency index 3, configuration 2.

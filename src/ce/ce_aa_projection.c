@@ -2347,6 +2347,10 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             video->shared_audio->receiving[0] == message &&
             length > 10U && length <= I30_TRIAL_PACKET_MAX &&
             !((uintptr_t)(message+10) & 1U) && o50_adts(message+10,length-10) == 1) {
+#ifdef OASIS_LC78
+            I30TrialChannels *q=video->shared_audio;
+            if (!q || !q->receiving || !owned78(q->receiving[0],message,length))return 0;
+#endif
             video->renewed_echo = 1;
             video->resume_phase = RESUME_GRANTED;
             return media_barrier(video);
@@ -2356,6 +2360,10 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             GetTickCount() - video->resume_tick <= 3000U && resume_owner(video) &&
             video->lc.lib && length > 10 && length <= I30_TRIAL_PACKET_MAX &&
             o50_adts(message+10,length-10) == 1) {
+#ifdef OASIS_LC78
+            I30TrialChannels *q=video->shared_audio;
+            if (!q || !q->receiving || !owned78(q->receiving[0],message,length))return 0;
+#endif
             static const uint8_t asc[] = {0x11,0x90};
             video->resume_phase = RESUME_OFF;
             if (!lc50_start(&video->lc,asc)) return 0;
@@ -2414,10 +2422,14 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             return audio_credit(video);
         }
         I30TrialChannels *c = video->shared_audio;
+#ifdef OASIS_LC78
+        if (!c || !c->receiving || !owned78(c->receiving[0],message,length))return 0;
+#else
         if (!c || !c->receiving || c->receiving[0] != message ||
             length <= 10 || length > I30_TRIAL_PACKET_MAX ||
             ((uintptr_t)(message+10) & 1) || o50_adts(message+10,length-10) != 1)
             return 0;
+#endif
 #ifdef OASIS_FOCUS57
         /* Samsung may issue STOP / new START / ADTS without re-sending
          * AudioSpecificConfig. Keep only the fact that this SETUP saw

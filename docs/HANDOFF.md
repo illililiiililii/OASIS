@@ -10,6 +10,8 @@
 
 - 78-4 · IRQ 뒤 마지막 쓰기 위반을 반환과 종료에서 검출. [PC AA·DMB 30회](research/gd13my-hardware-acceleration/oasis78/DSP.md) 600/600 반환, 종료 private +2859008 B. 전체 CE 내구와 물리 정지 증거는 별도. 후속 실폰은 returns78.json 세대별 대조를 적용한다.
 
+- 78-5 · [음악 전송 분석](research/gd13my-hardware-acceleration/oasis78/AUDIO.md). s70a 94.668초 중 AAC 구간 43.724%, DSP 중첩 0. lc78 재개 직전 소유·길이 검사와 job 입력 축소. 12건과 기본형 COW 사전 대조 통과. 실폰 재합류는 대기.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

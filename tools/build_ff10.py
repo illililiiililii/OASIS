@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False):
+    if lc78 and (stage64!='late71' or not route77 or guide60):
+        raise ValueError('78 requires the enrolled AAC worker and WaveOut observer')
     if route77 and (not status61 or stage64 not in ("late71","gain74")):
         raise ValueError("77 needs the profiled PC runtime")
     gain74 = stage64 == 'gain74'
@@ -193,6 +195,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 define('ce_aa_projection.c','OASIS_STATUS61 OASIS_RESUME61')
                 if observe61: define('ce_aa_projection.c','OASIS_OBSERVE61')
                 if route77: define('ce_aa_projection.c','OASIS_ROUTE77')
+                if lc78: define('ce_aa_projection.c','OASIS_LC78')
             if guide60:
                 for name in ('ce_aa_projection.c','ce_aa_tls.c'):
                     define(name,'OASIS_GUIDE60')
