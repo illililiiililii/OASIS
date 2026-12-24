@@ -96,6 +96,24 @@ class LeaseTest(unittest.TestCase):
         self.start()
         self.assertFalse(self.finish(seal=False))
 
+    def test_invalid_dma_cannot_resize_native_bitmap(self):
+        import ctypes
+        self.start()
+        s = self.surface
+        s.dma(self.dst, 1)
+        before = bytes(s.map)
+        for address, size in ((self.dst, -1), (self.dst, 0), (-1, 1),
+                              (0xffffffff, 2), (self.dst+PIXELS-1, 2)):
+            with self.subTest(address=address, size=size), self.assertRaises(ValueError):
+                s.dma(address, size)
+            self.assertEqual(len(s.map), PIXELS)
+            self.assertEqual(bytes(s.map), before)
+            self.assertEqual(ctypes.addressof(ctypes.c_byte.from_buffer(s.map)), s.foot.written)
+            self.assertEqual(s.dma_bytes, 1)
+        s.dma(0xffffffff, 1)  # outside the output pool, checked by region()
+        self.assertEqual(s.dma_bytes, 1)
+        self.assertTrue(self.finish())
+
     def test_late_dma(self):
         self.start()
         self.surface.seal()

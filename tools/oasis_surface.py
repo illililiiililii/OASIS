@@ -94,11 +94,11 @@ class Surface:
             raise ValueError('DMA rectangle outside output')
 
     def dma(self, dst, size):
+        # A slice must never resize the bitmap exported to the store observer.
+        self.check_dma_rows(dst, size, 1, 0)
         if dst+size <= START or dst >= LIMIT:
             return
         off = dst-self.foot.dest
-        if not self.active or off < 0 or off+size > self.foot.size:
-            raise ValueError('DMA outside output')
         self.map[off:off+size] = b'\x01'*size
         self.dma_bytes += size
 
