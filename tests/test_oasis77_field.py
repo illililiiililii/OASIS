@@ -33,6 +33,14 @@ class Field77(unittest.TestCase):
         other=src.replace(b'PDCI\r',b'MUSBOTG\r')
         self.assertEqual(field.evidence.analyze(other)['driver_evidence']['pdci_active_nodes'],0)
 
+    def test_missing_or_unexpected_platform(self):
+        src=example().replace(b'OS major=6',b'OS major=5').replace(b'arch=5',b'arch=0')
+        result=field.budget(field.evidence.analyze(src))
+        self.assertTrue({'unexpected_os','screen_unconfirmed','volume_report_incomplete',
+                         'arm_unconfirmed'}<=set(result['flags']))
+        self.assertEqual(result['assessment'],'review_flags')
+        self.assertEqual(result['installation'],'HOLD')
+
     def test_sw(self):
         with TemporaryDirectory() as tmp:
             a,b=[Path(tmp)/name for name in ('A','B')]

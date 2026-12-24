@@ -24,6 +24,8 @@ COPIES = 2
 class FileExtent:
     """Single-threaded virtual USB extent. Reads stay on one pinned descriptor."""
     def __init__(self, handle, size):
+        if handle.writable():
+            raise ValueError('Staged payload must be opened read-only')
         if os.fstat(handle.fileno()).st_size != size:
             raise ValueError('Staged file length changed before open')
         self.handle, self.size = handle, size

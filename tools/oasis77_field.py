@@ -102,9 +102,23 @@ def budget(report):
         report['flags'].append('explorer_not_seen')
     if not report['stock']['match_119'] or report['stock']['extra_count']:
         report['flags'].append('app_inventory_review')
+    # Also flag contradictions in otherwise complete-looking PC copies.
+    if (report['os'].get('major'),report['os'].get('minor'))!=(6,0):
+        report['flags'].append('unexpected_os')
+    if (report['screen'].get('width'),report['screen'].get('height'))!=(800,480):
+        report['flags'].append('screen_unconfirmed')
+    if report['cpu'].get('arch')!=5:
+        report['flags'].append('arm_unconfirmed')
+    if any(not v.get('block') or 'available' not in v for v in report['volumes'].values()):
+        report['flags'].append('volume_report_incomplete')
+    if not report['memory'].get('physical') or not report['memory'].get('available'):
+        report['flags'].append('ram_unconfirmed')
+    if not report['driver_evidence']['usb_diskb_link']:
+        report['flags'].append('usb_source_unconfirmed')
     report['space']=dict(available=available,virtual_delta=required,
                          virtual_return_delta=166450688-166250496,
                          headroom_vs_virtual_delta=available-required)
+    report['assessment']='review_flags' if report['flags'] else 'manual_review_only'
     report['manual_checks']=['identity_061','independent_explorer','RBMedia_placement',
                              'power','storage_health','recovery_media','separate_approval']
     return report
