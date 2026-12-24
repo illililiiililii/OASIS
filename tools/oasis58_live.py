@@ -158,6 +158,17 @@ class Fusion(g.Interruptions):
     def record(self, event, **data):
         if event == 'clear' and getattr(self.args, 'stage64', None) == 'late71':
             self.rear_camera.frame_observer = None
+        if event == 'nav' and 'dmb' in data and getattr(self.args, 'stage64', None) == 'late71':
+            from oasis68_planes import overlay_geometry73
+            # The stock renderer omits uyvy_planes on a primary-only LCD.
+            # Require a separate live register check, never treat missing as zero.
+            data['geometry75'] = overlay_geometry73(self.display, self.contains_ram)
+            if (data['dmb'] is True and data['planes'] in (None, 0)
+                    and not data['geometry75'] and data.get('unresolved') == 0):
+                data['planes'] = 0
+                self.paint_dmb75 = False
+            else:
+                self.stop_trial('incomplete DMB handoff')
         if event == 'fm-header-transition':
             from oasis68_planes import FM_BODY74
             data.update(header=self.fm_header74, body=FM_BODY74)
@@ -447,6 +458,18 @@ class Fusion(g.Interruptions):
             lcd=sha256(rgb[-1152000:]).hexdigest() if rgb else None
             self.base_fm74 = primary
             self.record('layers', primary=primary, lcd=lcd)
+            # Like FM, check ownership before the generic stock-screen matcher.
+            # A single previous base is never a DMB frame. Require independent
+            # stock confirmation at the original NAVI deadline.
+            if (self.phase57 == 'dmb' and getattr(self.args, 'stage64', None) == 'late71'
+                    and self.args.dmb58 and self.args.interruptions
+                    and not getattr(self, 'paint_dmb75', False)
+                    and self.rear_camera.started is None and self.notarget61
+                    and getattr(self, 'primary_epoch61', None) == self.starts
+                    and primary and primary == lcd == self.primary61
+                    and self.trace_primary61()):
+                self.paint_dmb75 = True
+                return True
             if (self.phase57=='fm' and getattr(self,'fm_cycle67',False)
                     and getattr(self,'rows68',None) and primary==lcd and rgb):
                 from oasis68_planes import lines, finish
@@ -576,6 +599,7 @@ def launch(args, card, tmp, log):
             assert not args.stages64.dropped, 'incomplete PC timing trace'
         assert not run.unresolved57, 'unverified display during handoff'
         assert not hasattr(run, 'pending74'), 'unconfirmed camera DMA'
+        assert not getattr(run, 'paint_dmb75', False), 'incomplete DMB paint'
         assert not getattr(run, 'paint_pending73', False), 'incomplete FM paint'
         if args.manual_exit:
             assert run.reason=='authenticated local exit' and run.verified>=4

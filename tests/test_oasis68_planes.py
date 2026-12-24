@@ -131,6 +131,35 @@ class Plane(unittest.TestCase):
         self.assertEqual((m.acks, m.observed, m.verified), (2, 2, 1))
         self.assertEqual(m.record.call_args.args[0], "no-target61")
 
+        m.phase57, m.args = 'dmb', N(trace_primary61=True, stage64='late71',
+                                      dmb58=True, interruptions=True)
+        m.previous_ack_tick, m.acks, m.observed = 3, 1, 1
+        with patch("oasis58_live.screen", return_value=lcd):
+            self.assertTrue(m.transition57())
+        self.assertTrue(m.paint_dmb75)
+        self.assertEqual(m.record.call_args.args[0], 'no-target61')
+        self.assertEqual((m.acks, m.observed, m.verified), (2,2,1))
+
+    def test_dmb_requires_confirmed_paint_after_hidden_base(self):
+        from oasis58_review import pictures61
+        rows = [dict(event='start58', decoder='dsp', stream=1, base=0),
+                dict(event='primary61', primary='base', at_failure=False),
+                dict(event='dmb'),
+                dict(event='layers', primary='base', lcd='base', pictures=1, ticks=8),
+                dict(event='no-target61', primary='base', pictures=1, seq=1,
+                     owner='dmb', no_target=True, matches_start=True, ticks=8),
+                dict(event='nav', dmb=True, planes=0, unresolved=0, geometry75=[]),
+                dict(event='end', pictures=1, retired=1)]
+        self.assertEqual(pictures61(rows)['errors'], [])
+        for index, data in ((1, dict(primary='old')), (2, dict(event='fm')),
+                            (3, dict(lcd='different')), (3, dict(ticks=7)), (4, dict(matches_start=False)),
+                            (4, dict(no_target=False)), (5, dict(planes=1)),
+                            (5, dict(dmb=False)), (5, dict(unresolved=1)), (5, dict(geometry75=[1]))):
+            bad=rows.copy()
+            bad[index]=dict(bad[index], **data)
+            self.assertTrue(pictures61(bad)['errors'])
+        self.assertTrue(pictures61(rows[:5]+rows[-1:])['errors'])
+
     def test_scaled_plane_is_diagnostic_only(self):
         from types import SimpleNamespace
         from oasis68_planes import overlay_geometry73

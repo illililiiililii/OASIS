@@ -44,6 +44,8 @@ def pictures61(rows):
     visible = hidden = transitions = fills = unknown = seen = base = 0
     decoder = None
     errors = []
+    dmb_pending = in_dmb = False
+    primary = None
     painting = False
     layers = setup = pending = header = initial = raw = None
     waiting_clear = False
@@ -52,8 +54,28 @@ def pictures61(rows):
     cancelled = False
     for r in rows:
         event = r['event']
+        if event == 'start58':
+            primary = None
+        if event == 'primary61' and not r.get('at_failure'):
+            primary = r['primary']
         if event == 'layers':
             layers = r
+        if dmb_pending and event in ('nav', 'start58', 'rear', 'end', 'fm', 'dmb'):
+            if (event != 'nav' or r.get('dmb') is not True or r.get('planes') != 0
+                    or r.get('geometry75') != []
+                    or r.get('unresolved') != 0):
+                errors.append('unfinished DMB paint')
+            dmb_pending = False
+        if event in ('dmb', 'nav', 'start58', 'rear', 'end', 'fm'):
+            in_dmb = event == 'dmb'
+        if event == 'no-target61' and r.get('owner') == 'dmb':
+            if (not in_dmb or dmb_pending or not layers or not primary or r.get('no_target') is not True
+                    or r.get('matches_start') is not True or 'ticks' not in r
+                    or layers.get('ticks') != r['ticks']
+                    or not (primary == r.get('primary') == layers.get('primary') == layers.get('lcd'))
+                    or layers.get('pictures') != r.get('pictures') or decoder != 'dsp'):
+                errors.append('unverified DMB base')
+            dmb_pending = True
         if event == 'capture74':
             from oasis74_camera import acquired, setup_plane, setup_witness
             isp = r['isp']
@@ -160,6 +182,8 @@ def pictures61(rows):
                 transitions+=1
             else:
                 unknown+=1
+    if dmb_pending:
+        errors.append('missing DMB confirmation')
     if waiting_clear:
         errors.append('missing camera release')
     if painting:
