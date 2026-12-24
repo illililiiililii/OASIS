@@ -126,7 +126,9 @@ class Fusion(g.Interruptions):
                 self.record('rear72-conflict', phase=self.phase57)
                 return
             from oasis74_camera import observe
+            from oasis75_camera import FirstField
             observe(self, "request")
+            self.rear_camera.frame_observer = FirstField(self)
             self.manual_rear72 = True
             self.phase57 = 'rear'
             self.camera57 = set()
@@ -135,6 +137,7 @@ class Fusion(g.Interruptions):
             self.deadline57_source()
         elif self.manual_rear72:
             from oasis74_camera import observe
+            self.rear_camera.frame_observer = None
             observe(self, "clear")
             if hasattr(self, "pending74"):
                 self.stop_trial("unconfirmed camera DMA")

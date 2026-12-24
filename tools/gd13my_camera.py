@@ -51,14 +51,19 @@ class CameraIsp(ResetBank):
         self.last_index = -1
         self.frames = self.skipped = self.rejected = self.completed_irqs = 0
         self.last_dma = None
+        self.frame_observer = None
 
     def write(self, offset, size, value):
+        retired = False
         if offset == self.IRQ_STATUS and size == 4:
             pending = self.read(offset, size)
             if pending & value & self.FRAME_IRQ:
                 self.completed_irqs += 1
+                retired = True
             value = pending & ~value
         super().write(offset, size, value)
+        if retired and self.frame_observer:
+            self.frame_observer('w1c')
 
     def irq_pending(self):
         return bool(self.read(self.IRQ_STATUS, 4) & self.read(self.IRQ_ENABLE, 4))
@@ -108,6 +113,8 @@ class CameraIsp(ResetBank):
                 write_ram(address + row * pitch, bytes(pixels[offset:offset + width * 2]))
         self.frames += 1
         super().write(self.IRQ_STATUS, 4, self.read(self.IRQ_STATUS, 4) | self.FRAME_IRQ)
+        if self.frame_observer:
+            self.frame_observer('dma')
 
     def report(self):
         return {'decoder_reads': self.decoder.reads, 'decoder_writes': self.decoder.writes,
