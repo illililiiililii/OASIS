@@ -14,6 +14,8 @@
 
 - 78-6 · PC DSP 완료 거부·예외 뒤 유휴 오판 4조건 재현 및 수정. 격리된 객체 재사용과 재시작 금지. 관련 회귀 56건, 변경 후 AA/DMB 짧은 GOP 2회 24/24 반환. 물리 RAM 회수는 허용하지 않는다.
 
+- 78-7 · 개선형 map65=18 홈 터치의 첫 창과 서비스 상태를 보존하고 재개 전 재검사한다. ARM 10가지 거절과 정상 복귀 확인. [진행표](research/gd13my-hardware-acceleration/oasis78/FEATURES.md)에서 실제 폰 왕복은 분리. 가상 LCD 첫 8쌍 검정은 미해결.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

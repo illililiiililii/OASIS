@@ -1910,6 +1910,28 @@ static void poll_clock(CE_HANDLE input, uint32_t tick)
 #ifdef OASIS_HOME54
 /* Navigation UI thread only. Keep the module resident like the .061 menu.
  * Never toggle an already open projection or dispatch through the camera. */
+#ifdef OASIS_TOUCH78
+/* A Home tap on a parked session must not become a fresh toggle when
+ * the link vanishes between DOWN, UP and dismissal of the Home window. */
+typedef struct {CE_HANDLE window; int service;} HomeTarget78;
+extern HomeTarget78 touch78;
+static void press78(void)
+{
+    touch78.window=FindWindowW(projection_class,0);
+    touch78.service=event61(L"OASIS.61.Service");
+}
+static int same78(HomeTarget78 target)
+{
+    return target.service>=0 && FindWindowW(projection_class,0)==target.window &&
+           event61(L"OASIS.61.Service")==target.service;
+}
+static int resume78(HomeTarget78 target, CE_HANDLE map)
+{
+    return target.window && target.service==1 && same78(target) &&
+           link62(map,O62_RESUME)==O62_HANDLED;
+}
+#endif
+
 static void launch_projection54(void)
 {
     HomeState *s=&home_state;
@@ -1920,9 +1942,23 @@ static void launch_projection54(void)
 #ifdef OASIS_HOME61
     settings55.status61=observe61();
 #ifdef OASIS_HOME62
+#ifdef OASIS_TOUCH78
+    HomeTarget78 target=touch78;
+    if(!same78(target)){
+        InvalidateRect(s->panel,&header,0);
+        return;
+    }
+#endif
     if(s->aa_error<2 && link62(map,O62_QUERY)==O62_PARKED) {
+#ifdef OASIS_TOUCH78
+        if(!target.service)return;
+#endif
         close_home(1);
+#ifdef OASIS_TOUCH78
+        if(!resume78(target,map))
+#else
         if(link62(map,O62_RESUME)!=O62_HANDLED)
+#endif
             OutputDebugStringW(L"O62 resume cancelled\r\n");
         return;
     }
@@ -1949,7 +1985,11 @@ static void launch_projection54(void)
         Launch launch=dll ? (Launch)GetProcAddressW(dll,L"I30ToggleProjection") : 0;
         if (launch && display_allowed(map) && stock_home_active_shot()==12) {
             close_home(1);
-            if (display_allowed(map) && stock_home_active_shot()==12 && launch(map)) {
+            if (display_allowed(map) && stock_home_active_shot()==12 &&
+#ifdef OASIS_TOUCH78
+                !target.service && same78(target) &&
+#endif
+                launch(map)) {
                 s->aa_error=0;
                 /* Only a launch from this card gets a return to Home. No
                  * foreground change until the projection window is gone. */
@@ -2017,6 +2057,9 @@ int i30_home_message(CE_HANDLE window, uint32_t msg, uint32_t position, uint32_t
     if (msg == WM_DOWN) {
         state->gesture = OWNER_PANEL;
         state->pressed = hit_shortcut(x,y);
+#ifdef OASIS_TOUCH78
+        if(state->pressed==AA_ACTION)press78();
+#endif
         state->down_x = x;
         state->down_y = y;
         if (state->pressed)

@@ -164,6 +164,7 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
                 expected[name]=(expected[name][0],'9262f26a1e1010c04cd0efae627dbdc1e11912143a4c23c48a77387cc1934e31')
         if integrated:
             expected[name]=(expected[name][0],
+                "d2bc61ca4b998a2e2b2c37d0fdbe9051ca1eac7b9bcc2ccc6679a060a6fbab60" if map65==18 else
                 "35eb5ec85c6b1687c4ce9d45fa2f08a0de3ff365ad7d1ca35bdfc5e14e0de42f" if map65==17 else
                 "a0f8108f3e9eff22742eae986bef34a776747b17b1d425bb6a727a1a599c9587" if map65==16 else
                 "18c235f4e748084a13b093e11a7fb5b0e99171f62b87249173a032d2ae1d68f3" if map65==15 else
@@ -196,9 +197,9 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
 
 def main(controls=None, *, audio50=None, offline55=None, map65=False):
     if sys.argv[1:2]==["--preview66"]:
-        if map65 not in (3,4,5,6,7,8,9,10,11,12,13,14,15,16,17) or not offline55 or controls is not None:
+        if map65 not in (3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18) or not offline55 or controls is not None:
             raise ValueError("offline chime preview only")
-    elif map65 in (4,5,6,7,8,9,10,11,12,13,14,15,16,17):
+    elif map65 in (4,5,6,7,8,9,10,11,12,13,14,15,16,17,18):
         raise ValueError("score requires isolated preview")
     elif map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
         raise ValueError("map65 requires offline backup64")
@@ -212,7 +213,7 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
             raise ValueError('isolated CE run only')
         offline_mode={'--preview66':'--home63','--map63':'--home63','--backup64':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
     native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
-    media55=map65 in (13,14,15,16,17) or offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
+    media55=map65 in (13,14,15,16,17,18) or offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment

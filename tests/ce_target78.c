@@ -1,0 +1,70 @@
+#define OASIS_HOME54
+#define OASIS_HOME55
+#define OASIS_HOME56
+#define OASIS_HOME58
+#define OASIS_HOME59
+#define OASIS_HOME60
+#define OASIS_HOME61
+#define OASIS_HOME62
+#define OASIS_NATIVE55
+#define OASIS_SETTINGS63
+#define OASIS_MEDIA77
+#define OASIS_ROUTE78
+#define OASIS_TOUCH78
+#define I30_NATIVE_CLOCK
+#include "../src/ce/gd13my_home.c"
+
+HomeTarget78 touch78;
+static unsigned mask, sent, called;
+static int parked;
+
+CE_HANDLE FindWindowW(const W *cls,const W *title){
+    return mask&1 ? (H)4 : (H)3;
+}
+CE_HANDLE CreateEventW(void *a,int b,int c,const W *name){
+    return (H)(name[0]=='O'?1:name[20]=='C'?2:3);
+}
+uint32_t GetLastError(void){return 183;}
+uint32_t WaitForSingleObject(H h,uint32_t ms){
+    if(h==(H)1)return mask&2?258:mask&4?UINT32_MAX:0;
+    if(h==(H)2)return mask&8?0:258;
+    return mask&16?258:0;
+}
+int CloseHandle(H h){return 1;}
+H stock_home_current_window(void){return (H)5;}
+uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
+    *id=(mask&32)&&h==(H)3?2:1;
+    return (mask&64)&&h==(H)3?2:1;
+}
+H GetWindow(H h,unsigned op){return mask&128?(H)8:(H)5;}
+unsigned stock_home_active_shot(void){return mask&256?24:12;}
+int stock_home_tpeg_visible(void){return !!(mask&512);}
+int IsWindowVisible(H h){return 0;}
+H WindowFromPoint(CePoint p){return 0;}
+void stock_home_navigation(unsigned op){called++;}
+void OutputDebugStringW(const W *msg){}
+int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
+    if(w!=(H)3||msg!=O62_MESSAGE||op!=O62_RESUME||owner!=5){called++;return 0;}
+    sent++;
+    if(!parked)return 0;
+    parked=0;
+    return O62_HANDLED;
+}
+
+int exercise(void){
+    mask=0;
+    press78();
+    for(mask=1;mask<1024;mask<<=1){
+        parked=1;
+        if(resume78(touch78,(H)5)||!parked||sent||called)return mask;
+    }
+    mask=0;
+    if(!resume78(touch78,(H)5)||parked||sent!=1||called)return 1001;
+    if(resume78(touch78,(H)5)||parked||sent!=2||called)return 1002;
+    mask=2;
+    press78();
+    if(!same78(touch78))return 1003;
+    mask=0;
+    if(same78(touch78)||resume78(touch78,(H)5)||sent!=2)return 1004;
+    return 0;
+}
