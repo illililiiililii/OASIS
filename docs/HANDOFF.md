@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 77 · ac5b336 이후
+
+- 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.
+
 ## OASIS 76 · 20d47ff 이후
 
 - 76-1 가상 CE 전용 --ddi76을 추가했다. .061 DDI의 두 할당 경로 PA 기록 직후와 반환 진입, camera.dll의 BA0 취득 및 4개 슬롯 구성 지점을 읽는다. 최초 DMA와 IRQ 해제 때 별도 UYVY 번호, 기본면, 키, 전체 LCD를 대조한다. 이전 카메라 회귀 9건 통과. ddi76a 진행 중. 실기 HOLD.

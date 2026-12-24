@@ -1,0 +1,23 @@
+{
+  "Gate0": {
+    "profile": "Gate0",
+    "files": {
+      "oasis43/bearssl.txt": "771bf18c8633ea69ec9b07d2e604c4b99b7bef41b0f5ce6385d24df4448f61ca",
+      "oasis43/gate0_probe.exe": "eb69e282da7b0bf57181a82a12622a4946abae31e0c14855e3e7fd09f155071b",
+      "oasis43/gate0_probe.log": "2f571ddef8705497aa623eefe60893a0747286e7c4e2248a25e3fc1296e35390"
+    },
+    "installation": "HOLD",
+    "archive": "6a125e88acdbe6bf04638c11cb17fb70d1c1459db9ddcd3a5dd5037a628af698"
+  },
+  "SW": {
+    "profile": "SW",
+    "files": {
+      "oasis43/ffmpeg-lgpl.txt": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe",
+      "oasis43/h264bsd.txt": "e1317f6f77c23132495235246070c1d124bf02ae8308fe3690b4448aa22932be",
+      "oasis43/sw_decode_bench.exe": "69c4d245b9f47b4da0c505b058de03a96b8fab67d93ebe81f094a8fc5a00438f",
+      "oasis43/sw_decode_bench.log": "7d4aa497dd9ee93ec30be1d4df21bdbfdfb8951b4b2bba4da213fc102640dd4b"
+    },
+    "installation": "HOLD",
+    "archive": "cd71a8cee836c6d8be7b1234154691aa518cc02510739a6e4424c1cb192b433a"
+  }
+}

@@ -1,0 +1,137 @@
+"""Local staging and read-only evidence checks. No device execution or flashing."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+import gates46_media as sw
+import gates47_media as gate
+import oasis61_field as evidence
+
+WORK = gate.WORK
+TARGET = WORK/'astra77'/'Field77'
+KITS = {
+    'Gate0': (gate.ROOT/'field47/OASIS47-gate0_probe-HOLD.zip',
+              '6a125e88acdbe6bf04638c11cb17fb70d1c1459db9ddcd3a5dd5037a628af698'),
+    'SW': (sw.ARCHIVE, 'cd71a8cee836c6d8be7b1234154691aa518cc02510739a6e4424c1cb192b433a'),
+}
+LAB = {
+    'A009': ('astra42/A009-PC-ONLY-HOLD','b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff'),
+    'return119': ('astra46/APP-return45-PC-HOLD','9e92be8224e7870642b40062c043ddc342a85c5af135ee7e50984f07392fa371'),
+}
+
+
+def check(root, profile):
+    if not root.is_dir():
+        raise ValueError('directory required')
+    pins = gate.validate(root,'gate0_probe') if profile == 'Gate0' else sw.validate(root)
+    return dict(profile=profile, files=pins, installation='HOLD')
+
+
+def stage():
+    evidence._local(TARGET.parent)
+    TARGET.mkdir()
+    result = {}
+    for profile,(archive,pin) in KITS.items():
+        if sha256(archive.read_bytes()).hexdigest()!=pin:
+            raise ValueError('unreviewed archive')
+        root=TARGET/profile
+        root.mkdir()
+        copy=root/archive.name
+        with copy.open('xb') as output:
+            output.write(archive.read_bytes())
+        if sha256(copy.read_bytes()).hexdigest()!=pin:
+            raise ValueError('copy mismatch')
+        if profile=='Gate0':
+            gate.validate(copy,'gate0_probe')
+        else:
+            sw.validate(copy)
+        media=root/'USB'
+        with ZipFile(copy) as z:
+            z.extractall(media)
+        result[profile]=dict(check(media,profile),archive=pin)
+    return result
+
+
+def lab():
+    result={}
+    for label,(directory,pin) in LAB.items():
+        base=WORK/directory
+        data=(base/'manifest.json').read_bytes()
+        if sha256(data).hexdigest()!=pin:
+            raise ValueError('manifest changed')
+        files=json.loads(data)['files']
+        root=evidence._local(base/'USB')
+        seen=set()
+        for entry in root.rglob('*'):
+            directory=entry.is_dir()
+            evidence._regular(entry,directory=directory)
+            if directory:
+                continue
+            key=entry.relative_to(root).as_posix().lower()
+            if key in seen or key not in files or files[key]['bytes']!=entry.stat().st_size:
+                raise ValueError('unexpected package file or size')
+            seen.add(key)
+            digest=sha256()
+            with entry.open('rb') as src:
+                for chunk in iter(lambda:src.read(1024**2),b''):
+                    digest.update(chunk)
+            if digest.hexdigest()!=files[key]['sha256']:
+                raise ValueError('package file mismatch')
+        if seen!=set(files):
+            raise ValueError('missing package file')
+        result[label]=dict(files=len(seen),manifest=pin,installation='HOLD')
+    return result
+
+
+def budget(report):
+    if report['status']=='STOP':
+        return report
+    disk=report['volumes']['DiskA']
+    # Source: oasis53/SPACE.md. Only reject evidence, never approve a device.
+    required=166745600-165078528
+    available=min(disk.get('free',0),disk.get('available',0))
+    if available < required:
+        report['flags'].append('below_virtual_install_peak_delta')
+    if disk.get('total')!=262144000 or disk.get('block')!=512:
+        report['flags'].append('different_or_unknown_geometry')
+    if not report['explorer_seen']:
+        report['flags'].append('explorer_not_seen')
+    if not report['stock']['match_119'] or report['stock']['extra_count']:
+        report['flags'].append('app_inventory_review')
+    report['space']=dict(available=available,virtual_delta=required,
+                         virtual_return_delta=166450688-166250496,
+                         headroom_vs_virtual_delta=available-required)
+    report['manual_checks']=['identity_061','independent_explorer','RBMedia_placement',
+                             'power','storage_health','recovery_media','separate_approval']
+    return report
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    cmd=p.add_subparsers(dest='command',required=True)
+    for name in ('stage','lab'):
+        cmd.add_parser(name)
+    test=cmd.add_parser('check')
+    test.add_argument('profile',choices=KITS)
+    test.add_argument('root',type=Path)
+    read=cmd.add_parser('review')
+    read.add_argument('folder',type=Path)
+    read.add_argument('copy',type=Path)
+    args=p.parse_args()
+    if args.command=='stage':
+        report=stage()
+    elif args.command=='lab':
+        report=lab()
+    elif args.command=='check':
+        report=check(args.root,args.profile)
+    else:
+        report=budget(evidence.inspect(args.folder,args.copy))
+    print(json.dumps(report,indent=2))
+    return 3 if report.get('status')=='STOP' else 2 if report.get('flags') else 0
+
+
+if __name__=='__main__':
+    sys.exit(main())
