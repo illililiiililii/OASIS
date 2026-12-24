@@ -12,6 +12,8 @@
 
 - 78-5 · [음악 전송 분석](research/gd13my-hardware-acceleration/oasis78/AUDIO.md). s70a 94.668초 중 AAC 구간 43.724%, DSP 중첩 0. lc78 재개 직전 소유·길이 검사와 job 입력 축소. 12건과 기본형 COW 사전 대조 통과. 실폰 재합류는 대기.
 
+- 78-6 · PC DSP 완료 거부·예외 뒤 유휴 오판 4조건 재현 및 수정. 격리된 객체 재사용과 재시작 금지. 관련 회귀 56건, 변경 후 AA/DMB 짧은 GOP 2회 24/24 반환. 물리 RAM 회수는 허용하지 않는다.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

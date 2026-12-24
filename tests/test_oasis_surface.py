@@ -140,6 +140,36 @@ class LeaseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.surface.begin(self.dst)
 
+    def test_rejected_frame_never_returns_to_pool(self):
+        for mode in ('lost', 'changed', 'write_error', 'read_error'):
+            with self.subTest(mode=mode):
+                self.setUp()
+                self.start()
+                s=self.surface
+                s.dma(self.dst, PIXELS)
+                s.seal()
+                def fault(*args):
+                    raise OSError('unmapped')
+                if mode=='read_error':
+                    self.ram.mem_read=fault
+                    with self.assertRaises(OSError):
+                        s.complete(self.ram,self.reply)
+                else:
+                    item=s.complete(self.ram,self.reply,drop=mode=='lost')
+                    if mode=='changed':
+                        self.ram.mem_write(self.dst,b'X')
+                    if mode=='write_error':
+                        self.ram.mem_write=fault
+                        with self.assertRaises(OSError):
+                            s.acknowledge(self.ram)
+                    else:
+                        s.acknowledge(self.ram)
+                    self.assertFalse(item['fenced'])
+                self.assertEqual(s.retired,0)
+                for op in (s.check_idle,s.restart,self.start,lambda:s.begin(self.dst)):
+                    with self.assertRaisesRegex(ValueError,'quarantined'):
+                        op()
+
     def test_wrong_length_or_pitch(self):
         for off, value in ((16,0), (16,300*1024+1), (44,1599)):
             with self.subTest(offset=off, value=value):

@@ -27,6 +27,7 @@ class Surface:
         self.pending = None
         self.published = None
         self.retired = 0
+        self.quarantined = False
 
     def restart(self):
         self.check_idle()
@@ -37,6 +38,8 @@ class Surface:
         """Inspect the last lease too, even if there is no next submit."""
         if self.foot.bad:
             raise ValueError('late DSP store in shared arena')
+        if self.quarantined:
+            raise ValueError('quarantined DSP output')
         if self.active or self.pending is not None or self.published is not None:
             raise ValueError('outstanding output lease')
 
@@ -54,6 +57,7 @@ class Surface:
     def submit(self, cpu, payload):
         if len(payload) != 64 or self.pending is not None or self.active or self.published is not None:
             raise ValueError('invalid or overlapping decode')
+        self.check_idle()
         tag, dest, _, src, length = unpack('<5I', payload[:20])
         if (tag & 65535 != 0x803 or not 0 < length <= CAPACITY or
                 not START <= dest <= LIMIT-PIXELS-4096 or not START <= src <= LIMIT-CAPACITY or
@@ -80,8 +84,7 @@ class Surface:
         self.begin(dest)
 
     def begin(self, dest):
-        if self.foot.bad:
-            raise ValueError('write outside previous output lease')
+        self.check_idle()
         self.foot.size = PIXELS
         self.map[:] = bytes(PIXELS)
         self.foot.dest = dest
@@ -145,6 +148,9 @@ class Surface:
     def complete(self, cpu, response, drop=False):
         if not self.active or len(response) < 48:
             raise ValueError('no outstanding surface or short response')
+        # finish() clears active and IRQ consumes pending. A read fault or
+        # rejected response between these stages must not make the pool idle.
+        self.quarantined = True
         coverage = self.finish()
         data = bytes(cpu.mem_read(self.dest, PIXELS))
         consumed = int.from_bytes(response[24:28], 'little')
@@ -181,3 +187,4 @@ class Surface:
             cpu.mem_write(address+16, pack('<4I',code,self.seq,self.dest,self.length))
             self.published = address
             item['fenced'] = True
+            self.quarantined = False
