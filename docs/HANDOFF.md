@@ -8,6 +8,8 @@
 
 - 77-3 · .061 가상 CE에서 UFN1/PDCI와 MUSBOTG/HCD를 구별했다. 로컬 진단 로그에 PDCI 판독 및 SW 두 사본 검증 추가. 현장 검사 20건 통과. PC는 연결 대상을 열지 않고 후보 개수만 확인한다. 다음은 음악 전송 시간축과 개선형 미디어 재검증.
 
+- 77-4 · [시간축 분석](research/gd13my-hardware-acceleration/oasis77/TIMING.md). ACK 출력 168개, STOP 전용 7개, 합계만 59개. s70a 4초창 속도·음악 DATA r=0.9941. 현재 ADB 0대, 새 비교 미실시. 보존형 118개를 포함한 PC 3구성 132개 및 배송 폴더 ARM 18조건 확인. 다음은 media77d 화면 검증이다.
+
 ## OASIS 76 · 20d47ff 이후
 
 - 76-1 가상 CE 전용 --ddi76을 추가했다. .061 DDI의 두 할당 경로 PA 기록 직후와 반환 진입, camera.dll의 BA0 취득 및 4개 슬롯 구성 지점을 읽는다. 최초 DMA와 IRQ 해제 때 별도 UYVY 번호, 기본면, 키, 전체 LCD를 대조한다. 이전 카메라 회귀 9건 통과. ddi76a 진행 중. 실기 HOLD.

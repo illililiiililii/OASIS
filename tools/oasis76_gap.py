@@ -4,7 +4,7 @@ from pathlib import Path
 from oasis66_ledger import ROW, ledger
 
 
-def after_relief(rows):
+def after_relief(rows, *, with_bounds=False):
     # Do not treat a dropped queue, a video continuation or a new START as recovery.
     summary = ledger(rows,rejoin=True)
     if summary['without_job'] or summary['discarded_before_stop'] or summary.get('preempted_before_enqueue'):
@@ -41,6 +41,8 @@ def after_relief(rows):
                            music_data=sum(r[2:5]==(1,4,0) for r in segment),
                            grants=len(grants),max_grant_gap_ms=round(max(b-a for a,b in
                                zip([rows[tail][0]]+grants,grants+[rows[right][0]]))/1e6,3)))
+        if with_bounds:
+            result[-1]['bounds']=(tail,right)
     return result
 
 

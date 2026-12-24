@@ -19,6 +19,7 @@ KITS = {
 }
 LAB = {
     'A009': ('astra42/A009-PC-ONLY-HOLD','b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff'),
+    'retain118': ('accel10/RETURN-FOUR-NOT-FOR-USB','e5ab4578c99d91d520b8dbdc0301c576b8a456bd44e8ab6f0291dd8523e54167'),
     'return119': ('astra46/APP-return45-PC-HOLD','9e92be8224e7870642b40062c043ddc342a85c5af135ee7e50984f07392fa371'),
 }
 
