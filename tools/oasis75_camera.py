@@ -25,17 +25,20 @@ def key_count(display, run):
 
 
 class FirstField:
-    def __init__(self, run):
+    def __init__(self, run, *, trace_frames=8):
+        if trace_frames not in (8, 64):
+            raise ValueError('invalid first field trace')
+        self.trace_frames = trace_frames
         self.run = run
         self.base = run.rear_camera.frames
         self.seen = set()
-        self.budget = 16
+        self.budget = 2 * trace_frames
 
     def __call__(self, edge):
         run = self.run
         isp, display = run.rear_camera, copy(run.display)
         seq = isp.frames - self.base
-        if not 1 <= seq <= 8 or not self.budget:
+        if not 1 <= seq <= self.trace_frames or not self.budget:
             return
         self.budget -= 1
         tick = run.clock_ticks()

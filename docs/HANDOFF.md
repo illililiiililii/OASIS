@@ -16,6 +16,8 @@
 
 - 78-7 · 개선형 map65=18 홈 터치의 첫 창과 서비스 상태를 보존하고 재개 전 재검사한다. ARM 10가지 거절과 정상 복귀 확인. [진행표](research/gd13my-hardware-acceleration/oasis78/FEATURES.md)에서 실제 폰 왕복은 분리. 가상 LCD 첫 8쌍 검정은 미해결.
 
+- 78-8 · [가상 CE 후방](research/gd13my-hardware-acceleration/oasis78/REAR.md) 원본 25쌍 정상, 첫 20쌍 키 0, 다음 3쌍 번호 미확인, 24쌍째 표시. 최초 8쌍과 확장 검사 모두 실패 유지. 기타 탭 재진입 4쌍 화면 대조와 판독 회귀 28건 통과. 다음은 키 쓰기 호출과 실제 화면 동기 경계 구분.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.
