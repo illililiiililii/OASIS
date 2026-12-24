@@ -114,17 +114,27 @@ class Surface:
                 and int.from_bytes(response[24:28], 'little') == self.length
                 and unpack('<HH', response[10:14]) == (800,480))
 
+    def lease_intact(self, cpu):
+        if bytes(cpu.mem_read(self.token, 32)) != self.header:
+            return False
+        # A second owner cannot submit until the current IRQ has been
+        # retired. After publication the peer slot may legitimately change.
+        if self.rotating:
+            peer = self.dest + PIXELS + 32*(self.seq & 1)
+            if any(cpu.mem_read(peer, 32)):
+                return False
+        return True
+
     def complete(self, cpu, response, drop=False):
         if not self.active or len(response) < 48:
             raise ValueError('no outstanding surface or short response')
         coverage = self.finish()
-        pos = self.token
         data = bytes(cpu.mem_read(self.dest, PIXELS))
         consumed = int.from_bytes(response[24:28], 'little')
         status = int.from_bytes(response[4:6], 'little')
         valid = (not self.foot.size and self.valid_response(response)
                  and not coverage['outside'] and not coverage['missing'] and
-                 self.header == bytes(cpu.mem_read(pos, 32)) and
+                 self.lease_intact(cpu) and
                  sha256(cpu.mem_read(self.src,self.length)).hexdigest() == self.input_hash)
         item = dict(seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
                     consumed=consumed, status=status, black=data == BLACK, fenced=False,
@@ -141,7 +151,7 @@ class Surface:
         # The guest can run after complete() and before the IRQ clear. A
         # matching trailer alone cannot attest the bytes ARM will consume.
         if (valid and not self.foot.bad and not self.foot.size
-                and bytes(cpu.mem_read(address, 32)) == self.header
+                and self.lease_intact(cpu)
                 and sha256(cpu.mem_read(self.src, self.length)).hexdigest() == self.input_hash
                 and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == item['packed_sha256']):
             # A normal black second IDR is possible during AA startup.

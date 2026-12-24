@@ -148,6 +148,32 @@ class LeaseTest(unittest.TestCase):
                 self.assertIsNone(self.surface.published)
                 self.assertEqual(self.ram.mem_read(self.token + 16, 16), bytes(16))
 
+    def test_rotating_peer_slot_must_stay_clear_until_irq(self):
+        from oasis_surface import ROTATING
+        for second in (False, True):
+            for early in (False, True):
+                with self.subTest(second=second, early=early):
+                    self.setUp()
+                    for seq in range(1, 2+int(second)):
+                        addr = self.token + 32*(seq-1)
+                        self.ram.mem_write(addr, struct.pack('<8I', ROTATING, seq, START,100,0,0,0,0))
+                        self.start()
+                        if seq == 1 and second:
+                            self.assertTrue(self.finish())
+                            self.ram.mem_write(addr, bytes(32))
+                            self.surface.check_return(self.ram)
+                    peer = self.token + 32*(seq & 1)
+                    self.surface.dma(self.dst, PIXELS)
+                    self.surface.seal()
+                    if early:
+                        self.ram.mem_write(peer+31, b'x')
+                    item = self.surface.complete(self.ram, self.reply)
+                    self.ram.mem_write(peer+31, bytes(1) if early else b'x')
+                    self.surface.acknowledge(self.ram)
+                    self.assertFalse(item['fenced'])
+                    self.assertIsNone(self.surface.published)
+                    self.assertEqual(self.ram.mem_read(addr+16,16), bytes(16))
+
     def test_changed_header_at_irq(self):
         self.start()
         self.surface.dma(self.dst, PIXELS)
