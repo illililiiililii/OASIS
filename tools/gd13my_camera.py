@@ -51,7 +51,7 @@ class CameraIsp(ResetBank):
         self.last_index = -1
         self.frames = self.skipped = self.rejected = self.completed_irqs = 0
         self.last_dma = None
-        self.frame_observer = None
+        self.frame_observer = self.bus_observer = None
 
     def write(self, offset, size, value):
         retired = False
@@ -62,6 +62,11 @@ class CameraIsp(ResetBank):
                 retired = True
             value = pending & ~value
         super().write(offset, size, value)
+        if self.bus_observer:
+            if retired:
+                self.bus_observer('irq-clear')
+            elif offset == self.PCR or offset == self.ADDRESS:
+                self.bus_observer('pcr' if offset == self.PCR else 'address')
         if retired and self.frame_observer:
             self.frame_observer('w1c')
 
@@ -113,6 +118,8 @@ class CameraIsp(ResetBank):
                 write_ram(address + row * pitch, bytes(pixels[offset:offset + width * 2]))
         self.frames += 1
         super().write(self.IRQ_STATUS, 4, self.read(self.IRQ_STATUS, 4) | self.FRAME_IRQ)
+        if self.bus_observer:
+            self.bus_observer('store')
         if self.frame_observer:
             self.frame_observer('dma')
 

@@ -17,13 +17,29 @@ def attach(run, folder):
     path = folder / "ddi76.jsonl"
     with path.open("x"):
         pass
-    left = 512
+    left = 8192
+
+    def store(row):
+        nonlocal left
+        if left <= 0:
+            return
+        left -= 1
+        with path.open('a') as f:
+            print(json.dumps(row if left else dict(op='truncated', tick=row['tick'])), file=f)
+
+    isp = run.rear_camera
+
+    def bus(edge):
+        store(dict(op=edge, tick=run.clock_ticks(), pa=isp.read(isp.ADDRESS,4),
+                   on=bool(isp.read(isp.PCR,4)&isp.CAPTURE_ON), frames=isp.frames,
+                   irq=isp.completed_irqs, dma=isp.last_dma if edge=='store' else None))
+
+    isp.bus_observer = bus
 
     def note(cpu, pc, size, unused):
         nonlocal left
         if not left:
             return
-        left -= 1
 
         def get(addr):
             t = translate(cpu, addr)
@@ -51,11 +67,10 @@ def attach(run, folder):
                 if pc == TABLE:
                     row['slots'] = [get(obj+196+i*12) for i in range(4)]
             if pc in (*ALLOC, RELEASE):
-                row.update(offset=get(node+8), length=get(node+12), used=get(node+16))
+                row.update(offset=get(node+8), length=get(node+12), used=get(node+16), pad=get(node+20))
         except ValueError:
             row['invalid'] = True
-        with path.open('a') as f:
-            print(json.dumps(row), file=f)
+        store(row)
 
     for pc in (*ALLOC, RELEASE, CAM, TABLE):
         run.cpu.hook_add(UC_HOOK_CODE, note, begin=pc, end=pc)
