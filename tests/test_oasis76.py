@@ -2,6 +2,8 @@ import unittest
 from types import SimpleNamespace as N
 from unittest.mock import patch
 
+from oasis76_lifetime import BASE, SIZE, CAM, Capture
+
 
 class Phone76(unittest.TestCase):
     def test_port_selection_does_not_enroll_aoa(self):
@@ -40,8 +42,6 @@ class Phone76(unittest.TestCase):
             with self.assertRaises(ValueError):
                 levels(p)
 
-
-from oasis76_lifetime import BASE, SIZE, CAM, Capture
 
 
 def composition():
@@ -105,3 +105,41 @@ class Rear76(unittest.TestCase):
         del live[0]
         with self.assertRaises(ValueError):
             send('pcr',1,1,True)
+
+
+class Route76(unittest.TestCase):
+    def test_requires_simultaneous_music_route_focus_and_signal(self):
+        from oasis75_route import evidence
+        a = dict(music_route=['a2dp'],players=dict(media=1),focus=dict(media_focus=1))
+        r = dict(android=a,streams=1,above_90dbfs=2)
+        self.assertEqual(evidence(r),'concurrent')
+        for data in (dict(music_route=['a2dp','speaker']),dict(players=None),
+                     dict(focus=None),dict(players=dict(media=0)),dict(focus=dict(media_focus=0))):
+            self.assertNotEqual(evidence(dict(r,android={**a,**data})),'concurrent')
+        for data in (dict(streams=0),dict(above_90dbfs=1)):
+            self.assertEqual(evidence({**r,**data}),'quiet')
+
+    def test_refuse_accessory_before_polling(self):
+        from oasis62_audio import before_projection
+        with patch('oasis62_audio.invoke',return_value='accessory') as invoke:
+            with self.assertRaises(ValueError),before_projection():
+                self.fail('must not touch ADB')
+            invoke.assert_called_once()
+
+
+class Gap76(unittest.TestCase):
+    @patch('oasis76_gap.ledger',return_value=dict(without_job=0,discarded_before_stop=0))
+    def test_require_new_header_no_interruption_and_pcm_relief(self,checked):
+        from oasis76_gap import after_relief
+        def sample(added=(),first=1):
+            rows = [(95,3,0,2),(2,3,0x8004,0),(91,4,7,2),(87,4,0,0),
+                    (76,1,0,512),*added,(87,4,0,0),(95,3,1,first)]
+            return after_relief([(i*1000000,i*32,*r,0,i) for i,r in enumerate(rows)])
+        row,=sample()
+        self.assertEqual((row['tail_ms'],row['grants'],row['read_bytes']),(4,2,512))
+        self.assertFalse(sample(first=2))
+        for mark in ((1,4,0x8002,0),(90,4,0,8),(91,4,8,9),(1,4,0x8001,0)):
+            self.assertFalse(sample([mark]))
+        checked.return_value['without_job']=1
+        with self.assertRaises(ValueError):
+            sample()

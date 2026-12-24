@@ -101,11 +101,10 @@ def invoke(cmd):
 
 
 @contextmanager
-def connected(path):
-    snapshot(path)
+def _phone_audio(expected):
     mode = invoke(['powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
                    '-File',str(Path(__file__).with_name('return_oasis56_phone.ps1'))])
-    if mode!='accessory':
+    if mode!=expected:
         raise ValueError
     for name, digest in PINS.items():
         if sha256((KIT/name).read_bytes()).hexdigest()!=digest:
@@ -120,17 +119,33 @@ def connected(path):
         if invoke([*shell,'getprop','ro.product.manufacturer'])!='samsung':
             raise ValueError
         def sample():
-            before=snapshot(path)
             start=time.monotonic()
             route=summarize(invoke([*shell,'dumpsys','audio']))
-            elapsed=round((time.monotonic()-start)*1000)
-            after=snapshot(path)
-            if not any(route.values()) or after['event_s'] < before['event_s']:
+            if not any(route.values()):
                 raise ValueError
-            return dict(before=before, android=route, duration_ms=elapsed, after=after)
+            return dict(android=route,duration_ms=round((time.monotonic()-start)*1000))
         yield sample
     finally:
         invoke([*base,'kill-server'])
+
+
+def before_projection():
+    """Normal USB mode only. Read Android counters, never start playback."""
+    return _phone_audio('normal')
+
+
+@contextmanager
+def connected(path):
+    snapshot(path)
+    with _phone_audio('accessory') as read:
+        def sample():
+            before=snapshot(path)
+            result=read()
+            after=snapshot(path)
+            if after['event_s'] < before['event_s']:
+                raise ValueError
+            return dict(before=before, **result, after=after)
+        yield sample
 
 
 def collect(path):
