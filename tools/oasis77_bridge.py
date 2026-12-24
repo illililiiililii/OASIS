@@ -43,7 +43,7 @@ def owned_prefix(base, mapped, addr, pa, length):
     return pages*4096
 
 
-def run(n,avail,blind=False,neighbour=False,auto=False):
+def run(n,avail,blind=False,neighbour=False,auto=False,*,guard=None):
     cpu,root,leaf,counts,bank,request,out = sandbox(avail)
     log=[]
     def hook(c,pc,n,data):
@@ -70,6 +70,9 @@ def run(n,avail,blind=False,neighbour=False,auto=False):
     put(cpu,out,0x55555555)
     ok=invoke(0x10256174,0 if auto else DSP,n)
     mapped=snapshot()
+    if guard is not None:
+        if blind:raise ValueError('blind recovery')
+        return guard.rollback(base,mapped,snapshot,invoke,log,n,auto,ok,word(cpu,out))
     extent=owned_prefix(base,mapped,DSP,OUTPUT,n)
     if not extent:
         assert base==mapped and not log and not ok

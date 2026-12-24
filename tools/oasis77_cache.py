@@ -2,7 +2,7 @@
 from gates45_dsp import module, STOCK, VID, call, word, REGS, UC_HOOK_CODE, UC_ARM_REG_SP, ret
 
 
-def run(failure,n):
+def run(failure,n,*,guard=None):
     if not __debug__:raise RuntimeError("checks required")
     cpu,thunk=module(STOCK/'videodev.dll',VID)
     pool,out=0x20002000,0x20003000
@@ -29,6 +29,7 @@ def run(failure,n):
                 v=0
             else:v=1
         else:raise ValueError(name)
+        if guard is not None:guard.api(name,args+((word(c,sp),word(c,sp+4)) if name=='VirtualCopyEx' else ()),v)
         ret(c,v)
     cpu.hook_add(UC_HOOK_CODE,edge)
     assert call(cpu,0x1000d6f0,pool,0x83600000,6<<20)==1
@@ -37,8 +38,11 @@ def run(failure,n):
         before=len(calls)
         ok=call(cpu,0x1000d7a0,pool,out,out+4,n)
         pa=word(cpu,out+4) if ok else 0
+        if guard is not None and not guard.accept(ok,word(cpu,out),pa,n):break
         release=call(cpu,0x1000d8e4,pool,word(cpu,out)) if ok else None
         results.append((ok,hex(pa),release,calls[before:]))
+        if guard is not None and not guard.release(release):break
+    if guard is not None:return results
     assert failed==([failure] if failure else [])
     assert len(va)==2 and va[0]!=va[1]
     if failure=='VirtualCopyEx':
