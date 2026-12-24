@@ -1,5 +1,5 @@
 """Stock ARM dynamic Bridge PTE builder against synthetic RAM. No hardware or OS calls."""
-from gates45_dsp import (BRIDGE, STOCK, module, ret, put, word, EXIT, REGS, UC_HOOK_CODE,
+from gates45_dsp import (BRIDGE, STOCK, module, call, ret, put, word, EXIT, REGS, UC_HOOK_CODE,
                          UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_LR)
 
 DSP = 0x3064b000  # test VA, not a target address
@@ -7,7 +7,7 @@ OUTPUT = 0x8364b000
 SIZE = 800*480*2
 
 
-def exercise(size, available, automatic=False):
+def sandbox(available=16):
     if not __debug__:
         raise ValueError('assertions required')
     cpu,_ = module(STOCK/'dsp_bridge.dll',BRIDGE)
@@ -18,6 +18,11 @@ def exercise(size, available, automatic=False):
     bank,request,out = 0x20001080,0x20001200,0x20001300
     assert word(cpu,0x10258074)==0x1025a184
     put(cpu,0x1025a184,bank)
+    return cpu,root,leaf,counts,bank,request,out
+
+
+def exercise(size, available, automatic=False):
+    cpu,root,leaf,counts,bank,request,out = sandbox(available)
     put(cpu,out,0x55555555)
     for i,arg in enumerate((0,OUTPUT,0 if automatic else DSP,size,0)):
         put(cpu,request+4*i,arg)
@@ -44,6 +49,52 @@ def exercise(size, available, automatic=False):
     assert alloc==([(size+4095)&~4095] if automatic else []) and build==[size]
     assert word(cpu,out)==(DSP if result else 0x55555555)
     return result,calls,bytes(cpu.mem_read(leaf,16384)),[word(cpu,counts+i*4) for i in range(2)],bytes(cpu.mem_read(root,16384))
+
+
+def verify_stock():
+    """Replay the actual pool request shapes, not the frame-sized counterexample."""
+    from struct import pack_into
+    cpu,root,leaf,counts,bank,request,out = sandbox()
+    expected = bytearray(16384)
+    ranges = [(0x82800000,14),(0x83600000,6),(0x84000000,8)]
+    bookkeeping = []
+    def intercept(c,pc,n,data):
+        bookkeeping.append(c.reg_read(REGS[1]))
+        ret(c,0)  # allocator has no real VA pool behind it in this test
+
+    cpu.hook_add(UC_HOOK_CODE,intercept,begin=0x102569b4,end=0x102569b4)
+
+    def verify_tables():
+        assert cpu.mem_read(root,16384)==expected and not any(cpu.mem_read(leaf,16384))
+        assert not any(cpu.mem_read(counts,64))
+        assert word(cpu,bank+0x60)==1
+        put(cpu,bank+0x60,0)
+
+    for pa,mib in ranges:
+        for i,v in enumerate((0,pa,pa,mib<<20,0x44)):
+            put(cpu,request+4*i,v)
+        assert call(cpu,0x10256174,0,request,out)==1 and word(cpu,out)==pa
+        for offset in range(mib):
+            addr = pa+(offset<<20)
+            pack_into('<I',expected,4*(addr>>20),addr|0x20002)
+        verify_tables()
+
+    # A page-rounded picture inside a live section cannot be detached separately.
+    # Even a rejected page operation reached allocator bookkeeping. Never free by inference.
+    for addr,n in ((OUTPUT,770048),(0x84177000,829440)):
+        put(cpu,request+8,addr)
+        put(cpu,request+12,n)
+        assert call(cpu,0x102561b8,0,request)==0 and bookkeeping[-1]==addr
+        verify_tables()
+    for pa,mib in reversed(ranges):
+        put(cpu,request+8,pa)
+        put(cpu,request+12,mib<<20)
+        assert call(cpu,0x102561b8,0,request)==1 and bookkeeping[-1]==pa
+        start = 4*(pa>>20)
+        expected[start:start+4*mib] = bytes(4*mib)
+        verify_tables()
+    assert not any(expected) and len(bookkeeping)==5
+    print('28 sections, 2 rejected subranges reached VA bookkeeping, 3 full unmaps')
 
 
 def verify():
@@ -77,3 +128,4 @@ def verify():
 
 if __name__=='__main__':
     verify()
+    verify_stock()
