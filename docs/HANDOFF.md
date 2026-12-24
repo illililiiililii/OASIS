@@ -4,6 +4,8 @@
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.
 
+- 78-2 · [음향 경로](research/gd13my-hardware-acceleration/oasis78/ROUTE.md) 장치 대기 오류 및 갱신 경쟁 처리. 비모의 16과 이벤트 대역 17 분리. media78a 전체 CE 29단계 정상 종료, 네 상태 두 주기. 실폰과 앰프 검증 대기. 다음은 반환 후 쓰기 및 실기 판독 점검.
+
 ## OASIS 77 · ac5b336 이후
 
 - 77-1 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). Field77 PC 폴더에 Gate0·SW 분리, 이전 A009·APP-return45 각 44개 전수 일치. 18건 통과. 실물 미작성, 직접 연결·실기 설치 HOLD. 다음은 CE 미디어 화면과 Bridge 잔류 PTE다.

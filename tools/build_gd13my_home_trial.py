@@ -73,6 +73,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
+        if 'route78' in symbols: command.append('-DOASIS_ROUTE78')
+        if 'fixture78' in symbols: command.append('-DOASIS_FIXTURE78')
         if 'media77' in symbols: command.append('-DOASIS_MEDIA77')
         if 'review76' in symbols: command.append('-DOASIS_REVIEW76')
         if 'map65' in symbols:
@@ -160,6 +162,11 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
     if symbols.get('map65') in (11,12):
         symbols['binding72']=state+state_bytes
         imports+=bytes(16)
+    if 'fixture78' in symbols:
+        assert symbols.get('map65')==12
+        symbols['fixture78']=state+state_bytes+16
+        symbols['phase78']=state+state_bytes+32
+        imports+=bytes(20)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
                              tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab, bt_lab=bt_lab)
     if len(code) > data_rva - code_rva:
@@ -209,9 +216,10 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    media77 = map65 == 15
-    review76 = map65 in (14, 15)
-    backup75 = map65 in (13, 14, 15)
+    route78, fixture78 = map65 in (16,17), map65==17
+    media77 = map65 == 15 or route78
+    review76 = map65 in (14, 15) or route78
+    backup75 = map65 in (13, 14, 15) or route78
     if backup75:
         map65 = 12  # reuse the clock, shortcut and approved chime configuration
     if map65 and not map64: raise ValueError("65 requires map64 ownership")
@@ -260,6 +268,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if map65: clock_symbols.update(map65=int(map65))
         if backup75: clock_symbols.update(backup75=1)
         if media77: clock_symbols.update(media77=1)
+        if route78: clock_symbols.update(route78=1)
+        if fixture78: clock_symbols.update(fixture78=1)
         if review76: clock_symbols.update(review76=1)
         if map65 in (11,12):
             hooks += ((0x19208,0xe92d47f0,'bind72'),)

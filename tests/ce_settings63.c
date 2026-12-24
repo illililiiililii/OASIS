@@ -23,6 +23,12 @@ CE_HANDLE CreateEventW(void *a,int b,int c,const CE_WCHAR *name){
 }
 uint32_t GetLastError(void){return 183;}
 uint32_t WaitForSingleObject(CE_HANDLE h,uint32_t timeout){
+    if(race==2 && (U)h==16)return UINT32_MAX;
+    if(race==3 && (U)h==16){
+        U previous=events;
+        events^=16;
+        return previous&16?0:258;
+    }
     if(race && (U)h==16)events=0;
     return events&(U)h?0:258;
 }
@@ -61,9 +67,17 @@ int exercise(void){
     if(HIT(23,433)||HIT(24,404)!=5||HIT(775,463)!=5||HIT(776,433)||HIT(500,464))return 41;
     if(snapshot77(0)[0]!='A' || snapshot77(1)[0]!=L'미')return 42;
     events=1|8|4;
+#ifdef OASIS_ROUTE78
+    if(snapshot77(3)[3]!=L'미')return 46;
+    events|=16;
+    if(snapshot77(3)[6]!=L'중'||snapshot77(2)[0]!=L'미')return 47;
+    for(race=2;race<=3;race++)
+        if(snapshot77(3)[0]!=L'미'||opens!=closes)return 48;
+#else
     if(snapshot77(3)[3]!=L'안')return 43;
     events|=16;
     if(snapshot77(3)[3]!=L'중'||snapshot77(2)[0]!=L'미')return 44;
+#endif
     race=1;
     if(snapshot77(3)[0]!=L'미'||opens!=closes)return 45;
 #else

@@ -16,12 +16,20 @@ static const W *option63(int i,int value){
 #include "tones66.h"
 #endif
 #ifdef OASIS_MEDIA77
+#ifdef OASIS_FIXTURE78
+#include "route_fixture78.h"
+#endif
 static const W *snapshot77(int state){
     if(!state)return L"AA 대기";
     if(state==4 || event61(L"OASIS.77.Monitor")!=1)return L"미확인";
     int held=event61(L"OASIS.77.Wave");
     if(held<0 || event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
+#ifdef OASIS_ROUTE78
+    if(event61(L"OASIS.77.Wave")!=held)return L"미확인";
+    return held ? L"AA 점유 중" : L"AA 미점유";
+#else
     return held ? L"사용 중" : L"사용 안 함";
+#endif
 }
 #endif
 static void page63(unsigned page){
@@ -202,7 +210,11 @@ static void paint63(H dc){
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
 #ifdef OASIS_MEDIA77
+#ifdef OASIS_ROUTE78
+            line63(dc,1,L"OASIS 개발 버전",L"78  개선형");
+#else
             line63(dc,1,L"OASIS 개발 버전",L"77  개선형");
+#endif
 #elif defined(OASIS_CHIME66)
             line63(dc,1,L"OASIS 개발 버전",L"66  개선형");
 #else
@@ -285,7 +297,12 @@ static void select63(int action){
     if(page==START63 && row==4)page63(LINK63);
     else if(page==START63)native_change55(action+1);
 #ifdef OASIS_MEDIA77
-    else if(page==MEDIA63)page63(MEDIA63);
+    else if(page==MEDIA63){
+#ifdef OASIS_FIXTURE78
+        step78();
+#endif
+        page63(MEDIA63);
+    }
 #endif
     else if(page==LINK63)page63(row==1 ? MEDIA63 : row==4 ? INFO63 : LINK63);
     else if(page==HOME63 && row==1)h->setting_error=!save_guard62() || !select58(!s->shortcut);

@@ -4,8 +4,13 @@ static int event61(const W *name)
 {
     H handle=CreateEventW(0,1,0,name);
     if (!handle) return -1;
+#ifdef OASIS_ROUTE78
+    U wait=GetLastError()==CE_ERROR_ALREADY_EXISTS ? WaitForSingleObject(handle,0) : 258u;
+    int signaled=wait==CE_WAIT_OBJECT_0 ? 1 : wait==258u ? 0 : -1;
+#else
     int signaled=GetLastError()==CE_ERROR_ALREADY_EXISTS &&
                  WaitForSingleObject(handle,0)==CE_WAIT_OBJECT_0;
+#endif
     CloseHandle(handle);
     return signaled;
 }

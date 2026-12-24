@@ -14,6 +14,9 @@ class Settings63(unittest.TestCase):
     def test_audio_lease_and_navigation(self):
         arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77')
 
+    def test_audio_lease_races(self):
+        arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77','-DOASIS_ROUTE78')
+
     def test_startup_guard_on_integrated_build(self):
         arm.AudioPreemption.run_arm(self, 'ce_startup62.c', '-DOASIS_HOME62',
                                     '-DOASIS_SETTINGS63', '-DNATIVE_SETTINGS', '-O3', '-flto')
