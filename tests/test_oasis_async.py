@@ -248,6 +248,28 @@ class Handoff(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'arena'):
             self.contender()
 
+    def test_identical_bytes_in_relocated_queue_are_not_ownership(self):
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        self.arm.mem[RING+65536]=bytearray(self.arm.mem[RING])
+        self.opts.pa=RING+65536
+        self.arm.writes.clear()
+        with self.assertRaises((ValueError,RuntimeError)):
+            self.dsp.poll()
+        self.assertEqual(self.arm.writes,[])
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_stale_generation_cannot_publish_matching_bytes(self):
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        self.p.generation+=1
+        self.arm.writes.clear()
+        with self.assertRaises(ValueError):
+            self.dsp.poll()
+        self.assertEqual(self.arm.writes,[])
+
     def test_substituting_surface_cannot_clear_the_lease(self):
         self.opts.surface=Surface()
         with self.assertRaises(RuntimeError):

@@ -47,6 +47,19 @@ class LeaseTest(unittest.TestCase):
         s.acknowledge(self.ram)
         return item['fenced']
 
+    def test_replaced_generation_before_irq_cannot_publish(self):
+        self.start()
+        s=self.surface
+        s.dma(self.dst, PIXELS)
+        s.seal()
+        item=s.complete(self.ram,self.reply)
+        s.generation+=1
+        s.acknowledge(self.ram)
+        self.assertFalse(item['fenced'])
+        self.assertEqual(self.ram.mem_read(self.token+16,16),bytes(16))
+        with self.assertRaises(ValueError):
+            s.restart()
+
     def test_lifetime(self):
         self.start()
         with self.assertRaises(ValueError):

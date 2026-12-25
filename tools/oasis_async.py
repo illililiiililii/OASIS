@@ -90,7 +90,10 @@ class Independent:
             raise
 
     def ring(self):
-        return bytes(self.cpu.mem_read(self.options.pa, 65536))
+        if self.options.pa != self.mem.pa:
+            self.failed = True
+            raise ValueError('changed DSP queue mapping')
+        return bytes(self.cpu.mem_read(self.mem.pa, 65536))
 
     def check(self):
         if (get_ident() != self.owner or self.closed or self.failed or
@@ -105,7 +108,9 @@ class Independent:
         self.mem.ring = self.ring()
         self.failed = True
         result = self.executor.submit(self.session.send, value).result()
-        self.cpu.mem_write(self.options.pa, self.mem.ring)
+        if self.mem.pa != self.options.pa:
+            raise ValueError('changed DSP queue mapping')
+        self.cpu.mem_write(self.mem.pa, self.mem.ring)
         self.failed = False
         return result
 
@@ -135,7 +140,7 @@ class Independent:
         self.before = self.ring()
         self.mem.ring = self.before
         self.tick = tick
-        self.identity = p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token
+        self.identity = p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token
         self.span = PIXELS + (64 if p.rotating else 32)
         self.original = bytes(self.cpu.mem_read(p.dest, self.span))
         data = bytes(self.cpu.mem_read(p.src, p.length))
@@ -172,7 +177,7 @@ class Independent:
         self.failed = True
         reply, elapsed = self.job.result()
         p = self.options.surface
-        if (self.identity != (p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token) or not p.active
+        if (self.identity != (p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token) or not p.active
                 or self.options.current_tag != 0x803 or self.ring() != self.before
                 or bytes(self.cpu.mem_read(p.dest, self.span)) != self.original):
             raise ValueError('ARM changed in-flight ownership or command')
@@ -193,7 +198,9 @@ class Independent:
             if 0 in p.map:
                 raise ValueError('incomplete DSP stores')
             self.cpu.mem_write(p.dest, bytes(self.mem.pool[dest:dest+PIXELS]))
-        self.cpu.mem_write(self.options.pa, self.mem.ring)
+        if self.mem.pa != self.options.pa:
+            raise ValueError('changed DSP queue mapping')
+        self.cpu.mem_write(self.mem.pa, self.mem.ring)
         self.job = self.original = self.before = None
         self.failed = False
         return reply, self.tick, elapsed
@@ -207,7 +214,8 @@ class Independent:
             return
         self.closed = True
         cpu = self.cpu
-        clean = not self.failed and self.job is None and self.options.surface is self.surface
+        clean = (not self.failed and self.job is None and self.options.surface is self.surface
+                 and self.options.pa == self.mem.pa)
         self.resume.set()
         # An abandoned job must finish on its private mappings. Never copy it
         # into a restarted guest or issue an IRQ during teardown.

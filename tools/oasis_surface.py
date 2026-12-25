@@ -174,6 +174,8 @@ class Surface:
         # The guest can run after complete() and before the IRQ clear. A
         # matching trailer alone cannot attest the bytes ARM will consume.
         if (valid and not self.foot.bad and not self.foot.size
+                and (self.generation, self.seq, self.src, self.dest, self.length) ==
+                    (item['generation'], item['seq'], item['input_pa'], item['output_pa'], item['size'])
                 and self.lease_intact(cpu)
                 and sha256(cpu.mem_read(self.src, self.length)).hexdigest() == self.input_hash
                 and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == item['packed_sha256']):
