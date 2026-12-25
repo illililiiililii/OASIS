@@ -76,7 +76,9 @@ def tables(ff,work,seed,clip79=False,unroll81=False):
     return gen
 
 
-def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False):
+def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None):
+    if cpu82 is not None and (not unroll81 or cpu82 not in ('arm1136jf-s','cortex-a8')):
+        raise ValueError('82 requires planes81 and one integer target')
     if unroll81 and not clip79:
         raise ValueError('unroll81 requires clip79')
     if clip79 and not seed:
@@ -99,10 +101,18 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False):
         (Path(work)/'libavcodec').mkdir()
         (Path(work)/'libavcodec/codec_list.c').write_text(
             'static const FFCodec * const codec_list[] = {&ff_aac_fixed_decoder, NULL};')
-        args = [os.environ['GD13MY_HOME_CC'], '-mcpu=arm926ej-s', '-marm', '-mfloat-abi=soft',
+        args = [os.environ['GD13MY_HOME_CC'], '-mcpu='+(cpu82 or 'arm926ej-s'), '-marm', '-mfloat-abi=soft',
                 '-O3', '-fno-strict-aliasing', '-Wno-error=incompatible-pointer-types', '-fno-tree-vectorize', '-fno-short-enums', '-ffunction-sections',
                 '-fdata-sections', '-std=gnu11','-DHAVE_AV_CONFIG_H', '-I.',
                 '-I'+str(ff), '-I'+str(SRC/'src/ce/experiments')]
+        if cpu82:
+            # Keep the ARM926 support archives: the Thumb v7-a libc uses
+            # split MOVW/MOVT addresses outside the CE word relocations.
+            libc = Path(subprocess.check_output([args[0], '-mcpu=arm926ej-s',
+                        '-marm','-mfloat-abi=soft','-print-file-name=libc.a'],text=True).strip())
+            if not libc.is_file():
+                raise ValueError('missing ARM support archive')
+            args.append('-L'+str(libc.parent))
         for name,defs in [('config.h',['ADTS_HEADER','MPEG4AUDIO']),
                           ('config_components.h',['AAC_FIXED_DECODER'])]:
             conf = (ff/name).read_text()
@@ -167,7 +177,11 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False):
 
 
 if __name__=='__main__':
+    cpu82 = None
+    if sys.argv[1:2]==['--cpu82']:
+        cpu82=sys.argv[2]
+        del sys.argv[1:3]
     unroll81 = sys.argv[1:2]==['--unroll81']
     clip79 = unroll81 or sys.argv[1:2]==['--clip79']
     pack79 = clip79 or sys.argv[1:2]==['--pack79']
-    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79,unroll81=unroll81)
+    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79,unroll81=unroll81,cpu82=cpu82)
