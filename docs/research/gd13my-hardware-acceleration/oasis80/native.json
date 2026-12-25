@@ -1,0 +1,114 @@
+[
+  {
+    "rate": 100,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 56.22,
+    "elapsed_ms": 2091.73,
+    "inside_ms": 37.46
+  },
+  {
+    "rate": 100,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 34.04,
+    "elapsed_ms": 2091.39,
+    "inside_ms": 43.9
+  },
+  {
+    "rate": 70,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 45,
+    "max_video_gap_ms": 61.51,
+    "elapsed_ms": 2987.46,
+    "inside_ms": 37.45
+  },
+  {
+    "rate": 70,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 41.55,
+    "elapsed_ms": 2988.15,
+    "inside_ms": 44.93
+  },
+  {
+    "rate": 50,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 32,
+    "max_video_gap_ms": 89.57,
+    "elapsed_ms": 4182.11,
+    "inside_ms": 38.65
+  },
+  {
+    "rate": 50,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 34.58,
+    "elapsed_ms": 4182.05,
+    "inside_ms": 55.7
+  },
+  {
+    "rate": 30,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 19,
+    "max_video_gap_ms": 144.01,
+    "elapsed_ms": 6969.42,
+    "inside_ms": 39.31
+  },
+  {
+    "rate": 30,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 37.58,
+    "elapsed_ms": 6970.31,
+    "inside_ms": 46.3
+  }
+]
