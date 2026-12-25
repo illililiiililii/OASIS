@@ -1,0 +1,99 @@
+{
+  "composition": {
+    "after_clear": 4,
+    "observed_numbers": 91,
+    "first_eight": "missing acquisition evidence",
+    "extended": {
+      "pairs": 9,
+      "numbers": [
+        7,
+        8
+      ],
+      "pa": "0x84177000",
+      "limit": "0x84241800",
+      "first_ticks": 85998
+    },
+    "masked_edges": 14,
+    "observed_edges": 18,
+    "unverified_edges": 0,
+    "first_seq": 8,
+    "first_number": 7,
+    "first_edge": "dma",
+    "first_keys": 360777,
+    "elapsed_ticks": 23074
+  },
+  "first": 25080807,
+  "last": 26715952,
+  "late": 4,
+  "stores": 500,
+  "irq": 500,
+  "stop": 26716456,
+  "first_release": 26716750,
+  "failures": {
+    "original_eight": "missing acquisition evidence"
+  },
+  "paints": [
+    [
+      25088382,
+      3
+    ]
+  ],
+  "producer": {
+    "0x53780": [
+      25078525,
+      2
+    ],
+    "0x5314c": [
+      25088095,
+      2
+    ],
+    "0x53168": [
+      25088095,
+      2
+    ],
+    "0x5317c": [
+      25088095,
+      2
+    ],
+    "0x53180": [
+      25088095,
+      3
+    ],
+    "0x53194": [
+      25088221,
+      3
+    ],
+    "0x78d38": [
+      25088860,
+      3
+    ],
+    "0x78db4": [
+      25089398,
+      3
+    ],
+    "0x790e0": [
+      25101243,
+      3
+    ],
+    "0x79104": [
+      25103166,
+      3
+    ]
+  },
+  "breakdown_ticks": [
+    7288,
+    1303,
+    11845,
+    26,
+    2612
+  ],
+  "layer_ticks": {
+    "0x7f014": 25089398,
+    "0x78290": 25089442,
+    "0x78294": 25101209,
+    "0x78db8": 25101243,
+    "0x78dec": 25101243,
+    "0x79090": 25101243
+  },
+  "transparent_ticks": 11767
+}

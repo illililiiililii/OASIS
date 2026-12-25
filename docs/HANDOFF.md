@@ -24,6 +24,8 @@
 
 - 80-11 · [영상 공백](research/gd13my-hardware-acceleration/oasis80/INTERVALS.md) 삼성 기존 11개 기록의 776개 헤더. 음악 동반 1초 이상·USB 예외 미기록 47구간 모두 직전 조각 최종 TLS 입력 이후가 과반. 신규 35, 조립 중 12. 전송 정책 귀속과 ACK 변경 보류.
 
+- 80-12 · [후방 상위 호출 추적](research/gd13my-hardware-acceleration/oasis80/PRODUCER.md). 순정 ARM 6개 분기와 가상 CE 2회. 노드 활성화 및 COREDLL 906 TransparentImage 경과 11,767틱 확인. 두 번 모두 첫 번호 순번 8로 P0 실패 유지. 21 제외. 전경과 DMA 반환 기준 유지.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.
