@@ -16,7 +16,7 @@ class Route77(Backup75):
         self.plan=self.plan[:11]+[(23502815+i*500000,op) for i,op in enumerate(ops)]
 
 
-def verify(folder):
+def verify(folder, references=None):
     from PIL import Image, ImageChops
     from pathlib import Path
     target=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis77'
@@ -32,8 +32,11 @@ def verify(folder):
     for i,j,area in ((13,19,(594,361,699,378)),(15,21,(184,424,358,445))):
         if ImageChops.difference(lcd(i),lcd(j)).getbbox()!=area:
             raise ValueError(f'wrong changed area {i}/{j}')
-    for i,name in ((15,'usb'),(21,'bt')):
-        with Image.open(target/(name+'.png')) as reference:
+    if references is None:
+        references = (target/'usb.png', target/'bt.png')
+    usb, bt = references
+    for i,path in ((15,usb),(21,bt)):
+        with Image.open(path) as reference:
             if lcd(i).tobytes()!=reference.convert('RGB').tobytes():
                 raise ValueError('unexpected route page')
 

@@ -10,7 +10,9 @@
 
 - 80-4 · [후방 P0](research/gd13my-hardware-acceleration/oasis80/REAR.md) CE 시간축 일치 후에도 첫 7쌍 검정. 21번은 순정 전경 유실로 기각. 22번은 20의 AV 유지, 12번 발행자 종료와 22번 소유자 교체·서비스 소실 ARM 재현 및 수정. 이전 분기 포함 166건 통과. 실세션·실차는 별도.
 
-- 80-5 · [채널 교차](research/gd13my-hardware-acceleration/oasis80/NATIVE.md) PC TLS 두 세션에서 영상 첫 조각 전·조립 중 AAC 같은 START 저장·재획득 각각 3회. 영상 최종 바이트 전 조기 ACK 없음. CE 실폰과 분리.
+- 80-5 · [채널 교차](research/gd13my-hardware-acceleration/oasis80/NATIVE.md) PC TLS 두 세션에서 영상 첫 조각 전·조립 중 동일 AAC START에서 포커스 재획득 각각 3회. 영상 최종 바이트 전 조기 ACK 없음. CE 실폰과 분리.
+
+- 80-6 · [결과와 실제 가상 CE 화면](research/gd13my-hardware-acceleration/oasis80/README.md). route80a USB→BT→USB 설정 복원과 12쌍 일치. menu80b 순정 안내중지/재개 등록 및 목적지 없는 터치 거부. 활성 경로 중지·재개 미검증. [35개](research/gd13my-hardware-acceleration/oasis80/FEATURES.md) 중 범위 한정 완료 5개, 부분 구현 15개. 다음은 현장 순정 기준 확인 우선.
 
 ## OASIS 79 · e997ce6 이후
 
