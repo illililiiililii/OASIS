@@ -14,6 +14,8 @@
 
 - 79-6 · clip79 별도 AAC PE 등록 및 PC VID1 사전검사. 같은 4개 정렬 입력에서 ARM 블록 합/4 4.17% 감소, PE/힙 크기 동일. ADTS·raw 66건 일치. 기존·후보 각 32주기 후 예약과 커밋 0. 실시간 재합류 여부와 구분.
 
+- 79-7 · [통합 상태](research/gd13my-hardware-acceleration/oasis79/README.md)와 35개 기능 갱신. 회귀 130건 통과. 신규 전체 완료 기능은 없다. 현장 전환 요청 시 기존 77 키트와 78 START 절차만 사용하고 별도 승인 전 매체·차량 작업 금지.
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

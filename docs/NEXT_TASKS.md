@@ -1,5 +1,7 @@
 # 다음 작업
 
+79 이후 · 현장 요청 시 [시작 절차](research/gd13my-hardware-acceleration/oasis78/START.md)로 전환. 후방 DDI 0xa0e8의 원본 r2·stride·생산자와 화면 관리자 메시지 순서가 다음 표적이다. key79a 자료에는 마지막 end가 없다. 19 후보에서 실폰 서비스가 있을 때 홈의 12·22번을 검증한다. 미연결 대조만으로 재시험하지 않는다. ADB 재생 확인 후 clip79 동일 START·포커스·정상 종료, SW/DSP와 A2DP 비교. 3번은 소스별 준비 근거, 24번은 실제 안내와 취소 근거를 우선한다.
+
 78 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis78/START.md). 무매체 순정 확인부터 단계별 별도 승인. rear78b의 첫 키 갱신 호출자와 실제 주사 경계를 추적한다. ADB 재생 근거 확보 후 lc78의 AAC 재합류, 실제 A2DP 대조, returns78 세대별 원장, 개선형 12·22 실폰 동시 검증을 우선한다. 24·3과 장시간 CE 자원 회수도 남았다.
 
 77 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis77/FIELD77.md). 먼저 USB 없이 독립 Explorer와 install.a 부재를 확인한다. 별도 승인 후 Gate 0부터 단계별 수행. 실제 단자·PDCI 역할, 시동 후방 P0, HCD 단축 IN, MMU·캐시·EDMA·비정상 종료 뒤 임대는 실기 과제다. ADB 및 실제 A2DP 재생 근거가 확보되면 SW·DSP 비교, route77과 media77의 AA 음향 점유 및 반환 확인. 22·24·3번과 팝업·GPS·Engineering Mode를 승계한다.
