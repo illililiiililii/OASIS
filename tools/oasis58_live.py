@@ -735,6 +735,7 @@ if __name__=='__main__':
                          help='isolated PC late71: planar fixed-point AAC clip loop')
     group79.add_argument('--clip79', action='store_true',
                          help='PC only: packed output and bounded scalar clipping on lc78')
+    parser.add_argument('--prefix81', action='store_true', help='PC only: avoid a redundant IN prefix copy')
     parser.add_argument('--lc78', action='store_true',
                         help='pinned late71 USB music with bounded AAC job and Wave observer')
     parser.add_argument('--gain74', action='store_true',
@@ -748,6 +749,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     if (args.pack79 or args.clip79 or args.planes81) and not args.lc78:
         parser.error('pack79/clip79/planes81 require --lc78')
+    if args.prefix81 and not args.lc78:
+        parser.error('prefix81 requires --lc78')
     if args.lc78 and (args.stage64 != 'late71' or args.guide73 or args.guide60):
         parser.error('lc78 needs late71 with USB music')
     if args.ddi76 and args.stage64 != 'late71':
@@ -881,7 +884,10 @@ if __name__=='__main__':
                 'overlap1':'ee4c9a3273db61805ce30f768fb28060b19cd21f1c3e5ee4fe7e62a6b99c9d33',
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
-        if args.lc78:
+        if args.prefix81:
+            PINS[g.WORK/'astra81/prefix'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
+                '7c4b17a285e5fe64ec8bd166efe220a91a832d96e1bad2cf71d8dae0bf8b1727')
+        elif args.lc78:
             PINS[g.WORK/'astra78/lease78'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
                 '535943a82f9572d05aeeb43e4769e1d22588575473c9facbda84778135d176b8')
         elif args.guide73:

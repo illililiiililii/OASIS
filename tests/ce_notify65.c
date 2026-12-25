@@ -92,12 +92,27 @@ int exercise(void)
         if(closes!=(mode!=NO_HANDLE)) return 2;
         if(mode<=BEFORE_STATUS){
             if(result!=4 || status_calls!=1 || quarantines || !link.batch || !link.in65) return 3;
+#ifdef OASIS_PREFIX81
+            if(link.used!=233 || link.offset || link.staged[0]!=5) return 20;
+#endif
             if(read_link(&link,data+4,233)!=233 || submissions!=1) return 4;
             for(unsigned j=0;j<237;++j) if(data[j]!=(uint8_t)(j+1)) return 5;
             if(mode==EARLY && (waits || polls)) return 6;
             if(mode==LATE && (!waits || !polls)) return 7;
             if(mode==BEFORE_STATUS && (completed!=2 || !elapsed)) return 8;
             if(read_pcm(&link,data,237)!=237 || !link.next_in || submissions!=3) return 9;
+#ifdef OASIS_PREFIX81
+            for(unsigned j=0;j<237;++j) if(data[j]!=(uint8_t)(j+2)) return 21;
+            if(mode==EARLY) {
+                length=512;
+                if(read_link(&link,data,1)!=1 || link.next_in || link.used!=511 ||
+                   link.offset || link.staged[0]!=4 || submissions!=3 || closes!=3) return 22;
+                batch[1]=0;
+                if(read_link(&link,data+1,511)!=511 || submissions!=3) return 23;
+                for(unsigned j=0;j<512;++j) if(data[j]!=(uint8_t)(j+3)) return 24;
+                continue;
+            }
+#endif
             /* A pending read owns batch. Stop polling it before its event. */
             signalled=0;
             enum Mode saved=mode;

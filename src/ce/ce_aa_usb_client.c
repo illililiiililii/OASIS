@@ -563,6 +563,10 @@ static CE_HANDLE submit65(UsbLink *link, unsigned flags, unsigned count, uint8_t
 }
 #endif
 
+#if defined(OASIS_PREFIX81) && (!defined(OASIS_DUPLEX65) || !defined(OASIS_PCM_WINDOW) || !defined(OASIS_PEER70) || defined(OASIS_TAIL59))
+#error prefix81 requires the PC duplex packet window without speculative tail reads
+#endif
+
 static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggregate)
 {
     UsbLink *link = opaque;
@@ -615,7 +619,11 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
                 length = finish(link, link->next_in, request, 1, USB_TRANSFER_BULK_IN);
                 link->next_in = 0;
                 if (length > 0)
+#ifdef OASIS_PREFIX81
+                    buffer = link->batch;
+#else
                     memcpy(buffer, link->batch, (unsigned)length);
+#endif
             } else
 #endif
             {
@@ -625,7 +633,11 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
 #ifdef OASIS_DUPLEX65
             length = finish(link, submit65(link, flags, request, buffer), request, 1, USB_TRANSFER_BULK_IN);
             if (length > 0 && link->in65 && buffer == link->staged)
+#ifdef OASIS_PREFIX81
+                buffer = link->batch;
+#else
                 memcpy(buffer, link->batch, (unsigned)length);
+#endif
 #else
             length = finish(link, link->api->bulk_transfer(link->input, 0, 0, flags, request,
                                                           buffer, 0), request, 1,
@@ -660,7 +672,9 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
             return -1;
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
         if (buffer == link->batch) {
-#ifdef OASIS_TAIL59
+#if defined(OASIS_TAIL59) || defined(OASIS_PREFIX81)
+            /* After handle retirement, copy the requested prefix directly.
+             * Only the suffix must outlive the next submission into batch. */
             if ((unsigned)length > capacity) {
                 unsigned extra = (unsigned)length - capacity;
                 if (extra >= sizeof(link->staged)) return -1;
