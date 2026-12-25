@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-79 · [개발 결과](research/gd13my-hardware-acceleration/oasis79/README.md). PC DSP 큐·세대·재개방 경합 수정. 가상 CE 후방 검정은 DDI의 검정 채움 → 카메라 쓰기 → 키 원본 복사 순서 확인, 최초 표시 미통과. clip79와 홈 map65=19는 별도 PC 후보. 현장용 파일은 기존 77만 유지한다.
+79 · [개발 결과](research/gd13my-hardware-acceleration/oasis79/README.md). PC DSP 큐·세대·재개방·읽기 후 IRQ 경합 수정. ARM 메일박스 26/26, 반환 14/14, 통합 160건 통과. 가상 CE 20번에서 순정 AV 674번과 화면 관리자 호출·최초 키 복사·부분 합성 확인. media79b는 10번째에 첫 정상 번호가 보여 8쌍 기준 실패. 최초 검정 P0 미해결. clip79와 map65=19·20은 별도 PC 후보. 현장용 파일은 기존 77만 유지한다.
 
 78 · [현장 인계와 개발 결과](research/gd13my-hardware-acceleration/oasis78/README.md). PC DSP 완료 거부 뒤 격리, WaveOut 점유와 홈 복귀 대상 수정. 후방 첫 검정 재현과 가상 합성 원인 대조, 최초 표시 판정 실패 유지. 77 진단 원본과 지도 링크 검증. 실물 매체 작성·연결 미실시. 설치·물리 DSP·원격 실행 HOLD.
 

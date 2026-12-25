@@ -13,6 +13,36 @@ class FieldEvents(unittest.TestCase):
         run = SimpleNamespace(cpu=SimpleNamespace(mem_read=lambda *_: pixels), contains_ram=None)
         self.assertEqual(key_count(display, run), 1)
 
+    def test_manager_observer_keeps_eight_pairs(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from oasis75_camera import FirstField
+        for minimum,last in ((0,2),(8,8)):
+            camera=SimpleNamespace(frames=0,last_index=0,last_dma=None,
+                                   irq_pending=lambda:False,read=lambda *_:0,IRQ_STATUS=0)
+            display=SimpleNamespace(active=None,color_key=None,global_alpha=None,
+                layout=lambda *_:(None,None),capture_rgb=lambda *_:({},None))
+            rows=[]
+            run=SimpleNamespace(rear_camera=camera,display=display,starts=1,
+                clock_ticks=lambda:1,contains_ram=None,cpu=SimpleNamespace(mem_read=None),
+                record=lambda _,**r:rows.append((r['seq'],r['edge'])))
+            probe=FirstField(run,trace_frames=64)
+            probe.minimum_pairs=minimum
+            camera.frame_observer=probe
+            # Two numbers already acquired. Completion must remain on W1C.
+            with patch('oasis75_camera.overlay_geometry73',return_value=[]), \
+                 patch('oasis75_camera.state',return_value={}):
+                for i in range(1,last+1):
+                    camera.frames=i
+                    probe.seen.add(i)
+                    probe('dma')
+                    self.assertIs(camera.frame_observer,probe)
+                    probe('w1c')
+                    if i<last:
+                        self.assertIs(camera.frame_observer,probe)
+                self.assertIsNone(camera.frame_observer)
+                self.assertEqual(len(rows),2*last)
+
     def test_isp_notification_order(self):
         cam = CameraIsp(now=lambda: 0)
         events = []

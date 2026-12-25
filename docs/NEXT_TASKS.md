@@ -1,6 +1,6 @@
 # 다음 작업
 
-79 이후 · 현장 요청 시 [시작 절차](research/gd13my-hardware-acceleration/oasis78/START.md)로 전환. 후방 DDI 0xa0e8의 원본 r2·stride·생산자와 화면 관리자 메시지 순서가 다음 표적이다. key79a 자료에는 마지막 end가 없다. 19 후보에서 실폰 서비스가 있을 때 홈의 12·22번을 검증한다. 미연결 대조만으로 재시험하지 않는다. ADB 재생 확인 후 clip79 동일 START·포커스·정상 종료, SW/DSP와 A2DP 비교. 3번은 소스별 준비 근거, 24번은 실제 안내와 취소 근거를 우선한다.
+79 이후 · 현장 요청 시 [시작 절차](research/gd13my-hardware-acceleration/oasis78/START.md)로 전환. 후방 674번과 DDI 복사 주소 대조는 [79 기록](research/gd13my-hardware-acceleration/oasis79/REAR.md)을 참조한다. 최초 검정은 기존 계측 유지, 다음 단계에서 실기 승인 범위 안의 순정 화면 관찰과 비교한다. 실폰 서비스가 있을 때 홈의 12·22번을 검증한다. 19·20 개선형은 현재 비연결 CE 경로이므로 실폰용 검증 프로필을 분리한다. 미연결 대조만으로 재시험하지 않는다. ADB 재생 확인 후 clip79 동일 START·포커스·정상 종료, SW/DSP와 A2DP 비교. 3번은 소스별 준비 근거, 24번은 순정 마이 메뉴에서 안내 중·정지·목적지 없음의 실제 터치 허용 조건을 대조한다. 0x101718 직접 재호출은 안내를 다시 켤 수 있다.
 
 78 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis78/START.md). 무매체 순정 확인부터 단계별 별도 승인. rear78b의 첫 키 갱신 호출자와 실제 주사 경계를 추적한다. ADB 재생 근거 확보 후 lc78의 AAC 재합류, 실제 A2DP 대조, returns78 세대별 원장, 개선형 12·22 실폰 동시 검증을 우선한다. 24·3과 장시간 CE 자원 회수도 남았다.
 

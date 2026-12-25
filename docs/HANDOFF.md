@@ -30,6 +30,8 @@
 
 - 79-14 · [후방](research/gd13my-hardware-acceleration/oasis79/REAR.md) 20번 AV 가상 CE 두 부팅. 674번 전경 23223픽셀 일치. copy79b 6번째부터 번호 확인, paint79a 6번째 부분 합성 실패. 183/196회 쓰기·IRQ 대조. 강제 화면 전환·키·타이머 변경 없음. [기능표](research/gd13my-hardware-acceleration/oasis79/FEATURES.md).
 
+- 79-15 · [화면 관리자부터 복사까지](research/gd13my-hardware-acceleration/oasis79/REAR.md). 20번 media79b는 5번째 후 첫 그리기 진입, 8~9번째 부분 합성, 10번째 번호. 최초 8쌍 실패 유지. 가상 DMA·IRQ 405/405 후 반환. 통합 160건과 오프라인 4부팅 해시·화면 대조. 실폰 미검출, 다음은 실제 서비스·음악 확인 후 12·22와 AAC·A2DP. [현장](research/gd13my-hardware-acceleration/oasis40/FIELD.md) 요청 시 77 키트 보존 상태에서 전환.
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

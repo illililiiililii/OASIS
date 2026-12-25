@@ -33,6 +33,7 @@ class FirstField:
         self.base = run.rear_camera.frames
         self.seen = set()
         self.budget = 2 * trace_frames
+        self.minimum_pairs = 0  # Offline observers can require a longer trace.
 
     def __call__(self, edge):
         run = self.run
@@ -70,7 +71,7 @@ class FirstField:
                    keys=key_count(display, run), alpha=display.global_alpha, key=display.color_key,
                    asserted=isp.irq_pending(), status=isp.read(isp.IRQ_STATUS, 4),
                    expected=expected, number=number, rgb=digest, **proof)
-        if edge == 'w1c' and len(self.seen) >= 2:
+        if edge == 'w1c' and seq >= self.minimum_pairs and len(self.seen) >= 2:
             isp.frame_observer = None
 
 

@@ -21,9 +21,19 @@ def drain(ddi, rows):
                 and fields[-1]['number'] is not None and
                 fields[-2]['number']==fields[-1]['number'], 'incomplete pair')
     states = [classify(r) for r in fields]
-    summary = explain(rows) if complete else dict(
-        incomplete=True, first_eight='NOT PASSED', masked_edges=states.count('masked'),
-        observed_edges=len(fields), observed_numbers=clear_row['numbers'])
+    # Preserve a failed media79a acquisition while separately checking
+    # allocation, stores, IRQ and retirement. Never synthesize missing pairs.
+    summary = dict(incomplete=True, first_eight='NOT PASSED',
+                   masked_edges=states.count('masked'), observed_edges=len(fields),
+                   observed_numbers=clear_row['numbers'])
+    if complete:
+        try:
+            summary = explain(rows)
+        except ValueError as exc:
+            if (str(exc)!='truncated observation' or len(fields)>=16
+                    or 'unverified transition' not in states):
+                raise
+            summary.update(first_eight=str(exc),unverified_edges=states.count('unverified transition'))
     bus, live = Capture(), {}
     first = last = clear = release = None
     prev = rows[0]['ticks']
@@ -105,7 +115,18 @@ def order(gfx, ddi, rows):
 
 
 def copy_source(gfx,key,rows):
-    taps=[r for r in gfx if r['kind']=='source']
+    # A previous full-screen refresh may copy a different surface before
+    # the black fill. Only the immediately preceding store names its source.
+    taps=[]
+    for i,r in enumerate(gfx):
+        if r['kind']!='source':
+            continue
+        writer=gfx[i-1]
+        require(i and writer['kind']=='write' and writer['pc']=='0xc08ea168'
+                and all(writer[k]==r[k] for k in ('row','tick','frame','lr'))
+                and r['match'] is True, 'unpaired copy')
+        if writer['key']:
+            taps.append(r)
     require(len(taps)==4, 'missing copy')
     origin=None
     for writer,r in zip(key,taps):

@@ -55,7 +55,7 @@ def resource(data):
     return guid,mask
 
 
-def manager(files,guid,ready,reuse,child_ok,overlay):
+def manager(files,guid,ready,reuse,child_ok,overlay,present=1):
     a=Arm(files,'GDdmedia.exe')
     obj,child,app=TMP,TMP+0x1000,TMP+0x2000
     for pc,expected in PINS.items():
@@ -64,7 +64,7 @@ def manager(files,guid,ready,reuse,child_ok,overlay):
     a.put(obj+8,456)
     a.put(obj+0x28,child if reuse else 0)
     a.put(obj+0x2c,TMP+0x3000)
-    a.put(obj+0x30,1)
+    a.put(obj+0x30,present)
     a.put(a.get(0x536c0),app)
     a.put(app+0xa8,overlay)
     steps=[]
@@ -119,12 +119,20 @@ def manager(files,guid,ready,reuse,child_ok,overlay):
         expected.append('draw674')
         if overlay:
             expected.append('extra')
-        expected+=['ordinal270','present','ordinal263']
+        if present:
+            expected+=['ordinal270','present','ordinal263']
+        else:
+            check(steps==expected and a.get(obj+0x30)==0,'unexpected initial paint')
+            check(a.get(0x98d08)==0x536d0 and a.get(0x98d30)==0x530c0,'virtual methods')
+            # Exercise the subsequent method directly, without assuming the
+            # physical LCD scanned out or that the window received WM_PAINT.
+            check(a.run(0x530c0,obj,99)==0 and a.get(obj+0x30)==1,'paint gate')
+            expected.append('present')
     check(steps==expected,('order',steps))
     return steps
 
 
-def verify(folder,mask):
+def verify(folder,mask,guid):
     gfx,ddi,rows=read(folder)
     result=order(gfx,ddi,rows)
     if folder.name=='paint79a':
@@ -135,7 +143,47 @@ def verify(folder,mask):
               ticks[2]<edges[0]['ticks']<edges[1]['ticks']<ticks[3] and
               0<edges[0]['keys']<edges[1]['keys']<360777 and
               all(r['number'] is None for r in edges),'unverified copy interval')
-    check(result['composition']['first_keys']==360777,'wrong visible key count')
+    if folder.name=='media79a':
+        check(result['composition'].get('incomplete') and
+              result['composition']['first_eight']=='truncated observation' and
+              result['stores']==203 and result['irq']==203,'truncated trial cannot pass')
+    visible=next(r for r in rows if r.get('number') is not None)
+    check(visible['keys']==360777,'wrong visible key count')
+    if folder.name.startswith('media79'):
+        events=[r for r in gfx if r['kind']=='media']
+        def event(pc):
+            found=[r for r in events if r['pc']==hex(pc)]
+            check(len(found)==1,('ambiguous call',hex(pc)))
+            return found[0]
+        main=event(0x536d0)
+        bind=event(0x1ae58)
+        paint=event(0x5369c)
+        update=event(0x53794)
+        check(main['lr']=='0x14648' and main['args'][0]==event(0x5377c)['args'][0]
+              and bind['args'][0]==paint['args'][5]==0xa4c58
+              and pack('<4I',*bind['args'][2:])==guid
+              and paint['args'][0]==update['args'][0]
+              and paint['args'][2]==update['args'][1]
+              and update['args'][3]==0,'wrong manager dispatch')
+        times=[event(pc)['tick'] for pc in (0x536d0,0x5370c,0x1ae58,0x5377c,0x5369c,0x53794,0x53798)]
+        check(times==sorted(times) and result['zero'][-1]['tick']<times[0]
+              and times[-1]<result['first']<result['copy']['first'],'manager order')
+        if folder.name=='media79b':
+            start=event(0x530c0)
+            render=event(0x78cb0)
+            done=event(0x530d0)
+            check(start['args'][0]==main['args'][0] and
+                  render['args'][:2]==[paint['args'][0],start['args'][1]] and
+                  render['lr']=='0x530d0' and not any(
+                    e['pc'] in ('0x79c24','0x79c34','0x79c40') for e in events),
+                  'wrong first paint owner')
+            check(event(0x14648)['tick']<result['first']<start['tick']<=render['tick']<
+                  result['copy']['first']<result['copy']['last']<visible['ticks']<
+                  done['tick'],'unexpected first paint timing')
+            check(result['composition']['first_eight']=='unverified LCD' and
+                  result['composition']['first_seq']==10 and
+                  result['composition']['observed_edges']==22 and
+                  result['composition']['unverified_edges']==4,'lost partial display')
     compare_idle(folder,('before15','before21','before22','lcd'))
     with Image.open(folder/'before16.png') as frame:
         check(frame.size==(800,480),'wrong size')
@@ -147,7 +195,7 @@ def verify(folder,mask):
 if __name__=='__main__':
     files,raw=stock_data()
     guid,mask=resource(raw)
-    for case in ((0,0,0,0),(1,1,1,0),(1,0,1,1),(1,0,0,0)):
+    for case in ((0,0,0,0),(1,1,1,0),(1,0,1,1),(1,0,0,0),(1,0,1,0,0)):
         print(case,manager(files,guid,*case))
     for arg in sys.argv[1:]:
-        verify(Path(arg),mask)
+        verify(Path(arg),mask,guid)

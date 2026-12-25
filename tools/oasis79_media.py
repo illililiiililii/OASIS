@@ -5,6 +5,9 @@ from oasis79_copy import Copy, pa, launch
 
 # GDdmedia shares these virtual addresses with unrelated CE processes.
 PINS={
+    0x530c0:'10402de90040a0e12c0094e5', 0x530d0:'0130a0e3303084e50000a0e3',
+    0x53104:'04e02de500e0a0e1183092e5', 0x53128:'6b96001b0000a0e304f09de4',
+    0x78cb0:'f04f2de914d04de20180a0e1', 0x14648:'1c3094e5853193e7000053e3',
     0x536d0:'0dc0a0e170582de918b08de2', 0x5370c:'b11dffeb283094e50060a0e3',
     0x1ae58:'3a8d01eb08d08de23080bde8', 0x5377c:'b6ffffeb303094e5081094e5',
     0x5369c:'1b9700eb18309fe5003093e5', 0x53794:'199900eb0500a0e118d04be2',
@@ -19,6 +22,13 @@ class Media(Copy):
         self.samples79=0
         for pc in PINS:
             self.cpu.hook_add(UC_HOOK_CODE,self.media79,begin=pc,end=pc)
+
+    def issue65(self):
+        super().issue65()
+        if getattr(self,'reverse64',False) and self.rear_camera.frame_observer is not None:
+            # FirstField may have two valid numbers despite a partial plane
+            # earlier. Keep all eight pairs even then, without delaying input.
+            self.rear_camera.frame_observer.minimum_pairs=8
 
     def media79(self,c,pc,size,ctx):
         if not getattr(self,'reverse64',False) or self.samples79>=64:
