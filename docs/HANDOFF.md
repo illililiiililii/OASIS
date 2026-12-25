@@ -14,6 +14,8 @@
 
 - 80-6 · [결과와 실제 가상 CE 화면](research/gd13my-hardware-acceleration/oasis80/README.md). route80a USB→BT→USB 설정 복원과 12쌍 일치. menu80b 순정 안내중지/재개 등록 및 목적지 없는 터치 거부. 활성 경로 중지·재개 미검증. [35개](research/gd13my-hardware-acceleration/oasis80/FEATURES.md) 중 범위 한정 완료 5개, 부분 구현 15개. 다음은 현장 순정 기준 확인 우선.
 
+- 80-7 · 79 절전 이후 결과 유지. [서비스 USB 추가 조사](research/gd13my-hardware-acceleration/oasis80/LINK.md). 순정 하이브 27개 키. USBHID·USBMSC 호스트, RNDIS 기능 분리. USB_TEST와 musb_sessreq는 읽기 전용 대상 제외. 기존 8경로 일치.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.

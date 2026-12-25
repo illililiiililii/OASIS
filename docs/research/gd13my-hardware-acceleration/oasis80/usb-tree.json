@@ -1,0 +1,91 @@
+{
+  "USB/FunctionDrivers": {
+    "DefaultClientDriver": "Serial_Class"
+  },
+  "USB/FunctionDrivers/Serial_Class": {
+    "Dll": "serialusbfn.dll",
+    "DeviceName": "USBFNS1:",
+    "Prefix": "COM",
+    "idVendor": 1118,
+    "idProduct": 206,
+    "InterfaceSubClass": 255,
+    "InterfaceProtocol": 255,
+    "FriendlyName": "USB Cable:"
+  },
+  "USB/FunctionDrivers/USBSER_Class": {
+    "Dll": "serialusbfn.dll",
+    "DeviceName": "USBFNS2:",
+    "Prefix": "COM",
+    "idVendor": 1118,
+    "idProduct": 121
+  },
+  "USB/FunctionDrivers/RNDIS": {
+    "Dll": "rndisfn.dll",
+    "FriendlyName": "Rndis",
+    "idVendor": 1118,
+    "idProduct": 769
+  },
+  "BuiltIn/PDCI": {
+    "Prefix": "UFN",
+    "Dll": "ISP1582Function.dll",
+    "EndpointCount": 7,
+    "SupportedSpeeds": 6
+  },
+  "BuiltIn/MUSBOTG": {
+    "Dll": "musbotg.dll",
+    "Prefix": "OTG"
+  },
+  "BuiltIn/MUSBOTG/HCD": {
+    "Prefix": "HCD",
+    "Dll": "musbhcd.dll"
+  },
+  "BuiltIn/MUSBOTG/USBFN": {},
+  "USB": {},
+  "USB/LoadClients": {},
+  "USB/LoadClients/Default": {},
+  "USB/LoadClients/Default/Default": {},
+  "USB/LoadClients/Default/Default/3": {},
+  "USB/LoadClients/Default/Default/3/Hid_Class": {
+    "Dll": "USBHID.DLL"
+  },
+  "USB/LoadClients/Default/Default/8": {},
+  "USB/LoadClients/Default/Default/8/Mass_Storage_Class": {
+    "Dll": "USBMSC.DLL",
+    "Prefix": "DSK"
+  },
+  "USB/ClientDrivers": {},
+  "USB/ClientDrivers/Hid": {},
+  "USB/ClientDrivers/Hid/Instance": {
+    "Dll": "USBHID.DLL"
+  },
+  "USB/ClientDrivers/Hid/Hid_Class": {
+    "Dll": "USBHID.DLL",
+    "Prefix": "HID"
+  },
+  "USB/ClientDrivers/Mass_Storage_Class": {
+    "Dll": "USBMSC.DLL",
+    "Prefix": "DSK"
+  },
+  "USB/ClientDrivers/Mass_Storage_Class/2": {
+    "Dll": "USBDISK6.DLL",
+    "Prefix": "DSK"
+  },
+  "USB/ClientDrivers/Mass_Storage_Class/6": {
+    "Dll": "USBDISK6.DLL",
+    "Prefix": "DSK"
+  },
+  "USB/FunctionDrivers/Serial_Class/Config": {},
+  "USB/FunctionDrivers/Serial_Class/Unimodem": {
+    "FriendlyName": "USB Cable:"
+  },
+  "USB/FunctionDrivers/Serial_Class/Unimodem/Config": {},
+  "USB/FunctionDrivers/Mass_Storage_Class": {
+    "Dll": "usbmsfn.dll",
+    "idVendor": 1228,
+    "idProduct": 7079,
+    "InterfaceSubClass": 6,
+    "InterfaceProtocol": 80,
+    "DeviceName": "DSK1:",
+    "FriendlyName": "Mass Storage"
+  }
+}

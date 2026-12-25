@@ -20,7 +20,7 @@ def factory(root):
     return expand(data,r['unpacked']) if r['packed']!=r['unpacked'] else data
 
 
-def inventory(data):
+def inventory(data, *, include_usb_tree=False):
     if sha256(data).hexdigest()!=HIVE:raise ValueError('factory hive mismatch')
     # Only the fixed .061 hive layout and the Drivers subtree are supported.
     objects={}
@@ -56,6 +56,8 @@ def inventory(data):
             kind,size,n=unpack_from('<3H',data,j+16)
             start=j+22+2*n
             name=data[j+22:start].decode('utf-16le')
+            if include_usb_tree and name.lower()=='dll':
+                name='Dll'
             if name not in ('DefaultClientDriver','Dll','Prefix','DeviceName','FriendlyName',
                             'InterfaceProtocol','InterfaceSubClass','idProduct','idVendor',
                             'InitialRole','EndpointCount','SupportedSpeeds'):continue
@@ -69,9 +71,27 @@ def inventory(data):
     fn='USB/FunctionDrivers'
     drivers=[fn,*(fn+'/'+s for s in ('Serial_Class','USBSER_Class','RNDIS')),
              'BuiltIn/PDCI','BuiltIn/MUSBOTG','BuiltIn/MUSBOTG/HCD','BuiltIn/MUSBOTG/USBFN']
+    if include_usb_tree:
+        # Scope deliberately limited to the immutable factory USB registration.
+        seen=set()
+        def descend(i,path):
+            if i in seen or len(seen)>=512:
+                raise ValueError('unexpected USB tree')
+            seen.add(i)
+            if path not in drivers:
+                drivers.append(path)
+            for child in chain(unpack_from('<I',data,i+16)[0],12):
+                descend(child,path+'/'+keyname(child))
+        usb,=(i for i in chain(unpack_from('<I',data,objects[0x71f]+16)[0],12)
+              if keyname(i)=='USB')
+        descend(usb,'USB')
     return {k:values(k) for k in drivers}
 
 
 if __name__=='__main__':
-    import sys
-    print(json.dumps(inventory(factory(Path(sys.argv[1]))),indent=2))
+    from argparse import ArgumentParser
+    ap=ArgumentParser()
+    ap.add_argument('root',type=Path)
+    ap.add_argument('--usb-tree',action='store_true')
+    args=ap.parse_args()
+    print(json.dumps(inventory(factory(args.root),include_usb_tree=args.usb_tree),indent=2))
