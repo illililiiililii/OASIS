@@ -12,7 +12,14 @@ def drain(ddi, rows):
     clear_row = rows[-2] if complete else rows[-1]
     require(rows[0]['event']=='capture74' and clear_row['event']=='clear', 'boundaries')
     fields = rows[1:-2] if complete else rows[1:-1]
-    require(len(fields)>=16 and len(fields)%2==0, 'incomplete pair')
+    require(fields and len(fields)%2==0, 'incomplete pair')
+    # FirstField stops only on W1C when the second distinct LCD number
+    # has arrived. Never use a short trace to waive acquisition or end.
+    if len(fields)<16:
+        visible={r['number'] for r in fields[:-2] if r['number'] is not None}
+        require(complete and len(visible)==1 and fields[-1]['number'] not in visible
+                and fields[-1]['number'] is not None and
+                fields[-2]['number']==fields[-1]['number'], 'incomplete pair')
     states = [classify(r) for r in fields]
     summary = explain(rows) if complete else dict(
         incomplete=True, first_eight='NOT PASSED', masked_edges=states.count('masked'),
@@ -92,7 +99,34 @@ def order(gfx, ddi, rows):
             and clear_row['isp']['frames']==gfx[-1]['frame'], 'tap boundary')
     require(zero[-1]['tick'] < result['first'] < key[0]['tick'] <= key[-1]['tick'] <
             gfx[-1]['tick'], 'unexpected order')
+    if any(r['kind']=='source' for r in gfx):
+        result['copy']=copy_source(gfx,key,rows)
     return dict(result, zero=zero, key=key)
+
+
+def copy_source(gfx,key,rows):
+    taps=[r for r in gfx if r['kind']=='source']
+    require(len(taps)==4, 'missing copy')
+    origin=None
+    for writer,r in zip(key,taps):
+        y=r['row']
+        require(all(writer[k]==r[k] for k in ('row','tick','frame','lr')) and
+                writer['pc']=='0xc08ea168' and r['lr']=='0xc08ea13c' and
+                writer['size']==8 and r['match'] is True and r['pa'] is not None
+                and 0x80000000<=r['pa']<=BASE-8 and r['pa']%8==0 and
+                0<=r['offset']<=56 and r['offset']%8==0 and
+                r['dest']+r['offset']==BASE+3200*y+160,'copy mismatch')
+        addr=int(r['va'],16)+r['offset']
+        if origin is None:
+            origin=addr-1600*y-160
+        require(addr==origin+1600*y+160 and (addr^r['pa'])&4095==0,'copy pitch')
+    visible=next((r for r in rows if r['event']=='camera75' and r['number'] is not None),None)
+    if visible:
+        require(taps[-1]['tick']<visible['ticks'] and taps[-1]['frame']<visible['seq'],
+                'copy and visible edge overlap')
+    return dict(base_va=hex(origin),sample_pa=[hex(r['pa']) for r in taps],
+                first=taps[0]['tick'],last=taps[-1]['tick'],
+                before_frame=taps[-1]['frame']+1)
 
 
 def read(folder):
@@ -104,5 +138,7 @@ if __name__=='__main__':
     import sys
     result = order(*read(Path(sys.argv[1])))
     print(json.dumps(result,indent=2))
-    if result['composition'].get('incomplete'):
+    verdict = result['composition']
+    if verdict.get('incomplete') or not all(isinstance(verdict[k],dict)
+                                            for k in ('first_eight','extended')):
         sys.exit(2)

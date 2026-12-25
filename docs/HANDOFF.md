@@ -28,6 +28,8 @@
 
 - 79-13 · 독립 DSP 응답 읽기와 W1C 사이 제어 명령 침범, 조기 해제, 큐 이동 오류 3건 재현·수정. IRQ 5건 및 통합 159건 통과. [MMIO 재생](research/gd13my-hardware-acceleration/oasis79/DSP.md) 26/26, 14장 해시 일치·반환. 물리 IRQ·EDMA 별도.
 
+- 79-14 · [후방](research/gd13my-hardware-acceleration/oasis79/REAR.md) 20번 AV 가상 CE 두 부팅. 674번 전경 23223픽셀 일치. copy79b 6번째부터 번호 확인, paint79a 6번째 부분 합성 실패. 183/196회 쓰기·IRQ 대조. 강제 화면 전환·키·타이머 변경 없음. [기능표](research/gd13my-hardware-acceleration/oasis79/FEATURES.md).
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

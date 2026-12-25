@@ -31,15 +31,22 @@ class Copy(Probe):
                    dest=dstpa,match=match,lr=hex(c.reg_read(UC_ARM_REG_LR)))
 
 
-if __name__=='__main__':
+def launch(probe):
     if not __debug__ or len(sys.argv)!=2 or not sys.argv[1].isascii() or not sys.argv[1].isalnum():
         raise ValueError('new offline run name required')
     tag=sys.argv[1]
-    home.Home=Copy
+    home.Home=probe
     sys.argv[1:]=['--preview66',tag]
     phone.main(audio50='claim56',offline55=tag,map65=20)
     folder=home.lab.WORK/'astra62'/tag
     rows=[json.loads(s) for s in (folder/'camera78.jsonl').read_text().splitlines()]
     print(explain(rows))
+    from oasis79_order import read,order
+    # A good LCD does not by itself prove that a source tap fired.
+    print(order(*read(folder))['copy'])
     acquisition([r for r in rows if r.get('seq',0)<=8])
     acquisition(rows)
+
+
+if __name__=='__main__':
+    launch(Copy)

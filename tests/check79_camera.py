@@ -61,7 +61,36 @@ def verify19(folder):
     print('5 corruptions rejected; 4 idle pages match; acquisition NOT PASSED')
 
 
+def verify20(folder):
+    records=read(folder)
+    result=order(*records)
+    if (result['copy']['base_va']!='0xd65b0000' or result['stores']!=183 or
+            result['late']!=3 or result['composition']['first_seq']!=6 or
+            result['composition']['first_eight']['numbers']!=[5,6]):
+        raise ValueError('unexpected copy79b record')
+    compare_idle(folder, ('before15','before21','before22','lcd'))
+    for i in range(8):
+        a,b,c=deepcopy(records)
+        tap=next(r for r in a if r['kind']=='source')
+        if i==0: tap['match']=False
+        if i==1: tap['dest']+=8
+        if i==2: tap['va']=hex(int(tap['va'],16)+4096)
+        if i==3: tap['pa']+=8
+        if i==4: a.remove(tap)
+        if i==5: del c[-4:-2]
+        if i==6: del c[-1]
+        if i==7: del c[-3]
+        try:
+            order(a,b,c)
+        except ValueError:
+            continue
+        raise AssertionError('altered source accepted: %d'%i)
+    print('8 corruptions rejected; 4 idle pages match; LCD visible from frame 6')
+
+
 if __name__=='__main__':
     verify(Path(argv[1]))
     if len(argv)>2:
         verify19(Path(argv[2]))
+    if len(argv)>3:
+        verify20(Path(argv[3]))
