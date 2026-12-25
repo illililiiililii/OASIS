@@ -20,12 +20,20 @@ static const W *option63(int i,int value){
 #include "route_fixture78.h"
 #endif
 static const W *snapshot77(int state){
+#ifdef OASIS_SNAPSHOT80
+    if(!state)return observe61()==0 ? L"AA 대기" : L"미확인";
+#else
     if(!state)return L"AA 대기";
+#endif
     if(state==4 || event61(L"OASIS.77.Monitor")!=1)return L"미확인";
     int held=event61(L"OASIS.77.Wave");
     if(held<0 || event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
 #ifdef OASIS_ROUTE78
     if(event61(L"OASIS.77.Wave")!=held)return L"미확인";
+#ifdef OASIS_SNAPSHOT80
+    /* A closed publisher can turn its last event into an orphan. */
+    if(event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
+#endif
     return held ? L"AA 점유 중" : L"AA 미점유";
 #else
     return held ? L"사용 중" : L"사용 안 함";
@@ -210,7 +218,9 @@ static void paint63(H dc){
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
 #ifdef OASIS_MEDIA77
-#ifdef OASIS_ROUTE78
+#ifdef OASIS_SNAPSHOT80
+            line63(dc,1,L"OASIS 개발 버전",L"80  개선형");
+#elif defined(OASIS_ROUTE78)
             line63(dc,1,L"OASIS 개발 버전",L"78  개선형");
 #else
             line63(dc,1,L"OASIS 개발 버전",L"77  개선형");

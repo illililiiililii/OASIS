@@ -34,3 +34,38 @@ av_usb_load_status:
     pop     {r0-r3,ip,lr}
     ldr     r3, [r4, #0x5c]
     b       av_usb_load_resume
+
+#ifdef OASIS_PAINT80
+/* .061 offline only. On an actual show notification the stock renderer may
+ * already have a pending update. Never create a dirty region or borrow a DC.
+ * LR is the object at this site. The original return PC is on the stack. */
+.global av_first_show80
+av_first_show80:
+    ldr     r3, [r2, #0x18]
+    and     ip, r3, #0xc0
+    cmp     ip, #0x40
+    bne     rear_resume80
+    ldr     ip, [lr, #0x30]
+    cmp     ip, #0
+    bne     rear_resume80
+    push    {r0-r6,lr}
+    mov     r4, sp
+    bic     sp, sp, #7
+    mov     r5, lr
+    ldr     r6, [r5, #8]
+    ldr     r0, [r2]
+    cmp     r0, r6
+    bne     1f
+    cmp     r6, #0
+    beq     1f
+    bl      IsWindowVisible
+    cmp     r0, #0
+    beq     1f
+    ldr     r0, [r5, #8]
+    cmp     r0, r6
+    bleq    UpdateWindow
+1:
+    mov     sp, r4
+    pop     {r0-r6,lr}
+    b       rear_resume80
+#endif

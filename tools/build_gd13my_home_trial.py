@@ -73,7 +73,9 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
+        if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
+        if 'snapshot80' in symbols: command.append('-DOASIS_SNAPSHOT80')
         if 'bound79' in symbols: command.append('-DOASIS_BOUND79')
         if 'touch78' in symbols: command.append('-DOASIS_TOUCH78')
         if 'route78' in symbols: command.append('-DOASIS_ROUTE78')
@@ -223,9 +225,10 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    bound79=map65 in (19,20)
+    snapshot80=map65==22
+    bound79=map65 in (19,20,21,22)
     touch78=map65==18 or bound79
-    route78, fixture78 = map65 in (16,17,18,19,20), map65==17
+    route78, fixture78 = map65 in (16,17,18,19,20,21,22), map65==17
     media77 = map65 == 15 or route78
     review76 = map65 in (14, 15) or route78
     backup75 = map65 in (13, 14, 15) or route78
@@ -280,6 +283,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if route78: clock_symbols.update(route78=1)
         if touch78: clock_symbols.update(touch78=1)
         if bound79: clock_symbols.update(bound79=1)
+        if snapshot80: clock_symbols.update(snapshot80=1)
         if fixture78: clock_symbols.update(fixture78=1)
         if review76: clock_symbols.update(review76=1)
         if map65 in (11,12):
@@ -350,7 +354,9 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False):
     )
 
 
-def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False):
+def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False):
+    if paint80 and not (open79 and media_lab and bt_lab):
+        raise ValueError('paint probe requires isolated AV lab')
     pe = pefile.PE(data=stock)
     if unpack_from('<I', pe.get_data(0x14f98, 4))[0] != 0x9f6bc:
         raise ValueError('Unexpected stock power-state call in the CLOCK branch')
@@ -363,13 +369,16 @@ def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=
         ('GetModuleHandleW', 'GetProcAddressW', 'FindWindowW', 'PostMessageW', 'GetTickCount',
          'CreateFileMappingW', 'MapViewOfFile', 'CloseHandle', 'CreateEventW', 'GetLastError',
          'WaitForSingleObject', 'InterlockedExchange', 'RegisterClassW', 'CreateWindowExW',
-         'DefWindowProcW', 'GetForegroundWindow', 'GetWindowThreadProcessId'),
+         'DefWindowProcW', 'GetForegroundWindow', 'GetWindowThreadProcessId') +
+        (('IsWindowVisible','UpdateWindow') if paint80 else ()),
         ('gd13my_home_av_hook.S', 'gd13my_home_av.c'),
         {'av_resume': 0x25f50, 'av_dispatch_end': 0x25f4c, 'av_clock_resume': 0x24f28,
          'av_usb_load_resume': 0x6aee4,
-         'stock_clock_power_iat': 0x9f6bc, **({'open79':1} if open79 else {})}, 'av_bridge',
+         'stock_clock_power_iat': 0x9f6bc, **({'open79':1} if open79 else {}),
+         **({'rear_resume80':0x53110} if paint80 else {})}, 'av_bridge',
         ((0x25f4c, 0xe1a00008, '_start'), (0x24f24, 0xe59f3070, 'av_clock_short'),
-         (0x6aee0, 0xe594305c, 'av_usb_load_status')),
+         (0x6aee0, 0xe594305c, 'av_usb_load_status')) +
+        (((0x5310c, 0xe5923018, 'av_first_show80'),) if paint80 else ()),
         (b'.i30av', b'.i30ai'), state_bytes=152 if media_lab else 132, media_lab=media_lab, bt_lab=bt_lab,
     )
 

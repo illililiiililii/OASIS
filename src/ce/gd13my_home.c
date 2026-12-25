@@ -1047,6 +1047,9 @@ extern CE_HANDLE GetWindow(CE_HANDLE,unsigned);
 extern int IsWindowVisible(CE_HANDLE);
 extern CE_HANDLE WindowFromPoint(CePoint);
 
+#ifdef OASIS_SNAPSHOT80
+static int event61(const CE_WCHAR *name);
+#endif
 #ifdef OASIS_BOUND79
 static int for_target79(CE_HANDLE map,unsigned op,CE_HANDLE expected)
 #else
@@ -1078,6 +1081,11 @@ static int link62(CE_HANDLE map,unsigned op)
         stock_home_tpeg_visible() ? L"O62 tpeg\r\n" :
         shot!=12 && !from_menu ? L"O62 shot\r\n" : 0;
     if(blocked){ if(op==O62_KEY)OutputDebugStringW(blocked); return 0; }
+#ifdef OASIS_SNAPSHOT80
+    if(expected && (event61(L"OASIS.61.Service")!=1 ||
+                    FindWindowW(projection_class,0)!=w || GetWindow(w,4)!=owner))
+        return 0;
+#endif
     int result=SendMessageW(w,O62_MESSAGE,op,(int32_t)owner);
     if(from_menu && result==O62_HANDLED && !IsWindowVisible(w) &&
        stock_home_active_shot()==24 && i30_stock_display_safe() && !stock_home_tpeg_visible())

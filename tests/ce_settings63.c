@@ -15,7 +15,7 @@
 HomeState home_state;
 Settings55 settings55;
 #ifdef OASIS_MEDIA77
-static U events,opens,closes,race;
+static U events,opens,closes,race,reads80;
 CE_HANDLE CreateEventW(void *a,int b,int c,const CE_WCHAR *name){
     opens++;
     /* OASIS.61.Service, SW, DSP and OASIS.77.Monitor, Wave */
@@ -23,6 +23,11 @@ CE_HANDLE CreateEventW(void *a,int b,int c,const CE_WCHAR *name){
 }
 uint32_t GetLastError(void){return 183;}
 uint32_t WaitForSingleObject(CE_HANDLE h,uint32_t timeout){
+    if(race==4){
+        U before=events;
+        if((U)h==16 && ++reads80==2)events=0;
+        return before&(U)h ? 0 : 258;
+    }
     if(race==2 && (U)h==16)return UINT32_MAX;
     if(race==3 && (U)h==16){
         U previous=events;
@@ -71,6 +76,12 @@ int exercise(void){
     if(snapshot77(3)[3]!=L'미')return 46;
     events|=16;
     if(snapshot77(3)[6]!=L'중'||snapshot77(2)[0]!=L'미')return 47;
+#ifdef OASIS_SNAPSHOT80
+    race=4;
+    if(snapshot77(3)[0]!=L'미'||opens!=closes)return 49;
+    events=1|4|8|16;
+    if(snapshot77(0)[0]!=L'미')return 50;
+#endif
     for(race=2;race<=3;race++)
         if(snapshot77(3)[0]!=L'미'||opens!=closes)return 48;
 #else

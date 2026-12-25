@@ -8,6 +8,8 @@
 
 - 80-3 · [현장](research/gd13my-hardware-acceleration/oasis80/FIELD.md) 순정 USB 기능·FTDI·AOA를 구분하는 tools/oasis80_link.ps1 추가. COM 열기·모드 변경 없음. 후보 0개. 실기 회수 로그 없음. 기존 키트와 정상 후보 보존.
 
+- 80-4 · [후방 P0](research/gd13my-hardware-acceleration/oasis80/REAR.md) CE 시간축 일치 후에도 첫 7쌍 검정. 21번은 순정 전경 유실로 기각. 22번은 20의 AV 유지, 12번 발행자 종료와 22번 소유자 교체·서비스 소실 ARM 재현 및 수정. 이전 분기 포함 166건 통과. 실세션·실차는 별도.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.

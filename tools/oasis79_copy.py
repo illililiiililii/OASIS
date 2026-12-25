@@ -31,13 +31,13 @@ class Copy(Probe):
                    dest=dstpa,match=match,lr=hex(c.reg_read(UC_ARM_REG_LR)))
 
 
-def launch(probe):
+def launch(probe, *, map65=20):
     if not __debug__ or len(sys.argv)!=2 or not sys.argv[1].isascii() or not sys.argv[1].isalnum():
         raise ValueError('new offline run name required')
     tag=sys.argv[1]
     home.Home=probe
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=20)
+    phone.main(audio50='claim56',offline55=tag,map65=map65)
     folder=home.lab.WORK/'astra62'/tag
     rows=[json.loads(s) for s in (folder/'camera78.jsonl').read_text().splitlines()]
     print(explain(rows))

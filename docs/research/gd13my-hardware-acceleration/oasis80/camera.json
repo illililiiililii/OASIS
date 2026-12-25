@@ -1,0 +1,108 @@
+{
+  "clock80a": {
+    "composition": {
+      "after_clear": 3,
+      "observed_numbers": 44,
+      "first_eight": "missing acquisition evidence",
+      "extended": {
+        "pairs": 9,
+        "numbers": [
+          7,
+          8
+        ],
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 84687
+      },
+      "masked_edges": 14,
+      "observed_edges": 18,
+      "unverified_edges": 0,
+      "first_seq": 8,
+      "first_number": 7,
+      "first_edge": "dma",
+      "first_keys": 360777,
+      "elapsed_ticks": 23074
+    },
+    "first": 25092100,
+    "last": 26720690,
+    "late": 3,
+    "stores": 498,
+    "irq": 498,
+    "stop": 26722298,
+    "first_release": 26722654,
+    "failures": {
+      "original_eight": "missing acquisition evidence"
+    },
+    "paints": [
+      [
+        25099522,
+        3
+      ]
+    ]
+  },
+  "paint80a": {
+    "composition": {
+      "after_clear": 4,
+      "observed_numbers": 50,
+      "first_eight": {
+        "pairs": 8,
+        "numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 70263
+      },
+      "extended": {
+        "pairs": 8,
+        "numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 70263
+      },
+      "masked_edges": 2,
+      "observed_edges": 16,
+      "unverified_edges": 0,
+      "first_seq": 2,
+      "first_number": 1,
+      "first_edge": "dma",
+      "first_keys": 384000,
+      "elapsed_ticks": 3408
+    },
+    "first": 25089187,
+    "last": 26721182,
+    "late": 4,
+    "stores": 499,
+    "irq": 499,
+    "stop": 26721499,
+    "first_release": 26721830,
+    "failures": {
+      "order79": "unknown write pattern",
+      "foreground80": "stock foreground not preserved"
+    },
+    "paints": [
+      [
+        25082862,
+        0
+      ],
+      [
+        25099686,
+        4
+      ]
+    ]
+  }
+}

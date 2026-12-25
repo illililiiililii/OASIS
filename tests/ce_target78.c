@@ -38,9 +38,16 @@ uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
     *id=(mask&32)&&h==(H)3?2:1;
     return (mask&64)&&h==(H)3?2:1;
 }
-H GetWindow(H h,unsigned op){return mask&128?(H)8:(H)5;}
+static unsigned owners;
+H GetWindow(H h,unsigned op){
+    if((mask&2048) && ++owners>1)return (H)8;
+    return mask&128?(H)8:(H)5;
+}
 unsigned stock_home_active_shot(void){return mask&256?24:12;}
-int stock_home_tpeg_visible(void){return !!(mask&512);}
+int stock_home_tpeg_visible(void){
+    if(mask==4096) mask |= 2; /* service disappears after the initial query */
+    return !!(mask&512);
+}
 int IsWindowVisible(H h){return 0;}
 H WindowFromPoint(CePoint p){return 0;}
 void stock_home_navigation(unsigned op){called++;}
@@ -56,7 +63,12 @@ int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
 int exercise(void){
     mask=0;
     press78();
-    for(mask=1;mask<2048;mask<<=1){
+#ifdef OASIS_SNAPSHOT80
+    const unsigned limit=8192;
+#else
+    const unsigned limit=2048;
+#endif
+    for(mask=1;mask<limit;mask<<=1){
         parked=1;
         if(resume78(touch78,(H)5)||!parked||sent||called)return mask;
     }
