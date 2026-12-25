@@ -92,7 +92,9 @@ int exercise(void)
         if(closes!=(mode!=NO_HANDLE)) return 2;
         if(mode<=BEFORE_STATUS){
             if(result!=4 || status_calls!=1 || quarantines || !link.batch || !link.in65) return 3;
-#ifdef OASIS_PREFIX81
+#ifdef OASIS_BORROW83
+            if(!link.borrowed83 || link.used!=237 || link.offset!=4 || link.staged[0]) return 25;
+#elif defined(OASIS_PREFIX81)
             if(link.used!=233 || link.offset || link.staged[0]!=5) return 20;
 #endif
             if(read_link(&link,data+4,233)!=233 || submissions!=1) return 4;
@@ -105,11 +107,33 @@ int exercise(void)
             for(unsigned j=0;j<237;++j) if(data[j]!=(uint8_t)(j+2)) return 21;
             if(mode==EARLY) {
                 length=512;
+#ifdef OASIS_BORROW83
+                if(read_link(&link,data,1)!=1 || link.next_in || !link.borrowed83 ||
+                   link.used!=512 || link.offset!=1 || submissions!=3 || closes!=3) return 26;
+                if(read_pcm(&link,data+1,200)!=200 || link.next_in || submissions!=3) return 27;
+                if(read_link(&link,data+201,311)!=311 || link.borrowed83 || submissions!=3) return 28;
+#else
                 if(read_link(&link,data,1)!=1 || link.next_in || link.used!=511 ||
                    link.offset || link.staged[0]!=4 || submissions!=3 || closes!=3) return 22;
                 batch[1]=0;
                 if(read_link(&link,data+1,511)!=511 || submissions!=3) return 23;
+#endif
                 for(unsigned j=0;j<512;++j) if(data[j]!=(uint8_t)(j+3)) return 24;
+#ifdef OASIS_BORROW83
+                /* A short consumer must not start a new IN until the final
+                 * byte. The mock writes its next packet at submit time. */
+                for(unsigned i=0;i<16;i++) {
+                    if(read_link(&link,data,1)!=1 || !link.borrowed83 || link.next_in) return 29;
+                    unsigned owner=submissions;
+                    if(read_pcm(&link,data+1,505)!=505 || !link.borrowed83 ||
+                       link.next_in || owner!=submissions) return 30;
+                    if(read_pcm(&link,data+506,6)!=6 || link.borrowed83 ||
+                       !link.next_in || owner+1!=submissions) return 31;
+                    for(unsigned j=0;j<512;j++) if(data[j]!=(uint8_t)(j+owner)) return 32;
+                }
+                if(read_link(&link,data,512)!=512 || link.next_in || link.borrowed83 ||
+                   closes!=submissions) return 33;
+#endif
                 continue;
             }
 #endif

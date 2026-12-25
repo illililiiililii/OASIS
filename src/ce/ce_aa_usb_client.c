@@ -156,6 +156,12 @@ typedef struct UsbLink {
 #endif
 #if defined(I30_VIDEO_BATCH_READ) || defined(OASIS_PCM_WINDOW)
     uint8_t *batch;
+#ifdef OASIS_BORROW83
+#if !defined(OASIS_PREFIX81) || defined(I30_DEVICE_BUILD)
+#error Only the isolated PC prefix candidate may retain a completed batch.
+#endif
+    unsigned borrowed83;
+#endif
 #endif
 #ifdef OASIS_TAIL59
     unsigned packet59;
@@ -678,9 +684,19 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
             if ((unsigned)length > capacity) {
                 unsigned extra = (unsigned)length - capacity;
                 if (extra >= sizeof(link->staged)) return -1;
+#ifdef OASIS_BORROW83
+                /* One IN owner. read_pcm cannot prefetch until offset == used.
+                 * OUT uses its own storage, even during a nested poll. */
+                if (!link->in65 || link->next_in || (unsigned)length > sizeof(link->staged))
+                    return -1;
+                link->borrowed83 = 1;
+                link->offset = capacity;
+                link->used = (unsigned)length;
+#else
                 memcpy(link->staged, buffer + capacity, extra);
                 link->offset = 0;
                 link->used = extra;
+#endif
                 length = (int)capacity;
             }
 #endif
@@ -694,6 +710,14 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
     count = link->used - link->offset;
     if (count > capacity)
         count = capacity;
+#ifdef OASIS_BORROW83
+    if (link->borrowed83) {
+        if (!link->batch || !link->in65 || link->next_in || link->used > sizeof(link->staged))
+            return -1;
+        memcpy(data, link->batch + link->offset, count);
+        if (count == link->used - link->offset) link->borrowed83 = 0;
+    } else
+#endif
     memcpy(data, link->staged + link->offset, count);
     link->offset += count;
     return (int)count;
@@ -1131,6 +1155,9 @@ int USBDeviceAttach(CE_HANDLE device, const UsbFunctions *api, const UsbInterfac
     link.out_pending = link.out_progress = 0;
     link.read_size = I30_VERSION_FRAME_MIN;
     link.offset = link.used = 0;
+#ifdef OASIS_BORROW83
+    link.borrowed83 = 0;
+#endif
     link.set_read_size = 0;
 #if I30_AA_DIAGNOSTICS
     link.diag_transfer_count[USB_TRANSFER_CONTROL] = 0;

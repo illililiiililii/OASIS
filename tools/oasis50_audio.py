@@ -113,7 +113,8 @@ class AudioMonitor(Monitor):
             mapped = pe.get_memory_mapped_image()
         # Synthetic peers enroll a fresh CA, changing the image digest.
         # Live drivers are independently pinned in the launcher.
-        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8d6f3ffeb4c308fe20c0093e8'),
+        clocks=[x for x in (CLOCK,bytes.fromhex('0c008de8b8f3ffeb4c308fe20c0093e8'),
+                            bytes.fromhex('0c008de8d6f3ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de8dcf3ffeb4c308fe20c0093e8'),bytes.fromhex('0c008de80af4ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de884f4ffeb4c308fe20c0093e8'),
                             bytes.fromhex('0c008de8f0f4ffeb4c308fe20c0093e8'),
