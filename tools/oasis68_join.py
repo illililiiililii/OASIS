@@ -7,7 +7,7 @@ from pathlib import Path
 from oasis64_stages import MAX_ROWS, ROW
 
 
-def join(rows, *, music_only=False):
+def video_frames(rows):
     if not 0 < len(rows) < MAX_ROWS:
         raise ValueError("empty or saturated")
     pending = deque()
@@ -42,6 +42,12 @@ def join(rows, *, music_only=False):
                 frames.append((ix, host, n, flags, first, last))
     if remaining or pending or opened or len(frames) < 2:
         raise ValueError("unfinished trace")
+    return frames
+
+
+def join(rows, *, music_only=False):
+    frames = video_frames(rows)
+    number = len(frames)
     pairs = itertools.pairwise(frames)
     if music_only:
         pairs = (
