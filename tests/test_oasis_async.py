@@ -270,6 +270,31 @@ class Handoff(unittest.TestCase):
             self.dsp.poll()
         self.assertEqual(self.arm.writes,[])
 
+    def test_replaced_shadow_must_not_publish_or_clear_successor(self):
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        self.arm.writes.clear()
+        successor = self.opts.arena = object()
+        with self.assertRaises(RuntimeError):
+            self.dsp.poll()
+        self.assertEqual(self.arm.writes,[])
+        self.dsp.close()
+        self.assertIs(self.opts.arena,successor)
+
+    def test_shutdown_mapping_change_quarantines_even_if_idle(self):
+        self.test_preemption_and_order()
+        def retiring(options, shadow):
+            try:
+                yield from worker(options, shadow)
+            finally:
+                options.pa += 65536
+        self.dsp.close()
+        opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802,fault=None)
+        other=Independent(opts,self.arm,retiring,BASE,4096)
+        other.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
     def test_substituting_surface_cannot_clear_the_lease(self):
         self.opts.surface=Surface()
         with self.assertRaises(RuntimeError):

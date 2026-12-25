@@ -85,6 +85,8 @@ class Independent:
         try:
             options.arena = self.mem.oasis_arena
             self.executor.submit(next, self.session).result()
+            if not self.owns_shadow() or self.mem.pa != self.options.pa:
+                raise ValueError('changed DSP boot mapping')
             if self.mem.alive is None:
                 raise ValueError('no stock alive store')
             cpu.mem_write(base+0x804, self.mem.alive)
@@ -99,9 +101,13 @@ class Independent:
             raise ValueError('changed DSP queue mapping')
         return bytes(self.cpu.mem_read(self.mem.pa, 65536))
 
+    def owns_shadow(self):
+        return (self.options.surface is self.surface and
+                self.options.arena is self.mem.oasis_arena)
+
     def check(self):
         if (get_ident() != self.owner or self.closed or self.failed or
-                self.options.surface is not self.surface):
+                not self.owns_shadow()):
             raise RuntimeError('invalid DSP session or thread')
 
     def send(self, value):
@@ -112,7 +118,7 @@ class Independent:
         self.mem.ring = self.ring()
         self.failed = True
         result = self.executor.submit(self.session.send, value).result()
-        if self.mem.pa != self.options.pa:
+        if not self.owns_shadow() or self.mem.pa != self.options.pa:
             raise ValueError('changed DSP queue mapping')
         self.cpu.mem_write(self.mem.pa, self.mem.ring)
         self.failed = False
@@ -216,7 +222,7 @@ class Independent:
             if 0 in p.map:
                 raise ValueError('incomplete DSP stores')
             self.cpu.mem_write(p.dest, bytes(self.mem.pool[dest:dest+PIXELS]))
-        if self.mem.pa != self.options.pa:
+        if not self.owns_shadow() or self.mem.pa != self.options.pa:
             raise ValueError('changed DSP queue mapping')
         self.cpu.mem_write(self.mem.pa, self.mem.ring)
         self.job = self.original = self.before = None
@@ -232,7 +238,7 @@ class Independent:
             return
         self.closed = True
         cpu = self.cpu
-        clean = (not self.failed and self.job is None and self.options.surface is self.surface
+        clean = (not self.failed and self.job is None and self.owns_shadow()
                  and self.options.pa == self.mem.pa)
         self.resume.set()
         # An abandoned job must finish on its private mappings. Never copy it
@@ -248,9 +254,16 @@ class Independent:
         finally:
             self.executor.shutdown(wait=True)
             self.job = None
-            self.options.split_dma_probe = False
-            self.options.dma_probe = None
-            self.options.arena = None
+            # Generator finalizers run on the worker. Check again after join
+            # before releasing a guest or touching a replacement binding.
+            clean = clean and self.owns_shadow() and self.options.pa == self.mem.pa
+            if self.options.arena is self.mem.oasis_arena:
+                self.options.split_dma_probe = False
+                self.options.dma_probe = None
+                self.options.arena = None
+            elif getattr(self.options, 'dma_probe', None) == self._dma:
+                self.options.dma_probe = None
+                self.options.split_dma_probe = False
             # Drop the 20 MiB shadow and captured guest references only after
             # the generator has closed and the executor join has completed.
             self.mem = self.original = self.before = self.cpu = None
