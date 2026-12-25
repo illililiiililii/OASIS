@@ -448,7 +448,24 @@ void i30_home_publish_radio(void)
                            )
                     bridge->open(3);
                 else if (command == HOME_AV_PLAY_PAUSE && (controls & HOME_AV_CAN_PLAY_PAUSE))
-                    toggle();
+                {
+#ifdef OASIS_RECHECK83
+                    /* Metadata and panel checks can span a pause or removal. */
+                    int same = 0;
+                    if (source_flags == HOME_AV_USB) {
+                        same = bridge->usb_playback() == ((controls & HOME_AV_PLAYING) ? 2U : 3U);
+                    } else if (source_flags == HOME_AV_IPOD) {
+                        const unsigned connected = bridge->ipod_connection();
+                        same = connected >= 2 && connected != UINT32_MAX &&
+                               bridge->ipod_received() && bridge->ipod_playback() ==
+                               ((controls & HOME_AV_PLAYING) ? 1U : (controls & HOME_AV_PAUSED) ? 2U : 0U);
+                    }
+                    if (same && bridge->source() == source && bridge->drive() == 0 &&
+                        !FindWindowW(I30_HOME_PROJECTION_CLASS,0) &&
+                        GetTickCount() - tick <= 1500 && i30_stock_display_safe())
+#endif
+                        toggle();
+                }
 #ifdef OASIS_MEDIA_LAB
                 else if (command == HOME_AV_MUTE && (controls & HOME_AV_CAN_MUTE) &&
                          !bridge->mute_pending && bridge->source() == source &&

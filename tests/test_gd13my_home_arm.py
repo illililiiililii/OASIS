@@ -780,9 +780,9 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
 
-    def media_lab(self, open79=False, intent83=False):
+    def media_lab(self, open79=False, intent83=False, recheck83=False):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
-        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83))
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83,recheck83=recheck83))
         self.setUp()
         calls=[]
         self.mute=0xffffffff
@@ -893,6 +893,41 @@ class AvBridgeArmTests(unittest.TestCase):
         self.wake_listener(PANEL)
         self.assertEqual(self.ipod_toggle,0)
         self.command(PANEL,500,4,0x340)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.ipod_toggle,1)
+
+    def test_recheck83_external_pause_during_title(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True)
+        self.source=0xad
+        self.usb_status=2
+        self.sample(0,[0]*6)
+        self.command(PANEL,500,4,0x220)
+        def pause():
+            self.usb_status=3
+            return 0xffffffff
+        self.routes['lUSBmmGetCurFileInfo']=pause
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_status,3)
+        self.assertEqual(self.usb_toggle,0)
+        self.command(PANEL,500,4,0x240)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_toggle,1)
+        self.source=0xa5
+        self.ipod_connection=2
+        self.ipod_status_received=1
+        self.ipod_playback=1
+        self.sample(0,[0]*6)
+        self.command(PANEL,500,4,0x320)
+        def detach():
+            self.ipod_connection=0
+            return 0
+        self.routes['lSystemGetDriveState']=detach
+        self.wake_listener(PANEL)
+        self.assertEqual(self.ipod_connection,0)
+        self.assertEqual(self.ipod_toggle,0)
+        self.routes['lSystemGetDriveState']=lambda:0
+        self.ipod_connection=2
+        self.command(PANEL,500,4,0x320)
         self.wake_listener(PANEL)
         self.assertEqual(self.ipod_toggle,1)
 

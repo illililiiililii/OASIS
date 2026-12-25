@@ -76,6 +76,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'rear_fill81' in symbols: command.append('-DOASIS_REAR81')
         if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
         if 'intent83' in symbols: command.append('-DOASIS_INTENT83')
+        if 'recheck83' in symbols: command.append('-DOASIS_RECHECK83')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
         if 'switch82' in symbols: command.append('-DOASIS_SWITCH82')
         if 'launch81' in symbols: command.append('-DOASIS_LAUNCH81')
@@ -375,7 +376,8 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False):
     )
 
 
-def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False):
+def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False, recheck83=False):
+    if recheck83 and not intent83: raise ValueError('recheck83 requires intent83')
     if intent83 and not (media_lab and open79): raise ValueError('intent83 needs guarded media')
     if rear81 and (paint80 or not (media_lab and open79 and bt_lab)):
         raise ValueError('isolated rear81 only')
@@ -400,6 +402,7 @@ def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=
          'av_usb_load_resume': 0x6aee4,
          'stock_clock_power_iat': 0x9f6bc, **({'open79':1} if open79 else {}),
          **({'intent83':1} if intent83 else {}),
+         **({'recheck83':1} if recheck83 else {}),
          **({'rear_fill81':0x78d40, 'rear_return81':0x530d0, 'rear_layer81':0x7ef00,
              'rear_after81':0x78db8, 'rear_test81':0x7ef4c, 'rear_plain81':0x7f01c} if rear81 else {}),
          **({'rear_resume80':0x53110} if paint80 else {})}, 'av_bridge',
