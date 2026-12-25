@@ -1,0 +1,22 @@
+import unittest
+from oasis84_soak import series
+
+
+class Series(unittest.TestCase):
+    def setUp(self):
+        self.rows = [dict(cycle=i, retired=36, python_threads=1, elapsed=2*i,
+                          private=i, rss=5, handles=10, threads=2) for i in range(1, 26)]
+
+    def test_nonoverlapping(self):
+        out = series(self.rows, 25, 36)
+        self.assertEqual(out["retired"], 900)
+        self.assertEqual(out["resources"]["private"]["late"], 20.5)
+        self.assertEqual(series(self.rows[:3],3,36)["window"],1)
+
+    def test_reject(self):
+        with self.assertRaises(ValueError):
+            series(self.rows[:-1],25,36)
+        for k,v in (("cycle",1),("python_threads",2),("retired",35),("elapsed",2),
+                    ("elapsed",float("nan")),("handles",None),("private",-1)):
+            with self.subTest(k=k),self.assertRaises(ValueError):
+                series([self.rows[0],dict(self.rows[1],**{k:v})],2,36)
