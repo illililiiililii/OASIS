@@ -1047,9 +1047,18 @@ extern CE_HANDLE GetWindow(CE_HANDLE,unsigned);
 extern int IsWindowVisible(CE_HANDLE);
 extern CE_HANDLE WindowFromPoint(CePoint);
 
+#ifdef OASIS_BOUND79
+static int for_target79(CE_HANDLE map,unsigned op,CE_HANDLE expected)
+#else
 static int link62(CE_HANDLE map,unsigned op)
+#endif
 {
     CE_HANDLE w=FindWindowW(projection_class,0);
+#ifdef OASIS_BOUND79
+    /* Bind both the parked query and resume to the DOWN target. Re-resolving
+       by class alone could deliver the old tap to a replacement projection. */
+    if(expected && expected!=w)return 0;
+#endif
     if(!w){ if(op==O62_KEY)OutputDebugStringW(L"O62 absent\r\n"); return 0; }
     uint32_t pid=0,mpid=0;
     CE_HANDLE current=stock_home_current_window();
@@ -1076,6 +1085,13 @@ static int link62(CE_HANDLE map,unsigned op)
     if(!result && op==O62_KEY)OutputDebugStringW(L"O62 declined\r\n");
     return result;
 }
+
+#ifdef OASIS_BOUND79
+static int link62(CE_HANDLE map,unsigned op)
+{
+    return for_target79(map,op,0);
+}
+#endif
 
 int home_key62(void)
 {
@@ -1928,7 +1944,11 @@ static int same78(HomeTarget78 target)
 static int resume78(HomeTarget78 target, CE_HANDLE map)
 {
     return target.window && target.service==1 && same78(target) &&
+#ifdef OASIS_BOUND79
+           for_target79(map,O62_RESUME,target.window)==O62_HANDLED;
+#else
            link62(map,O62_RESUME)==O62_HANDLED;
+#endif
 }
 #endif
 
@@ -1949,9 +1969,15 @@ static void launch_projection54(void)
         return;
     }
 #endif
+#ifdef OASIS_BOUND79
+    if(s->aa_error<2 && target.window &&
+       for_target79(map,O62_QUERY,target.window)==O62_PARKED) {
+        if(!target.service)return;
+#else
     if(s->aa_error<2 && link62(map,O62_QUERY)==O62_PARKED) {
 #ifdef OASIS_TOUCH78
         if(!target.service)return;
+#endif
 #endif
         close_home(1);
 #ifdef OASIS_TOUCH78

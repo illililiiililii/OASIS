@@ -6,6 +6,8 @@
 
 - 79-2 · 별도 pack79 가상 DSP 사전 검사. 두 ARM PE 정렬별 비교와 ADTS/raw 66건 일치, 정렬된 표본만 프레임당 블록 합/4 2817 감소. ADB 응답 시간 초과로 실폰 보류. [근거](research/gd13my-hardware-acceleration/oasis79/AUDIO.md).
 
+- 79-3 · 22번 빠른 복귀에서 서비스 확인 직후 창이 바뀌는 경우 ARM 실패 1024 재현. 별도 map65=19 후보에서 QUERY와 RESUME에 DOWN 당시 HWND 적용. ARM 재시험 3건 통과, 18 재빌드 해시 동일. 같은 HWND 재사용·실폰 복귀는 미확인.
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

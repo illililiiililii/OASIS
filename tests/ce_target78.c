@@ -11,14 +11,16 @@
 #define OASIS_MEDIA77
 #define OASIS_ROUTE78
 #define OASIS_TOUCH78
+#define OASIS_BOUND79
 #define I30_NATIVE_CLOCK
 #include "../src/ce/gd13my_home.c"
 
 HomeTarget78 touch78;
-static unsigned mask, sent, called;
+static unsigned mask, sent, called, lookups;
 static int parked;
 
 CE_HANDLE FindWindowW(const W *cls,const W *title){
+    if ((mask&1024) && ++lookups > 1) return (H)4;
     return mask&1 ? (H)4 : (H)3;
 }
 CE_HANDLE CreateEventW(void *a,int b,int c,const W *name){
@@ -54,7 +56,7 @@ int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
 int exercise(void){
     mask=0;
     press78();
-    for(mask=1;mask<1024;mask<<=1){
+    for(mask=1;mask<2048;mask<<=1){
         parked=1;
         if(resume78(touch78,(H)5)||!parked||sent||called)return mask;
     }
