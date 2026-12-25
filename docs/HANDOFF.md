@@ -46,6 +46,8 @@
 
 - 84-22 · 유휴 MMU 리셋 뒤 이전 작업자 큐 접근 재현·차단. 순정 Bridge로 이미지·큐·TLB 오류 거부 및 모델 재시작. 최종 선별 회귀 242건 통과.
 
+- 84-23 · [OASIS 84 종합](research/gd13my-hardware-acceleration/oasis84/README.md). 최종 변경 뒤 C64x+ 2회 24장, 리셋 거부 144회. 35개 진행표 및 링크 58개 확인. 후방 최초 검정 P0, 24번 입력 누락, Unicorn 호스트 예외, 실폰 재합류 미해결. 새 USB 읽기만 통과. 차량 사용·쓰기 보류.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.
