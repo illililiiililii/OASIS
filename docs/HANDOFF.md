@@ -4,6 +4,8 @@
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.
 
+- 84-2 · tests/ce_stream84.c. PC ARM prefix81·borrow83 각각 4096회 혼합 읽기, 1781건 제출·종료, 719309B 일치. 절대 제한 시험 20ms 모의 시간에서 380건 후 정상 차단. 3건 통과. 실폰 별도.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.

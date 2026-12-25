@@ -249,6 +249,15 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    def test_stream84_mixed_prefetch(self):
+        for flags in ((),('-DOASIS_BORROW83',)):
+            with self.subTest(flags=flags):
+                self.run_arm('ce_stream84.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',*flags)
+
+    def test_stream84_absolute_deadline(self):
+        self.run_arm('ce_stream84.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',
+                     '-DOASIS_BORROW83','-DSTREAM84_RESIDENT=0')
+
     def test_borrow83_split_and_cancel(self):
         self.run_arm('ce_notify65.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81','-DOASIS_BORROW83')
 
@@ -353,6 +362,8 @@ class AudioPreemption(unittest.TestCase):
             if source == 'ce_snapshot70.c':
                 cpu.mem_map(0x200000, 0x200000)
                 limit = 5_000_000
+            if source == 'ce_stream84.c':
+                limit = 75_000_000
             if source == 'ce_chime66.c':
                 limit = 45_000_000
             if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):
