@@ -90,7 +90,32 @@ class DspMixin:
                 return value
         return super().read_mmio(cpu, offset, size, target)
 
+    def _guard_reset84(self, cpu):
+        # Keep the private ownership ledger intact on an out-of-order reset.
+        # A read of the mailbox alone is not an IRQ clear or ARM return.
+        owner = self.session
+        if (owner.job is not None or owner.closed or owner.failed or
+                cpu is not owner.cpu or self.options.surface is not owner.surface or
+                self.queue_pa != self.options.pa or self.queue_pa != owner.mem.pa or
+                (self.pending and self.options.current_tag == 0x803)):
+            raise ValueError('reset with outstanding or changed DSP owner')
+        proof = owner.surface
+        try:
+            if proof.published is not None:
+                proof.check_return(cpu)
+                self.options.pictures[-1].update(released=self.clock_ticks(), release_at_reset=True)
+            proof.check_idle()
+        except ValueError as exc:
+            raise ValueError('reset before verified surface return') from exc
+
     def write_mmio(self, cpu, offset, size, value, target):
+        if (target[0] in (0x5d000000, 0x48094000) and size == 4 and
+                offset == 0x10 and value & 2 and self.independent and self.session):
+            if target[0] == 0x48094000 and self.session.job is not None:
+                # Preserve the existing owner-thread join for an in-flight job.
+                self.close_dsp()
+                raise ValueError('reset while DSP owns the surface')
+            self._guard_reset84(cpu)
         if target[0] == 0x5d000000 and size == 4:
             if offset == 0x10 and value & 2:
                 self.tlb.clear()
@@ -101,9 +126,6 @@ class DspMixin:
             if self.options.surface is None:
                 print('mail', hex(offset), hex(value), flush=True)
             if offset == 0x10 and value & 2:
-                if self.independent and self.session and self.session.job:
-                    self.close_dsp()
-                    raise ValueError('reset while DSP owns the surface')
                 if self.session:
                     self.session.close()
                 self.session = self.queue_pa = self.reply = None

@@ -1,0 +1,46 @@
+{
+  "cycles": 6,
+  "retired": 408,
+  "seconds": 504.727,
+  "window": 3,
+  "resources": {
+    "private": {
+      "first": 78794752,
+      "last": 81276928,
+      "peak": 82767872,
+      "early": 79863808,
+      "late": 82366464
+    },
+    "rss": {
+      "first": 93495296,
+      "last": 95887360,
+      "peak": 97746944,
+      "early": 95780864,
+      "late": 96854016
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229,
+      "late": 229
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1,
+      "late": 1
+    }
+  },
+  "irq": {
+    "read": 480,
+    "w1c": 480,
+    "transfers": 26112,
+    "distinct_reads": 26112,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 2448,
+    "released84": 42
+  }
+}

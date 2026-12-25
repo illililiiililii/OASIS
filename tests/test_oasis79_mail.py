@@ -83,6 +83,48 @@ class Mail(unittest.TestCase):
         self.assertIsNotNone(m.session.surface.pending)
         self.assertFalse(m.options.pictures[0]['fenced'])
 
+    def test_reset_before_word_must_preserve_pending(self):
+        m=self.m
+        owner=m.session
+        with self.assertRaisesRegex(ValueError,'reset'):
+            m.wr(0x10,2)
+        self.assertIs(m.session,owner)
+        self.assertTrue(m.irq_pending())
+        self.assertEqual(m.receive(),0x42)
+        self.retire()
+
+    def test_reset_after_read_must_preserve_pending(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        with self.assertRaisesRegex(ValueError,'reset'):
+            m.wr(0x10,2)
+        self.assertTrue(m.irq_pending())
+        self.retire()
+
+    def test_mmu_reset_before_clear_must_preserve_tlb(self):
+        m=self.m
+        m.tlb=[(1,2,3)]
+        with self.assertRaisesRegex(ValueError,'reset'):
+            m.write_mmio(m.cpu,0x10,4,2,(0x5d000000,))
+        self.assertEqual(m.tlb,[(1,2,3)])
+        self.assertEqual(m.receive(),0x42)
+        self.retire()
+        m.write_mmio(m.cpu,0x10,4,2,(0x5d000000,))
+        self.assertEqual(m.tlb,[])
+
+    def test_reset_checks_published_token_before_teardown(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        m.wr(0x100,4)
+        with self.assertRaisesRegex(ValueError,'reset'):
+            m.wr(0x10,2)
+        self.assertEqual(m.options.surface.retired,0)
+        m.cpu.mem_write(fake.TOKEN,bytes(32))
+        m.wr(0x10,2)
+        self.assertEqual(m.options.surface.retired,1)
+        self.assertIsNone(m.session)
+        self.assertFalse(m.irq_pending())
+
     def test_normal_and_duplicate_clear(self):
         self.assertEqual(self.m.receive(),0x42)
         self.retire()

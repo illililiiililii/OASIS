@@ -245,6 +245,8 @@ def run(args, *, source=None):
         if (rec['packed_sha256'] != reference(codec,display,au)['uyvy']
                 or rec['input_sha256'] != src.hashes[n]):
             raise ValueError(('independent pixel comparison', n))
+    if getattr(args,'reset84',False) and (not mail or mail.rejections84!=6*proof.retired):
+        raise ValueError('incomplete reset boundary series')
     logs = args.qdma_audit.logs
     if [row['command'] for row in logs] != [t[0] for t in args.transactions]:
         raise ValueError('mailbox audit mismatch')
@@ -268,6 +270,7 @@ if __name__ == '__main__':
     p.add_argument('--neutral-control', action='store_true',
                    help='compare a detached DMB request with AA color settings')
     p.add_argument('--errata80',action='store_true',help='passive IVA queue and IRQ access census')
+    p.add_argument('--reset84',action='store_true',help='reject MMU and mailbox resets at three live boundaries')
     p.add_argument('--mail79',action='store_true',help='verify replay MMIO reads and W1C on ARM')
     p.add_argument('--ownership', action='store_true')
     p.add_argument('--licfg-reset', action='store_true')
@@ -285,6 +288,8 @@ if __name__ == '__main__':
     args = p.parse_args()
     if (args.licfg_reset or args.sdram_queue) and not args.ownership:
         p.error('model comparisons require --ownership')
+    if args.reset84 and not args.mail79:
+        p.error('--reset84 requires --mail79')
     if args.sdram_queue:
         args.pa = 0x85100000
     if args.neutral_control and not args.dmb:
@@ -324,6 +329,8 @@ if __name__ == '__main__':
                                       'clear_without_distinct_read')})
             if args.mail79:
                 observations.update(result['mail79'])
+                if args.reset84:
+                    observations.update(blocked_resets=6*result['retired'])
             del result
             gc.collect()
             if args.lifetimes84:

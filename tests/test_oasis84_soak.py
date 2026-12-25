@@ -22,6 +22,19 @@ class Series(unittest.TestCase):
             with self.subTest(k=k),self.assertRaises(ValueError):
                 series([dict(r,**{k:r[k]+i}) for r,i in zip(rows,(-1,1))],2,36,mailbox=True)
 
+    def test_reset_requires_per_session_counts(self):
+        rows = [dict(r, read=48, w1c=48, transfers=2304, distinct_reads=2304,
+                     already_pending=0, clear_without_distinct_read=0,
+                     blocked_resets=216, released84=7) for r in self.rows[:2]]
+        with self.assertRaises(ValueError):
+            series(rows, 2, 36, reset=True)
+        self.assertEqual(series(rows, 2, 36, mailbox=True, reset=True)['irq']['blocked_resets'], 432)
+        for field in ('blocked_resets', 'released84'):
+            for pair in ((None, 7), (rows[0][field]-1, rows[1][field]+1)):
+                with self.subTest(field=field, pair=pair), self.assertRaises(ValueError):
+                    series([dict(r, **{field:n}) for r,n in zip(rows, pair)], 2, 36,
+                           mailbox=True, reset=True)
+
     def test_reject(self):
         with self.assertRaises(ValueError):
             series(self.rows[:-1],25,36)
