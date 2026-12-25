@@ -72,14 +72,17 @@ class Independent:
         self.surface = options.surface
         self.mem = Shadow(options.pa, base, bytes(cpu.mem_read(base, size)))
         self.mem.ring = self.ring()
-        options.arena = self.mem.oasis_arena
         self.session = execute(options, self.mem)
         self.job = None
         self.closed = self.failed = False
         self.probe = None
         self.resume = Event()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='oasis-dsp')
+        # The generator first reads arena in next(). Publish only after the
+        # factory, event and executor exist, so pre-boot allocation failures
+        # cannot pin the 20 MiB shadow in long-lived guest options.
         try:
+            options.arena = self.mem.oasis_arena
             self.executor.submit(next, self.session).result()
             if self.mem.alive is None:
                 raise ValueError('no stock alive store')

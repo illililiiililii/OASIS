@@ -18,6 +18,8 @@
 
 - 79-8 · #3 ARM 대조에서 홈 열기 후 iPod가 분리돼도 화면 전환 3 호출을 재현했다. 분리 시 권한 회수 및 명령 시점 재검사, DMB 무신호 튜너 유지. AV ARM 17건 통과, map65=20 세 파일 검증. src79a의 홈 19 가상 CE 실행과 별도다.
 
+- 79-9 · PC DSP 생성기·스레드 풀 초기화 실패 시 20 MiB 참조 잔류 수정. 신규 실패 시험 2건과 반복 세션 4회 56/56 반환. [측정값](research/gd13my-hardware-acceleration/oasis79/DSP.md).
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

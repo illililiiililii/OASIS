@@ -278,6 +278,28 @@ class Handoff(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'arena'):
             self.contender()
 
+    def test_factory_failure_does_not_retain_shadow(self):
+        cpu=Arm()
+        opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802)
+        def failed(options, mem):
+            raise MemoryError('setup')
+        with self.assertRaisesRegex(MemoryError,'setup'):
+            Independent(opts,cpu,failed,BASE,4096)
+        self.assertIsNone(getattr(opts,'arena',None))
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            Independent(opts,cpu,worker,BASE,4096)
+
+    def test_executor_failure_does_not_retain_shadow(self):
+        from unittest.mock import patch
+        cpu=Arm()
+        opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802)
+        with patch('oasis_async.ThreadPoolExecutor', side_effect=MemoryError('executor')):
+            with self.assertRaisesRegex(MemoryError,'executor'):
+                Independent(opts,cpu,worker,BASE,4096)
+        self.assertIsNone(getattr(opts,'arena',None))
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            Independent(opts,cpu,worker,BASE,4096)
+
     def test_failed_boot_keeps_original_claim(self):
         cpu=Arm()
         opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802,fault=None)
