@@ -1,0 +1,168 @@
+{
+  "composition": {
+    "incomplete": true,
+    "first_eight": "NOT PASSED",
+    "masked_edges": 128,
+    "observed_edges": 128,
+    "observed_numbers": 164
+  },
+  "zero": [
+    {
+      "kind": "write",
+      "tick": 25024214,
+      "frame": 0,
+      "pc": "0xc08ea004",
+      "lr": "0xc08e9294",
+      "pa": 2161090564,
+      "row": 4,
+      "key": false,
+      "zero": true,
+      "size": 8,
+      "stack": [
+        "0x8402f4d8",
+        "0x84021430",
+        "0xc08f3fd8",
+        "0xc0176f94"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25024317,
+      "frame": 0,
+      "pc": "0xc08ea004",
+      "lr": "0xc08e9294",
+      "pa": 2161090564,
+      "row": 92,
+      "key": false,
+      "zero": true,
+      "size": 8,
+      "stack": [
+        "0x8402f4d8",
+        "0x84021430",
+        "0xc08f3fd8",
+        "0xc0176f94"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25024418,
+      "frame": 0,
+      "pc": "0xc08ea004",
+      "lr": "0xc08e9294",
+      "pa": 2161090564,
+      "row": 240,
+      "key": false,
+      "zero": true,
+      "size": 8,
+      "stack": [
+        "0x8402f4d8",
+        "0x84021430",
+        "0xc08f3fd8",
+        "0xc0176f94"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25024534,
+      "frame": 0,
+      "pc": "0xc08ea004",
+      "lr": "0xc08e9294",
+      "pa": 2161090564,
+      "row": 409,
+      "key": false,
+      "zero": true,
+      "size": 8,
+      "stack": [
+        "0x8402f4d8",
+        "0x84021430",
+        "0xc08f3fd8",
+        "0xc0176f94"
+      ]
+    }
+  ],
+  "key": [
+    {
+      "kind": "write",
+      "tick": 25099318,
+      "frame": 66,
+      "pc": "0xc08ea168",
+      "lr": "0xc08ea13c",
+      "pa": 2161090920,
+      "row": 4,
+      "key": true,
+      "zero": false,
+      "size": 8,
+      "stack": [
+        "0xc08e96d4",
+        "0xc08f3fd8",
+        "0xc08f4040",
+        "0xc08f4b68",
+        "0xc08f4040"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25099466,
+      "frame": 66,
+      "pc": "0xc08ea168",
+      "lr": "0xc08ea13c",
+      "pa": 2161090920,
+      "row": 92,
+      "key": true,
+      "zero": false,
+      "size": 8,
+      "stack": [
+        "0xc08e96d4",
+        "0xc08f3fd8",
+        "0xc08f4040",
+        "0xc08f4b68",
+        "0xc08f4040"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25099738,
+      "frame": 67,
+      "pc": "0xc08ea168",
+      "lr": "0xc08ea13c",
+      "pa": 2161090920,
+      "row": 240,
+      "key": true,
+      "zero": false,
+      "size": 8,
+      "stack": [
+        "0xc08e96d4",
+        "0xc08f3fd8",
+        "0xc08f4040",
+        "0xc08f4b68",
+        "0xc08f4040"
+      ]
+    },
+    {
+      "kind": "write",
+      "tick": 25100063,
+      "frame": 67,
+      "pc": "0xc08ea168",
+      "lr": "0xc08ea13c",
+      "pa": 2161090920,
+      "row": 409,
+      "key": true,
+      "zero": false,
+      "size": 8,
+      "stack": [
+        "0xc08e96d4",
+        "0xc08f3fd8",
+        "0xc08f4040",
+        "0xc08f4b68",
+        "0xc08f4040"
+      ]
+    }
+  ],
+  "first": 25077389,
+  "last": 26718302,
+  "late": 10,
+  "stores": 1139,
+  "irq": 1139,
+  "stop": 26719010,
+  "first_release": 26719390
+}

@@ -10,6 +10,8 @@
 
 - 79-4 · 가상 DSP의 동일 내용 타 큐, 제출 세대 교체, IRQ 직전 세대 교체 3건 수정. 65건 통과. epoch.json에서 .061 AA→DMB→AA 14장 반환, 각 장의 시간 계측 외 동일.
 
+- 79-5 · key79a에서 DDI 검정 채우기 후 VID2, 기본면 키 복사 순서를 확인했다. 해제 요청 뒤 10회 추가 쓰기, 최종 IRQ와 중지 뒤 3표면 반환. 첫 8쌍 미통과 및 마지막 종료 입력 전 호스트 한도. 12번 미연결 화면은 전후 3회 동일. [기록](research/gd13my-hardware-acceleration/oasis79/REAR.md).
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.
