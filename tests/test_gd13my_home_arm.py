@@ -780,9 +780,9 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
 
-    def test_media_lab_mute_rechecks_and_waits_for_stock(self):
+    def media_lab(self, open79=False):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
-        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True))
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79))
         self.setUp()
         calls=[]
         self.mute=0xffffffff
@@ -793,6 +793,10 @@ class AvBridgeArmTests(unittest.TestCase):
             self.routes[name]=call
             self.fake[name]=STOP+0x300+n*4
             self.stubs[self.fake[name]]=name
+        return calls
+
+    def test_media_lab_mute_rechecks_and_waits_for_stock(self):
+        calls=self.media_lab()
         def sample():
             self.sample(9450,[0]*6)
             return word(self.cpu,STACK+4)
@@ -862,6 +866,39 @@ class AvBridgeArmTests(unittest.TestCase):
         self.command(PANEL,2500,1)
         self.sample(9450,[9450,0,0,0,0,0])
         self.assertEqual(self.seek,[])
+
+    def test_open79_deferred_source_switch_loses_attachment(self):
+        self.media_lab(open79=True)
+        self.source = 0xa5
+        self.ipod_connection = 2
+        self.sample(0,[0]*6)
+        self.assertTrue(word(self.cpu,STACK+4) & 2)
+        self.command(PANEL,500,3)
+        self.ipod_connection = 0
+        self.wake_listener(PANEL)
+        self.assertFalse(self.display_requests)
+        self.assertFalse(word(self.cpu,STACK+4) & 2)
+        self.ipod_connection=0xffffffff
+        self.sample(0,[0]*6)
+        self.assertFalse(word(self.cpu,STACK+4) & 2)
+        self.ipod_connection=2
+        self.sample(0,[0]*6)
+        self.wake_listener(PANEL)
+        self.assertFalse(self.display_requests)  # no replay on attachment
+        for source,available in ((0xa5, True),(0xc0,False),(0xb8,True)):
+            self.source=source
+            self.sample(0,[0]*6)
+            self.assertEqual(bool(word(self.cpu,STACK+4) & 2),available)
+            self.command(PANEL,self.tick,3)
+            self.wake_listener(PANEL)
+        self.assertEqual(self.display_requests,[3,3])
+        # Device changes while the listener is checking display ownership.
+        answers=iter((0xb8,0xa5))
+        self.routes['lSystemGetCurDevID']=lambda:next(answers)
+        self.command(PANEL,self.tick,3)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.display_requests,[3,3])
+        self.assertIsNone(next(answers,None))
 
     def test_ipod_skip_reads_the_native_connected_state(self):
         self.source = 0xa5

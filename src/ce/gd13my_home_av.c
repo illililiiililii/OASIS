@@ -325,7 +325,12 @@ void i30_home_publish_radio(void)
                 controls |= usb_load_flags(bridge->usb_load_sample);
             }
         } else if (controls == HOME_AV_IPOD && bridge->ipod_connection) {
+#ifdef OASIS_OPEN79
+            const unsigned connection=bridge->ipod_connection();
+            if (connection >= 2 && connection != UINT32_MAX) {
+#else
             if (bridge->ipod_connection() >= 2) {
+#endif
                 controls |= HOME_AV_MEDIA_READY;
                 previous = bridge->ipod_previous;
                 next = bridge->ipod_next;
@@ -380,7 +385,15 @@ void i30_home_publish_radio(void)
 #endif
                 if (toggle)
                     controls |= HOME_AV_CAN_PLAY_PAUSE;
+#ifdef OASIS_OPEN79
+                /* The source ID survives an unplug. Only a current attachment
+                   authorizes a shortcut to iPod/AUX. DMB signal level does not
+                   decide whether the user can open the tuner. */
+                int attached = source_flags != HOME_AV_IPOD && source_flags != HOME_AV_AUX;
+                if (bridge->open && (attached || (controls & HOME_AV_MEDIA_READY)))
+#else
                 if (bridge->open)
+#endif
                     controls |= HOME_AV_CAN_OPEN;
             }
         }
@@ -427,7 +440,12 @@ void i30_home_publish_radio(void)
                     const unsigned index = (unsigned)command - HOME_AV_PRESET_FIRST;
                     if (controls & (1U << (HOME_AV_PRESET_SHIFT + index)))
                         bridge->preset_read(index);
-                } else if (command == HOME_AV_OPEN && (controls & HOME_AV_CAN_OPEN))
+                } else if (command == HOME_AV_OPEN && (controls & HOME_AV_CAN_OPEN)
+#ifdef OASIS_OPEN79
+                           && bridge->source() == source && bridge->drive() == 0
+                           && i30_stock_display_safe()
+#endif
+                           )
                     bridge->open(3);
                 else if (command == HOME_AV_PLAY_PAUSE && (controls & HOME_AV_CAN_PLAY_PAUSE))
                     toggle();
