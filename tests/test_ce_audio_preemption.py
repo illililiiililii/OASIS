@@ -254,6 +254,9 @@ class AudioPreemption(unittest.TestCase):
             with self.subTest(flags=flags):
                 self.run_arm('ce_stream84.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',*flags)
 
+    def test_sat84_signed_boundaries(self):
+        self.run_arm('ce_clip79.c','-DOASIS_SAT84')
+
     def test_stream84_absolute_deadline(self):
         self.run_arm('ce_stream84.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',
                      '-DOASIS_BORROW83','-DSTREAM84_RESIDENT=0')

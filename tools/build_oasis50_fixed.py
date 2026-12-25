@@ -76,7 +76,9 @@ def tables(ff,work,seed,clip79=False,unroll81=False):
     return gen
 
 
-def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None):
+def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None, sat84=False):
+    if sat84 and not (cpu82=='cortex-a8' and clip79 and unroll81 and seed):
+        raise ValueError('sat84 requires A8 + seeded unroll81')
     if cpu82 is not None and (not unroll81 or cpu82 not in ('arm1136jf-s','cortex-a8')):
         raise ValueError('82 requires planes81 and one integer target')
     if unroll81 and not clip79:
@@ -105,6 +107,8 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cp
                 '-O3', '-fno-strict-aliasing', '-Wno-error=incompatible-pointer-types', '-fno-tree-vectorize', '-fno-short-enums', '-ffunction-sections',
                 '-fdata-sections', '-std=gnu11','-DHAVE_AV_CONFIG_H', '-I.',
                 '-I'+str(ff), '-I'+str(SRC/'src/ce/experiments')]
+        if sat84:
+            args.append('-DOASIS_SAT84')
         if cpu82:
             # Keep the ARM926 support archives: the Thumb v7-a libc uses
             # split MOVW/MOVT addresses outside the CE word relocations.
@@ -177,6 +181,9 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cp
 
 
 if __name__=='__main__':
+    sat84=sys.argv[1:2]==['--sat84']
+    if sat84:
+        del sys.argv[1]
     cpu82 = None
     if sys.argv[1:2]==['--cpu82']:
         cpu82=sys.argv[2]
@@ -184,4 +191,4 @@ if __name__=='__main__':
     unroll81 = sys.argv[1:2]==['--unroll81']
     clip79 = unroll81 or sys.argv[1:2]==['--clip79']
     pack79 = clip79 or sys.argv[1:2]==['--pack79']
-    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79,unroll81=unroll81,cpu82=cpu82)
+    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79,unroll81=unroll81,cpu82=cpu82,sat84=sat84)

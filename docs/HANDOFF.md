@@ -8,6 +8,8 @@
 
 - 84-3 · dispatch84a 다섯 번째 후방 DMA/W1C에서 영상 번호 4 정상, 기본면 키 35995·36795, LCD 판정 실패 유지. 후속 16번 전경은 일치. profile84 추가 계측 준비.
 
+- 84-4 · sat84 정수 AAC 8회 각각 ARM 실행량 9217 감소. ADTS·raw 각 33회 PCM 일치, 32회 종료 후 0. oasis84/AUDIO.md. 전용 PC 후보에 한함.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.
