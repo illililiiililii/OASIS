@@ -35,6 +35,99 @@ av_usb_load_status:
     ldr     r3, [r4, #0x5c]
     b       av_usb_load_resume
 
+#ifdef OASIS_REAR81
+/* Only the offline .061 camera fixture. No mutable render state: the
+ * return address identifies this one layer call, even across preemption.
+ * The renderer saved r4 and lr above 20 bytes of locals at 0x78cb0. */
+.global first_layer81
+first_layer81:
+    cmp     r0, #1                  /* FillRect returned success */
+    bne     9f
+    ldr     ip, [sp, #52]
+    ldr     r2, =rear_return81
+    cmp     ip, r2
+    bne     9f
+    ldr     r1, [sp, #20]          /* caller is camera paint only */
+    ldr     ip, [r1, #0x2c]
+    cmp     ip, r4
+    bne     9f
+    ldr     ip, [r1, #0x30]
+    cmp     ip, #0
+    bne     9f
+    cmp     r5, #0
+    beq     9f
+    cmp     r9, #1                  /* private compatible DC */
+    bne     9f
+    ldr     ip, [r4, #0x44]
+    cmp     ip, #1
+    bne     9f
+    ldr     ip, [r4, #0x64]
+    cmp     ip, #0
+    bne     9f
+    ldr     ip, [r4, #0x6c]
+    cmp     ip, #1
+    bne     9f
+    ldr     r0, [r4, #0x68]
+    cmp     r0, #0
+    beq     9f
+    ldr     ip, [r0, #4]
+    cmp     ip, #3
+    bne     9f
+    ldr     ip, [r0, #8]
+    cmp     ip, #0
+    blt     9f
+    ldr     ip, [r0, #0x3c]
+    cmp     ip, #0
+    bne     9f
+    ldr     r2, [r0, #0x20]       /* same bitmap object as 0x7f014 */
+    cmp     r2, #0
+    beq     9f
+    ldr     r2, [r0, #0x38]
+    cmp     r2, #0
+    beq     9f
+    ldr     ip, [r0, #0x30]
+    cmp     ip, #0
+    bne     9f
+    ldr     ip, [r2]                /* source X at index zero */
+    cmp     ip, #0
+    bne     9f
+    ldr     ip, [r0, #0x28]
+    ldr     r2, =0xc600ff
+    cmp     ip, r2
+    bne     9f
+    .macro full81 base, offset
+    ldr     ip, [\base, #\offset]
+    ldr     r2, [\base, #(\offset+4)]
+    orrs    ip, ip, r2
+    bne     9f
+    ldr     ip, [\base, #(\offset+8)]
+    cmp     ip, #800
+    bne     9f
+    ldr     ip, [\base, #(\offset+12)]
+    cmp     ip, #480
+    bne     9f
+    .endm
+    full81 r4, 0x1c
+    full81 r0, 0x10
+    mov     r6, #0
+    mov     r7, #0
+    mov     r1, r5
+    bl      rear_layer81
+first_return81:
+    b       rear_after81            /* original callbacks and cleanup */
+9:
+    ldr     r3, [r4, #0x44]
+    b       rear_fill81
+
+.global layer_test81
+layer_test81:
+    adr     ip, first_return81
+    cmp     lr, ip
+    beq     rear_plain81            /* stock opaque branch, same bitmap */
+    tst     r3, #2
+    b       rear_test81
+#endif
+
 #ifdef OASIS_PAINT80
 /* .061 offline only. On an actual show notification the stock renderer may
  * already have a pending update. Never create a dirty region or borrow a DC.

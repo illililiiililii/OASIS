@@ -32,6 +32,9 @@ class Settings63(unittest.TestCase):
     def test_parked_home_baseline(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c')
 
+    def test_home_launch_with_stale_window(self):
+        arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80', '-DOASIS_LAUNCH81')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 

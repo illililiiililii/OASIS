@@ -20,6 +20,9 @@ static unsigned mask, sent, called, lookups;
 static int parked;
 
 CE_HANDLE FindWindowW(const W *cls,const W *title){
+#ifdef OASIS_LAUNCH81
+    if (mask&8192) return ((mask&16384) && ++lookups>1) ? (H)3 : 0;
+#endif
     if ((mask&1024) && ++lookups > 1) return (H)4;
     return mask&1 ? (H)4 : (H)3;
 }
@@ -78,6 +81,16 @@ int exercise(void){
     mask=2;
     press78();
     if(!same78(touch78))return 1003;
+#ifdef OASIS_LAUNCH81
+    if(start81(touch78))return 1005; /* stable stale HWND, no service */
+    HomeTarget78 empty={0,0};
+    mask=8192|2;
+    if(!start81(empty))return 1006;
+    mask=8192;
+    if(start81(empty))return 1007;
+    lookups=0;mask=8192|2|16384;
+    if(start81(empty))return 1008;
+#endif
     mask=0;
     if(same78(touch78)||resume78(touch78,(H)5)||sent!=2)return 1004;
     return 0;

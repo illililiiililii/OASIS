@@ -164,7 +164,14 @@ static void paint63(H dc){
         page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"복원 미리보기" :
 #ifdef OASIS_MEDIA77
 #ifdef OASIS_REFRESH80
+#ifdef OASIS_MEDIA81
+        page==MEDIA63 ? (s->status61==3 ? L"미디어  ·  AA 영상 DSP" :
+                        s->status61==2 ? L"미디어  ·  AA 영상 SW" :
+                        s->status61==1 ? L"미디어  ·  영상 대기" :
+                        s->status61 ? L"미디어  ·  AA 확인 필요" : L"미디어  ·  AA 대기") :
+#else
         page==MEDIA63 ? L"홈 기록  ·  AA 상태" :
+#endif
 #else
         page==MEDIA63 ? L"미디어  ·  하단 눌러 갱신" :
 #endif
@@ -218,8 +225,13 @@ static void paint63(H dc){
             line63(dc,2,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,3,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
 #ifdef OASIS_MEDIA77
+#ifdef OASIS_MEDIA81
+            const W *setting=h->options[2]<0 ? L"음악 설정 미확인  ·  AA 음향 장치" :
+                    h->options[2] ? L"음악 설정   USB  ·  AA 음향 장치" : L"음악 설정   Bluetooth  ·  AA 음향 장치";
+#else
             const W *setting=h->options[2]<0 ? L"AA 출력 설정 미확인  ·  장치" :
                     h->options[2] ? L"AA 출력 설정   USB  ·  장치" : L"AA 출력 설정   Bluetooth  ·  장치";
+#endif
 #ifdef OASIS_REFRESH80
             /* Keep the entire row touchable. Only the device status is live. */
             i30_ui_fill(dc,(CeRect){24,404,776,464},h->clock_pressed==5 ? I30_UI_HEADER : I30_UI_BACKGROUND);

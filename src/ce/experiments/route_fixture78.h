@@ -6,7 +6,11 @@ static void step78(void){
     static const W *const names[]={L"OASIS.61.Service",L"OASIS.61.DSP",
                                   L"OASIS.77.Monitor",L"OASIS.77.Wave"};
     /* 0 -> service only -> monitor -> active -> released -> disconnected */
+#ifdef OASIS_MEDIA81
+    static const unsigned masks[]={1,7,15,7,0};
+#else
     static const unsigned masks[]={3,7,15,7,0};
+#endif
     unsigned mask=masks[phase78];
     phase78=phase78==4 ? 0 : phase78+1;
     for(unsigned i=0;i<4;i++){

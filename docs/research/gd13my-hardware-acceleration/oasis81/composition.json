@@ -1,0 +1,53 @@
+{
+  "copy_ticks": 892,
+  "composition": {
+    "after_clear": 5,
+    "observed_numbers": 48,
+    "first_eight": {
+      "pairs": 8,
+      "numbers": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "pa": "0x84177000",
+      "limit": "0x84241800",
+      "first_ticks": 73934
+    },
+    "extended": {
+      "pairs": 8,
+      "numbers": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "pa": "0x84177000",
+      "limit": "0x84241800",
+      "first_ticks": 73934
+    },
+    "masked_edges": 8,
+    "observed_edges": 16,
+    "unverified_edges": 0,
+    "first_seq": 5,
+    "first_number": 4,
+    "first_edge": "dma",
+    "first_keys": 360777,
+    "elapsed_ticks": 13108
+  },
+  "first": 25081369,
+  "last": 26736173,
+  "late": 5,
+  "stores": 506,
+  "irq": 506,
+  "stop": 26736316,
+  "first_release": 26736672,
+  "failures": {},
+  "paints": [
+    [
+      25089999,
+      3
+    ]
+  ]
+}

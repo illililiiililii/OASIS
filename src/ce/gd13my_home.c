@@ -1949,6 +1949,16 @@ static int same78(HomeTarget78 target)
     return target.service>=0 && FindWindowW(projection_class,0)==target.window &&
            event61(L"OASIS.61.Service")==target.service;
 }
+#ifdef OASIS_LAUNCH81
+/* A window can outlive the service event during attach and teardown.
+ * Toggle on an existing manual projection can request user_exit. Never
+ * route an ambiguous Home press through that entry point. */
+static int start81(HomeTarget78 target)
+{
+    return !target.window && target.service==0 && same78(target) &&
+           !FindWindowW(projection_class,0);
+}
+#endif
 static int resume78(HomeTarget78 target, CE_HANDLE map)
 {
     return target.window && target.service==1 && same78(target) &&
@@ -1997,6 +2007,12 @@ static void launch_projection54(void)
         return;
     }
 #endif
+#ifdef OASIS_LAUNCH81
+    if(target.window && !target.service){
+        InvalidateRect(s->panel,&header,0);
+        return;
+    }
+#endif
     if(settings55.status61 && s->aa_error<2) {
         settings55.system_origin=s->settings_open==5 ? 5 : 0;
         s->settings_open=4;
@@ -2020,7 +2036,9 @@ static void launch_projection54(void)
         if (launch && display_allowed(map) && stock_home_active_shot()==12) {
             close_home(1);
             if (display_allowed(map) && stock_home_active_shot()==12 &&
-#ifdef OASIS_TOUCH78
+#ifdef OASIS_LAUNCH81
+                start81(target) &&
+#elif defined(OASIS_TOUCH78)
                 !target.service && same78(target) &&
 #endif
                 launch(map)) {
