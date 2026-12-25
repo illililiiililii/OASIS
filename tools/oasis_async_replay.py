@@ -50,6 +50,10 @@ def run(args, *, source=None):
     src = Source(args.count, args.gop) if source is None else source
     if len(src.units) != args.count or not src.keys[0]:
         raise ValueError("require complete IDR-led input")
+    mail = None
+    if getattr(args,'mail79',False):
+        from oasis79_irq import MailReplay
+        mail = MailReplay(arms,args)
     records = []
     heartbeats = []
 
@@ -85,6 +89,9 @@ def run(args, *, source=None):
                 raise ValueError('no concurrent ARM progress')
         else:
             word = job.send(value)
+            issued = elapsed = None
+        if mail:
+            mail.read_reply(word,issued,elapsed)
         queue = arms.mem_read(args.pa,65536)
         tag, words, ptr = receive(queue, args.pa, word, args.bridge)
         off = ptr-QUEUE
@@ -93,12 +100,20 @@ def run(args, *, source=None):
         full = bytes(queue[off:off+2*words])
         arms.mem_write(args.pa, bytes(queue))
         if cmd == 0x803:
-            item = proof.complete(arms, full)
-            proof.acknowledge(arms)
+            if mail:
+                item = args.pictures[-1]
+                if item['fenced'] or proof.published is not None:
+                    raise ValueError('published before W1C')
+                mail.clear()
+            else:
+                item = proof.complete(arms, full)
+                proof.acknowledge(arms)
             if not item['fenced']:
                 raise ValueError('unverified output')
             item.update(arm_steps=arms.reg_read(UC_ARM_REG_R0)-issued, host_dsp_ns=elapsed)
             records.append(item)
+        elif mail:
+            mail.clear()
         ok, payload = Bridge(mapped).transaction(data, previous, slot, full, tag, 1, words)
         if not ok or payload != pack('<I',tag)+full[4:len(previous)]:
             raise ValueError('ARM copy error')
@@ -151,6 +166,8 @@ def run(args, *, source=None):
 
     before = None
     job = Independent(args, arms, execute, BASE, SIZE)
+    if mail:
+        mail.session = job
     try:
         v = dispatcher(args, transact)
         acquire('AA')
@@ -221,7 +238,10 @@ def run(args, *, source=None):
     logs = args.qdma_audit.logs
     if [row['command'] for row in logs] != [t[0] for t in args.transactions]:
         raise ValueError('mailbox audit mismatch')
+    if mail and (mail.acknowledged!=len(logs) or len(args.pictures)!=proof.retired):
+        raise ValueError('mailbox lifetime mismatch')
     return dict(delay_reads=args.delay_reads, qdma=logs, verified=True,
+                **({'mail79':dict(read=mail.received,w1c=mail.acknowledged)} if mail else {}),
                 neutral_control=args.neutral_control, scope='ARM slot handoff and AA pixels only' if args.dmb else 'AA pixels',
                 bridge_sha256=sha256(args.bridge.read_bytes()).hexdigest(),
                 engine_sha256=sha256(args.lib.read_bytes()).hexdigest(),
@@ -236,6 +256,7 @@ if __name__ == '__main__':
     p.add_argument('--dmb', type=Path)
     p.add_argument('--neutral-control', action='store_true',
                    help='compare a detached DMB request with AA color settings')
+    p.add_argument('--mail79',action='store_true',help='verify replay MMIO reads and W1C on ARM')
     p.add_argument('--ownership', action='store_true')
     p.add_argument('--licfg-reset', action='store_true')
     p.add_argument('--sdram-queue', action='store_true',

@@ -111,13 +111,27 @@ class DspMixin:
                 self.enabled = 0
             if offset == 0x104:
                 self.enabled = value
+            # Reading MAILBOX_MESSAGE1 consumes a word, not the output lease.
+            # In the independent PC model the original decode still owns the
+            # interrupt until W1C. Never let a control replace current_tag here.
+            if self.independent and self.pending and self.options.current_tag == 0x803:
+                if offset == 0x40:
+                    raise ValueError('pending decode IRQ')
+                if offset == 0x100 and value & 4:
+                    if self.reply is not None:
+                        raise ValueError('unread decode response')
+                    if (self.session is None or self.session.closed or self.session.failed
+                            or self.options.surface is not self.session.surface
+                            or self.queue_pa != self.options.pa or self.queue_pa != self.session.mem.pa
+                            or cpu is not self.session.cpu):
+                        raise ValueError('changed decode IRQ ownership')
             if offset == 0x100 and value & 4:
                 if self.pending and self.reply is None:
-                    self.acknowledged += 1
                     if self.options.current_tag == 0x803:
                         if self.options.surface:
                             self.options.surface.acknowledge(cpu)
                         self.options.pictures[-1]['irq_ack'] = self.clock_ticks()
+                    self.acknowledged += 1
                 self.pending = False
             if offset == 0x40:
                 if self.session is None:
