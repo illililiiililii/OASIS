@@ -331,6 +331,40 @@ class Handoff(unittest.TestCase):
         self.assertEqual(self.arm.writes, [TOKEN])
         self.dsp.close()
 
+    def test_nested_poll_cannot_invoke_same_probe_twice(self):
+        calls=[]
+        def nested(*args):
+            calls.append(args)
+            if len(calls)==1:
+                self.assertIsNone(self.dsp.poll())
+        self.dsp.issue(0x803,12,nested)
+        self.wait_probe()
+        self.dsp.poll()
+        self.assertEqual(len(calls),1)
+
+    def test_close_from_probe_does_not_resurrect_barrier(self):
+        def stop(*args):
+            self.dsp.close()
+            return lambda:self.fail('callback after close')
+        self.dsp.issue(0x803,12,stop)
+        self.wait_probe()
+        self.assertIsNone(self.dsp.poll())
+        self.assertIsNone(self.dsp.arm_window)
+        self.assertEqual(self.arm.writes,[TOKEN])
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_close_from_barrier_never_reads_retired_job(self):
+        def stop():
+            self.dsp.close()
+            return False
+        self.dsp.issue(0x803,12,lambda *_:stop)
+        self.wait_probe()
+        self.assertIsNone(self.dsp.poll())
+        self.assertIsNone(self.dsp.arm_window)
+        self.assertIsNone(self.dsp.job)
+        self.assertEqual(self.arm.writes,[TOKEN])
+
     def test_cancel_from_probe(self):
         def cancel(*args):
             raise ValueError('cancel handoff')

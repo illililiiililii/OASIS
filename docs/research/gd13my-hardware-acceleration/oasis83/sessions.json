@@ -1,0 +1,122 @@
+{
+  "firmware": [
+    {
+      "cycle": 1,
+      "retired": 14,
+      "elapsed": 25.016,
+      "rss": 89956352,
+      "private": 74207232,
+      "threads": 7,
+      "python_threads": 1,
+      "handles": 240
+    },
+    {
+      "cycle": 2,
+      "retired": 14,
+      "elapsed": 48.636,
+      "rss": 92004352,
+      "private": 79003648,
+      "threads": 7,
+      "python_threads": 1,
+      "handles": 239
+    },
+    {
+      "cycle": 3,
+      "retired": 14,
+      "elapsed": 71.453,
+      "rss": 92106752,
+      "private": 76750848,
+      "threads": 4,
+      "python_threads": 1,
+      "handles": 237
+    },
+    {
+      "cycle": 4,
+      "retired": 14,
+      "elapsed": 93.236,
+      "rss": 91561984,
+      "private": 76029952,
+      "threads": 4,
+      "python_threads": 1,
+      "handles": 237
+    },
+    {
+      "cycle": 5,
+      "retired": 14,
+      "elapsed": 115.645,
+      "rss": 91533312,
+      "private": 75468800,
+      "threads": 4,
+      "python_threads": 1,
+      "handles": 237
+    },
+    {
+      "cycle": 6,
+      "retired": 14,
+      "elapsed": 139.119,
+      "rss": 92008448,
+      "private": 74993664,
+      "threads": 1,
+      "python_threads": 1,
+      "handles": 229
+    }
+  ],
+  "mock": [
+    {
+      "cases": 16,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29642752,
+      "private": 17334272
+    },
+    {
+      "cases": 32,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 48,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 64,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 80,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 96,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 112,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    },
+    {
+      "cases": 128,
+      "threads": 4,
+      "handles": 165,
+      "rss": 29659136,
+      "private": 17334272
+    }
+  ]
+}

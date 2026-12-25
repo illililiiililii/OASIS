@@ -74,6 +74,7 @@ class Independent:
         self.mem.ring = self.ring()
         self.session = execute(options, self.mem)
         self.job = None
+        self.in_probe = False
         self.closed = self.failed = False
         self.probe = None
         self.resume = Event()
@@ -160,20 +161,34 @@ class Independent:
 
     def poll(self):
         self.check()
-        if self.job is None:
+        if self.job is None or self.in_probe:
             return None
         if self.probe and not self.resume.is_set():
+            self.in_probe = True
             try:
                 if self.arm_window is None:
-                    self.arm_window = self.callback(*self.probe)
+                    barrier = self.callback(*self.probe)
+                    # An ARM callback can service teardown synchronously.
+                    # close() already joined the worker and cleared the lease.
+                    if self.closed:
+                        return None
+                    self.check()
+                    self.arm_window = barrier
                 # A PC fault-injection barrier may hold this one partial row
                 # while the owner services a virtual interrupt. Never block ARM.
-                if self.arm_window is not None and not self.arm_window() and not self.job.done():
-                    return None
+                if self.arm_window is not None:
+                    ready = self.arm_window()
+                    if self.closed:
+                        return None
+                    self.check()
+                    if not ready and not self.job.done():
+                        return None
             except BaseException:
                 self.failed = True
                 self.resume.set()
                 raise
+            finally:
+                self.in_probe = False
             self.resume.set()
         if not self.job.done():
             return None
