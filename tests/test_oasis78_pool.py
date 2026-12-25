@@ -37,6 +37,39 @@ class Rollback(unittest.TestCase):
         self.after=(*self.after[:2],(1,1)+(0,)*14)
         self.check()
 
+    def test_partial_neighbour_large_page(self):
+        # Count matches a single 4K PTE but this is a 64K descriptor.
+        for image in (self.base,self.after):
+            pack_into('<I',image[0],4,0x22000401)
+            pack_into('<I',image[1],1024,0x82000801)
+        self.base=(*self.base[:2],(0,1)+(0,)*14)
+        self.after=(*self.after[:2],(1,1)+(0,)*14)
+        self.check()
+
+    def test_complete_neighbour_large_page(self):
+        from oasis78_pool import table_check
+        root,leaf,_=self.base
+        pack_into('<I',root,4,0x22000401)
+        counts=(0,16)+(0,)*14
+        for entry in (0x82000801,0x82001801):
+            leaf[1024:1088]=entry.to_bytes(4,'little')*16
+            if entry==0x82000801:
+                table_check((root,leaf,counts),4096,True)
+            else:
+                with self.assertRaisesRegex(ValueError,'misaligned'):
+                    table_check((root,leaf,counts),4096,True)
+
+    def test_live_view_mutation(self):
+        def read():
+            # A provider exposing the same bytearray can mutate it in place.
+            pack_into('<I',self.after[1],75*4,0x82000802)
+            return self.after
+        def unmap(*args):
+            self.fail('unstable translation reached teardown')
+        self.assertFalse(self.pool.rollback(self.base,self.after,read,unmap,
+                                            [],4096,False,0,0x55555555))
+        self.assertEqual(self.pool.state,'isolated')
+
     def test_overlong(self):self.check(n=4095)
     def test_changed_after_snapshot(self):self.check(current=self.base)
     def test_false_return(self):self.check(result=0,expected=1)

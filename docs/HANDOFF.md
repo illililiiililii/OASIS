@@ -4,6 +4,8 @@
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.
 
+- 83-2 · 재사용된 가변 MMU 스냅샷 및 인접 64 KiB 기술자 누락 두 건 재현 후 PC 해제 전 격리. 단위 12건, Bridge 10·VID 12 통과. oasis83/POOL.md.
+
 ## OASIS 82 · 25b8cc7 이후
 
 - 82-1 · 정수 AAC 두 후보 ARM PCM 및 32주기 회수 확인. A8 지원 라이브러리 재배치 실패 수정. pre82a 이미지 확인. 실폰 재생 미확인.

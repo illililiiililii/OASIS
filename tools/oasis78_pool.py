@@ -21,18 +21,31 @@ def table_check(image, length, baseline):
         refs.add(table)
     for i,count in enumerate(counts):
         actual=0
-        for (desc,) in iter_unpack('<I',leaves[i*1024:i*1024+1024]):
+        leaf=leaves[i*1024:i*1024+1024]
+        for slot,(desc,) in enumerate(iter_unpack('<I',leaf)):
             if not desc:
                 continue
             actual+=1
             if desc&4095 not in (0x801,0x802):
                 raise ValueError('unknown PTE')
             span=65536 if desc&3==1 else 4096
+            if span==65536:
+                start=(slot&~15)*4
+                if desc&0xf000 or leaf[start:start+64]!=desc.to_bytes(4,'little')*16:
+                    raise ValueError('incomplete or misaligned large page')
             pa=desc&-span
             if pa+span>OUTPUT and pa<OUTPUT+length and baseline:
                 raise ValueError('existing PA alias')
         if count!=actual or bool(count)!=(i in refs):
             raise ValueError('ownership count')
+
+
+def snapshot(image):
+    root,leaves,counts=image
+    # Keep an immutable comparison point even if the next read reuses storage.
+    if len(root)!=16384 or len(leaves)!=16384 or len(counts)!=16:
+        raise ValueError('table shape')
+    return bytes(root),bytes(leaves),tuple(counts)
 
 
 class Pool:
@@ -59,6 +72,7 @@ class Pool:
         if auto or ok or address!=0x55555555 or not 0<n<=770048 or log:
             return self.block('not an exclusive failed fixed request')
         try:
+            base,mapped=snapshot(base),snapshot(mapped)
             table_check(base,n,True)
             table_check(mapped,n,False)
             span=owned_prefix(base,mapped,DSP,OUTPUT,n)
