@@ -362,6 +362,16 @@ class Fusion(g.Interruptions):
                 if pre != getattr(self, 'pre76', None):
                     self.pre76 = pre
                     self.record('boot76', flags=pre)
+                # No device strings, packet bodies or additional USB requests.
+                port = self.phone_port
+                bridge = (self.uart.output.count(b'i30 USB attach ready. Connect Samsung phone.'),
+                          port.next_poll != float('inf'), port.seen_samsung,
+                          port.switch_requested is not None, port.device is not None,
+                          port.link is not None, port.version_retries,
+                          bool(port.last_status and '실패' in port.last_status))
+                if bridge != getattr(self, 'bridge80', None):
+                    self.bridge80 = bridge
+                    self.record('bridge80', flags=bridge)
             if getattr(self.args,'product61',None) in ('home62','home63'):
                 serial=self.uart.output
                 report=(serial.count(b'O62 park'),serial.count(b'O62 resume'),serial.count(b'OnHardKey_NAVIMENU'),
@@ -514,10 +524,35 @@ class Fusion(g.Interruptions):
                 and bool(primary) and primary == lcd == getattr(self, 'primary61', None))
 
 
+def config80(phone):
+    """GET_CONFIGURATION on the enrolled normal handset before the long PC boot."""
+    from i30_receiver.usb_pc import TransportError
+    try:
+        candidate, = phone.backend.devices()
+        if (candidate.vendor,candidate.product)!=(0x04e8,0x6860) or candidate.mass_storage:
+            raise ValueError('normal phone required for configuration check')
+        raw=phone.backend.get_device(candidate)
+        try:
+            cfg=phone.backend.active_configuration(raw)
+            if raw.bDeviceClass==9 or any(i.bInterfaceClass in (8,9) for i in cfg):
+                raise ValueError('unexpected storage or hub function')
+        finally:
+            phone.backend.dispose(raw)
+    except TransportError as exc:
+        if (getattr(exc.__cause__, 'backend_error_code', None)==-3 or
+                getattr(exc.__cause__, 'errno', None)==13):
+            raise ValueError('Samsung configuration inaccessible before AOA. Check host USB ownership, including idle ADB.') from exc
+        raise
+    finally:
+        phone.seen_samsung=False  # A subsequent mode change still requires fresh enrolment.
+
+
 def launch(args, card, tmp, log):
     phone = g.Samsung(args.samsung_port)
     try:
         phone.require_normal()
+        if args.stage64=='late71':
+            config80(phone)
         bulk = Bulk(phone)
         tx = watch_tx(phone)
         args.metrics.watch(phone)

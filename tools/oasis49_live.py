@@ -5,6 +5,17 @@ from pathlib import Path
 import oasis47_phone as phone
 
 
+def fm_ready80(m):
+    if m.phase57 in ('aa', 'return'):
+        return True
+    # Manual rear leaves the trial in 'back'. Match the automatic four-frame
+    # rule only after the numbered source and its final DMA have retired.
+    return (m.phase57 == 'back' and getattr(m.args, 'stage64', None) == 'late71'
+            and not m.manual_rear72 and not hasattr(m, 'pending74')
+            and len(m.camera57) >= 2 and m.verified >= m.aa57_count + 4
+            and not getattr(m, 'notarget61', False))
+
+
 class Controls:
     def __init__(self, path):
         self.path=path
@@ -84,13 +95,15 @@ class Controls:
                         stats['music_stop'],now+60,target)
         elif op=='fm-cycle':
             if (len(args)==1 and getattr(m,'sync67',None) and m.authenticated and
-                    m.verified and m.phase57 in ('aa','return') and not m.reason and
+                    m.verified and not m.reason and fm_ready80(m) and
                     not m.args.interruptions and not m.unresolved57 and self.clear_at is None
                     and self.armed is None and m.rear_camera.started is None):
                 m.aa57_count=m.verified
                 m.fm_verified57=False
                 m.fm_cycle67=True
                 m.source57(False)
+            elif getattr(m.args, 'stage64', None)=='late71':
+                m.record('fm-rejected80', phase=m.phase57, verified_since=m.verified-m.aa57_count)
         elif op=='nav':
             m.micom.request_display('navigation')
         elif op=='menu':

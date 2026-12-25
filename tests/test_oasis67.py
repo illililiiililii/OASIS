@@ -52,6 +52,33 @@ class Trial(unittest.TestCase):
             with self.assertRaises(ValueError):
                 measure(bad)
 
+    def test_fm_after_numbered_rear(self):
+        from oasis49_live import Controls
+        with TemporaryDirectory() as folder:
+            c = Controls(Path(folder) / 'controls')
+            m = SimpleNamespace(sync67=True, authenticated=True, verified=14, aa57_count=10,
+                                phase57='back', reason=None, camera57={3,4}, manual_rear72=False,
+                                args=SimpleNamespace(interruptions=False,stage64='late71'),
+                                unresolved57=0, clock_ticks=lambda: 5, rear_camera=SimpleNamespace(started=None),
+                                source57=Mock(),record=Mock())
+            def attempt():
+                c.last=0
+                (c.path/'input').write_text('fm-cycle')
+                c.poll(m)
+            for key,value in [('verified',13),('camera57',{3}),('manual_rear72',True),
+                              ('unresolved57',1),('notarget61',True),('pending74',0),
+                              ('rear_camera',SimpleNamespace(started=1)),('reason','stop')]:
+                old=vars(m).copy()
+                setattr(m,key,value)
+                attempt()
+                m.source57.assert_not_called()
+                vars(m).clear()
+                vars(m).update(old)
+            self.assertEqual(m.record.call_count,8)
+            attempt()
+            m.source57.assert_called_once_with(False)
+            self.assertEqual(m.aa57_count,14)
+
     def test_manual_fm(self):
         from oasis49_live import Controls
         from oasis57_guest import Interruptions
