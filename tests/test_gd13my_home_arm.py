@@ -780,9 +780,9 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
 
-    def media_lab(self, open79=False, intent83=False, recheck83=False):
+    def media_lab(self, open79=False, intent83=False, recheck83=False, guard84=False):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
-        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83,recheck83=recheck83))
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83,recheck83=recheck83,guard84=guard84))
         self.setUp()
         calls=[]
         self.mute=0xffffffff
@@ -930,6 +930,58 @@ class AvBridgeArmTests(unittest.TestCase):
         self.command(PANEL,500,4,0x320)
         self.wake_listener(PANEL)
         self.assertEqual(self.ipod_toggle,1)
+
+    def test_guard84_usb_pause_during_title(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True)
+        self.source=0xad
+        self.usb_status=2
+        self.sample(0,[0]*6)
+        self.command(PANEL,500,2,0x220)
+        def pause():
+            self.usb_status=3
+            return 0xffffffff
+        self.routes['lUSBmmGetCurFileInfo']=pause
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_status,3)
+        self.assertFalse(self.usb_seek)
+        self.usb_status=2
+        self.routes['lUSBmmGetCurFileInfo']=self.usb_file_info
+        self.wake_listener(PANEL)
+        self.assertFalse(self.usb_seek)
+        self.command(PANEL,500,2,0x220)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_seek,[(1,(1,0))])
+
+    def test_guard84_unplug_during_safety_query(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True)
+        self.source=0xa5
+        self.ipod_connection=2
+        self.ipod_status_received=1
+        self.ipod_playback=1
+        self.sample(0,[0]*6)
+        def unplug():
+            self.ipod_connection=0
+            return 0
+        for cmd in (2,3):
+            with self.subTest(command=cmd):
+                self.ipod_seek.clear()
+                self.display_requests.clear()
+                self.ipod_connection=2
+                self.routes['lSystemGetDriveState']=unplug
+                self.command(PANEL,500,cmd,0x320)
+                self.wake_listener(PANEL)
+                self.assertEqual(self.ipod_connection,0)
+                self.ipod_connection=2
+                self.routes['lSystemGetDriveState']=lambda:0
+                self.wake_listener(PANEL)
+                self.assertFalse(self.ipod_seek)
+                self.assertFalse(self.display_requests)
+                self.command(PANEL,500,cmd,0x320)
+                self.wake_listener(PANEL)
+                self.assertEqual(self.ipod_seek,[1] if cmd==2 else [])
+                self.assertEqual(self.display_requests,[3] if cmd==3 else [])
+                self.ipod_seek.clear()
+                self.display_requests.clear()
 
     def test_open79_deferred_source_switch_loses_attachment(self):
         self.media_lab(open79=True)

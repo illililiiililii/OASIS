@@ -178,6 +178,30 @@ static int32_t publish_title(volatile HomeRadioState *snapshot, const CE_WCHAR *
     return ready;
 }
 
+#ifdef OASIS_GUARD84
+/* Status from the periodic sample may predate a device removal during
+ * metadata or safety queries. Only a fresh gesture can retry. */
+static int attached84(AvBridge *bridge, unsigned flags, unsigned controls, int seek, uint32_t tick)
+{
+    if (flags == HOME_AV_IPOD) {
+        unsigned status = bridge->ipod_connection ? bridge->ipod_connection() : 0;
+        if (status < 2 || status == UINT32_MAX)
+            return 0;
+    } else if (flags == HOME_AV_AUX) {
+        if (!bridge->aux_connection || bridge->aux_connection() != 1)
+            return 0;
+    } else if (seek && flags == HOME_AV_USB) {
+        if (!bridge->usb_playback ||
+            bridge->usb_playback() != ((controls & HOME_AV_PLAYING) ? 2U : 3U))
+            return 0;
+    } else {
+        return 1;
+    }
+    return !FindWindowW(I30_HOME_PROJECTION_CLASS,0) && GetTickCount()-tick <= 1500 &&
+           i30_stock_display_safe();
+}
+#endif
+
 static int valid_frequency(unsigned band, unsigned frequency)
 {
     return (band == 0x71 && frequency >= 500 && frequency <= 1800) ||
@@ -430,7 +454,12 @@ void i30_home_publish_radio(void)
                 } else
 #endif
                 if ((command == HOME_AV_PREVIOUS || command == HOME_AV_NEXT) &&
-                    (controls & HOME_AV_CAN_SEEK)) {
+                    (controls & HOME_AV_CAN_SEEK)
+#ifdef OASIS_GUARD84
+                    && bridge->source() == source && bridge->drive() == 0
+                    && attached84(bridge, source_flags, controls, 1, tick)
+#endif
+                    ) {
                     if (usb_seek)
                         (command == HOME_AV_PREVIOUS ? bridge->usb_previous : bridge->usb_next)(1, 0);
                     else
@@ -444,6 +473,9 @@ void i30_home_publish_radio(void)
 #ifdef OASIS_OPEN79
                            && bridge->source() == source && bridge->drive() == 0
                            && i30_stock_display_safe()
+#endif
+#ifdef OASIS_GUARD84
+                           && attached84(bridge, source_flags, controls, 0, tick)
 #endif
                            )
                     bridge->open(3);
