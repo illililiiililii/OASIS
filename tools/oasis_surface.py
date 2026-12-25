@@ -26,6 +26,7 @@ class Surface:
         self.generation = 0
         self.pending = None
         self.published = None
+        self.returning = False
         self.retired = 0
         self.quarantined = False
 
@@ -49,8 +50,18 @@ class Surface:
             # Never count an empty token as retirement in that case.
             if self.foot.bad or self.foot.size:
                 raise ValueError('unsealed or late DSP store during return')
-            if any(cpu.mem_read(self.published, 32)):
+            if self.returning:
+                raise ValueError('reentrant DSP output return')
+            token = self.published
+            self.returning = True
+            try:
+                cleared = bytes(cpu.mem_read(token, 32))
+            finally:
+                self.returning = False
+            if cleared != bytes(32):
                 raise ValueError('shared output still owned by ARM')
+            if self.foot.bad or self.foot.size or self.published != token:
+                raise ValueError('late DSP store or owner changed during return')
             self.published = None
             self.retired += 1
 
@@ -69,7 +80,7 @@ class Surface:
         if seq == 1:
             self.rotating = int.from_bytes(cpu.mem_read(token,4),'little') == ROTATING
         if self.rotating:
-            if any(cpu.mem_read(token+32*(seq & 1),32)):
+            if bytes(cpu.mem_read(token+32*(seq & 1),32)) != bytes(32):
                 raise ValueError('previous token not clear')
             token += 32*((seq-1) & 1)
         header = bytes(cpu.mem_read(token, 32))
@@ -141,7 +152,7 @@ class Surface:
         # retired. After publication the peer slot may legitimately change.
         if self.rotating:
             peer = self.dest + PIXELS + 32*(self.seq & 1)
-            if any(cpu.mem_read(peer, 32)):
+            if bytes(cpu.mem_read(peer, 32)) != bytes(32):
                 return False
         return True
 
@@ -162,23 +173,26 @@ class Surface:
         item = dict(generation=self.generation, seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
                     consumed=consumed, status=status, black=data == BLACK, fenced=False,
                     input_sha256=self.input_hash, packed_sha256=sha256(data).hexdigest(), **coverage)
-        self.pending = (item, valid and not drop)
+        # The caller enriches its log between reply and IRQ. Keep an independent
+        # snapshot of all evidence used for publication.
+        self.pending = (item, item.copy(), valid and not drop and len(data)==PIXELS)
         return item
 
     def acknowledge(self, cpu):
         if self.pending is None:
             raise ValueError('unexpected IRQ acknowledgment')
-        item, valid = self.pending
+        item, evidence, valid = self.pending
         self.pending = None
         address = self.token
         # The guest can run after complete() and before the IRQ clear. A
         # matching trailer alone cannot attest the bytes ARM will consume.
-        if (valid and not self.foot.bad and not self.foot.size
+        if (valid and all(item.get(k)==v for k,v in evidence.items()) and not self.foot.bad and not self.foot.size
                 and (self.generation, self.seq, self.src, self.dest, self.length) ==
                     (item['generation'], item['seq'], item['input_pa'], item['output_pa'], item['size'])
                 and self.lease_intact(cpu)
                 and sha256(cpu.mem_read(self.src, self.length)).hexdigest() == self.input_hash
-                and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == item['packed_sha256']):
+                and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == evidence['packed_sha256']
+                and not self.foot.bad and not self.foot.size):
             # A normal black second IDR is possible during AA startup.
             # The .061 startup clear adds 192000 stores ending at 83f08f78.
             black_retry = (self.seq == 2 and item['black'] and item['stores'] == PIXELS//4
@@ -186,7 +200,11 @@ class Surface:
                            and not item['dma_bytes'])
             code = 0x23424c4b if black_retry else DONE
             item['normal_black_retry'] = black_retry
-            cpu.mem_write(address+16, pack('<4I',code,self.seq,self.dest,self.length))
+            tail = pack('<4I',code,self.seq,self.dest,self.length)
+            cpu.mem_write(address+16, tail)
+            if (bytes(cpu.mem_read(address,32)) != self.header[:16]+tail
+                    or self.foot.bad or self.foot.size):
+                raise ValueError('unverified PC completion write')
             self.published = address
             item['fenced'] = True
             self.quarantined = False

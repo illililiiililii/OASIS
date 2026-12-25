@@ -266,6 +266,69 @@ class LeaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'late DSP'):
             self.surface.check_idle()
 
+    def test_failed_return_read_cannot_retire(self):
+        for mode in ('short','late','nested'):
+            with self.subTest(mode=mode):
+                self.setUp()
+                self.start()
+                self.assertTrue(self.finish())
+                self.ram.mem_write(self.token, bytes(32))
+                read=self.ram.mem_read
+                def interrupted(addr,n):
+                    self.ram.mem_read=read
+                    if mode=='short':
+                        return bytes(31)
+                    if mode=='late':
+                        self.surface.foot.bad=1
+                    if mode=='nested':
+                        self.surface.check_return(self.ram)
+                    return read(addr,n)
+                self.ram.mem_read=interrupted
+                with self.assertRaises(ValueError):
+                    self.surface.check_return(self.ram)
+                self.assertEqual(self.surface.retired,0)
+                self.assertEqual(self.surface.published,self.token)
+                with self.assertRaises(ValueError):
+                    self.surface.restart()
+
+    def test_completion_uses_private_evidence(self):
+        from hashlib import sha256
+        self.start()
+        s=self.surface
+        s.dma(self.dst,PIXELS)
+        s.seal()
+        rec=s.complete(self.ram,self.reply)
+        self.ram.mem_write(self.dst,b'X')
+        rec['packed_sha256']=sha256(self.ram.mem_read(self.dst,PIXELS)).hexdigest()
+        s.acknowledge(self.ram)
+        self.assertFalse(rec['fenced'])
+        self.assertIsNone(s.published)
+        self.assertTrue(s.quarantined)
+
+    def test_missing_completion_write(self):
+        self.start()
+        self.ram.mem_write=lambda addr,data: None
+        with self.assertRaises(ValueError):
+            self.finish()
+        self.assertTrue(self.surface.quarantined)
+        self.assertIsNone(self.surface.published)
+
+    def test_late_store_during_final_payload_read(self):
+        self.start()
+        s=self.surface
+        s.dma(self.dst,PIXELS)
+        s.seal()
+        rec=s.complete(self.ram,self.reply)
+        read=self.ram.mem_read
+        def interrupted(addr,n):
+            if addr==self.dst:
+                s.foot.bad=1
+            return read(addr,n)
+        self.ram.mem_read=interrupted
+        s.acknowledge(self.ram)
+        self.assertFalse(rec['fenced'])
+        self.assertEqual(read(self.token+16,16),bytes(16))
+
     def test_overlap(self):
         struct.pack_into('<I',self.request,4,START+4)
         with self.assertRaises(ValueError):

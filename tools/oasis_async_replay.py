@@ -304,10 +304,19 @@ if __name__ == '__main__':
                     and (expected is None or signature == expected)):
                 raise ValueError('ownership or repeated output drift')
             expected = signature
+            observations = {}
+            if args.ownership:
+                # Count actual observed 0->1 epochs separately from repeated polls.
+                rows = [ch for q in result['qdma'] for ch in q['channels']]
+                observations.update({key: sum(r.get(key,0) for r in rows) for key in
+                                     ('transfers','already_pending','distinct_reads',
+                                      'clear_without_distinct_read')})
+            if args.mail79:
+                observations.update(result['mail79'])
             del result
             gc.collect()
             mem = proc.memory_info()
-            print(json.dumps(dict(cycle=cycle+1, retired=len(signature),
+            print(json.dumps(dict(cycle=cycle+1, retired=len(signature), **observations,
                                   elapsed=round(monotonic()-start, 3), rss=mem.rss,
                                   private=getattr(mem, 'private', None),
                                   threads=proc.num_threads(), python_threads=threading.active_count(),
