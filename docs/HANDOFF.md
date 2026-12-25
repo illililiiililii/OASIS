@@ -16,6 +16,8 @@
 
 - 80-7 · 79 절전 이후 결과 유지. [서비스 USB 추가 조사](research/gd13my-hardware-acceleration/oasis80/LINK.md). 순정 하이브 27개 키. USBHID·USBMSC 호스트, RNDIS 기능 분리. USB_TEST와 musb_sessreq는 읽기 전용 대상 제외. 기존 8경로 일치.
 
+- 80-8 · [SPRZ278F 표 1·2](research/gd13my-hardware-acceleration/oasis80/DSP.md)와 온칩 버전 지표를 대조했다. r1p3은 3.0·3.1을 구분하지 못한다. 5개 항목과 TLB·캐시·DMA·IRQ 조건은 실기 별도. Gate 0 MMIO 접근 추가 없음.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.
