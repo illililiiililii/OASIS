@@ -35,17 +35,32 @@ class Ownership(Audit):
                              normal=not bool(opt & 2048), irq_enabled=bool(opt & (1<<20)),
                              dma_true=bool(cfg & 256), gem_true=bool(cfg & 32768))
 
+    def transfer(self, channel, before, size):
+        super().transfer(channel, before, size)
+        item = self.last[channel]
+        if item['tcc'] != channel:
+            raise ValueError('channel/TCC mismatch outside private DMA model')
+        item['coalesced'] = bool(before & (1 << channel))
+
     def access(self, addr, value, pending, pc):
+        visible = super().access(addr, value, pending, pc)
         self.serial += 1
         if addr in CACHE:
             self.last_cache[hex(addr)] = [self.serial,hex(pc),value]
-        for item in self.last.values():
-            bit = 1 << item['tcc']
-            if addr == IPR and value is None and pending & bit:
-                item['read_set'] = self.serial
-            if addr == ICR and value is not None and value & bit:
+        for ch, item in self.last.items():
+            if 'clear' in item:
+                continue
+            bit = 1 << ch
+            if addr == IPR and value is None and visible & bit:
+                # A pre-existing bit gives no distinct edge for the new descriptor.
+                if 'read_set' not in item and not item['coalesced']:
+                    item['read_set'] = self.serial
+                    self.channels[ch]['distinct_reads'] += 1
+            if addr == ICR and value is not None and value & pending & bit:
                 item['clear'] = self.serial
-        return super().access(addr,value,pending,pc)
+                if 'read_set' not in item:
+                    self.channels[ch]['clear_without_distinct_read'] += 1
+        return visible
 
     def at_reply(self, cfg, lib, pa):
         self.logs[-1]['queue_model_pa'] = hex(pa)

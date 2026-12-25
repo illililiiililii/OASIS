@@ -14,6 +14,8 @@
 
 - 84-6 · 미디어 설정과 장치 점유 분리. 31 실제 가상 CE 설정 원복, 32 가상 이벤트 11장 일치. pre84base와 pre84home63 A8 + PC DSP 이미지 재독. oasis84/MEDIA.md.
 
+- 84-7 · PC QDMA 완료 관측에서 이전 pending 재사용·무효 clear·소거 후 재귀속 차단. 변경 전 4건 실패, 변경 후 8건 통과. irq84 .061 14장 회수, 896건 전송과 고유 상태 읽기 일치. 물리 EDMA 완료 추론 금지.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.
