@@ -12,6 +12,8 @@
 
 - 79-5 · key79a에서 DDI 검정 채우기 후 VID2, 기본면 키 복사 순서를 확인했다. 해제 요청 뒤 10회 추가 쓰기, 최종 IRQ와 중지 뒤 3표면 반환. 첫 8쌍 미통과 및 마지막 종료 입력 전 호스트 한도. 12번 미연결 화면은 전후 3회 동일. [기록](research/gd13my-hardware-acceleration/oasis79/REAR.md).
 
+- 79-6 · clip79 별도 AAC PE 등록 및 PC VID1 사전검사. 같은 4개 정렬 입력에서 ARM 블록 합/4 4.17% 감소, PE/힙 크기 동일. ADTS·raw 66건 일치. 기존·후보 각 32주기 후 예약과 커밋 0. 실시간 재합류 여부와 구분.
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.

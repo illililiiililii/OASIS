@@ -289,6 +289,9 @@ class AudioPreemption(unittest.TestCase):
     def test_reclaim59_late_driver_completion(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_RECLAIM59')
 
+    def test_clip79_signed_boundaries(self):
+        self.run_arm('ce_clip79.c', '-mcpu=arm926ej-s', '-O3')
+
     def test_lc78_bounds(self):
         self.run_arm('ce_lc78.c')
 

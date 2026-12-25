@@ -11,7 +11,7 @@ aacps_common aacps_fixed kbdwin sbrdsp_fixed aacpsdsp_fixed cbrt_data_fixed
 adts_header mpeg4audio mpeg4audio_sample_rates""".split()
 
 
-def tables(ff,work,seed):
+def tables(ff,work,seed,clip79=False):
     """Freeze only AAC LC constants computed by the pinned scalar ARM build."""
     import struct
     from hashlib import sha256
@@ -41,11 +41,33 @@ def tables(ff,work,seed):
     src=src.replace('    ff_cbrt_tableinit_fixed();','')
     src+='\nuint32_t ff_cbrt_tab_fixed[8192] = '+values('ff_cbrt_tab_fixed',8192)+';\n'
     assert f.stop()==0
+    if clip79:
+        # Modify only the temporary translation unit. Refuse a different
+        # template rather than assuming its clipping contract is identical.
+        template = ff/'libavcodec/aac/aacdec_dsp_template.c'
+        if sha256(template.read_bytes()).hexdigest() != '7a5b23f958b184dd7be7bf13ea18c5c4f6c9506906ed5408a322db76338d989c':
+            raise ValueError('unreviewed clip contract')
+        body = template.read_text()
+        start = body.index('    /* preparation for resampler */',body.index('static void AAC_RENAME(clip_output)'))
+        end = body.index('#endif',start)
+        body = body[:start]+"""    int stereo = type == TYPE_CPE || (type == TYPE_SCE && ac->oc[1].m4ac.ps == 1);
+    for (int j = 0; j < samples; j++) {
+        che->ch[0].output_fixed[j] = clip79_sample(che->ch[0].output_fixed[j]);
+        if (stereo)
+            che->ch[1].output_fixed[j] = clip79_sample(che->ch[1].output_fixed[j]);
+    }
+"""+body[end:]
+        if src.count('#include "aacdec_dsp_template.c"')!=1:
+            raise ValueError('unexpected decoder source')
+        (Path(work)/template.name).write_text('#include "clip79.h"\n'+body)
+        (Path(work)/'clip79.h').write_bytes((SRC/'tests/clip79.h').read_bytes())
     gen.write_text(src)
     return gen
 
 
-def build(ff, dest, seed=None, *, pack79=False):
+def build(ff, dest, seed=None, *, pack79=False, clip79=False):
+    if clip79 and not seed:
+        raise ValueError('clip79 requires a pinned seed')
     ff = ff.resolve()
     dest = dest.resolve()
     if dest.exists() or (ff/'RELEASE').read_text().strip() != '7.1.1':
@@ -98,7 +120,7 @@ def build(ff, dest, seed=None, *, pack79=False):
         units=UNITS
         if seed:
             units=[unit for unit in units if unit not in ('aac/aacdec_fixed','cbrt_data_fixed')]
-            args += [str(tables(ff,Path(work),seed)),'-iquote',str(ff/'libavcodec/aac')]
+            args += [str(tables(ff,Path(work),seed,clip79)),'-iquote',str(ff/'libavcodec/aac')]
         args += [str(ff/'libavcodec'/(unit+'.c')) for unit in units]
         pe = dest.name=='i30lc50.dll'
         target = Path(work)/'lc.elf' if pe else dest
@@ -132,5 +154,6 @@ def build(ff, dest, seed=None, *, pack79=False):
 
 
 if __name__=='__main__':
-    pack79 = sys.argv[1:2]==['--pack79']
-    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79)
+    clip79 = sys.argv[1:2]==['--clip79']
+    pack79 = clip79 or sys.argv[1:2]==['--pack79']
+    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79)
