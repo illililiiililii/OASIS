@@ -289,6 +289,12 @@ class AudioPreemption(unittest.TestCase):
     def test_reclaim59_late_driver_completion(self):
         self.run_arm('ce_guidance_wire.c', '-DOASIS_MEDIA_BURST', '-DOASIS_RECLAIM59')
 
+    def test_home79_window_route_and_camera(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',
+                     '-DOASIS_RECHECK55','-DOASIS_CLAIM56','-DOASIS_ROUTE62',
+                     '-DOASIS_CHECK79')
+
     def test_clip79_signed_boundaries(self):
         self.run_arm('ce_clip79.c', '-mcpu=arm926ej-s', '-O3')
 
@@ -326,6 +332,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if "-DOASIS_CHECK79" in defines:
+                limit = 16 * 100000  # sixteen independent map/projection round trips
             if source == 'ce_prompt59.c':
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:

@@ -5,7 +5,7 @@ from oasis76_lifetime import BASE, LIMIT, CAM, SIZE, Capture, require
 from oasis78_composite import classify, explain
 
 
-def order(gfx, ddi, rows):
+def drain(ddi, rows):
     # The host may have stopped after the last PCR observation and before
     # the final settings step. Never invent an end event or pass acquisition.
     complete = rows[-1]['event']=='end'
@@ -17,20 +17,14 @@ def order(gfx, ddi, rows):
     summary = explain(rows) if complete else dict(
         incomplete=True, first_eight='NOT PASSED', masked_edges=states.count('masked'),
         observed_edges=len(fields), observed_numbers=clear_row['numbers'])
-    require(gfx[0]['kind']=='arm' and gfx[-1]['kind']=='off', 'incomplete taps')
-    def pick(key):
-        sample = [r for r in gfx if r['kind']=='write' and r['key']==key and r['zero']!=key]
-        require([r['row'] for r in sample]==[4,92,240,409], 'unknown write pattern')
-        return sample
-    zero, key = pick(False), pick(True)
     bus, live = Capture(), {}
     first = last = clear = release = None
-    prev = gfx[0]['tick']
+    prev = rows[0]['ticks']
     base_offsets = {}
     edges = []
     for item in ddi:
         op, tick = item['op'], item['tick']
-        require(tick>=prev, 'nonmonotone DDI')
+        require(not item.get("invalid") and tick>=prev, 'nonmonotone DDI')
         prev = tick
         if op=='alloc':
             a, node = item['pa'], item['node']
@@ -69,15 +63,36 @@ def order(gfx, ddi, rows):
                 r['edge']==('dma','w1c')[i%2] and r['ticks']==e['tick'] and
                 r['status']==(256,0)[i%2] and r['isp']['address']==e['pa'] and
                 r['expected']==fields[i//2*2]['expected'], 'edge mismatch')
-    require(clear_row['ticks']==gfx[-1]['tick'] and
-            clear_row['isp']['frames']==gfx[-1]['frame']==
-            sum(e['op']=='store' and e['tick']<=clear_row['ticks'] for e in edges), 'tail boundary')
+    boundary=clear_row['ticks']
+    require(clear_row['isp']['frames']==
+            sum(e['op']=='store' and e['tick']<=boundary for e in edges)
+            and clear_row['isp']['irq']==
+            sum(e['op']=='irq-clear' and e['tick']<=boundary for e in edges), 'tail boundary')
     require(first and last and release and clear and
-            zero[-1]['tick'] < first < key[0]['tick'] <= key[-1]['tick'] <
-            gfx[-1]['tick'] < last <= clear <= release, 'unexpected order')
-    return dict(composition=summary, zero=zero, key=key, first=first, last=last,
+            first < boundary < last <= clear <= release, 'unexpected DMA order')
+    if complete:
+        state=rows[-1]['isp']
+        require(rows[-1]['ticks']>=prev and not state['on'] and not state['active'] and
+                state['frames']==state['irq']==bus.n and not state['rejected'], 'incomplete end')
+    return dict(composition=summary, first=first, last=last,
                 late=bus.n-clear_row['isp']['frames'], stores=bus.n, irq=bus.irq,
                 stop=clear, first_release=release)
+
+
+def order(gfx, ddi, rows):
+    result=drain(ddi,rows)
+    clear_row=rows[-2] if rows[-1]['event']=='end' else rows[-1]
+    require(gfx[0]['kind']=='arm' and gfx[-1]['kind']=='off', 'incomplete taps')
+    def pick(key):
+        sample = [r for r in gfx if r['kind']=='write' and r['key']==key and r['zero']!=key]
+        require([r['row'] for r in sample]==[4,92,240,409], 'unknown write pattern')
+        return sample
+    zero, key = pick(False), pick(True)
+    require(gfx[0]['tick']<=rows[0]['ticks'] and clear_row['ticks']==gfx[-1]['tick']
+            and clear_row['isp']['frames']==gfx[-1]['frame'], 'tap boundary')
+    require(zero[-1]['tick'] < result['first'] < key[0]['tick'] <= key[-1]['tick'] <
+            gfx[-1]['tick'], 'unexpected order')
+    return dict(result, zero=zero, key=key)
 
 
 def read(folder):

@@ -25,3 +25,10 @@
 - `python -B tools/oasis79_key.py <새 영숫자 이름>`으로만 새 .061 시험을 시작한다. 기존 기록은 Workspace/astra62/key79a 및 Workspace/astra79/key.log, key.err다.
 - `python -B tools/oasis79_order.py ../Workspace/astra62/key79a`는 독립 DDI 기록을 카메라와 대조하며 현 자료에선 미완료 코드 2다. `tests/check79_camera.py`에 같은 경로를 주면 마지막 반환 누락, 최종 IRQ 누락, 주소 변경, 표본 제거, 번호 변경, 해제 경계 변경을 각각 거부한다.
 - `python -B tools/oasis79_ddi.py <ddi.dll.1000.bin> <key79a.json>`으로 쓰기 명령을 대조한다. 실기 P0와 시동 초기 P0는 계속 별도 관리한다.
+
+## 19번 비연결 재부팅 · src79a
+
+`tools/oasis79_source.py src79a`로 개선형 19를 부팅했다. 설정 검증과 종료 명령은 통과했다. 32004383에 end, verified settings record [1,0,0,1]. 실물 USB는 사용하지 않았다. LCD 판정은 별개로 **실패**했다. 첫 8쌍 16개 관찰이 모두 검정이며 이후 해제 전 서로 다른 LCD 번호 100개를 확인했다. 0x9fcc와 0xa0e8 진입 사후 등록에서 대상 주소 조건을 통과한 표본은 없었다. 함수 미실행으로 해석하지 않는다. 같은 방식은 반복하지 않는다.
+
+- 25074256에 첫 쓰기. 해제 요청 26704683에 쓰기 546회, IRQ 해제 545회. 추가 7회 쓰기, 최종 쓰기 26716743 및 IRQ 해제 26716751, PCR 중지 26718026, 표면 3개 반환 26718320–26718355. 가상 ISP 553/553 및 DDI 크기·주소·순서 일치. 실차 EDMA 관측은 아니다.
+- `python -B tests/check79_camera.py ../Workspace/astra62/key79a ../Workspace/astra62/src79a`로 두 회차의 11개 손상 대조와 전후 7개 화면 확인. CE 종료 후에도 캡처 활성, IRQ 수 불일치, 해제 요청 경계 불일치, 무효 DDI와 마지막 반환 전 종료를 추가 거부한다. 로그는 Workspace/astra79/source.log 및 source.err에 보존.

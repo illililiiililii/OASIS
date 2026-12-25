@@ -370,6 +370,42 @@ static int retire_budget_at_window_boundaries()
 
 extern "C" int exercise()
 {
+#ifdef OASIS_CHECK79
+    // Exercise the real window procedure, including owner and display gates.
+    start(false,true);
+    window_state=&state;
+    state.picture_ready=1;
+    refresh(popup,&state);
+    for(unsigned i=0;i<16;++i){
+        tick+=500;
+        if(!visible || window_proc(popup,O62_MESSAGE,O62_KEY,42))return 101;
+        if(window_proc(popup,O62_MESSAGE,O62_KEY,1)!=O62_HANDLED)return 102;
+        if(visible || !state.parked62 || state.picture_ready)return 103;
+        if(window_proc(popup,O62_MESSAGE,O62_QUERY,1)!=O62_PARKED)return 104;
+        // A late picture while parked must not reveal AA or close the worker.
+        video_stop=true;
+        if(window_proc(popup,I30_FIRST_PICTURE_MESSAGE,0,0)||state.picture_ready)return 113;
+        tick+=45000;
+        refresh(popup,&state);
+        if(visible || cancelled || state.closing || state.video_stop_pending)return 105;
+        camera=true;
+        if(window_proc(popup,O62_MESSAGE,O62_RESUME,1) || !state.parked62)return 106;
+        camera=false;
+        cancel_wait_failed=true;
+        if(window_proc(popup,O62_MESSAGE,O62_RESUME,1) || !state.parked62)return 107;
+        cancel_wait_failed=false;
+        video_stop=false;
+        if(window_proc(popup,O62_MESSAGE,O62_RESUME,1)!=O62_HANDLED)return 108;
+        if(visible || state.picture_ready || state.parked62)return 109;
+        if(window_proc(popup,O62_MESSAGE,O62_RESUME,1))return 110;
+        refresh(popup,&state);
+        if(visible || state.closing || cancelled)return 111;
+        if(!window_proc(popup,I30_FIRST_PICTURE_MESSAGE,0,0))return 114;
+        if(!visible || state.worker!=worker || state.cancel!=cancel ||
+           state.status!=I30_USB_MEDIA || state.resume_waiting)return 112;
+    }
+    return 0;
+#endif
 #ifdef OASIS_OWNER54
     start(false,true);
     covered = video_stop = true;
