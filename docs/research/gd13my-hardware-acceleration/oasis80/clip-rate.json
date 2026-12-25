@@ -1,0 +1,387 @@
+[
+  {
+    "focus_rejoin_pcm": "a55de2820314b72d554223964a518a6170584a621cfbf4b6328bbfb849f2b94b",
+    "sessions": 4,
+    "reopens": 12
+  },
+  {
+    "rate": 100,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 43.27,
+    "elapsed_ms": 2099.12,
+    "inside_ms": 1185.9,
+    "dll": "prior",
+    "mean_ms": 8.378,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 100,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 43.08,
+    "elapsed_ms": 2099.03,
+    "inside_ms": 1484.15,
+    "dll": "clip79",
+    "mean_ms": 11.219,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 100,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 42.57,
+    "elapsed_ms": 2098.92,
+    "inside_ms": 1189.26,
+    "dll": "clip79",
+    "mean_ms": 8.301,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 100,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 42.93,
+    "elapsed_ms": 2102.27,
+    "inside_ms": 1325.78,
+    "dll": "prior",
+    "mean_ms": 9.937,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 70,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 45,
+    "max_video_gap_ms": 61.56,
+    "elapsed_ms": 2994.34,
+    "inside_ms": 1244.25,
+    "dll": "clip79",
+    "mean_ms": 8.115,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 70,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 45,
+    "max_video_gap_ms": 61.7,
+    "elapsed_ms": 2995.48,
+    "inside_ms": 1176.6,
+    "dll": "prior",
+    "mean_ms": 8.542,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 70,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 41.46,
+    "elapsed_ms": 2995.4,
+    "inside_ms": 1176.75,
+    "dll": "prior",
+    "mean_ms": 8.031,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 70,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 40.74,
+    "elapsed_ms": 2998.97,
+    "inside_ms": 1235.71,
+    "dll": "clip79",
+    "mean_ms": 8.923,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 50,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 32,
+    "max_video_gap_ms": 85.98,
+    "elapsed_ms": 4194.22,
+    "inside_ms": 1215.27,
+    "dll": "prior",
+    "mean_ms": 8.299,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 50,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 32,
+    "max_video_gap_ms": 85.77,
+    "elapsed_ms": 4190.26,
+    "inside_ms": 1257.67,
+    "dll": "clip79",
+    "mean_ms": 8.297,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 50,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 40.28,
+    "elapsed_ms": 4188.86,
+    "inside_ms": 1087.87,
+    "dll": "clip79",
+    "mean_ms": 7.526,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 50,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 40.84,
+    "elapsed_ms": 4190.62,
+    "inside_ms": 1094.91,
+    "dll": "prior",
+    "mean_ms": 7.609,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 30,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 19,
+    "max_video_gap_ms": 143.18,
+    "elapsed_ms": 6976.3,
+    "inside_ms": 1031.3,
+    "dll": "clip79",
+    "mean_ms": 7.158,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 30,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 19,
+    "max_video_gap_ms": 143.06,
+    "elapsed_ms": 6976.39,
+    "inside_ms": 1127.53,
+    "dll": "prior",
+    "mean_ms": 8.421,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 30,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 40.05,
+    "elapsed_ms": 6976.8,
+    "inside_ms": 1147.25,
+    "dll": "prior",
+    "mean_ms": 8.047,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 30,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 41.69,
+    "elapsed_ms": 6977.65,
+    "inside_ms": 1097.92,
+    "dll": "clip79",
+    "mean_ms": 7.739,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 125,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 43.0,
+    "elapsed_ms": 2098.77,
+    "inside_ms": 1123.38,
+    "dll": "prior",
+    "mean_ms": 8.169,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 125,
+    "limit": "reader",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 45.45,
+    "elapsed_ms": 2104.18,
+    "inside_ms": 1306.61,
+    "dll": "clip79",
+    "mean_ms": 9.706,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 125,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 34.93,
+    "elapsed_ms": 2067.28,
+    "inside_ms": 1366.39,
+    "dll": "clip79",
+    "mean_ms": 9.003,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  },
+  {
+    "rate": 125,
+    "limit": "music_only",
+    "ack": {
+      "4": 99,
+      "3": 63,
+      "6": 8
+    },
+    "pcm": "469855d7e414a9f62390ccbd4df0379e737ad868169c0a074dc904ee56ab656a",
+    "video_by_deadline": 63,
+    "max_video_gap_ms": 36.02,
+    "elapsed_ms": 2067.28,
+    "inside_ms": 1067.95,
+    "dll": "prior",
+    "mean_ms": 7.916,
+    "peak": 773520,
+    "commit_peak": 786432,
+    "final": 0
+  }
+]

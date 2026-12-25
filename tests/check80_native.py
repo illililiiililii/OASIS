@@ -147,8 +147,8 @@ class Loop:
         self.hu.release_channels()
 
 
-def compare(creds, music, video, percent, shared):
-    link = Loop(creds)
+def compare(creds, music, video, percent, shared, *, factory=Loop):
+    link = factory(creds)
     link.start()
     # Wall-clock admission before TLS input. One in-flight message per channel.
     # Shared case delays the whole reader. Independent case paces only the AAC producer.

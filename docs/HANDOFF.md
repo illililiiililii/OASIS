@@ -20,6 +20,8 @@
 
 - 80-9 · [삼성 clip79](research/gd13my-hardware-acceleration/oasis80/PHONE.md). ADB 점유 해소 후 같은 CE 세션에서 인증. 영상 ACK 153, DSP 반환 155, 후방 번호 12, 인증 종료. 음악 SETUP만 수신. 정상 USB와 ADB 복원. 구성 조회 사전 검사 및 후방 뒤 FM 시험기 상태 수정, 수정 후 실폰 FM은 미확인.
 
+- 80-10 · [PC 수신기와 ARM AAC](research/gd13my-hardware-acceleration/oasis80/CLIP.md). 소비율 5단계 × 제한 위치 2 × DLL 2. 공통 30% 기한 내 영상 19/63, 음악만 63/63. 추가 4세션 같은 START 재개 12회. clip79 속도 향상·실폰 원인은 미확정.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.

@@ -7,8 +7,8 @@ from check80_native import (Loop, identity, synthetic_h264, wrap, packets, SOURC
                             media, schema, Message, ENCRYPTED, encode)
 
 
-def run(creds, after_first):
-    link = Loop(creds)
+def run(creds, after_first, *, factory=Loop):
+    link = factory(creds)
     link.start()
     seen = []
     original = link.hu.sink.packet
