@@ -14,6 +14,38 @@ ALLOWED = {1,2,3,5,6,7,8,10,15,20,24,28,32,36,70,71,129,130,131,132,133,134,
 
 class Dispatch84(Window83):
     profile84=False
+    exact84=False
+
+    def __init__(self,*a,**kw):
+        super().__init__(*a,**kw)
+        if self.exact84:
+            from unicorn import UC_HOOK_CODE
+            # One fixed callsite. Match BL and return by thread and stack.
+            for pc in (0x40078c04,0x40078c08,0x40077a5c,0x40077a20):
+                self.cpu.hook_add(UC_HOOK_CODE,self.char84,begin=pc,end=pc)
+
+    def char84(self,c,pc,size,ctx):
+        if not self.phase83:
+            return
+        from unicorn.arm_const import UC_ARM_REG_SP
+        token=owner_token(c)
+        key=token,c.reg_read(UC_ARM_REG_SP)
+        if pc==0x40078c04:
+            if key in self.live84 or not token:
+                raise ValueError('ambiguous CRT frame')
+            self.live84[key]=self.clock_units
+            self.char_counts84['entered']+=1
+        elif pc==0x40078c08:
+            start=self.live84.pop(key,None)
+            if start is None:
+                self.char_counts84['outside']+=1
+                return
+            delta=self.clock_units-start
+            self.char_counts84['returned']+=1
+            self.char_counts84['elapsed']+=delta
+            self.char_counts84['max']=max(self.char_counts84['max'],delta)
+        else:
+            self.char_counts84['spill_site' if pc==0x40077a5c else 'buffer_site']+=1
     ordinal83=True
     exports83=set()
 
@@ -30,6 +62,11 @@ class Dispatch84(Window83):
                        filled=sum(1 for y in range(0,len(packed),1600) if any(packed[y:y+1600])))
 
     def split83(self,phase):
+        if self.phase83 and self.exact84:
+            self.log79('chars84',stage=self.phase83,counts=self.char_counts84,
+                       pending=len(self.live84))
+        self.live84={}
+        self.char_counts84=Counter()
         if self.phase83:
             self.log79('dispatch84', stage=self.phase83, events=self.calls84,
                        overflow=self.overflow84, edges=self.edges84.most_common(60))
@@ -84,5 +121,6 @@ if __name__=='__main__':
     SITES[0x78d38]='c12200ebc7d800ea000053e3'
     for site in (0x534e0,0x5350c,0x5351c,0x26c24,0x26c28,0x53520,0x53554):
         PINS[site]=image[site-base:site-base+12].hex()
-    Dispatch84.profile84=sys.argv[-1].startswith('profile84')
+    Dispatch84.exact84=sys.argv[-1].startswith('exact84')
+    Dispatch84.profile84=Dispatch84.exact84 or sys.argv[-1].startswith('profile84')
     launch(Dispatch84,map65=27)

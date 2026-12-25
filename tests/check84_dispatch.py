@@ -25,8 +25,20 @@ def diagnose(folder):
     events,_,frames=read(folder)
     phases=summary(events,frames[1]['ticks'])
     for phase in phases.values():
-        phase['symbols'],phase['comparisons']=resolve(phase.pop('lookups'))
+        calls=phase.pop('lookups')
+        if calls.get('calls') or calls.get('returns') or 'inclusive_units' in calls:
+            phase['symbols'],phase['comparisons']=resolve(calls)
     print(phases)
+    chars=[e for e in events if e['kind']=='chars84']
+    if chars:
+        if [e['stage'] for e in chars]!=['lead','position']:
+            raise ValueError('missing CRT phase')
+        for e in chars:
+            row=e['counts']
+            if (e['pending'] or row.get('outside') or row.get('entered',0)!=row.get('returned',0)
+                    or not 0<=row.get('max',0)<=row.get('elapsed',0)<=phases[e['stage']]['units']):
+                raise ValueError('incomplete or overlapping CRT calls')
+            print('paired',e['stage'],row)
     for e in events:
         if e['kind']=='dispatch84':
             if e['overflow']:
@@ -36,6 +48,8 @@ def diagnose(folder):
             print(e['stage'],e['frequency'][:8],e['times'][:8])
     fields=[e for e in frames if e['event']=='camera75' and e['seq']<=8]
     proofs=[e for e in events if e['kind']=='primary84']
+    if folder.name.startswith(('profile84','exact84')) and len(proofs)!=16:
+        raise ValueError('missing primary captures')
     if proofs:
         from check79_media import stock_data,resource
         from oasis58_av import bitmap_layout,index_layout
@@ -53,7 +67,9 @@ def diagnose(folder):
             k=e['keys']
             if k not in found:
                 found[k]=dict(prefix(pixels,k))
-            print(e['seq'],e['edge'],p['filled'],k,found[k].get(p['filled'])==p['sha'])
+            if found[k].get(p['filled'])!=p['sha']:
+                raise ValueError(('unrecognised primary',e['seq'],e['edge'],k))
+            print(e['seq'],e['edge'],p['filled'],k,True)
     for e in fields:
         if e['number'] is None and e['keys']:
             print('unverified',e['tick75'],e['edge'],e['keys'],e['expected'],e['video_number'])
