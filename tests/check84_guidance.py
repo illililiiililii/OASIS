@@ -67,15 +67,29 @@ def check(folder, log):
         # Report every observed tap on this slot, including undelivered actions.
         dispatch=[line.split() for line in lines if line.startswith('dispatch74 ')]
         assert dispatch
-        for n in range(13,len(taps)):
+        requests=[ast.literal_eval(line[3:].rsplit(' ',1)[0]) for line in lines
+                  if line.startswith("op ['tap'")]
+        end,=[int(l.split()[-1]) for l in lines if l.startswith("op ['end']")]
+        assert end>taps[-1]
+        for n in range(13,len(taps)+1):
+            until=taps[n] if n<len(taps) else end
             edges=[r for r in dispatch if r[2]=='0xab8d8' and r[-2:]==['89','148']
-                   and taps[n-1]<=int(r[1])<taps[n]]
-            if not edges and n not in found:
+                   and taps[n-1]<=int(r[1])<until]
+            if requests[n-1]!=['tap','89','148']:
+                assert not edges and n not in found
                 continue
             assert [r[-3] for r in edges]==['0x201','0x202']
             assert edges[0][5]==edges[1][5]
             assert [l.split()[-1] for l in lines if l.startswith(f'contact84 {n} ')]==['down','up']
-            print('dispatch',n,int(edges[0][1]),int(edges[1][1]),'acted',n in found)
+            # The branch into OASIS is not sufficient evidence of a stock handoff.
+            both=[r for r in dispatch if r[-2:]==['89','148'] and taps[n-1]<=int(r[1])<until]
+            assert [r[2] for r in both]==['0xab8d8','0xab8dc']*2
+            assert all(a[3:]==b[3:] and int(a[1])<int(b[1]) for a,b in zip(both[::2],both[1::2]))
+            down,up=[int(r[1]) for r in both[1::2]]
+            assert down<up
+            acted=[t for t,pc in arms if taps[n-1]<=t<until and pc=='0x101718']
+            assert (len(acted)==1 and down<acted[0]<up) if n in found else not acted
+            print('stock handoff',n,down,up,'gap',up-down,'action',acted)
 
 
 if __name__=='__main__':
