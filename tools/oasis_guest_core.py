@@ -118,6 +118,10 @@ class DspMixin:
             self._guard_reset84(cpu)
         if target[0] == 0x5d000000 and size == 4:
             if offset == 0x10 and value & 2:
+                if self.independent and self.session is not None:
+                    # This worker was created against the previous boot mapping.
+                    # Keep teardown available but never fetch another descriptor.
+                    self.invalid_boot84 = True
                 self.tlb.clear()
             if offset == 0x54 and value == 1:
                 bank = target[2]
@@ -159,6 +163,8 @@ class DspMixin:
                 if self.session is None:
                     self.queue_pa = value
                 else:
+                    if self.independent and getattr(self, 'invalid_boot84', False):
+                        raise ValueError('invalidated DSP boot mapping')
                     if self.independent and self.session.job is not None:
                         raise ValueError('overlapping in-flight DSP transaction')
                     if self.reply is not None:
@@ -290,6 +296,7 @@ class DspMixin:
         if self.independent:
             from oasis_async import Independent
             self.session = Independent(self.options, cpu, execute, BASE, SIZE)
+            self.invalid_boot84 = False
         else:
             self.session = execute(self.options,cpu)
             next(self.session)

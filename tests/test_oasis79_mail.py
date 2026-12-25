@@ -10,6 +10,9 @@ class Bus:
     def write_mmio(self,*args):
         pass
 
+    def poll_devices(self,cpu):
+        pass
+
     def clock_ticks(self):
         return 123
 
@@ -124,6 +127,68 @@ class Mail(unittest.TestCase):
         self.assertEqual(m.options.surface.retired,1)
         self.assertIsNone(m.session)
         self.assertFalse(m.irq_pending())
+
+    def test_idle_mmu_reset_requires_new_verified_boot(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        self.retire()
+        m.tlb=[(1,2,3)]
+        m.write_mmio(m.cpu,0x10,4,2,(0x5d000000,))
+        self.assertEqual(m.tlb,[])
+        # Even a matching-looking rewrite cannot authorize the old worker.
+        m.tlb.append((1,2,3))
+        reads=[]
+        m.queue_entry=lambda *args: reads.append(args) or (0x803,0,0)
+        with self.assertRaisesRegex(ValueError,'invalidated DSP boot'):
+            m.wr(0x40,1)
+        self.assertEqual(reads,[])
+        self.assertEqual(m.options.surface.retired,1)
+        m.wr(0x10,2)
+        self.assertIsNone(m.session)
+        m.wr(0x40,fake.RING)
+        self.assertEqual(m.queue_pa,fake.RING)
+
+    def test_rearm_only_after_verified_image_queue_and_tlb(self):
+        from dsp_boot17 import BRIDGE
+        from oasis_stock_core import image
+        from unittest.mock import patch
+        if not BRIDGE.is_file():
+            self.skipTest('local .061 Bridge image required')
+        m=self.m
+        m.receive()
+        self.retire()
+        m.tlb=[]
+        m.write_mmio(m.cpu,0x10,4,2,(0x5d000000,))
+        m.wr(0x10,2)
+        m.wr(0x40,fake.RING)
+        m.cpu.mem[fake.BASE]=image(BRIDGE)
+        m.cpu.mem_write(fake.BASE+0x800,pack('<I',0xabcd5678))
+        m.options.ticks=1000
+        m.options.video_guest=True
+        m.contains_ram=lambda pa,n: pa==fake.RING and n==65536
+        m.tlb=[(0x4809400e,0x48094040,0),(fake.RING|13,fake.RING|0x1c0,16)]
+        m.cpu.mem[fake.BASE][0x900]^=1
+        with self.assertRaisesRegex(ValueError,'unrecognized guest image'):
+            m.poll_devices(m.cpu)
+        self.assertTrue(m.invalid_boot84)
+        m.cpu.mem[fake.BASE][0x900]^=1
+        m.cpu.mem_write(fake.RING+0x38,pack('<II',fake.RING+65536,0x48094000))
+        with self.assertRaisesRegex(ValueError,'queue descriptor'):
+            m.poll_devices(m.cpu)
+        self.assertTrue(m.invalid_boot84)
+        m.cpu.mem_write(fake.RING+0x38,pack('<II',fake.RING,0x48094000))
+        with self.assertRaisesRegex(ValueError,'unverified boot TLB'):
+            m.poll_devices(m.cpu)
+        self.assertTrue(m.invalid_boot84)
+        self.assertIsNone(m.session)
+        for i in range(4):
+            addr=fake.BASE+(i<<20)
+            m.tlb.append((addr|12,addr|64,(i+2)<<4))
+        with patch('oasis_guest_core.execute',fake.worker):
+            m.poll_devices(m.cpu)
+        self.assertFalse(m.invalid_boot84)
+        self.assertIsNotNone(m.session)
+        self.assertFalse(m.session.failed)
 
     def test_normal_and_duplicate_clear(self):
         self.assertEqual(self.m.receive(),0x42)
