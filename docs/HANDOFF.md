@@ -8,6 +8,8 @@
 
 - 81-3 · [삼성폰 기록](research/gd13my-hardware-acceleration/oasis81/PHONE.md). 연결 전 재생, AA 음악 0. 후방 복귀, FM ACK88은 순정 기본면과 일치하나 대상 해제 증거가 없어 실패 유지. 정상 GOODBYE 미확인.
 
+- 81-4 · FM·DMB·후방 전환의 대상 미지정과 도중 상실 카운터 분리. 판정 변경 없음. 회귀 187건 + 신규 계측 1건 통과.
+
 ## OASIS 80 · 9631264 이후
 
 - 80-1 · 기존 Gate 0 3개·SW 4개 검사 통과. 차량·삼성 미검출. [TI 5개 항목과 순정 DSP](research/gd13my-hardware-acceleration/oasis80/DSP.md) Q1 트리거 900회, DSP 메일박스 해제 후 같은 레지스터 읽기 미관측. PC 14장씩 2회, 59건. 실기 HOLD.

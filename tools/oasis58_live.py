@@ -193,6 +193,9 @@ class Fusion(g.Interruptions):
                         no_target72=bool(getattr(self,'notarget61',False)),
                         issued72=self.rear_camera.frames)
             if event != 'ack' and self.options.pictures:
+                # A lost target during presentation differs from entering
+                # without one. These counters never authorize a transition.
+                data['boundary81']=getattr(self,'boundary81',None)
                 pic=self.options.pictures[-1]
                 data.update(lcd72=screen(self,pic),submit72=pic['submit'],
                             reply72=pic['reply'],irq72=pic['irq_ack'])
@@ -228,10 +231,19 @@ class Fusion(g.Interruptions):
                             submit=self.options.pictures[-1]['submit'])
                 self.previous_ack_tick=boundary
         count = serial.count(b'O61 DSP no target')
-        self.notarget61 = count==getattr(self,'nulls61',0)+1
+        previous_nulls=getattr(self,'nulls61',0)
+        self.notarget61 = count==previous_nulls+1
         self.nulls61 = count
         frames = serial.count(b'F58 D frame') + serial.count(b'F58 X frame')
         self.notarget61 = self.notarget61 and frames==self.frames58
+        if getattr(self.args,'stage64',None)=='late71' and self.phase57 in ('fm','dmb','rear'):
+            lost=serial.count(b'O61 lost target')
+            self.boundary81=dict(no_target=count, delta=count-previous_nulls,
+                                 lost=lost, frame_delta=frames-self.frames58,
+                                 pictures=pictures-self.observed,
+                                 strip_ready=getattr(self,'strip73',None) is not None)
+        else:
+            self.boundary81=None
         if pictures != self.observed:
             if self.mode58 != 'dsp':
                 self.stop_trial('DSP outside ownership')
