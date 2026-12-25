@@ -88,7 +88,8 @@ class Handoff(unittest.TestCase):
         pack_into('<I', payload, 44, 1600)
         self.arm.mem_write(TOKEN, pack('<8I', REQUEST, 1, START, 32, 0,0,0,0))
         self.payload = payload
-        self.p.submit(self.arm, payload)
+        if self._testMethodName!='test_immediate_retry_without_poll':
+            self.p.submit(self.arm, payload)
 
     def wait_probe(self):
         until = monotonic()+3
@@ -133,7 +134,7 @@ class Handoff(unittest.TestCase):
 
     def test_immediate_retry_without_poll(self):
         from oasis_surface import ROTATING
-        p = self.opts.surface = Surface()
+        p = self.p
         reply = bytearray(48)
         pack_into('<H',reply,0,0x4803)
         pack_into('<HH',reply,10,800,480)
@@ -212,6 +213,58 @@ class Handoff(unittest.TestCase):
         self.dsp.close()
         self.assertIsNone(self.opts.arena)
         self.assertEqual(self.arm.writes, [TOKEN])
+
+    def contender(self):
+        opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802,fault=None)
+        other=Independent(opts,self.arm,worker,BASE,4096)
+        self.addCleanup(other.close)
+        return other
+
+    def test_no_second_worker_during_lease_or_after_abandoned_job(self):
+        self.dsp.issue(0x803,12,lambda *_:None)
+        self.wait_probe()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+        self.assertEqual(self.arm.writes,[TOKEN])
+
+    def test_restart_only_after_retirement_and_join(self):
+        self.test_preemption_and_order()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+        self.dsp.close()
+        for i in range(4):
+            other=self.contender()
+            self.assertEqual(other.send(0x802),0x42)
+            other.close()
+
+    def test_no_reopen_after_reply_without_irq(self):
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        self.dsp.poll()
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_substituting_surface_cannot_clear_the_lease(self):
+        self.opts.surface=Surface()
+        with self.assertRaises(RuntimeError):
+            self.dsp.poll()
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_failed_boot_keeps_original_claim(self):
+        cpu=Arm()
+        opts=SimpleNamespace(pa=RING,surface=Surface(),current_tag=0x802,fault=None)
+        def broken(opts,shadow):
+            yield 1
+        with self.assertRaisesRegex(ValueError,'alive'):
+            Independent(opts,cpu,broken,BASE,4096)
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            Independent(opts,cpu,worker,BASE,4096)
 
     def test_shutdown_in_dma(self):
         self.dsp.issue(0x803, 12, lambda *_: self.fail('abandoned callback'))

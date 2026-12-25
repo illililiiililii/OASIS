@@ -7,7 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 from ctypes import c_ubyte
 from hashlib import sha256
 from struct import unpack_from
-from threading import Event, get_ident
+from threading import Event, Lock, get_ident
+from weakref import WeakKeyDictionary
 from time import perf_counter_ns
 
 from oasis_surface import ARENA, LIMIT, PIXELS
@@ -50,10 +51,25 @@ class Shadow:
             raise ValueError('unmapped shadow write')
 
 
+# The PC guest owns one fixed memory arena, including when its options or
+# surface object are replaced. Values cannot retain their guest through a cycle.
+_arenas = WeakKeyDictionary()
+_arena_lock = Lock()
+
+
 class Independent:
     def __init__(self, options, cpu, execute, base, size):
+        with _arena_lock:
+            if cpu in _arenas:
+                raise RuntimeError('DSP arena busy or quarantined')
+            options.surface.check_idle()
+            self.claim = object()
+            _arenas[cpu] = self.claim
+        # A failure at any point after the claim is fail-closed until this
+        # isolated guest is disposed. Never infer ownership from a fresh INIT.
         self.owner = get_ident()
         self.cpu, self.options = cpu, options
+        self.surface = options.surface
         self.mem = Shadow(options.pa, base, bytes(cpu.mem_read(base, size)))
         self.mem.ring = self.ring()
         options.arena = self.mem.oasis_arena
@@ -69,6 +85,7 @@ class Independent:
                 raise ValueError('no stock alive store')
             cpu.mem_write(base+0x804, self.mem.alive)
         except BaseException:
+            self.failed = True
             self.close()
             raise
 
@@ -76,7 +93,8 @@ class Independent:
         return bytes(self.cpu.mem_read(self.options.pa, 65536))
 
     def check(self):
-        if get_ident() != self.owner or self.closed or self.failed:
+        if (get_ident() != self.owner or self.closed or self.failed or
+                self.options.surface is not self.surface):
             raise RuntimeError('invalid DSP session or thread')
 
     def send(self, value):
@@ -188,6 +206,8 @@ class Independent:
         if self.closed:
             return
         self.closed = True
+        cpu = self.cpu
+        clean = not self.failed and self.job is None and self.options.surface is self.surface
         self.resume.set()
         # An abandoned job must finish on its private mappings. Never copy it
         # into a restarted guest or issue an IRQ during teardown.
@@ -209,3 +229,15 @@ class Independent:
             # the generator has closed and the executor join has completed.
             self.mem = self.original = self.before = self.cpu = None
             self.callback = self.arm_window = self.probe = None
+        # Only a joined worker without an abandoned command and a confirmed
+        # ARM return permits a new session on this guest. Exceptions above
+        # leave the claim intact, even if the caller discards the options.
+        if clean:
+            try:
+                self.surface.check_idle()
+            except ValueError:
+                return
+            with _arena_lock:
+                if _arenas.get(cpu) is not self.claim:
+                    raise RuntimeError('DSP arena ownership changed')
+                del _arenas[cpu]
