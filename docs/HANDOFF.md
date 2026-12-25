@@ -6,6 +6,8 @@
 
 - 84-2 · tests/ce_stream84.c. PC ARM prefix81·borrow83 각각 4096회 혼합 읽기, 1781건 제출·종료, 719309B 일치. 절대 제한 시험 20ms 모의 시간에서 380건 후 정상 차단. 3건 통과. 실폰 별도.
 
+- 84-3 · dispatch84a 다섯 번째 후방 DMA/W1C에서 영상 번호 4 정상, 기본면 키 35995·36795, LCD 판정 실패 유지. 후속 16번 전경은 일치. profile84 추가 계측 준비.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.
