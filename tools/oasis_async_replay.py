@@ -174,6 +174,11 @@ def run(args, *, source=None):
     if mail:
         mail.session = job
     try:
+        if getattr(args, 'watch84', None) is not None:
+            from weakref import ref
+            args.watch84.update(arm=ref(arms), surface=ref(proof), worker=ref(job),
+                                shadow=ref(job.mem), audit=ref(args.qdma_audit),
+                                source=ref(src), executor=ref(job.executor))
         v = dispatcher(args, transact)
         acquire('AA')
         report = drive(args, transact, inputs(), video=v)
@@ -270,6 +275,8 @@ if __name__ == '__main__':
                    help='synthetic mapped queue in the OS RAM range (offline only)')
     p.add_argument('--delay-reads', type=int, default=0, choices=range(17))
     p.add_argument('--count', type=int, default=6)
+    p.add_argument('--lifetimes84', action='store_true',
+                   help='check private Python object lifetimes after complete replay teardown')
     p.add_argument('--repeat74', type=int, default=1,
                    help='repeat in this PC process and sample resources after teardown')
     p.add_argument('--gop', type=int, default=3)
@@ -284,6 +291,8 @@ if __name__ == '__main__':
         p.error('neutral control requires --dmb')
     if not __debug__ or not 2 <= args.gop <= args.count <= 120:
         p.error('use assertions and 2 <= gop <= count <= 120')
+    if args.lifetimes84 and args.repeat74 == 1:
+        p.error('lifetime audit requires multiple cycles')
     if args.repeat74 == 1:
         print(json.dumps(run(args),indent=2))
     else:
@@ -298,6 +307,8 @@ if __name__ == '__main__':
         start = monotonic()
         expected = None
         for cycle in range(args.repeat74):
+            if args.lifetimes84:
+                args.watch84 = {}
             result = run(type(args)(**vars(args)))
             signature = [row['packed_sha256'] for row in result['records']]
             if not (result['verified'] and result['retired'] == len(signature)
@@ -315,6 +326,11 @@ if __name__ == '__main__':
                 observations.update(result['mail79'])
             del result
             gc.collect()
+            if args.lifetimes84:
+                live = [name for name, handle in args.watch84.items() if handle() is not None]
+                if len(args.watch84) != 7 or live:
+                    raise ValueError(('retained replay objects', cycle+1, live))
+                observations.update(released84=len(args.watch84))
             mem = proc.memory_info()
             print(json.dumps(dict(cycle=cycle+1, retired=len(signature), **observations,
                                   elapsed=round(monotonic()-start, 3), rss=mem.rss,
