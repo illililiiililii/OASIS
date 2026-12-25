@@ -1,5 +1,7 @@
 # 다음 작업
 
+81 이후 · [현장](research/gd13my-hardware-acceleration/oasis81/FIELD.md) 우선. 27 첫 DMA 이후 0x534e0 → 0x53544 → 0x5314c 대기 분리. USB는 AA 연결 후에도 실제 음악 START·DATA가 필요하다. boundary81 FM 관찰, 개선형 28의 홈·NAVI 실세션, 24번 실제 경로 보존과 중지 확인. [진행표](research/gd13my-hardware-acceleration/oasis81/FEATURES.md).
+
 80 이후 · [현장](research/gd13my-hardware-acceleration/oasis80/FIELD.md) 요청 시 무매체 확인과 기존 키트를 우선한다. 후방 21 제외. 순정 0x5314c 이후 TransparentImage의 실제 원본·투명색·클리핑과 초기 전경 보존을 확인한다. 삼성폰 시험은 구성 조회, 실제 재생과 음악 START·DATA 확인 후 USB 읽기 재발행과 대기를 분리한다. 같은 START, A2DP, 재개 후 FM 및 개선형 12·22 실세션을 확인한다. 24번은 실제 경로가 있을 때 순정 중지·재개와 목적지 보존을 확인한다. [80 결과](research/gd13my-hardware-acceleration/oasis80/README.md).
 
 79 이후 · 현장 요청 시 [시작 절차](research/gd13my-hardware-acceleration/oasis78/START.md)로 전환. 후방 674번과 DDI 복사 주소 대조는 [79 기록](research/gd13my-hardware-acceleration/oasis79/REAR.md)을 참조한다. 최초 검정은 기존 계측 유지, 다음 단계에서 실기 승인 범위 안의 순정 화면 관찰과 비교한다. 실폰 서비스가 있을 때 홈의 12·22번을 검증한다. 19·20 개선형은 현재 비연결 CE 경로이므로 실폰용 검증 프로필을 분리한다. 미연결 대조만으로 재시험하지 않는다. ADB 재생 확인 후 clip79 동일 START·포커스·정상 종료, SW/DSP와 A2DP 비교. 3번은 소스별 준비 근거, 24번은 순정 마이 메뉴에서 안내 중·정지·목적지 없음의 실제 터치 허용 조건을 대조한다. 0x101718 직접 재호출은 안내를 다시 켤 수 있다.

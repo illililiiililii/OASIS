@@ -12,6 +12,8 @@
 
 - 81-5 · [가상 후방 합성](research/gd13my-hardware-acceleration/oasis81/REAR.md) 27 앱에서 실제 순정 복사 892틱, 전경 23,223 일치, 506쌍. 첫 4회 검정 P0 잔존. [미디어](research/gd13my-hardware-acceleration/oasis81/MEDIA.md) 25·26 설정 및 이벤트, 28은 창만 남은 새 실행 방지 ARM. 회귀 189건 통과.
 
+- 81-6 · [종합 결과](research/gd13my-hardware-acceleration/oasis81/README.md) · [현장](research/gd13my-hardware-acceleration/oasis81/FIELD.md) · [35개 상태](research/gd13my-hardware-acceleration/oasis81/FEATURES.md). 첫 DMA→0x5314c 8,324틱 잔여. A009·키트 보존, A010 동결, 물리 실행 HOLD.
+
 ## OASIS 80 · 9631264 이후
 
 - 80-1 · 기존 Gate 0 3개·SW 4개 검사 통과. 차량·삼성 미검출. [TI 5개 항목과 순정 DSP](research/gd13my-hardware-acceleration/oasis80/DSP.md) Q1 트리거 900회, DSP 메일박스 해제 후 같은 레지스터 읽기 미관측. PC 14장씩 2회, 59건. 실기 HOLD.
