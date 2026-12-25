@@ -20,6 +20,8 @@
 
 - 83-9 · PC DSP 완료 후 메모리 교체 및 종료 중 큐 변경 재현 후 발행·재시작 차단. 순정 ARM/C64x+ 반환 28/28 및 회귀 211건 통과. 현장 조건은 oasis83/FIELD.md.
 
+- 83-10 · [결과](research/gd13my-hardware-acceleration/oasis83/README.md) 및 [35개 기능](research/gd13my-hardware-acceleration/oasis83/FEATURES.md). 다음은 첫 DMA 실행 주체, 음악 송신 확인 후 실세션 대조, 22·24 및 별도 AV 후보 검증. 실기 HOLD.
+
 ## OASIS 82 · 25b8cc7 이후
 
 - 82-1 · 정수 AAC 두 후보 ARM PCM 및 32주기 회수 확인. A8 지원 라이브러리 재배치 실패 수정. pre82a 이미지 확인. 실폰 재생 미확인.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+83 이후 · 첫 DMA 구간 실행 주체와 창 메시지 수신자 구분. 음악 START·DATA가 확인된 동일 세션에서 borrow83 대조. AV recheck83과 실세션 빠른 복귀, 활성 안내 중지 검증. [현장](research/gd13my-hardware-acceleration/oasis83/FIELD.md).
+
 82 이후 · 첫 DMA → 관리자 도착과 SetWindowPos 내부 대기 구분. 실제 음악 재생 중 네이티브·가상 CE 대조. 22 실세션과 24 활성 안내 경로. [현장](research/gd13my-hardware-acceleration/oasis82/FIELD.md).
 
 81 이후 · [현장](research/gd13my-hardware-acceleration/oasis81/FIELD.md) 우선. 27 첫 DMA 이후 0x534e0 → 0x53544 → 0x5314c 대기 분리. USB는 AA 연결 후에도 실제 음악 START·DATA가 필요하다. boundary81 FM 관찰, 개선형 28의 홈·NAVI 실세션, 24번 실제 경로 보존과 중지 확인. [진행표](research/gd13my-hardware-acceleration/oasis81/FEATURES.md).
