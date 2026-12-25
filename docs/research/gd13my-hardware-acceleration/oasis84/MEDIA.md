@@ -15,3 +15,9 @@
 ```
 python -B tools/oasis58_live.py --preflight --name pre84home63 --first dsp --prompt59 --probe60 --product61 home63 --enhanced --paired84 --trace-primary61 --manual-exit --controls --stage64 late71 --independent69 --lc78 --sat84 --prefix81 --borrow83 --ddi76
 ```
+
+## 개선형 33 · 분리 중 낡은 단축 요청
+
+ARM 시험에서 상태를 읽는 중 iPod 분리 시 기존 recheck83은 다음 곡 1회 및 화면 열기 1회를 전송했다. 별도 guard84는 연결·상태와 화면 소유권을 다시 확인한다. 두 명령을 소진하고 재연결만으로 재시도하지 않는다. 새 조작은 한 번 전달됐다. USB 제목 조회 도중 일시정지 시 다음 곡 요청도 동일하게 검사했다. 마지막 조회와 순정 호출은 원자적이지 않다. 실제 USB·iPod·AUX 분리 시험은 별도다.
+
+guard84a에서 31의 내비와 새 AV(634880 B, +512 B)를 합쳐 가상 CE 부팅 후 LCD 12쌍 일치, USB → Bluetooth → USB 표시 영역 (594,361,699,378), 설정 기록 [1,0,0,1] 복귀를 확인했다. AV SHA-256 90d214db52a255a752b38b8cc11077b76d2e82b38dfe840a75dd98d45c3c0284. 기존 옵션을 끄면 634368 B, 1fefc76b7bcc401468b06f129daa0c16f7c1d3e51dee48cacdf8f5df37302244 유지. 장치 분리 중의 물리 동작은 확인하지 않았다.
