@@ -50,10 +50,32 @@ def check(folder, log):
     assert any(9<i<stop and pc=='0x1918c' and args==[9,2] for i,t,pc,args in rows)
     # The map road underneath the route is orange too. Require a pixelwise
     # restoration in the same fixed strip to distinguish it from unrelated UI.
-    a,b,c=[shot(i).crop((330,282,768,328)).tobytes() for i in (stop,resume,resume+1)]
+    shots=[shot(i) for i in (stop,resume,resume+1)]
+    # A panned map and the current-position map have different road geometry.
+    # Require the SAME landmark hash throughout, then use its fixed route strip.
+    top_by_landmark={
+        '0bbc05b1089978b7388802c8e34d8212a6604e27605b694759a11b0eb27a16de':282,
+        '9a7c3bad1ffbf6ebbb7243a41317a2b459ef7690fe072de321c06203593998f2':180,
+    }
+    landmark,={sha256(im.crop((365,24,618,165)).tobytes()).hexdigest() for im in shots}
+    top=top_by_landmark[landmark]
+    a,b,c=[im.crop((330,top,768,top+46)).tobytes() for im in shots]
     restored=sum(a[x:x+3]==c[x:x+3]!=b[x:x+3] for x in range(0,len(a),3))
     assert restored>2000
     print('stopped, resumed, restored pixels',stop,resume,restored)
+    if any(line.startswith('contact84 ') for line in lines):
+        # Report every observed tap on this slot, including undelivered actions.
+        dispatch=[line.split() for line in lines if line.startswith('dispatch74 ')]
+        assert dispatch
+        for n in range(13,len(taps)):
+            edges=[r for r in dispatch if r[2]=='0xab8d8' and r[-2:]==['89','148']
+                   and taps[n-1]<=int(r[1])<taps[n]]
+            if not edges and n not in found:
+                continue
+            assert [r[-3] for r in edges]==['0x201','0x202']
+            assert edges[0][5]==edges[1][5]
+            assert [l.split()[-1] for l in lines if l.startswith(f'contact84 {n} ')]==['down','up']
+            print('dispatch',n,int(edges[0][1]),int(edges[1][1]),'acted',n in found)
 
 
 if __name__=='__main__':

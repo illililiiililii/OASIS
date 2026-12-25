@@ -13,7 +13,7 @@ STEPS84={
     11: ((126,220,701,396),'3edac4cb9ccad94e8d322d4e48600ac42b30c6211f9afe3214b3b3bc3796cd68', '463 361',300000),
     12: ((252,420,358,478),'7ac5eaf61cab1080daee6b4c8ba2f2adac27155d5815c91b4b2facbc8bd52240', '303 450',1000000),
     13: ((17,15,92,55),STAR,'53 32',1100000),
-    14: ((6,110,328,307),ACTIVE,'86 145',120000),
+    14: ((6,110,328,307),ACTIVE,'89 148',350000),
     15: ((17,15,92,55),STAR,'53 32',1150000),
 }
 
@@ -24,7 +24,11 @@ class Guidance84(Menu):
 
     def __init__(self,*a,**kw):
         super().__init__(*a,**kw)
+        from oasis72_volume import watch_volume
+        self.observer84=watch_volume(self)
         self.issued84={}
+        self.state84={}
+        self.ready84={}
         def observe(cpu,pc,size,sig):
             if not self.started84:
                 return
@@ -35,11 +39,19 @@ class Guidance84(Menu):
             if not ptr or not self.contains_ram(ptr,12) or cpu.mem_read(ptr,12).hex()!=sig:
                 return
             args=[cpu.reg_read(i) for i in (UC_ARM_REG_R1,UC_ARM_REG_R2)]
+            if pc==0x1918c and args[0]==9:
+                self.state84[self.sequence65]=args[1]
             print('route84',self.sequence65,self.clock_ticks(),hex(pc),hex(lr),
                   [i if i<256 else '-' for i in args],flush=True)
         for pc,sig in ((0x1918c,'f0402de910d04de20340a0e1'),(0x11c2c8,'f0412de914d04de20270a0e1'),
                        (0x11dbfc,'f0472de930c29fe50cd08de0'),(0x2fad0,'30402de90050a0e130309fe5')):
             self.cpu.hook_add(UC_HOOK_CODE,observe,sig,begin=pc,end=pc)
+
+    def submit_input(self,sample,ticks):
+        old=self.held_contact
+        super().submit_input(sample,ticks)
+        if (old is None)!=(self.held_contact is None) and self.sequence65>=13:
+            print('contact84',self.sequence65,ticks,'up' if self.held_contact is None else 'down',flush=True)
 
     def save(self,name):
         super().save(name)
@@ -55,7 +67,12 @@ class Guidance84(Menu):
                     if seq==12 and sha256(rgb.crop((139,9,431,55)).tobytes()).hexdigest()!=(
                             '4b18ecd8e86028df9fd98cae585c12ea3f085b1c2d6763613c3f765be5c74caa'):
                         return
-                    if sha256(rgb.crop(area).tobytes()).hexdigest()==digest:
+                    if (self.held_contact is not None or
+                            sha256(rgb.crop(area).tobytes()).hexdigest()!=digest or
+                            (seq==14 and self.state84.get(seq)!=2)):
+                        self.ready84.pop(seq,None)
+                        return
+                    if self.ready84.setdefault(seq,now)<now:
                         self.plan.insert(0,(now,'tap '+xy))
         if not self.started84 and self.slot80==7:
             self.started84=True
