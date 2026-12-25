@@ -1,6 +1,6 @@
 # 현재 프로젝트 상태
 
-[OASIS 80](research/gd13my-hardware-acceleration/oasis80/README.md) · 순정 진단 77 키트 유지. 실측 전 설치·물리 DSP 보류. 후방 21 제외, 개선형 22의 음향·창 소유권 재확인과 순정 메뉴 터치 검증. TI 다섯 항목과 PC 네이티브 음악 소비율 대조 완료. 실폰과 실차는 별도다.
+[OASIS 80](research/gd13my-hardware-acceleration/oasis80/README.md) · 삼성폰과 가상 CE 기본형에서 인증·DSP 영상·후방 복귀·종료 확인. 음악 미수신. 11개 기록의 공백 분리와 ARM AAC 대조. 개선형 23의 장치 상태 표시와 USB·BT 설정 복원 검증. 순정 전경 합성의 TransparentImage 지연 확인, 첫 8쌍 P0 실패. 77 키트 유지, 실기 설치·물리 DSP·차량 원격 실행 보류.
 
 79 · [개발 결과](research/gd13my-hardware-acceleration/oasis79/README.md). PC DSP 큐·세대·재개방·읽기 후 IRQ 경합 수정. ARM 메일박스 26/26, 반환 14/14, 통합 160건 통과. 가상 CE 20번에서 순정 AV 674번과 화면 관리자 호출·최초 키 복사·부분 합성 확인. media79b는 10번째에 첫 정상 번호가 보여 8쌍 기준 실패. 최초 검정 P0 미해결. clip79와 map65=19·20은 별도 PC 후보. 현장용 파일은 기존 77만 유지한다.
 

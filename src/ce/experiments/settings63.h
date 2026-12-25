@@ -40,6 +40,23 @@ static const W *snapshot77(int state){
 #endif
 }
 #endif
+#ifdef OASIS_REFRESH80
+/* Called from the existing settings event loop after the OEM ownership check.
+ * No new timer, page re-entry, disk access or playback command. */
+static int refresh80(U now){
+    unsigned page=home_state.settings_open;
+    Settings55 *s=&settings55;
+    if((page!=MEDIA63 && page!=INFO63) || s->thread || home_state.clock_pressed ||
+       now-s->update61<1000U)return 0;
+    s->update61=now;
+    U mode=observe61();
+    const W *lease=page==MEDIA63 ? snapshot77(mode) : s->lease77;
+    if(s->status61==mode && s->lease77==lease)return 0;
+    s->status61=mode;
+    s->lease77=lease;
+    return 1;
+}
+#endif
 static void page63(unsigned page){
 #ifdef OASIS_CHIME66
     cancel66();
@@ -146,7 +163,11 @@ static void paint63(H dc){
         page==PANEL61_AUDIO ? L"선호 저장만 가능" :
         page==REVIEW63 ? L"누른 항목만 복원" : page==PANEL61_IMPORT ? L"복원 미리보기" :
 #ifdef OASIS_MEDIA77
+#ifdef OASIS_REFRESH80
+        page==MEDIA63 ? L"홈 기록  ·  AA 상태" :
+#else
         page==MEDIA63 ? L"미디어  ·  하단 눌러 갱신" :
+#endif
 #else
         page==MEDIA63 ? L"미디어 접근" :
 #endif
@@ -199,7 +220,16 @@ static void paint63(H dc){
 #ifdef OASIS_MEDIA77
             const W *setting=h->options[2]<0 ? L"AA 출력 설정 미확인  ·  장치" :
                     h->options[2] ? L"AA 출력 설정   USB  ·  장치" : L"AA 출력 설정   Bluetooth  ·  장치";
+#ifdef OASIS_REFRESH80
+            /* Keep the entire row touchable. Only the device status is live. */
+            i30_ui_fill(dc,(CeRect){24,404,776,464},h->clock_pressed==5 ? I30_UI_HEADER : I30_UI_BACKGROUND);
+            i30_ui_text(dc,h->clock_body,setting,(CeRect){44,404,520,464},I30_UI_TEXT,0);
+            i30_ui_text(dc,h->clock_body,s->lease77 ? s->lease77 : L"미확인",(CeRect){520,404,677,464},I30_UI_TEXT,I30_UI_CENTER);
+            i30_ui_text(dc,h->clock_body,L"갱신",(CeRect){677,404,766,464},0xffd582,I30_UI_CENTER);
+            i30_ui_fill(dc,(CeRect){44,464,756,465},I30_UI_RULE);
+#else
             line63(dc,4,setting,s->lease77 ? s->lease77 : L"미확인");
+#endif
 #else
             line63(dc,4,L"Android Auto 소리 선호",option63(3,h->options[2]));
 #endif
@@ -310,6 +340,10 @@ static void select63(int action){
     else if(page==MEDIA63){
 #ifdef OASIS_FIXTURE78
         step78();
+#ifdef OASIS_REFRESH80
+        /* Offline fixture only. Do not update the page from this tap. */
+        return;
+#endif
 #endif
         page63(MEDIA63);
     }

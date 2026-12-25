@@ -75,6 +75,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
         if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
+        if 'refresh80' in symbols: command.append('-DOASIS_REFRESH80')
         if 'snapshot80' in symbols: command.append('-DOASIS_SNAPSHOT80')
         if 'bound79' in symbols: command.append('-DOASIS_BOUND79')
         if 'touch78' in symbols: command.append('-DOASIS_TOUCH78')
@@ -168,13 +169,17 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
         symbols['binding72']=state+state_bytes
         imports+=bytes(16)
     if 'touch78' in symbols:
-        assert symbols.get('map65')==12 and 'fixture78' not in symbols
+        assert symbols.get('map65')==12 and ('fixture78' not in symbols or 'refresh80' in symbols)
         symbols['touch78']=state+state_bytes+16
         imports+=bytes(8)
     if 'fixture78' in symbols:
         assert symbols.get('map65')==12
-        symbols['fixture78']=state+state_bytes+16
-        symbols['phase78']=state+state_bytes+32
+        # Allocate the test publisher after all production state including touch78.
+        fixture = base + data_rva + len(imports)
+        if fixture != state+state_bytes+16+(8 if 'touch78' in symbols else 0):
+            raise ValueError('fixture state overlaps retained bindings')
+        symbols['fixture78']=fixture
+        symbols['phase78']=fixture+16
         imports+=bytes(20)
     code, sites = build_text(compiler, base + code_rva, slots, sources, symbols,
                              tuple(symbol for _, _, symbol in hooks), assets, native_clock=native_clock, media_lab=media_lab, bt_lab=bt_lab)
@@ -225,10 +230,11 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    snapshot80=map65==22
-    bound79=map65 in (19,20,21,22)
+    refresh80=map65 in (23,24)
+    snapshot80=map65 in (22,23,24)
+    bound79=map65 in (19,20,21,22,23,24)
     touch78=map65==18 or bound79
-    route78, fixture78 = map65 in (16,17,18,19,20,21,22), map65==17
+    route78, fixture78 = map65 in (16,17,18,19,20,21,22,23,24), map65 in (17,24)
     media77 = map65 == 15 or route78
     review76 = map65 in (14, 15) or route78
     backup75 = map65 in (13, 14, 15) or route78
@@ -284,6 +290,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if touch78: clock_symbols.update(touch78=1)
         if bound79: clock_symbols.update(bound79=1)
         if snapshot80: clock_symbols.update(snapshot80=1)
+        if refresh80: clock_symbols.update(refresh80=1)
         if fixture78: clock_symbols.update(fixture78=1)
         if review76: clock_symbols.update(review76=1)
         if map65 in (11,12):

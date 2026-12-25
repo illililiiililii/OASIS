@@ -24,6 +24,11 @@ class Settings63(unittest.TestCase):
         arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77', '-DOASIS_ROUTE78',
                                     '-DOASIS_SNAPSHOT80', '-DOASIS_BOUND79', '-DOASIS_TOUCH78')
 
+    def test_route_auto_refresh(self):
+        arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77', '-DOASIS_ROUTE78',
+                                    '-DOASIS_SNAPSHOT80', '-DOASIS_BOUND79', '-DOASIS_TOUCH78',
+                                    '-DOASIS_REFRESH80')
+
     def test_parked_home_baseline(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c')
 

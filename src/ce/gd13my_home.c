@@ -2361,6 +2361,11 @@ int i30_home_preprocess(uint32_t *message)
         if (!owns55()) {
             DestroyWindow(state->clock_settings);
             if (popup) return 1;
+#ifdef OASIS_REFRESH80
+        } else if (!touch && msg!=WM_CANCELMODE && msg!=WM_CAPTURECHANGED &&
+                   refresh80(GetTickCount())) {
+            InvalidateRect(state->clock_settings,0,0);
+#endif
         } else if (touch && !popup) {
             /* Like the map panel, .061 may dispatch to the parent. Only
              * redirect when the real screen point belongs to this window. */

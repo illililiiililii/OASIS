@@ -26,6 +26,8 @@
 
 - 80-12 · [후방 상위 호출 추적](research/gd13my-hardware-acceleration/oasis80/PRODUCER.md). 순정 ARM 6개 분기와 가상 CE 2회. 노드 활성화 및 COREDLL 906 TransparentImage 경과 11,767틱 확인. 두 번 모두 첫 번호 순번 8로 P0 실패 유지. 21 제외. 전경과 DMA 반환 기준 유지.
 
+- 80-13 · [12번 장치 표시](research/gd13my-hardware-acceleration/oasis80/REFRESH.md). 23에서 USB·Bluetooth·USB 복원, 24의 분리된 모의 발행자로 수동 페이지 갱신 없이 4상태 두 주기. 가상 CE 두 후보 정상 종료. 17·22 해시 유지. ARM·호스트 184건 통과. 다음은 [현장 절차](research/gd13my-hardware-acceleration/oasis80/FIELD.md) 우선, 미연결 시 후방 초기 합성과 실제 재생 중 읽기 대기 분리. 실기 설치·물리 DSP·차량 원격 실행 보류.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.

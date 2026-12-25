@@ -1,4 +1,4 @@
-"""Exercise manual refresh using offline CE events only, never a phone/vehicle."""
+"""Manual or passive refresh using offline CE events only, never a phone/vehicle."""
 from oasis77_media import Route77, home, phone
 import sys
 
@@ -10,7 +10,7 @@ class Route78(Route77):
         self.plan=self.plan[:14]+[(23502815+(i+3)*500000,op) for i,op in enumerate(ops)]
 
 
-def verify(folder):
+def verify(folder, *, update=False):
     from PIL import Image,ImageChops
     def capture(index):
         with Image.open(folder/f'before{index:02d}.png') as pic:
@@ -27,12 +27,24 @@ def verify(folder):
     if len(set(img.tobytes() for img in states))!=4 or states[2].tobytes()!=states[4].tobytes():
         raise ValueError('incorrect number of states or stale Wave')
 
+    if update:
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis80'
+        names=('fresh-usb','fixture-unknown','fixture-free','fixture-held','fixture-free')
+        for i,state in enumerate(states):
+            with Image.open(root/(names[i%5]+'.png')) as sample:
+                if sample.size!=(800,480) or state.tobytes()!=sample.convert('RGB').tobytes():
+                    raise ValueError(f'wrong observed state at {i}')
+
 
 if __name__=='__main__':
+    update=sys.argv[1:2]==['--refresh']
+    if update:
+        del sys.argv[1]
     if not __debug__ or len(sys.argv)!=2 or not sys.argv[1].isalnum():
         raise ValueError('fresh offline tag required')
     tag=sys.argv[1]
     home.Home=Route78
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=17)
-    verify(home.lab.WORK/'astra62'/tag)
+    phone.main(audio50='claim56',offline55=tag,map65=24 if update else 17)
+    verify(home.lab.WORK/'astra62'/tag, update=update)

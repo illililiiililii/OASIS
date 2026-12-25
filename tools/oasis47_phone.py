@@ -166,10 +166,12 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
             if map65==21:
                 av=media17_lab.AV_EXE
                 expected[av]=(expected[av][0],'c3d061125934699b45bf4811e22dee65eec7ba22192491ec0cd625900579982c')
-            if map65 in (20,22):
+            if map65 in (20,22,23,24):
                 av=media17_lab.AV_EXE
                 expected[av]=(expected[av][0],'12e5d7f26f74b8b4710de916ff08e863e0435bac88a49e2a61fabb3ef5b403f9')
             expected[name]=(expected[name][0],
+                "cbce405d54be96ecd3864ad651dfc59e885cb12fce4dbc630f57a71292f76e0d" if map65==24 else
+                "18a94017af731b0b2062565bdc9c364f5859ac9261b4335887fa13997afaec4b" if map65==23 else
                 "afc0ce0d4029939907f4d616229d15767f90086ab398284c89ac56e9c850d8fd" if map65==22 else
                 "9eff261133eddbc0cf23ae4d1cd9b087c8106f8e36d207f0b5c436cdfff51527" if map65 in (19,20,21) else
                 "d2bc61ca4b998a2e2b2c37d0fdbe9051ca1eac7b9bcc2ccc6679a060a6fbab60" if map65==18 else
@@ -208,9 +210,9 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
         if map65!=22 or not offline55 or controls is not None or audio50!='claim56':
             raise ValueError('isolated OEM My Menu only')
     elif sys.argv[1:2]==["--preview66"]:
-        if map65 not in (3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22) or not offline55 or controls is not None:
+        if map65 not in (3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24) or not offline55 or controls is not None:
             raise ValueError("offline chime preview only")
-    elif map65 in (4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22):
+    elif map65 in (4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24):
         raise ValueError("score requires isolated preview")
     elif map65 and (not offline55 or sys.argv[1:2]!=["--backup64"]):
         raise ValueError("map65 requires offline backup64")
@@ -224,7 +226,7 @@ def main(controls=None, *, audio50=None, offline55=None, map65=False):
             raise ValueError('isolated CE run only')
         offline_mode={'--menu80':'--home63','--preview66':'--home63','--map63':'--home63','--backup64':'--home63','--backup63':'--home63','--backup61':'--home61','--direct59':'--home58','--prev59':'--home56'}.get(sys.argv[1],sys.argv[1])
     native55=audio50 in ('claim56','retire56','focus57') or offline_mode in ('--native55','--early-native56')
-    media55=(map65 in (13,14,15,16,17,18,19,20,21,22) and sys.argv[1]!='--menu80') or offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
+    media55=(map65 in (13,14,15,16,17,18,19,20,21,22,23,24) and sys.argv[1]!='--menu80') or offline_mode=='--media55' or sys.argv[1] in ('--backup61','--backup63','--backup64')
     preflight=sys.argv[1:] in (['--preflight','--dev48'],['--preflight','--dev49'])
     if audio50:
         import oasis50_audio as experiment

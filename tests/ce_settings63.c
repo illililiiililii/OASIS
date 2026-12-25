@@ -81,6 +81,33 @@ int exercise(void){
     if(snapshot77(3)[0]!=L'미'||opens!=closes)return 49;
     events=1|4|8|16;
     if(snapshot77(0)[0]!=L'미')return 50;
+#ifdef OASIS_REFRESH80
+    race=0;
+    U saved=opens;
+    if(refresh80(999)||opens!=saved||!refresh80(1000)||
+       settings55.status61!=3||settings55.lease77[6]!=L'중')return 51;
+    if(refresh80(2000)||opens!=closes)return 52;
+    events=1|4|8;
+    saved=opens;
+    home_state.clock_pressed=5;
+    if(refresh80(3000)||opens!=saved)return 53;
+    home_state.clock_pressed=0;
+    settings55.thread=(H)1;
+    if(refresh80(3000)||opens!=saved)return 54;
+    settings55.thread=0;
+    if(!refresh80(3000)||settings55.lease77[3]!=L'미')return 55;
+    home_state.settings_open=INFO63;
+    events=0;
+    settings55.update61=0xffffff00u;
+    if(refresh80(743)||!refresh80(744)||settings55.status61||
+       settings55.lease77[3]!=L'미'||opens!=closes)return 56;
+    home_state.settings_open=START63;
+    saved=opens;
+    if(refresh80(2000)||opens!=saved)return 57;
+    home_state.settings_open=MEDIA63;
+    if(!refresh80(2000)||settings55.lease77[0]!='A'||opens!=closes)return 58;
+    events=1|4|8|16;
+#endif
 #endif
     for(race=2;race<=3;race++)
         if(snapshot77(3)[0]!=L'미'||opens!=closes)return 48;
