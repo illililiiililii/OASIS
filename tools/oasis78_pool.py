@@ -78,13 +78,21 @@ class Pool:
             span=owned_prefix(base,mapped,DSP,OUTPUT,n)
         except ValueError as exc:
             return self.block(str(exc))
-        if not span or span>n or read()!=mapped:
-            return self.block('no stable owned prefix')
-        # Only before any dispatch. No equivalent read/lock exists on the vehicle.
-        if invoke(0x102561b8,DSP,span)!=1:
-            return self.block('unmap failed')
-        if read()!=base or log!=[(DSP,sum(base[2]))]:
-            return self.block('translation or ledger mismatch')
+        # Both callbacks can synchronously report isolation or another owner.
+        # Never undo that decision with a later successful driver return.
+        try:
+            if (not span or span>n or read()!=mapped or self.state!='pending'
+                    or self.calls or log):
+                return self.block('no stable owned prefix')
+            # Only before any dispatch. No equivalent read/lock exists on the vehicle.
+            if invoke(0x102561b8,DSP,span)!=1 or self.state!='pending':
+                return self.block('unmap failed')
+            if (read()!=base or self.state!='pending' or self.calls or
+                    log!=[(DSP,sum(base[2]))]):
+                return self.block('translation or ledger mismatch')
+        except BaseException:
+            self.block('interrupted rollback')
+            raise
         self.removed=span//4096
         self.state='tables restored'  # no permission to reuse or release pages
         return True
@@ -98,8 +106,8 @@ class Pool:
                 self.block(name)
 
     def accept(self,ok,va,pa,n):
-        if not (self.state=='pending' and ok==1 and va and not va%4096
-                and pa==0x83600000 and 0<n<=6<<20 and self.calls==[
+        if not (self.state=='pending' and ok==1 and 0<va<1<<32 and not va%4096
+                and pa==0x83600000 and 0<n<=6<<20 and va+n<=1<<32 and self.calls==[
                     ('VirtualAllocEx',(1,0,n,0x2000),va),
                     ('VirtualCopyEx',(1,va,0x42,pa>>8,n,0x604),1),
                     ('VirtualSetAttributes',(va,n,4,12),1)]):

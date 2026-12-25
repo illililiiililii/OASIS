@@ -10,6 +10,8 @@
 
 - 84-4 · sat84 정수 AAC 8회 각각 ARM 실행량 9217 감소. ADTS·raw 각 33회 PCM 일치, 32회 종료 후 0. oasis84/AUDIO.md. 전용 PC 후보에 한함.
 
+- 84-5 · PC 매핑 원장 재진입 4종 및 32비트 VA 범위 오류 3종을 재현해 차단. 중단 시 격리 후 예외 재전달. MMU·풀 15건, 순정 ARM Bridge 10·VID 12 통과. 물리 반환 권한 없음.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.

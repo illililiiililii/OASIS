@@ -24,6 +24,50 @@ class Rollback(unittest.TestCase):
         self.assertEqual(self.pool.state,'isolated')
         with self.assertRaises(RuntimeError):self.pool.start()
 
+    def test_reentrant_isolation_is_terminal(self):
+        for stage in ('first','unmap','last','ledger'):
+            with self.subTest(stage=stage):
+                pool=Pool()
+                log=[]
+                operations=[]
+                def read():
+                    if stage==('last' if operations else 'first'):
+                        pool.block('lost ownership')
+                    if not operations and stage=='ledger':
+                        log.append((DSP,1))
+                    return self.base if operations else self.after
+                def invoke(*args):
+                    operations.append(args)
+                    log.append((DSP,0))
+                    if stage=='unmap':
+                        pool.block('late stop')
+                    return 1
+                self.assertFalse(pool.rollback(self.base,self.after,read,invoke,log,
+                                               4096,False,0,0x55555555))
+                self.assertEqual(pool.state,'isolated')
+                self.assertEqual(len(operations),int(stage in ('last','unmap')))
+                self.assertEqual(pool.removed,0)
+
+    def test_unrepresentable_va_cannot_be_accepted(self):
+        for va in (-4096,0xfffff000,1<<32):
+            with self.subTest(va=va):
+                p=Pool()
+                p.api('VirtualAllocEx',(1,0,8192,0x2000),va)
+                p.api('VirtualCopyEx',(1,va,0x42,0x836000,8192,0x604),1)
+                p.api('VirtualSetAttributes',(va,8192,4,12),1)
+                self.assertFalse(p.accept(1,va,0x83600000,8192))
+                self.assertEqual(p.state,'isolated')
+
+    def test_interrupted_unmap_cannot_return_idle(self):
+        def fault(*_):
+            raise RuntimeError('driver error')
+        with self.assertRaisesRegex(RuntimeError,'driver error'):
+            self.pool.rollback(self.base,self.after,lambda:self.after,fault,[],
+                               4096,False,0,0x55555555)
+        self.assertEqual(self.pool.state,'isolated')
+        with self.assertRaises(RuntimeError):
+            self.pool.start()
+
     def test_shared_leaf(self):
         for image in (self.base,self.after):
             pack_into('<I',image[0],4,0x22000001)
