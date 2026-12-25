@@ -6,6 +6,8 @@
 
 - 80-2 · [PC 네이티브 수신기](research/gd13my-hardware-acceleration/oasis80/NATIVE.md) 상호 TLS 8회. 30% 전체 수신 제한에서 시간 내 영상 19/63, 음악만 제한 시 63/63. 최종 ACK·PCM 동일. 삼성·CE 성능 판정 보류.
 
+- 80-3 · [현장](research/gd13my-hardware-acceleration/oasis80/FIELD.md) 순정 USB 기능·FTDI·AOA를 구분하는 tools/oasis80_link.ps1 추가. COM 열기·모드 변경 없음. 후보 0개. 실기 회수 로그 없음. 기존 키트와 정상 후보 보존.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.
