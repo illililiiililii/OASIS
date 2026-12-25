@@ -97,6 +97,26 @@ class UsbStorageTests(unittest.TestCase):
         self.assertEqual(musb.read(4, 2), 2)
         self.assertEqual(musb.read(0x24, 4), int.from_bytes(b'tail', 'little'))
 
+    def test_mode_zero_consumes_mode_one_short_tail_once(self):
+        for tail in (b'a', b'abc', b'tail', b'x' * 511):
+            with self.subTest(size=len(tail)):
+                musb, memory = self.configure_dma(1024)
+                self.storage.incoming.extend((b'y' * 512, tail))
+                self.storage.transfers.append({'data_sent': 0, 'status_sent': 0})
+                musb.write(0x204, 2, 0x1d)
+                musb.write(0x116, 2, 0xc020)
+                self.assertEqual(musb.read(4, 2), 2)
+                self.assertEqual(musb.read(0x200, 1), 0)
+                self.assertEqual(musb.read(0x20c, 4), 512)
+                musb.write(0x204, 2, 0)
+                musb.write(0x20c, 4, len(tail))
+                musb.write(0x204, 2, 0x19)
+                self.assertEqual(musb.read(0x200, 1), 1)
+                self.assertEqual(musb.read(0x200, 1), 0)
+                self.assertEqual(musb.read(0x20c, 4), 0)
+                self.assertEqual(musb.read(0x208, 4), 512 + len(tail))
+                self.assertEqual(memory[:1024], b'y' * 512 + tail + bytes(512-len(tail)))
+
     def test_mode_one_waiting_autorequest_cancels_or_detaches(self):
         for detach in (False, True):
             with self.subTest(detach=detach):

@@ -4,6 +4,8 @@
 
 - 82-1 · 정수 AAC 두 후보 ARM PCM 및 32주기 회수 확인. A8 지원 라이브러리 재배치 실패 수정. pre82a 이미지 확인. 실폰 재생 미확인.
 
+- 82-2 · owner82a와 child82a 전경 일치. SetWindowPos 2624틱 관측, 최초 검정 미해결. MUSB 꼬리 처리·GO 경계 포함 197건과 ISP 시작 ARM 4건 통과. oasis82/REAR.md.
+
 ## OASIS 81 · f92f71f 이후
 
 - 81-1 · planes81 PC 선택 빌드, ARM 8장 장당 4,579 감소, 66장 PCM 일치 및 32주기 회수. 실시간 개선 미판정. oasis81/AUDIO.md.

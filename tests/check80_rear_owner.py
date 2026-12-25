@@ -11,7 +11,7 @@ import os
 
 def load():
     exports=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    for name,ordinal in (('KillTimer',876),('InvalidateRect',250),('GetWindowDC',270),
+    for name,ordinal in (('SetWindowPos',247),('KillTimer',876),('InvalidateRect',250),('GetWindowDC',270),
                          ('FillRect',935),('BitBlt',903),('TransparentImage',906)):
         if exports.get(name)!=ordinal:
             raise ValueError('unexpected COREDLL ordinal for '+name)
@@ -26,7 +26,7 @@ def load():
         def dest(a):
             return imports[unpack('<I',image[a-base:a-base+4])[0]]
         assert dest(0x53590)==(b'libsystem.dll',b'lSystemGetRearViewState')
-        for site,ordinal in ((0x81594,876),(0x815c4,250),(0x81904,270),(0x81844,935),(0x818d4,903),(0x81a34,906)):
+        for site,ordinal in ((0x81654,247),(0x81594,876),(0x815c4,250),(0x81904,270),(0x81844,935),(0x818d4,903),(0x81a34,906)):
             assert dest(site+12)==(b'coredll.dll',ordinal)
         return base,image
 
