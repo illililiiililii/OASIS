@@ -76,6 +76,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'rear_fill81' in symbols: command.append('-DOASIS_REAR81')
         if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
+        if 'switch82' in symbols: command.append('-DOASIS_SWITCH82')
         if 'launch81' in symbols: command.append('-DOASIS_LAUNCH81')
         if 'media81' in symbols: command.append('-DOASIS_MEDIA81')
         if 'refresh80' in symbols: command.append('-DOASIS_REFRESH80')
@@ -233,8 +234,9 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    launch81=map65==28
-    if launch81: map65=25
+    switch82=map65==29
+    launch81=map65==28 or switch82
+    if launch81: map65=26 if switch82 else 25
     media81=map65 in (25,26)
     refresh80=map65 in (23,24,25,26)
     snapshot80=map65 in (22,23,24,25,26)
@@ -296,6 +298,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if touch78: clock_symbols.update(touch78=1)
         if bound79: clock_symbols.update(bound79=1)
         if snapshot80: clock_symbols.update(snapshot80=1)
+        if switch82: clock_symbols.update(switch82=1)
         if launch81: clock_symbols.update(launch81=1)
         if media81: clock_symbols.update(media81=1)
         if refresh80: clock_symbols.update(refresh80=1)

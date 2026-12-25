@@ -1,5 +1,7 @@
 # 다음 작업
 
+82 이후 · 첫 DMA → 관리자 도착과 SetWindowPos 내부 대기 구분. 실제 음악 재생 중 네이티브·가상 CE 대조. 22 실세션과 24 활성 안내 경로. [현장](research/gd13my-hardware-acceleration/oasis82/FIELD.md).
+
 81 이후 · [현장](research/gd13my-hardware-acceleration/oasis81/FIELD.md) 우선. 27 첫 DMA 이후 0x534e0 → 0x53544 → 0x5314c 대기 분리. USB는 AA 연결 후에도 실제 음악 START·DATA가 필요하다. boundary81 FM 관찰, 개선형 28의 홈·NAVI 실세션, 24번 실제 경로 보존과 중지 확인. [진행표](research/gd13my-hardware-acceleration/oasis81/FEATURES.md).
 
 80 이후 · [현장](research/gd13my-hardware-acceleration/oasis80/FIELD.md) 요청 시 무매체 확인과 기존 키트를 우선한다. 후방 21 제외. 순정 0x5314c 이후 TransparentImage의 실제 원본·투명색·클리핑과 초기 전경 보존을 확인한다. 삼성폰 시험은 구성 조회, 실제 재생과 음악 START·DATA 확인 후 USB 읽기 재발행과 대기를 분리한다. 같은 START, A2DP, 재개 후 FM 및 개선형 12·22 실세션을 확인한다. 24번은 실제 경로가 있을 때 순정 중지·재개와 목적지 보존을 확인한다. [80 결과](research/gd13my-hardware-acceleration/oasis80/README.md).

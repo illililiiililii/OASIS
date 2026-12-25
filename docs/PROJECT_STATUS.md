@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 82](research/gd13my-hardware-acceleration/oasis82/README.md) · 후방 창 배치 2624틱, 최초 검정 잔존. 정수 AAC 두 후보 PCM 일치, 개선형 29 가상 CE 11장 통과. 실기 HOLD.
+
 [OASIS 81](research/gd13my-hardware-acceleration/oasis81/README.md) · 가상 27 순정 전경 일치 및 첫 8쌍 통과, 첫 4회 검정 P0 잔존. 실폰 기본형 음악 미수신, FM 미확인 1. 개선형 상태 표시·복원 CE 및 창 보호 ARM. 현장 HOLD 유지.
 
 [OASIS 80](research/gd13my-hardware-acceleration/oasis80/README.md) · 삼성폰과 가상 CE 기본형에서 인증·DSP 영상·후방 복귀·종료 확인. 음악 미수신. 11개 기록의 공백 분리와 ARM AAC 대조. 개선형 23의 장치 상태 표시와 USB·BT 설정 복원 검증. 순정 전경 합성의 TransparentImage 지연 확인, 첫 8쌍 P0 실패. 77 키트 유지, 실기 설치·물리 DSP·차량 원격 실행 보류.
