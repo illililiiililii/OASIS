@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 81 · f92f71f 이후
+
+- 81-1 · planes81 PC 선택 빌드, ARM 8장 장당 4,579 감소, 66장 PCM 일치 및 32주기 회수. 실시간 개선 미판정. oasis81/AUDIO.md.
+
 ## OASIS 80 · 9631264 이후
 
 - 80-1 · 기존 Gate 0 3개·SW 4개 검사 통과. 차량·삼성 미검출. [TI 5개 항목과 순정 DSP](research/gd13my-hardware-acceleration/oasis80/DSP.md) Q1 트리거 900회, DSP 메일박스 해제 후 같은 레지스터 읽기 미관측. PC 14장씩 2회, 59건. 실기 HOLD.

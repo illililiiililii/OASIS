@@ -11,7 +11,7 @@ aacps_common aacps_fixed kbdwin sbrdsp_fixed aacpsdsp_fixed cbrt_data_fixed
 adts_header mpeg4audio mpeg4audio_sample_rates""".split()
 
 
-def tables(ff,work,seed,clip79=False):
+def tables(ff,work,seed,clip79=False,unroll81=False):
     """Freeze only AAC LC constants computed by the pinned scalar ARM build."""
     import struct
     from hashlib import sha256
@@ -57,6 +57,17 @@ def tables(ff,work,seed,clip79=False):
             che->ch[1].output_fixed[j] = clip79_sample(che->ch[1].output_fixed[j]);
     }
 """+body[end:]
+        if unroll81:
+            # Hoist channel selection out of the sample loop. Keep the
+            # original fixed-point saturating conversion and scalar tail.
+            body = body[:start]+"""    int channels = 1 + (type == TYPE_CPE || (type == TYPE_SCE && ac->oc[1].m4ac.ps == 1));
+    for (int c = 0; c < channels; ++c) {
+        int *p = che->ch[c].output_fixed;
+        #pragma GCC unroll 4
+        for (int j = 0; j < samples; ++j)
+            p[j] = clip79_sample(p[j]);
+    }
+"""+body[body.index('#endif',start):]
         if src.count('#include "aacdec_dsp_template.c"')!=1:
             raise ValueError('unexpected decoder source')
         (Path(work)/template.name).write_text('#include "clip79.h"\n'+body)
@@ -65,7 +76,9 @@ def tables(ff,work,seed,clip79=False):
     return gen
 
 
-def build(ff, dest, seed=None, *, pack79=False, clip79=False):
+def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False):
+    if unroll81 and not clip79:
+        raise ValueError('unroll81 requires clip79')
     if clip79 and not seed:
         raise ValueError('clip79 requires a pinned seed')
     ff = ff.resolve()
@@ -120,7 +133,7 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False):
         units=UNITS
         if seed:
             units=[unit for unit in units if unit not in ('aac/aacdec_fixed','cbrt_data_fixed')]
-            args += [str(tables(ff,Path(work),seed,clip79)),'-iquote',str(ff/'libavcodec/aac')]
+            args += [str(tables(ff,Path(work),seed,clip79,unroll81)),'-iquote',str(ff/'libavcodec/aac')]
         args += [str(ff/'libavcodec'/(unit+'.c')) for unit in units]
         pe = dest.name=='i30lc50.dll'
         target = Path(work)/'lc.elf' if pe else dest
@@ -154,6 +167,7 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False):
 
 
 if __name__=='__main__':
-    clip79 = sys.argv[1:2]==['--clip79']
+    unroll81 = sys.argv[1:2]==['--unroll81']
+    clip79 = unroll81 or sys.argv[1:2]==['--clip79']
     pack79 = clip79 or sys.argv[1:2]==['--pack79']
-    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79)
+    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79,clip79=clip79,unroll81=unroll81)

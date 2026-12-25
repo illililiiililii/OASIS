@@ -731,6 +731,8 @@ if __name__=='__main__':
     group79 = parser.add_mutually_exclusive_group()
     group79.add_argument('--pack79', action='store_true',
                          help='PC only: alternate pinned PCM packer on lc78')
+    group79.add_argument('--planes81', action='store_true',
+                         help='isolated PC late71: planar fixed-point AAC clip loop')
     group79.add_argument('--clip79', action='store_true',
                          help='PC only: packed output and bounded scalar clipping on lc78')
     parser.add_argument('--lc78', action='store_true',
@@ -744,8 +746,8 @@ if __name__=='__main__':
     parser.add_argument('--samsung-port', choices=('1-1','1-2'), default='1-1')
     parser.add_argument('--ddi76', action='store_true', help='observe .061 display allocations on PC only')
     args = parser.parse_args()
-    if (args.pack79 or args.clip79) and not args.lc78:
-        parser.error('pack79/clip79 require --lc78')
+    if (args.pack79 or args.clip79 or args.planes81) and not args.lc78:
+        parser.error('pack79/clip79/planes81 require --lc78')
     if args.lc78 and (args.stage64 != 'late71' or args.guide73 or args.guide60):
         parser.error('lc78 needs late71 with USB music')
     if args.ddi76 and args.stage64 != 'late71':
@@ -892,9 +894,12 @@ if __name__=='__main__':
             PINS[g.WORK/folder/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = digest
         else:
             PINS[g.WORK/('astra71' if args.stage64=='late71' else 'astra70' if args.stage64 in ('peer70','split70') else 'astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
-    if args.pack79 or args.clip79:
+    if args.pack79 or args.clip79 or args.planes81:
         del PINS[g.WORK/'astra50/prepared/i30lc50.dll']
-        if args.clip79:
+        if args.planes81:
+            PINS[g.WORK/'astra81/planes/i30lc50.dll'] = (
+                'bf71f3a23b8fa1ceb556eccd28ce155143ce43a2ddd2bb36594b6194cd962292')
+        elif args.clip79:
             PINS[g.WORK/'astra79/clip/i30lc50.dll'] = (
                 '30d750f2e0813c700d39562d2fe749bcbb3bcca70c77853d7682890190fe9542')
         else:
