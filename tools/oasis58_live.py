@@ -693,6 +693,8 @@ if __name__=='__main__':
                         help='retain failed LCD verdict, observe shutdown on fully retired primary-only frames')
     parser.add_argument('--independent69', dest='independent_dsp', action='store_true',
                         help='PC only: shadow-memory DSP worker with host timing')
+    parser.add_argument('--pack79', action='store_true',
+                        help='PC only: alternate pinned PCM packer on lc78')
     parser.add_argument('--lc78', action='store_true',
                         help='pinned late71 USB music with bounded AAC job and Wave observer')
     parser.add_argument('--gain74', action='store_true',
@@ -704,6 +706,8 @@ if __name__=='__main__':
     parser.add_argument('--samsung-port', choices=('1-1','1-2'), default='1-1')
     parser.add_argument('--ddi76', action='store_true', help='observe .061 display allocations on PC only')
     args = parser.parse_args()
+    if args.pack79 and not args.lc78:
+        parser.error('pack79 requires --lc78')
     if args.lc78 and (args.stage64 != 'late71' or args.guide73 or args.guide60):
         parser.error('lc78 needs late71 with USB music')
     if args.ddi76 and args.stage64 != 'late71':
@@ -850,4 +854,8 @@ if __name__=='__main__':
             PINS[g.WORK/folder/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = digest
         else:
             PINS[g.WORK/('astra71' if args.stage64=='late71' else 'astra70' if args.stage64 in ('peer70','split70') else 'astra68' if args.stage64=='admit68' else 'astra64')/args.stage64/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll']=pins64[args.stage64]
+    if args.pack79:
+        del PINS[g.WORK/'astra50/prepared/i30lc50.dll']
+        PINS[g.WORK/'astra79/i30lc50.dll'] = (
+            '48ae4004ed1f1f41e17306ed03c14efe8325877f3858c46b86eefa0ba4c3b2f9')
     g.guest(args, fusion=sys.modules[__name__])

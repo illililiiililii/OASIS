@@ -71,6 +71,19 @@ int step50(const unsigned char *p, unsigned n, unsigned adts, int16_t *out) {
         frame->sample_rate != 48000 || frame->ch_layout.nb_channels != 2 ||
         frame->decode_error_flags || (frame->flags & AV_FRAME_FLAG_CORRUPT)) return -5;
     const int32_t *l = (const int32_t *)frame->data[0], *r = (const int32_t *)frame->data[1];
+#ifdef OASIS_PACK79
+    /* step50 accepts halfword-aligned output. Only combine stores on word-aligned
+       buffers. ARM CE is little endian. No extra PCM allocation or rounding. */
+    if (!((uintptr_t)out & 3)) {
+        uint32_t *dst = __builtin_assume_aligned(out,4);
+        for (int i = 0; i < 1024; i += 4) {
+            for (int j = i; j < i+4; j++) {
+                uint32_t lr = ((uint32_t)l[j] >> 16) | ((uint32_t)r[j] & 0xffff0000u);
+                __builtin_memcpy(dst+j,&lr,4);
+            }
+        }
+    } else
+#endif
     for (int i = 0; i < 1024; i++) {
         out[i*2] = l[i] >> 16;
         out[i*2+1] = r[i] >> 16;

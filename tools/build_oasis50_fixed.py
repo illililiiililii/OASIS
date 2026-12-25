@@ -45,7 +45,7 @@ def tables(ff,work,seed):
     return gen
 
 
-def build(ff, dest, seed=None):
+def build(ff, dest, seed=None, *, pack79=False):
     ff = ff.resolve()
     dest = dest.resolve()
     if dest.exists() or (ff/'RELEASE').read_text().strip() != '7.1.1':
@@ -93,6 +93,8 @@ def build(ff, dest, seed=None):
         (Path(work)/'tx_template.c').write_text(chr(10).join(template)+chr(10))
         (Path(work)/'tx_int32.c').write_bytes((util/'tx_int32.c').read_bytes())
         args += ['-iquote',str(util),'tx.c','tx_int32.c',str(SRC/'tests/oasis50_fixed.c')]
+        if pack79:
+            args.append("-DOASIS_PACK79")
         units=UNITS
         if seed:
             units=[unit for unit in units if unit not in ('aac/aacdec_fixed','cbrt_data_fixed')]
@@ -130,4 +132,5 @@ def build(ff, dest, seed=None):
 
 
 if __name__=='__main__':
-    build(*map(Path,sys.argv[1:]))
+    pack79 = sys.argv[1:2]==['--pack79']
+    build(*map(Path,sys.argv[1+pack79:]),pack79=pack79)
