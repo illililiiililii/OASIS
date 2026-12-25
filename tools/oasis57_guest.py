@@ -70,7 +70,8 @@ def guest(args, *, fusion=None):
         if enhanced:
             from oasis59_product import install_preview, verify_preview
             preview=install_preview(image,parts[0]['lba'],sectors,getattr(args,'product61',None) or 'home59',
-                                    paired83=getattr(args,'paired83',False))
+                                    paired83=getattr(args,'paired83',False),
+                                    paired84=getattr(args,'paired84',False))
         with mount(0,True) as fs:
             root='/Application/NAVI/'
             for name,data in blobs.items():

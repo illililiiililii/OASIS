@@ -12,6 +12,8 @@
 
 - 84-5 · PC 매핑 원장 재진입 4종 및 32비트 VA 범위 오류 3종을 재현해 차단. 중단 시 격리 후 예외 재전달. MMU·풀 15건, 순정 ARM Bridge 10·VID 12 통과. 물리 반환 권한 없음.
 
+- 84-6 · 미디어 설정과 장치 점유 분리. 31 실제 가상 CE 설정 원복, 32 가상 이벤트 11장 일치. pre84base와 pre84home63 A8 + PC DSP 이미지 재독. oasis84/MEDIA.md.
+
 ## OASIS 83 · 22d0914 이후
 
 - 83-1 · borrow83 완료 IN 잔여 복사 제거 후보. ARM 재제출 16회와 prefix81 대조, A8+PC DSP pre83b 이미지 통과. 실폰 음악 미재생. oasis83/USB.md.

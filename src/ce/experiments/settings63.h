@@ -220,12 +220,23 @@ static void paint63(H dc){
                 mode==1 ? L"영상 대기" : mode ? L"확인 필요" : L"AA 대기";
         if(page==MEDIA63){
             U av=h->last_media63;
+#ifdef OASIS_ROUTE84
+            /* This row is a Home snapshot, never an AV transport command. */
+            line63(dc,0,L"마지막 홈 미디어",playback63(av));
+            i30_ui_text(dc,h->clock_body,source63(av),(CeRect){304,148,520,208},I30_UI_TEXT,I30_UI_CENTER);
+            line63(dc,1,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
+            line63(dc,2,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
+            line63(dc,3,L"Android Auto 음악 출력 설정",option63(3,h->options[2]));
+#else
             line63(dc,0,L"마지막 홈 미디어",source63(av));
             line63(dc,1,L"재생 상태",playback63(av));
             line63(dc,2,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,3,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
+#endif
 #ifdef OASIS_MEDIA77
-#ifdef OASIS_MEDIA81
+#ifdef OASIS_ROUTE84
+            const W *setting=L"AA 음향 장치 상태";
+#elif defined(OASIS_MEDIA81)
             const W *setting=h->options[2]<0 ? L"음악 설정 미확인  ·  AA 음향 장치" :
                     h->options[2] ? L"음악 설정   USB  ·  AA 음향 장치" : L"음악 설정   Bluetooth  ·  AA 음향 장치";
 #else

@@ -38,7 +38,7 @@ def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
     updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True,home54=home54,home55=home55,native55=native55,home56=home56,home58=home58,home59=home59,home60=home60,home61=home61,home62=home62,home63=home63,map64=map64,map65=25 if map65==27 else map65)),
-            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth,open79=map65 in (20,21,22,23,24,25,26,27,28,29,30),intent83=map65==30,paint80=map65==21,rear81=map65==27))}
+            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth,open79=map65 in (20,21,22,23,24,25,26,27,28,29,30,31,32),intent83=map65 in (30,31,32),recheck83=map65 in (31,32),paint80=map65==21,rear81=map65==27))}
     if home54:
         # A009 AV resources expect two rows of three preset controls.
         updates[AV_EXE] = reflow_radio_grid(updates[AV_EXE])

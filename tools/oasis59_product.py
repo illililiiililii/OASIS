@@ -5,12 +5,14 @@ from oasis47_phone import home_images
 import oasis58_av
 
 
-def install_preview(image, bounds, sectors, home='home59', *, paired83=False):
+def install_preview(image, bounds, sectors, home='home59', *, paired83=False, paired84=False):
     if home not in ('home59','home60','home61','home62','home63'):
         raise ValueError('unknown enhanced UI')
+    if paired84 and (paired83 or home!='home63'):
+        raise ValueError('paired84 needs its own enhanced PC navigation')
     if paired83 and home!='home63':
         raise ValueError('paired83 needs enhanced PC navigation')
-    app,pins=home_images('claim56','--'+home,True,True,map65=30 if paired83 else False)
+    app,pins=home_images('claim56','--'+home,True,True,map65=31 if paired84 else 30 if paired83 else False)
     volume=Partition(image,bounds,sectors,True)
     with PyFatBytesIOFS(volume) as fs:
         for name in app:
