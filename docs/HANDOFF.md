@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 80 · 9631264 이후
+
+- 80-1 · 기존 Gate 0 3개·SW 4개 검사 통과. 차량·삼성 미검출. [TI 5개 항목과 순정 DSP](research/gd13my-hardware-acceleration/oasis80/DSP.md) Q1 트리거 900회, DSP 메일박스 해제 후 같은 레지스터 읽기 미관측. PC 14장씩 2회, 59건. 실기 HOLD.
+
 ## OASIS 79 · e997ce6 이후
 
 - 79-1 · [DSP](research/gd13my-hardware-acceleration/oasis79/DSP.md). 같은 PC 게스트의 두 번째 워커 및 비정상 재시작 차단. 47건과 수정 전후 14장씩 반환. 순정 Bridge의 무효화 요청 소실 대조 포함 15건. 실기 페이지 재사용 근거 없음. 삼성 상태 조회 시간 초과, 강제 재연결 보류.

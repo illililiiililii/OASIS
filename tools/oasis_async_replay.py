@@ -47,6 +47,11 @@ def run(args, *, source=None):
         args.qdma_audit = Ownership()
     else:
         args.qdma_audit = Audit(args.delay_reads)
+    audit80 = None
+    if getattr(args, 'errata80', False):
+        from oasis80_iva import Observer
+        audit80 = Observer(args.lib)
+        args.observe80 = audit80.observe
     src = Source(args.count, args.gop) if source is None else source
     if len(src.units) != args.count or not src.keys[0]:
         raise ValueError("require complete IDR-led input")
@@ -241,6 +246,7 @@ def run(args, *, source=None):
     if mail and (mail.acknowledged!=len(logs) or len(args.pictures)!=proof.retired):
         raise ValueError('mailbox lifetime mismatch')
     return dict(delay_reads=args.delay_reads, qdma=logs, verified=True,
+                **({'iva80': audit80.result()} if audit80 else {}),
                 **({'mail79':dict(read=mail.received,w1c=mail.acknowledged)} if mail else {}),
                 neutral_control=args.neutral_control, scope='ARM slot handoff and AA pixels only' if args.dmb else 'AA pixels',
                 bridge_sha256=sha256(args.bridge.read_bytes()).hexdigest(),
@@ -256,6 +262,7 @@ if __name__ == '__main__':
     p.add_argument('--dmb', type=Path)
     p.add_argument('--neutral-control', action='store_true',
                    help='compare a detached DMB request with AA color settings')
+    p.add_argument('--errata80',action='store_true',help='passive IVA queue and IRQ access census')
     p.add_argument('--mail79',action='store_true',help='verify replay MMIO reads and W1C on ARM')
     p.add_argument('--ownership', action='store_true')
     p.add_argument('--licfg-reset', action='store_true')

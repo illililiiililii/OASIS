@@ -1,5 +1,5 @@
 # Build a separate interpreter from a pinned external checkout. No OEM code.
-param([Parameter(Mandatory)][string]$Engine, [Parameter(Mandatory)][string]$Zig, [switch]$Stream23, [string]$ReadbackOut)
+param([Parameter(Mandatory)][string]$Engine, [Parameter(Mandatory)][string]$Zig, [switch]$Stream23, [string]$ReadbackOut, [switch]$Loads80)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $Engine).Path
 if ((git -C $root rev-parse HEAD) -ne '7a7d9c98d9eb20e15dfa8b6c2876d25b42a74ec5' -or
@@ -25,6 +25,14 @@ if ($ReadbackOut) {
 }
 New-Item -Path $out -ItemType Directory -Force | Out-Null
 $src = Get-Content -LiteralPath "$root/core/c6x_exec.c" -Raw
+if ($Loads80) {
+    if (!$ReadbackOut) {throw 'Loads80 requires separate ReadbackOut'}
+    $pred = 'if (in->cond_reg >= 0 && ((c->reg[in->cond_reg] == 0) != in->cond_z))'
+    $before = 'int fop_run(c6x_core *c, const c6x_insn *in, uint32_t next_pc)'
+    if (!$src.Contains($before) -or ([regex]::Matches($src,[regex]::Escape($pred))).Count -ne 2) {throw 'Unknown predicate sites'}
+    $src = $src.Replace($before, (Get-Content "$PSScriptRoot/oasis80_load.h" -Raw)+"`n"+$before)
+    $src = $src.Replace($pred, "if (in->handler == H_LOAD) load80(c, in);`n    "+$pred)
+}
 $line = 'c->pm_resume_at = enable + PM_REFILL;'
 if (-not $src.Contains($line)) { throw 'Missing loop schedule' }
 # Experimental CPU timing profile. Upstream PM_REFILL is six cycles.

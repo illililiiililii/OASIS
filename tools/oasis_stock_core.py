@@ -169,7 +169,11 @@ def execute(args, guest=None):
         transfers.append([ch, hex(src), hex(dst), a, b])
         regs[0x01c02268] = regs.get(0x01c02268, 0) | (1 << ch)
 
+    observe80 = getattr(args, 'observe80', None)
+
     def access(addr, width, value=None):
+        if observe80 is not None:
+            observe80(addr, width, value, lib.get_exec_pc(cpu))
         event = None
         if len(events) < 3000:
             event = [hex(lib.get_exec_pc(cpu)), hex(addr), width,
