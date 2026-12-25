@@ -24,6 +24,8 @@
 
 - 79-11 · 사용자 이동으로 절전 직전 체크포인트. 21ab6cd까지 통합 151건·카메라 손상 대조 11건 확인. tools/oasis79_copy.py는 로드 확인, 개선형 20 copy79a 가상 CE 부팅 중. 복귀 시 Workspace/astra79/copy.log·copy.err 및 Workspace/astra62/copy79a/gfx79.jsonl, ddi76.jsonl, camera78.jsonl 점검. 절전 구간은 시간 측정에서 제외하고 정상 종료·키 원본 일치 여부를 사전 판정하지 않는다. 24번 .061 GDdNavi 0x101f4c 항목 10 → 0x2f410 비트 0x4000 변경 및 0x1027dc 문구 선택은 정적 확인만 했다. 활성 조건·중복 토글 검증 전 직접 실행 금지. 실기 HOLD 유지.
 
+- 79-12 · 절전으로 copy79a 설정 재생 중단, 계측 전 종료. 별도 copy79b 사용. [24번 ARM](research/gd13my-hardware-acceleration/oasis79/GUIDANCE.md) 3건 통과. 순정 상태·문구·두 저장 위치와 직접 2회 호출 시 재개 확인. 실제 경로 안내 중 입력 검증은 미완료.
+
 ## OASIS 78 · e19915d 이후
 
 - 78-1 · [격리 시험](research/gd13my-hardware-acceleration/oasis78/DSP.md) 순정 ARM Bridge 10·VID 12, 단위 14건 통과. 이웃 보존 후 표 4건 복귀. 실물 페이지 반환 0. 삼성 일반 USB에서 ADB 상태 조회 실패로 실폰 비교 보류. 다음은 가상 CE 장치 점유와 마지막 IRQ 이후 쓰기 검사.
