@@ -749,6 +749,7 @@ if __name__=='__main__':
                          help='isolated PC late71: planar fixed-point AAC clip loop')
     group79.add_argument('--clip79', action='store_true',
                          help='PC only: packed output and bounded scalar clipping on lc78')
+    parser.add_argument('--paired83', action='store_true', help='PC enhanced 28 with guarded resume and borrow83')
     parser.add_argument('--borrow83', action='store_true', help='PC only: retain a retired batch until its suffix is consumed')
     parser.add_argument('--prefix81', action='store_true', help='PC only: avoid a redundant IN prefix copy')
     parser.add_argument('--lc78', action='store_true',
@@ -764,6 +765,9 @@ if __name__=='__main__':
     args = parser.parse_args()
     if (args.pack79 or args.clip79 or args.planes81 or args.integer82) and not args.lc78:
         parser.error('pack79/clip79/planes81/integer82 require --lc78')
+    if args.paired83 and not (args.preflight and args.borrow83 and args.product61=='home63' and
+                              args.integer82=='a8base' and args.independent_dsp and not args.idle62):
+        parser.error('paired83 requires enhanced PC DSP preflight with borrow83, home63 and A8')
     if args.borrow83 and not args.prefix81:
         parser.error('borrow83 requires --prefix81')
     if args.prefix81 and not args.lc78:
@@ -785,7 +789,7 @@ if __name__=='__main__':
     if args.stage64:
         base64=args.stage64 in ('base1','note65base','basic66','flowbase66','ringbase66','admit68','peer70','split70','late71')
         if (args.ahead60 or args.stock_in60 or args.guide60 or not args.trace_primary61
-                or (args.product61!='base' if base64 else not args.idle62)):
+                or (not args.paired83 and (args.product61!='base' if base64 else not args.idle62))):
             parser.error('stage64 needs direct PC USB, primary trace and matching base or idle62')
     if args.idle62 and args.product61 not in ('home62','home63'):
         parser.error('idle62 requires enhanced home62 or home63')
@@ -901,7 +905,12 @@ if __name__=='__main__':
                 'overlap1':'ee4c9a3273db61805ce30f768fb28060b19cd21f1c3e5ee4fe7e62a6b99c9d33',
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
-        if args.borrow83:
+        if args.paired83:
+            folder=g.WORK/'astra83/exit'/BUILD.relative_to(g.WORK/'astra58/pc3')
+            del PINS[next(p for p in PINS if p.name=='i30nav.dll')]
+            PINS[folder/'i30nav.dll']='771c9d6724dcf84c20b1ef59f967edbe54ddcd560192a368bffe78314f639d04'
+            PINS[folder/'i30usb.dll']='7c43aafecfb7c63ae73f6b7db533034f437145852f8178154d979152dc30dfa8'
+        elif args.borrow83:
             PINS[g.WORK/'astra83/borrow'/BUILD.relative_to(g.WORK/'astra58/pc3')/'i30usb.dll'] = (
                 '7c43aafecfb7c63ae73f6b7db533034f437145852f8178154d979152dc30dfa8')
         elif args.prefix81:

@@ -1067,11 +1067,27 @@ void handle_touch(CE_HANDLE window, Projection *state, uint32_t message, int32_t
 static int route62(CE_HANDLE window,Projection *state,unsigned op)
 {
     uint32_t now=GetTickCount();
+#ifdef OASIS_TRANSITION83
+    /* CE visibility and stock safety probes can yield to the USB worker.
+     * Read its terminal state after them, immediately before routing. */
+    if (state->closing || state->draining || !state->worker || state->worker_exited)
+        return 0;
+    const bool visible83=IsWindowVisible(window);
+    const bool ready83=video_active(state) && !state->resume_waiting;
+    const bool safe83=i30_stock_display_safe();
+#endif
     const bool live=!state->closing && !state->draining && state->worker &&
         !state->worker_exited && InterlockedCompareExchange(&state->status,0,0)==I30_USB_MEDIA &&
+#ifdef OASIS_TRANSITION83
+        WaitForSingleObject(state->worker,0)==258U &&
+#endif
         WaitForSingleObject(state->cancel,0)==258U;
+#ifdef OASIS_TRANSITION83
+    int action=route62_action(op,state->parked62,visible83,live,safe83,ready83,
+#else
     int action=route62_action(op,state->parked62,IsWindowVisible(window),live,
         i30_stock_display_safe(),video_active(state) && !state->resume_waiting,
+#endif
         state->route_tick62 && now-state->route_tick62<450U);
     if(action==O62_KEY){
         state->parked62=true;

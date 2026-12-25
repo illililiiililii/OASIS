@@ -301,6 +301,12 @@ class AudioPreemption(unittest.TestCase):
                      '-DOASIS_RECHECK55','-DOASIS_CLAIM56','-DOASIS_ROUTE62',
                      '-DOASIS_CHECK79')
 
+    def test_resume83_stop_during_visibility(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',
+                     '-DOASIS_RECHECK55','-DOASIS_CLAIM56','-DOASIS_ROUTE62',
+                     '-DOASIS_CHECK79','-DOASIS_TRANSITION83')
+
     def test_clip79_signed_boundaries(self):
         self.run_arm('ce_clip79.c', '-mcpu=arm926ej-s', '-O3')
 

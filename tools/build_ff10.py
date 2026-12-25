@@ -81,7 +81,8 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False):
+    if transition83 and not (borrow83 and route62): raise ValueError('transition83 needs borrow83 and route62')
     if borrow83 and not prefix81: raise ValueError('borrow83 needs prefix81')
     if prefix81 and not lc78: raise ValueError('prefix81 needs the late71 PC candidate')
     if lc78 and (stage64!='late71' or not route77 or guide60):
@@ -193,6 +194,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 define('ce_aa_projection.c','OASIS_IDLE62')
             if route62:
                 define('ce_aa_native_display.cpp','OASIS_ROUTE62')
+                if transition83: define('ce_aa_native_display.cpp','OASIS_TRANSITION83')
             if status61:
                 define('ce_aa_projection.c','OASIS_STATUS61 OASIS_RESUME61')
                 if observe61: define('ce_aa_projection.c','OASIS_OBSERVE61')

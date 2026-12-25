@@ -68,7 +68,15 @@ CE_HANDLE WindowFromPoint(CePoint) { return covered ? (CE_HANDLE)44 : visible ? 
 CE_HANDLE GetParent(CE_HANDLE) { return nullptr; }
 #endif
 int IsWindow(CE_HANDLE w) { return w == map || (w == popup && !destroyed); }
-int IsWindowVisible(CE_HANDLE w) { return w == map || (w == popup && visible); }
+#ifdef OASIS_TRANSITION83
+static bool stop_during_visibility;
+#endif
+int IsWindowVisible(CE_HANDLE w) {
+#ifdef OASIS_TRANSITION83
+    if(w==popup && stop_during_visibility) cancelled=true;
+#endif
+    return w == map || (w == popup && visible);
+}
 CE_HANDLE GetWindow(CE_HANDLE w, unsigned flag)
 {
     return w == popup && (flag == CE_GW_OWNER || flag == CE_GW_NEXT) ? map : nullptr;
@@ -394,6 +402,17 @@ extern "C" int exercise()
         cancel_wait_failed=true;
         if(window_proc(popup,O62_MESSAGE,O62_RESUME,1) || !state.parked62)return 107;
         cancel_wait_failed=false;
+#ifdef OASIS_TRANSITION83
+        // Worker may have ended before its exit notification was dispatched.
+        exited=true;
+        if(window_proc(popup,O62_MESSAGE,O62_RESUME,1) || !state.parked62)return 116;
+        exited=false;
+        stop_during_visibility=true;
+        int resumed=window_proc(popup,O62_MESSAGE,O62_RESUME,1);
+        if(!cancelled || resumed || !state.parked62 || visible)return 115;
+        stop_during_visibility=false;
+        cancelled=false;
+#endif
         video_stop=false;
         if(window_proc(popup,O62_MESSAGE,O62_RESUME,1)!=O62_HANDLED)return 108;
         if(visible || state.picture_ready || state.parked62)return 109;
