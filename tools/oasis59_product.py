@@ -10,7 +10,7 @@ def install_preview(image, bounds, sectors, home='home59', *, paired83=False):
         raise ValueError('unknown enhanced UI')
     if paired83 and home!='home63':
         raise ValueError('paired83 needs enhanced PC navigation')
-    app,pins=home_images('claim56','--'+home,True,True,map65=28 if paired83 else False)
+    app,pins=home_images('claim56','--'+home,True,True,map65=30 if paired83 else False)
     volume=Partition(image,bounds,sectors,True)
     with PyFatBytesIOFS(volume) as fs:
         for name in app:

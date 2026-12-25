@@ -43,6 +43,14 @@ static inline uint32_t home_source_context(unsigned sample, unsigned controls)
 {
     if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT)
         return controls & (0xffc00000U | HOME_AV_SOURCE_MASK | HOME_AV_PLAYING | HOME_AV_PAUSED);
+#ifdef OASIS_INTENT83
+    /* Bind both ends of a Home gesture to the observed transport state.
+     * The native Pause and Play exports toggle rather than setting a state. */
+    if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_USB ||
+        (controls & HOME_AV_SOURCE_MASK) == HOME_AV_IPOD)
+        return (sample & 0x00ff0000U) | (controls & (HOME_AV_SOURCE_MASK |
+                HOME_AV_PLAYING | HOME_AV_PAUSED | HOME_AV_STOPPED));
+#endif
     return (sample & 0x00ff0000U) | (controls & HOME_AV_SOURCE_MASK);
 }
 

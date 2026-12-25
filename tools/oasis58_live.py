@@ -749,7 +749,7 @@ if __name__=='__main__':
                          help='isolated PC late71: planar fixed-point AAC clip loop')
     group79.add_argument('--clip79', action='store_true',
                          help='PC only: packed output and bounded scalar clipping on lc78')
-    parser.add_argument('--paired83', action='store_true', help='PC enhanced 28 with guarded resume and borrow83')
+    parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
     parser.add_argument('--borrow83', action='store_true', help='PC only: retain a retired batch until its suffix is consumed')
     parser.add_argument('--prefix81', action='store_true', help='PC only: avoid a redundant IN prefix copy')
     parser.add_argument('--lc78', action='store_true',

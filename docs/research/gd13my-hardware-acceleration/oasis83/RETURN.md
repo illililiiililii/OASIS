@@ -19,4 +19,12 @@ i30nav.dll SHA-256 771c9d6724dcf84c20b1ef59f967edbe54ddcd560192a368bffe78314f639
 python -B -u tools/oasis58_live.py --preflight --name pre83d --first dsp --prompt59 --probe60 --product61 home63 --enhanced --paired83 --trace-primary61 --manual-exit --controls --stage64 late71 --independent69 --lc78 --integer82 a8base --prefix81 --borrow83 --ddi76
 ```
 
+## 30 · USB·iPod 미디어 요청
+
+사용자가 일시정지를 요청한 후 다른 경로에서 먼저 멈춘 상태를 AvBridgeArmTests로 주입했다. 기존 USB 처리기는 0x200으로 전달된 요청을 실행해 토글 1회가 발생했다. 향후 조작을 뒤집을 수 있어 30에서는 GDdNavi와 GDdmedia 양쪽의 공통 home_source_context에 USB·iPod의 재생·일시정지·정지 상태를 포함했다. 기존 DOWN 이후 변경 감지와 수신측 비교를 재사용한다. 화면 열기·탐색도 상태가 바뀌었다면 다시 누르는 보수적인 동작이다. BT와 방송 컨텍스트는 변경하지 않았다. 같은 상태로 돌아온 경우까지 검출하는 세대 번호는 없다.
+
+ARM에서 USB 0x220 요청 중 일시정지, 복귀 후 지연 재실행 없음, 새 재생 상태 요청 허용을 확인했다. iPod 0x320에서 일시정지 시 거부, 0x340 재입력은 허용했다. 소스의 임의 강제 전환은 없다.
+
+최종 paired83은 같은 명령의 별도 pre83e 출력에서 30을 사용한다. GDdNavi c8ed00a1428492ad39eb484a4ac898901c8e08ec1d2902a91429a35413b57a21, GDdmedia 2b3e9dcf6777dfd1837d4b036a4cd3ccc3c6a81ea972985f602c25fe45e07f54. 28의 BT 바이너리를 유지한다. 파일 해시와 가상 볼륨 재독 통과. 28의 부팅 검증을 30의 실동작으로 합산하지 않는다.
+
 paired83은 이미지 검사 전용이다. 실폰 화면 전환과 정상 종료는 보류한다. 29의 음향 이벤트 생성기를 실세션에 사용하지 않는다.

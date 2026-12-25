@@ -50,5 +50,9 @@ if __name__=='__main__':
     fixture=tag.startswith('fixture')
     home.Home=Route78 if fixture else Route77
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=26 if fixture else 25)
+    # 28 has the launch guard and real observers, never the event fixture.
+    candidate=28 if tag.startswith('guard83') else 26 if fixture else 25
+    if tag.startswith('intent83'):
+        candidate=30
+    phone.main(audio50='claim56',offline55=tag,map65=candidate)
     check(home.lab.WORK/'astra62'/tag,fixture)

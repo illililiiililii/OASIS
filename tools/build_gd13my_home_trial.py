@@ -75,6 +75,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
         if 'rear_fill81' in symbols: command.append('-DOASIS_REAR81')
         if 'rear_resume80' in symbols: command.append('-DOASIS_PAINT80')
+        if 'intent83' in symbols: command.append('-DOASIS_INTENT83')
         if 'open79' in symbols: command.append('-DOASIS_OPEN79')
         if 'switch82' in symbols: command.append('-DOASIS_SWITCH82')
         if 'launch81' in symbols: command.append('-DOASIS_LAUNCH81')
@@ -235,7 +236,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     switch82=map65==29
-    launch81=map65==28 or switch82
+    intent83=map65==30
+    launch81=map65==28 or switch82 or intent83
     if launch81: map65=26 if switch82 else 25
     media81=map65 in (25,26)
     refresh80=map65 in (23,24,25,26)
@@ -300,6 +302,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if snapshot80: clock_symbols.update(snapshot80=1)
         if switch82: clock_symbols.update(switch82=1)
         if launch81: clock_symbols.update(launch81=1)
+        if intent83: clock_symbols.update(intent83=1)
         if media81: clock_symbols.update(media81=1)
         if refresh80: clock_symbols.update(refresh80=1)
         if fixture78: clock_symbols.update(fixture78=1)
@@ -372,7 +375,8 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False):
     )
 
 
-def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False):
+def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=False, paint80=False, rear81=False, intent83=False):
+    if intent83 and not (media_lab and open79): raise ValueError('intent83 needs guarded media')
     if rear81 and (paint80 or not (media_lab and open79 and bt_lab)):
         raise ValueError('isolated rear81 only')
     if paint80 and not (open79 and media_lab and bt_lab):
@@ -395,6 +399,7 @@ def patch_av(stock, compiler, exports, *, media_lab=False, bt_lab=False, open79=
         {'av_resume': 0x25f50, 'av_dispatch_end': 0x25f4c, 'av_clock_resume': 0x24f28,
          'av_usb_load_resume': 0x6aee4,
          'stock_clock_power_iat': 0x9f6bc, **({'open79':1} if open79 else {}),
+         **({'intent83':1} if intent83 else {}),
          **({'rear_fill81':0x78d40, 'rear_return81':0x530d0, 'rear_layer81':0x7ef00,
              'rear_after81':0x78db8, 'rear_test81':0x7ef4c, 'rear_plain81':0x7f01c} if rear81 else {}),
          **({'rear_resume80':0x53110} if paint80 else {})}, 'av_bridge',

@@ -780,9 +780,9 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
 
-    def media_lab(self, open79=False):
+    def media_lab(self, open79=False, intent83=False):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
-        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79))
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83))
         self.setUp()
         calls=[]
         self.mute=0xffffffff
@@ -866,6 +866,35 @@ class AvBridgeArmTests(unittest.TestCase):
         self.command(PANEL,2500,1)
         self.sample(9450,[9450,0,0,0,0,0])
         self.assertEqual(self.seek,[])
+
+    def test_intent83_usb_toggle_after_external_pause(self):
+        self.media_lab(open79=True,intent83=True)
+        self.source=0xad
+        self.usb_status=2
+        self.sample(0,[0]*6)
+        self.assertTrue(word(self.cpu,STACK+4)&32)
+        self.command(PANEL,500,4,0x220)
+        self.usb_status=3
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_toggle,0)
+        self.usb_status=2
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_toggle,0)
+        self.command(PANEL,500,4,0x220)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.usb_toggle,1)
+        self.source=0xa5
+        self.ipod_connection=2
+        self.ipod_status_received=1
+        self.ipod_playback=1
+        self.sample(0,[0]*6)
+        self.command(PANEL,500,4,0x320)
+        self.ipod_playback=2
+        self.wake_listener(PANEL)
+        self.assertEqual(self.ipod_toggle,0)
+        self.command(PANEL,500,4,0x340)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.ipod_toggle,1)
 
     def test_open79_deferred_source_switch_loses_attachment(self):
         self.media_lab(open79=True)
