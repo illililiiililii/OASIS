@@ -1,0 +1,36 @@
+{
+  "cycles": 100,
+  "retired": 3600,
+  "seconds": 6039.449,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 78741504,
+      "last": 89239552,
+      "peak": 90329088,
+      "early": 78557184.0,
+      "late": 86648832.0
+    },
+    "rss": {
+      "first": 93732864,
+      "last": 103079936,
+      "peak": 103981056,
+      "early": 94021632.0,
+      "late": 101490688.0
+    },
+    "handles": {
+      "first": 239,
+      "last": 229,
+      "peak": 239,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 7,
+      "last": 1,
+      "peak": 7,
+      "early": 1.0,
+      "late": 1.0
+    }
+  }
+}

@@ -13,6 +13,15 @@ class Series(unittest.TestCase):
         self.assertEqual(out["resources"]["private"]["late"], 20.5)
         self.assertEqual(series(self.rows[:3],3,36)["window"],1)
 
+    def test_no_compensation_across_sessions(self):
+        rows=[dict(r,read=48,w1c=48,transfers=2304,distinct_reads=2304,
+                   already_pending=0,clear_without_distinct_read=0) for r in self.rows[:2]]
+        self.assertEqual(series(rows,2,36,mailbox=True)["irq"]["read"],96)
+        for k in ("read","w1c","transfers","distinct_reads","already_pending",
+                  "clear_without_distinct_read"):
+            with self.subTest(k=k),self.assertRaises(ValueError):
+                series([dict(r,**{k:r[k]+i}) for r,i in zip(rows,(-1,1))],2,36,mailbox=True)
+
     def test_reject(self):
         with self.assertRaises(ValueError):
             series(self.rows[:-1],25,36)
