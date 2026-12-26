@@ -780,9 +780,9 @@ class AvBridgeArmTests(unittest.TestCase):
         self.assertEqual(self.sample(999,[810,999,0,0,0,0]),0)
         self.assertEqual(self.published,[expected,am,0])
 
-    def media_lab(self, open79=False, intent83=False, recheck83=False, guard84=False):
+    def media_lab(self, open79=False, intent83=False, recheck83=False, guard84=False, media85=False):
         stock = dict(app_files(*[(BASE / n).read_bytes() for n in ARCHIVE_NAMES]))[AV_EXE]
-        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83,recheck83=recheck83,guard84=guard84))
+        self.pe = pefile.PE(data=patch_av(stock,Path(COMPILER),rom_exports(Path(EXPORTS)),media_lab=True,open79=open79,intent83=intent83,recheck83=recheck83,guard84=guard84,media85=media85,bt_lab=media85))
         self.setUp()
         calls=[]
         self.mute=0xffffffff
@@ -930,6 +930,76 @@ class AvBridgeArmTests(unittest.TestCase):
         self.command(PANEL,500,4,0x320)
         self.wake_listener(PANEL)
         self.assertEqual(self.ipod_toggle,1)
+
+    def test_media85_usb_unplug_inside_drive_query(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True,media85=True)
+        self.source=0xad
+        self.usb_status=2
+        self.usb_title=True
+        self.cpu.mem_write(STACK+0x300,'첫 곡\0'.encode('utf-16le'))
+        self.sample(0,[0]*6)
+        self.command(PANEL,500,3,0x220)
+        def disconnect():
+            self.usb_status=0
+            return 0
+        self.routes['lSystemGetDriveState']=disconnect
+        self.wake_listener(PANEL)
+        self.assertFalse(self.display_requests)
+        self.assertEqual(self.cpu.mem_read(STACK+28,2),b'\0\0')
+        self.routes['lSystemGetDriveState']=lambda:0
+        self.usb_status=2
+        self.wake_listener(PANEL)
+        self.assertFalse(self.display_requests)
+        self.command(PANEL,500,3,0x220)
+        self.wake_listener(PANEL)
+        self.assertEqual(self.display_requests,[3])
+
+    def test_media85_caption_owned_before_other_library_calls(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True,media85=True)
+        self.source=0xad
+        self.usb_status=2
+        self.usb_title=True
+        initial='첫 곡\0'.encode('utf-16le')
+        self.cpu.mem_write(STACK+0x300,initial)
+        def replace():
+            self.cpu.mem_write(STACK+0x300,'교체됨\0'.encode('utf-16le'))
+            return 0
+        self.routes['lSystemGetDriveState']=replace
+        self.sample(0,[0]*6)
+        self.assertEqual(self.cpu.mem_read(STACK+28,len(initial)),initial)
+
+    def test_media85_usb_open_detach_at_last_query(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True,media85=True)
+        self.source=0xad
+        self.usb_status=2
+        self.sample(0,[0]*6)
+        calls=[]
+        def unplug():
+            calls.append(1)
+            if len(calls)==2:
+                self.usb_status=0
+            return 0
+        self.routes['lSystemGetDriveState']=unplug
+        self.command(PANEL,500,3,0x220)
+        self.wake_listener(PANEL)
+        self.assertEqual(len(calls),2)
+        self.assertEqual(self.usb_status,0)
+        self.assertFalse(self.display_requests)
+
+    def test_media85_ipod_private_caption(self):
+        self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True,media85=True)
+        self.source=0xa5
+        self.ipod_connection=2
+        self.ipod_status_received=1
+        initial='내 음악\0'.encode('utf-16le')
+        self.cpu.mem_write(STACK+0x300,initial)
+        def replace():
+            self.cpu.mem_write(STACK+0x300,'변경됨\0'.encode('utf-16le'))
+            return 1
+        self.routes['lIPODGetPlayStatus']=replace
+        self.sample(0,[0]*6)
+        self.assertNotEqual(self.cpu.mem_read(STACK+0x300,len(initial)),initial)
+        self.assertEqual(self.cpu.mem_read(STACK+28,len(initial)),initial)
 
     def test_guard84_usb_pause_during_title(self):
         self.media_lab(open79=True,intent83=True,recheck83=True,guard84=True)

@@ -51,9 +51,10 @@ if __name__=='__main__':
     tag=sys.argv[1]
     fixture=tag.startswith('states84')
     guard=tag.startswith('guard84')
-    if not fixture and not guard and not tag.startswith('route84'):
-        raise ValueError('route84, guard84 or states84')
+    media=tag.startswith('media85')
+    if not fixture and not guard and not media and not tag.startswith('route84'):
+        raise ValueError('route84, guard84, media85 or states84')
     home.Home=Route78 if fixture else Route77
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=32 if fixture else 33 if guard else 31)
+    phone.main(audio50='claim56',offline55=tag,map65=32 if fixture else 33 if guard else 34 if media else 31)
     check(home.lab.WORK/'astra62'/tag,fixture)

@@ -150,6 +150,21 @@ static unsigned media_source(unsigned source)
     return 0;
 }
 
+#ifdef OASIS_MEDIA85
+/* The stock file descriptor lends its text. Consume it before calling another
+ * library, even when only the vehicle state will be queried next. */
+static const CE_WCHAR *capture85(CE_WCHAR *dst,const CE_WCHAR *src)
+{
+    if (!src) return 0;
+    for (unsigned i=0; i<HOME_AV_TITLE_CAPACITY-1; ++i) {
+        dst[i]=src[i];
+        if (!dst[i]) return dst;
+    }
+    dst[HOME_AV_TITLE_CAPACITY-1]=0;
+    return dst;
+}
+#endif
+
 static int32_t publish_title(volatile HomeRadioState *snapshot, const CE_WCHAR *title)
 {
     CE_WCHAR bounded[HOME_AV_TITLE_CAPACITY];
@@ -190,7 +205,11 @@ static int attached84(AvBridge *bridge, unsigned flags, unsigned controls, int s
     } else if (flags == HOME_AV_AUX) {
         if (!bridge->aux_connection || bridge->aux_connection() != 1)
             return 0;
+#ifdef OASIS_MEDIA85
+    } else if (flags==HOME_AV_USB && (seek || (controls & HOME_AV_MEDIA_READY))) {
+#else
     } else if (seek && flags == HOME_AV_USB) {
+#endif
         if (!bridge->usb_playback ||
             bridge->usb_playback() != ((controls & HOME_AV_PLAYING) ? 2U : 3U))
             return 0;
@@ -312,8 +331,10 @@ void i30_home_publish_radio(void)
         const CE_WCHAR *title = 0;
         void (*toggle)(void) = 0;
         int usb_seek = 0;
-#ifdef OASIS_BT_LAB
+#if defined(OASIS_BT_LAB) || defined(OASIS_MEDIA85)
         CE_WCHAR caption[HOME_AV_TITLE_CAPACITY];
+#endif
+#ifdef OASIS_BT_LAB
         const int32_t seq = snapshot->bt_sequence;
         const uint32_t epoch = snapshot->bt_epoch;
         int bt_ready = 0;
@@ -344,7 +365,11 @@ void i30_home_publish_radio(void)
                 UsbFileInfo file;
                 file.title = 0;
                 if (bridge->usb_file && bridge->usb_file(&file) == 0)
+#ifdef OASIS_MEDIA85
+                    title = capture85(caption,file.title);
+#else
                     title = file.title;
+#endif
             } else {
                 controls |= usb_load_flags(bridge->usb_load_sample);
             }
@@ -360,7 +385,11 @@ void i30_home_publish_radio(void)
                 next = bridge->ipod_next;
                 if (bridge->ipod_received && bridge->ipod_received()) {
                     if (bridge->ipod_title)
+#ifdef OASIS_MEDIA85
+                        title = capture85(caption,bridge->ipod_title());
+#else
                         title = bridge->ipod_title();
+#endif
                     const unsigned playback = bridge->ipod_playback ? bridge->ipod_playback() : 3;
                     if (playback <= 2) {
                         controls |= playback == 1 ? HOME_AV_PLAYING :
@@ -425,6 +454,16 @@ void i30_home_publish_radio(void)
         if (snapshot->bt_command && (!bridge->drive || bridge->drive() != 0 ||
             FindWindowW(I30_HOME_PROJECTION_CLASS,0) || !i30_stock_display_safe()))
             InterlockedExchange(&snapshot->bt_command,0);
+#endif
+#ifdef OASIS_MEDIA85
+        if (source_flags==HOME_AV_USB && (controls & HOME_AV_MEDIA_READY) &&
+            (bridge->source()!=source ||
+             bridge->usb_playback()!=((controls & HOME_AV_PLAYING) ? 2U : 3U))) {
+            controls=HOME_AV_USB;
+            title=0;
+            usb_seek=0;
+            toggle=0;
+        }
 #endif
         snapshot->sample = sample;
         snapshot->controls = controls;
