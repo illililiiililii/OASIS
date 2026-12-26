@@ -35,6 +35,23 @@ void oasis_bt_metadata(unsigned attr, const char *value)
     unsigned n = 0, pos = 0;
     while (n < 256 && value[n]) ++n;
     int count = n && n < 256 ? MultiByteToWideChar(65001,0,value,(int)n,decoded,256) : 0;
+#ifdef OASIS_BT85
+    /* Compose modern Korean jamo before truncating each field. No code-page
+     * guessing, and no joining across a title/artist boundary. */
+    int used=0;
+    for (int i=0;i<count;++i) {
+        unsigned ch=decoded[i];
+        if (ch>=0x1100 && ch<=0x1112 && i+1<count &&
+            decoded[i+1]>=0x1161 && decoded[i+1]<=0x1175) {
+            ch=0xac00+((ch-0x1100)*21+(decoded[++i]-0x1161))*28;
+        }
+        if (ch>=0xac00 && ch<=0xd7a3 && i+1<count &&
+            decoded[i+1]>=0x11a8 && decoded[i+1]<=0x11c2 && (ch-0xac00)%28==0)
+            ch+=decoded[++i]-0x11a7;
+        decoded[used++]=(CE_WCHAR)ch;
+    }
+    count=used;
+#endif
     if (attr == 2) {
         while (b->caption[pos] && b->caption[pos] != 0x1f) ++pos;
 #ifdef OASIS_BT61

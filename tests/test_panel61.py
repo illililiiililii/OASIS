@@ -14,5 +14,5 @@ class Panel(unittest.TestCase):
         arm.AudioPreemption.run_arm(self, 'ce_backup61.c', '-DOASIS_BACKUP75')
 
     def test_empty_artist(self):
-        for flags in ((), ('-DOASIS_BT61',)):
+        for flags in ((), ('-DOASIS_BT61',), ('-DOASIS_BT61','-DOASIS_BT85')):
             arm.AudioPreemption.run_arm(self, 'ce_metadata61.c', *flags)

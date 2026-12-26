@@ -70,6 +70,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         command += [f'-Wl,--defsym={name}={value:#x}' for name, value in symbols.items()]
         if assets and 'coast54' in assets:
             command.append('-DOASIS_HOME54')
+        if 'bt85' in symbols: command.append('-DOASIS_BT85')
         if 'bt61' in symbols:
             command.append('-DOASIS_BT61')
         if 'backup75' in symbols: command.append('-DOASIS_BACKUP75')
@@ -364,7 +365,7 @@ def center_map_clock(stock):
     return bytes(result)
 
 
-def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False):
+def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False, bt85=False):
     """In-memory .061 experiment only. Deliberately absent from the package CLI."""
     from hashlib import sha256
     if sha256(stock).hexdigest() != 'a6dbaf2ed67a989ca0d11040b5752fa4824056102f9efb01833df66ef9e56aa4':
@@ -375,7 +376,7 @@ def patch_bluetooth_lab(stock, compiler, exports, *, bt61=False):
          'InterlockedCompareExchange', 'InterlockedExchange', 'FindWindowW', 'GetForegroundWindow',
          'MultiByteToWideChar', 'CreateEventW', 'GetLastError', 'WaitForSingleObject'),
         ('gd13my_home_bt_hook.S', 'gd13my_home_bt.c'),
-        {**({'bt61':1} if bt61 else {}), 'bt_resume': 0x111bc, 'bt_singleton': 0xab900, 'bt_transport': 0x67124},
+        {**({'bt85':1} if bt85 else {}), **({'bt61':1} if bt61 else {}), 'bt_resume': 0x111bc, 'bt_singleton': 0xab900, 'bt_transport': 0x67124},
         'bt_owner', ((0x111b8, 0xe28d0000, '_start'), (0x65bb4, 0xe8bd80f0, 'bt_metadata')),
         (b'.i30bt', b'.i30bi'), state_bytes=192,
     )

@@ -31,6 +31,11 @@ def inspect(path):
 
 
 def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
+    bt85=map65==35
+    if bt85:
+        if not (bluetooth and home63):
+            raise ValueError('BT85 requires the enhanced offline home')
+        map65=34
     base=ROOT/'build/native-faces-lcd/app/GD13MY'
     pair=tuple((base/n).read_bytes() for n in ARCHIVE_NAMES)
     assert tuple(map(sha,pair))==HOME_SOURCE_SHA
@@ -44,7 +49,7 @@ def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56
         updates[AV_EXE] = reflow_radio_grid(updates[AV_EXE])
     if bluetooth:
         path = '/Application/BT/btHAbigP.exe'
-        updates[path] = patch_bluetooth_lab(files[path],cc,exp,bt61=home61)
+        updates[path] = patch_bluetooth_lab(files[path],cc,exp,bt61=home61,bt85=bt85)
     return updates
 
 
