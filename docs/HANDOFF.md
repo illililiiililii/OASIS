@@ -24,6 +24,8 @@
 
 - 85-11 · PC Independent의 미소비 RX 상태에서 다음 복호 제출을 DMA 전에 차단. 수정 전 실패, 수정 후 비동기 37건과 순정 receive 포함 14세션 280장, IRQ 448쌍 통과(rx.json). 별도 이전 코드 100×36장 장기 기록은 mem.json.
 
+- 85-12 · 개선형 36 미디어에서 기존 AA 음악 설정 열기. 가상 CE 24쌍 및 USB→BT→USB 화면 복원, 실제 출력은 미확인. [근거](research/gd13my-hardware-acceleration/oasis85/ROUTE.md).
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

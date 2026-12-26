@@ -90,7 +90,11 @@ static int row63(unsigned page,int i){
     case START63:return i<5;
     case LINK63:return i==1 || i==3 || i==4;
 #ifdef OASIS_MEDIA77
+#ifdef OASIS_LINKS85
+    case MEDIA63:return i==3 || i==4;
+#else
     case MEDIA63:return i==4;
+#endif
 #else
     case MEDIA63:return 0;
 #endif
@@ -226,7 +230,11 @@ static void paint63(H dc){
             i30_ui_text(dc,h->clock_body,source63(av),(CeRect){304,148,520,208},I30_UI_TEXT,I30_UI_CENTER);
             line63(dc,1,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,2,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
+#ifdef OASIS_LINKS85
+            line63(dc,3,L"AA 음악 출력 설정 열기",option63(3,h->options[2]));
+#else
             line63(dc,3,L"Android Auto 음악 출력 설정",option63(3,h->options[2]));
+#endif
 #else
             line63(dc,0,L"마지막 홈 미디어",source63(av));
             line63(dc,1,L"재생 상태",playback63(av));
@@ -361,6 +369,9 @@ static void select63(int action){
     else if(page==START63)native_change55(action+1);
 #ifdef OASIS_MEDIA77
     else if(page==MEDIA63){
+#ifdef OASIS_LINKS85
+        if(row==3){page63(START63);return;}
+#endif
 #ifdef OASIS_FIXTURE78
         step78();
 #ifdef OASIS_REFRESH80
