@@ -18,6 +18,8 @@
 
 - 85-8 · batch만 할당되고 IN 이벤트 없는 경우 선요청 후 4 B 읽기 실패 재현·수정. borrow85 기본형·개선형 35 sat84 PC DSP 이미지 재독, 선별 253건 통과. 실폰 속도·정체 미판정. oasis85/USB.md.
 
+- 85-9 · ARM AAC 장기 비교에서 109세션 첫 입력의 PC 접근 위반 재현. STOP 8회 간격 카운터 대조 125세션 통과. 연속 비교기도 양쪽 PCM 확인 후 번역 캐시만 회수, 73731개 일치와 detach 확인. oasis85/AUDIO.md.
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

@@ -1,0 +1,36 @@
+[
+  {
+    "rate": 128000,
+    "adts": false,
+    "matched": 24577,
+    "peak_packet": 1195,
+    "active": 24577,
+    "pcm": "127fcfae2a2624b0918cc79c53670bd099d6b7cf37147ea85be4881f728a48cc",
+    "high": 786432,
+    "peak": 773520
+  },
+  {
+    "rate": 256000,
+    "adts": true,
+    "matched": 24577,
+    "peak_packet": 1543,
+    "active": 24577,
+    "pcm": "498a8f53210e444c10edb9feacfdf272764085d6a46019b5b0df98f375963bb4",
+    "high": 786432,
+    "peak": 773520
+  },
+  {
+    "rate": 320000,
+    "adts": false,
+    "matched": 24577,
+    "peak_packet": 1536,
+    "active": 24577,
+    "pcm": "4ed806fc1b8a3b516c8f0bdd4464217278e53c23a2438fa15d3ee2c80a2824be",
+    "high": 786432,
+    "peak": 773520
+  },
+  {
+    "detached": true,
+    "seconds": 2464.57
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "common": 108,
+  "matched": 56337,
+  "interval": 8,
+  "baseline": {
+    "completed": 108,
+    "detached": false,
+    "seconds": 1867.69,
+    "code_first": 25178112,
+    "code_last": 2139398144,
+    "code_peak": 2139398144,
+    "private_peak": 2280787968,
+    "mean_code_delta": 19759065.71962617,
+    "tail_code": 2068088832.0,
+    "matched": 56337
+  },
+  "control": {
+    "completed": 125,
+    "detached": true,
+    "seconds": 1913.71,
+    "code_first": 25178112,
+    "code_last": 159408128,
+    "code_peak": 159408128,
+    "private_peak": 231837696,
+    "mean_code_delta": 1254486.1308411215,
+    "tail_code": 159408128.0,
+    "matched": 65206
+  }
+}

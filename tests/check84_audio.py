@@ -80,6 +80,11 @@ def compare(paths,count,overflow=False):
                 raise ValueError(('PCM mismatch',rate,n))
             active+=any(a)
             digest.update(b)
+            # Both isolated ARM calls returned and PCM was checked. Reclaim
+            # Unicorn translations without STOP/reset of either decoder.
+            if n%4096==0:
+                for dll in (old,new):
+                    dll.cpu.ctl_flush_tb()
             if n%1024==0:
                 print(json.dumps(dict(rate=rate,n=n,elapsed=round(monotonic()-start,2),
                                       used=new.call('used'),commit=new.committed)),flush=True)
