@@ -1,0 +1,543 @@
+[{
+  "tag": "dispatch84a",
+  "fields": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 25073505,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 1,
+      "edge": "w1c",
+      "tick": 25073516,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "dma",
+      "tick": 25076913,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "w1c",
+      "tick": 25076926,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "dma",
+      "tick": 25080059,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "w1c",
+      "tick": 25080066,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 25083467,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 3,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 4,
+      "edge": "w1c",
+      "tick": 25083476,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 3,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 25086613,
+      "rows": 55,
+      "column": 0,
+      "keys": 35995,
+      "video": 4,
+      "lcd": null,
+      "rgb": "5444ca47fe2b8afddea1e6fcb83eaf572f86ddeb88bdaa9a9d203a613067f63c"
+    },
+    {
+      "seq": 5,
+      "edge": "w1c",
+      "tick": 25086622,
+      "rows": 56,
+      "column": 0,
+      "keys": 36795,
+      "video": 4,
+      "lcd": null,
+      "rgb": "ba0b4364b9fe7b20960e1eb053653b2492a608ee6d269766feae8f06a91b2c52"
+    },
+    {
+      "seq": 6,
+      "edge": "dma",
+      "tick": 25090021,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 6,
+      "edge": "w1c",
+      "tick": 25090031,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 7,
+      "edge": "dma",
+      "tick": 25093167,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 7,
+      "edge": "w1c",
+      "tick": 25093188,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 25096575,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    },
+    {
+      "seq": 8,
+      "edge": "w1c",
+      "tick": 25096589,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    }
+  ]
+},
+{
+  "tag": "front85b",
+  "fields": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 25072187,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 1,
+      "edge": "w1c",
+      "tick": 25072203,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "dma",
+      "tick": 25075595,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "w1c",
+      "tick": 25075608,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "dma",
+      "tick": 25078741,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "w1c",
+      "tick": 25078763,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 25082149,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 3,
+      "lcd": 3,
+      "rgb": "0e8928f3a83a6a1844f6198e1d3ac00e5179c9e5dc44cb3775fa7edb01496617"
+    },
+    {
+      "seq": 4,
+      "edge": "w1c",
+      "tick": 25082167,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 3,
+      "lcd": 3,
+      "rgb": "0e8928f3a83a6a1844f6198e1d3ac00e5179c9e5dc44cb3775fa7edb01496617"
+    },
+    {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 25085295,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 4,
+      "lcd": 4,
+      "rgb": "f43fa56636c21f8588e58c59cbe3cec43393e39438df07c956dec881a35e2554"
+    },
+    {
+      "seq": 5,
+      "edge": "w1c",
+      "tick": 25085309,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 4,
+      "lcd": 4,
+      "rgb": "f43fa56636c21f8588e58c59cbe3cec43393e39438df07c956dec881a35e2554"
+    },
+    {
+      "seq": 6,
+      "edge": "dma",
+      "tick": 25088703,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 6,
+      "edge": "w1c",
+      "tick": 25088711,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 7,
+      "edge": "dma",
+      "tick": 25091849,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 7,
+      "edge": "w1c",
+      "tick": 25091861,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 25095257,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    },
+    {
+      "seq": 8,
+      "edge": "w1c",
+      "tick": 25095271,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    }
+  ]
+},
+{
+  "tag": "front85c",
+  "fields": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 25064295,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 1,
+      "edge": "w1c",
+      "tick": 25064316,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 0,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "dma",
+      "tick": 25067703,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 2,
+      "edge": "w1c",
+      "tick": 25067717,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 1,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "dma",
+      "tick": 25070849,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 3,
+      "edge": "w1c",
+      "tick": 25070857,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 2,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 25074257,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 3,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 4,
+      "edge": "w1c",
+      "tick": 25074275,
+      "rows": 0,
+      "column": 0,
+      "keys": 0,
+      "video": 3,
+      "lcd": null,
+      "rgb": "87b70eb78776e7b61f70a6fdbd06bddbfb7e877812b593071945976f73a89269"
+    },
+    {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 25077403,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 4,
+      "lcd": 4,
+      "rgb": "f43fa56636c21f8588e58c59cbe3cec43393e39438df07c956dec881a35e2554"
+    },
+    {
+      "seq": 5,
+      "edge": "w1c",
+      "tick": 25077417,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 4,
+      "lcd": 4,
+      "rgb": "f43fa56636c21f8588e58c59cbe3cec43393e39438df07c956dec881a35e2554"
+    },
+    {
+      "seq": 6,
+      "edge": "dma",
+      "tick": 25080811,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 6,
+      "edge": "w1c",
+      "tick": 25080820,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 5,
+      "lcd": 5,
+      "rgb": "62eb95b20aa045dd1d3228838a3412adfde628b1df5ebe6a9bbffb737b827c59"
+    },
+    {
+      "seq": 7,
+      "edge": "dma",
+      "tick": 25083958,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 7,
+      "edge": "w1c",
+      "tick": 25083969,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 6,
+      "lcd": 6,
+      "rgb": "336cb89dc9df2921d5b9ef839f7c4c9625abe780438a42bedc002c8dea4cd559"
+    },
+    {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 25087366,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    },
+    {
+      "seq": 8,
+      "edge": "w1c",
+      "tick": 25087378,
+      "rows": 480,
+      "column": 0,
+      "keys": 360777,
+      "video": 7,
+      "lcd": 7,
+      "rgb": "caf74a4a866251f053935aabe589fa9090eb446b31512c1e26a80248e35ebec2"
+    }
+  ]
+}]
