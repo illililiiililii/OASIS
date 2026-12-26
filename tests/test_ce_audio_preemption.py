@@ -249,6 +249,19 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    def test_borrow85_notified(self):
+        flags=('-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',
+               '-DOASIS_BORROW83','-DOASIS_BORROW85')
+        for case,extra in (('ce_notify65.c',()), ('ce_stream84.c',()),
+                           ('ce_stream84.c',('-DSTREAM84_LARGE',)),
+                           ('ce_stream84.c',('-DSTREAM84_LARGE','-DOASIS_PCM_SPAN_TRIAL'))):
+            with self.subTest(case=case,extra=extra):
+                self.run_arm(case,*flags,*extra)
+
+    def test_borrow85_without_event(self):
+        self.run_arm('ce_borrow85.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70',
+                     '-DOASIS_PREFIX81','-DOASIS_BORROW83','-DOASIS_BORROW85')
+
     def test_stream84_mixed_prefetch(self):
         for flags in ((),('-DOASIS_BORROW83',)):
             with self.subTest(flags=flags):

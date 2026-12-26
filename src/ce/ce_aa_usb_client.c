@@ -744,6 +744,11 @@ static int read_pcm(void *opaque, uint8_t *data, unsigned capacity)
      * Never overwrite a staged prefix or speculate on version/handshake. */
     if (n > 0 && (unsigned)n == capacity && capacity > 5 &&
         link->stage == USB_STAGE_VIDEO && link->read_size == sizeof(link->staged) &&
+#ifdef OASIS_BORROW85
+        /* Allocation of the IN event can fail independently of batch.
+         * A polled prefetch has no borrow owner. Read on demand instead. */
+        link->in65 &&
+#endif
         link->offset == link->used && link->batch && !link->next_in &&
         transfer_allowed(link)) {
         o50(64,1,sizeof(link->staged),0);
