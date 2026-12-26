@@ -28,6 +28,7 @@ class MailReplay(DspMixin,OfflineBank):
         self.queue_pa=options.pa
         self.tick=0
         self.rejections84=0
+        self.remaps85=0
         bank=(0x48094000,)
         cpu.mmio_map(bank[0],4096,self.read_mmio,bank,self.write_mmio,bank)
         # LDR r2, [r1,#0x44] / STR r3,[r1,#0x100] on the replay CPU.
@@ -56,6 +57,15 @@ class MailReplay(DspMixin,OfflineBank):
                 self.rejections84+=1
             else:
                 raise ValueError('reset accepted during outstanding decode')
+
+        try:
+            self.write_mmio(self.cpu,0x54,4,1,(0x5d000000,))
+        except ValueError as exc:
+            if str(exc)!='unverified TLB load' or before!=state():
+                raise
+            self.remaps85+=1
+        else:
+            raise ValueError('remap accepted during outstanding decode')
 
     def read_reply(self,word,issued,elapsed):
         if self.pending or self.reply is not None:

@@ -247,6 +247,8 @@ def run(args, *, source=None):
             raise ValueError(('independent pixel comparison', n))
     if getattr(args,'reset84',False) and (not mail or mail.rejections84!=6*proof.retired):
         raise ValueError('incomplete reset boundary series')
+    if getattr(args,'reset84',False) and mail.remaps85!=3*proof.retired:
+        raise ValueError('incomplete TLB rejection series')
     logs = args.qdma_audit.logs
     if [row['command'] for row in logs] != [t[0] for t in args.transactions]:
         raise ValueError('mailbox audit mismatch')
@@ -254,7 +256,7 @@ def run(args, *, source=None):
         raise ValueError('mailbox lifetime mismatch')
     return dict(delay_reads=args.delay_reads, qdma=logs, verified=True,
                 **({'iva80': audit80.result()} if audit80 else {}),
-                **({'mail79':dict(read=mail.received,w1c=mail.acknowledged)} if mail else {}),
+                **({'mail79':dict(read=mail.received,w1c=mail.acknowledged,remaps85=mail.remaps85)} if mail else {}),
                 neutral_control=args.neutral_control, scope='ARM slot handoff and AA pixels only' if args.dmb else 'AA pixels',
                 bridge_sha256=sha256(args.bridge.read_bytes()).hexdigest(),
                 engine_sha256=sha256(args.lib.read_bytes()).hexdigest(),
@@ -279,6 +281,7 @@ if __name__ == '__main__':
     p.add_argument('--delay-reads', type=int, default=0, choices=range(17))
     p.add_argument('--count', type=int, default=6)
     p.add_argument('--memory85',action='store_true',help='sample private committed regions after teardown')
+    p.add_argument('--trim85',type=int,default=0,help='diagnostic only: minimize PC CRT heap every N retired sessions')
     p.add_argument('--lifetimes84', action='store_true',
                    help='check private Python object lifetimes after complete replay teardown')
     p.add_argument('--repeat74', type=int, default=1,
@@ -297,6 +300,8 @@ if __name__ == '__main__':
         p.error('neutral control requires --dmb')
     if not __debug__ or not 2 <= args.gop <= args.count <= 120:
         p.error('use assertions and 2 <= gop <= count <= 120')
+    if args.trim85 and (not args.memory85 or not 2<=args.trim85<=args.repeat74):
+        p.error('--trim85 N requires --memory85 and 2..repeat74')
     if args.memory85 and not args.lifetimes84:
         p.error('--memory85 requires --lifetimes84')
     if args.lifetimes84 and args.repeat74 == 1:
@@ -311,6 +316,11 @@ if __name__ == '__main__':
         import threading
         from time import monotonic
 
+        if args.trim85:
+            import ctypes
+            trim = ctypes.CDLL('ucrtbase.dll')._heapmin
+            trim.argtypes = []
+            trim.restype = ctypes.c_int
         proc = psutil.Process()
         start = monotonic()
         expected = None
@@ -344,6 +354,13 @@ if __name__ == '__main__':
             if args.memory85:
                 from oasis85_memory import sample
                 observations.update(memory85=sample())
+            if args.trim85 and (cycle+1)%args.trim85==0:
+                # No live session objects. Do not trim working sets or guest RAM.
+                before = proc.memory_info().private
+                if trim()!=0:
+                    raise RuntimeError('host CRT minimization failed')
+                observations['trim85'] = dict(before=before,after=proc.memory_info().private,
+                                              post=sample())
             mem = proc.memory_info()
             print(json.dumps(dict(cycle=cycle+1, retired=len(signature), **observations,
                                   elapsed=round(monotonic()-start, 3), rss=mem.rss,

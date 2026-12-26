@@ -116,6 +116,11 @@ class DspMixin:
                 self.close_dsp()
                 raise ValueError('reset while DSP owns the surface')
             self._guard_reset84(cpu)
+        # The independent PC worker snapshots the validated .061 mapping.
+        # Reject a load outside that contract before the bus mutates a slot.
+        if (target[0] == 0x5d000000 and self.independent and offset == 0x54
+                and value & 1 and (size != 4 or value != 1 or self.session is not None)):
+            raise ValueError('unverified TLB load')
         if target[0] == 0x5d000000 and size == 4:
             if offset == 0x10 and value & 2:
                 if self.independent and self.session is not None:
@@ -290,8 +295,8 @@ class DspMixin:
         for i in range(4):
             addr = BASE+(i<<20)
             expected.append((addr|12,addr|64,(i+2)<<4))
-        if self.tlb[:6] != expected:
-            raise ValueError(('unverified boot TLB', self.tlb[:6]))
+        if (self.tlb if self.independent else self.tlb[:6]) != expected:
+            raise ValueError(('unverified boot TLB', len(self.tlb), self.tlb[:7]))
         self.options.pa = pa
         if self.independent:
             from oasis_async import Independent

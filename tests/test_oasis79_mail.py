@@ -148,6 +148,18 @@ class Mail(unittest.TestCase):
         m.wr(0x40,fake.RING)
         self.assertEqual(m.queue_pa,fake.RING)
 
+    def test_late_load_cannot_rebind_a_decode(self):
+        m=self.m
+        m.tlb=[(1,2,3)]
+        bank=SimpleNamespace(read=lambda offset,size: 0)
+        for reg,size,value in ((0x54,4,1),(0x54,4,3),(0x54,1,1)):
+            with self.assertRaisesRegex(ValueError,'unverified TLB load'):
+                m.write_mmio(m.cpu,reg,size,value,(0x5d000000,None,bank))
+            self.assertEqual(m.tlb,[(1,2,3)])
+            self.assertTrue(m.pending)
+        m.receive()
+        self.retire()
+
     def test_rearm_only_after_verified_image_queue_and_tlb(self):
         from dsp_boot17 import BRIDGE
         from oasis_stock_core import image
@@ -184,6 +196,13 @@ class Mail(unittest.TestCase):
         for i in range(4):
             addr=fake.BASE+(i<<20)
             m.tlb.append((addr|12,addr|64,(i+2)<<4))
+        # Slot 1 overwritten after six correct loads must not arm a worker.
+        m.tlb.append((fake.RING|13,(fake.RING+65536)|0x1c0,16))
+        with self.assertRaisesRegex(ValueError,'unverified boot TLB'):
+            m.poll_devices(m.cpu)
+        self.assertIsNone(m.session)
+        self.assertTrue(m.invalid_boot84)
+        m.tlb.pop()
         with patch('oasis_guest_core.execute',fake.worker):
             m.poll_devices(m.cpu)
         self.assertFalse(m.invalid_boot84)
