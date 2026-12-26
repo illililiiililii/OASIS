@@ -27,7 +27,7 @@ def checked(path, directory):
     return meta
 
 
-def verify(root, source, system_pins):
+def verify(root, source, system_pins, *, used=False):
     if set(system_pins) != {'WPSettings.dat', 'IndexerVolumeGuid'}:
         raise ValueError('invalid local reference')
     expected = field.check(source, 'Gate0')['files']
@@ -56,21 +56,59 @@ def verify(root, source, system_pins):
             raise ValueError('index metadata')
     checked(root/'OASIS43', True)
     found = {}
+    ticket = None
     for p in (root/'OASIS43').iterdir():
         key = 'oasis43/'+p.name.lower()
         if not p.name.isascii() or key in found or key not in expected:
             raise ValueError('unknown diagnostic entry')
         checked(p, False)
+        if used and key == 'oasis43/gate0_probe.log':
+            if p.name != field.evidence.LOG or ticket is not None:
+                raise ValueError('unexpected ticket name')
+            ticket = field.evidence._read(p)
+            if hashlib.sha256(ticket).hexdigest() == expected[key]:
+                raise ValueError('unused diagnostic ticket')
+            continue
         found[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+    if used:
+        if ticket is None:
+            raise ValueError('missing diagnostic log')
+        expected = {k:v for k,v in expected.items() if k != 'oasis43/gate0_probe.log'}
     if found != expected:
         raise ValueError('missing or changed Gate0 file')
+    if used:
+        return ticket
     return dict(profile='Gate0', matched=len(found), windows_metadata=2, installation='HOLD')
+
+
+def collect(root, source, system_pins, destination):
+    """Two independent reads. Retain even a failed run without rewriting the stick."""
+    destination = field.evidence._local(destination)
+    if destination.drive and destination.drive.lower() == root.drive.lower():
+        raise ValueError('independent fixed disk required')
+    import tempfile
+    folder = None
+    for name in ('A','B'):
+        data = verify(root, source, system_pins, used=True)
+        if folder is None:
+            folder = Path(tempfile.mkdtemp(prefix='Gate85-', dir=destination))
+            print('Local evidence:',folder,flush=True)
+        target = folder/name
+        target.mkdir()
+        with (target/field.evidence.LOG).open('xb') as out:
+            if out.write(data)!=len(data):
+                raise OSError('incomplete local copy')
+    report = field.budget(field.evidence.inspect(folder/'A',folder/'B'))
+    with (folder/'result.json').open('x',encoding='utf8') as out:
+        json.dump(report,out,indent=2)
+    return report
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('letter', type=str.upper)
     parser.add_argument('reference', type=Path)
+    parser.add_argument('--collect',type=Path)
     args = parser.parse_args()
     if not re.fullmatch('[A-Z]',args.letter):
         parser.error('single Windows drive letter required')
@@ -78,4 +116,9 @@ if __name__=='__main__':
     if root.drive == args.reference.resolve().drive:
         parser.error('independent local reference required')
     pins = json.loads(args.reference.read_bytes())
-    print(json.dumps(verify(root,field.TARGET/'Gate0'/'USB',pins)))
+    source = field.TARGET/'Gate0'/'USB'
+    if args.collect:
+        report=collect(root,source,pins,args.collect)
+        print(json.dumps({k:report.get(k) for k in ('installation','status','flags')}))
+        raise SystemExit(3 if report.get('status')=='STOP' else 2 if report.get('flags') else 0)
+    print(json.dumps(verify(root,source,pins)))

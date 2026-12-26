@@ -30,6 +30,8 @@
 
 - 85-14 · 24번 순정 차단 중 DOWN 누락 재현. 준비 후 한 번씩 중지·재개 3건과 재부팅 슬롯 보존 확인. 개선형 37에서 22번 복귀 직전 후방 진입 차단, ARM 및 오프라인 CE 회귀. [계측](research/gd13my-hardware-acceleration/oasis85/GUIDANCE.md).
 
+- 85-15 · 최종 32 KiB USB 파티션 두 번 전체 SHA 일치, 논리 재인식 및 파일 대조 통과. [아침 절차](research/gd13my-hardware-acceleration/oasis85/FIELD.md). 2회 독립 판독·PC 저장 도구 9건 통과. 물리 재삽입·차량 미확인.
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

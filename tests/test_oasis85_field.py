@@ -60,6 +60,41 @@ class Medium(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.verify()
 
+    def collect(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as folder:
+            if self.root.drive and self.root.drive.lower()==Path(folder).drive.lower():
+                self.skipTest('two local drives required for this integration test')
+            return m.collect(self.root,None,self.pins,Path(folder))
+
+    def test_unused_never_archived(self):
+        with self.assertRaisesRegex(ValueError,'unused'):
+            self.collect()
+
+    def test_marker_stop_after_copy(self):
+        log=self.kit/'gate0_probe.log'
+        raw=b'OASIS43 gate0_probe NEW\r\nBEGIN gate0_probe tick=7\r\nFAIL install.a_unknown tick=8\r\n'
+        log.write_bytes(raw)
+        report=self.collect()
+        self.assertEqual(report['status'],'STOP')
+        self.assertEqual(log.read_bytes(),raw)
+
+    def test_edited_between_reads(self):
+        from test_oasis61_field import example
+        log=self.kit/'gate0_probe.log'
+        log.write_bytes(example())
+        original=m.verify
+        def change(*args,**kw):
+            result=original(*args,**kw)
+            log.write_bytes(example()+b'\r\n')
+            return result
+        with patch.object(m,'verify',side_effect=change),self.assertRaises(ValueError):
+            self.collect()
+
+    def test_completed_report_never_approves(self):
+        from test_oasis61_field import example
+        (self.kit/'gate0_probe.log').write_bytes(example())
+        self.assertEqual(self.collect()['installation'],'HOLD')
+
     def test_missing_license(self):
         (self.kit/'BEARSSL.txt').unlink()
         with self.assertRaises(ValueError):
