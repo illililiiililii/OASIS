@@ -28,6 +28,8 @@
 
 - 85-13 · 아침 현장 요청 이후 승인된 단일 USB에 32 KiB FAT32 Gate0만 준비. [검사](research/gd13my-hardware-acceleration/oasis85/MEDIA.md) 원본 3건·시스템 메타데이터 2건 일치. 실물 재연결과 본체 상태 확인 전 사용 금지. A009·118·119 각 44건 일치, 설치 HOLD.
 
+- 85-14 · 24번 순정 차단 중 DOWN 누락 재현. 준비 후 한 번씩 중지·재개 3건과 재부팅 슬롯 보존 확인. 개선형 37에서 22번 복귀 직전 후방 진입 차단, ARM 및 오프라인 CE 회귀. [계측](research/gd13my-hardware-acceleration/oasis85/GUIDANCE.md).
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

@@ -43,6 +43,7 @@ uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
 }
 static unsigned owners;
 H GetWindow(H h,unsigned op){
+    if(mask==32768 && ++owners==2)mask|=8; /* Camera.Active during owner recheck */
     if((mask&2048) && ++owners>1)return (H)8;
     return mask&128?(H)8:(H)5;
 }
@@ -75,6 +76,10 @@ int exercise(void){
         parked=1;
         if(resume78(touch78,(H)5)||!parked||sent||called)return mask;
     }
+#ifdef OASIS_LAST85
+    mask=32768;owners=0;
+    if(resume78(touch78,(H)5)||!(mask&8)||!parked||sent||called)return 1009;
+#endif
     mask=0;
     if(!resume78(touch78,(H)5)||parked||sent!=1||called)return 1001;
     if(resume78(touch78,(H)5)||parked||sent!=2||called)return 1002;

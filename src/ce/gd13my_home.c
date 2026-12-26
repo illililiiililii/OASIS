@@ -1086,6 +1086,11 @@ static int link62(CE_HANDLE map,unsigned op)
                     FindWindowW(projection_class,0)!=w || GetWindow(w,4)!=owner))
         return 0;
 #endif
+#ifdef OASIS_LAST85
+    /* Camera.Active may change while the final service/HWND lookups run.
+       Reject a stale Home handoff here; receiver-side checks still apply. */
+    if(expected && op==O62_RESUME && !i30_stock_display_safe())return 0;
+#endif
     int result=SendMessageW(w,O62_MESSAGE,op,(int32_t)owner);
     if(from_menu && result==O62_HANDLED && !IsWindowVisible(w) &&
        stock_home_active_shot()==24 && i30_stock_display_safe() && !stock_home_tpeg_visible())

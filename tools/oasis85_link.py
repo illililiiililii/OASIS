@@ -1,4 +1,4 @@
-"""PC36: navigate to the existing setting, change and restore via stock taps."""
+"""PC36/37: navigate to the existing setting, change and restore via stock taps."""
 import sys
 from PIL import Image, ImageChops
 from oasis77_media import Route77, home, phone
@@ -34,5 +34,5 @@ if __name__=='__main__':
         raise ValueError('use a fresh link85 tag')
     home.Home=Links85
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=36)
+    phone.main(audio50='claim56',offline55=tag,map65=37 if tag.startswith("link85guard") else 36)
     check(home.lab.WORK/'astra62'/tag)

@@ -35,6 +35,10 @@ class Settings63(unittest.TestCase):
     def test_home_launch_with_stale_window(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80', '-DOASIS_LAUNCH81')
 
+    def test_camera_during_home_owner_snapshot(self):
+        arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80',
+                                    '-DOASIS_LAUNCH81', '-DOASIS_LAST85')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 
