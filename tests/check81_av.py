@@ -7,8 +7,10 @@ import pefile
 from media17_lab import build, AV_EXE
 
 
-def exercise(binary):
-    if sha256(binary).hexdigest()!='0f99eb0f50aa05fed5391a683e50ae8e74e74e11304b2e194186cb83b2be2cd3':
+def exercise(binary,variant=27):
+    expected={27:'0f99eb0f50aa05fed5391a683e50ae8e74e74e11304b2e194186cb83b2be2cd3',
+              38:'3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097'}
+    if sha256(binary).hexdigest()!=expected[variant]:
         raise ValueError('wrong AV')
     pe=pefile.PE(data=binary)
     data=pe.get_memory_mapped_image()
@@ -60,6 +62,10 @@ def exercise(binary):
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('assertions required')
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--variant',choices=(27,38),type=int,default=27)
+    variant=parser.parse_args().variant
     exercise(build(bluetooth=True,home54=True,home55=True,native55=True,home56=True,
                    home58=True,home59=True,home60=True,home61=True,home62=True,home63=True,
-                   map64=True,map65=27)[AV_EXE])
+                   map64=True,map65=variant)[AV_EXE],variant)

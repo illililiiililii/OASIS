@@ -34,6 +34,8 @@
 
 - 85-16 · 현재 Gate47의 119개 전수 목록을 재사용해 구형 Shared 중복 수집 방지. 45의 DiskA·DiskA3 하한과 고정 목록 검증을 2회 판독에 연계. 10건 통과, 보관 probe3 불완전 로그 보류 확인.
 
+- 85-17 · PC38에서 37의 미디어·BT·복귀 보호와 27의 후방 경로 결합. 첫 번호 8→5, 부분 복사 실패와 통과 각 1회. 설정 8회 복원·46쌍, ARM 불일치 26건, offline --join85 재독 통과. 실제 설치 금지. [관측](research/gd13my-hardware-acceleration/oasis85/REAR.md).
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

@@ -18,3 +18,5 @@ i30usb.dll 266240 B · 1246170a6acf1ae87d1cabe9b0b74f55329bd8fc334f2309ac73b808e
 python -B tools/oasis58_live.py --preflight --name pre85bbase --first dsp --prompt59 --probe60 --product61 base --trace-primary61 --manual-exit --controls --stage64 late71 --independent69 --lc78 --sat84 --prefix81 --borrow83 --borrow85 --ddi76
 python -B tools/oasis58_live.py --preflight --name pre85bhome63 --first dsp --prompt59 --probe60 --product61 home63 --enhanced --paired84 --trace-primary61 --manual-exit --controls --stage64 late71 --independent69 --lc78 --sat84 --prefix81 --borrow83 --borrow85 --ddi76
 ```
+
+PC38은 위 개선형 명령에 --join85와 새 이름 pre85final38을 사용했다. paired84·borrow85·preflight를 함께 요구한다. AV 덮개 646개, UI 파일 3개 7,486,464 B 재독, PC VID1 확인. 이 결합은 이미지 준비 검사이고 후방 CE 세션에 실제 폰을 결합한 결과가 아니다.

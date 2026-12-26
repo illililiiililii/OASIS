@@ -750,6 +750,7 @@ if __name__=='__main__':
                          help='isolated PC late71: planar fixed-point AAC clip loop')
     group79.add_argument('--clip79', action='store_true',
                          help='PC only: packed output and bounded scalar clipping on lc78')
+    parser.add_argument('--join85', action='store_true', help='PC38 rear81 + media and camera guard, preflight only')
     parser.add_argument('--borrow85', action='store_true', help='PC preflight: no speculative IN without event; paired84 selects BT85')
     parser.add_argument('--paired84', action='store_true', help='offline enhanced 31 with sat84')
     parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
@@ -768,6 +769,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     if (args.pack79 or args.clip79 or args.planes81 or args.integer82) and not args.lc78:
         parser.error('pack79/clip79/planes81/integer82 require --lc78')
+    if args.join85 and not (args.preflight and args.borrow85 and args.paired84):
+        parser.error('join85 requires offline enhanced borrow85')
     if args.borrow85 and not (args.preflight and args.sat84 and not args.paired83):
         parser.error('borrow85 requires separate offline sat84 preflight')
     if args.sat84 and not (args.lc78 and args.borrow83 and args.independent_dsp and

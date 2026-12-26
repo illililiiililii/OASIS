@@ -1,0 +1,477 @@
+{
+ "viewer85a": {
+  "acquisition": "FAIL: missing acquisition evidence",
+  "viewer": [
+   {
+    "tick": 25075569,
+    "frame": 2,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25082123,
+    "frame": 4,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25093924,
+    "frame": 7,
+    "number": null,
+    "rows": 53,
+    "column": 0,
+    "keys": 34395
+   },
+   {
+    "tick": 25098643,
+    "frame": 9,
+    "number": 8,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   }
+  ],
+  "phases": [
+   [
+    "0x78290",
+    1615707
+   ],
+   [
+    "0x790e0",
+    262359
+   ]
+  ],
+  "irq": [
+   [
+    1,
+    "dma",
+    0,
+    null
+   ],
+   [
+    1,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    2,
+    "dma",
+    0,
+    null
+   ],
+   [
+    2,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    3,
+    "dma",
+    0,
+    null
+   ],
+   [
+    3,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    4,
+    "dma",
+    0,
+    null
+   ],
+   [
+    4,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    5,
+    "dma",
+    0,
+    null
+   ],
+   [
+    5,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    6,
+    "dma",
+    0,
+    null
+   ],
+   [
+    6,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    7,
+    "dma",
+    0,
+    null
+   ],
+   [
+    7,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    8,
+    "dma",
+    360777,
+    7
+   ],
+   [
+    8,
+    "w1c",
+    360777,
+    7
+   ]
+  ]
+ },
+ "join85b": {
+  "acquisition": "FAIL: unverified LCD",
+  "viewer": [
+   {
+    "tick": 25084721,
+    "frame": 1,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25091013,
+    "frame": 2,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25094945,
+    "frame": 4,
+    "number": null,
+    "rows": 379,
+    "column": 0,
+    "keys": 280414
+   },
+   {
+    "tick": 25098091,
+    "frame": 5,
+    "number": 4,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25104383,
+    "frame": 7,
+    "number": 6,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25110413,
+    "frame": 8,
+    "number": 7,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25122735,
+    "frame": 12,
+    "number": 11,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   }
+  ],
+  "phases": [
+   [
+    "0x790e0",
+    274259
+   ]
+  ],
+  "irq": [
+   [
+    1,
+    "dma",
+    0,
+    null
+   ],
+   [
+    1,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    2,
+    "dma",
+    0,
+    null
+   ],
+   [
+    2,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    3,
+    "dma",
+    0,
+    null
+   ],
+   [
+    3,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    4,
+    "dma",
+    210803,
+    null
+   ],
+   [
+    4,
+    "w1c",
+    212762,
+    null
+   ],
+   [
+    5,
+    "dma",
+    360777,
+    4
+   ],
+   [
+    5,
+    "w1c",
+    360777,
+    4
+   ],
+   [
+    6,
+    "dma",
+    360777,
+    5
+   ],
+   [
+    6,
+    "w1c",
+    360777,
+    5
+   ],
+   [
+    7,
+    "dma",
+    360777,
+    6
+   ],
+   [
+    7,
+    "w1c",
+    360777,
+    6
+   ],
+   [
+    8,
+    "dma",
+    360777,
+    7
+   ],
+   [
+    8,
+    "w1c",
+    360777,
+    7
+   ]
+  ]
+ },
+ "join85repeat": {
+  "acquisition": "pass",
+  "viewer": [
+   {
+    "tick": 25065077,
+    "frame": 1,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25070845,
+    "frame": 2,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25074777,
+    "frame": 4,
+    "number": null,
+    "rows": 0,
+    "column": 0,
+    "keys": 0
+   },
+   {
+    "tick": 25077923,
+    "frame": 5,
+    "number": 4,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25083691,
+    "frame": 6,
+    "number": 5,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25088148,
+    "frame": 8,
+    "number": 7,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   },
+   {
+    "tick": 25100207,
+    "frame": 11,
+    "number": 10,
+    "rows": 480,
+    "column": 0,
+    "keys": 360777
+   }
+  ],
+  "phases": [
+   [
+    "0x790e0",
+    249646
+   ]
+  ],
+  "irq": [
+   [
+    1,
+    "dma",
+    0,
+    null
+   ],
+   [
+    1,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    2,
+    "dma",
+    0,
+    null
+   ],
+   [
+    2,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    3,
+    "dma",
+    0,
+    null
+   ],
+   [
+    3,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    4,
+    "dma",
+    0,
+    null
+   ],
+   [
+    4,
+    "w1c",
+    0,
+    null
+   ],
+   [
+    5,
+    "dma",
+    360777,
+    4
+   ],
+   [
+    5,
+    "w1c",
+    360777,
+    4
+   ],
+   [
+    6,
+    "dma",
+    360777,
+    5
+   ],
+   [
+    6,
+    "w1c",
+    360777,
+    5
+   ],
+   [
+    7,
+    "dma",
+    360777,
+    6
+   ],
+   [
+    7,
+    "w1c",
+    360777,
+    6
+   ],
+   [
+    8,
+    "dma",
+    360777,
+    7
+   ],
+   [
+    8,
+    "w1c",
+    360777,
+    7
+   ]
+  ]
+ }
+}
