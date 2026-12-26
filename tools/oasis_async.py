@@ -148,6 +148,11 @@ class Independent:
         if self.job or not p.active or self.options.current_tag != 0x803:
             raise RuntimeError('invalid decode submission')
         self.before = self.ring()
+        # Independent decode has one credit. W1C can precede stock receive(),
+        # which consumes the RX count. Never overwrite a live descriptor.
+        if unpack_from('<I', self.before, 0x54)[0]:
+            self.failed = True
+            raise ValueError('unconsumed RX before decode')
         self.mem.ring = self.before
         self.tick = tick
         self.identity = p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token

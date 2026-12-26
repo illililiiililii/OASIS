@@ -1,0 +1,129 @@
+{
+  "cycles": 14,
+  "retired": 280,
+  "seconds": 670.803,
+  "window": 7,
+  "resources": {
+    "private": {
+      "first": 79015936,
+      "last": 78422016,
+      "peak": 80154624,
+      "early": 77197312,
+      "late": 77008896
+    },
+    "rss": {
+      "first": 92000256,
+      "last": 93409280,
+      "peak": 94003200,
+      "early": 92504064,
+      "late": 93081600
+    },
+    "handles": {
+      "first": 239,
+      "last": 229,
+      "peak": 239,
+      "early": 229,
+      "late": 229
+    },
+    "threads": {
+      "first": 7,
+      "last": 1,
+      "peak": 7,
+      "early": 1,
+      "late": 1
+    },
+    "code": {
+      "early": 4096,
+      "late": 4096,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 60768256,
+      "late": 60579840,
+      "low": 58855424,
+      "peak": 63705088,
+      "last": 61984768
+    },
+    "other": {
+      "early": 61440,
+      "late": 73728,
+      "low": 57344,
+      "peak": 90112,
+      "last": 69632
+    },
+    "blocks": {
+      "early": 314240,
+      "late": 314185,
+      "low": 314176,
+      "peak": 314607,
+      "last": 314185
+    },
+    "regions": {
+      "early": 177,
+      "late": 203,
+      "low": 165,
+      "peak": 217,
+      "last": 196
+    },
+    "allocated": {
+      "early": 15939554,
+      "late": 15978946,
+      "low": 15939554,
+      "peak": 15992186,
+      "last": 15978946
+    },
+    "committed": {
+      "early": 35717120,
+      "late": 39346176,
+      "low": 31514624,
+      "peak": 40546304,
+      "last": 39997440
+    },
+    "reserved": {
+      "early": 52314112,
+      "late": 68894720,
+      "low": 52314112,
+      "peak": 68894720,
+      "last": 68894720
+    },
+    "slack": {
+      "early": 19777566,
+      "late": 23360610,
+      "low": 15575070,
+      "peak": 24554118,
+      "last": 24018494
+    }
+  },
+  "irq": {
+    "read": 448,
+    "w1c": 448,
+    "transfers": 17920,
+    "distinct_reads": 17920,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 7,
+      "private": 77197312,
+      "writable": 60768256,
+      "blocks": 314240,
+      "allocated": 15939554,
+      "committed": 35717120
+    },
+    {
+      "start": 8,
+      "end": 14,
+      "private": 77008896,
+      "writable": 60579840,
+      "blocks": 314185,
+      "allocated": 15978946,
+      "committed": 39346176
+    }
+  ],
+  "released_objects": 98,
+  "trim": []
+}

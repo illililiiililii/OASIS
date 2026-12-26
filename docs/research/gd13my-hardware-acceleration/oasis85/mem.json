@@ -1,0 +1,153 @@
+{
+  "cycles": 100,
+  "retired": 3600,
+  "seconds": 7688.007,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 77504512,
+      "last": 88289280,
+      "peak": 91693056,
+      "early": 80242688.0,
+      "late": 87797760.0
+    },
+    "rss": {
+      "first": 93515776,
+      "last": 101167104,
+      "peak": 102895616,
+      "early": 94834688.0,
+      "late": 101156864.0
+    },
+    "handles": {
+      "first": 239,
+      "last": 229,
+      "peak": 239,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 63762432.0,
+      "late": 71288832.0,
+      "low": 61059072,
+      "peak": 75186176,
+      "last": 71790592
+    },
+    "other": {
+      "early": 96256.0,
+      "late": 108544.0,
+      "low": 73728,
+      "peak": 135168,
+      "last": 106496
+    },
+    "blocks": {
+      "early": 314135.0,
+      "late": 314133.0,
+      "low": 314118,
+      "peak": 314508,
+      "last": 314126
+    },
+    "regions": {
+      "early": 205.5,
+      "late": 238.5,
+      "low": 183,
+      "peak": 275,
+      "last": 230
+    }
+  },
+  "irq": {
+    "read": 4800,
+    "w1c": 4800,
+    "transfers": 230400,
+    "distinct_reads": 230400,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 80242688.0,
+      "writable": 63762432.0,
+      "blocks": 314135.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 80949248.0,
+      "writable": 64452608.0,
+      "blocks": 314129.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 80031744.0,
+      "writable": 63547392.0,
+      "blocks": 314131.5
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 79992832.0,
+      "writable": 63508480.0,
+      "blocks": 314130.5
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 81321984.0,
+      "writable": 64825344.0,
+      "blocks": 314135.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 81014784.0,
+      "writable": 64522240.0,
+      "blocks": 314126.0
+    },
+    {
+      "start": 61,
+      "end": 70,
+      "private": 81272832.0,
+      "writable": 64772096.0,
+      "blocks": 314129.5
+    },
+    {
+      "start": 71,
+      "end": 80,
+      "private": 88043520.0,
+      "writable": 71540736.0,
+      "blocks": 314129.0
+    },
+    {
+      "start": 81,
+      "end": 90,
+      "private": 88655872.0,
+      "writable": 72159232.0,
+      "blocks": 314129.5
+    },
+    {
+      "start": 91,
+      "end": 100,
+      "private": 87797760.0,
+      "writable": 71288832.0,
+      "blocks": 314133.0
+    }
+  ],
+  "released_objects": 700,
+  "trim": []
+}

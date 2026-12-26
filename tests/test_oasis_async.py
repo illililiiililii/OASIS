@@ -98,6 +98,17 @@ class Handoff(unittest.TestCase):
                 self.fail('no DMA barrier')
             sleep(0.001)
 
+    def test_unconsumed_rx_blocks_decode_before_dma(self):
+        # IRQ W1C alone cannot retire the pending RX descriptor.
+        pack_into('<I', self.arm.mem[RING], 0x54, 1)
+        with self.assertRaisesRegex(ValueError, 'unconsumed RX'):
+            self.dsp.issue(0x803, 12)
+        self.assertIsNone(self.dsp.job)
+        self.assertTrue(self.dsp.failed)
+        self.assertEqual(self.p.foot.size, PIXELS)
+        self.assertFalse(any(self.p.map))
+        self.assertNotIn(DEST, self.arm.writes)
+
     def test_preemption_and_order(self):
         notified = []
         def rear(*args):
@@ -147,6 +158,9 @@ class Handoff(unittest.TestCase):
                     p.check_return(self.arm)
                 self.arm.mem_write(p.published,bytes(32))
                 p.check_return(self.arm)
+                # Model stock receive() consuming the previous descriptor.
+                self.assertEqual(self.arm.mem_read(RING+0x54,4),pack('<I',1))
+                self.arm.mem_write(RING+0x54,bytes(4))
             p.submit(self.arm,self.payload)
             self.dsp.issue(0x803,seq)
             self.dsp.job.result(3)
