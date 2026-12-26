@@ -278,6 +278,7 @@ if __name__ == '__main__':
                    help='synthetic mapped queue in the OS RAM range (offline only)')
     p.add_argument('--delay-reads', type=int, default=0, choices=range(17))
     p.add_argument('--count', type=int, default=6)
+    p.add_argument('--memory85',action='store_true',help='sample private committed regions after teardown')
     p.add_argument('--lifetimes84', action='store_true',
                    help='check private Python object lifetimes after complete replay teardown')
     p.add_argument('--repeat74', type=int, default=1,
@@ -296,6 +297,8 @@ if __name__ == '__main__':
         p.error('neutral control requires --dmb')
     if not __debug__ or not 2 <= args.gop <= args.count <= 120:
         p.error('use assertions and 2 <= gop <= count <= 120')
+    if args.memory85 and not args.lifetimes84:
+        p.error('--memory85 requires --lifetimes84')
     if args.lifetimes84 and args.repeat74 == 1:
         p.error('lifetime audit requires multiple cycles')
     if args.repeat74 == 1:
@@ -338,6 +341,9 @@ if __name__ == '__main__':
                 if len(args.watch84) != 7 or live:
                     raise ValueError(('retained replay objects', cycle+1, live))
                 observations.update(released84=len(args.watch84))
+            if args.memory85:
+                from oasis85_memory import sample
+                observations.update(memory85=sample())
             mem = proc.memory_info()
             print(json.dumps(dict(cycle=cycle+1, retired=len(signature), **observations,
                                   elapsed=round(monotonic()-start, 3), rss=mem.rss,

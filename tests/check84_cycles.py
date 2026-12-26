@@ -2,13 +2,19 @@
 from check84_audio import Library, Path, signal, wrap, sys, monotonic, json
 
 
-def run(paths, sessions, *, flush=False):
+def run(paths, sessions, *, flush=False, observe=False, interval=0):
     import psutil
     from unicorn.arm_const import UC_ARM_REG_PC
     proc=psutil.Process()
     if not __debug__ or len(paths)!=2 or not 2<=sessions<=200:
         raise ValueError('two DLLs and 2..200 sessions')
+    if not 0<=interval<=sessions or (flush and interval):
+        raise ValueError('choose one STOP policy, within the session count')
     a,b=map(Library,paths)
+    if observe:
+        from oasis85_memory import sample
+        print('TCG buffer', a.cpu.ctl_get_tcg_buffer_size(), b.cpu.ctl_get_tcg_buffer_size(),
+              file=sys.stderr, flush=True)
     t=monotonic()
     total=0
     peak=0
@@ -43,11 +49,13 @@ def run(paths, sessions, *, flush=False):
         assert i==512+k%19
         for dll in (a,b):
             assert dll.stop()==0 and dll.call('used')==0
-        if flush:
+        cleared = flush or bool(interval and (k+1)%interval==0)
+        if cleared:
             # Host-only sensitivity run. No changes to guest allocations.
             for dll in (a,b):
                 dll.cpu.ctl_flush_tb()
-        print(json.dumps(dict(flush=flush,private=proc.memory_info().private,session=k+1,matched=total,seconds=round(monotonic()-t,2),
+        detail = {'host': sample()} if observe else {}
+        print(json.dumps(dict(**detail,flush=cleared,private=proc.memory_info().private,session=k+1,matched=total,seconds=round(monotonic()-t,2),
                               max_heap=peak,max_commit=b.high)),flush=True)
     for dll in (a,b):
         dll.detach()
@@ -56,5 +64,11 @@ def run(paths, sessions, *, flush=False):
 
 
 if __name__=='__main__':
-    flush=sys.argv[1]=='--flush'
-    run([Path(p) for p in sys.argv[2+flush:]],int(sys.argv[1+flush]),flush=flush)
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--flush',action='store_true')
+    parser.add_argument('--interval',type=int,default=0,help='PC TB cleanup every N complete STOP pairs')
+    parser.add_argument('--observe',action='store_true')
+    parser.add_argument('sessions',type=int)
+    parser.add_argument('paths',nargs=2,type=Path)
+    run(**vars(parser.parse_args()))
