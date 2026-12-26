@@ -1,0 +1,195 @@
+{
+  "cycles": 90,
+  "retired": 3240,
+  "seconds": 5147.296,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 79994880,
+      "last": 90247168,
+      "peak": 90247168,
+      "early": 79917056.0,
+      "late": 87967744.0
+    },
+    "rss": {
+      "first": 94547968,
+      "last": 101801984,
+      "peak": 103038976,
+      "early": 95109120.0,
+      "late": 101701632.0
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 63447040.0,
+      "late": 71481344.0,
+      "low": 60698624,
+      "peak": 73756672,
+      "last": 73756672
+    },
+    "other": {
+      "early": 98304.0,
+      "late": 104448.0,
+      "low": 77824,
+      "peak": 122880,
+      "last": 106496
+    },
+    "blocks": {
+      "early": 314393.5,
+      "late": 314391.0,
+      "low": 314368,
+      "peak": 314742,
+      "last": 314394
+    },
+    "regions": {
+      "early": 218.0,
+      "late": 224.0,
+      "low": 185,
+      "peak": 263,
+      "last": 218
+    },
+    "allocated": {
+      "early": 15968528.0,
+      "late": 15981114.0,
+      "low": 15940242,
+      "peak": 15992922,
+      "last": 15981114
+    },
+    "committed": {
+      "early": 40273920.0,
+      "late": 42999808.0,
+      "low": 34967552,
+      "peak": 46346240,
+      "last": 44851200
+    },
+    "reserved": {
+      "early": 68861952.0,
+      "late": 68861952.0,
+      "low": 52281344,
+      "peak": 68861952,
+      "last": 68861952
+    },
+    "slack": {
+      "early": 24294810.0,
+      "late": 27018694.0,
+      "low": 19027310,
+      "peak": 30365126,
+      "last": 28870086
+    }
+  },
+  "irq": {
+    "read": 4320,
+    "w1c": 4320,
+    "transfers": 207360,
+    "distinct_reads": 207360,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 19440,
+    "released84": 630
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 79917056.0,
+      "writable": 63447040.0,
+      "blocks": 314393.5,
+      "allocated": 15968528.0,
+      "committed": 40273920.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 81893376.0,
+      "writable": 65406976.0,
+      "blocks": 314386.0,
+      "allocated": 15979370.0,
+      "committed": 41275392.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 81090560.0,
+      "writable": 64602112.0,
+      "blocks": 314393.0,
+      "allocated": 15980242.0,
+      "committed": 42557440.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 81297408.0,
+      "writable": 64815104.0,
+      "blocks": 314384.5,
+      "allocated": 15981114.0,
+      "committed": 42059776.0
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 81764352.0,
+      "writable": 65277952.0,
+      "blocks": 314386.0,
+      "allocated": 15981114.0,
+      "committed": 44056576.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 81068032.0,
+      "writable": 64577536.0,
+      "blocks": 314387.0,
+      "allocated": 15981114.0,
+      "committed": 44175360.0
+    },
+    {
+      "start": 61,
+      "end": 70,
+      "private": 82444288.0,
+      "writable": 65957888.0,
+      "blocks": 314387.0,
+      "allocated": 15981114.0,
+      "committed": 44036096.0
+    },
+    {
+      "start": 71,
+      "end": 80,
+      "private": 86812672.0,
+      "writable": 70328320.0,
+      "blocks": 314387.0,
+      "allocated": 15981114.0,
+      "committed": 43935744.0
+    },
+    {
+      "start": 81,
+      "end": 90,
+      "private": 87967744.0,
+      "writable": 71481344.0,
+      "blocks": 314391.0,
+      "allocated": 15981114.0,
+      "committed": 42999808.0
+    }
+  ],
+  "released_objects": 630,
+  "trim": [],
+  "remaps_rejected": 9720
+}

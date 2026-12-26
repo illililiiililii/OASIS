@@ -36,6 +36,8 @@
 
 - 85-17 · PC38에서 37의 미디어·BT·복귀 보호와 27의 후방 경로 결합. 첫 번호 8→5, 부분 복사 실패와 통과 각 1회. 설정 8회 복원·46쌍, ARM 불일치 26건, offline --join85 재독 통과. 실제 설치 금지. [관측](research/gd13my-hardware-acceleration/oasis85/REAR.md).
 
+- 85-18 · 최종 PC DSP 90세션 3240장, 미반환 추적 객체 없음. 전용 +7.68 MiB 중 기본 힙 실제 할당 +12,586 B, 나머지 원인 완전 귀속 미완. PC38 순정 재부팅 슬롯·타이머 통과. [장기 결과](research/gd13my-hardware-acceleration/oasis85/DSP.md).
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.

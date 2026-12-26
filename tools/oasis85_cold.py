@@ -110,7 +110,7 @@ def main(tag):
         print('boot85 persisted through reboot and timed out',flush=True)
     sys.argv[1:]=['--menu80',tag]
     with patch.object(home,'run_card',boots):
-        phone.main(audio50='claim56',offline55=tag,map65=22)
+        phone.main(audio50='claim56',offline55=tag,map65=38 if tag.startswith('cold85join') else 22)
 
 
 if __name__=='__main__':

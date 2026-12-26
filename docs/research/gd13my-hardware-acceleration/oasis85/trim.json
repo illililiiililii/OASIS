@@ -1,0 +1,153 @@
+{
+  "cycles": 72,
+  "retired": 2592,
+  "seconds": 5592.66,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 77967360,
+      "last": 81633280,
+      "peak": 87535616,
+      "early": 79482880.0,
+      "late": 81577984.0
+    },
+    "rss": {
+      "first": 92622848,
+      "last": 95453184,
+      "peak": 101470208,
+      "early": 95553536.0,
+      "late": 95469568.0
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 63002624.0,
+      "late": 65114112.0,
+      "low": 61083648,
+      "peak": 71073792,
+      "last": 65175552
+    },
+    "other": {
+      "early": 96256.0,
+      "late": 98304.0,
+      "low": 57344,
+      "peak": 151552,
+      "last": 102400
+    },
+    "blocks": {
+      "early": 314273.5,
+      "late": 314276.5,
+      "low": 314264,
+      "peak": 314659,
+      "last": 314283
+    },
+    "regions": {
+      "early": 231.0,
+      "late": 254.5,
+      "low": 172,
+      "peak": 281,
+      "last": 263
+    }
+  },
+  "irq": {
+    "read": 3456,
+    "w1c": 3456,
+    "transfers": 165888,
+    "distinct_reads": 165888,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 79482880.0,
+      "writable": 63002624.0,
+      "blocks": 314273.5
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 80553984.0,
+      "writable": 64075776.0,
+      "blocks": 314270.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 80551936.0,
+      "writable": 64086016.0,
+      "blocks": 314273.5
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 80257024.0,
+      "writable": 63789056.0,
+      "blocks": 314274.0
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 80103424.0,
+      "writable": 63629312.0,
+      "blocks": 314272.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 80408576.0,
+      "writable": 63936512.0,
+      "blocks": 314273.5
+    },
+    {
+      "start": 61,
+      "end": 70,
+      "private": 80693248.0,
+      "writable": 64219136.0,
+      "blocks": 314272.0
+    }
+  ],
+  "released_objects": 504,
+  "trim": [
+    {
+      "cycle": 18,
+      "released": 4096,
+      "writable_delta": 4096
+    },
+    {
+      "cycle": 36,
+      "released": 4096,
+      "writable_delta": 4096
+    },
+    {
+      "cycle": 54,
+      "released": 8192,
+      "writable_delta": 8192
+    },
+    {
+      "cycle": 72,
+      "released": 12288,
+      "writable_delta": 8192
+    }
+  ]
+}

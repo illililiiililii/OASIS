@@ -1,0 +1,201 @@
+{
+  "cycles": 100,
+  "retired": 2000,
+  "seconds": 4640.639,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 78344192,
+      "last": 85078016,
+      "peak": 87908352,
+      "early": 78479360.0,
+      "late": 83214336.0
+    },
+    "rss": {
+      "first": 92393472,
+      "last": 100249600,
+      "peak": 100573184,
+      "early": 92416000.0,
+      "late": 99069952.0
+    },
+    "handles": {
+      "first": 239,
+      "last": 229,
+      "peak": 239,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 7,
+      "last": 1,
+      "peak": 7,
+      "early": 3.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 62023680.0,
+      "late": 66725888.0,
+      "low": 59412480,
+      "peak": 71405568,
+      "last": 68591616
+    },
+    "other": {
+      "early": 75776.0,
+      "late": 108544.0,
+      "low": 57344,
+      "peak": 122880,
+      "last": 106496
+    },
+    "blocks": {
+      "early": 314164.0,
+      "late": 314150.0,
+      "low": 314140,
+      "peak": 314571,
+      "last": 314150
+    },
+    "regions": {
+      "early": 199.0,
+      "late": 233.0,
+      "low": 174,
+      "peak": 256,
+      "last": 232
+    },
+    "allocated": {
+      "early": 15955109.0,
+      "late": 15978907.0,
+      "low": 15938083,
+      "peak": 15990715,
+      "last": 15978907
+    },
+    "committed": {
+      "early": 38653952.0,
+      "late": 45113344.0,
+      "low": 31559680,
+      "peak": 46243840,
+      "last": 45883392
+    },
+    "reserved": {
+      "early": 52301824.0,
+      "late": 68882432.0,
+      "low": 52301824,
+      "peak": 68882432,
+      "last": 68882432
+    },
+    "slack": {
+      "early": 22715869.0,
+      "late": 29134437.0,
+      "low": 15597349,
+      "peak": 30264933,
+      "last": 29904485
+    }
+  },
+  "irq": {
+    "read": 3200,
+    "w1c": 3200,
+    "transfers": 128000,
+    "distinct_reads": 128000,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 78479360.0,
+      "writable": 62023680.0,
+      "blocks": 314164.0,
+      "allocated": 15955109.0,
+      "committed": 38653952.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 77916160.0,
+      "writable": 61452288.0,
+      "blocks": 314156.0,
+      "allocated": 15977475.0,
+      "committed": 42424320.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 78338048.0,
+      "writable": 61890560.0,
+      "blocks": 314159.5,
+      "allocated": 15978191.0,
+      "committed": 43937792.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 78432256.0,
+      "writable": 61941760.0,
+      "blocks": 314162.0,
+      "allocated": 15978907.0,
+      "committed": 43376640.0
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 79968256.0,
+      "writable": 63479808.0,
+      "blocks": 314158.5,
+      "allocated": 15978907.0,
+      "committed": 43950080.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 79439872.0,
+      "writable": 62947328.0,
+      "blocks": 314163.0,
+      "allocated": 15978907.0,
+      "committed": 45232128.0
+    },
+    {
+      "start": 61,
+      "end": 70,
+      "private": 79077376.0,
+      "writable": 62586880.0,
+      "blocks": 314163.5,
+      "allocated": 15978907.0,
+      "committed": 45096960.0
+    },
+    {
+      "start": 71,
+      "end": 80,
+      "private": 79872000.0,
+      "writable": 63379456.0,
+      "blocks": 314157.0,
+      "allocated": 15978907.0,
+      "committed": 45232128.0
+    },
+    {
+      "start": 81,
+      "end": 90,
+      "private": 83750912.0,
+      "writable": 67272704.0,
+      "blocks": 314153.0,
+      "allocated": 15978907.0,
+      "committed": 45903872.0
+    },
+    {
+      "start": 91,
+      "end": 100,
+      "private": 83214336.0,
+      "writable": 66725888.0,
+      "blocks": 314150.0,
+      "allocated": 15978907.0,
+      "committed": 45113344.0
+    }
+  ],
+  "released_objects": 700,
+  "trim": []
+}

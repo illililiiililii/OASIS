@@ -236,7 +236,7 @@ def home_images(audio50, offline_mode, panel55, native55, *, map65=False):
 
 def main(controls=None, *, audio50=None, offline55=None, map65=False):
     if sys.argv[1:2]==["--menu80"]:
-        if map65 not in (22,37) or not offline55 or controls is not None or audio50!='claim56':
+        if map65 not in (22,37,38) or not offline55 or controls is not None or audio50!='claim56':
             raise ValueError('isolated OEM My Menu only')
     elif sys.argv[1:2]==["--preview66"]:
         if map65 not in (3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38) or not offline55 or controls is not None:
