@@ -30,7 +30,7 @@
 & 'D:\GD13MY-Dev-Interim\Workspace\astra85\Collect-Gate85.ps1'
 ```
 
-- STOP, 읽기 실패, 불일치, 미확인 항목은 진행 보류다. 정상 보고서도 설치 허가는 아니다. 기존 119개 APP, 관리자와 RBMedia, 추가 파일, DiskA·DiskA3, 전원·복구 조건 및 [설치 전후 증거](../oasis45/RECOVERY.md)를 독립적으로 검토한다. SW 벤치마크는 별도 단계와 매체가 필요하다.
+- STOP, 읽기 실패, 불일치, 미확인 항목은 진행 보류다. 정상 보고서도 설치 허가는 아니다. USB에 실린 Gate47 실행 파일과 소스가 Application·Shared 7개·model.bin을 모두 대상으로 한다. 45의 구형 APP 전용 로그용 절차를 그대로 적용하지 않는다. 로그 2개로 총 119개를 검사한다. 45의 PC 여유 공간 하한 DiskA 32 MiB와 DiskA3 8 MiB를 유지한다. 부족·미확인 시 보류한다. 기존 119개 APP, 관리자와 RBMedia, 추가 파일, DiskA·DiskA3, 전원·복구 조건 및 [설치 전후 증거](../oasis45/RECOVERY.md)를 독립적으로 검토한다. SW 벤치마크는 별도 단계와 매체가 필요하다.
 
 ## 실기 보류
 

@@ -95,6 +95,17 @@ class Medium(unittest.TestCase):
         (self.kit/'gate0_probe.log').write_bytes(example())
         self.assertEqual(self.collect()['installation'],'HOLD')
 
+    def test_both_reserves_required(self):
+        from oasis85_review import reserves
+        for name in ('DiskA','DiskA3'):
+            for key in ('available','free'):
+                v={d:dict(available=m,free=m) for d,m in [('DiskA',32<<20),('DiskA3',8<<20)]}
+                report=dict(status='OK',volumes=v,flags=[],installation='HOLD')
+                self.assertEqual(reserves(report)['flags'],[])
+                v[name][key]-=1
+                self.assertEqual(reserves(report)['flags'],[name+'_preinstall_reserve'])
+                self.assertEqual(report['installation'],'HOLD')
+
     def test_missing_license(self):
         (self.kit/'BEARSSL.txt').unlink()
         with self.assertRaises(ValueError):

@@ -98,7 +98,8 @@ def collect(root, source, system_pins, destination):
         with (target/field.evidence.LOG).open('xb') as out:
             if out.write(data)!=len(data):
                 raise OSError('incomplete local copy')
-    report = field.budget(field.evidence.inspect(folder/'A',folder/'B'))
+    from oasis85_review import review
+    report = review(folder)
     with (folder/'result.json').open('x',encoding='utf8') as out:
         json.dump(report,out,indent=2)
     return report

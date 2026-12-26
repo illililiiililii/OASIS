@@ -32,6 +32,8 @@
 
 - 85-15 · 최종 32 KiB USB 파티션 두 번 전체 SHA 일치, 논리 재인식 및 파일 대조 통과. [아침 절차](research/gd13my-hardware-acceleration/oasis85/FIELD.md). 2회 독립 판독·PC 저장 도구 9건 통과. 물리 재삽입·차량 미확인.
 
+- 85-16 · 현재 Gate47의 119개 전수 목록을 재사용해 구형 Shared 중복 수집 방지. 45의 DiskA·DiskA3 하한과 고정 목록 검증을 2회 판독에 연계. 10건 통과, 보관 probe3 불완전 로그 보류 확인.
+
 ## OASIS 84 · efd074a 이후
 
 - 84-1 · PC DSP 100회 재시작 자원 표본 검사기 추가. 2건 통과. astra84/soak.jsonl 누적 중. 후방 dispatch84a와 새 15.73GB 외장 매체 캐시 우회 판독 진행. 실기 HOLD.
