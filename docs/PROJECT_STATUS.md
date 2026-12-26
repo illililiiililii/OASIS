@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 85](research/gd13my-hardware-acceleration/oasis85/README.md) · 대상 USB에 Gate 0 진단만 준비했다. [현장 순서](research/gd13my-hardware-acceleration/oasis85/FIELD.md). 후방 첫 검정·부분 표시 P0 미해결. PC38을 실차에 적용하지 않는다.
+
 [OASIS 84](research/gd13my-hardware-acceleration/oasis84/README.md) · PC DSP 리셋·반환, 정수 AAC 및 AV 분리 경합 개선. 선별 242건 통과. 후방 최초 검정 P0와 순정 안내 입력 누락은 열려 있다. 새 USB는 비파괴 판독만 통과. 차량 사용 HOLD.
 
 [OASIS 83](research/gd13my-hardware-acceleration/oasis83/README.md) · DSP 종료 중 소유권 및 홈 조작 경합 수정. 회귀 211건 통과. 최초 후방 검정 및 실폰 음악 재합류 미해결. 실기 HOLD.
