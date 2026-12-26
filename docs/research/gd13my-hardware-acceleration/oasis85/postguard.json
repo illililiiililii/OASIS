@@ -1,0 +1,100 @@
+{
+  "cycles": 6,
+  "retired": 216,
+  "seconds": 447.26,
+  "window": 3,
+  "resources": {
+    "private": {
+      "first": 78094336,
+      "last": 78532608,
+      "peak": 79671296,
+      "early": 78094336,
+      "late": 78532608
+    },
+    "rss": {
+      "first": 93179904,
+      "last": 94879744,
+      "peak": 95866880,
+      "early": 93368320,
+      "late": 94879744
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229,
+      "late": 229
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1,
+      "late": 1
+    },
+    "code": {
+      "early": 4096,
+      "late": 4096,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 61657088,
+      "late": 62070784,
+      "low": 60657664,
+      "peak": 63176704,
+      "last": 62070784
+    },
+    "other": {
+      "early": 65536,
+      "late": 90112,
+      "low": 57344,
+      "peak": 122880,
+      "last": 90112
+    },
+    "blocks": {
+      "early": 314456,
+      "late": 314352,
+      "low": 314346,
+      "peak": 314726,
+      "last": 314346
+    },
+    "regions": {
+      "early": 171,
+      "late": 214,
+      "low": 167,
+      "peak": 229,
+      "last": 214
+    }
+  },
+  "irq": {
+    "read": 288,
+    "w1c": 288,
+    "transfers": 13824,
+    "distinct_reads": 13824,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 1296,
+    "released84": 42
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 3,
+      "private": 78094336,
+      "writable": 61657088,
+      "blocks": 314456
+    },
+    {
+      "start": 4,
+      "end": 6,
+      "private": 78532608,
+      "writable": 62070784,
+      "blocks": 314352
+    }
+  ],
+  "released_objects": 42,
+  "trim": [],
+  "remaps_rejected": 648
+}

@@ -9,6 +9,27 @@ class MBI(c.Structure):
                 ('protect', c.c_uint32), ('kind', c.c_uint32)]
 
 
+class HeapSummary(c.Structure):
+    _fields_ = [('cb', c.c_uint32), ('allocated', c.c_size_t), ('committed', c.c_size_t),
+                ('reserved', c.c_size_t), ('reserve_max', c.c_size_t)]
+
+
+def process_heap():
+    """Windows default heap only. Does not include all private allocations."""
+    k = c.WinDLL('kernel32', use_last_error=True)
+    get = k.GetProcessHeap
+    get.restype = c.c_void_p
+    measure = k.HeapSummary
+    measure.argtypes = (c.c_void_p, c.c_uint32, c.POINTER(HeapSummary))
+    status = HeapSummary(c.sizeof(HeapSummary))
+    if not measure(get(), 0, c.byref(status)):
+        raise c.WinError(c.get_last_error())
+    if not 0 < status.allocated <= status.committed <= status.reserved:
+        raise ValueError('inconsistent host heap accounting')
+    return dict(allocated=status.allocated, committed=status.committed,
+                reserved=status.reserved, slack=status.committed-status.allocated)
+
+
 def sample():
     if sys.platform != 'win32' or c.sizeof(MBI) != 48:
         raise ValueError('requires a 64-bit Windows replay host')

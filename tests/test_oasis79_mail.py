@@ -43,9 +43,36 @@ class Mail(unittest.TestCase):
         s.submit(m.cpu,cmd)
         m.session.issue(0x803,10)
         m.session.job.result(timeout=3)
+        if self._testMethodName=='test_remap_before_poll_cannot_publish':
+            return
         self.assertTrue(m._service_dsp(m.cpu))
         self.assertTrue(m.irq_pending())
         self.assertIsNotNone(s.pending)
+
+    def test_remap_before_poll_cannot_publish(self):
+        m=self.m
+        before=list(m.cpu.writes)
+        m.queue_pa+=65536
+        with self.assertRaisesRegex(ValueError,'queue owner'):
+            m._service_dsp(m.cpu)
+        self.assertEqual(before,m.cpu.writes)
+        self.assertFalse(m.pending)
+        self.assertIsNotNone(m.session.job)
+        m.queue_pa=fake.RING
+        with self.assertRaisesRegex(ValueError,'queue owner'):
+            m._service_dsp(m.cpu)
+
+    def test_different_queue_before_post_never_read(self):
+        m=self.m
+        m.receive()
+        self.retire()
+        reads=[]
+        m.queue_entry=lambda *a: reads.append(a) or (0x803,0,0)
+        m.queue_pa+=65536
+        with self.assertRaisesRegex(ValueError,'queue owner'):
+            m.wr(0x40,0x803)
+        self.assertFalse(reads)
+        self.assertTrue(m.session.failed)
 
     def test_decode_irq_not_overwritten_by_control_after_read(self):
         m=self.m

@@ -390,6 +390,18 @@ class Handoff(unittest.TestCase):
         self.assertIsNone(self.dsp.job)
         self.assertEqual(self.arm.writes,[TOKEN])
 
+    def test_bus_owner_recheck_after_nested_operation(self):
+        def moved(cpu):
+            self.assertIs(cpu,self.arm)
+            raise ValueError('changed ARM bus mapping')
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        with self.assertRaisesRegex(ValueError,'ARM bus mapping'):
+            self.dsp.poll(moved)
+        with self.assertRaises(RuntimeError):
+            self.dsp.poll()
+        self.assertEqual(self.arm.writes,[TOKEN])
+
     def test_cancel_from_probe(self):
         def cancel(*args):
             raise ValueError('cancel handoff')

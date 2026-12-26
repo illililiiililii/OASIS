@@ -165,7 +165,7 @@ class Independent:
         self.options.dma_probe = self._dma if probe else None
         self.job = self.executor.submit(self._decode, value)
 
-    def poll(self):
+    def poll(self, check_owner=None):
         self.check()
         if self.job is None or self.in_probe:
             return None
@@ -198,6 +198,13 @@ class Independent:
             self.resume.set()
         if not self.job.done():
             return None
+        # The ARM probe may have dispatched a nested bus operation.
+        if check_owner is not None:
+            try:
+                check_owner(self.cpu)
+            except BaseException:
+                self.failed = True
+                raise
         self.failed = True
         reply, elapsed = self.job.result()
         p = self.options.surface

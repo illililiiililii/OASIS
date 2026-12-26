@@ -90,6 +90,17 @@ class DspMixin:
                 return value
         return super().read_mmio(cpu, offset, size, target)
 
+    def _guard_queue85(self, cpu):
+        # Bind bus reads and ARM publication to the worker's original ring.
+        # Once inconsistent, restoring just the address must not revive it.
+        owner = self.session
+        if (owner.failed or owner.closed or cpu is not self.cpu or cpu is not owner.cpu or
+                self.options is not owner.options or self.queue_pa != owner.mem.pa or
+                self.queue_pa != self.options.pa or not owner.owns_shadow()):
+            owner.failed = True
+            raise ValueError('lost DSP queue owner')
+        owner.check()
+
     def _guard_reset84(self, cpu):
         # Keep the private ownership ledger intact on an out-of-order reset.
         # A read of the mailbox alone is not an IRQ clear or ARM return.
@@ -174,6 +185,8 @@ class DspMixin:
                         raise ValueError('overlapping in-flight DSP transaction')
                     if self.reply is not None:
                         raise ValueError('pending response')
+                    if self.independent:
+                        self._guard_queue85(cpu)
                     tag, words, addr = self.queue_entry(0x1c, 0x68)
                     if not self.queue_pa <= addr < addr+words*2 <= self.queue_pa+65536:
                         raise ValueError('invalid command span')
@@ -260,7 +273,8 @@ class DspMixin:
 
     def _service_dsp(self, cpu):
         if self.independent and self.session and self.session.job:
-            ready = self.session.poll()
+            self._guard_queue85(cpu)
+            ready = self.session.poll(self._guard_queue85)
             if ready is not None:
                 self._deliver(cpu, *ready)
                 return True
