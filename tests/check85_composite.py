@@ -16,8 +16,19 @@ def match85(frames,raw,*,camera88=False):
     pos=[i for i,v in enumerate(pixels) if v==0xf818]
     if len(pos)!=360777:
         raise ValueError('stock foreground key count')
+    if camera88:
+        key_plane=bytes((24,248))*384000
+        occupied=[i for i,v in enumerate(pixels) if v!=0xf818]
     result=[]
-    count=12 if camera88 else 8
+    count=8
+    if camera88:
+        # Diagnostics can explain a late surface but cannot change the
+        # independent acquisition() verdict for the original 8 pairs.
+        first=next((r['seq'] for r in frames if r['event']=='camera75'
+                    and r['keys']==len(pos)),64)
+        if type(first)!=int or not 1<=first<=64:
+            raise ValueError('invalid foreground sequence')
+        count=max(12,first)
     fields=[e for e in frames if e['event']=='camera75' and e['seq']<=count]
     if len(fields)!=count*2:
         raise ValueError('incomplete edge sequence')
@@ -35,14 +46,28 @@ def match85(frames,raw,*,camera88=False):
         n=e['keys']
         # A completely keyed plane has no warning/guide pixels. Reconstruct
         # it only for attribution, never substitute it for stock foreground.
-        key_only=camera88 and n==384000
-        if key_only and e['primary565']!=sha256(bytes((24,248))*384000).hexdigest():
-            raise ValueError('unverified bare camera')
-        if type(n)!=int or (not key_only and not 0<=n<=len(pos)):
+        if type(n)!=int or not 0<=n<=(384000 if camera88 else len(pos)):
             raise ValueError('invalid key count')
-        end=pos[n-1]+1 if n and not key_only else 0
-        if not key_only and end!=(pos[n] if n<len(pos) else len(pixels)):
-            raise ValueError('ambiguous boundary')
+        fill=0
+        if camera88 and n and sha256(key_plane[:2*n]+bytes(768000-2*n)).hexdigest()==e['primary565']:
+            # The key fills a prefix before GDI adds the OEM warning.
+            end=0
+            fill=n
+            proof=key_plane[:2*n]+bytes(768000-2*n)
+        elif camera88 and n>len(pos):
+            # The foreground is replacing keys, not initially black pixels.
+            # Its last non-key pixel gives the minimal verifiable prefix.
+            end=occupied[384000-n-1]+1
+            fill=384000
+            proof=raw[:2*end]+key_plane[2*end:]
+        else:
+            end=pos[n-1]+1 if n else 0
+            if end!=(pos[n] if n<len(pos) else len(pixels)):
+                raise ValueError('ambiguous boundary')
+            if camera88:
+                proof=raw[:2*end]+bytes(768000-2*end)
+        if camera88 and sha256(proof).hexdigest()!=e['primary565']:
+            raise ValueError('unverified primary copy')
         luma=countdown_luma(e['expected'],720,576)
         buf=bytearray(len(luma)*2)
         buf[::2]=b'\x80'*len(luma)
@@ -50,10 +75,18 @@ def match85(frames,raw,*,camera88=False):
         direct=LcdDisplay().convert_uyvy(buf[:685400],700,476,1440,(800,480))
         if sha256(direct).hexdigest()!=e['video']:
             raise ValueError('direct camera mismatch')
-        visible=bytearray(rgb[:end*3]+bytes(len(rgb)-end*3))
-        for j in pos[:n]:
-            visible[3*j:3*j+3]=direct[3*j:3*j+3]
-        if sha256(direct if key_only else visible).hexdigest()!=e['rgb']:
+        if fill:
+            visible=bytearray(len(rgb))
+            visible[:3*fill]=direct[:3*fill]
+            for j in occupied:
+                if j>=end:
+                    break
+                visible[3*j:3*j+3]=rgb[3*j:3*j+3]
+        else:
+            visible=bytearray(rgb[:end*3]+bytes(len(rgb)-end*3))
+            for j in pos[:n]:
+                visible[3*j:3*j+3]=direct[3*j:3*j+3]
+        if sha256(visible).hexdigest()!=e['rgb']:
             raise ValueError('composite mismatch')
         result.append(dict(seq=seq,edge=e['edge'],tick=e['tick75'],rows=end//800,
                            column=end%800,keys=n,video=e['video_number'],lcd=e['number'],

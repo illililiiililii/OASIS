@@ -1,0 +1,40 @@
+{
+  "source": "ce7b8f9b690571291123e98581e3d5216ed742b5156afdc43dd4e1e7ef732ebc",
+  "request": 20005247,
+  "clear": 21015387,
+  "states": [
+    {
+      "ticks": 58730,
+      "seq": 1,
+      "edge": "dma",
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "displayed": null
+    },
+    {
+      "ticks": 81804,
+      "seq": 8,
+      "edge": "dma",
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "displayed": 7
+    }
+  ],
+  "allocation": 40108,
+  "first_complete": {
+    "ticks": 81804,
+    "seq": 8,
+    "edge": "dma",
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "displayed": 7
+  },
+  "after_clear": 0,
+  "first8": "FAIL missing acquisition evidence",
+  "returned": true,
+  "closed": true,
+  "unassisted": true
+}

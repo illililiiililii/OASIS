@@ -1,0 +1,85 @@
+{
+  "source": "38f1997944cebde6441794a0675d7e391c3611476ee46ef6479e46ed5a478fec",
+  "request": 20002836,
+  "clear": 21003259,
+  "states": [
+    {
+      "ticks": 952967,
+      "seq": 1,
+      "edge": "dma",
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "displayed": null
+    },
+    {
+      "ticks": 959521,
+      "seq": 3,
+      "edge": "dma",
+      "keys": 350400,
+      "warning": 0,
+      "guide": 0,
+      "displayed": 2
+    },
+    {
+      "ticks": 959532,
+      "seq": 3,
+      "edge": "w1c",
+      "keys": 352096,
+      "warning": 0,
+      "guide": 0,
+      "displayed": 2
+    },
+    {
+      "ticks": 962929,
+      "seq": 4,
+      "edge": "dma",
+      "keys": 384000,
+      "warning": 0,
+      "guide": 0,
+      "displayed": 3
+    },
+    {
+      "ticks": 982595,
+      "seq": 10,
+      "edge": "dma",
+      "keys": 379165,
+      "warning": 4835,
+      "guide": 0,
+      "displayed": 9
+    },
+    {
+      "ticks": 982615,
+      "seq": 10,
+      "edge": "w1c",
+      "keys": 378490,
+      "warning": 5510,
+      "guide": 0,
+      "displayed": 9
+    },
+    {
+      "ticks": 985741,
+      "seq": 11,
+      "edge": "dma",
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "displayed": 10
+    }
+  ],
+  "allocation": 935901,
+  "first_complete": {
+    "ticks": 985741,
+    "seq": 11,
+    "edge": "dma",
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "displayed": 10
+  },
+  "after_clear": 98,
+  "first8": "FAIL incomplete stock camera foreground",
+  "returned": true,
+  "closed": true,
+  "unassisted": true
+}

@@ -1,0 +1,23 @@
+{
+  "source": "588c1196e02e4908eaef3c82c9caf4695e5e4573412fd9e7205994ac5ffd6dba",
+  "request": 26003328,
+  "clear": 27005069,
+  "states": [
+    {
+      "ticks": 63181,
+      "seq": 1,
+      "edge": "dma",
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "displayed": null
+    }
+  ],
+  "allocation": 43338,
+  "first_complete": null,
+  "after_clear": 0,
+  "first8": "FAIL missing acquisition evidence",
+  "returned": true,
+  "closed": true,
+  "unassisted": true
+}

@@ -1,0 +1,183 @@
+{
+  "base": {
+    "overlay": "3caaaeabf7b495798db52de68359756a80f598e6382c489e1eacf08de8023247",
+    "arm_journal_phase": "install-applied",
+    "reference": "87app",
+    "identical": [
+      "consent",
+      "map",
+      "back",
+      "radio",
+      "menu",
+      "setting",
+      "type2"
+    ],
+    "steps": {
+      "consent": 16813610,
+      "map": 20014160,
+      "camera": 21003327,
+      "back": 21908850,
+      "radio": 22610420,
+      "menu": 23415020,
+      "setting": 24110047,
+      "type2": 24911756
+    },
+    "free_ram_sample_min_B": 113049600,
+    "hashes": {
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+      "camera": "4c8ea1b991961e5c9a1648aaef812b026c00032fca730ca46bff2cfdaf7c2ee7",
+      "back": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+      "radio": "101bf4ceddc2f80ae35ddd0f5ab101a15e96dc2c35e643ab655208f4769368d2",
+      "menu": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185",
+      "setting": "99c0b38879f17c1036997b59be56edc63ae74a334f22b85f6f83b32c7e5b5f13",
+      "type2": "ac683cbb9209ffb753f4f84beb989aa0e6ea69e4d07497d94d95f7f172add6c6"
+    }
+  },
+  "enhanced": {
+    "overlay": "a1364a032b4cb0c32ab4494bbe4a292bdcc451619bed8ce590aad01a5755f75d",
+    "arm_journal_phase": "install-cold",
+    "reference": "87station",
+    "identical": [
+      "consent",
+      "menu",
+      "setting",
+      "other4",
+      "connection",
+      "station",
+      "refresh",
+      "station2"
+    ],
+    "steps": {
+      "consent": 16820389,
+      "map": 26003328,
+      "camera": 27005069,
+      "recover1": 27259899,
+      "recover2": 27509221,
+      "recover3": 27752249,
+      "back": 27901685,
+      "radio": 28601412,
+      "menu": 29403393,
+      "setting": 30107335,
+      "other": 31002387,
+      "other2": 31519650,
+      "other3": 32001000,
+      "other4": 32513281,
+      "startup": 33005369,
+      "start": 33502699,
+      "connection": 34013660,
+      "station": 34502863,
+      "refresh": 35002555,
+      "settings_link": 35501460,
+      "connection2": 36004821,
+      "station2": 36503203
+    },
+    "free_ram_sample_min_B": 113045504,
+    "hashes": {
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "8b7b17c4b04baf1ab1f7c2009b84c4a6ad4d474b49df211e9fad62eb26376c35",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "recover1": "37f68947357f06378a7da670d4b69868db4a4fce051a8d08aa2dd6f35952643e",
+      "recover2": "ac451c196e868601bd8f72da1a83ea3bbdee40bbc3bb14420b89080e34b6e408",
+      "recover3": "46c4a4190529f34c36f55a5055a25d2208fbb92370dd1fd7ca04259a22b0134e",
+      "back": "46c4a4190529f34c36f55a5055a25d2208fbb92370dd1fd7ca04259a22b0134e",
+      "radio": "c846b9cbc41faec882ece27b6aa6d6ff1391184751bb31771a36c28b06fafec6",
+      "menu": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185",
+      "setting": "99c0b38879f17c1036997b59be56edc63ae74a334f22b85f6f83b32c7e5b5f13",
+      "other": "6141e6fadd43a3f91bc72696d9d67912fc26e6a0315a7b871833c8af7230bee5",
+      "other2": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7",
+      "other3": "6141e6fadd43a3f91bc72696d9d67912fc26e6a0315a7b871833c8af7230bee5",
+      "other4": "705008984998cff70be1711bcd201fa493e7869a6c3d11312128d1e8c0f9aba7",
+      "startup": "0e190fd240cda56d2c6bb95d097511e64b223bce2e504eba01c4367f780d0332",
+      "start": "0e190fd240cda56d2c6bb95d097511e64b223bce2e504eba01c4367f780d0332",
+      "connection": "cbc909724a25ab4fba4b6517e5456832b1074f1f5153b30d94eee8d63ed35aa7",
+      "station": "f029f9dcca2828e4cd55b31676396dcb195ab5aef13df49f931fd067394fb366",
+      "refresh": "f029f9dcca2828e4cd55b31676396dcb195ab5aef13df49f931fd067394fb366",
+      "settings_link": "0e190fd240cda56d2c6bb95d097511e64b223bce2e504eba01c4367f780d0332",
+      "connection2": "cbc909724a25ab4fba4b6517e5456832b1074f1f5153b30d94eee8d63ed35aa7",
+      "station2": "f029f9dcca2828e4cd55b31676396dcb195ab5aef13df49f931fd067394fb366"
+    }
+  },
+  "retain118": {
+    "overlay": "fe6bef3ccb18e2d934ced85294c1ec79db0a0acb8f9c2b73543534627cfae1c6",
+    "arm_journal_phase": "branch-cold",
+    "reference": "87before",
+    "identical": [
+      "consent",
+      "map",
+      "back",
+      "radio",
+      "menu",
+      "setting",
+      "type2"
+    ],
+    "steps": {
+      "consent": 16818870,
+      "map": 20005247,
+      "camera": 21015387,
+      "recover1": 21258941,
+      "recover2": 21503804,
+      "recover3": 21767544,
+      "back": 21909376,
+      "radio": 22733110,
+      "menu": 24139908,
+      "setting": 24851185,
+      "type2": 25667312
+    },
+    "free_ram_sample_min_B": 112300032,
+    "hashes": {
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "1d4674ea3611490bfafdae2dfb1bba9985d2de4c106d5258e714f013cda9fdd0",
+      "recover1": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "recover2": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "recover3": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "radio": "b56ea6ae62c2d75af8bbcf702eef579e8bc7b1ca7f2ac23c74a9c1926b08add9",
+      "menu": "aeb6ce3f6c0420295371595adf338301dee80f404b0df2b262994c8a285a57a7",
+      "setting": "abaf1b3da808198cc283ed24c8daf83f89a672e4bcb9d61e649be7696bd7de55",
+      "type2": "ed57d9d2f1a389d9fd0beda35791760c04eaddcce08e39a20d54e4371bb9607a"
+    }
+  },
+  "full119": {
+    "overlay": "fccb5da888c6fc74fd2012a9a6b23ffc0181e34d28fff7736ab5311fe5feae69",
+    "arm_journal_phase": "branch-cold",
+    "reference": "87before",
+    "identical": [
+      "consent",
+      "map",
+      "back",
+      "radio",
+      "menu",
+      "setting",
+      "type2"
+    ],
+    "steps": {
+      "consent": 16804687,
+      "map": 20004192,
+      "camera": 21004105,
+      "recover1": 21265224,
+      "recover2": 21526867,
+      "recover3": 21756000,
+      "back": 21904648,
+      "radio": 22611457,
+      "menu": 23426810,
+      "setting": 24159060,
+      "type2": 24948186
+    },
+    "free_ram_sample_min_B": 113086464,
+    "hashes": {
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "recover1": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "recover2": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "recover3": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "radio": "b56ea6ae62c2d75af8bbcf702eef579e8bc7b1ca7f2ac23c74a9c1926b08add9",
+      "menu": "aeb6ce3f6c0420295371595adf338301dee80f404b0df2b262994c8a285a57a7",
+      "setting": "abaf1b3da808198cc283ed24c8daf83f89a672e4bcb9d61e649be7696bd7de55",
+      "type2": "ed57d9d2f1a389d9fd0beda35791760c04eaddcce08e39a20d54e4371bb9607a"
+    }
+  }
+}

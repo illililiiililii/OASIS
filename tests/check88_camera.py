@@ -19,10 +19,9 @@ def analyze(tag,raw,upper,guides):
     states=[]
     frames=[r for r in rows if r['event']=='camera75']
     evidence=match85(rows,raw,camera88=True)
-    for r,s in zip(frames[:24],evidence,strict=True):
+    for r,s in zip(frames[:len(evidence)],evidence,strict=True):
         n=s['rows']*800+s['column']
-        if r['keys']!=384000:
-            assert sha256(raw[:2*n]+bytes(len(raw)-2*n)).hexdigest()==r['primary565']
+        # match85 requires both primary and recomposited LCD digests for each case.
         assert r['video_number']==r['expected']
         if not states or states[-1]['keys']!=r['keys']:
             states.append(dict(ticks=s['tick']-t,seq=s['seq'],edge=s['edge'],keys=s['keys'],
@@ -31,6 +30,8 @@ def analyze(tag,raw,upper,guides):
     try:
         acquisition([rows[0],*frames[:16],clear])
     except ValueError as error:
+        if str(error) not in ('incomplete stock camera foreground','unverified LCD','missing acquisition evidence'):
+            raise
         verdict='FAIL '+str(error)
     else:
         verdict='pass'
@@ -50,7 +51,7 @@ if __name__=='__main__':
     raw=stock85()
     upper,guides=bands(raw)
     for tag in sys.argv[1:]:
-        if tag not in ('87before','87app','88paired','88gear','88release','88user'): raise ValueError('tag')
+        if tag not in ('87before','87app','88paired','88gear','88release','88user','88visit','88visitb'): raise ValueError('tag')
         data=(json.dumps(analyze(tag,raw,upper,guides),indent=2)+'\n').encode()
         p=DOC/'oasis88'/('camera-'+tag+'.json')
         if p.exists():

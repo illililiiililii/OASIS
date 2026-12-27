@@ -1,0 +1,80 @@
+{
+  "87before": {
+    "alloc": 40696,
+    "dma": 60039,
+    "store_irq_pairs": 294,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 11535,
+    "pcr_off_after_clear": 11821,
+    "release_after_clear": 12269,
+    "ddi_sha256": "7312fb1e6a33dba63774c8776d897a8201e3f048365e4b3ca6e73f1d1e3800bf",
+    "complete_after_dma": 23074
+  },
+  "87app": {
+    "alloc": 41155,
+    "dma": 60041,
+    "store_irq_pairs": 292,
+    "stores_after_clear": 3,
+    "last_store_after_clear": 9176,
+    "pcr_off_after_clear": 12067,
+    "release_after_clear": 12522,
+    "ddi_sha256": "c307ee4991afafb57dcbec0726162ad9041e0f742395ced78ada67b273a43348",
+    "complete_after_dma": 23074
+  },
+  "88paired": {
+    "alloc": 42393,
+    "dma": 61088,
+    "store_irq_pairs": 287,
+    "stores_after_clear": 3,
+    "last_store_after_clear": 9175,
+    "pcr_off_after_clear": 11199,
+    "release_after_clear": 11526,
+    "ddi_sha256": "515b390b63f5bfb5a5040a6c65694227a92218e3be46761ca822b1481400f074",
+    "complete_after_dma": 23074
+  },
+  "88release": {
+    "alloc": 935901,
+    "dma": 952967,
+    "store_irq_pairs": 327,
+    "stores_after_clear": 312,
+    "last_store_after_clear": 1020881,
+    "pcr_off_after_clear": 1022654,
+    "release_after_clear": 1023019,
+    "ddi_sha256": "afe3341a1e8c1e11b6edb1cfd4c5aa23a41a73ac67422ec0d85963a11a2785dc",
+    "complete_after_dma": 32774
+  },
+  "88user": {
+    "alloc": 43338,
+    "dma": 63181,
+    "store_irq_pairs": 291,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 11797,
+    "pcr_off_after_clear": 12903,
+    "release_after_clear": 13230,
+    "ddi_sha256": "aad04dbe255bd591cc87ee75a0d76aaf2605d81b2b0aecb4598e5c605ac0286e",
+    "complete_after_dma": null,
+    "last_black_after_dma": 206609
+  },
+  "88visitb": {
+    "alloc": 40108,
+    "dma": 58730,
+    "store_irq_pairs": 295,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 12060,
+    "pcr_off_after_clear": 14349,
+    "release_after_clear": 14716,
+    "ddi_sha256": "36a23ca5681f5b26d899f16dae2e4bf54be802497f45a72088d6a52412beb89b",
+    "complete_after_dma": 23074
+  },
+  "88visit": {
+    "alloc": 40293,
+    "dma": 61084,
+    "store_irq_pairs": 290,
+    "stores_after_clear": 3,
+    "last_store_after_clear": 8390,
+    "pcr_off_after_clear": 10194,
+    "release_after_clear": 10521,
+    "ddi_sha256": "a2eaef8440e81e76d5c7d18ca972d5ae79e2b7f0e8558477156b30c751f3bc3c",
+    "complete_after_dma": 108283
+  }
+}
