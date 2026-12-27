@@ -81,7 +81,8 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False):
+    if open87 and not fence87: raise ValueError('open87 needs fence87')
     if fence87 and not setup86: raise ValueError('fence87 needs setup86')
     if setup86 and not poll86: raise ValueError('setup86 needs poll86')
     if poll86 and not borrow85: raise ValueError('poll86 needs borrow85')
@@ -210,6 +211,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                     if poll86: define('ce_aa_usb_client.c','OASIS_POLL86')
                     if setup86: define('ce_aa_usb_client.c','OASIS_SETUP86')
                     if fence87: define('ce_aa_usb_client.c','OASIS_FENCE87')
+                    if open87: define('ce_aa_projection.c','OASIS_OPEN87')
                     define('ce_aa_projection.c','OASIS_LC78')
                     define('ce_aa_projection.c','OASIS_LEASE78')
             if guide60:

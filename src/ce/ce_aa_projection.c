@@ -2370,12 +2370,46 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             if (!q || !q->receiving || !owned78(q->receiving[0],message,length))return 0;
 #endif
             static const uint8_t asc[] = {0x11,0x90};
+#ifdef OASIS_OPEN87
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_LATE71) || !defined(OASIS_RESUME61)
+#error PC late71 owner required
+#endif
+            /* Opening the local decoder can outlive either the foreground
+             * lease or the echo. Keep READY identifiable until rechecked:
+             * retire_preempted_audio needs it to recognize a paused START. */
+            if (!lc50_start(&video->lc,asc)) {
+                video->resume_phase=RESUME_OFF;
+                return 0;
+            }
+            const int retained87=resume_owner(video);
+            if (!retained87 || GetTickCount()-video->resume_tick>3000U) {
+                lc50_stop(&video->lc);
+                if (!retained87 || !resume_owner(video)) {
+                    if (video->audio_focused && i30_projection_surface()!=video->window)
+                        return retire_preempted_audio(video);
+                    video->resume_phase=RESUME_OFF;
+                    return 1;
+                }
+                /* No PCM or ACK for this AU. Spend only the original single
+                 * renewal, never reuse the expired PONG or reopen in a loop. */
+                if (!video->renewed_echo && video->shared_audio && video->shared_audio->receiving &&
+                    video->shared_audio->receiving[0]==message && !((uintptr_t)(message+10)&1U)) {
+                    video->renewed_echo=1;
+                    video->resume_phase=RESUME_GRANTED;
+                    return media_barrier(video);
+                }
+                video->resume_phase=RESUME_OFF;
+                return 1;
+            }
+            video->resume_phase=RESUME_OFF;
+#else
             video->resume_phase = RESUME_OFF;
             if (!lc50_start(&video->lc,asc)) return 0;
             if (!resume_owner(video) || GetTickCount() - video->resume_tick > 3000U) {
                 lc50_stop(&video->lc);
                 return yield_preempted_audio(video);
             }
+#endif
             if (!start_shared_audio(video,I30_MIX_MEDIA,video->audio_session))
                 return lose_audio_focus(video);
             video->audio_state = STREAMING;

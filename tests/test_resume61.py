@@ -44,16 +44,17 @@ class Resume61(unittest.TestCase):
     def test_projection_with_arm_lc(self):
         self.run_lc()
 
-    def run_lc(self, *flags):
+    def run_lc(self, *flags, sat84=False):
         from verify_ff10 import WORK
         from oasis50_compare import wrap, packets
         from oasis50_dll import Library
         import av
 
-        path = WORK/'astra50/prepared/i30lc50.dll'
+        path = WORK/('astra84/sat84' if sat84 else 'astra50/prepared')/'i30lc50.dll'
         if not path.is_file():
             self.skipTest('local AAC ARM fixture required')
         self.assertEqual(sha256(path.read_bytes()).hexdigest(),
+                         '05aeb401263fac2bb639cd1502ceccf2bcc1b2fc199de7b12d9c18396f0365c9' if sat84 else
                          'a4368089f10f1573046e8ef1a26c09db4cc9b27b942b6e7685948f6d620ab6a0')
         au = bytes(list(packets())[3])
         ref = av.CodecContext.create('aac_fixed','r')

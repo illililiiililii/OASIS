@@ -34,6 +34,8 @@
 
 - 87-16 · PC42 안내 중지·재개 및 USB/BT 출력 설정 가상 CE 검증. 개선형과 fence87 합본 오프라인 검사 통과. 안내 중지 뒤에도 지도 홈 자식이 지워지는 독립 결함을 화면에서 포착했다. [PRODUCT](research/gd13my-hardware-acceleration/oasis87/PRODUCT.md)
 
+- 87-17 · AAC 열기 도중 시각·소유자가 바뀌면 재합류 기회를 잃는 경쟁을 PC open87에서 수정했다. 기존 4건 실패, 새 9가지 주입과 두 ARM DLL의 PCM 대조, 별도 선점 83건과 두 구성 사전 검사 통과. [AAC](research/gd13my-hardware-acceleration/oasis87/AAC.md)
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

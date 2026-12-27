@@ -25,6 +25,10 @@
 #undef exercise
 
 static unsigned sent, decoded, unexpected, ping_size, fail_send;
+#ifdef TEST_OPEN87
+static Projection *during_open;
+static unsigned opens87,stops87,loss87,gain87;
+#endif
 static uint8_t ping[8];
 #ifdef REAL_LC61
 static LC50 decoder61;
@@ -46,6 +50,14 @@ static int send61(void *ctx,unsigned ch,unsigned flags,const uint8_t *msg,unsign
         return !fail_send;
     }
 #ifdef OASIS_PEER70
+#ifdef TEST_OPEN87
+    if (!ch && !flags && n==6 && !msg[0] && msg[1]==19 && msg[2]==8 &&
+        msg[4]==16 && msg[5]==1 && (msg[3]==5 || msg[3]==6)) {
+        if(msg[3]==5) ++loss87;
+        else ++gain87;
+        return 1;
+    }
+#endif
     if (ch==0 && !flags && n==6 && msg[1]==19 && msg[2]==8 &&
         (msg[3]==3 || msg[3]==6 || msg[3]==2) && !msg[5]) return 1;
 #endif
@@ -56,6 +68,32 @@ static const I30SecureChannel wire61 = {.send=send61,.audio_slots=slots};
 static int open61(const uint8_t *asc,unsigned size)
 { return size!=2 || asc[0]!=0x11 || asc[1]!=0x90; }
 static unsigned zero61(void) { return 0; }
+#ifdef TEST_OPEN87
+static int delayed87(const uint8_t *asc,unsigned size)
+{
+    if (++opens87==1) {
+        if (TEST_OPEN87==2) during_open->window=(CE_HANDLE)2;
+        else if (TEST_OPEN87==7) return 1;
+        else if (TEST_OPEN87==8) during_open->requested_focus=NATIVE;
+        else if (TEST_OPEN87==9) during_open->goodbye_sent=1;
+        else now+=TEST_OPEN87==4 ? 1U : 2U;
+    }
+#ifdef REAL_LC61
+    return decoder61.start(asc,size);
+#else
+    return open61(asc,size);
+#endif
+}
+static unsigned closed87(void)
+{
+    ++stops87;
+#ifdef REAL_LC61
+    return decoder61.stop();
+#else
+    return 0;
+#endif
+}
+#endif
 static int step61(const uint8_t *data,unsigned bytes,unsigned framed,int16_t *output)
 {
 #ifdef REAL_LC61
@@ -133,6 +171,55 @@ int exercise(void)
     uint8_t old[8];
     unsigned old_length=ping_size;
     memcpy(old,ping,old_length);
+#ifdef TEST_OPEN87
+    during_open=&v;
+    v.lc.start=delayed87;
+    v.lc.stop=closed87;
+    now+=2999;
+    media_echo(&v,old,old_length);
+    if (v.resume_phase!=RESUME_READY || v.lc.active) return 80;
+    if (TEST_OPEN87==3) v.renewed_echo=1;
+    if (TEST_OPEN87==6) fail_send=1;
+    int first87=audio_message(&v,0,DATA,packet,length61);
+    if (opens87!=1 || unexpected || writes) return 81;
+    if (TEST_OPEN87==4)
+        return !first87 || decoded!=1 || sent!=1 || !v.lc.active || v.audio_state!=STREAMING ? 82 : 0;
+    if (TEST_OPEN87==7) return first87 || v.lc.active || sent!=1 || decoded ? 83 : 0;
+    if (v.lc.active || stops87!=1 || decoded || v.audio_state!=CONFIGURED ||
+        shared_audio_storage.pending[0]) return 84;
+    if (TEST_OPEN87==6) return first87 || sent!=2 ? 85 : 0;
+    if (!first87) return 86;
+    if (TEST_OPEN87==8 || TEST_OPEN87==9)
+        return v.resume_phase!=RESUME_OFF || sent!=1 || gain87 || loss87 ? 96 : 0;
+    if (TEST_OPEN87==2) {
+        if (sent!=1 || loss87!=1 || !v.restore_focus || v.resume_phase!=RESUME_PAUSED ||
+            v.audio_output || v.audio_focused || v.resume_picture) return 87;
+        v.window=(CE_HANDLE)1;
+        v.resume_picture=v.input_picture=1;
+        if (!restore_media_focus57(&v) || gain87!=1 || !media_barrier(&v)) return 88;
+    } else if (TEST_OPEN87==3) {
+        return !audio_message(&v,0,DATA,packet,length61) || sent!=1 || decoded || writes || unexpected ? 89 : 0;
+    }
+    if (sent!=2 || v.resume_phase!=RESUME_WAIT) return 90;
+    media_echo(&v,old,old_length);
+    if (v.resume_phase!=RESUME_WAIT || decoded || writes) return 91;
+    if (TEST_OPEN87==5) {
+        const uint8_t stop[]={128,2};
+        if (!audio_message(&v,0,STOP,stop,sizeof(stop))) return 92;
+        media_echo(&v,ping,ping_size);
+        return v.resume_phase!=RESUME_OFF || v.lc.active || v.revoked_inflight || decoded ||
+            writes || unexpected || sent!=2 ? 93 : 0;
+    }
+    media_echo(&v,ping,ping_size);
+    if (v.resume_phase!=RESUME_READY || !audio_message(&v,0,DATA,packet,length61) ||
+        opens87!=2 || decoded!=1 || sent!=2 || v.renewed_echo || unexpected ||
+        v.audio_state!=STREAMING || v.shared_audio->pending[0]!=1) return 94;
+#ifdef REAL_LC61
+    memcpy(result,v.shared_audio->decoded[0],4096);
+#endif
+    lc50_stop(&v.lc);
+    return stops87!=2 || v.lc.active ? 95 : 0;
+#endif
 #if CASE61==1
     media_echo(&v,old,old_length);
     if (v.resume_phase!=RESUME_READY) return 2;
