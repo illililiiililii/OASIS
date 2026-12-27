@@ -30,6 +30,8 @@
 
 - 86-14 · PC SW·AAC 검토기에 A/B/OASIS43 전체 사본 입력 추가. PC 원본과 실행 파일·동봉물 대조, 양쪽 로그와 벤치 시간 검증. 실제 가상 CE SW·AAC 결과를 두 형식으로 대조, 변경·과다·미사용 티켓 거부 등 로컬 시험 12건. 원본 USB와 Gate85 수집기 불변.
 
+- 86-15 · [PC39](research/gd13my-hardware-acceleration/oasis86/PRODUCT.md)에서 동기식 NAVI 숨김 뒤 창/소유자 확인. ARM 9조건 및 실제 가상 CE 지도 안내 중지·재개와 설정 USB↔Bluetooth 원복 성공. 새 poll86·sat84와 PC39 읽기 조합 검사 통과. 실폰 미확인. A009 설치로 이 변경이 반영되지는 않는다.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

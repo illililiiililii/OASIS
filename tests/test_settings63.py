@@ -39,6 +39,11 @@ class Settings63(unittest.TestCase):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80',
                                     '-DOASIS_LAUNCH81', '-DOASIS_LAST85')
 
+    def test_menu_return_after_synchronous_hide(self):
+        arm.AudioPreemption.run_arm(self,'ce_target78.c','-DOASIS_SNAPSHOT80',
+                                    '-DOASIS_LAUNCH81','-DOASIS_LAST85','-DOASIS_TEST86',
+                                    '-DOASIS_POST86')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 

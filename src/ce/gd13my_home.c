@@ -1093,7 +1093,15 @@ static int link62(CE_HANDLE map,unsigned op)
 #endif
     int result=SendMessageW(w,O62_MESSAGE,op,(int32_t)owner);
     if(from_menu && result==O62_HANDLED && !IsWindowVisible(w) &&
+#ifdef OASIS_POST86
+       /* A synchronous hide can re-enter the OEM message loop. Only the
+          projection that handled this key can dismiss its old menu. */
+       stock_home_active_shot()==24 && !stock_home_tpeg_visible() &&
+       FindWindowW(projection_class,0)==w && GetWindow(w,4)==owner &&
+       i30_stock_display_safe())
+#else
        stock_home_active_shot()==24 && i30_stock_display_safe() && !stock_home_tpeg_visible())
+#endif
         stock_home_navigation(4);
     if(!result && op==O62_KEY)OutputDebugStringW(L"O62 declined\r\n");
     return result;

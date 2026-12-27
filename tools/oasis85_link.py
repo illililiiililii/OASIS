@@ -34,5 +34,6 @@ if __name__=='__main__':
         raise ValueError('use a fresh link85 tag')
     home.Home=Links85
     sys.argv[1:]=['--preview66',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=37 if tag.startswith("link85guard") else 36)
+    profile = 39 if tag.startswith('link85post86') else (37 if tag.startswith('link85guard') else 36)
+    phone.main(audio50='claim56',offline55=tag,map65=profile)
     check(home.lab.WORK/'astra62'/tag)

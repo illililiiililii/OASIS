@@ -18,8 +18,15 @@
 HomeTarget78 touch78;
 static unsigned mask, sent, called, lookups;
 static int parked;
+#ifdef OASIS_TEST86
+static unsigned menu86, hidden86, moves86;
+#endif
 
 CE_HANDLE FindWindowW(const W *cls,const W *title){
+#ifdef OASIS_TEST86
+    if(hidden86 && menu86==2)return (H)4;
+    if(hidden86 && menu86==3)return 0;
+#endif
 #ifdef OASIS_LAUNCH81
     if (mask&8192) return ((mask&16384) && ++lookups>1) ? (H)3 : 0;
 #endif
@@ -43,20 +50,42 @@ uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
 }
 static unsigned owners;
 H GetWindow(H h,unsigned op){
+#ifdef OASIS_TEST86
+    if(hidden86 && menu86==4)return (H)8;
+    if(hidden86 && menu86==5)mask|=8;
+#endif
     if(mask==32768 && ++owners==2)mask|=8; /* Camera.Active during owner recheck */
     if((mask&2048) && ++owners>1)return (H)8;
     return mask&128?(H)8:(H)5;
 }
 unsigned stock_home_active_shot(void){return mask&256?24:12;}
 int stock_home_tpeg_visible(void){
+#ifdef OASIS_TEST86
+    if(hidden86 && menu86==6)mask|=8;
+#endif
     if(mask==4096) mask |= 2; /* service disappears after the initial query */
     return !!(mask&512);
 }
+#ifdef OASIS_TEST86
+int IsWindowVisible(H h){return menu86 && !hidden86 && h==(H)3;}
+H WindowFromPoint(CePoint p){return menu86 ? (H)3 : 0;}
+void stock_home_navigation(unsigned op){if(op==4)moves86++;else called++;}
+#else
 int IsWindowVisible(H h){return 0;}
 H WindowFromPoint(CePoint p){return 0;}
 void stock_home_navigation(unsigned op){called++;}
+#endif
 void OutputDebugStringW(const W *msg){}
 int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
+#ifdef OASIS_TEST86
+    if(menu86 && w==(H)3 && msg==O62_MESSAGE && op==O62_KEY && owner==5){
+        hidden86++;
+        if(menu86==7)mask|=512;
+        if(menu86==8)mask&=~256;
+        if(menu86==9)mask|=8;
+        return O62_HANDLED;
+    }
+#endif
     if(w!=(H)3||msg!=O62_MESSAGE||op!=O62_RESUME||owner!=5){called++;return 0;}
     sent++;
     if(!parked)return 0;
@@ -98,5 +127,14 @@ int exercise(void){
 #endif
     mask=0;
     if(same78(touch78)||resume78(touch78,(H)5)||sent!=2)return 1004;
+#ifdef OASIS_TEST86
+    /* During hide the owner, projection or camera state may change. The
+       original key stays consumed, but no stale navigation is allowed. */
+    for(menu86=1;menu86<=9;menu86++){
+        mask=256;hidden86=moves86=called=0;
+        if(link62(0,O62_KEY)!=O62_HANDLED || hidden86!=1 || called ||
+                moves86!=(menu86==1))return 1100+menu86;
+    }
+#endif
     return 0;
 }

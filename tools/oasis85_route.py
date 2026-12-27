@@ -90,4 +90,5 @@ if __name__=='__main__':
     STEPS84[17]=((17,15,92,55),STAR,'53 32',1050000)
     home.Home=Route85
     sys.argv[1:]=['--menu80',tag]
-    phone.main(audio50='claim56',offline55=tag,map65=37 if tag.startswith('ready85guard') else 22)
+    version=39 if tag.startswith('ready85post86') else 37 if tag.startswith('ready85guard') else 22
+    phone.main(audio50='claim56',offline55=tag,map65=version)

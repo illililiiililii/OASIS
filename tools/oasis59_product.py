@@ -5,7 +5,10 @@ from oasis47_phone import home_images
 import oasis58_av
 
 
-def install_preview(image, bounds, sectors, home='home59', *, paired83=False, paired84=False, media85=False, join85=False):
+def install_preview(image, bounds, sectors, home='home59', *, paired83=False, paired84=False,
+                    media85=False, join85=False, post86=False):
+    if post86 and not join85:
+        raise ValueError('post86 requires join85')
     if join85 and not media85:
         raise ValueError('join85 requires media85')
     if media85 and not paired84:
@@ -16,7 +19,9 @@ def install_preview(image, bounds, sectors, home='home59', *, paired83=False, pa
         raise ValueError('paired84 needs its own enhanced PC navigation')
     if paired83 and home!='home63':
         raise ValueError('paired83 needs enhanced PC navigation')
-    app,pins=home_images('claim56','--'+home,True,True,map65=38 if join85 else 35 if media85 else 31 if paired84 else 30 if paired83 else False)
+    version=(39 if post86 else 38 if join85 else 35 if media85 else
+             31 if paired84 else 30 if paired83 else False)
+    app,pins=home_images('claim56','--'+home,True,True,map65=version)
     volume=Partition(image,bounds,sectors,True)
     with PyFatBytesIOFS(volume) as fs:
         for name in app:

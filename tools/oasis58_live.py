@@ -753,6 +753,7 @@ if __name__=='__main__':
     parser.add_argument('--join85', action='store_true', help='PC38 rear81 + media and camera guard, preflight only')
     parser.add_argument('--borrow85', action='store_true', help='PC preflight: no speculative IN without event; paired84 selects BT85')
     parser.add_argument('--poll86', action='store_true', help='PC preflight: isolated destination for polled USB IN')
+    parser.add_argument('--post86', action='store_true', help='PC39 navigation ownership, offline combined preflight')
     parser.add_argument('--paired84', action='store_true', help='offline enhanced 31 with sat84')
     parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
     parser.add_argument('--borrow83', action='store_true', help='PC only: retain a retired batch until its suffix is consumed')
@@ -772,6 +773,8 @@ if __name__=='__main__':
         parser.error('pack79/clip79/planes81/integer82 require --lc78')
     if args.poll86 and not (args.preflight and args.borrow85):
         parser.error('poll86 requires an offline borrow85 preflight')
+    if args.post86 and not (args.preflight and args.enhanced and args.join85 and args.poll86):
+        parser.error('post86 requires enhanced offline poll86 + join85')
     if args.join85 and not (args.preflight and args.borrow85 and args.paired84):
         parser.error('join85 requires offline enhanced borrow85')
     if args.borrow85 and not (args.preflight and args.sat84 and not args.paired83):

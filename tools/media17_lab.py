@@ -32,7 +32,7 @@ def inspect(path):
 
 def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     navigation85=map65
-    bt85=map65 in (35,36,37,38)
+    bt85=map65 in (35,36,37,38,39)
     if bt85:
         if not (bluetooth and home63):
             raise ValueError('BT85 requires the enhanced offline home')
@@ -43,8 +43,8 @@ def build(*, bluetooth=False, home54=False, home55=False, native55=False, home56
     files=dict(app_files(*pair))
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True,home54=home54,home55=home55,native55=native55,home56=home56,home58=home58,home59=home59,home60=home60,home61=home61,home62=home62,home63=home63,map64=map64,map65=37 if navigation85==38 else navigation85 if navigation85 in (36,37) else 25 if map65==27 else 31 if map65 in (33,34) else map65)),
-            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth,open79=map65 in (20,21,22,23,24,25,26,27,28,29,30,31,32,33,34),intent83=map65 in (30,31,32,33,34),recheck83=map65 in (31,32,33,34),guard84=map65 in (33,34),media85=map65==34,paint80=map65==21,rear81=map65==27 or navigation85==38))}
+    updates = {NAVI_EXE:center_map_clock(patch_navigation(files[NAVI_EXE],cc,exp,native_clock=True,home54=home54,home55=home55,native55=native55,home56=home56,home58=home58,home59=home59,home60=home60,home61=home61,home62=home62,home63=home63,map64=map64,map65=37 if navigation85==38 else navigation85 if navigation85 in (36,37,39) else 25 if map65==27 else 31 if map65 in (33,34) else map65)),
+            AV_EXE:reflow_radio(patch_av(files[AV_EXE],cc,exp,media_lab=True,bt_lab=bluetooth,open79=map65 in (20,21,22,23,24,25,26,27,28,29,30,31,32,33,34),intent83=map65 in (30,31,32,33,34),recheck83=map65 in (31,32,33,34),guard84=map65 in (33,34),media85=map65==34,paint80=map65==21,rear81=map65==27 or navigation85 in (38,39)))}
     if home54:
         # A009 AV resources expect two rows of three preset controls.
         updates[AV_EXE] = reflow_radio_grid(updates[AV_EXE])
