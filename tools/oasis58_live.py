@@ -758,6 +758,7 @@ if __name__=='__main__':
     parser.add_argument('--open87', action='store_true', help='PC preflight: verify AAC ownership again after open')
     parser.add_argument('--post86', action='store_true', help='PC39 navigation ownership, offline combined preflight')
     parser.add_argument('--expose87', action='store_true', help='PC42 map child and media history, offline combined preflight')
+    parser.add_argument('--menupaint87', action='store_true', help='PC44 native menu redraw check, offline only')
     parser.add_argument('--paired84', action='store_true', help='offline enhanced 31 with sat84')
     parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
     parser.add_argument('--borrow83', action='store_true', help='PC only: retain a retired batch until its suffix is consumed')
@@ -781,6 +782,8 @@ if __name__=='__main__':
         parser.error('open87 requires offline fence87 preflight')
     if args.expose87 and not (args.preflight and args.post86 and args.fence87):
         parser.error('expose87 requires offline post86 + fence87 preflight')
+    if args.menupaint87 and not (args.expose87 and args.open87):
+        parser.error('menupaint87 requires offline expose87 + open87 preflight')
     if args.setup86 and not (args.preflight and args.poll86):
         parser.error('setup86 requires offline poll86 preflight')
     if args.poll86 and not (args.preflight and args.borrow85):

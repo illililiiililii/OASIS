@@ -8,7 +8,8 @@ import sys
 import json
 
 ORIGINAL='cycle87a'
-EXPERIMENTS={'enhanced':39,'map39':39,'station':40,'rejoin':41,'icon41':41,'icon42':42}
+EXPERIMENTS={'enhanced':39,'map39':39,'station':40,'rejoin':41,'icon41':41,'icon42':42,
+             'icon43':43,'map43':43,'map44':44}
 INSTALL=['6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce',
          '07cf7b421f4148db667b6b4c03acaa881c3d2b238179201227762ff39f11cdc6',
          '61daf86cda9574440d430b39db07199e711d66c549e0c220476662bcf8d019f6']
@@ -221,12 +222,14 @@ def run(mode,tag):
             g.commands=g.commands[:1]+((19200000,'home',(170,430)),)+g.commands[1:]
         if mode=='rejoin':
             g.commands=station_commands()[:6]+((21900000,'back','observe'),(22400000,'later','observe'),(23800000,'resumed','end'))
-        if mode in ('icon41','icon42'):
+        if mode in ('icon41','icon42','icon43','map43','map44'):
             g.commands=station_commands()[:6]+((21900000,'back','observe'),(22400000,'later','observe'),
                         (23800000,'resumed',(142,34)),(25000000,'tapped','end'))
+            if mode in ('map43','map44'):
+                g.commands=g.commands[:1]+((19200000,'home',(170,430)),)+g.commands[1:]
         if mode=='station':
             g.commands=station_commands()
-        g.trace_home=mode in ('map39','station','rejoin','icon41','icon42')
+        g.trace_home=mode in ('map39','map43','map44','station','rejoin','icon41','icon42','icon43')
         g.wait_for_navigation=True
         fm_powerup(g.micom)
         g.rear_camera.now=lambda:g.clock_ticks()/TIMER_HZ

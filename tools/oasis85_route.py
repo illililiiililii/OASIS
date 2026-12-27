@@ -13,6 +13,8 @@ class Route85(Guidance84):
     after_release85=False
     def __init__(self,*a,**kw):
         super().__init__(*a,**kw)
+        if self.observe87:
+            observe87(self)
         self.path85=[]
         self.owner85={}
         self.released85=set()
@@ -55,6 +57,8 @@ class Route85(Guidance84):
         if self.sequence65==18 and len(self.plan)==1 and self.plan[0][1]=='end':
             self.plan=[(min(self.plan[0][0],self.clock_ticks()+1500000),'end')]
 
+    observe87=False
+
     def point85(self,c,pc,size,_):
         if self.sequence65<14 or size!=4 or instruction(c,0x283f74)!=0x327050:
             return
@@ -78,6 +82,29 @@ class Route85(Guidance84):
             self.path85.append(hex(pc))
 
 
+def observe87(guest):
+    """PC43 only. Compare native dispatch owner and map child without changing either."""
+    from unicorn.arm_const import UC_ARM_REG_R9
+    last=None
+    def probe(c,pc,size,_):
+        nonlocal last
+        if guest.sequence65<11 or size!=4 or instruction(c,0x283f74)!=0x327050:
+            return
+        msg=c.reg_read(UC_ARM_REG_R9)
+        target,kind=(instruction(c,msg+x) for x in (0,4))
+        # PC43 home_state entry, entry_owner, entry_tick and four entry bytes.
+        entry,owner,tick,bits=(instruction(c,0xdf932c+x) for x in (72,76,84,184))
+        if None in (target,kind,entry,owner,tick,bits):
+            return
+        key=entry,owner,tick,bits
+        if key!=last or kind in (15,0x201,0x202,0x215):
+            print('observe',guest.clock_ticks(),guest.sequence65,hex(pc),hex(kind),
+                  target==entry,target==owner,hex(entry),hex(owner),tick,bits.to_bytes(4,'little').hex(),flush=True)
+            last=key
+    for x in (0xab8d8,0xab8dc):
+        guest.cpu.hook_add(UC_HOOK_CODE,probe,begin=x,end=x)
+
+
 if __name__=='__main__':
     if not __debug__ or len(sys.argv)!=2 or not sys.argv[1].isascii() or not sys.argv[1].isalnum():
         raise ValueError('new PC tag required')
@@ -93,4 +120,9 @@ if __name__=='__main__':
     version=39 if tag.startswith('ready85post86') else 37 if tag.startswith('ready85guard') else 22
     if tag.startswith('ready85expose87'):
         version=42
+    if tag.startswith('ready85repaint87'):
+        version=43
+        Route85.observe87=tag.startswith('ready85repaint87trace')
+    if tag.startswith('ready85menupaint87'):
+        version=44
     phone.main(audio50='claim56',offline55=tag,map65=version)

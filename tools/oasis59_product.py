@@ -6,7 +6,9 @@ import oasis58_av
 
 
 def install_preview(image, bounds, sectors, home='home59', *, paired83=False, paired84=False,
-                    media85=False, join85=False, post86=False, expose87=False):
+                    media85=False, join85=False, post86=False, expose87=False, menupaint87=False):
+    if menupaint87 and not expose87:
+        raise ValueError('menupaint87 requires expose87')
     if expose87 and not post86:
         raise ValueError('expose87 requires post86')
     if post86 and not join85:
@@ -21,7 +23,7 @@ def install_preview(image, bounds, sectors, home='home59', *, paired83=False, pa
         raise ValueError('paired84 needs its own enhanced PC navigation')
     if paired83 and home!='home63':
         raise ValueError('paired83 needs enhanced PC navigation')
-    version=(42 if expose87 else 39 if post86 else 38 if join85 else 35 if media85 else
+    version=(44 if menupaint87 else 42 if expose87 else 39 if post86 else 38 if join85 else 35 if media85 else
              31 if paired84 else 30 if paired83 else False)
     app,pins=home_images('claim56','--'+home,True,True,map65=version)
     volume=Partition(image,bounds,sectors,True)

@@ -1,0 +1,70 @@
+{
+  "blocked": {
+    "released": 35726767,
+    "rearmed": 35899693,
+    "issued": 35909351,
+    "contact": [
+      35909614,
+      35919052
+    ],
+    "dispatch": 35940415,
+    "rejected": 35940763,
+    "next_release": 35950317,
+    "native_action": 0,
+    "screen": "stop",
+    "target_is_entry_or_owner": false
+  },
+  "pc43": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "pc44": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "difference": [
+    null,
+    [
+      104,
+      7,
+      180,
+      61
+    ],
+    [
+      104,
+      7,
+      180,
+      61
+    ],
+    [
+      104,
+      7,
+      180,
+      61
+    ],
+    [
+      104,
+      7,
+      180,
+      61
+    ]
+  ],
+  "completed_input_traces": [
+    "stopped, resumed, restored pixels 15 17 3227",
+    "stock handoff 15 35863173 36652836 gap 789663 action [35880704]",
+    "stock handoff 17 37702866 37948376 gap 245510 action [37720107]",
+    "15 released 35731090 down 35858741 test 35863413 up 35868180 native [(513, 35880492), (514, 36659220)] action [35880704]",
+    "17 released 37599292 down 37699999 test 37703062 up 37709437 native [(513, 37719896), (514, 37954754)] action [37720107]",
+    "stopped, resumed, restored pixels 15 17 3227",
+    "stock handoff 15 35837868 36665750 gap 827882 action [35855388]",
+    "stock handoff 17 37781856 38024941 gap 243085 action [37798963]",
+    "15 released 35719373 down 35832809 test 35838109 up 35842247 native [(513, 35855153), (514, 36672131)] action [35855388]",
+    "17 released 37639813 down 37777623 test 37782052 up 37787061 native [(513, 37798751), (514, 38031353)] action [37798963]"
+  ]
+}

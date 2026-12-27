@@ -60,7 +60,7 @@ def profile(path):
                 and cut['media_writes'][:2]==[0,0] and not cut['install_request'],'cut state changed')
         require(screen['map']==screen['back']==screen['settled']==ref,'different map after power cut')
         out['interrupted']=cut
-    elif ev['mode'] not in ('enhanced','map39','station','rejoin','icon41','icon42'):
+    elif ev['mode'] not in ('enhanced','map39','map43','map44','station','rejoin','icon41','icon42','icon43'):
         ref={'before':TYPE2,'after':TYPE2,'installed':TYPE2_A009}
         require(screen['setting']==ref[ev['mode']],'type2 screenshot not recognized')
     for name,r in [('first8',rows[:17]+rows[-2:]),('extended',rows)]:

@@ -2564,6 +2564,24 @@ int i30_home_preprocess(uint32_t *message)
             DispatchMessageW(message);
             return 1;
         }
+#ifdef OASIS_REPAINT87
+        /* A .061 map gesture (including stop/resume guidance) can redraw
+         * straight over an already exposed child. Re-arm its existing check
+         * for the next dispatch. Never paint before stock sees the UP. */
+        if (msg==WM_UP && state->entry && state->child63 && !state->entry_pressed &&
+            window &&
+#ifndef OASIS_MENUPAINT87
+            (window==state->entry_owner || window==GetParent(state->entry)) &&
+#else
+            /* My Menu is another native target. A release is a dirty hint
+             * only. update_entry still requires a visible, unoccluded child. */
+            window!=state->entry && stock_home_active_shot()==12 &&
+#endif
+            GetParent(state->entry)==stock_home_map_window()) {
+            state->entry_refresh63=2;
+            return 0;
+        }
+#endif
         if (!state->active && tick - state->entry_tick >= 300) {
             state->entry_tick = tick;
             update_entry(window);

@@ -75,7 +75,8 @@ def guest(args, *, fusion=None):
                                     media85=getattr(args,'borrow85',False),
                                     join85=getattr(args,'join85',False),
                                     post86=getattr(args,'post86',False),
-                                    expose87=getattr(args,'expose87',False))
+                                    expose87=getattr(args,'expose87',False),
+                                    menupaint87=getattr(args,'menupaint87',False))
         with mount(0,True) as fs:
             root='/Application/NAVI/'
             for name,data in blobs.items():
