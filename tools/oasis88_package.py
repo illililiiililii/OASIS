@@ -24,10 +24,19 @@ OWNED = {'/application/navi/'+n for n in ('i30aa.exe','i30usb.dll','i30ddraw.dll
 PROFILES = ('base','enhanced','retain118','full119')
 
 
+PARTNERS={'base':'retain118','enhanced':'full119'}
+PINS={
+'base':('66eaefb7c74948b2331887770d252b526c6721d41f9b5105d9a3ef1193b16926','16449b2a1f600b7891b77392cfd4d24e1804c44a9e363288db82620873cb9cc3'),
+'enhanced':('fed243dd78dc22697abcffba329032f91d8353f8e269ee4a03d0ea719d7be715','fb1601e33ff0f673cd557177543a935b4120188c4b7d2eb2ff30c8fedf5ebe66'),
+'retain118':('df7085dc75cfe567cc1575aa74fcaa21e67adb3bb794bc49d62aa1fd63b77870','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
+'full119':('078aa3d368e44c0c96f6de3d38400e7da42160efc45f72cfb136b4a577671390','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
+}
+
+
 def directory(profile):
     if profile not in PROFILES or not __debug__ or HOME.resolve()!=HOME:
         raise ValueError('only a named PC profile under astra88')
-    return HOME/('A010-'+profile+('-compact' if profile in PROFILES[:2] else '')+'-PC-HOLD')
+    return HOME/('A010-'+profile+('-paired' if profile=='base' else '-compact' if profile=='enhanced' else '')+'-PC-HOLD')
 
 
 def read(path, pins):
@@ -94,11 +103,10 @@ def payload(profile,stock,old):
     if full:
         patches=overlay(files)
     else:
-        # Keep stock boot artwork and BT. Retain the reviewed .061 AA menu,
+        # Keep stock BT. The raised consent control requires the paired A009 background,
         # native entry, sound routing and ownership changes from A009.
-        patches={k.casefold():b for k,b in original.items() if k.casefold() in
-                 ('/application/bgnavi.bmp','/application/bt/dhabiggui_lit.gcf')}
-        assert len(patches)==2
+        patches={k.casefold():b for k,b in original.items() if k.casefold()=='/application/bt/dhabiggui_lit.gcf'}
+        assert len(patches)==1
     for p,pin in DYNAMIC.items():
         b=p.read_bytes()
         assert sha256(b).hexdigest()==pin

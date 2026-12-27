@@ -13,13 +13,7 @@ from build_gd13my_bench_metadata import verify_inventory
 
 SEED_READY=(lab.WORK/'astra87/cycle87a/install-prepared/writes.bin',
             '6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce')
-PARTNERS={'base':'retain118','enhanced':'full119'}
-PINS={
-'base':('988119bbb6d3d01feffe40565a40ce37afba7ffcfc1536a072ced28dd945314a','9180773940f8323657760b7c98a69565317d7c4968dc40e9688441f754499862'),
-'enhanced':('fed243dd78dc22697abcffba329032f91d8353f8e269ee4a03d0ea719d7be715','fb1601e33ff0f673cd557177543a935b4120188c4b7d2eb2ff30c8fedf5ebe66'),
-'retain118':('df7085dc75cfe567cc1575aa74fcaa21e67adb3bb794bc49d62aa1fd63b77870','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
-'full119':('078aa3d368e44c0c96f6de3d38400e7da42160efc45f72cfb136b4a577671390','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
-}
+from oasis88_package import PARTNERS, PINS
 
 
 def review(kind):
@@ -57,9 +51,10 @@ def guard(before,kind):
     return peak
 
 
-def run(kind,tag):
+def run(kind,tag,mode='full'):
     if not __debug__ or kind not in PARTNERS or not tag.startswith(kind+'88') or not tag.isalnum():
         raise ValueError('fresh local A010 trial required')
+    assert mode in ('full','boot')
     lab.RUN=HOME/tag
     assert lab.RUN.resolve()==lab.RUN
     lab.RUN.mkdir()
@@ -89,6 +84,8 @@ def run(kind,tag):
         print('verified',label,len(tgt),info['pin'],flush=True)
     stage('install','applied')
     stage('install','cold')
+    if mode=='boot':
+        return
     assert review(PARTNERS[kind])==stock
     stage('restore','prepared')
     stage('restore','applied')

@@ -67,7 +67,7 @@ def clock(raw):
     return start,end
 
 
-def inventory_snapshot(folder,phase):
+def inventory_snapshot(folder,phase,*,edition=None):
     if phase not in PHASE or not __debug__:
         raise ValueError('invalid phase')
     result=dict(phase=phase,installation='HOLD',decision='STOP',limits=LIMITS)
@@ -82,17 +82,22 @@ def inventory_snapshot(folder,phase):
         return result,None
     if _read(_local(folder/'B')/LOG)!=raw:
         raise ValueError('copy mismatch')
-    # An exact 123-file set is required on either side of the AA session.
+    # Verify the entire selected inventory on both sides of the AA session.
     # Preserve the stock report even when the different inventory is expected.
     issues=list(g['flags'])
     try:
-        result['verified']=phase_report(folder,phase,snapshot=raw)
+        kw={} if edition is None else dict(edition=edition)
+        result['verified']=phase_report(folder,phase,snapshot=raw,**kw)
         g['copy_checked']=True
     except (AssertionError,ValueError,LookupError,RuntimeError,OSError):
         issues.append('incomplete_or_wrong_phase_inventory')
     else:
         if PHASE[phase]=='a009_app':
             issues=[f for f in issues if f not in ('app_inventory_review','stock_inventory_unconfirmed')]
+    if edition is not None:
+        # Preserve the 32 MiB floor even after the virtual transient and rounding.
+        if g['preinstall_reserves']['DiskA']['available']<36<<20:
+            issues.append('a010_transient_headroom')
     if not g['memory'].get('available',0)>=16<<20:
         issues.append('low_available_ram')
     if not g.get('timer',{}).get('qpc_hz',0):

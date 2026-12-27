@@ -212,7 +212,7 @@ def task(job,cmd,stage):
                'A':'첫 사본 보관. 안전 제거·재연결 뒤 4번으로 독립 재독하세요.'}[cmd])
 
 
-def departure():
+def departure(edition=None):
     """Local sources only. Never inspect any attached USB in this mode."""
     manual=_local(ROOT)/'A5MS1CKR10.pdf'
     if _regular(manual).st_size!=72055334:
@@ -220,6 +220,9 @@ def departure():
     with manual.open('rb') as reader:
         if file_digest(reader,'sha256').hexdigest()!='856947cf2d329ec492d0fcf827d37faff9c492160d44de316e35578357a56d53':
             raise ValueError('내수 설명서 원본 불일치')
+    if edition is not None:
+        from oasis88_field import departure88
+        return departure88(edition,manual)
     result=packages()
     lines=[brief(result)]
     for key,label,count,rb in [('A009','I 설치',122,False),('retain118','R 보존형',118,False),
@@ -237,10 +240,10 @@ def departure():
     return '\n'.join(lines)
 
 
-def main():
+def main(edition=None):
     if not __debug__ or sys.platform!='win32':
         raise RuntimeError('Windows 개발 PC 필요')
-    print('OASIS 87    현장 PC 도구    차량 설치 · DSP · 원격 실행 보류')
+    print('OASIS', '87' if edition is None else '88 A010 '+edition, '현장 PC 도구   차량 설치 · DSP · 원격 실행 보류')
     print('G1 순정 → SW 영상 → AAC 음향 → G2 설치 후 → G3 복원 전 → G4 순정 복귀')
     print('독립 설치용 I · 복구용 R은 이 도구의 쓰기 대상이 아닙니다.')
     if not verify('Field86ready'):
@@ -256,7 +259,7 @@ def main():
         return
     if choice=='12':
         print('로컬 설명서 및 설치·복원 원본 전체를 대조합니다.')
-        print(departure())
+        print(departure(edition))
         return
     cmd=ACTIONS[choice]
     name=input('현장 기록 번호 (영문·숫자 3~20자)  ').strip()
@@ -265,7 +268,11 @@ def main():
     stage='G1' if cmd in ('chain','detect','progress') else input('단계  ').strip().upper()
     if stage not in STAGES:
         raise ValueError('단계 오류')
-    folder=_local(ROOT)/('Visit'+name)
+    if edition is None:
+        folder=_local(ROOT)/('Visit'+name)
+    else:
+        from oasis88_field import visit88
+        folder=visit88(edition,name)
     if cmd=='issue' and stage=='G1' and not folder.exists():
         folder.mkdir()
     if cmd!='detect':
@@ -276,7 +283,10 @@ def main():
 
 if __name__=='__main__':
     try:
-        main()
+        import argparse
+        parser=argparse.ArgumentParser()
+        parser.add_argument('--a010',choices=('base','enhanced'))
+        main(parser.parse_args().a010)
     except (ValueError,RuntimeError,OSError,EOFError,ArithmeticError,LookupError,AssertionError,
             TypeError,subprocess.SubprocessError) as error:
         print('중단  매체를 사용하거나 덮어쓰지 마세요. 원본·현장 기록을 보존하세요.',file=sys.stderr)

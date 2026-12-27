@@ -14,7 +14,7 @@ def expected_state(entries, reference, marker):
     return marker=='reported_absent' and entries==reference
 
 
-def phase_report(root, phase, *, snapshot=None):
+def phase_report(root, phase, *, snapshot=None, edition=None):
     """A and B are separate PC copies of one inventory, not two runs."""
     if phase not in PHASE or not __debug__:
         raise ValueError('unrecognized stage')
@@ -27,6 +27,16 @@ def phase_report(root, phase, *, snapshot=None):
     if (snapshot is not None and raw!=snapshot) or any(_read(x)!=raw for x in copies):
         raise ValueError('copy mismatch')
     ref=baseline()
+    label=PHASE[phase]
+    target=ref[label]
+    stock_rb=True
+    if edition is not None:
+        from oasis88_field import reference
+        profile=reference(edition)
+        if label=='a009_app':
+            target=profile
+            stock_rb=edition=='base'
+            label='a010_'+edition
     report=compare_bytes(raw)
     rows=raw.decode('ascii').splitlines()
     if (re.search(rb'[^\x20-\x7e]',raw.replace(b'\r\n',b'')) or
@@ -38,15 +48,15 @@ def phase_report(root, phase, *, snapshot=None):
     if summary-scan!=1+len(entries) or not all(r.startswith('APP ') for r in rows[scan+1:summary]):
         raise ValueError('invalid inventory bounds')
     if (report['status']!='OK' or report['credential_name_count'] or
-            not report['explorer_seen'] or not report['rb_hash_match'] or
-            not expected_state(entries,ref[PHASE[phase]],'reported_absent') or
+            not report['explorer_seen'] or report['rb_hash_match'] is not stock_rb or
+            not expected_state(entries,target,'reported_absent') or
             sum(x.startswith('install.a_') for x in rows)!=1 or
             any(s.startswith(('UNREAD','END ','FAIL ','REG_LIMIT','CREDENTIAL_NAME')) for s in rows[:-1])):
         raise ValueError('inventory, credential, marker, or scan requires review')
     if any(_read(x)!=raw for x in copies):
         raise ValueError('unstable log')
     return dict(phase=phase,files=report['app']['files'],bytes=report['app']['bytes'],
-                inventory=PHASE[phase],installation='HOLD',settings='independent_check_required')
+                inventory=label,installation='HOLD',settings='independent_check_required')
 
 
 def fault_matrix(before,after,archive,remove):

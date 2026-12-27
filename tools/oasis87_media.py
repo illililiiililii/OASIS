@@ -274,7 +274,11 @@ def observation(stage,raw,start):
 
 
 def observed(folder,phase):
-    item,raw=inventory_snapshot(folder,phase)
+    kw={}
+    if folder.parent.name.startswith('A010-'):
+        from oasis88_field import edition_for
+        kw['edition']=edition_for(folder.parent)
+    item,raw=inventory_snapshot(folder,phase,**kw)
     if raw is None or 'verified' not in item:
         return item,raw
     # Keep the original geometry flag on the Gate report. A separately
