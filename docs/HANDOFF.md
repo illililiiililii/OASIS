@@ -8,6 +8,8 @@
 
 - 87-3 · [D·I·R 현장 운영](research/gd13my-hardware-acceleration/oasis87/FIELD.md). Repo의 tools/Start-OASIS87.ps1 -SelfCheck로 86 구성 48개와 기존 세 진단 원본 대조. G1→SW→AAC→G2→G3→G4 가상 순차 교체와 중단·무결성 포함 C·D 임시 폴더 40개 통과. 실제 신규 진단용 D·재마운트·서비스 복귀 미검증. 보존 USB 쓰기, I/R 작성, 자동 설치 없음. cycle87a A009 적용 123개 일치, 마커 제거 확인. 콜드·복귀 후 추가 검사 대기.
 
+- 87-4 · PC DSP Surface의 최초 토큰·입력 읽기 중 재진입, 세대·명령·짝 토큰 교체를 재현했다. 획득 중 재시작·재제출을 막고 읽기 전후 소유권이 같을 때만 전환한다. surface, IRQ84·86, soak84~86 단위 45건 통과. 하드웨어 캐시나 실제 전송 완료를 의미하지 않는다. 장시간 대조 실행 및 설치·복원 실험은 별도 진행 중.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

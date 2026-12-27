@@ -22,6 +22,7 @@ class Surface:
         self.map = bytearray(PIXELS)
         self.foot = Footprint(0, PIXELS, 0, 0, 0, 0, C.addressof(U.from_buffer(self.map)))
         self.active = False
+        self.acquiring = False
         self.seq = 0
         self.generation = 0
         self.pending = None
@@ -42,7 +43,7 @@ class Surface:
             raise ValueError('late DSP store in shared arena')
         if self.quarantined:
             raise ValueError('quarantined DSP output')
-        if (self.active or self.pending is not None or self.published is not None
+        if (self.acquiring or self.active or self.pending is not None or self.published is not None
                 or self.published_owner is not None):
             raise ValueError('outstanding output lease')
 
@@ -82,33 +83,53 @@ class Surface:
         if len(payload) != 64 or self.pending is not None or self.active or self.published is not None:
             raise ValueError('invalid or overlapping decode')
         self.check_idle()
-        tag, dest, _, src, length = unpack('<5I', payload[:20])
+        command = bytes(payload)
+        tag, dest, _, src, length = unpack('<5I', command[:20])
         if (tag & 65535 != 0x803 or not 0 < length <= CAPACITY or
                 not START <= dest <= LIMIT-PIXELS-4096 or not START <= src <= LIMIT-CAPACITY or
                 (dest | src) & 3 or not (src+CAPACITY <= dest or dest+PIXELS+4096 <= src) or
-                int.from_bytes(payload[44:48], 'little') != 1600):
+                int.from_bytes(command[44:48], 'little') != 1600):
             raise ValueError('unsupported VID layout')
-        token = dest+PIXELS
-        seq = self.seq + 1
-        if seq == 1:
-            self.rotating = int.from_bytes(cpu.mem_read(token,4),'little') == ROTATING
-        if self.rotating:
-            if bytes(cpu.mem_read(token+32*(seq & 1),32)) != bytes(32):
-                raise ValueError('previous token not clear')
-            token += 32*((seq-1) & 1)
-        header = bytes(cpu.mem_read(token, 32))
-        if header != pack('<8I', ROTATING if self.rotating else REQUEST, seq, src, length, 0,0,0,0):
-            raise ValueError('missing or stale PC lease')
         if self.seq and (src,dest) != (self.src,self.dest):
             raise ValueError('redirected DMA')
-        source = cpu.mem_read(src,length)
-        if len(source)!=length:
-            raise ValueError('incomplete DSP input')
+        # Reading the guest header and input can dispatch other callbacks. Do
+        # not expose an idle pool or commit partial lease state during a read.
+        previous = self.owner() if self.seq else (self.generation,0)
+        seq = self.seq+1
+        token = dest+PIXELS
+        peer = token+32*(seq & 1)
+        self.acquiring = True
+        try:
+            if seq==1:
+                magic = bytes(cpu.mem_read(token,4))
+                if len(magic)!=4:
+                    raise ValueError('short lease prefix')
+                rotating = int.from_bytes(magic,'little') == ROTATING
+            else:
+                rotating = self.rotating
+            if rotating:
+                if bytes(cpu.mem_read(peer,32)) != bytes(32):
+                    raise ValueError('previous token not clear')
+                token += 32*((seq-1) & 1)
+            header = bytes(cpu.mem_read(token,32))
+            if header != pack('<8I', ROTATING if rotating else REQUEST, seq, src, length, 0,0,0,0):
+                raise ValueError('missing or stale PC lease')
+            source = cpu.mem_read(src,length)
+            if len(source)!=length:
+                raise ValueError('incomplete DSP input')
+            fingerprint = sha256(source).hexdigest()
+            if ((rotating and bytes(cpu.mem_read(peer,32))!=bytes(32))
+                    or bytes(cpu.mem_read(token,32))!=header or bytes(payload)!=command or self.seq+1!=seq
+                    or previous!=(self.owner() if self.seq else (self.generation,0))):
+                raise ValueError('input lease changed during acquisition')
+        finally:
+            self.acquiring = False
+        self.begin(dest)
+        self.rotating = rotating
         self.src, self.dest, self.seq = src, dest, seq
         self.token = token
         self.length, self.header = length, header
-        self.input_hash = sha256(source).hexdigest()
-        self.begin(dest)
+        self.input_hash = fingerprint
 
     def begin(self, dest):
         self.check_idle()

@@ -277,6 +277,50 @@ class LeaseTest(unittest.TestCase):
         self.start()
         self.assertTrue(self.finish())
 
+    def test_restart_guard_during_input_lease(self):
+        for position in ('magic','header','payload'):
+            with self.subTest(position=position):
+                self.setUp()
+                read=self.ram.mem_read
+                calls=[]
+                def interleave(addr,n):
+                    if not calls and ('payload' if addr==START else 'magic' if n==4 else 'header')==position:
+                        calls.append((addr,n))
+                        with self.assertRaises(ValueError):
+                            self.surface.restart()
+                        with self.assertRaises(ValueError):
+                            self.start()
+                    return read(addr,n)
+                self.ram.mem_read=interleave
+                self.start()
+                self.assertEqual(len(calls),1)
+                self.assertEqual(self.surface.generation,0)
+                self.assertTrue(self.finish())
+
+    def test_stale_header_never_activates_output(self):
+        for which in ('current','generation','peer','request'):
+            with self.subTest(which=which):
+                from oasis_surface import ROTATING
+                self.setUp()
+                if which=='peer':
+                    self.ram.mem_write(self.token,struct.pack('<I',ROTATING))
+                read=self.ram.mem_read
+                def changed(addr,n):
+                    if addr==START:
+                        if which=='generation':
+                            self.surface.generation+=1
+                        elif which=='request':
+                            self.request[44]^=1
+                        else:
+                            self.ram.mem_write(self.token+(32 if which=='peer' else 0),b'X')
+                    return read(addr,n)
+                self.ram.mem_read=changed
+                with self.assertRaises(ValueError):
+                    self.start()
+                self.assertFalse(self.surface.active)
+                self.assertEqual((self.surface.seq,self.surface.retired),(0,0))
+                self.assertEqual(read(self.token+16,16),bytes(16))
+
     def test_owner_frozen_through_return_including_last_read(self):
         for key in ('generation','token','dest','seq'):
             for when in ('before','during'):
