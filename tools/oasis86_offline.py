@@ -15,7 +15,7 @@ FILES=('FIELD.md','OPERATOR.md','RECOVERY.md','ENTRY.md','AAC.md','gate-details.
        'returned-rear.png','return86.json','front86.json','gate-result.png',
        'outage.json','outage-base.png','outage-nav.png','outage-manager.png',
        'outage-after-panel.png','outage-desktop.png','outage-programs.png','outage-shell.png',
-       'type1.png','type2.png')
+       'type1.png','type2.png','a009-menu.png','a009-type2.png','settings.json')
 
 
 def contents(tag):

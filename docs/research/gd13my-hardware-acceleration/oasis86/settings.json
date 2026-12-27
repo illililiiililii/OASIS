@@ -1,0 +1,169 @@
+{
+  "preference": {
+    "offsets": [
+      1631,
+      8117
+    ],
+    "bytes": 8118,
+    "type1": "7aa4d9304051259648b15374e948ff824ee260685519304d9ca1a3bda0fb340d",
+    "type2": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01"
+  },
+  "historical": {
+    "A009": {
+      "prepared": {
+        "files": 18,
+        "diskA3_sectors": 10539,
+        "type1": true
+      },
+      "applied": {
+        "files": 18,
+        "diskA3_sectors": 0,
+        "type1": true
+      },
+      "cold": {
+        "files": 18,
+        "diskA3_sectors": 900,
+        "type1": true
+      }
+    },
+    "return118": {
+      "prepared": {
+        "files": 18,
+        "diskA3_sectors": 10005,
+        "type1": true
+      },
+      "applied": {
+        "files": 18,
+        "diskA3_sectors": 0,
+        "type1": true
+      },
+      "cold": {
+        "files": 18,
+        "diskA3_sectors": 903,
+        "type1": true
+      }
+    },
+    "return119": {
+      "prepared": {
+        "files": 18,
+        "diskA3_sectors": 10029,
+        "type1": true
+      },
+      "applied": {
+        "files": 18,
+        "diskA3_sectors": 0,
+        "type1": true
+      },
+      "cold": {
+        "files": 18,
+        "diskA3_sectors": 1122,
+        "type1": true
+      }
+    }
+  },
+  "stock_diff": [
+    154,
+    200,
+    687,
+    465
+  ],
+  "read_only_trials": {
+    "A009": {
+      "app": "A009",
+      "ticks": 23603722,
+      "steps": 4,
+      "virtual_writes": 1219,
+      "original": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "unchanged": true,
+      "screenshots": {
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+        "menu": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185",
+        "preference": "99c0b38879f17c1036997b59be56edc63ae74a334f22b85f6f83b32c7e5b5f13",
+        "returned": "54b4f80c6fa85899a0e980a322cfaa4940669cc4256427293b541b1f29f510ce"
+      },
+      "installer": false,
+      "physical": false,
+      "ready_tick": 17536891,
+      "map_difference": [
+        233,
+        21,
+        263,
+        45
+      ],
+      "route_pixels": 2447,
+      "input_ticks": [
+        17016488,
+        19384649,
+        20586431,
+        22182517,
+        23603460
+      ]
+    },
+    "return118": {
+      "app": "return118",
+      "ticks": 23318807,
+      "steps": 4,
+      "virtual_writes": 1136,
+      "original": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "unchanged": true,
+      "screenshots": {
+        "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+        "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+        "menu": "aeb6ce3f6c0420295371595adf338301dee80f404b0df2b262994c8a285a57a7",
+        "preference": "abaf1b3da808198cc283ed24c8daf83f89a672e4bcb9d61e649be7696bd7de55",
+        "returned": "25a8bf0b59f73d5f7abb82bed5a3d455e30fa9dbbf4f69481bb84b6fbd9315db"
+      },
+      "installer": false,
+      "physical": false,
+      "ready_tick": 17665138,
+      "map_difference": [
+        57,
+        72,
+        87,
+        96
+      ],
+      "route_pixels": 2447,
+      "input_ticks": [
+        16809944,
+        20355501,
+        21151713,
+        22236316,
+        23318544
+      ]
+    },
+    "return119": {
+      "app": "return119",
+      "ticks": 25405903,
+      "steps": 4,
+      "virtual_writes": 1392,
+      "original": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "unchanged": true,
+      "screenshots": {
+        "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+        "map": "25a8bf0b59f73d5f7abb82bed5a3d455e30fa9dbbf4f69481bb84b6fbd9315db",
+        "menu": "aeb6ce3f6c0420295371595adf338301dee80f404b0df2b262994c8a285a57a7",
+        "preference": "abaf1b3da808198cc283ed24c8daf83f89a672e4bcb9d61e649be7696bd7de55",
+        "returned": "ed57d9d2f1a389d9fd0beda35791760c04eaddcce08e39a20d54e4371bb9607a"
+      },
+      "installer": false,
+      "physical": false,
+      "ready_tick": 22298395,
+      "map_difference": [
+        73,
+        72,
+        86,
+        96
+      ],
+      "route_pixels": 2447,
+      "input_ticks": [
+        16796032,
+        23468193,
+        23930405,
+        24713517,
+        25405641
+      ]
+    }
+  },
+  "install_with_custom_setting": false
+}
