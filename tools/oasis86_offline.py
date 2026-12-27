@@ -16,6 +16,7 @@ FILES=('FIELD.md','OPERATOR.md','RECOVERY.md','ENTRY.md','AAC.md','gate-details.
 
 
 def make(tag='Field86'):
+    from oasis86_sheet import render
     if not re.fullmatch('Field86[a-z0-9]*',tag):
         raise ValueError('fresh local folder required')
     path=_local(WORK/'astra86')/tag
@@ -32,7 +33,7 @@ def make(tag='Field86'):
                 source.relative_to(DOC.parents[3])
                 return ']('+source.as_uri()+')'
             text=re.sub(r'\]\((\.\./[^)]+)\)',link,data.decode('utf-8'))
-            data=text.encode('utf-8-sig')
+            data=text.replace("astra86\\Field86'",f"astra86\\{tag}'").encode('utf-8-sig')
         destination=path/p.name
         with destination.open('xb') as out:
             if out.write(data)!=len(data):
@@ -40,6 +41,14 @@ def make(tag='Field86'):
         if destination.read_bytes()!=data:
             raise OSError('operator copy mismatch')
         pins[p.name]=sha256(data).hexdigest()
+    page=path/'00-CHECK.html'
+    rendered=render()
+    with page.open('xb') as out:
+        if out.write(rendered)!=len(rendered):
+            raise OSError('worksheet copy')
+    if page.read_bytes()!=rendered:
+        raise OSError('worksheet verification')
+    pins[page.name]=sha256(rendered).hexdigest()
     for stage in PHASE:
         doc=path/(stage+'.json')
         with doc.open('x',encoding='utf-8') as out:

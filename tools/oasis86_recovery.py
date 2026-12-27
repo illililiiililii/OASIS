@@ -14,7 +14,7 @@ def expected_state(entries, reference, marker):
     return marker=='reported_absent' and entries==reference
 
 
-def phase_report(root, phase):
+def phase_report(root, phase, *, snapshot=None):
     """A and B are separate PC copies of one inventory, not two runs."""
     if phase not in PHASE or not __debug__:
         raise ValueError('unrecognized stage')
@@ -24,13 +24,13 @@ def phase_report(root, phase):
             {p.name for p in path.parent.iterdir()}!={LOG} for path in copies):
         raise ValueError('separate copies of one log only')
     raw=_read(copies[0])
-    if any(_read(x)!=raw for x in copies):
+    if (snapshot is not None and raw!=snapshot) or any(_read(x)!=raw for x in copies):
         raise ValueError('copy mismatch')
     ref=baseline()
     report=compare_bytes(raw)
     rows=raw.decode('ascii').splitlines()
     if (re.search(rb'[^\x20-\x7e]',raw.replace(b'\r\n',b'')) or
-+            sum(r.startswith('SNAPSHOT ') for r in rows)!=1):
+            sum(r.startswith('SNAPSHOT ') for r in rows)!=1):
         raise ValueError('missing snapshot or invalid framing')
     scan,=[i for i,r in enumerate(rows) if r.startswith('BEFORE_APP_SCAN ')]
     summary,=[i for i,r in enumerate(rows) if r.startswith('APP_SUMMARY ')]
@@ -43,7 +43,7 @@ def phase_report(root, phase):
             sum(x.startswith('install.a_') for x in rows)!=1 or
             any(s.startswith(('UNREAD','END ','FAIL ','REG_LIMIT','CREDENTIAL_NAME')) for s in rows[:-1])):
         raise ValueError('inventory, credential, marker, or scan requires review')
-    if _read(copies[0])!=raw:
+    if any(_read(x)!=raw for x in copies):
         raise ValueError('unstable log')
     return dict(phase=phase,files=report['app']['files'],bytes=report['app']['bytes'],
                 inventory=PHASE[phase],installation='HOLD',settings='independent_check_required')

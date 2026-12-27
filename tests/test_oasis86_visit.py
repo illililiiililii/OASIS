@@ -79,6 +79,20 @@ class Visit(unittest.TestCase):
         with patch('oasis86_visit.bench',side_effect=AssertionError):
             self.assertEqual(self.run_pair(raw,aac=self.root)['decision'],'STOP')
 
+    def test_both_copies_replaced_after_capacity_check(self):
+        from oasis86_recovery import phase_report
+        raw=fixture('return-post')
+        self.confirm('return-post')
+        def swap(*a,**kw):
+            for sub in ('A','B'):
+                (self.root/sub/LOG).write_bytes(raw.replace(b'available=67108864',b'available=1'))
+            return phase_report(*a,**kw)
+        with patch('oasis86_visit.phase_report',side_effect=swap):
+            r=self.run_pair(raw,'return-post',checklist=self.sheet)
+        self.assertEqual(r['decision'],'STOP')
+        self.assertIn('incomplete_or_wrong_phase_inventory',r['blockers'])
+        self.assertNotIn('verified',r)
+
     def test_settings_not_equal_to_files(self):
         raw=fixture('return-post')
         self.confirm('return-post')

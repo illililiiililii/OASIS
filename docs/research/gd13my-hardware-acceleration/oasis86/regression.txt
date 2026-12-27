@@ -1,5 +1,6 @@
 test_oasis_async
 test_oasis86_return
+test_oasis86_sheet
 test_oasis_surface
 test_oasis71_credit
 test_oasis71_display

@@ -5,8 +5,8 @@ from pathlib import Path
 import sys
 
 from gates45_check import unique, PHASE
-from oasis61_field import _local, _read
-from oasis85_review import review as gate
+from oasis61_field import _local, _read, LOG, analyze
+from oasis85_review import reserves, budget
 from oasis86_bench import review as bench
 from oasis86_recovery import phase_report, packages
 
@@ -51,16 +51,23 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
     if phase not in PHASE or not __debug__:
         raise ValueError('invalid phase')
     result=dict(phase=phase,installation='HOLD',decision='STOP',limits=LIMITS)
-    g=gate(folder)
+    # Tie capacity, clock and APP checks to a single immutable log. A second
+    # collection can replace both matching A/B copies between two passes.
+    folder=_local(folder)
+    raw=_read(_local(folder/'A')/LOG)
+    g=reserves(budget(analyze(raw)))
     result['gate']=g
     if g['status']=='STOP':
         result['blockers']=['install_marker_present_or_unknown']
         return result
+    if _read(_local(folder/'B')/LOG)!=raw:
+        raise ValueError('copy mismatch')
     # An exact 123-file set is required on either side of the AA session.
     # Preserve the stock report even when the different inventory is expected.
     issues=list(g['flags'])
     try:
-        result['verified']=phase_report(folder,phase)
+        result['verified']=phase_report(folder,phase,snapshot=raw)
+        g['copy_checked']=True
     except (AssertionError,ValueError,LookupError,RuntimeError,OSError):
         issues.append('incomplete_or_wrong_phase_inventory')
     else:

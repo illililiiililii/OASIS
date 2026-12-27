@@ -20,6 +20,8 @@
 
 - 86-9 · [순정 SW 종료 뒤 복귀와 후방 실패](research/gd13my-hardware-acceleration/oasis86/ENTRY.md). 부팅 보조 없이 Explorer에서 SW46 24장·96 변환·로그 재마운트 2회, 재기동 후 지도·FM·메뉴. 후방 최초 8쌍 실패 2/2, 번호만 맞는 7번째 부분 합성까지 검출. PC 게스트와 실차를 구분하고 장착은 계속 보류한다.
 
+- 86-10 · 오프라인 [점검 화면](research/gd13my-hardware-acceleration/oasis86/worksheet.png)과 [판독 절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md). 로컬 Chrome 오프라인 4단계 66항목 변경·단계 격리·저장·파일 파싱과 화면 폭 340~1200 확인. A/B 동시 교체 중단 회귀. 실제 승인 기능 없음.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

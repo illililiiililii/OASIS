@@ -4,6 +4,8 @@
 
 ## 1. 출발 전
 
+개발 PC의 Field86 폴더에서 **00-CHECK.html**을 열면 한국어 입력 양식이 나온다. 인터넷이 없어도 동작한다. 네 탭은 각각 독립 기록이며 처음에는 모두 미확인이다. 한 항목씩 근거를 확인하고 ‘이 단계 기록 저장’을 누른다. 브라우저가 PC 내부 다운로드 폴더를 사용하는지 확인한다. 새로고침·닫기 전에 각 단계 파일을 따로 보존한다. 프로그램은 실물 사용 승인 또는 설치를 수행하지 않는다.
+
 PowerShell에서 아래 명령을 실행한다. Set-Location의 경로가 다르면 작업을 중단하고 개발 PC를 확인한다. packages는 보존된 키트와 가상 설치·복구본을 다시 읽으므로 수십 초 이상 필요할 수 있다.
 
 ~~~powershell
@@ -29,7 +31,8 @@ $sw = Read-Host 'SW PC folder with A and B'
 $aac = Read-Host 'AAC PC folder with A and B'
 .\Review-OASIS86.ps1 -Stage SW -Copies $sw
 .\Review-OASIS86.ps1 -Stage AAC -Copies $aac
-.\Review-OASIS86.ps1 -Stage install-pre -Copies $gate -Sheet "$PWD\install-pre.json" -SW $sw -AAC $aac
+$sheet = Read-Host 'Absolute local path of saved install-pre JSON'
+.\Review-OASIS86.ps1 -Stage install-pre -Copies $gate -Sheet $sheet -SW $sw -AAC $aac
 ~~~
 
 검토기는 로컬 고정 디스크 경로와 A/B 내용 일치, 완료·시간·해시·메모리 및 단계별 목록을 검사한다. **서로 다른 두 번의 실제 읽기인지, 동일 차량인지, 물리 배치·전원이나 관측값이 사실인지는 사람이 확인한다.** 임의 작성·재사용된 파일의 출처 인증 수단은 아니다. 로그나 연락처를 외부로 전송하지 않는다.
@@ -59,7 +62,8 @@ $aac = Read-Host 'AAC PC folder with A and B'
 ~~~powershell
 $phase = Read-Host 'install-post, return-pre or return-post'
 $copies = Read-Host 'New Gate85 PC folder for this phase'
-.\Review-OASIS86.ps1 -Stage $phase -Copies $copies -Sheet "$PWD\$phase.json"
+$sheet = Read-Host 'Absolute local path of saved JSON for this phase'
+.\Review-OASIS86.ps1 -Stage $phase -Copies $copies -Sheet $sheet
 ~~~
 
 exit 0은 단일 매체·벤치 검사 성공, 2는 별도 기술 검토, 3은 중단이다. 나머지 오류·모순도 모두 중단한다. 승인·설치·마커 제거·차량 제어는 프로그램에 없다.

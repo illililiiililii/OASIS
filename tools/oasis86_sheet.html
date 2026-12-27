@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OASIS 86 · 현장 점검</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.56 "Malgun Gothic",sans-serif;color:#182938;background:#f1f4f6;word-break:keep-all}
+header{background:#102a3a;color:white}header div,main{max-width:1180px;margin:auto;padding:16px 26px}
+header div,.row,.bar{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header b{letter-spacing:1.3px;font-size:18px}header span{color:#ffcf88;font-weight:bold}
+main{padding-top:23px}h1{margin:0;font-size:28px}p{margin:6px 0 14px}small,aside p,.sub{font-size:14px;color:#455c68}
+nav{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+button,input{font:inherit}button{color:#1f3546;background:white;border:1px solid #c1cfd5;border-radius:8px;font-weight:600;min-height:44px;cursor:pointer;padding:7px 15px}
+button:hover{border-color:#13737a}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #197ecc;outline-offset:2px}
+nav button{flex:1;min-width:130px}nav .here,#export{background:#125b60;color:white;border-color:#125b60}
+section,aside{background:white;border:1px solid #d3dde1;border-radius:14px;padding:18px 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 325px;align-items:start;gap:18px}
+aside{position:sticky;top:14px}h2{font-size:18px;margin:0 0 12px}
+img{width:100%;display:block;border-radius:6px}a{color:#075e6d;text-underline-offset:3px}
+.bar{flex-wrap:wrap;margin-bottom:12px}#status{font-size:15px;color:#914300;font-weight:700}#status.bad{color:#a82b20}
+progress{width:100%;display:block;height:10px;accent-color:#106065;margin-bottom:15px}
+.row{border-top:1px solid #e2e9ed;padding:9px 0;min-height:62px}
+.group{display:flex;gap:4px}.group button{font-size:14px;min-width:62px;padding:6px 11px}
+.group .UNKNOWN{color:#384d5a;background:#e8eef2;border-color:#8ea2ae}
+.group .FAIL{color:white;background:#aa332a;border-color:#aa332a}
+.group .PASS{color:white;background:#166b60;border-color:#166b60}
+input{min-height:44px;width:100%;border:1px solid #9db3bf;padding:8px 11px;font-size:16px;border-radius:8px}
+#modelbox{padding:8px 0 17px}#modelbox small{display:block;margin:4px 0 8px}
+.warn{border-left:4px solid #c27c20;padding:9px 13px;background:#fff7ea;color:#723800;margin:0}
+footer{margin:22px 0 40px;font-size:14px;color:#4c6270}
+details{margin:12px 0}summary{font-weight:bold;cursor:pointer}
+@media(max-width:970px){.layout{grid-template-columns:1fr}aside{position:static}aside img{max-width:420px}}
+@media(max-width:680px){header div,main{padding:14px}.row{flex-wrap:wrap}section{padding:14px}.group{width:100%}.group button{flex:1}h1{font-size:22px}header{font-size:13px}nav button{font-size:14px}}
+@media print{header,aside,nav,button:not([aria-pressed=true]),footer,progress{display:none}section{padding:0;border:0}.layout{display:block}.row{min-height:28px;padding:2px}button{min-height:20px}body{font-size:12px}.row{break-inside:avoid}}
+</style>
+<header><div><b>OASIS &nbsp;86</b><span>차량 설치 · DSP 제출 · 원격 실행 보류</span></div></header>
+<main>
+<h1>GD13MY 현장 점검</h1>
+<p class="sub">개발 PC 전용 · 인터넷 없이 사용 가능 · 단계별 관측 기록</p>
+<p class="warn">첫 이상이 보이면 시험을 멈추고 화면과 시각을 기록하세요. 전면 키 진입과 APP 불능 시 복구 수단은 실차에서 확인되지 않았습니다.</p>
+<nav aria-label="기록 단계" id="pages"></nav>
+<div class="layout">
+<section>
+<div class="bar"><div><strong id="title"></strong><br><span id="status" aria-live="polite">미확인 · 진행 중단</span></div><button id="export" disabled>이 단계 기록 저장</button></div>
+<progress value="0" max="1" id="done" aria-label="정상 확인"></progress>
+<div id="modelbox"><label for="model">순정 기반 버전</label>
+<small>본체에 표시된 버전을 확인해 입력하세요. 참고 모델은 GD13MY.KOR.SOP.00.061입니다.</small>
+<input id="model" autocomplete="off" spellcheck="false" maxlength="48" placeholder="미확인"></div>
+<div id="checks"></div>
+<noscript>스크립트를 사용할 수 없습니다. 01-START.txt와 02-REVIEW.txt를 읽고 PC에서 원본 양식을 복사해 작성하세요.</noscript>
+</section>
+<aside>
+<h2>현장 순서</h2>
+<p>분해 전 정비처와 서비스 복귀·독립 복구를 확인하세요. 순정 상태에서 점검을 마친 뒤에만 다음 단계를 별도 검토합니다.</p>
+<a href="01-START.txt" target="_blank" rel="noopener">준비물과 중단 조건</a><br>
+<a href="02-REVIEW.txt" target="_blank" rel="noopener">PC 로그 판독 방법</a>
+<details open><summary>순정 가상 CE 참고 화면</summary><p>파일 형식이 Application인지 확인하세요. LOG File과 구분합니다. 장치명은 다를 수 있습니다.</p>
+<a href="gate-details.png" target="_blank" rel="noopener"><img src="gate-details.png" alt="Gate 0 실행 파일과 로그 파일"></a></details>
+<details><summary>복호 시험 화면</summary><a href="sw-details.png" target="_blank" rel="noopener"><img src="sw-details.png" alt="SW46 응용 프로그램"></a><a href="aac-details.png" target="_blank" rel="noopener"><img src="aac-details.png" alt="AAC86 응용 프로그램"></a></details>
+<p>기록은 단계마다 따로 저장합니다. 새로고침하거나 창을 닫으면 저장 전 기록이 사라집니다. 저장 위치는 PC 내부 폴더로 지정하세요.</p>
+</aside>
+</div>
+<footer>점검표만으로 승인되지 않습니다. 로그와 설정 전후 자료를 보존하세요. 설치 또는 복원 중에는 USB를 임의로 제거하거나 전원을 차단하지 마세요.</footer>
+</main>
+<script>
+'use strict'
+const data=/*SCHEMA86*/
+const el=id=>document.getElementById(id)
+const states={UNKNOWN:'미확인',PASS:'정상',FAIL:'이상'}
+let phase='install-pre'
+function update(){
+ const sheet=data.forms[phase], values=Object.values(sheet.observations)
+ const ok=values.filter(x=>x==='PASS').length, bad=values.filter(x=>x==='FAIL').length
+ const model=sheet.model==='GD13MY.KOR.SOP.00.061'
+ el('done').max=values.length
+ el('done').value=ok
+ el('status').className=bad?'bad':''
+ el('status').textContent='정상 '+ok+' / '+values.length+'  ·  '+(bad?'이상 '+bad+'건, 중단':!model?'기종 미확인, 중단':ok===values.length?'로그 검토 필요, 설치 보류':'미확인 '+(values.length-ok)+'건, 중단')
+}
+function draw(){
+ const sheet=data.forms[phase]
+ for(const tab of el('pages').children){
+  tab.className=tab.value===phase?'here':''
+  tab.setAttribute('aria-current',tab.value===phase?'step':'false')
+ }
+ el('title').textContent=data.pages[phase]+'  ·  '+phase
+ el('model').value=sheet.model==='UNKNOWN'?'':sheet.model
+ el('checks').replaceChildren()
+ for(const [key,state] of Object.entries(sheet.observations)){
+  const row=document.createElement('div'), label=document.createElement('span'), group=document.createElement('div')
+  row.className='row'
+  label.textContent=data.labels[key]
+  group.className='group'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label',label.textContent)
+  function select(s){
+   sheet.observations[key]=s
+   for(const b of group.children){
+    b.setAttribute('aria-pressed',String(b.value===s))
+    b.className=b.value===s?s:''
+   }
+  }
+  for(const [s,name] of Object.entries(states)){
+   const b=document.createElement('button')
+   b.value=s
+   b.textContent=name
+   b.onclick=()=>{select(s);update()}
+   group.append(b)
+  }
+  select(state)
+  row.append(label,group)
+  el('checks').append(row)
+ }
+ update()
+}
+for(const [p,title] of Object.entries(data.pages)){
+ const b=document.createElement('button')
+ b.textContent=(el('pages').children.length+1)+'   '+title
+ b.value=p
+ b.onclick=()=>{phase=p;draw()}
+ el('pages').append(b)
+}
+el('model').oninput=e=>{data.forms[phase].model=e.target.value.trim()||'UNKNOWN';update()}
+el('export').onclick=()=>{
+ const a=document.createElement('a')
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data.forms[phase],null,2)],{type:'application/json'}))
+ a.href=url
+ a.download=phase+'-'+new Date().toISOString().replace(/\D/g,'')+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+draw()
+el('export').disabled=false
+</script></html>
