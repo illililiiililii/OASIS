@@ -1,0 +1,336 @@
+{
+  "upper": 8005,
+  "guides": 15218,
+  "tests": {
+    "before": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 60039,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 8,
+          "edge": "dma",
+          "tick_from_request": 83113,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 7
+        }
+      ],
+      "first8": "FAIL missing acquisition evidence",
+      "source_sha": "8c7bb1e4e416f716dde90718ee6a47baf10eea2dc3b8daaf9c54fd274f370aa7"
+    },
+    "app": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 60041,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 8,
+          "edge": "dma",
+          "tick_from_request": 83115,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 7
+        }
+      ],
+      "first8": "FAIL missing acquisition evidence",
+      "source_sha": "a0cae79ee99ce9153e168eed69965f6cefd4be4da5d40805a10a7e983d5864c2"
+    },
+    "confirm": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 61089,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 7,
+          "edge": "dma",
+          "tick_from_request": 80755,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 6
+        }
+      ],
+      "first8": "pass",
+      "source_sha": "bdb9a3dfa5abfc2f4936f85a8a4cf6f9ef7e10c83152b512d22ad9aba4def0e2"
+    },
+    "map39": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 63187,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 76295,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "pass",
+      "source_sha": "db36e4d62e8aaee7f8c2a10a63e0f2d1bc7165fd01a64c74682946a37df5e512"
+    },
+    "map43": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 62661,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 75770,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "pass",
+      "source_sha": "c4ae37d61d7050eef527577e47d8fd05d3514ca4fb5a91afd031d6bf0a81c546"
+    },
+    "icon41": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 65807,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick_from_request": 75769,
+          "copied": 6400,
+          "key": 6400,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 78915,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "FAIL unverified LCD",
+      "source_sha": "e0a604813f468b77274e8aa76b744a65ae8e3275f54a2f703a8323ba9beff656"
+    },
+    "icon42": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 65808,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick_from_request": 75770,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 3
+        }
+      ],
+      "first8": "pass",
+      "source_sha": "1e020ecc8c1943a6bafb5754e44443da1dd7bf17cfe43e2a6a81462d30dd38f0"
+    },
+    "rejoin": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 62661,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick_from_request": 72623,
+          "copied": 8800,
+          "key": 8796,
+          "upper": 4,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "w1c",
+          "tick_from_request": 72643,
+          "copied": 10400,
+          "key": 10329,
+          "upper": 71,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 75769,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "FAIL unverified LCD",
+      "source_sha": "ff11b7b91cff302c44c34803deb9d7fcdddc793daaf970e1f0f99a1593cdc56b"
+    },
+    "tracec": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 62138,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick_from_request": 72100,
+          "copied": 153600,
+          "key": 144864,
+          "upper": 8005,
+          "guides": 731,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "w1c",
+          "tick_from_request": 72108,
+          "copied": 154400,
+          "key": 145650,
+          "upper": 8005,
+          "guides": 745,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 75246,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "FAIL unverified LCD",
+      "source_sha": "efa67f61d0728f41b8450c49679621872366da7e29364de0399fed0765b257a3"
+    },
+    "traceg": {
+      "observations": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick_from_request": 67379,
+          "copied": 0,
+          "key": 0,
+          "upper": 0,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick_from_request": 77341,
+          "copied": 80576,
+          "key": 72571,
+          "upper": 8005,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 4,
+          "edge": "w1c",
+          "tick_from_request": 77353,
+          "copied": 82400,
+          "key": 74395,
+          "upper": 8005,
+          "guides": 0,
+          "composite_number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "tick_from_request": 80487,
+          "copied": 384000,
+          "key": 360777,
+          "upper": 8005,
+          "guides": 15218,
+          "composite_number": 4
+        }
+      ],
+      "first8": "FAIL unverified LCD",
+      "source_sha": "8f11d2602bd74f691e625ee0643090ad53d03e30c856df15356584dcc732af5a"
+    }
+  }
+}

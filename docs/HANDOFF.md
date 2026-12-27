@@ -40,6 +40,8 @@
 
 - 87-19 · 동일성 대조가 가능한 UART 10개에서 3개 예외의 모듈·복귀·접근 주소와 순서가 일치했다. Explorer 두 시험 모두 셸 생성 전에 이미 발생했다. 신규 복귀 고장으로 특정하지 않으며 실제 BT와 물리 워치독은 미검증. [종료 대조](research/gd13my-hardware-acceleration/oasis87/ENTRY.md)
 
+- 87-20 · 순정 전경을 경고 8,005·가이드 15,218픽셀로 분리해 10회 × 16개 경계의 실제 합성을 재검증했다. 경고만 완성되고 가이드는 없는 구간 확인. 첫 검정·부분 합성 P0 유지. [카메라](research/gd13my-hardware-acceleration/oasis87/DSP.md)
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
