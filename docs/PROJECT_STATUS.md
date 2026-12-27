@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 86](research/gd13my-hardware-acceleration/oasis86/README.md) · 순정 .061 가상 전면 키 → Explorer → Gate 0·SW·AAC 실행 경로 확인. 가상 Gate 0 자동 판정은 시간·표시 조건으로 중단. 실물 진단 USB 1개 보존. [단일 장착 계획](research/gd13my-hardware-acceleration/oasis86/FIELD.md)의 정상 복귀·독립 복구 조건 확인 전 올인원 탈거 보류 권고. 후방 P0 미해결. A010 동결, 차량 설치·물리 DSP·원격 실행 HOLD.
+
 [OASIS 85](research/gd13my-hardware-acceleration/oasis85/README.md) · 대상 USB에 Gate 0 진단만 준비했다. [현장 순서](research/gd13my-hardware-acceleration/oasis85/FIELD.md). 후방 첫 검정·부분 표시 P0 미해결. PC38을 실차에 적용하지 않는다.
 
 [OASIS 84](research/gd13my-hardware-acceleration/oasis84/README.md) · PC DSP 리셋·반환, 정수 AAC 및 AV 분리 경합 개선. 선별 242건 통과. 후방 최초 검정 P0와 순정 안내 입력 누락은 열려 있다. 새 USB는 비파괴 판독만 통과. 차량 사용 HOLD.

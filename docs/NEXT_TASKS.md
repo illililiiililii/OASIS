@@ -1,5 +1,7 @@
 # 다음 작업
 
+86 이후 · [현장 전제](research/gd13my-hardware-acceleration/oasis86/FIELD.md)와 [PC 검토 절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md)를 우선한다. 모비스 서비스 복귀·APP 불능 복구 확인과 실물 진단 USB 재삽입 대조 전 장착을 권하지 않는다. PC에서는 후방 경고 전경 준비 시점, 마지막 스레드의 소유자, setup86 격리 후 수명과 실폰 음악 재합류를 추적한다. 사용자 설정 변경 상태에서의 설치·복원 전체 주기와 A009 인증 자료 처리도 미확인이다. 아래 회차별 기록은 당시 기준이다.
+
 85 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis85/FIELD.md). USB 물리 재삽입 재검사, 무매체 순정 확인과 별도 승인 우선. PC에서는 실제 음악 중 재합류, 후방 평면 동기화와 빠른 터치 거부를 분리한다. 아래 회차 기록은 당시 기준이다.
 
 84 이후 · [후방](research/gd13my-hardware-acceleration/oasis84/REAR.md) DDI 복사 중 DMA·W1C와 기본면 발행 경계, [안내](research/gd13my-hardware-acceleration/oasis84/GUIDANCE.md) 순정 DOWN 직후 해제 분기 우선. 실폰 재생 확인 후 같은 START 재합류와 홈 직접 복귀. [현장](research/gd13my-hardware-acceleration/oasis84/FIELD.md). 새 USB 기록 금지.
