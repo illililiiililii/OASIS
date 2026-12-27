@@ -156,9 +156,12 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
             if not source:
                 missing.append(name+'_missing')
                 continue
-            b=bench(name,source)['result']
+            trial=bench(name,source)
+            b=trial['result']
+            result.setdefault('kit_files_verified',{})[name]=trial['kit_files_verified']
             if name=='SW':
                 result['SW']={s['codec']:s['ms_per_frame'] for s in b['sessions']}
+                result['SW_combined_ms']={s['codec']:s['decode_plus_conversion_ms'] for s in b['sessions']}
                 # Input SPS and negotiated AA rate still have to be checked in use.
                 result['SW_limits']='short_decode_and_conversion_only'
             else:

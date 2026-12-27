@@ -17,7 +17,9 @@ Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86'
 
 ## 2. 복사본 입력
 
-Gate85 수집기가 인쇄한 실제 로컬 폴더 전체 경로를 사용한다. 한 단계당 별도 폴더를 사용하고 Gate 0 티켓을 재사용하지 않는다. SW·AAC도 별도 단계와 매체가 필요하다. SW 결과 폴더 아래 A와 B에는 각자 sw_decode_bench.log 하나, AAC도 같은 구조로 aac_decode_bench.log 하나만 둔다. 기기에 있는 로그 원본은 그대로 둔다.
+Gate85 수집기가 인쇄한 실제 로컬 폴더 전체 경로를 사용한다. 한 단계당 별도 폴더를 사용하고 Gate 0 티켓을 재사용하지 않는다. SW·AAC도 별도 단계와 매체가 필요하다. SW 결과 폴더 아래 A와 B에 각각 USB 원본에서 OASIS43 폴더 전체를 독립적으로 한 번씩 복사한다. AAC도 다른 결과 폴더에 같은 방식으로 복사한다. PC 복사본에서 실행 파일을 열지 않는다. 기기의 로그 원본은 그대로 둔다.
+
+kit_files_verified가 true이면 두 복사본에서 실행 파일과 동봉 자료도 대조했다. 기존처럼 A와 B에 각각 sw_decode_bench.log 또는 aac_decode_bench.log 하나만 보관한 이력은 false다. 그 경우 실행본의 출처를 따로 확인한다. 두 방식의 혼용, 변경된 실행 파일, 추가 항목, 미사용 티켓은 거부한다. 수집 폴더 검사는 실물 매체 루트·상태·일련번호 검사를 대신하지 않는다. SW_combined_ms는 복호와 변환의 단일 프레임당 합계 추정치다. LCD·USB·AA 동시 부하는 포함되지 않는다.
 
 ~~~powershell
 $gate = Read-Host 'Gate85 PC folder with A and B'

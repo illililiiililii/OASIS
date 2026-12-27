@@ -125,7 +125,6 @@ def budget(report):
 
 
 def review_sw(folder,copy):
-    from gates46_results import parse
     source,duplicate=map(evidence._local,(folder,copy))
     if source.samefile(duplicate):
         raise ValueError('two separate copies required')
@@ -137,13 +136,18 @@ def review_sw(folder,copy):
     data=read(source)
     if data!=read(duplicate) or data!=read(source):
         raise ValueError('copy mismatch')
+    return dict(parse_sw(data),copy_checked=True)
+
+
+def parse_sw(data):
+    from gates46_results import parse
     try:
         result=parse(data)
     except (AssertionError, StopIteration, KeyError, IndexError, ArithmeticError) as exc:
         raise ValueError('incomplete or inconsistent SW result') from exc
     if result['header']['gops']!=1 or result['header']['mask']!=15:
         raise ValueError('expected the isolated short comparison')
-    return dict(result,copy_checked=True,installation='HOLD')
+    return dict(result,installation='HOLD')
 
 
 def main():

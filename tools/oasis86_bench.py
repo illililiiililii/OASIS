@@ -5,7 +5,7 @@ import json
 import re
 import sys
 
-from oasis77_field import review_sw
+from oasis77_field import TARGET, check, parse_sw
 import oasis61_field as local
 
 FILES = {'SW':'sw_decode_bench.log', 'AAC':'aac_decode_bench.log'}
@@ -58,27 +58,73 @@ def aac(data):
     return result
 
 
+def references(profile):
+    if profile=='SW':
+        return check(TARGET/'SW'/'USB','SW')['files']
+    if profile=='AAC':
+        from gates45_package import DOC
+        return json.loads((DOC/'oasis86/aac.json').read_bytes())['files']
+    raise ValueError('unknown profile')
+
+
+def snapshot(root,profile,pins):
+    """A local copy of the complete diagnostic folder or a legacy bare log."""
+    path=local._local(root)
+    name=FILES[profile]
+    entries={p.name for p in path.iterdir()}
+    if entries=={name}:
+        return local._read(path/name),False
+    if entries!={'OASIS43'}:
+        raise ValueError('expected one local OASIS43 copy')
+    from gates44_media import validate_pins
+    p=local._local(path/'OASIS43')/name
+    raw=local._read(p)
+    key='oasis43/'+name
+    if pins[key]==sha256(raw).hexdigest():
+        raise ValueError('unused ticket')
+    validate_pins(path,{**pins,key:sha256(raw).hexdigest()})
+    return raw,True
+
+
+def sw_costs(data):
+    if not data.endswith(b'\r\n') or re.search(rb'[^\x20-\x7e]',data.replace(b'\r\n',b'')):
+        raise ValueError('invalid SW framing')
+    result=parse_sw(data)
+    hz=result['header']['hz']
+    for s in result['sessions']:
+        row=s['summary']
+        if not (0<hz<=10**9 and 0<row['wall_ms']<0x80000000 and
+                0<row['free_min']<=0xffffffff and 0<=row['idle_ms']<=0xffffffff and
+                0<row['heap_peak_sample']<=row['arena_peak'] and
+                1000*sum(row[k] for k in ('dec','uy0','uy1','rgb0','rgb1'))<=(row['wall_ms']+2)*hz):
+            raise ValueError('inconsistent SW clock or memory')
+        # These are separate measured phases on a single stream. Do not add
+        # USB, display, sound or host emulator costs to this estimate.
+        s['decode_plus_conversion_ms']={k:round((row[k]+row['dec'])*1000/(row['frames']*hz),3)
+                                        for k in ('uy0','uy1','rgb0','rgb1')}
+    return result
+
+
 def review(profile,folder):
     if not __debug__ or profile not in FILES:
         raise ValueError('unknown profile')
     root=local._local(folder)
-    paths=[local._local(root/n)/FILES[profile] for n in ('A','B')]
-    if any({p.name for p in path.parent.iterdir()}!={path.name} for path in paths):
-        raise ValueError('isolated benchmark evidence required')
+    paths=[local._local(root/n) for n in ('A','B')]
     if paths[0].samefile(paths[1]):
         raise ValueError('two distinct log copies required')
-    data=local._read(paths[0])
-    if data!=local._read(paths[1]):
+    pins=references(profile)
+    first=snapshot(paths[0],profile,pins)
+    if first!=snapshot(paths[1],profile,pins):
         raise ValueError('evidence mismatch')
+    data,full=first
     if profile=='SW':
-        report=review_sw(*(path.parent for path in paths))
-        if report['log_sha256']!=sha256(data).hexdigest():
-            raise ValueError('changing SW evidence')
+        report=dict(sw_costs(data),copy_checked=True)
     else:
         report=aac(data)
-    if any(local._read(p)!=data for p in paths):
+    if any(snapshot(p,profile,pins)!=first for p in paths):
         raise ValueError('changing evidence')
-    return dict(benchmark=profile,sha256=sha256(data).hexdigest(),result=report,installation='HOLD')
+    return dict(benchmark=profile,sha256=sha256(data).hexdigest(),result=report,
+                kit_files_verified=full,installation='HOLD')
 
 
 if __name__=='__main__':

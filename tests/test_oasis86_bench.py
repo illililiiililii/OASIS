@@ -2,6 +2,8 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from hashlib import sha256
+from unittest.mock import patch
 
 import oasis86_bench as b
 
@@ -42,6 +44,7 @@ class TestLogs(unittest.TestCase):
                 path.parent.mkdir()
                 path.write_bytes(LOG)
             self.assertEqual(b.review('AAC',t)['installation'],'HOLD')
+            self.assertFalse(b.review('AAC',t)['kit_files_verified'])
             c.write_bytes(LOG+b' ')
             with self.assertRaises(ValueError):
                 b.review('AAC',t)
@@ -49,6 +52,39 @@ class TestLogs(unittest.TestCase):
             (c.parent/'unexpected').touch()
             with self.assertRaises(ValueError):
                 b.review('AAC',t)
+
+    def test_two_complete_kits(self):
+        base={'aac_decode_bench.exe':b'pc_fixture',b.FILES['AAC']:b'ticket','notice.txt':b'notice'}
+        pins={'oasis43/'+k:sha256(v).hexdigest() for k,v in base.items()}
+        with TemporaryDirectory() as t, patch.object(b,'references',return_value=pins):
+            for sub in 'AB':
+                p=Path(t)/sub/'OASIS43'
+                p.mkdir(parents=True)
+                for k,v in base.items():
+                    (p/k).write_bytes(LOG if k==b.FILES['AAC'] else v)
+            self.assertTrue(b.review('AAC',t)['kit_files_verified'])
+            for name in (*base,'install.a'):
+                for sub in 'AB':
+                    (Path(t)/sub/'OASIS43'/name).write_bytes(b'ticket')
+                with self.assertRaises(ValueError):
+                    b.review('AAC',t)
+                for sub in 'AB':
+                    target=Path(t)/sub/'OASIS43'/name
+                    if name in base:
+                        target.write_bytes(LOG if name==b.FILES['AAC'] else base[name])
+            (p.parent/'install.exe').touch()
+            with self.assertRaises(ValueError):
+                b.review('AAC',t)
+
+    def test_sw_elapsed_budget(self):
+        row=dict(wall_ms=100,free_min=1024,idle_ms=0,heap_peak_sample=4,arena_peak=5,
+                 dec=12,uy0=6,uy1=4,rgb0=16,rgb1=12,frames=12)
+        data=dict(header=dict(hz=1000),sessions=[dict(summary=row)])
+        with patch.object(b,'parse_sw',return_value=data):
+            self.assertEqual(b.sw_costs(LOG)['sessions'][0]['decode_plus_conversion_ms']['rgb1'],2)
+            row['wall_ms']=1
+            with self.assertRaises(ValueError):
+                b.sw_costs(LOG)
 
 
 if __name__=='__main__':
