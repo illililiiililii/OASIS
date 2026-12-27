@@ -44,6 +44,8 @@
 
 - 87-21 · [PC44](research/gd13my-hardware-acceleration/oasis87/PRODUCT.md) 안내 중지·재개 시 지도 홈 아이콘 누락 수정. 가상 CE의 5/5장, 바뀐 네 장은 해당 버튼에 국한. 동일 순정 제한이 재설정돼 입력 거부되는 별도 경우는 24번에 유지. PC44와 open87 합본은 오프라인 재독 통과.
 
+- 87-22 · 35개 상태와 [A4 현장표](research/gd13my-hardware-acceleration/oasis87/visit.html)를 갱신했다. 개발 PC Workspace/astra87에서 00-현장-진행표.pdf 1면을 인쇄하고 01 자체검사부터 사용한다. 02 콘솔의 매체 작업과 차량 실행은 보류다.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
