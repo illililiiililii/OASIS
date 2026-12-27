@@ -35,6 +35,15 @@ def checked_evidence(job,stage):
     return files,report
 
 
+def assessment(job,stage,bundles):
+    phase=STAGES[stage]
+    item,raw=observed(job/phase,phase)
+    if raw!=bundles[stage][0][LOG]:
+        raise ValueError('시점 대조 중 변경')
+    perf=[job/'SW',job/'AAC'] if stage=='G1' else [None,None]
+    return _assess(item,phase,job/(phase+'.json'),*perf),raw
+
+
 def task(job,cmd,stage):
     if cmd=='panel':
         if not stage.startswith('G'):
@@ -56,6 +65,11 @@ def task(job,cmd,stage):
         names=list(STAGES) if cmd=='chain' else (['G1','SW','AAC'] if stage=='G1' else [stage])
         bundles={n:checked_evidence(job,n) for n in names}
         if cmd=='chain':
+            initial,first=assessment(job,'G1',bundles)
+            if initial.get('decision')!='TECHNICAL_REVIEW_ONLY':
+                initial.update(decision='STOP',stopped_at=STAGES['G1'])
+                print(describe(initial,first))
+                return
             def grouped(folder,phase):
                 group=next(k for k in bundles if STAGES[k]==phase)
                 current,raw=observed(folder,phase)
@@ -66,12 +80,7 @@ def task(job,cmd,stage):
         else:
             if not stage.startswith('G'):
                 raise ValueError('점검표는 G1~G4만 지원')
-            phase=STAGES[stage]
-            item,raw=observed(job/phase,phase)
-            if raw!=bundles[stage][0][LOG]:
-                raise ValueError('시점 대조 중 변경')
-            perf=[job/'SW',job/'AAC'] if stage=='G1' else [None,None]
-            print(describe(_assess(item,phase,job/(phase+'.json'),*perf),bundles[stage][0][LOG]))
+            print(describe(*assessment(job,stage,bundles)))
         return
     if cmd=='review':
         files,report=checked_evidence(job,stage)
@@ -82,6 +91,7 @@ def task(job,cmd,stage):
     root=Path(desc['volume'])
     model=''.join(c for c in desc['model'] if c.isprintable())[:56]
     print(f"디스크 {desc['number']}   {model}   {desc['size']:,} B   {letter}   {desc['serial'][:12]}")
+    print(f"FAT32   시작 {desc['fat']['hidden']:,} 섹터   클러스터 {desc['fat']['clusters']:,}개   부트 사본 일치")
     if cmd=='detect':
         return
     meta=system(root,empty=stage=='G1' and cmd=='issue')

@@ -22,3 +22,9 @@
 제조사 자료에서 정상 PWR 종료와 현장 고장 상담 경로는 확인했다. Explorer 뒤 워치독 복원 버튼, APP과 관리자가 모두 죽은 경우의 고객용 재설치 수단, 동일 버전 APP만 따로 복구해 준다는 보장은 확인하지 못했다. 86의 [정비 확인서](../oasis86/service.html)에 명판과 센터 답변을 남긴다. APP과 관리자를 각각 시작할 수 없을 때도 **부팅 이전** 접근이 가능한지, USB나 서비스 장비가 필요한지, 파티션 재구성 여부, 기존 설정 보존, 동일 모델 복구 이미지 보유를 별도로 확인한다.
 
 한글 모델명·영문 WinCE/Gen2·중문 起亚K5 原厂导航·러시아어 восстановление Hyundai i30 등으로 조사했다. 같은 연식에도 형식이 다르다. [중국 K5 개조 사례](https://club.autohome.com.cn/bbs/threadowner/496b72b5f0ecded5/73028849-1.html)는 2016년 K5, [HG 개조 코드](https://github.com/Suoliman/WindowsCE-car-mod)는 다른 보드다. XDA·러시아권 및 해외 LG/별도 D-Audio 복구 사례에서 국내 GD13MY .061의 양쪽 APP 부재를 충족하는 제조사 복구 근거를 찾지 못했다. 타 기종 암호·파일·업데이트 순서는 채택하지 않았다.
+
+## 업데이트 연한과 진단 매체
+
+[현대차 종료 공지](https://update.hyundai.com/KR/KO/updateNoticeView/bWj0vy)는 i30 2013을 포함하는 표준형 2세대 GD를 명시하고 2024년 12월 31일까지의 업데이트 제공을 공지했다. 모비스 1588-7278, 현대오토에버 1577-5159가 병기돼 있다. 일반 업데이트 종료가 정비용 재기록 지원 종료를 의미하지는 않는다. 이 방문에서는 현장 다운로드를 전제로 하지 않는다.
+
+신규 D의 헤더 확인에는 [Microsoft CreateFileW의 볼륨 접근 제약](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)과 [FileX User Guide의 Hidden Sectors 설명](https://download.microsoft.com/download/2/c/b/2cb3177a-fe68-4fd6-8d62-9411fb341982/Azure_RTOS_FileX_User_Guide.pdf#page=38)을 참고했다. 이 프로젝트가 선택한 매체 형상은 모든 FAT32 장치의 성립 조건이 아니다.

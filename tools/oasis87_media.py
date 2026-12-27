@@ -14,6 +14,7 @@ from oasis85_field import SVI, checked
 from oasis86_bench import references, FILES, review
 from oasis86_visit import inventory_snapshot, clock, clock_stamp
 from gates44_media import validate_pins
+from oasis87_fat import inspect_volume
 
 STAGES={'G1':'install-pre','SW':'SW','AAC':'AAC','G2':'install-post',
         'G3':'return-pre','G4':'return-post'}
@@ -37,10 +38,12 @@ def identify(row):
     return dict(row,serial=identity)
 
 
-def disk(letter):
+def inventory(letter):
     if os.name!='nt' or not re.fullmatch('[D-Z]',letter):
         raise ValueError('진단 전용 USB 문자 필요')
-    ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
+    ps=Path(os.environ.get('OASIS87_PWSH',''))
+    if not ps.is_absolute() or ps.name.lower()!='pwsh.exe' or not ps.is_file():
+        raise ValueError('현장 도구 전용 콘솔 필요')
     data=subprocess.run([str(ps),'-NoProfile','-NonInteractive','-File',
                          str(Path(__file__).with_name('Get-OASIS87Disk.ps1')),letter],
                         check=True,capture_output=True,timeout=40).stdout
@@ -48,6 +51,14 @@ def disk(letter):
     if result['letter']!=letter:
         raise ValueError('드라이브 불일치')
     return result
+
+
+def disk(letter):
+    unit=inventory(letter)
+    geometry=inspect_volume(unit)
+    if unit!=inventory(letter):
+        raise ValueError('볼륨 확인 중 장치 변경')
+    return dict(unit,fat=geometry)
 
 
 def kit(stage):

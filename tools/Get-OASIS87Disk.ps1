@@ -1,7 +1,14 @@
 # Read-only inventory of a candidate diagnostic disk. Never mount or change partitions.
-param([Parameter(Mandatory=$true)][ValidatePattern('^[D-Z]$')][string] $Letter)
+param([Parameter(Mandatory=$true)][ValidatePattern('^([D-Z]|SELFTEST)$')][string] $Letter)
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+if ($Letter -eq 'SELFTEST') {
+    foreach ($cmd in 'Get-Partition','Get-Disk','Get-Volume') {
+        if ((Get-Command $cmd).Source -ne 'Storage') {throw 'Storage module unavailable'}
+    }
+    'PowerShell 7 / Storage   OK'
+    exit 0
+}
 $p = Get-Partition -DriveLetter $Letter
 $d = Get-Disk -Number $p.DiskNumber
 $v = Get-Volume -DriveLetter $Letter

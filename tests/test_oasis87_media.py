@@ -77,7 +77,11 @@ class Portable(unittest.TestCase):
         with redirect_stdout(output):
             task(self.job,'form','G1')
             task(self.job,'chain','G1')
-        self.assertIn('기술 검토만 가능',output.getvalue())
+        # The old summary promoted a stopped G1 to review despite the recorded
+        # CE AAC deadline misses, merely because all four APP sheets matched.
+        self.assertNotIn('기술 검토만 가능',output.getvalue())
+        self.assertIn('최초 중단 단계  install-pre',output.getvalue())
+        self.assertGreaterEqual(output.getvalue().count('AAC 프레임 시간 초과'),2)
         self.assertIn('차량 설치',output.getvalue())
         self.assertNotIn('설치 승인',output.getvalue())
         self.assertEqual(m.snapshot(self.drive,'G4')[m.LOG],gate('G4'))
