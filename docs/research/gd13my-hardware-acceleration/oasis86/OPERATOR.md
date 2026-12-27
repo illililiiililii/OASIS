@@ -4,12 +4,12 @@
 
 ## 1. 출발 전
 
-개발 PC의 Field86 폴더에서 **00-CHECK.html**을 열면 한국어 입력 양식이 나온다. 인터넷이 없어도 동작한다. 네 탭은 각각 독립 기록이며 처음에는 모두 미확인이다. 한 항목씩 근거를 확인하고 ‘이 단계 기록 저장’을 누른다. 브라우저가 PC 내부 다운로드 폴더를 사용하는지 확인한다. 새로고침·닫기 전에 각 단계 파일을 따로 보존한다. 프로그램은 실물 사용 승인 또는 설치를 수행하지 않는다.
+개발 PC의 현장 자료 폴더에서 **00-CHECK.html**을 열면 한국어 입력 양식이 나온다. 인터넷이 없어도 동작한다. 네 탭은 각각 독립 기록이며 처음에는 모두 미확인이다. 한 항목씩 근거를 확인하고 ‘이 단계 기록 저장’을 누른다. 브라우저가 PC 내부 다운로드 폴더를 사용하는지 확인한다. 새로고침·닫기 전에 각 단계 파일을 따로 보존한다. 프로그램은 실물 사용 승인 또는 설치를 수행하지 않는다.
 
 PowerShell에서 아래 명령을 실행한다. Set-Location의 경로가 다르면 작업을 중단하고 개발 PC를 확인한다. packages는 보존된 키트와 가상 설치·복구본을 다시 읽으므로 수십 초 이상 필요할 수 있다.
 
 ~~~powershell
-Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86'
+Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86ready'
 .\Review-OASIS86.ps1 -Stage packages
 ~~~
 
@@ -57,9 +57,13 @@ $sheet = Read-Host 'Absolute local path of saved install-pre JSON'
 |no_active_faults / stock_reference_recorded|미해결 위험 없음 및 순정 비교 기록 존재|
 |stock_navigation / radio_dmb_usb / bt_a2dp_hfp|순정 내비, 모든 미디어 및 통화 경로|
 |reboot / user_settings_match|정상 재부팅, 기능별 사용자 설정 전후 일치|
+|navigation_preferences / saved_locations|경로선·안내·지도 설정, 등록지·최근 목적지 전후 대조|
+|radio_and_volume / paired_devices / display_and_clock|주파수·마지막 소스·음량, 동일 기기 재연결, 미등과 시각 설정 유지|
 |aa_auth_display_touch / audio_guidance|인증·영상·터치와 음악·안내 동시성|
 |aa_reverse_return / aa_radio_return / exit_reconnect|후방·라디오 왕복과 종료·재접속|
 |stock_app_only / no_update_prompt / stock_recovery_verified|순정 APP 전수, 업데이트 해제 및 정상 복귀 실측|
+
+설치 전 종합 검토에서는 SW와 AAC의 전체 실행 자료를 요구한다. 로그 단독은 개별 결과 확인까지만 허용한다. 각 도구의 QPC 주파수가 Gate와 다르거나 보고된 가용 RAM이 Gate 전체 물리 RAM을 초과하면 중단한다. 두 항목이 같아도 같은 단말에서 측정했다는 증거로 충분하지 않다.
 
 향후 승인 후에만 해당 단계의 새 복사본과 점검표를 넣는다. install-post 및 return-pre는 A009 123개를, return-post는 순정 119개를 기대한다. 기능과 설정의 복원은 해시만으로 통과하지 않는다.
 

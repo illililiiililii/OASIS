@@ -101,6 +101,34 @@ class Visit(unittest.TestCase):
         raw=fixture('install-post').replace(b'207085568',b'207081472').replace(b'hour=1 ',b'hour=2 ')
         self.assertIn('device_geometry_changed',self.history({'install-post':raw})['blockers'])
 
+    def test_timing_memory_and_kit_must_match_gate(self):
+        from copy import deepcopy
+        self.confirm('install-pre')
+        sw=dict(header=dict(hz=32768),sessions=[dict(codec='test',ms_per_frame=8,
+            decode_plus_conversion_ms={},summary=dict(free_min=120000000))])
+        mode=dict(over_frame_duration=0,free_min=116000000)
+        aac=dict(hz=32768,free_at_start=120000000,RAW=mode.copy(),ADTS=mode.copy())
+        ref={k:dict(kit_files_verified=True,result=x) for k,x in [('SW',sw),('AAC',aac)]}
+        for label in ('SW','AAC'):
+            for change in ('ok','incomplete_kit','timer_mismatch','memory_mismatch'):
+                cases=deepcopy(ref)
+                entry=cases[label]
+                b=entry['result']
+                if change=='incomplete_kit':
+                    entry['kit_files_verified']=False
+                elif change=='timer_mismatch':
+                    (b['header'] if label=='SW' else b)['hz']=1000000
+                elif change=='memory_mismatch':
+                    (b['sessions'][0]['summary'] if label=='SW' else b['ADTS'])['free_min']=207085569
+                with self.subTest(label=label,change=change),patch('oasis86_visit.bench',side_effect=lambda k,p:cases[k]):
+                    result=self.run_pair(fixture('install-pre'),checklist=self.sheet,sw=self.root,aac=self.root)
+                    self.assertEqual(result['installation'],'HOLD')
+                    if change=='ok':
+                        self.assertEqual(result['decision'],'TECHNICAL_REVIEW_ONLY')
+                    else:
+                        self.assertEqual(result['decision'],'STOP')
+                        self.assertEqual(result['blockers'],[label+'_'+change])
+
     def test_archive_alone_does_not_confirm_preferences(self):
         self.history({})
         folder=self.root/'forms'

@@ -171,15 +171,27 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
             trial=bench(name,source)
             b=trial['result']
             result.setdefault('kit_files_verified',{})[name]=trial['kit_files_verified']
+            # A legacy log alone is still useful for independent analysis. It
+            # cannot attest the executable or tie a benchmark to this Gate.
+            if not trial['kit_files_verified']:
+                missing.append(name+'_incomplete_kit')
             if name=='SW':
+                hz=b['header']['hz']
+                free=[s['summary']['free_min'] for s in b['sessions']]
                 result['SW']={s['codec']:s['ms_per_frame'] for s in b['sessions']}
                 result['SW_combined_ms']={s['codec']:s['decode_plus_conversion_ms'] for s in b['sessions']}
                 # Input SPS and negotiated AA rate still have to be checked in use.
                 result['SW_limits']='short_decode_and_conversion_only'
             else:
+                hz=b['hz']
+                free=[b['free_at_start'],b['RAW']['free_min'],b['ADTS']['free_min']]
                 result['AAC']=b
                 if any(b[m]['over_frame_duration'] for m in ('RAW','ADTS')):
                     missing.append('AAC_deadline_review')
+            if hz!=result['gate']['timer']['qpc_hz']:
+                missing.append(name+'_timer_mismatch')
+            if max(free)>result['gate']['memory'].get('physical',0):
+                missing.append(name+'_memory_mismatch')
     elif sw or aac:
         raise ValueError('independent benchmarks are for preinstall assessment only')
     if missing:

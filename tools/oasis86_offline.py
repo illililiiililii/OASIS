@@ -34,7 +34,7 @@ def contents(tag):
                 source.relative_to(DOC.parents[3])
                 return ']('+source.as_uri()+')'
             text=re.sub(r'\]\((\.\./[^)]+)\)',link,data.decode('utf-8'))
-            data=text.replace("astra86\\Field86'",f"astra86\\{tag}'").encode('utf-8-sig')
+            data=text.replace("astra86\\Field86ready'",f"astra86\\{tag}'").encode('utf-8-sig')
         copies[p.name]=data
     copies['00-CHECK.html']=render()
     for stage in PHASE:
@@ -59,7 +59,7 @@ def verify(tag):
     return len(copies)
 
 
-def make(tag='Field86'):
+def make(tag='Field86ready'):
     copies=contents(tag)
     path=_local(WORK/'astra86')/tag
     path.mkdir()
