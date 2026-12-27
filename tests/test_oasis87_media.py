@@ -62,6 +62,41 @@ class Portable(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.observation('G1',base,'2026-01-01 10:00:00')
 
+    def test_console_form_and_resumption_are_pc_only(self):
+        from oasis86_visit import observations
+        self.record(gate())
+        phase=m.STAGES['G1']
+        path=self.job/(phase+'.json')
+        before=m.snapshot(self.drive,'G1')
+        count=len(template(phase)['observations'])
+        answers=['GD13MY.KOR.SOP.00.061','1','2','']+['1']*(count-3)+['기록저장']
+        out=StringIO()
+        with redirect_stdout(out),patch('builtins.input',side_effect=answers),patch(
+                'oasis87_visit.disk',side_effect=AssertionError):
+            task(self.job,'progress','G1')
+            task(self.job,'worksheet','G1')
+            task(self.job,'progress','G1')
+            with self.assertRaises(ValueError):
+                task(self.job,'worksheet','G1')
+        self.assertEqual(observations(path,phase),['parked_supply_FAIL','rear_entry_and_release_UNKNOWN'])
+        self.assertEqual(m.snapshot(self.drive,'G1'),before)
+        for phrase in ('점검표 없음','이상·미확인 2','시각·화면 독립 증빙 누락','SW 미발급'):
+            self.assertIn(phrase,out.getvalue())
+
+    def test_worksheet_never_assumes_user_confirmation(self):
+        self.record(gate())
+        path=self.job/(m.STAGES['G1']+'.json')
+        for text in ('Q','0','1 1'):
+            with redirect_stdout(StringIO()),patch('builtins.input',side_effect=['GD13MY.KOR.SOP.00.061',text]):
+                task(self.job,'worksheet','G1')
+            self.assertFalse(path.exists())
+        with redirect_stdout(StringIO()),patch('builtins.input',return_value=''):
+            with self.assertRaises(ValueError):
+                task(self.job,'worksheet','G1')
+        (self.job/'G1.first').unlink()
+        with redirect_stdout(StringIO()),self.assertRaises(ValueError):
+            task(self.job,'progress','G1')
+
     def test_tick_wrap_and_low_resolution(self):
         raw=gate().replace(b'tick=10 ',b'tick=4294966796 ').replace(b'tick=1010 ',b'tick=500 ')
         self.assertEqual(m.clock_evidence(raw)[1:],(1000,1000,True))

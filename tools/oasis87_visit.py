@@ -5,12 +5,14 @@ import re
 import subprocess
 import sys
 from oasis86_brief import brief
-from oasis86_visit import _assess,_chain
+from oasis86_visit import _assess,_chain,template,observations
+from oasis86_sheet import PAGES,LABELS
 from oasis86_offline import verify
 from gates47_results import inventory
 from oasis87_media import STAGES,ROOT,LOG,action,disk,evidence,kit,system,_local,seal,_read,observed,clock_evidence,observation,write_new
 
-ACTIONS={'1':'issue','2':'check','3':'A','4':'B','5':'review','6':'form','7':'chain','8':'detect','9':'panel'}
+ACTIONS={'1':'issue','2':'check','3':'A','4':'B','5':'review','6':'form','7':'chain','8':'detect','9':'panel',
+         '10':'worksheet','11':'progress'}
 
 
 def describe(report,raw=None):
@@ -52,6 +54,75 @@ def checked_evidence(job,stage):
     return files,report
 
 
+def worksheet(job,stage):
+    if not stage.startswith('G'):
+        raise ValueError('단계별 Gate 기록 필요')
+    phase=STAGES[stage]
+    path=job/(phase+'.json')
+    if path.exists() or path.is_symlink():
+        raise ValueError('기존 점검표 보존')
+    files,_=checked_evidence(job,stage)
+    form=template(phase)
+    print(stage,PAGES[phase],'직접 관찰만 기록 · 설치 보류')
+    print('한 번 저장하면 이 도구로 변경할 수 없습니다. 중간 취소는 Q입니다.')
+    model=input('순정 버전 전체 입력  ').strip()
+    if model!='GD13MY.KOR.SOP.00.061':
+        raise ValueError('순정 버전 불일치 또는 미확인')
+    form['model']=model
+    seen=form['observations']
+    print('1 정상    2 이상    Enter 미확인    Q 취소')
+    for i,key in enumerate(seen,1):
+        value=input(f'{i:02d}/{len(seen)}  {LABELS[key]}  ').strip()
+        if value not in ('1','2',''):
+            print('기록 취소. 기존 증빙은 유지했습니다.')
+            return
+        seen[key]={'1':'PASS','2':'FAIL','':'UNKNOWN'}[value]
+    stops=[k for k in seen if seen[k]!='PASS']
+    for k in stops:
+        print('이상' if seen[k]=='FAIL' else '미확인',LABELS[k])
+    print('정상',len(seen)-len(stops),'중단 사유',len(stops))
+    if input('관찰값을 보관하려면 기록저장 입력  ')!='기록저장':
+        print('기록 취소')
+        return
+    if checked_evidence(job,stage)[0]!=files:
+        raise ValueError('입력 중 증빙 변경')
+    write_new(path,json.dumps(form,ensure_ascii=False,indent=2).encode('utf-8'))
+    if len(observations(path,phase))!=len(stops):
+        raise ValueError('저장한 점검표 대조 필요')
+    print('PC 기록 저장. 미확인 또는 이상 항목이 하나라도 있으면 중단하세요.')
+
+
+def progress(job):
+    # Read only. A seal records two matching samples, not a safe installation.
+    print('기록 현황 · 승인이나 합격 판정은 11번에서 제공하지 않습니다.')
+    for stage,phase in STAGES.items():
+        flags=[job/(stage+'.'+s) for s in ('pending','issued','checked','first','sealed')]
+        exists=[p.exists() or p.is_symlink() for p in flags]
+        depth=sum(exists)
+        if exists!=sorted(exists,reverse=True):
+            raise ValueError('단계 기록 일부 누락')
+        if depth<5:
+            print(stage,('미발급','발급 도중 중단 · 덮어쓰기 금지','발급 후 별도 대조 대기',
+                         '발급본 대조 기록 있음 · 결과 미수집','첫 수집만 기록 · 재연결 후 재독 필요')[depth])
+            break
+        files,_=checked_evidence(job,stage)
+        print(stage,'보관본 두 개와 원본 목록 대조 일치')
+        if stage.startswith('G'):
+            item,raw=observed(job/phase,phase)
+            if raw is not None and raw!=files[LOG]:
+                raise ValueError('보관본 변경')
+            if item.get('blockers') or 'verified' not in item:
+                print(describe(item,raw))
+            if 'external_clock_panel_required' in item.get('blockers',[]):
+                print('시각·화면 독립 증빙 누락 · 9번')
+            path=job/(phase+'.json')
+            if path.is_file():
+                print('점검표의 이상·미확인',len(observations(path,phase)))
+            else:
+                print('점검표 없음 · 10번')
+    print('성능·중단 여부는 6번 단계 종합, 최종 복원 대조는 7번으로 확인하세요.')
+
+
 def assessment(job,stage,bundles):
     phase=STAGES[stage]
     item,raw=observed(job/phase,phase)
@@ -62,6 +133,10 @@ def assessment(job,stage,bundles):
 
 
 def task(job,cmd,stage):
+    if cmd=='worksheet':
+        return worksheet(job,stage)
+    if cmd=='progress':
+        return progress(job)
     if cmd=='panel':
         if not stage.startswith('G'):
             raise ValueError('순정 검사 단계 필요')
@@ -147,6 +222,7 @@ def main():
         print(code,len(files),'개 원본 일치')
     print('0 종료   1 발급   2 발급본 대조   3 첫 수집   4 재수집·분석')
     print('5 보관본 분석   6 점검표 종합   7 전체 이력   8 장치 식별   9 별도 시각·화면 기록')
+    print('10 현장 점검표 기록   11 PC 보관 현황')
     choice=input('작업 번호  ').lstrip('\ufeff').strip()
     if choice=='0':
         return
@@ -154,7 +230,7 @@ def main():
     name=input('현장 기록 번호 (영문·숫자 3~20자)  ').strip()
     if not re.fullmatch('[A-Za-z0-9]{3,20}',name):
         raise ValueError('기록 번호 오류')
-    stage='G1' if cmd in ('chain','detect') else input('단계  ').strip().upper()
+    stage='G1' if cmd in ('chain','detect','progress') else input('단계  ').strip().upper()
     if stage not in STAGES:
         raise ValueError('단계 오류')
     folder=_local(ROOT)/('Visit'+name)
