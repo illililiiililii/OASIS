@@ -101,6 +101,21 @@ class DspMixin:
             raise ValueError('lost DSP queue owner')
         owner.check()
 
+    def _lease_guard88(self, cpu):
+        """The original ring and worker must survive guest memory callbacks."""
+        if not self.independent:
+            return None
+        owner=self.session
+        if owner is None:
+            raise ValueError('missing DSP queue owner')
+        def verify():
+            if self.session is not owner:
+                owner.failed=True
+                raise ValueError('replaced DSP queue owner')
+            self._guard_queue85(cpu)
+        verify()
+        return verify
+
     def _guard_reset84(self, cpu):
         # Keep the private ownership ledger intact on an out-of-order reset.
         # A read of the mailbox alone is not an IRQ clear or ARM return.
@@ -112,8 +127,9 @@ class DspMixin:
             raise ValueError('reset with outstanding or changed DSP owner')
         proof = owner.surface
         try:
+            verify=self._lease_guard88(cpu)
             if proof.published is not None:
-                proof.check_return(cpu)
+                proof.check_return(cpu, verify)
                 self.options.pictures[-1].update(released=self.clock_ticks(), release_at_reset=True)
             proof.check_idle()
         except ValueError as exc:
@@ -171,7 +187,7 @@ class DspMixin:
                 if self.pending and self.reply is None:
                     if self.options.current_tag == 0x803:
                         if self.options.surface:
-                            self.options.surface.acknowledge(cpu)
+                            self.options.surface.acknowledge(cpu, self._lease_guard88(cpu))
                         self.options.pictures[-1]['irq_ack'] = self.clock_ticks()
                     self.acknowledged += 1
                 self.pending = False
@@ -202,7 +218,7 @@ class DspMixin:
                         # An immediate startup retry may fit between polls.
                         # The alternating PC token preserves the exact zeroes.
                         if proof.published is not None:
-                            proof.check_return(cpu)
+                            proof.check_return(cpu, self._lease_guard88(cpu))
                             self.options.pictures[-1].update(released=self.clock_ticks(), release_at_next_post=True)
                         proof.submit(cpu, bytes(cpu.mem_read(addr,64)))
                         started = self.clock_ticks()
@@ -292,7 +308,7 @@ class DspMixin:
             cpu.emu_stop()
         proof = self.options.surface
         if proof and proof.published is not None and not any(cpu.mem_read(proof.published, 32)):
-            proof.check_return(cpu)
+            proof.check_return(cpu, self._lease_guard88(cpu))
             self.options.pictures[-1]['released'] = self.clock_ticks()
         pa = self.queue_pa
         if not pa or self.session or bytes(cpu.mem_read(BASE+0x800,4)) != bytes.fromhex('7856cdab'):

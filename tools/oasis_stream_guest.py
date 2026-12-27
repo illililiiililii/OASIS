@@ -390,7 +390,7 @@ class Run(DspMixin, v.NativeIntegrationRun):
                 if proof.active or proof.pending or self.pending or (self.session and self.session.job):
                     raise ValueError('wire ACK ahead of DSP reply or IRQ')
                 if proof.published is not None:
-                    proof.check_return(self.cpu)
+                    proof.check_return(self.cpu, self._lease_guard88(self.cpu))
                     self.options.pictures[-1].update(released=self.clock_ticks(), release_at_ack=True)
             original()
             wall = monotonic()

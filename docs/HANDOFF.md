@@ -2,6 +2,8 @@
 
 ## OASIS 88 · PC A010
 
+- 88-3 · PC DSP의 ARM IRQ 및 출력 반환 중 shadow 소유자 교체 3건 재현 후 fail-closed 수정. test_oasis79_mail, test_oasis_surface, test_oasis_async, test_ce_audio_preemption, test_open87, test_resume61 총 174건 통과. 기존 wchar_t 링크 경고 유지. 순정 ARM .061 두 설치에서 표식 삭제 후 각각 21건 잔류. 하나씩 누락 시 FAT 사본 불일치 20, 체인 불량 1. 실물 HOLD.
+
 - 88-2 · 기본형 1차 순정 BG + A009 상단 버튼 조합에서 비활성 동의 버튼이 중복 표시돼 CE 고정 시점 검증 실패. base-compact 폐기, base-paired로 분리. 개선형 125개 및 USB 없는 메뉴 검증 통과. 두 설치본·두 복원본 44개씩 검수, 125/119 기대 목록은 profiles.json 31b3428b… . 복원 메뉴 경로와 독립적인 PC 준비 상태 모의 분기는 구분. 현장 도구 -A010 base/enhanced 로컬 판독 등 36건 통과. 실물 전체 HOLD.
 
 - 88-1 · 6949c51에서 PC 가상 시험용 A010 동결 해제. tools/build_sw88.py의 SW 전용 open87·fence87과 sat84, FFmpeg 정수 DLL, PC44, 정상 복원 118·119 구성 생성. 첫 비압축 중복본은 보수적 327,678클러스터 예산 초과로 제외. [순정 ARM 색인 전수 대조](research/gd13my-hardware-acceleration/oasis88/index.json) 통과. base88a·enhanced88a는 순정 Type 2 준비 저널부터 실제 가상 적용 진행 중. 실물 발급·설치·DSP·차량 원격 실행 보류.

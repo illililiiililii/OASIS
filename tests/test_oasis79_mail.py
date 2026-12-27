@@ -236,6 +236,55 @@ class Mail(unittest.TestCase):
         self.assertIsNotNone(m.session)
         self.assertFalse(m.session.failed)
 
+    def test_lost_shadow_at_irq_is_fatal(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        original=m.options.arena
+        m.options.arena=bytearray()
+        with self.assertRaisesRegex(ValueError,'queue owner'):
+            m.wr(0x100,4)
+        m.options.arena=original
+        with self.assertRaisesRegex(ValueError,'ownership|queue owner'):
+            m.wr(0x100,4)
+        self.assertTrue(m.session.failed)
+        self.assertTrue(m.irq_pending())
+        self.assertEqual(m.cpu.mem_read(fake.TOKEN+16,16),bytes(16))
+
+    def test_shadow_change_on_output_read_does_not_publish(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        read=m.cpu.mem_read
+        def changed(addr,size):
+            data=read(addr,size)
+            if addr==fake.DEST:
+                m.options.arena=bytearray()
+            return data
+        m.cpu.mem_read=changed
+        with self.assertRaisesRegex(ValueError,'queue owner'):
+            m.wr(0x100,4)
+        self.assertEqual(m.acknowledged,0)
+        self.assertTrue(m.options.surface.quarantined)
+        self.assertEqual(read(fake.TOKEN+16,16),bytes(16))
+
+    def test_lost_owner_during_reset_return_preserves_mapping(self):
+        m=self.m
+        self.assertEqual(m.receive(),0x42)
+        m.wr(0x100,4)
+        m.cpu.mem_write(fake.TOKEN,bytes(32))
+        read=m.cpu.mem_read
+        m.tlb=[(1,2,3)]
+        def changed(addr,size):
+            data=read(addr,size)
+            if addr==fake.TOKEN:
+                m.options.arena=bytearray()
+            return data
+        m.cpu.mem_read=changed
+        with self.assertRaisesRegex(ValueError,'reset'):
+            m.write_mmio(m.cpu,0x10,4,2,(0x5d000000,))
+        self.assertEqual(m.tlb,[(1,2,3)])
+        self.assertTrue(m.session.failed)
+        self.assertEqual(m.options.surface.retired,0)
+
     def test_normal_and_duplicate_clear(self):
         self.assertEqual(self.m.receive(),0x42)
         self.retire()

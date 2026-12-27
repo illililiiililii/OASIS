@@ -1,0 +1,198 @@
+{
+  "complete_sha256": "800d9ff2580e1d25621b56dbfa19cc324783bcce19a984d60ec1fa3cc3ce7950",
+  "loss": [
+    [
+      5590,
+      "mirror_mismatch"
+    ],
+    [
+      10198,
+      "mirror_mismatch"
+    ],
+    [
+      334707,
+      "bad_chain"
+    ],
+    [
+      3083,
+      "mirror_mismatch"
+    ],
+    [
+      7691,
+      "mirror_mismatch"
+    ],
+    [
+      3084,
+      "mirror_mismatch"
+    ],
+    [
+      7692,
+      "mirror_mismatch"
+    ],
+    [
+      3085,
+      "mirror_mismatch"
+    ],
+    [
+      7693,
+      "mirror_mismatch"
+    ],
+    [
+      3086,
+      "mirror_mismatch"
+    ],
+    [
+      7694,
+      "mirror_mismatch"
+    ],
+    [
+      3087,
+      "mirror_mismatch"
+    ],
+    [
+      7695,
+      "mirror_mismatch"
+    ],
+    [
+      3088,
+      "mirror_mismatch"
+    ],
+    [
+      7696,
+      "mirror_mismatch"
+    ],
+    [
+      3089,
+      "mirror_mismatch"
+    ],
+    [
+      7697,
+      "mirror_mismatch"
+    ],
+    [
+      3090,
+      "mirror_mismatch"
+    ],
+    [
+      7698,
+      "mirror_mismatch"
+    ],
+    [
+      3091,
+      "mirror_mismatch"
+    ],
+    [
+      7699,
+      "mirror_mismatch"
+    ]
+  ],
+  "cut_after_command": [
+    [
+      6741,
+      "unowned_1"
+    ],
+    [
+      6742,
+      "mirror_mismatch"
+    ],
+    [
+      6743,
+      "allocated"
+    ],
+    [
+      6744,
+      "unowned_967"
+    ],
+    [
+      6745,
+      "mirror_mismatch"
+    ],
+    [
+      6746,
+      "unowned_940"
+    ],
+    [
+      6747,
+      "mirror_mismatch"
+    ],
+    [
+      6748,
+      "unowned_812"
+    ],
+    [
+      6749,
+      "mirror_mismatch"
+    ],
+    [
+      6750,
+      "unowned_684"
+    ],
+    [
+      6751,
+      "mirror_mismatch"
+    ],
+    [
+      6752,
+      "unowned_556"
+    ],
+    [
+      6753,
+      "mirror_mismatch"
+    ],
+    [
+      6754,
+      "unowned_428"
+    ],
+    [
+      6755,
+      "mirror_mismatch"
+    ],
+    [
+      6756,
+      "unowned_300"
+    ],
+    [
+      6757,
+      "mirror_mismatch"
+    ],
+    [
+      6758,
+      "unowned_172"
+    ],
+    [
+      6759,
+      "mirror_mismatch"
+    ],
+    [
+      6760,
+      "unowned_44"
+    ],
+    [
+      6761,
+      "mirror_mismatch"
+    ],
+    [
+      6762,
+      "allocated"
+    ]
+  ],
+  "cut_counts": {
+    "unowned_1": 1,
+    "mirror_mismatch": 10,
+    "allocated": 1,
+    "unowned_967": 1,
+    "unowned_940": 1,
+    "unowned_812": 1,
+    "unowned_684": 1,
+    "unowned_556": 1,
+    "unowned_428": 1,
+    "unowned_300": 1,
+    "unowned_172": 1,
+    "unowned_44": 1
+  },
+  "loss_counts": {
+    "mirror_mismatch": 20,
+    "bad_chain": 1
+  },
+  "scope": "COW request boundaries only. allocated does not certify directory content."
+}

@@ -12,7 +12,7 @@ TRACES={
     'restore-applied':'bc2e208738b5b7859b38d28112912f06d02c03bd1b9a027c51c777e6c2275013',
 }
 
-def window(paths,snapshot=None):
+def window(paths,snapshot=None,*,inventory88=None):
     journal,pin=paths[-1]
     folder=journal.parent
     trace=folder/'oem.mmc'
@@ -20,11 +20,16 @@ def window(paths,snapshot=None):
         s.enter_context(lab.hold(lab.STOCK,lab.MEDIA,paths))
         s.enter_context(lab.read_share(trace))
         trace_pin=lab.file_hash(trace)
-        assert trace_pin==TRACES[folder.name]
+        if inventory88 is None:
+            assert trace_pin==TRACES[folder.name]
+        else:
+            edition,inventory,pin88=inventory88
+            assert trace_pin==pin88 and snapshot is None
+            assert edition in ('base','enhanced') and len(inventory)==125
         image=AppPartitionOverlay(s.enter_context(lab.MEDIA.open('rb')),
                                   s.enter_context(lab.STOCK.open('rb')))
         parts,overlay=read_sectors(image,paths[:-1])
-        stats=analyze(folder,paths[:-1])
+        stats=analyze(folder,paths[:-1],full88=inventory88 is not None and edition=='enhanced')
         assert stats['journal']==pin and stats['initial_diff']==0 and stats['trace']==trace_pin
         end=lab.read_update_journal(journal,parts)
         start=parts[0]['lba'][0]
@@ -91,9 +96,13 @@ def window(paths,snapshot=None):
                     active+=1
         assert not remaining and prev==[False,0,0] and stats['commands']==n
         expected=baseline()['a009_app' if folder.name=='install-applied' else 'stock_app']
+        if inventory88 is not None and folder.name=='install-applied':
+            expected=inventory
         with mount(image,parts,cut,0) as fs:
             seen=read_files(fs)
             before=baseline()['stock_app' if folder.name=='install-applied' else 'a009_app']
+            if inventory88 is not None and folder.name=='restore-applied':
+                before=inventory
             backup='/application/ucomh_new.up'
             manager='/application/ucomh_new.exe'
             previous=dict(length=fs.getsize(next(p for p in fs.walk.files() if p.lower()==backup)),

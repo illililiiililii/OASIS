@@ -51,7 +51,7 @@ class Surface:
         return (self.generation, self.seq, self.src, self.dest, self.length, self.token,
                 self.header, self.rotating, self.input_hash)
 
-    def check_return(self, cpu):
+    def check_return(self, cpu, verify_owner=None):
         if (self.published is None)!=(self.published_owner is None):
             raise ValueError('incomplete publication record')
         if self.published is not None:
@@ -68,6 +68,8 @@ class Surface:
             self.returning = True
             try:
                 cleared = bytes(cpu.mem_read(token, 32))
+                if verify_owner is not None:
+                    verify_owner()
             finally:
                 self.returning = False
             if cleared != bytes(32):
@@ -216,7 +218,7 @@ class Surface:
                         self.token, self.header, self.rotating)
         return item
 
-    def acknowledge(self, cpu):
+    def acknowledge(self, cpu, verify_owner=None):
         if self.pending is None:
             raise ValueError('unexpected IRQ acknowledgment')
         item, evidence, valid, address, header, rotating = self.pending
@@ -247,10 +249,14 @@ class Surface:
             code = 0x23424c4b if black_retry else DONE
             item['normal_black_retry'] = black_retry
             tail = pack('<4I',code,self.seq,self.dest,self.length)
+            if verify_owner is not None:
+                verify_owner()
             cpu.mem_write(address+16, tail)
             if (bytes(cpu.mem_read(address,32)) != header[:16]+tail
                     or self.foot.bad or self.foot.size or not same_owner()):
                 raise ValueError('unverified PC completion write')
+            if verify_owner is not None:
+                verify_owner()
             self.published = address
             self.published_owner = owner
             item['fenced'] = True

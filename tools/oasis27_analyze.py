@@ -25,9 +25,15 @@ def records(stream):
         seq=n
 
 
-def analyze(folder, seeds, *, emit=None):
+def analyze(folder, seeds, *, emit=None, full88=False):
     assert __debug__
     assert file_hash(STOCK)=='a975ae598b23b0d9071b303fe5c323e4fc13816d4a08597c63badb1cfc1aa197'
+    if full88:
+        from oasis88_package import HOME
+        if (emit is not None or folder.resolve().parent.parent!=HOME or
+                folder.parent.name not in ("enhanced88a","return88enhanced1")):
+            raise ValueError("only isolated PC full-payload trace review")
+    rb_writes=0
     with STOCK.open('rb') as f:
         parts=disk_partition_ranges(f.read(512))
         start,end=parts[0]['lba']
@@ -63,7 +69,9 @@ def analyze(folder, seeds, *, emit=None):
             for i in range(count):
                 sector=lba+i
                 if 160216<=sector<160216+152767:
-                    raise ValueError('Retained RB write')
+                    if not full88:
+                        raise ValueError('Retained RB write')
+                    rb_writes+=1
                 piece=block[512*i:512*i+512]
                 overlay[sector]=piece
                 k=sector-begin
@@ -91,7 +99,7 @@ def analyze(folder, seeds, *, emit=None):
     if emit is not None:
         assert chosen is not None and 0<emit<n
         save_volatile_journal(folder/f'cut-{emit}.bin',chosen)
-    return dict(trace=file_hash(folder/'oem.mmc'),journal=file_hash(folder/'writes.bin'),
+    return dict(**({'old_rb_extent_commands_sectors':rb_writes} if full88 else {}),trace=file_hash(folder/'oem.mmc'),journal=file_hash(folder/'writes.bin'),
                 commands=n,total_sectors=total,distinct=len(overlay),initial_diff=initial,
                 mismatch_commands=history[True],first_equal=first_equal,peak_diff=maximum,
                 windows=len(windows),first=windows[:3],middle=windows[len(windows)//2:len(windows)//2+2],
