@@ -1,0 +1,202 @@
+{
+  "43": {
+    "difference": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "icon_rgb": "9709af28e881c4d8a2b22d1ac399f33d03a0d3bdb74d85f615db841fbd0ba4af",
+    "enter_leave_radio": [
+      2,
+      1,
+      2
+    ],
+    "tap": [
+      142,
+      34
+    ],
+    "evidence": {
+      "evidence": {
+        "mode": "map43",
+        "steps": 11,
+        "unchanged": true,
+        "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+        "order": "map43",
+        "screenshots": {
+          "back": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "camera": "14b30b003f4d6cf20b6b5bf6cbf8a796fd54117a8a23d843df542d7fcdae6796",
+          "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+          "home": "48022f767f797cb3b23f03d441c7180eb9087f6297e361083f3a5f5695d83c93",
+          "later": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "map": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover1": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover2": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover3": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "resumed": "8a7d6b6762a9fc4462cc5a244cd2de270632e3f2d8e18aa6c2a960e776ca43bf",
+          "tapped": "0cedbf28727a261b9519cbd3ed1e30f88b71fb4823eba53ae91b4ea1dd1967db"
+        },
+        "assisted_boot": false,
+        "physical": false
+      },
+      "timing": {
+        "first": 20065529,
+        "last": 21022442,
+        "late": 3,
+        "stores": 293,
+        "irq": 293,
+        "stop": 21025279,
+        "first_release": 21025610,
+        "last_irq": 21022469,
+        "release_ticks": [
+          21025610,
+          21025627,
+          21025645
+        ],
+        "first_store": 2216128512,
+        "status_at_exit": 0,
+        "max_dma_to_w1c": 100,
+        "unit": "CE virtual tick",
+        "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+      },
+      "sha256": "c4ae37d61d7050eef527577e47d8fd05d3514ca4fb5a91afd031d6bf0a81c546",
+      "same_after_reverse": false,
+      "edges": 128,
+      "first_full_warning": 5,
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "ticks": 20065529,
+          "layer": "fill",
+          "keys": 0,
+          "prefix_pixels": 0,
+          "number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "ticks": 20078638,
+          "layer": "warning",
+          "keys": 360777,
+          "prefix_pixels": 384000,
+          "number": 4
+        }
+      ],
+      "first8": {
+        "pairs": 8,
+        "numbers": 4,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 75770
+      },
+      "extended": {
+        "pairs": 64,
+        "numbers": 60,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 75770
+      }
+    }
+  },
+  "44": {
+    "difference": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "icon_rgb": "9709af28e881c4d8a2b22d1ac399f33d03a0d3bdb74d85f615db841fbd0ba4af",
+    "enter_leave_radio": [
+      2,
+      1,
+      2
+    ],
+    "tap": [
+      142,
+      34
+    ],
+    "evidence": {
+      "evidence": {
+        "mode": "map44",
+        "steps": 11,
+        "unchanged": true,
+        "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+        "order": "map44",
+        "screenshots": {
+          "back": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+          "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+          "home": "48022f767f797cb3b23f03d441c7180eb9087f6297e361083f3a5f5695d83c93",
+          "later": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "map": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover1": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover2": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover3": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "resumed": "8a7d6b6762a9fc4462cc5a244cd2de270632e3f2d8e18aa6c2a960e776ca43bf",
+          "tapped": "0cedbf28727a261b9519cbd3ed1e30f88b71fb4823eba53ae91b4ea1dd1967db"
+        },
+        "assisted_boot": false,
+        "physical": false
+      },
+      "timing": {
+        "first": 20072874,
+        "last": 21023236,
+        "late": 4,
+        "stores": 291,
+        "irq": 291,
+        "stop": 21024651,
+        "first_release": 21024944,
+        "last_irq": 21023249,
+        "release_ticks": [
+          21024944,
+          21024961,
+          21024979
+        ],
+        "first_store": 2216128512,
+        "status_at_exit": 0,
+        "max_dma_to_w1c": 131,
+        "unit": "CE virtual tick",
+        "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+      },
+      "sha256": "714ced2267da6bca582b5acf7c8e07782f1c5bb952312aa24808f0184938339a",
+      "same_after_reverse": false,
+      "edges": 128,
+      "first_full_warning": 5,
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "ticks": 20072874,
+          "layer": "fill",
+          "keys": 0,
+          "prefix_pixels": 0,
+          "number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "ticks": 20085982,
+          "layer": "warning",
+          "keys": 360777,
+          "prefix_pixels": 384000,
+          "number": 4
+        }
+      ],
+      "first8": {
+        "pairs": 8,
+        "numbers": 4,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 77342
+      },
+      "extended": {
+        "pairs": 64,
+        "numbers": 60,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 77342
+      }
+    }
+  }
+}

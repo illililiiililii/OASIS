@@ -46,6 +46,8 @@
 
 - 87-22 · 35개 상태와 [A4 현장표](research/gd13my-hardware-acceleration/oasis87/visit.html)를 갱신했다. 개발 PC Workspace/astra87에서 00-현장-진행표.pdf 1면을 인쇄하고 01 자체검사부터 사용한다. 02 콘솔의 매체 작업과 차량 실행은 보류다.
 
+- 87-23 · [전체 지도 → 후방 → 지도 → 수동 홈](research/gd13my-hardware-acceleration/oasis87/fullmap.json) PC43·44 양쪽 가상 CE 확인. 첫 완전 전경 5번, 최초 검정 P0는 유지. PC39 대비 PC44 UI는 내비 EXE만 1,024 B 증가. 설정·소유권·터치 ARM 27건 통과.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
