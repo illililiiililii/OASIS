@@ -1,0 +1,391 @@
+{
+  "cycles": 48,
+  "retired": 1728,
+  "seconds": 2430.092,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 75464704,
+      "last": 77729792,
+      "peak": 101691392,
+      "early": 78524416.0,
+      "late": 79755264.0
+    },
+    "rss": {
+      "first": 91811840,
+      "last": 93577216,
+      "peak": 116977664,
+      "early": 92903424.0,
+      "late": 94371840.0
+    },
+    "handles": {
+      "first": 240,
+      "last": 230,
+      "peak": 240,
+      "early": 230.0,
+      "late": 230.0
+    },
+    "threads": {
+      "first": 7,
+      "last": 1,
+      "peak": 7,
+      "early": 1.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 62038016.0,
+      "late": 63252480.0,
+      "low": 58986496,
+      "peak": 85184512,
+      "last": 61202432
+    },
+    "other": {
+      "early": 63488.0,
+      "late": 69632.0,
+      "low": 53248,
+      "peak": 90112,
+      "last": 90112
+    },
+    "blocks": {
+      "early": 315856.5,
+      "late": 315874.5,
+      "low": 315849,
+      "peak": 316164,
+      "last": 315888
+    },
+    "regions": {
+      "early": 197.0,
+      "late": 224.0,
+      "low": 150,
+      "peak": 251,
+      "last": 251
+    },
+    "allocated": {
+      "early": 16021892.0,
+      "late": 16030896.0,
+      "low": 15990072,
+      "peak": 16042704,
+      "last": 16030896
+    },
+    "committed": {
+      "early": 38787072.0,
+      "late": 42921984.0,
+      "low": 28311552,
+      "peak": 46571520,
+      "last": 44462080
+    },
+    "reserved": {
+      "early": 68894720.0,
+      "late": 68894720.0,
+      "low": 52314112,
+      "peak": 68894720,
+      "last": 68894720
+    },
+    "slack": {
+      "early": 22750988.0,
+      "late": 26891088.0,
+      "low": 12297232,
+      "peak": 30540624,
+      "last": 28431184
+    }
+  },
+  "irq": {
+    "read": 2304,
+    "w1c": 2304,
+    "transfers": 110592,
+    "distinct_reads": 110592,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 10368,
+    "released84": 336
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 78524416.0,
+      "writable": 62038016.0,
+      "blocks": 315856.5,
+      "allocated": 16021892.0,
+      "committed": 38787072.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 79331328.0,
+      "writable": 62834688.0,
+      "blocks": 315865.5,
+      "allocated": 16029152.0,
+      "committed": 42690560.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 78741504.0,
+      "writable": 62236672.0,
+      "blocks": 315871.5,
+      "allocated": 16030896.0,
+      "committed": 43591680.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 80416768.0,
+      "writable": 63907840.0,
+      "blocks": 315870.5,
+      "allocated": 16030896.0,
+      "committed": 44111872.0
+    }
+  ],
+  "released_objects": 336,
+  "trim": [],
+  "remaps_rejected": 5184,
+  "private_ranges": {
+    "cutoff": 4194304,
+    "private_peak_cycle": 28,
+    "largest_step": {
+      "private": 24322048,
+      "large": 24313856,
+      "small": 8192,
+      "heap_commit": 770048,
+      "heap_used": 0,
+      "before": 27,
+      "after": 28,
+      "by_reservation_bytes": {
+        "4194304": 28672,
+        "8388608": 991232,
+        "16580608": 23293952,
+        "33558528": 0,
+        "4295098368": 0
+      }
+    },
+    "medians": {
+      "private": [
+        78524416.0,
+        79755264.0
+      ],
+      "large": [
+        16132096.0,
+        17790976.0
+      ],
+      "small": [
+        45572096.0,
+        45563904.0
+      ],
+      "heap_commit": [
+        45883392.0,
+        50272256.0
+      ],
+      "heap_used": [
+        16296611.0,
+        16304511.0
+      ]
+    },
+    "around_peak": [
+      {
+        "cycle": 27,
+        "private": 77369344,
+        "large": 15380480,
+        "small": 45559808,
+        "heap_commit": 51781632,
+        "heap_used": 16304511
+      },
+      {
+        "cycle": 28,
+        "private": 101691392,
+        "large": 39694336,
+        "small": 45568000,
+        "heap_commit": 52551680,
+        "heap_used": 16304511
+      },
+      {
+        "cycle": 29,
+        "private": 78864384,
+        "large": 16789504,
+        "small": 45649920,
+        "heap_commit": 50802688,
+        "heap_used": 16304511
+      }
+    ]
+  },
+  "process_heaps": {
+    "count": {
+      "early": 5.0,
+      "late": 5.0,
+      "delta": 0.0,
+      "low": 5,
+      "peak": 5,
+      "last": 5
+    },
+    "allocated": {
+      "early": 16296611.0,
+      "late": 16304511.0,
+      "delta": 7900.0,
+      "low": 16263687,
+      "peak": 16317791,
+      "last": 16304511
+    },
+    "committed": {
+      "early": 45883392.0,
+      "late": 50272256.0,
+      "delta": 4388864.0,
+      "low": 34164736,
+      "peak": 53899264,
+      "last": 51789824
+    },
+    "reserved": {
+      "early": 85688320.0,
+      "late": 85688320.0,
+      "delta": 0.0,
+      "low": 60719104,
+      "peak": 85688320,
+      "last": 85688320
+    },
+    "slack": {
+      "early": 29576635.0,
+      "late": 33967745.0,
+      "delta": 4391110.0,
+      "low": 17874593,
+      "peak": 37594753,
+      "last": 35485313
+    },
+    "private_less_heap_commit": {
+      "early": 33511424.0,
+      "late": 30314496.0,
+      "delta": -3196928.0,
+      "low": 24899584,
+      "peak": 49463296,
+      "last": 25939968
+    },
+    "extra_commit": {
+      "early": 7323648.0,
+      "late": 7327744.0,
+      "delta": 4096.0,
+      "low": 5734400,
+      "peak": 8798208,
+      "last": 7327744
+    }
+  },
+  "bands": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 78524416.0,
+      "count": 5.0,
+      "allocated": 16296611.0,
+      "committed": 45883392.0,
+      "slack": 29576635.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 79331328.0,
+      "count": 5.0,
+      "allocated": 16302767.0,
+      "committed": 50018304.0,
+      "slack": 33711859.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 78741504.0,
+      "count": 5.0,
+      "allocated": 16304511.0,
+      "committed": 51894272.0,
+      "slack": 35589761.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 80416768.0,
+      "count": 5.0,
+      "allocated": 16304511.0,
+      "committed": 51914752.0,
+      "slack": 35610241.0
+    },
+    {
+      "start": 41,
+      "end": 48,
+      "private": 79755264.0,
+      "count": 5.0,
+      "allocated": 16304511.0,
+      "committed": 51275776.0,
+      "slack": 34971265.0
+    }
+  ],
+  "descriptor_and_reply_observations": {
+    "descriptors": 110592,
+    "normal": 110592,
+    "early": 0,
+    "dma_true": 0,
+    "dma_postable": 110592,
+    "both_dma_bits": 0,
+    "arena_bytes": 0,
+    "transfer_commands": 1728,
+    "pictures": 1728,
+    "gem_false_at_reply": 1728,
+    "no_mar83_read_after_poll": 0,
+    "no_surface_read_after_poll": 1728
+  },
+  "host_observation": {
+    "sample_count": 48,
+    "release_elapsed_seconds": 2365.031,
+    "native_entry_samples": {
+      "ntdll.dll+24990": 12,
+      "combase.dll+136250": 2
+    },
+    "max_observations_per_sample_id": 2,
+    "release": {
+      "seconds": 2365.031,
+      "other": [],
+      "handles": 230,
+      "private": 77729792
+    },
+    "idle": [
+      {
+        "seconds": 2365.085,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      },
+      {
+        "seconds": 2366.077,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      },
+      {
+        "seconds": 2370.087,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      },
+      {
+        "seconds": 2380.074,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      },
+      {
+        "seconds": 2400.071,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      },
+      {
+        "seconds": 2430.092,
+        "other": [],
+        "handles": 230,
+        "private": 77729792
+      }
+    ],
+    "limit": "Host entry modules, not ownership. IDs can be recycled. Last row includes idle; no physical DSP."
+  }
+}

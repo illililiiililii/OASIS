@@ -284,6 +284,8 @@ if __name__ == '__main__':
     p.add_argument('--heap85',action='store_true',help='sample default Windows heap after worker release')
     p.add_argument('--heaps86',action='store_true',help='also sum heaps of this isolated PC replay')
     p.add_argument('--ranges86',action='store_true',help='record large private reserve/commit groups on the PC')
+    p.add_argument('--threads87',action='store_true',help='attribute other host threads and sample post-release idle')
+    p.add_argument('--endpoints87',action='store_true',help='account for true-completion configuration of every transfer')
     p.add_argument('--trim85',type=int,default=0,help='diagnostic only: minimize PC CRT heap every N retired sessions')
     p.add_argument('--lifetimes84', action='store_true',
                    help='check private Python object lifetimes after complete replay teardown')
@@ -309,6 +311,10 @@ if __name__ == '__main__':
         p.error('--heaps86 needs --heap85')
     if args.ranges86 and not args.heaps86:
         p.error('--ranges86 needs --heaps86')
+    if args.threads87 and not args.ranges86:
+        p.error('--threads87 needs --ranges86')
+    if args.endpoints87 and (not args.ownership or args.repeat74<2):
+        p.error('--endpoints87 requires repeated ownership audit')
     if args.trim85 and (not args.memory85 or not 2<=args.trim85<=args.repeat74):
         p.error('--trim85 N requires --memory85 and 2..repeat74')
     if args.memory85 and not args.lifetimes84:
@@ -331,6 +337,9 @@ if __name__ == '__main__':
             trim.argtypes = []
             trim.restype = ctypes.c_int
         proc = psutil.Process()
+        if args.threads87:
+            from oasis87_threads import Probe
+            probe=Probe(proc)
         start = monotonic()
         expected = None
         for cycle in range(args.repeat74):
@@ -343,6 +352,9 @@ if __name__ == '__main__':
                 raise ValueError('ownership or repeated output drift')
             expected = signature
             observations = {}
+            if args.endpoints87:
+                from oasis87_endpoints import evidence
+                observations['endpoints87']=evidence(result)
             if args.ownership:
                 # Count actual observed 0->1 epochs separately from repeated polls.
                 rows = [ch for q in result['qdma'] for ch in q['channels']]
@@ -376,6 +388,10 @@ if __name__ == '__main__':
                     raise RuntimeError('host CRT minimization failed')
                 observations['trim85'] = dict(before=before,after=proc.memory_info().private,
                                               post=sample())
+            if args.threads87:
+                observations['threads87']=probe.snapshot()
+                if cycle+1==args.repeat74:
+                    observations['idle87']=probe.tail()
             mem = proc.memory_info()
             print(json.dumps(dict(cycle=cycle+1, retired=len(signature), **observations,
                                   elapsed=round(monotonic()-start, 3), rss=mem.rss,

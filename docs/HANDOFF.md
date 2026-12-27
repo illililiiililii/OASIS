@@ -16,6 +16,8 @@
 
 - 87-7 · 설치 전 G1 성능 중단을 7번 종합이 놓치는 현상을 86 CE 로그로 재현하고 수정했다. USB BPB·예비 부트·FSInfo 확인 및 교체 검사를 추가했다. 44건 통과. 기본 Windows PowerShell 정책 오류는 7 동일 호스트를 사용해 해결했다. Workspace/astra87 현장 바로가기 01·02 생성, USB 없는 01 점검 통과. 보존 USB 미접근. [현장 절차](research/gd13my-hardware-acceleration/oasis87/FIELD.md).
 
+- 87-8 · [DSP 회수 대조](research/gd13my-hardware-acceleration/oasis87/DSP.md). 64+48주기 총 4,032장. 회수 후 65초 두 프로세스 모두 230핸들·추가 스레드 0. 110,592 전송의 정상 TCC와 물리 쓰기 완료 조건 분리. 힙 점유 +8620/+7900 B, 장기·실기 누수 미판정.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
