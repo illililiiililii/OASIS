@@ -46,7 +46,7 @@ def profile(path):
     require(len(rows)>=19 and rows[-2]['event']=='clear','incomplete frame record')
     out=dict(evidence=ev,timing=release(ddi,rows,timing_only=True),sha256=sha256(raw).hexdigest(),
              same_after_reverse=screen['map']==screen['back'],**layers(rows))
-    if ev['mode'] not in ('enhanced','map39','station','rejoin'):
+    if ev['mode'] not in ('enhanced','map39','station','rejoin','icon41','icon42'):
         ref={'before':TYPE2,'after':TYPE2,'installed':TYPE2_A009}
         require(screen['setting']==ref[ev['mode']],'type2 screenshot not recognized')
     for name,r in [('first8',rows[:17]+rows[-2:]),('extended',rows)]:

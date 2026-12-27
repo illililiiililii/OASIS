@@ -2501,8 +2501,17 @@ int i30_home_preprocess(uint32_t *message)
                     state->restoring=state->active && reopen==1;
 #endif
                 }
-                if (!state->active)
+                if (!state->active) {
                     refresh_map_view();
+#ifdef OASIS_EXPOSE87
+                    /* A pending map-only return may have consumed both entry
+                     * paints before the OEM refresh above. Restore only the
+                     * child's bounded repaint budget, not foreground rights. */
+                    if (state->entry && state->child63 && !state->entry_pressed &&
+                        GetParent(state->entry)==stock_home_map_window())
+                        state->entry_refresh63=2;
+#endif
+                }
             }
         }
 #ifdef OASIS_MAP64

@@ -1,0 +1,213 @@
+{
+  "evidence": {
+    "compare87icon41": {
+      "evidence": {
+        "mode": "icon41",
+        "steps": 10,
+        "unchanged": true,
+        "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+        "order": "icon41",
+        "screenshots": {
+          "back": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+          "camera": "b5edba5c021ddca2828f7c1fde8152c3c0002959eabff2961fc9800eded52fba",
+          "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+          "later": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+          "map": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259",
+          "recover1": "ec0ce8caca6fc2a6436487951f55b086e85d646cd78e2ae80d4b1a030599d1c0",
+          "recover2": "bb7344bafc855847d8757ac4b505c1edd33c432287f480f011e09a7150253100",
+          "recover3": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+          "resumed": "bc421672781f78b82cc326c6898df926fa841a991eab3c65748b15d5e806db35",
+          "tapped": "0cedbf28727a261b9519cbd3ed1e30f88b71fb4823eba53ae91b4ea1dd1967db"
+        },
+        "assisted_boot": false,
+        "physical": false
+      },
+      "timing": {
+        "first": 20080450,
+        "last": 21011145,
+        "late": 4,
+        "stores": 285,
+        "irq": 285,
+        "stop": 21011226,
+        "first_release": 21011518,
+        "last_irq": 21011153,
+        "release_ticks": [
+          21011518,
+          21011535,
+          21011553
+        ],
+        "first_store": 2216128512,
+        "status_at_exit": 0,
+        "max_dma_to_w1c": 120,
+        "unit": "CE virtual tick",
+        "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+      },
+      "sha256": "e0a604813f468b77274e8aa76b744a65ae8e3275f54a2f703a8323ba9beff656",
+      "same_after_reverse": false,
+      "edges": 128,
+      "first_full_warning": 5,
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "ticks": 20080450,
+          "layer": "fill",
+          "keys": 0,
+          "prefix_pixels": 0,
+          "number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "ticks": 20090412,
+          "layer": "fill",
+          "keys": 6400,
+          "prefix_pixels": 6400,
+          "number": null
+        },
+        {
+          "seq": 5,
+          "edge": "dma",
+          "ticks": 20093558,
+          "layer": "warning",
+          "keys": 360777,
+          "prefix_pixels": 384000,
+          "number": 4
+        }
+      ],
+      "first8": "FAIL unverified LCD",
+      "extended": "FAIL unverified LCD",
+      "enter_leave_radio": [
+        3,
+        2,
+        3
+      ]
+    },
+    "compare87icon42": {
+      "evidence": {
+        "mode": "icon42",
+        "steps": 10,
+        "unchanged": true,
+        "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+        "order": "icon42",
+        "screenshots": {
+          "back": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "camera": "b1432cd4189ffea8510be0cc5b1c559f0f587a3700a02ee5ade870c229bd6268",
+          "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+          "later": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "map": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259",
+          "recover1": "ec0ce8caca6fc2a6436487951f55b086e85d646cd78e2ae80d4b1a030599d1c0",
+          "recover2": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+          "recover3": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+          "resumed": "8a7d6b6762a9fc4462cc5a244cd2de270632e3f2d8e18aa6c2a960e776ca43bf",
+          "tapped": "0cedbf28727a261b9519cbd3ed1e30f88b71fb4823eba53ae91b4ea1dd1967db"
+        },
+        "assisted_boot": false,
+        "physical": false
+      },
+      "timing": {
+        "first": 20082296,
+        "last": 21012990,
+        "late": 3,
+        "stores": 285,
+        "irq": 285,
+        "stop": 21016395,
+        "first_release": 21016728,
+        "last_irq": 21013004,
+        "release_ticks": [
+          21016728,
+          21016744,
+          21016762
+        ],
+        "first_store": 2216128512,
+        "status_at_exit": 0,
+        "max_dma_to_w1c": 178,
+        "unit": "CE virtual tick",
+        "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+      },
+      "sha256": "1e020ecc8c1943a6bafb5754e44443da1dd7bf17cfe43e2a6a81462d30dd38f0",
+      "same_after_reverse": false,
+      "edges": 128,
+      "first_full_warning": 4,
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "ticks": 20082296,
+          "layer": "fill",
+          "keys": 0,
+          "prefix_pixels": 0,
+          "number": null
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "ticks": 20092258,
+          "layer": "warning",
+          "keys": 360777,
+          "prefix_pixels": 384000,
+          "number": 3
+        }
+      ],
+      "first8": {
+        "pairs": 8,
+        "numbers": 5,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 75770
+      },
+      "extended": {
+        "pairs": 64,
+        "numbers": 61,
+        "pa": "0x84177000",
+        "limit": "0x84241800",
+        "first_ticks": 75770
+      },
+      "enter_leave_radio": [
+        3,
+        2,
+        3
+      ]
+    }
+  },
+  "changes": {
+    "map": null,
+    "recover1": null,
+    "recover2": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "recover3": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "back": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "later": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "resumed": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "tapped": null
+  },
+  "entry_icon_rgb": "9709af28e881c4d8a2b22d1ac399f33d03a0d3bdb74d85f615db841fbd0ba4af",
+  "tap": [
+    142,
+    34
+  ]
+}
