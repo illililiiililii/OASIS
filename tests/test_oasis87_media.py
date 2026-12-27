@@ -8,7 +8,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 
 import oasis87_media as m
-from oasis87_visit import task
+from oasis87_visit import task,describe
 from test_oasis86_visit import fixture
 from oasis86_visit import template
 
@@ -48,6 +48,34 @@ class Portable(unittest.TestCase):
     def panel(self,raw):
         proof=m.observation(self.stage,raw,'2026-01-01 0'+self.stage[1]+':00:00')
         m.write_new(self.job/(self.stage+'.panel'),json.dumps(proof).encode())
+
+    def test_marker_gone_before_manager_cleanup(self):
+        # Whole-command cut at the actual .061 directory removal in each direction.
+        from gates45_check import baseline
+        from oasis86_visit import inventory_snapshot
+        import re
+        pin=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis87/order.json'
+        record=json.loads(pin.read_bytes())
+        for side,stage,old in [('install','G2','stock_app'),('restore','G4','a009_app')]:
+            cut=record[side]
+            self.assertEqual(cut['hash_mismatch_at_removal'],['/application/ucomh_new.up'])
+            self.assertEqual(cut['absent_before_final'],21)
+            source=baseline()[old]['/application/ucomh_new.exe']
+            self.assertEqual((source['bytes'],source['sha256']),
+                             (cut['manager_up']['length'],cut['manager_up']['sha256']))
+            raw=gate(stage,800)
+            row=(r'APP \DiskA\Application\UComH_New.up size='+str(source['bytes'])+
+                 ' sha256='+source['sha256']+'\r\n').encode()
+            raw=re.sub(rb'APP_SUMMARY files=(\d+) bytes=(\d+)',lambda mt:row+
+                ('APP_SUMMARY files=%d bytes=%d'%(int(mt[1])+1,int(mt[2])+source['bytes'])).encode(),raw)
+            root=self.job/stage
+            for n in ('A','B'):
+                (root/n).mkdir(parents=True)
+                (root/n/m.LOG).write_bytes(raw)
+            result,_=inventory_snapshot(root,m.STAGES[stage])
+            self.assertEqual(result['decision'],'STOP')
+            self.assertNotIn('verified',result)
+            self.assertIn('UComH_New.up',describe(result,raw))
 
     def test_lifecycle(self):
         for stage,phase in m.STAGES.items():

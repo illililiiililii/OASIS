@@ -1,0 +1,154 @@
+{
+  "seed": {
+    "entries": 119,
+    "marker": null,
+    "type2": true,
+    "settings": 18,
+    "pin": "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a"
+  },
+  "settings_sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+  "install-prepared": {
+    "pin": "6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce",
+    "overlay_sectors": [
+      4,
+      0,
+      10023
+    ],
+    "app_count": 119,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "budget": {
+      "0": {
+        "peak": 165078528,
+        "min_free": 97065472,
+        "final": 165078528,
+        "writes": 5
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 39446
+      }
+    }
+  },
+  "install-applied": {
+    "pin": "07cf7b421f4148db667b6b4c03acaa881c3d2b238179201227762ff39f11cdc6",
+    "overlay_sectors": [
+      175697,
+      0,
+      0
+    ],
+    "app_count": 123,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "marker_delete": 4295844,
+    "budget": {
+      "0": {
+        "peak": 166745600,
+        "min_free": 95398400,
+        "final": 166249984,
+        "writes": 178441
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 0
+      }
+    }
+  },
+  "install-cold": {
+    "pin": "61daf86cda9574440d430b39db07199e711d66c549e0c220476662bcf8d019f6",
+    "overlay_sectors": [
+      0,
+      0,
+      894
+    ],
+    "app_count": 123,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "cold_menu": true
+  },
+  "restore-prepared": {
+    "pin": "27a2ce12bf0ae6264578f67fedcd204219a80b522f69defc5698da2e30178f33",
+    "overlay_sectors": [
+      4,
+      0,
+      10000
+    ],
+    "app_count": 123,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "budget": {
+      "0": {
+        "peak": 166250496,
+        "min_free": 95893504,
+        "final": 166250496,
+        "writes": 5
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 39352
+      }
+    }
+  },
+  "restore-applied": {
+    "pin": "7a0a5901afa4fe805d53e09699baafb8c938e71ecfe1bfd0d8475a9a5aa7c2ab",
+    "overlay_sectors": [
+      173395,
+      0,
+      0
+    ],
+    "app_count": 119,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "marker_delete": 4407426,
+    "budget": {
+      "0": {
+        "peak": 166450688,
+        "min_free": 95693312,
+        "final": 165078528,
+        "writes": 176159
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 0
+      }
+    }
+  },
+  "restore-cold": {
+    "pin": "d46a229739150b8bf4ab47a03e79376da4eb9199cde5d24ed369c825be87bbde",
+    "overlay_sectors": [
+      0,
+      0,
+      894
+    ],
+    "app_count": 119,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "cold_menu": true
+  }
+}

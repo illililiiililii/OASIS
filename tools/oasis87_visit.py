@@ -7,6 +7,7 @@ import sys
 from oasis86_brief import brief
 from oasis86_visit import _assess,_chain
 from oasis86_offline import verify
+from gates47_results import inventory
 from oasis87_media import STAGES,ROOT,LOG,action,disk,evidence,kit,system,_local,seal,_read,observed,detail,observation,write_new
 
 ACTIONS={'1':'issue','2':'check','3':'A','4':'B','5':'review','6':'form','7':'chain','8':'detect','9':'panel'}
@@ -14,6 +15,14 @@ ACTIONS={'1':'issue','2':'check','3':'A','4':'B','5':'review','6':'form','7':'ch
 
 def describe(report,raw=None):
     lines=[brief(report)]
+    if raw is not None and 'gate' in report and 'verified' not in report:
+        try:
+            listed=inventory(raw.decode('ascii').splitlines())
+        except (ValueError,UnicodeError):
+            listed={}
+        if '/application/ucomh_new.up' in listed:
+            lines.append('중단  이전 관리자 사본 UComH_New.up 잔존. install.a가 없어도 완료로 보지 마세요.')
+            lines.append('파일을 삭제하거나 다른 USB로 바꾸지 말고 전원과 정비 기록을 보존하세요.')
     if raw is None or 'verified' not in report:
         return '\n'.join(lines)
     geom=report['gate']['screen']

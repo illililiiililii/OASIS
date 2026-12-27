@@ -1,0 +1,74 @@
+{
+  "compare87rejoin": {
+    "evidence": {
+      "mode": "rejoin",
+      "steps": 9,
+      "unchanged": true,
+      "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "order": "rejoin",
+      "screenshots": {
+        "back": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+        "camera": "80fda0b4d055064cc790fffa193eb59040c35f287093d320dca0689c65a5497e",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "later": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+        "map": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259",
+        "recover1": "81e6ab79e9ea6514bdd7165e777649bb8851088c64c116f521dd3174a3fa082e",
+        "recover2": "bb7344bafc855847d8757ac4b505c1edd33c432287f480f011e09a7150253100",
+        "recover3": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+        "resumed": "bc421672781f78b82cc326c6898df926fa841a991eab3c65748b15d5e806db35"
+      },
+      "assisted_boot": false,
+      "physical": false
+    },
+    "timing": {
+      "first": 20076282,
+      "last": 21030052,
+      "late": 4,
+      "stores": 292,
+      "irq": 292,
+      "stop": 21030750,
+      "first_release": 21031123,
+      "last_irq": 21030074,
+      "release_ticks": [
+        21031123,
+        21031139,
+        21031157
+      ],
+      "first_store": 2216128512,
+      "status_at_exit": 0,
+      "max_dma_to_w1c": 102,
+      "unit": "CE virtual tick",
+      "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+    },
+    "sha256": "ff11b7b91cff302c44c34803deb9d7fcdddc793daaf970e1f0f99a1593cdc56b",
+    "same_after_reverse": false,
+    "edges": 128,
+    "first_full_warning": 5,
+    "partial": [
+      {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 20086244,
+        "rows": 11,
+        "column": 0,
+        "keys": 8796,
+        "video": 3,
+        "lcd": null,
+        "rgb": "a83ceb82fe5592fbf6ac1643c102599ba705df2ed850c20aa9b1bb89dbecadf1"
+      },
+      {
+        "seq": 4,
+        "edge": "w1c",
+        "tick": 20086264,
+        "rows": 13,
+        "column": 0,
+        "keys": 10329,
+        "video": 3,
+        "lcd": null,
+        "rgb": "1424fccd2ae30f316b7e3c277008ad2dc64d9f6d2b75f4e7670f6c1f1fb3c88a"
+      }
+    ],
+    "first8": "FAIL unverified LCD",
+    "extended": "FAIL unverified LCD"
+  }
+}

@@ -2468,6 +2468,13 @@ int i30_home_preprocess(uint32_t *message)
                 state->reopen_home=2;
                 state->retry_tick=tick;
             }
+#ifdef OASIS_REJOIN87
+            /* map_owner also accepts a temporary foreground from this process.
+             * Do not spend the single camera retry on that window or count
+             * time over another owner towards the original map's grant. */
+            if (state->reopen_home==2 && map!=state->restore_map)
+                map=0;
+#endif
             if (state->reopen_home>0 && !display_allowed(map))
                 state->clear_since=0;
             else if (state->reopen_home>0 && !state->clear_since)

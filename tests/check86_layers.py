@@ -41,6 +41,10 @@ def report(p):
             negative[name]='FAIL '+str(err)
         else:
             raise ValueError('expected retained negative control')
+    return dict(**negative,timing=q,sha256=sha256(raw).hexdigest(),**reconstruction(rows))
+
+
+def reconstruction(rows):
     source=stock85()
     require(sha256(source).hexdigest()==STOCK_PRIMARY,'changed stock pixels')
     colors=array('H',source)
@@ -70,8 +74,7 @@ def report(p):
             changes.append(dict(seq=r['seq'],edge=r['edge'],ticks=r['ticks'],layer=label,
                                 keys=r['keys'],prefix_pixels=n,number=r['number']))
         last=label,n
-    return dict(**negative,timing=q,sha256=sha256(raw).hexdigest(),edges=len(rows)-3,
-                first_full_warning=first_warning,changes=changes)
+    return dict(edges=len(rows)-3,first_full_warning=first_warning,changes=changes)
 
 
 if __name__=='__main__':
