@@ -89,6 +89,8 @@ def drain(ddi, rows):
             first < boundary < last <= clear <= release, 'unexpected DMA order')
     if complete:
         state=rows[-1]['isp']
+        if bus.raw:
+            require(rows[-1].get('status')==0, 'uncleared status at exit')
         require(rows[-1]['ticks']>=prev and not state['on'] and not state['active'] and
                 state['frames']==state['irq']==bus.n and not state['rejected'], 'incomplete end')
     return dict(composition=summary, first=first, last=last,

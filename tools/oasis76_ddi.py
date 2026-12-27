@@ -13,7 +13,7 @@ CAM = 0xc088299c
 TABLE = 0xc0884890
 
 
-def attach(run, folder):
+def attach(run, folder, *, observe_status=False):
     path = folder / "ddi76.jsonl"
     with path.open("x"):
         pass
@@ -30,9 +30,11 @@ def attach(run, folder):
     isp = run.rear_camera
 
     def bus(edge):
+        status=({'status':isp.read(isp.IRQ_STATUS,4),
+                 'enable':isp.read(isp.IRQ_ENABLE,4)} if observe_status else {})
         store(dict(op=edge, tick=run.clock_ticks(), pa=isp.read(isp.ADDRESS,4),
                    on=bool(isp.read(isp.PCR,4)&isp.CAPTURE_ON), frames=isp.frames,
-                   irq=isp.completed_irqs, dma=isp.last_dma if edge=='store' else None))
+                   irq=isp.completed_irqs, dma=isp.last_dma if edge=='store' else None,**status))
 
     isp.bus_observer = bus
 

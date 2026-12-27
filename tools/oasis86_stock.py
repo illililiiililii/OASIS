@@ -81,6 +81,11 @@ class Panel(home.Home):
         if not self.boot_only or not self.navigation_ready or self.shell or hasattr(self,'medium'):
             raise ValueError('only the stock return trial, no mounted media')
         if op=='rear' and not hasattr(self,'camera64'):
+            if self.ddi86:
+                from oasis76_ddi import attach
+                if cam.bus_observer is not None:
+                    raise ValueError('overlapping bus observer')
+                attach(self,self.output.parent,observe_status=True)
             self.camera64=[set()]
             self.reverse64=True
             self.return64=False
@@ -94,7 +99,8 @@ class Panel(home.Home):
             self.reverse64=False
             record('clear',numbers=len(self.camera64[0]),isp=state(cam))
         elif op=='end' and hasattr(self,'camera64') and not self.reverse64:
-            record('end',isp=state(cam),returned=self.return64)
+            record('end',isp=state(cam),returned=self.return64,
+                   status=cam.read(cam.IRQ_STATUS,4),enable=cam.read(cam.IRQ_ENABLE,4))
             return
         else:
             raise ValueError('unexpected camera input')
@@ -219,7 +225,7 @@ class Panel(home.Home):
 
 
 def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=False, fm=False,
-        return_only=False, ce_camera=False):
+        return_only=False, ce_camera=False, ddi86=False):
     if not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('stock86'):
         raise ValueError('fresh local tag required')
     if load96 and (profile!='Gate0' or (cold and not fm) or warning):
@@ -230,7 +236,7 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
         raise ValueError('FM source needs the stock AV control')
     if return_only and (not fm or profile!='none'):
         raise ValueError('unplugged FM return only')
-    if ce_camera and not return_only:
+    if (ce_camera or ddi86) and not return_only:
         raise ValueError('camera clock contrast only on the unplugged return control')
     if lab.disk_usage(lab.WORK).free<10<<30 or not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):
         raise ValueError('ROM, clock or space')
@@ -281,6 +287,7 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
             fm_powerup(g.micom)
         g.panel_tick=17000000 if cold else 8500000
         g.allow96=load96
+        g.ddi86=ddi86
         g.boot_only=return_only or bool(cold and not warning and not av_boot)
         try:
             result=g.run_window(5100 if load96 else 1500)
@@ -308,5 +315,6 @@ if __name__=='__main__':
     p.add_argument('--fm',action='store_true',help='virtual MICOM with FM1 as last source on AV boot')
     p.add_argument('--return-only',action='store_true',help='no automated panel sequence or USB on return')
     p.add_argument('--ce-camera',action='store_true',help='compare numbered camera source in CE timer units')
+    p.add_argument('--ddi86',action='store_true',help='trace raw frame flags around disable and release')
     a=p.parse_args()
-    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only,a.ce_camera)
+    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only,a.ce_camera,a.ddi86)

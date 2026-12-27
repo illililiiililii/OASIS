@@ -19,9 +19,23 @@ class Capture:
     """Check the ISP programming and the trace *after* reverse deassertion too."""
     def __init__(self):
         self.n = self.irq = self.addr = self.on = 0
+        self.raw = None
 
     def bus(self, item, live):
         addr, op = item['pa'], item['op']
+        observed = 'status' in item
+        if self.raw is None:
+            self.raw = observed
+        require(self.raw==observed==('enable' in item), 'partial IRQ observation')
+        if observed:
+            # Raw W1C status after the edge. A matching frame counter alone
+            # cannot prove the interrupt was enabled or cleared.
+            status,enable=item['status'],item['enable']
+            require(all(type(x) is int and 0<=x<=0xffffffff for x in (status,enable)),
+                    'invalid IRQ register')
+            if item['on'] or op in ('store','irq-clear'):
+                require(enable & 0x100,'masked frame interrupt')
+            require(status==(0x100 if op=='store' else 0), 'unexpected ISP status')
         if op == 'address':
             require(not self.on and self.irq==self.n, 'retarget during capture')
             self.addr = addr

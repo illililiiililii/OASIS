@@ -26,6 +26,8 @@
 
 - 86-12 · 현장 기록 대조. OASIS43 티켓은 1회만 사용한다. 현장 재작성 없이 G1~4·SW·AAC·I·R 8개, 119 예비 추가 시 9개다. 기존 Gate 매체 불변. [절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md) chain은 PC에서 네 시점의 A/B와 시각·사양·정확한 목록 대조만 수행한다. 정상 이력도 설치 HOLD. test_oasis86_visit 8건 통과. APP 손상 콜드 부팅과 PC39 회귀 진행 중.
 
+- 86-13 · [순정 ISP](research/gd13my-hardware-acceleration/oasis86/DSP.md)에서 해제 요청 후 6회 추가 DMA, 최종 IRQ 뒤 PCR off 및 반환 3회. 모든 245쌍 RAW 확인. 초기 64쌍은 가려짐으로 실패. 257/256 이전 기록 원인 미확정, W1C 합침 및 마지막 미처리 모형 모두 거부. 실기 P0와 물리 DSP HOLD 유지.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

@@ -1,0 +1,29 @@
+{
+  "composition": {
+    "after_clear": 6,
+    "observed_numbers": 38,
+    "first_eight": "missing acquisition evidence",
+    "extended": "missing acquisition evidence",
+    "masked_edges": 128,
+    "observed_edges": 128,
+    "unverified_edges": 0
+  },
+  "first": 18657710,
+  "last": 19115722,
+  "late": 6,
+  "stores": 245,
+  "irq": 245,
+  "stop": 19115950,
+  "first_release": 19116241,
+  "last_irq": 19115738,
+  "release_ticks": [
+    19116241,
+    19116257,
+    19116275
+  ],
+  "first_store": 2216128512,
+  "status_at_exit": 0,
+  "max_dma_to_w1c": 60,
+  "unit": "CE virtual tick",
+  "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+}

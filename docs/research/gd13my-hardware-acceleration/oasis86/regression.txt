@@ -85,6 +85,7 @@ test_ce_audio_preemption.AudioPreemption.test_oasis53_preempted_video_is_not_res
 test_ce_audio_preemption.AudioPreemption.test_prompt59_burst_and_original_rejection
 test_oasis85_field
 test_oasis86_visit
+test_oasis86_irq
 test_oasis86_stock
 test_oasis86_soak
 test_oasis86_bench
