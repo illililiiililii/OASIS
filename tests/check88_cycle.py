@@ -51,10 +51,27 @@ def guard(before,kind):
     return peak
 
 
+def cold_checkpoint(kind,prior,expected):
+    # Never accept arbitrary logs or the synthetic marker from check88_return.
+    from oasis88_field import CYCLE_HASH, DOC
+    from check88_live import paths
+    proof=DOC/'oasis88/cycle88.json'
+    assert digest(proof)==CYCLE_HASH
+    job=json.loads(proof.read_bytes())[kind+'_install']
+    chain=paths(kind,'install-cold')
+    assert chain[:2]==[SEED,SEED_READY] and len(chain)==4
+    assert job['source']==chain[-1][0].parent.parent.name
+    for phase,js in [('applied',chain[:3]),('cold',chain)]:
+        assert js[-1][1]==job[phase]['pin']
+        actual=check_step(js[-1][0].parent,js,expected,prior,phase)
+        assert all(job[phase][key]==value for key,value in actual.items())
+    return chain
+
+
 def run(kind,tag,mode='full'):
     if not __debug__ or kind not in PARTNERS or not tag.startswith(kind+'88') or not tag.isalnum():
         raise ValueError('fresh local A010 trial required')
-    assert mode in ('full','boot')
+    assert mode in ('full','boot','from-cold')
     lab.RUN=HOME/tag
     assert lab.RUN.resolve()==lab.RUN
     lab.RUN.mkdir()
@@ -82,10 +99,15 @@ def run(kind,tag,mode='full'):
         summary[label]=info
         (lab.RUN/(label+'.json')).write_text(json.dumps(summary,indent=2))
         print('verified',label,len(tgt),info['pin'],flush=True)
-    stage('install','applied')
-    stage('install','cold')
-    if mode=='boot':
-        return
+    if mode=='from-cold':
+        js=cold_checkpoint(kind,prior,expected)
+        summary['continued_from']={path.parent.name:pin for path,pin in js[-2:]}
+        print('verified existing PC install, starting new menu path',flush=True)
+    else:
+        stage('install','applied')
+        stage('install','cold')
+        if mode=='boot':
+            return
     assert review(PARTNERS[kind])==stock
     stage('restore','prepared')
     stage('restore','applied')

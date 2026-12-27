@@ -1,0 +1,100 @@
+{
+  "exports_reference": "061fc6f8451141395ffcfed0e110f238f62215d1ccb5f29a58ea83fbb1fac9c9",
+  "common": {
+    "i30aa.exe": {
+      "bytes": 15872,
+      "mapped": 28672,
+      "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c",
+      "imports": {
+        "coredll.dll": 46
+      },
+      "exports": []
+    },
+    "i30ddraw.dll": {
+      "bytes": 7680,
+      "mapped": 24576,
+      "sha256": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9",
+      "imports": {
+        "coredll.dll": 11,
+        "ddraw.dll": 1
+      },
+      "exports": [
+        "I30DdrawPresent",
+        "I30DdrawPresentStatus",
+        "I30DdrawPresentWithPacker",
+        "I30DdrawYield"
+      ]
+    },
+    "i30lc50.dll": {
+      "bytes": 883200,
+      "mapped": 897024,
+      "sha256": "05aeb401263fac2bb639cd1502ceccf2bcc1b2fc199de7b12d9c18396f0365c9",
+      "imports": {
+        "coredll.dll": 2
+      },
+      "exports": [
+        "start50",
+        "step50",
+        "stop50",
+        "used50"
+      ]
+    },
+    "i30nav.dll": {
+      "bytes": 33280,
+      "mapped": 53248,
+      "sha256": "771c9d6724dcf84c20b1ef59f967edbe54ddcd560192a368bffe78314f639d04",
+      "imports": {
+        "coredll.dll": 62
+      },
+      "exports": [
+        "I30AutoStartProjection",
+        "I30RouteProjectionTouch",
+        "I30StockDisplayChanged",
+        "I30ToggleProjection"
+      ]
+    },
+    "i30sf9.dll": {
+      "bytes": 1713152,
+      "mapped": 1732608,
+      "sha256": "7195abcaf2ba82e7b1680b2d8632a4a02cdf8b1d67ad112231633bc3ae2fade0",
+      "imports": {
+        "coredll.dll": 2
+      },
+      "exports": [
+        "decoder_close",
+        "decoder_open",
+        "decoder_pack",
+        "decoder_step",
+        "heap_used"
+      ]
+    },
+    "i30usb.dll": {
+      "bytes": 258560,
+      "mapped": 274432,
+      "sha256": "a1d26bfa8097f483297bb7df3d3369dbb28b486c70fa9bbd082bf8b4cfde199d",
+      "imports": {
+        "coredll.dll": 58
+      },
+      "exports": [
+        "USBDeviceAttach"
+      ]
+    }
+  },
+  "image_size_sum": 3010560,
+  "synthetic_aac": {
+    "ADTS": {
+      "access_units": 33,
+      "host_ms_per_au": 22.682,
+      "max_lsb": 0,
+      "heap_peak": 773520
+    },
+    "raw": {
+      "access_units": 33,
+      "host_ms_per_au": 20.49,
+      "max_lsb": 0,
+      "heap_peak": 773520
+    }
+  },
+  "residual_commit": 0,
+  "limits": "Static imports, codec symbol names and ARM AAC with memory doubles. Not a phone session."
+}
