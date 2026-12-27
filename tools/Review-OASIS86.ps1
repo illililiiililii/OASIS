@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('packages','install-pre','install-post','return-pre','return-post','SW','AAC')]
+    [ValidateSet('packages','chain','install-pre','install-post','return-pre','return-post','SW','AAC')]
     [string]$Stage,
     [string]$Copies, [string]$Sheet, [string]$SW, [string]$AAC
 )
@@ -34,7 +34,8 @@ try {
             if ($Stage -eq 'packages') {
                 if ($Copies -or $Sheet -or $SW -or $AAC) { throw 'No additional input for packages.' }
             } else {
-                if (!$Copies) { throw 'Missing -Copies with folders A and B.' }
+                if (!$Copies) { throw 'Missing -Copies with local evidence.' }
+                if ($Stage -eq 'chain' -and ($Sheet -or $SW -or $AAC)) { throw 'Only -Copies for chain.' }
                 $params86 += @('--gate',$Copies)
                 if ($Sheet) { $params86 += @('--sheet',$Sheet) }
                 if ($SW) { $params86 += @('--sw',$SW) }

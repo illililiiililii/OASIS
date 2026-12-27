@@ -67,3 +67,14 @@ $sheet = Read-Host 'Absolute local path of saved JSON for this phase'
 ~~~
 
 exit 0은 단일 매체·벤치 검사 성공, 2는 별도 기술 검토, 3은 중단이다. 나머지 오류·모순도 모두 중단한다. 승인·설치·마커 제거·차량 제어는 프로그램에 없다.
+
+## 순정 복원 후 네 기록 대조
+
+향후 별도 승인 아래 네 단계를 실제로 진행했을 때만 실행한다. PC 한 폴더 아래 install-pre, install-post, return-pre, return-post를 만들고 각 단계의 기존 A, B 하위 폴더에 해당 시점의 별개 티켓으로 수집한 gate0_probe.log 독립 재독본을 둔다. 실제 기록을 편집하거나 파일을 재사용하지 않는다.
+
+~~~powershell
+$historyRoot = Read-Host 'Local root containing four phase directories'
+.\Review-OASIS86.ps1 -Stage chain -Copies $historyRoot
+~~~
+
+순정 119 → A009 123 → A009 123 → 순정 119의 정확한 해시 목록, 실행 중 시각 역행, 앞 기록 종료와 다음 시작의 순서, CPU·OS·화면·물리 RAM과 DiskA·2·3 블록 및 용량을 비교한다. USB와 가용 RAM, 남은 공간 등은 달라질 수 있다. 본체 시간은 미확인 값이며 별도 기준 시각과 함께 기록한다. 시간 재설정 등으로 순서가 모호해도 STOP으로 분리한다. 같은 사양의 다른 본체를 구분하는 일련번호 검사가 아니므로 실제 대상 및 이력은 직접 확인한다. 이 대조는 개별 점검표, 기능과 사용자 설정 검사, 별도 승인 절차를 대체하지 않는다.

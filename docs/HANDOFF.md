@@ -24,6 +24,8 @@
 
 - 86-11 · [stock86gate](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 전면 키에서 Gate 0 실행·분리와 가상 FAT 재독까지. 보존 교정·FM1 장치 응답, 기동 보조 없음, CPU 모형만 해시 전 96M으로 전환. 119개 일치, UTC·화면 조건으로 STOP. 실물 Gate 0 무변경.
 
+- 86-12 · 현장 기록 대조. OASIS43 티켓은 1회만 사용한다. 현장 재작성 없이 G1~4·SW·AAC·I·R 8개, 119 예비 추가 시 9개다. 기존 Gate 매체 불변. [절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md) chain은 PC에서 네 시점의 A/B와 시각·사양·정확한 목록 대조만 수행한다. 정상 이력도 설치 HOLD. test_oasis86_visit 8건 통과. APP 손상 콜드 부팅과 PC39 회귀 진행 중.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

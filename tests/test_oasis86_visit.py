@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from gates45_check import baseline, PHASE
 from gates47_results import MANAGER, RB
 from test_oasis61_field import example
-from oasis86_visit import assess,template
+from oasis86_visit import assess,template,chain
 from oasis86_recovery import LOG
 
 
@@ -21,6 +21,7 @@ def fixture(phase):
         rows.append('APP \\DiskA'+escaped+' size='+str(v['bytes'])+' sha256='+v['sha256'])
     rows.append('APP_SUMMARY files=%d bytes=%d'%(len(entries),sum(v['bytes'] for v in entries.values())))
     return (example().replace(b'END PARTIAL',b'END OK').replace(b'1601',b'2026')
+            .replace(b'utc=implausible', b'utc=unverified')
             .replace(b'CPU arch',b'SCREEN width=800 height=480\r\nCPU arch')
             .replace(b'free=1 total=4',b'free=67108864 total=262144000 available=67108864')
             .replace(b'APP_SUMMARY files=0 bytes=0','\r\n'.join(rows).encode()))
@@ -78,6 +79,42 @@ class Visit(unittest.TestCase):
         raw=b'OASIS43 gate0_probe NEW\r\nBEGIN gate0_probe tick=7\r\nFAIL install.a_present tick=8\r\n'
         with patch('oasis86_visit.bench',side_effect=AssertionError):
             self.assertEqual(self.run_pair(raw,aac=self.root)['decision'],'STOP')
+
+    def history(self, overrides):
+        for hour,stage in enumerate(PHASE,1):
+            raw=overrides.get(stage,fixture(stage).replace(b'hour=1 ',('hour=%d '%hour).encode()))
+            for sub in ('A','B'):
+                p=self.root/stage/sub
+                p.mkdir(parents=True,exist_ok=True)
+                (p/LOG).write_bytes(raw)
+        return chain(self.root)
+
+    def test_recovery_timeline(self):
+        ok=self.history({})
+        self.assertEqual(ok['inventory_history'],list(PHASE))
+        self.assertEqual((ok['decision'],ok['installation']),('TECHNICAL_REVIEW_ONLY','HOLD'))
+        self.assertNotIn('DiskA',json.dumps(ok))
+        duplicate=self.history({'return-post':fixture('install-pre')})
+        self.assertIn('duplicate_gate_snapshot',duplicate['blockers'])
+        raw=fixture('return-pre').replace(b'hour=1 ',b'hour=2 ')
+        self.assertIn('time_order_uncertain',self.history({'return-pre':raw})['blockers'])
+        raw=fixture('install-post').replace(b'207085568',b'207081472').replace(b'hour=1 ',b'hour=2 ')
+        self.assertIn('device_geometry_changed',self.history({'install-post':raw})['blockers'])
+
+    def test_stop_before_fetching_future_records(self):
+        p=self.root/'install-pre'/'A'
+        p.mkdir(parents=True)
+        (p/LOG).write_bytes(b'OASIS43 gate0_probe NEW\r\nBEGIN gate0_probe tick=7\r\nFAIL install.a_present tick=8\r\n')
+        r=chain(self.root)
+        self.assertEqual((r['decision'],r['stopped_at'],r['inventory_history']),('STOP','install-pre',[]))
+
+    def test_invalid_calendar(self):
+        raw=fixture('install-pre')
+        self.assertEqual(self.run_pair(raw.replace(b'month=1 ',b'month=13 '))['decision'],'STOP')
+        self.assertEqual(self.run_pair(raw.replace(b'utc=unverified',b'utc=implausible'))['decision'],'STOP')
+        for invalid in (b'month=1 month=1 ',b'month=+1 '):
+            with self.assertRaises(ValueError):
+                self.run_pair(raw.replace(b'month=1 ',invalid))
 
     def test_both_copies_replaced_after_capacity_check(self):
         from oasis86_recovery import phase_report

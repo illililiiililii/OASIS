@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from datetime import datetime
 import sys
 
 from gates45_check import unique, PHASE
@@ -47,7 +48,25 @@ def observations(path,phase):
     return out
 
 
-def assess(folder, phase, checklist=None, sw=None, aac=None):
+def clock_stamp(row):
+    tokens=row.split()[1:]
+    parts=dict(t.split('=',1) for t in tokens)
+    if (len(parts)!=len(tokens) or parts.get('utc')!='unverified'
+            or not all(parts[k].isascii() and parts[k].isdecimal()
+                       for k in ('year','month','day','hour','minute','second','ms'))):
+        raise ValueError('invalid UTC record')
+    return datetime(*(int(parts[k]) for k in ('year','month','day','hour','minute','second')),
+                    microsecond=1000*int(parts['ms']))
+
+
+def clock(raw):
+    start,end=[clock_stamp(line) for line in raw.decode('ascii').splitlines() if line.startswith('CLOCK ')]
+    if start>end:
+        raise ValueError('clock moved backwards')
+    return start,end
+
+
+def inventory_snapshot(folder,phase):
     if phase not in PHASE or not __debug__:
         raise ValueError('invalid phase')
     result=dict(phase=phase,installation='HOLD',decision='STOP',limits=LIMITS)
@@ -59,7 +78,7 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
     result['gate']=g
     if g['status']=='STOP':
         result['blockers']=['install_marker_present_or_unknown']
-        return result
+        return result,None
     if _read(_local(folder/'B')/LOG)!=raw:
         raise ValueError('copy mismatch')
     # An exact 123-file set is required on either side of the AA session.
@@ -79,8 +98,56 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
         issues.append('no_interval_clock')
     if g.get('elapsed_ms',2**32)>600000:
         issues.append('run_over_600s_review')
+    try:
+        clock(raw)
+    except (ValueError,KeyError,OverflowError):
+        if 'utc_invalid_or_unset' not in issues:
+            issues.append('inconsistent_clock')
     if issues:
         result['blockers']=issues
+    return result,raw
+
+
+def chain(root):
+    """Reconcile separate Gate records after a return. Never authorizes the next stage."""
+    root=_local(root)
+    result=dict(phase='chain',installation='HOLD',decision='STOP',limits=LIMITS,
+                inventory_history=[],clock_source='unverified',unit_identity='not_proven')
+    prior=[]
+    last=None
+    for stage in ('install-pre','install-post','return-pre','return-post'):
+        item,raw=inventory_snapshot(root/stage,stage)
+        problems=list(item.get('blockers',()))
+        if not problems:
+            g=item['gate']
+            start,end=clock(raw)
+            traits=(g['screen'],g['cpu'],g['os'],g['memory'].get('physical'),
+                    tuple((g['volumes'].get(v,{}).get('block'),g['volumes'].get(v,{}).get('total'))
+                          for v in ('DiskA','DiskA2','DiskA3')))
+            if not all(traits) or any(not b or not n for b,n in traits[-1]):
+                problems.append('incomplete_device_geometry')
+            if not prior:
+                first=traits
+            elif traits!=first:
+                problems.append('device_geometry_changed')
+            if raw in prior:
+                problems.append('duplicate_gate_snapshot')
+            if last is not None and start<=last:
+                problems.append('time_order_uncertain')
+        if problems:
+            result.update(stopped_at=stage,blockers=problems)
+            return result
+        prior.append(raw)
+        last=end
+        result['inventory_history'].append(stage)
+    result.update(decision='TECHNICAL_REVIEW_ONLY',
+                  blockers=['check_individual_observations_clock_and_vehicle_identity'])
+    return result
+
+
+def assess(folder, phase, checklist=None, sw=None, aac=None):
+    result,_=inventory_snapshot(folder,phase)
+    if 'blockers' in result:
         return result
     # Do not start phase-dependent collection or execute tools on the unit.
     missing=observations(checklist,phase) if checklist else ['worksheet_required']
@@ -110,7 +177,7 @@ def assess(folder, phase, checklist=None, sw=None, aac=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('stage',choices=['packages',*PHASE])
+    p.add_argument('stage',choices=['packages','chain',*PHASE])
     p.add_argument('--gate',type=Path)
     p.add_argument('--sheet',type=Path)
     p.add_argument('--sw',type=Path)
@@ -121,6 +188,10 @@ def main():
         if x.template or x.gate or x.sheet or x.sw or x.aac:
             p.error('packages accepts no evidence')
         r=packages()
+    elif x.stage=='chain':
+        if not x.gate or x.template or x.sheet or x.sw or x.aac:
+            p.error('chain accepts only a local history root with --gate')
+        r=chain(x.gate)
     elif x.template:
         r=template(x.stage)
     elif x.gate:
