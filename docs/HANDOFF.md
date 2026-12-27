@@ -26,6 +26,8 @@
 
 - 87-12 · [오프라인 콘솔](research/gd13my-hardware-acceleration/oasis87/FIELD.md) 10번 점검표와 11번 진행 상태 추가. 86 한국어 항목 재사용. 미확인·이상 보존, 중복·중단 시 덮어쓰기 없음. 진단·미디어 회귀 50건 통과.
 
+- 87-13 · [UTC 분리](research/gd13my-hardware-acceleration/oasis87/CLOCK.md). DrFish의 RTC→현지 시각, LibClock의 +540 적용, GDdNavi -540 요청의 전환일 오류 반환 0을 구분했다. 가상 RAM 전환 필드만 정리하면 1과 -540, KST RTC를 함께 공급한 별도 가상 분기에서 시작 오차 -386 ms. 실차 자동 보정과 인증 예외 없음.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

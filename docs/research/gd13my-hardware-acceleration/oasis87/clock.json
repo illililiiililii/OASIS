@@ -1,0 +1,745 @@
+{
+  "imports": {
+    "/application/navi/drfish.exe": {
+      "call": "0x7ae8",
+      "thunk": "0x82f0",
+      "ordinal": 24,
+      "symbol": "SetLocalTime"
+    },
+    "/application/av/libclock.dll": {
+      "call": "0x13b0",
+      "thunk": "0x25dc",
+      "ordinal": 28,
+      "symbol": "SetTimeZoneInformation",
+      "table": "0x4070",
+      "selector": 1,
+      "minutes": 540
+    },
+    "/application/navi/gddnavi.exe": {
+      "call": "0x79314",
+      "thunk": "0x274258",
+      "ordinal": 28,
+      "symbol": "SetTimeZoneInformation",
+      "minutes": -540
+    }
+  },
+  "profiles": {
+    "time": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3829511,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5537210,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5540337,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17217057,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [],
+      "results": [],
+      "branches": [],
+      "sha256": "4a9457609cde23042605676106997c50b181a306b1f6a10ed7eba5fc26ca5798",
+      "final_tick": 18808749
+    },
+    "zone": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3829511,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5543142,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5545943,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17198249,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [
+        [
+          5543142,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ],
+        [
+          5545943,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ]
+      ],
+      "results": [],
+      "branches": [],
+      "sha256": "d4a2de476c4b71f92cbe835ede17be1978a234b5cfcc7c3b17572930c987fc75",
+      "final_tick": 18813435
+    },
+    "clockexit": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3829511,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5541803,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5544584,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17235810,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [
+        [
+          5541803,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ],
+        [
+          5544584,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ]
+      ],
+      "results": [
+        [
+          3830082,
+          "SetLocalTime",
+          "0x17aec",
+          1
+        ],
+        [
+          5544399,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          5551233,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          17235817,
+          "SetTimeZoneInformation",
+          "0x89318",
+          0
+        ]
+      ],
+      "branches": [],
+      "sha256": "3ddc0d7f59c325141517236e4537dab386601f00007d3fbfa1827cab98611140",
+      "final_tick": 23547227
+    },
+    "dates": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3829511,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5540162,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5543713,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17259738,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [
+        [
+          5540162,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ],
+        [
+          5543713,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ]
+      ],
+      "results": [
+        [
+          3830083,
+          "SetLocalTime",
+          "0x17aec",
+          1
+        ],
+        [
+          5543479,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          5548240,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          17259745,
+          "SetTimeZoneInformation",
+          "0x89318",
+          0
+        ]
+      ],
+      "branches": [
+        [
+          5540162,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5540162,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          5543713,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5543713,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          17259738,
+          "transitions",
+          [
+            "0x89318",
+            [
+              "other",
+              "other"
+            ]
+          ]
+        ],
+        [
+          17259738,
+          "tzpath",
+          "0x21458"
+        ],
+        [
+          17259742,
+          "tzpath",
+          "0x214c0"
+        ]
+      ],
+      "sha256": "e889bdddcc0e801955249a3aae5659a5f67c6826dadf4b710b04da83162a466d",
+      "final_tick": 18804254
+    },
+    "fixed": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3682616,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5534738,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5539856,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17145753,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [
+        [
+          5534738,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ],
+        [
+          5539856,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ]
+      ],
+      "results": [
+        [
+          3684928,
+          "SetLocalTime",
+          "0x17aec",
+          1
+        ],
+        [
+          5539686,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          5542873,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          17148297,
+          "SetTimeZoneInformation",
+          "0x89318",
+          1
+        ]
+      ],
+      "branches": [
+        [
+          5534738,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5534738,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          5539856,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5539856,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          17145753,
+          "transitions",
+          [
+            "0x89318",
+            [
+              "disabled",
+              "disabled"
+            ]
+          ]
+        ],
+        [
+          17145753,
+          "tzpath",
+          "0x214d4"
+        ]
+      ],
+      "sha256": "0b27befd529c622ca532a8e2ade2f86e46772be800e800d445456dc540069d12",
+      "final_tick": 37395443
+    },
+    "local": {
+      "calls": [
+        [
+          233814,
+          "0xc00fd0c8",
+          "SetTimeZoneBias",
+          [
+            480,
+            420
+          ]
+        ],
+        [
+          3682615,
+          "0x17aec",
+          "SetLocalTime",
+          "RTC calendar fields within 1s"
+        ],
+        [
+          5539052,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          5541981,
+          "0x413813b4",
+          "SetTimeZoneInformation",
+          [
+            540
+          ]
+        ],
+        [
+          17190730,
+          "0x89318",
+          "SetTimeZoneInformation",
+          [
+            -540
+          ]
+        ]
+      ],
+      "objects": [
+        [
+          5539052,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ],
+        [
+          5541981,
+          [
+            0,
+            1,
+            8192,
+            540
+          ]
+        ]
+      ],
+      "results": [
+        [
+          3684927,
+          "SetLocalTime",
+          "0x17aec",
+          1
+        ],
+        [
+          5541810,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          5546535,
+          "SetTimeZoneInformation",
+          "0x413813b4",
+          1
+        ],
+        [
+          17193341,
+          "SetTimeZoneInformation",
+          "0x89318",
+          1
+        ]
+      ],
+      "branches": [
+        [
+          5539052,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5539052,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          5541981,
+          "transitions",
+          [
+            "0x413813b4",
+            [
+              "relative",
+              "relative"
+            ]
+          ]
+        ],
+        [
+          5541981,
+          "tzpath",
+          "0x214d4"
+        ],
+        [
+          17190730,
+          "transitions",
+          [
+            "0x89318",
+            [
+              "disabled",
+              "disabled"
+            ]
+          ]
+        ],
+        [
+          17190730,
+          "tzpath",
+          "0x214d4"
+        ]
+      ],
+      "sha256": "dd61077f92804c59db13a00191cea51ad424b3e523fc48326606260f9ffe37e7",
+      "final_tick": 38748920
+    }
+  },
+  "virtual_usb": {
+    "eps": {
+      "start": 4000,
+      "parent": 3680,
+      "changed": 49,
+      "log_bytes": 24139,
+      "sha256": "979d891d00756c3bb5f511559b953daebed97bfe6a4d359ce655d7177b44cbfc",
+      "samples": [
+        {
+          "utc": "2026-12-27T20:09:20",
+          "local": "2026-12-27T11:09:00",
+          "tick": 1095349,
+          "bias": 540,
+          "korean_offset": false
+        },
+        {
+          "utc": "2026-12-27T20:10:33",
+          "local": "2026-12-27T11:10:00",
+          "tick": 1168541,
+          "bias": 540,
+          "korean_offset": false
+        }
+      ],
+      "timer_ms": 73192,
+      "utc_ms": 73000,
+      "physical": false
+    },
+    "fixed": {
+      "start": 4000,
+      "parent": 3680,
+      "changed": 49,
+      "log_bytes": 24141,
+      "sha256": "d47d82b2ed7e65d7a233c138f301020e215c6a47f1982139f81d1529d921545a",
+      "samples": [
+        {
+          "utc": "2026-12-27T03:53:20",
+          "local": "2026-12-27T12:53:00",
+          "tick": 1064080,
+          "bias": -540,
+          "korean_offset": true
+        },
+        {
+          "utc": "2026-12-27T03:54:33",
+          "local": "2026-12-27T12:54:00",
+          "tick": 1137273,
+          "bias": -540,
+          "korean_offset": true
+        }
+      ],
+      "timer_ms": 73193,
+      "utc_ms": 73000,
+      "physical": false
+    },
+    "local": {
+      "start": 4000,
+      "parent": 3680,
+      "changed": 49,
+      "log_bytes": 24139,
+      "sha256": "19829883bb66ef0199dca43bc695b33217902d00fa8969f410d055c1dbc68bed",
+      "samples": [
+        {
+          "utc": "2026-12-27T13:05:40",
+          "local": "2026-12-27T22:05:00",
+          "tick": 1106386,
+          "bias": -540,
+          "korean_offset": true
+        },
+        {
+          "utc": "2026-12-27T13:06:53",
+          "local": "2026-12-27T22:06:00",
+          "tick": 1179578,
+          "bias": -540,
+          "korean_offset": true
+        }
+      ],
+      "timer_ms": 73192,
+      "utc_ms": 73000,
+      "physical": false,
+      "model_utc": "2026-12-27T13:05:40.386000+00:00",
+      "difference_s": -0.386
+    }
+  }
+}
