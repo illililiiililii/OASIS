@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from queue import SimpleQueue
 from threading import Event
+from time import monotonic
 import sys
 
 import oasis54_home as home
@@ -13,6 +14,20 @@ from verify_gd13my_oem_media import save_volatile_journal
 
 ROOT = lab.WORK / 'astra86'
 PANEL = ('position', 'menu', 'menu', 'destination', 'destination') * 2 + ('position',)
+
+
+def fm_powerup(micom):
+    """A different simulated previous source. No CE memory, consent or key changes."""
+    reply=micom.reply
+    def send(payload):
+        if payload==b'\xe0\x05\x14\0\0\0\0':
+            source=micom.radio.band
+            if source!=0x81:
+                raise ValueError('expected virtual FM1 source')
+            payload=payload[:3]+bytes([source])+payload[4:]
+            print('FM1 virtual power-on report',payload.hex(),flush=True)
+        reply(payload)
+    micom.reply=send
 
 
 def stick(stack, target, profile):
@@ -52,6 +67,23 @@ class Panel(home.Home):
     after=0
     last_events=()
     shell=False
+    blocked_since=None
+
+    def consume(self,cmd):
+        # A concurrently renamed operator file may remain locked for one
+        # Windows scheduler turn. Do not deliver a key until removal succeeds.
+        try:
+            parts=cmd.read_text('ascii').split()
+            cmd.unlink()
+        except PermissionError:
+            now=monotonic()
+            if self.blocked_since is None:
+                self.blocked_since=now
+            elif now-self.blocked_since>2:
+                raise
+            return None
+        self.blocked_since=None
+        return parts
 
     def operator_input(self):
         t=self.clock_ticks()
@@ -68,10 +100,25 @@ class Panel(home.Home):
             return
         if events[2]:
             self.shell=True
+        if self.observe_start and t>=getattr(self,'next_state',0):
+            tags=(b'cstatestandby:: from ucom',b'cstatestandby:: from app',
+                  b'an_sys_currdisp',b'complete register process -- path_av',
+                  b'cstatewinoff',b'cstatestart',b'app_agree_navi2cubis')
+            print('boot-events',t,tuple(u.count(tag) for tag in tags),flush=True)
+            import re
+            records=re.findall(rb'cstatestandby:: from (app|ucom) -- deviceid: 0x([a-f0-9]+), funid: 0x([a-f0-9]+), \[0\]: 0x([a-f0-9]+)',u)
+            if len(records)>getattr(self,'previous_count',0):
+                for kind,device,op,data in records[getattr(self,'previous_count',0):]:
+                    if device in (b'e0',b'd4'):
+                        print('display event',kind,device,op,data,flush=True)
+                self.previous_count=len(records)
+            print('boot progress',u.count(b'change current app'),u.count(b'path_navi'),self.navigation_ready,flush=True)
+            self.next_state=t+1000000
         cmd=self.output.parent/'input'
         if cmd.exists():
-            parts=cmd.read_text('ascii').split()
-            cmd.unlink()
+            parts=self.consume(cmd)
+            if parts is None:
+                return
             print('operator',t,parts,flush=True)
             if parts==['end']:
                 self.closing.set()
@@ -105,11 +152,11 @@ class Panel(home.Home):
                 raise ValueError('unexpected input')
             return
         ready=self.navigation_ready if not self.warning else (
-            t>=8500000 and b'complete register process -- path_av' in u)
+            t>=self.panel_tick and b'complete register process -- path_av' in u)
         if self.boot_only or not ready or self.step==len(PANEL):
             return
         if not self.after:
-            self.after=t+600000
+            self.after=t+(1200000 if self.allow96 else 600000)
         if t<self.after or self.micom.uart.input or self.menu_button.is_set() or not self.controls.empty():
             return
         if self.step in (2,3,7,8) and self.menu_sent and not self.menu_slow:
@@ -136,11 +183,18 @@ class Panel(home.Home):
             self.save('lcd')
 
 
-def run(tag, profile, assist, cold=None, warning=False, load96=False):
+def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=False, fm=False,
+        return_only=False):
     if not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('stock86'):
         raise ValueError('fresh local tag required')
     if load96 and (profile!='Gate0' or cold or warning):
         raise ValueError('load comparison restricted to Gate0')
+    if av_boot and (not cold or warning or assist or (profile!='none' and not fm)):
+        raise ValueError('stock AV control requires a saved calibration and no assistance')
+    if fm and not av_boot:
+        raise ValueError('FM source needs the stock AV control')
+    if return_only and (not fm or profile!='none'):
+        raise ValueError('unplugged FM return only')
     if lab.disk_usage(lab.WORK).free<10<<30 or not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):
         raise ValueError('ROM, clock or space')
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -154,8 +208,8 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False):
         first=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=first,writable_lbas=(first,first+lab.MEDIA.stat().st_size//512))
         if cold:
-            if not cold.isascii() or not cold.isalnum() or not cold.startswith('stock86') or profile!='none':
-                raise ValueError('cold boot must be separate and unplugged')
+            if not cold.isascii() or not cold.isalnum() or not cold.startswith('stock86') or (not fm and profile!='none'):
+                raise ValueError('invalid cold boot source or profile')
             source=out.parent/cold/'cow.bin'
             raw=source.read_bytes()
             if len(raw)%516 or len(raw)>4<<20 or not raw:
@@ -169,15 +223,21 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False):
         print('mode',assist,profile,cold,warning,flush=True)
         g=Panel(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),out/'test',
                 controls=SimpleQueue(),musb=usb.controller if usb else None,
-                auto_calibrate=True,display_mode=2,virtual_bluetooth=True,virtual_camera=True,
+                auto_calibrate=not av_boot,display_mode=3 if av_boot else 2,virtual_bluetooth=True,virtual_camera=True,
                 virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                 assist_navi_start=assist,assist_touch_calibration=assist)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         if usb:
             g.medium=usb
         g.warning=warning
+        g.observe_start=av_boot
+        if av_boot:
+            g.wait_for_navigation=True
+        if fm:
+            fm_powerup(g.micom)
+        g.panel_tick=17000000 if cold else 8500000
         g.allow96=load96
-        g.boot_only=bool(cold)
+        g.boot_only=return_only or bool(cold and not warning and not av_boot)
         try:
             result=g.run_window(5100 if load96 else 1500)
             print('stop',result['stop'],g.step,g.shell,g.stages,flush=True)
@@ -197,8 +257,11 @@ if __name__=='__main__':
     p.add_argument('tag')
     p.add_argument('--profile',choices=['Gate0','SW','AAC','none'],default='none')
     p.add_argument('--assist',action='store_true',help='original PC NAVI start and touch helpers')
-    p.add_argument('--cold',help='earlier stock86 virtual journal, no USB or panel sequence')
+    p.add_argument('--cold',help='earlier stock86 virtual journal, all media disconnected at startup')
     p.add_argument('--warning',action='store_true',help='panel test before the virtual NAVI ready event')
     p.add_argument('--load96',action='store_true',help='allow a second USB CPU model before starting the Gate0 hash scan')
+    p.add_argument('--av-boot',action='store_true',help='unassisted cold boot with stock virtual AV display mode')
+    p.add_argument('--fm',action='store_true',help='virtual MICOM with FM1 as last source on AV boot')
+    p.add_argument('--return-only',action='store_true',help='no automated panel sequence or USB on return')
     a=p.parse_args()
-    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96)
+    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only)

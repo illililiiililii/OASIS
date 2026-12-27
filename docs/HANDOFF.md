@@ -12,6 +12,8 @@
 
 - 86-5 · [DSP](research/gd13my-hardware-acceleration/oasis86/DSP.md) 최종 메모리 읽기 중 소유권 변경 재검사. 주입 4조건과 단위 33건, PC C64x+ 288프레임 회수 통과. 수정 전부터 별도로 실행한 장기 64주기는 종료 후 분석. 부팅 보조 없는 AV 모형에서 전면 라디오·동의로 FM 진입, 진단은 별도 가상 CPU에서 읽기 진행.
 
+- 86-6 · [부팅 보조 없는 순정 Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md). stock86fm은 보정된 저널의 가상 MICOM 이전 소스 FM1로 원본 앱 E0/04를 확인. 레지스터 보조 없이 전면 키 → 지도·셸 → My Device 확인. stock86h는 보조 부팅 후 별도 CPU 모형에서 Gate 0 전체 119개 일치. 가상 FAT 최종 저널을 2회 재마운트해 UTC·화면 사유로 STOP. 실차 서비스·복귀와 설치 승인은 미확보. 다음은 같은 저장 상태의 무보조 SW46 실행 및 복귀.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

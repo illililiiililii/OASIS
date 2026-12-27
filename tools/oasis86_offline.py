@@ -10,7 +10,8 @@ from oasis77_field import WORK
 DOC=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis86'
 FILES=('FIELD.md','OPERATOR.md','RECOVERY.md','ENTRY.md','AAC.md','gate-details.png',
        'aac-details.png','shell.png','programs.png','device.png','options.png',
-       'returned-map.png','returned-menu.png','info.png','packages.json','faults.json','aac.json')
+       'returned-map.png','returned-menu.png','info.png','packages.json','faults.json','aac.json',
+       'guest.json','fm-map.png','fm-device.png')
 
 
 def make(tag='Field86'):

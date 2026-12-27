@@ -1,0 +1,86 @@
+{
+  "stock86h": {
+    "start": 4000,
+    "parent": 3680,
+    "changed": 49,
+    "log_bytes": 24123,
+    "sha256": "79895c89019d7ad782a8f3cc973b5ad80adab894c46f9ebc45d890dbba7dbb80",
+    "decision": "STOP",
+    "blockers": [
+      "utc_invalid_or_unset",
+      "screen_unconfirmed"
+    ],
+    "verified": {
+      "phase": "install-pre",
+      "files": 119,
+      "bytes": 165045242,
+      "inventory": "stock_app",
+      "installation": "HOLD",
+      "settings": "independent_check_required"
+    },
+    "system_overlay": {
+      "sectors": 2087,
+      "low": 7997470,
+      "high": 8001556
+    }
+  },
+  "stock86d": {
+    "start": 4000,
+    "parent": 3680,
+    "changed": 37,
+    "log_bytes": 18372,
+    "sha256": "b4ec89da95769e17d0ddbc46b774bdf87da9ac4b57fc2a0e506587ef422ddd4e",
+    "decision": "STOP",
+    "blockers": [
+      "partial",
+      "stock_inventory_unconfirmed",
+      "unread_files",
+      "utc_invalid_or_unset",
+      "app_inventory_review",
+      "screen_unconfirmed",
+      "incomplete_or_wrong_phase_inventory",
+      "run_over_600s_review"
+    ],
+    "verified": null,
+    "system_overlay": {
+      "sectors": 3566,
+      "low": 7997470,
+      "high": 8003013
+    }
+  },
+  "stock86e": {
+    "start": 5856,
+    "parent": 3680,
+    "changed": 2,
+    "log_bytes": 472,
+    "sha256": "314a9fead870c835b224eccb4d7ae9fda79af66bbe71873c226f4ee32c0e9dd1",
+    "bench": {
+      "frames_per_mode": 96,
+      "hz": 32768,
+      "free_at_start": 188186624,
+      "RAW": {
+        "mean_ms": 105.2001,
+        "worst_ms": 593.4448,
+        "decode_x_realtime": 0.203,
+        "over_frame_duration": 96,
+        "heap_peak": 773520,
+        "free_min": 187146240,
+        "wall_ms": 29312
+      },
+      "ADTS": {
+        "mean_ms": 93.2379,
+        "worst_ms": 163.8184,
+        "decode_x_realtime": 0.229,
+        "over_frame_duration": 96,
+        "heap_peak": 773520,
+        "free_min": 187146240,
+        "wall_ms": 17509
+      }
+    },
+    "system_overlay": {
+      "sectors": 2076,
+      "low": 7997470,
+      "high": 8001547
+    }
+  }
+}
