@@ -50,6 +50,8 @@
 
 - 86-24 · [종합 결과](research/gd13my-hardware-acceleration/oasis86/README.md)와 [35개 기능](research/gd13my-hardware-acceleration/oasis86/FEATURES.md). 최종 회귀 325+10 통과. Windows 종합 판정 임시 입력 3건에서 검토 2, BT 복원 실패와 잘못된 단계 각각 중단 3. 실차 설치 승인 없음. 다음은 공식 정상 복귀·독립 복구 확인, 실물 진단 USB 재삽입 확인, 후방 P0와 격리 자원 추적. 올인원 탈거 보류 권고.
 
+- 86-25 · [정비 상담 인쇄본](research/gd13my-hardware-acceleration/oasis86/service.html) 및 Workspace/astra86/Service86.pdf. 한글·표·체크칸 A4 한 페이지 출력 확인. 현장 작업 자료 48개 외부에 별도 보관. 서비스 답변과 예약은 미확인. 실제 차량 설치와 기존 실물 진단 USB 구성 변경 없음.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.
