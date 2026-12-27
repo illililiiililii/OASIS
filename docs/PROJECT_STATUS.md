@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+[OASIS 87](research/gd13my-hardware-acceleration/oasis87/README.md) · 순정 Type 2 → A009 → 118 가상 복원과 PC44 지도 홈 아이콘 검증. Explorer 종료 후 무복귀, 관리자 동시 장애의 독립 복구 미확인, 첫 검정 P0로 탈거와 차량 작업 보류. 아래 회차별 기록은 당시 기준이다.
+
 [OASIS 86](research/gd13my-hardware-acceleration/oasis86/README.md) · 순정 .061 가상 전면 키 → Explorer → Gate 0·SW·AAC 실행 경로 확인. 가상 Gate 0 자동 판정은 시간·표시 조건으로 중단. 실물 진단 USB 1개 보존. [단일 장착 계획](research/gd13my-hardware-acceleration/oasis86/FIELD.md)의 정상 복귀·독립 복구 조건 확인 전 올인원 탈거 보류 권고. 후방 P0 미해결. A010 동결, 차량 설치·물리 DSP·원격 실행 HOLD.
 
 [OASIS 85](research/gd13my-hardware-acceleration/oasis85/README.md) · 대상 USB에 Gate 0 진단만 준비했다. [현장 순서](research/gd13my-hardware-acceleration/oasis85/FIELD.md). 후방 첫 검정·부분 표시 P0 미해결. PC38을 실차에 적용하지 않는다.

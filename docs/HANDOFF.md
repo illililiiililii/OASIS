@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+[87 최종 요약](research/gd13my-hardware-acceleration/oasis87/README.md) · [현장 절차](research/gd13my-hardware-acceleration/oasis87/FIELD.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis87/FEATURES.md). 아래 87 회차 기록은 진행 순서다. PC 실험을 마쳤으며 실제 장착·설치·물리 DSP·차량 원격 실행은 보류다.
+
 ## OASIS 87 · b8688b8 이후
 
 - 87-1 · [순정 종료와 화면](research/gd13my-hardware-acceleration/oasis87/ENTRY.md). File → Close 뒤 FM·현위치 무복귀, E0/0C 관측. EpsonRtc를 연결하니 2026년이지만 bias +540. 순정 ARM에서 800×480 조회 뒤 1600폭 기본면으로 변경, 가상 LCD 800×480. 실기 시간·정상 복귀·무부팅 복구 미확인. 변경된 Type 2 전체 주기와 ACC 통지 대조 중.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+87 이후 · [정비 및 진단](research/gd13my-hardware-acceleration/oasis87/FIELD.md). 명판·셸 정상 종료와 관리자 없이 복구 가능한 정비 절차를 확보하기 전까지 탈거 보류를 권한다. PC는 마이 메뉴 입력 거부, 첫 검정·가이드, 실제 재생 조건의 AAC·USB·소유권을 우선한다. 아래 회차별 기록은 당시 기준이다.
+
 86 이후 · [현장 전제](research/gd13my-hardware-acceleration/oasis86/FIELD.md)와 [PC 검토 절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md)를 우선한다. 모비스 서비스 복귀·APP 불능 복구 확인과 실물 진단 USB 재삽입 대조 전 장착을 권하지 않는다. PC에서는 후방 경고 전경 준비 시점, 마지막 스레드의 소유자, setup86 격리 후 수명과 실폰 음악 재합류를 추적한다. 사용자 설정 변경 상태에서의 설치·복원 전체 주기와 A009 인증 자료 처리도 미확인이다. 아래 회차별 기록은 당시 기준이다.
 
 85 이후 · [현장 순서](research/gd13my-hardware-acceleration/oasis85/FIELD.md). USB 물리 재삽입 재검사, 무매체 순정 확인과 별도 승인 우선. PC에서는 실제 음악 중 재합류, 후방 평면 동기화와 빠른 터치 거부를 분리한다. 아래 회차 기록은 당시 기준이다.
