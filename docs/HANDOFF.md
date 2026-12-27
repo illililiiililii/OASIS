@@ -2,6 +2,8 @@
 
 ## OASIS 88 · PC A010
 
+- 88 최종 · 개선형 정상 경로의 복원 준비 44개 검증과 5개 저널 재독까지 통과했다. 08시 50분 종료에 맞춰 enhanced88a/restore-applied 폴더를 예약했고 FileExistsError는 다음 가상 실행을 시작하지 않기 위한 중단이다. 해당 폴더에는 결과가 없다. [88 재개 명령](research/gd13my-hardware-acceleration/oasis88/README.md)으로 개선형은 from-prepared, 기본형은 from-cold부터 새 경로에 실행한다. 별도 복원 분기에서만 양쪽 119개와 순정 화면 7장씩 일치했다. P0 유지. 장착·실물 발급 보류.
+
 - 88-10 · SW 빌드 도구의 import 시 자동 빌드를 제거하고 작업 폴더·기존 산출물·인증 프로필 경로를 검사한다. 컴파일 실패 시 다른 빌드의 출력 경로가 복구됨을 모의 시험했다. 현장 38건과 별도 재개·빌드 2건 통과. 네 구성의 누락 요청 84건, 후방 첫 8쌍 실패 8건, 7개 종료 관측 및 로컬 링크를 교차 검수했다.
 
 [88 통합 결과](research/gd13my-hardware-acceleration/oasis88/README.md) · [현장 절차](research/gd13my-hardware-acceleration/oasis88/FIELD.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis88/FEATURES.md) · [카메라](research/gd13my-hardware-acceleration/oasis88/CAMERA.md) · [실행 화면](research/gd13my-hardware-acceleration/oasis88/PRODUCT.md)

@@ -1,0 +1,36 @@
+{
+  "source": "enhanced88a",
+  "profile": "enhanced",
+  "chain_applied": "0471ed1bd5c96a98615363a56262dcbb072a9f83cd1f0768878467eb164d2ecd",
+  "chain_cold": "a1364a032b4cb0c32ab4494bbe4a292bdcc451619bed8ce590aad01a5755f75d",
+  "prepared": {
+    "pin": "430759fb09d2704a2deb6b1dff0a83bfeafb0588f107464d95731787df9d8c6b",
+    "overlay_sectors": [
+      4,
+      0,
+      10179
+    ],
+    "app_count": 125,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "budget": {
+      "0": {
+        "peak": 164318208,
+        "min_free": 97825792,
+        "final": 164318208,
+        "writes": 5
+      },
+      "2": {
+        "peak": 269312,
+        "min_free": 65781760,
+        "final": 266240,
+        "writes": 40058
+      }
+    }
+  },
+  "files_verified": 44,
+  "limit": "Verified prepared state only. Paused before normal application. No physical action."
+}

@@ -47,7 +47,17 @@ PC 작업 공간 astra88 안의 다음 네 폴더만 검수 대상이다. 파일
 |개선 설치|[순서](enhanced-install-window.json)|[판정](enhanced-install-loss.json)|
 |개선 복원|[순서](enhanced-restore-window.json)|[판정](enhanced-restore-loss.json)|
 
-## 4. 다음 체크포인트
+## 4. 실제 순정 복원 준비까지의 체크포인트
 
-- PC만 대상으로 새 작업 이름을 사용한다. tests와 tools가 PYTHONPATH에 포함된 기존 개발 환경에서 `python -m check88_cycle enhanced enhanced88next from-cold` 또는 `python -m check88_cycle base base88next from-cold`가 검증된 설치 및 콜드 저널을 먼저 대조한다. 기존 설치를 반복하지 않고 실제 복원 준비부터 별도 폴더에서 시작한다. 두 구성 모두 재개 전 검사와 증빙 손상 거부를 확인했다. 기존 폴더를 덮어쓰거나 부분 저널과 합치지 않는다.
-- 가상 연속 복원, 최초 후방과 전경 지연, 실제 음향·USB 세션을 독립적으로 마무리한다. 서비스 정상 복귀와 관리자·APP 동시 장애 대응 근거를 확보하기 전 실물 실행은 여전히 보류다.
+개선형은 위의 별도 복원 분기 외에 적용 → 새 커널 → 순정 메뉴 입력 재생 → full119 미디어 검증까지 연속 실행했다. [순정 준비 증빙](prepared.json)은 44개 전수 확인, 125개 유지, install.a 1바이트 값 01, 설정 18개, GPS 로그 외 변경 없음이다. **이 단계에서는 복원 대기 표식이 있어야 정상**이다. 복원 실행과 다음 부팅은 별도 분기에서만 검증했다.
+
+[실제·모의 표식 대조](../../../../tests/check88_marker.py)에서 가상 DiskA의 변경 주소는 양쪽 모두 3083, 7691, 12288, 13795였다. 두 FAT는 동일했다. 루트의 32바이트 엔트리 중 속성 및 시각 관련 11바이트와 데이터 영역 파일 끝 밖 508바이트가 달랐다. 표시 파일의 이름·길이·첫 바이트는 일치했다. 이 결과를 근거로 준비 상태 전체가 동일하다고 보거나 실제 매체에 표식을 수동 작성하면 안 된다.
+
+08시 50분 종료에 맞춰 enhanced88a의 다음 단계 경로를 미리 예약했다. 원래 실행기의 FileExistsError는 의도한 정지로, restore-applied에 실행 결과는 없다. 예약 디렉터리와 원본 저널을 보존한다. 준비까지 다섯 저널을 별도 재검사했다. 다음에 기존 개발 PC에서 tests와 tools를 PYTHONPATH에 둔 뒤 새 작업명으로 아래 명령을 사용한다. 실물 경로를 입력하지 않는다.
+
+```text
+python -m check88_cycle enhanced enhanced88next from-prepared 430759fb09d2704a2deb6b1dff0a83bfeafb0588f107464d95731787df9d8c6b
+python -m check88_cycle base base88next from-cold
+```
+
+기본형은 설치 후 콜드 상태부터 순정 메뉴 복원을 거쳐야 한다. 두 명령은 재개 경로이며 이번에 그 뒷단까지 실행했다는 뜻은 아니다. 재개 시 검증 실패를 무시하거나 이전 폴더를 덮어쓰지 않는다. 후방 초기 표시, 실제 음향·USB 세션, 셸 복귀와 관리자·APP 동시 장애 대응을 해결하기 전 실물 작업은 계속 보류다.
