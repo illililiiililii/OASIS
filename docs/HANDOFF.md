@@ -6,6 +6,8 @@
 
 - 87-2 · 창 닫기 저널의 [새 부팅](research/gd13my-hardware-acceleration/oasis87/ENTRY.md)에서 지도·FM·메뉴·S/W .061 확인. 일반 화면에서만 가상 ACC OFF 보고에 관리자 종료 응답. 워치독·실제 전원 및 독립 복구 미확인으로 분해 보류. [2013년 내수 설명서](research/gd13my-hardware-acceleration/oasis87/SOURCES.md) PDF 296~297에서 800×480과 AV111A5DG 확인. astra87의 cycle87a 가상 설치 및 long87 PC DSP 관측은 진행 중.
 
+- 87-3 · [D·I·R 현장 운영](research/gd13my-hardware-acceleration/oasis87/FIELD.md). Repo의 tools/Start-OASIS87.ps1 -SelfCheck로 86 구성 48개와 기존 세 진단 원본 대조. G1→SW→AAC→G2→G3→G4 가상 순차 교체와 중단·무결성 포함 C·D 임시 폴더 40개 통과. 실제 신규 진단용 D·재마운트·서비스 복귀 미검증. 보존 USB 쓰기, I/R 작성, 자동 설치 없음. cycle87a A009 적용 123개 일치, 마커 제거 확인. 콜드·복귀 후 추가 검사 대기.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

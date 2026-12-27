@@ -111,13 +111,17 @@ def inventory_snapshot(folder,phase):
 
 def chain(root,sheets=None):
     """Reconcile separate Gate records after a return. Never authorizes the next stage."""
+    return _chain(root,sheets,inventory_snapshot)
+
+
+def _chain(root,sheets,read_inventory):
     root=_local(root)
     result=dict(phase='chain',installation='HOLD',decision='STOP',limits=LIMITS,
                 inventory_history=[],worksheet_history=[],clock_source='unverified',unit_identity='not_proven')
     prior=[]
     last=None
     for stage in ('install-pre','install-post','return-pre','return-post'):
-        item,raw=inventory_snapshot(root/stage,stage)
+        item,raw=read_inventory(root/stage,stage)
         problems=list(item.get('blockers',()))
         if not problems:
             g=item['gate']
@@ -159,6 +163,10 @@ def chain(root,sheets=None):
 
 def assess(folder, phase, checklist=None, sw=None, aac=None):
     result,_=inventory_snapshot(folder,phase)
+    return _assess(result,phase,checklist,sw,aac)
+
+
+def _assess(result,phase,checklist,sw,aac):
     if 'blockers' in result:
         return result
     # Do not start phase-dependent collection or execute tools on the unit.

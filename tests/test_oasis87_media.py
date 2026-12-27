@@ -1,0 +1,194 @@
+"""Local scratch media only. The faux Gate inventory never grants installation approval."""
+from pathlib import Path
+import json
+import tempfile
+import unittest
+from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
+
+import oasis87_media as m
+from oasis87_visit import task
+from test_oasis86_visit import fixture
+from oasis86_visit import template
+
+
+def gate(stage='G1',width=1600):
+    hour=int(stage[1])
+    raw=fixture(m.STAGES[stage]).replace(b'width=800',f'width={width}'.encode())
+    raw=raw.replace(b'hour=1 ',f'hour={hour} '.encode())
+    return raw.replace(b' utc=unverified',(
+        f' local_year=2026 local_month=1 local_day=1 local_hour={9+hour}'
+        ' local_minute=0 tz_id=1 bias_minutes=-540 utc=unverified').encode())
+
+
+class Portable(unittest.TestCase):
+    def setUp(self):
+        scratch=tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.unit=Path(scratch.name)
+        self.job=self.unit/'Evidence'
+        self.drive=self.unit/'Diagnostic'
+        self.drive.mkdir()
+        self.job.mkdir()
+        self.identity=dict(system={},model='simulation',serial='fictional')
+        self.stage='G1'
+
+    def command(self,cmd,check=lambda:None):
+        return m.action(self.job,self.stage,self.identity,self.drive,cmd,check)
+
+    def record(self,data):
+        self.command('issue')
+        self.command('check')
+        file=self.drive/m.DIR/m.kit(self.stage)[1]
+        file.write_bytes(data)
+        self.command('A')
+        return self.command('B')
+
+    def panel(self,raw):
+        proof=m.observation(self.stage,raw,'2026-01-01 0'+self.stage[1]+':00:00')
+        m.write_new(self.job/(self.stage+'.panel'),json.dumps(proof).encode())
+
+    def test_lifecycle(self):
+        for stage,phase in m.STAGES.items():
+            self.stage=stage
+            if stage.startswith('G'):
+                raw=gate(stage)
+                self.assertEqual(self.record(raw)['blockers'],['screen_unconfirmed'])
+                self.panel(raw)
+                report,data=m.observed(self.job/phase,phase)
+                self.assertIn('screen_unconfirmed',report['gate']['flags'])
+                self.assertNotIn('blockers',report)
+                self.assertEqual(data,raw)
+                sheet=template(phase)
+                sheet['model']='GD13MY.KOR.SOP.00.061'
+                sheet['observations']=dict.fromkeys(sheet['observations'],'PASS')
+                m.write_new(self.job/(phase+'.json'),json.dumps(sheet).encode())
+            else:
+                # Unaltered logs from the .061 CE benchmarks in OASIS 86.
+                tag='stock86sw' if stage=='SW' else 'stock86e'
+                fixture_path=m.WORK/'astra86/model'/tag/'A'/m.FILES[stage]
+                if not fixture_path.exists():
+                    self.skipTest('requires existing PC guest benchmark evidence')
+                report=self.record(fixture_path.read_bytes())
+                self.assertTrue(report['kit_files_verified'])
+            self.assertEqual(self.command_result(stage),'HOLD')
+        output=StringIO()
+        with redirect_stdout(output):
+            task(self.job,'form','G1')
+            task(self.job,'chain','G1')
+        self.assertIn('기술 검토만 가능',output.getvalue())
+        self.assertIn('차량 설치',output.getvalue())
+        self.assertNotIn('설치 승인',output.getvalue())
+        self.assertEqual(m.snapshot(self.drive,'G4')[m.LOG],gate('G4'))
+
+    def command_result(self,stage):
+        return m.evidence(self.job,stage)[1]['installation']
+
+    def test_partial_and_pending(self):
+        with self.assertRaises(OSError):
+            self.command('issue',lambda:(_ for _ in ()).throw(OSError('detached')))
+        with self.assertRaises(FileExistsError):
+            self.command('issue')
+        self.assertFalse(list(self.drive.iterdir()))
+
+    def test_trigger_wrong_unit_and_missing_check(self):
+        (self.drive/'install.a').write_bytes(b'x')
+        with self.assertRaises(ValueError):
+            self.command('issue')
+        self.assertEqual((self.drive/'install.a').read_bytes(),b'x')
+        (self.drive/'install.a').unlink()
+        self.command('issue')
+        with self.assertRaises(OSError):
+            self.command('A')
+        self.identity['serial']='other'
+        with self.assertRaises(ValueError):
+            self.command('check')
+
+    def test_protected_identity(self):
+        d=dict(volume='\\\\?\\Volume{faedf520-a234-1735-baad-fb0bdddcf123}\\',serial='fictional',
+               letter='X',model='simulation',number=9,size=1024<<20,length=1000<<20,offset=32768)
+        with patch.object(m,'GATE85',m.identify(d)['serial']):
+            with self.assertRaises(ValueError):
+                m.identify(d)
+        for name,val in [('serial','000000'),('letter','C'),('volume','F:\\')]:
+            with self.assertRaises(ValueError):
+                m.identify({**d,name:val})
+
+    def test_raw_preserved_if_marker_present(self):
+        raw=b'OASIS43 gate0_probe NEW\r\nBEGIN gate0_probe tick=7\r\nFAIL install.a_present tick=8\r\n'
+        self.assertIn('install_marker_present_or_unknown',self.record(raw)['blockers'])
+        self.stage='SW'
+        with self.assertRaises(ValueError):
+            self.command('issue')
+        self.assertEqual((self.drive/m.DIR/m.LOG).read_bytes(),raw)
+
+    def test_tampered_copy_or_medium(self):
+        self.record(gate())
+        self.panel(gate())
+        self.stage='SW'
+        for p in [self.drive,self.job/'G1-media'/'A',self.job/'G1-media'/'B']:
+            exe=p/m.DIR/'gate0_probe.exe'
+            saved=exe.read_bytes()
+            exe.write_bytes(b'altered')
+            with self.assertRaises(ValueError):
+                self.command('issue')
+            self.assertEqual(exe.read_bytes(),b'altered')
+            exe.write_bytes(saved)
+
+    def test_nothing_without_panel_and_utc(self):
+        raw=gate()
+        self.record(raw)
+        self.stage='SW'
+        with self.assertRaises(ValueError):
+            self.command('issue')
+        for b,t in [(raw,'02:00:00'),(raw.replace(b'-540',b'540'),'01:00:00')]:
+            with self.assertRaises(ValueError):
+                m.observation('G1',b,'2026-01-01 '+t)
+
+    def test_unrelated_screen(self):
+        raw=gate(width=1024)
+        self.record(raw)
+        self.panel(raw)
+        self.assertIn('screen_unconfirmed',m.observed(self.job/'install-pre','install-pre')[0]['blockers'])
+
+    def test_stamp_survives_replay_attempt(self):
+        self.record(gate())
+        self.panel(gate())
+        self.stage='SW'
+        (self.job/'G1.sealed').write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            self.command('issue')
+        self.assertEqual((self.drive/m.DIR/m.LOG).read_bytes(),gate())
+
+
+    def test_changed_while_ejecting(self):
+        self.command('issue')
+        self.command('check')
+        (self.drive/m.DIR/m.LOG).write_bytes(gate())
+        self.command('A')
+        with self.assertRaises(OSError):
+            self.command('B',lambda:(_ for _ in ()).throw(OSError('changed after B')))
+        self.assertFalse((self.job/'G1.sealed').exists())
+        self.panel(gate())
+        self.stage='SW'
+        with self.assertRaises(OSError):
+            self.command('issue')
+
+    def test_false_panel_confirmation_does_not_override_other_flags(self):
+        raw=gate().replace(b'qpc_hz=32768',b'qpc_hz=0')
+        self.record(raw)
+        self.panel(raw)
+        report,_=m.observed(self.job/'install-pre','install-pre')
+        self.assertIn('no_interval_clock',report['blockers'])
+
+    def test_device_swap_between_collections(self):
+        self.command('issue')
+        self.command('check')
+        log=self.drive/m.DIR/m.LOG
+        log.write_bytes(gate())
+        self.command('A')
+        log.write_bytes(gate('G4'))
+        with self.assertRaises(ValueError):
+            self.command('B')
+        self.assertFalse((self.job/'install-pre'/'B').exists())
