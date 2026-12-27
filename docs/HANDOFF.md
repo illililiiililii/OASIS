@@ -22,6 +22,8 @@
 
 - 87-10 · [Type 2 설치와 복원](research/gd13my-hardware-acceleration/oasis87/CYCLE.md). 가상 119→123→119, 저장된 설정 8,118 B와 6개 화면 재일치. 양쪽 모두 마커 소멸 뒤 21회 더 기록한다. 현장 판정은 임시 관리자 잔존도 중단한다. 복원 뒤 FM→메뉴 늦은 ACK는 단일 입력으로 확인. 첫 후방 부분 합성은 실패 유지. PC41 전경 확인 실험은 자동 홈 복귀 미해결.
 
+- 87-11 · 현장 도구는 UTC와 CE 타이머의 경과 모순 및 잘못된 시간대 ID를 거부한다. UTC 미설정이어도 파일 대조 결과를 보존해 출력한다. 타이머 래핑·초 해상도·시계 정지 포함 48건 통과. [제한](research/gd13my-hardware-acceleration/oasis87/FIELD.md).
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

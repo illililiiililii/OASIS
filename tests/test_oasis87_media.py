@@ -49,6 +49,33 @@ class Portable(unittest.TestCase):
         proof=m.observation(self.stage,raw,'2026-01-01 0'+self.stage[1]+':00:00')
         m.write_new(self.job/(self.stage+'.panel'),json.dumps(proof).encode())
 
+    def test_kst_with_frozen_utc_or_bad_zone(self):
+        base=gate()
+        for bad in (base.replace(b'second=1 ',b'second=0 '),
+                    base.replace(b'second=1 ',b'second=8 '),
+                    base.replace(b'tick=1010 ',b'tick=10 '),
+                    base.replace(b'tick=1010 ',b'tick=4294967296 '),
+                    base.replace(b'tz_id=1 ',b'tz_id=2 '),
+                    base.replace(b'bias_minutes=-540 ',b'')):
+            with self.subTest(end=bad[-200:]),self.assertRaises(ValueError):
+                m.observation('G1',bad,'2026-01-01 01:00:00')
+        with self.assertRaises(ValueError):
+            m.observation('G1',base,'2026-01-01 10:00:00')
+
+    def test_tick_wrap_and_low_resolution(self):
+        raw=gate().replace(b'tick=10 ',b'tick=4294966796 ').replace(b'tick=1010 ',b'tick=500 ')
+        self.assertEqual(m.clock_evidence(raw)[1:],(1000,1000,True))
+        self.assertTrue(m.clock_evidence(gate().replace(b'tick=1010 ',b'tick=1890 '))[-1])
+
+    def test_invalid_utc_still_reports_inventory(self):
+        raw=gate().replace(b'utc=unverified',b'utc=implausible')
+        self.record(raw)
+        files,report=m.evidence(self.job,'G1')
+        self.assertIn('verified',report)
+        self.assertIn('UTC 미설정',describe(report,files[m.LOG]))
+        with self.assertRaises(ValueError):
+            self.panel(raw)
+
     def test_marker_gone_before_manager_cleanup(self):
         # Whole-command cut at the actual .061 directory removal in each direction.
         from gates45_check import baseline

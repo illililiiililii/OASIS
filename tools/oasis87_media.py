@@ -229,15 +229,32 @@ def detail(raw):
         p=dict(t.split('=',1) for t in line.split()[1:])
         local=datetime(*(int(p['local_'+k]) for k in ('year','month','day','hour','minute')))
         kst=(utc+timedelta(hours=9)).replace(second=0,microsecond=0)
-        pair.append(dict(utc=utc.isoformat(),local=local.isoformat(),bias=int(p['bias_minutes']),
-                         korean_offset=local==kst and int(p['bias_minutes'])==-540))
+        bias=p.get('bias_minutes')
+        if (not p['tick'].isascii() or not p['tick'].isdecimal() or int(p['tick'])>=2**32
+                or (bias is not None and not re.fullmatch(r'-?[0-9]{1,6}',bias))):
+            raise ValueError('시계 또는 시간대 필드 손상')
+        pair.append(dict(utc=utc.isoformat(),local=local.isoformat(),tick=int(p['tick']),
+                         bias=None if bias is None else int(bias),
+                         korean_offset=local==kst and bias=='-540' and p.get('tz_id') in ('0','1')))
     return pair
+
+
+def clock_evidence(raw):
+    pair=detail(raw)
+    first,last=clock(raw)
+    # GetTickCount is a 32-bit counter. The CE clock may resolve to whole seconds.
+    span=(pair[1]['tick']-pair[0]['tick'])&0xffffffff
+    delta=(last-first)//timedelta(milliseconds=1)
+    return pair,span,delta,(0<span<=600000 and abs(delta-span)<=1000 and (delta>0 or span<1000))
 
 
 def observation(stage,raw,start):
     actual=datetime.strptime(start,'%Y-%m-%d %H:%M:%S')
     begin,_=clock(raw)
-    if abs((actual-begin).total_seconds())>60 or not all(s['korean_offset'] for s in detail(raw)):
+    pair,_,_,consistent=clock_evidence(raw)
+    if not consistent:
+        raise ValueError('본체 UTC 경과와 진단 타이머 불일치')
+    if abs((actual-begin).total_seconds())>60 or not all(s['korean_offset'] for s in pair):
         raise ValueError('본체 UTC 또는 한국 시간대 확인 필요')
     return dict(stage=stage,sha256=digest(raw),model='GD13MY.KOR.SOP.00.061',
                 operator_observed=['visible_800x480','both_edges','correct_touch','utc_retained'],

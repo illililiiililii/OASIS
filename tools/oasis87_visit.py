@@ -8,7 +8,7 @@ from oasis86_brief import brief
 from oasis86_visit import _assess,_chain
 from oasis86_offline import verify
 from gates47_results import inventory
-from oasis87_media import STAGES,ROOT,LOG,action,disk,evidence,kit,system,_local,seal,_read,observed,detail,observation,write_new
+from oasis87_media import STAGES,ROOT,LOG,action,disk,evidence,kit,system,_local,seal,_read,observed,clock_evidence,observation,write_new
 
 ACTIONS={'1':'issue','2':'check','3':'A','4':'B','5':'review','6':'form','7':'chain','8':'detect','9':'panel'}
 
@@ -28,9 +28,17 @@ def describe(report,raw=None):
     geom=report['gate']['screen']
     if geom==dict(width=1600,height=480):
         lines.append('GD .061 기본면 1600×480과 일치. 보이는 화면 800×480과 양쪽 터치를 별도 확인하세요.')
-    stamps=detail(raw)
+    try:
+        stamps,ticks,elapsed,consistent=clock_evidence(raw)
+    except (ValueError,KeyError,OverflowError):
+        lines.append('중단  본체 UTC 미설정 또는 시각 기록 오류. 순정 시계와 기준 시각을 확인하세요.')
+        return '\n'.join(lines)
     for name,x in zip(('시작','종료'),stamps):
-        lines.append(f"{name}  UTC {x['utc']}   본체 {x['local']}   bias {x['bias']}분")
+        bias='미확인' if x['bias'] is None else str(x['bias'])+'분'
+        lines.append(f"{name}  UTC {x['utc']}   본체 {x['local']}   bias {bias}")
+    lines.append(f'진단 경과  타이머 {ticks:,} ms   UTC {elapsed:,} ms')
+    if not consistent:
+        lines.append('중단  본체 UTC가 진단 타이머와 다르게 진행됐습니다. 기준 시각과 재대조가 필요합니다.')
     if not all(x['korean_offset'] for x in stamps):
         lines.append('중단  한국 시간대와 불일치. 임의로 9시간 보정하지 마세요.')
     lines.append('기준 시계와 실제 UTC 대조 필요. 본체 시각을 변경하지 않습니다.')
