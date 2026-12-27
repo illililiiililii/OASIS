@@ -14,9 +14,17 @@ from oasis27_side import ROOT, EXE, app_files, load
 from oasis27_delta import resources, index_layout
 
 
-def verify(read, target, faults, activity, invalidate):
+def verify(read, target, faults, activity, invalidate, *, indexed88=None, nav88=None):
     exe=next(b for p,b in app_files(*load(ROOT/'archive')) if p.lower()==EXE)
     assert sha256(exe).hexdigest()=='7720bd3b575142e5c6b1be95cf918e903af6ac4d5e4cf1007f57b09a7b0a5485'
+    if nav88 is not None:
+        # Only reuse the same CE parser addresses if the functions really match.
+        def parser(blob):
+            image=pefile.PE(data=blob,fast_load=True)
+            return image.get_data(0x297d6c-image.OPTIONAL_HEADER.ImageBase,0x298350-0x297d6c)
+        if indexed88 is None or not parser(exe) or parser(exe)!=parser(nav88):
+            raise ValueError('unverified .061 parser')
+        exe=nav88
     pe=pefile.PE(data=exe)
     base=pe.OPTIONAL_HEADER.ImageBase
     uncached=sys.argv[1:]==["--uncached"]
@@ -66,7 +74,7 @@ def verify(read, target, faults, activity, invalidate):
         cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
     for address in (0x2cf264,0x2842a8,0x2844f4):
         u.hook_add(UC_HOOK_CODE,hook,begin=address,end=address)
-    start,records=resources(target)
+    start,records=resources(target) if indexed88 is None else indexed88
     shots=index_layout(target)[3]
     first=unpack_from('<I',target,20)[0]
     u.mem_write(obj+8,pack('<I',handle))
@@ -101,6 +109,7 @@ def verify(read, target, faults, activity, invalidate):
     for off,entry in records:
         one(True,off,entry)
     stats.update(activity)
+    if indexed88 is not None: return dict(stats)
     print(json.dumps(stats,indent=2))
 
 

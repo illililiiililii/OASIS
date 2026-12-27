@@ -125,7 +125,7 @@ def stage_recovery(usb, stock, rescue, compiler, scratch):
     return expected
 
 
-def stage_install(usb, official, stock, candidate, scratch, *, retained_return=False, side_return=False):
+def stage_install(usb, official, stock, candidate, scratch, *, retained_return=False, side_return=False, a010_return=None, pc_maps88=None):
     expected = dict(stock)
     sources = host_files(official)
     for name in INSTALL_FILES:
@@ -133,7 +133,7 @@ def stage_install(usb, official, stock, candidate, scratch, *, retained_return=F
         source = candidate / name
         expected[key] = {'bytes': source.stat().st_size, 'sha256': digest(source)}
         sources[key] = source
-    metadata = derive(official, candidate, retained_return=retained_return, side_return=side_return)
+    metadata = derive(official, candidate, retained_return=retained_return, side_return=side_return, a010_return=a010_return)
     if any((candidate / name).read_bytes() != content for name, content in metadata.items()):
         raise ValueError('Candidate media metadata differs from the deterministic APP-only inventory')
     verify_inventory(official, candidate, metadata)
@@ -148,6 +148,21 @@ def stage_install(usb, official, stock, candidate, scratch, *, retained_return=F
         ], stdout=output, check=True)
     for key, source in sources.items():
         relative = host_path_for_install(key, source, official)
+        if pc_maps88 and key in {f'common/map.spd.{i:03}' for i in range(3)}:
+            from stat import FILE_ATTRIBUTE_READONLY
+            home=Path('D:/GD13MY-Dev-Interim/Workspace/astra88')
+            shared=pc_maps88/relative.name
+            if (pc_maps88!=home/'A010-full119-PC-HOLD/USB/COMMON' or usb.parent.parent!=home
+                    or shared.resolve()!=shared or usb.resolve()!=usb or not usb.is_dir()
+                    or not (shared.stat().st_file_attributes & FILE_ATTRIBUTE_READONLY)
+                    or digest(shared)!=expected[key]['sha256']):
+                raise ValueError('Require immutable, exact, private benchmark maps')
+            target=usb/relative
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if target.parent.resolve()!=target.parent:
+                raise ValueError('Refusing redirected virtual map')
+            target.hardlink_to(shared)
+            continue
         with source.open('rb') as stream:
             copy_stream(stream, usb / relative)
     return expected

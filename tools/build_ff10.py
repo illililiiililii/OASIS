@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False):
+    if sw88 and not (open87 and fusion58 and stage64=='late71' and strict57 and route62 and not guide60):
+        raise ValueError('A010 PC software profile requires reviewed open87 and navigation ownership')
     if open87 and not fence87: raise ValueError('open87 needs fence87')
     if fence87 and not setup86: raise ValueError('fence87 needs setup86')
     if setup86 and not poll86: raise ValueError('setup86 needs poll86')
@@ -349,6 +351,13 @@ void (*GetProcAddressW('''),
                    !ff10_present_packet(video->ddraw_frame + sizeof(*geometry), size)) {
             return 0;
         }'''.replace('TRIAL_TAG',tag))])
+        if sw88:
+            # Use the same FF10 planar publisher as the PC SW branch. Never
+            # compile the VID1 adapter into an OEM-cycle candidate, even if
+            # a previous session left a marker or preference behind.
+            (src/'experiments/ce_dsp_video.c').write_text(
+                '#undef I30_VID1_STREAM23\n#define I30_DEVICE_BUILD 1\n#include "../ce_dsp_blocked.c"\n', encoding='ascii')
+            define('ce_aa_projection.c', 'OASIS_PC_SW88')
         build.ROOT = Path(root)
         build.VIDEO_API += ('LoadLibraryW','GetProcAddressW','FreeLibrary')
         sys.argv = [sys.argv[0],'--compiler',os.environ['GD13MY_HOME_CC'],

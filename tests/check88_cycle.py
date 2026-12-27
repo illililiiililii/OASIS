@@ -1,0 +1,99 @@
+"""OEM PC-only APP cycles. Start from the exact Type 2 .061 handoff before apply."""
+from pathlib import Path
+import json
+import sys
+from check87_cycle import setup, SEED, observe, baseline, lab, PREF
+from check87_audit import check_step
+from gates46_return import read_disk
+from av9_inventory import snapshot
+from oasis88_package import HOME, PROFILES, directory, digest, check_ini, hashes, load, TARGET
+from oasis29_interlock import LIMIT, FLOOR
+from build_gd13my_app_archive import app_files
+from build_gd13my_bench_metadata import verify_inventory
+
+SEED_READY=(lab.WORK/'astra87/cycle87a/install-prepared/writes.bin',
+            '6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce')
+PARTNERS={'base':'retain118','enhanced':'full119'}
+PINS={
+'base':('988119bbb6d3d01feffe40565a40ce37afba7ffcfc1536a072ced28dd945314a','9180773940f8323657760b7c98a69565317d7c4968dc40e9688441f754499862'),
+'enhanced':('fed243dd78dc22697abcffba329032f91d8353f8e269ee4a03d0ea719d7be715','fb1601e33ff0f673cd557177543a935b4120188c4b7d2eb2ff30c8fedf5ebe66'),
+'retain118':('df7085dc75cfe567cc1575aa74fcaa21e67adb3bb794bc49d62aa1fd63b77870','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
+'full119':('078aa3d368e44c0c96f6de3d38400e7da42160efc45f72cfb136b4a577671390','66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'),
+}
+
+
+def review(kind):
+    root=directory(kind)
+    m,p=PINS[kind]
+    lab.MANIFEST[root]=m
+    lab.verify_stage(root)
+    assert digest(root/'installed.json')==p
+    expected={k:bytes.fromhex(v) for k,v in json.loads((root/'installed.json').read_bytes()).items()}
+    folder=root/'USB/GD13MY'
+    check_ini(folder/'install.ini', kind in PARTNERS.values())
+    metadata={k:(folder/k).read_bytes() for k in ('install.ini','install.crc')}
+    metadata['i30_2013.ver']=(folder.parent/'i30_2013.ver').read_bytes()
+    verify_inventory(lab.OEM,folder,metadata)
+    files=dict(app_files(*load(folder)))
+    actual=hashes(load(folder))
+    if kind in ('base','retain118'):
+        assert TARGET not in actual
+        actual[TARGET]=baseline()['stock_app'][TARGET]['sha256']
+    assert {k:bytes.fromhex(v) for k,v in actual.items()}==expected
+    return expected
+
+
+def guard(before,kind):
+    sizes=lambda b:(len(b)+511)//512
+    old={k.casefold():sizes(b) for k,b in before.items()}
+    root=directory(kind)
+    charged=sum(old.values())+32
+    peak=charged
+    for k,b in app_files(*load(root/'USB/GD13MY')):
+        charged+=sizes(b)-old.get(k.casefold(),0)+1
+        peak=max(peak,charged)
+    if peak>LIMIT-2-FLOOR:
+        raise ValueError('virtual admission would exceed budget before delete stage',peak)
+    return peak
+
+
+def run(kind,tag):
+    if not __debug__ or kind not in PARTNERS or not tag.startswith(kind+'88') or not tag.isalnum():
+        raise ValueError('fresh local A010 trial required')
+    lab.RUN=HOME/tag
+    assert lab.RUN.resolve()==lab.RUN
+    lab.RUN.mkdir()
+    setup()
+    ref=baseline()['stock_app']
+    stock={k:bytes.fromhex(v['sha256']) for k,v in ref.items()}
+    js=[SEED,SEED_READY]
+    prior,seed=observe(js[:1],stock)
+    observe(js,stock,True)
+    expected=review(kind)
+    src=dict(app_files(*load(lab.OEM/'GD13MY')))
+    summary=dict(kind=kind,seed=seed,ready=SEED_READY[1],estimated_peak_clusters=guard(src,kind))
+    print('preflight passed',summary,flush=True)
+    def stage(side,step):
+        label=side+'-'+step
+        restore=side=='restore'
+        root=directory(PARTNERS[kind] if restore else kind)
+        tgt=stock if restore and step!='prepared' else expected
+        lab.phase(label,js,None if step=='cold' else step,root,restore=restore)
+        info=check_step(lab.RUN/label,js,tgt,prior,step)
+        if step!='prepared':
+            with lab.hold(lab.STOCK,lab.MEDIA,js):
+                snap=snapshot(read_disk(js),'rollback' if restore else 'apply',stock,expected)
+            info['raw']=snap
+        summary[label]=info
+        (lab.RUN/(label+'.json')).write_text(json.dumps(summary,indent=2))
+        print('verified',label,len(tgt),info['pin'],flush=True)
+    stage('install','applied')
+    stage('install','cold')
+    assert review(PARTNERS[kind])==stock
+    stage('restore','prepared')
+    stage('restore','applied')
+    stage('restore','cold')
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])

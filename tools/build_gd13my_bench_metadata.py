@@ -16,7 +16,7 @@ def reference(path, digest):
     return data
 
 
-def derive(source, archive, *, retained_return=False, side_return=False, a009_stock_return=False):
+def derive(source, archive, *, retained_return=False, side_return=False, a009_stock_return=False, a010_return=None):
     model = source / 'GD13MY'
     ini = reference(model / 'install.ini', '6d1e4a7ab827b00d9ddb4daa39a9348265996d3bba37c4a172c920db83c01f68')
     manifest = reference(model / 'install.crc', 'c7bfc0af14380a7bdf75a8c00b122732e046f5b578f59ff5bbe37250c555eae1')
@@ -32,6 +32,11 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
             line = line.replace(b'=1', b'=0', 1)
         lines.append(line)
     ini = b''.join(lines)
+    if a010_return is not None:
+        if a010_return not in ('retain118', 'full119') or any((retained_return, side_return, a009_stock_return)):
+            raise ValueError('Require one exact A010 PC restoration profile')
+        retained_return = a010_return == 'retain118'
+        a009_stock_return = a010_return == 'full119'
     if sum((retained_return, side_return, a009_stock_return)) > 1:
         raise ValueError('Ambiguous return profile')
     if retained_return or side_return or a009_stock_return:
@@ -48,6 +53,9 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
         if b'[del]' in ini.lower():
             raise ValueError('Unexpected deletion section')
         files = (b'i30aa.exe', b'i30ddraw.dll', b'i30nav.dll', b'i30usb.dll')
+        if a010_return:
+            # Only the two additional libraries owned by the PC SW bundle.
+            files += (b'i30sf9.dll', b'i30lc50.dll')
         if side_return:
             files += (b'oasNaviGui_lit.gcf',)
         ini = ini.rstrip(b'\r\n') + b'\r\n\r\n[del]\r\ninstall=1\r\nfilecount=%d\r\n' % len(files)

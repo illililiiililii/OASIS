@@ -1,0 +1,21 @@
+{
+  "base": {
+    "seek": 4686,
+    "read_failure": 2,
+    "reads": 11467,
+    "bytes": 45917912,
+    "shot": 119,
+    "resource": 2222,
+    "gcf": "51d18872cd76088cdebc74719385913b797730bb50de6e0a0d7d571befc25032"
+  },
+  "enhanced": {
+    "seek": 4686,
+    "read_failure": 2,
+    "reads": 11467,
+    "bytes": 45917912,
+    "shot": 119,
+    "resource": 2222,
+    "bt_index_only": 257,
+    "gcf": "638bb257d1e89428d4229ae235ef799ab25356a6203ffac5b70b394ad78da962"
+  }
+}

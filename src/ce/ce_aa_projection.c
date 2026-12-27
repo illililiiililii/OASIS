@@ -3542,7 +3542,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
     int graceful = 0;
     unsigned exit_reason = 0;
 #ifdef I30_RUNTIME_ACCELERATION
-#ifdef OASIS_DEV47
+#ifdef OASIS_PC_SW88
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_OPEN87) || !defined(OASIS_FUSION58)
+#error PC software integration requires open87
+#endif
+    video.acceleration = I30_ACCEL_DDRAW;
+    video.alternate58 = 0;
+#elif defined(OASIS_DEV47)
     video.acceleration = I30_ACCEL_SOFTWARE;
 #else
     video.acceleration = i30_acceleration_preference();
