@@ -81,7 +81,8 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False):
+    if poll86 and not borrow85: raise ValueError('poll86 needs borrow85')
     if borrow85 and not borrow83: raise ValueError('borrow85 needs borrow83')
     if transition83 and not (borrow83 and route62): raise ValueError('transition83 needs borrow83 and route62')
     if borrow83 and not prefix81: raise ValueError('borrow83 needs prefix81')
@@ -204,6 +205,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                     if prefix81: define('ce_aa_usb_client.c','OASIS_PREFIX81')
                     if borrow83: define('ce_aa_usb_client.c','OASIS_BORROW83')
                     if borrow85: define('ce_aa_usb_client.c','OASIS_BORROW85')
+                    if poll86: define('ce_aa_usb_client.c','OASIS_POLL86')
                     define('ce_aa_projection.c','OASIS_LC78')
                     define('ce_aa_projection.c','OASIS_LEASE78')
             if guide60:

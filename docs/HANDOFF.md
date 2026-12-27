@@ -14,6 +14,8 @@
 
 - 86-6 · [부팅 보조 없는 순정 Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md). stock86fm은 보정된 저널의 가상 MICOM 이전 소스 FM1로 원본 앱 E0/04를 확인. 레지스터 보조 없이 전면 키 → 지도·셸 → My Device 확인. stock86h는 보조 부팅 후 별도 CPU 모형에서 Gate 0 전체 119개 일치. 가상 FAT 최종 저널을 2회 재마운트해 UTC·화면 사유로 STOP. 실차 서비스·복귀와 설치 승인은 미확보. 다음은 같은 저장 상태의 무보조 SW46 실행 및 복귀.
 
+- 86-7 · [폴링 수신 수명](research/gd13my-hardware-acceleration/oasis86/USB.md) borrow85에서 종료 후 스택 덮어쓰기를 ARM 실패 주입으로 재현. 별도 poll86에서 전용 512 B 및 불확실한 버퍼 격리, 후속 읽기 차단. sat84·DSP 기본형 및 개선형38 사전 검증 통과. 실폰·실기 검증 제외. 다음은 순정 후방 콜드 복귀 및 보강 회귀.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

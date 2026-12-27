@@ -249,6 +249,12 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    def test_poll86_retirement(self):
+        for extra in ((), ('-DPOLL86_NOTIFY',)):
+            with self.subTest(extra=extra):
+                self.run_arm('ce_poll86.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70',
+                             '-DOASIS_PREFIX81','-DOASIS_BORROW83','-DOASIS_BORROW85','-DOASIS_POLL86',*extra)
+
     def test_borrow85_notified(self):
         flags=('-DOASIS_PCM_WINDOW','-DOASIS_PEER70','-DOASIS_PREFIX81',
                '-DOASIS_BORROW83','-DOASIS_BORROW85')

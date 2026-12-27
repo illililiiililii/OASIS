@@ -178,8 +178,25 @@ typedef struct UsbLink {
     unsigned out_retired70;
 #endif
 #endif
+#ifdef OASIS_POLL86
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_BORROW85) || !defined(OASIS_PREFIX81)
+#error poll86 is for the PC borrow85 candidate only
+#endif
+    uint8_t *rx86;
+    unsigned retained86;
+#endif
     uint8_t staged[512];
 } UsbLink;
+
+#ifdef OASIS_POLL86
+static void release86(UsbLink *link)
+{
+    if (link->rx86) {
+        if (LocalFree(link->rx86)) o50(81,1,0,1);
+        link->rx86 = 0;
+    }
+}
+#endif
 
 int i30_ce_entry(CE_HANDLE module, uint32_t reason, void *reserved)
 {
@@ -444,7 +461,20 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
         OutputDebugStringW(L"O64 IN cancellation failed.\r\n");
     }
 #endif
+#ifdef OASIS_POLL86
+    int closed = link->api->close_transfer(transfer);
+    /* No IN event before video, or after CreateEvent failed. Do not
+     * release a polled destination across an unconfirmed cancellation. */
+    if (kind == USB_TRANSFER_BULK_IN && !job && (!completed || !closed)) {
+        link->retained86 = 1;
+        if (capacity <= sizeof(link->staged)) link->rx86 = 0;
+        else link->batch = 0;
+        o50(81,1,1,0);
+    }
+    if (!closed) {
+#else
     if (!link->api->close_transfer(transfer)) {
+#endif
         OutputDebugStringW(L"i30 CE USB transfer cleanup failed.\r\n");
         USB_FIELD(link, "usb_transfer_close_failed", kind, link->stage);
 #ifdef OASIS_PCM_WINDOW
@@ -561,6 +591,14 @@ static int write_link(void *opaque, const uint8_t *data, unsigned size)
 /* One reader, one persistent batch. Never pass stack storage to notified IN. */
 static CE_HANDLE submit65(UsbLink *link, unsigned flags, unsigned count, uint8_t *buffer)
 {
+#ifdef OASIS_POLL86
+    if (!link->in65 && buffer == link->staged) {
+        if (count > sizeof(link->staged)) return 0;
+        if (!link->rx86) link->rx86 = LocalAlloc(0, sizeof(link->staged));
+        if (!link->rx86) return 0;
+        buffer = link->rx86;
+    }
+#endif
     if (!link->in65)
         return link->api->bulk_transfer(link->input, 0, 0, flags, count, buffer, 0);
     if (!link->batch || count > USB_BATCH_BYTES) return 0;
@@ -579,6 +617,9 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
     unsigned count;
     int length;
     (void)aggregate;
+#ifdef OASIS_POLL86
+    if (link->retained86) return -1;
+#endif
     if (!capacity)
         return -1;
     if (!transfer_allowed(link)) {
@@ -638,6 +679,10 @@ static int read_window(void *opaque, uint8_t *data, unsigned capacity, int aggre
 #endif
 #ifdef OASIS_DUPLEX65
             length = finish(link, submit65(link, flags, request, buffer), request, 1, USB_TRANSFER_BULK_IN);
+#ifdef OASIS_POLL86
+            if (length > 0 && !link->in65 && buffer == link->staged)
+                memcpy(buffer, link->rx86, (unsigned)length);
+#endif
             if (length > 0 && link->in65 && buffer == link->staged)
 #ifdef OASIS_PREFIX81
                 buffer = link->batch;
@@ -1104,6 +1149,9 @@ close_output:
             USB_FIELD(link, "usb_pipe_open_failed", USB_TRANSFER_BULK_OUT, link->stage);
         }
 close_input:
+#ifdef OASIS_POLL86
+        release86(link);
+#endif
         if (!link->api->close_pipe(link->input)) {
             USB_FIELD(link, "usb_pipe_close_failed", USB_TRANSFER_BULK_IN, link->stage);
             success = 0;
