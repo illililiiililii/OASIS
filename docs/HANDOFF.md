@@ -8,6 +8,8 @@
 
 - 86-3 · [APP 비교·손상](research/gd13my-hardware-acceleration/oasis86/RECOVERY.md). 매체별 44개 고정·GD13MY 122/118/119개 전수 확인. 가상 저널의 마커 잔존과 마커 없는 7개 손상 구분. tools/oasis86_visit.py가 설치·복원 전후 인벤토리와 별도 기능 복원 대조. 무보조 지연 입력도 동의 비활성, 독립 복구 미확인. 실물 설치 불가.
 
+- 86-4 · [현장 절차](research/gd13my-hardware-acceleration/oasis86/FIELD.md) 및 [PC 사용법](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md). Workspace/astra86/Field86 로컬 자료 554,950 B. 전체 보존본 재대조 출력 일치, SW·AAC 로그 exit 0, Gate 실험 부분 기록 exit 3. 실물은 미접촉. 순정 정상 복귀와 APP 독립 지원, 후방 P0 미확인으로 재장착 보류 권고.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

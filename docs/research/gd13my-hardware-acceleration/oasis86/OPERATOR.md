@@ -1,0 +1,65 @@
+# 현장 PC 사용법
+
+[먼저 읽기](FIELD.md). 차량 설치·물리 DSP·차량 원격 실행 HOLD. USB에서 PowerShell 파일을 실행하지 않는다. 아래는 기존 개발 PC의 로컬 D 드라이브와 오프라인 환경 전용이다. Gate 0 실물 검사·회수는 85의 검증된 원래 스크립트 두 개를 그대로 사용한다. USB 쓰기·포맷·드라이버 설치 기능은 없다.
+
+## 1. 출발 전
+
+PowerShell에서 아래 명령을 실행한다. Set-Location의 경로가 다르면 작업을 중단하고 개발 PC를 확인한다. packages는 보존된 키트와 가상 설치·복구본을 다시 읽으므로 수십 초 이상 필요할 수 있다.
+
+~~~powershell
+Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86'
+.\Review-OASIS86.ps1 -Stage packages
+~~~
+
+매체를 제작하거나 파일을 복사하는 명령이 아니다. Gate 0 3개, SW 4개, AAC 3개와 PC 전용 패키지 44개씩이다. 쓰기나 삽입은 별도 절차다. 잘못된 드라이브 또는 원장 불일치 시 중단한다.
+
+## 2. 복사본 입력
+
+Gate85 수집기가 인쇄한 실제 로컬 폴더 전체 경로를 사용한다. 한 단계당 별도 폴더를 사용하고 Gate 0 티켓을 재사용하지 않는다. SW·AAC도 별도 단계와 매체가 필요하다. SW 결과 폴더 아래 A와 B에는 각자 sw_decode_bench.log 하나, AAC도 같은 구조로 aac_decode_bench.log 하나만 둔다. 기기에 있는 로그 원본은 그대로 둔다.
+
+~~~powershell
+$gate = Read-Host 'Gate85 PC folder with A and B'
+.\Review-OASIS86.ps1 -Stage install-pre -Copies $gate
+~~~
+
+이때 점검표를 넣지 않았으므로 worksheet_required가 정상이다. 카메라와 경고음 및 순정 복귀 확인 전 벤치마크로 넘어가지 않는다. 중단 사유가 해결되고 독립 시험이 승인되어 로그가 확보된 경우 아래와 같이 실행한다.
+
+~~~powershell
+$sw = Read-Host 'SW PC folder with A and B'
+$aac = Read-Host 'AAC PC folder with A and B'
+.\Review-OASIS86.ps1 -Stage SW -Copies $sw
+.\Review-OASIS86.ps1 -Stage AAC -Copies $aac
+.\Review-OASIS86.ps1 -Stage install-pre -Copies $gate -Sheet "$PWD\install-pre.json" -SW $sw -AAC $aac
+~~~
+
+검토기는 로컬 고정 디스크 경로와 A/B 내용 일치, 완료·시간·해시·메모리 및 단계별 목록을 검사한다. **서로 다른 두 번의 실제 읽기인지, 동일 차량인지, 물리 배치·전원이나 관측값이 사실인지는 사람이 확인한다.** 임의 작성·재사용된 파일의 출처 인증 수단은 아니다. 로그나 연락처를 외부로 전송하지 않는다.
+
+## 3. 점검표
+
+각 JSON의 model은 순정 기반 버전을 직접 확인한 경우에만 GD13MY.KOR.SOP.00.061로 기입한다. observations는 PASS, FAIL, UNKNOWN 중 하나다. 미확인은 UNKNOWN 그대로 두며 누락하지 않는다. phase는 변경하지 않는다. 앞 단계 성공을 뒤 단계로 복사하지 않는다.
+
+|기록명|확인할 상태|
+|---|---|
+|model_and_update_state|모델, 기반 버전, 마커 부재와 업데이트 해제|
+|parked_supply|정차 및 전원 조건 확인|
+|rear_entry_and_release / warning_priority|후방 진입·해제, 경고음·센서 우선|
+|stock_media_calls / settings_recorded|순정 미디어·전화 및 사용자 설정 기준선 기록|
+|service_entry / service_return / watchdog_and_cold_boot|자체 접근, 정상 복귀, 차량 기능·콜드 기동 확인|
+|healthy_storage / rb_contiguous|매체 및 내부 저장 건강도와 기존 RB 연속 배치|
+|independent_recovery / verified_separate_media|정상 APP 없이 가능한 정비 복구와 매체별 재독|
+|no_active_faults / stock_reference_recorded|미해결 위험 없음 및 순정 비교 기록 존재|
+|stock_navigation / radio_dmb_usb / bt_a2dp_hfp|순정 내비, 모든 미디어 및 통화 경로|
+|reboot / user_settings_match|정상 재부팅, 기능별 사용자 설정 전후 일치|
+|aa_auth_display_touch / audio_guidance|인증·영상·터치와 음악·안내 동시성|
+|aa_reverse_return / aa_radio_return / exit_reconnect|후방·라디오 왕복과 종료·재접속|
+|stock_app_only / no_update_prompt / stock_recovery_verified|순정 APP 전수, 업데이트 해제 및 정상 복귀 실측|
+
+향후 승인 후에만 해당 단계의 새 복사본과 점검표를 넣는다. install-post 및 return-pre는 A009 123개를, return-post는 순정 119개를 기대한다. 기능과 설정의 복원은 해시만으로 통과하지 않는다.
+
+~~~powershell
+$phase = Read-Host 'install-post, return-pre or return-post'
+$copies = Read-Host 'New Gate85 PC folder for this phase'
+.\Review-OASIS86.ps1 -Stage $phase -Copies $copies -Sheet "$PWD\$phase.json"
+~~~
+
+exit 0은 단일 매체·벤치 검사 성공, 2는 별도 기술 검토, 3은 중단이다. 나머지 오류·모순도 모두 중단한다. 승인·설치·마커 제거·차량 제어는 프로그램에 없다.
