@@ -1,0 +1,161 @@
+{
+  "signatures": [
+    [
+      "Data Abort",
+      "NK.EXE",
+      "GDDMedia.exe",
+      "ddi.dll+0x00004e04",
+      "ddi.dll+0x00004dfc",
+      "00000000"
+    ],
+    [
+      "Data Abort",
+      "btHAbigP.exe",
+      "btHAbigP.exe",
+      "coredll.dll+0x0004fd68",
+      "btHAbigP.exe+0x00023b60",
+      "00000000"
+    ],
+    [
+      "Raised Exception",
+      "NK.EXE",
+      "btHAbigP.exe",
+      "k.coredll.dll+0x0001b578",
+      "kernel.dll+0x000064b4",
+      "ffffffff"
+    ]
+  ],
+  "uart_byte_offsets": {
+    "stock86v87ctrl": {
+      "phase": "ordinary",
+      "offsets": [
+        42424,
+        397162,
+        397952
+      ],
+      "registered": [
+        43367,
+        125431
+      ],
+      "explorer": null
+    },
+    "stock86v87a": {
+      "phase": "explorer",
+      "offsets": [
+        46278,
+        435596,
+        436445
+      ],
+      "registered": [
+        47559,
+        135073
+      ],
+      "explorer": 591296
+    },
+    "stock86v87acc": {
+      "phase": "explorer",
+      "offsets": [
+        40654,
+        395437,
+        396225
+      ],
+      "registered": [
+        41597,
+        123759
+      ],
+      "explorer": 547463
+    },
+    "stock86v87cold": {
+      "phase": "cold",
+      "offsets": [
+        46021,
+        439615,
+        440491
+      ],
+      "registered": [
+        47150,
+        135734
+      ],
+      "explorer": null
+    },
+    "compare87before": {
+      "phase": "ordinary",
+      "offsets": [
+        51551,
+        443793,
+        444463
+      ],
+      "registered": [
+        52580,
+        140181
+      ],
+      "explorer": null
+    },
+    "compare87app": {
+      "phase": "installed",
+      "offsets": [
+        45466,
+        416407,
+        417256
+      ],
+      "registered": [
+        46401,
+        115207
+      ],
+      "explorer": null
+    },
+    "compare87confirm": {
+      "phase": "returned",
+      "offsets": [
+        47516,
+        432791,
+        433858
+      ],
+      "registered": [
+        48451,
+        132026
+      ],
+      "explorer": null
+    },
+    "compare87icon42": {
+      "phase": "enhanced",
+      "offsets": [
+        49580,
+        420064,
+        420913
+      ],
+      "registered": [
+        50515,
+        119655
+      ],
+      "explorer": null
+    },
+    "compare87cutcamera": {
+      "phase": "old_manager_copy",
+      "offsets": [
+        50949,
+        420279,
+        421005
+      ],
+      "registered": [
+        52078,
+        118386
+      ],
+      "explorer": null
+    },
+    "compare87cutcameraR": {
+      "phase": "old_manager_copy",
+      "offsets": [
+        47926,
+        433931,
+        434780
+      ],
+      "registered": [
+        49208,
+        132516
+      ],
+      "explorer": null
+    }
+  },
+  "physical": false
+}
