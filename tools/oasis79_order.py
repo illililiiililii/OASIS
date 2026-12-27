@@ -34,6 +34,17 @@ def drain(ddi, rows):
                     or 'unverified transition' not in states):
                 raise
             summary.update(first_eight=str(exc),unverified_edges=states.count('unverified transition'))
+    return dict(composition=summary,**_trace_bus(ddi,rows,fields,clear_row,complete))
+
+
+def capture_timing(ddi,rows):
+    """Timing alone, even where the independent LCD acquisition verdict failed."""
+    require(len(rows)>=19 and rows[0]['event']=='capture74' and rows[-2]['event']=='clear'
+            and rows[-1]['event']=='end' and len(rows[1:-2])%2==0,'incomplete trace')
+    return _trace_bus(ddi,rows,rows[1:-2],rows[-2],True)
+
+
+def _trace_bus(ddi,rows,fields,clear_row,complete):
     bus, live = Capture(), {}
     first = last = clear = release = None
     prev = rows[0]['ticks']
@@ -93,7 +104,7 @@ def drain(ddi, rows):
             require(rows[-1].get('status')==0, 'uncleared status at exit')
         require(rows[-1]['ticks']>=prev and not state['on'] and not state['active'] and
                 state['frames']==state['irq']==bus.n and not state['rejected'], 'incomplete end')
-    return dict(composition=summary, first=first, last=last,
+    return dict(first=first, last=last,
                 late=bus.n-clear_row['isp']['frames'], stores=bus.n, irq=bus.irq,
                 stop=clear, first_release=release)
 

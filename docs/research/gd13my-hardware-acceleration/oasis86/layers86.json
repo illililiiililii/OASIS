@@ -1,0 +1,141 @@
+{
+  "stock86after": {
+    "first8": "FAIL incomplete stock camera foreground",
+    "extended": "FAIL incomplete stock camera foreground",
+    "timing": {
+      "first": 18811903,
+      "last": 19084036,
+      "late": 3,
+      "stores": 84,
+      "irq": 84,
+      "stop": 19087144,
+      "first_release": 19087428,
+      "last_irq": 19084044,
+      "release_ticks": [
+        19087428,
+        19087444,
+        19087462
+      ],
+      "first_store": 2216128512,
+      "status_at_exit": 0,
+      "max_dma_to_w1c": 59,
+      "unit": "CE virtual tick",
+      "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+    },
+    "sha256": "59932f14b068c32228d8e1cbb706c54fa8fca06451e8f2580170d24f32c9d9cb",
+    "edges": 16,
+    "first_full_warning": null,
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "ticks": 18811903,
+        "layer": "fill",
+        "keys": 0,
+        "prefix_pixels": 0,
+        "number": null
+      },
+      {
+        "seq": 3,
+        "edge": "dma",
+        "ticks": 18818457,
+        "layer": "fill",
+        "keys": 377600,
+        "prefix_pixels": 377600,
+        "number": 2
+      },
+      {
+        "seq": 3,
+        "edge": "w1c",
+        "ticks": 18818465,
+        "layer": "fill",
+        "keys": 378400,
+        "prefix_pixels": 378400,
+        "number": 2
+      },
+      {
+        "seq": 4,
+        "edge": "dma",
+        "ticks": 18821865,
+        "layer": "fill",
+        "keys": 384000,
+        "prefix_pixels": 384000,
+        "number": 3
+      }
+    ]
+  },
+  "stock86layer": {
+    "first8": "FAIL unverified LCD",
+    "extended": "FAIL unverified LCD",
+    "timing": {
+      "first": 18942706,
+      "last": 19362176,
+      "late": 4,
+      "stores": 129,
+      "irq": 129,
+      "stop": 19362725,
+      "first_release": 19363113,
+      "last_irq": 19362183,
+      "release_ticks": [
+        19363113,
+        19363129,
+        19363147
+      ],
+      "first_store": 2216128512,
+      "status_at_exit": 0,
+      "max_dma_to_w1c": 76,
+      "unit": "CE virtual tick",
+      "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+    },
+    "sha256": "46698266153b8735912bbc3cf3309483ccc01915d4632ebc0b44e73d3298fb10",
+    "edges": 128,
+    "first_full_warning": 9,
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "ticks": 18942706,
+        "layer": "fill",
+        "keys": 0,
+        "prefix_pixels": 0,
+        "number": null
+      },
+      {
+        "seq": 3,
+        "edge": "dma",
+        "ticks": 18949260,
+        "layer": "fill",
+        "keys": 92000,
+        "prefix_pixels": 92000,
+        "number": null
+      },
+      {
+        "seq": 3,
+        "edge": "w1c",
+        "ticks": 18949274,
+        "layer": "fill",
+        "keys": 95200,
+        "prefix_pixels": 95200,
+        "number": null
+      },
+      {
+        "seq": 4,
+        "edge": "dma",
+        "ticks": 18952668,
+        "layer": "fill",
+        "keys": 384000,
+        "prefix_pixels": 384000,
+        "number": 3
+      },
+      {
+        "seq": 9,
+        "edge": "dma",
+        "ticks": 18968926,
+        "layer": "warning",
+        "keys": 360777,
+        "prefix_pixels": 384000,
+        "number": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "cycles": 12,
+  "retired": 432,
+  "seconds": 836.977,
+  "window": 6,
+  "resources": {
+    "private": {
+      "first": 77254656,
+      "last": 79298560,
+      "peak": 80052224,
+      "early": 77316096.0,
+      "late": 79460352.0
+    },
+    "rss": {
+      "first": 93011968,
+      "last": 94277632,
+      "peak": 95293440,
+      "early": 93726720.0,
+      "late": 93794304.0
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 4,
+      "last": 2,
+      "peak": 4,
+      "early": 1.0,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 60862464.0,
+      "late": 62967808.0,
+      "low": 59117568,
+      "peak": 63574016,
+      "last": 62799872
+    },
+    "other": {
+      "early": 65536.0,
+      "late": 75776.0,
+      "low": 53248,
+      "peak": 90112,
+      "last": 86016
+    },
+    "blocks": {
+      "early": 315288.5,
+      "late": 315283.5,
+      "low": 315267,
+      "peak": 315562,
+      "last": 315286
+    },
+    "regions": {
+      "early": 181.0,
+      "late": 196.5,
+      "low": 142,
+      "peak": 211,
+      "last": 206
+    },
+    "allocated": {
+      "early": 15927753.0,
+      "late": 15959805.0,
+      "low": 15920413,
+      "peak": 15973045,
+      "last": 15966113
+    },
+    "committed": {
+      "early": 36907008.0,
+      "late": 37408768.0,
+      "low": 28729344,
+      "peak": 42332160,
+      "last": 37617664
+    },
+    "reserved": {
+      "early": 60559360.0,
+      "late": 68849664.0,
+      "low": 52269056,
+      "peak": 68849664,
+      "last": 68849664
+    },
+    "slack": {
+      "early": 20986595.0,
+      "late": 21445809.0,
+      "low": 12790655,
+      "peak": 26397067,
+      "last": 21651551
+    }
+  },
+  "irq": {
+    "read": 576,
+    "w1c": 576,
+    "transfers": 27648,
+    "distinct_reads": 27648,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 2592,
+    "released84": 84
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 6,
+      "private": 77316096.0,
+      "writable": 60862464.0,
+      "blocks": 315288.5,
+      "allocated": 15927753.0,
+      "committed": 36907008.0
+    },
+    {
+      "start": 7,
+      "end": 12,
+      "private": 79460352.0,
+      "writable": 62967808.0,
+      "blocks": 315283.5,
+      "allocated": 15959805.0,
+      "committed": 37408768.0
+    }
+  ],
+  "released_objects": 84,
+  "trim": [],
+  "remaps_rejected": 1296,
+  "private_ranges": {
+    "cutoff": 4194304,
+    "private_peak_cycle": 8,
+    "largest_step": {
+      "private": 2154496,
+      "large": 1712128,
+      "small": 430080,
+      "heap_commit": 5107712,
+      "heap_used": 16152,
+      "before": 4,
+      "after": 5,
+      "by_reservation_bytes": {
+        "4194304": -282624,
+        "8388608": -61440,
+        "16580608": 2056192,
+        "33558528": 0,
+        "4295098368": 0
+      }
+    },
+    "medians": {
+      "private": [
+        77316096.0,
+        79460352.0
+      ],
+      "large": [
+        16023552.0,
+        18468864.0
+      ],
+      "small": [
+        44709888.0,
+        44687360.0
+      ],
+      "heap_commit": [
+        41842688.0,
+        44640256.0
+      ],
+      "heap_used": [
+        16202033.0,
+        16233349.0
+      ]
+    },
+    "around_peak": [
+      {
+        "cycle": 7,
+        "private": 78147584,
+        "large": 17022976,
+        "small": 44720128,
+        "heap_commit": 43896832,
+        "heap_used": 16233349
+      },
+      {
+        "cycle": 8,
+        "private": 80052224,
+        "large": 18931712,
+        "small": 44716032,
+        "heap_commit": 42913792,
+        "heap_used": 16233349
+      },
+      {
+        "cycle": 9,
+        "private": 79642624,
+        "large": 18628608,
+        "small": 44601344,
+        "heap_commit": 42639360,
+        "heap_used": 16248061
+      }
+    ]
+  },
+  "process_heaps": {
+    "count": {
+      "early": 5.0,
+      "late": 5.0,
+      "delta": 0.0,
+      "low": 5,
+      "peak": 5,
+      "last": 5
+    },
+    "allocated": {
+      "early": 16202033.0,
+      "late": 16233349.0,
+      "delta": 31316.0,
+      "low": 16193957,
+      "peak": 16248061,
+      "last": 16240393
+    },
+    "committed": {
+      "early": 41842688.0,
+      "late": 44640256.0,
+      "delta": 2797568.0,
+      "low": 33550336,
+      "peak": 49606656,
+      "last": 45383680
+    },
+    "reserved": {
+      "early": 77352960.0,
+      "late": 85643264.0,
+      "delta": 8290304.0,
+      "low": 60674048,
+      "peak": 85643264,
+      "last": 85643264
+    },
+    "slack": {
+      "early": 25648731.0,
+      "late": 28403385.0,
+      "delta": 2754654.0,
+      "low": 17335895,
+      "peak": 33396547,
+      "last": 29143287
+    },
+    "private_less_heap_commit": {
+      "early": 34945024.0,
+      "late": 34082816.0,
+      "delta": -862208.0,
+      "low": 29925376,
+      "peak": 43704320,
+      "last": 33914880
+    },
+    "extra_commit": {
+      "early": 5390336.0,
+      "late": 7188480.0,
+      "delta": 1798144.0,
+      "low": 4820992,
+      "peak": 8007680,
+      "last": 7766016
+    }
+  },
+  "bands": [
+    {
+      "start": 1,
+      "end": 6,
+      "private": 77316096.0,
+      "count": 5.0,
+      "allocated": 16202033.0,
+      "committed": 41842688.0,
+      "slack": 25648731.0
+    },
+    {
+      "start": 7,
+      "end": 12,
+      "private": 79460352.0,
+      "count": 5.0,
+      "allocated": 16233349.0,
+      "committed": 44640256.0,
+      "slack": 28403385.0
+    }
+  ]
+}

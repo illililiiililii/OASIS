@@ -1,13 +1,13 @@
 """Summarize a PC .061 release with raw ISP status. Does not certify first display."""
 from pathlib import Path
 import json
-from oasis79_order import drain
+from oasis79_order import drain, capture_timing
 from oasis76_lifetime import require
 
 
-def release(ddi,rows):
+def release(ddi,rows,*,timing_only=False):
     require(rows[-1]['event']=='end' and rows[-1].get('returned') is True,'no completed return')
-    checked=drain(ddi,rows)
+    checked=capture_timing(ddi,rows) if timing_only else drain(ddi,rows)
     stores=[r for r in ddi if r['op']=='store']
     irqs=[r for r in ddi if r['op']=='irq-clear']
     frees=[r for r in ddi if r['op']=='release']

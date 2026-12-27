@@ -94,7 +94,7 @@ class Panel(home.Home):
                 record=record,clock_ticks=self.clock_ticks,cpu=self.cpu,
                 args=SimpleNamespace(ddi76=True),contains_ram=self.contains_ram)
             cam.frame_observer=FirstField(proxy,trace_frames=64)
-            cam.frame_observer.minimum_pairs=8
+            cam.frame_observer.minimum_pairs=64 if getattr(self,'full86',False) else 8
         elif op=='clear' and getattr(self,'reverse64',False):
             self.reverse64=False
             record('clear',numbers=len(self.camera64[0]),isp=state(cam))
@@ -225,7 +225,7 @@ class Panel(home.Home):
 
 
 def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=False, fm=False,
-        return_only=False, ce_camera=False, ddi86=False):
+        return_only=False, ce_camera=False, ddi86=False, full86=False):
     if not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('stock86'):
         raise ValueError('fresh local tag required')
     if load96 and (profile!='Gate0' or (cold and not fm) or warning):
@@ -238,6 +238,8 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
         raise ValueError('unplugged FM return only')
     if (ce_camera or ddi86) and not return_only:
         raise ValueError('camera clock contrast only on the unplugged return control')
+    if full86 and not (ce_camera and ddi86):
+        raise ValueError('extended layers require the offline CE time control and DDI trace')
     if lab.disk_usage(lab.WORK).free<10<<30 or not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):
         raise ValueError('ROM, clock or space')
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -288,6 +290,7 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
         g.panel_tick=17000000 if cold else 8500000
         g.allow96=load96
         g.ddi86=ddi86
+        g.full86=full86
         g.boot_only=return_only or bool(cold and not warning and not av_boot)
         try:
             result=g.run_window(5100 if load96 else 1500)
@@ -316,5 +319,6 @@ if __name__=='__main__':
     p.add_argument('--return-only',action='store_true',help='no automated panel sequence or USB on return')
     p.add_argument('--ce-camera',action='store_true',help='compare numbered camera source in CE timer units')
     p.add_argument('--ddi86',action='store_true',help='trace raw frame flags around disable and release')
+    p.add_argument('--full86',action='store_true',help='record all 64 pairs including the delayed warning layer')
     a=p.parse_args()
-    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only,a.ce_camera,a.ddi86)
+    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only,a.ce_camera,a.ddi86,a.full86)
