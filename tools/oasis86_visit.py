@@ -1,0 +1,131 @@
+"""Offline .061 visit review. Only local PC copies and structured observations. No install command."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from gates45_check import unique, PHASE
+from oasis61_field import _local, _read
+from oasis85_review import review as gate
+from oasis86_bench import review as bench
+from oasis86_recovery import phase_report, packages
+
+COMMON=('model_and_update_state','parked_supply','rear_entry_and_release','warning_priority',
+        'stock_media_calls','settings_recorded','service_entry','service_return','watchdog_and_cold_boot')
+BEFORE=('healthy_storage','rb_contiguous','independent_recovery','verified_separate_media',
+        'no_active_faults','stock_reference_recorded')
+AFTER=('stock_navigation','radio_dmb_usb','bt_a2dp_hfp','reboot','user_settings_match')
+PROJECTION=('aa_auth_display_touch','audio_guidance','aa_reverse_return','aa_radio_return','exit_reconnect')
+STOCK=('stock_app_only','no_update_prompt','stock_recovery_verified')
+LIMITS=('no_vehicle_actuation','no_install_approval','recovery_not_proven_without_app',
+        'no_phone_or_dsp_performance_inference')
+
+
+def checks(phase):
+    return COMMON+(BEFORE if phase in ('install-pre','return-pre') else AFTER)+(
+        PROJECTION if phase=='install-post' else STOCK if phase=='return-post' else ())
+
+
+def template(phase):
+    return dict(model='UNKNOWN',phase=phase,observations={name:'UNKNOWN' for name in checks(phase)})
+
+
+def observations(path,phase):
+    raw=_read(_local(path.parent)/path.name)
+    entry=json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique)
+    if (set(entry)!=set(template(phase)) or entry['phase']!=phase or
+        not isinstance(entry['observations'],dict) or set(entry['observations'])!=set(checks(phase))):
+        raise ValueError('unexpected or missing checklist fields')
+    out=[]
+    if entry['model']!='GD13MY.KOR.SOP.00.061':
+        out.append('model')
+    for k,v in entry['observations'].items():
+        if v not in ('PASS','FAIL','UNKNOWN'):
+            raise ValueError('invalid observation')
+        if v!='PASS':
+            out.append(k+'_'+v)
+    return out
+
+
+def assess(folder, phase, checklist=None, sw=None, aac=None):
+    if phase not in PHASE or not __debug__:
+        raise ValueError('invalid phase')
+    result=dict(phase=phase,installation='HOLD',decision='STOP',limits=LIMITS)
+    g=gate(folder)
+    result['gate']=g
+    if g['status']=='STOP':
+        result['blockers']=['install_marker_present_or_unknown']
+        return result
+    # An exact 123-file set is required on either side of the AA session.
+    # Preserve the stock report even when the different inventory is expected.
+    issues=list(g['flags'])
+    try:
+        result['verified']=phase_report(folder,phase)
+    except (AssertionError,ValueError,LookupError,RuntimeError,OSError):
+        issues.append('incomplete_or_wrong_phase_inventory')
+    else:
+        if PHASE[phase]=='a009_app':
+            issues=[f for f in issues if f not in ('app_inventory_review','stock_inventory_unconfirmed')]
+    if not g['memory'].get('available',0)>=16<<20:
+        issues.append('low_available_ram')
+    if not g.get('timer',{}).get('qpc_hz',0):
+        issues.append('no_interval_clock')
+    if g.get('elapsed_ms',2**32)>600000:
+        issues.append('run_over_600s_review')
+    if issues:
+        result['blockers']=issues
+        return result
+    # Do not start phase-dependent collection or execute tools on the unit.
+    missing=observations(checklist,phase) if checklist else ['worksheet_required']
+    if phase=='install-pre':
+        for name,source in [('SW',sw),('AAC',aac)]:
+            if not source:
+                missing.append(name+'_missing')
+                continue
+            b=bench(name,source)['result']
+            if name=='SW':
+                result['SW']={s['codec']:s['ms_per_frame'] for s in b['sessions']}
+                # Input SPS and negotiated AA rate still have to be checked in use.
+                result['SW_limits']='short_decode_and_conversion_only'
+            else:
+                result['AAC']=b
+                if any(b[m]['over_frame_duration'] for m in ('RAW','ADTS')):
+                    missing.append('AAC_deadline_review')
+    elif sw or aac:
+        raise ValueError('independent benchmarks are for preinstall assessment only')
+    if missing:
+        result['blockers']=missing
+    else:
+        result['decision']='TECHNICAL_REVIEW_ONLY'
+        result['blockers']=['independent_service_evidence_and_user_approval_required']
+    return result
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('stage',choices=['packages',*PHASE])
+    p.add_argument('--gate',type=Path)
+    p.add_argument('--sheet',type=Path)
+    p.add_argument('--sw',type=Path)
+    p.add_argument('--aac',type=Path)
+    p.add_argument('--template',action='store_true')
+    x=p.parse_args()
+    if x.stage=='packages':
+        if x.template or x.gate or x.sheet or x.sw or x.aac:
+            p.error('packages accepts no evidence')
+        r=packages()
+    elif x.template:
+        r=template(x.stage)
+    elif x.gate:
+        r=assess(x.gate,x.stage,x.sheet,x.sw,x.aac)
+    else:
+        p.error('local copies required')
+    print(json.dumps(r,indent=2))
+    return 3 if r.get('decision')=='STOP' else 2 if 'decision' in r else 0
+
+
+if __name__=='__main__':
+    try:
+        sys.exit(main())
+    except (ValueError,TypeError,LookupError,AssertionError,OSError,RuntimeError,ArithmeticError,StopIteration):
+        sys.exit('STOP - invalid, missing or inconsistent evidence. Installation HOLD.')

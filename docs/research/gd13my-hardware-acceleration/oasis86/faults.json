@@ -1,0 +1,67 @@
+{
+  "snapshots": {
+    "prepared": {
+      "marker": true,
+      "stock": 119,
+      "missing_a009": 4
+    },
+    "after": {
+      "files": 123,
+      "mutation_cases": [
+        {
+          "path": "/application/ucomh_new.exe",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        },
+        {
+          "path": "/application/navi/gddnavi.exe",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        },
+        {
+          "path": "/application/av/rbmedia_lit.gcf",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": false
+        },
+        {
+          "path": "/application/navi/i30aa.exe",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        },
+        {
+          "path": "/application/navi/i30ddraw.dll",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        },
+        {
+          "path": "/application/navi/i30nav.dll",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        },
+        {
+          "path": "/application/navi/i30usb.dll",
+          "marker": false,
+          "size_ok": true,
+          "hash_ok": false,
+          "stale_sector": true
+        }
+      ]
+    }
+  },
+  "origin": "immutable-PC-journals",
+  "physical_power_cut": false,
+  "recovery_demonstrated": false,
+  "installation": "HOLD"
+}

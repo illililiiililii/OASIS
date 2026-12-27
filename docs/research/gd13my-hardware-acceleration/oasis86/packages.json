@@ -1,0 +1,59 @@
+{
+  "media": {
+    "Gate0": 3,
+    "SW": 4,
+    "AAC": 3
+  },
+  "packages": {
+    "A009": {
+      "files": 44,
+      "manifest": "b4163cfd2a6e271e9a96daf65936dce0d5c76100fd024951b6b9e44fa5021dff",
+      "installation": "HOLD",
+      "archive_files": 122,
+      "logical_faults": {
+        "incomplete": 106,
+        "damaged": 123,
+        "marker_required": 17,
+        "wrong_hash": 123
+      },
+      "writes_rb": false,
+      "writes_manager": true,
+      "app_only_model": "GD13MY",
+      "other_models": "not_cleared"
+    },
+    "retain118": {
+      "files": 44,
+      "manifest": "e5ab4578c99d91d520b8dbdc0301c576b8a456bd44e8ab6f0291dd8523e54167",
+      "installation": "HOLD",
+      "archive_files": 118,
+      "logical_faults": {
+        "incomplete": 103,
+        "damaged": 119,
+        "marker_required": 20,
+        "wrong_hash": 119
+      },
+      "writes_rb": false,
+      "writes_manager": true,
+      "app_only_model": "GD13MY",
+      "other_models": "not_cleared"
+    },
+    "return119": {
+      "files": 44,
+      "manifest": "9e92be8224e7870642b40062c043ddc342a85c5af135ee7e50984f07392fa371",
+      "installation": "HOLD",
+      "archive_files": 119,
+      "logical_faults": {
+        "incomplete": 104,
+        "damaged": 119,
+        "marker_required": 20,
+        "wrong_hash": 119
+      },
+      "writes_rb": true,
+      "writes_manager": true,
+      "app_only_model": "GD13MY",
+      "other_models": "not_cleared"
+    }
+  },
+  "installation": "HOLD",
+  "diagnostic_media_written": false
+}

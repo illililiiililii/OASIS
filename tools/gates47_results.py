@@ -24,17 +24,8 @@ def compare_bytes(data):
         raise ValueError('Expected a completed Gate47 inventory')
     reference=json.loads(BASE.read_bytes())
     factory=reference['stock_app']
-    actual={}
+    actual=inventory(lines)
     if len(factory)!=119:raise ValueError('Reference inventory changed')
-    for s in lines:
-        if not s.startswith('APP '):continue
-        match=re.fullmatch(r'APP \\DiskA(\\(?:(?:Application|Shared)\\\S+|model\.bin)) size=(\d+) sha256=([0-9a-f]{64})',s,re.I)
-        if not match:raise ValueError('Malformed APP entry')
-        path,n,digest=match.groups()
-        path=re.sub('%([0-9a-fA-F]{4})',lambda m:chr(int(m[1],16)),path).replace('\\','/').lower()
-        if path in actual or any(c in ('','.','..') for c in path.split('/')[1:]):
-            raise ValueError('Duplicate or invalid path')
-        actual[path]=dict(bytes=int(n),sha256=digest)
     if sum(r['bytes'] for r in actual.values())!=report['app']['bytes']:
         raise ValueError('APP byte total mismatch')
     different=[p for p in factory if p in actual and actual[p]!=factory[p]]
@@ -47,6 +38,21 @@ def compare_bytes(data):
                   match_119=actual==factory and not credentials and report['status']=='OK',
                   placement='unverified',installation='HOLD')
     return report
+
+
+def inventory(lines):
+    """Return the normalized APP entries of a previously framed Gate47 log."""
+    actual={}
+    for s in lines:
+        if not s.startswith('APP '):continue
+        match=re.fullmatch(r'APP \\DiskA(\\(?:(?:Application|Shared)\\\S+|model\.bin)) size=(\d+) sha256=([0-9a-f]{64})',s,re.I)
+        if not match:raise ValueError('Malformed APP entry')
+        path,n,digest=match.groups()
+        path=re.sub('%([0-9a-fA-F]{4})',lambda m:chr(int(m[1],16)),path).replace('\\','/').lower()
+        if path in actual or any(c in ('','.','..') for c in path.split('/')[1:]):
+            raise ValueError('Duplicate or invalid path')
+        actual[path]=dict(bytes=int(n),sha256=digest)
+    return actual
 
 
 if __name__=='__main__':

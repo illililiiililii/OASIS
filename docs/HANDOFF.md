@@ -6,6 +6,8 @@
 
 - 86-2 · [Explorer와 콜드 복귀](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 및 [독립 AAC](research/gd13my-hardware-acceleration/oasis86/AAC.md). d 원본 Gate0 72개 부분 기록은 중단. 같은 저널 r 콜드 부팅으로 순정 지도·메뉴·터치 확인. e Explorer에서 AAC 192개 PCM 일치 및 해제. 새 AAC는 PC 보관만. 실차 진입·정상 복귀 미확인, 설치 HOLD. 다음은 다른 CPU 모델의 진단 완료 여부, 현장 통합 판정, DSP 장기 계측.
 
+- 86-3 · [APP 비교·손상](research/gd13my-hardware-acceleration/oasis86/RECOVERY.md). 매체별 44개 고정·GD13MY 122/118/119개 전수 확인. 가상 저널의 마커 잔존과 마커 없는 7개 손상 구분. tools/oasis86_visit.py가 설치·복원 전후 인벤토리와 별도 기능 복원 대조. 무보조 지연 입력도 동의 비활성, 독립 복구 미확인. 실물 설치 불가.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.
