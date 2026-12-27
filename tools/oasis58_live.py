@@ -754,6 +754,7 @@ if __name__=='__main__':
     parser.add_argument('--borrow85', action='store_true', help='PC preflight: no speculative IN without event; paired84 selects BT85')
     parser.add_argument('--poll86', action='store_true', help='PC preflight: isolated destination for polled USB IN')
     parser.add_argument('--setup86', action='store_true', help='PC preflight: isolate setup and version requests')
+    parser.add_argument('--fence87', action='store_true', help='PC preflight: stop after uncertain notified USB cancellation')
     parser.add_argument('--post86', action='store_true', help='PC39 navigation ownership, offline combined preflight')
     parser.add_argument('--paired84', action='store_true', help='offline enhanced 31 with sat84')
     parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
@@ -772,6 +773,8 @@ if __name__=='__main__':
     args = parser.parse_args()
     if (args.pack79 or args.clip79 or args.planes81 or args.integer82) and not args.lc78:
         parser.error('pack79/clip79/planes81/integer82 require --lc78')
+    if args.fence87 and not (args.preflight and args.setup86):
+        parser.error('fence87 requires offline setup86 preflight')
     if args.setup86 and not (args.preflight and args.poll86):
         parser.error('setup86 requires offline poll86 preflight')
     if args.poll86 and not (args.preflight and args.borrow85):
@@ -928,12 +931,14 @@ if __name__=='__main__':
                 'null1':'2b8290fdb21180e7d90a2fc2aa7950097a9415289ce2e373900625f8b61e9cce',
                 'wave1':'d8709a30bbe9e504111d19a3fd36a38119584a7ff98affc410bfbf8a674078c1'}
         if args.borrow85:
-            profile=('astra86/setup' if args.setup86 else 'astra86/poll' if args.poll86 else 'astra85/borrow')
+            profile=('astra87/fence' if args.fence87 else 'astra86/setup' if args.setup86
+                     else 'astra86/poll' if args.poll86 else 'astra85/borrow')
             folder=g.WORK/profile/BUILD.relative_to(g.WORK/'astra58/pc3')
             if args.paired84:
                 del PINS[next(p for p in PINS if p.name=='i30nav.dll')]
                 PINS[folder/'i30nav.dll']='771c9d6724dcf84c20b1ef59f967edbe54ddcd560192a368bffe78314f639d04'
-            PINS[folder/'i30usb.dll']=('8851f94a2c02504a4e5f8503ed766c9ba128aee9eccb9a325435124e67203498'
+            PINS[folder/'i30usb.dll']=('31b9a295bde59ded300674ff6902428440dc62533996f95d7f9285de69bc5305'
+                    if args.fence87 else '8851f94a2c02504a4e5f8503ed766c9ba128aee9eccb9a325435124e67203498'
                     if args.setup86 else 'ef4c9b5be6b694df5e7cc52b4b13eba91fc48cfa01b912c66034dd1d02ee8473'
                     if args.poll86 else '1246170a6acf1ae87d1cabe9b0b74f55329bd8fc334f2309ac73b808e4fff67f')
         elif args.paired83 or args.paired84:

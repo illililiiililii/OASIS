@@ -249,6 +249,11 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    def test_fence87_stop_after_uncertain_callback(self):
+        self.run_arm('ce_fence87.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70',
+                     '-DOASIS_PREFIX81','-DOASIS_BORROW83','-DOASIS_BORROW85',
+                     '-DOASIS_POLL86','-DOASIS_SETUP86','-DOASIS_FENCE87')
+
     def test_setup86_retirement(self):
         self.run_arm('ce_setup86.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70',
                      '-DOASIS_PREFIX81','-DOASIS_BORROW83','-DOASIS_BORROW85',

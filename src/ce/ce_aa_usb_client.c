@@ -85,6 +85,9 @@ _Static_assert(offsetof(UsbFunctions, open_pipe) == 0x5c, "CE USB pipe function 
 _Static_assert(offsetof(UsbFunctions, bulk_transfer) == 0x74, "CE USB bulk function offset");
 _Static_assert(offsetof(UsbFunctions, close_transfer) == 0x90, "CE USB transfer cleanup offset");
 _Static_assert(sizeof(UsbRequest) == 8, "USB setup packet size");
+#if defined(OASIS_FENCE87) && (!defined(OASIS_SETUP86) || !defined(OASIS_PEER70) || defined(I30_DEVICE_BUILD))
+#error fence87 requires the PC setup86 and notified USB ownership checks
+#endif
 #ifdef OASIS_SETUP86
 #if !defined(OASIS_POLL86) || defined(I30_DEVICE_BUILD)
 #error setup86 requires the isolated PC poll86 candidate
@@ -227,6 +230,9 @@ static int running(CE_HANDLE stop)
 
 static int transfer_allowed(const UsbLink *link)
 {
+#ifdef OASIS_FENCE87
+    if (link->retained86) return 0;
+#endif
     return running(link->stop) && GetTickCount() - link->start < link->timeout;
 }
 
@@ -472,6 +478,20 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #endif
 #ifdef OASIS_POLL86
     int closed = link->api->close_transfer(transfer);
+#ifdef OASIS_FENCE87
+    /* A failed notified read can clear in65. A retry must not switch to
+     * polling on a pipe that still owns a buffer. Likewise a failed nested
+     * write must stop new requests. The outstanding peer is still drained
+     * by finish or by the session teardown. Never reclaim on close alone. */
+    if (job && (!completed || !closed)) {
+        link->retained86 = 1;
+        if (reading && completed) {
+            link->in65 = 0;
+            link->batch = 0;
+            o50(81,1,1,0);
+        }
+    }
+#endif
 #ifdef OASIS_SETUP86
     /* During enumeration and version exchange the polled setup, payload
      * and version OUT may still belong to the driver, even after close. */
@@ -925,6 +945,9 @@ static void poll_read(void *opaque, I30ReadPoll poll, void *context)
 static int write_tls(void *opaque, const uint8_t *data, unsigned size)
 {
     UsbLink *link = opaque;
+#ifdef OASIS_FENCE87
+    if (link->retained86) return -1;
+#endif
 #ifdef OASIS_NOTIFY65
     /* Same callback that USBD supplies for its own blocking transfers.
      * Verify the three stock entry points before using this ROM-only ABI. */
