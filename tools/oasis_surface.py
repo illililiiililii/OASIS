@@ -26,6 +26,7 @@ class Surface:
         self.generation = 0
         self.pending = None
         self.published = None
+        self.published_owner = None
         self.returning = False
         self.retired = 0
         self.quarantined = False
@@ -41,10 +42,17 @@ class Surface:
             raise ValueError('late DSP store in shared arena')
         if self.quarantined:
             raise ValueError('quarantined DSP output')
-        if self.active or self.pending is not None or self.published is not None:
+        if (self.active or self.pending is not None or self.published is not None
+                or self.published_owner is not None):
             raise ValueError('outstanding output lease')
 
+    def owner(self):
+        return (self.generation, self.seq, self.src, self.dest, self.length, self.token,
+                self.header, self.rotating, self.input_hash)
+
     def check_return(self, cpu):
+        if (self.published is None)!=(self.published_owner is None):
+            raise ValueError('incomplete publication record')
         if self.published is not None:
             # A store can arrive after the C64x+ reply and IRQ acknowledgement.
             # Never count an empty token as retirement in that case.
@@ -53,6 +61,9 @@ class Surface:
             if self.returning:
                 raise ValueError('reentrant DSP output return')
             token = self.published
+            owner = self.published_owner
+            if self.owner()!=owner or self.token!=token:
+                raise ValueError('owner changed before return')
             self.returning = True
             try:
                 cleared = bytes(cpu.mem_read(token, 32))
@@ -60,9 +71,11 @@ class Surface:
                 self.returning = False
             if cleared != bytes(32):
                 raise ValueError('shared output still owned by ARM')
-            if self.foot.bad or self.foot.size or self.published != token:
+            if (self.foot.bad or self.foot.size or self.published!=token
+                    or self.owner()!=owner or self.published_owner!=owner):
                 raise ValueError('late DSP store or owner changed during return')
             self.published = None
+            self.published_owner = None
             self.retired += 1
 
     def submit(self, cpu, payload):
@@ -88,10 +101,13 @@ class Surface:
             raise ValueError('missing or stale PC lease')
         if self.seq and (src,dest) != (self.src,self.dest):
             raise ValueError('redirected DMA')
+        source = cpu.mem_read(src,length)
+        if len(source)!=length:
+            raise ValueError('incomplete DSP input')
         self.src, self.dest, self.seq = src, dest, seq
         self.token = token
         self.length, self.header = length, header
-        self.input_hash = sha256(cpu.mem_read(src,length)).hexdigest()
+        self.input_hash = sha256(source).hexdigest()
         self.begin(dest)
 
     def begin(self, dest):
@@ -188,8 +204,7 @@ class Surface:
                  evidence['output_pa'], evidence['size'], address, header, rotating, evidence['input_sha256'])
 
         def same_owner():
-            return (self.generation, self.seq, self.src, self.dest, self.length, self.token,
-                    self.header, self.rotating, self.input_hash) == owner
+            return self.owner() == owner
 
         # The guest can run after complete() and before the IRQ clear. A
         # matching trailer alone cannot attest the bytes ARM will consume.
@@ -216,5 +231,6 @@ class Surface:
                     or self.foot.bad or self.foot.size or not same_owner()):
                 raise ValueError('unverified PC completion write')
             self.published = address
+            self.published_owner = owner
             item['fenced'] = True
             self.quarantined = False

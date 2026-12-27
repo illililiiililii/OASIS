@@ -32,6 +32,35 @@ class Heaps(unittest.TestCase):
         self.assertEqual(s['allocated']['delta'],0)
         self.assertEqual(s['slack']['delta'],4096)
 
+    def test_same_size_arenas_are_aggregated_and_all_rows_required(self):
+        r=samples()
+        with self.assertRaises(ValueError):
+            report(r,4,20,require_ranges=True)
+        for x in r:
+            x['memory85']['arenas86']=[dict(span=4<<20,committed=4096,pieces=1)]
+        r[2]['memory85']['arenas86'].append(dict(span=4<<20,committed=8192,pieces=2))
+        r[2]['private']+=8192
+        r[2]['memory85']['writable']+=8192
+        stats=report(r,4,20)['private_ranges']
+        step=stats['largest_step']
+        self.assertEqual((step['large'],step['small'],step['heap_used']),(8192,0,0))
+        self.assertEqual(step['by_reservation_bytes'],{'4194304':8192})
+        self.assertEqual(stats['private_peak_cycle'],3)
+        del r[-1]['memory85']['arenas86']
+        with self.assertRaises(ValueError):
+            report(r,4,20)
+
+    def test_invalid_or_double_counted_commit(self):
+        for changes in (dict(span=1<<20),dict(pieces=0),dict(pieces=True),
+                        dict(committed=4097),dict(committed=40960),dict(origin=0)):
+            r=samples()
+            for x in r:
+                a=dict(span=4<<20,committed=4096,pieces=1)
+                a.update(changes)
+                x['memory85']['arenas86']=[a]
+            with self.assertRaises(ValueError):
+                report(r,4,20)
+
 
 if __name__=='__main__':
     unittest.main()

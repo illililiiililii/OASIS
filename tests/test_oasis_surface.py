@@ -266,6 +266,40 @@ class LeaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'late DSP'):
             self.surface.check_idle()
 
+    def test_short_read_never_becomes_the_input_reference(self):
+        read=self.ram.mem_read
+        self.ram.mem_read=lambda addr,n:read(addr,n-1 if addr==START else n)
+        with self.assertRaisesRegex(ValueError,'incomplete DSP input'):
+            self.start()
+        self.assertFalse(self.surface.active)
+        self.assertEqual(self.surface.seq,0)
+        self.ram.mem_read=read
+        self.start()
+        self.assertTrue(self.finish())
+
+    def test_owner_frozen_through_return_including_last_read(self):
+        for key in ('generation','token','dest','seq'):
+            for when in ('before','during'):
+                with self.subTest(key=key,when=when):
+                    self.setUp()
+                    self.start()
+                    self.assertTrue(self.finish())
+                    self.ram.mem_write(self.token,bytes(32))
+                    old=self.surface
+                    read=self.ram.mem_read
+                    def interrupted(addr,n):
+                        setattr(old,key,getattr(old,key)+1)
+                        return read(addr,n)
+                    if when=='during':
+                        self.ram.mem_read=interrupted
+                    else:
+                        interrupted(self.token,32)
+                    with self.assertRaisesRegex(ValueError,'owner changed'):
+                        old.check_return(self.ram)
+                    self.assertEqual((old.published,old.retired),(self.token,0))
+                    with self.assertRaises(ValueError):
+                        old.restart()
+
     def test_failed_return_read_cannot_retire(self):
         for mode in ('short','late','nested'):
             with self.subTest(mode=mode):
