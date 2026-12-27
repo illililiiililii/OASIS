@@ -249,6 +249,11 @@ class AudioPreemption(unittest.TestCase):
     def test_stop65_with_uncredited_tail(self):
         self.run_arm('ce_stop65.c')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_station87_frequency_history(self):
+        self.run_arm('ce_station87.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_fence87_stop_after_uncertain_callback(self):
         self.run_arm('ce_fence87.c','-DOASIS_PCM_WINDOW','-DOASIS_PEER70',
                      '-DOASIS_PREFIX81','-DOASIS_BORROW83','-DOASIS_BORROW85',
@@ -403,6 +408,8 @@ class AudioPreemption(unittest.TestCase):
                 limit = 5_000_000
             if source == 'ce_stream84.c':
                 limit = 75_000_000
+            if source == 'ce_station87.c':
+                limit = 3_000_000  # 5,403 radio samples, bounded text conversion for every value
             if source == 'ce_chime66.c':
                 limit = 45_000_000
             if source in ('ce_compact54_soak.c', 'ce_oasis42_poc.c', 'ce_oasis34_soak.c', 'ce_oasis38_soak.c'):

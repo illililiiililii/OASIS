@@ -37,9 +37,17 @@ static const W *action56(void){
 /* AV only publishes while Home owns its panel. Preserve observed capabilities,
  * never a window handle, title, device identifier or authority to send actions. */
 enum { SEEN63=1U<<22, RADIO63=1U<<23 };
+#ifdef OASIS_STATION87
+#include "station87.h"
+#endif
 static U media_snapshot63(U sample,U flags){
     U bits=flags&(HOME_AV_SOURCE_MASK|HOME_AV_STATUS_MASK|HOME_AV_CAN_OPEN|HOME_AV_CAN_SEEK|HOME_AV_MUTED);
-    if(sample&0xff0000U)return (bits&~HOME_AV_SOURCE_MASK)|RADIO63|SEEN63;
+    if(sample&0xff0000U){
+#ifdef OASIS_STATION87
+        bits|=pack_tuner87(sample);
+#endif
+        return (bits&~HOME_AV_SOURCE_MASK)|RADIO63|SEEN63;
+    }
     U src=bits&HOME_AV_SOURCE_MASK;
     return !src || src>HOME_AV_CD ? SEEN63 : bits|SEEN63;
 }

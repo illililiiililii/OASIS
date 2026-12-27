@@ -226,8 +226,15 @@ static void paint63(H dc){
             U av=h->last_media63;
 #ifdef OASIS_ROUTE84
             /* This row is a Home snapshot, never an AV transport command. */
+#ifdef OASIS_STATION87
+            W tuner[STATION87_CAPACITY];
+            const W *name=station87(av,tuner) ? tuner : source63(av);
+            line63(dc,0,L"최근 홈 미디어",playback63(av));
+            i30_ui_text(dc,h->clock_body,name,(CeRect){284,148,526,208},I30_UI_TEXT,I30_UI_CENTER);
+#else
             line63(dc,0,L"마지막 홈 미디어",playback63(av));
             i30_ui_text(dc,h->clock_body,source63(av),(CeRect){304,148,520,208},I30_UI_TEXT,I30_UI_CENTER);
+#endif
             line63(dc,1,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,2,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
 #ifdef OASIS_LINKS85
@@ -243,7 +250,11 @@ static void paint63(H dc){
 #endif
 #ifdef OASIS_MEDIA77
 #ifdef OASIS_ROUTE84
+#ifdef OASIS_STATION87
+            const W *setting=L"현재 AA 오디오 장치";
+#else
             const W *setting=L"AA 음향 장치 상태";
+#endif
 #elif defined(OASIS_MEDIA81)
             const W *setting=h->options[2]<0 ? L"음악 설정 미확인  ·  AA 음향 장치" :
                     h->options[2] ? L"음악 설정   USB  ·  AA 음향 장치" : L"음악 설정   Bluetooth  ·  AA 음향 장치";
