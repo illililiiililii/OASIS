@@ -82,5 +82,109 @@
       "low": 7997470,
       "high": 8001547
     }
+  },
+  "stock86sw": {
+    "start": 9376,
+    "parent": 3680,
+    "changed": 9,
+    "log_bytes": 4018,
+    "sha256": "fce954a9c9f34eda86f188d2ddc69141e15590e92eb2090d853b3211d27f7399",
+    "bench": {
+      "log_sha256": "fce954a9c9f34eda86f188d2ddc69141e15590e92eb2090d853b3211d27f7399",
+      "header": {
+        "input": "2bb742952207486ba873f9b15bf781ef568e8d2835de84bb069664399c540b50",
+        "mask": 15,
+        "hz": 32768,
+        "gops": 1,
+        "runs": 2,
+        "display": "not_opened"
+      },
+      "init_ticks": 92,
+      "sessions": [
+        {
+          "codec": "H264BSD",
+          "summary": {
+            "run": 0,
+            "frames": 12,
+            "dec": 1125732,
+            "wall_ms": 251648,
+            "idle_ms": 0,
+            "thread_100ns": 1900810000,
+            "decode_mfps": 349,
+            "uy0": 504766,
+            "uy0_mfps": 241,
+            "uy1": 238795,
+            "uy1_mfps": 288,
+            "rgb0": 1883523,
+            "rgb0_mfps": 130,
+            "rgb1": 1287382,
+            "rgb1_mfps": 162,
+            "heap_peak_sample": 1486184,
+            "heap_before": 0,
+            "heap_after": 0,
+            "arena_peak": 1495040,
+            "free_min": 178970624,
+            "tick": 1036542
+          },
+          "gop_heap_range": [
+            1486184,
+            1486184
+          ],
+          "gop_heap_delta": 0,
+          "ms_per_frame": {
+            "dec": 2862.885,
+            "uy0": 1283.686,
+            "uy1": 607.287,
+            "rgb0": 4790.047,
+            "rgb1": 3273.982
+          }
+        },
+        {
+          "codec": "FFMPEG",
+          "summary": {
+            "run": 1,
+            "frames": 12,
+            "dec": 654538,
+            "wall_ms": 229720,
+            "idle_ms": 0,
+            "thread_100ns": 1755540000,
+            "decode_mfps": 600,
+            "uy0": 322100,
+            "uy0_mfps": 402,
+            "uy1": 229851,
+            "uy1_mfps": 444,
+            "rgb0": 1875443,
+            "rgb0_mfps": 155,
+            "rgb1": 1280185,
+            "rgb1_mfps": 203,
+            "heap_peak_sample": 3208056,
+            "heap_before": 0,
+            "heap_after": 0,
+            "arena_peak": 3764224,
+            "free_min": 178888704,
+            "tick": 1268651
+          },
+          "gop_heap_range": [
+            3207960,
+            3207960
+          ],
+          "gop_heap_delta": 0,
+          "ms_per_frame": {
+            "dec": 1664.576,
+            "uy0": 819.143,
+            "uy1": 584.541,
+            "rgb0": 4769.498,
+            "rgb1": 3255.679
+          }
+        }
+      ],
+      "copy_checked": true,
+      "installation": "HOLD"
+    },
+    "system_overlay": {
+      "sectors": 3067,
+      "low": 7997470,
+      "high": 8002522
+    }
   }
 }

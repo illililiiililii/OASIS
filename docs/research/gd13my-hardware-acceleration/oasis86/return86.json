@@ -1,0 +1,107 @@
+{
+  "stock86back": {
+    "sha256": "6e549d21365102835402322a3a7bb9d552003c18138571b7883c13c83a6306df",
+    "request": 18435654,
+    "first_dma": 18493860,
+    "last_edge": 18510399,
+    "camera_labels": 41,
+    "release": {
+      "lock": true,
+      "clock": true,
+      "write": true,
+      "on": false,
+      "address": 2216128512,
+      "pitch": 1440,
+      "active": false,
+      "frames": 257,
+      "rejected": 0,
+      "irq": 256
+    },
+    "primary_counts": {
+      "351a8054b23144894668c6a51d5dbba82f56523ef43cc45b6f4d7060a969c31a": 128
+    },
+    "first8": "FAIL missing acquisition evidence",
+    "observed": "FAIL missing acquisition evidence",
+    "layers": {
+      "masked": 128
+    },
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "keys": 0,
+        "number": null,
+        "state": "masked",
+        "delta": 0
+      }
+    ],
+    "full": "FAIL release not shown"
+  },
+  "stock86sync": {
+    "sha256": "0addc194cdb86d1df049addd713c8211b0acd76c10c25be148ae5d27bd0e5c27",
+    "request": 18566205,
+    "first_dma": 18629916,
+    "last_edge": 18653001,
+    "camera_labels": 15,
+    "release": {
+      "lock": true,
+      "clock": true,
+      "write": true,
+      "on": false,
+      "address": 2216128512,
+      "pitch": 1440,
+      "active": false,
+      "frames": 66,
+      "rejected": 0,
+      "irq": 66
+    },
+    "primary_counts": {
+      "351a8054b23144894668c6a51d5dbba82f56523ef43cc45b6f4d7060a969c31a": 12,
+      "7bccd9f4b56076d7446f1749d51d930a285a6c3386815ec9fd2206eaa8e2b71a": 1,
+      "d2f13ed3816749721b972573ac32ba068087b66289fa95a551d27bbabe81776d": 1,
+      "e1112dd4a4768bce1ec95fac052b05944fd448ed57fd9ca6678e1ace4879d02c": 2
+    },
+    "first8": "FAIL incomplete stock camera foreground",
+    "observed": "FAIL incomplete stock camera foreground",
+    "layers": {
+      "masked": 12,
+      "number_without_full_foreground": 2,
+      "visible": 2
+    },
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "keys": 0,
+        "number": null,
+        "state": "masked",
+        "delta": 0
+      },
+      {
+        "seq": 7,
+        "edge": "dma",
+        "keys": 307977,
+        "number": 6,
+        "state": "number_without_full_foreground",
+        "delta": 19666
+      },
+      {
+        "seq": 7,
+        "edge": "w1c",
+        "keys": 308873,
+        "number": 6,
+        "state": "number_without_full_foreground",
+        "delta": 19675
+      },
+      {
+        "seq": 8,
+        "edge": "dma",
+        "keys": 360777,
+        "number": 7,
+        "state": "visible",
+        "delta": 23074
+      }
+    ],
+    "full": "FAIL incomplete stock camera foreground"
+  }
+}

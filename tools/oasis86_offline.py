@@ -11,7 +11,8 @@ DOC=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-accelerat
 FILES=('FIELD.md','OPERATOR.md','RECOVERY.md','ENTRY.md','AAC.md','gate-details.png',
        'aac-details.png','shell.png','programs.png','device.png','options.png',
        'returned-map.png','returned-menu.png','info.png','packages.json','faults.json','aac.json',
-       'guest.json','fm-map.png','fm-device.png')
+       'guest.json','fm-map.png','fm-device.png','sw-details.png','returned-fm.png',
+       'returned-rear.png','return86.json','front86.json')
 
 
 def make(tag='Field86'):

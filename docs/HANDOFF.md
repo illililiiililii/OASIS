@@ -18,6 +18,8 @@
 
 - 86-8 · [64주기와 Windows 힙](research/gd13my-hardware-acceleration/oasis86/DSP.md). 2,304개 반환, 448개 추적 객체 회수. 61·64주기 host private 급등, 다섯 힙 할당량 동일. 후속 --ranges86은 종료 후 큰 예약별 커밋만 익명 집계한다. CE/실물 회수는 별도.
 
+- 86-9 · [순정 SW 종료 뒤 복귀와 후방 실패](research/gd13my-hardware-acceleration/oasis86/ENTRY.md). 부팅 보조 없이 Explorer에서 SW46 24장·96 변환·로그 재마운트 2회, 재기동 후 지도·FM·메뉴. 후방 최초 8쌍 실패 2/2, 번호만 맞는 7번째 부분 합성까지 검출. PC 게스트와 실차를 구분하고 장착은 계속 보류한다.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

@@ -69,6 +69,37 @@ class Panel(home.Home):
     shell=False
     blocked_since=None
 
+    def capture(self,op):
+        from types import SimpleNamespace
+        from oasis74_camera import state
+        from oasis75_camera import FirstField
+        def record(event,**fields):
+            row=dict(event=event,ticks=self.clock_ticks(),**fields)
+            with (self.output.parent/'rear86.jsonl').open('a',encoding='ascii') as stream:
+                stream.write(json.dumps(row)+'\n')
+        cam=self.rear_camera
+        if not self.boot_only or not self.navigation_ready or self.shell or hasattr(self,'medium'):
+            raise ValueError('only the stock return trial, no mounted media')
+        if op=='rear' and not hasattr(self,'camera64'):
+            self.camera64=[set()]
+            self.reverse64=True
+            self.return64=False
+            record('capture74',edge='request',epoch=1,isp=state(cam))
+            proxy=SimpleNamespace(rear_camera=cam,display=self.display,starts=1,
+                record=record,clock_ticks=self.clock_ticks,cpu=self.cpu,
+                args=SimpleNamespace(ddi76=True),contains_ram=self.contains_ram)
+            cam.frame_observer=FirstField(proxy,trace_frames=64)
+            cam.frame_observer.minimum_pairs=8
+        elif op=='clear' and getattr(self,'reverse64',False):
+            self.reverse64=False
+            record('clear',numbers=len(self.camera64[0]),isp=state(cam))
+        elif op=='end' and hasattr(self,'camera64') and not self.reverse64:
+            record('end',isp=state(cam),returned=self.return64)
+            return
+        else:
+            raise ValueError('unexpected camera input')
+        self.micom.report_rear_view(self.reverse64)
+
     def consume(self,cmd):
         # A concurrently renamed operator file may remain locked for one
         # Windows scheduler turn. Do not deliver a key until removal succeeds.
@@ -121,7 +152,11 @@ class Panel(home.Home):
                 return
             print('operator',t,parts,flush=True)
             if parts==['end']:
+                if hasattr(self,'camera64'):
+                    self.capture('end')
                 self.closing.set()
+            elif parts in (['rear'],['clear']):
+                self.capture(parts[0])
             elif parts==['load96'] and self.shell and self.allow96 and self.medium.configuration:
                 # Second PC CPU model only. Keep the guest deadline and CSV evidence unchanged.
                 self.usb_clock_units=96000000
@@ -184,10 +219,10 @@ class Panel(home.Home):
 
 
 def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=False, fm=False,
-        return_only=False):
+        return_only=False, ce_camera=False):
     if not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('stock86'):
         raise ValueError('fresh local tag required')
-    if load96 and (profile!='Gate0' or cold or warning):
+    if load96 and (profile!='Gate0' or (cold and not fm) or warning):
         raise ValueError('load comparison restricted to Gate0')
     if av_boot and (not cold or warning or assist or (profile!='none' and not fm)):
         raise ValueError('stock AV control requires a saved calibration and no assistance')
@@ -195,6 +230,8 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
         raise ValueError('FM source needs the stock AV control')
     if return_only and (not fm or profile!='none'):
         raise ValueError('unplugged FM return only')
+    if ce_camera and not return_only:
+        raise ValueError('camera clock contrast only on the unplugged return control')
     if lab.disk_usage(lab.WORK).free<10<<30 or not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):
         raise ValueError('ROM, clock or space')
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -227,6 +264,13 @@ def run(tag, profile, assist, cold=None, warning=False, load96=False, av_boot=Fa
                 virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                 assist_navi_start=assist,assist_touch_calibration=assist)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
+        if ce_camera:
+            from emulate_gd13my import TIMER_HZ
+            camera=g.rear_camera
+            if camera.started is not None or camera.frames:
+                raise RuntimeError('late camera clock change')
+            camera.now=lambda:g.clock_ticks()/TIMER_HZ
+            print('camera source locked to CE',TIMER_HZ,flush=True)
         if usb:
             g.medium=usb
         g.warning=warning
@@ -263,5 +307,6 @@ if __name__=='__main__':
     p.add_argument('--av-boot',action='store_true',help='unassisted cold boot with stock virtual AV display mode')
     p.add_argument('--fm',action='store_true',help='virtual MICOM with FM1 as last source on AV boot')
     p.add_argument('--return-only',action='store_true',help='no automated panel sequence or USB on return')
+    p.add_argument('--ce-camera',action='store_true',help='compare numbered camera source in CE timer units')
     a=p.parse_args()
-    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only)
+    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96,a.av_boot,a.fm,a.return_only,a.ce_camera)

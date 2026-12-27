@@ -69,7 +69,7 @@ class FieldEvents(unittest.TestCase):
                                   ('w1c', 1, 1, False)])
 
     def test_acquisition_requires_real_irq_and_visible_sequence(self):
-        from oasis75_camera import acquisition
+        from oasis75_camera import acquisition, STOCK_KEY_PIXELS, STOCK_PRIMARY
         from copy import deepcopy
         pa = 0x84177000
         rows = [dict(event='capture74', edge='request', epoch=1, ticks=0,
@@ -85,10 +85,12 @@ class FieldEvents(unittest.TestCase):
                     planes=[dict(vid=2, pa=pa, dest=[0,0,800,480],
                                  source=[700,476], stride=1440, span=685400)],
                     tick75=i*100+n, status=0 if n else 256, asserted=not n,
-                    number=i, expected=i, keys=100))
+                    number=i, expected=i, keys=STOCK_KEY_PIXELS, key=0xf818, primary565=STOCK_PRIMARY))
         rows.append(dict(event='clear', numbers=2))
         self.assertEqual(acquisition(rows)[0]['limit'], '0x84241800')
-        for index, key, val in [(2,'status',256), (3,'number',0), (4,'keys',0)]:
+        for index, key, val in [(2,'status',256), (3,'number',0), (4,'keys',0),
+                                (1,'keys',296777), (4,'primary565','0'*64),
+                                (2,'key',None), (2,'key',123)]:
             bad = deepcopy(rows)
             bad[index][key] = val
             with self.assertRaises(ValueError):

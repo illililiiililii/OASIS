@@ -7,7 +7,13 @@ from gd13my_countdown import DURATION, FPS
 from oasis74_camera import overlay_geometry73, state
 
 
-def key_count(display, run):
+# PC .061 GCF 674 fixture, visible pixels only, top to bottom. Never
+# substitute this image or key into a guest buffer.
+STOCK_KEY_PIXELS = 360777
+STOCK_PRIMARY = 'e1112dd4a4768bce1ec95fac052b05944fd448ed57fd9ca6678e1ace4879d02c'
+
+
+def key_count(display, run, proof=None):
     layout, _ = display.layout(display.active, run.contains_ram)
     if not layout or display.color_key is None or layout[1:3] != (800, 480):
         return None
@@ -18,6 +24,10 @@ def key_count(display, run):
     stride = layout[3]
     for offset in range(0, len(buf), stride):
         pixels.frombytes(buf[offset:offset+1600])
+    if proof is not None:
+        if len(pixels)!=800*480:
+            raise ValueError('incomplete active primary')
+        proof['primary565']=sha256(pixels).hexdigest()
     import sys
     if sys.byteorder != 'little':
         pixels.byteswap()
@@ -68,7 +78,7 @@ class FirstField:
         run.record('camera75', edge=edge, tick75=tick, seq=seq, epoch=run.starts,
                    isp=state(isp), dma=isp.last_dma, planes=planes,
                    primary=display.layout(display.active, run.contains_ram)[0],
-                   keys=key_count(display, run), alpha=display.global_alpha, key=display.color_key,
+                   keys=key_count(display, run, proof), alpha=display.global_alpha, key=display.color_key,
                    asserted=isp.irq_pending(), status=isp.read(isp.IRQ_STATUS, 4),
                    expected=expected, number=number, rgb=digest, **proof)
         if edge == 'w1c' and seq >= self.minimum_pairs and len(self.seen) >= 2:
@@ -125,6 +135,12 @@ def acquisition(rows):
                     raise ValueError('unverified LCD')
             elif r['number'] != r['expected'] or not r.get('keys', 1):
                 raise ValueError('stale LCD')
+            elif ('primary565' in r or r.get('key')==0xf818) and (
+                    r.get('key')!=0xf818 or r.get('keys')!=STOCK_KEY_PIXELS or
+                    ('primary565' in r and r['primary565']!=STOCK_PRIMARY)):
+                # The countdown is still legible if just the bottom 80
+                # rows are black. Legacy traces only have the key count.
+                raise ValueError('incomplete stock camera foreground')
             else:
                 numbers.add(r['number'])
                 if first is None:
