@@ -1,0 +1,179 @@
+{
+  "base": {
+    "mode": "control",
+    "stop": "guest_stopped",
+    "ticks": 24510314,
+    "steps": 3,
+    "consent": true,
+    "navigation_ready": true,
+    "virtual_writes": 1408,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 1,
+      "path_navi": 1,
+      "app_agree_navi2cubis": 1,
+      "onhardkey": 4,
+      "can create explorer": 0,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 0
+    },
+    "screens": {
+      "after-menu": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185",
+      "before-menu": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+      "before-position": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1"
+    },
+    "evidence": {
+      "outage-base.png": "5c5b8d53466ce4632d23c9f8fe2bbc4900a2eb611f9c3d6d0194a118f6620185"
+    }
+  },
+  "nav": {
+    "mode": "navigation",
+    "stop": "guest_stopped",
+    "ticks": 24504980,
+    "steps": 3,
+    "consent": false,
+    "navigation_ready": false,
+    "virtual_writes": 1629,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 1,
+      "path_navi": 0,
+      "app_agree_navi2cubis": 0,
+      "onhardkey": 0,
+      "can create explorer": 0,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 0
+    },
+    "screens": {
+      "after-menu": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b",
+      "before-menu": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b",
+      "before-position": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b"
+    },
+    "evidence": {
+      "outage-nav.png": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b"
+    }
+  },
+  "manager": {
+    "mode": "manager",
+    "stop": "guest_stopped",
+    "ticks": 24572145,
+    "steps": 3,
+    "consent": false,
+    "navigation_ready": false,
+    "virtual_writes": 0,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 0,
+      "path_navi": 0,
+      "app_agree_navi2cubis": 0,
+      "onhardkey": 0,
+      "can create explorer": 0,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 0
+    },
+    "screens": {
+      "after-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+      "before-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+      "before-position": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde"
+    },
+    "evidence": {
+      "outage-manager.png": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde"
+    }
+  },
+  "shell": {
+    "mode": "manager",
+    "stop": "guest_stopped",
+    "ticks": 31146797,
+    "steps": 3,
+    "shell_taps": 4,
+    "consent": false,
+    "navigation_ready": false,
+    "virtual_writes": 0,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 0,
+      "path_navi": 0,
+      "app_agree_navi2cubis": 0,
+      "onhardkey": 0,
+      "can create explorer": 0,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 0
+    },
+    "screens": {
+      "after-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+      "before-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+      "before-position": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde"
+    },
+    "evidence": {
+      "outage-shell.png": "351523698edab9ec03ea1b906a83582d49f4314d3eeef8e783fede577c126140"
+    }
+  },
+  "panel": {
+    "mode": "navigation",
+    "stop": "guest_stopped",
+    "ticks": 20383202,
+    "steps": 11,
+    "shell_taps": 0,
+    "consent": false,
+    "navigation_ready": false,
+    "virtual_writes": 1300,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 1,
+      "path_navi": 0,
+      "app_agree_navi2cubis": 0,
+      "onhardkey": 0,
+      "can create explorer": 1,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 1
+    },
+    "screens": {
+      "after-panel": "2714131a05d8bf5280410a5b0ea1fefa197a0da635ad023e911951340cf86e63",
+      "before-tap": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b"
+    },
+    "evidence": {
+      "outage-after-panel.png": "2714131a05d8bf5280410a5b0ea1fefa197a0da635ad023e911951340cf86e63"
+    }
+  },
+  "access": {
+    "mode": "navigation",
+    "stop": "guest_stopped",
+    "ticks": 25392414,
+    "steps": 11,
+    "shell_taps": 4,
+    "consent": false,
+    "navigation_ready": false,
+    "virtual_writes": 1711,
+    "installer": false,
+    "physical": false,
+    "events": {
+      "complete register process -- path_av": 1,
+      "path_navi": 0,
+      "app_agree_navi2cubis": 0,
+      "onhardkey": 0,
+      "can create explorer": 1,
+      "install.exe": 0,
+      "fault:": 0,
+      "systemshutdown": 1
+    },
+    "screens": {
+      "after-panel": "2714131a05d8bf5280410a5b0ea1fefa197a0da635ad023e911951340cf86e63",
+      "before-tap": "193bf50444d0ed11df2e70f7866ba6665d00cbcd5d5c441315e8798b0675a61b"
+    },
+    "evidence": {
+      "outage-desktop.png": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+      "outage-programs.png": "ff0ec7bc872e44644df6d05587214de5356f10419e37c1d7c54365fa7257bdc1",
+      "outage-shell.png": "351523698edab9ec03ea1b906a83582d49f4314d3eeef8e783fede577c126140"
+    }
+  }
+}
