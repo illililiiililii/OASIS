@@ -9,6 +9,7 @@ from io import StringIO
 
 import oasis87_media as m
 from oasis87_visit import task,describe
+import oasis87_visit as visit
 from test_oasis86_visit import fixture
 from oasis86_visit import template
 
@@ -185,6 +186,65 @@ class Portable(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self.command('issue')
         self.assertFalse(list(self.drive.iterdir()))
+
+    def test_disconnect_before_executable(self):
+        calls=[]
+        def guard():
+            calls.append(1)
+            if len(calls)==2:
+                raise OSError('unplugged after the ticket')
+        with self.assertRaises(OSError):
+            self.command('issue',guard)
+        self.assertTrue((self.drive/m.DIR/m.LOG).exists())
+        self.assertFalse(list((self.drive/m.DIR).glob('*.exe')))
+        self.assertFalse((self.job/'G1.issued').exists())
+        with self.assertRaisesRegex(ValueError,'전용 매체'):
+            self.command('issue')
+
+    def test_late_payload_change_before_executable(self):
+        def change():
+            p=self.drive/m.DIR/m.LOG
+            if p.exists():
+                p.write_bytes(b'truncated')
+        with self.assertRaisesRegex(ValueError,'직전 내용'):
+            self.command('issue',change)
+        self.assertFalse(list((self.drive/m.DIR).glob('*.exe')))
+
+    def test_no_new_kit_after_switch_while_recycling(self):
+        raw=gate()
+        self.record(raw)
+        self.panel(raw)
+        self.stage='SW'
+        def detached():
+            if not (self.drive/m.DIR).exists():
+                raise OSError('detached after retiring prior kit')
+        with self.assertRaises(OSError):
+            self.command('issue',detached)
+        self.assertFalse(list(self.drive.iterdir()))
+        self.assertEqual(m.evidence(self.job,'G1')[0][m.LOG],raw)
+        self.assertFalse((self.job/'SW.issued').exists())
+
+    def test_only_one_exe(self):
+        dst=self.drive/m.DIR
+        for kits in ({'log':b'a'},{'a.EXE':b'a','b.exe':b'b'}):
+            with self.assertRaisesRegex(ValueError,'단일'):
+                m.store(dst,kits)
+            self.assertFalse(dst.exists())
+
+    def test_departure_never_touches_a_device(self):
+        fixture=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis86/packages.json'
+        result=json.loads(fixture.read_bytes())
+        with patch.object(visit,'disk',side_effect=AssertionError), patch.object(visit,'packages',return_value=result), \
+             patch.object(visit,'_regular',return_value=type('Meta',(),{'st_size':72055334})), \
+             patch.object(Path,'open',side_effect=lambda *_:StringIO()),patch.object(visit,'file_digest') as digest:
+            digest.return_value.hexdigest.return_value='0'*64
+            with self.assertRaisesRegex(ValueError,'설명서 원본'):
+                visit.departure()
+            digest.return_value.hexdigest.return_value='856947cf2d329ec492d0fcf827d37faff9c492160d44de316e35578357a56d53'
+            self.assertIn('차량 작업은 계속 보류',visit.departure())
+            result['packages']['retain118']['writes_rb']=True
+            with self.assertRaisesRegex(ValueError,'구성 재검토'):
+                visit.departure()
 
     def test_trigger_wrong_unit_and_missing_check(self):
         (self.drive/'install.a').write_bytes(b'x')

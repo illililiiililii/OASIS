@@ -17,7 +17,7 @@ try {
     . ..\Ops\Enter-GD13MY.ps1
     $env:PYTHONPATH=Join-Path $repo 'tools'
     if ($SelfCheck) {
-        '0' | & $env:GD13MY_PYTHON -B -X utf8 tools/oasis87_visit.py
+        '12' | & $env:GD13MY_PYTHON -B -X utf8 tools/oasis87_visit.py
     } else {
         & $env:GD13MY_PYTHON -B -X utf8 tools/oasis87_visit.py
     }

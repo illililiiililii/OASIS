@@ -1,5 +1,6 @@
 """Korean PC console for a separate diagnostic disk. Installation is never authorized here."""
 import json
+from hashlib import file_digest
 from pathlib import Path
 import re
 import subprocess
@@ -8,6 +9,8 @@ from oasis86_brief import brief
 from oasis86_visit import _assess,_chain,template,observations
 from oasis86_sheet import PAGES,LABELS
 from oasis86_offline import verify
+from oasis86_recovery import packages
+from oasis61_field import _regular
 from gates47_results import inventory
 from oasis87_media import STAGES,ROOT,LOG,action,disk,evidence,kit,system,_local,seal,_read,observed,clock_evidence,observation,write_new
 
@@ -209,6 +212,31 @@ def task(job,cmd,stage):
                'A':'첫 사본 보관. 안전 제거·재연결 뒤 4번으로 독립 재독하세요.'}[cmd])
 
 
+def departure():
+    """Local sources only. Never inspect any attached USB in this mode."""
+    manual=_local(ROOT)/'A5MS1CKR10.pdf'
+    if _regular(manual).st_size!=72055334:
+        raise ValueError('내수 설명서 확인 필요')
+    with manual.open('rb') as reader:
+        if file_digest(reader,'sha256').hexdigest()!='856947cf2d329ec492d0fcf827d37faff9c492160d44de316e35578357a56d53':
+            raise ValueError('내수 설명서 원본 불일치')
+    result=packages()
+    lines=[brief(result)]
+    for key,label,count,rb in [('A009','I 설치',122,False),('retain118','R 보존형',118,False),
+                               ('return119','R 전체 APP',119,True)]:
+        item=result['packages'][key]
+        if (item['archive_files']!=count or item['writes_rb'] is not rb or
+                item['writes_manager'] is not True or item['installation']!='HOLD'):
+            raise ValueError('후보 구성 재검토 필요')
+        lines.append(f"{label}   APP {count}개   RBMedia "+('교체' if rb else '유지')+'   관리자 교체')
+    lines.extend([f'내수 설명서 일치  {manual}', '전면 키 17·19쪽    RESET 주의 24~25쪽    기종 296~297쪽',
+                  'D 진단용만 단계별 재사용   I·R 별도 보관   기존 Gate 0 보존',
+                  '두 R은 순정 관리자가 필요합니다. 특수·비상 설치를 시도하지 마세요.',
+                  '탈거 전 AVN센터에 Explorer 복귀와 APP·관리자 동시 장애 복구 수단을 확인하세요.',
+                  '차량 작업은 계속 보류합니다.'])
+    return '\n'.join(lines)
+
+
 def main():
     if not __debug__ or sys.platform!='win32':
         raise RuntimeError('Windows 개발 PC 필요')
@@ -222,9 +250,13 @@ def main():
         print(code,len(files),'개 원본 일치')
     print('0 종료   1 발급   2 발급본 대조   3 첫 수집   4 재수집·분석')
     print('5 보관본 분석   6 점검표 종합   7 전체 이력   8 장치 식별   9 별도 시각·화면 기록')
-    print('10 현장 점검표 기록   11 PC 보관 현황')
+    print('10 현장 점검표 기록   11 PC 보관 현황   12 출발 전 PC 자료 대조')
     choice=input('작업 번호  ').lstrip('\ufeff').strip()
     if choice=='0':
+        return
+    if choice=='12':
+        print('로컬 설명서 및 설치·복원 원본 전체를 대조합니다.')
+        print(departure())
         return
     cmd=ACTIONS[choice]
     name=input('현장 기록 번호 (영문·숫자 3~20자)  ').strip()

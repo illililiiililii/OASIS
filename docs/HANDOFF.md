@@ -36,6 +36,8 @@
 
 - 87-17 · AAC 열기 도중 시각·소유자가 바뀌면 재합류 기회를 잃는 경쟁을 PC open87에서 수정했다. 기존 4건 실패, 새 9가지 주입과 두 ARM DLL의 PCM 대조, 별도 선점 83건과 두 구성 사전 검사 통과. [AAC](research/gd13my-hardware-acceleration/oasis87/AAC.md)
 
+- 87-18 · 01 자체검사와 진단콘솔 12번에서 모비스 설명서와 3개 후보 전체를 오프라인 재검증한다. 진단용 D 전환 도중, EXE 직전 장치·키트 재검사를 추가했다. 55건·현장 바로가기와 같은 PS7 자체검사 통과. [현장 절차](research/gd13my-hardware-acceleration/oasis87/FIELD.md)
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

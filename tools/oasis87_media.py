@@ -138,11 +138,22 @@ def snapshot(folder,stage,used=True):
     return actual
 
 
-def store(folder,files):
+def store(folder,files,guard=None):
+    executables=[name for name in files if name.casefold().endswith('.exe')]
+    if len(executables)!=1:
+        raise ValueError('단일 진단 프로그램 필요')
+    exe=executables[0]
+    payload={n:v for n,v in files.items() if n!=exe}
     folder.mkdir()
-    # Ticket and data first. No executable until other entries have reached the media.
-    for name in sorted(files,key=lambda n:n.endswith('.exe')):
-        write_new(folder/name,files[name])
+    for name,raw in payload.items():
+        write_new(folder/name,raw)
+    # Re-check the disk, the root whitelist and all written inputs before
+    # leaving an executable on a volume. A detached drive must stop here.
+    if guard:
+        guard(False)
+    if tree(folder,payload)!=payload:
+        raise ValueError('실행 파일 직전 내용 불일치')
+    write_new(folder/exe,files[exe])
 
 
 def evidence(job,stage):
@@ -196,19 +207,20 @@ def capture(job,stage,root,letter):
 
 def replace(root,old,files,guard):
     """Only self-issued files matching *both* archived copies. No recursive removal."""
-    guard()
+    guard(not old)
     dst=root/DIR
     if old:
         if tree(dst,old)!=old:
             raise ValueError('교체 직전 불일치')
-        for name in sorted(old,key=lambda n:not n.endswith('.exe')):
+        for name in sorted(old,key=lambda n:not n.casefold().endswith('.exe')):
             checked(dst,True)
             p=dst/name
             if read_one(p)!=old[name]:
                 raise ValueError('교체 중 변경')
             p.unlink()
         dst.rmdir()
-    store(dst,files)
+        guard(True)
+    store(dst,files,guard)
     if tree(dst,files)!=files:
         raise ValueError('발급 실패')
 
@@ -338,9 +350,9 @@ def action(job,stage,identity,root,cmd,recheck):
             raise ValueError('직전 매체와 증빙 불일치')
         files,_=kit(stage)
         record=receipt(job,stage,identity)
-        def unchanged():
+        def unchanged(empty):
             recheck()
-            if system(root,empty=issued==0)!=meta:
+            if system(root,empty=empty)!=meta:
                 raise ValueError('발급하기 전에 매체 변경')
         # Exclusive claim on the PC before the first media write. A partial job
         # remains blocked for inspection rather than restarting automatically.
