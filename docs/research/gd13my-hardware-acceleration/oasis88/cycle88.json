@@ -1,0 +1,266 @@
+{
+  "seed": {
+    "entries": 119,
+    "marker": null,
+    "type2": true,
+    "settings": 18,
+    "pin": "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a"
+  },
+  "install_marker_source": "6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce",
+  "type2_sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+  "limit": "PC stock Type 2 seed. Restore fixture forks after apply, not after cold. No field release.",
+  "base_install": {
+    "source": "base88c",
+    "app_files": 125,
+    "volume_sha256": "800d9ff2580e1d25621b56dbfa19cc324783bcce19a984d60ec1fa3cc3ce7950",
+    "rbmedia_breaks": 0,
+    "applied": {
+      "pin": "3caaaeabf7b495798db52de68359756a80f598e6382c489e1eacf08de8023247",
+      "overlay_sectors": [
+        174241,
+        0,
+        0
+      ],
+      "app_count": 125,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker_delete": 4363464,
+      "budget": {
+        "0": {
+          "peak": 166000128,
+          "min_free": 96143872,
+          "final": 165504512,
+          "writes": 176963
+        },
+        "2": {
+          "peak": 266240,
+          "min_free": 65784832,
+          "final": 266240,
+          "writes": 0
+        }
+      },
+      "available_ram_B": {
+        "samples": 23,
+        "minimum": 121196544,
+        "last": 190152704
+      }
+    },
+    "cold": {
+      "pin": "14ee925d3c9e198379e55946cdeffdb94793c6c9401301de75183b9b39c4797e",
+      "overlay_sectors": [
+        0,
+        0,
+        893
+      ],
+      "app_count": 125,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "cold_menu": true,
+      "free_store_B": {
+        "samples": 821,
+        "minimum": 948952,
+        "last": 949120
+      }
+    }
+  },
+  "base_restore": {
+    "source": "return88base1",
+    "app_files": 119,
+    "fixture": {
+      "entries": 125,
+      "marker": "01",
+      "type2": true,
+      "settings": 18,
+      "pin": "eced4a4c1cb3739cee257b5fdf8fa06f41a5daf32ec92cf20f28a377b4330760"
+    },
+    "volume_sha256": "165dc30ebe137f62eb86d3838c387c75e4ee6a7c2d89d7f9130cba8e4440410f",
+    "rbmedia_breaks": 0,
+    "applied": {
+      "pin": "88996392ecc81f493e3c499350f53d93ce60532f619d60620e02577759b70514",
+      "overlay_sectors": [
+        173395,
+        0,
+        0
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker_delete": 4402953,
+      "budget": {
+        "0": {
+          "peak": 165575168,
+          "min_free": 96568832,
+          "final": 165078528,
+          "writes": 176143
+        },
+        "2": {
+          "peak": 266240,
+          "min_free": 65784832,
+          "final": 266240,
+          "writes": 0
+        }
+      },
+      "available_ram_B": {
+        "samples": 36,
+        "minimum": 121167872,
+        "last": 190148608
+      }
+    },
+    "cold": {
+      "pin": "fe6bef3ccb18e2d934ced85294c1ec79db0a0acb8f9c2b73543534627cfae1c6",
+      "overlay_sectors": [
+        0,
+        0,
+        878
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "cold_menu": true,
+      "free_store_B": {
+        "samples": 664,
+        "minimum": 948952,
+        "last": 949120
+      }
+    }
+  },
+  "enhanced_install": {
+    "source": "enhanced88a",
+    "app_files": 125,
+    "volume_sha256": "8743de8cf37d1728396229eeeaea1fef70c472dc49cabd991f8c97a367d27c9a",
+    "rbmedia_breaks": 16,
+    "applied": {
+      "pin": "0471ed1bd5c96a98615363a56262dcbb072a9f83cd1f0768878467eb164d2ecd",
+      "overlay_sectors": [
+        327076,
+        0,
+        0
+      ],
+      "app_count": 125,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker_delete": 6844078,
+      "budget": {
+        "0": {
+          "peak": 165590016,
+          "min_free": 96553984,
+          "final": 164317696,
+          "writes": 332374
+        },
+        "2": {
+          "peak": 266240,
+          "min_free": 65784832,
+          "final": 266240,
+          "writes": 0
+        }
+      },
+      "available_ram_B": {
+        "samples": 22,
+        "minimum": 122015744,
+        "last": 122015744
+      }
+    },
+    "cold": {
+      "pin": "a1364a032b4cb0c32ab4494bbe4a292bdcc451619bed8ce590aad01a5755f75d",
+      "overlay_sectors": [
+        0,
+        0,
+        1124
+      ],
+      "app_count": 125,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "cold_menu": true,
+      "free_store_B": {
+        "samples": 496,
+        "minimum": 948952,
+        "last": 949120
+      }
+    }
+  },
+  "enhanced_restore": {
+    "source": "return88enhanced1",
+    "app_files": 119,
+    "fixture": {
+      "entries": 125,
+      "marker": "01",
+      "type2": true,
+      "settings": 18,
+      "pin": "78949288ff30105d81293965c3d7a4a868875193c78d6df0b6f06adf125c1244"
+    },
+    "volume_sha256": "03d7a12312bccd079b34ab52f9cadf2031fbee1cebf78a8e44949f9d5b11c29b",
+    "rbmedia_breaks": 26,
+    "applied": {
+      "pin": "a56e705705e62f1829e567c8536ffa041008dc23093aff1c0c2222f39468fcc1",
+      "overlay_sectors": [
+        328548,
+        0,
+        0
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker_delete": 7071006,
+      "budget": {
+        "0": {
+          "peak": 165575168,
+          "min_free": 96568832,
+          "final": 165078528,
+          "writes": 333876
+        },
+        "2": {
+          "peak": 266240,
+          "min_free": 65784832,
+          "final": 266240,
+          "writes": 0
+        }
+      },
+      "available_ram_B": {
+        "samples": 51,
+        "minimum": 121184256,
+        "last": 190148608
+      }
+    },
+    "cold": {
+      "pin": "fccb5da888c6fc74fd2012a9a6b23ffc0181e34d28fff7736ab5311fe5feae69",
+      "overlay_sectors": [
+        0,
+        0,
+        895
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "cold_menu": true,
+      "free_store_B": {
+        "samples": 713,
+        "minimum": 948952,
+        "last": 949120
+      }
+    }
+  }
+}

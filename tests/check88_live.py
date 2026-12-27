@@ -15,7 +15,13 @@ def expected(kind):
 
 
 def paths(kind,final):
-    assert kind in PARTNERS and final in ('install-applied','install-cold','restore-applied','restore-cold')
+    assert kind in PARTNERS and final in ('install-applied','install-cold','restore-applied','restore-cold','branch-cold')
+    if final=='branch-cold':
+        trial=HOME/('return88'+kind+'1')
+        receipt=json.loads((trial/'restore-cold.json').read_bytes())
+        assert receipt['kind']==kind and receipt['phase']=='install-applied'
+        return paths(kind,receipt['phase'])+[(trial/'fixture.bin',receipt['synthetic_marker']['pin'])]+[
+            (trial/i/'writes.bin',receipt[i]['pin']) for i in ('restore-applied','restore-cold')]
     run=HOME/('base88c' if kind=='base' else 'enhanced88a')
     visit=json.loads((run/(final+'.json')).read_bytes())
     assert visit['kind']==kind and visit['seed']['pin']==SEED[1] and visit['ready']==SEED_READY[1]
@@ -69,7 +75,7 @@ def run(kind,final,tag,scenario='fixed'):
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
     out=ROOT/tag
     out.mkdir()
-    restored=final.startswith('restore')
+    restored=final.startswith('restore') or final=='branch-cold'
     with ExitStack() as stack:
         js=paths(kind,final)
         stack.enter_context(lab.hold(lab.STOCK,lab.MEDIA,js))

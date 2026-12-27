@@ -43,6 +43,28 @@ def edition_for(job):
     return match[1]
 
 
+CYCLE_HASH='a662a1e0e2215558bf45b1779d5932440989ca42730315523f0754f02835cfc6'
+
+
+def pc_limits(edition):
+    """This is PC evidence, never a measurement of the connected head unit."""
+    if edition not in PARTNERS:
+        raise ValueError('먼저 설치 구성을 확인하세요.')
+    raw=(DOC/'oasis88/cycle88.json').read_bytes()
+    if sha256(raw).hexdigest()!=CYCLE_HASH:
+        raise ValueError('가상 설치·복원 증빙 불일치')
+    facts=json.loads(raw)
+    rows=[]
+    for name,title in [('install','설치'),('restore','복원')]:
+        sample=facts[edition+'_'+name]
+        usage=sample['applied']['budget']['0']
+        rows.append(f"  {title} 중 최소 여유 {usage['min_free']/2**20:.2f} MiB · RBMedia 연속 배치 끊김 {sample['rbmedia_breaks']}곳")
+    return '\n'.join(['가상 CE 시험값 · 실물 여유 및 배치 별도 확인', *rows,
+        '복원은 PC에서 준비 상태를 모의했습니다. 파일 일치만으로 배치와 기능 복귀를 판정하지 마세요.',
+        '중단 위험 · 설치 표식이 사라진 뒤에도 쓰기 21건이 남았습니다.',
+        '후방 초기 경고문·가이드선, Explorer 정상 복귀, 관리자 장애 복구가 미확인입니다. 장착 보류'])
+
+
 def departure88(edition,manual):
     from oasis88_audit import audit
     reference(edition)
@@ -54,5 +76,6 @@ def departure88(edition,manual):
     rollback='118개 보존형 · 순정 RBMedia 해시와 배치 확인 필수' if edition=='base' else '119개 전체형 · RBMedia 포함'
     return '\n'.join([f'내수 설명서 일치   {manual}', 'D 진단 전용, I 설치 전용, R 복원 전용. 기존 Gate 0은 별도 보존',
                       'I  A010 '+target+' · 설치 후 APP 125개', 'R  '+rollback+' · 복원 후 순정 119개',
+                      pc_limits(edition),
                       '두 구성의 복원본을 혼용하지 마세요. 순정 관리자 동작 필수',
                       '버전별 해시 대조는 설치 승인이 아닙니다. 실물 I·R 작성과 삽입 보류'])

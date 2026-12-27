@@ -53,3 +53,17 @@ class TestProfiles(unittest.TestCase):
         self.assertRaises(ValueError,edition_for,Path('A010-enhanced-carA'))
         with patch('oasis88_field.PROFILE_HASH','0'*64):
             self.assertRaises(ValueError,reference,'enhanced')
+
+    def test_local_limits_are_pinned_to_the_edition(self):
+        from oasis88_field import pc_limits
+        a=pc_limits('base')
+        b=pc_limits('enhanced')
+        self.assertEqual(a.count('끊김 0곳'),2)
+        self.assertIn('끊김 16곳',b)
+        self.assertIn('끊김 26곳',b)
+        for report in (a,b):
+            self.assertIn('21건',report)
+            self.assertIn('장착 보류',report)
+        self.assertRaises(ValueError,pc_limits,'auto')
+        with patch('oasis88_field.CYCLE_HASH','0'*64):
+            self.assertRaises(ValueError,pc_limits,'base')
