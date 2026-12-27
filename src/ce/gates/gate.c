@@ -84,7 +84,7 @@ void i30_ce_entry(void){
        !ReadFile(output,check,pos,&got,0) || got!=pos || memcmp(ticket,check,pos)) stop(82);
     sync_log("BEGIN " TOOL);
 #ifdef GATE47
-    U attr=GetFileAttributesW(L"\\DiskA\\install.a");
+    U attr=GetFileAttributesW(WSTR("\\DiskA\\install.a"));
     if(attr!=~0U)fail("install.a_present");
     if(GetLastError()!=2)fail("install.a_unknown");
     sync_log("install.a_absent");

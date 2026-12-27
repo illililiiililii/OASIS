@@ -76,7 +76,8 @@ def tables(ff,work,seed,clip79=False,unroll81=False):
     return gen
 
 
-def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None, sat84=False):
+def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None, sat84=False,
+          bench86=None):
     if sat84 and not (cpu82=='cortex-a8' and clip79 and unroll81 and seed):
         raise ValueError('sat84 requires A8 + seeded unroll81')
     if cpu82 is not None and (not unroll81 or cpu82 not in ('arm1136jf-s','cortex-a8')):
@@ -151,7 +152,12 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cp
         args += [str(ff/'libavcodec'/(unit+'.c')) for unit in units]
         pe = dest.name=='i30lc50.dll'
         target = Path(work)/'lc.elf' if pe else dest
-        if pe:
+        if bench86 is not None:
+            if dest.name != 'aac_decode_bench.exe' or seed or cpu82 or dest.exists():
+                raise ValueError('fresh scalar standalone only')
+            from build_aac86 import link_bench
+            target,api=link_bench(Path(work),args,bench86)
+        elif pe:
             import build_ce_usb as build_usb
             from build_ce_minimal import import_assembly, native_sections, pe_image
             api=('VirtualAlloc','VirtualFree')
@@ -172,6 +178,10 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cp
                  str(ff/'libavutil/libavutil.a'),'-lm','-lc','-lgcc','-lnosys',
                  '-Wl,--end-group','-o',str(target)]
         subprocess.run(args,cwd=work,check=True)
+        if bench86 is not None:
+            from build_ce_minimal import native_sections, pe_image
+            with dest.open('xb') as out:
+                out.write(pe_image(*native_sections(target),api=api))
         if pe:
             sections,entry,directory,iat=native_sections(target)
             data=pe_image(build_usb.dll_sections(target,sections,dest.name,names),entry,directory,iat,api,dll=True)

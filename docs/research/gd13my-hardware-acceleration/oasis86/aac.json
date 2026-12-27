@@ -1,0 +1,32 @@
+{
+  "fixture": "adc109ab3ee760bc1152bdaf575b886ce72de69810e22ccaf1e06b6da3e8505d",
+  "files": {
+    "oasis43/aac_decode_bench.exe": "0dd92335745db6143aa3ac85c457dda6b3318cd01bb13ad1e248aee0c2c78883",
+    "oasis43/aac_decode_bench.log": "a4839c6f32f23fbdff1ce025c59650101cc20642d15f5fb6ba36752b4314e61f",
+    "oasis43/ffmpeg-lgpl.txt": "b634ab5640e258563c536e658cad87080553df6f34f62269a21d554844e58bfe"
+  },
+  "exe_bytes": 1052672,
+  "imports": [
+    "GetModuleFileNameW",
+    "CeGetVolumeInfoW",
+    "FindFirstStore",
+    "FindNextStore",
+    "FindCloseStore",
+    "CreateFileW",
+    "GetFileSize",
+    "SetFilePointer",
+    "ReadFile",
+    "WriteFile",
+    "FlushFileBuffers",
+    "CloseHandle",
+    "GetTickCount",
+    "ExitThread",
+    "GetFileAttributesW",
+    "GetLastError",
+    "VirtualAlloc",
+    "VirtualFree",
+    "GlobalMemoryStatus",
+    "QueryPerformanceCounter",
+    "QueryPerformanceFrequency"
+  ]
+}

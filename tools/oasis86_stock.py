@@ -21,11 +21,20 @@ def stick(stack, target, profile):
     from gd13my_usb_32k import staged_usb_32k
     from stage_gd13my_media import host_files
     from shutil import copytree
-    if profile not in ('Gate0', 'SW'):
+    if profile not in ('Gate0', 'SW', 'AAC'):
         raise ValueError('only unmodified diagnostic media')
     tree=target/'USB'
-    copytree(TARGET/profile/'USB',tree)
-    pins=check(tree,profile)['files']
+    if profile=='AAC':
+        from gates44_media import validate_pins
+        pins=json.loads((Path(__file__).resolve().parents[1] /
+                         'docs/research/gd13my-hardware-acceleration/oasis86/aac.json').read_bytes())['files']
+        validate_pins(ROOT/'aac86a/USB',pins)
+        copytree(ROOT/'aac86a/USB',tree)
+        validate_pins(tree,pins)
+    else:
+        check(TARGET/profile/'USB',profile)
+        copytree(TARGET/profile/'USB',tree)
+        pins=check(tree,profile)['files']
     files={k:dict(bytes=p.stat().st_size,sha256=pins[k]) for k,p in host_files(tree).items()}
     (target/'manifest.json').write_text(json.dumps(dict(files=files)))
     carrier=stack.enter_context((lab.BUILD/'oem-full-execution/stock-usb.img').open('rb'))
@@ -66,9 +75,15 @@ class Panel(home.Home):
             print('operator',t,parts,flush=True)
             if parts==['end']:
                 self.closing.set()
-            elif parts==['plug'] and self.shell and self.medium and not self.medium.controller.connected:
+            elif parts==['load96'] and self.shell and self.allow96 and self.medium.configuration:
+                # Second PC CPU model only. Keep the guest deadline and CSV evidence unchanged.
+                self.usb_clock_units=96000000
+                self.use_usb_clock()
+                self.allow96=False
+                print('post-mount 96M units/s',t,self.clock_ticks(),flush=True)
+            elif parts==['plug'] and self.shell and getattr(self,'medium',None) and not self.medium.controller.connected:
                 self.medium.controller.set_cable(True, high_speed=True)
-            elif parts==['unplug'] and self.medium and self.medium.controller.connected and self.medium.pending is None:
+            elif parts==['unplug'] and getattr(self,'medium',None) and self.medium.controller.connected and self.medium.pending is None:
                 self.medium.controller.set_cable(False)
             elif parts==['position']:
                 self.controls.put('position')
@@ -121,9 +136,11 @@ class Panel(home.Home):
             self.save('lcd')
 
 
-def run(tag, profile, assist, cold=None, warning=False):
+def run(tag, profile, assist, cold=None, warning=False, load96=False):
     if not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('stock86'):
         raise ValueError('fresh local tag required')
+    if load96 and (profile!='Gate0' or cold or warning):
+        raise ValueError('load comparison restricted to Gate0')
     if lab.disk_usage(lab.WORK).free<10<<30 or not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):
         raise ValueError('ROM, clock or space')
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -156,11 +173,13 @@ def run(tag, profile, assist, cold=None, warning=False):
                 virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                 assist_navi_start=assist,assist_touch_calibration=assist)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
-        g.medium=usb
+        if usb:
+            g.medium=usb
         g.warning=warning
+        g.allow96=load96
         g.boot_only=bool(cold)
         try:
-            result=g.run_window(1500)
+            result=g.run_window(5100 if load96 else 1500)
             print('stop',result['stop'],g.step,g.shell,g.stages,flush=True)
             if result['stop']!='guest_stopped' or not g.last_events or any(g.last_events[i] for i in (4,5,7)):
                 raise RuntimeError('unexpected guest stop')
@@ -176,9 +195,10 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('tag')
-    p.add_argument('--profile',choices=['Gate0','SW','none'],default='none')
+    p.add_argument('--profile',choices=['Gate0','SW','AAC','none'],default='none')
     p.add_argument('--assist',action='store_true',help='original PC NAVI start and touch helpers')
     p.add_argument('--cold',help='earlier stock86 virtual journal, no USB or panel sequence')
     p.add_argument('--warning',action='store_true',help='panel test before the virtual NAVI ready event')
+    p.add_argument('--load96',action='store_true',help='allow a second USB CPU model before starting the Gate0 hash scan')
     a=p.parse_args()
-    run(a.tag,a.profile,a.assist,a.cold,a.warning)
+    run(a.tag,a.profile,a.assist,a.cold,a.warning,a.load96)
