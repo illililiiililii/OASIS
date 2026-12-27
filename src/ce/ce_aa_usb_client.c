@@ -85,6 +85,15 @@ _Static_assert(offsetof(UsbFunctions, open_pipe) == 0x5c, "CE USB pipe function 
 _Static_assert(offsetof(UsbFunctions, bulk_transfer) == 0x74, "CE USB bulk function offset");
 _Static_assert(offsetof(UsbFunctions, close_transfer) == 0x90, "CE USB transfer cleanup offset");
 _Static_assert(sizeof(UsbRequest) == 8, "USB setup packet size");
+#ifdef OASIS_SETUP86
+#if !defined(OASIS_POLL86) || defined(I30_DEVICE_BUILD)
+#error setup86 requires the isolated PC poll86 candidate
+#endif
+typedef struct {
+    UsbRequest setup;
+    uint8_t payload[36];
+} Setup86;
+#endif
 #endif
 
 enum { USB_IN = 0x80, USB_NO_WAIT = 0x100, USB_SHORT_TRANSFER_OK = 0x200, USB_BULK = 2,
@@ -463,6 +472,15 @@ static int finish(UsbLink *link, CE_HANDLE transfer, unsigned capacity, int read
 #endif
 #ifdef OASIS_POLL86
     int closed = link->api->close_transfer(transfer);
+#ifdef OASIS_SETUP86
+    /* During enumeration and version exchange the polled setup, payload
+     * and version OUT may still belong to the driver, even after close. */
+    if (!job && (kind == USB_TRANSFER_CONTROL || kind == USB_TRANSFER_BULK_OUT) &&
+        (!completed || !closed)) {
+        link->retained86 = 1;
+        o50(81,kind,1,0);
+    }
+#endif
     /* No IN event before video, or after CreateEvent failed. Do not
      * release a polled destination across an unconfirmed cancellation. */
     if (kind == USB_TRANSFER_BULK_IN && !job && (!completed || !closed)) {
@@ -530,9 +548,26 @@ static int control(UsbLink *link, CE_HANDLE device, uint8_t code, uint16_t index
     CE_HANDLE transfer;
     if (!transfer_allowed(link))
         return 0;
+#ifdef OASIS_SETUP86
+    Setup86 *job;
+    if (link->retained86 || size > sizeof(job->payload) || (size && !data))
+        return 0;
+    job = LocalAlloc(0, sizeof(*job));
+    if (!job) return 0;
+    job->setup = request;
+    if (code != 51 && size) memcpy(job->payload, data, size);
+    transfer = link->api->vendor_transfer(device, 0, 0,
+               USB_NO_WAIT | (code == 51 ? USB_IN : 0U), &job->setup, size ? job->payload : 0, 0);
+    int ok = finish(link, transfer, size, 0, USB_TRANSFER_CONTROL) == (int)size;
+    if (link->retained86) return 0;
+    if (ok && code == 51 && size) memcpy(data, job->payload, size);
+    if (LocalFree(job)) return 0;
+    return ok;
+#else
     transfer = link->api->vendor_transfer(device, 0, 0,
                USB_NO_WAIT | (code == 51 ? USB_IN : 0U), &request, data, 0);
     return finish(link, transfer, size, 0, USB_TRANSFER_CONTROL) == (int)size;
+#endif
 }
 
 #ifndef I30_AOA_MANUFACTURER
@@ -573,18 +608,33 @@ static int start_accessory(UsbLink *link, CE_HANDLE device)
 static int write_link(void *opaque, const uint8_t *data, unsigned size)
 {
     UsbLink *link = opaque;
+#ifdef OASIS_SETUP86
+    uint8_t *request;
+#else
     uint8_t request[16];
+#endif
     unsigned i;
     if (!transfer_allowed(link)) {
         report_deadline(link, USB_TRANSFER_BULK_OUT);
         return -1;
     }
+#ifdef OASIS_SETUP86
+    if (link->retained86 || link->out65 || size > 16 || (size && !data))
+        return -1;
+    request = LocalAlloc(0,16);
+    if (!request) return -1;
+#else
     if (size > sizeof(request))
         return -1;
+#endif
     for (i = 0; i < size; ++i)
         request[i] = data[i];
-    return finish(link, link->api->bulk_transfer(link->output, 0, 0, USB_NO_WAIT,
+    int sent = finish(link, link->api->bulk_transfer(link->output, 0, 0, USB_NO_WAIT,
                   size, request, 0), size, 0, USB_TRANSFER_BULK_OUT);
+#ifdef OASIS_SETUP86
+    if (link->retained86 || LocalFree(request)) return -1;
+#endif
+    return sent;
 }
 
 #ifdef OASIS_DUPLEX65

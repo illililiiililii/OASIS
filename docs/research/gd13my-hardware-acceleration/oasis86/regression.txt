@@ -92,3 +92,4 @@ test_oasis86_stock
 test_oasis86_soak
 test_oasis86_bench
 test_ce_audio_preemption.AudioPreemption.test_poll86_retirement
+test_ce_audio_preemption.AudioPreemption.test_setup86_retirement
