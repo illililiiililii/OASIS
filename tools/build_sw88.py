@@ -1,6 +1,25 @@
-"""PC-only SW image, with the blocked DSP adapter and offline trust."""
+"""Build the PC-only SW image once. No implicit build or mutable path on import."""
 from pathlib import Path
 import build_ff10 as b
-b.OUT=Path('../Workspace/astra88/sw3').resolve()
-assert not b.OUT.exists()
-b.compile_test('stream23',strict57=Path('../Workspace/astra41/offline.json'),fusion58=True,trace58=True,reclaim59=True,prompt59=True,status61=True,observe61=True,stage64='late71',route77=True,lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True)
+
+
+def main():
+    repo=Path(__file__).resolve().parents[1]
+    dest=b.WORK/'astra88/sw3'
+    offline=b.WORK/'astra41/offline.json'
+    if (not __debug__ or repo!=Path.cwd() or dest.resolve()!=dest or dest.exists()
+            or offline.resolve()!=offline or not offline.is_file()):
+        raise ValueError('Require PC repository, local offline profile and a fresh sw3 output')
+    previous=b.OUT
+    try:
+        b.OUT=dest
+        b.compile_test('stream23',strict57=offline,fusion58=True,trace58=True,reclaim59=True,
+                       prompt59=True,status61=True,observe61=True,stage64='late71',route77=True,
+                       lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,
+                       borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True)
+    finally:
+        b.OUT=previous
+
+
+if __name__=='__main__':
+    main()

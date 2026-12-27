@@ -2,6 +2,8 @@
 
 ## OASIS 88 · PC A010
 
+- 88-10 · SW 빌드 도구의 import 시 자동 빌드를 제거하고 작업 폴더·기존 산출물·인증 프로필 경로를 검사한다. 컴파일 실패 시 다른 빌드의 출력 경로가 복구됨을 모의 시험했다. 현장 38건과 별도 재개·빌드 2건 통과. 네 구성의 누락 요청 84건, 후방 첫 8쌍 실패 8건, 7개 종료 관측 및 로컬 링크를 교차 검수했다.
+
 [88 통합 결과](research/gd13my-hardware-acceleration/oasis88/README.md) · [현장 절차](research/gd13my-hardware-acceleration/oasis88/FIELD.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis88/FEATURES.md) · [카메라](research/gd13my-hardware-acceleration/oasis88/CAMERA.md) · [실행 화면](research/gd13my-hardware-acceleration/oasis88/PRODUCT.md)
 
 - 88-9 · 실물 I/R 작성과 장착 보류. 기본형 base-paired·개선형 enhanced-compact만 선택하고 각자 retain118·full119를 쓴다. 폐기 후보 base-compact 제외. PC 88의 설치 직후 별도 복원 분기와 실사용 상태부터의 연속 메뉴 복원을 혼동하지 않는다. 새 세션에서는 완료된 설치·콜드 저널의 검증부터 시작한다.

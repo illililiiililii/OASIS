@@ -28,3 +28,24 @@ class TestPrepared(TestCase):
             self.assertEqual(js[-1],(HOME/'enhanced88a/restore-prepared/writes.bin','d'*64))
             verify.return_value=dict(ready,marker=None)
             self.assertRaises(AssertionError,prepared_checkpoint,chain,{}, {},'d'*64)
+
+    def test_import_and_builder_leave_shared_destination_unchanged(self):
+        from tempfile import TemporaryDirectory
+        import build_ff10
+        old=build_ff10.OUT
+        import build_sw88
+        self.assertEqual(build_ff10.OUT,old)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            profile=root/'astra41/offline.json'
+            profile.parent.mkdir()
+            profile.write_bytes(b'{}')
+            with patch.object(build_ff10,'WORK',root),patch.object(build_ff10,'compile_test') as call:
+                call.side_effect=RuntimeError('compile stub')
+                self.assertRaises(RuntimeError,build_sw88.main)
+                self.assertEqual(build_ff10.OUT,old)
+                self.assertTrue(call.call_args.kwargs['sw88'])
+                self.assertEqual(call.call_args.kwargs['strict57'],profile)
+                (root/'astra88/sw3').mkdir(parents=True)
+                self.assertRaises(ValueError,build_sw88.main)
+                call.assert_called_once()
