@@ -129,6 +129,13 @@ def review(profile,folder):
 
 if __name__=='__main__':
     try:
-        print(json.dumps(review(sys.argv[1],Path(sys.argv[2])),indent=2))
+        if len(sys.argv)<3 or sys.argv[3:] not in ([],['--brief']):
+            raise ValueError('unexpected arguments')
+        result=review(sys.argv[1],Path(sys.argv[2]))
+        if sys.argv[3:]:
+            from oasis86_brief import brief
+            print(brief(result))
+        else:
+            print(json.dumps(result,indent=2))
     except (ValueError,AssertionError,LookupError,OSError,StopIteration,ArithmeticError,RuntimeError,TypeError):
         sys.exit('HOLD - invalid or incomplete benchmark evidence')

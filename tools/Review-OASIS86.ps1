@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)]
     [ValidateSet('packages','chain','install-pre','install-post','return-pre','return-post','SW','AAC')]
     [string]$Stage,
-    [string]$Copies, [string]$Sheet, [string]$SW, [string]$AAC
+    [string]$Copies, [string]$Sheet, [string]$SW, [string]$AAC,
+    [switch]$Brief
 )
 $ErrorActionPreference = 'Stop'
 $anchor = Get-Item -LiteralPath $PSScriptRoot
@@ -42,6 +43,7 @@ try {
                 if ($AAC) { $params86 += @('--aac',$AAC) }
             }
         }
+        if ($Brief) { $params86 += '--brief' }
         & $env:GD13MY_PYTHON @params86
         $rc = $LASTEXITCODE
         if ($rc -eq 3) { Write-Warning 'STOP. Review blockers. Keep the original evidence.' }

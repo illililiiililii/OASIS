@@ -116,6 +116,24 @@ class Visit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.run_pair(raw.replace(b'month=1 ',invalid))
 
+    def test_field_brief(self):
+        from oasis86_brief import brief
+        stage='return-post'
+        raw=fixture(stage)
+        report=self.run_pair(raw,stage)
+        text=brief(report)
+        self.assertIn('중단',text)
+        self.assertIn('worksheet_required',text)
+        self.assertIn('119개',text)
+        self.assertNotIn('explorer.exe',text)
+        self.assertNotIn('sha256',text)
+        self.confirm(stage)
+        text=brief(self.run_pair(raw,stage,checklist=self.sheet))
+        self.assertIn('기술 검토만 가능',text)
+        self.assertIn('보류',text)
+        with self.assertRaises(ValueError):
+            brief(dict(report,installation='GO'))
+
     def test_both_copies_replaced_after_capacity_check(self):
         from oasis86_recovery import phase_report
         raw=fixture('return-post')

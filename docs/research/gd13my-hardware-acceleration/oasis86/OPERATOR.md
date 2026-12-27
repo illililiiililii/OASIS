@@ -15,6 +15,8 @@ Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86'
 
 매체를 제작하거나 파일을 복사하는 명령이 아니다. Gate 0 3개, SW 4개, AAC 3개와 PC 전용 패키지 44개씩이다. 쓰기나 삽입은 별도 절차다. 잘못된 드라이브 또는 원장 불일치 시 중단한다.
 
+모든 명령의 끝에 **-Brief**를 붙이면 현장용 한국어 요약이 나온다. 중단 코드와 설치 보류는 같다. 예를 들어 아래에서 첫 Gate 결과는 ` .\Review-OASIS86.ps1 -Stage install-pre -Copies $gate -Brief `로 확인한다. 표시된 CPU revision은 CE의 보고값이다. 실제 실리콘 리비전이나 현재 클럭으로 해석하지 않는다.
+
 ## 2. 복사본 입력
 
 Gate85 수집기가 인쇄한 실제 로컬 폴더 전체 경로를 사용한다. 한 단계당 별도 폴더를 사용하고 Gate 0 티켓을 재사용하지 않는다. SW·AAC도 별도 단계와 매체가 필요하다. SW 결과 폴더 아래 A와 B에 각각 USB 원본에서 OASIS43 폴더 전체를 독립적으로 한 번씩 복사한다. AAC도 다른 결과 폴더에 같은 방식으로 복사한다. PC 복사본에서 실행 파일을 열지 않는다. 기기의 로그 원본은 그대로 둔다.

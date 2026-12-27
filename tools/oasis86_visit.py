@@ -186,7 +186,10 @@ def main():
     p.add_argument('--sw',type=Path)
     p.add_argument('--aac',type=Path)
     p.add_argument('--template',action='store_true')
+    p.add_argument('--brief',action='store_true')
     x=p.parse_args()
+    if x.template and x.brief:
+        p.error('no measurements in a template')
     if x.stage=='packages':
         if x.template or x.gate or x.sheet or x.sw or x.aac:
             p.error('packages accepts no evidence')
@@ -201,7 +204,11 @@ def main():
         r=assess(x.gate,x.stage,x.sheet,x.sw,x.aac)
     else:
         p.error('local copies required')
-    print(json.dumps(r,indent=2))
+    if x.brief:
+        from oasis86_brief import brief
+        print(brief(r))
+    else:
+        print(json.dumps(r,indent=2))
     return 3 if r.get('decision')=='STOP' else 2 if 'decision' in r else 0
 
 
