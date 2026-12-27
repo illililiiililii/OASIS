@@ -30,6 +30,8 @@
 
 - 87-14 · 개선형 PC42는 후방 해제 후 지도가 지운 홈 자식 버튼 노출 검사를 다시 요청한다. [PC41 및 PC42 전면 비교](research/gd13my-hardware-acceleration/oasis87/PRODUCT.md). 5회 RGB 비교에서 버튼 영역만 변화, 동일 위치 탭 후 홈 전체 일치. 자동 복귀와 최초 검정은 미해결. A009 대비 UI 5개 해시 기록.
 
+- 87-15 · [가상 MMC 중간 상태에서 재부팅](research/gd13my-hardware-acceleration/oasis87/CYCLE.md). 마커 삭제 직후 21건을 제외한 두 경우 모두 지도가 정상 완료본과 같아도 이전 .up 파일이 남는다. 공식 [미국 MD 및 AVN 4.0 정비공문](research/gd13my-hardware-acceleration/oasis87/SOURCES.md)은 국내 GD의 관리자 부재 복구 근거가 아니다.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

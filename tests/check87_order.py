@@ -12,7 +12,7 @@ TRACES={
     'restore-applied':'bc2e208738b5b7859b38d28112912f06d02c03bd1b9a027c51c777e6c2275013',
 }
 
-def window(paths):
+def window(paths,snapshot=None):
     journal,pin=paths[-1]
     folder=journal.parent
     trace=folder/'oem.mmc'
@@ -103,6 +103,10 @@ def window(paths):
                               if seen.get(k)!=bytes.fromhex(expected.get(k,{}).get('sha256','')))
         assert '/install.a' not in seen and mismatches==[backup]
         assert previous['old'] and not previous['new'] and active==21
+        if snapshot is not None:
+            if snapshot:
+                raise ValueError('need an empty virtual overlay')
+            snapshot.update(cut)
         return dict(**stats,entry_offset=pos,initial_state=start_state,changes=changes,
                     first_final_match=clean,absent_before_final=active,
                     after_removal=post,hash_mismatch_at_removal=mismatches,manager_up=previous,

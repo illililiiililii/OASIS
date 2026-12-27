@@ -46,7 +46,21 @@ def profile(path):
     require(len(rows)>=19 and rows[-2]['event']=='clear','incomplete frame record')
     out=dict(evidence=ev,timing=release(ddi,rows,timing_only=True),sha256=sha256(raw).hexdigest(),
              same_after_reverse=screen['map']==screen['back'],**layers(rows))
-    if ev['mode'] not in ('enhanced','map39','station','rejoin','icon41','icon42'):
+    if path.name in ('compare87cutcamera','compare87cutcameraR'):
+        # Interrupted disk run: different protocol, no Settings action.
+        installed=path.name=='compare87cutcamera'
+        key='compare87app' if installed else 'compare87confirm'
+        ledger=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis87/screens.json'
+        ref=json.loads(ledger.read_bytes())[key]['evidence']['screenshots']['map']
+        cut=json.loads((path/'cut.json').read_bytes())
+        require(cut['evidence']==sha256((path/'evidence.json').read_bytes()).hexdigest(),'wrong cut')
+        require(cut['mode']==ev['mode']==('installed' if installed else 'after')
+                and cut['pending']==21 and cut['app_exact_without_up']==(123 if installed else 119)
+                and cut['settings']==ev['sha256'] and cut['up_before'] and cut['up_after']
+                and cut['media_writes'][:2]==[0,0] and not cut['install_request'],'cut state changed')
+        require(screen['map']==screen['back']==screen['settled']==ref,'different map after power cut')
+        out['interrupted']=cut
+    elif ev['mode'] not in ('enhanced','map39','station','rejoin','icon41','icon42'):
         ref={'before':TYPE2,'after':TYPE2,'installed':TYPE2_A009}
         require(screen['setting']==ref[ev['mode']],'type2 screenshot not recognized')
     for name,r in [('first8',rows[:17]+rows[-2:]),('extended',rows)]:

@@ -28,3 +28,12 @@
 [현대차 종료 공지](https://update.hyundai.com/KR/KO/updateNoticeView/bWj0vy)는 i30 2013을 포함하는 표준형 2세대 GD를 명시하고 2024년 12월 31일까지의 업데이트 제공을 공지했다. 모비스 1588-7278, 현대오토에버 1577-5159가 병기돼 있다. 일반 업데이트 종료가 정비용 재기록 지원 종료를 의미하지는 않는다. 이 방문에서는 현장 다운로드를 전제로 하지 않는다.
 
 신규 D의 헤더 확인에는 [Microsoft CreateFileW의 볼륨 접근 제약](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)과 [FileX User Guide의 Hidden Sectors 설명](https://download.microsoft.com/download/2/c/b/2cb3177a-fe68-4fd6-8d62-9411fb341982/Azure_RTOS_FileX_User_Guide.pdf#page=38)을 참고했다. 이 프로젝트가 선택한 매체 형상은 모든 FAT32 장치의 성립 조건이 아니다.
+
+## 북미 현대차 정비 공문에서 구분한 두 방식
+
+NHTSA 공개 원본을 별도로 내려받아 문서 종료와 파일 해시를 확인했다. 현장 매체에 넣지 않는다.
+
+- [HMA 14-01-050, 2014년 11월, PDF 7~10면](https://static.nhtsa.gov/odi/tsbs/2014/SB-10060615-2273.pdf#page=7). 미국 딜러용 Elantra MD 절차는 동작 중인 순정 설정에서 대상 버전을 확인한 뒤 전용 갱신 SD로 교체한다. 해당 카드의 자동 시작과 재부팅 후 버전 재확인이 명시돼 있다. GD .061의 USB와 플랫폼·사양이 다르고, APP 불능 상태의 시작 동작은 확인되지 않는다. 자동 인식만으로 부트 이전 복구 수단으로 분류하지 않는다. 4,100,420 B · `6f70574c7273ff5624b576614cdd389b1decfdf7142463ee75cdd16ce0515d0e`.
+- [HMA 21-01-080H, 2021년 12월, PDF 11~12면](https://static.nhtsa.gov/odi/tsbs/2021/MC-10206363-0001.pdf#page=11). 북미 AVN 4.0의 USIM 정보 정비에서 Recovery라는 이름의 SD가 나온다. 절차 D의 본체 설정·시스템 정보와 화면의 갱신 확인이 선행된다. 여기서 말하는 복구는 메뉴가 죽은 2세대 기기의 독립 복구와 다르다. 1,624,669 B · `19a398dd5f77b5dc838ec29281537b835f0cb10879526cfa54cd177d35dcee75`.
+
+.061에서는 실제 가상 관리자 부재 부팅과 [마커가 사라지는 순서](CYCLE.md)를 적용 기준으로 삼는다. 서비스센터에 '복구 USB가 있다'는 답만 받았을 때도 화면 메뉴 또는 관리자의 매체 감지가 반드시 필요한 절차인지와, 기동 불가 상태에서 장비로 별도 재기록 가능한지를 구분해 확인한다.

@@ -1,0 +1,174 @@
+{
+  "compare87cutcamera": {
+    "evidence": {
+      "mode": "installed",
+      "steps": 5,
+      "unchanged": true,
+      "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "order": "installed",
+      "screenshots": {
+        "back": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+        "camera": "63666c6a3b25c11556710949592a00addb92909253a703a832e8641af5ae5788",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376",
+        "settled": "415cd285b7dbea003292a70eb695598cc58197dacf7583c49b0863ed164b3376"
+      },
+      "assisted_boot": false,
+      "physical": false
+    },
+    "timing": {
+      "first": 20076818,
+      "last": 21014073,
+      "late": 4,
+      "stores": 287,
+      "irq": 287,
+      "stop": 21016432,
+      "first_release": 21016784,
+      "last_irq": 21014088,
+      "release_ticks": [
+        21016784,
+        21016800,
+        21016841
+      ],
+      "first_store": 2216128512,
+      "status_at_exit": 0,
+      "max_dma_to_w1c": 145,
+      "unit": "CE virtual tick",
+      "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+    },
+    "sha256": "9656d2046e65cd13c4867c45169d9a9cc0a96b171cf6bce3cc6f8fb4013819f5",
+    "same_after_reverse": true,
+    "edges": 128,
+    "first_full_warning": 8,
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "ticks": 20076818,
+        "layer": "fill",
+        "keys": 0,
+        "prefix_pixels": 0,
+        "number": null
+      },
+      {
+        "seq": 8,
+        "edge": "dma",
+        "ticks": 20099892,
+        "layer": "warning",
+        "keys": 360777,
+        "prefix_pixels": 384000,
+        "number": 7
+      }
+    ],
+    "interrupted": {
+      "mode": "installed",
+      "pending": 21,
+      "up_before": true,
+      "up_after": true,
+      "app_exact_without_up": 123,
+      "install_request": 0,
+      "settings": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "media_writes": [
+        0,
+        0,
+        1345
+      ],
+      "installed_on_vehicle": false,
+      "evidence": "16047b055617bc9da8e836bb72673ccdeee3da33d39a6724fa29901d02794d54"
+    },
+    "first8": "FAIL missing acquisition evidence",
+    "extended": {
+      "pairs": 64,
+      "numbers": 57,
+      "pa": "0x84177000",
+      "limit": "0x84241800",
+      "first_ticks": 84950
+    }
+  },
+  "compare87cutcameraR": {
+    "evidence": {
+      "mode": "after",
+      "steps": 5,
+      "unchanged": true,
+      "sha256": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "order": "after",
+      "screenshots": {
+        "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+        "camera": "14b30b003f4d6cf20b6b5bf6cbf8a796fd54117a8a23d843df542d7fcdae6796",
+        "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+        "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+        "settled": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+      },
+      "assisted_boot": false,
+      "physical": false
+    },
+    "timing": {
+      "first": 20062120,
+      "last": 21022443,
+      "late": 4,
+      "stores": 294,
+      "irq": 294,
+      "stop": 21023897,
+      "first_release": 21024314,
+      "last_irq": 21022456,
+      "release_ticks": [
+        21024314,
+        21024330,
+        21024348
+      ],
+      "first_store": 2216128512,
+      "status_at_exit": 0,
+      "max_dma_to_w1c": 62,
+      "unit": "CE virtual tick",
+      "scope": "ISP capture only, not DSP retirement, scanout or physical DMA"
+    },
+    "sha256": "3fe94ee38e8c407ae97da6b0f2aec9ee6b6b62fbbb570bd0f1dddafbd74ecabb",
+    "same_after_reverse": true,
+    "edges": 128,
+    "first_full_warning": 8,
+    "changes": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "ticks": 20062120,
+        "layer": "fill",
+        "keys": 0,
+        "prefix_pixels": 0,
+        "number": null
+      },
+      {
+        "seq": 8,
+        "edge": "dma",
+        "ticks": 20085194,
+        "layer": "warning",
+        "keys": 360777,
+        "prefix_pixels": 384000,
+        "number": 7
+      }
+    ],
+    "interrupted": {
+      "mode": "after",
+      "pending": 21,
+      "up_before": true,
+      "up_after": true,
+      "app_exact_without_up": 119,
+      "install_request": 0,
+      "settings": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "media_writes": [
+        0,
+        0,
+        1256
+      ],
+      "installed_on_vehicle": false,
+      "evidence": "55419a099ac642b6fc59ef5bd6a5cc9650d1cce677b9d1e0c7005e32e7e5531f"
+    },
+    "first8": "FAIL missing acquisition evidence",
+    "extended": {
+      "pairs": 64,
+      "numbers": 57,
+      "pa": "0x84177000",
+      "limit": "0x84241800",
+      "first_ticks": 84949
+    }
+  }
+}
