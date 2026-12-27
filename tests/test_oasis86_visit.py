@@ -101,6 +101,32 @@ class Visit(unittest.TestCase):
         raw=fixture('install-post').replace(b'207085568',b'207081472').replace(b'hour=1 ',b'hour=2 ')
         self.assertIn('device_geometry_changed',self.history({'install-post':raw})['blockers'])
 
+    def test_archive_alone_does_not_confirm_preferences(self):
+        self.history({})
+        folder=self.root/'forms'
+        folder.mkdir()
+        for phase in PHASE:
+            self.confirm(phase)
+            self.sheet.replace(folder/(phase+'.json'))
+        ok=chain(self.root,folder)
+        self.assertEqual(ok['worksheet_history'],list(PHASE))
+        self.assertEqual((ok['decision'],ok['installation']),('TECHNICAL_REVIEW_ONLY','HOLD'))
+        p=folder/'return-post.json'
+        d=json.loads(p.read_bytes())
+        for key in ('navigation_preferences','saved_locations','radio_and_volume','paired_devices','display_and_clock'):
+            d['observations'][key]='FAIL'
+            p.write_text(json.dumps(d))
+            result=chain(self.root,folder)
+            self.assertEqual(result['stopped_at'],'return-post')
+            self.assertEqual(result['decision'],'STOP')
+            self.assertEqual(result['blockers'],[key+'_FAIL'])
+            d['observations'][key]='PASS'
+        p.write_bytes((folder/'install-post.json').read_bytes())
+        self.assertEqual(chain(self.root,folder)['blockers'],['worksheet_invalid'])
+        (folder/'install-pre.json').unlink()
+        missing=chain(self.root,folder)
+        self.assertEqual((missing['stopped_at'],missing['worksheet_history']),('install-pre',[]))
+
     def test_stop_before_fetching_future_records(self):
         p=self.root/'install-pre'/'A'
         p.mkdir(parents=True)

@@ -13,7 +13,7 @@ class Checklist(unittest.TestCase):
         self.assertEqual(data['forms'],{k:template(k) for k in PHASE})
         self.assertEqual(data['pages'],PAGES)
         self.assertEqual(data['labels'],LABELS)
-        self.assertEqual(sum(len(f['observations']) for f in data['forms'].values()),66)
+        self.assertEqual(sum(len(f['observations']) for f in data['forms'].values()),76)
         for f in data['forms'].values():
             self.assertEqual(f['model'],'UNKNOWN')
             self.assertEqual(set(f['observations'].values()),{'UNKNOWN'})

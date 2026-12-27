@@ -15,7 +15,8 @@ COMMON=('model_and_update_state','parked_supply','rear_entry_and_release','warni
         'stock_media_calls','settings_recorded','service_entry','service_return','watchdog_and_cold_boot')
 BEFORE=('healthy_storage','rb_contiguous','independent_recovery','verified_separate_media',
         'no_active_faults','stock_reference_recorded')
-AFTER=('stock_navigation','radio_dmb_usb','bt_a2dp_hfp','reboot','user_settings_match')
+AFTER=('stock_navigation','radio_dmb_usb','bt_a2dp_hfp','reboot','user_settings_match',
+       'navigation_preferences','saved_locations','radio_and_volume','paired_devices','display_and_clock')
 PROJECTION=('aa_auth_display_touch','audio_guidance','aa_reverse_return','aa_radio_return','exit_reconnect')
 STOCK=('stock_app_only','no_update_prompt','stock_recovery_verified')
 LIMITS=('no_vehicle_actuation','no_install_approval','recovery_not_proven_without_app',
@@ -108,11 +109,11 @@ def inventory_snapshot(folder,phase):
     return result,raw
 
 
-def chain(root):
+def chain(root,sheets=None):
     """Reconcile separate Gate records after a return. Never authorizes the next stage."""
     root=_local(root)
     result=dict(phase='chain',installation='HOLD',decision='STOP',limits=LIMITS,
-                inventory_history=[],clock_source='unverified',unit_identity='not_proven')
+                inventory_history=[],worksheet_history=[],clock_source='unverified',unit_identity='not_proven')
     prior=[]
     last=None
     for stage in ('install-pre','install-post','return-pre','return-post'):
@@ -134,14 +135,25 @@ def chain(root):
                 problems.append('duplicate_gate_snapshot')
             if last is not None and start<=last:
                 problems.append('time_order_uncertain')
+        if not problems and sheets is not None:
+            # Only read a form after its paired APP inventory passed. Select
+            # a precise phase, never infer it from the most recent file.
+            try:
+                form=_local(sheets)/(stage+'.json')
+                problems.extend(observations(form,stage))
+            except (ValueError,OSError,LookupError,TypeError):
+                problems.append('worksheet_invalid')
         if problems:
             result.update(stopped_at=stage,blockers=problems)
             return result
         prior.append(raw)
         last=end
         result['inventory_history'].append(stage)
+        if sheets is not None:
+            result['worksheet_history'].append(stage)
     result.update(decision='TECHNICAL_REVIEW_ONLY',
-                  blockers=['check_individual_observations_clock_and_vehicle_identity'])
+                  blockers=['check_benchmarks_and_physical_evidence' if sheets is not None
+                            else 'check_individual_observations_clock_and_vehicle_identity'])
     return result
 
 
@@ -195,9 +207,9 @@ def main():
             p.error('packages accepts no evidence')
         r=packages()
     elif x.stage=='chain':
-        if not x.gate or x.template or x.sheet or x.sw or x.aac:
-            p.error('chain accepts only a local history root with --gate')
-        r=chain(x.gate)
+        if not x.gate or x.template or x.sw or x.aac:
+            p.error('chain requires --gate and optionally --sheet for the phase forms')
+        r=chain(x.gate,x.sheet)
     elif x.template:
         r=template(x.stage)
     elif x.gate:

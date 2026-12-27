@@ -14,16 +14,15 @@ FILES=('FIELD.md','OPERATOR.md','RECOVERY.md','ENTRY.md','AAC.md','gate-details.
        'guest.json','fm-map.png','fm-device.png','sw-details.png','returned-fm.png',
        'returned-rear.png','return86.json','front86.json','gate-result.png',
        'outage.json','outage-base.png','outage-nav.png','outage-manager.png',
-       'outage-after-panel.png','outage-desktop.png','outage-programs.png','outage-shell.png')
+       'outage-after-panel.png','outage-desktop.png','outage-programs.png','outage-shell.png',
+       'type1.png','type2.png')
 
 
-def make(tag='Field86'):
+def contents(tag):
     from oasis86_sheet import render
     if not re.fullmatch('Field86[a-z0-9]*',tag):
         raise ValueError('fresh local folder required')
-    path=_local(WORK/'astra86')/tag
-    path.mkdir()
-    pins={}
+    copies={}
     for p in [DOC/f for f in FILES]+[Path(__file__).with_name('Review-OASIS86.ps1')]:
         _regular(p)
         data=p.read_bytes()
@@ -36,32 +35,40 @@ def make(tag='Field86'):
                 return ']('+source.as_uri()+')'
             text=re.sub(r'\]\((\.\./[^)]+)\)',link,data.decode('utf-8'))
             data=text.replace("astra86\\Field86'",f"astra86\\{tag}'").encode('utf-8-sig')
-        destination=path/p.name
+        copies[p.name]=data
+    copies['00-CHECK.html']=render()
+    for stage in PHASE:
+        copies[stage+'.json']=json.dumps(template(stage),indent=2).encode('ascii')
+    for n,src in [('01-START.txt','FIELD.md'),('02-REVIEW.txt','OPERATOR.md')]:
+        copies[n]=copies[src]
+    pins={n:sha256(data).hexdigest() for n,data in copies.items()}
+    copies['local-files.json']=json.dumps(pins,indent=2,sort_keys=True).encode('ascii')
+    return copies
+
+
+def verify(tag):
+    # Never trust a new local-files.json supplied beside changed scripts.
+    copies=contents(tag)
+    path=_local(WORK/'astra86'/tag)
+    if {p.name for p in path.iterdir()}!=set(copies):
+        raise ValueError('unexpected operator file set')
+    for name,data in copies.items():
+        p=path/name
+        if _regular(p).st_size!=len(data) or p.read_bytes()!=data:
+            raise ValueError('operator file differs from PC reference: '+name)
+    return len(copies)
+
+
+def make(tag='Field86'):
+    copies=contents(tag)
+    path=_local(WORK/'astra86')/tag
+    path.mkdir()
+    for name,data in copies.items():
+        destination=path/name
         with destination.open('xb') as out:
             if out.write(data)!=len(data):
                 raise OSError('short copy')
-        if destination.read_bytes()!=data:
-            raise OSError('operator copy mismatch')
-        pins[p.name]=sha256(data).hexdigest()
-    page=path/'00-CHECK.html'
-    rendered=render()
-    with page.open('xb') as out:
-        if out.write(rendered)!=len(rendered):
-            raise OSError('worksheet copy')
-    if page.read_bytes()!=rendered:
-        raise OSError('worksheet verification')
-    pins[page.name]=sha256(rendered).hexdigest()
-    for stage in PHASE:
-        doc=path/(stage+'.json')
-        with doc.open('x',encoding='utf-8') as out:
-            json.dump(template(stage),out,indent=2)
-    for n,src in [('01-START.txt','FIELD.md'),('02-REVIEW.txt','OPERATOR.md')]:
-        data=(path/src).read_bytes()
-        with (path/n).open('xb') as out:
-            out.write(data)
-        pins[n]=sha256(data).hexdigest()
-    with (path/'local-files.json').open('x',encoding='utf-8') as out:
-        json.dump(pins,out,indent=2,sort_keys=True)
+    verify(tag)
     return path
 
 

@@ -10,6 +10,8 @@ EXPLAIN={
     'low_available_ram':'가용 RAM 부족',
     'no_interval_clock':'성능 측정 기준 시계 미확인',
     'worksheet_required':'해당 단계 점검표 미제출',
+    'worksheet_invalid':'단계별 점검표가 없거나 형식·단계 불일치',
+    'check_benchmarks_and_physical_evidence':'실물 동일성·시각·기능별 전후 자료와 SW·AAC 성능 확인 필요',
     'AAC_missing':'AAC 측정 누락',
     'SW_missing':'영상 복호 측정 누락',
     'AAC_deadline_review':'AAC 프레임 시간 초과 있음',
@@ -53,6 +55,8 @@ def brief(result):
         lines.append('실물 USB와 차량을 검사하지 않았습니다.')
     if 'inventory_history' in result:
         lines.append('대조한 이력  '+' → '.join(result['inventory_history']))
+        if result.get('worksheet_history'):
+            lines.append('단계별 점검표  '+' → '.join(result['worksheet_history']))
     if 'verified' in result:
         inv=result['verified']
         lines.append(f"APP 해시 일치  {inv['files']}개  {inv['bytes']:,} B   /   설정과 동작은 별도")

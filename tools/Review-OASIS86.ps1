@@ -27,6 +27,13 @@ try {
     try {
         $env:PYTHONPATH = Join-Path $repo 'tools'
         $params86 = @('-B','-X','utf8')
+        if ($anchor.Name -ne 'tools') {
+            $fieldRoot = Join-Path (Split-Path -Parent $repo) 'Workspace\astra86'
+            if ($anchor.Parent.FullName -ne $fieldRoot) { throw 'STOP. Wrong operator folder.' }
+            $check = 'import sys; from oasis86_offline import verify; print("PC reference files verified", verify(sys.argv[1]))'
+            & $env:GD13MY_PYTHON @params86 -c $check $anchor.Name
+            if ($LASTEXITCODE -ne 0) { throw 'STOP. PC reference set changed or missing.' }
+        }
         if ($Stage -in @('SW','AAC')) {
             if (!$Copies -or $Sheet -or $SW -or $AAC) { throw 'Only -Copies is accepted here.' }
             $params86 += @('tools/oasis86_bench.py',$Stage.ToUpperInvariant(),$Copies)
@@ -36,7 +43,7 @@ try {
                 if ($Copies -or $Sheet -or $SW -or $AAC) { throw 'No additional input for packages.' }
             } else {
                 if (!$Copies) { throw 'Missing -Copies with local evidence.' }
-                if ($Stage -eq 'chain' -and ($Sheet -or $SW -or $AAC)) { throw 'Only -Copies for chain.' }
+                if ($Stage -eq 'chain' -and ($SW -or $AAC)) { throw 'Use -Copies and optional -Sheet for chain.' }
                 $params86 += @('--gate',$Copies)
                 if ($Sheet) { $params86 += @('--sheet',$Sheet) }
                 if ($SW) { $params86 += @('--sw',$SW) }

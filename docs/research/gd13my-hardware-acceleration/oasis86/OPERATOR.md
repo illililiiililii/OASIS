@@ -13,7 +13,7 @@ Set-Location -LiteralPath 'D:\GD13MY-Dev-Interim\Workspace\astra86\Field86'
 .\Review-OASIS86.ps1 -Stage packages
 ~~~
 
-매체를 제작하거나 파일을 복사하는 명령이 아니다. Gate 0 3개, SW 4개, AAC 3개와 PC 전용 패키지 44개씩이다. 쓰기나 삽입은 별도 절차다. 잘못된 드라이브 또는 원장 불일치 시 중단한다.
+현장 폴더의 프로그램·설명·점검표 원본 전체를 개발 PC 저장소와 먼저 대조한다. 점검표 다운로드, 결과와 임의 파일은 이 폴더 바깥에 저장한다. 원본을 편집하거나 저장소가 달라지면 판독을 중단한다. 매체를 제작하거나 파일을 복사하는 명령이 아니다. Gate 0 3개, SW 4개, AAC 3개와 PC 전용 패키지 44개씩이다. 쓰기나 삽입은 별도 절차다. 잘못된 드라이브 또는 원장 불일치 시 중단한다.
 
 모든 명령의 끝에 **-Brief**를 붙이면 현장용 한국어 요약이 나온다. 중단 코드와 설치 보류는 같다. 예를 들어 아래에서 첫 Gate 결과는 ` .\Review-OASIS86.ps1 -Stage install-pre -Copies $gate -Brief `로 확인한다. 표시된 CPU revision은 CE의 보고값이다. 실제 실리콘 리비전이나 현재 클럭으로 해석하지 않는다.
 
@@ -82,3 +82,16 @@ $historyRoot = Read-Host 'Local root containing four phase directories'
 ~~~
 
 순정 119 → A009 123 → A009 123 → 순정 119의 정확한 해시 목록, 실행 중 시각 역행, 앞 기록 종료와 다음 시작의 순서, CPU·OS·화면·물리 RAM과 DiskA·2·3 블록 및 용량을 비교한다. USB와 가용 RAM, 남은 공간 등은 달라질 수 있다. 본체 시간은 미확인 값이며 별도 기준 시각과 함께 기록한다. 시간 재설정 등으로 순서가 모호해도 STOP으로 분리한다. 같은 사양의 다른 본체를 구분하는 일련번호 검사가 아니므로 실제 대상 및 이력은 직접 확인한다. 이 대조는 개별 점검표, 기능과 사용자 설정 검사, 별도 승인 절차를 대체하지 않는다.
+
+### 점검표를 함께 검토하려면
+
+기준선에서 내비설정의 경로 안내선 선택 표시와 미리보기, 안내 음량, 지도 설정, FM 프리셋, 소스, 등록 상태, 화면과 시간 설정을 확인한다. [Type 1](type1.png)과 [Type 2](type2.png)는 가상 CE 예시다. 현장에서 값을 변경할 필요는 없다. 개인정보는 기록하지 않는다. 자동 재생, 전화 연결과 경고음은 실제 동작까지 별도로 대조한다.
+
+점검표는 총 76항목이다. 파일을 내려받은 뒤 이력별 PC 폴더를 복사해 보관하고, 선택한 네 점검표의 사본 이름만 install-pre.json, install-post.json, return-pre.json, return-post.json으로 정리한다. 원본과 시각이 붙은 이름을 그대로 보존한다. 점검표 폴더와 로그 폴더는 따로 지정한다. 예전 66항목 초안은 설정별 증빙이 없어 중단된다.
+
+~~~powershell
+$forms = Read-Host 'Local directory with four phase forms'
+.\Review-OASIS86.ps1 -Stage chain -Copies $historyRoot -Sheet $forms -Brief
+~~~
+
+로그나 점검표 중 처음 불일치한 단계에서 중단한다. 모든 항목이 일치해도 기록을 남긴 실제 본체의 동일성, 별도 SW·AAC 성능, 실물 복귀 수단과 사용자 승인을 자동 판정하지 않는다.
