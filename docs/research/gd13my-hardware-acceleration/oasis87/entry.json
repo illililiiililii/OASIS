@@ -1,0 +1,76 @@
+{
+  "dispatch": {
+    "0x11": "0x1e7e8",
+    "0x12": "0x1e8e8"
+  },
+  "window": {
+    "close_fm_position_end": [
+      35749724,
+      38237482,
+      40360193,
+      43152846
+    ],
+    "after": "b89e7a20205dcefa739059cbd4196423295eb4e5a92ceca5be5fe5082ae3adf0",
+    "serial_after_launch": 776779,
+    "manager_tags_after_launch": 0,
+    "physical_recovery": false
+  },
+  "ddi": {
+    "kernel": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+    "module": "ddi.dll",
+    "panel_query": [
+      6,
+      800,
+      480
+    ],
+    "ddi_object": [
+      6,
+      1600,
+      480
+    ]
+  },
+  "virtual_gate": {
+    "start": 4000,
+    "parent": 3680,
+    "changed": 49,
+    "log_bytes": 24139,
+    "sha256": "1fd6200eea3e19186fc43556ca7175ac0066faa25b91fa85b65225285cb9b9b0",
+    "enabled_transitions": 1,
+    "observed": [
+      [
+        2214592512,
+        800,
+        480,
+        3200,
+        1534400
+      ]
+    ],
+    "virtual_only": true,
+    "physical_geometry": "unknown",
+    "admission": "STOP",
+    "flags": [
+      "screen_unconfirmed"
+    ],
+    "gate": {
+      "phase": "install-pre",
+      "files": 119,
+      "bytes": 165045242,
+      "inventory": "stock_app",
+      "installation": "HOLD",
+      "settings": "independent_check_required"
+    },
+    "end_request": [
+      20469536,
+      "e0010c"
+    ],
+    "rtc_activity": [
+      16821,
+      2,
+      0
+    ],
+    "bias": 540,
+    "start_utc": "2026-12-27T20:09:20",
+    "end_utc": "2026-12-27T20:10:33",
+    "independent_clock_confirmed": false
+  }
+}
