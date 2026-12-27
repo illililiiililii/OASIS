@@ -17,3 +17,12 @@
 ## 재현 조건
 
 개발 PC에서 PYTHONPATH에 tools와 tests를 순서대로 둔다. 새 태그로 python tools/oasis87_panel.py stock86v87example --clock --gate를 사용한다. 이전 회차의 화면 대조 절차로 Explorer 생성 후에만 가상 연결한다. 86과 같은 대용량 해시용 가상 CPU 옵션 load96, 종료 표시 후 가상 분리와 end. tests/check87_entry.py는 이번 로컬 자료의 원본 태그와 별도 A·B 재독본을 사용한다. 가상 파일과 개인 자료는 Git에 넣지 않는다.
+
+## 가상 전원 보고와 저장 상태 인계
+
+[확정 조건](../../../../tests/check87_restart.py) · [틱과 화면 해시](restart.json) · [제조사 문서 대조](SOURCES.md)
+
+- 동일 시드, FM1, 가상 RTC, 무매체, 제어군은 일반 지도에서 대기하고 실험군만 Explorer로 나갔다. 두 실행에서 모두 가상 UART로 11 → 12 → 현위치를 순서대로 보고했다. 11과 12의 함수 등록은 순정 관리자 ARM 실행으로 확인했다. 11의 데이터 바이트 00은 PC 대조 입력으로 실제 전장 캡처가 아니다.
+- 제어군은 OFF 보고 뒤 1,169틱에 E0/0C, 73,325틱에 E0/01을 내보내고 SystemShutdown에 진입했다. Explorer 실행군에서는 이 구간 새 시스템 요청과 관리자 로그 모두 0건이다. 각 4회 표본 내 LCD 변화가 없었다. 전원 유지 중 ON 보고만으로는 어느 쪽도 재부팅을 관찰하지 못했다. 실차 ACK, 전원 유지 및 절전 복귀 미판정.
+- stock86v87cold는 stock86v87a에서 창을 닫고 관찰을 마친 뒤 저장한 저널을 그대로 읽었다. 새 RAM·커널·가상 MICOM으로 부팅해 시스템 첫 요청 03·02, AV·NAVI 등록, [지도](cold-map.png) → [FM](cold-radio.png) → [메뉴](cold-menu.png) → 시스템정보 → [S/W 정보](cold-version.png)를 확인했다. 전면 키와 터치를 사용했다. NK와 btHAbigP 관련 Exception 기록 세 줄이 있어 전체 장치 정상 판정은 하지 않는다.
+- 검증한 것은 저장 상태가 후속 부팅을 막지 않았다는 점이다. 실행 중 재시작, 전원 노브, RESET, ACC 복귀 및 실제 완전 차단과 구분한다. 워치독이 정상 주기로 돌아오는지 정비 확인 전 차량에서 셸에 진입하지 않는다.

@@ -4,6 +4,8 @@
 
 - 87-1 · [순정 종료와 화면](research/gd13my-hardware-acceleration/oasis87/ENTRY.md). File → Close 뒤 FM·현위치 무복귀, E0/0C 관측. EpsonRtc를 연결하니 2026년이지만 bias +540. 순정 ARM에서 800×480 조회 뒤 1600폭 기본면으로 변경, 가상 LCD 800×480. 실기 시간·정상 복귀·무부팅 복구 미확인. 변경된 Type 2 전체 주기와 ACC 통지 대조 중.
 
+- 87-2 · 창 닫기 저널의 [새 부팅](research/gd13my-hardware-acceleration/oasis87/ENTRY.md)에서 지도·FM·메뉴·S/W .061 확인. 일반 화면에서만 가상 ACC OFF 보고에 관리자 종료 응답. 워치독·실제 전원 및 독립 복구 미확인으로 분해 보류. [2013년 내수 설명서](research/gd13my-hardware-acceleration/oasis87/SOURCES.md) PDF 296~297에서 800×480과 AV111A5DG 확인. astra87의 cycle87a 가상 설치 및 long87 PC DSP 관측은 진행 중.
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

@@ -1,0 +1,58 @@
+{
+  "dispatch": {
+    "0x11": "0x1e7e8",
+    "0x12": "0x1e8e8"
+  },
+  "after_explorer": {
+    "stage_ticks": [
+      22163533,
+      23451905,
+      24677985,
+      25926216
+    ],
+    "ce_delta": [],
+    "manager_lines": 0,
+    "frame_sha": "29f717514270bea3875a30976699cbc8ea9277d6ea4a3677113ed9543a407c1e",
+    "sampled_frames": 4,
+    "rail_transition": false
+  },
+  "control": {
+    "stage_ticks": [
+      19233445,
+      20456721,
+      21663215,
+      22882817
+    ],
+    "ce_delta": [
+      [
+        1169,
+        "e0010c"
+      ],
+      [
+        73325,
+        "e00101"
+      ]
+    ],
+    "manager_lines": 7,
+    "frame_sha": "5769242b5cb8f621bb231e97be125553189258fb3fab54ba7c54c55c24c36a59",
+    "sampled_frames": 4,
+    "rail_transition": false
+  },
+  "restart": {
+    "seed": "2bea6c338fbb6698cfdb8683726245e5d86249a865091054b1c24fee16a1c87c",
+    "first_ce": [
+      "e00103",
+      "e00102"
+    ],
+    "rgb": {
+      "map": "5a359d62a1df80b9558fb2c219b0af1725ef34e0a1da5fcb4e17f07b6f5a8c85",
+      "radio": "78e3ca76328a49c2f664ecff2d42a59aec7d6f4217adb028b2e6fd7246c1bd4d",
+      "menu": "b0b0bbe89c5ac9c82cf38e23dd67eb45bb0f104034ba9de1726e77659016cf72",
+      "info": "8ce7b7a424b40e3a4a11b7ee1414c823847e08d7a14b438751b0b5d9183be586",
+      "version": "64c7a5a872a595d5a892941c55aad6aebfe007c3fd17e7d9b8150c16d4532770"
+    },
+    "exceptions": 3,
+    "physical_watchdog_verified": false,
+    "physical_ACC_verified": false
+  }
+}

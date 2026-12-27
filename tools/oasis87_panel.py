@@ -7,6 +7,7 @@ from gd13my_rtc import EpsonRtc
 
 SEED='stock86gate'
 PIN='66ebdf11d7ed8444f580a79ecb0469bb2af82a7650994b6f70cf4b3fc316bb87'
+AFTER=('stock86v87a','2bea6c338fbb6698cfdb8683726245e5d86249a865091054b1c24fee16a1c87c')
 
 
 class Observe(stock.Panel):
@@ -50,6 +51,7 @@ class Observe(stock.Panel):
             self.log87('plane',active)
             self.last_plane=active
         if self.consent and not self.positioned and self.clock_ticks()>16800000:
+            self.save('pre-position')
             self.positioned=True
             self.controls.put('position')
             self.log87('panel','position')
@@ -86,13 +88,15 @@ class Observe(stock.Panel):
         self.next87=t+1200000
 
 
-def run(tag,clock=False,gate=False,return_only=False,acc=False):
+def run(tag,clock=False,gate=False,return_only=False,acc=False,after_shell=False):
+    seed,pin=AFTER if after_shell else (SEED,PIN)
     if (not tag.startswith('stock86v87') or not tag.isalnum() or not tag.isascii()
-            or (gate and (return_only or acc)) or stock.lab.file_hash(stock.lab.WORK/'astra62'/SEED/'cow.bin')!=PIN):
+            or (after_shell and (not return_only or acc))
+            or (gate and (return_only or acc)) or stock.lab.file_hash(stock.lab.WORK/'astra62'/seed/'cow.bin')!=pin):
         raise ValueError('invalid stock PC trial')
     with (patch.object(stock,'Panel',Observe),patch.object(Observe,'with_clock',clock),
           patch.object(Observe,'acc_trial',acc)):
-        stock.run(tag,'Gate0' if gate else 'none',False,cold=SEED,av_boot=True,fm=True,
+        stock.run(tag,'Gate0' if gate else 'none',False,cold=seed,av_boot=True,fm=True,
                   load96=gate,return_only=return_only)
 
 
@@ -102,5 +106,6 @@ if __name__=='__main__':
     p.add_argument('--clock',action='store_true')
     p.add_argument('--gate',action='store_true')
     p.add_argument('--return-only',action='store_true')
+    p.add_argument('--after-shell',action='store_true',help='new CE process from the File/Close journal')
     p.add_argument('--acc',action='store_true',help='virtual ACC report pair, unchanged power rails')
     run(**vars(p.parse_args()))
