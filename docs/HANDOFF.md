@@ -2,6 +2,10 @@
 
 ## OASIS 88 · PC A010
 
+[88 통합 결과](research/gd13my-hardware-acceleration/oasis88/README.md) · [현장 절차](research/gd13my-hardware-acceleration/oasis88/FIELD.md) · [35개 기능](research/gd13my-hardware-acceleration/oasis88/FEATURES.md) · [카메라](research/gd13my-hardware-acceleration/oasis88/CAMERA.md) · [실행 화면](research/gd13my-hardware-acceleration/oasis88/PRODUCT.md)
+
+- 88-9 · 실물 I/R 작성과 장착 보류. 기본형 base-paired·개선형 enhanced-compact만 선택하고 각자 retain118·full119를 쓴다. 폐기 후보 base-compact 제외. PC 88의 설치 직후 별도 복원 분기와 실사용 상태부터의 연속 메뉴 복원을 혼동하지 않는다. 새 세션에서는 완료된 설치·콜드 저널의 검증부터 시작한다.
+
 - 88-8 · 양쪽 콜드 저널의 공통 PE 6개 일치. ARM sat84 33+33 AU 최대 오차 0 LSB, 잔여 0 B. 별도 PC DSP 24회 864장, 55,296전송, 65초 유휴 끝 핸들 230. 복원 대기 단계가 중단되면 check88_cycle의 from-cold로 재검증된 설치 콜드 상태부터 별도 새 디렉터리에서 재개 가능. 두 콜드 검증과 손상된 증빙 거부 확인. 실기 절차는 [88 현장표](research/gd13my-hardware-acceleration/oasis88/FIELD.md).
 
 - 88-7 · PC44 설치본 실제 입력 22개 지점, 87 station 8화면 일치. 두 복원본은 순정 7장씩 일치. 후방 P0는 별도 실패로 유지. 개선형 초기 R 해제 이후에도 312회 추가 캡처 후 PCR OFF. 순정 복원 후 두 자료의 첫 DMA→전경 완성은 23,074·108,283틱. [후방](research/gd13my-hardware-acceleration/oasis88/CAMERA.md)과 [실행 화면](research/gd13my-hardware-acceleration/oasis88/PRODUCT.md) 참고.

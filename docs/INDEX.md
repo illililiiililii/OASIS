@@ -1,5 +1,7 @@
 # GD13MY 문서 색인
 
+- [OASIS 88 · A010 PC 설치와 복원, 후방 P0, 기능 및 현장 절차](research/gd13my-hardware-acceleration/oasis88/README.md)
+
 - [네이티브 아이콘 갱신·전화 및 DMB 벤치 검증](testing/GD13MY_NATIVE_ICONS.md)
 
 - [Hallmark 디자인 원칙과 WinCE 네이티브 UI 검증](testing/GD13MY_NATIVE_HMI_HALLMARK.md)

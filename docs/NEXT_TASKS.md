@@ -1,5 +1,7 @@
 # 다음 작업
 
+88 이후 · [다음 체크포인트](research/gd13my-hardware-acceleration/oasis88/README.md)에서 복원 대기 상태 모의와 실제 정상 메뉴 연속 시험을 구분한다. 후방 할당 전 지연과 DMA 후 기본면 표시 지연을 별도 대조하고 기본형 순정 외관과 실제 A010 통신·음향을 확인한다. [실차 선행 조건](research/gd13my-hardware-acceleration/oasis88/FIELD.md)이 해소되기 전 장착 보류.
+
 87 이후 · [정비 및 진단](research/gd13my-hardware-acceleration/oasis87/FIELD.md). 명판·셸 정상 종료와 관리자 없이 복구 가능한 정비 절차를 확보하기 전까지 탈거 보류를 권한다. PC는 마이 메뉴 입력 거부, 첫 검정·가이드, 실제 재생 조건의 AAC·USB·소유권을 우선한다. 아래 회차별 기록은 당시 기준이다.
 
 86 이후 · [현장 전제](research/gd13my-hardware-acceleration/oasis86/FIELD.md)와 [PC 검토 절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md)를 우선한다. 모비스 서비스 복귀·APP 불능 복구 확인과 실물 진단 USB 재삽입 대조 전 장착을 권하지 않는다. PC에서는 후방 경고 전경 준비 시점, 마지막 스레드의 소유자, setup86 격리 후 수명과 실폰 음악 재합류를 추적한다. 사용자 설정 변경 상태에서의 설치·복원 전체 주기와 A009 인증 자료 처리도 미확인이다. 아래 회차별 기록은 당시 기준이다.

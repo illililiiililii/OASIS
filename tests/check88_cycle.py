@@ -68,10 +68,31 @@ def cold_checkpoint(kind,prior,expected):
     return chain
 
 
-def run(kind,tag,mode='full'):
+def prepared_checkpoint(chain,prior,expected,pin):
+    # No synthetic fixture, missing sectors or caller-selected paths.
+    source=chain[-1][0].parent.parent
+    assert source==HOME/'enhanced88a' and chain[-1][0].parent.name=='install-cold'
+    assert len(pin)==64 and all(c in '0123456789abcdef' for c in pin)
+    phase=source/'restore-prepared'
+    journal=phase/'writes.bin'
+    assert phase.resolve()==phase and journal.resolve()==journal
+    previous=json.loads((source/'restore-prepared.json').read_bytes())
+    assert previous['kind']=='enhanced' and previous['restore-prepared']['pin']==pin
+    assert previous['install-cold']['pin']==chain[-1][1]
+    assert previous['install-applied']['pin']==chain[-2][1]
+    js=chain+[(journal,pin)]
+    verified=check_step(phase,js,expected,prior,'prepared')
+    assert verified==previous['restore-prepared'] and verified['marker']=='01'
+    return js,verified
+
+
+def run(kind,tag,mode='full',prepared_pin=None):
     if not __debug__ or kind not in PARTNERS or not tag.startswith(kind+'88') or not tag.isalnum():
         raise ValueError('fresh local A010 trial required')
-    assert mode in ('full','boot','from-cold')
+    assert mode in ('full','boot','from-cold','from-prepared')
+    assert (mode=='from-prepared')==(prepared_pin is not None)
+    if prepared_pin is not None:
+        assert kind=='enhanced'
     lab.RUN=HOME/tag
     assert lab.RUN.resolve()==lab.RUN
     lab.RUN.mkdir()
@@ -99,17 +120,20 @@ def run(kind,tag,mode='full'):
         summary[label]=info
         (lab.RUN/(label+'.json')).write_text(json.dumps(summary,indent=2))
         print('verified',label,len(tgt),info['pin'],flush=True)
-    if mode=='from-cold':
+    if mode in ('from-cold','from-prepared'):
         js=cold_checkpoint(kind,prior,expected)
         summary['continued_from']={path.parent.name:pin for path,pin in js[-2:]}
-        print('verified existing PC install, starting new menu path',flush=True)
+        print('verified existing PC install before rollback',flush=True)
     else:
         stage('install','applied')
         stage('install','cold')
         if mode=='boot':
             return
     assert review(PARTNERS[kind])==stock
-    stage('restore','prepared')
+    if mode=='from-prepared':
+        js,summary['restore-prepared']=prepared_checkpoint(js,prior,expected,prepared_pin)
+    else:
+        stage('restore','prepared')
     stage('restore','applied')
     stage('restore','cold')
 
