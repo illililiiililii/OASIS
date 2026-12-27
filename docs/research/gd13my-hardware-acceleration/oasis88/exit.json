@@ -1,0 +1,65 @@
+{
+  "manager": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "kernel": "272b17f49f8c3dd9854755b25a7e6f0173bffb9b53798126c1ecb3f025f7c91e",
+  "traces": [
+    [
+      [
+        "CreateProcessW",
+        0
+      ],
+      [
+        "TerminateProcess",
+        66,
+        100
+      ]
+    ],
+    [
+      [
+        "CreateProcessW",
+        0
+      ],
+      [
+        "CloseHandle",
+        4369
+      ],
+      [
+        "TerminateProcess",
+        66,
+        100
+      ]
+    ],
+    [
+      [
+        "CreateProcessW",
+        1
+      ],
+      [
+        "success_log"
+      ],
+      [
+        "TerminateProcess",
+        66,
+        100
+      ]
+    ],
+    [
+      [
+        "CreateProcessW",
+        1
+      ],
+      [
+        "success_log"
+      ],
+      [
+        "CloseHandle",
+        4369
+      ],
+      [
+        "TerminateProcess",
+        66,
+        100
+      ]
+    ]
+  ],
+  "scope": "Isolated ARM. Synthetic CreateProcessW result and prior handle, no system trap or power event."
+}

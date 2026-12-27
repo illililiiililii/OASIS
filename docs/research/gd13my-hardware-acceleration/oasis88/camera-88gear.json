@@ -1,0 +1,49 @@
+{
+  "source": "78a9a99c252a2ceb9eaa791411f031c91e269fba4ec8ffacfd14bafb061a4309",
+  "request": 20026695,
+  "clear": 21003003,
+  "states": [
+    {
+      "ticks": 941961,
+      "seq": 1,
+      "edge": "dma",
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "displayed": null
+    },
+    {
+      "ticks": 948515,
+      "seq": 3,
+      "edge": "dma",
+      "keys": 384000,
+      "warning": 0,
+      "guide": 0,
+      "displayed": 2
+    },
+    {
+      "ticks": 971589,
+      "seq": 10,
+      "edge": "dma",
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "displayed": 9
+    }
+  ],
+  "allocation": 924927,
+  "first_complete": {
+    "ticks": 971589,
+    "seq": 10,
+    "edge": "dma",
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "displayed": 9
+  },
+  "after_clear": 106,
+  "first8": "FAIL incomplete stock camera foreground",
+  "returned": null,
+  "closed": false,
+  "unassisted": true
+}

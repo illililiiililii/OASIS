@@ -78,7 +78,8 @@ class Panel(home.Home):
             with (self.output.parent/'rear86.jsonl').open('a',encoding='ascii') as stream:
                 stream.write(json.dumps(row)+'\n')
         cam=self.rear_camera
-        if not self.boot_only or not self.navigation_ready or self.shell or hasattr(self,'medium'):
+        if (not self.boot_only or (not self.navigation_ready and not getattr(self,'early_gear88',False))
+                or self.shell or hasattr(self,'medium')):
             raise ValueError('only the stock return trial, no mounted media')
         if op=='rear' and not hasattr(self,'camera64'):
             if self.ddi86:

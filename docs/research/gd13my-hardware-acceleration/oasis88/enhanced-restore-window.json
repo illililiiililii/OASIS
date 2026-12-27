@@ -1,0 +1,269 @@
+{
+  "old_rb_extent_commands_sectors": 152767,
+  "trace": "10afbb40898a586e8ae6490e1d6bcf73a06747d3a3c59b89df79d72a5800d685",
+  "journal": "a56e705705e62f1829e567c8536ffa041008dc23093aff1c0c2222f39468fcc1",
+  "commands": 11819,
+  "total_sectors": 333876,
+  "distinct": 328548,
+  "initial_diff": 0,
+  "mismatch_commands": 5424,
+  "first_equal": 1,
+  "peak_diff": 1,
+  "windows": 5424,
+  "first": [
+    [
+      2,
+      2
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      9,
+      9
+    ]
+  ],
+  "middle": [
+    [
+      5979,
+      5979
+    ],
+    [
+      5981,
+      5981
+    ]
+  ],
+  "last": [
+    [
+      11814,
+      11814
+    ],
+    [
+      11816,
+      11816
+    ],
+    [
+      11818,
+      11818
+    ]
+  ],
+  "entry_offset": 256,
+  "initial_state": [
+    true,
+    268435455,
+    268435455
+  ],
+  "changes": [
+    {
+      "command": 2,
+      "listed": true,
+      "fat": [
+        0,
+        268435455
+      ],
+      "pending_sectors": 323867,
+      "other": 323864
+    },
+    {
+      "command": 3,
+      "listed": true,
+      "fat": [
+        0,
+        0
+      ],
+      "pending_sectors": 323867,
+      "other": 323864
+    },
+    {
+      "command": 6,
+      "listed": true,
+      "fat": [
+        268435455,
+        0
+      ],
+      "pending_sectors": 323867,
+      "other": 323864
+    },
+    {
+      "command": 7,
+      "listed": true,
+      "fat": [
+        268435455,
+        268435455
+      ],
+      "pending_sectors": 323867,
+      "other": 323864
+    },
+    {
+      "command": 11798,
+      "listed": false,
+      "fat": [
+        268435455,
+        268435455
+      ],
+      "pending_sectors": 21,
+      "other": 19
+    },
+    {
+      "command": 11799,
+      "listed": false,
+      "fat": [
+        0,
+        268435455
+      ],
+      "pending_sectors": 20,
+      "other": 19
+    },
+    {
+      "command": 11800,
+      "listed": false,
+      "fat": [
+        0,
+        0
+      ],
+      "pending_sectors": 19,
+      "other": 19
+    }
+  ],
+  "first_final_match": 11819,
+  "absent_before_final": 21,
+  "after_removal": [
+    {
+      "command": 11799,
+      "relative": 3083,
+      "kind": "FAT",
+      "changed": 4
+    },
+    {
+      "command": 11800,
+      "relative": 7691,
+      "kind": "FAT",
+      "changed": 4
+    },
+    {
+      "command": 11801,
+      "relative": 334707,
+      "kind": "data_or_directory",
+      "changed": 2
+    },
+    {
+      "command": 11802,
+      "relative": 5602,
+      "kind": "FAT",
+      "changed": 123
+    },
+    {
+      "command": 11803,
+      "relative": 10210,
+      "kind": "FAT",
+      "changed": 123
+    },
+    {
+      "command": 11804,
+      "relative": 5603,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11805,
+      "relative": 10211,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11806,
+      "relative": 5604,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11807,
+      "relative": 10212,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11808,
+      "relative": 5605,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11809,
+      "relative": 10213,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11810,
+      "relative": 5606,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11811,
+      "relative": 10214,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11812,
+      "relative": 5607,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11813,
+      "relative": 10215,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11814,
+      "relative": 5608,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11815,
+      "relative": 10216,
+      "kind": "FAT",
+      "changed": 384
+    },
+    {
+      "command": 11816,
+      "relative": 5609,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11817,
+      "relative": 10217,
+      "kind": "FAT",
+      "changed": 383
+    },
+    {
+      "command": 11818,
+      "relative": 5610,
+      "kind": "FAT",
+      "changed": 97
+    },
+    {
+      "command": 11819,
+      "relative": 10218,
+      "kind": "FAT",
+      "changed": 97
+    }
+  ],
+  "hash_mismatch_at_removal": [
+    "/application/ucomh_new.up"
+  ],
+  "manager_up": {
+    "length": 496128,
+    "sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+    "old": true,
+    "new": false
+  },
+  "scope": "Whole virtual controller requests. Not physical power-loss order."
+}

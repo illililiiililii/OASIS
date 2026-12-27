@@ -8,7 +8,7 @@ from check85_front import stock85
 from oasis79_order import read
 
 
-def match85(frames,raw):
+def match85(frames,raw,*,camera88=False):
     if len(raw)!=768000:
         raise ValueError('foreground length')
     pixels=array('H',raw)
@@ -17,8 +17,9 @@ def match85(frames,raw):
     if len(pos)!=360777:
         raise ValueError('stock foreground key count')
     result=[]
-    fields=[e for e in frames if e['event']=='camera75' and e['seq']<=8]
-    if len(fields)!=16:
+    count=12 if camera88 else 8
+    fields=[e for e in frames if e['event']=='camera75' and e['seq']<=count]
+    if len(fields)!=count*2:
         raise ValueError('incomplete edge sequence')
     for idx,e in enumerate(fields):
         seq=idx//2+1
@@ -32,10 +33,15 @@ def match85(frames,raw):
                 e['alpha']!=[255,255] or e['key']!=0xf818):
             raise ValueError('unrecognized edge geometry')
         n=e['keys']
-        if type(n)!=int or not 0<=n<=len(pos):
+        # A completely keyed plane has no warning/guide pixels. Reconstruct
+        # it only for attribution, never substitute it for stock foreground.
+        key_only=camera88 and n==384000
+        if key_only and e['primary565']!=sha256(bytes((24,248))*384000).hexdigest():
+            raise ValueError('unverified bare camera')
+        if type(n)!=int or (not key_only and not 0<=n<=len(pos)):
             raise ValueError('invalid key count')
-        end=pos[n-1]+1 if n else 0
-        if end!=(pos[n] if n<len(pos) else len(pixels)):
+        end=pos[n-1]+1 if n and not key_only else 0
+        if not key_only and end!=(pos[n] if n<len(pos) else len(pixels)):
             raise ValueError('ambiguous boundary')
         luma=countdown_luma(e['expected'],720,576)
         buf=bytearray(len(luma)*2)
@@ -47,7 +53,7 @@ def match85(frames,raw):
         visible=bytearray(rgb[:end*3]+bytes(len(rgb)-end*3))
         for j in pos[:n]:
             visible[3*j:3*j+3]=direct[3*j:3*j+3]
-        if sha256(visible).hexdigest()!=e['rgb']:
+        if sha256(direct if key_only else visible).hexdigest()!=e['rgb']:
             raise ValueError('composite mismatch')
         result.append(dict(seq=seq,edge=e['edge'],tick=e['tick75'],rows=end//800,
                            column=end%800,keys=n,video=e['video_number'],lcd=e['number'],
