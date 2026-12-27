@@ -35,5 +35,7 @@ if __name__=='__main__':
     home.Home=Links85
     sys.argv[1:]=['--preview66',tag]
     profile = 39 if tag.startswith('link85post86') else (37 if tag.startswith('link85guard') else 36)
+    if tag.startswith('link85expose87'):
+        profile=42
     phone.main(audio50='claim56',offline55=tag,map65=profile)
     check(home.lab.WORK/'astra62'/tag)

@@ -32,6 +32,8 @@
 
 - 87-15 · [가상 MMC 중간 상태에서 재부팅](research/gd13my-hardware-acceleration/oasis87/CYCLE.md). 마커 삭제 직후 21건을 제외한 두 경우 모두 지도가 정상 완료본과 같아도 이전 .up 파일이 남는다. 공식 [미국 MD 및 AVN 4.0 정비공문](research/gd13my-hardware-acceleration/oasis87/SOURCES.md)은 국내 GD의 관리자 부재 복구 근거가 아니다.
 
+- 87-16 · PC42 안내 중지·재개 및 USB/BT 출력 설정 가상 CE 검증. 개선형과 fence87 합본 오프라인 검사 통과. 안내 중지 뒤에도 지도 홈 자식이 지워지는 독립 결함을 화면에서 포착했다. [PRODUCT](research/gd13my-hardware-acceleration/oasis87/PRODUCT.md)
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.

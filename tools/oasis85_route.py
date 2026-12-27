@@ -91,4 +91,6 @@ if __name__=='__main__':
     home.Home=Route85
     sys.argv[1:]=['--menu80',tag]
     version=39 if tag.startswith('ready85post86') else 37 if tag.startswith('ready85guard') else 22
+    if tag.startswith('ready85expose87'):
+        version=42
     phone.main(audio50='claim56',offline55=tag,map65=version)

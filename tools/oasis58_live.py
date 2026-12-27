@@ -756,6 +756,7 @@ if __name__=='__main__':
     parser.add_argument('--setup86', action='store_true', help='PC preflight: isolate setup and version requests')
     parser.add_argument('--fence87', action='store_true', help='PC preflight: stop after uncertain notified USB cancellation')
     parser.add_argument('--post86', action='store_true', help='PC39 navigation ownership, offline combined preflight')
+    parser.add_argument('--expose87', action='store_true', help='PC42 map child and media history, offline combined preflight')
     parser.add_argument('--paired84', action='store_true', help='offline enhanced 31 with sat84')
     parser.add_argument('--paired83', action='store_true', help='PC enhanced 30 with guarded resume and borrow83')
     parser.add_argument('--borrow83', action='store_true', help='PC only: retain a retired batch until its suffix is consumed')
@@ -775,6 +776,8 @@ if __name__=='__main__':
         parser.error('pack79/clip79/planes81/integer82 require --lc78')
     if args.fence87 and not (args.preflight and args.setup86):
         parser.error('fence87 requires offline setup86 preflight')
+    if args.expose87 and not (args.preflight and args.post86 and args.fence87):
+        parser.error('expose87 requires offline post86 + fence87 preflight')
     if args.setup86 and not (args.preflight and args.poll86):
         parser.error('setup86 requires offline poll86 preflight')
     if args.poll86 and not (args.preflight and args.borrow85):
