@@ -16,6 +16,8 @@
 
 - 86-7 · [폴링 수신 수명](research/gd13my-hardware-acceleration/oasis86/USB.md) borrow85에서 종료 후 스택 덮어쓰기를 ARM 실패 주입으로 재현. 별도 poll86에서 전용 512 B 및 불확실한 버퍼 격리, 후속 읽기 차단. sat84·DSP 기본형 및 개선형38 사전 검증 통과. 실폰·실기 검증 제외. 다음은 순정 후방 콜드 복귀 및 보강 회귀.
 
+- 86-8 · [64주기와 Windows 힙](research/gd13my-hardware-acceleration/oasis86/DSP.md). 2,304개 반환, 448개 추적 객체 회수. 61·64주기 host private 급등, 다섯 힙 할당량 동일. 후속 --ranges86은 종료 후 큰 예약별 커밋만 익명 집계한다. CE/실물 회수는 별도.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

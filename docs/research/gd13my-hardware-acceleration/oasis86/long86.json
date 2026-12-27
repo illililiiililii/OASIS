@@ -1,0 +1,291 @@
+{
+  "cycles": 64,
+  "retired": 2304,
+  "seconds": 4047.012,
+  "window": 10,
+  "resources": {
+    "private": {
+      "first": 78348288,
+      "last": 107569152,
+      "peak": 107569152,
+      "early": 78299136.0,
+      "late": 81201152.0
+    },
+    "rss": {
+      "first": 93159424,
+      "last": 121704448,
+      "peak": 121704448,
+      "early": 93974528.0,
+      "late": 95227904.0
+    },
+    "handles": {
+      "first": 237,
+      "last": 229,
+      "peak": 237,
+      "early": 229.0,
+      "late": 229.0
+    },
+    "threads": {
+      "first": 4,
+      "last": 1,
+      "peak": 4,
+      "early": 1.5,
+      "late": 1.0
+    },
+    "code": {
+      "early": 4096.0,
+      "late": 4096.0,
+      "low": 4096,
+      "peak": 4096,
+      "last": 4096
+    },
+    "writable": {
+      "early": 61822976.0,
+      "late": 64675840.0,
+      "low": 59527168,
+      "peak": 91054080,
+      "last": 91054080
+    },
+    "other": {
+      "early": 63488.0,
+      "late": 86016.0,
+      "low": 57344,
+      "peak": 106496,
+      "last": 77824
+    },
+    "blocks": {
+      "early": 315178.0,
+      "late": 315178.5,
+      "low": 315166,
+      "peak": 315350,
+      "last": 315182
+    },
+    "regions": {
+      "early": 196.0,
+      "late": 252.0,
+      "low": 140,
+      "peak": 261,
+      "last": 140
+    },
+    "allocated": {
+      "early": 16049362.0,
+      "late": 16061400.0,
+      "low": 16020528,
+      "peak": 16073160,
+      "last": 16061400
+    },
+    "committed": {
+      "early": 38617088.0,
+      "late": 43509760.0,
+      "low": 34877440,
+      "peak": 45604864,
+      "last": 44773376
+    },
+    "reserved": {
+      "early": 68911104.0,
+      "late": 68911104.0,
+      "low": 52330496,
+      "peak": 68911104,
+      "last": 68911104
+    },
+    "slack": {
+      "early": 22550548.0,
+      "late": 27448360.0,
+      "low": 18838636,
+      "peak": 29543464,
+      "last": 28711976
+    }
+  },
+  "irq": {
+    "read": 3072,
+    "w1c": 3072,
+    "transfers": 147456,
+    "distinct_reads": 147456,
+    "already_pending": 0,
+    "clear_without_distinct_read": 0,
+    "blocked_resets": 13824,
+    "released84": 448
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 78299136.0,
+      "writable": 61822976.0,
+      "blocks": 315178.0,
+      "allocated": 16049362.0,
+      "committed": 38617088.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 79349760.0,
+      "writable": 62849024.0,
+      "blocks": 315179.0,
+      "allocated": 16059656.0,
+      "committed": 38348800.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 79611904.0,
+      "writable": 63094784.0,
+      "blocks": 315182.0,
+      "allocated": 16061400.0,
+      "committed": 40804352.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 80326656.0,
+      "writable": 63805440.0,
+      "blocks": 315184.5,
+      "allocated": 16061400.0,
+      "committed": 43550720.0
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 81248256.0,
+      "writable": 64733184.0,
+      "blocks": 315180.0,
+      "allocated": 16061400.0,
+      "committed": 43026432.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 80601088.0,
+      "writable": 64079872.0,
+      "blocks": 315180.0,
+      "allocated": 16061400.0,
+      "committed": 42835968.0
+    }
+  ],
+  "released_objects": 448,
+  "trim": [],
+  "remaps_rejected": 6912,
+  "process_heaps": {
+    "count": {
+      "early": 5.0,
+      "late": 5.0,
+      "delta": 0.0,
+      "low": 5,
+      "peak": 5,
+      "last": 5
+    },
+    "allocated": {
+      "early": 16324010.0,
+      "late": 16334944.0,
+      "delta": 10934.0,
+      "low": 16294072,
+      "peak": 16348176,
+      "last": 16334944
+    },
+    "committed": {
+      "early": 44267520.0,
+      "late": 51224576.0,
+      "delta": 6957056.0,
+      "low": 39698432,
+      "peak": 53530624,
+      "last": 52158464
+    },
+    "reserved": {
+      "early": 77316096.0,
+      "late": 85704704.0,
+      "delta": 8388608.0,
+      "low": 60735488,
+      "peak": 85704704,
+      "last": 85704704
+    },
+    "slack": {
+      "early": 27941998.0,
+      "late": 34889632.0,
+      "delta": 6947634.0,
+      "low": 23383876,
+      "peak": 37195680,
+      "last": 35823520
+    },
+    "private_less_heap_commit": {
+      "early": 35022848.0,
+      "late": 29822976.0,
+      "delta": -5199872.0,
+      "low": 25874432,
+      "peak": 55410688,
+      "last": 55410688
+    },
+    "extra_commit": {
+      "early": 5451776.0,
+      "late": 7641088.0,
+      "delta": 2189312.0,
+      "low": 4526080,
+      "peak": 9129984,
+      "last": 7385088
+    }
+  },
+  "bands": [
+    {
+      "start": 1,
+      "end": 10,
+      "private": 78299136.0,
+      "count": 5.0,
+      "allocated": 16324010.0,
+      "committed": 44267520.0,
+      "slack": 27941998.0
+    },
+    {
+      "start": 11,
+      "end": 20,
+      "private": 79349760.0,
+      "count": 5.0,
+      "allocated": 16333200.0,
+      "committed": 46102528.0,
+      "slack": 29769196.0
+    },
+    {
+      "start": 21,
+      "end": 30,
+      "private": 79611904.0,
+      "count": 5.0,
+      "allocated": 16334944.0,
+      "committed": 49387520.0,
+      "slack": 33052576.0
+    },
+    {
+      "start": 31,
+      "end": 40,
+      "private": 80326656.0,
+      "count": 5.0,
+      "allocated": 16334944.0,
+      "committed": 52232192.0,
+      "slack": 35897248.0
+    },
+    {
+      "start": 41,
+      "end": 50,
+      "private": 81248256.0,
+      "count": 5.0,
+      "allocated": 16334944.0,
+      "committed": 51658752.0,
+      "slack": 35323808.0
+    },
+    {
+      "start": 51,
+      "end": 60,
+      "private": 80601088.0,
+      "count": 5.0,
+      "allocated": 16334944.0,
+      "committed": 50939904.0,
+      "slack": 34604960.0
+    },
+    {
+      "start": 61,
+      "end": 64,
+      "private": 93859840.0,
+      "count": 5.0,
+      "allocated": 16334944.0,
+      "committed": 52711424.0,
+      "slack": 36376480.0
+    }
+  ]
+}

@@ -75,7 +75,7 @@ def heaps86():
                 reserved=reserved,slack=committed-allocated)
 
 
-def sample():
+def sample(*, ranges=False):
     if sys.platform != 'win32' or c.sizeof(MBI) != 48:
         raise ValueError('requires a 64-bit Windows replay host')
     k = c.WinDLL('kernel32', use_last_error=True)
@@ -84,8 +84,16 @@ def sample():
     query.restype = c.c_size_t
     info = MBI()
     addr = 0
+    origins = {}
     values = dict(code=0, writable=0, other=0, regions=0)
     while query(addr, c.byref(info), c.sizeof(info)):
+        if ranges and info.kind == 0x20000 and info.state in (0x1000,0x2000):
+            # Group commit and reserve by allocation, without exporting addresses.
+            extent=origins.setdefault(info.origin,[0,0,0])
+            extent[0]+=info.size
+            if info.state==0x1000:
+                extent[1]+=info.size
+                extent[2]+=1
         if info.kind == 0x20000 and info.state == 0x1000:
             prot = info.protect & 255
             key = 'code' if prot & 0xf0 else 'writable' if prot in (4, 8) else 'other'
@@ -97,4 +105,9 @@ def sample():
     if c.get_last_error() != 87 or not values['writable']:
         raise OSError(c.get_last_error(), 'incomplete VirtualQuery walk')
     values['blocks'] = sys.getallocatedblocks()
+    if ranges:
+        if sum(x[1] for x in origins.values())!=sum(values[k] for k in ('code','writable','other')):
+            raise ValueError('private mapping totals')
+        values['arenas86']=[dict(span=s,committed=u,pieces=p)
+                            for s,u,p in sorted(origins.values(),reverse=True) if s>=4<<20]
     return values
