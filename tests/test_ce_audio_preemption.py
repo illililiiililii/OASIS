@@ -250,6 +250,9 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_stop65.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_usb_folder88_display(self):
+        self.run_arm('ce_folder88.c')
+
     def test_station87_frequency_history(self):
         self.run_arm('ce_station87.c')
 

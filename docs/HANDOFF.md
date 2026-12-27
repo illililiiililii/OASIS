@@ -2,6 +2,8 @@
 
 ## OASIS 88 · PC A010
 
+- 88-5 · A010 외부 PC45에서 USB 플레이어가 완전한 경로를 제공하면 파일명과 직전 폴더를 두 줄로 표시. ARM 단위 시험과 PC44 3개 해시 재현 통과, PC45 NAVI만 512 B 증가. 실제 경로 공급과 CE 재생은 미검증. A010은 PC44 유지.
+
 - 88-4 · 순정 119개 해시 복원 두 분기 통과. 설치 직후 사본에 복원 대기 상태를 재현한 별도 시험이며 실사용 연속 복원은 미확인. 두 복원에도 마지막 21건 누락 위험. 88gear에서 R은 지도 준비와 독립적으로 전달됐지만 첫 완전한 안내 표시는 10번째, 해제 후 검사 실패. 상시 P0 유지. Explorer 종료 호출 ARM 대조와 OEM 문서는 SERVICE.md 참고.
 
 - 88-3 · PC DSP의 ARM IRQ 및 출력 반환 중 shadow 소유자 교체 3건 재현 후 fail-closed 수정. test_oasis79_mail, test_oasis_surface, test_oasis_async, test_ce_audio_preemption, test_open87, test_resume61 총 174건 통과. 기존 wchar_t 링크 경고 유지. 순정 ARM .061 두 설치에서 표식 삭제 후 각각 21건 잔류. 하나씩 누락 시 FAT 사본 불일치 20, 체인 불량 1. 실물 HOLD.

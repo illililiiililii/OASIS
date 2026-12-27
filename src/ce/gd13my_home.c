@@ -347,6 +347,10 @@ static void paint_icon(CE_HANDLE dc, unsigned kind, int x, int y, uint32_t color
     DeleteObject(brush);
 }
 
+#ifdef OASIS_FOLDER88
+#include "experiments/folder88.h"
+#endif
+
 static void read_media_title(CE_WCHAR *title)
 {
     const volatile HomeRadioState *shared = home_state.radio_state;
@@ -445,9 +449,14 @@ static void paint_av(CE_HANDLE dc)
                         artist = &title[i+1];
                         break;
                     }
-            if (title[0] || status) {
+            CE_WCHAR *primary=title;
+#ifdef OASIS_FOLDER88
+            if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_USB)
+                primary=usb_caption88(title,&artist);
+#endif
+            if (primary[0] || status) {
                 i30_ui_text(dc,home_state.body,source_names[source],(CeRect){432,105,758,146},I30_UI_MUTED,0);
-                i30_ui_text(dc,home_state.heading,title[0] ? title : status,
+                i30_ui_text(dc,home_state.heading,primary[0] ? primary : status,
                             (CeRect){432,151,770,221},I30_UI_TEXT,TEXT_END_ELLIPSIS);
                 if (artist && *artist) {
                     i30_ui_text(dc,home_state.body,artist,(CeRect){432,231,760,266},I30_UI_MUTED,TEXT_END_ELLIPSIS);
