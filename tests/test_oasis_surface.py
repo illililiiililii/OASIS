@@ -329,6 +329,39 @@ class LeaseTest(unittest.TestCase):
         self.assertFalse(rec['fenced'])
         self.assertEqual(read(self.token+16,16),bytes(16))
 
+    def test_owner_transfer_during_irq_hash_cannot_publish(self):
+        from oasis_surface import ROTATING
+        for change in ('generation','peer','token','header'):
+            with self.subTest(change=change):
+                self.setUp()
+                self.ram.mem_write(self.token,struct.pack('<I',ROTATING))
+                self.start()
+                s=self.surface
+                s.dma(self.dst,PIXELS)
+                s.seal()
+                frame=s.complete(self.ram,self.reply)
+                read=self.ram.mem_read
+                def transfer(addr,n):
+                    view=read(addr,n)
+                    if addr==self.dst:
+                        if change=='generation':
+                            s.generation+=1
+                        elif change=='peer':
+                            self.ram.mem_write(self.token+32,b'R')
+                        elif change=='token':
+                            s.token+=32
+                        else:
+                            self.ram.mem_write(self.token,b'!')
+                    return view
+                self.ram.mem_read=transfer
+                s.acknowledge(self.ram)
+                self.assertFalse(frame['fenced'])
+                self.assertIsNone(s.published)
+                self.assertEqual(read(self.token+16,16),bytes(16))
+                self.assertEqual(read(self.token+48,16),bytes(16))
+                with self.assertRaises(ValueError):
+                    s.restart()
+
     def test_overlap(self):
         struct.pack_into('<I',self.request,4,START+4)
         with self.assertRaises(ValueError):

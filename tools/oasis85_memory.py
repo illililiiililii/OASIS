@@ -30,6 +30,51 @@ def process_heap():
                 reserved=status.reserved, slack=status.committed-status.allocated)
 
 
+def heaps86():
+    """Measure this isolated replay's Windows heaps, including non-default ones.
+
+    No heap walks, trim, or process handles. Discard the entire sample if the
+    list changes across the measurements. Do not export addresses.
+    """
+    if sys.platform != 'win32' or c.sizeof(MBI) != 48:
+        raise ValueError('requires a 64-bit Windows replay host')
+    k = c.WinDLL('kernel32', use_last_error=True)
+    get = k.GetProcessHeaps
+    get.argtypes = (c.c_uint32, c.POINTER(c.c_void_p))
+    get.restype = c.c_uint32
+    one = k.GetProcessHeap
+    one.restype = c.c_void_p
+    primary = one()
+    measure = k.HeapSummary
+    measure.argtypes = (c.c_void_p, c.c_uint32, c.POINTER(HeapSummary))
+
+    def snapshot():
+        handles = (c.c_void_p * 256)()
+        n = get(len(handles), handles)
+        if not 0 < n <= len(handles):
+            raise ValueError('invalid heap list')
+        result = set(handles[:n])
+        if primary not in result or None in result or len(result) != n:
+            raise ValueError('ambiguous heap set')
+        return result
+
+    handles = snapshot()
+    allocated = committed = reserved = 0
+    for handle in handles:
+        s = HeapSummary(c.sizeof(HeapSummary))
+        if not measure(handle, 0, c.byref(s)):
+            raise c.WinError(c.get_last_error())
+        if not s.allocated <= s.committed <= s.reserved:
+            raise ValueError('inconsistent heap sizes')
+        allocated += s.allocated
+        committed += s.committed
+        reserved += s.reserved
+    if snapshot()!=handles:
+        raise RuntimeError('unstable heap list')
+    return dict(count=len(handles),allocated=allocated,committed=committed,
+                reserved=reserved,slack=committed-allocated)
+
+
 def sample():
     if sys.platform != 'win32' or c.sizeof(MBI) != 48:
         raise ValueError('requires a 64-bit Windows replay host')

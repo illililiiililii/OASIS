@@ -175,24 +175,34 @@ class Surface:
                     input_sha256=self.input_hash, packed_sha256=sha256(data).hexdigest(), **coverage)
         # The caller enriches its log between reply and IRQ. Keep an independent
         # snapshot of all evidence used for publication.
-        self.pending = (item, item.copy(), valid and not drop and len(data)==PIXELS)
+        self.pending = (item, item.copy(), valid and not drop and len(data)==PIXELS,
+                        self.token, self.header, self.rotating)
         return item
 
     def acknowledge(self, cpu):
         if self.pending is None:
             raise ValueError('unexpected IRQ acknowledgment')
-        item, evidence, valid = self.pending
+        item, evidence, valid, address, header, rotating = self.pending
         self.pending = None
-        address = self.token
+        owner = (evidence['generation'], evidence['seq'], evidence['input_pa'],
+                 evidence['output_pa'], evidence['size'], address, header, rotating, evidence['input_sha256'])
+
+        def same_owner():
+            return (self.generation, self.seq, self.src, self.dest, self.length, self.token,
+                    self.header, self.rotating, self.input_hash) == owner
+
         # The guest can run after complete() and before the IRQ clear. A
         # matching trailer alone cannot attest the bytes ARM will consume.
         if (valid and all(item.get(k)==v for k,v in evidence.items()) and not self.foot.bad and not self.foot.size
-                and (self.generation, self.seq, self.src, self.dest, self.length) ==
-                    (item['generation'], item['seq'], item['input_pa'], item['output_pa'], item['size'])
+                and same_owner()
                 and self.lease_intact(cpu)
-                and sha256(cpu.mem_read(self.src, self.length)).hexdigest() == self.input_hash
-                and sha256(cpu.mem_read(self.dest, PIXELS)).hexdigest() == evidence['packed_sha256']
-                and not self.foot.bad and not self.foot.size):
+                and sha256(cpu.mem_read(evidence['input_pa'], evidence['size'])).hexdigest() == evidence['input_sha256']
+                and sha256(cpu.mem_read(evidence['output_pa'], PIXELS)).hexdigest() == evidence['packed_sha256']
+                # Reads of guest RAM can dispatch a callback. Recheck the lease
+                # at the publication boundary before writing either trailer.
+                and same_owner() and self.lease_intact(cpu) and same_owner()
+                and not self.foot.bad and not self.foot.size
+                and all(item.get(k)==v for k,v in evidence.items())):
             # A normal black second IDR is possible during AA startup.
             # The .061 startup clear adds 192000 stores ending at 83f08f78.
             black_retry = (self.seq == 2 and item['black'] and item['stores'] == PIXELS//4
@@ -202,8 +212,8 @@ class Surface:
             item['normal_black_retry'] = black_retry
             tail = pack('<4I',code,self.seq,self.dest,self.length)
             cpu.mem_write(address+16, tail)
-            if (bytes(cpu.mem_read(address,32)) != self.header[:16]+tail
-                    or self.foot.bad or self.foot.size):
+            if (bytes(cpu.mem_read(address,32)) != header[:16]+tail
+                    or self.foot.bad or self.foot.size or not same_owner()):
                 raise ValueError('unverified PC completion write')
             self.published = address
             item['fenced'] = True

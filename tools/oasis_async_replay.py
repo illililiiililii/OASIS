@@ -282,6 +282,7 @@ if __name__ == '__main__':
     p.add_argument('--count', type=int, default=6)
     p.add_argument('--memory85',action='store_true',help='sample private committed regions after teardown')
     p.add_argument('--heap85',action='store_true',help='sample default Windows heap after worker release')
+    p.add_argument('--heaps86',action='store_true',help='also sum heaps of this isolated PC replay')
     p.add_argument('--trim85',type=int,default=0,help='diagnostic only: minimize PC CRT heap every N retired sessions')
     p.add_argument('--lifetimes84', action='store_true',
                    help='check private Python object lifetimes after complete replay teardown')
@@ -303,6 +304,8 @@ if __name__ == '__main__':
         p.error('use assertions and 2 <= gop <= count <= 120')
     if args.heap85 and not args.memory85:
         p.error('--heap85 requires --memory85')
+    if args.heaps86 and not args.heap85:
+        p.error('--heaps86 needs --heap85')
     if args.trim85 and (not args.memory85 or not 2<=args.trim85<=args.repeat74):
         p.error('--trim85 N requires --memory85 and 2..repeat74')
     if args.memory85 and not args.lifetimes84:
@@ -360,6 +363,9 @@ if __name__ == '__main__':
             if args.heap85:
                 from oasis85_memory import process_heap
                 observations['heap85'] = process_heap()
+            if args.heaps86:
+                from oasis85_memory import heaps86
+                observations['heaps86'] = heaps86()
             if args.trim85 and (cycle+1)%args.trim85==0:
                 # No live session objects. Do not trim working sets or guest RAM.
                 before = proc.memory_info().private
