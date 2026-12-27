@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 86 · af5d87c 이후
+
+- 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.
