@@ -22,6 +22,8 @@
 
 - 86-10 · 오프라인 [점검 화면](research/gd13my-hardware-acceleration/oasis86/worksheet.png)과 [판독 절차](research/gd13my-hardware-acceleration/oasis86/OPERATOR.md). 로컬 Chrome 오프라인 4단계 66항목 변경·단계 격리·저장·파일 파싱과 화면 폭 340~1200 확인. A/B 동시 교체 중단 회귀. 실제 승인 기능 없음.
 
+- 86-11 · [stock86gate](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 전면 키에서 Gate 0 실행·분리와 가상 FAT 재독까지. 보존 교정·FM1 장치 응답, 기동 보조 없음, CPU 모형만 해시 전 96M으로 전환. 119개 일치, UTC·화면 조건으로 STOP. 실물 Gate 0 무변경.
+
 ## OASIS 85 · dce0599 이후
 
 - 85-1 · USB 2 재식별. 포맷 전 실측 시작점 32섹터로 84 오판 정정. 승인된 단일 매체 FAT32 포맷 후 검증 진행. 실기 HOLD.

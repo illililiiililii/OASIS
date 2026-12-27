@@ -186,5 +186,25 @@
       "low": 7997470,
       "high": 8002522
     }
+  },
+  "stock86gate": {
+    "start": 4000,
+    "parent": 3680,
+    "changed": 49,
+    "log_bytes": 24124,
+    "sha256": "dc47972e14b1600e9684b128e5be9952fe00eff5b614dc3ee5b2d1e9010b5c6f",
+    "decision": "STOP",
+    "blockers": [
+      "utc_invalid_or_unset",
+      "screen_unconfirmed"
+    ],
+    "verified": {
+      "phase": "install-pre",
+      "files": 119,
+      "bytes": 165045242,
+      "inventory": "stock_app",
+      "installation": "HOLD",
+      "settings": "independent_check_required"
+    }
   }
 }
