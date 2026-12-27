@@ -1,4 +1,4 @@
-"""Isolated .061 boot with one in-memory APP read fault. No updater/USB or persistent disk."""
+"""Isolated .061 boot with in-memory APP read faults. No updater/USB or persistent disk."""
 import json
 import os
 import sys
@@ -11,7 +11,7 @@ from oasis86_stock import PANEL, Panel, fm_powerup, lab, ROM, PINS, v
 from check86_faults import (FOLLOW_JOURNALS, FOLLOW_ROOT, STEPS, baseline, mount,
                             read_sectors, read_files, Partition, MANAGER, NAV, MARKER)
 
-MODES={'control':None,'navigation':NAV,'manager':MANAGER}
+MODES={'control':None,'navigation':NAV,'manager':MANAGER,'all87':'all-executables'}
 
 
 def source(stack,mode):
@@ -23,22 +23,33 @@ def source(stack,mode):
     parts,data=read_sectors(image,journals)
     reference={p:bytes.fromhex(x['sha256']) for p,x in baseline()['a009_app'].items()}
     target=MODES[mode]
+    if mode=='all87':
+        targets={p for p in reference if p.endswith('.exe')}
+        if len(targets)!=15 or not {NAV,MANAGER}.issubset(targets):
+            raise ValueError('unexpected executable inventory')
+    else:
+        targets={target} if target else set()
+    faults=set()
     with mount(image,parts,data,0) as fs:
         if read_files(fs)!=reference or len(reference)!=123 or fs.exists(MARKER):
             raise ValueError('expected the verified A009 PC trial after cold start')
-        if target:
+        if targets:
             paths={p.casefold():p for p in fs.walk.files('/')}
-            e=fs._get_dir_entry(paths[target])
-            lba=parts[0]['lba'][0]+fs.fs.get_data_cluster_address(e.get_cluster())//512
-    if target:
+            for path in targets:
+                e=fs._get_dir_entry(paths[path])
+                faults.add(parts[0]['lba'][0]+fs.fs.get_data_cluster_address(e.get_cluster())//512)
+    if len(faults)!=len(targets):
+        raise ValueError('shared or missing first sector')
+    for lba in faults:
         buf=Partition(image,parts[0]['lba'],data).sector(lba)
         if len(buf)!=512 or not buf.startswith(b'MZ'):
             raise ValueError('invalid fixture')
-        # Exactly one lost sector. Never emit this seed or any disk image.
+        # One unreadable header per target. Never emit this seed or any disk image.
         data[lba]=bytes(512)
+    if targets:
         with mount(image,parts,data,0) as fs:
             check=read_files(fs)
-            if (set(check)!=set(reference) or {k for k in check if check[k]!=reference[k]}!={target}):
+            if (set(check)!=set(reference) or {k for k in check if check[k]!=reference[k]}!=targets):
                 raise ValueError('unexpected change set')
     image.seek(0)
     first=lab.DISK_START_LBA
@@ -134,7 +145,7 @@ def run(mode,tag,extra=None):
     if extra is not None and (mode,extra) not in (('manager','--desktop'),('navigation','--panel'),
                                                   ('navigation','--panel-desktop')):
         raise ValueError('no interactive control for this profile')
-    if (not __debug__ or mode not in MODES or not tag.startswith('out86') or
+    if (not __debug__ or mode not in MODES or not tag.startswith('out87' if mode=='all87' else 'out86') or
             not tag.isascii() or not tag.isalnum() or lab.disk_usage(lab.WORK).free<10<<30):
         raise ValueError('PC trial conditions')
     if not all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK)):

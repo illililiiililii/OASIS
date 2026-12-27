@@ -1,0 +1,27 @@
+{
+  "mode": "all87",
+  "stop": "guest_stopped",
+  "ticks": 24517324,
+  "steps": 3,
+  "shell_taps": 0,
+  "consent": false,
+  "navigation_ready": false,
+  "virtual_writes": 0,
+  "installer": false,
+  "physical": false,
+  "events": {
+    "complete register process -- path_av": 0,
+    "path_navi": 0,
+    "app_agree_navi2cubis": 0,
+    "onhardkey": 0,
+    "can create explorer": 0,
+    "install.exe": 0,
+    "fault:": 0,
+    "systemshutdown": 0
+  },
+  "screens": {
+    "after-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+    "before-menu": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde",
+    "before-position": "89368b459928b6087ff2e317909c69955df72fa083d25625a79ffb9f6b11bdde"
+  }
+}

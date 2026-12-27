@@ -10,6 +10,8 @@
 
 - 87-4 · PC DSP Surface의 최초 토큰·입력 읽기 중 재진입, 세대·명령·짝 토큰 교체를 재현했다. 획득 중 재시작·재제출을 막고 읽기 전후 소유권이 같을 때만 전환한다. surface, IRQ84·86, soak84~86 단위 45건 통과. 하드웨어 캐시나 실제 전송 완료를 의미하지 않는다. 장시간 대조 실행 및 설치·복원 실험은 별도 진행 중.
 
+- 87-5 · check86_outage all87 out87full. A009의 관리자 포함 APP EXE 15개 동시 기동 실패를 RAM에서만 시험했다. 현위치·메뉴 전후 3장 바탕화면 일치, AV 등록/설치 실행 0회. 공식 복구 경로는 미확보다. [기록](research/gd13my-hardware-acceleration/oasis87/ENTRY.md).
+
 ## OASIS 86 · af5d87c 이후
 
 - 86-1 · [Explorer](research/gd13my-hardware-acceleration/oasis86/ENTRY.md) 순정 관리자의 전면 키 경로 발견. ARM 4조건, stock86a 정상 지도에서 전면 키 11회 → CE 탐색기·DiskA 목록 확인. 부팅 보조가 있었고 관리자 종료 경로다. 복귀·물리 사용 승인 아님. 무보조 부팅과 가상 진단 및 복귀 검증 중. 기존 실물 USB 미접촉.
