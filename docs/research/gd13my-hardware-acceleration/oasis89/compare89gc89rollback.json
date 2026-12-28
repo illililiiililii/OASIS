@@ -1,0 +1,189 @@
+{
+  "profile": "normalenhanced",
+  "mode": "original",
+  "input": 26000000,
+  "trace": "trace",
+  "breaks": 26,
+  "request": 26003115,
+  "clear": 27006436,
+  "bus": {
+    "alloc": 45155,
+    "dma": 66327,
+    "store_irq_pairs": 290,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 10225,
+    "pcr_off_after_clear": 12734,
+    "release_after_clear": 13061
+  },
+  "hash": "0507f860ba2fbe5ff6c3500ec38db9e2da488d52cdd36833be77f37dd1465cc2",
+  "first8": "FAIL missing acquisition evidence",
+  "first_image": {
+    "seq": 32,
+    "edge": "dma",
+    "tick": 168056,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_number": {
+    "seq": 32,
+    "edge": "dma",
+    "tick": 168056,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 32,
+    "edge": "dma",
+    "tick": 168056,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 66327,
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 32,
+      "edge": "dma",
+      "tick": 168056,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  ],
+  "pairs": 64,
+  "returned": true,
+  "boot_io": {
+    "requests": 8329,
+    "sectors": 123369,
+    "rb_sectors": 14732,
+    "host_ns": 904548100
+  },
+  "before_dma": {
+    "requests": 68,
+    "sectors": 212,
+    "rb_sectors": 142,
+    "host_ns": 5630000
+  },
+  "post_dma": {
+    "requests": 124,
+    "sectors": 1619,
+    "rb_sectors": 1501,
+    "host_ns": 9875700
+  },
+  "gear_io": {
+    "requests": 193,
+    "sectors": 1839,
+    "rb_sectors": 1643,
+    "host_ns": 15721000
+  },
+  "draw": [
+    [
+      143486,
+      "0x53780",
+      "0x54a0002"
+    ],
+    [
+      152382,
+      "0x5314c",
+      "0x54a0002"
+    ],
+    [
+      152382,
+      "0x53168",
+      "0x54a0002"
+    ],
+    [
+      152382,
+      "0x5317c",
+      "0x54a0002"
+    ],
+    [
+      152382,
+      "0x53180",
+      "0x54a0002"
+    ],
+    [
+      152422,
+      "0x53194",
+      "0x54a0002"
+    ],
+    [
+      153204,
+      "0x78d38",
+      "0x54a0002"
+    ],
+    [
+      153598,
+      "0x78db4",
+      "0x54a0002"
+    ],
+    [
+      153598,
+      "0x7f014",
+      "0x54a0002"
+    ],
+    [
+      153665,
+      "0x78290",
+      "0x54a0002"
+    ],
+    [
+      165458,
+      "0x78294",
+      "0x54a0002"
+    ],
+    [
+      165492,
+      "0x78db8",
+      "0x54a0002"
+    ],
+    [
+      165492,
+      "0x78dec",
+      "0x54a0002"
+    ],
+    [
+      165492,
+      "0x79090",
+      "0x54a0002"
+    ],
+    [
+      165492,
+      "0x790e0",
+      "0x54a0002"
+    ],
+    [
+      167334,
+      "0x79104",
+      "0x54a0002"
+    ]
+  ],
+  "completion": {
+    "navi_ready_at_R": true,
+    "end": 29511440,
+    "cpu_ns": 709421875000,
+    "wall_ns": 727640553400,
+    "reads": 8551,
+    "screenshots": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    }
+  }
+}
