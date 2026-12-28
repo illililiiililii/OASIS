@@ -81,7 +81,11 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None):
+    if _bench89 is not None:
+        if (not sw88 or not strict57 or OUT.parent!=WORK/'astra89' or not OUT.name.startswith('mtls89-')
+                or OUT.resolve()!=OUT or _bench89!=OUT/'public89.json' or _bench89.resolve()!=_bench89):
+            raise ValueError('benchmark requires private SW-only temporary build')
     if sw88 and not (open87 and fusion58 and stage64=='late71' and strict57 and route62 and not guide60):
         raise ValueError('A010 PC software profile requires reviewed open87 and navigation ownership')
     if open87 and not fence87: raise ValueError('open87 needs fence87')
@@ -145,6 +149,12 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
             identity=build.device_identity_header(strict57)
             if not identity.startswith('#define OASIS_CARSERVICE ') or sha256(identity.encode('ascii')).hexdigest()!=BINDING:
                 raise ValueError('unexpected offline enrollment')
+            if _bench89 is not None:
+                # Ephemeral virtual phone only. Compile the same CA + client + O/EKU
+                # checks. The original pinned profile remains mandatory and unchanged.
+                identity=build.device_identity_header(_bench89)
+                if not identity.startswith('#define OASIS_CARSERVICE '):
+                    raise ValueError('expected temporary mutual TLS enrollment')
             (src/'oasis_identity.h').write_text(identity,encoding='ascii')
             unit=src/'ce_aa_tls.c'
             unit.write_bytes(b'#define I30_DEVICE_BUILD 1\n#define OASIS_ENROLLED 1\n'+unit.read_bytes())

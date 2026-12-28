@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:14 KST · 별도 SW88 임시 시험 프로필의 빌드와 음성 조건 검증 4건 통과. Workspace/astra89/mix89b, cause89b, ist89a 확인 후 진행한다. 첫 mix89a의 RAM 파일 자르기 오류는 같은 크기 덮어쓰기로 수정했다. 물리 장치나 배포 후보에는 변경이 없다.
+
 - 20:04 KST · [정상 복원 34번 완성 및 조기 R 실패](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). early20은 129개 W1C 공백으로 실패. stall89a는 새 INTC/CPU 관측 전용이며 실패 시에도 Workspace/astra62/compare89stallA/stall89.json에서 IRQ 마스크와 CPU를 분리한다. cause89a는 PC44 입력 관찰 중. 재실행 전 두 작업의 out·err와 프로세스 확인.
 
 - 19:54 KST · 새 설치판 실제 순정 복원 119개 및 7개 저널 확인. check89_cycle의 별칭 처리 수정. shift20은 236개 모두 일치, 전체 완성 43번. 다음은 compare89normalR26, compare89early20의 check89_camera, check89_seek, check89_phase. normalR26은 check89_panel도 실행한다. 중복 기동 금지.
