@@ -1077,7 +1077,13 @@ static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE projection,
         bounds.right || bounds.bottom || !ClientToScreen(map,&origin) ||
         origin.x || origin.y || !GetClientRect(owner,&bounds) ||
         !full_map_client(bounds) || !ClientToScreen(owner,&render) ||
+#ifdef OASIS_SIBLING89
+        /* Same two renderer origins as the stock-map child button. No
+         * translation of touches and no arbitrary off-screen owners. */
+        (render.x && render.x!=SCREEN_WIDTH) || render.y) return 0;
+#else
         render.x || render.y) return 0;
+#endif
     return stock_home_active_shot()==12 && !stock_home_tpeg_visible() &&
            GetForegroundWindow()==front && stock_home_current_window()==map &&
            stock_home_map_window()==owner && FindWindowW(projection_class,0)==projection &&

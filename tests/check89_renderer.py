@@ -15,8 +15,14 @@ CANDIDATE=FOLDER/'renderer89.pc'
 EXPECTED='11f81313346129b15c1a3aba5524292862954c756fdde39948a9d9822a659171'
 
 
-def build():
-    if not __debug__ or FOLDER.resolve()!=FOLDER or CANDIDATE.exists():
+SIBLING=FOLDER/'sibling89.pc'
+OFFSET='eda93a9eb5a2d9b4c8db3a91e532640b4184e05d53b9fc162f9977fa40fdf853'
+
+
+def build(trial=46):
+    if trial not in (46,47):raise ValueError('PC Home candidates only')
+    target=CANDIDATE if trial==46 else SIBLING
+    if not __debug__ or FOLDER.resolve()!=FOLDER or target.exists():
         raise ValueError('new local PC build required')
     source=ROOT/'build/native-faces-lcd/app/GD13MY'
     pair=tuple((source/n).read_bytes() for n in ARCHIVE_NAMES)
@@ -25,27 +31,30 @@ def build():
     assert NAVI_EXE.casefold()==NAV
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    for trial in (44,46):
+    for variant in (44,trial):
         raw=center_map_clock(patch_navigation(original,cc,exp,native_clock=True,
             home54=True,home55=True,native55=True,home56=True,home58=True,
             home59=True,home60=True,home61=True,home62=True,home63=True,
-            map64=True,map65=trial))
+            map64=True,map65=variant))
         digest=sha256(raw).hexdigest()
-        print(trial,len(raw),digest,flush=True)
-        if trial==44:
+        print(variant,len(raw),digest,flush=True)
+        if variant==44:
             assert digest==PIN
         else:
-            assert digest!=PIN and digest==EXPECTED
-            with CANDIDATE.open('xb') as f:f.write(raw)
+            assert digest!=PIN and digest==(EXPECTED if trial==46 else OFFSET)
+            with target.open('xb') as f:f.write(raw)
 
 
-def install(image,parts,sectors,app):
+def install(image,parts,sectors,app,*,profile=True):
     from check89_layout import describe
     if not __debug__ or not isinstance(image,v.AppPartitionOverlay) or type(sectors) is not dict:
         raise ValueError('private COW only')
-    assert app[NAV].hex()==PIN and CANDIDATE.resolve()==CANDIDATE
-    raw=CANDIDATE.read_bytes()
-    assert sha256(raw).hexdigest()==EXPECTED and len(raw)==6205952
+    if profile is True:path_pc,wanted=CANDIDATE,EXPECTED
+    elif profile==47:path_pc,wanted=SIBLING,OFFSET
+    else:raise ValueError('unknown Home candidate')
+    assert app[NAV].hex()==PIN and path_pc.resolve()==path_pc
+    raw=path_pc.read_bytes()
+    assert sha256(raw).hexdigest()==wanted and len(raw)==6205952
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
         path,=[name for name in fs.walk.files() if name.casefold()==NAV]
@@ -60,12 +69,12 @@ def install(image,parts,sectors,app):
         with fs.openbin(path,'r+') as stream:
             assert stream.write(raw)==len(raw)
     with mount(image,parts,edited,0) as fs:
-        assert read_files(fs)==app|{NAV:bytes.fromhex(EXPECTED)}
+        assert read_files(fs)==app|{NAV:bytes.fromhex(wanted)}
         grown=clusters(fs)
         assert grown[:-1]==chain and len(set(grown))==len(grown)==len(raw)//512
         assert describe(fs)[0]==resource
     sectors.update(edited)
-    return dict(physical=False,source=PIN,trial=EXPECTED,extra_sectors=1)
+    return dict(physical=False,source=PIN,trial=wanted,extra_sectors=1)
 
 
 class Home46(Observed):
@@ -135,9 +144,11 @@ def run(tag,mode):
     if not __debug__ or not tag.startswith('mtls89render') or not tag.isalnum():
         raise ValueError('fresh local renderer observation required')
     guest=Touch46 if tag.startswith('mtls89renderTouch') else Home46
-    main(tag,'retire',mode,guest=guest,home=True,renderer=True)
+    profile=47 if tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset')) else True
+    main(tag,'retire',mode,guest=guest,home=True,renderer=profile)
 
 
 if __name__=='__main__':
     if sys.argv[1:]==['build']:build()
+    elif sys.argv[1:]==['sibling']:build(47)
     else:run(*sys.argv[1:])

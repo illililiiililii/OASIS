@@ -289,7 +289,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False):
     proof=art(image,parts,sectors,app) if art else None
     if renderer:
         from check89_renderer import install
-        proof=install(image,parts,sectors,app)
+        proof=install(image,parts,sectors,app,profile=renderer)
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     prefix='/Application/NAVI/'
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}

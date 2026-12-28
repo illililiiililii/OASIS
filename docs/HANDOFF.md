@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:56 KST · [22번 PC46](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 실제 178회 거부가 좌표 검사 이전에 발생. 세션 생성 시점의 소유자 기록과 대조 필요. PC47 ARM 경계만 확인. Publish 비교 부팅 중.
+
 - 04:52 KST · [Cadence 대조](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 2,466회 중 직전 화면 1회 잔류로 불일치. 후진 검정 유지. Publish 쌍의 파일 교체 검사 준비. PC46 첫 NAVI 지도에 홈 단추 누락, mtls89renderSplit1에서 검사 지점 별도 계수 중. 원본·차량 HOLD 유지.
 
 - 04:33 KST · Serial/SerialCells 전체 비교는 numbers=60/54로 실패. 다음은 check89_sync Cadence 및 CadenceFast, check89_invariance cadence로 화면 발행 순서도 대조한다.

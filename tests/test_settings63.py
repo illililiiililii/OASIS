@@ -47,6 +47,9 @@ class Settings63(unittest.TestCase):
     def test_active_shot_and_exact_parked_renderer(self):
         arm.AudioPreemption.run_arm(self,'ce_render89.c')
 
+    def test_sibling_map_origin(self):
+        arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SIBLING89')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 

@@ -1,0 +1,75 @@
+{
+  "tag": "mtls89renderKeys1",
+  "physical": false,
+  "proof": {
+    "physical": false,
+    "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+    "trial": "11f81313346129b15c1a3aba5524292862954c756fdde39948a9d9822a659171",
+    "extra_sectors": 1
+  },
+  "stage": "38205a2f2a9a1aa6d1744c68419690418466a2e86e6c77638ca8638425611faa",
+  "video": 30,
+  "goodbye": false,
+  "exit_seen": false,
+  "route": {
+    "phase": "park",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20136786,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "cdd919fc7414100cdf078108195f1b85fb936a5c9329432533f2de67adbfd1ff"
+      },
+      {
+        "tick": 20607948,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      }
+    ],
+    "counts": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "returned": false
+  },
+  "failed": "missing-Home",
+  "delta": {
+    "all_outside_clock": [
+      104,
+      7,
+      180,
+      61
+    ],
+    "entry_changed": true,
+    "other": null,
+    "other_pixels": 0
+  },
+  "screen": "711d94885bcad7f638fb6359490be35beb93dc038916d22a9dad0aeab80d25ea"
+}

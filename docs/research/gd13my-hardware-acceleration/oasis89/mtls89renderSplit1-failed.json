@@ -1,0 +1,129 @@
+{
+  "physical": false,
+  "trial": "11f81313346129b15c1a3aba5524292862954c756fdde39948a9d9822a659171",
+  "tick": 20864831,
+  "failure": "no-confirmed-map-within-8s",
+  "counts": [
+    [
+      "park",
+      "request",
+      "reached",
+      179
+    ],
+    [
+      "park",
+      "shot",
+      "map",
+      179
+    ],
+    [
+      "park",
+      "binding",
+      "reached",
+      179
+    ],
+    [
+      "park",
+      "safe",
+      "reached",
+      179
+    ],
+    [
+      "park",
+      "tpeg_clear",
+      "reached",
+      179
+    ],
+    [
+      "park",
+      "dispatch",
+      "reached",
+      1
+    ],
+    [
+      "park",
+      "reply",
+      "handled",
+      1
+    ],
+    [
+      "park",
+      "split",
+      "reached",
+      178
+    ],
+    [
+      "park",
+      "geometry",
+      "reached",
+      178
+    ],
+    [
+      "park",
+      "foreground",
+      "reached",
+      178
+    ],
+    [
+      "park",
+      "current",
+      "reached",
+      178
+    ]
+  ],
+  "tag": "mtls89renderSplit1",
+  "bad_surface": [
+    1
+  ],
+  "stage": "28ba9f55336aa95bc5af6d9eb1a2c8a86f99f4d8161334464452cb4580aa3c5c",
+  "route": {
+    "phase": "park",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20144912,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "8058f02238f8bf9ed3d1e972c32a1e5cc45238568cfbba5d13fa1c3888db25be"
+      },
+      {
+        "tick": 20600953,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      }
+    ],
+    "counts": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "returned": false
+  },
+  "goodbye": false,
+  "exit_seen": false
+}

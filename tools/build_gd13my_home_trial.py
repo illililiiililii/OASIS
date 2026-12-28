@@ -90,6 +90,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'folder88' in symbols: command.append('-DOASIS_FOLDER88')
         if 'menupaint87' in symbols: command.append('-DOASIS_MENUPAINT87')
         if 'renderer89' in symbols: command.append('-DOASIS_RENDER89')
+        if 'sibling89' in symbols: command.append('-DOASIS_SIBLING89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
         if 'route84' in symbols: command.append('-DOASIS_ROUTE84')
         if 'switch82' in symbols: command.append('-DOASIS_SWITCH82')
@@ -251,7 +252,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     folder88=map65==45
-    renderer89=map65==46
+    sibling89=map65==47
+    renderer89=map65==46 or sibling89
     menupaint87=map65==44 or folder88 or renderer89
     repaint87=map65==43 or menupaint87
     expose87=map65==42 or repaint87
@@ -336,6 +338,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if folder88: clock_symbols.update(folder88=1)
         if menupaint87: clock_symbols.update(menupaint87=1)
         if renderer89: clock_symbols.update(renderer89=1)
+        if sibling89: clock_symbols.update(sibling89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
         if switch82: clock_symbols.update(switch82=1)

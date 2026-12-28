@@ -56,6 +56,13 @@ int ClientToScreen(H h,CePoint *p){
     if(fault==16)return 0;
     p->x=fault==17 && h==RENDER;
     p->y=fault==18 && h==MAP;
+    if(h==RENDER){
+        if(fault==21)p->x=799;
+        if(fault==22)p->x=801;
+        if(fault==23)p->x=-800;
+        if(fault==24){p->x=800;p->y=1;}
+        if(fault==25)p->x=800;
+    }
     if(fault==19 && h==RENDER)stale=1; /* Camera during final geometry read */
     return 1;
 }
@@ -79,7 +86,7 @@ int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
 }
 
 int exercise(void){
-    for(fault=1;fault<=20;fault++){
+    for(fault=1;fault<=24;fault++){
         lookup=owner_reads=stale=calls=0;
         if(for_target79(MAP,O62_RESUME,WINDOW) || calls)return 100+fault;
     }
@@ -94,5 +101,12 @@ int exercise(void){
     if(for_target79(MAP,O62_QUERY,WINDOW) || calls!=2)return 204;
     home_state.active=0;
     if(for_target79(MAP,O62_RESUME,WINDOW)!=O62_HANDLED || calls!=3)return 205;
+    fault=25;
+#ifdef OASIS_SIBLING89
+    if(link62(MAP,O62_QUERY)!=O62_PARKED || calls!=4)return 206;
+    if(for_target79(MAP,O62_RESUME,WINDOW)!=O62_HANDLED || calls!=5)return 207;
+#else
+    if(link62(MAP,O62_QUERY) || calls!=3)return 208;
+#endif
     return 0;
 }
