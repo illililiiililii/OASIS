@@ -1,0 +1,15 @@
+{
+  "pack": "b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0",
+  "zlib": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297",
+  "blocks": 1497,
+  "output": 41173864,
+  "heap_high": 9520,
+  "checksum_error": -3,
+  "calls_including_fault": {
+    "coredll.dll#1041": 1498,
+    "coredll.dll#1018": 1498
+  },
+  "pc_total_ms": 14200.2696,
+  "pc_median_ms": 9.4044,
+  "pc_max_ms": 30.0623
+}

@@ -1,0 +1,40 @@
+{
+  "raw": [
+    {
+      "block": 32768,
+      "entries": 1928,
+      "unique": 1587,
+      "largest": 13875,
+      "compressed": 3836925,
+      "max_picture": 768000
+    },
+    {
+      "block": 16777216,
+      "entries": 646,
+      "unique": 607,
+      "largest": 54515,
+      "compressed": 3864248,
+      "max_picture": 768000
+    }
+  ],
+  "delta": {
+    "input": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+    "output": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+    "pack_sha": "b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0",
+    "images": 646,
+    "block": 32768,
+    "rows": 2618,
+    "kinds": {
+      "direct": 873,
+      "xor": 1055,
+      "same": 690
+    },
+    "largest": 8903,
+    "pixels": 36409742,
+    "metadata": 36464,
+    "total": 2547485,
+    "base_clusters": 320904,
+    "final_with_pack": 325880,
+    "unique": 1497
+  }
+}
