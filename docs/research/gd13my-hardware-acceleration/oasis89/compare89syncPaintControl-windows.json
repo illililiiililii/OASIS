@@ -1,0 +1,68 @@
+{
+  "tag": "compare89syncPaintControl",
+  "mmc_sha": "78f5710ea1f64d0b40ae69555d717e77396e236d5a082bbbdeb1b14e528c0a75",
+  "loader_sha": "683d57ec6a55fbb6a4081bf07f6baa821e081617281886a2e0b162f145239fef",
+  "boot_reads": {
+    "total_ticks": 598120,
+    "requests": 1055,
+    "host_ns": 73556400,
+    "fat": 673,
+    "rb": 14690,
+    "loader_ticks": 707365,
+    "images": 72
+  },
+  "gear": [
+    {
+      "id": 178,
+      "from_tick": 18104,
+      "until": 19133,
+      "total_ticks": 1029,
+      "requests": 6,
+      "host_ns": 264400,
+      "fat": 0,
+      "rb": 66,
+      "fat_edges": null,
+      "rb_edges": [
+        18182,
+        19100
+      ]
+    },
+    {
+      "id": 177,
+      "from_tick": 19693,
+      "until": 20689,
+      "total_ticks": 996,
+      "requests": 4,
+      "host_ns": 214100,
+      "fat": 0,
+      "rb": 74,
+      "fat_edges": null,
+      "rb_edges": [
+        19771,
+        20487
+      ]
+    },
+    {
+      "id": 674,
+      "from_tick": 21181,
+      "until": 29155,
+      "total_ticks": 7974,
+      "requests": 4,
+      "host_ns": 1323900,
+      "fat": 0,
+      "rb": 1499,
+      "fat_edges": null,
+      "rb_edges": [
+        22007,
+        29118
+      ],
+      "record_prior_sectors": 7,
+      "record_at_read_return": 1501
+    }
+  ],
+  "dma": 61613,
+  "finish": 74721,
+  "first8": "pass",
+  "seq": 5,
+  "returned": true
+}

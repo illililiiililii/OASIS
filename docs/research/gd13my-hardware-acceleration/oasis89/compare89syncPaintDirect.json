@@ -1,0 +1,241 @@
+{
+  "profile": "select89",
+  "mode": "original",
+  "input": 20000000,
+  "trace": "trace",
+  "breaks": 4,
+  "request": 20000224,
+  "clear": 21000137,
+  "bus": {
+    "alloc": 42603,
+    "dma": 61089,
+    "store_irq_pairs": 290,
+    "stores_after_clear": 3,
+    "last_store_after_clear": 8389,
+    "pcr_off_after_clear": 10656,
+    "release_after_clear": 11080
+  },
+  "hash": "0c57528938a1989ddc7a1734418b936c0a764c7306e9c06f4998f78c75a283e9",
+  "first8": "pass",
+  "first_image": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71051,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_number": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71051,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71051,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 61089,
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 71051,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  ],
+  "pairs": 64,
+  "returned": true,
+  "boot_io": {
+    "requests": 8489,
+    "sectors": 123790,
+    "rb_sectors": 14731,
+    "host_ns": 555852500
+  },
+  "before_dma": {
+    "requests": 24,
+    "sectors": 1691,
+    "rb_sectors": 1641,
+    "host_ns": 6135700
+  },
+  "post_dma": {
+    "requests": 1,
+    "sectors": 2,
+    "rb_sectors": 0,
+    "host_ns": 115200
+  },
+  "gear_io": {
+    "requests": 29,
+    "sectors": 1725,
+    "rb_sectors": 1641,
+    "host_ns": 6738200
+  },
+  "draw": [
+    [
+      59545,
+      "0x53780",
+      "0x54a0002"
+    ],
+    [
+      66139,
+      "0x534e0",
+      "0x54a0002"
+    ],
+    [
+      66182,
+      "0x534e0",
+      "0x54a0002"
+    ],
+    [
+      66182,
+      "0x5350c",
+      "0x54a0002"
+    ],
+    [
+      66190,
+      "0x53510",
+      "0x54a0002"
+    ],
+    [
+      66190,
+      "0x5351c",
+      "0x54a0002"
+    ],
+    [
+      66339,
+      "0x26c24",
+      "0x54a0002"
+    ],
+    [
+      68974,
+      "0x26c28",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x53520",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x53554",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x5314c",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x53168",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x5317c",
+      "0x54a0002"
+    ],
+    [
+      69143,
+      "0x53180",
+      "0x54a0002"
+    ],
+    [
+      69183,
+      "0x53194",
+      "0x54a0002"
+    ],
+    [
+      69597,
+      "0xb1288",
+      "0x54a0002"
+    ],
+    [
+      70595,
+      "0xb128c",
+      "0x54a0002"
+    ],
+    [
+      70614,
+      "0xb129c",
+      "0x54a0002"
+    ],
+    [
+      70629,
+      "0xb12a4",
+      "0x54a0002"
+    ],
+    [
+      70629,
+      "0xb12ac",
+      "0x54a0002"
+    ]
+  ],
+  "completion": {
+    "navi_ready_at_R": true,
+    "end": 23500425,
+    "cpu_ns": 335421875000,
+    "wall_ns": 343932892500,
+    "reads": 8530,
+    "screenshots": {
+      "after": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+      "back": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259"
+    },
+    "operator89": [
+      [
+        "consent",
+        7586601,
+        7586820
+      ],
+      [
+        "position",
+        16800000,
+        16800204
+      ],
+      [
+        "rear",
+        20000000,
+        20000224
+      ],
+      [
+        "clear",
+        21000000,
+        21000137
+      ],
+      [
+        "observe",
+        22000000,
+        22000045
+      ],
+      [
+        "end",
+        23500000,
+        23500163
+      ]
+    ]
+  }
+}

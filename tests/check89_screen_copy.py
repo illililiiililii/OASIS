@@ -73,6 +73,11 @@ if __name__=='__main__':
         assert a['pins']==b['pins']
         for k in ('site','symbols','text','extension','fat','call_sector','sectors'):
             assert a['layout'][k]==b['layout'][k]
-        print('same actual actions before release',a['inputs'][:3]==b['inputs'][:3])
+        assert a['inputs'][:3]==b['inputs'][:3]
+        records=[json.loads((DOC/'oasis89'/(v['tag']+'.json')).read_bytes()) for v in (a,b)]
+        screens=[v['completion']['screenshots'] for v in records]
+        assert set(screens[0])=={'after','back','camera','consent','map'} and screens[0]==screens[1]
+        assert all(v['pairs']==64 and v['returned'] for v in records)
+        print('same first three inputs, both 64 pairs, five screenshots identical')
         print('elapsed ticks saved in first paint',a['elapsed']-b['elapsed'])
     else:audit(*sys.argv[1:])

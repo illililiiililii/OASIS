@@ -1,0 +1,89 @@
+{
+  "tag": "compare89syncPaintDirect",
+  "layout": {
+    "pc_only": true,
+    "mode": "direct",
+    "program": "4bd3faf770c0e9811a5521196d5f431bc0fd4d0bc1d8ec474736384b731a845f",
+    "text": "e8dfd3cfa8fbecf4568df8dc96fbb691ba1b04914f7b872b73a6396f55f10b4b",
+    "symbols": {
+      "copied89": 725644,
+      "copy89": 725640,
+      "original89": 725700,
+      "paint89": 724992,
+      "success89": 725676
+    },
+    "extension": 512000,
+    "site": 340172,
+    "call_sector": 470826,
+    "sectors": 1243,
+    "fat": "42e396b1e3044041db6a0988aa3841f03fcbe70059985ec5a094cbe04da265f3"
+  },
+  "pins": [
+    "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+    "b84acf1416624d66efd93244c8733c6ca6ad277cfb69f3555cecf0abfdf0fb47",
+    "de73e73bec76ac98f255d47007244954a86aa701dc43a35979d112b05f800a5c",
+    "467809078a55ad4ec28876b8ac86e41167a653b7e43c2a1b38cdd13fc254c694"
+  ],
+  "inputs": [
+    [
+      "consent",
+      7586601,
+      7586820
+    ],
+    [
+      "position",
+      16800000,
+      16800204
+    ],
+    [
+      "rear",
+      20000000,
+      20000224
+    ],
+    [
+      "clear",
+      21000000,
+      21000137
+    ],
+    [
+      "observe",
+      22000000,
+      22000045
+    ],
+    [
+      "end",
+      23500000,
+      23500163
+    ]
+  ],
+  "rear": "0c57528938a1989ddc7a1734418b936c0a764c7306e9c06f4998f78c75a283e9",
+  "draw": "a25fbee83e17440af35eef4b04af57c413c1dd14f99edb97c2fcbf41a547fa28",
+  "objects": "762f0c75eb3500da33f715b30de3e8d9f50977c4e4af89cb7cae98018ca2c556",
+  "start": 69344,
+  "copy": 69597,
+  "copy_end": 70595,
+  "includes_final_cleanup": false,
+  "finish": 70629,
+  "elapsed": 1285,
+  "first_image": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71051,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_full": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71051,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "gate": "pass",
+  "first_dma": 61089,
+  "after_first_dma": 9962
+}
