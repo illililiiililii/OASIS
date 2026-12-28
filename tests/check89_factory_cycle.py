@@ -49,9 +49,9 @@ def check(original,target,patch,rollback,*,enhanced=False):
         raise ValueError('refuse inconsistent stock, candidate or partial rollback')
 
 
-def main(enhanced=False):
+def main(enhanced=False,reopen=False):
     work,folders,pins,_,changed=selection(enhanced)
-    if not __debug__ or work.resolve()!=work or work.exists() or lab.disk_usage(HOME).free<=14<<30:
+    if not __debug__ or work.resolve()!=work or work.exists()!=reopen or (reopen and enhanced) or lab.disk_usage(HOME).free<=14<<30:
         raise ValueError('require fresh private workspace')
     setup()
     assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
@@ -81,9 +81,9 @@ def main(enhanced=False):
     print('verified',len(stock),len(patch),len(undo),budget,flush=True)
     assert budget==([323427,323403] if enhanced else [326369,326359])
     result=dict(seed=seed,pair=pins,charged=budget,physical=False)
-    phases(work,journals,prior,stock,{k:bytes.fromhex(v) for k,v in target.items()},result,*folders)
+    phases(work,journals,prior,stock,{k:bytes.fromhex(v) for k,v in target.items()},result,*folders,reopen=reopen)
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--enhanced']):raise ValueError('no device, image or path parameters')
-    main(bool(sys.argv[1:]))
+    if sys.argv[1:] not in ([],['--enhanced'],['--reopen-factory']):raise ValueError('no device, image or path parameters')
+    main('--enhanced' in sys.argv,'--reopen-factory' in sys.argv)

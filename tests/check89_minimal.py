@@ -102,10 +102,10 @@ def run(continued=False):
     phases(work,js,prior,stock,target,result,DEST,directory('retain118'),continued)
 
 
-def phases(work,js,prior,stock,target,result,install,restore,continued=False):
-    assert __debug__ and work.resolve()==work and not work.exists() and lab.disk_usage(HOME).free>14<<30
+def phases(work,js,prior,stock,target,result,install,restore,continued=False,*,reopen=False):
+    assert __debug__ and work.resolve()==work and work.exists()==reopen and lab.disk_usage(HOME).free>14<<30
     lab.RUN=work
-    work.mkdir()
+    if not reopen:work.mkdir()
     # .061 button Y was restored. Keep every other command and its timestamp.
     old=lab.RESTORE_UI
     playback=json.loads(old.read_bytes())
@@ -118,13 +118,18 @@ def phases(work,js,prior,stock,target,result,install,restore,continued=False):
     else:
         cmd[2]='420'
     replay=work/'consent.json'
-    replay.write_text(json.dumps(playback,indent=2))
+    if reopen:
+        from check89_reopen import cold
+        assert not continued and json.loads(replay.read_bytes())==playback
+        cold(work,js,prior,stock,target,result)
+    else:
+        replay.write_text(json.dumps(playback,indent=2))
     for side,root,before,after in [('install',install,stock,target),
                                    ('restore',restore,target,stock)]:
         for stage in ('prepared','applied','cold'):
             name=side+'-'+stage
             assert lab.disk_usage(HOME).free>10<<30
-            if continued and side=='install' and stage!='cold':
+            if side=='install' and (reopen or (continued and stage!='cold')):
                 continue
             # The warning screen is stock on both boots. Menu after consent
             # still has the AA button until rollback. Require the complete

@@ -27,7 +27,18 @@ def signature(raw):
 def reference(profile, path):
     raw = path.read_bytes()
     digest = sha256(raw).hexdigest()
-    if digest != PINS[profile] and not (profile == 'rollback' and digest == CLEAN_STOCK):
+    if profile=='factory89' and digest!=PINS[profile]:
+        # The capture path uses GD13MY's scanout encoder. Recreate exactly its
+        # entire byte stream from the independently pinned 800x480 reference.
+        from gd13my_display import scanout_png
+        pinned=Path('docs/research/gd13my-hardware-acceleration/oasis89/menu-factory89.png').read_bytes()
+        if sha256(pinned).hexdigest()!=PINS[profile]:
+            raise ValueError('Changed factory reference')
+        with Image.open(BytesIO(pinned)) as image:
+            frame=b'P6\n800 480\n255\n'+image.tobytes()
+        if raw!=scanout_png(800,480,frame):
+            raise ValueError('Wrong live factory LCD')
+    elif digest != PINS[profile] and not (profile == 'rollback' and digest == CLEAN_STOCK):
         raise ValueError('Wrong menu reference')
     points=signature(raw)
     if profile=='factory89':

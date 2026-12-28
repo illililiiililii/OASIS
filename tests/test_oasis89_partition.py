@@ -43,3 +43,21 @@ class Selective(TestCase):
                   '--ram-journal',str(work/'restore-applied/writes.bin')]
             for k in (folders[0],selection(not kind)[1][1]):
                 with self.assertRaisesRegex(ValueError,'workspace binding'):prefix(opts[:5]+[str(k)]+opts[6:])
+
+    def test_live_png_rejects_single_bit_outside_signature(self):
+        from av11_cold import reference
+        from check89_factory_cycle import DOC
+        from gd13my_display import scanout_png
+        from unittest.mock import Mock
+        from PIL import Image
+        src=DOC/'oasis89/menu-factory89.png'
+        with Image.open(src) as image:
+            pixels=bytearray(image.tobytes())
+        live=Mock()
+        for corrupt in (False,True):
+            if corrupt:pixels[-1]^=1
+            live.read_bytes.return_value=scanout_png(800,480,b'P6\n800 480\n255\n'+pixels)
+            if corrupt:
+                with self.assertRaises(ValueError):reference('factory89',live)
+            else:
+                self.assertEqual(reference('factory89',live),reference('factory89',src))
