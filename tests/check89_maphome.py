@@ -114,18 +114,28 @@ def run(tag,*,candidate=None,trial=None):
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors.update(sectors)
+        # Standalone panel tests use the same unassisted PC controls as
+        # the factory camera run. Do not recalibrate a saved DiskA3.
+        assisted=not trial or not trial.stock_boot
         g=(trial or Control)(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
-               out/'test',musb=None,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
+               out/'test',musb=None,auto_calibrate=assisted,usb_clock_units=64000000,
+               display_mode=2 if assisted else 3,controls=None if assisted else SimpleQueue(),
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
-               virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
+               virtual_camera=True,assist_navi_start=assisted,assist_touch_calibration=assisted)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
             if trial:g.proof=proof
             g.prep()
             stop=g.run_window(700)['stop']
             if trial:
-                assert sha256(config(image,parts,card.initial_sectors|card.overlay)).hexdigest()==PREF
+                before=config(image,parts,sectors)
+                after=config(image,parts,card.initial_sectors|card.overlay)
+                g.pref89=dict(size=len(after),before=sha256(before).hexdigest(),after=sha256(after).hexdigest(),
+                              different=sum(i!=j for i,j in zip(before,after))+abs(len(before)-len(after)))
+                with (out/'settings89.json').open('x') as f:json.dump(g.pref89,f)
+                assert sha256(before).hexdigest()==PREF and len(before)==8118
             g.conclude(stop)
+            if trial:assert after==before
         finally:g.stock_renderer.close()
 
 

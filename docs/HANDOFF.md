@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:55 KST · PC50 Station4는 초기 비활성 LCD로 시간 초과. 추가 수집은 진단용. 별도 PC51부터는 순정 내비 응답 기준으로 관찰하며 설정 8,118 B 직접 비교와 16초 한계 유지.
+
 - 06:50 KST · [PC ARM 128회 재개방](research/gd13my-hardware-acceleration/oasis89/reopen89.json) 256장 비교, 버퍼 224/224 반납. SW 최초 사용 후 4MiB 고정, DLL 분리 후 0건. 독립 FM 시험 계속.
 
 - 06:46 KST · [여섯 경로 검산](research/gd13my-hardware-acceleration/oasis89/restored89-camera.json) 정상 복원 두 건 모두 674번 읽기 중 FAT 89개 섹터, #19·21 첫 8쌍 실패. 세 장의 순정 PNG 해시 일치. Station1은 시험 이벤트 이름 충돌로 부팅 전 중단. 분리한 Station2에서 PC50 부팅 중.

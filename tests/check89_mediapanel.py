@@ -8,13 +8,27 @@ from check89_navikey import HEADER
 from check89_display import unconnected
 
 
+def home_matches(pic,ref):
+    return all(pic.crop(b)==ref.crop(b) for b in (BUTTON,WHOLE,(0,0,280,60)))
+
+
 class Panel(Control):
+    stock_boot=True
     def prep(self):
+        if self.stock_boot:
+            assert self.controls is not None
+            # In display_mode=3 the default readiness signal is the very
+            # first LCD, even a disabled consent screen. As in the stock
+            # comparison require the actual navigation acknowledgement.
+            self.wait_for_navigation=True
         self.home=historical('oasis87/home40.png',HOME)
         self.stop_reason=None
         self.previews=0
         self.since=None
         self.contacts89=[]
+        self.position89=None
+        self.initial89=None
+        self.late89=None
         self.phase='initial'
         self.stable=None
 
@@ -22,6 +36,9 @@ class Panel(Control):
         v.NativeMenuVideoRun.publish_frame(self)
         if self.closing.is_set():return
         tick=self.clock_ticks()
+        if self.stock_boot and tick>=16_800_000 and self.position89 is None and self.consent_tap_sent:
+            self.position89=tick
+            self.controls.put('position')
         pic=screen(self.last_frame)
         if tick>32_000_000 or (self.since is not None and tick-self.since>=16*32768):
             self.stop_reason='missing '+self.phase
@@ -38,13 +55,19 @@ class Panel(Control):
                 dst.with_suffix('.tmp').replace(dst)
             except PermissionError:pass
         if not self.navigation_ready:return
-        if self.since is None:self.since=tick
+        if self.initial89 is None:self.initial89=tick
+        if self.since is None:
+            if tick-self.initial89>=16*32768 and self.late89 is None:
+                self.late89=tick
+                pic.save(self.output.parent/'late-initial.png')
+            if b'I30_HOME enter' not in self.uart.output:return
+            self.since=tick
         assert self.phone_port is None
         assert v.FIRST_FRAME not in self.uart.output
         self.observe(pic,tick)
 
     def home_visible(self,pic):
-        return all(pic.crop(b)==self.home.crop(b) for b in (BUTTON,WHOLE,(0,0,280,60)))
+        return home_matches(pic,self.home)
 
     def record(self,name,pic,tick,action=None):
         assert HEADER+pic.tobytes()==self.last_frame
@@ -60,10 +83,13 @@ class Panel(Control):
     def conclude(self,stop):
         r=dict(tag=self.output.parent.name,physical=False,proof=self.proof,stop=stop,
                phone=self.phone_port is not None,marker=v.FIRST_FRAME in self.uart.output,
-               events=self.contacts89,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks())
+               events=self.contacts89,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks(),
+               position=self.position89,ready=self.initial89,late=self.late89,settings=self.pref89)
         with (self.output.parent/'panel89.json').open('x') as f:json.dump(r,f,indent=2)
         print(stop,self.phase,self.stop_reason,flush=True)
         assert not r['phone'] and not r['marker'] and not r['failed']
+        assert not r['late'] and not r['settings']['different']
+        if self.stock_boot:assert r['position'] is not None
         assert stop=='guest_stopped' and self.phase=='end' and self.contacts89
 
 
