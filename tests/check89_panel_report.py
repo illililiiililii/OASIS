@@ -93,6 +93,9 @@ def collect(tag):
             assert len(set(cards.values()))==4 and all(e['enter']>e['leave'] for e in ev)
         else:
             assert names==fm
+            if 'navi-map' in names:
+                assert [(e['enter'],e['leave']) for e in ev]==[(1,0),(1,1),(1,1),(2,1),(2,2),(3,2)]
+            assert len(set(cards.values()))==1
             assert ev[1]['tick']-ev[0]['tick']>=32768
             assert all(b['tick']-a['tick']>=16384 for a,b in zip(ev[1:],ev[2:]))
     else:assert names[-1]=='timeout' and obs['failed']

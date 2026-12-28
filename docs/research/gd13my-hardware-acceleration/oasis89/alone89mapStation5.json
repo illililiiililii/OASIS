@@ -1,0 +1,110 @@
+{
+  "tag": "alone89mapStation5",
+  "panel": {
+    "tag": "alone89mapStation5",
+    "physical": false,
+    "proof": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607",
+      "extra_sectors": 6
+    },
+    "stop": "guest_stopped",
+    "phone": false,
+    "marker": false,
+    "events": [
+      {
+        "tick": 22371523,
+        "name": "open-fm",
+        "action": [
+          750,
+          112
+        ],
+        "image": "3e16ad01c9d078ece3d0b556df4dc9df3a0d4286aded7093f7205245d4ad1392",
+        "enter": 1,
+        "leave": 0
+      },
+      {
+        "tick": 22723098,
+        "name": "station",
+        "action": "navigation",
+        "image": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2",
+        "enter": 1,
+        "leave": 1
+      },
+      {
+        "tick": 23018039,
+        "name": "navi-map",
+        "action": [
+          142,
+          34
+        ],
+        "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574",
+        "enter": 1,
+        "leave": 1
+      },
+      {
+        "tick": 23161707,
+        "name": "full-map",
+        "action": [
+          200,
+          438
+        ],
+        "image": "3e16ad01c9d078ece3d0b556df4dc9df3a0d4286aded7093f7205245d4ad1392",
+        "enter": 2,
+        "leave": 1
+      },
+      {
+        "tick": 23290432,
+        "name": "return-home",
+        "action": [
+          142,
+          34
+        ],
+        "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574",
+        "enter": 2,
+        "leave": 2
+      },
+      {
+        "tick": 23430430,
+        "name": "station-restored",
+        "action": null,
+        "image": "3e16ad01c9d078ece3d0b556df4dc9df3a0d4286aded7093f7205245d4ad1392",
+        "enter": 3,
+        "leave": 2
+      }
+    ],
+    "phase": "end",
+    "failed": null,
+    "end": 23430692,
+    "position": null,
+    "ready": 21348281,
+    "late": 21877858,
+    "settings": {
+      "size": 8118,
+      "before": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "after": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "different": 0,
+      "offsets": []
+    },
+    "display_mode": 2,
+    "assisted": true
+  },
+  "settings_ok": true,
+  "complete": true,
+  "passed": false,
+  "initial_within_16s": false,
+  "images": {
+    "open-fm.png": "e78c2bd84aab7ea8607922093629f508a5d0ce0f811499737cefb871a0fa543e",
+    "station.png": "47e26ada9a84ac1a856041b6ccf39d327aa5b6a67a9b0f0d5fe5d42bdf23570d",
+    "navi-map.png": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+    "full-map.png": "e78c2bd84aab7ea8607922093629f508a5d0ce0f811499737cefb871a0fa543e",
+    "return-home.png": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+    "station-restored.png": "e78c2bd84aab7ea8607922093629f508a5d0ce0f811499737cefb871a0fa543e"
+  },
+  "cards": {
+    "open-fm": "7d0b6426e7bde93f3bbc11f3253acfeb7ea753a776f09e5dc17815389826afd9",
+    "full-map": "7d0b6426e7bde93f3bbc11f3253acfeb7ea753a776f09e5dc17815389826afd9",
+    "station-restored": "7d0b6426e7bde93f3bbc11f3253acfeb7ea753a776f09e5dc17815389826afd9"
+  }
+}

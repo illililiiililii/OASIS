@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:19 KST · [PC50 FM 왕복](research/gd13my-hardware-acceleration/oasis89/alone89mapStation5.json) 홈 3회·지도 2회 각각 PNG 동일, 설정 일치. 첫 카드 31.227초로 전체 실패. 설정·음향 ARM 103건 통과. Tail → RepeatFast → CacheOnly → RepeatPlain PC 대조 진행 중.
+
 - 07:16 KST · 89 관련 114개 단위 시험 통과. 흰 사각형을 AA 복귀로 간주하던 시험을 바로잡고 실제 CE 버튼과 1비트 손상 검사를 추가했다. PC50과 전체 ARM 회귀 진행 중.
 
 - 07:14 KST · [PC51 표출 4장](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 한글·기호·긴 제목·USB 오류와 설정 전체 일치 확인. 초기 28.003초로 시간 판정 실패. Station5와 ARM 회귀 중.
