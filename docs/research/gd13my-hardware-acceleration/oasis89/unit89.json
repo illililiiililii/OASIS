@@ -1,0 +1,24 @@
+{
+  "physical": false,
+  "tests": 221,
+  "suites": [
+    {
+      "command": "python -B -W ignore -m unittest discover -s tests -p \"test_*89*.py\"",
+      "tests": 118,
+      "seconds": 20.419,
+      "status": "OK",
+      "wchar_t_warning_lines": 0,
+      "log": "reg89-final.err",
+      "sha256": "3ef5fa2f8ffc60b43d26470a34af1da05299e1be9bad78fea2a93af203545e68"
+    },
+    {
+      "command": "python -B -W ignore -m unittest test_settings63 test_ce_audio_preemption",
+      "tests": 103,
+      "seconds": 404.86,
+      "status": "OK",
+      "wchar_t_warning_lines": 81,
+      "log": "reg89-arm2.err",
+      "sha256": "cc38fa711c59894b49c5d819ba6af81e05a4e2888fd09399de8ff4f90d4c7432"
+    }
+  ]
+}
