@@ -1,0 +1,926 @@
+{
+  "trace": "3fb7d5f6fd1caa823db0da8080c73a0f365810ce1084127df3ac5046f443aa8e",
+  "journal": "2e9a67599674cfc5c9fe062880fdc6a3a9578cbe92d7656142aa18db929bec6b",
+  "profile": "select89undo",
+  "old": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "new": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "clusters": 967,
+  "from_cmd": 117,
+  "first_verified": 199,
+  "missing": 82,
+  "rows": [
+    {
+      "cmd": 117,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 118,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 119,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 120,
+      "lba": 5590,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 121,
+      "lba": 10198,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 122,
+      "lba": 5591,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 123,
+      "lba": 10199,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 124,
+      "lba": 5592,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 125,
+      "lba": 10200,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 126,
+      "lba": 5593,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 127,
+      "lba": 10201,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 128,
+      "lba": 5594,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 129,
+      "lba": 10202,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 130,
+      "lba": 5595,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 131,
+      "lba": 10203,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 132,
+      "lba": 5596,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 133,
+      "lba": 10204,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 134,
+      "lba": 5597,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 135,
+      "lba": 10205,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 136,
+      "lba": 5598,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 137,
+      "lba": 10206,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 138,
+      "lba": 5599,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 139,
+      "lba": 10207,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 140,
+      "lba": 5600,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 141,
+      "lba": 10208,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 142,
+      "lba": 5601,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 143,
+      "lba": 10209,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 144,
+      "lba": 5602,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 145,
+      "lba": 10210,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 146,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 147,
+      "lba": 13796,
+      "sectors": 966,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 148,
+      "lba": 254066,
+      "sectors": 534,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 149,
+      "lba": 254600,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 150,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 151,
+      "lba": 3083,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 152,
+      "lba": 7691,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 153,
+      "lba": 3084,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 154,
+      "lba": 7692,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 155,
+      "lba": 3085,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 156,
+      "lba": 7693,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 157,
+      "lba": 3086,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 158,
+      "lba": 7694,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 159,
+      "lba": 3087,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 160,
+      "lba": 7695,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 161,
+      "lba": 3088,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 162,
+      "lba": 7696,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 163,
+      "lba": 3089,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 164,
+      "lba": 7697,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 165,
+      "lba": 3090,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 166,
+      "lba": 7698,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 167,
+      "lba": 3091,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 168,
+      "lba": 7699,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 169,
+      "lba": 4960,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 170,
+      "lba": 9568,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 171,
+      "lba": 4961,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 172,
+      "lba": 9569,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 173,
+      "lba": 4962,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 174,
+      "lba": 9570,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 175,
+      "lba": 4963,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 176,
+      "lba": 9571,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 177,
+      "lba": 4964,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 178,
+      "lba": 9572,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 179,
+      "lba": 4965,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 180,
+      "lba": 9573,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 181,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 182,
+      "lba": 254601,
+      "sectors": 967,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 183,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 184,
+      "lba": 4965,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        117,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 185,
+      "lba": 9573,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        117,
+        117
+      ],
+      "body": true
+    },
+    {
+      "cmd": 186,
+      "lba": 4966,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        245,
+        117
+      ],
+      "body": true
+    },
+    {
+      "cmd": 187,
+      "lba": 9574,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        245,
+        245
+      ],
+      "body": true
+    },
+    {
+      "cmd": 188,
+      "lba": 4967,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        373,
+        245
+      ],
+      "body": true
+    },
+    {
+      "cmd": 189,
+      "lba": 9575,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        373,
+        373
+      ],
+      "body": true
+    },
+    {
+      "cmd": 190,
+      "lba": 4968,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        501,
+        373
+      ],
+      "body": true
+    },
+    {
+      "cmd": 191,
+      "lba": 9576,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        501,
+        501
+      ],
+      "body": true
+    },
+    {
+      "cmd": 192,
+      "lba": 4969,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        629,
+        501
+      ],
+      "body": true
+    },
+    {
+      "cmd": 193,
+      "lba": 9577,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        629,
+        629
+      ],
+      "body": true
+    },
+    {
+      "cmd": 194,
+      "lba": 4970,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        757,
+        629
+      ],
+      "body": true
+    },
+    {
+      "cmd": 195,
+      "lba": 9578,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        757,
+        757
+      ],
+      "body": true
+    },
+    {
+      "cmd": 196,
+      "lba": 4971,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        885,
+        757
+      ],
+      "body": true
+    },
+    {
+      "cmd": 197,
+      "lba": 9579,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        885,
+        885
+      ],
+      "body": true
+    },
+    {
+      "cmd": 198,
+      "lba": 4972,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        967,
+        885
+      ],
+      "body": true
+    },
+    {
+      "cmd": 199,
+      "lba": 9580,
+      "sectors": 1,
+      "phase": "ready",
+      "links": [
+        967,
+        967
+      ],
+      "body": true
+    }
+  ]
+}

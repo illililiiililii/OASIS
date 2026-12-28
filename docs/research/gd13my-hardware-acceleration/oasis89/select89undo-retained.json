@@ -1,0 +1,21 @@
+{
+  "kind": "select89undo",
+  "pin": "3fb7d5f6fd1caa823db0da8080c73a0f365810ce1084127df3ac5046f443aa8e",
+  "journal": "2e9a67599674cfc5c9fe062880fdc6a3a9578cbe92d7656142aa18db929bec6b",
+  "watched_files": 107,
+  "clusters": 20620,
+  "chain_digest": "56c90bda4172e7693baf4c7cb58619a4808acae3c2d1e3e84f2925b6fde04c9f",
+  "changed_chains": 0,
+  "commands": 10162,
+  "sectors": 311760,
+  "fat_sector_writes": [
+    4894,
+    4894
+  ],
+  "payload_hits": 0,
+  "named_payload_files": 0,
+  "fat_link_hits": 0,
+  "named_link_files": 0,
+  "rb_payload": null,
+  "rb_link": null
+}
