@@ -1,0 +1,130 @@
+{
+  "control": {
+    "tag": "mtls89p8",
+    "kind": "stock",
+    "banks": [],
+    "trace": "cd049e1e0ee99ace634a1a3234204fb2c475d37eb5538f5bcc9024784795dabd",
+    "counter_sha": "1bcc2c29c0448f3b5ff33d313b13bc62abef8c91f7e5ac680964074e94efb224",
+    "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+    "music": {
+      "queue": 107.5,
+      "transfer": 60.0,
+      "return": 1232.5,
+      "total": 2381.0,
+      "sum": 157236.0
+    },
+    "display": {
+      "queue": 149.0,
+      "transfer": 0.0,
+      "return": 7033.5,
+      "total": 7183.5,
+      "sum": 322271.0
+    },
+    "whole": {
+      "ticks": 324974,
+      "units": 634714764,
+      "cpu_ns": 37250000000,
+      "host_ns": 37705044400,
+      "irq": 5949,
+      "wall_rate": 0.26303,
+      "units_per_cpu_s": 17039323
+    },
+    "first": {
+      "ticks": 169268,
+      "units": 330601485,
+      "cpu_ns": 17406250000,
+      "host_ns": 17758179400,
+      "irq": 2941,
+      "wall_rate": 0.29089,
+      "units_per_cpu_s": 18993263
+    },
+    "second": {
+      "ticks": 155706,
+      "units": 304113279,
+      "cpu_ns": 19843750000,
+      "host_ns": 19946865000,
+      "irq": 3008,
+      "wall_rate": 0.23822,
+      "units_per_cpu_s": 15325394
+    }
+  },
+  "variant": {
+    "tag": "mtls89p7",
+    "kind": "packed",
+    "banks": [
+      56,
+      57,
+      24,
+      83
+    ],
+    "trace": "be7dd136c9b7511a2b76976f0c5bd3d46bfe1d91e6ebfa3086beecf9502d9759",
+    "counter_sha": "ee6f2d6b0d9fd49ec6446c81952d888b04ebdfae832fb0c3c92369fcbfa795cc",
+    "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+    "music": {
+      "queue": 125.5,
+      "transfer": 60.0,
+      "return": 1216.5,
+      "total": 2335.5,
+      "sum": 156514.0
+    },
+    "display": {
+      "queue": 153.5,
+      "transfer": 0.0,
+      "return": 7101.0,
+      "total": 7207.5,
+      "sum": 321029.0
+    },
+    "whole": {
+      "ticks": 323834,
+      "units": 632488042,
+      "cpu_ns": 39062500000,
+      "host_ns": 39990614700,
+      "irq": 5874,
+      "wall_rate": 0.24712,
+      "units_per_cpu_s": 16191694
+    },
+    "first": {
+      "ticks": 167791,
+      "units": 327716348,
+      "cpu_ns": 18640625000,
+      "host_ns": 19240872000,
+      "irq": 2881,
+      "wall_rate": 0.26613,
+      "units_per_cpu_s": 17580760
+    },
+    "second": {
+      "ticks": 156043,
+      "units": 304771694,
+      "cpu_ns": 20421875000,
+      "host_ns": 20749742700,
+      "irq": 2993,
+      "wall_rate": 0.2295,
+      "units_per_cpu_s": 14923786
+    }
+  },
+  "isolated": {
+    "n": 120000,
+    "wall_ns": [
+      [
+        5039.3,
+        4808.6,
+        4677.4,
+        5322.7,
+        4425.3,
+        4862.8
+      ],
+      [
+        1314.9,
+        1548.3,
+        1332.7,
+        1462.4,
+        1544.4,
+        1444.1
+      ]
+    ],
+    "median": [
+      4835.700000000001,
+      1453.25
+    ]
+  }
+}
