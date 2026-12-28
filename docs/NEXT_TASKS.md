@@ -1,5 +1,14 @@
 # 다음 작업
 
+## 12월 29일 · 다음 세션
+
+- [보고서](research/gd13my-hardware-acceleration/oasis89/REPORT.md)와 [후방 대조](research/gd13my-hardware-acceleration/oasis89/restored89-camera.json)부터 확인한다. 가상 복원 2건의 674번 읽기에서 FAT 89개 섹터가 추가된 구간과 표시권 준비를 분리한다. 첫 8쌍과 검정 대기 기준을 유지한다.
+- [음악 재합류](research/gd13my-hardware-acceleration/oasis89/STREAM.md) 기본 입력의 재시작 악화와 순정 음량 팝업 중첩이 남았다. 실행 기회 양보는 기본 적용하지 않았다.
+- [홈 화면](research/gd13my-hardware-acceleration/oasis89/FEATURES.md)의 내비 준비 후 첫 안정 화면 지연과 음향 장치 점유·실제 출력 경로의 차이를 확인한다. 3번·12번은 부분 구현이다. 초기에 거부된 케이스와 후속 동작 확인을 구분한다.
+- [보고서와 사진 검산](research/gd13my-hardware-acceleration/oasis89/unit89.json)은 기존 PC 기록만 사용한다. 실물 설치·복원 매체, 차량 원격 실행, 물리 DSP 실행 보류를 유지한다.
+
+## 이전 경과
+
 - 2026-12-29 06:33 KST · RefFirstUndo·RefUndo의 복원 후 가상 CE 후방 시각을 비교한다. 이어 가상 전화 없는 PC50의 실제 FM 카드와 지도 왕복, PC51의 네 가지 합성 표출, PC 실행 비용을 분리한다. PC48의 지도 홈 복귀는 지정 입력에서 검증했다. 아래의 mtls89map1은 이전 거부 기록이다.
 
 89 재개 · [후방 기본형](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 첫 검정과 첫 8쌍을 따로 확인한다. mtls89map1은 첫 NAVI 후 지도 홈 표시 거부로 정상 종료하지 못했다. 입력 추가 없이 거부 조건부터 분리한다.

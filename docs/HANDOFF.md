@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026-12-29 07:57 KST · [OASIS 89 최종 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) · [다음 과제](NEXT_TASKS.md). 03:46 재개 후 가상 시험과 원장 대조를 마쳤다. A009·A010 PC 보관본 각 44개 파일과 순정 APP 쌍 일치, D 14.13GiB. 진행 중인 시험 없음. 로컬 보관본은 유지하며 차량, 실물 USB와 물리 DSP는 HOLD. 현재 브랜치의 최신 HEAD와 이 문서를 기준으로 이어간다.
+
 - 07:54 KST · [검증 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md) 최종 단위·회귀 118+103건 통과. 종료된 PC 관측과 보고서 검산 완료. CE 시간 실패, 실폰과 차량 적용 보류를 유지했다.
 
 - 07:51 KST · [역순 비교](research/gd13my-hardware-acceleration/oasis89/growth20.json) 전체 조합 464.422→352.891 CPU초, 491.379→376.977 경과초. 첫 조합 재검산 22.44%·21.78% 감소. 07:41 시작한 마지막 가상 시험은 07:49 종료했다. 새 부팅 없이 증거 대조 완료.

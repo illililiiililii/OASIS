@@ -1,5 +1,7 @@
 # GD13MY 문서 색인
 
+- [OASIS 89 · 12월 29일 종합 결과, 실제 가상 화면과 35개 기능](research/gd13my-hardware-acceleration/oasis89/REPORT.md)
+
 - [OASIS 89 · 실제 메뉴 연속 복원, 후방 원인 분리, PC 성능, DSP와 음향](research/gd13my-hardware-acceleration/oasis89/README.md)
 
 - [OASIS 88 · A010 PC 설치와 복원, 후방 P0, 기능 및 현장 절차](research/gd13my-hardware-acceleration/oasis88/README.md)
