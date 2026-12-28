@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 2026-12-29 05:27 KST · [PC48 지도와 AA 전환](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 기본 USB의 동일 가상 세션에서 NAVI와 홈 터치 각각 42장 및 종료 확인. 보류 입력은 첫 표식 실패. 35개 중 지정한 PC 범위 6개. [고정 입력 후방 대조](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) CPU 24.76% 감소, 초기 검정 유지. 실기 HOLD.
+
 89 재개 · [first89와 정상 복원](research/gd13my-hardware-acceleration/oasis89/TAIL.md) 119개 확인. #3642 중단 후 같은 화면과 119개가 보여도 두 FAT는 불일치한다. 실물 작업 HOLD.
 
 89 · [실제 순정 메뉴 연속 복원](research/gd13my-hardware-acceleration/oasis89/README.md)으로 기본형·개선형과 별도 rear89까지 순정 119개를 확인했다. [후방](research/gd13my-hardware-acceleration/oasis89/CAMERA.md)에서 개선형 설치판의 리소스 위치 수정은 효과가 있었지만 완전 복원 후 지연과 조기 R 때의 IRQ 공백은 남아 있다. 실차·실물 I/R·물리 DSP는 보류한다.

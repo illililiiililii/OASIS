@@ -1,0 +1,128 @@
+{
+  "tag": "mtls89renderTouchSession2",
+  "physical": false,
+  "proof": {
+    "physical": false,
+    "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+    "trial": "a75baea4fc4cc029e4cf5e7b391c626e454405e4c8aecca255cdd88a09aa0bfe",
+    "extra_sectors": 3
+  },
+  "touch": true,
+  "stage": "c78872206e4bf4f6407a91b330f235f393adbf6eda723d3ec6c9926687c869f0",
+  "video": 42,
+  "guide": 12,
+  "music": 66,
+  "goodbye": true,
+  "exit_seen": true,
+  "route": {
+    "phase": "end",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20172960,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "14ddf807a4f5b4faebfd61e934a32b439f12539b29cb04d0e58669a7c0d7ec11"
+      },
+      {
+        "tick": 20664437,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      },
+      {
+        "tick": 20675376,
+        "name": "map",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20690812,
+        "name": "map-home",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20710676,
+        "name": "home-aa",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "294d8ebf319720ca8b30a6fff897c95774b3263fcd22ca6ba910efbde5e28ac3"
+      },
+      {
+        "tick": 20739131,
+        "name": "granted",
+        "video": 30,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "711d94885bcad7f638fb6359490be35beb93dc038916d22a9dad0aeab80d25ea"
+      },
+      {
+        "tick": 20816246,
+        "name": "back",
+        "video": 42,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "be2071390137d283a5c0dbf4bf348d1ea8c557c3e0f22cb4e5f2760fb0a215ff"
+      }
+    ],
+    "counts": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    "returned": true
+  }
+}

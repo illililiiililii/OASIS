@@ -1,0 +1,39 @@
+{
+  "physical": false,
+  "frequency": 32768,
+  "button": "dae84157efe3f986d49527302ac183c94c2e775ff8979690a7ea0f65096ee855",
+  "paths": [
+    {
+      "tag": "mtls89renderKeysSession2",
+      "rejected": "mtls89renderKeysSession1",
+      "first_bad": 1,
+      "total": 42,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "map": 13019,
+      "grant": 24160,
+      "first_resumed": 30733,
+      "resumed_idr": true,
+      "last": 101878
+    },
+    {
+      "tag": "mtls89renderTouchSession2",
+      "rejected": "mtls89renderTouchSession1",
+      "first_bad": 1,
+      "total": 42,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "map": 10939,
+      "grant": 28455,
+      "first_resumed": 34821,
+      "resumed_idr": true,
+      "last": 105570
+    }
+  ]
+}

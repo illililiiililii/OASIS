@@ -1,0 +1,116 @@
+{
+  "tag": "mtls89renderKeysSession2",
+  "physical": false,
+  "proof": {
+    "physical": false,
+    "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+    "trial": "a75baea4fc4cc029e4cf5e7b391c626e454405e4c8aecca255cdd88a09aa0bfe",
+    "extra_sectors": 3
+  },
+  "touch": false,
+  "stage": "cc5f63a721cb7b0851f15c8dabc54b78d89fa4fe7fe74d72592b1d6e0d8816cf",
+  "video": 42,
+  "guide": 12,
+  "music": 66,
+  "goodbye": true,
+  "exit_seen": true,
+  "route": {
+    "phase": "end",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20119983,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "2383d18bb0c49f342c521f4398300968b1a3ecdf800cd8f144104682326f8cae"
+      },
+      {
+        "tick": 20623509,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      },
+      {
+        "tick": 20636528,
+        "name": "map",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20652702,
+        "name": "second",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20676862,
+        "name": "granted",
+        "video": 30,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20754580,
+        "name": "back",
+        "video": 42,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "be2071390137d283a5c0dbf4bf348d1ea8c557c3e0f22cb4e5f2760fb0a215ff"
+      }
+    ],
+    "counts": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    "returned": true
+  }
+}

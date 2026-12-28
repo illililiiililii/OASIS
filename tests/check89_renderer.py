@@ -112,13 +112,16 @@ class Home46(Observed):
         return result
 
 
+RETURN_BUTTON='dae84157efe3f986d49527302ac183c94c2e775ff8979690a7ea0f65096ee855'
+
+
 def home_target(pic,home):
-    # Require the real Home frame and a new nonempty action label, not the
-    # original disconnected launcher. Verify the captured label separately.
+    # Pin the exact AA return label and icon from the visually checked frame.
     if pic is None:return False
     regions=((0,0,280,60),(0,397,400,480),(544,8,553,52),(776,8,784,52))
     if not all(pic.crop(box)==home.crop(box) for box in regions):return False
     if pic.crop(BUTTON)==home.crop(BUTTON):return False
+    if sha256(pic.crop(BUTTON).tobytes()).hexdigest()!=RETURN_BUTTON:return False
     return sum(1 for r,g,b in pic.crop((554,12,755,48)).getdata() if min(r,g,b)>209)>70
 
 
