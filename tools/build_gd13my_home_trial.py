@@ -94,6 +94,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'session89' in symbols: command.append('-DOASIS_SESSION89')
         if 'soundcard89' in symbols: command.append('-DOASIS_SOUNDCARD89')
         if 'player89' in symbols: command.append('-DOASIS_PLAYER89')
+        if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
         if 'route84' in symbols: command.append('-DOASIS_ROUTE84')
         if 'switch82' in symbols: command.append('-DOASIS_SWITCH82')
@@ -259,7 +260,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
-    player89=map65==50
+    sample89=map65==51
+    player89=map65==50 or sample89
     folder88=map65==45 or player89
     sibling89=map65==47
     soundcard89=map65==49 or player89
@@ -353,6 +355,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if session89: clock_symbols.update(session89=1)
         if soundcard89: clock_symbols.update(soundcard89=1)
         if player89: clock_symbols.update(player89=1)
+        if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
         if switch82: clock_symbols.update(switch82=1)

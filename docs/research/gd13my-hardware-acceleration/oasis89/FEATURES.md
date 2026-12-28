@@ -183,3 +183,9 @@ mtls89nav1에서 실제 개선형 홈 버튼 터치 → 엄격한 가상 인증 
 [화면 코드](../../../../src/ce/experiments/player89.h)에서 Bluetooth와 USB의 소스·재생 상태·곡명·아티스트 또는 폴더 위치를 고정했다. 상태 우측 끝은 x=727로 열기 아이콘과 분리했다. 이름의 &는 문자로 그린다. BT 제목이 비어도 아티스트를 유지한다. USB는 기존 PC45의 완전한 경로에만 파일과 상위 폴더를 구분한다. 연결 대기·읽는 중·빈 장치·오류에서는 오래된 제목을 감춘다. 이전 명령, 누름 위치, 우선순위와 연결 감시는 변경하지 않았다.
 
 [ARM 12개 입력](../../../../tests/ce_player89.c)에서 63자 및 구분자 경계, 빈 제목과 상태 전이, 출력 위치와 색·문자 플래그를 검사했다. 개발 환경에서 python -B -m unittest test_settings63.Settings63.test_player_card_uses_literal_titles_and_suppresses_stale_metadata로 검산한다. python -B -m check89_renderer player는 PC44 재생성 해시 일치 뒤 PC50 전용 사본을 신규 생성한다. PC44 대비 +3,072 B. [독립 FM 경로](../../../../tests/check89_mediapanel.py)는 가상 전화 없이 기존 활성 방송만 연다. 실제 기기 선택과 곡 목록 탐색은 포함하지 않는다.
+
+### PC51 · 독립 표출 시험 조건
+
+[표시 전용 자료](../../../../src/ce/experiments/sample89.h)는 PC50에서 제외했다. PC51은 활성 AV나 AA가 없는 개선형 홈에만 ‘표시 예시’와 시험 문자열을 그린다. 실제 출력 명령, 플레이어 상태, 공유 메모리, 터치 동작을 만들지 않는다. 긴 이름·&·한글, 폴더 경로와 오류 전환에서 같은 PC50 그리기 함수를 호출한다. 합성 자료이므로 실폰 제목을 읽었다는 증거가 아니다.
+
+개발 환경에서 check89_renderer sample로 PC44를 대조하고 7개 추가 섹터의 사본을 고정했다. 빈 관측 이름으로 check89_mediapanel alone89mapSamples1을 실행한다. 네 상태 각각 동일한 카드가 16,384틱 이상 유지되고 서로 다른 전체 픽셀이 수집되어야 한다. 별도 PC50의 FM은 check89_mediapanel alone89mapStation1을 사용한다. 두 경우 모두 순정 설정 8,118 B를 종료 시 다시 검산한다.

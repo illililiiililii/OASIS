@@ -114,7 +114,40 @@ class Station(Panel):
             self.closing.set()
 
 
+class Samples(Panel):
+    def prep(self):
+        super().prep()
+        self.samples={}
+        self.phase='sample'
+        self.observed_at=0
+
+    def observe(self,pic,tick):
+        if not self.home_visible(pic):
+            self.stable=None
+            return
+        u=self.uart.output
+        key=b'O89 card'
+        where=u.rfind(key)
+        if where<0:return
+        index=int(u[where+len(key):where+len(key)+1])
+        assert 0<=index<=3
+        region=pic.crop(CARD).tobytes()
+        if not self.stable or self.stable!=(index,region):
+            self.stable=(index,region)
+            self.observed_at=tick
+            return
+        if tick-self.observed_at<16384 or index in self.samples:return
+        digest=sha256(region).hexdigest()
+        assert digest not in self.samples.values()
+        self.samples[index]=digest
+        self.record('sample'+str(index),pic,tick)
+        if len(self.samples)==4:
+            self.phase='end'
+            self.closing.set()
+
+
 if __name__=='__main__':
     tag,=sys.argv[1:]
     if tag.startswith('alone89mapStation'):run(tag,candidate=50,trial=Station)
-    else:raise ValueError('new FM observation only')
+    elif tag.startswith('alone89mapSamples'):run(tag,candidate=51,trial=Samples)
+    else:raise ValueError('new display observation only')

@@ -414,6 +414,9 @@ static void paint_coast(CE_HANDLE dc)
 #ifdef OASIS_PLAYER89
 #include "experiments/player89.h"
 #endif
+#ifdef OASIS_SAMPLE89
+#include "experiments/sample89.h"
+#endif
 
 static void paint_av(CE_HANDLE dc)
 {
@@ -424,6 +427,10 @@ static void paint_av(CE_HANDLE dc)
     if (!band && !(home_state.radio_controls & HOME_AV_SOURCE_MASK)) {
 #ifdef OASIS_SOUNDCARD89
         if (paint_sound89(dc))return;
+#ifdef OASIS_SAMPLE89
+        paint_sample89(dc);
+        return;
+#endif
 #endif
         i30_ui_text(dc,home_state.heading,L"미디어",(CeRect){440,109,747,167},I30_UI_TEXT,0);
         i30_ui_text(dc,home_state.body,L"라디오 또는 미디어를 선택하세요",
@@ -2728,6 +2735,11 @@ int i30_home_preprocess(uint32_t *message)
         U mode=observe61();
 #ifdef OASIS_SOUNDCARD89
         const int sound_changed=refresh_sound89(mode);
+#ifdef OASIS_SAMPLE89
+        if(!mode && !state->settings_open && !state->radio &&
+           !(state->radio_controls&HOME_AV_SOURCE_MASK))
+            InvalidateRect(state->panel,&radio_rect,0);
+#endif
         if (mode!=settings55.status61 || sound_changed) {
 #else
         if (mode!=settings55.status61) {

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:30 KST · PC51 표출 전용 빌드 해시·PC44 대조 완료. RefUndo 후에 가상 전화 없는 PC50 Station1 및 PC51 Samples1이 남음. PC50에는 예시나 추가 타이머 무효화 없음.
+
 - 06:30 KST · [RefFirst](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) #4에서 첫 8쌍은 통과했으나 RefSelect보다 전체 완성이 72.0ms 늦음. 복원 후 같은 조건으로 RefFirstUndo 관찰 중.
 
 - 06:25 KST · [PC50 미디어 카드](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) ARM 12개 입력 검증. 재현 파일 player89.pc. 순정 FM과 지도 왕복, 별도 표시 표본은 아직 검증 전.
