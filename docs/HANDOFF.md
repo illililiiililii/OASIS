@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:30 KST · [RefFirst](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) #4에서 첫 8쌍은 통과했으나 RefSelect보다 전체 완성이 72.0ms 늦음. 복원 후 같은 조건으로 RefFirstUndo 관찰 중.
+
 - 06:25 KST · [PC50 미디어 카드](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) ARM 12개 입력 검증. 재현 파일 player89.pc. 순정 FM과 지도 왕복, 별도 표시 표본은 아직 검증 전.
 
 - 06:21 KST · [FM1+AA 시각 오류](research/gd13my-hardware-acceleration/oasis89/fm89-clock.json) 발생 즉시 종료. 홈의 FM1 카드는 일치. RefFirst → RefFirstUndo → RefUndo 20M 가상 후방 대조 중.

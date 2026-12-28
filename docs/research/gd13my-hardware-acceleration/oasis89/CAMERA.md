@@ -391,3 +391,16 @@ Publish 두 조건은 기존 캐시 사용 구분을 유지하고, PC 재현 시
 빠른 실험은 개별 Unicorn 레지스터 호출 순서를 유지한 채 엔진별 정수 읽기·쓰기 및 CP15 저장 공간을 재사용한다. 직전과 바이트가 같은 화면과 직렬 데이터만 재사용한다. PNG 2,460회 중 2,319회, 직렬 검사 2,466회 중 184회 재사용, 마지막 스냅숏 데이터 2,014,723 B. 각 조건 한 번씩이며 이 조합의 PC 재현 시험에서만 관측한 결과다. 일반 뷰어, 단말 및 실차 성능으로 환산하지 않는다. 최초 검정과 완성 지연은 개선되지 않았다. 이전 불일치 사례를 유지한다.
 
 재현은 프로젝트 개발 환경에서 빈 시험 폴더를 전제로 python -B -m check89_sync Publish와 PublishFast를 각각 실행한다. 각 compare89sync 이름에 check89_camera, check89_gc_report, check89_seek, check89_loader_cost, check89_path를 적용한 뒤 check89_invariance publish로 검산한다. 기존 폴더와 기록은 덮어쓰지 않는다.
+
+## 06:30 · 같은 125개 파일의 배치 대조
+
+[RefFirst](compare89syncRefFirst.json)와 [RefSelect](compare89syncRefSelect.json)는 순정 동의 화면·입력과 파일 내용, 단절 4곳이 같다. first89는 배치 우선순위를 바꾼 별도 가상 설치다. 변화는 R 요청부터의 32,768 Hz 틱으로 적었다.
+
+|경로|할당|첫 DMA|화면 복사 및 정리|최초 완성|첫 8쌍|
+|---|---:|---:|---:|---:|---|
+|[Select](compare89syncRefSelect-paint.json)|42,426|61,090|70,592–72,577|#5 · 74,198|#4 부분 화면, 실패|
+|[First](compare89syncRefFirst-paint.json)|47,968|66,594|74,394–76,299|#4 · 76,556|통과|
+
+[First 호출](compare89syncRefFirst-dispatch.json)은 기본면 복사와 정리 사이에 DMA·W1C 관측이 없었다. 최초 완성은 순번상 한 장 앞서지만 R 기준 2,358틱(72.0ms) 더 늦다. 첫 DMA는 5,504틱 늦어 관측 위상도 바뀌었다. 최초 검정 해결이나 실제 속도 개선으로 인정하지 않는다. 해제 뒤 지도 복귀 확인. [읽기](compare89syncRefFirst-windows.json) · [표본](compare89syncRefFirst-host.json).
+
+재현은 python -B -m check89_costmap RefFirst, compare89syncRefFirst를 대상으로 기존 5개 후처리, check89_costmap report RefFirst와 check89_overlap RefFirst 순서다. 두 가상 설치를 다시 만들지 않았다.

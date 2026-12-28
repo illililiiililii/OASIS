@@ -1,0 +1,49 @@
+{
+  "tag": "compare89syncRefFirst",
+  "sha": "8dab2f75c104185fbe7d3180921a937fae30f155697b078abd43ad00105af53b",
+  "first": {
+    "0x530cc": 72256,
+    "0x78d38": 72901,
+    "0x790e0": 74394,
+    "0x530d0": 76299
+  },
+  "inside_screen_and_cleanup": [],
+  "owner_to_renderer": 7584,
+  "renderer_to_group": 228,
+  "state": {
+    "rect": [
+      0,
+      0,
+      800,
+      480
+    ],
+    "item": [
+      0,
+      0,
+      800,
+      480
+    ],
+    "brush": 1,
+    "buffered": 1,
+    "groups": [
+      1,
+      0,
+      0
+    ],
+    "counts": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "flags": 3,
+    "key": 12976383
+  }
+}
