@@ -1,0 +1,60 @@
+{
+  "meter": {
+    "wall_s": 517.6915093,
+    "cpu_s": 504.234375,
+    "end_ticks": 29504102,
+    "guest_seconds_per_wall_second": 1.7392476438534643,
+    "ns_per_call": {
+      "poll_irq": 15797.76,
+      "pending": 8735.18,
+      "poll_devices": 906131.78,
+      "publish_frame": 28503341.59,
+      "capture_rgb": 5087954.94,
+      "service": 59334.24,
+      "flush_serial": 4185.8
+    },
+    "strict_first8": "pass",
+    "irq24": 283,
+    "reads": 8133,
+    "wakes": 7
+  },
+  "fast": {
+    "wall_s": 467.3802115,
+    "cpu_s": 453.984375,
+    "end_ticks": 29516408,
+    "guest_seconds_per_wall_second": 1.9272730529571747,
+    "ns_per_call": {
+      "poll_irq": 16573.62,
+      "pending": 9090.07,
+      "poll_devices": 359684.02,
+      "publish_frame": 11254771.65,
+      "capture_rgb": 4208823.64,
+      "service": 41382.58,
+      "flush_serial": 5126.82
+    },
+    "strict_first8": "FAIL missing acquisition evidence",
+    "irq24": 294,
+    "reads": 8133,
+    "wakes": 8
+  },
+  "hits": {
+    "png": [
+      1168,
+      1244
+    ],
+    "uart": [
+      11,
+      970
+    ],
+    "snapshot_bytes": 2365097
+  },
+  "same_screen_sha256": [
+    "after",
+    "back",
+    "consent",
+    "map"
+  ],
+  "wall_change_pct": -9.718393463325059,
+  "cpu_change_pct": -9.965603792879051,
+  "scope": "Matched stock input and instruments. One boot per host path. Phases and host load may vary."
+}

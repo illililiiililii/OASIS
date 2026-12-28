@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 19:12 KST · stock26·fast26 호스트 대조 및 기본형 메모리 동의 화면의 순정 일치 확인. oasis89/FEATURES.md와 CAMERA.md 참조. 최적화 조건은 첫 8쌍 판정 실패로 격리 유지. normalE26과 install89 진행 중. normalE26 종료 시 normalB26 단독 추가 및 check89_camera → check89_seek 순서로 대조한다.
+
 - 19:04 KST · 정상 메뉴 기본형 복원 및 콜드 119개, normal-base.json까지 완료. compare89pack26은 실제 설치판에서 전경 122→4번째지만 3번째 복사 중 부분 합성 실패. astra89/install89(개선형 새 후보 실제 복원), fast26(순정 최적화 대조), basic26(기본형 순정 동의 UI 대조) 진행 중, 중복 실행 금지. 다음은 완료 후 check89_cycle rear89, check89_camera 및 check89_seek, normalbase 및 normalenhanced의 26M 입력 대조.
 
 - 19:02 KST · DSP PC 토큰 모델의 물리 이관 제약은 oasis89/DSP.md 및 lease.json 참조. 설치판 26M 대조에서 4번째 프레임에 전경이 완성되지만 3번째 부분 합성으로 첫 8쌍 판정 실패. 계속 HOLD.

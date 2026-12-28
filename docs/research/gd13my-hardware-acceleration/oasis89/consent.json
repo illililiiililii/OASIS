@@ -1,0 +1,23 @@
+{
+  "stock26": {
+    "profile": "stock",
+    "mode": "original",
+    "strict_first8": "pass",
+    "consent_sha256": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+    "R": 26025923
+  },
+  "base26": {
+    "profile": "base",
+    "mode": "original",
+    "strict_first8": "FAIL missing acquisition evidence",
+    "consent_sha256": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+    "R": 26003069
+  },
+  "basic26": {
+    "profile": "base",
+    "mode": "basic",
+    "strict_first8": "FAIL missing acquisition evidence",
+    "consent_sha256": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+    "R": 26012518
+  }
+}
