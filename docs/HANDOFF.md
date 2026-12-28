@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:18 KST · check89_menu로 PC43·44 대조 및 0x2744, 0x2735 교차 조건 확인. 24번은 부분 유지. mix89b에서 시험 송신기의 ASC 누락으로 첫 DATA가 거부됐다. 최초 START에 11 90과 단일 ACK를 반영한 mix89c를 확인한다. ist89a는 부팅 실패의 대기 구간 원장으로만 사용한다.
+
 - 20:14 KST · 별도 SW88 임시 시험 프로필의 빌드와 음성 조건 검증 4건 통과. Workspace/astra89/mix89b, cause89b, ist89a 확인 후 진행한다. 첫 mix89a의 RAM 파일 자르기 오류는 같은 크기 덮어쓰기로 수정했다. 물리 장치나 배포 후보에는 변경이 없다.
 
 - 20:04 KST · [정상 복원 34번 완성 및 조기 R 실패](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). early20은 129개 W1C 공백으로 실패. stall89a는 새 INTC/CPU 관측 전용이며 실패 시에도 Workspace/astra62/compare89stallA/stall89.json에서 IRQ 마스크와 CPU를 분리한다. cause89a는 PC44 입력 관찰 중. 재실행 전 두 작업의 out·err와 프로세스 확인.
