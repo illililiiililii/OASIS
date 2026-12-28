@@ -48,9 +48,18 @@ class TestNavi(TestCase):
         inactive.paste('black',(553,10,776,50))
         self.assertFalse(home_target(inactive,base))
         inactive.paste('white',(592,14,704,28))
-        self.assertTrue(home_target(inactive,base))
-        inactive.putpixel((0,0),(1,1,1))
+        # A bright patch alone can no longer stand in for the return label.
         self.assertFalse(home_target(inactive,base))
+        from check89_navikey import DOC
+        with Image.open(DOC/'oasis89/session89-button.png') as im:
+            actual=im.convert('RGB')
+        self.assertTrue(home_target(actual,base))
+        damaged=actual.copy()
+        r,g,b=actual.getpixel((632,24))
+        damaged.putpixel((632,24),(r^1,g,b))
+        self.assertFalse(home_target(damaged,base))
+        actual.putpixel((0,0),(1,1,1))
+        self.assertFalse(home_target(actual,base))
 
     def test_full_map(self):
         a=self.g.full

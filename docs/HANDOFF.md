@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:16 KST · 89 관련 114개 단위 시험 통과. 흰 사각형을 AA 복귀로 간주하던 시험을 바로잡고 실제 CE 버튼과 1비트 손상 검사를 추가했다. PC50과 전체 ARM 회귀 진행 중.
+
 - 07:14 KST · [PC51 표출 4장](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 한글·기호·긴 제목·USB 오류와 설정 전체 일치 확인. 초기 28.003초로 시간 판정 실패. Station5와 ARM 회귀 중.
 
 - 07:08 KST · [Station4](research/gd13my-hardware-acceleration/oasis89/alone89mapStation4.json) 설정 두 바이트 차이, Samples1 내비 미진입. 독립 지도 시험과 같은 모드 2 실행 보조로 PC51 Samples2와 PC50 Station5 진행 중. 다음은 PC 성능 역순 비교.
