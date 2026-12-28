@@ -1,0 +1,191 @@
+{
+  "source": "bbfb1ac5b0eb3cadd1aecf671932b99b294d6f4e0276988e568e3a4fa23879bb",
+  "tag": "compare89syncScalars",
+  "version": 2,
+  "profile": "enhanced",
+  "verdict": "pass",
+  "calls": 75,
+  "groups": {
+    "before_R": 72,
+    "type1": 72,
+    "loader_ticks": 284880
+  },
+  "first_ten": [
+    [
+      163,
+      14849
+    ],
+    [
+      24,
+      14409
+    ],
+    [
+      170,
+      11341
+    ],
+    [
+      129,
+      10719
+    ],
+    [
+      474,
+      9958
+    ],
+    [
+      121,
+      9313
+    ],
+    [
+      496,
+      9302
+    ],
+    [
+      120,
+      9280
+    ],
+    [
+      31,
+      8815
+    ],
+    [
+      494,
+      8301
+    ]
+  ],
+  "prior_image_order": [
+    391,
+    38,
+    24,
+    163,
+    156,
+    34,
+    170,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    505,
+    135,
+    136,
+    137,
+    138,
+    139,
+    141,
+    4,
+    160,
+    120,
+    122,
+    121,
+    161,
+    474,
+    399,
+    91,
+    92,
+    103,
+    390,
+    87,
+    97,
+    90,
+    144,
+    86,
+    481,
+    513,
+    530,
+    76,
+    84,
+    81,
+    382,
+    496,
+    495,
+    492,
+    493,
+    490,
+    491,
+    494,
+    31,
+    37,
+    28,
+    32,
+    553,
+    556,
+    559,
+    562,
+    565,
+    568,
+    552,
+    555,
+    558,
+    561,
+    564,
+    567,
+    544,
+    386,
+    384,
+    381,
+    383
+  ],
+  "gear": [
+    {
+      "id": 178,
+      "type": 1,
+      "enter": 18266,
+      "seek_to_dib": 1387,
+      "dib_to_return": 332,
+      "duration": 1736,
+      "finish": 20002,
+      "seek": 12,
+      "header_and_body": 1069,
+      "make_dib": 306,
+      "copy": 242
+    },
+    {
+      "id": 177,
+      "type": 1,
+      "enter": 20003,
+      "seek_to_dib": 1186,
+      "dib_to_return": 298,
+      "duration": 1500,
+      "finish": 21503,
+      "seek": 12,
+      "header_and_body": 1051,
+      "make_dib": 123,
+      "copy": 204
+    },
+    {
+      "id": 674,
+      "type": 1,
+      "enter": 21504,
+      "seek_to_dib": 8863,
+      "dib_to_return": 6505,
+      "duration": 15385,
+      "finish": 36889,
+      "seek": 12,
+      "header_and_body": 8009,
+      "make_dib": 842,
+      "copy": 5556
+    }
+  ],
+  "first": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 75247,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 75247,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "request": 20000251,
+  "dma": 62138,
+  "returned": true
+}

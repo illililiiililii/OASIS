@@ -1,0 +1,272 @@
+{
+  "original": "compare89syncReference",
+  "observed": "compare89syncTables",
+  "invariant": false,
+  "equal": {
+    "inputs": "ec92097f0941531e6bb11f73b790c2fce48548f438e975f10bf85ac5f915b82e",
+    "request": 20000246,
+    "release": 21000158,
+    "reads": 7668,
+    "pairs": 64
+  },
+  "conflicts": {
+    "end": [
+      23500453,
+      23500445
+    ],
+    "lcd": [
+      {
+        "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+        "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+        "camera": "a2dd9a4dc253fdb3d37f710caebe910546b38060a00813cf3931b9a5d1349404",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+      },
+      {
+        "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+        "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+        "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+      }
+    ],
+    "usagedma": [
+      {
+        "alloc": 47557,
+        "dma": 66332,
+        "store_irq_pairs": 289,
+        "stores_after_clear": 4,
+        "last_store_after_clear": 10225,
+        "pcr_off_after_clear": 11948,
+        "release_after_clear": 12275
+      },
+      {
+        "alloc": 43498,
+        "dma": 61876,
+        "store_irq_pairs": 290,
+        "stores_after_clear": 3,
+        "last_store_after_clear": 9176,
+        "pcr_off_after_clear": 11944,
+        "release_after_clear": 12396
+      }
+    ],
+    "mmc": [
+      "39cb95e7bb07d398054227e33c638ffbc14dc5dde6ec363f292cfa48b26086a8",
+      "2e5afd146385328bd2f03de678fea1336a70d14d5fec2ae24fa79c94204462ab"
+    ],
+    "rear": [
+      "e8ae3066b25f4e63ac4699fb586fade53dacdf4a3e5db86c83cda44b0884a2ad",
+      "c9acba9a4b3e612d5bcf3765c972659f262bf2aea9cb3b2d998b4f9e3311340f"
+    ],
+    "ddi": [
+      "c19871bde4487e40602dcbeb6f982a9918b1ccd4e80073e9ca38bc83c4be3013",
+      "a9e04329d15cae301a834fa97c440c1bbd29f51f1a925296c1025d896932a3ce"
+    ],
+    "files": [
+      "8f6341407dcf0e7a42ede19289de1a15963766e018c753b8ceb904773019bf79",
+      "82fcfcc964c41026f5ac9ed98dbbe852a8922928fae093ff454c08fbfc42cbce"
+    ],
+    "owners": [
+      "eb44a6c893d0a5d3c0e4141c13bf4a0b765eac47cc45333b4865ed0f7c58274e",
+      "e964cfb8fcf8ffc62cfd31797f09a5d0cffab3ddc9bd90cdd20dc6cbb8668d89"
+    ],
+    "first8": [
+      "FAIL unverified LCD",
+      "pass"
+    ],
+    "first_complete": [
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 79440,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 74984,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      }
+    ],
+    "operator89": [
+      [
+        [
+          "consent",
+          6748686,
+          6748686
+        ],
+        [
+          "position",
+          16800000,
+          16800224
+        ],
+        [
+          "rear",
+          20000000,
+          20000246
+        ],
+        [
+          "clear",
+          21000000,
+          21000158
+        ],
+        [
+          "observe",
+          22000000,
+          22000068
+        ],
+        [
+          "end",
+          23500000,
+          23500191
+        ]
+      ],
+      [
+        [
+          "consent",
+          6748686,
+          6748686
+        ],
+        [
+          "position",
+          16800000,
+          16800224
+        ],
+        [
+          "rear",
+          20000000,
+          20000246
+        ],
+        [
+          "clear",
+          21000000,
+          21000158
+        ],
+        [
+          "observe",
+          22000000,
+          22000066
+        ],
+        [
+          "end",
+          23500000,
+          23500182
+        ]
+      ]
+    ],
+    "faults": [
+      {
+        "count": 364281,
+        "records": 4096,
+        "tail": "a8e286ebce4dbb5a977ff3164e9f010fae1a788e074436142744563940214350",
+        "irq": [
+          [
+            24,
+            289
+          ],
+          [
+            29,
+            1
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            37,
+            103157
+          ],
+          [
+            56,
+            44
+          ],
+          [
+            57,
+            20728
+          ],
+          [
+            61,
+            5
+          ],
+          [
+            65,
+            17
+          ],
+          [
+            72,
+            2127
+          ],
+          [
+            83,
+            304
+          ]
+        ]
+      },
+      {
+        "count": 364278,
+        "records": 4096,
+        "tail": "efef82d81331edd03bb5b21ea616f01dd5afd324f9244e6354cd0082aa1c9ea5",
+        "irq": [
+          [
+            24,
+            290
+          ],
+          [
+            29,
+            1
+          ],
+          [
+            32,
+            13
+          ],
+          [
+            37,
+            103371
+          ],
+          [
+            56,
+            44
+          ],
+          [
+            57,
+            20707
+          ],
+          [
+            61,
+            5
+          ],
+          [
+            65,
+            17
+          ],
+          [
+            72,
+            2126
+          ],
+          [
+            83,
+            304
+          ]
+        ]
+      }
+    ]
+  },
+  "cost": [
+    {
+      "end": 23500453,
+      "cpu_ns": 266718750000,
+      "wall_ns": 275461867300
+    },
+    {
+      "end": 23500445,
+      "cpu_ns": 246265625000,
+      "wall_ns": 254191683600
+    }
+  ]
+}

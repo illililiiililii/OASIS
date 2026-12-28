@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:16 KST · Grouped/Tables/Scalars 전체 동등성 불일치 보존. [표](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). Serial 및 SerialCells는 별도 부팅. 기존 뷰어는 mtls89map2를 따라간다.
+
 - 04:09 KST · Reference/Grouped 입력 시점과 IRQ·LCD 불일치. [Serial 대조 설계](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). 기존 시험 보존, UART와 준비 틱을 포함해 별도 비교한다.
 
 - 04:04 KST · PC Writes 및 Registers 후보, IRQ·입력 16건 통과. Reference부터 단독 부팅·출력 동등성 시험을 진행 중이다. 기존 판정과 별도로 check89_invariance에서 전체 일치 확인 전 기본값 변경 금지.
