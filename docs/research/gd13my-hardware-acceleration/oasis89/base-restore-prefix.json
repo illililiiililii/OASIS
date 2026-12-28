@@ -1,0 +1,88 @@
+{
+  "trace": "04274790402468332f96080d1ba506cb53c214cf9314d4d63354e665e5a761d9",
+  "journal": "d17d4793c0492dba7c225be9723cf8fc8f69d1d3fbfa1d16a664513bbe768694",
+  "marker": 1509,
+  "relative_lba": [
+    12288,
+    3083,
+    7691,
+    13795,
+    12288,
+    3083,
+    7691
+  ],
+  "after": [
+    {
+      "size": 1,
+      "fat": [
+        268435455,
+        268435455
+      ],
+      "valid_byte": true,
+      "ownership": "intact"
+    },
+    {
+      "size": 0,
+      "fat": [
+        268435455,
+        268435455
+      ],
+      "valid_byte": false,
+      "ownership": "DiskA length mismatch at 1509: need 0, found 1"
+    },
+    {
+      "size": 0,
+      "fat": [
+        0,
+        268435455
+      ],
+      "valid_byte": false,
+      "ownership": "FAT disagreement"
+    },
+    {
+      "size": 0,
+      "fat": [
+        0,
+        0
+      ],
+      "valid_byte": false,
+      "ownership": "Invalid, shared or cyclic raw DiskA cluster 0"
+    },
+    {
+      "size": 0,
+      "fat": [
+        0,
+        0
+      ],
+      "valid_byte": false,
+      "ownership": "Invalid, shared or cyclic raw DiskA cluster 0"
+    },
+    {
+      "size": 1,
+      "fat": [
+        0,
+        0
+      ],
+      "valid_byte": true,
+      "ownership": "Invalid, shared or cyclic raw DiskA cluster 0"
+    },
+    {
+      "size": 1,
+      "fat": [
+        268435455,
+        0
+      ],
+      "valid_byte": true,
+      "ownership": "FAT disagreement"
+    },
+    {
+      "size": 1,
+      "fat": [
+        268435455,
+        268435455
+      ],
+      "valid_byte": true,
+      "ownership": "intact"
+    }
+  ]
+}
