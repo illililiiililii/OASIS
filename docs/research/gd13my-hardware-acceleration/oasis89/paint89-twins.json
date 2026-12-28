@@ -1,0 +1,46 @@
+{
+  "physical": false,
+  "control": {
+    "pc_only": true,
+    "mode": "control",
+    "program": "85aed185c275e6f38b1da44c3a7d0979950eda2bed77a7a22db46fcfeda5bc9a",
+    "text": "e8dfd3cfa8fbecf4568df8dc96fbb691ba1b04914f7b872b73a6396f55f10b4b",
+    "symbols": {
+      "copied89": 725644,
+      "copy89": 725640,
+      "original89": 725700,
+      "paint89": 724992,
+      "success89": 725676
+    },
+    "extension": 512000,
+    "site": 340172,
+    "call_sector": 470826,
+    "sectors": 1243,
+    "fat": "42e396b1e3044041db6a0988aa3841f03fcbe70059985ec5a094cbe04da265f3"
+  },
+  "direct": {
+    "pc_only": true,
+    "mode": "direct",
+    "program": "4bd3faf770c0e9811a5521196d5f431bc0fd4d0bc1d8ec474736384b731a845f",
+    "text": "e8dfd3cfa8fbecf4568df8dc96fbb691ba1b04914f7b872b73a6396f55f10b4b",
+    "symbols": {
+      "copied89": 725644,
+      "copy89": 725640,
+      "original89": 725700,
+      "paint89": 724992,
+      "success89": 725676
+    },
+    "extension": 512000,
+    "site": 340172,
+    "call_sector": 470826,
+    "sectors": 1243,
+    "fat": "42e396b1e3044041db6a0988aa3841f03fcbe70059985ec5a094cbe04da265f3"
+  },
+  "changed_sector": 470826,
+  "offsets": [
+    204,
+    205,
+    206
+  ],
+  "application_count": 125
+}

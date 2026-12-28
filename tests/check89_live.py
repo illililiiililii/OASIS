@@ -172,7 +172,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                                     stack.enter_context(lab.STOCK.open('rb')))
         parts,sectors=read_sectors(image,js)
         proof=None
-        if mode in ('hot','compact','front','boot'):
+        paint_tag=tag.removeprefix('compare89sync')
+        if paint_tag in ('PaintControl','PaintDirect'):
+            if not replay or profile!='select89' or mode!='original' or panel!='path':
+                raise ValueError('matched CE profiles only')
+            from check89_paint import trial
+            sectors,proof,app=trial(image,parts,sectors,app,paint_tag=='PaintDirect')
+        elif mode in ('hot','compact','front','boot'):
             from check89_layout import hot
             sectors,proof,app=hot(image,parts,sectors,app,mode=mode)
         elif mode=='basic':

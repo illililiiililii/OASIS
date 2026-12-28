@@ -14,13 +14,33 @@ COUNTS=(0x6c,0x74,0x7c,0x84,0x8c,0x94,0x9c,0xa4,0xac,0xbc,0xc4)
 
 class Paint:
     def __init__(self,g,app):
-        if app[APP].hex()!=AV:raise ValueError('unknown enhanced AV')
+        pins=SITES
+        if app[APP].hex()!=AV:
+            from check89_paint import DIGEST
+            if app[APP].hex() not in DIGEST:raise ValueError('unknown enhanced AV')
+            if app[APP].hex()==DIGEST[1]:
+                pins=SITES|{CALL:'cb7701eb'+SITES[CALL][8:]}
+            # Pin the same passive call sites on both control and direct runs.
+            for address in (0xb1288,0xb128c,0xb129c,0xb12a4,0xb12ac,0xb12c4):
+                g.cpu.hook_add(UC_HOOK_CODE,self.edge,begin=address,end=address)
         self.g=g
         self.frames=[]
+        self.edges=0
         self.closed=False
         self.tid=None
-        for pc,pin in SITES.items():
+        for pc,pin in pins.items():
             g.cpu.hook_add(UC_HOOK_CODE,self.observe,bytes.fromhex(pin),begin=pc,end=pc)
+
+    def edge(self,c,pc,size,ctx):
+        if self.closed or not self.frames or self.tid!=owner_token(c):return
+        self.edges+=1
+        if size!=4 or self.edges>6:raise RuntimeError('unexpected copy sequence')
+        # This is the context of a known 530cc in the validated PE. Pin the
+        # relative call, stack and arguments while the owner is on this thread.
+        record=self.frames[0]
+        assert self.g.owner80==record['owner'] and c.reg_read(SP)==record['stack']-64
+        self.g.log79('direct89',pc=hex(pc),r0=c.reg_read(R),temp=c.reg_read(R+4),
+                     dest=c.reg_read(R+7),renderer=c.reg_read(R+6),sp=c.reg_read(SP))
 
     def observe(self,c,pc,size,pin):
         g=self.g

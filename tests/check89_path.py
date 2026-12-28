@@ -24,7 +24,9 @@ SITES89={
 def pin(app):
     key=app[APP].hex()
     if key not in (STOCK,BASE,AV):
-        raise ValueError('unrecognized display binary')
+        from check89_paint import DIGEST
+        if key not in DIGEST:raise ValueError('unrecognized display binary')
+        return FILL
     return FILL if key==AV else SITES[0x78d38]
 
 
