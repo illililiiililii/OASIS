@@ -5,6 +5,14 @@ from hashlib import sha256
 from check88_handover import ROOT, reconcile
 from check87_coverage import stock85, acquisition, bands, match85
 from oasis88_package import DOC
+from oasis75_camera import STOCK_KEY_PIXELS,STOCK_PRIMARY
+
+
+def complete(point):
+    # Seeing the number and the two protected bands is not evidence that
+    # every bottom scanline was copied to the primary surface.
+    return (point['keys']==STOCK_KEY_PIXELS and point['warning']==8005
+            and point['guide']==15218 and point['count_match'] is True)
 
 
 def explain(folder):
@@ -34,6 +42,8 @@ def explain(folder):
         point=dict(seq=field['seq'],edge=field['edge'],tick=field['tick75']-request,
                    keys=field['keys'],warning=sum(i<n for i in upper),guide=sum(i<n for i in guides),
                    count_match=field['expected']==field['number'])
+        if complete(point):
+            assert n==384000 and field['primary565']==STOCK_PRIMARY
         if not visible or any(point[k]!=visible[-1][k] for k in ('keys','count_match','warning','guide')):
             visible.append(point)
     assert len(evidence)==len(f)
@@ -47,7 +57,8 @@ def explain(folder):
         verdict='pass'
     def first(pred):
         return next((r for r in visible if pred(r)),None)
-    full=first(lambda r:r['warning']==len(upper) and r['guide']==len(guides) and r['count_match'])
+    assert len(upper)==8005 and len(guides)==15218
+    full=first(complete)
     def io(a,b):
         req=[r for r in mmc if a<=r[0]<b]
         return dict(requests=len(req),sectors=sum(x[2] for x in req),rb_sectors=sum(x[3] for x in req),

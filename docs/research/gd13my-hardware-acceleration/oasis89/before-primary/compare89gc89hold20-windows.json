@@ -1,0 +1,68 @@
+{
+  "tag": "compare89gc89hold20",
+  "mmc_sha": "598d1733bb7ac4bddded03537fe43b4a5e57d053d92a18b291ba6b6656c76c29",
+  "loader_sha": "3cbe1c8ee3b07ff7185a7c771c3141cfd43b6b45ed68501843414e23ea2a6fe9",
+  "boot_reads": {
+    "total_ticks": 186380,
+    "requests": 282,
+    "host_ns": 34941900,
+    "fat": 0,
+    "rb": 14468,
+    "loader_ticks": 284880,
+    "images": 72
+  },
+  "gear": [
+    {
+      "id": 178,
+      "from_tick": 16154,
+      "until": 17229,
+      "total_ticks": 1075,
+      "requests": 6,
+      "host_ns": 474600,
+      "fat": 0,
+      "rb": 66,
+      "fat_edges": null,
+      "rb_edges": [
+        16232,
+        17196
+      ]
+    },
+    {
+      "id": 177,
+      "from_tick": 17713,
+      "until": 18703,
+      "total_ticks": 990,
+      "requests": 4,
+      "host_ns": 539400,
+      "fat": 0,
+      "rb": 75,
+      "fat_edges": null,
+      "rb_edges": [
+        18013,
+        18672
+      ]
+    },
+    {
+      "id": 674,
+      "from_tick": 19251,
+      "until": 27359,
+      "total_ticks": 8108,
+      "requests": 4,
+      "host_ns": 2227800,
+      "fat": 0,
+      "rb": 1498,
+      "fat_edges": null,
+      "rb_edges": [
+        20171,
+        27324
+      ],
+      "record_prior_sectors": 8,
+      "record_at_read_return": 1501
+    }
+  ],
+  "dma": 60826,
+  "finish": 70789,
+  "first8": "FAIL incomplete stock camera foreground",
+  "seq": 4,
+  "returned": true
+}

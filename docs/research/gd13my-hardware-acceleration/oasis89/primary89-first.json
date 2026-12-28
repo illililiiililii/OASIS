@@ -1,0 +1,170 @@
+{
+  "base26": {
+    "source": "05309f445d6d498104e29c4a0f364c163c03cb83bd567ac5701706faca6c04e8",
+    "old": 83113,
+    "actual": 83113,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "basic26": {
+    "source": "b803b986b3ff05201ef0b012c419348cd890e68be5fe956de1b5edbc642a6358",
+    "old": 83376,
+    "actual": 83376,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "cursorA": {
+    "source": "17cd2f1ea4a4c195639c7d6082c625da739d6976a5a29e3509d61d5e3b158d04",
+    "old": 75246,
+    "actual": 75246,
+    "seq": 5,
+    "verdict": "pass"
+  },
+  "cursorB": {
+    "source": "15cb9d3a90d1fcb8a8f77d42efb596af04707c15c597dbaf4f64af9a48f5a215",
+    "old": 169367,
+    "actual": 169367,
+    "seq": 34,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "cuts": {
+    "source": "84e0880492e66dcba3dba716c3d9c812cc0f964c329af1292fdd3962d5e7ee5e",
+    "old": 171203,
+    "actual": 171203,
+    "seq": 34,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "deltaFirst26": {
+    "source": "9019b9de78dc232c05d43f18aac0efd567d52eae0cdc145cdce3fc4e1ee6fec8",
+    "old": 87307,
+    "actual": 87307,
+    "seq": 7,
+    "verdict": "pass"
+  },
+  "enh26": {
+    "source": "f9761e951df40b39b38c9086d59fbab3f6eef9377f5e88f35e157ba29d8fa427",
+    "old": 458796,
+    "actual": 458796,
+    "seq": 122,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "fast26": {
+    "source": "9162505703d79b6919c73839e27d53ce8910322132e54a2db9352e522c306764",
+    "old": 81803,
+    "actual": 81803,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "gc89boot": {
+    "source": "d077353ac1c093ac26129a427de113c2bcac32b8e848d55ddba89004500f5e0d",
+    "old": 78128,
+    "actual": 78128,
+    "seq": 4,
+    "verdict": "pass"
+  },
+  "gc89factory": {
+    "source": "3cbdd63c5a5ca35592458a9557fdd1d97d9a6e1c31e259387bdd7f831de77cac",
+    "old": 84949,
+    "actual": 84949,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "gc89front": {
+    "source": "d75a035b1e7c2d7ddda81ccbb0a53dcb0e448416bb60cde6090885aac8027310",
+    "old": 77343,
+    "actual": 77343,
+    "seq": 5,
+    "verdict": "FAIL unverified LCD"
+  },
+  "gc89hold20": {
+    "source": "2c1b364251ae2cf62d926983f8dd007561c92c7a420b3b7d8f4ec2f59f840ede",
+    "old": 70789,
+    "actual": 73935,
+    "seq": 5,
+    "verdict": "FAIL incomplete stock camera foreground"
+  },
+  "gc89origin": {
+    "source": "1ea685c8422b7581a66def335e95c686b1e4cf880637e802017d89e89c9ea469",
+    "old": 462464,
+    "actual": 462464,
+    "seq": 121,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "gc89ref": {
+    "source": "9c65ea2b1992579c3b49074f8c306110a5f3b02c8695909b1482751fb0103161",
+    "old": 76032,
+    "actual": 76032,
+    "seq": 5,
+    "verdict": "FAIL unverified LCD"
+  },
+  "gc89rollback": {
+    "source": "0507f860ba2fbe5ff6c3500ec38db9e2da488d52cdd36833be77f37dd1465cc2",
+    "old": 168056,
+    "actual": 168056,
+    "seq": 32,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "gc89trial": {
+    "source": "29b4d0d664c1bf2f28aaffcd7d40d2098179e0fb336d6e0a843fbea690d93562",
+    "old": 73410,
+    "actual": 73410,
+    "seq": 4,
+    "verdict": "pass"
+  },
+  "hot26": {
+    "source": "2200026407c573cdfe8f71a24251bdb8eab5f8e5561792bfb5932c790193e561",
+    "old": 79703,
+    "actual": 79703,
+    "seq": 4,
+    "verdict": "pass"
+  },
+  "linear": {
+    "source": "734d2abcd7dd9ee72479b0b57f894dfccd1c2e1b6d0260bc2e99009e9a490ec7",
+    "old": 83376,
+    "actual": 83376,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "normalB26": {
+    "source": "eb13c6bebe2bcacc7f55a5a01db6acbeac77b76e5b3292db78ec35feade111c6",
+    "old": 82590,
+    "actual": 82590,
+    "seq": 8,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "normalE26": {
+    "source": "28cfc74af1690fa450db5328fff3ca985b729b4ba292f96e4cce4e0b92c09f62",
+    "old": 170413,
+    "actual": 170413,
+    "seq": 34,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "normalR26": {
+    "source": "0bfe995f485acb38a30f4e1a5601f1ee0155766bd3744324c0503852e5be767a",
+    "old": 171203,
+    "actual": 171203,
+    "seq": 34,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "pack26": {
+    "source": "bf04bfd6f82b28084f39aaf12d25c2c0eecef49d366629797e3122807bbe95e7",
+    "old": 76031,
+    "actual": 76031,
+    "seq": 4,
+    "verdict": "FAIL unverified LCD"
+  },
+  "shift20": {
+    "source": "01c25b5108928589bf94cd5a6158e8637a7ed5357bec1eed4fb2c8c0fe8f65bc",
+    "old": 201613,
+    "actual": 201613,
+    "seq": 43,
+    "verdict": "FAIL missing acquisition evidence"
+  },
+  "stock26": {
+    "source": "974cea8dacf8ba09cc49e9adbabc77d7e6fda15eccf635765ae5004d1d1a3254",
+    "old": 80229,
+    "actual": 80229,
+    "seq": 7,
+    "verdict": "pass"
+  }
+}

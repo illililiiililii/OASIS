@@ -36,10 +36,10 @@
     "count_match": true
   },
   "full": {
-    "seq": 4,
+    "seq": 5,
     "edge": "dma",
-    "tick": 70789,
-    "keys": 312777,
+    "tick": 73935,
+    "keys": 360777,
     "warning": 8005,
     "guide": 15218,
     "count_match": true

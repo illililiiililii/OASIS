@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 23:41 KST · 전체 기본면 및 영상 번호로 최초 완성 판정. hold20 기존 보조 집계 4→5번으로 정정, 원본 보존. 후방 P0 진행 중.
+
 - 23:34 KST · selectA 준비 3,000초 한도에서 실패. 동일 이미지와 한도, 가상 USB 응답만 참조 방식으로 변경한 selectW는 동시 실행 수를 낮춘 뒤 check89_factory_cycle --enhanced로 실행.
 
 - 23:29 KST · 기본형 복원 입력은 base89factoryUI를 사용. 기존 base89factoryA의 restore-prepared는 내비 설정에 들어간 실패 증거로 격리. 전체 복원 미판정.
