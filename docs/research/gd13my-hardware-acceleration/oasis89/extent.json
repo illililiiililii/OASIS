@@ -1,0 +1,175 @@
+{
+  "identical_allocation": "a3658116f86eead04e3ea3560f79f8e35cc01d0da77b306530a5b7072e16154b",
+  "start": 322422,
+  "breaks": 26,
+  "cases": [
+    {
+      "tag": "compare89cuts",
+      "journal": "84e0880492e66dcba3dba716c3d9c812cc0f964c329af1292fdd3962d5e7ee5e",
+      "logical_end": 130952,
+      "max_boot_sector": 119217,
+      "scan_prediction": 172,
+      "sectors": 172,
+      "unique": 172,
+      "expected_not_seen": [],
+      "unexpected": [],
+      "fat_host_trace": [
+        {
+          "first": 2713,
+          "last": 2714,
+          "start": 19110,
+          "end": 19229
+        },
+        {
+          "first": 2706,
+          "last": 2712,
+          "start": 19294,
+          "end": 22104
+        },
+        {
+          "first": 2694,
+          "last": 2705,
+          "start": 22944,
+          "end": 28123
+        },
+        {
+          "first": 2693,
+          "last": 2693,
+          "start": 29145,
+          "end": 29145
+        },
+        {
+          "first": 2661,
+          "last": 2692,
+          "start": 29288,
+          "end": 67375
+        },
+        {
+          "first": 2654,
+          "last": 2660,
+          "start": 68455,
+          "end": 71453
+        },
+        {
+          "first": 2624,
+          "last": 2653,
+          "start": 72151,
+          "end": 86446
+        },
+        {
+          "first": 2613,
+          "last": 2623,
+          "start": 86976,
+          "end": 91913
+        },
+        {
+          "first": 2601,
+          "last": 2612,
+          "start": 92853,
+          "end": 98066
+        },
+        {
+          "first": 2543,
+          "last": 2600,
+          "start": 98754,
+          "end": 127226
+        }
+      ],
+      "full": {
+        "seq": 34,
+        "edge": "dma",
+        "tick": 171203,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "elapsed_after_dma": 108282,
+      "verified": "FAIL missing acquisition evidence"
+    },
+    {
+      "tag": "compare89shift20",
+      "journal": "01c25b5108928589bf94cd5a6158e8637a7ed5357bec1eed4fb2c8c0fe8f65bc",
+      "logical_end": 122760,
+      "max_boot_sector": 119217,
+      "scan_prediction": 236,
+      "sectors": 236,
+      "unique": 236,
+      "expected_not_seen": [],
+      "unexpected": [],
+      "fat_host_trace": [
+        {
+          "first": 2777,
+          "last": 2778,
+          "start": 17671,
+          "end": 17850
+        },
+        {
+          "first": 2770,
+          "last": 2776,
+          "start": 17915,
+          "end": 20845
+        },
+        {
+          "first": 2758,
+          "last": 2769,
+          "start": 21719,
+          "end": 26865
+        },
+        {
+          "first": 2757,
+          "last": 2757,
+          "start": 27898,
+          "end": 27898
+        },
+        {
+          "first": 2725,
+          "last": 2756,
+          "start": 27980,
+          "end": 66028
+        },
+        {
+          "first": 2718,
+          "last": 2724,
+          "start": 67098,
+          "end": 69947
+        },
+        {
+          "first": 2688,
+          "last": 2717,
+          "start": 70685,
+          "end": 84893
+        },
+        {
+          "first": 2677,
+          "last": 2687,
+          "start": 85494,
+          "end": 90408
+        },
+        {
+          "first": 2665,
+          "last": 2676,
+          "start": 91325,
+          "end": 96422
+        },
+        {
+          "first": 2543,
+          "last": 2664,
+          "start": 97045,
+          "end": 158082
+        }
+      ],
+      "full": {
+        "seq": 43,
+        "edge": "dma",
+        "tick": 201613,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "elapsed_after_dma": 137646,
+      "verified": "FAIL missing acquisition evidence"
+    }
+  ]
+}

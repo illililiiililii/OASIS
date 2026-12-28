@@ -1,0 +1,43 @@
+{
+  "tag": "compare89shift20",
+  "journal": "01c25b5108928589bf94cd5a6158e8637a7ed5357bec1eed4fb2c8c0fe8f65bc",
+  "rgb_sequence": "1cf009609ba64b4cf530464129d9a88839d1394e6f5c077c4bc94553674879f8",
+  "edges": 128,
+  "full": 44,
+  "bracket": [
+    198230,
+    200163
+  ],
+  "before": 82,
+  "inside": 2,
+  "after": 44,
+  "partial": [
+    {
+      "tick": 198467,
+      "since_enter": 237,
+      "to_exit": 1696,
+      "seq": 42,
+      "edge": "dma",
+      "rows": 86,
+      "col": 0,
+      "warning": 8005,
+      "guide": 0
+    },
+    {
+      "tick": 198476,
+      "since_enter": 246,
+      "to_exit": 1687,
+      "seq": 42,
+      "edge": "w1c",
+      "rows": 86,
+      "col": 736,
+      "warning": 8005,
+      "guide": 0
+    }
+  ],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    1937500000,
+    906250000
+  ]
+}

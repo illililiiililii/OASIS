@@ -1,0 +1,207 @@
+{
+  "profile": "visit",
+  "mode": "shift89",
+  "input": 20000000,
+  "trace": "trace",
+  "breaks": 26,
+  "request": 20034325,
+  "clear": 21006448,
+  "bus": {
+    "alloc": 43423,
+    "dma": 63967,
+    "store_irq_pairs": 281,
+    "stores_after_clear": 3,
+    "last_store_after_clear": 9438,
+    "pcr_off_after_clear": 11190,
+    "release_after_clear": 11563
+  },
+  "hash": "01c25b5108928589bf94cd5a6158e8637a7ed5357bec1eed4fb2c8c0fe8f65bc",
+  "first8": "FAIL missing acquisition evidence",
+  "first_image": {
+    "seq": 42,
+    "edge": "dma",
+    "tick": 198467,
+    "keys": 60795,
+    "warning": 8005,
+    "guide": 0,
+    "count_match": false
+  },
+  "first_number": {
+    "seq": 43,
+    "edge": "dma",
+    "tick": 201613,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 43,
+    "edge": "dma",
+    "tick": 201613,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 63967,
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 42,
+      "edge": "dma",
+      "tick": 198467,
+      "keys": 60795,
+      "warning": 8005,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 42,
+      "edge": "w1c",
+      "tick": 198476,
+      "keys": 61531,
+      "warning": 8005,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 43,
+      "edge": "dma",
+      "tick": 201613,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  ],
+  "pairs": 64,
+  "returned": true,
+  "boot_io": {
+    "requests": 8269,
+    "sectors": 123308,
+    "rb_sectors": 14732,
+    "host_ns": 657953000
+  },
+  "before_dma": {
+    "requests": 64,
+    "sectors": 208,
+    "rb_sectors": 142,
+    "host_ns": 2712300
+  },
+  "post_dma": {
+    "requests": 192,
+    "sectors": 1687,
+    "rb_sectors": 1501,
+    "host_ns": 7187300
+  },
+  "gear_io": {
+    "requests": 257,
+    "sectors": 1903,
+    "rb_sectors": 1643,
+    "host_ns": 10020300
+  },
+  "draw": [
+    [
+      175738,
+      "0x53780",
+      "0x5490002"
+    ],
+    [
+      185180,
+      "0x5314c",
+      "0x5490002"
+    ],
+    [
+      185180,
+      "0x53168",
+      "0x5490002"
+    ],
+    [
+      185180,
+      "0x5317c",
+      "0x5490002"
+    ],
+    [
+      185180,
+      "0x53180",
+      "0x5490002"
+    ],
+    [
+      185220,
+      "0x53194",
+      "0x5490002"
+    ],
+    [
+      185876,
+      "0x78d38",
+      "0x5490002"
+    ],
+    [
+      186326,
+      "0x78db4",
+      "0x5490002"
+    ],
+    [
+      186326,
+      "0x7f014",
+      "0x5490002"
+    ],
+    [
+      186371,
+      "0x78290",
+      "0x5490002"
+    ],
+    [
+      198196,
+      "0x78294",
+      "0x5490002"
+    ],
+    [
+      198230,
+      "0x78db8",
+      "0x5490002"
+    ],
+    [
+      198230,
+      "0x78dec",
+      "0x5490002"
+    ],
+    [
+      198230,
+      "0x79090",
+      "0x5490002"
+    ],
+    [
+      198230,
+      "0x790e0",
+      "0x5490002"
+    ],
+    [
+      200163,
+      "0x79104",
+      "0x5490002"
+    ]
+  ],
+  "completion": {
+    "navi_ready_at_R": true,
+    "end": 23543702,
+    "cpu_ns": 295390625000,
+    "wall_ns": 304747552800,
+    "reads": 8555,
+    "screenshots": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "4eb5867c876de68ccd00e3d7f3409e9af0bc10a4067b24cac096b2dde1ecec68",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    }
+  }
+}

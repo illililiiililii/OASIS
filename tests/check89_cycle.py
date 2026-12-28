@@ -64,7 +64,12 @@ def report(kind):
     js,receipt=source(kind)
     ref={k:bytes.fromhex(v['sha256']) for k,v in baseline()['stock_app'].items()}
     prior,seed=observe([SEED],ref)
-    assert seed==receipt['seed'] and len(ref)==119 and ref==expected(PARTNERS[kind])
+    # rear89 is the experimental tag. The original enhanced recovery contract
+    # is bound by source() to the pinned PC pair and the real OEM journals.
+    partner=PARTNERS[receipt['kind']]
+    if kind=='rear89' and partner!='full119':
+        raise ValueError('modified RBMedia requires full rollback')
+    assert seed==receipt['seed'] and len(ref)==119 and ref==expected(partner)
     candidate=installed89() if kind=='rear89' else expected(kind)
     assert len(candidate)==125
     result=dict(kind=kind,prefs=PREF,pins=[h for _,h in js],path='stock Type 2 / OEM menu / install / cold / OEM menu / restore / cold')

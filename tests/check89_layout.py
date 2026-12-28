@@ -19,7 +19,7 @@ def runs(chain):
 
 def plan(original, start, mode):
     """Same first cluster, free bitmap, length and count of occupied clusters in both controls."""
-    if mode not in ('linear','cuts','shift89'):
+    if mode not in ('linear','cuts','shift89','early89'):
         raise ValueError(mode)
     lengths=[n for _,n in runs(original)]
     assert len(lengths)==27 and len(original)==BLOCKS and 2<=start<=END-BLOCKS
@@ -32,7 +32,15 @@ def plan(original, start, mode):
             raise ValueError('different rollback layout')
         lengths[8]-=8192
         lengths[-1]+=8192
-    # Use the same physical order in both fragmented controls.
+    if mode=='early89':
+        # Preserve all 27 extents, but concentrate the breaks *before* RC177.
+        # Only three lengths differ. Every record byte and allocated cluster stays.
+        if (lengths[1],lengths[8],lengths[26])!=(54905,68320,7454):
+            raise ValueError('different rollback layout')
+        lengths[1]=lengths[8]=128
+        lengths[26]=BLOCKS-sum(lengths[:26])
+        assert sum(lengths[:26])==22344<27149
+    # Use the same physical order across fragmented controls.
     off=start
     mapping={}
     for i in [0]+list(range(26,0,-1)):
@@ -56,7 +64,7 @@ def describe(fs):
 
 def relocate(image,parts,sectors,mode,reference):
     """Controls are only for a fixed virtual FAT32 geometry and a complete stock APP."""
-    if not __debug__ or mode not in ('linear','cuts','shift89') or len(reference)!=119:
+    if not __debug__ or mode not in ('linear','cuts','shift89','early89') or len(reference)!=119:
         raise ValueError('unsupported layout fixture')
     lo,hi=parts[0]['lba']
     assert lo==lab.DISK_START_LBA+2048 and hi-lo+1==524288
