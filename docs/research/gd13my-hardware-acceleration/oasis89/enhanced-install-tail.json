@@ -1,0 +1,199 @@
+{
+  "trace": "31c2b41972da2808c223363397fe6563a96acb4af25efb71ca89a3264a6ed564",
+  "journal": "0471ed1bd5c96a98615363a56262dcbb072a9f83cd1f0768878467eb164d2ecd",
+  "deleted": 11777,
+  "marker_cluster": 322420,
+  "backup_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "manager_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "backup_clusters": 967,
+  "same_chain_as_old_exe": true,
+  "steps": [
+    {
+      "cmd": 11778,
+      "sector": 5590,
+      "owner": "marker",
+      "copy": 0,
+      "first": 322420,
+      "last": 322420,
+      "count": 1
+    },
+    {
+      "cmd": 11779,
+      "sector": 10198,
+      "owner": "marker",
+      "copy": 1,
+      "first": 322420,
+      "last": 322420,
+      "count": 1
+    },
+    {
+      "cmd": 11780,
+      "sector": 334707,
+      "owner": "manager_backup_directory",
+      "lfn": 0,
+      "short": 32
+    },
+    {
+      "cmd": 11781,
+      "sector": 3083,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 1509,
+      "last": 1535,
+      "count": 27
+    },
+    {
+      "cmd": 11782,
+      "sector": 7691,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 1509,
+      "last": 1535,
+      "count": 27
+    },
+    {
+      "cmd": 11783,
+      "sector": 3084,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 1536,
+      "last": 1663,
+      "count": 128
+    },
+    {
+      "cmd": 11784,
+      "sector": 7692,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 1536,
+      "last": 1663,
+      "count": 128
+    },
+    {
+      "cmd": 11785,
+      "sector": 3085,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 1664,
+      "last": 1791,
+      "count": 128
+    },
+    {
+      "cmd": 11786,
+      "sector": 7693,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 1664,
+      "last": 1791,
+      "count": 128
+    },
+    {
+      "cmd": 11787,
+      "sector": 3086,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 1792,
+      "last": 1919,
+      "count": 128
+    },
+    {
+      "cmd": 11788,
+      "sector": 7694,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 1792,
+      "last": 1919,
+      "count": 128
+    },
+    {
+      "cmd": 11789,
+      "sector": 3087,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 1920,
+      "last": 2047,
+      "count": 128
+    },
+    {
+      "cmd": 11790,
+      "sector": 7695,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 1920,
+      "last": 2047,
+      "count": 128
+    },
+    {
+      "cmd": 11791,
+      "sector": 3088,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 2048,
+      "last": 2175,
+      "count": 128
+    },
+    {
+      "cmd": 11792,
+      "sector": 7696,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 2048,
+      "last": 2175,
+      "count": 128
+    },
+    {
+      "cmd": 11793,
+      "sector": 3089,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 2176,
+      "last": 2303,
+      "count": 128
+    },
+    {
+      "cmd": 11794,
+      "sector": 7697,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 2176,
+      "last": 2303,
+      "count": 128
+    },
+    {
+      "cmd": 11795,
+      "sector": 3090,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 2304,
+      "last": 2431,
+      "count": 128
+    },
+    {
+      "cmd": 11796,
+      "sector": 7698,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 2304,
+      "last": 2431,
+      "count": 128
+    },
+    {
+      "cmd": 11797,
+      "sector": 3091,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 2432,
+      "last": 2475,
+      "count": 44
+    },
+    {
+      "cmd": 11798,
+      "sector": 7699,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 2432,
+      "last": 2475,
+      "count": 44
+    }
+  ]
+}

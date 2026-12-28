@@ -1,0 +1,199 @@
+{
+  "trace": "10afbb40898a586e8ae6490e1d6bcf73a06747d3a3c59b89df79d72a5800d685",
+  "journal": "a56e705705e62f1829e567c8536ffa041008dc23093aff1c0c2222f39468fcc1",
+  "deleted": 11798,
+  "marker_cluster": 1509,
+  "backup_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "manager_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "backup_clusters": 969,
+  "same_chain_as_old_exe": true,
+  "steps": [
+    {
+      "cmd": 11799,
+      "sector": 3083,
+      "owner": "marker",
+      "copy": 0,
+      "first": 1509,
+      "last": 1509,
+      "count": 1
+    },
+    {
+      "cmd": 11800,
+      "sector": 7691,
+      "owner": "marker",
+      "copy": 1,
+      "first": 1509,
+      "last": 1509,
+      "count": 1
+    },
+    {
+      "cmd": 11801,
+      "sector": 334707,
+      "owner": "manager_backup_directory",
+      "lfn": 0,
+      "short": 32
+    },
+    {
+      "cmd": 11802,
+      "sector": 5602,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 323927,
+      "last": 323967,
+      "count": 41
+    },
+    {
+      "cmd": 11803,
+      "sector": 10210,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 323927,
+      "last": 323967,
+      "count": 41
+    },
+    {
+      "cmd": 11804,
+      "sector": 5603,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 323968,
+      "last": 324095,
+      "count": 128
+    },
+    {
+      "cmd": 11805,
+      "sector": 10211,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 323968,
+      "last": 324095,
+      "count": 128
+    },
+    {
+      "cmd": 11806,
+      "sector": 5604,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324096,
+      "last": 324223,
+      "count": 128
+    },
+    {
+      "cmd": 11807,
+      "sector": 10212,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324096,
+      "last": 324223,
+      "count": 128
+    },
+    {
+      "cmd": 11808,
+      "sector": 5605,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324224,
+      "last": 324351,
+      "count": 128
+    },
+    {
+      "cmd": 11809,
+      "sector": 10213,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324224,
+      "last": 324351,
+      "count": 128
+    },
+    {
+      "cmd": 11810,
+      "sector": 5606,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324352,
+      "last": 324479,
+      "count": 128
+    },
+    {
+      "cmd": 11811,
+      "sector": 10214,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324352,
+      "last": 324479,
+      "count": 128
+    },
+    {
+      "cmd": 11812,
+      "sector": 5607,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324480,
+      "last": 324607,
+      "count": 128
+    },
+    {
+      "cmd": 11813,
+      "sector": 10215,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324480,
+      "last": 324607,
+      "count": 128
+    },
+    {
+      "cmd": 11814,
+      "sector": 5608,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324608,
+      "last": 324735,
+      "count": 128
+    },
+    {
+      "cmd": 11815,
+      "sector": 10216,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324608,
+      "last": 324735,
+      "count": 128
+    },
+    {
+      "cmd": 11816,
+      "sector": 5609,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324736,
+      "last": 324863,
+      "count": 128
+    },
+    {
+      "cmd": 11817,
+      "sector": 10217,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324736,
+      "last": 324863,
+      "count": 128
+    },
+    {
+      "cmd": 11818,
+      "sector": 5610,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324864,
+      "last": 324895,
+      "count": 32
+    },
+    {
+      "cmd": 11819,
+      "sector": 10218,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324864,
+      "last": 324895,
+      "count": 32
+    }
+  ]
+}

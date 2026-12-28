@@ -1,0 +1,199 @@
+{
+  "trace": "7cf5b8a0e40abab8b081597e1269319143011b87e1370da94fe755a8463cd2b9",
+  "journal": "88996392ecc81f493e3c499350f53d93ce60532f619d60620e02577759b70514",
+  "deleted": 6756,
+  "marker_cluster": 1509,
+  "backup_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "manager_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "backup_clusters": 969,
+  "same_chain_as_old_exe": true,
+  "steps": [
+    {
+      "cmd": 6757,
+      "sector": 3083,
+      "owner": "marker",
+      "copy": 0,
+      "first": 1509,
+      "last": 1509,
+      "count": 1
+    },
+    {
+      "cmd": 6758,
+      "sector": 7691,
+      "owner": "marker",
+      "copy": 1,
+      "first": 1509,
+      "last": 1509,
+      "count": 1
+    },
+    {
+      "cmd": 6759,
+      "sector": 334707,
+      "owner": "manager_backup_directory",
+      "lfn": 0,
+      "short": 32
+    },
+    {
+      "cmd": 6760,
+      "sector": 5602,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 323927,
+      "last": 323967,
+      "count": 41
+    },
+    {
+      "cmd": 6761,
+      "sector": 10210,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 323927,
+      "last": 323967,
+      "count": 41
+    },
+    {
+      "cmd": 6762,
+      "sector": 5603,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 323968,
+      "last": 324095,
+      "count": 128
+    },
+    {
+      "cmd": 6763,
+      "sector": 10211,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 323968,
+      "last": 324095,
+      "count": 128
+    },
+    {
+      "cmd": 6764,
+      "sector": 5604,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324096,
+      "last": 324223,
+      "count": 128
+    },
+    {
+      "cmd": 6765,
+      "sector": 10212,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324096,
+      "last": 324223,
+      "count": 128
+    },
+    {
+      "cmd": 6766,
+      "sector": 5605,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324224,
+      "last": 324351,
+      "count": 128
+    },
+    {
+      "cmd": 6767,
+      "sector": 10213,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324224,
+      "last": 324351,
+      "count": 128
+    },
+    {
+      "cmd": 6768,
+      "sector": 5606,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324352,
+      "last": 324479,
+      "count": 128
+    },
+    {
+      "cmd": 6769,
+      "sector": 10214,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324352,
+      "last": 324479,
+      "count": 128
+    },
+    {
+      "cmd": 6770,
+      "sector": 5607,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324480,
+      "last": 324607,
+      "count": 128
+    },
+    {
+      "cmd": 6771,
+      "sector": 10215,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324480,
+      "last": 324607,
+      "count": 128
+    },
+    {
+      "cmd": 6772,
+      "sector": 5608,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324608,
+      "last": 324735,
+      "count": 128
+    },
+    {
+      "cmd": 6773,
+      "sector": 10216,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324608,
+      "last": 324735,
+      "count": 128
+    },
+    {
+      "cmd": 6774,
+      "sector": 5609,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324736,
+      "last": 324863,
+      "count": 128
+    },
+    {
+      "cmd": 6775,
+      "sector": 10217,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324736,
+      "last": 324863,
+      "count": 128
+    },
+    {
+      "cmd": 6776,
+      "sector": 5610,
+      "owner": "manager_backup",
+      "copy": 0,
+      "first": 324864,
+      "last": 324895,
+      "count": 32
+    },
+    {
+      "cmd": 6777,
+      "sector": 10218,
+      "owner": "manager_backup",
+      "copy": 1,
+      "first": 324864,
+      "last": 324895,
+      "count": 32
+    }
+  ]
+}
