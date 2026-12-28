@@ -1,0 +1,908 @@
+{
+  "tag": "mtls89p5",
+  "informative": 68,
+  "shift11": [
+    {
+      "block": 2,
+      "driver": 20480,
+      "lag": 6497,
+      "gain": 0.0004875,
+      "correlation": 0.99236,
+      "peaks": [
+        32768,
+        16
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 13,
+      "driver": 93184,
+      "lag": 10753,
+      "gain": 0.0004874,
+      "correlation": 0.99208,
+      "peaks": [
+        30780,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 16,
+      "driver": 105472,
+      "lag": 10945,
+      "gain": 0.0004877,
+      "correlation": 0.9918,
+      "peaks": [
+        31481,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 17,
+      "driver": 115712,
+      "lag": 11105,
+      "gain": 0.0004862,
+      "correlation": 0.9919,
+      "peaks": [
+        32767,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 19,
+      "driver": 125952,
+      "lag": 13345,
+      "gain": 0.0004865,
+      "correlation": 0.99205,
+      "peaks": [
+        32768,
+        16
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 29,
+      "driver": 187392,
+      "lag": 14305,
+      "gain": 0.0004878,
+      "correlation": 0.99224,
+      "peaks": [
+        29740,
+        14
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 37,
+      "driver": 235520,
+      "lag": 20257,
+      "gain": 0.0004884,
+      "correlation": 0.99218,
+      "peaks": [
+        32767,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    }
+  ],
+  "results": [
+    {
+      "block": 1,
+      "driver": 12288,
+      "lag": 6273,
+      "gain": 0.9970813,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32244
+      ],
+      "max_residual_at_shift11": 32228
+    },
+    {
+      "block": 2,
+      "driver": 20480,
+      "lag": 6497,
+      "gain": 0.0004875,
+      "correlation": 0.99236,
+      "peaks": [
+        32768,
+        16
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 3,
+      "driver": 28672,
+      "lag": 6497,
+      "gain": 0.998225,
+      "correlation": 0.99997,
+      "peaks": [
+        23346,
+        23218
+      ],
+      "max_residual_at_shift11": 23207
+    },
+    {
+      "block": 4,
+      "driver": 35698,
+      "lag": 6497,
+      "gain": 0.9969819,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31755
+      ],
+      "max_residual_at_shift11": 31740
+    },
+    {
+      "block": 5,
+      "driver": 41842,
+      "lag": 6497,
+      "gain": 0.9977046,
+      "correlation": 0.99997,
+      "peaks": [
+        8676,
+        8491
+      ],
+      "max_residual_at_shift11": 8486
+    },
+    {
+      "block": 6,
+      "driver": 47104,
+      "lag": 6497,
+      "gain": 0.9972408,
+      "correlation": 0.99996,
+      "peaks": [
+        31135,
+        30485
+      ],
+      "max_residual_at_shift11": 30469
+    },
+    {
+      "block": 7,
+      "driver": 55296,
+      "lag": 6497,
+      "gain": 0.9973357,
+      "correlation": 0.99996,
+      "peaks": [
+        30846,
+        29986
+      ],
+      "max_residual_at_shift11": 29970
+    },
+    {
+      "block": 8,
+      "driver": 61440,
+      "lag": 6497,
+      "gain": 0.9971525,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32112
+      ],
+      "max_residual_at_shift11": 32096
+    },
+    {
+      "block": 9,
+      "driver": 67584,
+      "lag": 6497,
+      "gain": 0.9970618,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32071
+      ],
+      "max_residual_at_shift11": 32056
+    },
+    {
+      "block": 10,
+      "driver": 73728,
+      "lag": 6497,
+      "gain": 0.9969685,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32632
+      ],
+      "max_residual_at_shift11": 32616
+    },
+    {
+      "block": 11,
+      "driver": 79872,
+      "lag": 6497,
+      "gain": 0.9975062,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32225
+      ],
+      "max_residual_at_shift11": 32209
+    },
+    {
+      "block": 12,
+      "driver": 86016,
+      "lag": 6497,
+      "gain": 0.9972211,
+      "correlation": 0.99996,
+      "peaks": [
+        28457,
+        27819
+      ],
+      "max_residual_at_shift11": 27805
+    },
+    {
+      "block": 13,
+      "driver": 93184,
+      "lag": 10753,
+      "gain": 0.0004874,
+      "correlation": 0.99208,
+      "peaks": [
+        30780,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 14,
+      "driver": 97280,
+      "lag": 10753,
+      "gain": 0.9970127,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31753
+      ],
+      "max_residual_at_shift11": 31738
+    },
+    {
+      "block": 15,
+      "driver": 98162,
+      "lag": 10753,
+      "gain": 0.9981746,
+      "correlation": 0.99997,
+      "peaks": [
+        30737,
+        30243
+      ],
+      "max_residual_at_shift11": 30229
+    },
+    {
+      "block": 16,
+      "driver": 105472,
+      "lag": 10945,
+      "gain": 0.0004877,
+      "correlation": 0.9918,
+      "peaks": [
+        31481,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 17,
+      "driver": 115712,
+      "lag": 11105,
+      "gain": 0.0004862,
+      "correlation": 0.9919,
+      "peaks": [
+        32767,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 18,
+      "driver": 119808,
+      "lag": 11105,
+      "gain": 0.9973935,
+      "correlation": 0.99996,
+      "peaks": [
+        32396,
+        31707
+      ],
+      "max_residual_at_shift11": 31691
+    },
+    {
+      "block": 19,
+      "driver": 125952,
+      "lag": 13345,
+      "gain": 0.0004865,
+      "correlation": 0.99205,
+      "peaks": [
+        32768,
+        16
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 20,
+      "driver": 134144,
+      "lag": 13345,
+      "gain": 0.9969838,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31907
+      ],
+      "max_residual_at_shift11": 31892
+    },
+    {
+      "block": 21,
+      "driver": 140288,
+      "lag": 13345,
+      "gain": 0.9972714,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        31949
+      ],
+      "max_residual_at_shift11": 31933
+    },
+    {
+      "block": 22,
+      "driver": 146432,
+      "lag": 13345,
+      "gain": 0.9973179,
+      "correlation": 0.99996,
+      "peaks": [
+        31600,
+        30871
+      ],
+      "max_residual_at_shift11": 30855
+    },
+    {
+      "block": 23,
+      "driver": 152576,
+      "lag": 13345,
+      "gain": 0.9973873,
+      "correlation": 0.99996,
+      "peaks": [
+        25831,
+        25275
+      ],
+      "max_residual_at_shift11": 25263
+    },
+    {
+      "block": 24,
+      "driver": 158720,
+      "lag": 13345,
+      "gain": 0.9972371,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32136
+      ],
+      "max_residual_at_shift11": 32121
+    },
+    {
+      "block": 25,
+      "driver": 164864,
+      "lag": 13345,
+      "gain": 0.9972691,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32030
+      ],
+      "max_residual_at_shift11": 32015
+    },
+    {
+      "block": 26,
+      "driver": 171008,
+      "lag": 13345,
+      "gain": 0.9971622,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32434
+      ],
+      "max_residual_at_shift11": 32419
+    },
+    {
+      "block": 27,
+      "driver": 177152,
+      "lag": 13345,
+      "gain": 0.9972771,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32252
+      ],
+      "max_residual_at_shift11": 32236
+    },
+    {
+      "block": 28,
+      "driver": 181248,
+      "lag": 13345,
+      "gain": 0.9977255,
+      "correlation": 0.99997,
+      "peaks": [
+        30176,
+        29853
+      ],
+      "max_residual_at_shift11": 29838
+    },
+    {
+      "block": 29,
+      "driver": 187392,
+      "lag": 14305,
+      "gain": 0.0004878,
+      "correlation": 0.99224,
+      "peaks": [
+        29740,
+        14
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 30,
+      "driver": 195584,
+      "lag": 14305,
+      "gain": 0.9969251,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31774
+      ],
+      "max_residual_at_shift11": 31759
+    },
+    {
+      "block": 31,
+      "driver": 196466,
+      "lag": 14305,
+      "gain": 0.9977434,
+      "correlation": 0.99997,
+      "peaks": [
+        30502,
+        29992
+      ],
+      "max_residual_at_shift11": 29977
+    },
+    {
+      "block": 32,
+      "driver": 201728,
+      "lag": 14305,
+      "gain": 0.998,
+      "correlation": 0.99997,
+      "peaks": [
+        26176,
+        25662
+      ],
+      "max_residual_at_shift11": 25650
+    },
+    {
+      "block": 33,
+      "driver": 207872,
+      "lag": 14305,
+      "gain": 0.9972839,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32217
+      ],
+      "max_residual_at_shift11": 32202
+    },
+    {
+      "block": 34,
+      "driver": 214016,
+      "lag": 14305,
+      "gain": 0.9972367,
+      "correlation": 0.99996,
+      "peaks": [
+        31636,
+        31111
+      ],
+      "max_residual_at_shift11": 31095
+    },
+    {
+      "block": 36,
+      "driver": 229376,
+      "lag": 18017,
+      "gain": 0.9969254,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32258
+      ],
+      "max_residual_at_shift11": 32242
+    },
+    {
+      "block": 37,
+      "driver": 235520,
+      "lag": 20257,
+      "gain": 0.0004884,
+      "correlation": 0.99218,
+      "peaks": [
+        32767,
+        15
+      ],
+      "max_residual_at_shift11": 1
+    },
+    {
+      "block": 38,
+      "driver": 243712,
+      "lag": 20257,
+      "gain": 0.9985034,
+      "correlation": 0.99998,
+      "peaks": [
+        23820,
+        23689
+      ],
+      "max_residual_at_shift11": 23677
+    },
+    {
+      "block": 39,
+      "driver": 249856,
+      "lag": 20257,
+      "gain": 0.9969251,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31794
+      ],
+      "max_residual_at_shift11": 31779
+    },
+    {
+      "block": 40,
+      "driver": 251904,
+      "lag": 20257,
+      "gain": 0.9971122,
+      "correlation": 0.99996,
+      "peaks": [
+        31075,
+        30662
+      ],
+      "max_residual_at_shift11": 30647
+    },
+    {
+      "block": 41,
+      "driver": 253952,
+      "lag": 20257,
+      "gain": 0.997438,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32589
+      ],
+      "max_residual_at_shift11": 32574
+    },
+    {
+      "block": 42,
+      "driver": 254834,
+      "lag": 20257,
+      "gain": 0.9974084,
+      "correlation": 0.99996,
+      "peaks": [
+        28244,
+        27725
+      ],
+      "max_residual_at_shift11": 27712
+    },
+    {
+      "block": 43,
+      "driver": 256000,
+      "lag": 20257,
+      "gain": 0.9968502,
+      "correlation": 0.99996,
+      "peaks": [
+        32763,
+        32012
+      ],
+      "max_residual_at_shift11": 31996
+    },
+    {
+      "block": 44,
+      "driver": 258048,
+      "lag": 20257,
+      "gain": 0.9971488,
+      "correlation": 0.99996,
+      "peaks": [
+        32376,
+        31409
+      ],
+      "max_residual_at_shift11": 31394
+    },
+    {
+      "block": 45,
+      "driver": 258930,
+      "lag": 20257,
+      "gain": 0.9971591,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32420
+      ],
+      "max_residual_at_shift11": 32404
+    },
+    {
+      "block": 46,
+      "driver": 260096,
+      "lag": 20257,
+      "gain": 0.9973627,
+      "correlation": 0.99996,
+      "peaks": [
+        32747,
+        32254
+      ],
+      "max_residual_at_shift11": 32238
+    },
+    {
+      "block": 47,
+      "driver": 262144,
+      "lag": 20257,
+      "gain": 0.9976894,
+      "correlation": 0.99997,
+      "peaks": [
+        28902,
+        28259
+      ],
+      "max_residual_at_shift11": 28244
+    },
+    {
+      "block": 48,
+      "driver": 263026,
+      "lag": 20257,
+      "gain": 0.9972632,
+      "correlation": 0.99996,
+      "peaks": [
+        31711,
+        31105
+      ],
+      "max_residual_at_shift11": 31089
+    },
+    {
+      "block": 49,
+      "driver": 264192,
+      "lag": 20257,
+      "gain": 0.9969351,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31755
+      ],
+      "max_residual_at_shift11": 31740
+    },
+    {
+      "block": 50,
+      "driver": 265074,
+      "lag": 20257,
+      "gain": 0.9981392,
+      "correlation": 0.99997,
+      "peaks": [
+        31536,
+        31142
+      ],
+      "max_residual_at_shift11": 31127
+    },
+    {
+      "block": 51,
+      "driver": 266240,
+      "lag": 20257,
+      "gain": 0.9980939,
+      "correlation": 0.99997,
+      "peaks": [
+        32503,
+        32075
+      ],
+      "max_residual_at_shift11": 32060
+    },
+    {
+      "block": 52,
+      "driver": 267122,
+      "lag": 20257,
+      "gain": 0.9971121,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32452
+      ],
+      "max_residual_at_shift11": 32437
+    },
+    {
+      "block": 53,
+      "driver": 268288,
+      "lag": 20257,
+      "gain": 0.9973438,
+      "correlation": 0.99996,
+      "peaks": [
+        31506,
+        30709
+      ],
+      "max_residual_at_shift11": 30693
+    },
+    {
+      "block": 54,
+      "driver": 270336,
+      "lag": 20257,
+      "gain": 0.9972406,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32189
+      ],
+      "max_residual_at_shift11": 32174
+    },
+    {
+      "block": 55,
+      "driver": 271218,
+      "lag": 20257,
+      "gain": 0.9972264,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31868
+      ],
+      "max_residual_at_shift11": 31853
+    },
+    {
+      "block": 56,
+      "driver": 272384,
+      "lag": 20257,
+      "gain": 0.9972903,
+      "correlation": 0.99996,
+      "peaks": [
+        32448,
+        31780
+      ],
+      "max_residual_at_shift11": 31764
+    },
+    {
+      "block": 57,
+      "driver": 274432,
+      "lag": 20257,
+      "gain": 0.9972794,
+      "correlation": 0.99996,
+      "peaks": [
+        30050,
+        29520
+      ],
+      "max_residual_at_shift11": 29505
+    },
+    {
+      "block": 58,
+      "driver": 275314,
+      "lag": 20257,
+      "gain": 0.9975707,
+      "correlation": 0.99996,
+      "peaks": [
+        29680,
+        29027
+      ],
+      "max_residual_at_shift11": 29012
+    },
+    {
+      "block": 59,
+      "driver": 276480,
+      "lag": 20257,
+      "gain": 0.9970946,
+      "correlation": 0.99996,
+      "peaks": [
+        30994,
+        30207
+      ],
+      "max_residual_at_shift11": 30192
+    },
+    {
+      "block": 60,
+      "driver": 278528,
+      "lag": 20257,
+      "gain": 0.9972741,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32023
+      ],
+      "max_residual_at_shift11": 32008
+    },
+    {
+      "block": 61,
+      "driver": 279410,
+      "lag": 20257,
+      "gain": 0.997264,
+      "correlation": 0.99996,
+      "peaks": [
+        31009,
+        30330
+      ],
+      "max_residual_at_shift11": 30315
+    },
+    {
+      "block": 62,
+      "driver": 280576,
+      "lag": 20257,
+      "gain": 0.9975176,
+      "correlation": 0.99996,
+      "peaks": [
+        32768,
+        32360
+      ],
+      "max_residual_at_shift11": 32344
+    },
+    {
+      "block": 63,
+      "driver": 282624,
+      "lag": 20257,
+      "gain": 0.9979341,
+      "correlation": 0.99997,
+      "peaks": [
+        29878,
+        29362
+      ],
+      "max_residual_at_shift11": 29347
+    },
+    {
+      "block": 64,
+      "driver": 283506,
+      "lag": 20257,
+      "gain": 0.9972519,
+      "correlation": 0.99996,
+      "peaks": [
+        28274,
+        27628
+      ],
+      "max_residual_at_shift11": 27615
+    },
+    {
+      "block": 65,
+      "driver": 284672,
+      "lag": 20257,
+      "gain": 0.9969297,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        31760
+      ],
+      "max_residual_at_shift11": 31745
+    },
+    {
+      "block": 66,
+      "driver": 285554,
+      "lag": 20257,
+      "gain": 0.9979271,
+      "correlation": 0.99997,
+      "peaks": [
+        32768,
+        31914
+      ],
+      "max_residual_at_shift11": 31898
+    },
+    {
+      "block": 67,
+      "driver": 286720,
+      "lag": 20257,
+      "gain": 0.9977462,
+      "correlation": 0.99997,
+      "peaks": [
+        25715,
+        25213
+      ],
+      "max_residual_at_shift11": 25200
+    },
+    {
+      "block": 68,
+      "driver": 288768,
+      "lag": 20257,
+      "gain": 0.9975314,
+      "correlation": 0.99996,
+      "peaks": [
+        32767,
+        32534
+      ],
+      "max_residual_at_shift11": 32519
+    },
+    {
+      "block": 69,
+      "driver": 289650,
+      "lag": 20257,
+      "gain": 0.9974656,
+      "correlation": 0.99996,
+      "peaks": [
+        31313,
+        30615
+      ],
+      "max_residual_at_shift11": 30599
+    }
+  ]
+}

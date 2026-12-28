@@ -1,0 +1,119 @@
+{
+  "tag": "mtls89p5",
+  "digest": "082a5c372d97ca41a7b2fa97f262a7d5b92e509077f268f9d4baec2c31c5eac1",
+  "input_calls": 420,
+  "output_calls": 415,
+  "unsent_silent_frames": 3168,
+  "full_to_empty": 8,
+  "first_sound": [
+    6144,
+    20480,
+    93184,
+    105472,
+    115712,
+    125952,
+    187392,
+    225280,
+    235520
+  ],
+  "linked": [
+    {
+      "block": 2,
+      "input": 20480,
+      "matched_calls": 2,
+      "dry_tick": 18523211,
+      "restart": 18524699,
+      "nonzero_call": 18526306,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32768,
+        16
+      ]
+    },
+    {
+      "block": 13,
+      "input": 93184,
+      "matched_calls": 2,
+      "dry_tick": 18577283,
+      "restart": 18582220,
+      "nonzero_call": 18583829,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        30780,
+        15
+      ]
+    },
+    {
+      "block": 16,
+      "input": 105472,
+      "matched_calls": 2,
+      "dry_tick": 18589996,
+      "restart": 18591482,
+      "nonzero_call": 18593091,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        31481,
+        15
+      ]
+    },
+    {
+      "block": 17,
+      "input": 115712,
+      "matched_calls": 2,
+      "dry_tick": 18597717,
+      "restart": 18599201,
+      "nonzero_call": 18600809,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        15
+      ]
+    },
+    {
+      "block": 19,
+      "input": 125952,
+      "matched_calls": 2,
+      "dry_tick": 18605435,
+      "restart": 18608463,
+      "nonzero_call": 18610071,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32768,
+        16
+      ]
+    },
+    {
+      "block": 29,
+      "input": 187392,
+      "matched_calls": 2,
+      "dry_tick": 18653334,
+      "restart": 18654843,
+      "nonzero_call": 18656452,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        29740,
+        14
+      ]
+    },
+    {
+      "block": 37,
+      "input": 235520,
+      "matched_calls": 2,
+      "dry_tick": 18695105,
+      "restart": 18698133,
+      "nonzero_call": 18699741,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        15
+      ]
+    }
+  ]
+}

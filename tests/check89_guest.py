@@ -274,7 +274,8 @@ def overlay(image,js,app,files,dll,art=None):
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None):
-    pilot=sample in ('pilot','bus')
+    pilot=sample in ('pilot','bus','gain')
+    bus=sample in ('bus','gain')
     if sample!='plain' and (not pilot or kind not in ('wire','plane')):
         raise ValueError('invalid PC pilot')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
@@ -309,13 +310,16 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
             from oasis89_poll import reader
             assert type(machine).poll_irq is v.kernel.KernelRun.poll_irq and 'poll_irq' not in vars(machine)
             machine.poll_irq=reader(machine)
-        output=Transfers89 if sample=='bus' else Capture89
+        output=Transfers89 if bus else Capture89
         audio=output(PcmCapture(out/'synthetic.wav'),
                     GuestAudioSettings(volume=.25,source='dma',capture_only=True,
                                        exact_capture=metered or kind in ('exact','phases','cell')))
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,tap)
+            if sample=='gain':
+                from check89_gain import Gain
+                gain=Gain(machine)
             machine.audio_output=audio
             machine.micom.media_changed=audio.set_stock_media
             audio.start()
@@ -338,7 +342,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                                      consumed=peer.wire.consumed)
         if art:
             summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
-        if sample=='bus':
+        if sample=='gain':
+            summary['saf']=dict(edges=gain.rows,transitions=gain.transitions,pending=len(gain.active))
+        if bus:
             summary['bus']=audio.describe89(out)
         if pilot:
             from check89_pilot import pin
