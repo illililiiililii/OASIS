@@ -14,7 +14,7 @@ class Panel(Control):
         self.stop_reason=None
         self.previews=0
         self.since=None
-        self.events=[]
+        self.contacts89=[]
         self.phase='initial'
         self.stable=None
 
@@ -52,7 +52,7 @@ class Panel(Control):
         u=self.uart.output
         event=dict(tick=tick,name=name,action=action,image=sha256(self.last_frame).hexdigest(),
                    enter=u.count(b'I30_HOME enter'),leave=u.count(b'I30_HOME leave'))
-        self.events.append(event)
+        self.contacts89.append(event)
         self.since=tick
         self.stable=None
         print('home-panel',name,tick,action,flush=True)
@@ -60,11 +60,11 @@ class Panel(Control):
     def conclude(self,stop):
         r=dict(tag=self.output.parent.name,physical=False,proof=self.proof,stop=stop,
                phone=self.phone_port is not None,marker=v.FIRST_FRAME in self.uart.output,
-               events=self.events,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks())
+               events=self.contacts89,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks())
         with (self.output.parent/'panel89.json').open('x') as f:json.dump(r,f,indent=2)
         print(stop,self.phase,self.stop_reason,flush=True)
         assert not r['phone'] and not r['marker'] and not r['failed']
-        assert stop=='guest_stopped' and self.phase=='end' and self.events
+        assert stop=='guest_stopped' and self.phase=='end' and self.contacts89
 
 
 class Station(Panel):
@@ -117,7 +117,7 @@ class Station(Panel):
 class Samples(Panel):
     def prep(self):
         super().prep()
-        self.samples={}
+        self.samples89={}
         self.phase='sample'
         self.observed_at=0
 
@@ -136,12 +136,12 @@ class Samples(Panel):
             self.stable=(index,region)
             self.observed_at=tick
             return
-        if tick-self.observed_at<16384 or index in self.samples:return
+        if tick-self.observed_at<16384 or index in self.samples89:return
         digest=sha256(region).hexdigest()
-        assert digest not in self.samples.values()
-        self.samples[index]=digest
+        assert digest not in self.samples89.values()
+        self.samples89[index]=digest
         self.record('sample'+str(index),pic,tick)
-        if len(self.samples)==4:
+        if len(self.samples89)==4:
             self.phase='end'
             self.closing.set()
 

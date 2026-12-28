@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:46 KST · [여섯 경로 검산](research/gd13my-hardware-acceleration/oasis89/restored89-camera.json) 정상 복원 두 건 모두 674번 읽기 중 FAT 89개 섹터, #19·21 첫 8쌍 실패. 세 장의 순정 PNG 해시 일치. Station1은 시험 이벤트 이름 충돌로 부팅 전 중단. 분리한 Station2에서 PC50 부팅 중.
+
 - 06:40 KST · [가상 정상 복원 후](research/gd13my-hardware-acceleration/oasis89/compare89syncRefFirstUndo.json) 최초 완성 #19, 3.785초, FAT 89개 섹터. 순정 PNG 일치와 안전 판정 분리. 같은 입력의 RefUndo 진행 중.
 
 - 06:33 KST · 현재 RefFirstUndo 진행 중. RefUndo 완료 후 Workspace/astra89/watch89-home.ps1에 -Profiles @("Station1","Samples1")로 독립 가상 화면을 수집한다. 별도 성능 프로필은 Tail, RepeatFast, CacheOnly, RepeatPlain 순서다. 07:45 이후 신규 장시간 시험 금지.
