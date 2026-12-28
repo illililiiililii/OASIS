@@ -9,8 +9,11 @@ FIX=('compare89syncHold','compare89syncPath')
 GROUP=('compare89syncReference','compare89syncGrouped')
 TABLES=(GROUP[0],'compare89syncTables')
 SCALARS=(GROUP[0],'compare89syncScalars')
-TRIALS=(*GROUP,TABLES[1],SCALARS[1])
-PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS}
+WRITES=(GROUP[0],'compare89syncWrites')
+REGISTERS=(GROUP[0],'compare89syncRegisters')
+TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1])
+PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS,
+       'writes':WRITES,'registers':REGISTERS}
 
 
 def encode(data):
@@ -31,8 +34,9 @@ def snapshot(tag):
     assert inp['profile']=='enhanced' and inp['trace']=='trace'
     if tag in (*FIX,*TRIALS):assert inp['operator89']=='device-poll'
     if tag==GROUP[1]:assert inp.pop('exception_groups')==[3,5]
-    if tag==TABLES[1]:assert inp.pop('cp15_cells') is True
-    if tag==SCALARS[1]:assert inp.pop('scalar_cells') is True
+    if tag in (TABLES[1],REGISTERS[1]):assert inp.pop('cp15_cells') is True
+    if tag in (SCALARS[1],REGISTERS[1]):assert inp.pop('scalar_cells') is True
+    if tag in (WRITES[1],REGISTERS[1]):assert inp.pop('write_cell') is True
     if tag in (OBS,FIX[1],*TRIALS):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV

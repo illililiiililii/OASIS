@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from struct import pack
 from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_ERR_ARG
 from gd13my_arm import cp15,translate
-from oasis89_cp import address_registers, scalar_registers, SELECTORS, uclib
+from oasis89_cp import address_registers, scalar_registers, scalar_writes, SELECTORS, uclib
 from unicorn.arm_const import UC_ARM_REG_CPSR as PSR, UC_ARM_REG_SPSR as SPSR, UC_ARM_REG_PC as PC
 from gd13my_arm import RM,exception_entry
 
@@ -121,6 +121,43 @@ class Scalars(unittest.TestCase):
                 self.assertRaises(RuntimeError,pool.submit(old,PSR).result)
         self.assertNotIn('reg_read',vars(c))
         self.assertRaises(RuntimeError,old,PSR)
+
+    def test_reuse_write_calls_and_lifetime(self):
+        c=machine()
+        with patch.object(uclib,'uc_reg_write',wraps=uclib.uc_reg_write) as native:
+            with scalar_writes(c):
+                writer=c.reg_write
+                self.assertRaises(ValueError,scalar_writes(c).__enter__)
+                self.assertEqual(native.call_count,0)
+                for v in (3,3,-1,1<<32,2**70+42):
+                    writer(RM[3],v)
+                    self.assertEqual(c.reg_read(RM[3]),v & 0xffffffff)
+                self.assertEqual(native.call_count,5)
+                native.return_value=UC_ERR_ARG
+                self.assertRaises(UcError,writer,RM[1],3)
+                native.side_effect=lambda *_:writer(RM[1],4)
+                self.assertRaises(RuntimeError,writer,RM[1],3)
+                with ThreadPoolExecutor(1) as pool:
+                    self.assertRaises(RuntimeError,pool.submit(writer,RM[2],42).result)
+        self.assertNotIn('reg_write',vars(c))
+        self.assertRaises(RuntimeError,writer,RM[2],3)
+
+    def test_writes_through_irq_and_translation(self):
+        for readers in (False,True):
+            from contextlib import ExitStack
+            original=machine()
+            c=machine()
+            with ExitStack() as stack:
+                if readers:
+                    stack.enter_context(address_registers(c))
+                    stack.enter_context(scalar_registers(c))
+                stack.enter_context(scalar_writes(c))
+                self.assertEqual(self.snapshot(original),self.snapshot(c))
+                self.assertEqual(sequence(original),sequence(c))
+                for v in (-1,0,2**64+1,True):
+                    original.reg_write(RM[5],v)
+                    c.reg_write(RM[5],v)
+                    self.assertEqual(original.reg_read(RM[5]),c.reg_read(RM[5]))
 
     def test_scalar_read_count_and_errors(self):
         c=machine()

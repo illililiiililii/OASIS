@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:04 KST · PC Writes 및 Registers 후보, IRQ·입력 16건 통과. Reference부터 단독 부팅·출력 동등성 시험을 진행 중이다. 기존 판정과 별도로 check89_invariance에서 전체 일치 확인 전 기본값 변경 금지.
+
 - 04:01 KST · [mtls89map1](research/gd13my-hardware-acceleration/oasis89/mtls89map1-route.json) 전경 지도·안전·투사 창 각 177회인데 질의 응답 0. 다음은 새 이름으로 check89_display mtls89map2 pending, check89_map_report mtls89map2 순서. 동일 세션·완성 지도·종료 기준 유지.
 
 - 03:58 KST · lease89arena 오류 응답 13건 ARM 검증. [근거](research/gd13my-hardware-acceleration/oasis89/DSP.md). 기존 반환·제출·전체 스트림은 후보 이름을 명시해 별도 검증한다.

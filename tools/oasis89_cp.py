@@ -94,3 +94,48 @@ def scalar_registers(cpu):
         closed=True
         if cpu.reg_read is not sample:raise RuntimeError('replaced scalar reader')
         del cpu.reg_read
+
+
+@contextmanager
+def scalar_writes(cpu):
+    """PC-only ARM32 integer writes. Keep every call and its side effects."""
+    from ctypes import c_uint64
+    from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_SPSR, UC_ARM_REG_PC
+    from gd13my_arm import RM
+
+    names=('reg_write','_reg_write','_do_reg_write','_select_reg_class')
+    if not isinstance(cpu,Uc) or cpu._arch!=UC_ARCH_ARM or any(n in vars(cpu) for n in names):
+        raise ValueError('raw ARM writer required')
+    ids=frozenset((*RM,UC_ARM_REG_PC,UC_ARM_REG_CPSR,UC_ARM_REG_SPSR))
+    if any(cpu._select_reg_class(r) is not c_uint64 for r in ids):
+        raise ValueError('unsupported ARM integer class')
+    # uc_reg_write consumes its argument synchronously. In particular, don't
+    # batch PC or CPSR writes across a pending exception or a mode change.
+    cell=c_uint64()
+    ptr=byref(cell)
+    tid=get_ident()
+    active=False
+    closed=False
+    original=cpu.reg_write
+    write=uclib.uc_reg_write
+
+    def store(reg_id,value):
+        nonlocal active
+        if closed or get_ident()!=tid or active:
+            raise RuntimeError('invalid scalar writer use')
+        if type(reg_id) is not int or type(value) is not int or reg_id not in ids:
+            return original(reg_id,value)
+        active=True
+        try:
+            cell.value=value
+            status=write(cpu._uch,reg_id,ptr)
+            if status:raise UcError(status,reg_id)
+        finally:
+            active=False
+
+    cpu.reg_write=store
+    try:yield
+    finally:
+        closed=True
+        if cpu.reg_write is not store:raise RuntimeError('replaced scalar writer')
+        del cpu.reg_write

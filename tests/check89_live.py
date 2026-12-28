@@ -216,12 +216,15 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 if tag=='compare89syncGrouped':
                     from oasis89_snap import Snapshots
                     g.guest_exceptions.snapshots=Snapshots(g.cpu)
-                if tag=='compare89syncTables':
+                if tag in ('compare89syncTables','compare89syncRegisters'):
                     from oasis89_cp import address_registers
                     stack.enter_context(address_registers(g.cpu))
-                if tag=='compare89syncScalars':
+                if tag in ('compare89syncScalars','compare89syncRegisters'):
                     from oasis89_cp import scalar_registers
                     stack.enter_context(scalar_registers(g.cpu))
+                if tag in ('compare89syncWrites','compare89syncRegisters'):
+                    from oasis89_cp import scalar_writes
+                    stack.enter_context(scalar_writes(g.cpu))
             g.panel_trace=panel=='panel'
             g.panel89=[]
             if panel in ('gc','path'):
@@ -258,8 +261,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
             if replay:meta['operator89']='device-poll'
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
-            if tag=='compare89syncTables':meta['cp15_cells']=True
-            if tag=='compare89syncScalars':meta['scalar_cells']=True
+            if tag in ('compare89syncTables','compare89syncRegisters'):meta['cp15_cells']=True
+            if tag in ('compare89syncScalars','compare89syncRegisters'):meta['scalar_cells']=True
+            if tag in ('compare89syncWrites','compare89syncRegisters'):meta['write_cell']=True
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -272,7 +276,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
             if replay:result['operator89']=g.early.verify(g)
-            if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables','compare89syncScalars'):
+            if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables',
+                       'compare89syncScalars','compare89syncWrites','compare89syncRegisters'):
                 x=g.guest_exceptions
                 assert not x.stopped and x.event_count>0
                 result['faults']=dict(count=x.event_count,records=len(x.events),

@@ -26,6 +26,8 @@ def report(tag):
         assert (meta['profile'],meta['mode'],meta['at'])==(profile,mode,int(when)*1000000)
         assert meta['operator89']=='device-poll' and ('dispatcher' in meta)==(panel=='path')
         assert meta.get('exception_groups')==([3,5] if label=='Grouped' else None)
+        for key,variant in [('cp15_cells','Tables'),('scalar_cells','Scalars'),('write_cell','Writes')]:
+            assert meta.get(key) is (True if label in (variant,'Registers') else None)
         seq=proof['completion']['operator89']
         assert [(a,b) for a,b,_ in seq]==[('consent',contact(label)),('position',16800000),
             ('rear',proof['input']),('clear',proof['input']+1000000),

@@ -332,3 +332,9 @@ Scalars는 PC 전용 ARM32 단일 엔진에서 정수 레지스터를 읽는 cty
 ## 중단 전 기본형 후진 기록 재검산
 
 [RefBasic](compare89syncRefBasic.json)에서 20,000,233틱에 R, 기본면 할당 +43,255틱, 첫 DMA +63,187틱, #7에 완성 +82,854틱, 첫 8쌍과 복귀는 통과했다. [RefStock](compare89syncRefStock.json)은 R 20,000,012틱, DMA +59,780틱, #8에 완성 +82,854틱이었다. 완성까지의 상대 틱은 같지만 첫 DMA가 늦어 표본 순서가 달라졌다. 첫 검정 화면이 남고 빨라졌다는 근거도 없다. [호출 구간](compare89syncRefBasic-dispatch.json) · [읽기](compare89syncRefBasic-windows.json) · [호스트 표본](compare89syncRefBasic-host.json). 기존 COW와 저장한 화면을 재사용했다.
+
+## ARM 정수 쓰기 비용 분리
+
+[Unicorn 소스](https://github.com/unicorn-engine/unicorn/blob/2.1.4/uc.c)와 [API 선언](https://github.com/unicorn-engine/unicorn/blob/2.1.4/include/unicorn/unicorn.h), 설치된 2.1.4 Python 바인딩을 대조했다. PC 기록은 실행 흐름을 바꿀 수 있어 연속 기록을 합치지 않는다. [Writes](../../../../tools/oasis89_cp.py)는 해당 가상 CPU를 소유한 스레드에서 정수형 인자의 임시 ctypes 저장 공간만 재사용한다. 원래 레지스터마다 uc_reg_write를 다시 호출한다. 일반 정수 외 자료와 CP15는 기존 방식, 닫힘·재진입·다른 스레드는 거부한다. Registers는 Tables, Scalars, Writes 조합이다. 기존 Grouped의 묶음 읽기는 섞지 않는다.
+
+`python -B -m unittest test_oasis89_cp test_oasis89_snap test_inputs89` 16건 통과. 인터럽트 복귀값, TTBR과 페이지 변경, 음수·큰 정수·레지스터 오류 전파를 대조했다. Grouped 가상 부팅 중 같은 CPU 객체에서 R0~R5에 i+번호를 10,000회 기록하고 확인했다. 매 회 순서를 바꾼 6개 표본의 중앙값 218.09→125.52 ms. 관측 범위 199.53~271.29 및 99.59~183.30 ms. 가상 CE 전체 성능과 별도의 호출 비용이다. 아래 전체 부팅 비교에서 실제 입력·IRQ·MMC·LCD가 다르면 속도 개선으로 인정하지 않는다.
