@@ -1,0 +1,70 @@
+{
+  "tag": "mtls89c",
+  "kind": "reference",
+  "digest": "38452532e360121e2b1ced16cdd55b4365d11090de15e9bfd81d874188810c4b",
+  "synthetic": true,
+  "physical": false,
+  "boot_and_session_seconds": 198.46873959997902,
+  "cpu_ns": 192656250000,
+  "end": 18437505,
+  "stream": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+  "video_ack_wall_ms_median": 473.12800000000004,
+  "video_ack_wall_ms_max": 1556.347,
+  "wave_bytes": 1167360,
+  "markers": {
+    "pcm_sha256": "d4604c48b1c1a3f74418bea35964e996e935f992b7c103b3e0189b3ef0d0d61d",
+    "frames": 423360,
+    "peak": 1416,
+    "blocks20": 441,
+    "music": 102,
+    "guide": 11,
+    "coincident": 3,
+    "first": 26,
+    "last": 440,
+    "max_unmarked_ms": 540
+  },
+  "sessions": {
+    "35": {
+      "start": 18183602,
+      "stop": null,
+      "units": 42,
+      "first": 18183667,
+      "last": 18401292,
+      "ack_median_ticks": 4451.5,
+      "ack_max_ticks": 11901,
+      "longest_tx_interval": 11947
+    },
+    "45": {
+      "start": 18192165,
+      "stop": 18276160,
+      "units": 12,
+      "first": 18200403,
+      "last": 18276160,
+      "ack_median_ticks": 4585.5,
+      "ack_max_ticks": 6633,
+      "longest_tx_interval": 8725
+    },
+    "36": {
+      "start": 18192165,
+      "stop": 18381598,
+      "units": 33,
+      "first": 18200403,
+      "last": 18378029,
+      "ack_median_ticks": 4328,
+      "ack_max_ticks": 8510,
+      "longest_tx_interval": 8725
+    },
+    "37": {
+      "start": 18381598,
+      "stop": 18434418,
+      "units": 33,
+      "first": 18381598,
+      "last": 18432971,
+      "ack_median_ticks": 843,
+      "ack_max_ticks": 9765,
+      "longest_tx_interval": 10000
+    }
+  },
+  "goodbye": true,
+  "display_destroyed_and_listener_stopped": true
+}

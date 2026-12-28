@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:28 KST · check89_guest mtls89c reference 및 mtls89d packed 종료, check89_closed 재검사. PC용 파일 전용 exact와 BT 예외 계측 대조 진행. 기존 생산 바이너리·인증·물리 장치는 미변경.
+
 - 20:21 KST · check89_irqgap으로 조기 R의 INTC·카메라 IST 분리. 덤프와의 중첩을 추적하는 dump89obs 및 scratch의 mix89b(첫 구성 누락 음성 대조), mix89c 확인. 입력·타이머·카메라 기준 불변. 새 dump89 실험은 가설 판별 전용이다.
 
 - 20:18 KST · check89_menu로 PC43·44 대조 및 0x2744, 0x2735 교차 조건 확인. 24번은 부분 유지. mix89b에서 시험 송신기의 ASC 누락으로 첫 DATA가 거부됐다. 최초 START에 11 90과 단일 ACK를 반영한 mix89c를 확인한다. ist89a는 부팅 실패의 대기 구간 원장으로만 사용한다.

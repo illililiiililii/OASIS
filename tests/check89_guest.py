@@ -1,0 +1,225 @@
+"""PC .061 SW only. Volatile test identities and a closed virtual composite peer."""
+from hashlib import sha256
+from time import monotonic,process_time_ns
+import json
+import os
+import sys
+import struct
+from PIL import Image
+from check89_live import (chain,ROOT,lab,ROM,v,Event,SimpleQueue,read_sectors,read_files,
+                          mount,PINS,config,PREF)
+from check89_identity import bench
+from oasis32_guest import Dual,Streams,GuestWaveTap,GuestAudioOutput,GuestAudioSettings,PcmCapture,install_test_filetime
+from oasis50_compare import packets,wrap
+from i30_receiver.protocol import codec
+from oasis88_package import DYNAMIC,SW
+
+
+AAC=codec('AUDIO_AAC_LC_ADTS')
+
+
+class Adts(Dual):
+    def __init__(self,ctx):
+        super().__init__(ctx)
+        self.clips=[wrap(bytes(p)) for p in packets()]
+        assert len(self.clips)==33 and AAC==4
+        self.pcm_burst=len(self.clips)
+        self.frames=42
+        self.paced=True
+        self.ledger=[]
+        self.sent_au=0
+        self.config_wait=False
+        self.config_ack=False
+
+    def start_playback(self,session):
+        # One credit for ASC, then one for each AU. Session 37 tests the
+        # existing STOP/START path under the same SETUP without a second ASC.
+        if session==36:self.config_wait=True
+        super().start_playback(session)
+        if session==36:
+            self.send(1,bytes([0x11,0x90]),channel=4)
+
+    def pump_playback(self):
+        if not self.config_wait:
+            super().pump_playback()
+
+    def send(self,code,data=b'',**options):
+        n=options.get('channel',0)
+        if code==self.SETUP and n==4:
+            assert data==b'\x08\x01'
+            data=bytes([8,AAC])
+        if code==0 and n==4:
+            pos=self.sent_au%len(self.clips)
+            data=struct.pack('>Q',pos*1024*1000000//48000)+self.clips[pos]
+            self.sent_au+=1
+        if n in (v.VIDEO_CHANNEL,4,6) and code in (0,1,0x8001,0x8002):
+            self.ledger.append([self.clock(),'tx',n,code,len(data)])
+        super().send(code,data,**options)
+
+    def handle(self,m):
+        key=m.channel,m.code
+        if key==(0,6):
+            sdp=v.schema.parse(v.schema.CTL+'ServiceDiscoveryResponse',m.payload)
+            services={s.id:s for s in sdp.channels}
+            self.advertised_channels=sorted(services)
+            assert set(services) in ({1,2,3,4,6},{1,2,3,4,5,6}),self.advertised_channels
+            types=[services[i].media_sink_service.available_type for i in (4,6)]
+            assert types==[AAC,1],types
+            self.opens=iter([3,1,2,4,6])
+            self.discovery=self.input_advertised=True
+            self.steps.append('discovery')
+            self.startup_audio_sent=monotonic(),self.clock()
+            self.send(18,bytes([8,1]))
+            return
+        if key[1]==0x8004 or key in ((0,19),(0,16)):
+            self.ledger.append([self.clock(),'rx',*key,m.payload.hex()])
+        if key==(4,0x8004) and self.config_wait:
+            assert m.payload==bytes((8,36,16,1)) and not self.sent_au and not self.config_ack
+            self.config_wait=False
+            self.config_ack=True
+            self.pump_playback()
+            return
+        super().handle(m)
+
+
+class Guest(v.NativeMenuVideoRun):
+    log_state=None
+    last_preview=0
+    finish=None
+    exit_seen=False
+    next_progress=0
+    native_menu_touch=(399,401)
+
+    def inspect_projection(self):
+        v.WindowedRun.publish_frame(self)
+        p=self.phone_port
+        if p.pcm_stopped and p.acks==p.frames and p.guide_acks==12:
+            p.quiescing=True
+            if not p.goodbye_sent and p.pongs==p.pings_sent and not p.outgoing:
+                self.finish=len(self.uart.output)
+                p.send(15,bytes([8,1]))
+                p.goodbye_sent=True
+            if p.goodbye_seen and self.finish is not None:
+                tail=self.uart.output[self.finish:]
+                if v.MANUAL_DESTROYED in tail and v.LISTENER_STOPPED in tail:
+                    self.exit_seen=True
+                    self.closing.set()
+
+    def publish_frame(self):
+        super().publish_frame()
+        t=self.clock_ticks()
+        now=monotonic()
+        p=self.phone_port
+        state=(self.consent_tap_sent,self.navigation_ready,self.projection_tap_sent,
+               p.version,p.tls.ready,p.discovery,p.acks,p.sent_au,p.guide_acks,p.goodbye_seen)
+        if state!=self.log_state or t>=self.next_progress:
+            self.log_state=state
+            self.next_progress=t+1000000
+            print('state89',t,round(now-self.begin,3),*(int(e) for e in state),flush=True)
+        if now-self.last_preview>2 and self.last_frame is not None:
+            self.last_preview=now
+            header=b'P6\n800 480\n255\n'
+            if (self.last_frame_size==(800,480) and self.last_frame.startswith(header)
+                    and len(self.last_frame)==len(header)+1152000
+                    and getattr(self,'previewed',None)!=self.last_frame):
+                target=self.output.parent/'lcd.png'
+                try:
+                    tmp=target.with_suffix('.tmp')
+                    Image.frombytes('RGB',(800,480),self.last_frame[len(header):]).save(tmp,format='PNG')
+                    tmp.replace(target)
+                    self.previewed=self.last_frame
+                except PermissionError:
+                    pass
+        if not p.goodbye_sent and b'i30 CE projection rejected AAP channel' in self.uart.output:
+            self.closing.set()
+        if t>38_000_000 or (t>23_000_000 and not p.discovery):
+            self.closing.set()
+
+
+def overlay(image,js,app,files,dll):
+    parts,sectors=read_sectors(image,js)
+    with mount(image,parts,sectors,0) as fs:
+        assert read_files(fs)==app
+    assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+    prefix='/Application/NAVI/'
+    assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
+    dest=prefix+'i30usb.dll'
+    with mount(image,parts,sectors,0,True) as fs:
+        original=fs.readbytes(dest)
+        assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
+        assert len(original)==len(dll)
+        # Reuse the allocated chain. Truncation via writebytes on an existing
+        # entry can leave pyfatfs pointing at the old, now-free cluster.
+        with fs.openbin(dest,'r+') as stream:
+            assert stream.write(dll)==len(original)
+        for name,item in files.items():
+            assert not fs.exists(prefix+name)
+            fs.writebytes(prefix+name,item)
+    with mount(image,parts,sectors,0) as fs:
+        assert fs.readbytes(dest)==dll and all(fs.readbytes(prefix+n)==x for n,x in files.items())
+    with mount(image,parts,sectors,2,True) as fs:
+        assert not fs.exists('/i30-aa-neon-bgra.opt') and not fs.exists('/i30-aa-accel.opt')
+        marker='/i30-aa-usb-audio.opt'
+        if not fs.exists(marker):fs.writebytes(marker,b'')
+        assert fs.isfile(marker)
+    image.seek(0)
+    return sectors
+
+
+def main(tag,kind):
+    if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
+            or kind not in ('reference','packed','exact') or lab.disk_usage(lab.WORK).free<=10<<30):
+        raise ValueError('invalid PC-only peer tag, mode or storage budget')
+    assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
+    os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
+    v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
+    v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
+    out=ROOT/tag
+    out.mkdir()
+    js,app=chain('base')
+    with (bench() as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+          lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
+        image=v.AppPartitionOverlay(m,a)
+        start=lab.DISK_START_LBA
+        card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
+        card.initial_sectors=overlay(image,js,app,files,dll)
+        peer=Adts(ctx)
+        peer.controller.packed_irq89=kind in ('packed','exact')
+        machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+               out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
+               virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
+               virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
+        peer.clock=machine.clock_ticks
+        install_test_filetime(machine)
+        machine.stock_renderer=v.GuestGL(machine,lab.NAV)
+        tap=Streams(machine.clock_ticks)
+        audio=GuestAudioOutput(PcmCapture(out/'synthetic.wav'),
+                    GuestAudioSettings(volume=.25,source='dma',capture_only=True,exact_capture=kind=='exact'))
+        try:
+            audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
+            GuestWaveTap(machine,tap)
+            machine.audio_output=audio
+            machine.micom.media_changed=audio.set_stock_media
+            audio.start()
+            machine.begin=monotonic()
+            cpu=process_time_ns()
+            report=machine.run_window(1250)
+        finally:
+            audio.close()
+            machine.stock_renderer.close()
+        summary=dict(kind=kind,capture=audio.snapshot(),stop=report['stop'],end=machine.clock_ticks(),exit_seen=machine.exit_seen,
+             cpu_ns=process_time_ns()-cpu,elapsed=monotonic()-machine.begin,guest_version=peer.version,
+             advertised=peer.advertised_channels,video=peer.acks,frames=peer.frames,ack=peer.timing,
+             asc=peer.config_ack,audio_sent=peer.sent_au,guide=peer.guide_acks,media=peer.playback_ack,
+             restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
+             lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
+             wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
+        (out/'closed89.json').write_text(json.dumps(summary,indent=2))
+        print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
+        assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen
+        assert peer.config_ack and peer.acks==peer.frames and peer.sent_au==66 and peer.guide_acks==12
+        assert peer.tls.ready and peer.playback_ack and peer.playback_restart_ack and summary['lcd']
+
+
+if __name__=='__main__':
+    main(*sys.argv[1:])

@@ -45,6 +45,8 @@ class GuestAudioSettings:
     muted: bool = False
     source: str = 'wave'
     capture_only: bool = False
+    # For diagnostics only. Never change fixed-block pacing at a speaker.
+    exact_capture: bool = False
 
 
 @lru_cache(maxsize=2)
@@ -180,6 +182,8 @@ class GuestWaveTap:
 
 class GuestAudioOutput:
     def __init__(self, output, settings, report_path=None, status=None):
+        if settings.exact_capture and not settings.capture_only:
+            raise ValueError('Variable output blocks require a capture-only sink')
         self.output = output
         self.settings = settings
         self.report_path = Path(report_path) if report_path else None
@@ -377,6 +381,13 @@ class GuestAudioOutput:
                         block[i] += value
             if available < size:
                 self.stats['partial_blocks'] += 1
+                # A fast file sink often drains a fraction of one DMA period.
+                # Count only the unfilled tail. Keep every actual silent sample.
+                if self.settings.capture_only and self.settings.exact_capture:
+                    del block[available // 2:]
+                else:
+                    self.stats['padded_frames'] += (size - available) // MUSIC.frame_bytes
+            self.stats['source_span_frames'] += available // MUSIC.frame_bytes
             if any(block):
                 self.stats['audible_blocks'] += 1
             if guide_active:
