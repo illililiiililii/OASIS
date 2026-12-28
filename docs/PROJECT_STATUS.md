@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+89 재개 · [first89와 정상 복원](research/gd13my-hardware-acceleration/oasis89/TAIL.md) 119개 확인. #3642 중단 후 같은 화면과 119개가 보여도 두 FAT는 불일치한다. 실물 작업 HOLD.
+
 89 · [실제 순정 메뉴 연속 복원](research/gd13my-hardware-acceleration/oasis89/README.md)으로 기본형·개선형과 별도 rear89까지 순정 119개를 확인했다. [후방](research/gd13my-hardware-acceleration/oasis89/CAMERA.md)에서 개선형 설치판의 리소스 위치 수정은 효과가 있었지만 완전 복원 후 지연과 조기 R 때의 IRQ 공백은 남아 있다. 실차·실물 I/R·물리 DSP는 보류한다.
 
 88 · [A010 기본형·개선형 가상 설치](research/gd13my-hardware-acceleration/oasis88/README.md) · 두 구성의 순정 119개 복원은 별도 준비 상태 모의 분기에서 확인했다. [후방 P0](research/gd13my-hardware-acceleration/oasis88/CAMERA.md)와 셸 복귀·독립 복구가 미해결이다. PC 후보 제작만 허용, 실물 I·R과 차량 작업 보류. 아래는 이전 회차 기록이다.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+89 재개 · [후방 기본형](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 첫 검정과 첫 8쌍을 따로 확인한다. mtls89map1은 첫 NAVI 후 지도 홈 표시 거부로 정상 종료하지 못했다. 입력 추가 없이 거부 조건부터 분리한다.
+
 89 · [현황](research/gd13my-hardware-acceleration/oasis89/README.md)에서 조기 R 해제 무응답의 IRQ·예외 경계를 확인한다. PC44 안내 중지와 인증된 AAC/안내 가상 세션, [실차 선행 조건](research/gd13my-hardware-acceleration/oasis89/FIELD.md)을 별도로 관리한다. 정상 복원과 21건 꼬리 쓰기는 새 근거 없이 재시험하지 않는다.
 
 88 이후 · [다음 체크포인트](research/gd13my-hardware-acceleration/oasis88/README.md)에서 복원 대기 상태 모의와 실제 정상 메뉴 연속 시험을 구분한다. 후방 할당 전 지연과 DMA 후 기본면 표시 지연을 별도 대조하고 기본형 순정 외관과 실제 A010 통신·음향을 확인한다. [실차 선행 조건](research/gd13my-hardware-acceleration/oasis88/FIELD.md)이 해소되기 전 장착 보류.

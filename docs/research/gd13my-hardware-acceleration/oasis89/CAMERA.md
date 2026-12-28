@@ -328,3 +328,7 @@ ARM 가상 호출과 경계 검사 등 관련 18개 시험 통과. 두 이미지
 [순정 대조](compare89syncRefStock.json)에서 R 요청은 20,000,012틱이다. 첫 DMA +59,780, 최초 영상과 경고·가이드 전체 +82,854틱(#8)이었다. 첫 8쌍 안에서 번호 2개를 얻지 못해 실패했다. [읽기](compare89syncRefStock-windows.json) · [호출](compare89syncRefStock-dispatch.json) · [표본](compare89syncRefStock-host.json). 5,451회 표본 중 레지스터 읽기 836, 호스트 PNG 인코딩 413. 함수 샘플 관측 수는 해당 경로의 CPU 독점 시간이 아니다.
 
 Scalars는 PC 전용 ARM32 단일 엔진에서 정수 레지스터를 읽는 ctypes 공간을 재사용한다. 매번 0으로 초기화하고 원 횟수대로 uc_reg_read를 호출한다. 예외, 스레드, 종료, IRQ 진입·LR-4 복귀와 CP15 보존 등 test_oasis89_cp, test_oasis89_snap 10건 통과. 첫 시험에서 PSR만 복원하고 원 PC 복귀 명령을 모델링하지 않아 IRQ 벡터 24가 남았으며, 시험에서 실제 LR-4로 복귀하도록 바로잡았다. CPSR×3·PC·LR·CPSR을 10,000회 읽는 짧은 대조의 중앙값은 210.53→112.01 ms다. 두 가상 시험과 병행한 결과다. 완전한 CE는 Reference와 별개로 Grouped, Tables, Scalars를 비교한다. 기존 fixed 관측 불일치는 같은 자료로 여전히 실패한다.
+
+## 중단 전 기본형 후진 기록 재검산
+
+[RefBasic](compare89syncRefBasic.json)에서 20,000,233틱에 R, 기본면 할당 +43,255틱, 첫 DMA +63,187틱, #7에 완성 +82,854틱, 첫 8쌍과 복귀는 통과했다. [RefStock](compare89syncRefStock.json)은 R 20,000,012틱, DMA +59,780틱, #8에 완성 +82,854틱이었다. 완성까지의 상대 틱은 같지만 첫 DMA가 늦어 표본 순서가 달라졌다. 첫 검정 화면이 남고 빨라졌다는 근거도 없다. [호출 구간](compare89syncRefBasic-dispatch.json) · [읽기](compare89syncRefBasic-windows.json) · [호스트 표본](compare89syncRefBasic-host.json). 기존 COW와 저장한 화면을 재사용했다.

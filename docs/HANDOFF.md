@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 03:56 KST · [89 재개](research/gd13my-hardware-acceleration/oasis89/README.md). first89 정상 복원 검산 119개, #3642 중단은 FAT 959/969 불일치 잔존. RefBasic #7 첫 8쌍 통과, 첫 검정 P0 유지. 별도 CPU 대조는 Reference → Grouped → Tables → Scalars 순서다.
+
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
 - 02:19 KST · factory89 #3641 가상 부팅에서 119개·두 FAT 일치에도 496,128 B 미연결. PC 단계 대조 41건 통과, Gate 0 USB 미변경.
