@@ -155,6 +155,39 @@ class Capture89(GuestAudioOutput):
         return data
 
 
+class Transfers89(Capture89):
+    """Trace only the existing synthetic tap before host conversion. No extra RAM reads."""
+    def attach(self,run,timer_hz):
+        self.events89=[]
+        self.data89=bytearray()
+        self.tick89=run.clock_ticks
+        super().attach(run,timer_hz)
+
+    def push_mcbsp(self,destination,data):
+        dma=self.dma
+        assert destination==dma.MCBSP_TX and len(self.data89)+len(data)<=8<<20
+        (base,(half,end,start,n,_)),=[(k,v) for k,v in dma.playback.items() if v[-1]==destination]
+        off=0 if half is not None else n//2
+        assert len(data)==4*(n//2 if not off else n-off)
+        # CCR/CLNK/CICR/CSR as stored before signal(), without read callbacks.
+        regs=struct.unpack_from('<4I',dma.data,base)
+        self.events89.append([self.tick89(),half if not off else end,base,start+4*off,
+                              off,len(data)//4,*regs])
+        self.data89.extend(data)
+        super().push_mcbsp(destination,data)
+
+    def abort_mcbsp(self,destination):
+        if destination==self.dma.MCBSP_TX and self.periods[-1]:
+            assert len(self.events89)<1024
+            self.events89.append([self.tick89(),None])
+        super().abort_mcbsp(destination)
+
+    def describe89(self,out):
+        assert self.data89 and len(self.data89)==4*sum(self.periods)
+        with (out/'bus44100.pcm').open('xb') as target:target.write(self.data89)
+        return dict(events=self.events89,sha256=sha256(self.data89).hexdigest())
+
+
 class Guest(v.NativeMenuVideoRun):
     log_state=None
     last_preview=0
@@ -240,7 +273,8 @@ def overlay(image,js,app,files,dll):
 
 
 def main(tag,kind,sample='plain'):
-    if sample!='plain' and (sample!='pilot' or kind not in ('wire','plane')):
+    pilot=sample in ('pilot','bus')
+    if sample!='plain' and (not pilot or kind not in ('wire','plane')):
         raise ValueError('invalid PC pilot')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
             or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane') or lab.disk_usage(lab.WORK).free<=10<<30):
@@ -259,14 +293,14 @@ def main(tag,kind,sample='plain'):
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors=overlay(image,js,app,files,dll)
-        peer=Pilot(ctx) if sample=='pilot' else Traced(ctx) if metered else Adts(ctx)
+        peer=Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         peer.clock=machine.clock_ticks
-        if sample=='pilot':peer.machine=machine
+        if pilot:peer.machine=machine
         install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
         tap=Streams(machine.clock_ticks)
@@ -274,7 +308,8 @@ def main(tag,kind,sample='plain'):
             from oasis89_poll import reader
             assert type(machine).poll_irq is v.kernel.KernelRun.poll_irq and 'poll_irq' not in vars(machine)
             machine.poll_irq=reader(machine)
-        audio=Capture89(PcmCapture(out/'synthetic.wav'),
+        output=Transfers89 if sample=='bus' else Capture89
+        audio=output(PcmCapture(out/'synthetic.wav'),
                     GuestAudioSettings(volume=.25,source='dma',capture_only=True,
                                        exact_capture=metered or kind in ('exact','phases','cell')))
         try:
@@ -300,7 +335,9 @@ def main(tag,kind,sample='plain'):
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)
-        if sample=='pilot':
+        if sample=='bus':
+            summary['bus']=audio.describe89(out)
+        if pilot:
             from check89_pilot import pin
             summary['pilot']={i:pin(a) for i,a in peer.probes.items()}
             summary['surfaces']=peer.surfaces

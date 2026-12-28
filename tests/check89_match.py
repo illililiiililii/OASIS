@@ -14,7 +14,7 @@ from check89_mix import study
 from check89_extent import ROOT,OUT
 
 
-def reference(session):
+def reference(session,*,priming=False):
     codec=av.CodecContext.create('aac_fixed','r')
     codec.extradata=bytes([17,144])
     arrays=[]
@@ -25,7 +25,7 @@ def reference(session):
     assert len(arrays)==33
     # Source frame 0 starts after the single priming packet. Use only
     # the 32 actual input frames as landmarks, never score the priming AU.
-    l,r=np.concatenate(arrays[1:],axis=1)
+    l,r=np.concatenate(arrays if priming else arrays[1:],axis=1)
     return l-r
 
 
