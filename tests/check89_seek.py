@@ -37,8 +37,19 @@ def correlate(tag):
     if meta['profile']=='rear89':
         from oasis89_hot import REORDERED89
         assert sha256(body).hexdigest()==REORDERED89
-    if meta['mode']=='hot':
-        body=reorder(body,meta['layout_proof']['source'])
+    if meta['mode'] in ('hot','front','boot'):
+        from check89_layout import av_order
+        body=reorder(body,meta['layout_proof']['source'],prefix=av_order(meta['mode']))
+        assert sha256(body).hexdigest()==meta['layout_proof']['result']
+    if meta['mode']=='compact':
+        from check89_artsize import pair
+        from check89_loader import PACK
+        from oasis89_native_gcf import native
+        before,after=pair()
+        assert body==after and sha256(body).hexdigest()==meta['layout_proof']['source']
+        packed,_=native(before,after)
+        assert sha256(packed).hexdigest()==PACK==meta['layout_proof']['encoded_sha']
+        body=packed.ljust(len(body),b'\0')
         assert sha256(body).hexdigest()==meta['layout_proof']['result']
     index,count,head,_=index_layout(body)
     assert count==675

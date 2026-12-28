@@ -13,7 +13,7 @@ PAIR89=('4c3e68cfe4d2b64fea91bc28b0449c76e51aadcd5a21507084a4962bfae1d507',
         'be26b0a7a96cab11adb2d14cdc8a7cff43fb7d086ef2cced3048ee0cbe5e0085')
 
 
-def reorder(data,sha):
+def reorder(data,sha,*,prefix=()):
     if sha256(data).hexdigest()!=sha or len(data)!=78216449:
         raise ValueError('unknown RBMedia')
     idx,n,head,shots=index_layout(data)
@@ -22,7 +22,15 @@ def reorder(data,sha):
         raise ValueError('different rear resource')
     out=bytearray(data[:head])
     # The .061 reader seeks to 178, then 177, then 674 for this screen.
-    for i in [*range(179),674,*range(179,674)]:
+    if prefix:
+        if (sha!=SOURCE89 or tuple(prefix[:3])!=(178,177,674) or len(set(prefix))!=len(prefix)
+                or not set(prefix)<=set(range(n))):
+            raise ValueError('invalid .061 camera-first index order')
+        prefix_set=set(prefix)
+        order=[*prefix,*(j for j in range(n) if j not in prefix_set)]
+    else:
+        order=[*range(179),674,*range(179,674)]
+    for i in order:
         off,item=records[i]
         if item[:3]!=b'RC\x01' or len(item)!=7+unpack_from('<I',item,3)[0]:
             raise ValueError('record size mismatch',i,off)

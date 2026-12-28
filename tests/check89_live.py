@@ -27,6 +27,11 @@ def chain(profile):
         assert proof['seed']['pin']==SEED[1]
         return [SEED]+[(RUN/k/'writes.bin',proof[k]['pin'])
                        for k in ('install-prepared','install-applied')],installed_delta89()
+    if profile in ('factory89','normalfactory89'):
+        from check89_cycle import factory89,installed_factory89
+        returned=profile=='normalfactory89'
+        js,_=factory89('restore-cold' if returned else 'install-cold')
+        return js,stock() if returned else installed_factory89()
     if profile in ('delta89','normaldelta89'):
         from check89_cycle import delta89,installed_delta89
         returned=profile=='normaldelta89'
@@ -136,11 +141,11 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag,panel='none'):
-    if panel not in ('none','panel'):raise ValueError('invalid sampler')
-    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic') or trace not in ('plain','trace','native','meter','fast')
+    if panel not in ('none','panel','gc'):raise ValueError('invalid sampler')
+    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
-    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('base','basic'))
+    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -154,9 +159,9 @@ def run(profile,mode,at,trace,tag,panel='none'):
                                     stack.enter_context(lab.STOCK.open('rb')))
         parts,sectors=read_sectors(image,js)
         proof=None
-        if mode=='hot':
+        if mode in ('hot','compact','front','boot'):
             from check89_layout import hot
-            sectors,proof,app=hot(image,parts,sectors,app)
+            sectors,proof,app=hot(image,parts,sectors,app,mode=mode)
         elif mode=='basic':
             from check89_basic import overlay
             sectors,proof,app=overlay(image,parts,sectors,app)
@@ -165,6 +170,10 @@ def run(profile,mode,at,trace,tag,panel='none'):
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs)==app
             rb=runs(describe(fs)[0])
+            if panel=='gc':
+                from oasis88_package import TARGET
+                name,=[p for p in fs.walk.files() if p.casefold()==TARGET]
+                watched=fs.readbytes(name)
         before=config(image,parts,sectors)
         assert sha256(before).hexdigest()==PREF and before[1631]==18 and len(before)==8118
         image.seek(0)
@@ -182,6 +191,9 @@ def run(profile,mode,at,trace,tag,panel='none'):
         try:
             g.panel_trace=panel=='panel'
             g.panel89=[]
+            if panel=='gc':
+                from check89_gcwatch import Observer
+                g.gc89=Observer(g,watched)
             g.layout='A009' if profile in ('base','enhanced','rear89') else 'stock'
             g.trace_home=profile in ('enhanced','rear89')
             g.wait_for_navigation=True
@@ -219,6 +231,8 @@ def run(profile,mode,at,trace,tag,panel='none'):
             (out/'completion89.json').write_text(json.dumps(result,indent=2))
             print('end of observation',result,flush=True)
         finally:
+            if hasattr(g,'gc89'):
+                (out/'gc89.json').write_text(json.dumps(g.gc89.report()))
             if getattr(g,'panel_trace',False):
                 (out/'panel89.json').write_text(json.dumps(g.panel89,indent=2))
             g.stock_renderer.close()

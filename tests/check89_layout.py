@@ -142,14 +142,43 @@ if __name__=='__main__':
     verify()
 
 
-def hot(image,parts,sectors,reference):
+def av_order(mode):
+    if mode=='hot':return ()
+    if mode not in ('front','boot'):raise ValueError('unknown ordering control')
+    order=[178,177,674]
+    if mode=='boot':
+        import json
+        from oasis88_package import DOC
+        record=(DOC/'oasis89/compare89gc89ref-loader.json').read_bytes().replace(b'\r\n',b'\n')
+        assert sha256(record).hexdigest()=='70be7b87abc039ac9eac272fc4cc231aa1b08319880fe10612c7699880bed60b'
+        first=json.loads(record)['prior_image_order']
+        assert len(first)==73
+        order.extend(first)
+    return order
+
+
+def hot(image,parts,sectors,reference,*,mode='hot'):
     from oasis89_hot import reorder
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==reference
         chain,entry,parent=describe(fs)
         name,=[p for p in fs.walk.files() if p.casefold()==TARGET]
         data=fs.readbytes(name)
-    out=reorder(data,reference[TARGET].hex())
+    proof={}
+    if mode=='compact':
+        from check89_artsize import pair
+        from check89_loader import PACK
+        from oasis89_native_gcf import native
+        before,after=pair()
+        assert after==data
+        encoded,_=native(before,after)
+        assert sha256(encoded).hexdigest()==PACK
+        proof.update(encoded_sha=PACK,encoded_bytes=len(encoded),unused_tail=len(data)-len(encoded))
+        # Causal control only. Keep the original directory, size and every FAT link.
+        # No active record references this zero tail; it is not a proposed shipping format.
+        out=encoded.ljust(len(data),b'\0')
+    else:
+        out=reorder(data,reference[TARGET].hex(),prefix=av_order(mode))
     # No changes to the FATs, spare bytes, directory, settings, or any other file.
     update=sectors.copy()
     src=Partition(image,parts[0]['lba'],sectors)
@@ -165,5 +194,5 @@ def hot(image,parts,sectors,reference):
     revised={**reference,TARGET:sha256(out).digest()}
     with mount(image,parts,update,0) as fs:
         assert read_files(fs)==revised and describe(fs)==(chain,entry,parent)
-    return update,dict(mode='hot',sectors=changed,source=reference[TARGET].hex(),
+    return update,dict(**proof,mode=mode,sectors=changed,source=reference[TARGET].hex(),
                        result=revised[TARGET].hex(),untouched=len(revised)-1),revised
