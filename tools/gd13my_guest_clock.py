@@ -13,7 +13,7 @@ def utc_mailbox():
                        now.hour, now.minute, now.second, now.microsecond // 1000)
 
 
-def install_test_filetime(run, *, guest_hz=None, observer=None):
+def install_test_filetime(run, *, guest_hz=None, observer=None, sample=None):
     """Bench only. Optionally advance the initial host UTC at guest RTC speed."""
     from time import time_ns
     from unicorn import UC_HOOK_CODE
@@ -54,6 +54,9 @@ def install_test_filetime(run, *, guest_hz=None, observer=None):
             if target is None or target.physical is None or not run.contains_ram(target.physical, 4):
                 raise ValueError('Guest FILETIME result is outside RAM')
             cpu.mem_write(target.physical, buffer[offset:offset + 4])
+        if sample is not None:
+            # Observe only the actual FILETIME already returned to CE.
+            sample(cpu.reg_read(UC_ARM_REG_LR),run.clock_ticks(),ns)
         if not calls:
             calls.append(address)
         cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))

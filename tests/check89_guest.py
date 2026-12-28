@@ -204,6 +204,27 @@ class Transfers89(Capture89):
         return dict(events=self.events89,sha256=sha256(self.data89).hexdigest())
 
 
+BAD_TIME=b'i30 CE TLS device UTC changed or expired during handshake.'
+
+
+class Filetime89:
+    """Retain only relative FILETIME observations from the validated driver."""
+    anchor=None
+    def __init__(self):
+        self.points=[]
+
+    def sample(self,lr,tick,ns):
+        if self.anchor!=lr:return
+        if not self.points:
+            self.first_ns=ns
+            self.first_tick=tick
+        elapsed=tick-self.first_tick
+        utc_ms=(ns//1000000000-self.first_ns//1000000000)*1000
+        row=[elapsed,ns-self.first_ns,utc_ms,utc_ms*32768-elapsed*1000]
+        self.points.append(row)
+        print('filetime89',len(self.points),*row,flush=True)
+
+
 class Guest(v.NativeMenuVideoRun):
     log_state=None
     last_preview=0
@@ -252,6 +273,8 @@ class Guest(v.NativeMenuVideoRun):
                     self.previewed=self.last_frame
                 except PermissionError:
                     pass
+        if not p.discovery and p.tls.ready and BAD_TIME in self.uart.output:
+            self.closing.set()  # Terminal rejection, never retry or count a pass.
         if not p.goodbye_sent and b'i30 CE projection rejected AAP channel' in self.uart.output:
             self.closing.set()
         if t>38_000_000 or (t>23_000_000 and not p.discovery):
@@ -331,14 +354,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
             monitor=AudioMonitor(dll)
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
+            clock89=Filetime89()
             def read(address,length):
                 m=translate(machine.cpu,address)
                 if m and m.physical and machine.contains_ram(m.physical,length):
                     return bytes(machine.cpu.mem_read(m.physical,length))
             def observe(cpu,lr):
                 if cpu is not machine.cpu:raise RuntimeError('wrong timer instance')
+                first=not monitor.bound
                 monitor.install(cpu,lr,read)
-            install_test_filetime(machine,observer=observe)
+                if first and monitor.bound:clock89.anchor=lr
+            install_test_filetime(machine,observer=observe,sample=clock89.sample)
         else:
             install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
@@ -379,6 +405,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                                      consumed=peer.wire.consumed)
         if art:
             summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
+        if timed:
+            timing=dict(tick_hz=v.GUEST_TICKS_PER_SECOND,samples=clock89.points,
+                        terminal_time_error=BAD_TIME in machine.uart.output,
+                        discovery=bool(peer.discovery),idle_in=getattr(peer,'idle_requests',None))
+            with (out/'clock89.json').open('x') as f:json.dump(timing,f)
+            if timing['terminal_time_error']:
+                raise RuntimeError('strict clock validation rejected synthetic run')
         if hold:
             assert peer.idle_requests>0
             summary['idle_requests']=peer.idle_requests
