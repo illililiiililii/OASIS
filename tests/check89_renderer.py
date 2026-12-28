@@ -27,7 +27,7 @@ PROFILES={49:(AUDIO,AUDIO_PIN,5),46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1)
 
 
 def profile_id(tag):
-    if tag.startswith('mtls89renderTouchAudio'):return 49
+    if tag.startswith(('mtls89renderTouchAudio','mtls89renderTouchFM')):return 49
     if tag.startswith(('mtls89renderTouchSession','mtls89renderKeysSession')):return 48
     if tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset')):return 47
     return 46

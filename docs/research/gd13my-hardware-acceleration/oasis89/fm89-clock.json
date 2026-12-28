@@ -1,0 +1,33 @@
+{
+  "tag": "mtls89renderTouchFM1",
+  "physical": false,
+  "initial_home": "3e16ad01c9d078ece3d0b556df4dc9df3a0d4286aded7093f7205245d4ad1392",
+  "card_reference": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259",
+  "clock": {
+    "tick_hz": 32768,
+    "samples": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        42269,
+        3386323100,
+        4000,
+        88803000
+      ]
+    ],
+    "elapsed_utc_ms": [
+      [
+        1290,
+        4000
+      ]
+    ],
+    "terminal_time_error": true,
+    "discovery": false,
+    "idle_in": null
+  },
+  "confirmed_roundtrip": false
+}

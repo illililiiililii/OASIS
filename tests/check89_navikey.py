@@ -79,6 +79,9 @@ class Navi(Guest):
         with (self.output.parent/('nav-'+name+'.png')).open('xb') as f:
             screen(self.last_frame).save(f,format='PNG')
 
+    def launch_ready(self,pic):
+        return True
+
     def publish_frame(self):
         self.menu_requested=True  # never send the launcher's automatic menu key
         super().publish_frame()
@@ -92,7 +95,8 @@ class Navi(Guest):
             self.last_counts=now
         if self.phase=='launch' and self.navigation_ready and now[0]>now[1]:
             pic=screen(self.last_frame)
-            if pic and pic.crop(BUTTON).tobytes()==self.home.crop(BUTTON).tobytes():
+            if (pic and pic.crop(BUTTON).tobytes()==self.home.crop(BUTTON).tobytes()
+                    and self.launch_ready(pic)):
                 self.report_key('home')
                 self.phase='projected'
                 self.projection_tap_sent=True
