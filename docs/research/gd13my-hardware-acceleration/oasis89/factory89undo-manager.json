@@ -1,0 +1,288 @@
+{
+  "trace": "f7e07ed830fdecb84f257aea08435779c4c16d9f27f11ea25de9178c973ae80f",
+  "journal": "41cc18855218ca88d5a52a8da18fc380d32a6c7f46fea779db2dc0966afe0398",
+  "profile": "factory89undo",
+  "old": "e4f3558ed96f5d7de595d5d4bafb975d9de64863e761d169a06374df743e11c1",
+  "new": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "clusters": 967,
+  "from_cmd": 115,
+  "first_verified": 139,
+  "missing": 24,
+  "rows": [
+    {
+      "cmd": 115,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 116,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 117,
+      "lba": 13796,
+      "sectors": 966,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 118,
+      "lba": 256181,
+      "sectors": 1,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 119,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 120,
+      "lba": 3083,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        26,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 121,
+      "lba": 7691,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        26,
+        26
+      ],
+      "body": true
+    },
+    {
+      "cmd": 122,
+      "lba": 3084,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        154,
+        26
+      ],
+      "body": true
+    },
+    {
+      "cmd": 123,
+      "lba": 7692,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        154,
+        154
+      ],
+      "body": true
+    },
+    {
+      "cmd": 124,
+      "lba": 3085,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        282,
+        154
+      ],
+      "body": true
+    },
+    {
+      "cmd": 125,
+      "lba": 7693,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        282,
+        282
+      ],
+      "body": true
+    },
+    {
+      "cmd": 126,
+      "lba": 3086,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        410,
+        282
+      ],
+      "body": true
+    },
+    {
+      "cmd": 127,
+      "lba": 7694,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        410,
+        410
+      ],
+      "body": true
+    },
+    {
+      "cmd": 128,
+      "lba": 3087,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        538,
+        410
+      ],
+      "body": true
+    },
+    {
+      "cmd": 129,
+      "lba": 7695,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        538,
+        538
+      ],
+      "body": true
+    },
+    {
+      "cmd": 130,
+      "lba": 3088,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        666,
+        538
+      ],
+      "body": true
+    },
+    {
+      "cmd": 131,
+      "lba": 7696,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        666,
+        666
+      ],
+      "body": true
+    },
+    {
+      "cmd": 132,
+      "lba": 3089,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        794,
+        666
+      ],
+      "body": true
+    },
+    {
+      "cmd": 133,
+      "lba": 7697,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        794,
+        794
+      ],
+      "body": true
+    },
+    {
+      "cmd": 134,
+      "lba": 3090,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        922,
+        794
+      ],
+      "body": true
+    },
+    {
+      "cmd": 135,
+      "lba": 7698,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        922,
+        922
+      ],
+      "body": true
+    },
+    {
+      "cmd": 136,
+      "lba": 3091,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        966,
+        922
+      ],
+      "body": true
+    },
+    {
+      "cmd": 137,
+      "lba": 7699,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        966,
+        966
+      ],
+      "body": true
+    },
+    {
+      "cmd": 138,
+      "lba": 4977,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        967,
+        966
+      ],
+      "body": true
+    },
+    {
+      "cmd": 139,
+      "lba": 9585,
+      "sectors": 1,
+      "phase": "ready",
+      "links": [
+        967,
+        967
+      ],
+      "body": true
+    }
+  ]
+}
