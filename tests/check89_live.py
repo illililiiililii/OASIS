@@ -145,7 +145,15 @@ class Origin89(Capture88):
         obs.run.record=witness
 
 
-def run(profile,mode,at,trace,tag,panel='none'):
+def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
+    machine=Origin89
+    if replay:
+        if not (trace=='trace' and panel in ('gc','path') and tag.startswith('compare89sync')):
+            raise ValueError('separate fixed-input controls only')
+        from check89_inputs import Inputs,Replay
+        class Scripted(Inputs,Origin89):
+            pass
+        machine=Scripted
     if panel not in ('none','panel','gc','path'):raise ValueError('invalid sampler')
     if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
@@ -188,12 +196,13 @@ def run(profile,mode,at,trace,tag,panel='none'):
         head=parts[0]['lba'][0]+DATA-2
         card.rb=[(head+c,head+c+n) for c,n in rb]
         card.reads=[]
-        g=Origin89(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),out/'test',
+        g=machine(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),out/'test',
                   controls=SimpleQueue(),musb=None,auto_calibrate=False,display_mode=3,
                   virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,
                   dmb_connected=False,assist_navi_start=False,assist_touch_calibration=False)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
+            if replay:g.early=Replay()
             g.panel_trace=panel=='panel'
             g.panel89=[]
             if panel in ('gc','path'):
@@ -225,6 +234,7 @@ def run(profile,mode,at,trace,tag,panel='none'):
             card.guest=g
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
+            if replay:meta['operator89']='device-poll'
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -236,6 +246,7 @@ def run(profile,mode,at,trace,tag,panel='none'):
             result=dict(navi_ready_at_R=not g.late,end=g.clock_ticks(),cpu_ns=process_time_ns()-g.cpu89,
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
+            if replay:result['operator89']=g.early.verify(g)
             if trace=='fast':
                 result['preview']=g.preview89.report()
             (out/'completion89.json').write_text(json.dumps(result,indent=2))

@@ -5,6 +5,7 @@ from check89_camera import DOC,ROOT
 
 BASE='compare89gc89hold20'
 OBS='compare89gc89path20'
+FIX=('compare89syncHold','compare89syncPath')
 
 
 def encode(data):
@@ -13,7 +14,7 @@ def encode(data):
 
 
 def snapshot(tag):
-    assert tag in (BASE,OBS)
+    assert tag in (BASE,OBS,*FIX)
     p=ROOT/tag
     assert p.resolve()==p
     def load(name):
@@ -23,7 +24,8 @@ def snapshot(tag):
     inp=load('input89')
     assert not inp['physical'] and inp['at']==20000000 and inp['mode']=='boot'
     assert inp['profile']=='enhanced' and inp['trace']=='trace'
-    if tag==OBS:
+    if tag in FIX:assert inp['operator89']=='device-poll'
+    if tag in (OBS,FIX[1]):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV
     case=json.loads((DOC/'oasis89'/(tag+'.json')).read_bytes())
@@ -46,17 +48,23 @@ def snapshot(tag):
                 first_complete=case['full'])
 
 
-if __name__=='__main__':
-    import sys
-    if not __debug__ or sys.argv[1:]:
-        raise ValueError('pinned CE observations only')
-    a,b=map(snapshot,(BASE,OBS))
+def compare(fixed=False):
+    if not __debug__:raise ValueError('assertions required')
+    one,two=FIX if fixed else (BASE,OBS)
+    a,b=map(snapshot,(one,two))
+    if fixed:
+        for state,tag in ((a,one),(b,two)):
+            data=json.loads((ROOT/tag/'completion89.json').read_bytes())
+            seq=data['operator89']
+            assert [v[0] for v in seq]==['consent','position','rear','clear','observe','end']
+            assert seq[2][2]==state['request'] and seq[3][2]==state['release']
+            state['operator89']=seq
     assert a['inputs']==b['inputs']
     delta=[k for k in a if a[k]!=b[k]]
     print('observation differences:',delta)
-    assert a['first8'].startswith('FAIL') and a['first_complete']['seq']==5
-    p=DOC/'oasis89'/'path20-baseline.json'
-    result=dict(original=BASE,observed=OBS,invariant=not delta,
+    if not fixed:assert a['first8'].startswith('FAIL') and a['first_complete']['seq']==5
+    p=DOC/'oasis89'/('path20-fixed.json' if fixed else 'path20-baseline.json')
+    result=dict(original=one,observed=two,invariant=not delta,
                 equal={k:v for k,v in a.items() if k not in delta},
                 conflicts={k:[a[k],b[k]] for k in delta})
     out=(json.dumps(result,indent=2)+'\n').encode()
@@ -64,3 +72,9 @@ if __name__=='__main__':
     else:
         with p.open('xb') as f:f.write(out)
     if delta:raise RuntimeError('do not attribute timings to the original reproduction')
+
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:] not in ([],['fixed']):raise ValueError('pinned CE observations only')
+    compare(len(sys.argv)>1)
