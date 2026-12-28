@@ -1,0 +1,52 @@
+{
+  "profile": "base",
+  "mode": "original",
+  "run_count": 1,
+  "input": 26000000,
+  "ticks": 83113,
+  "first": 8,
+  "requests": 26,
+  "sectors": 1693,
+  "rb_sectors": 1643,
+  "mmc_host_ns": 4430200,
+  "FAT": [],
+  "fat_reads": 0,
+  "records": {
+    "177": {
+      "offset": 13900609,
+      "length": 37953,
+      "sha256": "ac88110e3d9569df8ffbe99e90317e42c878d0f07443539f19c9e1eca09c811a",
+      "first": 27149,
+      "last": 27223,
+      "request_span": [
+        16691,
+        19098
+      ],
+      "observed_sectors": 75
+    },
+    "178": {
+      "offset": 13938562,
+      "length": 30177,
+      "sha256": "4fbabeeac8923c89f420fdda987797f43a133295aa27a8fe5da1dc66b77d296f",
+      "first": 27223,
+      "last": 27282,
+      "request_span": [
+        16691,
+        17531
+      ],
+      "observed_sectors": 60
+    },
+    "674": {
+      "offset": 77448368,
+      "length": 768081,
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+      "first": 151266,
+      "last": 152766,
+      "request_span": [
+        19884,
+        27648
+      ],
+      "observed_sectors": 1501
+    }
+  }
+}

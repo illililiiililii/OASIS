@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 18:34 KST · [후방 대조](research/gd13my-hardware-acceleration/oasis89/CAMERA.md)에서 복원 34번 지연을 파일 체인만으로 재현했다. 개선형 674번을 178 뒤에 둔 COW는 122 → 4번, 원본 유지. 기본형은 8번째에 한 쌍뿐이다. restoreB는 계속 관찰한다. 다음은 동등한 시간의 순정·실제 복원본·패키지 연속 시험과 PC 합성기 속도 대조다.
+
 - 18:25 KST · 개선형 7단계 저널과 순정 메뉴 복원·콜드, 119개 전수 통과. D 17.57 GiB. 개선형 후방 122번째 완성 이전 FAT 757회 조회. Workspace/astra89 안의 restoreB는 정상 경로 기본형, cuts는 26단절, base26은 기본형, hot26은 674번 파일 내부 위치 실험이다. 실행 중인 태그를 재시작하지 않는다. 새 결과는 tests/check89_camera.py와 check89_seek.py에 compare89태그, 기본형 완료 후에는 check89_cycle.py base. A010 원본과 실물 USB를 건드리지 않는다.
 
 [체크포인트 및 재개](research/gd13my-hardware-acceleration/oasis89/README.md) · 12월 29일 07:45 KST부터 정리, 08:00 종료. 실물 발급과 장착 보류. 같은 폴더에 시험을 재시작하지 않는다.

@@ -96,10 +96,10 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag):
-    if (not __debug__ or mode not in ('original','linear','cuts') or trace not in ('plain','trace')
+    if (not __debug__ or mode not in ('original','linear','cuts','hot') or trace not in ('plain','trace','native')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
-    assert mode=='original' or profile=='visit'
+    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts')) or (profile=='enhanced' and mode=='hot')
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -113,7 +113,10 @@ def run(profile,mode,at,trace,tag):
                                     stack.enter_context(lab.STOCK.open('rb')))
         parts,sectors=read_sectors(image,js)
         proof=None
-        if mode!='original':
+        if mode=='hot':
+            from check89_layout import hot
+            sectors,proof,app=hot(image,parts,sectors,app)
+        elif mode!='original':
             sectors,proof=relocate(image,parts,sectors,mode,app)
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs)==app
@@ -142,7 +145,10 @@ def run(profile,mode,at,trace,tag):
             g.observe_release=True
             fm_powerup(g.micom)
             g.rear_camera.now=lambda:g.clock_ticks()/TIMER_HZ
-            g.bind(trace=='trace')
+            if trace=='native':
+                from oasis89_rgb import Native89
+                g.display._native89=Native89()
+            g.bind(trace in ('trace','native'))
             card.guest=g
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)

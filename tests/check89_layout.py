@@ -125,3 +125,30 @@ def verify():
 
 if __name__=='__main__':
     verify()
+
+
+def hot(image,parts,sectors,reference):
+    from oasis89_hot import reorder
+    with mount(image,parts,sectors,0) as fs:
+        assert read_files(fs)==reference
+        chain,entry,parent=describe(fs)
+        name,=[p for p in fs.walk.files() if p.casefold()==TARGET]
+        data=fs.readbytes(name)
+    out=reorder(data,reference[TARGET].hex())
+    # No changes to the FATs, spare bytes, directory, settings, or any other file.
+    update=sectors.copy()
+    src=Partition(image,parts[0]['lba'],sectors)
+    changed=0
+    for i,c in enumerate(chain):
+        block=out[512*i:512*i+512]
+        if block!=data[512*i:512*i+512]:
+            k=parts[0]['lba'][0]+DATA+c-2
+            previous=src.sector(k)
+            assert previous[:len(block)]==data[512*i:512*i+512]
+            update[k]=block+previous[len(block):]
+            changed+=1
+    revised={**reference,TARGET:sha256(out).digest()}
+    with mount(image,parts,update,0) as fs:
+        assert read_files(fs)==revised and describe(fs)==(chain,entry,parent)
+    return update,dict(mode='hot',sectors=changed,source=reference[TARGET].hex(),
+                       result=revised[TARGET].hex(),untouched=len(revised)-1),revised
