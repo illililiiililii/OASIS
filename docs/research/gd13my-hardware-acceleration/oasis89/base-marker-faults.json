@@ -1,0 +1,22 @@
+{
+  "profile": "base",
+  "pin": "04274790402468332f96080d1ba506cb53c214cf9314d4d63354e665e5a761d9",
+  "early": 113,
+  "clusters": 5687,
+  "trials": {
+    "1-attr": "rejected",
+    "1-creation": "rejected",
+    "1-access": "rejected",
+    "1-write-clock": "rejected",
+    "1-write-date": "rejected",
+    "5-attr": "rejected",
+    "5-creation": "rejected",
+    "5-access": "rejected",
+    "5-write-clock": "rejected",
+    "5-write-date": "rejected",
+    "6-end": "rejected",
+    "6-reserved": "rejected",
+    "7-end": "rejected",
+    "7-reserved": "rejected"
+  }
+}

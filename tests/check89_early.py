@@ -55,6 +55,23 @@ def check_pair(name,sector,offset):
         raise ValueError('wrong long name, slot or short-name checksum')
 
 
+def check_marker(before,after,marker,step):
+    """Only the length, then the observed modification timestamp may change."""
+    from datetime import date
+    if (len(before)!=32 or len(after)!=32 or before[:12]!=b'INSTALL A  \x20' or
+            before[28:]!=b'\x01\0\0\0' or cluster(before)!=marker or step not in (1,5)):
+        raise ValueError('wrong initial .061 marker')
+    if step==1:
+        if after!=before[:28]+bytes(4):raise ValueError('not a length-only truncation')
+        return
+    if after[:22]!=before[:22] or after[26:]!=before[26:]:
+        raise ValueError('non-time metadata changed on restore')
+    stamp,day=unpack_from('<HH',after,22)
+    date(1980+(day>>9),(day>>5)&15,day&31)
+    if stamp>>11>23 or ((stamp>>5)&63)>59 or (stamp&31)>29:
+        raise ValueError('invalid marker modification time')
+
+
 class Release:
     """Require the complete adjacent deletion/FAT prefix before the first APP data."""
     def __init__(self,proof):
@@ -85,15 +102,16 @@ class Release:
             if k==ROOT:
                 i=self.index
                 assert raw[:i]==self.root[:i] and raw[i+32:]==self.root[i+32:]
-                assert raw[i:i+11]==b'INSTALL A  ' and cluster(raw[i:i+32])==self.marker
-                assert unpack_from('<I',raw,i+28)[0]==int(self.n==5)
+                check_marker(self.root[i:i+32],raw[i:i+32],self.marker,self.n)
             elif self.n==4:
                 assert raw[0]==1
             else:
                 idx=self.marker%128
-                assert all(a==b if j!=idx else (a&0xfffffff)>=0xffffff8 and
-                           (b==0 if self.n<=3 else (b&0xfffffff)>=0xffffff8)
-                           for j,(a,b) in enumerate(zip(WORDS.unpack(self.fat),WORDS.unpack(raw),strict=True)))
+                if WORDS.unpack(self.fat)[idx]!=0x0fffffff:
+                    raise ValueError('unexpected .061 marker EOC')
+                pos=idx*4
+                expected=self.fat if self.n>3 else self.fat[:pos]+bytes(4)+self.fat[pos+4:]
+                if raw!=expected:raise ValueError('marker FAT content mismatch')
             return
         if k not in self.raw:raise ValueError('unexpected early sector',self.n,k)
         old=self.raw[k]

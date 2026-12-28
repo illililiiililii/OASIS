@@ -1,0 +1,22 @@
+{
+  "profile": "factory89",
+  "pin": "f7e07ed830fdecb84f257aea08435779c4c16d9f27f11ea25de9178c973ae80f",
+  "early": 113,
+  "clusters": 5687,
+  "trials": {
+    "1-attr": "rejected",
+    "1-creation": "rejected",
+    "1-access": "rejected",
+    "1-write-clock": "rejected",
+    "1-write-date": "rejected",
+    "5-attr": "rejected",
+    "5-creation": "rejected",
+    "5-access": "rejected",
+    "5-write-clock": "rejected",
+    "5-write-date": "rejected",
+    "6-end": "rejected",
+    "6-reserved": "rejected",
+    "7-end": "rejected",
+    "7-reserved": "rejected"
+  }
+}
