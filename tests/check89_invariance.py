@@ -25,7 +25,7 @@ PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars'
        'writes':WRITES,'registers':REGISTERS,'serial':SERIAL,'cadence':CADENCE,'publish':PUBLISH,
        'repeat':REPEAT,'cache':(REPEAT[0],CACHE),'suffix':(REPEAT[1],TAIL),
        'replay':(PUBLISH[0],REPEAT[0]),'growth':(REPEAT[0],TAIL),
-       'historical':(PUBLISH[1],TAIL)}
+       'historical':(PUBLISH[1],TAIL),'cells':(CACHE,REPEAT[1])}
 
 
 def encode(data):

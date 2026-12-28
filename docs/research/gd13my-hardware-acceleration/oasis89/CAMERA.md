@@ -452,3 +452,9 @@ Tail의 CPU는 352.891초, 경과는 376.977초다. 과거 PublishFast의 225.75
 |Tail|352.891|376.977|24|
 
 Tail을 먼저 실행했다. CPU 2.03%, 경과 1.93%가 줄어든 한 쌍이며 재시도 횟수와 호스트 부하 차이가 있다. 접두부 처리만 떼어낸 시간 감소율을 전체 성능에 적용할 수 없다. 로더 재검산은 [RepeatFast](compare89syncRepeatFast-loader.json)와 [Tail](compare89syncTail-loader.json), 전체 재현은 check89_invariance suffix다.
+
+## 07:42 · 레지스터 임시 저장 비용
+
+[CacheOnly](compare89syncCacheOnly.json)와 [RepeatFast](compare89syncRepeatFast.json)는 직전과 같은 PNG 및 직렬 정보를 재사용하고, 후자만 정수 레지스터 읽기·쓰기와 CP15 임시 저장 공간을 재사용한다. [전체 비교](cells20.json)의 동일성 위반은 0건이다. [로더](compare89syncCacheOnly-loader.json)를 포함해 입력 조건을 재검산했다.
+
+PC CPU 389.188→360.203초(7.45% 감소), 경과 414.554→384.377초(7.28% 감소), 파일 교체 재시도 40→39회. 가상 종료 시각 23,500,441틱과 화면은 그대로다. 한 쌍의 실행 순서는 RepeatFast, CacheOnly였다. check89_invariance cells에서 관측치와 비용을 분리해 검증한다.
