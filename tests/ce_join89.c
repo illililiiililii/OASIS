@@ -54,7 +54,18 @@ static unsigned WaitForSingleObject(unsigned h,unsigned timeout) {
     bad=1;return ~0U;
 }
 static void CloseHandle(unsigned h) {if(!exited||!h||closes&(1U<<h))bad=1;closes|=1U<<h;}
-static void Sleep(unsigned m){if(m!=250)bad=1;++sleeps;}
+static unsigned offered;
+static void Sleep(unsigned m){
+#ifdef OASIS_YIELD89
+    if(!m){
+        if(!signalled || done || freed || closes || waits)bad=1;
+        ++offered;
+        return;
+    }
+#endif
+    if(m!=250)bad=1;
+    ++sleeps;
+}
 static unsigned GetTickCount(void){return 10;}
 int32_t InterlockedExchange(volatile int32_t *p,int32_t v){int32_t old=*p;*p=v;return old;}
 int32_t InterlockedCompareExchange(volatile int32_t *p,int32_t v,int32_t expected){
@@ -78,6 +89,15 @@ static int decode(const uint8_t *p,unsigned n,unsigned k,int16_t *dest) {
     return 4096;
 }
 int exercise(void) {
+#ifdef OASIS_YIELD89
+    scenario=1;
+    Decode65 *failed=open65();
+    LC50 broken={decode};
+    uint8_t test=42;
+    if(!failed || queue65(failed,&broken,36,0,&test,1,buffer) || offered)return 11;
+    join65(failed);
+    if(bad||!freed||offered||invocations)return 12;
+#endif
     for(scenario=0;scenario<8;++scenario){
         events=closes=freed=exited=done=waits=signalled=sleeps=invocations=bad=0;
         Decode65 *job=open65();
@@ -117,6 +137,9 @@ int exercise(void) {
         join65(job);
         if (bad||!freed||!exited||closes!=518||waits!=1||sleeps)return 10;
     }
+#endif
+#ifdef OASIS_YIELD89
+    if(offered!=10)return 13;
 #endif
     return 0;
 }

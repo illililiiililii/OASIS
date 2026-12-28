@@ -3,6 +3,9 @@
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_STAGE64) || !defined(OASIS_COMPACT54)
 #error Independent AAC trial is for the pinned PC profile only
 #endif
+#if defined(OASIS_YIELD89) && !defined(OASIS_JOIN89)
+#error One scheduling yield requires the PC worker retirement checks
+#endif
 #ifdef OASIS_JOIN89
 #if !defined(OASIS_PC_SW88) || !defined(OASIS_PLANE89)
 #error AAC close trial requires the PC SW plane candidate
@@ -112,5 +115,13 @@ static int queue65(Decode65 *job, LC50 *lc, unsigned session, unsigned slot,
     job->bytes = bytes;
     job->start = GetTickCount();
     job->pending = 1;
+#ifdef OASIS_YIELD89
+    /* Offer one scheduling opportunity after a successful handoff. The
+     * owner still checks completion before any mixer or credit operation. */
+    if(!SetEvent(job->ready))return 0;
+    Sleep(0);
+    return 1;
+#else
     return SetEvent(job->ready);
+#endif
 }
