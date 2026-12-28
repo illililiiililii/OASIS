@@ -1,0 +1,84 @@
+{
+  "source": "compare89cursorA",
+  "profile": "rear89",
+  "pins": [
+    "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+    "6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce",
+    "ede0940f5d98f4a5eae33b3af8d48bc507e91289f1ebda2d3df3fe92101b95bd",
+    "187fe860dbbec0fd3e0952e1f79ff9940355e69a808441e00a645e07f131aa1e"
+  ],
+  "trace": "ad72c52feba02db94f8a05b53b866e5486616b10a2d120db46a76fb44d2ea8c2",
+  "front": "17cd2f1ea4a4c195639c7d6082c625da739d6976a5a29e3509d61d5e3b158d04",
+  "first8": "pass",
+  "pairs": 64,
+  "full": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 75246,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "returned": true,
+  "elapsed": 374970424700,
+  "service_points": 684,
+  "owner": "0x54b0002",
+  "copy_points": 120,
+  "other_thread_points": 15,
+  "copy_code": {
+    "0xc08ea168": 52,
+    "0xc08e9efc": 50,
+    "0xc08ea13c": 10,
+    "0xc08ea1b4": 1,
+    "0xc08ea1dc": 7
+  },
+  "call": [
+    72711,
+    74583
+  ],
+  "ddi": [
+    72726,
+    73689
+  ],
+  "progress_bytes": [
+    1408,
+    766400
+  ],
+  "virtual": [
+    "0xd3a30000",
+    "0xd6580000"
+  ],
+  "physical_base": "0x84000000",
+  "pitch": [
+    3200,
+    1600
+  ],
+  "edges_in_call": [],
+  "around": [
+    [
+      4,
+      "dma",
+      72100,
+      0
+    ],
+    [
+      4,
+      "w1c",
+      72114,
+      0
+    ],
+    [
+      5,
+      "dma",
+      75246,
+      360777
+    ],
+    [
+      5,
+      "w1c",
+      75273,
+      360777
+    ]
+  ]
+}

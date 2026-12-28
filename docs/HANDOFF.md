@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:02 KST · cursor89A 첫 8쌍 통과, 앞선 동일 설치판 실패는 유지. cursor89B·trace89plane·delta89runB 진행. lead는 읽기 중첩 확인, 음악 ACK 악화로 기본 전환 보류.
+
 - 20:54 KST · trace89wire 정상 종료. 121개 전수 대조. cursor89A는 신규 DDI 복사 커서 추적, delta89runB 동시 진행 중. 중복 시작 금지.
 
 - 20:50 KST · 기존 IRQ 조회/독립 임시 공간 ARM 8,192쌍 통과. 가상 CE 두 실행은 모두 정상 종료, 동일 길이 입력에서 PCM 구간별 검산 완료. USB 경계 추가 관측 중.
