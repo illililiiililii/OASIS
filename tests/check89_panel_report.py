@@ -10,7 +10,7 @@ from oasis88_package import DOC
 
 
 def collect(tag):
-    if not __debug__ or not re.fullmatch(r'alone89map(?:Station|Samples)[1-5]',tag):
+    if not __debug__ or not re.fullmatch(r'alone89map(?:Station(?:AV)?|Samples)[1-5]',tag):
         raise ValueError('isolated Home proof only')
     root=ROOT/tag
     assert root.resolve()==root
@@ -26,7 +26,27 @@ def collect(tag):
     config=json.loads(read('settings89.json'))
     assert config==obs['settings'] and config['before']==PREF
     assert bool(config['different'])==(config['after']!=PREF)
-    assert obs['position']>=16_800_000 and obs['ready']>0
+    mode=obs.get('display_mode')
+    if mode is None:
+        assert tag=='alone89mapStation4'
+        mode=3
+    assert mode in (2,3)
+    if obs['ready'] is None:
+        required='sample' if sample else 'initial'
+        assert obs['failed']=='missing '+required and obs['phase']==required
+        assert obs['events'][-1]['tick']>32_000_000
+    else:assert obs['ready']>0
+    if 'assisted' in obs:
+        assert obs['assisted']==(tag in ('alone89mapStation5','alone89mapSamples2'))
+    if mode==3:
+        assert tag=='alone89mapStation4' or tag.startswith('alone89mapStationAV')
+        assert obs['position']>=16_800_000
+    else:
+        assert not tag.startswith('alone89mapStationAV') and obs['position'] is None
+    if 'offsets' in config:
+        assert len(config['offsets'])==min(32,config['different'])
+        assert config['offsets']==sorted(set(config['offsets']))
+        assert all(0<=i<config['size'] for i in config['offsets'])
     if obs['late'] is not None:assert obs['late']>=obs['ready']+16*32768
     ref=historical('oasis87/home40.png',HOME)
     dial=historical('oasis88/enhanced-fm.png',STATION)
@@ -77,7 +97,8 @@ def collect(tag):
             assert all(b['tick']-a['tick']>=16384 for a,b in zip(ev[1:],ev[2:]))
     else:assert names[-1]=='timeout' and obs['failed']
     settings_ok=config['size']==8118 and config['different']==0 and config['after']==PREF
-    on_time=obs['late'] is None and 0<=ev[0]['tick']-obs['ready']<16*32768
+    on_time=(obs['ready'] is not None and obs['late'] is None and
+             0<=ev[0]['tick']-obs['ready']<16*32768)
     all_ok=completed and on_time and settings_ok
     return dict(tag=tag,panel=obs,settings_ok=settings_ok,complete=completed,
                 passed=all_ok,initial_within_16s=on_time,images=hashes,cards=cards)

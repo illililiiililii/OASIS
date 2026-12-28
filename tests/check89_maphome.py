@@ -119,7 +119,7 @@ def run(tag,*,candidate=None,trial=None):
         assisted=not trial or not trial.stock_boot
         g=(trial or Control)(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',musb=None,auto_calibrate=assisted,usb_clock_units=64000000,
-               display_mode=2 if assisted else 3,controls=None if assisted else SimpleQueue(),
+               display_mode=2 if assisted else trial.start_mode,controls=None if assisted else SimpleQueue(),
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=assisted,assist_touch_calibration=assisted)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
@@ -132,6 +132,9 @@ def run(tag,*,candidate=None,trial=None):
                 after=config(image,parts,card.initial_sectors|card.overlay)
                 g.pref89=dict(size=len(after),before=sha256(before).hexdigest(),after=sha256(after).hexdigest(),
                               different=sum(i!=j for i,j in zip(before,after))+abs(len(before)-len(after)))
+                if len(before)==len(after):
+                    # Positions only. Never export the contents of saved settings.
+                    g.pref89['offsets']=[i for i,(a,b) in enumerate(zip(before,after)) if a!=b][:32]
                 with (out/'settings89.json').open('x') as f:json.dump(g.pref89,f)
                 assert sha256(before).hexdigest()==PREF and len(before)==8118
             g.conclude(stop)

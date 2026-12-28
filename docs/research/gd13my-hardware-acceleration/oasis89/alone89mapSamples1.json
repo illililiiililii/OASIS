@@ -1,0 +1,47 @@
+{
+  "tag": "alone89mapSamples1",
+  "panel": {
+    "tag": "alone89mapSamples1",
+    "physical": false,
+    "proof": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "6d34e308d8b6585eff0d187c788c8287bbdd7116b9a63438269a489b082880e2",
+      "extra_sectors": 7
+    },
+    "stop": "guest_stopped",
+    "phone": false,
+    "marker": false,
+    "events": [
+      {
+        "tick": 32001023,
+        "name": "timeout",
+        "action": null,
+        "image": "db9cd27dc5de28fae09a336554445c3285c71f3bba3a0facac39b166faecc520",
+        "enter": 0,
+        "leave": 0
+      }
+    ],
+    "phase": "sample",
+    "failed": "missing sample",
+    "end": 32001285,
+    "position": null,
+    "ready": null,
+    "late": null,
+    "settings": {
+      "size": 8118,
+      "before": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "after": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "different": 0
+    },
+    "display_mode": 2
+  },
+  "settings_ok": true,
+  "complete": false,
+  "passed": false,
+  "initial_within_16s": false,
+  "images": {
+    "timeout.png": "cce32198b0d748c4b33e165665232774b256f202a425d3e4c1eb81a364827b69"
+  },
+  "cards": {}
+}

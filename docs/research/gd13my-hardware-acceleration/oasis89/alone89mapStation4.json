@@ -1,0 +1,46 @@
+{
+  "tag": "alone89mapStation4",
+  "panel": {
+    "tag": "alone89mapStation4",
+    "physical": false,
+    "proof": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607",
+      "extra_sectors": 6
+    },
+    "stop": "guest_stopped",
+    "phone": false,
+    "marker": false,
+    "events": [
+      {
+        "tick": 32001171,
+        "name": "timeout",
+        "action": null,
+        "image": "c7a10c69f3c9ff48fb1e5edb0edb400bde30a0359e4f074a29f57aed9d7f164a",
+        "enter": 0,
+        "leave": 0
+      }
+    ],
+    "phase": "initial",
+    "failed": "missing initial",
+    "end": 32001433,
+    "position": 16806998,
+    "ready": 3807847,
+    "late": 4344779,
+    "settings": {
+      "size": 8118,
+      "before": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "after": "41e60dfc7401d6aa8c83acdec1372c044a15f63f8ecef2ac6eb0103ad04b3a60",
+      "different": 2
+    }
+  },
+  "settings_ok": false,
+  "complete": false,
+  "passed": false,
+  "initial_within_16s": false,
+  "images": {
+    "timeout.png": "5566bf6f1d12d2eede3bcd8a42ec6b2fabc8f5224f77b381be4f8db38e25fb41"
+  },
+  "cards": {}
+}

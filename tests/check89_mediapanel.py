@@ -14,6 +14,7 @@ def home_matches(pic,ref):
 
 class Panel(Control):
     stock_boot=True
+    start_mode=2
     def prep(self):
         if self.stock_boot:
             assert self.controls is not None
@@ -36,7 +37,7 @@ class Panel(Control):
         v.NativeMenuVideoRun.publish_frame(self)
         if self.closing.is_set():return
         tick=self.clock_ticks()
-        if self.stock_boot and tick>=16_800_000 and self.position89 is None and self.consent_tap_sent:
+        if self.stock_boot and self.start_mode==3 and tick>=16_800_000 and self.position89 is None and self.consent_tap_sent:
             self.position89=tick
             self.controls.put('position')
         pic=screen(self.last_frame)
@@ -84,12 +85,14 @@ class Panel(Control):
         r=dict(tag=self.output.parent.name,physical=False,proof=self.proof,stop=stop,
                phone=self.phone_port is not None,marker=v.FIRST_FRAME in self.uart.output,
                events=self.contacts89,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks(),
-               position=self.position89,ready=self.initial89,late=self.late89,settings=self.pref89)
+               position=self.position89,ready=self.initial89,late=self.late89,settings=self.pref89,
+               display_mode=self.start_mode,assisted=not self.stock_boot)
         with (self.output.parent/'panel89.json').open('x') as f:json.dump(r,f,indent=2)
         print(stop,self.phase,self.stop_reason,flush=True)
         assert not r['phone'] and not r['marker'] and not r['failed']
         assert not r['late'] and not r['settings']['different']
-        if self.stock_boot:assert r['position'] is not None
+        assert 0<=self.contacts89[0]['tick']-self.initial89<16*32768
+        if self.stock_boot:assert (r['position'] is not None)==(self.start_mode==3)
         assert stop=='guest_stopped' and self.phase=='end' and self.contacts89
 
 
@@ -172,8 +175,23 @@ class Samples(Panel):
             self.closing.set()
 
 
+class StationAV(Station):
+    start_mode=3
+
+
+class MapSamples(Samples):
+    stock_boot=False
+
+
+class MapStation(Station):
+    stock_boot=False
+
+
 if __name__=='__main__':
     tag,=sys.argv[1:]
-    if tag.startswith('alone89mapStation'):run(tag,candidate=50,trial=Station)
+    if tag.startswith('alone89mapStationAV'):run(tag,candidate=50,trial=StationAV)
+    elif tag=='alone89mapStation5':run(tag,candidate=50,trial=MapStation)
+    elif tag=='alone89mapSamples2':run(tag,candidate=51,trial=MapSamples)
+    elif tag.startswith('alone89mapStation'):run(tag,candidate=50,trial=Station)
     elif tag.startswith('alone89mapSamples'):run(tag,candidate=51,trial=Samples)
     else:raise ValueError('new display observation only')
