@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
+
+[체크포인트 및 재개](research/gd13my-hardware-acceleration/oasis89/README.md) · 12월 29일 07:45 KST부터 정리, 08:00 종료. 실물 발급과 장착 보류. 같은 폴더에 시험을 재시작하지 않는다.
+
 ## OASIS 88 · PC A010
 
 - 88 최종 · 개선형 정상 경로의 복원 준비 44개 검증과 5개 저널 재독까지 통과했다. 08시 50분 종료에 맞춰 enhanced88a/restore-applied 폴더를 예약했고 FileExistsError는 다음 가상 실행을 시작하지 않기 위한 중단이다. 해당 폴더에는 결과가 없다. [88 재개 명령](research/gd13my-hardware-acceleration/oasis88/README.md)으로 개선형은 from-prepared, 기본형은 from-cold부터 새 경로에 실행한다. 별도 복원 분기에서만 양쪽 119개와 순정 화면 7장씩 일치했다. P0 유지. 장착·실물 발급 보류.
