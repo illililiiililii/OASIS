@@ -93,7 +93,10 @@ class Origin89(Capture88):
         self.cpu89=process_time_ns()
 
     def observe(self,c,pc,size,ctx):
+        n=self.sample80
         Producer.observe80(self,c,pc,size,ctx)
+        if pc==0x78d38 and self.sample80!=n and hasattr(self,'dispatch89'):
+            self.dispatch89.fill(c)
 
     def log79(self,kind,**data):
         self.writes.append(dict(kind=kind,tick=self.clock_ticks(),thread=owner_token(self.cpu),
@@ -143,7 +146,7 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag,panel='none'):
-    if panel not in ('none','panel','gc'):raise ValueError('invalid sampler')
+    if panel not in ('none','panel','gc','path'):raise ValueError('invalid sampler')
     if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
@@ -172,7 +175,7 @@ def run(profile,mode,at,trace,tag,panel='none'):
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs)==app
             rb=runs(describe(fs,compact=profile=='slim89')[0])
-            if panel=='gc':
+            if panel in ('gc','path'):
                 from oasis88_package import TARGET
                 name,=[p for p in fs.walk.files() if p.casefold()==TARGET]
                 watched=fs.readbytes(name)
@@ -193,9 +196,13 @@ def run(profile,mode,at,trace,tag,panel='none'):
         try:
             g.panel_trace=panel=='panel'
             g.panel89=[]
-            if panel=='gc':
+            if panel in ('gc','path'):
                 from check89_gcwatch import Observer
                 g.gc89=Observer(g,watched)
+            if panel=='path':
+                from check89_path import Dispatch
+                if trace!='trace':raise ValueError('require CPU observations')
+                g.dispatch89=Dispatch(g,app)
             g.layout='A009' if profile in ('base','enhanced','rear89','select89','slim89') else 'stock'
             g.trace_home=profile in ('enhanced','rear89','select89','slim89')
             g.wait_for_navigation=True
@@ -218,6 +225,7 @@ def run(profile,mode,at,trace,tag,panel='none'):
             card.guest=g
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
+            if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
             stop=g.run_window(1500)['stop']
