@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:49 KST · 기존 기본형 111개 중 체인 110개 이동 확인. delta89runB 실제 설치 준비 중, 새로 시작 금지. mix89cell 종료, trace89wire 분리 계측 시작.
+
 - 20:44 KST · ring89와 transfer89 대조 완료. 비동기·표면·IRQ 82건 통과. delta89runB 진행, mix89phase 4구간 reset별 정확히 326,006프레임, mix89cell 실행 중.
 
 - 20:38 KST · delta89build 종료. 첫 사전 용량식의 전 파일 이중 합산 거부 후 88 순차 교체+관리자 967 추가, FAT 안전선 동일. delta89runB(-m check89_minimal) 가동. 기존 폴더 재시작 금지. mix89b 초기 ASC 누락은 1장 후 1,250초 시간 초과, 재시도 금지.
