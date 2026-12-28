@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 05:43 KST · [PC ARM 회귀](research/gd13my-hardware-acceleration/oasis89/arena89-regression.json) 제출 12, 반납 16, 전체 스트림 검사 통과. PC49 첫 표식 실패 사진은 순정 NAVI VOLUME 10 중첩. 홈에서 오디오 출력 반납 전후를 보는 mtls89renderTouchAudioLive1 진행.
+
 - 05:37 KST · [24번 PC44 홈 경유](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 순정 슬롯의 중지·재개 실화면과 하위 입력 직접 검증. 다른 경로와의 픽셀 수·PC7 로그 대조는 불일치로 보존. 지정 PC 범위 7개. PC49 가상 홈 음향 장치 표시 시험 중.
 
 - 05:27 KST · [22번 키·터치 검증](research/gd13my-hardware-acceleration/oasis89/sessions89.json) PC48 stages 2건 통과, pending 2건 첫 표식 불합격. 35개 중 지정 PC 범위 6개. 24번 홈→마이 메뉴 실제 조작은 ready85menupaint87quick89a 진행 중.

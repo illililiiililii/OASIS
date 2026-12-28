@@ -1,0 +1,288 @@
+{
+  "physical": false,
+  "tag": "lease89arena",
+  "reports": {
+    "check89_submit_arm": {
+      "lines": 13,
+      "sha256": "9c87c48a62a98fc91d1b350dff39cde65ccdcaf23036698e4aebc56a4c616fc4",
+      "image": "6fa12d7e4e84f233fd46ab08346a99e56532f53f43285da88a6d88cf4c366274",
+      "rows": [
+        {
+          "when": "copy-start",
+          "job": "third",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-start",
+          "job": "second",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-start",
+          "job": "retry",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-start",
+          "job": "first",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-response",
+          "job": "third",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-response",
+          "job": "second",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-response",
+          "job": "retry",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "copy-response",
+          "job": "first",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "publish-response",
+          "job": "third",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "publish-response",
+          "job": "second",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "publish-response",
+          "job": "retry",
+          "slot": 1,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        },
+        {
+          "when": "publish-response",
+          "job": "first",
+          "slot": 0,
+          "extra_submits": 0,
+          "retained": 2,
+          "preserved": true,
+          "sw_frame_and_reopen": true
+        }
+      ]
+    },
+    "check89_retire_arm": {
+      "lines": 17,
+      "sha256": "f66a8929dc5a771265820deade7be891ffa4101672d910614094d2bc0ad15045",
+      "image": "6fa12d7e4e84f233fd46ab08346a99e56532f53f43285da88a6d88cf4c366274",
+      "rows": [
+        {
+          "fault": "copy",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "copy",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "neighbor",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "neighbor",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "clear",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "clear",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "hold",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "hold",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "SW"
+        },
+        {
+          "fault": "next",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture+SW"
+        },
+        {
+          "fault": "next",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture+SW"
+        },
+        {
+          "fault": "stop",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture"
+        },
+        {
+          "fault": "stop",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture"
+        },
+        {
+          "fault": "clean",
+          "slot": 0,
+          "retained": 0,
+          "reopened_sw": false,
+          "shown": "DSP-fixture"
+        },
+        {
+          "fault": "clean",
+          "slot": 1,
+          "retained": 0,
+          "reopened_sw": false,
+          "shown": "DSP-fixture"
+        },
+        {
+          "fault": "cleanup",
+          "slot": 0,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture"
+        },
+        {
+          "fault": "cleanup",
+          "slot": 1,
+          "retained": 2,
+          "reopened_sw": true,
+          "shown": "DSP-fixture"
+        }
+      ]
+    },
+    "oasis_stream23_arm": {
+      "lines": 42,
+      "sha256": "256558226bff3cfd348e91834af6a5f4f1455ba70d839ae5d96b684fdefb9a49",
+      "output": [
+        "D [576000]",
+        "S [576000]",
+        "absent [576000]",
+        "extra [576000]",
+        "other-owner [576000]",
+        "dmb-busy [576000]",
+        "no-device [576000]",
+        "split [768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000]",
+        "revoked [768000, 768000, 768000, 768000, 768000, 768000, 768000]",
+        "nonblack [768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000]",
+        "fault-first [576000]",
+        "reopen-quarantine 2",
+        "bad-retry [576000, 576000, 576000]",
+        "redirect-csc [576000]",
+        "false-black [576000]",
+        "double-fill [576000]",
+        "real-black [768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000]",
+        "flag [768000, 576000]",
+        "incomplete [768000, 576000]",
+        "0 [768000, 576000]",
+        "1 [768000, 576000]",
+        "2 [768000, 576000]",
+        "3 [768000, 576000]",
+        "4 [768000, 576000]",
+        "5 [768000, 768000, 768000, 768000, 768000, 768000, 768000, 576000]",
+        "6 [768000, 576000]",
+        "7 [768000, 576000]",
+        "split-next [768000, 768000, 768000, 768000, 768000, 768000]",
+        "changed-sps [768000, 768000, 768000, 576000, 576000]",
+        "resize [768000, 768000, 768000]",
+        "truncated-nal [768000, 768000, 768000]",
+        "gap [768000, 768000, 768000, 768000, 768000, 768000]",
+        "wrap [768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000, 768000]",
+        "non-reference [768000, 576000, 576000]",
+        "duplicate [768000, 768000]",
+        "long GOP False 39",
+        "long GOP True 36",
+        "gap-new 2 2",
+        "gap-split 2 2",
+        "gap-no-pps 2 0",
+        "gap-damaged 2 0",
+        "long-hidden 35 2"
+      ]
+    }
+  }
+}
