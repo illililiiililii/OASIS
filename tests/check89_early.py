@@ -39,6 +39,22 @@ def plan(js,expected):
         return dict(owners=result,marker=marker,slot=idx,root=sec(ROOT).hex(),fat=sec(off).hex(),initial={str(k):sec(k).hex() for k in sorted(fat|{ROOT+c-2 for c in parent})})
 
 
+def check_pair(name,sector,offset):
+    """These six .061 installer-created names have exactly one VFAT slot."""
+    if offset<32 or offset>480 or offset%32 or len(sector)!=512:
+        raise ValueError('split or invalid owned name')
+    long=sector[offset-32:offset]
+    short=sector[offset:offset+32]
+    checksum=0
+    for value in short[:11]:
+        checksum=(((checksum&1)<<7)+(checksum>>1)+value)&255
+    payload=long[1:11]+long[14:26]+long[28:32]
+    expected=(name.rsplit('/',1)[1]+'\0').encode('utf-16le')
+    if (long[0]!=0x41 or long[11:14]!=bytes((15,0,checksum)) or
+            long[26:28]!=b'\0\0' or payload!=expected.ljust(26,b'\xff')):
+        raise ValueError('wrong long name, slot or short-name checksum')
+
+
 class Release:
     """Require the complete adjacent deletion/FAT prefix before the first APP data."""
     def __init__(self,proof):
@@ -90,8 +106,9 @@ class Release:
             rec=self.owners[self.member]
             _,i=rec['position']
             assert old[i:i+32].hex()==rec['entry']
-            assert changes and changes[-1]==i
-            assert all(raw[j]==0xe5 and (j==i or old[j+11]==15) and j%32==0 for j in changes)
+            check_pair(self.member,old,i)
+            if changes!=[i-32,i] or raw[i-32]!=0xe5 or raw[i]!=0xe5:
+                raise ValueError('wrong VFAT deletion pair',self.n)
             self.pending=[set(rec['chain']) for _ in range(2)]
             self.report[self.member]=dict(delete=self.n,clusters=len(rec['chain']))
             self.left.remove(self.member)
@@ -146,6 +163,19 @@ def audit(kind):
         assert rejects(seq[:i]+[unexpected]+seq[i:]),('premature',i)
         if RES<=item[0]<ROOT and i+1<len(seq):
             assert rejects(seq[:i]+[item]+seq[i:]),('duplicate',i)
+    # A misplaced deletion could previously consume another upcoming
+    # member's long-name entry early, then pass its short name on its own.
+    for i,op in enumerate(seq):
+        if i<7 or op[0]<ROOT:continue
+        k,post=op
+        before=next(data for lba,data in
+                    reversed([(k,bytes.fromhex(proof['initial'][str(k)]))]+seq[:i]) if lba==k)
+        first,last=delta(before,post)
+        assert last==first+32
+        for off in [first]+[j for j in range(0,first,32) if post[j]==65 and post[j+11]==15]:
+            corrupt=bytearray(post)
+            corrupt[off]=before[off] if off==first else 0xe5
+            assert rejects(seq[:i]+[(k,bytes(corrupt))]+seq[i+1:]),('long-name',i,off)
     return dict(trace=old['tail']['trace'],until=gate.n,events=gate.report)
 
 
