@@ -11,10 +11,16 @@ PROFILES={'Hold':('enhanced','boot','20','gc'),
           'FirstUndo':('normalfirst89','original','20','path'),
           'Select26':('select89','original','26','path'),
           'First26':('first89','original','26','path'),
-          'PaintControl':('select89','original','20','path'),
-          'PaintDirect':('select89','original','20','path'),
           'Reference':('enhanced','boot','20','path'),
-          'Grouped':('enhanced','boot','20','path')}
+          'Grouped':('enhanced','boot','20','path'),
+          'Tables':('enhanced','boot','20','path')}
+
+# Same RAM-only binaries. Repeat at the established 26M input phase
+# independently of the result at 20M, including any early failure.
+PAINT={name+suffix:(when,direct)
+       for suffix,when in (('','20'),('26','26'))
+       for name,direct in (('PaintControl',False),('PaintDirect',True))}
+for key,(when,_) in PAINT.items():PROFILES[key]=('select89','original',when,'path')
 
 # Separate fixture. Keep all previous consent trials and failures intact.
 MATCHED=('Stock','Basic','Select','Undo','First','FirstUndo')
@@ -24,7 +30,7 @@ for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
 def contact(key):
     from check89_inputs import FACTORY_CONTACT,CONTACT
     if key not in PROFILES:raise ValueError('unknown trace')
-    return FACTORY_CONTACT if key in {'PaintControl','PaintDirect',*('Ref'+k for k in MATCHED)} else CONTACT
+    return FACTORY_CONTACT if key in {*PAINT,*('Ref'+k for k in MATCHED)} else CONTACT
 
 
 def main(name):

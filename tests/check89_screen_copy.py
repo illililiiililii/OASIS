@@ -5,9 +5,10 @@ import sys
 
 
 def audit(label):
-    if not __debug__ or label not in ('PaintControl','PaintDirect'):
+    from check89_sync import PAINT
+    if not __debug__ or label not in PAINT:
         raise ValueError('closed experiment')
-    direct=label=='PaintDirect'
+    when,direct=PAINT[label]
     name='compare89sync'+label
     p=ROOT/name
     assert p.resolve()==p
@@ -20,7 +21,7 @@ def audit(label):
     assert meta['physical'] is False and recorded['pc_only'] is True
     assert recorded['program']==DIGEST[direct]==meta['dispatcher']
     assert recorded['site']==SITE and recorded['symbols']['paint89']==ENTRY
-    assert meta['profile']=='select89' and meta['at']==20000000
+    assert meta['profile']=='select89' and meta['at']==int(when)*1000000
     assert r['hash']==sha256((p/'rear86.jsonl').read_bytes()).hexdigest()
     assert r['completion']==source('completion89') and r['completion']['navi_ready_at_R']
     assert r['returned'] and r['full'] and r['full']['warning']+r['full']['guide']==23223
@@ -68,8 +69,8 @@ def audit(label):
 
 
 if __name__=='__main__':
-    if sys.argv[1:]==['pair']:
-        a,b=[audit(n) for n in ('PaintControl','PaintDirect')]
+    if sys.argv[1:] in (['pair'],['pair26']):
+        a,b=[audit(n+sys.argv[1][4:]) for n in ('PaintControl','PaintDirect')]
         assert a['pins']==b['pins']
         for k in ('site','symbols','text','extension','fat','call_sector','sectors'):
             assert a['layout'][k]==b['layout'][k]

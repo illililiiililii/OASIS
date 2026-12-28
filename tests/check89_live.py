@@ -173,11 +173,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
         parts,sectors=read_sectors(image,js)
         proof=None
         paint_tag=tag.removeprefix('compare89sync')
-        if paint_tag in ('PaintControl','PaintDirect'):
-            if not replay or profile!='select89' or mode!='original' or panel!='path':
+        from check89_sync import PAINT
+        if paint_tag in PAINT:
+            when,direct=PAINT[paint_tag]
+            if not replay or profile!='select89' or mode!='original' or panel!='path' or at!=when:
                 raise ValueError('matched CE profiles only')
             from check89_paint import trial
-            sectors,proof,app=trial(image,parts,sectors,app,paint_tag=='PaintDirect')
+            sectors,proof,app=trial(image,parts,sectors,app,direct)
         elif mode in ('hot','compact','front','boot'):
             from check89_layout import hot
             sectors,proof,app=hot(image,parts,sectors,app,mode=mode)
@@ -214,6 +216,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 if tag=='compare89syncGrouped':
                     from oasis89_snap import Snapshots
                     g.guest_exceptions.snapshots=Snapshots(g.cpu)
+                if tag=='compare89syncTables':
+                    from oasis89_cp import address_registers
+                    stack.enter_context(address_registers(g.cpu))
             g.panel_trace=panel=='panel'
             g.panel89=[]
             if panel in ('gc','path'):
@@ -250,6 +255,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
             if replay:meta['operator89']='device-poll'
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
+            if tag=='compare89syncTables':meta['cp15_cells']=True
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -262,7 +268,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
             if replay:result['operator89']=g.early.verify(g)
-            if tag in ('compare89syncReference','compare89syncGrouped'):
+            if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables'):
                 x=g.guest_exceptions
                 assert not x.stopped and x.event_count>0
                 result['faults']=dict(count=x.event_count,records=len(x.events),

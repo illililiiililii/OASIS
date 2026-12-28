@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 02:00 KST · 주소 변환은 Tables, 예외 그룹은 Grouped, 원본은 Reference로 분리. 기존 불일치 음성 대조 유지.
+
 - 01:57 KST · alone89map1 홈→지도→홈→지도 동작 확인. base-map 57픽셀 차이는 보존했다. 다음은 활성 세션 관측 mtls89map1 pending.
 
 - 01:56 KST · lease89submit으로 조립 충돌 시험과 기존 ARM 스트림 회귀 완료. DMB 동시 접근은 PC에서 거부를 모의했다.

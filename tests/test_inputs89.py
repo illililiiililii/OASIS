@@ -66,7 +66,8 @@ class Timing(unittest.TestCase):
     def test_factory_input_is_a_separate_fixture(self):
         from check89_sync import contact
         self.assertEqual(contact('Select'),CONTACT)
-        for name in ('RefSelect','RefStock','RefBasic','RefFirst','RefUndo','RefFirstUndo'):
+        for name in ('RefSelect','RefStock','RefBasic','RefFirst','RefUndo','RefFirstUndo',
+                     'PaintControl','PaintDirect','PaintControl26','PaintDirect26'):
             g=Trial(False)
             g.commands=[]
             g.early=Replay(contact(name))
