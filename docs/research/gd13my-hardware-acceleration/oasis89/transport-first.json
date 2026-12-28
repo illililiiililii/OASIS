@@ -1,0 +1,69 @@
+{
+  "profile": "first",
+  "old": {
+    "samples": "2b344cac9252ba7bbb6f8bef812e79138f2505e85df6f3f15045f90fb6a6a0f7",
+    "proof": "ea03f1575cd8a8e3a21002e9b8179e3bab9406de86976d2cba363f43e06b1581",
+    "span": {
+      "first": [
+        236,
+        264
+      ],
+      "last": [
+        1520,
+        1536
+      ],
+      "delta": 1280,
+      "wall_ms": [
+        1600570,
+        1640581
+      ],
+      "ticks": [
+        90463112,
+        93633819
+      ],
+      "guest_per_mille": [
+        1682,
+        1786
+      ]
+    }
+  },
+  "new": {
+    "samples": "c967301c9d44e2c64ac11be68b03937064d5f0d01595b1475726d7954b82fd55",
+    "proof": "3a74f84c770ce282c9a67323f2c1e809cac266301e984a9b85b8c85bd7d0cb6e",
+    "span": {
+      "first": [
+        225,
+        263
+      ],
+      "last": [
+        1523,
+        1550
+      ],
+      "delta": 1280,
+      "wall_ms": [
+        860123,
+        900131
+      ],
+      "ticks": [
+        90818182,
+        95541484
+      ],
+      "guest_per_mille": [
+        3079,
+        3390
+      ]
+    }
+  },
+  "usb": {
+    "n": 2463,
+    "total": 2557605888,
+    "reference": {
+      "at": 1988,
+      "ranges": 128,
+      "tags": true,
+      "complete": 128,
+      "last_seen": 1048576
+    }
+  },
+  "controlled_host_load": false
+}

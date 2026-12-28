@@ -1,0 +1,21 @@
+{
+  "kind": "first89",
+  "pin": "cd82845430e5d4bb65ab29c235795456b9bb7523dd2ebf64845e37de2b96c2c1",
+  "journal": "ff1809a61295c0e2e1e40f4a601ea53530ed0836c723fcec8d0ac70d872f7cc6",
+  "watched_files": 107,
+  "clusters": 20620,
+  "chain_digest": "56c90bda4172e7693baf4c7cb58619a4808acae3c2d1e3e84f2925b6fde04c9f",
+  "changed_chains": 0,
+  "commands": 10144,
+  "sectors": 310256,
+  "fat_sector_writes": [
+    4884,
+    4884
+  ],
+  "payload_hits": 0,
+  "named_payload_files": 0,
+  "fat_link_hits": 0,
+  "named_link_files": 0,
+  "rb_payload": null,
+  "rb_link": null
+}

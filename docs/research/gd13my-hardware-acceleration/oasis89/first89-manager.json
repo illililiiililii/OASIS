@@ -1,0 +1,255 @@
+{
+  "trace": "cd82845430e5d4bb65ab29c235795456b9bb7523dd2ebf64845e37de2b96c2c1",
+  "journal": "ff1809a61295c0e2e1e40f4a601ea53530ed0836c723fcec8d0ac70d872f7cc6",
+  "profile": "first89",
+  "old": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+  "new": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+  "clusters": 969,
+  "from_cmd": 13,
+  "first_verified": 34,
+  "missing": 21,
+  "rows": [
+    {
+      "cmd": 13,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "deleted",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 14,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": false
+    },
+    {
+      "cmd": 15,
+      "lba": 334708,
+      "sectors": 969,
+      "phase": "empty",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 16,
+      "lba": 12290,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        0,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 17,
+      "lba": 5590,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        10,
+        0
+      ],
+      "body": true
+    },
+    {
+      "cmd": 18,
+      "lba": 10198,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        10,
+        10
+      ],
+      "body": true
+    },
+    {
+      "cmd": 19,
+      "lba": 5591,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        138,
+        10
+      ],
+      "body": true
+    },
+    {
+      "cmd": 20,
+      "lba": 10199,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        138,
+        138
+      ],
+      "body": true
+    },
+    {
+      "cmd": 21,
+      "lba": 5592,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        266,
+        138
+      ],
+      "body": true
+    },
+    {
+      "cmd": 22,
+      "lba": 10200,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        266,
+        266
+      ],
+      "body": true
+    },
+    {
+      "cmd": 23,
+      "lba": 5593,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        394,
+        266
+      ],
+      "body": true
+    },
+    {
+      "cmd": 24,
+      "lba": 10201,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        394,
+        394
+      ],
+      "body": true
+    },
+    {
+      "cmd": 25,
+      "lba": 5594,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        522,
+        394
+      ],
+      "body": true
+    },
+    {
+      "cmd": 26,
+      "lba": 10202,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        522,
+        522
+      ],
+      "body": true
+    },
+    {
+      "cmd": 27,
+      "lba": 5595,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        650,
+        522
+      ],
+      "body": true
+    },
+    {
+      "cmd": 28,
+      "lba": 10203,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        650,
+        650
+      ],
+      "body": true
+    },
+    {
+      "cmd": 29,
+      "lba": 5596,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        778,
+        650
+      ],
+      "body": true
+    },
+    {
+      "cmd": 30,
+      "lba": 10204,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        778,
+        778
+      ],
+      "body": true
+    },
+    {
+      "cmd": 31,
+      "lba": 5597,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        906,
+        778
+      ],
+      "body": true
+    },
+    {
+      "cmd": 32,
+      "lba": 10205,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        906,
+        906
+      ],
+      "body": true
+    },
+    {
+      "cmd": 33,
+      "lba": 5598,
+      "sectors": 1,
+      "phase": "published",
+      "links": [
+        969,
+        906
+      ],
+      "body": true
+    },
+    {
+      "cmd": 34,
+      "lba": 10206,
+      "sectors": 1,
+      "phase": "ready",
+      "links": [
+        969,
+        969
+      ],
+      "body": true
+    }
+  ]
+}
