@@ -41,3 +41,48 @@ class Clock89(TestCase):
             writes.clear()
         self.assertEqual(probe.points,[[0,0,0,0],[32768,3800000055,4000,3000*32768],
                                        [65536,-2000000000,-2000,-4000*32768]])
+
+
+class ArmClock(TestCase):
+    def test_passive_sample(self):
+        from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+        from unicorn.arm_const import UC_ARM_REG_R5, UC_ARM_REG_CPSR
+        import pefile
+        from build_ff10 import WORK
+        from check89_clockarm import observe,compare_site
+        img=WORK/'astra88/sw3/stream23/isolated-field-diagnostic-batch/i30usb.dll'
+        if not img.is_file():self.skipTest('private A010 SW88 PE required')
+        with pefile.PE(data=img.read_bytes()) as pe:
+            site=compare_site(pe)
+            pc,signature=site
+            code=pe.get_memory_mapped_image()
+            base=pe.OPTIONAL_HEADER.ImageBase
+        def execute(pair,observer):
+            cpu=Uc(UC_ARCH_ARM,UC_MODE_ARM)
+            cpu.mem_map(base,(len(code)+4095)&~4095)
+            cpu.mem_write(base,code)
+            cpu.reg_write(UC_ARM_REG_R0,pair[0])
+            cpu.reg_write(UC_ARM_REG_R5,pair[1])
+            seen=[]
+            if observer:observe(cpu,base,site,cpu.mem_read,seen)
+            # The rejection block is outside the comparison and expects a full stack.
+            disp=struct.unpack_from('<I',code,pc+8)[0]&0xffffff
+            if disp&0x800000:disp-=1<<24
+            reject=base+pc+16+4*disp
+            end=base+pc+24 if abs(pair[0]-pair[1])<=2000 else reject
+            cpu.emu_start(base+pc,end,count=6)
+            self.assertEqual(cpu.reg_read(UC_ARM_REG_PC),end)
+            assert seen==([list(pair)] if observer else [])
+            self.assertEqual(cpu.mem_read(base+pc-16,len(signature)),signature)
+            return tuple(cpu.reg_read(r) for r in (UC_ARM_REG_PC,UC_ARM_REG_R0,UC_ARM_REG_R5,UC_ARM_REG_CPSR))
+        for pair in [(2400,4000),(2000,4000),(4000,2000),(1999,4000),(4001,2000)]:
+            with self.subTest(pair=pair):
+                result=execute(pair,True)
+                self.assertEqual(result,execute(pair,False))
+                self.assertEqual(result[0]==base+pc+24,abs(pair[0]-pair[1])<=2000)
+        fake=Mock()
+        rows=[]
+        observe(fake,base,site,lambda a,n:bytes(n),rows)
+        fake.hook_add.call_args.args[1](fake,base+pc,4,None)
+        self.assertFalse(rows)
+        fake.reg_read.assert_not_called()

@@ -355,6 +355,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
             monitor.clock=machine.clock_ticks
             stages=Stages(monitor)
             clock89=Filetime89()
+            import pefile
+            from check89_clockarm import compare_site,observe as observe_clock
+            with pefile.PE(data=dll) as pe:
+                site89=compare_site(pe)
+            elapsed89=[]
             def read(address,length):
                 m=translate(machine.cpu,address)
                 if m and m.physical and machine.contains_ram(m.physical,length):
@@ -363,7 +368,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                 if cpu is not machine.cpu:raise RuntimeError('wrong timer instance')
                 first=not monitor.bound
                 monitor.install(cpu,lr,read)
-                if first and monitor.bound:clock89.anchor=lr
+                if first and monitor.bound:
+                    clock89.anchor=lr
+                    observe_clock(cpu,lr-monitor.lr,site89,read,elapsed89)
             install_test_filetime(machine,observer=observe,sample=clock89.sample)
         else:
             install_test_filetime(machine)
@@ -407,11 +414,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
             summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
         if timed:
             timing=dict(tick_hz=v.GUEST_TICKS_PER_SECOND,samples=clock89.points,
-                        terminal_time_error=BAD_TIME in machine.uart.output,
+                        elapsed_utc_ms=elapsed89,terminal_time_error=BAD_TIME in machine.uart.output,
                         discovery=bool(peer.discovery),idle_in=getattr(peer,'idle_requests',None))
             with (out/'clock89.json').open('x') as f:json.dump(timing,f)
             if timing['terminal_time_error']:
                 raise RuntimeError('strict clock validation rejected synthetic run')
+            if peer.discovery:
+                assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000
         if hold:
             assert peer.idle_requests>0
             summary['idle_requests']=peer.idle_requests
