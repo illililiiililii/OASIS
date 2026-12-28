@@ -242,11 +242,12 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll):
+def overlay(image,js,app,files,dll,art=None):
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
     assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+    proof=art(image,parts,sectors,app) if art else None
     prefix='/Application/NAVI/'
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
@@ -269,10 +270,10 @@ def overlay(image,js,app,files,dll):
         if not fs.exists(marker):fs.writebytes(marker,b'')
         assert fs.isfile(marker)
     image.seek(0)
-    return sectors
+    return sectors,proof
 
 
-def main(tag,kind,sample='plain'):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None):
     pilot=sample in ('pilot','bus')
     if sample!='plain' and (not pilot or kind not in ('wire','plane')):
         raise ValueError('invalid PC pilot')
@@ -285,17 +286,17 @@ def main(tag,kind,sample='plain'):
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
     out=ROOT/tag
     out.mkdir()
-    js,app=chain('base')
+    js,app=chain('delta89first' if art else 'base')
     metered=kind in ('wire','lead','plane')
     with (bench(kind if kind in ('lead','plane') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors=overlay(image,js,app,files,dll)
+        card.initial_sectors,proof=overlay(image,js,app,files,dll,art)
         peer=Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
-        machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+        machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
@@ -335,6 +336,8 @@ def main(tag,kind,sample='plain'):
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)
+        if art:
+            summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
         if sample=='bus':
             summary['bus']=audio.describe89(out)
         if pilot:

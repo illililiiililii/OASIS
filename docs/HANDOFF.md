@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:46 KST · factoryB 실제 기본형 LCD와 AA 진입 성공. factoryA 예약 터치·GDI 폴백 실패 보존. 다음은 12/6 PC 전용 축소 쌍.
+
 - 21:43 KST · SAF ARM 검증 완료. delta89continue는 복원 준비, fac89ceB는 LCD 시그니처 검증 중.
 
 - 21:35 KST · bus89sync·bus89plane 종료. 관측 8/68 대 0/68. .061 SAF 상태 전이 검증 필요. 음악 ACK와 영상 ACK 상충 유지.
