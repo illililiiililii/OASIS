@@ -21,7 +21,20 @@ SITES={
     0xc6fa40:('key','62dfffeb3f3040e2000073e2'),
     0xc6fa44:('handled','3f3040e2000073e20300a0e0'),
     0xc67964:('route','0720a0e10630a0e10500a0e1'),
-    0xc67824:('reply','0700a0e114d08de2f04fbde8')}
+    0xc67824:('reply','0700a0e114d08de2f04fbde8'),
+    # PC44 for_target79. Do not store window handles or synthesize a reply.
+    0xc677f0:('lookup','000058e3080050110130a013'),
+    0xc67840:('current','000050e30300001a020057e3'),
+    0xc67848:('thread_rejected','020057e3f3ffff1a2c029fe5'),
+    0xc67860:('gui','004050e2f7ffff0a0d10a0e1'),
+    0xc67874:('same_gui','040050e1f2ffff1a00309de5'),
+    0xc6788c:('same_pid','020053e1ecffff1a0410a0e3'),
+    0xc678a0:('has_owner','0060a0e134feffeb022047e2'),
+    0xc678a8:('shot','022047e2009072e20290a9e0'),
+    0xc6791c:('target','0b0056e100005b133100001a'),
+    0xc6792c:('link_safe','000050e354019f052e00000a'),
+    0xc6793c:('link_tpeg','000050e32e00001a01b024e2'),
+    0xc67978:('receiver','3f0050e30040a01301400402')}
 
 
 def classify(name,r):
@@ -30,6 +43,13 @@ def classify(name,r):
         return 'no-map' if not map_window else 'vacant' if not foreground else (
             'map' if map_window==foreground else 'other')
     if name=='key':return 'sent'
+    if name=='lookup':return 'missing' if not r(0) else 'changed' if r(8) and r(8)!=r(0) else 'found'
+    if name=='thread_rejected':return r(7)
+    if name=='same_gui':return int(r(0)==r(4))
+    if name=='same_pid':return int(r(3)==r(2))
+    if name=='shot':return r(0)
+    if name=='target':return 'key' if not r(11) else 'map' if r(11)==r(6) else 'other'
+    if name=='receiver':return r(0)
     if name=='allowed':return int(bool(r(4)))
     if name in ('reply','route'):return r(7)
     if name in ('handled','park_reply'):return r(0)

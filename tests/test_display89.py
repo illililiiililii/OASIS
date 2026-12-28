@@ -16,6 +16,22 @@ class Owner(unittest.TestCase):
         self.assertEqual(classify('projection',read),1)
         self.assertTrue(all((pc&4095)+len(bytes.fromhex(pin))<=4096 for pc,(_,pin) in SITES.items()))
 
+    def test_link_preconditions_are_distinct(self):
+        for name,i,j in [('same_gui',0,4),('same_pid',3,2)]:
+            for other in (1,2):
+                self.assertEqual(classify(name,{i:1,j:other}.get),int(other==1))
+        for name,reg in [('lookup',0),('target',6)]:
+            read={reg:21,8:22,11:22}.get
+            self.assertEqual(classify(name,read),'changed' if name=='lookup' else 'other')
+            read={reg:21,8:21,11:21}.get
+            self.assertEqual(classify(name,read),'found' if name=='lookup' else 'map')
+        self.assertEqual(classify('lookup',{0:0,8:0}.get),'missing')
+        self.assertEqual(classify('target',{11:0,6:42}.get),'key')
+        for value in (0,12,24,62,63):
+            for name in ('receiver','shot'):
+                self.assertEqual(classify(name,{0:value}.get),value)
+        self.assertEqual(classify('thread_rejected',{7:1}.get),1)
+
     def test_unconfirmed_map_never_sends_second_key(self):
         g=object.__new__(Observed)
         g.closing=Event()

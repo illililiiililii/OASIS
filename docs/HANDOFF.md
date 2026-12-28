@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:01 KST · [mtls89map1](research/gd13my-hardware-acceleration/oasis89/mtls89map1-route.json) 전경 지도·안전·투사 창 각 177회인데 질의 응답 0. 다음은 새 이름으로 check89_display mtls89map2 pending, check89_map_report mtls89map2 순서. 동일 세션·완성 지도·종료 기준 유지.
+
 - 03:58 KST · lease89arena 오류 응답 13건 ARM 검증. [근거](research/gd13my-hardware-acceleration/oasis89/DSP.md). 기존 반환·제출·전체 스트림은 후보 이름을 명시해 별도 검증한다.
 
 - 03:56 KST · [89 재개](research/gd13my-hardware-acceleration/oasis89/README.md). first89 정상 복원 검산 119개, #3642 중단은 FAT 959/969 불일치 잔존. RefBasic #7 첫 8쌍 통과, 첫 검정 P0 유지. 별도 CPU 대조는 Reference → Grouped → Tables → Scalars 순서다.

@@ -1,0 +1,138 @@
+{
+  "tag": "mtls89map1",
+  "physical": false,
+  "scope": "PC44",
+  "received": 30,
+  "audio": 66,
+  "guide": 12,
+  "goodbye": false,
+  "exit_seen": false,
+  "capture_end": 20895735,
+  "failure": "no-confirmed-map-within-8s",
+  "route": {
+    "phase": "park",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20125495,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "9436bd5f10dfd0b8a868c07571d172c73849622f90a71842a3a751d908aca26b"
+      },
+      {
+        "tick": 20632595,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      }
+    ],
+    "counts": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "returned": false
+  },
+  "comparisons": {
+    "pinned": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+    "previous": {
+      "all_outside_clock": [
+        104,
+        7,
+        600,
+        228
+      ],
+      "entry_changed": true,
+      "other": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "other_pixels": 57
+    },
+    "installed": {
+      "all_outside_clock": [
+        104,
+        7,
+        180,
+        61
+      ],
+      "entry_changed": true,
+      "other": null,
+      "other_pixels": 0
+    }
+  },
+  "parked": [
+    [
+      "allowed",
+      0,
+      177
+    ],
+    [
+      "foreground",
+      "map",
+      177
+    ],
+    [
+      "handled",
+      63,
+      1
+    ],
+    [
+      "park_reply",
+      0,
+      177
+    ],
+    [
+      "projection",
+      1,
+      177
+    ],
+    [
+      "reply",
+      0,
+      177
+    ],
+    [
+      "reply",
+      63,
+      1
+    ],
+    [
+      "stock_safe",
+      1,
+      177
+    ],
+    [
+      "tpeg",
+      0,
+      177
+    ]
+  ],
+  "stage": "533b3dc2f1171ee387598503043a2078a0b6392a9df45f60478de76fb388a915"
+}
