@@ -74,6 +74,9 @@ def run(key):
         assert unpack_from('<I',committed,28)[0]==512*len(new)
         directory=ROOT+2
         assert pair(sec(directory),224,MANAGER)==original
+        tombstone=bytearray(sec(directory)[192:256])
+        tombstone[0]=tombstone[32]=229
+        enhanced=bool(SELECTIVE[name])
         short,=[i for i in range(0,512,32) if sec(ROOT)[i:i+11]==b'INSTALL A  ']
         rows=[]
         end=None
@@ -103,11 +106,19 @@ def run(key):
                 assert chain_quality(sec,folder)==[len(folder)]*2
                 assert chain_quality(sec,old)==[len(old)]*2
                 if exe[0]==229:
-                    assert not rows and sec(directory)[192]==229
+                    assert sec(directory)[192:256]==tombstone
                     phase='deleted'
                 else:
                     assert pair(sec(directory),224,MANAGER)==exe
-                    if not cluster(exe) and exe[28:]==bytes(4):phase='empty'
+                    if not cluster(exe) and exe[28:]==bytes(4):
+                        phase='empty'
+                        if enhanced and rows[-1]['phase']=='deleted':
+                            with mount(image,parts,data,0) as fs:
+                                bg=entry(fs,'/application/bgnavi.bmp')
+                            with mount(image,parts,data|final,0) as fs:
+                                assert entry(fs,'/application/bgnavi.bmp')[:2]==bg[:2]
+                            # The bitmap must already have both complete FATs.
+                            assert chain_quality(sec,bg[1])==[len(bg[1])]*2
                     else:
                         assert exe==committed
                         phase='published'
@@ -122,9 +133,10 @@ def run(key):
                     assert identity(data)==(after,new,committed)
                     end=n
                     break
-        assert end and [r['phase'] for r in rows].count('deleted')==1
+        assert end
         phases=[r['phase'] for r in rows]
-        assert phases[0:2]==['deleted','empty'] and 'published' in phases
+        if not enhanced:assert phases.count('deleted')==1
+        assert phases[0]=='deleted' and 'empty' in phases and 'published' in phases
         assert phases==sorted(phases)
         assert all(r['links']!=[len(new)]*2 for r in rows[:-1])
         assert rows[phases.index('published')-1]['body']
