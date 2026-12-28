@@ -13,6 +13,8 @@ AFTER='a1c1f81493f40ab5615073bd795a5a76d49e3f3c7281cb1b7b215d5aeee2731e'
 SHORT=('5c6f6ffdf5f293f32e9d46c5c98ce6ad10d694d716ec341f6ee77b9fcc7ff549',
        'b9e45256d728a38af92652192ecf3342900aa2ed463c50339db9af1adc4c0396')
 RUN=HOME/'base89deltaA'
+RESUMED=HOME/'base89deltaB'
+APPLIED='cb55a7845aff19137164f1d060ec2e6ad08cd884bd02d4efa557abb2c8710215'
 
 
 def peak(original, written):
@@ -55,8 +57,31 @@ def preflight(stock):
     return {k:bytes.fromhex(v) for k,v in final.items()},limit
 
 
-def run():
-    if not __debug__ or RUN.resolve()!=RUN or RUN.exists() or lab.disk_usage(HOME).free<=14<<30:
+def resume(prior,stock,target,base):
+    path=RUN/'install-applied.json'
+    if RUN.resolve()!=RUN or path.resolve()!=path or digest(path)!=APPLIED:
+        raise ValueError('wrong install receipt')
+    receipt=json.loads(path.read_bytes())
+    assert receipt==base|{k:receipt[k] for k in ('install-prepared','install-applied')}
+    js=[SEED]
+    for phase in ('prepared','applied'):
+        label='install-'+phase
+        step=receipt[label]
+        p=RUN/label/'writes.bin'
+        assert p.resolve()==p and p.is_file()
+        js.append((p,step['pin']))
+        verify=check_step(p.parent,js,target if phase=='applied' else stock,prior,phase)
+        if phase=='applied':
+            assert digest(p.parent/'oem.mmc')=='a71417129ef939087ab82cad91ec33f95527b3af9962dfe3e000d4422b73db80'
+            with lab.hold(lab.STOCK,lab.MEDIA,js):
+                verify['raw']=snapshot(read_disk(js),'apply',stock,target)
+        assert verify==step
+    return js,receipt
+
+
+def run(continued=False):
+    work=RESUMED if continued else RUN
+    if not __debug__ or work.resolve()!=work or work.exists() or lab.disk_usage(HOME).free<=14<<30:
         raise ValueError('fresh private workspace required')
     setup()
     assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
@@ -67,42 +92,48 @@ def run():
     target,limit=preflight(stock)
     result=dict(seed=seed,manifest=MANIFEST,expected=AFTER,charged=limit,physical=False)
     print('verified original, delta and recovery',len(stock),len(target),limit,flush=True)
-    lab.RUN=RUN
-    RUN.mkdir()
+    if continued:
+        js,result=resume(prior,stock,target,result)
+        print('reopened frozen OEM installation',js[-1][1],flush=True)
+    lab.RUN=work
+    work.mkdir()
     # .061 button Y was restored. Keep every other command and its timestamp.
     old=lab.RESTORE_UI
     playback=json.loads(old.read_bytes())
     cmd=playback['ui_commands'][0]['command']
     assert cmd==['tap','400','390']
     cmd[2]='420'
-    replay=RUN/'consent.json'
+    replay=work/'consent.json'
     replay.write_text(json.dumps(playback,indent=2))
     for side,root,before,after in [('install',DEST,stock,target),
                                    ('restore',directory('retain118'),target,stock)]:
         for stage in ('prepared','applied','cold'):
             name=side+'-'+stage
             assert lab.disk_usage(HOME).free>10<<30
-            # Both cold screens must match a *whole*, pinned stock reference.
-            # This flag only selects the PNG when there is no stage and no USB.
+            if continued and side=='install' and stage!='cold':
+                continue
+            # The warning screen is stock on both boots. Menu after consent
+            # still has the AA button until rollback. Require the complete
+            # pinned candidate menu on install, stock on rollback.
             if side=='restore' and stage=='prepared':
                 assert json.loads(replay.read_bytes())==playback
                 lab.RESTORE_UI=replay
             try:
                 lab.phase(name,js,None if stage=='cold' else stage,root,
-                          restore=side=='restore' or stage=='cold')
+                          restore=side=='restore')
             finally:
                 lab.RESTORE_UI=old
             expected=before if stage=='prepared' else after
-            info=check_step(RUN/name,js,expected,prior,stage)
+            info=check_step(work/name,js,expected,prior,stage)
             if stage!='prepared':
                 with lab.hold(lab.STOCK,lab.MEDIA,js):
                     info['raw']=snapshot(read_disk(js),'apply' if side=='install' else 'rollback',stock,target)
                 assert info['raw']['members']==len(after)
             result[name]=info
-            with (RUN/(name+'.json')).open('x') as f:json.dump(result,f,indent=2)
+            with (work/(name+'.json')).open('x') as f:json.dump(result,f,indent=2)
             print('verified',name,len(expected),info['pin'],flush=True)
 
 
 if __name__=='__main__':
-    if len(sys.argv)!=1:raise ValueError('no device or output path')
-    run()
+    if sys.argv[1:] not in ([],['--from-applied']):raise ValueError('no device or output path')
+    run(bool(sys.argv[1:]))

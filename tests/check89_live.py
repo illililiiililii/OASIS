@@ -17,6 +17,21 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 
 def chain(profile):
+    if profile=='delta89first':
+        from check89_minimal import RUN,APPLIED,AFTER,MANIFEST
+        from check89_cycle import installed_delta89
+        path=RUN/'install-applied.json'
+        assert path.resolve()==path and lab.file_hash(path)==APPLIED
+        proof=json.loads(path.read_bytes())
+        assert proof['manifest']==MANIFEST and proof['expected']==AFTER and proof['physical'] is False
+        assert proof['seed']['pin']==SEED[1]
+        return [SEED]+[(RUN/k/'writes.bin',proof[k]['pin'])
+                       for k in ('install-prepared','install-applied')],installed_delta89()
+    if profile in ('delta89','normaldelta89'):
+        from check89_cycle import delta89,installed_delta89
+        returned=profile=='normaldelta89'
+        js,_=delta89('restore-cold' if returned else 'install-cold')
+        return js,stock() if returned else installed_delta89()
     if profile in ('rear89','normalrear89'):
         from check89_cycle import rear89,installed89
         returned=profile=='normalrear89'
