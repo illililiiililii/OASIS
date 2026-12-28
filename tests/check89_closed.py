@@ -18,7 +18,11 @@ def credits(journal,lengths):
     last={}
     spans={}
     asc=False
-    assert len(lengths)==33 and len(journal)==251
+    if isinstance(lengths,dict):
+        assert set(lengths)=={36,37} and all(len(x)==33 for x in lengths.values())
+    else:
+        assert len(lengths)==33
+    assert len(journal)==251
     assert sum(e[2]==0 for e in journal)==2
     credit=[]
     last_tick=0
@@ -50,7 +54,8 @@ def credits(journal,lengths):
                 asc=True
             else:
                 if ch==4:
-                    assert asc and totals[session]<len(lengths) and arg==lengths[totals[session]]+8
+                    sizes=lengths[session] if isinstance(lengths,dict) else lengths
+                    assert asc and totals[session]<len(sizes) and arg==sizes[totals[session]]+8
                 elif ch==6:
                     assert arg==648
                 else:
@@ -126,7 +131,13 @@ def audit(tag):
         assert r[k] is True
     assert r['video']==r['frames']==len(r['ack'])==42 and r['audio_sent']==66 and r['guide']==12
     assert r['lcd']>0 and r['ack'][0]['keyframe']
-    ledger=credits(r['ledger'],[len(wrap(bytes(au))) for au in packets()])
+    if 'pilot' in r:
+        from check89_pilot import clips,pin
+        probes={i:clips(i) for i in (36,37)}
+        assert r['pilot']=={str(i):pin(a) for i,a in probes.items()}
+        ledger=credits(r['ledger'],{i:list(map(len,a)) for i,a in probes.items()})
+    else:
+        ledger=credits(r['ledger'],[len(wrap(bytes(au))) for au in packets()])
     video=[e for e in r['ledger'] if e[2:4]==[3,0]]
     acknowledgments=[e for e in r['ledger'] if e[2:4]==[3,0x8004]]
     for tx,rx,obs in zip(video,acknowledgments,r['ack'],strict=True):

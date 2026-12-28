@@ -111,6 +111,23 @@ class Traced(Adts):
         super().handle(m)
 
 
+class Pilot(Traced):
+    def __init__(self,ctx):
+        from check89_pilot import clips
+        super().__init__(ctx)
+        self.probes={i:clips(i) for i in (36,37)}
+        self.surfaces=[]
+
+    def start_playback(self,session):
+        self.clips=self.probes[session]
+        super().start_playback(session)
+
+    def video_ack(self):
+        from check89_pilot import snap
+        super().video_ack()
+        self.surfaces.append(snap(self.machine,self.acks))
+
+
 class Capture89(GuestAudioOutput):
     """Input-side counts by McBSP reset. Only bytes and sample positions, no audio content."""
     def attach(self,run,timer_hz):
@@ -222,7 +239,9 @@ def overlay(image,js,app,files,dll):
     return sectors
 
 
-def main(tag,kind):
+def main(tag,kind,sample='plain'):
+    if sample!='plain' and (sample!='pilot' or kind not in ('wire','plane')):
+        raise ValueError('invalid PC pilot')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
             or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
@@ -240,13 +259,14 @@ def main(tag,kind):
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors=overlay(image,js,app,files,dll)
-        peer=Traced(ctx) if metered else Adts(ctx)
+        peer=Pilot(ctx) if sample=='pilot' else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         peer.clock=machine.clock_ticks
+        if sample=='pilot':peer.machine=machine
         install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
         tap=Streams(machine.clock_ticks)
@@ -280,6 +300,12 @@ def main(tag,kind):
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)
+        if sample=='pilot':
+            from check89_pilot import pin
+            summary['pilot']={i:pin(a) for i,a in peer.probes.items()}
+            summary['surfaces']=peer.surfaces
+            pcm,=tap.data.values()
+            with (out/'pilot44100.pcm').open('xb') as fd:fd.write(pcm)
         (out/'closed89.json').write_text(json.dumps(summary,indent=2))
         print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
         assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen

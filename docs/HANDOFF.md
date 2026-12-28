@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:15 KST · mtls89p1/p2 종료·표식 검사 완료. 누락 위치 127·255 및 동기 DMA 손실 원인 분리 필요. delta89runB 설치 적용 중.
+
 - 21:10 KST · cursor89B 첫 전체 34번. 호출 진입 차이 94,649틱, 호출 구간은 오히려 28틱 짧다. pilot89sync 및 delta89runB 실행 중.
 
 - 21:05 KST · wire / lead / plane의 인증 가상 세션과 ARM 등 19개 검증. 단말 미사용. 다음은 고유 AAC 구간과 실제 표시를 대조한다. delta89runB·cursor89B 계속. NumPy 2.5.5를 Workspace/astra89/numeric89에만 설치.
