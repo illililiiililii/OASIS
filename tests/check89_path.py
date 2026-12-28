@@ -62,6 +62,17 @@ class Dispatch:
         if self.opaque:self.g.stack80=cpu.reg_read(UC_ARM_REG_SP)
 
 
+def dispatch(rows):
+    # 534e8..534fc handle values 2/3 separately. Retain earlier notifications,
+    # but only r2=4 reaches the window change at 5351c. Refuse ambiguity.
+    entries=[e for e in rows if e['pc']=='0x534e0']
+    message,=[e for e in entries if e['args'][2]==4]
+    assert message is entries[-1] and message['args'][1]==29
+    assert all(e['args'][2] in (2,3,4) and e['thread']==message['thread']
+               and e['owner']==message['owner'] and e['args'][0]==e['owner'] for e in entries)
+    return message,entries
+
+
 def audit(tag):
     import json
     from hashlib import sha256
@@ -80,7 +91,9 @@ def audit(tag):
     request=report['request']
     rows=[e for e in json.loads(raw) if e.get('pc')]
     assert report['draw']==[[e['tick']-request,e['pc'],e['thread']] for e in rows]
+    show,entries=dispatch(rows)
     def take(addr):
+        if addr==0x534e0:return show
         return next(e for e in rows if e['pc']==hex(addr))
     def t(addr):
         return take(addr)['tick']-request
@@ -103,7 +116,8 @@ def audit(tag):
     assert take(0x790e0)['renderer']==events[0]['renderer']
     dma=report['bus']['dma']
     result=dict(tag=tag,program=meta['dispatcher'],source=sha256(raw).hexdigest(),
-        dma=dma,dispatch=t(0x534e0)-dma,window=dt(0x26c24,0x26c28),
+        dma=dma,messages=[[e['args'][1],e['args'][2],e['tick']-request] for e in entries],
+        dispatch=t(0x534e0)-dma,window=dt(0x26c24,0x26c28),
         setup=dt(0x534e0,0x5314c),paint=dt(0x5314c,0x790e0),
         api='BitBlt' if side else 'TransparentImage',layer=dt(*node[-2:]),
         screen=dt(0x790e0,0x79104),full=report['full'],gate=report['first8'],

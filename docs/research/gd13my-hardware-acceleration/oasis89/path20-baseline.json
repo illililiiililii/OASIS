@@ -1,0 +1,95 @@
+{
+  "original": "compare89gc89hold20",
+  "observed": "compare89gc89path20",
+  "invariant": false,
+  "equal": {
+    "inputs": "26a6025077afb8c68b0a38b22df13c97965b2ce98c60f105dcdd582215e57bc3",
+    "lcd": {
+      "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "camera": "80fda0b4d055064cc790fffa193eb59040c35f287093d320dca0689c65a5497e",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+    },
+    "reads": 7668,
+    "pairs": 64
+  },
+  "conflicts": {
+    "end": [
+      23508575,
+      23519843
+    ],
+    "usagedma": [
+      {
+        "alloc": 41644,
+        "dma": 60826,
+        "store_irq_pairs": 292,
+        "stores_after_clear": 4,
+        "last_store_after_clear": 10225,
+        "pcr_off_after_clear": 12795,
+        "release_after_clear": 13223
+      },
+      {
+        "alloc": 43666,
+        "dma": 62400,
+        "store_irq_pairs": 292,
+        "stores_after_clear": 4,
+        "last_store_after_clear": 10487,
+        "pcr_off_after_clear": 10624,
+        "release_after_clear": 11074
+      }
+    ],
+    "request": [
+      20001556,
+      20000500
+    ],
+    "release": [
+      21005926,
+      21006180
+    ],
+    "mmc": [
+      "c06c44616c957588534bd2b3428437ba9079d01896cd2050e150c7d09697d3a6",
+      "b66c9393440a50fbfb9e94e16b3a7a6252eb042f2fcdd20ef26d8010c577bcdb"
+    ],
+    "rear": [
+      "2c1b364251ae2cf62d926983f8dd007561c92c7a420b3b7d8f4ec2f59f840ede",
+      "0b3e641ced189e2051defa5876afa47cb9f163b63bb682dc339ee9ededfe7463"
+    ],
+    "ddi": [
+      "ef803879410ae3abf04228fee79d7560e525453cdde3a815a97774c05cad4076",
+      "8b076ab6fdc83193965fac724bbca7f0bcefa622ac344990535999b4dd9d92ad"
+    ],
+    "files": [
+      "3cbe1c8ee3b07ff7185a7c771c3141cfd43b6b45ed68501843414e23ea2a6fe9",
+      "14e1dd9fb03c9e1a76dc2697596bfa3c714284cadfb7822976f95f9f51a40902"
+    ],
+    "owners": [
+      "6b44f67f52d983f5c99fe66d8fa6350af260ca937d13c37e1bd63c00c93db845",
+      "f29d751c70aa580b4ed2d2cd290247b6948c386e87cbb7b658677ff7db5c2825"
+    ],
+    "first8": [
+      "FAIL incomplete stock camera foreground",
+      "pass"
+    ],
+    "first_complete": [
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 73935,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 75508,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      }
+    ]
+  }
+}

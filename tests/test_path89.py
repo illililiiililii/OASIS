@@ -41,6 +41,15 @@ class DispatchTests(unittest.TestCase):
                 enter(0x26c24)
                 self.assertEqual(out,['0x5351c','0x26c24','0x26c28','0x53520'])
 
+    def test_one_show_message(self):
+        from check89_path import dispatch
+        def call(kind,tid=1):
+            return dict(pc='0x534e0',args=[9,29,kind],thread=tid,owner=9)
+        self.assertEqual(dispatch([call(3),call(4)])[0],call(4))
+        for bad in ([call(3)], [call(4),call(4)], [call(4),call(3)], [call(3,2),call(4)]):
+            with self.assertRaises((ValueError,AssertionError)):
+                dispatch(bad)
+
     def test_private_files(self):
         from check89_factory_cycle import selection, read, app_files
         from check79_media import stock_data
