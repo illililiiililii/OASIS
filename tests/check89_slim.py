@@ -6,7 +6,7 @@ from check89_candidate import (FOLDERS,ARCHIVES,PINS,REPLACED,TARGET,OWNED,ident
 from check89_artsize import pair
 from oasis89_native_gcf import native
 from oasis89_delta import _stream_table,COMPACT,HOME
-WORK=HOME/'enhanced89slimA'
+WORK=HOME/'enhanced89slimW'
 UP=HOME/'A010-compact18pc-PC-HOLD'
 WITNESS=('9a9bb4a799b36b4f12005c036fcde98f17976c011dbcddca63ab7c721c8a900e',
          '6784a61830edacf5bc6210d36c16769d14fe090446b5137c158a7f53f0c8053e')

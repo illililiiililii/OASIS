@@ -1,7 +1,7 @@
 """PC transport equivalence from CBW through the last packet and CSW."""
 import unittest
 from check89_window import TemporaryFile,ReadOnlyUsbStorage,Window89,cbw,pack,sha256,check_empty
-from check89_window_oem import HOME,OPS,STOCK,MEDIA,OEM,REPLAY,BUILD,bind
+from check89_window_oem import alignment,HOME,OPS,STOCK,MEDIA,OEM,REPLAY,BUILD,bind
 from check89_factory_cycle import selection
 
 def transfer(f,cls,count,mode,packet):
@@ -56,21 +56,38 @@ class OemTransport(unittest.TestCase):
     @unittest.skipUnless((HOME/'enhanced89selectA/install-prepared/report.json').is_file(),
                          'requires the archived .061 run')
     def test_bench_gate(self):
-        self.assertEqual(selection(True)[0],HOME/'enhanced89selectW')
+        self.check_target(True,'enhanced89selectW',1988,128,1048576)
+
+    @unittest.skipUnless((HOME/'enhanced89slimA/install-prepared/report.json').is_file(),
+                         'requires compact stopped run')
+    def test_compact_gate(self):
+        self.check_target('compact','enhanced89slimW',1760,127,245760)
+
+    def check_target(self,profile,tag,total,completed,tail):
+        self.assertEqual(selection(profile)[0],HOME/tag)
         for side in ['install','restore']:
-            path=HOME/'enhanced89selectW'/(side+'-prepared')
+            path=HOME/tag/(side+'-prepared')
             args=['observe',OPS,'--frame',path/'oem.png','--disk',STOCK,'--media',MEDIA,
                   '--volatile-writes','--trace-installer',OEM/'install.exe',
                   '--ram-journal',path/'writes.bin','--staged-usb-32k','--stop-after','prepared',
                   '--seconds',3000,'--boot-clock-mhz',4.5,
                   '--ui-replay',REPLAY if side=='install' else path.parent/'consent.json',
                   '--usb-disk',BUILD/'oem-full-execution/stock-usb.img',
-                  '--staged-usb',selection(True)[1][int(side=='restore')]]
+                  '--staged-usb',selection(profile)[1][int(side=='restore')]]
             args=list(map(str,args))
             prev=bind(args)
             if side=='install':
-                self.assertEqual(prev['scsi']['28'],1988)
-                self.assertEqual(len(prev['recent_block_transfers']),128)
+                self.assertEqual(prev['scsi']['28'],total)
+                old=prev['recent_block_transfers']
+                full=[dict(x,data_sent=x['requested_bytes'],status_sent=13) for x in old]
+                self.assertEqual(alignment(old,full),dict(ranges=128,tags=True,complete=completed,last_seen=tail))
+                for i,k in [(10,'lba'),(1,'status_sent'),(-1,'status_sent'),(-1,'data_sent'),(-1,'requested_bytes')]:
+                    bad=[x.copy() for x in full]
+                    bad[i][k]-=1
+                    with self.assertRaises(AssertionError):alignment(old,bad)
+                wrong=args.copy()
+                wrong[-1]=str(selection(True if profile=='compact' else 'compact')[1][0])
+                with self.assertRaises(AssertionError):bind(wrong)
             else:
                 self.assertIsNone(prev)
             for k,bad in [('--seconds','3001'),('--ram-journal','.'),('--disk','.'),

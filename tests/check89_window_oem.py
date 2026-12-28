@@ -11,6 +11,23 @@ from oasis26_oem import WORK,OPS,STOCK,MEDIA,BUILD,OEM,REPLAY
 HOME=WORK/'astra88'
 BASELINE='ea03f1575cd8a8e3a21002e9b8179e3bab9406de86976d2cba363f43e06b1581'
 
+SLIM='1a57427f271c22049d557e94c88eebf16d7eb15584942d874a09772f1a1c30a6'
+
+
+def alignment(prior,actual):
+    """A stopped read is a prefix, never count it as a baseline completion."""
+    assert len(actual)==len(prior)==128
+    for k,(old,new) in enumerate(zip(prior,actual,strict=True)):
+        assert old['opcode']==new['opcode']=='28'
+        assert old['lba']==new['lba'] and old['requested_bytes']==new['requested_bytes']==1048576
+        assert new['data_sent']==1048576 and new['status_sent']==13
+        if k<127 or old['status_sent']:
+            assert old['data_sent']==new['data_sent'] and old['status_sent']==13
+        else:
+            assert 0<old['data_sent']<=new['data_sent'] and not old['data_sent']%512
+    return dict(ranges=len(actual),tags=all(a['tag']==b['tag'] for a,b in zip(prior,actual)),
+                complete=sum(a['status_sent']==13 for a in prior),last_seen=prior[-1]['data_sent'])
+
 
 def bind(args):
     def value(s):
@@ -18,7 +35,8 @@ def bind(args):
         return args[args.index(s)+1]
     out=Path(value('--frame')).parent
     assert out.resolve()==out and out.name in ('install-prepared','restore-prepared')
-    if out.parent!=HOME/'enhanced89selectW':
+    slim=out.parent==HOME/'enhanced89slimW'
+    if not slim and out.parent!=HOME/'enhanced89selectW':
         raise ValueError('unexpected USB window test path')
     assert args[1]==str(OPS) and OPS.resolve()==OPS
     assert value('--stop-after')=='prepared' and value('--seconds')=='3000'
@@ -29,10 +47,12 @@ def bind(args):
     assert Path(value('--usb-disk'))==BUILD/'oem-full-execution/stock-usb.img'
     first=out.name=='install-prepared'
     assert Path(value('--ui-replay'))==(REPLAY if first else out.parent/'consent.json')
-    assert Path(value('--staged-usb'))==HOME/('A010-select18pc-PC-HOLD' if first else 'A010-select12pc-PC-HOLD')
-    basis=HOME/'enhanced89selectA/install-prepared/report.json'
-    assert basis.resolve()==basis and sha256(basis.read_bytes()).hexdigest()==BASELINE
-    previous=json.loads(basis.read_bytes())
+    up='A010-compact18pc-PC-HOLD' if slim else 'A010-select18pc-PC-HOLD'
+    assert Path(value('--staged-usb'))==HOME/(up if first else 'A010-select12pc-PC-HOLD')
+    basis=HOME/('enhanced89slimA' if slim else 'enhanced89selectA')/'install-prepared/report.json'
+    raw=basis.read_bytes()
+    assert basis.resolve()==basis and sha256(raw).hexdigest()==(SLIM if slim else BASELINE)
+    previous=json.loads(raw)
     assert previous['stop']=='time_limit' and not previous['requested_stage_passed']
     return previous['usb_storage'] if first else None
 
@@ -49,11 +69,7 @@ def arm(previous):
             if previous and self.aligned is None and self.commands['28']==previous['scsi']['28']:
                 assert not self.incoming
                 have=super().report()['recent_block_transfers']
-                assert len(have)==len(previous['recent_block_transfers'])==128
-                # Compare read ranges, actual lengths and complete statuses.
-                sig=lambda seq:[(e['lba'],e['requested_bytes'],e['data_sent'],e['status_sent']) for e in seq]
-                assert sig(have)==sig(previous['recent_block_transfers'])
-                self.aligned=dict(at=self.commands['28'],ranges=len(have),tags=have==previous['recent_block_transfers'])
+                self.aligned=dict(at=self.commands['28'],**alignment(previous['recent_block_transfers'],have))
             super().write(endpoint,data)
             if self.incoming and isinstance(self.incoming[0],memoryview):
                 self.view_bytes+=len(self.incoming[0])

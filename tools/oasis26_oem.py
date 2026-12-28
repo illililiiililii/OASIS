@@ -106,8 +106,10 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     folder=RUN/name
     folder.mkdir()
     command=[sys.executable]
+    profile={WORK/'astra88/enhanced89selectW':(1988,128,1048576),
+             WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     if stage:
-        if stage=='prepared' and RUN==WORK/'astra88/enhanced89selectW':
+        if stage=='prepared' and profile:
             assert not ordered and RUN.resolve()==RUN
             command+=['-m','check89_window_oem']
         elif stage=='applied' and root in (WORK/'astra88/A010-factory6pc-PC-HOLD',
@@ -156,11 +158,12 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         assert installer_stage_passed(stage,report) and report['requested_stage_passed']
         if stage=='prepared':
             assert report['staged_usb']['files_verified']==44
-            if RUN==WORK/'astra88/enhanced89selectW':
+            if profile:
                 window=report['usb_storage']['window89']
                 assert window['n'] and window['total']
                 if not restore:
-                    assert window['reference']['at']==1988 and window['reference']['ranges']==128
+                    ref=window['reference']
+                    assert ref['ranges']==128 and (ref['at'],ref['complete'],ref['last_seen'])==profile
         else:
             if root in (WORK/'astra88/A010-factory6pc-PC-HOLD',WORK/'astra88/A010-select12pc-PC-HOLD'):
                 released=json.loads((folder/'release.json').read_bytes())

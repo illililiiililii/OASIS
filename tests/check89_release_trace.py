@@ -14,7 +14,7 @@ def prefix(args):
         return args[args.index(s)+1]
     usb=Path(opt('--staged-usb'))
     profile=usb==HOME/'A010-select12pc-PC-HOLD'
-    if profile and Path(opt('--frame')).parent.parent==HOME/'enhanced89slimA':
+    if profile and Path(opt('--frame')).parent.parent==HOME/'enhanced89slimW':
         profile='compact'
     work,folders,pins,_,_=selection(profile)
     assert __debug__ and work.resolve()==work
