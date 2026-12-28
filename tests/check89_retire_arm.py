@@ -18,7 +18,12 @@ class Fault(Machine):
 
     def DeviceIoControl(self, handle, cmd, *args):
         result=super().DeviceIoControl(handle,cmd,*args)
-        if cmd==DECODE and self.decodes==self.nth and self.which not in ('clean','next','stop'):
+        if cmd==CLEANUP and self.which=='cleanup':
+            assert result and not self.injected and self.decodes==self.nth
+            assert not any(self.cpu.mem_read(TRAILER,64))
+            self.injected=1
+            self.put(TRAILER+(0 if self.nth==1 else 60),0x12345678)
+        if cmd==DECODE and self.decodes==self.nth and self.which not in ('clean','next','stop','cleanup'):
             slot=TRAILER+32*((self.nth-1)%2)
             clear=self.which in ('clear','hold')
             ptr=(slot+(4 if self.which=='hold' else 0)) if clear else OUTPUT+384000
@@ -45,17 +50,19 @@ def case(build,key,nth,p,refs,baseline):
     video=q.open_decoder()
     expected=key!='clean' and not baseline
     assert q.send(video,p[0])==1
-    late=key in ('next','stop')
+    late=key in ('next','stop','cleanup')
     assert q.decodes==nth and q.injected==int(key!='clean' and not late)
     assert q.outputs==[refs[0] if expected and not late else q.frames[0]]
-    if late:
+    if late and key!='cleanup':
         assert not any(q.cpu.mem_read(TRAILER,64))
         q.put(TRAILER+32*(nth%2)+20,0x12345678)
         if key=='next':
             assert q.send(video,p[1])==1 and q.outputs[1:]==refs[1:] and q.decodes==nth
     q.close(video)
+    if key=='cleanup':
+        assert q.injected==1 and q.commands().count(CLEANUP)==1
     if expected:
-        assert all(k not in q.commands() for k in (CLEANUP,FREE))
+        assert FREE not in q.commands() and (CLEANUP in q.commands())==(key=='cleanup')
         assert len(q.buffers)==2 and q.claim_open and q.device_open
         witness=bytes(q.cpu.mem_read(TRAILER,64))
         assert b'\x78\x56\x34\x12' in witness
@@ -74,8 +81,8 @@ def case(build,key,nth,p,refs,baseline):
     return dict(fault=key,slot=nth-1,retained=len(q.buffers),reopened_sw=expected,shown='DSP-fixture+SW' if key=='next' else 'SW' if expected and not late else 'DSP-fixture')
 
 
-def run(tag):
-    if not __debug__ or tag not in ('lease89pre','lease89post'):
+def run(tag,scope=None):
+    if not __debug__ or tag not in ('lease89pre','lease89post','lease89return'):
         raise ValueError('PC reference and experimental build only')
     ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS']).resolve(strict=True)
     build=WORK/'astra89'/tag/'stream23/isolated-field-diagnostic-batch'
@@ -86,7 +93,13 @@ def run(tag):
     refs=[planar_bytes(codec.decode(av.Packet(x))[0]) for x in p]
     rows=[]
     baseline=tag=='lease89pre'
-    for key in (['copy'] if baseline else ['copy','neighbor','clear','hold','next','stop','clean']):
+    checks=['copy','neighbor','clear','hold','next','stop','clean']
+    if scope is not None:
+        if scope!='late' or tag!='lease89post':raise ValueError('use first protected build')
+        checks=['cleanup']
+        baseline=True
+    elif tag=='lease89return':checks.append('cleanup')
+    for key in (['copy'] if tag=='lease89pre' else checks):
         for nth in [1,2]:
             row=case(build,key,nth,p,refs,baseline)
             print(key,nth,row['shown'],flush=True)

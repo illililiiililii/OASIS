@@ -247,6 +247,14 @@ static void stop(I30DspVideo *video)
             video->quarantined = 1;
             return;
         }
+#ifdef I30_VID1_STREAM23
+        /* CLEANUP can report success despite a racing final completion.
+         * Check while we still own the mapping, never after VID_FREE. */
+        if (video->sequence && !empty23(tokens23(video), 16)) {
+            video->quarantined = 1;
+            return;
+        }
+#endif
         video->active = 0;
     }
     if (video->device) {
