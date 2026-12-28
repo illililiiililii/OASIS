@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 01:43 KST · 이벤트 경계 관측은 retire edge / heldedge 전용. CE 부팅 도중 다른 고부하 시험과 인증 중첩 금지. nav1의 최종 계측 검증 실패는 별도 기록한다.
+
 - 01:39 KST · PaintControl/Direct 가상 시험 전용 동일 배치. mtls89nav1 정상 제한 종료 후 순서대로 실행한다. 설치 후보 불변.
 
 - 01:35 KST · mtls89nav1 첫 번째 전환은 도달, 지도 아이콘 불일치로 2차 키 미발행. 다음 진단은 check89_display 전용.

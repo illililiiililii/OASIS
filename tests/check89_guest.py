@@ -313,9 +313,11 @@ def overlay(image,js,app,files,dll,art=None):
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
-    pilot=sample in ('pilot','bus','gain','stages','pending')
-    hold=sample=='pending'
-    timed=sample=='stages' or hold
+    pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
+    edge=sample in ('edge','heldedge')
+    if edge and kind!='retire':raise ValueError('isolated retire89 only')
+    hold=sample in ('pending','heldedge')
+    timed=sample=='stages' or hold or edge
     gain_probe=sample=='gain' or timed
     bus=sample=='bus' or gain_probe
     if sample!='plain' and (not pilot or kind not in ('wire','plane','retire')):
@@ -362,6 +364,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
                 site89=compare_site(pe)
+                if edge:
+                    from check89_edges import Edges
+                    edges=Edges(pe,stages)
             elapsed89=[]
             def read(address,length):
                 m=translate(machine.cpu,address)
@@ -374,6 +379,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
                 if first and monitor.bound:
                     clock89.anchor=lr
                     observe_clock(cpu,lr-monitor.lr,site89,read,elapsed89)
+                    if edge:edges.install(cpu,lr-monitor.lr,read)
             install_test_filetime(machine,observer=observe,sample=clock89.sample)
         else:
             install_test_filetime(machine)
@@ -410,6 +416,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
              restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
              lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
              wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
+        if edge:
+            summary['edge89']=sample
+            summary['probes89']=edges.finish()
         if home:summary['navi']=machine.route_end()
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
