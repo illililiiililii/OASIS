@@ -15,7 +15,7 @@ def report(tag):
     proof=json.loads((out/(tag+'.json')).read_bytes())
     assert proof['hash']==sha256((folder/'rear86.jsonl').read_bytes()).hexdigest()
     meta=json.loads((folder/'input89.json').read_bytes())
-    assert meta['physical'] is False and meta['at']==proof['input']==26000000
+    assert meta['physical'] is False and meta['at']==proof['input'] in (20000000,26000000)
     data=(folder/'gc89.json').read_bytes()
     obj=json.loads(data)
     assert obj['bound'] and not obj['active'] and not obj['skipped']

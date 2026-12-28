@@ -46,7 +46,10 @@ FOLDERS=tuple(HOME/('A010-factory'+n+'pc-PC-HOLD') for n in ('12','6'))
 
 
 def stage(*,enhanced=False):
-    if enhanced:
+    if enhanced=='compact':
+        from check89_slim import UP,PIN,only_install
+        pins,folders,recipe,undo=(PIN,),(UP,),only_install,None
+    elif enhanced:
         from check89_candidate import ARCHIVES as pins, FOLDERS as folders, partial as recipe
         undo='select12pc'
     else:

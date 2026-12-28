@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 22:58 KST · slim89cycle(압축형), select89cycle(개선형) 설치 준비와 factory89restore(기본형) 복원 준비, gc89factory 및 gc89hold20 관측 진행. 중복 기동 금지.
+
 - 22:53 KST · 부팅 순서 대조 완료. GC 원본·복원·후방 우선·부팅 순 4건 저장. factory89 설치 후 후방 실험과 두 순정 메뉴 시험 진행 중.
 
 - 22:52 KST · factory89safe의 PNG 인코딩 차이 해결. factory89restore가 기존 검증 저널에서 이어서 실행 중이며 113개 중간 변경 0건, 마커 뒤 21건 확인.

@@ -61,3 +61,18 @@ class Selective(TestCase):
                 with self.assertRaises(ValueError):reference('factory89',live)
             else:
                 self.assertEqual(reference('factory89',live),reference('factory89',src))
+
+    def test_compact_retains_only_matching_contents(self):
+        original=installed_factory89(1)
+        normal=installed_factory89(enhanced=True)
+        slim=installed_factory89(enhanced='compact')
+        self.assertEqual({n for n,v in normal.items() if v!=slim[n]},{TARGET})
+        names=selection('compact')[-1]
+        self.assertEqual(selection('compact')[1][1],selection(True)[1][1])
+        def run(data,flavor):
+            check(original,data,{k:data[k] for k in names|OWNED},
+                  {k:original[k] for k in names},enhanced=flavor)
+        run(slim,'compact')
+        with self.assertRaises(ValueError):run(normal,'compact')
+        with self.assertRaises(ValueError):run(slim,True)
+        with self.assertRaises(ValueError):selection('unknown')

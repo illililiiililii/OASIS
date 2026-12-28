@@ -13,7 +13,10 @@ def prefix(args):
         assert args.count(s)==1
         return args[args.index(s)+1]
     usb=Path(opt('--staged-usb'))
-    work,folders,pins,_,_=selection(usb==HOME/'A010-select12pc-PC-HOLD')
+    profile=usb==HOME/'A010-select12pc-PC-HOLD'
+    if profile and Path(opt('--frame')).parent.parent==HOME/'enhanced89slimA':
+        profile='compact'
+    work,folders,pins,_,_=selection(profile)
     assert __debug__ and work.resolve()==work
     folder=work/'restore-applied'
     assert folder.resolve()==folder

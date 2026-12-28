@@ -52,13 +52,13 @@ def plan(original, start, mode):
     return new
 
 
-def describe(fs):
+def describe(fs,*,compact=False):
     entry=next(p for p in fs.walk.files() if p.casefold()==TARGET)
     parent=fs._get_dir_entry(entry.rsplit('/',1)[0])
     record=fs._get_dir_entry(entry)
-    assert record.filesize==78216449
+    assert record.filesize==(9473084 if compact else 78216449)
     chain=list(fs.fs.get_cluster_chain(record.get_cluster()))
-    assert len(chain)==len(set(chain))==BLOCKS and min(chain)>=2 and max(chain)<END
+    assert len(chain)==len(set(chain))==(record.filesize+511)//512 and min(chain)>=2 and max(chain)<END
     return chain,bytes(record)[-32:],list(fs.fs.get_cluster_chain(parent.get_cluster()))
 
 

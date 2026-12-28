@@ -84,11 +84,13 @@ def written(stream,start,end,ids,prior):
 
 def evidence(which,pin):
     excluded=CHANGES
-    minimal=which in ('factory89','factory89undo','select89','select89undo')
+    from check89_cycle import SELECTIVE
+    key=which.removesuffix('undo')
+    minimal=key in SELECTIVE
     if minimal:
         from check89_cycle import factory89
         from check89_factory_cycle import selection
-        enhanced=which.startswith('select')
+        enhanced=SELECTIVE[key]
         excluded=selection(enhanced)[-1]
         js,_=factory89('restore-applied' if which.endswith('undo') else 'install-applied',enhanced=enhanced)
     elif which=='base88':

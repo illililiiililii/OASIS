@@ -29,11 +29,16 @@ def correlate(tag):
             lba=start+12288+a-2+i
             assert lba not in rb
             rb[lba]=len(rb)
-    assert len(rb)==152767
+    slim=meta['profile']=='slim89'
+    assert len(rb)==((9473084+511)//512 if slim else 152767)
     version='enhanced' if meta['profile']=='enhanced' else 'full119'
     from oasis88_package import rear89_root
     root=rear89_root() if meta['profile'] in ('rear89','select89') else directory(version)
+    if slim:
+        from check89_slim import UP,COMPACT
+        root=UP
     body=next(x for n,x in app_files(*load(root/'USB/GD13MY')) if n.casefold()==TARGET)
+    if slim:assert len(body)==9473084 and sha256(body).hexdigest()==COMPACT
     if meta['profile'] in ('rear89','select89'):
         from oasis89_hot import REORDERED89
         assert sha256(body).hexdigest()==REORDERED89

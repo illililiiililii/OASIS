@@ -88,7 +88,8 @@ def factory89(final,*,enhanced=False):
     receipt=json.loads(path.read_bytes())
     assert receipt['pair']==[list(p) for p in PINS] and receipt['physical'] is False
     assert receipt['seed']['pin']==SEED[1] and 'synthetic_marker' not in receipt
-    assert receipt['charged']==([323427,323403] if enhanced else [326369,326359])
+    from check89_factory_cycle import budget_for
+    assert receipt['charged']==budget_for(enhanced)
     js=[SEED]
     for phase in phases:
         p=WORK/phase/'writes.bin'
@@ -98,8 +99,11 @@ def factory89(final,*,enhanced=False):
     raise ValueError(final)
 
 
+SELECTIVE={'factory89':False,'select89':True,'slim89':'compact'}
+
+
 def source(kind):
-    if kind in ('factory89','select89'):return factory89('restore-cold',enhanced=kind=='select89')
+    if kind in SELECTIVE:return factory89('restore-cold',enhanced=SELECTIVE[kind])
     if kind=='delta89':return delta89('restore-cold')
     if kind=='rear89':
         return rear89('restore-cold')
@@ -126,17 +130,22 @@ def report(kind):
     prior,seed=observe([SEED],ref)
     # rear89 is the experimental tag. The original enhanced recovery contract
     # is bound by source() to the pinned PC pair and the real OEM journals.
-    if kind in ('factory89','select89'):
-        assert installed_factory89(1,enhanced=kind=='select89')==ref
+    if kind in SELECTIVE:
+        assert installed_factory89(1,enhanced=SELECTIVE[kind])==ref
         # Compare against the previous complete installed state, not a partial archive.
-        partner='full119' if kind=='select89' else 'retain118'
+        partner='full119' if SELECTIVE[kind] else 'retain118'
     else:
         partner='retain118' if kind=='delta89' else PARTNERS[receipt['kind']]
     if kind=='rear89' and partner!='full119':
         raise ValueError('modified RBMedia requires full rollback')
     assert seed==receipt['seed'] and len(ref)==119 and ref==expected(partner)
     variants={'factory89':installed_factory89,'select89':installed89,'delta89':installed_delta89,'rear89':installed89}
-    candidate=variants[kind]() if kind in variants else expected(kind)
+    if kind=='slim89':
+        from oasis89_delta import COMPACT
+        candidate=installed89()|{TARGET:bytes.fromhex(COMPACT)}
+        assert installed_factory89(enhanced='compact')==candidate
+    else:
+        candidate=variants[kind]() if kind in variants else expected(kind)
     if kind=='select89':assert installed_factory89(enhanced=True)==candidate
     assert len(candidate)==125
     result=dict(kind=kind,prefs=PREF,pins=[h for _,h in js],path='stock Type 2 / OEM menu / install / cold / OEM menu / restore / cold')
@@ -146,7 +155,7 @@ def report(kind):
         target=candidate if (n in (3,4,5)) else ref
         step=check_step(p,js[:n],target,prior,phase)
         key=side+'-'+phase
-        if n>=5 or kind in ('delta89','factory89','select89') or (kind=='rear89' and n>=3):
+        if n>=5 or kind=='delta89' or kind in SELECTIVE or (kind=='rear89' and n>=3):
             assert all(receipt[key][k]==v for k,v in step.items())
         if phase=='applied':
             step['ram_B']=numeric(p,'progress.jsonl','guest_available_bytes')

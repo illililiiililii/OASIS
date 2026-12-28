@@ -10,6 +10,7 @@ from oasis88_package import (HOME, OEM, PINS, OFFICIAL, OWNED, ARCHIVE_NAMES, TA
                              check_ini, stage_install, verify_copy, inventory, derive)
 from oasis89_basic import stock_consent, BACKGROUND, MANAGER
 
+COMPACT='da5fd728214f8297e30243b04c3f10940aa5e6fb48ad00c0e9fada6c5e886e33'
 BASE89 = ('d4ea45c329c9a36e561ff017a4640581eec27372095c4de8989f5f27da6c69ed',
           'd0348de81af3e7621d44acf0a9ceb64a9f9f2b90fdf621ca325a9e81736cfaf2')
 CONSENT = 'e4f3558ed96f5d7de595d5d4bafb975d9de64863e761d169a06374df743e11c1'
@@ -36,10 +37,15 @@ def _select(pair,keep,patches):
     return _stream_table(pair,keep,patches)
 
 
-def _stream_table(pair,keep,patches):
+def _stream_table(pair,keep,patches,*,compact=False):
     from extract_spd import MAX_MEMBER
     if not __debug__ or not keep or not patches.keys()<=keep:
         raise ValueError("require an audited non-empty selection")
+    if compact:
+        from oasis89_hot import REORDERED89
+        if (set(patches)!={TARGET} or len(patches[TARGET])!=9473084 or
+                sha256(patches[TARGET]).hexdigest()!=COMPACT):
+            raise ValueError("require the verified PC-only AV resource")
     header,payload=pair
     head=bytearray(header[:0x120])
     streams=bytearray()
@@ -65,6 +71,17 @@ def _stream_table(pair,keep,patches):
                 assert key not in saved
                 if key==MANAGER:assert len(records)==1 and len(content)==len(original)
                 entry=bytearray(header[offset:end])
+                if compact and key==TARGET:
+                    if (sha256(original).hexdigest()!=REORDERED89 or
+                            [c['bytes'] for c in records]!=[33554432,33554432,11107585] or
+                            entry[4]!=3 or end-offset!=len(entry)):
+                        raise ValueError('unknown AV split')
+                    # Keep the first descriptor and the complete original name.
+                    # The single stream is below the first 32 MiB boundary.
+                    entry[4]=1
+                    del entry[-64:]
+                    records=records[:1]
+                    assert int(records[0]['header_md5_offset'],16)+32==offset+len(entry)
                 pack_into('<I',entry,0,len(content))
                 begin=0
                 for k,rec in enumerate(records):

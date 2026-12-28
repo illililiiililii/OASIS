@@ -64,7 +64,8 @@ def costs(tag):
     # Match sector-by-sector rather than assuming alignment at fread entry.
     runs=json.loads((root/'input89.json').read_bytes())['runs']
     phys=[first+9216+c-2 for base,n in runs for c in range(base,base+n)]
-    assert len(phys)==len(set(phys))==152767
+    expected=(9473084+511)//512 if g['profile']=='slim89' else 152767
+    assert len(phys)==len(set(phys))==expected
     hot=rec['records']['674']
     wanted=set(phys[hot['first']:hot['last']+1])
     seen=set()
