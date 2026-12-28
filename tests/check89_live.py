@@ -202,7 +202,12 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                   dmb_connected=False,assist_navi_start=False,assist_touch_calibration=False)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
-            if replay:g.early=Replay()
+            if replay:
+                from check89_sync import contact
+                g.early=Replay(contact(tag.removeprefix('compare89sync')))
+                if tag=='compare89syncGrouped':
+                    from oasis89_snap import Snapshots
+                    g.guest_exceptions.snapshots=Snapshots(g.cpu)
             g.panel_trace=panel=='panel'
             g.panel89=[]
             if panel in ('gc','path'):
@@ -212,6 +217,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 from check89_path import Dispatch
                 if trace!='trace':raise ValueError('require CPU observations')
                 g.dispatch89=Dispatch(g,app)
+            if replay and profile in ('select89','first89'):
+                from check89_dc import Paint
+                g.paint89=Paint(g,app)
             g.layout='A009' if profile in ('base','enhanced','rear89','select89','first89','slim89') else 'stock'
             g.trace_home=profile in ('enhanced','rear89','select89','first89','slim89')
             g.wait_for_navigation=True
@@ -235,6 +243,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
             if replay:meta['operator89']='device-poll'
+            if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -247,11 +256,19 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
             if replay:result['operator89']=g.early.verify(g)
+            if tag in ('compare89syncReference','compare89syncGrouped'):
+                x=g.guest_exceptions
+                assert not x.stopped and x.event_count>0
+                result['faults']=dict(count=x.event_count,records=len(x.events),
+                    tail=sha256(json.dumps(list(x.events),sort_keys=True).encode()).hexdigest(),
+                    irq=sorted(g.irq_counts.items()))
             if trace=='fast':
                 result['preview']=g.preview89.report()
             (out/'completion89.json').write_text(json.dumps(result,indent=2))
             print('end of observation',result,flush=True)
         finally:
+            if hasattr(g,'paint89'):
+                (out/'paint89.json').write_text(json.dumps(g.paint89.frames,indent=2))
             if hasattr(g,'gc89'):
                 (out/'gc89.json').write_text(json.dumps(g.gc89.report()))
             if getattr(g,'panel_trace',False):

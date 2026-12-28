@@ -62,3 +62,18 @@ class Timing(unittest.TestCase):
         g.poll_devices(None)
         self.assertEqual(g.early.log,[])
         with self.assertRaises(AssertionError):g.early.verify(g)
+
+    def test_factory_input_is_a_separate_fixture(self):
+        from check89_sync import contact
+        self.assertEqual(contact('Select'),CONTACT)
+        for name in ('RefSelect','RefStock','RefBasic','RefFirst','RefUndo','RefFirstUndo'):
+            g=Trial(False)
+            g.commands=[]
+            g.early=Replay(contact(name))
+            g.clock_units=CONTACT
+            g.poll_devices(None)
+            self.assertFalse(g.consent)
+            g.clock_units=7586601
+            g.poll_devices(None)
+            self.assertEqual(g.early.verify(g),[['consent',7586601,7586601]])
+        self.assertRaises(ValueError,Replay,7586602)

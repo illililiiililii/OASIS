@@ -6,8 +6,13 @@ The existing camera acquisition and early-gear interlocks stay in the superclass
 CONTACT=6748686  # first observed consent touch, compare89gc89hold20
 
 
+FACTORY_CONTACT=7586601  # consent in stock26.out, unmodified stock .061
+
+
 class Replay:
-    def __init__(self):
+    def __init__(self,contact=CONTACT):
+        if contact not in (CONTACT,FACTORY_CONTACT):raise ValueError('unrecorded contact')
+        self.contact=contact
         self.log=[]
 
     def observe(self,g):
@@ -15,15 +20,15 @@ class Replay:
 
     def accept_consent(self,g):
         t=g.clock_ticks()
-        if t<CONTACT:return False
+        if t<self.contact:return False
         if self.log:raise ValueError('repeated consent')
-        self.log.append(['consent',CONTACT,t])
+        self.log.append(['consent',self.contact,t])
         return True
 
     def due(self,g):
         if g.closing.is_set():return
         t=g.clock_ticks()
-        if not g.consent and t>=CONTACT:
+        if not g.consent and t>=self.contact:
             # Use the existing display and NAVI registration test. Fail rather
             # than wait if the captured consent point is not enabled.
             g.publish_frame()
@@ -33,7 +38,7 @@ class Replay:
 
     def verify(self,g):
         assert [(event,target) for event,target,tick in self.log]==[
-            ('consent',CONTACT),*((op,t) for t,name,op in g.commands)]
+            ('consent',self.contact),*((op,t) for t,name,op in g.commands)]
         assert all(tick>=target for _,target,tick in self.log)
         return self.log
 

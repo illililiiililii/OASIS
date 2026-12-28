@@ -10,7 +10,19 @@ PROFILES={'Hold':('enhanced','boot','20','gc'),
           'First':('first89','original','20','path'),
           'FirstUndo':('normalfirst89','original','20','path'),
           'Select26':('select89','original','26','path'),
-          'First26':('first89','original','26','path')}
+          'First26':('first89','original','26','path'),
+          'Reference':('enhanced','boot','20','path'),
+          'Grouped':('enhanced','boot','20','path')}
+
+# Separate fixture. Keep all previous consent trials and failures intact.
+MATCHED=('Stock','Basic','Select','Undo','First','FirstUndo')
+for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
+
+
+def contact(key):
+    from check89_inputs import FACTORY_CONTACT,CONTACT
+    if key not in PROFILES:raise ValueError('unknown trace')
+    return FACTORY_CONTACT if key in {'Ref'+k for k in MATCHED} else CONTACT
 
 
 def main(name):
