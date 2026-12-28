@@ -22,6 +22,11 @@
 
 HomeTarget78 touch78;
 HomeState home_state;
+#ifdef OASIS_SESSION89
+Session89 session89;
+#endif
+static unsigned third;
+#define DISPLAY ((H)8)
 static unsigned fault, calls, owner_reads, lookup, stale;
 #define MAP ((H)5)
 #define RENDER ((H)6)
@@ -31,7 +36,7 @@ static unsigned fault, calls, owner_reads, lookup, stale;
 
 H GetForegroundWindow(void){return fault==1?OTHER:home_state.active?PANEL:MAP;}
 H stock_home_current_window(void){return fault==2?OTHER:MAP;}
-H stock_home_map_window(void){return fault==3?OTHER:RENDER;}
+H stock_home_map_window(void){return fault==3?OTHER:third?DISPLAY:RENDER;}
 unsigned stock_home_active_shot(void){return fault==4?24:12;}
 int stock_home_tpeg_visible(void){return fault==5;}
 uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
@@ -46,11 +51,11 @@ H GetWindow(H h,unsigned op){
     if(fault==9 && ++owner_reads>1)return OTHER;
     return fault==10?0:RENDER;
 }
-int IsWindowVisible(H h){return h==RENDER?fault!=11:h==WINDOW && fault==12;}
+int IsWindowVisible(H h){return h==RENDER?fault!=11:h==DISPLAY?fault!=26:h==WINDOW && fault==12;}
 int GetClientRect(H h,CeRect *r){
     if(fault==13)return 0;
     *r=h==MAP?(CeRect){0,0,fault==14,0}:(CeRect){0,0,800,480-(fault==15)};
-    return h==MAP || h==RENDER;
+    return h==MAP || h==RENDER || h==DISPLAY;
 }
 int ClientToScreen(H h,CePoint *p){
     if(fault==16)return 0;
@@ -63,6 +68,7 @@ int ClientToScreen(H h,CePoint *p){
         if(fault==24){p->x=800;p->y=1;}
         if(fault==25)p->x=800;
     }
+    if(h==DISPLAY)p->x=fault==27?799:800;
     if(fault==19 && h==RENDER)stale=1; /* Camera during final geometry read */
     return 1;
 }
@@ -86,6 +92,12 @@ int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
 }
 
 int exercise(void){
+#ifdef OASIS_SESSION89
+    third=1;
+    if(link62(MAP,O62_QUERY) || calls)return 91;
+    remember89(MAP);
+    if(session89.projection!=WINDOW || session89.render!=DISPLAY || session89.owner!=RENDER)return 92;
+#endif
     for(fault=1;fault<=24;fault++){
         lookup=owner_reads=stale=calls=0;
         if(for_target79(MAP,O62_RESUME,WINDOW) || calls)return 100+fault;
@@ -102,7 +114,25 @@ int exercise(void){
     home_state.active=0;
     if(for_target79(MAP,O62_RESUME,WINDOW)!=O62_HANDLED || calls!=3)return 205;
     fault=25;
-#ifdef OASIS_SIBLING89
+#ifdef OASIS_SESSION89
+    for(;fault<=27;fault++){
+        if(for_target79(MAP,O62_RESUME,WINDOW) || calls!=3)return 209;
+    }
+    fault=0;
+    third=0;
+    if(for_target79(MAP,O62_RESUME,WINDOW) || calls!=3)return 210;
+    remember89(MAP);
+    if(link62(MAP,O62_QUERY)!=O62_PARKED || calls!=4)return 211;
+    session89.owner=OTHER;
+    if(link62(MAP,O62_QUERY) || calls!=4)return 212;
+    session89.owner=RENDER;
+    session89.projection=OTHER;
+    if(for_target79(MAP,O62_RESUME,WINDOW) || calls!=4)return 213;
+    fault=2;
+    remember89(MAP);
+    fault=0;
+    if(session89.projection || link62(MAP,O62_QUERY) || calls!=4)return 214;
+#elif defined(OASIS_SIBLING89)
     if(link62(MAP,O62_QUERY)!=O62_PARKED || calls!=4)return 206;
     if(for_target79(MAP,O62_RESUME,WINDOW)!=O62_HANDLED || calls!=5)return 207;
 #else

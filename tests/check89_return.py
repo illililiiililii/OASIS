@@ -3,7 +3,7 @@ import json
 import sys
 from PIL import Image
 from check89_map_report import ROOT, DOC, validate, sha256, map_match, HEADER, unconnected
-from check89_renderer import EXPECTED, OFFSET, PIN, home_target
+from check89_renderer import PROFILES, profile_id, PIN, home_target
 from check89_pilot import marker
 
 
@@ -18,9 +18,8 @@ def read_trial(tag,*,failed=False):
         return p.read_bytes()
     c=json.loads(read('closed89.json'))
     o=c['navi']
-    sibling=tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset'))
-    expected=OFFSET if sibling else EXPECTED
-    assert c['renderer']==dict(physical=False,source=PIN,trial=expected,extra_sectors=1)
+    _,expected,extra=PROFILES[profile_id(tag)]
+    assert c['renderer']==dict(physical=False,source=PIN,trial=expected,extra_sectors=extra)
     assert sha256(read('stages64.bin')).hexdigest()==c['stage_sha']
     touch=tag.startswith('mtls89renderTouch')
     result=validate(o,c,json.loads(read('clock89.json')),touch=touch)

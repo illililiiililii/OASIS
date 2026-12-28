@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 05:13 KST · PC48 [첫 키 왕복](research/gd13my-hardware-acceleration/oasis89/mtls89renderKeysSession1-rejected.json)은 지도와 홈 단추 복원 및 세션 재개·종료 관측. 첫 ACK 표식으로 전체 불합격. mtls89renderTouchSession1 별도 시험 중. D 여유 14.22 GiB.
+
 - 05:07 KST · [Publish와 PublishFast](research/gd13my-hardware-acceleration/oasis89/publish20.json) 전 관측 일치, 한 쌍의 CPU 300.031→225.750초. 후진 첫 완성 #4 +74,720틱 불변. PC48 세션 기록과 29건 ARM·호스트 검사 후 실제 CE 키 전환 중.
 
 - 04:56 KST · [22번 PC46](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 실제 178회 거부가 좌표 검사 이전에 발생. 세션 생성 시점의 소유자 기록과 대조 필요. PC47 ARM 경계만 확인. Publish 비교 부팅 중.

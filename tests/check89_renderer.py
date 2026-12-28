@@ -19,9 +19,20 @@ SIBLING=FOLDER/'sibling89.pc'
 OFFSET='eda93a9eb5a2d9b4c8db3a91e532640b4184e05d53b9fc162f9977fa40fdf853'
 
 
+SESSION=FOLDER/'session89.pc'
+LAUNCH='a75baea4fc4cc029e4cf5e7b391c626e454405e4c8aecca255cdd88a09aa0bfe'
+PROFILES={46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
+
+
+def profile_id(tag):
+    if tag.startswith(('mtls89renderTouchSession','mtls89renderKeysSession')):return 48
+    if tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset')):return 47
+    return 46
+
+
 def build(trial=46):
-    if trial not in (46,47):raise ValueError('PC Home candidates only')
-    target=CANDIDATE if trial==46 else SIBLING
+    if trial not in PROFILES:raise ValueError('PC Home candidates only')
+    target,wanted,extra=PROFILES[trial]
     if not __debug__ or FOLDER.resolve()!=FOLDER or target.exists():
         raise ValueError('new local PC build required')
     source=ROOT/'build/native-faces-lcd/app/GD13MY'
@@ -41,7 +52,8 @@ def build(trial=46):
         if variant==44:
             assert digest==PIN
         else:
-            assert digest!=PIN and digest==(EXPECTED if trial==46 else OFFSET)
+            assert digest!=PIN and digest==wanted
+            assert len(raw)==6205440+512*extra
             with target.open('xb') as f:f.write(raw)
 
 
@@ -49,16 +61,17 @@ def install(image,parts,sectors,app,*,profile=True):
     from check89_layout import describe
     if not __debug__ or not isinstance(image,v.AppPartitionOverlay) or type(sectors) is not dict:
         raise ValueError('private COW only')
-    if profile is True:path_pc,wanted=CANDIDATE,EXPECTED
-    elif profile==47:path_pc,wanted=SIBLING,OFFSET
-    else:raise ValueError('unknown Home candidate')
+    if profile is True:profile=46
+    if profile not in PROFILES:raise ValueError('unknown Home candidate')
+    path_pc,wanted,extra=PROFILES[profile]
+    assert 1<=extra<=8
     assert app[NAV].hex()==PIN and path_pc.resolve()==path_pc
     raw=path_pc.read_bytes()
-    assert sha256(raw).hexdigest()==wanted and len(raw)==6205952
+    assert sha256(raw).hexdigest()==wanted and len(raw)==6205440+512*extra
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
         path,=[name for name in fs.walk.files() if name.casefold()==NAV]
-        assert len(fs.readbytes(path))==len(raw)-512
+        assert len(fs.readbytes(path))==len(raw)-512*extra
         resource=describe(fs)[0]
         def clusters(volume):
             entry=volume._get_dir_entry(path)
@@ -71,10 +84,10 @@ def install(image,parts,sectors,app,*,profile=True):
     with mount(image,parts,edited,0) as fs:
         assert read_files(fs)==app|{NAV:bytes.fromhex(wanted)}
         grown=clusters(fs)
-        assert grown[:-1]==chain and len(set(grown))==len(grown)==len(raw)//512
+        assert grown[:-extra]==chain and len(set(grown))==len(grown)==len(raw)//512
         assert describe(fs)[0]==resource
     sectors.update(edited)
-    return dict(physical=False,source=PIN,trial=wanted,extra_sectors=1)
+    return dict(physical=False,source=PIN,trial=wanted,extra_sectors=extra)
 
 
 class Home46(Observed):
@@ -85,9 +98,18 @@ class Home46(Observed):
         self.baseline88=self.full
         self.full=unconnected()
         self.first_park=self.stop_reason=None
+        self.retain_bad89=True
+        self.bad_frame89=None
 
     def route_end(self):
-        return Navi.route_end(self)
+        result=Navi.route_end(self)
+        if self.bad_frame89:
+            n,frame=self.bad_frame89
+            picture=screen(frame)
+            if picture:
+                with (self.output.parent/f'bad-marker{n}.png').open('xb') as f:
+                    picture.save(f,format='PNG')
+        return result
 
 
 def home_target(pic,home):
@@ -144,11 +166,12 @@ def run(tag,mode):
     if not __debug__ or not tag.startswith('mtls89render') or not tag.isalnum():
         raise ValueError('fresh local renderer observation required')
     guest=Touch46 if tag.startswith('mtls89renderTouch') else Home46
-    profile=47 if tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset')) else True
+    profile=profile_id(tag)
     main(tag,'retire',mode,guest=guest,home=True,renderer=profile)
 
 
 if __name__=='__main__':
     if sys.argv[1:]==['build']:build()
     elif sys.argv[1:]==['sibling']:build(47)
+    elif sys.argv[1:]==['session']:build(48)
     else:run(*sys.argv[1:])

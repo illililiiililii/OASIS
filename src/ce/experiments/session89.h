@@ -1,0 +1,98 @@
+/* Manual PC Home launches only. All four HWNDs belong to the UI thread.
+ * The stock shot, map renderer and projection owner need not be the same.
+ * Capture once at launch. Never resolve a substitute while parked. */
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_RENDER89) || !defined(OASIS_LAUNCH81) || !defined(OASIS_SNAPSHOT80)
+#error Session observation requires the PC Home launch and display guards
+#endif
+typedef struct {
+    CE_HANDLE shot, render, projection, owner;
+    unsigned gui;
+    uint32_t pid;
+    const CE_WCHAR *reason;
+} Session89;
+_Static_assert(sizeof(Session89)==28,"session89 PE reservation");
+extern Session89 session89;
+
+static int reject89(const CE_WCHAR *reason)
+{
+    if(session89.reason!=reason){
+        session89.reason=reason;
+        OutputDebugStringW(reason);
+    }
+    return 0;
+}
+
+static int belongs89(CE_HANDLE window, unsigned gui, uint32_t pid)
+{
+    uint32_t process=0;
+    return window && gui && pid && GetWindowThreadProcessId(window,&process)==gui && process==pid;
+}
+
+static void remember89(CE_HANDLE map)
+{
+    Session89 *s=&session89;
+    s->projection=0;
+    s->reason=0;
+    CE_HANDLE w=FindWindowW(projection_class,0);
+    CE_HANDLE render=stock_home_map_window();
+    CE_HANDLE owner=w?GetWindow(w,4):0;
+    uint32_t pid=0;
+    unsigned gui=map?GetWindowThreadProcessId(map,&pid):0;
+    if(!w || !owner || !render || render==w || owner==w || map==w ||
+       !belongs89(w,gui,pid) || !belongs89(owner,gui,pid) || !belongs89(render,gui,pid)){
+        reject89(L"O89 launch windows\r\n");
+        return;
+    }
+    if(stock_home_current_window()!=map || stock_home_active_shot()!=12 ||
+       stock_home_tpeg_visible() || !i30_stock_display_safe() ||
+       FindWindowW(projection_class,0)!=w || GetWindow(w,4)!=owner ||
+       stock_home_map_window()!=render){
+        reject89(L"O89 launch changed\r\n");
+        return;
+    }
+    s->shot=map;
+    s->render=render;
+    s->owner=owner;
+    s->gui=gui;
+    s->pid=pid;
+    s->projection=w;
+    OutputDebugStringW(L"O89 launch saved\r\n");
+}
+
+static int surface89(CE_HANDLE w,int sibling)
+{
+    CeRect bounds;
+    CePoint p={0,0};
+    return IsWindowVisible(w) && GetClientRect(w,&bounds) && full_map_client(bounds) &&
+           ClientToScreen(w,&p) && !p.y && (!p.x || (sibling && p.x==SCREEN_WIDTH));
+}
+
+static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned gui, uint32_t pid)
+{
+    Session89 *s=&session89;
+    CE_HANDLE render=s->render;
+    if(!w || s->projection!=w || s->shot!=map || s->owner!=owner ||
+       s->gui!=gui || s->pid!=pid || !render || !map || !owner || owner==map)
+        return reject89(L"O89 identity\r\n");
+    CE_HANDLE front=GetForegroundWindow();
+    if(front!=map && !(home_state.active && home_state.map==map &&
+                       home_state.panel && front==home_state.panel))
+        return reject89(L"O89 foreground\r\n");
+    if(stock_home_current_window()!=map || stock_home_map_window()!=render ||
+       !belongs89(owner,gui,pid) || !belongs89(render,gui,pid) || IsWindowVisible(w))
+        return reject89(L"O89 changed\r\n");
+    CePoint p={0,0};
+    CeRect bounds;
+    if(!GetClientRect(map,&bounds) || bounds.left || bounds.top || bounds.right || bounds.bottom ||
+       !ClientToScreen(map,&p) || p.x || p.y)
+        return reject89(L"O89 shot bounds\r\n");
+    if(!surface89(render,1))return reject89(L"O89 renderer bounds\r\n");
+    if(!surface89(owner,owner==render))return reject89(L"O89 owner bounds\r\n");
+    if(event61(L"OASIS.61.Service")!=1 || stock_home_active_shot()!=12 ||
+       stock_home_tpeg_visible() || GetForegroundWindow()!=front ||
+       stock_home_current_window()!=map || stock_home_map_window()!=render ||
+       FindWindowW(projection_class,0)!=w || GetWindow(w,4)!=owner ||
+       IsWindowVisible(w) || s->projection!=w || !i30_stock_display_safe())
+        return reject89(L"O89 final\r\n");
+    return 1;
+}

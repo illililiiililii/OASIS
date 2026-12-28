@@ -1057,6 +1057,9 @@ static int event61(const CE_WCHAR *name);
 #endif
 static int full_map_client(CeRect bounds);
 
+#ifdef OASIS_SESSION89
+#include "experiments/session89.h"
+#else
 /* .061 can use a zero-size active shot and a separate LCD renderer. The
  * projection belongs to the renderer. Only that exact pair can represent
  * the map. Never substitute another full-size window from the process. */
@@ -1089,6 +1092,7 @@ static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE projection,
            stock_home_map_window()==owner && FindWindowW(projection_class,0)==projection &&
            GetWindow(projection,4)==owner && i30_stock_display_safe();
 }
+#endif
 #endif
 #ifdef OASIS_BOUND79
 static int for_target79(CE_HANDLE map,unsigned op,CE_HANDLE expected)
@@ -2105,6 +2109,9 @@ static void launch_projection54(void)
                 !target.service && same78(target) &&
 #endif
                 launch(map)) {
+#ifdef OASIS_SESSION89
+                remember89(map);
+#endif
                 s->aa_error=0;
                 /* Only a launch from this card gets a return to Home. No
                  * foreground change until the projection window is gone. */
@@ -2505,7 +2512,13 @@ int i30_home_preprocess(uint32_t *message)
             state->clear_since=0;
         }
 #endif
-        if (state->restore_map && tick - state->check_tick >= 100) {
+        if (state->restore_map && tick - state->check_tick >= 100
+#ifdef OASIS_SESSION89
+            /* A parked projection is still live. A NAVI press must leave
+             * the full map in front until the user chooses another action. */
+            && (state->reopen_home!=3 || !FindWindowW(projection_class,0))
+#endif
+        ) {
             state->check_tick = tick;
             if (!state->reopen_home)
 #ifdef OASIS_RETURN65

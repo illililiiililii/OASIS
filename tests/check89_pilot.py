@@ -65,6 +65,11 @@ def snap(machine,seq):
     display.uyvy_converter=None
     _,frame=display.capture_rgb(machine.cpu.mem_read,machine.contains_ram)
     result=marker(frame,((seq-1)*11)%736)
+    # PC-only synthetic Home trials. Preserve the first failed observation
+    # exactly as sampled. No extra display read or file I/O in the ACK path.
+    if (not result['ok'] and frame and getattr(machine,'retain_bad89',False) and
+            getattr(machine,'bad_frame89',None) is None):
+        machine.bad_frame89=(seq,bytes(frame))
     assert t==machine.clock_ticks()
     result.update(n=seq,tick=t,ns=perf_counter_ns()-start)
     return result
