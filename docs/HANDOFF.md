@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 00:20 KST · NAVI 왕복용 check89_navikey mtls89nav1은 입력기 검사 완료, 새 CE 시험 대기. 기존 동작 등급 유지.
+
 - 00:16 KST · PC 전용 VID_CLEANUP 도중 늦은 기록 2건 모두 두 버퍼 보존, SW 재개방. 정상·기존 주입 14건 동일. 개선형 설치 준비 계속.
 
 - 00:13 KST · 선택형 개선 후보 단독 실행 중. 완료 후 PC 가상 mTLS stages/pending 비교와 ARM 시각 교차 확인. p11은 인증 전 중단해 제외.

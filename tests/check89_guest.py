@@ -312,7 +312,7 @@ def overlay(image,js,app,files,dll,art=None):
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
     pilot=sample in ('pilot','bus','gain','stages','pending')
     hold=sample=='pending'
     timed=sample=='stages' or hold
@@ -329,7 +329,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
     v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
     out=ROOT/tag
     out.mkdir()
-    js,app=chain('delta89first' if art else 'base')
+    if home and (art or not timed or guest is Guest):
+        raise ValueError('use the enhanced PC route test without a menu replacement')
+    js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
     metered=kind in ('wire','lead','plane','retire')
     with (bench(kind if kind in ('lead','plane','retire') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
@@ -345,6 +347,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
+        if home:machine.route_begin()
         if timed:
             # Reuse the scalar O50 PC monitor. Only require the hook for
             # synthetic peers that have enrolled their own temporary CA.
@@ -407,6 +410,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
              restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
              lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
              wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
+        if home:summary['navi']=machine.route_end()
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)
@@ -443,6 +447,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
         print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
         assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen
         assert peer.config_ack and peer.acks==peer.frames and peer.sent_au==66 and peer.guide_acks==12
+        if home:assert summary['navi']['returned']
         assert peer.tls.ready and peer.playback_ack and peer.playback_restart_ack and summary['lcd']
 
 
