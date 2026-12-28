@@ -165,7 +165,7 @@ def patch_resources(stock):
     return prefix + appended_index + appended_shots + stock[consumed:] + appended_resources
 
 
-def patch_navigation(stock, compiler, *, native_projection=False, menu_rect=MENU_RECT):
+def patch_navigation(stock, compiler, *, native_projection=False, menu_rect=MENU_RECT, exports_path=None):
     import pefile
     from elftools.elf.elffile import ELFFile
     from build_ce_minimal import align
@@ -194,7 +194,7 @@ def patch_navigation(stock, compiler, *, native_projection=False, menu_rect=MENU
         library_rva = program.DIRECTORY_ENTRY_IMPORT[0].struct.Name
         if program.DIRECTORY_ENTRY_IMPORT[0].dll.lower() != b'coredll.dll':
             raise ValueError('Unexpected GD13MY system library descriptor')
-        exports = rom_exports()
+        exports = rom_exports() if exports_path is None else rom_exports(exports_path)
         ordinal = 0x80000000 | exports['GetProcAddressW']
         stock_iat = {item.ordinal: item.address for item in program.DIRECTORY_ENTRY_IMPORT[0].imports}
         imports += struct.pack('<5I', lookup_rva, 0, 0, library_rva, slot_rva) + bytes(20)

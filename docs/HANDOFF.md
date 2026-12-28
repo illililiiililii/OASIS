@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:31 KST · factory89arm 첫 실패는 시험기 중복 가져오기 처리. factory89slots 재검증 통과, CE 메뉴 입력·AA 개시 확인은 별도.
+
 - 21:31 KST · deltaFirst26 가상 후방 관측 완료. delta89runB는 순정 메뉴 참조가 잘못 지정된 첫 부팅 시험. 종료 확인 후 check89_minimal --from-applied를 새 작업 폴더에서만 실행.
 
 - 21:16 KST · delta89runB 적용 완료. delta89keep 111개 보호 및 끝 21명령 고정. 부팅·복원은 원 프로세스로 계속 추적.

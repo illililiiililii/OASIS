@@ -25,7 +25,9 @@ def run_case(image, imports, messages, files, *, module=0, load_result=0, popup=
     api = {0x2d030c: 'GetModuleHandleW', 0x2cf114: 'LoadLibraryW', 0x283ea8: 'FindWindowW'}
     for i, name in enumerate(('GetTickCount', 'GetFileAttributesW', 'GetProcAddressW', 'DispatchMessageW')):
         address = scratch + 4 * i
-        cpu.mem_write(imports[name], pack('<I', address))
+        slots=imports[name]
+        for slot in ([slots] if isinstance(slots,int) else slots):
+            cpu.mem_write(slot, pack('<I', address))
         api[address] = name
 
     calls = Counter()
@@ -53,10 +55,15 @@ def run_case(image, imports, messages, files, *, module=0, load_result=0, popup=
 
     for address in api:
         cpu.hook_add(UC_HOOK_CODE, call_win32, begin=address, end=address)
-    x, y = MENU_RECT[:2]
-    for message, now in messages:
+    for row in messages:
+        message, now = row[:2]
+        if len(row)==2:
+            x,y=MENU_RECT[0]+1,MENU_RECT[1]+1
+        else:
+            x,y=row[2:]
+        if not (0<=x<800 and 0<=y<480):raise ValueError('outside LCD')
         msg, stack = scratch + 0x100, scratch + 0x2800
-        cpu.mem_write(msg, pack('<4I', 10, message, 0, (x + 1) | (y + 1) << 16))
+        cpu.mem_write(msg, pack('<4I', 10, message, 0, x | y << 16))
         cpu.reg_write(UC_ARM_REG_R9, msg)
         cpu.reg_write(UC_ARM_REG_R11, 24)
         cpu.reg_write(UC_ARM_REG_SP, stack)
