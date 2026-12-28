@@ -1,0 +1,54 @@
+{
+  "sha": "da5fd728214f8297e30243b04c3f10940aa5e6fb48ad00c0e9fada6c5e886e33",
+  "size": 9473084,
+  "gfile": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b",
+  "hmi": "afa2f31dff68652030e3bddc8d7e446623fdfbb925578371a3a91bcb42d6c9f4",
+  "zlib": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297",
+  "records": 646,
+  "max_live": 1055688,
+  "zlib_high": 9520,
+  "fault_id": 128,
+  "faults": {
+    "crc": [
+      -6,
+      -3,
+      0,
+      1000654
+    ],
+    "oom": [
+      -6,
+      null,
+      0,
+      654
+    ],
+    "short": [
+      -6,
+      -3,
+      0,
+      1000654
+    ],
+    "gdi": [
+      0,
+      0,
+      0,
+      1000755
+    ]
+  },
+  "gfile_calls": {
+    "mutexTake": 1296,
+    "coredll.dll#1130": 1300,
+    "coredll.dll#1120": 3250,
+    "coredll.dll#1041": 1947,
+    "uncompress": 649,
+    "coredll.dll#1346": 1294,
+    "GetMyTime": 1940,
+    "coredll.dll#1044": 1940,
+    "coredll.dll#1018": 2593,
+    "coredll.dll#90": 647,
+    "mutexGive": 1296
+  },
+  "zlib_calls": {
+    "coredll.dll#1041": 649,
+    "coredll.dll#1018": 649
+  }
+}
