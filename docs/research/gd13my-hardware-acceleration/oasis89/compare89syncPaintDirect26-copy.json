@@ -1,0 +1,89 @@
+{
+  "tag": "compare89syncPaintDirect26",
+  "layout": {
+    "pc_only": true,
+    "mode": "direct",
+    "program": "4bd3faf770c0e9811a5521196d5f431bc0fd4d0bc1d8ec474736384b731a845f",
+    "text": "e8dfd3cfa8fbecf4568df8dc96fbb691ba1b04914f7b872b73a6396f55f10b4b",
+    "symbols": {
+      "copied89": 725644,
+      "copy89": 725640,
+      "original89": 725700,
+      "paint89": 724992,
+      "success89": 725676
+    },
+    "extension": 512000,
+    "site": 340172,
+    "call_sector": 470826,
+    "sectors": 1243,
+    "fat": "42e396b1e3044041db6a0988aa3841f03fcbe70059985ec5a094cbe04da265f3"
+  },
+  "pins": [
+    "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+    "b84acf1416624d66efd93244c8733c6ca6ad277cfb69f3555cecf0abfdf0fb47",
+    "de73e73bec76ac98f255d47007244954a86aa701dc43a35979d112b05f800a5c",
+    "467809078a55ad4ec28876b8ac86e41167a653b7e43c2a1b38cdd13fc254c694"
+  ],
+  "inputs": [
+    [
+      "consent",
+      7586601,
+      7586820
+    ],
+    [
+      "position",
+      16800000,
+      16800204
+    ],
+    [
+      "rear",
+      26000000,
+      26000170
+    ],
+    [
+      "clear",
+      27000000,
+      27000081
+    ],
+    [
+      "observe",
+      28000000,
+      28000250
+    ],
+    [
+      "end",
+      29500000,
+      29500107
+    ]
+  ],
+  "rear": "39b03c19e8707fbd95abf51bda5c0f3b49348f698b6a60058aec3dffdb318cbc",
+  "draw": "ebe7fdaeb977480f50029ec76c5db3b0d16c900695eaf3b3fdc6d3abd79c03e9",
+  "objects": "329cf4d1ee3a44c1d955934d0ecd62645a5f94d68cff72337933dbe3840ece6d",
+  "start": 70454,
+  "copy": 70699,
+  "copy_end": 71743,
+  "includes_final_cleanup": false,
+  "finish": 71776,
+  "elapsed": 1322,
+  "first_image": {
+    "seq": 3,
+    "edge": "dma",
+    "tick": 71575,
+    "keys": 313577,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_full": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 74983,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "gate": "FAIL incomplete stock camera foreground",
+  "first_dma": 65021,
+  "after_first_dma": 9962
+}

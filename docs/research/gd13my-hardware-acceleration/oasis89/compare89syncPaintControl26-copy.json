@@ -1,0 +1,89 @@
+{
+  "tag": "compare89syncPaintControl26",
+  "layout": {
+    "pc_only": true,
+    "mode": "control",
+    "program": "85aed185c275e6f38b1da44c3a7d0979950eda2bed77a7a22db46fcfeda5bc9a",
+    "text": "e8dfd3cfa8fbecf4568df8dc96fbb691ba1b04914f7b872b73a6396f55f10b4b",
+    "symbols": {
+      "copied89": 725644,
+      "copy89": 725640,
+      "original89": 725700,
+      "paint89": 724992,
+      "success89": 725676
+    },
+    "extension": 512000,
+    "site": 340172,
+    "call_sector": 470826,
+    "sectors": 1243,
+    "fat": "42e396b1e3044041db6a0988aa3841f03fcbe70059985ec5a094cbe04da265f3"
+  },
+  "pins": [
+    "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+    "b84acf1416624d66efd93244c8733c6ca6ad277cfb69f3555cecf0abfdf0fb47",
+    "de73e73bec76ac98f255d47007244954a86aa701dc43a35979d112b05f800a5c",
+    "467809078a55ad4ec28876b8ac86e41167a653b7e43c2a1b38cdd13fc254c694"
+  ],
+  "inputs": [
+    [
+      "consent",
+      7586601,
+      7586820
+    ],
+    [
+      "position",
+      16800000,
+      16800204
+    ],
+    [
+      "rear",
+      26000000,
+      26000180
+    ],
+    [
+      "clear",
+      27000000,
+      27000092
+    ],
+    [
+      "observe",
+      28000000,
+      28000002
+    ],
+    [
+      "end",
+      29500000,
+      29500119
+    ]
+  ],
+  "rear": "d3b438024e1541c31285e6e52de72352953519ffa2716e3e151b6eb616e79dc4",
+  "draw": "14a183122342395716178001d483b5cd103cdbbf34c83d52bf96b89bbd77b43d",
+  "objects": "753eefb519d6a7ea4ae95d9dcf5ed23f9cfa701eeac8f504f27ffcc4ea92e1d3",
+  "start": 69134,
+  "copy": 71036,
+  "copy_end": 72913,
+  "includes_final_cleanup": true,
+  "finish": 72913,
+  "elapsed": 3779,
+  "first_image": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 71576,
+    "keys": 195644,
+    "warning": 8005,
+    "guide": 1951,
+    "count_match": false
+  },
+  "first_full": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 74722,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "gate": "FAIL unverified LCD",
+  "first_dma": 61613,
+  "after_first_dma": 13109
+}
