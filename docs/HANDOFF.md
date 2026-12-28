@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:32 KST · [직렬 처리](research/gd13my-hardware-acceleration/oasis89/tailpreview89.json) 256개 길이×6회, 반환값 일치. 712.61→31.46ms는 PC 직렬 처리만 해당. 20M 전체 CE 검증은 별도 예정.
+
 - 06:30 KST · PC51 표출 전용 빌드 해시·PC44 대조 완료. RefUndo 후에 가상 전화 없는 PC50 Station1 및 PC51 Samples1이 남음. PC50에는 예시나 추가 타이머 무효화 없음.
 
 - 06:30 KST · [RefFirst](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) #4에서 첫 8쌍은 통과했으나 RefSelect보다 전체 완성이 72.0ms 늦음. 복원 후 같은 조건으로 RefFirstUndo 관찰 중.

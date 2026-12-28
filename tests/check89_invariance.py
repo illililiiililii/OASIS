@@ -14,10 +14,17 @@ REGISTERS=(GROUP[0],'compare89syncRegisters')
 SERIAL=('compare89syncSerial','compare89syncSerialCells')
 CADENCE=('compare89syncCadence','compare89syncCadenceFast')
 PUBLISH=('compare89syncPublish','compare89syncPublishFast')
-OBSERVED=(*CADENCE,*PUBLISH)
+REPEAT=('compare89syncRepeatPlain','compare89syncRepeatFast')
+CACHE='compare89syncCacheOnly'
+TAIL='compare89syncTail'
+STRICT=(*PUBLISH,*REPEAT,CACHE,TAIL)
+CELLS=(CADENCE[1],PUBLISH[1],REPEAT[1],TAIL)
+OBSERVED=(*CADENCE,*STRICT)
 TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1],*SERIAL,*OBSERVED)
 PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS,
-       'writes':WRITES,'registers':REGISTERS,'serial':SERIAL,'cadence':CADENCE,'publish':PUBLISH}
+       'writes':WRITES,'registers':REGISTERS,'serial':SERIAL,'cadence':CADENCE,'publish':PUBLISH,
+       'repeat':REPEAT,'cache':(REPEAT[0],CACHE),'suffix':(REPEAT[1],TAIL),
+       'replay':(PUBLISH[0],REPEAT[0]),'growth':(REPEAT[0],TAIL)}
 
 
 def encode(data):
@@ -39,12 +46,13 @@ def snapshot(tag):
     if tag in (*FIX,*TRIALS):assert inp['operator89']=='device-poll'
     if tag in (*SERIAL,*OBSERVED):assert inp['serial_ticks']==32768
     if tag in OBSERVED:assert inp['preview_ticks']==8192
-    if tag in PUBLISH:assert inp['strict_publication'] is True
-    if tag in (CADENCE[1],PUBLISH[1]):assert inp.pop('preview_cache') is True
+    if tag in STRICT:assert inp['strict_publication'] is True
+    if tag==TAIL:assert inp.pop('uart_suffix') is True
+    if tag in (*CELLS,CACHE):assert inp.pop('preview_cache') is True
     if tag==GROUP[1]:assert inp.pop('exception_groups')==[3,5]
-    if tag in (TABLES[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('cp15_cells') is True
-    if tag in (SCALARS[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('scalar_cells') is True
-    if tag in (WRITES[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('write_cell') is True
+    if tag in (TABLES[1],REGISTERS[1],SERIAL[1],*CELLS):assert inp.pop('cp15_cells') is True
+    if tag in (SCALARS[1],REGISTERS[1],SERIAL[1],*CELLS):assert inp.pop('scalar_cells') is True
+    if tag in (WRITES[1],REGISTERS[1],SERIAL[1],*CELLS):assert inp.pop('write_cell') is True
     if tag in (OBS,FIX[1],*TRIALS):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV
@@ -71,7 +79,7 @@ def snapshot(tag):
 def compare(mode='baseline'):
     if not __debug__:raise ValueError('assertions required')
     one,two=PAIRS[mode]
-    group=one in (GROUP[0],SERIAL[0],CADENCE[0],PUBLISH[0])
+    group=one in (GROUP[0],SERIAL[0],CADENCE[0],*STRICT)
     fixed=group or mode=='fixed'
     a,b=map(snapshot,(one,two))
     if fixed:
@@ -107,7 +115,7 @@ def compare(mode='baseline'):
             data=json.loads((ROOT/tag/'completion89.json').read_bytes())
             assert not (ROOT/tag/'host89.json').exists()
             result['cost'].append({k:data[k] for k in ('end','cpu_ns','wall_ns')})
-            if tag in PUBLISH:
+            if tag in STRICT:
                 assert data['replace_retries']>=0
                 result['cost'][-1]['replace_retries']=data['replace_retries']
     out=(json.dumps(result,indent=2)+'\n').encode()

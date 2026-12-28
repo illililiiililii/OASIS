@@ -22,6 +22,10 @@ PROFILES={'Hold':('enhanced','boot','20','gc'),
           'CadenceFast':('enhanced','boot','20','path'),
           'Publish':('enhanced','boot','20','path'),
           'PublishFast':('enhanced','boot','20','path'),
+          'Tail':('enhanced','boot','20','path'),
+          'RepeatFast':('enhanced','boot','20','path'),
+          'CacheOnly':('enhanced','boot','20','path'),
+          'RepeatPlain':('enhanced','boot','20','path'),
           'Tables':('enhanced','boot','20','path')}
 
 # Same RAM-only binaries. Repeat at the established 26M input phase

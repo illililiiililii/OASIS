@@ -404,3 +404,11 @@ Publish 두 조건은 기존 캐시 사용 구분을 유지하고, PC 재현 시
 [First 호출](compare89syncRefFirst-dispatch.json)은 기본면 복사와 정리 사이에 DMA·W1C 관측이 없었다. 최초 완성은 순번상 한 장 앞서지만 R 기준 2,358틱(72.0ms) 더 늦다. 첫 DMA는 5,504틱 늦어 관측 위상도 바뀌었다. 최초 검정 해결이나 실제 속도 개선으로 인정하지 않는다. 해제 뒤 지도 복귀 확인. [읽기](compare89syncRefFirst-windows.json) · [표본](compare89syncRefFirst-host.json).
 
 재현은 python -B -m check89_costmap RefFirst, compare89syncRefFirst를 대상으로 기존 5개 후처리, check89_costmap report RefFirst와 check89_overlap RefFirst 순서다. 두 가상 설치를 다시 만들지 않았다.
+
+## 06:32 · 직렬 로그 재탐색 줄이기
+
+가상 CE 창의 [TailPreview](../../../../tools/oasis89_preview.py)는 현재 UART 전체의 바이트 사본을 만든 뒤 이전 기록과 앞부분이 정확하게 일치하고 길이가 늘었을 때만 추가 구간을 센다. 자른 지점과 겹치는 각 문구의 길이−1바이트를 다시 검사한다. 같은 문구가 자기 자신과 겹치는 경우는 이 방식에서 제외한다. 길이가 줄거나 앞부분이 바뀌면 전체 검사를 사용한다. 기존 프레임 관측·저장 순서와 기본 실행 경로를 유지했다.
+
+[단위 시험](../../../../tests/test_oasis89_preview.py) 4건에서 모든 분할점, 500회 결정적 변경, 짧아짐과 앞부분 변경, RGB 원본 일치를 검증했다. [별도 구간 시험](tailpreview89.json)은 PublishFast의 가상 직렬 출력 735,554 B를 256개 길이로 늘리며 두 구현의 모든 반환값을 대조했다. 6번씩 교대로 실행한 벽시계 중앙값은 712.61→31.46ms다. 다른 가상 시험이 진행 중이었다. 이 시간은 직렬 기록 처리만 측정한 값이다.
+
+개발 환경에서 python -B -m unittest test_oasis89_preview, 새 기록에 한해 check89_tailpreview로 재현한다. 기존 check89_invariance publish의 비교 결과는 변하지 않았다. 다음은 별도 이름으로 Tail, RepeatFast, CacheOnly, RepeatPlain을 역순 대조한다. 실행 중 샘플 수나 안전 기준을 낮추지 않는다.

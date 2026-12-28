@@ -5,7 +5,7 @@ from unittest import TestCase
 from types import SimpleNamespace
 import re
 from PIL import Image
-from oasis89_preview import Preview
+from oasis89_preview import Preview,TailPreview,STAGES,MARKS
 from oasis54_home import Home
 
 
@@ -31,6 +31,39 @@ class Check(TestCase):
         check()
         raw.clear()
         check()
+
+    def test_tail_every_join(self):
+        for token in (*STAGES,*MARKS,b'O54 D0000 B1234'):
+            for split in range(len(token)+1):
+                with self.subTest(token=token,split=split):
+                    ref,p=Preview(),TailPreview()
+                    raw=bytearray(token+token[:split])
+                    self.assertEqual(p.observe(raw),ref.observe(raw))
+                    raw.extend(token[split:]+token)
+                    self.assertEqual(p.observe(raw),ref.observe(raw))
+                    self.assertEqual(p.appends,1)
+                    self.assertEqual(p.observe(raw),ref.observe(raw))
+                    self.assertEqual(p.uart_hits,1)
+                    raw[0]=0
+                    raw.extend(token)
+                    self.assertEqual(p.observe(raw),ref.observe(raw))
+                    self.assertEqual(p.appends,1)
+
+    def test_tail_nonappend_fallback(self):
+        from random import Random
+        rng=Random(89)
+        ref,p=Preview(),TailPreview()
+        raw=bytearray()
+        for _ in range(500):
+            op=rng.randrange(9)
+            if op==0:del raw[:rng.randrange(len(raw)+1)]
+            if op==1 and raw:raw[rng.randrange(len(raw))]^=0x80
+            if op>2:
+                raw.extend(rng.choice((*MARKS,*STAGES,b'O54 D0000 B0000',b'O54 D000X B0001',b'\0')))
+            self.assertEqual(p.observe(raw),ref.observe(raw))
+        self.assertEqual(p.uart_total,ref.uart_total)
+        self.assertEqual(p.uart_hits,ref.uart_hits)
+        self.assertEqual(p.report()['snapshot_bytes'],len(raw))
 
     def test_same_rgb_and_status(self):
         preview=Preview()

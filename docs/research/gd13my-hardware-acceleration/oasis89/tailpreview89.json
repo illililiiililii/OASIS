@@ -1,0 +1,30 @@
+{
+  "physical": false,
+  "source": "a0bab946d1efbee4a73b7b12f0bb299b1a113ba5917105c3290f776031af2a0c",
+  "size": 735554,
+  "samples": 256,
+  "step": "floor(size*i/256)",
+  "compared": 1536,
+  "times_ns": {
+    "Preview": [
+      705839600,
+      713788100,
+      711427000,
+      735769300,
+      705084400,
+      720726000
+    ],
+    "TailPreview": [
+      31230400,
+      32272700,
+      31682500,
+      30831100,
+      31179400,
+      32515300
+    ]
+  },
+  "median_ns": {
+    "Preview": 712607550.0,
+    "TailPreview": 31456450.0
+  }
+}

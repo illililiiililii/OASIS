@@ -147,9 +147,13 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     machine=Origin89
-    strict=tag in ('compare89syncPublish','compare89syncPublishFast')
+    tail_preview=tag=='compare89syncTail'
+    strict=tag in ('compare89syncPublish','compare89syncPublishFast','compare89syncTail',
+                   'compare89syncRepeatFast','compare89syncCacheOnly','compare89syncRepeatPlain')
     cadence=strict or tag in ('compare89syncCadence','compare89syncCadenceFast')
-    fast_preview=tag in ('compare89syncCadenceFast','compare89syncPublishFast')
+    fast_preview=tail_preview or tag in ('compare89syncCadenceFast','compare89syncPublishFast',
+                                         'compare89syncRepeatFast','compare89syncCacheOnly')
+    fast_cells=fast_preview and tag!='compare89syncCacheOnly'
     serial=cadence or tag in ('compare89syncSerial','compare89syncSerialCells')
     if serial and (not replay or (profile,mode,at,trace,panel)!=('enhanced','boot','20','trace','path')):
         raise ValueError('separate disconnected serial pair only')
@@ -223,13 +227,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 if tag=='compare89syncGrouped':
                     from oasis89_snap import Snapshots
                     g.guest_exceptions.snapshots=Snapshots(g.cpu)
-                if fast_preview or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_cells or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import address_registers
                     stack.enter_context(address_registers(g.cpu))
-                if fast_preview or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_cells or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_registers
                     stack.enter_context(scalar_registers(g.cpu))
-                if fast_preview or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_cells or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_writes
                     stack.enter_context(scalar_writes(g.cpu))
             g.panel_trace=panel=='panel'
@@ -261,8 +265,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 g.strict_publication89=True
                 g.replace_retries89=0
             if trace=='fast' or fast_preview:
-                from oasis89_preview import Preview
-                g.preview89=Preview()
+                from oasis89_preview import Preview,TailPreview
+                g.preview89=TailPreview() if tail_preview else Preview()
             g.bind(trace in ('trace','native','meter','fast'))
             if trace in ('meter','fast'):
                 from oasis89_cost import Cost89
@@ -275,10 +279,11 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if cadence:meta['preview_ticks']=g.preview_ticks
             if strict:meta['strict_publication']=True
             if fast_preview:meta['preview_cache']=True
+            if tail_preview:meta['uart_suffix']=True
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
-            if fast_preview or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
-            if fast_preview or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):meta['scalar_cells']=True
-            if fast_preview or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):meta['write_cell']=True
+            if fast_cells or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
+            if fast_cells or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):meta['scalar_cells']=True
+            if fast_cells or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):meta['write_cell']=True
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
