@@ -39,6 +39,9 @@ def classify(name,r):
 class Observed(Navi):
     def route_begin(self):
         super().route_begin()
+        self.observe_owners()
+
+    def observe_owners(self):
         self.changes=[]
         self.disp=Counter()
         self.last_values={}

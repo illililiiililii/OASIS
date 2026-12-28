@@ -38,3 +38,20 @@ class Owner(unittest.TestCase):
         self.assertTrue(g.closing.is_set())
         self.assertTrue(g.stop_reason)
         self.assertEqual(g.phase,'park')
+
+
+class UnconnectedReference(unittest.TestCase):
+    def test_button_missing_is_independent_of_terrain_and_clock(self):
+        from check89_maphome import distinct,reference,MAP,ENTRY,CLOCK,map_match
+        stock=reference('base-map.png',MAP)
+        current=stock.copy()
+        current.paste((255,255,255),CLOCK)
+        self.assertTrue(map_match(current,stock))
+        current.paste((0,0,0),ENTRY)
+        self.assertFalse(map_match(current,stock))
+        delta=distinct(current,stock)
+        self.assertTrue(delta['entry_changed'])
+        self.assertEqual(delta['other_pixels'],0)
+        current.putpixel((205,138),(255,0,128))
+        self.assertEqual(distinct(current,stock)['other_pixels'],1)
+        self.assertFalse(map_match(current,stock))
