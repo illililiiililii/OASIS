@@ -1,0 +1,127 @@
+"""RBMedia isolation within a private .061 rollback overlay. Never write the journal or disk."""
+from hashlib import sha256
+from itertools import groupby
+from struct import pack_into, unpack_from
+from check88_live import paths, expected, read_sectors, mount, read_files, lab, v, ExitStack
+from oasis88_package import TARGET
+from audit_gd13my_oem_app import allocation_stats
+from gates46_resume import Partition
+
+DATA = 12288
+END = 512002
+BLOCKS = (78216449 + 511) // 512
+
+
+def runs(chain):
+    return [(q[0][1], len(q)) for _, items in groupby(enumerate(chain), key=lambda x:x[1]-x[0])
+            if (q := list(items))]
+
+
+def plan(original, start, mode):
+    """Same first cluster, free bitmap, length and count of occupied clusters in both controls."""
+    if mode not in ('linear', 'cuts'):
+        raise ValueError(mode)
+    lengths=[n for _,n in runs(original)]
+    assert len(lengths)==27 and len(original)==BLOCKS and 2<=start<=END-BLOCKS
+    if mode=='linear':
+        return list(range(start,start+BLOCKS))
+    # Keep logical run lengths (including the short final sector) but permute disk order.
+    off=start
+    mapping={}
+    for i in [0]+list(range(26,0,-1)):
+        mapping[i]=off
+        off+=lengths[i]
+    new=[c for i,n in enumerate(lengths) for c in range(mapping[i],mapping[i]+n)]
+    assert sorted(new)==list(range(start,start+BLOCKS))
+    assert [n for _,n in runs(new)]==lengths
+    return new
+
+
+def describe(fs):
+    entry=next(p for p in fs.walk.files() if p.casefold()==TARGET)
+    parent=fs._get_dir_entry(entry.rsplit('/',1)[0])
+    record=fs._get_dir_entry(entry)
+    assert record.filesize==78216449
+    chain=list(fs.fs.get_cluster_chain(record.get_cluster()))
+    assert len(chain)==len(set(chain))==BLOCKS and min(chain)>=2 and max(chain)<END
+    return chain,bytes(record)[-32:],list(fs.fs.get_cluster_chain(parent.get_cluster()))
+
+
+def relocate(image,parts,sectors,mode,reference):
+    """Controls are only for a fixed virtual FAT32 geometry and a complete stock APP."""
+    if not __debug__ or mode not in ('linear','cuts') or len(reference)!=119:
+        raise ValueError('unsupported layout fixture')
+    lo,hi=parts[0]['lba']
+    assert lo==lab.DISK_START_LBA+2048 and hi-lo+1==524288
+    delta=sectors.copy()
+    volume=Partition(image,(lo,hi),delta,True)
+    with mount(image,parts,sectors,0) as fs:
+        assert read_files(fs)==reference
+        chain,entry,parent=describe(fs)
+        old=set(chain)
+        free=lambda c: c in old or fs.fs.fat[c]==0
+        region=next(cs for ok,g in groupby(range(2,END),key=free)
+                    if ok and len(cs:=list(g))>=BLOCKS)
+        new=plan(chain,region[0],mode)
+    sec=volume.sector
+    b=sec(lo)
+    assert unpack_from('<HBHB',b,11)==(512,1,3072,2) and unpack_from('<I',b,36)[0]==4608
+    def write(k,data):
+        assert 0<=k<=hi-lo and len(data)==512
+        delta[lo+k]=bytes(data)
+    def data(c):
+        return DATA+c-2
+    slots=[(data(c),j) for c in parent for j in range(0,512,32)
+           if sec(lo+data(c))[j:j+32]==entry]
+    (k,j),=slots
+    m=bytearray(sec(lo+k))
+    pack_into('<H',m,j+20,new[0]>>16)
+    pack_into('<H',m,j+26,new[0]&65535)
+    write(k,m)
+    fat=bytearray(b''.join(sec(lo+i) for i in range(3072,7680)))
+    assert all(fat[i*512:(i+1)*512]==sec(lo+7680+i) for i in range(4608))
+    for c in chain:
+        pack_into('<I',fat,c*4,0)
+    for c,n in zip(new,new[1:]+[0x0fffffff],strict=True):
+        pack_into('<I',fat,c*4,n)
+    for i in range(4608):
+        buf=fat[i*512:(i+1)*512]
+        if sec(lo+3072+i)!=buf:
+            for base in (3072,7680):
+                write(base+i,buf)
+    # Read from the original even if the old and new cluster ranges overlap.
+    source=Partition(image,(lo,hi),sectors)
+    for c,d in zip(chain,new,strict=True):
+        write(data(d),source.sector(lo+data(c)))
+    with mount(image,parts,delta,0) as fs:
+        assert read_files(fs)==reference and describe(fs)[0]==new
+    blob=b''.join(sec(i) for i in range(lo,hi+1))
+    stats=allocation_stats(blob,END-2)
+    assert not stats['unowned'] and not stats['bad']
+    proof=dict(mode=mode,before=runs(chain),after=runs(new),parent_sector=k,
+               sha256=sha256(blob).hexdigest(),files=len(reference),ownership=stats,
+               allocation=sha256(bytes(x!=0 for x in memoryview(fat).cast('I'))).hexdigest())
+    return delta,proof
+
+
+def verify():
+    js=paths('enhanced','branch-cold')
+    with ExitStack() as stack:
+        stack.enter_context(lab.hold(lab.STOCK,lab.MEDIA,js))
+        image=v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
+                                    stack.enter_context(lab.STOCK.open('rb')))
+        parts,original=read_sectors(image,js)
+        a,b=[relocate(image,parts,original,m,expected('full119')) for m in ('linear','cuts')]
+        assert a[1]['allocation']==b[1]['allocation'] and a[1]['sha256']!=b[1]['sha256']
+        assert a[1]['after'][0][0]==b[1]['after'][0][0]
+        start=parts[0]['lba'][0]
+        sectors={start+DATA+c-2 for c in range(*[a[1]['after'][0][0],a[1]['after'][0][0]+BLOCKS])}
+        for i in set(a[0])|set(b[0]):
+            if i not in sectors and not start+3072<=i<start+DATA:
+                assert a[0].get(i)==b[0].get(i)
+        for _,p in (a,b):
+            print(p['mode'],p['after'][0],len(p['after']),p['allocation'],p['sha256'],p['ownership'])
+
+
+if __name__=='__main__':
+    verify()
