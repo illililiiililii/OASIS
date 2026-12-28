@@ -16,6 +16,8 @@ def prefix(args):
     profile=usb==HOME/'A010-select12pc-PC-HOLD'
     if profile and Path(opt('--frame')).parent.parent==HOME/'enhanced89slimW':
         profile='compact'
+    elif profile and Path(opt('--frame')).parent.parent==HOME/'enhanced89firstW':
+        profile='priority'
     work,folders,pins,_,_=selection(profile)
     assert __debug__ and work.resolve()==work
     cold=work

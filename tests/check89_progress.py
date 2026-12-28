@@ -45,11 +45,12 @@ def record(folder,pin=None):
 
 
 def run(tag):
-    if not __debug__ or tag not in ('slim','select'):raise ValueError('private trials only')
+    if not __debug__ or tag not in ('slim','select','first'):raise ValueError('private trials only')
     from check89_window_oem import HOME,BASELINE,SLIM
     from oasis88_package import DOC
     def path(side):
-        return HOME/('enhanced89'+tag+side)/'install-prepared'
+        folder='select' if tag=='first' and side=='A' else tag
+        return HOME/('enhanced89'+folder+side)/'install-prepared'
     old,usb=record(path('A'),SLIM if tag=='slim' else BASELINE)
     new,win=record(path('W'))
     ref=win['window89']['reference']

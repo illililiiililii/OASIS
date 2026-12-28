@@ -106,7 +106,7 @@ def factory89(final,*,enhanced=False):
     raise ValueError(final)
 
 
-SELECTIVE={'factory89':False,'select89':True,'slim89':'compact'}
+SELECTIVE={'factory89':False,'select89':True,'slim89':'compact','first89':'priority'}
 
 
 def source(kind):
@@ -146,14 +146,14 @@ def report(kind):
     if kind=='rear89' and partner!='full119':
         raise ValueError('modified RBMedia requires full rollback')
     assert seed==receipt['seed'] and len(ref)==119 and ref==expected(partner)
-    variants={'factory89':installed_factory89,'select89':installed89,'delta89':installed_delta89,'rear89':installed89}
+    variants={'factory89':installed_factory89,'select89':installed89,'first89':installed89,'delta89':installed_delta89,'rear89':installed89}
     if kind=='slim89':
         from oasis89_delta import COMPACT
         candidate=installed89()|{TARGET:bytes.fromhex(COMPACT)}
         assert installed_factory89(enhanced='compact')==candidate
     else:
         candidate=variants[kind]() if kind in variants else expected(kind)
-    if kind=='select89':assert installed_factory89(enhanced=True)==candidate
+    if kind in ('select89','first89'):assert installed_factory89(enhanced=SELECTIVE[kind])==candidate
     assert len(candidate)==125
     result=dict(kind=kind,prefs=PREF,pins=[h for _,h in js],path='stock Type 2 / OEM menu / install / cold / OEM menu / restore / cold')
     for n,(side,phase) in enumerate([('install','prepared'),('install','applied'),('install','cold'),

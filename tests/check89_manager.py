@@ -76,7 +76,11 @@ def run(key):
         assert pair(sec(directory),224,MANAGER)==original
         tombstone=bytearray(sec(directory)[192:256])
         tombstone[0]=tombstone[32]=229
-        enhanced=bool(SELECTIVE[name])
+        ahead=SELECTIVE[name]=='priority' and key==name
+        bitmap_first=bool(SELECTIVE[name]) and not ahead
+        if ahead:
+            with mount(image,parts,data,0) as fs:
+                prior_bg=entry(fs,'/application/bgnavi.bmp')
         short,=[i for i in range(0,512,32) if sec(ROOT)[i:i+11]==b'INSTALL A  ']
         rows=[]
         end=None
@@ -112,7 +116,7 @@ def run(key):
                     assert pair(sec(directory),224,MANAGER)==exe
                     if not cluster(exe) and exe[28:]==bytes(4):
                         phase='empty'
-                        if enhanced and rows[-1]['phase']=='deleted':
+                        if bitmap_first and rows[-1]['phase']=='deleted':
                             with mount(image,parts,data,0) as fs:
                                 bg=entry(fs,'/application/bgnavi.bmp')
                             with mount(image,parts,data|final,0) as fs:
@@ -135,7 +139,14 @@ def run(key):
                     break
         assert end
         phases=[r['phase'] for r in rows]
-        if not enhanced:assert phases.count('deleted')==1
+        if not bitmap_first:assert phases.count('deleted')==1
+        if ahead:
+            # The new manager must already be complete before the old bitmap changes.
+            with mount(image,parts,data,0) as fs:
+                assert prior_bg==entry(fs,'/application/bgnavi.bmp')
+            assert chain_quality(sec,prior_bg[1])==[len(prior_bg[1])]*2
+            with mount(image,parts,data|final,0) as fs:
+                assert prior_bg[0]!=entry(fs,'/application/bgnavi.bmp')[0]
         assert phases[0]=='deleted' and 'empty' in phases and 'published' in phases
         assert phases==sorted(phases)
         assert all(r['links']!=[len(new)]*2 for r in rows[:-1])

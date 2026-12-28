@@ -13,6 +13,7 @@ PINS=(('d99f0796fc6b3339f7cec8150cbf930a6cacaf754ad6675cc2767a19c95b441b',
 
 
 def budget_for(enhanced):
+    if enhanced=='priority':return [323427,323403]
     if enhanced=='compact':return [323418,323403]
     if type(enhanced) is not bool:raise ValueError('unknown candidate')
     return [323427,323403] if enhanced else [326369,326359]
@@ -24,6 +25,9 @@ def selection(enhanced):
         from check89_candidate import FOLDERS as folders, ARCHIVES as archives, REPLACED as changed
         from check89_candidate import PINS as pins, WORK as work
         assert len(changed)==12 and CHANGED<changed
+        if enhanced=='priority':
+            from check89_priority import WORK as first, UP, PIN, WITNESS
+            return first,(UP,folders[1]),(WITNESS,pins[1]),(PIN,archives[1]),changed
         if enhanced=='compact':
             from check89_slim import WORK as slim, UP, PIN, WITNESS
             return slim,(UP,folders[1]),(WITNESS,pins[1]),(PIN,archives[1]),changed
@@ -106,5 +110,5 @@ def main(enhanced=False,reopen=False):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--enhanced'],['--compact'],['--reopen-factory']):raise ValueError('no device, image or path parameters')
-    main('compact' if '--compact' in sys.argv else '--enhanced' in sys.argv,'--reopen-factory' in sys.argv)
+    if sys.argv[1:] not in ([],['--enhanced'],['--compact'],['--priority'],['--reopen-factory']):raise ValueError('no device, image or path parameters')
+    main('priority' if '--priority' in sys.argv else 'compact' if '--compact' in sys.argv else '--enhanced' in sys.argv,'--reopen-factory' in sys.argv)

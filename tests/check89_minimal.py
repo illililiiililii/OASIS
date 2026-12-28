@@ -108,7 +108,7 @@ def commands(install,restore,continued=False,*,historical=False):
     playback=json.loads(old.read_bytes())
     cmd=playback['ui_commands'][0]['command']
     assert cmd==['tap','400','390']
-    if install in (HOME/'A010-select18pc-PC-HOLD',HOME/'A010-compact18pc-PC-HOLD'):
+    if install in (HOME/'A010-select18pc-PC-HOLD',HOME/'A010-compact18pc-PC-HOLD',HOME/'A010-first18pc-PC-HOLD'):
         assert restore==HOME/'A010-select12pc-PC-HOLD' and not continued
         # This candidate retains the enhanced consent artwork at y=390.
     else:

@@ -46,7 +46,10 @@ FOLDERS=tuple(HOME/('A010-factory'+n+'pc-PC-HOLD') for n in ('12','6'))
 
 
 def stage(*,enhanced=False):
-    if enhanced=='compact':
+    if enhanced=='priority':
+        from check89_priority import UP,PIN,only_install
+        pins,folders,recipe,undo=(PIN,),(UP,),only_install,None
+    elif enhanced=='compact':
         from check89_slim import UP,PIN,only_install
         pins,folders,recipe,undo=(PIN,),(UP,),only_install,None
     elif enhanced:

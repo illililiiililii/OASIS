@@ -36,7 +36,8 @@ def bind(args):
     out=Path(value('--frame')).parent
     assert out.resolve()==out and out.name in ('install-prepared','restore-prepared')
     slim=out.parent==HOME/'enhanced89slimW'
-    if not slim and out.parent!=HOME/'enhanced89selectW':
+    ahead=out.parent==HOME/'enhanced89firstW'
+    if not slim and not ahead and out.parent!=HOME/'enhanced89selectW':
         raise ValueError('unexpected USB window test path')
     assert args[1]==str(OPS) and OPS.resolve()==OPS
     assert value('--stop-after')=='prepared' and value('--seconds')=='3000'
@@ -48,6 +49,7 @@ def bind(args):
     first=out.name=='install-prepared'
     assert Path(value('--ui-replay'))==(REPLAY if first else out.parent/'consent.json')
     up='A010-compact18pc-PC-HOLD' if slim else 'A010-select18pc-PC-HOLD'
+    if ahead:up='A010-first18pc-PC-HOLD'
     assert Path(value('--staged-usb'))==HOME/(up if first else 'A010-select12pc-PC-HOLD')
     basis=HOME/('enhanced89slimA' if slim else 'enhanced89selectA')/'install-prepared/report.json'
     raw=basis.read_bytes()

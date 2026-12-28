@@ -57,6 +57,7 @@ class OemTransport(unittest.TestCase):
                          'requires the archived .061 run')
     def test_bench_gate(self):
         self.check_target(True,'enhanced89selectW',1988,128,1048576)
+        self.check_target('priority','enhanced89firstW',1988,128,1048576)
 
     @unittest.skipUnless((HOME/'enhanced89slimA/install-prepared/report.json').is_file(),
                          'requires compact stopped run')

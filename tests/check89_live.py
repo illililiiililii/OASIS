@@ -203,8 +203,8 @@ def run(profile,mode,at,trace,tag,panel='none'):
                 from check89_path import Dispatch
                 if trace!='trace':raise ValueError('require CPU observations')
                 g.dispatch89=Dispatch(g,app)
-            g.layout='A009' if profile in ('base','enhanced','rear89','select89','slim89') else 'stock'
-            g.trace_home=profile in ('enhanced','rear89','select89','slim89')
+            g.layout='A009' if profile in ('base','enhanced','rear89','select89','first89','slim89') else 'stock'
+            g.trace_home=profile in ('enhanced','rear89','select89','first89','slim89')
             g.wait_for_navigation=True
             t=int(at)*1000000
             g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),

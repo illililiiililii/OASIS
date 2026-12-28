@@ -107,6 +107,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     folder.mkdir()
     command=[sys.executable]
     profile={WORK/'astra88/enhanced89selectW':(1988,128,1048576),
+             WORK/'astra88/enhanced89firstW':(1988,128,1048576),
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     if stage:
         if stage=='prepared' and profile:
