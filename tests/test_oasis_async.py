@@ -168,6 +168,70 @@ class Handoff(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'arena'):
             self.contender()
 
+    def test_arm_rx_arrives_while_copying_surface(self):
+        self.dsp.issue(0x803, 12)
+        self.dsp.job.result(3)
+        write = self.arm.mem_write
+        def inject(target, data):
+            write(target, data)
+            if target == DEST:
+                pack_into('<I', self.arm.mem[RING], 0x54, 2)
+        self.arm.mem_write = inject
+        with self.assertRaises(ValueError):
+            self.dsp.poll()
+        self.assertNotIn(RING, self.arm.writes)
+        self.assertEqual(self.arm.mem_read(RING+0x54,4), pack('<I', 2))
+        self.assertTrue(self.dsp.failed)
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError, 'arena'):
+            self.contender()
+
+    def test_stale_boot_acknowledgment(self):
+        arm = Arm()
+        arm.mem[BASE][0x804:0x808] = b'busy'
+        opts = SimpleNamespace(pa=RING, surface=Surface(), current_tag=0x802, fault=None)
+        arm.mem_write = lambda address, data: None
+        with self.assertRaisesRegex(ValueError, 'alive'):
+            temp = Independent(opts, arm, worker, BASE, 4096)
+            self.addCleanup(temp.close)
+        self.assertIsNone(opts.arena)
+        with self.assertRaisesRegex(RuntimeError, 'arena'):
+            Independent(opts, arm, worker, BASE, 4096)
+
+    def test_short_queue_never_reaches_control_worker(self):
+        self.opts.current_tag = 0x804
+        read = self.arm.mem_read
+        self.arm.mem_read = lambda addr, n: read(addr, n-1 if addr==RING else n)
+        with self.assertRaises(ValueError):
+            self.dsp.send(0x804)
+        self.assertNotIn(RING, self.arm.writes)
+        self.assertTrue(self.dsp.failed)
+        self.assertEqual(len(self.dsp.mem.ring), 65536)
+
+    def test_boot_image_must_be_complete_before_starting_worker(self):
+        arm = Arm()
+        read = arm.mem_read
+        arm.mem_read = lambda addr, n: read(addr, n-1 if addr==BASE else n)
+        opts = SimpleNamespace(pa=RING, surface=Surface())
+        with self.assertRaisesRegex(ValueError, 'short DSP boot image'):
+            Independent(opts, arm, worker, BASE, 4096)
+        self.assertFalse(hasattr(opts, 'worker'))
+
+    def test_short_output_snapshot_fails_before_dma(self):
+        read = self.arm.mem_read
+        self.arm.mem_read = lambda addr, n: read(addr, n-1 if addr==DEST else n)
+        with self.assertRaisesRegex(ValueError, 'short ARM'):
+            self.dsp.issue(0x803, 12)
+        self.assertTrue(self.dsp.failed)
+        self.assertIsNone(self.dsp.job)
+
+    def test_queue_address_pinned_independently_of_both_options(self):
+        self.dsp.mem.pa = self.opts.pa = RING + 4096
+        with self.assertRaisesRegex(ValueError, 'mapping'):
+            self.dsp.issue(0x803, 12)
+        self.assertTrue(self.dsp.failed)
+        self.assertIsNone(self.dsp.job)
+
     def test_handback_surface_drop(self):
         self.assert_damaged_handoff(DEST,'drop')
 

@@ -70,7 +70,11 @@ class Independent:
         self.owner = get_ident()
         self.cpu, self.options = cpu, options
         self.surface = options.surface
-        self.mem = Shadow(options.pa, base, bytes(cpu.mem_read(base, size)))
+        self.queue_pa = options.pa
+        image = bytes(cpu.mem_read(base, size))
+        if len(image) != size:
+            raise ValueError('short DSP boot image')
+        self.mem = Shadow(self.queue_pa, base, image)
         self.mem.ring = self.ring()
         self.session = execute(options, self.mem)
         self.job = None
@@ -85,21 +89,32 @@ class Independent:
         try:
             options.arena = self.mem.oasis_arena
             self.executor.submit(next, self.session).result()
-            if not self.owns_shadow() or self.mem.pa != self.options.pa:
+            if not self.owns_shadow() or not self.mem.pa == self.options.pa == self.queue_pa:
                 raise ValueError('changed DSP boot mapping')
             if self.mem.alive is None:
                 raise ValueError('no stock alive store')
-            cpu.mem_write(base+0x804, self.mem.alive)
+            alive = self.mem.alive
+            cpu.mem_write(base+0x804, alive)
+            if (bytes(cpu.mem_read(base+0x804, 4)) != alive or self.mem.alive != alive
+                    or not self.owns_shadow() or self.mem.pa != self.queue_pa
+                    or self.options.pa != self.queue_pa):
+                raise ValueError('unverified DSP alive handoff')
         except BaseException:
             self.failed = True
             self.close()
             raise
 
     def ring(self):
-        if self.options.pa != self.mem.pa:
+        shadow = self.mem
+        if self.options.pa != self.queue_pa or shadow.pa != self.queue_pa:
             self.failed = True
             raise ValueError('changed DSP queue mapping')
-        return bytes(self.cpu.mem_read(self.mem.pa, 65536))
+        ring = bytes(self.cpu.mem_read(self.queue_pa, 65536))
+        if (len(ring) != 65536 or self.mem is not shadow or shadow.pa != self.queue_pa
+                or self.options.pa != self.queue_pa):
+            self.failed = True
+            raise ValueError('short or redirected DSP ring')
+        return ring
 
     def owns_shadow(self):
         return (self.options.surface is self.surface and
@@ -110,13 +125,18 @@ class Independent:
                 not self.owns_shadow()):
             raise RuntimeError('invalid DSP session or thread')
 
-    def _commit_ring(self):
+    def _commit_ring(self, previous):
         # Do not turn a missing or partial ARM write into a mailbox reply.
         # self.failed remains set until all readback and mapping checks pass.
         shadow=self.mem
         addr,ring=shadow.pa,shadow.ring
         if len(ring)!=65536 or not self.owns_shadow() or addr!=self.options.pa:
             raise ValueError('changed DSP queue mapping')
+        # A guest callback can publish a newer RX while the worker result
+        # is copied. A readback only *after* writing would erase that evidence.
+        if (self.ring() != previous or self.closed or not self.owns_shadow()
+                or self.mem is not shadow or shadow.ring != ring):
+            raise ValueError('ARM ring changed before DSP publication')
         self.cpu.mem_write(addr,ring)
         if (self.closed or self.mem is not shadow or self.ring()!=ring or
                 self.closed or self.mem is not shadow or shadow.pa!=addr or
@@ -128,10 +148,11 @@ class Independent:
         self.check()
         if self.job or self.options.current_tag == 0x803:
             raise RuntimeError('command during DSP lease')
-        self.mem.ring = self.ring()
         self.failed = True
+        previous = self.ring()
+        self.mem.ring = previous
         result = self.executor.submit(self.session.send, value).result()
-        self._commit_ring()
+        self._commit_ring(previous)
         self.failed = False
         return result
 
@@ -169,6 +190,9 @@ class Independent:
         self.identity = p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token
         self.span = PIXELS + (64 if p.rotating else 32)
         self.original = bytes(self.cpu.mem_read(p.dest, self.span))
+        if len(self.original) != self.span:
+            self.failed = True
+            raise ValueError('short ARM output and token snapshot')
         data = bytes(self.cpu.mem_read(p.src, p.length))
         if self.original[p.token-p.dest:p.token-p.dest+32] != p.header or sha256(data).hexdigest() != p.input_hash:
             raise ValueError('ARM mutated submission')
@@ -252,7 +276,7 @@ class Independent:
             if (self.cpu.mem_read(addr,PIXELS)!=packed or p.dest!=addr or
                     p.foot.size or p.foot.bad or not p.active):
                 raise ValueError('unverified DSP output copy')
-        self._commit_ring()
+        self._commit_ring(self.before)
         self.job = self.original = self.before = None
         self.failed = False
         return reply, self.tick, elapsed
@@ -267,7 +291,7 @@ class Independent:
         self.closed = True
         cpu = self.cpu
         clean = (not self.failed and self.job is None and self.owns_shadow()
-                 and self.options.pa == self.mem.pa)
+                 and self.options.pa == self.mem.pa == self.queue_pa)
         self.resume.set()
         # An abandoned job must finish on its private mappings. Never copy it
         # into a restarted guest or issue an IRQ during teardown.
@@ -284,7 +308,7 @@ class Independent:
             self.job = None
             # Generator finalizers run on the worker. Check again after join
             # before releasing a guest or touching a replacement binding.
-            clean = clean and self.owns_shadow() and self.options.pa == self.mem.pa
+            clean = clean and self.owns_shadow() and self.options.pa == self.mem.pa == self.queue_pa
             if self.options.arena is self.mem.oasis_arena:
                 self.options.split_dma_probe = False
                 self.options.dma_probe = None
