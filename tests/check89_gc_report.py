@@ -26,12 +26,16 @@ def report(tag):
         assert (meta['profile'],meta['mode'],meta['at'])==(profile,mode,int(when)*1000000)
         assert meta['operator89']=='device-poll' and ('dispatcher' in meta)==(panel=='path')
         assert meta.get('exception_groups')==([3,5] if label=='Grouped' else None)
+        strict=('Publish','PublishFast','Tail','RepeatFast','CacheOnly','RepeatPlain')
+        preview=('CadenceFast','PublishFast','Tail','RepeatFast','CacheOnly')
+        cells=('Registers','SerialCells','CadenceFast','PublishFast','Tail','RepeatFast')
+        assert meta.get('uart_suffix') is (True if label=='Tail' else None)
         for key,variant in [('cp15_cells','Tables'),('scalar_cells','Scalars'),('write_cell','Writes')]:
-            assert meta.get(key) is (True if label in (variant,'Registers','SerialCells','CadenceFast','PublishFast') else None)
-        assert meta.get('serial_ticks')==(32768 if label in ('Serial','SerialCells','Cadence','CadenceFast','Publish','PublishFast') else None)
-        assert meta.get('preview_ticks')==(8192 if label in ('Cadence','CadenceFast','Publish','PublishFast') else None)
-        assert meta.get('preview_cache') is (True if label in ('CadenceFast','PublishFast') else None)
-        assert meta.get('strict_publication') is (True if label in ('Publish','PublishFast') else None)
+            assert meta.get(key) is (True if label in (variant,*cells) else None)
+        assert meta.get('serial_ticks')==(32768 if label in ('Serial','SerialCells','Cadence','CadenceFast',*strict) else None)
+        assert meta.get('preview_ticks')==(8192 if label in ('Cadence','CadenceFast',*strict) else None)
+        assert meta.get('preview_cache') is (True if label in preview else None)
+        assert meta.get('strict_publication') is (True if label in strict else None)
         seq=proof['completion']['operator89']
         assert [(a,b) for a,b,_ in seq]==[('consent',contact(label)),('position',16800000),
             ('rear',proof['input']),('clear',proof['input']+1000000),

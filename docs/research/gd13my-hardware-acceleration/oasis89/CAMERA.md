@@ -394,7 +394,7 @@ Publish 두 조건은 기존 캐시 사용 구분을 유지하고, PC 재현 시
 
 ## 06:30 · 같은 125개 파일의 배치 대조
 
-[RefFirst](compare89syncRefFirst.json)와 [RefSelect](compare89syncRefSelect.json)는 순정 동의 화면·입력과 파일 내용, 단절 4곳이 같다. first89는 배치 우선순위를 바꾼 별도 가상 설치다. 변화는 R 요청부터의 32,768 Hz 틱으로 적었다.
+[RefFirst](compare89syncRefFirst.json)와 [RefSelect](compare89syncRefSelect.json)는 개선형 동의 화면의 PNG, 입력 일정과 파일 내용, 단절 4곳이 같다. 순정 대조군과는 동의 화면이 다르다. first89는 배치 우선순위를 바꾼 별도 가상 설치다. 변화는 R 요청부터의 32,768 Hz 틱으로 적었다.
 
 |경로|할당|첫 DMA|화면 복사 및 정리|최초 완성|첫 8쌍|
 |---|---:|---:|---:|---:|---|
@@ -412,3 +412,11 @@ Publish 두 조건은 기존 캐시 사용 구분을 유지하고, PC 재현 시
 [단위 시험](../../../../tests/test_oasis89_preview.py) 4건에서 모든 분할점, 500회 결정적 변경, 짧아짐과 앞부분 변경, RGB 원본 일치를 검증했다. [별도 구간 시험](tailpreview89.json)은 PublishFast의 가상 직렬 출력 735,554 B를 256개 길이로 늘리며 두 구현의 모든 반환값을 대조했다. 6번씩 교대로 실행한 벽시계 중앙값은 712.61→31.46ms다. 다른 가상 시험이 진행 중이었다. 이 시간은 직렬 기록 처리만 측정한 값이다.
 
 개발 환경에서 python -B -m unittest test_oasis89_preview, 새 기록에 한해 check89_tailpreview로 재현한다. 기존 check89_invariance publish의 비교 결과는 변하지 않았다. 다음은 별도 이름으로 Tail, RepeatFast, CacheOnly, RepeatPlain을 역순 대조한다. 실행 중 샘플 수나 안전 기준을 낮추지 않는다.
+
+## 06:40 · 우선 배치에서 정상 복원한 가상 디스크
+
+[FirstUndo](compare89syncRefFirstUndo.json)는 지도와 동의 화면이 순정과 같고 119개 파일을 복원했지만, 자원 파일은 11구간으로 나뉜다. 첫 DMA +65,017틱부터 검정이 남아 #19 +124,012틱(3.785초)에야 번호·경고·가이드가 완성된다. 첫 8쌍은 실패, 해제 후 지도 복귀는 통과했다.
+
+[실제 MMC 관측](compare89syncRefFirstUndo-windows.json)에서 674번 자원의 읽기 구간은 순정 7,944틱에서 73,951틱으로 늘었다. FAT 89개 섹터(+17,185–82,557틱)가 자원 본문(+82,827–90,954틱)보다 앞섰다. [복사](compare89syncRefFirstUndo-dispatch.json) 지연은 순정 1,853틱, 복원 1,868틱이다. 읽기와 다른 초기화가 병행되므로 단일 구간 증가량을 화면 대기 증가량과 합산하지 않는다.
+
+동의 PNG를 대조해 앞의 표기를 정정했다. First와 Select는 동일한 개선형 화면이고 Stock·Basic·FirstUndo가 순정 화면이다. 674번의 768,081 B는 모두 같다. [읽기 검산](../../../../tests/check89_cameramatrix.py)에서 개선형 두 배치는 인접 자원을 읽을 때 첫 7개 섹터가 미리 들어온다. 파일 바이트가 포함된 요청 구간과 함수 하나의 모든 자원 요청 구간을 구별하고 1,501개 섹터를 전부 확인했다.

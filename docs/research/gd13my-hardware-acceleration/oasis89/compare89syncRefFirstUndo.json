@@ -1,0 +1,266 @@
+{
+  "profile": "normalfirst89",
+  "mode": "original",
+  "input": 20000000,
+  "trace": "trace",
+  "breaks": 10,
+  "request": 20000260,
+  "clear": 21000172,
+  "bus": {
+    "alloc": 43778,
+    "dma": 65017,
+    "store_irq_pairs": 290,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 12323,
+    "pcr_off_after_clear": 14322,
+    "release_after_clear": 14782
+  },
+  "hash": "66ed709e145f320bbdbb81f6f282c519d86ad2c2abc6cabb91f2aea2a9cc2275",
+  "first8": "FAIL missing acquisition evidence",
+  "first_image": {
+    "seq": 19,
+    "edge": "dma",
+    "tick": 124012,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_number": {
+    "seq": 19,
+    "edge": "dma",
+    "tick": 124012,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 19,
+    "edge": "dma",
+    "tick": 124012,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 65017,
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 19,
+      "edge": "dma",
+      "tick": 124012,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  ],
+  "pairs": 64,
+  "returned": true,
+  "boot_io": {
+    "requests": 8419,
+    "sectors": 124946,
+    "rb_sectors": 16242,
+    "host_ns": 603052400
+  },
+  "before_dma": {
+    "requests": 67,
+    "sectors": 211,
+    "rb_sectors": 141,
+    "host_ns": 3902300
+  },
+  "post_dma": {
+    "requests": 41,
+    "sectors": 1536,
+    "rb_sectors": 1501,
+    "host_ns": 3219800
+  },
+  "gear_io": {
+    "requests": 109,
+    "sectors": 1755,
+    "rb_sectors": 1642,
+    "host_ns": 7312100
+  },
+  "draw": [
+    [
+      99723,
+      "0x53780",
+      "0x5480002"
+    ],
+    [
+      105696,
+      "0x534e0",
+      "0x5480002"
+    ],
+    [
+      105739,
+      "0x534e0",
+      "0x5480002"
+    ],
+    [
+      105739,
+      "0x5350c",
+      "0x5480002"
+    ],
+    [
+      105747,
+      "0x53510",
+      "0x5480002"
+    ],
+    [
+      105747,
+      "0x5351c",
+      "0x5480002"
+    ],
+    [
+      105896,
+      "0x26c24",
+      "0x5480002"
+    ],
+    [
+      108517,
+      "0x26c28",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x53520",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x53554",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x5314c",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x53168",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x5317c",
+      "0x5480002"
+    ],
+    [
+      108592,
+      "0x53180",
+      "0x5480002"
+    ],
+    [
+      108632,
+      "0x53194",
+      "0x5480002"
+    ],
+    [
+      109458,
+      "0x78d38",
+      "0x5480002"
+    ],
+    [
+      109989,
+      "0x78db4",
+      "0x5480002"
+    ],
+    [
+      109989,
+      "0x7f014",
+      "0x5480002"
+    ],
+    [
+      110034,
+      "0x78290",
+      "0x5480002"
+    ],
+    [
+      121753,
+      "0x78294",
+      "0x5480002"
+    ],
+    [
+      121786,
+      "0x78db8",
+      "0x5480002"
+    ],
+    [
+      121787,
+      "0x78dec",
+      "0x5480002"
+    ],
+    [
+      121787,
+      "0x79090",
+      "0x5480002"
+    ],
+    [
+      121787,
+      "0x790e0",
+      "0x5480002"
+    ],
+    [
+      123655,
+      "0x79104",
+      "0x5480002"
+    ]
+  ],
+  "completion": {
+    "navi_ready_at_R": true,
+    "end": 23500459,
+    "cpu_ns": 400718750000,
+    "wall_ns": 409152649200,
+    "reads": 8545,
+    "screenshots": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    },
+    "operator89": [
+      [
+        "consent",
+        7586601,
+        7586853
+      ],
+      [
+        "position",
+        16800000,
+        16800233
+      ],
+      [
+        "rear",
+        20000000,
+        20000260
+      ],
+      [
+        "clear",
+        21000000,
+        21000172
+      ],
+      [
+        "observe",
+        22000000,
+        22000077
+      ],
+      [
+        "end",
+        23500000,
+        23500197
+      ]
+    ]
+  }
+}
