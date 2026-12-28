@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2026-12-29 06:33 KST · RefFirstUndo·RefUndo의 복원 후 가상 CE 후방 시각을 비교한다. 이어 가상 전화 없는 PC50의 실제 FM 카드와 지도 왕복, PC51의 네 가지 합성 표출, PC 실행 비용을 분리한다. PC48의 지도 홈 복귀는 지정 입력에서 검증했다. 아래의 mtls89map1은 이전 거부 기록이다.
+
 89 재개 · [후방 기본형](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 첫 검정과 첫 8쌍을 따로 확인한다. mtls89map1은 첫 NAVI 후 지도 홈 표시 거부로 정상 종료하지 못했다. 입력 추가 없이 거부 조건부터 분리한다.
 
 89 · [현황](research/gd13my-hardware-acceleration/oasis89/README.md)에서 조기 R 해제 무응답의 IRQ·예외 경계를 확인한다. PC44 안내 중지와 인증된 AAC/안내 가상 세션, [실차 선행 조건](research/gd13my-hardware-acceleration/oasis89/FIELD.md)을 별도로 관리한다. 정상 복원과 21건 꼬리 쓰기는 새 근거 없이 재시험하지 않는다.
