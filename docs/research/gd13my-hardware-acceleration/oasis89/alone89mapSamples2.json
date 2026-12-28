@@ -1,0 +1,81 @@
+{
+  "tag": "alone89mapSamples2",
+  "panel": {
+    "tag": "alone89mapSamples2",
+    "physical": false,
+    "proof": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "6d34e308d8b6585eff0d187c788c8287bbdd7116b9a63438269a489b082880e2",
+      "extra_sectors": 7
+    },
+    "stop": "guest_stopped",
+    "phone": false,
+    "marker": false,
+    "events": [
+      {
+        "tick": 20246142,
+        "name": "sample1",
+        "action": null,
+        "image": "1c0b206968dcceff7ed134946ad90d5e2ab5ba4eb97fafb89c20c9addbe00956",
+        "enter": 1,
+        "leave": 0
+      },
+      {
+        "tick": 20470297,
+        "name": "sample0",
+        "action": null,
+        "image": "06c02434f7fdf5119a0e33cb3921be596122bc8df0a9e62cc093e0081dcde861",
+        "enter": 1,
+        "leave": 0
+      },
+      {
+        "tick": 20576737,
+        "name": "sample2",
+        "action": null,
+        "image": "7952cd37b5879c459f9cb9ef28591fb28ae760c374ec6cb85bec6c7600fb6c23",
+        "enter": 1,
+        "leave": 0
+      },
+      {
+        "tick": 20653027,
+        "name": "sample3",
+        "action": null,
+        "image": "ced17b8f80ebcb10e64cd5b880ba066c6242257367eb742395ae20e3f2e4d667",
+        "enter": 1,
+        "leave": 0
+      }
+    ],
+    "phase": "end",
+    "failed": null,
+    "end": 20653289,
+    "position": null,
+    "ready": 19328549,
+    "late": 19856295,
+    "settings": {
+      "size": 8118,
+      "before": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "after": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+      "different": 0,
+      "offsets": []
+    },
+    "display_mode": 2,
+    "assisted": true
+  },
+  "settings_ok": true,
+  "complete": true,
+  "passed": false,
+  "initial_within_16s": false,
+  "images": {
+    "sample1.png": "cc34c14189fdb76e2df0eaa6ce6a59def7a92d05afddcde2840c6a6f86ab996f",
+    "sample0.png": "76a1cfa83db198e187091d5e6eae5c771215dfe2e8d808f58810bce1894f6f94",
+    "sample2.png": "44e22f5003b0c04c0dd0b054273cf569ce2ddefe506351493820f394418fb1c5",
+    "sample3.png": "90f59320f7517a248285f5ce0aa4872b0ac1a3a8d122d208dcea22c3f8e31b9b"
+  },
+  "cards": {
+    "sample1": "5b845f97c1616defa40f15869366aca0c9f3d744c0ae68a90768a30b3571916e",
+    "sample0": "7ab206349a7587783265604239b83addd2ecdac6c7180a18714c2bdde3709a1d",
+    "sample2": "690d63b4cd743d2bf1f3f1a4712eb77ae0dce379d8418bf9a9ec73ebfc8c8a59",
+    "sample3": "69832fd61e4c9f74bafa8e8cdd78d736682173dde5033b8b390d14f69786d245"
+  }
+}

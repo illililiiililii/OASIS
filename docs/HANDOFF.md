@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:14 KST · [PC51 표출 4장](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 한글·기호·긴 제목·USB 오류와 설정 전체 일치 확인. 초기 28.003초로 시간 판정 실패. Station5와 ARM 회귀 중.
+
 - 07:08 KST · [Station4](research/gd13my-hardware-acceleration/oasis89/alone89mapStation4.json) 설정 두 바이트 차이, Samples1 내비 미진입. 독립 지도 시험과 같은 모드 2 실행 보조로 PC51 Samples2와 PC50 Station5 진행 중. 다음은 PC 성능 역순 비교.
 
 - 06:55 KST · PC50 Station4는 초기 비활성 LCD로 시간 초과. 추가 수집은 진단용. 별도 PC51부터는 순정 내비 응답 기준으로 관찰하며 설정 8,118 B 직접 비교와 16초 한계 유지.
