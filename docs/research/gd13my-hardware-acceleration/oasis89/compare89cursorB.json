@@ -1,0 +1,100 @@
+{
+  "source": "compare89cursorB",
+  "profile": "normalrear89",
+  "pins": [
+    "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+    "6686808730bc8459f99a56f721c28f6114cc99b96d8aab642342be8a129987ce",
+    "ede0940f5d98f4a5eae33b3af8d48bc507e91289f1ebda2d3df3fe92101b95bd",
+    "187fe860dbbec0fd3e0952e1f79ff9940355e69a808441e00a645e07f131aa1e",
+    "1d0e270b7ef5dcd713da065397483b21e334dce6ed93c056e29a2b23f71fc058",
+    "dcbe01163d8650469ecc648eaa3feb31251bcca3f1e4b9808fad1223d2e4c1ea",
+    "e6ec8c95119b899fa171ee265d51fed472a493ff41174b3447f6592e21acb2b1"
+  ],
+  "trace": "d56a3f4ded31f91c621902123a69549335d45bd4126945ab3e0eb262ccf64c21",
+  "front": "15cb9d3a90d1fcb8a8f77d42efb596af04707c15c597dbaf4f64af9a48f5a215",
+  "first8": "FAIL missing acquisition evidence",
+  "pairs": 64,
+  "full": {
+    "seq": 34,
+    "edge": "dma",
+    "tick": 169367,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "returned": true,
+  "elapsed": 407918942500,
+  "service_points": 575,
+  "owner": "0x53d0002",
+  "copy_points": 116,
+  "other_thread_points": 12,
+  "copy_code": {
+    "0xc08e9efc": 49,
+    "0xc08ea168": 50,
+    "0xc08ea13c": 7,
+    "0xc08ea1dc": 8,
+    "0xc08e9ef0": 1,
+    "0xc08ea130": 1
+  },
+  "call": [
+    167360,
+    169204
+  ],
+  "ddi": [
+    167374,
+    168255
+  ],
+  "progress_bytes": [
+    0,
+    763200
+  ],
+  "virtual": [
+    "0xd3a40000",
+    "0xd6570000"
+  ],
+  "physical_base": "0x84000000",
+  "pitch": [
+    3200,
+    1600
+  ],
+  "edges_in_call": [],
+  "around": [
+    [
+      33,
+      "dma",
+      165959,
+      0
+    ],
+    [
+      33,
+      "w1c",
+      165980,
+      0
+    ],
+    [
+      34,
+      "dma",
+      169367,
+      360777
+    ],
+    [
+      34,
+      "w1c",
+      169376,
+      360777
+    ],
+    [
+      35,
+      "dma",
+      172513,
+      360777
+    ],
+    [
+      35,
+      "w1c",
+      172526,
+      360777
+    ]
+  ]
+}

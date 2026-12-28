@@ -16,7 +16,11 @@ def position(row):
     if pc==0xc08ea168:
         assert 1<=r[2]<=25
         col=1600-64*r[2]
-    elif pc in (0xc08e9efc,0xc08ea13c):
+    elif pc in (0xc08ea130,0xc08e9ef0,0xc08e9efc,0xc08ea13c):
+        # MOV r0,r6 / MOV r1,r8 / BL 9ef0 prefetches before either
+        # row pointer advances. At ADD r1,r0,r1 the arguments are live.
+        if pc==0xc08e9ef0:
+            assert r[0]==r[6] and r[1]==1600
         col=0
     elif pc in (0xc08ea1dc,0xc08ea1b4):
         col=1600

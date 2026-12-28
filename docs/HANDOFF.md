@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:10 KST · cursor89B 첫 전체 34번. 호출 진입 차이 94,649틱, 호출 구간은 오히려 28틱 짧다. pilot89sync 및 delta89runB 실행 중.
+
 - 21:05 KST · wire / lead / plane의 인증 가상 세션과 ARM 등 19개 검증. 단말 미사용. 다음은 고유 AAC 구간과 실제 표시를 대조한다. delta89runB·cursor89B 계속. NumPy 2.5.5를 Workspace/astra89/numeric89에만 설치.
 
 - 21:02 KST · cursor89A 첫 8쌍 통과, 앞선 동일 설치판 실패는 유지. cursor89B·trace89plane·delta89runB 진행. lead는 읽기 중첩 확인, 음악 ACK 악화로 기본 전환 보류.

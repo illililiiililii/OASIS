@@ -12,6 +12,12 @@ class Cursor(unittest.TestCase):
                         registers=[0,0,25-group,0,0xd3a30000+dst,1600,0xd6580000+src,0,1600,480-row])
         for y,i in ((0,0),(0,24),(479,24),(107,13)):
             self.assertEqual(position(trace(y,i)),(1600*y+64*i,0xd3a30000,0xd6580000))
+        before=trace(212,0)
+        before['pc']=0xc08e9ef0
+        with self.assertRaises(AssertionError):position(before)
+        before['registers'][:2]=[before['registers'][6],1600]
+        self.assertEqual(position(before)[0],212*1600)
+        self.assertEqual(position(before|{'pc':0xc08ea130})[0],212*1600)
         row=trace(479,25)
         row['pc']=0xc08ea1dc
         self.assertEqual(position(row),(768000,0xd3a30000,0xd6580000))
