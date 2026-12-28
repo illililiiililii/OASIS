@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:33 KST · mtls89e exact 완료. DMA 환산의 두 프레임 차이는 reset별 구간 분석이 남는다. dump89guard 종료 후 check89_overlap으로 실제 IST/해제 지연 비교 중.
+
 - 20:28 KST · check89_guest mtls89c reference 및 mtls89d packed 종료, check89_closed 재검사. PC용 파일 전용 exact와 BT 예외 계측 대조 진행. 기존 생산 바이너리·인증·물리 장치는 미변경.
 
 - 20:21 KST · check89_irqgap으로 조기 R의 INTC·카메라 IST 분리. 덤프와의 중첩을 추적하는 dump89obs 및 scratch의 mix89b(첫 구성 누락 음성 대조), mix89c 확인. 입력·타이머·카메라 기준 불변. 새 dump89 실험은 가설 판별 전용이다.
