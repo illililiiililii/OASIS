@@ -55,7 +55,9 @@ ARCHIVES=(('adfa4e18fed11b914f6fa4d33a05f9df2cc0557aa21871b5de5faa327cadf55e',
 FOLDERS=tuple(HOME/('A010-select'+n+'pc-PC-HOLD') for n in ('18','12'))
 
 
-WORK=HOME/'enhanced89selectA'
+# Retain enhanced89selectA as the frozen 3,000-second stop for the
+# exact read-prefix comparison. Do not reuse it as an applied image.
+WORK=HOME/'enhanced89selectW'
 PINS=(('89d00ea9186560671f23cfe40bcd6667a39157cf3597c95ef619d12f6fba8425',PAIR89[1]),
       ('c93a5684c72cbd8ca64ce82f9f36763732c4f2de9c06acfb7dfc64b1bde4ddc0',
        '66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'))
