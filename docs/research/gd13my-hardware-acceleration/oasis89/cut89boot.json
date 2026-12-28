@@ -1,0 +1,115 @@
+[
+  {
+    "command": 13,
+    "source": "f2c5df602390e687f83565ee1991bb9b5afe7aa68fc412ab0789c2807f2b8ea1",
+    "outcome": "fault",
+    "observed": {
+      "cut": "dba70d9b2577f5b1c86e09d2c60e9daabde57191bcbed3ea77f6d48bd0701d9f",
+      "stop": "guest_stopped",
+      "ticks": 4020740,
+      "steps": 0,
+      "consent": false,
+      "navigation_ready": false,
+      "virtual_writes": 2,
+      "usb": false,
+      "physical": false,
+      "media": {
+        "requests": 71,
+        "unique": 13041,
+        "reads": {
+          "header": 1,
+          "backup": 305,
+          "marker": 1,
+          "manager_dir": 1,
+          "root_dir": 1
+        },
+        "changes": {
+          "header": 0,
+          "backup": 0,
+          "marker": 0,
+          "manager_dir": 1,
+          "root_dir": 0
+        },
+        "diska": 2
+      },
+      "events": {
+        "complete register process -- path_av": 0,
+        "path_navi": 0,
+        "app_agree_navi2cubis": 0,
+        "onhardkey": 0,
+        "can create explorer": 0,
+        "ucomh_new.up": 1,
+        "ucomh_new.exe": 3,
+        "install.a": 1,
+        "install.exe": 0,
+        "fault:": 1,
+        "systemshutdown": 0
+      },
+      "screens": {}
+    }
+  },
+  {
+    "command": 14,
+    "source": "2a0c31ef2bc2d6ee461039a1938e770b8b77d89743e51de276a6015a72f07379",
+    "outcome": "fault",
+    "observed": {
+      "cut": "dba70d9b2577f5b1c86e09d2c60e9daabde57191bcbed3ea77f6d48bd0701d9f",
+      "cmd": 14,
+      "trace": [
+        "install.a",
+        "ucomh_new.up",
+        "ucomh_new.exe",
+        "rename ok",
+        "ucomh_new.exe",
+        "usb mode"
+      ],
+      "after": {
+        "manager": "stock",
+        "backup": "absent",
+        "marker": true,
+        "other_stock": true
+      },
+      "stop": "guest_stopped",
+      "ticks": 3990069,
+      "steps": 0,
+      "consent": false,
+      "navigation_ready": false,
+      "virtual_writes": 2,
+      "usb": false,
+      "physical": false,
+      "media": {
+        "requests": 71,
+        "unique": 13041,
+        "reads": {
+          "header": 1,
+          "backup": 305,
+          "marker": 1,
+          "manager_dir": 1,
+          "root_dir": 1
+        },
+        "changes": {
+          "header": 0,
+          "backup": 0,
+          "marker": 0,
+          "manager_dir": 1,
+          "root_dir": 0
+        },
+        "diska": 2
+      },
+      "events": {
+        "complete register process -- path_av": 0,
+        "path_navi": 0,
+        "app_agree_navi2cubis": 0,
+        "onhardkey": 0,
+        "can create explorer": 0,
+        "ucomh_new.up": 1,
+        "ucomh_new.exe": 2,
+        "install.a": 1,
+        "install.exe": 0,
+        "fault:": 1,
+        "systemshutdown": 0
+      },
+      "screens": {}
+    }
+  }
+]
