@@ -1,0 +1,42 @@
+{
+  "trace": "dcb33042002e6dfcab65ea56fa4511a94d73d14eeffd4f2ecf3310f0e9c747de",
+  "until": 113,
+  "events": {
+    "/application/navi/i30aa.exe": {
+      "delete": 8,
+      "clusters": 31,
+      "fat1": 9,
+      "fat2": 10
+    },
+    "/application/navi/i30ddraw.dll": {
+      "delete": 11,
+      "clusters": 15,
+      "fat1": 12,
+      "fat2": 13
+    },
+    "/application/navi/i30nav.dll": {
+      "delete": 14,
+      "clusters": 65,
+      "fat1": 17,
+      "fat2": 18
+    },
+    "/application/navi/i30usb.dll": {
+      "delete": 19,
+      "clusters": 505,
+      "fat1": 28,
+      "fat2": 29
+    },
+    "/application/navi/i30sf9.dll": {
+      "delete": 30,
+      "clusters": 3346,
+      "fat1": 83,
+      "fat2": 84
+    },
+    "/application/navi/i30lc50.dll": {
+      "delete": 85,
+      "clusters": 1725,
+      "fat1": 112,
+      "fat2": 113
+    }
+  }
+}

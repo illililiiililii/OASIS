@@ -33,9 +33,9 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
         lines.append(line)
     ini = b''.join(lines)
     if a010_return is not None:
-        if a010_return not in ('retain118', 'full119') or any((retained_return, side_return, a009_stock_return)):
+        if a010_return not in ('retain118', 'full119', 'factory6pc') or any((retained_return, side_return, a009_stock_return)):
             raise ValueError('Require one exact A010 PC restoration profile')
-        retained_return = a010_return == 'retain118'
+        retained_return = a010_return in ('retain118','factory6pc')
         a009_stock_return = a010_return == 'full119'
     if sum((retained_return, side_return, a009_stock_return)) > 1:
         raise ValueError('Ambiguous return profile')
@@ -48,6 +48,14 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
             # Original .061 payload only. Preserve credentials, options and user files.
             pins = ('1aaac7c063ce65b480bb67a05e49838aefd0af2026609216efc1b8aa86438bf7',
                     '491ddb63c33d7c83a954a3d3e4096053837f9c85415ed440187bb81578938d61')
+        if a010_return=='factory6pc':
+            # Closed emulator only. The rollback omits 113 members and cannot
+            # serve as a general recovery profile or target an unknown install.
+            home=Path('D:/GD13MY-Dev-Interim/Workspace/astra88/A010-factory6pc-PC-HOLD/archive')
+            if archive!=home or archive.resolve()!=home or not __debug__:
+                raise ValueError('private .061 restore fixture required')
+            pins=('ee1b0745ba1dd6d43cdd21bc68463c94a567a39c246d79a257ee47aabd76a658',
+                  'af27acdb3db62c03e87182d0c1d9db25835c5c743340898d756e832098511515')
         for name, pin in zip(ARCHIVE_NAMES, pins, strict=True):
             reference(archive / name, pin)
         if b'[del]' in ini.lower():

@@ -20,6 +20,10 @@ APPLIED='cb55a7845aff19137164f1d060ec2e6ad08cd884bd02d4efa557abb2c8710215'
 def peak(original, written):
     if set(written)!=CHANGES|OWNED or len(original)!=119 or set(written)&set(original)!=CHANGES:
         raise ValueError('unexpected source or overwrite scope')
+    return charge(original,written)
+
+
+def charge(original,written):
     manager='/application/ucomh_new.exe'
     occupancy=sum(original.values())+32+original[manager]
     high=occupancy
@@ -95,6 +99,11 @@ def run(continued=False):
     if continued:
         js,result=resume(prior,stock,target,result)
         print('reopened frozen OEM installation',js[-1][1],flush=True)
+    phases(work,js,prior,stock,target,result,DEST,directory('retain118'),continued)
+
+
+def phases(work,js,prior,stock,target,result,install,restore,continued=False):
+    assert __debug__ and work.resolve()==work and not work.exists() and lab.disk_usage(HOME).free>14<<30
     lab.RUN=work
     work.mkdir()
     # .061 button Y was restored. Keep every other command and its timestamp.
@@ -105,8 +114,8 @@ def run(continued=False):
     cmd[2]='420'
     replay=work/'consent.json'
     replay.write_text(json.dumps(playback,indent=2))
-    for side,root,before,after in [('install',DEST,stock,target),
-                                   ('restore',directory('retain118'),target,stock)]:
+    for side,root,before,after in [('install',install,stock,target),
+                                   ('restore',restore,target,stock)]:
         for stage in ('prepared','applied','cold'):
             name=side+'-'+stage
             assert lab.disk_usage(HOME).free>10<<30

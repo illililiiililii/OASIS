@@ -27,6 +27,13 @@ def identify(pair):
 def subset(pair, manager):
     if identify(pair)!=BASE89 or sha256(manager).hexdigest()!=CONSENT:
         raise ValueError('unverified base or manager')
+    return _select(pair,CHANGES|OWNED,{MANAGER:manager})
+
+
+def _select(pair,keep,patches):
+    from extract_spd import MAX_MEMBER
+    if not __debug__ or not patches.keys()<=keep or not keep<=CHANGES|OWNED:
+        raise ValueError('invalid private member selection')
     header,payload=pair
     head=bytearray(header[:0x120])
     streams=bytearray()
@@ -47,16 +54,22 @@ def subset(pair, manager):
             key=path.casefold()
             end=int(records[-1]['header_md5_offset'],16)+32
             assert int(info['name_offset'],16)==offset+8 and original==raw and offset<end<=pos+size
-            if key in CHANGES or key in OWNED:
-                content=manager if key==MANAGER else original
-                assert key not in saved and len(content)==len(original)
-                if key==MANAGER:assert len(records)==1
+            if key in keep:
+                content=patches.get(key,original)
+                assert key not in saved
+                if key==MANAGER:assert len(records)==1 and len(content)==len(original)
                 entry=bytearray(header[offset:end])
-                for rec in records:
+                pack_into('<I',entry,0,len(content))
+                begin=0
+                for k,rec in enumerate(records):
                     i=int(rec['header_md5_offset'],16)-offset
-                    if key==MANAGER:
-                        block=zlib.compress(content,9)
-                        entry[i:i+32]=descriptor(content,len(streams),len(block))
+                    if key in patches:
+                        stop=len(content) if k+1==len(records) else begin+rec['bytes']
+                        piece=content[begin:stop]
+                        assert 0<len(piece)<=MAX_MEMBER
+                        block=zlib.compress(piece,9)
+                        entry[i:i+32]=descriptor(piece,len(streams),len(block))
+                        begin=stop
                     else:
                         j=int(rec['offset'],16)
                         block=payload[j:j+rec['packed_bytes']]
@@ -71,7 +84,7 @@ def subset(pair, manager):
         pack_into('<3I',folder,0,len(folder),len(folder)-start,kept)
         head.extend(folder)
         pos+=size
-    assert pos==len(header) and next(items,None) is None and set(saved)==CHANGES|OWNED
+    assert pos==len(header) and next(items,None) is None and set(saved)==keep
     for k,n in ((0x24,len(head)),(0x104,len(saved)),(0x110,total),(0x118,len(streams))):
         pack_into('<I',head,k,n)
     head[0x28:0x38]=md5(head[0x38:]).digest()

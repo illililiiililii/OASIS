@@ -1,0 +1,71 @@
+"""Native .061 both ways from the Type 2 seed. Not a field recovery program."""
+from check89_pair import CHANGED, OWNED, ARCHIVES, FOLDERS, HOME, OEM
+from check89_minimal import (setup, lab, SEED, observe, baseline, hashes, read, digest, charge,
+                             phases, verify_inventory, check_ini, app_files, json, sys)
+from av11_cold import reference
+from oasis88_package import DOC
+
+WORK=HOME/'base89factoryA'
+PINS=(('d99f0796fc6b3339f7cec8150cbf930a6cacaf754ad6675cc2767a19c95b441b',
+       'a5a578dbb7363eee01ad4f8f1014fb0ead44574351ea26034ff442abb3211c5f'),
+      ('2cb0c6ada35c062eadf93edfcfdebd6c2d6ece2b87a2d836c0b77e96d29e7e3d',
+       '66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'))
+
+
+def members(i):
+    home=FOLDERS[i]
+    pin,full=PINS[i]
+    assert home.resolve()==home and digest(home/'installed.json')==full
+    lab.MANIFEST[home]=pin
+    lab.verify_stage(home)
+    folder=home/'USB/GD13MY'
+    check_ini(folder/'install.ini',bool(i))
+    metadata={k:(folder/k).read_bytes() for k in ('install.ini','install.crc')}
+    metadata['i30_2013.ver']=(folder.parent/'i30_2013.ver').read_bytes()
+    verify_inventory(OEM,folder,metadata)
+    archive=read(folder,ARCHIVES[i])
+    amounts={n.casefold():(len(data)+511)//512 for n,data in app_files(*archive)}
+    return hashes(archive),json.loads((home/'installed.json').read_bytes()),amounts
+
+
+def check(original,target,patch,rollback):
+    if (len(original)!=119 or len(target)!=125 or len(CHANGED)!=6 or
+            set(patch)!=CHANGED|OWNED or set(rollback)!=CHANGED or
+            original|patch!=target or {k for k,v in original.items() if target[k]!=v}!=CHANGED
+            or any(rollback[k]!=original[k] for k in CHANGED)
+            or {k:v for k,v in (target|rollback).items() if k not in OWNED}!=original):
+        raise ValueError('refuse inconsistent stock, candidate or partial rollback')
+
+
+def main():
+    if not __debug__ or WORK.resolve()!=WORK or WORK.exists() or lab.disk_usage(HOME).free<=14<<30:
+        raise ValueError('require fresh private workspace')
+    setup()
+    assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
+    reference('factory89',DOC/'oasis89/menu-factory89.png')
+    ref=baseline()['stock_app']
+    stock={k:bytes.fromhex(v['sha256']) for k,v in ref.items()}
+    journals=[SEED]
+    prior,seed=observe(journals,stock)
+    patch,target,up=members(0)
+    undo,original,down=members(1)
+    check(original,target,patch,undo)
+    assert stock=={k:bytes.fromhex(v) for k,v in original.items()}
+    from oasis89_delta import OFFICIAL
+    sizes={n.casefold():(len(b)+511)//512 for n,b in app_files(*read(OEM/'GD13MY',OFFICIAL))}
+    assert set(sizes)==set(stock) and set(down)==CHANGED
+    # The first seven requests only rewrite the existing one-sector marker.
+    # The dedicated pre-publication guard then admits only six exact deletions
+    # on BOTH FATs before APP can grow. Both peaks include the manager backup.
+    prior_sizes=sizes|up
+    assert sum(prior_sizes[k] for k in OWNED)==5687
+    left={k:v for k,v in prior_sizes.items() if k not in OWNED}
+    budget=[charge(sizes,up),max(charge(prior_sizes,{}),charge(left,down))]
+    print('verified',len(stock),len(patch),len(undo),budget,flush=True)
+    result=dict(seed=seed,pair=PINS,charged=budget,physical=False)
+    phases(WORK,journals,prior,stock,{k:bytes.fromhex(v) for k,v in target.items()},result,*FOLDERS)
+
+
+if __name__=='__main__':
+    if sys.argv[1:]:raise ValueError('no device, image or path parameters')
+    main()

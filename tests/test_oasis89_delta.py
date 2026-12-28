@@ -41,3 +41,30 @@ class Delta(unittest.TestCase):
         patch[MANAGER] += 4000
         with self.assertRaises(ValueError):
             peak(base, {nav: patch[nav]} | patch)
+
+    def test_exact_matched_restore(self):
+        from check89_factory_cycle import check,CHANGED
+        from check89_factory import RSC,LCS
+        up={k:v for k,v in self.patches.items() if k not in {RSC,LCS}}
+        down={k:self.original[k] for k in CHANGED}
+        current=self.original|up
+        check(self.original,current,up,down)
+        for k in self.original:
+            with self.assertRaises(ValueError):
+                check(self.original,current|{k:'corrupt'},up,down)
+            with self.assertRaises(ValueError):
+                check(self.original,current,up,down|{k:'wrong'})
+        for k in up:
+            with self.assertRaises(ValueError):
+                check(self.original,current,{n:v for n,v in up.items() if n!=k},down)
+        with self.assertRaises(ValueError):
+            check(self.original,current,up,down|{TARGET:self.original[TARGET]})
+
+    def test_independent_cold_reference(self):
+        from av11_cold import reference
+        from oasis88_package import DOC
+        path=DOC/'oasis89/menu-factory89.png'
+        self.assertEqual(len(reference('factory89',path)),12)
+        for other in ('rollback','candidate'):
+            with self.assertRaises(ValueError):
+                reference(other,path)

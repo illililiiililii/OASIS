@@ -107,10 +107,20 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     folder.mkdir()
     command=[sys.executable]
     if stage:
-        command+=['tools/oasis27_trace.py' if ordered else 'tools/av9_observe.py']
+        if stage=='applied' and root==WORK/'astra88/A010-factory6pc-PC-HOLD':
+            assert ordered and name=='restore-applied' and restore
+            command+=['-m','check89_release_trace']
+        else:
+            command+=['tools/oasis27_trace.py' if ordered else 'tools/av9_observe.py']
     else:
         profile,ref=('candidate','cold11') if not restore else ('rollback','coldfour')
-        command+=['tools/av11_cold.py',profile,WORK/'accel10'/ref/'oem.png']
+        menu=WORK/'accel10'/ref/'oem.png'
+        if root==WORK/'astra88/A010-factory12pc-PC-HOLD':
+            assert not restore and name=='install-cold'
+            profile='factory89'
+            menu=Path('docs/research/gd13my-hardware-acceleration/oasis89/menu-factory89.png')
+            reference(profile,menu)
+        command+=['tools/av11_cold.py',profile,menu]
     command += [OPS,'--media',MEDIA,'--stock-launcher','--calibrate','--micom-stock-dir',OEM/'GD13MY',
                 '--volatile-writes','--disk',STOCK,'--frame',folder/'oem.png']
     for j,pin in journals:
@@ -143,6 +153,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         if stage=='prepared':
             assert report['staged_usb']['files_verified']==44
         else:
+            if root==WORK/'astra88/A010-factory6pc-PC-HOLD':
+                released=json.loads((folder/'release.json').read_bytes())
+                assert sum(e['clusters'] for e in released['events'].values())==5687
             trace=report['native_installer']
             assert {'manifest_crc_parent','app_header_md5_ok'}<=trace.keys()
             assert not {'app_force_format_call','app_normal_format_enabled','app_format_helper'} & trace.keys()

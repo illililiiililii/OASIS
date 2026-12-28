@@ -12,7 +12,8 @@ POINTS = ((40, 21), (12, 300), (500, 473), (721, 33), (45, 42), (61, 35), (596, 
 # Stock menu without the transient NAVI VOLUME popup. Pinned independently
 # in docs/testing/GD13MY_DEPLOYMENT_RECOVERY_AND_VID1.md (6424de7).
 CLEAN_STOCK='da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4'
-PINS = {'candidate': '59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb',
+PINS = {'factory89': '6bffd3d4df6ee475ee1c12e2a1876ca94d88052e2e9f34b54b077f8ddeaf8dd1',
+        'candidate': '59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb',
         'rollback': 'a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c'}
 
 
@@ -28,7 +29,12 @@ def reference(profile, path):
     digest = sha256(raw).hexdigest()
     if digest != PINS[profile] and not (profile == 'rollback' and digest == CLEAN_STOCK):
         raise ValueError('Wrong menu reference')
-    return signature(raw)
+    points=signature(raw)
+    if profile=='factory89':
+        with Image.open(BytesIO(raw)) as image:
+            points+=tuple((295+x,413+y,bytes(image.getpixel((295+x,413+y))))
+                          for x,y in ((29,26),(22,27),(100,11),(186,34),(150,46)))
+    return points
 
 
 if __name__ == '__main__':
