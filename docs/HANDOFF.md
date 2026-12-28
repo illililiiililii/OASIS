@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 18:37 KST · [신규 PC 설치](research/gd13my-hardware-acceleration/oasis89/README.md) 로그 Workspace/astra89/install89.out, restoreB.out 확인. 88의 4개 원본 프로필과 별개다. 새 후보 install-cold 후 check89_live rear89 original 26 trace compare89pack26, 마지막 restore-cold 후 check89_cycle rear89. restoreB 완료 시 check89_cycle base. 실제 복원 대조 프로필은 normalbase, normalenhanced, normalrear89. 동일 태그는 중복 실행 금지. 실물 발급 금지.
+
 - 18:34 KST · [후방 대조](research/gd13my-hardware-acceleration/oasis89/CAMERA.md)에서 복원 34번 지연을 파일 체인만으로 재현했다. 개선형 674번을 178 뒤에 둔 COW는 122 → 4번, 원본 유지. 기본형은 8번째에 한 쌍뿐이다. restoreB는 계속 관찰한다. 다음은 동등한 시간의 순정·실제 복원본·패키지 연속 시험과 PC 합성기 속도 대조다.
 
 - 18:25 KST · 개선형 7단계 저널과 순정 메뉴 복원·콜드, 119개 전수 통과. D 17.57 GiB. 개선형 후방 122번째 완성 이전 FAT 757회 조회. Workspace/astra89 안의 restoreB는 정상 경로 기본형, cuts는 26단절, base26은 기본형, hot26은 674번 파일 내부 위치 실험이다. 실행 중인 태그를 재시작하지 않는다. 새 결과는 tests/check89_camera.py와 check89_seek.py에 compare89태그, 기본형 완료 후에는 check89_cycle.py base. A010 원본과 실물 USB를 건드리지 않는다.

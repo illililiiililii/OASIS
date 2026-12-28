@@ -91,7 +91,9 @@ def identical_records(data):
     return result
 
 
-def payload(profile,stock,old):
+def payload(profile,stock,old,*,rear89=False):
+    if rear89 and profile!='enhanced':
+        raise ValueError('only enhanced has replacement RBMedia')
     original=dict(app_files(*stock))
     prior=dict(app_files(*old))
     original_hash=hashes(stock)
@@ -102,6 +104,11 @@ def payload(profile,stock,old):
     files=original|prior
     if full:
         patches=overlay(files)
+        if rear89:
+            from oasis89_hot import reorder, SOURCE89, REORDERED89
+            patches[TARGET]=reorder(patches[TARGET],SOURCE89)
+            if sha256(patches[TARGET]).hexdigest()!=REORDERED89:
+                raise ValueError('unverified overlay')
     else:
         # Keep stock BT. The raised consent control requires the paired A009 background,
         # native entry, sound routing and ownership changes from A009.
@@ -147,13 +154,25 @@ def check_ini(path, rollback):
         assert {ini['del'][f'file{i:02d}'].replace('\\','/').casefold() for i in range(1,7)}=={'/diska'+n for n in OWNED}
 
 
-def create(profile):
-    dest=directory(profile)
+def rear89_root():
+    directory('enhanced')  # check workspace and enabled assertions
+    return HOME/'A010-enhanced-rear89-PC-HOLD'
+
+
+def create(profile,*,rear89=False):
+    dest=rear89_root() if rear89 else directory(profile)
+    if dest.resolve()!=dest or (rear89 and profile!='enhanced'):
+        raise ValueError('unexpected output')
     assert not dest.exists() and disk_usage(HOME).free>16*2**30
     assert digest(FOLLOW_DEST/'manifest.json')==FOLLOW_MANIFEST
     stock=read(OEM/'GD13MY',OFFICIAL)
     old=read(FOLLOW_DEST/'USB/GD13MY',FOLLOW_PINS)
-    pair,expect=payload(profile,stock,old)
+    pair,expect=payload(profile,stock,old,rear89=rear89)
+    if rear89:
+        previous=directory('enhanced')/'installed.json'
+        assert digest(previous)==PINS['enhanced'][1]
+        prior=json.loads(previous.read_bytes())
+        assert expect.keys()==prior.keys() and [n for n in prior if prior[n]!=expect[n]]==[TARGET]
     print(profile,'archive bytes',list(map(len,pair)),flush=True)
     rollback=profile in PROFILES[2:]
     opts={'a010_return':profile if rollback else None}
@@ -175,7 +194,7 @@ def create(profile):
             if item.resolve()!=item or not item.is_file():
                 raise ValueError('invalid private map')
             if not item.stat().st_file_attributes & 1:
-                if item.stat().st_nlink!=1:
+                if rear89 or item.stat().st_nlink!=1:
                     raise ValueError('unexpected shared backing')
                 item.chmod(0o444)
     info=stage_install(usb,OEM,inventory(OEM),archive,dest,pc_maps88=maps,**opts)

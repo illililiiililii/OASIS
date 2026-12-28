@@ -16,9 +16,18 @@ SEED_READY=(lab.WORK/'astra87/cycle87a/install-prepared/writes.bin',
 from oasis88_package import PARTNERS, PINS
 
 
-def review(kind):
-    root=directory(kind)
-    m,p=PINS[kind]
+def local_pair(kind,rear89):
+    if not rear89:
+        return directory(kind),PINS[kind]
+    from oasis88_package import rear89_root
+    from oasis89_hot import PAIR89
+    if kind!='enhanced':
+        raise ValueError('incorrect rear trial pair')
+    return rear89_root(),PAIR89
+
+
+def review(kind,*,rear89=False):
+    root,(m,p)=local_pair(kind,rear89)
     lab.MANIFEST[root]=m
     lab.verify_stage(root)
     assert digest(root/'installed.json')==p
@@ -37,10 +46,10 @@ def review(kind):
     return expected
 
 
-def guard(before,kind):
+def guard(before,kind,*,rear89=False):
     sizes=lambda b:(len(b)+511)//512
     old={k.casefold():sizes(b) for k,b in before.items()}
-    root=directory(kind)
+    root,_=local_pair(kind,rear89)
     charged=sum(old.values())+32
     peak=charged
     for k,b in app_files(*load(root/'USB/GD13MY')):
@@ -89,7 +98,12 @@ def prepared_checkpoint(chain,prior,expected,pin):
 def run(kind,tag,mode='full',prepared_pin=None):
     if not __debug__ or kind not in PARTNERS or not tag.startswith(kind+'88') or not tag.isalnum():
         raise ValueError('fresh local A010 trial required')
-    assert mode in ('full','boot','from-cold','from-prepared')
+    assert mode in ('full','boot','from-cold','from-prepared','rear89')
+    rear89=mode=='rear89'
+    if rear89:
+        assert kind=='enhanced' and tag.startswith('enhanced88rear89')
+    else:
+        assert not tag.startswith('enhanced88rear89')
     assert (mode=='from-prepared')==(prepared_pin is not None)
     if prepared_pin is not None:
         assert kind=='enhanced'
@@ -102,14 +116,16 @@ def run(kind,tag,mode='full',prepared_pin=None):
     js=[SEED,SEED_READY]
     prior,seed=observe(js[:1],stock)
     observe(js,stock,True)
-    expected=review(kind)
+    expected=review(kind,rear89=rear89)
     src=dict(app_files(*load(lab.OEM/'GD13MY')))
-    summary=dict(kind=kind,seed=seed,ready=SEED_READY[1],estimated_peak_clusters=guard(src,kind))
+    summary=dict(kind=kind,seed=seed,ready=SEED_READY[1],estimated_peak_clusters=guard(src,kind,rear89=rear89))
+    if rear89:
+        summary['pair89']=local_pair(kind,True)[1]
     print('preflight passed',summary,flush=True)
     def stage(side,step):
         label=side+'-'+step
         restore=side=='restore'
-        root=directory(PARTNERS[kind] if restore else kind)
+        root=directory(PARTNERS[kind]) if restore else local_pair(kind,rear89)[0]
         tgt=stock if restore and step!='prepared' else expected
         lab.phase(label,js,None if step=='cold' else step,root,restore=restore)
         info=check_step(lab.RUN/label,js,tgt,prior,step)

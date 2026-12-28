@@ -12,7 +12,37 @@ from av9_inventory import snapshot
 from oasis88_package import DOC,TARGET
 
 
+def installed89():
+    from oasis89_hot import PAIR89
+    from oasis88_package import rear89_root
+    f=rear89_root()/'installed.json'
+    data=f.read_bytes()
+    assert sha256(data).hexdigest()==PAIR89[1]
+    return {k:bytes.fromhex(v) for k,v in json.loads(data).items()}
+
+
+def rear89(final):
+    from oasis89_hot import PAIR89
+    from check88_cycle import SEED_READY
+    assert __debug__ and final in ('install-cold','restore-cold')
+    folder=HOME/'enhanced88rear89a'
+    assert folder.resolve()==folder
+    receipt=json.loads((folder/(final+'.json')).read_bytes())
+    assert tuple(receipt['pair89'])==PAIR89 and receipt['kind']=='enhanced'
+    assert receipt['seed']['pin']==SEED[1] and receipt['ready']==SEED_READY[1]
+    assert 'synthetic_marker' not in receipt and 'continued_from' not in receipt
+    js=[SEED,SEED_READY]
+    for phase in ('install-applied','install-cold','restore-prepared','restore-applied','restore-cold'):
+        p=folder/phase/'writes.bin'
+        assert p.resolve()==p and p.is_file() and lab.file_hash(p)==receipt[phase]['pin']
+        js.append((p,receipt[phase]['pin']))
+        if phase==final:
+            return js, receipt
+
+
 def source(kind):
+    if kind=='rear89':
+        return rear89('restore-cold')
     assert __debug__ and kind in PARTNERS
     base=HOME/(kind+'88normal89')
     assert base.resolve()==base
@@ -35,7 +65,7 @@ def report(kind):
     ref={k:bytes.fromhex(v['sha256']) for k,v in baseline()['stock_app'].items()}
     prior,seed=observe([SEED],ref)
     assert seed==receipt['seed'] and len(ref)==119 and ref==expected(PARTNERS[kind])
-    candidate=expected(kind)
+    candidate=installed89() if kind=='rear89' else expected(kind)
     assert len(candidate)==125
     result=dict(kind=kind,prefs=PREF,pins=[h for _,h in js],path='stock Type 2 / OEM menu / install / cold / OEM menu / restore / cold')
     for n,(side,phase) in enumerate([('install','prepared'),('install','applied'),('install','cold'),
@@ -44,7 +74,7 @@ def report(kind):
         target=candidate if (n in (3,4,5)) else ref
         step=check_step(p,js[:n],target,prior,phase)
         key=side+'-'+phase
-        if n>=5:
+        if n>=5 or (kind=='rear89' and n>=3):
             assert all(receipt[key][k]==v for k,v in step.items())
         if phase=='applied':
             step['ram_B']=numeric(p,'progress.jsonl','guest_available_bytes')

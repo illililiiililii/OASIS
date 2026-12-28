@@ -17,6 +17,15 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 
 def chain(profile):
+    if profile in ('rear89','normalrear89'):
+        from check89_cycle import rear89,installed89
+        returned=profile=='normalrear89'
+        js,_=rear89('restore-cold' if returned else 'install-cold')
+        return js,stock() if returned else installed89()
+    if profile in ('normalbase','normalenhanced'):
+        from check89_cycle import source
+        js,_=source(profile[6:])
+        return js,stock()
     if profile=='stock':
         return [SEED],stock()
     if profile in ('base','enhanced'):
@@ -136,8 +145,8 @@ def run(profile,mode,at,trace,tag):
                   dmb_connected=False,assist_navi_start=False,assist_touch_calibration=False)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
-            g.layout='A009' if profile in ('base','enhanced') else 'stock'
-            g.trace_home=profile=='enhanced'
+            g.layout='A009' if profile in ('base','enhanced','rear89') else 'stock'
+            g.trace_home=profile in ('enhanced','rear89')
             g.wait_for_navigation=True
             t=int(at)*1000000
             g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),

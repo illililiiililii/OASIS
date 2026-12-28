@@ -5,6 +5,14 @@ from retheme_gd13my_gcf import index_layout
 from oasis27_delta import resources
 
 
+SOURCE89='360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818'
+REORDERED89='1537d78a3d333733ef58f2355644b43472d76108b37e9ddd0ad4e2a67cf7c4ab'
+
+
+PAIR89=('4c3e68cfe4d2b64fea91bc28b0449c76e51aadcd5a21507084a4962bfae1d507',
+        'be26b0a7a96cab11adb2d14cdc8a7cff43fb7d086ef2cced3048ee0cbe5e0085')
+
+
 def reorder(data,sha):
     if sha256(data).hexdigest()!=sha or len(data)!=78216449:
         raise ValueError('unknown RBMedia')
@@ -28,3 +36,8 @@ def reorder(data,sha):
         if out[entry:entry+16]!=data[entry:entry+16] or out[offset:offset+len(item)]!=item:
             raise ValueError('changed resource',i)
     return bytes(out)
+
+
+if __name__=='__main__':
+    from oasis88_package import create
+    create('enhanced',rear89=True)
