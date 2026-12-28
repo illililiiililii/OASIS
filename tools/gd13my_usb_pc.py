@@ -1,6 +1,6 @@
 """Back the .061 emulated MUSB port with a selected physical Android phone."""
 
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import CancelledError, ThreadPoolExecutor, wait
 import os
 from pathlib import Path
 import sys
@@ -59,6 +59,7 @@ def _count(value):
 class PhonePort:
     # These handles are unavailable for I/O or handoff until reader teardown ends.
     retiring_handles = None
+    bulk_owner = None
 
     def __init__(self, port, library, status, trace=None, *, wait_for_test=False):
         self.requested_port = port
@@ -163,7 +164,7 @@ class PhonePort:
         pending = self.bulk_input
         if pending is not None and not pending.cancel():
             wait((pending,))
-        self.bulk_input = None
+        self.bulk_input = self.bulk_owner = None
 
     def close_device(self, *, keep_link=False):
         if self.retiring_handles is None:
@@ -632,13 +633,27 @@ class PhonePort:
             if self.bulk_reader is None:
                 self.bulk_reader = ThreadPoolExecutor(max_workers=1, thread_name_prefix='gd13my-usb-in')
             self.bulk_input = self.bulk_reader.submit(self.backend.invoke, link.device.read, address, size, timeout=15)
+            self.bulk_owner = link, address, size
+        # A NAK leaves a live host operation behind. Only its original pipe
+        # can consume the result. Keep it drainable on an interrupted reset.
+        owner = self.bulk_owner
+        if owner is None or owner[0] is not link or owner[1] != address or owner[2] != size:
+            raise UsbTransferError('Outstanding USB IN belongs to a different pipe or packet size')
         if not self.bulk_input.done():
             raise UsbTransferPending
-        pending, self.bulk_input = self.bulk_input, None
+        pending = self.bulk_input
+        self.bulk_input = self.bulk_owner = None
         try:
             data = bytes(pending.result())
+            if len(data) > size:
+                error = UsbTransferError('USB IN completion exceeds requested packet size')
+                self.record_bulk('in', address, size, error=error)
+                raise error
             self.record_bulk('in', address, size, len(data))
             return data
+        except CancelledError as error:
+            self.record_bulk('in', address, size, error=error)
+            raise UsbTransferError('Cancelled USB IN') from error
         except TransportError as error:
             self.record_bulk('in', address, size, error=error)
             self.transfer_failed('USB bulk 입력', error, pending_on_timeout=True)
