@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:34 KST · [직렬 대조](research/gd13my-hardware-acceleration/oasis89/suffix20.json) CPU 360.203→352.891초, 화면·입력 불일치 0건. CacheOnly 후 RepeatPlain 예정. [개발 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md)와 번호 35개 대조 완료.
+
 - 07:27 KST · [Tail 전체 검산](research/gd13my-hardware-acceleration/oasis89/historical20.json) 이전 PublishFast 대비 화면·IRQ·입력·직렬 불일치 0건. 새 실행의 CPU가 이전보다 커 동시간대 역순 비교 필요. RepeatFast 진행 중.
 
 - 07:19 KST · [PC50 FM 왕복](research/gd13my-hardware-acceleration/oasis89/alone89mapStation5.json) 홈 3회·지도 2회 각각 PNG 동일, 설정 일치. 첫 카드 31.227초로 전체 실패. 설정·음향 ARM 103건 통과. Tail → RepeatFast → CacheOnly → RepeatPlain PC 대조 진행 중.

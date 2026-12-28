@@ -441,3 +441,14 @@ Publish 두 조건은 기존 캐시 사용 구분을 유지하고, PC 재현 시
 [새 Tail과 과거 PublishFast 대조](historical20.json)에서 차이 0건이다. 고정 입력, 예외, 카메라 64쌍과 번호, 직렬 전체, 5장 PNG, LCD 관측 2,466회, MMC 7,668건 및 후방 해제 뒤 지도 복귀가 일치했다. [Tail](compare89syncTail.json)은 2,281회에 걸쳐 이전 직렬 접두부 총 825,921,005 B의 일치를 확인한 뒤 문구 재탐색 구간을 줄였다. 184회는 기록 자체가 같았다. [로더](compare89syncTail-loader.json)와 674번 읽기 구간·첫 8쌍도 검산했다.
 
 Tail의 CPU는 352.891초, 경과는 376.977초다. 과거 PublishFast의 225.750초와 시점과 PC 조건이 달라 이 차이를 새 기능의 비용으로 간주하지 않는다. 역순 대조를 별도 시험 이름으로 실행한다. 검산은 check89_invariance historical이다.
+
+## 07:34 · 같은 시간대에 직렬 접두부 검사를 분리
+
+[RepeatFast](compare89syncRepeatFast.json)와 [Tail](compare89syncTail.json)의 [전체 대조](suffix20.json)는 차이 0건이다. 두 실행 모두 정수·CP15 호출의 임시 저장 공간과 PNG 캐시를 사용한다. Tail은 직렬 데이터가 늘 때 이전과 같은 앞부분의 문자열을 재탐색하지 않는다.
+
+|조건|PC CPU초|경과초|파일 교체 재시도|
+|---|---:|---:|---:|
+|RepeatFast|360.203|384.377|39|
+|Tail|352.891|376.977|24|
+
+Tail을 먼저 실행했다. CPU 2.03%, 경과 1.93%가 줄어든 한 쌍이며 재시도 횟수와 호스트 부하 차이가 있다. 접두부 처리만 떼어낸 시간 감소율을 전체 성능에 적용할 수 없다. 로더 재검산은 [RepeatFast](compare89syncRepeatFast-loader.json)와 [Tail](compare89syncTail-loader.json), 전체 재현은 check89_invariance suffix다.
