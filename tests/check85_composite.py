@@ -8,7 +8,7 @@ from check85_front import stock85
 from oasis79_order import read
 
 
-def match85(frames,raw,*,camera88=False):
+def match85(frames,raw,*,camera88=False,all89=False):
     if len(raw)!=768000:
         raise ValueError('foreground length')
     pixels=array('H',raw)
@@ -26,9 +26,16 @@ def match85(frames,raw,*,camera88=False):
         # independent acquisition() verdict for the original 8 pairs.
         first=next((r['seq'] for r in frames if r['event']=='camera75'
                     and r['keys']==len(pos)),64)
-        if type(first)!=int or not 1<=first<=64:
+        if type(first)!=int or not 1<=first<=(384 if all89 else 64):
             raise ValueError('invalid foreground sequence')
         count=max(12,first)
+        if all89:
+            n=sum(r['event']=='camera75' for r in frames)
+            if n%2 or not 128<=n<=768:
+                raise ValueError('incomplete extended observation')
+            count=n//2
+            if any(r['event']=='camera75' and not 1<=r['seq']<=count for r in frames):
+                raise ValueError('out-of-window edge')
     fields=[e for e in frames if e['event']=='camera75' and e['seq']<=count]
     if len(fields)!=count*2:
         raise ValueError('incomplete edge sequence')

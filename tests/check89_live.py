@@ -1,0 +1,170 @@
+"""Private cold boots with fixed R input. Record read latency vs guest time and stock draw calls."""
+from contextlib import ExitStack
+from time import perf_counter_ns, process_time_ns
+from hashlib import sha256
+from collections import Counter
+import sys
+import json
+import os
+from check88_live import (Capture88, PINS, ROOT, ROM, v, Event, SimpleQueue, fm_powerup, TIMER_HZ,
+    expected, paths, SEED, lab, config, PREF, read_files, read_sectors, mount, HOME)
+from check89_layout import relocate, describe, runs, DATA
+from check85_front import stock85
+from gates46_resume import stock
+from oasis80_producer import SITES, INNER, Producer, UC_HOOK_CODE
+from observe_ce_dispatch import owner_token
+from unicorn.arm_const import UC_ARM_REG_LR
+
+
+def chain(profile):
+    if profile=='stock':
+        return [SEED],stock()
+    if profile in ('base','enhanced'):
+        return paths(profile,'install-cold'),expected(profile)
+    if profile in ('visit','visitb'):
+        return paths('enhanced' if profile=='visit' else 'base','branch-cold'),stock()
+    raise ValueError('unreviewed profile')
+
+
+class Reads89(v.ReadOnlyHsMmc):
+    guest=None
+    def command(self,op,arg,flags):
+        if op not in (17,18) or self.guest is None:
+            return super().command(op,arg,flags)
+        t=self.guest.clock_ticks()
+        start=perf_counter_ns()
+        result=super().command(op,arg,flags)
+        cost=perf_counter_ns()-start
+        count=len(self.payload)//512
+        rb=sum(max(0,min(b,arg+count)-max(a,arg)) for a,b in self.rb)
+        if len(self.reads)>=100000:
+            raise ValueError('unbounded read log')
+        self.reads.append((t,arg,count,rb,cost))
+        return result
+
+
+class Origin89(Capture88):
+    owner80=stack80=None
+    sample80=0
+    layers80=True
+    sites80=SITES|INNER
+    def bind(self,trace):
+        self.writes=[]
+        self.runs=Counter()
+        if trace:
+            for pc in self.sites80:
+                self.cpu.hook_add(UC_HOOK_CODE,self.observe,begin=pc,end=pc)
+        self.marked=False
+        self.full89=sha256(stock85()).hexdigest()
+        self.complete89=set()
+        self.profiling=trace
+        self.wall89=perf_counter_ns()
+        self.cpu89=process_time_ns()
+
+    def observe(self,c,pc,size,ctx):
+        Producer.observe80(self,c,pc,size,ctx)
+
+    def log79(self,kind,**data):
+        self.writes.append(dict(kind=kind,tick=self.clock_ticks(),thread=owner_token(self.cpu),
+                                frame=self.rear_camera.frames,**data))
+
+    def service_block(self,cpu,address,size,data):
+        if getattr(self,'profiling',False) and getattr(self,'reverse64',False) and not self.complete89:
+            self.runs[(owner_token(cpu),hex(address),hex(cpu.reg_read(UC_ARM_REG_LR)))]+=1
+        super().service_block(cpu,address,size,data)
+
+    def capture(self,op):
+        super().capture(op)
+        self.log79('operator',action=op,elapsed_ns=perf_counter_ns()-self.wall89,
+                   cpu_ns=process_time_ns()-self.cpu89)
+        if op!='rear':
+            return
+        # Extend the observation window only. Do not extend the first-eight safety gate.
+        obs=self.rear_camera.frame_observer
+        obs.trace_frames=384
+        obs.budget=768
+        obs.minimum_pairs=384
+        record=obs.run.record
+        def witness(kind,**fields):
+            record(kind,**fields)
+            if (fields.get('primary565')==self.full89 and fields['number']==fields['expected']
+                    and fields['edge']=='w1c'):
+                self.complete89.add(fields['number'])
+            if fields['seq']>=64 and len(self.complete89)>=2 and fields['edge']=='w1c':
+                self.rear_camera.frame_observer=None
+        obs.run.record=witness
+
+
+def run(profile,mode,at,trace,tag):
+    if (not __debug__ or mode not in ('original','linear','cuts') or trace not in ('plain','trace')
+        or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
+        raise ValueError('invalid PC experiment')
+    assert mode=='original' or profile=='visit'
+    assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
+    os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
+    v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
+    v.verify_stock(v.NAVIGATION,lab.NAV.read_bytes())
+    out=ROOT/tag
+    out.mkdir()
+    js,app=chain(profile)
+    with ExitStack() as stack:
+        stack.enter_context(lab.hold(lab.STOCK,lab.MEDIA,js))
+        image=v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
+                                    stack.enter_context(lab.STOCK.open('rb')))
+        parts,sectors=read_sectors(image,js)
+        proof=None
+        if mode!='original':
+            sectors,proof=relocate(image,parts,sectors,mode,app)
+        with mount(image,parts,sectors,0) as fs:
+            assert read_files(fs)==app
+            rb=runs(describe(fs)[0])
+        before=config(image,parts,sectors)
+        assert sha256(before).hexdigest()==PREF and before[1631]==18 and len(before)==8118
+        image.seek(0)
+        lo=lab.DISK_START_LBA
+        card=Reads89(image,first_lba=lo,writable_lbas=(lo,lo+lab.MEDIA.stat().st_size//512))
+        card.initial_sectors.update(sectors)
+        head=parts[0]['lba'][0]+DATA-2
+        card.rb=[(head+c,head+c+n) for c,n in rb]
+        card.reads=[]
+        g=Origin89(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),out/'test',
+                  controls=SimpleQueue(),musb=None,auto_calibrate=False,display_mode=3,
+                  virtual_bluetooth=True,virtual_camera=True,virtual_radio=True,virtual_dmb=True,
+                  dmb_connected=False,assist_navi_start=False,assist_touch_calibration=False)
+        g.stock_renderer=v.GuestGL(g,lab.NAV)
+        try:
+            g.layout='A009' if profile in ('base','enhanced') else 'stock'
+            g.trace_home=profile=='enhanced'
+            g.wait_for_navigation=True
+            t=int(at)*1000000
+            g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),
+                        (t+2000000,'after','observe'),(t+3500000,'back','end'))
+            g.observe_release=True
+            fm_powerup(g.micom)
+            g.rear_camera.now=lambda:g.clock_ticks()/TIMER_HZ
+            g.bind(trace=='trace')
+            card.guest=g
+            meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
+                      runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
+            (out/'input89.json').write_text(json.dumps(meta,indent=2))
+            print('starting',profile,mode,at,trace,len(rb),flush=True)
+            stop=g.run_window(1500)['stop']
+            assert stop=='guest_stopped' and g.step==len(g.commands) and g.navigation_ready
+            assert not g.shell and not any(g.last_events[i] for i in (4,5,7))
+            assert config(image,parts,card.initial_sectors|card.overlay)==before
+            assert not card.first_backing_error and card.reads
+            result=dict(navi_ready_at_R=not g.late,end=g.clock_ticks(),cpu_ns=process_time_ns()-g.cpu89,
+                        wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
+                        screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
+            (out/'completion89.json').write_text(json.dumps(result,indent=2))
+            print('end of observation',result,flush=True)
+        finally:
+            g.stock_renderer.close()
+            (out/'uart.bin').write_bytes(bytes(g.uart.output))
+            (out/'mmc89.json').write_text(json.dumps(card.reads))
+            (out/'draw89.json').write_text(json.dumps(g.writes))
+            (out/'busy89.json').write_text(json.dumps(g.runs.most_common(64)))
+
+
+if __name__=='__main__':
+    run(*sys.argv[1:])
