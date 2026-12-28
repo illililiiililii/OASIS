@@ -25,6 +25,8 @@ EXPLAIN={
     'time_order_uncertain':'진단 순서가 모호하거나 시간이 역행함',
     'device_geometry_changed':'단계별 장치 사양이 다름',
     'incomplete_device_geometry':'장치 사양 기록 누락',
+    'app_capacity_unknown':'APP 볼륨 여유 공간을 확인할 수 없습니다',
+    'app_capacity_changed':'동일 APP 구성에서 공간 변화 감지. 추가 쓰기 없이 파일 배치와 할당 상태 점검',
     'independent_service_evidence_and_user_approval_required':'독립 복구 증빙과 사용자 승인 필요',
     'check_individual_observations_clock_and_vehicle_identity':'단계별 점검표·실제 기기·시각 직접 대조 필요',
 }
@@ -61,6 +63,11 @@ def brief(result):
         lines.append('실물 USB와 차량을 검사하지 않았습니다.')
     if 'inventory_history' in result:
         lines.append('대조한 이력  '+' → '.join(result['inventory_history']))
+        for item in result.get('space_changes',()):
+            lines.append(f"공간 대조  {item['reference']} → {item['stage']}  "
+                         f"전체 여유 {item['free_delta']:+,} B  가용 {item['available_delta']:+,} B")
+        if result.get('space_changes'):
+            lines.append('용량이 같아도 FAT 사본 일치나 미연결 할당 부재는 보장되지 않습니다.')
         if result.get('worksheet_history'):
             lines.append('단계별 점검표  '+' → '.join(result['worksheet_history']))
     if 'verified' in result:

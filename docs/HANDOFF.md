@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 02:19 KST · factory89 #3641 가상 부팅에서 119개·두 FAT 일치에도 496,128 B 미연결. PC 단계 대조 41건 통과, Gate 0 USB 미변경.
+
 - 02:16 KST · RefStock 기준선, 10건 ARM 읽기·복귀 검사 저장. Reference, Grouped, Tables, Scalars는 동일 입력·IRQ·화면과 함께 성능 대조할 것.
 
 - 02:10 KST · first89 설치 적용 및 대조 완료. 정상 복원 원장과 후방 검증은 별도로 진행. #13·14 위험 존속.

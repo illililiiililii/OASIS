@@ -1,0 +1,85 @@
+{
+  "after": {
+    "backup": false,
+    "disagree": false,
+    "hashes": [
+      "b40ff66de50a6e027be9541818cb39638d5dddd5a12488a449511de17f33a7c5",
+      "b40ff66de50a6e027be9541818cb39638d5dddd5a12488a449511de17f33a7c5"
+    ],
+    "marker": false,
+    "stock_files": 119,
+    "tables": [
+      {
+        "live": 322419,
+        "unowned": 969
+      },
+      {
+        "live": 322419,
+        "unowned": 969
+      }
+    ]
+  },
+  "before": {
+    "backup": false,
+    "disagree": false,
+    "hashes": [
+      "b40ff66de50a6e027be9541818cb39638d5dddd5a12488a449511de17f33a7c5",
+      "b40ff66de50a6e027be9541818cb39638d5dddd5a12488a449511de17f33a7c5"
+    ],
+    "marker": false,
+    "stock_files": 119,
+    "tables": [
+      {
+        "live": 322419,
+        "unowned": 969
+      },
+      {
+        "live": 322419,
+        "unowned": 969
+      }
+    ]
+  },
+  "cmd": 3641,
+  "events": {
+    "app_agree_navi2cubis": 1,
+    "can create explorer": 0,
+    "complete register process -- path_av": 1,
+    "fault:": 0,
+    "install.a": 0,
+    "onhardkey": 4,
+    "path_navi": 1,
+    "systemshutdown": 0,
+    "ucomh_new.up": 0
+  },
+  "media": {
+    "changes": {
+      "backup": 0,
+      "directory": 0,
+      "fat0": 0,
+      "fat1": 0,
+      "root": 0
+    },
+    "diska": 0,
+    "reads": {
+      "backup": 0,
+      "directory": 1,
+      "fat0": 2,
+      "fat1": 0,
+      "root": 1
+    },
+    "requests": 8158,
+    "unique": 110085
+  },
+  "physical": false,
+  "ready": true,
+  "screens": {
+    "after-menu": "aeb6ce3f6c0420295371595adf338301dee80f404b0df2b262994c8a285a57a7",
+    "before-menu": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+    "before-position": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401"
+  },
+  "source": "9b60f71ddba8f0d3a9087217dc627b3ca130d95b429f617a3cd95320f75a0dcc",
+  "step": 3,
+  "stop": "guest_stopped",
+  "ticks": 24529749,
+  "usb": false
+}

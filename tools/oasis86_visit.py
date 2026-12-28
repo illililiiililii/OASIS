@@ -124,6 +124,7 @@ def _chain(root,sheets,read_inventory):
     result=dict(phase='chain',installation='HOLD',decision='STOP',limits=LIMITS,
                 inventory_history=[],worksheet_history=[],clock_source='unverified',unit_identity='not_proven')
     prior=[]
+    capacity={}
     last=None
     for stage in ('install-pre','install-post','return-pre','return-post'):
         item,raw=read_inventory(root/stage,stage)
@@ -144,6 +145,22 @@ def _chain(root,sheets,read_inventory):
                 problems.append('duplicate_gate_snapshot')
             if last is not None and start<=last:
                 problems.append('time_order_uncertain')
+            if not problems:
+                # Compare only matching inventories, never stock vs installed.
+                # Equal free byte counts cannot rule out FAT damage.
+                vol=g['volumes']['DiskA']
+                free,available=vol.get('free'),vol.get('available')
+                if (type(free) is not int or type(available) is not int or
+                        not 0<=available<=free<=vol['total']):
+                    problems.append('app_capacity_unknown')
+                else:
+                    capacity[stage]=(free,available)
+                    match={'return-pre':'install-post','return-post':'install-pre'}.get(stage)
+                    if match:
+                        diff=[x-y for x,y in zip(capacity[stage],capacity[match])]
+                        result.setdefault('space_changes',[]).append(dict(
+                            reference=match,stage=stage,free_delta=diff[0],available_delta=diff[1]))
+                        if any(diff):problems.append('app_capacity_changed')
         if not problems and sheets is not None:
             # Only read a form after its paired APP inventory passed. Select
             # a precise phase, never infer it from the most recent file.

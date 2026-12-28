@@ -101,6 +101,33 @@ class Visit(unittest.TestCase):
         raw=fixture('install-post').replace(b'207085568',b'207081472').replace(b'hour=1 ',b'hour=2 ')
         self.assertIn('device_geometry_changed',self.history({'install-post':raw})['blockers'])
 
+    def test_space_comparison_after_identical_hashes(self):
+        from oasis86_brief import brief
+        def snapshot(stage,hour,free,available):
+            raw=fixture(stage).replace(b'hour=1 ',f'hour={hour} '.encode())
+            old=b'free=67108864 total=262144000 available=67108864'
+            assert raw.count(old)==4
+            return raw.replace(old,f'free={free} total=262144000 available={available}'.encode(),1)
+
+        a=67108864
+        # An APP installation itself consumes space. Compare like for like.
+        states={k:snapshot(k,i,a-2097152,a-2097152)
+                for k,i in [('install-post',2),('return-pre',3)]}
+        normal=self.history(states)
+        self.assertEqual(normal['decision'],'TECHNICAL_REVIEW_ONLY')
+        self.assertEqual([s['free_delta'] for s in normal['space_changes']],[0,0])
+        self.assertIn('FAT',brief(normal))
+        for size in (969*512,959*512,512,-512):
+            with self.subTest(size=size):
+                r=self.history({**states,'return-post':snapshot('return-post',4,a-size,a-size)})
+                self.assertEqual((r['decision'],r['stopped_at'],r['installation']),('STOP','return-post','HOLD'))
+                self.assertEqual(r['blockers'],['app_capacity_changed'])
+                self.assertEqual(r['space_changes'][-1]['free_delta'],-size)
+                self.assertIn(f"{-size:+,} B",brief(r))
+        r=self.history({'return-pre':snapshot('return-pre',3,a,a-512)})
+        self.assertEqual(r['stopped_at'],'return-pre')
+        self.assertEqual(r['space_changes'][-1]['available_delta'],-512)
+
     def test_timing_memory_and_kit_must_match_gate(self):
         from copy import deepcopy
         self.confirm('install-pre')
