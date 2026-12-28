@@ -194,6 +194,8 @@ def exception_entry(cpu, cpsr, pc, *, vector_offset, mode, return_offset, mask_a
 
 
 class GuestExceptions:
+    snapshots = None  # optional per-engine native register reads for PC comparisons
+
     def __init__(self, cpu, deliver):
         self.deliver = deliver
         self.events = deque(maxlen=MAX_EXCEPTIONS)
@@ -234,9 +236,13 @@ class GuestExceptions:
                 del self.vfp_retries[pc]
 
     def interrupt(self, cpu, number, _):
-        cpsr = cpu.reg_read(UC_ARM_REG_CPSR)
-        pc = cpu.reg_read(UC_ARM_REG_PC)
-        lr = cpu.reg_read(UC_ARM_REG_LR)
+        snapshots = self.snapshots
+        if snapshots is None:
+            cpsr = cpu.reg_read(UC_ARM_REG_CPSR)
+            pc = cpu.reg_read(UC_ARM_REG_PC)
+            lr = cpu.reg_read(UC_ARM_REG_LR)
+        else:
+            cpsr, pc, lr = snapshots.context(cpu)
         source = translate(cpu, pc)
         op = None if cpsr & 0x20 else translated_instruction(cpu, source)
         event = {'kind': 'arm_exception', 'number': number, 'pc': hx(pc), 'lr': hx(lr), 'cpsr': hx(cpsr),
@@ -260,11 +266,16 @@ class GuestExceptions:
                 continue
             event.update(address=hx(address), access=('write' if write else 'read') if data else 'fetch',
                          before=translation.report(), fault_status=hx(status))
-            sp = cpu.reg_read(UC_ARM_REG_SP)
+            if not data and snapshots is not None:
+                sp, *values = snapshots.prefetch(cpu)
+                arguments = tuple(values)
+            else:
+                sp = cpu.reg_read(UC_ARM_REG_SP)
+                if not data:
+                    arguments = tuple(cpu.reg_read(register) for register in RM[:4])
             key = (number, pc, address, lr, sp, translation)
             if not data:
                 # CE API calls share a trap address and stub return PC across distinct calls.
-                arguments = tuple(cpu.reg_read(register) for register in RM[:4])
                 key += arguments
                 event['arguments'] = [hx(value) for value in arguments]
             self.consecutive_aborts = self.consecutive_aborts + 1 if key == self.last_abort else 1
