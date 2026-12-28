@@ -187,7 +187,7 @@ class Independent:
             raise ValueError('unconsumed RX before decode')
         self.mem.ring = self.before
         self.tick = tick
-        self.identity = p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token
+        self.identity = p.owner()
         self.span = PIXELS + (64 if p.rotating else 32)
         self.original = bytes(self.cpu.mem_read(p.dest, self.span))
         if len(self.original) != self.span:
@@ -248,7 +248,7 @@ class Independent:
         self.failed = True
         reply, elapsed = self.job.result()
         p = self.options.surface
-        if (self.identity != (p.generation, p.seq, p.src, p.dest, p.length, p.header, p.input_hash, p.token) or not p.active
+        if (self.identity != p.owner() or not p.active or p.worker_result is not None
                 or self.options.current_tag != 0x803 or self.ring() != self.before
                 or bytes(self.cpu.mem_read(p.dest, self.span)) != self.original):
             raise ValueError('ARM changed in-flight ownership or command')
@@ -265,6 +265,7 @@ class Independent:
             raise ValueError('unsealed or escaped DSP stores')
         # An OEM error still has to reach the waiting ARM caller. Suppress
         # output publication and let Surface.complete withhold the fence.
+        packed_hash = None
         if p.valid_response(payload):
             if 0 in p.map:
                 raise ValueError('incomplete DSP stores')
@@ -272,11 +273,15 @@ class Independent:
             # worker output first, or the previous frame can attest itself.
             addr=p.dest
             packed=bytes(self.mem.pool[dest:dest+PIXELS])
+            packed_hash = sha256(packed).hexdigest()
             self.cpu.mem_write(addr,packed)
             if (self.cpu.mem_read(addr,PIXELS)!=packed or p.dest!=addr or
                     p.foot.size or p.foot.bad or not p.active):
                 raise ValueError('unverified DSP output copy')
         self._commit_ring(self.before)
+        if self.identity != p.owner() or not p.active or p.worker_result is not None:
+            raise ValueError('changed DSP owner during publication')
+        p.worker_result = (self.identity, bytes(payload), packed_hash)
         self.job = self.original = self.before = None
         self.failed = False
         return reply, self.tick, elapsed

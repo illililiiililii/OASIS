@@ -1,0 +1,16 @@
+{
+  "before": "4e0df4d9d42aea92a3264533c202a0eb49b1feba35f26498c4e75ce673bf254a",
+  "after": "466aeecba8b8c7edf792645b8fe5c7964bcea8951aea58abf0d3fe0d6b687dac",
+  "same_frames": 20,
+  "identical_qdma": 32,
+  "equal_irqs": {
+    "read": 32,
+    "w1c": 32,
+    "remaps85": 0
+  },
+  "owners": [
+    "AA",
+    "DMB",
+    "AA"
+  ]
+}

@@ -26,6 +26,7 @@ class Surface:
         self.seq = 0
         self.generation = 0
         self.pending = None
+        self.worker_result = None
         self.published = None
         self.published_owner = None
         self.returning = False
@@ -44,7 +45,7 @@ class Surface:
         if self.quarantined:
             raise ValueError('quarantined DSP output')
         if (self.acquiring or self.active or self.pending is not None or self.published is not None
-                or self.published_owner is not None):
+                or self.published_owner is not None or self.worker_result is not None):
             raise ValueError('outstanding output lease')
 
     def owner(self):
@@ -203,6 +204,15 @@ class Surface:
         self.quarantined = True
         coverage = self.finish()
         data = bytes(cpu.mem_read(self.dest, PIXELS))
+        digest = sha256(data).hexdigest()
+        # The async worker already retired. Do not let a later ARM write or
+        # changed RX (including OEM error -> success) become the reference.
+        if self.worker_result is not None:
+            owner, payload, packed_hash = self.worker_result
+            if (self.owner() != owner or response[:48] != payload
+                    or (packed_hash is not None and packed_hash != digest)):
+                raise ValueError('changed DSP worker result at ARM delivery')
+            self.worker_result = None
         consumed = int.from_bytes(response[24:28], 'little')
         status = int.from_bytes(response[4:6], 'little')
         valid = (not self.foot.size and self.valid_response(response)
@@ -211,7 +221,7 @@ class Surface:
                  sha256(cpu.mem_read(self.src,self.length)).hexdigest() == self.input_hash)
         item = dict(generation=self.generation, seq=self.seq, output_pa=self.dest, input_pa=self.src, size=self.length,
                     consumed=consumed, status=status, black=data == BLACK, fenced=False,
-                    input_sha256=self.input_hash, packed_sha256=sha256(data).hexdigest(), **coverage)
+                    input_sha256=self.input_hash, packed_sha256=digest, **coverage)
         # The caller enriches its log between reply and IRQ. Keep an independent
         # snapshot of all evidence used for publication.
         self.pending = (item, item.copy(), valid and not drop and len(data)==PIXELS,

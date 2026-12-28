@@ -232,6 +232,45 @@ class Handoff(unittest.TestCase):
         self.assertTrue(self.dsp.failed)
         self.assertIsNone(self.dsp.job)
 
+    def assert_late_delivery(self,mode):
+        if mode=='promote':
+            self.opts.fault='status'
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        self.assertEqual(self.dsp.poll()[0],0x42)
+        if mode=='pixel':
+            self.arm.block(DEST+PIXELS-1,1)[0]^=1
+        elif mode=='promote':
+            self.arm.block(RING+0x1104,1)[0]=0
+        elif mode=='payload':
+            self.arm.block(RING+0x112f,1)[0]^=1
+        elif mode=='lease':
+            self.p.generation+=1
+        else:
+            self.fail(mode)
+        reply=self.arm.mem_read(RING+0x1100,48)
+        with self.assertRaisesRegex(ValueError,'worker result'):
+            self.p.complete(self.arm,reply)
+        self.assertTrue(self.p.quarantined)
+        self.assertIsNone(self.p.pending)
+        self.assertIsNone(self.p.published)
+        self.assertEqual(self.arm.mem_read(TOKEN+16,16),bytes(16))
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_pixel_changed_between_poll_and_delivery(self):
+        self.assert_late_delivery('pixel')
+
+    def test_error_changed_between_poll_and_delivery(self):
+        self.assert_late_delivery('promote')
+
+    def test_payload_changed_between_poll_and_delivery(self):
+        self.assert_late_delivery('payload')
+
+    def test_generation_changed_between_poll_and_delivery(self):
+        self.assert_late_delivery('lease')
+
     def test_handback_surface_drop(self):
         self.assert_damaged_handoff(DEST,'drop')
 
