@@ -1,0 +1,329 @@
+{
+  "tag": "mtls89p13",
+  "source": "3b454a540305066acac79361e510bf1821ad69ca16a9e4f2e9e54dbcbbb4c25f",
+  "stages": "80ea95b62de6e5923f6faa16602d0b94ba9129a429fed390899ce1d648c65995",
+  "count": 4143,
+  "synthetic": true,
+  "units": "32768 Hz elapsed ticks",
+  "windows": {
+    "with_prompt": {
+      "read_tail": {
+        "total": 185,
+        "median": 15.0,
+        "max": 18,
+        "peak": 6
+      },
+      "open_record": {
+        "total": 1302,
+        "median": 95.0,
+        "max": 269,
+        "peak": 7
+      },
+      "assemble": {
+        "total": 0,
+        "median": 0.0,
+        "max": 0,
+        "peak": 0
+      },
+      "queue": {
+        "total": 242,
+        "median": 20.0,
+        "max": 23,
+        "peak": 0
+      },
+      "worker_wake": {
+        "total": 13038,
+        "median": 912.5,
+        "max": 1815,
+        "peak": 9
+      },
+      "worker_elapsed": {
+        "total": 2206,
+        "median": 150.5,
+        "max": 391,
+        "peak": 0
+      },
+      "publication": {
+        "total": 6,
+        "median": 0.5,
+        "max": 1,
+        "peak": 3
+      },
+      "drain": {
+        "total": 13165,
+        "median": 303.0,
+        "max": 4202,
+        "peak": 3
+      },
+      "seal": {
+        "total": 130,
+        "median": 11.0,
+        "max": 11,
+        "peak": 1
+      },
+      "send": {
+        "total": 84,
+        "median": 7.0,
+        "max": 10,
+        "peak": 0
+      }
+    },
+    "music36": {
+      "read_tail": {
+        "total": 508,
+        "median": 17.0,
+        "max": 189,
+        "peak": 30
+      },
+      "open_record": {
+        "total": 1918,
+        "median": 94.5,
+        "max": 107,
+        "peak": 31
+      },
+      "assemble": {
+        "total": 1,
+        "median": 0.0,
+        "max": 1,
+        "peak": 21
+      },
+      "queue": {
+        "total": 2709,
+        "median": 60.0,
+        "max": 1819,
+        "peak": 23
+      },
+      "worker_wake": {
+        "total": 11356,
+        "median": 237.0,
+        "max": 1600,
+        "peak": 22
+      },
+      "worker_elapsed": {
+        "total": 3547,
+        "median": 153.0,
+        "max": 281,
+        "peak": 23
+      },
+      "publication": {
+        "total": 2279,
+        "median": 80.0,
+        "max": 445,
+        "peak": 20
+      },
+      "drain": {
+        "total": 2647,
+        "median": 104.5,
+        "max": 679,
+        "peak": 15
+      },
+      "seal": {
+        "total": 220,
+        "median": 11.0,
+        "max": 11,
+        "peak": 12
+      },
+      "send": {
+        "total": 125,
+        "median": 6.0,
+        "max": 7,
+        "peak": 13
+      }
+    },
+    "music37": {
+      "read_tail": {
+        "total": 549,
+        "median": 17.0,
+        "max": 19,
+        "peak": 58
+      },
+      "open_record": {
+        "total": 3331,
+        "median": 94.5,
+        "max": 274,
+        "peak": 44
+      },
+      "assemble": {
+        "total": 3,
+        "median": 0.0,
+        "max": 1,
+        "peak": 39
+      },
+      "queue": {
+        "total": 8568,
+        "median": 60.0,
+        "max": 5491,
+        "peak": 33
+      },
+      "worker_wake": {
+        "total": 23268,
+        "median": 438.0,
+        "max": 1680,
+        "peak": 35
+      },
+      "worker_elapsed": {
+        "total": 5748,
+        "median": 152.0,
+        "max": 782,
+        "peak": 35
+      },
+      "publication": {
+        "total": 4478,
+        "median": 64.0,
+        "max": 442,
+        "peak": 64
+      },
+      "drain": {
+        "total": 6254,
+        "median": 104.5,
+        "max": 2869,
+        "peak": 33
+      },
+      "seal": {
+        "total": 347,
+        "median": 11.0,
+        "max": 11,
+        "peak": 33
+      },
+      "send": {
+        "total": 206,
+        "median": 6.0,
+        "max": 7,
+        "peak": 34
+      }
+    },
+    "all": {
+      "read_tail": {
+        "total": 1242,
+        "median": 17.0,
+        "max": 189,
+        "peak": 30
+      },
+      "open_record": {
+        "total": 6551,
+        "median": 95.0,
+        "max": 274,
+        "peak": 44
+      },
+      "assemble": {
+        "total": 4,
+        "median": 0.0,
+        "max": 1,
+        "peak": 21
+      },
+      "queue": {
+        "total": 11519,
+        "median": 22.0,
+        "max": 5491,
+        "peak": 33
+      },
+      "worker_wake": {
+        "total": 47662,
+        "median": 520.5,
+        "max": 1815,
+        "peak": 9
+      },
+      "worker_elapsed": {
+        "total": 11501,
+        "median": 152.0,
+        "max": 782,
+        "peak": 35
+      },
+      "publication": {
+        "total": 6763,
+        "median": 8.5,
+        "max": 445,
+        "peak": 20
+      },
+      "drain": {
+        "total": 22066,
+        "median": 105.0,
+        "max": 4202,
+        "peak": 3
+      },
+      "seal": {
+        "total": 697,
+        "median": 11.0,
+        "max": 11,
+        "peak": 1
+      },
+      "send": {
+        "total": 415,
+        "median": 6.0,
+        "max": 10,
+        "peak": 0
+      }
+    },
+    "session_ends": {
+      "read_tail": {
+        "total": 34,
+        "median": 17.0,
+        "max": 17,
+        "peak": 32
+      },
+      "open_record": {
+        "total": 212,
+        "median": 106.0,
+        "max": 112,
+        "peak": 65
+      },
+      "assemble": {
+        "total": 0,
+        "median": 0.0,
+        "max": 0,
+        "peak": 32
+      },
+      "queue": {
+        "total": 121,
+        "median": 60.5,
+        "max": 61,
+        "peak": 65
+      },
+      "worker_wake": {
+        "total": 426,
+        "median": 213.0,
+        "max": 400,
+        "peak": 32
+      },
+      "worker_elapsed": {
+        "total": 308,
+        "median": 154.0,
+        "max": 158,
+        "peak": 65
+      },
+      "publication": {
+        "total": 183,
+        "median": 91.5,
+        "max": 100,
+        "peak": 65
+      },
+      "drain": {
+        "total": 207,
+        "median": 103.5,
+        "max": 105,
+        "peak": 32
+      },
+      "seal": {
+        "total": 22,
+        "median": 11.0,
+        "max": 11,
+        "peak": 32
+      },
+      "send": {
+        "total": 13,
+        "median": 6.5,
+        "max": 7,
+        "peak": 65
+      }
+    }
+  },
+  "all_66_jobs": {
+    "in_zero_session": 4,
+    "in_zero_during_wake": 0,
+    "wake_spans_with_zero": 0,
+    "wait_polls_during_wake": 173,
+    "peak_empty_in_per_wake": 0,
+    "idle_in_pending": 200,
+    "pending_at_exit": 0
+  }
+}

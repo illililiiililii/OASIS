@@ -1,0 +1,44 @@
+{
+  "tag": "mtls89p12",
+  "digest": "716043f655e462ce20ad13a6ce8399f7a031be016dd07bcc93a9ca63d26f566c",
+  "input_calls": 335,
+  "output_calls": 335,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 4,
+  "first_sound": [
+    6144,
+    120832,
+    129024,
+    137216
+  ],
+  "linked": [
+    {
+      "block": 37,
+      "input": 129024,
+      "matched_calls": 2,
+      "dry_tick": 18726536,
+      "restart": 18727446,
+      "nonzero_call": 18729053,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        15
+      ]
+    },
+    {
+      "block": 39,
+      "input": 137216,
+      "matched_calls": 2,
+      "dry_tick": 18732708,
+      "restart": 18733620,
+      "nonzero_call": 18735229,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        16
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "tag": "mtls89p13",
+  "digest": "3b454a540305066acac79361e510bf1821ad69ca16a9e4f2e9e54dbcbbb4c25f",
+  "input_calls": 292,
+  "output_calls": 292,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 2,
+  "first_sound": [
+    6144,
+    108544
+  ],
+  "linked": []
+}
