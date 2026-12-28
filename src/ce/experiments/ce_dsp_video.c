@@ -209,6 +209,25 @@ static int matches23(const volatile uint32_t *lease, const uint32_t *expected)
     return 1;
 }
 
+/* PC stream23 only. A clean slot before the input copy is not evidence
+ * that it stayed clean. Never clear the producer's completion half on
+ * request publication. This is a collision check, not a hardware fence. */
+static int publish23(volatile uint32_t *tokens, unsigned index, uint32_t sequence,
+                     uint32_t input_pa, uint32_t length)
+{
+    if (!empty23(tokens, 16))
+        return 0;
+    volatile uint32_t *lease = tokens + index;
+    lease[1] = sequence;
+    lease[2] = input_pa;
+    lease[3] = length;
+    if (lease[0] || !empty23(lease + 4, 4))
+        return 0;
+    lease[0] = 0x244c5345;
+    const uint32_t request[8] = {0x244c5345, sequence, input_pa, length, 0, 0, 0, 0};
+    return matches23(lease, request) && empty23(tokens + (index ^ 8U), 8);
+}
+
 static int retire23(volatile uint32_t *tokens, unsigned index, const uint32_t *expected)
 {
     volatile uint32_t *lease = tokens + index;
@@ -334,6 +353,12 @@ static int start(I30DspVideo *video)
         !allocate_memory(video, &video->output, output_bytes))
         return 0;
 
+#ifdef I30_VID1_STREAM23
+    /* The trailer is private until INIT. Only initialize a new allocation,
+     * never reset it in a live session or when retrying the first IDR. */
+    for (unsigned i = 0; i < 16; ++i)
+        tokens23(video)[i] = 0;
+#endif
     VidRequest *request = &video->request;
     request->codec = CODEC_H264;
     request->width = request->surface_width = w;
@@ -813,7 +838,7 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
 #ifdef I30_VID1_STREAM23
     int retry_startup = 0;
 submit_au:
-    if (video->sequence && !empty23(tokens23(video), 16)) {
+    if (!empty23(tokens23(video), 16)) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
@@ -856,22 +881,14 @@ submit_au:
 #ifdef I30_VID1_STREAM23
     /* The sideband belongs exclusively to the PC simulator. The stock
      * driver sees the unchanged 556-byte request and one UYVY surface. */
-    volatile uint32_t *lease = tokens23(video);
     const uint32_t sequence = ++video->sequence;
-    /* Keep the previous zeroed token visible until the next mailbox post,
-     * even on an immediate IDR retry. Both slots share one picture lease. */
-    if (sequence == 1) {
-        for (unsigned i = 8; i < 16; ++i)
-            lease[i] = 0;
-    }
     const unsigned index23 = ((sequence - 1U) & 1U) * 8U;
-    lease += index23;
-    lease[0] = 0x244c5345;
-    lease[1] = sequence;
-    lease[2] = video->input.pa;
-    lease[3] = pending + size;
-    for (unsigned i = 4; i < 8; ++i)
-        lease[i] = 0;
+    volatile uint32_t *lease = tokens23(video) + index23;
+    if (!publish23(tokens23(video), index23, sequence, video->input.pa, pending + size)) {
+        I30_FIELD_COUNT(video->diag, vid_failed, 1);
+        video->quarantined = 1;
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+    }
 #endif
 #if defined(I30_VID1_KNOWN_STREAM) || defined(I30_VID1_STREAM23)
     /* ARM +9b7c/+9b84 copy the picture flag and consumed byte count. */

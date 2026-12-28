@@ -1,0 +1,351 @@
+{
+  "pre": {
+    "image": "00f41ccb8d4ee8d6964540a1a9fec420c087213e812c2dd765eb6812bf3ae6b7",
+    "rows": [
+      {
+        "when": "copy-start",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-start",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-start",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-start",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-response",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-response",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-response",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "copy-response",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "publish-response",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "publish-response",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "publish-response",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      },
+      {
+        "when": "publish-response",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 1,
+        "retained": 0,
+        "preserved": false,
+        "sw_frame_and_reopen": false
+      }
+    ],
+    "bytes": 237568,
+    "stdout": "9054abcd5d4aed8299c3b5ce767bad8ced76985a25f54d68a6a0ce9c88c0c865"
+  },
+  "post": {
+    "image": "1d63f0ab85a948df592720bf4f6bae93b55a30363dc256087893fdcbc6457c68",
+    "rows": [
+      {
+        "when": "copy-start",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-start",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-start",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-start",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-response",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-response",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-response",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "copy-response",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "publish-response",
+        "job": "third",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "publish-response",
+        "job": "second",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "publish-response",
+        "job": "retry",
+        "slot": 1,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      },
+      {
+        "when": "publish-response",
+        "job": "first",
+        "slot": 0,
+        "extra_submits": 0,
+        "retained": 2,
+        "preserved": true,
+        "sw_frame_and_reopen": true
+      }
+    ],
+    "bytes": 238080,
+    "stdout": "7d42b669bbf5a90264bd15de00b42ce0fcc8fedc337fb77807fdac7090cea270"
+  },
+  "unchanged": {
+    "image": "1d63f0ab85a948df592720bf4f6bae93b55a30363dc256087893fdcbc6457c68",
+    "rows": [
+      {
+        "fault": "copy",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "copy",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "neighbor",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "neighbor",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "clear",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "clear",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "hold",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "hold",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "next",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture+SW"
+      },
+      {
+        "fault": "next",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture+SW"
+      },
+      {
+        "fault": "stop",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "stop",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "clean",
+        "slot": 0,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "clean",
+        "slot": 1,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "cleanup",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "cleanup",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      }
+    ],
+    "bytes": 238080,
+    "stdout": "ee1cbc616350e76c16c6619638c67b4c45d593f60949e4adf948a93892a70f41"
+  }
+}
