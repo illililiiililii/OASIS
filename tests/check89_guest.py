@@ -128,6 +128,22 @@ class Pilot(Traced):
         self.surfaces.append(snap(self.machine,self.acks))
 
 
+class Pending89(Pilot):
+    """Hold an idle streaming IN rather than fabricating an empty packet.
+
+    The existing CE controller wakes the request from poll() when data
+    becomes available. Do not change version, auth or AAP scheduling.
+    """
+    idle_requests=0
+
+    def read(self,address,size):
+        if address==0x81 and size>0 and self.video_started and not self.outgoing:
+            from gd13my_musb import UsbTransferPending
+            self.idle_requests+=1
+            raise UsbTransferPending
+        return super().read(address,size)
+
+
 class Capture89(GuestAudioOutput):
     """Input-side counts by McBSP reset. Only bytes and sample positions, no audio content."""
     def attach(self,run,timer_hz):
@@ -274,8 +290,9 @@ def overlay(image,js,app,files,dll,art=None):
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None):
-    pilot=sample in ('pilot','bus','gain','stages')
-    timed=sample=='stages'
+    pilot=sample in ('pilot','bus','gain','stages','pending')
+    hold=sample=='pending'
+    timed=sample=='stages' or hold
     gain_probe=sample=='gain' or timed
     bus=sample=='bus' or gain_probe
     if sample!='plain' and (not pilot or kind not in ('wire','plane','retire')):
@@ -297,7 +314,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art)
-        peer=Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
+        peer=Pending89(ctx) if hold else Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
@@ -362,6 +379,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                                      consumed=peer.wire.consumed)
         if art:
             summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
+        if hold:
+            assert peer.idle_requests>0
+            summary['idle_requests']=peer.idle_requests
+            summary['pending_at_exit']=len(peer.controller.pending_reads)
         if timed:
             assert monitor.bound and stages.used and not stages.dropped
             stages.save(out)
