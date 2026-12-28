@@ -1,0 +1,64 @@
+{
+  "tag": "compare89syncRefSelect",
+  "sha": "3ae058990a44f8ea7755810e16ec9439a81d1ede33c3b45d23f619e90f61ffd3",
+  "first": {
+    "0x530cc": 68621,
+    "0x78d38": 69098,
+    "0x790e0": 70592,
+    "0x530d0": 72577
+  },
+  "inside_screen_and_cleanup": [
+    {
+      "seq": 4,
+      "edge": "dma",
+      "keys": 123483,
+      "tick": 71052,
+      "confirmed": false
+    },
+    {
+      "seq": 4,
+      "edge": "w1c",
+      "keys": 126011,
+      "tick": 71064,
+      "confirmed": false
+    }
+  ],
+  "owner_to_renderer": 96,
+  "renderer_to_group": 228,
+  "state": {
+    "rect": [
+      0,
+      0,
+      800,
+      480
+    ],
+    "item": [
+      0,
+      0,
+      800,
+      480
+    ],
+    "brush": 1,
+    "buffered": 1,
+    "groups": [
+      1,
+      0,
+      0
+    ],
+    "counts": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "flags": 3,
+    "key": 12976383
+  }
+}
