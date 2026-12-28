@@ -1,0 +1,128 @@
+{
+  "pre": {
+    "image": "59def1950642593f54547ef5502399a574226e7a08badbc48a0e951d8f1aa541",
+    "rows": [
+      {
+        "fault": "copy",
+        "slot": 0,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "copy",
+        "slot": 1,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      }
+    ],
+    "bytes": 237568,
+    "quarantines": 0
+  },
+  "post": {
+    "image": "dce9cff85f0301befedbee279acf6f97cc32a8f4fdef460819469e4fbfe5010f",
+    "rows": [
+      {
+        "fault": "copy",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "copy",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "neighbor",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "neighbor",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "clear",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "clear",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "hold",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "hold",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "SW"
+      },
+      {
+        "fault": "next",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture+SW"
+      },
+      {
+        "fault": "next",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture+SW"
+      },
+      {
+        "fault": "stop",
+        "slot": 0,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "stop",
+        "slot": 1,
+        "retained": 2,
+        "reopened_sw": true,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "clean",
+        "slot": 0,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      },
+      {
+        "fault": "clean",
+        "slot": 1,
+        "retained": 0,
+        "reopened_sw": false,
+        "shown": "DSP-fixture"
+      }
+    ],
+    "bytes": 237568,
+    "quarantines": 12
+  }
+}

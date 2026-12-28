@@ -186,12 +186,57 @@ static int valid_surface(const I30DspVideo *video)
            r->pitch == r->width * 2U;
 }
 
+#ifdef I30_VID1_STREAM23
+/* PC simulator only. A zero sideband is not a physical DMA fence. */
+static volatile uint32_t *tokens23(const I30DspVideo *video)
+{
+    return (volatile uint32_t *)(uintptr_t)(video->output.va + PIXELS23);
+}
+
+static int empty23(const volatile uint32_t *tokens, unsigned words)
+{
+    for (unsigned i = 0; i < words; ++i)
+        if (tokens[i])
+            return 0;
+    return 1;
+}
+
+static int matches23(const volatile uint32_t *lease, const uint32_t *expected)
+{
+    for (unsigned i = 0; i < 8; ++i)
+        if (lease[i] != expected[i])
+            return 0;
+    return 1;
+}
+
+static int retire23(volatile uint32_t *tokens, unsigned index, const uint32_t *expected)
+{
+    volatile uint32_t *lease = tokens + index;
+    /* Re-check both rotating records after copying/scanning the picture.
+     * Never erase conflicting evidence or return a partially cleared slot. */
+    if (!matches23(lease, expected) || !empty23(tokens + (index ^ 8U), 8))
+        return 0;
+    for (unsigned i = 8; i > 1; --i)
+        lease[i-1] = 0;
+    if (!empty23(lease+1, 7) || lease[0] != expected[0])
+        return 0;
+    lease[0] = 0;
+    return empty23(tokens, 16);
+}
+#endif
+
 static void stop(I30DspVideo *video)
 {
     uint32_t status;
     if (video->quarantined)
         return;
     if (video->active) {
+#ifdef I30_VID1_STREAM23
+        if (video->sequence && !empty23(tokens23(video), 16)) {
+            video->quarantined = 1;
+            return;
+        }
+#endif
         /* Match GDDTDMB CloseDSPsession-DecodeVideoCleanup. 0x22081c is
          * encoder cleanup and accesses PM state before checking its slot. */
         /* .061 returns TRUE even for an empty slot. This is only
@@ -760,6 +805,11 @@ int i30_dsp_video_push(I30DspVideo *video, uint8_t *bytes, unsigned size, void *
 #ifdef I30_VID1_STREAM23
     int retry_startup = 0;
 submit_au:
+    if (video->sequence && !empty23(tokens23(video), 16)) {
+        I30_FIELD_COUNT(video->diag, vid_failed, 1);
+        video->quarantined = 1;
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+    }
 #endif
     memcpy(input, video->history + prefix, pending);
     memcpy(input + pending, bytes, size);
@@ -798,7 +848,7 @@ submit_au:
 #ifdef I30_VID1_STREAM23
     /* The sideband belongs exclusively to the PC simulator. The stock
      * driver sees the unchanged 556-byte request and one UYVY surface. */
-    volatile uint32_t *lease = (volatile uint32_t *)(uintptr_t)(video->output.va + PIXELS23);
+    volatile uint32_t *lease = tokens23(video);
     const uint32_t sequence = ++video->sequence;
     /* Keep the previous zeroed token visible until the next mailbox post,
      * even on an immediate IDR retry. Both slots share one picture lease. */
@@ -806,7 +856,8 @@ submit_au:
         for (unsigned i = 8; i < 16; ++i)
             lease[i] = 0;
     }
-    lease += ((sequence - 1U) & 1U) * 8U;
+    const unsigned index23 = ((sequence - 1U) & 1U) * 8U;
+    lease += index23;
     lease[0] = 0x244c5345;
     lease[1] = sequence;
     lease[2] = video->input.pa;
@@ -857,11 +908,13 @@ submit_au:
     /* A real all-black IDR and the firmware startup clear have the same
      * pixels. Only accept black on retry with a single-pass writer proof. */
     const int normal_black = retry_startup && sequence == 2 && lease[4] == 0x23424c4b;
+    const uint32_t expected23[8] = {
+        0x244c5345, sequence, video->input.pa, pending + size,
+        normal_black ? 0x23424c4b : 0x23444f4e, sequence, video->output.pa, pending + size
+    };
     if (request->status || request->input_size != pending + size ||
         request->reserved34[1] != pending + size || request->reserved34[2] != (unsigned)keyframe ||
-        lease[0] != 0x244c5345 || lease[1] != sequence || lease[2] != video->input.pa ||
-        lease[3] != pending + size || (!normal_black && lease[4] != 0x23444f4e) || lease[5] != sequence ||
-        lease[6] != video->output.pa || lease[7] != pending + size) {
+        !matches23(lease, expected23)) {
         I30_FIELD_COUNT(video->diag, vid_failed, 1);
         video->quarantined = 1;
         return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
@@ -884,8 +937,11 @@ submit_au:
             return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
         }
     }
-    for (unsigned i = 8; i; --i)
-        lease[i-1] = 0;
+    if (!retire23(tokens23(video), index23, expected23)) {
+        I30_FIELD_COUNT(video->diag, vid_failed, 1);
+        video->quarantined = 1;
+        return fallback(video, context, software, bytes, size, I30_DSP_DECODE_FAILED);
+    }
     if (black && !normal_black) {
         /* The stock first-call fill overwrites a decoded IDR. Only
          * after retiring that lease, submit the original AU once more.

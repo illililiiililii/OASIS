@@ -64,3 +64,11 @@ python -m check89_traffic
 [작업자](../../../../tools/oasis_async.py)는 성공 시 작업자가 완성한 불변 바이트의 해시를 만들고 성공·오류 모두 응답 48 B와 회전 슬롯을 포함한 소유 상태를 넘긴다. [인수 측](../../../../tools/oasis_surface.py)은 ARM 버퍼의 기존 해시를 재사용하고 이 세 조건을 비교한다. 불일치는 응답 대기·IRQ·완료 토큰 발행 전에 거부하고 다음 임대를 금지한다. 768,000 B 해시 계산 1회가 추가되고 ARM 버퍼 재독은 늘지 않는다. PC 모델에 한정한다.
 
 [결함 주입](../../../../tests/test_oasis_async.py) 네 건 모두 거부 및 비동기·표면·IRQ 84건 통과. [독립 C64x+ 비교](delivery89.json) ring89.out → delivery89.out 에서 AA→DMB→AA 20개 그림·반환, 명령별 QDMA 묶음 32개(그림 기술자 총 1,280개), 인터럽트 읽기 및 W1C 각 32회가 일치했다.
+
+## ARM 복사와 소유권 반환 사이의 실제 검사 누락
+
+[PC용 ARM C 코드](../../../../src/ce/experiments/ce_dsp_video.c) · [재현](../../../../tests/check89_retire_arm.py) · [수정 전후 DLL·판정](retire-arm.json)
+
+- 종전 코드는 DECODE 직후 확인한 32B 표식을 768,000B 복사·검은 화면 판정 후 다시 읽지 않고 지웠다. Unicorn에서 출력 오프셋 384,000을 읽을 때 완료 순번을 바꾸자 두 회전 슬롯 모두 모의 그림이 표시되고 두 매핑 모두 해제됐다. 첫 IDR 재제출도 같은 문제다.
+- STREAM23 전용으로 복사 후 8워드를 다시 대조하고 반대 슬롯도 확인한다. 반환 순서는 데이터 7워드 영점 검증 → 소유 표식 해제 → 16워드 재독이다. 이후 다음 AU의 입력 재사용 전과 정리 호출 전에도 확인한다. 복사·반대 슬롯·해제 직전·해제 도중·다음 제출 전·종료 전의 변조 6종 × 2슬롯 모두 보존. 잘못된 다음 출력은 차단하고, 이미 표시한 정상 프레임은 소급하지 않는다. 각 경우 같은 프로세스 재개방, 독립 SW 2장과 참조 YUV 일치, 드라이버 재개방 및 이중 해제 없음. 정상 2종은 기존 정리 순서와 2버퍼 반환 유지. 두 DLL 모두 237,568B.
+- 실행은 build_ff10.OUT을 각 전용 빈 astra89/lease89pre, lease89post로 두고 compile_test('stream23'), 이어서 python -B -m check89_retire_arm lease89pre 또는 lease89post. 전자는 변경 전 소스 전용이다. GNU libc의 wchar_t 링크 경고는 계속 남아 있다. ARM PE와 합성 VID1로 확인했으며 실제 DSP 펜스, 원자적 배제 또는 캐시 검증이 아니다. OEM용 SW88은 ce_dsp_blocked.c를 유지한다.
