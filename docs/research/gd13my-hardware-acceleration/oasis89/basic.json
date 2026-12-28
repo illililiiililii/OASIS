@@ -1,0 +1,20 @@
+{
+  "hashes": {
+    "/application/ucomh_new.exe": "e4f3558ed96f5d7de595d5d4bafb975d9de64863e761d169a06374df743e11c1",
+    "/application/bgnavi.bmp": "6678ea962bd56b1cf7c27b98cf34f255c5e9463b6ae250fa83df8f01e87dfd24"
+  },
+  "changes": 40204,
+  "rect": [
+    336,
+    405,
+    129,
+    53
+  ],
+  "dispatch": {
+    "missing": "0x442c4",
+    "present": "0x44304",
+    "1": 1,
+    "2": 2,
+    "255": 1
+  }
+}

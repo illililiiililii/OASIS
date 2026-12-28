@@ -13,13 +13,17 @@ from oasis26_oem import OEM
 from unicorn.arm_const import UC_ARM_REG_R4,UC_ARM_REG_R5,UC_ARM_REG_R6,UC_ARM_REG_R11,UC_ARM_REG_R2
 
 
-def cases(exe=None):
+def cases(exe=None, *, pc_consent89=False):
     name='/application/ucomh_new.exe'
     if exe is None:
         exe,=[v for k,v in app_files(*load(OEM/'GD13MY')) if k.casefold()==name]
     digest=sha256(exe).hexdigest()
     ref=baseline()
-    assert digest in {ref[key][name]['sha256'] for key in ('stock_app','a009_app')}
+    if pc_consent89:
+        # This is the isolated ARM branch exercise, not a deployable identity.
+        assert digest=='e4f3558ed96f5d7de595d5d4bafb975d9de64863e761d169a06374df743e11c1'
+    else:
+        assert digest in {ref[key][name]['sha256'] for key in ('stock_app','a009_app')}
     vm=Arm(exe)
     def wide(p):
         return bytes(vm.cpu.mem_read(p,100)).decode('utf16','ignore').split('\0')[0]
