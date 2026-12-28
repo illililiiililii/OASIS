@@ -83,6 +83,8 @@ class Origin89(Capture88):
         super().service_block(cpu,address,size,data)
 
     def capture(self,op):
+        if getattr(self,'cost',None):
+            self.cost.mark(op)
         super().capture(op)
         self.log79('operator',action=op,elapsed_ns=perf_counter_ns()-self.wall89,
                    cpu_ns=process_time_ns()-self.cpu89)
@@ -105,10 +107,10 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag):
-    if (not __debug__ or mode not in ('original','linear','cuts','hot') or trace not in ('plain','trace','native')
+    if (not __debug__ or mode not in ('original','linear','cuts','hot','basic') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
-    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts')) or (profile=='enhanced' and mode=='hot')
+    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts')) or (profile,mode) in (('enhanced','hot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -125,6 +127,9 @@ def run(profile,mode,at,trace,tag):
         if mode=='hot':
             from check89_layout import hot
             sectors,proof,app=hot(image,parts,sectors,app)
+        elif mode=='basic':
+            from check89_basic import overlay
+            sectors,proof,app=overlay(image,parts,sectors,app)
         elif mode!='original':
             sectors,proof=relocate(image,parts,sectors,mode,app)
         with mount(image,parts,sectors,0) as fs:
@@ -154,10 +159,16 @@ def run(profile,mode,at,trace,tag):
             g.observe_release=True
             fm_powerup(g.micom)
             g.rear_camera.now=lambda:g.clock_ticks()/TIMER_HZ
-            if trace=='native':
+            if trace in ('native','fast'):
                 from oasis89_rgb import Native89
                 g.display._native89=Native89()
-            g.bind(trace in ('trace','native'))
+            if trace=='fast':
+                from oasis89_preview import Preview
+                g.preview89=Preview()
+            g.bind(trace in ('trace','native','meter','fast'))
+            if trace in ('meter','fast'):
+                from oasis89_cost import Cost89
+                g.cost=Cost89(g,stack)
             card.guest=g
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
@@ -171,10 +182,15 @@ def run(profile,mode,at,trace,tag):
             result=dict(navi_ready_at_R=not g.late,end=g.clock_ticks(),cpu_ns=process_time_ns()-g.cpu89,
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
+            if trace=='fast':
+                result['preview']=g.preview89.report()
             (out/'completion89.json').write_text(json.dumps(result,indent=2))
             print('end of observation',result,flush=True)
         finally:
             g.stock_renderer.close()
+            if getattr(g,'cost',None):
+                g.cost.mark('shutdown')
+                (out/'cost89.json').write_text(json.dumps(g.cost.marks,indent=2))
             (out/'uart.bin').write_bytes(bytes(g.uart.output))
             (out/'mmc89.json').write_text(json.dumps(card.reads))
             (out/'draw89.json').write_text(json.dumps(g.writes))

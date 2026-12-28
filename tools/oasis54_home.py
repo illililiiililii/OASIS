@@ -30,7 +30,10 @@ class Home(v.WindowedRun):
                 if self.reverse64 and number is not None:
                     self.camera64[-1].add(number)
                 self.return64=not self.reverse64 and number is None and bool(image.getbbox())
-            image.save(tmp)
+            if name=='lcd' and getattr(self,'preview89',None):
+                self.preview89.save(pixels,image,tmp)
+            else:
+                image.save(tmp)
             try:
                 tmp.replace(self.output.parent/(name+'.png'))
             except PermissionError:  # A viewer can hold the previous complete frame.
@@ -55,9 +58,14 @@ class Home(v.WindowedRun):
         if now < self.last+.35:
             return
         self.last=now
-        stages=(self.navigation_ready,u.count(b'I30_HOME enter'),u.count(b'I30_HOME leave'),
-                u.count(b'I30_HOME stock display preemption'),u.count(b'I30_HOME release failed'),
-                u.count(b'FAULT:'))
+        preview=getattr(self,'preview89',None)
+        if preview:
+            counters,marks,samples=preview.observe(u)
+            stages=(self.navigation_ready,*counters)
+        else:
+            stages=(self.navigation_ready,u.count(b'I30_HOME enter'),u.count(b'I30_HOME leave'),
+                    u.count(b'I30_HOME stock display preemption'),u.count(b'I30_HOME release failed'),
+                    u.count(b'FAULT:'))
         if self.navigation_ready and now>=getattr(self,'sample_at',0):
             self.sample_at=now+3
             if getattr(self,'watch58',False):
@@ -90,11 +98,13 @@ class Home(v.WindowedRun):
             if getattr(self,'view64',None)!=view:
                 self.view64=view
                 print('view64',self.clock_ticks(),view,flush=True)
-        marks=tuple(u.count(b'O55 '+key) for key in (b'down',b'up',b'request',b'opened',b'cancelled',b'no owner',b'priority'))
+        if not preview:
+            marks=tuple(u.count(b'O55 '+key) for key in (b'down',b'up',b'request',b'opened',b'cancelled',b'no owner',b'priority'))
         if any(marks) and getattr(self,'marks',None)!=marks:
             print('settings events',marks,flush=True)
             self.marks=marks
-        samples=re.findall(rb'O54 D[0-9]{4} B[0-9]{4}',u)
+        if not preview:
+            samples=re.findall(rb'O54 D[0-9]{4} B[0-9]{4}',u)
         if samples and len(samples)!=getattr(self,'draws',0):
             self.draws=len(samples)
             print('draw',self.draws,samples[-1].decode(),flush=True)
