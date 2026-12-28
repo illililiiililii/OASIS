@@ -1,0 +1,48 @@
+{
+  "raw_sha256": "06966d49e822fb98442f90acf603aa765f9be35cebb4683dffc5a9167337681c",
+  "mail": {
+    "read": 32,
+    "w1c": 32,
+    "remaps85": 0
+  },
+  "owners": [
+    "AA",
+    "DMB",
+    "AA"
+  ],
+  "commands": 32,
+  "pictures": 20,
+  "flags": {
+    "descriptors": 1280,
+    "intermediate_enabled": 0,
+    "final_enabled": 1280,
+    "normal_nonposted_final": 0
+  },
+  "total_transfer_B": {
+    "l1d_to_pool": 12211200,
+    "pool_to_pool": 1221120
+  },
+  "flags87": {
+    "descriptors": 1280,
+    "normal": 1280,
+    "early": 0,
+    "dma_true": 0,
+    "dma_postable": 1280,
+    "both_dma_bits": 0,
+    "arena_bytes": 0,
+    "transfer_commands": 20,
+    "pictures": 20,
+    "gem_false_at_reply": 20,
+    "no_mar83_read_after_poll": 0,
+    "no_surface_read_after_poll": 20
+  },
+  "pool_B_per_picture": 732672,
+  "packed_B_per_picture": 768000,
+  "at_30_hz_Bps": {
+    "qdma_pool_addresses": 21980160,
+    "packed_output": 23040000,
+    "packed_scanout": 23040000,
+    "additional_packed_copy": 46080000
+  },
+  "scope": "Event bytes in PC model. Excludes CPU scratch/cache, display refresh, memory bus and bus arbitration."
+}

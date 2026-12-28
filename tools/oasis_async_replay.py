@@ -44,7 +44,11 @@ def run(args, *, source=None):
         from oasis36_ownership import Ownership
         if args.delay_reads:
             raise ValueError('ownership observation requires unchanged timing')
-        args.qdma_audit = Ownership()
+        if getattr(args,'traffic89',False):
+            from oasis89_traffic import Traffic
+            args.qdma_audit = Traffic()
+        else:
+            args.qdma_audit = Ownership()
     else:
         args.qdma_audit = Audit(args.delay_reads)
     audit80 = None
@@ -274,6 +278,7 @@ if __name__ == '__main__':
     p.add_argument('--errata80',action='store_true',help='passive IVA queue and IRQ access census')
     p.add_argument('--reset84',action='store_true',help='reject MMU and mailbox resets at three live boundaries')
     p.add_argument('--mail79',action='store_true',help='verify replay MMIO reads and W1C on ARM')
+    p.add_argument('--traffic89',action='store_true',help='measure PC descriptor bytes and endpoints')
     p.add_argument('--ownership', action='store_true')
     p.add_argument('--licfg-reset', action='store_true')
     p.add_argument('--sdram-queue', action='store_true',
@@ -295,7 +300,7 @@ if __name__ == '__main__':
     p.set_defaults(pa=0x60100000, model=True, explore=True, follow=True, low=True,
                    video_guest=True, width=800, height=480)
     args = p.parse_args()
-    if (args.licfg_reset or args.sdram_queue) and not args.ownership:
+    if (args.licfg_reset or args.sdram_queue or args.traffic89) and not args.ownership:
         p.error('model comparisons require --ownership')
     if args.reset84 and not args.mail79:
         p.error('--reset84 requires --mail79')
