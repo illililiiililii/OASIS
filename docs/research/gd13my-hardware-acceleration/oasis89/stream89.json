@@ -1,0 +1,352 @@
+[
+  {
+    "source": 100,
+    "sink": 100,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2073.444,
+    "max_video_gap_ms": 45.707,
+    "on_time": 63,
+    "sink_duration_ms": 2254.901,
+    "ack_median_ms": {
+      "3": 1.901,
+      "4": 0.671,
+      "6": 0.233
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 100,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 1944.236,
+    "last_video_ms": 2237.079,
+    "max_video_gap_ms": 61.857,
+    "on_time": 59,
+    "sink_duration_ms": 2302.206,
+    "ack_median_ms": {
+      "3": 2.22,
+      "4": 0.941,
+      "6": 0.325
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 70,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 2898.649,
+    "last_video_ms": 3036.974,
+    "max_video_gap_ms": 63.662,
+    "on_time": 43,
+    "sink_duration_ms": 3129.467,
+    "ack_median_ms": {
+      "3": 1.584,
+      "4": 0.658,
+      "6": 0.243
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 70,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2072.287,
+    "max_video_gap_ms": 46.397,
+    "on_time": 63,
+    "sink_duration_ms": 3133.178,
+    "ack_median_ms": {
+      "3": 1.631,
+      "4": 0.581,
+      "6": 0.285
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 70,
+    "sink": 100,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2068.377,
+    "max_video_gap_ms": 47.588,
+    "on_time": 63,
+    "sink_duration_ms": 3009.428,
+    "ack_median_ms": {
+      "3": 1.657,
+      "4": 0.665,
+      "6": 0.363
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 70,
+    "sink": 100,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2068.599,
+    "max_video_gap_ms": 34.333,
+    "on_time": 63,
+    "sink_duration_ms": 3010.132,
+    "ack_median_ms": {
+      "3": 1.497,
+      "4": 0.64,
+      "6": 0.358
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 50,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 4105.07,
+    "last_video_ms": 4199.166,
+    "max_video_gap_ms": 88.674,
+    "on_time": 32,
+    "sink_duration_ms": 4328.581,
+    "ack_median_ms": {
+      "3": 1.415,
+      "4": 0.605,
+      "6": 0.182
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 50,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2080.225,
+    "max_video_gap_ms": 45.968,
+    "on_time": 63,
+    "sink_duration_ms": 4320.475,
+    "ack_median_ms": {
+      "3": 1.403,
+      "4": 0.517,
+      "6": 0.423
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 50,
+    "sink": 100,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2071.953,
+    "max_video_gap_ms": 46.615,
+    "on_time": 63,
+    "sink_duration_ms": 4203.692,
+    "ack_median_ms": {
+      "3": 1.385,
+      "4": 0.467,
+      "6": 0.254
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 50,
+    "sink": 100,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2068.469,
+    "max_video_gap_ms": 34.015,
+    "on_time": 63,
+    "sink_duration_ms": 4203.541,
+    "ack_median_ms": {
+      "3": 1.364,
+      "4": 0.493,
+      "6": 0.276
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 30,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 6914.922,
+    "last_video_ms": 6924.227,
+    "max_video_gap_ms": 145.018,
+    "on_time": 20,
+    "sink_duration_ms": 7138.104,
+    "ack_median_ms": {
+      "3": 1.293,
+      "4": 0.442,
+      "6": 0.146
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 100,
+    "sink": 30,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2078.677,
+    "max_video_gap_ms": 45.728,
+    "on_time": 63,
+    "sink_duration_ms": 7138.198,
+    "ack_median_ms": {
+      "3": 1.3,
+      "4": 0.486,
+      "6": 0.271
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 30,
+    "sink": 100,
+    "ordering": "ready",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2078.674,
+    "max_video_gap_ms": 44.685,
+    "on_time": 63,
+    "sink_duration_ms": 6991.968,
+    "ack_median_ms": {
+      "3": 1.341,
+      "4": 0.552,
+      "6": 0.43
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  },
+  {
+    "source": 30,
+    "sink": 100,
+    "ordering": "shared",
+    "ack": {
+      "3": 63,
+      "4": 99,
+      "6": 9
+    },
+    "played": 99,
+    "nonzero": 99,
+    "slot_wait_ms": 0,
+    "last_video_ms": 2069.098,
+    "max_video_gap_ms": 34.545,
+    "on_time": 63,
+    "sink_duration_ms": 6991.132,
+    "ack_median_ms": {
+      "3": 1.536,
+      "4": 0.536,
+      "6": 0.354
+    },
+    "pcm": "14cfe67b1f697344be5bdcefafa7cbd33ebd31dd8e3a07abee3bc3b71eb1152a",
+    "guide": "6c8b976a88cb82b2b416d7de6656b879a4d67e5df05edcaf51552ce4e0516bae",
+    "video": "5ab13ae07e069e359ce4961ce9e0273b0136b96fcd55a026bb222add56da2d6d"
+  }
+]

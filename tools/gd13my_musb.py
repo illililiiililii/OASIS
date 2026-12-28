@@ -40,7 +40,13 @@ class Endpoint:
         self.regs[offset:offset + size] = value.to_bytes(size, 'little')
 
 
+_IRQ_BANK = struct.Struct('<HHHHBB').unpack_from
+
+
 class HostMusb(ResetBank):
+    # PC comparison only. No change to the polling deadline or read-to-clear MMIO.
+    packed_irq89 = False
+
     def __init__(self, transport, session_changed=None, *, trace_dma=False):
         super().__init__(0x404, 0x408)
         self.transport = transport
@@ -60,6 +66,9 @@ class HostMusb(ResetBank):
         super().write(reg, size, super().read(reg, size) | bits)
 
     def irq_pending(self):
+        if self.packed_irq89:
+            tx, rx, etx, erx, bus, enable = _IRQ_BANK(self.data, INTRTX)
+            return bool((tx & etx) | (rx & erx) | (bus & enable))
         read = super().read
         return any(read(status, size) & read(enable, size)
                    for status, enable, size in ((INTRTX, TX_ENABLE, 2), (INTRRX, RX_ENABLE, 2),
