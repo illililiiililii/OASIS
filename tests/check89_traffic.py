@@ -65,6 +65,19 @@ def summarize(raw):
                 scope='Event bytes in PC model. Excludes CPU scratch/cache, display refresh, memory bus and bus arbitration.')
 
 
+def verify_handoff(left,right):
+    # Only independently scheduled ARM progress and host duration may differ.
+    a,b=[json.loads(s) for s in (left,right)]
+    x,y=[summarize(s) for s in (left,right)]
+    assert {k for k in a.keys() | b.keys() if a.get(k)!=b.get(k)}<={'arm_progress','records'}
+    assert a.keys()==b.keys()
+    for picture,after in zip(a['records'],b['records'],strict=True):
+        assert picture.keys()==after.keys()
+        assert all(picture[k]==after[k] for k in picture if k not in ('submit','arm_steps','host_dsp_ns'))
+    return dict(before=x['raw_sha256'],after=y['raw_sha256'],same_frames=y['pictures'],
+                identical_qdma=len(b['qdma']),equal_irqs=y['mail'],owners=y['owners'])
+
+
 if __name__=='__main__':
     if not __debug__: raise ValueError('assertions required')
     limits()

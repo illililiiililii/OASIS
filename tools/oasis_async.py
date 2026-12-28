@@ -110,6 +110,19 @@ class Independent:
                 not self.owns_shadow()):
             raise RuntimeError('invalid DSP session or thread')
 
+    def _commit_ring(self):
+        # Do not turn a missing or partial ARM write into a mailbox reply.
+        # self.failed remains set until all readback and mapping checks pass.
+        shadow=self.mem
+        addr,ring=shadow.pa,shadow.ring
+        if len(ring)!=65536 or not self.owns_shadow() or addr!=self.options.pa:
+            raise ValueError('changed DSP queue mapping')
+        self.cpu.mem_write(addr,ring)
+        if (self.closed or self.mem is not shadow or self.ring()!=ring or
+                self.closed or self.mem is not shadow or shadow.pa!=addr or
+                self.options.pa!=addr or not self.owns_shadow() or shadow.ring!=ring):
+            raise ValueError('unverified DSP reply ring')
+
     def send(self, value):
         """Only control transactions block the ARM thread."""
         self.check()
@@ -118,9 +131,7 @@ class Independent:
         self.mem.ring = self.ring()
         self.failed = True
         result = self.executor.submit(self.session.send, value).result()
-        if not self.owns_shadow() or self.mem.pa != self.options.pa:
-            raise ValueError('changed DSP queue mapping')
-        self.cpu.mem_write(self.mem.pa, self.mem.ring)
+        self._commit_ring()
         self.failed = False
         return result
 
@@ -233,10 +244,15 @@ class Independent:
         if p.valid_response(payload):
             if 0 in p.map:
                 raise ValueError('incomplete DSP stores')
-            self.cpu.mem_write(p.dest, bytes(self.mem.pool[dest:dest+PIXELS]))
-        if not self.owns_shadow() or self.mem.pa != self.options.pa:
-            raise ValueError('changed DSP queue mapping')
-        self.cpu.mem_write(self.mem.pa, self.mem.ring)
+            # Surface.complete hashes guest bytes. Check against the actual
+            # worker output first, or the previous frame can attest itself.
+            addr=p.dest
+            packed=bytes(self.mem.pool[dest:dest+PIXELS])
+            self.cpu.mem_write(addr,packed)
+            if (self.cpu.mem_read(addr,PIXELS)!=packed or p.dest!=addr or
+                    p.foot.size or p.foot.bad or not p.active):
+                raise ValueError('unverified DSP output copy')
+        self._commit_ring()
         self.job = self.original = self.before = None
         self.failed = False
         return reply, self.tick, elapsed

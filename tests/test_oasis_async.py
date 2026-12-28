@@ -143,6 +143,46 @@ class Handoff(unittest.TestCase):
         self.assertEqual(self.p.retired,1)
         self.assertIsNone(self.dsp.poll())
 
+    def assert_damaged_handoff(self,addr,mode):
+        self.dsp.issue(0x803,12)
+        self.dsp.job.result(3)
+        write=self.arm.mem_write
+        def inject(target,payload):
+            if target!=addr:
+                return write(target,payload)
+            if mode=='drop':
+                return
+            if mode=='flip':
+                return write(target,payload[:-1]+bytes([payload[-1]^1]))
+            write(target,payload)
+            self.opts.pa+=4096
+        self.arm.mem_write=inject
+        with self.assertRaises(ValueError):
+            self.dsp.poll()
+        self.assertTrue(self.dsp.failed)
+        if addr==DEST:
+            self.assertNotIn(RING,self.arm.writes)
+        self.assertIsNone(self.p.published)
+        self.assertEqual(self.arm.mem_read(TOKEN+16,16),bytes(16))
+        self.dsp.close()
+        with self.assertRaisesRegex(RuntimeError,'arena'):
+            self.contender()
+
+    def test_handback_surface_drop(self):
+        self.assert_damaged_handoff(DEST,'drop')
+
+    def test_handback_surface_last_byte(self):
+        self.assert_damaged_handoff(DEST,'flip')
+
+    def test_handback_ring_drop(self):
+        self.assert_damaged_handoff(RING,'drop')
+
+    def test_handback_ring_last_byte(self):
+        self.assert_damaged_handoff(RING,'flip')
+
+    def test_handback_ring_remapped_on_write(self):
+        self.assert_damaged_handoff(RING,'remap')
+
     def test_immediate_retry_without_poll(self):
         from oasis_surface import ROTATING
         p = self.p
