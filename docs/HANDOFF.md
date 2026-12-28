@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07:51 KST · [역순 비교](research/gd13my-hardware-acceleration/oasis89/growth20.json) 전체 조합 464.422→352.891 CPU초, 491.379→376.977 경과초. 첫 조합 재검산 22.44%·21.78% 감소. 07:41 시작한 마지막 가상 시험은 07:49 종료했다. 새 부팅 없이 증거 대조 완료.
+
 - 07:42 KST · [레지스터 비용 분리](research/gd13my-hardware-acceleration/oasis89/cells20.json) CPU 7.45%, 경과 7.28% 감소. 마지막 RepeatPlain은 07:41:13 KST에 시작했다. 현재 관찰 뒤 신규 긴 시험 없이 검산 및 인계한다.
 
 - 07:34 KST · [직렬 대조](research/gd13my-hardware-acceleration/oasis89/suffix20.json) CPU 360.203→352.891초, 화면·입력 불일치 0건. CacheOnly 후 RepeatPlain 예정. [개발 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md)와 번호 35개 대조 완료.
