@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 02:16 KST · RefStock 기준선, 10건 ARM 읽기·복귀 검사 저장. Reference, Grouped, Tables, Scalars는 동일 입력·IRQ·화면과 함께 성능 대조할 것.
+
 - 02:10 KST · first89 설치 적용 및 대조 완료. 정상 복원 원장과 후방 검증은 별도로 진행. #13·14 위험 존속.
 
 - 02:10 KST · 후진 26M 기준·직접 복사 모두 최초 8쌍 실패. pair26 R 오차 10틱 및 camera.png 불일치로 20M 결과 확장 금지.

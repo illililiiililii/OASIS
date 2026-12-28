@@ -1,0 +1,56 @@
+{
+  "tag": "compare89syncRefStock",
+  "program": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7",
+  "source": "e242bbd3d182f05d8ec8d4e0ee1d652a0669691053ca045150c9026e1dae9caa",
+  "dma": 59780,
+  "messages": [
+    [
+      29,
+      3,
+      63910
+    ],
+    [
+      29,
+      4,
+      63953
+    ]
+  ],
+  "dispatch": 4173,
+  "window": 2484,
+  "setup": 2717,
+  "paint": 13115,
+  "api": "TransparentImage",
+  "layer": 11708,
+  "screen": 1853,
+  "full": {
+    "seq": 8,
+    "edge": "dma",
+    "tick": 82854,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "gate": "FAIL missing acquisition evidence",
+  "calls": {
+    "0x53780": 56796,
+    "0x534e0": 63953,
+    "0x5350c": 63953,
+    "0x53510": 63961,
+    "0x5351c": 63961,
+    "0x26c24": 64110,
+    "0x26c28": 66594,
+    "0x53520": 66669,
+    "0x53554": 66669,
+    "0x5314c": 66670,
+    "0x53194": 66709,
+    "0x78d38": 67514,
+    "0x78db4": 67999,
+    "0x7f014": 67999,
+    "0x78290": 68043,
+    "0x78294": 79751,
+    "0x78db8": 79785,
+    "0x790e0": 79785,
+    "0x79104": 81638
+  }
+}

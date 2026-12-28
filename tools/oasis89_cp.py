@@ -52,3 +52,45 @@ def address_registers(cpu):
         closed=True
         if cpu.cpr_read is not sample:raise RuntimeError('replaced CP15 reader')
         del cpu.cpr_read
+
+
+@contextmanager
+def scalar_registers(cpu):
+    """Reuse ARM32 scalar slots on a single observer thread. Never delay an IRQ poll."""
+    from ctypes import c_uint64
+    from unicorn.arm_const import UC_ARM_REG_CPSR,UC_ARM_REG_SPSR,UC_ARM_REG_PC
+    from gd13my_arm import RM
+    if (not isinstance(cpu,Uc) or cpu._arch!=UC_ARCH_ARM or
+            any(n in vars(cpu) for n in ('reg_read','_reg_read','_do_reg_read','_select_reg_class'))):
+        raise ValueError('raw ARM engine required')
+    ids=(*RM,UC_ARM_REG_PC,UC_ARM_REG_CPSR,UC_ARM_REG_SPSR)
+    if any(cpu._select_reg_class(r) is not c_uint64 for r in ids):
+        raise ValueError('unknown ARM scalar class')
+    cells={r:c_uint64() for r in ids}
+    refs={r:(c,byref(c)) for r,c in cells.items()}
+    tid=get_ident()
+    active=False
+    closed=False
+    original=cpu.reg_read
+    read=uclib.uc_reg_read
+
+    def sample(reg_id,aux=None):
+        nonlocal active
+        if closed or get_ident()!=tid or active:raise RuntimeError('invalid scalar reader use')
+        slot=refs.get(reg_id) if aux is None and type(reg_id) is int else None
+        if slot is None:return original(reg_id,aux)
+        cell,ptr=slot
+        active=True
+        try:
+            cell.value=0
+            status=read(cpu._uch,reg_id,ptr)
+            if status:raise UcError(status,reg_id)
+            return cell.value
+        finally:active=False
+
+    cpu.reg_read=sample
+    try:yield
+    finally:
+        closed=True
+        if cpu.reg_read is not sample:raise RuntimeError('replaced scalar reader')
+        del cpu.reg_read

@@ -8,6 +8,9 @@ OBS='compare89gc89path20'
 FIX=('compare89syncHold','compare89syncPath')
 GROUP=('compare89syncReference','compare89syncGrouped')
 TABLES=(GROUP[0],'compare89syncTables')
+SCALARS=(GROUP[0],'compare89syncScalars')
+TRIALS=(*GROUP,TABLES[1],SCALARS[1])
+PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS}
 
 
 def encode(data):
@@ -16,7 +19,7 @@ def encode(data):
 
 
 def snapshot(tag):
-    assert tag in (BASE,OBS,*FIX,*GROUP,TABLES[1])
+    assert tag in (BASE,OBS,*FIX,*TRIALS)
     p=ROOT/tag
     assert p.resolve()==p
     def load(name):
@@ -26,10 +29,11 @@ def snapshot(tag):
     inp=load('input89')
     assert not inp['physical'] and inp['at']==20000000 and inp['mode']=='boot'
     assert inp['profile']=='enhanced' and inp['trace']=='trace'
-    if tag in (*FIX,*GROUP,TABLES[1]):assert inp['operator89']=='device-poll'
+    if tag in (*FIX,*TRIALS):assert inp['operator89']=='device-poll'
     if tag==GROUP[1]:assert inp.pop('exception_groups')==[3,5]
     if tag==TABLES[1]:assert inp.pop('cp15_cells') is True
-    if tag in (OBS,FIX[1],*GROUP,TABLES[1]):
+    if tag==SCALARS[1]:assert inp.pop('scalar_cells') is True
+    if tag in (OBS,FIX[1],*TRIALS):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV
     case=json.loads((DOC/'oasis89'/(tag+'.json')).read_bytes())
@@ -52,11 +56,11 @@ def snapshot(tag):
                 first_complete=case['full'])
 
 
-def compare(fixed=False,group=False,tables=False):
+def compare(mode='baseline'):
     if not __debug__:raise ValueError('assertions required')
-    if tables:group=True
-    if group:fixed=True
-    one,two=TABLES if tables else GROUP if group else FIX if fixed else (BASE,OBS)
+    one,two=PAIRS[mode]
+    group=one==GROUP[0]
+    fixed=group or mode=='fixed'
     a,b=map(snapshot,(one,two))
     if fixed:
         for state,tag in ((a,one),(b,two)):
@@ -70,7 +74,7 @@ def compare(fixed=False,group=False,tables=False):
     delta=[k for k in a if a[k]!=b[k]]
     print('observation differences:',delta)
     if not fixed:assert a['first8'].startswith('FAIL') and a['first_complete']['seq']==5
-    p=DOC/'oasis89'/('tables20.json' if tables else 'group20.json' if group else 'path20-fixed.json' if fixed else 'path20-baseline.json')
+    p=DOC/'oasis89'/(mode+'20.json' if group else 'path20-'+mode+'.json')
     result=dict(original=one,observed=two,invariant=not delta,
                 equal={k:v for k,v in a.items() if k not in delta},
                 conflicts={k:[a[k],b[k]] for k in delta})
@@ -89,5 +93,6 @@ def compare(fixed=False,group=False,tables=False):
 
 if __name__=='__main__':
     import sys
-    if sys.argv[1:] not in ([],['fixed'],['group'],['tables']):raise ValueError('pinned CE observations only')
-    compare(len(sys.argv)>1,sys.argv[1:]==['group'],sys.argv[1:]==['tables'])
+    if len(sys.argv)>2 or (len(sys.argv)==2 and sys.argv[1] not in PAIRS):
+        raise ValueError('pinned CE observations only')
+    compare(*sys.argv[1:])

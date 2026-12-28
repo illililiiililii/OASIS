@@ -5,7 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 from struct import pack
 from unicorn import Uc, UcError, UC_ARCH_ARM, UC_MODE_ARM, UC_ERR_ARG
 from gd13my_arm import cp15,translate
-from oasis89_cp import address_registers, SELECTORS, uclib
+from oasis89_cp import address_registers, scalar_registers, SELECTORS, uclib
+from unicorn.arm_const import UC_ARM_REG_CPSR as PSR, UC_ARM_REG_SPSR as SPSR, UC_ARM_REG_PC as PC
+from gd13my_arm import RM,exception_entry
 
 
 def put(c,crn,opc2,value):
@@ -88,3 +90,49 @@ class CP15(unittest.TestCase):
             self.assertEqual(cp15(b,2),0)
             self.assertEqual(cp15(a,0),cp15(b,0))
             self.assertRaises(AssertionError,a.cpr_read,16,0,1,0,0,0,False)
+
+
+class Scalars(unittest.TestCase):
+    def snapshot(self,c):
+        def show():return tuple(map(c.reg_read,(*RM,PSR,SPSR,PC)))
+        c.reg_write(PSR,0x20000113)
+        for r in RM:c.reg_write(r,0xffffffff-r)
+        c.reg_write(PC,0x4104)
+        initial=show()
+        exception_entry(c,c.reg_read(PSR),0x4104,vector_offset=0x18,mode=0x12,
+                        return_offset=4,mask_async=True)
+        irq=show()
+        resume=c.reg_read(RM[-1])-4
+        c.reg_write(PSR,c.reg_read(SPSR))
+        c.reg_write(PC,resume)
+        return initial,irq,show()
+
+    def test_real_interrupt_and_return(self):
+        expected=self.snapshot(machine())
+        self.assertEqual(expected[0],expected[-1])
+        self.assertNotEqual(expected[0],expected[1])
+        c=machine()
+        with scalar_registers(c):
+            self.assertEqual(self.snapshot(c),expected)
+            self.assertEqual(cp15(c,1),cp15(machine(),1))
+            self.assertRaises(ValueError,scalar_registers(c).__enter__)
+            old=c.reg_read
+            with ThreadPoolExecutor(1) as pool:
+                self.assertRaises(RuntimeError,pool.submit(old,PSR).result)
+        self.assertNotIn('reg_read',vars(c))
+        self.assertRaises(RuntimeError,old,PSR)
+
+    def test_scalar_read_count_and_errors(self):
+        c=machine()
+        with patch.object(uclib,'uc_reg_read',wraps=uclib.uc_reg_read) as native:
+            with scalar_registers(c):
+                self.assertEqual(native.call_count,0)
+                for n in (0x13,0x93,0x93,0x13):
+                    c.reg_write(PSR,n)
+                    self.assertEqual(c.reg_read(PSR),n)
+                self.assertEqual(native.call_count,4)
+                native.return_value=UC_ERR_ARG
+                self.assertRaises(UcError,c.reg_read,PSR)
+                native.side_effect=lambda *_:c.reg_read(PSR)
+                self.assertRaises(RuntimeError,c.reg_read,PSR)
+        self.assertEqual(c.reg_read(PSR),0x13)
