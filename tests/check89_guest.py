@@ -274,12 +274,14 @@ def overlay(image,js,app,files,dll,art=None):
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None):
-    pilot=sample in ('pilot','bus','gain')
-    bus=sample in ('bus','gain')
-    if sample!='plain' and (not pilot or kind not in ('wire','plane')):
+    pilot=sample in ('pilot','bus','gain','stages')
+    timed=sample=='stages'
+    gain_probe=sample=='gain' or timed
+    bus=sample=='bus' or gain_probe
+    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire')):
         raise ValueError('invalid PC pilot')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -288,8 +290,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
     out=ROOT/tag
     out.mkdir()
     js,app=chain('delta89first' if art else 'base')
-    metered=kind in ('wire','lead','plane')
-    with (bench(kind if kind in ('lead','plane') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    metered=kind in ('wire','lead','plane','retire')
+    with (bench(kind if kind in ('lead','plane','retire') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -303,7 +305,25 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
-        install_test_filetime(machine)
+        if timed:
+            # Reuse the scalar O50 PC monitor. Only require the hook for
+            # synthetic peers that have enrolled their own temporary CA.
+            from oasis50_audio import AudioMonitor
+            from oasis64_stages import Stages
+            from gd13my_arm import translate
+            monitor=AudioMonitor(dll)
+            monitor.clock=machine.clock_ticks
+            stages=Stages(monitor)
+            def read(address,length):
+                m=translate(machine.cpu,address)
+                if m and m.physical and machine.contains_ram(m.physical,length):
+                    return bytes(machine.cpu.mem_read(m.physical,length))
+            def observe(cpu,lr):
+                if cpu is not machine.cpu:raise RuntimeError('wrong timer instance')
+                monitor.install(cpu,lr,read)
+            install_test_filetime(machine,observer=observe)
+        else:
+            install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
         tap=Streams(machine.clock_ticks)
         if kind=='cell':
@@ -317,7 +337,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,tap)
-            if sample=='gain':
+            if gain_probe:
                 from check89_gain import Gain
                 gain=Gain(machine)
             machine.audio_output=audio
@@ -342,7 +362,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None):
                                      consumed=peer.wire.consumed)
         if art:
             summary['factory']=dict(evidence=proof,tap=getattr(machine,'factory_tap',None))
-        if sample=='gain':
+        if timed:
+            assert monitor.bound and stages.used and not stages.dropped
+            stages.save(out)
+            summary['stage_sha']=sha256((out/'stages64.bin').read_bytes()).hexdigest()
+        if gain_probe:
             summary['saf']=dict(edges=gain.rows,transitions=gain.transitions,pending=len(gain.active))
         if bus:
             summary['bus']=audio.describe89(out)

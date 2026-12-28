@@ -15,6 +15,11 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_join89_stale_job_wake(self):
+        self.run_arm('ce_join89.c')
+        self.run_arm('ce_join89.c','-DOASIS_JOIN89')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_split70_snapshot(self):
         self.run_arm('ce_snapshot70.c')
         self.run_arm('ce_snapshot70.c','-DOASIS_PC_SW88','-DOASIS_SPLIT70','-DOASIS_PLANE89')

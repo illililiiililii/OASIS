@@ -3,8 +3,20 @@
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_STAGE64) || !defined(OASIS_COMPACT54)
 #error Independent AAC trial is for the pinned PC profile only
 #endif
+#ifdef OASIS_JOIN89
+#if !defined(OASIS_PC_SW88) || !defined(OASIS_PLANE89)
+#error AAC close trial requires the PC SW plane candidate
+#endif
+int32_t InterlockedCompareExchange(volatile int32_t *,int32_t,int32_t);
+int32_t InterlockedExchange(volatile int32_t *,int32_t);
+#endif
 typedef struct Decode65 {
-    CE_HANDLE thread, ready, done, stop;
+    CE_HANDLE thread, ready, done;
+#ifdef OASIS_JOIN89
+    volatile int32_t retiring;
+#else
+    CE_HANDLE stop;
+#endif
     int (*step)(const uint8_t *, unsigned, unsigned, int16_t *);
     int16_t *output;
     unsigned bytes, session, slot, start, pending;
@@ -21,7 +33,13 @@ static uint32_t decode65(void *opaque)
     Decode65 *job = opaque;
     for (;;) {
         unsigned state = WaitForSingleObject(job->ready, 250);
+#ifdef OASIS_JOIN89
+        /* Check even after a timed or failed wake. The owner publishes
+         * shutdown before waking, so a stale AU cannot be reissued. */
+        if (InterlockedCompareExchange(&job->retiring,0,0)) return 0;
+#else
         if (WaitForSingleObject(job->stop, 0) != 258U) return 0;
+#endif
         if (state == 258U) continue;
         if (state) return 1;
         o50(78, 4, job->slot, job->bytes);
@@ -35,16 +53,32 @@ static void join65(Decode65 *job)
 {
     if (!job) return;
     if (job->thread) {
+#ifdef OASIS_JOIN89
+        InterlockedExchange(&job->retiring,1);
+#else
         SetEvent(job->stop);
+#endif
         SetEvent(job->ready);
         /* Never free the reserved FIFO tail or unload LC under step(). */
+#ifdef OASIS_JOIN89
+        for (;;) {
+            unsigned state=WaitForSingleObject(job->thread,250);
+            if (!state) break;
+            /* Failure is not proof of termination. Throttle errors while
+               retaining ownership; never recycle the worker on a timeout. */
+            if (state!=258U) Sleep(250);
+        }
+#else
         while (WaitForSingleObject(job->thread, 250) != 0) {}
+#endif
         CloseHandle(job->thread);
         o50(80, 4, job->pending, 0);
     }
     if (job->ready) CloseHandle(job->ready);
     if (job->done) CloseHandle(job->done);
+#ifndef OASIS_JOIN89
     if (job->stop) CloseHandle(job->stop);
+#endif
     LocalFree(job);
 }
 
@@ -54,8 +88,12 @@ static Decode65 *open65(void)
     if (!job) return 0;
     job->ready = CreateEventW(0, 0, 0, 0);
     job->done = CreateEventW(0, 0, 0, 0);
+#ifdef OASIS_JOIN89
+    if (job->ready && job->done)
+#else
     job->stop = CreateEventW(0, 1, 0, 0);
     if (job->ready && job->done && job->stop)
+#endif
         job->thread = CreateThread(0, 0, decode65, job, 0, 0);
     if (job->thread) return job;
     join65(job);
