@@ -1,0 +1,47 @@
+{
+  "trace_sha256": "f51d0616fa4cba0e2b3f8e1c0c0ec2e769d8fd88224b0e48703b4d55290a42c6",
+  "frames": 20,
+  "isolated_ARM_mapping": [
+    {
+      "request_B": 768000,
+      "returned": 0,
+      "mapped_B": 765952,
+      "token_inside_translation": false
+    },
+    {
+      "request_B": 770048,
+      "returned": 1,
+      "mapped_B": 770048,
+      "token_inside_translation": true
+    }
+  ],
+  "layouts": [
+    {
+      "placement": "PC",
+      "hypothetical_lost_on_B_writeback": [
+        64,
+        128
+      ],
+      "inside_rounded_frame_PTE": true,
+      "inside_stock_section_pool": true
+    },
+    {
+      "placement": "line_only",
+      "hypothetical_lost_on_B_writeback": [],
+      "inside_rounded_frame_PTE": true,
+      "inside_stock_section_pool": true
+    },
+    {
+      "placement": "separate_page",
+      "hypothetical_lost_on_B_writeback": [],
+      "inside_rounded_frame_PTE": false,
+      "inside_stock_section_pool": true
+    }
+  ],
+  "L1D_span_lengths_B": [
+    262016,
+    262016,
+    243968
+  ],
+  "scope": "PTEs from stock code against synthetic tables. Hypothetical concurrent writers only. No cache or TLB device access."
+}

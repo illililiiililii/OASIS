@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 19:02 KST · DSP PC 토큰 모델의 물리 이관 제약은 oasis89/DSP.md 및 lease.json 참조. 설치판 26M 대조에서 4번째 프레임에 전경이 완성되지만 3번째 부분 합성으로 첫 8쌍 판정 실패. 계속 HOLD.
+
 - 18:55 KST · 신규 후보 설치 및 콜드 125개 통과, 기존 개선형과 동일한 파일 할당. Workspace/astra89/pack26은 시험 중이며 설치 후보의 메뉴 복원과 기본형 복원도 별도 진행 중. 다음은 check89_camera와 check89_seek로 compare89pack26 대조, check89_live stock original 26 fast compare89fast26, base basic 26 trace compare89basic26. 순정 meter 기준은 compare89stock26. 3147483에서 PC DSP 복사 누락·손상 5종 수정. 14개 독립 송신/소비 조건 비교는 STREAM.md 참조. 삼성 상태 재시도 보류.
 
 - 18:37 KST · [신규 PC 설치](research/gd13my-hardware-acceleration/oasis89/README.md) 로그 Workspace/astra89/install89.out, restoreB.out 확인. 88의 4개 원본 프로필과 별개다. 새 후보 install-cold 후 check89_live rear89 original 26 trace compare89pack26, 마지막 restore-cold 후 check89_cycle rear89. restoreB 완료 시 check89_cycle base. 실제 복원 대조 프로필은 normalbase, normalenhanced, normalrear89. 동일 태그는 중복 실행 금지. 실물 발급 금지.
