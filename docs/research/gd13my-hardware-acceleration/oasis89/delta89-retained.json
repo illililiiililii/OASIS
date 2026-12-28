@@ -1,0 +1,21 @@
+{
+  "kind": "delta89",
+  "pin": "a71417129ef939087ab82cad91ec33f95527b3af9962dfe3e000d4422b73db80",
+  "journal": "67f9f74cd65c41418f8227efbf611f1bf71c9ab2708272310c39c3017c5ef697",
+  "watched_files": 111,
+  "clusters": 214078,
+  "chain_digest": "4d58f816156998708f20a6444b6af337b2c6097dc8c80851cb234886b9d13fd3",
+  "changed_chains": 0,
+  "commands": 3730,
+  "sectors": 112802,
+  "fat_sector_writes": [
+    1780,
+    1780
+  ],
+  "payload_hits": 0,
+  "named_payload_files": 0,
+  "fat_link_hits": 0,
+  "named_link_files": 0,
+  "rb_payload": 0,
+  "rb_link": false
+}
