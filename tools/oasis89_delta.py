@@ -31,9 +31,15 @@ def subset(pair, manager):
 
 
 def _select(pair,keep,patches):
-    from extract_spd import MAX_MEMBER
     if not __debug__ or not patches.keys()<=keep or not keep<=CHANGES|OWNED:
         raise ValueError('invalid private member selection')
+    return _stream_table(pair,keep,patches)
+
+
+def _stream_table(pair,keep,patches):
+    from extract_spd import MAX_MEMBER
+    if not __debug__ or not keep or not patches.keys()<=keep:
+        raise ValueError("require an audited non-empty selection")
     header,payload=pair
     head=bytearray(header[:0x120])
     streams=bytearray()

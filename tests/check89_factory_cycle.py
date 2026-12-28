@@ -12,9 +12,20 @@ PINS=(('d99f0796fc6b3339f7cec8150cbf930a6cacaf754ad6675cc2767a19c95b441b',
        '66f98f7f2ea82664df7d78948aab017f5d9923468d28f81c233814217475e259'))
 
 
-def members(i):
-    home=FOLDERS[i]
-    pin,full=PINS[i]
+def selection(enhanced):
+    if enhanced:
+        from check89_candidate import FOLDERS as folders, ARCHIVES as archives, REPLACED as changed
+        from check89_candidate import PINS as pins, WORK as work
+        assert len(changed)==12 and CHANGED<changed
+        return work,folders,pins,archives,changed
+    assert len(CHANGED)==6
+    return WORK,FOLDERS,PINS,ARCHIVES,CHANGED
+
+
+def members(i,enhanced=False):
+    _,folders,pins,archives,_=selection(enhanced)
+    home=folders[i]
+    pin,full=pins[i]
     assert home.resolve()==home and digest(home/'installed.json')==full
     lab.MANIFEST[home]=pin
     lab.verify_stage(home)
@@ -23,37 +34,43 @@ def members(i):
     metadata={k:(folder/k).read_bytes() for k in ('install.ini','install.crc')}
     metadata['i30_2013.ver']=(folder.parent/'i30_2013.ver').read_bytes()
     verify_inventory(OEM,folder,metadata)
-    archive=read(folder,ARCHIVES[i])
+    archive=read(folder,archives[i])
     amounts={n.casefold():(len(data)+511)//512 for n,data in app_files(*archive)}
     return hashes(archive),json.loads((home/'installed.json').read_bytes()),amounts
 
 
-def check(original,target,patch,rollback):
-    if (len(original)!=119 or len(target)!=125 or len(CHANGED)!=6 or
-            set(patch)!=CHANGED|OWNED or set(rollback)!=CHANGED or
-            original|patch!=target or {k for k,v in original.items() if target[k]!=v}!=CHANGED
-            or any(rollback[k]!=original[k] for k in CHANGED)
+def check(original,target,patch,rollback,*,enhanced=False):
+    changed=selection(enhanced)[-1]
+    if (len(original)!=119 or len(target)!=125 or
+            set(patch)!=changed|OWNED or set(rollback)!=changed or
+            original|patch!=target or {k for k,v in original.items() if target[k]!=v}!=changed
+            or any(rollback[k]!=original[k] for k in changed)
             or {k:v for k,v in (target|rollback).items() if k not in OWNED}!=original):
         raise ValueError('refuse inconsistent stock, candidate or partial rollback')
 
 
-def main():
-    if not __debug__ or WORK.resolve()!=WORK or WORK.exists() or lab.disk_usage(HOME).free<=14<<30:
+def main(enhanced=False):
+    work,folders,pins,_,changed=selection(enhanced)
+    if not __debug__ or work.resolve()!=work or work.exists() or lab.disk_usage(HOME).free<=14<<30:
         raise ValueError('require fresh private workspace')
     setup()
     assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
-    reference('factory89',DOC/'oasis89/menu-factory89.png')
+    if not enhanced:
+        reference('factory89',DOC/'oasis89/menu-factory89.png')
     ref=baseline()['stock_app']
     stock={k:bytes.fromhex(v['sha256']) for k,v in ref.items()}
     journals=[SEED]
     prior,seed=observe(journals,stock)
-    patch,target,up=members(0)
-    undo,original,down=members(1)
-    check(original,target,patch,undo)
+    patch,target,up=members(0,enhanced)
+    undo,original,down=members(1,enhanced)
+    check(original,target,patch,undo,enhanced=enhanced)
+    if enhanced:
+        from check89_cycle import installed89
+        assert installed89()=={k:bytes.fromhex(v) for k,v in target.items()}
     assert stock=={k:bytes.fromhex(v) for k,v in original.items()}
     from oasis89_delta import OFFICIAL
     sizes={n.casefold():(len(b)+511)//512 for n,b in app_files(*read(OEM/'GD13MY',OFFICIAL))}
-    assert set(sizes)==set(stock) and set(down)==CHANGED
+    assert set(sizes)==set(stock) and set(down)==changed
     # The first seven requests only rewrite the existing one-sector marker.
     # The dedicated pre-publication guard then admits only six exact deletions
     # on BOTH FATs before APP can grow. Both peaks include the manager backup.
@@ -62,10 +79,11 @@ def main():
     left={k:v for k,v in prior_sizes.items() if k not in OWNED}
     budget=[charge(sizes,up),max(charge(prior_sizes,{}),charge(left,down))]
     print('verified',len(stock),len(patch),len(undo),budget,flush=True)
-    result=dict(seed=seed,pair=PINS,charged=budget,physical=False)
-    phases(WORK,journals,prior,stock,{k:bytes.fromhex(v) for k,v in target.items()},result,*FOLDERS)
+    assert budget==([323427,323403] if enhanced else [326369,326359])
+    result=dict(seed=seed,pair=pins,charged=budget,physical=False)
+    phases(work,journals,prior,stock,{k:bytes.fromhex(v) for k,v in target.items()},result,*folders)
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('no device, image or path parameters')
-    main()
+    if sys.argv[1:] not in ([],['--enhanced']):raise ValueError('no device, image or path parameters')
+    main(bool(sys.argv[1:]))

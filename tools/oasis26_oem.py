@@ -107,7 +107,8 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
     folder.mkdir()
     command=[sys.executable]
     if stage:
-        if stage=='applied' and root==WORK/'astra88/A010-factory6pc-PC-HOLD':
+        if stage=='applied' and root in (WORK/'astra88/A010-factory6pc-PC-HOLD',
+                                         WORK/'astra88/A010-select12pc-PC-HOLD'):
             assert ordered and name=='restore-applied' and restore
             command+=['-m','check89_release_trace']
         else:
@@ -153,7 +154,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         if stage=='prepared':
             assert report['staged_usb']['files_verified']==44
         else:
-            if root==WORK/'astra88/A010-factory6pc-PC-HOLD':
+            if root in (WORK/'astra88/A010-factory6pc-PC-HOLD',WORK/'astra88/A010-select12pc-PC-HOLD'):
                 released=json.loads((folder/'release.json').read_bytes())
                 assert sum(e['clusters'] for e in released['events'].values())==5687
             trace=report['native_installer']

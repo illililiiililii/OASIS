@@ -67,8 +67,9 @@ def delta89(final):
     raise ValueError(final)
 
 
-def installed_factory89(i=0):
-    from check89_factory_cycle import FOLDERS,PINS
+def installed_factory89(i=0,*,enhanced=False):
+    from check89_factory_cycle import selection
+    _,FOLDERS,PINS,_,_=selection(enhanced)
     assert __debug__ and i in (0,1)
     folder=FOLDERS[i]
     assert folder.resolve()==folder
@@ -77,8 +78,9 @@ def installed_factory89(i=0):
     return {k:bytes.fromhex(v) for k,v in json.loads(data).items()}
 
 
-def factory89(final):
-    from check89_factory_cycle import WORK,PINS
+def factory89(final,*,enhanced=False):
+    from check89_factory_cycle import selection
+    WORK,_,PINS,_,_=selection(enhanced)
     phases=('install-prepared','install-applied','install-cold','restore-prepared','restore-applied','restore-cold')
     assert __debug__ and final in phases and WORK.resolve()==WORK
     path=WORK/(final+'.json')
@@ -86,7 +88,7 @@ def factory89(final):
     receipt=json.loads(path.read_bytes())
     assert receipt['pair']==[list(p) for p in PINS] and receipt['physical'] is False
     assert receipt['seed']['pin']==SEED[1] and 'synthetic_marker' not in receipt
-    assert receipt['charged']==[326369,326359]
+    assert receipt['charged']==([323427,323403] if enhanced else [326369,326359])
     js=[SEED]
     for phase in phases:
         p=WORK/phase/'writes.bin'
@@ -97,7 +99,7 @@ def factory89(final):
 
 
 def source(kind):
-    if kind=='factory89':return factory89('restore-cold')
+    if kind in ('factory89','select89'):return factory89('restore-cold',enhanced=kind=='select89')
     if kind=='delta89':return delta89('restore-cold')
     if kind=='rear89':
         return rear89('restore-cold')
@@ -124,16 +126,18 @@ def report(kind):
     prior,seed=observe([SEED],ref)
     # rear89 is the experimental tag. The original enhanced recovery contract
     # is bound by source() to the pinned PC pair and the real OEM journals.
-    if kind=='factory89':
-        assert installed_factory89(1)==ref
-        partner='retain118'  # full installed state after rollback, not the six-member archive
+    if kind in ('factory89','select89'):
+        assert installed_factory89(1,enhanced=kind=='select89')==ref
+        # Compare against the previous complete installed state, not a partial archive.
+        partner='full119' if kind=='select89' else 'retain118'
     else:
         partner='retain118' if kind=='delta89' else PARTNERS[receipt['kind']]
     if kind=='rear89' and partner!='full119':
         raise ValueError('modified RBMedia requires full rollback')
     assert seed==receipt['seed'] and len(ref)==119 and ref==expected(partner)
-    variants={'factory89':installed_factory89,'delta89':installed_delta89,'rear89':installed89}
+    variants={'factory89':installed_factory89,'select89':installed89,'delta89':installed_delta89,'rear89':installed89}
     candidate=variants[kind]() if kind in variants else expected(kind)
+    if kind=='select89':assert installed_factory89(enhanced=True)==candidate
     assert len(candidate)==125
     result=dict(kind=kind,prefs=PREF,pins=[h for _,h in js],path='stock Type 2 / OEM menu / install / cold / OEM menu / restore / cold')
     for n,(side,phase) in enumerate([('install','prepared'),('install','applied'),('install','cold'),
@@ -142,7 +146,7 @@ def report(kind):
         target=candidate if (n in (3,4,5)) else ref
         step=check_step(p,js[:n],target,prior,phase)
         key=side+'-'+phase
-        if n>=5 or kind in ('delta89','factory89') or (kind=='rear89' and n>=3):
+        if n>=5 or kind in ('delta89','factory89','select89') or (kind=='rear89' and n>=3):
             assert all(receipt[key][k]==v for k,v in step.items())
         if phase=='applied':
             step['ram_B']=numeric(p,'progress.jsonl','guest_available_bytes')

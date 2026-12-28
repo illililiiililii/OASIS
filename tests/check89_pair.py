@@ -45,22 +45,27 @@ ARCHIVES=(('11a44cf74e4e0c1d979889e1fa55f93d1e82452fa63ad862eed91f551c15309f',
 FOLDERS=tuple(HOME/('A010-factory'+n+'pc-PC-HOLD') for n in ('12','6'))
 
 
-def stage():
+def stage(*,enhanced=False):
+    if enhanced:
+        from check89_candidate import ARCHIVES as pins, FOLDERS as folders, partial as recipe
+        undo='select12pc'
+    else:
+        pins,folders,recipe,undo=ARCHIVES,FOLDERS,pair,'factory6pc'
     from oasis88_package import (ARCHIVE_NAMES, stage_install, inventory, verify_copy,
                                  disk_usage, derive, check_ini, load)
-    for dest in FOLDERS:
+    for dest in folders:
         if (not __debug__ or dest.resolve()!=dest or dest.exists() or
                 disk_usage(HOME).free<=15<<30):raise ValueError('fresh private workspace required')
     source=inventory(OEM)
-    for i,(archive,expected) in enumerate(pair()):
-        dest=FOLDERS[i]
-        assert identify(archive)==ARCHIVES[i] and disk_usage(HOME).free>14<<30
+    for i,(archive,expected) in enumerate(recipe()):
+        dest=folders[i]
+        assert identify(archive)==pins[i] and disk_usage(HOME).free>14<<30
         dest.mkdir()
         out=dest/'archive'
         out.mkdir()
         for name,blob in zip(ARCHIVE_NAMES,archive,strict=True):
             (out/name).write_bytes(blob)
-        opts={'a010_return':'factory6pc' if i else None}
+        opts={'a010_return':undo if i else None}
         for name,blob in derive(OEM,out,**opts).items():
             (out/name).write_bytes(blob)
         check_ini(out/'install.ini',bool(i))
@@ -68,7 +73,7 @@ def stage():
         usb.mkdir()
         report=stage_install(usb,OEM,source,out,dest,pc_maps88=directory('full119')/'USB/COMMON',**opts)
         assert len(report)==verify_copy(usb,report)==44
-        assert identify(load(usb/'GD13MY'))==ARCHIVES[i]
+        assert identify(load(usb/'GD13MY'))==pins[i]
         for key,value in [('manifest',dict(files=report)),('installed',expected)]:
             with (dest/(key+'.json')).open('xb') as f:
                 f.write(json.dumps(value,sort_keys=True,indent=2).encode())

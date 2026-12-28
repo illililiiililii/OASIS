@@ -27,11 +27,12 @@ def chain(profile):
         assert proof['seed']['pin']==SEED[1]
         return [SEED]+[(RUN/k/'writes.bin',proof[k]['pin'])
                        for k in ('install-prepared','install-applied')],installed_delta89()
-    if profile in ('factory89','normalfactory89'):
+    if profile in ('factory89','normalfactory89','select89','normalselect89'):
         from check89_cycle import factory89,installed_factory89
-        returned=profile=='normalfactory89'
-        js,_=factory89('restore-cold' if returned else 'install-cold')
-        return js,stock() if returned else installed_factory89()
+        returned=profile.startswith('normal')
+        enhanced=profile.endswith('select89')
+        js,_=factory89('restore-cold' if returned else 'install-cold',enhanced=enhanced)
+        return js,stock() if returned else installed_factory89(enhanced=enhanced)
     if profile in ('delta89','normaldelta89'):
         from check89_cycle import delta89,installed_delta89
         returned=profile=='normaldelta89'
@@ -194,8 +195,8 @@ def run(profile,mode,at,trace,tag,panel='none'):
             if panel=='gc':
                 from check89_gcwatch import Observer
                 g.gc89=Observer(g,watched)
-            g.layout='A009' if profile in ('base','enhanced','rear89') else 'stock'
-            g.trace_home=profile in ('enhanced','rear89')
+            g.layout='A009' if profile in ('base','enhanced','rear89','select89') else 'stock'
+            g.trace_home=profile in ('enhanced','rear89','select89')
             g.wait_for_navigation=True
             t=int(at)*1000000
             g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),

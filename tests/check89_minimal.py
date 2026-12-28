@@ -111,7 +111,12 @@ def phases(work,js,prior,stock,target,result,install,restore,continued=False):
     playback=json.loads(old.read_bytes())
     cmd=playback['ui_commands'][0]['command']
     assert cmd==['tap','400','390']
-    cmd[2]='420'
+    if install==HOME/'A010-select18pc-PC-HOLD':
+        assert restore==HOME/'A010-select12pc-PC-HOLD' and not continued
+        assert lab.file_hash(old)=='9ea90acc2516045740071487acda4f0ddc8c6a5b469861d81bf96c3c49632ad9'
+        # This candidate retains the enhanced consent artwork at y=390.
+    else:
+        cmd[2]='420'
     replay=work/'consent.json'
     replay.write_text(json.dumps(playback,indent=2))
     for side,root,before,after in [('install',install,stock,target),

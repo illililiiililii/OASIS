@@ -32,9 +32,9 @@ def correlate(tag):
     assert len(rb)==152767
     version='enhanced' if meta['profile']=='enhanced' else 'full119'
     from oasis88_package import rear89_root
-    root=rear89_root() if meta['profile']=='rear89' else directory(version)
+    root=rear89_root() if meta['profile'] in ('rear89','select89') else directory(version)
     body=next(x for n,x in app_files(*load(root/'USB/GD13MY')) if n.casefold()==TARGET)
-    if meta['profile']=='rear89':
+    if meta['profile'] in ('rear89','select89'):
         from oasis89_hot import REORDERED89
         assert sha256(body).hexdigest()==REORDERED89
     if meta['mode'] in ('hot','front','boot'):

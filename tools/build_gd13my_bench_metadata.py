@@ -33,9 +33,9 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
         lines.append(line)
     ini = b''.join(lines)
     if a010_return is not None:
-        if a010_return not in ('retain118', 'full119', 'factory6pc') or any((retained_return, side_return, a009_stock_return)):
+        if a010_return not in ('retain118', 'full119', 'factory6pc', 'select12pc') or any((retained_return, side_return, a009_stock_return)):
             raise ValueError('Require one exact A010 PC restoration profile')
-        retained_return = a010_return in ('retain118','factory6pc')
+        retained_return = a010_return in ('retain118','factory6pc','select12pc')
         a009_stock_return = a010_return == 'full119'
     if sum((retained_return, side_return, a009_stock_return)) > 1:
         raise ValueError('Ambiguous return profile')
@@ -56,6 +56,14 @@ def derive(source, archive, *, retained_return=False, side_return=False, a009_st
                 raise ValueError('private .061 restore fixture required')
             pins=('ee1b0745ba1dd6d43cdd21bc68463c94a567a39c246d79a257ee47aabd76a658',
                   'af27acdb3db62c03e87182d0c1d9db25835c5c743340898d756e832098511515')
+        if a010_return=='select12pc':
+            # Separate normal-menu experiment, only the 12 .061 originals
+            # changed in the matching 18-member emulator archive.
+            home=Path('D:/GD13MY-Dev-Interim/Workspace/astra88/A010-select12pc-PC-HOLD/archive')
+            if archive!=home or archive.resolve()!=home or not __debug__:
+                raise ValueError('private enhanced .061 rollback fixture required')
+            pins=('a8904b983feafc6695b649219fce8656bcda8d89337a75ea92b717a687909db2',
+                  '89b6ecf36b84fe6b298c3f28196630356dbb4ebeea9d3fdd10568298e31af8fe')
         for name, pin in zip(ARCHIVE_NAMES, pins, strict=True):
             reference(archive / name, pin)
         if b'[del]' in ini.lower():

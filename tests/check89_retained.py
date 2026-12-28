@@ -1,4 +1,4 @@
-"""Detect transient data writes or FAT changes to the 111 retained .061 files."""
+"""Detect transient data writes or FAT changes to retained .061 files."""
 from contextlib import ExitStack
 from hashlib import sha256
 from struct import Struct
@@ -15,9 +15,10 @@ OUT=DOC/'oasis89'
 BLOCK=Struct('<128I')
 
 
-def inventory(image,parts,changes):
-    retained=set(stock())-CHANGES
-    assert len(retained)==111 and MANAGER not in retained and TARGET in retained
+def inventory(image,parts,changes,excluded=CHANGES):
+    retained=set(stock())-excluded
+    assert len(retained)==119-len(excluded) and MANAGER not in retained
+    assert (TARGET in retained)==(TARGET not in excluded)
     links={}
     ownership={}
     with mount(image,parts,changes,0) as fs:
@@ -82,7 +83,15 @@ def written(stream,start,end,ids,prior):
 
 
 def evidence(which,pin):
-    if which=='base88':
+    excluded=CHANGES
+    minimal=which in ('factory89','factory89undo','select89','select89undo')
+    if minimal:
+        from check89_cycle import factory89
+        from check89_factory_cycle import selection
+        enhanced=which.startswith('select')
+        excluded=selection(enhanced)[-1]
+        js,_=factory89('restore-applied' if which.endswith('undo') else 'install-applied',enhanced=enhanced)
+    elif which=='base88':
         js=paths('base','install-applied')
         assert pin==json.loads((OUT.parent/'oasis88/base-install-window.json').read_bytes())['trace']
     else:
@@ -100,17 +109,19 @@ def evidence(which,pin):
         parts,data=read_sectors(image,js[:-1])
         start,last=parts[0]['lba']
         assert start==lab.DISK_START_LBA+2048 and last-start==524287
-        chains,ids=inventory(image,parts,data)
+        chains,ids=inventory(image,parts,data,excluded)
         prior=originals(image,start,data,ids)
         with p.open('rb') as stream:
             report=written(stream,start,last,ids,prior)
         data.update(lab.read_update_journal(js[-1][0],parts))
-        after,_=inventory(image,parts,data)
+        after,_=inventory(image,parts,data,excluded)
         changed=sum(chains[name]!=after[name] for name in chains)
     result=dict(kind=which,pin=pin,journal=js[-1][1],watched_files=len(chains),clusters=len(ids),
                 chain_digest=sha256(json.dumps(chains,sort_keys=True).encode()).hexdigest(),
                 changed_chains=changed,**report)
-    if which=='delta89':
+    if TARGET in excluded:
+        result.update(rb_payload=None,rb_link=None)
+    if which=='delta89' or minimal:
         assert not (report['payload_hits'] or report['fat_link_hits'] or changed),result
     return result
 
