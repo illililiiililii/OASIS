@@ -27,6 +27,10 @@ def describe(report,raw=None):
             listed={}
         if '/application/ucomh_new.up' in listed:
             lines.append('중단  이전 관리자 사본 UComH_New.up 잔존. install.a가 없어도 완료로 보지 마세요.')
+            manager=listed.get('/application/ucomh_new.exe')
+            if not manager or not manager['bytes']:
+                lines.append('관리자 EXE 누락 또는 0바이트. .up이 유일한 사본일 수 있습니다.')
+                lines.append('일반 업데이트를 재시도하면 기존 백업이 먼저 삭제될 수 있습니다. 재설치 금지.')
             lines.append('파일을 삭제하거나 다른 USB로 바꾸지 말고 전원과 정비 기록을 보존하세요.')
     if raw is None or 'verified' not in report:
         return '\n'.join(lines)

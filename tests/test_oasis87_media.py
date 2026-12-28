@@ -140,6 +140,29 @@ class Portable(unittest.TestCase):
             self.assertNotIn('verified',result)
             self.assertIn('UComH_New.up',describe(result,raw))
 
+    def test_residual_manager_only(self):
+        from oasis86_visit import inventory_snapshot
+        from hashlib import sha256
+        import re
+        for stage,empty in [('G1',False),('G4',True)]:
+            raw=gate(stage,800)
+            src=rb'(APP \\DiskA\\application\\ucomh_new\.)exe( size=\d+ sha256=[a-f0-9]{64})'
+            match,=re.finditer(src,raw,re.I)
+            up=match[1]+b'up'+match[2]
+            if empty:
+                up+=b'\r\n'+match[1]+b'exe size=0 sha256='+sha256(b'').hexdigest().encode()
+                raw=raw.replace(b'APP_SUMMARY files=119 ',b'APP_SUMMARY files=120 ')
+            raw=raw[:match.start()]+up+raw[match.end():]
+            root=self.job/stage
+            for n in ('A','B'):
+                (root/n).mkdir(parents=True)
+                (root/n/m.LOG).write_bytes(raw)
+            report,_=inventory_snapshot(root,m.STAGES[stage])
+            self.assertEqual(report['decision'],'STOP')
+            self.assertNotIn('verified',report)
+            self.assertIn('재설치 금지',describe(report,raw))
+            self.assertNotIn('재설치 금지',describe(report,gate(stage,800)))
+
     def test_lifecycle(self):
         for stage,phase in m.STAGES.items():
             self.stage=stage

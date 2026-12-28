@@ -1,0 +1,268 @@
+{
+  "installer": "cfe2ea0e84f2bc4fce518315e7e432a89321e2935bc413b0bcaef6774735272a",
+  "pc_only": true,
+  "observations": [
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": false,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "move",
+        "format-query"
+      ],
+      "exit": "next",
+      "manager": null,
+      "retained": "current"
+    },
+    {
+      "mode": 0,
+      "exe": false,
+      "backup": false,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": null,
+      "retained": null
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": true,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move",
+        "format-query"
+      ],
+      "exit": "next",
+      "manager": null,
+      "retained": "current"
+    },
+    {
+      "mode": 0,
+      "exe": false,
+      "backup": true,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": null,
+      "retained": null
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": true,
+      "fault": "move",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": null
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": true,
+      "fault": "inspect",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": true,
+      "fault": "attribute",
+      "calls": [
+        "inspect",
+        "attribute"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": true,
+      "fault": "delete",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 0,
+      "exe": true,
+      "backup": false,
+      "fault": "move",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": null
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": false,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "move",
+        "format-query"
+      ],
+      "exit": "next",
+      "manager": null,
+      "retained": "current"
+    },
+    {
+      "mode": 2,
+      "exe": false,
+      "backup": false,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": null,
+      "retained": null
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": true,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move",
+        "format-query"
+      ],
+      "exit": "next",
+      "manager": null,
+      "retained": "current"
+    },
+    {
+      "mode": 2,
+      "exe": false,
+      "backup": true,
+      "fault": "",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": null,
+      "retained": null
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": true,
+      "fault": "move",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": null
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": true,
+      "fault": "inspect",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": true,
+      "fault": "attribute",
+      "calls": [
+        "inspect",
+        "attribute"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": true,
+      "fault": "delete",
+      "calls": [
+        "inspect",
+        "attribute",
+        "delete"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": "previous"
+    },
+    {
+      "mode": 2,
+      "exe": true,
+      "backup": false,
+      "fault": "move",
+      "calls": [
+        "inspect",
+        "move"
+      ],
+      "exit": "rejected",
+      "manager": "current",
+      "retained": null
+    }
+  ],
+  "excluded": {
+    "mode": 1,
+    "exe": true,
+    "backup": false,
+    "fault": "",
+    "calls": [],
+    "exit": "emergency-entry",
+    "manager": "current",
+    "retained": null
+  }
+}
