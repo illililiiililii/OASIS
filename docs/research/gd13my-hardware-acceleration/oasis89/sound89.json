@@ -1,0 +1,25 @@
+{
+  "physical": false,
+  "setting": "USB",
+  "wave_before_stop": "not held",
+  "wave_after_stop": "not held",
+  "card_rgb": "21760e258fa91ffea39bc1e1644c795a27305f81006ad3db04dffc3d12dc4105",
+  "observed": {
+    "physical": false,
+    "active_frame": "a22ef98f7292fc154f2e6367233ca631ce78c5bc73af42a51793a3033209de12",
+    "ack": 20654621,
+    "contact_ready": 20738082,
+    "stop_sent": 20739223,
+    "au": 66
+  },
+  "home_tick": 20804790,
+  "primary_pass": false,
+  "initial_popup_frame": "fd6c3751535c1d713da348e0e84b323a2e0ae4749d277feca511b017d38b3bdc",
+  "matching_rejections": [
+    "mtls89map2",
+    "mtls89renderKeysSession1",
+    "mtls89renderTouchSession1",
+    "mtls89renderTouchAudio1",
+    "mtls89renderTouchAudioLive2"
+  ]
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 05:51 KST · [PC49 설정·장치 카드](research/gd13my-hardware-acceleration/oasis89/sound89.json) 홈 진입 후 마지막 STOP 전후 AA 미점유. 순정 NAVI VOLUME 10 첫 프레임 중첩을 5회 전체 해시로 확인. #12 부분 유지. mtls89p14·15 합성 AAC 기상 구간 분리 중.
+
 - 05:43 KST · [PC ARM 회귀](research/gd13my-hardware-acceleration/oasis89/arena89-regression.json) 제출 12, 반납 16, 전체 스트림 검사 통과. PC49 첫 표식 실패 사진은 순정 NAVI VOLUME 10 중첩. 홈에서 오디오 출력 반납 전후를 보는 mtls89renderTouchAudioLive1 진행.
 
 - 05:37 KST · [24번 PC44 홈 경유](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 순정 슬롯의 중지·재개 실화면과 하위 입력 직접 검증. 다른 경로와의 픽셀 수·PC7 로그 대조는 불일치로 보존. 지정 PC 범위 7개. PC49 가상 홈 음향 장치 표시 시험 중.

@@ -21,10 +21,13 @@ OFFSET='eda93a9eb5a2d9b4c8db3a91e532640b4184e05d53b9fc162f9977fa40fdf853'
 
 SESSION=FOLDER/'session89.pc'
 LAUNCH='a75baea4fc4cc029e4cf5e7b391c626e454405e4c8aecca255cdd88a09aa0bfe'
-PROFILES={46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
+AUDIO=FOLDER/'soundcard89.pc'
+AUDIO_PIN='7290a5ad480cac41e4b4ff285b037bb732c117e532303c8b712d692ffb5667b7'
+PROFILES={49:(AUDIO,AUDIO_PIN,5),46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
 
 def profile_id(tag):
+    if tag.startswith('mtls89renderTouchAudio'):return 49
     if tag.startswith(('mtls89renderTouchSession','mtls89renderKeysSession')):return 48
     if tag.startswith(('mtls89renderTouchOffset','mtls89renderKeysOffset')):return 47
     return 46
@@ -98,11 +101,15 @@ class Home46(Observed):
         self.baseline88=self.full
         self.full=unconnected()
         self.first_park=self.stop_reason=None
-        self.retain_bad89=True
+        self.retain_bad89=self.retain_first89=True
+        self.first_frame89=None
         self.bad_frame89=None
 
     def route_end(self):
         result=Navi.route_end(self)
+        if self.first_frame89:
+            with (self.output.parent/'first-marker.png').open('xb') as f:
+                screen(self.first_frame89).save(f,format='PNG')
         if self.bad_frame89:
             n,frame=self.bad_frame89
             picture=screen(frame)
@@ -127,6 +134,9 @@ def home_target(pic,home):
 
 class Touch46(Home46):
     previous_button=None
+
+    def ready_button(self,pic,now):
+        return True
 
     def request_return(self):
         self.report_key('map-home')
@@ -159,6 +169,7 @@ class Touch46(Home46):
             self.button_tick=now
             return
         if (now-self.button_tick)*1000<350*v.GUEST_TICKS_PER_SECOND:return
+        if not self.ready_button(pic,now):return
         self.report_key('home-aa')
         self.phase='return'
         self.tap(664,30)
@@ -177,4 +188,5 @@ if __name__=='__main__':
     if sys.argv[1:]==['build']:build()
     elif sys.argv[1:]==['sibling']:build(47)
     elif sys.argv[1:]==['session']:build(48)
+    elif sys.argv[1:]==['audio']:build(49)
     else:run(*sys.argv[1:])

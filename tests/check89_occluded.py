@@ -9,8 +9,8 @@ from check89_pilot import marker
 
 
 def rejection(tag):
-    if not __debug__ or profile_id(tag)!=48 or not tag.isalnum():
-        raise ValueError('PC48 only')
+    if not __debug__ or profile_id(tag) not in (48,49) or not tag.isalnum():
+        raise ValueError('PC48 or PC49 only')
     p=ROOT/tag
     assert p.resolve()==p
     def read(name):

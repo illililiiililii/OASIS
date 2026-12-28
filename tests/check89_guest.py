@@ -348,7 +348,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer)
-        peer=Pending89(ctx) if hold else Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
+        if tag.startswith('mtls89renderTouchAudioLive'):
+            from check89_soundcard import Live,Playback
+            assert home and renderer==49 and guest is Live and sample=='stages'
+            peer=Playback(ctx)
+        else:
+            peer=Pending89(ctx) if hold else Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,

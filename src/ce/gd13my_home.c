@@ -408,6 +408,10 @@ static void paint_coast(CE_HANDLE dc)
 }
 #endif
 
+#ifdef OASIS_SOUNDCARD89
+#include "experiments/soundcard89.h"
+#endif
+
 static void paint_av(CE_HANDLE dc)
 {
     const unsigned band = (home_state.radio >> 16) & 255U;
@@ -415,6 +419,9 @@ static void paint_av(CE_HANDLE dc)
 #ifdef OASIS_HOME54
     if (home_state.pressed!=6) paint_coast(dc);
     if (!band && !(home_state.radio_controls & HOME_AV_SOURCE_MASK)) {
+#ifdef OASIS_SOUNDCARD89
+        if (paint_sound89(dc))return;
+#endif
         i30_ui_text(dc,home_state.heading,L"미디어",(CeRect){440,109,747,167},I30_UI_TEXT,0);
         i30_ui_text(dc,home_state.body,L"라디오 또는 미디어를 선택하세요",
                     (CeRect){432,228,772,282},I30_UI_MUTED,I30_UI_CENTER);
@@ -1366,6 +1373,9 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
 #endif
 #ifdef OASIS_HOME61
     settings55.status61=observe61();
+#ifdef OASIS_SOUNDCARD89
+    settings55.lease77=settings55.status61 ? snapshot77(settings55.status61) : 0;
+#endif
     settings55.manager_origin=settings55.system_origin=0;
 #endif
 #endif
@@ -2705,7 +2715,12 @@ int i30_home_preprocess(uint32_t *message)
         }
 #endif
         U mode=observe61();
+#ifdef OASIS_SOUNDCARD89
+        const int sound_changed=refresh_sound89(mode);
+        if (mode!=settings55.status61 || sound_changed) {
+#else
         if (mode!=settings55.status61) {
+#endif
             settings55.status61=(uint8_t)mode;
             redraw55();
         }

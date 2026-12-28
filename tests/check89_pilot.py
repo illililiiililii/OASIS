@@ -67,6 +67,8 @@ def snap(machine,seq):
     result=marker(frame,((seq-1)*11)%736)
     # PC-only synthetic Home trials. Preserve the first failed observation
     # exactly as sampled. No extra display read or file I/O in the ACK path.
+    if seq==1 and frame and result['ok'] and getattr(machine,'retain_first89',False):
+        machine.first_frame89=bytes(frame)
     if (not result['ok'] and frame and getattr(machine,'retain_bad89',False) and
             getattr(machine,'bad_frame89',None) is None):
         machine.bad_frame89=(seq,bytes(frame))

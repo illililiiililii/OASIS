@@ -1,0 +1,172 @@
+{
+  "tag": "mtls89renderTouchAudio1",
+  "physical": false,
+  "accepted": false,
+  "failure": "LCD marker mismatch",
+  "retained": true,
+  "trial": {
+    "physical": false,
+    "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+    "trial": "7290a5ad480cac41e4b4ff285b037bb732c117e532303c8b712d692ffb5667b7",
+    "extra_sectors": 5
+  },
+  "bad": [
+    {
+      "ok": false,
+      "x": 0,
+      "hits": [
+        [
+          614,
+          792,
+          165
+        ],
+        [
+          0,
+          792,
+          87
+        ],
+        [
+          0,
+          792,
+          101
+        ],
+        [
+          0,
+          792,
+          117
+        ],
+        [
+          614,
+          792,
+          58
+        ]
+      ],
+      "sha256": "fd6c3751535c1d713da348e0e84b323a2e0ae4749d277feca511b017d38b3bdc",
+      "n": 1,
+      "tick": 20429928
+    }
+  ],
+  "stage": "2312eb8c467202d503c90ad29897bf602c0174f8cd1d2579b4d3505ee2087002",
+  "route": {
+    "phase": "end",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20156471,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "14ddf807a4f5b4faebfd61e934a32b439f12539b29cb04d0e58669a7c0d7ec11"
+      },
+      {
+        "tick": 20653152,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      },
+      {
+        "tick": 20664225,
+        "name": "map",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20680198,
+        "name": "map-home",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+      },
+      {
+        "tick": 20699861,
+        "name": "home-aa",
+        "video": 30,
+        "parks": 1,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "686f7cec8072de7c6ccc9c25e224ab01c2e1c6f83c119d2ae9410d8ee5744862"
+      },
+      {
+        "tick": 20728316,
+        "name": "granted",
+        "video": 30,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "711d94885bcad7f638fb6359490be35beb93dc038916d22a9dad0aeab80d25ea"
+      },
+      {
+        "tick": 20804491,
+        "name": "back",
+        "video": 42,
+        "parks": 1,
+        "returns": 1,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "be2071390137d283a5c0dbf4bf348d1ea8c557c3e0f22cb4e5f2760fb0a215ff"
+      }
+    ],
+    "counts": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    "returned": true
+  },
+  "video": 42,
+  "goodbye": true,
+  "exit_seen": true,
+  "audio": 66,
+  "guide": 12,
+  "images": {
+    "before": true,
+    "map": true,
+    "map-home": true,
+    "back": true
+  }
+}

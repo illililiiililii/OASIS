@@ -53,6 +53,9 @@ class Settings63(unittest.TestCase):
     def test_parked_home_session(self):
         arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89')
 
+    def test_distinguish_output_preference_from_observed_wave(self):
+        arm.AudioPreemption.run_arm(self,'ce_soundcard89.c')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 
