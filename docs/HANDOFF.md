@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:50 KST · [PC ARM 128회 재개방](research/gd13my-hardware-acceleration/oasis89/reopen89.json) 256장 비교, 버퍼 224/224 반납. SW 최초 사용 후 4MiB 고정, DLL 분리 후 0건. 독립 FM 시험 계속.
+
 - 06:46 KST · [여섯 경로 검산](research/gd13my-hardware-acceleration/oasis89/restored89-camera.json) 정상 복원 두 건 모두 674번 읽기 중 FAT 89개 섹터, #19·21 첫 8쌍 실패. 세 장의 순정 PNG 해시 일치. Station1은 시험 이벤트 이름 충돌로 부팅 전 중단. 분리한 Station2에서 PC50 부팅 중.
 
 - 06:40 KST · [가상 정상 복원 후](research/gd13my-hardware-acceleration/oasis89/compare89syncRefFirstUndo.json) 최초 완성 #19, 3.785초, FAT 89개 섹터. 순정 PNG 일치와 안전 판정 분리. 같은 입력의 RefUndo 진행 중.

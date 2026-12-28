@@ -1,0 +1,29 @@
+{
+  "physical": false,
+  "image": "6fa12d7e4e84f233fd46ab08346a99e56532f53f43285da88a6d88cf4c366274",
+  "rounds": 128,
+  "mock_frames": 224,
+  "software_frames": 32,
+  "compared": 256,
+  "output": "80718c8ca116f3f992477d4ec8d530e07ecfe08139125ff564a82ede71a454a0",
+  "attempts": 128,
+  "alloc": 224,
+  "free": 224,
+  "init": 112,
+  "cleanup": 112,
+  "max_live_heap_after_push": {
+    "nonblack": 5036304,
+    "dmb-busy": 4727096
+  },
+  "idle_transitions": [
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      4194304
+    ]
+  ],
+  "after_detach": 0
+}
