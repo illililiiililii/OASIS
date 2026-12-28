@@ -1,6 +1,6 @@
 """PC .061 SW only. Volatile test identities and a closed virtual composite peer."""
 from hashlib import sha256
-from time import monotonic,process_time_ns
+from time import monotonic,process_time_ns,perf_counter_ns
 import json
 import os
 import sys
@@ -80,6 +80,62 @@ class Adts(Dual):
             self.pump_playback()
             return
         super().handle(m)
+
+
+class Traced(Adts):
+    """Account only for the closed virtual peer. No extra poll or clock advancement."""
+    def __init__(self,ctx):
+        from oasis89_wire import Meter
+        self.wire=Meter()
+        super().__init__(ctx)
+
+    def when(self):
+        return self.clock(),perf_counter_ns()
+
+    def send(self,code,data=b'',**options):
+        ahead=len(self.outgoing)
+        super().send(code,data,**options)
+        ch=options.get('channel',0)
+        if ch in (3,4,6) and code in (0,1):
+            assert not self.guide_first
+            self.wire.queued(ch,code,ahead,bytes(self.outgoing[ahead:]),self.when())
+
+    def read(self,address,size):
+        data=super().read(address,size)
+        if data:self.wire.consume(len(data),self.when())
+        return data
+
+    def handle(self,m):
+        if m.channel in (3,4,6) and m.code==0x8004:
+            self.wire.ack(m.channel,self.when())
+        super().handle(m)
+
+
+class Capture89(GuestAudioOutput):
+    """Input-side counts by McBSP reset. Only bytes and sample positions, no audio content."""
+    def attach(self,run,timer_hz):
+        self.periods=[0]
+        super().attach(run,timer_hz)
+        assert self.source=='dma'
+
+    def push_mcbsp(self,destination,data):
+        from gd13my_mmio import OmapSdMa
+        if destination==OmapSdMa.MCBSP_TX:
+            assert len(data)%4==0
+            self.periods[-1]+=len(data)//4
+        super().push_mcbsp(destination,data)
+
+    def abort_mcbsp(self,destination):
+        from gd13my_mmio import OmapSdMa
+        if destination==OmapSdMa.MCBSP_TX and self.periods[-1]:
+            self.periods.append(0)
+        super().abort_mcbsp(destination)
+
+    def snapshot(self):
+        data=super().snapshot()
+        with self.lock:
+            data.update(dma_periods=self.periods.copy(),queued_bytes=sum(len(s.queue) for s in self.streams.values()))
+        return data
 
 
 class Guest(v.NativeMenuVideoRun):
@@ -168,7 +224,7 @@ def overlay(image,js,app,files,dll):
 
 def main(tag,kind):
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -183,8 +239,8 @@ def main(tag,kind):
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors=overlay(image,js,app,files,dll)
-        peer=Adts(ctx)
-        peer.controller.packed_irq89=kind in ('packed','exact')
+        peer=Traced(ctx) if kind=='wire' else Adts(ctx)
+        peer.controller.packed_irq89=kind!='reference'
         machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
@@ -193,8 +249,13 @@ def main(tag,kind):
         install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
         tap=Streams(machine.clock_ticks)
-        audio=GuestAudioOutput(PcmCapture(out/'synthetic.wav'),
-                    GuestAudioSettings(volume=.25,source='dma',capture_only=True,exact_capture=kind=='exact'))
+        if kind=='cell':
+            from oasis89_poll import reader
+            assert type(machine).poll_irq is v.kernel.KernelRun.poll_irq and 'poll_irq' not in vars(machine)
+            machine.poll_irq=reader(machine)
+        audio=Capture89(PcmCapture(out/'synthetic.wav'),
+                    GuestAudioSettings(volume=.25,source='dma',capture_only=True,
+                                       exact_capture=kind in ('exact','phases','cell','wire')))
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,tap)
@@ -207,6 +268,7 @@ def main(tag,kind):
         finally:
             audio.close()
             machine.stock_renderer.close()
+            if kind=='cell':del machine.poll_irq
         summary=dict(kind=kind,capture=audio.snapshot(),stop=report['stop'],end=machine.clock_ticks(),exit_seen=machine.exit_seen,
              cpu_ns=process_time_ns()-cpu,elapsed=monotonic()-machine.begin,guest_version=peer.version,
              advertised=peer.advertised_channels,video=peer.acks,frames=peer.frames,ack=peer.timing,
@@ -214,6 +276,9 @@ def main(tag,kind):
              restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
              lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
              wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
+        if kind=='wire':
+            summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
+                                     consumed=peer.wire.consumed)
         (out/'closed89.json').write_text(json.dumps(summary,indent=2))
         print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
         assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen

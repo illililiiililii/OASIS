@@ -2,6 +2,10 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:54 KST · trace89wire 정상 종료. 121개 전수 대조. cursor89A는 신규 DDI 복사 커서 추적, delta89runB 동시 진행 중. 중복 시작 금지.
+
+- 20:50 KST · 기존 IRQ 조회/독립 임시 공간 ARM 8,192쌍 통과. 가상 CE 두 실행은 모두 정상 종료, 동일 길이 입력에서 PCM 구간별 검산 완료. USB 경계 추가 관측 중.
+
 - 20:49 KST · 기존 기본형 111개 중 체인 110개 이동 확인. delta89runB 실제 설치 준비 중, 새로 시작 금지. mix89cell 종료, trace89wire 분리 계측 시작.
 
 - 20:44 KST · ring89와 transfer89 대조 완료. 비동기·표면·IRQ 82건 통과. delta89runB 진행, mix89phase 4구간 reset별 정확히 326,006프레임, mix89cell 실행 중.

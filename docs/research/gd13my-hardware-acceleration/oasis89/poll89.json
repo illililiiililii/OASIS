@@ -1,0 +1,119 @@
+{
+  "cost": {
+    "0": {
+      "ns_per_poll": {
+        "baseline": [
+          4062.5,
+          4375.0,
+          3437.5,
+          4062.5,
+          3437.5,
+          3437.5,
+          3125.0,
+          2812.5
+        ],
+        "cell": [
+          3750.0,
+          1875.0,
+          1562.5,
+          1562.5,
+          1562.5,
+          1562.5,
+          1875.0,
+          1562.5
+        ]
+      },
+      "median": {
+        "baseline": 3437.5,
+        "cell": 1562.5
+      },
+      "polls_per_trial": 50000,
+      "skipped_warmup": 2
+    },
+    "128": {
+      "ns_per_poll": {
+        "baseline": [
+          2812.5,
+          3125.0,
+          2812.5,
+          3437.5,
+          2187.5,
+          3125.0,
+          3125.0,
+          3437.5
+        ],
+        "cell": [
+          1875.0,
+          1250.0,
+          1250.0,
+          1250.0,
+          2187.5,
+          1250.0,
+          1250.0,
+          1250.0
+        ]
+      },
+      "median": {
+        "baseline": 3125.0,
+        "cell": 1250.0
+      },
+      "polls_per_trial": 50000,
+      "skipped_warmup": 2
+    }
+  },
+  "cost_digest": "1b4d35a56c9106a3744119a91ba0de7ee956e427e3fa08f817e98bc1c9489faa",
+  "phase": {
+    "sha256": "1fbbff6c777fd5cc6b73a4adcfba667ec15ff3a35cef8eca835fcd6a5343ddcd",
+    "first": {
+      "count": 1,
+      "ticks": 43255,
+      "total_ms": 5799.898,
+      "median_ms": 5799.898,
+      "max_ms": 5799.898,
+      "guest_per_wall": 0.2276
+    },
+    "all": {
+      "count": 42,
+      "ticks": 288750,
+      "total_ms": 26188.066,
+      "median_ms": 357.74199999999996,
+      "max_ms": 5799.898,
+      "guest_per_wall": 0.33649
+    },
+    "others": {
+      "count": 41,
+      "ticks": 245495,
+      "total_ms": 20388.168,
+      "median_ms": 350.734,
+      "max_ms": 4765.706,
+      "guest_per_wall": 0.36746
+    }
+  },
+  "cell": {
+    "sha256": "ae7c160c2c51daa3deebed65dcb4aaa51be1804e3e26d5a4e908923efa38b9de",
+    "first": {
+      "count": 1,
+      "ticks": 9110,
+      "total_ms": 875.549,
+      "median_ms": 875.549,
+      "max_ms": 875.549,
+      "guest_per_wall": 0.31753
+    },
+    "all": {
+      "count": 42,
+      "ticks": 217111,
+      "total_ms": 14370.839,
+      "median_ms": 306.222,
+      "max_ms": 875.549,
+      "guest_per_wall": 0.46105
+    },
+    "others": {
+      "count": 41,
+      "ticks": 208001,
+      "total_ms": 13495.29,
+      "median_ms": 305.155,
+      "max_ms": 784.661,
+      "guest_per_wall": 0.47036
+    }
+  }
+}

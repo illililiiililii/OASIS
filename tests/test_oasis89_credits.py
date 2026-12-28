@@ -1,6 +1,6 @@
 """Synthetic ACK transcript. A matching grand total cannot cover a lost credit."""
 import unittest
-from check89_closed import credits
+from check89_closed import credits, check_periods
 
 
 def packet_log():
@@ -24,6 +24,18 @@ def packet_log():
 
 
 class Ledger(unittest.TestCase):
+    def test_only_complete_resampler_epochs(self):
+        raw = [128, 4096, 0]
+        data = dict(dma_periods=raw, dma_media_bytes=4*sum(raw), guest_bytes=4*sum(raw),
+                    queued_bytes=0, virtual_radio_selected=False)
+        frames = sum(n*160//147 for n in raw)
+        self.assertEqual(check_periods(data, frames), sum(raw)*160//147-frames)
+        with self.assertRaises(AssertionError):
+            check_periods(data, frames - 1)
+        for key in ('queued_bytes', 'dma_guidance_bytes', 'reset_discard_bytes', 'virtual_radio_selected'):
+            with self.assertRaises(AssertionError):
+                check_periods(data | {key: 1}, frames)
+
     def test_routing(self):
         data = credits(packet_log(), [104] * 33)
         self.assertEqual(data[37]['units'], 33)

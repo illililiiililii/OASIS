@@ -104,13 +104,23 @@ def spectral(path):
                 first=music[0],last=music[-1],max_unmarked_ms=20*max(b-a-1 for a,b in zip(music,music[1:])))
 
 
+def check_periods(sink,frames):
+    periods=sink['dma_periods']
+    assert periods and len(periods)<=64 and all(type(n) is int and n>=0 for n in periods)
+    assert sum(periods)*4==sink['dma_media_bytes']==sink['guest_bytes']
+    assert not sink['queued_bytes'] and not sink.get('dma_guidance_bytes',0)
+    assert not sink.get('reset_discard_bytes',0) and not sink['virtual_radio_selected']
+    assert sum(n*160//147 for n in periods)==frames
+    return sum(periods)*160//147-frames
+
+
 def audit(tag):
     from check89_extent import ROOT
     from oasis50_compare import packets,wrap
     folder=ROOT/tag
     data=(folder/'closed89.json').read_bytes()
     r=json.loads(data)
-    assert r['stop']=='guest_stopped' and r['kind'] in ('reference','packed','exact')
+    assert r['stop']=='guest_stopped' and r['kind'] in ('reference','packed','exact','phases','cell','wire')
     assert r['advertised']==[1,2,3,4,5,6]
     for k in ('tls','guest_version','exit_seen','asc','media','restart','goodbye'):
         assert r[k] is True
@@ -129,11 +139,16 @@ def audit(tag):
     assert wave_bytes==r['wave_pcm'][0][1] and wave_bytes>0
     marks=spectral(folder/'synthetic.wav')
     assert r['wave'][-1][1:]==[6,44100,0] and r['wave'][-2][1:]==[12,44100,0]
-    if r['kind']=='exact':
+    if r['kind'] in ('exact','phases','cell','wire'):
         sink=r['capture']
         assert sink['source']=='dma' and sink['source_span_frames']==marks['frames']
         assert all(not sink.get(k) for k in ('padded_frames','dropped_source_frames','malformed_buffers','output_errors'))
+        if r['kind'] in ('phases','cell','wire'):
+            marks['phase_loss']=check_periods(sink,marks['frames'])
         marks['capture']=sink
+    if r['kind']=='wire':
+        from check89_wire import summarize
+        marks['wire']=summarize(r)
     return dict(tag=tag,kind=r['kind'],digest=sha256(data).hexdigest(),synthetic=True,physical=False,
                 boot_and_session_seconds=r['elapsed'],cpu_ns=r['cpu_ns'],end=r['end'],
                 stream=sha256(b''.join(bytes.fromhex(x['h264_sha256']) for x in r['ack'])).hexdigest(),

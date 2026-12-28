@@ -1,0 +1,243 @@
+{
+  "tag": "mtls89wire",
+  "kind": "wire",
+  "digest": "4534953e20dcd9cc24f852dec4f49149de96a090b9f309182f1b8794ee19e945",
+  "synthetic": true,
+  "physical": false,
+  "boot_and_session_seconds": 172.1874789999565,
+  "cpu_ns": 167812500000,
+  "end": 18660384,
+  "stream": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+  "video_ack_wall_ms_median": 320.528,
+  "video_ack_wall_ms_max": 983.915,
+  "wave_bytes": 1142784,
+  "markers": {
+    "pcm_sha256": "ac71cde4ef613b4e188e9ecddd92d7cf02a0e2037ca122f4c16929e1c4530f9b",
+    "frames": 332799,
+    "peak": 1416,
+    "blocks20": 346,
+    "music": 82,
+    "guide": 11,
+    "coincident": 3,
+    "first": 19,
+    "last": 344,
+    "max_unmarked_ms": 460,
+    "phase_loss": 1,
+    "capture": {
+      "source": "dma",
+      "formats": {
+        "44100Hz/2ch/16bit": 2
+      },
+      "host_level": 0.25,
+      "host_muted": false,
+      "stock_media_level": 15,
+      "stock_media_muted": false,
+      "virtual_radio_selected": false,
+      "dma_media_bytes": 1223040,
+      "guest_buffers": 147,
+      "guest_bytes": 1223040,
+      "dropped_source_frames": 0,
+      "peak_stream_bytes": 9056,
+      "source_span_frames": 332799,
+      "host_blocks": 441,
+      "partial_blocks": 147,
+      "reset_discard_bytes": 0,
+      "audible_blocks": 148,
+      "media_blocks": 148,
+      "dma_half_frames": 74,
+      "dma_completed_frames": 73,
+      "dma_periods": [
+        4160,
+        228800,
+        72800,
+        0
+      ],
+      "queued_bytes": 0
+    },
+    "wire": {
+      "endpoint_bytes": 57532,
+      "video": {
+        "count": 42,
+        "max_index": 1,
+        "worst": {
+          "bytes": 2088,
+          "fragments": 2,
+          "ahead": 39,
+          "ms": {
+            "queue": 29.42,
+            "transfer": 44.193,
+            "return": 909.944,
+            "total": 983.557
+          },
+          "ticks": {
+            "queue": 100.0,
+            "transfer": 543.0,
+            "return": 8406.0,
+            "total": 9049.0
+          }
+        },
+        "median_ms": {
+          "queue": 14.905,
+          "transfer": 0.0,
+          "return": 295.692,
+          "total": 320.398
+        },
+        "encrypted_bytes": 9956,
+        "fragments": 44
+      },
+      "first": {
+        "bytes": 2088,
+        "fragments": 2,
+        "ahead": 39,
+        "ms": {
+          "queue": 29.42,
+          "transfer": 44.193,
+          "return": 909.944,
+          "total": 983.557
+        },
+        "ticks": {
+          "queue": 100.0,
+          "transfer": 543.0,
+          "return": 8406.0,
+          "total": 9049.0
+        }
+      },
+      "second": {
+        "bytes": 201,
+        "fragments": 1,
+        "ahead": 115,
+        "ms": {
+          "queue": 15.073,
+          "transfer": 0.0,
+          "return": 711.435,
+          "total": 726.509
+        },
+        "ticks": {
+          "queue": 142.0,
+          "transfer": 0.0,
+          "return": 11778.0,
+          "total": 11920.0
+        }
+      },
+      "music": {
+        "count": 66,
+        "max_index": 34,
+        "worst": {
+          "bytes": 459,
+          "fragments": 1,
+          "ahead": 74,
+          "ms": {
+            "queue": 320.468,
+            "transfer": 15.255,
+            "return": 650.962,
+            "total": 986.685
+          },
+          "ticks": {
+            "queue": 3605.0,
+            "transfer": 185.0,
+            "return": 9198.0,
+            "total": 12988.0
+          }
+        },
+        "median_ms": {
+          "queue": 216.913,
+          "transfer": 4.295,
+          "return": 44.132,
+          "total": 255.315
+        },
+        "encrypted_bytes": 35960,
+        "fragments": 66
+      },
+      "guide": {
+        "count": 12,
+        "max_index": 8,
+        "worst": {
+          "bytes": 683,
+          "fragments": 1,
+          "ahead": 471,
+          "ms": {
+            "queue": 343.047,
+            "transfer": 38.636,
+            "return": 72.734,
+            "total": 454.417
+          },
+          "ticks": {
+            "queue": 3931.0,
+            "transfer": 182.0,
+            "return": 733.0,
+            "total": 4846.0
+          }
+        },
+        "median_ms": {
+          "queue": 259.069,
+          "transfer": 13.774,
+          "return": 32.91,
+          "total": 342.28
+        },
+        "encrypted_bytes": 8196,
+        "fragments": 12
+      },
+      "asc": {
+        "bytes": 37,
+        "fragments": 1,
+        "ahead": 78,
+        "ms": {
+          "queue": 17.934,
+          "transfer": 0.0,
+          "return": 468.534,
+          "total": 486.468
+        },
+        "ticks": {
+          "queue": 153.0,
+          "transfer": 0.0,
+          "return": 8085.0,
+          "total": 8238.0
+        }
+      }
+    }
+  },
+  "sessions": {
+    "35": {
+      "start": 18402004,
+      "stop": null,
+      "units": 42,
+      "first": 18402050,
+      "last": 18620532,
+      "ack_median_ticks": 4601.5,
+      "ack_max_ticks": 11920,
+      "longest_tx_interval": 11946
+    },
+    "45": {
+      "start": 18411099,
+      "stop": 18487348,
+      "units": 12,
+      "first": 18419337,
+      "last": 18487348,
+      "ack_median_ticks": 4482.0,
+      "ack_max_ticks": 6469,
+      "longest_tx_interval": 8820
+    },
+    "36": {
+      "start": 18411099,
+      "stop": 18591323,
+      "units": 33,
+      "first": 18419337,
+      "last": 18587435,
+      "ack_median_ticks": 4179,
+      "ack_max_ticks": 8458,
+      "longest_tx_interval": 8820
+    },
+    "37": {
+      "start": 18591323,
+      "stop": 18655082,
+      "units": 33,
+      "first": 18591323,
+      "last": 18651675,
+      "ack_median_ticks": 928,
+      "ack_max_ticks": 12988,
+      "longest_tx_interval": 13221
+    }
+  },
+  "goodbye": true,
+  "display_destroyed_and_listener_stopped": true
+}

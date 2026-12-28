@@ -1,0 +1,102 @@
+{
+  "tag": "mtls89cell",
+  "kind": "cell",
+  "digest": "ae7c160c2c51daa3deebed65dcb4aaa51be1804e3e26d5a4e908923efa38b9de",
+  "synthetic": true,
+  "physical": false,
+  "boot_and_session_seconds": 189.60995880002156,
+  "cpu_ns": 184078125000,
+  "end": 18481898,
+  "stream": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+  "video_ack_wall_ms_median": 306.222,
+  "video_ack_wall_ms_max": 875.549,
+  "wave_bytes": 1159168,
+  "markers": {
+    "pcm_sha256": "a5a68bd5c45ceae6d118d64d8fc64c25edef8b402bc40ba1c5b3d6e583052b88",
+    "frames": 337326,
+    "peak": 1416,
+    "blocks20": 351,
+    "music": 82,
+    "guide": 11,
+    "coincident": 3,
+    "first": 19,
+    "last": 347,
+    "max_unmarked_ms": 460,
+    "phase_loss": 1,
+    "capture": {
+      "source": "dma",
+      "formats": {
+        "44100Hz/2ch/16bit": 2
+      },
+      "host_level": 0.25,
+      "host_muted": false,
+      "stock_media_level": 15,
+      "stock_media_muted": false,
+      "virtual_radio_selected": false,
+      "dma_media_bytes": 1239680,
+      "guest_buffers": 149,
+      "guest_bytes": 1239680,
+      "dropped_source_frames": 0,
+      "peak_stream_bytes": 9056,
+      "source_span_frames": 337326,
+      "host_blocks": 447,
+      "partial_blocks": 149,
+      "reset_discard_bytes": 0,
+      "audible_blocks": 148,
+      "media_blocks": 148,
+      "dma_half_frames": 75,
+      "dma_completed_frames": 74,
+      "dma_periods": [
+        4160,
+        228800,
+        76960,
+        0
+      ],
+      "queued_bytes": 0
+    }
+  },
+  "sessions": {
+    "35": {
+      "start": 18221436,
+      "stop": null,
+      "units": 42,
+      "first": 18221483,
+      "last": 18439928,
+      "ack_median_ticks": 4544.5,
+      "ack_max_ticks": 11922,
+      "longest_tx_interval": 11947
+    },
+    "45": {
+      "start": 18230593,
+      "stop": 18306854,
+      "units": 12,
+      "first": 18238839,
+      "last": 18306854,
+      "ack_median_ticks": 4416.5,
+      "ack_max_ticks": 6406,
+      "longest_tx_interval": 8752
+    },
+    "36": {
+      "start": 18230593,
+      "stop": 18412568,
+      "units": 33,
+      "first": 18238839,
+      "last": 18406848,
+      "ack_median_ticks": 4163,
+      "ack_max_ticks": 8452,
+      "longest_tx_interval": 8752
+    },
+    "37": {
+      "start": 18412568,
+      "stop": 18476462,
+      "units": 33,
+      "first": 18412568,
+      "last": 18472884,
+      "ack_median_ticks": 914,
+      "ack_max_ticks": 11018,
+      "longest_tx_interval": 11343
+    }
+  },
+  "goodbye": true,
+  "display_destroyed_and_listener_stopped": true
+}
