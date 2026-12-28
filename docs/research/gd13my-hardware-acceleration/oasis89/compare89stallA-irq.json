@@ -1,0 +1,18 @@
+{
+  "tag": "compare89stallA",
+  "trace_sha256": "2cf0b91662833b53f692b0fc6448401b5dbd94fa244c1babe1fac898d386bfae",
+  "status": "FAIL",
+  "stores": 837,
+  "W1C": 710,
+  "IRQ24": 392,
+  "gap": [
+    391,
+    519
+  ],
+  "gap_ticks": 421968,
+  "before_gap_after_clear": 930967,
+  "after_gap_until_off": 1040142,
+  "trigger": 392,
+  "blocked": 127,
+  "CPSR_I_at_blocked_stores": 0
+}
