@@ -1,0 +1,181 @@
+{
+  "physical": false,
+  "passed": false,
+  "stage": "ba7c2082a1a0a35809db0d69be071eb271ece78e08b090f5a271e1a78e85908d",
+  "invalid_markers": [
+    1
+  ],
+  "failure": "no-confirmed-map-within-8s",
+  "route": {
+    "phase": "park",
+    "same_session": true,
+    "events": [
+      {
+        "tick": 20162221,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "14ddf807a4f5b4faebfd61e934a32b439f12539b29cb04d0e58669a7c0d7ec11"
+      },
+      {
+        "tick": 20625301,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+      }
+    ],
+    "counts": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "returned": false
+  },
+  "comparisons": {
+    "pinned": "b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58",
+    "previous": {
+      "all_outside_clock": [
+        104,
+        7,
+        600,
+        228
+      ],
+      "entry_changed": true,
+      "other": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "other_pixels": 57
+    },
+    "installed": {
+      "all_outside_clock": [
+        104,
+        7,
+        180,
+        61
+      ],
+      "entry_changed": true,
+      "other": null,
+      "other_pixels": 0
+    }
+  },
+  "parked": [
+    [
+      "allowed",
+      0,
+      177
+    ],
+    [
+      "current",
+      1,
+      177
+    ],
+    [
+      "foreground",
+      "map",
+      177
+    ],
+    [
+      "gui",
+      1,
+      177
+    ],
+    [
+      "handled",
+      63,
+      1
+    ],
+    [
+      "has_owner",
+      1,
+      177
+    ],
+    [
+      "lookup",
+      "found",
+      177
+    ],
+    [
+      "park_reply",
+      0,
+      177
+    ],
+    [
+      "projection",
+      1,
+      177
+    ],
+    [
+      "receiver",
+      63,
+      1
+    ],
+    [
+      "reply",
+      0,
+      177
+    ],
+    [
+      "reply",
+      63,
+      1
+    ],
+    [
+      "same_gui",
+      1,
+      177
+    ],
+    [
+      "same_pid",
+      1,
+      177
+    ],
+    [
+      "shot",
+      12,
+      177
+    ],
+    [
+      "stock_safe",
+      1,
+      177
+    ],
+    [
+      "target",
+      "other",
+      177
+    ],
+    [
+      "tpeg",
+      0,
+      177
+    ]
+  ],
+  "goodbye": false,
+  "exit_seen": false
+}

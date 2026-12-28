@@ -1,0 +1,98 @@
+#define OASIS_HOME54
+#define OASIS_HOME55
+#define OASIS_HOME56
+#define OASIS_HOME58
+#define OASIS_HOME59
+#define OASIS_HOME60
+#define OASIS_HOME61
+#define OASIS_HOME62
+#define OASIS_NATIVE55
+#define OASIS_SETTINGS63
+#define OASIS_MEDIA77
+#define OASIS_ROUTE78
+#define OASIS_TOUCH78
+#define OASIS_BOUND79
+#define I30_NATIVE_CLOCK
+#define OASIS_SNAPSHOT80
+#define OASIS_LAUNCH81
+#define OASIS_LAST85
+#define OASIS_POST86
+#define OASIS_RENDER89
+#include "../src/ce/gd13my_home.c"
+
+HomeTarget78 touch78;
+HomeState home_state;
+static unsigned fault, calls, owner_reads, lookup, stale;
+#define MAP ((H)5)
+#define RENDER ((H)6)
+#define WINDOW ((H)3)
+#define OTHER ((H)4)
+#define PANEL ((H)7)
+
+H GetForegroundWindow(void){return fault==1?OTHER:home_state.active?PANEL:MAP;}
+H stock_home_current_window(void){return fault==2?OTHER:MAP;}
+H stock_home_map_window(void){return fault==3?OTHER:RENDER;}
+unsigned stock_home_active_shot(void){return fault==4?24:12;}
+int stock_home_tpeg_visible(void){return fault==5;}
+uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
+    *id=h==RENDER && fault==6?2:1;
+    return h==RENDER && fault==7?3:1;
+}
+H FindWindowW(const W *cls,const W *title){
+    return fault==8 && ++lookup>1?OTHER:WINDOW;
+}
+H GetWindow(H h,unsigned op){
+    if(h!=WINDOW || op!=4)return 0;
+    if(fault==9 && ++owner_reads>1)return OTHER;
+    return fault==10?0:RENDER;
+}
+int IsWindowVisible(H h){return h==RENDER?fault!=11:h==WINDOW && fault==12;}
+int GetClientRect(H h,CeRect *r){
+    if(fault==13)return 0;
+    *r=h==MAP?(CeRect){0,0,fault==14,0}:(CeRect){0,0,800,480-(fault==15)};
+    return h==MAP || h==RENDER;
+}
+int ClientToScreen(H h,CePoint *p){
+    if(fault==16)return 0;
+    p->x=fault==17 && h==RENDER;
+    p->y=fault==18 && h==MAP;
+    if(fault==19 && h==RENDER)stale=1; /* Camera during final geometry read */
+    return 1;
+}
+H CreateEventW(void *a,int b,int c,const W *name){
+    return (H)(name[0]=='O'?1:name[20]=='C'?2:3);
+}
+uint32_t GetLastError(void){return 183;}
+uint32_t WaitForSingleObject(H h,uint32_t ms){
+    if(h==(H)1)return fault==20?258:0;
+    if(h==(H)2)return stale?0:258;
+    return 0;
+}
+int CloseHandle(H h){return 1;}
+H WindowFromPoint(CePoint p){return 0;}
+void stock_home_navigation(unsigned op){calls+=100;}
+void OutputDebugStringW(const W *msg){}
+int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
+    ++calls;
+    if(w!=WINDOW || msg!=O62_MESSAGE || owner!=(int32_t)RENDER)return 0;
+    return op==O62_QUERY?O62_PARKED:op==O62_RESUME?O62_HANDLED:0;
+}
+
+int exercise(void){
+    for(fault=1;fault<=20;fault++){
+        lookup=owner_reads=stale=calls=0;
+        if(for_target79(MAP,O62_RESUME,WINDOW) || calls)return 100+fault;
+    }
+    fault=stale=0;
+    if(link62(MAP,O62_RESUME) || for_target79(MAP,O62_RESUME,OTHER) || calls)return 201;
+    if(link62(MAP,O62_QUERY)!=O62_PARKED || calls!=1)return 202;
+    home_state.map=MAP;
+    home_state.panel=PANEL;
+    home_state.active=1;
+    if(for_target79(MAP,O62_QUERY,WINDOW)!=O62_PARKED || calls!=2)return 203;
+    home_state.map=OTHER;
+    if(for_target79(MAP,O62_QUERY,WINDOW) || calls!=2)return 204;
+    home_state.active=0;
+    if(for_target79(MAP,O62_RESUME,WINDOW)!=O62_HANDLED || calls!=3)return 205;
+    return 0;
+}

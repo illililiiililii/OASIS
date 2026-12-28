@@ -129,9 +129,7 @@ class Navi(Guest):
                     self.map_tick=self.clock_ticks()
                 if (self.clock_ticks()-self.map_tick)*1000>=450*v.GUEST_TICKS_PER_SECOND:
                     assert p.sent==30 and not p.in_flight and not u.count(RESUME)
-                    self.report_key('second')
-                    self.phase='return'
-                    self.submit_input(NAVIGATION_MENU_PACKET,self.clock_ticks())
+                    self.request_return()
         elif self.phase=='return' and u.count(RESUME)==1 and p.focus==1:
             assert p.sent==p.acks==30 and not p.in_flight
             self.report_key('granted')
@@ -141,6 +139,11 @@ class Navi(Guest):
             assert p.timing[30]['keyframe'] and all(r['ok'] for r in p.surfaces[30:])
             self.report_key('back')
             self.phase='end'
+
+    def request_return(self):
+        self.report_key('second')
+        self.phase='return'
+        self.submit_input(NAVIGATION_MENU_PACKET,self.clock_ticks())
 
     def route_end(self):
         p=self.phone_port

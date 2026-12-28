@@ -21,6 +21,21 @@ def completed():
 
 
 class Report(unittest.TestCase):
+    def test_live_home_return_requires_contacts_and_one_hardkey(self):
+        args=completed()
+        o=args[0]
+        events=o['events']
+        events[3]['name']='map-home'
+        events.insert(4,dict(events[3],name='home-aa',tick=27000))
+        events[-2]['tick']=28000
+        events[-1]['tick']=33000
+        with self.assertRaises(AssertionError):validate(*args,touch=True)
+        o['counts'][:5]=[2,2,1,1,1]
+        self.assertTrue(validate(*args,touch=True))
+        with self.assertRaises(AssertionError):validate(*args)
+        events[4]['tick']=20000
+        with self.assertRaises(AssertionError):validate(*args,touch=True)
+
     def test_reject_incomplete(self):
         data=completed()
         self.assertTrue(validate(*data))

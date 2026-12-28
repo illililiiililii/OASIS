@@ -281,12 +281,16 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll,art=None):
+def overlay(image,js,app,files,dll,art=None,*,renderer=False):
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
     assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     proof=art(image,parts,sectors,app) if art else None
+    if renderer:
+        from check89_renderer import install
+        proof=install(image,parts,sectors,app)
+        assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     prefix='/Application/NAVI/'
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
@@ -312,7 +316,7 @@ def overlay(image,js,app,files,dll,art=None):
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
     edge=sample in ('edge','heldedge')
     if edge and kind!='retire':raise ValueError('isolated retire89 only')
@@ -333,6 +337,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
     out.mkdir()
     if home and (art or not timed or guest is Guest):
         raise ValueError('use the enhanced PC route test without a menu replacement')
+    if renderer and not (home and kind=='retire' and tag.startswith('mtls89render') and
+                         sample in ('pending','stages')):
+        raise ValueError('renderer trial is only for the isolated PC Home session')
     js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
     metered=kind in ('wire','lead','plane','retire')
     with (bench(kind if kind in ('lead','plane','retire') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
@@ -340,7 +347,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
-        card.initial_sectors,proof=overlay(image,js,app,files,dll,art)
+        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer)
         peer=Pending89(ctx) if hold else Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
@@ -420,6 +427,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False):
             summary['edge89']=sample
             summary['probes89']=edges.finish()
         if home:summary['navi']=machine.route_end()
+        if renderer:summary['renderer']=proof
         if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)

@@ -1051,6 +1051,39 @@ extern CE_HANDLE WindowFromPoint(CePoint);
 #ifdef OASIS_SNAPSHOT80
 static int event61(const CE_WCHAR *name);
 #endif
+#ifdef OASIS_RENDER89
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_BOUND79) || !defined(OASIS_LAST85)
+#error Split map owner trial requires the guarded PC Home build
+#endif
+static int full_map_client(CeRect bounds);
+
+/* .061 can use a zero-size active shot and a separate LCD renderer. The
+ * projection belongs to the renderer. Only that exact pair can represent
+ * the map. Never substitute another full-size window from the process. */
+static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE projection,
+                         unsigned gui, uint32_t pid)
+{
+    CeRect bounds;
+    CePoint origin={0,0}, render={0,0};
+    uint32_t process=0;
+    CE_HANDLE front=GetForegroundWindow();
+    if (!map || !owner || map==owner || owner==projection ||
+        (front!=map && !(home_state.active && home_state.map==map &&
+                         home_state.panel && front==home_state.panel)) ||
+        stock_home_current_window()!=map || stock_home_map_window()!=owner ||
+        GetWindowThreadProcessId(owner,&process)!=gui || process!=pid ||
+        !IsWindowVisible(owner) || IsWindowVisible(projection)) return 0;
+    if (!GetClientRect(map,&bounds) || bounds.left || bounds.top ||
+        bounds.right || bounds.bottom || !ClientToScreen(map,&origin) ||
+        origin.x || origin.y || !GetClientRect(owner,&bounds) ||
+        !full_map_client(bounds) || !ClientToScreen(owner,&render) ||
+        render.x || render.y) return 0;
+    return stock_home_active_shot()==12 && !stock_home_tpeg_visible() &&
+           GetForegroundWindow()==front && stock_home_current_window()==map &&
+           stock_home_map_window()==owner && FindWindowW(projection_class,0)==projection &&
+           GetWindow(projection,4)==owner && i30_stock_display_safe();
+}
+#endif
 #ifdef OASIS_BOUND79
 static int for_target79(CE_HANDLE map,unsigned op,CE_HANDLE expected)
 #else
@@ -1077,7 +1110,14 @@ static int link62(CE_HANDLE map,unsigned op)
     unsigned shot=stock_home_active_shot();
     int from_menu=op==O62_KEY && shot==24 && IsWindowVisible(w) &&
         WindowFromPoint((CePoint){400,240})==w;
+#ifdef OASIS_RENDER89
+    const int split=owner && map && owner!=map;
+    if(split && ((op!=O62_QUERY && op!=O62_RESUME) || shot!=12 || current!=map ||
+                 (op==O62_RESUME && !expected)))return 0;
+    const CE_WCHAR *blocked=!owner ? L"O62 owner\r\n" :
+#else
     const CE_WCHAR *blocked=!owner || (map && map!=owner) ? L"O62 owner\r\n" :
+#endif
         !i30_stock_display_safe() ? L"O62 stock\r\n" :
         stock_home_tpeg_visible() ? L"O62 tpeg\r\n" :
         shot!=12 && !from_menu ? L"O62 shot\r\n" : 0;
@@ -1091,6 +1131,9 @@ static int link62(CE_HANDLE map,unsigned op)
     /* Camera.Active may change while the final service/HWND lookups run.
        Reject a stale Home handoff here; receiver-side checks still apply. */
     if(expected && op==O62_RESUME && !i30_stock_display_safe())return 0;
+#endif
+#ifdef OASIS_RENDER89
+    if(split && !split_owner89(map,owner,w,gui,pid))return 0;
 #endif
     int result=SendMessageW(w,O62_MESSAGE,op,(int32_t)owner);
     if(from_menu && result==O62_HANDLED && !IsWindowVisible(w) &&

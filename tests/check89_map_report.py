@@ -10,7 +10,7 @@ from check89_display import PC44_MAP, unconnected
 from check89_navikey import HEADER, MAP, reference, map_match, distinct
 
 
-def validate(route, closed, clock):
+def validate(route, closed, clock, *, touch=False):
     assert closed['navi']==route and route['same_session']
     assert closed['kind']=='retire' and closed['stop']=='guest_stopped'
     assert clock['tick_hz']==32768 and clock['discovery'] and not clock['terminal_time_error']
@@ -31,12 +31,16 @@ def validate(route, closed, clock):
     if passed:
         assert closed['ack'][30]['keyframe']
         assert closed['exit_seen'] and closed['goodbye'] and route['phase']=='end'
-        assert [e['name'] for e in events[2:]]==['map','second','granted','back']
+        middle=['map-home','home-aa'] if touch else ['second']
+        assert [e['name'] for e in events[2:]]==['map',*middle,'granted','back']
         assert events[3]['tick']-events[2]['tick']>=(450*32768+999)//1000
-        assert [e['video'] for e in events[2:]]==[30,30,30,42]
-        assert [e['focus'] for e in events[2:]]==[[1,2],[1,2],[1,2,1],[1,2,1]]
+        if touch:
+            assert events[4]['tick']-events[3]['tick']>=(350*32768+999)//1000
+            assert route['counts'][:2]==[2,2]
+        assert [e['video'] for e in events[2:]]==[30]*(len(middle)+2)+[42]
+        assert [e['focus'] for e in events[2:]]==[[1,2]]*(len(middle)+1)+[[1,2,1],[1,2,1]]
         assert events[-1]['parks']==events[-1]['returns']==1
-        assert route['counts'][2:5]==[1,1,2]
+        assert route['counts'][2:5]==[1,1,1 if touch else 2]
     else:
         assert route['phase']=='park' and len(events)==2
         assert not closed['exit_seen'] and not closed['goodbye']

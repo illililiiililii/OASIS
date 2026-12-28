@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:28 KST · [PC46](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) ARM 및 메모리 사전 검사 통과. mtls89map2의 창 불일치 177개와 첫 영상 표식 실패 보존. 다음은 check89_renderer mtls89renderKeys1 pending 및 check89_return. 정상 키 복귀와 홈 터치는 별도 검증한다.
+
 - 04:16 KST · Grouped/Tables/Scalars 전체 동등성 불일치 보존. [표](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). Serial 및 SerialCells는 별도 부팅. 기존 뷰어는 mtls89map2를 따라간다.
 
 - 04:09 KST · Reference/Grouped 입력 시점과 IRQ·LCD 불일치. [Serial 대조 설계](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). 기존 시험 보존, UART와 준비 틱을 포함해 별도 비교한다.

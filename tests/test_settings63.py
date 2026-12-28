@@ -44,6 +44,9 @@ class Settings63(unittest.TestCase):
                                     '-DOASIS_LAUNCH81','-DOASIS_LAST85','-DOASIS_TEST86',
                                     '-DOASIS_POST86')
 
+    def test_active_shot_and_exact_parked_renderer(self):
+        arm.AudioPreemption.run_arm(self,'ce_render89.c')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 

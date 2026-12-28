@@ -1,0 +1,143 @@
+"""Build a Home-only PC renderer trial. No installer, device or key material."""
+from hashlib import sha256
+from pathlib import Path
+import os
+import sys
+
+from check89_display import NAV, PIN, Observed, unconnected
+from check89_navikey import Navi, BUTTON, PARK, RESUME, screen
+from check89_live import lab, mount, read_files, v
+from media17_lab import (ROOT, HOME_SOURCE_SHA, ARCHIVE_NAMES, app_files, NAVI_EXE,
+                         rom_exports, patch_navigation, center_map_clock)
+
+FOLDER=lab.WORK/'astra89'
+CANDIDATE=FOLDER/'renderer89.pc'
+EXPECTED='11f81313346129b15c1a3aba5524292862954c756fdde39948a9d9822a659171'
+
+
+def build():
+    if not __debug__ or FOLDER.resolve()!=FOLDER or CANDIDATE.exists():
+        raise ValueError('new local PC build required')
+    source=ROOT/'build/native-faces-lcd/app/GD13MY'
+    pair=tuple((source/n).read_bytes() for n in ARCHIVE_NAMES)
+    assert tuple(sha256(x).hexdigest() for x in pair)==HOME_SOURCE_SHA
+    original=dict(app_files(*pair))[NAVI_EXE]
+    assert NAVI_EXE.casefold()==NAV
+    cc=Path(os.environ['GD13MY_HOME_CC'])
+    exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
+    for trial in (44,46):
+        raw=center_map_clock(patch_navigation(original,cc,exp,native_clock=True,
+            home54=True,home55=True,native55=True,home56=True,home58=True,
+            home59=True,home60=True,home61=True,home62=True,home63=True,
+            map64=True,map65=trial))
+        digest=sha256(raw).hexdigest()
+        print(trial,len(raw),digest,flush=True)
+        if trial==44:
+            assert digest==PIN
+        else:
+            assert digest!=PIN and digest==EXPECTED
+            with CANDIDATE.open('xb') as f:f.write(raw)
+
+
+def install(image,parts,sectors,app):
+    from check89_layout import describe
+    if not __debug__ or not isinstance(image,v.AppPartitionOverlay) or type(sectors) is not dict:
+        raise ValueError('private COW only')
+    assert app[NAV].hex()==PIN and CANDIDATE.resolve()==CANDIDATE
+    raw=CANDIDATE.read_bytes()
+    assert sha256(raw).hexdigest()==EXPECTED and len(raw)==6205952
+    with mount(image,parts,sectors,0) as fs:
+        assert read_files(fs)==app
+        path,=[name for name in fs.walk.files() if name.casefold()==NAV]
+        assert len(fs.readbytes(path))==len(raw)-512
+        resource=describe(fs)[0]
+        def clusters(volume):
+            entry=volume._get_dir_entry(path)
+            return list(volume.fs.get_cluster_chain(entry.get_cluster()))
+        chain=clusters(fs)
+    edited=sectors.copy()
+    with mount(image,parts,edited,0,True) as fs:
+        with fs.openbin(path,'r+') as stream:
+            assert stream.write(raw)==len(raw)
+    with mount(image,parts,edited,0) as fs:
+        assert read_files(fs)==app|{NAV:bytes.fromhex(EXPECTED)}
+        grown=clusters(fs)
+        assert grown[:-1]==chain and len(set(grown))==len(grown)==len(raw)//512
+        assert describe(fs)[0]==resource
+    sectors.update(edited)
+    return dict(physical=False,source=PIN,trial=EXPECTED,extra_sectors=1)
+
+
+class Home46(Observed):
+    def route_begin(self):
+        # PC44 addresses do not apply here. Use the unmodified external
+        # input gates, complete screen oracle, and a failure-only deadline.
+        Navi.route_begin(self)
+        self.baseline88=self.full
+        self.full=unconnected()
+        self.first_park=self.stop_reason=None
+
+    def route_end(self):
+        return Navi.route_end(self)
+
+
+def home_target(pic,home):
+    # Require the real Home frame and a new nonempty action label, not the
+    # original disconnected launcher. Verify the captured label separately.
+    if pic is None:return False
+    regions=((0,0,280,60),(0,397,400,480),(544,8,553,52),(776,8,784,52))
+    if not all(pic.crop(box)==home.crop(box) for box in regions):return False
+    if pic.crop(BUTTON)==home.crop(BUTTON):return False
+    return sum(1 for r,g,b in pic.crop((554,12,755,48)).getdata() if min(r,g,b)>209)>70
+
+
+class Touch46(Home46):
+    previous_button=None
+
+    def request_return(self):
+        self.report_key('map-home')
+        self.phase='waiting-home'
+        self.contact_tick=self.clock_ticks()
+        self.tap(142,34)
+
+    def inspect_projection(self):
+        super().inspect_projection()
+        if self.phase!='waiting-home':return
+        now=self.clock_ticks()
+        if now-self.contact_tick>=8*v.GUEST_TICKS_PER_SECOND:
+            self.stop_reason='no-parked-home'
+            self.closing.set()
+            return
+        u=self.uart.output
+        p=self.phone_port
+        if (u.count(b'I30_HOME enter')!=2 or u.count(b'I30_HOME leave')!=1
+                or u.count(PARK)!=1 or u.count(RESUME) or p.focus!=2
+                or p.sent!=30 or p.acks!=30 or p.in_flight or p.tls is not self.owner89):
+            self.previous_button=None
+            return
+        pic=screen(self.last_frame)
+        if not home_target(pic,self.home):
+            self.previous_button=None
+            return
+        state=pic.crop(BUTTON).tobytes()
+        if self.previous_button!=state:
+            self.previous_button=state
+            self.button_tick=now
+            return
+        if (now-self.button_tick)*1000<350*v.GUEST_TICKS_PER_SECOND:return
+        self.report_key('home-aa')
+        self.phase='return'
+        self.tap(664,30)
+
+
+def run(tag,mode):
+    from check89_guest import main
+    if not __debug__ or not tag.startswith('mtls89render') or not tag.isalnum():
+        raise ValueError('fresh local renderer observation required')
+    guest=Touch46 if tag.startswith('mtls89renderTouch') else Home46
+    main(tag,'retire',mode,guest=guest,home=True,renderer=True)
+
+
+if __name__=='__main__':
+    if sys.argv[1:]==['build']:build()
+    else:run(*sys.argv[1:])

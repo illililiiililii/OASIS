@@ -38,6 +38,20 @@ class TestNavi(TestCase):
         g.route_begin()
         g.last_frame=ppm(g.home)
 
+    def test_stale_or_incomplete_home_never_requests_resume(self):
+        from check89_renderer import home_target
+        base=self.g.home
+        self.assertFalse(home_target(None,base))
+        self.assertFalse(home_target(base,base))
+        self.assertFalse(home_target(self.g.full,base))
+        inactive=base.copy()
+        inactive.paste('black',(553,10,776,50))
+        self.assertFalse(home_target(inactive,base))
+        inactive.paste('white',(592,14,704,28))
+        self.assertTrue(home_target(inactive,base))
+        inactive.putpixel((0,0),(1,1,1))
+        self.assertFalse(home_target(inactive,base))
+
     def test_full_map(self):
         a=self.g.full
         b=a.copy()
