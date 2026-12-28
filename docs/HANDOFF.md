@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 19:24 KST · normalB26과 normalE26의 두 합성기 검산 및 기본형 DISPC 패널 레지스터 수집 완료. 진행 중인 Workspace/astra89/shift20 (compare89shift20) 종료 후 PYTHONPATH=tools;tests;src로 python -m check89_camera compare89shift20 → check89_seek compare89shift20 → check89_extent → check89_phase compare89shift20. 236섹터 가설, 실측 전. install89는 19:24에 restore-prepared 159M/206M, 이 단계 뒤 적용과 콜드까지 자동 진행한다. 마지막 verified restore-cold 119 뒤 check89_cycle rear89. 활성 시험 중복 금지. 순정 NAVI 24번의 두 재등록 LR은 0xa0c00, 0xa0bfc에서 0x119cf4 직접 호출. 다음은 호출자 분석, 기존 btn43.log와 실제 분기를 대조한다.
+
 - 19:20 KST · normalE26 정상 메뉴 복원 대조 34번 +108,281틱, FAT 172 확인. 추가 검증은 26단절을 유지하고 아홉 번째 구간을 4 MiB 줄인 shift89로 논리 후반의 FAT 236섹터 예상과 비교한다. 기본형 normalB26 종료 뒤 panel89.json 및 camera/seek 대조. 새 설치판 복원 install89는 단계별 진행을 확인할 것.
 
 - 19:17 KST · 758개 관측 시점의 두 합성기 RGB와 기록 해시 일치. 설치판 부분 합성은 기존 합성기에서도 동일하게 재현된다. normalE26 부팅·입력 완료, normalEcheck 분석 중. normalB26은 별도 수동 관측 panel 옵션 추가, 완료 후 check89_panel compare89normalB26 실행. install89 메뉴 복원 중이며 두 가상 부팅을 중복 기동하지 않는다.

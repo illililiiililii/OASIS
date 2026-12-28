@@ -1,0 +1,20 @@
+{
+  "tag": "compare89normalB26",
+  "journal": "eb13c6bebe2bcacc7f55a5a01db6acbeac77b76e5b3292db78ec35feade111c6",
+  "rgb_sequence": "c175b0636a1b9449e4ab4778c982fcdf73398c9bb3e75def2952748dfc8ebbf7",
+  "edges": 128,
+  "full": 114,
+  "bracket": [
+    79831,
+    81722
+  ],
+  "before": 14,
+  "inside": 0,
+  "after": 114,
+  "partial": [],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    2218750000,
+    843750000
+  ]
+}
