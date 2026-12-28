@@ -1,0 +1,43 @@
+{
+  "tag": "compare89gc89hold20",
+  "journal": "2c1b364251ae2cf62d926983f8dd007561c92c7a420b3b7d8f4ec2f59f840ede",
+  "rgb_sequence": "e6e8ed1e770cfe622a52434a252c025bfbfd482609256b18d9c1f807b4488ea8",
+  "edges": 128,
+  "full": 120,
+  "bracket": [
+    69974,
+    71823
+  ],
+  "before": 6,
+  "inside": 2,
+  "after": 120,
+  "partial": [
+    {
+      "tick": 70789,
+      "since_enter": 815,
+      "to_exit": 1034,
+      "seq": 4,
+      "edge": "dma",
+      "rows": 420,
+      "col": 0,
+      "warning": 8005,
+      "guide": 15218
+    },
+    {
+      "tick": 70801,
+      "since_enter": 827,
+      "to_exit": 1022,
+      "seq": 4,
+      "edge": "w1c",
+      "rows": 423,
+      "col": 0,
+      "warning": 8005,
+      "guide": 15218
+    }
+  ],
+  "strict_gate": "FAIL incomplete stock camera foreground",
+  "CPU_ns": [
+    4312500000,
+    1515625000
+  ]
+}

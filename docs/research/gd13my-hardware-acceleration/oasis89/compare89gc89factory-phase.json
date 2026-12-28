@@ -1,0 +1,20 @@
+{
+  "tag": "compare89gc89factory",
+  "journal": "3cbdd63c5a5ca35592458a9557fdd1d97d9a6e1c31e259387bdd7f831de77cac",
+  "rgb_sequence": "c175b0636a1b9449e4ab4778c982fcdf73398c9bb3e75def2952748dfc8ebbf7",
+  "edges": 128,
+  "full": 114,
+  "bracket": [
+    82831,
+    84637
+  ],
+  "before": 14,
+  "inside": 0,
+  "after": 114,
+  "partial": [],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    3343750000,
+    1234375000
+  ]
+}

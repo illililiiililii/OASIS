@@ -1,0 +1,20 @@
+{
+  "tag": "compare89gc89boot",
+  "journal": "d077353ac1c093ac26129a427de113c2bcac32b8e848d55ddba89004500f5e0d",
+  "rgb_sequence": "0f215eff5947ab3ee6c8a06fa7bb7f695559b38c28c014b4b3724af6b30bc011",
+  "edges": 128,
+  "full": 122,
+  "bracket": [
+    76252,
+    78129
+  ],
+  "before": 6,
+  "inside": 1,
+  "after": 121,
+  "partial": [],
+  "strict_gate": "pass",
+  "CPU_ns": [
+    3640625000,
+    1265625000
+  ]
+}
