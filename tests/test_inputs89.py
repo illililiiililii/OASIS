@@ -119,3 +119,30 @@ class SerialTests(unittest.TestCase):
         g.phone_port=None
         g.wait_for_navigation=False
         self.assertRaises(ValueError,g.poll_devices,None)
+
+
+class CadenceTests(unittest.TestCase):
+    def test_preview_is_driven_by_device_opportunities(self):
+        from check89_inputs import CadenceInputs
+        class Panel(Baseline):
+            phone_port=None
+            wait_for_navigation=True
+            navigation_ready=False
+            def poll_devices(self,cpu):
+                if self.clock_units<self.next_poll_units:return
+                self.next_poll_units=self.clock_units+8
+                if self.wall>=self.next_frame_time:
+                    self.calls.append(self.clock_ticks())
+                    self.next_frame_time=self.wall+100
+        class Trial89(CadenceInputs,Panel):pass
+        for speed in (0,0.01,1,5000):
+            g=Trial89(0)
+            for i,tick in enumerate((0,7,8191,8192,8199,16385,32769)):
+                g.wall=i*speed
+                g.clock_units=tick
+                g.poll_devices(None)
+            self.assertEqual(g.calls,[0,8199,16385,32769])
+            self.assertEqual(g.serial_second,1)
+            self.assertEqual(g.preview_slot,4)
+            self.assertEqual(g.early.log,[])
+            self.assertEqual(g.step,0)

@@ -1,0 +1,313 @@
+{
+  "profile": "enhanced",
+  "mode": "boot",
+  "input": 20000000,
+  "trace": "trace",
+  "breaks": 16,
+  "request": 20000244,
+  "clear": 21000155,
+  "bus": {
+    "alloc": 46402,
+    "dma": 64758,
+    "store_irq_pairs": 290,
+    "stores_after_clear": 4,
+    "last_store_after_clear": 12060,
+    "pcr_off_after_clear": 12280,
+    "release_after_clear": 12779
+  },
+  "hash": "77dc9183b91d3d326724a0f078dec23470447dc222e1a8c4a3c0dc90b12bceba",
+  "first8": "pass",
+  "first_image": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 74720,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "first_number": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 74720,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "full": {
+    "seq": 4,
+    "edge": "dma",
+    "tick": 74720,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "changes": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 64758,
+      "keys": 0,
+      "warning": 0,
+      "guide": 0,
+      "count_match": false
+    },
+    {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 74720,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  ],
+  "pairs": 64,
+  "returned": true,
+  "boot_io": {
+    "requests": 7636,
+    "sectors": 122799,
+    "rb_sectors": 14509,
+    "host_ns": 500788900
+  },
+  "before_dma": {
+    "requests": 24,
+    "sectors": 1691,
+    "rb_sectors": 1641,
+    "host_ns": 2450400
+  },
+  "post_dma": {
+    "requests": 0,
+    "sectors": 0,
+    "rb_sectors": 0,
+    "host_ns": 0
+  },
+  "gear_io": {
+    "requests": 28,
+    "sectors": 1723,
+    "rb_sectors": 1641,
+    "host_ns": 2909500
+  },
+  "draw": [
+    [
+      39337,
+      "0x53780",
+      "0x54b0002"
+    ],
+    [
+      66992,
+      "0x534e0",
+      "0x54b0002"
+    ],
+    [
+      67035,
+      "0x534e0",
+      "0x54b0002"
+    ],
+    [
+      67035,
+      "0x5350c",
+      "0x54b0002"
+    ],
+    [
+      67043,
+      "0x53510",
+      "0x54b0002"
+    ],
+    [
+      67043,
+      "0x5351c",
+      "0x54b0002"
+    ],
+    [
+      67193,
+      "0x26c24",
+      "0x54b0002"
+    ],
+    [
+      70339,
+      "0x26c28",
+      "0x54b0002"
+    ],
+    [
+      70414,
+      "0x53520",
+      "0x54b0002"
+    ],
+    [
+      70414,
+      "0x53554",
+      "0x54b0002"
+    ],
+    [
+      70414,
+      "0x5314c",
+      "0x54b0002"
+    ],
+    [
+      70414,
+      "0x53168",
+      "0x54b0002"
+    ],
+    [
+      70415,
+      "0x5317c",
+      "0x54b0002"
+    ],
+    [
+      70415,
+      "0x53180",
+      "0x54b0002"
+    ],
+    [
+      70454,
+      "0x53194",
+      "0x54b0002"
+    ],
+    [
+      71233,
+      "0x78d38",
+      "0x54b0002"
+    ],
+    [
+      71728,
+      "0x7f05c",
+      "0x54b0002"
+    ],
+    [
+      71772,
+      "0x780e0",
+      "0x54b0002"
+    ],
+    [
+      72783,
+      "0x780e4",
+      "0x54b0002"
+    ],
+    [
+      72817,
+      "0x78db8",
+      "0x54b0002"
+    ],
+    [
+      72817,
+      "0x78dec",
+      "0x54b0002"
+    ],
+    [
+      72817,
+      "0x79090",
+      "0x54b0002"
+    ],
+    [
+      72817,
+      "0x790e0",
+      "0x54b0002"
+    ],
+    [
+      74655,
+      "0x79104",
+      "0x54b0002"
+    ]
+  ],
+  "completion": {
+    "navi_ready_at_R": true,
+    "end": 23500441,
+    "cpu_ns": 235906250000,
+    "wall_ns": 244340765800,
+    "reads": 7668,
+    "screenshots": {
+      "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+    },
+    "operator89": [
+      [
+        "consent",
+        6748686,
+        6748686
+      ],
+      [
+        "position",
+        16800000,
+        16800224
+      ],
+      [
+        "rear",
+        20000000,
+        20000244
+      ],
+      [
+        "clear",
+        21000000,
+        21000155
+      ],
+      [
+        "observe",
+        22000000,
+        22000060
+      ],
+      [
+        "end",
+        23500000,
+        23500178
+      ]
+    ],
+    "serial89": {
+      "period": 32768,
+      "ready": 17432838,
+      "last": 717
+    },
+    "faults": {
+      "count": 364414,
+      "records": 4096,
+      "tail": "6097fdd9b85e22d88e7970551c20061d79d5b541daf64d4b1121a7300902c250",
+      "irq": [
+        [
+          24,
+          290
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          32,
+          13
+        ],
+        [
+          37,
+          103251
+        ],
+        [
+          56,
+          44
+        ],
+        [
+          57,
+          20717
+        ],
+        [
+          61,
+          5
+        ],
+        [
+          65,
+          17
+        ],
+        [
+          72,
+          2126
+        ],
+        [
+          83,
+          304
+        ]
+      ]
+    }
+  }
+}

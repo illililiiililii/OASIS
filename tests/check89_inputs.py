@@ -93,3 +93,42 @@ class SerialInputs(Inputs):
     def serial_proof(self):
         assert self.seeded_at and self.navigation_ready and self.micom.reverse_reported
         return dict(period=32768,ready=self.seeded_at,last=self.serial_second)
+
+
+class CadenceInputs(SerialInputs):
+    """PC replay only. Compare the actual observer sequence as well as DMA.
+
+    At normal polling boundaries schedule one preview per 1/4 guest second.
+    The stock idle, consent and final publications are still unconditional.
+    """
+    summary_period=0
+    preview_slot=-1
+    preview_ticks=8192
+
+    def poll_devices(self,cpu):
+        if self.clock_units>=self.next_poll_units:
+            slot=self.clock_ticks()//self.preview_ticks
+            if slot<self.preview_slot:raise RuntimeError('preview clock regressed')
+            self.next_frame_time=float('-inf') if slot!=self.preview_slot else float('inf')
+            self.preview_slot=slot
+        return super().poll_devices(cpu)
+
+    def save(self,name):
+        super().save(name)
+        if name=='lcd':
+            from hashlib import sha256
+            dest=self.output.parent/'lcd.png'
+            # Include missing/blank boot publications explicitly. Never count
+            # a previous file as a newly observed numbered camera frame.
+            digest=sha256(dest.read_bytes()).hexdigest() if dest.is_file() else None
+            self.preview_rows.append((self.clock_ticks(),digest))
+
+    def preview_proof(self):
+        from hashlib import sha256
+        import json
+        rows=self.preview_rows
+        assert rows and self.preview_slot>=0
+        trace=(json.dumps(rows,separators=(',',':'))+'\n').encode()
+        with (self.output.parent/'samples89.json').open('xb') as f:f.write(trace)
+        return dict(period=self.preview_ticks,count=len(rows),digest=sha256(trace).hexdigest(),
+                    numbers=sorted(self.camera64[0]))

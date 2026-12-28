@@ -12,6 +12,7 @@ from oasis47_phone import lab, v, ROM, PINS, installed, Partition, seed, PyFatBy
 
 class Home(v.WindowedRun):
     consent = last = 0
+    summary_period = .35
     stages = None
     ready = 0
     request = None
@@ -55,7 +56,7 @@ class Home(v.WindowedRun):
                 print('consent',self.clock_ticks(),flush=True)
                 self.tap(*point)
                 self.consent=now
-        if now < self.last+.35:
+        if now < self.last+self.summary_period:
             return
         self.last=now
         preview=getattr(self,'preview89',None)

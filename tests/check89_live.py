@@ -147,14 +147,16 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     machine=Origin89
-    serial=tag in ('compare89syncSerial','compare89syncSerialCells')
+    cadence=tag in ('compare89syncCadence','compare89syncCadenceFast')
+    fast_preview=tag=='compare89syncCadenceFast'
+    serial=cadence or tag in ('compare89syncSerial','compare89syncSerialCells')
     if serial and (not replay or (profile,mode,at,trace,panel)!=('enhanced','boot','20','trace','path')):
         raise ValueError('separate disconnected serial pair only')
     if replay:
         if not (trace=='trace' and panel in ('gc','path') and tag.startswith('compare89sync')):
             raise ValueError('separate fixed-input controls only')
-        from check89_inputs import Inputs,Replay,SerialInputs
-        mixin=SerialInputs if serial else Inputs
+        from check89_inputs import Inputs,Replay,SerialInputs,CadenceInputs
+        mixin=CadenceInputs if cadence else SerialInputs if serial else Inputs
         class Scripted(mixin,Origin89):
             pass
         machine=Scripted
@@ -220,13 +222,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 if tag=='compare89syncGrouped':
                     from oasis89_snap import Snapshots
                     g.guest_exceptions.snapshots=Snapshots(g.cpu)
-                if tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_preview or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import address_registers
                     stack.enter_context(address_registers(g.cpu))
-                if tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_preview or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_registers
                     stack.enter_context(scalar_registers(g.cpu))
-                if tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):
+                if fast_preview or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_writes
                     stack.enter_context(scalar_writes(g.cpu))
             g.panel_trace=panel=='panel'
@@ -253,7 +255,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if trace in ('native','fast'):
                 from oasis89_rgb import Native89
                 g.display._native89=Native89()
-            if trace=='fast':
+            if cadence:g.preview_rows=[]
+            if trace=='fast' or fast_preview:
                 from oasis89_preview import Preview
                 g.preview89=Preview()
             g.bind(trace in ('trace','native','meter','fast'))
@@ -265,10 +268,12 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
             if replay:meta['operator89']='device-poll'
             if serial:meta['serial_ticks']=32768
+            if cadence:meta['preview_ticks']=g.preview_ticks
+            if fast_preview:meta['preview_cache']=True
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
-            if tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
-            if tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):meta['scalar_cells']=True
-            if tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):meta['write_cell']=True
+            if fast_preview or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
+            if fast_preview or tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):meta['scalar_cells']=True
+            if fast_preview or tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):meta['write_cell']=True
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -282,15 +287,17 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
             if replay:result['operator89']=g.early.verify(g)
             if serial:result['serial89']=g.serial_proof()
+            if cadence:result['cadence89']=g.preview_proof()
             if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables',
                        'compare89syncScalars','compare89syncWrites','compare89syncRegisters',
-                       'compare89syncSerial','compare89syncSerialCells'):
+                       'compare89syncSerial','compare89syncSerialCells',
+                       'compare89syncCadence','compare89syncCadenceFast'):
                 x=g.guest_exceptions
                 assert not x.stopped and x.event_count>0
                 result['faults']=dict(count=x.event_count,records=len(x.events),
                     tail=sha256(json.dumps(list(x.events),sort_keys=True).encode()).hexdigest(),
                     irq=sorted(g.irq_counts.items()))
-            if trace=='fast':
+            if trace=='fast' or fast_preview:
                 result['preview']=g.preview89.report()
             (out/'completion89.json').write_text(json.dumps(result,indent=2))
             print('end of observation',result,flush=True)

@@ -1,0 +1,146 @@
+{
+  "original": "compare89syncSerial",
+  "observed": "compare89syncSerialCells",
+  "invariant": false,
+  "equal": {
+    "inputs": "ded59b88154ed0f473d81fce2aed16f6a63c201f600dd28673e1dbbc07f82052",
+    "end": 23500441,
+    "lcd": {
+      "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+    },
+    "usagedma": {
+      "alloc": 46402,
+      "dma": 64758,
+      "store_irq_pairs": 290,
+      "stores_after_clear": 4,
+      "last_store_after_clear": 12060,
+      "pcr_off_after_clear": 12280,
+      "release_after_clear": 12779
+    },
+    "request": 20000244,
+    "release": 21000155,
+    "mmc": "91813dbcf69fa85075a8a47f0bb4b28c24ef42bcd393812e61e82f17012e7df5",
+    "reads": 7668,
+    "ddi": "1b78ee5b81dfc6ea537e38d4fee0ed84b72f810f92815a4b9a7e9fe60bd25103",
+    "files": "32a674cd8b62e1edc75ed8756e0ec41e4b8425719519d60ef5762cb3fa85e9e6",
+    "owners": "afb18e38bb84ebb9f8f34d665a280bc08d0983336b83e7d4ac0dfc4aa8a429e3",
+    "pairs": 64,
+    "first8": "pass",
+    "first_complete": {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 74720,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "operator89": [
+      [
+        "consent",
+        6748686,
+        6748686
+      ],
+      [
+        "position",
+        16800000,
+        16800224
+      ],
+      [
+        "rear",
+        20000000,
+        20000244
+      ],
+      [
+        "clear",
+        21000000,
+        21000155
+      ],
+      [
+        "observe",
+        22000000,
+        22000060
+      ],
+      [
+        "end",
+        23500000,
+        23500178
+      ]
+    ],
+    "faults": {
+      "count": 364414,
+      "records": 4096,
+      "tail": "6097fdd9b85e22d88e7970551c20061d79d5b541daf64d4b1121a7300902c250",
+      "irq": [
+        [
+          24,
+          290
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          32,
+          13
+        ],
+        [
+          37,
+          103251
+        ],
+        [
+          56,
+          44
+        ],
+        [
+          57,
+          20717
+        ],
+        [
+          61,
+          5
+        ],
+        [
+          65,
+          17
+        ],
+        [
+          72,
+          2126
+        ],
+        [
+          83,
+          304
+        ]
+      ]
+    },
+    "serial89": {
+      "period": 32768,
+      "ready": 17432838,
+      "last": 717
+    },
+    "uart": "a0bab946d1efbee4a73b7b12f0bb299b1a113ba5917105c3290f776031af2a0c"
+  },
+  "conflicts": {
+    "rear": [
+      "0ccf8db18036063e5b85fff54d0bc6a9588c04a6a0d187302fd7337a589b293e",
+      "77dc9183b91d3d326724a0f078dec23470447dc222e1a8c4a3c0dc90b12bceba"
+    ]
+  },
+  "cost": [
+    {
+      "end": 23500441,
+      "cpu_ns": 272625000000,
+      "wall_ns": 281735277800
+    },
+    {
+      "end": 23500441,
+      "cpu_ns": 235906250000,
+      "wall_ns": 244340765800
+    }
+  ]
+}
