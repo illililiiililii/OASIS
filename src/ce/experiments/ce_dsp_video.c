@@ -312,6 +312,17 @@ static int allocate_memory(I30DspVideo *video, VidMemory *memory, unsigned bytes
         video->quarantined = 1;
         return 0;
     }
+#ifdef I30_VID1_STREAM23
+    /* .061 PC VIDEO pool. Size is the byte count, including the output
+     * trailer, not necessarily a page multiple. Both bases must be page
+     * aligned. An ambiguous reply cannot be used even to return a VA. */
+    if (((memory->va | memory->pa) & 4095U) || memory->bytes < bytes ||
+        memory->pa < 0x83600000U || memory->pa >= 0x83c00000U ||
+        memory->bytes > 0x83c00000U - memory->pa) {
+        video->quarantined = 1;
+        return 0;
+    }
+#endif
     if (memory == &video->output) {
         const VidMemory *in = &video->input;
         /* Check both namespaces before INIT, copying, or freeing either range.

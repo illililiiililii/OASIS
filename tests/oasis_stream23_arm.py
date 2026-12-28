@@ -11,6 +11,8 @@ from sps15 import packets
 
 TRAILER = OUTPUT + 768000
 MARKER = 0x75
+# Keep synthetic CPU addresses distinct from the modeled .061 VIDEO pool.
+INPUT_PA, OUTPUT_PA = 0x83600000, 0x8364b000
 
 
 class Machine(Replay):
@@ -45,13 +47,18 @@ class Machine(Replay):
         return 1 if h == MARKER else super().CloseHandle(h, *args)
 
     def DeviceIoControl(self, h, cmd, req, n, status, width, actual):
-        if cmd == ALLOC and self.buffers:
-            assert self.word(req+8) == 768000 + 4096
-            self.put(req+8, 768000)
+        if cmd == ALLOC:
+            second = bool(self.buffers)
+            if second:
+                assert self.word(req+8) == 768000 + 4096
+                self.put(req+8, 768000)
             ok = Vid1.DeviceIoControl(self, h, cmd, req, n, status, width, actual)
-            self.put(req+8, 768000+4096)
+            if second:
+                self.put(req+8, 768000+4096)
+            if ok:
+                self.put(req+4, OUTPUT_PA if second else INPUT_PA)
             return ok
-        if cmd in (ALLOC, FREE):
+        if cmd == FREE:
             return Vid1.DeviceIoControl(self, h, cmd, req, n, status, width, actual)
         assert n == 556 and not any(self.cpu.mem_read(req+0x78, 12))
         self.events.append(cmd)
@@ -67,16 +74,16 @@ class Machine(Replay):
             token = TRAILER + (i % 2)*32
             assert not any(self.cpu.mem_read(TRAILER + (1-i%2)*32, 32))
             assert unpack('<8I', self.cpu.mem_read(token, 32)) == (
-                0x244c5345, i+1, INPUT+4096, len(data), 0, 0, 0, 0)
+                0x244c5345, i+1, INPUT_PA, len(data), 0, 0, 0, 0)
             self.put(req+4, 0)
-            self.put(req+0x24, INPUT+4096)
-            self.put(req+0x30, OUTPUT+4096)
+            self.put(req+0x24, INPUT_PA)
+            self.put(req+0x30, OUTPUT_PA)
             self.put(req+0x38, len(data))
             is_idr = frame % self.gop == 0 or (self.mode == 'gap' and frame == self.gop+1)
             self.put(req+0x3c, int(is_idr))
             fill = self.mode == 'double-fill' or (i == 0 and self.mode != 'nonblack')
             self.cpu.mem_write(OUTPUT, b'\x80\x10'*384000 if fill else self.frames[frame])
-            self.cpu.mem_write(token+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT+4096, len(data)))
+            self.cpu.mem_write(token+16, pack('<4I', 0x23424c4b if self.mode == 'real-black' and i == 1 else 0x23444f4e, i+1, OUTPUT_PA, len(data)))
             if i == self.reject:
                 if self.mode == 'redirect-csc':
                     self.put(req+0x78, 0x75720000)

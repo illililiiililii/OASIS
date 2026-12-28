@@ -1,0 +1,247 @@
+{
+  "physical": false,
+  "before": {
+    "image": "1d63f0ab85a948df592720bf4f6bae93b55a30363dc256087893fdcbc6457c68",
+    "rows": [
+      {
+        "case": "input-va-byte",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "input-pa-word",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "input-before",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "input-end",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "input-short",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 1,
+        "retained": 0,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-va-byte",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-va-word",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-pa-word",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-before",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-tail",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-end",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-length",
+        "initialization": 1,
+        "pre_init_bytes": 64,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": false
+      },
+      {
+        "case": "output-short",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 2,
+        "retained": 0,
+        "sw_current": true,
+        "sw_reopen": false
+      }
+    ]
+  },
+  "after": {
+    "image": "6fa12d7e4e84f233fd46ab08346a99e56532f53f43285da88a6d88cf4c366274",
+    "rows": [
+      {
+        "case": "input-va-byte",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 1,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "input-pa-word",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 1,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "input-before",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 1,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "input-end",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 1,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "input-short",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 1,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-va-byte",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-va-word",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-pa-word",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-before",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-tail",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-end",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-length",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      },
+      {
+        "case": "output-short",
+        "initialization": 0,
+        "pre_init_bytes": 0,
+        "freed": 0,
+        "retained": 2,
+        "sw_current": true,
+        "sw_reopen": true
+      }
+    ]
+  }
+}

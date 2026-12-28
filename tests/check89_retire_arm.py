@@ -82,7 +82,7 @@ def case(build,key,nth,p,refs,baseline):
 
 
 def run(tag,scope=None):
-    if not __debug__ or tag not in ('lease89pre','lease89post','lease89return','lease89submit'):
+    if not __debug__ or tag not in ('lease89pre','lease89post','lease89return','lease89submit','lease89arena'):
         raise ValueError('PC reference and experimental build only')
     ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS']).resolve(strict=True)
     build=WORK/'astra89'/tag/'stream23/isolated-field-diagnostic-batch'
@@ -98,7 +98,7 @@ def run(tag,scope=None):
         if scope!='late' or tag!='lease89post':raise ValueError('use first protected build')
         checks=['cleanup']
         baseline=True
-    elif tag in ('lease89return','lease89submit'):checks.append('cleanup')
+    elif tag in ('lease89return','lease89submit','lease89arena'):checks.append('cleanup')
     for key in (['copy'] if tag=='lease89pre' else checks):
         for nth in [1,2]:
             row=case(build,key,nth,p,refs,baseline)

@@ -2,7 +2,7 @@
 from check89_retire_arm import (Machine, TRAILER, OUTPUT, DECODE, FREE, CLEANUP, ce,
     packets, av, decoder, planar_bytes, BASE, UC_HOOK_CODE, UC_HOOK_MEM_WRITE,
     sha256, gc, json, os, Path, sys, WORK)
-from oasis_stream23_arm import INPUT,INIT
+from oasis_stream23_arm import INPUT,INIT,INPUT_PA
 
 POISON=0x12345678
 
@@ -28,7 +28,7 @@ def case(build,when,job,base,p,refs):
             # Fresh private trailer zeroing is before INIT, not publication.
             assert job=='first' and not base and not value and not prior and at==trigger
             return
-        if trigger!=INPUT:assert value==INPUT+4096 and width==4
+        if trigger!=INPUT:assert value==INPUT_PA and width==4
         assert not q.word(target) and q.commands().count(INIT)==1
         if trigger==INPUT:assert not any(cpu.mem_read(TRAILER,64))
         writes.append(at)
@@ -59,7 +59,7 @@ def case(build,when,job,base,p,refs):
 
 
 def run(tag):
-    if not __debug__ or tag not in ('lease89return','lease89submit'):
+    if not __debug__ or tag not in ('lease89return','lease89submit','lease89arena'):
         raise ValueError('PC stream23 trial only')
     ce.FORMAT=Path(os.environ['GD13MY_HOME_EXPORTS']).resolve(strict=True)
     build=WORK/'astra89'/tag/'stream23/isolated-field-diagnostic-batch'

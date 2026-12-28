@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 03:58 KST · lease89arena 오류 응답 13건 ARM 검증. [근거](research/gd13my-hardware-acceleration/oasis89/DSP.md). 기존 반환·제출·전체 스트림은 후보 이름을 명시해 별도 검증한다.
+
 - 03:56 KST · [89 재개](research/gd13my-hardware-acceleration/oasis89/README.md). first89 정상 복원 검산 119개, #3642 중단은 FAT 959/969 불일치 잔존. RefBasic #7 첫 8쌍 통과, 첫 검정 P0 유지. 별도 CPU 대조는 Reference → Grouped → Tables → Scalars 순서다.
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조

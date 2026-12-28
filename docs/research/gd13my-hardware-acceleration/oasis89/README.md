@@ -216,3 +216,5 @@ D 여유가 10 GiB 이하면 대용량 시험을 제한한다. 5 GiB 이하로 �
 
 - 03:46 KST 세션 재개. 원격과 동일한 fd8cdf66, OASIS 88 이후 98커밋. 미커밋 tests/check89_arena.py 원본은 astra89/arena89-interrupted.py로 우선 보존했다. 기존 oasis77_view만 실행 중이었다. D 14.20 GiB에서 프로젝트 Temp/PythonCache의 4시간 지난 pyc 3,424개(71,348,088 B)를 정리했다.
 - 03:56 · [정상 복원 및 FAT 불일치](TAIL.md), [기본형 후방 기록](CAMERA.md) 검산. 동일 기동 반복 없이 종료 저널을 확인했다. 가상 화면과 파일 개수만으로 복구를 판정하지 않는다.
+
+- 03:58 · [PC VID23](DSP.md) 오류 응답 13건의 초기화 전 메모리 쓰기 704→0 B. 물리 DSP 비활성 유지.
