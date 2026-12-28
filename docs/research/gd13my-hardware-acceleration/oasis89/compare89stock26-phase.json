@@ -1,0 +1,20 @@
+{
+  "tag": "compare89stock26",
+  "journal": "974cea8dacf8ba09cc49e9adbabc77d7e6fda15eccf635765ae5004d1d1a3254",
+  "rgb_sequence": "80156a2879038020ef301573772c38aaec1602c33a82f8b3bd8f9d0fbff780a4",
+  "edges": 128,
+  "full": 116,
+  "bracket": [
+    78678,
+    80532
+  ],
+  "before": 12,
+  "inside": 2,
+  "after": 114,
+  "partial": [],
+  "strict_gate": "pass",
+  "CPU_ns": [
+    2906250000,
+    1203125000
+  ]
+}

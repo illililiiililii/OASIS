@@ -1,0 +1,43 @@
+{
+  "tag": "compare89pack26",
+  "journal": "bf04bfd6f82b28084f39aaf12d25c2c0eecef49d366629797e3122807bbe95e7",
+  "rgb_sequence": "051a917f39905705a86e5a841f754d6d11a8765aa86b3bd3a94613004334cc5c",
+  "edges": 128,
+  "full": 122,
+  "bracket": [
+    72357,
+    74209
+  ],
+  "before": 4,
+  "inside": 2,
+  "after": 122,
+  "partial": [
+    {
+      "tick": 72623,
+      "since_enter": 266,
+      "to_exit": 1586,
+      "seq": 3,
+      "edge": "dma",
+      "rows": 105,
+      "col": 0,
+      "warning": 8005,
+      "guide": 0
+    },
+    {
+      "tick": 72635,
+      "since_enter": 278,
+      "to_exit": 1574,
+      "seq": 3,
+      "edge": "w1c",
+      "rows": 107,
+      "col": 416,
+      "warning": 8005,
+      "guide": 0
+    }
+  ],
+  "strict_gate": "FAIL unverified LCD",
+  "CPU_ns": [
+    2890625000,
+    1281250000
+  ]
+}

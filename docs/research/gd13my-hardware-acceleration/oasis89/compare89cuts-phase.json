@@ -1,0 +1,43 @@
+{
+  "tag": "compare89cuts",
+  "journal": "84e0880492e66dcba3dba716c3d9c812cc0f964c329af1292fdd3962d5e7ee5e",
+  "rgb_sequence": "5e4c850778e9fa60f6874a821b1e8320f9a5fc01f64e5173f9ea0a265e01ceec",
+  "edges": 128,
+  "full": 62,
+  "bracket": [
+    167060,
+    168912
+  ],
+  "before": 64,
+  "inside": 2,
+  "after": 62,
+  "partial": [
+    {
+      "tick": 167795,
+      "since_enter": 735,
+      "to_exit": 1117,
+      "seq": 33,
+      "edge": "dma",
+      "rows": 382,
+      "col": 0,
+      "warning": 8005,
+      "guide": 14865
+    },
+    {
+      "tick": 167804,
+      "since_enter": 744,
+      "to_exit": 1108,
+      "seq": 33,
+      "edge": "w1c",
+      "rows": 383,
+      "col": 96,
+      "warning": 8005,
+      "guide": 14906
+    }
+  ],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    1562500000,
+    1015625000
+  ]
+}

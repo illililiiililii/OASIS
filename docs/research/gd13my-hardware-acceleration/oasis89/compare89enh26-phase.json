@@ -1,0 +1,20 @@
+{
+  "tag": "compare89enh26",
+  "journal": "f9761e951df40b39b38c9086d59fbab3f6eef9377f5e88f35e157ba29d8fa427",
+  "rgb_sequence": "4e9eafe39b7486c86f23186cf14dcff3b1fb614b6dded69276c6dfd52066c68d",
+  "edges": 246,
+  "full": 4,
+  "bracket": [
+    455871,
+    457694
+  ],
+  "before": 242,
+  "inside": 0,
+  "after": 4,
+  "partial": [],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    2687500000,
+    2062500000
+  ]
+}
