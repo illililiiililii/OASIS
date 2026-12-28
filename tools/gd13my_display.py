@@ -277,6 +277,14 @@ class LcdDisplay(ResetBank):
         if scanout == self._last_scanout and self.global_alpha == self._last_alpha:
             report, frame = self._last_capture
             return report.copy(), frame
+        # Optional PC backend shares the original snapshot, invalidation and YUV converter.
+        native = getattr(self, '_native89', None)
+        if native is not None:
+            report, frame = native(self, scanout)
+            self._last_scanout = scanout
+            self._last_alpha = self.global_alpha
+            self._last_capture = report.copy(), frame
+            return report, frame
         row_bytes = width * 2
         if stride == row_bytes and backdrop is None:
             packed = source

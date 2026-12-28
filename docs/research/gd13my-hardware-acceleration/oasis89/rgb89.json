@@ -1,0 +1,41 @@
+{
+  "coverage": 213,
+  "frames": {
+    "map": {
+      "baseline_ms": 8.4783,
+      "native_ms": 4.4845,
+      "cpu_ms": [
+        9.1146,
+        3.9062
+      ],
+      "sha256": "7a222975d0b867a6aa03b935c55fc63bd60eca9650cccdd2788c0a6253de03f9"
+    },
+    "blank": {
+      "baseline_ms": 11.0873,
+      "native_ms": 8.3787,
+      "cpu_ms": [
+        10.4167,
+        7.8125
+      ],
+      "sha256": "34822b102fe8a90674670c03158132a2d9ab14e53f28d7bd5a48028becdeafc0"
+    },
+    "partial": {
+      "baseline_ms": 22.1295,
+      "native_ms": 8.615,
+      "cpu_ms": [
+        20.8333,
+        7.8125
+      ],
+      "sha256": "fc067781f5c64ef8808d4ae43d06d0bfe91f5498d2621630323fe47816b77965"
+    },
+    "camera": {
+      "baseline_ms": 20.8985,
+      "native_ms": 7.9982,
+      "cpu_ms": [
+        20.8333,
+        7.8125
+      ],
+      "sha256": "7f0b0b458aac7cf72e4ba322da0d6d1ef6d41c55f1c98b1fd51ae5d05b93dcb9"
+    }
+  }
+}
