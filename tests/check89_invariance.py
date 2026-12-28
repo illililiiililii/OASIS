@@ -13,9 +13,11 @@ WRITES=(GROUP[0],'compare89syncWrites')
 REGISTERS=(GROUP[0],'compare89syncRegisters')
 SERIAL=('compare89syncSerial','compare89syncSerialCells')
 CADENCE=('compare89syncCadence','compare89syncCadenceFast')
-TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1],*SERIAL,*CADENCE)
+PUBLISH=('compare89syncPublish','compare89syncPublishFast')
+OBSERVED=(*CADENCE,*PUBLISH)
+TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1],*SERIAL,*OBSERVED)
 PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS,
-       'writes':WRITES,'registers':REGISTERS,'serial':SERIAL,'cadence':CADENCE}
+       'writes':WRITES,'registers':REGISTERS,'serial':SERIAL,'cadence':CADENCE,'publish':PUBLISH}
 
 
 def encode(data):
@@ -35,13 +37,14 @@ def snapshot(tag):
     assert not inp['physical'] and inp['at']==20000000 and inp['mode']=='boot'
     assert inp['profile']=='enhanced' and inp['trace']=='trace'
     if tag in (*FIX,*TRIALS):assert inp['operator89']=='device-poll'
-    if tag in (*SERIAL,*CADENCE):assert inp['serial_ticks']==32768
-    if tag in CADENCE:assert inp['preview_ticks']==8192
-    if tag==CADENCE[1]:assert inp.pop('preview_cache') is True
+    if tag in (*SERIAL,*OBSERVED):assert inp['serial_ticks']==32768
+    if tag in OBSERVED:assert inp['preview_ticks']==8192
+    if tag in PUBLISH:assert inp['strict_publication'] is True
+    if tag in (CADENCE[1],PUBLISH[1]):assert inp.pop('preview_cache') is True
     if tag==GROUP[1]:assert inp.pop('exception_groups')==[3,5]
-    if tag in (TABLES[1],REGISTERS[1],SERIAL[1],CADENCE[1]):assert inp.pop('cp15_cells') is True
-    if tag in (SCALARS[1],REGISTERS[1],SERIAL[1],CADENCE[1]):assert inp.pop('scalar_cells') is True
-    if tag in (WRITES[1],REGISTERS[1],SERIAL[1],CADENCE[1]):assert inp.pop('write_cell') is True
+    if tag in (TABLES[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('cp15_cells') is True
+    if tag in (SCALARS[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('scalar_cells') is True
+    if tag in (WRITES[1],REGISTERS[1],SERIAL[1],CADENCE[1],PUBLISH[1]):assert inp.pop('write_cell') is True
     if tag in (OBS,FIX[1],*TRIALS):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV
@@ -68,7 +71,7 @@ def snapshot(tag):
 def compare(mode='baseline'):
     if not __debug__:raise ValueError('assertions required')
     one,two=PAIRS[mode]
-    group=one in (GROUP[0],SERIAL[0],CADENCE[0])
+    group=one in (GROUP[0],SERIAL[0],CADENCE[0],PUBLISH[0])
     fixed=group or mode=='fixed'
     a,b=map(snapshot,(one,two))
     if fixed:
@@ -79,13 +82,13 @@ def compare(mode='baseline'):
             assert seq[2][2]==state['request'] and seq[3][2]==state['release']
             state['operator89']=seq
             if group:state['faults']=data['faults']
-            if tag in CADENCE:
+            if tag in OBSERVED:
                 f=ROOT/tag/'samples89.json'
                 preview=data['cadence89']
                 assert preview['period']==8192 and sha256(f.read_bytes()).hexdigest()==preview['digest']
                 assert preview['count']==len(json.loads(f.read_bytes())) and len(preview['numbers'])>=2
                 state['cadence89']=preview
-            if tag in (*SERIAL,*CADENCE):
+            if tag in (*SERIAL,*OBSERVED):
                 report=data['serial89']
                 assert report['period']==32768 and 0<report['ready']<state['request']
                 state['serial89']=report
@@ -104,6 +107,9 @@ def compare(mode='baseline'):
             data=json.loads((ROOT/tag/'completion89.json').read_bytes())
             assert not (ROOT/tag/'host89.json').exists()
             result['cost'].append({k:data[k] for k in ('end','cpu_ns','wall_ns')})
+            if tag in PUBLISH:
+                assert data['replace_retries']>=0
+                result['cost'][-1]['replace_retries']=data['replace_retries']
     out=(json.dumps(result,indent=2)+'\n').encode()
     if p.exists():assert out==p.read_bytes()
     else:

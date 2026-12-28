@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:52 KST · [Cadence 대조](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 2,466회 중 직전 화면 1회 잔류로 불일치. 후진 검정 유지. Publish 쌍의 파일 교체 검사 준비. PC46 첫 NAVI 지도에 홈 단추 누락, mtls89renderSplit1에서 검사 지점 별도 계수 중. 원본·차량 HOLD 유지.
+
 - 04:33 KST · Serial/SerialCells 전체 비교는 numbers=60/54로 실패. 다음은 check89_sync Cadence 및 CadenceFast, check89_invariance cadence로 화면 발행 순서도 대조한다.
 
 - 04:28 KST · [PC46](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) ARM 및 메모리 사전 검사 통과. mtls89map2의 창 불일치 177개와 첫 영상 표식 실패 보존. 다음은 check89_renderer mtls89renderKeys1 pending 및 check89_return. 정상 키 복귀와 홈 터치는 별도 검증한다.

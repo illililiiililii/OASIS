@@ -35,6 +35,10 @@ class Home(v.WindowedRun):
                 self.preview89.save(pixels,image,tmp)
             else:
                 image.save(tmp)
+            if getattr(self,'strict_publication89',False):
+                from oasis89_preview import publish
+                self.replace_retries89+=publish(tmp,self.output.parent/(name+'.png'))
+                return
             try:
                 tmp.replace(self.output.parent/(name+'.png'))
             except PermissionError:  # A viewer can hold the previous complete frame.

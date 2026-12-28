@@ -9,6 +9,23 @@ MARKS=tuple(b'O55 '+s for s in (b'down',b'up',b'request',b'opened',b'cancelled',
 DRAW=re.compile(rb'O54 D[0-9]{4} B[0-9]{4}')
 
 
+def publish(tmp,dest):
+    """Offline replay only. A reader may hold the prior complete PNG on Windows."""
+    from time import sleep
+    attempts=0
+    while True:
+        try:
+            tmp.replace(dest)
+            return attempts
+        except PermissionError as e:
+            # Bounded backoff. Never substitute an old observation or delete
+            # the destination. Raise on a persistent lock or any other error.
+            if getattr(e,'winerror',None) not in (5,32,33) or attempts>=6:
+                raise
+            sleep(.001*(1<<attempts))
+            attempts+=1
+
+
 class Preview:
     def __init__(self):
         self.stream=self.rgb=self.png=None

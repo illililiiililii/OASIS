@@ -147,8 +147,9 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     machine=Origin89
-    cadence=tag in ('compare89syncCadence','compare89syncCadenceFast')
-    fast_preview=tag=='compare89syncCadenceFast'
+    strict=tag in ('compare89syncPublish','compare89syncPublishFast')
+    cadence=strict or tag in ('compare89syncCadence','compare89syncCadenceFast')
+    fast_preview=tag in ('compare89syncCadenceFast','compare89syncPublishFast')
     serial=cadence or tag in ('compare89syncSerial','compare89syncSerialCells')
     if serial and (not replay or (profile,mode,at,trace,panel)!=('enhanced','boot','20','trace','path')):
         raise ValueError('separate disconnected serial pair only')
@@ -256,6 +257,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 from oasis89_rgb import Native89
                 g.display._native89=Native89()
             if cadence:g.preview_rows=[]
+            if strict:
+                g.strict_publication89=True
+                g.replace_retries89=0
             if trace=='fast' or fast_preview:
                 from oasis89_preview import Preview
                 g.preview89=Preview()
@@ -269,6 +273,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if replay:meta['operator89']='device-poll'
             if serial:meta['serial_ticks']=32768
             if cadence:meta['preview_ticks']=g.preview_ticks
+            if strict:meta['strict_publication']=True
             if fast_preview:meta['preview_cache']=True
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
             if fast_preview or tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
@@ -288,7 +293,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if replay:result['operator89']=g.early.verify(g)
             if serial:result['serial89']=g.serial_proof()
             if cadence:result['cadence89']=g.preview_proof()
-            if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables',
+            if strict:result['replace_retries']=g.replace_retries89
+            if strict or tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables',
                        'compare89syncScalars','compare89syncWrites','compare89syncRegisters',
                        'compare89syncSerial','compare89syncSerialCells',
                        'compare89syncCadence','compare89syncCadenceFast'):
