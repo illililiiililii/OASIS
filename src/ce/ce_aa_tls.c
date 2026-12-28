@@ -1742,6 +1742,14 @@ static int secure_read_payload(Session *s, const I30Link *link, unsigned channel
      * boundaries, BearSSL verification and AAP credit policy unchanged. */
     I30Link pcm;
     if (link->read_pcm && (channel == I30_PROJECTION_AUDIO_CHANNEL ||
+#ifdef OASIS_LEAD89
+#if !defined(OASIS_STAGE64) || !defined(OASIS_ENROLLED) || !defined(I30_DEVICE_BUILD) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error lead89 requires authenticated virtual CE
+#endif
+                           /* No extra TLS consumer or credit. Use the existing
+                            * single packet IN only on a final video fragment. */
+                           (channel == I30_PROJECTION_VIDEO_CHANNEL && (flags & 2U)) ||
+#endif
                            channel == I30_PROJECTION_GUIDANCE_CHANNEL)) {
         pcm = *link;
         pcm.read = link->read_pcm;

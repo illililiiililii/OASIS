@@ -17,6 +17,7 @@ class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_split70_snapshot(self):
         self.run_arm('ce_snapshot70.c')
+        self.run_arm('ce_snapshot70.c','-DOASIS_PC_SW88','-DOASIS_SPLIT70','-DOASIS_PLANE89')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_guidance_trial_real_projection_wire_dispatch(self):

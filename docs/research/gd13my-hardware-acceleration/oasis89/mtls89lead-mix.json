@@ -1,0 +1,91 @@
+{
+  "guest": "mtls89lead",
+  "trace": "3cebe38030a9b456353ccf02cf71e1e358c1b199b20303332dfc54ed4f89d2a9",
+  "serial_sha256": "745ea06504cb10d3e04979f3baee52d06649d3a56a308d742209f283d285172b",
+  "markers": {
+    "one-slot GDI video worker started": 0,
+    "FF10: opened scalar": 1,
+    "FF10: first 800x480": 1,
+    "FF10: DD accepted I420": 1,
+    "FF10: closed": 1,
+    "FF10: quarantined": 0,
+    "FF10: GDI fallback": 0,
+    "VID23 ACK": 42,
+    "projection frame presented": 1,
+    "worker unavailable": 0
+  },
+  "audio": 1183744,
+  "pcm": 332798,
+  "stream": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+  "marks": {
+    "music": 91,
+    "guide": 10,
+    "coincident": 0,
+    "max_unmarked_ms": 480
+  },
+  "video": {
+    "count": 42,
+    "bytes": 9956,
+    "ticks": {
+      "queue": 227.0,
+      "transfer": 0.0,
+      "return": 4334.0,
+      "total": 4609.0,
+      "sum": 214391.0
+    },
+    "ms": {
+      "queue": 98.038,
+      "transfer": 0.0,
+      "return": 927.002,
+      "total": 998.207,
+      "sum": 41105.023
+    },
+    "ratio": 0.1592
+  },
+  "music": {
+    "count": 66,
+    "bytes": 35960,
+    "ticks": {
+      "queue": 151.0,
+      "transfer": 59.0,
+      "return": 644.5,
+      "total": 4364.0,
+      "sum": 219375.0
+    },
+    "ms": {
+      "queue": 33.738,
+      "transfer": 7.579,
+      "return": 104.52,
+      "total": 677.548,
+      "sum": 41493.418
+    },
+    "ratio": 0.1613,
+    "wait_ms": 23550.315,
+    "under_video_ms": 20508.991,
+    "overlap_count": 36,
+    "reads_before_ack": 10
+  },
+  "guide": {
+    "count": 12,
+    "bytes": 8196,
+    "ticks": {
+      "queue": 3889.5,
+      "transfer": 158.0,
+      "return": 696.5,
+      "total": 4710.5,
+      "sum": 58544.0
+    },
+    "ms": {
+      "queue": 575.91,
+      "transfer": 26.436,
+      "return": 129.884,
+      "total": 827.121,
+      "sum": 9951.68
+    },
+    "ratio": 0.1795,
+    "wait_ms": 6941.011,
+    "under_video_ms": 6064.185,
+    "overlap_count": 12,
+    "reads_before_ack": 2
+  }
+}

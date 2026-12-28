@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 21:05 KST · wire / lead / plane의 인증 가상 세션과 ARM 등 19개 검증. 단말 미사용. 다음은 고유 AAC 구간과 실제 표시를 대조한다. delta89runB·cursor89B 계속. NumPy 2.5.5를 Workspace/astra89/numeric89에만 설치.
+
 - 21:02 KST · cursor89A 첫 8쌍 통과, 앞선 동일 설치판 실패는 유지. cursor89B·trace89plane·delta89runB 진행. lead는 읽기 중첩 확인, 음악 ACK 악화로 기본 전환 보류.
 
 - 20:54 KST · trace89wire 정상 종료. 121개 전수 대조. cursor89A는 신규 DDI 복사 커서 추적, delta89runB 동시 진행 중. 중복 시작 금지.

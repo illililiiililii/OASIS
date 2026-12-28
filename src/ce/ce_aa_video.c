@@ -385,6 +385,19 @@ static int paint_i420(I30Video *video, const I30VideoTarget *target,
     return paint_from_yuv_bgra(video, target, geometry, data);
 }
 
+#ifdef OASIS_PLANE89
+#if defined(I30_DEVICE_BUILD) || !defined(I30_VIDEO_UYVY_STAGING) || defined(I30_VIDEO_DDRAW_EXPERIMENT)
+#error Requires the closed SW89 planar callback
+#endif
+int i30_repaint89(I30Video *video, const I30VideoTarget *target,
+                  const I30VideoGeometry *geometry, const uint8_t *pixels)
+{
+    I30VideoTarget fallback=*target;
+    fallback.present_yuv=0;
+    return paint_i420(video,&fallback,geometry,pixels);
+}
+#endif
+
 static int account_picture(I30Video *video, const I30VideoTarget *target, int painted, int replay)
 {
 #ifdef I30_FIELD_DIAGNOSTICS

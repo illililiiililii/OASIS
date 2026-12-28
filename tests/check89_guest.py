@@ -224,7 +224,7 @@ def overlay(image,js,app,files,dll):
 
 def main(tag,kind):
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact','phases','cell','wire') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -233,13 +233,14 @@ def main(tag,kind):
     out=ROOT/tag
     out.mkdir()
     js,app=chain('base')
-    with (bench() as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    metered=kind in ('wire','lead','plane')
+    with (bench(kind if kind in ('lead','plane') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors=overlay(image,js,app,files,dll)
-        peer=Traced(ctx) if kind=='wire' else Adts(ctx)
+        peer=Traced(ctx) if metered else Adts(ctx)
         peer.controller.packed_irq89=kind!='reference'
         machine=Guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
@@ -255,7 +256,7 @@ def main(tag,kind):
             machine.poll_irq=reader(machine)
         audio=Capture89(PcmCapture(out/'synthetic.wav'),
                     GuestAudioSettings(volume=.25,source='dma',capture_only=True,
-                                       exact_capture=kind in ('exact','phases','cell','wire')))
+                                       exact_capture=metered or kind in ('exact','phases','cell')))
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,tap)
@@ -276,7 +277,7 @@ def main(tag,kind):
              restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
              lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
              wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
-        if kind=='wire':
+        if metered:
             summary['endpoint']=dict(acked=peer.wire.done,pending=peer.wire.active,
                                      consumed=peer.wire.consumed)
         (out/'closed89.json').write_text(json.dumps(summary,indent=2))

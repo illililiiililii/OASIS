@@ -81,7 +81,9 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None):
+    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane')):
+        raise ValueError('receive trial requires the isolated .061 virtual peer')
     if _bench89 is not None:
         if (not sw88 or not strict57 or OUT.parent!=WORK/'astra89' or not OUT.name.startswith('mtls89-')
                 or OUT.resolve()!=OUT or _bench89!=OUT/'public89.json' or _bench89.resolve()!=_bench89):
@@ -368,6 +370,11 @@ void (*GetProcAddressW('''),
             (src/'experiments/ce_dsp_video.c').write_text(
                 '#undef I30_VID1_STREAM23\n#define I30_DEVICE_BUILD 1\n#include "../ce_dsp_blocked.c"\n', encoding='ascii')
             define('ce_aa_projection.c', 'OASIS_PC_SW88')
+            if _flow89=='lead':
+                define('ce_aa_tls.c','OASIS_LEAD89')
+            elif _flow89=='plane':
+                define('ce_aa_video.c','OASIS_PLANE89')
+                define('ce_aa_projection.c','OASIS_PLANE89')
         build.ROOT = Path(root)
         build.VIDEO_API += ('LoadLibraryW','GetProcAddressW','FreeLibrary')
         sys.argv = [sys.argv[0],'--compiler',os.environ['GD13MY_HOME_CC'],

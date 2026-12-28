@@ -49,7 +49,7 @@ def certificates():
 
 
 @contextmanager
-def bench():
+def bench(flow=None):
     if not __debug__ or WORK.resolve()!=WORK or not WORK.is_dir():
         raise ValueError('local PC path required')
     public,ctx,files=certificates()
@@ -59,7 +59,7 @@ def bench():
         old=build_sw88.b.build
         state=old.ROOT,old.VIDEO_API,sys.argv
         try:
-            build_sw88.main(_bench89=profile)
+            build_sw88.main(_bench89=profile,_flow89=flow)
         finally:
             old.ROOT,old.VIDEO_API,sys.argv=state
         dll=(Path(tmp)/'stream23/isolated-field-diagnostic-batch/i30usb.dll').read_bytes()

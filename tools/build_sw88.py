@@ -3,7 +3,7 @@ from pathlib import Path
 import build_ff10 as b
 
 
-def main(*, _bench89=None):
+def main(*, _bench89=None, _flow89=None):
     repo=Path(__file__).resolve().parents[1]
     dest=b.WORK/'astra88/sw3' if _bench89 is None else _bench89.parent
     offline=b.WORK/'astra41/offline.json'
@@ -16,7 +16,7 @@ def main(*, _bench89=None):
         b.compile_test('stream23',strict57=offline,fusion58=True,trace58=True,reclaim59=True,
                        prompt59=True,status61=True,observe61=True,stage64='late71',route77=True,
                        lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,
-                       borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True,_bench89=_bench89)
+                       borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True,_bench89=_bench89,_flow89=_flow89)
     finally:
         b.OUT=previous
 

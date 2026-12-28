@@ -659,6 +659,9 @@ static void end_paint(void *window, CE_HANDLE dc)
 #ifdef I30_VIDEO_WORKER
 #ifdef OASIS_SPLIT70
 #include "experiments/snapshot70.h"
+#ifdef OASIS_PLANE89
+extern int i30_repaint89(I30Video *, const I30VideoTarget *, const I30VideoGeometry *, const uint8_t *);
+#endif
 #else
 static CE_HANDLE worker_begin(void *context)
 {
@@ -755,8 +758,13 @@ static void close_worker(VideoWorker *job)
 static void start_worker(Projection *video)
 {
 #ifdef OASIS_SPLIT70
+#ifdef OASIS_PLANE89
+    if (video->acceleration != I30_ACCEL_DDRAW) return;
+    video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 576000U);
+#else
     if (video->acceleration != I30_ACCEL_DSP) return;
     video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 768000U);
+#endif
     if (!video->worker.snapshot) return;
 #else
     if (video->acceleration != I30_ACCEL_SOFTWARE)
@@ -885,6 +893,15 @@ static int present_ddraw(void *context, const I30VideoGeometry *geometry, const 
     const unsigned packet_size = sizeof(*geometry) + size;
     const void *payload;
 #if defined(I30_VID1_STOCK_STREAM) || defined(I30_VID1_STREAM23)
+#ifdef OASIS_PLANE89
+    /* The one owner has consumed done. SendMessageW returns before the
+     * next submit. The FFmpeg callback already copied the strided planes. */
+    if (tag==I30_DDRAW_FRAME_TAG && video->worker.snapshot &&
+        geometry==video->worker.snapshot && video->worker.format==2 &&
+        !video->worker.pending && size==576000U && pixels==(const uint8_t *)(geometry+1)) {
+        payload=geometry;
+    } else
+#endif
     /* Only the bounded PC decoder owns a checked, contiguous snapshot.
      * SendMessageW consumes the private packet before that callback returns. */
     if (tag == I30_DDRAW_UYVY_TAG) {
@@ -3212,11 +3229,23 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
     if (!message) {
         can_paint = can_paint && w->can_paint && WaitForSingleObject(w->revoked,0)==258U;
         rendered = w->rendered < 0 ? -1 : 0;
+#ifdef OASIS_PLANE89
+        if (w->format==3) return 0;
+#endif
         if (w->rendered > 0 && can_paint && w->format) {
             const uint8_t *pixels = (const uint8_t *)(w->snapshot+1);
             int result = w->format==1 ? present_uyvy(video,w->snapshot,pixels)
                                       : present_i420(video,w->snapshot,pixels);
+#ifdef OASIS_PLANE89
+            if (!result && w->format==2 && video->window &&
+                video->granted_focus!=NATIVE && i30_projection_surface()==video->window &&
+                WaitForSingleObject(w->revoked,0)==258U)
+                rendered=i30_repaint89(video->decoder,&target,w->snapshot,pixels);
+            else
+                rendered=result>0 ? 1 : 0;
+#else
             rendered = result>0 ? 1 : result<0 ? 0 : -1;
+#endif
         }
     } else
 #endif
