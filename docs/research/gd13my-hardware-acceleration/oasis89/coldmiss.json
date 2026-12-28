@@ -1,0 +1,70 @@
+{
+  "tag": "compare89early20",
+  "completion_written": false,
+  "request": 20010699,
+  "gate_error": "incomplete stock camera foreground",
+  "handover": "FAIL",
+  "stores": 847,
+  "w1c": 718,
+  "gap": [
+    [
+      400,
+      530,
+      21975662,
+      22403391
+    ]
+  ],
+  "reads_in_gap": {
+    "requests": 41,
+    "rb_sectors": 0,
+    "sectors": 0,
+    "unique": 0
+  },
+  "post_clear": 2421373,
+  "stop_after_clear": 2423264,
+  "rear_sha256": "2dd04f8e62df0fa6f8b1a54257e3e42bbba6ad4e9af9dbba6546bdfa8a5983d4",
+  "mmc_sha256": "cdecdfdfd3fcb16d80f8793a7c393b0fea58b05851715ca0bbddb1e272a2753d",
+  "request_to_dma": 657252,
+  "changes": [
+    [
+      1,
+      657252,
+      0,
+      false,
+      false
+    ],
+    [
+      3,
+      663806,
+      384000,
+      false,
+      true
+    ],
+    [
+      10,
+      686881,
+      360777,
+      true,
+      true
+    ]
+  ],
+  "boot": {
+    "requests": 17226,
+    "rb_sectors": 16244,
+    "sectors": 15074,
+    "unique": 3244
+  },
+  "before_dma": {
+    "requests": 1217,
+    "rb_sectors": 1643,
+    "sectors": 1197,
+    "unique": 1195
+  },
+  "dma_to_clear": {
+    "requests": 1,
+    "rb_sectors": 0,
+    "sectors": 0,
+    "unique": 0
+  },
+  "returned": true
+}

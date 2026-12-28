@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+89 · [실제 순정 메뉴 연속 복원](research/gd13my-hardware-acceleration/oasis89/README.md)으로 기본형·개선형과 별도 rear89까지 순정 119개를 확인했다. [후방](research/gd13my-hardware-acceleration/oasis89/CAMERA.md)에서 개선형 설치판의 리소스 위치 수정은 효과가 있었지만 완전 복원 후 지연과 조기 R 때의 IRQ 공백은 남아 있다. 실차·실물 I/R·물리 DSP는 보류한다.
+
 88 · [A010 기본형·개선형 가상 설치](research/gd13my-hardware-acceleration/oasis88/README.md) · 두 구성의 순정 119개 복원은 별도 준비 상태 모의 분기에서 확인했다. [후방 P0](research/gd13my-hardware-acceleration/oasis88/CAMERA.md)와 셸 복귀·독립 복구가 미해결이다. PC 후보 제작만 허용, 실물 I·R과 차량 작업 보류. 아래는 이전 회차 기록이다.
 
 [OASIS 87](research/gd13my-hardware-acceleration/oasis87/README.md) · 순정 Type 2 → A009 → 118 가상 복원과 PC44 지도 홈 아이콘 검증. Explorer 종료 후 무복귀, 관리자 동시 장애의 독립 복구 미확인, 첫 검정 P0로 탈거와 차량 작업 보류. 아래 회차별 기록은 당시 기준이다.

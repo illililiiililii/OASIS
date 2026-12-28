@@ -1,0 +1,160 @@
+{
+  "tag": "compare89normalR26",
+  "sha256": "3bf07e2c57ca65a51ca7d6986255c312f0bdebe88958b57b9c3ba91de59559ba",
+  "count": 1,
+  "samples": [
+    {
+      "tick": 26026962,
+      "edge": "rear",
+      "registers": [
+        98953,
+        0,
+        99639102,
+        34605313,
+        65539,
+        31392543,
+        0,
+        16384,
+        2214592512,
+        1601
+      ],
+      "decoded": {
+        "enabled": true,
+        "tft": true,
+        "geometry": [
+          800,
+          480
+        ],
+        "dividers": [
+          1,
+          3
+        ],
+        "totals": [
+          1055,
+          524
+        ],
+        "functional_clocks_per_frame": 1658460,
+        "line_register": 0,
+        "irqstatus": 0,
+        "irqenable": 16384,
+        "base": "0x84000000",
+        "gfx_row_increment": 1601
+      }
+    },
+    {
+      "tick": 26089881,
+      "edge": "camera",
+      "registers": [
+        98953,
+        0,
+        99639102,
+        34605313,
+        65539,
+        31392543,
+        0,
+        16384,
+        2214592512,
+        1601
+      ],
+      "decoded": {
+        "enabled": true,
+        "tft": true,
+        "geometry": [
+          800,
+          480
+        ],
+        "dividers": [
+          1,
+          3
+        ],
+        "totals": [
+          1055,
+          524
+        ],
+        "functional_clocks_per_frame": 1658460,
+        "line_register": 0,
+        "irqstatus": 0,
+        "irqenable": 16384,
+        "base": "0x84000000",
+        "gfx_row_increment": 1601
+      }
+    },
+    {
+      "tick": 27014031,
+      "edge": "clear",
+      "registers": [
+        98953,
+        0,
+        99639102,
+        34605313,
+        65539,
+        31392543,
+        0,
+        16384,
+        2214592512,
+        1601
+      ],
+      "decoded": {
+        "enabled": true,
+        "tft": true,
+        "geometry": [
+          800,
+          480
+        ],
+        "dividers": [
+          1,
+          3
+        ],
+        "totals": [
+          1055,
+          524
+        ],
+        "functional_clocks_per_frame": 1658460,
+        "line_register": 0,
+        "irqstatus": 0,
+        "irqenable": 16384,
+        "base": "0x84000000",
+        "gfx_row_increment": 1601
+      }
+    },
+    {
+      "tick": 29508811,
+      "edge": "end",
+      "registers": [
+        98953,
+        0,
+        99639102,
+        34605313,
+        65539,
+        31392543,
+        0,
+        16384,
+        2214592512,
+        1601
+      ],
+      "decoded": {
+        "enabled": true,
+        "tft": true,
+        "geometry": [
+          800,
+          480
+        ],
+        "dividers": [
+          1,
+          3
+        ],
+        "totals": [
+          1055,
+          524
+        ],
+        "functional_clocks_per_frame": 1658460,
+        "line_register": 0,
+        "irqstatus": 0,
+        "irqenable": 16384,
+        "base": "0x84000000",
+        "gfx_row_increment": 1601
+      }
+    }
+  ],
+  "scope": "Emulated raw register file. No pixel frequency, blanking event, phase or physical LCD completion inferred."
+}

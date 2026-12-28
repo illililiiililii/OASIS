@@ -1,0 +1,43 @@
+{
+  "tag": "compare89normalR26",
+  "journal": "0bfe995f485acb38a30f4e1a5601f1ee0155766bd3744324c0503852e5be767a",
+  "rgb_sequence": "8dfbbf04b50a76ff9cf8bcefa5a612af266854207d036971588dfa5c5aaf6dfd",
+  "edges": 128,
+  "full": 62,
+  "bracket": [
+    167364,
+    169278
+  ],
+  "before": 64,
+  "inside": 2,
+  "after": 62,
+  "partial": [
+    {
+      "tick": 167794,
+      "since_enter": 430,
+      "to_exit": 1484,
+      "seq": 33,
+      "edge": "dma",
+      "rows": 202,
+      "col": 0,
+      "warning": 8005,
+      "guide": 878
+    },
+    {
+      "tick": 167802,
+      "since_enter": 438,
+      "to_exit": 1476,
+      "seq": 33,
+      "edge": "w1c",
+      "rows": 202,
+      "col": 448,
+      "warning": 8005,
+      "guide": 886
+    }
+  ],
+  "strict_gate": "FAIL missing acquisition evidence",
+  "CPU_ns": [
+    1437500000,
+    968750000
+  ]
+}

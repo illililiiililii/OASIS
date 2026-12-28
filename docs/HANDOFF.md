@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:04 KST · [정상 복원 34번 완성 및 조기 R 실패](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). early20은 129개 W1C 공백으로 실패. stall89a는 새 INTC/CPU 관측 전용이며 실패 시에도 Workspace/astra62/compare89stallA/stall89.json에서 IRQ 마스크와 CPU를 분리한다. cause89a는 PC44 입력 관찰 중. 재실행 전 두 작업의 out·err와 프로세스 확인.
+
 - 19:54 KST · 새 설치판 실제 순정 복원 119개 및 7개 저널 확인. check89_cycle의 별칭 처리 수정. shift20은 236개 모두 일치, 전체 완성 43번. 다음은 compare89normalR26, compare89early20의 check89_camera, check89_seek, check89_phase. normalR26은 check89_panel도 실행한다. 중복 기동 금지.
 
 - 19:24 KST · normalB26과 normalE26의 두 합성기 검산 및 기본형 DISPC 패널 레지스터 수집 완료. 진행 중인 Workspace/astra89/shift20 (compare89shift20) 종료 후 PYTHONPATH=tools;tests;src로 python -m check89_camera compare89shift20 → check89_seek compare89shift20 → check89_extent → check89_phase compare89shift20. 236섹터 가설, 실측 전. install89는 19:24에 restore-prepared 159M/206M, 이 단계 뒤 적용과 콜드까지 자동 진행한다. 마지막 verified restore-cold 119 뒤 check89_cycle rear89. 활성 시험 중복 금지. 순정 NAVI 24번의 두 재등록 LR은 0xa0c00, 0xa0bfc에서 0x119cf4 직접 호출. 다음은 호출자 분석, 기존 btn43.log와 실제 분기를 대조한다.
