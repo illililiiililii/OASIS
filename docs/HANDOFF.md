@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 20:34 KST · dump89obs/guard 종료. 두 부팅 모두 실패 보존. 425,585틱 덤프 동안 W1C 0건. 독립 대조로 해제 뒤 1,972,043틱이 남아 별도 조사한다. 기존 후방 판정과 순정 파일 불변.
+
 - 20:33 KST · mtls89e exact 완료. DMA 환산의 두 프레임 차이는 reset별 구간 분석이 남는다. dump89guard 종료 후 check89_overlap으로 실제 IST/해제 지연 비교 중.
 
 - 20:28 KST · check89_guest mtls89c reference 및 mtls89d packed 종료, check89_closed 재검사. PC용 파일 전용 exact와 BT 예외 계측 대조 진행. 기존 생산 바이너리·인증·물리 장치는 미변경.

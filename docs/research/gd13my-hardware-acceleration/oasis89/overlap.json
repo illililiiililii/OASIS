@@ -1,0 +1,159 @@
+{
+  "observe": {
+    "tag": "compare89dumpobserveA",
+    "product_qualified": false,
+    "hashes": {
+      "input89.json": "11559669948b22f8e021d55856eb891593bd6d822d90df3f6ba4f804b355b184",
+      "dump89.json": "0cc234d4a4342685d9437373a9c22fccbdda16abbbb951e7ff8b28b9c4fa7b5c",
+      "ddi76.jsonl": "32feb5a149f8fa1cb81e1bbb85e386b91d315e0271331b9f7548535945e774b4",
+      "rear86.jsonl": "128597b98202ec2944e75c7ae8da06dfeda975a5ede3054dd5edc976edcbf0ef",
+      "mmc89.json": "55485de4953193b559aaf858f8c5f29d22e8a1a41bffad065cba88bcba5c601a"
+    },
+    "request": 20021446,
+    "clear": 21010865,
+    "request_to_dma": 657776,
+    "off_after_clear": 2436225,
+    "stores": 845,
+    "acks": 716,
+    "first8": "incomplete stock camera foreground",
+    "returned": true,
+    "navi_ready": false,
+    "completion": false,
+    "before_dma": {
+      "transfers": 1217,
+      "sectors": 2856,
+      "rb": 1643,
+      "fat": 1197,
+      "unique": 1195
+    },
+    "after_clear": {
+      "transfers": 515,
+      "sectors": 25405,
+      "rb": 0,
+      "fat": 0,
+      "unique": 0
+    },
+    "events": [
+      [
+        21958380,
+        "0x33b58",
+        171,
+        391,
+        391,
+        391
+      ],
+      [
+        21980428,
+        "0xc006b4b8",
+        null,
+        398,
+        398,
+        398
+      ],
+      [
+        21980428,
+        "0xc006b574",
+        null,
+        398,
+        398,
+        398
+      ],
+      [
+        22406013,
+        "0xc006b578",
+        null,
+        527,
+        398,
+        399
+      ],
+      [
+        22406013,
+        "0xc006b59c",
+        null,
+        527,
+        398,
+        399
+      ],
+      [
+        22406013,
+        "0xc006b5b8",
+        null,
+        527,
+        398,
+        399
+      ]
+    ],
+    "rejected": {},
+    "dump_ticks": 425585,
+    "dma_during": 129,
+    "w1c_during": 0,
+    "return_to_ist": 198,
+    "blocked": 129,
+    "dump_mmc": {
+      "transfers": 41,
+      "sectors": 284,
+      "rb": 0,
+      "fat": 0,
+      "unique": 0
+    },
+    "handover": "FAIL"
+  },
+  "guard": {
+    "tag": "compare89dumpnullguardA",
+    "product_qualified": false,
+    "hashes": {
+      "input89.json": "11559669948b22f8e021d55856eb891593bd6d822d90df3f6ba4f804b355b184",
+      "dump89.json": "fe36c600dcc1a7642113c922b85bf9d444224e17775b39f4c6a3ab99e341b348",
+      "ddi76.jsonl": "f1771605610edc76aaa77b8d82ee882f8c4264bca70546bad211fae67056d4fb",
+      "rear86.jsonl": "aa0b47ef186667244248c7dfdbdaf10d5f3d7dafac71fef3d2582dc4ddaede7b",
+      "mmc89.json": "dabd4ea729a25be242fc6c0a976d3f26c0e4e2ca28abaf90cb0591ae3e82b07b"
+    },
+    "request": 20042150,
+    "clear": 21013220,
+    "request_to_dma": 656205,
+    "off_after_clear": 1972043,
+    "stores": 698,
+    "acks": 698,
+    "first8": "incomplete stock camera foreground",
+    "returned": true,
+    "navi_ready": false,
+    "completion": false,
+    "before_dma": {
+      "transfers": 1217,
+      "sectors": 2856,
+      "rb": 1643,
+      "fat": 1197,
+      "unique": 1195
+    },
+    "after_clear": {
+      "transfers": 467,
+      "sectors": 25090,
+      "rb": 0,
+      "fat": 0,
+      "unique": 0
+    },
+    "events": [
+      [
+        21956942,
+        "0x33b58",
+        171,
+        385,
+        385,
+        385
+      ]
+    ],
+    "rejected": {
+      "171": 1
+    },
+    "handover": {
+      "alloc": 639250,
+      "dma": 656205,
+      "store_irq_pairs": 698,
+      "stores_after_clear": 601,
+      "last_store_after_clear": 1969133,
+      "pcr_off_after_clear": 1972043,
+      "release_after_clear": 1972495
+    }
+  },
+  "off_delta": 464182
+}
