@@ -36,9 +36,33 @@ def classify(name,r):
     return int(bool(r(0)))
 
 
+PC44_MAP='b38d9aca52b2d15eff2ddb8f4755a11f1e9a4b0a333f05bfc4f768665687bc58'
+
+
+def unconnected():
+    """Pin both maps of the unconnected .061 PC44 trial, not an AA image."""
+    from check89_navikey import DOC,HEADER,MAP,sha256,Image
+    root=DOC/'oasis89'
+    path=root/'map89-independent.png'
+    record=json.loads((root/'map89-alone.json').read_bytes())
+    assert not any(record[k] for k in ('active_phone','first_frame','physical','fail'))
+    assert record['tag']=='alone89map1' and record['reference']==MAP
+    assert record['repeated'] and record['stop']=='guest_stopped' and record['phase']=='end'
+    assert [i['tap'] for i in record['operator']]==[[200,438],[142,34],[200,438],None]
+    assert [i['state'] for i in record['operator']]==['home1','map1','home2','map2']
+    assert path.resolve()==path and sha256(path.read_bytes()).hexdigest()==PC44_MAP
+    with Image.open(path) as png:
+        assert png.size==(800,480)
+        result=png.convert('RGB')
+    assert sha256(HEADER+result.tobytes()).hexdigest()==record['operator'][1]['frame']==record['operator'][3]['frame']
+    return result
+
+
 class Observed(Navi):
     def route_begin(self):
         super().route_begin()
+        self.baseline88=self.full
+        self.full=unconnected()
         self.observe_owners()
 
     def observe_owners(self):
@@ -81,7 +105,13 @@ class Observed(Navi):
 
     def route_end(self):
         result=super().route_end()
-        evidence=dict(physical=False,scope='PC44',tick=self.clock_ticks(),
+        comparisons=None
+        if self.last_map:
+            from check89_navikey import distinct,screen
+            frame=screen(self.last_map)
+            comparisons=dict(pinned=PC44_MAP,previous=distinct(frame,self.baseline88),
+                             installed=distinct(frame,self.full))
+        evidence=dict(physical=False,scope='PC44',tick=self.clock_ticks(),comparisons=comparisons,
             changes=self.changes,observations=[[*k,n] for k,n in sorted(self.disp.items())],
             failed=self.stop_reason,route=result)
         with (self.output.parent/'owners89.json').open('x') as stream:

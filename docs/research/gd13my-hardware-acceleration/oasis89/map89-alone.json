@@ -1,0 +1,371 @@
+{
+  "physical": false,
+  "tag": "alone89map1",
+  "stop": "guest_stopped",
+  "reference": "ac683cbb9209ffb753f4f84beb989aa0e6ea69e4d07497d94d95f7f172add6c6",
+  "active_phone": false,
+  "first_frame": false,
+  "observations": [
+    [
+      "home1",
+      "allowed",
+      0,
+      5
+    ],
+    [
+      "home1",
+      "allowed",
+      1,
+      5
+    ],
+    [
+      "home1",
+      "foreground",
+      "map",
+      5
+    ],
+    [
+      "home1",
+      "foreground",
+      "no-map",
+      5
+    ],
+    [
+      "home1",
+      "projection",
+      0,
+      5
+    ],
+    [
+      "home1",
+      "stock_safe",
+      1,
+      5
+    ],
+    [
+      "home1",
+      "tpeg",
+      0,
+      5
+    ],
+    [
+      "home2",
+      "allowed",
+      1,
+      7
+    ],
+    [
+      "home2",
+      "foreground",
+      "map",
+      7
+    ],
+    [
+      "home2",
+      "projection",
+      0,
+      7
+    ],
+    [
+      "home2",
+      "stock_safe",
+      1,
+      7
+    ],
+    [
+      "home2",
+      "tpeg",
+      0,
+      7
+    ],
+    [
+      "map1",
+      "allowed",
+      1,
+      3
+    ],
+    [
+      "map1",
+      "foreground",
+      "map",
+      3
+    ],
+    [
+      "map1",
+      "projection",
+      0,
+      3
+    ],
+    [
+      "map1",
+      "stock_safe",
+      1,
+      3
+    ],
+    [
+      "map1",
+      "tpeg",
+      0,
+      3
+    ],
+    [
+      "map2",
+      "allowed",
+      1,
+      3
+    ],
+    [
+      "map2",
+      "foreground",
+      "map",
+      3
+    ],
+    [
+      "map2",
+      "projection",
+      0,
+      3
+    ],
+    [
+      "map2",
+      "stock_safe",
+      1,
+      3
+    ],
+    [
+      "map2",
+      "tpeg",
+      0,
+      3
+    ]
+  ],
+  "changes": [
+    [
+      18640550,
+      "home1",
+      "foreground",
+      "no-map",
+      "0x4a70016"
+    ],
+    [
+      18640550,
+      "home1",
+      "allowed",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20034457,
+      "home1",
+      "foreground",
+      "map",
+      "0x4a70016"
+    ],
+    [
+      20034499,
+      "home1",
+      "tpeg",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20034637,
+      "home1",
+      "stock_safe",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20034681,
+      "home1",
+      "projection",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20034681,
+      "home1",
+      "allowed",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20279535,
+      "map1",
+      "foreground",
+      "map",
+      "0x4a70016"
+    ],
+    [
+      20279535,
+      "map1",
+      "tpeg",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20279621,
+      "map1",
+      "stock_safe",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20279671,
+      "map1",
+      "projection",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20279671,
+      "map1",
+      "allowed",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20452804,
+      "home2",
+      "foreground",
+      "map",
+      "0x4a70016"
+    ],
+    [
+      20452804,
+      "home2",
+      "tpeg",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20452891,
+      "home2",
+      "stock_safe",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20452935,
+      "home2",
+      "projection",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20452935,
+      "home2",
+      "allowed",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20555114,
+      "map2",
+      "foreground",
+      "map",
+      "0x4a70016"
+    ],
+    [
+      20555114,
+      "map2",
+      "tpeg",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20555200,
+      "map2",
+      "stock_safe",
+      1,
+      "0x4a70016"
+    ],
+    [
+      20555503,
+      "map2",
+      "projection",
+      0,
+      "0x4a70016"
+    ],
+    [
+      20555503,
+      "map2",
+      "allowed",
+      1,
+      "0x4a70016"
+    ]
+  ],
+  "operator": [
+    {
+      "tick": 20263943,
+      "state": "home1",
+      "frame": "14ddf807a4f5b4faebfd61e934a32b439f12539b29cb04d0e58669a7c0d7ec11",
+      "tap": [
+        200,
+        438
+      ]
+    },
+    {
+      "tick": 20370645,
+      "state": "map1",
+      "frame": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8",
+      "tap": [
+        142,
+        34
+      ]
+    },
+    {
+      "tick": 20538434,
+      "state": "home2",
+      "frame": "14ddf807a4f5b4faebfd61e934a32b439f12539b29cb04d0e58669a7c0d7ec11",
+      "tap": [
+        200,
+        438
+      ]
+    },
+    {
+      "tick": 20635699,
+      "state": "map2",
+      "frame": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8",
+      "tap": null
+    }
+  ],
+  "fail": null,
+  "original": [
+    {
+      "all_outside_clock": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "entry_changed": false,
+      "other": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "other_pixels": 57
+    },
+    {
+      "all_outside_clock": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "entry_changed": false,
+      "other": [
+        109,
+        68,
+        600,
+        228
+      ],
+      "other_pixels": 57
+    }
+  ],
+  "repeated": true,
+  "phase": "end",
+  "tick": 20635961
+}

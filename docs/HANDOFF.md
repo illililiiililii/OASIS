@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 01:57 KST · alone89map1 홈→지도→홈→지도 동작 확인. base-map 57픽셀 차이는 보존했다. 다음은 활성 세션 관측 mtls89map1 pending.
+
 - 01:56 KST · lease89submit으로 조립 충돌 시험과 기존 ARM 스트림 회귀 완료. DMB 동시 접근은 PC에서 거부를 모의했다.
 
 - 01:54 KST · PaintControl/Direct 실입력 3개 동일. 첫 DMA→완성 13,108 → 9,962틱. 다른 전환 위상에서 안전성 대조 필요.

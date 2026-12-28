@@ -31,6 +31,19 @@ def screen(frame):
         return Image.frombytes('RGB',(800,480),frame[len(HEADER):])
 
 
+ENTRY=(104,7,180,61)
+
+
+def distinct(image,ref):
+    delta=ImageChops.difference(image,ref)
+    delta.paste((0,0,0),CLOCK)
+    box=delta.getbbox()
+    entry_changed=delta.crop(ENTRY).getbbox() is not None
+    delta.paste((0,0,0),ENTRY)
+    return dict(all_outside_clock=box,entry_changed=entry_changed,
+                other=delta.getbbox(),other_pixels=sum(bool(any(p)) for p in delta.getdata()))
+
+
 def map_match(image,reference):
     # Existing independent full CE map. Every pixel outside its changing clock
     # must match, including every map button. Save the entire actual frame too.

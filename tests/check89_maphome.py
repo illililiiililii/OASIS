@@ -2,25 +2,13 @@
 import os,sys,json
 from hashlib import sha256
 from time import monotonic
-from PIL import ImageChops
 from check89_display import Observed,PIN,NAV
-from check89_navikey import HOME,MAP,BUTTON,CLOCK,reference,screen,map_match
+from check89_navikey import HOME,MAP,BUTTON,ENTRY,distinct,reference,screen,map_match
 from check89_live import (chain,ROOT,lab,ROM,v,Event,SimpleQueue,read_sectors,read_files,
                           mount,PINS,config,PREF)
 
-ENTRY=(104,7,180,61)
 FOOT=(0,420,800,480)
 WHOLE=(0,397,400,480)
-
-
-def distinct(image,ref):
-    delta=ImageChops.difference(image,ref)
-    delta.paste((0,0,0),CLOCK)
-    box=delta.getbbox()
-    entry_changed=delta.crop(ENTRY).getbbox() is not None
-    delta.paste((0,0,0),ENTRY)
-    return dict(all_outside_clock=box,entry_changed=entry_changed,
-                other=delta.getbbox(),other_pixels=sum(bool(any(p)) for p in delta.getdata()))
 
 
 class Control(Observed):

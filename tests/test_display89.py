@@ -42,7 +42,7 @@ class Owner(unittest.TestCase):
 
 class UnconnectedReference(unittest.TestCase):
     def test_button_missing_is_independent_of_terrain_and_clock(self):
-        from check89_maphome import distinct,reference,MAP,ENTRY,CLOCK,map_match
+        from check89_navikey import distinct,reference,MAP,ENTRY,CLOCK,map_match
         stock=reference('base-map.png',MAP)
         current=stock.copy()
         current.paste((255,255,255),CLOCK)
@@ -55,3 +55,19 @@ class UnconnectedReference(unittest.TestCase):
         current.putpixel((205,138),(255,0,128))
         self.assertEqual(distinct(current,stock)['other_pixels'],1)
         self.assertFalse(map_match(current,stock))
+
+    def test_route_uses_all_unconnected_pixels_not_a_mask(self):
+        from check89_display import unconnected
+        from check89_navikey import DOC,map_match,reference,MAP,Image
+        from check89_navikey import distinct
+        base=reference('base-map.png',MAP)
+        ctrl=unconnected()
+        self.assertEqual(distinct(ctrl,base)['other_pixels'],57)
+        self.assertFalse(map_match(ctrl,base))
+        with Image.open(DOC/'oasis89'/'nav89-missing.png') as img:
+            old=img.convert('RGB')
+        self.assertFalse(map_match(old,ctrl))
+        self.assertEqual(distinct(old,ctrl)['all_outside_clock'],(104,7,180,61))
+        changed=ctrl.copy()
+        changed.putpixel((109,68),base.getpixel((109,68)))
+        self.assertFalse(map_match(changed,ctrl))
