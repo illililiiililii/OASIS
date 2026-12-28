@@ -1,0 +1,29 @@
+{
+  "tag": "mtls89p15",
+  "digest": "24600418d823ada41e359723625612f17d1746e38ebfa80d55b1e879db127343",
+  "input_calls": 273,
+  "output_calls": 273,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 3,
+  "first_sound": [
+    6144,
+    55296,
+    103424
+  ],
+  "linked": [
+    {
+      "block": 17,
+      "input": 55296,
+      "matched_calls": 2,
+      "dry_tick": 18156112,
+      "restart": 18157615,
+      "nonzero_call": 18159223,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        15
+      ]
+    }
+  ]
+}

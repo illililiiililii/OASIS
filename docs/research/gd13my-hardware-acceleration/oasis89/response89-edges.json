@@ -1,0 +1,163 @@
+{
+  "physical": false,
+  "tick_hz": 32768,
+  "rows": [
+    {
+      "tag": "mtls89p12",
+      "kind": "retire",
+      "source": "716043f655e462ce20ad13a6ce8399f7a031be016dd07bcc93a9ca63d26f566c",
+      "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+      "pilot": {
+        "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+        "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+      },
+      "host_guest": 0.4268,
+      "music_guest": 0.2576,
+      "music_ticks": 173695,
+      "after_in": 116986,
+      "video_ticks": 325654.0,
+      "spans": {
+        "read_tail": 1181,
+        "open_record": 6302,
+        "assemble": 2,
+        "queue": 8483,
+        "worker_wake": 64085,
+        "worker_elapsed": 12791,
+        "publication": 1433,
+        "drain": 21312,
+        "seal": 698,
+        "send": 699
+      },
+      "calls": 335,
+      "quiet_blocks": [
+        37,
+        39
+      ],
+      "empty": 4,
+      "gap_ms": 172.2,
+      "restart_ms": 296.78
+    },
+    {
+      "tag": "mtls89p13",
+      "kind": "retire",
+      "source": "3b454a540305066acac79361e510bf1821ad69ca16a9e4f2e9e54dbcbbb4c25f",
+      "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+      "pilot": {
+        "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+        "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+      },
+      "host_guest": 0.4149,
+      "music_guest": 0.2962,
+      "music_ticks": 151033,
+      "after_in": 108420,
+      "video_ticks": 246368.0,
+      "spans": {
+        "read_tail": 1242,
+        "open_record": 6551,
+        "assemble": 4,
+        "queue": 11519,
+        "worker_wake": 47662,
+        "worker_elapsed": 11501,
+        "publication": 6763,
+        "drain": 22066,
+        "seal": 697,
+        "send": 415
+      },
+      "calls": 292,
+      "quiet_blocks": [],
+      "empty": 2,
+      "gap_ms": 172.2,
+      "restart_ms": 431.746
+    },
+    {
+      "tag": "mtls89p14",
+      "kind": "retire",
+      "source": "616cf1a3de389137727a7352f26f18b99de88dd720e500307da1674d00de55a3",
+      "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+      "pilot": {
+        "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+        "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+      },
+      "host_guest": 0.3414,
+      "music_guest": 0.2702,
+      "music_ticks": 165604,
+      "after_in": 116104,
+      "video_ticks": 321767.0,
+      "spans": {
+        "read_tail": 1242,
+        "open_record": 6375,
+        "assemble": 2,
+        "queue": 7765,
+        "worker_wake": 64175,
+        "worker_elapsed": 11653,
+        "publication": 1385,
+        "drain": 21878,
+        "seal": 698,
+        "send": 931
+      },
+      "calls": 331,
+      "quiet_blocks": [],
+      "empty": 2,
+      "gap_ms": 172.2,
+      "restart_ms": 364.671,
+      "wakeup": {
+        "prepare": 67,
+        "in_signal": 21,
+        "after_signal": 64084,
+        "after_wait": 3,
+        "wake": 64175,
+        "worker_first": 0,
+        "signal_span": 21,
+        "done_span": 24485,
+        "published_first": 31,
+        "from_end": 1385
+      }
+    },
+    {
+      "tag": "mtls89p15",
+      "kind": "retire",
+      "source": "24600418d823ada41e359723625612f17d1746e38ebfa80d55b1e879db127343",
+      "video": "4a7e47f7327f59f9f7b37770872892566b0efff3a4137bbf1401c12bad096c3a",
+      "pilot": {
+        "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+        "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+      },
+      "host_guest": 0.227,
+      "music_guest": 0.3175,
+      "music_ticks": 140930,
+      "after_in": 107730,
+      "video_ticks": 247139.0,
+      "spans": {
+        "read_tail": 1108,
+        "open_record": 6170,
+        "assemble": 0,
+        "queue": 11786,
+        "worker_wake": 46872,
+        "worker_elapsed": 11297,
+        "publication": 5266,
+        "drain": 23910,
+        "seal": 875,
+        "send": 446
+      },
+      "calls": 273,
+      "quiet_blocks": [
+        17
+      ],
+      "empty": 3,
+      "gap_ms": 172.2,
+      "restart_ms": 416.1,
+      "wakeup": {
+        "prepare": 73,
+        "in_signal": 15,
+        "after_signal": 46782,
+        "after_wait": 2,
+        "wake": 46872,
+        "worker_first": 0,
+        "signal_span": 15,
+        "done_span": 18577,
+        "published_first": 30,
+        "from_end": 5266
+      }
+    }
+  ]
+}

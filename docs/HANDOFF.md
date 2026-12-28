@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:04 KST · [p14·15 작업자 시각](research/gd13my-hardware-acceleration/oasis89/response89-edges.json) 계측·입력·표식 및 DMA 대조 완료. 앱 갱신 뒤 증거 보존. 성공한 AAC 전달 한 번에만 양보하는 p16 기본 입력 시험 중. D 여유 14.18 GiB.
+
 - 05:51 KST · [PC49 설정·장치 카드](research/gd13my-hardware-acceleration/oasis89/sound89.json) 홈 진입 후 마지막 STOP 전후 AA 미점유. 순정 NAVI VOLUME 10 첫 프레임 중첩을 5회 전체 해시로 확인. #12 부분 유지. mtls89p14·15 합성 AAC 기상 구간 분리 중.
 
 - 05:43 KST · [PC ARM 회귀](research/gd13my-hardware-acceleration/oasis89/arena89-regression.json) 제출 12, 반납 16, 전체 스트림 검사 통과. PC49 첫 표식 실패 사진은 순정 NAVI VOLUME 10 중첩. 홈에서 오디오 출력 반납 전후를 보는 mtls89renderTouchAudioLive1 진행.

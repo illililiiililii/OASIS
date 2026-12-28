@@ -1,0 +1,100 @@
+{
+  "tag": "mtls89p14",
+  "kind": "retire",
+  "source": "616cf1a3de389137727a7352f26f18b99de88dd720e500307da1674d00de55a3",
+  "synthetic": true,
+  "windows": {
+    "with_prompt": {
+      "n": 12,
+      "ticks": {
+        "to_first": 944,
+        "in_progress": 1564,
+        "after_in": 33788,
+        "after_credit": 2523,
+        "total": 38819,
+        "guide_inside_after_credit": 636
+      },
+      "wall_ns": {
+        "to_first": 118448400,
+        "in_progress": 144884400,
+        "after_in": 2733624700,
+        "after_credit": 276094700,
+        "total": 3273052200,
+        "guide_inside_after_credit": 56907800
+      },
+      "credits_after_guest_gate": 12,
+      "no_post_credit_wait_ceiling": 0.2311,
+      "media_guest_ratio": 0.2161,
+      "guest_wall_ratio": 0.3619
+    },
+    "music36": {
+      "n": 20,
+      "ticks": {
+        "to_first": 11069,
+        "in_progress": 1288,
+        "after_in": 29383,
+        "after_credit": 4504,
+        "total": 46244,
+        "guide_inside_after_credit": 0
+      },
+      "wall_ns": {
+        "to_first": 1098951700,
+        "in_progress": 113456100,
+        "after_in": 2523990800,
+        "after_credit": 508070200,
+        "total": 4244468800,
+        "guide_inside_after_credit": 0
+      },
+      "credits_after_guest_gate": 20,
+      "no_post_credit_wait_ceiling": 0.335,
+      "media_guest_ratio": 0.3023,
+      "guest_wall_ratio": 0.3325
+    },
+    "music37": {
+      "n": 32,
+      "ticks": {
+        "to_first": 18608,
+        "in_progress": 2066,
+        "after_in": 52933,
+        "after_credit": 6934,
+        "total": 80541,
+        "guide_inside_after_credit": 0
+      },
+      "wall_ns": {
+        "to_first": 1859930200,
+        "in_progress": 189847100,
+        "after_in": 4436052100,
+        "after_credit": 801274000,
+        "total": 7287103400,
+        "guide_inside_after_credit": 0
+      },
+      "credits_after_guest_gate": 32,
+      "no_post_credit_wait_ceiling": 0.3039,
+      "media_guest_ratio": 0.2777,
+      "guest_wall_ratio": 0.3373
+    },
+    "all": {
+      "n": 64,
+      "ticks": {
+        "to_first": 30621,
+        "in_progress": 4918,
+        "after_in": 116104,
+        "after_credit": 13961,
+        "total": 165604,
+        "guide_inside_after_credit": 636
+      },
+      "wall_ns": {
+        "to_first": 3077330300,
+        "in_progress": 448187600,
+        "after_in": 9693667600,
+        "after_credit": 1585438900,
+        "total": 14804624400,
+        "guide_inside_after_credit": 56907800
+      },
+      "credits_after_guest_gate": 64,
+      "no_post_credit_wait_ceiling": 0.295,
+      "media_guest_ratio": 0.2702,
+      "guest_wall_ratio": 0.3414
+    }
+  }
+}
