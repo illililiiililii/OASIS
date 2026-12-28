@@ -16,6 +16,8 @@ PROFILES={'Hold':('enhanced','boot','20','gc'),
           'Scalars':('enhanced','boot','20','path'),
           'Writes':('enhanced','boot','20','path'),
           'Registers':('enhanced','boot','20','path'),
+          'Serial':('enhanced','boot','20','path'),
+          'SerialCells':('enhanced','boot','20','path'),
           'Tables':('enhanced','boot','20','path')}
 
 # Same RAM-only binaries. Repeat at the established 26M input phase

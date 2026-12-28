@@ -338,3 +338,11 @@ Scalars는 PC 전용 ARM32 단일 엔진에서 정수 레지스터를 읽는 cty
 [Unicorn 소스](https://github.com/unicorn-engine/unicorn/blob/2.1.4/uc.c)와 [API 선언](https://github.com/unicorn-engine/unicorn/blob/2.1.4/include/unicorn/unicorn.h), 설치된 2.1.4 Python 바인딩을 대조했다. PC 기록은 실행 흐름을 바꿀 수 있어 연속 기록을 합치지 않는다. [Writes](../../../../tools/oasis89_cp.py)는 해당 가상 CPU를 소유한 스레드에서 정수형 인자의 임시 ctypes 저장 공간만 재사용한다. 원래 레지스터마다 uc_reg_write를 다시 호출한다. 일반 정수 외 자료와 CP15는 기존 방식, 닫힘·재진입·다른 스레드는 거부한다. Registers는 Tables, Scalars, Writes 조합이다. 기존 Grouped의 묶음 읽기는 섞지 않는다.
 
 `python -B -m unittest test_oasis89_cp test_oasis89_snap test_inputs89` 16건 통과. 인터럽트 복귀값, TTBR과 페이지 변경, 음수·큰 정수·레지스터 오류 전파를 대조했다. Grouped 가상 부팅 중 같은 CPU 객체에서 R0~R5에 i+번호를 10,000회 기록하고 확인했다. 매 회 순서를 바꾼 6개 표본의 중앙값 218.09→125.52 ms. 관측 범위 199.53~271.29 및 99.59~183.30 ms. 가상 CE 전체 성능과 별도의 호출 비용이다. 아래 전체 부팅 비교에서 실제 입력·IRQ·MMC·LCD가 다르면 속도 개선으로 인정하지 않는다.
+
+## 가상 후진 시점과 호스트의 내비 준비 확인
+
+[Reference](compare89syncReference.json)와 [Grouped](compare89syncGrouped.json)는 [동등성 실패](group20.json)다. 둘 다 첫 8쌍에 실패했고 첫 완성은 #5다. 동의 6,748,686, 현위치 16,800,224틱까지 같았지만 R은 20,000,246과 20,000,244로 갈렸다. MMC 7,668건 중 선두 7,579건의 게스트 시각·주소·길이·리소스 섹터 수가 같았고 이후 89건은 달랐다. UART의 줄 구분 후 최초 차이는 0부터 10,144번이며 순정 상태 메시지 시각이 3ms 달랐다. 두 호스트 비용은 성능 개선치로 사용하지 않는다.
+
+실행기 `view_gd13my.WindowedRun.poll_devices`의 호스트 시각 기반 1초 상태 확인은 순정 NAVI ACK를 처음 인식할 때 아직 보고되지 않은 초기 기어 상태도 전달한다. 가상 MICOM SYS 0x95의 중립 상태를 수신한 UART는 각각 7분 0.801초와 7분 0.764초다. 이 차이의 원인 전체를 초기 상태 전달에 귀속할 수 없다.
+
+후속 [SerialInputs](../../../../tests/check89_inputs.py)는 폰이 없는 개선형 20M 별도 실험에서만 상태 확인 시점을 게스트 초 단위 첫 장치 폴링으로 고정한다. 기존 입력 조건과 ACK 검사를 그대로 실행한다. IRQ·DMA·게스트 시간 진행, 벽시계 기반 뷰어 표시는 변경하지 않는다. Serial과 SerialCells는 위의 비동등한 쌍과 분리해 상호 대조하며, 기존 비교 전 항목에 준비 틱과 UART 전체 바이트를 추가한다. 두 호출 속도·직렬 확인 및 미연결 조건을 포함해 18건 통과.

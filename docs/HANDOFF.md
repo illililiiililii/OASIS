@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:09 KST · Reference/Grouped 입력 시점과 IRQ·LCD 불일치. [Serial 대조 설계](research/gd13my-hardware-acceleration/oasis89/CAMERA.md). 기존 시험 보존, UART와 준비 틱을 포함해 별도 비교한다.
+
 - 04:04 KST · PC Writes 및 Registers 후보, IRQ·입력 16건 통과. Reference부터 단독 부팅·출력 동등성 시험을 진행 중이다. 기존 판정과 별도로 check89_invariance에서 전체 일치 확인 전 기본값 변경 금지.
 
 - 04:01 KST · [mtls89map1](research/gd13my-hardware-acceleration/oasis89/mtls89map1-route.json) 전경 지도·안전·투사 창 각 177회인데 질의 응답 0. 다음은 새 이름으로 check89_display mtls89map2 pending, check89_map_report mtls89map2 순서. 동일 세션·완성 지도·종료 기준 유지.

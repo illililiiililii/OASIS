@@ -11,9 +11,10 @@ TABLES=(GROUP[0],'compare89syncTables')
 SCALARS=(GROUP[0],'compare89syncScalars')
 WRITES=(GROUP[0],'compare89syncWrites')
 REGISTERS=(GROUP[0],'compare89syncRegisters')
-TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1])
+SERIAL=('compare89syncSerial','compare89syncSerialCells')
+TRIALS=(*GROUP,TABLES[1],SCALARS[1],WRITES[1],REGISTERS[1],*SERIAL)
 PAIRS={'baseline':(BASE,OBS),'fixed':FIX,'group':GROUP,'tables':TABLES,'scalars':SCALARS,
-       'writes':WRITES,'registers':REGISTERS}
+       'writes':WRITES,'registers':REGISTERS,'serial':SERIAL}
 
 
 def encode(data):
@@ -33,10 +34,11 @@ def snapshot(tag):
     assert not inp['physical'] and inp['at']==20000000 and inp['mode']=='boot'
     assert inp['profile']=='enhanced' and inp['trace']=='trace'
     if tag in (*FIX,*TRIALS):assert inp['operator89']=='device-poll'
+    if tag in SERIAL:assert inp['serial_ticks']==32768
     if tag==GROUP[1]:assert inp.pop('exception_groups')==[3,5]
-    if tag in (TABLES[1],REGISTERS[1]):assert inp.pop('cp15_cells') is True
-    if tag in (SCALARS[1],REGISTERS[1]):assert inp.pop('scalar_cells') is True
-    if tag in (WRITES[1],REGISTERS[1]):assert inp.pop('write_cell') is True
+    if tag in (TABLES[1],REGISTERS[1],SERIAL[1]):assert inp.pop('cp15_cells') is True
+    if tag in (SCALARS[1],REGISTERS[1],SERIAL[1]):assert inp.pop('scalar_cells') is True
+    if tag in (WRITES[1],REGISTERS[1],SERIAL[1]):assert inp.pop('write_cell') is True
     if tag in (OBS,FIX[1],*TRIALS):
         from check89_path import AV
         assert inp.pop('dispatcher')==AV
@@ -63,7 +65,7 @@ def snapshot(tag):
 def compare(mode='baseline'):
     if not __debug__:raise ValueError('assertions required')
     one,two=PAIRS[mode]
-    group=one==GROUP[0]
+    group=one in (GROUP[0],SERIAL[0])
     fixed=group or mode=='fixed'
     a,b=map(snapshot,(one,two))
     if fixed:
@@ -74,6 +76,11 @@ def compare(mode='baseline'):
             assert seq[2][2]==state['request'] and seq[3][2]==state['release']
             state['operator89']=seq
             if group:state['faults']=data['faults']
+            if tag in SERIAL:
+                report=data['serial89']
+                assert report['period']==32768 and 0<report['ready']<state['request']
+                state['serial89']=report
+                state['uart']=sha256((ROOT/tag/'uart.bin').read_bytes()).hexdigest()
     assert a['inputs']==b['inputs']
     delta=[k for k in a if a[k]!=b[k]]
     print('observation differences:',delta)

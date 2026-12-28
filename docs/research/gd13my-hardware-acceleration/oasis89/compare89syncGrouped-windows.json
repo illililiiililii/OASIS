@@ -1,0 +1,68 @@
+{
+  "tag": "compare89syncGrouped",
+  "mmc_sha": "09edac01799e12415c32b71871b4057022733316785abc3621724cf8a3dcdd60",
+  "loader_sha": "09fb300f403d6e4c7696770157281f1f786c896bdd74dea99f4da8750d0d62e6",
+  "boot_reads": {
+    "total_ticks": 186380,
+    "requests": 282,
+    "host_ns": 27550600,
+    "fat": 0,
+    "rb": 14468,
+    "loader_ticks": 284880,
+    "images": 72
+  },
+  "gear": [
+    {
+      "id": 178,
+      "from_tick": 18274,
+      "until": 19355,
+      "total_ticks": 1081,
+      "requests": 6,
+      "host_ns": 1000200,
+      "fat": 0,
+      "rb": 66,
+      "fat_edges": null,
+      "rb_edges": [
+        18352,
+        19322
+      ]
+    },
+    {
+      "id": 177,
+      "from_tick": 19816,
+      "until": 20888,
+      "total_ticks": 1072,
+      "requests": 4,
+      "host_ns": 246600,
+      "fat": 0,
+      "rb": 75,
+      "fat_edges": null,
+      "rb_edges": [
+        20116,
+        20857
+      ]
+    },
+    {
+      "id": 674,
+      "from_tick": 21406,
+      "until": 29471,
+      "total_ticks": 8065,
+      "requests": 4,
+      "host_ns": 1761600,
+      "fat": 0,
+      "rb": 1498,
+      "fat_edges": null,
+      "rb_edges": [
+        22249,
+        29436
+      ],
+      "record_prior_sectors": 8,
+      "record_at_read_return": 1501
+    }
+  ],
+  "dma": 62921,
+  "finish": 76030,
+  "first8": "FAIL incomplete stock camera foreground",
+  "seq": 5,
+  "returned": true
+}

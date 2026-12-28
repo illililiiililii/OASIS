@@ -78,3 +78,44 @@ class Timing(unittest.TestCase):
             g.poll_devices(None)
             self.assertEqual(g.early.verify(g),[['consent',7586601,7586601]])
         self.assertRaises(ValueError,Replay,7586602)
+
+
+class SerialTests(unittest.TestCase):
+    def fixture(self):
+        from check89_inputs import SerialInputs
+        class Panel(Baseline):
+            phone_port=None
+            wait_for_navigation=True
+            navigation_ready=False
+            closing=Event()
+            def poll_devices(self,cpu):
+                if self.clock_units<self.next_poll_units:return
+                self.next_poll_units=self.clock_units+8
+                if self.wall>=self.next_serial_time:
+                    self.next_serial_time=self.wall+1
+                    self.calls.append(self.clock_ticks())
+                    if self.clock_ticks()>=32768 and not self.navigation_ready:
+                        self.navigation_ready=True
+                        self.ready_ticks=self.clock_ticks()
+        class TestPanel(SerialInputs,Panel):pass
+        return TestPanel(0)
+
+    def test_poll_never_overrides_missing_or_duplicate_guest_samples(self):
+        for speed in (0,0.01,1,5000):
+            g=self.fixture()
+            for i,tick in enumerate((0,1,15,32767,32768,32775,32783,65535,65536,65543)):
+                g.wall=i*speed
+                g.clock_units=tick
+                g.poll_devices(None)
+            self.assertEqual(g.calls,[0,32775,65543])
+            self.assertEqual(g.seeded_at,32775)
+            self.assertEqual(g.early.log,[])
+            self.assertEqual(g.step,0)
+
+    def test_no_phone_or_bypassed_readiness(self):
+        g=self.fixture()
+        g.phone_port=object()
+        self.assertRaises(ValueError,g.poll_devices,None)
+        g.phone_port=None
+        g.wait_for_navigation=False
+        self.assertRaises(ValueError,g.poll_devices,None)

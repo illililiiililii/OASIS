@@ -60,3 +60,36 @@ class Inputs:
             target,_,action=self.commands[old]
             assert self.step==old+1 and t>=target
             self.early.log.append([action,target,t])
+
+
+class SerialInputs(Inputs):
+    """Only in the disconnected A010 experiment. Never change any CE timer.
+
+    The host's serial status poll also checks NAVI acknowledgement and can
+    queue the initial gear state. Schedule that poll by elapsed guest seconds.
+    All status checks still run in the base class, in the original order.
+    Leave wall-clock UI preview, panel, DMA, IRQ, and touch sampling alone.
+    """
+    serial_second=-1
+    seeded_at=None
+
+    def poll_devices(self,cpu):
+        if self.clock_units<self.next_poll_units:
+            return super().poll_devices(cpu)
+        if self.phone_port is not None or not self.wait_for_navigation:
+            raise ValueError('serial fixture requires disconnected map boot')
+        tick=self.clock_ticks()
+        second=tick//32768
+        if second<self.serial_second:raise RuntimeError('clock regressed')
+        due=second!=self.serial_second
+        self.next_serial_time=float('-inf') if due else float('inf')
+        prior=self.navigation_ready
+        self.serial_second=second
+        super().poll_devices(cpu)
+        if not prior and self.navigation_ready:
+            assert due and self.ready_ticks==tick and self.seeded_at is None
+            self.seeded_at=tick
+
+    def serial_proof(self):
+        assert self.seeded_at and self.navigation_ready and self.micom.reverse_reported
+        return dict(period=32768,ready=self.seeded_at,last=self.serial_second)

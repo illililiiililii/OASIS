@@ -147,11 +147,15 @@ class Origin89(Capture88):
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
     machine=Origin89
+    serial=tag in ('compare89syncSerial','compare89syncSerialCells')
+    if serial and (not replay or (profile,mode,at,trace,panel)!=('enhanced','boot','20','trace','path')):
+        raise ValueError('separate disconnected serial pair only')
     if replay:
         if not (trace=='trace' and panel in ('gc','path') and tag.startswith('compare89sync')):
             raise ValueError('separate fixed-input controls only')
-        from check89_inputs import Inputs,Replay
-        class Scripted(Inputs,Origin89):
+        from check89_inputs import Inputs,Replay,SerialInputs
+        mixin=SerialInputs if serial else Inputs
+        class Scripted(mixin,Origin89):
             pass
         machine=Scripted
     if panel not in ('none','panel','gc','path'):raise ValueError('invalid sampler')
@@ -216,13 +220,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                 if tag=='compare89syncGrouped':
                     from oasis89_snap import Snapshots
                     g.guest_exceptions.snapshots=Snapshots(g.cpu)
-                if tag in ('compare89syncTables','compare89syncRegisters'):
+                if tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import address_registers
                     stack.enter_context(address_registers(g.cpu))
-                if tag in ('compare89syncScalars','compare89syncRegisters'):
+                if tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_registers
                     stack.enter_context(scalar_registers(g.cpu))
-                if tag in ('compare89syncWrites','compare89syncRegisters'):
+                if tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):
                     from oasis89_cp import scalar_writes
                     stack.enter_context(scalar_writes(g.cpu))
             g.panel_trace=panel=='panel'
@@ -260,10 +264,11 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             meta=dict(profile=profile,mode=mode,at=t,trace=trace,pins=[h for p,h in js],
                       runs=rb,files=len(app),layout_proof=proof,preference=PREF,physical=False)
             if replay:meta['operator89']='device-poll'
+            if serial:meta['serial_ticks']=32768
             if tag=='compare89syncGrouped':meta['exception_groups']=[3,5]
-            if tag in ('compare89syncTables','compare89syncRegisters'):meta['cp15_cells']=True
-            if tag in ('compare89syncScalars','compare89syncRegisters'):meta['scalar_cells']=True
-            if tag in ('compare89syncWrites','compare89syncRegisters'):meta['write_cell']=True
+            if tag in ('compare89syncTables','compare89syncRegisters','compare89syncSerialCells'):meta['cp15_cells']=True
+            if tag in ('compare89syncScalars','compare89syncRegisters','compare89syncSerialCells'):meta['scalar_cells']=True
+            if tag in ('compare89syncWrites','compare89syncRegisters','compare89syncSerialCells'):meta['write_cell']=True
             if panel=='path':meta['dispatcher']=app['/application/av/gddmedia.exe'].hex()
             (out/'input89.json').write_text(json.dumps(meta,indent=2))
             print('starting',profile,mode,at,trace,len(rb),flush=True)
@@ -276,8 +281,10 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
                         wall_ns=perf_counter_ns()-g.wall89,reads=len(card.reads),
                         screenshots={s.stem:lab.file_hash(s) for s in out.glob('*.png') if s.stem!='lcd'})
             if replay:result['operator89']=g.early.verify(g)
+            if serial:result['serial89']=g.serial_proof()
             if tag in ('compare89syncReference','compare89syncGrouped','compare89syncTables',
-                       'compare89syncScalars','compare89syncWrites','compare89syncRegisters'):
+                       'compare89syncScalars','compare89syncWrites','compare89syncRegisters',
+                       'compare89syncSerial','compare89syncSerialCells'):
                 x=g.guest_exceptions
                 assert not x.stopped and x.event_count>0
                 result['faults']=dict(count=x.event_count,records=len(x.events),

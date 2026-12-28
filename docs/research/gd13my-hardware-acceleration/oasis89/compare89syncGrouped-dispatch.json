@@ -1,0 +1,55 @@
+{
+  "tag": "compare89syncGrouped",
+  "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+  "source": "beb318ffb491f2bcfc6bf5173da0032ec9353a8881a56d0ebc440238329fbd96",
+  "dma": 62921,
+  "messages": [
+    [
+      29,
+      3,
+      66867
+    ],
+    [
+      29,
+      4,
+      66910
+    ]
+  ],
+  "dispatch": 3989,
+  "window": 2735,
+  "setup": 2968,
+  "paint": 2258,
+  "api": "BitBlt",
+  "layer": 873,
+  "screen": 1824,
+  "full": {
+    "seq": 5,
+    "edge": "dma",
+    "tick": 76030,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true
+  },
+  "gate": "FAIL incomplete stock camera foreground",
+  "calls": {
+    "0x53780": 59587,
+    "0x534e0": 66910,
+    "0x5350c": 66910,
+    "0x53510": 66918,
+    "0x5351c": 66918,
+    "0x26c24": 67067,
+    "0x26c28": 69802,
+    "0x53520": 69877,
+    "0x53554": 69878,
+    "0x5314c": 69878,
+    "0x53194": 69917,
+    "0x78d38": 70637,
+    "0x7f05c": 71185,
+    "0x780e0": 71229,
+    "0x780e4": 72102,
+    "0x78db8": 72136,
+    "0x790e0": 72136,
+    "0x79104": 73960
+  }
+}
