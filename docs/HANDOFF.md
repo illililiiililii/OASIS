@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:25 KST · [PC50 미디어 카드](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) ARM 12개 입력 검증. 재현 파일 player89.pc. 순정 FM과 지도 왕복, 별도 표시 표본은 아직 검증 전.
+
 - 06:21 KST · [FM1+AA 시각 오류](research/gd13my-hardware-acceleration/oasis89/fm89-clock.json) 발생 즉시 종료. 홈의 FM1 카드는 일치. RefFirst → RefFirstUndo → RefUndo 20M 가상 후방 대조 중.
 
 - 06:15 KST · [AAC 양보 실험](research/gd13my-hardware-acceleration/oasis89/response89-yield.json) p16·17 각 42/42 및 종료, 같은 세션 최대 표식 간격 172.2→139.32ms. 기본 입력의 영상·재개 악화로 최종 적용 보류. mtls89renderTouchFM1 실제 CE 소스 전환 진행.

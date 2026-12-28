@@ -411,6 +411,9 @@ static void paint_coast(CE_HANDLE dc)
 #ifdef OASIS_SOUNDCARD89
 #include "experiments/soundcard89.h"
 #endif
+#ifdef OASIS_PLAYER89
+#include "experiments/player89.h"
+#endif
 
 static void paint_av(CE_HANDLE dc)
 {
@@ -449,6 +452,13 @@ static void paint_av(CE_HANDLE dc)
 #endif
                                      controls & HOME_AV_MEDIA_WAITING ? (dmb ? L"수신 대기" : L"연결 대기") : 0;
             CE_WCHAR *artist = 0;
+#ifdef OASIS_PLAYER89
+            if ((controls & HOME_AV_SOURCE_MASK)==HOME_AV_BT ||
+                (controls & HOME_AV_SOURCE_MASK)==HOME_AV_USB) {
+                paint_player89(dc,controls,title,status);
+                return;
+            }
+#else
             if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_BT)
                 for (unsigned i = 0; title[i]; ++i)
                     if (title[i] == 31) {
@@ -456,8 +466,9 @@ static void paint_av(CE_HANDLE dc)
                         artist = &title[i+1];
                         break;
                     }
+#endif
             CE_WCHAR *primary=title;
-#ifdef OASIS_FOLDER88
+#if defined(OASIS_FOLDER88) && !defined(OASIS_PLAYER89)
             if ((controls & HOME_AV_SOURCE_MASK) == HOME_AV_USB)
                 primary=usb_caption88(title,&artist);
 #endif

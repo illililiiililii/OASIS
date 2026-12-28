@@ -1,0 +1,120 @@
+"""Independent PC Home observation. All input is via visible CE controls."""
+import json,sys
+from hashlib import sha256
+from time import monotonic
+from check89_fm import historical,HOME,STATION,station,CARD,fm_powerup
+from check89_maphome import Control,run,v,WHOLE,BUTTON,screen,map_match
+from check89_navikey import HEADER
+from check89_display import unconnected
+
+
+class Panel(Control):
+    def prep(self):
+        self.home=historical('oasis87/home40.png',HOME)
+        self.stop_reason=None
+        self.previews=0
+        self.since=None
+        self.events=[]
+        self.phase='initial'
+        self.stable=None
+
+    def publish_frame(self):
+        v.NativeMenuVideoRun.publish_frame(self)
+        if self.closing.is_set():return
+        tick=self.clock_ticks()
+        pic=screen(self.last_frame)
+        if tick>32_000_000 or (self.since is not None and tick-self.since>=16*32768):
+            self.stop_reason='missing '+self.phase
+            if pic:self.record('timeout',pic,tick)
+            self.closing.set()
+            return
+        if pic is None:return
+        now=monotonic()
+        if now-self.previews>2:
+            self.previews=now
+            dst=self.output.parent/'lcd.png'
+            try:
+                pic.save(dst.with_suffix('.tmp'),format='PNG')
+                dst.with_suffix('.tmp').replace(dst)
+            except PermissionError:pass
+        if not self.navigation_ready:return
+        if self.since is None:self.since=tick
+        assert self.phone_port is None
+        assert v.FIRST_FRAME not in self.uart.output
+        self.observe(pic,tick)
+
+    def home_visible(self,pic):
+        return all(pic.crop(b)==self.home.crop(b) for b in (BUTTON,WHOLE,(0,0,280,60)))
+
+    def record(self,name,pic,tick,action=None):
+        assert HEADER+pic.tobytes()==self.last_frame
+        with (self.output.parent/(name+'.png')).open('xb') as f:pic.save(f,format='PNG')
+        u=self.uart.output
+        event=dict(tick=tick,name=name,action=action,image=sha256(self.last_frame).hexdigest(),
+                   enter=u.count(b'I30_HOME enter'),leave=u.count(b'I30_HOME leave'))
+        self.events.append(event)
+        self.since=tick
+        self.stable=None
+        print('home-panel',name,tick,action,flush=True)
+
+    def conclude(self,stop):
+        r=dict(tag=self.output.parent.name,physical=False,proof=self.proof,stop=stop,
+               phone=self.phone_port is not None,marker=v.FIRST_FRAME in self.uart.output,
+               events=self.events,phase=self.phase,failed=self.stop_reason,end=self.clock_ticks())
+        with (self.output.parent/'panel89.json').open('x') as f:json.dump(r,f,indent=2)
+        print(stop,self.phase,self.stop_reason,flush=True)
+        assert not r['phone'] and not r['marker'] and not r['failed']
+        assert stop=='guest_stopped' and self.phase=='end' and self.events
+
+
+class Station(Panel):
+    def prep(self):
+        super().prep()
+        fm_powerup(self.micom)
+        self.full=unconnected()
+        self.fm=historical('oasis88/enhanced-fm.png',STATION)
+
+    def observe(self,pic,tick):
+        home=self.home_visible(pic) and pic.crop(CARD)==self.home.crop(CARD)
+        dial=station(pic,self.fm)
+        full=map_match(pic,self.full)
+        expected={'initial':home,'fm':dial,'navi':home or full,'open':home,
+                  'map':full,'restored':home}[self.phase]
+        if not expected:
+            self.stable=None
+            return
+        identity=(home,dial,full)
+        if not self.stable or self.stable[0]!=identity:
+            self.stable=(identity,tick)
+            return
+        if tick-self.stable[1]<(32768 if dial else 16384):return
+        if self.phase=='initial':
+            self.record('open-fm',pic,tick,[750,112])
+            self.phase='fm'
+            self.tap(750,112)
+        elif self.phase=='fm':
+            self.record('station',pic,tick,'navigation')
+            self.phase='navi'
+            self.micom.request_display('navigation')
+        elif self.phase=='navi' and full:
+            self.record('navi-map',pic,tick,[142,34])
+            self.phase='open'
+            self.tap(142,34)
+        elif self.phase in ('navi','open') and home:
+            self.record('full-map',pic,tick,[200,438])
+            self.phase='map'
+            self.tap(200,438)
+        elif self.phase=='map':
+            self.record('return-home',pic,tick,[142,34])
+            self.phase='restored'
+            self.tap(142,34)
+        elif self.phase=='restored':
+            self.record('station-restored',pic,tick)
+            self.phase='end'
+            self.closing.set()
+
+
+if __name__=='__main__':
+    tag,=sys.argv[1:]
+    if tag.startswith('alone89mapStation'):run(tag,candidate=50,trial=Station)
+    else:raise ValueError('new FM observation only')

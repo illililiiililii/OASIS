@@ -23,7 +23,9 @@ SESSION=FOLDER/'session89.pc'
 LAUNCH='a75baea4fc4cc029e4cf5e7b391c626e454405e4c8aecca255cdd88a09aa0bfe'
 AUDIO=FOLDER/'soundcard89.pc'
 AUDIO_PIN='7290a5ad480cac41e4b4ff285b037bb732c117e532303c8b712d692ffb5667b7'
-PROFILES={49:(AUDIO,AUDIO_PIN,5),46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
+PLAYER=FOLDER/'player89.pc'
+PLAYER_PIN='317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607'
+PROFILES={50:(PLAYER,PLAYER_PIN,6),49:(AUDIO,AUDIO_PIN,5),46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
 
 def profile_id(tag):
@@ -189,4 +191,5 @@ if __name__=='__main__':
     elif sys.argv[1:]==['sibling']:build(47)
     elif sys.argv[1:]==['session']:build(48)
     elif sys.argv[1:]==['audio']:build(49)
+    elif sys.argv[1:]==['player']:build(50)
     else:run(*sys.argv[1:])

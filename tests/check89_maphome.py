@@ -86,9 +86,13 @@ class Control(Observed):
         assert all(v['all_outside_clock'] is None for v in full),'map differs from pinned reference'
 
 
-def run(tag):
+def run(tag,*,candidate=None,trial=None):
     if not __debug__ or not tag.startswith('alone89map') or not tag.isalnum():
         raise ValueError('isolated PC directory')
+    if trial is not None:
+        if candidate not in (50,51) or not issubclass(trial,Control):
+            raise ValueError('offline Home observations only')
+    elif candidate is not None:raise ValueError('missing trial')
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -102,18 +106,25 @@ def run(tag):
         parts,sectors=read_sectors(image,js)
         with mount(image,parts,sectors,0) as fs:assert read_files(fs)==app
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+        if trial:
+            from check89_renderer import install
+            proof=install(image,parts,sectors,app,profile=candidate)
+            assert sha256(config(image,parts,sectors)).hexdigest()==PREF
         image.seek(0)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
         card.initial_sectors.update(sectors)
-        g=Control(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
+        g=(trial or Control)(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',musb=None,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
+            if trial:g.proof=proof
             g.prep()
             stop=g.run_window(700)['stop']
+            if trial:
+                assert sha256(config(image,parts,card.initial_sectors|card.overlay)).hexdigest()==PREF
             g.conclude(stop)
         finally:g.stock_renderer.close()
 
