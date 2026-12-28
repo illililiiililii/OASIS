@@ -19,13 +19,20 @@ def runs(chain):
 
 def plan(original, start, mode):
     """Same first cluster, free bitmap, length and count of occupied clusters in both controls."""
-    if mode not in ('linear', 'cuts'):
+    if mode not in ('linear','cuts','shift89'):
         raise ValueError(mode)
     lengths=[n for _,n in runs(original)]
     assert len(lengths)==27 and len(original)==BLOCKS and 2<=start<=END-BLOCKS
     if mode=='linear':
         return list(range(start,start+BLOCKS))
-    # Keep logical run lengths (including the short final sector) but permute disk order.
+    if mode=='shift89':
+        # Keep all 26 breaks, but move the exit from the ninth run four MiB earlier.
+        # Still beyond the last boot artwork and before the late reverse artwork.
+        if lengths[8]!=68320 or lengths[-1]!=7454 or sum(lengths[:9])!=130952:
+            raise ValueError('different rollback layout')
+        lengths[8]-=8192
+        lengths[-1]+=8192
+    # Use the same physical order in both fragmented controls.
     off=start
     mapping={}
     for i in [0]+list(range(26,0,-1)):
@@ -49,7 +56,7 @@ def describe(fs):
 
 def relocate(image,parts,sectors,mode,reference):
     """Controls are only for a fixed virtual FAT32 geometry and a complete stock APP."""
-    if not __debug__ or mode not in ('linear','cuts') or len(reference)!=119:
+    if not __debug__ or mode not in ('linear','cuts','shift89') or len(reference)!=119:
         raise ValueError('unsupported layout fixture')
     lo,hi=parts[0]['lba']
     assert lo==lab.DISK_START_LBA+2048 and hi-lo+1==524288

@@ -82,7 +82,20 @@ class Origin89(Capture88):
             self.runs[(owner_token(cpu),hex(address),hex(cpu.reg_read(UC_ARM_REG_LR)))]+=1
         super().service_block(cpu,address,size,data)
 
+    def sample_panel(self,edge):
+        if not getattr(self,'panel_trace',False):
+            return
+        # Raw byte snapshot only. No MMIO read callbacks or emulated latch.
+        from gd13my_display import DISPC
+        regs=self.display.data
+        fields=[int.from_bytes(regs[DISPC+i:DISPC+i+4],'little')
+                for i in (0x40,0x5c,0x64,0x68,0x70,0x7c,0x18,0x1c,0x80,0xac)]
+        if (not self.panel89 or fields!=self.panel89[-1]['registers']
+                or self.panel89[-1]['edge']!=edge):
+            self.panel89.append(dict(tick=self.clock_ticks(),edge=edge,registers=fields))
+
     def capture(self,op):
+        self.sample_panel(op)
         if getattr(self,'cost',None):
             self.cost.mark(op)
         super().capture(op)
@@ -98,6 +111,7 @@ class Origin89(Capture88):
         record=obs.run.record
         def witness(kind,**fields):
             record(kind,**fields)
+            if kind=='camera75':self.sample_panel('camera')
             if (fields.get('primary565')==self.full89 and fields['number']==fields['expected']
                     and fields['edge']=='w1c'):
                 self.complete89.add(fields['number'])
@@ -106,11 +120,12 @@ class Origin89(Capture88):
         obs.run.record=witness
 
 
-def run(profile,mode,at,trace,tag):
-    if (not __debug__ or mode not in ('original','linear','cuts','hot','basic') or trace not in ('plain','trace','native','meter','fast')
+def run(profile,mode,at,trace,tag,panel='none'):
+    if panel not in ('none','panel'):raise ValueError('invalid sampler')
+    if (not __debug__ or mode not in ('original','linear','cuts','shift89','hot','basic') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
-    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts')) or (profile,mode) in (('enhanced','hot'),('base','basic'))
+    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89')) or (profile,mode) in (('enhanced','hot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -150,6 +165,8 @@ def run(profile,mode,at,trace,tag):
                   dmb_connected=False,assist_navi_start=False,assist_touch_calibration=False)
         g.stock_renderer=v.GuestGL(g,lab.NAV)
         try:
+            g.panel_trace=panel=='panel'
+            g.panel89=[]
             g.layout='A009' if profile in ('base','enhanced','rear89') else 'stock'
             g.trace_home=profile in ('enhanced','rear89')
             g.wait_for_navigation=True
@@ -187,6 +204,8 @@ def run(profile,mode,at,trace,tag):
             (out/'completion89.json').write_text(json.dumps(result,indent=2))
             print('end of observation',result,flush=True)
         finally:
+            if getattr(g,'panel_trace',False):
+                (out/'panel89.json').write_text(json.dumps(g.panel89,indent=2))
             g.stock_renderer.close()
             if getattr(g,'cost',None):
                 g.cost.mark('shutdown')

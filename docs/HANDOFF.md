@@ -2,6 +2,8 @@
 
 ## OASIS 89 · 실제 순정 메뉴 연속 복원 및 후방 대조
 
+- 19:20 KST · normalE26 정상 메뉴 복원 대조 34번 +108,281틱, FAT 172 확인. 추가 검증은 26단절을 유지하고 아홉 번째 구간을 4 MiB 줄인 shift89로 논리 후반의 FAT 236섹터 예상과 비교한다. 기본형 normalB26 종료 뒤 panel89.json 및 camera/seek 대조. 새 설치판 복원 install89는 단계별 진행을 확인할 것.
+
 - 19:17 KST · 758개 관측 시점의 두 합성기 RGB와 기록 해시 일치. 설치판 부분 합성은 기존 합성기에서도 동일하게 재현된다. normalE26 부팅·입력 완료, normalEcheck 분석 중. normalB26은 별도 수동 관측 panel 옵션 추가, 완료 후 check89_panel compare89normalB26 실행. install89 메뉴 복원 중이며 두 가상 부팅을 중복 기동하지 않는다.
 
 - 19:12 KST · stock26·fast26 호스트 대조 및 기본형 메모리 동의 화면의 순정 일치 확인. oasis89/FEATURES.md와 CAMERA.md 참조. 최적화 조건은 첫 8쌍 판정 실패로 격리 유지. normalE26과 install89 진행 중. normalE26 종료 시 normalB26 단독 추가 및 check89_camera → check89_seek 순서로 대조한다.
