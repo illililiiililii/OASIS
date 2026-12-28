@@ -18,6 +18,13 @@ def prefix(args):
         profile='compact'
     work,folders,pins,_,_=selection(profile)
     assert __debug__ and work.resolve()==work
+    cold=work
+    if profile is False:
+        from check89_stock_return import RETURN,COLD,commands
+        assert digest(cold/'install-cold.json')==COLD
+        work=RETURN
+        assert work.resolve()==work
+        assert json.loads((work/'consent.json').read_bytes())==commands(*folders)
     folder=work/'restore-applied'
     assert folder.resolve()==folder
     assert opt('--stop-after')=='applied' and '--volatile-writes' in args and '--staged-usb-32k' in args
@@ -27,7 +34,10 @@ def prefix(args):
     receipt=json.loads((work/'restore-prepared.json').read_bytes())
     assert receipt['pair']==[list(row) for row in pins] and receipt['physical'] is False
     steps=['install-prepared','install-applied','install-cold','restore-prepared']
-    js=[SEED]+[(work/step/'writes.bin',receipt[step]['pin']) for step in steps]
+    js=[SEED]+[((cold if step.startswith('install-') else work)/step/'writes.bin',receipt[step]['pin']) for step in steps]
+    if profile is False:
+        original=json.loads((cold/'install-cold.json').read_bytes())
+        assert receipt==original|{'restore-prepared':receipt['restore-prepared']}
     assert [Path(args[i+1]) for i,v in enumerate(args) if v=='--update-journal']==[p for p,_ in js]
     manifest=folders[0]/'installed.json'
     assert digest(manifest)==pins[0][1]

@@ -1,0 +1,93 @@
+{
+  "checkpoint": "ff8d472a9d0d2c6f04dfd5034a8da4be7635b80b54cfb57f6624126642ee00ea",
+  "physical": false,
+  "completed_restore": false,
+  "requested_ticks": [
+    10368397,
+    12879196,
+    18749123,
+    20816844,
+    22177763,
+    23212808,
+    24250478,
+    26418912
+  ],
+  "changed": [
+    {
+      "index": 4,
+      "before": [
+        "tap",
+        "650",
+        "148"
+      ],
+      "after": [
+        "tap",
+        "683",
+        "385"
+      ]
+    },
+    {
+      "index": 5,
+      "before": [
+        "tap",
+        "410",
+        "290"
+      ],
+      "after": [
+        "tap",
+        "647",
+        "269"
+      ]
+    },
+    {
+      "index": 6,
+      "before": [
+        "tap",
+        "710",
+        "438"
+      ],
+      "after": [
+        "tap",
+        "711",
+        "439"
+      ]
+    }
+  ],
+  "stock": {
+    "shots": [
+      "STU01",
+      "GMP04",
+      "NMN01",
+      "NMN02",
+      "NMN04_3"
+    ],
+    "prefix": 527477,
+    "prefix_sha256": "d057f850209c2531e392dcb918f59fd7d3388187bd67838e1da855058f9c9516",
+    "upgrade_checked": true
+  },
+  "stale": {
+    "shots": [
+      "STU01",
+      "GMP04",
+      "NMN01",
+      "NMN06_1",
+      "GMP04",
+      "SMP04"
+    ],
+    "prefix": 692082,
+    "prefix_sha256": "7723fd97d0268c6e4edd40a1c4daa1392d3a148c64078d5e896f201c666cd8e7",
+    "upgrade_checked": false
+  },
+  "corrected": {
+    "shots": [
+      "STU01",
+      "GMP04",
+      "NMN01",
+      "NMN02",
+      "NMN04_3"
+    ],
+    "prefix": 644657,
+    "prefix_sha256": "ee24cfc4e51f0a12af1951c3eef4ec00740a6f52f8031efcf7ab6dbab6d03bfe",
+    "upgrade_checked": true
+  }
+}

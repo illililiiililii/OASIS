@@ -102,21 +102,36 @@ def run(continued=False):
     phases(work,js,prior,stock,target,result,DEST,directory('retain118'),continued)
 
 
-def phases(work,js,prior,stock,target,result,install,restore,continued=False,*,reopen=False):
-    assert __debug__ and work.resolve()==work and work.exists()==reopen and lab.disk_usage(HOME).free>14<<30
-    lab.RUN=work
-    if not reopen:work.mkdir()
-    # .061 button Y was restored. Keep every other command and its timestamp.
+def commands(install,restore,continued=False,*,historical=False):
     old=lab.RESTORE_UI
+    assert lab.file_hash(old)=='9ea90acc2516045740071487acda4f0ddc8c6a5b469861d81bf96c3c49632ad9'
     playback=json.loads(old.read_bytes())
     cmd=playback['ui_commands'][0]['command']
     assert cmd==['tap','400','390']
     if install in (HOME/'A010-select18pc-PC-HOLD',HOME/'A010-compact18pc-PC-HOLD'):
         assert restore==HOME/'A010-select12pc-PC-HOLD' and not continued
-        assert lab.file_hash(old)=='9ea90acc2516045740071487acda4f0ddc8c6a5b469861d81bf96c3c49632ad9'
         # This candidate retains the enhanced consent artwork at y=390.
     else:
         cmd[2]='420'
+    if install==HOME/'A010-factory12pc-PC-HOLD' and not historical:
+        assert restore==HOME/'A010-factory6pc-PC-HOLD'
+        assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
+        base=json.loads(lab.REPLAY.read_bytes())['ui_commands']
+        actions=playback['ui_commands']
+        assert len(actions)==8 and len(base)==7
+        # Retain all CE times and the MENU sequence. Only the three tap
+        # targets after MENU differ on the restored stock layout.
+        for src,dst in zip(base[-4:],actions[-4:]):
+            assert src['command'][0]==dst['command'][0]=='tap'
+            dst['command']=src['command']
+    return playback
+
+
+def phases(work,js,prior,stock,target,result,install,restore,continued=False,*,reopen=False):
+    assert __debug__ and work.resolve()==work and work.exists()==reopen and lab.disk_usage(HOME).free>14<<30
+    lab.RUN=work
+    if not reopen:work.mkdir()
+    playback=commands(install,restore,continued,historical=reopen)
     replay=work/'consent.json'
     if reopen:
         from check89_reopen import cold
@@ -124,6 +139,12 @@ def phases(work,js,prior,stock,target,result,install,restore,continued=False,*,r
         cold(work,js,prior,stock,target,result)
     else:
         replay.write_text(json.dumps(playback,indent=2))
+    execute(work,js,prior,stock,target,result,install,restore,playback,reopen,continued)
+
+
+def execute(work,js,prior,stock,target,result,install,restore,playback,reopen,continued=False):
+    replay=work/'consent.json'
+    old=lab.RESTORE_UI
     for side,root,before,after in [('install',install,stock,target),
                                    ('restore',restore,target,stock)]:
         for stage in ('prepared','applied','cold'):

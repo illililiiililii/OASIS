@@ -83,7 +83,14 @@ def factory89(final,*,enhanced=False):
     WORK,_,PINS,_,_=selection(enhanced)
     phases=('install-prepared','install-applied','install-cold','restore-prepared','restore-applied','restore-cold')
     assert __debug__ and final in phases and WORK.resolve()==WORK
-    path=WORK/(final+'.json')
+    restore=WORK
+    if not enhanced and final.startswith('restore-'):
+        from check89_stock_return import RETURN,COLD
+        from check89_minimal import commands
+        restore=RETURN
+        assert restore.resolve()==restore and lab.file_hash(WORK/'install-cold.json')==COLD
+        assert json.loads((restore/'consent.json').read_bytes())==commands(*selection(False)[1])
+    path=restore/(final+'.json')
     assert path.resolve()==path
     receipt=json.loads(path.read_bytes())
     assert receipt['pair']==[list(p) for p in PINS] and receipt['physical'] is False
@@ -92,7 +99,7 @@ def factory89(final,*,enhanced=False):
     assert receipt['charged']==budget_for(enhanced)
     js=[SEED]
     for phase in phases:
-        p=WORK/phase/'writes.bin'
+        p=(WORK if phase.startswith('install-') else restore)/phase/'writes.bin'
         assert p.resolve()==p and p.is_file() and lab.file_hash(p)==receipt[phase]['pin']
         js.append((p,receipt[phase]['pin']))
         if phase==final:return js,receipt
