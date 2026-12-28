@@ -1,0 +1,158 @@
+{
+  "original": "compare89syncHold",
+  "observed": "compare89syncPath",
+  "invariant": false,
+  "equal": {
+    "inputs": "ec92097f0941531e6bb11f73b790c2fce48548f438e975f10bf85ac5f915b82e",
+    "lcd": {
+      "after": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "back": "1f9586af525c45fcb15d1f085a48a4ab01770f0d7593fc8237a95c711197d2ea",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+      "map": "4aaaeb22de309ad7c056fda0434199bac3a3e3ea19291b37d066b71e97b24f66"
+    },
+    "request": 20000244,
+    "reads": 7668,
+    "pairs": 64
+  },
+  "conflicts": {
+    "end": [
+      23500441,
+      23500438
+    ],
+    "usagedma": [
+      {
+        "alloc": 43540,
+        "dma": 61875,
+        "store_irq_pairs": 291,
+        "stores_after_clear": 4,
+        "last_store_after_clear": 12321,
+        "pcr_off_after_clear": 12901,
+        "release_after_clear": 13228
+      },
+      {
+        "alloc": 42599,
+        "dma": 61612,
+        "store_irq_pairs": 290,
+        "stores_after_clear": 3,
+        "last_store_after_clear": 8913,
+        "pcr_off_after_clear": 10281,
+        "release_after_clear": 10608
+      }
+    ],
+    "release": [
+      21000154,
+      21000155
+    ],
+    "mmc": [
+      "b1704ca55e55e773ff741c55202ce5fb4c987e61be5bddc4cf443951c88807f7",
+      "18b86c85e39544cef71b56dd0389bf96e88b87232d6370158764355cb7cdce9e"
+    ],
+    "rear": [
+      "f9d401d8203c1427118104da68942c14cbcfaeee47201cbcc3b9f819831fb706",
+      "1d8a94a3dad773ba7ec5287481846f85cadbf90d92fe55679d305e56fa39064f"
+    ],
+    "ddi": [
+      "2cdb6587f9bc3307f48dcfb3641b33cd6fd8c06e6104cb2ec3b2f7a0b60c6bb4",
+      "894349acf632201076d990956bbecc43290ed1bbe6fef6cf8888508932d1d6fa"
+    ],
+    "files": [
+      "4ff6c6ac122c43969aa9150055c381223ed8c1cc4a54b540134bf490fbacccec",
+      "51eb3ddb4a70e230840821a183eda47138f85568cac2013164d978237f32e473"
+    ],
+    "owners": [
+      "fb6beb9c489e08645b83e175fdf301d5487ba63e1c765a94a9cd41223bd72a12",
+      "3f426767b861230ca2c84ac4699f4c0a2feedc3a06a00084a8b4e6ff6bb51275"
+    ],
+    "first8": [
+      "pass",
+      "FAIL unverified LCD"
+    ],
+    "first_complete": [
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 74983,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 74721,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      }
+    ],
+    "operator89": [
+      [
+        [
+          "consent",
+          6748686,
+          6748686
+        ],
+        [
+          "position",
+          16800000,
+          16800224
+        ],
+        [
+          "rear",
+          20000000,
+          20000244
+        ],
+        [
+          "clear",
+          21000000,
+          21000154
+        ],
+        [
+          "observe",
+          22000000,
+          22000060
+        ],
+        [
+          "end",
+          23500000,
+          23500179
+        ]
+      ],
+      [
+        [
+          "consent",
+          6748686,
+          6748686
+        ],
+        [
+          "position",
+          16800000,
+          16800224
+        ],
+        [
+          "rear",
+          20000000,
+          20000244
+        ],
+        [
+          "clear",
+          21000000,
+          21000155
+        ],
+        [
+          "observe",
+          22000000,
+          22000058
+        ],
+        [
+          "end",
+          23500000,
+          23500176
+        ]
+      ]
+    ]
+  }
+}

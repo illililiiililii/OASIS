@@ -7,7 +7,12 @@ from check89_camera import ROOT,DOC
 
 
 def report(tag):
-    if not __debug__ or not tag.isalnum() or not tag.startswith('compare89gc89'):
+    fixed=tag.startswith('compare89sync')
+    if fixed:
+        from check89_sync import PROFILES
+        label=tag.removeprefix('compare89sync')
+        if label not in PROFILES:raise ValueError('unknown input trial')
+    if not __debug__ or not tag.isalnum() or not (fixed or tag.startswith('compare89gc89')):
         raise ValueError('closed trace tag')
     folder=ROOT/tag
     assert folder.resolve()==folder
@@ -16,6 +21,16 @@ def report(tag):
     assert proof['hash']==sha256((folder/'rear86.jsonl').read_bytes()).hexdigest()
     meta=json.loads((folder/'input89.json').read_bytes())
     assert meta['physical'] is False and meta['at']==proof['input'] in (20000000,26000000)
+    if fixed:
+        profile,mode,when,panel=PROFILES[label]
+        assert (meta['profile'],meta['mode'],meta['at'])==(profile,mode,int(when)*1000000)
+        assert meta['operator89']=='device-poll' and ('dispatcher' in meta)==(panel=='path')
+        seq=proof['completion']['operator89']
+        assert [(a,b) for a,b,_ in seq]==[('consent',6748686),('position',16800000),
+            ('rear',proof['input']),('clear',proof['input']+1000000),
+            ('observe',proof['input']+2000000),('end',proof['input']+3500000)]
+        assert seq[2][2]==proof['request'] and seq[3][2]==proof['clear']
+        assert all(t>=goal for _,goal,t in seq)
     data=(folder/'gc89.json').read_bytes()
     obj=json.loads(data)
     assert obj['bound'] and not obj['active'] and not obj['skipped']
