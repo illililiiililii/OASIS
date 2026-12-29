@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:40 KST · PC52 [음향 경로](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 실측 355/356 동시, 정지 뒤 140회 무신호. 실폰 창 유지. 후방 비교는 별도 가상 CE 진행 중.
+
 - 04:33 KST · [안내 과부하 실험](research/gd13my-hardware-acceleration/oasis90/SINK92.md) PC 분리 빌드. 40개 수락해도 마지막 안내가 최대 1498ms 밀려 사용자 창 미적용. 7개 ARM 회귀 통과.
 
 - 04:31 KST · [IRQ 이벤트 경계 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 7장 대조 0픽셀 차이, 299.377초 준비. PC52 실폰에 미적용. live14 활성.

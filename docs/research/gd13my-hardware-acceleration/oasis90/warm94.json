@@ -1,0 +1,35 @@
+{
+  "profile": 52,
+  "driver": "carry93",
+  "peer": "phone",
+  "mode": "external BT",
+  "warm": true,
+  "samples": 3300,
+  "phone": {
+    "inactive": 109,
+    "quiet": 1,
+    "concurrent": 16
+  },
+  "bt": 356,
+  "bt_out": 355,
+  "bt_only": [
+    [
+      157,
+      1
+    ]
+  ],
+  "perfect_pairing": false,
+  "strict_failed_bins": [],
+  "output_start_s": [
+    2.14,
+    3.169
+  ],
+  "paused_silent_samples": 140,
+  "ce_output_samples": 0,
+  "guidance_observed": false,
+  "elapsed_s": 25.17,
+  "cpu_s": 25.312,
+  "ce_rate": 0.24934,
+  "lcd_delta": 38,
+  "concurrent_lab": "PC52 reverse control"
+}

@@ -193,16 +193,36 @@ def test_route_lifetime():
 
 def test_output_button():
     from unittest.mock import Mock
-    from oasis92_levels import Panel, signals
+    from oasis92_levels import Panel, Protected, hint, signals, timeline
     test=tk.Tk()
     test.withdraw()
     probe=Panel(test,None)
-    probe.show('test','',signals([(1,0,1)]*20))
+    samples=[(1,0,1)]*20
+    probe.show('test','',signals(samples),timeline(samples))
+    assert probe.trace==(5,)*20 and len(probe.strips)==3
+    assert [len(bar.find_all()) for bar,_ in probe.strips]==[20]*3
+    assert probe.details[2].cget('text')=='입력과 동시 20회   출력만 0회'
     assert [lane.cget('text') for lane in probe.lanes]==[
         '신호 감지    20 / 20','신호 없음    0 / 20','신호 감지    20 / 20']
+    mixed=[(1,1,1)]*16+[(0,1,0)]*2+[(0,0,1)]*2
+    counts=signals(mixed)
+    probe.show('mixed',hint(counts),counts,timeline(mixed))
+    assert probe.trace==(7,)*16+(2,2,4,4)
+    assert probe.details[1].cget('text')=='출력과 동시 16회   수신만 2회'
+    assert probe.details[2].cget('text')=='입력과 동시 16회   출력만 2회'
+    assert probe.note.cget('text').startswith('가상 CE 신호')
+    for error,expected in ((Protected(),'음량 확인'),(ValueError('device changed'),'경로 확인 필요')):
+        probe.show('paired','',signals(samples),timeline(samples))
+        probe.observer=Mock()
+        probe.observer.poll.side_effect=error
+        test.after_cancel(probe.task)
+        probe.tick()
+        assert probe.subtitle.cget('text')==expected
+        assert not probe.trace and all(l.cget('text')=='—' for l in probe.details+probe.lanes)
     probe.button.invoke()
     assert probe.task is None and not probe.active and probe.observer is None
     assert all(l.cget('text')=='—' for l in probe.lanes)
+    assert not probe.trace and all(l.cget('text')=='—' for l in probe.details)
     probe.button.invoke()
     assert probe.active and probe.task is not None
     probe.close()

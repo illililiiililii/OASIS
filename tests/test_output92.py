@@ -20,6 +20,19 @@ class Route(TestCase):
         self.speakers=SimpleNamespace(id='main',EndpointVolume=volume())
         self.sessions=[self.ce,self.bt]
 
+    def test_simultaneous_timeline_and_independent_outputs(self):
+        from oasis92_levels import timeline,path_detail,hint
+        samples=[(1,0,0),(0,1,0),(0,0,1),(1,1,1),(1,0,1)]*4
+        result=signals(samples)
+        self.assertEqual(timeline(samples),(1,2,4,7,5)*4)
+        self.assertEqual(path_detail(result,0),'출력과 동시 8회   수신만 4회')
+        self.assertEqual(path_detail(result,1),'출력과 동시 4회   수신만 4회')
+        self.assertEqual(path_detail(result,2),'입력과 동시 8회   출력만 4회')
+        self.assertIn('믹서',hint(result))
+        self.assertEqual(timeline([(FLOOR,FLOOR,FLOOR)]*20),(0,)*20)
+        self.assertRaises(ValueError,timeline,samples[:-1])
+        self.assertEqual(path_detail(None,2),'—')
+
     def test_distinct_sources(self):
         self.assertEqual(pick([*self.sessions,session(3,'(example A2DP SNK)','unrelated')],1,2),(self.bt,self.ce))
         self.assertEqual(identity(self.speakers,(self.bt,self.ce)),('main','sink','ce'))
@@ -70,8 +83,10 @@ class Route(TestCase):
                     self.assertIsNone(w.poll())
                 if good:
                     self.assertEqual(w.poll(),dict(bt=20,ce=0,device=20,bt_out=20,ce_out=0,both_out=0))
+                    self.assertEqual(w.trace,(5,)*20)
                 else:
                     self.assertRaises(ValueError,w.poll)
+                    self.assertEqual(w.trace,())
                 self.assertEqual(w.samples,[])
                 self.assertIsNone(w.meters)
         meters[0].GetPeakValue.side_effect=OSError('gone')

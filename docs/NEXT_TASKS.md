@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC52 후방 첫 120프레임 검정. 동일 배치 대조 후 첫 8프레임 판정과 전체 전경을 별도 기록.
+
 - 04:33 KST · camBaseDesktop1 순정 동의 통과. 같은 26M camEarlyDesktop1과 대조. PC52 음향 계기와 실제 출력 불일치 표기 진행.
 
 - 04:31 KST · camBaseDesktop1 고정 PC52 시점 대조 확인 후 camEarlyDesktop1. 별도 가상 CE 검사 중 일반 실행 기준을 겹쳐 돌리지 않는다. 실폰 live14 그대로 유지.

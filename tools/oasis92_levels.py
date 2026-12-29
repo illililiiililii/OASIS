@@ -18,6 +18,27 @@ def signals(samples):
     return dict(zip(('bt','ce','device','bt_out','ce_out','both_out'),counts,strict=True))
 
 
+def timeline(samples):
+    """One bit per lane and instant, no identifiers or audio retained."""
+    if len(samples)!=20:
+        raise ValueError('complete meter window required')
+    return tuple((int(b>FLOOR) | (int(c>FLOOR)<<1) | (int(d>FLOOR)<<2))
+                 for b,c,d in samples)
+
+
+def path_detail(counts,lane):
+    if counts is None:
+        return '—'
+    if lane==2:
+        paired=counts['bt_out']+counts['ce_out']-counts['both_out']
+        rest=counts['device']-paired
+        return f'입력과 동시 {paired}회   출력만 {rest}회'
+    key=('bt','ce')[lane]
+    n=counts[key]
+    matched=counts[key+'_out']
+    return f'출력과 동시 {matched}회   수신만 {n-matched}회'
+
+
 def pick(sessions,owner,service):
     speakers=[s for s in sessions if s.ProcessId==owner]
     sinks=[s for s in sessions if s.ProcessId==service and s.DisplayName.endswith(' A2DP SNK)')]
@@ -109,6 +130,7 @@ class Window:
     def reset(self):
         self.key=self.meters=None
         self.samples=[]
+        self.trace=()
 
     def poll(self):
         try:
@@ -126,11 +148,17 @@ class Window:
         except Exception:
             self.reset()
             raise
+        row=timeline(self.samples)
         self.reset()
+        self.trace=row
         return result
 
 
 def hint(counts):
+    gaps=[label for key,label in (('bt','BT'),('ce','가상 CE'))
+          if counts[key]-counts[key+'_out']>=2]
+    if gaps:
+        return ' · '.join(gaps)+' 신호가 있을 때 기본 출력이 비는 구간이 있습니다. Windows 믹서를 확인하세요.'
     if counts['both_out']>=2:
         return 'BT와 가상 CE 신호가 기본 출력과 함께 감지됐습니다.'
     if counts['bt_out']>=2:
@@ -165,8 +193,8 @@ class Panel:
         root.title('OASIS 90   ·   음향 경로   |   Windows')
         root.configure(bg='#101f31')
         root.resizable(True,False)
-        root.minsize(675,170)
-        root.geometry('800x174')
+        root.minsize(675,232)
+        root.geometry('800x232')
         self.typefaces=[font.Font(root=root,family='Malgun Gothic',size=-size,weight=weight)
                         for size,weight in ((14,'normal'),(19,'bold'),(15,'bold'))]
         header=tk.Frame(root,bg='#101f31')
@@ -181,6 +209,9 @@ class Panel:
         strip=tk.Frame(root,bg='#101f31')
         strip.pack(fill='x',padx=14)
         self.lanes=[]
+        self.details=[]
+        self.strips=[]
+        self.trace=()
         for i,label in enumerate(('Bluetooth 수신','가상 CE','Windows 기본 출력')):
             strip.columnconfigure(i,weight=1,uniform='path')
             box=tk.Frame(strip,bg='#1b354e')
@@ -188,14 +219,44 @@ class Panel:
             tk.Label(box,text=label,anchor='w',fg='#c6ddf5',bg='#1b354e',font=self.typefaces[0]).pack(
                 fill='x',padx=10,pady=(6,0))
             lane=tk.Label(box,anchor='w',bg='#1b354e',font=self.typefaces[2])
-            lane.pack(fill='x',padx=10,pady=(2,7))
+            lane.pack(fill='x',padx=10,pady=(1,4))
             self.lanes.append(lane)
+            bar=tk.Canvas(box,bg='#1b354e',height=16,highlightthickness=0,width=150,bd=0)
+            bar.pack(fill='x',padx=11)
+            cells=[bar.create_rectangle(0,0,0,0,width=0) for _ in range(20)]
+            self.strips.append((bar,cells))
+            bar.bind('<Configure>',lambda event,k=i:self.paint(k))
+            detail=tk.Label(box,anchor='w',fg='#c6ddf5',bg='#1b354e',font=self.typefaces[0])
+            detail.pack(fill='x',padx=10,pady=(5,8))
+            self.details.append(detail)
+        self.key=tk.Label(root,anchor='w',fg='#adc5df',bg='#101f31',font=self.typefaces[0],
+                          text='왼쪽부터 시간순     ·     초록  동시 신호     ·     노랑  수신만     ·     파랑  출력만')
+        self.key.pack(fill='x',padx=16,pady=(6,0))
         self.note=tk.Label(root,anchor='w',fg='#cce2f7',bg='#101f31',font=self.typefaces[0])
-        self.note.pack(fill='x',padx=16,pady=8)
+        self.note.pack(fill='x',padx=16,pady=(3,8))
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.begin()
 
-    def show(self,title,note,result=None):
+    def paint(self,lane):
+        bar,cells=self.strips[lane]
+        width=bar.winfo_width()
+        if width<80:
+            return
+        for i,item in enumerate(cells):
+            value=self.trace[i] if self.trace else 0
+            active=value & (1<<lane)
+            simultaneous=(value&4) and (value&3)
+            top=2 if active else 6
+            colour=('#345069' if not active else '#77edc2' if simultaneous else
+                    '#79c6ff' if lane==2 else '#ffcf77')
+            bar.coords(item,width*i//20,top,width*(i+1)//20-2,16-top)
+            bar.itemconfigure(item,fill=colour)
+
+    def show(self,title,note,result=None,trace=()):
+        self.trace=trace if result else ()
+        for i,detail in enumerate(self.details):
+            detail.configure(text=path_detail(result,i))
+            self.paint(i)
         self.subtitle.configure(text=title)
         self.note.configure(text=note)
         for key,lane in zip(('bt','ce','device'),self.lanes,strict=True):
@@ -224,7 +285,7 @@ class Panel:
                 self.observer=Window(*locate(self.pid))
             result=self.observer.poll()
             if result is not None:
-                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result),result)
+                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result),result,self.observer.trace)
             elif monotonic()-self.changed>4:
                 self.show('다시 확인 중','출력 신호를 다시 측정합니다.')
         except ProcessLookupError:
