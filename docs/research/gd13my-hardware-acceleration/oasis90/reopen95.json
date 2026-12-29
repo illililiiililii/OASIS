@@ -1,0 +1,264 @@
+{
+  "profile": "PC52 bt-retry94",
+  "usb_reconnect": false,
+  "auth": 1,
+  "release": 0,
+  "bt_manual_reopen": 1,
+  "automatic_sink_recovery": 1,
+  "android": [
+    [
+      "inactive",
+      10
+    ],
+    [
+      "quiet",
+      5
+    ],
+    [
+      "concurrent",
+      21
+    ],
+    [
+      "inactive",
+      11
+    ],
+    [
+      "concurrent",
+      137
+    ],
+    [
+      "quiet",
+      1
+    ],
+    [
+      "inactive",
+      10
+    ]
+  ],
+  "output": [
+    {
+      "group": "before",
+      "begin": 1798582796.145,
+      "end": 1798582829.55,
+      "samples": 640,
+      "bt": 0,
+      "ce": 0,
+      "device": 0,
+      "bt_out": 0,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    {
+      "group": "play",
+      "begin": 1798582829.552,
+      "end": 1798582855.659,
+      "samples": 500,
+      "bt": 493,
+      "ce": 0,
+      "device": 490,
+      "bt_out": 490,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    {
+      "group": "pause",
+      "begin": 1798582855.66,
+      "end": 1798582869.251,
+      "samples": 260,
+      "bt": 0,
+      "ce": 0,
+      "device": 0,
+      "bt_out": 0,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    {
+      "group": "resume",
+      "begin": 1798582869.253,
+      "end": 1798583036.936,
+      "samples": 3220,
+      "bt": 3209,
+      "ce": 0,
+      "device": 3204,
+      "bt_out": 3204,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    {
+      "group": "after",
+      "begin": 1798583036.937,
+      "end": 1798583081.901,
+      "samples": 860,
+      "bt": 0,
+      "ce": 0,
+      "device": 0,
+      "bt_out": 0,
+      "ce_out": 0,
+      "both_out": 0
+    }
+  ],
+  "usage": {
+    "observations": 230,
+    "wall_s": 286.901,
+    "max_probe_step": 1.368,
+    "host_load_pct": [
+      49.8,
+      27.3,
+      53.9,
+      23.9,
+      15.5,
+      17.4,
+      17.4,
+      27.6,
+      58.3,
+      58.4,
+      56.7,
+      58.7
+    ],
+    "main": {
+      "cpu_pct": 103.384,
+      "source": "process_cpu",
+      "ui_pct": 3.191,
+      "heaviest_pct": 97.355,
+      "handles": [
+        523,
+        532
+      ],
+      "threads": [
+        25,
+        27
+      ],
+      "rss_mib": [
+        894.17,
+        895.84
+      ],
+      "minimized": 0
+    },
+    "levels": {
+      "cpu_pct": 2.625,
+      "source": "process_cpu",
+      "ui_pct": 1.716,
+      "heaviest_pct": 1.716,
+      "handles": [
+        280,
+        282
+      ],
+      "threads": [
+        5,
+        6
+      ],
+      "rss_mib": [
+        65.16,
+        65.8
+      ],
+      "minimized": 0
+    },
+    "guest_span_s": 291.16,
+    "guest_rate": 0.23805,
+    "lcd_delta": 1098.0,
+    "video_delta": 1097,
+    "complete_display_intervals": 28,
+    "ui_fps": 3.77,
+    "max_display_interval": {
+      "start": 4777.8,
+      "seconds": 10.2,
+      "ui_frames": 38,
+      "lcd_delta": 36,
+      "video_delta": 36,
+      "ui_cpu_ms": 328.12,
+      "levels_ui_ms": 203.12
+    },
+    "delayed": []
+  },
+  "first_paired_bounds_s": [
+    7.564,
+    8.604
+  ],
+  "pauses": 1,
+  "touch": [
+    47,
+    50,
+    52,
+    60
+  ],
+  "next_lcd_ms": [
+    70,
+    203,
+    241
+  ],
+  "resumed": {
+    "observations": 134,
+    "wall_s": 165.714,
+    "max_probe_step": 1.326,
+    "host_load_pct": [
+      45.4,
+      29.1,
+      55.9,
+      19.4,
+      15.4,
+      17.8,
+      16.4,
+      25.2,
+      53.0,
+      52.5,
+      52.1,
+      56.2
+    ],
+    "main": {
+      "cpu_pct": 103.463,
+      "source": "process_cpu",
+      "ui_pct": 3.027,
+      "heaviest_pct": 97.297,
+      "handles": [
+        524,
+        532
+      ],
+      "threads": [
+        25,
+        27
+      ],
+      "rss_mib": [
+        894.26,
+        895.84
+      ],
+      "minimized": 0
+    },
+    "levels": {
+      "cpu_pct": 2.574,
+      "source": "process_cpu",
+      "ui_pct": 1.707,
+      "heaviest_pct": 1.707,
+      "handles": [
+        280,
+        282
+      ],
+      "threads": [
+        5,
+        6
+      ],
+      "rss_mib": [
+        65.17,
+        65.8
+      ],
+      "minimized": 0
+    },
+    "guest_span_s": 165.65,
+    "guest_rate": 0.25116,
+    "lcd_delta": 629.0,
+    "video_delta": 629,
+    "complete_display_intervals": 17,
+    "ui_fps": 3.782,
+    "max_display_interval": {
+      "start": 4777.8,
+      "seconds": 10.2,
+      "ui_frames": 38,
+      "lcd_delta": 0,
+      "video_delta": 0,
+      "ui_cpu_ms": 46.88,
+      "levels_ui_ms": 31.25
+    },
+    "delayed": []
+  },
+  "max_picture_ms": 4103.469,
+  "max_lcd_ms": 3483.97
+}

@@ -89,21 +89,54 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
     return finish('recovered' if hits >= 2 else 'quiet')
 
 
+def default_output():
+    """Resolve the current render endpoint without enumerating its property store."""
+    from pycaw.utils import AudioUtilities,AudioDevice,EDataFlow,ERole
+    handle=AudioUtilities.GetDeviceEnumerator().GetDefaultAudioEndpoint(
+        EDataFlow.eRender.value,ERole.eMultimedia.value)
+    key,state=handle.GetId(),handle.GetState()
+    if not key or state!=1:  # DEVICE_STATE_ACTIVE
+        raise ValueError('no active render endpoint')
+    return AudioDevice(key,state,{},handle)
+
+
+def output_sessions(device,*owners):
+    """Only inspect sessions on this exact endpoint. No cached session list."""
+    from pycaw.utils import AudioSession,IAudioSessionControl2
+    items=device.AudioSessionManager.GetSessionEnumerator()
+    found=[]
+    for i in range(items.GetCount()):
+        ctl=items.GetSession(i).QueryInterface(IAudioSessionControl2)
+        if ctl.GetProcessId() in owners:
+            found.append(AudioSession(ctl))
+    return found
+
+
+def matched_output(key,service,name,service_pid):
+    device=default_output()
+    def unchanged(d):
+        return (d.id==key and not d.EndpointVolume.GetMute()
+                and 0<d.EndpointVolume.GetMasterVolumeLevelScalar()<=1
+                and service and service_pid()==service)
+    if not unchanged(device):
+        return None
+    result=select(output_sessions(device,service),service,name)
+    # A device switch during enumeration is a cancellation, even if the
+    # old device still returns a live session with the same friendly name.
+    return result if result is not None and unchanged(default_output()) else None
+
+
 def windows(name, *, automatic=False):
     import psutil
-    from pycaw.pycaw import AudioUtilities
     from pycaw.api.endpointvolume import IAudioMeterInformation
 
-    service = psutil.win_service_get('Audiosrv').pid()
-    endpoint = AudioUtilities.GetSpeakers()
+    def service_pid():
+        return psutil.win_service_get('Audiosrv').pid()
+    service=service_pid()
+    key=default_output().id
 
     def lookup():
-        device = AudioUtilities.GetSpeakers()
-        if (device.id != endpoint.id or device.EndpointVolume.GetMute()
-                or not 0 < device.EndpointVolume.GetMasterVolumeLevelScalar() <= 1
-                or psutil.win_service_get('Audiosrv').pid() != service):
-            return None
-        return select(AudioUtilities.GetAllSessions(), service, name)
+        return matched_output(key,service,name,service_pid)
 
     meter = None
 

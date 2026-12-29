@@ -22,6 +22,35 @@ class Sink(unittest.TestCase):
     def run_repair(self, sleep=lambda s: None):
         return recover(self.lookup, lambda s: self.meter, sleep)
 
+    def test_output_identity_rechecked_on_each_side_of_enumeration(self):
+        from unittest.mock import patch
+        from oasis92_sink import matched_output
+        def device(key='default',level=.6,muted=False):
+            gain=Mock()
+            gain.GetMute.return_value=muted
+            gain.GetMasterVolumeLevelScalar.return_value=level
+            return SimpleNamespace(id=key,EndpointVolume=gain)
+        for problem in (device('changed'),device(level=0),device(level=2),
+                        device(muted=True),device(level=float('nan'))):
+            for before in (True,False):
+                first,last=(problem,device()) if before else (device(),problem)
+                with patch('oasis92_sink.default_output',side_effect=[first,last]), \
+                     patch('oasis92_sink.output_sessions',return_value=[self.session]) as enumerate_once:
+                    self.assertIsNone(matched_output('default',7,'Phone',lambda:7))
+                    if before:
+                        enumerate_once.assert_not_called()
+                    else:
+                        enumerate_once.assert_called_once_with(first,7)
+        for pids in ([8,7],[7,8],[7,7]):
+            first=device()
+            with patch('oasis92_sink.default_output',side_effect=[first,device()]), \
+                 patch('oasis92_sink.output_sessions',return_value=[self.session]) as once:
+                result=matched_output('default',7,'Phone',Mock(side_effect=pids))
+                self.assertIs(result,self.session if pids==[7,7] else None)
+                if pids[0]==7:
+                    once.assert_called_once_with(first,7)
+        self.gain.SetMute.assert_not_called()
+
     def test_only_matching_active_service(self):
         other = SimpleNamespace(**vars(self.session))
         self.assertIs(select([self.session], 7, 'Phone'), self.session)

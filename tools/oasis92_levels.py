@@ -93,21 +93,14 @@ def locate(pid=None):
 
 def current(owner,receiver):
     import psutil
-    from pycaw.utils import AudioUtilities, AudioDevice, AudioSession, IAudioSessionControl2, EDataFlow, ERole
+    from oasis92_sink import default_output,output_sessions
     if not owner.is_running() or not receiver.is_running():
         raise ProcessLookupError('receiver gone')
     service=psutil.win_service_get('Audiosrv').pid()
     # Use one endpoint for both lookups. Do not load icon, friendly name
     # or the rest of the property store at every boundary.
-    endpoint=AudioUtilities.GetDeviceEnumerator().GetDefaultAudioEndpoint(
-        EDataFlow.eRender.value,ERole.eMultimedia.value)
-    device=AudioDevice(endpoint.GetId(),endpoint.GetState(),{},endpoint)
-    sessions=device.AudioSessionManager.GetSessionEnumerator()
-    candidates=[]
-    for i in range(sessions.GetCount()):
-        control=sessions.GetSession(i).QueryInterface(IAudioSessionControl2)
-        if control.GetProcessId() in (owner.pid,service):
-            candidates.append(AudioSession(control))
+    device=default_output()
+    candidates=output_sessions(device,owner.pid,service)
     pair=pick(candidates,owner.pid,service)
     return (service,identity(device,pair)),device,pair
 
