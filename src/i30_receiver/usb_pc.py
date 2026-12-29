@@ -82,6 +82,10 @@ class PyUsb:
             raise TransportError(f"USB I/O failed: {exc}{_usb_error_detail(exc)}") from exc
 
     def devices(self):
+        return self.publish_inventory(self.read_inventory())
+
+    def read_inventory(self):
+        """Build a private snapshot. No handle acquisition or owner state updates."""
         found = self.invoke(lambda: list(self.core.find(find_all=True, backend=self.backend)))
         rows = {}
         for raw in found:
@@ -89,6 +93,9 @@ class PyUsb:
             port = f"{raw.bus}-" + ".".join(map(str, ports)) if raw.bus is not None and ports else None
             row = Device(port, raw.idVendor, raw.idProduct, raw.address, raw.bDeviceClass == 8)
             rows[row] = raw
+        return rows
+
+    def publish_inventory(self, rows):
         self.inventory = rows
         return sorted(rows, key=lambda row: (row.port or "", row.address or 0, row.vendor, row.product))
 

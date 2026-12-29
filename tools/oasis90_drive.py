@@ -105,6 +105,11 @@ def ready_trial(edition):
     return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
 
 
+def scan_trial(edition):
+    return (ready_trial(edition) and os.environ.get('OASIS_PC52_SCAN')=='worker95'
+            and os.environ.get('OASIS_PC52_PRESENT')=='event')
+
+
 def retry_trial(edition):
     return ready_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='retry94'
 
@@ -182,6 +187,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if edition in WAITING:
                 from oasis92_standby import Standby
                 phone = Standby(stack, messages, closing)
+                phone.parallel_inventory = scan_trial(edition)
                 if idle is not None:
                     stack.enter_context(idle.activity)
                     class StandbyGuest(PhoneGuest):
@@ -307,6 +313,9 @@ def launch(edition, *, event_loop=False):
     if ready_trial(edition):
         standby_title += ' · USB 안내 대기열'
         title += ' · USB 안내 대기열'
+        if scan_trial(edition):
+            standby_title += ' · 병렬 USB 확인'
+            title += ' · 병렬 USB 확인'
     elif retry_trial(edition):
         standby_title += ' · 안내 출력 재시도'
         title += ' · 안내 출력 재시도'

@@ -448,13 +448,14 @@ def test_media(edition):
     assert seen==[800]*3,seen
 
 
-def test_queue95():
+def test_queue95(scan=False):
     import os
     launch=operator.launch
     def trial(mode):
         assert mode=='bt-status' and operator.present_trial(mode) and operator.ready_trial(mode)
+        assert operator.scan_trial(mode) is scan
         launch(mode,event_loop=True)
-    with patch.dict(os.environ,OASIS_PC52_GUIDE='ready95',OASIS_PC52_PRESENT='event',OASIS_PC52_REAR=''), \
+    with patch.dict(os.environ,OASIS_PC52_SCAN='worker95' if scan else '',OASIS_PC52_GUIDE='ready95',OASIS_PC52_PRESENT='event',OASIS_PC52_REAR=''), \
             patch.object(operator,'launch',trial):
         test_standby('bt-status')
         test_media('bt-status')
@@ -478,7 +479,7 @@ if __name__ == '__main__':
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
                          (test_output_button, ()),(test_standby_repair, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
                          (test_standby, ('bt-guide',)),(test_standby, ('bt-status',)),
-                         (test_media, ('bt-status',)),(test_media, ('reference',)),(test_queue95, ())):
+                         (test_media, ('bt-status',)),(test_media, ('reference',)),(test_queue95, ()),(test_queue95, (True,))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

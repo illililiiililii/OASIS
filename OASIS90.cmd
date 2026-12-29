@@ -4,6 +4,7 @@ cd /d "%~dp0"
 set "PYTHONPATH=%CD%\tools;%CD%\tests;%CD%\src"
 set "PYTHONUTF8=1"
 set "OASIS_PC52_REAR="
+set "OASIS_PC52_SCAN="
 set "OASIS_PC52_GUIDE="
 set "OASIS_PC52_PRESENT="
 set "GD13MY_DEV_ROOT=%CD%\.."
@@ -18,6 +19,7 @@ if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
+if /i "%~1"=="bt-scan95" goto scan95
 if /i "%~1"=="bt-queue95" goto queue95
 if /i "%~1"=="bt-retry94" goto retry94
 if /i "%~1"=="bt-present" goto present
@@ -51,6 +53,9 @@ exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
 exit /b
+:scan95
+set "OASIS_PC52_SCAN=worker95"
+goto queue95
 :queue95
 set "OASIS_PC52_GUIDE=ready95"
 set "OASIS_PC52_PRESENT=event"

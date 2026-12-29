@@ -84,8 +84,8 @@ class Samsung(PhonePort):
         discover = self.backend.devices
         self.seen_samsung = False
 
-        def devices():
-            rows = [row for row in discover() if row.port == port]
+        def checked(inventory):
+            rows = [row for row in inventory if row.port == port]
             if not rows:
                 return []
             if len(rows) != 1 or rows[0].mass_storage:
@@ -97,7 +97,8 @@ class Samsung(PhonePort):
                 raise ValueError(f'start in Samsung normal mode on port {port}')
             return rows
 
-        self.backend.devices = devices
+        self.checked_inventory = checked
+        self.backend.devices = lambda: checked(discover())
 
     def require_normal(self):
         # Enumeration only. Do not let this snapshot authorize later AOA.

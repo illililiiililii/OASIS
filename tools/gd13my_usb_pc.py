@@ -61,6 +61,7 @@ class PhonePort:
     # These handles are unavailable for I/O or handoff until reader teardown ends.
     retiring_handles = None
     bulk_owner = None
+    inventory_worker = None  # optional PC viewer, never used to attach a device
 
     def __init__(self, port, library, status, trace=None, *, wait_for_test=False):
         self.requested_port = port
@@ -168,6 +169,8 @@ class PhonePort:
         self.bulk_input = self.bulk_owner = None
 
     def close_device(self, *, keep_link=False):
+        if self.inventory_worker is not None:
+            self.inventory_worker.discard()
         if self.retiring_handles is None:
             self.retiring_handles = self.raw, self.link
         else:
@@ -299,7 +302,9 @@ class PhonePort:
             now = monotonic()
         if self.version_deadline is not None and now >= self.version_deadline and self.recover_version():
             return True
-        if now < self.next_poll:
+        worker = self.inventory_worker
+        pending = worker is not None and worker.pending
+        if now < self.next_poll and not (pending and worker.ready()):
             if not self.controller.pending_reads:
                 return False
             # A completed read is already owned by this port. Deliver on the
@@ -311,10 +316,18 @@ class PhonePort:
                 self.next_bulk_retry = now + 0.005
                 return self.controller.retry_bulk_reads()
             return False
-        self.next_poll = now + 0.25
+        if not pending:
+            self.next_poll = now + 0.25
         stage = '장치 열거'
         try:
-            devices = self.backend.devices()
+            if pending:
+                # A slow scan cannot be overtaken by a second one. At the
+                # next deadline join it, even if the worker is still busy.
+                devices = worker.finish()
+            elif worker is not None and worker.start():
+                return False
+            else:
+                devices = self.backend.devices()
             self.diag('inventory', count=_count(devices),
                       control_handles=_count(getattr(self.backend, 'control_handles', {})))
             if self.port == 'auto':

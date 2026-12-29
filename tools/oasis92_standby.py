@@ -12,6 +12,7 @@ class Standby:
         self.stack, self.messages, self.closing = stack, messages, closing
         self.request = Event()
         self.restore_cores = None
+        self.parallel_inventory = False
         self.phone = None
         self.controller = HostMusb(self)
         self.messages.put(('standby', self.request.set))
@@ -57,6 +58,10 @@ class Standby:
                 return False
             if phone.controller.connected or phone.controller.transport is not phone:
                 raise RuntimeError('unexpected phone state')
+            if self.parallel_inventory:
+                from oasis95_inventory import Inventory
+                trial.callback(Inventory(phone).close)
+                metric('scan95', 'armed')
             # Keep the live virtual controller, its IRQ and its DMA bindings.
             # Samsung remains the only owner for all physical operations.
             self.stack.enter_context(trial.pop_all())
