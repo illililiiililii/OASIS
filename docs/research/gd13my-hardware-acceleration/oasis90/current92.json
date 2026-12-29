@@ -1,0 +1,128 @@
+{
+  "button": "current-av",
+  "before": {
+    "band": 129,
+    "frequency_khz": 94500
+  },
+  "after": {
+    "band": 129,
+    "frequency_khz": 94500
+  },
+  "first": {
+    "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead",
+    "number": 2,
+    "boot": {
+      "first_lcd_frame": 25.262,
+      "navigation_ready": 286.734
+    },
+    "start_to_ready": 308.71,
+    "input_to_change_ms": [
+      3667.131,
+      2493.927,
+      6182.808,
+      186.414,
+      8016.973,
+      5786.144
+    ],
+    "input_to_target_ms": [
+      3701.58,
+      10281.08,
+      6217.073,
+      3293.154,
+      8052.799,
+      5786.144
+    ],
+    "guest_ticks_32768": [
+      201350,
+      502847,
+      260072,
+      149702,
+      418954,
+      260857
+    ],
+    "controls_cpu_s": 52.7969
+  },
+  "second": {
+    "source": "b5175b460a50eba3e45c3ad2c6fdf36e7ee283aaf3734f3bf829972c858e5607",
+    "number": 6,
+    "boot": {
+      "first_lcd_frame": 30.25,
+      "navigation_ready": 324.094
+    },
+    "start_to_ready": 347.597,
+    "input_to_change_ms": [
+      3886.343,
+      2774.935,
+      7913.846,
+      2714.531,
+      8172.492,
+      8395.862
+    ],
+    "input_to_target_ms": [
+      3920.25,
+      11101.96,
+      7955.791,
+      2750.023,
+      8207.519,
+      8395.862
+    ],
+    "guest_ticks_32768": [
+      170676,
+      504950,
+      257450,
+      139215,
+      417910,
+      255351
+    ],
+    "controls_cpu_s": 58.4531
+  },
+  "changes": [
+    {
+      "step": 0,
+      "name": "home",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 1,
+      "name": "radio",
+      "changed": 2,
+      "bounds": [
+        321,
+        16,
+        323,
+        17
+      ]
+    },
+    {
+      "step": 2,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 3,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 4,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 5,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 6,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    }
+  ]
+}

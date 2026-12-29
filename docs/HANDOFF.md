@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 02:15 KST · [현재 미디어](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 지도→FM1 복귀 2.750초, 가상 iPod 강제 선택 제거는 새 창부터 적용. 기존 실폰 창은 USB 버전 무응답 뒤 홈 유지.
+
 - 02:07 KST · [ARM 읽기 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) panel5 7장 일치, 체감 개선 미확인으로 보류. live10 AA는 안내음 end-D 후 홈, 버전 응답 없음. 케이블 재연결 요청. 사용자 창 둘과 levels 유지.
 
 - 01:51 KST · [원본과 수정 ARM 엔진](research/gd13my-hardware-acceleration/oasis90/SPEED.md)과 PC50 panel4 완료. 사용자용 엔진은 변경하지 않았다. 실폰 live10·대기 live11·levels2 열림. E 및 실기 작업 보류.

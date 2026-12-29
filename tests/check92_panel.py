@@ -66,6 +66,9 @@ class Panel:
             return
         assert guest.controls.empty() and not guest.menu_button.is_set() and guest.menu_sent is None
         self.activity.set()
+        self.command(guest,name)
+
+    def command(self,guest,name):
         if name=='menu':
             guest.menu_button.set()
         else:
@@ -140,12 +143,12 @@ class Panel:
             self.start(guest,monotonic(),guest.clock_ticks())
 
 
-def check(name):
+def check(name, *, panel_cls=Panel):
     if not __debug__ or not name.isascii() or not name.isdecimal():
         raise ValueError('numbered offline test only')
     directory = Path(__file__).resolve().parents[2]/'Workspace/astra92'/('panel'+name)
     directory.mkdir(exist_ok=False)
-    test = Panel()
+    test = panel_cls()
     isolated_desktop('bt-uyvy',directory,test)
     assert len(test.images)==len(STEPS)
     for i,(label,raw) in enumerate(zip(STEPS,test.images,strict=True)):

@@ -23,6 +23,7 @@ AUTO_PHONE_IDS = {(0x04e8, 0x6860)}
 VERSION_REQUEST = bytes.fromhex('00030006000100010006')
 VERSION_REPLY_SECONDS = 4
 VERSION_RECOVERY_LIMIT = 2
+VERSION_CABLE = 'Android Auto 버전 응답 없음 · 같은 USB 포트에 케이블을 다시 연결하세요'
 AOA_REENUMERATE_SECONDS = 8
 USB_DIAGNOSTICS = os.environ.get('I30_USB_DIAGNOSTICS') == '1'
 STARTUP_BULK_OUT_TRACE_LIMIT = 24
@@ -250,7 +251,7 @@ class PhonePort:
     def recover_version(self):
         self.version_deadline = None
         if self.version_retries >= VERSION_RECOVERY_LIMIT:
-            self.notify('Android Auto 버전 응답 없음 · 같은 USB 포트에 케이블을 다시 연결하세요')
+            self.notify(VERSION_CABLE)
             return False
         self.version_retries += 1
         retry_port = self.device.port

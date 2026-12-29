@@ -257,6 +257,71 @@ def test_output_button():
     start.assert_called_once_with(operator.os.getpid())
 
 
+def test_media(edition):
+    from gd13my_usb_pc import VERSION_CABLE
+    test=tk.Tk()
+    test.withdraw()
+    done=Event()
+    channel=[]
+    sent=[]
+    seen=[]
+    lab=edition=='reference'
+
+    def machine(name,messages,pointer,menu,closing,panel,*unused):
+        channel.append((messages,panel))
+        if not lab:
+            messages.put(('fault','AA 시작 중 USB 응답 지연'))
+            messages.put(('usb',VERSION_CABLE))
+            messages.put(('fault','AA 버전 응답 지연'))
+        messages.put(('frame',(b'P6\n800 480\n255\n'+bytes(1152000),0)))
+        done.wait(5)
+
+    def exercise(index):
+        if not channel:
+            test.after(40,exercise,index)
+            return
+        messages,panel=channel[0]
+        children=[c for f in test.winfo_children() for c in f.winfo_children()]
+        labels=[c.cget('text') for c in children if isinstance(c,tk.Label)]
+        buttons={c.cget('text'):c for c in children if isinstance(c,tk.Button)}
+        if index==0:
+            assert '미디어' not in buttons
+            if not lab:
+                assert operator.CABLE_STATUS in labels and operator.CABLE_ACTION in labels
+                assert not any('응답 지연' in line for line in labels)
+                assert '가상 iPod' not in buttons
+                messages.put(('usb','기기 분리 · USB 재열거 대기'))
+            buttons['가상 iPod' if lab else '현재 미디어'].invoke()
+        elif index==1 and not lab:
+            assert operator.CABLE_STATUS not in labels and operator.CABLE_ACTION not in labels
+            assert '기기 분리 · USB 재열거 대기' in labels
+            buttons['후방 진입'].invoke()
+            buttons['현재 미디어'].invoke()
+            assert buttons['후방 진입'].cget('text')=='후진 해제'
+            buttons['후방 진입'].invoke()
+        while not panel.empty():
+            sent.append(panel.get_nowait())
+        test.update_idletasks()
+        seen.append(test.winfo_reqwidth())
+        if index<2:
+            test.after(115,exercise,index+1)
+        else:
+            test.after_cancel(watchdog)
+            done.set()
+
+    test.after(275,exercise,0)
+    watchdog=test.after(4000,test.destroy)
+    with patch.object(operator,'machine',machine), patch.object(tk,'Tk',return_value=test), \
+            patch.object(operator,'WORK',Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
+        try:
+            operator.launch(edition)
+        finally:
+            done.set()
+    assert sent==([('media',True),('media',False)] if lab else
+                  ['current-av',('reverse',True),('reverse',False)]), sent
+    assert seen==[800]*3,seen
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise ValueError('checks required')
@@ -273,7 +338,7 @@ if __name__ == '__main__':
             patch.object(tk.Tk, 'destroy', check_shutdown):
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
-                         (test_output_button, ())):
+                         (test_output_button, ()),(test_media, ('bt-uyvy',)),(test_media, ('reference',))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

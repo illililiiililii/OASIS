@@ -419,6 +419,21 @@ class WindowedRun(KernelRun):
                 self.messages.put(('menu', f'{mode} · MICOM 후방 신호 전송'))
             elif self.micom.panel_source(name, pressed):
                 self.messages.put(('menu', f'{STOCK_SOURCE_LABELS[name]} · MICOM 모드 전송'))
+        elif button == 'current-av':
+            # Display request only. A .061 media source command would pick iPod.
+            camera = self.rear_camera
+            if not self.navigation_ready:
+                info = '내비 준비 완료 후 다시 눌러 주세요'
+            elif (self.micom.rear_view_active or
+                  (camera is not None and (camera.started is not None or
+                   camera.read(camera.PCR, 4) & camera.CAPTURE_ON))):
+                info = '후방 화면 종료 후 다시 눌러 주세요'
+            elif self.micom.held_sources:
+                info = '소스 선택 후 다시 눌러 주세요'
+            else:
+                self.micom.request_display('av')
+                info = '현재 미디어 화면 요청'
+            self.messages.put(('menu', info))
         elif button == 'usb' and self.phone_port is not None:
             if self.projection is None or not self.projection.running:
                 self.phone_port.reconnect()

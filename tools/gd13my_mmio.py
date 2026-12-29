@@ -165,6 +165,7 @@ class MicomCdp:
         self.uart = uart
         # .061 V850 0x555b4 initial values, serialized by 0x59868.
         self.reverse_reported = False
+        self.rear_view_active = False
         self.audio_flags = 0x0a
         self.media_volume = 15
         self.media_muted = False
@@ -197,6 +198,7 @@ class MicomCdp:
 
     def report_rear_view(self, reverse_gear=False):
         self.reverse_reported = True
+        self.rear_view_active = bool(reverse_gear)
         # LibSystem .061 decodes bit 2 of SYS 0x95 before its rear-view branch.
         self.reply(bytes((0xe0, 3, 0x95, 4 if reverse_gear else 0, 0)))
 

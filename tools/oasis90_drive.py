@@ -34,6 +34,9 @@ EXTERNAL = PLANAR | {'bt-pcm'}
 PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle'))
 
 
+CABLE_STATUS = 'AA 버전 응답 없음  ·  USB 케이블 재연결 필요'
+CABLE_ACTION = '같은 USB 포트에 케이블을 뺐다가 다시 연결하세요'
+
 REPAIR_NOTES = {
     'checking': 'BT 소리 확인 중  ·  첫 음악 출력 점검',
     'cancelled': 'BT 소리 확인 취소  ·  재생과 연결 상태 확인',
@@ -309,7 +312,7 @@ def launch(edition):
         else:
             tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
         tk.Label(status, textvariable=device, bg='#0d3458', fg='#a5ddff').pack(side='right')
-        tk.Label(status, textvariable=connection, anchor='w', bg='#0d3458', fg='#ffffff').pack(
+        tk.Label(status, textvariable=connection, width=1, anchor='w', bg='#0d3458', fg='#ffffff').pack(
             side='left', fill='x', expand=True)
     canvas = tk.Canvas(root, width=800, height=480, bg='#060c13', highlightthickness=0)
     canvas.pack(fill='both', expand=True)
@@ -407,6 +410,9 @@ def launch(edition):
         nonlocal sent_at
         if frame is None or closing.is_set():
             return
+        if key == 'current-av' and reverse.get():
+            note.set('후방 화면 종료 후 다시 눌러 주세요')
+            return
         sent_at = monotonic()
         if key == 'menu':
             menu.set()
@@ -422,12 +428,13 @@ def launch(edition):
             panel.put(key)
         note.set('MICOM 입력 접수  ·  순정 화면 전환 대기')
 
+    media = ('가상 iPod', 'media') if edition == 'reference' else ('현재 미디어', 'current-av')
     rows = [[('내비 메뉴', 'menu'), ('현위치', 'position'), ('목적지', 'destination'),
              ('CLOCK', 'clock_short'), ('시계 길게', 'clock_held'), ('음량 −', 'volume_down'),
              ('음량 +', 'volume_up'), ('후방 진입', 'reverse')],
             [('FM1', ('radio-band', 129)), ('FM2', ('radio-band', 130)), ('AM', ('radio-band', 113)),
              ('이전 방송', ('radio-seek', -1)), ('다음 방송', ('radio-seek', 1)),
-             ('DMB', 'dmb'), ('미디어', 'media'), ('전화', 'phone')]]
+             ('DMB', 'dmb'), media, ('전화', 'phone')]]
     for row, keys in enumerate(rows):
         for col, (caption, key) in enumerate(keys):
             buttons.columnconfigure(col, weight=1, uniform='key')
@@ -554,9 +561,18 @@ def launch(edition):
                                     note.set(BT_READY)
                     display_route()
                 elif kind == 'fault':
-                    note.set(data)
+                    if connection.get() != CABLE_STATUS or not data.startswith(('AA 시작 중 USB 응답 지연',
+                                                                               'AA 버전 응답 지연')):
+                        note.set(data)
                 elif kind == 'usb':
-                    connection.set(data)
+                    from gd13my_usb_pc import VERSION_CABLE
+                    if data == VERSION_CABLE:
+                        connection.set(CABLE_STATUS)
+                        note.set(CABLE_ACTION)
+                    else:
+                        if note.get() == CABLE_ACTION:
+                            note.set('USB 상태 변경  ·  연결 상태를 확인하세요')
+                        connection.set(data)
                     if data.startswith(('WinCE 인증', 'WinCE에서 Android Auto 영상', '실폰 버전', 'WinCE TLS',
                                         'WinCE Android Auto 영상', 'Android Auto 연결 실패')):
                         metric('AA90', data)
