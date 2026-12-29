@@ -320,6 +320,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
     edge=sample in ('edge','heldedge')
     if edge and kind!='retire':raise ValueError('isolated retire89 only')
+    if kind in ('inline90','fair90') and (home or renderer or art or sample not in ('stages','pending')
+                             or not tag.startswith('mtls89p90')):
+        raise ValueError('isolated PC90 AAC test only')
     if kind=='yield' and (home or renderer or art or sample not in ('stages','pending')
                            or not tag.startswith('mtls89p')):
         raise ValueError('limited PC scheduling comparison only')
@@ -327,10 +330,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     timed=sample=='stages' or hold or edge
     gain_probe=sample=='gain' or timed
     bus=sample=='bus' or gain_probe
-    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield')):
+    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','inline90','fair90')):
         raise ValueError('invalid PC pilot')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -344,12 +347,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                          sample in ('pending','stages')):
         raise ValueError('renderer trial is only for the isolated PC Home session')
     js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
-    metered=kind in ('wire','lead','plane','retire','yield')
-    with (bench(kind if kind in ('lead','plane','retire','yield') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    metered=kind in ('wire','lead','plane','retire','yield','inline90','fair90')
+    with (bench(kind if kind in ('lead','plane','retire','yield','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
+        if kind in ('inline90','fair90'):
+            # PC linker text shrank by exactly one disk sector. Keep the on-disk
+            # extent invariant, including a zero trailer outside every PE section.
+            from check90_pe import fixed_extent
+            dll=fixed_extent(dll)
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer)
         if tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback

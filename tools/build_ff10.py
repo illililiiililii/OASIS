@@ -84,7 +84,7 @@ def compile_phone(packets, output_root):
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False):
     if _bt90 and (not sw88 or _flow89 or _bench89 or OUT != WORK/'astra90/bt' or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
-    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield')):
+    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')
     if _bench89 is not None:
         if (not sw88 or not strict57 or OUT.parent!=WORK/'astra89' or not OUT.name.startswith('mtls89-')
@@ -376,9 +376,11 @@ void (*GetProcAddressW('''),
                 define('ce_aa_tls.c','OASIS_SW_BT90')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
-            elif _flow89 in ('plane','retire','yield'):
-                if _flow89 in ('retire','yield'):define('ce_aa_projection.c','OASIS_JOIN89')
+            elif _flow89 in ('plane','retire','yield','inline90','fair90'):
+                if _flow89 in ('retire','yield','inline90','fair90'):define('ce_aa_projection.c','OASIS_JOIN89')
                 if _flow89=='yield':define('ce_aa_projection.c','OASIS_YIELD89')
+                if _flow89 in ('inline90','fair90'):define('ce_aa_projection.c','OASIS_INLINE90')
+                if _flow89=='fair90':define('ce_aa_projection.c','OASIS_FAIR90')
                 define('ce_aa_video.c','OASIS_PLANE89')
                 define('ce_aa_projection.c','OASIS_PLANE89')
         build.ROOT = Path(root)

@@ -2286,6 +2286,9 @@ static int collect65(Projection *v, unsigned timeout)
 {
     Decode65 *job = v->aac65;
     if (!job || !job->pending) return 1;
+#ifdef OASIS_INLINE90
+    (void)timeout; /* queue65 has returned with an owner-local result. */
+#else
     unsigned state = WaitForSingleObject(job->done, timeout);
 #ifdef OASIS_PUMP65
     if (state == 258U && !timeout) {
@@ -2294,6 +2297,7 @@ static int collect65(Projection *v, unsigned timeout)
     }
 #endif
     if (state) return 0;
+#endif
     job->pending = 0;
     I30TrialChannels *c = v->shared_audio;
     o50(11,4,job->result,GetTickCount()-job->start);

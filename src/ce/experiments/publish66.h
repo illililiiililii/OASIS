@@ -15,9 +15,11 @@ static int publish66(void *context)
         job->slot >= MUSIC_DEPTH || c->pending[0] >= MUSIC_DEPTH ||
         (c->media_head+c->pending[0])%MUSIC_DEPTH != job->slot ||
         job->output != c->decoded[job->slot]) return 0;
+#ifndef OASIS_INLINE90
     unsigned state = WaitForSingleObject(job->done,0);
     if (state == 258U) return GetTickCount()-job->start < 250U;
     if (state) return 0;
+#endif
     job->pending = 0;
     if (job->result != 4096 || i30_trial_channels_receive(c,I30_MIX_MEDIA,
         job->session,(const uint8_t *)job->output,4096)) return 0;

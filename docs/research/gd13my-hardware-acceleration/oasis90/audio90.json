@@ -1,0 +1,92 @@
+[
+  {
+    "tag": "mtls89p901",
+    "source": "b50d6684d4974e86d6c5ac0846fcbbe0ec87254a735cfc43f29fce482dd468ca",
+    "kind": "retire",
+    "verdict": "baseline",
+    "concurrent_36_37_45": [
+      12,
+      10,
+      6
+    ],
+    "av_ticks": {
+      "to_first": 31152,
+      "in_progress": 5038,
+      "after_in": 113791,
+      "after_credit": 9844,
+      "total": 159825,
+      "guide_inside_after_credit": 762
+    },
+    "ratio": 0.1997,
+    "media_ratio": 0.2799,
+    "wall_seconds": 334.559,
+    "cpu_seconds": 317.547,
+    "video_frames": 42,
+    "video_ack_ms_max": 2494.379,
+    "video_ack_ms_median": 1348.473,
+    "video_ack_ticks": 322941,
+    "aac": 66,
+    "guidance": 12,
+    "goodbye": true
+  },
+  {
+    "tag": "mtls89p905",
+    "source": "852a1cd00c197e8dcbe69efa3a113d480c975731e7e006224d85eba348c1c06e",
+    "kind": "inline90",
+    "verdict": "REJECT: no video sent during guidance session 45",
+    "concurrent_36_37_45": [
+      1,
+      2,
+      0
+    ],
+    "av_ticks": {
+      "to_first": 9328,
+      "in_progress": 6292,
+      "after_in": 54344,
+      "after_credit": 10052,
+      "total": 80016,
+      "guide_inside_after_credit": 674
+    },
+    "ratio": 0.2358,
+    "media_ratio": 0.5591,
+    "wall_seconds": 309.469,
+    "cpu_seconds": 287.812,
+    "video_frames": 42,
+    "video_ack_ms_max": 4493.795,
+    "video_ack_ms_median": 1075.37,
+    "video_ack_ticks": 385131,
+    "aac": 66,
+    "guidance": 12,
+    "goodbye": true
+  },
+  {
+    "tag": "mtls89p907",
+    "source": "1eb0f26d1dae44c09ce315684f164a3509d9133507d8a69cdf20e84c11ac28f0",
+    "kind": "fair90",
+    "verdict": "REJECT: no video sent during guidance session 45",
+    "concurrent_36_37_45": [
+      1,
+      2,
+      0
+    ],
+    "av_ticks": {
+      "to_first": 9241,
+      "in_progress": 6802,
+      "after_in": 53560,
+      "after_credit": 11128,
+      "total": 80731,
+      "guide_inside_after_credit": 434
+    },
+    "ratio": 0.255,
+    "media_ratio": 0.5542,
+    "wall_seconds": 337.298,
+    "cpu_seconds": 314.328,
+    "video_frames": 42,
+    "video_ack_ms_max": 4110.564,
+    "video_ack_ms_median": 1252.764,
+    "video_ack_ticks": 383540,
+    "aac": 66,
+    "guidance": 12,
+    "goodbye": true
+  }
+]

@@ -31,6 +31,45 @@ typedef struct Decode65 {
 #endif
 } Decode65;
 
+#ifdef OASIS_INLINE90
+#if !defined(OASIS_JOIN89) || defined(OASIS_YIELD89)
+#error PC SW owner-only AAC comparison requires the guarded build
+#endif
+/* The single CE execution core may spend much longer scheduling a second
+ * worker than decoding one AU. Keep video asynchronous and the same one-slot
+ * publication barrier. Neither TLS storage nor an event is retained. */
+static Decode65 *open65(void)
+{
+    return LocalAlloc(0x40, sizeof(Decode65));
+}
+
+static void join65(Decode65 *job)
+{
+    if (job) LocalFree(job);
+}
+
+static int queue65(Decode65 *job, LC50 *lc, unsigned session, unsigned slot,
+                   const uint8_t *input, unsigned bytes, int16_t *output)
+{
+    if (!job || job->pending || !lc || !lc->step || !input || !output ||
+        !bytes || bytes >= sizeof(job->input)) return 0;
+    job->session = session;
+    job->slot = slot;
+    job->output = output;
+    job->bytes = bytes;
+    job->start = GetTickCount();
+    job->pending = 1;
+    o50(78, 4, slot, bytes);
+    job->result = lc->step(input, bytes, 1, output);
+    o50(79, 4, slot, job->result);
+#ifdef OASIS_FAIR90
+    /* Yield only when the AU is complete. A runnable picture worker
+     * gets a chance before the owner asks for another audio credit. */
+    if (job->result == 4096) Sleep(0);
+#endif
+    return job->result == 4096;
+}
+#else
 static uint32_t decode65(void *opaque)
 {
     Decode65 *job = opaque;
@@ -125,3 +164,4 @@ static int queue65(Decode65 *job, LC50 *lc, unsigned session, unsigned slot,
     return SetEvent(job->ready);
 #endif
 }
+#endif /* OASIS_INLINE90 */
