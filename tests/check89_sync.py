@@ -46,6 +46,9 @@ STATUS93={'Screen93'+label+at:('enhanced',mode,at,'path')
 DESKTOP93={'Desktop93'+label+'26':STATUS93['Screen93'+label+'26']
            for label in ('Base','Early','Boot')}
 DESKTOP93['Desktop95Media26']=('enhanced','media95','26','path')
+# A separate, earlier gear request. Keep the original 26M trial intact.
+DESKTOP93['Desktop93Base20']=STATUS93['Screen93Base20']
+DESKTOP93['Desktop95Media20']=('enhanced','media95','20','path')
 STATUS93.update(DESKTOP93)
 PROFILES.update(STATUS93)
 

@@ -1,0 +1,292 @@
+{
+  "renderer": "f781f769b389c54eddd083ed8d1cd851dcc0f6bf0a505b64f41a76df1559a9c2",
+  "physical": false,
+  "ticks_per_second": 32768,
+  "desktop": [
+    {
+      "mode": "original",
+      "hash": "7d028926e4e70a56567e8087d380a2ff09efde9689a124e2f08236998f5d4c21",
+      "pairs": 64,
+      "request": 20000203,
+      "clear": 21000101,
+      "bus": {
+        "alloc": 978847,
+        "dma": 995966,
+        "store_irq_pairs": 325,
+        "stores_after_clear": 323,
+        "last_store_after_clear": 1057850,
+        "pcr_off_after_clear": 1058024,
+        "release_after_clear": 1058351
+      },
+      "first8": "FAIL incomplete stock camera foreground",
+      "first_image": {
+        "seq": 3,
+        "edge": "dma",
+        "tick": 1002520,
+        "keys": 384000,
+        "warning": 0,
+        "guide": 0,
+        "count_match": true
+      },
+      "first_number": {
+        "seq": 3,
+        "edge": "dma",
+        "tick": 1002520,
+        "keys": 384000,
+        "warning": 0,
+        "guide": 0,
+        "count_match": true
+      },
+      "full": {
+        "seq": 10,
+        "edge": "dma",
+        "tick": 1025595,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick": 995966,
+          "keys": 0,
+          "warning": 0,
+          "guide": 0,
+          "count_match": false
+        },
+        {
+          "seq": 3,
+          "edge": "dma",
+          "tick": 1002520,
+          "keys": 384000,
+          "warning": 0,
+          "guide": 0,
+          "count_match": true
+        },
+        {
+          "seq": 10,
+          "edge": "dma",
+          "tick": 1025595,
+          "keys": 360777,
+          "warning": 8005,
+          "guide": 15218,
+          "count_match": true
+        }
+      ],
+      "before_dma": {
+        "requests": 1214,
+        "sectors": 2853,
+        "rb_sectors": 1643,
+        "host_ns": 71321300
+      },
+      "post_dma": {
+        "requests": 0,
+        "sectors": 0,
+        "rb_sectors": 0,
+        "host_ns": 0
+      },
+      "returned": true,
+      "first_s": 30.594482,
+      "first_minus_clear_ms": 80.017,
+      "first_during_R": false,
+      "full_s": 31.298676,
+      "full_minus_clear_ms": 784.21,
+      "full_during_R": false,
+      "operator": [
+        [
+          "consent",
+          12159542,
+          12159802
+        ],
+        [
+          "position",
+          16800000,
+          16800184
+        ],
+        [
+          "rear",
+          20000000,
+          20000203
+        ],
+        [
+          "clear",
+          21000000,
+          21000101
+        ],
+        [
+          "observe",
+          22000000,
+          22000013
+        ],
+        [
+          "end",
+          23500000,
+          23500137
+        ]
+      ],
+      "screenshots": {
+        "after": "0344d0ad6bdb34bf647efffce37d2493b0b5241fac65becba2a9ad4627851c0c",
+        "back": "01f5436c190536fa319c7c39025788be8b182cd9b7e204e1147eb659a260748e",
+        "camera": "79da451fe0c6fbbbca737aa5d6df81ccdf1bd99aed0c8282c55ce50cd9a2ac2d",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "a9da46a724b5ec5c55ceddc466708391c038e6d7e9999712fee68627b4a6fe6d"
+      },
+      "navigation_ready": false,
+      "record674": {
+        "offset": 77448368,
+        "length": 768081,
+        "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+        "first": 151266,
+        "last": 152766,
+        "request_span": [
+          934412,
+          943269
+        ],
+        "observed_sectors": 1501
+      },
+      "fat_reads": 1188,
+      "held_ticks": 999898
+    },
+    {
+      "mode": "media95",
+      "hash": "c4853a7d6d6b25f9e2ace0156a7df85f63f76c349dd6cfa139e2c257c66484b7",
+      "pairs": 64,
+      "request": 20000246,
+      "clear": 21000157,
+      "bus": {
+        "alloc": 47842,
+        "dma": 67381,
+        "store_irq_pairs": 289,
+        "stores_after_clear": 4,
+        "last_store_after_clear": 11273,
+        "pcr_off_after_clear": 12435,
+        "release_after_clear": 12832
+      },
+      "first8": "pass",
+      "first_image": {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 77344,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "first_number": {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 77344,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "full": {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 77344,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "changes": [
+        {
+          "seq": 1,
+          "edge": "dma",
+          "tick": 67381,
+          "keys": 0,
+          "warning": 0,
+          "guide": 0,
+          "count_match": false
+        },
+        {
+          "seq": 4,
+          "edge": "dma",
+          "tick": 77344,
+          "keys": 360777,
+          "warning": 8005,
+          "guide": 15218,
+          "count_match": true
+        }
+      ],
+      "before_dma": {
+        "requests": 24,
+        "sectors": 1691,
+        "rb_sectors": 1641,
+        "host_ns": 3959000
+      },
+      "post_dma": {
+        "requests": 0,
+        "sectors": 0,
+        "rb_sectors": 0,
+        "host_ns": 0
+      },
+      "returned": true,
+      "first_s": 2.360352,
+      "first_minus_clear_ms": -28154.51,
+      "first_during_R": true,
+      "full_s": 2.360352,
+      "full_minus_clear_ms": -28154.51,
+      "full_during_R": true,
+      "operator": [
+        [
+          "consent",
+          12159542,
+          12159609
+        ],
+        [
+          "position",
+          16800000,
+          16800228
+        ],
+        [
+          "rear",
+          20000000,
+          20000246
+        ],
+        [
+          "clear",
+          21000000,
+          21000157
+        ],
+        [
+          "observe",
+          22000000,
+          22000065
+        ],
+        [
+          "end",
+          23500000,
+          23500186
+        ]
+      ],
+      "screenshots": {
+        "after": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+        "back": "932dfca8998658bbd7ed3db6f5457db14d927c59f6dfdffc8394ddb43d500fde",
+        "camera": "a2dd9a4dc253fdb3d37f710caebe910546b38060a00813cf3931b9a5d1349404",
+        "consent": "21d766a3292db71964e010faaee1656fe60028a311a99fe8ba17942bb66c96b1",
+        "map": "b34d7b3a3d7ce1106fe27a7e6645921cc8df92ae0307c71832a0d126ca7d6259"
+      },
+      "navigation_ready": true,
+      "record674": {
+        "offset": 94470,
+        "length": 768081,
+        "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+        "first": 184,
+        "last": 1684,
+        "request_span": [
+          23343,
+          31935
+        ],
+        "observed_sectors": 1501
+      },
+      "fat_reads": 0,
+      "held_ticks": 999911
+    }
+  ],
+  "first_ticks_saved": 925176,
+  "full_ticks_saved": 948251
+}
