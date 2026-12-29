@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('reference','single','dispatch')][string]$Mode='reference',
+    [ValidateSet('reference','single','dispatch','cost')][string]$Mode='reference',
     [ValidateRange(1,99)][int]$Number=1
 )
 $ErrorActionPreference='Stop'
@@ -53,6 +53,10 @@ with tarfile.open(sys.argv[1]) as f:
 '@
 & $env:GD13MY_PYTHON -I -B -c $extract $archive $out
 if($LASTEXITCODE){throw 'Extraction failed'}
+if($Mode -eq 'cost'){
+    & $env:GD13MY_PYTHON -I -B tests/engine95_cost.py $source
+    if($LASTEXITCODE){throw 'Cost study source mismatch'}
+}
 if($Mode -eq 'dispatch'){
     & $env:GD13MY_PYTHON -I -B tests/engine92_dispatch.py $source
     if($LASTEXITCODE){throw 'Dispatch layout mismatch'}
