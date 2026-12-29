@@ -61,14 +61,14 @@ def fault_writes(cpu):
 
 
 @contextmanager
-def fault_registers(guest):
+def fault_registers(guest, *, observer=Snapshots):
     """Install exception read groups and CP15 writes only for this guest."""
     hooks = guest.guest_exceptions
     if hooks.snapshots is not None:
         raise ValueError('observer already present')
     with fault_writes(guest.cpu):
-        hooks.snapshots = Snapshots(guest.cpu)
+        hooks.snapshots = observer(guest.cpu)
         try:
-            yield
+            yield hooks.snapshots
         finally:
             hooks.snapshots = None

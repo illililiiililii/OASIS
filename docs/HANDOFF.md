@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 21:06 KST · [PC50 ARM 관측](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) Walk921은 내비 253.432초. Python 7장 일치, Fast 대비 FM 2픽셀 차이, 최초 홈 지연 실패 유지. 실폰 창 유지.
+
 - OASIS 90 · PC 전용 선택 경로 [bt-fast](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 기존 PC50 실폰 창 유지, 정상 전환 전까지 중복 실행 금지. CE 합성 42장 일치, UTC 거절 1건, AAC 버스 후속 필요.
 
 - OASIS 90 · 12월 29일 20:54 KST. 실폰 AA 유지 상태에서 BT 재연결 2회, 수동·조건부 복구 후 각각 95/95, 112/112 출력 동시 확인. [재검산과 범위](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 기존 실폰 창과 E: 유지.

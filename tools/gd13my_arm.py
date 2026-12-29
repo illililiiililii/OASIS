@@ -237,14 +237,18 @@ class GuestExceptions:
 
     def interrupt(self, cpu, number, _):
         snapshots = self.snapshots
-        if snapshots is None:
-            cpsr = cpu.reg_read(UC_ARM_REG_CPSR)
-            pc = cpu.reg_read(UC_ARM_REG_PC)
-            lr = cpu.reg_read(UC_ARM_REG_LR)
+        observe = getattr(snapshots, 'instruction', None)
+        if observe is not None:
+            cpsr, pc, lr, source, op = observe(cpu)
         else:
-            cpsr, pc, lr = snapshots.context(cpu)
-        source = translate(cpu, pc)
-        op = None if cpsr & 0x20 else translated_instruction(cpu, source)
+            if snapshots is None:
+                cpsr = cpu.reg_read(UC_ARM_REG_CPSR)
+                pc = cpu.reg_read(UC_ARM_REG_PC)
+                lr = cpu.reg_read(UC_ARM_REG_LR)
+            else:
+                cpsr, pc, lr = snapshots.context(cpu)
+            source = translate(cpu, pc)
+            op = None if cpsr & 0x20 else translated_instruction(cpu, source)
         event = {'kind': 'arm_exception', 'number': number, 'pc': hx(pc), 'lr': hx(lr), 'cpsr': hx(cpsr),
                  'opcode': hx(op) if op is not None else None}
         if op is not None and source and source.physical is not None:

@@ -30,3 +30,11 @@
 - `python -B -m check92_profile alone89mapSample92X`, `python -B -m check92_fault alone89mapFault92X`
 - `python -B -m check92_play mtls89p92faultX`, 이후 각 `check89_bus`, `check89_attenuation`, `check89_chain`, `check89_rounds`, `check89_credit`에 동일 태그를 준다.
 - 기존 기록의 검산은 `python -B -m check92_report`, 단위 시험은 `python -B -m unittest test_fault92 test_oasis89_snap test_oasis89_cp`.
+
+## 21:06 KST · PC50 예외 진입부의 읽기 비용
+
+- [Win64 읽기 모듈](../../../../tests/pc92_walk.c)이 Unicorn의 동일한 레지스터·메모리 API로 CPSR, PC, LR, CP15, L1·L2와 명령을 원래 순서로 읽는다. 이전 매핑이나 명령을 저장하지 않는다. 권한·예외 판정과 모든 쓰기, 반복 중지, 시계와 IRQ는 기존 경로다. 실행 스레드·엔진·DLL 해시가 고정된다. 일반 실행기는 그대로다.
+- Visual Studio 18.9.2 x64와 현재 Unicorn 2.1.4에서 두 번 같은 SHA-256이 생성됐다. 1,680회 값 비교, 실제 페이지 교체, 명령 수정, 비활성 MMU, 중복·다른 스레드 및 데이터·인출 예외 전달 결과와 중단을 확인했다. 관련 단위 시험 20개 통과.
+- [결과](walk92.json)에서 별도 Walk921은 내비 준비 253.432초, 메뉴 전 과정 286.472초, CPU 271.250초다. 직전 Fault921은 264.678초, 300.97초, 285.203초였다. 두 시험 모두 기존 실폰 창과 동시 실행한 단일 표본이다. 입력에서 FM 확정까지 6.556초, 이어서 내비 지도 확정까지 5.546초로 느리다.
+- **정밀 화면 대조 실패 및 초기 홈 제한 실패**. 초기 홈 확정 29.851 가상초, 설정 차이 0개. 7장 모두 초기 Python 대조와 일치한다. Fast와 Fault921 기준 각각 6장이 일치하고 FM 시계 테두리 (321,16), (322,16) 두 픽셀이 다르다. 검사는 그대로 두고 관측값을 별도 기록했다. 사용자용 기본 모드로 승격하지 않았다.
+- 로컬 PC 전용 빌드는 `pwsh -NoProfile -File tests/build92_walk.ps1` 이후 `python -B -m unittest test_walk92 test_fault92 test_oasis89_snap test_oasis89_cp`로 확인한다. 새 측정에는 `python -B -m check92_walk alone89mapWalk92X`를 사용한다. 기존 921 기록은 `python -B -m check92_walk_report`로 읽는다.

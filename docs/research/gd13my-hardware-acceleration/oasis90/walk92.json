@@ -1,0 +1,68 @@
+{
+  "tag": "alone89mapWalk921",
+  "early": false,
+  "initial_guest_s": 29.851,
+  "settings_changed": 0,
+  "first_lcd_frame": 24.297,
+  "navigation_ready": 253.432,
+  "cpu_s": 271.25,
+  "elapsed_s": 286.4716,
+  "next_ms": [
+    1019.14,
+    2334.3,
+    88.74,
+    115.95,
+    83.3
+  ],
+  "confirmed_ms": [
+    6556.0,
+    5545.73,
+    2370.4,
+    2237.02,
+    2205.5
+  ],
+  "comparison": {
+    "Time90Python": {
+      "identical": true,
+      "differences": {},
+      "navigation_ready_s": 310.8,
+      "cpu_s": 335.609,
+      "elapsed_s": 352.5242
+    },
+    "Time90Fast": {
+      "identical": false,
+      "differences": {
+        "station": {
+          "rect": [
+            321,
+            16,
+            323,
+            17
+          ],
+          "n": 2
+        }
+      },
+      "navigation_ready_s": 291.897,
+      "cpu_s": 314.234,
+      "elapsed_s": 330.1001
+    },
+    "Fault921": {
+      "identical": false,
+      "differences": {
+        "station": {
+          "rect": [
+            321,
+            16,
+            323,
+            17
+          ],
+          "n": 2
+        }
+      },
+      "navigation_ready_s": 264.678,
+      "cpu_s": 285.203,
+      "elapsed_s": 300.9686
+    }
+  },
+  "passed": false
+}
