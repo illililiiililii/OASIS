@@ -1,0 +1,196 @@
+{
+  "edition": "bt-guide",
+  "physical": false,
+  "reference": {
+    "shadow": true,
+    "checks": 3196082,
+    "clean": 2696394,
+    "timer_hits": 80845,
+    "unannounced_changes": 0
+  },
+  "candidate": {
+    "shadow": false,
+    "checks": 3202156,
+    "clean": 2700754,
+    "timer_hits": 81328,
+    "shadow_source": "e7c41039f04fdda5460c7cd8b3263ad35ffa330f810744100086b7c337a7d1ae"
+  },
+  "runs": [
+    {
+      "source": "3b5662d310d8f214f359f131732e15d427b7665fe33fe8eb22408187b9e52fc8",
+      "number": 7,
+      "boot": {
+        "first_lcd_frame": 28.635,
+        "navigation_ready": 307.747
+      },
+      "start_to_ready": 330.183,
+      "input_to_change_ms": [
+        3758.598,
+        2859.911,
+        5903.905,
+        3461.567,
+        3211.767,
+        6203.248
+      ],
+      "input_to_target_ms": [
+        3792.626,
+        10613.303,
+        5939.627,
+        3496.552,
+        8675.578,
+        6203.248
+      ],
+      "guest_ticks_32768": [
+        176442,
+        503895,
+        259811,
+        143409,
+        415807,
+        260595
+      ],
+      "controls_cpu_s": 53.4689,
+      "changed_vs_12": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "input_sum_ms": 38720.934
+    },
+    {
+      "source": "4b1e993a28fce69070cba0866129756ce5e843c60dc623e201bd51f3fd884cd6",
+      "number": 8,
+      "boot": {
+        "first_lcd_frame": 26.251,
+        "navigation_ready": 283.612
+      },
+      "start_to_ready": 306.963,
+      "input_to_change_ms": [
+        3561.853,
+        3426.994,
+        6341.697,
+        3466.537,
+        2774.025,
+        5691.76
+      ],
+      "input_to_target_ms": [
+        3595.706,
+        11673.518,
+        6377.4,
+        3508.362,
+        9416.176,
+        5691.76
+      ],
+      "guest_ticks_32768": [
+        190600,
+        501801,
+        257451,
+        141313,
+        413449,
+        261645
+      ],
+      "controls_cpu_s": 57.2188,
+      "changed_vs_12": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "input_sum_ms": 40262.922
+    },
+    {
+      "source": "e7c41039f04fdda5460c7cd8b3263ad35ffa330f810744100086b7c337a7d1ae",
+      "number": 11,
+      "boot": {
+        "first_lcd_frame": 27.809,
+        "navigation_ready": 296.746
+      },
+      "start_to_ready": 317.515,
+      "input_to_change_ms": [
+        3714.457,
+        3339.41,
+        5407.263,
+        769.364,
+        7797.618,
+        5324.898
+      ],
+      "input_to_target_ms": [
+        3714.457,
+        10851.436,
+        5442.004,
+        2971.534,
+        7836.141,
+        5324.898
+      ],
+      "guest_ticks_32768": [
+        193485,
+        504160,
+        259809,
+        136592,
+        413712,
+        259284
+      ],
+      "controls_cpu_s": 53.375,
+      "changed_vs_12": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "input_sum_ms": 36140.47
+    },
+    {
+      "source": "77f725830d4c2260de45f30e83fc167bc7209a5cd758be87d414a97d956a98d5",
+      "number": 12,
+      "boot": {
+        "first_lcd_frame": 25.672,
+        "navigation_ready": 278.841
+      },
+      "start_to_ready": 299.377,
+      "input_to_change_ms": [
+        3812.023,
+        2889.672,
+        5238.62,
+        169.819,
+        7886.823,
+        5026.021
+      ],
+      "input_to_target_ms": [
+        3812.023,
+        9691.846,
+        5238.62,
+        2321.475,
+        7886.823,
+        5026.021
+      ],
+      "guest_ticks_32768": [
+        173560,
+        505998,
+        259809,
+        107491,
+        418169,
+        259284
+      ],
+      "controls_cpu_s": 52.5,
+      "changed_vs_12": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "input_sum_ms": 33976.808
+    }
+  ]
+}

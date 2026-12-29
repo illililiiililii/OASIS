@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 04:31 KST · camBaseDesktop1 고정 PC52 시점 대조 확인 후 camEarlyDesktop1. 별도 가상 CE 검사 중 일반 실행 기준을 겹쳐 돌리지 않는다. 실폰 live14 그대로 유지.
+
 - 04:19 KST · eventsTrial1과 PC52 실폰 분리 유지. PC52 후방 배치 비교, 안내음 정체 및 첫 음악 무음 시간의 원인 분리. 실폰 창 live14는 사용자 조작용.
 
 - 04:16 KST · outputs7 및 meter14-1 동시 신호, PC52 실폰 AA 설정 유지. eventsTrial1 완료 후 가상 PC52 후방과 carry93 통합 부팅. live14에 자동 입력 금지.

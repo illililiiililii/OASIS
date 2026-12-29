@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:31 KST · [IRQ 이벤트 경계 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 7장 대조 0픽셀 차이, 299.377초 준비. PC52 실폰에 미적용. live14 활성.
+
 - 04:19 KST · [실폰 재연결과 BT 재생](research/gd13my-hardware-acceleration/oasis90/SINK92.md). PC52 live14, 인증 9.016초, 첫 영상 10.016초. 211초 0.38267배와 LCD 497회 변경. PC52 사용자 창 유지.
 
 - 04:16 KST · [34번 상태 화면과 수동 AA 복귀](research/gd13my-hardware-acceleration/oasis90/STATUS92.md) 20장 원본 및 이전 실패 재검산. PC52 live14 실폰 안심주행 유지. 04:16 별도 eventsTrial1 비교 시작.
