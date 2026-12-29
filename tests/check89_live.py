@@ -187,7 +187,7 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
         parts,sectors=read_sectors(image,js)
         proof=None
         paint_tag=tag.removeprefix('compare89sync')
-        from check89_sync import PAINT
+        from check89_sync import PAINT,STATUS93
         if paint_tag in PAINT:
             when,direct=PAINT[paint_tag]
             if not replay or profile!='select89' or mode!='original' or panel!='path' or at!=when:
@@ -202,6 +202,11 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             sectors,proof,app=overlay(image,parts,sectors,app)
         elif mode!='original':
             sectors,proof=relocate(image,parts,sectors,mode,app)
+        if paint_tag in STATUS93:
+            if not replay or (profile,mode,at,panel)!=STATUS93[paint_tag]:
+                raise ValueError('isolated PC52 camera comparison only')
+            from check93_cam93 import overlay
+            proof,app=overlay(image,parts,sectors,app,mode,proof)
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs)==app
             rb=runs(describe(fs,compact=profile=='slim89')[0])

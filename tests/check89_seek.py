@@ -12,10 +12,16 @@ from retheme_gd13my_gcf import index_layout
 def correlate(tag):
     if not __debug__ or not tag.isalnum() or not tag.startswith('compare89'):
         raise ValueError('tag or assertions')
-    folder=ROOT/tag
+    proof=json.loads((DOC/'oasis89'/(tag+'.json')).read_bytes())
+    return match_trace(ROOT/tag,proof)
+
+
+def match_trace(folder,proof):
+    """Use a freshly verified camera trace without writing the historical report."""
+    if not __debug__ or folder.parent!=ROOT or not folder.name.isalnum() or not folder.name.startswith('compare89'):
+        raise ValueError('fixture or assertions')
     read=lambda n:json.loads((folder/(n+'.json')).read_bytes())
     meta=read('input89')
-    proof=json.loads((DOC/'oasis89'/(tag+'.json')).read_bytes())
     assert proof['hash']==sha256((folder/'rear86.jsonl').read_bytes()).hexdigest()
     assert proof['full'] and proof['profile']==meta['profile'] and proof['mode']==meta['mode']
     t=proof['request']

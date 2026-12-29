@@ -37,15 +37,27 @@ PAINT={name+suffix:(when,direct)
        for name,direct in (('PaintControl',False),('PaintDirect',True))}
 for key,(when,_) in PAINT.items():PROFILES[key]=('select89','original',when,'path')
 
+# Same .061 enhanced source and cluster layout, with PC52 on both sides.
+# These runs do not enrol a phone or write the persistent user disk.
+STATUS93={'Screen93'+label+at:('enhanced',mode,at,'path')
+          for label,mode in (('Base','original'),('Early','hot'),('Boot','boot'))
+          for at in ('20','26')}
+# Separate PC52 desktop timeline. Do not retime the stock-contact trials.
+DESKTOP93={'Desktop93'+label+'26':STATUS93['Screen93'+label+'26']
+           for label in ('Base','Early','Boot')}
+STATUS93.update(DESKTOP93)
+PROFILES.update(STATUS93)
+
 # Separate fixture. Keep all previous consent trials and failures intact.
 MATCHED=('Stock','Basic','Select','Undo','First','FirstUndo')
 for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
 
 
 def contact(key):
-    from check89_inputs import FACTORY_CONTACT,CONTACT
+    from check89_inputs import FACTORY_CONTACT,CONTACT,DESKTOP_CONTACT93
     if key not in PROFILES:raise ValueError('unknown trace')
-    return FACTORY_CONTACT if key in {'Restore90','FirstRestore90',*PAINT,*('Ref'+k for k in MATCHED)} else CONTACT
+    if key in DESKTOP93:return DESKTOP_CONTACT93
+    return FACTORY_CONTACT if key in {'Restore90','FirstRestore90',*PAINT,*STATUS93,*('Ref'+k for k in MATCHED)} else CONTACT
 
 
 def main(name):

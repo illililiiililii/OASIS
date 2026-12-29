@@ -9,9 +9,14 @@ CONTACT=6748686  # first observed consent touch, compare89gc89hold20
 FACTORY_CONTACT=7586601  # consent in stock26.out, unmodified stock .061
 
 
+# The first sampled PC52 live14 tick containing the real consent touch.
+# Distinct user-order scenario, not a replacement for the .061 gate.
+DESKTOP_CONTACT93=12159542
+
+
 class Replay:
     def __init__(self,contact=CONTACT):
-        if contact not in (CONTACT,FACTORY_CONTACT):raise ValueError('unrecorded contact')
+        if contact not in (CONTACT,FACTORY_CONTACT,DESKTOP_CONTACT93):raise ValueError('unrecorded contact')
         self.contact=contact
         self.log=[]
 
