@@ -1,0 +1,53 @@
+{
+  "profile": 52,
+  "driver": "retire",
+  "peer": "synthetic",
+  "physical": false,
+  "assisted": true,
+  "same_session": true,
+  "focus": [
+    1,
+    2,
+    1
+  ],
+  "audio": 66,
+  "guidance": 12,
+  "video": 42,
+  "manual_micom_key": true,
+  "notices": [
+    [
+      "map_return93",
+      true
+    ],
+    [
+      "map_return93",
+      false
+    ]
+  ],
+  "images": {
+    "home": "b249ee0cadb0b8ab2b9a5c7a1a2ddb12b2059a753641a58e24dcc648b27717b2",
+    "before": "01d89693cd28c4655460cd7d0fb0e7c404edc9a33dbc899d57eedb5d8590789b",
+    "map": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+    "map-home": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+    "menu-contact": "a22ef98f7292fc154f2e6367233ca631ce78c5bc73af42a51793a3033209de12",
+    "visit0-menu": "595e2fdf365a40fb3a37d2dcaef393ede86cf6f93c2a110bb2035d1663151045",
+    "visit1-setting": "b3121b2646b7ae2ffb3fc1060d709d4435b04b291cacd3fa91df3d33988386e4",
+    "visit2-other": "457becc71b9b949be0a9c62117ca8bb9d8272e4981867e57917b2e82c46a13ea",
+    "visit3-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+    "visit4-start": "7bd81b75bc3a4e89760796f45001f9ce8fd884fbbcb128d8564c457c55f8d1cb",
+    "visit5-connection": "9b602e6a4e01d94bf7a6f8deab51c34f931eeeedda340dc386a16aef8f56488c",
+    "visit6-info": "84247375ced1a36e2513c690891c70971375bda0137cff69030f9bed365e981a",
+    "visit7-status": "fadd9d7f050bd5de8423ac067b80e8d8a236bb3ce654e32924db1e612143081b",
+    "visit8-info": "84247375ced1a36e2513c690891c70971375bda0137cff69030f9bed365e981a",
+    "visit9-connection": "9b602e6a4e01d94bf7a6f8deab51c34f931eeeedda340dc386a16aef8f56488c",
+    "visit10-start": "7bd81b75bc3a4e89760796f45001f9ce8fd884fbbcb128d8564c457c55f8d1cb",
+    "visit11-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+    "missing-manual-key": "6718b43e0532992cd011af892bcf6b29fc732a6bae405d0a97fe5136652dec72",
+    "granted": "6718b43e0532992cd011af892bcf6b29fc732a6bae405d0a97fe5136652dec72",
+    "back": "940478b3c00c2731bf95c72e44a33dab1fbf0cdf4aa257a85bb3ad9203af95c1"
+  },
+  "grant_ticks": 25837,
+  "last_frame_ticks": 101610,
+  "map_button_returned": false,
+  "goodbye": true
+}

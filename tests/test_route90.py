@@ -23,6 +23,28 @@ class Status(Live, Synthetic):
 
 class Route(unittest.TestCase):
     @patch('oasis90_fast.metric')
+    def test_missing_map_hint_requires_same_parked_session(self,log):
+        from oasis90_fast import MapReturn93
+        run=Status()
+        run.map_return93=MapReturn93(run.messages)
+        def observe(*keys):
+            for key in keys:
+                label,=[k for k,v in EVENTS.items() if v==key]
+                for byte in label:
+                    run.uart.output.append(byte)
+                    run.service_usb_test()
+            return [v for k,v in (run.messages.get_nowait() for _ in range(run.messages.qsize()))
+                    if k=='map_return93']
+        self.assertEqual(observe('map-owner','map-blocked','yield','map-owner','map-blocked'),[])
+        prefix=('map-park','yield','map-owner')
+        for end in ('attach','release','goodbye','cleanup','resume','end-D','map-left','map-child'):
+            self.assertEqual(observe(*prefix,end,'map-blocked'),[])
+        self.assertEqual(observe(*prefix,'map-blocked','map-blocked','map-owner'),[True])
+        self.assertEqual(observe('map-resuming','resume','map-blocked'),[False])
+        self.assertEqual(observe(*prefix,'map-blocked','release','cleanup'),[True,False])
+        self.assertFalse(any(key.startswith('map-') for key in run.counts90))
+
+    @patch('oasis90_fast.metric')
     def test_fragmented_partial_and_repeated_serial(self, log):
         for mode in ('bt', 'usb'):
             run = Status()

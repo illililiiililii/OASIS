@@ -270,7 +270,7 @@ def test_media(edition):
     lab=edition=='reference'
 
     def machine(name,messages,pointer,menu,closing,panel,*unused):
-        channel.append((messages,panel))
+        channel.append((messages,panel,menu))
         if not lab:
             messages.put(('fault','AA 시작 중 USB 응답 지연'))
             messages.put(('usb',VERSION_CABLE))
@@ -282,12 +282,15 @@ def test_media(edition):
         if not channel:
             test.after(40,exercise,index)
             return
-        messages,panel=channel[0]
+        messages,panel,menu=channel[0]
         children=[c for f in test.winfo_children() for c in f.winfo_children()]
         labels=[c.cget('text') for c in children if isinstance(c,tk.Label)]
         buttons={c.cget('text'):c for c in children if isinstance(c,tk.Button)}
         if index==0:
             assert '미디어' not in buttons
+            if edition=='bt-status':
+                assert '내비 메뉴' in buttons and not menu.is_set()
+                messages.put(('map_return93',True))
             if not lab:
                 assert operator.CABLE_STATUS in labels and operator.CABLE_ACTION in labels
                 assert not any('응답 지연' in line for line in labels)
@@ -299,8 +302,19 @@ def test_media(edition):
             assert '기기 분리 · USB 재열거 대기' in labels
             buttons['후방 진입'].invoke()
             buttons['현재 미디어'].invoke()
+            if edition=='bt-status':
+                assert '내비 메뉴' not in buttons
+                buttons['AA 복귀 (F2)'].invoke()
+                assert not menu.is_set()
             assert buttons['후방 진입'].cget('text')=='후진 해제'
             buttons['후방 진입'].invoke()
+            if edition=='bt-status':
+                buttons['AA 복귀 (F2)'].invoke()
+                assert menu.is_set()
+                menu.clear()
+                messages.put(('map_return93',False))
+        elif index==2 and edition=='bt-status':
+            assert '내비 메뉴' in buttons and not menu.is_set()
         while not panel.empty():
             sent.append(panel.get_nowait())
         test.update_idletasks()

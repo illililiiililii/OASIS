@@ -200,6 +200,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                        controls=panel, display_mode=2, phone_port=phone,
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
                        virtual_radio=True, virtual_dmb=True, dmb_connected=False)
+        if edition=='bt-status':
+            from oasis90_fast import MapReturn93
+            guest.map_return93=MapReturn93(messages)
         fm_powerup(guest.micom)
         guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
         stack.callback(guest.stock_renderer.close)
@@ -410,12 +413,13 @@ def launch(edition):
         canvas.bind(event, lambda e, p=phase: contact(e, p))
     root.bind('<FocusOut>', release)
     reverse, dmb = tk.BooleanVar(), tk.BooleanVar()
+    return93 = tk.BooleanVar()
 
     def send(key):
         nonlocal sent_at
         if frame is None or closing.is_set():
             return
-        if key == 'current-av' and reverse.get():
+        if (key == 'current-av' or (key=='menu' and return93.get())) and reverse.get():
             note.set('후방 화면 종료 후 다시 눌러 주세요')
             return
         sent_at = monotonic()
@@ -447,6 +451,8 @@ def launch(edition):
                                bg='#233f5d', fg='white', relief='flat', activebackground='#467db2',
                                activeforeground='white', pady=4, bd=0)
             button.grid(row=row, column=col, padx=2, pady=2, sticky='ew')
+            if key=='menu':
+                navi_button=button
             if key == 'reverse':
                 gear = button
                 gear.configure(bg='#205c94')
@@ -590,6 +596,10 @@ def launch(edition):
                     metric('map GL', data[0])
                 elif kind == 'codec92' and edition in PLANAR:
                     device.set(map_device + '  ·  ' + data)
+                elif kind == 'map_return93' and edition=='bt-status':
+                    return93.set(data)
+                    navi_button.configure(text='AA 복귀 (F2)' if data else '내비 메뉴',
+                                          bg='#205c94' if data else '#233f5d')
                 elif kind == 'menu':
                     note.set(data)
                 elif kind == 'failed':

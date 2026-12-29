@@ -305,6 +305,13 @@ PROMPT_STATE92 = {
     'guide-7': '수신 처리',
 }
 EVENTS.update({f'O92 guide {event[-1]}.'.encode('ascii'):event for event in PROMPT_STATE92})
+MAP_MARKS93 = {
+    b'O62 park\r\n':'map-park', b'O89 identity\r\n':'map-owner',
+    b'O63 display\r\n':'map-blocked', b'O62 resume\r\n':'map-resuming',
+    b'O63 child\r\n':'map-child', b'O63 created\r\n':'map-created',
+    b'O63 shot\r\n':'map-left',
+}
+EVENTS.update(MAP_MARKS93)
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1
 
@@ -332,6 +339,31 @@ END_NOTES = {
 }
 
 
+class MapReturn93:
+    """Inform the operator only. Never issue keys, request focus or rebind windows."""
+    def __init__(self,messages):
+        self.messages=messages
+        self.phase=0
+
+    def observe(self,event):
+        old=self.phase
+        if event in ('attach','release','cleanup','goodbye','frame','resume','map-resuming',
+                     'output','version-failed','rejected','incomplete','receive') or event in EXIT92:
+            self.phase=0
+        elif event=='map-park':
+            self.phase=1
+        elif event=='yield' and old==1:
+            self.phase=2
+        elif event in ('map-child','map-created','map-left') and old>=2:
+            self.phase=2
+        elif event=='map-owner' and old==2:
+            self.phase=3
+        elif event=='map-blocked' and old==3:
+            self.phase=4
+        if (old==4)!=(self.phase==4):
+            self.messages.put(('map_return93',self.phase==4))
+
+
 class Live:
     """Parse a bounded overlap once. Never print serial data or message payloads."""
     meter90 = 0
@@ -340,6 +372,7 @@ class Live:
     counts90 = None
     end90 = None
     prompt92 = None
+    map_return93 = None
     detail90 = None
     cleanup90 = False
     awaiting90 = False
@@ -443,6 +476,10 @@ class Live:
         for match in MARK.finditer(serial, self.checked90):
             self.checked90 = match.end()
             event = EVENTS[match.group()]
+            if self.map_return93 is not None:
+                self.map_return93.observe(event)
+            if event.startswith('map-'):
+                continue
             self.counts90[event] += 1
             if event == 'sw-picture':
                 # CE accepted a software picture with a paint target. This
