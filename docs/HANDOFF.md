@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06시 40분 KST · [PC52 미디어 전환](research/gd13my-hardware-acceleration/oasis90/FEATURES.md). FM2 복귀 정상, DMB 선택 뒤 36초 정체. av95c에서 추가 입력을 늦추고 관찰 중.
+
 - 06시 33분 KST · [PC 영상 장치 수명](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) 4건 수정. 192세션 검증 완료. 진행 중인 av95b와 실폰 live16 분리 유지.
 
 - 06시 22분 KST · [live16 표시 정체](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 실폰 재생 종료 후 217.35초간 Tk 표시 0, 수신 565. PC52 bt-queue95에만 Win32 주기 메시지 적용.

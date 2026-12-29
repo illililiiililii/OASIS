@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- PC52 가상 튜너의 연결과 RF 수신을 분리해 비교했다. 두 조건 모두 12단계 중 5단계 표시 불일치, 3번은 부분 구현 유지.
+
 - 06시 33분 KST · [PC 영상 중단과 재개방](research/gd13my-hardware-acceleration/oasis90/lifetime95.json) 5184장 대조, 96 정상·48 거절·48 중단. 관련 단위 검사 343개 통과.
 
 - 06시 22분 KST · [재생과 창](research/gd13my-hardware-acceleration/oasis90/ui95.json) 재생 60.21초 0.45914배속, BT와 Windows 1202/1206. 가상 대기 시험 1351~1361→120~121ms, 실제 창 정체 해결 여부 미확인.

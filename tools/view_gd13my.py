@@ -257,13 +257,14 @@ class WindowedRun(KernelRun):
     vehicle_sensors = None
     radio = None
     dmb = None
+    dmb_rf_only = False
 
     def __init__(self, image, card, messages, pointer, menu_button, closing, output, *, omap_public_rom=None,
                  display_mode=3, assist_navi_start=False, assist_touch_calibration=False, phone_port=None,
                  controls=None, projection=None, auto_calibrate=False, boot_trace=False, usb_clock_units=None,
                  live_png=False, musb=None, micom_version=None, rtc=None, virtual_gps=False,
                  virtual_bluetooth=False, virtual_camera=False, gps_pulses_per_km=4000, virtual_radio=False,
-                 virtual_dmb=False, dmb_transport=b'', gps_protocol='nmea', dmb_connected=True):
+                 virtual_dmb=False, dmb_transport=b'', gps_protocol='nmea', dmb_connected=True, dmb_rf_only=False):
         self.touch = TouchController()
         self.gps_uart = None
         self.gps_protocol = gps_protocol
@@ -295,8 +296,12 @@ class WindowedRun(KernelRun):
             from gd13my_dmb_tuner import IncDmbTuner
 
             self.dmb = {0x40: IncDmbTuner(transport=dmb_transport), 0x41: IncDmbTuner(primary=False)}
+            self.dmb_rf_only = dmb_rf_only
             for tuner in self.dmb.values():
-                tuner.configure(dmb_connected)
+                if dmb_rf_only:
+                    tuner.set_signal(dmb_connected)
+                else:
+                    tuner.configure(dmb_connected)
         super().__init__(image, 'gd13my', 'boot', guest_exceptions=True, virtual_timer=True,
                          card=card, display=True, timer_irq=True, boot_trace=boot_trace, touch=self.touch,
                          omap_public_rom=omap_public_rom, musb=phone_port.controller if phone_port else musb,
@@ -403,7 +408,10 @@ class WindowedRun(KernelRun):
                 self.rear_camera.decoder.signal = pressed
             elif name == 'dmb-input' and self.dmb is not None:
                 for tuner in self.dmb.values():
-                    tuner.configure(pressed)
+                    if self.dmb_rf_only:
+                        tuner.set_signal(pressed)
+                    else:
+                        tuner.configure(pressed)
             elif name == 'radio-band' and self.radio is not None:
                 self.radio.select(pressed)
                 self.micom.panel_source('radio', True)

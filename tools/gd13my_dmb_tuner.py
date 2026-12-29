@@ -51,6 +51,7 @@ class IncDmbTuner:
         self.transport_start = None
         self.next_transport_tick = 0
         self.present = True
+        self.signal = True
         self.ensemble = test_ensemble()
         self.registers = {}
         self.ticks = 0
@@ -63,7 +64,7 @@ class IncDmbTuner:
 
     @property
     def locked(self):
-        return (self.present and self.acquisition_start is not None and
+        return (self.present and self.signal and self.acquisition_start is not None and
                 self.ticks - self.acquisition_start >= self.timer_hz // 10)
 
     @property
@@ -76,6 +77,15 @@ class IncDmbTuner:
             self.registers.clear()
             self.acquisition_start = None
             self.stop_started = None
+
+    def set_signal(self, enabled):
+        """Change RF reception without removing the tuner from the I2C bus."""
+        if self.signal != enabled:
+            self.signal = enabled
+            # A fresh tune must acquire its own lock. Do not reuse TS data
+            # or invalidate the guest's existing register configuration.
+            self.acquisition_start = self.transport_start = None
+            self.transport_position = self.next_transport_tick = 0
 
     def service(self, ticks, hz):
         self.ticks, self.timer_hz = ticks, hz
@@ -142,7 +152,7 @@ class IncDmbTuner:
             self.lock_requests += 1
             tuning = bytes(self.registers.get(address, 0) & 255 for address in
                            range(self.RF_TUNING.start, self.RF_TUNING.stop))
-            self.acquisition_start = self.ticks if self.primary and tuning == self.RF_TEST_CHANNEL else None
+            self.acquisition_start = self.ticks if self.primary and self.signal and tuning == self.RF_TEST_CHANNEL else None
 
     def status(self):
         return {'present': self.present, 'phy_locked': self.locked,
