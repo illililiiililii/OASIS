@@ -27,6 +27,16 @@ class Boundaries(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 active(LOG.replace(key,b'absent'))
 
+    def test_standby_requires_a_prior_claim(self):
+        ready = LOG.replace(b'bt-pcm', b'bt-ready').replace(
+            b'pictures91', b'video92 11.42 1 0 34 0 2.5 3.2\npictures91')
+        marker = b'phone92 claimed\n'
+        good = ready.replace(b'A2DP91 open', b'phone92 unavailable\n'+marker+b'A2DP91 open')
+        self.assertEqual(active(good)['pc_video'],34)
+        for bad in (ready, ready+marker, good+marker, ready.replace(b'AA90 frame', marker+b'AA90 frame')):
+            with self.assertRaises(ValueError):
+                active(bad)
+
     def test_quick_desktop_requires_matching_active_video(self):
         quick = LOG.replace(b'bt-pcm',b'bt-fast')
         with self.assertRaises(ValueError):

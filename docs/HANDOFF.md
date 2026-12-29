@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 21:20 KST · [bt-ready와 실제 PC50 홈](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 왼쪽 실폰 투사, 오른쪽 준비 창. 기존 USB 잠금 거절을 직접 확인했다. 실폰 정상 인계 전까지 기존 연결을 유지한다.
+
 - 21:06 KST · [PC50 ARM 관측](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) Walk921은 내비 253.432초. Python 7장 일치, Fast 대비 FM 2픽셀 차이, 최초 홈 지연 실패 유지. 실폰 창 유지.
 
 - OASIS 90 · PC 전용 선택 경로 [bt-fast](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 기존 PC50 실폰 창 유지, 정상 전환 전까지 중복 실행 금지. CE 합성 42장 일치, UTC 거절 1건, AAC 버스 후속 필요.

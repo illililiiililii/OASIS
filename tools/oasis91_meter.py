@@ -15,10 +15,12 @@ ROOT = Path(__file__).resolve().parents[2] / 'Workspace' / 'astra90'
 def active(data):
     """Reject a stale session even between two five-second counter reports."""
     # The receiver can open before the CE overlay finishes loading.
-    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast) \d+ 0\r?\n', data)
+    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast|ready) \d+ 0\r?\n', data)
     if not header or data.count(b'seed ready ') != 1:
         raise ValueError('BT desktop required')
-    fast = b'seed ready bt-fast ' in header.group()
+    standby = b'seed ready bt-ready ' in header.group()
+    fast = standby or b'seed ready bt-fast ' in header.group()
+    claimed = not standby
     codec = None
     opened = external = playing_surface = False
     auth = frame = boundary = 0
@@ -30,6 +32,13 @@ def active(data):
         fields = line.split()
         if not fields:
             continue
+        if fields == [b'phone92', b'claimed']:
+            if claimed:
+                raise ValueError('unexpected desktop handover')
+            claimed = True
+        if not claimed and (fields[0] == b'A2DP91' or fields[:2] in
+                            ([b'AA90', b'auth'], [b'AA90', b'frame'], [b'AA90', b'external'])):
+            raise ValueError('no authorized desktop handover')
         if fields[0] == b'A2DP91':
             opened = fields[1:] == [b'open']
             if not opened:

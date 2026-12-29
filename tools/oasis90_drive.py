@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-ready': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 준비 실행',
     'bt-fast': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 복호 시험',
     'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50',
     'bt': '고속 · 실폰 AA · 순정 BT  |  PC50',
@@ -24,7 +25,8 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-EXTERNAL = frozenset(('bt-pcm','bt-fast'))
+PLANAR = frozenset(('bt-fast', 'bt-ready'))
+EXTERNAL = PLANAR | {'bt-pcm'}
 PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle'))
 
 
@@ -93,7 +95,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
     with ExitStack() as stack:
         phone = None
         fixture = None
-        if edition == 'bt-fast':
+        if edition in PLANAR:
             from build92_host import build
             from host92_video import install as install_fixture, VideoDevice
             fixture = build()
@@ -105,10 +107,14 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
                 pass
 
             machine_class = PhoneGuest
-            phone = connect(stack, messages)
-            if edition in EXTERNAL:
-                from oasis90_fast import receive_bt91
-                receive_bt91(messages,guarded=edition == 'bt-fast')
+            if edition == 'bt-ready':
+                from oasis92_standby import Standby
+                phone = Standby(stack, messages, closing)
+            else:
+                phone = connect(stack, messages)
+                if edition in EXTERNAL:
+                    from oasis90_fast import receive_bt91
+                    receive_bt91(messages, guarded=edition in PLANAR)
         stack.enter_context(lab.hold(lab.STOCK, lab.MEDIA, journals))
         image = v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
                                       stack.enter_context(lab.STOCK.open('rb')))
@@ -178,7 +184,10 @@ def launch(edition):
         raise ValueError('operator folder must not be redirected')
     folder.mkdir(exist_ok=True, parents=True)
     root = tk.Tk()
-    root.title('OASIS 90   ·   직접 조작   |   ' + EDITIONS[edition] + '   |   GD13MY .061')
+    title = 'OASIS 90   ·   직접 조작   |   ' + EDITIONS[edition] + '   |   GD13MY .061'
+    waiting = edition == 'bt-ready'
+    claim = None
+    root.title('OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기' if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)
     root.option_add('*Font', '{Malgun Gothic} 10')
@@ -186,10 +195,10 @@ def launch(edition):
     bar.pack(side='bottom', fill='x')
     buttons = tk.Frame(root, bg='#13253a', padx=6, pady=4)
     buttons.pack(side='bottom', fill='x')
-    connection = tk.StringVar(value='삼성폰과 WinUSB 연결 확인 중')
+    connection = tk.StringVar(value='폰 연결 대기  ·  기존 실폰 창 유지' if waiting else '삼성폰과 WinUSB 연결 확인 중')
     device = tk.StringVar(value='가상 CE 준비 중')
     map_device = '지도 준비 중'
-    route = tk.StringVar(value='음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
+    route = tk.StringVar(value='BT 대기' if waiting else '음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
     refresh = None
 
     def reconnect_bt(sound=False):
@@ -336,7 +345,7 @@ def launch(edition):
             messages.put(('finished', None))
 
     def poll():
-        nonlocal selected_route, receiver, refresh, map_device
+        nonlocal selected_route, receiver, refresh, map_device, waiting, claim
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -374,9 +383,20 @@ def launch(edition):
                     note.set('동의 버튼 활성화  ·  화면에서 직접 눌러 주세요')
                 elif kind == 'navigation_ready':
                     note.set('내비 준비 완료  ·  홈과 지도는 화면에서 전환하세요')
-                    if live and not projected:
+                    if waiting:
+                        connection.set('홈 준비  ·  실폰 사용 시 아래 폰 연결을 누르세요')
+                    elif live and not projected:
                         connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
+                elif kind == 'standby' and edition == 'bt-ready':
+                    claim = data
+                    waiting = claim is not None
+                    usb.configure(text='폰 연결' if waiting else 'USB 재연결', state='normal')
+                    if not waiting:
+                        root.title(title)
+                        note.set('실폰 확인  ·  홈에서 Android Auto를 시작하세요')
+                    elif note.get().startswith('실폰 확인 중'):
+                        note.set('연결 대기  ·  실폰 창은 한 번에 하나만 연결됩니다')
                 elif kind == 'projection_active':
                     projected = data
                 elif kind == 'bt_control' and edition in EXTERNAL:
@@ -420,9 +440,9 @@ def launch(edition):
                         note.set('오디오 장치 오류  ·  Windows 재생 장치 확인')
                 elif kind == 'host_gl':
                     map_device = 'GPU 지도' if data[0] == 'hardware' else 'SW 지도'
-                    device.set(map_device + ('  ·  AA 대기' if edition == 'bt-fast' else '  ·  AA SW'))
+                    device.set(map_device + ('  ·  AA 대기' if edition in PLANAR else '  ·  AA SW'))
                     metric('map GL', data[0])
-                elif kind == 'codec92' and edition == 'bt-fast':
+                elif kind == 'codec92' and edition in PLANAR:
                     device.set(map_device + '  ·  ' + data)
                 elif kind == 'menu':
                     note.set(data)
@@ -440,9 +460,18 @@ def launch(edition):
         closing.set()
         note.set('종료와 상태 저장 중')
 
+    def request_usb():
+        if not waiting:
+            send('usb')
+        elif claim is not None and not closing.is_set():
+            usb.configure(state='disabled')
+            note.set('실폰 확인 중  ·  USB 사용 상태 확인')
+            claim()
+
     if live:
-        tk.Button(bar, text='USB 재연결', command=lambda: send('usb'), bg='#254563',
-                  fg='white', relief='flat', bd=0).pack(side='right', padx=4)
+        usb = tk.Button(bar, text='폰 연결' if waiting else 'USB 재연결', command=request_usb,
+                        bg='#254563', fg='white', relief='flat', bd=0, state='disabled' if waiting else 'normal')
+        usb.pack(side='right', padx=4)
     root.protocol('WM_DELETE_WINDOW', close)
     Thread(target=worker, daemon=False).start()
     root.after(35, poll)

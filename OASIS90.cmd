@@ -13,6 +13,7 @@ if not exist "%VENV%\pythonw.exe" exit /b 1
 if /i "%~1"=="sound" goto sound
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
+if /i "%~1"=="bt-ready" goto ready
 if /i "%~1"=="bt" goto pcm
 if /i "%~1"=="bt-legacy" goto bt
 if /i "%~1"=="bt-idle" goto idle
@@ -35,6 +36,9 @@ start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py enhanced
 exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
+exit /b
+:ready
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-ready
 exit /b
 :quick
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-fast
