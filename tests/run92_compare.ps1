@@ -1,7 +1,7 @@
 # Standalone .061 PC synthetic trials. No USB selection, phone or user window actions.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsCombined','DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast','DrainPairRowsCombinedSourcesFastBus')][string]$Mode,
+    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsIrq','DrainPairRowsPins','DrainPairRowsCombined','DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast','DrainPairRowsCombinedSourcesFastBus')][string]$Mode,
     [Parameter(Mandatory)][ValidateRange(1,999)][int]$Number,
     [switch]$VerifyOnly,
     [switch]$InheritCpu

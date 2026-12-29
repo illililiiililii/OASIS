@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 02:48 KST · [실폰 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 이전 유휴 창 정상 종료, 새 bt-guide에서 같은 폰을 소프트웨어로 일반 USB 모드에 복귀시킨 뒤 AA 인증·영상 표시 확인. live12 사용자 창과 Windows 계기 유지. 별개 panel8 전체 프로파일 실행 중.
+
 - 02:23 KST · [안내음 처리](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰 end-D 뒤 재시작 버전 무응답, 같은 포트 재연결 안내. 합성 ARM 14개 후 거절→40개 전부 처리. bt-guide PC 시험판 준비, 격리 panel7 실행 중. 기존 창·폰 유지.
 
 - 02:15 KST · [현재 미디어](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 지도→FM1 복귀 2.750초, 가상 iPod 강제 선택 제거는 새 창부터 적용. 기존 실폰 창은 USB 버전 무응답 뒤 홈 유지.

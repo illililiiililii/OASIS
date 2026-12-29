@@ -14,6 +14,18 @@ class FaultGuest(FastGuest):
             return super().run_window(seconds)
 
 
+class IrqGuest(FaultGuest):
+    def run_window(self, seconds):
+        from check92_irq import measure
+        return measure(self,super().run_window,seconds)
+
+
+class PinsGuest(FaultGuest):
+    def run_window(self, seconds):
+        from check92_irq import measure
+        return measure(self,super().run_window,seconds,pins=True)
+
+
 class CombinedGuest(FaultGuest):
     """PC-only. Preserve channel, timer and event order with all three adapters."""
     def run_window(self, seconds):
@@ -78,4 +90,8 @@ if __name__ == '__main__':
         guest=SourcesGuest
     if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFast'):
         guest=PreferredGuest
+    if tag.startswith('mtls89p92videoPendingDrainPairRowsIrq'):
+        guest=IrqGuest
+    if tag.startswith('mtls89p92videoPendingDrainPairRowsPins'):
+        guest=PinsGuest
     main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=guest)

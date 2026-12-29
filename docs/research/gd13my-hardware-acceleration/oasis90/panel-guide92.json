@@ -1,0 +1,129 @@
+{
+  "edition": "bt-guide",
+  "button": "current-av",
+  "before": {
+    "band": 129,
+    "frequency_khz": 94500
+  },
+  "after": {
+    "band": 129,
+    "frequency_khz": 94500
+  },
+  "first": {
+    "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead",
+    "number": 2,
+    "boot": {
+      "first_lcd_frame": 25.262,
+      "navigation_ready": 286.734
+    },
+    "start_to_ready": 308.71,
+    "input_to_change_ms": [
+      3667.131,
+      2493.927,
+      6182.808,
+      186.414,
+      8016.973,
+      5786.144
+    ],
+    "input_to_target_ms": [
+      3701.58,
+      10281.08,
+      6217.073,
+      3293.154,
+      8052.799,
+      5786.144
+    ],
+    "guest_ticks_32768": [
+      201350,
+      502847,
+      260072,
+      149702,
+      418954,
+      260857
+    ],
+    "controls_cpu_s": 52.7969
+  },
+  "second": {
+    "source": "3b5662d310d8f214f359f131732e15d427b7665fe33fe8eb22408187b9e52fc8",
+    "number": 7,
+    "boot": {
+      "first_lcd_frame": 28.635,
+      "navigation_ready": 307.747
+    },
+    "start_to_ready": 330.183,
+    "input_to_change_ms": [
+      3758.598,
+      2859.911,
+      5903.905,
+      3461.567,
+      3211.767,
+      6203.248
+    ],
+    "input_to_target_ms": [
+      3792.626,
+      10613.303,
+      5939.627,
+      3496.552,
+      8675.578,
+      6203.248
+    ],
+    "guest_ticks_32768": [
+      176442,
+      503895,
+      259811,
+      143409,
+      415807,
+      260595
+    ],
+    "controls_cpu_s": 53.4689
+  },
+  "changes": [
+    {
+      "step": 0,
+      "name": "home",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 1,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 2,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 3,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 4,
+      "name": "radio",
+      "changed": 2,
+      "bounds": [
+        321,
+        16,
+        323,
+        17
+      ]
+    },
+    {
+      "step": 5,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 6,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    }
+  ]
+}

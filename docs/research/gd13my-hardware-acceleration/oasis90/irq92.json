@@ -1,0 +1,126 @@
+{
+  "irq_sha256": "d8d1c5c148ee08980ca6e664c20822ec13cf0fbb5c3b55f5b61e17f89b4976c6",
+  "phases": {
+    "setup": {
+      "wall_ns": 281154548400,
+      "thread_ns": 262609375000,
+      "ticks": 18074842,
+      "units": 35302426749,
+      "irq_calls": 3000282,
+      "active": 449,
+      "irq_wall_ns": 55968128200,
+      "source_calls": 2419513,
+      "source_ns": 27677894200,
+      "empty": 2341579,
+      "peak_irq_ns": 69733200,
+      "delivered": {
+        "37": 64053,
+        "83": 268,
+        "61": 5,
+        "72": 162,
+        "57": 13242,
+        "56": 42,
+        "32": 26,
+        "65": 28,
+        "29": 1,
+        "92": 67,
+        "93": 40
+      },
+      "routed_sample_count": 9640,
+      "routed_counts": {
+        "37": 9640,
+        "72": 9492,
+        "12": 9468,
+        "29": 9404,
+        "93": 8021,
+        "92": 8001,
+        "32": 8013,
+        "65": 7893,
+        "57": 57,
+        "83": 3
+      },
+      "rate": 1.96191,
+      "irq_pct": 19.907,
+      "sources_pct": 9.844,
+      "us_per_source_scan": 11.439
+    },
+    "video": {
+      "wall_ns": 27082359500,
+      "thread_ns": 25046875000,
+      "ticks": 116584,
+      "units": 227702740,
+      "irq_calls": 233918,
+      "active": 0,
+      "irq_wall_ns": 4585642900,
+      "source_calls": 215003,
+      "source_ns": 2312120000,
+      "empty": 213693,
+      "peak_irq_ns": 5167200,
+      "delivered": {
+        "37": 547,
+        "72": 2,
+        "57": 109,
+        "92": 295,
+        "93": 292,
+        "12": 65
+      },
+      "routed_sample_count": 857,
+      "routed_counts": {
+        "37": 857,
+        "72": 857,
+        "29": 857,
+        "32": 857,
+        "65": 857,
+        "12": 857,
+        "92": 752,
+        "93": 524
+      },
+      "rate": 0.13137,
+      "irq_pct": 16.932,
+      "sources_pct": 8.537,
+      "us_per_source_scan": 10.754
+    }
+  },
+  "proof": {
+    "tag": "mtls89p92videoPendingDrainPairRowsIrq1",
+    "kind": "drain92",
+    "source": "4c2802e9742e3fcb2b7c327e6668b40621359b4af21e4dc8820c03a25b153102",
+    "chain_passed": true,
+    "video_tx": {
+      "36": 30,
+      "37": 10,
+      "45": 17
+    },
+    "identical_video": 42,
+    "music": 66,
+    "guidance": 12,
+    "elapsed_s": 308.244,
+    "cpu_s": 290.797,
+    "ack_median": 346.764,
+    "ack_max": 1419.627,
+    "aac_speed": 0.1252,
+    "landmarks": {
+      "driver": 210,
+      "bus": 204
+    },
+    "missing": [
+      0,
+      35
+    ],
+    "gain_restarts": [],
+    "ticks": {
+      "last_tx": 18180889,
+      "credit": 18181478,
+      "stop": 18184245,
+      "goodbye_reply": 18184697,
+      "reset": 18188254,
+      "close": 18188256
+    },
+    "matched_calls": 179,
+    "unread": [],
+    "frames_in_unread_signal_calls": 0,
+    "duration_ms": 0.0,
+    "final_slot": 18189480,
+    "last_mix": 18186433
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "tag": "mtls89p92videoPendingDrainPairRowsIrq1",
+  "digest": "4c2802e9742e3fcb2b7c327e6668b40621359b4af21e4dc8820c03a25b153102",
+  "input_calls": 179,
+  "output_calls": 179,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 2,
+  "first_sound": [
+    6144,
+    75776
+  ],
+  "linked": []
+}
