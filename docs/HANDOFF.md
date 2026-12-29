@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 22:18 KST · [PC ARM 예외 진입](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). PendingEntry1 42/66/12 및 종단 검산 통과. alone89mapEntry921에서 기존 홈·FM·지도 시간 제한과 PNG 확인 중. 실폰은 live7 유지.
+
 - 22:14 KST · [다음 bt-ready 창 종료 사유](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). PC 전용 why92 분류 13개와 별도 COW 검증. 현재 실폰 창은 이전 external91이므로 재기동 없이 유지한다.
 
 - 22:10 KST · [실폰 AA PC 인계 완료](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 이전 실폰 창은 투사 비정상 해제 확인 뒤 정상 종료했고 현재 21:15 기동한 bt-ready 하나만 실폰을 점유한다. live7.out, meter7-1.out, sig8.out, sig9.out. 사용자 창 유지.

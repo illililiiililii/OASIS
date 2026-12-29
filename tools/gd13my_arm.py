@@ -179,6 +179,11 @@ def abort_status(cpu, translation, cpsr, *, write, fetch):
 
 
 def exception_entry(cpu, cpsr, pc, *, vector_offset, mode, return_offset, mask_async=False):
+    adapter = getattr(cpu, '__dict__', {}).get('_entry92')
+    if adapter is not None:
+        vector = adapter(cpu,cpsr,pc,vector_offset,mode,return_offset,mask_async)
+        if vector is not None:
+            return vector
     sctlr = cp15(cpu, 1)
     vector = 0xffff0000 if sctlr & (1 << 13) else cp15(cpu, 12) & ~31
     thumb = (sctlr >> 30) & 1

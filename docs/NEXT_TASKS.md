@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 22:18 KST · Workspace/astra62/alone89mapEntry921의 panel89·time90·entry92와 7개 화면을 대조한다. 초기 홈 16초와 스냅샷 허용 조건을 유지하고 O63의 지도 표시 권한 변화 시점을 확인한다.
+
 - 22:14 KST · 다음 bt-ready 실행부터 O92 종료 분류를 확인한다. 정상 작동하는 기존 실폰 창의 연결을 종료하지 않는다. Workspace/astra92/videoPendingEntry1.out 및 같은 태그로 5개 검산 완료 확인.
 
 - 22:10 KST · live7 실폰 창은 유지한다. check92_desktop에서 실폰 수치 검산. 미분류된 CE 정상 외 종료를 다음 기동부터 안전한 상태 코드로 구분하고 PC ARM 후보는 별도 가상 CE로 검증한다.

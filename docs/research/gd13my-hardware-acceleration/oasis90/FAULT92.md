@@ -38,3 +38,11 @@
 - [결과](walk92.json)에서 별도 Walk921은 내비 준비 253.432초, 메뉴 전 과정 286.472초, CPU 271.250초다. 직전 Fault921은 264.678초, 300.97초, 285.203초였다. 두 시험 모두 기존 실폰 창과 동시 실행한 단일 표본이다. 입력에서 FM 확정까지 6.556초, 이어서 내비 지도 확정까지 5.546초로 느리다.
 - **정밀 화면 대조 실패 및 초기 홈 제한 실패**. 초기 홈 확정 29.851 가상초, 설정 차이 0개. 7장 모두 초기 Python 대조와 일치한다. Fast와 Fault921 기준 각각 6장이 일치하고 FM 시계 테두리 (321,16), (322,16) 두 픽셀이 다르다. 검사는 그대로 두고 관측값을 별도 기록했다. 사용자용 기본 모드로 승격하지 않았다.
 - 로컬 PC 전용 빌드는 `pwsh -NoProfile -File tests/build92_walk.ps1` 이후 `python -B -m unittest test_walk92 test_fault92 test_oasis89_snap test_oasis89_cp`로 확인한다. 새 측정에는 `python -B -m check92_walk alone89mapWalk92X`를 사용한다. 기존 921 기록은 `python -B -m check92_walk_report`로 읽는다.
+
+## 22:18 KST · 예외 진입의 호출 비용
+
+- [Win64 시험 모듈](../../../../tests/pc92_entry.c). 활성화한 단일 PC 시험 엔진에서만 동일한 Unicorn API를 순차 호출한다. SCTLR, 필요할 때만 VBAR, 이후 CPSR·SPSR·LR·PC 순서다. 통합 쓰기나 명령 생략은 없다. 보호 정책 및 guest IRQ 시각은 변경하지 않았다. 초기 시계, 레지스터와 주소 변환 프로필을 유지했다. 일반 뷰어와 기기 빌드에는 적용하지 않았다.
+- [대조](../../../../tests/test_entry92.py) 4개 예외 × 5개 제어 설정 × 3개 상태 × 2개 주소에서 진입·복귀를 대조했다. 여섯 가지 위치에 오류를 주입해 뒤쪽 호출이 진행되지 않는지 확인했다. 예외와 읽기, 소유권, 복귀 관련 시험 23개 통과. [측정](entry92.json)에서 16,384회씩 ABBAABBA를 실행한 한 번 진입당 벽시계 중앙값 18.767→5.317µs.
+- [별도 가상폰](../../../../tests/check92_entry_play.py) Pending4 → PendingEntry1, 둘 다 4개 논리 CPU에 배정했다. 전체 279.827→271.317초, CPU 261.844→254.828초, AAC 0.1967→0.2080배속. ACK 중앙 555.445→517.335ms, 최대 1347.850→1460.557ms. 동시 사용자 창은 두 개에서 한 개로 줄었고 실폰의 영상 복호 방식도 달라졌다. 전체 차이를 모듈의 효과로 단정하지 않는다.
+- 입력과 출력 42장, AAC 66개, 안내 12개, 재합류와 종료, PC I420 누적 해시 및 버스까지 기존 5개 검산을 통과했다. 둘 다 처음 두 블록 위치 0·35의 버스 표식은 미검출이다. 추가 1/2048 감쇠 0회다.
+- 재현은 `pwsh -NoProfile -File tests/build92_walk.ps1 -Module entry`, `python -B -m unittest test_entry92 test_fault92 test_walk92 test_oasis89_snap test_oasis89_cp`, `python -B -m check92_entry` 순이다. 기존 원장을 읽는 명령은 `python -B -m check92_entry_report`다. 새 측정은 해당 실험의 고유 이름을 사용한다.
