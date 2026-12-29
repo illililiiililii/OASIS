@@ -1,0 +1,179 @@
+{
+  "profile": "bt-retry94",
+  "interrupted_probes": 4,
+  "live_release": true,
+  "reason": "guide-6 / end-D",
+  "guide_complete": false,
+  "guide_dma_bytes": 158080,
+  "blocks": 57,
+  "errors": 0,
+  "android_guidance_samples": 1,
+  "focus_to_failure_s": 4.016,
+  "periods": {
+    "period": {
+      "default_100ns": 100000,
+      "minimum_100ns": 30000,
+      "delay": 0.01
+    },
+    "readings": 13140,
+    "totals": {
+      "bt": 9595,
+      "ce": 176,
+      "device": 9656,
+      "bt_out": 9586,
+      "ce_out": 70,
+      "both_out": 0
+    },
+    "seconds": 144.315,
+    "spacing_median_us": 10437,
+    "spacing_max_us": 23159,
+    "batch_gap_max_us": 60570,
+    "worst_read_us": 16697,
+    "active_spans_s": {
+      "bt": 105.23,
+      "device": 109.89,
+      "bt_out": 105.23,
+      "ce": 2.641,
+      "ce_out": 2.419
+    },
+    "guest": [
+      6962.82,
+      7108.31
+    ],
+    "video_delta": 666,
+    "lcd_delta": 666,
+    "acoustic_measurement": false
+  },
+  "normal": {
+    "bt": 2025,
+    "ce": 34,
+    "device": 2038,
+    "bt_out": 2022,
+    "ce_out": 16,
+    "both_out": 0
+  },
+  "music": {
+    "bt": 9595,
+    "ce": 0,
+    "device": 9586,
+    "bt_out": 9586,
+    "ce_out": 0,
+    "both_out": 0
+  },
+  "guide": {
+    "bt": 0,
+    "ce": 176,
+    "device": 70,
+    "bt_out": 0,
+    "ce_out": 70,
+    "both_out": 0
+  },
+  "window": {
+    "observations": 129,
+    "wall_s": 149.527,
+    "max_probe_step": 1.285,
+    "host_load_pct": [
+      47.5,
+      34.0,
+      59.7,
+      21.7,
+      29.6,
+      22.6,
+      20.0,
+      17.0,
+      21.1,
+      17.9,
+      20.9,
+      23.6
+    ],
+    "main": {
+      "cpu_pct": 103.817,
+      "source": "process_cpu",
+      "ui_pct": 3.647,
+      "heaviest_pct": 97.119,
+      "handles": [
+        523,
+        529
+      ],
+      "threads": [
+        25,
+        27
+      ],
+      "rss_mib": [
+        742.7,
+        744.56
+      ],
+      "minimized": 0
+    },
+    "levels": {
+      "cpu_pct": 2.288,
+      "source": "process_cpu",
+      "ui_pct": 1.411,
+      "heaviest_pct": 1.411,
+      "handles": [
+        279,
+        282
+      ],
+      "threads": [
+        5,
+        6
+      ],
+      "rss_mib": [
+        56.08,
+        56.61
+      ],
+      "minimized": 0
+    },
+    "guest_span_s": 150.5,
+    "guest_rate": 0.26967,
+    "lcd_delta": 691.0,
+    "video_delta": 690,
+    "complete_display_intervals": 15,
+    "ui_fps": 4.623,
+    "max_display_interval": {
+      "start": 7023.5,
+      "seconds": 10.2,
+      "ui_frames": 40,
+      "lcd_delta": 59,
+      "video_delta": 58,
+      "ui_cpu_ms": 375.0,
+      "levels_ui_ms": 171.88
+    },
+    "delayed": []
+  },
+  "music_only": {
+    "seconds": 100.3,
+    "lcd": 461,
+    "rate": 0.27831,
+    "lcd_hz": 4.596,
+    "next_screen_ms": 36,
+    "touch": [
+      60,
+      69
+    ]
+  },
+  "reconnected": {
+    "profile": "bt-navi95",
+    "new_desktop": true,
+    "navigation_interval_s": [
+      140.58,
+      145.6
+    ],
+    "at_s": {
+      "attach": 164.637,
+      "tls": 172.671,
+      "request": 172.672,
+      "bt": 172.673,
+      "external": 172.673,
+      "auth": 172.674,
+      "frame": 174.684
+    },
+    "attach_to_frame_s": 10.047,
+    "until_s": 190.73,
+    "decoded": 85,
+    "submitted": 83,
+    "lcd": 130,
+    "auth": 1,
+    "release": 0
+  }
+}

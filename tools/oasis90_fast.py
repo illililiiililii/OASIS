@@ -128,18 +128,40 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
 
 
 def connect(stack, messages, port='1-1'):
+    from contextlib import ExitStack
+    from oasis92_relink import ownership,Blocked,LOCK
+    from oasis90_drive import WORK
+    if WORK/'phone.lock' != LOCK:
+        raise ValueError('실폰 작업 경로를 확인하세요.')
+    try:
+        owner=stack.enter_context(ownership(LOCK,create=True))
+    except Blocked as e:
+        raise ValueError('실폰 창이 열려 있습니다. 기존 창을 사용하세요.') from e
+    owner.devices=stack.enter_context(ExitStack())
+    return _claim(owner.devices,messages,port,owner)
+
+
+def reclaim(stack,messages,owner):
+    from oasis92_relink import Blocked
+    if not owner.gate.acquire(blocking=False):
+        raise ValueError('USB 복구가 끝난 후 다시 눌러 주세요.')
+    try:
+        owner.verify()
+        phone=_claim(stack,messages,'1-1',owner)
+        owner.parked=False
+        return phone
+    except Blocked as exc:
+        raise ValueError(str(exc)) from exc
+    finally:
+        owner.gate.release()
+
+
+def _claim(stack,messages,port,owner):
     from oasis_live_phone import Samsung
     from oasis58_live import config80
     from i30_receiver.usb_pc import TransportError
-    import msvcrt
-    from oasis90_drive import WORK
-
-    lock = stack.enter_context((WORK/'phone.lock').open('a+b'))
-    try:
-        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-    except OSError as e:
-        raise ValueError('실폰 창이 열려 있습니다. 기존 창을 사용하세요.') from e
     phone = Samsung(port)
+    phone.desktop_owner=owner
     stack.callback(phone.shutdown)
     phone.status = lambda s: messages.put(('usb', s))
     try:
@@ -391,6 +413,36 @@ class MapReturn93:
 class Live:
     """Parse a bounded overlap once. Never print serial data or message payloads."""
     session94 = None
+    park95_enabled = False
+    park95_ticket = None
+
+    def park95_observe(self,event):
+        if event in ('release','cleanup','version-failed'):
+            if self.phone_port.phone is None:
+                return
+            ticket=object()
+        elif event in ('attach','tls','request','auth','frame','resume','yield','retire'):
+            if self.park95_ticket is None:
+                return
+            ticket=None
+        else:
+            return
+        self.park95_ticket=ticket
+        self.messages.put(('park95',ticket))
+
+    def park95_from_panel(self,ticket):
+        attempts=getattr(self,'usb_recovery_attempts',0)
+        self.service_usb_test()
+        from view_gd13my import rear_display_busy
+        if (not self.park95_enabled or ticket is None or ticket is not self.park95_ticket
+                or self.session94 is not False or self.projection is not None
+                or getattr(self,'usb_recovery_attempts',0)!=attempts
+                or rear_display_busy(self) or not self.phone_port.park()):
+            self.messages.put(('park95_done','USB 사용 중  ·  AA 종료 후 홈에서 다시 시도하세요'))
+            return
+        self.park95_ticket=None
+        self.messages.put(('park95',None))
+        self.messages.put(('park95_done','USB 반환 완료  ·  USB 복구 후 폰 연결을 누르세요'))
 
     def reconnect_from_panel(self):
         # A CE-owned USB projection has no Python projection.running flag.
@@ -404,6 +456,8 @@ class Live:
             if self.session94:
                 self.messages.put(('menu','AA 사용 중  ·  현재 USB 연결 유지'))
                 return
+        if self.park95_enabled:
+            self.park95_observe('attach')
         super().reconnect_from_panel()
 
     meter90 = 0
@@ -528,6 +582,8 @@ class Live:
                 elif event in ('cleanup','release','version-failed') and self.session94:
                     self.session94=False
                     self.messages.put(('usb_session94',False))
+            if self.park95_enabled:
+                self.park95_observe(event)
             if event == 'sw-picture':
                 # CE accepted a software picture with a paint target. This
                 # alone proves neither LCD scanout nor an input response.

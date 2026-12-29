@@ -271,6 +271,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         if edition=='bt-status':
             from oasis90_fast import MapReturn93
             guest.map_return93=MapReturn93(messages)
+            guest.park95_enabled=not phone.parallel_inventory
         fm_powerup(guest.micom)
         guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
         stack.callback(guest.stock_renderer.close)
@@ -323,6 +324,7 @@ def launch(edition, *, event_loop=False):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
     recovering = usb_busy = claiming = False
+    return_ticket = parked_owner = None
     recovery_note = ''
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
     if edition=='bt-status':
@@ -584,7 +586,7 @@ def launch(edition, *, event_loop=False):
 
     def poll():
         nonlocal selected_route, receiver, refresh, map_device, waiting, claim
-        nonlocal recovering, usb_busy, claiming, recovery_note
+        nonlocal recovering, usb_busy, claiming, recovery_note, return_ticket, parked_owner
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             n = 0
@@ -636,6 +638,19 @@ def launch(edition, *, event_loop=False):
                     elif live and not projected:
                         connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
+                elif kind == 'park95' and edition == 'bt-status':
+                    return_ticket = data
+                    sync_usb()
+                elif kind == 'parked95' and edition == 'bt-status':
+                    parked_owner = data
+                elif kind == 'park95_done' and edition == 'bt-status':
+                    claiming = False
+                    note.set(data)
+                    if waiting:
+                        connection.set(data)
+                        recovery_note=data
+                        root.title(standby_title)
+                    sync_usb()
                 elif kind == 'standby' and edition in WAITING:
                     claim = data
                     waiting = claim is not None
@@ -643,6 +658,7 @@ def launch(edition, *, event_loop=False):
                     usb.configure(text='폰 연결' if waiting else 'USB 재연결')
                     sync_usb()
                     if not waiting:
+                        parked_owner = None
                         root.title(title)
                         note.set('실폰 확인  ·  홈에서 Android Auto를 시작하세요')
                     elif note.get().startswith('실폰 확인 중'):
@@ -757,16 +773,28 @@ def launch(edition, *, event_loop=False):
         enabled = enabled and (not waiting or claim is not None)
         usb.configure(state='normal' if enabled else 'disabled')
         if edition in WAITING:
-            if waiting:
-                repair.configure(state='normal' if enabled else 'disabled')
+            if waiting or return_ticket is not None:
+                repair.configure(text='USB 복구' if waiting else 'USB 반환',
+                                 state='normal' if enabled else 'disabled')
                 if not repair.winfo_manager():
                     repair.pack(side='right', padx=4)
             else:
                 repair.pack_forget()
 
     def restore_usb():
-        nonlocal recovering
-        if not waiting or claim is None or claiming or recovering or usb_busy or projected or closing.is_set():
+        nonlocal recovering, claiming
+        if claiming or recovering or usb_busy or projected or closing.is_set():
+            return
+        if not waiting:
+            if return_ticket is not None and not reverse.get():
+                claiming=True
+                sync_usb()
+                panel.put(('park95',return_ticket))
+                if idle is not None:
+                    idle.activity.set()
+                note.set('AA 종료와 USB 사용 상태 확인 중')
+            return
+        if claim is None:
             return
         from oasis92_relink import for_standby
         recovering = True
@@ -774,7 +802,7 @@ def launch(edition, *, event_loop=False):
         sync_usb()
         note.set('삼성폰 확인 중  ·  일반 USB로 복귀 시도')
         try:
-            Thread(target=for_standby, args=(messages, closing), daemon=False).start()
+            Thread(target=for_standby, args=(messages, closing, parked_owner), daemon=False).start()
         except RuntimeError:
             recovering = False
             sync_usb()

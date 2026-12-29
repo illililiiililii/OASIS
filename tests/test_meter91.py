@@ -49,6 +49,22 @@ class Boundaries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 active(bad.replace(b'bt-ready',b'bt-status'))
 
+    def test_manual_return_requires_terminal_and_new_owner_proof(self):
+        base=LOG.replace(b'bt-pcm 10 0',b'bt-status 10 0\nphone92 claimed').replace(
+            b'pictures91',b'video92 11.42 1 0 34 0 2.5 3.2\npictures91')
+        end=b'AA90 release\nphone92 parked\n'
+        claim=b'phone92 claimed\n'
+        second=(b'AA90 attach\nAA90 external\nAA90 auth\nAA90 frame\nvideo92 21 2 1 36 0 3 5\n'
+                b'pictures91 21 35 1\nlive90 21 1500 14 130 19 0.3 22 2 1.5 1 2 2 1 0 0 0 0 0\n')
+        new=active(base+end+claim+second)
+        self.assertEqual((new['auth'],new['released'],new['boundary']),(2,1,4))
+        for bad in (base+end,base+end+claim,base+end+second,base+end+end+claim+second,
+                    base+b'phone92 parked\n'+claim+second,base+end+b'A2DP91 closed\n'+claim+second,
+                    base+end+claim+second.replace(b'AA90 auth\n',b''),
+                    base+end+claim+second.replace(b'AA90 external\n',b'')):
+            with self.assertRaises(ValueError):
+                active(bad)
+
     def test_terminal_report_precedes_cleanup(self):
         for code in (b'guide-6', b'end-D', b'end-2'):
             for extra in (b'',b'AA90 resume\n',b'AA90 frame\n'):

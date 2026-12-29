@@ -14,6 +14,7 @@ class Standby:
         self.restore_cores = None
         self.parallel_inventory = False
         self.phone = None
+        self.parked = None
         self.controller = HostMusb(self)
         self.messages.put(('standby', self.request.set))
 
@@ -29,6 +30,39 @@ class Standby:
 
     def take_projection_link(self):
         return self.phone.take_projection_link() if self.phone is not None else None
+
+    def park(self):
+        """Explicit post-session release. The desktop still owns BT and phone.lock."""
+        if self.thread != get_ident() or self.closing.is_set() or self.phone is None:
+            return False
+        bus,phone = self.controller,self.phone
+        if (self.parallel_inventory or self.parked is not None or phone.controller is not bus
+                or bus.transport is not phone or phone.closed or phone.requested_port != '1-1'
+                or phone.retiring_handles is not None or phone.version_deadline is not None
+                or bus.setup is not None or bus.pending_reads or bus.dma_requests):
+            return False
+        owner=phone.desktop_owner
+        if not owner.gate.acquire(blocking=False):
+            return False
+        try:
+            if not owner.active or owner.parked or self.closing.is_set():
+                return False
+            owner.devices.close()
+            if (not phone.closed or bus.connected or phone.link is not None or phone.raw is not None
+                    or phone.device is not None or phone.bulk_reader is not None
+                    or phone.retiring_handles is not None or phone.bulk_input is not None):
+                raise RuntimeError('USB handles not released')
+            bus.transport,bus.session_changed=self,None
+            self.request.clear()
+            self.phone=None
+            owner.parked=True
+            self.parked=owner
+        finally:
+            owner.gate.release()
+        metric('phone92','parked')
+        self.messages.put(('parked95',owner))
+        self.messages.put(('standby',self.request.set))
+        return True
 
     def poll(self):
         if self.phone is not None:
@@ -48,7 +82,11 @@ class Standby:
             try:
                 # connect() acquires the original nonblocking desktop lock BEFORE
                 # constructing Samsung and checking the enrolled normal-mode port.
-                phone = connect(trial, self.messages)
+                if self.parked is None:
+                    phone = connect(trial, self.messages)
+                else:
+                    from oasis90_fast import reclaim
+                    phone = reclaim(trial,self.messages,self.parked)
             except ValueError as exc:
                 self.messages.put(('usb', str(exc)))
                 self.messages.put(('standby', self.request.set))
@@ -64,15 +102,21 @@ class Standby:
                 metric('scan95', 'armed')
             # Keep the live virtual controller, its IRQ and its DMA bindings.
             # Samsung remains the only owner for all physical operations.
-            self.stack.enter_context(trial.pop_all())
+            reuse = self.parked is not None
+            if reuse:
+                self.parked.devices.enter_context(trial.pop_all())
+                self.parked=None
+            else:
+                self.stack.enter_context(trial.pop_all())
             bus.session_changed = phone.controller.session_changed
             bus.transport = self.phone = phone
             phone.controller = bus
-        if self.restore_cores is not None:
+        if not reuse and self.restore_cores is not None:
             self.restore_cores()
         self.messages.put(('standby', None))
         metric('phone92', 'claimed')
-        receive_bt91(self.messages, guarded=True)
+        if not reuse:
+            receive_bt91(self.messages, guarded=True)
         return True
 
 class IdleWait:

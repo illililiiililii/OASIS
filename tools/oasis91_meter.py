@@ -29,6 +29,7 @@ def active(data):
     standby = any(key in header.group() for key in (b'seed ready bt-ready ', b'seed ready bt-uyvy ', b'seed ready bt-rows ', b'seed ready bt-guide ', b'seed ready bt-status '))
     fast = standby or b'seed ready bt-fast ' in header.group()
     claimed = not standby
+    parked = terminal = False
     codec = None
     opened = external = playing_surface = False
     auth = frame = boundary = 0
@@ -40,11 +41,23 @@ def active(data):
         fields = line.split()
         if not fields:
             continue
+        if fields == [b'phone92', b'parked']:
+            if not claimed or not terminal or b'seed ready bt-status ' not in header.group():
+                raise ValueError('invalid phone release')
+            claimed = terminal = False
+            parked = True
+            current_auth = current_frame = external = playing_surface = False
+            sample = codec = pictures = None
+            boundary += 1
+            continue
         if fields == [b'phone92', b'claimed']:
             if claimed:
                 raise ValueError('unexpected desktop handover')
             claimed = True
-        if not claimed and (fields[0] == b'A2DP91' or fields[:2] in
+            parked = terminal = False
+        if parked and fields[:2] in ([b'AA90',b'attach'],[b'AA90',b'tls'],[b'AA90',b'resume']):
+            raise ValueError('AA while parked')
+        if not claimed and ((not parked and fields[0] == b'A2DP91') or fields[:2] in
                             ([b'AA90', b'auth'], [b'AA90', b'frame'], [b'AA90', b'external'])):
             raise ValueError('no authorized desktop handover')
         if fields[0] == b'A2DP91':
@@ -54,6 +67,10 @@ def active(data):
                 boundary += 1
         elif fields[0] == b'AA90' and len(fields) > 1:
             key = fields[1]
+            if key in (b'cleanup',b'release',b'version-failed'):
+                terminal = True
+            elif key in (b'attach',b'tls',b'request',b'auth',b'frame',b'resume',b'yield',b'retire'):
+                terminal = False
             if key.startswith((b'end-',b'guide-')) or key in (
                        b'cleanup',b'release',b'goodbye',b'receive',b'attach',b'incomplete',b'usb',
                        b'rejected',b'output',b'read',b'version-failed'):

@@ -197,6 +197,85 @@ def test_standby_repair():
     assert len(set(widths))==1 and widths[0][2]==800,widths
 
 
+def test_park95():
+    from threading import get_ident
+    test=tk.Tk()
+    test.withdraw()
+    done=Event()
+    controls,recovered,claims,observed=[],[],[],[]
+    ticket,lease=object(),object()
+    thread=get_ident()
+    def machine(edition,messages,*args):
+        def claim():
+            claims.append(1)
+            messages.put(('standby',None))
+        controls.append((messages,args[3],claim))
+        messages.put(('standby',None))
+        messages.put(('usb_session94',True))
+        messages.put(('projection_active',True))
+        done.wait(5)
+    def restore(value,closing):
+        assert value is lease and not closing.is_set()
+        recovered.append(get_ident())
+        return 'returned'
+    def step(i):
+        if not controls:
+            test.after(25,step,i)
+            return
+        messages,panel,claim=controls[0]
+        children=[c for f in test.winfo_children() for c in f.winfo_children()]
+        buttons={c.cget('text'):c for c in children if isinstance(c,tk.Button)}
+        test.update_idletasks()
+        assert test.winfo_reqwidth()==800
+        if i==0:
+            messages.put(('park95',ticket))
+            messages.put(('projection_active',False))
+        if i==1:
+            b=buttons['USB 반환']
+            assert b.cget('state')=='disabled'
+            b.invoke()
+            assert panel.empty()
+            messages.put(('usb_session94',False))
+        if i==2:
+            b=buttons['USB 반환']
+            assert b.cget('state')=='normal'
+            b.invoke()
+            b.invoke()
+            buttons['USB 재연결'].invoke()
+            assert panel.get_nowait()==('park95',ticket) and panel.empty()
+            assert not recovered
+            messages.put(('parked95',lease))
+            messages.put(('standby',claim))
+            messages.put(('park95',None))
+            messages.put(('park95_done','USB 반환 확인'))
+        if i==3:
+            assert '연결 대기' in test.title()
+            assert not recovered and not claims
+            buttons['USB 복구'].invoke()
+            buttons['폰 연결'].invoke()
+        if i==4:
+            assert len(recovered)==1 and thread not in recovered and not claims
+            buttons['폰 연결'].invoke()
+        observed.append(i)
+        if i==5:
+            assert claims==[1] and 'USB 재연결' in buttons
+            assert not buttons['USB 복구'].winfo_manager()
+            test.after_cancel(watchdog)
+            done.set()
+        else:
+            test.after(150,step,i+1)
+    test.after(250,step,0)
+    watchdog=test.after(4000,test.destroy)
+    with patch.object(operator,'machine',machine),patch.object(tk,'Tk',return_value=test), \
+            patch('oasis92_relink._restore',side_effect=restore), \
+            patch.object(operator,'WORK',Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
+        try:
+            operator.launch('bt-status')
+        finally:
+            done.set()
+    assert observed==list(range(6))
+
+
 def test_route_lifetime():
     test = tk.Tk()
     test.withdraw()
@@ -481,7 +560,7 @@ if __name__ == '__main__':
             patch.object(tk.Tk, 'destroy', check_shutdown):
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
-                         (test_output_button, ()),(test_standby_repair, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
+                         (test_output_button, ()),(test_standby_repair, ()),(test_park95, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
                          (test_standby, ('bt-guide',)),(test_standby, ('bt-status',)),
                          (test_media, ('bt-status',)),(test_media, ('reference',)),(test_queue95, ()),(test_queue95, (True,)),
                          (test_queue95, (False,True)),(test_queue95, (False,False,True))):

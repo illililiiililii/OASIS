@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from threading import Lock
 
 from oasis62_audio import KIT, PINS, PORT, summarize
 
@@ -42,17 +43,35 @@ def quiet(audio,usb):
             'connected=true','configured=true'}<=rows and 'screen_locked=true' not in rows
 
 
+class _Owner:
+    """Keep the OS byte lock alive through the last in-window worker."""
+    def __init__(self,path):
+        self.path=path
+        self.gate=Lock()
+        self.active=True
+        self.parked=False
+
+    def verify(self):
+        if not self.active or self.path!=LOCK or not self.parked:
+            raise Blocked('기존 실폰 창의 USB 반환 상태를 확인하세요.')
+
+
 @contextmanager
-def ownership(path):
+def ownership(path,*,create=False):
     from msvcrt import locking,LK_NBLCK
-    with path.open('r+b') as lock:
+    with path.open('a+b' if create else 'r+b') as lock:
         lock.seek(0,2)
         try:
             locking(lock.fileno(),LK_NBLCK,1)
         except OSError as e:
             raise Blocked('실폰 창이 USB를 사용 중입니다. 현재 연결을 유지합니다.') from e
         # The handle stays open across enumeration, switch and server shutdown.
-        yield
+        owner=_Owner(path)
+        try:
+            yield owner
+        finally:
+            with owner.gate:
+                owner.active=False
 
 
 def call(*cmd,transition=False):
@@ -132,22 +151,36 @@ def recover(inventory,mode,server,wait,*,closing=None):
     return 'returned'
 
 
-def run(*,closing=None):
-    if not __debug__ or (closing is not None and closing.is_set()):
-        raise Blocked('USB 복구를 시작할 수 없습니다.')
-    with ownership(LOCK):
+def _restore(owner,closing):
+    # The worker cannot outlive the desktop byte lock or share an enrolled phone.
+    if not isinstance(owner,_Owner) or not owner.gate.acquire(blocking=False):
+        raise Blocked('실폰 작업 중입니다. 잠시 후 다시 시도하세요.')
+    try:
+        owner.verify()
+        if not __debug__ or (closing is not None and closing.is_set()):
+            raise Blocked('USB 복구를 시작할 수 없습니다.')
         from gd13my_usb_pc import PyUsb,libusb_path
         backend=PyUsb(libusb_path())
         def mode():
             return call('powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
                         '-File',str(Path(__file__).with_name('return_oasis56_phone.ps1')))
         return recover(backend.devices,mode,own_server,time.sleep,closing=closing)
+    finally:
+        owner.gate.release()
 
 
-def for_standby(messages,closing):
-    """Worker for a single explicit click. No Tk or transport ownership here."""
+def run(*,closing=None):
+    if not __debug__ or (closing is not None and closing.is_set()):
+        raise Blocked('USB 복구를 시작할 수 없습니다.')
+    with ownership(LOCK) as owner:
+        owner.parked=True
+        return _restore(owner,closing)
+
+
+def for_standby(messages,closing,owner=None):
+    """Worker for a single explicit click. No Tk or CE bus operations."""
     try:
-        status=run(closing=closing)
+        status=run(closing=closing) if owner is None else _restore(owner,closing)
         if status not in ('ready','returned'):
             raise ValueError('unexpected return state')
         note='일반 USB 확인  ·  폰 연결을 누르세요'

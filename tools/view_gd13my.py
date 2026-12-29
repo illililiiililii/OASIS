@@ -397,6 +397,9 @@ class WindowedRun(KernelRun):
             return False
         if isinstance(button, tuple):
             name, pressed = button
+            if name=='park95' and getattr(self,'park95_enabled',False):
+                self.park95_from_panel(pressed)
+                return True
             if getattr(self,'operator_media',False):
                 if name=='reverse' and pressed:
                     # Cancel split press/release pairs. A release after R
