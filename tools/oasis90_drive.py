@@ -267,6 +267,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                        controls=panel, display_mode=2, phone_port=phone,
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
                        virtual_radio=True, virtual_dmb=True, dmb_connected=False)
+        guest.operator_media=edition!='reference'
         if edition=='bt-status':
             from oasis90_fast import MapReturn93
             guest.map_return93=MapReturn93(messages)
@@ -523,7 +524,9 @@ def launch(edition, *, event_loop=False):
         nonlocal sent_at
         if frame is None or closing.is_set():
             return
-        if (key == 'current-av' or (key=='menu' and return93.get())) and reverse.get():
+        source=key[0] if isinstance(key,tuple) else key
+        media_key=edition!='reference' and source in ('radio-band','radio-seek','radio','dmb','media')
+        if reverse.get() and (media_key or key=='current-av' or (key=='menu' and return93.get())):
             note.set('후방 화면 종료 후 다시 눌러 주세요')
             return
         sent_at = monotonic()

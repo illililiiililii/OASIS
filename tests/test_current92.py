@@ -56,6 +56,44 @@ class CurrentMedia(unittest.TestCase):
         self.send()
         self.assertEqual(len(self.micom.uart.input),7)
 
+    def test_operator_media_commands_recheck_rear_at_consumption(self):
+        self.guest.operator_media=True
+        self.guest.radio=self.radio
+        camera=self.guest.rear_camera
+        original=self.radio.band,dict(self.radio.frequencies),self.radio.selected
+        for mode in ('requested','capture','releasing'):
+            self.micom.rear_view_active=mode=='requested'
+            camera.started=0 if mode=='releasing' else None
+            camera.write(camera.PCR,4,camera.CAPTURE_ON if mode=='capture' else 0)
+            for name in ('dmb','media','radio'):
+                self.send((name,True))
+                self.send((name,False))
+            self.send(('radio-band',130))
+            self.send(('radio-seek',1))
+            self.assertEqual(original,(self.radio.band,self.radio.frequencies,self.radio.selected))
+            self.assertFalse(self.micom.uart.input)
+            self.assertFalse(self.micom.held_sources)
+        camera.started=None
+        self.assertFalse(WindowedRun.service_panel(self.guest))
+        self.send(('radio-band',130))
+        self.assertTrue(self.radio.selected)
+        self.assertEqual(self.radio.band,130)
+        self.assertTrue(self.micom.uart.input)
+
+    def test_press_interrupted_by_reverse_cannot_escape_on_release(self):
+        self.guest.operator_media=True
+        self.send(('dmb',True))
+        self.assertEqual(self.micom.held_sources,{'dmb'})
+        self.send(('reverse',True))
+        self.send(('reverse',False))
+        self.micom.uart.input.clear()
+        self.send(('dmb',False))
+        self.assertFalse(self.micom.held_sources)
+        self.assertFalse(self.micom.uart.input)
+        self.send(('dmb',True))
+        self.send(('dmb',False))
+        self.assertEqual(len(self.micom.uart.input),14)
+
     def test_startup_and_held_source(self):
         self.guest.navigation_ready=False
         self.send()

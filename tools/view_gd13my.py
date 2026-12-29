@@ -248,6 +248,13 @@ class AppPartitionOverlay:
         return data[:first - start] + mailbox[first - self.utc_offset:last - self.utc_offset] + data[last - start:]
 
 
+def rear_display_busy(guest):
+    camera=guest.rear_camera
+    return (guest.micom.rear_view_active or
+            (camera is not None and (camera.started is not None or
+             bool(camera.read(camera.PCR,4) & camera.CAPTURE_ON))))
+
+
 class WindowedRun(KernelRun):
     projection = None
     gnss = None
@@ -390,6 +397,15 @@ class WindowedRun(KernelRun):
             return False
         if isinstance(button, tuple):
             name, pressed = button
+            if getattr(self,'operator_media',False):
+                if name=='reverse' and pressed:
+                    # Cancel split press/release pairs. A release after R
+                    # must not send a source request initiated before R.
+                    self.micom.held_sources.difference_update(('radio','dmb','media'))
+                elif name in ('radio-band','radio-seek','radio','dmb','media') and rear_display_busy(self):
+                    self.micom.held_sources.discard(name)
+                    self.messages.put(('menu','후방 화면 종료 후 다시 눌러 주세요'))
+                    return True
             if name == 'gps' and self.gnss is not None:
                 enabled, fix = pressed
                 self.gnss.update(self.gps_uart, enabled, fix)
@@ -432,12 +448,9 @@ class WindowedRun(KernelRun):
                 self.messages.put(('menu', f'{STOCK_SOURCE_LABELS[name]} · MICOM 모드 전송'))
         elif button == 'current-av':
             # Display request only. A .061 media source command would pick iPod.
-            camera = self.rear_camera
             if not self.navigation_ready:
                 info = '내비 준비 완료 후 다시 눌러 주세요'
-            elif (self.micom.rear_view_active or
-                  (camera is not None and (camera.started is not None or
-                   camera.read(camera.PCR, 4) & camera.CAPTURE_ON))):
+            elif rear_display_busy(self):
                 info = '후방 화면 종료 후 다시 눌러 주세요'
             elif self.micom.held_sources:
                 info = '소스 선택 후 다시 눌러 주세요'

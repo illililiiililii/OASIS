@@ -411,7 +411,8 @@ def test_media(edition):
             assert operator.CABLE_STATUS not in labels and operator.CABLE_ACTION not in labels
             assert '기기 분리 · USB 재열거 대기' in labels
             buttons['후방 진입'].invoke()
-            buttons['현재 미디어'].invoke()
+            for name in ('현재 미디어','FM1','FM2','AM','이전 방송','다음 방송','DMB'):
+                buttons[name].invoke()
             if edition=='bt-status':
                 assert '내비 메뉴' not in buttons
                 buttons['AA 복귀 (F2)'].invoke()
