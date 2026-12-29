@@ -136,6 +136,15 @@ def refresh_bt91(proc, *, sound=False):
         return False
 
 
+def bt_open_status(line):
+    # Only report the enum. Never copy a WinRT device name or free-form text.
+    parts = line.split()
+    if len(parts) != 4 or parts[0] != b'open' or parts[2] != b'state':
+        return None
+    return {b'Success': 'accepted', b'RequestTimedOut': 'timeout',
+            b'DeniedBySystem': 'denied', b'UnknownFailure': 'failed'}.get(parts[1], 'failed')
+
+
 def receive_bt91(messages, *, guarded=False):
     """Keep the already paired, USB-matched Windows receiver open with this desktop."""
     from pathlib import Path
@@ -157,7 +166,11 @@ def receive_bt91(messages, *, guarded=False):
                                   stderr=subprocess.DEVNULL, env=env,
                                   creationflags=subprocess.CREATE_NO_WINDOW) as proc:
                 for line in proc.stdout:
-                    if line.strip() == b'receiver manual':
+                    if line.startswith(b'open '):
+                        status = bt_open_status(line)
+                        if status:
+                            messages.put(('bt_open', status))
+                    elif line.strip() == b'receiver manual':
                         messages.put(('bt_control', lambda **kw: refresh_bt91(proc, **kw)))
                     elif line.startswith(b'repair '):
                         result = line[7:].strip().decode('ascii', errors='ignore')

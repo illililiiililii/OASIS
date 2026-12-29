@@ -49,6 +49,11 @@ REPAIR_NOTES = {
 
 
 SIGNAL_MS = 8000
+BT_OPEN_NOTES = {
+    'timeout': 'BT 연결 시간 초과  ·  휴대폰의 Bluetooth를 확인하고 다시 연결하세요.',
+    'denied': 'Windows에서 BT 연결을 거부했습니다. Bluetooth 설정을 확인하세요.',
+    'failed': 'BT 연결에 실패했습니다. 휴대폰과 PC의 페어링 상태를 확인하세요.',
+}
 BT_LOST = 'BT 수신이 끊겼습니다. 오른쪽 BT 재연결을 누르세요.'
 BT_ENDED = 'BT 수신기가 종료됐습니다. Windows 연결 상태를 확인하세요.'
 BT_READY = 'BT 수신 연결됨  ·  음향 경로를 눌러 출력 신호를 확인하세요.'
@@ -504,6 +509,11 @@ def launch(edition):
                         note.set('연결 대기  ·  실폰 창은 한 번에 하나만 연결됩니다')
                 elif kind == 'projection_active':
                     projected = data
+                elif kind == 'bt_open' and edition in EXTERNAL:
+                    # A successful request does not establish that audio is playing.
+                    if data in BT_OPEN_NOTES and not closing.is_set():
+                        if note.get() != REPAIR_NOTES['restore-error']:
+                            note.set(BT_OPEN_NOTES[data])
                 elif kind == 'bt_control' and edition in EXTERNAL:
                     refresh = data
                     bt_retry.configure(state='normal' if refresh else 'disabled')
@@ -534,9 +544,10 @@ def launch(edition):
                             if projected and 'BT' in selected_route and not closing.is_set():
                                 current = note.get()
                                 if not receiver and (previous or current == BT_LOST):
-                                    if current not in (REPAIR_NOTES['restore-error'],REPAIR_NOTES['protected']):
+                                    if current not in (*BT_OPEN_NOTES.values(),REPAIR_NOTES['restore-error'],
+                                                        REPAIR_NOTES['protected']):
                                         note.set(BT_LOST if refresh else BT_ENDED)
-                                elif receiver and current in (BT_LOST,BT_ENDED):
+                                elif receiver and current in (BT_LOST,BT_ENDED,*BT_OPEN_NOTES.values()):
                                     note.set(BT_READY)
                     display_route()
                 elif kind == 'fault':

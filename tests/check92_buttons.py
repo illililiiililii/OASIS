@@ -135,8 +135,10 @@ def test_route_lifetime():
             assert operator.REPAIR_NOTES['signal'] not in labels
         if i==3:
             assert operator.BT_LOST in labels
-        if i==4:
+        if i in (4,6):
             assert operator.BT_READY in labels and operator.BT_LOST not in labels
+        if i==5:
+            assert operator.BT_OPEN_NOTES['denied'] in labels
         send = channel[0].put
         if i==0:
             test.after(700,step,1)
@@ -150,6 +152,14 @@ def test_route_lifetime():
         elif i==3:
             send(('receiver',True))
             test.after(120,step,4)
+        elif i==4:
+            send(('bt_open','denied'))
+            send(('receiver',False))
+            test.after(120,step,5)
+        elif i==5:
+            send(('bt_open','accepted'))
+            send(('receiver',True))
+            test.after(120,step,6)
         else:
             test.after_cancel(watchdog)
             done.set()
@@ -164,7 +174,8 @@ def test_route_lifetime():
         finally:
             done.set()
     assert seen == [[s+' · USB 안내'] for s in
-                    ('BT 신호 확인','BT 연결됨','BT 신호 없음','BT 미연결','BT 연결됨')], seen
+                    ('BT 신호 확인','BT 연결됨','BT 신호 없음','BT 미연결','BT 연결됨',
+                     'BT 미연결','BT 연결됨')], seen
 
 
 def test_output_button():

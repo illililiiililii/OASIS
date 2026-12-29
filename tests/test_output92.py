@@ -116,3 +116,12 @@ class Route(TestCase):
         self.assertIn('BT와 가상 CE',hint(signals([(1,1,1)]*2)))
         self.assertIn('재생 상태',hint(signals([(0,0,0)]*20)))
         self.assertIn('확인되지',hint(signals([(0,0,1)]*20)))
+
+    def test_open_status_has_no_device_data(self):
+        from oasis90_fast import bt_open_status
+        for word,kind in ((b'Success','accepted'),(b'RequestTimedOut','timeout'),(b'DeniedBySystem','denied'),
+                          (b'UnknownFailure','failed'),(b'unrecognized','failed')):
+            self.assertEqual(bt_open_status(b'open '+word+b' state Closed\r\n'),kind)
+        for other in (b'open',b'open Success',b'open foo value bar',b'open name with space state Closed',
+                      b'other x state y',b'receiver Opened 0'):
+            self.assertIsNone(bt_open_status(other))
