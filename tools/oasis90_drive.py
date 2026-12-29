@@ -145,6 +145,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
                 identity.update(data)
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
+        if edition == 'bt-ready':
+            from oasis92_cores import companion
+            phone.restore_cores = companion(stack, WORK/'phone.lock', metric)
         guest = machine_class(ROM.read_bytes(), card, messages, pointer, menu, closing, directory / 'display',
                        controls=panel, display_mode=2, phone_port=phone,
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,

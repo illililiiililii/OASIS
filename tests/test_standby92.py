@@ -55,6 +55,7 @@ class StandbyTest(TestCase):
         def acquire(stack,queue):
             stack.callback(fake.shutdown)
             return fake
+        release = self.port.restore_cores = Mock()
         self.connect.side_effect = acquire
         bus = self.port.controller
         bus.packed_irq89 = True
@@ -64,6 +65,7 @@ class StandbyTest(TestCase):
         self.connect.assert_not_called()
         bus.dma_requests.clear()
         self.assertFalse(self.port.poll())
+        release.assert_not_called()
         self.ask()
         self.ask()
         self.assertTrue(self.port.poll())
@@ -71,6 +73,7 @@ class StandbyTest(TestCase):
         self.assertIs(bus.transport,fake)
         self.assertTrue(bus.packed_irq89)
         self.receiver.assert_called_once_with(self.queue,guarded=True)
+        release.assert_called_once_with()
         self.port.poll()
         fake.poll.assert_called_once()
         fake.reconnect.assert_not_called()

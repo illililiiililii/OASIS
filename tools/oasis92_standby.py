@@ -11,6 +11,7 @@ class Standby:
         self.thread = get_ident()
         self.stack, self.messages, self.closing = stack, messages, closing
         self.request = Event()
+        self.restore_cores = None
         self.phone = None
         self.controller = HostMusb(self)
         self.messages.put(('standby', self.request.set))
@@ -62,6 +63,8 @@ class Standby:
             bus.session_changed = phone.controller.session_changed
             bus.transport = self.phone = phone
             phone.controller = bus
+        if self.restore_cores is not None:
+            self.restore_cores()
         self.messages.put(('standby', None))
         metric('phone92', 'claimed')
         receive_bt91(self.messages, guarded=True)
