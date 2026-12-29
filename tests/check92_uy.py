@@ -58,6 +58,10 @@ def compare(tag):
                     ['I2cBus']*2+['EmptyMcSpi']*2+['CameraIsp','ReadOnlyHsMmc']+['SdMaIrq']*4)
                 assert set(trial['source92']['routed'])<=set((56,57,65,66,24,83,86,94,12,13,14,15))
                 assert trial['source92']['routed']
+                if tag.startswith(prefix+'DrainPairRowsCombinedSourcesFast'):
+                    assert 2<=trial['preferred92']<=4 and 'preferred92' not in read(ROOT/base/'closed89.json')
+                else:
+                    assert 'preferred92' not in trial
             else:
                 assert 'source92' not in trial
         else:

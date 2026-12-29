@@ -38,6 +38,24 @@ class SourcesGuest(CombinedGuest):
         return result
 
 
+class PreferredGuest(SourcesGuest):
+    """Keep normal thread priorities and the original CPU mask."""
+    def run_window(self, seconds):
+        from oasis92_preference import LocalThread, request
+        thread=LocalThread()
+        before=thread.masks()
+        if type(self.phone_port) is not Pending89 or before!=(4095,4095):
+            raise ValueError('unrestricted synthetic peer required')
+        with request(thread) as selected:
+            if not selected:
+                raise ValueError('no available performance preference')
+            result=super().run_window(seconds)
+            assert thread.read()==selected and not thread.read(True)
+        assert not thread.read() and thread.masks()==before
+        self.preferred92=len(selected)
+        return result
+
+
 if __name__ == '__main__':
     tag, = sys.argv[1:]
     if not tag.startswith(('mtls89p92fault', 'mtls89p92video')):
@@ -58,4 +76,6 @@ if __name__ == '__main__':
     guest=CombinedGuest if tag.startswith('mtls89p92videoPendingDrainPairRowsCombined') else FaultGuest
     if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSources'):
         guest=SourcesGuest
+    if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFast'):
+        guest=PreferredGuest
     main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=guest)

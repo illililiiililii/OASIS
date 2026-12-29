@@ -1,0 +1,56 @@
+{
+  "tag": "mtls89p92videoPendingDrainPairRowsCombinedSourcesFast1",
+  "kind": "drain92",
+  "source": "0c49f289ba273e2f9420f1c0f4da495c7bae14541824a2ef057432954ada6b25",
+  "chain_passed": false,
+  "video_tx": {
+    "36": 30,
+    "37": 10,
+    "45": 17
+  },
+  "identical_video": 42,
+  "music": 66,
+  "guidance": 12,
+  "elapsed_s": 277.474,
+  "cpu_s": 195.719,
+  "ack_median": 288.697,
+  "ack_max": 1383.091,
+  "aac_speed": 0.1402,
+  "landmarks": {
+    "driver": 210,
+    "bus": 203
+  },
+  "missing": [
+    0,
+    35,
+    69
+  ],
+  "gain_restarts": [],
+  "ticks": {
+    "last_tx": 18229758,
+    "credit": 18230532,
+    "stop": 18231637,
+    "goodbye_reply": 18231858,
+    "reset": 18235342,
+    "close": 18235345
+  },
+  "matched_calls": 169,
+  "unread": [
+    {
+      "end": 18234399,
+      "frames": 288,
+      "peak_in": 18408,
+      "peak_out": 18346
+    },
+    {
+      "end": 18234431,
+      "frames": 1024,
+      "peak_in": 0,
+      "peak_out": 0
+    }
+  ],
+  "frames_in_unread_signal_calls": 288,
+  "duration_ms": 6.531,
+  "final_slot": 18235932,
+  "last_mix": 18234431
+}

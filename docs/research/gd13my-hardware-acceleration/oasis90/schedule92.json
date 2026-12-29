@@ -1,0 +1,77 @@
+{
+  "scope": "PC virtual ARM clock and discovery only",
+  "attempts": [
+    {
+      "tag": "mtls89p92videoPendingDrainPairRows1",
+      "clock_sha256": "8501788f4acd02c31fcd0c946fac2f329639f56ee4662659bbf4187c16353fe1",
+      "ticks": 42267,
+      "clock_sample_elapsed_ms": 3182.687,
+      "utc_ms": 3000,
+      "guest_ms": 1290,
+      "difference_ms": 1710,
+      "service_discovery": true
+    },
+    {
+      "tag": "mtls89p92videoPendingDrainPairRowsCombined1",
+      "clock_sha256": "6dc95f3fb9c11477aecff59ef723c0b44f8527a5a9f6014ca6d82fa708595832",
+      "ticks": 42269,
+      "clock_sample_elapsed_ms": 4627.25,
+      "utc_ms": 4000,
+      "guest_ms": 1290,
+      "difference_ms": 2710,
+      "service_discovery": false,
+      "rejected": "UTC"
+    },
+    {
+      "tag": "mtls89p92videoPendingDrainPairRowsCombinedSources1",
+      "clock_sha256": "882cfd0ccd734f800571851d30fd90939cf2eca71e8185ea22009a1ba62e9d3a",
+      "ticks": 42301,
+      "clock_sample_elapsed_ms": 3315.305,
+      "utc_ms": 4000,
+      "guest_ms": 1291,
+      "difference_ms": 2709,
+      "service_discovery": false,
+      "rejected": "UTC"
+    },
+    {
+      "tag": "mtls89p92videoPendingDrainPairRowsCombinedSources2",
+      "clock_sha256": "636a71d8c5f057d0616cb1db1fe53805461710a7004927a495a08eda628a9b2f",
+      "ticks": 42299,
+      "clock_sample_elapsed_ms": 3938.903,
+      "utc_ms": 4000,
+      "guest_ms": 1291,
+      "difference_ms": 2709,
+      "service_discovery": false,
+      "rejected": "UTC"
+    },
+    {
+      "tag": "mtls89p92videoPendingDrainPairRowsCombinedSourcesFast1",
+      "clock_sha256": "68020aecb5df7e0890055e948c05238bade00d93f1e768303be42712a8d7705b",
+      "ticks": 42270,
+      "clock_sample_elapsed_ms": 3161.535,
+      "utc_ms": 3000,
+      "guest_ms": 1290,
+      "difference_ms": 1710,
+      "service_discovery": true,
+      "selected": 2,
+      "sources": {
+        "installed": [
+          "CameraIsp",
+          "EmptyMcSpi",
+          "EmptyMcSpi",
+          "I2cBus",
+          "I2cBus",
+          "ReadOnlyHsMmc",
+          "SdMaIrq",
+          "SdMaIrq",
+          "SdMaIrq",
+          "SdMaIrq"
+        ],
+        "routed": [
+          65,
+          12
+        ]
+      }
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12/30 01:23 KST · 실폰 live10 BT와 live11 대기 창, levels2 유지. 가상폰 선택형 성능 코어 비교는 SPEED.md, 종료 직전 미관측 288프레임은 TAIL92.md 참조. E 및 실물 작업 보류.
+
 - 01:10 KST · [실폰 재연결과 음향 경로](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 오른쪽 live10과 왼쪽 live11, 오른쪽 아래 출력 계기를 열어 뒀다. 사용자 창과 폰을 유지한다.
 
 - 01:01 KST · [GLES 범위 대조](research/gd13my-hardware-acceleration/oasis90/SPEED.md) panel3 검증 완료. 미승격. 00:58부터 가상폰 Sources2에서 프로세스의 기존 CPU 배정으로 비교 중이다.

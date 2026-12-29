@@ -1,0 +1,107 @@
+{
+  "instructions": 16000000,
+  "device_polls": 123,
+  "medians": {
+    "normal": {
+      "cpu_ms": 453.125,
+      "ms": 458.4305,
+      "million_instructions_per_s": 34.9058
+    },
+    "packed": {
+      "cpu_ms": 367.1875,
+      "ms": 369.3087,
+      "million_instructions_per_s": 43.334
+    },
+    "preferred": {
+      "cpu_ms": 281.25,
+      "ms": 334.4918,
+      "million_instructions_per_s": 47.8798
+    }
+  },
+  "rows": [
+    {
+      "mode": "normal",
+      "cpus": 0,
+      "cpu_ms": 453.125,
+      "ms": 463.3752,
+      "million_instructions_per_s": 34.5293
+    },
+    {
+      "mode": "packed",
+      "cpus": 0,
+      "cpu_ms": 359.375,
+      "ms": 363.7569,
+      "million_instructions_per_s": 43.9854
+    },
+    {
+      "mode": "preferred",
+      "cpus": 2,
+      "cpu_ms": 281.25,
+      "ms": 321.302,
+      "million_instructions_per_s": 49.7974
+    },
+    {
+      "mode": "preferred",
+      "cpus": 2,
+      "cpu_ms": 281.25,
+      "ms": 344.8667,
+      "million_instructions_per_s": 46.3947
+    },
+    {
+      "mode": "packed",
+      "cpus": 0,
+      "cpu_ms": 375.0,
+      "ms": 374.8604,
+      "million_instructions_per_s": 42.6826
+    },
+    {
+      "mode": "normal",
+      "cpus": 0,
+      "cpu_ms": 453.125,
+      "ms": 490.2196,
+      "million_instructions_per_s": 32.6384
+    },
+    {
+      "mode": "packed",
+      "cpus": 0,
+      "cpu_ms": 343.75,
+      "ms": 351.8611,
+      "million_instructions_per_s": 45.4725
+    },
+    {
+      "mode": "preferred",
+      "cpus": 2,
+      "cpu_ms": 250.0,
+      "ms": 324.117,
+      "million_instructions_per_s": 49.3649
+    },
+    {
+      "mode": "normal",
+      "cpus": 0,
+      "cpu_ms": 453.125,
+      "ms": 453.4857,
+      "million_instructions_per_s": 35.2823
+    },
+    {
+      "mode": "normal",
+      "cpus": 0,
+      "cpu_ms": 437.5,
+      "ms": 436.2277,
+      "million_instructions_per_s": 36.6781
+    },
+    {
+      "mode": "preferred",
+      "cpus": 2,
+      "cpu_ms": 390.625,
+      "ms": 429.9555,
+      "million_instructions_per_s": 37.2132
+    },
+    {
+      "mode": "packed",
+      "cpus": 0,
+      "cpu_ms": 578.125,
+      "ms": 584.9839,
+      "million_instructions_per_s": 27.3512
+    }
+  ]
+}

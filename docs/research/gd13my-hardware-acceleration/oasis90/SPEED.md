@@ -159,3 +159,13 @@ Unicorn 2.1.4 [ARM 번역기](https://github.com/unicorn-engine/unicorn/blob/2.1
 - 순정 첫 LCD 25.262→26.494초, 내비 준비 286.734→303.720초, 6회 조작 CPU 52.797→54.984초. FM1 도달 3.702→3.562초와 3.293→3.725초, 내비 메뉴 10.281→13.060초와 8.053→7.624초, 현위치 6.217→5.285초와 5.786→5.411초. 첫 변경과 목적 화면 도달은 별도로 계산했다.
 - 총 7장 중 6장은 전체 384,000픽셀이 같았다. 첫 FM의 (321,16), (322,16)에서 시계 2픽셀이 다르다. 새 실행에서 swap은 총 15회, 준비 후 13회 확인됐다. 공통 체감 성능 개선 근거가 부족하므로 사용자 기본값은 그대로다.
 - 재현은 `python -B -m unittest test_thunks92`, `python -B -m check92_thunks`, 보존한 결과는 `python -B -m check92_thunk_report 3`을 쓴다. 분리 가상 CE를 새로 열 때만 `check92_thunk_panel`에 쓰지 않은 번호를 준다.
+
+## 2026-12-30 01시 17분 KST · 가상 ARM 스레드의 CPU 선택
+
+- Windows [CPU 집합](https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets)은 전원 관리 및 기존 CPU 제한을 따른다. [EfficiencyClass와 Parked, Allocated](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_cpu_set_information)를 읽어 사용 가능한 최고 성능 물리 코어가 두 개 이상인 경우에만 [현재 스레드에 선택을 요청](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadselectedcpusets)한다. 프로세스나 스레드에 기존 배정이 있으면 작업하지 않는다. 스레드 선택이 그대로 남은 경우에만 원복한다. 시스템 전원 설정과 사용자 프로세스에는 적용하지 않았다.
+- [호스트 비교](preference92.json)는 Unicorn에서 읽기·쓰기, 산술, 분기를 포함한 동일한 8명령 루프를 2백만 회 실행한다. 기존 C 블록 시계, 1024단위 IRQ 마감 시각과 장치 폴링 123회, 메모리와 레지스터 결과를 검사했다. 각 조건 4개에서 벽시계 중앙값은 기존 458.431ms, 장치 읽기 묶음 369.309ms, 묶음과 스레드 선호 동시 사용 334.492ms다. 마지막 반복은 각각 436.23, 584.98, 429.96ms로 편차가 있다. 실제 내비 및 USB 진행률은 따로 검사한다.
+- 낮은 우선순위의 별도 프로세스에서 `python -B -m check92_preference`로 측정했다. 제한된 CPU 마스크와 타 프로세스의 기존 선택은 실험 대상에서 제외한다. 선호 배정, 원복, IRQ, 제어판 등 44개 단위 시험 통과.
+
+- [가상 CE 시간 검사](schedule92.json)는 동일한 TLS 정책으로 실행했다. DrainPairRows1은 1290 대 3000ms로 통과했다. Combined1, CombinedSources1, CombinedSources2는 각각 호스트 4627.250, 3315.305, 3938.903ms 간격에 UTC 차 4000ms, 게스트 1290~1291ms로 모두 거부됐다. 성능 코어 2개를 선호한 CombinedSourcesFast1은 호스트 3161.535ms, UTC 3000ms, 게스트 1290ms로 통과했다. UTC 초 경계에 따라 결과가 달라질 수 있으며 재현 가능한 속도 개선으로 판정할 수 없다.
+- Rows1→CombinedSourcesFast1 전체 CE 벽시계 281.076→277.474초, CPU 265.594→195.719초, 영상 응답 중앙 286.144→288.697ms, 최대 1368.757→1383.091ms, AAC 0.1437→0.1402배속이다. [끝부분 미출력](TAIL92.md)으로 후보는 보류한다. 재현은 `python -B -m check92_schedule`과 `python -B -m check92_tail DrainPairRows1 DrainPairRowsCombinedSourcesFast1`을 사용한다.
+- 연결된 별개 사용자 창 live10의 무조작 구간을 기존 원장으로 관찰했다. 터치 누계 142, 인증 1, 영상 시작 1, 해제·거부 0, 안내 및 음악 DMA 불변이다. 전·중·후 경과 시간 5750.48~5926.47, 6123.41~6296.91, 6463.27~6635.25초에서 CE 진행률은 0.3116, 0.2094, 0.2921배속이다. 프로세스 CPU는 1코어 기준 103.93, 105.17, 102.98%이며 초당 LCD 변경은 4.779, 3.971, 5.082장이다. 최대 계측 간격 5.08, 6.01, 6.00초 중 뒤 둘은 6초 미만 검사를 통과하지 못했다. 조회용 관찰로 한정한다. 무거운 시험과 사용자 조작이 겹치지 않게 한다.

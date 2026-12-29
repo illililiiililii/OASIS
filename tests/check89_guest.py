@@ -544,6 +544,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                     if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSources'):
                         assert machine.source92['installed'] and machine.source92['routed']
                         summary['source92']=machine.source92
+                        if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFast'):
+                            assert 2<=machine.preferred92<=4
+                            summary['preferred92']=machine.preferred92
                 summary['rows92']=ROWS
             if page_trial:
                 from page92_pc import PIN as page_pin

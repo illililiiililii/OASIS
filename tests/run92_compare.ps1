@@ -1,9 +1,10 @@
 # Standalone .061 PC synthetic trials. No USB selection, phone or user window actions.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsCombined','DrainPairRowsCombinedSources')][string]$Mode,
+    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsCombined','DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast')][string]$Mode,
     [Parameter(Mandatory)][ValidateRange(1,999)][int]$Number,
-    [switch]$VerifyOnly
+    [switch]$VerifyOnly,
+    [switch]$InheritCpu
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -51,7 +52,13 @@ try {
     $process.PriorityClass='BelowNormal'
     # Local i5-1235U. Respect restricted affinity and use the original
     # four efficiency CPUs only after checking the Windows topology.
-    if ($affinity.ToInt64() -eq 0xfff) {
+    if ($InheritCpu -or $Mode -eq 'DrainPairRowsCombinedSourcesFast') {
+        if ($Mode -notin @('DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast') -or
+            $affinity.ToInt64() -ne 0xfff) {
+            throw 'InheritCpu is limited to the source comparison on the local full mask.'
+        }
+        Write-Output 'CPU allocation inherited, BelowNormal priority, no system setting changed.'
+    } elseif ($affinity.ToInt64() -eq 0xfff) {
         # Windows can temporarily park a core. Never unpark or override it.
         $layout=@'
 from oasis92_cores import CurrentDesktop, efficient_mask
