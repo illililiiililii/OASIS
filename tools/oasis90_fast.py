@@ -300,6 +300,20 @@ class Live:
     slow90 = False
     video92 = None
     frame_base92 = 0
+    spacing92 = None
+
+    def measure92(self, now, *, end=False):
+        if self.spacing92 is not None:
+            values = self.spacing92.sample(now,end)
+            if values is not None:
+                metric('spacing92', round(now-self.boot_started,3), *values)
+
+    def publish_frame(self):
+        prior = self.last_frame
+        result = super().publish_frame()
+        if prior is not self.last_frame and self.spacing92 is not None and self.spacing92.lcd is not None:
+            self.spacing92.lcd.observed(monotonic())
+        return result
 
     def report_event90(self, event):
         if event in USB_DETAIL:
@@ -376,7 +390,16 @@ class Live:
                 # CE accepted a software picture with a paint target. This
                 # alone proves neither LCD scanout nor an input response.
                 self.detail90 = None
+                if self.spacing92 is not None and self.spacing92.picture is not None:
+                    self.spacing92.picture.observed(monotonic())
                 continue
+            if event in ('frame','resume'):
+                if self.spacing92 is None:
+                    from oasis92_spacing import Spacing
+                    self.spacing92 = Spacing()
+                self.spacing92.begin(monotonic())
+            elif event in ('yield','cleanup','release','attach','goodbye'):
+                self.measure92(monotonic(),end=True)
             if event == 'cleanup':
                 cleanup = True
             metric('AA90', event, self.clock_ticks(), round(monotonic()-self.boot_started, 3))
@@ -401,6 +424,7 @@ class Live:
         if now - self.meter90 < 5:
             return
         self.meter90 = now
+        self.measure92(now)
         labs = self.lcd_stats
         stats = tuple(sum(phase[k] for phase in labs.values()) for k in ('polls', 'frames', 'capture_seconds'))
         counts = self.counts90 or Counter()

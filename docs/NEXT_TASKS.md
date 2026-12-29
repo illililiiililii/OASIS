@@ -1,5 +1,7 @@
 # 다음 작업
 
+- live8의 실제 상태와 포커스 변화를 확인한다. PendingSync1은 종료 직전 신호 소실로 chain 실패. 별도 PendingDirect1과 대조한다.
+
 - PendingSync1과 별도 직접 UYVY 후보에서 전송·LCD·PCM·시계 검증. 사용자 실폰 연결은 유지한다.
 
 - PendingUY1 완료 후 check89 계열 5개와 check92_uy 비교. 기존 손상·지연 검사와 전경 창 안전 조건을 계속 유지한다.

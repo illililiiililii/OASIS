@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:04 KST · live7 AA 3385.595초 후 종료. 이전 창 정상 종료 확인 후 live8 PC50 bt-ready 준비. [최근 상태와 관측](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 기존 사용자 창 중복 실행 금지.
+
 - 22:52 KST · [PendingUY1 결과](research/gd13my-hardware-acceleration/oasis90/COLOR92.md). 42/66/12 종료와 화면 대조 통과. 다음 비교는 실폰의 동기 영상 처리 순서에 맞춘 가상폰 PendingSync1이다. live7 보존.
 
 - 22:48 KST · [PC 색상 변환 비교](research/gd13my-hardware-acceleration/oasis90/COLOR92.md). BGRA 연산 대조 통과, 가상 CE에서 PendingColor1 적용 검사 실패. PendingUY1은 별도 합성 CE 시험 중이다. live7 및 원본 유지.
