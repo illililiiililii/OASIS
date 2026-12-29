@@ -369,6 +369,14 @@ class AudioPreemption(unittest.TestCase):
         self.assertEqual(paced[4:6],(2,0))
         self.assertEqual((initial[7],paced[7]),(0,0))
 
+    def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
+        slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')
+        old=self.run_arm('ce_prompt92.c',*slots)
+        self.assertEqual(old[:6],(19,11,38,8,2,16384))
+        new=self.run_arm('ce_prompt92.c',*slots,'-DOASIS_CARRY93')
+        self.assertEqual(new[:6],(40,40,128,4,2,0))
+        self.assertEqual(new[7],0)
+
     def test_prompt59_burst_and_original_rejection(self):
         self.run_arm('ce_prompt59.c')
         self.run_arm('ce_prompt59.c','-DOASIS_PROMPT59')
@@ -449,6 +457,8 @@ class AudioPreemption(unittest.TestCase):
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
             if source == 'ce_prompt92.c':
+                if '-DOASIS_TEST_SLOTS93' in defines:
+                    return struct.unpack('<9I',cpu.mem_read(0x10a000,36))
                 return struct.unpack('<8I',cpu.mem_read(0x10a000,32))
             if source == 'ce_terra_duck_wire.c' and '-DOASIS_HOST_CAPTURE' in defines:
                 return bytes(cpu.mem_read(0x10a000, 3840))

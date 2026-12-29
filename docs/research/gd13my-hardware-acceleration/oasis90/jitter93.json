@@ -1,0 +1,250 @@
+{
+  "source": "ARM synthetic ramp",
+  "packets": 40,
+  "packet_bytes": 2048,
+  "packet_period_ms": 64,
+  "driver_slots": 4,
+  "output_ms": 20,
+  "patterns": [
+    {
+      "poll_ms": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "prompt92": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2592,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2592,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        8,
+        56,
+        56,
+        8
+      ],
+      "prompt92": {
+        "accepted": 31,
+        "credits": 23,
+        "writes": 76,
+        "queued_peak": 8,
+        "max_per_poll": 2,
+        "pending_bytes": 16384,
+        "elapsed_ms": 1984,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 4,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2720,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        8,
+        16,
+        40,
+        64
+      ],
+      "prompt92": {
+        "accepted": 32,
+        "credits": 24,
+        "writes": 79,
+        "queued_peak": 8,
+        "max_per_poll": 2,
+        "pending_bytes": 16384,
+        "elapsed_ms": 2048,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2592,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        64,
+        24,
+        24,
+        16
+      ],
+      "prompt92": {
+        "accepted": 29,
+        "credits": 21,
+        "writes": 70,
+        "queued_peak": 8,
+        "max_per_poll": 2,
+        "pending_bytes": 16384,
+        "elapsed_ms": 1856,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 3,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2624,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        40,
+        24,
+        16,
+        48
+      ],
+      "prompt92": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 5,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2752,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2624,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        12,
+        52,
+        12,
+        52
+      ],
+      "prompt92": {
+        "accepted": 21,
+        "credits": 13,
+        "writes": 44,
+        "queued_peak": 8,
+        "max_per_poll": 2,
+        "pending_bytes": 16384,
+        "elapsed_ms": 1344,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2592,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        8,
+        8,
+        48,
+        64
+      ],
+      "prompt92": {
+        "accepted": 19,
+        "credits": 11,
+        "writes": 38,
+        "queued_peak": 8,
+        "max_per_poll": 2,
+        "pending_bytes": 16384,
+        "elapsed_ms": 1216,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 4,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2720,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    },
+    {
+      "poll_ms": [
+        20,
+        44,
+        44,
+        20
+      ],
+      "prompt92": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 4,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2752,
+        "bad_samples": 0,
+        "driver_busy": 0
+      },
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "writes": 128,
+        "queued_peak": 2,
+        "max_per_poll": 2,
+        "pending_bytes": 0,
+        "elapsed_ms": 2592,
+        "bad_samples": 0,
+        "driver_busy": 0
+      }
+    }
+  ]
+}

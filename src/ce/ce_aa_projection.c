@@ -1815,6 +1815,9 @@ static int pump_audio_credit(Projection *video)
 
 #ifdef I30_SHARED_AUDIO
 #define SHARED_AUDIO_PERIOD_MS 20U
+#if defined(OASIS_CARRY93) && !defined(OASIS_PROMPT92)
+#error PC prompt cadence requires the external-only bounded guidance trial
+#endif
 #ifdef OASIS_PROMPT92
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_RECLAIM59) || !defined(OASIS_PROMPT59)
 #error Bounded guidance catch-up is confined to the PC external music trial
@@ -2298,6 +2301,14 @@ next_block:
             video->shared_audio_due = next;
             goto next_block;
         }
+#ifdef OASIS_CARRY93
+        /* This poll has already handed off two real blocks. A third one
+         * may also be due. Carry at most one overdue period into a later
+         * poll, only while the same guidance queue still owns work. */
+        video->shared_audio_due = now-next > SHARED_AUDIO_PERIOD_MS ?
+                                  now-SHARED_AUDIO_PERIOD_MS : next;
+        return 1;
+#endif
     }
 #endif
     /* A delayed receive can exceed several periods. Retain the cadence

@@ -45,6 +45,9 @@ static void result92(Projection *v)
     r[5]=v->shared_audio->guide_bytes;
     r[6]=now-500U;
     r[7]=bad_pcm;
+#ifdef OASIS_TEST_SLOTS93
+    r[8]=busy93;
+#endif
 }
 static int credit92(void *ctx,unsigned channel,unsigned flags,const uint8_t *b,unsigned n)
 {
@@ -90,8 +93,14 @@ int exercise(void)
     static const uint8_t start[]={0x80,1,8,37,16,0},stop[]={0x80,2};
     if (!guidance_message(&v,0,START,start,sizeof(start))) return 1;
     for (unsigned i=0;i<40;++i) {
+        if (now!=500U+i*64U) return 22;
         if (!packet92(&v)) {
-#ifdef OASIS_PROMPT92
+#ifdef OASIS_JITTER93
+            if (peak!=8 || submitted-credits!=8 || v.shared_audio->guide_bytes!=16384 ||
+                v.shared_audio->ack_failed || peak_writes!=2 || bad_pcm) return 20;
+            result92(&v);
+            return 0;
+#elif defined(OASIS_PROMPT92)
             return 2;
 #else
             if (peak!=8 || submitted-credits!=8 || v.shared_audio->guide_bytes!=16384 ||
@@ -100,8 +109,27 @@ int exercise(void)
             return 0;
 #endif
         }
+#ifdef OASIS_JITTER93
+        /* Same 64ms arrival spacing and 32ms average poll interval.
+         * Keep every elapsed millisecond and compare fixed alternating loads. */
+        static const unsigned spans[][4]={
+            {32,32,32,32},{8,56,56,8},{8,16,40,64},{64,24,24,16},
+            {40,24,16,48},{12,52,12,52},{8,8,48,64},{20,44,44,20}
+        };
+        _Static_assert(OASIS_JITTER93>=0 && OASIS_JITTER93<8,"fixture index");
+        const unsigned *span=spans[OASIS_JITTER93];
+        if (span[0]+span[1]+span[2]+span[3]!=128 ||
+            (span[0]!=64 && span[0]+span[1]!=64 && span[0]+span[1]+span[2]!=64))
+            return 21;
+        for (unsigned j=0,at=0;j<4;++j) {
+            unsigned half=(at>=64);
+            at+=span[j];
+            if (half!=(i&1U)) continue;
+            now+=span[j];
+#else
         for (unsigned j=0;j<2;++j) {
             now+=32;
+#endif
             if (!poll92(&v)) return 4;
         }
     }

@@ -148,6 +148,11 @@ MMRESULT i30_playback_release(I30Playback *out)
     ++releases;
     return fail_wave_release ? WAVERR_STILLPLAYING : MMSYSERR_NOERROR;
 }
+#ifdef OASIS_TEST_SLOTS93
+/* Deterministic serial WaveOut consumer. Never release a submitted buffer
+ * until every preceding 20ms block and this block have been consumed. */
+static uint32_t free93[I30_PLAYBACK_SLOTS],end93,busy93;
+#endif
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
     (void)out;
@@ -159,6 +164,17 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
         return WAVERR_STILLPLAYING;
     }
 #ifdef I30_GUIDANCE_TRIAL
+#ifdef OASIS_TEST_SLOTS93
+    if (out!=&device || out->cursor>=I30_PLAYBACK_SLOTS) return MMSYSERR_INVALHANDLE;
+    if (free93[out->cursor]>now) {
+        ++busy93;
+        return WAVERR_STILLPLAYING;
+    }
+    if (now>end93) end93=now;
+    end93+=20;
+    free93[out->cursor]=end93;
+    out->cursor=(out->cursor+1U)%I30_PLAYBACK_SLOTS;
+#endif
 #ifdef OASIS_CHECK_PROMPT92
     if (size != 3840 || out != &device) ++bad_pcm;
     else for (unsigned i=8;i<size;i+=12) {
