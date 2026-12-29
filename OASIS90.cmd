@@ -21,6 +21,8 @@ if errorlevel 5 exit /b
 if errorlevel 4 goto bt
 if errorlevel 3 goto live
 if errorlevel 2 goto basic
+if errorlevel 1 goto enhanced
+exit /b 1
 :reference
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py reference
 exit /b

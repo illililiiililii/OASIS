@@ -2,7 +2,7 @@
 
 ## 초기 Python UI와 PC50
 
-[초기 뷰어](../../../../tools/view_gd13my.py), PC의 Ops/Start-Home-Trial.ps1, Workspace/work/observe-phases.py, Images/Scratch/renew-18-profile-renew-18-profile-20261211-081903의 gd13my-window-20261211-081906-481719 기록을 확인했다. Python UI 시절도 ARM 명령은 Unicorn에서 실행되고 C 블록 시계와 Tk 표시 스레드가 있었다. 초기 화면은 부팅·지도 시작 보조와 터치 보정을 사용했다. 순정 부팅과 자동 동의 없이 PC50의 홈까지 가는 지금의 사용자 동선과 다르다.
+[초기 뷰어](../../../../tools/view_gd13my.py), PC의 Ops/Start-Home-Trial.ps1, Workspace/work/observe-phases.py, Images/Scratch/renew-18-profile-renew-18-profile-20261211-081903의 gd13my-window-20261211-081906-481719 기록을 확인했다. Python UI 시절도 ARM 명령은 Unicorn에서 실행되고 C 블록 시계와 Tk 표시 스레드가 있었다. 초기 화면은 부팅·지도 시작 보조와 터치 보정을 사용했다. 지금은 순정 부팅을 거쳐 사용자가 동의함을 누른 후 PC50 홈으로 진입한다.
 
 - 12월 11일 표본에서 첫 LCD 21.765초, 내비 준비 93.593초, 준비 후 변경 프레임 468장 / 533.138초로 0.878 fps였다. Tk 처리 10.76ms/장, LCD 게시에서 Tk 제출까지 평균 50.58ms였다. 정지 구간을 포함한다. 다른 실행은 첫 LCD 11.395초, 준비 105.781초, 변경 약 2.86 fps였다. 초기 기록에도 실행별 차이가 크다.
 - 같은 12월 11일 기록의 touch-up에서 다음 LCD까지 75회 중앙값 618.664ms였다. 다음 화면이 터치 결과인지 판별하지 않는다. 당시 png 사건의 기록 비용 중앙값은 3.627ms였다.
