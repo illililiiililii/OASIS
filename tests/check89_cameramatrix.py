@@ -12,7 +12,13 @@ ART='0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b'
 
 def observation(name):
     if not __debug__ or name not in MATCHED:raise ValueError('fixed 20M COWs only')
-    tag='compare89syncRef'+name
+    return checked_observation(name,'compare89syncRef'+name)
+
+
+def checked_observation(name,tag):
+    sibling={'FirstUndo':'compare89syncFirstRestore90','Undo':'compare89syncRestore90'}
+    if not __debug__ or name not in MATCHED or tag not in ('compare89syncRef'+name, sibling.get(name,'')) or not tag:
+        raise ValueError('fixed 20M COWs only')
     root=ROOT/tag
     assert root.resolve()==root
     def read(suffix):
@@ -25,6 +31,11 @@ def observation(name):
         return f.read_bytes()
     meta=json.loads(raw('input89.json'))
     result=read('')
+    if tag==sibling.get(name):
+        assert meta['mode']==result['mode']=='restore90'
+        assert meta['runs']==[[322422,152767]] and meta['layout_proof']['after']==meta['runs']
+        assert meta['layout_proof']['ownership']==dict(owned=322419,unowned=0,bad=0)
+        assert meta['layout_proof']['files']==meta['files']==119
     end=result['completion']
     assert end==json.loads(raw('completion89.json')) and end['navi_ready_at_R']
     assert result['returned'] and result['input']==20_000_000

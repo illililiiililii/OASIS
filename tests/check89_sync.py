@@ -1,7 +1,9 @@
 """PC-only, fixed consent input for the existing camera/boot cases."""
 from check89_live import run,sys
 
-PROFILES={'Hold':('enhanced','boot','20','gc'),
+PROFILES={'Restore90':('normalselect89','restore90','20','path'),
+          'FirstRestore90':('normalfirst89','restore90','20','path'),
+          'Hold':('enhanced','boot','20','gc'),
           'Path':('enhanced','boot','20','path'),
           'Stock':('stock','original','20','path'),
           'Basic':('factory89','original','20','path'),
@@ -43,7 +45,7 @@ for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
 def contact(key):
     from check89_inputs import FACTORY_CONTACT,CONTACT
     if key not in PROFILES:raise ValueError('unknown trace')
-    return FACTORY_CONTACT if key in {*PAINT,*('Ref'+k for k in MATCHED)} else CONTACT
+    return FACTORY_CONTACT if key in {'Restore90','FirstRestore90',*PAINT,*('Ref'+k for k in MATCHED)} else CONTACT
 
 
 def main(name):

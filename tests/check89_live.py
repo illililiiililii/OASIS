@@ -166,10 +166,13 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             pass
         machine=Scripted
     if panel not in ('none','panel','gc','path'):raise ValueError('invalid sampler')
-    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot') or trace not in ('plain','trace','native','meter','fast')
+    if (not __debug__ or mode not in ('original','linear','cuts','shift89','early89','hot','basic','compact','front','boot','restore90') or trace not in ('plain','trace','native','meter','fast')
         or at not in ('20','26') or not tag.startswith('compare89') or not tag.isalnum()):
         raise ValueError('invalid PC experiment')
-    assert mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
+    normal90=(mode=='restore90' and replay and panel=='path' and at=='20' and
+              (profile,tag) in (('normalselect89','compare89syncRestore90'),
+                                ('normalfirst89','compare89syncFirstRestore90')))
+    assert normal90 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000

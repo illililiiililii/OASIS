@@ -1,0 +1,68 @@
+{
+  "tag": "compare89syncFirstRestore90",
+  "mmc_sha": "92a963f12191ff0af47a2c714e99eb1a48003426bf9b56639739be3bdc6075fe",
+  "loader_sha": "7dcaf4c6bb7d8df2c0157efa1215178baa68e909c7a0509a3fcbe92ed8e9529d",
+  "boot_reads": {
+    "total_ticks": 198510,
+    "requests": 384,
+    "host_ns": 41296200,
+    "fat": 0,
+    "rb": 16197,
+    "loader_ticks": 307013,
+    "images": 73
+  },
+  "gear": [
+    {
+      "id": 178,
+      "from_tick": 16547,
+      "until": 17565,
+      "total_ticks": 1018,
+      "requests": 6,
+      "host_ns": 944600,
+      "fat": 0,
+      "rb": 66,
+      "fat_edges": null,
+      "rb_edges": [
+        16624,
+        17533
+      ]
+    },
+    {
+      "id": 177,
+      "from_tick": 18133,
+      "until": 19143,
+      "total_ticks": 1010,
+      "requests": 4,
+      "host_ns": 289600,
+      "fat": 0,
+      "rb": 74,
+      "fat_edges": null,
+      "rb_edges": [
+        18210,
+        18992
+      ]
+    },
+    {
+      "id": 674,
+      "from_tick": 19722,
+      "until": 27665,
+      "total_ticks": 7943,
+      "requests": 6,
+      "host_ns": 1598300,
+      "fat": 0,
+      "rb": 1501,
+      "fat_edges": null,
+      "rb_edges": [
+        19799,
+        27624
+      ],
+      "record_prior_sectors": 0,
+      "record_at_read_return": 1501
+    }
+  ],
+  "dma": 61088,
+  "finish": 84162,
+  "first8": "FAIL missing acquisition evidence",
+  "seq": 8,
+  "returned": true
+}

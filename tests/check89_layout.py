@@ -19,6 +19,15 @@ def runs(chain):
 
 def plan(original, start, mode):
     """Same first cluster, free bitmap, length and count of occupied clusters in both controls."""
+    if mode=='restore90':
+        # Only the two reviewed normal-menu rollback chains, in disposable RAM.
+        prefix=[(244637,17763),(264448,51993),(316448,2339),(322420,1)]
+        suffix=[(394624,27),(394752,941),(5,1501),(11480,1223),(14408,52),(14732,7102)]
+        if (start!=322422 or len(original)!=BLOCKS or
+            runs(original) not in (prefix+middle+suffix for middle in
+                                   ([(322422,1501),(324892,68324)],[(323391,69825)]))):
+            raise ValueError('different normal rollback')
+        return list(range(start,start+BLOCKS))
     if mode not in ('linear','cuts','shift89','early89'):
         raise ValueError(mode)
     lengths=[n for _,n in runs(original)]
@@ -64,7 +73,7 @@ def describe(fs,*,compact=False):
 
 def relocate(image,parts,sectors,mode,reference):
     """Controls are only for a fixed virtual FAT32 geometry and a complete stock APP."""
-    if not __debug__ or mode not in ('linear','cuts','shift89','early89') or len(reference)!=119:
+    if not __debug__ or mode not in ('linear','cuts','shift89','early89','restore90') or len(reference)!=119:
         raise ValueError('unsupported layout fixture')
     lo,hi=parts[0]['lba']
     assert lo==lab.DISK_START_LBA+2048 and hi-lo+1==524288

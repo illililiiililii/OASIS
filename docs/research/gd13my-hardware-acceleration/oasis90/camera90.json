@@ -1,0 +1,90 @@
+{
+  "compare89syncRefFirstUndo": {
+    "runs": 11,
+    "first8": "FAIL missing acquisition evidence",
+    "fat": 89,
+    "loading_ticks": 73951,
+    "first_image": {
+      "seq": 19,
+      "edge": "dma",
+      "tick": 124012,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "first_number": {
+      "seq": 19,
+      "edge": "dma",
+      "tick": 124012,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "complete": {
+      "seq": 19,
+      "edge": "dma",
+      "tick": 124012,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "full_s": 3.78455,
+    "first_s": 3.78455,
+    "screenshots": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    }
+  },
+  "compare89syncFirstRestore90": {
+    "runs": 1,
+    "first8": "FAIL missing acquisition evidence",
+    "fat": 0,
+    "loading_ticks": 7943,
+    "first_image": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 84162,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "first_number": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 84162,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "complete": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 84162,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    },
+    "full_s": 2.56842,
+    "first_s": 2.56842,
+    "screenshots": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    }
+  },
+  "compare89syncRestore90": {
+    "verdict": "FAILED before R: no navigation registration at fixed consent",
+    "serial_sha256": "d86c2dba9185fdb6341fb7178566d1e9036d857295ab1cbbafa59be9099df22c"
+  }
+}
