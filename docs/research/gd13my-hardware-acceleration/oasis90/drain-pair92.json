@@ -1,0 +1,44 @@
+{
+  "tag": "mtls89p92videoPendingDrainPair2",
+  "kind": "drain92",
+  "source": "cc93412a849683abfad7c6ae9d626d80c1617b9ebffdb9b7db586607d17b3a4b",
+  "chain_passed": true,
+  "video_tx": {
+    "36": 30,
+    "37": 10,
+    "45": 15
+  },
+  "identical_video": 42,
+  "music": 66,
+  "guidance": 12,
+  "elapsed_s": 261.009,
+  "cpu_s": 247.531,
+  "ack_median": 308.316,
+  "ack_max": 1106.48,
+  "aac_speed": 0.162,
+  "landmarks": {
+    "driver": 210,
+    "bus": 204
+  },
+  "missing": [
+    0,
+    35
+  ],
+  "gain_restarts": [
+    39
+  ],
+  "ticks": {
+    "last_tx": 18263821,
+    "credit": 18264381,
+    "stop": 18265768,
+    "goodbye_reply": 18266525,
+    "reset": 18270079,
+    "close": 18270082
+  },
+  "matched_calls": 192,
+  "unread": [],
+  "frames_in_unread_signal_calls": 0,
+  "duration_ms": 0.0,
+  "final_slot": 18272546,
+  "last_mix": 18269436
+}

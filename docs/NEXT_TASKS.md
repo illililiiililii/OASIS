@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 23:33 KST · 별도 사용자 창 live10 순정 부팅 후 화면과 소유권 확인, DirectPair 대조 및 블록 39 문제 이어서 확인.
+
 - 23:24 KST · PendingDrainPair2 원장 및 5종 증빙 검사, 같은 입력의 DirectPair 대조 필요. 실사용 속도 향상을 위한 PC UYVY 별도 준비.
 
 - 23:19 KST · 실폰 수신기 자연 재시작 이후 첫 음악 신호까지 지연을 확인한다. 별도 PendingDrain2 정상 종료 PCM 검증 중.

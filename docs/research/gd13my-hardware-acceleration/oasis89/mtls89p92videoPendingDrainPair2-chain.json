@@ -1,0 +1,29 @@
+{
+  "tag": "mtls89p92videoPendingDrainPair2",
+  "digest": "cc93412a849683abfad7c6ae9d626d80c1617b9ebffdb9b7db586607d17b3a4b",
+  "input_calls": 192,
+  "output_calls": 192,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 3,
+  "first_sound": [
+    6144,
+    83968,
+    94208
+  ],
+  "linked": [
+    {
+      "block": 39,
+      "input": 94208,
+      "matched_calls": 2,
+      "dry_tick": 18235493,
+      "restart": 18236978,
+      "nonzero_call": 18238586,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        16
+      ]
+    }
+  ]
+}

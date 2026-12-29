@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:33 KST · [DrainPair2](research/gd13my-hardware-acceleration/oasis90/TAIL92.md) 버스 192/192 호출과 두 음악 구간 동시성 검증. 블록 39 감쇠 남음. live8은 실폰, live10은 별도 PC 색상 변환 대기 창.
+
 - 23:24 KST · [가상폰 정상 종료 오디오 누락](research/gd13my-hardware-acceleration/oasis90/TAIL92.md). Sync1·Direct1 출력 실패, Drain2 동시 전송 실패. 별도 DrainPair2 확인 중, live8 유지.
 
 - 23:19 KST · [무음 검사 병행](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) 준비 완료. 다음 bt-ready 수신기에서 실제 첫 음성 확인 필요. live8 연결 유지.
