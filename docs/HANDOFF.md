@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:54 KST · [실폰 사용 중 별도 CE 부하](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 120초씩 0.36139배와 0.43042배. 저우선순위 단일 가상 시험 유지.
+
 - 04:51 KST · [PC52 가상 후방](research/gd13my-hardware-acceleration/oasis90/CAMERA.md) 같은 FAT에서 674번 이동 후 첫 전경 121→4번, 첫 8쌍 통과. 3프레임 검정과 기존 동의 실패 유지.
 
 - 04:45 KST · [대기 창 USB 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 및 활성 CE 세션의 USB 버튼 보호. 창 14개와 단위 110개 통과. 실폰 live14는 기존 창에서 유지 중.
