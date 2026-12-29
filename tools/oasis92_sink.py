@@ -89,7 +89,7 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
     return finish('recovered' if hits >= 2 else 'quiet')
 
 
-def windows(name, *, allow=None):
+def windows(name, *, automatic=False):
     import psutil
     from pycaw.pycaw import AudioUtilities
     from pycaw.api.endpointvolume import IAudioMeterInformation
@@ -105,13 +105,49 @@ def windows(name, *, allow=None):
             return None
         return select(AudioUtilities.GetAllSessions(), service, name)
 
-    return recover(lookup, lambda s: s._ctl.QueryInterface(IAudioMeterInformation), allow=allow)
+    meter = None
+
+    def acquire(session):
+        nonlocal meter
+        meter = session._ctl.QueryInterface(IAudioMeterInformation)
+        return meter
+
+    return recover(lookup, acquire, allow=(lambda: stream_still_active(meter)) if automatic else None)
 
 
-def stream_still_active():
-    """A private pipe confirms the same receiver still has a busy radio."""
+def await_permission(meter, ready):
+    """Keep sampling on the COM owner thread until the receiver answers."""
+    silent = True
+    while not ready(.05):
+        value = meter.GetPeakValue()
+        if not 0 <= value <= 1:
+            raise ValueError('invalid meter')
+        if value > FLOOR:
+            silent = False
+    return silent
+
+
+def stream_still_active(meter):
+    """Only the pipe read runs off-thread. EOF and malformed replies deny."""
+    from threading import Event, Thread
+    ready = Event()
+    granted = False
+
+    def read():
+        nonlocal granted
+        try:
+            granted = sys.stdin.buffer.readline(8) in (b'P\n', b'P\r\n')
+        finally:
+            ready.set()
+
     print('check', flush=True)
-    return sys.stdin.buffer.readline(8).rstrip(b'\r\n') == b'P'
+    worker = Thread(target=read)
+    worker.start()
+    try:
+        silent = await_permission(meter, ready.wait)
+    finally:
+        worker.join()
+    return silent and granted
 
 
 if __name__ == '__main__':
@@ -123,7 +159,7 @@ if __name__ == '__main__':
                else sys.stdin.buffer.read(1025))
         if not 0 < len(raw) <= 1024:
             raise ValueError('missing sink')
-        print(windows(raw.decode('utf-8'), allow=stream_still_active if automatic else None))
+        print(windows(raw.decode('utf-8'), automatic=automatic))
     except RestoreError:
         print('restore-error')
     except Exception:

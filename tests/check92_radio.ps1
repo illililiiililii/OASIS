@@ -21,3 +21,24 @@ Test-OasisExample @([double]::NaN,0,1,0) $false
 Test-OasisExample @([double]::PositiveInfinity,0,1,0) $false
 if(Test-OasisRadioStream @()){throw 'Empty counters'}
 Write-Output '11 radio checks passed'
+
+if (!(Test-OasisRadioConfirmation {$true})) {throw 'Valid receiver rejected'}
+foreach ($invalid in @({$false},{1},{'True'},{$true;$true},{throw 'unknown'},{})) {
+    if (Test-OasisRadioConfirmation $invalid) {throw 'Ambiguous permission'}
+}
+if ((Invoke-OasisSinkRefresh 'dummy' -OverlapRadio) -ne 'cancelled') {throw 'Missing callback'}
+# Offline simulated clock tests only. Do not replace the application's sleep.
+& {
+    function Start-Sleep([int]$Milliseconds) {
+        if ($Milliseconds -ne 1000) {throw 'Counter interval changed'}
+        $seen.Add($Milliseconds)
+    }
+    foreach ($stop in 1,2,3) {
+        $seen=New-Object 'System.Collections.Generic.List[int]'
+        $result=Wait-OasisRadioWindow {$seen.Count -lt $stop}
+        if ($result -ne ($stop -eq 3) -or $seen.Count -ne [Math]::Min(2,$stop)) {
+            throw 'Interrupted counter window'
+        }
+    }
+}
+Write-Output '11 confirmation checks passed'

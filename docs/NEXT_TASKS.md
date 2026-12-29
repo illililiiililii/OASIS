@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 23:19 KST · 실폰 수신기 자연 재시작 이후 첫 음악 신호까지 지연을 확인한다. 별도 PendingDrain2 정상 종료 PCM 검증 중.
+
 - 23:11 KST · live8 유지, 무음 시작 지연 개선. PC 가상폰 PendingSync1과 PendingDirect1에서 정상 종료 직전 마지막 DMA 누락 원인 확인.
 
 - live8의 실제 상태와 포커스 변화를 확인한다. PendingSync1은 종료 직전 신호 소실로 chain 실패. 별도 PendingDirect1과 대조한다.

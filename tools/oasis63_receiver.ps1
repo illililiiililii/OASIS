@@ -72,7 +72,6 @@ if($DesktopInput){
 do {
     $again=$false
     $counters=@()
-    $busySamples=0
     if($owner -and $owner.HasExited){break}
     $session=[Windows.Media.Audio.AudioPlaybackConnection]::TryCreateFromId($targets[0].Id)
     if(!$session){throw 'No receiver'}
@@ -110,13 +109,11 @@ do {
                 $lastState=$state
                 foreach($counter in $counters){$counter.Dispose()}
                 $counters=@()
-                $busySamples=0
                 if($GuardedRepair -and $uniqueName -and $state -eq 'Opened'){
                     try {$counters=@(Open-OasisRadioCounters)} catch {$counters=@()}
                 }
             } elseif($counters.Count -eq 4){
-                if(Test-OasisRadioStream $counters){$busySamples++}else{$busySamples=0}
-                if($busySamples -ge 3){
+                if(Test-OasisRadioStream $counters){
                     # Once per opening. A new command, a closed desktop or a
                     # stopped stream during the meter window cancels repair.
                     Write-Output 'repair checking'
@@ -124,8 +121,15 @@ do {
                         $outcome=Invoke-OasisSinkRefresh $sinkName {
                             !$owner.HasExited -and !$read.IsCompleted -and
                                 [string]$session.State -eq 'Opened' -and (Test-OasisRadioStream $counters)
-                        }
+                        } -OverlapRadio
                     } catch {$outcome='unavailable'}
+                    if ($outcome -eq 'interrupted') {
+                        # No permission sent. A transient first burst should
+                        # not use up the one attempt for this receiver.
+                        Write-Output 'repair cancelled'
+                        Start-Sleep -Seconds 1
+                        continue
+                    }
                     foreach($counter in $counters){$counter.Dispose()}
                     $counters=@()
                     Write-Output "repair $outcome"

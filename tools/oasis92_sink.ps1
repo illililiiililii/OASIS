@@ -27,7 +27,27 @@ function Test-OasisRadioStream($Counters) {
     } catch {return $false}
 }
 
-function Invoke-OasisSinkRefresh([string]$Name,[scriptblock]$ConfirmStream=$null) {
+function Test-OasisRadioConfirmation([scriptblock]$ConfirmStream) {
+    # Reject missing, ambiguous or non-boolean results. A private owner
+    # callback checks the pending command and receiver on each sample.
+    try {
+        $evidence=@(& $ConfirmStream)
+        return ($evidence.Count -eq 1 -and $evidence[0] -is [bool] -and $evidence[0])
+    } catch {return $false}
+}
+
+function Wait-OasisRadioWindow([scriptblock]$ConfirmStream) {
+    # The caller already saw one full busy sample. Continue observing while
+    # Python starts and meters the same Windows session. No permission yet.
+    for ($interval=0; $interval -lt 2; $interval++) {
+        Start-Sleep -Milliseconds 1000
+        if (!(Test-OasisRadioConfirmation $ConfirmStream)) { return $false }
+    }
+    return $true
+}
+
+function Invoke-OasisSinkRefresh([string]$Name,[scriptblock]$ConfirmStream=$null,[switch]$OverlapRadio) {
+    if ($OverlapRadio -and !$ConfirmStream) {return 'cancelled'}
     if(!$Name -or $Name.Length -gt 255 -or $Name -match '[\x00-\x1f]'){return 'unmatched'}
     $info=New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName=Join-Path $env:LOCALAPPDATA 'i30-phase2-venv\Scripts\python.exe'
@@ -49,9 +69,20 @@ function Invoke-OasisSinkRefresh([string]$Name,[scriptblock]$ConfirmStream=$null
             $process.StandardInput.BaseStream.WriteByte(10)
             $process.StandardInput.BaseStream.Flush()
             $line=$process.StandardOutput.ReadLineAsync()
+            if ($OverlapRadio) {
+                if (!(Wait-OasisRadioWindow $ConfirmStream)) {
+                    $process.StandardInput.Close()
+                    return 'interrupted'
+                }
+                $lastBusy=[Diagnostics.Stopwatch]::StartNew()
+            }
             if(!$line.Wait(16000)){$process.StandardInput.Close();return 'unavailable'}
             if($line.Result -ceq 'check'){
-                if((& $ConfirmStream) -eq $true){
+                if ($OverlapRadio) {
+                    $left=1000-$lastBusy.ElapsedMilliseconds
+                    if ($left -gt 0) {Start-Sleep -Milliseconds $left}
+                }
+                if (Test-OasisRadioConfirmation $ConfirmStream){
                     $process.StandardInput.BaseStream.WriteByte(80)
                     $process.StandardInput.BaseStream.WriteByte(10)
                     $process.StandardInput.BaseStream.Flush()

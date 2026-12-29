@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock
 
 from oasis90_fast import refresh_bt91
-from oasis92_sink import recover, select, RestoreError
+from oasis92_sink import recover, select, RestoreError, await_permission, stream_still_active
 
 
 class Sink(unittest.TestCase):
@@ -51,6 +51,22 @@ class Sink(unittest.TestCase):
         self.meter.GetPeakValue.side_effect = [0.]*40+[.4]
         self.assertEqual(recover(self.lookup,lambda s:self.meter,lambda _:None,allow=lambda:True),'signal')
         self.gain.SetMute.assert_not_called()
+
+    def test_no_signal_or_bad_peak_while_radio_confirmation_pending(self):
+        for value,expected in [(0.,True),(.4,False)]:
+            self.meter.GetPeakValue.side_effect = [0.,value,0.]
+            ready = Mock(side_effect=[False,False,False,True])
+            self.assertIs(await_permission(self.meter,ready),expected)
+            self.assertTrue(all(c.args==(.05,) for c in ready.call_args_list))
+        self.meter.GetPeakValue.side_effect = [float('nan')]
+        with self.assertRaises(ValueError):
+            await_permission(self.meter,lambda _:False)
+
+    def test_private_confirmation_rejects_eof_or_partial_command(self):
+        from unittest.mock import patch
+        for msg in (b'',b'P',b'PP\n',b'N\n',b'P\n',b'P\r\n'):
+            with patch('sys.stdin',SimpleNamespace(buffer=BytesIO(msg))), patch('builtins.print'):
+                self.assertIs(stream_still_active(self.meter), msg in (b'P\n',b'P\r\n'))
 
     def test_existing_mute_zero_and_new_mute_all_protected(self):
         self.gain.GetMute.return_value = True
