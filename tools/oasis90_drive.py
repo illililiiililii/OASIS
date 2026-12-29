@@ -101,12 +101,16 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
+def prime_trial(edition):
+    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='prime95'
+
+
 def navi_trial(edition):
-    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='navi95'
+    return prime_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='navi95'
 
 
 def ready_trial(edition):
-    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE') in ('ready95','navi95')
+    return navi_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
 
 
 def scan_trial(edition):
@@ -234,7 +238,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
                    prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status',
-                   pressure=pressure_trial(edition),retry=retry_trial(edition),ready=ready_trial(edition),navi=navi_trial(edition))
+                   pressure=pressure_trial(edition),retry=retry_trial(edition),ready=ready_trial(edition),
+                   navi=navi_trial(edition),prime=prime_trial(edition))
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -257,7 +262,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
         if pressure_trial(edition):
-            metric('prompt94', 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
+            metric('prompt94', 'prime' if prime_trial(edition) else 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
         if media_trial(edition):
             metric('media95',149463,media_time)
         if edition in WAITING:
@@ -337,6 +342,9 @@ def launch(edition, *, event_loop=False):
         if navi_trial(edition):
             standby_title += ' · 안내 포커스'
             title += ' · 안내 포커스'
+        if prime_trial(edition):
+            standby_title += ' · 안내 출력 준비'
+            title += ' · 안내 출력 준비'
         if scan_trial(edition):
             standby_title += ' · 병렬 USB 확인'
             title += ' · 병렬 USB 확인'

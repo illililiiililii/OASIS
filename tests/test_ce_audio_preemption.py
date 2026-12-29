@@ -15,6 +15,17 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_two_wave_rejections_on_a_serial_prompt_ring(self):
+        from check95_prime import options
+        self.run_arm('ce_flow94.c',*options(True),'-DGUARDS94')
+        for enabled in (False,True):
+            result=self.run_arm('ce_flow94.c',*options(enabled),'-DWAKE94=48','-DREJECT94=2','-DTRACE95')
+            self.assertEqual(result[:3],(40,40,128) if enabled else (12,4,14))
+            self.assertEqual(result[3],8)
+            self.assertEqual(result[7:9],(0,0))
+            self.assertLessEqual(result[14],21)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_navigation_focus_on_an_established_external_media_lease(self):
         self.run_arm('ce_navi95.c')
         self.run_arm('ce_navi95.c','-DOASIS_NAVI95')
@@ -462,7 +473,10 @@ class AudioPreemption(unittest.TestCase):
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
             if source == 'ce_flow94.c':
-                return struct.unpack('<13I',cpu.mem_read(0x10a000,52))
+                result=struct.unpack('<13I',cpu.mem_read(0x10a000,52))
+                if '-DTRACE95' in defines:
+                    return result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack('<16I',cpu.mem_read(0x10a100,64))
+                return result
             if source == 'ce_prompt92.c':
                 if '-DOASIS_TEST_SLOTS93' in defines:
                     return struct.unpack('<9I',cpu.mem_read(0x10a000,36))

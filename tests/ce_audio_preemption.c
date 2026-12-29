@@ -173,6 +173,9 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     if (now>end93) end93=now;
     end93+=20;
     free93[out->cursor]=end93;
+#ifdef WAVE95
+    out->slots[out->cursor].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+#endif
     out->cursor=(out->cursor+1U)%I30_PLAYBACK_SLOTS;
 #endif
 #ifdef OASIS_CHECK_PROMPT92

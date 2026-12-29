@@ -13,6 +13,9 @@ _Static_assert(WAKE94>=4 && WAKE94<=64,"test poll delay");
 #define WAKE94 4
 #endif
 static unsigned bad_sleep,inject;
+#ifdef TRACE95
+static unsigned primed95,long_poll95;
+#endif
 void Sleep(uint32_t ms)
 {
     if (ms!=4) ++bad_sleep;
@@ -23,6 +26,16 @@ void Sleep(uint32_t ms)
 static int service94(void *opaque)
 {
     Projection *v=opaque;
+#ifdef OASIS_PRIME95
+    if (v->priming95) {
+#ifdef TRACE95
+        ++primed95;
+#endif
+        if (!stage95(v,v->shared_audio,v->shared_audio_time+(uint32_t)(now-v->shared_audio_tick)))
+            return 0;
+        return poll92(v);
+    }
+#endif
     ++serviced;
     return poll92(v);
 }
@@ -51,6 +64,55 @@ static int preempt(void *context)
     v->window=(CE_HANDLE)2;
     return pump_shared_audio(v);
 }
+#ifdef OASIS_PRIME95
+static int check_stage95(Projection *original)
+{
+    Projection v=*original;
+    I30TrialChannels copy=*v.shared_audio;
+    I30Playback out=*v.audio_output;
+    v.shared_audio=&copy;
+    v.audio_output=&out;
+    v.shared_audio_due=315;
+    copy.audio.queue.used[1]=I30_MIX_BLOCK_BYTES;
+    out.handle=(HWAVEOUT)1;
+    out.prepared=15;
+    for (unsigned i=0;i<4;++i)
+        out.slots[i].dwFlags=WHDR_PREPARED|WHDR_DONE;
+    for (unsigned cursor=0;cursor<4;++cursor) {
+        out.cursor=cursor;
+        const unsigned tail=(cursor+3)%4,prior=(cursor+2)%4;
+        if (stage95(&v,&copy,300)) return 42;
+        out.slots[tail].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+        if (!stage95(&v,&copy,300) || stage95(&v,&copy,294) || stage95(&v,&copy,315)) return 43;
+        out.slots[prior].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+        if (!stage95(&v,&copy,295)) return 44;
+#define BLOCKED95(field,value,reset) do { field=(value); if (stage95(&v,&copy,300)) return 45; field=(reset); } while (0)
+        BLOCKED95(out.slots[cursor].dwFlags,WHDR_PREPARED,WHDR_PREPARED|WHDR_DONE);
+        BLOCKED95(out.slots[(cursor+1)%4].dwFlags,WHDR_PREPARED|WHDR_INQUEUE,WHDR_PREPARED|WHDR_DONE);
+        BLOCKED95(out.slots[tail].dwFlags,WHDR_INQUEUE|WHDR_DONE|WHDR_PREPARED,WHDR_INQUEUE|WHDR_PREPARED);
+        BLOCKED95(out.prepared,14,15);
+        BLOCKED95(out.closing,1,0);
+        BLOCKED95(out.reset_done,1,0);
+        BLOCKED95(v.audio_focused,0,1);
+        BLOCKED95(v.goodbye_sent,1,0);
+        BLOCKED95(v.busy_deadline,315,0);
+        BLOCKED95(v.output_preempted,1,0);
+        BLOCKED95(v.guidance_session,38,37);
+        BLOCKED95(copy.tail_armed,1,0);
+        BLOCKED95(copy.pending[0],1,0);
+        BLOCKED95(copy.pending[1],7,8);
+        BLOCKED95(copy.ack_failed,1,0);
+        BLOCKED95(copy.audio.output_in_progress,1,0);
+        BLOCKED95(copy.audio.output_blocked,1,0);
+        BLOCKED95(copy.audio.queue.used[1],I30_MIX_BLOCK_BYTES-4,I30_MIX_BLOCK_BYTES);
+#undef BLOCKED95
+        if (!stage95(&v,&copy,300)) return 46;
+        out.slots[prior].dwFlags=out.slots[tail].dwFlags=WHDR_PREPARED|WHDR_DONE;
+    }
+    return 0;
+}
+#endif
+
 static int safeguards(void)
 {
     const I30SecureChannel wire={.send=credit92,.audio_slots=slots};
@@ -61,6 +123,10 @@ static int safeguards(void)
     for (unsigned i=0;i<8;++i)
         if (!room(&v) || !packet92(&v)) return 22;
     if (serviced || waited || packet92(&v)) return 23;
+#ifdef OASIS_PRIME95
+    int stage=check_stage95(&v);
+    if (stage) return stage;
+#endif
     if (!room94(&v,CONTROL,CLOSE,message,sizeof(message),no_progress) ||
         !room94(&v,0,STOP,message,2,no_progress) ||
         !room94(&v,0,DATA,message,11,no_progress) ||
@@ -131,12 +197,30 @@ int exercise(void)
 #endif
 #ifdef REJECT94
         if (!inject && prompt_status92(&v,0,DATA,sizeof(message))==6) {
+#ifdef TRACE95
+            volatile uint32_t *state=(volatile uint32_t *)0x10a100;
+            state[0]=now; state[1]=v.shared_audio_time; state[2]=v.shared_audio_due;
+            state[3]=v.shared_audio->audio.queue.used[1]; state[4]=v.shared_audio->pending[1];
+            state[5]=writes; state[6]=device.cursor; state[7]=end93;
+            for (unsigned k=0;k<4;++k) {
+                state[8+k]=device.slots[k].dwFlags;
+                state[12+k]=free93[k];
+            }
+#endif
             inject=1;
             busy_writes=REJECT94;
         }
 #endif
         const unsigned before=now;
+#ifdef TRACE95
+        const unsigned old_prime=primed95,old_service=serviced;
+#endif
         if (!room(&v)) return 3;
+#ifdef TRACE95
+        const unsigned calls=serviced-old_service+primed95-old_prime;
+        if (calls>long_poll95) long_poll95=calls;
+        if (calls>21 || primed95-old_prime>1) return 41;
+#endif
         if (bad_sleep || now-before>84U+(WAKE94-4U) || serviced*WAKE94!=waited) return 4;
         if (now>before) ++delays;
         if (now-before>longest) longest=now-before;
@@ -170,6 +254,9 @@ int exercise(void)
     result92(&v);
     volatile uint32_t *r=(volatile uint32_t *)0x10a000;
     r[9]=delays; r[10]=waited; r[11]=longest; r[12]=last_lag;
+#ifdef TRACE95
+    r[13]=primed95; r[14]=long_poll95;
+#endif
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || v.shared_audio->pending[1]) return 10;
     return 0;
 }

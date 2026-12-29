@@ -66,6 +66,18 @@ static int room94(Projection *v, unsigned flags, unsigned code,
 #ifdef OASIS_READY95
         v->waited95=1;
 #endif
+#ifdef OASIS_PRIME95
+        /* A completed output header is available now. Spend one of the
+         * same 21 service opportunities before the first scheduler wait.
+         * The pump rechecks the live header and presentation owner. */
+        if (!n && stage95(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick))) {
+            v->priming95=1;
+            int ok=service(v);
+            v->priming95=0;
+            if (!ok) return 0;
+            continue;
+        }
+#endif
         Sleep(4);
         if (!service(v)) return 0;
     }

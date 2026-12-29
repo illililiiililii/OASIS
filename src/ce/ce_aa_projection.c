@@ -189,6 +189,12 @@ typedef struct Projection {
     int external91;
 #ifdef OASIS_READY95
     unsigned waited95;
+#ifdef OASIS_PRIME95
+#ifndef OASIS_STAGE95
+#error PC prompt prime requires a prepared WaveOut slot
+#endif
+    unsigned priming95;
+#endif
 #endif
 #endif
     enum VideoState audio_state;
@@ -1859,6 +1865,43 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
         !c->tail_armed;
 }
 
+#ifdef OASIS_STAGE95
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94) || I30_PLAYBACK_SLOTS != 4
+#error Only the PC52 four-slot guidance experiment may stage an output block
+#endif
+/* At full USB pressure, hand a single complete successor to the actual
+ * WaveOut ring behind its current block. The serial device still consumes
+ * 20 ms per block. A live, prepared, completed header is mandatory.
+ * Keep the preceding service deadline as the base for the next period. */
+static int stage95(const Projection *v, const I30TrialChannels *c, uint64_t now)
+{
+    const I30Playback *out=v->audio_output;
+    if (!v->window || !c || c!=v->shared_audio || c->ack_failed || c->audio.output_in_progress ||
+        c->audio.output_blocked || c->audio.queue.active || !c->audio.streaming[1] ||
+        c->audio.session[1]!=v->guidance_session ||
+        !out || !out->handle || out->closing || out->reset_done ||
+        out->cursor>=I30_PLAYBACK_SLOTS || out->prepared!=(1U<<I30_PLAYBACK_SLOTS)-1U ||
+        v->output_preempted || !v->audio_focused || v->goodbye_sent ||
+        v->busy_deadline || !prompt_path92(v,c) || c->pending[1]!=PROMPT_DEPTH59 ||
+        c->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES || v->shared_audio_due<=now ||
+        v->shared_audio_due-now>SHARED_AUDIO_PERIOD_MS) return 0;
+    const unsigned mask=WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE;
+    const unsigned tail=(out->cursor+I30_PLAYBACK_SLOTS-1U)%I30_PLAYBACK_SLOTS;
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i) {
+        const unsigned state=out->slots[i].dwFlags&mask;
+#ifdef OASIS_PRIME95
+        /* The previous two headers can still be in order on a serial
+         * endpoint. Require both this and the next header to be free. */
+        if (i==(tail+I30_PLAYBACK_SLOTS-1U)%I30_PLAYBACK_SLOTS &&
+            state==(WHDR_PREPARED|WHDR_INQUEUE)) continue;
+#endif
+        const unsigned want=WHDR_PREPARED|(i==tail ? WHDR_INQUEUE : WHDR_DONE);
+        if (state!=want) return 0;
+    }
+    return 1;
+}
+#endif
+
 static int prompt_only92(const Projection *v, const I30TrialChannels *c)
 {
     return prompt_path92(v,c) && !v->busy_deadline;
@@ -2254,8 +2297,15 @@ next_block:
     if (first_pair && !video->busy_deadline)
         video->shared_audio_due = now;
 #endif
-    if (now < video->shared_audio_due)
-        return 1;
+    if (now < video->shared_audio_due
+#ifdef OASIS_STAGE95
+        && !(prompt92 &&
+#ifdef OASIS_PRIME95
+             video->priming95 &&
+#endif
+             stage95(video,channels,now))
+#endif
+       ) return 1;
     const int tail = channels->tail_armed && now >= channels->tail_deadline && guide &&
                      guide < I30_MIX_BLOCK_BYTES && !channels->pending[I30_MIX_GUIDANCE];
     if (!full && !tail)

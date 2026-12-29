@@ -78,6 +78,12 @@ static int packet92(Projection *v)
 static int poll92(Projection *v)
 {
     unsigned before=writes;
+#ifdef WAVE95
+    device.handle=(HWAVEOUT)1;
+    device.prepared=(1U<<I30_PLAYBACK_SLOTS)-1U;
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
+        device.slots[i].dwFlags=WHDR_PREPARED|(free93[i]>now ? WHDR_INQUEUE : free93[i] ? WHDR_DONE : 0);
+#endif
     if (!pump_shared_audio(v) || bad_pcm || !v->audio_focused || !v->audio_output ||
         v->shared_audio->ack_failed || v->shared_audio->pending[1]!=submitted-credits ||
         credits*1024U>(writes+1U)*320U || writes-before>2U) return 0;

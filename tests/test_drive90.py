@@ -101,6 +101,28 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_prime95_is_a_separate_pc52_trial(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,prime_trial,navi_trial,ready_trial,scan_trial
+        from oasis90_fast import driver90
+        with patch.dict(os.environ,OASIS_PC52_GUIDE='prime95',OASIS_PC52_SCAN='',
+                        OASIS_PC52_PRESENT='event'):
+            for mode in (prime_trial,navi_trial,ready_trial):
+                self.assertEqual([k for k in EDITIONS if mode(k)],['bt-status'])
+            self.assertFalse(any(map(scan_trial,EDITIONS)))
+            for name in ('navi95','ready95','retry94',''):
+                os.environ['OASIS_PC52_GUIDE']=name
+                self.assertFalse(any(map(prime_trial,EDITIONS)))
+        required=dict.fromkeys(('navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)
+        for key in required:
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                driver90(**(required|{key:False}),prime=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':prime95')
+        self.assertIn('if /i "%~1"=="bt-prime95" goto prime95',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=prime95"','set "OASIS_PC52_PRESENT=event"','goto status'])
+
     def test_navi95_trial_requires_pc52_and_reports_fixed_request_classes(self):
         import os
         from unittest.mock import patch
