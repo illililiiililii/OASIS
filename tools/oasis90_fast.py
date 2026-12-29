@@ -308,7 +308,7 @@ PROMPT_STATE92 = {
     'guide-3': '스트림 미시작',
     'guide-4': '출력 권한 없음',
     'guide-5': '출력 대기 상태',
-    'guide-6': '버퍼 가득 참',
+    'guide-6': '버퍼 가득 참  ·  홈에서 AA 다시 실행',
     'guide-7': '수신 처리',
 }
 EVENTS.update({f'O92 guide {event[-1]}.'.encode('ascii'):event for event in PROMPT_STATE92})

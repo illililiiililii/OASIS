@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 05:20 KST · [PC52 실폰 수동 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 후 인증·투영·실제 Windows 신호와 TMAP 조작 확인. 30번은 PC 수동 복구 범위에서 완료. 연결 중인 live15 유지.
+
 - 05:08 KST · [PC52 실폰 교체](research/gd13my-hardware-acceleration/oasis90/SINK92.md) live14 guide-6 재현. 새 bt-flow 창 live15는 USB 복구, 실폰 AA, BT 음악과 TMAP 조작 확인. 안내 종료까지 유지 미검증.
 
 - 04:54 KST · [실폰 사용 중 별도 CE 부하](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 120초씩 0.36139배와 0.43042배. 저우선순위 단일 가상 시험 유지.

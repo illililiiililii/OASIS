@@ -1,0 +1,59 @@
+{
+  "previous": "carry93",
+  "cause": "guide-6",
+  "to_rejection_s": 5.083,
+  "current": "pressure94",
+  "auth_s": 9.026,
+  "frame_s": 11.026,
+  "started_at_tap_unknown": true,
+  "phone": {
+    "inactive": 55,
+    "quiet": 5,
+    "concurrent": 109
+  },
+  "guide_seen": false,
+  "bt": 2448,
+  "bt_out": 2446,
+  "bt_only": [
+    [
+      55,
+      1
+    ],
+    [
+      178,
+      1
+    ]
+  ],
+  "output_window_s": 127.729,
+  "paused_silent_samples": 900,
+  "guest_span_s": 120.51,
+  "guest_rate": 0.31944,
+  "guest_lcd_delta": 448,
+  "session_max_picture_ms": 2038.635,
+  "session_max_lcd_ms": 1605.766,
+  "display_gap": {
+    "previous": 301.5,
+    "end": 362.0,
+    "seconds": 60.5,
+    "ui_count": 3,
+    "guest_rows": 12,
+    "lcd_delta": 220,
+    "touch": [
+      39,
+      39
+    ]
+  },
+  "old_longest_display_interval": {
+    "previous": 3507.6,
+    "end": 3614.0,
+    "seconds": 106.4,
+    "ui_count": 3,
+    "guest_rows": 21,
+    "lcd_delta": 242,
+    "touch": [
+      100,
+      100
+    ]
+  },
+  "end_to_end_verified": false
+}
