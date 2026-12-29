@@ -1,4 +1,5 @@
 """PC .061 SW only. Volatile test identities and a closed virtual composite peer."""
+from contextlib import ExitStack
 from hashlib import sha256
 from time import monotonic,process_time_ns,perf_counter_ns
 import json
@@ -397,7 +398,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
     with (bench('drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
-          lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
+          lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
         card=v.ReadOnlyHsMmc(image,first_lba=start,writable_lbas=(start,start+lab.MEDIA.stat().st_size//512))
@@ -443,6 +444,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 assert peer.paired92 and kind=='drain92' and packed
             service92=VideoDevice(machine,fixture,color=color,packed=packed,page_trial=page_trial,
                                   native=tag.startswith('mtls89p92videoPendingColorFast'))
+            devices.callback(service92.dispose)
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
         if home:machine.route_begin()
@@ -530,8 +532,6 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                         discovery=bool(peer.discovery),idle_in=getattr(peer,'idle_requests',None))
             with (out/'clock89.json').open('x') as f:json.dump(timing,f)
             if timing['terminal_time_error']:
-                if virtual_video:
-                    service92.dispose()
                 raise RuntimeError('strict clock validation rejected synthetic run')
             if peer.discovery:
                 assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000

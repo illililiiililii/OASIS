@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 06시 33분 KST · [PC 영상 중단과 재개방](research/gd13my-hardware-acceleration/oasis90/lifetime95.json) 5184장 대조, 96 정상·48 거절·48 중단. 관련 단위 검사 343개 통과.
+
 - 06시 22분 KST · [재생과 창](research/gd13my-hardware-acceleration/oasis90/ui95.json) 재생 60.21초 0.45914배속, BT와 Windows 1202/1206. 가상 대기 시험 1351~1361→120~121ms, 실제 창 정체 해결 여부 미확인.
 
 - 06시 17분 KST · [ready95 합성 ARM](research/gd13my-hardware-acceleration/oasis90/ready95.json) 직전 출력 거절 1회 때 12→40개 수신, 99회는 12개에서 중단. COW 및 105개 검사 통과.

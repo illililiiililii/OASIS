@@ -73,6 +73,13 @@ class Planar:
         self.failed = False
         return bytes(result)
 
+    def discard(self):
+        """Release a failed or cancelled decoder without flushing delayed output."""
+        if self.thread != get_ident():
+            raise RuntimeError('no decoder owner')
+        self.failed = True
+        self.codec = None
+
     def close(self):
         if self.thread != get_ident() or self.codec is None:
             raise RuntimeError('no decoder owner')
@@ -173,12 +180,13 @@ class VideoDevice:
         self.decoded = self.opens = self.closes = self.decode_ns = self.total_ns = 0
         self.digest = None if desktop else sha256()
         self.rejected = 0
+        self.disposed = False
 
     def mapping(self,va,size,write=False):
         return ranges(self.guest,va,size,write,pages=self.pages)
 
     def bind(self, cpu, lr):
-        if cpu is not self.guest.cpu or self.thread != get_ident():
+        if self.disposed or cpu is not self.guest.cpu or self.thread != get_ident():
             raise RuntimeError('wrong ARM owner')
         base = lr-self.fixture.anchor
         if base < 0 or base & 4095:
@@ -205,7 +213,7 @@ class VideoDevice:
 
     def service(self, cpu, address, size, _):
         start = perf_counter_ns()
-        if (self.thread != get_ident() or self.guest.cpu is not cpu or size != 4
+        if (self.disposed or self.thread != get_ident() or self.guest.cpu is not cpu or size != 4
                 or address != self.base+self.fixture.service):
             raise RuntimeError('wrong video callback')
         msg = cpu.reg_read(UC_ARM_REG_R0)
@@ -228,8 +236,10 @@ class VideoDevice:
                 raise ValueError('overlapping session')
             buffers = self.mapping(ptr, INPUT+OUTPUT, True)
             disjoint(code, [box], buffers)
+            # Publish the lease only after the decoder has really opened.
+            decoder = Planar()
             self.owner = (ptr, box, buffers)
-            self.codec = Planar()
+            self.codec = decoder
             if self.packed:
                 self.last_color = 0
             self.opens += 1
@@ -262,7 +272,9 @@ class VideoDevice:
                 self.digest.update(pixels)
             self.decoded += 1
         elif op == 3 and seq == self.codec.frames + int(self.codec.failed):
-            if not self.codec.failed:
+            if self.codec.failed:
+                self.codec.discard()
+            else:
                 self.codec.close()
             self.owner = self.codec = None
             self.closes += 1
@@ -319,10 +331,19 @@ class VideoDevice:
         cpu.mem_write(box[0]+28,pack('<I',ABI))
 
     def dispose(self):
-        if self.hook is not None:
-            self.guest.cpu.hook_del(self.hook)
-            self.hook = None
-        self.owner = self.codec = None
+        # A decoder close allows a new session. Destruction of this ARM
+        # device is terminal, including when the host unwinds an exception.
+        if self.thread != get_ident():
+            raise RuntimeError('wrong ARM owner')
+        self.disposed = True
+        try:
+            if self.hook is not None:
+                self.guest.cpu.hook_del(self.hook)
+                self.hook = None
+        finally:
+            if self.codec is not None:
+                self.codec.discard()
+            self.owner = self.codec = None
 
     def finish(self):
         dirty = self.owner is not None or self.codec is not None

@@ -1,0 +1,122 @@
+{
+  "physical": false,
+  "source": "ARM PC codec DLL, 42 synthetic AUs, I420 and UYVY byte comparisons",
+  "sessions": 192,
+  "warmup_cycles_excluded": 1,
+  "samples_after_gc": 12,
+  "normal": 96,
+  "rejected": 48,
+  "aborted": 48,
+  "frames": 5184,
+  "wall_s": 418.611,
+  "initial": {
+    "threads": 15,
+    "handles": 215,
+    "private": 491716608,
+    "rss": 134393856
+  },
+  "ranges": {
+    "threads": [
+      12,
+      17
+    ],
+    "handles": [
+      214,
+      218
+    ],
+    "private": [
+      480681984,
+      491819008
+    ],
+    "rss": [
+      123490304,
+      134524928
+    ]
+  },
+  "observations": [
+    {
+      "index": 4,
+      "threads": 17,
+      "handles": 217,
+      "private": 491819008,
+      "rss": 134524928
+    },
+    {
+      "index": 8,
+      "threads": 14,
+      "handles": 218,
+      "private": 491692032,
+      "rss": 134455296
+    },
+    {
+      "index": 12,
+      "threads": 14,
+      "handles": 218,
+      "private": 491724800,
+      "rss": 134500352
+    },
+    {
+      "index": 16,
+      "threads": 12,
+      "handles": 214,
+      "private": 480919552,
+      "rss": 123674624
+    },
+    {
+      "index": 20,
+      "threads": 12,
+      "handles": 214,
+      "private": 481034240,
+      "rss": 123596800
+    },
+    {
+      "index": 24,
+      "threads": 12,
+      "handles": 214,
+      "private": 480788480,
+      "rss": 123490304
+    },
+    {
+      "index": 28,
+      "threads": 12,
+      "handles": 214,
+      "private": 480759808,
+      "rss": 123678720
+    },
+    {
+      "index": 32,
+      "threads": 12,
+      "handles": 214,
+      "private": 480681984,
+      "rss": 123539456
+    },
+    {
+      "index": 36,
+      "threads": 13,
+      "handles": 214,
+      "private": 486375424,
+      "rss": 129130496
+    },
+    {
+      "index": 40,
+      "threads": 13,
+      "handles": 214,
+      "private": 480915456,
+      "rss": 124071936
+    },
+    {
+      "index": 44,
+      "threads": 13,
+      "handles": 214,
+      "private": 484806656,
+      "rss": 127623168
+    },
+    {
+      "index": 48,
+      "threads": 12,
+      "handles": 214,
+      "private": 481742848,
+      "rss": 124293120
+    }
+  ]
+}
