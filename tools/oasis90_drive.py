@@ -31,6 +31,15 @@ def viewport(w, h):
     return (w - 5 * unit) // 2, (h - 3 * unit) // 2, 5 * unit, 3 * unit
 
 
+def upload_picture(master, previous, image):
+    """Reuse Tk storage only while the canvas pixel dimensions are unchanged."""
+    from PIL import ImageTk
+    if previous is not None and (previous.width(), previous.height()) == image.size:
+        previous.paste(image)
+        return previous
+    return ImageTk.PhotoImage(image, master=master)
+
+
 def touch(rect, x, y, held):
     left, top, w, h = rect
     x, y = x - left, y - top
@@ -185,7 +194,8 @@ def launch(edition):
         if frame is not None:
             canvas.itemconfigure(standby, state='hidden')
             scaled = frame if frame.size == (w, h) else frame.resize((w, h), Image.Resampling.BILINEAR)
-            picture = ImageTk.PhotoImage(scaled)
+            picture = (ImageTk.PhotoImage(scaled) if edition == 'reference'
+                       else upload_picture(canvas, picture, scaled))
             canvas.coords(screen, x, y)
             canvas.itemconfigure(screen, image=picture)
 
