@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 04:09 KST · 실폰 live14 사용자 창 보존. 최초 AA 인증과 실제 A2DP 및 carry93 안내 확인. 별도 manualTry1 42장과 첫 IRQ 대조 완료. PC52 후방 비교 준비 중.
+
 - 03:50 KST · mtls89renderStatus931을 덮어쓰지 않는다. 지도 재생성 후 창 식별 실패를 분리하고 기존 NAVI 수동 복귀 경로도 별개로 확인한다. eventsShadow1, 실폰 live12 보존.
 
 - 03:40 KST · Workspace/astra92/statusActive1.out 및 err에서 PC52 가상 AA 진입·복귀 확인 후 PC52와 carry93 통합 부팅 검사. 사용자 live12 USB 중단 금지.

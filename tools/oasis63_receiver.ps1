@@ -5,19 +5,19 @@
 param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput,[switch]$SoundOnly,[switch]$GuardedRepair)
 if ($DesktopInput -and (!$DesktopOwner -or ![Console]::IsInputRedirected)){throw 'Desktop pipe required'}
 if($GuardedRepair -and !$DesktopInput){throw 'Private desktop receiver required'}
+. "$PSScriptRoot\oasis93_owner.ps1"
 $owner=$null
 if($SoundOnly){
     if($Open -or $DesktopOwner -or $DesktopInput){throw 'Existing BT desktop only'}
     $owners=@(Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object {
-        $_.MainWindowTitle -like 'OASIS 90*AA * BT * USB *PC50*'
+        Test-OasisBtDesktop -Process $_ -SoundOnly
     })
     if($owners.Count -ne 1){throw 'One running BT music desktop required'}
     $owner=$owners[0]
 }
 if($DesktopOwner){
     $owner=Get-Process -Id $DesktopOwner -ErrorAction Stop
-    if(!$Open -or $owner.ProcessName -notin @('python','pythonw') -or
-       $owner.MainWindowTitle -notlike 'OASIS 90*PC50*'){throw 'OASIS desktop required'}
+    if(!$Open -or !(Test-OasisBtDesktop -Process $owner)){throw 'OASIS desktop required'}
 }
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\oasis60_audio_sources.ps1" | Out-Null

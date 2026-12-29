@@ -95,6 +95,24 @@ class Recovery(unittest.TestCase):
             self.assertEqual(self.events[-1],'closed')
             self.assertNotIn('svc usb setFunctions',self.events)
 
+    def test_usb_functions_streams(self):
+        cmd=('adb','-d','shell','svc','usb','getFunctions')
+        with patch.object(r.subprocess,'run') as run, \
+             patch.object(r.subprocess,'CREATE_NO_WINDOW',0,create=True):
+            for a,b in ((b'',b'accessory\r\n'),(b'accessory\n',b''),(b'accessory',b'')):
+                run.return_value=SimpleNamespace(returncode=0,stdout=a,stderr=b)
+                self.assertEqual(r.call(*cmd),'accessory')
+                self.assertEqual(run.call_args.kwargs['stderr'],r.subprocess.PIPE)
+            for rc,a,b in ((0,b'',b''),(1,b'',b'accessory'),(0,b'accessory',b'accessory'),
+                           (0,b'accessory',b'warning'),(0,b'',b'accessory\nwarning'),
+                           (0,b'mtp',b'accessory'),(0,b'',b'accessory,adb')):
+                run.return_value=SimpleNamespace(returncode=rc,stdout=a,stderr=b)
+                with self.assertRaises(r.Blocked):
+                    r.call(*cmd)
+            run.return_value=SimpleNamespace(returncode=0,stdout=b'',stderr=b'accessory')
+            self.assertEqual(r.call('adb','shell','getprop','sys.usb.state'),'')
+            self.assertEqual(run.call_args.kwargs['stderr'],r.subprocess.DEVNULL)
+
     def test_disconnect_status_requires_separate_verification(self):
         with patch.object(r.subprocess,'run',return_value=SimpleNamespace(returncode=255,stdout=b'')), \
              patch.object(r.subprocess,'CREATE_NO_WINDOW',0,create=True):

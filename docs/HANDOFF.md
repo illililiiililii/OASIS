@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:09 KST · [실폰 안내 버퍼 포화 및 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md). live12 guide-6 → end-D. 케이블 없이 일반 모드 복구. PC52 live14에서 Windows BT 수신기 열림. 기존 창은 유휴 확인 후 정상 종료.
+
 - 03:50 KST · [PC52 가상 AA 동시 상태](research/gd13my-hardware-acceleration/oasis90/STATUS92.md). 새 지도 생성 뒤 O89 identity와 홈 버튼 소실을 확인했다. 기존 실패 원장 유지. 실폰 live12 응답 중. eventsShadow1은 별도 CE.
 
 - 03:40 KST · [PC52 시스템 상태](research/gd13my-hardware-acceleration/oasis90/STATUS92.md) 20단계 및 91+13개 시험 통과. OASIS90.cmd bt-status는 새 안내음 후보를 포함한다. 실폰 live12 유지. 독립 가상 AA statusActive1 진행 중.

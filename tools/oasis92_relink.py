@@ -56,10 +56,18 @@ def ownership(path):
 
 
 def call(*cmd,transition=False):
-    p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+    # Android's svc can print the normal USB function list to System.err.
+    # Capture that one read-only query separately, never mix streams.
+    functions=cmd[-4:]==('shell','svc','usb','getFunctions')
+    p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE if functions else subprocess.DEVNULL,
                      stdin=subprocess.DEVNULL,timeout=16,creationflags=subprocess.CREATE_NO_WINDOW)
     if p.returncode and not (transition and p.returncode==255):
         raise Blocked('이미 승인된 폰의 USB 상태와 잠금 해제를 확인하세요.')
+    if functions:
+        values=[buf for buf in (p.stdout,p.stderr) if buf]
+        if len(values)!=1 or values[0] not in (b'accessory',b'accessory\n',b'accessory\r\n'):
+            raise Blocked('삼성폰 액세서리 모드를 명확하게 확인하지 못했습니다.')
+        return 'accessory'
     return p.stdout.decode('utf8','replace').strip()
 
 
