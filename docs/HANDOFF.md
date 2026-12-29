@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01:51 KST · [원본과 수정 ARM 엔진](research/gd13my-hardware-acceleration/oasis90/SPEED.md)과 PC50 panel4 완료. 사용자용 엔진은 변경하지 않았다. 실폰 live10·대기 live11·levels2 열림. E 및 실기 작업 보류.
+
 - 01:46 KST · [A2DP 닫힘과 복귀](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰 재연결 후 AA 1회 유지. 기존 창 미교체. 분리 PC50 panel4는 새 엔진으로 기동 중이다.
 
 - 01:42 KST · [음악 끝부분 대조](research/gd13my-hardware-acceleration/oasis90/TAIL92.md) FastBus1 성공, 다른 배정이라 인과 검증은 보류. 01:26 실제 수신기 재연결 후 A2DP 확인. 실폰·USB·두 창 및 levels 유지.

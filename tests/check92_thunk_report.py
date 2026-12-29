@@ -11,9 +11,15 @@ def report(number):
     assert proof['source']==trial['source'] and int(number)>2
     assert proof['groups']==1 and proof['imports']==53 and proof['swaps']>=proof['ready']>=0
     assert 22 in proof['ordinals']
+    result=panels(base,trial)
+    return dict(first=result['first'],compact=result['second'],proof=proof,changes=result['changes'])
+
+
+def panels(base,trial):
+    numbers=[str(r['panel']) for r in (base,trial)]
     changes=[]
     for i,name in enumerate(STEPS):
-        images=[read_image(ROOT/('panel'+n)/f'{i}-{name}.png') for n in ('2',number)]
+        images=[read_image(ROOT/('panel'+n)/f'{i}-{name}.png') for n in numbers]
         diff=ImageChops.difference(*images)
         raw=diff.tobytes()
         changed=sum(any(raw[i:i+3]) for i in range(0,len(raw),3))
@@ -27,7 +33,7 @@ def report(number):
             input_to_target_ms=[r['target'][0] for r in rows[1:]],
             guest_ticks_32768=[r['target'][1] for r in rows[1:]],
             controls_cpu_s=round(sum(r['cpu_s'] for r in rows[1:]),4))
-    return dict(first=timings(base),compact=timings(trial),proof=proof,changes=changes)
+    return dict(first=timings(base),second=timings(trial),changes=changes)
 
 
 if __name__=='__main__':

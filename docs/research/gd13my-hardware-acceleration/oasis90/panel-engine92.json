@@ -1,0 +1,130 @@
+{
+  "engines": [
+    {
+      "engine": "installed",
+      "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead"
+    },
+    {
+      "source": "345e9cc3a086231e0e6b80435f7102b26b53360d93352f6db074fceba3840068",
+      "engine": "single1",
+      "dll_sha256": "6ec3450ba2af534cd27f667665f9255eb0212032e5d0b384b7327d4f6b303e62"
+    }
+  ],
+  "first": {
+    "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead",
+    "number": 2,
+    "boot": {
+      "first_lcd_frame": 25.262,
+      "navigation_ready": 286.734
+    },
+    "start_to_ready": 308.71,
+    "input_to_change_ms": [
+      3667.131,
+      2493.927,
+      6182.808,
+      186.414,
+      8016.973,
+      5786.144
+    ],
+    "input_to_target_ms": [
+      3701.58,
+      10281.08,
+      6217.073,
+      3293.154,
+      8052.799,
+      5786.144
+    ],
+    "guest_ticks_32768": [
+      201350,
+      502847,
+      260072,
+      149702,
+      418954,
+      260857
+    ],
+    "controls_cpu_s": 52.7969
+  },
+  "second": {
+    "source": "345e9cc3a086231e0e6b80435f7102b26b53360d93352f6db074fceba3840068",
+    "number": 4,
+    "boot": {
+      "first_lcd_frame": 27.628,
+      "navigation_ready": 314.997
+    },
+    "start_to_ready": 338.377,
+    "input_to_change_ms": [
+      3546.101,
+      2648.57,
+      6437.813,
+      3846.671,
+      8789.783,
+      5931.409
+    ],
+    "input_to_target_ms": [
+      3546.101,
+      10827.721,
+      6473.163,
+      3883.312,
+      8789.783,
+      6196.476
+    ],
+    "guest_ticks_32768": [
+      155209,
+      502061,
+      261382,
+      151799,
+      417384,
+      262169
+    ],
+    "controls_cpu_s": 55.25
+  },
+  "changes": [
+    {
+      "step": 0,
+      "name": "home",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 1,
+      "name": "radio",
+      "changed": 2,
+      "bounds": [
+        321,
+        16,
+        323,
+        17
+      ]
+    },
+    {
+      "step": 2,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 3,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 4,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 5,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 6,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    }
+  ]
+}

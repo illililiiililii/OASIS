@@ -1,0 +1,190 @@
+{
+  "blocks": 32768,
+  "warm_repetitions": 64,
+  "irq_instructions": 16000000,
+  "device_polls": 123,
+  "dll_sha256": {
+    "reference1": "c00d37c5c0bb92d0914319f927a1d77b1333f86fae3555ab4ccd2e8081d7063a",
+    "single1": "6ec3450ba2af534cd27f667665f9255eb0212032e5d0b384b7327d4f6b303e62"
+  },
+  "columns": [
+    "thread_ms",
+    "wall_ms"
+  ],
+  "medians": {
+    "reference1": {
+      "cold": [
+        507.8125,
+        547.7081499999999
+      ],
+      "warm": [
+        6.83594,
+        7.23247
+      ],
+      "clock_irq": [
+        554.6875,
+        571.6277
+      ]
+    },
+    "single1": {
+      "cold": [
+        484.375,
+        479.76435000000004
+      ],
+      "warm": [
+        6.46973,
+        6.7482299999999995
+      ],
+      "clock_irq": [
+        507.8125,
+        529.1188
+      ]
+    }
+  },
+  "rows": [
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          546.875,
+          582.8931
+        ],
+        "warm": [
+          6.5918,
+          6.81667
+        ],
+        "clock_irq": [
+          484.375,
+          522.5853
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "single1",
+      "measurements": {
+        "cold": [
+          531.25,
+          551.3232
+        ],
+        "warm": [
+          6.5918,
+          6.85112
+        ],
+        "clock_irq": [
+          515.625,
+          538.9253
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "single1",
+      "measurements": {
+        "cold": [
+          484.375,
+          482.0138
+        ],
+        "warm": [
+          6.34766,
+          6.64534
+        ],
+        "clock_irq": [
+          500.0,
+          509.6655
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          453.125,
+          512.5232
+        ],
+        "warm": [
+          6.10352,
+          6.40561
+        ],
+        "clock_irq": [
+          500.0,
+          505.1546
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          468.75,
+          506.8585
+        ],
+        "warm": [
+          7.08008,
+          7.64827
+        ],
+        "clock_irq": [
+          640.625,
+          667.7043
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "single1",
+      "measurements": {
+        "cold": [
+          484.375,
+          477.5149
+        ],
+        "warm": [
+          5.37109,
+          6.53358
+        ],
+        "clock_irq": [
+          484.375,
+          519.3123
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "single1",
+      "measurements": {
+        "cold": [
+          453.125,
+          463.7284
+        ],
+        "warm": [
+          6.83594,
+          7.07999
+        ],
+        "clock_irq": [
+          609.375,
+          625.1912
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          781.25,
+          894.3841
+        ],
+        "warm": [
+          8.54492,
+          9.02325
+        ],
+        "clock_irq": [
+          609.375,
+          620.6701
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf"
+    }
+  ]
+}
