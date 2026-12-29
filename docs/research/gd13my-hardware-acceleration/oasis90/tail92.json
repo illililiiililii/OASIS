@@ -1,0 +1,162 @@
+{
+  "hz": 32768,
+  "expected": {
+    "frames": 42,
+    "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+    "uyvy": "b9276c106039066f999e088b1591eb7a07232f76f90b52478aaea95f74cb6368"
+  },
+  "rejected": {
+    "tag": "mtls89p92videoPendingDrain2",
+    "source": "cd310bfd1de35dfc9d38f8cd74d6059d945fc711885f817517b8543da13b3957",
+    "passed": false,
+    "reason": "no video TX in second music window",
+    "video_tx": {
+      "36": 39,
+      "37": 0,
+      "45": 17
+    },
+    "matched_calls": 198,
+    "unread": [],
+    "frames_in_unread_signal_calls": 0,
+    "duration_ms": 0.0,
+    "final_slot": 18275918,
+    "last_mix": 18272971
+  },
+  "runs": [
+    {
+      "tag": "mtls89p92videoPendingSync1",
+      "kind": "wire",
+      "source": "bc70e8a489e51d526f56e141344a4b2215a5d0db51a2462bbb2a791693c65a85",
+      "chain_passed": false,
+      "video_tx": {
+        "36": 36,
+        "37": 3,
+        "45": 14
+      },
+      "identical_video": 42,
+      "music": 66,
+      "guidance": 12,
+      "elapsed_s": 282.707,
+      "cpu_s": 262.641,
+      "ack_median": 380.879,
+      "ack_max": 1143.848,
+      "aac_speed": 0.1977,
+      "landmarks": {
+        "driver": 210,
+        "bus": 198
+      },
+      "missing": [
+        0,
+        35,
+        68,
+        69
+      ],
+      "gain_restarts": [
+        3,
+        5,
+        37
+      ],
+      "ticks": {
+        "last_tx": 18302110,
+        "credit": 18302881,
+        "stop": 18305331,
+        "goodbye_reply": 18305741,
+        "reset": 18306867,
+        "close": 18306870
+      },
+      "matched_calls": 260,
+      "unread": [
+        {
+          "end": 18305278,
+          "frames": 384,
+          "peak_in": 32767,
+          "peak_out": 32534
+        },
+        {
+          "end": 18305309,
+          "frames": 1024,
+          "peak_in": 20936,
+          "peak_out": 20810
+        },
+        {
+          "end": 18305330,
+          "frames": 672,
+          "peak_in": 31313,
+          "peak_out": 30615
+        },
+        {
+          "end": 18306826,
+          "frames": 352,
+          "peak_in": 18821,
+          "peak_out": 18156
+        },
+        {
+          "end": 18306866,
+          "frames": 1024,
+          "peak_in": 0,
+          "peak_out": 0
+        }
+      ],
+      "frames_in_unread_signal_calls": 2432,
+      "duration_ms": 55.147,
+      "final_slot": 18306807,
+      "last_mix": 18306866
+    },
+    {
+      "tag": "mtls89p92videoPendingDirect1",
+      "kind": "uydirect92",
+      "source": "e199ff23e7be2512c82b02409f8be0ab8569640c2ccc8b0f5d05e00bb772c3ee",
+      "chain_passed": false,
+      "video_tx": {
+        "36": 37,
+        "37": 2,
+        "45": 15
+      },
+      "identical_video": 42,
+      "music": 66,
+      "guidance": 12,
+      "elapsed_s": 263.19,
+      "cpu_s": 247.297,
+      "ack_median": 292.868,
+      "ack_max": 1078.987,
+      "aac_speed": 0.1645,
+      "landmarks": {
+        "driver": 210,
+        "bus": 203
+      },
+      "missing": [
+        0,
+        35,
+        69
+      ],
+      "gain_restarts": [],
+      "ticks": {
+        "last_tx": 18245061,
+        "credit": 18245769,
+        "stop": 18247343,
+        "goodbye_reply": 18247786,
+        "reset": 18249744,
+        "close": 18249746
+      },
+      "matched_calls": 187,
+      "unread": [
+        {
+          "end": 18249574,
+          "frames": 352,
+          "peak_in": 18821,
+          "peak_out": 18156
+        },
+        {
+          "end": 18249616,
+          "frames": 1024,
+          "peak_in": 0,
+          "peak_out": 0
+        }
+      ],
+      "frames_in_unread_signal_calls": 352,
+      "duration_ms": 7.982,
+      "final_slot": 18251101,
+      "last_mix": 18249616
+    }
+  ]
+}

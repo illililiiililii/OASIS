@@ -25,4 +25,10 @@ if __name__ == '__main__':
         mode = 'color92'
     if tag.startswith('mtls89p92videoPendingUY'):
         mode = 'uy92'
+    if tag.startswith('mtls89p92videoPendingSync'):
+        mode = 'wire'
+    if tag.startswith('mtls89p92videoPendingDirect'):
+        mode = 'uydirect92'
+    if tag.startswith('mtls89p92videoPendingDrain'):
+        mode = 'drain92'
     main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=FaultGuest)

@@ -105,7 +105,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _bt90 and (not sw88 or _flow89 or _bench89 or
                   OUT != WORK/('astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
-    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')):
+    if _flow89 is not None and (_bench89 is None or _flow89 not in ('drain92','uydirect92','lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')
     if _bench89 is not None:
         if (not sw88 or not strict57 or OUT.parent!=WORK/'astra89' or not OUT.name.startswith('mtls89-')
@@ -164,7 +164,13 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
-        if _flow89=='uy92':
+        if _flow89=='drain92':
+            shutil.copy(build.ROOT/'tests/drain92.inc',src)
+            patch(src/'ce_aa_projection.c',[
+                ('static MMRESULT submit_pcm(', '#include "drain92.inc"\nstatic MMRESULT submit_pcm('),
+                ('                exit_reason = graceful ? 2U : 3U;',
+                 '                if (graceful) drain92(&video);\n                exit_reason = graceful ? 2U : 3U;')])
+        if _flow89 in ('uy92','uydirect92','drain92'):
             arithmetic92(src/'ce_aa_bgra.h')
             compact92(src/'ce_aa_bgra.h')
             shutil.copy(build.ROOT/'tests/uy92.inc',src)

@@ -34,17 +34,25 @@ def reference():
 
 def compare(tag):
     from check92_rejoin import rejoin, ROOT, read
-    if not tag.isalnum() or not tag.startswith('mtls89p92videoPendingUY'):
+    prefix='mtls89p92videoPending'
+    direct=tag.startswith(prefix+'Direct')
+    drain=tag.startswith(prefix+'Drain')
+    if not tag.isalnum() or not (drain or direct or tag.startswith(prefix+'UY')):
         raise ValueError('new PC test required')
     expected=reference()
-    previous=rejoin('mtls89p92videoPending4')
+    base=prefix+('Sync1' if direct else '4')
+    assert read(ROOT/base/'closed89.json')['kind']==('wire' if direct else 'retire')
+    previous=rejoin(base)
     current=rejoin(tag)
     device=current['host92']
     assert previous['host92']['i420']==device['i420']==expected['i420']
     assert device['uyvy']==expected['uyvy']
     assert device['backend']=='UYVY' and device['converted']==expected['frames']==42
     assert not device['arm_fallback']
-    assert read(ROOT/tag/'closed89.json')['kind']=='uy92'
+    assert read(ROOT/tag/'closed89.json')['kind']==('drain92' if drain else 'uydirect92' if direct else 'uy92')
+    for key in (base,tag):
+        log=(ROOT/key/'test.serial.log').read_bytes()
+        assert log.count(b'one-slot GDI video worker started')==int(not direct and not (drain and key==tag))
     trace=(ROOT/tag/'test.serial.log').read_bytes()
     assert b'DirectDraw UYVY output presented.' in trace
     assert b'FF10: closed' in trace and b'FF10: GDI fallback' not in trace
