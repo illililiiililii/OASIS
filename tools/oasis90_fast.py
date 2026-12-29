@@ -124,7 +124,7 @@ def refresh_bt91(proc, *, sound=False):
         return False
 
 
-def receive_bt91(messages):
+def receive_bt91(messages, *, guarded=False):
     """Keep the already paired, USB-matched Windows receiver open with this desktop."""
     from pathlib import Path
     from threading import Thread
@@ -134,6 +134,8 @@ def receive_bt91(messages):
     script = Path(__file__).resolve().with_name('oasis63_receiver.ps1')
     args = [str(exe), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned',
             '-File', str(script), '-Open', '-DesktopOwner', str(os.getpid()), '-DesktopInput']
+    if guarded:
+        args.append('-GuardedRepair')
     env = os.environ.copy()
     env['PSModulePath'] = os.pathsep.join([str(exe.parent/'Modules'),
                                           str(Path(os.environ['ProgramFiles'])/'WindowsPowerShell/Modules')])
@@ -177,14 +179,14 @@ def fast_lcd(guest):
     guest.cache90.max_entries = 5
 
 
-def setup(stack, guest, messages, hz):
+def setup(stack, guest, messages, hz, *, service=None):
     from gd13my_guest_audio import GuestAudioSettings, GuestAudioOutput
     from gd13my_guest_phone_guard import install_phone_event_guard
     from gd13my_guest_clock import install_test_filetime
     from i30_receiver.audio_win import WavePlayback
 
     install_phone_event_guard(guest)
-    install_test_filetime(guest, guest_hz=hz)
+    install_test_filetime(guest, guest_hz=hz, observer=service.bind if service is not None else None)
     assert guest._native_clock is not None and guest.phone_port is not None
     fast_lcd(guest)
     guest.phone_port.controller.packed_irq89 = True
@@ -197,7 +199,7 @@ def setup(stack, guest, messages, hz):
     guest.micom.beep_trigger = audio.play_micom_effect
     audio.start()
     stack.callback(audio.close)
-    print('AA90 ready | PC SW, WinUSB, DMA, guarded phone, authenticated service', flush=True)
+    metric('AA90 ready |', 'PC I420' if service else 'CE SW', ', WinUSB, DMA, guarded phone, authenticated service')
 
 
 EVENTS = {
@@ -270,6 +272,8 @@ class Live:
     cleanup90 = False
     awaiting90 = False
     slow90 = False
+    video92 = None
+    frame_base92 = 0
 
     def report_event90(self, event):
         if event in USB_DETAIL:
@@ -284,6 +288,13 @@ class Live:
                 self.slow90 = True
                 self.messages.put(('fault', 'AA 버전 응답 지연  ·  계속되면 돌아간 뒤 USB 재연결'))
             return
+        if self.video92 is not None:
+            if event in ('attach','cleanup','release','goodbye'):
+                self.frame_base92 = self.video92.decoded
+                self.messages.put(('codec92','AA 대기'))
+            elif event == 'frame':
+                active = self.video92.decoded > self.frame_base92 and self.video92.owner is not None
+                self.messages.put(('codec92', 'AA PC' if active else 'AA CE SW'))
         if event == 'attach':
             if self.slow90 and not self.end90:
                 self.messages.put(('fault', '새 AA 연결 대기  ·  폰의 안내 확인'))
@@ -365,6 +376,10 @@ class Live:
         stats = tuple(sum(phase[k] for phase in labs.values()) for k in ('polls', 'frames', 'capture_seconds'))
         counts = self.counts90 or Counter()
         sound = self.audio_output.snapshot()
+        if self.video92 is not None:
+            video = self.video92
+            metric('video92', round(now-self.boot_started, 2), video.opens, video.closes, video.decoded,
+                   video.rejected, round(video.decode_ns/1e6,2), round(video.total_ns/1e6,2))
         metric('pictures91', round(now-self.boot_started, 2), counts['sw-picture'], counts['cleanup'])
         metric('live90', round(now-self.boot_started, 2), self.clock_ticks(), self.touch.consumed,
                *stats[:2], round(stats[2], 3), self.cache90.hits, self.cache90.misses,

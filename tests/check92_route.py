@@ -1,0 +1,43 @@
+"""Verify the independent desktop overlay without claiming any phone or USB interface."""
+from hashlib import sha256
+from check89_live import chain, lab, mount, read_sectors, v, read_files, config, PREF
+from check89_renderer import install as install_renderer
+from build92_host import build
+from host92_video import install, PIN
+from oasis90_fast import driver90, enroll
+
+
+def main():
+    if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
+        raise ValueError('PC checks required')
+    fixture = build()
+    assert sha256(fixture.data).hexdigest() == PIN
+    usb = driver90(external=True)
+    journals, app = chain('enhanced')
+    with lab.hold(lab.STOCK,lab.MEDIA,journals), lab.MEDIA.open('rb') as m, lab.STOCK.open('rb') as a:
+        image = v.AppPartitionOverlay(m,a)
+        parts, original = read_sectors(image,journals)
+        sectors = original.copy()
+        with mount(image,parts,sectors,0) as fs:
+            assert read_files(fs) == app
+        install_renderer(image,parts,sectors,app,profile=50)
+        enroll(image,parts,sectors,usb_audio=False,external=True)
+        with mount(image,parts,sectors,0) as fs:
+            expected = read_files(fs)
+            assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
+        install(fixture,image,parts,sectors)
+        with mount(image,parts,sectors,0) as fs:
+            now = read_files(fs)
+            assert now.keys() == expected.keys()
+            assert [name for name in expected if now[name]!=expected[name]] == ['/application/navi/i30sf9.dll']
+            assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
+        with mount(image,parts,sectors,2) as fs:
+            assert all(not fs.exists('/i30-aa-'+name+'.opt') for name in ('usb-audio','accel','neon-bgra'))
+        assert sha256(config(image,parts,sectors)).hexdigest() == PREF
+        with mount(image,parts,original,0) as fs:
+            assert read_files(fs) == app
+        print('PC50 COW: one codec extent changed, driver, policy, settings and source intact')
+
+
+if __name__ == '__main__':
+    main()

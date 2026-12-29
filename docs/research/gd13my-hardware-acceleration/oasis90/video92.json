@@ -1,0 +1,131 @@
+{
+  "completed": [
+    {
+      "tag": "mtls89p901",
+      "digest": "b50d6684d4974e86d6c5ac0846fcbbe0ec87254a735cfc43f29fce482dd468ca",
+      "elapsed_s": 334.559,
+      "cpu_s": 317.547,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 1348.473,
+      "ack_ms_max": 2494.379,
+      "wave_bytes": 872448,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 159825,
+      "aac_guest_speed": 0.1997,
+      "host92": null
+    },
+    {
+      "tag": "mtls89p92fault1",
+      "digest": "4be9d38e09b8aee5740df8f0876dd422b595f5f14d8201aa307a9d25f56e46af",
+      "elapsed_s": 292.459,
+      "cpu_s": 278.734,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 1030.496,
+      "ack_ms_max": 2766.498,
+      "wave_bytes": 831488,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 154851,
+      "aac_guest_speed": 0.2197,
+      "host92": null
+    },
+    {
+      "tag": "mtls89p92video1",
+      "digest": "2dfa25776635ddd481e1adf51d159ddb8d93a861e415920411286679debd24f5",
+      "elapsed_s": 262.813,
+      "cpu_s": 249.219,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 576.399,
+      "ack_ms_max": 1524.078,
+      "wave_bytes": 765952,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 141339,
+      "aac_guest_speed": 0.185,
+      "host92": {
+        "frames": 42,
+        "sessions": 1,
+        "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+        "decode_ms": 39.047,
+        "service_ms": 912.062
+      },
+      "shift11": [],
+      "driver": {
+        "found": 210,
+        "missing": [],
+        "duplicates": [],
+        "out_of_order": 0
+      },
+      "bus": {
+        "found": 204,
+        "missing": [
+          0,
+          35
+        ],
+        "duplicates": [],
+        "out_of_order": 0
+      },
+      "idle_in": null,
+      "elapsed_utc_ms": [
+        [
+          1290,
+          3000
+        ]
+      ]
+    },
+    {
+      "tag": "mtls89p92videoPending3",
+      "digest": "e25b4e15062cebd8e533a8e4dfe3f45eef42ab24ebfffde8cf3b183110c83911",
+      "elapsed_s": 252.16,
+      "cpu_s": 240.531,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 552.09,
+      "ack_ms_max": 1345.415,
+      "wave_bytes": 692224,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 128072,
+      "aac_guest_speed": 0.196,
+      "host92": {
+        "frames": 42,
+        "sessions": 1,
+        "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+        "decode_ms": 39.747,
+        "service_ms": 623.394
+      },
+      "shift11": [
+        37
+      ],
+      "driver": {
+        "found": 210,
+        "missing": [],
+        "duplicates": [],
+        "out_of_order": 0
+      },
+      "bus": {
+        "found": 204,
+        "missing": [
+          0,
+          35
+        ],
+        "duplicates": [],
+        "out_of_order": 0
+      },
+      "idle_in": 156,
+      "elapsed_utc_ms": [
+        [
+          1290,
+          3000
+        ]
+      ]
+    }
+  ],
+  "rejected": {
+    "tag": "mtls89p92video2",
+    "reason": "i30 CE TLS device UTC changed or expired during handshake.",
+    "ticks": 42269,
+    "elapsed_ns": 3502593700,
+    "utc_ms": 4000
+  }
+}

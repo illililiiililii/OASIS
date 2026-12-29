@@ -1,0 +1,39 @@
+{
+  "input": "87d231299ee4f51f9d452076fbcd09a23006a96f606917e6fa353bf743bbc377",
+  "pyav": "19.0.2",
+  "backends": [
+    {
+      "backend": "software",
+      "frames": 90,
+      "hardware": false,
+      "fallback": false,
+      "wall_ms": 183.347,
+      "cpu_ms": 187.5,
+      "median_ms": 1.5,
+      "max_ms": 2.8161,
+      "mismatches": 0
+    },
+    {
+      "backend": "d3d11va",
+      "frames": 90,
+      "hardware": true,
+      "fallback": false,
+      "wall_ms": 457.359,
+      "cpu_ms": 359.375,
+      "median_ms": 3.2367,
+      "max_ms": 44.3258,
+      "mismatches": 0
+    },
+    {
+      "backend": "dxva2",
+      "frames": 90,
+      "hardware": true,
+      "fallback": false,
+      "wall_ms": 446.157,
+      "cpu_ms": 468.75,
+      "median_ms": 2.4451,
+      "max_ms": 42.9126,
+      "mismatches": 0
+    }
+  ]
+}

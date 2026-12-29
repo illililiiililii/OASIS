@@ -281,7 +281,7 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll,art=None,*,renderer=False):
+def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None):
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
@@ -292,6 +292,10 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False):
         proof=install(image,parts,sectors,app,profile=renderer)
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     prefix='/Application/NAVI/'
+    if host92 is not None:
+        from host92_video import install
+        install(host92,image,parts,sectors)
+        assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
     with mount(image,parts,sectors,0,True) as fs:
@@ -332,6 +336,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     bus=sample=='bus' or gain_probe
     if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','inline90','fair90')):
         raise ValueError('invalid PC pilot')
+    virtual_video = tag.startswith('mtls89p92video')
+    if virtual_video and (kind != 'retire' or sample not in ('stages','pending') or home or renderer or art):
+        raise ValueError('separate PC planar test with synthetic media only')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
             or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
@@ -358,7 +365,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             # extent invariant, including a zero trailer outside every PE section.
             from check90_pe import fixed_extent
             dll=fixed_extent(dll)
-        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer)
+        fixture=None
+        if virtual_video:
+            from build92_host import build
+            from host92_video import VideoDevice
+            fixture=build()
+        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture)
         if tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'
@@ -370,6 +382,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
                virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
+        if virtual_video:
+            assert type(peer) is (Pending89 if hold else Pilot) and machine.phone_port is peer
+            service92=VideoDevice(machine,fixture)
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
         if home:machine.route_begin()
@@ -397,6 +412,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                     return bytes(machine.cpu.mem_read(m.physical,length))
             def observe(cpu,lr):
                 if cpu is not machine.cpu:raise RuntimeError('wrong timer instance')
+                if virtual_video:
+                    service92.bind(cpu,lr)
                 first=not monitor.bound
                 monitor.install(cpu,lr,read)
                 if first and monitor.bound:
@@ -455,9 +472,14 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                         discovery=bool(peer.discovery),idle_in=getattr(peer,'idle_requests',None))
             with (out/'clock89.json').open('x') as f:json.dump(timing,f)
             if timing['terminal_time_error']:
+                if virtual_video:
+                    service92.dispose()
                 raise RuntimeError('strict clock validation rejected synthetic run')
             if peer.discovery:
                 assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000
+        if virtual_video:
+            summary['host92']=service92.finish()
+            assert summary['host92']['frames']==peer.acks==peer.frames
         if hold:
             assert peer.idle_requests>0
             summary['idle_requests']=peer.idle_requests

@@ -1,0 +1,13 @@
+{
+  "tag": "mtls89p92video1",
+  "digest": "2dfa25776635ddd481e1adf51d159ddb8d93a861e415920411286679debd24f5",
+  "input_calls": 274,
+  "output_calls": 274,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 2,
+  "first_sound": [
+    6144,
+    108544
+  ],
+  "linked": []
+}

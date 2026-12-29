@@ -15,9 +15,11 @@ ROOT = Path(__file__).resolve().parents[2] / 'Workspace' / 'astra90'
 def active(data):
     """Reject a stale session even between two five-second counter reports."""
     # The receiver can open before the CE overlay finishes loading.
-    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-pcm \d+ 0\r?\n', data)
+    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast) \d+ 0\r?\n', data)
     if not header or data.count(b'seed ready ') != 1:
         raise ValueError('BT desktop required')
+    fast = b'seed ready bt-fast ' in header.group()
+    codec = None
     opened = external = playing_surface = False
     auth = frame = boundary = 0
     current_auth = current_frame = False
@@ -59,6 +61,9 @@ def active(data):
                 playing_surface = True
         elif line.startswith((b'user power off',b'startup failure')):
             raise ValueError('closed')
+        elif fields[0] == b'video92' and fast:
+            _, stamp, opens, closes, decoded, rejected, decode_ms, service_ms = fields
+            codec = stamp, int(opens)-int(closes), int(decoded), int(rejected)
         elif fields[0] == b'pictures91':
             _, stamp, count, closed = fields
             pictures = stamp, int(count), int(closed)
@@ -66,8 +71,12 @@ def active(data):
             if (not auth or not frame or auth != int(fields[11]) or frame != int(fields[12])
                     or not pictures or fields[1] != pictures[0] or pictures[1] < 1):
                 raise ValueError('no matching presentation')
+            if fast and (not codec or codec[0] != fields[1] or codec[1] != 1 or codec[2] < 1 or codec[3]):
+                raise ValueError('no active PC video proof')
             sample = dict(boundary=boundary, t=float(fields[1]), touch=int(fields[3]), lcd=int(fields[5]),
                           auth=auth, released=int(fields[13]), pictures=pictures[1], closed=pictures[2])
+            if fast:
+                sample['pc_video'] = codec[2]
     if not (opened and external and playing_surface and sample):
         raise ValueError('no active BT session')
     return sample

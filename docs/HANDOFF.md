@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 90 · PC 전용 선택 경로 [bt-fast](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 기존 PC50 실폰 창 유지, 정상 전환 전까지 중복 실행 금지. CE 합성 42장 일치, UTC 거절 1건, AAC 버스 후속 필요.
+
 - OASIS 90 · 12월 29일 20:54 KST. 실폰 AA 유지 상태에서 BT 재연결 2회, 수동·조건부 복구 후 각각 95/95, 112/112 출력 동시 확인. [재검산과 범위](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 기존 실폰 창과 E: 유지.
 
 - 2026-12-29 20:34 KST · [AA 재시도 안내](research/gd13my-hardware-acceleration/oasis90/SINK92.md). USB 부착 후 응답 지연과 명시적 버전 실패를 구분한다. 기존 사용자 창은 유지했다. 54건 회귀 통과.

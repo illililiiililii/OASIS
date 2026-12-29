@@ -7,7 +7,7 @@ from unittest.mock import patch
 import oasis90_drive as operator
 
 
-def test_button():
+def test_button(edition='bt-pcm'):
     requests, status = [], []
     done = Event()
     test = tk.Tk()
@@ -22,6 +22,9 @@ def test_button():
         messages.put(('bt_control', repair))
         messages.put(('receiver', True))
         messages.put(('route', 'BT 음악  ·  USB 안내'))
+        messages.put(('host_gl', ('hardware',)))
+        if edition == 'bt-fast':
+            messages.put(('codec92', 'AA PC'))
         done.wait(5)
 
     def exercise():
@@ -32,6 +35,8 @@ def test_button():
         if repair.cget('state') == 'disabled':
             test.after(35, exercise)
             return
+        label = 'GPU 지도  ·  ' + ('AA PC' if edition == 'bt-fast' else 'AA SW')
+        assert any(l.cget('text') == label for l in labels)
         status.append((retry.cget('state'), repair.cget('state')))
         repair.invoke()
         status.append((retry.cget('state'), repair.cget('state')))
@@ -40,16 +45,17 @@ def test_button():
         def finish():
             status.append((retry.cget('state'), repair.cget('state')))
             status.append(any(l.cget('text') == operator.REPAIR_NOTES['recovered'] for l in labels))
-            test.destroy()
+            test.after_cancel(watchdog)
+            done.set()
 
         test.after(125, finish)
 
     test.after(200, exercise)
-    test.after(3000, test.destroy)
+    watchdog = test.after(3000, test.destroy)
     with patch.object(operator, 'machine', machine), patch.object(tk, 'Tk', return_value=test), \
             patch.object(operator, 'WORK', Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
         try:
-            operator.launch('bt-pcm')
+            operator.launch(edition)
         finally:
             done.set()
     assert requests == [True], (requests,status)
@@ -60,3 +66,4 @@ if __name__ == '__main__':
     if not __debug__:
         raise ValueError('checks required')
     test_button()
+    test_button('bt-fast')

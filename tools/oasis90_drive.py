@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-fast': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 복호 시험',
     'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50',
     'bt': '고속 · 실폰 AA · 순정 BT  |  PC50',
     'live': '고속 · 실폰 AA  |  PC50',
@@ -23,10 +24,13 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-PHONE = frozenset(('live', 'bt', 'bt-idle', 'bt-pcm'))
+EXTERNAL = frozenset(('bt-pcm','bt-fast'))
+PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle'))
 
 
 REPAIR_NOTES = {
+    'checking': 'BT 소리 확인 중  ·  첫 음악 출력 점검',
+    'cancelled': 'BT 소리 확인 취소  ·  재생과 연결 상태 확인',
     'signal': 'BT 출력 신호 확인  ·  재시작 없이 유지',
     'recovered': 'BT 소리 복구 후 출력 신호 확인',
     'quiet': 'BT 출력 신호 없음  ·  폰에서 재생과 출력 기기를 확인하세요',
@@ -88,6 +92,11 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
 
     with ExitStack() as stack:
         phone = None
+        fixture = None
+        if edition == 'bt-fast':
+            from build92_host import build
+            from host92_video import install as install_fixture, VideoDevice
+            fixture = build()
         machine_class = Manual
         if live:
             from oasis90_fast import Live, connect, enroll, setup
@@ -97,9 +106,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
 
             machine_class = PhoneGuest
             phone = connect(stack, messages)
-            if edition == 'bt-pcm':
+            if edition in EXTERNAL:
                 from oasis90_fast import receive_bt91
-                receive_bt91(messages)
+                receive_bt91(messages,guarded=edition == 'bt-fast')
         stack.enter_context(lab.hold(lab.STOCK, lab.MEDIA, journals))
         image = v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
                                       stack.enter_context(lab.STOCK.open('rb')))
@@ -112,7 +121,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
-                   external=edition == 'bt-pcm')
+                   external=edition in EXTERNAL)
+            if fixture is not None:
+                install_fixture(fixture,image,parts,sectors)
+                assert sha256(config(image,parts,sectors)).hexdigest() == PREF
         image.seek(0)
         lo = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image, first_lba=lo,
@@ -135,7 +147,14 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
         guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
         stack.callback(guest.stock_renderer.close)
         if live:
-            setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND)
+            service = None
+            if fixture is not None:
+                from oasis92_fault import fault_registers
+                stack.enter_context(fault_registers(guest))
+                service = VideoDevice(guest,fixture,desktop=True)
+                stack.callback(service.dispose)
+                guest.video92 = service
+            setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND, service=service)
         elif edition != 'reference':
             from oasis90_fast import fast_lcd
             fast_lcd(guest)
@@ -169,6 +188,7 @@ def launch(edition):
     buttons.pack(side='bottom', fill='x')
     connection = tk.StringVar(value='삼성폰과 WinUSB 연결 확인 중')
     device = tk.StringVar(value='가상 CE 준비 중')
+    map_device = '지도 준비 중'
     route = tk.StringVar(value='음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
     refresh = None
 
@@ -188,7 +208,7 @@ def launch(edition):
     if live:
         status = tk.Frame(root, bg='#0d3458', padx=10, pady=3)
         status.pack(side='bottom', fill='x')
-        if edition == 'bt-pcm':
+        if edition in EXTERNAL:
             bt_retry = tk.Button(status, text='BT 재연결', command=reconnect_bt, state='disabled',
                                  fg='white', bg='#22577a', relief='flat', padx=7, pady=0, bd=0)
             bt_retry.pack(side='right')
@@ -316,7 +336,7 @@ def launch(edition):
             messages.put(('finished', None))
 
     def poll():
-        nonlocal selected_route, receiver, refresh
+        nonlocal selected_route, receiver, refresh, map_device
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -359,25 +379,31 @@ def launch(edition):
                     metric('navigation ready')
                 elif kind == 'projection_active':
                     projected = data
-                elif kind == 'bt_control' and edition == 'bt-pcm':
+                elif kind == 'bt_control' and edition in EXTERNAL:
                     refresh = data
                     bt_retry.configure(state='normal' if refresh else 'disabled')
                     bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
                     if refresh and note.get().startswith('BT 수신기 다시 연결 중'):
                         note.set('BT 재연결 요청 완료  ·  연결 표시와 음악 확인')
-                elif kind == 'bt_repair' and edition == 'bt-pcm':
+                elif kind == 'bt_repair' and edition in EXTERNAL:
                     result = data if data in REPAIR_NOTES else 'unavailable'
                     metric('sink92', result)
-                    if note.get().startswith('BT 소리 확인 중') or result == 'restore-error':
-                        note.set(REPAIR_NOTES[result])
+                    if result == 'checking':
+                        bt_repair.configure(state='disabled')
+                        if projected:
+                            note.set(REPAIR_NOTES[result])
+                    else:
+                        bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
+                        if note.get().startswith('BT 소리 확인 중') or result == 'restore-error':
+                            note.set(REPAIR_NOTES[result])
                 elif kind in ('route', 'receiver'):
                     if kind == 'route':
                         selected_route = data
                     else:
                         receiver = data
-                        if edition == 'bt-pcm':
+                        if edition in EXTERNAL:
                             bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
-                    if edition == 'bt-pcm' and 'BT' in selected_route:
+                    if edition in EXTERNAL and 'BT' in selected_route:
                         route.set({True: 'BT 연결됨', False: 'BT 미연결', None: 'BT 확인 중'}[receiver]
                                   + (' · USB 안내' if '안내' in selected_route else ''))
                     else:
@@ -393,8 +419,11 @@ def launch(edition):
                     if '오류' in data:
                         note.set('오디오 장치 오류  ·  Windows 재생 장치 확인')
                 elif kind == 'host_gl':
-                    device.set(('GPU 지도' if data[0] == 'hardware' else 'SW 지도')+'  ·  AA SW')
+                    map_device = 'GPU 지도' if data[0] == 'hardware' else 'SW 지도'
+                    device.set(map_device + ('  ·  AA 대기' if edition == 'bt-fast' else '  ·  AA SW'))
                     metric('map GL', data[0])
+                elif kind == 'codec92' and edition == 'bt-fast':
+                    device.set(map_device + '  ·  ' + data)
                 elif kind == 'menu':
                     note.set(data)
                 elif kind == 'failed':

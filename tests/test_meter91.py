@@ -26,3 +26,15 @@ class Boundaries(unittest.TestCase):
         for key in (b'bt-pcm',b'external',b'AA90 auth',b'AA90 frame',b'pictures91',b'open',b'live90'):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 active(LOG.replace(key,b'absent'))
+
+    def test_quick_desktop_requires_matching_active_video(self):
+        quick = LOG.replace(b'bt-pcm',b'bt-fast')
+        with self.assertRaises(ValueError):
+            active(quick)
+        proof = b'video92 11.42 1 0 34 0 2.5 3.2\n'
+        def with_proof(data):
+            return active(quick.replace(b'pictures91',data+b'pictures91'))
+        self.assertEqual(with_proof(proof)['pc_video'],34)
+        for old,new in ((b'11.42',b'11.43'),(b'1 0 34',b'1 1 34'),(b'34 0',b'34 1')):
+            with self.assertRaises(ValueError):
+                with_proof(proof.replace(old,new))
