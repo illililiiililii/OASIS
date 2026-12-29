@@ -81,3 +81,10 @@ Windows 계측은 실제 출력 신호다. 물리 스피커 가청은 별도 확
 ## 01시 15분 KST · 재연결 거절과 시간 초과 구분
 
 기존 수신기가 출력하는 [Windows 열기 결과](https://learn.microsoft.com/en-us/uwp/api/windows.media.audio.audioplaybackconnectionopenresultstatus?view=winrt-26100)를 PC 제어판에서 구분한다. RequestTimedOut은 휴대폰 BT 확인, DeniedBySystem은 Windows 설정 확인, UnknownFailure는 양쪽의 페어링 상태 확인을 표시한다. 추가 장치 열거는 없다. 장치 이름과 원시 오류 문구는 전달하지 않는다. Success는 요청 결과에 한정하며 기존 수신기 상태와 피크 계측으로 각각 연결과 실제 신호를 표시한다. 미디어·연결 단위 시험 64개와 숨긴 Tk 7개를 통과했다. 같은 창에서 거절 → 닫힘 → 다시 열림과 안내문 교체를 확인했다. 실제 사용자 기기의 설정을 바꿔 거절을 유도하지 않았다.
+
+## 01시 46분 KST · Bluetooth 연결 시간 초과와 재연결
+
+- 사용자 창 live10에서 4920.38~4925.40초와 6808.50~6813.56초 사이에 수신기 Closed를 관찰했다. 휴대폰의 Classic Bluetooth 기록상 00시 54분 04초와 01시 25분 35초에 각각 CONNECTION_TIMEOUT 0x08이었다. Windows 기본 어댑터 주소의 끝 두 바이트가 가려진 각 주소의 노출 부분과 일치했다. 전체 식별자는 대조할 수 없어 시각과 부분 일치 증거로 한정한다. [Bluetooth Core의 해당 오류](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-62/out/en/architecture%2C-change-history%2C-and-conventions/controller-error-codes.html)는 연결 감시 시간 만료를 뜻한다. 간섭·절전 등 세부 원인은 판별하지 못했다. 이 때 AA가 계속 동작했다. 휴대폰 원본 자료 또는 식별자를 파일에 쓰지 않았다.
+- 두 번째 종료 뒤 휴대폰 Bluetooth 켜짐, 통화와 실행 플레이어 없음, 음악은 폰 스피커였다. 01시 26분에 기존 실폰 창의 BT 재연결을 직접 한 번 눌렀다. 이전 방식의 해제 → 닫힘 → 열림 이후 휴대폰의 음악 경로는 A2DP이고 스피커가 아니었다. AA 인증과 영상 시작은 각각 1회, 해제와 거절은 0회다. 이때는 음악을 틀지 않아 신호 양성이나 가청을 주장하지 않는다.
+- 새 제어판은 닫힌 상태에서 재연결을 눌렀을 때 전용 파이프에서 C를 보낸다. [Windows의 연결 상태](https://learn.microsoft.com/en-us/uwp/api/windows.media.audio.audioplaybackconnectionstate?view=winrt-26100)를 다시 확인한다. 그 사이 열렸으면 유지한다. 한 번 연결됐던 대상이 여전히 닫혀 있으면 첫 수동 요청에서 같은 수신기의 [OpenAsync](https://learn.microsoft.com/en-us/uwp/api/windows.media.audio.audioplaybackconnection.openasync?view=winrt-26100)를 호출한다. 매번 기존 수신기를 버리고 2초 후 새로 만드는 과정은 최초 연결이 안 됐거나 재시도 이후에도 닫힌 상태에서 다시 누를 때 쓴다. 열린 상태의 명시적 재연결과 소리 복구 버튼은 유지했다. 대기는 명령이 도착하면 깨우고, 유휴 시에는 기존 1초 주기로 확인한다. 새 자동 연결, 미디어 키, USB 재열거, 페어링 또는 시스템 음량 조작은 없다.
+- `tests/check92_radio.ps1`의 전송·확인 22개와 재연결 14개, `python -B -m unittest test_sink92 test_route90 test_output92`의 40개, `python -B -m check92_buttons`의 숨긴 Tk 7개 통과. 끊김 안내 뒤 두 번 연속 누름에서 요청 한 건, 재개 후 연결과 신호 상태를 구분했다. 사용자 창은 그대로 두었고 새 프로세스에서부터 적용된다. 실제 WinRT의 세션 재사용 성공률은 미측정이다.

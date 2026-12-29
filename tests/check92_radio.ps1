@@ -42,3 +42,39 @@ if ((Invoke-OasisSinkRefresh 'dummy' -OverlapRadio) -ne 'cancelled') {throw 'Mis
     }
 }
 Write-Output '11 confirmation checks passed'
+
+# Match a disconnected receiver without opening any real Bluetooth channel.
+& {
+    $session=[pscustomobject]@{State='Closed';Calls=0}
+    $owner=[pscustomobject]@{HasExited=$false}
+    $open={
+        param($target)
+        if(![object]::ReferenceEquals($target,$session)){throw 'Target changed'}
+        $target.Calls++
+        return 'Success'
+    }
+    function Assert-OasisRadioDecision([string]$Expected,[int]$Calls,[bool]$WasOpen,[bool]$Retried,[scriptblock]$Request) {
+        $decision=@(Invoke-OasisClosedReceiver $session $owner $WasOpen $Retried $Request)
+        if ($decision.Count -ne 1 -or $decision[0] -cne $Expected -or $session.Calls -ne $Calls){
+            throw "Unexpected reconnect result. Expected $Expected, $Calls invocations"
+        }
+    }
+    Assert-OasisRadioDecision 'recreate' 0 $false $false $open
+    Assert-OasisRadioDecision 'recreate' 0 $true $true $open
+    $session.State='Opened'
+    Assert-OasisRadioDecision 'keep' 0 $true $false $open
+    Assert-OasisRadioDecision 'keep' 0 $true $true $open
+    $session.State='other'
+    Assert-OasisRadioDecision 'unknown' 0 $true $false $open
+    $session.State='Closed'
+    $owner.HasExited=$true
+    Assert-OasisRadioDecision 'stop' 0 $true $false $open
+    $owner.HasExited=$false
+    Assert-OasisRadioDecision 'Success' 1 $true $false $open
+    Assert-OasisRadioDecision 'DeniedBySystem' 1 $true $false {'DeniedBySystem'}
+    Assert-OasisRadioDecision 'RequestTimedOut' 1 $true $false {'RequestTimedOut'}
+    foreach($invalid in @({throw 'private Windows details'},{'private output'},{'Success';'Success'},{},{$true})){
+        Assert-OasisRadioDecision 'UnknownFailure' 1 $true $false $invalid
+    }
+}
+Write-Output '14 manual reconnect checks passed'

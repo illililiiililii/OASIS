@@ -123,12 +123,12 @@ def connect(stack, messages, port='1-1'):
     return phone
 
 
-def refresh_bt91(proc, *, sound=False):
+def refresh_bt91(proc, *, sound=False, closed=False):
     """One byte on the original child pipe. No ADB, USB reset or media key."""
-    if proc.poll() is not None:
+    if proc.poll() is not None or (sound and closed):
         return False
     try:
-        if proc.stdin.write(b'S' if sound else b'R') != 1:
+        if proc.stdin.write(b'S' if sound else b'C' if closed else b'R') != 1:
             return False
         proc.stdin.flush()
         return True
@@ -165,24 +165,30 @@ def receive_bt91(messages, *, guarded=False):
             with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, env=env,
                                   creationflags=subprocess.CREATE_NO_WINDOW) as proc:
+                opened = None
+                def manual(*, sound=False, closed=False):
+                    return refresh_bt91(proc, sound=sound, closed=closed or (not sound and opened is False))
                 for line in proc.stdout:
                     if line.startswith(b'open '):
                         status = bt_open_status(line)
                         if status:
                             messages.put(('bt_open', status))
                     elif line.strip() == b'receiver manual':
-                        messages.put(('bt_control', lambda **kw: refresh_bt91(proc, **kw)))
+                        messages.put(('bt_control', manual))
                     elif line.startswith(b'repair '):
                         result = line[7:].strip().decode('ascii', errors='ignore')
                         messages.put(('bt_repair', result))
                     elif line.strip() == b'receiver released':
+                        opened = None
                         messages.put(('bt_control', None))
                         messages.put(('receiver', False))
                         metric('A2DP91', 'released')
                     elif line.startswith(b'receiver Opened '):
+                        opened = True
                         metric('A2DP91', 'open')
                         messages.put(('receiver', True))
                     elif line.startswith(b'receiver Closed '):
+                        opened = False
                         metric('A2DP91', 'closed')
                         messages.put(('receiver', False))
         except OSError:

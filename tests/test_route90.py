@@ -192,6 +192,18 @@ class Route(unittest.TestCase):
         pipe.close()
         self.assertFalse(refresh_bt91(proc))
 
+    def test_closed_receiver_request_preserves_live_stream(self):
+        from io import BytesIO
+        from types import SimpleNamespace
+        from oasis90_fast import refresh_bt91
+        proc=SimpleNamespace(stdin=BytesIO(),poll=lambda:None)
+        self.assertTrue(refresh_bt91(proc,closed=True))
+        self.assertFalse(refresh_bt91(proc,closed=True,sound=True))
+        self.assertEqual(proc.stdin.getvalue(),b'C')
+        proc.poll=lambda:0
+        self.assertFalse(refresh_bt91(proc,closed=True))
+        self.assertEqual(proc.stdin.getvalue(),b'C')
+
     @patch('oasis90_fast.metric')
     def test_version_wait_is_provisional_and_preserves_first_timeout(self, log):
         events = {value:key for key,value in EVENTS.items()}

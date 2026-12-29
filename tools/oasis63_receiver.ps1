@@ -85,6 +85,8 @@ do {
             Write-Output 'receiver manual'
         }
         $lastState=''
+        $wasOpen=$false
+        $attempted=$false
         while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
             if($DesktopInput -and $read.IsCompleted){
                 if($read.Result -eq 1 -and $command[0] -eq 83){
@@ -100,6 +102,26 @@ do {
                     Write-Output 'receiver manual'
                     continue
                 }
+                if($read.Result -eq 1 -and $command[0] -eq 67){
+                    # C is a manual reconnect from the closed state only.
+                    $decision=Invoke-OasisClosedReceiver $session $owner $wasOpen $attempted {
+                        param($existing)
+                        $answer=Wait-OasisAudioEnumeration ($existing.OpenAsync()) ([Windows.Media.Audio.AudioPlaybackConnectionOpenResult,Windows.Media.Audio,ContentType=WindowsRuntime])
+                        return [string]$answer.Status
+                    }
+                    if($decision -ceq 'stop'){break}
+                    if($decision -ceq 'recreate' -and [string]$session.State -ceq 'Closed'){
+                        $again=$true
+                        break
+                    }
+                    if($decision -cin @('Success','RequestTimedOut','DeniedBySystem','UnknownFailure')){
+                        $attempted=$true
+                        Write-Output "open $decision state $($session.State)"
+                    }
+                    $read=$stream.ReadAsync($command,0,1)
+                    Write-Output 'receiver manual'
+                    continue
+                }
                 $again=($read.Result -eq 1 -and $command[0] -eq 82)
                 break
             }
@@ -107,6 +129,10 @@ do {
             if($state -ne $lastState){
                 Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"
                 $lastState=$state
+                if($state -ceq 'Opened'){
+                    $wasOpen=$true
+                    $attempted=$false
+                }
                 foreach($counter in $counters){$counter.Dispose()}
                 $counters=@()
                 if($GuardedRepair -and $uniqueName -and $state -eq 'Opened'){
@@ -135,7 +161,8 @@ do {
                     Write-Output "repair $outcome"
                 }
             }
-            Start-Sleep -Seconds 1
+            # Keep the one-second radio sample interval but wake on a button.
+            if($DesktopInput){$null=$read.Wait(1000)}else{Start-Sleep -Seconds 1}
         }
     } finally {
         foreach($counter in $counters){$counter.Dispose()}

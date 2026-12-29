@@ -104,3 +104,26 @@ function Invoke-OasisSinkRefresh([string]$Name,[scriptblock]$ConfirmStream=$null
         $process.Dispose()
     }
 }
+
+# The desktop requested a reconnect while it displayed a closed receiver.
+# Keep the same matched WinRT session on the first attempt after loss.
+# Do not interrupt a connection which reopened between the click and receipt.
+function Invoke-OasisClosedReceiver {
+    param($Session, $Owner, [bool]$WasOpen, [bool]$Attempted, [scriptblock]$OpenExisting)
+    if (!$Session -or !$Owner -or $Owner.HasExited) {return 'stop'}
+    $state=[string]$Session.State
+    if ($state -ceq 'Opened') {return 'keep'}
+    if ($state -cne 'Closed') {return 'unknown'}
+    if (!$WasOpen -or $Attempted) {return 'recreate'}
+    if ($Owner.HasExited) {return 'stop'}
+    try {
+        $answer=@(& $OpenExisting $Session)
+        if ($answer.Count -eq 1 -and $answer[0] -is [string] -and
+            $answer[0] -cin @('Success','RequestTimedOut','DeniedBySystem','UnknownFailure')) {
+            return $answer[0]
+        }
+    } catch {
+        # Never forward the adapter name or the free-form Windows error.
+    }
+    return 'UnknownFailure'
+}

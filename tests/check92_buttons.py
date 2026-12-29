@@ -111,13 +111,19 @@ def test_route_lifetime():
     done = Event()
     channel = []
     seen = []
+    retries = []
+
+    def reconnect(**kwargs):
+        retries.append(kwargs)
+        channel[0].put(('bt_control',reconnect))
+        return True
 
     def machine(edition,messages,*unused):
         channel.append(messages)
         messages.put(('receiver',True))
         messages.put(('route','BT 음악  ·  USB 안내'))
         messages.put(('projection_active',True))
-        messages.put(('bt_control',lambda **kw:False))
+        messages.put(('bt_control',reconnect))
         messages.put(('bt_repair','checking'))
         messages.put(('bt_repair','signal'))
         done.wait(5)
@@ -150,6 +156,11 @@ def test_route_lifetime():
             send(('bt_repair','recovered'))
             test.after(120,step,3)
         elif i==3:
+            retry,=[c for f in test.winfo_children() for c in f.winfo_children()
+                    if isinstance(c,tk.Button) and c.cget('text')=='BT 재연결']
+            retry.invoke()
+            retry.invoke()
+            assert retries==[dict(sound=False,closed=True)]
             send(('receiver',True))
             test.after(120,step,4)
         elif i==4:

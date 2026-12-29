@@ -57,6 +57,7 @@ BT_OPEN_NOTES = {
 BT_LOST = 'BT 수신이 끊겼습니다. 오른쪽 BT 재연결을 누르세요.'
 BT_ENDED = 'BT 수신기가 종료됐습니다. Windows 연결 상태를 확인하세요.'
 BT_READY = 'BT 수신 연결됨  ·  음향 경로를 눌러 출력 신호를 확인하세요.'
+BT_REQUESTED = 'BT 재연결 요청 완료  ·  연결 표시와 음악 확인'
 
 
 def route_caption(edition, selected, opened, result=None):
@@ -278,7 +279,9 @@ def launch(edition):
         bt_retry.configure(state='disabled')
         bt_repair.configure(state='disabled')
         display_route('checking' if sound else None)
-        if request(sound=sound):
+        # Pass the displayed state as well as checking the child at receipt.
+        if (request(sound=False, closed=True) if not sound and receiver is not True
+                else request(sound=sound)):
             note.set('BT 소리 확인 중  ·  폰에서 음악을 재생하세요' if sound
                      else 'BT 수신기 다시 연결 중  ·  USB 유지')
         else:
@@ -521,7 +524,7 @@ def launch(edition):
                     if not refresh and note.get() == BT_LOST:
                         note.set(BT_ENDED)
                     if refresh and note.get().startswith('BT 수신기 다시 연결 중'):
-                        note.set('BT 재연결 요청 완료  ·  연결 표시와 음악 확인')
+                        note.set(BT_REQUESTED)
                 elif kind == 'bt_repair' and edition in EXTERNAL:
                     result = data if data in REPAIR_NOTES else 'unavailable'
                     metric('sink92', result)
@@ -547,7 +550,7 @@ def launch(edition):
                                     if current not in (*BT_OPEN_NOTES.values(),REPAIR_NOTES['restore-error'],
                                                         REPAIR_NOTES['protected']):
                                         note.set(BT_LOST if refresh else BT_ENDED)
-                                elif receiver and current in (BT_LOST,BT_ENDED,*BT_OPEN_NOTES.values()):
+                                elif receiver and current in (BT_LOST,BT_ENDED,BT_REQUESTED,*BT_OPEN_NOTES.values()):
                                     note.set(BT_READY)
                     display_route()
                 elif kind == 'fault':
