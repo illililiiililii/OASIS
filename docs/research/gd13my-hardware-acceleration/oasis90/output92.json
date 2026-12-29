@@ -1,0 +1,136 @@
+{
+  "max_counter_interval_s": 5.99,
+  "phone_evidence": {
+    "concurrent": 151,
+    "inactive": 27,
+    "quiet": 2
+  },
+  "windows_poll_count": 6140,
+  "phases": {
+    "before": {
+      "start_s": -49.454,
+      "end_s": 2.49,
+      "bins": 41,
+      "polls": 820,
+      "phone": {},
+      "sink": 0,
+      "endpoint": 0,
+      "paired": 0,
+      "ce": 0,
+      "min_paired": 0,
+      "desktop_s": 50.45,
+      "touch": [
+        67,
+        67
+      ],
+      "guest": 0.2421,
+      "cpu_pct": 102.64,
+      "video": 203,
+      "unique_lcd": 202,
+      "lcd_per_s": 4.004,
+      "longest_video_gap_to_date_ms": 2008.082
+    },
+    "play": {
+      "start_s": 2.492,
+      "end_s": 44.408,
+      "bins": 31,
+      "polls": 620,
+      "phone": {
+        "concurrent": 21
+      },
+      "sink": 608,
+      "endpoint": 607,
+      "paired": 607,
+      "ce": 0,
+      "min_paired": 7,
+      "desktop_s": 40.23,
+      "touch": [
+        67,
+        76
+      ],
+      "guest": 0.27,
+      "cpu_pct": 100.71,
+      "video": 93,
+      "unique_lcd": 94,
+      "lcd_per_s": 2.337,
+      "longest_video_gap_to_date_ms": 2008.662
+    },
+    "pause": {
+      "start_s": 44.409,
+      "end_s": 61.101,
+      "bins": 12,
+      "polls": 240,
+      "phone": {
+        "inactive": 14
+      },
+      "sink": 0,
+      "endpoint": 0,
+      "paired": 0,
+      "ce": 0,
+      "min_paired": 0,
+      "desktop_s": 15.05,
+      "touch": [
+        76,
+        80
+      ],
+      "guest": 0.3066,
+      "cpu_pct": 104.65,
+      "video": 50,
+      "unique_lcd": 50,
+      "lcd_per_s": 3.322,
+      "longest_video_gap_to_date_ms": 2008.662
+    },
+    "resume": {
+      "start_s": 61.103,
+      "end_s": 219.188,
+      "bins": 117,
+      "polls": 2340,
+      "phone": {
+        "quiet": 1,
+        "concurrent": 130
+      },
+      "sink": 2310,
+      "endpoint": 2309,
+      "paired": 2309,
+      "ce": 0,
+      "min_paired": 3,
+      "desktop_s": 151.99,
+      "touch": [
+        82,
+        100
+      ],
+      "guest": 0.3388,
+      "cpu_pct": 102.02,
+      "video": 378,
+      "unique_lcd": 378,
+      "lcd_per_s": 2.487,
+      "longest_video_gap_to_date_ms": 3008.534
+    },
+    "after": {
+      "start_s": 219.189,
+      "end_s": 356.931,
+      "bins": 106,
+      "polls": 2120,
+      "phone": {
+        "quiet": 1,
+        "inactive": 13
+      },
+      "sink": 0,
+      "endpoint": 0,
+      "paired": 0,
+      "ce": 0,
+      "min_paired": 0,
+      "desktop_s": 135.81,
+      "touch": [
+        100,
+        110
+      ],
+      "guest": 0.4104,
+      "cpu_pct": 101.31,
+      "video": 295,
+      "unique_lcd": 294,
+      "lcd_per_s": 2.165,
+      "longest_video_gap_to_date_ms": 3008.534
+    }
+  }
+}
