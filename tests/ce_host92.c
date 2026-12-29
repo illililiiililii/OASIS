@@ -19,6 +19,10 @@ static uint8_t *arena;
 static uint32_t sequence;
 static uint32_t opened_at[2];
 static volatile Request mailbox;
+#ifdef OASIS_PC_COLOR92
+/* Separate mailbox. A GDI worker may run between two decoder instructions. */
+static volatile Request color_job;
+#endif
 
 /* The PC model watches the entry to this function and completes the
  * request before returning. Without a model the caller sees a failure. */
@@ -90,8 +94,41 @@ int decoder_step(const uint8_t *au, int length, uint32_t *planes)
 
 int decoder_pack(uint8_t *dst, unsigned capacity, unsigned pitch)
 {
+#ifdef OASIS_PC_UY92
+    const uintptr_t d=(uintptr_t)dst, a=(uintptr_t)arena;
+    if (!arena || !dst || capacity!=768000 || pitch!=1600 || !sequence || (d&3) ||
+        d>UINT32_MAX-capacity || (d<a+INPUT+OUTPUT && a<d+capacity))
+        return 0;
+    /* Private staging only. Take any demand faults on the CE thread. */
+    volatile uint8_t *pages=dst;
+    for (unsigned i=0; i<capacity; i+=4096)
+        pages[i]=pages[i];
+    pages[capacity-1]=pages[capacity-1];
+    color_job.abi = ABI;
+    color_job.op = 5;
+    color_job.sequence = sequence;
+    color_job.input = (uintptr_t)arena + INPUT;
+    color_job.length = OUTPUT;
+    color_job.output = (uintptr_t)dst;
+    color_job.capacity = capacity;
+    color_job.result = 0;
+    return service92(&color_job) == ABI;
+#elif defined(OASIS_PC_COLOR92)
+    if (!arena || !dst || capacity || !pitch || (((uintptr_t)dst | pitch) & 3))
+        return 0;
+    color_job.abi = ABI;
+    color_job.op = 4;
+    color_job.sequence = 0;
+    color_job.input = pitch; /* I420 owned by the painting worker. */
+    color_job.length = OUTPUT;
+    color_job.output = (uintptr_t)dst;
+    color_job.capacity = 800 * 480 * 4;
+    color_job.result = 0;
+    return service92(&color_job) == ABI;
+#else
     (void)dst; (void)capacity; (void)pitch;
     return 0;  /* This isolated target has no packed publisher. */
+#endif
 }
 
 unsigned heap_used(void)

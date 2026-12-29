@@ -17,6 +17,10 @@ JOB = Struct('<8I')
 PIN = '2396be5c465b25563d5a20570911dbd1b3cdba9706bcbf6a89dde7c07b28d0b1'
 
 
+UY_PIN = 'eb19fe5eb8a92d9972a7a918d6b19a9e42b29340e08194d16820dd06643e695a'
+COLOR_PIN = '174fc72d5fc891e9d6a881b5b3fa3b55a2387ae8d0575a259466f82c472509ae'
+
+
 class Planar:
     """One synchronous decode per AU. No resize, concealment, drops or late delivery."""
     def __init__(self):
@@ -128,10 +132,28 @@ def disjoint(*buffers):
 
 
 class VideoDevice:
-    def __init__(self, guest, fixture, *, desktop=False):
-        if (not __debug__ or sha256(fixture.data).hexdigest() != PIN or
-                (fixture.anchor,fixture.service,fixture.mailbox) != (4232,4096,12304)):
+    def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False):
+        if (not __debug__ or (color and desktop) or (native and not color) or
+                (packed and (not color or native)) or
+                sha256(fixture.data).hexdigest() != (UY_PIN if packed else COLOR_PIN if color else PIN) or
+                (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
+                (4232,4096,12304,12336 if color else 0)):
             raise ValueError('unreviewed video fixture')
+        self.packed = packed
+        self.convert = None
+        if color:
+            if packed:
+                from pc92_color import uyvy
+                self.convert = uyvy
+            elif native:
+                from color92_pc import native as compiled
+                self.convert = compiled()
+            else:
+                from pc92_color import convert
+                self.convert = convert
+            self.backend = 'UYVY' if packed else 'SSE2' if native else 'numpy'
+            self.colors = self.color_miss = self.color_ns = 0
+            self.color_hash = sha256()
         self.guest = guest
         self.fixture = fixture
         self.thread = get_ident()
@@ -150,7 +172,7 @@ class VideoDevice:
         # Neither the guest clock nor any of the driver's code is changed.
         entry = base+self.fixture.service
         with pefile.PE(data=self.fixture.data) as pe:
-            code = pe.get_memory_mapped_image(ImageBase=base)[4096:4096+772]
+            code = pe.get_memory_mapped_image(ImageBase=base)[4096:4096+(1052 if self.packed else 924 if self.convert else 772)]
         try:
             page = ranges(self.guest, entry, len(code))
         except ValueError:
@@ -172,6 +194,10 @@ class VideoDevice:
                 or address != self.base+self.fixture.service):
             raise RuntimeError('wrong video callback')
         msg = cpu.reg_read(UC_ARM_REG_R0)
+        if self.convert and msg == self.base+self.fixture.color:
+            self.paint(cpu,address,msg)
+            self.color_ns += perf_counter_ns()-start
+            return
         if msg != self.base+self.fixture.mailbox:
             return  # another address space
         code = ranges(self.guest,address,len(self.code))
@@ -228,6 +254,48 @@ class VideoDevice:
         cpu.mem_write(box[0]+28,pack('<I',ABI))
         self.total_ns += perf_counter_ns()-start
 
+    def paint(self,cpu,address,msg):
+        """A synchronous painting request uses its own box, after decoder open."""
+        if self.owner is None or not self.codec or self.thread != get_ident():
+            raise ValueError('no active session')
+        code = ranges(self.guest,address,len(self.code))
+        if len(code)!=1 or cpu.mem_read(*code[0])!=self.code:
+            raise ValueError('replaced color fixture')
+        box, = ranges(self.guest,msg,JOB.size,True)
+        abi,op,seq,src,length,dst,size,result = JOB.unpack(cpu.mem_read(*box))
+        expected = (ABI,5,self.codec.frames,OUTPUT,768000,0) if self.packed else (ABI,4,0,OUTPUT,1536000,0)
+        if ((abi,op,seq,length,size,result)!=expected or
+                (src|dst)&3 or not src or not dst or dst+size>1<<32):
+            raise ValueError('invalid color request')
+        ptr,decoder_box,lease = self.owner
+        if self.packed and (src!=ptr+INPUT or not seq or self.codec.failed or
+                            self.colors+self.color_miss>=self.decoded):
+            raise ValueError('no fresh I420 picture')
+        if (ranges(self.guest, ptr, INPUT+OUTPUT,True)!=lease or
+                ranges(self.guest,self.base+self.fixture.mailbox,JOB.size,True)!=[decoder_box] or
+                decoder_box[0]+JOB.size!=box[0]):
+            raise ValueError('changed color lease')
+        # A worker's new destination may need a genuine CE demand fault.
+        # Return 0 without any writes; the ARM painter will handle the fault.
+        try:
+            data = list(section(lease,INPUT,length)) if self.packed else ranges(self.guest,src,length)
+            target = (ranges(self.guest,dst,size//2,True)+
+                      ranges(self.guest,dst+size//2,size//2,True))
+        except ValueError:
+            self.color_miss += 1
+            return
+        disjoint(code,[box,decoder_box],lease,[] if self.packed else data,target)
+        pixels = self.convert(b''.join(cpu.mem_read(p,n) for p,n in data))
+        if len(pixels)!=size or sum(n for _,n in target)!=size:
+            raise ValueError('invalid color extent')
+        offset=0
+        for p,n in target:
+            cpu.mem_write(p,pixels[offset:offset+n])
+            offset += n
+        self.color_hash.update(pixels)
+        self.colors += 1
+        cpu.mem_write(box[0]+28,pack('<I',ABI))
+
     def dispose(self):
         if self.hook is not None:
             self.guest.cpu.hook_del(self.hook)
@@ -240,18 +308,26 @@ class VideoDevice:
         if (dirty or self.rejected or self.digest is None or not self.opens
                 or self.opens != self.closes or not self.decoded):
             raise ValueError('incomplete video lifecycle')
-        return dict(frames=self.decoded, sessions=self.closes, i420=self.digest.hexdigest(),
+        color = {}
+        if self.convert:
+            if not self.colors or self.colors+self.color_miss!=self.decoded:
+                raise ValueError('incomplete color coverage',self.decoded,self.colors,self.color_miss)
+            color = dict(backend=self.backend,converted=self.colors,arm_fallback=self.color_miss,
+                         color_ms=round(self.color_ns/1e6,3))
+            color['uyvy' if self.packed else 'bgra']=self.color_hash.hexdigest()
+        return dict(**color, frames=self.decoded, sessions=self.closes, i420=self.digest.hexdigest(),
                     decode_ms=round(self.decode_ns/1e6,3), service_ms=round(self.total_ns/1e6,3))
 
 
-def install(fixture,image,parts,sectors):
+def install(fixture,image,parts,sectors,*,color=False,packed=False):
     """Replace the codec only inside the standalone test's in-memory COW chain."""
     from check89_live import mount, v
     from oasis88_package import DYNAMIC
 
     if not isinstance(image, v.AppPartitionOverlay) or type(sectors) is not dict:
         raise ValueError('virtual CE overlay required')
-    if not __debug__ or sha256(fixture.data).hexdigest() != PIN:
+    if (not __debug__ or (packed and not color) or
+            sha256(fixture.data).hexdigest() != (UY_PIN if packed else COLOR_PIN if color else PIN)):
         raise ValueError('fixture digest')
     path = '/Application/NAVI/i30sf9.dll'
     expected, = (v for p,v in DYNAMIC.items() if p.name == 'i30sf9.dll')

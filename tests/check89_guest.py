@@ -281,7 +281,7 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None):
+def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False):
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
@@ -294,7 +294,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None):
     prefix='/Application/NAVI/'
     if host92 is not None:
         from host92_video import install
-        install(host92,image,parts,sectors)
+        install(host92,image,parts,sectors,color=color,packed=packed)
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
@@ -334,17 +334,23 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     timed=sample=='stages' or hold or edge
     gain_probe=sample=='gain' or timed
     bus=sample=='bus' or gain_probe
-    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','prime92','gap92','inline90','fair90')):
+    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')):
         raise ValueError('invalid PC pilot')
     virtual_video = tag.startswith('mtls89p92video')
+    if (kind=='uy92') != tag.startswith('mtls89p92videoPendingUY') or (
+            kind=='uy92' and sample!='pending'):
+        raise ValueError('isolated UYVY trial only')
+    if (kind=='color92') != tag.startswith('mtls89p92videoPendingColor') or (
+            kind=='color92' and sample!='pending'):
+        raise ValueError('isolated color trial only')
     if kind == 'gap92' and not tag.startswith('mtls89p92videoPendingGap'):
         raise ValueError('isolated gap trial only')
     if kind == 'prime92' and not tag.startswith('mtls89p92videoPendingPrime'):
         raise ValueError('isolated restart trial only')
-    if virtual_video and (kind not in ('retire','prime92','gap92') or sample not in ('stages','pending') or home or renderer or art):
+    if virtual_video and (kind not in ('retire','prime92','gap92','color92','uy92') or sample not in ('stages','pending') or home or renderer or art):
         raise ValueError('separate PC planar test with synthetic media only')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -358,8 +364,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                          sample in ('pending','stages')):
         raise ValueError('renderer trial is only for the isolated PC Home session')
     js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
-    metered=kind in ('wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90')
-    with (bench(kind if kind in ('lead','plane','retire','yield','prime92','gap92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    metered=kind in ('wire','lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')
+    with (bench(kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -373,8 +379,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if virtual_video:
             from build92_host import build
             from host92_video import VideoDevice
-            fixture=build()
-        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture)
+            fixture=build(color=kind in ('color92','uy92'),packed=kind=='uy92')
+        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,color=kind in ('color92','uy92'),packed=kind=='uy92')
         if tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'
@@ -391,7 +397,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         if virtual_video:
             assert type(peer) is (Pending89 if hold else Pilot) and machine.phone_port is peer
-            service92=VideoDevice(machine,fixture)
+            service92=VideoDevice(machine,fixture,color=kind in ('color92','uy92'),packed=kind=='uy92',
+                                  native=tag.startswith('mtls89p92videoPendingColorFast'))
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
         if home:machine.route_begin()

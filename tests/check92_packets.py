@@ -25,7 +25,7 @@ def confirm(rows):
         raise ValueError('synthetic H.264 input changed from mtls89p901')
 
 
-def packets(threads=0):
+def encoded_packets(threads=0):
     ctx = av.CodecContext.create('libx264','w')
     ctx.width, ctx.height = 800,480
     ctx.pix_fmt = 'yuv420p'
@@ -42,8 +42,13 @@ def packets(threads=0):
         pic.pts = i
         encoded = b''.join(bytes(packet) for packet in ctx.encode(pic))
         assert encoded
-        yield len(encoded),sha256(encoded).hexdigest()
+        yield encoded
     assert not ctx.encode(None)
+
+
+def packets(threads=0):
+    for encoded in encoded_packets(threads):
+        yield len(encoded),sha256(encoded).hexdigest()
 
 
 def original(tag):

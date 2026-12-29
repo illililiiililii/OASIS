@@ -24,10 +24,13 @@ DATA = 0x600000
 PLANES = 0x690000
 
 
-class Device(unittest.TestCase):
+class ArmCodec:
+    color = False
+    packed = False
+
     @classmethod
     def setUpClass(cls):
-        cls.fixture = build()
+        cls.fixture = build(color=cls.color,packed=cls.packed)
 
     def setUp(self):
         self.cpu = cpu = Uc(UC_ARCH_ARM,UC_MODE_ARM)
@@ -38,7 +41,7 @@ class Device(unittest.TestCase):
             cpu.mem_write(0x4000+i*4,pack('<I',i*0x100000 | 0xc02))
         for crn,value in ((2,0x4000),(3,1),(1,cp15(cpu,1)|1)):
             cpu.cpr_write(15,0,crn,0,0,0,False,value)
-        self.host = VideoDevice(self.guest,self.fixture)
+        self.host = VideoDevice(self.guest,self.fixture,color=self.color,packed=self.packed)
         self.allocated = False
         with pefile.PE(data=self.fixture.data) as pe:
             self.symbols = {s.name.decode():BASE+s.address for s in pe.DIRECTORY_ENTRY_EXPORT.symbols}
@@ -75,6 +78,8 @@ class Device(unittest.TestCase):
         self.assertEqual(self.cpu.reg_read(UC_ARM_REG_PC),STOP)
         return self.cpu.reg_read(UC_ARM_REG_R0)
 
+
+class Device(ArmCodec,unittest.TestCase):
     def test_complete_picture_and_reopen(self):
         for _ in range(2):
             ref = decoder()

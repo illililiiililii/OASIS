@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PendingUY1 완료 후 check89 계열 5개와 check92_uy 비교. 기존 손상·지연 검사와 전경 창 안전 조건을 계속 유지한다.
+
 - 정상 표시 경로의 DirectDraw UYVY 전달과 CPU 점유를 검증한다. PendingColor1은 BGRA 변환 적용 검사 실패로 보존한다.
 
 - PC 전용 색 변환 모델에서 I420→BGRA 전 바이트, GDI 표시, 승인·시간과 입력을 대조한다. 순정 안내 및 전경 창 안전 조건 유지.

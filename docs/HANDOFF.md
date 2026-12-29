@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 22:48 KST · [PC 색상 변환 비교](research/gd13my-hardware-acceleration/oasis90/COLOR92.md). BGRA 연산 대조 통과, 가상 CE에서 PendingColor1 적용 검사 실패. PendingUY1은 별도 합성 CE 시험 중이다. live7 및 원본 유지.
+
 - 22:43 KST · [실폰 장시간 대기 뒤 BT 재생](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) TMAP 두 번, 중지·재개 후 동시 출력 113/113. 6.00초 표본 1회로 연속 기록 검사 실패. 실폰 AA 연결은 유지한다.
 
 - 22:28 KST · [PC50 초기 지연](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상 30.715초 실패, Fast 기준 7장 일치. [I420 복사](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md)는 이득 미확인. live7 실폰 창 유지.

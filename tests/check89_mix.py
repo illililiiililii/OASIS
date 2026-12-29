@@ -26,7 +26,7 @@ def study(tag):
     assert sha256(src).hexdigest()==d['digest']
     r=json.loads(src)
     raw=(p/'test.serial.log').read_bytes()
-    expected={'one-slot GDI video worker started':int(d['kind'] in ('plane','retire','yield','prime92','gap92','inline90','fair90')),
+    expected={'one-slot GDI video worker started':int(d['kind'] in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')),
               'FF10: opened scalar':1,'FF10: first 800x480':1,'FF10: DD accepted I420':1,
               'FF10: closed':1,'FF10: quarantined':0,'FF10: GDI fallback':0,
               'VID23 ACK':42,'projection frame presented':1,'worker unavailable':0}

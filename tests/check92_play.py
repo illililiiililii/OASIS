@@ -21,4 +21,8 @@ if __name__ == '__main__':
     mode = 'prime92' if tag.startswith('mtls89p92videoPendingPrime') else 'retire'
     if tag.startswith('mtls89p92videoPendingGap'):
         mode = 'gap92'
+    if tag.startswith('mtls89p92videoPendingColor'):
+        mode = 'color92'
+    if tag.startswith('mtls89p92videoPendingUY'):
+        mode = 'uy92'
     main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=FaultGuest)

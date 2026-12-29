@@ -81,6 +81,22 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
+def arithmetic92(path):
+    """Exact fallback for the color trial in a temporary source copy."""
+    if path.resolve()==(Path(__file__).resolve().parents[1]/'src/ce/ce_aa_bgra.h'):
+        raise ValueError('temporary source required')
+    header=path.read_text(encoding='ascii')
+    ramp=header[header.index('#define I30_RAMP'):header.index('\n}',header.index('#define I30_RAMP'))]
+    patch(path,[(ramp,'''    const unsigned biased=(unsigned)value >> 8;
+    return biased<288 ? 0 : biased>543 ? 255 : biased-288;''')])
+
+
+def compact92(path):
+    if path.resolve()==(Path(__file__).resolve().parents[1]/'src/ce/ce_aa_bgra.h'):
+        raise ValueError('temporary source required')
+    patch(path,[('optimize("O2")))\nvoid i30_bgra_blocks(', 'optimize("Os")))\nvoid i30_bgra_blocks(')])
+
+
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False):
     if _why92 and not _external91:
         raise ValueError('exit report requires the external PC desktop')
@@ -89,7 +105,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _bt90 and (not sw88 or _flow89 or _bench89 or
                   OUT != WORK/('astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
-    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','prime92','gap92','inline90','fair90')):
+    if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')
     if _bench89 is not None:
         if (not sw88 or not strict57 or OUT.parent!=WORK/'astra89' or not OUT.name.startswith('mtls89-')
@@ -148,6 +164,37 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
         src = Path(root)/'src/ce'
         shutil.copytree(build.ROOT/'src/ce',src)
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
+        if _flow89=='uy92':
+            arithmetic92(src/'ce_aa_bgra.h')
+            compact92(src/'ce_aa_bgra.h')
+            shutil.copy(build.ROOT/'tests/uy92.inc',src)
+            patch(src/'ff10_ce.inc',[('static int ff10_copy(','''int ff10_uy92(I30Video *decoder, uint8_t *dst)
+{
+    return decoder && decoder->ff10==2 && ff10_pack && ff10_pack(dst,768000U,1600U);
+}
+
+static int ff10_copy(''')])
+            patch(src/'ce_aa_projection.c',[
+                ('static int present_i420(', '#include "uy92.inc"\nstatic int present_i420('),
+                ('    return present_ddraw(context, geometry, pixels, I30_DDRAW_FRAME_TAG);',
+                 '''    int result=packed92(context,geometry,pixels);
+    if (result) return result;
+    return present_ddraw(context, geometry, pixels, I30_DDRAW_FRAME_TAG);''')])
+        if _flow89=='color92':
+            # This test pair uses a private synchronous color operation. Zero
+            # capacity cannot authorize a write through the ordinary packed ABI.
+            decl='static FF10Pack ff10_pack __attribute__((section(".data"))) = 0;'
+            typedef='typedef int (*FF10Pack)(uint8_t *, unsigned, unsigned);'
+            patch(src/'ff10_ce.inc',[(decl,''),(typedef,'')])
+            # Keep the ARM fallback in the same CE footprint. Its biased
+            # 8-bit saturation has an exact arithmetic form without a table.
+            arithmetic92(src/'ce_aa_bgra.h')
+            patch(src/'ce_aa_video.c',[
+                ('static int paint_from_yuv_bgra(',typedef+'\n'+decl+'\nstatic int paint_from_yuv_bgra('),
+                ('        i30_bgra_blocks(geometry->coded_w, geometry->coded_h, data, pixels);',
+                 '''        if (video->ff10!=2 || !ff10_pack || geometry->coded_w!=800 ||
+            geometry->coded_h!=480 || !ff10_pack((uint8_t *)pixels,0,(uintptr_t)data))
+            i30_bgra_blocks(geometry->coded_w, geometry->coded_h, data, pixels);''')])
         if strict57 is not None:
             # Strict enrolled TLS translation unit, inside the isolated PC
             # stream23 build only. The VID1 unit retains ALL its PC gates.
@@ -386,8 +433,8 @@ void (*GetProcAddressW('''),
                         define('ce_aa_projection.c','OASIS_WHY92')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
-            elif _flow89 in ('plane','retire','yield','prime92','gap92','inline90','fair90'):
-                if _flow89 in ('retire','yield','prime92','gap92','inline90','fair90'):define('ce_aa_projection.c','OASIS_JOIN89')
+            elif _flow89 in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):
+                if _flow89 in ('retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):define('ce_aa_projection.c','OASIS_JOIN89')
                 if _flow89=='yield':define('ce_aa_projection.c','OASIS_YIELD89')
                 if _flow89=='prime92':define('ce_aa_projection.c','OASIS_PRIME92')
                 if _flow89=='gap92':define('ce_aa_projection.c','OASIS_GAP92')

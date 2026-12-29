@@ -21,10 +21,11 @@ class Fixture:
     anchor: int
     service: int
     mailbox: int
+    color: int = 0
 
 
-def build():
-    if not __debug__ or Path.cwd() != ROOT:
+def build(*, color=False, packed=False):
+    if (packed and not color) or not __debug__ or Path.cwd() != ROOT:
         raise ValueError('checked PC repository required')
     compiler = Path(os.environ['GD13MY_HOME_CC']).resolve(strict=True)
     exports = rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
@@ -36,7 +37,8 @@ def build():
         asm.write_text(import_assembly(exports, API),encoding='ascii')
         script = (ROOT/'src/ce/ce_minimal.ld').read_text()
         ld.write_text(script.replace('*(.data .data.*)', '*(.data .data.*) *(.bss .bss.* COMMON)'))
-        subprocess.run([compiler,'-DOASIS_PC_HOST92','-marm','-march=armv5te','-mword-relocations',
+        subprocess.run([compiler,'-DOASIS_PC_HOST92',*(['-DOASIS_PC_COLOR92'] if color else []),
+                        *(['-DOASIS_PC_UY92'] if packed else []),'-marm','-march=armv5te','-mword-relocations',
                         '-O2','-ffreestanding','-Wall','-Wextra','-Werror','-nostdlib','-static',
                         '-fno-unwind-tables','-fno-asynchronous-unwind-tables','-fno-stack-protector',
                         f'-Wl,--emit-relocs,-T,{ld}', ROOT/'tests/ce_host92.c', asm, '-o', elf],
@@ -53,7 +55,8 @@ def build():
             link, = [r['r_offset'] - 0x10000 + 4 for r in rel.iter_relocations()
                      if symbols.get_symbol(r['r_info_sym']).name == 'GetSystemTimeAsFileTime'
                      and r['r_info_type'] == 28]
-            return Fixture(bytes(data), link, address('service92'), address('mailbox'))
+            return Fixture(bytes(data), link, address('service92'), address('mailbox'),
+                           address('color_job') if color else 0)
 
 
 if __name__ == '__main__':
