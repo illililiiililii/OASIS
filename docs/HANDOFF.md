@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 21:54 KST · [12번 BT 출력 상태](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 새 창은 연결과 최근 신호를 구분한다. 기존 실폰과 대기 창을 종료하지 않았다. AAC 회귀 86건, 뷰어·음향 31건과 별도 Tk 시험 통과.
+
 - 21:48 KST · [AAC 재합류 후보](research/gd13my-hardware-acceleration/oasis90/REJOIN92.md). 가상 CE Gap2에서 37번 출력 피크 15→26756. 0·35 표식은 여전히 불검출. testRejoin 회귀 후 4개 코어 대조 Pending4 자동 대기 중. 기존 폰 연결·두 창을 유지한다.
 
 - 21:29 KST · [두 창 동시 측정](research/gd13my-hardware-acceleration/oasis90/SPEED.md). 대기 창만 효율 코어로 분리하면 실폰 정지 TMAP 평균 0.283→0.415배속. 현재 양쪽 창 유지.

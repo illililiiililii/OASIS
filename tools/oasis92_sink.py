@@ -40,11 +40,21 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
         return 'unmatched'
     instance = session.InstanceIdentifier
     volume = session.SimpleAudioVolume
-    if not instance or volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
+    if not instance:
+        return 'unmatched'
+    if volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
         return 'protected'
+    def finish(status):
+        current = lookup()
+        if current is None or current.InstanceIdentifier != instance:
+            return 'changed'
+        if volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
+            return 'protected'
+        return status
+
     meter = meter_of(session)
     if signal(meter, 40, sleep):
-        return 'signal'
+        return finish('signal')
     if allow is not None and not allow():
         return 'cancelled'
     current = lookup()
@@ -54,7 +64,7 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
     if not 0 <= last <= 1:
         raise ValueError('invalid final meter')
     if last > FLOOR:
-        return 'signal'
+        return finish('signal')
     if volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
         return 'protected'
     # Keep this exact COM reference. Re-enumerating after a disconnect
@@ -76,10 +86,7 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
         else:
             raise RestoreError
     hits = signal(meter, 50, sleep)
-    current = lookup()
-    if current is None or current.InstanceIdentifier != instance:
-        return 'changed'
-    return 'recovered' if hits >= 2 else 'quiet'
+    return finish('recovered' if hits >= 2 else 'quiet')
 
 
 def windows(name, *, allow=None):

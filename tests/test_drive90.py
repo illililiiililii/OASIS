@@ -34,3 +34,18 @@ class Operator(unittest.TestCase):
                 self.assertEqual(touch(r, x, y, False), (x, y))
         for y in range(480):
             self.assertEqual(touch(r, 142, y, True), (142, y))
+
+    def test_bt_result_requires_open_receiver_and_active_route(self):
+        from oasis90_drive import route_caption
+        source = 'BT 음악  ·  USB 안내'
+        for edition in ('bt-pcm','bt-fast','bt-ready'):
+            for opened in (False,None):
+                initial = route_caption(edition,source,opened)
+                self.assertEqual(route_caption(edition,source,opened,'recovered'),initial)
+            for result in ('signal','quiet','recovered','protected','restore-error','changed'):
+                self.assertEqual(route_caption(edition,'USB',True,result),'USB')
+                label = route_caption(edition,source,True,result)
+                self.assertTrue(label.endswith(' · USB 안내'))
+                self.assertNotEqual(label,route_caption(edition,source,True))
+        self.assertEqual(route_caption('bt',source,True,'signal'),source)
+        self.assertEqual(route_caption('bt-ready',source,True,'quiet'),'BT 신호 없음 · USB 안내')

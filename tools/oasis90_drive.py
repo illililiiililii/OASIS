@@ -36,12 +36,29 @@ REPAIR_NOTES = {
     'signal': 'BT 출력 신호 확인  ·  재시작 없이 유지',
     'recovered': 'BT 소리 복구 후 출력 신호 확인',
     'quiet': 'BT 출력 신호 없음  ·  폰에서 재생과 출력 기기를 확인하세요',
-    'protected': '음소거 또는 음량 0 유지  ·  Windows 믹서를 확인하세요',
+    'protected': '기존 음소거와 음량 유지  ·  Windows 믹서를 확인하세요',
     'unmatched': 'BT 출력 세션 확인 불가  ·  기기와 Windows 출력을 확인하세요',
     'changed': '출력 장치 또는 세션 변경  ·  재생 상태를 확인하세요',
     'restore-error': 'BT 음소거 복원 확인 실패  ·  Windows 믹서를 확인하세요',
     'unavailable': 'BT 소리 확인 실패  ·  수신기와 측정 도구를 확인하세요',
 }
+
+
+SIGNAL_MS = 8000
+
+
+def route_caption(edition, selected, opened, result=None):
+    """Receiver state is independent of measured output and of the USB prompt route."""
+    if edition not in EXTERNAL or 'BT' not in selected:
+        return selected
+    state = {True:'BT 연결됨', False:'BT 미연결', None:'BT 확인 중'}[opened]
+    if opened:
+        state = {'signal':'BT 신호 확인', 'recovered':'BT 소리 복구',
+                 'checking':'BT 신호 검사', 'quiet':'BT 신호 없음',
+                 'protected':'BT 음량 확인', 'restore-error':'BT 복원 오류',
+                 'unmatched':'BT 확인 불가', 'unavailable':'BT 확인 불가',
+                 'changed':'BT 장치 변경'}.get(result,state)
+    return state + (' · USB 안내' if '안내' in selected else '')
 
 
 def viewport(w, h):
@@ -225,10 +242,12 @@ def launch(edition):
         request, refresh = refresh, None
         bt_retry.configure(state='disabled')
         bt_repair.configure(state='disabled')
+        display_route('checking' if sound else None)
         if request(sound=sound):
             note.set('BT 소리 확인 중  ·  폰에서 음악을 재생하세요' if sound
                      else 'BT 수신기 다시 연결 중  ·  USB 유지')
         else:
+            display_route('unavailable')
             note.set('BT 수신기 종료  ·  페어링과 실행 상태 확인')
 
     if live:
@@ -259,6 +278,17 @@ def launch(edition):
     receiver = None
     selected_route = route.get()
     projected = False
+    clear_signal = None
+
+    def display_route(result=None):
+        nonlocal clear_signal
+        if clear_signal is not None:
+            root.after_cancel(clear_signal)
+            clear_signal = None
+        route.set(route_caption(edition,selected_route,receiver,result))
+        if receiver and result is not None and 'BT' in selected_route:
+            clear_signal = root.after(SIGNAL_MS, display_route)
+
     menu, closing = Event(), Event()
     rect, frame, picture, held = viewport(800, 480), None, None, None
     start, latest, last = monotonic(), 0, 0
@@ -425,6 +455,7 @@ def launch(edition):
                 elif kind == 'bt_repair' and edition in EXTERNAL:
                     result = data if data in REPAIR_NOTES else 'unavailable'
                     metric('sink92', result)
+                    display_route(result)
                     if result == 'checking':
                         bt_repair.configure(state='disabled')
                         if projected:
@@ -440,11 +471,7 @@ def launch(edition):
                         receiver = data
                         if edition in EXTERNAL:
                             bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
-                    if edition in EXTERNAL and 'BT' in selected_route:
-                        route.set({True: 'BT 연결됨', False: 'BT 미연결', None: 'BT 확인 중'}[receiver]
-                                  + (' · USB 안내' if '안내' in selected_route else ''))
-                    else:
-                        route.set(selected_route)
+                    display_route()
                 elif kind == 'fault':
                     note.set(data)
                 elif kind == 'usb':

@@ -105,9 +105,63 @@ def test_standby():
     assert len(calls) == 2
 
 
+def test_route_lifetime():
+    test = tk.Tk()
+    test.withdraw()
+    done = Event()
+    channel = []
+    seen = []
+
+    def machine(edition,messages,*unused):
+        channel.append(messages)
+        messages.put(('receiver',True))
+        messages.put(('route','BT 음악  ·  USB 안내'))
+        messages.put(('projection_active',True))
+        messages.put(('bt_repair','checking'))
+        messages.put(('bt_repair','signal'))
+        done.wait(5)
+
+    def step(i):
+        if not channel:
+            test.after(30,step,i)
+            return
+        labels = [c.cget('text') for f in test.winfo_children() for c in f.winfo_children()
+                  if isinstance(c,tk.Label)]
+        seen.append([s for s in labels if s.endswith(' · USB 안내')])
+        send = channel[0].put
+        if i==0:
+            test.after(700,step,1)
+        elif i==1:
+            send(('bt_repair','quiet'))
+            test.after(120,step,2)
+        elif i==2:
+            send(('receiver',False))
+            send(('bt_repair','recovered'))
+            test.after(120,step,3)
+        elif i==3:
+            send(('receiver',True))
+            test.after(120,step,4)
+        else:
+            test.after_cancel(watchdog)
+            done.set()
+
+    test.after(160,step,0)
+    watchdog = test.after(3600,test.destroy)
+    with patch.object(operator,'machine',machine), patch.object(tk,'Tk',return_value=test), \
+            patch.object(operator,'SIGNAL_MS',500), \
+            patch.object(operator,'WORK',Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
+        try:
+            operator.launch('bt-fast')
+        finally:
+            done.set()
+    assert seen == [[s+' · USB 안내'] for s in
+                    ('BT 신호 확인','BT 연결됨','BT 신호 없음','BT 미연결','BT 연결됨')], seen
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise ValueError('checks required')
     test_button()
     test_button('bt-fast')
     test_standby()
+    test_route_lifetime()

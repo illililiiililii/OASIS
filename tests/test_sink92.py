@@ -101,3 +101,20 @@ class Sink(unittest.TestCase):
         child = SimpleNamespace(stdin=BytesIO(), poll=lambda: None)
         self.assertTrue(refresh_bt91(child, sound=True))
         self.assertEqual(child.stdin.getvalue(), b'S')
+
+    def test_check_does_not_report_signal_after_device_change(self):
+        self.lookup.side_effect = [self.session,None]
+        self.meter.GetPeakValue.side_effect = [.1]*40
+        self.assertEqual(self.run_repair(), 'changed')
+        self.gain.SetMute.assert_not_called()
+
+    def test_post_recovery_mute_is_preserved(self):
+        self.gain.GetMute.side_effect = [False,False,False,True]
+        self.assertEqual(self.run_repair(), 'protected')
+        self.assertEqual([c.args for c in self.gain.SetMute.call_args_list], [(1,None),(0,None)])
+
+    def test_missing_session_identity_does_not_indicate_mute(self):
+        self.session.InstanceIdentifier = ''
+        self.assertEqual(self.run_repair(), 'unmatched')
+        self.gain.SetMute.assert_not_called()
+        self.meter.GetPeakValue.assert_not_called()
