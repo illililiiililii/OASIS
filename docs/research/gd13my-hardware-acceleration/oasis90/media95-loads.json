@@ -1,0 +1,1670 @@
+{
+  "solo": {
+    "screen": {
+      "ready_s": 316.82,
+      "mismatch": [
+        "dmb",
+        "dmb-current",
+        "fm1-back",
+        "position3"
+      ],
+      "steps": [
+        {
+          "step": "home",
+          "expected": "home",
+          "actual": "home",
+          "changes": 32,
+          "ms_to_last_change": 21841.918,
+          "same_frame_as_prior": false,
+          "seconds": 26.0069,
+          "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1",
+          "expected": "fm1",
+          "actual": "fm1",
+          "changes": 2,
+          "ms_to_last_change": 4779.961,
+          "same_frame_as_prior": false,
+          "seconds": 9.0061,
+          "frame": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm2",
+          "expected": "fm2",
+          "actual": "fm2",
+          "changes": 7,
+          "ms_to_last_change": 2479.882,
+          "same_frame_as_prior": false,
+          "seconds": 9.0051,
+          "frame": "db266c2d12ed9a899ec1f012833d2e6a48728efb1f0b9bb3ff5161637f6d0836",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position",
+          "expected": "position",
+          "actual": "position",
+          "changes": 8,
+          "ms_to_last_change": 6127.108,
+          "same_frame_as_prior": false,
+          "seconds": 9.0057,
+          "frame": "d9ad200dbd436d80d2d603856c242238b32fac4a78119baa324ea27ec6ebff4c",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm2-current",
+          "expected": "fm2",
+          "actual": "fm2",
+          "changes": 6,
+          "ms_to_last_change": 5531.662,
+          "same_frame_as_prior": false,
+          "seconds": 9.0019,
+          "frame": "643016d6c5cc74664feab4c56c1482f51afc74235ab563e9bc709fb0961f2eaf",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "am",
+          "expected": "am",
+          "actual": "am",
+          "changes": 5,
+          "ms_to_last_change": 1727.236,
+          "same_frame_as_prior": false,
+          "seconds": 9.0035,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "dmb",
+          "expected": "dmb",
+          "actual": "am",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 67.0001,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position2",
+          "expected": "position",
+          "actual": "position",
+          "changes": 7,
+          "ms_to_last_change": 4887.078,
+          "same_frame_as_prior": false,
+          "seconds": 9.0088,
+          "frame": "ca469c2c016d506917f57a99e3019383b656eb27b0fe2dec60ead190d3e5574c",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "dmb-current",
+          "expected": "dmb",
+          "actual": "unknown",
+          "changes": 8,
+          "ms_to_last_change": 6974.941,
+          "same_frame_as_prior": false,
+          "seconds": 9.0014,
+          "frame": "bf65771d84012d5ff29b6e52210cb489431dfa564bfa2fab2c80ff21ea44065a",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1-back",
+          "expected": "fm1",
+          "actual": "unknown",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0028,
+          "frame": "bf65771d84012d5ff29b6e52210cb489431dfa564bfa2fab2c80ff21ea44065a",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position3",
+          "expected": "position",
+          "actual": "fm1",
+          "changes": 2,
+          "ms_to_last_change": 5741.351,
+          "same_frame_as_prior": false,
+          "seconds": 9.0002,
+          "frame": "fbf813f5b6778eeb70310a840a58923534d3a9bf2746f4f15ede77d05bceea63",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1-current",
+          "expected": "fm1",
+          "actual": "fm1",
+          "changes": 14,
+          "ms_to_last_change": 9292.412,
+          "same_frame_as_prior": false,
+          "seconds": 10.1475,
+          "frame": "674beb87d0bd2ec525def76d6f87ab32a506c945017375a6435221c5345b59b8",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        }
+      ]
+    },
+    "first_input_drained": [
+      20.434,
+      786
+    ],
+    "last_sample": {
+      "when": [
+        66254.065,
+        2602538
+      ],
+      "read": 3052032,
+      "events": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "messages": 69329,
+      "sequence": 31,
+      "dma": 0,
+      "tuner": [
+        0,
+        0
+      ]
+    },
+    "first_change_after_next_press": [
+      123.831,
+      11797
+    ],
+    "first_dmb_after_next_press": [
+      161.035,
+      13895
+    ],
+    "unknown_difference": 48
+  },
+  "trace": {
+    "track": "e88ab2b2a9edd0fd8b02a86c1f42cd8dc545f1ebd4bbde50f3a994fd8609ac4b",
+    "screen": {
+      "ready_s": 312.884,
+      "mismatch": [
+        "dmb",
+        "position2",
+        "dmb-current",
+        "fm1-back",
+        "position3",
+        "fm1-current"
+      ],
+      "steps": [
+        {
+          "step": "home",
+          "expected": "home",
+          "actual": "home",
+          "changes": 30,
+          "ms_to_last_change": 21111.059,
+          "same_frame_as_prior": false,
+          "seconds": 25.2809,
+          "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1",
+          "expected": "fm1",
+          "actual": "fm1",
+          "changes": 3,
+          "ms_to_last_change": 5558.339,
+          "same_frame_as_prior": false,
+          "seconds": 9.0007,
+          "frame": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm2",
+          "expected": "fm2",
+          "actual": "fm2",
+          "changes": 5,
+          "ms_to_last_change": 1949.56,
+          "same_frame_as_prior": false,
+          "seconds": 9.0032,
+          "frame": "db266c2d12ed9a899ec1f012833d2e6a48728efb1f0b9bb3ff5161637f6d0836",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position",
+          "expected": "position",
+          "actual": "position",
+          "changes": 7,
+          "ms_to_last_change": 5964.804,
+          "same_frame_as_prior": false,
+          "seconds": 9.0048,
+          "frame": "d9ad200dbd436d80d2d603856c242238b32fac4a78119baa324ea27ec6ebff4c",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm2-current",
+          "expected": "fm2",
+          "actual": "fm2",
+          "changes": 7,
+          "ms_to_last_change": 4807.185,
+          "same_frame_as_prior": false,
+          "seconds": 9.0052,
+          "frame": "643016d6c5cc74664feab4c56c1482f51afc74235ab563e9bc709fb0961f2eaf",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "am",
+          "expected": "am",
+          "actual": "am",
+          "changes": 6,
+          "ms_to_last_change": 1779.509,
+          "same_frame_as_prior": false,
+          "seconds": 9.0014,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "dmb",
+          "expected": "dmb",
+          "actual": "am",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0021,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position2",
+          "expected": "position",
+          "actual": "am",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0032,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "dmb-current",
+          "expected": "dmb",
+          "actual": "am",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0002,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1-back",
+          "expected": "fm1",
+          "actual": "am",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0004,
+          "frame": "f2e92485f1ff3f787d367a45d12463d332db9ca8ad632d1a43575987c3895eee",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "position3",
+          "expected": "position",
+          "actual": "dmb",
+          "changes": 4,
+          "ms_to_last_change": 5268.33,
+          "same_frame_as_prior": false,
+          "seconds": 9.0017,
+          "frame": "eb52920eb1ae1cfe620f7f896b899e7e71cdad71bd8ae24f9262adc121c9415d",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        },
+        {
+          "step": "fm1-current",
+          "expected": "fm1",
+          "actual": "dmb",
+          "changes": 0,
+          "ms_to_last_change": null,
+          "same_frame_as_prior": true,
+          "seconds": 9.0011,
+          "frame": "eb52920eb1ae1cfe620f7f896b899e7e71cdad71bd8ae24f9262adc121c9415d",
+          "tuners": [
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            },
+            {
+              "present": false,
+              "signal": true,
+              "requests": 0,
+              "reads": 0,
+              "writes": 0
+            }
+          ]
+        }
+      ]
+    },
+    "layout": {
+      "start": 133118,
+      "fat": 136190,
+      "end": 145406
+    },
+    "in_flight": 1,
+    "calls": 84,
+    "misses": 84,
+    "hits": 0,
+    "steps": [
+      {
+        "step": "boot",
+        "tick": 0,
+        "loads": [
+          {
+            "id": 391,
+            "at": 4857008,
+            "ticks": 451651,
+            "requests": 733,
+            "rb": 258,
+            "fat": 726,
+            "all_sectors": 992
+          },
+          {
+            "id": 38,
+            "at": 5308818,
+            "ticks": 251675,
+            "requests": 444,
+            "rb": 258,
+            "fat": 438,
+            "all_sectors": 696
+          },
+          {
+            "id": 24,
+            "at": 5560494,
+            "ticks": 13806,
+            "requests": 6,
+            "rb": 1026,
+            "fat": 0,
+            "all_sectors": 1026
+          },
+          {
+            "id": 163,
+            "at": 5574302,
+            "ticks": 14364,
+            "requests": 6,
+            "rb": 1026,
+            "fat": 0,
+            "all_sectors": 1026
+          },
+          {
+            "id": 156,
+            "at": 5588667,
+            "ticks": 3831,
+            "requests": 6,
+            "rb": 234,
+            "fat": 0,
+            "all_sectors": 234
+          },
+          {
+            "id": 34,
+            "at": 5592499,
+            "ticks": 3561,
+            "requests": 6,
+            "rb": 234,
+            "fat": 0,
+            "all_sectors": 234
+          },
+          {
+            "id": 170,
+            "at": 5596061,
+            "ticks": 5740,
+            "requests": 6,
+            "rb": 250,
+            "fat": 0,
+            "all_sectors": 250
+          },
+          {
+            "id": 129,
+            "at": 5601803,
+            "ticks": 8758,
+            "requests": 6,
+            "rb": 634,
+            "fat": 0,
+            "all_sectors": 634
+          },
+          {
+            "id": 130,
+            "at": 5610563,
+            "ticks": 3045,
+            "requests": 4,
+            "rb": 80,
+            "fat": 0,
+            "all_sectors": 80
+          },
+          {
+            "id": 131,
+            "at": 5613610,
+            "ticks": 1991,
+            "requests": 4,
+            "rb": 79,
+            "fat": 0,
+            "all_sectors": 79
+          },
+          {
+            "id": 132,
+            "at": 5615602,
+            "ticks": 2061,
+            "requests": 4,
+            "rb": 80,
+            "fat": 0,
+            "all_sectors": 80
+          },
+          {
+            "id": 133,
+            "at": 5617664,
+            "ticks": 1763,
+            "requests": 4,
+            "rb": 79,
+            "fat": 0,
+            "all_sectors": 79
+          },
+          {
+            "id": 134,
+            "at": 5619428,
+            "ticks": 2062,
+            "requests": 4,
+            "rb": 79,
+            "fat": 0,
+            "all_sectors": 79
+          },
+          {
+            "id": 505,
+            "at": 5621491,
+            "ticks": 431585,
+            "requests": 756,
+            "rb": 58,
+            "fat": 750,
+            "all_sectors": 808
+          },
+          {
+            "id": 135,
+            "at": 6053077,
+            "ticks": 251462,
+            "requests": 442,
+            "rb": 168,
+            "fat": 438,
+            "all_sectors": 606
+          },
+          {
+            "id": 136,
+            "at": 6304540,
+            "ticks": 3717,
+            "requests": 4,
+            "rb": 124,
+            "fat": 0,
+            "all_sectors": 124
+          },
+          {
+            "id": 137,
+            "at": 6308258,
+            "ticks": 3178,
+            "requests": 4,
+            "rb": 152,
+            "fat": 0,
+            "all_sectors": 152
+          },
+          {
+            "id": 138,
+            "at": 6311437,
+            "ticks": 2861,
+            "requests": 4,
+            "rb": 168,
+            "fat": 0,
+            "all_sectors": 168
+          },
+          {
+            "id": 139,
+            "at": 6314300,
+            "ticks": 2890,
+            "requests": 4,
+            "rb": 171,
+            "fat": 0,
+            "all_sectors": 171
+          },
+          {
+            "id": 141,
+            "at": 6317191,
+            "ticks": 4925,
+            "requests": 6,
+            "rb": 226,
+            "fat": 0,
+            "all_sectors": 226
+          },
+          {
+            "id": 4,
+            "at": 6322117,
+            "ticks": 604,
+            "requests": 4,
+            "rb": 10,
+            "fat": 0,
+            "all_sectors": 10
+          },
+          {
+            "id": 160,
+            "at": 6322722,
+            "ticks": 1945,
+            "requests": 6,
+            "rb": 42,
+            "fat": 0,
+            "all_sectors": 42
+          },
+          {
+            "id": 120,
+            "at": 6334649,
+            "ticks": 9853,
+            "requests": 6,
+            "rb": 562,
+            "fat": 0,
+            "all_sectors": 562
+          },
+          {
+            "id": 122,
+            "at": 6344503,
+            "ticks": 8795,
+            "requests": 6,
+            "rb": 506,
+            "fat": 0,
+            "all_sectors": 506
+          },
+          {
+            "id": 121,
+            "at": 6353299,
+            "ticks": 7615,
+            "requests": 6,
+            "rb": 504,
+            "fat": 0,
+            "all_sectors": 504
+          },
+          {
+            "id": 161,
+            "at": 6360915,
+            "ticks": 3691,
+            "requests": 5,
+            "rb": 257,
+            "fat": 0,
+            "all_sectors": 257
+          },
+          {
+            "id": 474,
+            "at": 6364608,
+            "ticks": 441303,
+            "requests": 756,
+            "rb": 626,
+            "fat": 750,
+            "all_sectors": 1376
+          },
+          {
+            "id": 399,
+            "at": 6805912,
+            "ticks": 1837,
+            "requests": 6,
+            "rb": 74,
+            "fat": 0,
+            "all_sectors": 74
+          },
+          {
+            "id": 91,
+            "at": 7061739,
+            "ticks": 1734,
+            "requests": 6,
+            "rb": 74,
+            "fat": 0,
+            "all_sectors": 74
+          },
+          {
+            "id": 92,
+            "at": 7063474,
+            "ticks": 1111,
+            "requests": 4,
+            "rb": 19,
+            "fat": 0,
+            "all_sectors": 19
+          },
+          {
+            "id": 103,
+            "at": 7064586,
+            "ticks": 1152,
+            "requests": 6,
+            "rb": 26,
+            "fat": 0,
+            "all_sectors": 26
+          },
+          {
+            "id": 390,
+            "at": 7065739,
+            "ticks": 431390,
+            "requests": 756,
+            "rb": 34,
+            "fat": 750,
+            "all_sectors": 784
+          },
+          {
+            "id": 87,
+            "at": 7497130,
+            "ticks": 248933,
+            "requests": 444,
+            "rb": 18,
+            "fat": 438,
+            "all_sectors": 456
+          },
+          {
+            "id": 97,
+            "at": 7746064,
+            "ticks": 1021,
+            "requests": 6,
+            "rb": 18,
+            "fat": 0,
+            "all_sectors": 18
+          },
+          {
+            "id": 90,
+            "at": 7747086,
+            "ticks": 957,
+            "requests": 5,
+            "rb": 25,
+            "fat": 0,
+            "all_sectors": 25
+          },
+          {
+            "id": 144,
+            "at": 7748044,
+            "ticks": 1129,
+            "requests": 6,
+            "rb": 34,
+            "fat": 0,
+            "all_sectors": 34
+          },
+          {
+            "id": 86,
+            "at": 7749174,
+            "ticks": 978,
+            "requests": 5,
+            "rb": 22,
+            "fat": 0,
+            "all_sectors": 22
+          },
+          {
+            "id": 481,
+            "at": 7750154,
+            "ticks": 431757,
+            "requests": 756,
+            "rb": 18,
+            "fat": 750,
+            "all_sectors": 768
+          },
+          {
+            "id": 513,
+            "at": 8181913,
+            "ticks": 900,
+            "requests": 6,
+            "rb": 18,
+            "fat": 0,
+            "all_sectors": 18
+          },
+          {
+            "id": 530,
+            "at": 8182815,
+            "ticks": 1273,
+            "requests": 6,
+            "rb": 18,
+            "fat": 0,
+            "all_sectors": 18
+          },
+          {
+            "id": 76,
+            "at": 8184090,
+            "ticks": 250369,
+            "requests": 442,
+            "rb": 10,
+            "fat": 438,
+            "all_sectors": 448
+          },
+          {
+            "id": 84,
+            "at": 8434460,
+            "ticks": 599,
+            "requests": 4,
+            "rb": 10,
+            "fat": 0,
+            "all_sectors": 10
+          },
+          {
+            "id": 81,
+            "at": 8435060,
+            "ticks": 1240,
+            "requests": 6,
+            "rb": 42,
+            "fat": 0,
+            "all_sectors": 42
+          },
+          {
+            "id": 382,
+            "at": 8444201,
+            "ticks": 432707,
+            "requests": 756,
+            "rb": 50,
+            "fat": 750,
+            "all_sectors": 800
+          },
+          {
+            "id": 496,
+            "at": 8876910,
+            "ticks": 9853,
+            "requests": 6,
+            "rb": 562,
+            "fat": 0,
+            "all_sectors": 562
+          },
+          {
+            "id": 495,
+            "at": 8886765,
+            "ticks": 7539,
+            "requests": 7,
+            "rb": 560,
+            "fat": 0,
+            "all_sectors": 560
+          },
+          {
+            "id": 492,
+            "at": 8894305,
+            "ticks": 866,
+            "requests": 6,
+            "rb": 18,
+            "fat": 0,
+            "all_sectors": 18
+          },
+          {
+            "id": 493,
+            "at": 8895172,
+            "ticks": 2259,
+            "requests": 4,
+            "rb": 10,
+            "fat": 0,
+            "all_sectors": 10
+          },
+          {
+            "id": 490,
+            "at": 8897432,
+            "ticks": 574,
+            "requests": 3,
+            "rb": 8,
+            "fat": 0,
+            "all_sectors": 8
+          },
+          {
+            "id": 491,
+            "at": 8898007,
+            "ticks": 1311,
+            "requests": 0,
+            "rb": 0,
+            "fat": 0,
+            "all_sectors": 0
+          },
+          {
+            "id": 494,
+            "at": 8899319,
+            "ticks": 7733,
+            "requests": 5,
+            "rb": 551,
+            "fat": 0,
+            "all_sectors": 551
+          },
+          {
+            "id": 31,
+            "at": 9234620,
+            "ticks": 6840,
+            "requests": 6,
+            "rb": 378,
+            "fat": 0,
+            "all_sectors": 378
+          },
+          {
+            "id": 37,
+            "at": 9241461,
+            "ticks": 9881,
+            "requests": 6,
+            "rb": 378,
+            "fat": 0,
+            "all_sectors": 378
+          },
+          {
+            "id": 28,
+            "at": 9251343,
+            "ticks": 6285,
+            "requests": 6,
+            "rb": 290,
+            "fat": 0,
+            "all_sectors": 290
+          },
+          {
+            "id": 32,
+            "at": 9257629,
+            "ticks": 6981,
+            "requests": 8,
+            "rb": 233,
+            "fat": 0,
+            "all_sectors": 234
+          },
+          {
+            "id": 553,
+            "at": 9264611,
+            "ticks": 611729,
+            "requests": 958,
+            "rb": 426,
+            "fat": 882,
+            "all_sectors": 1632
+          },
+          {
+            "id": 556,
+            "at": 9876342,
+            "ticks": 12618,
+            "requests": 22,
+            "rb": 426,
+            "fat": 1,
+            "all_sectors": 511
+          },
+          {
+            "id": 559,
+            "at": 9888961,
+            "ticks": 12621,
+            "requests": 17,
+            "rb": 426,
+            "fat": 2,
+            "all_sectors": 467
+          },
+          {
+            "id": 562,
+            "at": 9901584,
+            "ticks": 13308,
+            "requests": 18,
+            "rb": 426,
+            "fat": 1,
+            "all_sectors": 485
+          },
+          {
+            "id": 565,
+            "at": 9914893,
+            "ticks": 10749,
+            "requests": 18,
+            "rb": 426,
+            "fat": 0,
+            "all_sectors": 513
+          },
+          {
+            "id": 568,
+            "at": 9925643,
+            "ticks": 11566,
+            "requests": 21,
+            "rb": 426,
+            "fat": 0,
+            "all_sectors": 532
+          },
+          {
+            "id": 552,
+            "at": 9937210,
+            "ticks": 7934,
+            "requests": 12,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 138
+          },
+          {
+            "id": 555,
+            "at": 9945145,
+            "ticks": 4746,
+            "requests": 6,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 96
+          },
+          {
+            "id": 558,
+            "at": 9949892,
+            "ticks": 3395,
+            "requests": 5,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 88
+          },
+          {
+            "id": 561,
+            "at": 9953288,
+            "ticks": 4740,
+            "requests": 5,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 88
+          },
+          {
+            "id": 564,
+            "at": 9958029,
+            "ticks": 4062,
+            "requests": 5,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 88
+          },
+          {
+            "id": 567,
+            "at": 9962092,
+            "ticks": 3460,
+            "requests": 5,
+            "rb": 88,
+            "fat": 0,
+            "all_sectors": 88
+          },
+          {
+            "id": 544,
+            "at": 9965553,
+            "ticks": 4022,
+            "requests": 6,
+            "rb": 130,
+            "fat": 0,
+            "all_sectors": 130
+          },
+          {
+            "id": 386,
+            "at": 9969576,
+            "ticks": 2067,
+            "requests": 4,
+            "rb": 10,
+            "fat": 0,
+            "all_sectors": 10
+          },
+          {
+            "id": 384,
+            "at": 9971644,
+            "ticks": 11592,
+            "requests": 6,
+            "rb": 66,
+            "fat": 0,
+            "all_sectors": 66
+          },
+          {
+            "id": 381,
+            "at": 9983237,
+            "ticks": 670,
+            "requests": 4,
+            "rb": 10,
+            "fat": 0,
+            "all_sectors": 10
+          },
+          {
+            "id": 383,
+            "at": 9983908,
+            "ticks": 690,
+            "requests": 3,
+            "rb": 5,
+            "fat": 0,
+            "all_sectors": 5
+          }
+        ],
+        "requests": 15403,
+        "rb": 14737,
+        "fat": 12588,
+        "all_sectors": 129677
+      },
+      {
+        "step": "home",
+        "tick": 20782814,
+        "loads": [],
+        "requests": 147,
+        "rb": 0,
+        "fat": 2,
+        "all_sectors": 854
+      },
+      {
+        "step": "fm1",
+        "tick": 22159201,
+        "loads": [],
+        "requests": 15,
+        "rb": 0,
+        "fat": 0,
+        "all_sectors": 232
+      },
+      {
+        "step": "fm2",
+        "tick": 22576839,
+        "loads": [],
+        "requests": 0,
+        "rb": 0,
+        "fat": 0,
+        "all_sectors": 0
+      },
+      {
+        "step": "position",
+        "tick": 23018858,
+        "loads": [],
+        "requests": 5,
+        "rb": 0,
+        "fat": 0,
+        "all_sectors": 96
+      },
+      {
+        "step": "fm2-current",
+        "tick": 23478179,
+        "loads": [],
+        "requests": 4,
+        "rb": 0,
+        "fat": 0,
+        "all_sectors": 88
+      },
+      {
+        "step": "am",
+        "tick": 23956117,
+        "loads": [],
+        "requests": 0,
+        "rb": 0,
+        "fat": 0,
+        "all_sectors": 0
+      },
+      {
+        "step": "dmb",
+        "tick": 24464726,
+        "loads": [
+          {
+            "id": 589,
+            "at": 324351,
+            "ticks": 535944,
+            "requests": 763,
+            "rb": 26,
+            "fat": 757,
+            "all_sectors": 783
+          }
+        ],
+        "requests": 877,
+        "rb": 2,
+        "fat": 871,
+        "all_sectors": 905
+      },
+      {
+        "step": "position2",
+        "tick": 25094453,
+        "loads": [
+          {
+            "id": 29,
+            "at": 230570,
+            "ticks": 311385,
+            "requests": 444,
+            "rb": 290,
+            "fat": 438,
+            "all_sectors": 728
+          },
+          {
+            "id": 33,
+            "at": 541956,
+            "ticks": 6407,
+            "requests": 6,
+            "rb": 234,
+            "fat": 0,
+            "all_sectors": 234
+          },
+          {
+            "id": 167,
+            "at": 548364,
+            "ticks": 15538,
+            "requests": 6,
+            "rb": 1026,
+            "fat": 0,
+            "all_sectors": 1026
+          },
+          {
+            "id": 123,
+            "at": 563903,
+            "ticks": 4004,
+            "requests": 6,
+            "rb": 226,
+            "fat": 0,
+            "all_sectors": 226
+          },
+          {
+            "id": 64,
+            "at": 567908,
+            "ticks": 3140,
+            "requests": 6,
+            "rb": 170,
+            "fat": 0,
+            "all_sectors": 170
+          },
+          {
+            "id": 497,
+            "at": 571049,
+            "ticks": 532293,
+            "requests": 756,
+            "rb": 194,
+            "fat": 750,
+            "all_sectors": 944
+          }
+        ],
+        "requests": 822,
+        "rb": 1972,
+        "fat": 786,
+        "all_sectors": 2758
+      },
+      {
+        "step": "dmb-current",
+        "tick": 25681975,
+        "loads": [
+          {
+            "id": 80,
+            "at": 515821,
+            "ticks": 302489,
+            "requests": 442,
+            "rb": 10,
+            "fat": 438,
+            "all_sectors": 448
+          }
+        ],
+        "requests": 890,
+        "rb": 194,
+        "fat": 884,
+        "all_sectors": 1078
+      },
+      {
+        "step": "fm1-back",
+        "tick": 26306458,
+        "loads": [
+          {
+            "id": 117,
+            "at": 193829,
+            "ticks": 2164,
+            "requests": 6,
+            "rb": 90,
+            "fat": 0,
+            "all_sectors": 90
+          },
+          {
+            "id": 528,
+            "at": 195994,
+            "ticks": 530046,
+            "requests": 756,
+            "rb": 74,
+            "fat": 750,
+            "all_sectors": 824
+          }
+        ],
+        "requests": 912,
+        "rb": 100,
+        "fat": 902,
+        "all_sectors": 1002
+      },
+      {
+        "step": "position3",
+        "tick": 26940116,
+        "loads": [],
+        "requests": 164,
+        "rb": 74,
+        "fat": 128,
+        "all_sectors": 498
+      },
+      {
+        "step": "fm1-current",
+        "tick": 27398916,
+        "loads": [
+          {
+            "id": 28,
+            "at": 56836,
+            "ticks": 351636,
+            "requests": 444,
+            "rb": 290,
+            "fat": 438,
+            "all_sectors": 728
+          },
+          {
+            "id": 32,
+            "at": 408473,
+            "ticks": 6520,
+            "requests": 6,
+            "rb": 234,
+            "fat": 0,
+            "all_sectors": 234
+          }
+        ],
+        "requests": 638,
+        "rb": 524,
+        "fat": 624,
+        "all_sectors": 1164
+      }
+    ]
+  },
+  "partial": true,
+  "sequence": [
+    178,
+    177,
+    674,
+    391,
+    38,
+    24,
+    163,
+    156,
+    34,
+    170,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    505,
+    135,
+    136,
+    137,
+    138,
+    139,
+    141,
+    4,
+    160,
+    120,
+    122,
+    121,
+    161,
+    474,
+    399,
+    91,
+    92,
+    103,
+    390,
+    87,
+    97,
+    90,
+    144,
+    86,
+    481,
+    513,
+    530,
+    76,
+    84,
+    81,
+    382,
+    496,
+    495,
+    492,
+    493,
+    490,
+    491,
+    494,
+    31,
+    37,
+    28,
+    32,
+    553,
+    556,
+    559,
+    562,
+    565,
+    568,
+    552,
+    555,
+    558,
+    561,
+    564,
+    567,
+    544,
+    386,
+    384,
+    381,
+    383,
+    596,
+    589,
+    29,
+    33,
+    167,
+    123,
+    64,
+    497,
+    80,
+    117,
+    528
+  ]
+}
