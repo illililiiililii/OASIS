@@ -1,7 +1,7 @@
 # Standalone .061 PC synthetic trials. No USB selection, phone or user window actions.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsCombined','DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast')][string]$Mode,
+    [Parameter(Mandatory)][ValidateSet('Sync','Direct','UY','Drain','DirectPair','SyncPair','DrainPair','DrainPairPage','DrainPairRows','DrainPairRowsCombined','DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast','DrainPairRowsCombinedSourcesFastBus')][string]$Mode,
     [Parameter(Mandatory)][ValidateRange(1,999)][int]$Number,
     [switch]$VerifyOnly,
     [switch]$InheritCpu
@@ -52,8 +52,8 @@ try {
     $process.PriorityClass='BelowNormal'
     # Local i5-1235U. Respect restricted affinity and use the original
     # four efficiency CPUs only after checking the Windows topology.
-    if ($InheritCpu -or $Mode -eq 'DrainPairRowsCombinedSourcesFast') {
-        if ($Mode -notin @('DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast') -or
+    if ($InheritCpu -or $Mode -in @('DrainPairRowsCombinedSourcesFast','DrainPairRowsCombinedSourcesFastBus')) {
+        if ($Mode -notin @('DrainPairRowsCombinedSources','DrainPairRowsCombinedSourcesFast','DrainPairRowsCombinedSourcesFastBus') -or
             $affinity.ToInt64() -ne 0xfff) {
             throw 'InheritCpu is limited to the source comparison on the local full mask.'
         }

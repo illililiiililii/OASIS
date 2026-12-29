@@ -25,7 +25,7 @@ static unsigned WaitForSingleObject(unsigned event, unsigned delay)
 }
 static void Sleep(DWORD delay)
 {
-    if (delay!=3 || timer->elapsed>180) {
+    if (delay!=3 || timer->elapsed>270) {
         timer->overrun=1;
         timer->loss=0;
     }

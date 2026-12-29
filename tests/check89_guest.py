@@ -393,7 +393,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('renderer trial is only for the isolated PC Home session')
     js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
     metered=kind in ('wire','lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90')
-    with (bench(kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
+    if bus_tail92:
+        assert kind=='drain92' and virtual_video and hold and not home
+    with (bench('drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -547,6 +550,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                         if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFast'):
                             assert 2<=machine.preferred92<=4
                             summary['preferred92']=machine.preferred92
+                            if bus_tail92:
+                                summary['drain_periods92']=4
                 summary['rows92']=ROWS
             if page_trial:
                 from page92_pc import PIN as page_pin

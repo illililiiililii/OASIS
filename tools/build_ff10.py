@@ -107,6 +107,9 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _bt90 and (not sw88 or _flow89 or _bench89 or
                   OUT != WORK/('astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
+    bus_tail92 = _flow89 == 'drainbus92'
+    if bus_tail92:
+        _flow89 = 'drain92'
     if _flow89 is not None and (_bench89 is None or _flow89 not in ('drain92','uydirect92','lead','plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')
     if _bench89 is not None:
@@ -168,6 +171,9 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
         shutil.copy(build.ROOT/'tests/ff10_ce.inc',src)
         if _flow89=='drain92':
             shutil.copy(build.ROOT/'tests/drain92.inc',src)
+            if bus_tail92:
+                unit=src/'drain92.inc'
+                unit.write_bytes(b'#define OASIS_BUS_TAIL92 1\n'+unit.read_bytes())
             patch(src/'ce_aa_projection.c',[
                 ('static MMRESULT submit_pcm(', '#include "drain92.inc"\nstatic MMRESULT submit_pcm('),
                 ('                exit_reason = graceful ? 2U : 3U;',

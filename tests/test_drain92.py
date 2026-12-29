@@ -11,6 +11,7 @@ from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP, UC_AR
 
 
 class Drain(unittest.TestCase):
+    bus=False
     @classmethod
     def setUpClass(cls):
         compiler=Path(os.environ['GD13MY_HOME_CC']).resolve(strict=True)
@@ -20,6 +21,7 @@ class Drain(unittest.TestCase):
             binary=elf.with_suffix('.bin')
             subprocess.run([compiler,'-march=armv4t','-marm','-Os','-Wall','-Wextra','-Werror',
                             '-ffreestanding','-nostdlib','-fno-stack-protector','-fno-jump-tables',
+                            *(['-DOASIS_BUS_TAIL92=1'] if cls.bus else []),
                             '-I',repo/'src/ce','-Wl,-e,trial,-Ttext=0x10000',
                             repo/'tests/drain92_probe.c','-o',elf],cwd=tmp,check=True)
             subprocess.run([compiler.with_name('arm-none-eabi-objcopy.exe'),'-O','binary',
@@ -60,3 +62,17 @@ class Drain(unittest.TestCase):
         self.check(6,loss=5)
         self.check(51,loss=50)
         self.check(63,aborted=63)
+
+
+class BusDrain(Drain):
+    bus=True
+
+    def test_done_header_and_bounded_timeout(self):
+        self.check(189,15)
+        self.check(219)
+        self.check(270,completed=500)
+        self.check(219,tick=0xfffffff0)
+        self.check(270,completed=90)
+        self.check(102,loss=100)
+        self.check(186,aborted=185)
+        self.check(207,tick=0xffffff88,loss=205)

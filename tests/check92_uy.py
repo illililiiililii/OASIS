@@ -59,6 +59,10 @@ def compare(tag):
                 assert set(trial['source92']['routed'])<=set((56,57,65,66,24,83,86,94,12,13,14,15))
                 assert trial['source92']['routed']
                 if tag.startswith(prefix+'DrainPairRowsCombinedSourcesFast'):
+                    if tag.startswith(prefix+'DrainPairRowsCombinedSourcesFastBus'):
+                        assert trial['drain_periods92']==4
+                    else:
+                        assert 'drain_periods92' not in trial
                     assert 2<=trial['preferred92']<=4 and 'preferred92' not in read(ROOT/base/'closed89.json')
                 else:
                     assert 'preferred92' not in trial

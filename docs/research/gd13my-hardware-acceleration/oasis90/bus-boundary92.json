@@ -1,0 +1,53 @@
+{
+  "old_tag": "mtls89p92videoPendingDrainPairRowsCombinedSourcesFast1",
+  "new_tag": "mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus1",
+  "clock": {
+    "tag": "mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus1",
+    "clock_sha256": "7fd736400b18c12417bfd74431ec69534d7714f6cebb15981bc183a618d2e791",
+    "ticks": 42269,
+    "clock_sample_elapsed_ms": 2730.862,
+    "utc_ms": 3000,
+    "guest_ms": 1290,
+    "difference_ms": 1710,
+    "service_discovery": true,
+    "selected": 3,
+    "sources": {
+      "installed": [
+        "CameraIsp",
+        "EmptyMcSpi",
+        "EmptyMcSpi",
+        "I2cBus",
+        "I2cBus",
+        "ReadOnlyHsMmc",
+        "SdMaIrq",
+        "SdMaIrq",
+        "SdMaIrq",
+        "SdMaIrq"
+      ],
+      "routed": [
+        65,
+        12
+      ]
+    }
+  },
+  "tick_hz": 32768,
+  "preferred_cpus": [
+    2,
+    3
+  ],
+  "same_schedule": false,
+  "prior_trace": {
+    "nominal_boundary": 18237470,
+    "observed_end": 18236334,
+    "four_period_estimate": 18238051,
+    "estimated_margin_ticks": 581,
+    "observed_read": false
+  },
+  "new_trace": {
+    "last_read": 18344280,
+    "matched": 177,
+    "reset": 18348099,
+    "reset_margin_ticks": 3819,
+    "missing_samples": 0
+  }
+}
