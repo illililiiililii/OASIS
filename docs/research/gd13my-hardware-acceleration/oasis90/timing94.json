@@ -1,0 +1,104 @@
+{
+  "quiet": {
+    "period": {
+      "default_100ns": 100000,
+      "minimum_100ns": 30000,
+      "delay": 0.01
+    },
+    "readings": 1160,
+    "totals": {
+      "bt": 0,
+      "ce": 0,
+      "device": 0,
+      "bt_out": 0,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    "seconds": 12.13,
+    "spacing_median_us": 10393.0,
+    "spacing_max_us": 11842,
+    "batch_gap_max_us": 22143,
+    "worst_read_us": 1577,
+    "active_spans_s": {},
+    "guest": [
+      3096.71,
+      3106.74
+    ],
+    "video_delta": 49,
+    "lcd_delta": 49,
+    "acoustic_measurement": false
+  },
+  "desktop": {
+    "observations": 210,
+    "wall_s": 233.95,
+    "max_probe_step": 1.192,
+    "host_load_pct": [
+      49.4,
+      22.2,
+      45.3,
+      16.9,
+      14.2,
+      11.3,
+      10.8,
+      10.6,
+      19.9,
+      14.5,
+      14.6,
+      14.7
+    ],
+    "main": {
+      "cpu_pct": 101.952,
+      "source": "cpu",
+      "ui_pct": 3.961,
+      "heaviest_pct": 95.42,
+      "handles": [
+        523,
+        531
+      ],
+      "threads": [
+        25,
+        26
+      ],
+      "rss_mib": [
+        884.3,
+        886.46
+      ],
+      "minimized": 0
+    },
+    "levels": {
+      "cpu_pct": 1.429,
+      "source": "cpu",
+      "ui_pct": 0.768,
+      "heaviest_pct": 0.768,
+      "handles": [
+        280,
+        282
+      ],
+      "threads": [
+        5,
+        6
+      ],
+      "rss_mib": [
+        54.04,
+        54.64
+      ],
+      "minimized": 0
+    },
+    "guest_span_s": 235.91,
+    "guest_rate": 0.29613,
+    "lcd_delta": 1193.0,
+    "video_delta": 1193,
+    "complete_display_intervals": 23,
+    "ui_fps": 5.076,
+    "max_display_interval": {
+      "start": 2893.0,
+      "seconds": 10.2,
+      "ui_frames": 52,
+      "lcd_delta": 55,
+      "video_delta": 55,
+      "ui_cpu_ms": 375.0,
+      "levels_ui_ms": 78.12
+    },
+    "delayed": []
+  }
+}
