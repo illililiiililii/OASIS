@@ -15,6 +15,11 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_navigation_focus_on_an_established_external_media_lease(self):
+        self.run_arm('ce_navi95.c')
+        self.run_arm('ce_navi95.c','-DOASIS_NAVI95')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_inline90_retains_publication_barrier(self):
         self.run_arm('ce_inline90.c')
         self.run_arm('ce_inline90.c','-DOASIS_FAIR90')

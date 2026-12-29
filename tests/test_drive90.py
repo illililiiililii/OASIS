@@ -82,6 +82,31 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_navi95_trial_requires_pc52_and_reports_fixed_request_classes(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,navi_trial,ready_trial,present_trial,scan_trial
+        from oasis90_fast import driver90,EVENTS,MARK
+        with patch.dict(os.environ,OASIS_PC52_PRESENT='event',OASIS_PC52_GUIDE='navi95',
+                        OASIS_PC52_REAR='',OASIS_PC52_SCAN=''):
+            for mode in (navi_trial,ready_trial,present_trial):
+                self.assertEqual([k for k in EDITIONS if mode(k)],['bt-status'])
+            self.assertFalse(any(map(scan_trial,EDITIONS)))
+            for mode in ('ready95','retry94',''):
+                os.environ['OASIS_PC52_GUIDE']=mode
+                self.assertFalse(any(map(navi_trial,EDITIONS)))
+        required=dict.fromkeys(('ready','retry','pressure','carry','prompt','packed','why','external'),True)
+        for key in required:
+            with self.subTest(key=key),self.assertRaises(ValueError):
+                driver90(**(required|{key:False}),navi=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':navi95')
+        self.assertIn('if /i "%~1"=="bt-navi95" goto navi95',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=navi95"','set "OASIS_PC52_PRESENT=event"','goto status'])
+        labels=['media','transient','navigation','fallback']
+        data=''.join(f'O95 focus {tag}.' for tag in labels+['other']).encode()
+        self.assertEqual([EVENTS[m.group()] for m in MARK.finditer(data)],['request-'+k for k in labels])
+
     def test_queue95_isolated_from_priors_and_fixed_failure_markers(self):
         import os
         from unittest.mock import patch

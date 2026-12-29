@@ -1675,6 +1675,24 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 {
     uint32_t request = 0, ignored = 0;
     const int present = fields(message + 2, length - 2, &request, &ignored);
+#ifdef OASIS_NAVI95
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_FOCUS57) || defined(OASIS_GAIN74)
+#error Navigation focus trial is limited to the PC52 external audio queue
+#endif
+    /* Remember the pre-request state. Acquiring WaveOut below cannot by
+     * itself establish a previous BT media grant. Never send a play key. */
+    const int navigation95 = present == 1 && request == 3U && video->external91 &&
+        video->usb_audio && video->playback && video->audio_focused && video->audio_output &&
+        video->media_grant && video->guidance_state == CONFIGURED &&
+        video->state == STREAMING && video->rendered && video->input_picture &&
+        video->granted_focus == PROJECTED && video->requested_focus == PROJECTED &&
+        !video->await_restart_picture && !video->stock_focus_pending &&
+        !video->close_pending && !video->goodbye_sent && !video->output_preempted &&
+#ifdef I30_CE_WAVE_CAPTURE
+        !video->mic_active && !video->mic_pending &&
+#endif
+        video->window && i30_projection_surface() == video->window;
+#endif
 #if defined(OASIS_PEER70) && (defined(I30_DEVICE_BUILD) || !defined(OASIS_RESUME61) || !defined(OASIS_FOCUS57))
 #error PC peer resume requires strict session and picture guards
 #endif
@@ -1730,6 +1748,15 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     /* No USB media service. Compare a normal GAIN response only after
      * the same foreground and output checks. Never synthesize a request. */
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 1U : 2U) : 3U, 16, 0};
+#elif defined(OASIS_NAVI95)
+    /* The peer's navigation-only request is distinct from a generic
+     * transient one. Keep the existing refusal and release paths. */
+    const uint8_t reply[] = {0, 19, 8, video->audio_focused ?
+        (request == 1U ? 6U : navigation95 ? 7U : 2U) : 3U, 16, 0};
+    if (video->external91 && video->audio_focused)
+        OutputDebugStringW(request == 1U ? L"O95 focus media.\r\n" :
+                           request == 2U ? L"O95 focus transient.\r\n" :
+                           navigation95 ? L"O95 focus navigation.\r\n" : L"O95 focus fallback.\r\n");
 #else
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
 #endif
