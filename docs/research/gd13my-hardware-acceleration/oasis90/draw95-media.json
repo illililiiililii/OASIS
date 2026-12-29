@@ -1,0 +1,242 @@
+{
+  "unit": "32768 ticks per CE second",
+  "trials": [
+    {
+      "tag": "compare89syncDesktop93Base26",
+      "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+      "source": "7bca415c10f2eb140f1e7215b7aa5a687d7e187b0b3d4e88394b0776ae2c3ebe",
+      "dma": 65016,
+      "messages": [
+        [
+          29,
+          3,
+          450080
+        ],
+        [
+          29,
+          4,
+          450123
+        ]
+      ],
+      "dispatch": 385107,
+      "window": 2929,
+      "setup": 3162,
+      "paint": 2312,
+      "api": "BitBlt",
+      "layer": 966,
+      "screen": 1964,
+      "full": {
+        "seq": 121,
+        "edge": "dma",
+        "tick": 458269,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "gate": "FAIL missing acquisition evidence",
+      "calls": {
+        "0x53780": 444048,
+        "0x534e0": 450123,
+        "0x5350c": 450123,
+        "0x53510": 450131,
+        "0x5351c": 450131,
+        "0x26c24": 450281,
+        "0x26c28": 453210,
+        "0x53520": 453285,
+        "0x53554": 453285,
+        "0x5314c": 453285,
+        "0x53194": 453325,
+        "0x78d38": 453971,
+        "0x7f05c": 454466,
+        "0x780e0": 454510,
+        "0x780e4": 455476,
+        "0x78db8": 455597,
+        "0x790e0": 455597,
+        "0x79104": 457561
+      },
+      "fields": 121,
+      "first_four": [
+        [
+          1,
+          65016
+        ],
+        [
+          2,
+          68425
+        ],
+        [
+          3,
+          71570
+        ],
+        [
+          4,
+          74978
+        ]
+      ],
+      "last_read_674": 435452,
+      "post_dma_reads": 720,
+      "first_call_minus_dma": 379032,
+      "before_blit": 390581,
+      "first_full_minus_blit_return": 708
+    },
+    {
+      "tag": "compare89syncDesktop93Early26",
+      "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+      "source": "0cb4af2f166d032c0259c6829a32aea31d57d0e39817a669e88e26f9904f519c",
+      "dma": 67905,
+      "messages": [
+        [
+          29,
+          3,
+          70099
+        ],
+        [
+          29,
+          4,
+          70142
+        ]
+      ],
+      "dispatch": 2237,
+      "window": 2908,
+      "setup": 3140,
+      "paint": 2430,
+      "api": "BitBlt",
+      "layer": 1086,
+      "screen": 1783,
+      "full": {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 77867,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "gate": "pass",
+      "calls": {
+        "0x53780": 42190,
+        "0x534e0": 70142,
+        "0x5350c": 70142,
+        "0x53510": 70150,
+        "0x5351c": 70150,
+        "0x26c24": 70299,
+        "0x26c28": 73207,
+        "0x53520": 73282,
+        "0x53554": 73282,
+        "0x5314c": 73282,
+        "0x53194": 73322,
+        "0x78d38": 74104,
+        "0x7f05c": 74548,
+        "0x780e0": 74592,
+        "0x780e4": 75678,
+        "0x78db8": 75711,
+        "0x790e0": 75712,
+        "0x79104": 77495
+      },
+      "fields": 4,
+      "first_four": [
+        [
+          1,
+          67905
+        ],
+        [
+          2,
+          71313
+        ],
+        [
+          3,
+          74459
+        ],
+        [
+          4,
+          77867
+        ]
+      ],
+      "last_read_674": 32667,
+      "post_dma_reads": 0,
+      "first_call_minus_dma": -25715,
+      "before_blit": 7807,
+      "first_full_minus_blit_return": 372
+    },
+    {
+      "tag": "compare89syncDesktop95Media26",
+      "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+      "source": "49c1f156cc82dc35794dfae0b38beb9abab09a7d3962970b31259ce5c1ffd04c",
+      "dma": 65284,
+      "messages": [
+        [
+          29,
+          3,
+          67342
+        ],
+        [
+          29,
+          4,
+          67385
+        ]
+      ],
+      "dispatch": 2101,
+      "window": 3775,
+      "setup": 4007,
+      "paint": 2250,
+      "api": "BitBlt",
+      "layer": 916,
+      "screen": 1886,
+      "full": {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 75246,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      },
+      "gate": "pass",
+      "calls": {
+        "0x53780": 39503,
+        "0x534e0": 67385,
+        "0x5350c": 67385,
+        "0x53510": 67393,
+        "0x5351c": 67393,
+        "0x26c24": 67542,
+        "0x26c28": 71317,
+        "0x53520": 71392,
+        "0x53554": 71392,
+        "0x5314c": 71392,
+        "0x53194": 71432,
+        "0x78d38": 72107,
+        "0x7f05c": 72647,
+        "0x780e0": 72692,
+        "0x780e4": 73608,
+        "0x78db8": 73641,
+        "0x790e0": 73642,
+        "0x79104": 75528
+      },
+      "fields": 4,
+      "first_four": [
+        [
+          1,
+          65284
+        ],
+        [
+          2,
+          68692
+        ],
+        [
+          3,
+          71838
+        ],
+        [
+          4,
+          75246
+        ]
+      ],
+      "last_read_674": 29990,
+      "post_dma_reads": 0,
+      "first_call_minus_dma": -25781,
+      "before_blit": 8358,
+      "first_full_minus_blit_return": -282
+    }
+  ]
+}

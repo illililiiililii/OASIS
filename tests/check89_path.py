@@ -90,6 +90,21 @@ def audit(tag):
     assert report['hash']==sha256((folder/'rear86.jsonl').read_bytes()).hexdigest()
     assert report['completion']==json.loads((folder/'completion89.json').read_bytes())
     raw=(folder/'draw89.json').read_bytes()
+    result=timeline(tag,meta,report,raw)
+    p=src/(tag+'-dispatch.json')
+    blob=(json.dumps(result,indent=2)+'\n').encode()
+    if p.exists():assert p.read_bytes()==blob
+    else:
+        with p.open('xb') as f:f.write(blob)
+    print(tag,result['api'],result['window'],result['layer'],result['screen'],result['gate'])
+
+
+def timeline(tag,meta,report,raw):
+    """Attribute actual display calls without changing or creating archived evidence."""
+    import json
+    from hashlib import sha256
+    if not __debug__ or meta['physical'] is not False or meta['dispatcher'] not in (STOCK,BASE,AV):
+        raise ValueError('verified desktop renderer required')
     request=report['request']
     rows=[e for e in json.loads(raw) if e.get('pc')]
     assert report['draw']==[[e['tick']-request,e['pc'],e['thread']] for e in rows]
@@ -126,12 +141,7 @@ def audit(tag):
         calls={hex(a):t(a) for a in seq})
     assert result['setup']>=result['window']>=0 and result['paint']>=result['layer']>=0
     assert dma+result['dispatch']+result['setup']+result['paint']+result['screen']==t(0x79104)
-    p=src/(tag+'-dispatch.json')
-    blob=(json.dumps(result,indent=2)+'\n').encode()
-    if p.exists():assert p.read_bytes()==blob
-    else:
-        with p.open('xb') as f:f.write(blob)
-    print(tag,result['api'],result['window'],result['layer'],result['screen'],result['gate'])
+    return result
 
 
 if __name__=='__main__':

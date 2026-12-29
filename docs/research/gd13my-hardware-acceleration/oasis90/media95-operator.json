@@ -1,0 +1,684 @@
+{
+  "profile": "PC52 bt-media95",
+  "phone": false,
+  "results": [
+    {
+      "condition": "tuner_removed",
+      "baseline_mismatch": [
+        "dmb",
+        "position2",
+        "dmb-current",
+        "fm1-back",
+        "fm1-current"
+      ],
+      "original_still_min_s": 36.01,
+      "panel": {
+        "ready_s": 277.055,
+        "mismatch": [],
+        "steps": [
+          {
+            "step": "home",
+            "expected": "home",
+            "actual": "home",
+            "changes": 29,
+            "ms_to_last_change": 21955.807,
+            "same_frame_as_prior": false,
+            "seconds": 27.0446,
+            "frame": "dcca44b343033c0caf22ea3c3cf53b263a05bc05ead4b8fa9de796656d44e963",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "fm1",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 4,
+            "ms_to_last_change": 4868.263,
+            "same_frame_as_prior": false,
+            "seconds": 9.0037,
+            "frame": "876c48af758001aaec2bd19dd8631f4e6808414faaaed619f00e999960afa13a",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "fm2",
+            "expected": "fm2",
+            "actual": "fm2",
+            "changes": 6,
+            "ms_to_last_change": 1953.508,
+            "same_frame_as_prior": false,
+            "seconds": 9.0022,
+            "frame": "70abdb263112acd8a374d09b584e2c3b69e982a5a5c39e51d46cb839c4923d81",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "position",
+            "expected": "position",
+            "actual": "position",
+            "changes": 7,
+            "ms_to_last_change": 5823.666,
+            "same_frame_as_prior": false,
+            "seconds": 9.0,
+            "frame": "6c37cab0562412158f5926b9c32c4fb319b34dfe12768c523b8ccd23ddd78489",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "fm2-current",
+            "expected": "fm2",
+            "actual": "fm2",
+            "changes": 6,
+            "ms_to_last_change": 4360.63,
+            "same_frame_as_prior": false,
+            "seconds": 9.0025,
+            "frame": "a368ded7c8a4d03cea5b06542fdf16dfbf7e449863d12c819e0cdb362b83a689",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "am",
+            "expected": "am",
+            "actual": "am",
+            "changes": 8,
+            "ms_to_last_change": 4598.396,
+            "same_frame_as_prior": false,
+            "seconds": 9.0026,
+            "frame": "65ae2ebbd9038571cb972a03cc4ad4485cfa51094cff6fce793ca3a15ed2ab56",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "dmb",
+            "expected": "dmb",
+            "actual": "dmb",
+            "changes": 7,
+            "ms_to_last_change": 8944.027,
+            "same_frame_as_prior": false,
+            "seconds": 9.7958,
+            "frame": "f52a48b9c35aa97f8d0aeea910508ac24104e567dd2119b379442e320b318f5b",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "position2",
+            "expected": "position",
+            "actual": "position",
+            "changes": 6,
+            "ms_to_last_change": 4533.312,
+            "same_frame_as_prior": false,
+            "seconds": 9.0013,
+            "frame": "8549d298bcd4b738ff674f1f6296020730e5464a22586f5f2d5cb60b8dee1d9e",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "dmb-current",
+            "expected": "dmb",
+            "actual": "dmb",
+            "changes": 9,
+            "ms_to_last_change": 7312.008,
+            "same_frame_as_prior": false,
+            "seconds": 9.0016,
+            "frame": "f52a48b9c35aa97f8d0aeea910508ac24104e567dd2119b379442e320b318f5b",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "fm1-back",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 4,
+            "ms_to_last_change": 4465.612,
+            "same_frame_as_prior": false,
+            "seconds": 9.0022,
+            "frame": "bf16e6385606627cd82c0e3f64fa08b050fcca7c6c29161c658fc7ef7a6dfa11",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "position3",
+            "expected": "position",
+            "actual": "position",
+            "changes": 6,
+            "ms_to_last_change": 4538.982,
+            "same_frame_as_prior": false,
+            "seconds": 9.0,
+            "frame": "d9ad200dbd436d80d2d603856c242238b32fac4a78119baa324ea27ec6ebff4c",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          },
+          {
+            "step": "fm1-current",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 6,
+            "ms_to_last_change": 3830.369,
+            "same_frame_as_prior": false,
+            "seconds": 9.0003,
+            "frame": "bf16e6385606627cd82c0e3f64fa08b050fcca7c6c29161c658fc7ef7a6dfa11",
+            "tuners": [
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              },
+              {
+                "present": false,
+                "signal": true,
+                "requests": 0,
+                "reads": 0,
+                "writes": 0
+              }
+            ]
+          }
+        ]
+      },
+      "prepare_s": 9.74,
+      "seed": "seed ready bt-status 342567 0",
+      "tuner_control": "av95d"
+    },
+    {
+      "condition": "rf_off",
+      "baseline_mismatch": [
+        "dmb",
+        "position2",
+        "dmb-current",
+        "fm1-back",
+        "fm1-current"
+      ],
+      "original_still_min_s": 36.0123,
+      "panel": {
+        "ready_s": 289.053,
+        "mismatch": [
+          "dmb-current"
+        ],
+        "steps": [
+          {
+            "step": "home",
+            "expected": "home",
+            "actual": "home",
+            "changes": 35,
+            "ms_to_last_change": 23676.014,
+            "same_frame_as_prior": false,
+            "seconds": 27.268,
+            "frame": "dcca44b343033c0caf22ea3c3cf53b263a05bc05ead4b8fa9de796656d44e963",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 2,
+                "reads": 58,
+                "writes": 1326
+              }
+            ]
+          },
+          {
+            "step": "fm1",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 3,
+            "ms_to_last_change": 5803.98,
+            "same_frame_as_prior": false,
+            "seconds": 9.0013,
+            "frame": "876c48af758001aaec2bd19dd8631f4e6808414faaaed619f00e999960afa13a",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 4,
+                "reads": 80,
+                "writes": 1640
+              }
+            ]
+          },
+          {
+            "step": "fm2",
+            "expected": "fm2",
+            "actual": "fm2",
+            "changes": 5,
+            "ms_to_last_change": 1798.158,
+            "same_frame_as_prior": false,
+            "seconds": 9.0026,
+            "frame": "70abdb263112acd8a374d09b584e2c3b69e982a5a5c39e51d46cb839c4923d81",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 8,
+                "reads": 144,
+                "writes": 2440
+              }
+            ]
+          },
+          {
+            "step": "position",
+            "expected": "position",
+            "actual": "position",
+            "changes": 8,
+            "ms_to_last_change": 7315.931,
+            "same_frame_as_prior": false,
+            "seconds": 9.725,
+            "frame": "6c37cab0562412158f5926b9c32c4fb319b34dfe12768c523b8ccd23ddd78489",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 10,
+                "reads": 176,
+                "writes": 2840
+              }
+            ]
+          },
+          {
+            "step": "fm2-current",
+            "expected": "fm2",
+            "actual": "fm2",
+            "changes": 6,
+            "ms_to_last_change": 4258.844,
+            "same_frame_as_prior": false,
+            "seconds": 9.0025,
+            "frame": "a368ded7c8a4d03cea5b06542fdf16dfbf7e449863d12c819e0cdb362b83a689",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 12,
+                "reads": 208,
+                "writes": 3240
+              }
+            ]
+          },
+          {
+            "step": "am",
+            "expected": "am",
+            "actual": "am",
+            "changes": 7,
+            "ms_to_last_change": 6699.336,
+            "same_frame_as_prior": false,
+            "seconds": 9.0012,
+            "frame": "65ae2ebbd9038571cb972a03cc4ad4485cfa51094cff6fce793ca3a15ed2ab56",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 16,
+                "reads": 272,
+                "writes": 4040
+              }
+            ]
+          },
+          {
+            "step": "dmb",
+            "expected": "dmb",
+            "actual": "dmb",
+            "changes": 7,
+            "ms_to_last_change": 7920.568,
+            "same_frame_as_prior": false,
+            "seconds": 9.0005,
+            "frame": "f52a48b9c35aa97f8d0aeea910508ac24104e567dd2119b379442e320b318f5b",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 19,
+                "reads": 326,
+                "writes": 4802
+              }
+            ]
+          },
+          {
+            "step": "position2",
+            "expected": "position",
+            "actual": "position",
+            "changes": 5,
+            "ms_to_last_change": 4150.452,
+            "same_frame_as_prior": false,
+            "seconds": 9.0028,
+            "frame": "8549d298bcd4b738ff674f1f6296020730e5464a22586f5f2d5cb60b8dee1d9e",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 22,
+                "reads": 370,
+                "writes": 5240
+              }
+            ]
+          },
+          {
+            "step": "dmb-current",
+            "expected": "dmb",
+            "actual": "unknown",
+            "changes": 7,
+            "ms_to_last_change": 8494.14,
+            "same_frame_as_prior": false,
+            "seconds": 9.3456,
+            "frame": "7577bf99034d317046798cc7718d889d4c8187e654905baacf9305fe6c4bda86",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 24,
+                "reads": 402,
+                "writes": 5640
+              }
+            ]
+          },
+          {
+            "step": "fm1-back",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 4,
+            "ms_to_last_change": 7129.239,
+            "same_frame_as_prior": false,
+            "seconds": 9.0007,
+            "frame": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 26,
+                "reads": 456,
+                "writes": 6232
+              }
+            ]
+          },
+          {
+            "step": "position3",
+            "expected": "position",
+            "actual": "position",
+            "changes": 7,
+            "ms_to_last_change": 4464.956,
+            "same_frame_as_prior": false,
+            "seconds": 9.0059,
+            "frame": "d9ad200dbd436d80d2d603856c242238b32fac4a78119baa324ea27ec6ebff4c",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 28,
+                "reads": 488,
+                "writes": 6636
+              }
+            ]
+          },
+          {
+            "step": "fm1-current",
+            "expected": "fm1",
+            "actual": "fm1",
+            "changes": 5,
+            "ms_to_last_change": 5049.628,
+            "same_frame_as_prior": false,
+            "seconds": 9.0005,
+            "frame": "bf16e6385606627cd82c0e3f64fa08b050fcca7c6c29161c658fc7ef7a6dfa11",
+            "tuners": [
+              {
+                "present": true,
+                "signal": false,
+                "requests": 0,
+                "reads": 12,
+                "writes": 560
+              },
+              {
+                "present": true,
+                "signal": false,
+                "requests": 30,
+                "reads": 500,
+                "writes": 6840
+              }
+            ]
+          }
+        ]
+      },
+      "prepare_s": 7.891,
+      "seed": "seed ready bt-status 342567 0",
+      "tuner_control": "av95b"
+    }
+  ],
+  "both_match": false,
+  "corners": {
+    "dmb_current_changed": 48,
+    "black": 48,
+    "bounds_on_lcd": [
+      64,
+      160,
+      737,
+      232
+    ],
+    "reference_equal_to_prior_map": 36
+  }
+}
