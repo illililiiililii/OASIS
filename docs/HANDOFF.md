@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 08시 51분 KST · 별도 PC50 panel18 실행량 검산 완료. 실폰 live17은 세션 유지, AA 재생과 TMAP 드래그 후 Windows 신호 확인. 08시 49분부터 windowStudy9, outputs18, meter17-1을 기록 중이다. 중복 실행 금지. SPEED.md 참고. 실기·물리 DSP·E 보류.
+
 - 08시 44분 KST · PC52 bt-parallel95에서 조회 작업이 없는 경우에만 같은 창의 USB 반환을 지원한다. 새 창 후보이며 실폰 live17은 bt-navi95 그대로다. SINK92.md 참고. 실기·차량·물리 DSP·E 쓰기 보류.
 
 - 08시 41분 KST · live17의 AA 투사를 유지하고 별도 Windows 음향 경로 창만 정상 교체했다. 12번은 순서·동시·출력 누락 표시까지 확인, 실폰 반복 안내와 통화 검증은 남았다. 독립 PC50 panel18에서 ARM 반복 구간을 측정 중이다.

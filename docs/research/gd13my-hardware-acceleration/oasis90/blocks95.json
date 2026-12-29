@@ -1,0 +1,434 @@
+{
+  "probe": "e32d14b37bb48a76ddf0eebd7ccac3ab0fc1c280c04f4c551749aafd437e4cda",
+  "clock": "de47267a41d852c35871f4c6b45e0b4e4789f7e4c1915a2f584126e0540656e5",
+  "source": "7330df9a166fcdd0e94694a9b49363ab2601c46d17e2364612176c60407d25d8",
+  "lcd": {
+    "first": {
+      "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead",
+      "number": 2,
+      "boot": {
+        "first_lcd_frame": 25.262,
+        "navigation_ready": 286.734
+      },
+      "start_to_ready": 308.71,
+      "input_to_change_ms": [
+        3667.131,
+        2493.927,
+        6182.808,
+        186.414,
+        8016.973,
+        5786.144
+      ],
+      "input_to_target_ms": [
+        3701.58,
+        10281.08,
+        6217.073,
+        3293.154,
+        8052.799,
+        5786.144
+      ],
+      "guest_ticks_32768": [
+        201350,
+        502847,
+        260072,
+        149702,
+        418954,
+        260857
+      ],
+      "controls_cpu_s": 52.7969
+    },
+    "second": {
+      "source": "067877c315497e196debde48083b70bd19a8e5cb828a37495c7e668aab6d82f7",
+      "number": 18,
+      "boot": {
+        "first_lcd_frame": 33.766,
+        "navigation_ready": 326.906
+      },
+      "start_to_ready": 347.801,
+      "input_to_change_ms": [
+        3368.845,
+        2598.671,
+        5713.336,
+        753.001,
+        8181.404,
+        5127.723
+      ],
+      "input_to_target_ms": [
+        3368.845,
+        9742.951,
+        5713.336,
+        3060.203,
+        8181.404,
+        5127.723
+      ],
+      "guest_ticks_32768": [
+        152062,
+        506260,
+        262432,
+        149703,
+        417122,
+        259285
+      ],
+      "controls_cpu_s": 51.8437
+    },
+    "changes": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 2,
+        "bounds": [
+          321,
+          16,
+          323,
+          17
+        ]
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      }
+    ]
+  },
+  "boot": {
+    "total": {
+      "visits": 608294002,
+      "units": 2862219765,
+      "loops": 76165073
+    },
+    "distinct": 112162,
+    "top10_visits_pct": 13.0722,
+    "top10_units_pct": 13.4743,
+    "same_as_previous_pct": 12.5211,
+    "by_units": [
+      {
+        "pc": "40061dec",
+        "size": 16,
+        "visits": 18862835,
+        "units": 75451340,
+        "loops": 18785870
+      },
+      {
+        "pc": "d1585c58",
+        "size": 16,
+        "visits": 13397418,
+        "units": 53589672,
+        "loops": 13290102
+      },
+      {
+        "pc": "840182a0",
+        "size": 32,
+        "visits": 5344806,
+        "units": 42758448,
+        "loops": 0
+      },
+      {
+        "pc": "00186e0c",
+        "size": 48,
+        "visits": 3015811,
+        "units": 36189732,
+        "loops": 0
+      },
+      {
+        "pc": "84052388",
+        "size": 28,
+        "visits": 4743615,
+        "units": 33205305,
+        "loops": 4730548
+      },
+      {
+        "pc": "8402986c",
+        "size": 16,
+        "visits": 7720299,
+        "units": 30881196,
+        "loops": 7501524
+      },
+      {
+        "pc": "840182e8",
+        "size": 32,
+        "visits": 3639376,
+        "units": 29115008,
+        "loops": 0
+      },
+      {
+        "pc": "c02cf274",
+        "size": 72,
+        "visits": 1585513,
+        "units": 28539234,
+        "loops": 0
+      },
+      {
+        "pc": "ffffcbac",
+        "size": 20,
+        "visits": 5593827,
+        "units": 27969135,
+        "loops": 0
+      },
+      {
+        "pc": "840182d8",
+        "size": 48,
+        "visits": 2330404,
+        "units": 27964848,
+        "loops": 0
+      }
+    ],
+    "by_visits": [
+      {
+        "pc": "40061dec",
+        "size": 16,
+        "visits": 18862835,
+        "units": 75451340,
+        "loops": 18785870
+      },
+      {
+        "pc": "d1585c58",
+        "size": 16,
+        "visits": 13397418,
+        "units": 53589672,
+        "loops": 13290102
+      },
+      {
+        "pc": "8402986c",
+        "size": 16,
+        "visits": 7720299,
+        "units": 30881196,
+        "loops": 7501524
+      },
+      {
+        "pc": "840182c0",
+        "size": 8,
+        "visits": 5657297,
+        "units": 11314594,
+        "loops": 0
+      },
+      {
+        "pc": "840182cc",
+        "size": 8,
+        "visits": 5657219,
+        "units": 11314438,
+        "loops": 0
+      },
+      {
+        "pc": "840182c8",
+        "size": 4,
+        "visits": 5657196,
+        "units": 5657196,
+        "loops": 0
+      },
+      {
+        "pc": "84018314",
+        "size": 8,
+        "visits": 5657112,
+        "units": 11314224,
+        "loops": 0
+      },
+      {
+        "pc": "84018308",
+        "size": 8,
+        "visits": 5657112,
+        "units": 11314224,
+        "loops": 0
+      },
+      {
+        "pc": "84018310",
+        "size": 4,
+        "visits": 5657112,
+        "units": 5657112,
+        "loops": 0
+      },
+      {
+        "pc": "ffffcbac",
+        "size": 20,
+        "visits": 5593827,
+        "units": 27969135,
+        "loops": 0
+      }
+    ]
+  },
+  "menus": {
+    "total": {
+      "visits": 122208448,
+      "units": 568030110,
+      "loops": 14248703
+    },
+    "distinct": 35356,
+    "top10_visits_pct": 15.6656,
+    "top10_units_pct": 14.3448,
+    "same_as_previous_pct": 11.6593,
+    "by_units": [
+      {
+        "pc": "40061dec",
+        "size": 16,
+        "visits": 4765854,
+        "units": 19063416,
+        "loops": 4754586
+      },
+      {
+        "pc": "84022810",
+        "size": 24,
+        "visits": 2084415,
+        "units": 12506490,
+        "loops": 2050340
+      },
+      {
+        "pc": "840182a0",
+        "size": 32,
+        "visits": 1388609,
+        "units": 11108872,
+        "loops": 0
+      },
+      {
+        "pc": "84017b14",
+        "size": 16,
+        "visits": 2106680,
+        "units": 8426720,
+        "loops": 2072598
+      },
+      {
+        "pc": "840182e8",
+        "size": 32,
+        "visits": 938526,
+        "units": 7508208,
+        "loops": 0
+      },
+      {
+        "pc": "840182d8",
+        "size": 48,
+        "visits": 605938,
+        "units": 7271256,
+        "loops": 0
+      },
+      {
+        "pc": "c08e9e48",
+        "size": 124,
+        "visits": 160925,
+        "units": 4988675,
+        "loops": 150378
+      },
+      {
+        "pc": "0017bb2c",
+        "size": 28,
+        "visits": 551862,
+        "units": 3863034,
+        "loops": 0
+      },
+      {
+        "pc": "c023fa8c",
+        "size": 80,
+        "visits": 171953,
+        "units": 3439060,
+        "loops": 161004
+      },
+      {
+        "pc": "ffffcbac",
+        "size": 20,
+        "visits": 661394,
+        "units": 3306970,
+        "loops": 0
+      }
+    ],
+    "by_visits": [
+      {
+        "pc": "40061dec",
+        "size": 16,
+        "visits": 4765854,
+        "units": 19063416,
+        "loops": 4754586
+      },
+      {
+        "pc": "84017b14",
+        "size": 16,
+        "visits": 2106680,
+        "units": 8426720,
+        "loops": 2072598
+      },
+      {
+        "pc": "84022810",
+        "size": 24,
+        "visits": 2084415,
+        "units": 12506490,
+        "loops": 2050340
+      },
+      {
+        "pc": "840182c0",
+        "size": 8,
+        "visits": 1466538,
+        "units": 2933076,
+        "loops": 0
+      },
+      {
+        "pc": "840182c8",
+        "size": 4,
+        "visits": 1466529,
+        "units": 1466529,
+        "loops": 0
+      },
+      {
+        "pc": "840182cc",
+        "size": 8,
+        "visits": 1466526,
+        "units": 2933052,
+        "loops": 0
+      },
+      {
+        "pc": "84018314",
+        "size": 8,
+        "visits": 1466507,
+        "units": 2933014,
+        "loops": 0
+      },
+      {
+        "pc": "84018308",
+        "size": 8,
+        "visits": 1466506,
+        "units": 2933012,
+        "loops": 0
+      },
+      {
+        "pc": "84018310",
+        "size": 4,
+        "visits": 1466506,
+        "units": 1466506,
+        "loops": 0
+      },
+      {
+        "pc": "840182a0",
+        "size": 32,
+        "visits": 1388609,
+        "units": 11108872,
+        "loops": 0
+      }
+    ]
+  }
+}
