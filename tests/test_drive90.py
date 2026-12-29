@@ -48,6 +48,21 @@ class Operator(unittest.TestCase):
         i=lines.index(':flow')
         self.assertEqual(lines[i+1:i+3],['set "OASIS_PC52_GUIDE=pressure94"','goto status'])
 
+    def test_event_mode_requires_independent_pc52_pressure(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,present_trial
+        with patch.dict(os.environ,OASIS_PC52_PRESENT='event',OASIS_PC52_GUIDE='',OASIS_PC52_REAR=''):
+            self.assertFalse(any(map(present_trial,EDITIONS)))
+            os.environ['OASIS_PC52_GUIDE']='pressure94'
+            self.assertEqual([k for k in EDITIONS if present_trial(k)],['bt-status'])
+            os.environ['OASIS_PC52_REAR']='674'
+            self.assertFalse(any(map(present_trial,EDITIONS)))
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        self.assertLess(lines.index('set "OASIS_PC52_PRESENT="'),lines.index('if /i "%~1"=="bt-present" goto present'))
+        i=lines.index(':present')
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_PRESENT=event"','goto flow',':flow'])
+
     def test_native_and_scaled(self):
         self.assertEqual(viewport(800, 480), (0, 0, 800, 480))
         for size in [(677, 456), (800, 480), (1600, 900), (1001, 981)]:

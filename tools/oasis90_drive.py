@@ -262,7 +262,12 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     metric('user power off', 'volatile' if live else 'committed')
 
 
-def launch(edition):
+def present_trial(edition):
+    return (pressure_trial(edition) and not rear_trial(edition)
+            and os.environ.get('OASIS_PC52_PRESENT')=='event')
+
+
+def launch(edition, *, event_loop=False):
     import tkinter as tk
     from tkinter import messagebox
     from PIL import Image, ImageTk
@@ -297,6 +302,9 @@ def launch(edition):
     if rear_trial(edition):
         standby_title += ' · 후방 시험'
         title += ' · 후방 시험'
+    if event_loop:
+        standby_title += ' · 화면 응답 시험'
+        title += ' · 화면 응답 시험'
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)
@@ -529,8 +537,12 @@ def launch(edition):
         nonlocal recovering, usb_busy, claiming, recovery_note
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
+            n = 0
             while True:
+                if event_loop and n >= 32:
+                    return True
                 kind, data = messages.get_nowait()
+                n += 1
                 if kind == 'frame':
                     begin = monotonic()
                     raw = data[0]
@@ -542,6 +554,8 @@ def launch(edition):
                     end = monotonic()
                     elapsed_ui += end - begin
                     displayed += 1
+                    if event_loop:
+                        messages.drew(data[1])
                     if sent_at is not None and data[1] >= sent_at:
                         metric('next-screen-ms', round(1000*(end-sent_at)))
                         sent_at = None
@@ -556,6 +570,9 @@ def launch(edition):
                     if now - sample_start >= 10:
                         lcd_rate = displayed/(now-sample_start)
                         metric('display90', round(now-start, 1), displayed, round(elapsed_ui*1000))
+                        if event_loop:
+                            metric('present94', *messages.report())
+                            metric('stalls94', *messages.stall_report())
                         sample_start, displayed, elapsed_ui = now, 0, 0.
                     if not latest:
                         note.set('순정 부팅 중  ·  동의 버튼 활성화 대기')
@@ -676,7 +693,8 @@ def launch(edition):
                     root.destroy()
                     return
         except Empty:
-            root.after(16, poll)
+            if not event_loop:
+                root.after(16, poll)
 
     def close():
         closing.set()
@@ -735,17 +753,27 @@ def launch(edition):
             repair = tk.Button(bar, text='USB 복구', command=restore_usb, bg='#254563',
                                fg='white', relief='flat', bd=0, state='disabled')
     root.protocol('WM_DELETE_WINDOW', close)
-    Thread(target=worker, daemon=False).start()
+    if event_loop:
+        from oasis94_present import Present
+        messages = Present()
     try:
-        # Service an already queued receiver/standby notification before
-        # painting a disabled control. Empty queues keep the regular cadence.
-        poll()
-        root.mainloop()
+        Thread(target=worker, daemon=False).start()
+        if event_loop:
+            messages.loop(root,poll)
+        else:
+            poll()
+            root.mainloop()
     finally:
+        if event_loop:
+            closing.set()
+            if idle is not None:
+                idle.activity.set()
+            messages.close()
         # Repeated desktop launches must not leave a recursive closure
         # retaining Tk variables for collection on a future ARM thread.
         del poll
 
 
 if __name__ == '__main__':
-    launch(sys.argv[1] if len(sys.argv) == 2 else 'enhanced')
+    mode=sys.argv[1] if len(sys.argv)==2 else 'enhanced'
+    launch(mode,event_loop=present_trial(mode))
