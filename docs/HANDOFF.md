@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 22:10 KST · [실폰 AA PC 인계 완료](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 이전 실폰 창은 투사 비정상 해제 확인 뒤 정상 종료했고 현재 21:15 기동한 bt-ready 하나만 실폰을 점유한다. live7.out, meter7-1.out, sig8.out, sig9.out. 사용자 창 유지.
+
 - 21:56 KST · [같은 CPU 대조](research/gd13my-hardware-acceleration/oasis90/REJOIN92.md). Pending4의 37번 피크 32329. 기존 코드도 추가 급락이 없어 Gap2 승격 보류. Workspace/astra92/idle1.out에서 단독 COW 대기 시험 진행 중.
 
 - 21:54 KST · [12번 BT 출력 상태](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 새 창은 연결과 최근 신호를 구분한다. 기존 실폰과 대기 창을 종료하지 않았다. AAC 회귀 86건, 뷰어·음향 31건과 별도 Tk 시험 통과.
