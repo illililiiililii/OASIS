@@ -530,7 +530,7 @@ def test_media(edition):
     assert seen==[800]*3,seen
 
 
-def test_queue95(scan=False,navi=False,media=False,prime=False):
+def test_queue95(scan=False,navi=False,media=False,prime=False,rejoin=False):
     import os
     launch=operator.launch
     def trial(mode):
@@ -539,8 +539,9 @@ def test_queue95(scan=False,navi=False,media=False,prime=False):
         assert operator.navi_trial(mode) is navi
         assert operator.prime_trial(mode) is prime
         assert operator.scan_trial(mode) is scan
+        assert operator.rejoin_trial(mode) is rejoin
         launch(mode,event_loop=True)
-    with patch.dict(os.environ,OASIS_PC52_SCAN='worker95' if scan else '',OASIS_PC52_GUIDE='prime95' if prime else 'navi95' if navi else 'ready95',
+    with patch.dict(os.environ,OASIS_PC52_SCAN='rejoin95' if rejoin else 'worker95' if scan else '',OASIS_PC52_GUIDE='prime95' if prime else 'navi95' if navi else 'ready95',
                     OASIS_PC52_PRESENT='event',OASIS_PC52_REAR='media95' if media else ''), \
             patch.object(operator,'launch',trial):
         test_standby('bt-status')
@@ -567,7 +568,7 @@ if __name__ == '__main__':
                          (test_standby, ('bt-guide',)),(test_standby, ('bt-status',)),
                          (test_media, ('bt-status',)),(test_media, ('reference',)),(test_queue95, ()),(test_queue95, (True,)),
                          (test_queue95, (False,True)),(test_queue95, (False,False,True)),
-                         (test_queue95, (False,True,False,True))):
+                         (test_queue95, (False,True,False,True)),(test_queue95, (True,True,False,True,True))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

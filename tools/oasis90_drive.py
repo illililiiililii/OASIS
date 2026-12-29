@@ -113,8 +113,13 @@ def ready_trial(edition):
     return navi_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
 
 
+def rejoin_trial(edition):
+    return (prime_trial(edition) and os.environ.get('OASIS_PC52_SCAN')=='rejoin95'
+            and os.environ.get('OASIS_PC52_PRESENT')=='event')
+
+
 def scan_trial(edition):
-    return (ready_trial(edition) and os.environ.get('OASIS_PC52_SCAN')=='worker95'
+    return rejoin_trial(edition) or (ready_trial(edition) and os.environ.get('OASIS_PC52_SCAN')=='worker95'
             and os.environ.get('OASIS_PC52_PRESENT')=='event')
 
 
@@ -204,6 +209,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 from oasis92_standby import Standby
                 phone = Standby(stack, messages, closing)
                 phone.parallel_inventory = scan_trial(edition)
+                phone.rejoin_inventory = rejoin_trial(edition)
                 if idle is not None:
                     stack.enter_context(idle.activity)
                     class StandbyGuest(PhoneGuest):
@@ -276,7 +282,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         if edition=='bt-status':
             from oasis90_fast import MapReturn93
             guest.map_return93=MapReturn93(messages)
-            guest.park95_enabled=not phone.parallel_inventory
+            guest.park95_enabled=not phone.parallel_inventory or phone.rejoin_inventory
         fm_powerup(guest.micom)
         guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
         stack.callback(guest.stock_renderer.close)

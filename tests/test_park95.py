@@ -16,6 +16,8 @@ from view_gd13my import WindowedRun
 
 
 class Phone:
+    inventory_worker=None
+
     def __init__(self,port):
         self.requested_port=port
         self.controller=HostMusb(self)
@@ -25,7 +27,9 @@ class Phone:
         self.shutdown_calls=0
 
     def shutdown(self):
+        assert self.inventory_worker is None
         self.shutdown_calls+=1
+        self.raw=self.link=self.device=None
         self.closed=True
         self.controller.set_cable(False)
 
@@ -35,7 +39,9 @@ class Guest(Status,WindowedRun):
     session94=False
 
 
-class Park(unittest.TestCase):
+class Desktop:
+    parallel=False
+
     def setUp(self):
         self.fixture=ExitStack()
         self.addCleanup(self.fixture.close)
@@ -55,6 +61,7 @@ class Park(unittest.TestCase):
         g.controls=SimpleQueue()
         self.close=Event()
         self.s=g.phone_port=Standby(self.stack,g.messages,self.close)
+        self.s.parallel_inventory=self.s.rejoin_inventory=self.parallel
         self.s.restore_cores=Mock()
         self.s.request.set()
         self.assertTrue(self.s.poll())
@@ -90,6 +97,8 @@ class Park(unittest.TestCase):
         self.assertTrue(self.owner.parked)
         self.assertIs(self.s.controller.transport,self.s)
 
+
+class Park(Desktop,unittest.TestCase):
     def test_lock_and_receiver_survive_repeated_claims(self):
         for _ in range(5):
             previous=self.s.phone
@@ -165,3 +174,98 @@ class Park(unittest.TestCase):
         self.assertTrue(self.owner.parked)
         self.assertFalse(self.s.poll())
         self.rx.assert_called_once()
+
+class Parallel(Desktop,unittest.TestCase):
+    parallel=True
+
+    def test_five_repeated_pools(self):
+        from oasis95_inventory import Inventory
+        for _ in range(5):
+            p=self.s.phone
+            w=p.inventory_worker
+            self.assertIsInstance(w,Inventory)
+            self.assertIs(self.s.owned_worker,w)
+            self.assertIs(w.phone,p)
+            self.park()
+            self.assertIsNone(p.inventory_worker)
+            self.assertIsNone(self.s.owned_worker)
+            self.assertEqual(p.shutdown_calls,1)
+            with self.assertRaises(RuntimeError):
+                w.pool.submit(lambda:None)
+            with self.assertRaises(relink.Blocked),relink.ownership(self.lock):
+                self.fail('must retain the desktop lock')
+            self.s.request.set()
+            self.assertTrue(self.s.poll())
+            self.assertIsNot(w,self.s.phone.inventory_worker)
+            self.assertIs(self.s.phone.controller,self.bus)
+            self.signal('attach','auth','frame')
+        self.stack.close()
+        self.assertIsNone(self.s.phone.inventory_worker)
+        self.assertEqual(self.s.phone.shutdown_calls,1)
+        self.rx.assert_called_once()
+
+    def test_pending_and_ready_scan_must_first_be_consumed(self):
+        from test_inventory95 import Sim,AOA
+        from threading import get_ident
+        p=self.s.phone
+        w=p.inventory_worker
+        p.backend=b=Sim()
+        self.addCleanup(b.release.set)
+        p.config=1
+        p.port='1-1'
+        p.seen_samsung=True
+        p.device=AOA
+        p.link=SimpleNamespace(transport='winusb-direct')
+        p.recovery_candidate=p.switch_requested=None
+        p.checked_inventory=Mock(side_effect=lambda devices:devices)
+        self.bus.set_cable(True)
+        self.assertTrue(w.start())
+        self.assertTrue(b.entered.wait(1))
+        self.signal('release','cleanup')
+        ticket=self.g.park95_ticket
+        self.click(ticket)
+        self.assertIs(self.s.phone,p)
+        self.assertFalse(p.closed)
+        self.assertTrue(w.pending)
+        self.assertFalse(w.ready())
+        b.release.set()
+        w.task.result(timeout=1)
+        self.click(ticket)
+        self.assertIs(self.s.phone,p)
+        self.assertFalse(p.closed)
+        self.assertTrue(w.pending)
+        self.assertFalse(b.publications)
+        w.finish()
+        self.assertEqual(b.publications,[get_ident()])
+        p.checked_inventory.assert_called_once()
+        self.click(ticket)
+        self.assertTrue(p.closed)
+        self.assertIsNone(p.inventory_worker)
+        self.assertIsNone(self.s.phone)
+        self.assertTrue(self.owner.parked)
+
+    def test_wrong_owner_and_mismatched_worker(self):
+        self.signal('release')
+        w=self.first.inventory_worker
+        for obj,key,val in [(self.s,'owned_worker',None),(w,'owner',-1),(w,'phone',None),
+                            (self.first,'inventory_worker',None),(self.s,'rejoin_inventory',False),
+                            (self.s,'parallel_inventory',False),(self.g.micom,'rear_view_active',True)]:
+            with patch.object(obj,key,val):
+                self.click(self.g.park95_ticket)
+                self.assertFalse(self.first.closed)
+                self.assertIs(self.s.phone,self.first)
+
+    def test_guarded_entry(self):
+        import os
+        from oasis90_drive import rejoin_trial,scan_trial
+        opts=dict(OASIS_PC52_GUIDE='prime95',OASIS_PC52_PRESENT='event',OASIS_PC52_SCAN='rejoin95')
+        with patch.dict(os.environ,opts):
+            self.assertTrue(scan_trial('bt-status') and rejoin_trial('bt-status'))
+            for edition in ('bt-guide','bt-rows','enhanced','basic'):
+                self.assertFalse(scan_trial(edition) or rejoin_trial(edition))
+            for key in opts:
+                with patch.dict(os.environ,{key:''}):
+                    self.assertFalse(scan_trial('bt-status') or rejoin_trial('bt-status'))
+            with patch.dict(os.environ,OASIS_PC52_SCAN='worker95'):
+                self.assertTrue(scan_trial('bt-status'))
+                self.assertFalse(rejoin_trial('bt-status'))
