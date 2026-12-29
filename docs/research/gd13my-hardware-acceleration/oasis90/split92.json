@@ -1,0 +1,270 @@
+{
+  "result": "sequence recorded",
+  "ready_s": 303.114,
+  "records": [
+    {
+      "step": "home",
+      "before": {
+        "enter": 0,
+        "leave": 0,
+        "snapshots": 0,
+        "band": 129,
+        "khz": 94500,
+        "revision": 0,
+        "reports": 1,
+        "touches": 7
+      },
+      "after": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 1,
+        "band": 129,
+        "khz": 94500,
+        "revision": 0,
+        "reports": 1,
+        "touches": 7
+      },
+      "change_ms": 0.0,
+      "tuned_ms": null,
+      "duration": 26.84,
+      "view": "home",
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "5fa31f4270dd23ff6af30ffaaa6ce11c1d2a32dd5f215f97929868a5c4363ce3",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "adf39da4e2ba19d219eb7b496de50c5f0c6bdb85892496974ed8e9c67296f5ba",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29"
+    },
+    {
+      "step": "touch-next",
+      "before": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 1,
+        "band": 129,
+        "khz": 94500,
+        "revision": 0,
+        "reports": 1,
+        "touches": 7
+      },
+      "after": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 2,
+        "band": 129,
+        "khz": 101100,
+        "revision": 1,
+        "reports": 2,
+        "touches": 14
+      },
+      "change_ms": 47.931,
+      "tuned_ms": 318.286,
+      "duration": 9.004,
+      "view": null,
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "b076a7df40d3f6fe1fe98aa25ada207e464f3a9d9744c4b4790f38e8b38f1fdd",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "0f7509f1b99f2d4dcf81e792755398e5677b64b648dc82e7daea71b2ecabe699",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "94e603b03b5d8ba882098b37363ff77591919095aa8ab839f0c99a31c70bf2bc"
+    },
+    {
+      "step": "touch-back",
+      "before": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 2,
+        "band": 129,
+        "khz": 101100,
+        "revision": 1,
+        "reports": 2,
+        "touches": 14
+      },
+      "after": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 3,
+        "band": 129,
+        "khz": 94500,
+        "revision": 2,
+        "reports": 3,
+        "touches": 21
+      },
+      "change_ms": 46.535,
+      "tuned_ms": 336.574,
+      "duration": 9.002,
+      "view": "home",
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "5fa31f4270dd23ff6af30ffaaa6ce11c1d2a32dd5f215f97929868a5c4363ce3",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "adf39da4e2ba19d219eb7b496de50c5f0c6bdb85892496974ed8e9c67296f5ba",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29"
+    },
+    {
+      "step": "panel-next",
+      "before": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 3,
+        "band": 129,
+        "khz": 94500,
+        "revision": 2,
+        "reports": 3,
+        "touches": 21
+      },
+      "after": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 4,
+        "band": 129,
+        "khz": 101100,
+        "revision": 3,
+        "reports": 4,
+        "touches": 21
+      },
+      "change_ms": 47.316,
+      "tuned_ms": 6.174,
+      "duration": 9.001,
+      "view": null,
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "b076a7df40d3f6fe1fe98aa25ada207e464f3a9d9744c4b4790f38e8b38f1fdd",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "0f7509f1b99f2d4dcf81e792755398e5677b64b648dc82e7daea71b2ecabe699",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "6fe82e57a7496d8f37529029dfcfd8e5d94d4c3c0642863e826e700fa0a09ff7"
+    },
+    {
+      "step": "panel-back",
+      "before": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 4,
+        "band": 129,
+        "khz": 101100,
+        "revision": 3,
+        "reports": 4,
+        "touches": 21
+      },
+      "after": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 5,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 21
+      },
+      "change_ms": 46.295,
+      "tuned_ms": 6.171,
+      "duration": 9.001,
+      "view": "home",
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "5fa31f4270dd23ff6af30ffaaa6ce11c1d2a32dd5f215f97929868a5c4363ce3",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "adf39da4e2ba19d219eb7b496de50c5f0c6bdb85892496974ed8e9c67296f5ba",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "a0f929f4c5698dac1dd10f59ddd431b8c2f8d5e9ae8ab895ac3c869b7128f82b"
+    },
+    {
+      "step": "map",
+      "before": {
+        "enter": 1,
+        "leave": 0,
+        "snapshots": 5,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 21
+      },
+      "after": {
+        "enter": 1,
+        "leave": 1,
+        "snapshots": 5,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 28
+      },
+      "change_ms": 45.083,
+      "tuned_ms": null,
+      "duration": 9.007,
+      "view": "position",
+      "map": "fa604463b11dd0c2c14eccebca9ea8f50d6dfee0a7f0f32d38b1a92552a5350a",
+      "fm": "36bad5483976afa0bf7b0c253bd214ea376c832f5382921bbe200f2bbf859d44",
+      "bar": "6d811d379ff39416199aa93b3fa9b870468a6421a2e5d50105ebf504538b3e28",
+      "media": "e0e80902b2fcbda26348d48377e32f4667644a34f084b9d083d3863fd9ad0cfb",
+      "foot": "abd22ae7dbb55bb096ad94c2908126ee46249bd6dbe8c96d3f87b96751855434",
+      "frame": "4ecbc18fe3a90534d74038df2feca9b0682d2d00de28b85f1b5a6196b81e7596"
+    },
+    {
+      "step": "return",
+      "before": {
+        "enter": 1,
+        "leave": 1,
+        "snapshots": 5,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 28
+      },
+      "after": {
+        "enter": 2,
+        "leave": 1,
+        "snapshots": 6,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 35
+      },
+      "change_ms": 127.657,
+      "tuned_ms": null,
+      "duration": 9.004,
+      "view": "home",
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "5fa31f4270dd23ff6af30ffaaa6ce11c1d2a32dd5f215f97929868a5c4363ce3",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "adf39da4e2ba19d219eb7b496de50c5f0c6bdb85892496974ed8e9c67296f5ba",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "a0f929f4c5698dac1dd10f59ddd431b8c2f8d5e9ae8ab895ac3c869b7128f82b"
+    },
+    {
+      "step": "pan",
+      "before": {
+        "enter": 2,
+        "leave": 1,
+        "snapshots": 6,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 35
+      },
+      "after": {
+        "enter": 2,
+        "leave": 1,
+        "snapshots": 6,
+        "band": 129,
+        "khz": 94500,
+        "revision": 4,
+        "reports": 5,
+        "touches": 69
+      },
+      "change_ms": 49.518,
+      "tuned_ms": null,
+      "duration": 9.037,
+      "view": "home",
+      "map": "75af3c8a1495029645fde146adc599828a550648d03b17e563cc8a60aa061675",
+      "fm": "5fa31f4270dd23ff6af30ffaaa6ce11c1d2a32dd5f215f97929868a5c4363ce3",
+      "bar": "805a0ded2c5a281949e055072e850ff84971ed7afe2c36a5661af24a9e8754a1",
+      "media": "adf39da4e2ba19d219eb7b496de50c5f0c6bdb85892496974ed8e9c67296f5ba",
+      "foot": "253aa6ff46af2bc8483c225686e689421b9cfc88244db00708c5e13f73371765",
+      "frame": "472962de78b5ea743ff3489af034031ee499b56a822bbfe7ab18bf1ef0e0f4a3"
+    }
+  ]
+}
