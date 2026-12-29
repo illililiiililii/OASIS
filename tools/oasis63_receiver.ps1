@@ -1,7 +1,13 @@
 # PC test only. Use the enrolled USB Samsung as the identity source.
 # No new pairings, volume writes, persistent identifiers or automatic playback.
 [CmdletBinding()]
-param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420)
+param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0)
+$owner=$null
+if($DesktopOwner){
+    $owner=Get-Process -Id $DesktopOwner -ErrorAction Stop
+    if(!$Open -or $owner.ProcessName -notin @('python','pythonw') -or
+       $owner.MainWindowTitle -notlike 'OASIS 90*PC50*'){throw 'OASIS desktop required'}
+}
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\oasis60_audio_sources.ps1" | Out-Null
 $kit=Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'Workspace\work\renew-26-rear-nav-check\android-usb-tools'
@@ -44,9 +50,10 @@ try {
     if([string]$result.Status -ne 'Success'){throw 'Open failed'}
     $stop=[DateTime]::UtcNow.AddSeconds($Seconds)
     # OpenAsync may succeed before the phone starts streaming. Keep this
-    # single authorized receiver available until the original deadline.
+    # single authorized receiver available while the manual desktop lives.
+    # Standalone runs always use the original bounded deadline.
     $lastState = ''
-    while([DateTime]::UtcNow -lt $stop){
+    while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
         $state = [string]$session.State
         if ($state -ne $lastState){
             Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"

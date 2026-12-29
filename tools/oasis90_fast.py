@@ -19,18 +19,24 @@ DRIVER90 = 'a0e7d5b410e70a04e9290fefda6bb3723b8733f7d64736817b0da639dfb47781'
 IDLE90 = 'bb38acb48ec0bf993695838b9edf6644ba355645cdbd8ff4758d788caadd9c94'
 
 
-def driver90(*, idle=False):
+EXTERNAL91 = ('f48b4f8ca98c6f3f9182cceea41fab12161e2354efa6490ca7b28042f810a877', 259072)
+
+
+def driver90(*, idle=False, external=False):
     from oasis90_drive import WORK
-    file = WORK.parent/('idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    if external and idle:
+        raise ValueError('separate comparison builds')
+    file = WORK.parent/('external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    if (sha256(data).hexdigest(), len(data)) != ((IDLE90, 259072) if idle else (DRIVER90, 258560)):
+    expected = EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
-def enroll(image, parts, sectors, *, usb_audio, idle=False):
+def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -50,7 +56,7 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False):
                                                       'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'))
     # Same two enrolled inputs as the reviewed A009 service workflow.
     # The driver's pinned trust and peer policy remain in force.
-    dll = driver90(idle=idle)
+    dll = driver90(idle=idle, external=external)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -103,6 +109,38 @@ def connect(stack, messages, port='1-1'):
         raise ValueError('삼성폰 일반 USB 모드와 포트 1-1, WinUSB 또는 ADB 점유를 확인하세요.') from e
     messages.put(('usb', '삼성폰 1-1 확인  ·  동의 후 홈의 Android Auto를 눌러 주세요'))
     return phone
+
+
+def receive_bt91(messages):
+    """Keep the already paired, USB-matched Windows receiver open with this desktop."""
+    from pathlib import Path
+    from threading import Thread
+    import os
+    import subprocess
+    exe = Path(os.environ['WINDIR']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    script = Path(__file__).resolve().with_name('oasis63_receiver.ps1')
+    args = [str(exe), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned',
+            '-File', str(script), '-Open', '-DesktopOwner', str(os.getpid())]
+    env = os.environ.copy()
+    env['PSModulePath'] = os.pathsep.join([str(exe.parent/'Modules'),
+                                          str(Path(os.environ['ProgramFiles'])/'WindowsPowerShell/Modules')])
+    def watch():
+        try:
+            with subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL, env=env,
+                                  creationflags=subprocess.CREATE_NO_WINDOW) as proc:
+                for line in proc.stdout:
+                    if line.startswith(b'receiver Opened '):
+                        metric('A2DP91', 'open')
+                        messages.put(('receiver', True))
+                    elif line.startswith(b'receiver Closed '):
+                        metric('A2DP91', 'closed')
+                        messages.put(('receiver', False))
+        except OSError:
+            pass
+        metric('A2DP91', 'ended')
+        messages.put(('receiver', False))
+    Thread(target=watch, name='oasis-a2dp', daemon=True).start()
 
 
 def fast_lcd(guest):
@@ -158,6 +196,10 @@ EVENTS = {
     b'OASIS authenticated GOODBYE reply.': 'goodbye',
     b'O62 quiet ping': 'background-ping',
     b'O62 quiet echo': 'background-echo',
+    b'O91 external music, PCM guidance.': 'external',
+    b'O91 focus denied.': 'focus-denied',
+    b'O91 focus granted.': 'focus-granted',
+    b'O91 focus release.': 'focus-release',
 }
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1
@@ -213,6 +255,8 @@ class Live:
             metric('AA90', event, self.clock_ticks(), round(monotonic()-self.boot_started, 3))
             if event in ('usb', 'bt'):
                 self.messages.put(('route', '음악 요청  ·  ' + ('USB' if event == 'usb' else '순정 BT')))
+            if event == 'external':
+                self.messages.put(('route', 'BT 음악  ·  USB 안내'))
             if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read'):
                 self.messages.put(('projection_active', event in ('frame', 'resume')))
             self.report_event90(event)

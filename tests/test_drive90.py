@@ -8,12 +8,13 @@ class Operator(unittest.TestCase):
         lines = (Path(__file__).resolve().parents[1] / 'OASIS90.cmd').read_text().splitlines()
         i, = [i for i, line in enumerate(lines) if line.startswith('choice /c 1234Q ')]
         self.assertEqual(lines[i+1:i+7], [
-            'if errorlevel 5 exit /b', 'if errorlevel 4 goto bt', 'if errorlevel 3 goto live',
+            'if errorlevel 5 exit /b', 'if errorlevel 4 goto pcm', 'if errorlevel 3 goto live',
             'if errorlevel 2 goto basic', 'if errorlevel 1 goto enhanced', 'exit /b 1'])
-        for name in ['enhanced', 'basic', 'live', 'bt', 'reference', 'bt-idle']:
+        for name in ['enhanced', 'basic', 'live', 'bt', 'reference', 'bt-idle', 'bt-pcm', 'bt-legacy']:
             label, = [line for line in lines if line.startswith(f'if /i "%~1"=="{name}" goto ')]
             target = lines[lines.index(':' + label.split()[-1]) + 1]
-            self.assertTrue(target.endswith('tools\\oasis90_drive.py ' + name))
+            mode = {'bt': 'bt-pcm', 'bt-legacy': 'bt'}.get(name, name)
+            self.assertTrue(target.endswith('tools\\oasis90_drive.py ' + mode))
 
     def test_native_and_scaled(self):
         self.assertEqual(viewport(800, 480), (0, 0, 800, 480))

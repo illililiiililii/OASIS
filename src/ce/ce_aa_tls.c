@@ -2215,7 +2215,13 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* MediaSinkService, PCM media, 48 kHz / 16-bit / two channels. */
         static const uint8_t audio_channel[] = {0x0a, 18, 8, I30_PROJECTION_AUDIO_CHANNEL,
             0x1a, 14, 8, O50_MEDIA_CODEC, 16, 3, 0x1a, 8, 8, 0x80, 0xf7, 2, 16, 16, 24, 2};
-#ifdef I30_BT_SCREEN_ONLY
+#ifdef OASIS_EXTERNAL91
+#if !defined(OASIS_SW_BT90) || !defined(I30_DEVICE_BUILD) || !defined(OASIS_ENROLLED) || !defined(I30_SHARED_AUDIO) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error PC91 needs the enrolled dual-route PC build with a real guidance output
+#endif
+        playback = i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
+        const int guidance91 = playback;
+#elif defined(I30_BT_SCREEN_ONLY)
         /* Do not offer a media sink that cannot play. The phone still
          * controls routing and may reject a display-only receiver. */
         playback = usb_audio && i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
@@ -2237,7 +2243,13 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         if (!usb_audio || !playback) return 0;
 #endif
 #endif
-#ifdef OASIS_GUIDE60
+#ifdef OASIS_EXTERNAL91
+        /* On the BT path the handset sends music to its A2DP peer.
+         * Advertise only PCM guidance; never accept a USB media session. */
+        const int media_codec = usb_audio ? O50_MEDIA_CODEC : 0;
+        if (!usb_audio)
+            OutputDebugStringW(L"O91 external music, PCM guidance.\r\n");
+#elif defined(OASIS_GUIDE60)
 #if !defined(OASIS_ENROLLED) || !defined(OASIS_FUSION58)
 #error PC-only service profile
 #endif
@@ -2255,7 +2267,11 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* Guidance only. System audio is deliberately not offered. */
         {
             int added = i30_trial_guidance_service(s->control + end, sizeof(s->control) - end,
+#ifdef OASIS_EXTERNAL91
+                                                   playback, guidance91);
+#else
                                                    playback, usb_audio);
+#endif
             if (added < 0) return 0;
             end += (unsigned)added;
         }

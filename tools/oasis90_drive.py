@@ -15,6 +15,7 @@ from oasis90_fast import metric
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
+    'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
     'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50',
     'bt': '고속 · 실폰 AA · 순정 BT  |  PC50',
     'live': '고속 · 실폰 AA  |  PC50',
@@ -22,7 +23,7 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-PHONE = frozenset(('live', 'bt', 'bt-idle'))
+PHONE = frozenset(('live', 'bt', 'bt-idle', 'bt-pcm'))
 
 
 def viewport(w, h):
@@ -75,6 +76,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
 
             machine_class = PhoneGuest
             phone = connect(stack, messages)
+            if edition == 'bt-pcm':
+                from oasis90_fast import receive_bt91
+                receive_bt91(messages)
         stack.enter_context(lab.hold(lab.STOCK, lab.MEDIA, journals))
         image = v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
                                       stack.enter_context(lab.STOCK.open('rb')))
@@ -86,7 +90,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
             install(image, parts, sectors, app, profile=50)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
-            enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle')
+            enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
+                   external=edition == 'bt-pcm')
         image.seek(0)
         lo = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image, first_lba=lo,
@@ -162,6 +167,8 @@ def launch(edition):
         tk.Label(bar, textvariable=var, bg='#13253a', fg='#bcdbfd').pack(side=side)
     from oasis90_input import TouchQueue
     messages, pointer, panel = ViewerMessages(), TouchQueue(), SimpleQueue()
+    receiver = None
+    selected_route = route.get()
     projected = False
     menu, closing = Event(), Event()
     rect, frame, picture, held = viewport(800, 480), None, None, None
@@ -265,6 +272,7 @@ def launch(edition):
             messages.put(('finished', None))
 
     def poll():
+        nonlocal selected_route, receiver
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -307,8 +315,16 @@ def launch(edition):
                     metric('navigation ready')
                 elif kind == 'projection_active':
                     projected = data
-                elif kind == 'route':
-                    route.set(data)
+                elif kind in ('route', 'receiver'):
+                    if kind == 'route':
+                        selected_route = data
+                    else:
+                        receiver = data
+                    if edition == 'bt-pcm' and 'BT' in selected_route:
+                        route.set({True: 'BT 연결됨', False: 'BT 미연결', None: 'BT 확인 중'}[receiver]
+                                  + (' · USB 안내' if '안내' in selected_route else ''))
+                    else:
+                        route.set(selected_route)
                 elif kind == 'fault':
                     note.set(data)
                 elif kind == 'usb':

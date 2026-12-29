@@ -182,6 +182,12 @@ typedef struct Projection {
     int input, input_open, input_bound, touch_enabled, pointer_down;
 #ifdef I30_CE_WAVE_NATIVE
     int playback, usb_audio, audio_focused;
+#ifdef OASIS_EXTERNAL91
+#if !defined(OASIS_PC_SW88) || defined(I30_DEVICE_BUILD) || !defined(I30_SHARED_AUDIO)
+#error Only the PC SW guidance trial uses the external media route
+#endif
+    int external91;
+#endif
     enum VideoState audio_state;
 #ifdef OASIS_LC50
     LC50 lc;
@@ -1114,7 +1120,11 @@ static int offer_stock_focus(Projection *video)
         return 1;
 #ifdef I30_CE_WAVE_NATIVE
 #ifndef OASIS_GUIDE60
-    if (video->usb_audio && video->playback && video->audio_state < CONFIGURED)
+    if (video->usb_audio && video->playback && video->audio_state < CONFIGURED
+#ifdef OASIS_EXTERNAL91
+        && !video->external91
+#endif
+        )
         return 1;
 #endif
 #endif
@@ -1727,6 +1737,11 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
     video->restore_focus = 0;
     video->media_grant = reply[3] == 6U;
 #endif
+#endif
+#ifdef OASIS_EXTERNAL91
+    if (video->external91)
+        OutputDebugStringW(request == 4U ? L"O91 focus release.\r\n" :
+            reply[3] == 3U ? L"O91 focus denied.\r\n" : L"O91 focus granted.\r\n");
 #endif
     FIELD_EVENT(video, "aa_audio_focus", request, reply[3]);
 #ifdef OASIS_MEDIA_REJOIN
@@ -2849,6 +2864,9 @@ static int capture_allowed(const Projection *video)
 {
     /* Channel discovery and SETUP are also needed on the stock Bluetooth
      * route. Only the user's USB audio selection permits taking WaveIn. */
+#ifdef OASIS_EXTERNAL91
+    if (video->external91) return 0;
+#endif
     if (!video->usb_audio || !video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
         video->granted_focus != PROJECTED || !video->window ||
         i30_projection_surface() != video->window)
@@ -3593,7 +3611,14 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef I30_CE_WAVE_NATIVE
     video.playback = playback;
+#ifdef OASIS_EXTERNAL91
+    /* The guidance channel uses the same foreground lease, preemption,
+     * WaveOut checks and cleanup as the full USB path. */
+    video.external91 = !usb_audio;
+    video.usb_audio = playback;
+#else
     video.usb_audio = usb_audio;
+#endif
 #else
     (void)playback;
     (void)usb_audio;
@@ -3777,8 +3802,12 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         }
 #endif
 #ifdef I30_CE_WAVE_NATIVE
-#ifdef OASIS_GUIDE60
-        if (channel == I30_PROJECTION_AUDIO_CHANNEL) {
+#if defined(OASIS_GUIDE60) || defined(OASIS_EXTERNAL91)
+        if (channel == I30_PROJECTION_AUDIO_CHANNEL
+#ifdef OASIS_EXTERNAL91
+            && video.external91
+#endif
+            ) {
             report_rejected_message(channel, flags, code);
             exit_reason = 10U;
             break;

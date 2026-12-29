@@ -1,0 +1,73 @@
+{
+  "previous": {
+    "samples": 68,
+    "media": 2,
+    "peak": 0.0,
+    "signal": 0
+  },
+  "local_start_and_pause": {
+    "samples": 68,
+    "media": 42,
+    "peak": 0.814717,
+    "signal": 41
+  },
+  "aa_resume": {
+    "samples": 125,
+    "media": 121,
+    "peak": 0.646392,
+    "signal": 120
+  },
+  "consecutive": 120,
+  "seconds": 139.663,
+  "max_sample_gap": 1.36,
+  "lcd_elapsed": 141.12,
+  "changed": 197,
+  "changed_fps": 1.396,
+  "lcd_deltas": [
+    10,
+    10,
+    8,
+    5,
+    5,
+    8,
+    8,
+    6,
+    8,
+    9,
+    9,
+    11,
+    10,
+    6,
+    6,
+    8,
+    9,
+    10,
+    7,
+    3,
+    8,
+    10,
+    10,
+    4,
+    4,
+    3,
+    2,
+    0
+  ],
+  "input_counts": [
+    82,
+    90,
+    99,
+    107,
+    115,
+    117
+  ],
+  "guest_speed": 0.4355,
+  "focus_counts": {
+    "inactive": 4,
+    "quiet": 1,
+    "concurrent": 120
+  },
+  "auth": 1,
+  "release": 0,
+  "rejection": 0
+}

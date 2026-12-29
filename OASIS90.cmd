@@ -11,14 +11,16 @@ set "TMP=%TEMP%"
 set "VENV=%LOCALAPPDATA%\i30-phase2-venv\Scripts"
 if not exist "%VENV%\pythonw.exe" exit /b 1
 if /i "%~1"=="live" goto live
-if /i "%~1"=="bt" goto bt
+if /i "%~1"=="bt" goto pcm
+if /i "%~1"=="bt-legacy" goto bt
 if /i "%~1"=="bt-idle" goto idle
+if /i "%~1"=="bt-pcm" goto pcm
 if /i "%~1"=="basic" goto basic
 if /i "%~1"=="enhanced" goto enhanced
 if /i "%~1"=="reference" goto reference
-choice /c 1234Q /m "OASIS 90   [1] Enhanced PC50   [2] Basic   [3] AA USB music   [4] AA stock BT (USB 1-1)   [Q] Quit"
+choice /c 1234Q /m "OASIS 90   [1] Enhanced PC50   [2] Basic   [3] AA USB music   [4] AA BT music + USB guidance (USB 1-1)   [Q] Quit"
 if errorlevel 5 exit /b
-if errorlevel 4 goto bt
+if errorlevel 4 goto pcm
 if errorlevel 3 goto live
 if errorlevel 2 goto basic
 if errorlevel 1 goto enhanced
@@ -31,6 +33,9 @@ start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py enhanced
 exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
+exit /b
+:pcm
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-pcm
 exit /b
 :idle
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-idle

@@ -45,6 +45,23 @@ class Routes(unittest.TestCase):
             self.assertEqual(audio.summarize(AUDIO.replace('(speaker)',actual))['music_route'],[tag])
         self.assertTrue(all(x is None for x in audio.summarize('Permission denied').values()))
 
+    def test_nested_device_focus_is_current_only(self):
+        stream = """Audio Focus stack entries (last is top of stack):
+MultiFocusStack:
+size: 3
+device: 1
+------------------------------
+device: 2
+  source:PRIVATE -- gain: GAIN -- loss: none -- usage=USAGE_MEDIA flags=0
+------------------------------
+device: 3
+  source:PRIVATE -- gain: GAIN -- loss: loss -- usage=USAGE_MEDIA
+No external focus policy
+Event log: focus
+  source:PRIVATE -- gain: GAIN -- loss: none -- usage=USAGE_MEDIA
+"""
+        self.assertEqual(audio.summarize(stream)['focus'], dict(active_focus=1, media_focus=1))
+
     def test_live_ce_only(self):
         self.assertEqual(audio.snapshot(self.path)['event_s'],104)
         self.rows[-1]['event']='end'

@@ -38,6 +38,10 @@ def summarize(audio):
             block = 'stream'
         elif line.startswith('- stream_'):
             block = None
+        elif block == 'focus' and re.match(r'^(?:multifocusstack\b|size\b|device\b|-{3,}$)', line):
+            # Samsung nests current source rows under unindented per-device headings.
+            # Stop on any other top-level heading, including the historical log.
+            continue
         elif row and not row[0].isspace():
             block = None
         elif block == 'stream' and line.startswith('devices:'):

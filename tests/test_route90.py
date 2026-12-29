@@ -88,3 +88,19 @@ class Route(unittest.TestCase):
         self.assertEqual(len(notes), 4)
         for want, got in zip(('수신 중단', '새 AA 연결', '연결 완료', '영상 종료'), notes, strict=True):
             self.assertIn(want, got)
+
+    @patch('oasis90_fast.metric')
+    def test_external_is_not_a_playback_confirmation(self, log):
+        by_event = {v: k for k, v in EVENTS.items()}
+        run = Status()
+        for key in ('attach', 'bt', 'external', 'auth', 'focus-release',
+                    'frame', 'focus-granted', 'focus-release', 'focus-denied'):
+            run.uart.output.extend(by_event[key])
+            run.service_usb_test()
+        msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+        self.assertEqual([v for k,v in msgs if k == 'route'][-1], 'BT 음악  ·  USB 안내')
+        self.assertEqual([v for k,v in msgs if k == 'projection_active'], [True])
+        self.assertEqual(run.counts90['focus-release'], 2)
+        self.assertEqual(run.counts90['focus-granted'], 1)
+        self.assertEqual(run.counts90['focus-denied'], 1)
+        self.assertNotIn('음악 재생 중', str(msgs))
