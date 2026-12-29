@@ -49,6 +49,27 @@ class Boundaries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 active(bad.replace(b'bt-ready',b'bt-status'))
 
+    def test_terminal_report_precedes_cleanup(self):
+        for code in (b'guide-6', b'end-D', b'end-2'):
+            for extra in (b'',b'AA90 resume\n',b'AA90 frame\n'):
+                with self.subTest(code=code,extra=extra),self.assertRaises(ValueError):
+                    active(LOG+b'AA90 '+code+b'\n'+extra)
+        self.assertEqual(active(LOG+b'AA90 read-timeout\n'),active(LOG))
+
+    def test_checked_rear_preparation_requires_exact_standby(self):
+        prefix=b'rear94 115646 7.926\n'
+        body=LOG.replace(b'bt-pcm 10 0',b'bt-status 342565 0\nphone92 claimed').replace(
+            b'pictures91',b'video92 11.42 1 0 34 0 2.5 3.2\npictures91')
+        good=prefix+body
+        self.assertEqual(active(good),active(body))
+        self.assertEqual(active(good.replace(b'\n',b'\r\n')),active(body))
+        for bad in (body+prefix,prefix+good,prefix+LOG,good.replace(b'phone92 claimed\n',b''),
+                    good.replace(b'115646',b'115645'),good.replace(b'7.926',b'0.0'),
+                    good.replace(b'342565',b'342564'),good.replace(b'bt-status',b'bt-guide'),
+                    good.replace(b'AA90 auth',b'absent'),good.replace(b'video92',b'absent')):
+            with self.assertRaises(ValueError):
+                active(bad)
+
     def test_quick_desktop_requires_matching_active_video(self):
         quick = LOG.replace(b'bt-pcm',b'bt-fast')
         with self.assertRaises(ValueError):

@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[2] / 'Workspace' / 'astra90'
 
 def active(data):
     """Reject a stale session even between two five-second counter reports."""
+    # Only the independently checked PC52 rear build prints a layout
+    # receipt before the seed. It has no receiver or phone at that point.
+    if b'rear94 ' in data:
+        receipt = re.match(rb'rear94 115646 ((?:0|[1-9][0-9]{0,4})\.[0-9]{1,3})\r?\n'
+                           rb'(?=seed ready bt-status 342565 0\r?\n)', data)
+        if not receipt or data.count(b'rear94 ') != 1 or not float(receipt[1]) > 0:
+            raise ValueError('unexpected rear layout')
+        data = data[receipt.end():]
     # The receiver can open before the CE overlay finishes loading.
     header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast|ready|uyvy|rows|guide|status) \d+ 0\r?\n', data)
     if not header or data.count(b'seed ready ') != 1:
@@ -46,7 +54,8 @@ def active(data):
                 boundary += 1
         elif fields[0] == b'AA90' and len(fields) > 1:
             key = fields[1]
-            if key in (b'cleanup',b'release',b'goodbye',b'receive',b'attach',b'incomplete',b'usb',
+            if key.startswith((b'end-',b'guide-')) or key in (
+                       b'cleanup',b'release',b'goodbye',b'receive',b'attach',b'incomplete',b'usb',
                        b'rejected',b'output',b'read',b'version-failed'):
                 external = playing_surface = False
                 current_auth = current_frame = False
