@@ -1,0 +1,347 @@
+{
+  "hz": 32768,
+  "runs": [
+    {
+      "name": "DrainPair2",
+      "digest": "cc93412a849683abfad7c6ae9d626d80c1617b9ebffdb9b7db586607d17b3a4b",
+      "chain_passed": true,
+      "overlap": {
+        "36": 30,
+        "37": 10,
+        "45": 15
+      },
+      "weak": [
+        39
+      ],
+      "video_ms": [
+        728.267,
+        230.418,
+        277.03,
+        279.985,
+        468.619,
+        265.707,
+        277.093,
+        310.558,
+        772.676,
+        382.452
+      ],
+      "first_read_ticks": [
+        0,
+        767,
+        960,
+        1057,
+        2861,
+        781,
+        780,
+        768,
+        857,
+        1004
+      ],
+      "first_read_median_ms": 24.994,
+      "first_read38_ms": 87.311,
+      "waiting_for_video37_ms": 85.175,
+      "controller_empty_ticks": [
+        -9335,
+        3148,
+        37091
+      ],
+      "relative_ticks": {
+        "video37_queued": -672,
+        "video37_ack": 2791,
+        "audio38_first_read": 2861,
+        "audio38_final_read": 2919,
+        "audio38_ack": 3414,
+        "stages": [
+          [
+            74,
+            3043
+          ],
+          [
+            78,
+            3076
+          ],
+          [
+            79,
+            3287
+          ],
+          [
+            11,
+            3288
+          ],
+          [
+            72,
+            3353
+          ],
+          [
+            73,
+            3375
+          ]
+        ]
+      },
+      "linked": [
+        {
+          "block": 39,
+          "input": 94208,
+          "matched_calls": 2,
+          "dry_tick": 18235493,
+          "restart": 18236978,
+          "nonzero_call": 18238586,
+          "gain_after": 1,
+          "remaining": 939,
+          "peaks": [
+            32767,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DirectPair1",
+      "digest": "3c4d722f1a055f020abac97b19db5023a6fee0266e8d5b6ecf627ac36de0334d",
+      "chain_passed": false,
+      "overlap": {
+        "36": 30,
+        "37": 10,
+        "45": 16
+      },
+      "weak": [
+        39
+      ],
+      "video_ms": [
+        766.564,
+        216.903,
+        254.429,
+        289.434,
+        426.4,
+        227.864,
+        253.177,
+        256.902,
+        444.224,
+        295.161
+      ],
+      "first_read_ticks": [
+        0,
+        791,
+        997,
+        1037,
+        2691,
+        754,
+        808,
+        796,
+        928,
+        983
+      ],
+      "first_read_median_ms": 26.489,
+      "first_read38_ms": 82.123,
+      "waiting_for_video37_ms": 80.017,
+      "controller_empty_ticks": [
+        -9468,
+        2947
+      ],
+      "relative_ticks": {
+        "video37_queued": -738,
+        "video37_ack": 2622,
+        "audio38_first_read": 2691,
+        "audio38_final_read": 2750,
+        "audio38_ack": 3250,
+        "stages": [
+          [
+            74,
+            2874
+          ],
+          [
+            78,
+            2969
+          ],
+          [
+            79,
+            3122
+          ],
+          [
+            11,
+            3123
+          ],
+          [
+            72,
+            3188
+          ],
+          [
+            73,
+            3210
+          ]
+        ]
+      },
+      "linked": null
+    },
+    {
+      "name": "DrainPairPage1",
+      "digest": "8b166b9d164a8465e0dc68bb86f0e286d668f3cb15c0a27328efde4f6ad0d7ff",
+      "chain_passed": true,
+      "overlap": {
+        "36": 30,
+        "37": 10,
+        "45": 17
+      },
+      "weak": [
+        39
+      ],
+      "video_ms": [
+        740.559,
+        192.448,
+        240.835,
+        271.454,
+        426.042,
+        238.793,
+        262.37,
+        286.141,
+        460.818,
+        334.072
+      ],
+      "first_read_ticks": [
+        0,
+        773,
+        983,
+        1015,
+        2809,
+        793,
+        788,
+        777,
+        874,
+        975
+      ],
+      "first_read_median_ms": 25.436,
+      "first_read38_ms": 85.724,
+      "waiting_for_video37_ms": 83.527,
+      "controller_empty_ticks": [
+        -9267,
+        3082,
+        40180
+      ],
+      "relative_ticks": {
+        "video37_queued": -604,
+        "video37_ack": 2737,
+        "audio38_first_read": 2809,
+        "audio38_final_read": 2868,
+        "audio38_ack": 3363,
+        "stages": [
+          [
+            74,
+            2992
+          ],
+          [
+            78,
+            3086
+          ],
+          [
+            79,
+            3235
+          ],
+          [
+            11,
+            3236
+          ],
+          [
+            72,
+            3302
+          ],
+          [
+            73,
+            3323
+          ]
+        ]
+      },
+      "linked": [
+        {
+          "block": 39,
+          "input": 94208,
+          "matched_calls": 2,
+          "dry_tick": 18207273,
+          "restart": 18208758,
+          "nonzero_call": 18210367,
+          "gain_after": 1,
+          "remaining": 939,
+          "peaks": [
+            32767,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DrainPairRows1",
+      "digest": "3a266b51b73a120800effe001fe9c0870505745713507656549defec0f7914bd",
+      "chain_passed": true,
+      "overlap": {
+        "36": 30,
+        "37": 10,
+        "45": 17
+      },
+      "weak": [],
+      "video_ms": [
+        724.908,
+        229.647,
+        223.353,
+        215.249,
+        293.052,
+        587.117,
+        318.131,
+        335.537,
+        289.824,
+        338.246
+      ],
+      "first_read_ticks": [
+        0,
+        581,
+        754,
+        748,
+        580,
+        531,
+        548,
+        514,
+        745,
+        716
+      ],
+      "first_read_median_ms": 17.715,
+      "first_read38_ms": 17.7,
+      "waiting_for_video37_ms": 15.411,
+      "controller_empty_ticks": [
+        -7347,
+        39369
+      ],
+      "relative_ticks": {
+        "video37_queued": -671,
+        "video37_ack": 505,
+        "audio38_first_read": 580,
+        "audio38_final_read": 639,
+        "audio38_ack": 3134,
+        "stages": [
+          [
+            74,
+            2176
+          ],
+          [
+            78,
+            2219
+          ],
+          [
+            79,
+            3010
+          ],
+          [
+            11,
+            3011
+          ],
+          [
+            72,
+            3076
+          ],
+          [
+            73,
+            3095
+          ]
+        ]
+      },
+      "linked": []
+    }
+  ]
+}

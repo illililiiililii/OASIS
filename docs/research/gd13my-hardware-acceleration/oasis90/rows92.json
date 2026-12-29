@@ -1,0 +1,88 @@
+{
+  "provider": "6426e5f4be92c1fce20b900cb199ba52236a12acd0b80b80e57c8becbcdfb7c9",
+  "builds": [
+    {
+      "digest": "771c9d6724dcf84c20b1ef59f967edbe54ddcd560192a368bffe78314f639d04",
+      "rva": 10876,
+      "size": 33280
+    },
+    {
+      "digest": "f26008d6ffb6ead607dc20bdb9715f9e7d6f493fc7942f9c9f50804b24c7701d",
+      "rva": 10876,
+      "size": 33280
+    }
+  ],
+  "pictures_per_batch": 12,
+  "batches": [
+    {
+      "trial": false,
+      "ms": [
+        63.72963,
+        49.47917
+      ]
+    },
+    {
+      "trial": true,
+      "ms": [
+        30.27036,
+        29.94792
+      ]
+    },
+    {
+      "trial": true,
+      "ms": [
+        29.0787,
+        22.13542
+      ]
+    },
+    {
+      "trial": false,
+      "ms": [
+        54.84652,
+        45.57292
+      ]
+    },
+    {
+      "trial": false,
+      "ms": [
+        48.26232,
+        41.66667
+      ]
+    },
+    {
+      "trial": true,
+      "ms": [
+        29.06341,
+        18.22917
+      ]
+    },
+    {
+      "trial": true,
+      "ms": [
+        29.23471,
+        23.4375
+      ]
+    },
+    {
+      "trial": false,
+      "ms": [
+        54.9187,
+        42.96875
+      ]
+    }
+  ],
+  "order": [
+    "wall",
+    "thread_cpu"
+  ],
+  "median_ms": [
+    [
+      54.88261,
+      44.270835000000005
+    ],
+    [
+      29.156705000000002,
+      22.786459999999998
+    ]
+  ]
+}

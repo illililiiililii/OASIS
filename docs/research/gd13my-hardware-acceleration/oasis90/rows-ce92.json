@@ -1,0 +1,422 @@
+{
+  "expected": {
+    "frames": 42,
+    "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+    "uyvy": "b9276c106039066f999e088b1591eb7a07232f76f90b52478aaea95f74cb6368"
+  },
+  "previous": {
+    "tag": "mtls89p92videoPendingDrainPair2",
+    "digest": "cc93412a849683abfad7c6ae9d626d80c1617b9ebffdb9b7db586607d17b3a4b",
+    "elapsed_s": 261.009,
+    "cpu_s": 247.531,
+    "identical_au_and_surfaces": 42,
+    "ack_ms_median": 308.316,
+    "ack_ms_max": 1106.48,
+    "wave_bytes": 540672,
+    "aac": 66,
+    "guidance": 12,
+    "aac_total_ticks": 101550,
+    "aac_guest_speed": 0.162,
+    "host92": {
+      "backend": "UYVY",
+      "converted": 42,
+      "arm_fallback": 0,
+      "color_ms": 1034.611,
+      "uyvy": "b9276c106039066f999e088b1591eb7a07232f76f90b52478aaea95f74cb6368",
+      "frames": 42,
+      "sessions": 1,
+      "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+      "decode_ms": 47.135,
+      "service_ms": 646.481
+    },
+    "shift11": [
+      39
+    ],
+    "driver": {
+      "found": 210,
+      "missing": [],
+      "duplicates": [],
+      "out_of_order": 0
+    },
+    "bus": {
+      "found": 204,
+      "missing": [
+        0,
+        35
+      ],
+      "duplicates": [],
+      "out_of_order": 0
+    },
+    "idle_in": 70,
+    "elapsed_utc_ms": [
+      [
+        1291,
+        3000
+      ]
+    ],
+    "dry": 3,
+    "weak": [
+      {
+        "block": 39,
+        "input": 94208,
+        "matched_calls": 2,
+        "dry_tick": 18235493,
+        "restart": 18236978,
+        "nonzero_call": 18238586,
+        "gain_after": 1,
+        "remaining": 939,
+        "peaks": [
+          32767,
+          16
+        ]
+      }
+    ],
+    "windows": [
+      {
+        "block": 0,
+        "bus": [
+          null,
+          null,
+          null
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 64,
+            "entry": [
+              2,
+              1,
+              0
+            ],
+            "exit": [
+              4,
+              1,
+              -939
+            ],
+            "peak_in": 2227,
+            "peak_out": 2
+          },
+          {
+            "offset": 64,
+            "frames": 960,
+            "entry": [
+              4,
+              1,
+              -939
+            ],
+            "exit": [
+              4,
+              22,
+              0
+            ],
+            "peak_in": 30743,
+            "peak_out": 152
+          }
+        ],
+        "aligned": null
+      },
+      {
+        "block": 35,
+        "bus": [
+          null,
+          null,
+          null
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 64,
+            "entry": [
+              2,
+              1,
+              0
+            ],
+            "exit": [
+              4,
+              1,
+              -939
+            ],
+            "peak_in": 372,
+            "peak_out": 1
+          },
+          {
+            "offset": 64,
+            "frames": 960,
+            "entry": [
+              4,
+              1,
+              -939
+            ],
+            "exit": [
+              4,
+              22,
+              0
+            ],
+            "peak_in": 25990,
+            "peak_out": 157
+          }
+        ],
+        "aligned": null
+      },
+      {
+        "block": 37,
+        "bus": [
+          95646,
+          95927,
+          96216
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 96,
+            "entry": [
+              4,
+              1046,
+              0
+            ],
+            "exit": [
+              4,
+              1142,
+              0
+            ],
+            "peak_in": 16618,
+            "peak_out": 9173
+          },
+          {
+            "offset": 96,
+            "frames": 928,
+            "entry": [
+              4,
+              1142,
+              0
+            ],
+            "exit": [
+              5,
+              2048,
+              0
+            ],
+            "peak_in": 32767,
+            "peak_out": 26756
+          }
+        ],
+        "aligned": {
+          "block": 37,
+          "driver": 86016,
+          "lag": 9569,
+          "gain": 0.7300729,
+          "correlation": 0.98731,
+          "peaks": [
+            32767,
+            26756
+          ],
+          "max_residual_at_shift11": 26741
+        }
+      }
+    ],
+    "au36": {
+      "queue": 18230310,
+      "wake": 18230381,
+      "done": 18230522,
+      "owner": 18230523
+    }
+  },
+  "current": {
+    "tag": "mtls89p92videoPendingDrainPairRows1",
+    "digest": "3a266b51b73a120800effe001fe9c0870505745713507656549defec0f7914bd",
+    "elapsed_s": 281.076,
+    "cpu_s": 265.594,
+    "identical_au_and_surfaces": 42,
+    "ack_ms_median": 286.144,
+    "ack_ms_max": 1368.757,
+    "wave_bytes": 512000,
+    "aac": 66,
+    "guidance": 12,
+    "aac_total_ticks": 92700,
+    "aac_guest_speed": 0.1437,
+    "host92": {
+      "backend": "UYVY",
+      "converted": 42,
+      "arm_fallback": 0,
+      "color_ms": 1539.956,
+      "uyvy": "b9276c106039066f999e088b1591eb7a07232f76f90b52478aaea95f74cb6368",
+      "frames": 42,
+      "sessions": 1,
+      "i420": "f4513db4b3a308595624d10a856e73f0f8f38453196b95fea42df71eb1931f38",
+      "decode_ms": 44.594,
+      "service_ms": 681.695
+    },
+    "shift11": [],
+    "driver": {
+      "found": 210,
+      "missing": [],
+      "duplicates": [],
+      "out_of_order": 0
+    },
+    "bus": {
+      "found": 204,
+      "missing": [
+        0,
+        35
+      ],
+      "duplicates": [],
+      "out_of_order": 0
+    },
+    "idle_in": 74,
+    "elapsed_utc_ms": [
+      [
+        1290,
+        3000
+      ]
+    ],
+    "dry": 2,
+    "weak": [],
+    "windows": [
+      {
+        "block": 0,
+        "bus": [
+          null,
+          null,
+          null
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 64,
+            "entry": [
+              2,
+              1,
+              0
+            ],
+            "exit": [
+              4,
+              1,
+              -939
+            ],
+            "peak_in": 2227,
+            "peak_out": 2
+          },
+          {
+            "offset": 64,
+            "frames": 960,
+            "entry": [
+              4,
+              1,
+              -939
+            ],
+            "exit": [
+              4,
+              22,
+              0
+            ],
+            "peak_in": 30743,
+            "peak_out": 152
+          }
+        ],
+        "aligned": null
+      },
+      {
+        "block": 35,
+        "bus": [
+          null,
+          null,
+          null
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 64,
+            "entry": [
+              2,
+              1,
+              0
+            ],
+            "exit": [
+              4,
+              1,
+              -939
+            ],
+            "peak_in": 372,
+            "peak_out": 1
+          },
+          {
+            "offset": 64,
+            "frames": 960,
+            "entry": [
+              4,
+              1,
+              -939
+            ],
+            "exit": [
+              4,
+              22,
+              0
+            ],
+            "peak_in": 25990,
+            "peak_out": 157
+          }
+        ],
+        "aligned": null
+      },
+      {
+        "block": 37,
+        "bus": [
+          87326,
+          87607,
+          87896
+        ],
+        "calls": [
+          {
+            "offset": 0,
+            "frames": 96,
+            "entry": [
+              4,
+              1046,
+              0
+            ],
+            "exit": [
+              4,
+              1142,
+              0
+            ],
+            "peak_in": 16618,
+            "peak_out": 9173
+          },
+          {
+            "offset": 96,
+            "frames": 928,
+            "entry": [
+              4,
+              1142,
+              0
+            ],
+            "exit": [
+              5,
+              2048,
+              0
+            ],
+            "peak_in": 32767,
+            "peak_out": 26756
+          }
+        ],
+        "aligned": {
+          "block": 37,
+          "driver": 76800,
+          "lag": 10465,
+          "gain": 0.7300729,
+          "correlation": 0.98731,
+          "peaks": [
+            32767,
+            26756
+          ],
+          "max_residual_at_shift11": 26741
+        }
+      }
+    ],
+    "au36": {
+      "queue": 18148657,
+      "wake": 18148729,
+      "done": 18148869,
+      "owner": 18148870
+    }
+  }
+}

@@ -293,7 +293,7 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False):
+def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False):
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
@@ -307,6 +307,20 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     if host92 is not None:
         from host92_video import install
         install(host92,image,parts,sectors,color=color,packed=packed)
+        assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+    if rows92:
+        from build92_rows import compile_nav, ORIGINAL, ROWS
+        assert host92 is not None and color and packed and not renderer and art is None
+        nav=prefix+'i30nav.dll'
+        old,_=compile_nav(False)
+        new,_=compile_nav(True)
+        assert len(old)==len(new) and sha256(old).hexdigest()==DYNAMIC[SW/'i30nav.dll']==ORIGINAL
+        with mount(image,parts,sectors,0,True) as fs:
+            assert fs.readbytes(nav)==old
+            with fs.openbin(nav,'r+') as stream:
+                assert stream.write(new)==len(old)
+        with mount(image,parts,sectors,0) as fs:
+            assert fs.readbytes(nav)==new
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
@@ -323,6 +337,8 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             fs.writebytes(prefix+name,item)
     with mount(image,parts,sectors,0) as fs:
         assert fs.readbytes(dest)==dll and all(fs.readbytes(prefix+n)==x for n,x in files.items())
+        if rows92:
+            assert sha256(fs.readbytes(nav)).hexdigest()==ROWS
     with mount(image,parts,sectors,2,True) as fs:
         assert not fs.exists('/i30-aa-neon-bgra.opt') and not fs.exists('/i30-aa-accel.opt')
         marker='/i30-aa-usb-audio.opt'
@@ -403,7 +419,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from build92_host import build
             from host92_video import VideoDevice
             fixture=build(color=color,packed=packed)
-        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,color=color,packed=packed)
+        rows92=tag.startswith('mtls89p92videoPendingDrainPairRows')
+        if rows92:
+            assert virtual_video and hold and kind=='drain92' and packed and not home
+        card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
+                                           color=color,packed=packed,rows92=rows92)
         if tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'
@@ -522,6 +542,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000
         if virtual_video:
             summary['host92']=service92.finish()
+            if rows92:
+                from build92_rows import ROWS
+                assert peer.paired92 and not page_trial
+                summary['rows92']=ROWS
             if page_trial:
                 from page92_pc import PIN as page_pin
                 assert service92.pages is not None

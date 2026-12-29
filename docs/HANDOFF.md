@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 30일 00:14 KST · [화면 복사](research/gd13my-hardware-acceleration/oasis90/COLOR92.md) 가상 CE 42장 일치. 음악 38번째 USB 첫 읽기 87.31→17.70ms, 추가 감쇠 미발생 1회. 실폰은 기존 live10 유지.
+
 - 12월 30일 00:08 KST · [FM에서 메뉴 전환](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 첫 관측은 9초 뒤에도 FM. 2픽셀 변화를 메뉴로 인정하지 않는다. 실폰 live10과 별도 실행.
 
 - 23:58 KST · [페이지 조회 대조](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상 CE 출력 42장, 믹서 198건 일치. 최장 ACK와 전체 시간이 늘어 사용자 창에는 미적용.

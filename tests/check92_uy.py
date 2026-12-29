@@ -41,9 +41,15 @@ def compare(tag):
         raise ValueError('new PC test required')
     expected=reference()
     page=tag.startswith(prefix+'DrainPairPage')
-    paired=page or tag.startswith(prefix+'DirectPair')
+    rows=tag.startswith(prefix+'DrainPairRows')
+    paired=page or rows or tag.startswith(prefix+'DirectPair')
     base=prefix+('DrainPair2' if paired else 'Sync1' if direct else '4')
     assert read(ROOT/base/'closed89.json')['kind']==('drain92' if paired else 'wire' if direct else 'retire')
+    if rows:
+        from build92_rows import ROWS
+        trial=read(ROOT/tag/'closed89.json')
+        assert trial['rows92']==ROWS and 'page92' not in trial
+        assert 'rows92' not in read(ROOT/base/'closed89.json')
     if page:
         from page92_pc import PIN
         assert read(ROOT/tag/'closed89.json')['page92']==PIN
