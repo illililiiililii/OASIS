@@ -1,0 +1,13 @@
+{
+  "tag": "mtls89p92fault1",
+  "digest": "4be9d38e09b8aee5740df8f0876dd422b595f5f14d8201aa307a9d25f56e46af",
+  "input_calls": 298,
+  "output_calls": 298,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 2,
+  "first_sound": [
+    6144,
+    112640
+  ],
+  "linked": []
+}

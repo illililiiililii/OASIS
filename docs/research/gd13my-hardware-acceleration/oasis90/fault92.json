@@ -1,0 +1,258 @@
+{
+  "menu": [
+    {
+      "tag": "alone89mapTime90Python",
+      "verdict": "FAIL initial home deadline",
+      "checked_png": 7,
+      "different": {
+        "station.png": [
+          [
+            321,
+            16,
+            323,
+            17
+          ],
+          2
+        ]
+      },
+      "settings_diff": 0,
+      "first_lcd_frame": 26.972,
+      "navigation_ready": 310.8,
+      "cpu_s": 335.609,
+      "initial_guest_s": 29.9549,
+      "elapsed_s": 352.5242,
+      "next_screen_ms": [
+        1659.99,
+        3612.1,
+        90.55,
+        112.73,
+        100.33
+      ],
+      "confirmation_ms": [
+        7487.06,
+        7459.99,
+        3164.99,
+        2377.85,
+        3137.68
+      ]
+    },
+    {
+      "tag": "alone89mapTime90Fast",
+      "verdict": "FAIL initial home deadline",
+      "checked_png": 7,
+      "different": {},
+      "settings_diff": 0,
+      "first_lcd_frame": 28.73,
+      "navigation_ready": 291.897,
+      "cpu_s": 314.234,
+      "initial_guest_s": 30.2348,
+      "elapsed_s": 330.1001,
+      "next_screen_ms": [
+        1615.67,
+        2964.79,
+        86.13,
+        109.53,
+        185.02
+      ],
+      "confirmation_ms": [
+        6096.18,
+        6540.87,
+        2528.21,
+        2854.63,
+        3418.36
+      ]
+    },
+    {
+      "tag": "alone89mapSample921",
+      "verdict": "FAIL initial home deadline",
+      "checked_png": 7,
+      "different": {},
+      "settings_diff": 0,
+      "first_lcd_frame": 24.922,
+      "navigation_ready": 291.658,
+      "cpu_s": 318.969,
+      "initial_guest_s": 31.067,
+      "elapsed_s": 335.1788,
+      "next_screen_ms": [
+        1312.46,
+        2905.87,
+        80.34,
+        138.69,
+        168.84
+      ],
+      "confirmation_ms": [
+        8863.77,
+        6985.72,
+        3028.1,
+        2288.37,
+        3282.2
+      ]
+    },
+    {
+      "tag": "alone89mapFault921",
+      "verdict": "FAIL initial home deadline",
+      "checked_png": 7,
+      "different": {},
+      "settings_diff": 0,
+      "first_lcd_frame": 24.841,
+      "navigation_ready": 264.678,
+      "cpu_s": 285.203,
+      "initial_guest_s": 29.3307,
+      "elapsed_s": 300.9686,
+      "next_screen_ms": [
+        1483.47,
+        2574.15,
+        141.33,
+        104.79,
+        90.55
+      ],
+      "confirmation_ms": [
+        6853.3,
+        6002.94,
+        2521.15,
+        2118.65,
+        2369.26
+      ]
+    }
+  ],
+  "sample": {
+    "n": 22058,
+    "top": [
+      [
+        "unicorn.py.emu_start",
+        16897
+      ],
+      [
+        "oasis89_cp.py.sample",
+        2791
+      ],
+      [
+        "oasis89_cp.py.store",
+        821
+      ],
+      [
+        "ImageFile.py._encode_tile",
+        399
+      ],
+      [
+        "unicorn.py._do_reg_write",
+        344
+      ],
+      [
+        "unicorn.py.mem_read",
+        260
+      ],
+      [
+        "Image.py.new",
+        234
+      ],
+      [
+        "oasis_perf_snapshot.py.__call__",
+        82
+      ],
+      [
+        "Image.py.frombytes",
+        65
+      ],
+      [
+        "gd13my_software_gl.py.call",
+        49
+      ]
+    ]
+  },
+  "threads": {
+    "wall": 8.013,
+    "core": [
+      63.8,
+      2.9,
+      69.1,
+      0.8,
+      30.6,
+      36.5,
+      32.5,
+      19.0,
+      30.5,
+      18.1,
+      16.9,
+      6.4
+    ],
+    "live": {
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "pct": 101.01,
+      "top3": [
+        97.3,
+        1.36,
+        0.78
+      ],
+      "threads": 26,
+      "rss_mib": 403.4,
+      "handles": 522
+    },
+    "trial": {
+      "affinity": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "pct": 96.91,
+      "top3": [
+        96.52,
+        0.39,
+        0.0
+      ],
+      "threads": 5,
+      "rss_mib": 758.7,
+      "handles": 261
+    }
+  },
+  "stream": [
+    {
+      "tag": "mtls89p901",
+      "digest": "b50d6684d4974e86d6c5ac0846fcbbe0ec87254a735cfc43f29fce482dd468ca",
+      "elapsed_s": 334.559,
+      "cpu_s": 317.547,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 1348.473,
+      "ack_ms_max": 2494.379,
+      "wave_bytes": 872448,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 159825,
+      "aac_guest_speed": 0.1997,
+      "host92": null
+    },
+    {
+      "tag": "mtls89p92fault1",
+      "digest": "4be9d38e09b8aee5740df8f0876dd422b595f5f14d8201aa307a9d25f56e46af",
+      "elapsed_s": 292.459,
+      "cpu_s": 278.734,
+      "identical_au_and_surfaces": 42,
+      "ack_ms_median": 1030.496,
+      "ack_ms_max": 2766.498,
+      "wave_bytes": 831488,
+      "aac": 66,
+      "guidance": 12,
+      "aac_total_ticks": 154851,
+      "aac_guest_speed": 0.2197,
+      "host92": null
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 2026-12-29 20:32 KST · [가상 ARM](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). 메뉴 내비 준비 291.897 → 264.678초. 가상 AA 42개 입력·표면 동일, 총 334.559 → 292.459초, 응답 최대 2.49 → 2.77초. 일반 창 반영 보류.
+
 - 2026-12-29 20시 · [PC50 실폰 BT 무음](research/gd13my-hardware-acceleration/oasis90/SINK92.md). Windows 세션 복구 전후 출력 확인. TMAP 동시 재생 136.257초, 0.4052배속과 LCD 초당 1.69회. 초기 재생 중단·정체 재발·실제 안내음·스피커 가청은 미확정. 91건 선별 회귀 통과.
 
 - 2026-12-29 16시 · [AA 재생 시 자동 멈춤 수정](research/gd13my-hardware-acceleration/oasis90/BT91.md). 삼성폰과 Windows A2DP, AA 지도 제어와 수동 음악 재개 139.663초 확인. 후속 두 창은 재생 중 PC 출력 신호 0. 17시 02분 창에서 AA 연결을 유지한 채 BT 재연결 확인. 0.314배, 초기 홈과 후방 실패, USB 음악과 실기 적용 대기.

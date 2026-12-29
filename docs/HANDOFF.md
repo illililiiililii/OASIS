@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026-12-29 20:32 KST · [ARM 예외 처리 시험](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). Fault921 초기 표시 실패 유지. mtls89p92fault1 5종 검사 통과. 별도 PC 전용 코덱 mtls89p92video1 시험은 Workspace/astra92/video1.out과 p92video1.err 확인. 실폰 PID 35000 유지.
+
 - 2026-12-29 20:16 KST · [Windows BT 소리 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 17시 PC50 PID 35000 창과 수신기 유지. 같은 창에서 AA 재연결 후 무음이던 일치 세션의 출력 복구. 두 번 일시정지·재개, 이후 136.257초 114/114 출력과 TMAP 조작 확인. 현재 창은 재생 중 `OASIS90.cmd sound`, 다음 4번 창은 소리 복구. 별도 PC50 Sample921은 최초 지연으로 실패. E·차량·물리 DSP HOLD. 사용자 종료 지시 전 계속.
 
 - 2026-12-29 17:14 KST · [실폰 후속 결과](research/gd13my-hardware-acceleration/oasis90/BT91.md) · [측정](research/gd13my-hardware-acceleration/oasis90/verify91.json). 16시 창 두 개는 정상 종료했고 17시 02분 사용자 창 PID 35000, live6.out, 4번 bt-pcm 유지. USB 1-1과 실폰 자동 시험 분리. 106개 재생 표본에서 폰 재생자·포커스 활성, Windows 피크 0. AA 연결을 유지한 BT 수신기 재연결 성공, 무음은 남음. 약 131초 동안 영상 140장, CE 0.314배. Tk 재사용 적용. 별도 Dispatch는 첫 홈 시간 실패로 연구에만 유지한다. E 드라이브의 Gate 0 보존. 실기·설치용 매체 보류.
