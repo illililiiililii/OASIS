@@ -2175,6 +2175,9 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* Keep the AAP channel contract in stock BT mode. Routing is decided
          * separately during projection, without taking the stock speaker. */
         const uint32_t preference = GetFileAttributesW(I30_AA_USB_AUDIO_PREF);
+#ifdef OASIS_SW_BT90
+        const uint32_t preference_error90 = preference == UINT32_MAX ? GetLastError() : 0;
+#endif
         const int usb_audio = preference != UINT32_MAX && !(preference & 0x10U);
         OutputDebugStringW(usb_audio ? L"i30 CE audio route: Android Auto USB.\r\n" :
                                       L"i30 CE audio route: stock Bluetooth.\r\n");
@@ -2220,7 +2223,19 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         playback = !usb_audio || i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
 #endif
 #ifdef OASIS_AUDIO50
+#ifdef OASIS_SW_BT90
+#if !defined(OASIS_FUSION58) || !defined(OASIS_ENROLLED) || defined(I30_BT_SCREEN_ONLY) || defined(OASIS_GUIDE60)
+#error PC90 requires the enrolled full channel profile
+#endif
+        /* The PC AAC profile used to abort discovery here on a stock
+         * route. Keep the usual 4/5 service contract. Only USB requires
+         * a working CE output, owns WaveOut and can advertise guidance.
+         * The BT path must not turn an unreadable marker into a selection. */
+        if (!playback || (!usb_audio && (preference != UINT32_MAX || preference_error90 != 2U)))
+            return 0;
+#else
         if (!usb_audio || !playback) return 0;
+#endif
 #endif
 #ifdef OASIS_GUIDE60
 #if !defined(OASIS_ENROLLED) || !defined(OASIS_FUSION58)

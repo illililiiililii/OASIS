@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026-12-29 15:18 KST · [OASIS 90 실폰 창](research/gd13my-hardware-acceleration/oasis90/README.md). 이전 창 종료 승인 후 4번 순정 BT로 재기동했다. 실폰은 자동 시험과 분리한다. 원본, 복구 자료 및 차량 HOLD 유지.
+
 - 2026-12-29 · [OASIS 90 직접 조작 창과 저장소](research/gd13my-hardware-acceleration/oasis90/README.md). 사용자 전용 PC50 창에 입력·종료 금지. 시험은 별도 COW. 89 원본과 차량 HOLD 유지.
 
 - 2026-12-29 07:57 KST · [OASIS 89 최종 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md) · [35개 진행표](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) · [다음 과제](NEXT_TASKS.md). 03:46 재개 후 가상 시험과 원장 대조를 마쳤다. A009·A010 PC 보관본 각 44개 파일과 순정 APP 쌍 일치, D 14.13GiB. 진행 중인 시험 없음. 로컬 보관본은 유지하며 차량, 실물 USB와 물리 DSP는 HOLD. 현재 브랜치의 최신 HEAD와 이 문서를 기준으로 이어간다.

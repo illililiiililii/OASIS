@@ -1,4 +1,4 @@
-"""Interactive Windows .061 guest. No bench input, phone, USB or writer."""
+"""Manual .061 desktop. Only the volatile live mode may attach the enrolled phone."""
 from contextlib import ExitStack
 from hashlib import sha256
 from io import BytesIO
@@ -12,7 +12,7 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
-EDITIONS = {'enhanced': '개선형 · PC50', 'basic': '기본형 · PC'}
+EDITIONS = {'bt': '고속 · 실폰 AA · 순정 BT  |  PC50', 'live': '고속 · 실폰 AA  |  PC50', 'enhanced': '개선형 · PC50', 'basic': '기본형 · PC'}
 
 
 def viewport(w, h):
@@ -41,7 +41,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     v.verify_stock(v.NAVIGATION, lab.NAV.read_bytes())
-    journals, app = chain('enhanced' if edition == 'enhanced' else 'factory89')
+    live = edition in ('live', 'bt')
+    journals, app = chain('enhanced' if edition != 'basic' else 'factory89')
 
     class Manual(viewer.WindowedRun):
         prompt = False
@@ -54,40 +55,57 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
                 print('consent ready', self.clock_ticks(), flush=True)
 
     with ExitStack() as stack:
+        phone = None
+        machine_class = Manual
+        if live:
+            from oasis90_fast import Live, connect, enroll, setup
+
+            class PhoneGuest(Live, Manual):
+                pass
+
+            machine_class = PhoneGuest
+            phone = connect(stack, messages)
         stack.enter_context(lab.hold(lab.STOCK, lab.MEDIA, journals))
         image = v.AppPartitionOverlay(stack.enter_context(lab.MEDIA.open('rb')),
                                       stack.enter_context(lab.STOCK.open('rb')))
         parts, sectors = read_sectors(image, journals)
         with mount(image, parts, sectors, 0) as fs:
             assert read_files(fs) == app
-        if edition == 'enhanced':
+        if edition != 'basic':
             from check89_renderer import install
             install(image, parts, sectors, app, profile=50)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
+        if live:
+            enroll(image, parts, sectors, usb_audio=edition == 'live')
         image.seek(0)
         lo = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image, first_lba=lo,
                                writable_lbas=(lo, lo + lab.MEDIA.stat().st_size // 512))
         card.initial_sectors.update(sectors)
         # Bind the database to the actual seed as well as the backing partition hashes.
-        identity = sha256()
-        for sector, data in sorted(sectors.items()):
-            identity.update(sector.to_bytes(8, 'little'))
-            identity.update(data)
-        saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
+        saved = 0
+        if not live:
+            identity = sha256()
+            for sector, data in sorted(sectors.items()):
+                identity.update(sector.to_bytes(8, 'little'))
+                identity.update(data)
+            saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         print('seed ready', edition, len(sectors), saved, flush=True)
-        guest = Manual(ROM.read_bytes(), card, messages, pointer, menu, closing, directory / 'display',
-                       controls=panel, display_mode=2, virtual_camera=True, virtual_bluetooth=True,
+        guest = machine_class(ROM.read_bytes(), card, messages, pointer, menu, closing, directory / 'display',
+                       controls=panel, display_mode=2, phone_port=phone,
+                       usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
                        virtual_radio=True, virtual_dmb=True, dmb_connected=False)
         fm_powerup(guest.micom)
-        guest.stock_renderer = v.GuestGL(guest, lab.NAV)
+        guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend='auto' if live else None)
         stack.callback(guest.stock_renderer.close)
+        if live:
+            setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND)
         for accessor in (address_registers, scalar_registers, scalar_writes):
             stack.enter_context(accessor(guest.cpu))
         report = guest.run_window(365 * 86400)
         if report['stop'] != 'guest_stopped' or not closing.is_set():
             raise RuntimeError(report['stop'])
-    print('user power off, committed', flush=True)
+    print('user power off', 'volatile' if live else 'committed', flush=True)
 
 
 def launch(edition):
@@ -96,6 +114,7 @@ def launch(edition):
     from PIL import Image, ImageTk
     from view_gd13my import ViewerMessages
 
+    live = edition in ('live', 'bt')
     folder = WORK / edition
     if folder.resolve() != folder:
         raise ValueError('operator folder must not be redirected')
@@ -109,6 +128,16 @@ def launch(edition):
     bar.pack(side='bottom', fill='x')
     buttons = tk.Frame(root, bg='#13253a', padx=6, pady=4)
     buttons.pack(side='bottom', fill='x')
+    connection = tk.StringVar(value='삼성폰과 WinUSB 연결 확인 중')
+    device = tk.StringVar(value='가상 CE 준비 중')
+    route = tk.StringVar(value='음악 설정  ·  ' + ('순정 BT' if edition == 'bt' else 'USB'))
+    if live:
+        status = tk.Frame(root, bg='#0d3458', padx=10, pady=3)
+        status.pack(side='bottom', fill='x')
+        tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
+        tk.Label(status, textvariable=device, bg='#0d3458', fg='#a5ddff').pack(side='right')
+        tk.Label(status, textvariable=connection, anchor='w', bg='#0d3458', fg='#ffffff').pack(
+            side='left', fill='x', expand=True)
     canvas = tk.Canvas(root, width=800, height=480, bg='#060c13', highlightthickness=0)
     canvas.pack(fill='both', expand=True)
     screen = canvas.create_image(0, 0, anchor='nw')
@@ -118,10 +147,14 @@ def launch(edition):
     timing = tk.StringVar()
     for var, side in ((note, 'left'), (timing, 'right')):
         tk.Label(bar, textvariable=var, bg='#13253a', fg='#bcdbfd').pack(side=side)
-    messages, pointer, panel = ViewerMessages(), SimpleQueue(), SimpleQueue()
+    from oasis90_input import TouchQueue
+    messages, pointer, panel = ViewerMessages(), TouchQueue(), SimpleQueue()
+    projected = False
     menu, closing = Event(), Event()
     rect, frame, picture, held = viewport(800, 480), None, None, None
     start, latest, last = monotonic(), 0, 0
+    sample_start, displayed, elapsed_ui = start, 0, 0.
+    sent_at = None
 
     def draw(event=None):
         nonlocal rect, picture
@@ -136,20 +169,25 @@ def launch(edition):
             canvas.itemconfigure(screen, image=picture)
 
     def contact(event, phase):
-        nonlocal held
+        nonlocal held, sent_at
         if frame is None or closing.is_set() or (held is None) != (phase == 'press'):
             return
         pos = touch(rect, event.x, event.y, held is not None)
         if pos is None or (phase == 'move' and pos == held):
             return
-        for _ in range(12 if phase == 'press' else 1):
-            pointer.put((*pos, phase != 'release'))
+        if phase == 'press':
+            sent_at = monotonic()
+            pointer.press(pos, projected)
+        elif phase == 'release':
+            pointer.release(pos)
+        else:
+            pointer.move(pos)
         held = None if phase == 'release' else pos
 
     def release(_):
         nonlocal held
         if held is not None:
-            pointer.put((*held, False))
+            pointer.release(held)
             held = None
 
     canvas.bind('<Configure>', draw)
@@ -159,8 +197,10 @@ def launch(edition):
     reverse, dmb = tk.BooleanVar(), tk.BooleanVar()
 
     def send(key):
+        nonlocal sent_at
         if frame is None or closing.is_set():
             return
+        sent_at = monotonic()
         if key == 'menu':
             menu.set()
         elif key in ('media', 'dmb', 'phone'):
@@ -202,19 +242,33 @@ def launch(edition):
         try:
             machine(edition, messages, pointer, menu, closing, panel, folder)
         except Exception as exc:
-            traceback.print_exc()
+            if live:
+                print('startup failure', type(exc).__name__, flush=True)
+            else:
+                traceback.print_exc()
             messages.put(('failed', str(exc) or type(exc).__name__))
         else:
             messages.put(('finished', None))
 
     def poll():
-        nonlocal frame, latest, last
+        nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected
         try:
             while True:
                 kind, data = messages.get_nowait()
                 if kind == 'frame':
-                    frame = Image.open(BytesIO(data[0])).convert('RGB')
+                    begin = monotonic()
+                    raw = data[0]
+                    if live and len(raw) == 1152015 and raw.startswith(b'P6\n800 480\n255\n'):
+                        frame = Image.frombytes('RGB', (800, 480), memoryview(raw)[15:])
+                    else:
+                        frame = Image.open(BytesIO(raw)).convert('RGB')
                     draw()
+                    end = monotonic()
+                    elapsed_ui += end - begin
+                    displayed += 1
+                    if sent_at is not None and data[1] >= sent_at:
+                        print('next-screen-ms', round(1000*(end-sent_at)), flush=True)
+                        sent_at = None
                 elif kind == 'heartbeat':
                     guest, contacts = data
                     now = monotonic()
@@ -222,6 +276,9 @@ def launch(edition):
                     if now - last > 20:
                         print('heartbeat', round(now-start), guest, contacts, flush=True)
                         last = now
+                    if now - sample_start >= 10:
+                        print('display90', round(now-start, 1), displayed, round(elapsed_ui*1000), flush=True)
+                        sample_start, displayed, elapsed_ui = now, 0, 0.
                     if not latest:
                         note.set('순정 부팅 중  ·  동의 버튼 활성화 대기')
                     latest = guest + 1
@@ -229,7 +286,26 @@ def launch(edition):
                     note.set('동의 버튼 활성화  ·  화면에서 직접 눌러 주세요')
                 elif kind == 'navigation_ready':
                     note.set('내비 준비 완료  ·  홈과 지도는 화면에서 전환하세요')
+                    if live and not projected:
+                        connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     print('navigation ready', flush=True)
+                elif kind == 'projection_active':
+                    projected = data
+                elif kind == 'route':
+                    route.set(data)
+                elif kind == 'fault':
+                    note.set(data)
+                elif kind == 'usb':
+                    connection.set(data)
+                    if data.startswith(('WinCE 인증', 'WinCE에서 Android Auto 영상', '실폰 버전', 'WinCE TLS',
+                                        'WinCE Android Auto 영상', 'Android Auto 연결 실패')):
+                        print('AA90', data, flush=True)
+                elif kind == 'sound':
+                    if '오류' in data:
+                        note.set('오디오 장치 오류  ·  Windows 재생 장치 확인')
+                elif kind == 'host_gl':
+                    device.set(('GPU 지도' if data[0] == 'hardware' else 'SW 지도')+'  ·  AA SW')
+                    print('map GL', data[0], flush=True)
                 elif kind == 'menu':
                     note.set(data)
                 elif kind == 'failed':
@@ -240,12 +316,15 @@ def launch(edition):
                     root.destroy()
                     return
         except Empty:
-            root.after(35, poll)
+            root.after(16, poll)
 
     def close():
         closing.set()
         note.set('종료와 상태 저장 중')
 
+    if live:
+        tk.Button(bar, text='USB 재연결', command=lambda: send('usb'), bg='#254563',
+                  fg='white', relief='flat', bd=0).pack(side='right', padx=4)
     root.protocol('WM_DELETE_WINDOW', close)
     Thread(target=worker, daemon=False).start()
     root.after(35, poll)

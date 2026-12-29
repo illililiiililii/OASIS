@@ -1,0 +1,204 @@
+"""PC only. One enrolled handset, no USB storage, persistent overlay or capture."""
+from hashlib import sha256
+from time import monotonic, process_time
+from collections import Counter
+from threading import Lock
+import re
+
+_log = Lock()
+
+
+def metric(*values):
+    with _log:
+        print(' '.join(map(str, values)), flush=True)
+
+
+DRIVER90 = 'a0e7d5b410e70a04e9290fefda6bb3723b8733f7d64736817b0da639dfb47781'
+
+
+def driver90():
+    from oasis90_drive import WORK
+    file = WORK.parent/'bt/stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    if file.resolve() != file or not __debug__:
+        raise ValueError('PC 드라이버 경로 확인 필요')
+    data = file.read_bytes()
+    if sha256(data).hexdigest() != DRIVER90 or len(data) != 258560:
+        raise ValueError('PC 드라이버 대조 실패')
+    return data
+
+
+def enroll(image, parts, sectors, *, usb_audio):
+    from check89_live import mount
+    from oasis88_package import DYNAMIC
+    from phone20 import bench_files
+    from verify_ce_ddraw_output import require_revocation
+    from pathlib import Path
+    import os
+
+    root = '/Application/NAVI/'
+    if not __debug__:
+        raise ValueError('검증 기능이 필요합니다')
+    with mount(image, parts, sectors, 0) as fs:
+        for name in ('i30usb.dll', 'i30nav.dll', 'i30sf9.dll', 'i30lc50.dll'):
+            pin, = [v for p, v in DYNAMIC.items() if p.name == name]
+            assert sha256(fs.readbytes(root + name)).hexdigest() == pin
+        require_revocation(fs.readbytes(root+'i30ddraw.dll'), Path(os.environ['GD13MY_HOME_EXPORTS']))
+        assert all(not fs.exists(root + n) for n in ('VID23.PC', 'Swap58.PC', 'i30-aare-ca.der',
+                                                      'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'))
+    # Same two enrolled inputs as the reviewed A009 service workflow.
+    # The driver's pinned trust and peer policy remain in force.
+    dll = driver90()
+    files = bench_files()
+    try:
+        names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
+        with mount(image, parts, sectors, 0, True) as fs:
+            with fs.openbin(root+'i30usb.dll', 'r+') as stream:
+                assert stream.write(dll) == len(dll)
+            for name in names:
+                assert files[name] and not fs.exists(root+name)
+                fs.writebytes(root+name, files[name])
+        with mount(image, parts, sectors, 0) as fs:
+            assert fs.readbytes(root+'i30usb.dll') == dll
+            for name in names:
+                if fs.readbytes(root+name) != files[name]:
+                    raise ValueError('등록 자료 대조 실패')
+    finally:
+        files.clear()
+    with mount(image, parts, sectors, 2, True) as fs:
+        assert not fs.exists('/i30-aa-neon-bgra.opt') and not fs.exists('/i30-aa-accel.opt')
+        marker = '/i30-aa-usb-audio.opt'
+        if fs.exists(marker):
+            if not fs.isfile(marker) or fs.readbytes(marker) != b'':
+                raise ValueError('기존 음향 설정 대조 실패')
+            if not usb_audio:
+                fs.remove(marker)
+        elif usb_audio:
+            fs.writebytes(marker, b'')
+    with mount(image, parts, sectors, 2) as fs:
+        assert fs.isfile(marker) == usb_audio and fs.exists(marker) == usb_audio
+
+
+def connect(stack, messages, port='1-1'):
+    from oasis_live_phone import Samsung
+    from oasis58_live import config80
+    from i30_receiver.usb_pc import TransportError
+    import msvcrt
+    from oasis90_drive import WORK
+
+    lock = stack.enter_context((WORK/'phone.lock').open('a+b'))
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError as e:
+        raise ValueError('실폰 창이 열려 있습니다. 기존 창을 사용하세요.') from e
+    phone = Samsung(port)
+    stack.callback(phone.shutdown)
+    phone.status = lambda s: messages.put(('usb', s))
+    try:
+        phone.require_normal()
+        config80(phone)
+    except (ValueError, TransportError) as e:
+        raise ValueError('삼성폰 일반 USB 모드와 포트 1-1, WinUSB 또는 ADB 점유를 확인하세요.') from e
+    messages.put(('usb', '삼성폰 1-1 확인  ·  동의 후 홈의 Android Auto를 눌러 주세요'))
+    return phone
+
+
+def setup(stack, guest, messages, hz):
+    from gd13my_guest_audio import GuestAudioSettings, GuestAudioOutput
+    from gd13my_guest_phone_guard import install_phone_event_guard
+    from gd13my_guest_clock import install_test_filetime
+    from i30_receiver.audio_win import WavePlayback
+    from oasis89_rgb import Native89
+    from view_gd13my import configure_fast_scanout
+
+    install_phone_event_guard(guest)
+    install_test_filetime(guest, guest_hz=hz)
+    assert guest._native_clock is not None and guest.phone_port is not None
+    guest.display._native89 = Native89()
+    guest.cache90 = configure_fast_scanout(guest, True)
+    # Front, color-keyed backdrop and UYVY are polled together in AA.
+    # Keep full comparisons for each plane, including alternating buffers.
+    guest.cache90.max_entries = 5
+    guest.phone_port.controller.packed_irq89 = True
+    guest.uart.trace_limit = 64 * 1024**2
+    audio = GuestAudioOutput(WavePlayback(), GuestAudioSettings(volume=.35, source='dma'),
+                             status=lambda s: messages.put(('sound', s)))
+    audio.attach(guest, hz)
+    guest.audio_output = audio
+    guest.micom.media_changed = guest.stock_media_changed
+    guest.micom.beep_trigger = audio.play_micom_effect
+    audio.start()
+    stack.callback(audio.close)
+    print('AA90 ready | PC SW, WinUSB, DMA, guarded phone, authenticated service', flush=True)
+
+
+EVENTS = {
+    b'i30 USB attach ready. Connect Samsung phone.': 'attach',
+    b'i30 CE Android Auto AUTH_COMPLETE sent.': 'tls',
+    b'i30 CE Android Auto encrypted service discovery request received.': 'request',
+    b'i30 CE audio route: Android Auto USB.': 'usb',
+    b'i30 CE audio route: stock Bluetooth.': 'bt',
+    b'i30 CE authenticated service discovery completed.': 'auth',
+    b'i30 CE projection frame presented.': 'frame',
+    b'i30 CE projection released the display.': 'release',
+    b'i30 CE projection resumed on its authorized surface.': 'resume',
+    b'i30 CE projection yielded to the stock display.': 'yield',
+    b'i30 CE TLS handshake rejected or interrupted.': 'rejected',
+    b'i30 CE service discovery incomplete.': 'incomplete',
+    b'i30 CE TLS USB read interrupted while waiting for the phone.': 'read',
+    b'could not receive a protected AAP message': 'receive',
+    b'USB receive interrupted by projection output failure': 'output',
+    b'OASIS authenticated GOODBYE reply.': 'goodbye',
+}
+MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
+TAIL = max(map(len, EVENTS))-1
+
+
+class Live:
+    """Parse a bounded overlap once. Never print serial data or message payloads."""
+    meter90 = 0
+    checked90 = 0
+    length90 = -1
+    counts90 = None
+
+    def service_usb_test(self):
+        super().service_usb_test()
+        serial = self.uart.output
+        if self.counts90 is None:
+            self.counts90 = Counter()
+        if len(serial) == self.length90:
+            return
+        self.length90 = len(serial)
+        for match in MARK.finditer(serial, self.checked90):
+            self.checked90 = match.end()
+            event = EVENTS[match.group()]
+            self.counts90[event] += 1
+            metric('AA90', event, self.clock_ticks(), round(monotonic()-self.boot_started, 3))
+            if event in ('usb', 'bt'):
+                self.messages.put(('route', '음악 요청  ·  ' + ('USB' if event == 'usb' else '순정 BT')))
+            if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read'):
+                self.messages.put(('projection_active', event in ('frame', 'resume')))
+            if event == 'release':
+                self.messages.put(('fault', 'AA 영상 종료  ·  USB와 휴대폰 확인'))
+            elif event == 'incomplete':
+                self.messages.put(('fault', '인증 후 서비스 응답 중단  ·  돌아가기 후 AA 다시 실행'))
+            elif event == 'read':
+                self.messages.put(('fault', '폰 USB 응답 없음  ·  돌아가기 후 같은 포트에 재연결'))
+            elif event == 'frame':
+                self.messages.put(('fault', 'AA 연결 완료  ·  지도와 앱을 터치하세요'))
+        self.checked90 = max(self.checked90, len(serial)-TAIL)
+
+    def flush_serial(self):
+        super().flush_serial()
+        now = monotonic()
+        if now - self.meter90 < 5:
+            return
+        self.meter90 = now
+        labs = self.lcd_stats
+        stats = tuple(sum(phase[k] for phase in labs.values()) for k in ('polls', 'frames', 'capture_seconds'))
+        counts = self.counts90 or Counter()
+        sound = self.audio_output.snapshot()
+        metric('live90', round(now-self.boot_started, 2), self.clock_ticks(), self.touch.consumed,
+               *stats[:2], round(stats[2], 3), self.cache90.hits, self.cache90.misses,
+               round(process_time(), 3), int(self.navigation_ready),
+               *(counts[k] for k in ('auth', 'frame', 'release', 'rejected')),
+               *(sound.get(k, 0) for k in ('dma_media_bytes', 'dma_guidance_bytes', 'host_blocks', 'output_errors')))
