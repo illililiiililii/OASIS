@@ -84,6 +84,8 @@ def test_standby(edition='bt-ready'):
         buttons = [c for frame in test.winfo_children() for c in frame.winfo_children()
                    if isinstance(c, tk.Button) and c.cget('text') in ('폰 연결','USB 재연결')]
         button, = buttons
+        if edition=='bt-status':
+            assert 'PC52' in test.title() and '시스템 상태' in test.title()
         seen.append((button.cget('text'), button.cget('state'), '폰 연결 대기' in test.title()))
         if step < 2:
             button.invoke()
@@ -339,7 +341,8 @@ if __name__ == '__main__':
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
                          (test_output_button, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
-                         (test_standby, ('bt-guide',)),(test_media, ('reference',))):
+                         (test_standby, ('bt-guide',)),(test_standby, ('bt-status',)),
+                         (test_media, ('bt-status',)),(test_media, ('reference',))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

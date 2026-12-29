@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 03:40 KST · [PC52 시스템 상태](research/gd13my-hardware-acceleration/oasis90/STATUS92.md) 20단계 및 91+13개 시험 통과. OASIS90.cmd bt-status는 새 안내음 후보를 포함한다. 실폰 live12 유지. 독립 가상 AA statusActive1 진행 중.
+
 - 03:38 KST · [USB 안내음](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 불규칙 처리 시험 통과 3/8→8/8. 실폰 live12와 Windows 계기 유지. PC52·가상 AA의 독립 statusActive1 진행 중.
 
 - 03:28 KST · [지도와 FM 터치·패널](research/gd13my-hardware-acceleration/oasis90/FEATURES.md) 8장 검산. 실폰 live12와 Windows 계기 유지. 새 PC52 상태창은 독립 statusStudy1 실행 중.

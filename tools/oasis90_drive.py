@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-status': '실폰 AA · BT 음악 · USB 안내  |  PC52 · 시스템 상태',
     'bt-guide': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 안내음 시험',
     'bt-rows': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 화면 복사 시험',
     'bt-uyvy': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 색상 변환',
@@ -28,7 +29,7 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-PACKED = frozenset(('bt-uyvy', 'bt-rows', 'bt-guide'))
+PACKED = frozenset(('bt-uyvy', 'bt-rows', 'bt-guide', 'bt-status'))
 WAITING = PACKED | {'bt-ready'}
 PLANAR = WAITING | {'bt-fast'}
 EXTERNAL = PLANAR | {'bt-pcm'}
@@ -165,12 +166,12 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             assert read_files(fs) == app
         if edition != 'basic':
             from check89_renderer import install
-            install(image, parts, sectors, app, profile=50)
+            install(image, parts, sectors, app, profile=52 if edition=='bt-status' else 50)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
-                   prompt=edition=='bt-guide')
+                   prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status')
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -246,7 +247,9 @@ def launch(edition):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
-    if edition in PACKED:
+    if edition=='bt-status':
+        standby_title = 'OASIS 90   ·   직접 조작   |   PC52 · 폰 연결 대기 · 시스템 상태'
+    elif edition in PACKED:
         standby_title += {'bt-guide':' · 안내음 시험', 'bt-rows':' · 화면 복사 시험'}.get(edition,' · PC 색상 변환')
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')

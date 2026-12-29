@@ -27,7 +27,9 @@ PLAYER=FOLDER/'player89.pc'
 PLAYER_PIN='317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607'
 SAMPLE=FOLDER/'sample89.pc'
 SAMPLE_PIN='6d34e308d8b6585eff0d187c788c8287bbdd7116b9a63438269a489b082880e2'
-PROFILES={51:(SAMPLE,SAMPLE_PIN,7),
+STATUS=FOLDER.parent/'astra92/status92.pc'
+STATUS_PIN='f781f769b389c54eddd083ed8d1cd851dcc0f6bf0a505b64f41a76df1559a9c2'
+PROFILES={52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
           50:(PLAYER,PLAYER_PIN,6),49:(AUDIO,AUDIO_PIN,5),
           46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
@@ -51,7 +53,7 @@ def build(trial=46):
     assert NAVI_EXE.casefold()==NAV
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    for variant in (44,trial):
+    for variant in ((44,50,52) if trial==52 else (44,trial)):
         raw=center_map_clock(patch_navigation(original,cc,exp,native_clock=True,
             home54=True,home55=True,native55=True,home56=True,home58=True,
             home59=True,home60=True,home61=True,home62=True,home63=True,
@@ -60,6 +62,8 @@ def build(trial=46):
         print(variant,len(raw),digest,flush=True)
         if variant==44:
             assert digest==PIN
+        elif variant==50 and trial==52:
+            assert digest==PLAYER_PIN and len(raw)==6205440+512*6
         else:
             assert digest!=PIN and digest==wanted
             assert len(raw)==6205440+512*extra
@@ -197,4 +201,5 @@ if __name__=='__main__':
     elif sys.argv[1:]==['audio']:build(49)
     elif sys.argv[1:]==['player']:build(50)
     elif sys.argv[1:]==['sample']:build(51)
+    elif sys.argv[1:]==['status']:build(52)
     else:run(*sys.argv[1:])

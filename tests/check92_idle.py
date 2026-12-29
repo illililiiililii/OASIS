@@ -85,7 +85,7 @@ def check(name):
 
 
 def isolated_desktop(edition,directory,test):
-    if not __debug__ or edition not in ('bt-ready','bt-uyvy','bt-guide'):
+    if not __debug__ or edition not in ('bt-ready','bt-uyvy','bt-guide','bt-status'):
         raise ValueError('offline standby desktop required')
     closing = Event()
     with ExitStack() as stack:

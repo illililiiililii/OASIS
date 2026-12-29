@@ -39,6 +39,15 @@ uint32_t WaitForSingleObject(CE_HANDLE h,uint32_t timeout){
 }
 int CloseHandle(CE_HANDLE h){closes++;return 1;}
 #endif
+#ifdef OASIS_STATUS92
+static U available=53U<<20,queries;
+void GlobalMemoryStatus(Memory *m){
+    if(m->length!=sizeof(*m))return;
+    queries++;
+    m->ram=256U<<20;
+    m->free=available;
+}
+#endif
 #define HIT(x,y) hit55(((y)<<16)|(x))
 int exercise(void){
     W buf[6];
@@ -106,6 +115,36 @@ int exercise(void){
     if(refresh80(2000)||opens!=saved)return 57;
     home_state.settings_open=MEDIA63;
     if(!refresh80(2000)||settings55.lease77[0]!='A'||opens!=closes)return 58;
+#ifdef OASIS_STATUS92
+    if(queries)return 59;
+    home_state.settings_open=INFO63;
+    if(HIT(23,433)||HIT(24,404)!=5||HIT(775,463)!=5||HIT(776,433)||HIT(500,464))return 60;
+    if(HIT(664,240)!=2)return 61;
+    home_state.settings_open=STATUS92;
+    for(int y=148;y<480;y++)if(HIT(642,y))return 62;
+    if(HIT(704,32)!=6||HIT(92,91)!=FIRST_TAB63)return 63;
+    events=1|2|8;
+    if(!refresh80(3000)||settings55.status61!=2||settings55.lease77[3]!=L'미'||
+       settings55.free92!=53||queries!=1)return 64;
+    available+=1024U;
+    if(refresh80(3999)||refresh80(4000)||queries!=2)return 65;
+    available-=2048U;
+    if(!refresh80(5000)||settings55.free92!=52||queries!=3)return 66;
+    events=1|4|8|16;
+    if(!refresh80(6000)||settings55.status61!=3||settings55.lease77[6]!=L'중')return 67;
+    events|=2;
+    available=300U<<20;
+    if(!refresh80(7000)||settings55.status61!=4||settings55.lease77[0]!=L'미'||
+       settings55.free92!=UINT16_MAX||opens!=closes)return 68;
+    events=0;
+    if(!refresh80(8000)||settings55.status61!=0||settings55.lease77[0]!='A')return 69;
+    W text[9];
+    if(amount92(text,UINT16_MAX)[0]!=L'미'||amount92(text,0)!=text||text[0]!='0'||
+       text[1]!=' '||text[4]!='B'||text[5])return 70;
+    if(amount92(text,4095)!=text||text[0]!='4'||text[1]!='0'||text[2]!='9'||text[3]!='5'||
+       text[4]!=' '||text[7]!='B'||text[8])return 71;
+    if(amount92(text,52)!=text||text[0]!='5'||text[1]!='2'||text[6])return 72;
+#endif
     events=1|4|8|16;
 #endif
 #endif

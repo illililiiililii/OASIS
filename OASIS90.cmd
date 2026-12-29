@@ -15,6 +15,7 @@ if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
+if /i "%~1"=="bt-status" goto status
 if /i "%~1"=="bt-guide" goto guide
 if /i "%~1"=="bt-rows" goto rows
 if /i "%~1"=="bt-uyvy" goto uyvy
@@ -41,6 +42,9 @@ start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py enhanced
 exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
+exit /b
+:status
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-status
 exit /b
 :guide
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-guide

@@ -1,6 +1,30 @@
 /* Single entry from the stock Other row. Page numbers shared with manage55.
  * No Home window or Home font is required. The UI thread alone changes pages. */
 enum { START63=1, USB63=2, REVIEW63=3, HOME63=6, RESET63=10, FIRST_TAB63=7, LINK63=14, INFO63=15, MEDIA63=16 };
+#ifdef OASIS_STATUS92
+enum { STATUS92=18 };
+static U available92(void){
+    Memory m;
+    m.ram=0;
+    m.free=UINT32_MAX;
+    m.length=sizeof(m);
+    GlobalMemoryStatus(&m);
+    return m.ram && m.free<=m.ram ? m.free>>20 : UINT16_MAX;
+}
+static const W *amount92(W *text,U mb){
+    if(mb>4095)return L"미확인";
+    W *p=text;
+    if(mb>=1000)*p++='0'+mb/1000;
+    if(mb>=100)*p++='0'+(mb/100)%10;
+    if(mb>=10)*p++='0'+(mb/10)%10;
+    *p++='0'+mb%10;
+    *p++=' '; *p++='M'; *p++='i'; *p++='B'; *p=0;
+    return text;
+}
+static int monitor92(unsigned page){return page==MEDIA63 || page==STATUS92;}
+#else
+#define monitor92(page) ((page)==MEDIA63)
+#endif
 static const uint8_t tabs63[]={START63,PANEL61_AUDIO,HOME63,USB63};
 static const W *const tab_names63[]={L"시작 및 연결",L"소리",L"홈 및 버튼",L"백업 및 복원"};
 static const W *const reset_names63[]={L"프라이버시 통화",L"후진 음악",L"홈 하단 바로가기"};
@@ -46,12 +70,18 @@ static const W *snapshot77(int state){
 static int refresh80(U now){
     unsigned page=home_state.settings_open;
     Settings55 *s=&settings55;
-    if((page!=MEDIA63 && page!=INFO63) || s->thread || home_state.clock_pressed ||
+    if((!monitor92(page) && page!=INFO63) || s->thread || home_state.clock_pressed ||
        now-s->update61<1000U)return 0;
     s->update61=now;
     U mode=observe61();
-    const W *lease=page==MEDIA63 ? snapshot77(mode) : s->lease77;
+    const W *lease=monitor92(page) ? snapshot77(mode) : s->lease77;
+#ifdef OASIS_STATUS92
+    U mb=page==STATUS92 ? available92() : s->free92;
+    if(s->free92==mb && s->status61==mode && s->lease77==lease)return 0;
+    s->free92=mb;
+#else
     if(s->status61==mode && s->lease77==lease)return 0;
+#endif
     s->status61=mode;
     s->lease77=lease;
     return 1;
@@ -73,10 +103,13 @@ static void page63(unsigned page){
     h->setting_error=h->clock_save_failed=0;
     h->prefer_home=selected_startup();
     options54();
-    if(page==LINK63 || page==INFO63 || page==MEDIA63){
+    if(page==LINK63 || page==INFO63 || monitor92(page)){
         settings55.status61=observe61();
 #ifdef OASIS_MEDIA77
-        if(page==MEDIA63)settings55.lease77=snapshot77(settings55.status61);
+#ifdef OASIS_STATUS92
+        if(page==STATUS92)settings55.free92=available92();
+#endif
+        if(monitor92(page))settings55.lease77=snapshot77(settings55.status61);
 #endif
         check56();
     }
@@ -98,7 +131,10 @@ static int row63(unsigned page,int i){
 #else
     case MEDIA63:return 0;
 #endif
-#ifdef OASIS_CHIME66
+#ifdef OASIS_STATUS92
+    case STATUS92:return 0;
+    case INFO63:return i==1 || i==4;
+#elif defined(OASIS_CHIME66)
     case INFO63:return i==1;
 #else
     case INFO63:return 0;
@@ -157,7 +193,7 @@ static void paint63(H dc){
     HomeState *h=&home_state;
     Settings55 *s=&settings55;
     int page=h->settings_open, v=s->routing61;
-    int tab=page==LINK63 || page==INFO63 || page==MEDIA63 ? START63 : page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
+    int tab=page==LINK63 || page==INFO63 || monitor92(page) ? START63 : page==REVIEW63 || page==PANEL61_IMPORT || page>=RESET63 ? USB63 : page;
 #ifdef OASIS_CHIME66
     if(page==TONES66)tab=PANEL61_AUDIO;
 #endif
@@ -181,6 +217,9 @@ static void paint63(H dc){
 #endif
 #else
         page==MEDIA63 ? L"미디어 접근" :
+#endif
+#ifdef OASIS_STATUS92
+        page==STATUS92 ? L"시스템 상태" :
 #endif
         page==LINK63 ? L"연결 관리" : page==INFO63 ? L"소프트웨어 정보" :
         page>=RESET63 ? L"선택 초기화" :
@@ -218,7 +257,7 @@ static void paint63(H dc){
         }
         if(page==START63)line63(dc,4,L"연결 관리",L"열기");
         if(page==REVIEW63 && unpack61(&s->data)>=0)line63(dc,4,s->data.footer ? L"소리 및 홈 바로가기" : L"소리 설정",L"미리 보기");
-    }else if(page==LINK63 || page==INFO63 || page==MEDIA63){
+    }else if(page==LINK63 || page==INFO63 || monitor92(page)){
         U mode=s->status61;
         const W *video=mode==3 ? L"DSP" : mode==2 ? L"SW" :
                 mode==1 ? L"영상 대기" : mode ? L"확인 필요" : L"AA 대기";
@@ -282,15 +321,28 @@ static void paint63(H dc){
             line63(dc,2,L"영상 가속",video);
             line63(dc,3,L"연결 상태",L"다시 확인");
             line63(dc,4,L"소프트웨어 정보",L"열기");
+#ifdef OASIS_STATUS92
+        }else if(page==STATUS92){
+            W amount[9];
+            line63(dc,0,L"Android Auto 서비스",mode==4 ? L"상태 확인" : mode ? L"실행 중" : L"대기");
+            line63(dc,1,L"영상 가속",video);
+            line63(dc,2,L"현재 AA 오디오 장치",s->lease77 ? s->lease77 : L"미확인");
+            line63(dc,3,L"가용 메모리",amount92(amount,s->free92));
+            line63(dc,4,L"화면 진입 시 실행 점검",h->aa_error ? action56() : L"이상 없음");
+#endif
         }else{
+#ifndef OASIS_STATUS92
             Memory m;
             m.length=sizeof(m);
             GlobalMemoryStatus(&m);
             U mb=m.free>>20;
             W free_mb[]={mb>=100?'0'+mb/100:' ',mb>=10?'0'+(mb/10)%10:' ','0'+mb%10,' ','M','i','B',0};
+#endif
             line63(dc,0,L"Open Auto System Integration Suite",L"OASIS");
 #ifdef OASIS_MEDIA77
-#ifdef OASIS_SNAPSHOT80
+#ifdef OASIS_STATUS92
+            line63(dc,1,L"OASIS 개발 버전",L"90  개선형");
+#elif defined(OASIS_SNAPSHOT80)
             line63(dc,1,L"OASIS 개발 버전",L"80  개선형");
 #elif defined(OASIS_ROUTE78)
             line63(dc,1,L"OASIS 개발 버전",L"78  개선형");
@@ -304,7 +356,11 @@ static void paint63(H dc){
 #endif
             line63(dc,2,L"기반 소프트웨어   GD13MY.KOR.SOP.00.061",L"");
             line63(dc,3,L"영상 가속",video);
+#ifdef OASIS_STATUS92
+            line63(dc,4,L"시스템 상태",L"열기");
+#else
             line63(dc,4,L"가용 메모리",free_mb);
+#endif
         }
     }else if(page==PANEL61_AUDIO || page==PANEL61_IMPORT){
         static const W *const levels[]={L"20%",L"40%",L"60%",L"80%"};
@@ -362,6 +418,9 @@ static void select63(int action){
 #endif
     if(action==6){
         if(page==LINK63)page63(START63);
+#ifdef OASIS_STATUS92
+        else if(page==STATUS92)page63(INFO63);
+#endif
         else if(page==INFO63 || page==MEDIA63)page63(LINK63);
         else if(page==PANEL61_IMPORT)page63(REVIEW63);
         else if(page==REVIEW63 || page==RESET63)page63(USB63);
@@ -392,6 +451,9 @@ static void select63(int action){
 #endif
         page63(MEDIA63);
     }
+#endif
+#ifdef OASIS_STATUS92
+    else if(page==INFO63 && row==4)page63(STATUS92);
 #endif
     else if(page==LINK63)page63(row==1 ? MEDIA63 : row==4 ? INFO63 : LINK63);
     else if(page==HOME63 && row==1)h->setting_error=!save_guard62() || !select58(!s->shortcut);

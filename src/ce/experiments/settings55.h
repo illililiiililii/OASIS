@@ -21,7 +21,13 @@ typedef struct {
     U status, reading, detached, tick;
     Preferences54 data;
 #ifdef OASIS_HOME58
+#ifdef OASIS_STATUS92
+    /* read58 returns -1 or a bounded footer index. Keep the 64-byte ABI. */
+    int16_t shortcut;
+    uint16_t free92;
+#else
     int shortcut;
+#endif
 #ifdef OASIS_HOME61
     U update61;
 #ifdef OASIS_SETTINGS63

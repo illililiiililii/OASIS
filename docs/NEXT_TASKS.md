@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 03:40 KST · Workspace/astra92/statusActive1.out 및 err에서 PC52 가상 AA 진입·복귀 확인 후 PC52와 carry93 통합 부팅 검사. 사용자 live12 USB 중단 금지.
+
 - 03:38 KST · PC52 시스템 상태 실화면과 가상 AA 동시 확인. OASIS 90 live12 사용자 연결과 무관한 독립 시험. 실폰 재생 중단 없이 유지.
 
 - 03:28 KST · statusStudy1과 PC52 시스템 상태 화면 왕복 검산 후 USB 안내음 재현 범위 확대 및 후방 P0 진행. live12 실폰 보존.

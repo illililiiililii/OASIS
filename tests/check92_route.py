@@ -7,12 +7,12 @@ from host92_video import install, PIN, UY_PIN
 from oasis90_fast import driver90, enroll
 
 
-def main(*,why=False,packed=False,prompt=False):
+def main(*,why=False,packed=False,prompt=False,carry=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
     fixture = build(color=packed,packed=packed)
     assert sha256(fixture.data).hexdigest() == (UY_PIN if packed else PIN)
-    usb = driver90(external=True,why=why,packed=packed,prompt=prompt)
+    usb = driver90(external=True,why=why,packed=packed,prompt=prompt,carry=carry)
     assert ('O92 guide 0.'.encode('utf-16le') in usb) is prompt
     assert ('O92 end 0.'.encode('utf-16le') in usb) is why
     for label in ('O61 release','O91 focus granted.','O91 external music, PCM guidance.'):
@@ -24,8 +24,8 @@ def main(*,why=False,packed=False,prompt=False):
         sectors = original.copy()
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
-        install_renderer(image,parts,sectors,app,profile=50)
-        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt)
+        install_renderer(image,parts,sectors,app,profile=52 if carry else 50)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt,carry=carry)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
@@ -40,14 +40,16 @@ def main(*,why=False,packed=False,prompt=False):
         assert sha256(config(image,parts,sectors)).hexdigest() == PREF
         with mount(image,parts,original,0) as fs:
             assert read_files(fs) == app
-        print('PC50 COW: one codec extent changed, driver, policy, settings and source intact')
+        print('PC52' if carry else 'PC50', 'COW: one codec extent changed, driver, policy, settings and source intact')
 
 
 if __name__ == '__main__':
     import sys
-    if sys.argv[1:]==['prompt']:
+    if sys.argv[1:]==['carry']:
+        main(why=True,packed=True,prompt=True,carry=True)
+    elif sys.argv[1:]==['prompt']:
         main(why=True,packed=True,prompt=True)
     elif len(sys.argv)==1:
         main()
     else:
-        raise ValueError('use no arguments or prompt')
+        raise ValueError('use no arguments, prompt or carry')

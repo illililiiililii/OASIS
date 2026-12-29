@@ -29,6 +29,11 @@ class Settings63(unittest.TestCase):
                                     '-DOASIS_SNAPSHOT80', '-DOASIS_BOUND79', '-DOASIS_TOUCH78',
                                     '-DOASIS_REFRESH80')
 
+    def test_status92_memory_service_and_lease(self):
+        arm.AudioPreemption.run_arm(self, 'ce_settings63.c', '-DOASIS_MEDIA77', '-DOASIS_ROUTE78',
+                                    '-DOASIS_SNAPSHOT80', '-DOASIS_BOUND79', '-DOASIS_TOUCH78',
+                                    '-DOASIS_REFRESH80', '-DOASIS_STATUS92')
+
     def test_parked_home_baseline(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c')
 

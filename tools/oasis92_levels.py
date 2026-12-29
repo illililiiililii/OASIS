@@ -42,7 +42,7 @@ def identity(endpoint,pair):
     return endpoint.id,*(s.InstanceIdentifier for s in pair)
 
 ROOT=Path(__file__).resolve().parent
-MODES=('bt-pcm','bt-fast','bt-ready','bt-uyvy','bt-rows','bt-guide')
+MODES=('bt-pcm','bt-fast','bt-ready','bt-uyvy','bt-rows','bt-guide','bt-status')
 
 
 def locate(pid=None):
