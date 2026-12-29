@@ -1,0 +1,56 @@
+{
+  "parallel_ce": {
+    "start": 1411.67,
+    "end": 1587.46,
+    "n": 36,
+    "elapsed_s": 175.79,
+    "guest_rate": 0.5309,
+    "changed_lcd": 272,
+    "fps": 1.547,
+    "lcd_ms_poll": 1.252,
+    "output_errors": 0,
+    "dma_media_delta": 0,
+    "pc_mean_pct": 27.16,
+    "process_one_cpu_pct": 101.65,
+    "busiest_one_cpu_pct": 97.59,
+    "rss_mib_range": [
+      980.45,
+      983.11
+    ],
+    "handles_range": [
+      515,
+      520
+    ],
+    "threads_range": [
+      24,
+      25
+    ]
+  },
+  "after_ce": {
+    "start": 1885.09,
+    "end": 2062.14,
+    "n": 36,
+    "elapsed_s": 177.05,
+    "guest_rate": 0.5515,
+    "changed_lcd": 469,
+    "fps": 2.649,
+    "lcd_ms_poll": 1.336,
+    "output_errors": 0,
+    "dma_media_delta": 0,
+    "pc_mean_pct": 17.1,
+    "process_one_cpu_pct": 101.11,
+    "busiest_one_cpu_pct": 97.01,
+    "rss_mib_range": [
+      980.86,
+      983.24
+    ],
+    "handles_range": [
+      515,
+      520
+    ],
+    "threads_range": [
+      25,
+      25
+    ]
+  }
+}

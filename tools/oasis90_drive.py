@@ -10,6 +10,8 @@ from threading import Event, Thread
 from time import monotonic
 import traceback
 
+from oasis90_fast import metric
+
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
@@ -60,7 +62,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
             if not self.prompt and viewer.navigation_consent_point(self.display, self.uart.output):
                 self.prompt = True
                 self.messages.put(('consent', None))
-                print('consent ready', self.clock_ticks(), flush=True)
+                metric('consent ready', self.clock_ticks())
 
     with ExitStack() as stack:
         phone = None
@@ -98,7 +100,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
                 identity.update(sector.to_bytes(8, 'little'))
                 identity.update(data)
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
-        print('seed ready', edition, len(sectors), saved, flush=True)
+        metric('seed ready', edition, len(sectors), saved)
         guest = machine_class(ROM.read_bytes(), card, messages, pointer, menu, closing, directory / 'display',
                        controls=panel, display_mode=2, phone_port=phone,
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
@@ -116,7 +118,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
         report = guest.run_window(365 * 86400)
         if report['stop'] != 'guest_stopped' or not closing.is_set():
             raise RuntimeError(report['stop'])
-    print('user power off', 'volatile' if live else 'committed', flush=True)
+    metric('user power off', 'volatile' if live else 'committed')
 
 
 def launch(edition):
@@ -255,7 +257,7 @@ def launch(edition):
             machine(edition, messages, pointer, menu, closing, panel, folder)
         except Exception as exc:
             if live:
-                print('startup failure', type(exc).__name__, flush=True)
+                metric('startup failure', type(exc).__name__)
             else:
                 traceback.print_exc()
             messages.put(('failed', str(exc) or type(exc).__name__))
@@ -279,7 +281,7 @@ def launch(edition):
                     elapsed_ui += end - begin
                     displayed += 1
                     if sent_at is not None and data[1] >= sent_at:
-                        print('next-screen-ms', round(1000*(end-sent_at)), flush=True)
+                        metric('next-screen-ms', round(1000*(end-sent_at)))
                         sent_at = None
                 elif kind == 'heartbeat':
                     guest, contacts = data
@@ -287,11 +289,11 @@ def launch(edition):
                     rate = '' if lcd_rate is None else f'  ·  {lcd_rate:.1f} fps'
                     timing.set(f'CE {guest:,}초  ·  터치 {contacts:,}{rate}')
                     if now - last > 20:
-                        print('heartbeat', round(now-start), guest, contacts, flush=True)
+                        metric('heartbeat', round(now-start), guest, contacts)
                         last = now
                     if now - sample_start >= 10:
                         lcd_rate = displayed/(now-sample_start)
-                        print('display90', round(now-start, 1), displayed, round(elapsed_ui*1000), flush=True)
+                        metric('display90', round(now-start, 1), displayed, round(elapsed_ui*1000))
                         sample_start, displayed, elapsed_ui = now, 0, 0.
                     if not latest:
                         note.set('순정 부팅 중  ·  동의 버튼 활성화 대기')
@@ -302,7 +304,7 @@ def launch(edition):
                     note.set('내비 준비 완료  ·  홈과 지도는 화면에서 전환하세요')
                     if live and not projected:
                         connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
-                    print('navigation ready', flush=True)
+                    metric('navigation ready')
                 elif kind == 'projection_active':
                     projected = data
                 elif kind == 'route':
@@ -313,13 +315,13 @@ def launch(edition):
                     connection.set(data)
                     if data.startswith(('WinCE 인증', 'WinCE에서 Android Auto 영상', '실폰 버전', 'WinCE TLS',
                                         'WinCE Android Auto 영상', 'Android Auto 연결 실패')):
-                        print('AA90', data, flush=True)
+                        metric('AA90', data)
                 elif kind == 'sound':
                     if '오류' in data:
                         note.set('오디오 장치 오류  ·  Windows 재생 장치 확인')
                 elif kind == 'host_gl':
                     device.set(('GPU 지도' if data[0] == 'hardware' else 'SW 지도')+'  ·  AA SW')
-                    print('map GL', data[0], flush=True)
+                    metric('map GL', data[0])
                 elif kind == 'menu':
                     note.set(data)
                 elif kind == 'failed':
