@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 실폰에서 room-blocked와 room-depth를 구별해 다음 수정 방향을 정한다. USB 인증 및 보호 조건, 실기·E 보류 유지.
+
 - 실폰의 정시 안내에서 포커스와 USB 수신, 동시 출력과 재개를 확인한다. 끊어진 유휴 연결만 소프트웨어로 복구한다. 08시 49분 자료는 check95_resume과 check95_path outputs18로 검산한다.
 
 - check95_hot 및 check95_together는 수집된 파일로 검산한다. heavy boot와 실폰 측정을 분리하고, 승인된 동일한 삼성폰의 재생과 정시 안내를 확인한다.
