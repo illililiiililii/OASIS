@@ -1822,11 +1822,16 @@ static int pump_audio_credit(Projection *video)
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_RECLAIM59) || !defined(OASIS_PROMPT59)
 #error Bounded guidance catch-up is confined to the PC external music trial
 #endif
-static int prompt_only92(const Projection *v, const I30TrialChannels *c)
+static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 {
     return v->external91 && v->usb_audio && v->guidance_state == STREAMING &&
         v->audio_state != STREAMING && !c->pending[0] && !c->audio.queue.used[0] &&
-        !c->tail_armed && !v->busy_deadline;
+        !c->tail_armed;
+}
+
+static int prompt_only92(const Projection *v, const I30TrialChannels *c)
+{
+    return prompt_path92(v,c) && !v->busy_deadline;
 }
 #endif
 

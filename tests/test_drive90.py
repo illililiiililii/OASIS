@@ -63,6 +63,25 @@ class Operator(unittest.TestCase):
         i=lines.index(':present')
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_PRESENT=event"','goto flow',':flow'])
 
+    def test_wave_retry_needs_pressure_and_existing_pc52_route(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,retry_trial,pressure_trial,present_trial
+        from oasis90_fast import driver90
+        with patch.dict(os.environ,OASIS_PC52_PRESENT='event',OASIS_PC52_GUIDE='retry94',OASIS_PC52_REAR=''):
+            for mode in (retry_trial,pressure_trial,present_trial):
+                self.assertEqual([k for k in EDITIONS if mode(k)],['bt-status'])
+            os.environ['OASIS_PC52_GUIDE']='pressure94'
+            self.assertFalse(any(map(retry_trial,EDITIONS)))
+        opts=dict.fromkeys(('pressure','carry','prompt','packed','why','external'),True)
+        for missing in opts:
+            with self.subTest(missing=missing),self.assertRaises(ValueError):
+                driver90(**(opts|{missing:False}),retry=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':retry94')
+        self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
+
     def test_native_and_scaled(self):
         self.assertEqual(viewport(800, 480), (0, 0, 800, 480))
         for size in [(677, 456), (800, 480), (1600, 900), (1001, 981)]:

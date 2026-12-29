@@ -7,7 +7,19 @@
 #include "ce_prompt92.c"
 
 static unsigned waited,delays,longest,last_lag,serviced;
-void Sleep(uint32_t ms) { now+=ms; waited+=ms; }
+#ifdef WAKE94
+_Static_assert(WAKE94>=4 && WAKE94<=64,"test poll delay");
+#else
+#define WAKE94 4
+#endif
+static unsigned bad_sleep,inject;
+void Sleep(uint32_t ms)
+{
+    if (ms!=4) ++bad_sleep;
+    /* An artificial device poll can resume late, never earlier than requested. */
+    now+=WAKE94;
+    waited+=WAKE94;
+}
 static int service94(void *opaque)
 {
     Projection *v=opaque;
@@ -91,9 +103,15 @@ int exercise(void)
             now+=due-now>16U ? 16U : due-now;
             if (!poll92(&v)) return 2;
         }
+#ifdef REJECT94
+        if (!inject && prompt_status92(&v,0,DATA,sizeof(message))==6) {
+            inject=1;
+            busy_writes=REJECT94;
+        }
+#endif
         const unsigned before=now;
         if (!room(&v)) return 3;
-        if (now-before>84U || serviced*4U!=waited) return 4;
+        if (bad_sleep || now-before>84U+(WAKE94-4U) || serviced*WAKE94!=waited) return 4;
         if (now>before) ++delays;
         if (now-before>longest) longest=now-before;
         last_lag=now-due;
@@ -113,6 +131,9 @@ int exercise(void)
             v.shared_audio->guide_bytes || v.shared_audio->audio.queue.used[1]) return 8;
     }
     if (peak>8 || bad_pcm || peak_writes>2 || v.shared_audio->ack_failed) return 9;
+#ifdef REJECT94
+    if (!inject || busy_writes==REJECT94) return 11;
+#endif
     result92(&v);
     volatile uint32_t *r=(volatile uint32_t *)0x10a000;
     r[9]=delays; r[10]=waited; r[11]=longest; r[12]=last_lag;

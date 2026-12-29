@@ -21,7 +21,16 @@ static int room94(Projection *v, unsigned flags, unsigned code,
         if (v->goodbye_sent || !v->audio_focused || v->audio_output!=out ||
             v->shared_audio!=c || v->guidance_session!=session || v->window!=window ||
             !c->receiving || c->receiving[1]!=msg) return 0;
-        if (!prompt_only92(v,c) || prompt_status92(v,flags,code,size)!=6 ||
+#ifdef OASIS_RETRY94
+        /* A transient WaveOut rejection inside this wait must not turn
+         * into a USB receive failure. Do not enter on a pre-existing busy
+         * slot. Only poll_projection may retry the original WaveOut head,
+         * subject to its existing owner, deadline and preemption rules. */
+        if (!prompt_path92(v,c) || (!n && v->busy_deadline)) return 1;
+#else
+        if (!prompt_only92(v,c)) return 1;
+#endif
+        if (prompt_status92(v,flags,code,size)!=6 ||
             i30_projection_surface()!=window) return 1;
         if ((uint32_t)(GetTickCount()-start)>=84U) break;
         Sleep(4);

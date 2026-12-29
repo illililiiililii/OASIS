@@ -18,6 +18,7 @@ if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
+if /i "%~1"=="bt-retry94" goto retry94
 if /i "%~1"=="bt-present" goto present
 if /i "%~1"=="bt-flow" goto flow
 if /i "%~1"=="bt-rear" goto rear
@@ -49,6 +50,10 @@ exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
 exit /b
+:retry94
+set "OASIS_PC52_GUIDE=retry94"
+set "OASIS_PC52_PRESENT=event"
+goto status
 :present
 set "OASIS_PC52_PRESENT=event"
 goto flow

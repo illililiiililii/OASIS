@@ -7,12 +7,12 @@ from host92_video import install, PIN, UY_PIN
 from oasis90_fast import driver90, enroll
 
 
-def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False):
+def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False,retry=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
     fixture = build(color=packed,packed=packed)
     assert sha256(fixture.data).hexdigest() == (UY_PIN if packed else PIN)
-    usb = driver90(external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure)
+    usb = driver90(external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry)
     assert ('O92 guide 0.'.encode('utf-16le') in usb) is prompt
     assert ('O92 end 0.'.encode('utf-16le') in usb) is why
     for label in ('O61 release','O91 focus granted.','O91 external music, PCM guidance.'):
@@ -25,7 +25,7 @@ def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False):
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
         install_renderer(image,parts,sectors,app,profile=52 if carry else 50)
-        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
@@ -45,7 +45,9 @@ def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False):
 
 if __name__ == '__main__':
     import sys
-    if sys.argv[1:]==['pressure']:
+    if sys.argv[1:]==['retry']:
+        main(why=True,packed=True,prompt=True,carry=True,pressure=True,retry=True)
+    elif sys.argv[1:]==['pressure']:
         main(why=True,packed=True,prompt=True,carry=True,pressure=True)
     elif sys.argv[1:]==['carry']:
         main(why=True,packed=True,prompt=True,carry=True)
@@ -54,4 +56,4 @@ if __name__ == '__main__':
     elif len(sys.argv)==1:
         main()
     else:
-        raise ValueError('use no arguments, prompt, carry or pressure')
+        raise ValueError('use no arguments, prompt, carry, pressure or retry')
