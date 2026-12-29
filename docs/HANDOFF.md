@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 03:17 KST · [전체 프로파일 상위 10개 및 실행 구조](research/gd13my-hardware-acceleration/oasis90/SPEED.md). panel10 새 ARM 엔진은 메뉴 개선이 없어 실험 전용. 가상 PC DSP 슬라이스 병렬 복호 검산 완료. 25번은 독립 split1에서 실제 터치와 FM을 시험 중. 실폰 live12·음향 계기 보존.
+
 - 03:04 KST · [실폰 재연결과 음향](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰 BT 로컬 곡과 TMAP 이동, 정지·재개 및 안심주행을 직접 확인. live12 TMAP과 새 음향 계기 유지. 활성 소유 중 OASIS90.cmd recover는 안전하게 거부한다.
 
 - 02:48 KST · [실폰 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 이전 유휴 창 정상 종료, 새 bt-guide에서 같은 폰을 소프트웨어로 일반 USB 모드에 복귀시킨 뒤 AA 인증·영상 표시 확인. live12 사용자 창과 Windows 계기 유지. 별개 panel8 전체 프로파일 실행 중.

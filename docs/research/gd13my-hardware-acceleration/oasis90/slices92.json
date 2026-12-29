@@ -1,0 +1,535 @@
+{
+  "av": "19.0.2",
+  "cases": [
+    {
+      "slices": 1,
+      "initial": {
+        "threads": 4,
+        "handles": 192,
+        "private": 34533376,
+        "rss": 43843584
+      },
+      "closed_range": {
+        "threads": [
+          4,
+          4
+        ],
+        "handles": [
+          192,
+          192
+        ],
+        "private": [
+          35074048,
+          37036032
+        ],
+        "rss": [
+          44400640,
+          45797376
+        ]
+      },
+      "final": {
+        "threads": 4,
+        "handles": 192,
+        "private": 35151872,
+        "rss": 44490752
+      },
+      "totals": {
+        "1": {
+          "p50_us": 1305.25,
+          "p95_us": 2066.65,
+          "decode_ms": 584.123,
+          "wall_ms": 786.38,
+          "cpu_ms": 742.188,
+          "active_threads": 4.0
+        },
+        "2": {
+          "p50_us": 1009.825,
+          "p95_us": 1837.05,
+          "decode_ms": 465.558,
+          "wall_ms": 698.528,
+          "cpu_ms": 671.875,
+          "active_threads": 5.0
+        },
+        "4": {
+          "p50_us": 1283.85,
+          "p95_us": 2014.5,
+          "decode_ms": 569.827,
+          "wall_ms": 786.812,
+          "cpu_ms": 734.375,
+          "active_threads": 7.0
+        }
+      },
+      "runs": [
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 810.01,
+          "cpu_ms": 781.25,
+          "decode_ms": 603.327,
+          "p50_us": 1332.05,
+          "p95_us": 2126.1,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35074048,
+            "rss": 44400640
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 816.03,
+          "cpu_ms": 765.625,
+          "decode_ms": 604.415,
+          "p50_us": 1329.45,
+          "p95_us": 2123.1,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35643392,
+            "rss": 44400640
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 840.779,
+          "cpu_ms": 750.0,
+          "decode_ms": 611.354,
+          "p50_us": 1356.55,
+          "p95_us": 2061.1,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35123200,
+            "rss": 44445696
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 822.383,
+          "cpu_ms": 781.25,
+          "decode_ms": 600.532,
+          "p50_us": 1326.05,
+          "p95_us": 2075.6,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35151872,
+            "rss": 44478464
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 653.683,
+          "cpu_ms": 625.0,
+          "decode_ms": 445.629,
+          "p50_us": 1023.0,
+          "p95_us": 1765.9,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35655680,
+            "rss": 44412928
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 762.749,
+          "cpu_ms": 703.125,
+          "decode_ms": 564.919,
+          "p50_us": 1278.45,
+          "p95_us": 2007.2,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35143680,
+            "rss": 44466176
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 751.242,
+          "cpu_ms": 718.75,
+          "decode_ms": 539.122,
+          "p50_us": 1241.65,
+          "p95_us": 1913.0,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35139584,
+            "rss": 44462080
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 1072.228,
+          "cpu_ms": 828.125,
+          "decode_ms": 794.875,
+          "p50_us": 1445.7,
+          "p95_us": 2915.5,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 37036032,
+            "rss": 45797376
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 717.542,
+          "cpu_ms": 703.125,
+          "decode_ms": 477.134,
+          "p50_us": 996.65,
+          "p95_us": 1841.3,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 36237312,
+            "rss": 45559808
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 679.513,
+          "cpu_ms": 640.625,
+          "decode_ms": 453.983,
+          "p50_us": 978.25,
+          "p95_us": 1832.8,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 36614144,
+            "rss": 45740032
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 723.072,
+          "cpu_ms": 656.25,
+          "decode_ms": 522.185,
+          "p50_us": 1183.05,
+          "p95_us": 1921.3,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 35151872,
+            "rss": 44482560
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 726.828,
+          "cpu_ms": 718.75,
+          "decode_ms": 517.687,
+          "p50_us": 1179.15,
+          "p95_us": 1967.9,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 36319232,
+            "rss": 45645824
+          }
+        }
+      ]
+    },
+    {
+      "slices": 7,
+      "initial": {
+        "threads": 4,
+        "handles": 192,
+        "private": 34693120,
+        "rss": 44027904
+      },
+      "closed_range": {
+        "threads": [
+          4,
+          4
+        ],
+        "handles": [
+          192,
+          192
+        ],
+        "private": [
+          36483072,
+          39587840
+        ],
+        "rss": [
+          45395968,
+          47267840
+        ]
+      },
+      "final": {
+        "threads": 4,
+        "handles": 192,
+        "private": 37683200,
+        "rss": 45535232
+      },
+      "totals": {
+        "1": {
+          "p50_us": 1152.675,
+          "p95_us": 1849.75,
+          "decode_ms": 507.463,
+          "wall_ms": 701.098,
+          "cpu_ms": 625.0,
+          "active_threads": 4.0
+        },
+        "2": {
+          "p50_us": 1188.225,
+          "p95_us": 1956.05,
+          "decode_ms": 532.353,
+          "wall_ms": 734.016,
+          "cpu_ms": 718.75,
+          "active_threads": 5.0
+        },
+        "4": {
+          "p50_us": 981.35,
+          "p95_us": 1737.45,
+          "decode_ms": 452.572,
+          "wall_ms": 662.675,
+          "cpu_ms": 656.25,
+          "active_threads": 7.0
+        }
+      },
+      "runs": [
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 701.009,
+          "cpu_ms": 640.625,
+          "decode_ms": 508.553,
+          "p50_us": 1137.75,
+          "p95_us": 1835.7,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 39010304,
+            "rss": 47108096
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 714.747,
+          "cpu_ms": 734.375,
+          "decode_ms": 513.703,
+          "p50_us": 1154.2,
+          "p95_us": 1919.8,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 37994496,
+            "rss": 45936640
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 598.505,
+          "cpu_ms": 562.5,
+          "decode_ms": 387.879,
+          "p50_us": 800.35,
+          "p95_us": 1577.0,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 37724160,
+            "rss": 45395968
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 596.696,
+          "cpu_ms": 625.0,
+          "decode_ms": 384.078,
+          "p50_us": 806.15,
+          "p95_us": 1624.9,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 39403520,
+            "rss": 47210496
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 730.898,
+          "cpu_ms": 718.75,
+          "decode_ms": 530.402,
+          "p50_us": 1185.25,
+          "p95_us": 1956.4,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 38461440,
+            "rss": 47144960
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 701.186,
+          "cpu_ms": 593.75,
+          "decode_ms": 504.858,
+          "p50_us": 1167.6,
+          "p95_us": 1859.2,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 38354944,
+            "rss": 47181824
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 726.845,
+          "cpu_ms": 687.5,
+          "decode_ms": 517.264,
+          "p50_us": 1156.55,
+          "p95_us": 1850.0,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 36483072,
+            "rss": 45817856
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 700.809,
+          "cpu_ms": 609.375,
+          "decode_ms": 506.373,
+          "p50_us": 1134.2,
+          "p95_us": 1840.3,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 38379520,
+            "rss": 47210496
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 737.134,
+          "cpu_ms": 703.125,
+          "decode_ms": 534.305,
+          "p50_us": 1191.2,
+          "p95_us": 1962.6,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 39276544,
+            "rss": 47144960
+          }
+        },
+        {
+          "n": 2,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 760.188,
+          "cpu_ms": 718.75,
+          "decode_ms": 552.038,
+          "p50_us": 1260.95,
+          "p95_us": 1955.7,
+          "active_threads": 5,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 39587840,
+            "rss": 47181824
+          }
+        },
+        {
+          "n": 1,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 852.338,
+          "cpu_ms": 843.75,
+          "decode_ms": 627.344,
+          "p50_us": 1416.6,
+          "p95_us": 2283.8,
+          "active_threads": 4,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 38641664,
+            "rss": 47230976
+          }
+        },
+        {
+          "n": 4,
+          "frames": 420,
+          "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+          "wall_ms": 890.504,
+          "cpu_ms": 843.75,
+          "decode_ms": 642.297,
+          "p50_us": 1437.05,
+          "p95_us": 2361.6,
+          "active_threads": 7,
+          "closed": {
+            "threads": 4,
+            "handles": 192,
+            "private": 39424000,
+            "rss": 47267840
+          }
+        }
+      ]
+    }
+  ]
+}

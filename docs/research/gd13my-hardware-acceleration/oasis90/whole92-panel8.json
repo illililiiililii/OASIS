@@ -1,0 +1,145 @@
+{
+  "number": 8,
+  "blocking": false,
+  "collector_s": 396.49,
+  "guest_run_s": 392.7729,
+  "other_wall_s": 3.7171,
+  "collector_interrupted_after_guest": false,
+  "diff_pixels": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0
+  ],
+  "sha256": "01a3133ed3632feaa405a889970c51c4be98d6aac46f89124e905dab43ba12f5",
+  "panel_sha256": "a5032e59a2a6cb64fbcae3dd3732673cb68af1b9a8ff36332260384ced388985",
+  "attempted": 50354,
+  "observed": 34675,
+  "missing": 15679,
+  "missing_pct": 31.138,
+  "missing_s": 123.457,
+  "ranked": [
+    {
+      "region": "engine",
+      "n": 21206,
+      "observed_pct": 61.156,
+      "collector_pct": 42.114,
+      "sample_s": 166.977
+    },
+    {
+      "region": "exception",
+      "n": 3411,
+      "observed_pct": 9.837,
+      "collector_pct": 6.774,
+      "sample_s": 26.858
+    },
+    {
+      "region": "lcd",
+      "n": 1944,
+      "observed_pct": 5.606,
+      "collector_pct": 3.861,
+      "sample_s": 15.307
+    },
+    {
+      "region": "irq",
+      "n": 1930,
+      "observed_pct": 5.566,
+      "collector_pct": 3.833,
+      "sample_s": 15.197
+    },
+    {
+      "region": "fat",
+      "n": 1239,
+      "observed_pct": 3.573,
+      "collector_pct": 2.461,
+      "sample_s": 9.756
+    },
+    {
+      "region": "callback",
+      "n": 1064,
+      "observed_pct": 3.068,
+      "collector_pct": 2.113,
+      "sample_s": 8.378
+    },
+    {
+      "region": "prepare",
+      "n": 852,
+      "observed_pct": 2.457,
+      "collector_pct": 1.692,
+      "sample_s": 6.709
+    },
+    {
+      "region": "clock",
+      "n": 804,
+      "observed_pct": 2.319,
+      "collector_pct": 1.597,
+      "sample_s": 6.331
+    },
+    {
+      "region": "mmio",
+      "n": 787,
+      "observed_pct": 2.27,
+      "collector_pct": 1.563,
+      "sample_s": 6.197
+    },
+    {
+      "region": "imports",
+      "n": 593,
+      "observed_pct": 1.71,
+      "collector_pct": 1.178,
+      "sample_s": 4.669
+    },
+    {
+      "region": "io",
+      "n": 365,
+      "observed_pct": 1.053,
+      "collector_pct": 0.725,
+      "sample_s": 2.874
+    },
+    {
+      "region": "audit",
+      "n": 206,
+      "observed_pct": 0.594,
+      "collector_pct": 0.409,
+      "sample_s": 1.622
+    },
+    {
+      "region": "code",
+      "n": 188,
+      "observed_pct": 0.542,
+      "collector_pct": 0.373,
+      "sample_s": 1.48
+    },
+    {
+      "region": "gptimer",
+      "n": 39,
+      "observed_pct": 0.112,
+      "collector_pct": 0.077,
+      "sample_s": 0.307
+    },
+    {
+      "region": "mmc",
+      "n": 31,
+      "observed_pct": 0.089,
+      "collector_pct": 0.062,
+      "sample_s": 0.244
+    },
+    {
+      "region": "other",
+      "n": 13,
+      "observed_pct": 0.037,
+      "collector_pct": 0.026,
+      "sample_s": 0.102
+    },
+    {
+      "region": "window",
+      "n": 3,
+      "observed_pct": 0.009,
+      "collector_pct": 0.006,
+      "sample_s": 0.024
+    }
+  ]
+}

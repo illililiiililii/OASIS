@@ -11,6 +11,7 @@ from time import perf_counter_ns,thread_time_ns
 
 ROOT=Path(__file__).resolve().parents[2]/'Workspace/astra92/engine'
 PINS={'reference1':'c00d37c5c0bb92d0914319f927a1d77b1333f86fae3555ab4ccd2e8081d7063a',
+      'dispatch1':'58617690bd682d0875345a56b7530a68e1e6e5639e13be6c9ff040c867961866',
       'single1':'6ec3450ba2af534cd27f667665f9255eb0212032e5d0b384b7327d4f6b303e62'}
 
 
@@ -71,13 +72,15 @@ def sample(name):
     return dict(engine=name,measurements=measurements,trace=sha256(repr(state).encode('ascii')).hexdigest())
 
 
-def compare(names):
+def compare(names, *, module='check92_engine'):
+    if module not in ('check92_engine','check92_dispatch'):
+        raise ValueError('unknown engine comparison')
     rows=[]
     for index in (0,1,1,0,0,1,1,0):
         name=names[index]
         unit=check(name)
         env={**os.environ,'LIBUNICORN_PATH':str(unit.parent)}
-        run=subprocess.run([sys.executable,'-B','-W','ignore','-m','check92_engine',name],
+        run=subprocess.run([sys.executable,'-B','-W','ignore','-m',module,name],
                            env=env,capture_output=True,timeout=60,creationflags=subprocess.CREATE_NO_WINDOW)
         if run.returncode:
             raise RuntimeError(run.stderr.decode('utf8','replace')[-800:])
@@ -85,6 +88,10 @@ def compare(names):
         assert record['engine']==name
         rows.append(record)
     assert len({r['trace'] for r in rows})==1
+    if module=='check92_dispatch':
+        assert all(r['edges']==rows[0]['edges'] for r in rows)
+        for r in rows:
+            r['edge_sha256']=sha256(repr(r.pop('edges')).encode('ascii')).hexdigest()
     medians={name:{key:list(map(median,zip(*(r['measurements'][key] for r in rows if r['engine']==name),
                                          strict=True))) for key in rows[0]['measurements']} for name in names}
     return dict(blocks=32768,warm_repetitions=64,irq_instructions=16000000,device_polls=123,

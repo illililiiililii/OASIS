@@ -1,0 +1,198 @@
+{
+  "blocks": 32768,
+  "warm_repetitions": 64,
+  "irq_instructions": 16000000,
+  "device_polls": 123,
+  "dll_sha256": {
+    "reference1": "c00d37c5c0bb92d0914319f927a1d77b1333f86fae3555ab4ccd2e8081d7063a",
+    "dispatch1": "58617690bd682d0875345a56b7530a68e1e6e5639e13be6c9ff040c867961866"
+  },
+  "columns": [
+    "thread_ms",
+    "wall_ms"
+  ],
+  "medians": {
+    "reference1": {
+      "cold": [
+        460.9375,
+        496.5962
+      ],
+      "warm": [
+        6.46973,
+        6.79765
+      ],
+      "clock_irq": [
+        507.8125,
+        544.00765
+      ]
+    },
+    "dispatch1": {
+      "cold": [
+        570.3125,
+        630.2336
+      ],
+      "warm": [
+        7.080080000000001,
+        7.4951550000000005
+      ],
+      "clock_irq": [
+        468.75,
+        504.07370000000003
+      ]
+    }
+  },
+  "rows": [
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          468.75,
+          503.9734
+        ],
+        "warm": [
+          6.5918,
+          6.76893
+        ],
+        "clock_irq": [
+          468.75,
+          506.3764
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "dispatch1",
+      "measurements": {
+        "cold": [
+          546.875,
+          616.4
+        ],
+        "warm": [
+          6.83594,
+          7.14593
+        ],
+        "clock_irq": [
+          468.75,
+          500.6462
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "dispatch1",
+      "measurements": {
+        "cold": [
+          656.25,
+          750.4177
+        ],
+        "warm": [
+          9.0332,
+          9.52631
+        ],
+        "clock_irq": [
+          578.125,
+          609.7005
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          453.125,
+          495.9368
+        ],
+        "warm": [
+          6.5918,
+          6.74001
+        ],
+        "clock_irq": [
+          484.375,
+          507.4336
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          468.75,
+          494.7809
+        ],
+        "warm": [
+          6.34766,
+          6.96019
+        ],
+        "clock_irq": [
+          546.875,
+          580.5817
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "dispatch1",
+      "measurements": {
+        "cold": [
+          593.75,
+          626.862
+        ],
+        "warm": [
+          7.32422,
+          7.83857
+        ],
+        "clock_irq": [
+          468.75,
+          498.705
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "dispatch1",
+      "measurements": {
+        "cold": [
+          546.875,
+          633.6052
+        ],
+        "warm": [
+          6.34766,
+          7.15174
+        ],
+        "clock_irq": [
+          468.75,
+          507.5012
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    },
+    {
+      "engine": "reference1",
+      "measurements": {
+        "cold": [
+          453.125,
+          497.2556
+        ],
+        "warm": [
+          6.34766,
+          6.82637
+        ],
+        "clock_irq": [
+          531.25,
+          585.8883
+        ]
+      },
+      "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+      "edge_sha256": "fdd71766d1a46452a54fd13271e2a3c7e4316352eb39c4b942988aaf1b66c375"
+    }
+  ]
+}
