@@ -1,0 +1,54 @@
+{
+  "profile": 52,
+  "driver": "carry93",
+  "peer": "phone",
+  "mode": "external BT",
+  "auth_s": 9.016,
+  "frame_s": 10.016,
+  "phone": {
+    "inactive": 32,
+    "quiet": 7,
+    "concurrent": 167
+  },
+  "samples": 6700,
+  "bt": 3746,
+  "bt_out": 3740,
+  "bt_only": [
+    [
+      61,
+      1
+    ],
+    [
+      133,
+      1
+    ],
+    [
+      153,
+      1
+    ],
+    [
+      268,
+      3
+    ]
+  ],
+  "perfect_pairing": false,
+  "strict_failed_bins": [
+    61
+  ],
+  "output_start_s": [
+    7.73,
+    8.763
+  ],
+  "paused_silent_samples": 380,
+  "ce_output_samples": 0,
+  "guidance_observed": false,
+  "interval_s": 211.0,
+  "intervals": 42,
+  "ce_rate": 0.38267,
+  "cpu_s": 212.719,
+  "lcd_delta": 497,
+  "lcd_min": 3,
+  "touch_delta": 32,
+  "session_peak_picture_ms": 2040.682,
+  "session_peak_lcd_ms": 2330.865
+}
