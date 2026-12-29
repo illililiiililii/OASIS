@@ -26,6 +26,39 @@ def timeline(samples):
                  for b,c,d in samples)
 
 
+def route_label(trace):
+    """Signal order in one complete meter window. Do not infer focus or audibility."""
+    if len(trace)!=20 or any(type(v) is not int or not 0<=v<8 for v in trace):
+        raise ValueError('complete three-lane observation required')
+    dim='#cbdbed'
+    amber='#ffdb96'
+    paired='#77edc2'
+    missing=[v for v in trace if 0<v<4]
+    if missing:
+        lanes=('BT' if not any(v&2 for v in missing) else
+               'CE' if not any(v&1 for v in missing) else 'BT·CE')
+        if not any(v&4 for v in trace):
+            return lanes+' 수신 · 출력 미감지',amber
+        return f'{lanes} 수신만 {len(missing)}회',amber
+    linked=[v for v in trace if v>4]
+    if not linked:
+        return ('기본 출력만 감지','#79c6ff') if 4 in trace else ('신호 없음',dim)
+    if len(linked)<2:
+        return '순간 신호',dim
+    if linked.count(7)>=2:
+        return 'BT + CE 동시 감지',paired
+    if len(set(linked))==1:
+        return ('BT와 기본 출력' if linked[0]==5 else 'CE와 기본 출력'),paired
+    # Only label an ordered change if both sides were independently
+    # observed at least twice with the endpoint and never overlapped.
+    if 7 not in linked and min(linked.count(5),linked.count(6))>=2:
+        changes=sum(a!=b for a,b in zip(linked,linked[1:]))
+        if changes==1:
+            return ('BT → CE' if linked[0]==5 else 'CE → BT'),paired
+        return 'BT·CE 교차 감지',paired
+    return '복합 신호',dim
+
+
 def path_detail(counts,lane):
     if counts is None:
         return '—'
@@ -272,6 +305,8 @@ def hint(counts):
         return ' · '.join(gaps)+' 신호가 있을 때 기본 출력이 비는 구간이 있습니다. Windows 믹서를 확인하세요.'
     if counts['both_out']>=2:
         return 'BT와 가상 CE 신호가 기본 출력과 함께 감지됐습니다.'
+    if counts['bt_out']>=2 and counts['ce_out']>=2:
+        return 'BT와 가상 CE가 각각 기본 출력과 함께 감지됐습니다. 아래에서 신호 순서를 확인하세요.'
     if counts['bt_out']>=2:
         return 'BT와 기본 출력에 신호가 있습니다. 들리지 않으면 출력 기기를 확인하세요.'
     if counts['bt']>=2:
@@ -372,6 +407,8 @@ class Panel:
         tk.Label(header,text='음향 경로',fg='#ffffff',bg='#101f31',font=self.typefaces[1]).pack(side='left')
         self.subtitle=tk.Label(header,fg='#adc5df',bg='#101f31',font=self.typefaces[0])
         self.subtitle.pack(side='left',padx=12)
+        self.path=tk.Label(header,bg='#1b354e',font=self.typefaces[2],padx=9,pady=3)
+        self.path.pack(side='left')
         self.button=tk.Button(header,text='측정 중지',command=self.toggle,fg='#ffffff',bg='#28567c',
                               activebackground='#38678e',activeforeground='white',font=self.typefaces[0],
                               relief='flat',bd=0,padx=12,pady=3)
@@ -476,6 +513,8 @@ class Panel:
         for i,detail in enumerate(self.details):
             detail.configure(text=path_detail(result,i))
             self.paint(i)
+        label,tint=route_label(self.trace) if self.trace else ('','#cbdbed')
+        self.path.configure(text=label,fg=tint,bg='#1b354e' if label else '#101f31')
         self.subtitle.configure(text=title)
         self.note.configure(text=note)
         for key,lane in zip(('bt','ce','device'),self.lanes,strict=True):

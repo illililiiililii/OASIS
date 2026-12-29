@@ -6,10 +6,10 @@ from pathlib import Path
 import sys
 from time import monotonic, sleep, time
 
-from oasis92_levels import FLOOR, signals, pick, identity, locate, open_meters, current as output_sessions
+from oasis92_levels import FLOOR, signals, pick, identity, locate, open_meters, timeline, current as output_sessions
 
 
-def observe(name,pid,duration):
+def observe(name,pid,duration,*,order=False):
     if not __debug__ or not 2<=duration<=900:
         raise ValueError('bounded foreground measurement required')
     from oasis91_meter import snapshot, ROOT
@@ -36,10 +36,14 @@ def observe(name,pid,duration):
         current=snapshot(path)
         if any(first[k]!=current[k] for k in ('boundary','auth','released','closed')):
             raise ValueError('projection changed')
+        # Optional relative order for the desktop display. Keep only three signal bits.
+        extra=dict(states=timeline(samples)) if order else {}
         print(json.dumps(dict(begin=round(before,3),end=round(time(),3),t=current['t'],lcd=current['lcd'],
-                              video=current['pc_video'],touch=current['touch'],n=len(samples),**counts)),flush=True)
+                              video=current['pc_video'],touch=current['touch'],n=len(samples),**counts,**extra)),flush=True)
 
 
 if __name__=='__main__':
-    log,pid,seconds=sys.argv[1:]
-    observe(log,int(pid),int(seconds))
+    log,pid,seconds,*extra=sys.argv[1:]
+    if extra not in ([],['order95']):
+        raise ValueError('optional order95 only')
+    observe(log,int(pid),int(seconds),order=bool(extra))
