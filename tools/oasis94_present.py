@@ -73,7 +73,31 @@ class Present(ViewerMessages):
     def stall_report(self):
         return (self.stalls,*(round(v,2) for v in self.longest))
 
-    def loop(self,root,drain):
+    def loop(self,root,drain,*,wake=False):
+        if self.closed or get_ident()!=self.owner:
+            raise RuntimeError('window owner required')
+        if not wake:
+            return self._pump(root,drain)
+        # Tcl's Win32 notifier can enter GetMessage after PeekMessage.
+        # Our separate producer event wakes MsgWait, not GetMessage.
+        # A low priority, callback-free thread message keeps that wait
+        # interruptible. It never sends input or advances a CE clock.
+        install=self.user.SetTimer
+        install.argtypes=c.c_void_p,c.c_size_t,c.c_uint32,c.c_void_p
+        install.restype=c.c_size_t
+        cancel=self.user.KillTimer
+        cancel.argtypes=c.c_void_p,c.c_size_t
+        token=install(None,0,100,None)
+        if not token:
+            # Retain the original, fully functional event loop.
+            self.failures+=1
+        try:
+            return self._pump(root,drain)
+        finally:
+            if token and not cancel(None,token):
+                raise c.WinError(c.get_last_error())
+
+    def _pump(self,root,drain):
         from _tkinter import DONT_WAIT
         if self.closed or get_ident()!=self.owner:
             raise RuntimeError('window owner required')

@@ -773,7 +773,7 @@ def launch(edition, *, event_loop=False):
     try:
         Thread(target=worker, daemon=False).start()
         if event_loop:
-            messages.loop(root,poll)
+            messages.loop(root,poll,wake=ready_trial(edition))
         else:
             poll()
             root.mainloop()

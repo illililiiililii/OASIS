@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 06시 22분 KST · [재생과 창](research/gd13my-hardware-acceleration/oasis90/ui95.json) 재생 60.21초 0.45914배속, BT와 Windows 1202/1206. 가상 대기 시험 1351~1361→120~121ms, 실제 창 정체 해결 여부 미확인.
+
 - 06시 17분 KST · [ready95 합성 ARM](research/gd13my-hardware-acceleration/oasis90/ready95.json) 직전 출력 거절 1회 때 12→40개 수신, 99회는 12개에서 중단. COW 및 105개 검사 통과.
 
 - 06시 KST · pressure94에서 음악 → Android 안내 → guide-6, 포커스 이후 5.033초에 실패. [신호 측정](research/gd13my-hardware-acceleration/oasis90/hour94.json) BT 동시 3421/3429, CE 81/197. 실기 HOLD.

@@ -1,0 +1,227 @@
+{
+  "profile": "PC52 retry94",
+  "real_phone": true,
+  "acoustic_verified": false,
+  "guidance_seen": false,
+  "concurrent_phone_bins": 56,
+  "bt": 1206,
+  "bt_windows": 1202,
+  "middle_matches": 1180,
+  "next_screen_after_touch_ms": 399,
+  "window_from_trigger_s": [
+    6.06,
+    7.085
+  ],
+  "playback_guest_span": 60.21,
+  "playback_guest_rate": 0.45914,
+  "playback_lcd": 134,
+  "playback_video": 144,
+  "observed_later_gap": {
+    "previous": 415.0,
+    "end": 638.4,
+    "seconds": 223.4,
+    "ui_count": 7,
+    "guest_rows": 45,
+    "lcd_delta": 569,
+    "touch": [
+      31,
+      31
+    ]
+  },
+  "tk_event_section_ms": 217351.75,
+  "arrivals_in_stall": 565,
+  "draws_in_stall": 0,
+  "constant_ui_cpu_span_s": 87.425,
+  "lcd_during_cpu_plateau": 153,
+  "cpu": {
+    "observations": 266,
+    "wall_s": 299.248,
+    "max_probe_step": 1.24,
+    "host_load_pct": [
+      53.4,
+      20.1,
+      52.2,
+      18.6,
+      13.0,
+      10.4,
+      9.8,
+      10.0,
+      19.4,
+      19.8,
+      16.3,
+      16.0
+    ],
+    "main": {
+      "cpu_pct": 99.755,
+      "source": "process_cpu",
+      "ui_pct": 1.19,
+      "heaviest_pct": 96.293,
+      "handles": [
+        527,
+        539
+      ],
+      "threads": [
+        26,
+        28
+      ],
+      "rss_mib": [
+        935.81,
+        941.5
+      ],
+      "minimized": 0
+    },
+    "levels": {
+      "cpu_pct": 1.859,
+      "source": "process_cpu",
+      "ui_pct": 1.044,
+      "heaviest_pct": 1.044,
+      "handles": [
+        280,
+        283
+      ],
+      "threads": [
+        5,
+        9
+      ],
+      "rss_mib": [
+        53.69,
+        54.77
+      ],
+      "minimized": 0
+    },
+    "guest_span_s": 301.19,
+    "guest_rate": 0.43611,
+    "lcd_delta": 571.0,
+    "video_delta": 597,
+    "complete_display_intervals": 21,
+    "max_display_interval": {
+      "start": 273.9,
+      "seconds": 10.2,
+      "ui_frames": 17,
+      "lcd_delta": 17,
+      "video_delta": 16,
+      "ui_cpu_ms": 171.88,
+      "levels_ui_ms": 78.12
+    },
+    "ui_fps_completed_intervals_only": 2.0,
+    "delayed_completed_only": [],
+    "unfinished_at_end": true
+  },
+  "synthetic_getmessage": [
+    {
+      "wake": false,
+      "blocked_ms": 1351.134,
+      "producer_updates": 44,
+      "stale_waits": 1,
+      "signal_errors": 0
+    },
+    {
+      "wake": true,
+      "blocked_ms": 120.29,
+      "producer_updates": 4,
+      "stale_waits": 0,
+      "signal_errors": 0
+    },
+    {
+      "wake": true,
+      "blocked_ms": 120.792,
+      "producer_updates": 4,
+      "stale_waits": 0,
+      "signal_errors": 0
+    },
+    {
+      "wake": false,
+      "blocked_ms": 1360.845,
+      "producer_updates": 44,
+      "stale_waits": 1,
+      "signal_errors": 0
+    }
+  ],
+  "synthetic_tk": [
+    {
+      "wake": false,
+      "capture": false,
+      "peak_call_ms": 0.004,
+      "counters": [
+        100,
+        100,
+        35.36,
+        35.13,
+        0
+      ],
+      "stall": [
+        0,
+        0.0,
+        0.0,
+        0.0,
+        0,
+        0
+      ],
+      "max_gap_ms": 125.647
+    },
+    {
+      "wake": false,
+      "capture": true,
+      "peak_call_ms": 12.288,
+      "counters": [
+        100,
+        100,
+        135.99,
+        114.24,
+        0
+      ],
+      "stall": [
+        0,
+        0.0,
+        0.0,
+        0.0,
+        0,
+        0
+      ],
+      "max_gap_ms": 208.524
+    },
+    {
+      "wake": true,
+      "capture": false,
+      "peak_call_ms": 0.003,
+      "counters": [
+        100,
+        100,
+        44.07,
+        17.02,
+        0
+      ],
+      "stall": [
+        0,
+        0.0,
+        0.0,
+        0.0,
+        0,
+        0
+      ],
+      "max_gap_ms": 125.786
+    },
+    {
+      "wake": true,
+      "capture": true,
+      "peak_call_ms": 3.407,
+      "counters": [
+        100,
+        100,
+        44.88,
+        15.04,
+        0
+      ],
+      "stall": [
+        0,
+        0.0,
+        0.0,
+        0.0,
+        0,
+        0
+      ],
+      "max_gap_ms": 125.118
+    }
+  ],
+  "real_stall_cause_proven": false
+}
