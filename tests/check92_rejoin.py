@@ -65,7 +65,7 @@ def summary():
         pass
     else:
         raise ValueError('input rejection lost')
-    runs = [rejoin(prefix+s) for s in ('3','Prime2','Gap2')]
+    runs = [rejoin(prefix+s) for s in ('3','Prime2','Gap2','4')]
     assert len({r['host92']['i420'] for r in runs}) == 1
     return dict(tick_hz=32768,rejected=dict(tag=rejected,changed_packets=42),runs=runs)
 

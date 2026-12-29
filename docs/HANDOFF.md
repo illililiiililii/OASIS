@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 21:56 KST · [같은 CPU 대조](research/gd13my-hardware-acceleration/oasis90/REJOIN92.md). Pending4의 37번 피크 32329. 기존 코드도 추가 급락이 없어 Gap2 승격 보류. Workspace/astra92/idle1.out에서 단독 COW 대기 시험 진행 중.
+
 - 21:54 KST · [12번 BT 출력 상태](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 새 창은 연결과 최근 신호를 구분한다. 기존 실폰과 대기 창을 종료하지 않았다. AAC 회귀 86건, 뷰어·음향 31건과 별도 Tk 시험 통과.
 
 - 21:48 KST · [AAC 재합류 후보](research/gd13my-hardware-acceleration/oasis90/REJOIN92.md). 가상 CE Gap2에서 37번 출력 피크 15→26756. 0·35 표식은 여전히 불검출. testRejoin 회귀 후 4개 코어 대조 Pending4 자동 대기 중. 기존 폰 연결·두 창을 유지한다.
