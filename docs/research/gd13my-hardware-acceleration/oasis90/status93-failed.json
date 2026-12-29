@@ -1,0 +1,38 @@
+{
+  "profile": 52,
+  "peer": "synthetic",
+  "driver": "retire",
+  "physical": false,
+  "assisted": true,
+  "same_session": true,
+  "status_rgb": "fadd9d7f050bd5de8423ac067b80e8d8a236bb3ce654e32924db1e612143081b",
+  "video": 30,
+  "audio": 66,
+  "guidance": 12,
+  "return_rgb": "6718b43e0532992cd011af892bcf6b29fc732a6bae405d0a97fe5136652dec72",
+  "missing_box": [
+    104,
+    7,
+    180,
+    61
+  ],
+  "pixels": 4104,
+  "elapsed_ticks": 590503,
+  "visits": [
+    "visit0-menu",
+    "visit1-setting",
+    "visit2-other",
+    "visit3-other4",
+    "visit4-start",
+    "visit5-connection",
+    "visit6-info",
+    "visit7-status",
+    "visit8-info",
+    "visit9-connection",
+    "visit10-start",
+    "visit11-other4"
+  ],
+  "map_return": false,
+  "goodbye": false,
+  "passed": false
+}

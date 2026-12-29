@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 03:50 KST · [PC52 가상 AA 동시 상태](research/gd13my-hardware-acceleration/oasis90/STATUS92.md). 새 지도 생성 뒤 O89 identity와 홈 버튼 소실을 확인했다. 기존 실패 원장 유지. 실폰 live12 응답 중. eventsShadow1은 별도 CE.
+
 - 03:40 KST · [PC52 시스템 상태](research/gd13my-hardware-acceleration/oasis90/STATUS92.md) 20단계 및 91+13개 시험 통과. OASIS90.cmd bt-status는 새 안내음 후보를 포함한다. 실폰 live12 유지. 독립 가상 AA statusActive1 진행 중.
 
 - 03:38 KST · [USB 안내음](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 불규칙 처리 시험 통과 3/8→8/8. 실폰 live12와 Windows 계기 유지. PC52·가상 AA의 독립 statusActive1 진행 중.
