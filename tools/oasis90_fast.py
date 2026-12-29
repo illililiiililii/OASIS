@@ -16,18 +16,21 @@ def metric(*values):
 DRIVER90 = 'a0e7d5b410e70a04e9290fefda6bb3723b8733f7d64736817b0da639dfb47781'
 
 
-def driver90():
+IDLE90 = 'bb38acb48ec0bf993695838b9edf6644ba355645cdbd8ff4758d788caadd9c94'
+
+
+def driver90(*, idle=False):
     from oasis90_drive import WORK
-    file = WORK.parent/'bt/stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    if sha256(data).hexdigest() != DRIVER90 or len(data) != 258560:
+    if (sha256(data).hexdigest(), len(data)) != ((IDLE90, 259072) if idle else (DRIVER90, 258560)):
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
-def enroll(image, parts, sectors, *, usb_audio):
+def enroll(image, parts, sectors, *, usb_audio, idle=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -47,7 +50,7 @@ def enroll(image, parts, sectors, *, usb_audio):
                                                       'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'))
     # Same two enrolled inputs as the reviewed A009 service workflow.
     # The driver's pinned trust and peer policy remain in force.
-    dll = driver90()
+    dll = driver90(idle=idle)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -148,6 +151,8 @@ EVENTS = {
     b'could not receive a protected AAP message': 'receive',
     b'USB receive interrupted by projection output failure': 'output',
     b'OASIS authenticated GOODBYE reply.': 'goodbye',
+    b'O62 quiet ping': 'background-ping',
+    b'O62 quiet echo': 'background-echo',
 }
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1

@@ -12,7 +12,7 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
-EDITIONS = {'bt': '고속 · 실폰 AA · 순정 BT  |  PC50', 'live': '고속 · 실폰 AA  |  PC50', 'enhanced': '개선형 · PC50', 'basic': '기본형 · PC'}
+EDITIONS = {'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50', 'bt': '고속 · 실폰 AA · 순정 BT  |  PC50', 'live': '고속 · 실폰 AA  |  PC50', 'enhanced': '개선형 · PC50', 'basic': '기본형 · PC'}
 
 
 def viewport(w, h):
@@ -41,7 +41,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     v.verify_stock(v.NAVIGATION, lab.NAV.read_bytes())
-    live = edition in ('live', 'bt')
+    live = edition in ('live', 'bt', 'bt-idle')
     journals, app = chain('enhanced' if edition != 'basic' else 'factory89')
 
     class Manual(viewer.WindowedRun):
@@ -76,7 +76,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
             install(image, parts, sectors, app, profile=50)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
-            enroll(image, parts, sectors, usb_audio=edition == 'live')
+            enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle')
         image.seek(0)
         lo = lab.DISK_START_LBA
         card = v.ReadOnlyHsMmc(image, first_lba=lo,
@@ -114,7 +114,7 @@ def launch(edition):
     from PIL import Image, ImageTk
     from view_gd13my import ViewerMessages
 
-    live = edition in ('live', 'bt')
+    live = edition in ('live', 'bt', 'bt-idle')
     folder = WORK / edition
     if folder.resolve() != folder:
         raise ValueError('operator folder must not be redirected')
@@ -130,7 +130,7 @@ def launch(edition):
     buttons.pack(side='bottom', fill='x')
     connection = tk.StringVar(value='삼성폰과 WinUSB 연결 확인 중')
     device = tk.StringVar(value='가상 CE 준비 중')
-    route = tk.StringVar(value='음악 설정  ·  ' + ('순정 BT' if edition == 'bt' else 'USB'))
+    route = tk.StringVar(value='음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
     if live:
         status = tk.Frame(root, bg='#0d3458', padx=10, pady=3)
         status.pack(side='bottom', fill='x')

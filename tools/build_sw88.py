@@ -3,13 +3,15 @@ from pathlib import Path
 import build_ff10 as b
 
 
-def main(*, _bench89=None, _flow89=None, _bt90=False):
+def main(*, _bench89=None, _flow89=None, _bt90=False, _idle90=False):
+    if _idle90 and not _bt90:
+        raise ValueError('idle90 requires the dual-route software desktop')
     repo=Path(__file__).resolve().parents[1]
     dest=b.WORK/'astra88/sw3' if _bench89 is None else _bench89.parent
     if _bt90:
         if _bench89 or _flow89:
             raise ValueError('separate enrolled software build')
-        dest=b.WORK/'astra90/bt'
+        dest=b.WORK/('astra90/idle' if _idle90 else 'astra90/bt')
     offline=b.WORK/'astra41/offline.json'
     if (not __debug__ or repo!=Path.cwd() or dest.resolve()!=dest or (dest.exists() and _bench89 is None)
             or offline.resolve()!=offline or not offline.is_file()):
@@ -19,7 +21,7 @@ def main(*, _bench89=None, _flow89=None, _bt90=False):
         b.OUT=dest
         b.compile_test('stream23',strict57=offline,fusion58=True,trace58=True,reclaim59=True,
                        prompt59=True,status61=True,observe61=True,stage64='late71',route77=True,
-                       lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,
+                       lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,idle62=_idle90,
                        borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True,_bench89=_bench89,_flow89=_flow89,_bt90=_bt90)
     finally:
         b.OUT=previous

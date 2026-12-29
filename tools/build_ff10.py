@@ -82,7 +82,8 @@ def compile_phone(packets, output_root):
 
 
 def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False):
-    if _bt90 and (not sw88 or _flow89 or _bench89 or OUT != WORK/'astra90/bt' or OUT.exists()):
+    if _bt90 and (not sw88 or _flow89 or _bench89 or
+                  OUT != WORK/('astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
     if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')

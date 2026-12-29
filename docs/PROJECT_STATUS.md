@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 2026-12-29 · [OASIS 90 실폰 및 직접 조작](research/gd13my-hardware-acceleration/oasis90/README.md). 등록된 PC용 듀얼 음향 경로에서 순정 BT 선택 시 서비스 탐색 중단을 수정했다. 삼성 USB로 BT 설정에서 첫 영상 3회 확인. 이후 수신 끊김과 음악 가청은 별도 검증이 필요하다.
+
 - 2026-12-29 07:57 KST · [OASIS 89 종합 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md). 35개 중 지정 PC 범위 완료 7개. 가상 CE의 동일 경로에서 전체 최적화 조합은 CPU 24.02%, 경과 23.28% 감소. 가상 후방 시간은 동일하다. 정상 복원 두 건은 R 이후 완성 3.785·3.833초로 첫 8쌍 실패. 실제 음악과 BT·USB 동시 사용은 미검증이다. 단위·회귀 221건 통과. 차량 및 실물 매체 HOLD.
 
 - 2026-12-29 06:33 KST · [35개 진행표](research/gd13my-hardware-acceleration/oasis89/FEATURES.md) 지정 PC 범위 7개. 지도→AA 두 경로와 홈→순정 마이 메뉴→안내 중지·재개를 구분해 검증했다. [AAC 기상](research/gd13my-hardware-acceleration/oasis89/STREAM.md)은 입력에 따라 재합류가 느려져 기본 적용을 보류했다. [후방](research/gd13my-hardware-acceleration/oasis89/CAMERA.md) 우선 배치 #4는 비교군 #5보다 72.0ms 늦다. 첫 검정과 실기 HOLD 유지.
