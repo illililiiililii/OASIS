@@ -107,6 +107,86 @@ def test_standby(edition='bt-ready'):
     assert len(calls) == 2
 
 
+def test_standby_repair():
+    from threading import get_ident
+    from oasis92_relink import Blocked
+    test=tk.Tk()
+    test.withdraw()
+    done,release=Event(),Event()
+    controls,calls,claims,seen=[],[],[],[]
+    owner=get_ident()
+    def machine(edition,messages,*args):
+        controls.append((messages,args[3]))
+        def claim():
+            claims.append(1)
+            messages.put(('standby',None))
+        messages.put(('standby',claim))
+        done.wait(5)
+
+    def recover(*,closing):
+        calls.append(get_ident())
+        if len(calls)==1:
+            release.wait(2)
+            raise Blocked('실폰 창이 USB를 사용 중입니다.')
+        return 'returned'
+
+    def step(i):
+        if not controls:
+            test.after(20,step,i)
+            return
+        messages,panel=controls[0]
+        children=[c for f in test.winfo_children() for c in f.winfo_children()]
+        buttons={c.cget('text'):c for c in children if isinstance(c,tk.Button)}
+        labels=[c.cget('text') for c in children if isinstance(c,tk.Label)]
+        usb=buttons['폰 연결' if i<4 else 'USB 재연결']
+        repair=buttons['USB 복구']
+        if i in (0,2):
+            if i==2:
+                assert '실폰 창이 USB를 사용 중입니다.' in labels
+            assert repair.winfo_manager()=='pack'
+            repair.invoke()
+            repair.invoke()
+            usb.invoke()
+            assert not claims and usb.cget('state')==repair.cget('state')=='disabled'
+        if i==1:
+            release.set()
+        if i==3:
+            assert '일반 USB 확인  ·  폰 연결을 누르세요' in labels
+            assert not claims
+            usb.invoke()
+            repair.invoke()
+        if i==4:
+            assert not repair.winfo_manager() and usb.cget('state')=='normal'
+            messages.put(('usb_session94',True))
+            messages.put(('projection_active',True))
+        if i==5:
+            messages.put(('projection_active',False))
+        if i in (5,6):
+            assert usb.cget('state')=='disabled'
+            usb.invoke()
+            assert panel.empty()
+        if i==6:
+            messages.put(('usb_session94',False))
+        seen.append(i)
+        if i==7:
+            assert usb.cget('state')=='normal' and not repair.winfo_manager()
+            test.after_cancel(watchdog)
+            done.set()
+        else:
+            test.after(125,step,i+1)
+    test.after(250,step,0)
+    watchdog=test.after(4000,test.destroy)
+    with patch.object(operator,'machine',machine),patch.object(tk,'Tk',return_value=test), \
+            patch('oasis92_relink.run',side_effect=recover), \
+            patch.object(operator,'WORK',Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
+        try:
+            operator.launch('bt-status')
+        finally:
+            release.set()
+            done.set()
+    assert seen==list(range(8)) and claims==[1] and len(calls)==2 and owner not in calls
+
+
 def test_route_lifetime():
     test = tk.Tk()
     test.withdraw()
@@ -374,7 +454,7 @@ if __name__ == '__main__':
             patch.object(tk.Tk, 'destroy', check_shutdown):
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
-                         (test_output_button, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
+                         (test_output_button, ()),(test_standby_repair, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
                          (test_standby, ('bt-guide',)),(test_standby, ('bt-status',)),
                          (test_media, ('bt-status',)),(test_media, ('reference',))):
             fn(*args)

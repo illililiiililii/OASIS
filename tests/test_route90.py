@@ -23,6 +23,39 @@ class Status(Live, Synthetic):
 
 class Route(unittest.TestCase):
     @patch('oasis90_fast.metric')
+    def test_manual_reconnect_preserves_ce_owner_until_release(self,log):
+        from view_gd13my import WindowedRun
+        from unittest.mock import Mock
+        class Desktop(Status,WindowedRun):
+            session94=False
+        guest=Desktop()
+        guest.phone_port=Mock()
+        guest.controls=SimpleQueue()
+        guest.projection=None
+        def click(*keys):
+            guest.controls.put('usb')
+            for key in keys:
+                buf,=[k for k,v in EVENTS.items() if v==key]
+                guest.uart.output.extend(buf)
+            self.assertTrue(guest.service_panel())
+        click('attach')
+        click('tls','auth','frame','yield')
+        click('resume','read','goodbye')
+        click('cleanup','attach')
+        guest.phone_port.reconnect.assert_not_called()
+        click('version-failed')
+        self.assertEqual(guest.phone_port.reconnect.call_count,1)
+        with patch.object(guest,'service_usb_test',side_effect=lambda:setattr(guest,'usb_recovery_attempts',1)):
+            click()
+        self.assertEqual(guest.phone_port.reconnect.call_count,1)
+        guest.projection=SimpleNamespace(running=True)
+        click()
+        self.assertEqual(guest.phone_port.reconnect.call_count,1)
+        flags=[v for k,v in (guest.messages.get_nowait() for _ in range(guest.messages.qsize()))
+               if k=='usb_session94']
+        self.assertEqual(flags,[True,False,True,False])
+
+    @patch('oasis90_fast.metric')
     def test_missing_map_hint_requires_same_parked_session(self,log):
         from oasis90_fast import MapReturn93
         run=Status()

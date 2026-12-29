@@ -373,6 +373,9 @@ class WindowedRun(KernelRun):
             self.micom.reply(NAVIGATION_MENU_PACKET)
             self.messages.put(('menu', 'F2 전송 완료 · 순정 내비 응답 확인 중'))
 
+    def reconnect_from_panel(self):
+        self.phone_port.reconnect()
+
     def service_panel(self):
         if self.controls is None:
             return False
@@ -436,7 +439,7 @@ class WindowedRun(KernelRun):
             self.messages.put(('menu', info))
         elif button == 'usb' and self.phone_port is not None:
             if self.projection is None or not self.projection.running:
-                self.phone_port.reconnect()
+                self.reconnect_from_panel()
         elif button in VOLUME_STEPS:
             level = self.micom.set_navigation_volume(self.micom.navigation_volume + VOLUME_STEPS[button])
             self.messages.put(('menu', f'내비 볼륨 {level}/18 · MICOM 입력 전송'))

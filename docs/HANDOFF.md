@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 04:45 KST · [대기 창 USB 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 및 활성 CE 세션의 USB 버튼 보호. 창 14개와 단위 110개 통과. 실폰 live14는 기존 창에서 유지 중.
+
 - 04:40 KST · PC52 [음향 경로](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 실측 355/356 동시, 정지 뒤 140회 무신호. 실폰 창 유지. 후방 비교는 별도 가상 CE 진행 중.
 
 - 04:33 KST · [안내 과부하 실험](research/gd13my-hardware-acceleration/oasis90/SINK92.md) PC 분리 빌드. 40개 수락해도 마지막 안내가 최대 1498ms 밀려 사용자 창 미적용. 7개 ARM 회귀 통과.

@@ -366,6 +366,22 @@ class MapReturn93:
 
 class Live:
     """Parse a bounded overlap once. Never print serial data or message payloads."""
+    session94 = None
+
+    def reconnect_from_panel(self):
+        # A CE-owned USB projection has no Python projection.running flag.
+        # Drain serial events on the guest thread before accepting a stale
+        # click, even if its Tk notification is still queued.
+        if self.session94 is not None:
+            attempts = getattr(self, 'usb_recovery_attempts', 0)
+            self.service_usb_test()
+            if getattr(self, 'usb_recovery_attempts', 0) != attempts:
+                return  # A guest recovery was dispatched during this click.
+            if self.session94:
+                self.messages.put(('menu','AA 사용 중  ·  현재 USB 연결 유지'))
+                return
+        super().reconnect_from_panel()
+
     meter90 = 0
     checked90 = 0
     length90 = -1
@@ -481,6 +497,13 @@ class Live:
             if event.startswith('map-'):
                 continue
             self.counts90[event] += 1
+            if self.session94 is not None:
+                if event in ('attach','tls','auth','frame','resume') and not self.session94:
+                    self.session94=True
+                    self.messages.put(('usb_session94',True))
+                elif event in ('cleanup','release','version-failed') and self.session94:
+                    self.session94=False
+                    self.messages.put(('usb_session94',False))
             if event == 'sw-picture':
                 # CE accepted a software picture with a paint target. This
                 # alone proves neither LCD scanout nor an input response.

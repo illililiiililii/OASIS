@@ -102,7 +102,9 @@ def own_server():
         call(*base,'kill-server')
 
 
-def recover(inventory,mode,server,wait):
+def recover(inventory,mode,server,wait,*,closing=None):
+    if not __debug__ or (closing is not None and closing.is_set()):
+        raise Blocked('창 종료 중에는 USB 복구를 시작하지 않습니다.')
     first=target(inventory())
     if (first.vendor,first.product)==NORMAL:
         if mode()!='normal':
@@ -119,6 +121,8 @@ def recover(inventory,mode,server,wait):
             raise Blocked('통화 및 재생을 마치고 잠금 해제 상태에서 다시 시도하세요.')
         if target(inventory())!=first:
             raise Blocked('장치가 바뀌었습니다. USB 전환을 취소합니다.')
+        if closing is not None and closing.is_set():
+            raise Blocked('창 종료 중에는 USB 전환을 취소합니다.')
         # Current default only. No persistent change, port reset or MTP request.
         shell('svc','usb','setFunctions')
         wait(4)
@@ -128,14 +132,30 @@ def recover(inventory,mode,server,wait):
     return 'returned'
 
 
-def run():
+def run(*,closing=None):
+    if not __debug__ or (closing is not None and closing.is_set()):
+        raise Blocked('USB 복구를 시작할 수 없습니다.')
     with ownership(LOCK):
         from gd13my_usb_pc import PyUsb,libusb_path
         backend=PyUsb(libusb_path())
         def mode():
             return call('powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
                         '-File',str(Path(__file__).with_name('return_oasis56_phone.ps1')))
-        return recover(backend.devices,mode,own_server,time.sleep)
+        return recover(backend.devices,mode,own_server,time.sleep,closing=closing)
+
+
+def for_standby(messages,closing):
+    """Worker for a single explicit click. No Tk or transport ownership here."""
+    try:
+        status=run(closing=closing)
+        if status not in ('ready','returned'):
+            raise ValueError('unexpected return state')
+        note='일반 USB 확인  ·  폰 연결을 누르세요'
+    except Blocked as exc:
+        note=str(exc)
+    except Exception:
+        note='복구를 확인하지 못했습니다. 실폰 창과 케이블을 확인하세요.'
+    messages.put(('relink94',note))
 
 
 def main():

@@ -25,7 +25,7 @@ class Recovery(unittest.TestCase):
         self.rows=[[phone()],[phone()],[phone(r.NORMAL,4)]]
         self.modes=['accessory','normal']
 
-    def execute(self):
+    def execute(self,**kwargs):
         def inventory():
             self.events.append('enumerate')
             return self.rows.pop(0)
@@ -42,12 +42,39 @@ class Recovery(unittest.TestCase):
                 yield shell
             finally:
                 self.events.append('closed')
-        return r.recover(inventory,lambda:self.modes.pop(0),server,self.events.append)
+        return r.recover(inventory,lambda:self.modes.pop(0),server,self.events.append,**kwargs)
 
     def test_success_after_one_request_releases_server_before_inventory(self):
         self.assertEqual(self.execute(),'returned')
         self.assertEqual(self.events.count('svc usb setFunctions'),1)
         self.assertEqual(self.events[-4:],['svc usb setFunctions',4,'closed','enumerate'])
+
+    def test_standby_close_before_claim_or_switch(self):
+        from unittest.mock import Mock
+        for states in ([True],[False,True]):
+            self.setUp()
+            closing=Mock()
+            closing.is_set.side_effect=states
+            with self.assertRaises(r.Blocked):
+                self.execute(closing=closing)
+            self.assertNotIn('svc usb setFunctions',self.events)
+            if len(states)==1:
+                self.assertEqual(self.events,[])
+            else:
+                self.assertEqual(self.events[-1],'closed')
+
+    def test_standby_suppresses_private_failure_details(self):
+        from queue import SimpleQueue
+        from threading import Event
+        messages=SimpleQueue()
+        for exc in [r.Blocked('장치 점유'),OSError('private')]:
+            with patch.object(r,'run',side_effect=exc):
+                r.for_standby(messages,Event())
+            kind,note=messages.get_nowait()
+            self.assertEqual(kind,'relink94')
+            self.assertNotIn('private',note)
+            if isinstance(exc,r.Blocked):
+                self.assertEqual(note,'장치 점유')
 
     def test_normal_does_not_open_adb(self):
         self.rows=[[phone(r.NORMAL)]]

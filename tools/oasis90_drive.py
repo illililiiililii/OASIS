@@ -140,7 +140,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             from oasis90_fast import Live, connect, enroll, setup
 
             class PhoneGuest(Live, Manual):
-                pass
+                session94 = False
 
             machine_class = PhoneGuest
             if edition in WAITING:
@@ -249,6 +249,7 @@ def launch(edition):
         for gesture in ('<ButtonPress>', '<ButtonRelease>', '<B1-Motion>', '<KeyPress>', '<FocusIn>'):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
+    recovering = usb_busy = claiming = False
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
     if edition=='bt-status':
         standby_title = 'OASIS 90   ·   직접 조작   |   PC52 · 폰 연결 대기 · 시스템 상태'
@@ -329,8 +330,9 @@ def launch(edition):
                                  font=('Malgun Gothic', 15, 'bold'))
     note = tk.StringVar(value='디스크 확인 중  ·  동의 화면에서 직접 눌러 주세요')
     timing = tk.StringVar()
-    for var, side in ((note, 'left'), (timing, 'right')):
-        tk.Label(bar, textvariable=var, bg='#13253a', fg='#bcdbfd').pack(side=side)
+    tk.Label(bar, textvariable=note, bg='#13253a', fg='#bcdbfd', anchor='w', width=1).pack(
+        side='left', fill='x', expand=True)
+    tk.Label(bar, textvariable=timing, bg='#13253a', fg='#bcdbfd').pack(side='right')
     from oasis90_input import TouchQueue
     messages, pointer, panel = ViewerMessages(), TouchQueue(), SimpleQueue()
     receiver = None
@@ -477,6 +479,7 @@ def launch(edition):
 
     def poll():
         nonlocal selected_route, receiver, refresh, map_device, waiting, claim
+        nonlocal recovering, usb_busy, claiming
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -522,14 +525,27 @@ def launch(edition):
                 elif kind == 'standby' and edition in WAITING:
                     claim = data
                     waiting = claim is not None
-                    usb.configure(text='폰 연결' if waiting else 'USB 재연결', state='normal')
+                    claiming = False
+                    usb.configure(text='폰 연결' if waiting else 'USB 재연결')
+                    sync_usb()
                     if not waiting:
                         root.title(title)
                         note.set('실폰 확인  ·  홈에서 Android Auto를 시작하세요')
                     elif note.get().startswith('실폰 확인 중'):
                         note.set('연결 대기  ·  실폰 창은 한 번에 하나만 연결됩니다')
+                elif kind == 'usb_session94' and live:
+                    usb_busy = data
+                    sync_usb()
+                elif kind == 'relink94' and edition in WAITING:
+                    recovering = False
+                    sync_usb()
+                    if waiting and not closing.is_set():
+                        note.set(data)
+                        connection.set('USB 복구 결과  ·  아래 안내를 확인하세요')
                 elif kind == 'projection_active':
                     projected = data
+                    if live:
+                        sync_usb()
                 elif kind == 'bt_open' and edition in EXTERNAL:
                     # A successful request does not establish that audio is playing.
                     if data in BT_OPEN_NOTES and not closing.is_set():
@@ -620,11 +636,42 @@ def launch(edition):
             idle.activity.set()
         note.set('종료와 상태 저장 중')
 
+    def sync_usb():
+        enabled = not (closing.is_set() or claiming or recovering or usb_busy or projected)
+        enabled = enabled and (not waiting or claim is not None)
+        usb.configure(state='normal' if enabled else 'disabled')
+        if edition in WAITING:
+            if waiting:
+                repair.configure(state='normal' if enabled else 'disabled')
+                if not repair.winfo_manager():
+                    repair.pack(side='right', padx=4)
+            else:
+                repair.pack_forget()
+
+    def restore_usb():
+        nonlocal recovering
+        if not waiting or claim is None or claiming or recovering or usb_busy or projected or closing.is_set():
+            return
+        from oasis92_relink import for_standby
+        recovering = True
+        sync_usb()
+        note.set('삼성폰 확인 중  ·  일반 USB로 복귀 시도')
+        try:
+            Thread(target=for_standby, args=(messages, closing), daemon=False).start()
+        except RuntimeError:
+            recovering = False
+            sync_usb()
+            note.set('복구 작업을 시작하지 못했습니다.')
+
     def request_usb():
+        nonlocal claiming
+        if recovering or claiming or projected or usb_busy or closing.is_set():
+            return
         if not waiting:
             send('usb')
-        elif claim is not None and not closing.is_set():
-            usb.configure(state='disabled')
+        elif claim is not None:
+            claiming = True
+            sync_usb()
             note.set('실폰 확인 중  ·  USB 사용 상태 확인')
             claim()
 
@@ -632,6 +679,9 @@ def launch(edition):
         usb = tk.Button(bar, text='폰 연결' if waiting else 'USB 재연결', command=request_usb,
                         bg='#254563', fg='white', relief='flat', bd=0, state='disabled' if waiting else 'normal')
         usb.pack(side='right', padx=4)
+        if edition in WAITING:
+            repair = tk.Button(bar, text='USB 복구', command=restore_usb, bg='#254563',
+                               fg='white', relief='flat', bd=0, state='disabled')
     root.protocol('WM_DELETE_WINDOW', close)
     Thread(target=worker, daemon=False).start()
     try:
