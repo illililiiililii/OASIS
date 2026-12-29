@@ -69,3 +69,52 @@ class Standby:
         metric('phone92', 'claimed')
         receive_bt91(self.messages, guarded=True)
         return True
+
+class IdleWait:
+    """Let a ready, unused secondary desktop yield excess host CPU.
+
+    Never advance guest time, touch the USB rate, skip a poll or accumulate a
+    catch-up budget. UI activity interrupts the host wait directly.
+    """
+    def __init__(self, hz):
+        from oasis92_idle import Wake
+        self.hz = hz
+        self.activity = Wake()
+        self.active_until = self.tick = self.deadline = None
+        self.frame = None
+
+    def delay(self, now, tick, active):
+        if active or self.active_until is None:
+            self.active_until = now+12
+            self.tick = self.deadline = None
+            return 0
+        if now < self.active_until:
+            return 0
+        if self.tick is None or not 0 <= tick-self.tick <= self.hz//10:
+            self.tick, self.deadline = tick,now
+            return 0
+        self.deadline = min(now+.008,self.deadline+(tick-self.tick)/self.hz)
+        self.tick = tick
+        if self.deadline <= now:
+            self.deadline = now
+            return 0
+        return min(.008,self.deadline-now)
+
+    def after_poll(self, guest):
+        from time import monotonic
+        if (not guest.navigation_ready or guest.closing.is_set() or guest.phone_port.phone is not None
+                or guest.usb_clock_units is None):
+            self.tick = self.active_until = self.frame = None
+            return
+        # WindowedRun only replaces last_frame after a full byte comparison.
+        changed = self.frame is not guest.last_frame
+        self.frame = guest.last_frame
+        active = (changed or self.frame is None or self.activity.is_set() or guest.phone_port.request.is_set()
+                  or guest.menu_button.is_set() or guest.menu_sent is not None or not guest.controls.empty()
+                  or guest.held_contact is not None or not guest.pointer.empty() or guest.touch.pending is not None
+                  or (guest.rear_camera is not None and guest.rear_camera.started is not None))
+        if active:
+            self.activity.clear()
+        delay = self.delay(monotonic(),guest.clock_ticks(),active)
+        if delay > 0:
+            self.activity.wait(delay)

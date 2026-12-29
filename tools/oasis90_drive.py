@@ -66,7 +66,7 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
-def machine(edition, messages, pointer, menu, closing, panel, directory):
+def machine(edition, messages, pointer, menu, closing, panel, directory, idle=None):
     from check89_live import (chain, lab, PINS, ROM, v, mount, read_files, read_sectors,
                               PREF, config, fm_powerup)
     from gd13my_disk_state import persistent_diska
@@ -110,6 +110,13 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
             if edition == 'bt-ready':
                 from oasis92_standby import Standby
                 phone = Standby(stack, messages, closing)
+                if idle is not None:
+                    stack.enter_context(idle.activity)
+                    class StandbyGuest(PhoneGuest):
+                        def poll_devices(self, cpu):
+                            super().poll_devices(cpu)
+                            idle.after_poll(self)
+                    machine_class = StandbyGuest
             else:
                 phone = connect(stack, messages)
                 if edition in EXTERNAL:
@@ -189,6 +196,13 @@ def launch(edition):
     root = tk.Tk()
     title = 'OASIS 90   ·   직접 조작   |   ' + EDITIONS[edition] + '   |   GD13MY .061'
     waiting = edition == 'bt-ready'
+    idle = None
+    if waiting:
+        from oasis92_standby import IdleWait
+        from emulate_gd13my import TIMER_HZ
+        idle = IdleWait(TIMER_HZ)
+        for gesture in ('<ButtonPress>', '<ButtonRelease>', '<B1-Motion>', '<KeyPress>', '<FocusIn>'):
+            root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
     root.title('OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기' if waiting else title)
     root.configure(bg='#0e1928')
@@ -337,7 +351,7 @@ def launch(edition):
 
     def worker():
         try:
-            machine(edition, messages, pointer, menu, closing, panel, folder)
+            machine(edition, messages, pointer, menu, closing, panel, folder, idle)
         except Exception as exc:
             if live:
                 metric('startup failure', type(exc).__name__)
@@ -461,6 +475,8 @@ def launch(edition):
 
     def close():
         closing.set()
+        if idle is not None:
+            idle.activity.set()
         note.set('종료와 상태 저장 중')
 
     def request_usb():
