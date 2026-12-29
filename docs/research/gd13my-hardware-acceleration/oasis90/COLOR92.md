@@ -22,3 +22,22 @@
 - 개발 셸에서 tests와 astra89/numeric89를 모듈 경로에 포함한다. PC 모델 빌드는 `pwsh -NoProfile -File tests/build92_walk.ps1 -Module color`다.
 - `python -B -m unittest test_color92 test_host92 test_fault92 test_entry92 test_walk92` 후 `python -B -m check92_color`와 `python -B -m check92_uy`로 연산을 확인한다.
 - 신규 관측만 `python -B -m check92_play mtls89p92videoPendingUYX`를 실행한다. 완료 후 같은 태그를 기존 check89_bus, check89_attenuation, check89_chain, check89_rounds, check89_credit에 전달한다. 마지막으로 `python -B -m check92_uy mtls89p92videoPendingUYX`로 이전 기준과 대조한다.
+
+## 22시 51분 KST · 가상 CE 동시 시험
+
+[검산 결과](uy-session92.json)에서 Pending4와 PendingUY1은 4개 효율 코어, 동일한 가상폰과 원래 영상 입력, CE 영상 작업 스레드와 AAC 재합류 처리를 함께 사용했다. 실제 폰을 사용하는 별도 창의 동시 부하와 시험 시각이 달라 단일 비교다. 기존 버스, 감쇠, 음향 경로, 구간, 전송 검사 5개와 위 UYVY 검산을 통과했다.
+
+|항목|Pending4|PendingUY1|
+|---|---:|---:|
+|전체 경과|279.827초|253.903초|
+|프로세스 CPU|261.844초|240.594초|
+|영상 응답 중앙값|555.445ms|453.103ms|
+|영상 응답 최댓값|1,347.850ms|1,197.264ms|
+|AAC 처리 구간 배속|0.1967|0.1884|
+|WaveOut 바이트|684,032|552,960|
+|처리 전후 오디오 호출|244 / 244|197 / 197|
+|출력 버퍼가 빈 전환|2|2|
+
+- 실제 적용은 UYVY 42회, ARM 대체 0회, 총 922.135ms였다. 42개 입력과 최종 LCD, 누적 I420와 독립 UYVY SHA-256 대조가 일치한다. 가상폰 AAC 66개, 안내 12개, STOP 후 재시작, 정상 종료 및 복호기 해제 1회가 확인됐다.
+- 드라이버 210개, 버스 204개 음향 표식은 두 실행이 같다. 버스 첫 블록 위치 0·35 미검출은 남아 있다. 추가 1/2048 감쇠와 전송되지 않은 무음 프레임은 0이다. 시간에 따라 달라지는 PCM 전체 동일성은 확인할 수 없다. 영상 응답 단축과 별개로 AAC 진행률은 낮아졌다.
+- 현재 실폰 PC 창은 CE 영상 스레드가 분리된 이 조건과 다르다. 직접 표시 경로와 작업 스레드 경로를 구분한다. 실폰 사용자 창은 시험 중 중단하지 않았다.

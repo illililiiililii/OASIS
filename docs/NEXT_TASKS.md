@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PendingSync1과 별도 직접 UYVY 후보에서 전송·LCD·PCM·시계 검증. 사용자 실폰 연결은 유지한다.
+
 - PendingUY1 완료 후 check89 계열 5개와 check92_uy 비교. 기존 손상·지연 검사와 전경 창 안전 조건을 계속 유지한다.
 
 - 정상 표시 경로의 DirectDraw UYVY 전달과 CPU 점유를 검증한다. PendingColor1은 BGRA 변환 적용 검사 실패로 보존한다.
