@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 05:51 KST · [네이티브 IRQ 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 초기 단독 14번과 빌드 중 원본 15번은 서로 7장 일치. 새 DLL은 재현되지만 16번 고정 기준 미통과.
+
 - 05:49 KST · [PC 음향 경로 30구간](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 적용. live15와 오른쪽 신호 창 둘 다 유지. 사용 중 교체 금지.
 
 - 05:33 KST · [USB 안내 대기 중 일시 거절](research/gd13my-hardware-acceleration/oasis90/SINK92.md) PC 전용 bt-retry94 준비. live15는 기존 bt-flow 실폰 연결을 유지한다.

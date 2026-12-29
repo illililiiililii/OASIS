@@ -1,0 +1,386 @@
+{
+  "edition": "bt-guide",
+  "phone": false,
+  "unchanged_engine_controls": [
+    7,
+    8
+  ],
+  "runs": [
+    {
+      "source": "3b5662d310d8f214f359f131732e15d427b7665fe33fe8eb22408187b9e52fc8",
+      "number": 7,
+      "boot": {
+        "first_lcd_frame": 28.635,
+        "navigation_ready": 307.747
+      },
+      "start_to_ready": 330.183,
+      "input_to_change_ms": [
+        3758.598,
+        2859.911,
+        5903.905,
+        3461.567,
+        3211.767,
+        6203.248
+      ],
+      "input_to_target_ms": [
+        3792.626,
+        10613.303,
+        5939.627,
+        3496.552,
+        8675.578,
+        6203.248
+      ],
+      "guest_ticks_32768": [
+        176442,
+        503895,
+        259811,
+        143409,
+        415807,
+        260595
+      ],
+      "controls_cpu_s": 53.4689,
+      "vs_2": [
+        {
+          "step": 4,
+          "pixels": 2,
+          "bounds": [
+            321,
+            16,
+            323,
+            17
+          ]
+        }
+      ],
+      "equal_all_7": false,
+      "total_ms": 38720.934,
+      "kind": "original"
+    },
+    {
+      "source": "4b1e993a28fce69070cba0866129756ce5e843c60dc623e201bd51f3fd884cd6",
+      "number": 8,
+      "boot": {
+        "first_lcd_frame": 26.251,
+        "navigation_ready": 283.612
+      },
+      "start_to_ready": 306.963,
+      "input_to_change_ms": [
+        3561.853,
+        3426.994,
+        6341.697,
+        3466.537,
+        2774.025,
+        5691.76
+      ],
+      "input_to_target_ms": [
+        3595.706,
+        11673.518,
+        6377.4,
+        3508.362,
+        9416.176,
+        5691.76
+      ],
+      "guest_ticks_32768": [
+        190600,
+        501801,
+        257451,
+        141313,
+        413449,
+        261645
+      ],
+      "controls_cpu_s": 57.2188,
+      "vs_2": [
+        {
+          "step": 4,
+          "pixels": 2,
+          "bounds": [
+            321,
+            16,
+            323,
+            17
+          ]
+        }
+      ],
+      "equal_all_7": false,
+      "total_ms": 40262.922,
+      "kind": "original"
+    },
+    {
+      "source": "d144912e920a4aca1c1807d1710ffdc2399dd837bb0a1b99c89550d3f123343c",
+      "number": 13,
+      "boot": {
+        "first_lcd_frame": 29.439,
+        "navigation_ready": 317.19
+      },
+      "start_to_ready": 337.762,
+      "input_to_change_ms": [
+        4947.232,
+        2925.473,
+        5730.555,
+        2686.842,
+        8868.377,
+        6337.98
+      ],
+      "input_to_target_ms": [
+        4980.604,
+        10345.407,
+        5768.159,
+        2725.846,
+        8868.377,
+        6337.98
+      ],
+      "guest_ticks_32768": [
+        179853,
+        502850,
+        258236,
+        100937,
+        411092,
+        262430
+      ],
+      "controls_cpu_s": 55.8905,
+      "vs_2": [],
+      "equal_all_7": true,
+      "total_ms": 39026.373,
+      "kind": "shadow",
+      "qualified": true,
+      "gate": {
+        "shadow": true,
+        "dll": "7ee9e30ea7ff73554f03c7c38ba0d99942d11caaffa42d8b1a6e42311412b6ed",
+        "enabled": 645748,
+        "entries": 4280220,
+        "evaluated": 2474451,
+        "masked": 6784,
+        "negative": 2400178,
+        "crossings": 74273,
+        "verified": 2400178,
+        "source": "d144912e920a4aca1c1807d1710ffdc2399dd837bb0a1b99c89550d3f123343c",
+        "reference": null
+      }
+    },
+    {
+      "source": "bf45b735b71f512c32b18443d9ee7abd3561353381c15e2ce54bdd53ccaf05fb",
+      "number": 14,
+      "boot": {
+        "first_lcd_frame": 18.345,
+        "navigation_ready": 247.715
+      },
+      "start_to_ready": 269.881,
+      "input_to_change_ms": [
+        3367.114,
+        2462.515,
+        5256.258,
+        843.118,
+        8993.063,
+        5418.247
+      ],
+      "input_to_target_ms": [
+        3367.114,
+        8753.611,
+        5292.361,
+        3793.033,
+        8993.063,
+        5418.247
+      ],
+      "guest_ticks_32768": [
+        163597,
+        504950,
+        261646,
+        153634,
+        415282,
+        261122
+      ],
+      "controls_cpu_s": 51.8125,
+      "vs_2": [
+        {
+          "step": 1,
+          "pixels": 2,
+          "bounds": [
+            321,
+            16,
+            323,
+            17
+          ]
+        }
+      ],
+      "equal_all_7": false,
+      "total_ms": 35617.429,
+      "kind": "trial",
+      "gate": {
+        "shadow": false,
+        "dll": "7ee9e30ea7ff73554f03c7c38ba0d99942d11caaffa42d8b1a6e42311412b6ed",
+        "enabled": 651372,
+        "entries": 2034887,
+        "evaluated": 2483877,
+        "masked": 8318,
+        "negative": 2408998,
+        "crossings": 74879,
+        "verified": 0,
+        "source": "bf45b735b71f512c32b18443d9ee7abd3561353381c15e2ce54bdd53ccaf05fb",
+        "reference": "13"
+      }
+    },
+    {
+      "source": "380f14e6bfa31d8be114be54ededa7dc628997074cac552a49d8c0a773419b9f",
+      "number": 15,
+      "boot": {
+        "first_lcd_frame": 25.786,
+        "navigation_ready": 301.106
+      },
+      "start_to_ready": 322.662,
+      "input_to_change_ms": [
+        4124.681,
+        2664.221,
+        16648.649,
+        8730.636,
+        12396.419,
+        8401.42
+      ],
+      "input_to_target_ms": [
+        4159.492,
+        14312.398,
+        16684.058,
+        8828.965,
+        12396.419,
+        8401.42
+      ],
+      "guest_ticks_32768": [
+        179064,
+        506258,
+        262433,
+        120863,
+        408993,
+        257451
+      ],
+      "controls_cpu_s": 74.8906,
+      "vs_2": [
+        {
+          "step": 1,
+          "pixels": 2,
+          "bounds": [
+            321,
+            16,
+            323,
+            17
+          ]
+        }
+      ],
+      "equal_all_7": false,
+      "total_ms": 64782.752,
+      "kind": "original",
+      "overlap": "ARM busy test and build"
+    },
+    {
+      "source": "243ddf58647594f26ffd8d08c37de3bf79df286e626a419baafe845ccc6093dd",
+      "number": 16,
+      "boot": {
+        "first_lcd_frame": 30.046,
+        "navigation_ready": 315.895
+      },
+      "start_to_ready": 336.973,
+      "input_to_change_ms": [
+        3591.899,
+        3241.169,
+        6791.931,
+        4279.22,
+        9453.022,
+        5910.511
+      ],
+      "input_to_target_ms": [
+        3630.111,
+        11829.8,
+        6831.517,
+        4279.22,
+        9453.022,
+        5910.511
+      ],
+      "guest_ticks_32768": [
+        156518,
+        506781,
+        256924,
+        138166,
+        413714,
+        259546
+      ],
+      "controls_cpu_s": 58.0937,
+      "vs_2": [
+        {
+          "step": 1,
+          "pixels": 2,
+          "bounds": [
+            321,
+            16,
+            323,
+            17
+          ]
+        }
+      ],
+      "equal_all_7": false,
+      "total_ms": 41934.181,
+      "kind": "shadow",
+      "qualified": false,
+      "gate": {
+        "shadow": true,
+        "dll": "ad995e85e12135d32c3ecb70a1350b150a5d4e0893a48071912705163ce5f3e9",
+        "enabled": 645213,
+        "entries": 4341958,
+        "evaluated": 2474772,
+        "masked": 7072,
+        "negative": 2400630,
+        "crossings": 74142,
+        "verified": 2400630,
+        "source": "243ddf58647594f26ffd8d08c37de3bf79df286e626a419baafe845ccc6093dd",
+        "reference": null
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "original": 15,
+      "trial": 14,
+      "differences": [
+        {
+          "step": 0,
+          "name": "home",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 1,
+          "name": "radio",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 2,
+          "name": "menu",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 3,
+          "name": "position",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 4,
+          "name": "radio",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 5,
+          "name": "menu",
+          "changed": 0,
+          "bounds": null
+        },
+        {
+          "step": 6,
+          "name": "position",
+          "changed": 0,
+          "bounds": null
+        }
+      ],
+      "equal_all_7": true
+    }
+  ]
+}
