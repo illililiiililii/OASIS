@@ -15,7 +15,8 @@ def main(idle=False, external=False):
     assert dll.count(bytes.fromhex('e323cc6dd52d1f2a280360a0e92efa04ab3664dd68fab3dd187f03d663feed6d')) == 1
     for name in ('VID1:', 'VID23.PC', 'Swap58.PC', 'i30-aa-accel.opt'):
         assert name.encode('utf-16le') not in dll
-    for name in ('i30sf9.dll', 'i30lc50.dll', 'i30 CE audio route: stock Bluetooth.',
+    for name in ('O61 release', 'F58 D frame', 'OASIS authenticated GOODBYE reply.',
+                 'i30sf9.dll', 'i30lc50.dll', 'i30 CE audio route: stock Bluetooth.',
                  'i30 CE audio route: Android Auto USB.'):
         assert name.encode('utf-16le') in dll
     journals, app = chain('enhanced')

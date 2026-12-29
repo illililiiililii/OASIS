@@ -1,7 +1,8 @@
 # PC test only. Use the enrolled USB Samsung as the identity source.
 # No new pairings, volume writes, persistent identifiers or automatic playback.
 [CmdletBinding()]
-param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0)
+param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput)
+if ($DesktopInput -and (!$DesktopOwner -or ![Console]::IsInputRedirected)){throw 'Desktop pipe required'}
 $owner=$null
 if($DesktopOwner){
     $owner=Get-Process -Id $DesktopOwner -ErrorAction Stop
@@ -41,27 +42,43 @@ Write-Output "classic $($peers.Count) sinks $($found.Count) matches $($devices.C
 if($devices.Count -ne 1 -or $targets.Count -ne 1){throw 'No unique paired USB phone/A2DP match'}
 Write-Output 'paired USB phone matched'
 if(!$Open){return}
-$session=[Windows.Media.Audio.AudioPlaybackConnection]::TryCreateFromId($targets[0].Id)
-if(!$session){throw 'No receiver'}
-try {
-    $session.Start()
-    $result=Wait-OasisAudioEnumeration ($session.OpenAsync()) ([Windows.Media.Audio.AudioPlaybackConnectionOpenResult,Windows.Media.Audio,ContentType=WindowsRuntime])
-    Write-Output "open $($result.Status) state $($session.State)"
-    if([string]$result.Status -ne 'Success'){throw 'Open failed'}
-    $stop=[DateTime]::UtcNow.AddSeconds($Seconds)
-    # OpenAsync may succeed before the phone starts streaming. Keep this
-    # single authorized receiver available while the manual desktop lives.
-    # Standalone runs always use the original bounded deadline.
-    $lastState = ''
-    while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
-        $state = [string]$session.State
-        if ($state -ne $lastState){
-            Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"
-            $lastState = $state
-        }
-        Start-Sleep -Seconds 1
-    }
-} finally {
-    $session.Dispose()
-    Write-Output 'receiver released'
+$stop=[DateTime]::UtcNow.AddSeconds($Seconds)
+if($DesktopInput){
+    # A private pipe from this one viewer. Accept only one manual command,
+    # never a device name. Do not enumerate USB again during projection.
+    $stream=[Console]::OpenStandardInput()
+    $command=New-Object byte[] 1
 }
+do {
+    $again=$false
+    if($owner -and $owner.HasExited){break}
+    $session=[Windows.Media.Audio.AudioPlaybackConnection]::TryCreateFromId($targets[0].Id)
+    if(!$session){throw 'No receiver'}
+    try {
+        $session.Start()
+        $result=Wait-OasisAudioEnumeration ($session.OpenAsync()) ([Windows.Media.Audio.AudioPlaybackConnectionOpenResult,Windows.Media.Audio,ContentType=WindowsRuntime])
+        Write-Output "open $($result.Status) state $($session.State)"
+        if([string]$result.Status -ne 'Success' -and !$DesktopInput){throw 'Open failed'}
+        if($DesktopInput){
+            $read=$stream.ReadAsync($command,0,1)
+            Write-Output 'receiver manual'
+        }
+        $lastState=''
+        while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
+            if($DesktopInput -and $read.IsCompleted){
+                $again=($read.Result -eq 1 -and $command[0] -eq 82)
+                break
+            }
+            $state=[string]$session.State
+            if($state -ne $lastState){
+                Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"
+                $lastState=$state
+            }
+            Start-Sleep -Seconds 1
+        }
+    } finally {
+        $session.Dispose()
+        Write-Output 'receiver released'
+    }
+    if($again){Start-Sleep -Seconds 2}
+} while($again)

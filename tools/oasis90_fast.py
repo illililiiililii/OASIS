@@ -111,6 +111,19 @@ def connect(stack, messages, port='1-1'):
     return phone
 
 
+def refresh_bt91(proc):
+    """One byte on the original child pipe. No ADB, USB reset or media key."""
+    if proc.poll() is not None:
+        return False
+    try:
+        if proc.stdin.write(b'R') != 1:
+            return False
+        proc.stdin.flush()
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def receive_bt91(messages):
     """Keep the already paired, USB-matched Windows receiver open with this desktop."""
     from pathlib import Path
@@ -120,17 +133,23 @@ def receive_bt91(messages):
     exe = Path(os.environ['WINDIR']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
     script = Path(__file__).resolve().with_name('oasis63_receiver.ps1')
     args = [str(exe), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'RemoteSigned',
-            '-File', str(script), '-Open', '-DesktopOwner', str(os.getpid())]
+            '-File', str(script), '-Open', '-DesktopOwner', str(os.getpid()), '-DesktopInput']
     env = os.environ.copy()
     env['PSModulePath'] = os.pathsep.join([str(exe.parent/'Modules'),
                                           str(Path(os.environ['ProgramFiles'])/'WindowsPowerShell/Modules')])
     def watch():
         try:
-            with subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, env=env,
                                   creationflags=subprocess.CREATE_NO_WINDOW) as proc:
                 for line in proc.stdout:
-                    if line.startswith(b'receiver Opened '):
+                    if line.strip() == b'receiver manual':
+                        messages.put(('bt_control', lambda: refresh_bt91(proc)))
+                    elif line.strip() == b'receiver released':
+                        messages.put(('bt_control', None))
+                        messages.put(('receiver', False))
+                        metric('A2DP91', 'released')
+                    elif line.startswith(b'receiver Opened '):
                         metric('A2DP91', 'open')
                         messages.put(('receiver', True))
                     elif line.startswith(b'receiver Closed '):
@@ -139,6 +158,7 @@ def receive_bt91(messages):
         except OSError:
             pass
         metric('A2DP91', 'ended')
+        messages.put(('bt_control', None))
         messages.put(('receiver', False))
     Thread(target=watch, name='oasis-a2dp', daemon=True).start()
 
@@ -196,6 +216,13 @@ EVENTS = {
     b'OASIS authenticated GOODBYE reply.': 'goodbye',
     b'O62 quiet ping': 'background-ping',
     b'O62 quiet echo': 'background-echo',
+    b'O61 release': 'cleanup',
+    b'F58 D frame': 'sw-picture',
+    b'i30 CE USB read deadline reached.': 'read-timeout',
+    b'i30 CE USB write deadline reached.': 'write-timeout',
+    b'i30 CE USB transfer error: 0x': 'transfer',
+    b'i30 CE USB transfer submission failed.': 'submit',
+    b'i30 CE USB transfer cleanup failed.': 'retire',
     b'O91 external music, PCM guidance.': 'external',
     b'O91 focus denied.': 'focus-denied',
     b'O91 focus granted.': 'focus-granted',
@@ -206,6 +233,15 @@ TAIL = max(map(len, EVENTS))-1
 
 # The CE reports a reason first, then releases its display. A failed
 # output poll can in turn cause the receive loop to return no message.
+# A transient transfer error is not a session end. Only present the detail
+# when the same attempt subsequently reports a terminal error.
+USB_DETAIL = {
+    'read-timeout': 'USB 수신 시간 초과',
+    'write-timeout': 'USB 전송 시간 초과',
+    'transfer': 'USB 장치 전송 오류',
+    'submit': 'USB 전송 요청 실패',
+    'retire': 'USB 전송 정리 실패',
+}
 END_NOTES = {
     'read': 'TLS 중 폰 USB 응답 중단  ·  돌아가기 후 같은 포트에 재연결',
     'rejected': 'TLS 연결 거절 또는 중단  ·  위 연결 상태 확인',
@@ -224,9 +260,23 @@ class Live:
     length90 = -1
     counts90 = None
     end90 = None
+    detail90 = None
+    cleanup90 = False
 
     def report_event90(self, event):
+        if event in USB_DETAIL:
+            self.detail90 = event
+            return
+        if event == 'cleanup':
+            # The guest emits O61 after clearing its link on BOTH exit paths.
+            # The generic release marker is printed only on abnormal exit.
+            self.cleanup90 = True
+            if not self.end90:
+                self.messages.put(('fault', 'AA 종료  ·  홈에서 다시 시작 가능'))
+            return
         if event in ('attach', 'tls', 'auth', 'frame'):
+            self.detail90 = None
+            self.cleanup90 = False
             if self.end90 and event == 'attach':
                 self.messages.put(('fault', '새 AA 연결 대기  ·  폰의 안내 확인'))
             self.end90 = None
@@ -238,7 +288,10 @@ class Live:
                     or (event == 'rejected' and self.end90 == 'read')):
                 return
             self.end90 = event
-            self.messages.put(('fault', END_NOTES[event]))
+            note = END_NOTES[event]
+            if self.detail90 and event in ('read', 'receive', 'release', 'incomplete'):
+                note = USB_DETAIL[self.detail90] + '  ·  폰 연결 확인 후 AA 재실행'
+            self.messages.put(('fault', note))
 
     def service_usb_test(self):
         super().service_usb_test()
@@ -248,18 +301,31 @@ class Live:
         if len(serial) == self.length90:
             return
         self.length90 = len(serial)
+        cleanup = False
         for match in MARK.finditer(serial, self.checked90):
             self.checked90 = match.end()
             event = EVENTS[match.group()]
             self.counts90[event] += 1
+            if event == 'sw-picture':
+                # CE accepted a software picture with a paint target. This
+                # alone proves neither LCD scanout nor an input response.
+                self.detail90 = None
+                continue
+            if event == 'cleanup':
+                cleanup = True
             metric('AA90', event, self.clock_ticks(), round(monotonic()-self.boot_started, 3))
             if event in ('usb', 'bt'):
                 self.messages.put(('route', '음악 요청  ·  ' + ('USB' if event == 'usb' else '순정 BT')))
             if event == 'external':
                 self.messages.put(('route', 'BT 음악  ·  USB 안내'))
-            if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read'):
+            if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read', 'cleanup', 'goodbye'):
                 self.messages.put(('projection_active', event in ('frame', 'resume')))
             self.report_event90(event)
+        if cleanup and self.cleanup90:
+            # The base viewer already processed this whole batch. Do not
+            # replace a newer connection status if attach followed cleanup.
+            self.messages.put(('usb', 'Android Auto 종료  ·  순정 조작'))
+            self.messages.put(('route', 'AA 대기'))
         self.checked90 = max(self.checked90, len(serial)-TAIL)
 
     def flush_serial(self):
@@ -272,6 +338,7 @@ class Live:
         stats = tuple(sum(phase[k] for phase in labs.values()) for k in ('polls', 'frames', 'capture_seconds'))
         counts = self.counts90 or Counter()
         sound = self.audio_output.snapshot()
+        metric('pictures91', round(now-self.boot_started, 2), counts['sw-picture'], counts['cleanup'])
         metric('live90', round(now-self.boot_started, 2), self.clock_ticks(), self.touch.consumed,
                *stats[:2], round(stats[2], 3), self.cache90.hits, self.cache90.misses,
                round(process_time(), 3), int(self.navigation_ready),

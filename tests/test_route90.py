@@ -104,3 +104,90 @@ class Route(unittest.TestCase):
         self.assertEqual(run.counts90['focus-granted'], 1)
         self.assertEqual(run.counts90['focus-denied'], 1)
         self.assertNotIn('음악 재생 중', str(msgs))
+
+    def test_comparison_builds_cannot_be_combined(self):
+        from pathlib import Path
+        import build_sw88
+        from oasis90_fast import driver90
+        with self.assertRaisesRegex(ValueError, 'separate comparison'):
+            driver90(idle=True, external=True)
+        with patch.object(build_sw88.b, 'compile_test') as compile_test:
+            for flags in ({}, {'_bt90': True, '_idle90': True},
+                          {'_bt90': True, '_bench89': Path('trial')},
+                          {'_bt90': True, '_flow89': True}):
+                with self.subTest(flags=flags), self.assertRaisesRegex(ValueError, 'independent PC BT|separate enrolled'):
+                    build_sw88.main(_external91=True, **flags)
+            compile_test.assert_not_called()
+
+    @patch('oasis90_fast.metric')
+    def test_graceful_teardown_restores_stock_contact_length(self, log):
+        from oasis90_input import TouchQueue
+        by_event = {v:k for k,v in EVENTS.items()}
+        for ending in (('cleanup',), ('goodbye','cleanup'), ('receive','cleanup','release')):
+            run = Status()
+            for key in ('attach','bt','external','auth','frame', *ending):
+                for byte in by_event[key] + b'\r\n':
+                    run.uart.output.append(byte)
+                    run.service_usb_test()
+            msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+            active = [v for k,v in msgs if k=='projection_active']
+            self.assertTrue(active[0])
+            self.assertFalse(active[-1])
+            q = TouchQueue()
+            q.press((142,34),active[-1])
+            self.assertEqual(q.qsize(),6)
+            self.assertEqual([v for k,v in msgs if k=='route'][-1], 'AA 대기')
+            self.assertEqual(run.counts90['cleanup'], 1)
+            self.assertEqual(run.counts90['release'], int('receive' in ending))
+            if 'receive' in ending:
+                self.assertIn('데이터 수신 중단', [v for k,v in msgs if k=='fault'][-1])
+
+    @patch('oasis90_fast.metric')
+    def test_no_stale_cleanup_on_reattach_in_same_poll(self, log):
+        by_event = {v:k for k,v in EVENTS.items()}
+        run = Status()
+        run.uart.output.extend(b'\r\n'.join(by_event[k] for k in
+            ('frame','cleanup','attach','bt','external','auth','frame')))
+        run.service_usb_test()
+        msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+        self.assertEqual([v for k,v in msgs if k=='projection_active'], [True,False,True])
+        self.assertEqual([v for k,v in msgs if k=='route'][-1], 'BT 음악  ·  USB 안내')
+        self.assertNotIn(('usb','Android Auto 종료  ·  순정 조작'), msgs)
+
+    @patch('oasis90_fast.metric')
+    def test_transient_errors_and_software_pictures(self, log):
+        by_event = {v:k for k,v in EVENTS.items()}
+        for detail, text in [('read-timeout','수신 시간'), ('write-timeout','전송 시간'),
+                             ('submit','요청 실패'), ('retire','정리 실패'), ('transfer','전송 오류')]:
+            run = Status()
+            run.uart.output.extend(by_event[detail])
+            run.service_usb_test()
+            self.assertTrue(run.messages.empty())
+            run.uart.output.extend(by_event['receive']+by_event['cleanup']+by_event['release'])
+            run.service_usb_test()
+            self.assertIn(text,run.messages.get_nowait()[1])
+        run = Status()
+        log.reset_mock()
+        for byte in by_event['transfer']+b'12345678\r\n'+(by_event['sw-picture']+b'\r\n')*17:
+            run.uart.output.append(byte)
+            run.service_usb_test()
+        self.assertEqual(run.counts90['sw-picture'],17)
+        self.assertEqual(log.call_count,1)
+        self.assertTrue(run.messages.empty())
+        run.uart.output.extend(by_event['receive'])
+        run.service_usb_test()
+        self.assertIn('데이터 수신 중단',run.messages.get_nowait()[1])
+
+    def test_refresh_command_is_scoped_and_closed_pipe_safe(self):
+        from io import BytesIO
+        from oasis90_fast import refresh_bt91
+        pipe = BytesIO()
+        proc = SimpleNamespace(stdin=pipe, poll=lambda: None)
+        self.assertTrue(refresh_bt91(proc))
+        self.assertEqual(pipe.getvalue(), b'R')
+        proc.poll = lambda: 0
+        self.assertFalse(refresh_bt91(proc))
+        self.assertEqual(pipe.getvalue(), b'R')
+        proc.poll = lambda: None
+        pipe.close()
+        self.assertFalse(refresh_bt91(proc))

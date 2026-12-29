@@ -158,9 +158,26 @@ def launch(edition):
     connection = tk.StringVar(value='삼성폰과 WinUSB 연결 확인 중')
     device = tk.StringVar(value='가상 CE 준비 중')
     route = tk.StringVar(value='음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
+    refresh = None
+
+    def reconnect_bt():
+        nonlocal refresh
+        if refresh is None or closing.is_set():
+            return
+        request, refresh = refresh, None
+        bt_retry.configure(state='disabled')
+        if request():
+            note.set('BT 수신기 다시 연결 중  ·  USB 유지')
+        else:
+            note.set('BT 수신기 종료  ·  페어링과 실행 상태 확인')
+
     if live:
         status = tk.Frame(root, bg='#0d3458', padx=10, pady=3)
         status.pack(side='bottom', fill='x')
+        if edition == 'bt-pcm':
+            bt_retry = tk.Button(status, text='BT 재연결', command=reconnect_bt, state='disabled',
+                                 fg='white', bg='#22577a', relief='flat', padx=7, pady=0, bd=0)
+            bt_retry.pack(side='right')
         tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
         tk.Label(status, textvariable=device, bg='#0d3458', fg='#a5ddff').pack(side='right')
         tk.Label(status, textvariable=connection, anchor='w', bg='#0d3458', fg='#ffffff').pack(
@@ -282,7 +299,7 @@ def launch(edition):
             messages.put(('finished', None))
 
     def poll():
-        nonlocal selected_route, receiver
+        nonlocal selected_route, receiver, refresh
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -325,6 +342,11 @@ def launch(edition):
                     metric('navigation ready')
                 elif kind == 'projection_active':
                     projected = data
+                elif kind == 'bt_control' and edition == 'bt-pcm':
+                    refresh = data
+                    bt_retry.configure(state='normal' if refresh else 'disabled')
+                    if refresh and note.get().startswith('BT 수신기 다시 연결 중'):
+                        note.set('BT 재연결 요청 완료  ·  연결 표시와 음악 확인')
                 elif kind in ('route', 'receiver'):
                     if kind == 'route':
                         selected_route = data
