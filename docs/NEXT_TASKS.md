@@ -2,10 +2,10 @@
 
 ## 12월 29일 · OASIS 90 이후
 
-- [실폰 인계](research/gd13my-hardware-acceleration/oasis90/REPORT.md)를 먼저 읽는다. 사용 중인 BT 창에 입력하거나 재시작하지 않는다. 현재 연결은 수동 조작 전용이다. 후속 확인은 격리된 별도 가상 CE에서 진행한다.
-- [서비스 탐색 이후](research/gd13my-hardware-acceleration/oasis90/README.md) 화면 양보 때의 1차 수신 실패와 전면 투사 중의 2차 수신 실패를 구분한다. 유휴 확인은 별도 후보로만 유지한다. 실제 음악 동시 재생과 98초 공백, 재연결은 미확인이다. 두 AAC 실험 후보 모두 영상 동시 전송 기준 실패다.
+- [실폰 인계](research/gd13my-hardware-acceleration/oasis90/BT91.md)를 먼저 읽는다. 4번 bt-pcm은 PC 수신기와 USB 안내를 사용한다. 사용자가 승인한 실폰 디버깅에서만 수동 조작과 정상 재기동이 가능하다. 후속 두 창에서 폰의 A2DP 재생 중 PC 출력 피크가 0이다. 17시 창은 AA 진입 전부터 재현됐다. 같은 수신기 재개방만으로 해결되지 않았다. 자동 시험은 계속 별도 가상 CE로 분리한다. 창을 닫으면 변경한 설정이 사라진다.
+- [서비스 탐색 이후](research/gd13my-hardware-acceleration/oasis90/README.md) 화면 양보 때의 1차 수신 실패와 전면 투사 중의 2차 수신 실패를 구분한다. 유휴 확인은 별도 후보로만 유지한다. 삼성폰의 로컬 음악을 AA 화면에서 재개해 139.663초 A2DP 신호와 지도 조작을 확인했다. AA 진입 전 재생 유지와 USB 음악의 98초 공백, 장기 재연결은 미확인이다. 두 AAC 실험 후보 모두 영상 동시 전송 기준 실패다.
 - [정상 복원](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)에서 연속 배치로 FAT 읽기 89 → 0이 됐으나 첫 8쌍에 완전한 번호가 한 개다. 지정 시점 실패와 순정 23,223픽셀을 유지하고 남은 최종 복사 및 첫 표시 지연을 조사한다.
-- [같은 세션 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md)에서 한 실행 스레드에 부하가 집중됐다. 초기 홈 시간 실패와 3·12번의 실장치 전환을 먼저 확인한다. 물리 DSP·차량 및 실물 매체 작성은 계속 보류한다.
+- [같은 세션 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md)에서 한 실행 스레드에 부하가 집중됐다. 독립 CE 메뉴의 Dispatch는 화면 6장 일치에도 느려져 채택하지 않았다. 초기 홈 시간 실패와 3·12번의 실장치 전환을 먼저 확인한다. 물리 DSP·차량 및 실물 매체 작성은 계속 보류한다.
 
 ## 12월 29일 · 89 종료 시점
 

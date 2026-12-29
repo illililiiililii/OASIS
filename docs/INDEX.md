@@ -1,5 +1,7 @@
 # GD13MY 문서 색인
 
+- [삼성폰 A2DP와 실시간 지도 조작](research/gd13my-hardware-acceleration/oasis90/BT91.md) · [음향·영상 수치](research/gd13my-hardware-acceleration/oasis90/bt91.json)
+
 - [OASIS 90 보고서](research/gd13my-hardware-acceleration/oasis90/REPORT.md) · [편의 기능](research/gd13my-hardware-acceleration/oasis90/FEATURES.md) · [정상 복원 후 후방 실험](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)
 
 - [OASIS 90 · 사용자용 실행기와 삼성 USB](research/gd13my-hardware-acceleration/oasis90/README.md) · [속도와 화면 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md)
