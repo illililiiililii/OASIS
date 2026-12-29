@@ -82,6 +82,35 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_queue95_isolated_from_priors_and_fixed_failure_markers(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,ready_trial,retry_trial,pressure_trial,present_trial
+        from oasis90_fast import driver90,MARK,EVENTS,TAIL
+        with patch.dict(os.environ,OASIS_PC52_PRESENT='event',OASIS_PC52_GUIDE='ready95',OASIS_PC52_REAR=''):
+            for mode in (ready_trial,retry_trial,pressure_trial,present_trial):
+                self.assertEqual([k for k in EDITIONS if mode(k)],['bt-status'])
+            os.environ['OASIS_PC52_GUIDE']='retry94'
+            self.assertFalse(any(map(ready_trial,EDITIONS)))
+        opts=dict.fromkeys(('retry','pressure','carry','prompt','packed','why','external'),True)
+        for missing in opts:
+            with self.subTest(missing=missing),self.assertRaises(ValueError):
+                driver90(**(opts|{missing:False}),ready=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':queue95')
+        self.assertIn('if /i "%~1"=="bt-queue95" goto queue95',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=ready95"','set "OASIS_PC52_PRESENT=event"','goto status'])
+        for code,name in zip('TMBNWQC',('tail','mixed','busy','skipped','blocked','depth','capacity'),strict=True):
+            data=f'O95 room X. O95 room {code}. O92 guide 6. O92 end D.'.encode()
+            at=0
+            result=[]
+            for end in range(1,len(data)+1):
+                for match in MARK.finditer(data,at,end):
+                    result.append(EVENTS[match.group()])
+                    at=match.end()
+                at=max(at,end-TAIL)
+            self.assertEqual(result,['room-'+name,'guide-6','end-D'])
+
     def test_native_and_scaled(self):
         self.assertEqual(viewport(800, 480), (0, 0, 800, 480))
         for size in [(677, 456), (800, 480), (1600, 900), (1001, 981)]:

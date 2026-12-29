@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 06시 17분 KST · [ready95 합성 ARM](research/gd13my-hardware-acceleration/oasis90/ready95.json) 직전 출력 거절 1회 때 12→40개 수신, 99회는 12개에서 중단. COW 및 105개 검사 통과.
+
 - 06시 KST · pressure94에서 음악 → Android 안내 → guide-6, 포커스 이후 5.033초에 실패. [신호 측정](research/gd13my-hardware-acceleration/oasis90/hour94.json) BT 동시 3421/3429, CE 81/197. 실기 HOLD.
 
 - 원본 7·8회차 준비 330.183/306.963초, 초기 IRQ 후보 269.881초. 새 빌드 IRQ 불발생 예상 2400630회 상태 일치, 첫 FM 상단 2픽셀 차이. 제품 적용 보류.

@@ -37,11 +37,14 @@ CARRY93 = ('e002ba3087beb11270af56d9e7d3f4dc65f074b52a4ef817f8556698d7771f2e',25
 PRESSURE94 = ('ecec9156797945b79352d719a265311bd2483deaae70c02d885ba71b5d8d5c1f',260096)
 
 
+READY95 = ('1ea91eae9ecb37db96fc98da05e4473c4caa5cfefc8292f690ebe7b53c5f7d90',260608)
 RETRY94 = ('efe038e2a0e8c79802f24e3ec9f23a77cba88dc3de1a1f34426b67288ec1c2fa',260608)
 
 
-def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False, pressure=False, retry=False):
+def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False, pressure=False, retry=False, ready=False):
     from oasis90_drive import WORK
+    if ready and not retry:
+        raise ValueError('PC52 mixer readiness requires bounded WaveOut retry')
     if retry and not pressure:
         raise ValueError('PC52 WaveOut retry requires pressure trial')
     if pressure and not carry:
@@ -56,18 +59,18 @@ def driver90(*, idle=False, external=False, why=False, packed=False, prompt=Fals
         raise ValueError('PC BT exit status only')
     if external and idle:
         raise ValueError('separate comparison builds')
-    file = WORK.parent/('retry94' if retry else 'pressure94' if pressure else 'carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('ready95' if ready else 'retry94' if retry else 'pressure94' if pressure else 'carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    expected = RETRY94 if retry else PRESSURE94 if pressure else CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    expected = READY95 if ready else RETRY94 if retry else PRESSURE94 if pressure else CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
     if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
 def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False, prompt=False, carry=False,
-           pressure=False, retry=False):
+           pressure=False, retry=False, ready=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -90,7 +93,7 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
     if why and usb_audio:
         raise ValueError('separate desktop audio path')
     dll = driver90(idle=idle, external=external, why=why, packed=packed, prompt=prompt, carry=carry,
-                   pressure=pressure, retry=retry)
+                   pressure=pressure, retry=retry, ready=ready)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -317,6 +320,10 @@ PROMPT_STATE92 = {
     'guide-7': '수신 처리',
 }
 EVENTS.update({f'O92 guide {event[-1]}.'.encode('ascii'):event for event in PROMPT_STATE92})
+# Failure-only admission state from the independent PC guidance trial.
+# Keep the original guide-6 / end-D markers and session handling intact.
+ROOM95 = {'T':'tail','M':'mixed','B':'busy','N':'skipped','W':'blocked','Q':'depth','C':'capacity'}
+EVENTS.update({f'O95 room {key}.'.encode('ascii'):'room-'+label for key,label in ROOM95.items()})
 MAP_MARKS93 = {
     b'O62 park\r\n':'map-park', b'O89 identity\r\n':'map-owner',
     b'O63 display\r\n':'map-blocked', b'O62 resume\r\n':'map-resuming',

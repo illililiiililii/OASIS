@@ -187,6 +187,9 @@ typedef struct Projection {
 #error Only the PC SW guidance trial uses the external media route
 #endif
     int external91;
+#ifdef OASIS_READY95
+    unsigned waited95;
+#endif
 #endif
     enum VideoState audio_state;
 #ifdef OASIS_LC50
@@ -2293,6 +2296,21 @@ next_block:
     }
 #endif
 #ifdef OASIS_PROMPT92
+#ifdef OASIS_READY95
+    /* The USB guidance queue can reach its limit in the same service call
+     * that frees a mixer block. Fill that block immediately, without a
+     * second WaveOut call or waiting for a future poll merely to copy PCM.
+     * Only the original pump may emit an ACK, after a complete transfer. */
+    if (rendered && guide == I30_MIX_BLOCK_BYTES && channels->pending[1]==PROMPT_DEPTH59 &&
+        prompt_path92(video,channels) && !channels->audio.queue.used[1]) {
+        if (!yield_preempted_audio(video)) return 0;
+        if (!video->audio_focused || !video->audio_output) return 1;
+        int filled = i30_trial_channels_pump(channels, I30_MIX_GUIDANCE,
+                                             send_shared_audio_credit, video);
+        if (filled == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
+        if (filled < 0) return 0;
+    }
+#endif
     if (prompt92 && rendered && guide == I30_MIX_BLOCK_BYTES && channels->pending[1]) {
         /* Keep sub-period lateness instead of adding the entire wake-up
          * delay after each successful block. Never wait on WaveOut here. */
@@ -3920,6 +3938,15 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
                 if (video.external91) {
                     CE_WCHAR status92[] = L"O92 guide 0.\r\n";
                     status92[10] = L'0' + prompt_status92(&video, flags, code, (unsigned)size);
+#ifdef OASIS_READY95
+                    if (status92[10]==L'6') {
+                        /* A single class at terminal rejection. No payload,
+                         * lengths, device names or per-packet tracing. */
+                        CE_WCHAR pressure[] = L"O95 room X.\r\n";
+                        pressure[9] = pressure95(&video);
+                        OutputDebugStringW(pressure);
+                    }
+#endif
                     OutputDebugStringW(status92);
                 }
 #endif

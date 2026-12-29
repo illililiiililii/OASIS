@@ -67,13 +67,25 @@ static int safeguards(void)
         room94(&v,0,DATA,message+1,sizeof(message),no_progress)) return 24;
     v.busy_deadline=now+250U;
     if (!room(&v)) return 25;
+#ifdef OASIS_READY95
+    if (pressure95(&v)!=L'B') return 34;
+    v.shared_audio->tail_armed=1;
+    if (!room(&v) || pressure95(&v)!=L'T') return 35;
+    v.shared_audio->tail_armed=0;
+#endif
     v.busy_deadline=0;
     v.audio_state=STREAMING;
     if (!room(&v)) return 26;
+#ifdef OASIS_READY95
+    if (pressure95(&v)!=L'M') return 36;
+#endif
     v.audio_state=CONFIGURED;
     if (serviced || waited || credits || writes) return 27;
     if (!room94(&v,0,DATA,message,sizeof(message),no_progress) ||
         serviced!=21 || waited!=84 || packet92(&v)) return 28;
+#ifdef OASIS_READY95
+    if (pressure95(&v)!=L'Q') return 37;
+#endif
     if (room94(&v,0,DATA,message,sizeof(message),fail_service) || serviced!=22) return 29;
     if (room94(&v,0,DATA,message,sizeof(message),replace_session) || serviced!=23) return 30;
     v.guidance_session=37;
@@ -103,6 +115,20 @@ int exercise(void)
             now+=due-now>16U ? 16U : due-now;
             if (!poll92(&v)) return 2;
         }
+#ifdef PRIOR95
+        if (!inject && prompt_status92(&v,0,DATA,sizeof(message))==6 &&
+            (v.shared_audio->audio.queue.used[1]==I30_MIX_BLOCK_BYTES ||
+             v.shared_audio->length[1]-v.shared_audio->offset[1]>640U)) {
+            /* Put the last ordinary poll immediately before dispatch. */
+            if (v.shared_audio_due>v.shared_audio_time)
+                now+=(unsigned)(v.shared_audio_due-v.shared_audio_time);
+            inject=1;
+            busy_writes=PRIOR95;
+            if (!poll92(&v) || !v.busy_deadline ||
+                v.shared_audio->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES ||
+                prompt_status92(&v,0,DATA,sizeof(message))!=6) return 12;
+        }
+#endif
 #ifdef REJECT94
         if (!inject && prompt_status92(&v,0,DATA,sizeof(message))==6) {
             inject=1;
@@ -118,6 +144,10 @@ int exercise(void)
         if (!packet92(&v)) {
             if (submitted-credits!=8 || v.shared_audio->guide_bytes!=16384 ||
                 prompt_status92(&v,0,DATA,sizeof(message))!=6) return 5;
+#if defined(OASIS_READY95) && defined(PRIOR95) && PRIOR95==99
+            if (pressure95(&v)!=L'W' || v.busy_deadline!=550U ||
+                writes!=14 || waited!=84 || busy_writes!=77) return 38;
+#endif
             break;
         }
         if (!poll92(&v)) return 6;
@@ -133,6 +163,9 @@ int exercise(void)
     if (peak>8 || bad_pcm || peak_writes>2 || v.shared_audio->ack_failed) return 9;
 #ifdef REJECT94
     if (!inject || busy_writes==REJECT94) return 11;
+#endif
+#ifdef PRIOR95
+    if (!inject || busy_writes==PRIOR95) return 13;
 #endif
     result92(&v);
     volatile uint32_t *r=(volatile uint32_t *)0x10a000;

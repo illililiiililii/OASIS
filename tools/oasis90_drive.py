@@ -101,8 +101,12 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
+def ready_trial(edition):
+    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
+
+
 def retry_trial(edition):
-    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='retry94'
+    return ready_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='retry94'
 
 
 def pressure_trial(edition):
@@ -208,7 +212,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
                    prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status',
-                   pressure=pressure_trial(edition),retry=retry_trial(edition))
+                   pressure=pressure_trial(edition),retry=retry_trial(edition),ready=ready_trial(edition))
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -231,7 +235,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
         if pressure_trial(edition):
-            metric('prompt94', 'retry' if retry_trial(edition) else 'pressure')
+            metric('prompt94', 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
         if edition in WAITING:
             from oasis92_cores import companion
             phone.restore_cores = companion(stack, WORK/'phone.lock', metric)
@@ -300,7 +304,10 @@ def launch(edition, *, event_loop=False):
         standby_title = 'OASIS 90   ·   직접 조작   |   PC52 · 폰 연결 대기 · 시스템 상태'
     elif edition in PACKED:
         standby_title += {'bt-guide':' · 안내음 시험', 'bt-rows':' · 화면 복사 시험'}.get(edition,' · PC 색상 변환')
-    if retry_trial(edition):
+    if ready_trial(edition):
+        standby_title += ' · USB 안내 대기열'
+        title += ' · USB 안내 대기열'
+    elif retry_trial(edition):
         standby_title += ' · 안내 출력 재시도'
         title += ' · 안내 출력 재시도'
     elif pressure_trial(edition):

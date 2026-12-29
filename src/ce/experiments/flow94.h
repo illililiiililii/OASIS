@@ -5,9 +5,36 @@
 #error Flow trial needs PC prompt cadence and local-exit handling
 #endif
 
+#ifdef OASIS_READY95
+#ifndef OASIS_RETRY94
+#error PC prompt readiness trial needs bounded WaveOut retry
+#endif
+static CE_WCHAR pressure95(const Projection *v)
+{
+    const I30TrialChannels *c=v->shared_audio; /* status 6 only */
+    if (c->tail_armed) return L'T';
+    if (!prompt_path92(v,c)) return L'M';
+    if (!v->waited95) return v->busy_deadline ? L'B' : L'N';
+    if (v->busy_deadline) return L'W';
+    return c->pending[1]>=PROMPT_DEPTH59 ? L'Q' : L'C';
+}
+
+static int pending_write95(const Projection *v, const I30TrialChannels *c, uint32_t tick)
+{
+    /* Only the existing WaveOut head can be retried by poll_projection.
+     * Never renew its original deadline or enter on a partial mixer. */
+    uint64_t clock = v->shared_audio_time + (uint32_t)(tick-v->shared_audio_tick);
+    return v->busy_deadline>clock && c->pending[1] &&
+           c->audio.queue.used[1]==I30_MIX_BLOCK_BYTES && !v->output_preempted;
+}
+#endif
+
 static int room94(Projection *v, unsigned flags, unsigned code,
                   const uint8_t *msg, unsigned size, I30ReadPoll service)
 {
+#ifdef OASIS_READY95
+    v->waited95=0;
+#endif
     if (!service || !msg || !v->window || !v->external91 ||
         prompt_status92(v,flags,code,size)!=6) return 1;
     I30TrialChannels *c=v->shared_audio;
@@ -21,7 +48,10 @@ static int room94(Projection *v, unsigned flags, unsigned code,
         if (v->goodbye_sent || !v->audio_focused || v->audio_output!=out ||
             v->shared_audio!=c || v->guidance_session!=session || v->window!=window ||
             !c->receiving || c->receiving[1]!=msg) return 0;
-#ifdef OASIS_RETRY94
+#ifdef OASIS_READY95
+        if (!prompt_path92(v,c) ||
+            (!n && v->busy_deadline && !pending_write95(v,c,start))) return 1;
+#elif defined(OASIS_RETRY94)
         /* A transient WaveOut rejection inside this wait must not turn
          * into a USB receive failure. Do not enter on a pre-existing busy
          * slot. Only poll_projection may retry the original WaveOut head,
@@ -33,6 +63,9 @@ static int room94(Projection *v, unsigned flags, unsigned code,
         if (prompt_status92(v,flags,code,size)!=6 ||
             i30_projection_surface()!=window) return 1;
         if ((uint32_t)(GetTickCount()-start)>=84U) break;
+#ifdef OASIS_READY95
+        v->waited95=1;
+#endif
         Sleep(4);
         if (!service(v)) return 0;
     }

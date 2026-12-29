@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06시 17분 KST · [수신 직전 거절 처리](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰은 live16 retry94 유지, 미점유 상태에서만 PC52 bt-queue95 시험 가능.
+
 - 06시 KST · [실폰 안내 전환과 해제](research/gd13my-hardware-acceleration/oasis90/SINK92.md). live15 정상 종료 후 PC52 bt-retry94 live16 수동 소프트웨어 재연결, 첫 영상 10.021초. 사용 중 창 보존.
 
 - 05:51 KST · [네이티브 IRQ 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 초기 단독 14번과 빌드 중 원본 15번은 서로 7장 일치. 새 DLL은 재현되지만 16번 고정 기준 미통과.
