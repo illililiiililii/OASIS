@@ -1,4 +1,5 @@
 """PC emulator selectors, translation changes and lifecycle, never device access."""
+import sys
 import unittest
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
@@ -121,6 +122,21 @@ class Scalars(unittest.TestCase):
                 self.assertRaises(RuntimeError,pool.submit(old,PSR).result)
         self.assertNotIn('reg_read',vars(c))
         self.assertRaises(RuntimeError,old,PSR)
+
+    @unittest.skipUnless(sys.platform=='win32' and sys.maxsize>2**32,'Win64 experiment')
+    def test_short_reads_snapshot_and_isolation(self):
+        c=machine()
+        expected=self.snapshot(machine())
+        original=uclib.uc_reg_read
+        with scalar_registers(c,short_reads=True):
+            self.assertIs(uclib.uc_reg_read,original)
+            self.assertEqual(self.snapshot(c),expected)
+            self.assertEqual(sequence(machine()),sequence(c))
+            read=c.reg_read
+            with ThreadPoolExecutor(1) as pool:
+                self.assertRaises(RuntimeError,pool.submit(read,PSR).result)
+        self.assertRaises(RuntimeError,read,PSR)
+        self.assertNotIn('reg_read',vars(c))
 
     def test_reuse_write_calls_and_lifetime(self):
         c=machine()

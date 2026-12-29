@@ -1,0 +1,158 @@
+[
+  {
+    "read_count": 200000,
+    "instructions": 16000000,
+    "device_polls": 123,
+    "digest": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+    "medians_ms": {
+      "normal": {
+        "read_cpu": 789.0625,
+        "read_wall": 864.6758,
+        "arm_cpu": 539.0625,
+        "arm_wall": 554.2717
+      },
+      "short": {
+        "read_cpu": 593.75,
+        "read_wall": 617.83,
+        "arm_cpu": 539.0625,
+        "arm_wall": 555.3211
+      }
+    },
+    "rows_ms": [
+      {
+        "short_reads": false,
+        "read_cpu": 765.625,
+        "read_wall": 817.8235,
+        "arm_cpu": 593.75,
+        "arm_wall": 646.1806
+      },
+      {
+        "short_reads": true,
+        "read_cpu": 703.125,
+        "read_wall": 708.1656,
+        "arm_cpu": 546.875,
+        "arm_wall": 562.5765
+      },
+      {
+        "short_reads": true,
+        "read_cpu": 562.5,
+        "read_wall": 620.3458,
+        "arm_cpu": 531.25,
+        "arm_wall": 548.0658
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 812.5,
+        "read_wall": 919.8503,
+        "arm_cpu": 531.25,
+        "arm_wall": 546.311
+      },
+      {
+        "short_reads": true,
+        "read_cpu": 593.75,
+        "read_wall": 615.3141,
+        "arm_cpu": 546.875,
+        "arm_wall": 648.0751
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 875.0,
+        "read_wall": 911.5282,
+        "arm_cpu": 546.875,
+        "arm_wall": 562.2324
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 750.0,
+        "read_wall": 816.8043,
+        "arm_cpu": 453.125,
+        "arm_wall": 531.9672
+      },
+      {
+        "short_reads": true,
+        "read_cpu": 593.75,
+        "read_wall": 603.1408,
+        "arm_cpu": 484.375,
+        "arm_wall": 504.4076
+      }
+    ]
+  },
+  {
+    "read_count": 200000,
+    "instructions": 16000000,
+    "device_polls": 123,
+    "digest": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+    "medians_ms": {
+      "normal": {
+        "read_cpu": 804.6875,
+        "read_wall": 850.6527,
+        "arm_cpu": 554.6875,
+        "arm_wall": 577.3492
+      },
+      "native": {
+        "read_cpu": 273.4375,
+        "read_wall": 270.3799,
+        "arm_cpu": 468.75,
+        "arm_wall": 496.3238
+      }
+    },
+    "rows_ms": [
+      {
+        "short_reads": false,
+        "read_cpu": 968.75,
+        "read_wall": 1000.1502,
+        "arm_cpu": 562.5,
+        "arm_wall": 587.2685
+      },
+      {
+        "short_reads": "native",
+        "read_cpu": 281.25,
+        "read_wall": 276.4364,
+        "arm_cpu": 468.75,
+        "arm_wall": 497.6311
+      },
+      {
+        "short_reads": "native",
+        "read_cpu": 250.0,
+        "read_wall": 262.3211,
+        "arm_cpu": 437.5,
+        "arm_wall": 490.9738
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 687.5,
+        "read_wall": 783.3399,
+        "arm_cpu": 531.25,
+        "arm_wall": 539.4181
+      },
+      {
+        "short_reads": "native",
+        "read_cpu": 265.625,
+        "read_wall": 264.3233,
+        "arm_cpu": 468.75,
+        "arm_wall": 495.0165
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 703.125,
+        "read_wall": 752.1676,
+        "arm_cpu": 546.875,
+        "arm_wall": 567.4298
+      },
+      {
+        "short_reads": false,
+        "read_cpu": 906.25,
+        "read_wall": 917.9656,
+        "arm_cpu": 578.125,
+        "arm_wall": 617.9504
+      },
+      {
+        "short_reads": "native",
+        "read_cpu": 281.25,
+        "read_wall": 298.7075,
+        "arm_cpu": 531.25,
+        "arm_wall": 538.8704
+      }
+    ]
+  }
+]

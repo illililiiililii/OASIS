@@ -13,7 +13,7 @@ from oasis92_preference import LocalThread,request
 from oasis92_sources import packed_sources
 
 
-def evaluate(mode,driver,n):
+def evaluate(mode,driver,n,*,short_reads=False):
     from check89_live import lab,PINS
     assert lab.file_hash(lab.CLOCK)==PINS[lab.CLOCK]
     assert not driver.read() and not driver.read(True)
@@ -31,7 +31,18 @@ def evaluate(mode,driver,n):
         controller.sources[37]=guest.timer
         guest.timer.write(0x38,4,0xffffffff)
         guest.irq_controller=controller
-        guest.install(stack)
+        if short_reads:
+            from oasis89_cp import address_registers, scalar_registers, scalar_writes
+            stack.enter_context(address_registers(engine))
+            if short_reads=='native':
+                from check92_regs import registers
+                stack.enter_context(registers(engine))
+            else:
+                assert short_reads is True
+                stack.enter_context(scalar_registers(engine,short_reads=True))
+            stack.enter_context(scalar_writes(engine))
+        else:
+            guest.install(stack)
         if mode!='normal':
             assert len(stack.enter_context(packed_sources(controller)))==10
         ids=stack.enter_context(request(driver)) if mode=='preferred' else ()

@@ -55,7 +55,7 @@ def address_registers(cpu):
 
 
 @contextmanager
-def scalar_registers(cpu):
+def scalar_registers(cpu, *, short_reads=False):
     """Reuse ARM32 scalar slots on a single observer thread. Never delay an IRQ poll."""
     from ctypes import c_uint64
     from unicorn.arm_const import UC_ARM_REG_CPSR,UC_ARM_REG_SPSR,UC_ARM_REG_PC
@@ -73,6 +73,16 @@ def scalar_registers(cpu):
     closed=False
     original=cpu.reg_read
     read=uclib.uc_reg_read
+    if short_reads:
+        # Isolated Win64 benchmark. Keep the GIL for the synchronous
+        # scalar copy only. Neither emulation nor device I/O uses this call.
+        from ctypes import PYFUNCTYPE, c_int, c_void_p
+        from sys import platform
+        signature=(c_void_p,c_int,c_void_p)
+        if (platform!='win32' or sizeof(c_void_p)!=8 or read.argtypes!=signature
+                or read.restype is not c_int):
+            raise ValueError('reviewed Win64 uc_reg_read signature required')
+        read=PYFUNCTYPE(c_int,*signature)(('uc_reg_read',uclib))
 
     def sample(reg_id,aux=None):
         nonlocal active

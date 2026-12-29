@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 02:07 KST · [ARM 읽기 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) panel5 7장 일치, 체감 개선 미확인으로 보류. live10 AA는 안내음 end-D 후 홈, 버전 응답 없음. 케이블 재연결 요청. 사용자 창 둘과 levels 유지.
+
 - 01:51 KST · [원본과 수정 ARM 엔진](research/gd13my-hardware-acceleration/oasis90/SPEED.md)과 PC50 panel4 완료. 사용자용 엔진은 변경하지 않았다. 실폰 live10·대기 live11·levels2 열림. E 및 실기 작업 보류.
 
 - 01:46 KST · [A2DP 닫힘과 복귀](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰 재연결 후 AA 1회 유지. 기존 창 미교체. 분리 PC50 panel4는 새 엔진으로 기동 중이다.

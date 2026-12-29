@@ -180,3 +180,10 @@ Unicorn 2.1.4 [ARM 번역기](https://github.com/unicorn-engine/unicorn/blob/2.1
 
 - [별도 PC50 대조](panel-engine92.json)에서 기존 설치본 panel2와 수정 소스 빌드 panel4를 비교했다. 같은 PC50·그래픽 자동 선택·마스크와 입력을 썼다. 컴파일러와 실행 시점이 다르다. 두 사용자 창은 그대로 두고 물리 연결, BT 개방, Windows 출력 기능을 차단한 전용 COW를 사용했다. 첫 LCD 25.262→27.628초, 내비 준비 286.734→314.997초, 여섯 조작 CPU 52.797→55.250초였다. FM1 3.702→3.546초 및 3.293→3.883초, 내비 메뉴 10.281→10.828초 및 8.053→8.790초, 현위치 6.217→6.473초 및 5.786→6.196초였다.
 - 일곱 화면 중 여섯 장은 전체 RGB 일치했다. 첫 FM은 시계 2픽셀이 달랐다. 기존 panel3 비교 자료도 같은 결과로 재검산했다. 시험본을 사용자 실행기에 적용하지 않았다. 보존한 원장으로 `python -B -m check92_engine_panel report 2 4`를 실행한다. 신규 실행은 새 번호와 해당하는 LIBUNICORN_PATH를 사용하며 다른 DLL이 로드되면 중지한다.
+
+## 12월 30일 02시 04분 KST · ARM 단일 레지스터 읽기
+
+- [측정 원장](reads92.json). 0xf00, BelowNormal, 기본 및 시험을 ABBA BAAB 순으로 한 프로세스 안에서 교대로 비교했다. 장치 폴링 123회와 1600만 명령, 최종 CPU·메모리·장치 상태를 모두 대조했다. 기준과 두 안의 상태 해시가 동일했다.
+- [PYFUNCTYPE](https://docs.python.org/3/library/ctypes.html#ctypes.PYFUNCTYPE)로 읽는 동안 GIL을 유지하면 20만 회 중앙값 864.676→617.830ms, ARM 실행은 554.272→555.321ms였다. 별도 CPython 3.15용 C 확장은 850.653→270.380ms, ARM 실행은 577.349→496.324ms였다. ARM32 일반 레지스터와 PC·CPSR·SPSR를 그때마다 엔진에서 읽는다. 상태를 캐시하지 않는다. 초기화한 같은 스레드와 유효한 엔진에서만 시험용 문맥을 사용한다.
+- [PC50 대조](panel-regs92.json) panel2→5. C 확장은 첫 LCD 25.262→27.240초, 내비 준비 286.734→291.790초, 여섯 입력 CPU 합계 52.797→54.953초. FM1 3.702→4.331 및 3.293→3.894초, 내비 메뉴 10.281→11.115 및 8.053→8.882초, 현위치 6.217→6.043 및 5.786→6.734초. 7장 전체 384000픽셀씩 일치했다. 기준과 시험은 다른 시간에 실행했다. 시험 도중 별도 실폰 창은 안내음 오류로 AA가 종료됐다. 단일 실행으로 속도 변화를 확정할 수 없고 체감 개선이 확인되지 않아 두 안 모두 비활성으로 유지한다.
+- 재현은 새 번호로 `pwsh -NoProfile -File tests/build92_regs.ps1 -Number N`. DLL·헤더·로컬 빌드를 검토하고 tests/check92_regs.py의 UNIT과 EXT를 별도 시험 경로에 맞춘다. 설치본과 동일한 Unicorn 2.1.4 DLL을 사용한다. 출처가 확인된 로컬 ARM 엔진 전용이다. `python -B -m unittest test_oasis89_cp` 9개, `python -B -m check92_regs_unit` 8개 통과(공통 시험 포함). 격리 셸에서 `python -B -m check92_reads`와 `native` 인수, `python -B -m check92_regs_panel 5`와 `report 5`로 확인했다. 새 실험은 미사용 번호를 지정한다.
