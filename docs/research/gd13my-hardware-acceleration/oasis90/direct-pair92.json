@@ -1,0 +1,71 @@
+{
+  "tag": "mtls89p92videoPendingDirectPair1",
+  "kind": "uydirect92",
+  "source": "3c4d722f1a055f020abac97b19db5023a6fee0266e8d5b6ecf627ac36de0334d",
+  "chain_passed": false,
+  "video_tx": {
+    "36": 30,
+    "37": 10,
+    "45": 16
+  },
+  "identical_video": 42,
+  "music": 66,
+  "guidance": 12,
+  "elapsed_s": 242.437,
+  "cpu_s": 227.516,
+  "ack_median": 286.557,
+  "ack_max": 1222.085,
+  "aac_speed": 0.1748,
+  "landmarks": {
+    "driver": 210,
+    "bus": 198
+  },
+  "missing": [
+    0,
+    35,
+    68,
+    69
+  ],
+  "gain_restarts": [
+    39
+  ],
+  "ticks": {
+    "last_tx": 18259874,
+    "credit": 18260645,
+    "stop": 18262223,
+    "goodbye_reply": 18262680,
+    "reset": 18263375,
+    "close": 18263377
+  },
+  "matched_calls": 187,
+  "unread": [
+    {
+      "end": 18263248,
+      "frames": 384,
+      "peak_in": 32767,
+      "peak_out": 32232
+    },
+    {
+      "end": 18263288,
+      "frames": 1024,
+      "peak_in": 20936,
+      "peak_out": 16501
+    },
+    {
+      "end": 18263316,
+      "frames": 672,
+      "peak_in": 31313,
+      "peak_out": 7729
+    }
+  ],
+  "frames_in_unread_signal_calls": 2080,
+  "duration_ms": 47.166,
+  "final_slot": 18264774,
+  "last_mix": 18263316,
+  "missing_at_mixer": {
+    "frames": 1376,
+    "peak": 18821,
+    "nonzero_frames": 214,
+    "sha256": "7b28eeb96408de7becb8408f28816bb31bcd7cdab4a04fed0a01f2e803f9fb40"
+  }
+}

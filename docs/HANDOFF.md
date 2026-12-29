@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:53 KST · [종료 대조](research/gd13my-hardware-acceleration/oasis90/TAIL92.md) DirectPair1에서 입력 1,376프레임과 믹서 출력 2,080프레임 유실 확인. DrainPair2에서는 둘 다 0. 가상폰 시험 한정.
+
 - 23:49 KST · [live10](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) PC 색상 변환 창에서 실폰 AA와 TMAP, 음악 일시정지와 재개 확인. 기존 live8은 정상 종료됨. 현재 창 유지.
 
 - 23:34 KST · [PC 색상 변환](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) 오른쪽 live10은 OASIS90.cmd bt-uyvy, 왼쪽 live8은 bt-ready 실폰 AA. 두 창 유지, 자동 입력 금지.

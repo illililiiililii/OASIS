@@ -15,7 +15,7 @@ from check92_report import ROOT, OUT, read
 from check92_uy import reference
 
 
-def account(d,folder):
+def controller(d,folder):
     pcm=(folder/'pilot44100.pcm').read_bytes()
     signal=(folder/'bus44100.pcm').read_bytes()
     assert d['wave_pcm']==[[44100,len(pcm),sha256(pcm).hexdigest()]]
@@ -44,10 +44,31 @@ def account(d,folder):
             assert not omitted and sha256(signal[pos:pos+m]).hexdigest()==dst
             delivered+=1
         offset+=n
-    assert offset==len(pcm)
+    assert offset<=len(pcm) and (len(pcm)-offset)%4==0
     n=sum(item['frames'] for item in omitted if item['peak_out'])
     return dict(matched_calls=delivered,unread=omitted,frames_in_unread_signal_calls=n,
-                duration_ms=round(n*1000/44100,3),final_slot=slots[-1][0],last_mix=edges[-1][0])
+                duration_ms=round(n*1000/44100,3),final_slot=slots[-1][0],last_mix=edges[-1][0]),pcm[offset:]
+
+
+def account(d,folder):
+    result,left=controller(d,folder)
+    assert not left
+    return result
+
+
+def truncated_input(d,folder):
+    # Negative control only. Never extend the ordinary per-call proof to
+    # accept a mismatch between driver writes and the mixer input.
+    from array import array
+    assert folder.name=='mtls89p92videoPendingDirectPair1'
+    result,left=controller(d,folder)
+    assert len(left)==5504 and sum(bool(b) for b in left)==851
+    data=array('h',left)
+    assert sys.byteorder=='little'
+    result['missing_at_mixer']=dict(frames=len(left)//4,peak=max(map(abs,data)),
+        nonzero_frames=sum(bool(a or b) for a,b in zip(data[::2],data[1::2],strict=True)),
+        sha256=sha256(left).hexdigest())
+    return result
 
 
 def overlap(d):
@@ -113,8 +134,8 @@ def examine(name,expected):
         assert counts['37']>=10 and counts['36']>0 and counts['45']>0
     else:
         assert 'resume_input92' not in d
-    tail=account(d,folder)
-    missing=tail['frames_in_unread_signal_calls']
+    tail=truncated_input(d,folder) if name=='DirectPair1' else account(d,folder)
+    missing=tail['frames_in_unread_signal_calls'] or 'missing_at_mixer' in tail
     try:
         result=chain(tag)
     except AssertionError:
