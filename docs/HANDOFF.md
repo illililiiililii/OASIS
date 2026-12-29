@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026-12-29 20:34 KST · [AA 재시도 안내](research/gd13my-hardware-acceleration/oasis90/SINK92.md). USB 부착 후 응답 지연과 명시적 버전 실패를 구분한다. 기존 사용자 창은 유지했다. 54건 회귀 통과.
+
 - 2026-12-29 20:32 KST · [ARM 예외 처리 시험](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). Fault921 초기 표시 실패 유지. mtls89p92fault1 5종 검사 통과. 별도 PC 전용 코덱 mtls89p92video1 시험은 Workspace/astra92/video1.out과 p92video1.err 확인. 실폰 PID 35000 유지.
 
 - 2026-12-29 20:16 KST · [Windows BT 소리 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 17시 PC50 PID 35000 창과 수신기 유지. 같은 창에서 AA 재연결 후 무음이던 일치 세션의 출력 복구. 두 번 일시정지·재개, 이후 136.257초 114/114 출력과 TMAP 조작 확인. 현재 창은 재생 중 `OASIS90.cmd sound`, 다음 4번 창은 소리 복구. 별도 PC50 Sample921은 최초 지연으로 실패. E·차량·물리 DSP HOLD. 사용자 종료 지시 전 계속.

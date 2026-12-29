@@ -191,3 +191,30 @@ class Route(unittest.TestCase):
         proc.poll = lambda: None
         pipe.close()
         self.assertFalse(refresh_bt91(proc))
+
+    @patch('oasis90_fast.metric')
+    def test_version_wait_is_provisional_and_preserves_first_timeout(self, log):
+        events = {value:key for key,value in EVENTS.items()}
+
+        def notes(seq):
+            run = Status()
+            for event in seq:
+                run.uart.output.extend(events[event]+b'\r\n')
+                run.service_usb_test()
+            msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+            return [v for k,v in msgs if k == 'fault']
+
+        stall = ('attach', 'read-timeout', 'submit', 'read-timeout', 'submit')
+        pending = notes(stall)
+        self.assertEqual(len(pending), 1)
+        self.assertIn('지연', pending[0])
+        self.assertNotIn('TLS', pending[0])
+        self.assertIn('수신 시간 초과', notes((*stall, 'release'))[-1])
+        version = notes((*stall, 'version-timeout', 'version-failed', 'release'))
+        self.assertIn('버전 응답 지연', version[-2])
+        self.assertIn('버전 응답 없음', version[-1])
+        self.assertNotIn('TLS', str(version))
+        recovery = notes((*stall, 'tls', 'request', 'auth', 'frame', 'read-timeout', 'submit'))
+        self.assertIn('응답 확인', recovery[-2])
+        self.assertIn('연결 완료', recovery[-1])
+        self.assertNotIn('실패', str(recovery))

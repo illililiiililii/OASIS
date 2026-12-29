@@ -36,7 +36,7 @@ def active(data):
         elif fields[0] == b'AA90' and len(fields) > 1:
             key = fields[1]
             if key in (b'cleanup',b'release',b'goodbye',b'receive',b'attach',b'incomplete',b'usb',
-                       b'rejected',b'output',b'read'):
+                       b'rejected',b'output',b'read',b'version-failed'):
                 external = playing_surface = False
                 current_auth = current_frame = False
                 sample = None

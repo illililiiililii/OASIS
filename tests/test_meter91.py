@@ -20,7 +20,7 @@ class Boundaries(unittest.TestCase):
 
     def test_invalid(self):
         for suffix in (b'AA90 auth', b'A2DP91 closed', b'AA90 cleanup', b'AA90 release', b'AA90 attach', b'AA90 yield',
-                       b'AA90 goodbye', b'AA90 receive', b'user power off', b'AA90 output', b'AA90 usb'):
+                       b'AA90 goodbye', b'AA90 receive', b'AA90 version-failed', b'user power off', b'AA90 output', b'AA90 usb'):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
                 active(LOG + suffix + b'\n')
         for key in (b'bt-pcm',b'external',b'AA90 auth',b'AA90 frame',b'pictures91',b'open',b'live90'):

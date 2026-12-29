@@ -223,6 +223,8 @@ EVENTS = {
     b'F58 D frame': 'sw-picture',
     b'i30 CE USB read deadline reached.': 'read-timeout',
     b'i30 CE USB write deadline reached.': 'write-timeout',
+    b'i30 CE USB deadline stage=version.': 'version-timeout',
+    b'USB accessory found, but the version request failed.': 'version-failed',
     b'i30 CE USB transfer error: 0x': 'transfer',
     b'i30 CE USB transfer submission failed.': 'submit',
     b'i30 CE USB transfer cleanup failed.': 'retire',
@@ -246,6 +248,7 @@ USB_DETAIL = {
     'retire': 'USB 전송 정리 실패',
 }
 END_NOTES = {
+    'version-failed': 'AA 버전 응답 없음  ·  돌아간 뒤 USB를 다시 연결하세요',
     'read': 'TLS 중 폰 USB 응답 중단  ·  돌아가기 후 같은 포트에 재연결',
     'rejected': 'TLS 연결 거절 또는 중단  ·  위 연결 상태 확인',
     'incomplete': '인증 후 서비스 응답 중단  ·  돌아가기 후 AA 다시 실행',
@@ -265,11 +268,31 @@ class Live:
     end90 = None
     detail90 = None
     cleanup90 = False
+    awaiting90 = False
+    slow90 = False
 
     def report_event90(self, event):
         if event in USB_DETAIL:
-            self.detail90 = event
+            if not self.detail90:
+                self.detail90 = event
+            if self.awaiting90 and event == 'read-timeout' and not self.slow90:
+                self.slow90 = True
+                self.messages.put(('fault', 'AA 시작 중 USB 응답 지연  ·  휴대폰 화면을 확인하세요'))
             return
+        if event == 'version-timeout':
+            if self.awaiting90:
+                self.slow90 = True
+                self.messages.put(('fault', 'AA 버전 응답 지연  ·  계속되면 돌아간 뒤 USB 재연결'))
+            return
+        if event == 'attach':
+            if self.slow90 and not self.end90:
+                self.messages.put(('fault', '새 AA 연결 대기  ·  폰의 안내 확인'))
+            self.awaiting90 = True
+            self.slow90 = False
+        elif event in END_NOTES or event in ('tls', 'request', 'auth', 'frame', 'cleanup'):
+            if self.slow90 and event in ('tls', 'request', 'auth'):
+                self.messages.put(('fault', 'USB 응답 확인  ·  AA 시작 중'))
+            self.slow90 = self.awaiting90 = False
         if event == 'cleanup':
             # The guest emits O61 after clearing its link on BOTH exit paths.
             # The generic release marker is printed only on abnormal exit.
@@ -321,7 +344,8 @@ class Live:
                 self.messages.put(('route', '음악 요청  ·  ' + ('USB' if event == 'usb' else '순정 BT')))
             if event == 'external':
                 self.messages.put(('route', 'BT 음악  ·  USB 안내'))
-            if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read', 'cleanup', 'goodbye'):
+            if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read', 'cleanup', 'goodbye',
+                         'version-failed'):
                 self.messages.put(('projection_active', event in ('frame', 'resume')))
             self.report_event90(event)
         if cleanup and self.cleanup90:
