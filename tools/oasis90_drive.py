@@ -126,9 +126,15 @@ def rear_trial(edition):
     return edition=='bt-status' and os.environ.get('OASIS_PC52_REAR')=='674'
 
 
-def prepare_rear(image,parts,sectors,app,phone):
-    """Same verified resource-only change as Desktop93Early26, in volatile PC RAM."""
-    from check89_layout import TARGET,hot
+def media_trial(edition):
+    return (edition=='bt-status' and os.environ.get('OASIS_PC52_REAR')=='media95'
+            and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
+            and os.environ.get('OASIS_PC52_PRESENT')=='event' and not scan_trial(edition))
+
+
+def prepare_rear(image,parts,sectors,app,phone,*,media=False):
+    """Only the two pinned PC52 resource layouts, in volatile PC RAM."""
+    from check89_layout import TARGET,hot,MEDIA95
     from check89_live import v
     from oasis89_hot import SOURCE89,REORDERED89
     from oasis92_standby import Standby
@@ -138,11 +144,13 @@ def prepare_rear(image,parts,sectors,app,phone):
         raise ValueError('PC52 후방 시험용 대기 환경을 확인하세요.')
     # A pending click is only an Event. Its owner does not poll until boot.
     before=monotonic()
-    updated,proof,files=hot(image,parts,sectors,app)
-    if (proof!=dict(mode='hot',sectors=115646,source=SOURCE89,result=REORDERED89,untouched=124)
-            or files!=app|{TARGET:bytes.fromhex(REORDERED89)}):
+    mode,count,pin=('media95',149463,MEDIA95) if media else ('hot',115646,REORDERED89)
+    updated,proof,files=hot(image,parts,sectors,app,mode=mode)
+    if (proof!=dict(mode=mode,sectors=count,source=SOURCE89,result=pin,untouched=124)
+            or files!=app|{TARGET:bytes.fromhex(pin)}):
         raise ValueError('후방 리소스 대조 실패')
-    metric('rear94',proof['sectors'],round(monotonic()-before,3))
+    if not media:
+        metric('rear94',proof['sectors'],round(monotonic()-before,3))
     return updated,files
 
 
@@ -212,7 +220,11 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             assert read_files(fs) == app
         if rear_trial(edition) and pressure_trial(edition):
             raise ValueError('후방과 USB 안내 시험은 별도로 실행하세요.')
-        if rear_trial(edition):
+        if media_trial(edition):
+            started=monotonic()
+            sectors,app=prepare_rear(image,parts,sectors,app,phone,media=True)
+            media_time=round(monotonic()-started,3)
+        elif rear_trial(edition):
             sectors,app=prepare_rear(image,parts,sectors,app,phone)
         if edition != 'basic':
             from check89_renderer import install
@@ -246,6 +258,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         metric('seed ready', edition, len(sectors), saved)
         if pressure_trial(edition):
             metric('prompt94', 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
+        if media_trial(edition):
+            metric('media95',149463,media_time)
         if edition in WAITING:
             from oasis92_cores import companion
             phone.restore_cores = companion(stack, WORK/'phone.lock', metric)
@@ -329,6 +343,9 @@ def launch(edition, *, event_loop=False):
     elif pressure_trial(edition):
         standby_title += ' · USB 안내 시험'
         title += ' · USB 안내 시험'
+    if media_trial(edition):
+        standby_title += ' · 미디어 전환'
+        title += ' · 미디어 전환'
     if rear_trial(edition):
         standby_title += ' · 후방 시험'
         title += ' · 후방 시험'

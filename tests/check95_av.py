@@ -130,7 +130,7 @@ class Media:
             self.enter(g,monotonic())
 
 
-def run(number,mode='rf'):
+def run(number,mode='rf',*,media=False):
     if not __debug__ or not number.isascii() or not number.isdecimal():
         raise ValueError('new isolated study required')
     if mode not in ('absent','rf','watch'):
@@ -138,7 +138,8 @@ def run(number,mode='rf'):
     rf=mode=='rf'
     folder=ROOT/('av95-'+number)
     folder.mkdir(exist_ok=False)
-    with patch.dict(os.environ,OASIS_PC52_GUIDE='ready95',OASIS_PC52_REAR='',OASIS_PC52_PRESENT='event'):
+    with patch.dict(os.environ,OASIS_PC52_GUIDE='ready95',OASIS_PC52_REAR='media95' if media else '',
+                    OASIS_PC52_SCAN='',OASIS_PC52_PRESENT='event'):
         from view_gd13my import WindowedRun
         init=WindowedRun.__init__
         def prepare(g,*args,**kwargs):

@@ -29,6 +29,25 @@ class Operator(unittest.TestCase):
         i=lines.index(':rear')
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_REAR=674"','goto status',':status'])
 
+    def test_media95_is_the_verified_desktop_configuration_only(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,media_trial,rear_trial,prepare_rear
+        env=dict(OASIS_PC52_REAR='media95',OASIS_PC52_GUIDE='ready95',OASIS_PC52_SCAN='',
+                 OASIS_PC52_PRESENT='event')
+        with patch.dict(os.environ,env):
+            self.assertEqual([k for k in EDITIONS if media_trial(k)],['bt-status'])
+            self.assertFalse(any(map(rear_trial,EDITIONS)))
+            for k,v in zip(env,('674','navi95','worker95',''),strict=True):
+                with patch.dict(os.environ,{k:v}):
+                    self.assertFalse(any(map(media_trial,EDITIONS)))
+        with self.assertRaises(ValueError):
+            prepare_rear(None,None,{}, {},None,media=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':media95')
+        self.assertIn('if /i "%~1"=="bt-media95" goto media95',lines)
+        self.assertEqual(lines[i+1:i+3],['set "OASIS_PC52_REAR=media95"','goto queue95'])
+
     def test_flow_overlay_keeps_existing_qualification(self):
         import os
         from unittest.mock import patch

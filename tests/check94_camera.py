@@ -28,6 +28,10 @@ def early(key):
 
 def observe(key,mode):
     tag='Desktop93'+key+'26'
+    if mode=='media95':
+        if key!='Media':
+            raise ValueError('only the PC52 desktop at the original consent time')
+        tag='Desktop95Media26'
     folder=ROOT/('compare89sync'+tag)
     assert contact(tag)==DESKTOP_CONTACT93
     meta=json.loads((folder/'input89.json').read_bytes())
