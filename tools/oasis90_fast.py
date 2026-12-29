@@ -162,6 +162,18 @@ EVENTS = {
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1
 
+# The CE reports a reason first, then releases its display. A failed
+# output poll can in turn cause the receive loop to return no message.
+END_NOTES = {
+    'read': 'TLS 중 폰 USB 응답 중단  ·  돌아가기 후 같은 포트에 재연결',
+    'rejected': 'TLS 연결 거절 또는 중단  ·  위 연결 상태 확인',
+    'incomplete': '인증 후 서비스 응답 중단  ·  돌아가기 후 AA 다시 실행',
+    'receive': 'AA 연결 후 데이터 수신 중단  ·  폰 연결 확인 후 AA 재실행',
+    'output': 'AA 화면 출력 처리 중단  ·  돌아가기 후 AA 재실행',
+    'goodbye': 'AA 종료 응답 확인  ·  홈에서 다시 시작 가능',
+    'release': 'AA 영상 종료  ·  USB와 휴대폰 확인',
+}
+
 
 class Live:
     """Parse a bounded overlap once. Never print serial data or message payloads."""
@@ -169,6 +181,22 @@ class Live:
     checked90 = 0
     length90 = -1
     counts90 = None
+    end90 = None
+
+    def report_event90(self, event):
+        if event in ('attach', 'tls', 'auth', 'frame'):
+            if self.end90 and event == 'attach':
+                self.messages.put(('fault', '새 AA 연결 대기  ·  폰의 안내 확인'))
+            self.end90 = None
+        if event == 'frame':
+            self.messages.put(('fault', 'AA 연결 완료  ·  지도와 앱을 터치하세요'))
+        elif event in END_NOTES:
+            if ((event == 'release' and self.end90)
+                    or (event == 'receive' and self.end90 == 'output')
+                    or (event == 'rejected' and self.end90 == 'read')):
+                return
+            self.end90 = event
+            self.messages.put(('fault', END_NOTES[event]))
 
     def service_usb_test(self):
         super().service_usb_test()
@@ -187,14 +215,7 @@ class Live:
                 self.messages.put(('route', '음악 요청  ·  ' + ('USB' if event == 'usb' else '순정 BT')))
             if event in ('frame', 'resume', 'release', 'yield', 'incomplete', 'read'):
                 self.messages.put(('projection_active', event in ('frame', 'resume')))
-            if event == 'release':
-                self.messages.put(('fault', 'AA 영상 종료  ·  USB와 휴대폰 확인'))
-            elif event == 'incomplete':
-                self.messages.put(('fault', '인증 후 서비스 응답 중단  ·  돌아가기 후 AA 다시 실행'))
-            elif event == 'read':
-                self.messages.put(('fault', '폰 USB 응답 없음  ·  돌아가기 후 같은 포트에 재연결'))
-            elif event == 'frame':
-                self.messages.put(('fault', 'AA 연결 완료  ·  지도와 앱을 터치하세요'))
+            self.report_event90(event)
         self.checked90 = max(self.checked90, len(serial)-TAIL)
 
     def flush_serial(self):

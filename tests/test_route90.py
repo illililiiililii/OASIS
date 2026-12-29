@@ -50,3 +50,41 @@ class Route(unittest.TestCase):
         self.assertIn('서비스', run.messages.get_nowait()[1])
         self.assertEqual(run.messages.get_nowait(), ('projection_active', False))
         self.assertIn('USB', run.messages.get_nowait()[1])
+
+    @patch('oasis90_fast.metric')
+    def test_reason_survives_teardown(self, log):
+        for sequence, expected in [
+            (('receive', 'release'), '데이터 수신 중단'),
+            (('output', 'receive', 'release'), '출력 처리 중단'),
+            (('read', 'rejected', 'release'), 'USB 응답 중단'),
+            (('incomplete', 'release'), '서비스 응답 중단'),
+            (('rejected', 'release'), 'TLS 연결 거절'),
+            (('goodbye', 'release'), '종료 응답 확인'),
+            (('release',), '영상 종료'),
+        ]:
+            with self.subTest(sequence=sequence):
+                run = Status()
+                for key in sequence:
+                    buf, = [k for k, v in EVENTS.items() if v == key]
+                    run.uart.output.extend(buf + b'\r\n')
+                    run.service_usb_test()
+                msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+                self.assertEqual([v for k, v in msgs if k == 'projection_active'][-1], False)
+                notes = [v for k, v in msgs if k == 'fault']
+                self.assertEqual(len(notes), 1)
+                self.assertIn(expected, notes[0])
+                self.assertFalse(run.counts90['auth'])
+
+    @patch('oasis90_fast.metric')
+    def test_reconnect_drops_previous_failure(self, log):
+        run = Status()
+        by_event = {v: k for k, v in EVENTS.items()}
+        run.uart.output.extend(b'\r\n'.join(by_event[name] for name in
+                               ('receive', 'release', 'attach', 'tls', 'bt', 'auth', 'frame', 'release')))
+        run.service_usb_test()
+        msgs = [run.messages.get_nowait() for _ in range(run.messages.qsize())]
+        self.assertEqual([v for k, v in msgs if k == 'projection_active'], [False, True, False])
+        notes = [v for k, v in msgs if k == 'fault']
+        self.assertEqual(len(notes), 4)
+        for want, got in zip(('수신 중단', '새 AA 연결', '연결 완료', '영상 종료'), notes, strict=True):
+            self.assertIn(want, got)
