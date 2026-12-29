@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 90 · 12월 29일 20:54 KST. 실폰 AA 유지 상태에서 BT 재연결 2회, 수동·조건부 복구 후 각각 95/95, 112/112 출력 동시 확인. [재검산과 범위](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 기존 실폰 창과 E: 유지.
+
 - 2026-12-29 20:34 KST · [AA 재시도 안내](research/gd13my-hardware-acceleration/oasis90/SINK92.md). USB 부착 후 응답 지연과 명시적 버전 실패를 구분한다. 기존 사용자 창은 유지했다. 54건 회귀 통과.
 
 - 2026-12-29 20:32 KST · [ARM 예외 처리 시험](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). Fault921 초기 표시 실패 유지. mtls89p92fault1 5종 검사 통과. 별도 PC 전용 코덱 mtls89p92video1 시험은 Workspace/astra92/video1.out과 p92video1.err 확인. 실폰 PID 35000 유지.

@@ -1,9 +1,10 @@
 # PC test only. Use the enrolled USB Samsung as the identity source.
 # No pairing, volume-level adjustment, persistent identifiers or automatic playback.
-# Only an explicit sound repair request can pulse the matched, unmuted A2DP session.
+# Repair is manual, or once on a confirmed new stream in the optional guarded desktop.
 [CmdletBinding()]
-param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput,[switch]$SoundOnly)
+param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput,[switch]$SoundOnly,[switch]$GuardedRepair)
 if ($DesktopInput -and (!$DesktopOwner -or ![Console]::IsInputRedirected)){throw 'Desktop pipe required'}
+if($GuardedRepair -and !$DesktopInput){throw 'Private desktop receiver required'}
 $owner=$null
 if($SoundOnly){
     if($Open -or $DesktopOwner -or $DesktopInput){throw 'Existing BT desktop only'}
@@ -70,6 +71,8 @@ if($DesktopInput){
 }
 do {
     $again=$false
+    $counters=@()
+    $busySamples=0
     if($owner -and $owner.HasExited){break}
     $session=[Windows.Media.Audio.AudioPlaybackConnection]::TryCreateFromId($targets[0].Id)
     if(!$session){throw 'No receiver'}
@@ -86,6 +89,8 @@ do {
         while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
             if($DesktopInput -and $read.IsCompleted){
                 if($read.Result -eq 1 -and $command[0] -eq 83){
+                    foreach($counter in $counters){$counter.Dispose()}
+                    $counters=@()
                     $result='unmatched'
                     if($uniqueName -and [string]$session.State -eq 'Opened' -and !$owner.HasExited){
                         try {$result=Invoke-OasisSinkRefresh $sinkName}
@@ -103,10 +108,33 @@ do {
             if($state -ne $lastState){
                 Write-Output "receiver $state $([DateTime]::UtcNow.ToString('o'))"
                 $lastState=$state
+                foreach($counter in $counters){$counter.Dispose()}
+                $counters=@()
+                $busySamples=0
+                if($GuardedRepair -and $uniqueName -and $state -eq 'Opened'){
+                    try {$counters=@(Open-OasisRadioCounters)} catch {$counters=@()}
+                }
+            } elseif($counters.Count -eq 4){
+                if(Test-OasisRadioStream $counters){$busySamples++}else{$busySamples=0}
+                if($busySamples -ge 3){
+                    # Once per opening. A new command, a closed desktop or a
+                    # stopped stream during the meter window cancels repair.
+                    Write-Output 'repair checking'
+                    try {
+                        $outcome=Invoke-OasisSinkRefresh $sinkName {
+                            !$owner.HasExited -and !$read.IsCompleted -and
+                                [string]$session.State -eq 'Opened' -and (Test-OasisRadioStream $counters)
+                        }
+                    } catch {$outcome='unavailable'}
+                    foreach($counter in $counters){$counter.Dispose()}
+                    $counters=@()
+                    Write-Output "repair $outcome"
+                }
             }
             Start-Sleep -Seconds 1
         }
     } finally {
+        foreach($counter in $counters){$counter.Dispose()}
         $session.Dispose()
         Write-Output 'receiver released'
     }

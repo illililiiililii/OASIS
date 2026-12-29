@@ -33,22 +33,29 @@ class RestoreError(Exception):
     pass
 
 
-def recover(lookup, meter_of, sleep=time.sleep):
-    """One explicit request. Never toggle a user-muted or replacement session."""
+def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
+    """One bounded request. Never toggle a user-muted or replacement session."""
     session = lookup()
     if session is None:
         return 'unmatched'
     instance = session.InstanceIdentifier
     volume = session.SimpleAudioVolume
-    if not instance or volume.GetMute() or not volume.GetMasterVolume():
+    if not instance or volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
         return 'protected'
     meter = meter_of(session)
     if signal(meter, 40, sleep):
         return 'signal'
+    if allow is not None and not allow():
+        return 'cancelled'
     current = lookup()
     if current is None or current.InstanceIdentifier != instance:
         return 'changed'
-    if volume.GetMute() or not volume.GetMasterVolume():
+    last = meter.GetPeakValue()
+    if not 0 <= last <= 1:
+        raise ValueError('invalid final meter')
+    if last > FLOOR:
+        return 'signal'
+    if volume.GetMute() or not 0 < volume.GetMasterVolume() <= 1:
         return 'protected'
     # Keep this exact COM reference. Re-enumerating after a disconnect
     # could accidentally unmute a different session.
@@ -75,7 +82,7 @@ def recover(lookup, meter_of, sleep=time.sleep):
     return 'recovered' if hits >= 2 else 'quiet'
 
 
-def windows(name):
+def windows(name, *, allow=None):
     import psutil
     from pycaw.pycaw import AudioUtilities
     from pycaw.api.endpointvolume import IAudioMeterInformation
@@ -86,22 +93,30 @@ def windows(name):
     def lookup():
         device = AudioUtilities.GetSpeakers()
         if (device.id != endpoint.id or device.EndpointVolume.GetMute()
-                or not device.EndpointVolume.GetMasterVolumeLevelScalar()
+                or not 0 < device.EndpointVolume.GetMasterVolumeLevelScalar() <= 1
                 or psutil.win_service_get('Audiosrv').pid() != service):
             return None
         return select(AudioUtilities.GetAllSessions(), service, name)
 
-    return recover(lookup, lambda s: s._ctl.QueryInterface(IAudioMeterInformation))
+    return recover(lookup, lambda s: s._ctl.QueryInterface(IAudioMeterInformation), allow=allow)
+
+
+def stream_still_active():
+    """A private pipe confirms the same receiver still has a busy radio."""
+    print('check', flush=True)
+    return sys.stdin.buffer.readline(8).rstrip(b'\r\n') == b'P'
 
 
 if __name__ == '__main__':
     try:
-        if sys.argv[1:] != ['--matched-sink'] or sys.stdin.isatty():
+        if sys.argv[1:] not in (['--matched-sink'], ['--active-stream']) or sys.stdin.isatty():
             raise ValueError('private input required')
-        raw = sys.stdin.buffer.read(1025)
+        automatic = sys.argv[1] == '--active-stream'
+        raw = (sys.stdin.buffer.readline(1025).rstrip(b'\r\n') if automatic
+               else sys.stdin.buffer.read(1025))
         if not 0 < len(raw) <= 1024:
             raise ValueError('missing sink')
-        print(windows(raw.decode('utf-8')))
+        print(windows(raw.decode('utf-8'), allow=stream_still_active if automatic else None))
     except RestoreError:
         print('restore-error')
     except Exception:

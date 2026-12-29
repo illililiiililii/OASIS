@@ -1,8 +1,38 @@
-function Invoke-OasisSinkRefresh([string]$Name) {
-    if(!$Name -or $Name.Length -gt 255){return 'unmatched'}
+function Open-OasisRadioCounters {
+    $radio=[Diagnostics.PerformanceCounterCategory]::new('Bluetooth Radio')
+    $names=@($radio.GetInstanceNames())
+    if($names.Count -ne 1){return}
+    $items=@()
+    try {
+        foreach($key in @('Classic ACL bytes read/sec','A2dp Offload Connections','Classic ACL Connections','ACL flush events/sec')){
+            $item=[Diagnostics.PerformanceCounter]::new('Bluetooth Radio',$key,$names[0],$true)
+            $items+=$item
+            $null=$item.NextValue()
+        }
+        return $items
+    } catch {
+        foreach($item in $items){$item.Dispose()}
+        return
+    }
+}
+
+function Test-OasisRadioStream($Counters) {
+    if(!$Counters -or $Counters.Count -ne 4){return $false}
+    try {
+        $values=@(foreach($item in $Counters){$item.NextValue()})
+        # High classic traffic is a trigger only. A unique matching sink,
+        # silence and the original owner's confirmation are also required.
+        return ($values.Count -eq 4 -and $values[0] -ge 12000 -and $values[0] -le 100000 -and
+            $values[1] -eq 0 -and $values[2] -eq 1 -and $values[3] -eq 0)
+    } catch {return $false}
+}
+
+function Invoke-OasisSinkRefresh([string]$Name,[scriptblock]$ConfirmStream=$null) {
+    if(!$Name -or $Name.Length -gt 255 -or $Name -match '[\x00-\x1f]'){return 'unmatched'}
     $info=New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName=Join-Path $env:LOCALAPPDATA 'i30-phase2-venv\Scripts\python.exe'
     $info.Arguments='-B -s "'+(Join-Path $PSScriptRoot 'oasis92_sink.py')+'" --matched-sink'
+    if($ConfirmStream){$info.Arguments=$info.Arguments.Replace('--matched-sink','--active-stream')}
     $info.CreateNoWindow=$true
     $info.UseShellExecute=$false
     $info.RedirectStandardInput=$true
@@ -13,16 +43,33 @@ function Invoke-OasisSinkRefresh([string]$Name) {
     try {
         $bytes=[Text.Encoding]::UTF8.GetBytes($Name)
         $process.StandardInput.BaseStream.Write($bytes,0,$bytes.Length)
-        $process.StandardInput.Close()
         $errorRead=$process.StandardError.ReadToEndAsync()
+        $result=$null
+        if($ConfirmStream){
+            $process.StandardInput.BaseStream.WriteByte(10)
+            $process.StandardInput.BaseStream.Flush()
+            $line=$process.StandardOutput.ReadLineAsync()
+            if(!$line.Wait(16000)){$process.StandardInput.Close();return 'unavailable'}
+            if($line.Result -ceq 'check'){
+                if((& $ConfirmStream) -eq $true){
+                    $process.StandardInput.BaseStream.WriteByte(80)
+                    $process.StandardInput.BaseStream.WriteByte(10)
+                    $process.StandardInput.BaseStream.Flush()
+                }
+            } else {
+                $result=$line.Result
+            }
+        }
+        $process.StandardInput.Close()
         $outputRead=$process.StandardOutput.ReadToEndAsync()
         $process.WaitForExit()
-        $result=$outputRead.Result.Trim()
-        if(!$process.ExitCode -and $result -cmatch '^(quiet|signal|protected|changed|unmatched|recovered|restore-error)$'){
+        if(!$result){$result=$outputRead.Result.Trim()}
+        if(!$process.ExitCode -and $result -cmatch '^(quiet|signal|protected|changed|unmatched|recovered|restore-error|cancelled)$'){
             return $result
         }
         return 'unavailable'
     } finally {
+        try {$process.StandardInput.Close()} catch {}
         $process.Dispose()
     }
 }

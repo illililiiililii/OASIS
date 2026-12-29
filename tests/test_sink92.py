@@ -17,7 +17,7 @@ class Sink(unittest.TestCase):
                                        InstanceIdentifier='this', SimpleAudioVolume=self.gain)
         self.lookup = Mock(return_value=self.session)
         self.meter = Mock()
-        self.meter.GetPeakValue.side_effect = [2e-10]*40 + [0.1]*2 + [0.]*48
+        self.meter.GetPeakValue.side_effect = [2e-10]*41 + [0.1]*2 + [0.]*48
 
     def run_repair(self, sleep=lambda s: None):
         return recover(self.lookup, lambda s: self.meter, sleep)
@@ -38,12 +38,18 @@ class Sink(unittest.TestCase):
         self.assertEqual(self.run_repair(), 'recovered')
         self.assertEqual([c.args for c in self.gain.SetMute.call_args_list], [(1, None), (0, None)])
         self.gain.SetMasterVolume.assert_not_called()
-        self.meter.GetPeakValue.side_effect = [0.]*89+[.7]
+        self.meter.GetPeakValue.side_effect = [0.]*90+[.7]
         self.assertEqual(self.run_repair(), 'quiet')
 
     def test_audible_at_end_of_window_is_not_pulsed(self):
         self.meter.GetPeakValue.side_effect = [0.]*39+[.2]
         self.assertEqual(self.run_repair(), 'signal')
+        self.gain.SetMute.assert_not_called()
+
+    def test_no_pulse_if_stream_stops_or_output_recovers(self):
+        self.assertEqual(recover(self.lookup,lambda s:self.meter,lambda _:None,allow=lambda:False),'cancelled')
+        self.meter.GetPeakValue.side_effect = [0.]*40+[.4]
+        self.assertEqual(recover(self.lookup,lambda s:self.meter,lambda _:None,allow=lambda:True),'signal')
         self.gain.SetMute.assert_not_called()
 
     def test_existing_mute_zero_and_new_mute_all_protected(self):
@@ -67,6 +73,14 @@ class Sink(unittest.TestCase):
         self.meter.GetPeakValue.side_effect = [float('nan')]
         with self.assertRaises(ValueError):
             self.run_repair()
+        self.gain.SetMute.assert_not_called()
+
+    def test_invalid_final_meter_and_gain_are_protected(self):
+        self.meter.GetPeakValue.side_effect = [0.]*40 + [float('nan')]
+        with self.assertRaises(ValueError):
+            self.run_repair()
+        self.gain.GetMasterVolume.return_value = float('nan')
+        self.assertEqual(self.run_repair(), 'protected')
         self.gain.SetMute.assert_not_called()
 
     def test_interrupted_and_transient_restore_error(self):

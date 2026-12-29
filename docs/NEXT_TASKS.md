@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기존 PC50 실폰 창을 보존한다. BT 복구 조건과 PC 복호를 선택형 실행 경로로 연결하고 정상 전환 시 실폰으로 확인한다.
+
 - 2026-12-29 20:32 KST · mtls89p92video1에서 PC 영상 복호를 따로 검사한다. [기존 SW 대조](research/gd13my-hardware-acceleration/oasis90/FAULT92.md)의 정밀 검사와 42개 화면을 유지한다. 사용 중인 실폰 창과 E 드라이브 유지.
 
 - 2026-12-29 20:16 KST · [BT 소리 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 뒤 17시 창 유지. 별도 PC50에서 ARM 예외 처리 비용과 변환 비용 감소 검토. 포커스·USB AAC, 후방 P0, 복원, 편의 기능 순서로 진행. 실기 HOLD.
