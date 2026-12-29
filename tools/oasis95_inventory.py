@@ -4,11 +4,13 @@ from threading import get_ident
 
 
 class Inventory:
-    def __init__(self, phone):
+    def __init__(self, phone, report=None):
         if phone.inventory_worker is not None or phone.requested_port != '1-1':
             raise ValueError('dedicated PC52 phone required')
         self.phone = phone
         self.owner = get_ident()
+        self.report = report
+        self.issued = self.completed = self.joined = self.discarded = self.failed = 0
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='oasis-inventory')
         self.task = None
         self.link = self.device = None
@@ -39,6 +41,7 @@ class Inventory:
                 p.switch_requested is not None or p.retiring_handles is not None):
             return False
         self.task = self.pool.submit(p.backend.read_inventory)
+        self.issued += 1
         self.link, self.device = p.link, device
         return True
 
@@ -48,20 +51,38 @@ class Inventory:
             raise RuntimeError('no USB scan to finish')
         p = self.phone
         try:
+            if not self.task.done():
+                self.joined += 1
             rows = self.task.result()
             if self.link is not p.link or self.device is not p.device or p.closed:
                 raise RuntimeError('stale USB inventory')
             # Apply the very same port, ID, storage and multiplicity checks
             # on the owner thread. Never use a scan result for opening.
-            return p.checked_inventory(p.backend.publish_inventory(rows))
+            devices = p.checked_inventory(p.backend.publish_inventory(rows))
+        except Exception:
+            self.failed += 1
+            raise
         finally:
             self.task = self.link = self.device = None
+
+        self.completed += 1
+        if self.report and (self.completed == 1 or self.completed % 120 == 0):
+            self.record()
+        return devices
+
+    def record(self):
+        try:
+            self.report('scan95', self.issued, self.completed, self.joined, self.discarded, self.failed)
+        except OSError:
+            # A closed metrics pipe must never prevent a detach decision.
+            self.report = None
 
     def discard(self):
         self.check()
         if self.pending:
             if not self.task.cancel():
                 wait((self.task,))
+            self.discarded += 1
             self.task = self.link = self.device = None
 
     def close(self):
@@ -69,3 +90,5 @@ class Inventory:
         self.discard()
         self.pool.shutdown(wait=True, cancel_futures=True)
         self.phone.inventory_worker = None
+        if self.report:
+            self.record()

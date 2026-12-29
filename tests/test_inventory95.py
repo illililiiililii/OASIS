@@ -116,6 +116,7 @@ class TestInventory(TestCase):
             done.assert_called_once()
         self.assertEqual(len(self.b.reads),1)
         self.assertEqual(self.b.publications,[get_ident()])
+        self.assertEqual(self.w.joined,1)
         self.assertFalse(self.w.pending)
 
     def test_replacement_never_opens(self):
@@ -154,6 +155,7 @@ class TestInventory(TestCase):
         self.assertFalse(self.p.poll())
         self.assertFalse(self.w.pending)
         self.assertIn('장치 열거',self.p.last_status)
+        self.assertEqual(self.w.failed,1)
         self.assertEqual(self.b.publications,[])
 
     def test_reconnect_drops_unconsumed_snapshot(self):
@@ -164,6 +166,7 @@ class TestInventory(TestCase):
         self.assertIsNone(self.p.device)
         self.assertEqual(self.b.publications,[])
         self.assertEqual(self.b.inventory,{})
+        self.assertEqual(self.w.discarded,1)
 
     def test_stale_identity_never_published(self):
         self.begin()
@@ -223,3 +226,24 @@ class TestInventory(TestCase):
             self.assertIsInstance(p.inventory_worker,Inventory)
             self.assertFalse(b.reads)
         self.assertEqual(released,[True])
+
+    def test_counters_on_owner_only(self):
+        records=[]
+        self.w.report=lambda *values:records.append((get_ident(),values))
+        self.b.release.set()
+        for i in range(1,122):
+            self.clock.return_value=float(i)
+            self.assertFalse(self.p.poll())
+            wait((self.w.task,),timeout=1)
+            self.assertTrue(self.w.ready())
+            self.assertFalse(self.p.poll())
+        self.assertEqual(records,[(get_ident(),('scan95',i,i,0,0,0)) for i in (1,120)])
+
+    def test_closed_report_pipe_preserves_detach(self):
+        self.w.report=Mock(side_effect=BrokenPipeError())
+        self.begin()
+        self.b.rows=[]
+        self.ready()
+        self.assertTrue(self.p.poll())
+        self.assertIsNone(self.p.device)
+        self.assertIsNone(self.w.report)

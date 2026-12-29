@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06시 56분 KST · [PC52 병렬 조회 계수](research/gd13my-hardware-acceleration/oasis90/SPEED.md). 연결 성공과 병렬 조회 시작을 구별한다.
+
 - 06시 55분 KST · [PC52 DMB 무응답 원인 대조](research/gd13my-hardware-acceleration/oasis90/FEATURES.md). av95d 종료 시 카드 읽기와 로더 한 건이 진행 중이었다. 별도 RAM 배치 준비.
 
 - 06시 49분 KST · [실폰 창 성능 순위와 병렬 장치 확인](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 별도 bt-scan95 준비. live16은 기존 retry94 연결 중. av95d는 별도 DMB 리소스 대조다.

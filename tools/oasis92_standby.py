@@ -60,7 +60,7 @@ class Standby:
                 raise RuntimeError('unexpected phone state')
             if self.parallel_inventory:
                 from oasis95_inventory import Inventory
-                trial.callback(Inventory(phone).close)
+                trial.callback(Inventory(phone,report=metric).close)
                 metric('scan95', 'armed')
             # Keep the live virtual controller, its IRQ and its DMA bindings.
             # Samsung remains the only owner for all physical operations.
