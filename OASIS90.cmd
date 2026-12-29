@@ -1,0 +1,22 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "PYTHONPATH=%CD%\tools;%CD%\tests;%CD%\src"
+set "PYTHONUTF8=1"
+set "GD13MY_DEV_ROOT=%CD%\.."
+set "GD13MY_HOME_CC=%LOCALAPPDATA%\i30-phase5-tools\arm-gnu-14.2\bin\arm-none-eabi-gcc.exe"
+set "GD13MY_HOME_EXPORTS=%CD%\..\Tools\phase1-rom.json"
+set "TEMP=%CD%\..\Temp"
+set "TMP=%TEMP%"
+set "VENV=%LOCALAPPDATA%\i30-phase2-venv\Scripts"
+if not exist "%VENV%\pythonw.exe" exit /b 1
+if /i "%~1"=="basic" goto basic
+if /i "%~1"=="enhanced" goto enhanced
+choice /c 12Q /m "OASIS 90   [1] Enhanced PC50   [2] Basic   [Q] Quit"
+if errorlevel 3 exit /b
+if errorlevel 2 goto basic
+:enhanced
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py enhanced
+exit /b
+:basic
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
