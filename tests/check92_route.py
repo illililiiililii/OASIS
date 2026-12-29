@@ -7,12 +7,15 @@ from host92_video import install, PIN
 from oasis90_fast import driver90, enroll
 
 
-def main():
+def main(*,why=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
     fixture = build()
     assert sha256(fixture.data).hexdigest() == PIN
-    usb = driver90(external=True)
+    usb = driver90(external=True,why=why)
+    assert ('O92 end 0.'.encode('utf-16le') in usb) is why
+    for label in ('O61 release','O91 focus granted.','O91 external music, PCM guidance.'):
+        assert label.encode('utf-16le') in usb
     journals, app = chain('enhanced')
     with lab.hold(lab.STOCK,lab.MEDIA,journals), lab.MEDIA.open('rb') as m, lab.STOCK.open('rb') as a:
         image = v.AppPartitionOverlay(m,a)
@@ -21,7 +24,7 @@ def main():
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
         install_renderer(image,parts,sectors,app,profile=50)
-        enroll(image,parts,sectors,usb_audio=False,external=True)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb

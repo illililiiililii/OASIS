@@ -22,21 +22,26 @@ IDLE90 = 'bb38acb48ec0bf993695838b9edf6644ba355645cdbd8ff4758d788caadd9c94'
 EXTERNAL91 = ('f48b4f8ca98c6f3f9182cceea41fab12161e2354efa6490ca7b28042f810a877', 259072)
 
 
-def driver90(*, idle=False, external=False):
+WHY92 = ('b81dd4aaae87c328f6b800487215a65b713db69205705af7353a03465f1a415d',259584)
+
+
+def driver90(*, idle=False, external=False, why=False):
     from oasis90_drive import WORK
+    if why and not external:
+        raise ValueError('PC BT exit status only')
     if external and idle:
         raise ValueError('separate comparison builds')
-    file = WORK.parent/('external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    expected = EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    expected = WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
     if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
-def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False):
+def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -56,7 +61,9 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False):
                                                       'i30-aare-ca.pem', 'i30-aare-peer-sha256.txt'))
     # Same two enrolled inputs as the reviewed A009 service workflow.
     # The driver's pinned trust and peer policy remain in force.
-    dll = driver90(idle=idle, external=external)
+    if why and usb_audio:
+        raise ValueError('separate desktop audio path')
+    dll = driver90(idle=idle, external=external, why=why)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -235,6 +242,24 @@ EVENTS = {
     b'O91 focus granted.': 'focus-granted',
     b'O91 focus release.': 'focus-release',
 }
+# PC-only shutdown categories. Parse only these complete, closed values.
+# The driver already identifies the failing operation before cleanup.
+EXIT92 = {
+    'end-1': 'AA 메시지 수신 중단  ·  USB 연결 확인',
+    'end-2': '휴대폰 요청으로 AA 정상 종료',
+    'end-3': 'AA 종료 응답 처리 실패  ·  USB 연결 확인',
+    'end-4': 'AA 연결 확인 응답 전송 실패',
+    'end-5': 'AA 음향 포커스 처리 중단',
+    'end-6': 'AA 입력 처리 중단',
+    'end-7': 'AA 영상 또는 채널 메시지 처리 중단',
+    'end-8': 'AA 화면과 입력 상태 확인 중단',
+    'end-9': 'AA 센서 처리 중단',
+    'end-A': 'AA 음악 채널 처리 중단',
+    'end-B': 'AA 마이크 처리 중단',
+    'end-C': 'AA 종료 응답 확인  ·  홈에서 다시 시작 가능',
+    'end-D': 'AA 안내음 처리 중단',
+}
+EVENTS.update({f'O92 end {event[-1]}.'.encode('ascii'):event for event in EXIT92})
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1
 
@@ -250,6 +275,7 @@ USB_DETAIL = {
     'retire': 'USB 전송 정리 실패',
 }
 END_NOTES = {
+    **EXIT92,
     'version-failed': 'AA 버전 응답 없음  ·  돌아간 뒤 USB를 다시 연결하세요',
     'read': 'TLS 중 폰 USB 응답 중단  ·  돌아가기 후 같은 포트에 재연결',
     'rejected': 'TLS 연결 거절 또는 중단  ·  위 연결 상태 확인',
@@ -320,6 +346,9 @@ class Live:
         if event == 'frame':
             self.messages.put(('fault', 'AA 연결 완료  ·  지도와 앱을 터치하세요'))
         elif event in END_NOTES:
+            if event in EXIT92 and self.end90:
+                # The specific USB or receive failure takes priority.
+                return
             if ((event == 'release' and self.end90)
                     or (event == 'receive' and self.end90 == 'output')
                     or (event == 'rejected' and self.end90 == 'read')):

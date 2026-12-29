@@ -3857,6 +3857,17 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
     if (!exit_reason)
         exit_reason = 8U; /* Focus/touch poll stopped before a peer message was handled. */
     FIELD_EVENT(&video, "projection_exit", exit_reason, graceful);
+#ifdef OASIS_WHY92
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_PC_SW88)
+#error Only the PC external-audio desktop may report this exit
+#endif
+    /* One bounded, non-identifying category at shutdown. Do not print any
+     * channel contents, device or user data. Keep O61 cleanup separate. */
+    CE_WCHAR why92[] = L"O92 end 0.\r\n";
+    if (exit_reason && exit_reason <= 13U)
+        why92[8] = L"0123456789ABCDEF"[exit_reason];
+    OutputDebugStringW(why92);
+#endif
 #if I30_AA_DIAGNOSTICS
     OutputDebugStringW(L"I30_AA_DIAG event=projection_receive_loop_exit\r\n");
     debug_number(L"I30_AA_DIAG guest_tick=", GetTickCount());

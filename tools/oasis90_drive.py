@@ -151,7 +151,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
-                   external=edition in EXTERNAL)
+                   external=edition in EXTERNAL, why=edition=='bt-ready')
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors)
                 assert sha256(config(image,parts,sectors)).hexdigest() == PREF

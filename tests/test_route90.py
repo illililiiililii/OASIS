@@ -218,3 +218,46 @@ class Route(unittest.TestCase):
         self.assertIn('응답 확인', recovery[-2])
         self.assertIn('연결 완료', recovery[-1])
         self.assertNotIn('실패', str(recovery))
+
+    @patch('oasis90_fast.metric')
+    def test_categorized_ends_keep_first_failure_and_never_reopen(self,log):
+        from oasis90_fast import EXIT92
+        markers = {v:k for k,v in EVENTS.items()}
+        self.assertEqual(set(EXIT92),{'end-'+f'{i:X}' for i in range(1,14)})
+        for cause,note in EXIT92.items():
+            run=Status()
+            for event in ('attach','auth','frame',cause,'cleanup','release'):
+                for octet in markers[event]+b'\r\n':
+                    run.uart.output.append(octet)
+                    run.service_usb_test()
+                    run.service_usb_test()
+            self.assertEqual(run.counts90[cause],1)
+            self.assertEqual(run.counts90['attach'],1)
+            messages=[run.messages.get_nowait() for _ in range(run.messages.qsize())]
+            self.assertEqual([v for k,v in messages if k=='fault'][-1],note)
+            self.assertFalse([v for k,v in messages if k=='projection_active'][-1])
+        run=Status()
+        for event in ('attach','frame','read-timeout','receive','end-1','cleanup','release'):
+            run.uart.output.extend(markers[event])
+            run.service_usb_test()
+        notes=[run.messages.get_nowait() for _ in range(run.messages.qsize())]
+        self.assertIn('수신 시간 초과',[s for k,s in notes if k=='fault'][-1])
+
+    @patch('oasis90_fast.metric')
+    def test_unknown_or_incomplete_diagnostic_is_not_a_category(self,log):
+        run=Status()
+        run.uart.output.extend(b'O92 end E. O92 end 2I O92 end A')
+        run.service_usb_test()
+        log.assert_not_called()
+        self.assertTrue(run.messages.empty())
+
+    def test_exit_build_scope(self):
+        import build_sw88
+        from oasis90_fast import driver90
+        for args in ({},{'_bt90':True},{'_bt90':True,'_idle90':True}):
+            with self.assertRaises(ValueError):
+                build_sw88.main(_why92=True,**args)
+        with self.assertRaises(ValueError):
+            driver90(why=True)
+        with self.assertRaises(ValueError):
+            driver90(why=True,external=True,idle=True)

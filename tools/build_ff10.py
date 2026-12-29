@@ -81,11 +81,13 @@ def compile_phone(packets, output_root):
     return dest/'isolated-field-diagnostic-vid1-stock-batch'
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False):
+    if _why92 and not _external91:
+        raise ValueError('exit report requires the external PC desktop')
     if _external91 and (not _bt90 or idle62 or not route77 or not strict57):
         raise ValueError('external music requires the isolated enrolled desktop')
     if _bt90 and (not sw88 or _flow89 or _bench89 or
-                  OUT != WORK/('astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
+                  OUT != WORK/('astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
     if _flow89 is not None and (_bench89 is None or _flow89 not in ('lead','plane','retire','yield','prime92','gap92','inline90','fair90')):
         raise ValueError('receive trial requires the isolated .061 virtual peer')
@@ -380,6 +382,8 @@ void (*GetProcAddressW('''),
                 if _external91:
                     for name in ('ce_aa_tls.c','ce_aa_projection.c'):
                         define(name,'OASIS_EXTERNAL91')
+                    if _why92:
+                        define('ce_aa_projection.c','OASIS_WHY92')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
             elif _flow89 in ('plane','retire','yield','prime92','gap92','inline90','fair90'):
