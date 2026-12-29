@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:11 KST · [live8 실폰 검산](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) 복구 이후 154/154 동시 신호, 지도 이동 첫 변화 120·138ms. 사용 창 유지. 가상폰 두 동기 모드 종료 시 오디오 꼬리 검증 실패 조사 중.
+
 - 23:04 KST · live7 AA 3385.595초 후 종료. 이전 창 정상 종료 확인 후 live8 PC50 bt-ready 준비. [최근 상태와 관측](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). 기존 사용자 창 중복 실행 금지.
 
 - 22:52 KST · [PendingUY1 결과](research/gd13my-hardware-acceleration/oasis90/COLOR92.md). 42/66/12 종료와 화면 대조 통과. 다음 비교는 실폰의 동기 영상 처리 순서에 맞춘 가상폰 PendingSync1이다. live7 보존.

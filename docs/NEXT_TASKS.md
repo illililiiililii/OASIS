@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 23:11 KST · live8 유지, 무음 시작 지연 개선. PC 가상폰 PendingSync1과 PendingDirect1에서 정상 종료 직전 마지막 DMA 누락 원인 확인.
+
 - live8의 실제 상태와 포커스 변화를 확인한다. PendingSync1은 종료 직전 신호 소실로 chain 실패. 별도 PendingDirect1과 대조한다.
 
 - PendingSync1과 별도 직접 UYVY 후보에서 전송·LCD·PCM·시계 검증. 사용자 실폰 연결은 유지한다.

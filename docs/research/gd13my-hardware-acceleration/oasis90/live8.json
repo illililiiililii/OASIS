@@ -1,0 +1,114 @@
+{
+  "trace": {
+    "boot_nav_by_s": 140.65,
+    "from_attach_to_aa_s": 10.02,
+    "receiver": [
+      "closed",
+      "open"
+    ],
+    "inputs_to_change_ms": [
+      47,
+      39,
+      120,
+      138
+    ],
+    "audio": {
+      "samples": 154,
+      "states": {
+        "concurrent": 154
+      },
+      "runs": [
+        [
+          "concurrent",
+          154
+        ]
+      ],
+      "peak": 0.7196564078330994
+    },
+    "signal_sample_span_s": 174.131,
+    "live_span_s": 176.04,
+    "guest_speed": 0.4847,
+    "process_cpu_core": 1.0184,
+    "pictures": 633,
+    "changes": 595,
+    "pictures_per_s": 3.596,
+    "changes_per_s": 3.38,
+    "changes_by_poll": [
+      18,
+      17,
+      10,
+      14,
+      16,
+      11,
+      11,
+      15,
+      13,
+      17,
+      21,
+      19,
+      17,
+      18,
+      13,
+      20,
+      19,
+      13,
+      16,
+      19,
+      21,
+      18,
+      22,
+      20,
+      22,
+      22,
+      23,
+      21,
+      23,
+      19,
+      22,
+      22,
+      19,
+      21,
+      21
+    ],
+    "all_displayed": 791,
+    "all_tk_ms": 3462,
+    "auth": 1,
+    "release": 0,
+    "rejected": 0,
+    "cleanup": 0
+  },
+  "levels": [
+    {
+      "bt": false,
+      "endpoint": false,
+      "n": 18,
+      "span_s": 18.439
+    },
+    {
+      "bt": true,
+      "endpoint": true,
+      "n": 178,
+      "span_s": 190.741
+    },
+    {
+      "bt": false,
+      "endpoint": false,
+      "n": 23,
+      "span_s": 23.203
+    }
+  ],
+  "receiver_events": [
+    "claimed",
+    "checking",
+    "recovered"
+  ],
+  "pc_frames": 633,
+  "guidance_samples": 0,
+  "projection_ms": {
+    "span": 235278.86,
+    "picture_max": 2003.565,
+    "picture_pending": 0.006,
+    "lcd_max": 1746.801,
+    "lcd_pending": 277.474
+  }
+}
