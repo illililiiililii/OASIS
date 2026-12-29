@@ -10,7 +10,7 @@ class Operator(unittest.TestCase):
         self.assertEqual(lines[i+1:i+7], [
             'if errorlevel 5 exit /b', 'if errorlevel 4 goto pcm', 'if errorlevel 3 goto live',
             'if errorlevel 2 goto basic', 'if errorlevel 1 goto enhanced', 'exit /b 1'])
-        for name in ['enhanced', 'basic', 'live', 'bt', 'reference', 'bt-idle', 'bt-pcm', 'bt-legacy', 'bt-fast', 'bt-ready', 'bt-uyvy']:
+        for name in ['enhanced', 'basic', 'live', 'bt', 'reference', 'bt-idle', 'bt-pcm', 'bt-legacy', 'bt-fast', 'bt-ready', 'bt-uyvy', 'bt-rows']:
             label, = [line for line in lines if line.startswith(f'if /i "%~1"=="{name}" goto ')]
             target = lines[lines.index(':' + label.split()[-1]) + 1]
             mode = {'bt': 'bt-pcm', 'bt-legacy': 'bt'}.get(name, name)
@@ -38,7 +38,7 @@ class Operator(unittest.TestCase):
     def test_bt_result_requires_open_receiver_and_active_route(self):
         from oasis90_drive import route_caption
         source = 'BT 음악  ·  USB 안내'
-        for edition in ('bt-pcm','bt-fast','bt-ready','bt-uyvy'):
+        for edition in ('bt-pcm','bt-fast','bt-ready','bt-uyvy','bt-rows'):
             for opened in (False,None):
                 initial = route_caption(edition,source,opened)
                 self.assertEqual(route_caption(edition,source,opened,'recovered'),initial)

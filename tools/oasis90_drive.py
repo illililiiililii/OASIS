@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-rows': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 화면 복사 시험',
     'bt-uyvy': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 색상 변환',
     'bt-ready': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 준비 실행',
     'bt-fast': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 복호 시험',
@@ -26,7 +27,8 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-WAITING = frozenset(('bt-ready', 'bt-uyvy'))
+PACKED = frozenset(('bt-uyvy', 'bt-rows'))
+WAITING = PACKED | {'bt-ready'}
 PLANAR = WAITING | {'bt-fast'}
 EXTERNAL = PLANAR | {'bt-pcm'}
 PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle'))
@@ -114,7 +116,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     with ExitStack() as stack:
         phone = None
         fixture = None
-        packed = edition == 'bt-uyvy'
+        packed = edition in PACKED
         if edition in PLANAR:
             from build92_host import build
             from host92_video import install as install_fixture, VideoDevice
@@ -157,6 +159,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed)
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
+                if edition=='bt-rows':
+                    from build92_rows import install as install_rows
+                    assert phone.phone is None and packed and not phone.request.is_set()
+                    install_rows(image,parts,sectors)
                 assert sha256(config(image,parts,sectors)).hexdigest() == PREF
         image.seek(0)
         lo = lab.DISK_START_LBA
@@ -226,8 +232,8 @@ def launch(edition):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
-    if edition == 'bt-uyvy':
-        standby_title += ' · PC 색상 변환'
+    if edition in PACKED:
+        standby_title += ' · 화면 복사 시험' if edition=='bt-rows' else ' · PC 색상 변환'
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)
@@ -287,14 +293,23 @@ def launch(edition):
     projected = False
     clear_signal = None
 
-    def display_route(result=None):
+    def cancel_signal():
         nonlocal clear_signal
         if clear_signal is not None:
             root.after_cancel(clear_signal)
             clear_signal = None
+
+    def expire_signal():
+        nonlocal clear_signal
+        clear_signal = None
+        route.set(route_caption(edition,selected_route,receiver))
+
+    def display_route(result=None):
+        nonlocal clear_signal
+        cancel_signal()
         route.set(route_caption(edition,selected_route,receiver,result))
         if receiver and result is not None and 'BT' in selected_route:
-            clear_signal = root.after(SIGNAL_MS, display_route)
+            clear_signal = root.after(SIGNAL_MS, expire_signal)
 
     menu, closing = Event(), Event()
     rect, frame, picture, held = viewport(800, 480), None, None, None
@@ -498,10 +513,12 @@ def launch(edition):
                 elif kind == 'menu':
                     note.set(data)
                 elif kind == 'failed':
+                    cancel_signal()
                     messagebox.showerror('OASIS 90', '가상 CE 실행 또는 저장 오류\n' + data)
                     root.destroy()
                     return
                 elif kind == 'finished':
+                    cancel_signal()
                     root.destroy()
                     return
         except Empty:
@@ -528,7 +545,12 @@ def launch(edition):
     root.protocol('WM_DELETE_WINDOW', close)
     Thread(target=worker, daemon=False).start()
     root.after(35, poll)
-    root.mainloop()
+    try:
+        root.mainloop()
+    finally:
+        # Repeated desktop launches must not leave a recursive closure
+        # retaining Tk variables for collection on a future ARM thread.
+        del poll
 
 
 if __name__ == '__main__':

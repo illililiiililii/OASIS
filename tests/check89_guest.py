@@ -309,19 +309,10 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
         install(host92,image,parts,sectors,color=color,packed=packed)
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
     if rows92:
-        from build92_rows import compile_nav, ORIGINAL, ROWS
+        from build92_rows import install as install_rows, ROWS
         assert host92 is not None and color and packed and not renderer and art is None
         nav=prefix+'i30nav.dll'
-        old,_=compile_nav(False)
-        new,_=compile_nav(True)
-        assert len(old)==len(new) and sha256(old).hexdigest()==DYNAMIC[SW/'i30nav.dll']==ORIGINAL
-        with mount(image,parts,sectors,0,True) as fs:
-            assert fs.readbytes(nav)==old
-            with fs.openbin(nav,'r+') as stream:
-                assert stream.write(new)==len(old)
-        with mount(image,parts,sectors,0) as fs:
-            assert fs.readbytes(nav)==new
-        assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+        install_rows(image,parts,sectors)
     assert set(files)=={'i30-aare-client.der','i30-aare-client-key.pem'}
     dest=prefix+'i30usb.dll'
     with mount(image,parts,sectors,0,True) as fs:

@@ -62,7 +62,7 @@ def test_button(edition='bt-pcm'):
     assert status == [('normal', 'normal'), ('disabled','disabled'), ('normal','normal'), True], status
 
 
-def test_standby():
+def test_standby(edition='bt-ready'):
     test = tk.Tk()
     test.withdraw()
     calls = []
@@ -98,7 +98,7 @@ def test_standby():
     with patch.object(operator, 'machine', machine), patch.object(tk, 'Tk', return_value=test), \
             patch.object(operator, 'WORK', Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
         try:
-            operator.launch('bt-ready')
+            operator.launch(edition)
         finally:
             done.set()
     assert seen == [('폰 연결','normal',True)]*2 + [('USB 재연결','normal',False)], seen
@@ -161,7 +161,21 @@ def test_route_lifetime():
 if __name__ == '__main__':
     if not __debug__:
         raise ValueError('checks required')
-    test_button()
-    test_button('bt-fast')
-    test_standby()
-    test_route_lifetime()
+    import gc
+    import sys
+    errors = []
+    original_destroy = tk.Tk.destroy
+    def check_shutdown(root):
+        pending = root.tk.call('after','info')
+        if pending:
+            errors.append(('callbacks at close',pending))
+        original_destroy(root)
+    with patch.object(sys, 'unraisablehook', lambda exc: errors.append(str(exc.exc_value))), \
+            patch.object(tk.Tk, 'destroy', check_shutdown):
+        for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
+                         (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ())):
+            fn(*args)
+            # Retire each test's own withdrawn mock root on its Tk owner too.
+            gc.collect()
+            assert not errors, errors
+            print(fn.__name__, *args, 'passed', flush=True)

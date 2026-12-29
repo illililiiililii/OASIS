@@ -67,3 +67,22 @@ if __name__=='__main__':
     for trial in (False,True):
         data,entry=compile_nav(trial)
         print(trial,len(data),entry,sha256(data).hexdigest(),flush=True)
+
+def install(image,parts,sectors):
+    """Replace just this PC-owned file in a fresh, volatile emulator overlay."""
+    from check89_live import mount, PREF, config
+    from oasis88_package import DYNAMIC, SW
+    if not __debug__ or DYNAMIC[SW/NAVIGATION_MODULE]!=ORIGINAL:
+        raise ValueError('original PC navigation component required')
+    path='/Application/NAVI/'+NAVIGATION_MODULE
+    old,_=compile_nav(False)
+    new,_=compile_nav(True)
+    assert sha256(old).hexdigest()==ORIGINAL and sha256(new).hexdigest()==ROWS
+    assert len(old)==len(new)==33280 and sha256(config(image,parts,sectors)).hexdigest()==PREF
+    with mount(image,parts,sectors,0,True) as fs:
+        assert fs.readbytes(path)==old
+        with fs.openbin(path,'r+') as stream:
+            assert stream.write(new)==len(old)
+    with mount(image,parts,sectors,0) as fs:
+        assert fs.readbytes(path)==new
+    assert sha256(config(image,parts,sectors)).hexdigest()==PREF

@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[2] / 'Workspace' / 'astra90'
 def active(data):
     """Reject a stale session even between two five-second counter reports."""
     # The receiver can open before the CE overlay finishes loading.
-    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast|ready|uyvy) \d+ 0\r?\n', data)
+    header = re.match(rb'(?:A2DP91 (?:open|closed|released)\r?\n)*seed ready bt-(?:pcm|fast|ready|uyvy|rows) \d+ 0\r?\n', data)
     if not header or data.count(b'seed ready ') != 1:
         raise ValueError('BT desktop required')
-    standby = any(key in header.group() for key in (b'seed ready bt-ready ', b'seed ready bt-uyvy '))
+    standby = any(key in header.group() for key in (b'seed ready bt-ready ', b'seed ready bt-uyvy ', b'seed ready bt-rows '))
     fast = standby or b'seed ready bt-fast ' in header.group()
     claimed = not standby
     codec = None
