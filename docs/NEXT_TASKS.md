@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 23:34 KST · live10 폰 대기 상태에서 홈·FM 검증. live8 사용 중이므로 연결 전환 금지. PC 별도 동기 가상폰 DirectPair와 DrainPair2 대조.
+
 - 23:33 KST · 별도 사용자 창 live10 순정 부팅 후 화면과 소유권 확인, DirectPair 대조 및 블록 39 문제 이어서 확인.
 
 - 23:24 KST · PendingDrainPair2 원장 및 5종 증빙 검사, 같은 입력의 DirectPair 대조 필요. 실사용 속도 향상을 위한 PC UYVY 별도 준비.

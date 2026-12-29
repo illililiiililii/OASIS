@@ -132,8 +132,13 @@ def disjoint(*buffers):
 
 
 class VideoDevice:
-    def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False):
-        if (not __debug__ or (color and desktop) or (native and not color) or
+    def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False,
+                 direct_desktop=False):
+        # The desktop opts in to just the synchronous pinned UYVY producer.
+        # The BGRA experiment and the offline digest path remain separate.
+        if (not __debug__ or (color and desktop and not direct_desktop) or
+                (direct_desktop and not (desktop and packed and color and not native)) or
+                (native and not color) or
                 (packed and (not color or native)) or
                 sha256(fixture.data).hexdigest() != (UY_PIN if packed else COLOR_PIN if color else PIN) or
                 (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
@@ -143,8 +148,8 @@ class VideoDevice:
         self.convert = None
         if color:
             if packed:
-                from pc92_color import uyvy
-                self.convert = uyvy
+                from pc92_color import uyvy, uyvy_desktop
+                self.convert = uyvy_desktop if desktop else uyvy
             elif native:
                 from color92_pc import native as compiled
                 self.convert = compiled()
@@ -153,7 +158,8 @@ class VideoDevice:
                 self.convert = convert
             self.backend = 'UYVY' if packed else 'SSE2' if native else 'numpy'
             self.colors = self.color_miss = self.color_ns = 0
-            self.color_hash = sha256()
+            self.color_hash = None if desktop else sha256()
+            self.last_color = 0
         self.guest = guest
         self.fixture = fixture
         self.thread = get_ident()
@@ -215,6 +221,8 @@ class VideoDevice:
             disjoint(code, [box], buffers)
             self.owner = (ptr, box, buffers)
             self.codec = Planar()
+            if self.packed:
+                self.last_color = 0
             self.opens += 1
         elif not self.owner or self.owner[:2] != (ptr,box):
             raise ValueError('unknown lease')
@@ -268,13 +276,17 @@ class VideoDevice:
                 (src|dst)&3 or not src or not dst or dst+size>1<<32):
             raise ValueError('invalid color request')
         ptr,decoder_box,lease = self.owner
-        if self.packed and (src!=ptr+INPUT or not seq or self.codec.failed or
+        if self.packed and (src!=ptr+INPUT or not seq or seq<=self.last_color or self.codec.failed or
                             self.colors+self.color_miss>=self.decoded):
             raise ValueError('no fresh I420 picture')
         if (ranges(self.guest, ptr, INPUT+OUTPUT,True)!=lease or
                 ranges(self.guest,self.base+self.fixture.mailbox,JOB.size,True)!=[decoder_box] or
                 decoder_box[0]+JOB.size!=box[0]):
             raise ValueError('changed color lease')
+        # A decoded picture can be skipped by stock preemption. Counting
+        # previous conversions alone would permit a later duplicate.
+        if self.packed:
+            self.last_color = seq
         # A worker's new destination may need a genuine CE demand fault.
         # Return 0 without any writes; the ARM painter will handle the fault.
         try:
@@ -292,7 +304,8 @@ class VideoDevice:
         for p,n in target:
             cpu.mem_write(p,pixels[offset:offset+n])
             offset += n
-        self.color_hash.update(pixels)
+        if self.color_hash is not None:
+            self.color_hash.update(pixels)
         self.colors += 1
         cpu.mem_write(box[0]+28,pack('<I',ABI))
 

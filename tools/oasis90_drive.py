@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-uyvy': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 색상 변환',
     'bt-ready': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 준비 실행',
     'bt-fast': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 복호 시험',
     'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50',
@@ -25,7 +26,8 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-PLANAR = frozenset(('bt-fast', 'bt-ready'))
+WAITING = frozenset(('bt-ready', 'bt-uyvy'))
+PLANAR = WAITING | {'bt-fast'}
 EXTERNAL = PLANAR | {'bt-pcm'}
 PHONE = EXTERNAL | frozenset(('live', 'bt', 'bt-idle'))
 
@@ -112,10 +114,11 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     with ExitStack() as stack:
         phone = None
         fixture = None
+        packed = edition == 'bt-uyvy'
         if edition in PLANAR:
             from build92_host import build
             from host92_video import install as install_fixture, VideoDevice
-            fixture = build()
+            fixture = build(color=packed,packed=packed)
         machine_class = Manual
         if live:
             from oasis90_fast import Live, connect, enroll, setup
@@ -124,7 +127,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 pass
 
             machine_class = PhoneGuest
-            if edition == 'bt-ready':
+            if edition in WAITING:
                 from oasis92_standby import Standby
                 phone = Standby(stack, messages, closing)
                 if idle is not None:
@@ -151,9 +154,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
-                   external=edition in EXTERNAL, why=edition=='bt-ready')
+                   external=edition in EXTERNAL, why=edition in WAITING, packed=packed)
             if fixture is not None:
-                install_fixture(fixture,image,parts,sectors)
+                install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 assert sha256(config(image,parts,sectors)).hexdigest() == PREF
         image.seek(0)
         lo = lab.DISK_START_LBA
@@ -169,7 +172,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 identity.update(data)
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
-        if edition == 'bt-ready':
+        if edition in WAITING:
             from oasis92_cores import companion
             phone.restore_cores = companion(stack, WORK/'phone.lock', metric)
         guest = machine_class(ROM.read_bytes(), card, messages, pointer, menu, closing, directory / 'display',
@@ -184,7 +187,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if fixture is not None:
                 from oasis92_fault import fault_registers
                 stack.enter_context(fault_registers(guest))
-                service = VideoDevice(guest,fixture,desktop=True)
+                service = VideoDevice(guest,fixture,desktop=True,color=packed,packed=packed,
+                                      direct_desktop=packed)
                 stack.callback(service.dispose)
                 guest.video92 = service
             setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND, service=service)
@@ -212,7 +216,7 @@ def launch(edition):
     folder.mkdir(exist_ok=True, parents=True)
     root = tk.Tk()
     title = 'OASIS 90   ·   직접 조작   |   ' + EDITIONS[edition] + '   |   GD13MY .061'
-    waiting = edition == 'bt-ready'
+    waiting = edition in WAITING
     idle = None
     if waiting:
         from oasis92_standby import IdleWait
@@ -221,7 +225,10 @@ def launch(edition):
         for gesture in ('<ButtonPress>', '<ButtonRelease>', '<B1-Motion>', '<KeyPress>', '<FocusIn>'):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
-    root.title('OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기' if waiting else title)
+    standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
+    if edition == 'bt-uyvy':
+        standby_title += ' · PC 색상 변환'
+    root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)
     root.option_add('*Font', '{Malgun Gothic} 10')
@@ -435,7 +442,7 @@ def launch(edition):
                     elif live and not projected:
                         connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
-                elif kind == 'standby' and edition == 'bt-ready':
+                elif kind == 'standby' and edition in WAITING:
                     claim = data
                     waiting = claim is not None
                     usb.configure(text='폰 연결' if waiting else 'USB 재연결', state='normal')

@@ -3,16 +3,16 @@ from hashlib import sha256
 from check89_live import chain, lab, mount, read_sectors, v, read_files, config, PREF
 from check89_renderer import install as install_renderer
 from build92_host import build
-from host92_video import install, PIN
+from host92_video import install, PIN, UY_PIN
 from oasis90_fast import driver90, enroll
 
 
-def main(*,why=False):
+def main(*,why=False,packed=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
-    fixture = build()
-    assert sha256(fixture.data).hexdigest() == PIN
-    usb = driver90(external=True,why=why)
+    fixture = build(color=packed,packed=packed)
+    assert sha256(fixture.data).hexdigest() == (UY_PIN if packed else PIN)
+    usb = driver90(external=True,why=why,packed=packed)
     assert ('O92 end 0.'.encode('utf-16le') in usb) is why
     for label in ('O61 release','O91 focus granted.','O91 external music, PCM guidance.'):
         assert label.encode('utf-16le') in usb
@@ -24,11 +24,11 @@ def main(*,why=False):
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
         install_renderer(image,parts,sectors,app,profile=50)
-        enroll(image,parts,sectors,usb_audio=False,external=True,why=why)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
-        install(fixture,image,parts,sectors)
+        install(fixture,image,parts,sectors,color=packed,packed=packed)
         with mount(image,parts,sectors,0) as fs:
             now = read_files(fs)
             assert now.keys() == expected.keys()

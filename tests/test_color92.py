@@ -123,6 +123,44 @@ class Packed(ArmCodec,unittest.TestCase):
         result=self.host.finish()
         self.assertEqual((result['converted'],result['arm_fallback']),(3,0))
 
+    def test_desktop_distinct_chroma_and_row_order(self):
+        from pc92_color import uyvy, uyvy_desktop
+        from random import Random
+        source=Random(92).randbytes(OUTPUT)
+        self.assertEqual(uyvy_desktop(source),uyvy(source))
+        for data in (b'',source[1:],source+b'x'):
+            self.assertRaises(ValueError,uyvy_desktop,data)
+
+    def test_desktop_requires_explicit_packed_profile(self):
+        from host92_video import VideoDevice
+        for options in (dict(desktop=True,color=True,packed=True),
+                        dict(direct_desktop=True,color=True,packed=True),
+                        dict(direct_desktop=True,desktop=True,color=True),
+                        dict(direct_desktop=True,desktop=True,color=True,packed=True,native=True)):
+            with self.assertRaises(ValueError):
+                VideoDevice(self.guest,self.fixture,**options)
+        self.host=VideoDevice(self.guest,self.fixture,desktop=True,color=True,
+                              packed=True,direct_desktop=True)
+        self.assertIsNone(self.host.digest)
+        self.assertIsNone(self.host.color_hash)
+        for _ in range(2):
+            self.assertEqual(self.call('decoder_open'),0)
+            # Leave the first picture unconverted, like a stock interruption.
+            for packet in packets(31,30,2):
+                self.cpu.mem_write(DATA,packet)
+                self.assertEqual(self.call('decoder_step',DATA,len(packet),PLANES),0)
+            self.assertEqual(self.call('decoder_pack',OUT,768000,1600),1)
+            self.assertEqual(self.call('decoder_close'),0)
+        self.assertEqual((self.host.opens,self.host.closes,self.host.colors),(2,2,2))
+
+    def test_stale_after_skipped_picture(self):
+        self.assertEqual(self.call('decoder_open'),0)
+        for packet in packets(31,30,2):
+            self.cpu.mem_write(DATA,packet)
+            self.assertEqual(self.call('decoder_step',DATA,len(packet),PLANES),0)
+        self.assertEqual(self.call('decoder_pack',OUT,768000,1600),1)
+        self.assertRaises(ValueError,self.call,'decoder_pack',OUT,768000,1600)
+
     def test_stale(self):
         self.assertEqual(self.call('decoder_open'),0)
         packet=next(iter(packets(31,30,3)))

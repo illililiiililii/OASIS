@@ -3,7 +3,9 @@ from pathlib import Path
 import build_ff10 as b
 
 
-def main(*, _bench89=None, _flow89=None, _bt90=False, _idle90=False, _external91=False, _why92=False):
+def main(*, _bench89=None, _flow89=None, _bt90=False, _idle90=False, _external91=False, _why92=False, _packed92=False):
+    if _packed92 and not _why92:
+        raise ValueError('packed PC desktop requires the BT exit report and external route')
     if _why92 and not _external91:
         raise ValueError('exit report requires the independent PC BT trial')
     if _external91 and (not _bt90 or _idle90):
@@ -15,7 +17,7 @@ def main(*, _bench89=None, _flow89=None, _bt90=False, _idle90=False, _external91
     if _bt90:
         if _bench89 or _flow89:
             raise ValueError('separate enrolled software build')
-        dest=b.WORK/('astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if _idle90 else 'astra90/bt')
+        dest=b.WORK/('astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if _idle90 else 'astra90/bt')
     offline=b.WORK/'astra41/offline.json'
     if (not __debug__ or repo!=Path.cwd() or dest.resolve()!=dest or (dest.exists() and _bench89 is None)
             or offline.resolve()!=offline or not offline.is_file()):
@@ -26,7 +28,7 @@ def main(*, _bench89=None, _flow89=None, _bt90=False, _idle90=False, _external91
         b.compile_test('stream23',strict57=offline,fusion58=True,trace58=True,reclaim59=True,
                        prompt59=True,status61=True,observe61=True,stage64='late71',route77=True,
                        lc78=True,prefix81=True,borrow83=True,transition83=True,route62=True,idle62=_idle90,
-                       borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True,_bench89=_bench89,_flow89=_flow89,_bt90=_bt90,_external91=_external91,_why92=_why92)
+                       borrow85=True,poll86=True,setup86=True,fence87=True,open87=True,sw88=True,_bench89=_bench89,_flow89=_flow89,_bt90=_bt90,_external91=_external91,_why92=_why92,_packed92=_packed92)
     finally:
         b.OUT=previous
 

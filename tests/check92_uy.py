@@ -9,7 +9,7 @@ from check92_packets import confirm, encoded_packets, THREADS
 
 def reference():
     from verify_ce_vid1_matrix import decoder, planar_bytes
-    from pc92_color import uyvy
+    from pc92_color import uyvy, uyvy_desktop
     encoded=list(encoded_packets(THREADS))
     confirm([(len(a),sha256(a).hexdigest()) for a in encoded])
     codec=decoder()
@@ -25,7 +25,7 @@ def reference():
             a,b=y*1600,y*1600+1600
             packet[a:b:4]=raw[j:j+400]
             packet[a+2:b:4]=raw[j+96000:j+96400]
-        assert len(packet)==768000 and packet==uyvy(raw)
+        assert len(packet)==768000 and packet==uyvy(raw)==uyvy_desktop(raw)
         source.update(raw)
         output.update(packet)
     assert not codec.decode(None)
