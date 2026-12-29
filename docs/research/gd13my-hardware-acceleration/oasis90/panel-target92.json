@@ -1,0 +1,381 @@
+{
+  "ready_s": 308.71,
+  "boot": {
+    "first_lcd_frame": 25.262,
+    "navigation_ready": 286.734
+  },
+  "runs": [
+    {
+      "name": "home",
+      "events": [
+        [
+          6,
+          8912.086,
+          569427
+        ],
+        [
+          6,
+          9846.301,
+          607706
+        ],
+        [
+          6,
+          9916.783,
+          611376
+        ],
+        [
+          3,
+          15036.001,
+          792535
+        ],
+        [
+          5,
+          17552.674,
+          918638
+        ]
+      ],
+      "frames": 32,
+      "uart_before": 8,
+      "first": [
+        11825.857,
+        665908
+      ],
+      "latest": [
+        22232.092,
+        1155901
+      ],
+      "target": [
+        18420.394,
+        963469
+      ],
+      "elapsed_s": 27.5962,
+      "rate": 1.52209,
+      "cpu_s": 26.4375,
+      "sha256": "bb6942b52a96332a78e6b7eef9831512feb08916ed8b5e160cbd5bdeffd7fe29",
+      "visible": "home"
+    },
+    {
+      "name": "radio",
+      "events": [
+        [
+          4,
+          4096.046,
+          213672
+        ]
+      ],
+      "frames": 3,
+      "uart_before": 0,
+      "consumed": [
+        5.559,
+        262
+      ],
+      "uart_queued": 35,
+      "uart_empty": [
+        10.858,
+        525
+      ],
+      "first": [
+        3667.131,
+        199253
+      ],
+      "latest": [
+        4753.061,
+        251689
+      ],
+      "target": [
+        3701.58,
+        201350
+      ],
+      "elapsed_s": 9.0031,
+      "rate": 1.5534,
+      "cpu_s": 8.5469,
+      "sha256": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2",
+      "visible": "radio"
+    },
+    {
+      "name": "menu",
+      "events": [
+        [
+          6,
+          345.792,
+          19400
+        ],
+        [
+          6,
+          2776.038,
+          146028
+        ],
+        [
+          6,
+          3606.752,
+          182209
+        ],
+        [
+          6,
+          3669.552,
+          185879
+        ],
+        [
+          0,
+          5416.062,
+          265578
+        ],
+        [
+          1,
+          5450.303,
+          267413
+        ],
+        [
+          2,
+          7794.619,
+          391418
+        ],
+        [
+          6,
+          10608.302,
+          509139
+        ]
+      ],
+      "frames": 2,
+      "uart_before": 0,
+      "consumed": [
+        5.674,
+        262
+      ],
+      "uart_queued": 14,
+      "uart_empty": [
+        9.713,
+        524
+      ],
+      "first": [
+        2493.927,
+        135803
+      ],
+      "latest": [
+        10281.08,
+        502847
+      ],
+      "target": [
+        10281.08,
+        502847
+      ],
+      "elapsed_s": 10.8833,
+      "rate": 1.44824,
+      "cpu_s": 10.3438,
+      "sha256": "95ecbe6815397b47fdfd5996d6cdf0bf01a84717a221b8d6b59cff2c53bdb770",
+      "visible": "menu"
+    },
+    {
+      "name": "position",
+      "events": [
+        [
+          1,
+          561.955,
+          21760
+        ],
+        [
+          2,
+          5289.611,
+          221794
+        ],
+        [
+          6,
+          6303.951,
+          264791
+        ]
+      ],
+      "frames": 9,
+      "uart_before": 0,
+      "consumed": [
+        10.587,
+        262
+      ],
+      "uart_queued": 14,
+      "uart_empty": [
+        16.856,
+        524
+      ],
+      "first": [
+        6182.808,
+        258499
+      ],
+      "latest": [
+        6939.821,
+        292843
+      ],
+      "target": [
+        6217.073,
+        260072
+      ],
+      "elapsed_s": 9.0021,
+      "rate": 1.33314,
+      "cpu_s": 8.5156,
+      "sha256": "d9ad200dbd436d80d2d603856c242238b32fac4a78119baa324ea27ec6ebff4c",
+      "visible": "position"
+    },
+    {
+      "name": "radio",
+      "events": [],
+      "frames": 4,
+      "uart_before": 0,
+      "consumed": [
+        8.885,
+        262
+      ],
+      "uart_queued": 35,
+      "uart_empty": [
+        15.404,
+        524
+      ],
+      "first": [
+        186.414,
+        6292
+      ],
+      "latest": [
+        4729.582,
+        233598
+      ],
+      "target": [
+        3293.154,
+        149702
+      ],
+      "elapsed_s": 9.0016,
+      "rate": 1.63277,
+      "cpu_s": 8.6406,
+      "sha256": "2ee266fe69e56d9fdf61e6d116e87394de95b208c60f2164e8863d85df6a8813",
+      "visible": "radio"
+    },
+    {
+      "name": "menu",
+      "events": [
+        [
+          6,
+          349.526,
+          20449
+        ],
+        [
+          6,
+          2753.679,
+          142619
+        ],
+        [
+          6,
+          3591.336,
+          179323
+        ],
+        [
+          6,
+          3654.144,
+          182994
+        ],
+        [
+          0,
+          3678.842,
+          184567
+        ],
+        [
+          1,
+          3705.64,
+          186140
+        ],
+        [
+          2,
+          5936.918,
+          308834
+        ],
+        [
+          6,
+          8138.772,
+          422624
+        ]
+      ],
+      "frames": 2,
+      "uart_before": 0,
+      "consumed": [
+        3.876,
+        263
+      ],
+      "uart_queued": 14,
+      "uart_empty": [
+        9.874,
+        525
+      ],
+      "first": [
+        8016.973,
+        417643
+      ],
+      "latest": [
+        8052.799,
+        418954
+      ],
+      "target": [
+        8052.799,
+        418954
+      ],
+      "elapsed_s": 9.0032,
+      "rate": 1.53919,
+      "cpu_s": 8.5469,
+      "sha256": "95ecbe6815397b47fdfd5996d6cdf0bf01a84717a221b8d6b59cff2c53bdb770",
+      "visible": "menu"
+    },
+    {
+      "name": "position",
+      "events": [
+        [
+          1,
+          469.735,
+          21236
+        ],
+        [
+          2,
+          4801.508,
+          221531
+        ],
+        [
+          6,
+          5880.892,
+          265576
+        ]
+      ],
+      "frames": 9,
+      "uart_before": 0,
+      "consumed": [
+        7.699,
+        262
+      ],
+      "uart_queued": 14,
+      "uart_empty": [
+        12.847,
+        524
+      ],
+      "first": [
+        5786.144,
+        260857
+      ],
+      "latest": [
+        6622.774,
+        302017
+      ],
+      "target": [
+        5786.144,
+        260857
+      ],
+      "elapsed_s": 9.0095,
+      "rate": 1.50433,
+      "cpu_s": 8.2031,
+      "sha256": "4ecbc18fe3a90534d74038df2feca9b0682d2d00de28b85f1b5a6196b81e7596",
+      "visible": "position"
+    }
+  ],
+  "events": [
+    "CMAP::OnHardKey_NAVIMENU()",
+    "CShotMngr::ShotChange start",
+    "CShotMngr::ShotChange takes",
+    "I30_HOME enter",
+    "I30_HOME leave",
+    "I30_HOME radio snapshot received",
+    "NaviProcess2Top"
+  ],
+  "source": "a7314c6a72a7cb46098af0bbf12d12cfcbc660d8e958086b85ab4da40e0f4ead",
+  "panel": 2
+}

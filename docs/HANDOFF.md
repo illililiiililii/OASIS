@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 00:26 KST · [사용자 창 2개](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) live11은 왼쪽 bt-rows 대기 홈, live10은 오른쪽 실폰 AA 유지. 둘 다 사용자용이다.
+
 - 00:19 KST · [bt-rows](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) PC50 별도 대기 실행 추가. Tk 종료 타이머와 참조 정리. 실폰 live10 유지.
 
 - 12월 30일 00:14 KST · [화면 복사](research/gd13my-hardware-acceleration/oasis90/COLOR92.md) 가상 CE 42장 일치. 음악 38번째 USB 첫 읽기 87.31→17.70ms, 추가 감쇠 미발생 1회. 실폰은 기존 live10 유지.
