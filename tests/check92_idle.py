@@ -78,6 +78,15 @@ def check(name):
     directory = Path(__file__).resolve().parents[2]/'Workspace/astra92'/('idle'+name)
     directory.mkdir(exist_ok=False)
     test = Compare()
+    isolated_desktop('bt-ready',directory,test)
+    assert len(test.runs)==4
+    with (directory/'results.json').open('x') as out:
+        json.dump(dict(ready_s=round(test.ready-test.begin,3),runs=test.runs),out,indent=2)
+
+
+def isolated_desktop(edition,directory,test):
+    if not __debug__ or edition not in ('bt-ready','bt-uyvy'):
+        raise ValueError('offline standby desktop required')
     closing = Event()
     with ExitStack() as stack:
         for entry in ('oasis92_standby.connect','oasis92_standby.receive_bt91',
@@ -85,10 +94,8 @@ def check(name):
             stack.enter_context(patch(entry, side_effect=AssertionError('offline desktop only')))
         stack.enter_context(patch('oasis92_cores.companion',return_value=None))
         stack.enter_context(patch('i30_receiver.audio_win.WavePlayback',NoSpeaker))
-        machine('bt-ready',ViewerMessages(),TouchQueue(),Event(),closing,SimpleQueue(),directory,test)
-    assert closing.is_set() and len(test.runs)==4
-    with (directory/'results.json').open('x') as out:
-        json.dump(dict(ready_s=round(test.ready-test.begin,3),runs=test.runs),out,indent=2)
+        machine(edition,ViewerMessages(),TouchQueue(),Event(),closing,SimpleQueue(),directory,test)
+    assert closing.is_set()
 
 
 if __name__=='__main__':
