@@ -7,8 +7,8 @@ from check95_media import ROOT,audit
 from check95_av import run
 
 
-def receipt(number,letter):
-    panel=audit(number,letter)
+def receipt(number,letter,*,layers=False):
+    panel=audit(number,letter,layers=layers)
     output=(ROOT/('av95'+letter+'.out')).read_bytes().splitlines()
     assert output[0].startswith(b'seed ready bt-status ') and output[1]==b'prompt94 ready'
     assert output[2].startswith(b'media95 ') and sum(s.startswith(b'media95 ')for s in output)==1

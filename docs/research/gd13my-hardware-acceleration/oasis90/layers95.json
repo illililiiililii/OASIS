@@ -1,0 +1,120 @@
+{
+  "shared_background_pixels": 48,
+  "evidence": "50fe708c1b10e13aca2c04e723acc9769954e439e0372f0f36f7b0c420f7d881",
+  "phone": false,
+  "profile": "PC52 bt-media95",
+  "prepare_s": 8.111,
+  "ready_s": 252.52,
+  "mismatch": [],
+  "layers": {
+    "am": {
+      "frame": "65ae2ebbd9038571cb972a03cc4ad4485cfa51094cff6fce793ca3a15ed2ab56",
+      "key": 63512,
+      "alpha": [
+        255,
+        255
+      ],
+      "underlay": true,
+      "planes": 0,
+      "keyed": 0,
+      "foreground_black": 0,
+      "resolved_black": 0,
+      "lcd_black": 0,
+      "lcd_matches_foreground": 48
+    },
+    "dmb": {
+      "frame": "f52a48b9c35aa97f8d0aeea910508ac24104e567dd2119b379442e320b318f5b",
+      "key": 63512,
+      "alpha": [
+        255,
+        255
+      ],
+      "underlay": true,
+      "planes": 0,
+      "keyed": 48,
+      "foreground_black": 0,
+      "resolved_black": 0,
+      "lcd_black": 0,
+      "lcd_matches_foreground": 0,
+      "absent": {
+        "full": null,
+        "body": null,
+        "changed": 0,
+        "corner_changes": 0
+      },
+      "rf_off": {
+        "full": null,
+        "body": null,
+        "changed": 0,
+        "corner_changes": 0
+      }
+    },
+    "position2": {
+      "frame": "8549d298bcd4b738ff674f1f6296020730e5464a22586f5f2d5cb60b8dee1d9e",
+      "key": 63512,
+      "alpha": [
+        255,
+        255
+      ],
+      "underlay": true,
+      "planes": 0,
+      "keyed": 36,
+      "foreground_black": 0,
+      "resolved_black": 0,
+      "lcd_black": 0,
+      "lcd_matches_foreground": 12
+    },
+    "dmb-current": {
+      "frame": "f52a48b9c35aa97f8d0aeea910508ac24104e567dd2119b379442e320b318f5b",
+      "key": 63512,
+      "alpha": [
+        255,
+        255
+      ],
+      "underlay": true,
+      "planes": 0,
+      "keyed": 48,
+      "foreground_black": 0,
+      "resolved_black": 0,
+      "lcd_black": 0,
+      "lcd_matches_foreground": 0,
+      "absent": {
+        "full": null,
+        "body": null,
+        "changed": 0,
+        "corner_changes": 0
+      },
+      "rf_off": {
+        "full": [
+          64,
+          16,
+          737,
+          232
+        ],
+        "body": [
+          64,
+          80,
+          737,
+          152
+        ],
+        "changed": 48,
+        "corner_changes": 48
+      }
+    },
+    "fm1-back": {
+      "frame": "bf16e6385606627cd82c0e3f64fa08b050fcca7c6c29161c658fc7ef7a6dfa11",
+      "key": 63512,
+      "alpha": [
+        255,
+        255
+      ],
+      "underlay": true,
+      "planes": 0,
+      "keyed": 0,
+      "foreground_black": 0,
+      "resolved_black": 0,
+      "lcd_black": 0,
+      "lcd_matches_foreground": 48
+    }
+  }
+}

@@ -18,12 +18,23 @@ BODIES={
 EXPECTED=('home','fm1','fm2','position','fm2','am','dmb','position','dmb','fm1','position','fm1')
 
 
-def audit(number,stem):
+def audit(number,stem,*,layers=False):
     if not __debug__ or not number.isdecimal() or not stem.isalpha():
         raise ValueError('measurements required')
     folder=ROOT/('av95-'+number)
     assert not (ROOT/('av95'+stem+'.err')).stat().st_size
     lines=(ROOT/('av95'+stem+'.out')).read_bytes().splitlines()
+    if layers:
+        evidence=json.loads((folder/'layers.json').read_bytes())
+        assert tuple(evidence)==('am','dmb','position2','dmb-current','fm1-back')
+        footer=[]
+        for name,record in evidence.items():
+            assert record['native_equals_reference'] is True and len(record['graphics'])==48
+            footer.append(('layers95 {} {} {} {} {}'.format(
+                name,record['key'],record['video_planes'],record['graphics'].count(0),
+                record['background'] is not None)).encode('ascii'))
+        assert lines[-len(footer):]==footer
+        lines=lines[:-len(footer)]
     assert lines[1]==b'prompt94 ready' and lines[-1]==b'user power off volatile'
     assert not any(s.startswith((b'phone92',b'A2DP91'))for s in lines)
     counters=[list(map(float,s.split()[1:]))for s in lines if s.startswith(b'live90 ')]
