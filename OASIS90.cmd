@@ -10,6 +10,7 @@ set "TEMP=%CD%\..\Temp"
 set "TMP=%TEMP%"
 set "VENV=%LOCALAPPDATA%\i30-phase2-venv\Scripts"
 if not exist "%VENV%\pythonw.exe" exit /b 1
+if /i "%~1"=="recover" goto recover
 if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
@@ -75,3 +76,6 @@ exit /b
 :sound
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "tools\oasis63_receiver.ps1" -SoundOnly
 exit /b
+:recover
+"%VENV%\python.exe" -B -s tools\oasis92_relink.py --return-once
+exit /b %ERRORLEVEL%

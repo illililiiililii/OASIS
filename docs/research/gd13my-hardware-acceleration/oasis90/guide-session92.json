@@ -1,0 +1,38 @@
+{
+  "first_frame_after_attach_s": 11.032,
+  "polls": 6200,
+  "bt": 3739,
+  "bt_out": 3732,
+  "bt_only_at_edges": [
+    [
+      110,
+      2
+    ],
+    [
+      245,
+      5
+    ]
+  ],
+  "perfect_pairing": false,
+  "ce": 0,
+  "first_output_bin_s": [
+    6.051,
+    7.117
+  ],
+  "pause_polls": 400,
+  "phone": {
+    "concurrent": 150,
+    "inactive": 18,
+    "quiet": 2
+  },
+  "guidance_observed": false,
+  "span_s": 215.84,
+  "ce_rate": 0.31405,
+  "host_process_cpu_s": 219.359,
+  "touch_delta": 31,
+  "lcd_delta": 444,
+  "lcd_min_per_interval": 2,
+  "intervals": 43,
+  "session_peak_picture_ms": 3050.887,
+  "session_peak_lcd_ms": 2629.403
+}
