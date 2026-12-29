@@ -97,7 +97,9 @@ def compact92(path):
     patch(path,[('optimize("O2")))\nvoid i30_bgra_blocks(', 'optimize("Os")))\nvoid i30_bgra_blocks(')])
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False, _prompt92=False):
+    if _prompt92 and not _packed92:
+        raise ValueError('isolated packed PC prompt trial only')
     if _packed92 and not _why92:
         raise ValueError('packed PC desktop requires the BT exit report and external route')
     if _why92 and not _external91:
@@ -105,7 +107,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _external91 and (not _bt90 or idle62 or not route77 or not strict57):
         raise ValueError('external music requires the isolated enrolled desktop')
     if _bt90 and (not sw88 or _flow89 or _bench89 or
-                  OUT != WORK/('astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
+                  OUT != WORK/('astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
     bus_tail92 = _flow89 == 'drainbus92'
     if bus_tail92:
@@ -445,6 +447,8 @@ void (*GetProcAddressW('''),
                         define(name,'OASIS_EXTERNAL91')
                     if _why92:
                         define('ce_aa_projection.c','OASIS_WHY92')
+                    if _prompt92:
+                        define('ce_aa_projection.c','OASIS_PROMPT92')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
             elif _flow89 in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):

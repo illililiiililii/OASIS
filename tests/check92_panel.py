@@ -143,13 +143,13 @@ class Panel:
             self.start(guest,monotonic(),guest.clock_ticks())
 
 
-def check(name, *, panel_cls=Panel):
+def check(name, *, panel_cls=Panel, edition='bt-uyvy'):
     if not __debug__ or not name.isascii() or not name.isdecimal():
         raise ValueError('numbered offline test only')
     directory = Path(__file__).resolve().parents[2]/'Workspace/astra92'/('panel'+name)
     directory.mkdir(exist_ok=False)
     test = panel_cls()
-    isolated_desktop('bt-uyvy',directory,test)
+    isolated_desktop(edition,directory,test)
     assert len(test.images)==len(STEPS)
     for i,(label,raw) in enumerate(zip(STEPS,test.images,strict=True)):
         with Image.open(BytesIO(raw)) as img:

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 02:23 KST · [안내음 처리](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 실폰 end-D 뒤 재시작 버전 무응답, 같은 포트 재연결 안내. 합성 ARM 14개 후 거절→40개 전부 처리. bt-guide PC 시험판 준비, 격리 panel7 실행 중. 기존 창·폰 유지.
+
 - 02:15 KST · [현재 미디어](research/gd13my-hardware-acceleration/oasis90/SPEED.md) 지도→FM1 복귀 2.750초, 가상 iPod 강제 선택 제거는 새 창부터 적용. 기존 실폰 창은 USB 버전 무응답 뒤 홈 유지.
 
 - 02:07 KST · [ARM 읽기 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md) panel5 7장 일치, 체감 개선 미확인으로 보류. live10 AA는 안내음 end-D 후 홈, 버전 응답 없음. 케이블 재연결 요청. 사용자 창 둘과 levels 유지.

@@ -263,6 +263,30 @@ class Route(unittest.TestCase):
         log.assert_not_called()
         self.assertTrue(run.messages.empty())
 
+    @patch('oasis90_fast.metric')
+    def test_guide_state_is_scoped_to_following_end_d(self,log):
+        from oasis90_fast import PROMPT_STATE92,EXIT92
+        markers={v:k for k,v in EVENTS.items()}
+        for event,meaning in PROMPT_STATE92.items():
+            run=Status()
+            for octet in markers[event]:
+                run.uart.output.append(octet)
+                run.service_usb_test()
+            self.assertTrue(run.messages.empty())
+            for item in ('end-D','cleanup','release','attach','end-D'):
+                run.uart.output.extend(markers[item])
+                run.service_usb_test()
+            notes=[run.messages.get_nowait() for _ in range(run.messages.qsize())]
+            faults=[s for k,s in notes if k=='fault']
+            self.assertEqual(faults[0],EXIT92['end-D']+'  ·  '+meaning)
+            self.assertEqual(faults[-1],EXIT92['end-D'])
+            self.assertEqual(run.counts90[event],1)
+        run=Status()
+        run.uart.output.extend(b'O92 guide 0. O92 guide 9. O92 guide 60.')
+        run.service_usb_test()
+        self.assertTrue(run.messages.empty())
+        self.assertFalse(run.counts90)
+
     def test_exit_build_scope(self):
         import build_sw88
         from oasis90_fast import driver90
@@ -273,3 +297,7 @@ class Route(unittest.TestCase):
             driver90(why=True)
         with self.assertRaises(ValueError):
             driver90(why=True,external=True,idle=True)
+        with self.assertRaises(ValueError):
+            driver90(prompt=True,why=True,external=True)
+        with self.assertRaises(ValueError):
+            build_sw88.main(_prompt92=True,_why92=True,_external91=True,_bt90=True)

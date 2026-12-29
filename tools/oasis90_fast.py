@@ -28,25 +28,30 @@ WHY92 = ('b81dd4aaae87c328f6b800487215a65b713db69205705af7353a03465f1a415d',2595
 PACKED92 = ('910130ea1a1ea76ae94a76360d4e0ae9c7bf34c09b9d8ffc52b9e89ad41381e2',259072)
 
 
-def driver90(*, idle=False, external=False, why=False, packed=False):
+PROMPT92 = ('1bea664328e58ff6cb14c3cf9a6a11490e1e259b540de71f9226f5b53eb1c47e',259584)
+
+
+def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False):
     from oasis90_drive import WORK
+    if prompt and not packed:
+        raise ValueError('separate packed guidance desktop required')
     if packed and not why:
         raise ValueError('PC direct BT status required')
     if why and not external:
         raise ValueError('PC BT exit status only')
     if external and idle:
         raise ValueError('separate comparison builds')
-    file = WORK.parent/('packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    expected = PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    expected = PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
     if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
-def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False):
+def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False, prompt=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -68,7 +73,7 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
     # The driver's pinned trust and peer policy remain in force.
     if why and usb_audio:
         raise ValueError('separate desktop audio path')
-    dll = driver90(idle=idle, external=external, why=why, packed=packed)
+    dll = driver90(idle=idle, external=external, why=why, packed=packed, prompt=prompt)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -285,6 +290,16 @@ EXIT92 = {
     'end-D': 'AA 안내음 처리 중단',
 }
 EVENTS.update({f'O92 end {event[-1]}.'.encode('ascii'):event for event in EXIT92})
+PROMPT_STATE92 = {
+    'guide-1': '제어 메시지',
+    'guide-2': 'PCM 크기',
+    'guide-3': '스트림 미시작',
+    'guide-4': '출력 권한 없음',
+    'guide-5': '출력 대기 상태',
+    'guide-6': '버퍼 가득 참',
+    'guide-7': '수신 처리',
+}
+EVENTS.update({f'O92 guide {event[-1]}.'.encode('ascii'):event for event in PROMPT_STATE92})
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1
 
@@ -319,6 +334,7 @@ class Live:
     length90 = -1
     counts90 = None
     end90 = None
+    prompt92 = None
     detail90 = None
     cleanup90 = False
     awaiting90 = False
@@ -347,6 +363,10 @@ class Live:
         return result
 
     def report_event90(self, event):
+        if event in PROMPT_STATE92:
+            self.prompt92 = event
+            return
+        prompt, self.prompt92 = self.prompt92, None
         if event in USB_DETAIL:
             if not self.detail90:
                 self.detail90 = event
@@ -400,6 +420,8 @@ class Live:
                 return
             self.end90 = event
             note = END_NOTES[event]
+            if event == 'end-D' and prompt is not None:
+                note += '  ·  ' + PROMPT_STATE92[prompt]
             if self.detail90 and event in ('read', 'receive', 'release', 'incomplete'):
                 note = USB_DETAIL[self.detail90] + '  ·  폰 연결 확인 후 AA 재실행'
             self.messages.put(('fault', note))

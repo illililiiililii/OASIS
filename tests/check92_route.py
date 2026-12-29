@@ -7,12 +7,13 @@ from host92_video import install, PIN, UY_PIN
 from oasis90_fast import driver90, enroll
 
 
-def main(*,why=False,packed=False):
+def main(*,why=False,packed=False,prompt=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
     fixture = build(color=packed,packed=packed)
     assert sha256(fixture.data).hexdigest() == (UY_PIN if packed else PIN)
-    usb = driver90(external=True,why=why,packed=packed)
+    usb = driver90(external=True,why=why,packed=packed,prompt=prompt)
+    assert ('O92 guide 0.'.encode('utf-16le') in usb) is prompt
     assert ('O92 end 0.'.encode('utf-16le') in usb) is why
     for label in ('O61 release','O91 focus granted.','O91 external music, PCM guidance.'):
         assert label.encode('utf-16le') in usb
@@ -24,7 +25,7 @@ def main(*,why=False,packed=False):
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
         install_renderer(image,parts,sectors,app,profile=50)
-        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
@@ -43,4 +44,10 @@ def main(*,why=False,packed=False):
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if sys.argv[1:]==['prompt']:
+        main(why=True,packed=True,prompt=True)
+    elif len(sys.argv)==1:
+        main()
+    else:
+        raise ValueError('use no arguments or prompt')

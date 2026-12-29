@@ -338,7 +338,8 @@ if __name__ == '__main__':
             patch.object(tk.Tk, 'destroy', check_shutdown):
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
                          (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
-                         (test_output_button, ()),(test_media, ('bt-uyvy',)),(test_media, ('reference',))):
+                         (test_output_button, ()),(test_media, ('bt-uyvy',)),(test_media, ('bt-guide',)),
+                         (test_standby, ('bt-guide',)),(test_media, ('reference',))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

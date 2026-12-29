@@ -34,6 +34,7 @@ class Boundaries(unittest.TestCase):
         good = ready.replace(b'A2DP91 open', b'phone92 unavailable\n'+marker+b'A2DP91 open')
         self.assertEqual(active(good)['pc_video'],34)
         self.assertEqual(active(good.replace(b'bt-ready',b'bt-uyvy'))['pc_video'],34)
+        self.assertEqual(active(good.replace(b'bt-ready',b'bt-guide'))['pc_video'],34)
         self.assertEqual(active(good.replace(b'bt-ready',b'bt-rows'))['pc_video'],34)
         for bad in (ready, ready+marker, good+marker, ready.replace(b'AA90 frame', marker+b'AA90 frame')):
             with self.assertRaises(ValueError):
@@ -42,6 +43,8 @@ class Boundaries(unittest.TestCase):
                 active(bad.replace(b'bt-ready',b'bt-uyvy'))
             with self.assertRaises(ValueError):
                 active(bad.replace(b'bt-ready',b'bt-rows'))
+            with self.assertRaises(ValueError):
+                active(bad.replace(b'bt-ready',b'bt-guide'))
 
     def test_quick_desktop_requires_matching_active_video(self):
         quick = LOG.replace(b'bt-pcm',b'bt-fast')

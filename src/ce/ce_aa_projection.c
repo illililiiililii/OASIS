@@ -1815,6 +1815,17 @@ static int pump_audio_credit(Projection *video)
 
 #ifdef I30_SHARED_AUDIO
 #define SHARED_AUDIO_PERIOD_MS 20U
+#ifdef OASIS_PROMPT92
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_RECLAIM59) || !defined(OASIS_PROMPT59)
+#error Bounded guidance catch-up is confined to the PC external music trial
+#endif
+static int prompt_only92(const Projection *v, const I30TrialChannels *c)
+{
+    return v->external91 && v->usb_audio && v->guidance_state == STREAMING &&
+        v->audio_state != STREAMING && !c->pending[0] && !c->audio.queue.used[0] &&
+        !c->tail_armed && !v->busy_deadline;
+}
+#endif
 
 static int start_shared_audio(Projection *video, unsigned stream, uint32_t session)
 {
@@ -1966,7 +1977,17 @@ static int receive_shared_audio(Projection *video, unsigned stream, uint32_t ses
         return 0;
 #endif
     }
+#ifdef OASIS_PROMPT92
+    I30TrialChannels *c = video->shared_audio;
+    int fresh = stream == I30_MIX_GUIDANCE && c && prompt_only92(video,c) &&
+        !c->pending[1] && !c->audio.queue.used[1];
+    if (i30_trial_channels_receive(c, stream, session, pcm, bytes)) return 0;
+    /* Do not inherit time debt from a preceding, already empty prompt. */
+    if (fresh) video->shared_audio_due = 0;
+    return 1;
+#else
     return i30_trial_channels_receive(video->shared_audio, stream, session, pcm, bytes) == 0;
+#endif
 }
 
 static int send_shared_audio_credit(void *context, unsigned stream, uint32_t session)
@@ -2094,6 +2115,12 @@ static int pump_shared_audio(Projection *video)
 #ifdef OASIS_RECLAIM59
     if (late_slot) budget = 1U;
 #endif
+#ifdef OASIS_PROMPT92
+    /* A driver retry gets exactly its existing attempt. Limit prompt-only
+     * work to two elapsed periods per poll, including a partial head. */
+    const int prompt92 = prompt_only92(video,channels);
+    if (prompt92) budget = 2U;
+#endif
 next_block:
     if (!yield_preempted_audio(video)) return 0;
     if (!video->audio_focused || !video->audio_output) return 1;
@@ -2127,7 +2154,11 @@ next_block:
 #ifdef OASIS_MEDIA_BURST
         /* 8192-byte music payloads straddle 3840-byte output blocks. Allow
          * one successor to finish a partial block, never ACK it early. */
-        if (queued && stream == I30_MIX_MEDIA && channels->pending[stream] &&
+        if (queued && (stream == I30_MIX_MEDIA
+#ifdef OASIS_PROMPT92
+                       || (prompt92 && stream == I30_MIX_GUIDANCE)
+#endif
+                       ) && channels->pending[stream] &&
             channels->audio.queue.used[stream] < I30_MIX_BLOCK_BYTES) {
             queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
 #ifdef OASIS_DEV49
@@ -2249,6 +2280,22 @@ next_block:
             channels->length[1] - channels->offset[1] >= 640U) {
             budget = 1;
             video->shared_audio_due = now;
+            goto next_block;
+        }
+    }
+#endif
+#ifdef OASIS_PROMPT92
+    if (prompt92 && rendered && guide == I30_MIX_BLOCK_BYTES && channels->pending[1]) {
+        /* Keep sub-period lateness instead of adding the entire wake-up
+         * delay after each successful block. Never wait on WaveOut here. */
+        uint64_t next = video->shared_audio_due + SHARED_AUDIO_PERIOD_MS;
+        if (next > now) {
+            video->shared_audio_due = next;
+            return 1;
+        }
+        if (budget > 1U) {
+            budget = 1U;
+            video->shared_audio_due = next;
             goto next_block;
         }
     }
@@ -2796,6 +2843,23 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
 }
 
 #ifdef I30_SHARED_AUDIO
+#ifdef OASIS_PROMPT92
+/* After a rejection only. Record the queue/lease condition at the failure,
+ * never payload, size, session, timestamps, phone or key material. */
+static unsigned prompt_status92(const Projection *v, unsigned flags, unsigned code, unsigned size)
+{
+    const I30TrialChannels *c = v->shared_audio;
+    if (flags || code != DATA) return 1;
+    if (size <= 10U || (size & 1U) || size > I30_TRIAL_PACKET_MAX) return 2;
+    if (v->guidance_state != STREAMING) return 3;
+    if (!v->audio_focused || !v->audio_output) return 4;
+    if (!c || c->ack_failed || c->audio.output_in_progress ||
+        !c->audio.streaming[1] || c->audio.session[1] != v->guidance_session) return 5;
+    if (c->pending[1] >= PROMPT_DEPTH59 || c->guide_bytes > sizeof(c->prompt) - (size-10U)) return 6;
+    return 7;
+}
+#endif
+
 static int guidance_message(Projection *video, unsigned flags, unsigned code,
                             const uint8_t *message, unsigned length)
 {
@@ -3826,6 +3890,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         if (channel == I30_PROJECTION_GUIDANCE_CHANNEL && video.playback && video.usb_audio) {
             if (!guidance_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
+#ifdef OASIS_PROMPT92
+                if (video.external91) {
+                    CE_WCHAR status92[] = L"O92 guide 0.\r\n";
+                    status92[10] = L'0' + prompt_status92(&video, flags, code, (unsigned)size);
+                    OutputDebugStringW(status92);
+                }
+#endif
                 exit_reason = 13U; /* Guidance trial rejection, not GOODBYE. */
                 break;
             }

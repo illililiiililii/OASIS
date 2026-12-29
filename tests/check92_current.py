@@ -30,17 +30,19 @@ class Current(Panel):
         super().after_poll(guest)
 
 
-def run(number):
+def run(number,edition='bt-uyvy'):
     if not __debug__ or not number.isascii() or not number.isdecimal() or int(number)<6:
         raise ValueError('new offline test number required')
-    check(number,panel_cls=Current)
+    if edition not in ('bt-uyvy','bt-guide'):
+        raise ValueError('packed comparison guest required')
+    check(number,panel_cls=Current,edition=edition)
     data=audit(number)
     folder=ROOT/('panel'+number)
     row=json.loads((folder/'results.json').read_bytes())['runs'][4]
     assert row['button']=='current-av' and row['after']==row['before']
     comparison=panels(audit('2'),data)
     with (folder/'current92.json').open('x') as out:
-        json.dump(dict(button=row['button'],before=row['before'],after=row['after'],**comparison),
+        json.dump(dict(edition=edition,button=row['button'],before=row['before'],after=row['after'],**comparison),
                   out,indent=2,allow_nan=False)
 
 

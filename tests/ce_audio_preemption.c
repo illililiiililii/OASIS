@@ -159,6 +159,14 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
         return WAVERR_STILLPLAYING;
     }
 #ifdef I30_GUIDANCE_TRIAL
+#ifdef OASIS_CHECK_PROMPT92
+    if (size != 3840 || out != &device) ++bad_pcm;
+    else for (unsigned i=8;i<size;i+=12) {
+        unsigned input=(writes*320U+i/12U)&16383U;
+        for (unsigned j=i;j<i+4;j+=2)
+            if (((unsigned)pcm[j]|((unsigned)pcm[j+1]<<8))!=input) ++bad_pcm;
+    }
+#endif
 #ifdef OASIS_CHECK_CADENCE51
     if (size != 3840) ++bad_pcm;
     else for (unsigned i=0;i<size;i+=2) {

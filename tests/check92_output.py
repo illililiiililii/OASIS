@@ -17,7 +17,7 @@ def observe(name,pid,duration):
     first=snapshot(path)
     owner,receiver=locate(pid)
     args=owner.cmdline()
-    if (owner.name().lower()!='pythonw.exe' or args[-1] not in ('bt-rows','bt-uyvy') or
+    if (owner.name().lower()!='pythonw.exe' or args[-1] not in ('bt-rows','bt-uyvy','bt-guide') or
             Path(args[-2]).name!='oasis90_drive.py' or
             abs(owner.create_time()-path.stat().st_birthtime)>8 or
             ('seed ready '+args[-1]+' ').encode() not in path.read_bytes()[:120]):

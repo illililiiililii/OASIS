@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
 EDITIONS = {
     'bt-pcm': '실폰 AA · BT 음악 · USB 안내  |  PC50',
+    'bt-guide': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 안내음 시험',
     'bt-rows': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 화면 복사 시험',
     'bt-uyvy': '실폰 AA · BT 음악 · USB 안내  |  PC50 · PC 색상 변환',
     'bt-ready': '실폰 AA · BT 음악 · USB 안내  |  PC50 · 준비 실행',
@@ -27,7 +28,7 @@ EDITIONS = {
     'basic': '고속 · 기본형 · PC',
     'reference': '개선형 · Python 화면 대조 · PC50',
 }
-PACKED = frozenset(('bt-uyvy', 'bt-rows'))
+PACKED = frozenset(('bt-uyvy', 'bt-rows', 'bt-guide'))
 WAITING = PACKED | {'bt-ready'}
 PLANAR = WAITING | {'bt-fast'}
 EXTERNAL = PLANAR | {'bt-pcm'}
@@ -168,7 +169,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
-                   external=edition in EXTERNAL, why=edition in WAITING, packed=packed)
+                   external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
+                   prompt=edition=='bt-guide')
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -245,7 +247,7 @@ def launch(edition):
     claim = None
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
     if edition in PACKED:
-        standby_title += ' · 화면 복사 시험' if edition=='bt-rows' else ' · PC 색상 변환'
+        standby_title += {'bt-guide':' · 안내음 시험', 'bt-rows':' · 화면 복사 시험'}.get(edition,' · PC 색상 변환')
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)

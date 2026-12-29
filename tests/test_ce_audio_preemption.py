@@ -358,6 +358,17 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_guidance_wire.c','-DOASIS_MEDIA_BURST',
                      '-DOASIS_CHECK_CADENCE51','-DOASIS_CADENCE51')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_prompt92_external_poll_lateness(self):
+        initial = self.run_arm('ce_prompt92.c')
+        paced = self.run_arm('ce_prompt92.c','-DOASIS_PROMPT92')
+        self.assertEqual(initial[0]-initial[1],8)
+        self.assertEqual(initial[3:6],(8,1,16384))
+        self.assertEqual(paced[:3],(40,40,128))
+        self.assertLess(paced[3],8)
+        self.assertEqual(paced[4:6],(2,0))
+        self.assertEqual((initial[7],paced[7]),(0,0))
+
     def test_prompt59_burst_and_original_rejection(self):
         self.run_arm('ce_prompt59.c')
         self.run_arm('ce_prompt59.c','-DOASIS_PROMPT59')
@@ -416,6 +427,8 @@ class AudioPreemption(unittest.TestCase):
                 limit = 5000000
             if "-DOASIS_CHECK79" in defines:
                 limit = 16 * 100000  # sixteen independent map/projection round trips
+            if source == 'ce_prompt92.c':
+                limit = 50_000_000  # 128 verified PCM blocks and endpoint contention
             if source == 'ce_prompt59.c':
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:
@@ -435,5 +448,7 @@ class AudioPreemption(unittest.TestCase):
                 cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
+            if source == 'ce_prompt92.c':
+                return struct.unpack('<8I',cpu.mem_read(0x10a000,32))
             if source == 'ce_terra_duck_wire.c' and '-DOASIS_HOST_CAPTURE' in defines:
                 return bytes(cpu.mem_read(0x10a000, 3840))
