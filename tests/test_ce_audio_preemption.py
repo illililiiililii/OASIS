@@ -435,7 +435,7 @@ class AudioPreemption(unittest.TestCase):
                 limit = 5000000
             if "-DOASIS_CHECK79" in defines:
                 limit = 16 * 100000  # sixteen independent map/projection round trips
-            if source == 'ce_prompt92.c':
+            if source in ('ce_prompt92.c','ce_flow94.c'):
                 limit = 50_000_000  # 128 verified PCM blocks and endpoint contention
             if source == 'ce_prompt59.c':
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
@@ -456,6 +456,8 @@ class AudioPreemption(unittest.TestCase):
                 cpu.emu_start(entry, 0xfe000, count=limit)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_PC), 0xfe000)
             self.assertEqual(cpu.reg_read(UC_ARM_REG_R0), 0)
+            if source == 'ce_flow94.c':
+                return struct.unpack('<13I',cpu.mem_read(0x10a000,52))
             if source == 'ce_prompt92.c':
                 if '-DOASIS_TEST_SLOTS93' in defines:
                     return struct.unpack('<9I',cpu.mem_read(0x10a000,36))

@@ -2871,6 +2871,10 @@ static unsigned prompt_status92(const Projection *v, unsigned flags, unsigned co
 }
 #endif
 
+#ifdef OASIS_FLOW94
+#include "experiments/flow94.h"
+#endif
+
 static int guidance_message(Projection *video, unsigned flags, unsigned code,
                             const uint8_t *message, unsigned length)
 {
@@ -3899,6 +3903,12 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef I30_SHARED_AUDIO
         if (channel == I30_PROJECTION_GUIDANCE_CHANNEL && video.playback && video.usb_audio) {
+#ifdef OASIS_FLOW94
+            if (!room94(&video,flags,code,message,(unsigned)size,poll_projection)) {
+                exit_reason = 13U;
+                break;
+            }
+#endif
             if (!guidance_message(&video, flags, code, message, (unsigned)size)) {
                 report_rejected_message(channel, flags, code);
 #ifdef OASIS_PROMPT92

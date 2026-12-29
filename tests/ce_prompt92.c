@@ -85,6 +85,7 @@ static int poll92(Projection *v)
     return 1;
 }
 
+#ifndef OASIS_FLOW_FIXTURE94
 int exercise(void)
 {
     const I30SecureChannel wire={.send=credit92,.audio_slots=slots};
@@ -173,3 +174,4 @@ int exercise(void)
     return 0;
 #endif
 }
+#endif

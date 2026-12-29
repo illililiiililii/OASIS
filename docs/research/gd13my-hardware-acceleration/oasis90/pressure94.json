@@ -1,0 +1,175 @@
+{
+  "source": "synthetic ARM",
+  "rate_hz": 16000,
+  "prompt_bytes": 2048,
+  "packet_count": 40,
+  "wake_ms": 4,
+  "slots": 4,
+  "patterns": [
+    {
+      "arrival_ms": 64,
+      "carry93": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 2,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2576,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      },
+      "flow94": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 2,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2576,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      }
+    },
+    {
+      "arrival_ms": 48,
+      "carry93": {
+        "accepted": 28,
+        "credits": 20,
+        "blocks": 67,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 16384,
+        "end_ms": 1344,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      },
+      "flow94": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2572,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 12,
+        "slept_ms": 584,
+        "longest_ms": 80,
+        "last_dispatch_lag_ms": 172
+      }
+    },
+    {
+      "arrival_ms": 32,
+      "carry93": {
+        "accepted": 14,
+        "credits": 6,
+        "blocks": 22,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 16384,
+        "end_ms": 448,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      },
+      "flow94": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2572,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 26,
+        "slept_ms": 1560,
+        "longest_ms": 80,
+        "last_dispatch_lag_ms": 796
+      }
+    },
+    {
+      "arrival_ms": 24,
+      "carry93": {
+        "accepted": 12,
+        "credits": 4,
+        "blocks": 14,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 16384,
+        "end_ms": 288,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      },
+      "flow94": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2572,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 28,
+        "slept_ms": 1748,
+        "longest_ms": 80,
+        "last_dispatch_lag_ms": 1108
+      }
+    },
+    {
+      "arrival_ms": 14,
+      "carry93": {
+        "accepted": 9,
+        "credits": 1,
+        "blocks": 6,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 16384,
+        "end_ms": 126,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 0,
+        "slept_ms": 0,
+        "longest_ms": 0,
+        "last_dispatch_lag_ms": 0
+      },
+      "flow94": {
+        "accepted": 40,
+        "credits": 40,
+        "blocks": 128,
+        "peak": 8,
+        "writes_per_poll": 1,
+        "remaining": 0,
+        "end_ms": 2572,
+        "bad_samples": 0,
+        "busy": 0,
+        "deferred": 31,
+        "slept_ms": 1908,
+        "longest_ms": 80,
+        "last_dispatch_lag_ms": 1498
+      }
+    }
+  ]
+}

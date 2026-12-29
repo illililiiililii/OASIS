@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 04:33 KST · camBaseDesktop1 순정 동의 통과. 같은 26M camEarlyDesktop1과 대조. PC52 음향 계기와 실제 출력 불일치 표기 진행.
+
 - 04:31 KST · camBaseDesktop1 고정 PC52 시점 대조 확인 후 camEarlyDesktop1. 별도 가상 CE 검사 중 일반 실행 기준을 겹쳐 돌리지 않는다. 실폰 live14 그대로 유지.
 
 - 04:19 KST · eventsTrial1과 PC52 실폰 분리 유지. PC52 후방 배치 비교, 안내음 정체 및 첫 음악 무음 시간의 원인 분리. 실폰 창 live14는 사용자 조작용.
