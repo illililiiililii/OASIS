@@ -54,3 +54,65 @@ class Route(TestCase):
         for key,value in (('n',0),('device',21),('ce',1),('bt_out',17),('ce_out',1),
                           ('bt_out',20),('both_out',True),('end',12),('begin',11.2)):
             self.assertRaises(AssertionError,verify,dict(row,**{key:value}))
+
+    def test_observer_epoch_guard(self):
+        from unittest.mock import Mock, patch
+        from oasis92_levels import Window
+        w=Window(object(),object())
+        meters=[Mock() for _ in range(3)]
+        for i,meter in enumerate(meters):
+            meter.GetPeakValue.return_value=(.25,0,.20)[i]
+        for ended,delta,good in (('first',1.2,True),('second',1.2,False),('first',.1,False),('first',3.1,False)):
+            with patch('oasis92_levels.open_meters',return_value=('first',meters)), \
+                    patch('oasis92_levels.current',return_value=(ended,None,None)), \
+                    patch('oasis92_levels.monotonic',side_effect=(1,1+delta)):
+                for _ in range(19):
+                    self.assertIsNone(w.poll())
+                if good:
+                    self.assertEqual(w.poll(),dict(bt=20,ce=0,device=20,bt_out=20,ce_out=0,both_out=0))
+                else:
+                    self.assertRaises(ValueError,w.poll)
+                self.assertEqual(w.samples,[])
+                self.assertIsNone(w.meters)
+        meters[0].GetPeakValue.side_effect=OSError('gone')
+        with patch('oasis92_levels.open_meters',return_value=('first',meters)):
+            self.assertRaises(OSError,w.poll)
+            self.assertIsNone(w.key)
+            self.assertIsNone(w.meters)
+
+    def test_owner_and_child(self):
+        from unittest.mock import Mock, patch
+        import sys
+        from oasis92_levels import locate,ROOT
+        owner,receiver=Mock(pid=10),Mock()
+        owner.name.return_value='pythonw.exe'
+        owner.cwd.return_value=ROOT.parent
+        owner.cmdline.return_value=['pythonw','tools/oasis90_drive.py','bt-rows']
+        owner.children.return_value=[receiver]
+        receiver.name.return_value='powershell.exe'
+        cmd=['-File',str(ROOT/'oasis63_receiver.ps1'),'-Open','-DesktopOwner','10','-DesktopInput']
+        lib=Mock()
+        lib.Error=ValueError
+        lib.Process.return_value=owner
+        with patch.dict(sys.modules,psutil=lib):
+            for tail in ([],['-GuardedRepair']):
+                receiver.cmdline.return_value=cmd+tail
+                self.assertEqual(locate(10),(owner,receiver))
+            for invalid in (cmd[:-1],cmd+['another'],cmd[:4]+['11',cmd[-1]],['-Other',*cmd[1:]]):
+                receiver.cmdline.return_value=invalid
+                self.assertRaises(ValueError,locate,10)
+            receiver.cmdline.return_value=cmd
+            lib.process_iter.return_value=[owner,owner]
+            self.assertRaises(ValueError,locate)
+            owner.cmdline.return_value[-1]='live'
+            self.assertRaises(ValueError,locate,10)
+
+    def test_caption_requires_paired_evidence(self):
+        from oasis92_levels import hint
+        samples=[(1,0,0),(0,0,1)]*10
+        self.assertIn('믹서',hint(signals(samples)))
+        self.assertIn('BT와 기본',hint(signals([(1,0,1)]*2)))
+        self.assertIn('가상 CE와 기본',hint(signals([(0,1,1)]*2)))
+        self.assertIn('BT와 가상 CE',hint(signals([(1,1,1)]*2)))
+        self.assertIn('재생 상태',hint(signals([(0,0,0)]*20)))
+        self.assertIn('확인되지',hint(signals([(0,0,1)]*20)))

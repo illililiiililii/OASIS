@@ -117,6 +117,7 @@ def test_route_lifetime():
         messages.put(('receiver',True))
         messages.put(('route','BT 음악  ·  USB 안내'))
         messages.put(('projection_active',True))
+        messages.put(('bt_control',lambda **kw:False))
         messages.put(('bt_repair','checking'))
         messages.put(('bt_repair','signal'))
         done.wait(5)
@@ -128,6 +129,14 @@ def test_route_lifetime():
         labels = [c.cget('text') for f in test.winfo_children() for c in f.winfo_children()
                   if isinstance(c,tk.Label)]
         seen.append([s for s in labels if s.endswith(' · USB 안내')])
+        if i==0:
+            assert operator.REPAIR_NOTES['signal'] in labels
+        if i:
+            assert operator.REPAIR_NOTES['signal'] not in labels
+        if i==3:
+            assert operator.BT_LOST in labels
+        if i==4:
+            assert operator.BT_READY in labels and operator.BT_LOST not in labels
         send = channel[0].put
         if i==0:
             test.after(700,step,1)
@@ -158,6 +167,74 @@ def test_route_lifetime():
                     ('BT 신호 확인','BT 연결됨','BT 신호 없음','BT 미연결','BT 연결됨')], seen
 
 
+def test_output_button():
+    from unittest.mock import Mock
+    from oasis92_levels import Panel, signals
+    test=tk.Tk()
+    test.withdraw()
+    probe=Panel(test,None)
+    probe.show('test','',signals([(1,0,1)]*20))
+    assert [lane.cget('text') for lane in probe.lanes]==[
+        '신호 감지    20 / 20','신호 없음    0 / 20','신호 감지    20 / 20']
+    probe.button.invoke()
+    assert probe.task is None and not probe.active and probe.observer is None
+    assert all(l.cget('text')=='—' for l in probe.lanes)
+    probe.button.invoke()
+    assert probe.active and probe.task is not None
+    probe.close()
+
+    test=tk.Tk()
+    test.withdraw()
+    done=Event()
+    channel=[]
+    child=Mock()
+    child.poll.return_value=None
+    counts=[]
+
+    def machine(edition,messages,*unused):
+        channel.append(messages)
+        messages.put(('receiver',True))
+        messages.put(('route','BT 음악  ·  USB 안내'))
+        done.wait(5)
+
+    def step(n):
+        if not channel:
+            test.after(30,step,n)
+            return
+        label,=[c for f in test.winfo_children() for c in f.winfo_children()
+                if isinstance(c,tk.Label) and c.cget('text').endswith(' · USB 안내')]
+        if n==2:
+            assert label.cget('state')=='disabled'
+        else:
+            assert label.cget('state')=='normal'
+            assert label.bind('<Return>') and label.bind('<space>')
+        # A withdrawn window cannot receive physical events. Invoke the
+        # actual registered command just as Button.invoke() does.
+        handler=label.bind('<ButtonRelease-1>')
+        assert handler==label.bind('<Return>')==label.bind('<space>')
+        label.tk.call(handler)
+        counts.append(start.call_count)
+        if n==1:
+            channel[0].put(('receiver',False))
+        if n==2:
+            test.after_cancel(watchdog)
+            done.set()
+        else:
+            test.after(150,step,n+1)
+
+    test.after(200,step,0)
+    watchdog=test.after(3700,test.destroy)
+    with patch.object(operator,'machine',machine), patch.object(tk,'Tk',return_value=test), \
+            patch('oasis92_levels.start_for_desktop',return_value=child) as start, \
+            patch.object(operator,'WORK',Path(__file__).resolve().parents[2]/'Workspace/astra92/ui'):
+        try:
+            operator.launch('bt-rows')
+        finally:
+            done.set()
+    assert counts==[1,1,1],counts
+    start.assert_called_once_with(operator.os.getpid())
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise ValueError('checks required')
@@ -173,7 +250,8 @@ if __name__ == '__main__':
     with patch.object(sys, 'unraisablehook', lambda exc: errors.append(str(exc.exc_value))), \
             patch.object(tk.Tk, 'destroy', check_shutdown):
         for fn, args in ((test_button, ()),(test_button, ('bt-fast',)),(test_standby, ()),
-                         (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ())):
+                         (test_standby, ('bt-uyvy',)),(test_standby, ('bt-rows',)),(test_route_lifetime, ()),
+                         (test_output_button, ())):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

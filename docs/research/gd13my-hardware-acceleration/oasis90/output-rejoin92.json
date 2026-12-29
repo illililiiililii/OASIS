@@ -1,0 +1,123 @@
+{
+  "strict_output_passed": false,
+  "failed_bin": 189,
+  "failed_bin_after_start_s": 214.523,
+  "sink_only_polls": 2,
+  "interrupted": "protected",
+  "quiet_polls": 580,
+  "missing_after_start_s": [
+    4.826,
+    17.841
+  ],
+  "max_counter_interval_s": 5.12,
+  "phone_evidence": {
+    "concurrent": 136,
+    "inactive": 15,
+    "quiet": 1
+  },
+  "windows_poll_count": 3940,
+  "phases": {
+    "play": {
+      "start_s": 17.841,
+      "end_s": 74.112,
+      "bins": 54,
+      "polls": 1080,
+      "phone": {
+        "concurrent": 30
+      },
+      "sink": 1080,
+      "endpoint": 1079,
+      "paired": 1079,
+      "ce": 0,
+      "min_paired": 19,
+      "desktop_s": 55.36,
+      "touch": [
+        116,
+        126
+      ],
+      "guest": 0.3358,
+      "cpu_pct": 102.43,
+      "video": 107,
+      "unique_lcd": 107,
+      "lcd_per_s": 1.933,
+      "longest_video_gap_to_date_ms": 4978.438
+    },
+    "pause": {
+      "start_s": 74.113,
+      "end_s": 88.746,
+      "bins": 14,
+      "polls": 280,
+      "phone": {
+        "inactive": 12
+      },
+      "sink": 0,
+      "endpoint": 0,
+      "paired": 0,
+      "ce": 0,
+      "min_paired": 0,
+      "desktop_s": 15.19,
+      "touch": [
+        126,
+        131
+      ],
+      "guest": 0.2729,
+      "cpu_pct": 102.97,
+      "video": 46,
+      "unique_lcd": 46,
+      "lcd_per_s": 3.028,
+      "longest_video_gap_to_date_ms": 4978.438
+    },
+    "resume": {
+      "start_s": 88.747,
+      "end_s": 214.522,
+      "bins": 121,
+      "polls": 2420,
+      "phone": {
+        "concurrent": 105
+      },
+      "sink": 2415,
+      "endpoint": 2413,
+      "paired": 2413,
+      "ce": 0,
+      "min_paired": 15,
+      "desktop_s": 121.12,
+      "touch": [
+        131,
+        142
+      ],
+      "guest": 0.2764,
+      "cpu_pct": 101.71,
+      "video": 451,
+      "unique_lcd": 451,
+      "lcd_per_s": 3.724,
+      "longest_video_gap_to_date_ms": 4978.438
+    },
+    "after": {
+      "start_s": 214.523,
+      "end_s": 222.887,
+      "bins": 8,
+      "polls": 160,
+      "phone": {
+        "concurrent": 1,
+        "quiet": 1,
+        "inactive": 3
+      },
+      "sink": 2,
+      "endpoint": 0,
+      "paired": 0,
+      "ce": 0,
+      "min_paired": 0,
+      "desktop_s": 5.06,
+      "touch": [
+        142,
+        142
+      ],
+      "guest": 0.2206,
+      "cpu_pct": 103.14,
+      "video": 18,
+      "unique_lcd": 18,
+      "lcd_per_s": 3.557,
+      "longest_video_gap_to_date_ms": 4978.438
+    }
+  }
+}

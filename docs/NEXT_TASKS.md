@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 01:10 KST · 폰과 USB 점유를 바꾸지 않는다. 시험용 가상폰 Sources1과 Sources2의 시간 검사 거부를 유지하며 실제 CPU 실행을 개선한다. E와 실물 작업은 계속 보류한다.
+
 - 01:01 KST · 가상폰 DrainPairRowsCombinedSources2 완료 후 검사한다. 사용자 창의 실폰 연결 유지. 기본 GLES는 개별 등록을 쓴다.
 
 - 00:47 KST · Workspace/astra92/videoPendingDrainPairRowsCombinedSources1.out 및 .err를 확인한다. 시계 검사와 정확도 판정을 유지하고 GLES 전환 비용을 분리한다.

@@ -7,30 +7,60 @@ from check92_pair import ledger, WORK, ROOT
 from oasis75_route import evidence
 
 
-def verify(row):
+def verify_counts(row):
     assert row['n']==20
     b,c,d,bd,cd,bcd=[row[k] for k in ('bt','ce','device','bt_out','ce_out','both_out')]
     assert all(type(n) is int and 0<=n<=20 for n in (b,c,d,bd,cd,bcd))
     assert max(0,b+d-20)<=bd<=min(b,d) and max(0,c+d-20)<=cd<=min(c,d)
     assert max(0,bd+cd-d)<=bcd<=min(bd,cd)
-    assert c==0 and (bd>0 or b==d==0)
     assert 1<=row['end']-row['begin']<2
 
 
-def report():
-    bins=list(map(json.loads,(WORK/'outputs2.out').read_bytes().splitlines()))
-    phone=list(map(json.loads,(ROOT/'meter10-2.out').read_bytes().splitlines()))
-    trigger=json.loads((WORK/'trigger14.out').read_text(encoding='utf-8'))
+def verify(row):
+    verify_counts(row)
+    assert row['ce']==0 and (row['bt_out']>0 or row['bt']==row['device']==0)
+
+
+def report(trial='original'):
+    assert trial in ('original','rejoin')
+    retry=trial=='rejoin'
+    output,mobile,track=(5,3,15) if retry else (2,2,14)
+    bins=list(map(json.loads,(WORK/f'outputs{output}.out').read_bytes().splitlines()))
+    phone=list(map(json.loads,(ROOT/f'meter10-{mobile}.out').read_bytes().splitlines()))
+    trigger=json.loads((WORK/f'trigger{track}.out').read_text(encoding='utf-8'))
     start=trigger['start']/1000
     assert 0<trigger['answer']/1000-start<2
-    assert len(bins)==307 and len(phone)==180
-    for row in bins:
-        verify(row)
+    assert (len(bins),len(phone))==((197,152) if retry else (307,180))
+    unpaired=[]
+    for i,row in enumerate(bins):
+        verify_counts(row)
+        try:
+            verify(row)
+        except AssertionError:
+            if not retry:
+                raise
+            unpaired.append((i,row['bt'],row['ce'],row['device'],row['bt_out']))
     assert all(0<=b['begin']-a['end']<.05 for a,b in pairwise(bins))
     assert all(0<b['wall']-a['wall']<2 for a,b in pairwise(phone))
-    assert bins[0]['begin']<start<phone[0]['wall']<phone[-1]['wall']<bins[-1]['end']
+    gap={}
+    if retry:
+        failed=list(map(json.loads,(WORK/'outputs4.out').read_bytes().splitlines()))
+        assert len(failed)==29 and failed[0]['begin']<start<failed[-1]['end']<bins[0]['begin']
+        for row in failed:
+            verify(row)
+            assert not row['bt_out']
+        assert (WORK/'outputs4.err').read_bytes().strip().endswith(b'Protected: protected output')
+        # Negative observation, not a passing repeat of the original trial.
+        assert unpaired==[(189,2,0,0,0)]
+        gap=dict(strict_output_passed=False,failed_bin=189,
+                 failed_bin_after_start_s=round(bins[189]['begin']-start,3),
+                 sink_only_polls=2,interrupted='protected',quiet_polls=len(failed)*20,
+                 missing_after_start_s=[round(t-start,3) for t in (failed[-1]['end'],bins[0]['begin'])])
+    else:
+        assert bins[0]['begin']<start
+    assert max(start,bins[0]['begin'])<phone[0]['wall']<phone[-1]['wall']<bins[-1]['end']
     assert all(r['android']['music_route']==['a2dp'] and r['e']==evidence(r) and
-               r['streams']==1 and r['boundary']==2 and r['auth']==1 and
+               r['streams']==1 and r['boundary']==(5 if retry else 2) and r['auth']==1 and
                r['closed']==r['released']==r['android']['players']['guidance']==0 for r in phone)
     data=ledger(10)
     lo,hi=bins[0]['t'],bins[-1]['t']
@@ -80,16 +110,21 @@ def report():
                     lcd_per_s=round((z['lcd']-a['lcd'])/dt,3),
                     longest_video_gap_to_date_ms=stamps[z['t']][5])
     groups=[(k,list(g)) for k,g in groupby(bins,lambda r:r['bt_out']>0)]
-    assert [k for k,_ in groups]==[False,True,False,True,False]
-    phases=dict(zip(('before','play','pause','resume','after'),[phase(g) for _,g in groups],strict=True))
+    keys=('play','pause','resume','after')
+    if not retry:
+        keys=('before',*keys)
+    assert [k for k,_ in groups]==[label in ('play','resume') for label in keys]
+    phases=dict(zip(keys,[phase(g) for _,g in groups],strict=True))
     assert sum(sum(g['phone'].values()) for g in phases.values())==len(phone)
-    assert [k for k,g in groupby(phone,lambda r:r['e'])]==[
-        'concurrent','inactive','quiet','concurrent','quiet','inactive']
-    return dict(max_counter_interval_s=max(intervals),phone_evidence=dict(Counter(r['e'] for r in phone)),
+    states=[k for k,g in groupby(phone,lambda r:r['e'])]
+    assert states==(['concurrent','inactive','concurrent','quiet','inactive'] if retry else
+                    ['concurrent','inactive','quiet','concurrent','quiet','inactive'])
+    return dict(**gap,max_counter_interval_s=max(intervals),phone_evidence=dict(Counter(r['e'] for r in phone)),
                 windows_poll_count=len(bins)*20,phases=phases)
 
 
 if __name__=='__main__':
     if not __debug__:
         raise ValueError('checks required')
-    print(json.dumps(report(),allow_nan=False,indent=2))
+    import sys
+    print(json.dumps(report(*sys.argv[1:]),allow_nan=False,indent=2))

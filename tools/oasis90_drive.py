@@ -49,6 +49,9 @@ REPAIR_NOTES = {
 
 
 SIGNAL_MS = 8000
+BT_LOST = 'BT 수신이 끊겼습니다. 오른쪽 BT 재연결을 누르세요.'
+BT_ENDED = 'BT 수신기가 종료됐습니다. Windows 연결 상태를 확인하세요.'
+BT_READY = 'BT 수신 연결됨  ·  음향 경로를 눌러 출력 신호를 확인하세요.'
 
 
 def route_caption(edition, selected, opened, result=None):
@@ -247,6 +250,20 @@ def launch(edition):
     map_device = '지도 준비 중'
     route = tk.StringVar(value='BT 대기' if waiting else '음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
     refresh = None
+    level_panel = None
+
+    def open_levels():
+        nonlocal level_panel
+        if closing.is_set() or not receiver or 'BT' not in selected_route:
+            return
+        if level_panel is not None and level_panel.poll() is None:
+            note.set('열려 있는 음향 경로 창에서 신호를 확인하세요.')
+            return
+        try:
+            from oasis92_levels import start_for_desktop
+            level_panel = start_for_desktop(os.getpid())
+        except OSError:
+            note.set('음향 경로 창을 열지 못했습니다. 실폰 연결은 유지됩니다.')
 
     def reconnect_bt(sound=False):
         nonlocal refresh
@@ -273,7 +290,16 @@ def launch(edition):
             bt_repair = tk.Button(status, text='소리 복구', command=lambda: reconnect_bt(True),
                                   state='disabled', fg='white', bg='#22577a', relief='flat', padx=7, pady=0, bd=0)
             bt_repair.pack(side='right', padx=(0, 4))
-        tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
+            audio_path = tk.Label(status, textvariable=route, state='disabled',
+                                  fg='#b2efd0', disabledforeground='#b2efd0', bg='#0d3458',
+                                  bd=0, padx=6, pady=1, highlightthickness=1,
+                                  highlightbackground='#0d3458', highlightcolor='#c6ddf8')
+            show_levels = audio_path.register(open_levels)
+            for event in ('<ButtonRelease-1>', '<Return>', '<space>'):
+                audio_path.bind(event, show_levels)
+            audio_path.pack(side='right', padx=4)
+        else:
+            tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
         tk.Label(status, textvariable=device, bg='#0d3458', fg='#a5ddff').pack(side='right')
         tk.Label(status, textvariable=connection, anchor='w', bg='#0d3458', fg='#ffffff').pack(
             side='left', fill='x', expand=True)
@@ -299,15 +325,25 @@ def launch(edition):
             root.after_cancel(clear_signal)
             clear_signal = None
 
+    def update_caption(result=None):
+        caption = route_caption(edition,selected_route,receiver,result)
+        if edition in EXTERNAL:
+            available = receiver and 'BT' in selected_route
+            audio_path.configure(state='normal' if available else 'disabled', cursor='hand2' if available else '',
+                                 takefocus=1 if available else 0, bg='#1b5663' if available else '#0d3458')
+            if note.get() in (REPAIR_NOTES['signal'],REPAIR_NOTES['recovered'],REPAIR_NOTES['quiet']):
+                note.set('음향 경로를 눌러 현재 출력 신호를 확인하세요.' if available else '음향 경로 변경')
+        route.set(caption)
+
     def expire_signal():
         nonlocal clear_signal
         clear_signal = None
-        route.set(route_caption(edition,selected_route,receiver))
+        update_caption()
 
     def display_route(result=None):
         nonlocal clear_signal
         cancel_signal()
-        route.set(route_caption(edition,selected_route,receiver,result))
+        update_caption(result)
         if receiver and result is not None and 'BT' in selected_route:
             clear_signal = root.after(SIGNAL_MS, expire_signal)
 
@@ -472,6 +508,8 @@ def launch(edition):
                     refresh = data
                     bt_retry.configure(state='normal' if refresh else 'disabled')
                     bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
+                    if not refresh and note.get() == BT_LOST:
+                        note.set(BT_ENDED)
                     if refresh and note.get().startswith('BT 수신기 다시 연결 중'):
                         note.set('BT 재연결 요청 완료  ·  연결 표시와 음악 확인')
                 elif kind == 'bt_repair' and edition in EXTERNAL:
@@ -490,9 +528,16 @@ def launch(edition):
                     if kind == 'route':
                         selected_route = data
                     else:
-                        receiver = data
+                        previous, receiver = receiver, data
                         if edition in EXTERNAL:
                             bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
+                            if projected and 'BT' in selected_route and not closing.is_set():
+                                current = note.get()
+                                if not receiver and (previous or current == BT_LOST):
+                                    if current not in (REPAIR_NOTES['restore-error'],REPAIR_NOTES['protected']):
+                                        note.set(BT_LOST if refresh else BT_ENDED)
+                                elif receiver and current in (BT_LOST,BT_ENDED):
+                                    note.set(BT_READY)
                     display_route()
                 elif kind == 'fault':
                     note.set(data)
@@ -544,8 +589,10 @@ def launch(edition):
         usb.pack(side='right', padx=4)
     root.protocol('WM_DELETE_WINDOW', close)
     Thread(target=worker, daemon=False).start()
-    root.after(35, poll)
     try:
+        # Service an already queued receiver/standby notification before
+        # painting a disabled control. Empty queues keep the regular cadence.
+        poll()
         root.mainloop()
     finally:
         # Repeated desktop launches must not leave a recursive closure

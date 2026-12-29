@@ -11,6 +11,7 @@ set "TMP=%TEMP%"
 set "VENV=%LOCALAPPDATA%\i30-phase2-venv\Scripts"
 if not exist "%VENV%\pythonw.exe" exit /b 1
 if /i "%~1"=="sound" goto sound
+if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
 if /i "%~1"=="bt-rows" goto rows
@@ -62,6 +63,10 @@ start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt
 exit /b
 :live
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py live
+exit /b
+:levels
+set "PYTHONPATH=%CD%\..\Workspace\astra72\monitor"
+start "" "%VENV%\pythonw.exe" -B -s tools\oasis92_levels.py
 exit /b
 :sound
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "tools\oasis63_receiver.ps1" -SoundOnly
