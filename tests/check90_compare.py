@@ -14,7 +14,8 @@ def case(mode):
     assert path.resolve() == path
     data = json.loads((path/'time90.json').read_bytes())
     report = json.loads((path/'panel89.json').read_bytes())
-    assert data['optimized'] == (mode == 'Fast')
+    assert mode in ('Fast','Python','Dispatch')
+    assert data['optimized'] == (mode in ('Fast','Dispatch'))
     assert report['stop'] == 'guest_stopped' and not report['failed'] and report['phase']=='end'
     assert not any(report[k] for k in ('physical','phone','marker','assisted'))
     assert report['settings']['size'] == 8118 and not report['settings']['different']
@@ -35,17 +36,17 @@ def case(mode):
     return data, images
 
 
-def compare():
-    if not __debug__:
+def compare(before='Python', after='Fast'):
+    if not __debug__ or (before,after) not in (('Python','Fast'),('Fast','Dispatch')):
         raise ValueError('assertions required')
-    old,a = case('Python')
-    new,b = case('Fast')
+    old,a = case(before)
+    new,b = case(after)
     assert old['profile'] == new['profile'] and old['settings'] == new['settings']
     diff = {}
     for k in ORDER:
         rgb = ImageChops.difference(a[k],b[k])
         diff[k] = dict(box=rgb.getbbox(),pixels=sum(pixel!=(0,0,0) for pixel in rgb.getdata()))
-    return dict(Python=old, Fast=new, differences=diff)
+    return {before:old,after:new,'differences':diff}
 
 
 if __name__ == '__main__':

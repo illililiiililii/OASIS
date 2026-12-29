@@ -1,0 +1,172 @@
+{
+  "Fast": {
+    "optimized": true,
+    "boot": {
+      "first_lcd_frame": 28.73,
+      "navigation_ready": 291.897
+    },
+    "cpu_s": 314.234,
+    "lcd": {
+      "boot": {
+        "polls": 1752,
+        "frames": 6,
+        "capture_seconds": 3.2955017015337944
+      },
+      "ready": {
+        "polls": 257,
+        "frames": 41,
+        "capture_seconds": 0.46040669979993254
+      }
+    },
+    "timeline": [
+      {
+        "name": "open-fm",
+        "tick": 22282400,
+        "elapsed_s": 308.3357,
+        "next_change_ms": 1615.67
+      },
+      {
+        "name": "station",
+        "tick": 22609593,
+        "elapsed_s": 314.4823,
+        "prior_input_to_confirm_ms": 6096.18,
+        "next_change_ms": 2964.79
+      },
+      {
+        "name": "navi-map",
+        "tick": 22923935,
+        "elapsed_s": 321.0528,
+        "prior_input_to_confirm_ms": 6540.87,
+        "next_change_ms": 86.13
+      },
+      {
+        "name": "full-map",
+        "tick": 23069438,
+        "elapsed_s": 323.6525,
+        "prior_input_to_confirm_ms": 2528.21,
+        "next_change_ms": 109.53
+      },
+      {
+        "name": "return-home",
+        "tick": 23209173,
+        "elapsed_s": 326.5564,
+        "prior_input_to_confirm_ms": 2854.63,
+        "next_change_ms": 185.02
+      },
+      {
+        "name": "station-restored",
+        "tick": 23355463,
+        "elapsed_s": 330.1001,
+        "prior_input_to_confirm_ms": 3418.36
+      }
+    ],
+    "profile": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607",
+      "extra_sectors": 6
+    },
+    "settings": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+    "first_home_delay_ticks": 990734,
+    "verdict": "FAIL late initial Home",
+    "tag": "alone89mapTime90Fast"
+  },
+  "Dispatch": {
+    "optimized": true,
+    "boot": {
+      "first_lcd_frame": 30.707,
+      "navigation_ready": 348.449
+    },
+    "cpu_s": 379.141,
+    "lcd": {
+      "boot": {
+        "polls": 2108,
+        "frames": 6,
+        "capture_seconds": 4.430248700839002
+      },
+      "ready": {
+        "polls": 358,
+        "frames": 51,
+        "capture_seconds": 0.8245811000233516
+      }
+    },
+    "timeline": [
+      {
+        "name": "open-fm",
+        "tick": 22303101,
+        "elapsed_s": 372.25,
+        "next_change_ms": 1867.52
+      },
+      {
+        "name": "station",
+        "tick": 22643400,
+        "elapsed_s": 381.4627,
+        "prior_input_to_confirm_ms": 9152.87,
+        "next_change_ms": 4342.69
+      },
+      {
+        "name": "navi-map",
+        "tick": 22949877,
+        "elapsed_s": 391.3064,
+        "prior_input_to_confirm_ms": 9809.99,
+        "next_change_ms": 62.54
+      },
+      {
+        "name": "full-map",
+        "tick": 23097479,
+        "elapsed_s": 395.3036,
+        "prior_input_to_confirm_ms": 3899.06,
+        "next_change_ms": 99.1
+      },
+      {
+        "name": "return-home",
+        "tick": 23223845,
+        "elapsed_s": 398.4047,
+        "prior_input_to_confirm_ms": 3040.13,
+        "next_change_ms": 66.49
+      },
+      {
+        "name": "station-restored",
+        "tick": 23367250,
+        "elapsed_s": 402.9953,
+        "prior_input_to_confirm_ms": 4498.73
+      }
+    ],
+    "profile": {
+      "physical": false,
+      "source": "fd13525894f2c6260b76c6472f2b0a1a2fed0398cfc76c06931364fd5866cd61",
+      "trial": "317b5cd5842b5c92912b27b6169aa0b4934ce3f3b095cc8a3ed911900303e607",
+      "extra_sectors": 6
+    },
+    "settings": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+    "first_home_delay_ticks": 1026391,
+    "verdict": "FAIL late initial Home",
+    "tag": "alone89mapTime90Dispatch"
+  },
+  "differences": {
+    "open-fm": {
+      "box": null,
+      "pixels": 0
+    },
+    "station": {
+      "box": null,
+      "pixels": 0
+    },
+    "navi-map": {
+      "box": null,
+      "pixels": 0
+    },
+    "full-map": {
+      "box": null,
+      "pixels": 0
+    },
+    "return-home": {
+      "box": null,
+      "pixels": 0
+    },
+    "station-restored": {
+      "box": null,
+      "pixels": 0
+    }
+  }
+}

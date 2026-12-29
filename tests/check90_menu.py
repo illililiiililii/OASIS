@@ -60,6 +60,13 @@ class Fast(Timed):
     optimized = True
 
 
+class Dispatch(Fast):
+    from oasis91_dispatch import service_desktop as service_block
+
+
 if __name__ == '__main__':
     mode, = sys.argv[1:]
-    run('alone89mapTime90'+mode, candidate=50, trial={'Python':Timed, 'Fast':Fast}[mode])
+    if mode == 'Dispatch':
+        from emulate_gd13my import KernelRun
+        assert Fast.service_block is KernelRun.service_block and Fast.poll_irq is KernelRun.poll_irq
+    run('alone89mapTime90'+mode, candidate=50, trial={'Python':Timed, 'Fast':Fast, 'Dispatch':Dispatch}[mode])
