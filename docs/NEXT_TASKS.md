@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 01:01 KST · 가상폰 DrainPairRowsCombinedSources2 완료 후 검사한다. 사용자 창의 실폰 연결 유지. 기본 GLES는 개별 등록을 쓴다.
+
 - 00:47 KST · Workspace/astra92/videoPendingDrainPairRowsCombinedSources1.out 및 .err를 확인한다. 시계 검사와 정확도 판정을 유지하고 GLES 전환 비용을 분리한다.
 
 - 00:36 KST · 기존 실폰 연결을 유지한다. 정지 지도와 변화 중의 3초 영상 표식 간격을 구분하고 별도 가상폰으로 ARM·표시 대기를 줄인다.

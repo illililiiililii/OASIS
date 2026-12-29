@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01:01 KST · [GLES 범위 대조](research/gd13my-hardware-acceleration/oasis90/SPEED.md) panel3 검증 완료. 미승격. 00:58부터 가상폰 Sources2에서 프로세스의 기존 CPU 배정으로 비교 중이다.
+
 - 00:47 KST · [장치 IRQ](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상폰 DrainPairRowsCombined1은 시계 검사 실패. 장치 읽기 개선 후보 DrainPairRowsCombinedSources1은 00:44에 별도로 시작했다. 중복 실행 금지.
 
 - 00:36 KST · [실폰 출력](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 지도와 일시정지·재개 직접 확인. 원래 TMAP 메뉴와 두 창 유지. 휴대폰과 USB를 점유한 live10을 보존한다.

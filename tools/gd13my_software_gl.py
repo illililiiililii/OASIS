@@ -345,7 +345,7 @@ def thunks(path):
 
 
 class GuestGL:
-    def __init__(self, run, exe, *, preview=False, backend=None):
+    def __init__(self, run, exe, *, preview=False, backend=None, compact_hooks=False):
         self.preview = preview
         self.backend = backend
         from texture2ddecoder import decode_etc1, decode_pvrtc
@@ -373,6 +373,11 @@ class GuestGL:
             raise ValueError(
                 f"Expected 53 GDdNavi GLES import thunks, found {len(binds)}"
             )
+        if compact_hooks:
+            from oasis92_thunks import install
+
+            install(run.cpu, self.intercept, binds)
+            return
         for pc, ordinal, signature in binds:
             run.cpu.hook_add(
                 UC_HOOK_CODE, self.intercept, (ordinal, signature), begin=pc, end=pc
