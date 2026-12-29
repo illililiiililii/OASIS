@@ -125,7 +125,7 @@ def audit(tag):
     folder=ROOT/tag
     data=(folder/'closed89.json').read_bytes()
     r=json.loads(data)
-    assert r['stop']=='guest_stopped' and r['kind'] in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','inline90','fair90')
+    assert r['stop']=='guest_stopped' and r['kind'] in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90')
     assert r['advertised']==[1,2,3,4,5,6]
     for k in ('tls','guest_version','exit_seen','asc','media','restart','goodbye'):
         assert r[k] is True
@@ -150,14 +150,14 @@ def audit(tag):
     assert wave_bytes==r['wave_pcm'][0][1] and wave_bytes>0
     marks=spectral(folder/'synthetic.wav')
     assert r['wave'][-1][1:]==[6,44100,0] and r['wave'][-2][1:]==[12,44100,0]
-    if r['kind'] in ('exact','phases','cell','wire','lead','plane','retire','yield','inline90','fair90'):
+    if r['kind'] in ('exact','phases','cell','wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90'):
         sink=r['capture']
         assert sink['source']=='dma' and sink['source_span_frames']==marks['frames']
         assert all(not sink.get(k) for k in ('padded_frames','dropped_source_frames','malformed_buffers','output_errors'))
-        if r['kind'] in ('phases','cell','wire','lead','plane','retire','yield','inline90','fair90'):
+        if r['kind'] in ('phases','cell','wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90'):
             marks['phase_loss']=check_periods(sink,marks['frames'])
         marks['capture']=sink
-    if r['kind'] in ('wire','lead','plane','retire','yield','inline90','fair90'):
+    if r['kind'] in ('wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90'):
         from check89_wire import summarize
         marks['wire']=summarize(r)
     return dict(tag=tag,kind=r['kind'],digest=sha256(data).hexdigest(),synthetic=True,physical=False,

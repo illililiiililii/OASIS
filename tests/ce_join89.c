@@ -56,7 +56,7 @@ static unsigned WaitForSingleObject(unsigned h,unsigned timeout) {
 static void CloseHandle(unsigned h) {if(!exited||!h||closes&(1U<<h))bad=1;closes|=1U<<h;}
 static unsigned offered;
 static void Sleep(unsigned m){
-#ifdef OASIS_YIELD89
+#if defined(OASIS_YIELD89) || defined(OASIS_PRIME92) || defined(OASIS_GAP92)
     if(!m){
         if(!signalled || done || freed || closes || waits)bad=1;
         ++offered;
@@ -66,7 +66,8 @@ static void Sleep(unsigned m){
     if(m!=250)bad=1;
     ++sleeps;
 }
-static unsigned GetTickCount(void){return 10;}
+static unsigned now92=100;
+static unsigned GetTickCount(void){return now92;}
 int32_t InterlockedExchange(volatile int32_t *p,int32_t v){int32_t old=*p;*p=v;return old;}
 int32_t InterlockedCompareExchange(volatile int32_t *p,int32_t v,int32_t expected){
     int32_t old=*p;if(old==expected)*p=v;return old;
@@ -89,7 +90,7 @@ static int decode(const uint8_t *p,unsigned n,unsigned k,int16_t *dest) {
     return 4096;
 }
 int exercise(void) {
-#ifdef OASIS_YIELD89
+#if defined(OASIS_YIELD89) || defined(OASIS_PRIME92) || defined(OASIS_GAP92)
     scenario=1;
     Decode65 *failed=open65();
     LC50 broken={decode};
@@ -138,8 +139,39 @@ int exercise(void) {
         if (bad||!freed||!exited||closes!=518||waits!=1||sleeps)return 10;
     }
 #endif
-#ifdef OASIS_YIELD89
+#if defined(OASIS_YIELD89) || defined(OASIS_PRIME92) || defined(OASIS_GAP92)
     if(offered!=10)return 13;
+#endif
+#ifdef OASIS_GAP92
+    events=closes=freed=exited=done=waits=signalled=sleeps=invocations=bad=scenario=0;
+    Decode65 *test_gap=open65();
+    LC50 local={decode};
+    if(!test_gap)return 19;
+    const unsigned when[]={100,159,219,240,~0U-29,29,89};
+    const unsigned expected[]={11,11,12,12,13,13,14};
+    for(unsigned i=0;i<7;++i){
+        now92=when[i];
+        if(!queue65(test_gap,&local,0,0,&test,1,buffer))return 20;
+        if(!signalled || offered!=expected[i] || bad)return 21;
+        signalled=test_gap->pending=0;
+    }
+    join65(test_gap);
+    if(bad||!freed||invocations||offered!=14)return 22;
+#endif
+#ifdef OASIS_PRIME92
+    events=closes=freed=exited=done=waits=signalled=sleeps=invocations=bad=scenario=0;
+    Decode65 *probe=open65();
+    LC50 model={decode};
+    if(!probe)return 14;
+    for(unsigned i=0;i<6;++i){
+        /* Simulate owner collection between successful wakeups. */
+        if(!queue65(probe,&model,i/2,0,&test,1,buffer))return 15;
+        if(!signalled || offered!=11+i/2 || bad)return 16;
+        if(queue65(probe,&model,7,0,&test,1,buffer) || offered!=11+i/2)return 17;
+        signalled=probe->pending=0;
+    }
+    join65(probe);
+    if(bad||!freed||invocations||offered!=13)return 18;
 #endif
     return 0;
 }

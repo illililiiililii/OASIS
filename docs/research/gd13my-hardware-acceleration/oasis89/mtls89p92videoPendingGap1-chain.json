@@ -1,0 +1,29 @@
+{
+  "tag": "mtls89p92videoPendingGap1",
+  "digest": "0f25aef10a747be5c6101eff68edc8cd17a7ed7a4987d3b07762bd54d887db89",
+  "input_calls": 252,
+  "output_calls": 252,
+  "unsent_silent_frames": 0,
+  "full_to_empty": 3,
+  "first_sound": [
+    6144,
+    92160,
+    100352
+  ],
+  "linked": [
+    {
+      "block": 37,
+      "input": 100352,
+      "matched_calls": 2,
+      "dry_tick": 18201333,
+      "restart": 18202243,
+      "nonzero_call": 18203852,
+      "gain_after": 1,
+      "remaining": 939,
+      "peaks": [
+        32767,
+        15
+      ]
+    }
+  ]
+}

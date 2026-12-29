@@ -3,7 +3,13 @@
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_STAGE64) || !defined(OASIS_COMPACT54)
 #error Independent AAC trial is for the pinned PC profile only
 #endif
-#if defined(OASIS_YIELD89) && !defined(OASIS_JOIN89)
+#if defined(OASIS_GAP92) && (defined(OASIS_PRIME92) || !defined(OASIS_JOIN89))
+#error Gap test requires an independent guarded worker
+#endif
+#if (defined(OASIS_PRIME92) || defined(OASIS_GAP92)) && (defined(OASIS_YIELD89) || defined(OASIS_INLINE90))
+#error Exclusive PC worker trial
+#endif
+#if (defined(OASIS_YIELD89) || defined(OASIS_PRIME92)) && !defined(OASIS_JOIN89)
 #error One scheduling yield requires the PC worker retirement checks
 #endif
 #ifdef OASIS_JOIN89
@@ -128,6 +134,10 @@ static Decode65 *open65(void)
 {
     Decode65 *job = LocalAlloc(0x40, sizeof(*job));
     if (!job) return 0;
+#ifdef OASIS_PRIME92
+    /* START rejects the high bit. Session zero is valid. */
+    job->session = ~0U;
+#endif
     job->ready = CreateEventW(0, 0, 0, 0);
     job->done = CreateEventW(0, 0, 0, 0);
 #ifdef OASIS_JOIN89
@@ -146,15 +156,33 @@ static int queue65(Decode65 *job, LC50 *lc, unsigned session, unsigned slot,
                    const uint8_t *input, unsigned bytes, int16_t *output)
 {
     if (!job || job->pending || !bytes || bytes >= sizeof(job->input)) return 0;
+#ifdef OASIS_PRIME92
+    /* Only on the first AU of a new worker or changed START ID. Keep
+     * sustained audio, FIFO publication and all credits on the old path. */
+    const int first = job->session != session;
+#endif
     __builtin_memcpy(job->input, input, bytes);
     job->step = lc->step;
     job->session = session;
     job->slot = slot;
     job->output = output;
     job->bytes = bytes;
+#ifdef OASIS_GAP92
+    const unsigned previous = job->start;
+#endif
     job->start = GetTickCount();
     job->pending = 1;
-#ifdef OASIS_YIELD89
+#ifdef OASIS_GAP92
+    /* A gap of three output periods consumes most of the four-header
+     * reserve. Yield only on this handoff. Never wait for a future AU. */
+    const int sent = SetEvent(job->ready);
+    if (sent && job->start - previous >= 60U) Sleep(0);
+    return sent;
+#elif defined(OASIS_PRIME92)
+    const int sent = SetEvent(job->ready);
+    if (sent && first) Sleep(0);
+    return sent;
+#elif defined(OASIS_YIELD89)
     /* Offer one scheduling opportunity after a successful handoff. The
      * owner still checks completion before any mixer or credit operation. */
     if(!SetEvent(job->ready))return 0;

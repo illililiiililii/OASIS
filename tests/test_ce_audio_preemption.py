@@ -24,6 +24,8 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_join89.c')
         self.run_arm('ce_join89.c','-DOASIS_JOIN89')
         self.run_arm('ce_join89.c','-DOASIS_JOIN89','-DOASIS_YIELD89')
+        self.run_arm('ce_join89.c','-DOASIS_JOIN89','-DOASIS_PRIME92')
+        self.run_arm('ce_join89.c','-DOASIS_JOIN89','-DOASIS_GAP92')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_split70_snapshot(self):

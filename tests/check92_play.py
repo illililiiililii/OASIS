@@ -18,4 +18,7 @@ if __name__ == '__main__':
     tag, = sys.argv[1:]
     if not tag.startswith(('mtls89p92fault', 'mtls89p92video')):
         raise ValueError('isolated PC stream timing')
-    main(tag, 'retire', 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=FaultGuest)
+    mode = 'prime92' if tag.startswith('mtls89p92videoPendingPrime') else 'retire'
+    if tag.startswith('mtls89p92videoPendingGap'):
+        mode = 'gap92'
+    main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=FaultGuest)

@@ -301,7 +301,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None):
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        assert len(original)==len(dll)
+        assert len(original)==len(dll), ('PC image extent',len(original),len(dll))
         # Reuse the allocated chain. Truncation via writebytes on an existing
         # entry can leave pyfatfs pointing at the old, now-free cluster.
         with fs.openbin(dest,'r+') as stream:
@@ -334,13 +334,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     timed=sample=='stages' or hold or edge
     gain_probe=sample=='gain' or timed
     bus=sample=='bus' or gain_probe
-    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','inline90','fair90')):
+    if sample!='plain' and (not pilot or kind not in ('wire','plane','retire','yield','prime92','gap92','inline90','fair90')):
         raise ValueError('invalid PC pilot')
     virtual_video = tag.startswith('mtls89p92video')
-    if virtual_video and (kind != 'retire' or sample not in ('stages','pending') or home or renderer or art):
+    if kind == 'gap92' and not tag.startswith('mtls89p92videoPendingGap'):
+        raise ValueError('isolated gap trial only')
+    if kind == 'prime92' and not tag.startswith('mtls89p92videoPendingPrime'):
+        raise ValueError('isolated restart trial only')
+    if virtual_video and (kind not in ('retire','prime92','gap92') or sample not in ('stages','pending') or home or renderer or art):
         raise ValueError('separate PC planar test with synthetic media only')
     if (not __debug__ or not tag.isascii() or not tag.isalnum() or not tag.startswith('mtls89')
-            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
+            or kind not in ('reference','packed','exact','phases','cell','wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90') or lab.disk_usage(lab.WORK).free<=10<<30):
         raise ValueError('invalid PC-only peer tag, mode or storage budget')
     assert all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
@@ -354,8 +358,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                          sample in ('pending','stages')):
         raise ValueError('renderer trial is only for the isolated PC Home session')
     js,app=chain('enhanced' if home else 'delta89first' if art else 'base')
-    metered=kind in ('wire','lead','plane','retire','yield','inline90','fair90')
-    with (bench(kind if kind in ('lead','plane','retire','yield','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    metered=kind in ('wire','lead','plane','retire','yield','prime92','gap92','inline90','fair90')
+    with (bench(kind if kind in ('lead','plane','retire','yield','prime92','gap92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -377,6 +381,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             peer=Playback(ctx)
         else:
             peer=Pending89(ctx) if hold else Pilot(ctx) if pilot else Traced(ctx) if metered else Adts(ctx)
+        if virtual_video:
+            from check92_packets import pin as pin_packets, confirm
+            pin_packets(peer)
         peer.controller.packed_irq89=kind!='reference'
         machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
@@ -479,6 +486,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000
         if virtual_video:
             summary['host92']=service92.finish()
+            confirm([(x['bytes'],x['h264_sha256']) for x in peer.timing])
             assert summary['host92']['frames']==peer.acks==peer.frames
         if hold:
             assert peer.idle_requests>0
