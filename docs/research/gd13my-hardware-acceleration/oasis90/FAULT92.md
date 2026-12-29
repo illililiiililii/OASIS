@@ -46,3 +46,10 @@
 - [별도 가상폰](../../../../tests/check92_entry_play.py) Pending4 → PendingEntry1, 둘 다 4개 논리 CPU에 배정했다. 전체 279.827→271.317초, CPU 261.844→254.828초, AAC 0.1967→0.2080배속. ACK 중앙 555.445→517.335ms, 최대 1347.850→1460.557ms. 동시 사용자 창은 두 개에서 한 개로 줄었고 실폰의 영상 복호 방식도 달라졌다. 전체 차이를 모듈의 효과로 단정하지 않는다.
 - 입력과 출력 42장, AAC 66개, 안내 12개, 재합류와 종료, PC I420 누적 해시 및 버스까지 기존 5개 검산을 통과했다. 둘 다 처음 두 블록 위치 0·35의 버스 표식은 미검출이다. 추가 1/2048 감쇠 0회다.
 - 재현은 `pwsh -NoProfile -File tests/build92_walk.ps1 -Module entry`, `python -B -m unittest test_entry92 test_fault92 test_walk92 test_oasis89_snap test_oasis89_cp`, `python -B -m check92_entry` 순이다. 기존 원장을 읽는 명령은 `python -B -m check92_entry_report`다. 새 측정은 해당 실험의 고유 이름을 사용한다.
+
+## 22시 22분 KST · 최초 홈 추적
+
+[PC50 Entry921 결과](menu-entry92.json)는 기존 검사에서 실패했다. 가상폰·실폰 연결 없이 800×480의 지연 시점과 6개 조작 화면이 Fast, Fault921과 7장 모두 일치했다. 이전 Python과는 FM 시계의 두 픽셀이 다르다. 설정 8,118바이트 차이 0, 첫 LCD 23.504초, 내비 준비 249.435초, 경과 280.429초, CPU 265.875초였다. 홈→FM 첫 변화 887ms, 확정 5.504초다. 순정 화면 표시를 건너뛰지 않았다.
+
+- 실제 검사 시작 틱을 기준으로 순정 동의 수신 −1.272 가상초, O63 foreign −1.000초, 내비 준비 문자열 −0.680초, 늦음 판정 +16.121초, I30_HOME enter +24.754초, 라디오 수신 +28.787초, 조작 가능 확인 +30.715초였다. 이 값은 LCD 발행 시점에 수집된 로그의 관측 시각이다. 같은 사유가 반복될 때 출력하지 않으므로 25초 내내 동일한 창이 점유했다고 단정할 수 없다.
+- 재현 명령은 `python -B -m check92_entry_menu alone89mapEntry92X`다. 기존 기록 검산은 `python -B -c "from check92_entry_menu import report; print(report())"`다. 지연 판정과 화면 소유권, 두 번의 안정 관측을 유지한다.

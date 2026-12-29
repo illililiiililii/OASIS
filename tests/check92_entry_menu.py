@@ -44,3 +44,22 @@ if __name__=='__main__':
     if not __debug__ or not tag.isalnum() or not tag.startswith('alone89mapEntry92'):
         raise ValueError('new PC menu run required')
     run(tag,candidate=50,trial=Menu)
+
+def report(tag='alone89mapEntry921'):
+    """Preserve the original late-initial failure separately from frame checks."""
+    from check92_walk_report import compare, read, ROOT
+    if not __debug__:
+        raise ValueError('checks required')
+    result=compare(tag)
+    events=read(ROOT/tag/'entry92.json')
+    panel=read(ROOT/tag/'panel89.json')
+    assert events==sorted(events,key=lambda t:t[0]) and panel['tag']==tag
+    def first(key):
+        return next(t for t,i in events if WORDS[i]==key)
+    reference=panel['ready']
+    assert first(NAVIGATION_AGREED)<=first(NAVIGATION_READY)<=reference
+    assert first(b'I30_HOME enter')<=panel['events'][0]['tick']
+    result['observations_ms_from_ready']=[
+        [WORDS[i].decode('ascii'),round((t-reference)*1000/32768,2)] for t,i in events]
+    result['limit_observed_ms']=round((panel['late']-reference)*1000/32768,2) if panel['late'] else None
+    return result

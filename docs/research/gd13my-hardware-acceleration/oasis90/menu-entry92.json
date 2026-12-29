@@ -1,0 +1,129 @@
+{
+  "tag": "alone89mapEntry921",
+  "early": false,
+  "initial_guest_s": 30.715,
+  "settings_changed": 0,
+  "first_lcd_frame": 23.504,
+  "navigation_ready": 249.435,
+  "cpu_s": 265.875,
+  "elapsed_s": 280.4285,
+  "next_ms": [
+    887.4,
+    2417.69,
+    87.98,
+    110.52,
+    89.43
+  ],
+  "confirmed_ms": [
+    5504.08,
+    5149.89,
+    2242.22,
+    1777.89,
+    2248.18
+  ],
+  "comparison": {
+    "Time90Python": {
+      "identical": false,
+      "differences": {
+        "station": {
+          "rect": [
+            321,
+            16,
+            323,
+            17
+          ],
+          "n": 2
+        }
+      },
+      "navigation_ready_s": 310.8,
+      "cpu_s": 335.609,
+      "elapsed_s": 352.5242
+    },
+    "Time90Fast": {
+      "identical": true,
+      "differences": {},
+      "navigation_ready_s": 291.897,
+      "cpu_s": 314.234,
+      "elapsed_s": 330.1001
+    },
+    "Fault921": {
+      "identical": true,
+      "differences": {},
+      "navigation_ready_s": 264.678,
+      "cpu_s": 285.203,
+      "elapsed_s": 300.9686
+    }
+  },
+  "passed": false,
+  "observations_ms_from_ready": [
+    [
+      "O63 shot",
+      -23314.21
+    ],
+    [
+      "CMAP::APP_AGREE_NAVI2CUBIS()",
+      -1272.09
+    ],
+    [
+      "O63 foreign",
+      -1000.06
+    ],
+    [
+      "MAIN mode ACK from APP ---Request mode: 0x0,  Current App 0x2 <-- 0x2",
+      -680.02
+    ],
+    [
+      "I30_HOME enter",
+      24754.36
+    ],
+    [
+      "I30_HOME radio snapshot received",
+      28786.8
+    ],
+    [
+      "I30_HOME stock display preemption",
+      39716.06
+    ],
+    [
+      "I30_HOME leave",
+      39716.06
+    ],
+    [
+      "O63 child",
+      49349.03
+    ],
+    [
+      "O63 exposed",
+      49349.03
+    ],
+    [
+      "I30_HOME enter",
+      52629.33
+    ],
+    [
+      "I30_HOME radio snapshot received",
+      52629.33
+    ],
+    [
+      "I30_HOME leave",
+      57197.81
+    ],
+    [
+      "O63 child",
+      57197.81
+    ],
+    [
+      "O63 exposed",
+      57709.87
+    ],
+    [
+      "I30_HOME enter",
+      60230.1
+    ],
+    [
+      "I30_HOME radio snapshot received",
+      60230.1
+    ]
+  ],
+  "limit_observed_ms": 16121.43
+}

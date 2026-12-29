@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 22:28 KST · [PC50 초기 지연](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상 30.715초 실패, Fast 기준 7장 일치. [I420 복사](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md)는 이득 미확인. live7 실폰 창 유지.
+
 - 22:18 KST · [PC ARM 예외 진입](research/gd13my-hardware-acceleration/oasis90/FAULT92.md). PendingEntry1 42/66/12 및 종단 검산 통과. alone89mapEntry921에서 기존 홈·FM·지도 시간 제한과 PNG 확인 중. 실폰은 live7 유지.
 
 - 22:14 KST · [다음 bt-ready 창 종료 사유](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md). PC 전용 why92 분류 13개와 별도 COW 검증. 현재 실폰 창은 이전 external91이므로 재기동 없이 유지한다.

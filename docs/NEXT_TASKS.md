@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC 전용 색 변환 모델에서 I420→BGRA 전 바이트, GDI 표시, 승인·시간과 입력을 대조한다. 순정 안내 및 전경 창 안전 조건 유지.
+
 - 22:18 KST · Workspace/astra62/alone89mapEntry921의 panel89·time90·entry92와 7개 화면을 대조한다. 초기 홈 16초와 스냅샷 허용 조건을 유지하고 O63의 지도 표시 권한 변화 시점을 확인한다.
 
 - 22:14 KST · 다음 bt-ready 실행부터 O92 종료 분류를 확인한다. 정상 작동하는 기존 실폰 창의 연결을 종료하지 않는다. Workspace/astra92/videoPendingEntry1.out 및 같은 태그로 5개 검산 완료 확인.
