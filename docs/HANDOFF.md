@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 07시 KST · [PC52 retry94 실폰 BT→USB 안내→수동 재생](research/gd13my-hardware-acceleration/oasis90/SINK92.md). live16 연결 유지. AA 음악 중 TMAP 수동 이동. av95e 독립 CE 실행 중.
+
 - 06시 56분 KST · [PC52 병렬 조회 계수](research/gd13my-hardware-acceleration/oasis90/SPEED.md). 연결 성공과 병렬 조회 시작을 구별한다.
 
 - 06시 55분 KST · [PC52 DMB 무응답 원인 대조](research/gd13my-hardware-acceleration/oasis90/FEATURES.md). av95d 종료 시 카드 읽기와 로더 한 건이 진행 중이었다. 별도 RAM 배치 준비.
