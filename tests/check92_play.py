@@ -14,6 +14,30 @@ class FaultGuest(FastGuest):
             return super().run_window(seconds)
 
 
+class CombinedGuest(FaultGuest):
+    """PC-only. Preserve channel, timer and event order with all three adapters."""
+    def run_window(self, seconds):
+        from entry92_pc import vector_entry, PIN
+        if type(self.phone_port) is not Pending89 or not self.phone_port.paired92:
+            raise ValueError('paired offline pilot required')
+        with vector_entry(self.cpu) as dispatch:
+            report=super().run_window(seconds)
+            assert self.cpu._entry92 is dispatch
+        self.entry92_pin=PIN
+        return report
+
+
+class SourcesGuest(CombinedGuest):
+    def run_window(self, seconds):
+        from oasis92_sources import packed_sources, routed_sources
+        controller=self.irq_controller
+        with packed_sources(controller) as installed:
+            result=super().run_window(seconds)
+            routed=routed_sources(controller)
+            self.source92=dict(installed=sorted(installed),routed=routed)
+        return result
+
+
 if __name__ == '__main__':
     tag, = sys.argv[1:]
     if not tag.startswith(('mtls89p92fault', 'mtls89p92video')):
@@ -31,4 +55,7 @@ if __name__ == '__main__':
         mode = 'uydirect92'
     if tag.startswith('mtls89p92videoPendingDrain'):
         mode = 'drain92'
-    main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=FaultGuest)
+    guest=CombinedGuest if tag.startswith('mtls89p92videoPendingDrainPairRowsCombined') else FaultGuest
+    if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSources'):
+        guest=SourcesGuest
+    main(tag, mode, 'pending' if tag.startswith('mtls89p92videoPending') else 'stages', guest=guest)

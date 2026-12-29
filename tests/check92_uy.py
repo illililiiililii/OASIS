@@ -40,7 +40,8 @@ def compare(tag):
     if not tag.isalnum() or not (drain or direct or tag.startswith(prefix+'UY')):
         raise ValueError('new PC test required')
     expected=reference()
-    page=tag.startswith(prefix+'DrainPairPage')
+    combined=tag.startswith(prefix+'DrainPairRowsCombined')
+    page=combined or tag.startswith(prefix+'DrainPairPage')
     rows=tag.startswith(prefix+'DrainPairRows')
     paired=page or rows or tag.startswith(prefix+'DirectPair')
     base=prefix+('DrainPair2' if paired else 'Sync1' if direct else '4')
@@ -48,7 +49,19 @@ def compare(tag):
     if rows:
         from build92_rows import ROWS
         trial=read(ROOT/tag/'closed89.json')
-        assert trial['rows92']==ROWS and 'page92' not in trial
+        assert trial['rows92']==ROWS and ('page92' in trial)==combined
+        if combined:
+            from entry92_pc import PIN as entry_pin
+            assert trial['entry92']==entry_pin and 'entry92' not in read(ROOT/base/'closed89.json')
+            if tag.startswith(prefix+'DrainPairRowsCombinedSources'):
+                assert trial['source92']['installed']==sorted(
+                    ['I2cBus']*2+['EmptyMcSpi']*2+['CameraIsp','ReadOnlyHsMmc']+['SdMaIrq']*4)
+                assert set(trial['source92']['routed'])<=set((56,57,65,66,24,83,86,94,12,13,14,15))
+                assert trial['source92']['routed']
+            else:
+                assert 'source92' not in trial
+        else:
+            assert 'entry92' not in trial
         assert 'rows92' not in read(ROOT/base/'closed89.json')
     if page:
         from page92_pc import PIN

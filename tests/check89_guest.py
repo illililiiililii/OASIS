@@ -411,6 +411,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from host92_video import VideoDevice
             fixture=build(color=color,packed=packed)
         rows92=tag.startswith('mtls89p92videoPendingDrainPairRows')
+        combined=tag.startswith('mtls89p92videoPendingDrainPairRowsCombined')
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
@@ -434,7 +435,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         if virtual_video:
             assert type(peer) is (Pending89 if hold else Pilot) and machine.phone_port is peer
-            page_trial=tag.startswith('mtls89p92videoPendingDrainPairPage')
+            page_trial=combined or tag.startswith('mtls89p92videoPendingDrainPairPage')
             if page_trial:
                 assert peer.paired92 and kind=='drain92' and packed
             service92=VideoDevice(machine,fixture,color=color,packed=packed,page_trial=page_trial,
@@ -535,7 +536,14 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             summary['host92']=service92.finish()
             if rows92:
                 from build92_rows import ROWS
-                assert peer.paired92 and not page_trial
+                assert peer.paired92 and page_trial==combined
+                if combined:
+                    from entry92_pc import PIN as entry_pin
+                    assert machine.entry92_pin==entry_pin
+                    summary['entry92']=machine.entry92_pin
+                    if tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSources'):
+                        assert machine.source92['installed'] and machine.source92['routed']
+                        summary['source92']=machine.source92
                 summary['rows92']=ROWS
             if page_trial:
                 from page92_pc import PIN as page_pin

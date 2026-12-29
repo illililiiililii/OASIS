@@ -61,3 +61,10 @@
 - [별도 CE](page-ce92.json)에서 DrainPair2와 DrainPairPage1을 비교했다. 첫 32장과 재합류 10장, AAC 66개와 안내 12개다. DMA와 믹서 출력은 각각 192/192, 198/198건 일치했다. 42개 입력과 42개 합성 화면, I420과 UYVY 및 5개 검산 통과. 두 경우 모두 0·35번 표식 미검출, 39번 추가 감쇠가 남았다.
 - 42장 누계에서 복호 서비스 646.481→328.399ms, 색상 요청 1034.611→929.967ms였다. ACK 중앙 308.316→281.108ms, 최대 1106.480→1391.185ms, 전체 261.009→275.731초, CPU 247.531→261.688초, AAC 0.162→0.161배속이다. 실폰 창과 동시 실행 중인 단발 측정이다. 전체 개선으로 판정하지 않고 사용자 경로와 제품에서는 제외한다.
 - 재현은 `pwsh -NoProfile -File tests/build92_walk.ps1 -Module page`, `python -B -m check92_page`, `pwsh -NoProfile -File tests/run92_compare.ps1 -Mode DrainPairPage -Number 1 -VerifyOnly` 및 `python -B -m check92_tail DrainPair2 DirectPair1 DrainPairPage1` 순이다. 새 실행 시 중복되지 않는 번호를 쓰고 VerifyOnly를 뺀다.
+
+## 2026-12-30 00시 44분 KST · 장치별 IRQ 검사
+
+- [가상 PC 시험 전용](../../../../tools/oasis92_sources.py)에서 두 I²C, 두 McSPI, SDMA 4개 선, ISP와 HSMMC의 상태 판정만 묶어 읽는다. I²C의 활성 입출력 방향과 하위 5비트, ISP의 상태와 활성 비트, MMC의 상태와 두 마스크를 매번 읽는다. 이전 상태를 캐시하지 않는다. 기존 INTC 호출 순서, 마스크, 타이머 래치, USB와 DMA 93, 쓰기·카메라 완료 처리와 IRQ 검사 주기를 그대로 유지한다. 기존 동작을 계측하는 장치에는 적용하지 않는다.
+- [기존·후보 대조](../../../../tests/test_sources92.py)에서 무작위 장치 조합 1024개와 I²C 8192개, 마스크·리셋과 W1C 순서, 이전 메서드 복귀를 검증했다. 실제 boot_devices 구성에서도 USB DMA 93이 따로 유지됐다. 관련 시험 50개 통과. [혼합 장치 측정](sources92.json)에서 64가지 상태와 32,768회 전체 순회씩 ABBAABBA를 시행했다. 순회당 스레드 CPU 중앙값은 13.113→5.484μs, 벽시계 중앙값은 13.979→5.489μs다. 장치가 모두 활성화된 독립 수치다.
+- ARM 행 복사, PC 페이지 변환, 예외 진입을 결합한 DrainPairRowsCombined1은 연결에 실패했다. 인증 중 42,269틱이 경과했다. 약 1290ms에 해당한다. 호스트에서 경과한 시간은 약 4627ms, 검사에 들어간 UTC 차이는 4000ms였다. 허용 차이 2000ms 초과로 세션이 종료된 직후 검증기가 거부했다. 서비스 탐색과 미디어 전송은 없었다. 별도 Python 표본 도구는 유효한 스택 표본이 없어 원인 분석에서 제외한다. 세션의 기존 시계와 안전 검사를 변경하지 않았다.
+- 재현은 `python -B -m check92_sources` 및 `pwsh -NoProfile -File tests/run92_compare.ps1 -Mode DrainPairRowsCombinedSources -Number N`으로 수행한다. N은 새 관측 번호다. 1번은 이미 사용했다. 기존 파일을 덮어쓰지 않는다.

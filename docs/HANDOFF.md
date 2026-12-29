@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 00:47 KST · [장치 IRQ](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상폰 DrainPairRowsCombined1은 시계 검사 실패. 장치 읽기 개선 후보 DrainPairRowsCombinedSources1은 00:44에 별도로 시작했다. 중복 실행 금지.
+
 - 00:36 KST · [실폰 출력](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 지도와 일시정지·재개 직접 확인. 원래 TMAP 메뉴와 두 창 유지. 휴대폰과 USB를 점유한 live10을 보존한다.
 
 - 00:26 KST · [사용자 창 2개](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) live11은 왼쪽 bt-rows 대기 홈, live10은 오른쪽 실폰 AA 유지. 둘 다 사용자용이다.
