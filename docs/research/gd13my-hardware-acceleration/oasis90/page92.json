@@ -1,0 +1,129 @@
+{
+  "sha256": "5b526e4ce96ea0faf217ecb9236a3fae6e4ce4b53a338a6b14d2fc23c2080fef",
+  "cases": [
+    {
+      "split": false,
+      "pictures_per_batch": 8,
+      "batches": [
+        {
+          "native": false,
+          "wall_ms": 26.4416,
+          "cpu_ms": 25.3906
+        },
+        {
+          "native": true,
+          "wall_ms": 14.3744,
+          "cpu_ms": 13.6719
+        },
+        {
+          "native": true,
+          "wall_ms": 14.2612,
+          "cpu_ms": 13.6719
+        },
+        {
+          "native": false,
+          "wall_ms": 26.245,
+          "cpu_ms": 25.3906
+        },
+        {
+          "native": false,
+          "wall_ms": 25.793,
+          "cpu_ms": 23.4375
+        },
+        {
+          "native": true,
+          "wall_ms": 14.2058,
+          "cpu_ms": 13.6719
+        },
+        {
+          "native": true,
+          "wall_ms": 14.3583,
+          "cpu_ms": 15.625
+        },
+        {
+          "native": false,
+          "wall_ms": 24.8161,
+          "cpu_ms": 17.5781
+        }
+      ],
+      "pages": 727,
+      "physical_spans": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "digest": "373fd454d546a8324d6bf52c67fd14f3a838577a8019a8d9e3ed62b2b478f519",
+      "median_wall_ms": [
+        26.019,
+        14.3098
+      ],
+      "median_cpu_ms": [
+        24.414,
+        13.6719
+      ]
+    },
+    {
+      "split": true,
+      "pictures_per_batch": 8,
+      "batches": [
+        {
+          "native": false,
+          "wall_ms": 29.0039,
+          "cpu_ms": 29.2969
+        },
+        {
+          "native": true,
+          "wall_ms": 14.1584,
+          "cpu_ms": 11.7188
+        },
+        {
+          "native": true,
+          "wall_ms": 13.9819,
+          "cpu_ms": 13.6719
+        },
+        {
+          "native": false,
+          "wall_ms": 29.0835,
+          "cpu_ms": 29.2969
+        },
+        {
+          "native": false,
+          "wall_ms": 28.4796,
+          "cpu_ms": 27.3438
+        },
+        {
+          "native": true,
+          "wall_ms": 14.5127,
+          "cpu_ms": 15.625
+        },
+        {
+          "native": true,
+          "wall_ms": 14.5136,
+          "cpu_ms": 13.6719
+        },
+        {
+          "native": false,
+          "wall_ms": 31.3063,
+          "cpu_ms": 27.3438
+        }
+      ],
+      "pages": 727,
+      "physical_spans": [
+        269,
+        269,
+        1,
+        1
+      ],
+      "digest": "0e4bedffb11fc6a6588cb3553834dfb2ab1b7817de18721edb87fcc980008283",
+      "median_wall_ms": [
+        29.0437,
+        14.3356
+      ],
+      "median_cpu_ms": [
+        28.3204,
+        13.6719
+      ]
+    }
+  ]
+}

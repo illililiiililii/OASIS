@@ -81,7 +81,7 @@ class Planar:
             raise ValueError('unconsumed video')
 
 
-def ranges(guest, va, size, write=False):
+def ranges(guest, va, size, write=False, *, pages=None):
     """Map each live page on the stopped ARM thread, then coalesce adjacent RAM."""
     if va < 4096 or not 0 < size <= INPUT + OUTPUT or va+size > 1 << 32:
         raise ValueError('guest range')
@@ -90,7 +90,7 @@ def ranges(guest, va, size, write=False):
     result = []
     while size:
         length = min(4096-(va & 4095), size)
-        loc = translate(cpu, va)
+        loc = translate(cpu, va) if pages is None else pages.resolve(cpu,va)
         if (not loc or loc.physical is None or not guest.contains_ram(loc.physical,length)
                 or abort_status(cpu, loc, cpsr, write=write, fetch=False)):
             raise ValueError('inaccessible guest page')
@@ -133,7 +133,7 @@ def disjoint(*buffers):
 
 class VideoDevice:
     def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False,
-                 direct_desktop=False):
+                 direct_desktop=False, page_trial=False):
         # The desktop opts in to just the synchronous pinned UYVY producer.
         # The BGRA experiment and the offline digest path remain separate.
         if (not __debug__ or (color and desktop and not direct_desktop) or
@@ -144,6 +144,12 @@ class VideoDevice:
                 (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
                 (4232,4096,12304,12336 if color else 0)):
             raise ValueError('unreviewed video fixture')
+        self.pages = None
+        if page_trial:
+            if desktop or not packed:
+                raise ValueError('isolated packed test only')
+            from page92_pc import Pages
+            self.pages = Pages(guest.cpu)
         self.packed = packed
         self.convert = None
         if color:
@@ -168,6 +174,9 @@ class VideoDevice:
         self.digest = None if desktop else sha256()
         self.rejected = 0
 
+    def mapping(self,va,size,write=False):
+        return ranges(self.guest,va,size,write,pages=self.pages)
+
     def bind(self, cpu, lr):
         if cpu is not self.guest.cpu or self.thread != get_ident():
             raise RuntimeError('wrong ARM owner')
@@ -180,7 +189,7 @@ class VideoDevice:
         with pefile.PE(data=self.fixture.data) as pe:
             code = pe.get_memory_mapped_image(ImageBase=base)[4096:4096+(1052 if self.packed else 924 if self.convert else 772)]
         try:
-            page = ranges(self.guest, entry, len(code))
+            page = self.mapping(entry, len(code))
         except ValueError:
             return  # unrelated caller, no registration
         if len(page) != 1 or cpu.mem_read(*page[0]) != code:
@@ -206,10 +215,10 @@ class VideoDevice:
             return
         if msg != self.base+self.fixture.mailbox:
             return  # another address space
-        code = ranges(self.guest,address,len(self.code))
+        code = self.mapping(address,len(self.code))
         if len(code) != 1 or cpu.mem_read(*code[0]) != self.code:
             raise ValueError('replaced fixture')
-        box, = ranges(self.guest,msg,JOB.size,True)
+        box, = self.mapping(msg,JOB.size,True)
         abi, op, seq, ptr, length, dest, capacity, result = JOB.unpack(cpu.mem_read(*box))
         if (abi != ABI or capacity != OUTPUT or ptr+INPUT != dest or result
                 or length > INPUT or bool(length) != (op == 2)):
@@ -217,7 +226,7 @@ class VideoDevice:
         if op == 1:
             if self.owner is not None or seq:
                 raise ValueError('overlapping session')
-            buffers = ranges(self.guest, ptr, INPUT+OUTPUT, True)
+            buffers = self.mapping(ptr, INPUT+OUTPUT, True)
             disjoint(code, [box], buffers)
             self.owner = (ptr, box, buffers)
             self.codec = Planar()
@@ -227,7 +236,7 @@ class VideoDevice:
         elif not self.owner or self.owner[:2] != (ptr,box):
             raise ValueError('unknown lease')
         elif op == 2 and seq == self.codec.frames + 1:
-            current = ranges(self.guest,ptr,INPUT+OUTPUT,True)
+            current = self.mapping(ptr,INPUT+OUTPUT,True)
             if current != self.owner[2]:
                 raise ValueError('changed buffer lease')
             data = list(section(current,0,length))
@@ -266,10 +275,10 @@ class VideoDevice:
         """A synchronous painting request uses its own box, after decoder open."""
         if self.owner is None or not self.codec or self.thread != get_ident():
             raise ValueError('no active session')
-        code = ranges(self.guest,address,len(self.code))
+        code = self.mapping(address,len(self.code))
         if len(code)!=1 or cpu.mem_read(*code[0])!=self.code:
             raise ValueError('replaced color fixture')
-        box, = ranges(self.guest,msg,JOB.size,True)
+        box, = self.mapping(msg,JOB.size,True)
         abi,op,seq,src,length,dst,size,result = JOB.unpack(cpu.mem_read(*box))
         expected = (ABI,5,self.codec.frames,OUTPUT,768000,0) if self.packed else (ABI,4,0,OUTPUT,1536000,0)
         if ((abi,op,seq,length,size,result)!=expected or
@@ -279,8 +288,8 @@ class VideoDevice:
         if self.packed and (src!=ptr+INPUT or not seq or seq<=self.last_color or self.codec.failed or
                             self.colors+self.color_miss>=self.decoded):
             raise ValueError('no fresh I420 picture')
-        if (ranges(self.guest, ptr, INPUT+OUTPUT,True)!=lease or
-                ranges(self.guest,self.base+self.fixture.mailbox,JOB.size,True)!=[decoder_box] or
+        if (self.mapping(ptr, INPUT+OUTPUT,True)!=lease or
+                self.mapping(self.base+self.fixture.mailbox,JOB.size,True)!=[decoder_box] or
                 decoder_box[0]+JOB.size!=box[0]):
             raise ValueError('changed color lease')
         # A decoded picture can be skipped by stock preemption. Counting
@@ -290,9 +299,9 @@ class VideoDevice:
         # A worker's new destination may need a genuine CE demand fault.
         # Return 0 without any writes; the ARM painter will handle the fault.
         try:
-            data = list(section(lease,INPUT,length)) if self.packed else ranges(self.guest,src,length)
-            target = (ranges(self.guest,dst,size//2,True)+
-                      ranges(self.guest,dst+size//2,size//2,True))
+            data = list(section(lease,INPUT,length)) if self.packed else self.mapping(src,length)
+            target = (self.mapping(dst,size//2,True)+
+                      self.mapping(dst+size//2,size//2,True))
         except ValueError:
             self.color_miss += 1
             return

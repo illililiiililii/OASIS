@@ -28,6 +28,13 @@ static uc_err cp(const Reader *r, uc_engine *u, unsigned crn, unsigned opt, uint
     return rc;
 }
 
+#if defined(OASIS_READ_PAGE_ONLY)
+/* Resolve the supplied address. No instruction fetch or CPU register writes. */
+__declspec(dllexport) int oasis_page92(const Reader *r, uc_engine *u, Stop *out, uint32_t va)
+{
+    uc_err rc;
+    *out=(Stop){0,va,0,0,0,0,0,0,0};
+#else
 __declspec(dllexport) int oasis_observe92(const Reader *r, uc_engine *u, Stop *out)
 {
     int ids[]={UC_ARM_REG_CPSR,UC_ARM_REG_PC,UC_ARM_REG_LR};
@@ -36,6 +43,7 @@ __declspec(dllexport) int oasis_observe92(const Reader *r, uc_engine *u, Stop *o
     uc_err rc=r->batch(u,ids,addresses,3);
     if(rc)return rc;
     *out=(Stop){(uint32_t)v[0],(uint32_t)v[1],(uint32_t)v[2],0,0,0,0,0,0};
+#endif
     uint32_t ctrl=0, sctlr=0, table=0;
     if((rc=cp(r,u,2,2,&ctrl))!=0)return rc;
     if(ctrl&0x80000000u)return 0;
@@ -70,6 +78,8 @@ __declspec(dllexport) int oasis_observe92(const Reader *r, uc_engine *u, Stop *o
     default:
         return 0;
     }
+#if !defined(OASIS_READ_PAGE_ONLY)
     if(!(out->cpsr&0x20) && !r->mem(u,out->pa,&out->op,4))out->valid=1;
+#endif
     return 0;
 }

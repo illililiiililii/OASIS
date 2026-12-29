@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:58 KST · [페이지 조회 대조](research/gd13my-hardware-acceleration/oasis90/FAULT92.md) 가상 CE 출력 42장, 믹서 198건 일치. 최장 ACK와 전체 시간이 늘어 사용자 창에는 미적용.
+
 - 23:53 KST · [종료 대조](research/gd13my-hardware-acceleration/oasis90/TAIL92.md) DirectPair1에서 입력 1,376프레임과 믹서 출력 2,080프레임 유실 확인. DrainPair2에서는 둘 다 0. 가상폰 시험 한정.
 
 - 23:49 KST · [live10](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) PC 색상 변환 창에서 실폰 AA와 TMAP, 음악 일시정지와 재개 확인. 기존 live8은 정상 종료됨. 현재 창 유지.

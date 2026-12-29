@@ -1,6 +1,6 @@
 # Build one host-only ARM model helper. Keep source, output and intermediates separate.
 [CmdletBinding()]
-param([ValidateSet('walk','entry','color')][string]$Module='walk')
+param([ValidateSet('walk','entry','color','page')][string]$Module='walk')
 $ErrorActionPreference='Stop'
 $home92=Split-Path (Split-Path $PSScriptRoot)
 $source=Join-Path $PSScriptRoot "pc92_$Module.c"

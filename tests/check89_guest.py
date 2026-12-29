@@ -423,7 +423,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         if virtual_video:
             assert type(peer) is (Pending89 if hold else Pilot) and machine.phone_port is peer
-            service92=VideoDevice(machine,fixture,color=color,packed=packed,
+            page_trial=tag.startswith('mtls89p92videoPendingDrainPairPage')
+            if page_trial:
+                assert peer.paired92 and kind=='drain92' and packed
+            service92=VideoDevice(machine,fixture,color=color,packed=packed,page_trial=page_trial,
                                   native=tag.startswith('mtls89p92videoPendingColorFast'))
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
@@ -519,6 +522,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 assert len(elapsed89)==1 and abs(elapsed89[0][0]-elapsed89[0][1])<=2000
         if virtual_video:
             summary['host92']=service92.finish()
+            if page_trial:
+                from page92_pc import PIN as page_pin
+                assert service92.pages is not None
+                summary['page92']=page_pin
             if getattr(peer,'paired92',False):
                 summary['resume_input92']=dict(first=32,second=10)
             confirm([(x['bytes'],x['h264_sha256']) for x in peer.timing])

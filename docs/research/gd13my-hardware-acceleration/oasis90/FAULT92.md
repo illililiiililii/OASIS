@@ -53,3 +53,11 @@
 
 - 실제 검사 시작 틱을 기준으로 순정 동의 수신 −1.272 가상초, O63 foreign −1.000초, 내비 준비 문자열 −0.680초, 늦음 판정 +16.121초, I30_HOME enter +24.754초, 라디오 수신 +28.787초, 조작 가능 확인 +30.715초였다. 이 값은 LCD 발행 시점에 수집된 로그의 관측 시각이다. 같은 사유가 반복될 때 출력하지 않으므로 25초 내내 동일한 창이 점유했다고 단정할 수 없다.
 - 재현 명령은 `python -B -m check92_entry_menu alone89mapEntry92X`다. 기존 기록 검산은 `python -B -c "from check92_entry_menu import report; print(report())"`다. 지연 판정과 화면 소유권, 두 번의 안정 관측을 유지한다.
+
+## 23시 58분 KST · 영상 버퍼의 주소 확인
+
+- 가상폰의 동기식 PC UYVY 경로에만 페이지 읽기 실험을 추가했다. [기존 ARM 변환기](../../../../tests/pc92_walk.c)의 자료 읽기만 사용한다. 명령어를 읽지 않는다. 각 페이지에서 같은 CP15와 현재 표를 읽고 Python에서 접근 권한, 물리 RAM, 코드, 중첩 및 소유권을 다시 검사한다. 변환 결과를 캐시하지 않는다. 일반 walk 모듈의 기존 해시와 page 모듈의 재빌드 해시가 각각 고정값과 일치했다.
+- [분리 측정](page92.json)은 한 장에 727개 조회, 한 묶음 8장, ABBAABBA 순서다. 벽시계 중앙값은 연속 물리 메모리에서 26.019→14.310ms, 분산 배치에서 29.044→14.336ms였다. 매회 주소 및 연속 구간을 전부 대조했다. 페이지·예외·영상·음향 관련 회귀 52개 통과.
+- [별도 CE](page-ce92.json)에서 DrainPair2와 DrainPairPage1을 비교했다. 첫 32장과 재합류 10장, AAC 66개와 안내 12개다. DMA와 믹서 출력은 각각 192/192, 198/198건 일치했다. 42개 입력과 42개 합성 화면, I420과 UYVY 및 5개 검산 통과. 두 경우 모두 0·35번 표식 미검출, 39번 추가 감쇠가 남았다.
+- 42장 누계에서 복호 서비스 646.481→328.399ms, 색상 요청 1034.611→929.967ms였다. ACK 중앙 308.316→281.108ms, 최대 1106.480→1391.185ms, 전체 261.009→275.731초, CPU 247.531→261.688초, AAC 0.162→0.161배속이다. 실폰 창과 동시 실행 중인 단발 측정이다. 전체 개선으로 판정하지 않고 사용자 경로와 제품에서는 제외한다.
+- 재현은 `pwsh -NoProfile -File tests/build92_walk.ps1 -Module page`, `python -B -m check92_page`, `pwsh -NoProfile -File tests/run92_compare.ps1 -Mode DrainPairPage -Number 1 -VerifyOnly` 및 `python -B -m check92_tail DrainPair2 DirectPair1 DrainPairPage1` 순이다. 새 실행 시 중복되지 않는 번호를 쓰고 VerifyOnly를 뺀다.
