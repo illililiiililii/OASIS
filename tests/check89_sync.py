@@ -45,6 +45,7 @@ STATUS93={'Screen93'+label+at:('enhanced',mode,at,'path')
 # Separate PC52 desktop timeline. Do not retime the stock-contact trials.
 DESKTOP93={'Desktop93'+label+'26':STATUS93['Screen93'+label+'26']
            for label in ('Base','Early','Boot')}
+DESKTOP93['Desktop95Media26']=('enhanced','media95','26','path')
 STATUS93.update(DESKTOP93)
 PROFILES.update(STATUS93)
 

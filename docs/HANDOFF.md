@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- PC52 가상 CE에서만 RBMedia 첫 86개 배치를 바꿔 av95d의 AM → DMB 36초 이상 정체를 av95e에서 해소했다. 간격·버튼·본문 비교 기준은 그대로다. Desktop95Media26 후방 시험 진행 중.
+
 - PC52 bt-navi95는 외부 음악 중 안내 요청을 구분하는 시험판이다. 현재 live16은 bt-retry94로 연결을 유지한다. 실폰 소프트웨어 복구는 같은 폰과 포트의 유휴·해제 확인 뒤에만 한다.
 
 - 07시 KST · [PC52 retry94 실폰 BT→USB 안내→수동 재생](research/gd13my-hardware-acceleration/oasis90/SINK92.md). live16 연결 유지. AA 음악 중 TMAP 수동 이동. av95e 독립 CE 실행 중.

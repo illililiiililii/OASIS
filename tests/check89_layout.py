@@ -151,7 +151,16 @@ if __name__=='__main__':
     verify()
 
 
+MEDIA95='01d6e604e73f93543a7286a36a97f2db03e144c0761a2f60da23e9c70f8b2ba7'
+# Ten additional .061 records requested by the AM -> DMB path in av95-4.
+DMB95=(589,29,33,167,123,64,497,80,117,528)
+
+
 def av_order(mode):
+    if mode=='media95':
+        order=av_order('boot')+list(DMB95)
+        assert len(order)==len(set(order))==86
+        return order
     if mode=='hot':return ()
     if mode not in ('front','boot'):raise ValueError('unknown ordering control')
     order=[178,177,674]

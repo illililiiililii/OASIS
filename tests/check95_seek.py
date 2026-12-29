@@ -34,9 +34,8 @@ def run(number,mode='base'):
             import check89_layout
             from check95_loads import sequence
             order=sequence()
-            with patch.object(check89_layout,'av_order',return_value=order) as setup:
-                updated,proof,revised=check89_layout.hot(image,parts,overlay,app,mode='media95')
-                setup.assert_called_once_with('media95')
+            assert check89_layout.av_order('media95')==order and check89_layout.MEDIA95==EARLY
+            updated,proof,revised=check89_layout.hot(image,parts,overlay,app,mode='media95')
             assert proof['source']==SOURCE89 and proof['result']==EARLY
             assert proof['untouched']==124 and revised==app|{TARGET:bytes.fromhex(EARLY)}
             assert updated.keys()>=overlay.keys()

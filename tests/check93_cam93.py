@@ -2,14 +2,14 @@
 from hashlib import sha256
 import sys
 
-from check89_layout import TARGET,describe,hot
+from check89_layout import TARGET,describe,hot,MEDIA95
 from check89_live import chain,lab,config,mount,PREF,read_files,read_sectors,v
 from check89_renderer import install,NAV,STATUS_PIN
 from check89_sync import STATUS93,main
 from oasis89_hot import REORDERED89,SOURCE89
 
 BOOT='9608dcb4b2f7ef07562099a13a85a05b79a9dbe1b11ad223ff96998b3e309a4d'
-PINS={'original':SOURCE89,'hot':REORDERED89,'boot':BOOT}
+PINS={'original':SOURCE89,'hot':REORDERED89,'boot':BOOT,'media95':MEDIA95}
 
 
 def overlay(image,parts,sectors,app,mode,proof):

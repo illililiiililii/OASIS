@@ -48,7 +48,7 @@ def match_trace(folder,proof):
     if meta['profile'] in ('rear89','select89','first89'):
         from oasis89_hot import REORDERED89
         assert sha256(body).hexdigest()==REORDERED89
-    if meta['mode'] in ('hot','front','boot'):
+    if meta['mode'] in ('hot','front','boot','media95'):
         from check89_layout import av_order
         body=reorder(body,meta['layout_proof']['source'],prefix=av_order(meta['mode']))
         assert sha256(body).hexdigest()==meta['layout_proof']['result']
