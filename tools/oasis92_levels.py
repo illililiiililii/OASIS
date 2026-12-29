@@ -121,10 +121,56 @@ def open_meters(owner,receiver):
     return key,(bt,ce,master)
 
 
+class Recent:
+    """Only validated, contiguous windows for a single endpoint and session pair."""
+    limit=30
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self.previous=self.end=None
+        self.rows=()
+
+    def add(self,key,start,end,trace):
+        if not key or len(trace)!=20 or any(v not in range(8) for v in trace) or not .75<=end-start<=3:
+            self.clear()
+            raise ValueError('incomplete observation')
+        if key!=self.previous or self.end is None or not 0<=start-self.end<=.75:
+            self.clear()
+        self.previous,self.end=key,end
+        # A row represents exactly 20 concurrent reads, not a rounded second.
+        self.rows=(*self.rows[-(self.limit-1):],(end,trace))
+
+
+def lane_summary(trace,lane):
+    mask=1<<lane
+    total=sum(bool(x&mask) for x in trace)
+    unmatched=sum(bool(x&mask) and not x&(3 if lane==2 else 4) for x in trace)
+    return total,unmatched
+
+
+def summary_text(rows,selection=None):
+    if not rows:
+        return '최근 30구간   ·   막대를 선택하면 해당 구간의 신호를 확인할 수 있습니다.'
+    if selection is not None:
+        for i,(end,trace) in enumerate(reversed(rows)):
+            if end==selection:
+                parts=['방금' if not i else f'{i}구간 전']
+                for lane,label in enumerate(('BT','CE','출력')):
+                    n,miss=lane_summary(trace,lane)
+                    parts.append(f'{label} {n}/20  단독 {miss}회')
+                return '     '.join(parts)+'     ·     다시 누르면 전체'
+    totals=[sum(lane_summary(t,k)[1] for _,t in rows) for k in range(3)]
+    return (f'최근 {len(rows)}구간    ·    BT 수신만 {totals[0]}회     CE 수신만 {totals[1]}회'
+            f'     출력만 {totals[2]}회    ·    막대를 눌러 상세 보기')
+
+
 class Window:
     """Each observation is independent. Never combine two endpoint lifetimes."""
     def __init__(self,owner,receiver):
         self.pair=(owner,receiver)
+        self.recent=Recent()
         self.reset()
 
     def reset(self):
@@ -143,15 +189,87 @@ class Window:
             result=signals(self.samples)
             if current(*self.pair)[0]!=self.key:
                 raise ValueError('device changed')
-            if not .75<=monotonic()-self.since<=3:
-                raise ValueError('sample timing')
+            row=timeline(self.samples)
+            self.recent.add(self.key,self.since,monotonic(),row)
         except Exception:
+            self.recent.clear()
             self.reset()
             raise
-        row=timeline(self.samples)
         self.reset()
         self.trace=row
         return result
+
+
+class Monitor:
+    """COM stays on a dedicated worker. Transfer only validated numeric snapshots."""
+    def __init__(self,pid):
+        import comtypes  # Initial package import belongs to the main thread.
+        from threading import Event,Lock,Thread
+        self.stop=Event()
+        self.guard=Lock()
+        self.pending=None
+        self.trace=()
+        self.rows=()
+        self.thread=Thread(target=self.run,args=(pid,comtypes),name='OASIS output',daemon=False)
+        self.thread.start()
+
+    def publish(self,value):
+        with self.guard:
+            if not self.stop.is_set():
+                self.pending=(monotonic(),value)
+
+    def collect(self,pid):
+        observer=None
+        while not self.stop.is_set():
+            delay=.05
+            try:
+                if observer is None:
+                    observer=Window(*locate(pid))
+                if self.stop.is_set():
+                    return
+                counts=observer.poll()
+                if counts is not None:
+                    self.publish((counts,observer.trace,observer.recent.rows))
+            except ProcessLookupError:
+                self.publish(ProcessLookupError)
+                return
+            except Protected:
+                self.publish(Protected)
+                delay=2.
+            except Exception:
+                self.publish(ValueError)
+                delay=3.
+            self.stop.wait(delay)
+
+    def run(self,pid,com):
+        try:
+            com.CoInitializeEx(0)
+            try:
+                self.collect(pid)
+            finally:
+                com.CoUninitialize()
+        except Exception:
+            self.publish(ProcessLookupError)
+
+    def poll(self):
+        with self.guard:
+            item,self.pending=self.pending,None
+        if item is None:
+            return None
+        stamp,sample=item
+        if isinstance(sample,type) or monotonic()-stamp>3:
+            self.trace=self.rows=()
+            if isinstance(sample,type):
+                raise sample()
+            raise ValueError('expired observation')
+        counts,self.trace,self.rows=sample
+        return counts
+
+    def close(self):
+        self.stop.set()
+        with self.guard:
+            self.pending=None
+        self.trace=self.rows=()
 
 
 def hint(counts):
@@ -181,6 +299,65 @@ def start_for_desktop(owner):
                   str(owner)],env=env,creationflags=CREATE_NO_WINDOW,cwd=ROOT.parent)
 
 
+def beside(work,owner,size,gap=10):
+    """Prefer either side, then below or above. Never move the CE window."""
+    x0,y0,x1,y1=work
+    l,t,r,b=owner
+    w,h=size
+    if min(w,h)<=0 or w>x1-x0 or h>y1-y0 or r<=l or b<=t:
+        return None
+    x,y=max(x0,min(l,x1-w)),max(y0,min(t,y1-h))
+    for a,d in ((r+gap,y),(l-gap-w,y),(x,b+gap),(x,t-gap-h)):
+        if x0<=a and a+w<=x1 and y0<=d and d+h<=y1:
+            return a,d
+    return None
+
+
+def place_panel(root,owner):
+    if not owner:
+        return
+    import ctypes as c
+    from ctypes.wintypes import BOOL,DWORD,HWND,RECT,LPARAM
+    import os
+    if os.name!='nt' or not root.winfo_ismapped():
+        return
+    user=c.WinDLL('user32')
+    class Info(c.Structure):
+        _fields_=[('size',DWORD),('bounds',RECT),('work',RECT),('flags',DWORD)]
+    def area(rect):
+        return rect.left,rect.top,rect.right,rect.bottom
+    def process(hwnd):
+        pid=DWORD()
+        user.GetWindowThreadProcessId(HWND(hwnd),c.byref(pid))
+        return pid.value
+    choices=[]
+    @c.WINFUNCTYPE(BOOL,HWND,LPARAM)
+    def find(hwnd,_):
+        if process(hwnd)==owner and user.IsWindowVisible(HWND(hwnd)) and not user.IsIconic(HWND(hwnd)):
+            name=c.create_unicode_buffer(256)
+            user.GetWindowTextW(HWND(hwnd),name,len(name))
+            if name.value.startswith('OASIS 90') and '직접 조작' in name.value:
+                choices.append(hwnd)
+        return True
+    if not user.EnumWindows(find,0) or len(choices)!=1:
+        return
+    user.GetAncestor.restype=user.MonitorFromWindow.restype=HWND
+    window=user.GetAncestor(HWND(root.winfo_id()),2)
+    if not window or process(window)!=os.getpid():
+        return
+    target=HWND(choices[0])
+    monitor=user.MonitorFromWindow(target,2)
+    detail=Info(c.sizeof(Info))
+    player,panel=RECT(),RECT()
+    if (not monitor or not user.GetMonitorInfoW(HWND(monitor),c.byref(detail))
+            or not user.GetWindowRect(target,c.byref(player))
+            or not user.GetWindowRect(HWND(window),c.byref(panel))):
+        return
+    xy=beside(area(detail.work),area(player),(panel.right-panel.left,panel.bottom-panel.top))
+    if xy:
+        user.SetWindowPos(HWND(window),None,*xy,0,0,0x15)  # no size, z-order or focus change
+
+
 class Panel:
     def __init__(self,root,owner):
         import tkinter as tk
@@ -193,8 +370,8 @@ class Panel:
         root.title('OASIS 90   ·   음향 경로   |   Windows')
         root.configure(bg='#101f31')
         root.resizable(True,False)
-        root.minsize(675,232)
-        root.geometry('800x232')
+        root.minsize(675,346)
+        root.geometry('800x346')
         self.typefaces=[font.Font(root=root,family='Malgun Gothic',size=-size,weight=weight)
                         for size,weight in ((14,'normal'),(19,'bold'),(15,'bold'))]
         header=tk.Frame(root,bg='#101f31')
@@ -229,6 +406,20 @@ class Panel:
             detail=tk.Label(box,anchor='w',fg='#c6ddf5',bg='#1b354e',font=self.typefaces[0])
             detail.pack(fill='x',padx=10,pady=(5,8))
             self.details.append(detail)
+        self.rows=()
+        self.selection=None
+        self.summary=tk.Label(root,anchor='w',fg='#ddeafb',bg='#101f31',font=self.typefaces[0])
+        self.summary.pack(fill='x',padx=16,pady=(9,4))
+        self.chart=tk.Canvas(root,bg='#162e45',height=74,bd=0,highlightthickness=0)
+        self.chart.pack(fill='x',padx=16)
+        self.columns=[]
+        for lane,label in enumerate(('BT','CE','출력')):
+            self.chart.create_text(10,13+24*lane,text=label,font=self.typefaces[0],anchor='w',fill='#c6ddf5')
+            self.columns.append([self.chart.create_rectangle(0,0,0,0,width=0) for _ in range(Recent.limit)])
+        self.marker=self.chart.create_rectangle(0,0,0,0,width=2,outline='#ffffff',state='hidden')
+        self.chart.bind('<Configure>',lambda _:self.draw_recent())
+        self.chart.bind('<Button-1>',self.select)
+        root.bind('<Escape>',lambda _:self.select(None))
         self.key=tk.Label(root,anchor='w',fg='#adc5df',bg='#101f31',font=self.typefaces[0],
                           text='왼쪽부터 시간순     ·     초록  동시 신호     ·     노랑  수신만     ·     파랑  출력만')
         self.key.pack(fill='x',padx=16,pady=(6,0))
@@ -236,6 +427,39 @@ class Panel:
         self.note.pack(fill='x',padx=16,pady=(3,8))
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.begin()
+
+    def select(self,event):
+        width=self.chart.winfo_width()-54
+        index=-1
+        if event is not None and 50<=event.x<50+width:
+            index=(event.x-50)*Recent.limit//width+len(self.rows)-Recent.limit
+        key=self.rows[index][0] if 0<=index<len(self.rows) else None
+        self.selection=None if self.selection==key else key
+        self.draw_recent()
+
+    def draw_recent(self):
+        if self.selection is not None and not any(t==self.selection for t,_ in self.rows):
+            self.selection=None
+        self.summary.configure(text=summary_text(self.rows,self.selection))
+        self.chart.itemconfigure(self.marker,state='hidden')
+        width=self.chart.winfo_width()-54
+        if width<120:
+            return
+        for i in range(Recent.limit):
+            x=50+i*width//Recent.limit
+            right=50+(i+1)*width//Recent.limit
+            j=i+len(self.rows)-Recent.limit
+            end,trace=self.rows[j] if j>=0 else (None,())
+            if end is not None and end==self.selection:
+                self.chart.coords(self.marker,x,1,right-1,73)
+                self.chart.itemconfigure(self.marker,state='normal')
+            for lane,cells in enumerate(self.columns):
+                n,miss=lane_summary(trace,lane)
+                color=('#233e55' if not trace else '#405c73' if not n else
+                       '#77edc2' if not miss else '#79c6ff' if lane==2 else '#ffcf77')
+                y=22+24*lane
+                self.chart.coords(cells[i],x+2,y-3-15*n//20,right-3,y)
+                self.chart.itemconfigure(cells[i],fill=color)
 
     def paint(self,lane):
         bar,cells=self.strips[lane]
@@ -252,7 +476,9 @@ class Panel:
             bar.coords(item,width*i//20,top,width*(i+1)//20-2,16-top)
             bar.itemconfigure(item,fill=colour)
 
-    def show(self,title,note,result=None,trace=()):
+    def show(self,title,note,result=None,trace=(),rows=()):
+        self.rows=rows if result else ()
+        self.draw_recent()
         self.trace=trace if result else ()
         for i,detail in enumerate(self.details):
             detail.configure(text=path_detail(result,i))
@@ -282,10 +508,11 @@ class Panel:
         delay=55
         try:
             if self.observer is None:
-                self.observer=Window(*locate(self.pid))
+                self.observer=Monitor(self.pid)
             result=self.observer.poll()
             if result is not None:
-                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result),result,self.observer.trace)
+                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result),result,self.observer.trace,
+                          self.observer.rows)
             elif monotonic()-self.changed>4:
                 self.show('다시 확인 중','출력 신호를 다시 측정합니다.')
         except ProcessLookupError:
@@ -304,6 +531,8 @@ class Panel:
         if self.task is not None:
             self.root.after_cancel(self.task)
             self.task=None
+        if self.observer is not None:
+            self.observer.close()
         self.observer=None
         self.button.configure(text='측정 시작')
         self.show(title,note)
@@ -331,4 +560,6 @@ if __name__=='__main__':
         raise ValueError('invalid owner')
     window=tk.Tk()
     panel=Panel(window,owner)
+    if owner:
+        window.after(80,place_panel,window,owner)
     window.mainloop()

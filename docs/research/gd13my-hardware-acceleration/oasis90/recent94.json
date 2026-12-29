@@ -1,0 +1,70 @@
+{
+  "resume": {
+    "real_phone": true,
+    "receiver": "PC52 pressure94",
+    "route": "A2DP",
+    "guide": false,
+    "acoustic_measurement": false,
+    "bt": 952,
+    "bt_out": 947,
+    "missing": [
+      [
+        36,
+        1
+      ],
+      [
+        83,
+        4
+      ]
+    ],
+    "continuous_middle_reads": 920,
+    "following_silent": 2000,
+    "phone": {
+      "inactive": 99,
+      "concurrent": 43
+    },
+    "first_active_bin_after_action_start_s": [
+      2.344,
+      3.375
+    ],
+    "observation_s": 190.67,
+    "guest_rate": 0.25551,
+    "lcd_delta": 918.0,
+    "touch_delta": 3.0,
+    "aa_released": 0,
+    "individual_sound_attribution": false
+  },
+  "map": {
+    "started_new_playback": true,
+    "phone": {
+      "inactive": 109,
+      "quiet": 1,
+      "concurrent": 82
+    },
+    "bt": 1826,
+    "bt_out": 1825,
+    "sample_map": {
+      "total": 11200,
+      "changed": 1689,
+      "significant": 938
+    },
+    "display_gap": {
+      "previous": 2483.5,
+      "end": 2509.7,
+      "seconds": 26.2,
+      "ui_count": 24,
+      "guest_rows": 5,
+      "lcd_delta": 109,
+      "touch": [
+        44,
+        44
+      ]
+    },
+    "guide": false,
+    "controls": "AA music and TMAP, no separate CE lab",
+    "guest_rate": 0.28458,
+    "lcd_delta": 390,
+    "observation_s": 95.4,
+    "verified_end_to_end": false
+  }
+}
