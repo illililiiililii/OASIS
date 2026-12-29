@@ -105,22 +105,27 @@ def connect(stack, messages, port='1-1'):
     return phone
 
 
+def fast_lcd(guest):
+    from oasis89_rgb import Native89
+    from view_gd13my import configure_fast_scanout
+
+    guest.display._native89 = Native89(compact90=True)
+    guest.cache90 = configure_fast_scanout(guest, True)
+    # Front, color-keyed backdrop and UYVY are polled together in AA.
+    # Keep full comparisons for each plane, including alternating buffers.
+    guest.cache90.max_entries = 5
+
+
 def setup(stack, guest, messages, hz):
     from gd13my_guest_audio import GuestAudioSettings, GuestAudioOutput
     from gd13my_guest_phone_guard import install_phone_event_guard
     from gd13my_guest_clock import install_test_filetime
     from i30_receiver.audio_win import WavePlayback
-    from oasis89_rgb import Native89
-    from view_gd13my import configure_fast_scanout
 
     install_phone_event_guard(guest)
     install_test_filetime(guest, guest_hz=hz)
     assert guest._native_clock is not None and guest.phone_port is not None
-    guest.display._native89 = Native89()
-    guest.cache90 = configure_fast_scanout(guest, True)
-    # Front, color-keyed backdrop and UYVY are polled together in AA.
-    # Keep full comparisons for each plane, including alternating buffers.
-    guest.cache90.max_entries = 5
+    fast_lcd(guest)
     guest.phone_port.controller.packed_irq89 = True
     guest.uart.trace_limit = 64 * 1024**2
     audio = GuestAudioOutput(WavePlayback(), GuestAudioSettings(volume=.35, source='dma'),

@@ -1,0 +1,39 @@
+{
+  "differential": 213,
+  "dimensions": [
+    800,
+    480
+  ],
+  "solid": {
+    "frames": 18,
+    "sha256": "34822b102fe8a90674670c03158132a2d9ab14e53f28d7bd5a48028becdeafc0",
+    "median_ms": [
+      4.9442,
+      3.54
+    ]
+  },
+  "last": {
+    "frames": 18,
+    "sha256": "348e7fee0f1842f20d5fdf23773a68fc6f71d6c2b84e04f1ad1cdc6ea1f9b4ed",
+    "median_ms": [
+      4.7889,
+      3.4405
+    ]
+  },
+  "map": {
+    "frames": 18,
+    "sha256": "600d95d572bbb3e072ac4f7cc45db3f88e00f4a65e3aa54a11f04c104bd51aa2",
+    "median_ms": [
+      4.6143,
+      3.3754
+    ]
+  },
+  "overlay": {
+    "frames": 18,
+    "sha256": "b1f782fc5f30a9691f1369f0eb76ad4f40ef2105f8dbd5709c3c9d731a1ffb02",
+    "median_ms": [
+      8.4417,
+      6.5587
+    ]
+  }
+}

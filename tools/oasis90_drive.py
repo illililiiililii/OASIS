@@ -12,7 +12,15 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT.parent / 'Workspace' / 'astra90' / 'operator'
-EDITIONS = {'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50', 'bt': '고속 · 실폰 AA · 순정 BT  |  PC50', 'live': '고속 · 실폰 AA  |  PC50', 'enhanced': '개선형 · PC50', 'basic': '기본형 · PC'}
+EDITIONS = {
+    'bt-idle': '실폰 AA · BT · 유휴 연결 시험  |  PC50',
+    'bt': '고속 · 실폰 AA · 순정 BT  |  PC50',
+    'live': '고속 · 실폰 AA  |  PC50',
+    'enhanced': '고속 · 개선형 · PC50',
+    'basic': '고속 · 기본형 · PC',
+    'reference': '개선형 · Python 화면 대조 · PC50',
+}
+PHONE = frozenset(('live', 'bt', 'bt-idle'))
 
 
 def viewport(w, h):
@@ -41,7 +49,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     v.verify_stock(v.NAVIGATION, lab.NAV.read_bytes())
-    live = edition in ('live', 'bt', 'bt-idle')
+    live = edition in PHONE
     journals, app = chain('enhanced' if edition != 'basic' else 'factory89')
 
     class Manual(viewer.WindowedRun):
@@ -96,10 +104,13 @@ def machine(edition, messages, pointer, menu, closing, panel, directory):
                        usb_clock_units=64000000 if live else None, virtual_camera=True, virtual_bluetooth=True,
                        virtual_radio=True, virtual_dmb=True, dmb_connected=False)
         fm_powerup(guest.micom)
-        guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend='auto' if live else None)
+        guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
         stack.callback(guest.stock_renderer.close)
         if live:
             setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND)
+        elif edition != 'reference':
+            from oasis90_fast import fast_lcd
+            fast_lcd(guest)
         for accessor in (address_registers, scalar_registers, scalar_writes):
             stack.enter_context(accessor(guest.cpu))
         report = guest.run_window(365 * 86400)
@@ -114,7 +125,7 @@ def launch(edition):
     from PIL import Image, ImageTk
     from view_gd13my import ViewerMessages
 
-    live = edition in ('live', 'bt', 'bt-idle')
+    live = edition in PHONE
     folder = WORK / edition
     if folder.resolve() != folder:
         raise ValueError('operator folder must not be redirected')
@@ -154,6 +165,7 @@ def launch(edition):
     rect, frame, picture, held = viewport(800, 480), None, None, None
     start, latest, last = monotonic(), 0, 0
     sample_start, displayed, elapsed_ui = start, 0, 0.
+    lcd_rate = None
     sent_at = None
 
     def draw(event=None):
@@ -251,14 +263,14 @@ def launch(edition):
             messages.put(('finished', None))
 
     def poll():
-        nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected
+        nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
                 kind, data = messages.get_nowait()
                 if kind == 'frame':
                     begin = monotonic()
                     raw = data[0]
-                    if live and len(raw) == 1152015 and raw.startswith(b'P6\n800 480\n255\n'):
+                    if edition != 'reference' and len(raw) == 1152015 and raw.startswith(b'P6\n800 480\n255\n'):
                         frame = Image.frombytes('RGB', (800, 480), memoryview(raw)[15:])
                     else:
                         frame = Image.open(BytesIO(raw)).convert('RGB')
@@ -272,11 +284,13 @@ def launch(edition):
                 elif kind == 'heartbeat':
                     guest, contacts = data
                     now = monotonic()
-                    timing.set(f'CE {guest:,}초  ·  터치 표본 {contacts:,}')
+                    rate = '' if lcd_rate is None else f'  ·  {lcd_rate:.1f} fps'
+                    timing.set(f'CE {guest:,}초  ·  터치 {contacts:,}{rate}')
                     if now - last > 20:
                         print('heartbeat', round(now-start), guest, contacts, flush=True)
                         last = now
                     if now - sample_start >= 10:
+                        lcd_rate = displayed/(now-sample_start)
                         print('display90', round(now-start, 1), displayed, round(elapsed_ui*1000), flush=True)
                         sample_start, displayed, elapsed_ui = now, 0, 0.
                     if not latest:

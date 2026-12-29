@@ -1,0 +1,33 @@
+{
+  "reference": "Python read and composition",
+  "planes": 3,
+  "frames": 144,
+  "writes": 36,
+  "sha256": "501258658ec2ee00a956adbc1ecbb28050453cd8f4d69c16b45e3f87e66b2f7a",
+  "synthetic": true,
+  "median_ms": {
+    "0": {
+      "static": 2.8913,
+      "write": 21.0377
+    },
+    "2": {
+      "static": 3.4765,
+      "write": 13.0263
+    },
+    "5": {
+      "static": 0.9585,
+      "write": 11.3056
+    }
+  },
+  "hits": {
+    "2": 0,
+    "5": 394
+  },
+  "misses": {
+    "2": 432,
+    "5": 38
+  },
+  "png_ms": 40.9181,
+  "PIL_decode_ms": 3.4452,
+  "PIL_direct_ms": 1.7394
+}

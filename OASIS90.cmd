@@ -15,11 +15,15 @@ if /i "%~1"=="bt" goto bt
 if /i "%~1"=="bt-idle" goto idle
 if /i "%~1"=="basic" goto basic
 if /i "%~1"=="enhanced" goto enhanced
+if /i "%~1"=="reference" goto reference
 choice /c 1234Q /m "OASIS 90   [1] Enhanced PC50   [2] Basic   [3] AA USB music   [4] AA stock BT (USB 1-1)   [Q] Quit"
 if errorlevel 5 exit /b
 if errorlevel 4 goto bt
 if errorlevel 3 goto live
 if errorlevel 2 goto basic
+:reference
+start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py reference
+exit /b
 :enhanced
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py enhanced
 exit /b
