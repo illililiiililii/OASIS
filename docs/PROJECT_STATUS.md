@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 2026-12-29 15:54 KST · [OASIS 90 집계](research/gd13my-hardware-acceleration/oasis90/REPORT.md). PC50 BT 실폰 창 유지. CE 진행률 약 0.53~0.55배. [복원 후 후방](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)은 RAM 배치 변경으로 19 → 8번째에 완성, 안전 판정 실패. 선별 시험 283건 통과, 35개 기능 중 지정 PC 완료 7개. 차량·물리 DSP 보류.
+
 - 2026-12-29 · [OASIS 90 실폰 및 직접 조작](research/gd13my-hardware-acceleration/oasis90/README.md). 등록된 PC용 듀얼 음향 경로에서 순정 BT 선택 시 서비스 탐색 중단을 수정했다. 삼성 USB로 BT 설정에서 첫 영상 3회 확인. 이후 수신 끊김과 음악 가청은 별도 검증이 필요하다.
 
 - 2026-12-29 07:57 KST · [OASIS 89 종합 결과](research/gd13my-hardware-acceleration/oasis89/REPORT.md). 35개 중 지정 PC 범위 완료 7개. 가상 CE의 동일 경로에서 전체 최적화 조합은 CPU 24.02%, 경과 23.28% 감소. 가상 후방 시간은 동일하다. 정상 복원 두 건은 R 이후 완성 3.785·3.833초로 첫 8쌍 실패. 실제 음악과 BT·USB 동시 사용은 미검증이다. 단위·회귀 221건 통과. 차량 및 실물 매체 HOLD.

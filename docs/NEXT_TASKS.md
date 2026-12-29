@@ -1,6 +1,13 @@
 # 다음 작업
 
-## 12월 29일 · 다음 세션
+## 12월 29일 · OASIS 90 이후
+
+- [실폰 인계](research/gd13my-hardware-acceleration/oasis90/REPORT.md)를 먼저 읽는다. 사용 중인 BT 창에 입력하거나 재시작하지 않는다. 현재 연결은 수동 조작 전용이다. 후속 확인은 격리된 별도 가상 CE에서 진행한다.
+- [서비스 탐색 이후](research/gd13my-hardware-acceleration/oasis90/README.md) 화면 양보 때의 1차 수신 실패와 전면 투사 중의 2차 수신 실패를 구분한다. 유휴 확인은 별도 후보로만 유지한다. 실제 음악 동시 재생과 98초 공백, 재연결은 미확인이다. 두 AAC 실험 후보 모두 영상 동시 전송 기준 실패다.
+- [정상 복원](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)에서 연속 배치로 FAT 읽기 89 → 0이 됐으나 첫 8쌍에 완전한 번호가 한 개다. 지정 시점 실패와 순정 23,223픽셀을 유지하고 남은 최종 복사 및 첫 표시 지연을 조사한다.
+- [같은 세션 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md)에서 한 실행 스레드에 부하가 집중됐다. 초기 홈 시간 실패와 3·12번의 실장치 전환을 먼저 확인한다. 물리 DSP·차량 및 실물 매체 작성은 계속 보류한다.
+
+## 12월 29일 · 89 종료 시점
 
 - [보고서](research/gd13my-hardware-acceleration/oasis89/REPORT.md)와 [후방 대조](research/gd13my-hardware-acceleration/oasis89/restored89-camera.json)부터 확인한다. 가상 복원 2건의 674번 읽기에서 FAT 89개 섹터가 추가된 구간과 표시권 준비를 분리한다. 첫 8쌍과 검정 대기 기준을 유지한다.
 - [음악 재합류](research/gd13my-hardware-acceleration/oasis89/STREAM.md) 기본 입력의 재시작 악화와 순정 음량 팝업 중첩이 남았다. 실행 기회 양보는 기본 적용하지 않았다.

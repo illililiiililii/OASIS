@@ -1,5 +1,7 @@
 # GD13MY 문서 색인
 
+- [OASIS 90 보고서](research/gd13my-hardware-acceleration/oasis90/REPORT.md) · [편의 기능](research/gd13my-hardware-acceleration/oasis90/FEATURES.md) · [정상 복원 후 후방 실험](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)
+
 - [OASIS 90 · 사용자용 실행기와 삼성 USB](research/gd13my-hardware-acceleration/oasis90/README.md) · [속도와 화면 비교](research/gd13my-hardware-acceleration/oasis90/SPEED.md)
 
 - [OASIS 89 · 12월 29일 종합 결과, 실제 가상 화면과 35개 기능](research/gd13my-hardware-acceleration/oasis89/REPORT.md)

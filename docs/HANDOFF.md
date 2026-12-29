@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026-12-29 15:54 KST · [OASIS 90 결과](research/gd13my-hardware-acceleration/oasis90/REPORT.md) · [35개](research/gd13my-hardware-acceleration/oasis90/FEATURES.md) · [다음 과제](NEXT_TASKS.md). 9f3ff50c에서 재개했다. **사용 중인 4번 순정 BT 실폰 창은 입력·종료·재기동 및 USB 재점유 금지**. 15시 17분 기동 PID 9892의 3번째 투사가 21분 이상 유지됐다. 실행 중인 실폰 창은 휘발성이며 최신 표시·로그 변경은 다음 실행부터 적용한다. 별도 CE 관측은 종료했다. 자원 표본 수집기는 1,200회 후 자체 종료한다. D 30.59 GiB. 원본과 차량 HOLD 유지.
+
 - 2026-12-29 15:18 KST · [OASIS 90 실폰 창](research/gd13my-hardware-acceleration/oasis90/README.md). 이전 창 종료 승인 후 4번 순정 BT로 재기동했다. 실폰은 자동 시험과 분리한다. 원본, 복구 자료 및 차량 HOLD 유지.
 
 - 2026-12-29 · [OASIS 90 직접 조작 창과 저장소](research/gd13my-hardware-acceleration/oasis90/README.md). 사용자 전용 PC50 창에 입력·종료 금지. 시험은 별도 COW. 89 원본과 차량 HOLD 유지.
