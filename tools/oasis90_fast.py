@@ -111,12 +111,12 @@ def connect(stack, messages, port='1-1'):
     return phone
 
 
-def refresh_bt91(proc):
+def refresh_bt91(proc, *, sound=False):
     """One byte on the original child pipe. No ADB, USB reset or media key."""
     if proc.poll() is not None:
         return False
     try:
-        if proc.stdin.write(b'R') != 1:
+        if proc.stdin.write(b'S' if sound else b'R') != 1:
             return False
         proc.stdin.flush()
         return True
@@ -144,7 +144,10 @@ def receive_bt91(messages):
                                   creationflags=subprocess.CREATE_NO_WINDOW) as proc:
                 for line in proc.stdout:
                     if line.strip() == b'receiver manual':
-                        messages.put(('bt_control', lambda: refresh_bt91(proc)))
+                        messages.put(('bt_control', lambda **kw: refresh_bt91(proc, **kw)))
+                    elif line.startswith(b'repair '):
+                        result = line[7:].strip().decode('ascii', errors='ignore')
+                        messages.put(('bt_repair', result))
                     elif line.strip() == b'receiver released':
                         messages.put(('bt_control', None))
                         messages.put(('receiver', False))

@@ -1,5 +1,7 @@
 # 현재 프로젝트 상태
 
+- 2026-12-29 20시 · [PC50 실폰 BT 무음](research/gd13my-hardware-acceleration/oasis90/SINK92.md). Windows 세션 복구 전후 출력 확인. TMAP 동시 재생 136.257초, 0.4052배속과 LCD 초당 1.69회. 초기 재생 중단·정체 재발·실제 안내음·스피커 가청은 미확정. 91건 선별 회귀 통과.
+
 - 2026-12-29 16시 · [AA 재생 시 자동 멈춤 수정](research/gd13my-hardware-acceleration/oasis90/BT91.md). 삼성폰과 Windows A2DP, AA 지도 제어와 수동 음악 재개 139.663초 확인. 후속 두 창은 재생 중 PC 출력 신호 0. 17시 02분 창에서 AA 연결을 유지한 채 BT 재연결 확인. 0.314배, 초기 홈과 후방 실패, USB 음악과 실기 적용 대기.
 
 - 2026-12-29 15:54 KST · [OASIS 90 집계](research/gd13my-hardware-acceleration/oasis90/REPORT.md). PC50 BT 실폰 창 유지. CE 진행률 약 0.53~0.55배. [복원 후 후방](research/gd13my-hardware-acceleration/oasis90/CAMERA.md)은 RAM 배치 변경으로 19 → 8번째에 완성, 안전 판정 실패. 선별 시험 283건 통과, 35개 기능 중 지정 PC 완료 7개. 차량·물리 DSP 보류.

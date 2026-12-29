@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2026-12-29 20:16 KST · [BT 소리 복구](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 뒤 17시 창 유지. 별도 PC50에서 ARM 예외 처리 비용과 변환 비용 감소 검토. 포커스·USB AAC, 후방 P0, 복원, 편의 기능 순서로 진행. 실기 HOLD.
+
 ## 12월 29일 · OASIS 90 이후
 
 - [실폰 인계](research/gd13my-hardware-acceleration/oasis90/BT91.md)를 먼저 읽는다. 4번 bt-pcm은 PC 수신기와 USB 안내를 사용한다. 사용자가 승인한 실폰 디버깅에서만 수동 조작과 정상 재기동이 가능하다. 후속 두 창에서 폰의 A2DP 재생 중 PC 출력 피크가 0이다. 17시 창은 AA 진입 전부터 재현됐다. 같은 수신기 재개방만으로 해결되지 않았다. 자동 시험은 계속 별도 가상 CE로 분리한다. 창을 닫으면 변경한 설정이 사라진다.

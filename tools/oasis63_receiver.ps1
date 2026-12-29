@@ -1,9 +1,18 @@
 # PC test only. Use the enrolled USB Samsung as the identity source.
-# No new pairings, volume writes, persistent identifiers or automatic playback.
+# No pairing, volume-level adjustment, persistent identifiers or automatic playback.
+# Only an explicit sound repair request can pulse the matched, unmuted A2DP session.
 [CmdletBinding()]
-param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput)
+param([switch]$Open,[ValidateRange(10,600)][int]$Seconds=420,[int]$DesktopOwner=0,[switch]$DesktopInput,[switch]$SoundOnly)
 if ($DesktopInput -and (!$DesktopOwner -or ![Console]::IsInputRedirected)){throw 'Desktop pipe required'}
 $owner=$null
+if($SoundOnly){
+    if($Open -or $DesktopOwner -or $DesktopInput){throw 'Existing BT desktop only'}
+    $owners=@(Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object {
+        $_.MainWindowTitle -like 'OASIS 90*AA * BT * USB *PC50*'
+    })
+    if($owners.Count -ne 1){throw 'One running BT music desktop required'}
+    $owner=$owners[0]
+}
 if($DesktopOwner){
     $owner=Get-Process -Id $DesktopOwner -ErrorAction Stop
     if(!$Open -or $owner.ProcessName -notin @('python','pythonw') -or
@@ -41,11 +50,21 @@ $targets=@($found | Where-Object {$_.IsEnabled -and $_.Id -match "&$($peer)_[0-9
 Write-Output "classic $($peers.Count) sinks $($found.Count) matches $($devices.Count) / $($targets.Count)"
 if($devices.Count -ne 1 -or $targets.Count -ne 1){throw 'No unique paired USB phone/A2DP match'}
 Write-Output 'paired USB phone matched'
+if($SoundOnly -or $DesktopInput){
+    . "$PSScriptRoot\oasis92_sink.ps1"
+    $sinkName=$targets[0].Name
+    $uniqueName=@($found | Where-Object {$_.IsEnabled -and $_.Name -eq $sinkName}).Count -eq 1
+    if($SoundOnly){
+        if(!$uniqueName -or $owner.HasExited){throw 'Existing unique BT owner required'}
+        Invoke-OasisSinkRefresh $sinkName
+        return
+    }
+}
 if(!$Open){return}
 $stop=[DateTime]::UtcNow.AddSeconds($Seconds)
 if($DesktopInput){
-    # A private pipe from this one viewer. Accept only one manual command,
-    # never a device name. Do not enumerate USB again during projection.
+    # One byte per manual request on a private viewer pipe. No device
+    # name from the viewer and no USB enumeration during projection.
     $stream=[Console]::OpenStandardInput()
     $command=New-Object byte[] 1
 }
@@ -66,6 +85,17 @@ do {
         $lastState=''
         while(($owner -and !$owner.HasExited) -or (!$owner -and [DateTime]::UtcNow -lt $stop)){
             if($DesktopInput -and $read.IsCompleted){
+                if($read.Result -eq 1 -and $command[0] -eq 83){
+                    $result='unmatched'
+                    if($uniqueName -and [string]$session.State -eq 'Opened' -and !$owner.HasExited){
+                        try {$result=Invoke-OasisSinkRefresh $sinkName}
+                        catch {$result='unavailable'}
+                    }
+                    Write-Output "repair $result"
+                    $read=$stream.ReadAsync($command,0,1)
+                    Write-Output 'receiver manual'
+                    continue
+                }
                 $again=($read.Result -eq 1 -and $command[0] -eq 82)
                 break
             }

@@ -26,6 +26,18 @@ EDITIONS = {
 PHONE = frozenset(('live', 'bt', 'bt-idle', 'bt-pcm'))
 
 
+REPAIR_NOTES = {
+    'signal': 'BT 출력 신호 확인  ·  재시작 없이 유지',
+    'recovered': 'BT 소리 복구 후 출력 신호 확인',
+    'quiet': 'BT 출력 신호 없음  ·  폰에서 재생과 출력 기기를 확인하세요',
+    'protected': '음소거 또는 음량 0 유지  ·  Windows 믹서를 확인하세요',
+    'unmatched': 'BT 출력 세션 확인 불가  ·  기기와 Windows 출력을 확인하세요',
+    'changed': '출력 장치 또는 세션 변경  ·  재생 상태를 확인하세요',
+    'restore-error': 'BT 음소거 복원 확인 실패  ·  Windows 믹서를 확인하세요',
+    'unavailable': 'BT 소리 확인 실패  ·  수신기와 측정 도구를 확인하세요',
+}
+
+
 def viewport(w, h):
     unit = max(1, min(w // 5, h // 3))
     return (w - 5 * unit) // 2, (h - 3 * unit) // 2, 5 * unit, 3 * unit
@@ -160,14 +172,16 @@ def launch(edition):
     route = tk.StringVar(value='음악 설정  ·  ' + ('USB' if edition == 'live' else '순정 BT'))
     refresh = None
 
-    def reconnect_bt():
+    def reconnect_bt(sound=False):
         nonlocal refresh
         if refresh is None or closing.is_set():
             return
         request, refresh = refresh, None
         bt_retry.configure(state='disabled')
-        if request():
-            note.set('BT 수신기 다시 연결 중  ·  USB 유지')
+        bt_repair.configure(state='disabled')
+        if request(sound=sound):
+            note.set('BT 소리 확인 중  ·  폰에서 음악을 재생하세요' if sound
+                     else 'BT 수신기 다시 연결 중  ·  USB 유지')
         else:
             note.set('BT 수신기 종료  ·  페어링과 실행 상태 확인')
 
@@ -178,6 +192,9 @@ def launch(edition):
             bt_retry = tk.Button(status, text='BT 재연결', command=reconnect_bt, state='disabled',
                                  fg='white', bg='#22577a', relief='flat', padx=7, pady=0, bd=0)
             bt_retry.pack(side='right')
+            bt_repair = tk.Button(status, text='소리 복구', command=lambda: reconnect_bt(True),
+                                  state='disabled', fg='white', bg='#22577a', relief='flat', padx=7, pady=0, bd=0)
+            bt_repair.pack(side='right', padx=(0, 4))
         tk.Label(status, textvariable=route, bg='#0d3458', fg='#b2efd0', padx=6).pack(side='right')
         tk.Label(status, textvariable=device, bg='#0d3458', fg='#a5ddff').pack(side='right')
         tk.Label(status, textvariable=connection, anchor='w', bg='#0d3458', fg='#ffffff').pack(
@@ -345,13 +362,21 @@ def launch(edition):
                 elif kind == 'bt_control' and edition == 'bt-pcm':
                     refresh = data
                     bt_retry.configure(state='normal' if refresh else 'disabled')
+                    bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
                     if refresh and note.get().startswith('BT 수신기 다시 연결 중'):
                         note.set('BT 재연결 요청 완료  ·  연결 표시와 음악 확인')
+                elif kind == 'bt_repair' and edition == 'bt-pcm':
+                    result = data if data in REPAIR_NOTES else 'unavailable'
+                    metric('sink92', result)
+                    if note.get().startswith('BT 소리 확인 중') or result == 'restore-error':
+                        note.set(REPAIR_NOTES[result])
                 elif kind in ('route', 'receiver'):
                     if kind == 'route':
                         selected_route = data
                     else:
                         receiver = data
+                        if edition == 'bt-pcm':
+                            bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
                     if edition == 'bt-pcm' and 'BT' in selected_route:
                         route.set({True: 'BT 연결됨', False: 'BT 미연결', None: 'BT 확인 중'}[receiver]
                                   + (' · USB 안내' if '안내' in selected_route else ''))
