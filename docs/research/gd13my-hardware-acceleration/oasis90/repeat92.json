@@ -1,0 +1,67 @@
+{
+  "strict_sampling_passed": false,
+  "rejected": [
+    {
+      "start": 5057.81,
+      "end": 5063.81,
+      "seconds": 6.0,
+      "pictures": 29,
+      "changes": 29
+    }
+  ],
+  "states": [
+    {
+      "state": "concurrent",
+      "n": 41,
+      "seconds": 48.203,
+      "both": 41
+    },
+    {
+      "state": "inactive",
+      "n": 11,
+      "seconds": 12.162,
+      "both": 1
+    },
+    {
+      "state": "concurrent",
+      "n": 113,
+      "seconds": 127.033,
+      "both": 113
+    }
+  ],
+  "peaks": [
+    {
+      "service": false,
+      "endpoint": false,
+      "n": 14
+    },
+    {
+      "service": true,
+      "endpoint": true,
+      "n": 61
+    },
+    {
+      "service": false,
+      "endpoint": false,
+      "n": 11
+    },
+    {
+      "service": true,
+      "endpoint": true,
+      "n": 119
+    }
+  ],
+  "span_s": 187.04,
+  "touch_changes_ms": [
+    148,
+    251,
+    226,
+    220
+  ],
+  "ratio": 0.4542,
+  "cores": 1.0269,
+  "pictures": 711,
+  "lcd": 711,
+  "min_pictures": 8,
+  "guidance": 0
+}

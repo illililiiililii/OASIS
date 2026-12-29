@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 정상 표시 경로의 DirectDraw UYVY 전달과 CPU 점유를 검증한다. PendingColor1은 BGRA 변환 적용 검사 실패로 보존한다.
+
 - PC 전용 색 변환 모델에서 I420→BGRA 전 바이트, GDI 표시, 승인·시간과 입력을 대조한다. 순정 안내 및 전경 창 안전 조건 유지.
 
 - 22:18 KST · Workspace/astra62/alone89mapEntry921의 panel89·time90·entry92와 7개 화면을 대조한다. 초기 홈 16초와 스냅샷 허용 조건을 유지하고 O63의 지도 표시 권한 변화 시점을 확인한다.
