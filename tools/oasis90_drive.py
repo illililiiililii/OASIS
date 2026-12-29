@@ -101,6 +101,34 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
+def pressure_trial(edition):
+    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='pressure94'
+
+
+def rear_trial(edition):
+    return edition=='bt-status' and os.environ.get('OASIS_PC52_REAR')=='674'
+
+
+def prepare_rear(image,parts,sectors,app,phone):
+    """Same verified resource-only change as Desktop93Early26, in volatile PC RAM."""
+    from check89_layout import TARGET,hot
+    from check89_live import v
+    from oasis89_hot import SOURCE89,REORDERED89
+    from oasis92_standby import Standby
+    if (not __debug__ or not isinstance(image,v.AppPartitionOverlay) or type(sectors) is not dict
+            or not isinstance(phone,Standby) or phone.phone is not None or phone.controller.connected
+            or phone.controller.transport is not phone or len(app)!=125 or app[TARGET].hex()!=SOURCE89):
+        raise ValueError('PC52 후방 시험용 대기 환경을 확인하세요.')
+    # A pending click is only an Event. Its owner does not poll until boot.
+    before=monotonic()
+    updated,proof,files=hot(image,parts,sectors,app)
+    if (proof!=dict(mode='hot',sectors=115646,source=SOURCE89,result=REORDERED89,untouched=124)
+            or files!=app|{TARGET:bytes.fromhex(REORDERED89)}):
+        raise ValueError('후방 리소스 대조 실패')
+    metric('rear94',proof['sectors'],round(monotonic()-before,3))
+    return updated,files
+
+
 def machine(edition, messages, pointer, menu, closing, panel, directory, idle=None):
     from check89_live import (chain, lab, PINS, ROM, v, mount, read_files, read_sectors,
                               PREF, config, fm_powerup)
@@ -164,6 +192,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         parts, sectors = read_sectors(image, journals)
         with mount(image, parts, sectors, 0) as fs:
             assert read_files(fs) == app
+        if rear_trial(edition) and pressure_trial(edition):
+            raise ValueError('후방과 USB 안내 시험은 별도로 실행하세요.')
+        if rear_trial(edition):
+            sectors,app=prepare_rear(image,parts,sectors,app,phone)
         if edition != 'basic':
             from check89_renderer import install
             install(image, parts, sectors, app, profile=52 if edition=='bt-status' else 50)
@@ -171,7 +203,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
-                   prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status')
+                   prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status',
+                   pressure=pressure_trial(edition))
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -193,6 +226,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                 identity.update(data)
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
+        if pressure_trial(edition):
+            metric('prompt94', 'pressure')
         if edition in WAITING:
             from oasis92_cores import companion
             phone.restore_cores = companion(stack, WORK/'phone.lock', metric)
@@ -250,11 +285,18 @@ def launch(edition):
             root.bind_all(gesture, lambda e: idle.activity.set(), add='+')
     claim = None
     recovering = usb_busy = claiming = False
+    recovery_note = ''
     standby_title = 'OASIS 90   ·   직접 조작   |   PC50 · 폰 연결 대기'
     if edition=='bt-status':
         standby_title = 'OASIS 90   ·   직접 조작   |   PC52 · 폰 연결 대기 · 시스템 상태'
     elif edition in PACKED:
         standby_title += {'bt-guide':' · 안내음 시험', 'bt-rows':' · 화면 복사 시험'}.get(edition,' · PC 색상 변환')
+    if pressure_trial(edition):
+        standby_title += ' · USB 안내 시험'
+        title += ' · USB 안내 시험'
+    if rear_trial(edition):
+        standby_title += ' · 후방 시험'
+        title += ' · 후방 시험'
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)
@@ -332,7 +374,12 @@ def launch(edition):
     timing = tk.StringVar()
     tk.Label(bar, textvariable=note, bg='#13253a', fg='#bcdbfd', anchor='w', width=1).pack(
         side='left', fill='x', expand=True)
-    tk.Label(bar, textvariable=timing, bg='#13253a', fg='#bcdbfd').pack(side='right')
+    # Reserve the counter area before the first heartbeat. Otherwise the
+    # first reading moves the USB buttons under a stationary pointer.
+    timing_box = tk.Frame(bar, width=211, height=22, bg='#13253a')
+    timing_box.pack(side='right')
+    timing_box.pack_propagate(False)
+    tk.Label(timing_box, textvariable=timing, anchor='e', bg='#13253a', fg='#bcdbfd').pack(fill='both', expand=True)
     from oasis90_input import TouchQueue
     messages, pointer, panel = ViewerMessages(), TouchQueue(), SimpleQueue()
     receiver = None
@@ -479,7 +526,7 @@ def launch(edition):
 
     def poll():
         nonlocal selected_route, receiver, refresh, map_device, waiting, claim
-        nonlocal recovering, usb_busy, claiming
+        nonlocal recovering, usb_busy, claiming, recovery_note
         nonlocal frame, latest, last, sample_start, displayed, elapsed_ui, sent_at, projected, lcd_rate
         try:
             while True:
@@ -518,7 +565,7 @@ def launch(edition):
                 elif kind == 'navigation_ready':
                     note.set('내비 준비 완료  ·  홈과 지도는 화면에서 전환하세요')
                     if waiting:
-                        connection.set('홈 준비  ·  실폰 사용 시 아래 폰 연결을 누르세요')
+                        connection.set(recovery_note or '홈 준비  ·  실폰 사용 시 아래 폰 연결을 누르세요')
                     elif live and not projected:
                         connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
@@ -541,7 +588,8 @@ def launch(edition):
                     sync_usb()
                     if waiting and not closing.is_set():
                         note.set(data)
-                        connection.set('USB 복구 결과  ·  아래 안내를 확인하세요')
+                        recovery_note = data
+                        connection.set(data)
                 elif kind == 'projection_active':
                     projected = data
                     if live:
@@ -654,6 +702,7 @@ def launch(edition):
             return
         from oasis92_relink import for_standby
         recovering = True
+        connection.set('USB 복구 중  ·  폰 상태 확인')
         sync_usb()
         note.set('삼성폰 확인 중  ·  일반 USB로 복귀 시도')
         try:
@@ -661,16 +710,19 @@ def launch(edition):
         except RuntimeError:
             recovering = False
             sync_usb()
+            connection.set('복구 작업을 시작하지 못했습니다.')
             note.set('복구 작업을 시작하지 못했습니다.')
 
     def request_usb():
-        nonlocal claiming
+        nonlocal claiming, recovery_note
         if recovering or claiming or projected or usb_busy or closing.is_set():
             return
         if not waiting:
             send('usb')
         elif claim is not None:
             claiming = True
+            recovery_note = ''
+            connection.set('실폰 연결 확인 중')
             sync_usb()
             note.set('실폰 확인 중  ·  USB 사용 상태 확인')
             claim()

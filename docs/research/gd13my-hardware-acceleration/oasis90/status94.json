@@ -1,0 +1,152 @@
+{
+  "source": "independent PC52 standby",
+  "real_phone": false,
+  "guide_audio_test": false,
+  "ready_s": [
+    366.383,
+    314.925
+  ],
+  "rear_placement_s": 7.926,
+  "observations": [
+    {
+      "tag": "home",
+      "body": "b0ec3a3040101a73bd578fe3493349b68393f28e1b7dd664bab36745e1b65c3e",
+      "touch": 0,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "menu",
+      "body": "42a6a8367a2ffe5c237856b171857575da59e9ac0f068420ed75e2205a644257",
+      "touch": 0,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "setting",
+      "body": "6ced9afcf80edc76c4fec27d876a014742761c8fb565943975614183e9d46f60",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "other",
+      "body": "187062873ec8f07d61630514c6b856a397c07463350957e1aa243d4036d5dfe7",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "other4",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "start",
+      "body": "4264bebd42528d18ddee3f7d85af0fe918e0705c851bbaa3c0822fe01f5c1f84",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "connection",
+      "body": "90c403417c8f400fc75bedef8e519ac12a794fed73747b4ee0fc28afbd318ae9",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "info",
+      "body": "34e9c2e0365d30e3b49e4583243cbc3e278661df949b21a4476e8c9c871047a0",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "status",
+      "body": "f4cbc439dcadd1bde7ac8b994553560b3e4bef6342c15dc484cb890b90c98837",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "readonly",
+      "body": "f4cbc439dcadd1bde7ac8b994553560b3e4bef6342c15dc484cb890b90c98837",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "info-back",
+      "body": "34e9c2e0365d30e3b49e4583243cbc3e278661df949b21a4476e8c9c871047a0",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "status-return",
+      "body": "f4cbc439dcadd1bde7ac8b994553560b3e4bef6342c15dc484cb890b90c98837",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "connection-tab",
+      "body": "4264bebd42528d18ddee3f7d85af0fe918e0705c851bbaa3c0822fe01f5c1f84",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "connection-back",
+      "body": "90c403417c8f400fc75bedef8e519ac12a794fed73747b4ee0fc28afbd318ae9",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "info-return",
+      "body": "34e9c2e0365d30e3b49e4583243cbc3e278661df949b21a4476e8c9c871047a0",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "status-final",
+      "body": "f4cbc439dcadd1bde7ac8b994553560b3e4bef6342c15dc484cb890b90c98837",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "info-final",
+      "body": "34e9c2e0365d30e3b49e4583243cbc3e278661df949b21a4476e8c9c871047a0",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "connection-final",
+      "body": "90c403417c8f400fc75bedef8e519ac12a794fed73747b4ee0fc28afbd318ae9",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "start-back",
+      "body": "4264bebd42528d18ddee3f7d85af0fe918e0705c851bbaa3c0822fe01f5c1f84",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    },
+    {
+      "tag": "exit",
+      "body": "40ddc0dcfb9d3a63c75d1beea1e646c900c876d06e6799f9632fae71852ef7e9",
+      "touch": 7,
+      "pixels": 0,
+      "box": null
+    }
+  ]
+}

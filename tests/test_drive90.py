@@ -16,6 +16,38 @@ class Operator(unittest.TestCase):
             mode = {'bt': 'bt-pcm', 'bt-legacy': 'bt'}.get(name, name)
             self.assertTrue(target.endswith('tools\\oasis90_drive.py ' + mode))
 
+    def test_rear_overlay_is_explicit_and_standby_only(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,rear_trial
+        with patch.dict(os.environ,OASIS_PC52_REAR='674'):
+            self.assertEqual([name for name in EDITIONS if rear_trial(name)],['bt-status'])
+        with patch.dict(os.environ,OASIS_PC52_REAR=''):
+            self.assertFalse(any(map(rear_trial,EDITIONS)))
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        self.assertLess(lines.index('set "OASIS_PC52_REAR="'),lines.index('if /i "%~1"=="bt-rear" goto rear'))
+        i=lines.index(':rear')
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_REAR=674"','goto status',':status'])
+
+    def test_flow_overlay_keeps_existing_qualification(self):
+        import os
+        from unittest.mock import patch
+        from oasis90_drive import EDITIONS,pressure_trial
+        from oasis90_fast import driver90
+        with patch.dict(os.environ,OASIS_PC52_GUIDE='pressure94'):
+            self.assertEqual([name for name in EDITIONS if pressure_trial(name)],['bt-status'])
+        with patch.dict(os.environ,OASIS_PC52_GUIDE=''):
+            self.assertFalse(any(map(pressure_trial,EDITIONS)))
+        for missing in ('carry','prompt','packed','why','external'):
+            options=dict.fromkeys(('carry','prompt','packed','why','external'),True)
+            options[missing]=False
+            with self.assertRaises(ValueError):
+                driver90(**options,pressure=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        self.assertLess(lines.index('set "OASIS_PC52_GUIDE="'),lines.index('if /i "%~1"=="bt-flow" goto flow'))
+        i=lines.index(':flow')
+        self.assertEqual(lines[i+1:i+3],['set "OASIS_PC52_GUIDE=pressure94"','goto status'])
+
     def test_native_and_scaled(self):
         self.assertEqual(viewport(800, 480), (0, 0, 800, 480))
         for size in [(677, 456), (800, 480), (1600, 900), (1001, 981)]:

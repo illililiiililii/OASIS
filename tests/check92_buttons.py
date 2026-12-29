@@ -114,6 +114,7 @@ def test_standby_repair():
     test.withdraw()
     done,release=Event(),Event()
     controls,calls,claims,seen=[],[],[],[]
+    widths=[]
     owner=get_ident()
     def machine(edition,messages,*args):
         controls.append((messages,args[3]))
@@ -140,6 +141,14 @@ def test_standby_repair():
         labels=[c.cget('text') for c in children if isinstance(c,tk.Label)]
         usb=buttons['폰 연결' if i<4 else 'USB 재연결']
         repair=buttons['USB 복구']
+        test.update_idletasks()
+        if i<4:
+            widths.append((repair.winfo_x(),usb.winfo_x(),test.winfo_reqwidth()))
+        if i==0:
+            messages.put(('heartbeat',(1000,0)))
+        if i==1:
+            messages.put(('heartbeat',(120000,50000)))
+            messages.put(('navigation_ready',None))
         if i in (0,2):
             if i==2:
                 assert '실폰 창이 USB를 사용 중입니다.' in labels
@@ -151,7 +160,7 @@ def test_standby_repair():
         if i==1:
             release.set()
         if i==3:
-            assert '일반 USB 확인  ·  폰 연결을 누르세요' in labels
+            assert labels.count('일반 USB 확인  ·  폰 연결을 누르세요')==2
             assert not claims
             usb.invoke()
             repair.invoke()
@@ -185,6 +194,7 @@ def test_standby_repair():
             release.set()
             done.set()
     assert seen==list(range(8)) and claims==[1] and len(calls)==2 and owner not in calls
+    assert len(set(widths))==1 and widths[0][2]==800,widths
 
 
 def test_route_lifetime():

@@ -34,8 +34,13 @@ PROMPT92 = ('1bea664328e58ff6cb14c3cf9a6a11490e1e259b540de71f9226f5b53eb1c47e',2
 CARRY93 = ('e002ba3087beb11270af56d9e7d3f4dc65f074b52a4ef817f8556698d7771f2e',259584)
 
 
-def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False):
+PRESSURE94 = ('ecec9156797945b79352d719a265311bd2483deaae70c02d885ba71b5d8d5c1f',260096)
+
+
+def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False, pressure=False):
     from oasis90_drive import WORK
+    if pressure and not carry:
+        raise ValueError('PC52 guidance trial requires carry cadence')
     if carry and not prompt:
         raise ValueError('PC prompt-only cadence required')
     if prompt and not packed:
@@ -46,17 +51,18 @@ def driver90(*, idle=False, external=False, why=False, packed=False, prompt=Fals
         raise ValueError('PC BT exit status only')
     if external and idle:
         raise ValueError('separate comparison builds')
-    file = WORK.parent/('carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('pressure94' if pressure else 'carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    expected = CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    expected = PRESSURE94 if pressure else CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
     if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
-def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False, prompt=False, carry=False):
+def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False, prompt=False, carry=False,
+           pressure=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -78,7 +84,8 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
     # The driver's pinned trust and peer policy remain in force.
     if why and usb_audio:
         raise ValueError('separate desktop audio path')
-    dll = driver90(idle=idle, external=external, why=why, packed=packed, prompt=prompt, carry=carry)
+    dll = driver90(idle=idle, external=external, why=why, packed=packed, prompt=prompt, carry=carry,
+                   pressure=pressure)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')

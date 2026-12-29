@@ -3,6 +3,8 @@ setlocal
 cd /d "%~dp0"
 set "PYTHONPATH=%CD%\tools;%CD%\tests;%CD%\src"
 set "PYTHONUTF8=1"
+set "OASIS_PC52_REAR="
+set "OASIS_PC52_GUIDE="
 set "GD13MY_DEV_ROOT=%CD%\.."
 set "GD13MY_HOME_CC=%LOCALAPPDATA%\i30-phase5-tools\arm-gnu-14.2\bin\arm-none-eabi-gcc.exe"
 set "GD13MY_HOME_EXPORTS=%CD%\..\Tools\phase1-rom.json"
@@ -15,6 +17,8 @@ if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
+if /i "%~1"=="bt-flow" goto flow
+if /i "%~1"=="bt-rear" goto rear
 if /i "%~1"=="bt-status" goto status
 if /i "%~1"=="bt-guide" goto guide
 if /i "%~1"=="bt-rows" goto rows
@@ -43,6 +47,12 @@ exit /b
 :basic
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py basic
 exit /b
+:flow
+set "OASIS_PC52_GUIDE=pressure94"
+goto status
+:rear
+set "OASIS_PC52_REAR=674"
+goto status
 :status
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py bt-status
 exit /b
