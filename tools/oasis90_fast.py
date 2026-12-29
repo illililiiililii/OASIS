@@ -317,8 +317,14 @@ class Live:
     def publish_frame(self):
         prior = self.last_frame
         result = super().publish_frame()
+        now = monotonic()
         if prior is not self.last_frame and self.spacing92 is not None and self.spacing92.lcd is not None:
-            self.spacing92.lcd.observed(monotonic())
+            self.spacing92.lcd.observed(now)
+        # Existing real LCD polls also provide a chance to sample after
+        # 5 s. A serial-only 1 Hz opportunity can just miss the deadline.
+        # Never modify the guest clock or synthesize missed reports.
+        if self.meter90:
+            self.report_if_due(now)
         return result
 
     def report_event90(self, event):
@@ -426,7 +432,9 @@ class Live:
 
     def flush_serial(self):
         super().flush_serial()
-        now = monotonic()
+        self.report_if_due(monotonic())
+
+    def report_if_due(self, now):
         if now - self.meter90 < 5:
             return
         self.meter90 = now

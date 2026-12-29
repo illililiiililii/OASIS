@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:49 KST · [live10](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) PC 색상 변환 창에서 실폰 AA와 TMAP, 음악 일시정지와 재개 확인. 기존 live8은 정상 종료됨. 현재 창 유지.
+
 - 23:34 KST · [PC 색상 변환](research/gd13my-hardware-acceleration/oasis90/VIDEO92.md) 오른쪽 live10은 OASIS90.cmd bt-uyvy, 왼쪽 live8은 bt-ready 실폰 AA. 두 창 유지, 자동 입력 금지.
 
 - 23:33 KST · [DrainPair2](research/gd13my-hardware-acceleration/oasis90/TAIL92.md) 버스 192/192 호출과 두 음악 구간 동시성 검증. 블록 39 감쇠 남음. live8은 실폰, live10은 별도 PC 색상 변환 대기 창.

@@ -1,0 +1,102 @@
+{
+  "strict_sampling_passed": false,
+  "rejected": [
+    {
+      "a": 783.45,
+      "b": 789.45,
+      "pictures": 27,
+      "lcd": 21
+    }
+  ],
+  "levels": [
+    {
+      "bt": false,
+      "output": false,
+      "n": 26
+    },
+    {
+      "bt": true,
+      "output": true,
+      "n": 125
+    },
+    {
+      "bt": true,
+      "output": false,
+      "n": 1
+    },
+    {
+      "bt": false,
+      "output": false,
+      "n": 15
+    },
+    {
+      "bt": true,
+      "output": true,
+      "n": 60
+    },
+    {
+      "bt": false,
+      "output": false,
+      "n": 11
+    }
+  ],
+  "matched": [
+    {
+      "state": "concurrent",
+      "n": 99,
+      "seconds": 111.744,
+      "both": 99
+    },
+    {
+      "state": "inactive",
+      "n": 15,
+      "seconds": 16.137,
+      "both": 0
+    },
+    {
+      "state": "concurrent",
+      "n": 24,
+      "seconds": 26.775,
+      "both": 24
+    }
+  ],
+  "first_signal_after_request_ms": 3024,
+  "events": [
+    "claimed",
+    "closed",
+    "open",
+    "checking",
+    "signal"
+  ],
+  "inputs_to_change_ms": [
+    83,
+    65,
+    2448,
+    4947,
+    71,
+    53,
+    103,
+    731,
+    522,
+    191
+  ],
+  "attach_to_first_s": 10.029,
+  "active_guidance": 0,
+  "seconds": 156.87,
+  "speed": 0.3638,
+  "cores": 1.0349,
+  "decoded": 800,
+  "pictures": 799,
+  "picture_rate": 5.093,
+  "lcd": 714,
+  "decoder_ms_per_picture": 0.8178,
+  "transfer_inclusive_ms": 4.5227,
+  "conversion_inclusive_ms": 6.9746,
+  "projection_ms": {
+    "span": 252410.213,
+    "picture_max": 2008.082,
+    "picture_pending": 0.014,
+    "lcd_max": 1709.22,
+    "lcd_pending": 3.679
+  }
+}

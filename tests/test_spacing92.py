@@ -50,6 +50,33 @@ class Timing(unittest.TestCase):
         self.assertEqual(guest.counts90['sw-picture'],2)
         self.assertIsNone(guest.spacing92.started)
 
+    @patch('oasis90_fast.metric')
+    def test_real_opportunities_only(self, log):
+        from types import SimpleNamespace
+        guest=Status()
+        guest.boot_started=10.
+        guest.meter90=11.
+        guest.last_frame=b'unchanged'
+        guest.lcd_stats={'run':dict(polls=40,frames=9,capture_seconds=.1)}
+        guest.touch=SimpleNamespace(consumed=2)
+        guest.cache90=SimpleNamespace(hits=88,misses=2)
+        guest.audio_output=SimpleNamespace(snapshot=dict)
+        guest.navigation_ready=True
+        # A late frame can report the true counters, even with no new
+        # pixels. A real stall remains in the following observation.
+        with (patch.object(Synthetic,'publish_frame',lambda view: 0,create=True),
+              patch.object(Synthetic,'flush_serial',lambda view: None,create=True),
+              patch('oasis90_fast.monotonic',side_effect=[15.999,16.03,17,21.05,119.10,119.14])):
+            guest.flush_serial()
+            guest.publish_frame()
+            guest.flush_serial()
+            guest.flush_serial()
+            guest.publish_frame()
+            guest.flush_serial()
+        rows=[c.args for c in log.call_args_list if c.args[0]=='live90']
+        self.assertEqual([s[1] for s in rows],[6.03,11.05,109.1])
+        self.assertTrue(all(r[2:6]==(0,2,40,9) for r in rows))
+
     def test_independent_instances(self):
         left,right=Spacing(),Spacing()
         left.begin(2)
