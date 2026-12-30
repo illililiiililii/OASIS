@@ -10,10 +10,11 @@ def validate(extra,queue,nine):
 
 PANEL142=PREFIX+'NinePanel'
 PANEL145=PREFIX+'TenPanel'
+PANEL159=PREFIX+'View'
 
 
 def variant(tag):
-    for prefix,key,flow in ((PANEL142,'Panel','lease141'),(PANEL145,'TenPanel','ten143')):
+    for prefix,key,flow in ((PANEL142,'Panel','lease141'),(PANEL145,'TenPanel','ten143'),(PANEL159,'View','slice154')):
         if not tag.startswith(prefix):continue
         number=tag[len(prefix):]
         if not number.isascii() or not number.isdecimal():

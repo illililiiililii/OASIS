@@ -44,7 +44,10 @@ def stream(data,*,route108=False,burst=False):
     sizes=(640,)*12
     if burst:
         from check150_burst import SIZES,INTERVAL
-        assert not route108 and data['variant136'] in ('Burst','Last','Bound','Wide','Slice','Front','Lead')
+        if route108:
+            assert data['variant136']=='View'
+        else:
+            assert data['variant136'] in ('Burst','Last','Bound','Wide','Slice','Front','Lead')
         peer=data['external']
         sizes=SIZES if data['variant136'] in ('Burst','Front','Lead') else SIZES[::-1]
         assert tuple(peer['payload_bytes'])==sizes and peer['sent']==len(SIZES)==12
@@ -84,7 +87,7 @@ def stream(data,*,route108=False,burst=False):
 
 def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False,prime125=False,scan127=False,serial128=False,queue132=False,nine135=False,extra=''):
     from check136_profiles import validate
-    panel=extra in ('Panel','TenPanel')
+    panel=extra in ('Panel','TenPanel','View')
     if panel:
         if not (route108 and controls114 and waiting and present109 and worker=='Worker'
                 and guidance117 and queue132 and nine135 is (extra=='Panel') and not control):
@@ -125,9 +128,9 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
             from check114_external import PREFIX,verify_route,renderer
             expected=renderer.FRESH[1]
             if panel:
-                from check136_profiles import PANEL142,PANEL145
+                from check136_profiles import PANEL142,PANEL145,PANEL159
                 from build92_rows import PRESENT109
-                folder=ROOT/((PANEL142 if nine135 else PANEL145)+n)
+                folder=ROOT/((PANEL159 if extra=='View' else PANEL142 if nine135 else PANEL145)+n)
             else:folder=ROOT/(PREFIX+n)
         else:
             expected=EXPECTED['paired']
@@ -151,8 +154,8 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('variant136','')==extra
     if extra in ('Lease','Ten','Fair','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead') or panel:
         proof=data['renderer']['lease141']
-        assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra in ('Fair','Recycle','Look','Slice','Lead') else 268288)
-        assert sum(n for _,n in proof['usb'])==(525 if extra in ('Fair','Recycle','Look','Slice','Lead') else 524)
+        assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra in ('Fair','Recycle','Look','Slice','Lead','View') else 268288)
+        assert sum(n for _,n in proof['usb'])==(525 if extra in ('Fair','Recycle','Look','Slice','Lead','View') else 524)
         assert sum(n for _,n in proof['media'])==proof['media_clusters']==(78216449+511)//512
     else:assert 'lease141' not in data['renderer']
     if route108:
@@ -183,7 +186,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         with Image.open(folder/('nav-'+e['name']+'.png')) as pic:
             assert pic.size==(800,480) and pic.mode=='RGB'
             assert sha256(HEADER+pic.tobytes()).hexdigest()==e['image']
-    credits=stream(data,route108=route108,burst=extra in ('Burst','Last','Bound','Wide','Slice','Front','Lead'))
+    credits=stream(data,route108=route108,burst=extra in ('Burst','Last','Bound','Wide','Slice','Front','Lead','View'))
     raw=(folder/'pilot44100.pcm').read_bytes()
     assert data['wave_pcm']==[[44100,len(raw),sha256(raw).hexdigest()]]
     assert sum(n for _,op,hz,n in data['wave'] if op==9 and hz==44100)==len(raw)

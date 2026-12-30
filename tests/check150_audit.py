@@ -8,19 +8,25 @@ from check150_burst import SIZES
 
 def inspect(n,variant="Burst"):
     if variant not in ("Burst","Last","Bound","Wide","Slice","Front","Lead"):raise ValueError(variant)
-    sizes=SIZES if variant in ("Burst","Front","Lead") else SIZES[::-1]
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('completed numbered CE trial only')
     folder=ROOT/(PREFIX+variant+n)
     report=audit(n,waiting=True,present109=True,worker='Worker',guidance117=True,
                  refill120=True,deep121=True,commit123=True,prime125=True,scan127=True,
                  serial128=True,queue132=True,extra=variant)
+    return ordered(n,variant,folder,report)
+
+
+def ordered(n,variant,folder,report):
+    panel=variant=='View'
+    sizes=SIZES if variant in ("Burst","Front","Lead") else SIZES[::-1]
     data=json.loads((folder/'closed89.json').read_bytes())
-    ref=json.loads((ROOT/(PREFIX+'Ten1')/'closed89.json').read_bytes())
+    assert data['variant136']==variant and report['video']==(42 if panel else 30)
+    ref=json.loads((ROOT/(PREFIX+('TenPanel1' if panel else 'Ten1'))/'closed89.json').read_bytes())
     for group,field in [('ack','h264_sha256'),('surfaces','sha256')]:
         assert [d[field] for d in data[group]]==[d[field] for d in ref[group]]
     expected=ref['renderer']
-    if variant in ('Slice','Lead'):
+    if variant in ('Slice','Lead','View'):
         # The new executable is exactly one cluster larger than Ten1.
         # Require the entire earlier measured 525-cluster map, including
         # untouched media, and keep Ten1 for every display and AU hash.
@@ -32,7 +38,7 @@ def inspect(n,variant="Burst"):
         assert layout['media']==expected['lease141']['media']
         assert layout['usb']==[[242585,505],[1517,20]]
         expected=dict(expected,lease141=layout)
-    assert len(data['surfaces'])==30 and data['renderer']==expected
+    assert len(data['surfaces'])==(42 if panel else 30) and data['renderer']==expected
     assert data['guidance117']==[[1,44100,2,16]] and data['pending_at_exit']==0
     trace=(folder/'test.serial.log').read_bytes()
     for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
@@ -90,7 +96,7 @@ def passed(d):
         if (r['writes'],r['remaining_bytes'])!=divmod(cumulative,640):
             return False
     return (d['accepted']==d['at_stop']==34 and d['refused']==d['reset_discard']==d['pending']==0
-            and d['continuous'] and d['matched_lcd']==30 and d['concurrent']>0)
+            and d['continuous'] and d['matched_lcd']==(42 if d.get('variant')=='View' else 30) and d['concurrent']>0)
 
 
 if __name__=='__main__':

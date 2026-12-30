@@ -18,7 +18,7 @@ class LongPrompt(unittest.TestCase):
         self.assertRaises(ValueError,packets,sample,(2048,)*12)
 
     def test_trial_names(self):
-        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151'),('Wide','long152'),('Slice','slice154'),('Front','long152'),('Lead','slice154')]:
+        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151'),('Wide','long152'),('Slice','slice154'),('Front','long152'),('Lead','slice154'),('View','slice154')]:
             self.assertEqual(variant(PREFIX+label+'1'),(label,profile))
             for bad in ('','-1','１','1e2'):
                 self.assertRaises(ValueError,variant,PREFIX+label+bad)
@@ -30,6 +30,9 @@ class LongPrompt(unittest.TestCase):
             row=dict(accepted=34,at_stop=34,refused=0,reset_discard=0,pending=0,
                      continuous=True,matched_lcd=30,concurrent=1,guide=guide)
             self.assertTrue(passed(row))
+            self.assertFalse(passed(dict(row,variant='View')))
+            self.assertFalse(passed(dict(row,matched_lcd=42)))
+            self.assertTrue(passed(dict(row,matched_lcd=42,variant='View')))
             for k in ('continuous','accepted','at_stop','matched_lcd','concurrent'):
                 self.assertFalse(passed(dict(row,**{k:0})))
             for k in ('refused','reset_discard','pending'):

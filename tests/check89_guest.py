@@ -298,9 +298,11 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False):
+            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False,view159=False):
     if fair144 and not (lease141 and renderer==56):raise ValueError("isolated serial worker required")
     panel142=lease141 and renderer==63
+    if view159 and not (panel142 and not fair144):raise ValueError('private long PC63 trial only')
+    large_layout=fair144 or view159
     if lease141 and not scan127:raise ValueError("isolated lease comparison only")
     if scan127 and not commit123:
         raise ValueError('private voice credit test required')
@@ -349,7 +351,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
                 from check102_extent import grow102
-                layout141=grow102(fs,dest,dll,original,worker='Fair144' if fair144 else 'Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
+                layout141=grow102(fs,dest,dll,original,worker='Fair144' if large_layout else 'Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
             else:
                 grow(fs,dest,dll,original,profile=renderer)
         else:
@@ -367,7 +369,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             from check89_layout import describe,runs
             installed,media=layout141
             entry=fs._get_dir_entry(dest)
-            assert entry.filesize==(268800 if fair144 else 268288) and list(fs.fs.get_cluster_chain(entry.get_cluster()))==installed
+            assert entry.filesize==(268800 if large_layout else 268288) and list(fs.fs.get_cluster_chain(entry.get_cluster()))==installed
             assert describe(fs)[0]==media
             proof['lease141']=dict(usb=runs(installed),media=runs(media),preserved=505,
                                    media_clusters=len(media),dll_bytes=entry.filesize)
@@ -428,12 +430,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
                 from check114_external import External as Route108,verify_route
-        panel142=extra in ('Panel','TenPanel')
+        panel142=extra in ('Panel','TenPanel','View')
         if panel142:
             from check142_panel import Panel,ParkWaiting,verify_route
             if not (guest is Panel and renderer==63 and waiting107 and present109 and
                     worker105=='Worker' and guidance117 and queue132 and
-                    (extra,nine135,flow) in (('Panel',True,'lease141'),('TenPanel',False,'ten143'))):
+                    (extra,nine135,flow) in (('Panel',True,'lease141'),('TenPanel',False,'ten143'),('View',False,'slice154'))):
                 raise ValueError('isolated PC63 lease worker only')
             route108=controls114=True
         guarded_wait=panel142 or waiting107 and (not worker105 or present109) and guest is (Voice117 if guidance117 else Drain109)
@@ -562,9 +564,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
         if external104:
-            if extra in ('Burst','Last','Bound','Wide','Slice','Front','Lead'):
+            if extra=='View':
+                from check159_panel import LongPark
+                assert panel142 and route108 and flow=='slice154' and renderer==63
+                peer=LongPark(ctx)
+            elif extra in ('Burst','Last','Bound','Wide','Slice','Front','Lead'):
                 from check150_burst import Burst,Last
                 assert waiting107 and guidance117 and not route108 and renderer==56
                 assert flow=={'Bound':'boundary151','Wide':'long152','Slice':'slice154','Front':'long152','Lead':'slice154'}.get(extra,'ten143')
