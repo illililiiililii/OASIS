@@ -1,0 +1,39 @@
+[
+  {
+    "profile": "normalbase",
+    "draw": "4fcfc2b53324c91a90981d0a86d400e16b8e54a5964b5bd0c0d00aeedcfd1059",
+    "verdict": "pass",
+    "first_dma": 63187,
+    "owner": 36770,
+    "to_message": 28406,
+    "message_to_copy": 16296,
+    "copy_start": 81472,
+    "copy_end": 83368,
+    "copy_ticks": 1896,
+    "full": 82853,
+    "overlap": [
+      {
+        "seq": 7,
+        "edge": "dma",
+        "elapsed": 1381,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      },
+      {
+        "seq": 7,
+        "edge": "w1c",
+        "elapsed": 1395,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      }
+    ]
+  }
+]

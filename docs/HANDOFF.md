@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 기본형 정상 메뉴 복원본 2.528473초, 검정 DMA 6개 뒤 전경 완성. Matched96A010UndoEnhanced26은 별도 휘발성 CE에서 진행 중. astra92/rear96matcheda010undoenhanced1.out 및 .err와 프로세스를 먼저 확인한다.
+
 - OASIS 91 · check97_route_session run 1은 PC54 비공개 휘발성 CE 전용이다. 20개 조작 순서와 기준 캡처 검증 완료. 복원 시험 중 실행하지 않는다.
 
 - OASIS 91 · check97_both PC ARM 안내 고부하 35/36, 4회 거절은 정상화, 99회는 중단 유지. both97.json. Matched96A010UndoBase26 로그 확인 필요.
