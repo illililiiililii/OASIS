@@ -637,12 +637,16 @@ class AudioPreemption(unittest.TestCase):
             if source == 'ce_flow94.c':
                 result=struct.unpack('<13I',cpu.mem_read(0x10a000,52))
                 if '-DTRACE95' in defines:
-                    trace=result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack('<16I',cpu.mem_read(0x10a100,64))
+                    depth=[int(s.split('=')[1]) for s in defines if s.startswith('-DDEPTH140=')]
+                    self.assertIn(depth,([], [4], [9], [10]))
+                    words=8+2*(depth[0] if depth else 4)
+                    trace=result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack(f'<{words}I',cpu.mem_read(0x10a100,4*words))
                     if '-DOASIS_RETURNED96' in defines:
                         if '-DTRACE_BUSY96' in defines:
                             row=trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))+struct.unpack('<12I',cpu.mem_read(0x10a200,48))
                             if '-DOASIS_BOTH97' in defines:
                                 row+=struct.unpack('<I',cpu.mem_read(0x10a040,4))
+                            if depth:row+=struct.unpack('<I',cpu.mem_read(0x10a050,4))
                             return row
                         return trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))
                     return trace

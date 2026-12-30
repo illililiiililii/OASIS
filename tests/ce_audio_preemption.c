@@ -296,6 +296,15 @@ int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes
 {
 #ifdef VIDEO101
     static unsigned expected101=1;
+#ifdef DEPTH140
+    if (expected101==1) {
+        static const uint8_t headers[]={0,0,1,0x67,0x80,0,0,1,0x68,0x80,0,0,1,0x65};
+        if (!bytes || size!=sizeof(headers)+1) return -1;
+        for (unsigned j=0;j<sizeof(headers);++j) if(bytes[j]!=headers[j]) return -1;
+        bytes+=sizeof(headers);
+        size-=sizeof(headers);
+    }
+#endif
     if (video!=(I30Video *)1 || !target || !bytes || size!=1 ||
         bytes[0]!=expected101 || expected101>5) return -1;
     ++expected101;

@@ -56,7 +56,7 @@ static int service94(void *opaque)
         if (v->priming95 || !v->busy_deadline || v->waiting_header95 || !waited ||
             now<end93 || !end93 || !v->shared_audio || v->shared_audio->pending[1]!=8 ||
             v->shared_audio->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES) return 0;
-        for (unsigned i=0;i<4;++i)
+        for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
             if (free93[i]>now || (device.slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
                                   (WHDR_DONE|WHDR_PREPARED)) return 0;
         return poll92(v);
@@ -395,11 +395,19 @@ static int video101(Projection *v,unsigned ordinal)
 {
     uint8_t packet[11]={0};
     packet[10]=(uint8_t)ordinal;
+    uint8_t *data=packet;
+    unsigned length=sizeof(packet);
+#ifdef DEPTH140
+    /* Startup NAL order for the newer routing gate. Synthetic markers,
+     * not a decodable picture. Keep later one-byte markers unchanged. */
+    uint8_t startup[25]={[12]=1,0x67,0x80,0,0,1,0x68,0x80,0,0,1,0x65,1};
+    if (ordinal==1) { data=startup; length=sizeof(startup); }
+#endif
     unsigned before=writes,already=credits;
     if (!v->rendered || v->state!=STREAMING || v->session!=71 ||
         v->granted_focus!=PROJECTED || v->frames_presented!=ordinal-1 ||
         video_acks101!=ordinal-1 || v->decoder!=(I30Video *)1 ||
-        !paint_packet(v->wire,v,DATA,packet,sizeof(packet)) ||
+        !paint_packet(v->wire,v,DATA,data,length) ||
         video_acks101!=ordinal || v->frames_presented!=ordinal ||
         !v->resume_picture || !v->input_picture || before!=writes || already!=credits)
         return 0;
@@ -455,9 +463,9 @@ int exercise(void)
             state[0]=now; state[1]=v.shared_audio_time; state[2]=v.shared_audio_due;
             state[3]=v.shared_audio->audio.queue.used[1]; state[4]=v.shared_audio->pending[1];
             state[5]=writes; state[6]=device.cursor; state[7]=end93;
-            for (unsigned k=0;k<4;++k) {
+            for (unsigned k=0;k<I30_PLAYBACK_SLOTS;++k) {
                 state[8+k]=device.slots[k].dwFlags;
-                state[12+k]=free93[k];
+                state[8+I30_PLAYBACK_SLOTS+k]=free93[k];
             }
 #endif
             inject=1;
@@ -522,6 +530,10 @@ int exercise(void)
 #ifdef PRIOR95
     if (!inject || busy_writes==PRIOR95) return 13;
 #endif
+#ifdef DEPTH140
+    _Static_assert(I30_PLAYBACK_SLOTS==DEPTH140,"observer depth");
+    ((volatile uint32_t *)0x10a050)[0]=busy_writes;
+#endif
     result92(&v);
     volatile uint32_t *r=(volatile uint32_t *)0x10a000;
     r[9]=delays; r[10]=waited; r[11]=longest; r[12]=last_lag;
@@ -552,7 +564,7 @@ int exercise(void)
         HOLD100(v.shared_audio->pending[1],7,8);
         HOLD100(v.waited95,0,1);
         HOLD100(v.output_preempted,1,0);
-        for (unsigned i=0;i<4;++i) {
+        for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i) {
             unsigned flags=device.slots[i].dwFlags;
             HOLD100(device.slots[i].dwFlags,WHDR_INQUEUE|WHDR_PREPARED,flags);
         }
