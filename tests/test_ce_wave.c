@@ -2,7 +2,7 @@
 #ifdef I30_WAVE_ARM_TEST
 #define I30_CE_WAVE_NATIVE 1
 #define I30_CE_WAVE_CAPTURE 1
-#ifndef OASIS_WAVE_REFERENCE141
+#if !defined(OASIS_WAVE_REFERENCE141) && !defined(I30_DEVICE_BUILD)
 #define OASIS_LEASE141 1
 #endif
 #include "../src/ce/ce_wave.c"
@@ -38,6 +38,9 @@ static unsigned check_playback_collision, playback_collision_checked;
 static I30Playback playback_storage;
 static I30Capture capture_storage;
 static unsigned playback_allocated, capture_allocated;
+#ifdef I30_DEVICE_BUILD
+static unsigned fail_out_free, fail_in_free;
+#endif
 
 int32_t InterlockedExchange(volatile int32_t *value, int32_t update)
 {
@@ -68,9 +71,25 @@ void *LocalFree(void *storage)
 {
     if (storage == &playback_storage) {
         assert(playback_allocated && !output.live);
+#ifdef I30_DEVICE_BUILD
+        if (fail_out_free) {
+            --fail_out_free;
+            assert(!i30_playback_acquire());
+            assert(i30_playback_release(storage) == MMSYSERR_INVALHANDLE);
+            return storage;
+        }
+#endif
         playback_allocated = 0;
     } else {
         assert(storage == &capture_storage && capture_allocated && !input.live);
+#ifdef I30_DEVICE_BUILD
+        if (fail_in_free) {
+            --fail_in_free;
+            assert(!i30_capture_acquire());
+            assert(i30_capture_release(storage) == MMSYSERR_INVALHANDLE);
+            return storage;
+        }
+#endif
         capture_allocated = 0;
     }
     return NULL;
@@ -605,6 +624,84 @@ static void mixed_playback_keeps_driver_owned_slots(void)
 }
 #endif
 
+#if defined(I30_WAVE_ARM_TEST) && defined(I30_DEVICE_BUILD)
+#ifdef OASIS_WAVE_SOAK158
+/* Fail a different driver operation on each route before failing both
+ * heap returns. No simulated timeouts or resets of the actual lease state. */
+static void paired_disconnect_soak(void)
+{
+    static const BYTE pcm[I30_PLAYBACK_BYTES] = {19};
+    for (unsigned n = 0; n < 256; ++n) {
+        input = output = (Driver){0};
+        I30Playback *out = i30_playback_acquire();
+        I30Capture *in = i30_capture_acquire();
+        assert(out && in && !i30_playback_write(out, pcm, sizeof(pcm)));
+        output.fail = (Step)(RESET + n%3);
+        input.fail = (Step)(RESET + (n+1)%3);
+        output.fail_call = output.fail == UNPREPARE ? 1+n%I30_PLAYBACK_SLOTS : 1;
+        input.fail_call = input.fail == UNPREPARE ? 1+(n/3)%I30_WAVE_SLOTS : 1;
+        assert(i30_playback_release(out) == WAVERR_STILLPLAYING && output.live);
+        assert(i30_capture_release(in) == WAVERR_STILLPLAYING && input.live);
+        assert(retained_playback == out && retained_capture == in);
+        output.fail_call = input.fail_call = 0;
+        fail_out_free = fail_in_free = 1;
+        i30_wave_retry_pending();
+        assert(!output.live && !input.live && !retained_playback && !retained_capture);
+        assert(pending_playback_free == out && pending_capture_free == in);
+        assert(playback_allocated && capture_allocated);
+        i30_wave_retry_pending();
+        assert(!pending_playback_free && !pending_capture_free);
+        assert(!playback_allocated && !capture_allocated);
+        assert(playback_lease == WAVE_IDLE && capture_lease == WAVE_IDLE);
+        assert(output.calls[CLOSE] == 1U+(output.fail == CLOSE));
+        assert(input.calls[CLOSE] == 1U+(input.fail == CLOSE));
+        assert(output.calls[OPEN] == 1 && input.calls[OPEN] == 1);
+        assert(output.calls[UNPREPARE] == I30_PLAYBACK_SLOTS+(output.fail == UNPREPARE));
+        assert(input.calls[UNPREPARE] == I30_WAVE_SLOTS+(input.fail == UNPREPARE));
+    }
+}
+#endif
+
+static void retry_failed_frees(void)
+{
+    input = output = (Driver){0};
+    I30Playback *out = i30_playback_acquire();
+    I30Capture *in = i30_capture_acquire();
+    assert(out && in);
+    fail_out_free = 3;
+    fail_in_free = 2;
+    assert(i30_playback_release(out) == MMSYSERR_ERROR);
+    assert(!retained_playback && pending_playback_free == out && playback_allocated);
+    assert(i30_playback_release(out) == MMSYSERR_INVALHANDLE);
+    assert(i30_capture_release(in) == MMSYSERR_ERROR);
+    assert(!retained_capture && pending_capture_free == in && capture_allocated);
+    assert(i30_capture_release(in) == MMSYSERR_INVALHANDLE);
+    /* Poison both retired objects. Reopening or resetting either is wrong. */
+    memset(out, 0xa5, sizeof(*out));
+    memset(in, 0xa5, sizeof(*in));
+    i30_wave_retry_pending();
+    assert(playback_allocated && capture_allocated && fail_out_free == 1 && !fail_in_free);
+    assert(!i30_playback_acquire() && !fail_out_free);
+    assert(output.calls[OPEN] == 1 && output.calls[CLOSE] == 1);
+    in = i30_capture_acquire();
+    assert(in && input.calls[OPEN] == 2 && input.calls[CLOSE] == 1);
+    i30_wave_retry_pending();
+    assert(!playback_allocated && !pending_playback_free && input.live);
+    assert(i30_capture_release(in) == 0 && !capture_allocated);
+    assert(input.calls[RESET] == 2 && output.calls[RESET] == 1);
+    /* The same failure after an unsuccessful open has no driver lease. */
+    input = output = (Driver){0};
+    input.fail_call = output.fail_call = 1;
+    fail_in_free = fail_out_free = 1;
+    assert(!i30_playback_acquire() && !i30_capture_acquire());
+    assert(playback_allocated && capture_allocated);
+    i30_wave_retry_pending();
+    assert(!playback_allocated && !capture_allocated);
+    assert(!input.calls[CLOSE] && !output.calls[CLOSE]);
+    assert(!pending_playback_free && !pending_capture_free);
+}
+#endif
+
 #ifdef I30_WAVE_ARM_TEST
 int exercise(void)
 #else
@@ -654,6 +751,12 @@ int main(void)
     retry_without_acquiring();
 #ifdef I30_WAVE_ARM_TEST
     mixed_playback_keeps_driver_owned_slots();
+#ifdef I30_DEVICE_BUILD
+    retry_failed_frees();
+#ifdef OASIS_WAVE_SOAK158
+    paired_disconnect_soak();
+#endif
+#endif
 #endif
 
     output = (Driver){0};

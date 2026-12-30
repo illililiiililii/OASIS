@@ -35,6 +35,7 @@ _Static_assert(sizeof(WAVEFORMATEX) == 18U && sizeof(WAVEHDR) == 32U, "WinCE wav
 #define CALLBACK_NULL 0U
 #define WAVE_MAPPER ((UINT)-1)
 #define MMSYSERR_NOERROR 0U
+#define MMSYSERR_ERROR 1U
 #define MMSYSERR_ALLOCATED 4U
 #define MMSYSERR_INVALHANDLE 5U
 #define MMSYSERR_INVALPARAM 11U
@@ -53,7 +54,6 @@ MMRESULT waveOutUnprepareHeader(HWAVEOUT, WAVEHDR *, UINT);
 MMRESULT waveOutClose(HWAVEOUT);
 #ifdef I30_CE_WAVE_CAPTURE
 typedef void *HWAVEIN;
-#define MMSYSERR_ERROR 1U
 MMRESULT waveInOpen(HWAVEIN *, UINT, const WAVEFORMATEX *, uintptr_t, uintptr_t, DWORD);
 MMRESULT waveInPrepareHeader(HWAVEIN, WAVEHDR *, UINT);
 MMRESULT waveInAddBuffer(HWAVEIN, WAVEHDR *, UINT);

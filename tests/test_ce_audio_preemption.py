@@ -150,6 +150,16 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_device_paired_wave_disconnect_soak(self):
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DI30_DEVICE_BUILD',
+                     '-DOASIS_PLAYBACK_FOUR=1', '-DOASIS_WAVE_SOAK158')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_device_wave_retries_heap_cleanup_without_reopening_closed_objects(self):
+        for flags in ((), ('-DOASIS_PLAYBACK_FOUR=1',)):
+            self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DI30_DEVICE_BUILD', *flags)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases(self):
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST')
 
@@ -647,6 +657,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if source == 'test_ce_wave.c' and '-DOASIS_WAVE_SOAK158' in defines:
+                limit = 75_000_000  # 256 output/input pairs with driver and heap failures
             if source=='ce_prime125.c':
                 # Four checks for each of 10,240 (ten headers), 4,608 (nine) or 2,048 (eight) cases.
                 limit=50_000_000 if '-DOASIS_QUEUE132' in defines else 8_000_000
