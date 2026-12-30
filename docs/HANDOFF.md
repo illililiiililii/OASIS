@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [후방 네 번째 영상 대조](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 화면 복사 중 가이드선 0픽셀, 다섯 번째에서 23,223픽셀 확인.
+
 - 91 · [12번 Windows 음량 진단](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 3경로 9가지 상태, 3장과 초기화 검증. 실폰과 차량 앰프는 별도다.
 
 - 91 · [PC52 USB 안내 반환 후보](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 48/64ms 재개와 연속 3회 거절을 모의시험에서 회복했다. live18과 실제 연결은 별도다.

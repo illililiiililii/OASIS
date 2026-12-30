@@ -1,0 +1,137 @@
+{
+  "unit": "CE ticks at 32768 Hz",
+  "prior": {
+    "sha256": "c4853a7d6d6b25f9e2ace0156a7df85f63f76c349dd6cfa139e2c257c66484b7",
+    "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+    "draw": "a9303f9acd9f95f4b37381497e4a98308e3e662a3c71bbfa38636f1209f9fb46",
+    "dma": 67381,
+    "dispatch": 2066,
+    "setup": 3805,
+    "window": 3451,
+    "paint": 2223,
+    "layer": 833,
+    "screen": 2002,
+    "start": 75475,
+    "end": 77477,
+    "fourth": 77344,
+    "fourth_minus_start": 1869,
+    "keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      360777,
+      360777,
+      360777,
+      360777
+    ],
+    "visible": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "tick": 67381,
+        "keys": 0,
+        "warning": 0,
+        "guide": 0,
+        "count_match": false
+      },
+      {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 77344,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      }
+    ],
+    "first8": "pass",
+    "full": {
+      "seq": 4,
+      "edge": "dma",
+      "tick": 77344,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  },
+  "current": {
+    "sha256": "1a6a2b0fac2a57e34d73d6a7b7e2c4c7e414649a951a358080c4779a9c3460e2",
+    "program": "3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097",
+    "draw": "6e03436cfd9a574c43e358c3f931192815d5ae828f22ce6fa3d5d4b8f8cc5627",
+    "dma": 63448,
+    "dispatch": 4303,
+    "setup": 3116,
+    "window": 2883,
+    "paint": 2170,
+    "layer": 874,
+    "screen": 1865,
+    "start": 73037,
+    "end": 74902,
+    "fourth": 73410,
+    "fourth_minus_start": 373,
+    "keys": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      111099,
+      113595,
+      360777,
+      360777
+    ],
+    "visible": [
+      {
+        "seq": 1,
+        "edge": "dma",
+        "tick": 63448,
+        "keys": 0,
+        "warning": 0,
+        "guide": 0,
+        "count_match": false
+      },
+      {
+        "seq": 4,
+        "edge": "dma",
+        "tick": 73410,
+        "keys": 111099,
+        "warning": 8005,
+        "guide": 0,
+        "count_match": false
+      },
+      {
+        "seq": 4,
+        "edge": "w1c",
+        "tick": 73423,
+        "keys": 113595,
+        "warning": 8005,
+        "guide": 0,
+        "count_match": false
+      },
+      {
+        "seq": 5,
+        "edge": "dma",
+        "tick": 76556,
+        "keys": 360777,
+        "warning": 8005,
+        "guide": 15218,
+        "count_match": true
+      }
+    ],
+    "first8": "FAIL unverified LCD",
+    "full": {
+      "seq": 5,
+      "edge": "dma",
+      "tick": 76556,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true
+    }
+  }
+}
