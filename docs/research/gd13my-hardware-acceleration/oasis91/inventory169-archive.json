@@ -1,0 +1,144 @@
+{
+  "physical": false,
+  "installed": false,
+  "virtual_ce": false,
+  "release": false,
+  "limit": 327678,
+  "archive_only": true,
+  "identity_bound": false,
+  "atlas_included": false,
+  "profiles": {
+    "base": {
+      "reference": "camera162-device.json",
+      "rewritten": [
+        14,
+        8
+      ],
+      "retained": 111,
+      "media_untouched": true,
+      "installed_inventory": 125,
+      "restored_inventory": 119,
+      "old_bytes": 7567928,
+      "install": {
+        "header_payload_sha256": [
+          "4fdd424e8341a98e40d2484b74e16bdb8ebd8b59055b2922f461a14188c20dee",
+          "b9a735347e0d1db4d715db072a6161d182ccf0fe704e1d8a25d35633565e4fca"
+        ],
+        "bytes": [
+          2568,
+          7553282
+        ]
+      },
+      "rollback": {
+        "header_payload_sha256": [
+          "3901cd94c669bbe876729d0dead4296d3088a05d639aa8d9c12a8300210e1c48",
+          "204e4cffdd87b19b47ad6f48ffaca4cb2edef9092cf943183f311745fca9e587"
+        ],
+        "bytes": [
+          2184,
+          8914636
+        ]
+      },
+      "changed_clusters": {
+        "i30aa.exe": [
+          31,
+          32
+        ],
+        "i30nav.dll": [
+          65,
+          61
+        ],
+        "i30usb.dll": [
+          505,
+          457
+        ]
+      },
+      "stages": {
+        "install": {
+          "peak": 324184,
+          "margin": 3494
+        },
+        "before_release": {
+          "peak": 324172,
+          "margin": 3506
+        },
+        "no_release": {
+          "peak": 329035,
+          "margin": -1357
+        },
+        "conditional_restore": {
+          "peak": 323399,
+          "margin": 4279
+        }
+      },
+      "release_proven": false,
+      "admission": false
+    },
+    "enhanced": {
+      "reference": "wave168-device.json",
+      "rewritten": [
+        17,
+        11
+      ],
+      "retained": 108,
+      "media_untouched": true,
+      "installed_inventory": 125,
+      "restored_inventory": 119,
+      "old_bytes": 10279090,
+      "install": {
+        "header_payload_sha256": [
+          "5b65e9023c8efda106c44989acaefee65fdee2c779ee1103989750bf8cc53b56",
+          "76b41160854e78166602cd47eef3bb935912056b10372de55425a989119f4748"
+        ],
+        "bytes": [
+          2784,
+          10264655
+        ]
+      },
+      "rollback": {
+        "header_payload_sha256": [
+          "2b0c805689563fb39ab1fbcbd7a66d930687f7cc6e4c5f926e459777285323d2",
+          "cd0ba893cbc284c4e141e4aa45c88bb72fe087c47c136d6c24f5a874b9cf4605"
+        ],
+        "bytes": [
+          2400,
+          11415015
+        ]
+      },
+      "changed_clusters": {
+        "i30aa.exe": [
+          31,
+          32
+        ],
+        "i30nav.dll": [
+          65,
+          61
+        ],
+        "i30usb.dll": [
+          505,
+          458
+        ]
+      },
+      "stages": {
+        "install": {
+          "peak": 323426,
+          "margin": 4252
+        },
+        "before_release": {
+          "peak": 321855,
+          "margin": 5823
+        },
+        "no_release": {
+          "peak": 329039,
+          "margin": -1361
+        },
+        "conditional_restore": {
+          "peak": 323402,
+          "margin": 4276
+        }
+      },
+      "release_proven": false,
+      "admission": false
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 169 · 기본형·개선형 APP RAM 검산, CAMERA.md와 inventory169-archive.json 참조. 168은 용량 대조용이며 A010 복호기 연계판과 구분.
+
 - 1662 · PC63 두 부팅 간 DiskA3 설정 인계, BT→다음 USB→새 세션 USB 표시 확인. FEATURES.md, controls166-usb.png 참조.
 
 - 168 · 이전 장치 반환 대기가 다음 AA 연결에서 미점유로 표시될 수 있는 경우를 차단. AUDIO.md, wave168-device.json 참조.
