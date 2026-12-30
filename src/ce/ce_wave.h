@@ -105,6 +105,12 @@ typedef struct I30Playback {
     void *submit_context;
     /* Successful submissions in this open handle's lifetime. */
     UINT submitted_mask;
+#ifdef OASIS_PC_PACKET196
+#if !defined(OASIS_PC_IDLE191) || !defined(OASIS_PC_SPLIT190) || !defined(OASIS_PC_A010_SW)
+#error Fragment playback is restricted to the isolated split receiver
+#endif
+    DWORD submitted_bytes[I30_PLAYBACK_SLOTS];
+#endif
 #ifdef OASIS_RECYCLE147
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_QUEUE132)
 #error Recycle observation requires the private serial queue

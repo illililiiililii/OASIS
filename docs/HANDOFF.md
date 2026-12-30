@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 196 · PC 격리 ARM 수신기에서 독립 안내 패킷 잔량을 실제 길이로 제출. oasis91/AUDIO.md 및 fragment196.json.
+
 - 195 · 분리 안내 수신기의 온전한 마지막 블록을 WaveOut 수락 후 ACK. oasis91/packet195.json.
 
 - 194 음향 · 가상 CE 두 부팅에서 AAC 검출 지점 각 254/256, DMA 재구성 일치. oasis91/AUDIO.md.

@@ -1,0 +1,98 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 251392,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": [
+    {
+      "size": 2048,
+      "count": 10,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 42,
+      "bytes": 122880,
+      "blocks": 40,
+      "sha256": "2c7b2a88632b467885f88c34079b5e21171f789197af0202d0466264a6e63508",
+      "last_credit": [
+        17,
+        9692,
+        40
+      ],
+      "last_held": 18
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 42,
+      "bytes": 147456,
+      "blocks": 48,
+      "sha256": "958bce9888b117d3995d602d0e37f57b07cd2f741f79e6a0c2b60d836a10baf6",
+      "last_credit": [
+        21,
+        9826,
+        48
+      ],
+      "last_held": 22
+    },
+    {
+      "size": 2048,
+      "count": 7,
+      "denied_once": true,
+      "all_ack_after_output": true,
+      "video": 42,
+      "bytes": 86016,
+      "blocks": 28,
+      "sha256": "40f51acec17cadae55cc6e775ae4ef2af3fa73e23a242d59a9c4d0458308a5ff",
+      "last_credit": [
+        12,
+        9526,
+        28
+      ],
+      "last_held": 13
+    }
+  ]
+}

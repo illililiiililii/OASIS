@@ -318,7 +318,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
           device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False,
-          _pc_a010_sw=False, _pc_split190=False, _pc_idle191=False):
+          _pc_a010_sw=False, _pc_split190=False, _pc_idle191=False, _pc_packet196=False):
+    if _pc_packet196 and not _pc_idle191:
+        raise ValueError('isolated split worker required for packet-size trial')
     if _pc_idle191 and not _pc_split190:
         raise ValueError('Guide idle release requires the isolated split profile')
     if _pc_split190 and not _pc_a010_sw:
@@ -548,6 +550,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             units.append('-DOASIS_PC_SPLIT190')
                             if _pc_idle191:
                                 units.append('-DOASIS_PC_IDLE191')
+                                if _pc_packet196:
+                                    units.append('-DOASIS_PC_PACKET196')
                 if dev49:
                     units.append('-DOASIS_DEV49')
                     if audio50:
@@ -840,6 +844,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             report[target]['pc_split190'] = 'PC only, stock music and USB guidance'
                             if _pc_idle191:
                                 report[target]['pc_idle191'] = 'PC only, release returned guide headers'
+                                if _pc_packet196:
+                                    report[target]['pc_packet196'] = 'PC only, exact prompt lengths'
                     else:
                         report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
                 elif dev47:

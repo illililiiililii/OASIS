@@ -125,6 +125,9 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
         ZeroMemory(header, sizeof(*header));
         header->lpData = (LPSTR)out->data[i];
         header->dwBufferLength = I30_PLAYBACK_BYTES;
+#ifdef OASIS_PC_PACKET196
+        out->submitted_bytes[i] = I30_PLAYBACK_BYTES;
+#endif
         result = waveOutPrepareHeader(out->handle, header, sizeof(*header));
         if (result != MMSYSERR_NOERROR) {
             cleanup = i30_playback_close(out);
@@ -193,7 +196,12 @@ static MMRESULT playback_slot(const I30Playback *out, HWAVEOUT handle, UINT inde
         ((out->submitted_mask & (1U << index)) && !(flags & WHDR_DONE)))
         return WAVERR_STILLPLAYING;
     if (!(flags & WHDR_PREPARED) || slot->lpData != (const char *)out->data[index] ||
+#ifdef OASIS_PC_PACKET196
+        !out->submitted_bytes[index] || out->submitted_bytes[index] > I30_PLAYBACK_BYTES ||
+        out->submitted_bytes[index] % 192U || slot->dwBufferLength != out->submitted_bytes[index])
+#else
         slot->dwBufferLength != I30_PLAYBACK_BYTES)
+#endif
         return MMSYSERR_INVALPARAM;
     return MMSYSERR_NOERROR;
 }
@@ -207,7 +215,11 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     MMRESULT result = playback_slot(out, handle, index);
     if (result != MMSYSERR_NOERROR)
         return result;
+#ifdef OASIS_PC_PACKET196
+    if (!pcm || !size || size > I30_PLAYBACK_BYTES || size % 192U)
+#else
     if (!pcm || size != I30_PLAYBACK_BYTES)
+#endif
         return MMSYSERR_INVALPARAM;
     WAVEHDR *header = &out->slots[index];
     CopyMemory(out->data[index], pcm, size);
@@ -218,6 +230,12 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     result = playback_slot(out, handle, index);
     if (result != MMSYSERR_NOERROR)
         return result;
+#ifdef OASIS_PC_PACKET196
+    /* The preparation capacity stays fixed. Touch the length only after
+     * both ownership checks, and keep it stable throughout driver use. */
+    header->dwBufferLength = size;
+    out->submitted_bytes[index] = size;
+#endif
     result = waveOutWrite(handle, header, sizeof(*header));
     if (result == MMSYSERR_NOERROR) {
 #ifdef OASIS_RECYCLE147

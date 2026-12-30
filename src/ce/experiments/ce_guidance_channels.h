@@ -213,6 +213,20 @@ static int at_boundary151(const I30TrialChannels *c)
 #endif
 #endif
 
+#ifdef OASIS_PC_PACKET196
+/* Only the split route, one fully converted packet and integral milliseconds.
+ * Retain this packet until its last bytes have passed the normal sink. */
+static int fragment196(const I30TrialChannels *c)
+{
+    const size_t bytes = c->audio.queue.used[1];
+    return c->split_credit195 && !c->ack_failed && c->pending[1]==1U &&
+        !c->pending[0] && !c->audio.queue.used[0] && c->audio.streaming[1] &&
+        !c->audio.output_in_progress && !c->audio.output_blocked && !c->tail_armed &&
+        c->length[1] && c->offset[1]==c->length[1] && !c->audio.resampler.phase &&
+        bytes && bytes<I30_MIX_BLOCK_BYTES && !(bytes%192U);
+}
+#endif
+
 /* ACK callback must return exactly 1 for success. Uncertain sends are fatal.
  * Return 1 after exactly one ACK, 0 while blocked, -1 on fatal error. A
  * failed send poisons this session: do not retry ambiguously transmitted ACKs.
@@ -224,6 +238,9 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     int result;
     if (!c || !ack || c->ack_failed || stream > 1U || !c->pending[stream] ||
         !c->audio.streaming[stream] || c->audio.output_in_progress) return -1;
+#ifdef OASIS_PC_PACKET196
+    if (stream==I30_MIX_GUIDANCE && fragment196(c)) return 0;
+#endif
     remaining = c->length[stream] - c->offset[stream];
     space = I30_MIX_BLOCK_BYTES - c->audio.queue.used[stream];
     if (!space) return 0;
@@ -262,6 +279,9 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     c->offset[stream] += consumed;
     if (c->offset[stream] != c->length[stream] ||
         (stream == I30_MIX_GUIDANCE && c->audio.resampler.phase)) return 0;
+#ifdef OASIS_PC_PACKET196
+    if (stream==I30_MIX_GUIDANCE && fragment196(c)) return 0;
+#endif
 #if defined(OASIS_COMMIT123) || defined(OASIS_PC_IDLE191)
     /* A peer may send STOP as soon as its last credit arrives. Keep this
      * exact 20 ms packet at the head until WaveOut accepts the block.

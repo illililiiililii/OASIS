@@ -13,6 +13,16 @@ class IsolatedWorker(unittest.TestCase):
             with self.subTest(flag=flag),self.assertRaisesRegex(ValueError,'complete isolated'):
                 build(None,None,_pc_a010_sw=True,**(self.flags|{flag:False}))
 
+    def test_fragments_require_idle_and_binding(self):
+        with self.assertRaisesRegex(ValueError,'isolated split worker'):
+            build(None,None,_pc_packet196=True,**self.flags)
+        with self.assertRaisesRegex(ValueError,'Split guidance requires'):
+            build(None,None,_pc_packet196=True,_pc_idle191=True,_pc_split190=True,**self.flags)
+        with self.assertRaisesRegex(ValueError,'standard device TLS'):
+            build(None,None,_pc_packet196=True,_pc_idle191=True,_pc_split190=True,
+                  _pc_a010_sw=True,device_identity='unused',device_build=True,
+                  bearssl_source='unused',local_mtls_test=True,**self.flags)
+
     def test_idle_requires_split(self):
         with self.assertRaisesRegex(ValueError,'Guide idle release'):
             build(None,None,_pc_a010_sw=True,_pc_idle191=True,**self.flags)

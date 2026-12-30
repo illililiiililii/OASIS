@@ -2580,6 +2580,24 @@ static int first_guide191(const Projection *v, const I30TrialChannels *c)
 }
 #endif
 
+#ifdef OASIS_PC_PACKET196
+static int write_fragment196(Projection *v, I30TrialChannels *c)
+{
+    uint64_t ticket;
+    I30PcmQueue *q=&c->audio.queue;
+    if (!v->external91 || v->guidance_state!=STREAMING || v->audio_state==STREAMING ||
+        !v->audio_focused || v->close_pending || v->goodbye_sent ||
+        v->guidance_session!=c->audio.session[1] || !fragment196(c) ||
+        i30_pcm_prepare_mask(q,c->audio.output,sizeof(c->audio.output),&ticket,2U)!=1)
+        return -1;
+    c->audio.output_in_progress=1;
+    unsigned rc=write_shared_audio(v,c->audio.output,q->used[1]);
+    c->audio.output_in_progress=0;
+    if (i30_pcm_finish(q,ticket,rc==0U)) return -1;
+    return !rc ? 1 : rc==1U ? 0 : -1;
+}
+#endif
+
 static int pump_shared_audio(Projection *video)
 {
     I30TrialChannels *channels = video->shared_audio;
@@ -2692,6 +2710,9 @@ next_block:
 
     const size_t guide = channels->audio.queue.used[I30_MIX_GUIDANCE];
     const int full = channels->audio.queue.used[I30_MIX_MEDIA] == I30_MIX_BLOCK_BYTES ||
+#ifdef OASIS_PC_PACKET196
+                     fragment196(channels) ||
+#endif
                      guide == I30_MIX_BLOCK_BYTES;
     if (guide && guide < I30_MIX_BLOCK_BYTES && !channels->pending[I30_MIX_GUIDANCE] &&
         !channels->tail_armed) {
@@ -2840,6 +2861,11 @@ next_block:
         rendered = 0;
     else
 #endif
+#ifdef OASIS_PC_PACKET196
+        if (fragment196(channels))
+            rendered = write_fragment196(video,channels);
+        else
+#endif
         rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :
                           i30_trial_channels_render(channels, write_shared_audio, video);
 #ifdef I30_SHARED_PREEMPT
@@ -2858,7 +2884,13 @@ next_block:
 #if defined(OASIS_COMMIT123) && !defined(OASIS_CLOSED117) && !defined(OASIS_CHECK_PROMPT92)
 #error Only closed guidance or the ARM ownership fixture
 #endif
-    if (rendered>0 && guide==I30_MIX_BLOCK_BYTES && channels->pending[1] &&
+    if (rendered>0 &&
+#ifdef OASIS_PC_PACKET196
+        guide &&
+#else
+        guide==I30_MIX_BLOCK_BYTES &&
+#endif
+        channels->pending[1] &&
 #ifdef OASIS_PC_IDLE191
         channels->split_credit195 && channels->offset[1]==channels->length[1] &&
         !channels->audio.resampler.phase) {
@@ -2999,6 +3031,12 @@ next_block:
         channels->pending[0] && channels->length[0] == 4096U &&
         now - video->shared_audio_due < SHARED_AUDIO_PERIOD_MS) {
         video->shared_audio_due += SHARED_AUDIO_PERIOD_MS;
+        return 1;
+    }
+#endif
+#ifdef OASIS_PC_PACKET196
+    if (rendered && video->external91 && guide && guide<I30_MIX_BLOCK_BYTES && !tail) {
+        video->shared_audio_due = now + guide/192U;
         return 1;
     }
 #endif

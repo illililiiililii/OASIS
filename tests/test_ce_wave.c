@@ -391,6 +391,37 @@ static void playback_waits_for_done(void)
     assert(!i30_playback_release(player));
 }
 
+#ifdef OASIS_PC_PACKET196
+static void exact_packet_lengths(void)
+{
+    static const BYTE pcm[I30_PLAYBACK_BYTES]={63};
+    output=(Driver){0};
+    I30Playback *p=i30_playback_acquire();
+    assert(p && !p->cursor);
+    assert(i30_playback_write(p,pcm,0)==MMSYSERR_INVALPARAM);
+    assert(i30_playback_write(p,pcm,196)==MMSYSERR_INVALPARAM);
+    assert(i30_playback_write(p,pcm,sizeof(pcm)+192)==MMSYSERR_INVALPARAM);
+    assert(!p->cursor && !output.calls[QUEUE]);
+    for (unsigned ms=1;ms<=20;++ms) {
+        unsigned i=p->cursor;
+        WAVEHDR *s=&p->slots[i];
+        if (ms>I30_PLAYBACK_SLOTS) {
+            assert(s->dwBufferLength==192U*(ms-I30_PLAYBACK_SLOTS));
+            assert(i30_playback_write(p,pcm,ms*192U)==WAVERR_STILLPLAYING);
+            s->dwFlags=WHDR_PREPARED|WHDR_DONE;
+        }
+        DWORD stored=s->dwBufferLength;
+        s->dwBufferLength=stored==192U ? 384U : 192U;
+        assert(i30_playback_write(p,pcm,ms*192U)==MMSYSERR_INVALPARAM);
+        assert(p->cursor==i && output.calls[QUEUE]==ms-1U);
+        s->dwBufferLength=stored;
+        assert(!i30_playback_write(p,pcm,ms*192U));
+        assert(s->dwBufferLength==192U*ms && output.calls[QUEUE]==ms);
+    }
+    assert(!i30_playback_release(p));
+}
+#endif
+
 static void playback_disconnect(Step failure, unsigned call)
 {
     output = (Driver){0};
@@ -734,6 +765,9 @@ int main(void)
     reject117 = 0;
     playback_rechecks_lease();
     playback_waits_for_done();
+#ifdef OASIS_PC_PACKET196
+    exact_packet_lengths();
+#endif
     playback_stereo_isolation();
     playback_disconnect(RESET, 1);
     playback_disconnect(UNPREPARE, 2);

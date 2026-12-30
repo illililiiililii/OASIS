@@ -566,6 +566,12 @@ class AudioPreemption(unittest.TestCase):
         self.serial_ring()
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_packet196_header_lengths_and_ownership(self):
+        self.run_arm('test_ce_wave.c','-DI30_WAVE_ARM_TEST','-DOASIS_PLAYBACK_FOUR=1',
+                     '-DOASIS_PC_PACKET196','-DOASIS_PC_IDLE191','-DOASIS_PC_SPLIT190',
+                     '-DOASIS_PC_A010_SW')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_queue132_full_ring_and_preemption(self):
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DOASIS_PLAYBACK_FOUR=1',
                      '-DOASIS_FUSION58', '-DOASIS_CLOSED117', '-DOASIS_DEEP121','-DOASIS_QUEUE132')
