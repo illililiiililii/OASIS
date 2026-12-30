@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC55 첫 홈 기준 실패와 지도 복귀 유지. 2회차 설치 적용 정상 검산 후 install-cold 진행. 기존 35개 및 SOUND 근거는 FEATURES.md, AUDIO.md. 최종 종료 조건은 READY.md.
+
 - SOUND의 통화·경고 분리와 사용자 설정 보존을 별도 확인한다. 12번 지도 창 동일성 실패는 기존 소유권 검사 유지. 유효한 install-applied.json 없이 재부팅 시험 금지.
 
 - 진행 중인 install-applied 성공·영수증 발급과 저널 검산 뒤에만 check98_repeat install-cold를 1회 실행. 다른 CE와 동시에 시작하지 않는다.
