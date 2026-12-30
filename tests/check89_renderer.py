@@ -35,7 +35,9 @@ RETIRED=(STATUS.with_name('controls112.pc'),
          '1069e48d2614ef143c6c640db747ce493ec884645b1a3066d98f489e5aae4314',8)
 FRESH=(STATUS.with_name('controls113.pc'),
        '9acecba7ce52b635e10cc8fa9c93131bff8d74b5981df02d99325dc140ac1c8f',8)
-PROFILES={63:FRESH,62:RETIRED,60:CONTROLS,52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
+FOOTER=(STATUS.with_name('footer174.pc'),
+        '59d5ba5852b56398e5616c8cf0e95d4da8d3dd4a58a6e6ee56d8780a77c9d55f',8)
+PROFILES={64:FOOTER,63:FRESH,62:RETIRED,60:CONTROLS,52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
           50:(PLAYER,PLAYER_PIN,6),49:(AUDIO,AUDIO_PIN,5),
           46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
@@ -49,7 +51,7 @@ def profile_id(tag):
 
 def build(trial=46):
     if trial not in PROFILES:raise ValueError('PC Home candidates only')
-    if trial in (60,62,63):
+    if trial in (60,62,63,64):
         from check111_build import prepare
         return prepare(trial)
     target,wanted,extra=PROFILES[trial]

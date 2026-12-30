@@ -7,7 +7,7 @@ from check100_trace import CompleteHome,ROOT,main,renderer
 from check93_status_session import Parked,pin,home_target,map_match,BACK,LAST
 from check96_route_session import Route
 
-TAGS={60:'mtls89renderControls111x',62:'mtls89renderControls112x',63:'mtls89renderControls113x'}
+TAGS={64:'mtls89renderFooter174x',60:'mtls89renderControls111x',62:'mtls89renderControls112x',63:'mtls89renderControls113x'}
 SOURCE=ROOT/'mtls89renderExternal104Route2'
 
 

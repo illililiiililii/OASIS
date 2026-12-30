@@ -346,7 +346,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if fm49 or renderer in (53,54,55,56,57,58,60,62,63):
+        if fm49 or renderer in (53,54,55,56,57,58,60,62,63,64):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
@@ -526,7 +526,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if (renderer!=(49 if fm49 else 63) or guest is not FM or sample!='stages' or kind!='retire' or not home or art is not None or
                 not number.isascii() or not number.isdecimal()):
             raise ValueError('isolated PC63 FM rotation only')
-    elif renderer in (60,62,63) and not controls114:
+    elif renderer in (60,62,63,64) and not controls114:
         from check111_controls import Controls,TAGS
         if guest is not Controls or sample!='stages' or not tag.startswith(TAGS[renderer]) or art is not None:
             raise ValueError('isolated settings only')
@@ -541,13 +541,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
     voice_profile=flow or ('nine135' if nine135 else 'queue132' if queue132 else 'serial128' if serial128 else 'scan127' if scan127 else 'prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117')
+    if renderer==64:
+        from check111_controls import TAGS
+        if not route170 or rotations172!=(tag!=TAGS[64]+'1742'):
+            raise ValueError('only the paired 1742 control retains the original AAC provider')
     if rotations172 and not route170:
         raise ValueError('private PC63 route170 required')
     if route170:
         from check111_controls import Controls,TAGS
-        number=tag.removeprefix(TAGS[63])
-        if not (__debug__ and guest is Controls and renderer==63 and home and sample=='stages' and
-                kind=='retire' and number.startswith('172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
+        number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
+        if not (__debug__ and guest is Controls and renderer in (63,64) and home and sample=='stages' and
+                kind=='retire' and number.startswith('174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
                 not external104 and preferences166 is None and art is None):
             raise ValueError('isolated new PC63 SW route observations only')
     with (bench('route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),

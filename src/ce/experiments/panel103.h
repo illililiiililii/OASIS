@@ -31,8 +31,27 @@ static void paint(CE_HANDLE window)
         int direct=1;
         if (old) {
             paint_contents103(mem,full);
+#ifdef OASIS_FOOTER174
+            /* Only the footer, media column and header belong to Home.
+             * Publish the AA action last. A clipped full blit can expose
+             * the action while stock map controls still cover the footer. */
+            const CeRect pieces[]={{0,PREVIEW_BOTTOM,MAP_WIDTH,HOME_HEIGHT},
+                                  {MAP_WIDTH,PREVIEW_TOP,SCREEN_WIDTH,HOME_HEIGHT},
+                                  {0,0,SCREEN_WIDTH,PREVIEW_TOP}};
+            direct=0;
+            for (unsigned i=0;i<3;i++) {
+                const CeRect r=pieces[i];
+                if (!owns_panel103(window,map)) break;
+                if (!BitBlt(target,r.left,r.top,r.right-r.left,r.bottom-r.top,
+                            mem,r.left,r.top,0x00cc0020U)) {
+                    direct=1;
+                    break;
+                }
+            }
+#else
             direct=owns_panel103(window,map) &&
                 !BitBlt(target,0,0,SCREEN_WIDTH,HOME_HEIGHT,mem,0,0,0x00cc0020U);
+#endif
             SelectObject(mem,old);
         }
         if (mem) DeleteDC(mem);

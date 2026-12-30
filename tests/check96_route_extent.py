@@ -19,10 +19,10 @@ def grow(fs,dest,dll,original,*,profile=53,route170=False):
     check(dll)
     # The original closed PC53 run remains tied to its one extra sector.
     # PC54+ and the new PC49 FM control share the current USB driver.
-    assert profile in (49,53,54,55,56,57,60,62,63) and len(original)==258560
+    assert profile in (49,53,54,55,56,57,60,62,63,64) and len(original)==258560
     if route170:
         from check170_extent import verify
-        assert profile==63 and len(dll)==260608
+        assert profile in (63,64) and len(dll)==260608
         verify(dll)
         extra=4
     else:

@@ -4,7 +4,7 @@
 typedef void *CE_HANDLE;
 typedef struct { int left,top,right,bottom; } CeRect;
 typedef struct { CeRect dirty; } HomePaint;
-enum { SCREEN_WIDTH=800,HOME_HEIGHT=480 };
+enum { SCREEN_WIDTH=800,HOME_HEIGHT=480,MAP_WIDTH=400,PREVIEW_TOP=60,PREVIEW_BOTTOM=394 };
 static struct { CE_HANDLE map,panel; int active,settings_open; } home_state;
 #define H(n) ((CE_HANDLE)(n))
 static unsigned fault,fail,ends,draws,copies,direct,mem,bmp,selected,revoked;
@@ -72,18 +72,32 @@ int DeleteDC(CE_HANDLE dc)
 }
 int BitBlt(CE_HANDLE d,int x,int y,int w,int h,CE_HANDLE s,int sx,int sy,uint32_t op)
 {
+#ifdef OASIS_FOOTER174
+    static const int regions[][4]={{0,394,400,86},{400,60,400,420},{0,0,800,60}};
+    if (d!=H(3) || s!=H(4) || x!=sx || y!=sy || op!=0xcc0020 || !selected ||
+        draws!=1 || copies>=3 || x!=regions[copies][0] || y!=regions[copies][1] ||
+        w!=regions[copies][2] || h!=regions[copies][3] || revoked) fail=10;
+    ++copies;
+    if (fault==14 || (fault==15 && copies==1) || (fault==16 && copies==2)) revoked=1;
+    return fault!=5 && fault!=14 && !(fault==17 && copies==2) && !(fault==18 && copies==3);
+#else
     if (d!=H(3) || x || y || w!=800 || h!=480 || s!=H(4) || sx || sy ||
         op!=0xcc0020 || !selected || draws!=1) fail=10;
     ++copies;
     if (fault==14) revoked=1;
     return fault!=5 && fault!=14;
+#endif
 }
 #include "../src/ce/experiments/panel103.h"
 
 int exercise(void)
 {
-    for (unsigned i=0;i<45;i++) {
-        fault=i%15;
+    unsigned scenarios=15;
+#ifdef OASIS_FOOTER174
+    scenarios=19;
+#endif
+    for (unsigned i=0;i<3*scenarios;i++) {
+        fault=i%scenarios;
         home_state.map=H(1);
         home_state.panel=H(2);
         home_state.settings_open=fault==11;
@@ -92,7 +106,16 @@ int exercise(void)
         paint(H(2));
         if (fail) return 100+fail;
         if (ends!=(fault!=1) || mem || bmp || selected) return 200+fault;
+#ifdef OASIS_FOOTER174
+        if (copies!=(fault==0 || fault==18 ? 3 : fault==16 || fault==17 ? 2 :
+                     fault==5 || fault==14 || fault==15 ? 1 : 0)) return 300+fault;
+        if (fault>=15) {
+            if (direct!=(fault>=17) || draws!=1+(fault>=17)) return 600+fault;
+            continue;
+        }
+#else
         if (copies!=(fault==0 || fault==5 || fault==14)) return 300+fault;
+#endif
         if (direct!=((fault>=2 && fault<=5) || fault==10 || fault==11)) return 400+fault;
         if (draws!=((fault!=1 && fault!=6)+(fault==5))) return 500+fault;
     }

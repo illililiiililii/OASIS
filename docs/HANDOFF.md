@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 174 · 최초 홈 하단 노출 재현 및 PC64 분할 표시 후보. 가상 CE 1741 통과. 1742는 기준 AAC로 진행 중, ../Workspace/astra92/route174b.out 종료부터 확인. FEATURES.md.
+
 - 173 · copy173 가상 SW에 장치용 PCM 복사 중 후방 선점 구분 반영. AUDIO.md. 1702→1722 실험은 분리 유지.
 
 - 172 · AAC 계수 사전 계산 후보와 폐쇄형 .061 첫 비교는 oasis91/AUDIO.md 및 aac172-{arm,ce}.json. 1702 기준 재측정 중. 중복 실행 금지. 기존 배포 핀·USB 유지.
