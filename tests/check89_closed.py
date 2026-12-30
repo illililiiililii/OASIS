@@ -109,11 +109,14 @@ def spectral(path):
                 first=music[0],last=music[-1],max_unmarked_ms=20*max(b-a-1 for a,b in zip(music,music[1:])))
 
 
-def check_periods(sink,frames):
+def check_periods(sink,frames,*,guidance117=False):
     periods=sink['dma_periods']
     assert periods and len(periods)<=64 and all(type(n) is int and n>=0 for n in periods)
-    assert sum(periods)*4==sink['dma_media_bytes']==sink['guest_bytes']
-    assert not sink['queued_bytes'] and not sink.get('dma_guidance_bytes',0)
+    active,idle='dma_media_bytes','dma_guidance_bytes'
+    if guidance117:
+        active,idle=idle,active
+    assert sum(periods)*4==sink[active]==sink['guest_bytes']
+    assert not sink['queued_bytes'] and not sink.get(idle,0)
     assert not sink.get('reset_discard_bytes',0) and not sink['virtual_radio_selected']
     assert sum(n*160//147 for n in periods)==frames
     return sum(periods)*160//147-frames

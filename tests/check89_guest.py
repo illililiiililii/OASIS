@@ -159,21 +159,24 @@ class Pending89(Pilot):
 
 class Capture89(GuestAudioOutput):
     """Input-side counts by McBSP reset. Only bytes and sample positions, no audio content."""
+    guidance117=False
+    def destination89(self):
+        from gd13my_mmio import OmapSdMa
+        return OmapSdMa.MCBSP_GUIDANCE if self.guidance117 else OmapSdMa.MCBSP_TX
+
     def attach(self,run,timer_hz):
         self.periods=[0]
         super().attach(run,timer_hz)
         assert self.source=='dma'
 
     def push_mcbsp(self,destination,data):
-        from gd13my_mmio import OmapSdMa
-        if destination==OmapSdMa.MCBSP_TX:
+        if destination==self.destination89():
             assert len(data)%4==0
             self.periods[-1]+=len(data)//4
         super().push_mcbsp(destination,data)
 
     def abort_mcbsp(self,destination):
-        from gd13my_mmio import OmapSdMa
-        if destination==OmapSdMa.MCBSP_TX and self.periods[-1]:
+        if destination==self.destination89() and self.periods[-1]:
             self.periods.append(0)
         super().abort_mcbsp(destination)
 
@@ -194,7 +197,7 @@ class Transfers89(Capture89):
 
     def push_mcbsp(self,destination,data):
         dma=self.dma
-        assert destination==dma.MCBSP_TX and len(self.data89)+len(data)<=8<<20
+        assert destination==self.destination89() and len(self.data89)+len(data)<=8<<20
         (base,(half,end,start,n,_)),=[(k,v) for k,v in dma.playback.items() if v[-1]==destination]
         off=0 if half is not None else n//2
         assert len(data)==4*(n//2 if not off else n-off)
@@ -206,7 +209,7 @@ class Transfers89(Capture89):
         super().push_mcbsp(destination,data)
 
     def abort_mcbsp(self,destination):
-        if destination==self.dma.MCBSP_TX and self.periods[-1]:
+        if destination==self.destination89() and self.periods[-1]:
             assert len(self.events89)<1024
             self.events89.append([self.tick89(),None])
         super().abort_mcbsp(destination)
@@ -373,6 +376,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
     external104=tag.startswith('mtls89renderExternal104')
     route108=tag.startswith('mtls89renderExternal104Route')
+    guidance117=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoice')
     controls114=tag.startswith('mtls89renderExternal104RouteControls')
     if renderer==58 and not route108:
         raise ValueError('PC58 requires its own private route')
@@ -387,12 +391,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         prefix=TAG+('WaitPresent' if present109 else 'Wait' if waiting107 else 'RouteControls' if controls114 else 'Route' if route108 else '')
         worker105=next((s for s in ('Worker','Packed') if tag.startswith(prefix+s)),False)
         number=tag[len(prefix+('Control' if control104 else worker105 or '')):]
+        if guidance117:
+            from check117_voice import Voice117,Streams117
+            if not (present109 and waiting107 and worker105=='Worker' and number.startswith('Voice')):
+                raise ValueError('requires isolated external guidance')
+            number=number[5:]
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
                 from check114_external import External as Route108,verify_route
-        guarded_wait=waiting107 and (not worker105 or present109) and guest is Drain109
-        if (guest is not (Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
+        guarded_wait=waiting107 and (not worker105 or present109) and guest is (Voice117 if guidance117 else Drain109)
+        if (guest is not (Voice117 if guidance117 else Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
                 renderer!=(63 if controls114 else 58 if route108 else 56) or (route108 and worker105)
                 or (present109 and worker105 not in (False,'Worker')) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
@@ -467,7 +476,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench({'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench('guidance117' if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -559,7 +568,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         else:
             install_test_filetime(machine)
         machine.stock_renderer=v.GuestGL(machine,lab.NAV)
-        tap=Streams(machine.clock_ticks)
+        tap=(Streams117 if guidance117 else Streams)(machine.clock_ticks)
         if kind=='cell':
             from oasis89_poll import reader
             assert type(machine).poll_irq is v.kernel.KernelRun.poll_irq and 'poll_irq' not in vars(machine)
@@ -568,6 +577,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         audio=output(PcmCapture(out/'synthetic.wav'),
                     GuestAudioSettings(volume=.25,source='dma',capture_only=True,
                                        exact_capture=metered or kind in ('exact','phases','cell')))
+        if guidance117:
+            assert output is Transfers89
+            audio.guidance117=True
         try:
             audio.attach(machine,v.GUEST_TICKS_PER_SECOND)
             GuestWaveTap(machine,tap)
@@ -591,6 +603,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
              restart=peer.playback_restart_ack,goodbye=peer.goodbye_seen,tls=peer.tls.ready,
              lcd=machine.uart.output.count(v.FIRST_FRAME),wave=tap.events,ledger=peer.ledger,
              wave_pcm=[(k[1],len(a),sha256(a).hexdigest()) for k,a in tap.data.items()])
+        if guidance117:
+            summary['guidance117']=tap.devices
         if edge:
             summary['edge89']=sample
             summary['probes89']=edges.finish()

@@ -4069,6 +4069,13 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef OASIS_EXTERNAL91
     /* The guidance channel uses the same foreground lease, preemption,
      * WaveOut checks and cleanup as the full USB path. */
+#ifdef OASIS_CLOSED117
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_PC_SW88) || !defined(OASIS_RETIRE100)
+#error Closed guidance route only
+#endif
+    extern int i30_external_only117(int usb);
+    if (!i30_external_only117(usb_audio)) return 0;
+#endif
     video.external91 = !usb_audio;
     video.usb_audio = playback;
 #else

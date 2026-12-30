@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 중복 없이 fm118ce1 확인. 순정 안내 장치 경쟁, 수신과 화면 표시 경합 검토. 1-2 삼성폰 재생·통화 상태 미확인, 연결 유지.
+
 - SAFPlayer의 WaveOut 장치 1과 GDdmedia 계열 장치 0을 분리해 검증. 1-2 삼성폰 부모 일치, 상태 변경 없음.
 
 - wait116worker1을 확인해 중복 실행 방지. PC56 WaitPresentWorker1과 WaitPresent1 비교. 이후 순정 SOUND 경로 조사 계속.

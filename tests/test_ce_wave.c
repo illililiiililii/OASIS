@@ -160,11 +160,24 @@ static MMRESULT close_wave(Driver *driver)
     return result;
 }
 
+static unsigned query117, reject117;
+
 MMRESULT WINAPI waveOutOpen(LPHWAVEOUT handle, UINT device, LPCWAVEFORMATEX fmt,
                             DWORD_PTR callback, DWORD_PTR context, DWORD flags)
 {
     assert(fmt->nSamplesPerSec == 48000 && fmt->nChannels == 2);
     assert(fmt->wBitsPerSample == 16 && fmt->nBlockAlign == 4 && fmt->nAvgBytesPerSec == 192000);
+#ifdef OASIS_CLOSED117
+    assert(device == 1);
+#else
+    assert(device == WAVE_MAPPER);
+#endif
+    if (flags == WAVE_FORMAT_QUERY) {
+        assert(!handle && !callback && !context);
+        ++query117;
+        return reject117 ? MMSYSERR_INVALPARAM : MMSYSERR_NOERROR;
+    }
+    assert(handle && flags == CALLBACK_NULL);
     *handle = (HWAVEOUT)&output;
     return open_wave(&output);
 }
@@ -173,6 +186,7 @@ MMRESULT WINAPI waveInOpen(LPHWAVEIN handle, UINT device, LPCWAVEFORMATEX fmt,
                            DWORD_PTR callback, DWORD_PTR context, DWORD flags)
 {
     assert(fmt->nSamplesPerSec == 16000 && fmt->nChannels == 1);
+    assert(device == WAVE_MAPPER);
     *handle = (HWAVEIN)&input;
     return open_wave(&input);
 }
@@ -556,6 +570,15 @@ int exercise(void)
 int main(void)
 #endif
 {
+    assert(i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR);
+    reject117 = 1;
+    assert(i30_playback_query(WAVE_MAPPER) == MMSYSERR_INVALPARAM);
+#ifdef OASIS_CLOSED117
+    assert(i30_playback_query(0) == MMSYSERR_INVALPARAM);
+    assert(i30_external_only117(0) && !i30_external_only117(1) && !i30_external_only117(-1));
+#endif
+    assert(query117 == 2 && !output.live && !output.calls[OPEN]);
+    reject117 = 0;
     playback_rechecks_lease();
     playback_waits_for_done();
     playback_stereo_isolation();

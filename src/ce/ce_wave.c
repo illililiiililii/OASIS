@@ -33,8 +33,27 @@ static void pcm_format(WAVEFORMATEX *fmt, DWORD rate, WORD channels)
     fmt->cbSize = 0;
 }
 
+/* .061 SAFPlayer requests output 1. Only the closed guidance fixture may
+ * try that device. Never redirect default music, capture or other callers. */
+#ifdef OASIS_CLOSED117
+#if !defined(I30_CE_WAVE_NATIVE) || defined(I30_DEVICE_BUILD) || !defined(OASIS_FUSION58)
+#error Dedicated output is restricted to the isolated CE guidance fixture
+#endif
+#define OASIS_OUTPUT117 1U
+int i30_external_only117(int usb)
+{
+    return usb == 0;
+}
+#else
+#define OASIS_OUTPUT117 WAVE_MAPPER
+#endif
+
 MMRESULT i30_playback_query(UINT device)
 {
+#ifdef OASIS_CLOSED117
+    if (device != WAVE_MAPPER) return MMSYSERR_INVALPARAM;
+    device = OASIS_OUTPUT117;
+#endif
     WAVEFORMATEX fmt;
     pcm_format(&fmt, 48000, 2);
     return waveOutOpen(NULL, device, &fmt, 0, 0, WAVE_FORMAT_QUERY);
@@ -243,7 +262,7 @@ I30Playback *i30_playback_acquire(void)
     }
     if (!retained_playback)
         retained_playback = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(*retained_playback));
-    if (retained_playback && i30_playback_open(retained_playback, WAVE_MAPPER, 1) == MMSYSERR_NOERROR)
+    if (retained_playback && i30_playback_open(retained_playback, OASIS_OUTPUT117, 1) == MMSYSERR_NOERROR)
         return retained_playback;
     if (retained_playback && !retained_playback->handle) {
         LocalFree(retained_playback);

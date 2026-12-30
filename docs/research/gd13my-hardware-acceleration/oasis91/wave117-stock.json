@@ -1,0 +1,25 @@
+{
+  "physical": false,
+  "executed_stock": false,
+  "transmissions": 0,
+  "profiles": {
+    "SAFPlayer.exe": {
+      "device": 1,
+      "immediate_argument": true,
+      "static_calls": 1,
+      "sha256": "9d747149c509e31ef17cfa96eb18823473f961cbb85fb9c5e7dd0b0e3db77d9b"
+    },
+    "LibMMCodec.dll": {
+      "device": 0,
+      "immediate_argument": true,
+      "static_calls": 1,
+      "sha256": "b152e2238304acd3aa2dae947a17872ec3cff7165995faa87f802d09543bbfc2"
+    },
+    "GDDTDMB.exe": {
+      "device": 0,
+      "immediate_argument": true,
+      "static_calls": 1,
+      "sha256": "ef49d83e77d0430510b85d38656550449b144383c1dfaca6faffeedb885d023f"
+    }
+  }
+}

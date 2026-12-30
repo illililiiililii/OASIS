@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- GSW 연계 순정 SAFPlayer 장치 1과 가상 CE 안내 McBSP2 확인. AUDIO.md 및 wave117-output.json. 전용 출력은 격리 후보로 제한. fm118ce1 진행 중.
+
 - 가상 CE PC56 대기 IN+영상 작업자 확인. guide116-pending.json. 변경 전후 30장 일치.
 
 - PC63 외부 음악·안내 가상 CE 23단계 통과. controls114-external.json과 FEATURES.md 참조. 실제 BT 재개는 미검증.

@@ -70,7 +70,7 @@ def stream(data,*,route108=False):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False):
+def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False):
     from check104_external import TAG,verify
     from check100_trace import ROOT,TRACE
     from check89_navikey import HEADER
@@ -81,6 +81,8 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         raise ValueError('separate worker and load control')
     if worker and worker not in ('Worker','Packed'):
         raise ValueError('unknown worker')
+    if guidance117 and not (waiting and present109 and worker=='Worker' and not route108):
+        raise ValueError('dedicated output requires the closed video worker')
     if controls114 and not route108:
         raise ValueError('external settings require the full parked route')
     if route108:
@@ -96,7 +98,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     elif present109:
         assert waiting and worker in (False,'Worker') and not control
         from build92_rows import PRESENT109
-        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+n)
+        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+('Voice' if guidance117 else '')+n)
     else:
         folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())
@@ -136,7 +138,12 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     bus=(folder/'bus44100.pcm').read_bytes()
     assert sha256(bus).hexdigest()==data['bus']['sha256']
     sink=data['capture']
-    assert sink['source']=='dma' and len(bus)==sink['dma_media_bytes']
+    if guidance117:
+        assert data['guidance117']==[[1,44100,2,16]]
+        assert sink['source']=='dma' and len(bus)==sink['dma_guidance_bytes']
+        assert not sink.get('dma_media_bytes',0)
+    else:
+        assert sink['source']=='dma' and len(bus)==sink['dma_media_bytes']
     assert not any(sink.get(k) for k in ('padded_frames','dropped_source_frames','malformed_buffers','output_errors'))
     with wave.open(str(folder/'synthetic.wav'),'rb') as f:
         assert f.getparams()[:3]==(2,2,48000) and f.getcomptype()=='NONE'
@@ -144,7 +151,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         assert frames==sink['source_span_frames'] and 960<=frames<=48000*120
         output=f.readframes(frames)
         assert len(output)==frames*4
-    delta=check_periods(sink,frames)
+    delta=check_periods(sink,frames,guidance117=guidance117)
     packets=data['endpoint']['acked']
     blocks=[intervals(p)['ticks'] for p in packets if p['channel']==6]
     assert len(blocks)==12
