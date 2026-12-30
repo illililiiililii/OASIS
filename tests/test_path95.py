@@ -2,7 +2,7 @@
 import unittest
 from itertools import product
 
-from oasis92_levels import hint,route_label,signals
+from oasis92_levels import Recent,hint,quiet_after_ce,route_label,signals
 
 
 class TestPath(unittest.TestCase):
@@ -29,6 +29,30 @@ class TestPath(unittest.TestCase):
         for row in ([],[5]*21,[1]*19,[-1]*20,[8]*20,[False]*20,[1.0]*20):
             with self.assertRaises(ValueError):
                 route_label(row)
+
+    def test_ordered_quiet_hint_requires_both_lanes_and_a_single_connection(self):
+        def history(*bits):
+            rows=Recent()
+            for i,b in enumerate(bits):
+                rows.add(1,i,i+1,(b,)*20 if isinstance(b,int) else b)
+            return rows
+        empty=signals([(0,0,0)]*20)
+        for gap in range(3):
+            rows=history(5,*([0]*gap),6,2,6,0,0)
+            self.assertTrue(quiet_after_ce(rows.rows))
+            self.assertIn('AA에서 재생',hint(empty,rows.rows))
+            self.assertNotIn('AA에서 재생',hint(signals([(1,0,1)]*20),rows.rows))
+            rows.add(2,10,11,(0,)*20)
+            self.assertFalse(quiet_after_ce(rows.rows))
+        for tail in range(1,8):
+            self.assertFalse(quiet_after_ce(history(5,6,0,0,tail).rows))
+        for bits in ((5,0,6,0),(5,0,0,0,6,0,0),(5,7,0,0),(1,6,0,0),(6,5,0,0),
+                     (5,2,0,0),(5,4,6,0,0),(5,(6,)+(0,)*19,0,0),((5,)+(0,)*19,6,0,0),
+                     (5,6,*([0]*29))):
+            self.assertFalse(quiet_after_ce(history(*bits).rows))
+        old=history(5,6,0)
+        old.add(1,4,5,(0,)*20)
+        self.assertFalse(quiet_after_ce(old.rows))
 
     def test_missed_samples_never_masked(self):
         for a,b in product(range(8), repeat=2):

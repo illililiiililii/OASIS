@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 30일 09시 38분 KST · bt-ring95 ARM 전체 91건 통과. 실폰은 기존 live17 연결 중. 12번 음향 창은 BT와 CE가 차례로 관찰된 뒤 조용할 때 AA 재생 상태 확인을 안내한다. 자동 재생 입력 없음.
+
 - 12월 30일 09시 26분 KST · PC52 bt-ring95는 사용 중인 출력 헤더와 실제 WaveOut 거절을 분리한다. [결과](research/gd13my-hardware-acceleration/oasis90/SINK92.md)와 새 빌드 보관. 현재 live17은 bt-navi95이며 활성 연결을 유지했다.
 
 - 12월 30일 09시 15분 KST · live17의 인증과 TMAP을 유지했다. 새 음향 경로 창은 설정과 관찰을 분리하고 연결이 바뀌면 일시정지 중에도 이전 표시를 지운다. [시험 범위](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 참조.

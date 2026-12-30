@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import tkinter as tk
 
-from oasis92_levels import Panel,signals,route_label,hint
+from oasis92_levels import Panel,Recent,signals,route_label,hint
 
 
 def check(source=None):
@@ -17,6 +17,8 @@ def check(source=None):
     view=Panel(root,None)
     w=Counter()
     labels=Counter()
+    recent=Recent()
+    quiet=[]
     try:
         root.after_cancel(view.task)
         view.task=None
@@ -26,7 +28,14 @@ def check(source=None):
             counts=signals(raw)
             if row is not None:
                 assert all(row[k]==n for k,n in counts.items()) and row['n']==len(bits)==20
-            view.show(title,hint(counts),counts,bits)
+                if source.startswith('outputs'):
+                    recent.add(source,row['begin'],row['end'],bits)
+            note=hint(counts,recent.rows)
+            view.show(title,note,counts,bits,recent.rows)
+            assert view.note.cget('text')==note
+            if 'AA에서 재생' in note:
+                assert not any(bits)
+                quiet.append(sum(labels.values()))
             root.update_idletasks()
             word,color=route_label(bits)
             assert view.path.cget('text')==word and view.path.cget('fg')==color
@@ -48,9 +57,11 @@ def check(source=None):
                 for n in (1,2,10,18,19):
                     show((a,)*n+(b,)*(20-n))
         assert labels and max(w.values())<=675,w
+        if source=='outputs19':
+            assert quiet==list(range(175,196)),quiet
         view.stop('측정 중지','')
         assert not view.trace and not view.path.cget('text')
-        print(json.dumps(dict(source=source,windows=sum(labels.values()),width=w,labels=labels),ensure_ascii=False))
+        print(json.dumps(dict(source=source,windows=sum(labels.values()),width=w,labels=labels,quiet=quiet),ensure_ascii=False))
     finally:
         view.close()
 

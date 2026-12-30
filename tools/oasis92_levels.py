@@ -299,7 +299,37 @@ class Monitor:
         self.trace=self.rows=()
 
 
-def hint(counts):
+def quiet_after_ce(rows):
+    """Use complete windows from Recent. A pause is not proof of focus loss."""
+    if len(rows)<4:
+        return False
+    i=len(rows)-1
+    while i>=0 and not any(rows[i][1]):
+        i-=1
+    if i<1 or len(rows)-1-i<2:
+        return False
+    # CE and default output together, with no BT activity. Look back
+    # through contiguous CE windows, then at most two quiet windows.
+    paired=0
+    while i>=0:
+        bits=rows[i][1]
+        if any(v&1 for v in bits) or not any(v&2 for v in bits):
+            break
+        paired+=bits.count(6)
+        i-=1
+    if paired<2:
+        return False
+    for _ in range(3):
+        if i<0:
+            return False
+        bits=rows[i][1]
+        if any(bits):
+            return bits.count(5)>=2 and not any(v&2 for v in bits)
+        i-=1
+    return False
+
+
+def hint(counts,rows=()):
     gaps=[label for key,label in (('bt','BT'),('ce','가상 CE'))
           if counts[key]-counts[key+'_out']>=2]
     if gaps:
@@ -316,6 +346,8 @@ def hint(counts):
         return '가상 CE와 기본 출력에 신호가 있습니다. 음악은 휴대폰의 BT 출력을 확인하세요.'
     if counts['device']>=2:
         return '기본 출력에 신호가 있습니다. BT 음악과 가상 CE 출력은 확인되지 않았습니다.'
+    if not (counts['bt'] or counts['ce'] or counts['device']) and quiet_after_ce(rows):
+        return 'BT와 가상 CE 신호가 차례로 감지된 뒤 조용합니다. AA에서 재생 상태를 확인하세요.'
     return '재생 중에도 조용하면 휴대폰의 출력 기기와 재생 상태를 확인하세요.'
 
 PLANS={'external':'설정   BT 음악 / USB 안내','bt':'BT 수신기'}
@@ -602,7 +634,7 @@ class Panel:
                 self.observer=Monitor(self.pid)
             result=self.observer.poll()
             if result is not None:
-                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result),result,self.observer.trace,
+                self.show('최근 20회 측정   ·   '+strftime('%H:%M:%S'),hint(result,self.observer.rows),result,self.observer.trace,
                           self.observer.rows)
             elif monotonic()-self.changed>4:
                 self.show('다시 확인 중','출력 신호를 다시 측정합니다.')
