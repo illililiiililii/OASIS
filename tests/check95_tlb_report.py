@@ -20,7 +20,7 @@ def change(first,last,fields):
     return diff
 
 
-def verify(number,*,region_mode=None,store_mode=None):
+def verify(number,*,region_mode=None,store_mode=None,page_mode=None):
     fields=FIELDS
     engine=ENGINE
     if region_mode is not None:
@@ -35,6 +35,12 @@ def verify(number,*,region_mode=None,store_mode=None):
         from engine96_store import FIELDS as extra
         fields=(*FIELDS,*extra)
         engine='store1'
+    if page_mode is not None:
+        if page_mode not in (0,1,2) or region_mode is not None or store_mode is not None:
+            raise ValueError('invalid page mode')
+        from engine96_pages import FIELDS as extra
+        fields=(*FIELDS,*extra)
+        engine='pages1'
     if not __debug__ or not number.isdecimal() or int(number)<19:
         raise ValueError('only new offline panels')
     folder=ROOT/('panel'+number)
@@ -50,6 +56,7 @@ def verify(number,*,region_mode=None,store_mode=None):
     assert meta['engine']==engine and meta['dll']==sha256(check(engine).read_bytes()).hexdigest()
     assert meta.get('region_mode')==region_mode
     assert meta.get('store_mode')==store_mode
+    assert meta.get('page_mode')==page_mode
     labels,counts=zip(*meta['entries'],strict=True)
     assert labels==(*STEPS,'end')
     assert all(set(row)==set(fields)|{'wall','thread'} for row in counts)
@@ -75,6 +82,14 @@ def verify(number,*,region_mode=None,store_mode=None):
             assert r['avoided']<=r['exec_ram']-r['resident']
             assert r['tag_notdirty']+r['tag_mmio']+r['tag_miss']<=r['store_helper']
             assert max(r[k] for k in ('hook_read','hook_write','hook_after'))<=r['store_helper']
+    if page_mode is not None:
+        assert minimum==0 and bool(total['requests'])==bool(page_mode)
+        assert bool(total['avoided'])==(page_mode==2) and bool(total['checked'])==(page_mode==1)
+        for r in [*rows,total,actions]:
+            assert not r['different']
+            assert r['requests']==r['fresh']+r['recent']+r['resident']
+            assert r['checked']+r['avoided']==r['fresh']+r['recent']
+            assert r['requests']<=r['store_helper']
     return data,dict(panel=number,engine=meta['dll'],minimum=minimum,raw=sha256(raw).hexdigest(),
                      observed='WindowedRun.run_window',source=meta['source'],overall=total,actions=actions,
                      stages=rows,vs_panel2=expected['changes'],ready_s=data['ready_s'])
