@@ -505,6 +505,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if tuner137:
         from check137_dmb import Tuner,TAG as tuner_tag
         number=tag.removeprefix(tuner_tag)
+        if number.startswith('178'):
+            from check178_dmb import Notice as Tuner
         if (renderer!=63 or guest is not Tuner or sample!='stages' or kind!='retire' or not home or
                 art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('isolated PC63 RF-off test only')
@@ -580,6 +582,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
                                            pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
+        if tuner137 and number.startswith('178'):
+            from check178_dmb import install
+            proof['notice178']=install(image,card.initial_sectors)
         if copy173:
             proof['copy173']=True
         if rotations172:

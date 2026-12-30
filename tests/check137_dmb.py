@@ -15,6 +15,8 @@ KNOWN_BAD='d85c9530b064f3bdf22af05a30cfe777d0de6b8b2922125388540f088ebc7016'
 
 
 class Tuner(FM):
+    dmb_frames=(BODIES['dmb'],KNOWN_BAD,FAILED_FIRST)
+
     def route_begin(self):
         super().route_begin()
         assert self.controls is None and self.radio is self.micom.radio and self.dmb_rf_only
@@ -50,7 +52,7 @@ class Tuner(FM):
         if idx==2:
             # Return to FM even after the known bad screen. The offline
             # verdict still requires the exact original DMB body.
-            seen=body in (BODIES['dmb'],KNOWN_BAD,FAILED_FIRST)
+            seen=body in self.dmb_frames
         else:
             seen=(station(pic,self.dial) and body==BODIES['fm1'] and
                   radio.band==129 and radio.frequencies[129]==94500 and radio.selected==bool(idx))
