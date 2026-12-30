@@ -1,0 +1,69 @@
+{
+  "phases": [
+    "to first sector 674",
+    "sector request span",
+    "to renderer",
+    "to message 29/4",
+    "to full"
+  ],
+  "control": {
+    "key": "Desktop93Base26",
+    "frames": 122,
+    "black": 120,
+    "raw": "1861a55cb6c5d5c2c46c8b18f741c97c3ee18bcfd4c22f76a5634ff1ae67237f",
+    "draw": "39883cef7ed844a2c0b1f3f0c251495178ee0bc9150f66eeb466b149e2e511a5",
+    "resource": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+    "foreground": "e1112dd4a4768bce1ec95fac052b05944fd448ed57fd9ca6678e1ace4879d02c",
+    "passed": false,
+    "full": {
+      "index": 121,
+      "edge": "dma",
+      "ticks": 459582,
+      "guest_s": 14.02533,
+      "during": true,
+      "host_s": 19.013178,
+      "cpu_s": 17.53125
+    },
+    "phases_ticks": [
+      430465,
+      8144,
+      8499,
+      6040,
+      6434
+    ]
+  },
+  "candidate": {
+    "key": "Desktop95Media26",
+    "frames": 64,
+    "black": 3,
+    "raw": "97be0a830e696f9637a6a76927f819033f8dcb1980635091701843efd8d511a7",
+    "draw": "c12e644ffe8217f711201be8766f6b68e967fd59b48462891dca3e35a5f0aa24",
+    "resource": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+    "foreground": "e1112dd4a4768bce1ec95fac052b05944fd448ed57fd9ca6678e1ace4879d02c",
+    "passed": true,
+    "full": {
+      "index": 4,
+      "edge": "dma",
+      "ticks": 74457,
+      "guest_s": 2.272247,
+      "during": true,
+      "host_s": 2.354958,
+      "cpu_s": 2.15625
+    },
+    "phases_ticks": [
+      20846,
+      8387,
+      9574,
+      28007,
+      7643
+    ]
+  },
+  "images": {
+    "after": true,
+    "back": true,
+    "camera": false,
+    "consent": true,
+    "map": true
+  },
+  "saved_ticks": 385125
+}

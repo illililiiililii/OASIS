@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · 지도 준비가 끝난 PC52 개선형 기존 배치와 미디어 배치의 26M 비교를 마쳤다. CAMERA.md와 rear96acquisition.json에 372개 경계 검산을 남겼다. 별도 PC50 예외 처리 전수 대조 panel34 진행 중.
+
 - 91 · [26M 미디어 배치 확인](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 4번째 가상 CE 2.272247초에 전경·영상 일치, 앞 세 번 검정. 동일 입력 기존 배치 rear96base26a 진행.
 
 - 91 · [Cortex-A8 타이머 IRQ 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 2보드 128회 상태·복귀 일치. 기존 엔진 유지.
