@@ -170,6 +170,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_copy173.c','-DOASIS_SW_COPY173')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_device_prompt_gap_camera_keeps_resume_eligibility(self):
+        self.run_arm('ce_camera161.c','-DOASIS_MEDIA_BURST','-DOASIS_MEDIA_REJOIN',
+                     '-DOASIS_PROMPT_GAP','-DCHECK_GAP184')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_device_camera_preempts_shared_data_and_credit(self):
         for flags in ((), ('-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')):
             self.run_arm('ce_camera161.c', *flags)

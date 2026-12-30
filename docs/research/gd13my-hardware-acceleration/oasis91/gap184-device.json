@@ -1,0 +1,71 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "identity": false,
+  "reference": "631fb13bebf47a39bbf22f41d4de0e57fe2f7d46",
+  "ordered_return": true,
+  "media_rejoin": true,
+  "prompt_gap_ms": 400,
+  "before": {
+    "i30usb.dll": {
+      "bytes": 242176,
+      "sha256": "627cdd95e089e3c9755c9fab5636a8d82a7a5f423585b635e4922537d7f2d3f6"
+    },
+    "i30aa.exe": {
+      "bytes": 16384,
+      "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+    },
+    "i30nav.dll": {
+      "bytes": 31232,
+      "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+    }
+  },
+  "after": {
+    "i30usb.dll": {
+      "bytes": 242176,
+      "sha256": "489493eff5dcc7e608025613cea1c3d4c375f3a2e90ac92f3d953207dcc8a475"
+    },
+    "i30aa.exe": {
+      "bytes": 16384,
+      "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+    },
+    "i30nav.dll": {
+      "bytes": 31232,
+      "sha256": "ccd0388ca0af2c7a61b0027830f5a5cca4364047514fe2d0e223529764cac216"
+    }
+  },
+  "same_imports": 51,
+  "exports": [
+    "USBDeviceAttach"
+  ],
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "controls": 10
+}

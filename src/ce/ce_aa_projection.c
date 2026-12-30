@@ -289,6 +289,12 @@ typedef struct Projection {
     uint64_t shared_audio_due, busy_deadline;
 #ifdef OASIS_PROMPT_GAP
     uint64_t gap_next, gap_end;
+#if defined(I30_SHARED_PREEMPT) && (defined(I30_DEVICE_BUILD) || defined(OASIS_REACQUIRE182))
+#define I30_GAP_LEASE 1
+    /* The quiet bridge owns no mixer ticket. Its foreground check runs
+     * synchronously inside the same WaveOut submission as normal PCM. */
+    enum { GAP_IDLE, GAP_SUBMITTING, GAP_REVOKED } gap_lease;
+#endif
 #ifdef OASIS_A009
     unsigned mixed_started;
 #endif
@@ -1610,6 +1616,10 @@ static BOOL still_owns_playback(void *context)
      * Release the lease after the mixer has unwound the output ticket. */
     if (video->usb_audio && video->shared_audio && video->shared_audio->audio.output_in_progress)
         video->output_preempted = 1;
+#ifdef I30_GAP_LEASE
+    if (video->gap_lease == GAP_SUBMITTING)
+        video->gap_lease = GAP_REVOKED;
+#endif
 #endif
     return 0;
 }
@@ -2486,7 +2496,18 @@ static int bridge_prompt_gap(Projection *v, uint64_t now)
         if (v->audio_output->slots[i].dwFlags & WHDR_INQUEUE)
             return 1;
     v->gap_next = now + SHARED_AUDIO_PERIOD_MS;
+#ifdef I30_GAP_LEASE
+    v->gap_lease = GAP_SUBMITTING;
+#endif
     MMRESULT rc = submit_pcm(v, silence, sizeof(silence));
+#ifdef I30_GAP_LEASE
+    const int revoked = v->gap_lease == GAP_REVOKED;
+    v->gap_lease = GAP_IDLE;
+    if (revoked) {
+        v->gap_end = 0;
+        return retire_preempted_audio(v);
+    }
+#endif
     if (rc == MMSYSERR_NOERROR || rc == WAVERR_STILLPLAYING) return 1;
     v->gap_end = 0;
     return lose_audio_focus(v);
