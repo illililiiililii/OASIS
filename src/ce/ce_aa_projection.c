@@ -2606,14 +2606,16 @@ static int first_guide191(const Projection *v, const I30TrialChannels *c)
 static int write_fragment196(Projection *v, I30TrialChannels *c)
 {
     uint64_t ticket;
+    const uint8_t *payload;
+    size_t bytes;
     I30PcmQueue *q=&c->audio.queue;
     if (!v->external91 || v->guidance_state!=STREAMING || v->audio_state==STREAMING ||
         !v->audio_focused || v->close_pending || v->goodbye_sent ||
         v->guidance_session!=c->audio.session[1] || !fragment196(c) ||
-        i30_pcm_prepare_mask(q,c->audio.output,sizeof(c->audio.output),&ticket,2U)!=1)
+        i30_pcm_borrow_guide(q,&ticket,&payload,&bytes)!=1)
         return -1;
     c->audio.output_in_progress=1;
-    unsigned rc=write_shared_audio(v,c->audio.output,q->used[1]);
+    unsigned rc=write_shared_audio(v,payload,bytes);
     c->audio.output_in_progress=0;
     if (i30_pcm_finish(q,ticket,rc==0U)) return -1;
     return !rc ? 1 : rc==1U ? 0 : -1;

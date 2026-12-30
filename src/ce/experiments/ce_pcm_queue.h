@@ -61,6 +61,33 @@ static int i30_pcm_stop(I30PcmQueue *q, unsigned mask)
     return 0;
 }
 
+/* The caller validates the queue and the selected streams before issuing.
+ * Reject stale ownership and generation exhaustion for both output shapes. */
+static inline int i30_pcm_claim(I30PcmQueue *q, unsigned selected, uint64_t *ticket)
+{
+    if (q->active || q->generation == UINT64_MAX)
+        return -1;
+    q->selected = selected;
+    q->active = 1;
+    *ticket = ++q->generation;
+    return 1;
+}
+
+/* Exact-length, synchronous, unmixed stereo guidance only. A padded tail,
+ * shared mix or caller that retains the pointer must use the normal path.
+ * No queue mutation is allowed during the borrow. STOP cancels the ticket. */
+static inline int i30_pcm_borrow_guide(I30PcmQueue *q, uint64_t *ticket,
+                                       const uint8_t **payload, size_t *bytes)
+{
+    if (!q || !ticket || !payload || !bytes || q->used[I30_MIX_MEDIA] ||
+        !q->used[I30_MIX_GUIDANCE] || q->used[I30_MIX_GUIDANCE] >= I30_MIX_BLOCK_BYTES ||
+        q->used[I30_MIX_GUIDANCE] % 192U || i30_pcm_claim(q, 2U, ticket) != 1)
+        return -1;
+    *payload = q->pcm[I30_MIX_GUIDANCE];
+    *bytes = q->used[I30_MIX_GUIDANCE];
+    return 1;
+}
+
 /* Return 1 with a complete block and ticket, 0 if no full block is ready,
  * -1 for invalid input or while another ticket is outstanding. The generation
  * never wraps: exhaustion is an error rather than a stale-ticket collision. */
@@ -110,10 +137,7 @@ static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity
             output[i + 1U] = (uint8_t)(value >> 8);
         }
     }
-    q->selected = selected;
-    q->active = 1;
-    *ticket = ++q->generation;
-    return 1;
+    return i30_pcm_claim(q, selected, ticket);
 }
 
 static inline int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity,

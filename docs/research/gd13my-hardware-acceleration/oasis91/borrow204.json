@@ -1,0 +1,27 @@
+{
+  "previous": "637a8d85",
+  "physical": false,
+  "component_only": true,
+  "intervals_ms": [
+    1,
+    19
+  ],
+  "outcomes": [
+    "accept",
+    "refuse",
+    "preempt"
+  ],
+  "baseline": [
+    71912,
+    66528,
+    66522
+  ],
+  "borrow": [
+    5503,
+    118,
+    112
+  ],
+  "measured_bytes": 768,
+  "compared": 60,
+  "extra_negative": 12
+}
