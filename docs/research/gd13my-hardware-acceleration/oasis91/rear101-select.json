@@ -1,0 +1,47 @@
+{
+  "physical": false,
+  "installed": false,
+  "virtual_ce": false,
+  "archive_only": true,
+  "retained": 108,
+  "media_sha256": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+  "installed_inventory": 125,
+  "restored_inventory": 119,
+  "install": {
+    "header_payload_sha256": [
+      "99d1a8e633b1c640f7b016fb040494808b0df429169948c0bed90a716b94bd14",
+      "a4957822142b548f9d15cc98a45b4914e2cad7e4311454d26054fb6c475a40a2"
+    ],
+    "bytes": [
+      2784,
+      10276306
+    ]
+  },
+  "rollback": {
+    "header_payload_sha256": [
+      "2b0c805689563fb39ab1fbcbd7a66d930687f7cc6e4c5f926e459777285323d2",
+      "cd0ba893cbc284c4e141e4aa45c88bb72fe087c47c136d6c24f5a874b9cf4605"
+    ],
+    "bytes": [
+      2400,
+      11415015
+    ]
+  },
+  "rewritten": [
+    17,
+    11
+  ],
+  "limit": 327678,
+  "peak_without_overlay": {
+    "install": 323426,
+    "before_release": 321905,
+    "conditional_restore": 323402
+  },
+  "accepted": false,
+  "no_release_peak": 329089,
+  "no_release_shortfall": 1411,
+  "reference_only": "dcb33042002e6dfcab65ea56fa4511a94d73d14eeffd4f2ecf3310f0e9c747de",
+  "released_at": 113,
+  "released_clusters": 5687,
+  "available_clusters": 4252
+}
