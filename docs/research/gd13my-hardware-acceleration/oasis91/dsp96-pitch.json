@@ -1,0 +1,24 @@
+{
+  "packed": {
+    "physical": false,
+    "compiler": "ARM GNU, reference intrinsic semantics",
+    "source": "984de93809cba230c1564ec7342af37f29324a85c4339db8185097acf9a1fd9c",
+    "frames": 7,
+    "decoded": 4,
+    "compared_bytes": 5376000,
+    "output": "7c964f60e7eeb485a54868a8455bf55aad89c8f00ec175bed5eb7e10e45ade68",
+    "invalid": 23,
+    "quarantines": 9,
+    "cache_calls_per_frame": 3
+  },
+  "planes": {
+    "physical": false,
+    "compiler": "ARM GNU, reference intrinsic semantics",
+    "source": "984de93809cba230c1564ec7342af37f29324a85c4339db8185097acf9a1fd9c",
+    "frames": 4,
+    "compared_bytes": 3072000,
+    "invalid": 39,
+    "output": "481ef0d6ed52c3454556f9ba5c72a9a27cf49f36f07e221e994d3a4c433a7859",
+    "cache_calls_per_frame": 3
+  }
+}

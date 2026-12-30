@@ -1,5 +1,5 @@
 /* C64x+ producer-side post-decode conversion. No device binding or submission.
- * Input is an exclusively held, coherent, tightly packed I420 frame. The
+ * Input is an exclusively held, coherent 800x480 planar I420 frame. The
  * caller must validate the two DDR mappings and keep them disjoint and
  * stable through completion. No decoder reference or EDMA release implied. */
 #ifndef OASIS_I420_BAND_H
@@ -49,7 +49,7 @@ static inline void oasis_pixels96(uint8_t *d, uint32_t y, uint32_t uv)
  * No intermediate NV12 or RGB allocation. The destination begins on
  * a cache-line boundary and is written in aligned double words. */
 static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restrict u,
-                                 const uint8_t *restrict v, uint8_t *restrict d)
+                                 const uint8_t *restrict v, uint8_t *restrict d, uint32_t pitch)
 {
     for (unsigned x=0;x<800;x+=8) {
         uint32_t a=oasis_read96(u+x/2), b=oasis_read96(v+x/2);
@@ -57,8 +57,8 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
         uint32_t uv1=oasis_hi96(a)|(oasis_hi96(b)<<8);
         oasis_pixels96(d+x*2,     oasis_read96(y+x),    uv0);
         oasis_pixels96(d+x*2+8,   oasis_read96(y+x+4),  uv1);
-        oasis_pixels96(d+x*2+1600,oasis_read96(y+x+800),uv0);
-        oasis_pixels96(d+x*2+1608,oasis_read96(y+x+804),uv1);
+        oasis_pixels96(d+x*2+1600,oasis_read96(y+x+pitch),uv0);
+        oasis_pixels96(d+x*2+1608,oasis_read96(y+x+pitch+4),uv1);
     }
 }
 
@@ -70,31 +70,63 @@ static inline int oasis_frame96(uint32_t src,uint32_t n,uint32_t dst,uint32_t ca
            (src+n<=dst || dst+capacity<=src);
 }
 
-/* Called only after ownership and cache policy have been established.
- * Keep the producer state outside both frame mappings. The final barrier
- * still covers all three bands after the last store, never just one row. */
-static inline int oasis_render96(OasisProducer *s, uint32_t src, uint32_t n,
-                                  uint32_t dst, uint32_t capacity, uint32_t expected)
+/* A trusted decoder adapter must establish format, dimensions, coherency,
+ * access rights and lifetime. These are DSP addresses of active row zero,
+ * available bytes from that address and independent byte strides. No values
+ * come from the USB stream. Disjoint extents include any declared padding. */
+typedef struct { uint32_t base, bytes, pitch; } OasisPlane96;
+
+static inline int oasis_plane96(OasisPlane96 p, uint32_t width, uint32_t rows)
+{
+    return rows>1 && width && p.base && !(p.base&3u) && !(p.pitch&3u) &&
+           p.pitch>=width && p.bytes>=width && p.base<=UINT32_MAX-p.bytes &&
+           (uint64_t)(rows-1)*p.pitch+width<=p.bytes;
+}
+
+static inline int oasis_separate96(OasisPlane96 a, OasisPlane96 b)
+{
+    return a.base+a.bytes<=b.base || b.base+b.bytes<=a.base;
+}
+
+/* No repack into a temporary frame. Pass the plane descriptors by value so
+ * output writes cannot change row strides or redirect later loads. */
+static inline int oasis_render_planes96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                        OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                        uint32_t expected)
 {
     const uintptr_t state=(uintptr_t)s;
+    const OasisPlane96 owner={(uint32_t)state,sizeof(*s),0}, out={dst,capacity,0};
+    uint32_t addr,bytes;
     if (!s || state%4 || state>UINT32_MAX-sizeof(*s) ||
-        !oasis_frame96(src,n,dst,capacity) ||
-        !(state+sizeof(*s)<=src || state>=src+n) ||
-        !(state+sizeof(*s)<=dst || state>=dst+capacity) ||
+        !oasis_uyvy_band(dst,capacity,2,&addr,&bytes) ||
+        !oasis_plane96(y,800,480) || !oasis_plane96(u,400,240) || !oasis_plane96(v,400,240) ||
+        !oasis_separate96(y,u) || !oasis_separate96(y,v) || !oasis_separate96(u,v) ||
+        !oasis_separate96(owner,out) || !oasis_separate96(owner,y) ||
+        !oasis_separate96(owner,u) || !oasis_separate96(owner,v) ||
+        !oasis_separate96(out,y) || !oasis_separate96(out,u) || !oasis_separate96(out,v) ||
         oasis_l2wiwc || !oasis_before_render(s,dst,capacity,expected)) return 0;
     for (unsigned i=0;i<3;++i) {
-        uint32_t addr,bytes;
         if (!oasis_uyvy_band(dst,capacity,i,&addr,&bytes) || !oasis_producer_policy() || oasis_l2wiwc) {
             s->base=1;
             return 0;
         }
         for (unsigned j=0;j<80;++j) {
             unsigned pair=i*80+j;
-            const uint8_t *u=(const uint8_t *)(uintptr_t)(src+OASIS_Y96+pair*400);
-            oasis_rows96((const uint8_t *)(uintptr_t)(src+pair*1600),u,u+OASIS_Y96/4,
-                         (uint8_t *)(uintptr_t)(addr+j*3200));
+            oasis_rows96((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch),
+                         (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch),
+                         (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch),
+                         (uint8_t *)(uintptr_t)(addr+j*3200),y.pitch);
         }
     }
     return oasis_after_render(s);
+}
+
+static inline int oasis_render96(OasisProducer *s, uint32_t src, uint32_t n,
+                                  uint32_t dst, uint32_t capacity, uint32_t expected)
+{
+    if (!oasis_frame96(src,n,dst,capacity)) return 0;
+    const OasisPlane96 y={src,OASIS_Y96,800}, u={src+OASIS_Y96,OASIS_Y96/4,400},
+                       v={src+OASIS_Y96+OASIS_Y96/4,OASIS_Y96/4,400};
+    return oasis_render_planes96(s,y,u,v,dst,capacity,expected);
 }
 #endif

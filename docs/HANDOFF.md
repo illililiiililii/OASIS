@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · DSP 변환에 3개 독립 I420 평면과 각 행 간격을 지원한다. VIDEO.md와 dsp96-pitch.json 참조. 연속 입력 해시 유지, 실제 장치 호출 없음.
+
 - 91 · 개선형 음향 경로 관찰 후보를 PC53에 추가했다. CE 화면과 세션은 격리 검사 중이다. [편의 기능 35개](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 완료 수는 9개를 유지한다.
 
 - 91 · PC용 안내음 대기열 점유 비교 drain96a 36건 종료. 결과와 전제는 AUDIO.md에 저장. 새 에뮬레이터 선택 기능은 만들지 않는다.
