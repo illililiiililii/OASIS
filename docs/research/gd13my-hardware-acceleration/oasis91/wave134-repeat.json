@@ -1,0 +1,44 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "actual_music": false,
+  "clock_hz": 32768,
+  "serial8": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.547,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 475.739,
+    "reset_ms": 778.442,
+    "rejoin_ms": 781.403,
+    "last_active_to_rejoin_ms": 97.29,
+    "reset_to_rejoin_ms": 2.96,
+    "active_batches": 6,
+    "internal_zero_ms": 8.917,
+    "signal_ms": 248.958,
+    "max_ack_ms": 197.174,
+    "max_video_gap_ms": 276.917
+  },
+  "serial10": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.578,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 409.76,
+    "reset_ms": 778.473,
+    "rejoin_ms": 664.886,
+    "last_active_to_rejoin_ms": -19.226,
+    "reset_to_rejoin_ms": -113.586,
+    "active_batches": 6,
+    "internal_zero_ms": 0.0,
+    "signal_ms": 239.979,
+    "max_ack_ms": 155.945,
+    "max_video_gap_ms": 313.69
+  }
+}
