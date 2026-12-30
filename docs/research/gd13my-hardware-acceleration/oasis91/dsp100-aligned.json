@@ -1,0 +1,26 @@
+{
+  "physical": false,
+  "compiler": "GNU ARM reference semantics",
+  "source": "f0054d6ff5c3ae1ba72a41807f0cc05a66e214bccc754aeb064d99c1c85b88c6",
+  "source_loads_per_aligned_row_pair": [
+    600,
+    300
+  ],
+  "projected_requests_240_aligned_pairs": [
+    144000,
+    72000
+  ],
+  "bytes_per_pair": 2400,
+  "fallback_parity": 15,
+  "legacy": [
+    "packed",
+    "planes",
+    "retire",
+    "window"
+  ],
+  "preemptible": 23,
+  "retired_bytes_at_first_store": [
+    25600,
+    3200
+  ]
+}
