@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 194 음향 · 가상 CE 두 부팅에서 AAC 검출 지점 각 254/256, DMA 재구성 일치. oasis91/AUDIO.md.
+
 - 194 · 93aeded6 수신기로 가상 CE 부팅, 설정·지도 복귀, 42장 RGB565 독립 복호 일치. oasis91/FEATURES.md.
 
 - 193 · 긴 안내 중간 무음과 끝 16/24ms 누락 재현. oasis91/AUDIO.md 및 long193-before.json.

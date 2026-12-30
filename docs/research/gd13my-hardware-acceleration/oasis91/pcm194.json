@@ -1,0 +1,178 @@
+[
+  {
+    "trial": "1742",
+    "pilot": {
+      "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+      "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+    },
+    "driver": {
+      "rate": 44100,
+      "sha256": "17857fc437e166c549a65d0f9a7f942cd76c7c94b8e603d38caebb39ee12f17b",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        108,
+        123,
+        131,
+        146,
+        176,
+        197,
+        206,
+        221,
+        236,
+        251
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 235.351,
+      "other_zero_ms": 152.132,
+      "longest_zero_ms": 235.351
+    },
+    "bus": {
+      "rate": 44100,
+      "sha256": "8ccd4394a8353c203b64cae8e5b457620965e5d60a79b2dffe2fe6184eb1f948",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        108,
+        123,
+        131,
+        146,
+        176,
+        197,
+        206,
+        221,
+        236,
+        251
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 324.626,
+      "other_zero_ms": 152.109,
+      "longest_zero_ms": 324.626
+    },
+    "sink": {
+      "rate": 48000,
+      "sha256": "8f7f8607ea197503408e435d1155fe65d3aa52433c3451ee53115c3d3ce4411a",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        33,
+        48,
+        108,
+        123,
+        146,
+        176,
+        191,
+        206,
+        221,
+        236
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 345.979,
+      "other_zero_ms": 152.125,
+      "longest_zero_ms": 345.979
+    },
+    "dma": 116,
+    "periods": [
+      4160,
+      122720,
+      114400,
+      0
+    ],
+    "exact_sink": true
+  },
+  {
+    "trial": "1941",
+    "pilot": {
+      "36": "8e4801352d7644c9491d6081e7246dce29e81b6f8cdc8656d93bee23ca95b37f",
+      "37": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e"
+    },
+    "driver": {
+      "rate": 44100,
+      "sha256": "e4fce876c41716a6b0e6d0c17b13136dca20e1f76b9ff29f6bba6f364f2e6c1a",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        78,
+        108,
+        131,
+        146,
+        197,
+        236
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 168.912,
+      "other_zero_ms": 105.692,
+      "longest_zero_ms": 168.912
+    },
+    "bus": {
+      "rate": 44100,
+      "sha256": "a3f2fb9422718e389635e0abb59ca154e559bb93bd491c309fd13914b99967a7",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        78,
+        108,
+        131,
+        146,
+        197,
+        236
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 263.265,
+      "other_zero_ms": 105.669,
+      "longest_zero_ms": 263.265
+    },
+    "sink": {
+      "rate": 48000,
+      "sha256": "53c18b0b565a2a646b10f8179da99369797082a4383d775963d2e8671185b65e",
+      "found": 254,
+      "missing": [
+        127,
+        255
+      ],
+      "ambiguous": [
+        3,
+        18,
+        33,
+        63,
+        78,
+        93,
+        108,
+        146,
+        236
+      ],
+      "unordered": 0,
+      "turn_zero_ms": 284.646,
+      "other_zero_ms": 105.688,
+      "longest_zero_ms": 284.646
+    },
+    "dma": 64,
+    "periods": [
+      4160,
+      70720,
+      58240,
+      0
+    ],
+    "exact_sink": true
+  }
+]
