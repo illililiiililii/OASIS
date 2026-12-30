@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 복원 저널의 단일 배치 부팅과 검산을 마치고 순정 미디어 위치 유지 방식을 검토. RAM 대조를 실제 이동·설치 작업에 쓰지 않는다.
+
 - 후방 단일 배치 결과가 기록되면 check96_matched, check96_copy_window 및 check97_rear_io --restored로 검산. 다른 대형 시험 없이 check97_route_session run 2 후 성공 시 audit 2.
 
 - PC54 20개 조작 audit 1과 실제 라벨 확인 후 check96_rear Matched97A010UndoLinear26 → check96_matched 동일 키 → 결과 보관 및 check96_copy_window. 첫 8쌍은 변경하지 않는다.

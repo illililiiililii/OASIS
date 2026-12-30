@@ -1,0 +1,161 @@
+{
+  "physical": false,
+  "cluster_bytes": 512,
+  "required": 152767,
+  "live_files_released": 0,
+  "rows": {
+    "stock": {
+      "files": 119,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 1,
+      "original_range": {
+        "media": 152767,
+        "other": 0,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "de5b583dc2cc1fa6b80f757f3d1adc9c749de30e77ce5fbcadc93246eb588f7a",
+      "free": 189582,
+      "largest": 189582,
+      "free_extents": 1,
+      "remaining_if_staged": 36815,
+      "contiguous": true
+    },
+    "base": {
+      "files": 125,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 1,
+      "original_range": {
+        "media": 152767,
+        "other": 0,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "14ee925d3c9e198379e55946cdeffdb94793c6c9401301de75183b9b39c4797e",
+      "free": 188749,
+      "largest": 118786,
+      "free_extents": 8,
+      "remaining_if_staged": 35982,
+      "contiguous": false
+    },
+    "normalbase": {
+      "files": 119,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 1,
+      "original_range": {
+        "media": 152767,
+        "other": 0,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "8aeeb4f6db43fd8fdc0153e0630093c18086a2326123b1c95b1febafb220c176",
+      "free": 189581,
+      "largest": 116309,
+      "free_extents": 12,
+      "remaining_if_staged": 36814,
+      "contiguous": false
+    },
+    "enhanced": {
+      "files": 125,
+      "media": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+      "runs": 17,
+      "original_range": {
+        "media": 82964,
+        "other": 69803,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "a1364a032b4cb0c32ab4494bbe4a292bdcc451619bed8ce590aad01a5755f75d",
+      "free": 191067,
+      "largest": 118786,
+      "free_extents": 8,
+      "remaining_if_staged": 38300,
+      "contiguous": false
+    },
+    "normalenhanced": {
+      "files": 119,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 27,
+      "original_range": {
+        "media": 7022,
+        "other": 145745,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "cd78d04b08a0dcedcddf7b53770a418abce7bac672e195c483fe94ca0f1fc048",
+      "free": 189581,
+      "largest": 116309,
+      "free_extents": 12,
+      "remaining_if_staged": 36814,
+      "contiguous": false
+    },
+    "select89": {
+      "files": 125,
+      "media": "1537d78a3d333733ef58f2355644b43472d76108b37e9ddd0ad4e2a67cf7c4ab",
+      "runs": 5,
+      "original_range": {
+        "media": 82964,
+        "other": 69803,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "467809078a55ad4ec28876b8ac86e41167a653b7e43c2a1b38cdd13fc254c694",
+      "free": 191067,
+      "largest": 118786,
+      "free_extents": 5,
+      "remaining_if_staged": 38300,
+      "contiguous": false
+    },
+    "normalselect89": {
+      "files": 119,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 12,
+      "original_range": {
+        "media": 7022,
+        "other": 145180,
+        "free": 565
+      },
+      "clusters": 152767,
+      "last_journal": "fa4dcdc7bf6a5a3174a8c5ebffd701bd52e8735de20d39c27ed7de6d9bc0f218",
+      "free": 189581,
+      "largest": 116309,
+      "free_extents": 12,
+      "remaining_if_staged": 36814,
+      "contiguous": false
+    },
+    "first89": {
+      "files": 125,
+      "media": "1537d78a3d333733ef58f2355644b43472d76108b37e9ddd0ad4e2a67cf7c4ab",
+      "runs": 5,
+      "original_range": {
+        "media": 82964,
+        "other": 69803,
+        "free": 0
+      },
+      "clusters": 152767,
+      "last_journal": "2dc4ac81814bec95357fc2293c7477c3be7a65e172cb18571fb5cf4f48bb859c",
+      "free": 191067,
+      "largest": 118786,
+      "free_extents": 5,
+      "remaining_if_staged": 38300,
+      "contiguous": false
+    },
+    "normalfirst89": {
+      "files": 119,
+      "media": "4db258c8210b30def00df799cb722d57e0116ae21a4ebb0674507faf5dee5496",
+      "runs": 11,
+      "original_range": {
+        "media": 7022,
+        "other": 145180,
+        "free": 565
+      },
+      "clusters": 152767,
+      "last_journal": "6d92579ed7db8404d8abb9ce8a77d8fc47d3d3ef8a29d35b45db3dcbd82a4648",
+      "free": 189581,
+      "largest": 116309,
+      "free_extents": 12,
+      "remaining_if_staged": 36814,
+      "contiguous": false
+    }
+  }
+}
