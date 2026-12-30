@@ -1935,8 +1935,14 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 }
 
 #ifdef OASIS_STAGE95
-#if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94) || I30_PLAYBACK_SLOTS != 4
-#error Only the PC52 four-slot guidance experiment may stage an output block
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94)
+#error Only the PC guidance experiment may stage an output block
+#elif defined(OASIS_DEEP121)
+#if !defined(OASIS_CLOSED117) || I30_PLAYBACK_SLOTS != 8
+#error Eight headers require the closed guidance output
+#endif
+#elif I30_PLAYBACK_SLOTS != 4
+#error Require four playback headers
 #endif
 #ifdef OASIS_DRAIN96
 static const WAVEHDR *owned_prompt_header96(const Projection *v, const I30TrialChannels *c)
@@ -2061,11 +2067,17 @@ static int ahead96(const Projection *v, const I30TrialChannels *c, uint64_t now)
     const unsigned mask=WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE;
     const unsigned ready=WHDR_DONE|WHDR_PREPARED;
     const unsigned queued=WHDR_INQUEUE|WHDR_PREPARED;
-    const unsigned second=out->slots[(out->cursor+2U)%4U].dwFlags&mask;
+    /* Only the two immediately preceding headers may still be queued. */
+#ifdef OASIS_DEEP121
+    for (unsigned i=2;i<I30_PLAYBACK_SLOTS-2U;++i)
+        if ((out->slots[(out->cursor+i)%I30_PLAYBACK_SLOTS].dwFlags&mask)!=ready)
+            return 0;
+#endif
+    const unsigned second=out->slots[(out->cursor+I30_PLAYBACK_SLOTS-2U)%I30_PLAYBACK_SLOTS].dwFlags&mask;
     return (out->slots[out->cursor].dwFlags&mask)==ready &&
-           (out->slots[(out->cursor+1U)%4U].dwFlags&mask)==ready &&
+           (out->slots[(out->cursor+1U)%I30_PLAYBACK_SLOTS].dwFlags&mask)==ready &&
            (second==ready || second==queued) &&
-           (out->slots[(out->cursor+3U)%4U].dwFlags&mask)==queued;
+           (out->slots[(out->cursor+I30_PLAYBACK_SLOTS-1U)%I30_PLAYBACK_SLOTS].dwFlags&mask)==queued;
 }
 /* Two complete predecessors can cover two periods. Insist on both
  * queued predecessors and both free successors for this additional case. */
@@ -2074,7 +2086,7 @@ static int prime_prompt96(const Projection *v, const I30TrialChannels *c, uint64
     if (stage95(v,c,now)) return 1;
     if (!ahead96(v,c,now) || c->pending[1]!=PROMPT_DEPTH59) return 0;
     const I30Playback *out=v->audio_output;
-    return (out->slots[(out->cursor+2U)%4U].dwFlags&WHDR_INQUEUE)!=0;
+    return (out->slots[(out->cursor+I30_PLAYBACK_SLOTS-2U)%I30_PLAYBACK_SLOTS].dwFlags&WHDR_INQUEUE)!=0;
 }
 #elif defined(OASIS_PRIME95)
 #define prime_prompt96 stage95

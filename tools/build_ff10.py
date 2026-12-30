@@ -136,7 +136,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     # Only the existing temporary mutual-TLS peer may compose the guidance
     # pressure fixture with the observed external music route. No desktop,
     # installation, device or reusable enrolled output is accepted here.
-    refill120 = _flow89 == 'refill120'
+    deep121 = _flow89 == 'deep121'
+    refill120 = deep121 or _flow89 == 'refill120'
     guidance117 = refill120 or _flow89 == 'guidance117'
     packed_worker106 = _flow89 == 'packed106'
     worker105 = guidance117 or packed_worker106 or _flow89 == 'worker105'
@@ -534,6 +535,11 @@ void (*GetProcAddressW('''),
                     define('ce_aa_projection.c','OASIS_CLOSED117')
                 if refill120:
                     define('ce_aa_projection.c','OASIS_REFILL120')
+                if deep121:
+                    # Only these owners access I30Playback. The enrolled TLS
+                    # unit only queries formats and retains its device guard.
+                    define('ce_wave.c','OASIS_DEEP121')
+                    define('ce_aa_projection.c','OASIS_DEEP121')
                 if packed_worker106:
                     define('ce_aa_projection.c','OASIS_PACK106')
             if route_peer96:

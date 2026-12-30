@@ -380,6 +380,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     route108=tag.startswith('mtls89renderExternal104Route')
     guidance117=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoice')
     refill120=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefill')
+    deep121=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeep')
     controls114=tag.startswith('mtls89renderExternal104RouteControls')
     if renderer==58 and not route108:
         raise ValueError('PC58 requires its own private route')
@@ -398,7 +399,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check117_voice import Voice117,Streams117
             if not (present109 and waiting107 and worker105=='Worker' and number.startswith('Voice')):
                 raise ValueError('requires isolated external guidance')
-            number=number[11:] if refill120 else number[5:]
+            token='VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice'
+            number=number.removeprefix(token)
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
@@ -486,7 +488,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench('refill120' if refill120 else 'guidance117' if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    voice_profile='deep121' if deep121 else 'refill120' if refill120 else 'guidance117'
+    with (bench(voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -616,6 +619,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if guidance117:
             summary['guidance117']=tap.devices
             if refill120:summary['refill120']=True
+            if deep121:summary['deep121']=True
         if edge:
             summary['edge89']=sample
             summary['probes89']=edges.finish()

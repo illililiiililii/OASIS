@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- VoiceRefillDeep1 가상 시험 완료. 안내 12 ACK 중 WaveOut 제출은 11회. 마지막 안내 손실 후보. preset122ce1a 단독 시험 상태 확인.
+
 - FM1182 최신 PC63의 11화면과 121 ACK, 같은 AA 복귀 통과. 최초 실패 기록 유지. deep121ce1 실행 중.
 
 - VoiceRefill1 완료. wave120-output.json과 장치 1 기준의 3단계 PCM 해시 모두 일치. fm118ce2 및 deep121 사전 검사 확인.

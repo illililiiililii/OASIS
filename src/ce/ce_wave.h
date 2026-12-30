@@ -68,7 +68,12 @@ MMRESULT waveInClose(HWAVEIN);
 #endif
 
 #define I30_WAVE_SLOTS 3
-#if defined(OASIS_PLAYBACK_FOUR)
+#if defined(OASIS_DEEP121)
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_PLAYBACK_FOUR) || !defined(OASIS_FUSION58) || !defined(OASIS_CLOSED117)
+#error Extended playback depth requires the private receiver fixture
+#endif
+#define I30_PLAYBACK_SLOTS 8
+#elif defined(OASIS_PLAYBACK_FOUR)
 #define I30_PLAYBACK_SLOTS 4
 #else
 #define I30_PLAYBACK_SLOTS I30_WAVE_SLOTS

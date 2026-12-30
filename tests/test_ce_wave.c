@@ -586,7 +586,12 @@ int main(void)
     playback_disconnect(UNPREPARE, 2);
 #ifdef OASIS_PLAYBACK_FOUR
     playback_disconnect(UNPREPARE, 4);
+#ifdef OASIS_DEEP121
+    playback_disconnect(UNPREPARE, 8);
+    assert(I30_WAVE_SLOTS == 3 && I30_PLAYBACK_SLOTS == 8);
+#else
     assert(I30_WAVE_SLOTS == 3 && I30_PLAYBACK_SLOTS == 4);
+#endif
 #endif
     playback_disconnect(CLOSE, 1);
     capture_start_failure(PREPARE, 2);

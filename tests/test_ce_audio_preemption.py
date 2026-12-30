@@ -159,6 +159,11 @@ class AudioPreemption(unittest.TestCase):
                      '-DOASIS_FUSION58', '-DOASIS_CLOSED117')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_deep121_wave_ownership_and_teardown(self):
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DOASIS_PLAYBACK_FOUR=1',
+                     '-DOASIS_FUSION58', '-DOASIS_CLOSED117', '-DOASIS_DEEP121')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_extended_output_ring_preserves_driver_ownership(self):
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DOASIS_PLAYBACK_FOUR=1')
 

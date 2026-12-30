@@ -37,8 +37,8 @@ static int pending_write95(const Projection *v, const I30TrialChannels *c, uint3
 #endif
 
 #ifdef OASIS_RETURNED96
-#if !defined(OASIS_AHEAD96) || defined(I30_DEVICE_BUILD) || I30_PLAYBACK_SLOTS != 4
-#error Returned-header observation is for the PC four-slot guidance owner only
+#if !defined(OASIS_AHEAD96) || defined(I30_DEVICE_BUILD) || !defined(OASIS_STAGE95)
+#error Returned-header observation requires the checked PC guidance ring
 #endif
 /* A serial sink can return both older buffers during the same late wake.
  * A refusal on the still-owned mixer head consumes the ordinary poll. Spend
@@ -53,7 +53,7 @@ static int returned_pair96(const Projection *v, const I30TrialChannels *c,
         !pending_write95(v,c,tick) ||
         due>v->shared_audio_time+(uint32_t)(tick-v->shared_audio_tick) ||
         i30_projection_surface()!=v->window) return 0;
-    for (unsigned i=0;i<4;++i)
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
         if ((v->audio_output->slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
             (WHDR_DONE|WHDR_PREPARED)) return 0;
     return 1;
@@ -113,7 +113,7 @@ static int room94(Projection *v, unsigned flags, unsigned code,
             /* Only arm from two queued predecessors and two free successors.
              * A refused prime must leave this exact cursor in place. */
             if (ahead96(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick)) &&
-                (out->slots[(out->cursor+2U)%4U].dwFlags&WHDR_INQUEUE)) {
+                (out->slots[(out->cursor+I30_PLAYBACK_SLOTS-2U)%I30_PLAYBACK_SLOTS].dwFlags&WHDR_INQUEUE)) {
                 head96=&out->slots[out->cursor];
                 due96=v->shared_audio_due;
             }
@@ -191,7 +191,7 @@ static int retire_pressure100(Projection *v,unsigned flags,unsigned code,
 #ifdef I30_PCM_BACKPRESSURE
     if (v->held_pcm) return 0;
 #endif
-    for (unsigned i=0;i<4;++i)
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
         if ((v->audio_output->slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
             (WHDR_DONE|WHDR_PREPARED)) return 0;
     if (!lose_audio_focus(v) || v->close_pending || v->audio_output || v->audio_focused ||
