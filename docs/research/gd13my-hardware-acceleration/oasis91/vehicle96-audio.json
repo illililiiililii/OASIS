@@ -1,0 +1,57 @@
+{
+  "cached": [
+    "lSoundGetAVCSpeed",
+    "lSoundGetAVCSpeedStep",
+    "lSoundGetBeepMode",
+    "lSoundGetBeepValue"
+  ],
+  "extra_turn_candidates": {
+    "DiskA/Application/BT/btHAbigP.exe": 2,
+    "NK/file/critical.wav": 1,
+    "install.exe": 1
+  },
+  "imports": {
+    "lCubisGetDriveInfo": [],
+    "lCubisGetEcoDriveInfo": [],
+    "lCubisGetEngineType": [],
+    "lCubisGetTotDriveDistance": [],
+    "lCubisGetTransType": [],
+    "lSoundBeep": [
+      "DiskA/Application/Av/GDdmedia.exe",
+      "DiskA/Application/Av/LibSystem.dll"
+    ],
+    "lSoundGetAVCSpeed": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetAVCSpeedStep": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetBalanceValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetBeepMode": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetBeepValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetFaderValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSoundGetSoundAuthority": [
+      "DiskA/Application/Av/GDdmedia.exe",
+      "DiskA/Application/Av/LibCDP.dll",
+      "DiskA/Application/Av/LibSystem.dll"
+    ],
+    "lSoundHandleReceivedProtocol": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ]
+  },
+  "physical": false,
+  "stock_execution": false,
+  "wave_labels": {
+    "Audio Mixer": 1,
+    "Master Volume": 1,
+    "Not Supported Format: Channels=%d": 1
+  }
+}

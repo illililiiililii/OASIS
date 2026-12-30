@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 방향지시등 추가 정적 검산과 LibSound·LibCubis 조사 결과를 oasis91/VEHICLE.md에 기록했다. 차량 접근 없음.
+
 - PC53 12번 대기 경로를 독립 가상 CE에서 고정 해시로 재검증했다. oasis91/route96-idle2.json 및 AUDIO.md 참조.
 
 - ARM RGB565 변환 변경 후 16비트 표시 거부와 같은 프레임 32비트 전환을 check96_gdi에서 확인했다. oasis91/VIDEO.md 참조.
