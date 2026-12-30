@@ -562,13 +562,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front'),fair144=extra in ('Fair','Recycle','Look','Slice'))
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
         if external104:
-            if extra in ('Burst','Last','Bound','Wide','Slice','Front'):
+            if extra in ('Burst','Last','Bound','Wide','Slice','Front','Lead'):
                 from check150_burst import Burst,Last
                 assert waiting107 and guidance117 and not route108 and renderer==56
-                assert flow=={'Bound':'boundary151','Wide':'long152','Slice':'slice154','Front':'long152'}.get(extra,'ten143')
-                peer=(Burst if extra in ('Burst','Front') else Last)(ctx)
+                assert flow=={'Bound':'boundary151','Wide':'long152','Slice':'slice154','Front':'long152','Lead':'slice154'}.get(extra,'ten143')
+                peer=(Burst if extra in ('Burst','Front','Lead') else Last)(ctx)
             else:peer=(ParkWaiting if panel142 else ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback

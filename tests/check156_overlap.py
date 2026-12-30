@@ -9,8 +9,8 @@ def ms(t):
 
 
 def overlap(n, variant):
-    if variant not in ('Last', 'Bound', 'Wide', 'Slice') or not __debug__:
-        raise ValueError('strict long-last evidence required')
+    if variant not in ('Last', 'Bound', 'Wide', 'Slice', 'Front', 'Lead', 'Burst') or not __debug__:
+        raise ValueError('strict mixed-size evidence required')
     result = inspect(n, variant)
     folder = ROOT / (PREFIX + variant + n)
     events = [(tick, op, ch, a, b) for _, tick, op, ch, a, b, _, _ in
@@ -31,7 +31,8 @@ def overlap(n, variant):
 
     total = 0
     tails = []
-    for index, (size, ack) in enumerate(zip(SIZES[::-1], credits, strict=True), 1):
+    order = SIZES if variant in ('Front', 'Lead', 'Burst') else SIZES[::-1]
+    for index, (size, ack) in enumerate(zip(order, credits, strict=True), 1):
         total += size
         blocks, remain = divmod(total, 640)
         if not remain:

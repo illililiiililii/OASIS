@@ -1,0 +1,76 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "variant": "Lead",
+  "trial": 2,
+  "tails": [
+    {
+      "packet": 1,
+      "bytes": 128,
+      "to_ack_ms": 0.977,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 2,
+      "bytes": 256,
+      "to_ack_ms": 1.068,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 3,
+      "bytes": 384,
+      "to_ack_ms": 1.16,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 4,
+      "bytes": 512,
+      "to_ack_ms": 1.282,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 6,
+      "bytes": 128,
+      "to_ack_ms": 1.007,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 7,
+      "bytes": 256,
+      "to_ack_ms": 1.099,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 8,
+      "bytes": 384,
+      "to_ack_ms": 1.19,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 9,
+      "bytes": 512,
+      "to_ack_ms": 1.282,
+      "paint_ms": 0.0
+    }
+  ],
+  "gaps_above_two_periods": [
+    {
+      "after": 10,
+      "gap_ms": 248.169,
+      "paint_ms": 126.038
+    },
+    {
+      "after": 18,
+      "gap_ms": 40.192,
+      "paint_ms": 0.0
+    },
+    {
+      "after": 19,
+      "gap_ms": 83.832,
+      "paint_ms": 64.117
+    }
+  ],
+  "blocked_tails": 0,
+  "full_signal_gate": true,
+  "max_zero_ms": 0.0
+}

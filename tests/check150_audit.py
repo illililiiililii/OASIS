@@ -7,8 +7,8 @@ from check150_burst import SIZES
 
 
 def inspect(n,variant="Burst"):
-    if variant not in ("Burst","Last","Bound","Wide","Slice","Front"):raise ValueError(variant)
-    sizes=SIZES if variant in ("Burst","Front") else SIZES[::-1]
+    if variant not in ("Burst","Last","Bound","Wide","Slice","Front","Lead"):raise ValueError(variant)
+    sizes=SIZES if variant in ("Burst","Front","Lead") else SIZES[::-1]
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('completed numbered CE trial only')
     folder=ROOT/(PREFIX+variant+n)
@@ -20,7 +20,7 @@ def inspect(n,variant="Burst"):
     for group,field in [('ack','h264_sha256'),('surfaces','sha256')]:
         assert [d[field] for d in data[group]]==[d[field] for d in ref[group]]
     expected=ref['renderer']
-    if variant=='Slice':
+    if variant in ('Slice','Lead'):
         # The new executable is exactly one cluster larger than Ten1.
         # Require the entire earlier measured 525-cluster map, including
         # untouched media, and keep Ten1 for every display and AU hash.
