@@ -1,0 +1,86 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "variant": "Wide",
+  "trial": 1,
+  "tails": [
+    {
+      "packet": 3,
+      "bytes": 128,
+      "to_ack_ms": 12.97,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 4,
+      "bytes": 256,
+      "to_ack_ms": 74.524,
+      "paint_ms": 69.092
+    },
+    {
+      "packet": 5,
+      "bytes": 384,
+      "to_ack_ms": 1.953,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 6,
+      "bytes": 512,
+      "to_ack_ms": 13.428,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 8,
+      "bytes": 128,
+      "to_ack_ms": 1.74,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 9,
+      "bytes": 256,
+      "to_ack_ms": 13.214,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 10,
+      "bytes": 384,
+      "to_ack_ms": 14.374,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 11,
+      "bytes": 512,
+      "to_ack_ms": 69.183,
+      "paint_ms": 63.538
+    }
+  ],
+  "gaps_above_two_periods": [
+    {
+      "after": 8,
+      "gap_ms": 92.59,
+      "paint_ms": 69.092
+    },
+    {
+      "after": 10,
+      "gap_ms": 151.581,
+      "paint_ms": 67.566
+    },
+    {
+      "after": 14,
+      "gap_ms": 42.084,
+      "paint_ms": 0.0
+    },
+    {
+      "after": 19,
+      "gap_ms": 89.752,
+      "paint_ms": 69.305
+    },
+    {
+      "after": 30,
+      "gap_ms": 91.034,
+      "paint_ms": 63.538
+    }
+  ],
+  "blocked_tails": 2,
+  "full_signal_gate": false,
+  "max_zero_ms": 58.562
+}

@@ -1995,6 +1995,26 @@ static int draining_busy96(const Projection *v, const I30TrialChannels *c)
 }
 #endif
 
+#ifdef OASIS_SLICE154
+#if !defined(OASIS_LONG152) || !defined(OASIS_REFILL120) || defined(I30_DEVICE_BUILD)
+#error Only the closed long guidance receiver may stage a short remainder
+#endif
+/* Only the unconsumed fraction after a successful 20 ms submission.
+ * It cannot fill the empty mixer. The next packet supplies the balance.
+ * The regular pump remains the sole owner of copies and ACKs. */
+static int slice154(const Projection *v, const I30TrialChannels *c)
+{
+    return c && c->pending[1]==1U && c->length[1]==2048U &&
+           c->guide_bytes==2048U && c->guide_head<PROMPT_DEPTH59 &&
+           c->guide_size[c->guide_head]==2048U && c->offset[1]>2048U-640U &&
+           c->offset[1]<2048U && !(c->offset[1]&1U) && !c->audio.resampler.phase &&
+           !c->audio.queue.used[1] && !c->ack_failed && !c->audio.output_in_progress &&
+           c->audio.streaming[1] && c->audio.session[1]==v->guidance_session &&
+           v->audio_focused && v->audio_output && !v->goodbye_sent && !v->output_preempted &&
+           prompt_path92(v,c) && v->window && i30_projection_surface()==v->window;
+}
+#endif
+
 #ifdef OASIS_PRIME125
 #if !defined(OASIS_COMMIT123) || !defined(OASIS_DRAIN96) || defined(I30_DEVICE_BUILD)
 #error Requires the closed, ordered 20 ms guidance trial
@@ -2738,6 +2758,9 @@ next_block:
 #ifdef OASIS_REFILL120
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_PC_SW88) || !defined(OASIS_PROMPT59)
 #error Short guidance refill is for the isolated PC ARM receiver only
+#endif
+#ifdef OASIS_SLICE154
+         || (prompt92 && slice154(video,channels))
 #endif
          /* One whole 20 ms mono message behind the just accepted block.
           * No partial tail, second output call or speculative credit. */

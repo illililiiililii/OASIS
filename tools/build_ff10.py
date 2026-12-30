@@ -139,7 +139,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     look149 = _flow89 == 'look149'
     recycle147 = look149 or _flow89 == 'recycle147'
     fair144 = recycle147 or _flow89 == 'fair144'
-    long152 = _flow89 == 'long152'
+    slice154 = _flow89 == 'slice154'
+    long152 = slice154 or _flow89 == 'long152'
     boundary151 = long152 or _flow89 == 'boundary151'
     lease141 = fair144 or boundary151 or _flow89 in ('lease141','ten143')
     nine135 = fair144 or _flow89 == 'lease141' or _flow89 in ('nine135','ninepacket139')
@@ -555,6 +556,8 @@ void (*GetProcAddressW('''),
                     define('ce_aa_projection.c','OASIS_DEEP121')
                 if commit123:
                     define('ce_aa_projection.c','OASIS_COMMIT123')
+                if slice154:
+                    define('ce_aa_projection.c','OASIS_SLICE154')
                 if long152:
                     define('ce_aa_projection.c','OASIS_LONG152')
                 if boundary151:

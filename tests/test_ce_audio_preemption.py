@@ -561,6 +561,11 @@ class AudioPreemption(unittest.TestCase):
     def test_large_prompt_serial_reuse(self):
         self.serial_ring('-DOASIS_QUEUE132','-DOASIS_BOUNDARY151','-DOASIS_LONG152',gate_only=True)
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_prompt_short_remainder(self):
+        self.serial_ring('-DOASIS_QUEUE132','-DOASIS_BOUNDARY151','-DOASIS_LONG152',
+                         '-DOASIS_SLICE154',gate_only=True)
+
     def serial_ring(self,*depth,gate_only=False):
         from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
         flags=(*FLAGS,AHEAD,PAIR,DRAIN,'-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',

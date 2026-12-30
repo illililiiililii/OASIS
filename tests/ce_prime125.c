@@ -88,6 +88,27 @@ int exercise(void)
     REJECT125(c->audio.queue.used[1],0,I30_MIX_BLOCK_BYTES);
     REJECT125(v.audio_focused,0,1);
     REJECT125(v.output_preempted,1,0);
+#ifdef OASIS_SLICE154
+    c->audio.queue.used[1]=0;
+    for (unsigned k=0;k<2052;++k) {
+        c->offset[1]=k;
+        if (slice154(&v,c)!=(k>1408 && k<2048 && !(k&1))) return 18;
+    }
+    c->offset[1]=1920;
+#define BLOCK154(x,b,a) do { (x)=(b); if (slice154(&v,c)) return 19; (x)=(a); } while(0)
+    BLOCK154(c->ack_failed,1,0);
+    BLOCK154(c->audio.queue.used[1],2,0);
+    BLOCK154(c->guide_bytes,640,2048);
+    BLOCK154(c->audio.resampler.phase,1,0);
+    BLOCK154(v.audio_focused,0,1);
+    BLOCK154(v.output_preempted,1,0);
+    BLOCK154(v.goodbye_sent,1,0);
+    BLOCK154(c->pending[1],2,1);
+    BLOCK154(c->audio.output_in_progress,1,0);
+    BLOCK154(c->tail_armed,1,0);
+#undef BLOCK154
+    c->audio.queue.used[1]=I30_MIX_BLOCK_BYTES;
+#endif
     c->length[1]=c->offset[1]=640;
     c->guide_bytes=c->guide_size[0]=0;
 #endif

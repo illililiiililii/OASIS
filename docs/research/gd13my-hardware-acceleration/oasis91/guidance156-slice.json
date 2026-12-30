@@ -1,0 +1,71 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "variant": "Slice",
+  "trial": 2,
+  "tails": [
+    {
+      "packet": 3,
+      "bytes": 128,
+      "to_ack_ms": 0.977,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 4,
+      "bytes": 256,
+      "to_ack_ms": 1.068,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 5,
+      "bytes": 384,
+      "to_ack_ms": 1.984,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 6,
+      "bytes": 512,
+      "to_ack_ms": 1.251,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 8,
+      "bytes": 128,
+      "to_ack_ms": 1.068,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 9,
+      "bytes": 256,
+      "to_ack_ms": 1.068,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 10,
+      "bytes": 384,
+      "to_ack_ms": 1.251,
+      "paint_ms": 0.0
+    },
+    {
+      "packet": 11,
+      "bytes": 512,
+      "to_ack_ms": 1.282,
+      "paint_ms": 0.0
+    }
+  ],
+  "gaps_above_two_periods": [
+    {
+      "after": 10,
+      "gap_ms": 229.401,
+      "paint_ms": 126.068
+    },
+    {
+      "after": 21,
+      "gap_ms": 89.386,
+      "paint_ms": 69.702
+    }
+  ],
+  "blocked_tails": 0,
+  "full_signal_gate": true,
+  "max_zero_ms": 0.0
+}

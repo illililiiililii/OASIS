@@ -7,7 +7,7 @@ from check150_burst import SIZES
 
 
 def inspect(n,variant="Burst"):
-    if variant not in ("Burst","Last","Bound","Wide","Front"):raise ValueError(variant)
+    if variant not in ("Burst","Last","Bound","Wide","Slice","Front"):raise ValueError(variant)
     sizes=SIZES if variant in ("Burst","Front") else SIZES[::-1]
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('completed numbered CE trial only')
@@ -19,7 +19,20 @@ def inspect(n,variant="Burst"):
     ref=json.loads((ROOT/(PREFIX+'Ten1')/'closed89.json').read_bytes())
     for group,field in [('ack','h264_sha256'),('surfaces','sha256')]:
         assert [d[field] for d in data[group]]==[d[field] for d in ref[group]]
-    assert len(data['surfaces'])==30 and data['renderer']==ref['renderer']
+    expected=ref['renderer']
+    if variant=='Slice':
+        # The new executable is exactly one cluster larger than Ten1.
+        # Require the entire earlier measured 525-cluster map, including
+        # untouched media, and keep Ten1 for every display and AU hash.
+        from hashlib import sha256
+        from check100_matrix import DOC
+        raw=(DOC/'timing144-fair.json').read_bytes().replace(b'\\r\\n',b'\\n')
+        assert sha256(raw).hexdigest()=='3e5ede53fa0e9c1ff5fa020c1718fafaa31181c18f2e91f149fbf3474d227629'
+        layout=json.loads(raw)['layout']
+        assert layout['media']==expected['lease141']['media']
+        assert layout['usb']==[[242585,505],[1517,20]]
+        expected=dict(expected,lease141=layout)
+    assert len(data['surfaces'])==30 and data['renderer']==expected
     assert data['guidance117']==[[1,44100,2,16]] and data['pending_at_exit']==0
     trace=(folder/'test.serial.log').read_bytes()
     for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
@@ -66,10 +79,18 @@ def inspect(n,variant="Burst"):
 
 
 def passed(d):
+    # A legitimate partial block may not conceal another complete block.
+    # Do not accept vacuous success from a truncated or reordered report.
+    sizes=tuple(r['bytes'] for r in d['guide'])
+    if sizes not in (tuple(SIZES),tuple(SIZES[::-1])):
+        return False
+    cumulative=0
+    for r in d['guide']:
+        cumulative+=r['bytes']
+        if (r['writes'],r['remaining_bytes'])!=divmod(cumulative,640):
+            return False
     return (d['accepted']==d['at_stop']==34 and d['refused']==d['reset_discard']==d['pending']==0
-            and d['continuous'] and d['matched_lcd']==30 and d['concurrent']>0
-            and all(r['remaining_bytes']==0 for i,r in enumerate(d['guide'])
-                    if sum(row['bytes'] for row in d['guide'][:i+1])%640==0))
+            and d['continuous'] and d['matched_lcd']==30 and d['concurrent']>0)
 
 
 if __name__=='__main__':

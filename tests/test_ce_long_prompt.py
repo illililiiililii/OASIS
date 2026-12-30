@@ -18,14 +18,15 @@ class LongPrompt(unittest.TestCase):
         self.assertRaises(ValueError,packets,sample,(2048,)*12)
 
     def test_trial_names(self):
-        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151'),('Wide','long152'),('Front','long152')]:
+        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151'),('Wide','long152'),('Slice','slice154'),('Front','long152')]:
             self.assertEqual(variant(PREFIX+label+'1'),(label,profile))
             for bad in ('','-1','１','1e2'):
                 self.assertRaises(ValueError,variant,PREFIX+label+bad)
 
     def test_aligned_packet_requires_submission(self):
         for seq in (SIZES,SIZES[::-1]):
-            guide=[dict(bytes=n,remaining_bytes=sum(seq[:i+1])%640) for i,n in enumerate(seq)]
+            guide=[dict(bytes=n,writes=sum(seq[:i+1])//640,remaining_bytes=sum(seq[:i+1])%640)
+                   for i,n in enumerate(seq)]
             row=dict(accepted=34,at_stop=34,refused=0,reset_discard=0,pending=0,
                      continuous=True,matched_lcd=30,concurrent=1,guide=guide)
             self.assertTrue(passed(row))
@@ -33,8 +34,14 @@ class LongPrompt(unittest.TestCase):
                 self.assertFalse(passed(dict(row,**{k:0})))
             for k in ('refused','reset_discard','pending'):
                 self.assertFalse(passed(dict(row,**{k:1})))
+            self.assertFalse(passed(dict(row,guide=[])))
+            self.assertFalse(passed(dict(row,guide=guide[:-1])))
+            self.assertFalse(passed(dict(row,guide=guide[1:]+guide[:1])))
             for packet in guide:
-                if packet['remaining_bytes']==0:
-                    packet['remaining_bytes']=640
-                    self.assertFalse(passed(row))
-                    packet['remaining_bytes']=0
+                packet['remaining_bytes']+=640
+                self.assertFalse(passed(row))
+                packet['writes']-=1
+                self.assertFalse(passed(row))
+                packet['remaining_bytes']-=640
+                self.assertFalse(passed(row))
+                packet['writes']+=1
