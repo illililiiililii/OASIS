@@ -1,0 +1,55 @@
+{
+  "physical": false,
+  "replay_only": true,
+  "reverse_ids": [
+    178,
+    177,
+    674
+  ],
+  "profiles": {
+    "original": {
+      "consent": {
+        "requests": 72,
+        "matched": 72,
+        "streams": 264,
+        "decoded_bytes": 7396332,
+        "stream_bytes": 182583,
+        "unique_payload_sectors": 331,
+        "links": 0,
+        "extra_xor": 0
+      },
+      "rear": {
+        "requests": 3,
+        "matched": 0,
+        "streams": 0,
+        "decoded_bytes": 0,
+        "stream_bytes": 0,
+        "unique_payload_sectors": 0,
+        "links": 0,
+        "extra_xor": 0
+      }
+    },
+    "linked": {
+      "consent": {
+        "requests": 72,
+        "matched": 72,
+        "streams": 293,
+        "decoded_bytes": 8208412,
+        "stream_bytes": 190826,
+        "unique_payload_sectors": 315,
+        "links": 29,
+        "extra_xor": 812080
+      },
+      "rear": {
+        "requests": 3,
+        "matched": 0,
+        "streams": 0,
+        "decoded_bytes": 0,
+        "stream_bytes": 0,
+        "unique_payload_sectors": 0,
+        "links": 0,
+        "extra_xor": 0
+      }
+    }
+  }
+}

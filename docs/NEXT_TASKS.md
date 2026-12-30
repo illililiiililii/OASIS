@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC55 종료·closed89.json 확인 후 check99_route audit 1과 nav-visit11-media.png, nav-visit12-media.png 점검. CE가 비면 check98_repeat install-applied 한 번만 실행. 이후 install-cold와 정상 메뉴 복원 순서. #3 check98_fm은 별도 시간대.
+
 - 시험 프로세스·폴더 중복 확인 후 CE가 비면 check99_route run 1 및 audit 1. 2회차 설치는 install-prepared.json 검증 후 install-applied.
 
 - 새 그림 후보의 첫 동의·후방 추가 복호 비용 및 실제 설치 중 동시 점유를 확인한다. 사용자 창 live18 보존. 기존 2회차 준비와 FM 시험을 동시 실행하지 않는다.

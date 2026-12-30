@@ -1,0 +1,19 @@
+{
+  "physical": false,
+  "prepared_only": true,
+  "app_files": 119,
+  "clusters": [
+    322419,
+    322420
+  ],
+  "media_extents": [
+    1,
+    27
+  ],
+  "directories": {
+    "/application": [
+      1,
+      2
+    ]
+  }
+}

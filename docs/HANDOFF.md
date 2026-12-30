@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 2회차 install-prepared 검증 완료. 사용자 live18 창 유지. PC55 check99_route run 1의 astra92/ui99session1.*와 astra62/mtls89renderNext99manual1 먼저 확인. CE 중복 금지.
+
 - OASIS 91 · PC55 사전 검사와 설정 회귀 23/23 통과. astra92/repeat98prepare1.* · astra88/enhanced98repeat1 진행 상태 확인. 사용자 창 live18 유지.
 
 - OASIS 91 · AV99 646개 .061 ARM 대조 통과. CAMERA.md의 11클러스터 한계 확인. astra88/enhanced98repeat1/install-prepared.json 생성 및 원본 검산 전 다음 단계 금지.

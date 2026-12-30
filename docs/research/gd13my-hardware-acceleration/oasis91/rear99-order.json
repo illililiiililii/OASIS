@@ -1,0 +1,27 @@
+{
+  "physical": false,
+  "replay_only": true,
+  "pack_bytes": 2173163,
+  "digest": "ac3b45ebba12b1bca31fc1ffb8f4cd8adb5bf4547946478e7b6a5dcd23e62c82",
+  "checked_rows": 2618,
+  "original": {
+    "requests": 72,
+    "matched": 72,
+    "streams": 293,
+    "decoded_bytes": 8208412,
+    "stream_bytes": 190826,
+    "unique_payload_sectors": 315,
+    "links": 29,
+    "extra_xor": 812080
+  },
+  "candidate": {
+    "requests": 72,
+    "matched": 72,
+    "streams": 293,
+    "decoded_bytes": 8208412,
+    "stream_bytes": 190826,
+    "unique_payload_sectors": 289,
+    "links": 29,
+    "extra_xor": 812080
+  }
+}
