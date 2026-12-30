@@ -8,6 +8,11 @@ static int present_uyvy(void *,const I30VideoGeometry *,const uint8_t *);
 
 static int packed92(Projection *v,const I30VideoGeometry *g,const uint8_t *pixels)
 {
+#ifdef OASIS_PACK106
+    /* Worker frames already attempted the pack inside the decoder lease.
+       A direct synchronous fallback still has its own active FF10 callback. */
+    if (pixels) return 0;
+#endif
     if (!g || g->width!=800 || g->height!=480 || g->coded_w!=800 || g->coded_h!=480 ||
         g->left || g->top || v->ddraw_disabled)
         return 0;

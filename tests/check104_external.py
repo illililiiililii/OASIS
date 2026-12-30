@@ -125,6 +125,18 @@ class ExternalHome(CompleteHome):
                     and self.phone_port.tls is self.owner89 and self.phone_port.focus_history==[1])
 
 
+class Waiting(Guidance):
+    """PC control, same idle IN handling as Pending89 without its AAC pilot."""
+    idle_requests=0
+
+    def read(self,address,size):
+        if address==0x81 and size>0 and self.video_started and not self.outgoing:
+            from gd13my_musb import UsbTransferPending
+            self.idle_requests+=1
+            raise UsbTransferPending
+        return super().read(address,size)
+
+
 class NoConcurrentVideo(Guidance):
     """Negative control only. Withhold new peer frames during the prompt, never ACKs."""
     def video_ack(self):

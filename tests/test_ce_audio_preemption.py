@@ -93,6 +93,10 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_join89.c','-DOASIS_JOIN89','-DOASIS_GAP92')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_packed106_worker_snapshot_and_lossless_fallback(self):
+        self.run_arm('ce_pack106.c')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_split70_snapshot(self):
         self.run_arm('ce_snapshot70.c')
         self.run_arm('ce_snapshot70.c','-DOASIS_PC_SW88','-DOASIS_SPLIT70','-DOASIS_PLANE89')
@@ -506,6 +510,9 @@ class AudioPreemption(unittest.TestCase):
                 limit = 10000000  # 55 stereo blocks plus per-sample verification
             if "-DOASIS_CHECK_CADENCE51" in defines:
                 limit = 50_000_000  # 160 stereo renders
+            if source == 'ce_pack106.c':
+                cpu.mem_map(0x200000, 0x200000)
+                limit = 50_000_000  # three full packs, recovery and all 576,000 bytes
             if source == 'ce_snapshot70.c':
                 cpu.mem_map(0x200000, 0x200000)
                 limit = 5_000_000

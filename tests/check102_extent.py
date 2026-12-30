@@ -14,9 +14,12 @@ def inspect(dll,retire):
     return dict(bytes=len(dll),clusters=len(dll)//512,extra=(len(dll)-258560)//512)
 
 
-def grow102(fs,dest,dll,original):
+def grow102(fs,dest,dll,original,*,worker=False):
     from check89_layout import describe
-    assert inspect(dll,True)==dict(bytes=266240,clusters=520,extra=15)
+    expected={False:dict(bytes=266240,clusters=520,extra=15),
+              'Worker':dict(bytes=266752,clusters=521,extra=16),
+              'Packed':dict(bytes=267264,clusters=522,extra=17)}[worker]
+    assert inspect(dll,True)==expected
     assert len(original)==258560 and dest=='/Application/NAVI/i30usb.dll'
     def chain():
         return list(fs.fs.get_cluster_chain(fs._get_dir_entry(dest).get_cluster()))
@@ -26,7 +29,7 @@ def grow102(fs,dest,dll,original):
     with fs.openbin(dest,'r+') as stream:
         assert stream.write(dll)==len(dll)
     after=chain()
-    assert after[:-15]==before and len(after)==len(set(after))==520
+    assert after[:-expected['extra']]==before and len(after)==len(set(after))==expected['clusters']
     assert describe(fs)[0]==media and fs.readbytes(dest)==dll
 
 

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01시18분 KST. worker105 영상 대기 악화, packed106 동시 표시 실패. 가상 USB 대기 대조 wait107serial1 진행. astra92 로그 먼저 확인.
+
 - check104_pair 1 완료. guide104-pair.json 참조. 1-2 동일 시험폰 일반 모드 목록 확인. live18 전원 끄기 존중.
 
 - 01시02분38초 KST live18 로그 user power off volatile, 사용자 창 프로세스 종료 확인. 임의 재기동·실폰 점유 금지. PC56 외부 음악 모의 시험 guide104ce1은 정상 종료했으나 최종 출력 내부 무음 최대 320.250ms. guide104control1 단독 대조 진행.

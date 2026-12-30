@@ -133,3 +133,24 @@ class Output104(TestCase):
         p.guided_at[5][1]=4
         with self.assertRaises(AssertionError):
             verify(s,control=True)
+
+class Pending107(TestCase):
+    def test_idle_in_only(self):
+        from check104_external import Waiting
+        from gd13my_musb import UsbTransferPending
+        p=Waiting.__new__(Waiting)
+        p.video_started=True
+        p.outgoing=bytearray()
+        with patch.object(Traced,'read',return_value=b'ok') as normal:
+            with self.assertRaises(UsbTransferPending):
+                p.read(0x81,512)
+            normal.assert_not_called()
+            self.assertEqual(p.read(0x81,0),b'ok')
+            self.assertEqual(p.read(0x82,512),b'ok')
+            p.video_started=False
+            self.assertEqual(p.read(0x81,512),b'ok')
+            p.video_started=True
+            p.outgoing.extend(b'next')
+            self.assertEqual(p.read(0x81,512),b'ok')
+            self.assertEqual(p.idle_requests,1)
+            self.assertEqual(normal.call_count,4)

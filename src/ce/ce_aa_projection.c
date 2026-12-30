@@ -109,6 +109,9 @@ typedef struct VideoWorker {
 #ifdef OASIS_SPLIT70
     I30VideoGeometry *snapshot;
     unsigned format;
+#ifdef OASIS_PACK106
+    unsigned prefer_packed;
+#endif
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     /* No handle or reference to the owner's file. Ready/done transfer
@@ -803,7 +806,11 @@ static void start_worker(Projection *video)
 #ifdef OASIS_SPLIT70
 #ifdef OASIS_PLANE89
     if (video->acceleration != I30_ACCEL_DDRAW) return;
+#ifdef OASIS_PACK106
+    video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 768000U);
+#else
     video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 576000U);
+#endif
 #else
     if (video->acceleration != I30_ACCEL_DSP) return;
     video->worker.snapshot = LocalAlloc(0, sizeof(I30VideoGeometry) + 768000U);
@@ -870,6 +877,9 @@ static int submit_worker(VideoWorker *job, unsigned code, uint8_t *data, unsigne
     job->size = size;
     job->code = code;
     job->can_paint = can_paint;
+#ifdef OASIS_PACK106
+    job->prefer_packed = can_paint && !video->ddraw_disabled;
+#endif
     job->pending = 1;
     return SetEvent(job->ready);
 }
@@ -3696,6 +3706,14 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
             int result = w->format==1 ? present_uyvy(video,w->snapshot,pixels)
                                       : present_i420(video,w->snapshot,pixels);
 #ifdef OASIS_PLANE89
+#ifdef OASIS_PACK106
+            if (!result && w->format==1 && video->window &&
+                video->granted_focus!=NATIVE && i30_projection_surface()==video->window &&
+                restore106(w) && video->granted_focus!=NATIVE &&
+                i30_projection_surface()==video->window &&
+                WaitForSingleObject(w->revoked,0)==258U)
+                result=present_ddraw(video,w->snapshot,pixels,I30_DDRAW_FRAME_TAG);
+#endif
             if (!result && w->format==2 && video->window &&
                 video->granted_focus!=NATIVE && i30_projection_surface()==video->window &&
                 WaitForSingleObject(w->revoked,0)==258U)

@@ -69,16 +69,31 @@ def stream(data):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False):
+def audit(n,*,control=False,worker=False,waiting=False):
     from check104_external import TAG,verify
     from check100_trace import ROOT,TRACE
     from check89_navikey import HEADER
     from PIL import Image
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('numbered completed trial required')
-    folder=ROOT/(TAG+('Control' if control else '')+n)
+    if control and (worker or waiting):
+        raise ValueError('separate worker and load control')
+    if worker and worker not in ('Worker','Packed'):
+        raise ValueError('unknown worker')
+    folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())
     verify(data,control=control)
+    if waiting:
+        assert data['idle_requests']>0 and data['pending_at_exit']==0
+    else:
+        assert 'idle_requests' not in data
+    if worker:
+        assert data['worker105']==1 and data.get('worker_profile','Worker')==worker
+        trace=(folder/'test.serial.log').read_bytes()
+        assert trace.count(b'i30 one-slot GDI video worker started.')==1
+        assert b'i30 video worker unavailable' not in trace
+    else:
+        assert 'worker105' not in data
     assert data['renderer']['trial']==TRACE[1] and data['renderer']['physical'] is False
     assert data['kind']=='retire' and data['guest_version'] and data['ack'][0]['keyframe']
     assert sha256((folder/'stages64.bin').read_bytes()).hexdigest()==data['stage_sha']

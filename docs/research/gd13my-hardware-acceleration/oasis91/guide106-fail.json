@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "physical": false,
+  "synthetic": true,
+  "source": "882ce2b41efd8519c43b89b14e3d7c17244c8f723eda84f91ee8990fa69190b1",
+  "comparison": "guide104-active.json",
+  "unchanged_video": 30,
+  "guide_acks": 12,
+  "video_ack_during_guidance": 0,
+  "third_tick": 20512267,
+  "first_prompt": 20512532,
+  "last_prompt_ack": 20528314,
+  "fourth_tick": 20531006,
+  "clock_hz": 32768,
+  "max_ack_ticks": {
+    "3": 18675,
+    "6": 8232
+  },
+  "read_dma_failed": 1558
+}

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- check107_wait serial 1로 대조 후 동일 조건 wait worker 1 시험. 실패 후보 제품 제외. PC READY 및 실기 HOLD 유지.
+
 - 실제 영상 30장과 안내 12개를 전부 동시 처리하며 USB 읽기 전 대기 개선. guide104pair 대조군 재실행 불필요.
 
 - astra92/guide104control1.out·err와 astra62/mtls89renderExternal104Control1 확인 후 check104_pair 1. 안내 전송~첫 읽기와 WaveOut~가상 DMA 출력 손실 분리. 실제 사용자 전원 끄기 존중.

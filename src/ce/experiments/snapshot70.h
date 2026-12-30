@@ -10,6 +10,10 @@
 extern int ff10_present_packet(uint8_t *, unsigned);
 #endif
 
+#ifdef OASIS_PACK106
+#include "pack106.h"
+#endif
+
 static int capture70(VideoWorker *job, const I30VideoGeometry *g, const uint8_t *src, unsigned format)
 {
 #ifdef OASIS_PLANE89
@@ -25,6 +29,14 @@ static int capture70(VideoWorker *job, const I30VideoGeometry *g, const uint8_t 
     /* FF10's strided planes are valid only inside this callback. A null
      * source requests that view. No decoder pointer or GDI call escapes. */
     if (!src) {
+#ifdef OASIS_PACK106
+        if (job->prefer_packed && ff10_uy92(job->decoder,(uint8_t *)(job->snapshot+1))) {
+            if (WaitForSingleObject(job->revoked,0)!=258U) return -1;
+            *job->snapshot=*g;
+            job->format=1;
+            return 1;
+        }
+#endif
         if (!ff10_present_packet((uint8_t *)(job->snapshot+1),576000U)) {
             job->format=3;
             return -1;

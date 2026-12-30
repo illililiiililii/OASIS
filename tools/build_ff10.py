@@ -136,14 +136,18 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     # Only the existing temporary mutual-TLS peer may compose the guidance
     # pressure fixture with the observed external music route. No desktop,
     # installation, device or reusable enrolled output is accepted here.
-    pressure_peer102 = _flow89 in ('pair102','retire102')
-    retire_peer102 = _flow89 == 'retire102'
+    packed_worker106 = _flow89 == 'packed106'
+    worker105 = packed_worker106 or _flow89 == 'worker105'
+    pressure_peer102 = worker105 or _flow89 in ('pair102','retire102')
+    retire_peer102 = worker105 or _flow89 == 'retire102'
     if pressure_peer102:
         if not (_bench89 and sw88 and lc78 and status61 and route77 and strict57 and
                 not _bt90 and not idle62 and prompt59 and reclaim59 and observe61 and
                 not guide60 and not _packed92 and not _route96):
             raise ValueError('isolated guidance and closed SW peer required')
-        _flow89 = None
+        # Preserve the external guidance stack while enabling the existing
+        # single-credit video worker in the private guest only.
+        _flow89 = 'retire' if worker105 else None
     route_peer96 = _flow89 == 'route96'
     if route_peer96:
         if not (_bench89 and sw88 and lc78 and status61 and route77 and not _bt90):
@@ -523,6 +527,8 @@ void (*GetProcAddressW('''),
                     OASIS_BOTH97 OASIS_ROUTE96_PUBLISH""")
                 if retire_peer102:
                     define('ce_aa_projection.c','OASIS_RETIRE100')
+                if packed_worker106:
+                    define('ce_aa_projection.c','OASIS_PACK106')
             if route_peer96:
                 define('ce_aa_projection.c','OASIS_ROUTE96_PUBLISH')
             if _flow89=='lead':
