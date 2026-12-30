@@ -1,0 +1,132 @@
+{
+  "reference": "ac3cdaa745f15097236b80afcd6c1583c696361c72d3882c66684e6402e84d8d",
+  "bytes_before": 2048739,
+  "bytes_after": 2048727,
+  "base": "3f359efc5e76a51606a0bd0750785202609cb4fc91aefb8ae59db4d1a9f282f5",
+  "compiled_probe": "f3ef776434ac260ea06da3ad0fca264cce9b0f9bf6e399954bde103570e7b283",
+  "source_keys": 0,
+  "prior_keys": 48,
+  "notice_keys": 0,
+  "headroom": [
+    1253,
+    254,
+    2738,
+    283
+  ],
+  "matched": {
+    "physical": false,
+    "installed": false,
+    "virtual_ce": false,
+    "arm": true,
+    "gfile": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b",
+    "zlib": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297",
+    "header": "324cca15406938482e2e588739cf9c89bf2cbe1d0fdbb75fdf3e584562494fa1",
+    "pack": "8eb5b044d26400b4a934d871272c71ef4d16e34ff5e6bb0af2842f9a0ad4a6c8",
+    "original": {
+      "bytes": 2547446,
+      "clusters": 4976,
+      "headroom": {
+        "base": [
+          283,
+          -1517,
+          -550,
+          -687
+        ],
+        "enhanced": [
+          283,
+          -716,
+          1768,
+          -687
+        ],
+        "select89": [
+          283,
+          -716,
+          1768,
+          -687
+        ],
+        "first89": [
+          283,
+          -716,
+          1768,
+          -687
+        ],
+        "delta89": [
+          283,
+          -1517,
+          -550,
+          -687
+        ],
+        "factory89": [
+          283,
+          -3653,
+          -2686,
+          -2686
+        ]
+      }
+    },
+    "linked": {
+      "bytes": 2048727,
+      "clusters": 4002,
+      "headroom": {
+        "base": [
+          1257,
+          -543,
+          424,
+          287
+        ],
+        "enhanced": [
+          1257,
+          258,
+          2742,
+          287
+        ],
+        "select89": [
+          1257,
+          258,
+          2742,
+          287
+        ],
+        "first89": [
+          1257,
+          258,
+          2742,
+          287
+        ],
+        "delta89": [
+          1257,
+          -543,
+          424,
+          287
+        ],
+        "factory89": [
+          1257,
+          -2679,
+          -1712,
+          -1712
+        ]
+      }
+    },
+    "output": "41a2f5a2e5acb95b4c8ceabceea07179c4e5737f8179a56fc4c6288ca3d0e88f",
+    "images": 646,
+    "bytes_checked": 72819484,
+    "scratch": 32768,
+    "extra_decoded_bytes": 11761980,
+    "extra_calls": 391,
+    "total_calls": 2319,
+    "source_checks": 5236,
+    "protected": [
+      177,
+      178,
+      179,
+      653,
+      665,
+      666,
+      674
+    ],
+    "invalid_scratch": 10,
+    "bad_descriptors": 6,
+    "recovery": 4,
+    "gfile_peak": 768173,
+    "zlib_peak": 9520
+  }
+}

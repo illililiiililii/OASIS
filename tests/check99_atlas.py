@@ -49,6 +49,10 @@ def run():
 def review(before,after,base,data,digest,expected_bytes,consumer):
     if not __debug__ or sha256(base.data).hexdigest()!=PIN:
         raise ValueError('require original verified directory')
+    return _review(before,after,base,data,digest,expected_bytes,consumer)
+
+
+def _review(before,after,base,data,digest,expected_bytes,consumer):
     rows = verify(data,digest,base)
     assert len(data) == expected_bytes and len(rows) == 2618
     files = stock()
