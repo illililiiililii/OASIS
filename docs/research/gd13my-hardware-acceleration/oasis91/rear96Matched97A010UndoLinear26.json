@@ -1,0 +1,110 @@
+{
+  "key": "Matched97A010UndoLinear26",
+  "profile": "normalenhanced",
+  "physical": false,
+  "files": 119,
+  "inputs": [
+    [
+      "consent",
+      12159542,
+      12159591
+    ],
+    [
+      "position",
+      16800000,
+      16800227
+    ],
+    [
+      "rear",
+      26000000,
+      26000197
+    ],
+    [
+      "clear",
+      27000000,
+      27000114
+    ],
+    [
+      "observe",
+      28000000,
+      28000015
+    ],
+    [
+      "end",
+      29500000,
+      29500131
+    ]
+  ],
+  "map_ready": true,
+  "returned": true,
+  "first8": "FAIL missing acquisition evidence",
+  "black_dma": 7,
+  "pairs": 64,
+  "first": {
+    "seq": 8,
+    "edge": "dma",
+    "tick": 82590,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true,
+    "guest_s": 2.520447,
+    "during": true,
+    "host_s": 3.77054,
+    "cpu_s": 3.359375
+  },
+  "full": {
+    "seq": 8,
+    "edge": "dma",
+    "tick": 82590,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true,
+    "guest_s": 2.520447,
+    "during": true,
+    "host_s": 3.77054,
+    "cpu_s": 3.359375
+  },
+  "first_number": {
+    "seq": 8,
+    "edge": "dma",
+    "tick": 82590,
+    "keys": 360777,
+    "warning": 8005,
+    "guide": 15218,
+    "count_match": true,
+    "guest_s": 2.520447,
+    "during": true,
+    "host_s": 3.77054,
+    "cpu_s": 3.359375
+  },
+  "trace": "62ffde128dfa844413b13ecc9a70c067c22ed6601d7416d33711be3bc7d102f8",
+  "screens": {
+    "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+    "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+    "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+    "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+    "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+  },
+  "record674": {
+    "offset": 77448368,
+    "length": 768081,
+    "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+    "first": 151266,
+    "last": 152766,
+    "request_span": [
+      18691,
+      26355
+    ],
+    "observed_sectors": 1501
+  },
+  "dispatcher": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7",
+  "runs": [
+    [
+      322422,
+      152767
+    ]
+  ],
+  "context": "2b0171da2b295fff9c44d7aa09497ffe31fb19d64c0b38484a098c5dc8b54b0b"
+}

@@ -1,0 +1,110 @@
+{
+  "physical": false,
+  "original": {
+    "runs": 27,
+    "trace": "3b9b09c8c373f561f494d251ecb6969cc5b6f6576b6fef9c9a17b63f1e3865e1",
+    "sector_requests": 1191,
+    "sectors": 2830,
+    "media_sectors": 1643,
+    "fat_sectors": 1171,
+    "unique_fat_sectors": 1171,
+    "fat_span": [
+      15317,
+      633697
+    ],
+    "fat_before_resource": 1171,
+    "record674": [
+      634065,
+      642095
+    ],
+    "full": 676658,
+    "after_read": 34563
+  },
+  "linear": {
+    "runs": 1,
+    "trace": "951a4e055e3c697db8398bfb0cc28c7534d02614cc37e350e371e4420851651f",
+    "sector_requests": 20,
+    "sectors": 1659,
+    "media_sectors": 1643,
+    "fat_sectors": 0,
+    "unique_fat_sectors": 0,
+    "fat_span": null,
+    "fat_before_resource": 0,
+    "record674": [
+      18691,
+      26355
+    ],
+    "full": 82590,
+    "after_read": 56235
+  },
+  "phases": [
+    {
+      "home_enter": null,
+      "before_R_free_bytes": 113967104,
+      "minimum_sampled_free_bytes_during_R": 113082368,
+      "dma": 60559,
+      "first_sector": 634065,
+      "last_sector": 642095,
+      "owner": 650708,
+      "copy_start": 672773,
+      "copy_ticks": 1903,
+      "after_last_sector": 34563,
+      "first": 673512,
+      "full": 676658,
+      "black_dma": 187,
+      "first8": "FAIL missing acquisition evidence",
+      "host_s": 52.841575,
+      "thread_cpu_s": 48.84375
+    },
+    {
+      "home_enter": null,
+      "before_R_free_bytes": 113963008,
+      "minimum_sampled_free_bytes_during_R": 113086464,
+      "dma": 59516,
+      "first_sector": 18691,
+      "last_sector": 26355,
+      "owner": 56660,
+      "copy_start": 80515,
+      "copy_ticks": 1935,
+      "after_last_sector": 56235,
+      "first": 82590,
+      "full": 82590,
+      "black_dma": 7,
+      "first8": "FAIL missing acquisition evidence",
+      "host_s": 3.77054,
+      "thread_cpu_s": 3.359375
+    }
+  ],
+  "interval_ticks_saved": {
+    "first_sector": 615374,
+    "last_sector": 366,
+    "owner": -21692,
+    "copy_start": -1790,
+    "full": 1810
+  },
+  "ticks_per_second": 32768,
+  "equal_screens": {
+    "after": true,
+    "back": true,
+    "camera": true,
+    "consent": true,
+    "map": true
+  },
+  "black_dma": [
+    187,
+    7
+  ],
+  "first8": [
+    "FAIL missing acquisition evidence",
+    "FAIL missing acquisition evidence"
+  ],
+  "first_s": [
+    20.553955,
+    2.520447
+  ],
+  "full_s": [
+    20.649963,
+    2.520447
+  ],
+  "delta_s": -18.129517
+}

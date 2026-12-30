@@ -20,6 +20,11 @@ def metrics(key, log, copy):
     if key == MEDIA_CONTROL96:
         check_pair(read(meta))
     trace, = read(DOC/('rear96-copy-'+copy+'.json'))
+    return v, phases(v, folder, log, trace, True)
+
+
+def phases(v, folder, log, trace, enhanced_home):
+    key = v['key']
     assert trace['draw'] == sha256((folder/'draw89.json').read_bytes()).hexdigest()
     assert trace['verdict'] == v['first8'] and trace['full'] == v['full']['tick']
     assert v['full']['during'] and (v['full']['warning'],v['full']['guide']) == (8005,15218)
@@ -27,16 +32,16 @@ def metrics(key, log, copy):
     assert 'matched edges recorded '+key in raw
     assert not (ROOT/(log+'.err')).stat().st_size
     homes = [int(t) for t in re.findall(r'^home milestone (\d+) \(1, 0, 0\)',raw,re.M)]
-    assert len(homes) == 1
+    assert len(homes) == int(enhanced_home)
     ram = [(int(t),int(free)) for t,free in re.findall(r'^ram (\d+) \([^)]+\) (\d+)',raw,re.M)]
     rear, = [tick for op,goal,tick in v['inputs'] if op=='rear' and goal==26000000]
     clear, = [tick for op,goal,tick in v['inputs'] if op=='clear' and goal==27000000]
     before = [free for t,free in ram if rear-500000<=t<rear]
     during = [free for t,free in ram if rear<=t<clear]
-    assert before and during and homes[0] < rear
+    assert before and during and (not enhanced_home or homes[0] < rear)
     a,b = v['record674']['request_span']
     assert a <= b <= trace['full']
-    return v, dict(home_enter=homes[0], before_R_free_bytes=before[-1],
+    return dict(home_enter=homes[0] if enhanced_home else None, before_R_free_bytes=before[-1],
                    minimum_sampled_free_bytes_during_R=min(during), dma=trace['first_dma'],
                    first_sector=a, last_sector=b, owner=trace['owner'], copy_start=trace['copy_start'],
                    copy_ticks=trace['copy_ticks'], after_last_sector=trace['full']-b,

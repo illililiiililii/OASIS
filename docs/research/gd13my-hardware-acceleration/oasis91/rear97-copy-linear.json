@@ -1,0 +1,16 @@
+[
+  {
+    "profile": "normalenhanced",
+    "draw": "63689b536e43330ad5b9f683e364c68fac4ef4744affb4bc4087fd17ec8d18c0",
+    "verdict": "FAIL missing acquisition evidence",
+    "first_dma": 59516,
+    "owner": 56660,
+    "to_message": 7253,
+    "message_to_copy": 16602,
+    "copy_start": 80515,
+    "copy_end": 82450,
+    "copy_ticks": 1935,
+    "full": 82590,
+    "overlap": []
+  }
+]

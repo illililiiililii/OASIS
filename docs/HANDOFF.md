@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 복원본 단일 배치 검산 완료. astra92/pref97manual2.out과 .err에서 PC54 단독 재시도 확인. 중복 실행 금지.
+
 - OASIS 91 · rear97-space.json에서 콜드 상태 9개 조사. Matched97A010UndoLinear26은 astra92/rear97undolinear1.out에서 계속 진행, 사용자 창 보존.
 
 - OASIS 91 · astra92/rear97undolinear1.out에서 Matched97A010UndoLinear26 단독 부팅 중. WaveOut 93건 통과. PC54 pref97manual1은 UTC 차이 2,710ms로 중단, 조작 성공 제외.

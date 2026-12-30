@@ -6,7 +6,10 @@ from check96_matched import PREF, STEPS, seek
 
 
 def one(suffix):
-    key='Matched96'+suffix+'26'
+    return read_trace('Matched96'+suffix+'26')
+
+
+def read_trace(key):
     proof=json.loads((DOC/('rear96'+key+'.json')).read_bytes())
     folder=ROOT/('rear96'+key)/('compare89sync'+key)
     assert proof['key']==key and not proof['physical'] and proof['map_ready']
@@ -48,5 +51,50 @@ def compare():
                 earlier_different_contacts={k:old[k] for k in ('run_count','ticks','fat_reads','first')})
 
 
+def restored_pair():
+    from check97_rollback_layout import CONTROL,TEST,expected_layout,same_input
+    from check97_media_pair import phases,read
+    if not __debug__:
+        raise ValueError('require checked candidate')
+    def trial(key,log,copy):
+        obs=json.loads((DOC/('rear96'+key+'.json')).read_bytes())
+        assert obs['files']==119 and obs['profile']=='normalenhanced'
+        assert obs['map_ready'] and obs['returned'] and obs['full']['during']
+        assert (obs['full']['warning'],obs['full']['guide'])==(8005,15218)
+        folder=ROOT/('rear96'+key)/('compare89sync'+key)
+        trace,=read(DOC/(copy+'.json'))
+        assert all(sha256((folder/(k+'.png')).read_bytes()).hexdigest()==v
+                   for k,v in obs['screens'].items())
+        return obs,read_trace(key),phases(obs,folder,log,trace,False)
+    a,old,x=trial(CONTROL,'rear96matcheda010undoenhanced1','rear96-copy-undo-enhanced')
+    b,new,y=trial(TEST,'rear97undolinear1','rear97-copy-linear')
+    assert old==json.loads((DOC/'rear97-io.json').read_bytes())['matched']['A010UndoEnhanced']
+    candidate=ROOT/('rear96'+TEST)/('compare89sync'+TEST)/'input89.json'
+    same_input(json.loads(candidate.read_bytes()),expected_layout())
+    assert a['dispatcher']==b['dispatcher'] and old['runs']==27 and new['runs']==1
+    for k in ('sha256','offset','length','observed_sectors'):
+        assert a['record674'][k]==b['record674'][k]
+    # Attribute elapsed time without counting FAT spans twice. Other CE
+    # threads may run during any interval, including resource reads.
+    cuts=('first_sector','last_sector','owner','copy_start','full')
+    def intervals(v):
+        ticks=[0]+[v[k] for k in cuts]
+        assert ticks==sorted(ticks)
+        return [b-a for a,b in zip(ticks[:-1],ticks[1:],strict=True)]
+    saved=[a0-b0 for a0,b0 in zip(intervals(x),intervals(y),strict=True)]
+    assert sum(saved)==old['full']-new['full']
+    return dict(physical=False,original=old,linear=new,phases=[x,y],
+                interval_ticks_saved=dict(zip(cuts,saved,strict=True)),
+                ticks_per_second=32768,
+                equal_screens={k:a['screens'][k]==b['screens'][k] for k in a['screens']},
+                black_dma=[a['black_dma'],b['black_dma']],first8=[a['first8'],b['first8']],
+                first_s=[a['first']['guest_s'],b['first']['guest_s']],
+                full_s=[a['full']['guest_s'],b['full']['guest_s']],
+                delta_s=round((new['full']-old['full'])/32768,6))
+
+
 if __name__=='__main__':
-    print(json.dumps(compare(),indent=2))
+    import sys
+    if sys.argv[1:] not in ([],['--restored']):
+        raise ValueError('no external inputs')
+    print(json.dumps(restored_pair() if sys.argv[1:] else compare(),indent=2))
