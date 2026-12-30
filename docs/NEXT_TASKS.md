@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/region95shadow21은 check95_region 21 1로 원래 조회 결과를 유지하며 비교 중이다. 종료 후 check95_tlb_report.verify('21',region_mode=1)에서 불일치와 일곱 화면을 확인한다. 실폰 계측과 새 가상 CE 부하는 겹치지 않게 한다.
+
 - astra92/tlb95base19는 전화가 없는 주소 변환 계측 기준 시험이다. panel19 종료와 결과 검산 후 같은 PC50으로 최소 1,024칸 구성을 비교한다. 사용자 창을 제어하지 않는다.
 
 - 09시 24분 시작한 astra92/arm95ringFull.err 전체 결과를 확인한다. 자연 종료와 유휴 확인 후 새 PC 실폰 후보 bt-ring95를 사용한다. 외부 안내 시 room-header와 room-blocked, 자동 재생 복귀, 영상·기본 출력 실측을 구분한다. E와 실기 HOLD.

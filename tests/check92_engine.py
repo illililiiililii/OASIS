@@ -10,7 +10,9 @@ import sys
 from time import perf_counter_ns,thread_time_ns
 
 ROOT=Path(__file__).resolve().parents[2]/'Workspace/astra92/engine'
-PINS={'cost2':'d157f0056cd318966e42e530b1626913bfde331feb6e2f3f8f1a3d97da82466f',
+PINS={'region1':'aafaf5ba031083a373749349f52276d365988d238329763519168d8f436b15b6',
+      'tlb1':'445d5bee79341ab2bc3294327a11ee51668e39cc3c20e369e61f5121a1954682',
+      'cost2':'d157f0056cd318966e42e530b1626913bfde331feb6e2f3f8f1a3d97da82466f',
       'reference1':'c00d37c5c0bb92d0914319f927a1d77b1333f86fae3555ab4ccd2e8081d7063a',
       'dispatch1':'58617690bd682d0875345a56b7530a68e1e6e5639e13be6c9ff040c867961866',
       'single1':'6ec3450ba2af534cd27f667665f9255eb0212032e5d0b384b7327d4f6b303e62'}

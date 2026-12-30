@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "flush_contexts": 4,
+      "entries_cleared": 1024,
+      "used_before": 6,
+      "resize_requests": 0,
+      "victim_search": 14,
+      "victim_found": 0,
+      "fill": 14,
+      "load_helper": 22,
+      "store_helper": 104,
+      "code_helper": 55,
+      "floor_requests": 0,
+      "wall": 3001700,
+      "thread": 15625000,
+      "queries": 315,
+      "recent_ram": 0,
+      "different": 0
+    },
+    {
+      "flush_contexts": 4,
+      "entries_cleared": 1024,
+      "used_before": 6,
+      "resize_requests": 0,
+      "victim_search": 14,
+      "victim_found": 0,
+      "fill": 14,
+      "load_helper": 22,
+      "store_helper": 104,
+      "code_helper": 55,
+      "floor_requests": 0,
+      "wall": 2157300,
+      "thread": 0,
+      "queries": 315,
+      "recent_ram": 295,
+      "different": 0
+    },
+    {
+      "flush_contexts": 4,
+      "entries_cleared": 1024,
+      "used_before": 6,
+      "resize_requests": 0,
+      "victim_search": 14,
+      "victim_found": 0,
+      "fill": 14,
+      "load_helper": 22,
+      "store_helper": 104,
+      "code_helper": 55,
+      "floor_requests": 0,
+      "wall": 2181200,
+      "thread": 0,
+      "queries": 315,
+      "recent_ram": 295,
+      "different": 0
+    }
+  ],
+  "trace": "d4ab44597c94495a2d5281d674ede98ee276377c5a99315476dfa2c593e71cbf",
+  "shadow": {
+    "mode": 1,
+    "ms": 140.3549,
+    "queries": 2000004,
+    "recent": 2000004
+  },
+  "runs": [
+    {
+      "mode": 0,
+      "ms": 130.3457,
+      "queries": 2000004,
+      "recent": 0
+    },
+    {
+      "mode": 2,
+      "ms": 102.8827,
+      "queries": 2000004,
+      "recent": 2000004
+    },
+    {
+      "mode": 2,
+      "ms": 101.0178,
+      "queries": 2000004,
+      "recent": 2000004
+    },
+    {
+      "mode": 0,
+      "ms": 116.8461,
+      "queries": 2000004,
+      "recent": 0
+    },
+    {
+      "mode": 0,
+      "ms": 132.3519,
+      "queries": 2000004,
+      "recent": 0
+    },
+    {
+      "mode": 2,
+      "ms": 102.5762,
+      "queries": 2000004,
+      "recent": 2000004
+    },
+    {
+      "mode": 2,
+      "ms": 101.7945,
+      "queries": 2000004,
+      "recent": 2000004
+    },
+    {
+      "mode": 0,
+      "ms": 115.8055,
+      "queries": 2000004,
+      "recent": 0
+    }
+  ],
+  "ms": [
+    123.5959,
+    102.18535
+  ],
+  "sha256": "aafaf5ba031083a373749349f52276d365988d238329763519168d8f436b15b6",
+  "synthetic": true
+}

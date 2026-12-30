@@ -1,0 +1,541 @@
+{
+  "baseline": {
+    "panel": "19",
+    "engine": "445d5bee79341ab2bc3294327a11ee51668e39cc3c20e369e61f5121a1954682",
+    "minimum": 0,
+    "raw": "3b63996299bb4d2bd9209af32a89d71366e887c0ddfff5fbd5bfac87a2481f18",
+    "observed": "WindowedRun.run_window",
+    "source": "a0a2cb2238c807423be35fc8735808c68a3c5544d5c441c551091c1f87d69df5",
+    "overall": {
+      "flush_contexts": 231308,
+      "entries_cleared": 127579840,
+      "used_before": 11500483,
+      "resize_requests": 2478,
+      "victim_search": 29398960,
+      "victim_found": 6836086,
+      "fill": 22562874,
+      "load_helper": 31627444,
+      "store_helper": 713208368,
+      "code_helper": 787731,
+      "floor_requests": 0,
+      "thread_s": 341.453125,
+      "wall_s": 364.042821
+    },
+    "actions": {
+      "flush_contexts": 55950,
+      "entries_cleared": 24543296,
+      "used_before": 3444287,
+      "resize_requests": 612,
+      "victim_search": 5650837,
+      "victim_found": 1051732,
+      "fill": 4599105,
+      "load_helper": 3689532,
+      "store_helper": 143523322,
+      "code_helper": 35637,
+      "floor_requests": 0,
+      "thread_s": 78.640625,
+      "wall_s": 84.254385
+    },
+    "stages": [
+      {
+        "stage": "boot",
+        "flush_contexts": 175358,
+        "entries_cleared": 103036544,
+        "used_before": 8056196,
+        "resize_requests": 1866,
+        "victim_search": 23748123,
+        "victim_found": 5784354,
+        "fill": 17963769,
+        "load_helper": 27937912,
+        "store_helper": 569685046,
+        "code_helper": 752094,
+        "floor_requests": 0,
+        "thread_s": 262.8125,
+        "wall_s": 279.788435
+      },
+      {
+        "stage": "home",
+        "flush_contexts": 19507,
+        "entries_cleared": 8288000,
+        "used_before": 1145064,
+        "resize_requests": 190,
+        "victim_search": 1842671,
+        "victim_found": 311315,
+        "fill": 1531356,
+        "load_helper": 1194896,
+        "store_helper": 48759031,
+        "code_helper": 22259,
+        "floor_requests": 0,
+        "thread_s": 26.265625,
+        "wall_s": 28.477076
+      },
+      {
+        "stage": "radio",
+        "flush_contexts": 6249,
+        "entries_cleared": 2804928,
+        "used_before": 409026,
+        "resize_requests": 65,
+        "victim_search": 664180,
+        "victim_found": 121489,
+        "fill": 542691,
+        "load_helper": 408220,
+        "store_helper": 22028288,
+        "code_helper": 3942,
+        "floor_requests": 0,
+        "thread_s": 8.515625,
+        "wall_s": 9.010001
+      },
+      {
+        "stage": "menu",
+        "flush_contexts": 6284,
+        "entries_cleared": 3193024,
+        "used_before": 399768,
+        "resize_requests": 106,
+        "victim_search": 625928,
+        "victim_found": 91633,
+        "fill": 534295,
+        "load_helper": 397725,
+        "store_helper": 14986150,
+        "code_helper": 5474,
+        "floor_requests": 0,
+        "thread_s": 9.609375,
+        "wall_s": 10.16022
+      },
+      {
+        "stage": "position",
+        "flush_contexts": 5737,
+        "entries_cleared": 2253760,
+        "used_before": 374888,
+        "resize_requests": 39,
+        "victim_search": 592155,
+        "victim_found": 97304,
+        "fill": 494851,
+        "load_helper": 353472,
+        "store_helper": 15502663,
+        "code_helper": 1974,
+        "floor_requests": 0,
+        "thread_s": 8.796875,
+        "wall_s": 9.414811
+      },
+      {
+        "stage": "radio",
+        "flush_contexts": 5599,
+        "entries_cleared": 2437824,
+        "used_before": 340772,
+        "resize_requests": 80,
+        "victim_search": 611347,
+        "victim_found": 152039,
+        "fill": 459308,
+        "load_helper": 429662,
+        "store_helper": 15292025,
+        "code_helper": 311,
+        "floor_requests": 0,
+        "thread_s": 8.4375,
+        "wall_s": 9.003821
+      },
+      {
+        "stage": "menu",
+        "flush_contexts": 5743,
+        "entries_cleared": 2884864,
+        "used_before": 358444,
+        "resize_requests": 93,
+        "victim_search": 593253,
+        "victim_found": 101175,
+        "fill": 492078,
+        "load_helper": 382298,
+        "store_helper": 13983187,
+        "code_helper": 1545,
+        "floor_requests": 0,
+        "thread_s": 8.484375,
+        "wall_s": 9.005964
+      },
+      {
+        "stage": "position",
+        "flush_contexts": 6831,
+        "entries_cleared": 2680896,
+        "used_before": 416325,
+        "resize_requests": 39,
+        "victim_search": 721303,
+        "victim_found": 176777,
+        "fill": 544526,
+        "load_helper": 523259,
+        "store_helper": 12971978,
+        "code_helper": 132,
+        "floor_requests": 0,
+        "thread_s": 8.53125,
+        "wall_s": 9.182492
+      }
+    ],
+    "vs_panel2": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      }
+    ],
+    "ready_s": 304.821
+  },
+  "candidate": {
+    "panel": "20",
+    "engine": "445d5bee79341ab2bc3294327a11ee51668e39cc3c20e369e61f5121a1954682",
+    "minimum": 1024,
+    "raw": "b3e73cba4649333b4892faddf5145f57c3be084ed2fe7c078e5f98afac429a43",
+    "observed": "WindowedRun.run_window",
+    "source": "135cde8e703ef5db299e07728b4a64f3a8e179dcaf5eb458208b03e2226a078a",
+    "overall": {
+      "flush_contexts": 230637,
+      "entries_cleared": 269442048,
+      "used_before": 13959145,
+      "resize_requests": 715,
+      "victim_search": 23835113,
+      "victim_found": 3542855,
+      "fill": 20292258,
+      "load_helper": 27966104,
+      "store_helper": 712030028,
+      "code_helper": 786462,
+      "floor_requests": 4448,
+      "thread_s": 338.1875,
+      "wall_s": 361.204184
+    },
+    "actions": {
+      "flush_contexts": 55986,
+      "entries_cleared": 58921984,
+      "used_before": 3797406,
+      "resize_requests": 58,
+      "victim_search": 4738517,
+      "victim_found": 384506,
+      "fill": 4354011,
+      "load_helper": 2949729,
+      "store_helper": 143331389,
+      "code_helper": 35363,
+      "floor_requests": 1136,
+      "thread_s": 76.8125,
+      "wall_s": 82.501146
+    },
+    "stages": [
+      {
+        "stage": "boot",
+        "flush_contexts": 174651,
+        "entries_cleared": 210520064,
+        "used_before": 10161739,
+        "resize_requests": 657,
+        "victim_search": 19096596,
+        "victim_found": 3158349,
+        "fill": 15938247,
+        "load_helper": 25016375,
+        "store_helper": 568698639,
+        "code_helper": 751099,
+        "floor_requests": 3312,
+        "thread_s": 261.375,
+        "wall_s": 278.703038
+      },
+      {
+        "stage": "home",
+        "flush_contexts": 19439,
+        "entries_cleared": 20378624,
+        "used_before": 1264595,
+        "resize_requests": 24,
+        "victim_search": 1581175,
+        "victim_found": 139656,
+        "fill": 1441519,
+        "load_helper": 998634,
+        "store_helper": 48880534,
+        "code_helper": 23018,
+        "floor_requests": 352,
+        "thread_s": 24.421875,
+        "wall_s": 26.393193
+      },
+      {
+        "stage": "radio",
+        "flush_contexts": 5960,
+        "entries_cleared": 6432768,
+        "used_before": 428530,
+        "resize_requests": 10,
+        "victim_search": 541889,
+        "victim_found": 49622,
+        "fill": 492267,
+        "load_helper": 320266,
+        "store_helper": 20178140,
+        "code_helper": 3603,
+        "floor_requests": 118,
+        "thread_s": 8.375,
+        "wall_s": 9.003537
+      },
+      {
+        "stage": "menu",
+        "flush_contexts": 6384,
+        "entries_cleared": 6715392,
+        "used_before": 440787,
+        "resize_requests": 4,
+        "victim_search": 558156,
+        "victim_found": 44352,
+        "fill": 513804,
+        "load_helper": 342257,
+        "store_helper": 15115914,
+        "code_helper": 6102,
+        "floor_requests": 143,
+        "thread_s": 9.921875,
+        "wall_s": 10.685789
+      },
+      {
+        "stage": "position",
+        "flush_contexts": 5694,
+        "entries_cleared": 5906432,
+        "used_before": 408322,
+        "resize_requests": 4,
+        "victim_search": 505877,
+        "victim_found": 40213,
+        "fill": 465664,
+        "load_helper": 286560,
+        "store_helper": 15590823,
+        "code_helper": 1714,
+        "floor_requests": 142,
+        "thread_s": 8.625,
+        "wall_s": 9.251221
+      },
+      {
+        "stage": "radio",
+        "flush_contexts": 7002,
+        "entries_cleared": 7414784,
+        "used_before": 463141,
+        "resize_requests": 8,
+        "victim_search": 572663,
+        "victim_found": 42709,
+        "fill": 529954,
+        "load_helper": 386373,
+        "store_helper": 18449206,
+        "code_helper": 309,
+        "floor_requests": 120,
+        "thread_s": 8.4375,
+        "wall_s": 9.003377
+      },
+      {
+        "stage": "menu",
+        "flush_contexts": 5417,
+        "entries_cleared": 5773312,
+        "used_before": 381134,
+        "resize_requests": 6,
+        "victim_search": 479989,
+        "victim_found": 36086,
+        "fill": 443903,
+        "load_helper": 286996,
+        "store_helper": 13330561,
+        "code_helper": 289,
+        "floor_requests": 127,
+        "thread_s": 8.515625,
+        "wall_s": 9.006777
+      },
+      {
+        "stage": "position",
+        "flush_contexts": 6090,
+        "entries_cleared": 6300672,
+        "used_before": 410897,
+        "resize_requests": 2,
+        "victim_search": 498768,
+        "victim_found": 31868,
+        "fill": 466900,
+        "load_helper": 328643,
+        "store_helper": 11786211,
+        "code_helper": 328,
+        "floor_requests": 134,
+        "thread_s": 8.515625,
+        "wall_s": 9.157252
+      }
+    ],
+    "vs_panel2": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      }
+    ],
+    "ready_s": 300.896
+  },
+  "first": {
+    "source": "a0a2cb2238c807423be35fc8735808c68a3c5544d5c441c551091c1f87d69df5",
+    "number": 19,
+    "boot": {
+      "first_lcd_frame": 28.595,
+      "navigation_ready": 280.923
+    },
+    "start_to_ready": 304.821,
+    "input_to_change_ms": [
+      3243.455,
+      2533.465,
+      5403.958,
+      3536.449,
+      7859.083,
+      5123.697
+    ],
+    "input_to_target_ms": [
+      3276.283,
+      9556.979,
+      5439.101,
+      3536.449,
+      7859.083,
+      5123.697
+    ],
+    "guest_ticks_32768": [
+      178802,
+      502847,
+      260071,
+      119552,
+      416332,
+      260859
+    ],
+    "controls_cpu_s": 52.75
+  },
+  "second": {
+    "source": "135cde8e703ef5db299e07728b4a64f3a8e179dcaf5eb458208b03e2226a078a",
+    "number": 20,
+    "boot": {
+      "first_lcd_frame": 25.099,
+      "navigation_ready": 279.668
+    },
+    "start_to_ready": 300.896,
+    "input_to_change_ms": [
+      3854.074,
+      2947.337,
+      5762.87,
+      2684.606,
+      8023.311,
+      5832.001
+    ],
+    "input_to_target_ms": [
+      3888.275,
+      10077.965,
+      5803.821,
+      2721.038,
+      8061.809,
+      5832.001
+    ],
+    "guest_ticks_32768": [
+      190601,
+      504684,
+      260335,
+      141050,
+      421840,
+      255876
+    ],
+    "controls_cpu_s": 53.078
+  },
+  "changes": [
+    {
+      "step": 0,
+      "name": "home",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 1,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 2,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 3,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 4,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 5,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 6,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    }
+  ],
+  "exact": true
+}
