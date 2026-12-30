@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A010 개선형 내부 순서 단독 대조군 Matched96A010Media26을 사설 RAM에 준비했다. 실행 파일·설정·클러스터 일치, 부팅 전 단계다.
+
 - PC52 미삽입 A010 개선형의 첫 검정 119프레임과 해제 복귀를 검산했다. oasis91/CAMERA.md에 기록했다.
 
 - DSP 프레임 소비자 후보에서 DirectDraw 실패 후 GDI 재시도 직전 권한 재확인을 추가했다. check96_frame_permission 통과.

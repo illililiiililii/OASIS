@@ -60,6 +60,9 @@ MATCH96={'Matched96'+label+'26':(profile,'original','26','path')
                                ('A010UndoEnhanced','normalenhanced'),('Basic','factory89'),
                                ('Enhanced','select89'),('Restored','normalselect89'),
                                ('BasicRestored','normalfactory89'))}
+# Separate RAM-only paired candidate. Identical A010 binaries and FAT chain.
+MEDIA_CONTROL96='Matched96A010Media26'
+MATCH96[MEDIA_CONTROL96]=('enhanced','media95','26','path')
 PROFILES.update(MATCH96)
 
 # Separate fixture. Keep all previous consent trials and failures intact.

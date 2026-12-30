@@ -173,7 +173,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
               (profile,tag) in (('normalselect89','compare89syncRestore90'),
                                 ('normalfirst89','compare89syncFirstRestore90')))
     media95=(mode=='media95' and replay and
-             (tag,at) in (('compare89syncDesktop95Media26','26'),('compare89syncDesktop95Media20','20')) and
+             (tag,at) in (('compare89syncDesktop95Media26','26'),('compare89syncDesktop95Media20','20'),
+                           ('compare89syncMatched96A010Media26','26')) and
              (profile,trace,panel)==('enhanced','trace','path'))
     assert normal90 or media95 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))

@@ -6,9 +6,26 @@ from unittest.mock import patch
 import check89_seek as seek
 from check89_camera import explain,complete
 from check89_live import chain
-from check89_sync import MATCH96,contact
+from check89_sync import MATCH96,contact,MEDIA_CONTROL96
 from check94_camera import digest,STEPS,PREF
 from check96_acquisition import BLACK,ROOT
+
+
+def check_pair(meta):
+    from check93_cam93 import PINS
+    from check96_acquisition import DOC
+    key='Matched96A010Enhanced26'
+    control=ROOT/('rear96'+key)/('compare89sync'+key)/'input89.json'
+    assert control.resolve(strict=True)==control
+    proof=json.loads((DOC/('rear96'+key+'.json')).read_bytes())
+    assert digest(control)==proof['context'] and proof['key']==key
+    old=json.loads(control.read_bytes())
+    assert old['layout_proof'] is None and old['mode']=='original'
+    change=meta['layout_proof']
+    assert set(change)=={'mode','source','result','sectors','untouched'}
+    assert change['mode']=='media95' and change['source']==PINS['original']
+    assert change['result']==PINS['media95'] and change['untouched']==124 and change['sectors']>0
+    assert meta==dict(old,mode='media95',layout_proof=change)
 
 
 def audit(key):
@@ -20,7 +37,11 @@ def audit(key):
     meta=json.loads((folder/'input89.json').read_bytes())
     assert (meta['profile'],meta['mode'],str(meta['at']//1000000),'path')==MATCH96[key]
     assert meta['at']==26000000 and meta['trace']=='trace' and meta['operator89']=='device-poll'
-    assert meta['preference']==PREF and meta['physical'] is False and meta['layout_proof'] is None
+    assert meta['preference']==PREF and meta['physical'] is False
+    if key==MEDIA_CONTROL96:
+        check_pair(meta)
+    else:
+        assert meta['layout_proof'] is None
     journals,app=chain(meta['profile'])
     assert meta['pins']==[h for _,h in journals] and meta['files']==len(app)
     assert meta['dispatcher']==app['/application/av/gddmedia.exe'].hex()

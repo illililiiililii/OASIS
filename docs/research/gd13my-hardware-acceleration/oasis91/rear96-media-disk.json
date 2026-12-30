@@ -1,0 +1,17 @@
+{
+  "physical": false,
+  "booted": false,
+  "control": "Matched96A010Enhanced26",
+  "candidate": "Matched96A010Media26",
+  "modified_files": 1,
+  "unchanged_files": 124,
+  "cluster_runs": 17,
+  "mismatch_rejections": 4,
+  "layout": {
+    "mode": "media95",
+    "sectors": 149463,
+    "source": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+    "result": "01d6e604e73f93543a7286a36a97f2db03e144c0761a2f60da23e9c70f8b2ba7",
+    "untouched": 124
+  }
+}
