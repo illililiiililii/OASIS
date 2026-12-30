@@ -1937,6 +1937,10 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 #ifdef OASIS_STAGE95
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94)
 #error Only the PC guidance experiment may stage an output block
+#elif defined(OASIS_NINE135)
+#if !defined(OASIS_SERIAL128) || !defined(OASIS_CLOSED117) || I30_PLAYBACK_SLOTS != 9
+#error A nine-header ring requires the closed serial guidance output
+#endif
 #elif defined(OASIS_QUEUE132)
 #if !defined(OASIS_SERIAL128) || !defined(OASIS_CLOSED117) || I30_PLAYBACK_SLOTS != 10
 #error A ten-header ring requires the closed serial guidance output

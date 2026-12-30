@@ -27,7 +27,7 @@ int exercise(void)
      * and may not overtake a pending credit on this serial peer. */
     const unsigned start126=now;
 #ifdef BACKLOG128
-    /* Delay until all 8 or 10 slots are committed, before the next arrival. */
+    /* Delay until all 8, 9 or 10 slots are committed, before the next arrival. */
     const unsigned gap126=20U*(I30_PLAYBACK_SLOTS-1U);
     end93=start126+12+gap126;
 #endif

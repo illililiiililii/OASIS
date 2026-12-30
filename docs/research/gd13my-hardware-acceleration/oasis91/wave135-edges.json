@@ -1,0 +1,106 @@
+{
+  "synthetic": true,
+  "physical": false,
+  "measured_speaker": false,
+  "hz": 32768,
+  "rate": 44100,
+  "eight": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.547,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 475.739,
+    "reset_ms": 778.442,
+    "rejoin_ms": 781.403,
+    "last_active_to_rejoin_ms": 97.29,
+    "reset_to_rejoin_ms": 2.96,
+    "active_batches": 6,
+    "internal_zero_ms": 8.917,
+    "signal_ms": 248.958,
+    "max_ack_ms": 197.174,
+    "max_video_gap_ms": 276.917,
+    "descriptor_count": 8,
+    "zero_based_last_frame": 28119,
+    "trailing_silent_frames_in_batch": 1000,
+    "completion_poll_lag_ms": 1.19,
+    "model_signal_end_ms": [
+      660.217,
+      660.248
+    ],
+    "model_end_to_rejoin_ms": [
+      121.155,
+      121.185
+    ],
+    "dma_span_ms": 248.98,
+    "waveout_zero_ms": 8.912
+  },
+  "ten": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.578,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 409.76,
+    "reset_ms": 778.473,
+    "rejoin_ms": 664.368,
+    "last_active_to_rejoin_ms": -19.745,
+    "reset_to_rejoin_ms": -114.105,
+    "active_batches": 6,
+    "internal_zero_ms": 0.0,
+    "signal_ms": 239.979,
+    "max_ack_ms": 155.64,
+    "max_video_gap_ms": 314.148,
+    "descriptor_count": 8,
+    "zero_based_last_frame": 27723,
+    "trailing_silent_frames_in_batch": 1396,
+    "completion_poll_lag_ms": 1.19,
+    "model_signal_end_ms": [
+      651.215,
+      651.276
+    ],
+    "model_end_to_rejoin_ms": [
+      13.092,
+      13.153
+    ],
+    "dma_span_ms": 240.0,
+    "waveout_zero_ms": 0.0
+  },
+  "nine": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.547,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 420.471,
+    "reset_ms": 778.473,
+    "rejoin_ms": 663.3,
+    "last_active_to_rejoin_ms": -20.813,
+    "reset_to_rejoin_ms": -115.173,
+    "active_batches": 6,
+    "internal_zero_ms": 0.0,
+    "signal_ms": 239.979,
+    "max_ack_ms": 175.812,
+    "max_video_gap_ms": 299.683,
+    "descriptor_count": 8,
+    "zero_based_last_frame": 27723,
+    "trailing_silent_frames_in_batch": 1396,
+    "completion_poll_lag_ms": 1.19,
+    "model_signal_end_ms": [
+      651.215,
+      651.276
+    ],
+    "model_end_to_rejoin_ms": [
+      12.024,
+      12.085
+    ],
+    "dma_span_ms": 240.0,
+    "waveout_zero_ms": 0.0
+  }
+}

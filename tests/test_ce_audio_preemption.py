@@ -514,6 +514,13 @@ class AudioPreemption(unittest.TestCase):
                      '-DOASIS_FUSION58', '-DOASIS_CLOSED117', '-DOASIS_DEEP121','-DOASIS_QUEUE132')
         self.serial_ring('-DOASIS_QUEUE132')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_nine135_full_ring_and_preemption(self):
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DOASIS_PLAYBACK_FOUR=1',
+                     '-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
+                     '-DOASIS_QUEUE132','-DOASIS_NINE135')
+        self.serial_ring('-DOASIS_QUEUE132','-DOASIS_NINE135')
+
     def serial_ring(self,*depth):
         from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
         flags=(*FLAGS,AHEAD,PAIR,DRAIN,'-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
@@ -595,7 +602,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
             if source=='ce_prime125.c':
-                # Four checks for each of 10,240 (ten headers) or 2,048 (eight) cases.
+                # Four checks for each of 10,240 (ten headers), 4,608 (nine) or 2,048 (eight) cases.
                 limit=50_000_000 if '-DOASIS_QUEUE132' in defines else 8_000_000
             if source=='ce_controls113.c':
                 limit=5_000_000  # 210 renders with bounds checked on every GDI call

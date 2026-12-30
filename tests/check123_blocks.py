@@ -10,24 +10,24 @@ BASE=PREFIX+'RefillDeep'
 CANDIDATE=BASE+'Commit'
 
 
-def suffix(prime,scan,serial,queue):
-    if queue and not serial or serial and not scan or scan and not prime:
+def suffix(prime,scan,serial,queue,nine):
+    if nine and not queue or queue and not serial or serial and not scan or scan and not prime:
         raise ValueError('missing required guidance profile')
-    return 'PrimeScanSerialQueue' if queue else 'PrimeScanSerial' if serial else 'PrimeScan' if scan else 'Prime' if prime else ''
+    return 'PrimeScanSerialQueueNine' if nine else 'PrimeScanSerialQueue' if queue else 'PrimeScanSerial' if serial else 'PrimeScan' if scan else 'Prime' if prime else ''
 
 
-def run(n,prime=False,scan=False,serial=False,queue=False):
-    tag=CANDIDATE+suffix(prime,scan,serial,queue)+n
+def run(n,prime=False,scan=False,serial=False,queue=False,nine=False):
+    tag=CANDIDATE+suffix(prime,scan,serial,queue,nine)+n
     if (ROOT/tag).exists():
         raise ValueError('fresh isolated evidence only')
     with patch.dict(renderer.PROFILES,{56:TRACE}):
         main(tag,'retire','stages',guest=Voice117,home=True,renderer=56)
 
 
-def proof(n,commit,prime=False,scan=False,serial=False,queue=False):
-    folder=ROOT/((CANDIDATE if commit else BASE)+suffix(prime,scan,serial,queue)+n)
+def proof(n,commit,prime=False,scan=False,serial=False,queue=False,nine=False):
+    folder=ROOT/((CANDIDATE if commit else BASE)+suffix(prime,scan,serial,queue,nine)+n)
     report=audit(n,waiting=True,present109=True,worker='Worker',guidance117=True,
-                 refill120=True,deep121=True,commit123=commit,prime125=prime,scan127=scan,serial128=serial,queue132=queue)
+                 refill120=True,deep121=True,commit123=commit,prime125=prime,scan127=scan,serial128=serial,queue132=queue,nine135=nine)
     data=json.loads((folder/'closed89.json').read_bytes())
     trace=(folder/'test.serial.log').read_bytes()
     for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
@@ -64,9 +64,9 @@ def proof(n,commit,prime=False,scan=False,serial=False,queue=False):
                 signal=report),data
 
 
-def compare(n,prime=False,scan=False,serial=False,queue=False):
+def compare(n,prime=False,scan=False,serial=False,queue=False,nine=False):
     ref,d=proof('1',False)
-    candidate,c=proof(n,True,prime,scan,serial,queue)
+    candidate,c=proof(n,True,prime,scan,serial,queue,nine)
     for k in ('video_au_digest','channels','guide','video','goodbye','clock_hz'):
         assert candidate['signal'][k]==ref['signal'][k]
     for k,f in (('ack','h264_sha256'),('surfaces','sha256')):
@@ -96,6 +96,7 @@ if __name__=='__main__':
     elif action=='scan':run(n,True,True)
     elif action=='serial':run(n,True,True,True)
     elif action=='queue':run(n,True,True,True,True)
+    elif action=='nine':run(n,True,True,True,True,True)
     elif action=='compare125':print(json.dumps(compare(n,True),indent=2))
     elif action=='control' and n=='1':print(json.dumps(proof(n,False)[0],indent=2))
     elif action=='compare':print(json.dumps(compare(n),indent=2))

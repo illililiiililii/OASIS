@@ -11,19 +11,20 @@ def ms(ticks):return round(ticks*1000/32768,3)
 
 
 def report(n,profile='scan'):
-    if profile not in ('scan','serial','queue'):
+    if profile not in ('scan','serial','queue','nine'):
         raise ValueError('unsupported profile')
-    queue=profile=='queue'
-    serial=profile in ('serial','queue')
+    nine=profile=='nine'
+    queue=profile=='queue' or nine
+    serial=profile=='serial' or queue
     if serial:
         assert report('1')==json.loads((DOC/'wave127-scan.json').read_bytes())
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('numbered scalar evidence only')
     ref=compare('1',True)
     assert ref==json.loads((DOC/'wave125-prime.json').read_bytes())
-    current=compare(n,True,True,serial,queue)
+    current=compare(n,True,True,serial,queue,nine)
     assert current['reference']==ref['reference']
-    name=CANDIDATE+'PrimeScan'+('SerialQueue' if queue else 'Serial' if serial else '')+n
+    name=CANDIDATE+'PrimeScan'+('SerialQueueNine' if nine else 'SerialQueue' if queue else 'Serial' if serial else '')+n
     guest=ROOT/name
     data=json.loads((guest/'closed89.json').read_bytes())
     result=current['candidate']
@@ -56,7 +57,7 @@ def report(n,profile='scan'):
         stop=start+cost['ticks'][3]
         assert q>=origin and ack-q==sum(cost['ticks'])
         states=[(t,a,b) for t,op,ch,a,b in obs if op==127 and ch==6 and start<=t<=stop]
-        assert states and all(0<=a<=(10 if queue else 8) for t,a,b in states)
+        assert states and all(0<=a<=(9 if nine else 10 if queue else 8) for t,a,b in states)
         overlap=sum(max(0,min(stop,y)-max(start,x)) for _,x,y,_ in calls)
         worker=sum(max(0,min(stop,y)-max(start,x)) for x,_,_,y in calls)
         assert 0<=overlap<=worker<=stop-start

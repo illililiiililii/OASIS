@@ -588,7 +588,10 @@ int main(void)
     playback_disconnect(UNPREPARE, 4);
 #ifdef OASIS_DEEP121
     playback_disconnect(UNPREPARE, 8);
-#ifdef OASIS_QUEUE132
+#ifdef OASIS_NINE135
+    playback_disconnect(UNPREPARE, 9);
+    assert(I30_WAVE_SLOTS == 3 && I30_PLAYBACK_SLOTS == 9);
+#elif defined(OASIS_QUEUE132)
     playback_disconnect(UNPREPARE, 10);
     assert(I30_WAVE_SLOTS == 3 && I30_PLAYBACK_SLOTS == 10);
 #else
