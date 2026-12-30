@@ -54,6 +54,19 @@ if __name__=='__main__':
         row={}
         for k,hz,data in zip(('driver','dma','sink'),(44100,44100,48000),streams,strict=True):
             x=np.frombuffer(data,'<i2').reshape(-1,2).mean(axis=1)
-            row[k]=dict(continuous95=95 not in landmarks(x,hz)['missing'],halves=split(x,hz))
+            pair=split(x,hz)
+            if pair:
+                (start,_),(stop,_)=pair['matches']
+                stereo=np.frombuffer(data,'<i2').reshape(-1,2)
+                between=stereo[start+int(.004*hz):stop]
+                assert len(between)==max(0,pair['extra_frames'])
+                pair['zero_stereo_frames']=int(np.count_nonzero((between==0).all(axis=1)))
+            row[k]=dict(continuous95=95 not in landmarks(x,hz)['missing'],halves=pair)
         rows[key]=row
+    for k in ('driver','dma','sink'):
+        fixed,packet,rejoin=(r[k] for r in rows.values())
+        assert not fixed['continuous95'] and fixed['halves'] is None
+        assert packet['continuous95'] and packet['halves']['extra_frames']==0
+        assert not rejoin['continuous95'] and rejoin['halves']['extra_frames']>0
+    assert rows['TraceRejoinPacket']['sink']['halves']['zero_stereo_frames']==306
     print(json.dumps(rows,indent=2))
