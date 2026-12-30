@@ -74,6 +74,11 @@ class AudioPreemption(unittest.TestCase):
             self.assertLessEqual(result[14],21)
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_guidance_copy_loss_and_next_navigation_pcm(self):
+        for flags in ((), ('-DOASIS_STAGE95','-DOASIS_PRIME95','-DOASIS_COMBINED95')):
+            self.run_arm('ce_reopen183.c',*flags)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_reacquired_output_after_camera_does_not_block_the_next_prompt(self):
         for extra in ((), ('-DOASIS_STAGE95','-DOASIS_PRIME95','-DOASIS_COMBINED95')):
             self.run_arm('ce_navi95.c','-DCHECK_REACQUIRE182','-DOASIS_REACQUIRE182','-DOASIS_NAVI95',*extra)
@@ -675,7 +680,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
-                          'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c', 'ce_camera161.c', 'ce_route165.c'):
+                          'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c', 'ce_camera161.c', 'ce_route165.c', 'ce_reopen183.c'):
                 limit = 5000000
             if source == 'test_ce_wave.c' and '-DOASIS_WAVE_SOAK158' in defines:
                 limit = 75_000_000  # 256 output/input pairs with driver and heap failures

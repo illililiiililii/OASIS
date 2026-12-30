@@ -9,7 +9,7 @@ DOC=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-accelerat
 REFERENCE='c4a24f92b7bc10590ed8deeb9916f2b674e750844ed54b2fe79b737e5a85796c'
 
 
-def run(*,prime125=False):
+def run(*,prime125=False,reacquire182=False):
     b=(DOC/'both97.json').read_bytes().replace(b'\r\n',b'\n')
     if not __debug__ or sha256(b).hexdigest()!=REFERENCE:
         raise ValueError('require all baseline cases')
@@ -19,6 +19,10 @@ def run(*,prime125=False):
     flags=(AHEAD,PAIR,DRAIN,BOTH,'-DOASIS_RETIRE100')
     if prime125:
         flags+=('-DOASIS_REFILL120','-DOASIS_COMMIT123','-DOASIS_PRIME125')
+    if reacquire182:
+        if not prime125:
+            raise ValueError('full closed guidance setup required')
+        flags+=('-DOASIS_REACQUIRE182',)
     arm.run_arm('ce_flow94.c',*FLAGS,*flags,'-DGUARDS94')
     failures=[]
     for row in cases:
@@ -38,10 +42,12 @@ def run(*,prime125=False):
 
 if __name__=='__main__':
     import sys
-    if sys.argv[1:] not in ([],['prime125']):
+    if sys.argv[1:] not in ([],['prime125'],['prime125','reacquire182']):
         raise ValueError('closed ARM pressure suite only')
     active=bool(sys.argv[1:])
-    result=run(prime125=active)
+    result=run(prime125=active,reacquire182=len(sys.argv)==3)
+    if len(sys.argv)==3:
+        result['reacquire182']=True
     if active:
         result.update(prime125=True,headers=4,packet_bytes=2048)
     print(json.dumps(result,indent=2))

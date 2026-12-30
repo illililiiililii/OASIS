@@ -1603,7 +1603,8 @@ static BOOL still_owns_playback(void *context)
     Projection *video = context;
     if (!video->audio_focused || !video->window) return 0;
     if (i30_projection_surface() == video->window) return 1;
-#if defined(I30_SHARED_PREEMPT) && (defined(I30_DEVICE_BUILD) || defined(OASIS_SW_COPY173))
+#if defined(I30_SHARED_PREEMPT) && (defined(I30_DEVICE_BUILD) || defined(OASIS_SW_COPY173) || \
+                                   defined(OASIS_REACQUIRE182))
     /* Permission can disappear during the PCM copy. Only this local check
      * can classify the loss. A matching driver error is not a camera event.
      * Release the lease after the mixer has unwound the output ticket. */

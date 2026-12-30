@@ -32,6 +32,9 @@ uint32_t i30_field_decode_start(const I30FieldDiag *diag) { (void)diag; return 0
 static I30Playback device;
 static int deny_acquire, deny_capture, fail_wave_release;
 static Projection *preempt_acquire, *preempt_capture, *preempt_read;
+#ifdef INTERRUPT_COPY183
+static Projection *interrupt183;
+#endif
 static unsigned mic_frames, mic_reads, mic_closes;
 static int empty_read;
 static I30Capture capture;
@@ -165,6 +168,18 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     (void)out;
 #ifdef I30_GUIDANCE_TRIAL
     ++playback_attempts;
+#endif
+#ifdef INTERRUPT_COPY183
+    if (interrupt183) {
+        Projection *owner=interrupt183;
+        interrupt183=0;
+        if (!out->can_submit || out->submit_context!=owner ||
+            !owner->shared_audio->audio.output_in_progress || !owner->shared_audio->audio.queue.active)
+            ++bad_pcm;
+        owner->window=(CE_HANDLE)2;
+        if (out->can_submit && out->can_submit(owner)) ++bad_pcm;
+        return MMSYSERR_ALLOCATED;
+    }
 #endif
     if (busy_writes) {
         --busy_writes;
