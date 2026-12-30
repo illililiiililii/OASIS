@@ -1,0 +1,20 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "decoder": "stub",
+  "first_prompt": false,
+  "second_prompt": false,
+  "prior_ack": 5,
+  "second_ack": 0,
+  "total_submitted": 17,
+  "rejections": [
+    5,
+    17
+  ],
+  "unspent": 77,
+  "losses": 2,
+  "releases": 2,
+  "second_ms": 272,
+  "second_busy_ms": 256,
+  "video_ack": 5
+}

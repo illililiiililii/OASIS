@@ -26,10 +26,16 @@ def one(arm,slots,wake,kind,amount,*,video=False,boundary=False,long=False,slice
     if slice154:
         if not long:raise ValueError('slice requires long guidance')
         args.append('-DOASIS_SLICE154')
-    if video:
+    if video=='persistent163':
+        assert (slots,wake,kind,amount,slice154)==(10,48,'REJECT94',99,True)
+        args.extend(('-DFRESH100','-DVIDEO101','-DPERSIST163'))
+    elif video:
         assert slots>4 and kind=='REJECT94' and amount==5 and wake==48
         args.extend(('-DFRESH100','-DVIDEO101'))
     raw=trial(arm,wake,*args)
+    if video=='persistent163':
+        follow=raw[-8:]
+        raw=raw[:-8]
     offset=23+2*slots
     assert len(raw)==offset+15
     first,second,remaining=raw[offset],raw[-2],raw[-1]
@@ -55,7 +61,8 @@ def one(arm,slots,wake,kind,amount,*,video=False,boundary=False,long=False,slice
     else:assert row['accepted']-row['credits']==8 and row['remaining']==16384 and row['blocks']<128
     if kind=='REJECT94':assert remaining<amount
     else:assert not remaining
-    return dict(wake=wake,kind=kind,amount=amount,slots=slots,full=full,counts=list(raw[:15]),
+    return dict(**({'second_fault':list(follow)} if video=='persistent163' else {}),
+                wake=wake,kind=kind,amount=amount,slots=slots,full=full,counts=list(raw[:15]),
                 first=list(raw[15:offset]),returned=first,second=second,unspent=remaining)
 
 

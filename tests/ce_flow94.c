@@ -598,7 +598,14 @@ int exercise(void)
 #ifdef FRESH100
     /* Separate bounded fault. All refused writes must have actually occurred,
      * never truncate a longer fault to make the new session work. */
+#ifdef PERSIST163
+#if !defined(VIDEO101) || !defined(OASIS_SLICE154) || REJECT94!=99 || WAKE94!=48 || DEPTH140!=10
+#error Only the persistent ten-slot failure
+#endif
+    if (submitted!=13 || writes!=17 || credits!=5 || busy_writes!=94 || loss92!=1 ||
+#else
     if (submitted!=13 || writes!=17 || credits!=5 || busy_writes || loss92!=1 ||
+#endif
         answers100 || credits100 || v.audio_focused || v.audio_output) return 107;
     static const uint8_t request[]={0,18,8,3},next[]={0x80,1,8,38,16,0};
     requested100=1;
@@ -618,6 +625,31 @@ int exercise(void)
         message[11+2*i]=(uint8_t)(x>>8);
     }
     if (!guidance_message(&v,0,DATA,message,650) || credits!=5 || writes!=17) return 110;
+#ifdef PERSIST163
+    /* Keep all unspent rejections, including during a second peer request.
+     * Poll the real handler. Never manufacture an ACK or reset the deadline. */
+    unsigned start163=now, first163=0;
+    for (unsigned i=0;i<32 && v.audio_focused;++i) {
+        now+=16;
+        unsigned previous=busy_writes;
+        if (!pump_shared_audio(&v) || !busy_writes || previous-busy_writes>1 ||
+            writes!=17 || credits!=5 || credits100 || bad_pcm || busy93 ||
+            v.shared_audio->ack_failed || v.goodbye_sent) return 163;
+        if (!first163 && previous!=busy_writes) first163=now;
+        if (v.audio_focused && first163 &&
+            v.busy_deadline!=v.shared_audio_time+250U-(now-first163)) return 164;
+        if (i==8 && (!v.audio_focused || !first163 || !video101(&v,4))) return 165;
+    }
+    if (loss92!=2 || !first163 || now-first163<250 || now-first163>=266 ||
+        v.audio_focused || v.audio_output || v.guidance_state!=CONFIGURED ||
+        v.shared_audio->pending[1] || v.shared_audio->guide_bytes || v.busy_deadline ||
+        v.shared_audio->audio.queue.used[1] || releases!=2 || credits100) return 166;
+    if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || !video101(&v,5)) return 167;
+    volatile uint32_t *trace163=(volatile uint32_t *)0x10a300;
+    trace163[0]=now-start163; trace163[1]=now-first163; trace163[2]=busy_writes;
+    trace163[3]=loss92; trace163[4]=releases; trace163[5]=video_acks101;
+    trace163[6]=credits100; trace163[7]=writes;
+#else
     for (unsigned i=0;i<4 && writes==17;++i) {
         now+=16;
         if (!pump_shared_audio(&v)) return 111;
@@ -634,6 +666,7 @@ int exercise(void)
     video_deny101=1;
     if (paint_packet(v.wire,&v,DATA,data101,11) || video_acks101!=4 ||
         v.frames_presented!=5 || credits!=5 || credits100!=1 || loss92!=1) return 118;
+#endif
 #endif
 #endif
     return 0;
