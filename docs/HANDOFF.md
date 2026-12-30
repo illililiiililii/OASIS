@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- PC52 미삽입 A010 개선형의 첫 검정 119프레임과 해제 복귀를 검산했다. oasis91/CAMERA.md에 기록했다.
+
 - DSP 프레임 소비자 후보에서 DirectDraw 실패 후 GDI 재시도 직전 권한 재확인을 추가했다. check96_frame_permission 통과.
 
 - A010 기본형 첫 부분 합성은 순정 전경 복사 중 7번째 DMA가 겹친 시점으로 확인했다. oasis91/rear96-copy.json 참조.

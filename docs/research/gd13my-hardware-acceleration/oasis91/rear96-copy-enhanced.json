@@ -1,0 +1,39 @@
+[
+  {
+    "profile": "enhanced",
+    "draw": "fa2987f9a5f1736a1b3b36ecd5e135d8415a25a003b1b9e267b17e7cf4c7e07c",
+    "verdict": "FAIL missing acquisition evidence",
+    "first_dma": 66850,
+    "owner": 444308,
+    "to_message": 6041,
+    "message_to_copy": 5280,
+    "copy_start": 455629,
+    "copy_end": 457504,
+    "copy_ticks": 1875,
+    "full": 456959,
+    "overlap": [
+      {
+        "seq": 120,
+        "edge": "dma",
+        "elapsed": 1330,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      },
+      {
+        "seq": 120,
+        "edge": "w1c",
+        "elapsed": 1351,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      }
+    ]
+  }
+]

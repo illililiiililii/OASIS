@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC54 전용 별도 CE가 Workspace/astra92/card96manual1.out에서 진행된다. 종료 후 check96_route_report card 1을 먼저 수행한다. A010 개선형 미디어 내부 순서 단독 비교 및 두 정상 메뉴 복원본을 이어간다.
+
 - 출력 직전 최종 권한 확인과 화면 소유자 일치 검사를 연결하고 DMA·참조·표시 종료 증거를 계속 분리한다.
 
 - 개선형과 두 복원본의 첫 DMA 및 전경 복사 구간을 check96_copy_window로 구분해 확인한다.
