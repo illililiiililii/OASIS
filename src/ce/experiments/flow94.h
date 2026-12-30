@@ -5,6 +5,10 @@
 #error Flow trial needs PC prompt cadence and local-exit handling
 #endif
 
+#if defined(OASIS_BOTH97) && (!defined(OASIS_RETURNED96) || !defined(OASIS_DRAIN96))
+#error Both-completion trial requires the guarded four-header path
+#endif
+
 #ifdef OASIS_READY95
 #ifndef OASIS_RETRY94
 #error PC prompt readiness trial needs bounded WaveOut retry
@@ -72,6 +76,9 @@ static int room94(Projection *v, unsigned flags, unsigned code,
 #ifdef OASIS_RETURNED96
     const WAVEHDR *head96=NULL;
     uint64_t due96=0,deadline96=0;
+#ifdef OASIS_BOTH97
+    unsigned consumed97=0;
+#endif
 #endif
     /* A 1024-sample prompt crosses up to four 320-sample mixer periods.
      * One final 4 ms poll can move the head into the newly freed slot. */
@@ -125,12 +132,32 @@ static int room94(Projection *v, unsigned flags, unsigned code,
 #ifdef OASIS_RETURNED96
         if (head96 && n>1 && returned_pair96(v,c,head96,due96,deadline96,GetTickCount())) {
             v->returned96=head96;
+#ifdef OASIS_BOTH97
+            /* Both predecessors changed from queued to done since the
+             * rejected prime. Consume at most one poll per predecessor.
+             * Re-enter all session, cursor, deadline and ownership checks
+             * before using the second event. Never replenish on refusal. */
+#ifdef OASIS_FLOW_FIXTURE94
+            v->second_completion97=consumed97;
+#endif
+            if (++consumed97==2) head96=NULL;
+#else
             head96=NULL;
+#endif
             int ok=service(v);
+#ifdef OASIS_BOTH97
+            if (v->returned96) head96=NULL; /* pump never consumed the first notification */
+#endif
             v->returned96=NULL;
+#if defined(OASIS_BOTH97) && defined(OASIS_FLOW_FIXTURE94)
+            v->second_completion97=0;
+#endif
             if (!ok) return 0;
             continue;
         }
+#endif
+#ifdef OASIS_BOTH97
+        if (consumed97) head96=NULL; /* never save a spare notification across a wait */
 #endif
         Sleep(4);
         if (!service(v)) return 0;

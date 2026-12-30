@@ -199,6 +199,9 @@ typedef struct Projection {
     unsigned priming95;
 #ifdef OASIS_RETURNED96
     const WAVEHDR *returned96;
+#if defined(OASIS_BOTH97) && defined(OASIS_FLOW_FIXTURE94)
+    unsigned second_completion97;
+#endif
 #endif
 #ifdef OASIS_RING95
     const WAVEHDR *waiting_header95;

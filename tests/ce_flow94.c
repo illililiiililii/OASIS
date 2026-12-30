@@ -25,13 +25,30 @@ void Sleep(uint32_t ms)
 }
 #ifdef OASIS_RETURNED96
 static unsigned resumed96;
+#ifdef OASIS_BOTH97
+static unsigned second97,first_try97;
+static const WAVEHDR *first_head97;
+#endif
 #endif
 static int service94(void *opaque)
 {
     Projection *v=opaque;
 #ifdef OASIS_RETURNED96
     if (v->returned96) {
+#ifdef OASIS_BOTH97
+        if (v->second_completion97) {
+            if (v->second_completion97!=1 || !first_head97 ||
+                first_head97!=v->returned96 || writes!=first_try97) return 0;
+            first_head97=NULL;
+            ++second97;
+        } else {
+            first_head97=v->returned96;
+            first_try97=writes;
+            ++resumed96;
+        }
+#else
         ++resumed96;
+#endif
         /* The test's serial clock is independent of the DUT header checks. */
         if (v->priming95 || !v->busy_deadline || v->waiting_header95 || !waited ||
             now<end93 || !end93 || !v->shared_audio || v->shared_audio->pending[1]!=8 ||
@@ -421,6 +438,10 @@ int exercise(void)
         const unsigned old_prime=primed95,old_service=serviced;
 #ifdef OASIS_RETURNED96
         const unsigned old_resumed=resumed96;
+#ifdef OASIS_BOTH97
+        const unsigned old_second=second97;
+        first_head97=NULL;
+#endif
 #endif
 #endif
         if (!room(&v)) return 3;
@@ -430,6 +451,10 @@ int exercise(void)
         if (resumed96-old_resumed>1 || (resumed96>old_resumed &&
             (serviced==old_service || primed95==old_prime))) return 68;
         calls+=resumed96-old_resumed;
+#ifdef OASIS_BOTH97
+        if (second97-old_second>resumed96-old_resumed || v.second_completion97) return 73;
+        calls+=second97-old_second;
+#endif
 #endif
         if (calls>long_poll95) long_poll95=calls;
         if (calls>21 || primed95-old_prime>1) return 41;
@@ -471,6 +496,9 @@ int exercise(void)
     r[13]=primed95; r[14]=long_poll95;
 #ifdef OASIS_RETURNED96
     r[15]=resumed96;
+#ifdef OASIS_BOTH97
+    r[16]=second97;
+#endif
 #endif
 #endif
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || v.shared_audio->pending[1]) return 10;
