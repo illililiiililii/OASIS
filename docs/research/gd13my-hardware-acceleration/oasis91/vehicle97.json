@@ -1,0 +1,59 @@
+{
+  "physical": false,
+  "stock_execution": false,
+  "entries": 399,
+  "strings": 941310,
+  "imports": {
+    "lSystemGetIGNState": [],
+    "lSystemGetAltLState": [],
+    "lSystemGetIlluminate": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSystemGetDriveState": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSystemGetRearViewState": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "lSystemGetTiltAngle": [],
+    "lSystemHandleReceivedTiltProtocol": [],
+    "lPgsGetGuideState": [],
+    "lPgsGetState": [],
+    "lPgsGetViewScreen": [],
+    "lPgsHandleReceivedProtocol": [],
+    "lPgsInit": [],
+    "lDATCGetOutSideTemp": [],
+    "lDATCGetDrTemp": [],
+    "lDATCGetPsTemp": [],
+    "lDATCGetBlower": [],
+    "lDATCGetIntakeDisp": [],
+    "lDATCGetAcDisp": [],
+    "lDATCHandleReceivedProtocol": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ]
+  },
+  "markers": [
+    "ACC OFF",
+    "ACC ON",
+    "ACC POWER OFF",
+    "Illuminate",
+    "Map color Day",
+    "Map color Night",
+    "Map color mode auto",
+    "MssgCarIllumi Off",
+    "MssgCarIllumi On",
+    "NAVI BACKUP CANCELED - ACC OFF"
+  ],
+  "matches": {
+    "DiskA/Application/Av/LibSystem.dll | ACC ON": 1,
+    "DiskA/Application/Av/LibSystem.dll | [MICOM->SYSTEM] Illuminate Message": 1,
+    "DiskA/Application/Av/LibSystem.dll | ACC OFF": 1,
+    "DiskA/Application/BT/btHAbigP.exe | ACC OFF": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | SetIllumination Map color mode auto": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | SetIllumination Map color Night": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | SetIllumination Map color Day": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | ACC OFF": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | MssgCarIllumi On": 1,
+    "DiskA/Application/NAVI/GDdNavi.exe | MssgCarIllumi Off": 1
+  }
+}
