@@ -1,0 +1,76 @@
+{
+  "physical": false,
+  "base": "fdffa2bf",
+  "prepare_only": [
+    {
+      "version": "baseline",
+      "rows": {
+        "guide": {
+          "slots": 78778,
+          "output_bytes_written": 3840,
+          "sha256": "87ac0cb7611d70339a127d028cbff149f77b59a8051dd0a617792727743a888b"
+        },
+        "waiting_music": {
+          "slots": 78778,
+          "output_bytes_written": 3840,
+          "sha256": "87ac0cb7611d70339a127d028cbff149f77b59a8051dd0a617792727743a888b"
+        },
+        "music": {
+          "slots": 58,
+          "output_bytes_written": 0,
+          "sha256": "f134ad6f22fd8a2c0d427b8e73e66749da0e5e49bea133b23ddf363d56a6ce4a"
+        },
+        "mixed": {
+          "slots": 119098,
+          "output_bytes_written": 3840,
+          "sha256": "d4da16a1b84167250721d136e7652e3e8cc37c2d0cbb6f235d048b9d9d31b12f"
+        },
+        "tail": {
+          "slots": 63437,
+          "output_bytes_written": 3840,
+          "sha256": "f83e26c2609803279c9cde8e3e399aa53017e7cdb327897fae8b7f5406855c7e"
+        },
+        "mixed_tail": {
+          "slots": 119077,
+          "output_bytes_written": 3840,
+          "sha256": "4a094bbaa77da7aeed3cced542b46f2d85adb9ff965dfada165852ceedc91cfd"
+        }
+      }
+    },
+    {
+      "version": "candidate",
+      "rows": {
+        "guide": {
+          "slots": 59,
+          "output_bytes_written": 0,
+          "sha256": "87ac0cb7611d70339a127d028cbff149f77b59a8051dd0a617792727743a888b"
+        },
+        "waiting_music": {
+          "slots": 59,
+          "output_bytes_written": 0,
+          "sha256": "87ac0cb7611d70339a127d028cbff149f77b59a8051dd0a617792727743a888b"
+        },
+        "music": {
+          "slots": 59,
+          "output_bytes_written": 0,
+          "sha256": "f134ad6f22fd8a2c0d427b8e73e66749da0e5e49bea133b23ddf363d56a6ce4a"
+        },
+        "mixed": {
+          "slots": 119104,
+          "output_bytes_written": 3840,
+          "sha256": "d4da16a1b84167250721d136e7652e3e8cc37c2d0cbb6f235d048b9d9d31b12f"
+        },
+        "tail": {
+          "slots": 63443,
+          "output_bytes_written": 3840,
+          "sha256": "f83e26c2609803279c9cde8e3e399aa53017e7cdb327897fae8b7f5406855c7e"
+        },
+        "mixed_tail": {
+          "slots": 119083,
+          "output_bytes_written": 3840,
+          "sha256": "4a094bbaa77da7aeed3cced542b46f2d85adb9ff965dfada165852ceedc91cfd"
+        }
+      }
+    }
+  ]
+}

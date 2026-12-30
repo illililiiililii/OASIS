@@ -109,6 +109,31 @@ int exercise(void)
     if (i30_pcm_push(&q, 0, music, 3) != -1 || i30_pcm_stop(&q, 4) != -1 ||
         i30_pcm_prepare(&q, out, sizeof(out)-1, &ticket) != -1)
         return 10;
+    /* Borrow only the complete unaccompanied stream. The partial music
+     * stays queued across rejection, retry, acceptance and a padded tail. */
+    const uint8_t *view = NULL;
+    q.attenuate_media = 1;
+    for (unsigned i = 0; i < sizeof(out); ++i) out[i] = 0x5a;
+    if (i30_pcm_push(&q, 0, music, 4) != 1 ||
+        i30_pcm_push(&q, 1, guide, sizeof(guide)) != 1) return 15;
+    for (unsigned retry = 0; retry < 2; ++retry) {
+        if (i30_pcm_prepare_view(&q, out, sizeof(out), &ticket, 0, &view) != 1 ||
+            view != q.pcm[1] || q.selected != 2 || i30_pcm_push(&q, 0, music, 4) != 0) return 16;
+        for (unsigned i = 0; i < sizeof(out); ++i)
+            if (view[i] != guide[i] || out[i] != 0x5a) return 17;
+        if (i30_pcm_finish(&q, ticket, retry) || q.used[0] != 4 ||
+            q.used[1] != (retry ? 0 : sizeof(guide))) return 18;
+    }
+    if (i30_pcm_push(&q, 1, guide, 4) != 1 ||
+        i30_pcm_prepare_view(&q, out, sizeof(out), &ticket, 2, &view) != 1 ||
+        view != out || get(view) != 10000 || get(view+2) != -10000) return 19;
+    for (unsigned i = 4; i < sizeof(out); ++i) if (view[i]) return 20;
+    if (i30_pcm_finish(&q, ticket, 1) || q.used[0] != 4 || q.used[1]) return 21;
+    if (i30_pcm_push(&q, 0, music+4, sizeof(music)-4) != 1 ||
+        i30_pcm_push(&q, 1, guide, sizeof(guide)) != 1 ||
+        i30_pcm_prepare_view(&q, out, sizeof(out), &ticket, 0, &view) != 1 ||
+        view != out || get(view) != 17500 || get(view+2) != -17500 ||
+        i30_pcm_stop(&q, 3) || i30_pcm_finish(&q, ticket, 1) != -1) return 22;
     q.generation = UINT64_MAX;
     if (i30_pcm_push(&q, 0, music, sizeof(music)) != 1 ||
         i30_pcm_prepare(&q, out, sizeof(out), &ticket) != -1 || q.used[0] != sizeof(music))

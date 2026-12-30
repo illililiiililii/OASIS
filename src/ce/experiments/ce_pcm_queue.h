@@ -82,8 +82,15 @@ static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity
     /* A whole unaccompanied stereo block already has the WaveOut format.
      * Only a synchronous consumer may borrow it, until finish or STOP.
      * A partial guidance tail selected by the deadline still needs mixing. */
-    if (view) *view = selected == 1U ? q->pcm[I30_MIX_MEDIA] : output;
-    if (!view || selected != 1U) {
+    const uint8_t *borrowed = NULL;
+    if (view) {
+        if (selected == 1U)
+            borrowed = q->pcm[I30_MIX_MEDIA];
+        else if (selected == 2U && q->used[I30_MIX_GUIDANCE] == I30_MIX_BLOCK_BYTES)
+            borrowed = q->pcm[I30_MIX_GUIDANCE];
+        *view = borrowed ? borrowed : output;
+    }
+    if (!borrowed) {
         for (size_t i = 0; i < I30_MIX_BLOCK_BYTES; i += 2U) {
             int32_t sum = 0;
             for (unsigned s = 0; s < 2U; ++s) {
