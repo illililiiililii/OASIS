@@ -1,0 +1,153 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "reports": 2,
+  "choices": [
+    3,
+    2
+  ],
+  "tuner": {
+    "band": "FM1",
+    "frequency_khz": 94500,
+    "virtual_signal": 96,
+    "status_reports": 3
+  },
+  "events": [
+    {
+      "tick": 21443722,
+      "name": "home",
+      "video": 0,
+      "parks": 0,
+      "returns": 0,
+      "focus": [],
+      "image": "e8052144dd37857eb0f17024ac74e78d0948fa72fbf19f1168a103f4b26b862e"
+    },
+    {
+      "tick": 21949862,
+      "name": "before",
+      "video": 30,
+      "parks": 0,
+      "returns": 0,
+      "focus": [
+        1
+      ],
+      "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+    },
+    {
+      "tick": 21955029,
+      "name": "map",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "ba30da6ae796ac178ba032f084f3df4da9a87477b33e9343d28002f5437a40c8"
+    },
+    {
+      "tick": 21970062,
+      "name": "map-home",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574"
+    },
+    {
+      "tick": 21993819,
+      "name": "select-four",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "5711bf299292f59032df1fc361e7aa12df382e1553bb31e5392c2133b7e827be"
+    },
+    {
+      "tick": 22012408,
+      "name": "select-three",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "c6c8efbe58fa06313bf619ee897b0c1c89c51475c2fadbc94bf1a5954fc672f3"
+    },
+    {
+      "tick": 22029454,
+      "name": "home-aa",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "5711bf299292f59032df1fc361e7aa12df382e1553bb31e5392c2133b7e827be"
+    },
+    {
+      "tick": 22057439,
+      "name": "granted",
+      "video": 30,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "a33a7dd0205a57c0130371c28030490edf96fd6c64a1473f8cc6c46ffbc06c96"
+    },
+    {
+      "tick": 22133549,
+      "name": "back",
+      "video": 42,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "be2071390137d283a5c0dbf4bf348d1ea8c557c3e0f22cb4e5f2760fb0a215ff"
+    }
+  ],
+  "phase": "end",
+  "stop": null,
+  "clock": {
+    "tick_hz": 32768,
+    "samples": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        42269,
+        2211984200,
+        2000,
+        23267000
+      ]
+    ],
+    "elapsed_utc_ms": [
+      [
+        1290,
+        2000
+      ]
+    ],
+    "terminal_time_error": false,
+    "discovery": true,
+    "idle_in": null
+  },
+  "same_session": true,
+  "ack": 121
+}

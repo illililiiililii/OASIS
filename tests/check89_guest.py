@@ -468,7 +468,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
     fm49=tag=='mtls89renderTouchFM3'
-    if fm49 or tag.startswith('mtls89renderFM118'):
+    if tag.startswith('mtls89renderPreset122'):
+        from check122_presets import Home122,TAG as radio_tag
+        number=tag.removeprefix(radio_tag)
+        if (renderer!=63 or guest is not Home122 or sample!='stages' or kind!='retire' or not home or
+                art is not None or not number.isascii() or not number.isdecimal()):
+            raise ValueError('isolated PC63 preset touch only')
+    elif fm49 or tag.startswith('mtls89renderFM118'):
         from check89_fm import FM
         number='3' if fm49 else tag[len('mtls89renderFM118'):]
         if (renderer!=(49 if fm49 else 63) or guest is not FM or sample!='stages' or kind!='retire' or not home or art is not None or

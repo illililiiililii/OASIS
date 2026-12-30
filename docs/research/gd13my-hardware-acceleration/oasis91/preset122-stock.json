@@ -1,0 +1,11 @@
+{
+  "physical": false,
+  "stock_executed": false,
+  "sha256": "24dbe4911ff2db795904a74801861d4cb7a7b520355b6e362adfc04b336c75e1",
+  "basic": 73,
+  "presets": 74,
+  "selection": 42,
+  "receiver": 90,
+  "slots": 6,
+  "labels": 8
+}
