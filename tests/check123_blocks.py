@@ -35,6 +35,10 @@ def proof(n,commit,prime=False,scan=False,serial=False,queue=False,nine=False,ex
     for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
         assert trace.count(mark)==1
     assert data['guidance117']==[[1,44100,2,16]]
+    return dict(**grade(data,report),**ordered(folder,data,report,commit,trace)),data
+
+
+def ordered(folder,data,report,commit,trace):
     end,=[m[0] for m in data['ledger'] if m[1:]==['rx',0,16,'']]
     assert 0<=data['end']-end<2_001_307
     start=report['peer']['prompt'][0][0]
@@ -58,12 +62,12 @@ def proof(n,commit,prime=False,scan=False,serial=False,queue=False,nine=False,ex
     def relative(seq):return [x-start for x in seq]
     raw=array('h',(folder/'pilot44100.pcm').read_bytes())
     active=sum(1 for x,y in zip(raw[::2],raw[1::2],strict=True) if x or y)
-    return dict(**grade(data,report),submitted=len(accepted),refused=len(sequence)//2-len(accepted),
+    return dict(submitted=len(accepted),refused=len(sequence)//2-len(accepted),
                 writes=relative(accepted),packets=relative(packets),credits=relative(credits),
                 stop=stop-start,nonzero_wave_frames=active,
                 goodbyems=round((data['end']-end)*1000/32768,3),
                 failed_reads=trace.count(b'ReadDMA failed'),pending=data['pending_at_exit'],
-                signal=report),data
+                signal=report)
 
 
 def compare(n,prime=False,scan=False,serial=False,queue=False,nine=False,extra=''):

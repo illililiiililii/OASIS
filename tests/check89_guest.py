@@ -298,20 +298,22 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False):
+            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False):
+    panel142=lease141 and renderer==63
+    if lease141 and not scan127:raise ValueError("isolated lease comparison only")
     if scan127 and not commit123:
         raise ValueError('private voice credit test required')
-    if commit123 and (worker105!='Worker' or not present109 or pressure102!='bt' or renderer!=56):
+    if commit123 and (worker105!='Worker' or not present109 or pressure102!='bt' or renderer!=(63 if panel142 else 56)):
         raise ValueError('isolated committed guidance only')
     if fm49 and (renderer!=49 or pressure102 is not None or host92 or art or rows92 or worker105 or present109):
         raise ValueError('standalone PC49 FM control required')
-    if present109 and (renderer!=56 or pressure102!='bt' or worker105 not in (False,'Worker','Packed')):
+    if present109 and (renderer!=(63 if panel142 else 56) or pressure102!='bt' or worker105 not in (False,'Worker','Packed')):
         raise ValueError('requires PC56 serial or verified external worker trial')
     if worker105 and pressure102!='bt':
         raise ValueError('external-music worker requires the dedicated BT RAM overlay')
     if pressure102 is not None:
         if (not __debug__ or pressure102 not in ('bt','usb') or renderer not in (56,58,63) or art is not None or
-                (renderer in (58,63) and (pressure102!='bt' or worker105)) or
+                (renderer in (58,63) and (pressure102!='bt' or (worker105 and not panel142))) or
                 host92 is not None or color or packed or rows92 or not isinstance(image,v.AppPartitionOverlay)):
             raise ValueError('private PC56 or isolated BT settings SW overlay only')
     parts,sectors=read_sectors(image,js)
@@ -346,7 +348,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
                 from check102_extent import grow102
-                grow102(fs,dest,dll,original,worker='Scan127' if scan127 else 'Commit123' if commit123 else worker105)
+                layout141=grow102(fs,dest,dll,original,worker='Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
             else:
                 grow(fs,dest,dll,original,profile=renderer)
         else:
@@ -360,6 +362,14 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             fs.writebytes(prefix+name,item)
     with mount(image,parts,sectors,0) as fs:
         assert fs.readbytes(dest)==dll and all(fs.readbytes(prefix+n)==x for n,x in files.items())
+        if lease141:
+            from check89_layout import describe,runs
+            installed,media=layout141
+            entry=fs._get_dir_entry(dest)
+            assert entry.filesize==268288 and list(fs.fs.get_cluster_chain(entry.get_cluster()))==installed
+            assert describe(fs)[0]==media
+            proof['lease141']=dict(usb=runs(installed),media=runs(media),preserved=505,
+                                   media_clusters=len(media),dll_bytes=entry.filesize)
         if present109:
             assert sha256(fs.readbytes(prefix+'i30nav.dll')).hexdigest()==PRESENT109
         if rows92:
@@ -417,9 +427,16 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
                 from check114_external import External as Route108,verify_route
-        guarded_wait=waiting107 and (not worker105 or present109) and guest is (Voice117 if guidance117 else Drain109)
-        if (guest is not (Voice117 if guidance117 else Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
-                renderer!=(63 if controls114 else 58 if route108 else 56) or (route108 and worker105)
+        panel142=extra=='Panel'
+        if panel142:
+            from check142_panel import Panel,ParkWaiting,verify_route
+            if not (guest is Panel and renderer==63 and waiting107 and present109 and
+                    worker105=='Worker' and guidance117 and nine135 and flow=='lease141'):
+                raise ValueError('isolated PC63 lease worker only')
+            route108=controls114=True
+        guarded_wait=panel142 or waiting107 and (not worker105 or present109) and guest is (Voice117 if guidance117 else Drain109)
+        if (guest is not (Panel if panel142 else Voice117 if guidance117 else Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
+                renderer!=(63 if controls114 else 58 if route108 else 56) or (route108 and worker105 and not panel142)
                 or (present109 and worker105 not in (False,'Worker','Packed')) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('separate synthetic external-music trial required')
@@ -543,9 +560,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127)
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten'))
         if external104:
-            peer=(ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
+            peer=(ParkWaiting if panel142 else ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'

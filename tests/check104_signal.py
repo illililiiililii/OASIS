@@ -72,7 +72,12 @@ def stream(data,*,route108=False):
 
 def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False,prime125=False,scan127=False,serial128=False,queue132=False,nine135=False,extra=''):
     from check136_profiles import validate
-    validate(extra,queue132,nine135)
+    panel=extra=='Panel'
+    if panel:
+        if not (route108 and controls114 and waiting and present109 and worker=='Worker'
+                and guidance117 and nine135 and not control):
+            raise ValueError('requires the whole PC63 route and lease profile')
+    else:validate(extra,queue132,nine135)
     if nine135 and not queue132:raise ValueError('requires queue depth trial')
     if queue132 and not serial128:raise ValueError('requires serial ownership')
     if serial128 and not scan127:
@@ -97,17 +102,21 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         raise ValueError('separate worker and load control')
     if worker and worker not in ('Worker','Packed'):
         raise ValueError('unknown worker')
-    if guidance117 and not (waiting and present109 and worker=='Worker' and not route108):
+    if guidance117 and not (waiting and present109 and worker=='Worker' and (panel or not route108)):
         raise ValueError('dedicated output requires the closed video worker')
     if controls114 and not route108:
         raise ValueError('external settings require the full parked route')
     if route108:
-        assert not (control or worker or waiting or present109)
+        if not panel:assert not (control or worker or waiting or present109)
         from check108_route import verify_route,EXPECTED
         if controls114:
             from check114_external import PREFIX,verify_route,renderer
             expected=renderer.FRESH[1]
-            folder=ROOT/(PREFIX+n)
+            if panel:
+                from check136_profiles import PANEL142
+                from build92_rows import PRESENT109
+                folder=ROOT/(PANEL142+n)
+            else:folder=ROOT/(PREFIX+n)
         else:
             expected=EXPECTED['paired']
             folder=ROOT/(TAG+'Route'+n)
@@ -128,6 +137,12 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('queue132',False) is queue132
     assert data.get('nine135',False) is nine135
     assert data.get('variant136','')==extra
+    if extra in ('Lease','Ten') or panel:
+        proof=data['renderer']['lease141']
+        assert proof['preserved']==505 and proof['dll_bytes']==268288
+        assert sum(n for _,n in proof['usb'])==524
+        assert sum(n for _,n in proof['media'])==proof['media_clusters']==(78216449+511)//512
+    else:assert 'lease141' not in data['renderer']
     if route108:
         verify_route(data)
     else:

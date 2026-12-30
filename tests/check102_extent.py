@@ -19,6 +19,7 @@ def grow102(fs,dest,dll,original,*,worker=False):
     expected={False:dict(bytes=266240,clusters=520,extra=15),
               'Worker':dict(bytes=266752,clusters=521,extra=16),
               'Commit123':dict(bytes=267264,clusters=522,extra=17),
+              'Lease141':dict(bytes=268288,clusters=524,extra=19),
               'Scan127':dict(bytes=267776,clusters=523,extra=18),
               'Packed':dict(bytes=267264,clusters=522,extra=17)}[worker]
     assert inspect(dll,True)==expected
@@ -33,6 +34,9 @@ def grow102(fs,dest,dll,original,*,worker=False):
     after=chain()
     assert after[:-expected['extra']]==before and len(after)==len(set(after))==expected['clusters']
     assert describe(fs)[0]==media and fs.readbytes(dest)==dll
+    if worker=='Lease141':
+        assert set(after).isdisjoint(media)
+        return after,media
 
 
 def run():
