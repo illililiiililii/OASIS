@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 실물 업데이트는 PC READY 최신 개선형만 허용. 기본형은 공통 개선·빌드·검증 후 PC 전용. READY.md의 여섯 폴더 중 04-Gate0 및 05-SW-AAC 재읽기 확인. 기존 실물 기록 백업은 별도다.
+
 - C64x+ 정렬 읽기 후보와 기존 선점 회귀는 VIDEO.md 및 check100_dsp. PC56 지도 진단 1차는 기존 O89 identity 로그 누락, 수동 복귀 합격 불가. 실행 중인 trace100ce1을 보존하고 중복 실행 금지.
 
 - A010 개선형 2회차 가상 설치 적용·콜드 통과. astra88/enhanced98repeat1 저널 유지. 다음 단계는 check98_repeat restore-prepared. 대형 CE 중복 실행 금지. CAMERA.md 및 rear100-layout.json 참조.
