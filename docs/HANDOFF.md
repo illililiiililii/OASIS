@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [Cortex-A8 타이머 IRQ 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 2보드 128회 상태·복귀 일치. 기존 엔진 유지.
+
 - 91 · [bt-pack96 PC52 별도 옵션과 자원 회수](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). 사용자 창 미교체. 192세션 5,184장, 회귀 492개 통과.
 
 - 91 · [3번 PC52 미디어 전환](research/gd13my-hardware-acceleration/oasis91/MEDIA.md). bt-media96에서 연속 AM 정체 미재현, 8→11/12. 첫 DMB 48픽셀 원본 배경 차이.

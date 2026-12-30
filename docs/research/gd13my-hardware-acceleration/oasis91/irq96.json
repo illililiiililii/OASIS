@@ -1,0 +1,46 @@
+{
+  "interrupts_per_run": 32,
+  "nominal_ms": 500,
+  "rows": [
+    {
+      "board": "omap",
+      "code": "3fa375006e8086be66a10385d049c67f124216105f5dde3338af281d9629c55c",
+      "verified": "75fd46ab0c4c3e2f8dc48f75dc08402dc6fb2c118c135147fac2d3ee5e7fc4c1",
+      "wall_ms": 495.9335,
+      "cpu_ms": 453.125,
+      "ticks": 16384
+    },
+    {
+      "board": "realview",
+      "code": "1ef67ea6e77c62e27426240c7e691aa2c195ae0b77545dad1945d78153c62d85",
+      "verified": "39980d6c41e1d892f8a683d93b9c289e9816944804245738697d8a0d0d3ad508",
+      "wall_ms": 593.5567,
+      "cpu_ms": 937.5,
+      "marker_poll_ms": [
+        2.7473,
+        8.2182
+      ],
+      "init_ms": 588.2472
+    },
+    {
+      "board": "realview",
+      "code": "1ef67ea6e77c62e27426240c7e691aa2c195ae0b77545dad1945d78153c62d85",
+      "verified": "39980d6c41e1d892f8a683d93b9c289e9816944804245738697d8a0d0d3ad508",
+      "wall_ms": 602.9527,
+      "cpu_ms": 1093.75,
+      "marker_poll_ms": [
+        1.0181,
+        18.3011
+      ],
+      "init_ms": 138.9246
+    },
+    {
+      "board": "omap",
+      "code": "3fa375006e8086be66a10385d049c67f124216105f5dde3338af281d9629c55c",
+      "verified": "75fd46ab0c4c3e2f8dc48f75dc08402dc6fb2c118c135147fac2d3ee5e7fc4c1",
+      "wall_ms": 501.4971,
+      "cpu_ms": 468.75,
+      "ticks": 16384
+    }
+  ]
+}
