@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · astra92/rear97undolinear1.out에서 Matched97A010UndoLinear26 단독 부팅 중. WaveOut 93건 통과. PC54 pref97manual1은 UTC 차이 2,710ms로 중단, 조작 성공 제외.
+
 - OASIS 91 · Matched97A010UndoLinear26은 사전 검사만 완료. astra92/pref97manual1.out 및 wave97all.err 진행 확인. CE가 비기 전 중복 부팅 금지.
 
 - OASIS 91 · 정상 메뉴 개선형 복원본 119개 일치하나 검정 187개, 전경 20.649963초, FAT 1171섹터, P0 실패. rear97-io.json 참고. astra92/pref97manual1.out에서 PC54 조작 run 1, wave97all.err에서 ARM 시험 진행 중.
