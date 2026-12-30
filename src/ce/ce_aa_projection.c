@@ -209,6 +209,12 @@ typedef struct Projection {
     int input, input_open, input_bound, touch_enabled, pointer_down;
 #ifdef I30_CE_WAVE_NATIVE
     int playback, usb_audio, audio_focused;
+#ifdef OASIS_PC_SPLIT190
+#if !defined(OASIS_PC_A010_SW) || !defined(I30_DEVICE_ROUTE_STATUS) || !defined(OASIS_FOCUS57) || !defined(I30_SHARED_AUDIO) || defined(OASIS_EXTERNAL91)
+#error Split comparison requires the isolated A010 guidance worker
+#endif
+    int external91;
+#endif
 #ifdef OASIS_EXTERNAL91
 #if !defined(OASIS_PC_SW88) || defined(I30_DEVICE_BUILD) || !defined(I30_SHARED_AUDIO)
 #error Only the PC SW guidance trial uses the external media route
@@ -403,7 +409,11 @@ static void wave_lease77(Projection *v)
  * route. Publish the monitor last and withdraw it first on teardown. */
 static void begin_route165(Projection *video)
 {
+#ifdef OASIS_PC_SPLIT190
+    const CE_WCHAR *name = music_path96(video->playback, !video->external91, video->external91);
+#else
     const CE_WCHAR *name = music_path96(video->playback, video->usb_audio, 0);
+#endif
     video->link61 = publish61(L"OASIS.61.Service");
     if (!video->link61 || !name || !i30_playback_observation_clear()) return;
     video->route96 = publish61(name);
@@ -1234,7 +1244,7 @@ static int offer_stock_focus(Projection *video)
 #ifdef I30_CE_WAVE_NATIVE
 #ifndef OASIS_GUIDE60
     if (video->usb_audio && video->playback && video->audio_state < CONFIGURED
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
         && !video->external91
 #endif
         )
@@ -3553,7 +3563,7 @@ static int capture_allowed(const Projection *video)
 {
     /* Channel discovery and SETUP are also needed on the stock Bluetooth
      * route. Only the user's USB audio selection permits taking WaveIn. */
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
     if (video->external91) return 0;
 #endif
     if (!video->usb_audio || !video->microphone || !video->mic_frame_ready || video->state != STREAMING ||
@@ -4341,7 +4351,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
 #ifdef I30_CE_WAVE_NATIVE
     video.playback = playback;
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
     /* The guidance channel uses the same foreground lease, preemption,
      * WaveOut checks and cleanup as the full USB path. */
 #ifdef OASIS_CLOSED117
@@ -4551,9 +4561,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         }
 #endif
 #ifdef I30_CE_WAVE_NATIVE
-#if defined(OASIS_GUIDE60) || defined(OASIS_EXTERNAL91)
+#if defined(OASIS_GUIDE60) || defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
         if (channel == I30_PROJECTION_AUDIO_CHANNEL
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
             && video.external91
 #endif
             ) {

@@ -2175,7 +2175,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* Keep the AAP channel contract in stock BT mode. Routing is decided
          * separately during projection, without taking the stock speaker. */
         const uint32_t preference = GetFileAttributesW(I30_AA_USB_AUDIO_PREF);
-#ifdef OASIS_SW_BT90
+#if defined(OASIS_SW_BT90) || defined(OASIS_PC_SPLIT190)
         const uint32_t preference_error90 = preference == UINT32_MAX ? GetLastError() : 0;
 #endif
         const int usb_audio = preference != UINT32_MAX && !(preference & 0x10U);
@@ -2215,8 +2215,12 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* MediaSinkService, PCM media, 48 kHz / 16-bit / two channels. */
         static const uint8_t audio_channel[] = {0x0a, 18, 8, I30_PROJECTION_AUDIO_CHANNEL,
             0x1a, 14, 8, O50_MEDIA_CODEC, 16, 3, 0x1a, 8, 8, 0x80, 0xf7, 2, 16, 16, 24, 2};
-#ifdef OASIS_EXTERNAL91
-#if !defined(OASIS_SW_BT90) || !defined(I30_DEVICE_BUILD) || !defined(OASIS_ENROLLED) || !defined(I30_SHARED_AUDIO) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
+#ifdef OASIS_PC_SPLIT190
+#if !defined(OASIS_PC_A010_SW) || !defined(I30_DEVICE_ROUTE_STATUS) || !defined(I30_DEVICE_BUILD) || !defined(OASIS_ENROLLED) || !defined(I30_SHARED_AUDIO) || !defined(OASIS_AUDIO50) || defined(OASIS_SW_BT90) || defined(OASIS_EXTERNAL91) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
+#error Split trial needs the isolated A010 worker with standard enrollment
+#endif
+#elif !defined(OASIS_SW_BT90) || !defined(I30_DEVICE_BUILD) || !defined(OASIS_ENROLLED) || !defined(I30_SHARED_AUDIO) || I30_LOCAL_MTLS_TEST || I30_CUSTOM_PEER_VALIDATION
 #error PC91 needs the enrolled dual-route PC build with a real guidance output
 #endif
         playback = i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
@@ -2229,9 +2233,11 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         playback = !usb_audio || i30_playback_query(WAVE_MAPPER) == MMSYSERR_NOERROR;
 #endif
 #ifdef OASIS_AUDIO50
+#if defined(OASIS_SW_BT90) || defined(OASIS_PC_SPLIT190)
 #ifdef OASIS_SW_BT90
 #if !defined(OASIS_FUSION58) || !defined(OASIS_ENROLLED) || defined(I30_BT_SCREEN_ONLY) || defined(OASIS_GUIDE60)
 #error PC90 requires the enrolled full channel profile
+#endif
 #endif
         /* The PC AAC profile used to abort discovery here on a stock
          * route. Keep the usual 4/5 service contract. Only USB requires
@@ -2243,7 +2249,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         if (!usb_audio || !playback) return 0;
 #endif
 #endif
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
         /* On the BT path the handset sends music to its A2DP peer.
          * Advertise only PCM guidance; never accept a USB media session. */
         const int media_codec = usb_audio ? O50_MEDIA_CODEC : 0;
@@ -2267,7 +2273,7 @@ static int discover(Session *s, const I30Link *link, void (*start_video)(void *)
         /* Guidance only. System audio is deliberately not offered. */
         {
             int added = i30_trial_guidance_service(s->control + end, sizeof(s->control) - end,
-#ifdef OASIS_EXTERNAL91
+#if defined(OASIS_EXTERNAL91) || defined(OASIS_PC_SPLIT190)
                                                    playback, guidance91);
 #else
                                                    playback, usb_audio);

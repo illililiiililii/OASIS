@@ -318,7 +318,9 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
           device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False,
-          _pc_a010_sw=False):
+          _pc_a010_sw=False, _pc_split190=False):
+    if _pc_split190 and not _pc_a010_sw:
+        raise ValueError('Split guidance requires the A010 PC software comparison')
     if _pc_a010_sw and not (dev49 and audio50 == 'focus57' and device_route_status and
                             prompt_gap and ordered_return and directdraw_output):
         raise ValueError('A010 codecs require the complete isolated route and focus worker')
@@ -540,6 +542,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     units.append('-DOASIS_DEV48')
                     if _pc_a010_sw:
                         units.append('-DOASIS_PC_A010_SW')
+                        if _pc_split190:
+                            units.append('-DOASIS_PC_SPLIT190')
                 if dev49:
                     units.append('-DOASIS_DEV49')
                     if audio50:
@@ -828,6 +832,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                     report[target]['dev48'] = 'authenticated PCM slots and padded video exchange, scalar GDI only'
                     if _pc_a010_sw:
                         report[target]['pc_a010_sw'] = 'PC only, A010 software decoder bindings'
+                        if _pc_split190:
+                            report[target]['pc_split190'] = 'PC only, stock music and USB guidance'
                     else:
                         report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
                 elif dev47:
