@@ -409,3 +409,11 @@ BT 수신기가 열린 live17 bt-navi95의 AA 재생 버튼을 직접 눌렀다.
 |09시 live17|4702.521ms|106/319|13|344.477ms|322.716ms, 31회|16.055ms|
 
 서로 다른 안내이므로 개선 전후로 계산할 수 없다. 원래 신호에 포함된 휴지, 게스트 공급 지연, 호스트 무음 추가, 실제 앰프 출력을 이 계기만으로 구분할 수 없다. bt-ring95에서만 기존 5초 상태 조회 때 수치가 변하면 wave95를 추가한다. 부팅 경과, DMA 미디어·안내 바이트, 게스트 버퍼, 변환한 원본 범위 프레임, 부분 블록, 채운 무음 프레임, 0이 아닌 혼합 블록, 호스트로 넘긴 블록, 소스에서 버린 프레임, 리셋 폐기 바이트, 오류 순서다. 각 값은 누적이며 혼합 직후와 호스트 전달 사이에 한 블록 차이가 있을 수 있다. 새 계측은 음량·원본 표본·기기 이름을 남기지 않는다. 모의 DMA 누락 필드를 보완한 뒤 관련 50건 통과.
+
+### 12월 30일 09시 55분 KST · 사용자 요청으로 일시 중지
+
+- 개발과 30분 예약을 중지했다. 10시 안내 관측, 재생과 지도 조작을 시작하지 않았다. live17 bt-navi95의 기존 창과 음향 패널을 유지했다. 재개 지시 전까지 시험을 시작하지 않는다.
+- PC의 신규 프로세스에서 장치 ID, 오디오 세션 이름과 인스턴스 ID를 복사한 후 COM 메모리를 해제하도록 수정했다. [장치 ID](https://learn.microsoft.com/en-us/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdevice-getid), [인스턴스 ID](https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessioncontrol2-getsessioninstanceidentifier), [표시 이름](https://learn.microsoft.com/en-us/windows/win32/api/audiopolicy/nf-audiopolicy-iaudiosessioncontrol-getdisplayname)의 반환 규약을 따른다. 기존 패널은 수정 전 프로세스다. 출력 장치와 믹서 설정은 그대로다.
+- 같은 두 세션의 문자열 1,800묶음 조회에서 별도 관찰기 전용 메모리 변화는 +1,368,064 → −1,114,112바이트였다. 217핸들과 6스레드 유지. astra92/ownership95a,b의 짧은 비교로 장시간 누수 해소를 판정하지 않는다. check95_endpoint 16회 기존 상태와 일치, 믹서 쓰기 0회. 호스트 reg95fullE 446건 통과.
+- check94_window의 선택 항목 resources와 check95_gui로 개별 관측 구간을 분리했다. windowStudy12의 57.475초 동안 본창 GDI 49, USER 63과 음향 창 GDI 45, USER 46 유지. 모니터 자체 400회 조회 전후 핸들 165개.
+- engine region1의 panel21은 원래 매핑을 반환하는 비교 모드였다. 1,453,566,939회 중 다른 매핑 0건. panel2 대비 첫 라디오 상단 2픽셀이 달라 7장 전체 일치 판정 보류. panel22와 23은 실행하지 않았다.

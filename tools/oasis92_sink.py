@@ -1,4 +1,5 @@
 """Scoped recovery of a silent Windows A2DP SNK stream. No pairing or playback."""
+from functools import lru_cache
 import sys
 import time
 
@@ -89,12 +90,55 @@ def recover(lookup, meter_of, sleep=time.sleep, *, allow=None):
     return finish('recovered' if hits >= 2 else 'quiet')
 
 
+@lru_cache(maxsize=1)
+def _free_task_memory():
+    import ctypes as c
+    free=c.WinDLL('ole32').CoTaskMemFree
+    free.argtypes=(c.c_void_p,)
+    free.restype=None
+    return free
+
+
+def _owned_string(get):
+    """Use the raw comtypes out parameter before conversion loses its address."""
+    import ctypes as c
+    release=_free_task_memory()
+    value=c.c_wchar_p()
+    try:
+        status=get(c.byref(value))
+        if status!=0:
+            raise OSError('audio string query failed')
+        return value.value
+    finally:
+        release(value)  # CoTaskMemFree(NULL) is permitted.
+
+
+def endpoint_id(handle):
+    return _owned_string(handle._IMMDevice__com_GetId)
+
+
+@lru_cache(maxsize=1)
+def _session_type():
+    from pycaw.utils import AudioSession
+
+    class OutputSession(AudioSession):
+        @property
+        def InstanceIdentifier(self):
+            return _owned_string(self._ctl._IAudioSessionControl2__com_GetSessionInstanceIdentifier)
+
+        @property
+        def DisplayName(self):
+            return _owned_string(self._ctl._IAudioSessionControl__com_GetDisplayName)
+
+    return OutputSession
+
+
 def default_output():
     """Resolve the current render endpoint without enumerating its property store."""
     from pycaw.utils import AudioUtilities,AudioDevice,EDataFlow,ERole
     handle=AudioUtilities.GetDeviceEnumerator().GetDefaultAudioEndpoint(
         EDataFlow.eRender.value,ERole.eMultimedia.value)
-    key,state=handle.GetId(),handle.GetState()
+    key,state=endpoint_id(handle),handle.GetState()
     if not key or state!=1:  # DEVICE_STATE_ACTIVE
         raise ValueError('no active render endpoint')
     return AudioDevice(key,state,{},handle)
@@ -102,13 +146,14 @@ def default_output():
 
 def output_sessions(device,*owners):
     """Only inspect sessions on this exact endpoint. No cached session list."""
-    from pycaw.utils import AudioSession,IAudioSessionControl2
+    from pycaw.utils import IAudioSessionControl2
+    OutputSession=_session_type()
     items=device.AudioSessionManager.GetSessionEnumerator()
     found=[]
     for i in range(items.GetCount()):
         ctl=items.GetSession(i).QueryInterface(IAudioSessionControl2)
         if ctl.GetProcessId() in owners:
-            found.append(AudioSession(ctl))
+            found.append(OutputSession(ctl))
     return found
 
 

@@ -1,13 +1,47 @@
 """Compare CE, Tk and the separate signal panel without sending Windows messages."""
 import ctypes as c
-from ctypes.wintypes import DWORD,HWND
+from ctypes.wintypes import BOOL,DWORD,HANDLE,HWND
+from functools import lru_cache
 import json
 from pathlib import Path
 import sys
 from time import monotonic,sleep,time
 
 
-def monitor(name,pid,handle,panel,other,duration):
+@lru_cache(maxsize=1)
+def _gui_api():
+    kernel=c.WinDLL('kernel32',use_last_error=True)
+    user=c.WinDLL('user32',use_last_error=True)
+    kernel.OpenProcess.argtypes=(DWORD,BOOL,DWORD)
+    kernel.OpenProcess.restype=HANDLE
+    kernel.CloseHandle.argtypes=(HANDLE,)
+    kernel.CloseHandle.restype=BOOL
+    user.GetGuiResources.argtypes=(HANDLE,DWORD)
+    user.GetGuiResources.restype=DWORD
+    return kernel,user
+
+
+def gui_counts(pid):
+    """Read current GUI object counts, closing the query handle on all paths."""
+    kernel,user=_gui_api()
+    handle=kernel.OpenProcess(0x1000,False,pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        raise c.WinError(c.get_last_error())
+    try:
+        result={}
+        for key,code in (('gdi',0),('user',1)):
+            c.set_last_error(0)
+            n=user.GetGuiResources(handle,code)
+            if not n and c.get_last_error():
+                raise c.WinError(c.get_last_error())
+            result[key]=n
+        return result
+    finally:
+        if not kernel.CloseHandle(handle):
+            raise c.WinError(c.get_last_error())
+
+
+def monitor(name,pid,handle,panel,other,duration,*,resources=False):
     from oasis91_meter import ROOT,snapshot
     import psutil
     if not __debug__ or not 5<=duration<=900:
@@ -34,10 +68,14 @@ def monitor(name,pid,handle,panel,other,duration):
             raise ProcessLookupError('window changed')
         times={r.id:r.user_time+r.system_time for r in process.threads()}
         clock=process.cpu_times()
+        memory=process.memory_info()
+        extra=dict(private=memory.private,**gui_counts(process.pid)) if resources else {}
+        if resources and thread(process,h)!=tid:
+            raise ProcessLookupError('window changed during query')
         return dict(ui=round(times[tid],6),cpu=round(sum(times.values()),6),
                     process_cpu=round(clock.user+clock.system,6),
                     top=round(max(times.values()),6),threads=len(times),handles=process.num_handles(),
-                    mib=round(process.memory_info().rss/2**20,2),minimized=bool(user.IsIconic(HWND(h))))
+                    mib=round(memory.rss/2**20,2),minimized=bool(user.IsIconic(HWND(h))),**extra)
     gui,signal=thread(parent,handle),thread(child,other)
     psutil.cpu_percent(percpu=True)
     begin=monotonic()
@@ -56,4 +94,6 @@ def monitor(name,pid,handle,panel,other,duration):
 
 
 if __name__=='__main__':
-    monitor(sys.argv[1],*map(int,sys.argv[2:]))
+    options=sys.argv[2:]
+    resources=options[-1:]==['resources']
+    monitor(sys.argv[1],*map(int,options[:-1] if resources else options),resources=resources)

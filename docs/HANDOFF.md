@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026년 12월 30일 09시 55분 KST · 사용자 요청으로 개발과 예약 일시 중지. live17 실폰 창과 음향 패널 유지. [체크포인트](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 명시적 재개 전까지 추가 실행하지 않는다.
+
 - 09시 47분 KST · 별도 PC50 최소 TLB 확대 대조에서 7장 일치, 메뉴 6회 합계 34.792→36.385초로 악화. 채택 보류. [실험 기록](research/gd13my-hardware-acceleration/oasis90/SPEED.md). live17은 1회 인증 후 계속 연결된 상태다.
 
 - 12월 30일 09시 38분 KST · bt-ring95 ARM 전체 91건 통과. 실폰은 기존 live17 연결 중. 12번 음향 창은 BT와 CE가 차례로 관찰된 뒤 조용할 때 AA 재생 상태 확인을 안내한다. 자동 재생 입력 없음.
