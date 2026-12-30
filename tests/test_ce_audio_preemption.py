@@ -453,6 +453,21 @@ class AudioPreemption(unittest.TestCase):
         self.assertEqual(paced[4:6],(2,0))
         self.assertEqual((initial[7],paced[7]),(0,0))
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_short120_refill_after_ownership_transfer(self):
+        flags=('-DOASIS_SHORT120','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93',
+               '-DOASIS_PROMPT92','-DOASIS_READY95','-DOASIS_FLOW94',
+               '-DOASIS_RETRY94','-DOASIS_CARRY93')
+        for kind,elapsed,lag in [((),240,0),(('-DBUSY120',),244,1)]:
+            for enabled in (False,True):
+                opts=('-DOASIS_REFILL120',) if enabled else ()
+                got=self.run_arm('ce_prompt92.c',*flags,*kind,*opts)
+                # Count arrivals still lacking their credit at the end of
+                # that service, not elapsed guest time or packet loss.
+                self.assertEqual(got,(12,12,12,lag if enabled else 11,
+                                      int(bool(lag) or not enabled),0,elapsed,0,0))
+        self.run_arm('ce_prompt92.c',*flags,'-DOASIS_REFILL120','-DLOSS120')
+
     def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
         slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')
         old=self.run_arm('ce_prompt92.c',*slots)

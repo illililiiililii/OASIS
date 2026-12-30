@@ -2623,8 +2623,20 @@ next_block:
      * that frees a mixer block. Fill that block immediately, without a
      * second WaveOut call or waiting for a future poll merely to copy PCM.
      * Only the original pump may emit an ACK, after a complete transfer. */
-    if (rendered && guide == I30_MIX_BLOCK_BYTES && channels->pending[1]==PROMPT_DEPTH59 &&
-        prompt_path92(video,channels) && !channels->audio.queue.used[1]) {
+    if (rendered && guide == I30_MIX_BLOCK_BYTES &&
+        (channels->pending[1]==PROMPT_DEPTH59
+#ifdef OASIS_REFILL120
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_PC_SW88) || !defined(OASIS_PROMPT59)
+#error Short guidance refill is for the isolated PC ARM receiver only
+#endif
+         /* One whole 20 ms mono message behind the just accepted block.
+          * No partial tail, second output call or speculative credit. */
+         || (prompt92 && channels->pending[1]==1U && !channels->offset[1] &&
+             channels->length[1]==640U && !channels->audio.resampler.phase &&
+             channels->audio.session[1]==video->guidance_session &&
+             video->window && i30_projection_surface()==video->window)
+#endif
+        ) && prompt_path92(video,channels) && !channels->audio.queue.used[1]) {
         if (!yield_preempted_audio(video)) return 0;
         if (!video->audio_focused || !video->audio_output) return 1;
         int filled = i30_trial_channels_pump(channels, I30_MIX_GUIDANCE,

@@ -2,10 +2,10 @@
 from check105_build import bench,inspect,AudioMonitor,compare_site,ssl,pefile,json
 
 
-def check():
+def check(*,refill=False):
     if not __debug__:
         raise ValueError('require assertions')
-    with bench('guidance117') as (ctx,_,dll):
+    with bench('refill120' if refill else 'guidance117') as (ctx,_,dll):
         assert ctx.verify_mode==ssl.CERT_REQUIRED
         spec=inspect(dll,True)
         print('guidance layout',spec,flush=True)
@@ -19,4 +19,7 @@ def check():
 
 
 if __name__=='__main__':
-    print(json.dumps(check(),indent=2))
+    import sys
+    if sys.argv[1:] not in ([],['refill120']):
+        raise ValueError('closed guidance preflight only')
+    print(json.dumps(check(refill=bool(sys.argv[1:])),indent=2))

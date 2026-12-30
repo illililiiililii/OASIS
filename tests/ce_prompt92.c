@@ -118,7 +118,9 @@ static int poll92(Projection *v)
     return 1;
 }
 
-#ifndef OASIS_FLOW_FIXTURE94
+#ifdef OASIS_SHORT120
+#include "ce_short120.h"
+#elif !defined(OASIS_FLOW_FIXTURE94)
 int exercise(void)
 {
     const I30SecureChannel wire={.send=credit92,.audio_slots=slots};

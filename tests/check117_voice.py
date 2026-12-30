@@ -35,20 +35,23 @@ class Streams117(Streams):
         super().open_stream(handle,device,fmt,bits)
 
 
-def run(n):
-    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/(PREFIX+n)).exists():
+def run(n,*,refill=False):
+    tag=PREFIX+('Refill' if refill else '')+n
+    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/tag).exists():
         raise ValueError('fresh closed PC trial required')
     with patch.dict(renderer.PROFILES,{56:TRACE}):
-        main(PREFIX+n,'retire','stages',guest=Voice117,home=True,renderer=56)
+        main(tag,'retire','stages',guest=Voice117,home=True,renderer=56)
 
 
-def compare(n):
+def compare(n,*,refill=False):
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('numbered private CE evidence required')
     reports=[]
-    for voice,number in [(False,'1'),(True,n)]:
-        result=audit(number,waiting=True,present109=True,worker='Worker',guidance117=voice)
-        folder=ROOT/((PREFIX if voice else TAG+'WaitPresentWorker')+number)
+    for candidate,number in [(False,'1'),(True,n)]:
+        voice=candidate or refill
+        active=refill and candidate
+        result=audit(number,waiting=True,present109=True,worker='Worker',guidance117=voice,refill120=active)
+        folder=ROOT/((PREFIX+'Refill' if active else PREFIX if voice else TAG+'WaitPresentWorker')+number)
         data=json.loads((folder/'closed89.json').read_bytes())
         trace=(folder/'test.serial.log').read_bytes()
         for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
@@ -56,7 +59,7 @@ def compare(n):
         end,=[m[0] for m in data['ledger'] if m[1:]==['rx',0,16,'']]
         assert 0<=data['end']-end<2_001_307
         images=[e['image'] for e in data['navi']['events']]
-        if voice:
+        if candidate:
             assert images==old_images
             assert data['guidance117']==[[1,44100,2,16]]
             for key in ('video_au_digest','channels','guide','video','goodbye','clock_hz'):
@@ -73,16 +76,16 @@ def compare(n):
                             goodbye_ms=round((data['end']-end)*1000/32768,3),
                             post_dma_peak=result['post_dma']['peak'],
                             active=result['post_dma']['hits20ms']))
-    return dict(synthetic=True,physical=False,matched_frames=len(frames),before=reports[0],
+    return dict(**({'refill120':True} if refill else {}),synthetic=True,physical=False,matched_frames=len(frames),before=reports[0],
                 after=reports[1],signal=result)
 
 
 if __name__=='__main__':
     from check117_voice import run as launch
     action,n=sys.argv[1:]
-    if action=='run':
-        launch(n)
-    elif action=='compare':
-        print(json.dumps(compare(n),indent=2))
+    if action in ('run','refill120'):
+        launch(n,refill=action=='refill120')
+    elif action in ('compare','compare120'):
+        print(json.dumps(compare(n,refill=action=='compare120'),indent=2))
     else:
         raise ValueError('run or compare')
