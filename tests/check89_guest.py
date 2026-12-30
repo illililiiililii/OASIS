@@ -298,7 +298,9 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False):
+            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False):
+    if scan127 and not commit123:
+        raise ValueError('private voice credit test required')
     if commit123 and (worker105!='Worker' or not present109 or pressure102!='bt' or renderer!=56):
         raise ValueError('isolated committed guidance only')
     if fm49 and (renderer!=49 or pressure102 is not None or host92 or art or rows92 or worker105 or present109):
@@ -344,7 +346,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
                 from check102_extent import grow102
-                grow102(fs,dest,dll,original,worker='Commit123' if commit123 else worker105)
+                grow102(fs,dest,dll,original,worker='Scan127' if scan127 else 'Commit123' if commit123 else worker105)
             else:
                 grow(fs,dest,dll,original,profile=renderer)
         else:
@@ -385,6 +387,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     deep121=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeep')
     commit123=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommit')
     prime125=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrime')
+    scan127=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrimeScan')
     controls114=tag.startswith('mtls89renderExternal104RouteControls')
     if renderer==58 and not route108:
         raise ValueError('PC58 requires its own private route')
@@ -404,7 +407,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             if not (present109 and waiting107 and worker105=='Worker' and number.startswith('Voice')):
                 raise ValueError('requires isolated external guidance')
             token='VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice'
-            number=number.removeprefix(token+('CommitPrime' if prime125 else 'Commit' if commit123 else ''))
+            number=number.removeprefix(token+('CommitPrimeScan' if scan127 else 'CommitPrime' if prime125 else 'Commit' if commit123 else ''))
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
@@ -498,7 +501,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    voice_profile='prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117'
+    voice_profile='scan127' if scan127 else 'prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117'
     with (bench(voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
@@ -522,7 +525,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123)
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127)
         if external104:
             peer=(ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):
@@ -632,6 +635,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             if deep121:summary['deep121']=True
             if commit123:summary['commit123']=True
             if prime125:summary['prime125']=True
+            if scan127:summary['scan127']=True
         if edge:
             summary['edge89']=sample
             summary['probes89']=edges.finish()

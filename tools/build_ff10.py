@@ -136,7 +136,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     # Only the existing temporary mutual-TLS peer may compose the guidance
     # pressure fixture with the observed external music route. No desktop,
     # installation, device or reusable enrolled output is accepted here.
-    prime125 = _flow89 == 'prime125'
+    scan127 = _flow89 == 'scan127'
+    prime125 = scan127 or _flow89 == 'prime125'
     commit123 = prime125 or _flow89 == 'commit123'
     deep121 = commit123 or _flow89 == 'deep121'
     refill120 = deep121 or _flow89 == 'refill120'
@@ -546,6 +547,8 @@ void (*GetProcAddressW('''),
                     define('ce_aa_projection.c','OASIS_COMMIT123')
                 if prime125:
                     define('ce_aa_projection.c','OASIS_PRIME125')
+                if scan127:
+                    define('ce_aa_projection.c','OASIS_SCAN127')
                 if packed_worker106:
                     define('ce_aa_projection.c','OASIS_PACK106')
             if route_peer96:

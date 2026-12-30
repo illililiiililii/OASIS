@@ -2548,6 +2548,17 @@ next_block:
         (returned->dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))==(WHDR_DONE|WHDR_PREPARED) &&
         i30_projection_surface()==video->window;
 #endif
+#ifdef OASIS_SCAN127
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_CLOSED117) || !defined(OASIS_DEEP121) || !defined(OASIS_PRIME125)
+#error Only a closed eight-header guidance run may observe serial occupancy
+#endif
+    if (channels->pending[1] && channels->length[1]==640U) {
+        unsigned occupied=0;
+        for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
+            if (video->audio_output->slots[i].dwFlags&WHDR_INQUEUE) ++occupied;
+        o50(127,6,occupied,now<video->shared_audio_due ? (unsigned)(video->shared_audio_due-now) : 0);
+    }
+#endif
     if (now < video->shared_audio_due
 #ifdef OASIS_PRIME125
         && !(prompt92 && prime125(video,channels,now))
@@ -3777,8 +3788,14 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #endif
         if (w->rendered > 0 && can_paint && w->format) {
             const uint8_t *pixels = (const uint8_t *)(w->snapshot+1);
+#ifdef OASIS_SCAN127
+            o50(128,3,w->format,0);
+#endif
             int result = w->format==1 ? present_uyvy(video,w->snapshot,pixels)
                                       : present_i420(video,w->snapshot,pixels);
+#ifdef OASIS_SCAN127
+            o50(129,3,w->format,(unsigned)result);
+#endif
 #ifdef OASIS_PLANE89
 #ifdef OASIS_PACK106
             if (!result && w->format==1 && video->window &&
@@ -3960,7 +3977,14 @@ static int poll_worker(Projection *video)
         job->capacity = 0;
     }
 #endif
+#ifdef OASIS_SCAN127
+    o50(130,3,job->format,0);
+    const int accepted=paint_packet(video->wire,video,job->code,0,job->size+(job->code==DATA ? 10U : 2U));
+    o50(131,3,job->format,(unsigned)accepted);
+    return accepted;
+#else
     return paint_packet(video->wire, video, job->code, 0, job->size + (job->code == DATA ? 10U : 2U));
+#endif
 }
 #endif
 
