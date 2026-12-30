@@ -1,0 +1,255 @@
+{
+  "34": {
+    "mode": "verify",
+    "prior": null,
+    "walk": "b0f1b30345d95085f84670b5c888b70e1cbc7b483b6feb5174aea1e8ddb6591a",
+    "entry": "baa36ef7eaa93241dc98235ae4c9541d3d1102891ddeb7314d75cdf6aac83a2e",
+    "interrupts": 365830,
+    "vectors": 490107,
+    "thread_s": 270.15625,
+    "wall_s": 286.9952675,
+    "events": 369622,
+    "checked": 365830,
+    "source": "82f2be1f46fb85998d675d467bbe99b3fea48bf4561f995a68a2a7ccb6755da4",
+    "changes": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 2,
+        "bounds": [
+          321,
+          16,
+          323,
+          17
+        ]
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 192,
+        "bounds": [
+          249,
+          21,
+          262,
+          45
+        ]
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 159,
+        "bounds": [
+          249,
+          21,
+          263,
+          45
+        ]
+      }
+    ]
+  },
+  "35": {
+    "mode": "base",
+    "prior": null,
+    "thread_s": 294.234375,
+    "wall_s": 314.8951913,
+    "events": 345493,
+    "source": "6aa3e31c883b5910b2a948f8d08327efa6de513ea6beb72ba34f5244ac9df1e9",
+    "changes": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 0,
+        "bounds": null
+      }
+    ]
+  },
+  "pair": {
+    "first": {
+      "source": "6aa3e31c883b5910b2a948f8d08327efa6de513ea6beb72ba34f5244ac9df1e9",
+      "number": 35,
+      "boot": {
+        "first_lcd_frame": 20.51,
+        "navigation_ready": 229.225
+      },
+      "start_to_ready": 246.854,
+      "input_to_change_ms": [
+        3802.741,
+        3596.849,
+        6237.429,
+        2728.774,
+        8691.693,
+        5724.081
+      ],
+      "input_to_target_ms": [
+        3841.309,
+        12372.234,
+        6272.201,
+        2728.774,
+        8726.99,
+        5724.081
+      ],
+      "guest_ticks_32768": [
+        181164,
+        503115,
+        258760,
+        122435,
+        415809,
+        257713
+      ],
+      "controls_cpu_s": 54.8593
+    },
+    "second": {
+      "source": "82f2be1f46fb85998d675d467bbe99b3fea48bf4561f995a68a2a7ccb6755da4",
+      "number": 34,
+      "boot": {
+        "first_lcd_frame": 19.71,
+        "navigation_ready": 214.317
+      },
+      "start_to_ready": 232.747,
+      "input_to_change_ms": [
+        2450.721,
+        1937.849,
+        4914.15,
+        2054.135,
+        6092.848,
+        4452.548
+      ],
+      "input_to_target_ms": [
+        2484.94,
+        7100.35,
+        4950.609,
+        2087.609,
+        6092.848,
+        4452.548
+      ],
+      "guest_ticks_32768": [
+        168840,
+        502849,
+        258498,
+        116407,
+        415286,
+        255616
+      ],
+      "controls_cpu_s": 51.4845
+    },
+    "changes": [
+      {
+        "step": 0,
+        "name": "home",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 1,
+        "name": "radio",
+        "changed": 2,
+        "bounds": [
+          321,
+          16,
+          323,
+          17
+        ]
+      },
+      {
+        "step": 2,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 3,
+        "name": "position",
+        "changed": 192,
+        "bounds": [
+          249,
+          21,
+          262,
+          45
+        ]
+      },
+      {
+        "step": 4,
+        "name": "radio",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 5,
+        "name": "menu",
+        "changed": 0,
+        "bounds": null
+      },
+      {
+        "step": 6,
+        "name": "position",
+        "changed": 159,
+        "bounds": [
+          249,
+          21,
+          263,
+          45
+        ]
+      }
+    ]
+  }
+}
