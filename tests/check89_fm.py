@@ -36,10 +36,27 @@ class FM(Touch46):
         self.stable_from=None
         self.fm_seen=False
         self.fm_tap=None
+        # Timestamp only virtual tuner exchanges. Never send, retry, or
+        # fabricate a reply when the model does not implement a command.
+        self.tuner_events=[]
+        self.snapshots=[]
+        radio=self.micom.radio
+        receive=radio.receive
+        def observe(request):
+            result=receive(request)
+            if request and request[0] in radio.BANDS and len(self.tuner_events)<512:
+                self.tuner_events.append([self.clock_ticks(),request.hex(' '),
+                                          result[2] if result else None])
+            return result
+        radio.receive=observe
 
     def launch_ready(self,pic):
         now=self.clock_ticks()
         if not hasattr(self,'first_home_tick'):self.first_home_tick=now
+        state=[self.micom.radio.status_reports,
+               self.uart.output.count(b'I30_HOME radio snapshot received'),pic.crop(CARD)==self.fmhome.crop(CARD)]
+        if not self.snapshots or self.snapshots[-1][1:]!=state:
+            self.snapshots.append([now,*state])
         if now-self.first_home_tick>10*v.GUEST_TICKS_PER_SECOND:
             self.stop_reason='absent-initial-station'
             self.report_key('absent-initial-station')
@@ -113,6 +130,7 @@ class FM(Touch46):
         radio=self.micom.radio
         obs=dict(physical=False,phase=self.phase,stop=self.stop_reason,
                  tuner=radio.report(),selected=radio.selected,
+                 timeline=self.tuner_events,home_state=self.snapshots,
                  received=self.uart.output.count(b'I30_HOME radio snapshot received'),
                  radio_commands=[q for q in self.micom.exchanges if q[:2] in ('71','81','82')],
                  frames=self.phone_port.acks,events=self.history)

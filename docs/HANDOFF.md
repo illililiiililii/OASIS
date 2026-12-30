@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- FM1182 최신 PC63의 11화면과 121 ACK, 같은 AA 복귀 통과. 최초 실패 기록 유지. deep121ce1 실행 중.
+
 - VoiceRefill1 완료. wave120-output.json과 장치 1 기준의 3단계 PCM 해시 모두 일치. fm118ce2 및 deep121 사전 검사 확인.
 
 - 02:37 KST astra92/refill120ce1.out·err, astra62/mtls89renderExternal104WaitPresentWorkerVoiceRefill1 처리 중. 가상 CE 추가 실행 금지.
