@@ -1,0 +1,32 @@
+{
+  "resource": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab",
+  "phone": false,
+  "body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+  "reference": "av95-10",
+  "profile": "media96",
+  "ready_s": 182.814,
+  "legacy_mismatch": [
+    "dmb",
+    "dmb-current"
+  ],
+  "accepted_bodies": 12,
+  "planes": "066fd4b43f2eaa1566cde09d34ac761d7e9d916f92ca632d0af3dc04e88be7c7",
+  "notices": {
+    "dmb": {
+      "pixels": 48,
+      "underlay_visible": 0,
+      "black": 0,
+      "body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+      "frame": "dc0fd82a3d4733618e5319b14ed74fb4d6d2b47303d6c98abb350b07dea21f53"
+    },
+    "dmb-current": {
+      "pixels": 48,
+      "underlay_visible": 0,
+      "black": 0,
+      "body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+      "frame": "30143eac7c363641ebef5b07841ab94bcacaa3ea79a1c278ebde70b2c0f12413"
+    }
+  },
+  "rf_signal": false,
+  "underlay_changed": true
+}
