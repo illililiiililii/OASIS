@@ -1,5 +1,7 @@
 # 다음 작업
 
+- controls114bt2 중복 금지. 외부 음악 경로 검산 후 순정 안내·SPDIF의 CE 출력 구분을 읽기 전용 확인. 신규 GSW 실물 대기는 FIELD에서 관리.
+
 - astra92/controls114bt2.out·err, astra62/mtls89renderExternal104RouteControls2를 우선 확인. check114_external 2 진행 중 중복 실행 금지. check104_signal.audit('2',route108=True,controls114=True) 검산 및 화면 대조 후 별도 보고.
 
 - O110 other와 map clock 이후 fresh entry 미발생. 취소된 지도 갱신의 수명과 표시권을 분리하고 기존 조작 검사를 유지한다.
