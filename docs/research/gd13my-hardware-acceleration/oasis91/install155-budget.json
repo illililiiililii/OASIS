@@ -1,0 +1,120 @@
+{
+  "physical": false,
+  "installed": false,
+  "admission": false,
+  "verified_previous": {
+    "base": {
+      "bytes": 15872,
+      "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+    },
+    "enhanced": {
+      "bytes": 15872,
+      "sha256": "baf962a461af4dc14248fae922e33db74bc86cdff7cb1602e8af33492e0e8c4c"
+    }
+  },
+  "scope": "enhanced model only",
+  "stage_order": [
+    "install-prepared",
+    "install-applied",
+    "restore-prepared",
+    "restore-applied"
+  ],
+  "scenarios_clusters": {
+    "sw-268288": {
+      "settings_bytes": 15360,
+      "driver_bytes": 268288,
+      "added_clusters": 0,
+      "incremental": [
+        1226,
+        227,
+        2711,
+        256
+      ],
+      "with_second_settings": [
+        1196,
+        197,
+        2681,
+        226
+      ],
+      "with_second_driver": [
+        702,
+        -297,
+        2187,
+        -268
+      ],
+      "max_extra_file_bytes": 116224
+    },
+    "sw-268800": {
+      "settings_bytes": 15360,
+      "driver_bytes": 268800,
+      "added_clusters": 0,
+      "incremental": [
+        1225,
+        226,
+        2710,
+        255
+      ],
+      "with_second_settings": [
+        1195,
+        196,
+        2680,
+        225
+      ],
+      "with_second_driver": [
+        700,
+        -299,
+        2185,
+        -270
+      ],
+      "max_extra_file_bytes": 115712
+    },
+    "runtime-268288": {
+      "settings_bytes": 16384,
+      "driver_bytes": 268288,
+      "added_clusters": 1,
+      "incremental": [
+        1225,
+        226,
+        2710,
+        255
+      ],
+      "with_second_settings": [
+        1193,
+        194,
+        2678,
+        223
+      ],
+      "with_second_driver": [
+        701,
+        -298,
+        2186,
+        -269
+      ],
+      "max_extra_file_bytes": 115712
+    },
+    "runtime-268800": {
+      "settings_bytes": 16384,
+      "driver_bytes": 268800,
+      "added_clusters": 1,
+      "incremental": [
+        1224,
+        225,
+        2709,
+        254
+      ],
+      "with_second_settings": [
+        1192,
+        193,
+        2677,
+        222
+      ],
+      "with_second_driver": [
+        699,
+        -300,
+        2184,
+        -271
+      ],
+      "max_extra_file_bytes": 115200
+    }
+  }
+}
