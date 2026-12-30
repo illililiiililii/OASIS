@@ -1,0 +1,328 @@
+{
+  "profile": "PC52 ring95",
+  "phone": [
+    [
+      "inactive",
+      37
+    ],
+    [
+      "quiet",
+      1
+    ],
+    [
+      "concurrent",
+      91
+    ],
+    [
+      "inactive",
+      41
+    ],
+    [
+      "quiet",
+      1
+    ],
+    [
+      "concurrent",
+      28
+    ]
+  ],
+  "manual_resume": true,
+  "release_count": 0,
+  "guidance_player_seen": true,
+  "touch_to_next_lcd_ms": [
+    193,
+    257
+  ],
+  "normal": {
+    "bt": 3817,
+    "ce": 65,
+    "device": 3838,
+    "bt_out": 3815,
+    "ce_out": 23,
+    "both_out": 0
+  },
+  "moments_s": {
+    "play_to_first_pair": 2.227,
+    "last_bt_to_ce": 2.887,
+    "ce_end_to_manual": 40.543,
+    "manual_to_first_pair": 2.697
+  },
+  "fast": {
+    "guest": 18,
+    "period": 7,
+    "endpoint_period_ms": 10.0,
+    "observations": {
+      "span_ms": 4985.449,
+      "reads": 454,
+      "ce": 303,
+      "endpoint": 106,
+      "simultaneous": 106,
+      "overlap_by_sample_offset": [
+        103,
+        106,
+        106,
+        106,
+        106,
+        106,
+        106,
+        106,
+        105,
+        93,
+        76,
+        58,
+        46
+      ],
+      "median_poll_ms": 10.413,
+      "max_poll_ms": 43.483,
+      "gaps": 22,
+      "gaps_over_100ms": 17,
+      "longest": {
+        "span_ms": 392.953,
+        "absent": 35,
+        "absent_span_ms": 372.005,
+        "ce_only": 8,
+        "max_poll_ms": 20.205
+      }
+    },
+    "whole_window": {
+      "seconds": 240.175,
+      "media_bytes": 257920,
+      "guide_bytes": 0,
+      "host_blocks": 93,
+      "host_block_ms": 20,
+      "output_errors": 0
+    },
+    "acoustic_measurement": false
+  },
+  "pcm": {
+    "dma_bytes": 257920,
+    "buffers": 31,
+    "active_frames": 70181,
+    "partial_blocks": 31,
+    "padded": 19099,
+    "nonzero_blocks": 52,
+    "host_blocks": 93,
+    "source_drops": 0,
+    "reset_discard": 0,
+    "output_errors": 0
+  },
+  "first": {
+    "guest_rate": 0.27456,
+    "wall_s": 108.24,
+    "lcd_delta": 396.0,
+    "video_delta": 395,
+    "main": {
+      "cpu_pct": 103.532,
+      "source": "process_cpu",
+      "ui_pct": 3.161,
+      "heaviest_pct": 97.57,
+      "handles": [
+        525,
+        529
+      ],
+      "threads": [
+        26,
+        27
+      ],
+      "rss_mib": [
+        900.27,
+        902.57
+      ],
+      "minimized": 0
+    },
+    "host_load_pct": [
+      51.6,
+      25.0,
+      51.2,
+      25.6,
+      26.8,
+      20.1,
+      18.5,
+      17.1,
+      49.7,
+      44.2,
+      40.6,
+      46.2
+    ],
+    "output": {
+      "bt": 2115,
+      "ce": 0,
+      "device": 2114,
+      "bt_out": 2114,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    "decoded_per_wall_s": 3.649
+  },
+  "resumed": {
+    "guest_rate": 0.33545,
+    "wall_s": 87.676,
+    "lcd_delta": 378.0,
+    "video_delta": 379,
+    "main": {
+      "cpu_pct": 103.132,
+      "source": "process_cpu",
+      "ui_pct": 3.226,
+      "heaviest_pct": 97.322,
+      "handles": [
+        524,
+        533
+      ],
+      "threads": [
+        27,
+        28
+      ],
+      "rss_mib": [
+        901.72,
+        901.83
+      ],
+      "minimized": 0
+    },
+    "host_load_pct": [
+      47.3,
+      27.4,
+      63.5,
+      12.2,
+      29.6,
+      12.8,
+      9.8,
+      9.3,
+      14.8,
+      19.6,
+      22.2,
+      20.2
+    ],
+    "output": {
+      "bt": 1702,
+      "ce": 0,
+      "device": 1701,
+      "bt_out": 1701,
+      "ce_out": 0,
+      "both_out": 0
+    },
+    "decoded_per_wall_s": 4.323
+  },
+  "resources": {
+    "sample": 14,
+    "session": 18,
+    "sha256": "a06218fce8fc638a681036dfb095b8291e0a3341ed253fba5c69c1bc8e197235",
+    "observations": 338,
+    "wall_s": 409.762,
+    "max_probe_step": 1.423,
+    "guest_rate": 0.289,
+    "lcd_delta": 1560.0,
+    "video_delta": 1560,
+    "ui_fps": 3.836,
+    "main": {
+      "cpu_pct": 103.376,
+      "source": "process_cpu",
+      "ui_pct": 3.188,
+      "heaviest_pct": 97.385,
+      "handles": [
+        524,
+        533
+      ],
+      "threads": [
+        25,
+        28
+      ],
+      "rss_mib": [
+        900.2,
+        903.35
+      ],
+      "minimized": 0,
+      "endpoints": {
+        "handles": [
+          529,
+          525
+        ],
+        "threads": [
+          26,
+          26
+        ],
+        "gdi": [
+          49,
+          49
+        ],
+        "user": [
+          63,
+          63
+        ],
+        "private": [
+          980455424,
+          981409792
+        ]
+      },
+      "gdi": [
+        49,
+        51
+      ],
+      "user": [
+        63,
+        63
+      ],
+      "private": [
+        980455424,
+        984006656
+      ]
+    },
+    "levels": {
+      "cpu_pct": 2.833,
+      "source": "process_cpu",
+      "ui_pct": 1.762,
+      "heaviest_pct": 1.762,
+      "handles": [
+        289,
+        291
+      ],
+      "threads": [
+        6,
+        8
+      ],
+      "rss_mib": [
+        53.81,
+        53.85
+      ],
+      "minimized": 0,
+      "endpoints": {
+        "handles": [
+          291,
+          291
+        ],
+        "threads": [
+          7,
+          7
+        ],
+        "gdi": [
+          45,
+          45
+        ],
+        "user": [
+          46,
+          46
+        ],
+        "private": [
+          29728768,
+          29716480
+        ]
+      },
+      "gdi": [
+        45,
+        47
+      ],
+      "user": [
+        46,
+        46
+      ],
+      "private": [
+        29683712,
+        29761536
+      ]
+    },
+    "guest_log_s": [
+      2605.99,
+      3012.59
+    ],
+    "extended": true
+  }
+}

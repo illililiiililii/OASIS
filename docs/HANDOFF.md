@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [11시 안내음 실폰 관찰](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). live18 유지. 40.543초 자동 재개 실패, 직접 누른 뒤 2.697초에 출력 재감지.
+
 - 91 · [PC 복호 평면 전송 실험](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). 5,184장 일치 및 192세션 자원 반환. PC52 기본 동작 유지.
 
 - 91 · [안내음 후보 실행기](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 추가. live18은 기존 ring95 유지. 실폰 중복 실행 금지.
