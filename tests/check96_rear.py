@@ -17,7 +17,11 @@ def boot(key):
     assert scenarios.contact(key)==DESKTOP_CONTACT93
     if key in scenarios.MATCH96:
         assert key not in scenarios.STATUS93 and key not in scenarios.PAINT
-        if key==scenarios.MEDIA_CONTROL96:
+        if key==scenarios.LINEAR97:
+            from check97_rollback_layout import TEST,expected_layout
+            assert key==TEST and scenarios.PROFILES[key]==('normalenhanced','linear','26','path')
+            expected_layout()
+        elif key==scenarios.MEDIA_CONTROL96:
             assert scenarios.PROFILES[key]==('enhanced','media95','26','path')
         else:
             assert scenarios.PROFILES[key][1:]==('original','26','path')

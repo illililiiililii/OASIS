@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC54 20개 조작 audit 1과 실제 라벨 확인 후 check96_rear Matched97A010UndoLinear26 → check96_matched 동일 키 → 결과 보관 및 check96_copy_window. 첫 8쌍은 변경하지 않는다.
+
 - check97_route_session audit 1 후 변경된 PC54 라벨 육안 확인. 같은 복원본의 미디어 연속 배치를 별도 RAM에서 비교하고 실기 설치는 계속 보류한다.
 
 - 개선형 정상 메뉴 복원본은 초기 DMA 124개가 검정이다. 끝까지 원본 시점의 전체 전경 및 복귀를 검사한 후 check97_route_session run 1을 별도 진행한다.

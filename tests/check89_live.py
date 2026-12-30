@@ -176,7 +176,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
              (tag,at) in (('compare89syncDesktop95Media26','26'),('compare89syncDesktop95Media20','20'),
                            ('compare89syncMatched96A010Media26','26')) and
              (profile,trace,panel)==('enhanced','trace','path'))
-    assert normal90 or media95 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
+    linear97=(replay and (profile,mode,at,trace,panel,tag)==
+              ('normalenhanced','linear','26','trace','path','compare89syncMatched97A010UndoLinear26'))
+    assert linear97 or normal90 or media95 or mode=='original' or (profile=='visit' and mode in ('linear','cuts','shift89','early89')) or (profile,mode) in (('enhanced','hot'),('enhanced','compact'),('enhanced','front'),('enhanced','boot'),('base','basic'))
     assert lab.disk_usage(lab.WORK).free>10<<30 and all(lab.file_hash(p)==PINS[p] for p in (ROM,lab.CLOCK))
     os.environ['GD13MY_CLOCK_DLL']=str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND=4500000
@@ -206,6 +208,9 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             sectors,proof,app=overlay(image,parts,sectors,app)
         elif mode!='original':
             sectors,proof=relocate(image,parts,sectors,mode,app)
+            if linear97:
+                from check97_rollback_layout import expected_layout
+                assert json.loads(json.dumps(proof))==expected_layout()
         if paint_tag in STATUS93:
             if not replay or (profile,mode,at,panel)!=STATUS93[paint_tag]:
                 raise ValueError('isolated PC52 camera comparison only')

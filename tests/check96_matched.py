@@ -38,7 +38,11 @@ def audit(key):
     assert (meta['profile'],meta['mode'],str(meta['at']//1000000),'path')==MATCH96[key]
     assert meta['at']==26000000 and meta['trace']=='trace' and meta['operator89']=='device-poll'
     assert meta['preference']==PREF and meta['physical'] is False
-    if key==MEDIA_CONTROL96:
+    from check89_sync import LINEAR97
+    if key==LINEAR97:
+        from check97_rollback_layout import same_input,expected_layout
+        same_input(meta,expected_layout())
+    elif key==MEDIA_CONTROL96:
         check_pair(meta)
     else:
         assert meta['layout_proof'] is None

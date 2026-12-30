@@ -63,6 +63,9 @@ MATCH96={'Matched96'+label+'26':(profile,'original','26','path')
 # Separate RAM-only paired candidate. Identical A010 binaries and FAT chain.
 MEDIA_CONTROL96='Matched96A010Media26'
 MATCH96[MEDIA_CONTROL96]=('enhanced','media95','26','path')
+# Original normal-menu rollback, single contiguous media file in private RAM.
+LINEAR97='Matched97A010UndoLinear26'
+MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
 PROFILES.update(MATCH96)
 
 # Separate fixture. Keep all previous consent trials and failures intact.

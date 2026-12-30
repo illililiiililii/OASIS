@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · Matched97A010UndoLinear26은 사전 검사만 완료. astra92/pref97manual1.out 및 wave97all.err 진행 확인. CE가 비기 전 중복 부팅 금지.
+
 - OASIS 91 · 정상 메뉴 개선형 복원본 119개 일치하나 검정 187개, 전경 20.649963초, FAT 1171섹터, P0 실패. rear97-io.json 참고. astra92/pref97manual1.out에서 PC54 조작 run 1, wave97all.err에서 ARM 시험 진행 중.
 
 - OASIS 91 · CE WaveOut은 재사용 전에 DONE과 INQUEUE를 함께 확인한다. PC54 사설 디스크 검사 125/127파일, 260096바이트 통과. astra92/wave97all.err 전체 회귀와 rear96matcheda010undoenhanced1.out 복원본 관찰 중.
