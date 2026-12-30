@@ -6,7 +6,7 @@ from check97_both import AHEAD,PAIR,DRAIN,BOTH,trial,AudioPreemption
 from check96_start import FIELDS,validate
 
 
-def one(arm,slots,wake,kind,amount,*,video=False,boundary=False):
+def one(arm,slots,wake,kind,amount,*,video=False,boundary=False,long=False):
     if not __debug__ or slots not in (4,9,10):raise ValueError('fixed test depths only')
     assert kind in ('REJECT94','HOLD95')
     args=[AHEAD,PAIR,DRAIN,BOTH,'-DTRACE_BUSY96',f'-DDEPTH140={slots}',f'-D{kind}={amount}']
@@ -20,6 +20,9 @@ def one(arm,slots,wake,kind,amount,*,video=False,boundary=False):
     if boundary:
         if slots!=10:raise ValueError('private ten-slot boundary comparison only')
         args.append('-DOASIS_BOUNDARY151')
+    if long:
+        if not boundary:raise ValueError('long prompt requires boundary protection')
+        args.append('-DOASIS_LONG152')
     if video:
         assert slots>4 and kind=='REJECT94' and amount==5 and wake==48
         args.extend(('-DFRESH100','-DVIDEO101'))
@@ -53,7 +56,7 @@ def one(arm,slots,wake,kind,amount,*,video=False,boundary=False):
                 first=list(raw[15:offset]),returned=first,second=second,unspent=remaining)
 
 
-def run(slots,*,boundary=False):
+def run(slots,*,boundary=False,long=False):
     arm=AudioPreemption()
     baseline=(DOC/'both97.json').read_bytes().replace(b'\r\n',b'\n')
     assert sha256(baseline).hexdigest()==REFERENCE
@@ -61,7 +64,7 @@ def run(slots,*,boundary=False):
     assert len(rows)==len({(r['wake'],r['kind'],r['amount']) for r in rows})==36
     data=[]
     for r in sorted(rows,key=lambda x:(x['kind']!='REJECT94',-x['amount'])):
-        item=one(arm,slots,r['wake'],r['kind'],r['amount'],boundary=boundary)
+        item=one(arm,slots,r['wake'],r['kind'],r['amount'],boundary=boundary,long=long)
         if slots==4:
             assert all(item[k]==r[k] for k in ('counts','returned','second'))
         data.append(item)

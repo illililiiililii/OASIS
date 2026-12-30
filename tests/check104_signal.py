@@ -44,9 +44,9 @@ def stream(data,*,route108=False,burst=False):
     sizes=(640,)*12
     if burst:
         from check150_burst import SIZES,INTERVAL
-        assert not route108 and data['variant136'] in ('Burst','Last','Bound')
+        assert not route108 and data['variant136'] in ('Burst','Last','Bound','Wide','Front')
         peer=data['external']
-        sizes=SIZES if data['variant136']=='Burst' else SIZES[::-1]
+        sizes=SIZES if data['variant136'] in ('Burst','Front') else SIZES[::-1]
         assert tuple(peer['payload_bytes'])==sizes and peer['sent']==len(SIZES)==12
         assert peer['min_interval_ticks']==INTERVAL
         ticks=[t for t,_ in peer['prompt']]
@@ -149,7 +149,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('queue132',False) is queue132
     assert data.get('nine135',False) is nine135
     assert data.get('variant136','')==extra
-    if extra in ('Lease','Ten','Fair','Recycle','Look','Burst','Last','Bound') or panel:
+    if extra in ('Lease','Ten','Fair','Recycle','Look','Burst','Last','Bound','Wide','Front') or panel:
         proof=data['renderer']['lease141']
         assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra in ('Fair','Recycle','Look') else 268288)
         assert sum(n for _,n in proof['usb'])==(525 if extra in ('Fair','Recycle','Look') else 524)
@@ -183,7 +183,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         with Image.open(folder/('nav-'+e['name']+'.png')) as pic:
             assert pic.size==(800,480) and pic.mode=='RGB'
             assert sha256(HEADER+pic.tobytes()).hexdigest()==e['image']
-    credits=stream(data,route108=route108,burst=extra in ('Burst','Last','Bound'))
+    credits=stream(data,route108=route108,burst=extra in ('Burst','Last','Bound','Wide','Front'))
     raw=(folder/'pilot44100.pcm').read_bytes()
     assert data['wave_pcm']==[[44100,len(raw),sha256(raw).hexdigest()]]
     assert sum(n for _,op,hz,n in data['wave'] if op==9 and hz==44100)==len(raw)

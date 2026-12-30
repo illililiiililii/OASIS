@@ -2008,7 +2008,22 @@ static int prime125(const Projection *v,const I30TrialChannels *c,uint64_t now)
     if (!owned_prompt_header96(v,c) || v->busy_deadline || v->waiting_header95 ||
         v->returned96 || v->priming95 || v->shared_audio_due<=now ||
         v->shared_audio_due-now>SHARED_AUDIO_PERIOD_MS || c->pending[1]!=1 ||
+#ifdef OASIS_LONG152
+#if !defined(OASIS_BOUNDARY151) || !defined(OASIS_SERIAL128)
+#error Requires the serial ownership and ordered long-packet credit checks
+#endif
+        /* Full mixer already established by owned_prompt_header96. A
+         * decoded block in the middle of an authenticated 2 KiB message
+         * can use the same free serial header as a short prompt. Never
+         * prime a partial sample, the tail timer or a second packet. */
+        !((c->length[1]==640U && c->offset[1]==640U) ||
+          (c->length[1]==2048U && c->offset[1] && c->offset[1]<=2048U &&
+           !(c->offset[1]&1U) && c->guide_bytes==2048U &&
+           c->guide_head<PROMPT_DEPTH59 && c->guide_size[c->guide_head]==2048U)) ||
+        c->audio.resampler.phase ||
+#else
         c->length[1]!=640U || c->offset[1]!=640U || c->audio.resampler.phase ||
+#endif
         i30_projection_surface()!=v->window) return 0;
     const I30Playback *out=v->audio_output;
     unsigned queued=0;

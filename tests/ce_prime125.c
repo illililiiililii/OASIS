@@ -41,6 +41,12 @@ int exercise(void)
             const int expected=(used==last || used==two || used==three);
 #endif
             if (prime125(&v,c,100)!=expected) return 2;
+#ifdef OASIS_LONG152
+            c->length[1]=c->guide_bytes=c->guide_size[0]=2048;
+            if (prime125(&v,c,100)!=expected) return 15;
+            c->length[1]=640;
+            c->guide_bytes=c->guide_size[0]=0;
+#endif
             device.submitted_mask=device.prepared;
             if (prime125(&v,c,100)) return 3;
             for (unsigned i=0;i<n;++i)
@@ -67,6 +73,24 @@ int exercise(void)
     REJECT125(c->ack_failed,1,0);
     REJECT125(c->audio.resampler.phase,1,0);
     REJECT125(device.submitted_mask,0,device.prepared);
+#ifdef OASIS_LONG152
+    c->length[1]=c->guide_bytes=c->guide_size[0]=2048;
+    for (unsigned k=0;k<2052;++k) {
+        c->offset[1]=k;
+        if (prime125(&v,c,119)!=(k>0 && k<=2048 && !(k&1))) return 16;
+    }
+    c->offset[1]=1920;
+    REJECT125(c->guide_head,PROMPT_DEPTH59,0);
+    REJECT125(c->guide_size[0],512,2048);
+    REJECT125(c->guide_bytes,2046,2048);
+    REJECT125(c->audio.resampler.phase,1,0);
+    REJECT125(c->pending[1],2,1);
+    REJECT125(c->audio.queue.used[1],0,I30_MIX_BLOCK_BYTES);
+    REJECT125(v.audio_focused,0,1);
+    REJECT125(v.output_preempted,1,0);
+    c->length[1]=c->offset[1]=640;
+    c->guide_bytes=c->guide_size[0]=0;
+#endif
 #ifdef OASIS_FAIR144
     if (!prime125(&v,c,119)) return 8;
     v.state=STREAMING;

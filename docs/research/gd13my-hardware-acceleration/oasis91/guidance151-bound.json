@@ -1,0 +1,113 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "automatic_resume": false,
+  "variant": "Bound",
+  "trial": 1,
+  "expected_ms": 680,
+  "guide": [
+    {
+      "bytes": 640,
+      "ack_ms": 14.648,
+      "writes": 1,
+      "remaining_bytes": 0
+    },
+    {
+      "bytes": 640,
+      "ack_ms": 9.125,
+      "writes": 2,
+      "remaining_bytes": 0
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 151.703,
+      "writes": 5,
+      "remaining_bytes": 128
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 75.714,
+      "writes": 8,
+      "remaining_bytes": 256
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 114.746,
+      "writes": 11,
+      "remaining_bytes": 384
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 78.43,
+      "writes": 14,
+      "remaining_bytes": 512
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 137.726,
+      "writes": 18,
+      "remaining_bytes": 0
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 90.912,
+      "writes": 21,
+      "remaining_bytes": 128
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 107.3,
+      "writes": 24,
+      "remaining_bytes": 256
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 78.369,
+      "writes": 27,
+      "remaining_bytes": 384
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 140.808,
+      "writes": 30,
+      "remaining_bytes": 512
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 81.36,
+      "writes": 34,
+      "remaining_bytes": 0
+    }
+  ],
+  "accepted": 34,
+  "refused": 0,
+  "at_stop": 34,
+  "reset_discard": 0,
+  "pending": 0,
+  "samples": {
+    "waveout": {
+      "frames": 39795,
+      "span_ms": 902.381,
+      "internal_zero_ms": 52.812,
+      "hash": "722b3dc64aa21ccdf804ab08f526a76667181463d838919058ac017feeec35fa"
+    },
+    "dma": {
+      "frames": 39794,
+      "span_ms": 902.358,
+      "internal_zero_ms": 52.789,
+      "hash": "37f1b524fb968b031587a484f77d39c27a70a14edf888a6a3ad2f02e1a87fa9c"
+    },
+    "post_dma": {
+      "frames": 43312,
+      "span_ms": 902.333,
+      "internal_zero_ms": 52.833,
+      "hash": "ced0b2c99d6668ad925354ba16d9a4de048776bcbc8456dd1d592200414eff06"
+    }
+  },
+  "continuous": false,
+  "matched_lcd": 30,
+  "max_gap_ms": 223.206,
+  "concurrent": 7,
+  "goodbye_ms": 92.682,
+  "passed": false
+}

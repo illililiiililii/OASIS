@@ -7,8 +7,8 @@ from check150_burst import SIZES
 
 
 def inspect(n,variant="Burst"):
-    if variant not in ("Burst","Last","Bound"):raise ValueError(variant)
-    sizes=SIZES if variant=="Burst" else SIZES[::-1]
+    if variant not in ("Burst","Last","Bound","Wide","Front"):raise ValueError(variant)
+    sizes=SIZES if variant in ("Burst","Front") else SIZES[::-1]
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('completed numbered CE trial only')
     folder=ROOT/(PREFIX+variant+n)

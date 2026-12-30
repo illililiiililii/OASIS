@@ -18,7 +18,7 @@ class LongPrompt(unittest.TestCase):
         self.assertRaises(ValueError,packets,sample,(2048,)*12)
 
     def test_trial_names(self):
-        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151')]:
+        for label,profile in [('Burst','ten143'),('Last','ten143'),('Bound','boundary151'),('Wide','long152'),('Front','long152')]:
             self.assertEqual(variant(PREFIX+label+'1'),(label,profile))
             for bad in ('','-1','１','1e2'):
                 self.assertRaises(ValueError,variant,PREFIX+label+bad)
