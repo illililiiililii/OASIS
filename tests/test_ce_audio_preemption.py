@@ -521,13 +521,19 @@ class AudioPreemption(unittest.TestCase):
                      '-DOASIS_QUEUE132','-DOASIS_NINE135')
         self.serial_ring('-DOASIS_QUEUE132','-DOASIS_NINE135')
 
-    def serial_ring(self,*depth):
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_full_wave_ring_bounds_display_deferral(self):
+        for slots in [(),('-DOASIS_NINE135',)]:
+            self.serial_ring('-DOASIS_QUEUE132','-DOASIS_FAIR144',*slots,gate_only=True)
+
+    def serial_ring(self,*depth,gate_only=False):
         from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
         flags=(*FLAGS,AHEAD,PAIR,DRAIN,'-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
                '-DOASIS_RETIRE100','-DOASIS_BOTH97','-DOASIS_OPEN87','-DOASIS_LATE71',
                '-DOASIS_RESUME61','-DOASIS_PEER70','-DOASIS_GUIDE60','-DI30_RUNTIME_ACCELERATION',
                '-DI30_VID1_STREAM23','-DOASIS_SERIAL128',*depth)
         self.run_arm('ce_prime125.c',*flags)
+        if gate_only:return
         serial=(*flags,'-DOASIS_PRIME125','-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_TEST_SLOTS93',
                 '-DOASIS_PLAYBACK_FOUR','-DOASIS_REFILL120','-DOASIS_COMMIT123','-DOASIS_FIXTURE123',
                 '-DSERIAL126')

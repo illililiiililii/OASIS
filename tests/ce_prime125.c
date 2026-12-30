@@ -67,5 +67,43 @@ int exercise(void)
     REJECT125(c->ack_failed,1,0);
     REJECT125(c->audio.resampler.phase,1,0);
     REJECT125(device.submitted_mask,0,device.prepared);
+#ifdef OASIS_FAIR144
+    if (!prime125(&v,c,119)) return 8;
+    v.state=STREAMING;
+    v.granted_focus=PROJECTED;
+    v.busy_deadline=350;
+    v.shared_audio_time=100;
+    v.shared_audio_tick=0xfffffff8U;
+    for (unsigned i=0;i<n;++i) device.slots[i].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+    for (unsigned i=0;i<n;++i) {
+        device.cursor=i;
+        for (unsigned dt=0;dt<=251;++dt)
+            if (defer_present144(&v,v.shared_audio_tick+dt)!=(dt<20)) return 9;
+        for (unsigned j=0;j<n;++j) {
+            device.slots[j].dwFlags=WHDR_DONE|WHDR_PREPARED;
+            if (defer_present144(&v,0)) return 10;
+            device.slots[j].dwFlags|=WHDR_INQUEUE;
+            if (defer_present144(&v,0)) return 11;
+            device.slots[j].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+        }
+    }
+#define NO144(field,value,orig) do { field=value; if(defer_present144(&v,0)) return 12; field=orig; } while (0)
+    NO144(v.output_preempted,1,0);
+    NO144(v.busy_deadline,359,350);
+    NO144(v.audio_focused,0,1);
+    NO144(v.granted_focus,NATIVE,PROJECTED);
+    NO144(v.guidance_session,38,37);
+    NO144(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+    NO144(v.close_pending,1,0);
+    NO144(v.goodbye_sent,1,0);
+    NO144(v.revoked_inflight,2,0);
+    NO144(c->length[1],2048,640);
+    NO144(c->pending[1],2,1);
+    NO144(c->pending[0],1,0);
+    NO144(c->ack_failed,1,0);
+    NO144(device.submitted_mask,0,device.prepared);
+    return writes || credits || !defer_present144(&v,0);
+#else
     return writes || credits || !prime125(&v,c,119);
+#endif
 }

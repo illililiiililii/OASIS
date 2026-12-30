@@ -8,13 +8,15 @@ from check104_signal import audit
 from check112_audit import changes,fetch,ENTRY,map_match,home_target,unconnected
 
 
-def compare(n,*,panel=False):
+def compare(n,*,panel=False,ten=False):
+    if ten and not panel:raise ValueError('private PC63 panel only')
     if panel:
-        from check136_profiles import PANEL142
+        from check136_profiles import PANEL142,PANEL145
         signal=audit(n,route108=True,controls114=True,waiting=True,present109=True,
                      worker='Worker',guidance117=True,refill120=True,deep121=True,commit123=True,
-                     prime125=True,scan127=True,serial128=True,queue132=True,nine135=True,extra='Panel')
-        folder=ROOT/(PANEL142+n)
+                     prime125=True,scan127=True,serial128=True,queue132=True,nine135=not ten,
+                     extra='TenPanel' if ten else 'Panel')
+        folder=ROOT/((PANEL145 if ten else PANEL142)+n)
     else:
         signal=audit(n,route108=True,controls114=True)
         folder=ROOT/(PREFIX+n)

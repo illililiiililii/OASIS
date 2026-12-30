@@ -6,7 +6,7 @@ import sys
 from check114_external import External,ROOT,renderer,main,verify_route
 from check104_external import Waiting
 from check108_route import ParkPeer
-from check136_profiles import PANEL142
+from check136_profiles import PANEL142,PANEL145
 
 
 class ParkWaiting(ParkPeer,Waiting):
@@ -34,20 +34,22 @@ class Panel(External):
                 self.closing.set()
 
 
-def run(n):
-    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/(PANEL142+n)).exists():
+def run(n,*,ten=False):
+    prefix=PANEL145 if ten else PANEL142
+    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/(prefix+n)).exists():
         raise ValueError('use a fresh numbered PC run')
     target,digest,_=renderer.FRESH
     assert sha256(target.read_bytes()).hexdigest()==digest
-    main(PANEL142+n,'retire','stages',guest=Panel,home=True,renderer=63)
+    main(prefix+n,'retire','stages',guest=Panel,home=True,renderer=63)
 
 
-def inspect(n):
+def inspect(n,*,ten=False):
+    prefix=PANEL145 if ten else PANEL142
     from check114_audit import compare
     from check123_blocks import ordered
     from check126_latency import split
-    view=compare(n,panel=True)
-    folder=ROOT/(PANEL142+n)
+    view=compare(n,panel=True,ten=ten)
+    folder=ROOT/(prefix+n)
     data=json.loads((folder/'closed89.json').read_bytes())
     timing=ordered(folder,data,view['audio'],True,(folder/'test.serial.log').read_bytes())
     assert timing['submitted']==12 and timing['refused']==timing['pending']==0
@@ -56,6 +58,13 @@ def inspect(n):
     markers=view['audio']
     assert markers['guide']==12 and markers['video']==42 and markers['video_during_prompt_and_tail']>0
     assert markers['peer']['automatic_resume_tested'] is False
+    spans=pcm_spans(folder,markers)
+    return dict(**view,active_frames=spans,layout=data['renderer']['lease141'],blocks=rows,
+                submitted=timing['submitted'],refused=timing['refused'],
+                reset_discard_bytes=data['capture']['reset_discard_bytes'],goodbye_ms=timing['goodbyems'])
+
+
+def pcm_spans(folder,markers):
     # The displayed duration is rounded to 0.001 ms. A single sample at
     # 44.1 kHz is 0.0226757... ms. Apply the existing one-frame bound to
     # the original sample indices rather than that rounded number.
@@ -73,13 +82,11 @@ def inspect(n):
         nonzero=[i for i,x in enumerate(frames) if x]
         spans[src]=nonzero[-1]-nonzero[0]+1
         assert round(1000*spans[src]/signal['rate'],3)==signal['span_ms']
-    return dict(**view,active_frames=spans,layout=data['renderer']['lease141'],blocks=rows,
-                submitted=timing['submitted'],refused=timing['refused'],
-                reset_discard_bytes=data['capture']['reset_discard_bytes'],goodbye_ms=timing['goodbyems'])
+    return spans
 
 
-def audit(n):
-    view=inspect(n)
+def audit(n,*,ten=False):
+    view=inspect(n,ten=ten)
     for src in ('waveout','dma','post_dma'):
         signal=view['audio'][src]
         assert signal['internal_zero_frames']==0 and abs(1000*view['active_frames'][src]-240*signal['rate'])<=1000,src
@@ -88,9 +95,9 @@ def audit(n):
 
 if __name__=='__main__':
     action,n=sys.argv[1:]
-    if action=='run':
+    if action in ('run','run-ten'):
         from check142_panel import run as launch
-        launch(n)
-    elif action=='audit':
-        print(json.dumps(audit(n),indent=2))
+        launch(n,ten=action=='run-ten')
+    elif action in ('audit','audit-ten'):
+        print(json.dumps(audit(n,ten=action=='audit-ten'),indent=2))
     else:raise ValueError('choose run or audit')

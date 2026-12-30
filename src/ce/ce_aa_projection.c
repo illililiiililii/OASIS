@@ -3622,6 +3622,10 @@ I30ReadPoll i30_body_poll66(I30ReadPoll poll, void *context)
 #endif
 #endif
 
+#ifdef OASIS_FAIR144
+#include "experiments/serial144.h"
+#endif
+
 static int poll_projection(void *context)
 {
     Projection *video = context;
@@ -3703,6 +3707,13 @@ static int poll_projection(void *context)
         return 0;
 #endif
 #ifdef I30_VIDEO_WORKER
+#ifdef OASIS_FAIR144
+    if (video->worker.pending && video->busy_deadline &&
+        defer_present144(video,GetTickCount()) &&
+        WaitForSingleObject(video->worker.thread,0)==258U) {
+        o50(132,3,video->audio_output->cursor,0);
+    } else
+#endif
     if (!poll_worker(video))
         return 0;
 #endif

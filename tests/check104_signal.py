@@ -72,10 +72,10 @@ def stream(data,*,route108=False):
 
 def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False,prime125=False,scan127=False,serial128=False,queue132=False,nine135=False,extra=''):
     from check136_profiles import validate
-    panel=extra=='Panel'
+    panel=extra in ('Panel','TenPanel')
     if panel:
         if not (route108 and controls114 and waiting and present109 and worker=='Worker'
-                and guidance117 and nine135 and not control):
+                and guidance117 and queue132 and nine135 is (extra=='Panel') and not control):
             raise ValueError('requires the whole PC63 route and lease profile')
     else:validate(extra,queue132,nine135)
     if nine135 and not queue132:raise ValueError('requires queue depth trial')
@@ -113,9 +113,9 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
             from check114_external import PREFIX,verify_route,renderer
             expected=renderer.FRESH[1]
             if panel:
-                from check136_profiles import PANEL142
+                from check136_profiles import PANEL142,PANEL145
                 from build92_rows import PRESENT109
-                folder=ROOT/(PANEL142+n)
+                folder=ROOT/((PANEL142 if nine135 else PANEL145)+n)
             else:folder=ROOT/(PREFIX+n)
         else:
             expected=EXPECTED['paired']
@@ -137,10 +137,10 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('queue132',False) is queue132
     assert data.get('nine135',False) is nine135
     assert data.get('variant136','')==extra
-    if extra in ('Lease','Ten') or panel:
+    if extra in ('Lease','Ten','Fair') or panel:
         proof=data['renderer']['lease141']
-        assert proof['preserved']==505 and proof['dll_bytes']==268288
-        assert sum(n for _,n in proof['usb'])==524
+        assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra=='Fair' else 268288)
+        assert sum(n for _,n in proof['usb'])==(525 if extra=='Fair' else 524)
         assert sum(n for _,n in proof['media'])==proof['media_clusters']==(78216449+511)//512
     else:assert 'lease141' not in data['renderer']
     if route108:

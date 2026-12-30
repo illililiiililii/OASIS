@@ -298,7 +298,8 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False):
+            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False):
+    if fair144 and not (lease141 and renderer==56):raise ValueError("isolated serial worker required")
     panel142=lease141 and renderer==63
     if lease141 and not scan127:raise ValueError("isolated lease comparison only")
     if scan127 and not commit123:
@@ -348,7 +349,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
                 from check102_extent import grow102
-                layout141=grow102(fs,dest,dll,original,worker='Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
+                layout141=grow102(fs,dest,dll,original,worker='Fair144' if fair144 else 'Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
             else:
                 grow(fs,dest,dll,original,profile=renderer)
         else:
@@ -366,7 +367,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             from check89_layout import describe,runs
             installed,media=layout141
             entry=fs._get_dir_entry(dest)
-            assert entry.filesize==268288 and list(fs.fs.get_cluster_chain(entry.get_cluster()))==installed
+            assert entry.filesize==(268800 if fair144 else 268288) and list(fs.fs.get_cluster_chain(entry.get_cluster()))==installed
             assert describe(fs)[0]==media
             proof['lease141']=dict(usb=runs(installed),media=runs(media),preserved=505,
                                    media_clusters=len(media),dll_bytes=entry.filesize)
@@ -427,11 +428,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
                 from check114_external import External as Route108,verify_route
-        panel142=extra=='Panel'
+        panel142=extra in ('Panel','TenPanel')
         if panel142:
             from check142_panel import Panel,ParkWaiting,verify_route
             if not (guest is Panel and renderer==63 and waiting107 and present109 and
-                    worker105=='Worker' and guidance117 and nine135 and flow=='lease141'):
+                    worker105=='Worker' and guidance117 and queue132 and
+                    (extra,nine135,flow) in (('Panel',True,'lease141'),('TenPanel',False,'ten143'))):
                 raise ValueError('isolated PC63 lease worker only')
             route108=controls114=True
         guarded_wait=panel142 or waiting107 and (not worker105 or present109) and guest is (Voice117 if guidance117 else Drain109)
@@ -560,7 +562,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten'))
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel'),fair144=extra=='Fair')
         if external104:
             peer=(ParkWaiting if panel142 else ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):
