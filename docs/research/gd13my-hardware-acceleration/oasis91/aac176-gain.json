@@ -1,0 +1,177 @@
+{
+  "synthetic": true,
+  "physical": false,
+  "capture_reproduced": true,
+  "runs": [
+    {
+      "trial": "1701",
+      "home_failure": false,
+      "dma_periods": [
+        4160,
+        120640,
+        112320,
+        0
+      ],
+      "pre_level_longest_ms": 323.854,
+      "final_longest_ms": 345.271,
+      "start": 129277,
+      "frames": 16573,
+      "pre_level_nonzero": 939,
+      "peak_before_level": 7,
+      "session37_first12_before": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ],
+      "session37_first12_after": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ]
+    },
+    {
+      "trial": "1721",
+      "home_failure": false,
+      "dma_periods": [
+        4160,
+        239200,
+        0
+      ],
+      "pre_level_longest_ms": 231.0,
+      "final_longest_ms": 277.438,
+      "start": 133736,
+      "frames": 13317,
+      "pre_level_nonzero": 888,
+      "peak_before_level": 3,
+      "session37_first12_before": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ],
+      "session37_first12_after": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ]
+    },
+    {
+      "trial": "1702",
+      "home_failure": true,
+      "dma_periods": [
+        4160,
+        118560,
+        114400,
+        0
+      ],
+      "pre_level_longest_ms": 230.25,
+      "final_longest_ms": 251.646,
+      "start": 131507,
+      "frames": 12079,
+      "pre_level_nonzero": 938,
+      "peak_before_level": 7,
+      "session37_first12_before": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ],
+      "session37_first12_after": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ]
+    },
+    {
+      "trial": "1722",
+      "home_failure": false,
+      "dma_periods": [
+        4160,
+        239200,
+        0
+      ],
+      "pre_level_longest_ms": 278.167,
+      "final_longest_ms": 371.042,
+      "start": 133736,
+      "frames": 17810,
+      "pre_level_nonzero": 883,
+      "peak_before_level": 3,
+      "session37_first12_before": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        135,
+        136,
+        137,
+        138,
+        139
+      ],
+      "session37_first12_after": [
+        128,
+        129,
+        130,
+        131,
+        135,
+        136,
+        137,
+        138,
+        139
+      ]
+    }
+  ]
+}

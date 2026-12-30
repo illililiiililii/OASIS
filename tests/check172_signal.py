@@ -70,7 +70,7 @@ def restart(r,folder):
 
 
 def trial(n,ref):
-    if not __debug__ or not n.isascii() or not n.isdecimal() or not (n in ('1662','1701','1702') or n.startswith('172')):
+    if not __debug__ or not n.isascii() or not n.isdecimal() or not (n in ('1662','1701') or n.startswith('172')):
         raise ValueError('isolated numbered trials only')
     folder=ROOT/(TAGS[63]+n)
     r=json.loads((folder/'closed89.json').read_bytes())
@@ -83,7 +83,12 @@ def trial(n,ref):
     if n.startswith('172'):
         from check172_route import NEW
         assert r['renderer']['aac172']['sha256']==NEW
-    assert r['pilot']==ref['pilot'] and review['visits']==23
+    assert review['visits']==23
+    return measure(n,folder,r,ref,review['signal'])
+
+
+def measure(n,folder,r,ref,signal):
+    assert r['pilot']==ref['pilot']
     for series,key in [('surfaces','sha256'),('ack','h264_sha256')]:
         assert len(r[series])==42 and [a[key] for a in r[series]]==[a[key] for a in ref[series]]
     video=[t for t,d,ch,op,_ in r['ledger'] if (d,ch,op)==('rx',3,0x8004)]
@@ -106,7 +111,7 @@ def trial(n,ref):
         actual=f.readframes(f.getnframes())
     assert predicted==actual
     return dict(trial=n,restart_ms=restart(r,folder),first30_max_ms=gap(video[:30]),
-                park_ms=gap(video[29:31]),last12_max_ms=gap(video[30:]),markers=review['signal'],
+                park_ms=gap(video[29:31]),last12_max_ms=gap(video[30:]),markers=signal,
                 driver=levels(pcm,44100),bus=levels(bus,44100),sink=levels(actual,48000),
                 dma=dma['count'],periods=periods,exact_sink=True)
 

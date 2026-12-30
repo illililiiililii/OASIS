@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 176 · AUDIO.md 두 번째 AAC 비교 및 변환 단계 분리. 1742 가상 CE는 ../Workspace/astra92/route174b.out 및 .err, 검증 후 footer174.json 확인. 중복 실행 금지.
+
 - 175 · 기본형·개선형 메모리상 설치 묶음 크기와 반환 전후 상한은 CAMERA.md. 1742 진행 상태는 route174b.out 참조.
 
 - 174 · 최초 홈 하단 노출 재현 및 PC64 분할 표시 후보. 가상 CE 1741 통과. 1742는 기준 AAC로 진행 중, ../Workspace/astra92/route174b.out 종료부터 확인. FEATURES.md.
