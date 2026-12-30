@@ -8,6 +8,14 @@
 #define OASIS_ROUTE77 1
 #define OASIS_LEASE78 1
 #define OASIS_ROUTE96_PUBLISH 1
+#define OASIS_OBSERVE_WAVE170 1
+#endif
+#ifdef OASIS_SW_ROUTE170
+#if !defined(OASIS_FUSION58) || !defined(OASIS_PC_SW88) || !defined(OASIS_ROUTE96_PUBLISH) || \
+    !defined(OASIS_LC78) || !defined(OASIS_LEASE78) || defined(I30_DEVICE_BUILD) || defined(OASIS_EXTERNAL91)
+#error Requires the isolated SW-only PC USB route with both integer decoders
+#endif
+#define OASIS_OBSERVE_WAVE170 1
 #endif
 #ifdef OASIS_IDLE62
 #include "experiments/idle62.h"
@@ -345,7 +353,7 @@ static void clear61(CE_HANDLE *handle)
 static CE_HANDLE publish61(const CE_WCHAR *name)
 {
     CE_HANDLE h = CreateEventW(0, 1, 0, name);
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
     /* A live publisher or an overlapping observer already holds this
      * name. Never signal or reset an event that belongs to someone else. */
     if (h && GetLastError() == CE_ERROR_ALREADY_EXISTS) {
@@ -369,7 +377,7 @@ static void retire_monitor77(Projection *v)
 }
 static void wave_lease77(Projection *v)
 {
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
     if (v->monitor77 && !v->audio_output && !i30_playback_observation_clear())
         retire_monitor77(v);
 #endif
@@ -381,7 +389,7 @@ static void wave_lease77(Projection *v)
 #endif
 #endif
 
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
 /* Observation only. The ordinary product mixer has no split guidance
  * route. Publish the monitor last and withdraw it first on teardown. */
 static void begin_route165(Projection *video)
@@ -395,6 +403,9 @@ static void begin_route165(Projection *video)
     if (!video->monitor77) clear61(&video->route96);
 }
 
+#endif
+
+#ifdef I30_DEVICE_ROUTE_STATUS
 static void observe_frame165(Projection *video, int rendered, int can_paint)
 {
     if (!can_paint || video->granted_focus != PROJECTED || video->acceleration != I30_ACCEL_SOFTWARE)
@@ -4338,7 +4349,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         video.local_exit = 0;
     }
 #endif
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
     begin_route165(&video);
 #elif defined(OASIS_STATUS61)
     video.link61 = publish61(L"OASIS.61.Service");
@@ -4618,7 +4629,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef OASIS_CLAIM56
     if (video.stop_claim) CloseHandle(video.stop_claim);
 #endif
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
     clear61(&video.mode61);
     retire_monitor77(&video);
 #elif defined(OASIS_STATUS61)
@@ -4644,7 +4655,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
     if (video.usb_audio)
         i30_wave_retry_pending();
-#ifdef I30_DEVICE_ROUTE_STATUS
+#ifdef OASIS_OBSERVE_WAVE170
     clear61(&video.wave77);
     clear61(&video.link61);
 #endif

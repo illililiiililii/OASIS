@@ -1,0 +1,62 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "same_video": true,
+  "same_lcd": true,
+  "same_events": true,
+  "same_pilots": true,
+  "rows": [
+    {
+      "trial": "1662",
+      "views": 23,
+      "frames": 42,
+      "aac": 66,
+      "guide": 12,
+      "missing": 0,
+      "first30_max_ms": 437.744,
+      "touch_pause_ms": 22409.363,
+      "final12_max_ms": 199.188,
+      "signal": {
+        "pcm_sha256": "339ad080d36204d51ce9eb06a87569882b21c9d2762630e09f2a20cfe552c4cb",
+        "frames": 264879,
+        "peak": 3455,
+        "blocks20": 275,
+        "music": 97,
+        "guide": 11,
+        "coincident": 5,
+        "first": 15,
+        "last": 268,
+        "max_unmarked_ms": 360
+      },
+      "reset_discard_bytes": 0,
+      "queued_bytes": 0,
+      "dropped_frames": 0
+    },
+    {
+      "trial": "1701",
+      "views": 23,
+      "frames": 42,
+      "aac": 66,
+      "guide": 12,
+      "missing": 0,
+      "first30_max_ms": 435.15,
+      "touch_pause_ms": 22741.608,
+      "final12_max_ms": 201.324,
+      "signal": {
+        "pcm_sha256": "2cdc6ea6aac4c82f935cd7bb6bb0704d92d23b260509524cd5f97b56986ce7be",
+        "frames": 258088,
+        "peak": 3436,
+        "blocks20": 268,
+        "music": 94,
+        "guide": 11,
+        "coincident": 6,
+        "first": 15,
+        "last": 261,
+        "max_unmarked_ms": 340
+      },
+      "reset_discard_bytes": 0,
+      "queued_bytes": 0,
+      "dropped_frames": 0
+    }
+  ]
+}

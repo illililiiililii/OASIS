@@ -130,7 +130,7 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size);
 MMRESULT i30_playback_close(I30Playback *out);
 /* One lease per direction. Release ends the caller's lease even when close
  * fails. Acquire and terminal cleanup can retry close before reopening. */
-#ifdef I30_DEVICE_ROUTE_STATUS
+#if defined(I30_DEVICE_ROUTE_STATUS) || defined(OASIS_SW_ROUTE170)
 int i30_playback_observation_clear(void);
 #endif
 I30Playback *i30_playback_acquire(void);

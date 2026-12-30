@@ -14,14 +14,20 @@ if __name__=='__main__':
     with bench('route96') as (_,__,dll):
         check(dll)
 
-def grow(fs,dest,dll,original,*,profile=53):
+def grow(fs,dest,dll,original,*,profile=53,route170=False):
     from check89_layout import describe
     check(dll)
     # The original closed PC53 run remains tied to its one extra sector.
     # PC54+ and the new PC49 FM control share the current USB driver.
     assert profile in (49,53,54,55,56,57,60,62,63) and len(original)==258560
-    extra=3 if profile in (49,54,55,56,57,60,62,63) else 1
-    assert len(dll)==(260096 if profile in (49,54,55,56,57,60,62,63) else 259072)
+    if route170:
+        from check170_extent import verify
+        assert profile==63 and len(dll)==260608
+        verify(dll)
+        extra=4
+    else:
+        extra=3 if profile in (49,54,55,56,57,60,62,63) else 1
+        assert len(dll)==(260096 if profile in (49,54,55,56,57,60,62,63) else 259072)
     def chain():
         return list(fs.fs.get_cluster_chain(fs._get_dir_entry(dest).get_cluster()))
     resources=describe(fs)[0]
