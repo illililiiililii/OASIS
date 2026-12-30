@@ -52,8 +52,19 @@ static void result92(Projection *v)
 #ifdef FRESH100
 static unsigned requested100,answers100,credits100;
 #endif
+#ifdef VIDEO101
+static unsigned video_acks101,video_deny101;
+#endif
 static int credit92(void *ctx,unsigned channel,unsigned flags,const uint8_t *b,unsigned n)
 {
+#ifdef VIDEO101
+    if (channel==VIDEO_CHANNEL && !flags && n==6 && b[0]==128 && b[1]==4 &&
+        b[2]==8 && b[3]==71 && b[4]==16 && b[5]==1) {
+        if (video_deny101) return 0;
+        ++video_acks101;
+        return 1;
+    }
+#endif
 #ifdef FRESH100
     if (requested100 && !channel && !flags && n==6 && b[0]==0 && b[1]==19 &&
         b[2]==8 && b[3]==2 && b[4]==16 && b[5]==0) return ++answers100==1;

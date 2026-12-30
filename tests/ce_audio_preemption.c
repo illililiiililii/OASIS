@@ -294,7 +294,14 @@ I30Video *i30_video_open(void) { return 0; }
 #endif
 int i30_video_push(I30Video *video, const I30VideoTarget *target, uint8_t *bytes, unsigned size)
 {
+#ifdef VIDEO101
+    static unsigned expected101=1;
+    if (video!=(I30Video *)1 || !target || !bytes || size!=1 ||
+        bytes[0]!=expected101 || expected101>5) return -1;
+    ++expected101;
+#else
     (void)video; (void)bytes; (void)size;
+#endif
     return target != 0;
 }
 

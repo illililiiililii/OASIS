@@ -1,0 +1,23 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "decoder": "stub",
+  "display": false,
+  "phone": false,
+  "audio_reference": "fresh100.json",
+  "audio_counts": [
+    13,
+    5,
+    17
+  ],
+  "video_session": 71,
+  "video_credits": 4,
+  "checkpoints": [
+    "before",
+    "retired",
+    "reacquired",
+    "fresh_complete"
+  ],
+  "short_rejected": true,
+  "failed_credit_propagated": true
+}

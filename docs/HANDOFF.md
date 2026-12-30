@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- check101_video 두 ARM 모의 시험 통과. 기존 안내 실패 전후 독립 영상 처리와 실패 전달을 확인. oasis91/AUDIO.md 참조. 사용자 창·휴대폰 연결 보존.
+
 - OASIS 91 · check101_select 메모리 검증과 복원 거절 경계는 oasis91/CAMERA.md. 기존 확인된 A010과 새 구성의 승인 조건 분리. 두 번째 정상 복원 준비 독립 시험 진행 중.
 
 - 2회차 복원 준비 중. astra92/repeat98restoreprep1.out·err 및 astra88/enhanced98repeat1/restore-prepared 확인. 23시35분 실폰 연결 확인, 일반 모드 포트 1-2로 기존 1-1 조건 불일치. live18 사용자 창 유지, 강제 재연결 금지. 최신 개선형만 실제 USB 대상, READY.md 참조.

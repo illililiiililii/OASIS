@@ -388,6 +388,25 @@ static int safeguards(void)
 }
 #endif
 
+#ifdef VIDEO101
+/* Production packet routing and credit code, existing synthetic decoder.
+ * Distinct payload markers, no H.264 playback or actual screen claim. */
+static int video101(Projection *v,unsigned ordinal)
+{
+    uint8_t packet[11]={0};
+    packet[10]=(uint8_t)ordinal;
+    unsigned before=writes,already=credits;
+    if (!v->rendered || v->state!=STREAMING || v->session!=71 ||
+        v->granted_focus!=PROJECTED || v->frames_presented!=ordinal-1 ||
+        video_acks101!=ordinal-1 || v->decoder!=(I30Video *)1 ||
+        !paint_packet(v->wire,v,DATA,packet,sizeof(packet)) ||
+        video_acks101!=ordinal || v->frames_presented!=ordinal ||
+        !v->resume_picture || !v->input_picture || before!=writes || already!=credits)
+        return 0;
+    return 1;
+}
+#endif
+
 int exercise(void)
 {
 #ifdef GUARDS94
@@ -397,6 +416,14 @@ int exercise(void)
     Projection v={.wire=&wire,.window=(CE_HANDLE)1,.audio_output=&device,.usb_audio=1,
                   .external91=1,.audio_focused=1,.guidance_state=CONFIGURED};
     static const uint8_t start[]={0x80,1,8,37,16,0},stop[]={0x80,2};
+#ifdef VIDEO101
+    v.state=STREAMING;
+    v.session=71;
+    v.granted_focus=PROJECTED;
+    v.decoder=(I30Video *)1;
+    v.rendered=1;
+    if (!video101(&v,1)) return 113;
+#endif
 #ifdef FRESH100
     v.playback=1;
 #endif
@@ -548,6 +575,9 @@ int exercise(void)
             v.guidance_state!=CONFIGURED || v.shared_audio->pending[1] || v.shared_audio->guide_bytes ||
             releases!=old_releases+1 || writes!=old_writes || credits!=old_credits ||
             v.shared_audio->audio.queue.used[1] || v.busy_deadline) return 105;
+#ifdef VIDEO101
+        if (!video101(&v,2)) return 114;
+#endif
         /* No stale DATA after retirement. Remote STOP is still accepted. */
         if (packet92(&v) || credits!=old_credits || writes!=old_writes) return 106;
     }
@@ -563,6 +593,9 @@ int exercise(void)
     if (!audio_focus(&v,request,sizeof(request)) || !v.audio_focused ||
         answers100!=1 || !v.audio_output || v.audio_output!=&device || acquires!=1 ||
         credits100 || credits!=5 || writes!=17 || v.guidance_state!=CONFIGURED) return 108;
+#ifdef VIDEO101
+    if (!video101(&v,3)) return 115;
+#endif
     if (!guidance_message(&v,0,START,next,sizeof(next)) || v.guidance_session!=38 ||
         v.shared_audio->pending[1] || v.shared_audio->guide_bytes || writes!=17) return 109;
     /* A fresh 20ms block with a different ramp from the discarded queue. */
@@ -580,6 +613,16 @@ int exercise(void)
     if (writes!=18 || credits!=5 || credits100!=1 || bad_pcm || busy93 ||
         v.shared_audio->pending[1] || v.shared_audio->guide_bytes || loss92!=1 ||
         !guidance_message(&v,0,STOP,stop,sizeof(stop))) return 112;
+#ifdef VIDEO101
+    if (!video101(&v,4)) return 116;
+    uint8_t data101[11]={0};
+    if (paint_packet(v.wire,&v,DATA,data101,10) || v.frames_presented!=4 ||
+        video_acks101!=4) return 117;
+    data101[10]=5;
+    video_deny101=1;
+    if (paint_packet(v.wire,&v,DATA,data101,11) || video_acks101!=4 ||
+        v.frames_presented!=5 || credits!=5 || credits100!=1 || loss92!=1) return 118;
+#endif
 #endif
     return 0;
 }
