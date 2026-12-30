@@ -1,5 +1,7 @@
 # 다음 작업
 
+- Workspace/astra92/rear96matcheda010enhanced1 종료 시 check96_matched Matched96A010Enhanced26. 이후 Matched96A010UndoBase26 및 Matched96A010UndoEnhanced26을 순서대로 검증한다.
+
 - 감독 코드 연결 전 DSP 로컬 세대의 수명, 최종 표시 권한과 디코더·EDMA·DSS 반환을 별도로 검증한다.
 
 - Workspace/astra92/rear96matcheda010base1.out 및 .err 종료 확인 후 check96_matched Matched96A010Base26. 다음은 Matched96A010Enhanced26, Matched96A010UndoBase26, Matched96A010UndoEnhanced26 순으로 가상 CE를 한 번에 한 개만 실행한다.
