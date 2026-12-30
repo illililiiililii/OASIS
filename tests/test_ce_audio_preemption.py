@@ -496,6 +496,13 @@ class AudioPreemption(unittest.TestCase):
                          '-DOASIS_LATE71','-DOASIS_RESUME61','-DOASIS_PEER70','-DOASIS_GUIDE60',
                          '-DI30_RUNTIME_ACCELERATION','-DI30_VID1_STREAM23')]:
             self.run_arm('ce_prime125.c',*FLAGS,AHEAD,PAIR,DRAIN,*ring)
+            for extra,delayed in [((),12),(('-DOASIS_PRIME125',),1)]:
+                result=self.run_arm('ce_prompt92.c',*FLAGS,AHEAD,PAIR,DRAIN,*ring,*extra,
+                                    '-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_TEST_SLOTS93',
+                                    '-DOASIS_PLAYBACK_FOUR','-DOASIS_REFILL120','-DOASIS_COMMIT123',
+                                    '-DOASIS_FIXTURE123','-DSERIAL126')
+                self.assertEqual(result[:6],(12,12,12,0,delayed,0))
+                self.assertEqual(result[7:],(0,0))
 
     def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
         slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')

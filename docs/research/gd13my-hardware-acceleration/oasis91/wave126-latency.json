@@ -1,0 +1,449 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "hz": 32768,
+  "ticks_order": [
+    "queue",
+    "transfer",
+    "dispatch",
+    "before_write",
+    "wave_write",
+    "credit_return"
+  ],
+  "ordered": [
+    {
+      "index": 1,
+      "ticks": [
+        85,
+        109,
+        133,
+        100,
+        49,
+        28
+      ],
+      "total_ms": 15.381,
+      "before_write_ms": 3.052,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.052,
+      "video_acks": 0,
+      "write_ms": 1.495
+    },
+    {
+      "index": 2,
+      "ticks": [
+        0,
+        62,
+        133,
+        936,
+        12,
+        28
+      ],
+      "total_ms": 35.736,
+      "before_write_ms": 28.564,
+      "in_wait_ms": 19.043,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.521,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 3,
+      "ticks": [
+        0,
+        20,
+        136,
+        946,
+        12,
+        27
+      ],
+      "total_ms": 34.821,
+      "before_write_ms": 28.87,
+      "in_wait_ms": 18.768,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 10.101,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 4,
+      "ticks": [
+        0,
+        36,
+        133,
+        905,
+        12,
+        28
+      ],
+      "total_ms": 33.997,
+      "before_write_ms": 27.618,
+      "in_wait_ms": 17.975,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.644,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 5,
+      "ticks": [
+        0,
+        29,
+        132,
+        921,
+        12,
+        28
+      ],
+      "total_ms": 34.241,
+      "before_write_ms": 28.107,
+      "in_wait_ms": 18.433,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.674,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 6,
+      "ticks": [
+        0,
+        2352,
+        130,
+        997,
+        12,
+        27
+      ],
+      "total_ms": 107.361,
+      "before_write_ms": 30.426,
+      "in_wait_ms": 18.494,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 11.932,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 7,
+      "ticks": [
+        0,
+        17,
+        134,
+        919,
+        12,
+        28
+      ],
+      "total_ms": 33.875,
+      "before_write_ms": 28.046,
+      "in_wait_ms": 18.341,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.705,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 8,
+      "ticks": [
+        0,
+        24,
+        205,
+        910,
+        13,
+        27
+      ],
+      "total_ms": 35.98,
+      "before_write_ms": 27.771,
+      "in_wait_ms": 18.28,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.491,
+      "video_acks": 0,
+      "write_ms": 0.397
+    },
+    {
+      "index": 9,
+      "ticks": [
+        0,
+        17,
+        133,
+        959,
+        12,
+        31
+      ],
+      "total_ms": 35.156,
+      "before_write_ms": 29.266,
+      "in_wait_ms": 14.587,
+      "out_wait_ms": 0.305,
+      "other_before_write_ms": 14.374,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 10,
+      "ticks": [
+        2135,
+        60,
+        305,
+        1006,
+        13,
+        27
+      ],
+      "total_ms": 108.215,
+      "before_write_ms": 30.701,
+      "in_wait_ms": 18.768,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 11.932,
+      "video_acks": 0,
+      "write_ms": 0.397
+    },
+    {
+      "index": 11,
+      "ticks": [
+        0,
+        44,
+        133,
+        724,
+        12,
+        27
+      ],
+      "total_ms": 28.687,
+      "before_write_ms": 22.095,
+      "in_wait_ms": 8.484,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 13.611,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 12,
+      "ticks": [
+        0,
+        17,
+        134,
+        923,
+        15,
+        28
+      ],
+      "total_ms": 34.088,
+      "before_write_ms": 28.168,
+      "in_wait_ms": 18.646,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 9.521,
+      "video_acks": 0,
+      "write_ms": 0.458
+    }
+  ],
+  "prime": [
+    {
+      "index": 1,
+      "ticks": [
+        59,
+        109,
+        134,
+        96,
+        50,
+        27
+      ],
+      "total_ms": 14.496,
+      "before_write_ms": 2.93,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.93,
+      "video_acks": 0,
+      "write_ms": 1.526
+    },
+    {
+      "index": 2,
+      "ticks": [
+        0,
+        65,
+        134,
+        100,
+        12,
+        28
+      ],
+      "total_ms": 10.345,
+      "before_write_ms": 3.052,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.052,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 3,
+      "ticks": [
+        0,
+        18,
+        133,
+        100,
+        12,
+        28
+      ],
+      "total_ms": 8.881,
+      "before_write_ms": 3.052,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.052,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 4,
+      "ticks": [
+        0,
+        19,
+        137,
+        98,
+        12,
+        28
+      ],
+      "total_ms": 8.972,
+      "before_write_ms": 2.991,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.991,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 5,
+      "ticks": [
+        0,
+        18,
+        133,
+        1008,
+        14,
+        27
+      ],
+      "total_ms": 36.621,
+      "before_write_ms": 30.762,
+      "in_wait_ms": 19.745,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 11.017,
+      "video_acks": 0,
+      "write_ms": 0.427
+    },
+    {
+      "index": 6,
+      "ticks": [
+        0,
+        55,
+        132,
+        998,
+        12,
+        28
+      ],
+      "total_ms": 37.384,
+      "before_write_ms": 30.457,
+      "in_wait_ms": 19.409,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 11.047,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 7,
+      "ticks": [
+        0,
+        18,
+        135,
+        774,
+        12,
+        27
+      ],
+      "total_ms": 29.48,
+      "before_write_ms": 23.621,
+      "in_wait_ms": 8.636,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 14.984,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 8,
+      "ticks": [
+        0,
+        17,
+        133,
+        2630,
+        12,
+        28
+      ],
+      "total_ms": 86.06,
+      "before_write_ms": 80.261,
+      "in_wait_ms": 2.594,
+      "out_wait_ms": 0.305,
+      "other_before_write_ms": 77.362,
+      "video_acks": 1,
+      "write_ms": 0.366
+    },
+    {
+      "index": 9,
+      "ticks": [
+        0,
+        18,
+        134,
+        2713,
+        12,
+        28
+      ],
+      "total_ms": 88.654,
+      "before_write_ms": 82.794,
+      "in_wait_ms": 64.423,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 18.372,
+      "video_acks": 0,
+      "write_ms": 0.366
+    },
+    {
+      "index": 10,
+      "ticks": [
+        0,
+        17,
+        133,
+        2981,
+        12,
+        27
+      ],
+      "total_ms": 96.741,
+      "before_write_ms": 90.973,
+      "in_wait_ms": 4.974,
+      "out_wait_ms": 0.549,
+      "other_before_write_ms": 85.449,
+      "video_acks": 1,
+      "write_ms": 0.366
+    },
+    {
+      "index": 11,
+      "ticks": [
+        0,
+        33,
+        132,
+        1070,
+        13,
+        27
+      ],
+      "total_ms": 38.91,
+      "before_write_ms": 32.654,
+      "in_wait_ms": 21.332,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 11.322,
+      "video_acks": 0,
+      "write_ms": 0.397
+    },
+    {
+      "index": 12,
+      "ticks": [
+        0,
+        18,
+        132,
+        97,
+        12,
+        28
+      ],
+      "total_ms": 8.759,
+      "before_write_ms": 2.96,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.96,
+      "video_acks": 0,
+      "write_ms": 0.366
+    }
+  ]
+}

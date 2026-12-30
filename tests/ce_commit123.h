@@ -22,7 +22,17 @@ int exercise(void)
     static const uint8_t start[]={0x80,1,8,37,16,0},stop[]={0x80,2};
     if (!guidance_message(&v,0,START,start,sizeof(start))) return 1;
     I30TrialChannels *c=v.shared_audio;
+#ifdef SERIAL126
+    /* First service is 12 ms late. Future arrivals remain 20 ms apart
+     * and may not overtake a pending credit on this serial peer. */
+    const unsigned start126=now;
+    now+=12;
+#endif
     for (unsigned i=0;i<12U;++i) {
+#ifdef SERIAL126
+        const unsigned arrival=start126+20U*i;
+        if (arrival>now) now=arrival;
+#endif
         if (credits!=i || c->pending[1]) return 2;
         for (unsigned j=0;j<320U;++j) {
             unsigned x=i*320U+j;
@@ -35,6 +45,15 @@ int exercise(void)
         if (i==11) busy_writes=1;
 #endif
         for (unsigned k=0;k<30 && credits==i;++k) {
+#ifdef SERIAL126
+            device.handle=(HWAVEOUT)1;
+            device.prepared=(1U<<I30_PLAYBACK_SLOTS)-1U;
+            for (unsigned j=0;j<I30_PLAYBACK_SLOTS;++j) {
+                if (free93[j]) device.submitted_mask|=1U<<j;
+                device.slots[j].dwFlags=WHDR_PREPARED|(free93[j]>now ? WHDR_INQUEUE :
+                                                       free93[j] ? WHDR_DONE : 0);
+            }
+#endif
             if (!pump_shared_audio(&v)) {
 #ifdef FAIL123
                 if (i==11 && sends123==12 && credits==11 && writes==12 && c->ack_failed &&
@@ -67,7 +86,20 @@ int exercise(void)
             if (credits==i) now+=4;
         }
         if (credits!=submitted) return 10;
+#ifdef SERIAL126
+        if (writes!=credits || busy93) return 13;
+        /* The control forgets the previous deadline at an empty mixer,
+         * then waits a whole period behind the first still-owned slot. */
+#ifdef OASIS_PRIME125
+        const unsigned gap126=0;
+#else
+        const unsigned gap126=i ? 8U : 0U;
+#endif
+        if (end93!=start126+12+20U*(i+1)+gap126) return 1000U*(i+1)+(end93-start126);
+        if (now>arrival) ++peak_writes;
+#else
         if (i!=11) now+=20;
+#endif
     }
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop))) return 11;
     now+=240;
