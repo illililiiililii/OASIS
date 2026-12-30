@@ -209,6 +209,10 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     if (size != 3840 || out != &device) ++bad_pcm;
     else for (unsigned i=8;i<size;i+=12) {
         unsigned input=(writes*320U+i/12U)&16383U;
+#ifdef FRESH100
+        /* A distinct new prompt must not replay the old rejected mixer head. */
+        if (fresh_ramp100) input=12000U+i/12U;
+#endif
         for (unsigned j=i;j<i+4;j+=2)
             if (((unsigned)pcm[j]|((unsigned)pcm[j+1]<<8))!=input) ++bad_pcm;
     }

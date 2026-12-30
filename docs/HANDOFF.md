@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2회차 복원 준비 중. astra92/repeat98restoreprep1.out·err 및 astra88/enhanced98repeat1/restore-prepared 확인. 23시35분 실폰 연결 확인, 일반 모드 포트 1-2로 기존 1-1 조건 불일치. live18 사용자 창 유지, 강제 재연결 금지. 최신 개선형만 실제 USB 대상, READY.md 참조.
+
 - 가상 CE PC56 첫 거부는 설정 종료 후 달라진 지도 shot. 교정본 두 번째 실행은 PC55 기준의 불완전한 안내 문구로 AA 시작 전 실패. FEATURES.md의 전체 우측 영역 검산과 다음 시험 참조. 2회차 복원 준비는 astra92/repeat98restoreprep1 확인.
 
 - USB 안내 실패 분리 후보 OASIS_RETIRE100은 PC ARM 단독 시험만 수행했다. AUDIO.md 및 loss100.json. astra92/repeat98restoreprep1이 2회차 복원 준비를 시작했다. 별도 대형 시험 중복 금지.

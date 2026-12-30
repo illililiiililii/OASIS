@@ -49,8 +49,17 @@ static void result92(Projection *v)
     r[8]=busy93;
 #endif
 }
+#ifdef FRESH100
+static unsigned requested100,answers100,credits100;
+#endif
 static int credit92(void *ctx,unsigned channel,unsigned flags,const uint8_t *b,unsigned n)
 {
+#ifdef FRESH100
+    if (requested100 && !channel && !flags && n==6 && b[0]==0 && b[1]==19 &&
+        b[2]==8 && b[3]==2 && b[4]==16 && b[5]==0) return ++answers100==1;
+    if (requested100 && channel==6 && !flags && n==6 && b[0]==128 && b[1]==4 &&
+        b[2]==8 && b[3]==38 && b[4]==16 && b[5]==1) return ++credits100==1;
+#endif
     if (!channel && !flags && n==6 && b[0]==0 && b[1]==19 && b[2]==8 && b[3]==3 &&
         b[4]==16 && b[5]==1) {
         ++loss92;

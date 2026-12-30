@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 복원 준비 영수증 확인 후 가상 restore-applied와 restore-cold 순차 진행. 이후 PC56 run 3. 사용자가 실폰 사용 허용, 포트 1-1인지 읽기 전용 재확인 후 활성 연결 보존.
+
 - 대형 CE 단일 실행. 현재 2회차 복원 준비 검사 후 restore-applied·restore-cold. 다음 별도 지도 진단은 check100_trace run 3, check100_return 3. 기존 창 재지정 금지.
 
 - 지속 거절 후 정상 STOP과 새 포커스·START, 다른 채널의 실제 처리 확인. 자동 재생·허위 ACK 금지. 새 후보는 실폰 사용 전 모의 통합 필요.

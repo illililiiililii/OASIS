@@ -1,0 +1,52 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "old_guidance_complete": false,
+  "initial": {
+    "accepted": 13,
+    "credits": 5,
+    "blocks": 17,
+    "peak": 8,
+    "per_poll": 1,
+    "remaining": 16384,
+    "elapsed_ms": 408,
+    "sample_errors": 0,
+    "driver_full": 0,
+    "wait_calls": 1,
+    "wait_ms": 96,
+    "max_ms": 96,
+    "lag_ms": 96,
+    "immediate": 1,
+    "max_calls": 5,
+    "first_pressure": [
+      812,
+      312,
+      340,
+      3840,
+      8,
+      17,
+      1,
+      852,
+      18,
+      3,
+      3,
+      18,
+      852,
+      792,
+      812,
+      832
+    ]
+  },
+  "refusals_consumed": 5,
+  "focus_loss": 1,
+  "peer_requests": 1,
+  "new_session": {
+    "previous": 37,
+    "current": 38,
+    "acks": 1,
+    "blocks": 1,
+    "frames_16khz": 320,
+    "first_sample": 12000,
+    "mixer_errors": 0
+  }
+}

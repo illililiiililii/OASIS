@@ -4,6 +4,9 @@
 #define OASIS_CARRY93 1
 #define OASIS_TEST_SLOTS93 1
 #define OASIS_PLAYBACK_FOUR 1
+#ifdef FRESH100
+static unsigned fresh_ramp100;
+#endif
 #include "ce_prompt92.c"
 
 static unsigned waited,delays,longest,last_lag,serviced;
@@ -394,6 +397,9 @@ int exercise(void)
     Projection v={.wire=&wire,.window=(CE_HANDLE)1,.audio_output=&device,.usb_audio=1,
                   .external91=1,.audio_focused=1,.guidance_state=CONFIGURED};
     static const uint8_t start[]={0x80,1,8,37,16,0},stop[]={0x80,2};
+#ifdef FRESH100
+    v.playback=1;
+#endif
     if (!guidance_message(&v,0,START,start,sizeof(start))) return 1;
     for (unsigned i=0;i<40;++i) {
         const unsigned due=500U+i*PERIOD94;
@@ -547,5 +553,33 @@ int exercise(void)
     }
 #endif
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || v.shared_audio->pending[1]) return 10;
+#ifdef FRESH100
+    /* Separate bounded fault. All refused writes must have actually occurred,
+     * never truncate a longer fault to make the new session work. */
+    if (submitted!=13 || writes!=17 || credits!=5 || busy_writes || loss92!=1 ||
+        answers100 || credits100 || v.audio_focused || v.audio_output) return 107;
+    static const uint8_t request[]={0,18,8,3},next[]={0x80,1,8,38,16,0};
+    requested100=1;
+    if (!audio_focus(&v,request,sizeof(request)) || !v.audio_focused ||
+        answers100!=1 || !v.audio_output || v.audio_output!=&device || acquires!=1 ||
+        credits100 || credits!=5 || writes!=17 || v.guidance_state!=CONFIGURED) return 108;
+    if (!guidance_message(&v,0,START,next,sizeof(next)) || v.guidance_session!=38 ||
+        v.shared_audio->pending[1] || v.shared_audio->guide_bytes || writes!=17) return 109;
+    /* A fresh 20ms block with a different ramp from the discarded queue. */
+    fresh_ramp100=1;
+    for (unsigned i=0;i<320;++i) {
+        unsigned x=12000U+i;
+        message[10+2*i]=(uint8_t)x;
+        message[11+2*i]=(uint8_t)(x>>8);
+    }
+    if (!guidance_message(&v,0,DATA,message,650) || credits!=5 || writes!=17) return 110;
+    for (unsigned i=0;i<4 && writes==17;++i) {
+        now+=16;
+        if (!pump_shared_audio(&v)) return 111;
+    }
+    if (writes!=18 || credits!=5 || credits100!=1 || bad_pcm || busy93 ||
+        v.shared_audio->pending[1] || v.shared_audio->guide_bytes || loss92!=1 ||
+        !guidance_message(&v,0,STOP,stop,sizeof(stop))) return 112;
+#endif
     return 0;
 }
