@@ -1,0 +1,336 @@
+{
+  "physical": false,
+  "original": {
+    "free": 70795,
+    "runs": [
+      [
+        259241,
+        3159
+      ],
+      [
+        264448,
+        54905
+      ],
+      [
+        319354,
+        121
+      ],
+      [
+        319476,
+        1336
+      ],
+      [
+        320813,
+        283
+      ],
+      [
+        321097,
+        649
+      ],
+      [
+        321747,
+        674
+      ],
+      [
+        322422,
+        1505
+      ],
+      [
+        324896,
+        68320
+      ],
+      [
+        394624,
+        27
+      ],
+      [
+        394752,
+        941
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        1504
+      ],
+      [
+        2479,
+        39
+      ],
+      [
+        2519,
+        11
+      ],
+      [
+        2531,
+        14
+      ],
+      [
+        2546,
+        21
+      ],
+      [
+        2568,
+        7
+      ],
+      [
+        2576,
+        1
+      ],
+      [
+        2578,
+        4151
+      ],
+      [
+        6730,
+        8
+      ],
+      [
+        6739,
+        17
+      ],
+      [
+        6757,
+        924
+      ],
+      [
+        7682,
+        3753
+      ],
+      [
+        11436,
+        1487
+      ],
+      [
+        12924,
+        1455
+      ],
+      [
+        14380,
+        7454
+      ]
+    ],
+    "extents": 27
+  },
+  "install_peak_estimate": 322530,
+  "first_return": "cd78d04b08a0dcedcddf7b53770a418abce7bac672e195c483fe94ca0f1fc048",
+  "preference": "648b5f31e5b24faecf34a01d6cc421fe52458daefbf903afeeedf7befb69be01",
+  "install-prepared": {
+    "pin": "c4f207175353b48a870915d1da7d94a37d1979194b13396beadf83335092e681",
+    "overlay_sectors": [
+      4,
+      0,
+      10034
+    ],
+    "app_count": 119,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "budget": {
+      "0": {
+        "peak": 165079040,
+        "min_free": 97064960,
+        "final": 165079040,
+        "writes": 5
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 39478
+      }
+    }
+  },
+  "install-applied": {
+    "pin": "f43704a04184c0fcb8557e797fd216debf98ccbc668f47a22a0be2b1783d75e1",
+    "overlay_sectors": [
+      327062,
+      0,
+      0
+    ],
+    "app_count": 125,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "marker_delete": 6803796,
+    "budget": {
+      "0": {
+        "peak": 165590016,
+        "min_free": 96553984,
+        "final": 164317696,
+        "writes": 332390
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 0
+      }
+    },
+    "media": {
+      "free": 72281,
+      "runs": [
+        [
+          190516,
+          16969
+        ],
+        [
+          207486,
+          1
+        ],
+        [
+          207488,
+          12055
+        ],
+        [
+          219544,
+          1396
+        ],
+        [
+          220941,
+          22072
+        ],
+        [
+          243980,
+          18420
+        ],
+        [
+          264448,
+          54905
+        ],
+        [
+          319354,
+          121
+        ],
+        [
+          319476,
+          1336
+        ],
+        [
+          320813,
+          283
+        ],
+        [
+          321097,
+          649
+        ],
+        [
+          321747,
+          674
+        ],
+        [
+          322422,
+          23886
+        ]
+      ],
+      "extents": 13
+    }
+  },
+  "install-cold": {
+    "pin": "72335a7ab61f54479bf4adbdcfeecb887b8444f82cb35809bed398d8030f9591",
+    "overlay_sectors": [
+      0,
+      0,
+      885
+    ],
+    "app_count": 125,
+    "marker": null,
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "cold_menu": true,
+    "media": {
+      "free": 72281,
+      "runs": [
+        [
+          190516,
+          16969
+        ],
+        [
+          207486,
+          1
+        ],
+        [
+          207488,
+          12055
+        ],
+        [
+          219544,
+          1396
+        ],
+        [
+          220941,
+          22072
+        ],
+        [
+          243980,
+          18420
+        ],
+        [
+          264448,
+          54905
+        ],
+        [
+          319354,
+          121
+        ],
+        [
+          319476,
+          1336
+        ],
+        [
+          320813,
+          283
+        ],
+        [
+          321097,
+          649
+        ],
+        [
+          321747,
+          674
+        ],
+        [
+          322422,
+          23886
+        ]
+      ],
+      "extents": 13
+    }
+  },
+  "restore-prepared": {
+    "pin": "0a6c9fbcc81d028a52ad27231a51bb13fd07b31d946709d27439010e4d8acb85",
+    "overlay_sectors": [
+      4,
+      0,
+      10216
+    ],
+    "app_count": 125,
+    "marker": "01",
+    "settings_count": 18,
+    "changed_from_user_snapshot": [
+      "/drfish/ergpsres.log"
+    ],
+    "budget": {
+      "0": {
+        "peak": 164318208,
+        "min_free": 97825792,
+        "final": 164318208,
+        "writes": 5
+      },
+      "2": {
+        "peak": 266240,
+        "min_free": 65784832,
+        "final": 266240,
+        "writes": 40202
+      }
+    }
+  }
+}

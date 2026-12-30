@@ -7,12 +7,39 @@ from check100_layout import DOC, RUN, PRIOR, APPLIED, source, lab, SEED, review,
 from gates46_resume import stock
 
 
-def audit(js,trace,receipt):
+SECOND_TRACE='5d01dfddc50d9d1619510500b3fb999eeda7a6104e5a98aaaf514b3eaaf4ddbf'
+SECOND_JOURNAL='f5bdda5361896c394b47cff7af6d52b22d7fb027b9a33a2d68cd341ab78cfca5'
+
+
+def check_geometry(proof,second):
+    """Require the exact mirrored FAT writes for the original manager chain."""
+    from check89_tail import RES,FAT
+    steps=proof['steps']
+    assert proof['same_chain_as_old_exe'] and proof['backup_clusters']==969
+    assert proof['marker_cluster']==1509
+    first=177205 if second else 323927
+    end=first+969
+    expected=[]
+    for role,lo,hi in [('marker',1509,1510),('manager_backup',first,end)]:
+        for page in range(lo//128,(hi-1)//128+1):
+            a,b=max(page*128,lo),min((page+1)*128,hi)
+            for copy in (0,1):
+                expected.append(dict(owner=role,copy=copy,sector=RES+page+copy*FAT,
+                                     first=a,last=b-1,count=b-a))
+    assert len(steps)==(19 if second else 21)
+    assert steps[2]==dict(cmd=proof['deleted']+3,owner='manager_backup_directory',
+                          sector=334707,lfn=0,short=32)
+    assert [{k:v for k,v in s.items() if k!='cmd'} for s in steps[:2]+steps[3:]]==expected
+    assert all(s['cmd']==proof['deleted']+i for i,s in enumerate(steps,1))
+
+
+def audit(js,trace,receipt,*,second=False):
     assert js[-1][1]==receipt['pin']
     prefix=audit_applied(js,review('enhanced'),trace)
     suffix=analyze(js,trace)
     assert suffix['journal']==js[-1][1] and prefix['until']<suffix['deleted']
-    assert set(prefix['events'])==OWNED and len(suffix['steps'])==21
+    assert set(prefix['events'])==OWNED
+    check_geometry(suffix,second)
     released=sum(v['clusters'] for v in prefix['events'].values())
     assert released==5687
     files,dirs,geometry=partition(js,stock(),receipt)
@@ -44,7 +71,15 @@ def run(mode,*args):
             assert f.resolve(strict=True)==f and lab.file_hash(f)==record[k]['pin']
             js.append((f,record[k]['pin']))
         assert js[8][1]==APPLIED
-        result=audit(js,args[0],record[phase])
+        assert args[0]==SECOND_TRACE and js[-1][1]==SECOND_JOURNAL
+        result=audit(js,args[0],record[phase],second=True)
+        from check100_layout import compare
+        assert js[5][1]==old[phase]['pin']
+        a,d,_=partition(js[:6],stock(),old[phase])
+        b,e,_=partition(js,stock(),record[phase])
+        assert [list(x) for x in b[TARGET]]==record[phase]['media']['runs']
+        result['comparison']=dict(files=compare(a,b),directories=compare(d,e),
+                                  media=[a[TARGET],b[TARGET]])
     else:
         raise ValueError('first or second with pinned virtual trace hash')
     return dict(physical=False,cycle=mode,**result)

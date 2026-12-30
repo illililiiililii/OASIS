@@ -1,0 +1,402 @@
+{
+  "physical": false,
+  "cycle": "second",
+  "released_clusters": 5687,
+  "files": 119,
+  "geometry": {
+    "high_clusters": 13329,
+    "last": 512001
+  },
+  "media_extents": 8,
+  "release": {
+    "trace": "5d01dfddc50d9d1619510500b3fb999eeda7a6104e5a98aaaf514b3eaaf4ddbf",
+    "until": 113,
+    "events": {
+      "/application/navi/i30aa.exe": {
+        "delete": 8,
+        "clusters": 31,
+        "fat1": 9,
+        "fat2": 10
+      },
+      "/application/navi/i30ddraw.dll": {
+        "delete": 11,
+        "clusters": 15,
+        "fat1": 12,
+        "fat2": 13
+      },
+      "/application/navi/i30nav.dll": {
+        "delete": 14,
+        "clusters": 65,
+        "fat1": 15,
+        "fat2": 16
+      },
+      "/application/navi/i30usb.dll": {
+        "delete": 17,
+        "clusters": 505,
+        "fat1": 26,
+        "fat2": 27
+      },
+      "/application/navi/i30sf9.dll": {
+        "delete": 28,
+        "clusters": 3346,
+        "fat1": 83,
+        "fat2": 84
+      },
+      "/application/navi/i30lc50.dll": {
+        "delete": 85,
+        "clusters": 1725,
+        "fat1": 112,
+        "fat2": 113
+      }
+    }
+  },
+  "tail": {
+    "trace": "5d01dfddc50d9d1619510500b3fb999eeda7a6104e5a98aaaf514b3eaaf4ddbf",
+    "journal": "f5bdda5361896c394b47cff7af6d52b22d7fb027b9a33a2d68cd341ab78cfca5",
+    "deleted": 11821,
+    "marker_cluster": 1509,
+    "backup_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+    "manager_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+    "backup_clusters": 969,
+    "same_chain_as_old_exe": true,
+    "steps": [
+      {
+        "cmd": 11822,
+        "sector": 3083,
+        "owner": "marker",
+        "copy": 0,
+        "first": 1509,
+        "last": 1509,
+        "count": 1
+      },
+      {
+        "cmd": 11823,
+        "sector": 7691,
+        "owner": "marker",
+        "copy": 1,
+        "first": 1509,
+        "last": 1509,
+        "count": 1
+      },
+      {
+        "cmd": 11824,
+        "sector": 334707,
+        "owner": "manager_backup_directory",
+        "lfn": 0,
+        "short": 32
+      },
+      {
+        "cmd": 11825,
+        "sector": 4456,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177205,
+        "last": 177279,
+        "count": 75
+      },
+      {
+        "cmd": 11826,
+        "sector": 9064,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177205,
+        "last": 177279,
+        "count": 75
+      },
+      {
+        "cmd": 11827,
+        "sector": 4457,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177280,
+        "last": 177407,
+        "count": 128
+      },
+      {
+        "cmd": 11828,
+        "sector": 9065,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177280,
+        "last": 177407,
+        "count": 128
+      },
+      {
+        "cmd": 11829,
+        "sector": 4458,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177408,
+        "last": 177535,
+        "count": 128
+      },
+      {
+        "cmd": 11830,
+        "sector": 9066,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177408,
+        "last": 177535,
+        "count": 128
+      },
+      {
+        "cmd": 11831,
+        "sector": 4459,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177536,
+        "last": 177663,
+        "count": 128
+      },
+      {
+        "cmd": 11832,
+        "sector": 9067,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177536,
+        "last": 177663,
+        "count": 128
+      },
+      {
+        "cmd": 11833,
+        "sector": 4460,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177664,
+        "last": 177791,
+        "count": 128
+      },
+      {
+        "cmd": 11834,
+        "sector": 9068,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177664,
+        "last": 177791,
+        "count": 128
+      },
+      {
+        "cmd": 11835,
+        "sector": 4461,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177792,
+        "last": 177919,
+        "count": 128
+      },
+      {
+        "cmd": 11836,
+        "sector": 9069,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177792,
+        "last": 177919,
+        "count": 128
+      },
+      {
+        "cmd": 11837,
+        "sector": 4462,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 177920,
+        "last": 178047,
+        "count": 128
+      },
+      {
+        "cmd": 11838,
+        "sector": 9070,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 177920,
+        "last": 178047,
+        "count": 128
+      },
+      {
+        "cmd": 11839,
+        "sector": 4463,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 178048,
+        "last": 178173,
+        "count": 126
+      },
+      {
+        "cmd": 11840,
+        "sector": 9071,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 178048,
+        "last": 178173,
+        "count": 126
+      }
+    ]
+  },
+  "comparison": {
+    "files": {
+      "count": 119,
+      "same_layout": 1,
+      "total_extents": [
+        148,
+        154
+      ],
+      "more_extents": 4,
+      "fewer_extents": 1
+    },
+    "directories": {
+      "count": 16,
+      "same_layout": 16,
+      "total_extents": [
+        29,
+        29
+      ],
+      "more_extents": 0,
+      "fewer_extents": 0
+    },
+    "media": [
+      [
+        [
+          259241,
+          3159
+        ],
+        [
+          264448,
+          54905
+        ],
+        [
+          319354,
+          121
+        ],
+        [
+          319476,
+          1336
+        ],
+        [
+          320813,
+          283
+        ],
+        [
+          321097,
+          649
+        ],
+        [
+          321747,
+          674
+        ],
+        [
+          322422,
+          1505
+        ],
+        [
+          324896,
+          68320
+        ],
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1504
+        ],
+        [
+          2479,
+          39
+        ],
+        [
+          2519,
+          11
+        ],
+        [
+          2531,
+          14
+        ],
+        [
+          2546,
+          21
+        ],
+        [
+          2568,
+          7
+        ],
+        [
+          2576,
+          1
+        ],
+        [
+          2578,
+          4151
+        ],
+        [
+          6730,
+          8
+        ],
+        [
+          6739,
+          17
+        ],
+        [
+          6757,
+          924
+        ],
+        [
+          7682,
+          3753
+        ],
+        [
+          11436,
+          1487
+        ],
+        [
+          12924,
+          1455
+        ],
+        [
+          14380,
+          7454
+        ]
+      ],
+      [
+        [
+          114569,
+          53010
+        ],
+        [
+          167580,
+          9625
+        ],
+        [
+          178174,
+          29311
+        ],
+        [
+          207486,
+          1
+        ],
+        [
+          207488,
+          12055
+        ],
+        [
+          219544,
+          1396
+        ],
+        [
+          220941,
+          41459
+        ],
+        [
+          264448,
+          5910
+        ]
+      ]
+    ]
+  }
+}
