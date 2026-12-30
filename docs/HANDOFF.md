@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 가상 두 번째 설치 준비와 ARM 전체 회귀 진행. astra92/repeat98prepare1.out, night98regression1.err에서 완료 상태 먼저 확인. 3번 check98_fm preflight만 완료.
+
 - OASIS 91 · 야간 센서 처리 수정. astra92/night98regression1.err 전체 회귀와 repeat98prepare1.out 가상 재설치 진행 확인. 중복 실행 금지.
 
 - OASIS 91 · check98_repeat install-prepared 가상 CE 진행. astra92/repeat98prepare1.out 및 .err, astra88/enhanced98repeat1/install-prepared/progress.jsonl 확인. 중복 실행 금지.
