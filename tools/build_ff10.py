@@ -165,7 +165,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
         # Preserve the external guidance stack while enabling the existing
         # single-credit video worker in the private guest only.
         _flow89 = 'retire' if worker105 else None
-    route170 = _flow89 == 'route170'
+    copy173 = _flow89 == 'copy173'
+    route170 = copy173 or _flow89 == 'route170'
     route_peer96 = route170 or _flow89 == 'route96'
     if route_peer96:
         if not (_bench89 and sw88 and lc78 and status61 and route77 and not _bt90):
@@ -593,6 +594,8 @@ void (*GetProcAddressW('''),
                     # Keep the PC decoder, TLS profile and blocked DSP adapter.
                     define('ce_wave.c','I30_DEVICE_BUILD I30_DEVICE_ROUTE_STATUS')
                     define('ce_aa_projection.c','OASIS_SW_ROUTE170')
+                    if copy173:
+                        define('ce_aa_projection.c','OASIS_SW_COPY173')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
             elif _flow89 in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):

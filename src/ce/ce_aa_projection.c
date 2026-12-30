@@ -10,6 +10,9 @@
 #define OASIS_ROUTE96_PUBLISH 1
 #define OASIS_OBSERVE_WAVE170 1
 #endif
+#if defined(OASIS_SW_COPY173) && !defined(OASIS_SW_ROUTE170)
+#error Copy-time preemption trial requires route170
+#endif
 #ifdef OASIS_SW_ROUTE170
 #if !defined(OASIS_FUSION58) || !defined(OASIS_PC_SW88) || !defined(OASIS_ROUTE96_PUBLISH) || \
     !defined(OASIS_LC78) || !defined(OASIS_LEASE78) || defined(I30_DEVICE_BUILD) || defined(OASIS_EXTERNAL91)
@@ -1600,7 +1603,7 @@ static BOOL still_owns_playback(void *context)
     Projection *video = context;
     if (!video->audio_focused || !video->window) return 0;
     if (i30_projection_surface() == video->window) return 1;
-#if defined(I30_SHARED_PREEMPT) && defined(I30_DEVICE_BUILD)
+#if defined(I30_SHARED_PREEMPT) && (defined(I30_DEVICE_BUILD) || defined(OASIS_SW_COPY173))
     /* Permission can disappear during the PCM copy. Only this local check
      * can classify the loss. A matching driver error is not a camera event.
      * Release the lease after the mixer has unwound the output ticket. */
