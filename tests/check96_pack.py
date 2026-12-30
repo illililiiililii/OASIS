@@ -1,6 +1,7 @@
 """Independent PC92 ARM decode, conversion, ownership, and fixed-input order test."""
 import ctypes as c
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from hashlib import sha256
 import json
 import sys
@@ -69,7 +70,9 @@ class Group(Native):
                               pack_trial=True,group_trial=True)
 
 
-def measure(grouping=False):
+def measure(grouping=False,desktop=False):
+    if grouping and desktop:
+        raise ValueError('choose one experiment')
     if not __debug__:
         raise ValueError('full checks required')
     Native.setUpClass()
@@ -83,14 +86,23 @@ def measure(grouping=False):
         case=Native()
         case.setUp()
         case.host.dispose()
-        host=case.host=VideoDevice(case.guest,case.fixture,color=True,packed=True,desktop=not grouping,
-                                direct_desktop=not grouping,plane_trial=True,pack_trial=use or grouping,
-                                group_trial=use and grouping)
+        stack=ExitStack()
+        if desktop:
+            from oasis90_drive import desktop_video
+            from oasis89_cp import address_registers,scalar_registers,scalar_writes
+            host=case.host=desktop_video(case.guest,case.fixture,True,True,VideoDevice,pack=use)
+        else:
+            host=case.host=VideoDevice(case.guest,case.fixture,color=True,packed=True,desktop=not grouping,
+                                    direct_desktop=not grouping,plane_trial=True,pack_trial=use or grouping,
+                                    group_trial=use and grouping)
         guard=b'Z'*16
         elapsed=cpu=0
         started=perf_counter_ns()
         began=process_time_ns()
         try:
+            if desktop:
+                for adapter in (address_registers,scalar_registers,scalar_writes):
+                    stack.enter_context(adapter(case.cpu))
             for round_no in range(3):
                 assert case.call('decoder_open')==0
                 for i,packet in enumerate(stream):
@@ -113,7 +125,10 @@ def measure(grouping=False):
                 assert result['i420']==sha256(b''.join(images)*3).hexdigest()
                 assert result['uyvy']==sha256(b''.join(expected)*3).hexdigest()
         finally:
-            case.tearDown()
+            try:
+                stack.close()
+            finally:
+                case.tearDown()
         return dict(native=use,arm_ms=elapsed/1e6,cpu_ms=cpu/1e6,paint_ms=host.color_ns/1e6,
                     total_ms=(perf_counter_ns()-started)/1e6,total_cpu_ms=(process_time_ns()-began)/1e6,
                     callbacks_ms=(host.total_ns+host.color_ns)/1e6,
@@ -124,12 +139,12 @@ def measure(grouping=False):
     rows=[cycle(x)for x in [False,True,True,False,True,False,False,True]]
     stats={key:[median(r[key]for r in rows if r['native']==v) for v in (False,True)]
            for key in ('arm_ms','cpu_ms','paint_ms','decode_ms','service_ms','total_ms','total_cpu_ms','callbacks_ms')}
-    return dict(grouping=grouping,helper=PIN,frames_per_row=72,presented_per_row=presented,sessions_per_row=3,
+    return dict(grouping=grouping,desktop=desktop,helper=PIN,frames_per_row=72,presented_per_row=presented,sessions_per_row=3,
                 i420=sha256(b''.join(images)).hexdigest(),uyvy=sha256(b''.join(expected)).hexdigest(),
                 medians=stats,initial=first,rows=rows,after=snapshot())
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['group']):
-        raise ValueError('optional group mode')
-    print(json.dumps(measure(bool(sys.argv[1:])),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['group'],['desktop']):
+        raise ValueError('optional group or desktop mode')
+    print(json.dumps(measure(sys.argv[1:]==['group'],sys.argv[1:]==['desktop']),indent=2,allow_nan=False))

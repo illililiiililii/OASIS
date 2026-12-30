@@ -14,6 +14,27 @@ from pc92_color import uyvy
 
 
 class Profile(unittest.TestCase):
+    def test_pack_is_explicit_and_fails_closed(self):
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':pack96')
+        self.assertIn('if /i "%~1"=="bt-pack96" goto pack96',lines)
+        self.assertEqual(lines[i+1:i+3],['set "OASIS_PC52_PLANES=pack96"','goto ahead96'])
+        env=dict(OASIS_PC52_GUIDE='ahead96',OASIS_PC52_PRESENT='event',OASIS_PC52_PLANES='pack96')
+        with patch.dict(os.environ,env,clear=True):
+            self.assertTrue(planes_trial('bt-status'))
+            for field,value in [('SCAN','worker95'),('REAR','media95'),('GUIDE','returned96'),
+                                ('GUIDE','media96'),('PRESENT','')]:
+                with patch.dict(os.environ,{'OASIS_PC52_'+field:value}):
+                    self.assertRaises(ValueError,planes_trial,'bt-status')
+            for edition in ['basic','live','bt-uyvy','reference','enhanced']:
+                self.assertRaises(ValueError,planes_trial,edition)
+        self.assertRaises(ValueError,desktop_video,None,None,True,False,None,pack=True)
+        self.assertRaises(ValueError,desktop_video,None,None,False,True,None,pack=True)
+        with patch('pack96_pc.BINARY',Path(__file__).resolve()),patch('pack96_pc.CDLL')as lib:
+            from pack96_pc import load
+            self.assertRaises(ValueError,load)
+            lib.assert_not_called()
+
     def test_explicit_driver_and_no_mixed_trials(self):
         lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
         self.assertLess(lines.index('set "OASIS_PC52_PLANES="'),lines.index('if /i "%~1"=="bt-planes96" goto planes96'))

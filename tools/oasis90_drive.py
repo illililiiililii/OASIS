@@ -116,16 +116,16 @@ def ahead_trial(edition):
 def planes_trial(edition):
     if not os.environ.get('OASIS_PC52_PLANES'):
         return False
-    if os.environ['OASIS_PC52_PLANES']!='mf96' or not ahead_trial(edition):
+    if os.environ['OASIS_PC52_PLANES'] not in ('mf96','pack96') or not ahead_trial(edition):
         raise ValueError('전용 PC52 복호 시험 설정을 확인하세요.')
     return True
 
 
-def desktop_video(guest,fixture,packed,planes,device):
-    if planes and not packed:
+def desktop_video(guest,fixture,packed,planes,device,*,pack=False):
+    if (pack and not planes) or (planes and not packed):
         raise ValueError('PC52 UYVY 출력이 필요합니다.')
     return device(guest,fixture,desktop=True,color=packed,packed=packed,
-                  direct_desktop=packed,plane_trial=planes)
+                  direct_desktop=packed,plane_trial=planes,pack_trial=pack,group_trial=pack)
 
 
 def ring_trial(edition):
@@ -233,6 +233,10 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         if os.environ.get('OASIS_PC52_GUIDE') in ('returned96','media96') and not returned_trial(edition):
             raise ValueError('독립 PC52 안내음 시험 설정을 확인하세요.')
         planes = planes_trial(edition)
+        pack = planes and os.environ['OASIS_PC52_PLANES']=='pack96'
+        if pack:
+            from pack96_pc import load as checked_pack
+            checked_pack()
         if planes:
             # Resolve the system export before the first phone request.
             from planes96 import system_copy
@@ -337,9 +341,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if fixture is not None:
                 from oasis92_fault import fault_registers
                 stack.enter_context(fault_registers(guest))
-                service = desktop_video(guest,fixture,packed,planes,VideoDevice)
+                service = desktop_video(guest,fixture,packed,planes,VideoDevice,pack=pack)
                 if planes:
-                    metric('planes96','MF-I420')
+                    metric('planes96','MF-I420-SSE2-group' if pack else 'MF-I420')
                 stack.callback(service.dispose)
                 guest.video92 = service
             setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND, service=service)

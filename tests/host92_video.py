@@ -176,8 +176,8 @@ class VideoDevice:
                 (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
                 (4232,4096,12304,12336 if color else 0)):
             raise ValueError('unreviewed video fixture')
-        if group_trial and (not pack_trial or desktop):
-            raise ValueError('offline packed video only')
+        if group_trial and (not pack_trial or (desktop and not direct_desktop)):
+            raise ValueError('explicit packed video required')
         self.group_trial=group_trial
         if pack_trial and not plane_trial:
             raise ValueError('separate packed PC planes required')

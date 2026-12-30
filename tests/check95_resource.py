@@ -4,11 +4,12 @@ import json
 from check92_pair import WORK
 
 
-def report():
+def report(*,pack96=False):
     if not __debug__:
         raise ValueError('verification required')
-    assert not (WORK/'lifetime95a.err').stat().st_size
-    first,*records=map(json.loads,(WORK/'lifetime95a.out').read_bytes().splitlines())
+    name='pack96lifea' if pack96 else 'lifetime95a'
+    assert not (WORK/(name+'.err')).stat().st_size
+    first,*records=map(json.loads,(WORK/(name+'.out')).read_bytes().splitlines())
     assert len(records)==48 and all(y['elapsed']>x['elapsed'] for x,y in pairwise(records))
     for i,r in enumerate(records,1):
         assert i==r['index'] and ('closed' in r)==(not i%4)
