@@ -1,4 +1,4 @@
-"""Recheck PC52 at the original fixed contacts. No change to device time or pixels."""
+"""Recheck PC52 and stock-layout controls at fixed contacts. No change to device time or pixels."""
 import json
 from pathlib import Path
 import sys
@@ -12,9 +12,12 @@ def boot(key):
     from check89_inputs import DESKTOP_CONTACT93
     from oasis92_preference import LocalThread
     if (not __debug__ or LocalThread().masks()!=(0xf00,4095) or
-            key not in ('Desktop93Base20','Desktop95Media20','Desktop93Base26','Desktop95Media26')):
-        raise ValueError('isolated PC52 cold boot only')
+            key not in ('Desktop93Base20','Desktop95Media20','Desktop93Base26','Desktop95Media26',*scenarios.MATCH96)):
+        raise ValueError('isolated camera cold boot only')
     assert scenarios.contact(key)==DESKTOP_CONTACT93
+    if key in scenarios.MATCH96:
+        assert key not in scenarios.STATUS93 and key not in scenarios.PAINT
+        assert scenarios.PROFILES[key][1:]==('original','26','path')
     dest=Path(__file__).resolve().parents[2]/'Workspace/astra92'/('rear96'+key)
     if dest.resolve()!=dest or dest.exists():
         raise ValueError('fresh folder required')
@@ -48,7 +51,7 @@ def boot(key):
     assert all((a['tick'],a['seq'],a['edge'])==(b['ticks'],b['seq'],b['edge'])
                for a,b in zip(frames,original_rows,strict=True))
     assert [r['op'] for r in edges]==['rear','clear','end']
-    print('PC52 edges recorded',key,len(frames))
+    print('matched edges recorded',key,len(frames))
 
 
 if __name__=='__main__':

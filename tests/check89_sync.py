@@ -52,6 +52,16 @@ DESKTOP93['Desktop95Media20']=('enhanced','media95','20','path')
 STATUS93.update(DESKTOP93)
 PROFILES.update(STATUS93)
 
+# Same user contact and late reverse as PC52. These cold-boot controls must
+# keep their original APP, never install the PC52 comparison overlay.
+MATCH96={'Matched96'+label+'26':(profile,'original','26','path')
+         for label,profile in (('Stock','stock'),('A010Base','base'),
+                               ('A010Enhanced','enhanced'),('A010UndoBase','normalbase'),
+                               ('A010UndoEnhanced','normalenhanced'),('Basic','factory89'),
+                               ('Enhanced','select89'),('Restored','normalselect89'),
+                               ('BasicRestored','normalfactory89'))}
+PROFILES.update(MATCH96)
+
 # Separate fixture. Keep all previous consent trials and failures intact.
 MATCHED=('Stock','Basic','Select','Undo','First','FirstUndo')
 for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
@@ -60,7 +70,7 @@ for key in MATCHED:PROFILES['Ref'+key]=PROFILES[key]
 def contact(key):
     from check89_inputs import FACTORY_CONTACT,CONTACT,DESKTOP_CONTACT93
     if key not in PROFILES:raise ValueError('unknown trace')
-    if key in DESKTOP93:return DESKTOP_CONTACT93
+    if key in DESKTOP93 or key in MATCH96:return DESKTOP_CONTACT93
     return FACTORY_CONTACT if key in {'Restore90','FirstRestore90',*PAINT,*STATUS93,*('Ref'+k for k in MATCHED)} else CONTACT
 
 

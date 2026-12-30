@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 후방 P0 순정 26M 대조군과 검산기를 oasis91/CAMERA.md에 기록했다. A010 기본형은 별도 가상 CE에서 시작했다.
+
 - CE 안내 단독 전체 블록의 중간 합산을 제거했다. oasis91/AUDIO.md와 pcm96-view.json 참조.
 
 - 방향지시등 추가 정적 검산과 LibSound·LibCubis 조사 결과를 oasis91/VEHICLE.md에 기록했다. 차량 접근 없음.
