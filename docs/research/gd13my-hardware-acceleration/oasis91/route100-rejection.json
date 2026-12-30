@@ -1,0 +1,32 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "passed_map_return": false,
+  "first_difference": "shot",
+  "trial": "563440ff81a6bb0ef5775edb67129678ba92236f9f36b6f00917965b94131678",
+  "log_order": [
+    "O89 launch saved",
+    "O62 park",
+    "O63 exposed",
+    "CreateShot(24)",
+    "CreateShot(28)",
+    "CreateShot(101)",
+    "CreateShot(12)",
+    "O100 shot",
+    "O63 display"
+  ],
+  "missing_pixels": 4104,
+  "visits": 20,
+  "video": 30,
+  "acks": 30,
+  "manual": false,
+  "goodbye": false,
+  "focus": [
+    1,
+    2
+  ],
+  "discovery_elapsed_ms": [
+    1291,
+    3000
+  ]
+}

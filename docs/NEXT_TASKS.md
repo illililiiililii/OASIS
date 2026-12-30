@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 대형 CE 단일 실행. 현재 2회차 복원 준비 검사 후 restore-applied·restore-cold. 다음 별도 지도 진단은 check100_trace run 3, check100_return 3. 기존 창 재지정 금지.
+
 - 지속 거절 후 정상 STOP과 새 포커스·START, 다른 채널의 실제 처리 확인. 자동 재생·허위 ACK 금지. 새 후보는 실폰 사용 전 모의 통합 필요.
 
 - PC-Packages의 04·05는 oasis91_archive verify로만 재확인. 최신 개선형·기본형·대응 복원·안내서에 각각 독립 파일별 검증 자료 필요. 현재 실행 중인 trace100ce2 종료 전 대형 시험 금지.

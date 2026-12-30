@@ -84,7 +84,16 @@ uint32_t WaitForSingleObject(H h,uint32_t ms){
 int CloseHandle(H h){return 1;}
 H WindowFromPoint(CePoint p){return 0;}
 void stock_home_navigation(unsigned op){calls+=100;}
+#ifdef OASIS_TRACE100
+static unsigned identity_events;
+void OutputDebugStringW(const W *msg){
+    const W *expected=L"O89 identity\r\n";
+    while(*msg && *msg==*expected){msg++;expected++;}
+    if(!*msg && !*expected)identity_events++;
+}
+#else
 void OutputDebugStringW(const W *msg){}
+#endif
 int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
     ++calls;
     if(w!=WINDOW || msg!=O62_MESSAGE || owner!=(int32_t)RENDER)return 0;
@@ -97,6 +106,29 @@ int exercise(void){
     if(link62(MAP,O62_QUERY) || calls)return 91;
     remember89(MAP);
     if(session89.projection!=WINDOW || session89.render!=DISPLAY || session89.owner!=RENDER)return 92;
+#endif
+#ifdef OASIS_TRACE100
+    /* Each different field must still block both query and resume. */
+    for(unsigned n=0;n<6;n++){
+        Session89 launch=session89;
+        unsigned prior=identity_events;
+        if(n==0)session89.projection=OTHER;
+        if(n==1)session89.shot=OTHER;
+        if(n==2)session89.owner=OTHER;
+        if(n==3)session89.gui++;
+        if(n==4)session89.pid++;
+        if(n==5)session89.render=0;
+        if(link62(MAP,O62_QUERY) || for_target79(MAP,O62_RESUME,WINDOW) || calls)
+            return 220+n;
+        const W *const messages[]={L"O100 projection\r\n",L"O100 shot\r\n",
+            L"O100 owner\r\n",L"O100 thread\r\n",L"O100 process\r\n",L"O100 missing\r\n"};
+        if(!session89.reason || identity_events!=prior+1)return 230+n;
+        for(unsigned j=0;;j++){
+            if(session89.reason[j]!=messages[n][j])return 240+n;
+            if(!messages[n][j])break;
+        }
+        session89=launch;
+    }
 #endif
     for(fault=1;fault<=24;fault++){
         lookup=owner_reads=stale=calls=0;

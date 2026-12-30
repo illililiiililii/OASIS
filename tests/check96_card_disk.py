@@ -5,8 +5,12 @@ from check89_guest import bench,chain,lab,v,overlay,mount,read_files,read_sector
 from check96_route_session import CARD,renderer
 
 
-def check(*,next_connection=False):
-    if next_connection:
+def check(*,next_connection=False,trace=False):
+    if trace:
+        from check100_trace import TRACE as candidate
+        profile=56
+        assert next_connection
+    elif next_connection:
         from check96_route_session import NEXT as candidate
         profile=55
     else:

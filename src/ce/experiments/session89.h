@@ -73,7 +73,23 @@ static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned g
     CE_HANDLE render=s->render;
     if(!w || s->projection!=w || s->shot!=map || s->owner!=owner ||
        s->gui!=gui || s->pid!=pid || !render || !map || !owner || owner==map)
+    {
+#ifdef OASIS_TRACE100
+        /* PC-only. Report the first differing field, never window IDs or PIDs.
+           The launch snapshot and all rejection conditions stay unchanged. */
+        const CE_WCHAR *detail=s->projection!=w ? L"O100 projection\r\n" :
+                        s->shot!=map ? L"O100 shot\r\n" :
+                        s->owner!=owner ? L"O100 owner\r\n" :
+                        s->gui!=gui ? L"O100 thread\r\n" :
+                        s->pid!=pid ? L"O100 process\r\n" :
+                        L"O100 missing\r\n";
+        /* Existing NAVI recovery and viewer rely on the original event. */
+        if(s->reason!=detail)OutputDebugStringW(L"O89 identity\r\n");
+        return reject89(detail);
+#else
         return reject89(L"O89 identity\r\n");
+#endif
+    }
     CE_HANDLE front=GetForegroundWindow();
     if(front!=map && !(home_state.active && home_state.map==map &&
                        home_state.panel && front==home_state.panel))

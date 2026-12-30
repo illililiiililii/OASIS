@@ -66,6 +66,9 @@ class Settings63(unittest.TestCase):
     def test_parked_home_session(self):
         arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89')
 
+    def test_pc_trace_does_not_accept_replaced_windows(self):
+        arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89','-DOASIS_TRACE100')
+
     def test_player_card_uses_literal_titles_and_suppresses_stale_metadata(self):
         arm.AudioPreemption.run_arm(self,'ce_player89.c')
 

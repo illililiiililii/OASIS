@@ -1,0 +1,12 @@
+{
+  "physical": false,
+  "aa_launched": false,
+  "passed": false,
+  "difference_in_card": 544,
+  "caption_rows": [
+    258,
+    265
+  ],
+  "pane_pixels": 168000,
+  "pane_sha256": "27cd1fee9a74b2dfc50f568f89c3b794c78fc74193ccab70b398cd78fde29108"
+}
