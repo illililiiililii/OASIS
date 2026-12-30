@@ -317,7 +317,11 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False,
+          _pc_a010_sw=False):
+    if _pc_a010_sw and not (dev49 and audio50 == 'focus57' and device_route_status and
+                            prompt_gap and ordered_return and directdraw_output):
+        raise ValueError('A010 codecs require the complete isolated route and focus worker')
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -534,6 +538,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 units.extend(('-DOASIS_DEV47', '-DI30_VIDEO_RGB565'))
                 if dev48:
                     units.append('-DOASIS_DEV48')
+                    if _pc_a010_sw:
+                        units.append('-DOASIS_PC_A010_SW')
                 if dev49:
                     units.append('-DOASIS_DEV49')
                     if audio50:
@@ -820,7 +826,10 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                             report[target]['pc_audio50'] = 'focus57' if focus57 else audio50
                         report[target]['dev49'] = 'PC only, preemption-aware mixed audio'
                     report[target]['dev48'] = 'authenticated PCM slots and padded video exchange, scalar GDI only'
-                    report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
+                    if _pc_a010_sw:
+                        report[target]['pc_a010_sw'] = 'PC only, A010 software decoder bindings'
+                    else:
+                        report[target]['video_decoder'] = 'i30sf48-or-h264bsd'
                 elif dev47:
                     report[target]['dev47'] = 'external scalar with h264bsd fallback, software GDI'
                 report[target]['night_sensor'] = bool(night_sensor)

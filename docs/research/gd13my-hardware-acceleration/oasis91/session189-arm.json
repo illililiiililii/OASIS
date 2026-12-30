@@ -1,0 +1,96 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 248832,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": {
+    "guide_restart": {
+      "video": 12,
+      "acks": 12,
+      "worker_closed": true,
+      "outcome": "mixed, carry, restart: three exact blocks",
+      "route": [
+        "OASIS.61.Service",
+        "OASIS.96.MusicUSB",
+        "OASIS.77.Monitor",
+        "OASIS.77.Wave",
+        "OASIS.61.SW"
+      ],
+      "different_frames": 12,
+      "accepted": 3
+    },
+    "late": {
+      "video": 12,
+      "acks": 12,
+      "worker_closed": true,
+      "outcome": "overload, no early credits, video and shutdown intact",
+      "route": [
+        "OASIS.61.Service",
+        "OASIS.96.MusicUSB",
+        "OASIS.77.Monitor",
+        "OASIS.77.Wave",
+        "OASIS.61.SW"
+      ],
+      "different_frames": 12,
+      "accepted": 3
+    },
+    "resume": {
+      "video": 12,
+      "acks": 12,
+      "worker_closed": true,
+      "outcome": "same session recovered, stale echo ignored, fresh PCM",
+      "route": [
+        "OASIS.61.Service",
+        "OASIS.96.MusicUSB",
+        "OASIS.77.Monitor",
+        "OASIS.77.Wave",
+        "OASIS.61.SW",
+        "OASIS.77.Wave"
+      ],
+      "different_frames": 12,
+      "accepted": 4
+    }
+  }
+}

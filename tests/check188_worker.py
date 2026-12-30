@@ -1,0 +1,91 @@
+"""Isolated receiver with both A010 software decoder interfaces and route publication."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+from time import time
+from unittest.mock import patch
+
+from check158_device import ROOT,ce,emu
+from check89_identity import certificates
+from oasis91_runtime import require_sw,DYNAMIC,SYMBOLS
+
+
+class EnrolledUsb(emu.UsbClient):
+    # Enrolled receivers allocate a temporary identity buffer even on
+    # the version-only path. Keep the original missing-file response.
+    # The TLS variant parses the embedded CA and zeroes the entire TLS
+    # session. Use its ARM interpreter budget, retaining USB wall deadlines.
+    instruction_limit=emu.TlsUsbClient.instruction_limit
+    allocate=emu.TlsUsbClient.allocate
+    GetSystemTimeAsFileTime=emu.TlsUsbClient.GetSystemTimeAsFileTime
+    LocalAlloc=emu.TlsUsbClient.LocalAlloc
+    LocalFree=emu.TlsUsbClient.LocalFree
+
+    def attach(self):
+        self.clock=int(time())
+        self.next_heap=emu.TlsUsbClient.heap
+        self.allocations={}
+        self.local_buffer_requests=[]
+        self.fail_media_allocation=False
+        result=super().attach()
+        assert not self.allocations
+        return result
+
+
+def check(exercise=None):
+    if not __debug__:
+        raise ValueError('all checks required')
+    public,ctx,creds=certificates()
+    providers={p.name:p.read_bytes() for p in DYNAMIC if p.name in SYMBOLS}
+    deps=ROOT.parent/'Workspace/work/renew-26-rear-nav-check/dependencies'
+    rom=Path(os.environ['GD13MY_HOME_EXPORTS'])
+    with TemporaryDirectory(prefix='receiver188-') as tmp:
+        work=Path(tmp)
+        shutil.copytree(ROOT/'src/ce',work/'src/ce')
+        profile=work/'public.json'
+        profile.write_text(json.dumps(public),encoding='ascii')
+        out=work/'out'
+        with patch.object(ce,'ROOT',work), patch.object(emu,'FORMAT',rom):
+            meta=ce.build(Path(os.environ['GD13MY_HOME_CC']),out,deps/'bearssl-0.6',
+                          deps/'h264bsd',rom_evidence=rom,night_sensor=True,
+                          audio_playback=True,audio_capture=True,runtime_acceleration=True,
+                          video_worker=True,bounded_exit=True,aoa_manufacturer='Hyundai',
+                          device_build=True,usb_guidance=True,playback_four=True,
+                          device_route_status=True,join_20=True,pair_multiblock=True,
+                          media_burst=True,pcm_window=True,contact_release=True,
+                          media_rejoin=True,ordered_return=True,prompt_gap=True,
+                          device_identity=profile,directdraw_output=True,neon_bgra_opt_in=True,
+                          a009=True,dev49=True,audio50='focus57',_pc_a010_sw=True)
+            dll=out/'i30usb.dll'
+            row=meta[dll.name]
+            assert set(meta)=={dll.name,'i30aa.exe','i30nav.dll'}
+            for name,info in meta.items():
+                assert info['device_build'] and sha256((out/name).read_bytes()).hexdigest()==info['sha256']
+            assert row['identity_binding']==sha256(ce.device_identity_header(profile).encode('ascii')).hexdigest()
+            assert row['peer_service']=='CarService' and not row['aa_diagnostics']
+            assert 'local_mtls_test' not in row and 'custom_peer_validation' not in row
+            assert row['bounded_exit'] and row['ordered_return'] and row['media_rejoin']
+            assert row['prompt_gap_ms']==400 and row['playback_slots']==4
+            assert row['video_decoder']=='i30sf9-or-h264bsd' and row['pc_audio50']=='focus57'
+            assert row['vid1_policy']=='blocked-no-physical-fence' and row['device_route_status']
+            assert 'DeviceIoControl' not in {item['name'] for item in row['imports']}
+            assert row['pc_a010_sw'] and 'i30sf48.dll'.encode('utf-16le') not in dll.read_bytes()
+            report=require_sw(dll.read_bytes(),providers)
+            with patch.object(emu,'UsbClient',EnrolledUsb):
+                cases=emu.verify_usb_client(dll)
+            prefs=emu.Settings(out/'i30aa.exe','preferences').exercise_preferences()
+            assert len(cases)==26 and prefs['controls']==10 and prefs['independent_auto_flags']
+            results=dict(release=False,physical=False,installed=False,identity='temporary laboratory',
+                         route=row['device_route_status'],imports=len(row['imports']),sw=report,
+                         sizes={name:(out/name).stat().st_size for name in meta},
+                         controls=prefs['controls'],usb_cases=sorted(cases))
+            if exercise:
+                results['session']=exercise(dll,creds,ctx)
+            return results
+
+
+if __name__=='__main__':
+    print(json.dumps(check(),indent=2))

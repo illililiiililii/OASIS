@@ -1,0 +1,24 @@
+"""No partial software profile and no fallback to an unbound identity."""
+import unittest
+
+from build_ce_usb import build
+
+
+class IsolatedWorker(unittest.TestCase):
+    flags=dict(dev49=True,audio50='focus57',device_route_status=True,prompt_gap=True,
+               ordered_return=True,directdraw_output=True)
+
+    def test_partial_profiles(self):
+        for flag in self.flags:
+            with self.subTest(flag=flag),self.assertRaisesRegex(ValueError,'complete isolated'):
+                build(None,None,_pc_a010_sw=True,**(self.flags|{flag:False}))
+
+    def test_strict_identity(self):
+        with self.assertRaisesRegex(ValueError,'strict dev49'):
+            build(None,None,_pc_a010_sw=True,media_rejoin=True,**self.flags)
+
+    def test_no_test_tls(self):
+        for name in ('local_mtls_test','custom_peer_validation'):
+            with self.subTest(name=name),self.assertRaisesRegex(ValueError,'standard device TLS'):
+                build(None,None,_pc_a010_sw=True,device_identity='unused',device_build=True,
+                      bearssl_source='unused',**self.flags,**{name:True})

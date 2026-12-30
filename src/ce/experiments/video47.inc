@@ -17,7 +17,11 @@ static void unload47(Scalar47 *s){
 static int open47(Scalar47 *s){
     if(s->step)return 1;
     if(s->using_bsd || InterlockedCompareExchange(&owner47,1,0))return 0;
-#ifdef OASIS_DEV48
+/* Keep the bounded worker and fallback policy. Only the provider changes. */
+#if defined(OASIS_PC_A010_SW) && (!defined(OASIS_DEV49) || !defined(OASIS_LC50) || !defined(I30_DEVICE_ROUTE_STATUS))
+#error A010 codec comparison requires the isolated mixed audio receiver
+#endif
+#if defined(OASIS_DEV48) && !defined(OASIS_PC_A010_SW)
     s->module=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30sf48.dll");
 #else
     s->module=LoadLibraryW(L"\\DiskA\\Application\\NAVI\\i30sf9.dll");
