@@ -1,5 +1,9 @@
 # 최신 인계 진입점
 
+- 2026-12-30 13시 40분 KST · 사용자 지시로 91과 30분 예약 재개. 이후 사용자가 “이동”을 직접 지시하면 작업과 예약을 일시정지하고 인계 저장 후 PC 절전. 이전 지시 인용이나 조건 설명으로 절전하지 않는다. live18 창 유지, USB 실폰 미인식. 기존 panel27 중단분은 제외하고 28에서 원 경로 검산.
+
+- 2026-12-30 11시 40분 KST · 사용자 이동 요청으로 91 일시정지. 30분 예약 PAUSED. 사용자가 재개할 때까지 시험하지 않는다. 원격 5b75b3f3, live18 유지. 절전 복귀 후 창과 실폰 상태부터 확인하고 연결 중이면 종료하지 않는다. 별도 오프라인 pages96audit27은 절전 직전 중단, 시간 비교 제외. tests/check95_tlb_report.py 및 tests/check96_pages_report.py는 작업 중인 로컬 변경으로 보존. 재개 시 새 번호 panel28부터 check96_pages 28 1로 원 처리 대조 후 0과 2를 별도 번호로 실행한다.
+
 - 91 · [PC52 별도 영상 경로](research/gd13my-hardware-acceleration/oasis91/VIDEO.md) OASIS90.cmd bt-planes96. 실폰 live18 유지. 동일 장치로 추가 실행하지 않는다.
 
 - 91 · [동일한 후진 입력](research/gd13my-hardware-acceleration/oasis91/CAMERA.md)에서 PC52 개선형 기존 배치 30.594482초, Media20 2.240295초. 두 경우 모두 첫 8회 실패.
