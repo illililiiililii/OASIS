@@ -1,0 +1,95 @@
+{
+  "baseline_commit": "ce4519f72e913b3ed0511ff35b62b7beb262ab17",
+  "physical": false,
+  "frame": "99ae8377e332b7f6baecec34e69c744ba079b582218d38a6565672307bf1a64c",
+  "results": {
+    "baseline": {
+      "normal": {
+        "block_instruction_slots": 7590461,
+        "heap_request": 1536000,
+        "displayed": 1,
+        "converted": 1
+      },
+      "revoked": {
+        "block_instruction_slots": 7590390,
+        "heap_request": 1536000,
+        "displayed": 0,
+        "converted": 1
+      },
+      "late": {
+        "block_instruction_slots": 7590392,
+        "heap_request": 1536000,
+        "displayed": 0,
+        "converted": 1
+      },
+      "crop_error": {
+        "block_instruction_slots": 28,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      },
+      "no_picture": {
+        "block_instruction_slots": 42,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      },
+      "alloc_error": {
+        "block_instruction_slots": 71,
+        "heap_request": 1536000,
+        "displayed": 0,
+        "converted": 0
+      },
+      "hidden": {
+        "block_instruction_slots": 42,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      }
+    },
+    "candidate": {
+      "normal": {
+        "block_instruction_slots": 7590476,
+        "heap_request": 1536000,
+        "displayed": 1,
+        "converted": 1
+      },
+      "revoked": {
+        "block_instruction_slots": 58,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      },
+      "late": {
+        "block_instruction_slots": 7590408,
+        "heap_request": 1536000,
+        "displayed": 0,
+        "converted": 1
+      },
+      "crop_error": {
+        "block_instruction_slots": 27,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      },
+      "no_picture": {
+        "block_instruction_slots": 39,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      },
+      "alloc_error": {
+        "block_instruction_slots": 88,
+        "heap_request": 1536000,
+        "displayed": 0,
+        "converted": 0
+      },
+      "hidden": {
+        "block_instruction_slots": 39,
+        "heap_request": 0,
+        "displayed": 0,
+        "converted": 0
+      }
+    }
+  }
+}

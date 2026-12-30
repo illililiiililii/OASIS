@@ -437,7 +437,12 @@ static int paint(I30Video *video, const I30VideoTarget *target, int replay)
         return 0;
 #ifdef OASIS_DEV47
     if(errors)return -1;
-    if(target && target->valid && !target->valid(target->context))target=0;
+#endif
+#ifdef I30_WORKER_VIDEO_LEASE
+    /* Consume decoder output even if the camera has taken the surface.
+     * A suppressed frame is not a display success or a decode failure. */
+    if (target && target->valid && !target->valid(target->context))
+        target = 0;
 #endif
     return account_picture(video, target, target ? paint_i420(video, target, &geometry, data) : 0, replay);
 }

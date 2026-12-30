@@ -1,0 +1,25 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "reference": "wave158-device.json",
+  "files": {
+    "i30usb.dll": {
+      "bytes": 233472,
+      "sha256": "5f3f1a3bbbf3aff2420ebbd555a0697e9e8704c75eb3cfbeb7e06d83bc1da5a4"
+    },
+    "i30aa.exe": {
+      "bytes": 16384,
+      "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+    },
+    "i30nav.dll": {
+      "bytes": 31232,
+      "sha256": "c6792de5b1c128fd247ec5d4ed40db05e24566c0689c85a680082d2ccf0b6a92"
+    }
+  },
+  "import_count": 51,
+  "exports": [
+    "USBDeviceAttach"
+  ],
+  "usb_cases": 26
+}

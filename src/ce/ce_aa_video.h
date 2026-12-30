@@ -24,8 +24,13 @@ typedef struct I30VideoTarget {
     int (*present_uyvy)(void *context, const I30VideoGeometry *geometry, const uint8_t *uyvy);
 #endif
 #endif
-#ifdef OASIS_DEV47
+#if defined(OASIS_DEV47) || (defined(I30_DEVICE_BUILD) && defined(I30_VIDEO_WORKER))
+#define I30_WORKER_VIDEO_LEASE 1
+    /* Reject an already revoked job after decode and before color conversion.
+     * The DC acquisition path still checks ownership again before drawing. */
     int (*valid)(void *);
+#endif
+#ifdef OASIS_DEV47
     /* Synchronous packed consumer. Unset on the WinCE GDI path. */
     int (*packed47)(void *,const uint8_t *,unsigned);
 #endif

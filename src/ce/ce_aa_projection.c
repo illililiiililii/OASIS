@@ -728,8 +728,8 @@ static void worker_end(void *context, CE_HANDLE dc)
     end_paint(job->window, dc);
 }
 
-#ifdef OASIS_DEV47
-static int valid47(void *context)
+#ifdef I30_WORKER_VIDEO_LEASE
+static int worker_video_valid(void *context)
 {
     VideoWorker *job = context;
     return WaitForSingleObject(job->revoked, 0) == 258U &&
@@ -745,8 +745,8 @@ static uint32_t video_worker(void *context)
     const I30VideoTarget target = {.context=job, .present_uyvy=packed70, .present_yuv=planar70};
 #else
     const I30VideoTarget target = { .context = job, .begin = worker_begin, .end = worker_end,
-#ifdef OASIS_DEV47
-        .valid = valid47,
+#ifdef I30_WORKER_VIDEO_LEASE
+        .valid = worker_video_valid,
 #endif
     };
 #endif
@@ -3807,8 +3807,11 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
 #ifdef I30_CE_DSP_VIDEO
                                    , present_uyvy
 #endif
+#ifdef I30_WORKER_VIDEO_LEASE
+                                   , 0
+#endif
 #ifdef OASIS_DEV47
-                                   , 0, 0
+                                   , 0
 #endif
     };
 #else
