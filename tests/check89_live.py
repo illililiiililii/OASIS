@@ -44,6 +44,9 @@ def chain(profile):
         returned=profile=='normalrear89'
         js,_=rear89('restore-cold' if returned else 'install-cold')
         return js,stock() if returned else installed89()
+    if profile=='rollback102':
+        from check102_return import snapshot
+        return snapshot()
     if profile in ('normalbase','normalenhanced'):
         from check89_cycle import source
         js,_=source(profile[6:])
@@ -146,6 +149,10 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
+    if profile=='rollback102':
+        from check102_return import KEY
+        if not replay or (mode,at,trace,panel,tag)!=('original','26','trace','path','compare89sync'+KEY):
+            raise ValueError('isolated second rollback at the matched contact only')
     machine=Origin89
     tail_preview=tag=='compare89syncTail'
     strict=tag in ('compare89syncPublish','compare89syncPublishFast','compare89syncTail',

@@ -66,6 +66,7 @@ MATCH96[MEDIA_CONTROL96]=('enhanced','media95','26','path')
 # Original normal-menu rollback, single contiguous media file in private RAM.
 LINEAR97='Matched97A010UndoLinear26'
 MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
+MATCH96['Matched102A010UndoSecond26']=('rollback102','original','26','path')
 PROFILES.update(MATCH96)
 
 # Separate fixture. Keep all previous consent trials and failures intact.

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- trace100ce3 종료 확인·check100_return 3 검산 후 빈 시험 슬롯에서 check96_rear Matched102A010UndoSecond26 (마스크 0xf00), check102_return audit. 사용자 창 보호.
+
 - PC56 가상 상대의 외부 음악 + USB 안내 전용 경로를 분리해 통합. 기존 USB 음악 66·안내 12·영상 42 검사는 그대로 유지.
 
 - PC56 trace100ce3 종료 확인 후 check100_return 3 및 화면 검산. 두 번째 복원 콜드본의 후방 동일 조건 검증은 기존 대형 CE 종료 후 별도 실행.

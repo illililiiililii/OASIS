@@ -1,0 +1,46 @@
+{
+  "physical": false,
+  "booted": false,
+  "journals": 13,
+  "files": 119,
+  "layout": {
+    "free": 70795,
+    "runs": [
+      [
+        114569,
+        53010
+      ],
+      [
+        167580,
+        9625
+      ],
+      [
+        178174,
+        29311
+      ],
+      [
+        207486,
+        1
+      ],
+      [
+        207488,
+        12055
+      ],
+      [
+        219544,
+        1396
+      ],
+      [
+        220941,
+        41459
+      ],
+      [
+        264448,
+        5910
+      ]
+    ],
+    "extents": 8
+  },
+  "reference": "Matched96A010UndoEnhanced26",
+  "key": "Matched102A010UndoSecond26"
+}
