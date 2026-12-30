@@ -298,7 +298,9 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False):
+            pressure102=None,worker105=False,present109=False,fm49=False):
+    if fm49 and (renderer!=49 or pressure102 is not None or host92 or art or rows92 or worker105 or present109):
+        raise ValueError('standalone PC49 FM control required')
     if present109 and (renderer!=56 or pressure102!='bt' or worker105 not in (False,'Worker','Packed')):
         raise ValueError('requires PC56 serial or verified external worker trial')
     if worker105 and pressure102!='bt':
@@ -335,9 +337,9 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if renderer in (53,54,55,56,57,58,60,62,63):
+        if fm49 or renderer in (53,54,55,56,57,58,60,62,63):
             from check96_route_extent import grow
-            assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
+            assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==(5 if fm49 else 8)
             if pressure102 is not None:
                 from check102_extent import grow102
                 grow102(fs,dest,dll,original,worker=worker105)
@@ -462,10 +464,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
-    if tag.startswith('mtls89renderFM118'):
+    fm49=tag=='mtls89renderTouchFM3'
+    if fm49 or tag.startswith('mtls89renderFM118'):
         from check89_fm import FM
-        number=tag[len('mtls89renderFM118'):]
-        if (renderer!=63 or guest is not FM or sample!='stages' or kind!='retire' or not home or art is not None or
+        number='3' if fm49 else tag[len('mtls89renderFM118'):]
+        if (renderer!=(49 if fm49 else 63) or guest is not FM or sample!='stages' or kind!='retire' or not home or art is not None or
                 not number.isascii() or not number.isdecimal()):
             raise ValueError('isolated PC63 FM rotation only')
     elif renderer in (60,62,63) and not controls114:
@@ -482,7 +485,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench('guidance117' if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench('guidance117' if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -505,7 +508,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109)
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49)
         if external104:
             peer=(ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):

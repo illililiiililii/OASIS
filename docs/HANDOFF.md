@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- TouchFM3 PC49의 94.5MHz 카드→순정 FM→지도→홈→AA 단일 세션 통과. PC63 미확인. refill120ce1을 중복 시작하지 않는다.
+
 - 가상 CE Packed119 완료. AUDIO.md 참조. PC49 TouchFM2 부팅 전 드라이버 크기 불일치. 실행하지 않음.
 
 - #3 PC63 FM1181 최초 FM1 카드 미표시. MEDIA.md 및 fm118-empty.json. PC49 대조 준비. 별도 가상 CE packed119ce1 진행 중.

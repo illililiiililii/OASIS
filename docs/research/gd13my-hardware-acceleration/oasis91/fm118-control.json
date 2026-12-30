@@ -1,0 +1,185 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "renderer": 49,
+  "clock": {
+    "tick_hz": 32768,
+    "samples": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        42268,
+        1781800800,
+        2000,
+        23268000
+      ]
+    ],
+    "elapsed_utc_ms": [
+      [
+        1290,
+        2000
+      ]
+    ],
+    "terminal_time_error": false,
+    "discovery": true,
+    "idle_in": null
+  },
+  "events": [
+    {
+      "tick": 22212648,
+      "name": "home",
+      "video": 0,
+      "parks": 0,
+      "returns": 0,
+      "focus": [],
+      "image": "3e16ad01c9d078ece3d0b556df4dc9df3a0d4286aded7093f7205245d4ad1392"
+    },
+    {
+      "tick": 22749666,
+      "name": "before",
+      "video": 30,
+      "parks": 0,
+      "returns": 0,
+      "focus": [
+        1
+      ],
+      "image": "a0d1db10d75cb8d5146a8a926e84e7021ced7e0e1c69872eb812bcec8fba01ba"
+    },
+    {
+      "tick": 22757585,
+      "name": "map",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574"
+    },
+    {
+      "tick": 22773960,
+      "name": "map-home",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574"
+    },
+    {
+      "tick": 22793758,
+      "name": "home-fm",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "2b243c80155d93e5ce3b57331696cfb400deb71cbb54f35ea18c98f2f2495e22"
+    },
+    {
+      "tick": 22815434,
+      "name": "fm",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "9f75bfebe229ac882681b2ee68c3f461f694a1aaa25fdca8563e49f48203a1d7"
+    },
+    {
+      "tick": 22850533,
+      "name": "fm-nav",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "60db86fc2c7a0ac837a48d02500ba4fea1c179c032b097770d186b781394f6d2"
+    },
+    {
+      "tick": 22870868,
+      "name": "fm-map-home",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "640715ea2aa5cbd03abeb5d77542631091f09afa8052725cd73cf55a660c8574"
+    },
+    {
+      "tick": 22896168,
+      "name": "home-aa",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "2b243c80155d93e5ce3b57331696cfb400deb71cbb54f35ea18c98f2f2495e22"
+    },
+    {
+      "tick": 22924355,
+      "name": "granted",
+      "video": 30,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "a33a7dd0205a57c0130371c28030490edf96fd6c64a1473f8cc6c46ffbc06c96"
+    },
+    {
+      "tick": 23001067,
+      "name": "back",
+      "video": 42,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "be2071390137d283a5c0dbf4bf348d1ea8c557c3e0f22cb4e5f2760fb0a215ff"
+    }
+  ],
+  "same_session": true,
+  "video_ack": 42,
+  "guide": 12,
+  "goodbye": true,
+  "physical_fm_audio": false,
+  "wire_ack": 121,
+  "synthetic_audio": {
+    "pcm_sha256": "316d249610d86213eb981b3e2e3e6ef91d39b9e906c54290eb792bd437e80533",
+    "frames": 267143,
+    "peak": 3455,
+    "blocks20": 278,
+    "music": 92,
+    "guide": 11,
+    "coincident": 6,
+    "first": 15,
+    "last": 271,
+    "max_unmarked_ms": 360
+  },
+  "home_fm_ms": 661.499,
+  "fm_map_ms": 620.575,
+  "card_roundtrip_ms": 3125.305,
+  "aa_return_ms": 860.199
+}

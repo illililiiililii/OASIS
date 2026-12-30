@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC63 FM1181 실패는 유지. PC49 비교 종료. refill120ce1 결과 확인 후 다음은 튜너·홈 양측 계측을 갖춘 check118_fm run 2.
+
 - PC49 FM 대조는 기존 TouchFM2를 보존하고 PC63과 같은 route96 전용 증분 검사를 추가한 새 태그로 진행.
 
 - packed119ce1 종료 확인 및 check116_pending compare119 1. 동시 CE 금지. check98_fm run은 TouchFM2 미존재 시 한 번만.

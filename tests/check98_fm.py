@@ -10,7 +10,7 @@ from check89_navikey import DOC,HEADER,marker,map_match
 from check89_renderer import AUDIO,AUDIO_PIN,home_target,unconnected
 
 OLD='mtls89renderTouchFM1'
-TAG='mtls89renderTouchFM2'
+TAG='mtls89renderTouchFM3'
 EXPECTED=['home','before','map','map-home','home-fm','fm','fm-nav',
           'fm-map-home','home-aa','granted','back']
 

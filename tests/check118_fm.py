@@ -34,11 +34,12 @@ def first_failure():
                 empty_card_sha256=sha256(prior.crop(CARD).tobytes()).hexdigest())
 
 
-def check(n):
-    proof=audit(pc63=n)
-    folder=ROOT/(TAG+n)
+def check(n,*,control=False):
+    from check98_fm import TAG as reference
+    proof=audit(pc63=None if control else n)
+    folder=ROOT/(reference if control else TAG+n)
     data=json.loads((folder/'closed89.json').read_bytes())
-    assert proof['renderer']==63 and data['navi']['same_session']
+    assert proof['renderer']==(49 if control else 63) and data['navi']['same_session']
     assert len(data['surfaces'])==42 and all(s['ok'] for s in data['surfaces'])
     wire=summarize(data)
     assert wire['video']['count']==42 and wire['guide']['count']==12 and wire['music']['count']==66
@@ -62,6 +63,8 @@ if __name__=='__main__':
         raise ValueError('numbered private CE test only')
     if action=='failure' and n=='1':
         print(json.dumps(first_failure(),indent=2))
+    elif action=='control' and n=='3':
+        print(json.dumps(check(n,control=True),indent=2))
     elif action=='audit':
         print(json.dumps(check(n),indent=2))
     elif action=='run' and not (ROOT/(TAG+n)).exists():
