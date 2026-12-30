@@ -1,0 +1,17 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "compiled": true,
+  "profiles": {
+    "pair102": {
+      "bytes": 265216,
+      "clusters": 518,
+      "extra": 13
+    },
+    "retire102": {
+      "bytes": 266240,
+      "clusters": 520,
+      "extra": 15
+    }
+  }
+}

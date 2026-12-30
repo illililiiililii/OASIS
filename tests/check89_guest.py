@@ -294,7 +294,12 @@ class Guest(v.NativeMenuVideoRun):
             self.closing.set()
 
 
-def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False):
+def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
+            pressure102=None):
+    if pressure102 is not None:
+        if (not __debug__ or pressure102 not in ('bt','usb') or renderer!=56 or art is not None or
+                host92 is not None or color or packed or rows92 or not isinstance(image,v.AppPartitionOverlay)):
+            raise ValueError('private PC56 SW overlay only')
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
@@ -322,7 +327,11 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
         if renderer in (53,54,55,56):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
-            grow(fs,dest,dll,original,profile=renderer)
+            if pressure102 is not None:
+                from check102_extent import grow102
+                grow102(fs,dest,dll,original)
+            else:
+                grow(fs,dest,dll,original,profile=renderer)
         else:
             assert len(original)==len(dll), ('PC image extent',len(original),len(dll))
             # Reuse the allocated chain. Truncation via writebytes on an existing
@@ -339,8 +348,14 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,2,True) as fs:
         assert not fs.exists('/i30-aa-neon-bgra.opt') and not fs.exists('/i30-aa-accel.opt')
         marker='/i30-aa-usb-audio.opt'
-        if not fs.exists(marker):fs.writebytes(marker,b'')
-        assert fs.isfile(marker)
+        if pressure102=='bt':
+            if fs.exists(marker):
+                assert fs.isfile(marker) and fs.readbytes(marker)==b''
+                fs.remove(marker)
+            assert not fs.exists(marker)
+        else:
+            if not fs.exists(marker):fs.writebytes(marker,b'')
+            assert fs.isfile(marker)
     image.seek(0)
     return sectors,proof
 

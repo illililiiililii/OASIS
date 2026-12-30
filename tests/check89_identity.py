@@ -57,11 +57,11 @@ def bench(flow=None):
         profile=Path(tmp)/'public89.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         old=build_sw88.b.build
-        state=old.ROOT,old.VIDEO_API,sys.argv
+        state=old.ROOT,old.VIDEO_API,old.DRIVER_API,old.NATIVE_API,sys.argv
         try:
             build_sw88.main(_bench89=profile,_flow89=flow)
         finally:
-            old.ROOT,old.VIDEO_API,sys.argv=state
+            old.ROOT,old.VIDEO_API,old.DRIVER_API,old.NATIVE_API,sys.argv=state
         dll=(Path(tmp)/'stream23/isolated-field-diagnostic-batch/i30usb.dll').read_bytes()
         assert b'CarService' in dll and bytes.fromhex(public['ca_der']) in dll
         assert bytes.fromhex(public['client']) in dll and all(v not in dll for v in files.values())

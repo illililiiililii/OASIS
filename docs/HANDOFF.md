@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- KST 00:32 · PC56 독립 SW 빌드 2종과 BT·USB 설정별 RAM 검산 완료. 기존 경로 trace100ce3는 계속 실행 중. PC READY HOLD.
+
 - 12/31 00:30 KST · A010 개선형 2회차 복원과 콜드부팅 완료. 119개 일치, GPS 로그만 변경. 별도 PC56 trace100ce3 진행 중. 반복 실행 금지. READY.md 필수 범위와 예상 작업량 갱신.
 
 - 12/31 KST · 사용자용 1-1·1-2 동일 삼성폰 검사와 재연결 보호 추가. 기존 live18 창과 잠금 유지. 2차 복원 콜드부팅 repeat98restorecold1과 별도 release101inspect 확인.

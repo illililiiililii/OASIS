@@ -133,6 +133,17 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _bt90 and (not sw88 or _flow89 or _bench89 or
                   OUT != WORK/('astra90/route96' if _route96 else 'astra90/drain96' if _drain96 else 'astra90/returned96' if _returned96 else 'astra90/ahead96' if _ahead96 else 'astra90/ring95' if _ring95 else 'astra90/combined95' if _combined95 else 'astra90/prime95' if _prime95 else 'astra90/navi95' if _navi95 else 'astra90/ready95' if _ready95 else 'astra90/retry94' if _retry94 else 'astra90/pressure94' if _pressure94 else 'astra90/carry93' if _carry93 else 'astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
+    # Only the existing temporary mutual-TLS peer may compose the guidance
+    # pressure fixture with the observed external music route. No desktop,
+    # installation, device or reusable enrolled output is accepted here.
+    pressure_peer102 = _flow89 in ('pair102','retire102')
+    retire_peer102 = _flow89 == 'retire102'
+    if pressure_peer102:
+        if not (_bench89 and sw88 and lc78 and status61 and route77 and strict57 and
+                not _bt90 and not idle62 and prompt59 and reclaim59 and observe61 and
+                not guide60 and not _packed92 and not _route96):
+            raise ValueError('isolated guidance and closed SW peer required')
+        _flow89 = None
     route_peer96 = _flow89 == 'route96'
     if route_peer96:
         if not (_bench89 and sw88 and lc78 and status61 and route77 and not _bt90):
@@ -209,7 +220,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
                 ('static MMRESULT submit_pcm(', '#include "drain92.inc"\nstatic MMRESULT submit_pcm('),
                 ('                exit_reason = graceful ? 2U : 3U;',
                  '                if (graceful) drain92(&video);\n                exit_reason = graceful ? 2U : 3U;')])
-        if _packed92 or _flow89 in ('uy92','uydirect92','drain92'):
+        if _packed92 or pressure_peer102 or _flow89 in ('uy92','uydirect92','drain92'):
             arithmetic92(src/'ce_aa_bgra.h')
             compact92(src/'ce_aa_bgra.h')
             shutil.copy(build.ROOT/'tests/uy92.inc',src)
@@ -502,6 +513,16 @@ void (*GetProcAddressW('''),
                                                                     define('ce_aa_projection.c','OASIS_DRAIN96')
                                                                     if _route96:
                                                                         define('ce_aa_projection.c','OASIS_ROUTE96_PUBLISH')
+            if pressure_peer102:
+                define('ce_aa_tls.c','OASIS_SW_BT90 OASIS_EXTERNAL91')
+                define('ce_aa_projection.c',"""
+                    OASIS_EXTERNAL91 OASIS_WHY92 OASIS_PROMPT92 OASIS_CARRY93
+                    OASIS_FLOW94 OASIS_RETRY94 OASIS_READY95 OASIS_NAVI95
+                    OASIS_STAGE95 OASIS_PRIME95 OASIS_COMBINED95 OASIS_RING95
+                    OASIS_START96 OASIS_AHEAD96 OASIS_RETURNED96 OASIS_DRAIN96
+                    OASIS_BOTH97 OASIS_ROUTE96_PUBLISH""")
+                if retire_peer102:
+                    define('ce_aa_projection.c','OASIS_RETIRE100')
             if route_peer96:
                 define('ce_aa_projection.c','OASIS_ROUTE96_PUBLISH')
             if _flow89=='lead':

@@ -1,0 +1,23 @@
+{
+  "physical": false,
+  "booted": false,
+  "driver": {
+    "bytes": 266240,
+    "clusters": 520,
+    "extra": 15
+  },
+  "preferences": {
+    "bt": {
+      "settings": 18,
+      "marker": false,
+      "files": 127,
+      "original": 125
+    },
+    "usb": {
+      "settings": 19,
+      "marker": true,
+      "files": 127,
+      "original": 125
+    }
+  }
+}
