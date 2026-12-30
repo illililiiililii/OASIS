@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [12번 Windows 음량 진단](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 3경로 9가지 상태, 3장과 초기화 검증. 실폰과 차량 앰프는 별도다.
+
 - 91 · [PC52 USB 안내 반환 후보](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 48/64ms 재개와 연속 3회 거절을 모의시험에서 회복했다. live18과 실제 연결은 별도다.
 
 - 91 · [ARM 페이지 전수 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) panel28, 703,186,156회 불일치 0. 첫 현위치 시계 192픽셀 차이로 전체 화면 비교는 실패.

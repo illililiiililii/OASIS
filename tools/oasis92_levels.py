@@ -1,6 +1,7 @@
 """Read-only PC audio path. No playback, recording, USB access or mixer writes."""
 from pathlib import Path
 from functools import lru_cache
+from typing import NamedTuple
 from time import monotonic
 
 from oasis92_sink import FLOOR
@@ -84,16 +85,35 @@ def pick(sessions,owner,service):
     return pair
 
 
+class VolumeNotice(NamedTuple):
+    """Only a lane and a reason cross the COM worker boundary."""
+    lane: int
+    reason: str
+
+
 class Protected(ValueError):
-    pass
+    def __init__(self,notice=None):
+        super().__init__('protected output')
+        self.notice=notice if isinstance(notice,VolumeNotice) else None
 
 
 def identity(endpoint,pair):
-    def valid(volume,level):
-        return not volume.GetMute() and 0<level<=1
-    if (not endpoint.id or not valid(endpoint.EndpointVolume,endpoint.EndpointVolume.GetMasterVolumeLevelScalar())
-            or any(not valid(s.SimpleAudioVolume,s.SimpleAudioVolume.GetMasterVolume()) for s in pair)):
-        raise Protected('protected output')
+    def check(lane,volume,level):
+        if volume.GetMute():
+            raise Protected(VolumeNotice(lane,'mute'))
+        if not 0<level<=1:
+            raise Protected(VolumeNotice(lane,'zero' if level==0 else 'invalid'))
+    if not endpoint.id:
+        raise Protected()
+    # The session pair is selected in BT, CE order. Report the first
+    # blocking control only. Never probe more controls after a rejection.
+    if len(pair)!=2:
+        raise ValueError('both output sessions required')
+    master=endpoint.EndpointVolume
+    check(2,master,master.GetMasterVolumeLevelScalar())
+    for lane,session in enumerate(pair):
+        level=session.SimpleAudioVolume
+        check(lane,level,level.GetMasterVolume())
     return endpoint.id,*(s.InstanceIdentifier for s in pair)
 
 ROOT=Path(__file__).resolve().parent
@@ -260,8 +280,8 @@ class Monitor:
             except ProcessLookupError:
                 self.publish(ProcessLookupError)
                 return
-            except Protected:
-                self.publish(Protected)
+            except Protected as error:
+                self.publish(error.notice or Protected)
                 delay=2.
             except Exception:
                 self.publish(ValueError)
@@ -289,6 +309,9 @@ class Monitor:
             if isinstance(sample,type):
                 raise sample()
             raise ValueError('expired observation')
+        if isinstance(sample,VolumeNotice):
+            self.trace=self.rows=()
+            raise Protected(sample)
         counts,self.trace,self.rows=sample
         return counts
 
@@ -519,6 +542,7 @@ class Panel:
             self.details.append(detail)
         self.rows=()
         self.selection=None
+        self.protection=None
         self.summary=tk.Label(root,anchor='w',fg='#ddeafb',bg='#101f31',font=self.typefaces[0])
         self.summary.pack(fill='x',padx=16,pady=(9,4))
         self.chart=tk.Canvas(root,bg='#162e45',height=74,bd=0,highlightthickness=0)
@@ -569,7 +593,7 @@ class Panel:
     def draw_recent(self):
         if self.selection is not None and not any(t==self.selection for t,_ in self.rows):
             self.selection=None
-        self.summary.configure(text=summary_text(self.rows,self.selection))
+        self.summary.configure(text=self.protection or summary_text(self.rows,self.selection))
         self.chart.itemconfigure(self.marker,state='hidden')
         width=self.chart.winfo_width()-54
         if width<120:
@@ -605,7 +629,8 @@ class Panel:
             bar.coords(item,width*i//20,top,width*(i+1)//20-2,16-top)
             bar.itemconfigure(item,fill=colour)
 
-    def show(self,title,note,result=None,trace=(),rows=()):
+    def show(self,title,note,result=None,trace=(),rows=(),*,protection=None):
+        self.protection=protection
         self.rows=rows if result else ()
         self.draw_recent()
         self.trace=trace if result else ()
@@ -633,6 +658,21 @@ class Panel:
         self.show('출력 확인 중','현재 재생 중인 소리의 신호만 확인합니다. 녹음하거나 음량을 바꾸지 않습니다.')
         self.task=self.root.after(20,self.tick)
 
+    def show_protection(self,notice):
+        if notice is None:
+            self.show('음량 확인','기본 출력이나 앱의 음량을 확인할 수 없습니다. Windows 믹서를 확인하세요.')
+            return
+        lane,reason=notice
+        label=('BT 수신','가상 CE','기본 출력')[lane]
+        issue={'mute':'음소거','zero':'음량 0','invalid':'음량 확인 필요'}[reason]
+        location=('Windows 볼륨 믹서에서 Bluetooth 수신 음량을 확인하세요.',
+                  'Windows 볼륨 믹서에서 가상 CE 앱 음량을 확인하세요.',
+                  'Windows 소리 설정에서 기본 출력 장치의 음량을 확인하세요.')[lane]
+        self.show('음량 확인',location,
+                  protection='측정 보류   ·   음량 설정은 그대로 유지됩니다. 상태가 바뀌면 자동으로 다시 측정합니다.')
+        self.path.configure(text=label+' · '+issue,fg='#ffdb96',bg='#1b354e')
+        self.lanes[lane].configure(text=issue,fg='#ffdb96')
+
     def tick(self):
         from time import strftime
         self.task=None
@@ -649,8 +689,8 @@ class Panel:
         except ProcessLookupError:
             self.stop('연결 종료','기존 수신기가 닫혔습니다. 다시 연결한 뒤 측정을 시작하세요.')
             return
-        except Protected:
-            self.show('음량 확인','기본 출력이나 앱이 음소거 또는 음량 0입니다. Windows 믹서를 확인하세요.')
+        except Protected as error:
+            self.show_protection(error.notice)
             delay=2000
         except Exception:
             self.show('경로 확인 필요','실폰 창의 BT 연결과 Windows 기본 출력 기기를 확인하세요.')
