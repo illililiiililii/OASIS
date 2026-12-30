@@ -1,0 +1,70 @@
+{
+  "physical": false,
+  "synthetic_rx": true,
+  "transmissions": 0,
+  "lib": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "imports": {
+    "VolumeValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "BTVolume": [],
+    "NaviVolume": [],
+    "FaderValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "BalanceValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "MuteValue": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "BassValue": [],
+    "MiddleValue": [],
+    "TrebleValue": [],
+    "SoundAuthority": [
+      "DiskA/Application/Av/GDdmedia.exe",
+      "DiskA/Application/Av/LibCDP.dll",
+      "DiskA/Application/Av/LibSystem.dll"
+    ],
+    "EQData": [
+      "DiskA/Application/Av/GDdmedia.exe"
+    ],
+    "VariableEQ": []
+  },
+  "profiles": [
+    {
+      "amp": 0,
+      "fields": {
+        "FaderValue": 3,
+        "BalanceValue": 4,
+        "BassValue": 6,
+        "MiddleValue": 7,
+        "TrebleValue": 8
+      },
+      "variations": 25,
+      "position_reports": 4,
+      "original": [
+        8,
+        12
+      ],
+      "readback_equal": true
+    },
+    {
+      "amp": 1,
+      "fields": {
+        "FaderValue": 3,
+        "BalanceValue": 4,
+        "BassValue": 6,
+        "MiddleValue": 7,
+        "TrebleValue": 8
+      },
+      "variations": 25,
+      "position_reports": 4,
+      "original": [
+        8,
+        12
+      ],
+      "readback_equal": true
+    }
+  ]
+}

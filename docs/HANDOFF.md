@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 순정 SOUND 수신 시험 check99_sound 완료. 별도 CE astra92/repeat98apply1.out 및 astra88/enhanced98repeat1/install-applied 진행 확인. 사용자 창과 폰 연결 유지.
+
 - PC55 별도 CE 정상 종료. check99_route audit 1은 첫 홈 실패, check99_route_evidence와 FEATURES.md의 실측 확인. astra92/repeat98apply1.* 및 astra88/enhanced98repeat1/install-applied 진행 중. 사용자 live18 보존.
 
 - OASIS 91 · 2회차 install-prepared 검증 완료. 사용자 live18 창 유지. PC55 check99_route run 1의 astra92/ui99session1.*와 astra62/mtls89renderNext99manual1 먼저 확인. CE 중복 금지.
