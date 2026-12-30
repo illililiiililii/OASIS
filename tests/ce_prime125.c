@@ -32,7 +32,14 @@ int exercise(void)
             device.submitted_mask=used;
             for (unsigned i=0;i<n;++i)
                 device.slots[i].dwFlags=WHDR_PREPARED|((used&(1U<<i)) ? WHDR_INQUEUE : 0);
+#ifdef OASIS_SERIAL128
+            const unsigned rotated=((used>>next)|(used<<(n-next)))&device.prepared;
+            const int expected=rotated && !(rotated&1U) &&
+                ((rotated|(rotated-1U))==device.prepared);
+            (void)three;
+#else
             const int expected=(used==last || used==two || used==three);
+#endif
             if (prime125(&v,c,100)!=expected) return 2;
             device.submitted_mask=device.prepared;
             if (prime125(&v,c,100)) return 3;

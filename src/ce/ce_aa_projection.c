@@ -1992,8 +1992,8 @@ static int draining_busy96(const Projection *v, const I30TrialChannels *c)
 #error Requires the closed, ordered 20 ms guidance trial
 #endif
 /* Acknowledging only after submission leaves a single packet outstanding
- * on a one-credit peer. Permit one complete successor behind 1..3 serial
- * headers. Fresh slots may lack DONE, but never reuse an unfinished slot.
+ * on a one-credit peer. Permit one complete successor behind only
+ * contiguous serial headers. Never reuse an unfinished slot.
  * Playback still revalidates the lease around the copy and ownership check. */
 static int prime125(const Projection *v,const I30TrialChannels *c,uint64_t now)
 {
@@ -2010,7 +2010,17 @@ static int prime125(const Projection *v,const I30TrialChannels *c,uint64_t now)
         const unsigned state=slot->dwFlags&(WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE);
         const unsigned submitted=out->submitted_mask&(1U<<j);
         if (state==(WHDR_PREPARED|WHDR_INQUEUE)) {
+#ifdef OASIS_SERIAL128
+#if !defined(OASIS_DEEP121) || I30_PLAYBACK_SLOTS != 8 || !defined(OASIS_CLOSED117)
+#error Isolated eight-header voice owner required
+#endif
+            /* Keep the same eight allocations and one packet per call.
+             * The cursor itself must remain fresh or driver-completed.
+             * A full ring still takes the original bounded retry path. */
+            if (!submitted || i!=queued || j==out->cursor) return 0;
+#else
             if (!submitted || i!=queued || j==out->cursor || queued==3U) return 0;
+#endif
             ++queued;
         } else if (state!=(WHDR_PREPARED|WHDR_DONE) && (submitted || state!=WHDR_PREPARED))
             return 0;

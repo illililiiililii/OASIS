@@ -26,6 +26,10 @@ int exercise(void)
     /* First service is 12 ms late. Future arrivals remain 20 ms apart
      * and may not overtake a pending credit on this serial peer. */
     const unsigned start126=now;
+#ifdef BACKLOG128
+    /* A serial sink that begins consuming after the eighth submission. */
+    end93=start126+12+140;
+#endif
     now+=12;
 #endif
     for (unsigned i=0;i<12U;++i) {
@@ -52,6 +56,17 @@ int exercise(void)
                 if (free93[j]) device.submitted_mask|=1U<<j;
                 device.slots[j].dwFlags=WHDR_PREPARED|(free93[j]>now ? WHDR_INQUEUE :
                                                        free93[j] ? WHDR_DONE : 0);
+            }
+#endif
+#ifdef BACKLOG128
+            if (i==8 && !k) {
+                if (writes!=8 || credits!=8 || device.submitted_mask!=255U || free93[0]<=now) return 14;
+#ifdef REVERSE128
+                v.window=(CE_HANDLE)2;
+                if (!pump_shared_audio(&v) || v.audio_focused || v.audio_output || loss92!=1 ||
+                    writes!=8 || sends123!=8 || credits!=8 || bad_pcm || busy93) return 15;
+                return 0;
+#endif
             }
 #endif
             if (!pump_shared_audio(&v)) {
@@ -90,7 +105,9 @@ int exercise(void)
         if (writes!=credits || busy93) return 13;
         /* The control forgets the previous deadline at an empty mixer,
          * then waits a whole period behind the first still-owned slot. */
-#ifdef OASIS_PRIME125
+#ifdef BACKLOG128
+        const unsigned gap126=140;
+#elif defined(OASIS_PRIME125)
         const unsigned gap126=0;
 #else
         const unsigned gap126=i ? 8U : 0U;

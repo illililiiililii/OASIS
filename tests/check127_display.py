@@ -10,14 +10,19 @@ DOC=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-accelerat
 def ms(ticks):return round(ticks*1000/32768,3)
 
 
-def report(n):
+def report(n,profile='scan'):
+    if profile not in ('scan','serial'):
+        raise ValueError('unsupported profile')
+    serial=profile=='serial'
+    if serial:
+        assert report('1')==json.loads((DOC/'wave127-scan.json').read_bytes())
     if not __debug__ or not n.isascii() or not n.isdecimal():
         raise ValueError('numbered scalar evidence only')
     ref=compare('1',True)
     assert ref==json.loads((DOC/'wave125-prime.json').read_bytes())
-    current=compare(n,True,True)
+    current=compare(n,True,True,serial)
     assert current['reference']==ref['reference']
-    name=CANDIDATE+'PrimeScan'+n
+    name=CANDIDATE+'PrimeScan'+('Serial' if serial else '')+n
     guest=ROOT/name
     data=json.loads((guest/'closed89.json').read_bytes())
     result=current['candidate']

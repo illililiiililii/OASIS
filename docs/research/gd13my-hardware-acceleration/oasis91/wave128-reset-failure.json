@@ -1,0 +1,61 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "passed": false,
+  "failed": "reset_discard_bytes",
+  "discarded_bytes": 9056,
+  "retained_bytes": 135832,
+  "reference_pcm_bytes": 144888,
+  "silent_suffix": true,
+  "matched_prefix": true,
+  "displayed": 30,
+  "writes": 12,
+  "signal": {
+    "rate": 48000,
+    "frames": 33958,
+    "peak": 543,
+    "hits20ms": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "internal_zero_frames": 428,
+    "internal_zero_ms": 8.917,
+    "span_ms": 248.958,
+    "sha256": "d0b9578f5c1921d98e5dceaa545fd54639cb897ee791be60b2e27d57c8003aec"
+  },
+  "dma": {
+    "rate": 44100,
+    "frames": 33280,
+    "peak": 2200,
+    "hits20ms": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "internal_zero_frames": 392,
+    "internal_zero_ms": 8.889,
+    "span_ms": 248.98,
+    "sha256": "fce049288e77febbfb5e78ba1c6bc2caa5952c1444f5c9026b47800c0774ee0e"
+  }
+}

@@ -504,6 +504,23 @@ class AudioPreemption(unittest.TestCase):
                 self.assertEqual(result[:6],(12,12,12,0,delayed,0))
                 self.assertEqual(result[7:],(0,0))
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_serial128_full_ring_and_preemption(self):
+        from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
+        flags=(*FLAGS,AHEAD,PAIR,DRAIN,'-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
+               '-DOASIS_RETIRE100','-DOASIS_BOTH97','-DOASIS_OPEN87','-DOASIS_LATE71',
+               '-DOASIS_RESUME61','-DOASIS_PEER70','-DOASIS_GUIDE60','-DI30_RUNTIME_ACCELERATION',
+               '-DI30_VID1_STREAM23','-DOASIS_SERIAL128')
+        self.run_arm('ce_prime125.c',*flags)
+        serial=(*flags,'-DOASIS_PRIME125','-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_TEST_SLOTS93',
+                '-DOASIS_PLAYBACK_FOUR','-DOASIS_REFILL120','-DOASIS_COMMIT123','-DOASIS_FIXTURE123',
+                '-DSERIAL126')
+        for opt in ((),('-DBACKLOG128',)):
+            result=self.run_arm('ce_prompt92.c',*serial,*opt)
+            self.assertEqual(result[:3],(12,12,12))
+            self.assertEqual((result[5],result[7],result[8]),(0,0,0))
+        self.run_arm('ce_prompt92.c',*serial,'-DBACKLOG128','-DREVERSE128')
+
     def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
         slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')
         old=self.run_arm('ce_prompt92.c',*slots)
