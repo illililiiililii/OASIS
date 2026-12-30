@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 두 A010 정상 메뉴 복원본 비교 뒤 mtls89renderCard96manualPref971의 기존 실행 여부를 확인하고 새 조작 시험을 진행한다.
+
 - 99회 거절의 무한 재시도 및 허위 ACK 금지. 정상 메뉴 복원 두 프로필 뒤 12번 USB 연결 중 Bluetooth 선호 변경과 복구 경로를 분리 시험한다.
 
 - Matched96A010UndoBase26 완료 시 check96_matched와 check96_copy_window로 검산하고 Matched96A010UndoEnhanced26을 단독 실행. 신규 배치 적용 설치·복원은 별도다.
