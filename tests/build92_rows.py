@@ -19,7 +19,10 @@ NATIVE=('OASIS_ROUTE62','OASIS_TRANSITION83','OASIS_GRACE19','OASIS_OWNER54','OA
         'I30_CE_DDRAW_OUTPUT','I30_CE_DSP_VIDEO','I30_CE_NEON_UYVY')
 
 
-def compile_nav(trial):
+PRESENT109='95131b8c12691a69d98aeb0118da0861c8675d522b304f2f09331e582295f9d0'
+
+
+def compile_nav(trial,*,present109=False):
     if not __debug__ or Path.cwd()!=ROOT or NAVIGATION_MODULE!='i30nav.dll':
         raise ValueError('local PC build only')
     src=ROOT/'src/ce'
@@ -39,6 +42,9 @@ def compile_nav(trial):
         match='state->ddraw_neon = IsProcessorFeaturePresent(I30_PF_ARM_NEON) != 0;'
         assert source.count(match)==1
         source=source.replace(match,'state->ddraw_neon = false;')
+        if present109:
+            assert not trial
+            source='#define OASIS_PRESENT109 1\n'+source
         if trial:
             loop='    for (unsigned y = 0; y < geometry->height; ++y)\n        __builtin_memcpy(surface + y * stride, source + y * row, row);'
             assert source.count(loop)==1
@@ -57,8 +63,8 @@ def compile_nav(trial):
             symbols=ELFFile(stream).get_section_by_name('.symtab')
             rva,=[s['st_value']-0x10000 for s in symbols.iter_symbols()
                   if 'copy_packed_uyvy' in s.name and s['st_info']['type']=='STT_FUNC']
-        expected=ROWS if trial else ORIGINAL
-        if sha256(data).hexdigest()!=expected or rva!=10876 or len(data)!=33280:
+        expected=PRESENT109 if present109 else ROWS if trial else ORIGINAL
+        if sha256(data).hexdigest()!=expected or rva!=(10564 if present109 else 10876) or len(data)!=33280:
             raise ValueError('unexpected PC surface consumer')
         return data,rva
 
@@ -68,7 +74,7 @@ if __name__=='__main__':
         data,entry=compile_nav(trial)
         print(trial,len(data),entry,sha256(data).hexdigest(),flush=True)
 
-def install(image,parts,sectors):
+def install(image,parts,sectors,*,present109=False):
     """Replace just this PC-owned file in a fresh, volatile emulator overlay."""
     from check89_live import mount, PREF, config
     from oasis88_package import DYNAMIC, SW
@@ -76,8 +82,8 @@ def install(image,parts,sectors):
         raise ValueError('original PC navigation component required')
     path='/Application/NAVI/'+NAVIGATION_MODULE
     old,_=compile_nav(False)
-    new,_=compile_nav(True)
-    assert sha256(old).hexdigest()==ORIGINAL and sha256(new).hexdigest()==ROWS
+    new,_=compile_nav(not present109,present109=present109)
+    assert sha256(old).hexdigest()==ORIGINAL and sha256(new).hexdigest()==(PRESENT109 if present109 else ROWS)
     assert len(old)==len(new)==33280 and sha256(config(image,parts,sectors)).hexdigest()==PREF
     with mount(image,parts,sectors,0,True) as fs:
         assert fs.readbytes(path)==old

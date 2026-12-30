@@ -222,6 +222,16 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c', '-DOASIS_GRACE19', '-DI30_PCM_CREDIT_TRIAL')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_first_ddraw_frame_followed_by_terminal_before_timer(self):
+        flags=('-fno-exceptions','-fno-rtti','-DI30_CE_DDRAW_OUTPUT',
+               '-DI30_DDRAW_RECHECK_TRIAL','-DCHECK_PRESENT109')
+        self.run_arm('ce_manual_disconnect.cpp',*flags)
+        self.run_arm('ce_manual_disconnect.cpp',*flags,'-DOASIS_PRESENT109')
+        self.run_arm('ce_manual_disconnect.cpp',*flags,'-DOASIS_PRESENT109',
+                     '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',
+                     '-DOASIS_RECHECK55','-DOASIS_CLAIM56')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_ddraw_queued_recheck_at_current_owner(self):
         self.run_arm('ce_manual_disconnect.cpp', '-fno-exceptions', '-fno-rtti',
                      '-DI30_CE_DDRAW_OUTPUT', '-DI30_DDRAW_RECHECK_TRIAL')
@@ -502,6 +512,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if '-DCHECK_PRESENT109' in defines:
+                limit = 1_000_000  # 28 independent terminal/frame orderings plus teardown
             if "-DOASIS_CHECK79" in defines:
                 limit = 16 * 100000  # sixteen independent map/projection round trips
             if source in ('ce_prompt92.c','ce_flow94.c'):

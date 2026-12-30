@@ -231,6 +231,63 @@ extern "C" int GetClipBox(CE_HANDLE, CeRect *box)
 extern "C" int ReleaseDC(CE_HANDLE, CE_HANDLE) { return 1; }
 #endif
 
+#ifdef CHECK_PRESENT109
+static int display109;
+static I30UsbProjectionStatus fail109;
+static int frame109(CE_HANDLE, const I30VideoGeometry *, const uint8_t *,
+                    int (*valid)(void *), void *arg)
+{
+    if (!valid(arg)) __builtin_trap();
+    if (fail109!=I30_USB_MEDIA) report_status(&state,fail109);
+    return display109;
+}
+static int between_refresh109()
+{
+    I30VideoGeometry g={800,480,0,0,800,480};
+    I30DdrawCopy packet={I30_DDRAW_FRAME_TAG,sizeof(g)+576000U,&g};
+    const I30UsbProjectionStatus ends[] = {
+        I30_USB_VERSION_FAILED,I30_USB_MEDIA_FAILED,I30_USB_RECONNECT,I30_USB_UNAVAILABLE
+    };
+    for(auto event:ends) for(unsigned mode=0;mode<7;mode++){
+        start(mode==2,false);
+        state.ddraw_module=popup;
+        state.ddraw_present=frame109;
+        state.ddraw_yield=release;
+        camera=mode==3;
+        clipped=mode==4;
+        display109=mode==1?I30_DDRAW_REJECTED:I30_DDRAW_PRESENTED;
+        fail109=mode==5?event:I30_USB_MEDIA;
+        bool shown=ddraw_frame(popup,&state,&packet)==1;
+        if(shown!=(mode==0 || mode==5 || mode==6))return 131+mode;
+        camera=clipped=false;
+        if(mode==6){
+            video_stop=true;
+            refresh(popup,&state);
+            if(cancelled || state.closing)return 139;
+            video_stop=false;
+        }
+        if(mode!=5)report_status(&state,event);
+        if(mode==2 && cancelled)return 140;
+#ifdef OASIS_PRESENT109
+        const bool must_close=shown;
+#else
+        const bool must_close=false; // Control misses the successful frame between ticks.
+#endif
+        if(cancelled!=must_close || (state.manual_stream==Ended)!=must_close)return 141+mode;
+        if(must_close){
+            report_status(&state,I30_USB_CONNECTING);
+            refresh(popup,&state);
+            if(!state.closing || visible || destroyed || !manual_hold)return 148;
+            exited=true;
+            refresh(popup,&state);
+            if(!destroyed)return 149;
+        }
+    }
+    releases=0;
+    return 0;
+}
+#endif
+
 static int worker_exit_status()
 {
     static const uint32_t waits[] = {CE_WAIT_TIMEOUT, CE_WAIT_OBJECT_0, UINT32_MAX};
@@ -443,6 +500,9 @@ extern "C" int exercise()
     state.picture_ready=1;
     refresh(popup,&state);
     if (!visible || state.closing || state.video_stop_pending) return 97;
+#endif
+#ifdef CHECK_PRESENT109
+    if (const int result=between_refresh109()) return result;
 #endif
     if (const int result = retire_budget_at_window_boundaries())
         return result;

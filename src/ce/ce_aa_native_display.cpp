@@ -267,6 +267,19 @@ int copy_packed_uyvy(const I30VideoGeometry *geometry, const unsigned char *sour
 }
 #endif
 
+#ifdef OASIS_PRESENT109
+// A successful overlay can start and stop between window timer ticks.
+// Publish each side before checking the other. Only one caller ends the stream.
+static void end_manual109(Projection *state, int32_t status)
+{
+    if (!state->automatic &&
+        (status == I30_USB_RECONNECT || status == I30_USB_MEDIA_FAILED ||
+         status == I30_USB_VERSION_FAILED || status == I30_USB_UNAVAILABLE) &&
+        InterlockedCompareExchange(&state->manual_stream, Ended, Presented) == Presented)
+        SetEvent(state->cancel);
+}
+#endif
+
 int ddraw_frame(CE_HANDLE window, Projection *state, const I30DdrawCopy *copy)
 {
     if (!copy || (copy->tag != I30_DDRAW_FRAME_TAG
@@ -343,6 +356,11 @@ int ddraw_frame(CE_HANDLE window, Projection *state, const I30DdrawCopy *copy)
         result = state->ddraw_present(window, &geometry, pixels, ddraw_display_safe, &owner)
                  == I30_DDRAW_PRESENTED ? I30_DDRAW_PRESENTED : I30_DDRAW_REJECTED;
     state->ddraw_active = result == I30_DDRAW_PRESENTED;
+#ifdef OASIS_PRESENT109
+    if (state->ddraw_active && !state->automatic &&
+        InterlockedCompareExchange(&state->manual_stream, Presented, NoFrame) == NoFrame)
+        end_manual109(state, InterlockedCompareExchange(&state->status, 0, 0));
+#endif
     if (!state->ddraw_active) {
         if (ddraw_display_safe(&owner)) {
             state->ddraw_rejected = result != I30_DDRAW_DEFERRED;
@@ -400,13 +418,18 @@ void report_status(void *argument, I30UsbProjectionStatus status)
     // Detach may end the transport without an AAP video STOP. Latch the
     // terminal result before a second attach can replace the reported status.
     // A camera-induced STOP alone never terminates the USB session.
+#if !defined(OASIS_PRESENT109) || !defined(I30_CE_DDRAW_OUTPUT)
     if ((status == I30_USB_RECONNECT || status == I30_USB_MEDIA_FAILED ||
          status == I30_USB_VERSION_FAILED || status == I30_USB_UNAVAILABLE) &&
         InterlockedCompareExchange(&state->manual_stream, Ended, Presented) == Presented)
         SetEvent(state->cancel);
+#endif
     if (status != I30_USB_MEDIA)
         InterlockedExchange(&state->picture_ready, 0);
     InterlockedExchange(&state->status, status);
+#if defined(OASIS_PRESENT109) && defined(I30_CE_DDRAW_OUTPUT)
+    end_manual109(state, status);
+#endif
     if (state->automatic && state->render_pending && status != I30_USB_MEDIA) {
         EventModify(state->render_pending, 2U);
     }

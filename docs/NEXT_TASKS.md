@@ -1,5 +1,7 @@
 # 다음 작업
 
+- route108ce2 이후 단독으로 대기 IN 조건과 PRESENT109를 비교. 두 종료 이벤트 필수. 기존 사용자 전원 끄기와 실기 HOLD 유지.
+
 - check107_wait serial 1로 대조 후 동일 조건 wait worker 1 시험. 실패 후보 제품 제외. PC READY 및 실기 HOLD 유지.
 
 - 실제 영상 30장과 안내 12개를 전부 동시 처리하며 USB 읽기 전 대기 개선. guide104pair 대조군 재실행 불필요.
