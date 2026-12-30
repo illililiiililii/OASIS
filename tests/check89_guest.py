@@ -392,7 +392,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None):
     external104=tag.startswith('mtls89renderExternal104')
     route108=tag.startswith('mtls89renderExternal104Route')
     guidance117=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoice')
@@ -601,6 +601,12 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             service92=VideoDevice(machine,fixture,color=color,packed=packed,page_trial=page_trial,
                                   native=tag.startswith('mtls89p92videoPendingColorFast'))
             devices.callback(service92.dispose)
+        if preferences166 is not None:
+            from check166_preferences import Carry166
+            if (type(preferences166) is not Carry166 or renderer!=63 or not home or kind!='retire' or
+                    sample!='stages' or art is not None or not __debug__):
+                raise ValueError('private PC63 preference pair only')
+            preferences166.observe(tag, image, card, machine)
         peer.clock=machine.clock_ticks
         if pilot:peer.machine=machine
         if home:machine.route_begin()
