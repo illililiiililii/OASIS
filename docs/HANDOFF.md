@@ -1,5 +1,13 @@
 # 최신 인계 진입점
 
+- 2026-12-30 18시 52분 KST · 이동 종료 후 사용자 요청으로 91 개발과 기존 30분 예약 ACTIVE. live18 응답 확인, USB 실폰 미인식. panel32 중단분은 제외하고 panel33 시작. [12번 Windows 경로 변경](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 확인.
+
+- 2026-12-30 14시 08분 KST · 사용자 “이동” 지시로 91 개발 일시정지. 30분 예약 PAUSED 확인. 다시 진행하라는 지시 전에는 시험과 예약을 재개하지 않는다. 사용자 live18 창 PID 11404 응답 확인, 종료하지 않았다. 절전 복귀 후 창·USB 상태부터 확인. 마지막 푸시 23540ecf.
+
+- 별도 비연결 pages96base32는 절전 전 중단해 전 구간 제외. panel29(기준)·30(후보) 결과는 oasis91/pages96-29.json 및 pages96-30.json에 보관, 마지막 지도 시계 159픽셀 차이로 실패. panel31(후보)은 휘발성 정상 종료, tlb95.json까지 생성, 검산 전. 재개 시 새 번호 check96_pages 33 0으로 기준을 다시 측정하고 check96_pages_report 33 0, 31 2 33 및 check96_order 검산. 중단 전후 실행 환경 차이를 구분한다.
+
+- 미커밋 bt-media96 옵션과 tests/check96_operator.py, check95_av.py, check95_media.py, test_drive90.py, tools/oasis90_drive.py, OASIS90.cmd, check96_order.py 보존. test_drive90 및 test_desktop96 19건 통과. 사용자 창과 분리해 check96_operator 9 returned96 (av95i), 10 media96 (av95j), compare 9 i 10 j 순으로 검증 예정. 실폰, 물리 DSP, E 드라이브, 차량 변경 없음.
+
 - 91 · [후방 네 번째 영상 대조](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 화면 복사 중 가이드선 0픽셀, 다섯 번째에서 23,223픽셀 확인.
 
 - 91 · [12번 Windows 음량 진단](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 3경로 9가지 상태, 3장과 초기화 검증. 실폰과 차량 앰프는 별도다.

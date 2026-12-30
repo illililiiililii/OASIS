@@ -8,7 +8,7 @@ import sys
 import tkinter as tk
 from unittest.mock import Mock
 
-from oasis92_levels import Panel,Protected,VolumeNotice,signals
+from oasis92_levels import Panel,Protected,VolumeNotice,PathNotice,Unavailable,signals
 
 ROOT=Path(__file__).resolve().parents[2]/'Workspace/astra92'
 
@@ -71,12 +71,29 @@ def check(number):
                 assert width<=675
                 if issue==('mute','zero','mute')[lane]:
                     capture(root,folder/f'lane{lane}.png')
+        sessions=[PathNotice(k,r) for k in range(2)for r in ('missing','multiple','expired','replaced')]
+        sessions.append(PathNotice(2,'changed'))
+        for notice in sessions:
+            tick(ok)
+            view.selection=1
+            tick(Unavailable(notice))
+            assert view.selection is None and not view.trace and not view.rows
+            assert view.subtitle.cget('text')=='경로 확인 중'
+            assert '이전 측정값' in view.summary.cget('text')
+            assert view.lanes[notice.lane].cget('text') in view.path.cget('text')
+            assert all(row.cget('text')=='—' for i,row in enumerate(view.lanes) if i!=notice.lane)
+            assert all(row.cget('text')=='—' for row in view.details)
+            for widget in (view.path.master,view.note,view.summary):
+                width=max(width,widget.winfo_reqwidth()+32)
+            assert width<=675
+            if notice.reason in ('missing','changed'):
+                capture(root,folder/f'path{notice.lane}.png')
         tick(ok)
         assert view.path.cget('text')=='BT와 기본 출력'
         assert '측정 보류' not in view.summary.cget('text')
         view.toggle()
         assert not view.rows and not view.trace and not view.path.cget('text')
-        print(json.dumps(dict(states=9,max_width=width,recovered=True)))
+        print(json.dumps(dict(states=9,session_states=len(sessions),max_width=width,recovered=True)))
     finally:
         view.close()
 

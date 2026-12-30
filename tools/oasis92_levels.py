@@ -74,15 +74,29 @@ def path_detail(counts,lane):
     return f'출력과 동시 {matched}회   수신만 {n-matched}회'
 
 
+class PathNotice(NamedTuple):
+    lane: int
+    reason: str
+
+
+class Unavailable(ValueError):
+    def __init__(self,notice):
+        super().__init__('audio path unavailable')
+        self.notice=notice
+
+
 def pick(sessions,owner,service):
     speakers=[s for s in sessions if s.ProcessId==owner]
     sinks=[s for s in sessions if s.ProcessId==service and s.DisplayName.endswith(' A2DP SNK)')]
-    if not owner or not service or owner==service or len(speakers)!=1 or len(sinks)!=1:
+    if not owner or not service or owner==service:
         raise ValueError('unique CE and sink sessions required')
-    pair=(sinks[0],speakers[0])
-    if not all(s.InstanceIdentifier and s.State in (0,1) for s in pair):
-        raise ValueError('expired audio session')
-    return pair
+    for lane,group in enumerate((sinks,speakers)):
+        if len(group)!=1:
+            raise Unavailable(PathNotice(lane,'multiple' if group else 'missing'))
+    for lane,s in enumerate((sinks[0],speakers[0])):
+        if not s.InstanceIdentifier or s.State not in (0,1):
+            raise Unavailable(PathNotice(lane,'expired'))
+    return sinks[0],speakers[0]
 
 
 class VolumeNotice(NamedTuple):
@@ -155,8 +169,21 @@ def current(owner,receiver):
     # or the rest of the property store at every boundary.
     device=default_output()
     candidates=output_sessions(device,owner.pid,service)
-    pair=pick(candidates,owner.pid,service)
-    return (service,identity(device,pair)),device,pair
+    # Enumeration can cross a device change, even on the final sample.
+    # Discard the old result (including mute notices) before publishing it.
+    def verify():
+        if not owner.is_running() or not receiver.is_running():
+            raise ProcessLookupError('receiver gone')
+        if default_output().id!=device.id or psutil.win_service_get('Audiosrv').pid()!=service:
+            raise Unavailable(PathNotice(2,'changed'))
+    try:
+        pair=pick(candidates,owner.pid,service)
+        key=identity(device,pair)
+    except (Unavailable,Protected):
+        verify()
+        raise
+    verify()
+    return (service,key),device,pair
 
 
 def open_meters(owner,receiver):
@@ -213,6 +240,20 @@ def summary_text(rows,selection=None):
             f'     출력만 {totals[2]}회    ·    막대를 눌러 상세 보기')
 
 
+def same_path(start,end):
+    if start==end:
+        return
+    # Only keys returned by current() can identify a specific changed lane.
+    if all(isinstance(k,tuple) and len(k)==2 and isinstance(k[1],tuple) and len(k[1])==3
+           for k in (start,end)):
+        if start[0]!=end[0] or start[1][0]!=end[1][0]:
+            raise Unavailable(PathNotice(2,'changed'))
+        for lane in range(2):
+            if start[1][lane+1]!=end[1][lane+1]:
+                raise Unavailable(PathNotice(lane,'replaced'))
+    raise ValueError('device changed')
+
+
 class Window:
     """Each observation is independent. Never combine two endpoint lifetimes."""
     def __init__(self,owner,receiver):
@@ -234,8 +275,7 @@ class Window:
             if len(self.samples)<20:
                 return None
             result=signals(self.samples)
-            if current(*self.pair)[0]!=self.key:
-                raise ValueError('device changed')
+            same_path(self.key,current(*self.pair)[0])
             row=timeline(self.samples)
             self.recent.add(self.key,self.since,monotonic(),row)
         except Exception:
@@ -280,6 +320,9 @@ class Monitor:
             except ProcessLookupError:
                 self.publish(ProcessLookupError)
                 return
+            except Unavailable as error:
+                self.publish(error.notice)
+                delay=3.
             except Protected as error:
                 self.publish(error.notice or Protected)
                 delay=2.
@@ -309,6 +352,9 @@ class Monitor:
             if isinstance(sample,type):
                 raise sample()
             raise ValueError('expired observation')
+        if isinstance(sample,PathNotice):
+            self.trace=self.rows=()
+            raise Unavailable(sample)
         if isinstance(sample,VolumeNotice):
             self.trace=self.rows=()
             raise Protected(sample)
@@ -658,6 +704,21 @@ class Panel:
         self.show('출력 확인 중','현재 재생 중인 소리의 신호만 확인합니다. 녹음하거나 음량을 바꾸지 않습니다.')
         self.task=self.root.after(20,self.tick)
 
+    def show_unavailable(self,notice):
+        lane,reason=notice
+        label=('BT 수신','가상 CE','기본 출력')[lane]
+        issue={'missing':'세션 없음','multiple':'여러 세션','expired':'세션 만료','changed':'출력 변경','replaced':'세션 변경'}[reason]
+        note=('휴대폰의 Bluetooth 음악 출력과 Windows BT 수신 연결을 확인하세요.',
+              '가상 CE의 음향 출력을 확인하세요. 안내음이 시작되면 다시 측정합니다.',
+              'Windows 출력 장치나 오디오 서비스가 바뀌었습니다. 새 연결을 확인합니다.')[lane]
+        if reason=='replaced':
+            note=label+' 연결이 바뀌었습니다. 새 연결에서 신호를 다시 확인합니다.'
+        if reason=='multiple':
+            note='같은 경로에 여러 세션이 있습니다. Windows 볼륨 믹서에서 재생 앱을 확인하세요.'
+        self.show('경로 확인 중',note,protection='이전 측정값을 지웠습니다. 경로가 확인되면 자동으로 다시 측정합니다.')
+        self.path.configure(text=label+' · '+issue,fg='#ffdb96',bg='#1b354e')
+        self.lanes[lane].configure(text=issue,fg='#ffdb96')
+
     def show_protection(self,notice):
         if notice is None:
             self.show('음량 확인','기본 출력이나 앱의 음량을 확인할 수 없습니다. Windows 믹서를 확인하세요.')
@@ -689,6 +750,9 @@ class Panel:
         except ProcessLookupError:
             self.stop('연결 종료','기존 수신기가 닫혔습니다. 다시 연결한 뒤 측정을 시작하세요.')
             return
+        except Unavailable as error:
+            self.show_unavailable(error.notice)
+            delay=3000
         except Protected as error:
             self.show_protection(error.notice)
             delay=2000
