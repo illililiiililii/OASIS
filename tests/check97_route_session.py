@@ -20,11 +20,15 @@ class Switch(ManualRoute):
                               ('media',(655,436)), ('media',(636,370)), ('start',PICK)) + Route.steps[8:]
 
 
-def verify(n):
+def verify(n,*,next_connection=False):
+    if next_connection:
+        from check96_route_session import NEXT as candidate, NEXT_TAG as prefix
+    else:
+        prefix,candidate = TAG,CARD
     previous = audit('1', True, card=True)
-    folder = ROOT/(TAG+n)
+    folder = ROOT/(prefix+n)
     v = json.loads((folder/'closed89.json').read_bytes())
-    assert v['renderer']['trial']==CARD[1] and v['renderer']['extra_sectors']==8
+    assert v['renderer']['trial']==candidate[1] and v['renderer']['extra_sectors']==8
     assert v['kind']=='retire' and v['stop']=='guest_stopped' and v['tls']
     assert v['guide']==12 and v['audio_sent']==66 and v['video']==v['frames']==len(v['ack'])==42
     assert v['restart'] and v['ack'][30]['keyframe'] and v['exit_seen'] and v['goodbye']

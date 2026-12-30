@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 시험 프로세스·폴더 중복 확인 후 CE가 비면 check99_route run 1 및 audit 1. 2회차 설치는 install-prepared.json 검증 후 install-applied.
+
 - 새 그림 후보의 첫 동의·후방 추가 복호 비용 및 실제 설치 중 동시 점유를 확인한다. 사용자 창 live18 보존. 기존 2회차 준비와 FM 시험을 동시 실행하지 않는다.
 
 - 가상 CE 중복 금지. 새 선점 경로는 세대 검사 증가와 TI 대상 성능·소유권 검증 후에만 통합. 2회차 install-prepared.json 확인 전 적용 금지.

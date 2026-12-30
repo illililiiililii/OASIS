@@ -9,6 +9,11 @@ from check93_manual import Manual
 CARD=(PROFILE[0].with_name('card96-5.pc'),'4afeccc49eb0e8d7467cde7f183a459ae639511c5274ca4e3612b6a80df4e21f',8)
 
 
+NEXT_TAG = 'mtls89renderNext99manual'
+NEXT = (CARD[0].with_name('next96-2.pc'),
+        'be849697f3728590dd38c1be8884362920302566f579f20fe9321cf00f2c80f9',8)
+
+
 class Route(Parked):
     steps=VISIT[:5]+(('connection',(620,240)),('media',(655,436)),('media',(636,370)),
                      ('start',LAST),('connection',(620,240)),('media',BACK),

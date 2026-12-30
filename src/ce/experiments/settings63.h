@@ -302,7 +302,12 @@ static void paint63(H dc){
             line63(dc,1,L"홈에서 화면 열기",access63(av,HOME_AV_CAN_OPEN));
             line63(dc,2,L"곡 또는 채널 이동",access63(av,HOME_AV_CAN_SEEK));
 #ifdef OASIS_LINKS85
+#ifdef OASIS_NEXT99
+            line63(dc,3,L"AA 음악 출력 설정 열기",
+                   preference99(mode && mode!=4 && s->lease77 ? s->path96 : 0,h->options[2]));
+#else
             line63(dc,3,L"AA 음악 출력 설정 열기",option63(3,h->options[2]));
+#endif
 #else
             line63(dc,3,L"Android Auto 음악 출력 설정",option63(3,h->options[2]));
 #endif

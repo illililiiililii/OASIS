@@ -50,6 +50,33 @@ int exercise(void){
         if(!paint_sound89(0) || failed || lines!=6 || !same(shown[1],names[i]) ||
            !same(shown[3],L"Bluetooth") || !same(shown[5],L"AA 미점유") || before!=reads)return 2;
     }
+#ifdef OASIS_NEXT99
+    for(unsigned mask=0;mask<8;++mask){
+        for(int opt=-1;opt<=2;++opt){
+            paths=mask;
+            home_state.options[2]=opt;
+            refresh_sound89(2);
+            unsigned path=settings55.path96;
+            int later=(opt==0 && mask==2) || (opt==1 && (mask==1 || mask==4));
+            lines=0;
+            U before=reads;
+            if(!paint_sound89(0) || failed || lines!=6 || reads!=before)return 8;
+            if(!same(shown[2],later ? L"다음 연결 설정" : L"음악 출력 설정"))return 9;
+            const W *plain=opt==0 ? L"Bluetooth" : opt==1 ? L"USB" : L"확인 필요";
+            if(!same(shown[3],plain))return 10;
+            const W *next=opt ? L"다음 연결  USB" : L"다음 연결  Bluetooth";
+            if(!same(preference99(path,opt),later ? next : plain))return 11;
+        }
+    }
+    paths=4;
+    home_state.options[2]=1;
+    refresh_sound89(2);
+    settings55.status61=4;
+    lines=0;
+    if(!paint_sound89(0) || !same(shown[2],L"음악 출력 설정"))return 12;
+    settings55.status61=2;
+    home_state.options[2]=0;
+#endif
     home_state.settings_open=1;
     paths=1;
     if(refresh_sound89(2) || settings55.path96!=ROUTE96_SPLIT)return 3;

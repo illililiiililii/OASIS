@@ -9,6 +9,9 @@ static const W *snapshot77(int state);
 #error The Home route requires the same checked snapshot as Media
 #endif
 static const W *music_label96(unsigned path);
+#ifdef OASIS_NEXT99
+static int pending99(unsigned path,int option);
+#endif
 #endif
 static int refresh_sound89(U mode)
 {
@@ -50,7 +53,12 @@ static int paint_sound89(H dc)
     /* Same snapshot as Media, independent of the saved preference below. */
     i30_ui_text(dc,body,music_label96(s->status61==4 || !s->lease77 ? 0 : s->path96),
                 (CeRect){440,165,760,224},I30_UI_TEXT,0);
+#ifdef OASIS_NEXT99
+    int pending=s->status61!=4 && s->lease77 && pending99(s->path96,option);
+    sound_row96(dc,224,282,pending ? L"다음 연결 설정" : L"음악 출력 설정",pref);
+#else
     sound_row96(dc,224,282,L"음악 출력 설정",pref);
+#endif
     i30_ui_fill(dc,(CeRect){440,282,760,283},I30_UI_RULE);
     sound_row96(dc,284,344,L"오디오 장치",device);
 #else

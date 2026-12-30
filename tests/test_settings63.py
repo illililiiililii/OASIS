@@ -75,6 +75,9 @@ class Settings63(unittest.TestCase):
     def test_home_current_route_changes_with_same_device_lease(self):
         arm.AudioPreemption.run_arm(self,'ce_card96.c')
 
+    def test_next_connection_only_for_a_confirmed_music_change(self):
+        arm.AudioPreemption.run_arm(self,'ce_card96.c','-DOASIS_NEXT99')
+
     def test_parked_home_target(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c', '-DOASIS_SNAPSHOT80')
 

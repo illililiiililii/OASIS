@@ -20,6 +20,21 @@ static unsigned read_path96(void)
     if (a<0 || b<0 || c<0 || a+b+c!=1) return ROUTE96_UNKNOWN;
     return a ? ROUTE96_STOCK : b ? ROUTE96_CABLE : ROUTE96_SPLIT;
 }
+#ifdef OASIS_NEXT99
+/* Compare the saved MUSIC choice with the observed session. Split guidance
+ * keeps BT music. Missing/contradictory observations never imply a switch. */
+static int pending99(unsigned path,int option)
+{
+    return option==0 ? path==ROUTE96_CABLE :
+           option==1 && (path==ROUTE96_STOCK || path==ROUTE96_SPLIT);
+}
+static const W *preference99(unsigned path,int option)
+{
+    if (option!=0 && option!=1) return L"확인 필요";
+    if (pending99(path,option)) return option ? L"다음 연결  USB" : L"다음 연결  Bluetooth";
+    return option ? L"USB" : L"Bluetooth";
+}
+#endif
 static const W *music_label96(unsigned path)
 {
     switch (path) {

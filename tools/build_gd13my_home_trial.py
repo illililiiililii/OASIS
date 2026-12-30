@@ -97,6 +97,9 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'status92' in symbols: command.append('-DOASIS_STATUS92')
         if 'route96' in symbols: command.append('-DOASIS_ROUTE96_VIEW')
         if 'card96' in symbols: command.append('-DOASIS_CARD96')
+        # PC55 only. Limit duplication of small functions to retain the existing
+        # eight-sector growth bound of the checked PC54 navigation image.
+        if 'next99' in symbols: command.extend(('-DOASIS_NEXT99', '-fno-inline-small-functions'))
         if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
         if 'route84' in symbols: command.append('-DOASIS_ROUTE84')
@@ -264,7 +267,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
-    card96=map65==54
+    next99=map65==55
+    card96=map65==54 or next99
     route96=map65==53 or card96
     status92=map65==52 or route96
     player89=map65==50 or sample89 or status92
@@ -364,6 +368,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if status92: clock_symbols.update(status92=1)
         if route96: clock_symbols.update(route96=1)
         if card96: clock_symbols.update(card96=1)
+        if next99: clock_symbols.update(next99=1)
         if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
