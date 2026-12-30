@@ -1,0 +1,360 @@
+{
+  "synthetic": true,
+  "physical": false,
+  "same_lcd": true,
+  "same_h264": true,
+  "runs": [
+    {
+      "trial": "1662",
+      "restart_ms": {
+        "previous_ack_to_stop": 131.622,
+        "queue_to_data": 9.583,
+        "data_to_job": 163.391,
+        "dispatch": 29.877,
+        "decode": 6.958,
+        "decoded_to_write": 50.72,
+        "write": 1.526,
+        "queue_to_ack": 265.442,
+        "read_to_ack": 259.003
+      },
+      "first30_max_ms": 437.744,
+      "park_ms": 22409.363,
+      "last12_max_ms": 199.188,
+      "markers": {
+        "pcm_sha256": "339ad080d36204d51ce9eb06a87569882b21c9d2762630e09f2a20cfe552c4cb",
+        "frames": 264879,
+        "peak": 3455,
+        "blocks20": 275,
+        "music": 97,
+        "guide": 11,
+        "coincident": 5,
+        "first": 15,
+        "last": 268,
+        "max_unmarked_ms": 360
+      },
+      "driver": {
+        "rate": 44100,
+        "sha256": "f73d81371b025eb0b659e5643922bfef87f3808daba522bf12a473b8d532d09c",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          78,
+          108,
+          123,
+          131,
+          146,
+          161,
+          197,
+          206,
+          221,
+          236,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 235.351,
+        "other_zero_ms": 152.132,
+        "longest_zero_ms": 235.351
+      },
+      "bus": {
+        "rate": 44100,
+        "sha256": "eec111bb47825e013d1129167ce2e22fd49e4b07c94b6e93ccacf7d8a8ac9fe3",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          78,
+          108,
+          123,
+          131,
+          146,
+          161,
+          197,
+          206,
+          221,
+          236,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 324.626,
+        "other_zero_ms": 152.109,
+        "longest_zero_ms": 324.626
+      },
+      "sink": {
+        "rate": 48000,
+        "sha256": "339ad080d36204d51ce9eb06a87569882b21c9d2762630e09f2a20cfe552c4cb",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          33,
+          48,
+          78,
+          108,
+          123,
+          146,
+          161,
+          191,
+          206,
+          221,
+          236
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 371.021,
+        "other_zero_ms": 152.125,
+        "longest_zero_ms": 371.021
+      },
+      "dma": 117,
+      "periods": [
+        4160,
+        122720,
+        116480,
+        0
+      ],
+      "exact_sink": true
+    },
+    {
+      "trial": "1701",
+      "restart_ms": {
+        "previous_ack_to_stop": 83.099,
+        "queue_to_data": 19.257,
+        "data_to_job": 167.114,
+        "dispatch": 35.461,
+        "decode": 4.639,
+        "decoded_to_write": 22.644,
+        "write": 1.556,
+        "queue_to_ack": 256.195,
+        "read_to_ack": 240.051
+      },
+      "first30_max_ms": 435.15,
+      "park_ms": 22741.608,
+      "last12_max_ms": 201.324,
+      "markers": {
+        "pcm_sha256": "2cdc6ea6aac4c82f935cd7bb6bb0704d92d23b260509524cd5f97b56986ce7be",
+        "frames": 258088,
+        "peak": 3436,
+        "blocks20": 268,
+        "music": 94,
+        "guide": 11,
+        "coincident": 6,
+        "first": 15,
+        "last": 261,
+        "max_unmarked_ms": 340
+      },
+      "driver": {
+        "rate": 44100,
+        "sha256": "c4d199d806f6db0fc9b50b0caa704b797e46a01912a3f69f8e2966770eac051e",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          108,
+          123,
+          131,
+          146,
+          161,
+          176,
+          197,
+          206,
+          221,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 235.351,
+        "other_zero_ms": 152.132,
+        "longest_zero_ms": 235.351
+      },
+      "bus": {
+        "rate": 44100,
+        "sha256": "b3672a219d322d73f2e199e051e09b6a78ce901c06ac4d7ead3aef8402bf20c0",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          108,
+          123,
+          131,
+          146,
+          161,
+          176,
+          197,
+          206,
+          221,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 323.9,
+        "other_zero_ms": 152.109,
+        "longest_zero_ms": 323.9
+      },
+      "sink": {
+        "rate": 48000,
+        "sha256": "2cdc6ea6aac4c82f935cd7bb6bb0704d92d23b260509524cd5f97b56986ce7be",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          33,
+          48,
+          108,
+          123,
+          146,
+          161,
+          176,
+          206,
+          221,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 345.271,
+        "other_zero_ms": 152.125,
+        "longest_zero_ms": 345.271
+      },
+      "dma": 114,
+      "periods": [
+        4160,
+        120640,
+        112320,
+        0
+      ],
+      "exact_sink": true
+    },
+    {
+      "trial": "1721",
+      "restart_ms": {
+        "previous_ack_to_stop": 110.413,
+        "queue_to_data": 8.972,
+        "data_to_job": 32.349,
+        "dispatch": 17.212,
+        "decode": 6.073,
+        "decoded_to_write": 22.491,
+        "write": 0.671,
+        "queue_to_ack": 91.37,
+        "read_to_ack": 85.541
+      },
+      "first30_max_ms": 324.31,
+      "park_ms": 22755.829,
+      "last12_max_ms": 205.597,
+      "markers": {
+        "pcm_sha256": "ed3fe5a3d0150347a5b453d13262bd455b542bc8263fc8996f6b9c728402c822",
+        "frames": 264880,
+        "peak": 3475,
+        "blocks20": 275,
+        "music": 95,
+        "guide": 11,
+        "coincident": 3,
+        "first": 15,
+        "last": 268,
+        "max_unmarked_ms": 260
+      },
+      "driver": {
+        "rate": 44100,
+        "sha256": "49cc1e9210cbab510f4242e596fc316cb1386819958eeeffa0038d33f43c7529",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          78,
+          108,
+          123,
+          131,
+          146,
+          161,
+          176,
+          197,
+          206,
+          221,
+          236,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 212.132,
+        "other_zero_ms": 165.692,
+        "longest_zero_ms": 212.132
+      },
+      "bus": {
+        "rate": 44100,
+        "sha256": "e9bc134fef332b51c9a2fd6c8b43c6cc70904543a3a1b4d71432d7a38c1b8a3c",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          78,
+          108,
+          123,
+          131,
+          146,
+          161,
+          176,
+          197,
+          206,
+          221,
+          236,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 231.02,
+        "other_zero_ms": 165.669,
+        "longest_zero_ms": 231.02
+      },
+      "sink": {
+        "rate": 48000,
+        "sha256": "ed3fe5a3d0150347a5b453d13262bd455b542bc8263fc8996f6b9c728402c822",
+        "found": 254,
+        "missing": [
+          127,
+          255
+        ],
+        "ambiguous": [
+          3,
+          48,
+          78,
+          108,
+          123,
+          146,
+          161,
+          176,
+          206,
+          221,
+          236,
+          251
+        ],
+        "unordered": 0,
+        "turn_zero_ms": 277.438,
+        "other_zero_ms": 165.688,
+        "longest_zero_ms": 277.438
+      },
+      "dma": 117,
+      "periods": [
+        4160,
+        239200,
+        0
+      ],
+      "exact_sink": true
+    }
+  ]
+}

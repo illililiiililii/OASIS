@@ -392,7 +392,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False):
     external104=tag.startswith('mtls89renderExternal104')
     route108=tag.startswith('mtls89renderExternal104Route')
     guidance117=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoice')
@@ -541,11 +541,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
     voice_profile=flow or ('nine135' if nine135 else 'queue132' if queue132 else 'serial128' if serial128 else 'scan127' if scan127 else 'prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117')
+    if rotations172 and not route170:
+        raise ValueError('private PC63 route170 required')
     if route170:
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[63])
         if not (__debug__ and guest is Controls and renderer==63 and home and sample=='stages' and
-                kind=='retire' and number.startswith('170') and number.isascii() and number.isdecimal() and
+                kind=='retire' and number.startswith('172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
                 not external104 and preferences166 is None and art is None):
             raise ValueError('isolated new PC63 SW route observations only')
     with (bench('route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
@@ -572,6 +574,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
                                            pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
+        if rotations172:
+            from check172_route import install
+            proof['aac172']=install(image,card.initial_sectors)
         if external104:
             if extra=='View':
                 from check159_panel import LongPark

@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "physical": false,
+  "tables": 11,
+  "coefficient_bytes": 20960,
+  "frames": 132,
+  "pcm_sha256": "844f1c40f07b9e65cfc9ca6a4dd615c1d6d8254ac0ddc9c49c92da22c7b74468",
+  "pcm_equal": true,
+  "invalid_rejected": 16,
+  "before": {
+    "sha256": "05aeb401263fac2bb639cd1502ceccf2bcc1b2fc199de7b12d9c18396f0365c9",
+    "file_bytes": 883200,
+    "mapped_bytes": 897024,
+    "peak_heap": 773520,
+    "peak_committed": 786432,
+    "startup_block_words": [
+      11588883,
+      9899322,
+      9899322,
+      9899322
+    ],
+    "freed": true
+  },
+  "after": {
+    "sha256": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+    "file_bytes": 904704,
+    "mapped_bytes": 917504,
+    "peak_heap": 773520,
+    "peak_committed": 786432,
+    "startup_block_words": [
+      3342592,
+      1652737,
+      1652737,
+      1652737
+    ],
+    "freed": true
+  }
+}

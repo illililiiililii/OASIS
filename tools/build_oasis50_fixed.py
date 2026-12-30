@@ -77,7 +77,9 @@ def tables(ff,work,seed,clip79=False,unroll81=False):
 
 
 def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cpu82=None, sat84=False,
-          bench86=None):
+          bench86=None, rotations172=False):
+    if rotations172 and not (sat84 and pack79 and bench86 is None):
+        raise ValueError('rotations172 requires the audited sat84 profile')
     if sat84 and not (cpu82=='cortex-a8' and clip79 and unroll81 and seed):
         raise ValueError('sat84 requires A8 + seeded unroll81')
     if cpu82 is not None and (not unroll81 or cpu82 not in ('arm1136jf-s','cortex-a8')):
@@ -136,6 +138,9 @@ def build(ff, dest, seed=None, *, pack79=False, clip79=False, unroll81=False, cp
             raise ValueError('unexpected AVTX revision')
         (Path(work)/'tx.c').write_text(tx.replace('if (!len || type','if (len <= 0 || len > 4096 || type'))
         template = (util/'tx_template.c').read_text().splitlines()
+        if rotations172:
+            from oasis172_mdct import generate
+            template=generate(util/'tx_template.c',seed)
         for i in range(13,22):
             n = str(1<<i)
             template = [line for line in template if not line.strip().startswith(
