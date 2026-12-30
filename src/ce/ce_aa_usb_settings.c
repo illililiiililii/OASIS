@@ -95,10 +95,12 @@ static const struct __attribute__((packed, aligned(4))) {
 };
 #undef CONTROL_TEMPLATE
 
+enum { AUDIO_MARK, USB_MARK, BOOT_MARK, MARK_COUNT };
 typedef struct {
     CE_HANDLE body;
     int usb_auto, boot_auto_enabled, usb_audio, save_failed;
     enum I30Acceleration acceleration;
+    int original[MARK_COUNT];
 } SettingsView;
 
 static const struct {
@@ -120,26 +122,85 @@ static const struct {
     {SAVE, L"저장", {638, 403, 756, 457}},
 };
 
-static int save_preference(const CE_WCHAR *path, int value)
+uint32_t GetFileAttributesW(const CE_WCHAR *);
+int FlushFileBuffers(CE_HANDLE);
+
+static const CE_WCHAR *const markers[MARK_COUNT] = {
+    I30_AA_USB_AUDIO_PREF, autostart, boot_auto
+};
+
+/* Presence enables a feature. Never turn a failed read into an OFF value.
+ * Old lab images used exactly "1\n" for the two startup flags only. */
+static int read_marker(unsigned key)
 {
-    if (value) {
-        CE_HANDLE file = CreateFileW(path, 0x40000000, 0, 0, 2, 0x80, 0);
-        return file != (CE_HANDLE)-1 && CloseHandle(file);
+    const CE_WCHAR *path = markers[key];
+    uint32_t attributes = GetFileAttributesW(path);
+    if (attributes == UINT32_MAX)
+        return GetLastError() == 2 ? 0 : -1;
+    if (attributes & 0x10)
+        return -1;
+    CE_HANDLE file = CreateFileW(path, 0x80000000U, 1, 0, 3, 0x80, 0);
+    if (!file || file == (CE_HANDLE)-1)
+        return -1;
+    uint8_t bytes[3];
+    uint32_t n = sizeof(bytes);
+    int state = -1;
+    if (ReadFile(file, bytes, sizeof(bytes), &n, 0)) {
+        if (!n)
+            state = 1;
+        else if (key != AUDIO_MARK && n == 2 && bytes[0] == '1' && bytes[1] == '\n' &&
+                 ReadFile(file, bytes, 1, &n, 0) && !n)
+            state = 2;
     }
-    if (DeleteFileW(path))
+    return CloseHandle(file) ? state : -1;
+}
+
+static int save_marker(SettingsView *view, unsigned key, int enabled)
+{
+    int before = view->original[key];
+    const CE_WCHAR *path = markers[key];
+    if (before < 0 || read_marker(key) != before)
+        return 0;
+    if (!!before == enabled)
+        return 1;
+    if (enabled) {
+        CE_HANDLE file = CreateFileW(path, 0x40000000U, 0, 0, 1, 0x80, 0); /* CREATE_NEW */
+        if (!file || file == (CE_HANDLE)-1)
+            return 0;
+        int flushed = FlushFileBuffers(file);
+        if (!CloseHandle(file))
+            return 0;
+        if (!flushed) {
+            if (read_marker(key) == 1)
+                DeleteFileW(path);
+            return 0;
+        }
+    } else if (!DeleteFileW(path))
+        return 0;
+    if (read_marker(key) != enabled)
+        return 0;
+    view->original[key] = enabled;
+    return 1;
+}
+
+static int clear_pending(void)
+{
+    if (DeleteFileW(WIDE_STRING(I30_USB_AUTO_PENDING_PREF)))
         return 1;
     uint32_t error = GetLastError();
     return error == 2 || error == 3;
 }
 
-static int save_settings(const SettingsView *view)
+static int save_settings(SettingsView *view)
 {
-    if (view->usb_audio != i30_usb_file_exists(I30_AA_USB_AUDIO_PREF) &&
-        !save_preference(I30_AA_USB_AUDIO_PREF, view->usb_audio))
+    /* Check the whole dialog snapshot before changing even the audio path. */
+    for (unsigned key = 0; key < MARK_COUNT; ++key)
+        if (view->original[key] < 0 || read_marker(key) != view->original[key])
+            return 0;
+    if (!save_marker(view, AUDIO_MARK, view->usb_audio))
         return 0;
 #ifdef I30_RUNTIME_ACCELERATION
     int WriteFile(CE_HANDLE, const void *, uint32_t, uint32_t *, void *);
-    int FlushFileBuffers(CE_HANDLE);
     if (view->acceleration != i30_acceleration_preference()) {
         const uint8_t value = (uint8_t)view->acceleration;
         uint32_t count;
@@ -163,9 +224,8 @@ static int save_settings(const SettingsView *view)
     }
 #endif
     /* Do not enable an automatic launch if saving the media settings failed. */
-    if (view->usb_auto != i30_usb_file_exists(autostart) && !save_preference(autostart, view->usb_auto))
-        return 0;
-    if (view->boot_auto_enabled != i30_usb_file_exists(boot_auto) && !save_preference(boot_auto, view->boot_auto_enabled))
+    if (!save_marker(view, USB_MARK, view->usb_auto) ||
+        !save_marker(view, BOOT_MARK, view->boot_auto_enabled))
         return 0;
     OutputDebugStringW(L"i30 Android Auto settings saved.\r\n");
     return 1;
@@ -176,7 +236,7 @@ static int test_usb(int automatic)
     int published = 0;
     if (automatic) {
         if (!i30_usb_safe_marker_absent() ||
-            !save_preference(WIDE_STRING(I30_USB_AUTO_PENDING_PREF), 0))
+            !clear_pending())
             return 0;
     } else if (i30_usb_file_exists(safe_mode))
         return 0;
@@ -321,9 +381,19 @@ static int settings_dialog(CE_HANDLE window, uint32_t msg, uint32_t command, int
         view = (SettingsView *)(uintptr_t)detail;
         SetWindowLongW(window, CE_GWL_USERDATA, detail);
         view->body = i30_ui_font(0);
-        view->usb_auto = i30_usb_file_exists(autostart);
-        view->boot_auto_enabled = i30_usb_file_exists(boot_auto);
-        view->usb_audio = i30_usb_file_exists(I30_AA_USB_AUDIO_PREF);
+        for (unsigned key = 0; key < MARK_COUNT; ++key) {
+            view->original[key] = read_marker(key);
+            if (view->original[key] < 0)
+                view->save_failed = 1;
+        }
+        /* Runtime selection is still based on presence. Refusing an
+         * unfamiliar file on save must not show that route as disabled. */
+        view->usb_auto = view->original[USB_MARK] < 0 ?
+            i30_usb_file_exists(autostart) : view->original[USB_MARK] > 0;
+        view->boot_auto_enabled = view->original[BOOT_MARK] < 0 ?
+            i30_usb_file_exists(boot_auto) : view->original[BOOT_MARK] > 0;
+        view->usb_audio = view->original[AUDIO_MARK] < 0 ?
+            i30_usb_file_exists(I30_AA_USB_AUDIO_PREF) : view->original[AUDIO_MARK] > 0;
 #ifdef I30_RUNTIME_ACCELERATION
         view->acceleration = i30_acceleration_preference();
 #endif

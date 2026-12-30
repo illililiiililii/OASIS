@@ -1,0 +1,33 @@
+{
+  "arm": true,
+  "simulated_files": true,
+  "physical": false,
+  "builds": {
+    "sw": {
+      "bytes": 15360,
+      "sha256": "366bfe38acef40e113ae36ebd4f5ae097e0d05a883e10574352511166640ae64",
+      "controls": 6,
+      "routes": 2,
+      "pending_handoff": true,
+      "foreign_preserved": 9,
+      "legacy_startup": 2,
+      "blocked_io": 4,
+      "stale_dialog": true,
+      "collision_or_replaced": 3,
+      "failed_flush_cleanup": 3
+    },
+    "runtime": {
+      "bytes": 16384,
+      "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+      "controls": 10,
+      "routes": 2,
+      "pending_handoff": true,
+      "foreign_preserved": 9,
+      "legacy_startup": 2,
+      "blocked_io": 4,
+      "stale_dialog": true,
+      "collision_or_replaced": 3,
+      "failed_flush_cleanup": 3
+    }
+  }
+}

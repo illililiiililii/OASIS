@@ -491,8 +491,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
             (NAVIGATION_MODULE, 'ce_aa_native_display.cpp', NATIVE_API, True))
         for target, unit, api, is_dll in targets:
             tls = target == DRIVER and tls_library is not None
-            if runtime_acceleration and target == 'i30aa.exe':
-                api = (*api, 'WriteFile', 'FlushFileBuffers')
+            if target == 'i30aa.exe':
+                api = (*api, 'WriteFile', 'FlushFileBuffers') if runtime_acceleration else (*api, 'FlushFileBuffers')
             if tls:
                 api = (*api, *TLS_API)
             video = tls and h264_source is not None

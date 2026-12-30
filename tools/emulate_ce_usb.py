@@ -1609,6 +1609,7 @@ def test_custom_peer_validation(path, openssl, fixtures):
 
 
 class Settings(Machine):
+    MARKERS = (r'\DiskA3\i30-aa-usb-audio.opt', r'\DiskA\i30auto.opt', r'\DiskA\i30boot.opt')
     KEY_SUFFIX = r'\I30AA_GD13MY_061_USB_1'
 
     def __init__(self, path, case):
@@ -1629,6 +1630,8 @@ class Settings(Machine):
         self.audio_options = False
         self.acceleration_options = False
         self.acceleration_file = b''
+        self.marker_contents = {}
+        self.marker_data = b''
         self.short_write = False
         self.flush_fault = None
         self.projection_owner = None
@@ -1760,10 +1763,22 @@ class Settings(Machine):
         path = self.text(name)
         if flags == 0x80000000:
             assert (share, security, disposition, attrs, template) == (1, 0, 3, 0x80, 0)
+            if path in self.MARKERS:
+                if path not in self.files:
+                    return -1
+                self.marker_data = self.marker_contents.get(path, b'')
+                return 203
             if path == r'\DiskA3\i30-aa-accel.opt':
                 return 202 if path in self.files else -1
             assert path == r'\DiskA\Application\NAVI\i30-emu-utc.bin'
             return 201 if self.case == 'clock-boot' else -1
+        if path in self.MARKERS and disposition == 1:
+            assert (flags, share, security, attrs, template) == (0x40000000, 0, 0, 0x80, 0)
+            if path in self.files:
+                return -1
+            self.files.add(path)
+            self.marker_contents[path] = b''
+            return 204
         if path == r'\DiskA\i30-aa-usb-pending.opt' and disposition == 1:
             assert (flags, share, security, attrs, template) == (0x40000000, 0, 0, 0x80, 0)
             if path in self.files:
@@ -1777,6 +1792,13 @@ class Settings(Machine):
         return 200
 
     def ReadFile(self, handle, out, length, consumed, overlapped, *_):
+        if handle == 203:
+            assert not overlapped and length in (1, 3)
+            data, self.marker_data = self.marker_data[:length], self.marker_data[length:]
+            if data:
+                self.cpu.mem_write(out, data)
+            self.put(consumed, len(data))
+            return 1
         if handle == 202:
             assert (length, overlapped) == (2, 0)
             data = self.acceleration_file[:length]
@@ -1799,6 +1821,8 @@ class Settings(Machine):
         return 1
 
     def FlushFileBuffers(self, handle, *_):
+        if handle == 204:
+            return int(self.flush_fault != 'fail')
         assert handle == 202
         if self.flush_fault == 'corrupt':
             self.acceleration_file = b'!'
@@ -1813,6 +1837,7 @@ class Settings(Machine):
         path = self.text(name)
         if path in self.files:
             self.files.remove(path)
+            self.marker_contents.pop(path, None)
             return 1
         self.attribute_error = 2
         return 0
@@ -1996,7 +2021,7 @@ class Settings(Machine):
         def reopen(usb, boot, audio, mode='S'):
             self.view, self.ended = 0, None
             self.positions.clear()
-            self.cpu.mem_write(view, bytes(24))
+            self.cpu.mem_write(view, bytes(36))
             assert self.run(self.dialog, (20, 0x110, 0, view)) == 1
             assert self.view == view and self.positions == expected
             assert struct.unpack('<5I', self.cpu.mem_read(view, 20)) == (77, usb, boot, audio, 0)
