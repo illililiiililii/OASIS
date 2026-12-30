@@ -1,0 +1,18 @@
+{
+  "physical": false,
+  "pass_fm": false,
+  "empty_home": true,
+  "radio_snapshots": 0,
+  "clock": {
+    "tick_hz": 32768,
+    "samples": [],
+    "elapsed_utc_ms": [],
+    "terminal_time_error": false,
+    "discovery": false,
+    "idle_in": null
+  },
+  "lcd_sha256": "81649ead472c6b3e3f357eeb18537e8b1f0490207c61895bbbdfe9aeebfffaeb",
+  "prior_control": "External104RouteControls2",
+  "fm_card_sha256": "7d0b6426e7bde93f3bbc11f3253acfeb7ea753a776f09e5dc17815389826afd9",
+  "empty_card_sha256": "98375f463499d18d1f754129617a5b324e94e878f9d783bf8fbdf9985c52b4a4"
+}

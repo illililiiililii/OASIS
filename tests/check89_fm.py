@@ -42,6 +42,7 @@ class FM(Touch46):
         if not hasattr(self,'first_home_tick'):self.first_home_tick=now
         if now-self.first_home_tick>10*v.GUEST_TICKS_PER_SECOND:
             self.stop_reason='absent-initial-station'
+            self.report_key('absent-initial-station')
             self.closing.set()
             return False
         if pic.crop(CARD)!=self.fmhome.crop(CARD):
@@ -106,6 +107,18 @@ class FM(Touch46):
     def route_end(self):
         r=super().route_end()
         r['fm_stop']=self.stop_reason
+        # Save a PC-only diagnostic before the stage monitor rejects a boot
+        # that never reaches AA. No media or phone input is generated here.
+        import json
+        radio=self.micom.radio
+        obs=dict(physical=False,phase=self.phase,stop=self.stop_reason,
+                 tuner=radio.report(),selected=radio.selected,
+                 received=self.uart.output.count(b'I30_HOME radio snapshot received'),
+                 radio_commands=[q for q in self.micom.exchanges if q[:2] in ('71','81','82')],
+                 frames=self.phone_port.acks,events=self.history)
+        with (self.output.parent/'fm118.json').open('x') as f:
+            json.dump(obs,f,indent=2)
+        print('FM118',self.phase,self.stop_reason,obs['tuner'],obs['received'],flush=True)
         return r
 
 

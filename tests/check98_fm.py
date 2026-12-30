@@ -43,15 +43,25 @@ def controls():
     return fm,dial
 
 
-def audit():
+def audit(*,pc63=None):
     fm,dial=controls()
-    folder=ROOT/TAG
+    pin,extra,profile=AUDIO_PIN,5,49
+    if pc63 is None:
+        folder=ROOT/TAG
+    else:
+        from check89_renderer import FRESH
+        if not pc63.isascii() or not pc63.isdecimal():
+            raise ValueError('numbered PC63 test only')
+        image,pin,extra=FRESH
+        assert sha256(image.read_bytes()).hexdigest()==pin
+        profile=63
+        folder=ROOT/('mtls89renderFM118'+pc63)
     v=json.loads((folder/'closed89.json').read_bytes())
     clock=json.loads((folder/'clock89.json').read_bytes())
     assert clock['discovery'] and not clock['terminal_time_error']
     ((ticks,utc),)=clock['elapsed_utc_ms']
     assert abs(ticks-utc)<=2000
-    assert v['renderer']['trial']==AUDIO_PIN and v['renderer']['extra_sectors']==5
+    assert v['renderer']['trial']==pin and v['renderer']['extra_sectors']==extra and not v['renderer']['physical']
     assert v['kind']=='retire' and v['tls'] and v['exit_seen'] and v['goodbye']
     assert v['stop']=='guest_stopped' and v['restart'] and v['ack'][30]['keyframe']
     assert v['frames']==v['video']==len(v['ack'])==42 and v['audio_sent']==66 and v['guide']==12
@@ -78,7 +88,7 @@ def audit():
         assert map_match(screens[k],unconnected())
     for k,no in (('before',29),('back',41)):
         assert marker(HEADER+screens[k].tobytes(),no*11)['ok']
-    return dict(physical=False,synthetic=True,renderer=49,clock=clock,events=events,
+    return dict(physical=False,synthetic=True,renderer=profile,clock=clock,events=events,
                 same_session=True,video_ack=42,guide=12,goodbye=True)
 
 

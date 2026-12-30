@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- #3 PC63 FM1181 최초 FM1 카드 미표시. MEDIA.md 및 fm118-empty.json. PC49 대조 준비. 별도 가상 CE packed119ce1 진행 중.
+
 - GSW 연계 순정 SAFPlayer 장치 1과 가상 CE 안내 McBSP2 확인. AUDIO.md 및 wave117-output.json. 전용 출력은 격리 후보로 제한. fm118ce1 진행 중.
 
 - 가상 CE PC56 대기 IN+영상 작업자 확인. guide116-pending.json. 변경 전후 30장 일치.

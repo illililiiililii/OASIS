@@ -1,5 +1,7 @@
 # 다음 작업
 
+- packed119ce1 종료 확인 및 check116_pending compare119 1. 동시 CE 금지. check98_fm run은 TouchFM2 미존재 시 한 번만.
+
 - 중복 없이 fm118ce1 확인. 순정 안내 장치 경쟁, 수신과 화면 표시 경합 검토. 1-2 삼성폰 재생·통화 상태 미확인, 연결 유지.
 
 - SAFPlayer의 WaveOut 장치 1과 GDdmedia 계열 장치 0을 분리해 검증. 1-2 삼성폰 부모 일치, 상태 변경 없음.

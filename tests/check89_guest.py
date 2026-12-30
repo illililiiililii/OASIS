@@ -462,7 +462,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
-    if renderer in (60,62,63) and not controls114:
+    if tag.startswith('mtls89renderFM118'):
+        from check89_fm import FM
+        number=tag[len('mtls89renderFM118'):]
+        if (renderer!=63 or guest is not FM or sample!='stages' or kind!='retire' or not home or art is not None or
+                not number.isascii() or not number.isdecimal()):
+            raise ValueError('isolated PC63 FM rotation only')
+    elif renderer in (60,62,63) and not controls114:
         from check111_controls import Controls,TAGS
         if guest is not Controls or sample!='stages' or not tag.startswith(TAGS[renderer]) or art is not None:
             raise ValueError('isolated settings only')
