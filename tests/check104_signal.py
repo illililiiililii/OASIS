@@ -96,7 +96,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
             expected=EXPECTED['paired']
             folder=ROOT/(TAG+'Route'+n)
     elif present109:
-        assert waiting and worker in (False,'Worker') and not control
+        assert waiting and worker in (False,'Worker','Packed') and not control
         from build92_rows import PRESENT109
         folder=ROOT/(TAG+'WaitPresent'+(worker or '')+('Voice' if guidance117 else '')+n)
     else:
