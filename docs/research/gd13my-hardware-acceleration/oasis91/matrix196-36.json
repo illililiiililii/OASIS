@@ -1,0 +1,178 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 251392,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": [
+    {
+      "size": 640,
+      "count": 8,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 30720,
+      "blocks": 8,
+      "sha256": "9f43e2f5fb47f15e1c21185164da7f8ecf56dfbfafbd76657c793f8f2178832c",
+      "last_credit": [
+        6,
+        9326,
+        8
+      ],
+      "last_held": 7
+    },
+    {
+      "size": 1280,
+      "count": 6,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 46080,
+      "blocks": 12,
+      "sha256": "c861cc94e7a5b39c65010a81a37f8a5449acade3ac784ac9111cbb69bf627080",
+      "last_credit": [
+        8,
+        9392,
+        12
+      ],
+      "last_held": 9
+    },
+    {
+      "size": 1536,
+      "count": 5,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 46080,
+      "blocks": 15,
+      "sha256": "c861cc94e7a5b39c65010a81a37f8a5449acade3ac784ac9111cbb69bf627080",
+      "last_credit": [
+        6,
+        9326,
+        15
+      ],
+      "last_held": 7
+    },
+    {
+      "size": 2048,
+      "count": 5,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 61440,
+      "blocks": 20,
+      "sha256": "20023955c65bb336ecf09b275aed19c2fb2212bf860c6ff8188ef52c42d58741",
+      "last_credit": [
+        7,
+        9359,
+        20
+      ],
+      "last_held": 8
+    },
+    {
+      "size": 2048,
+      "count": 6,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 73728,
+      "blocks": 24,
+      "sha256": "2de104c07b7065e3c4d0291e6dc7098168864d758f07a4490442e49fceb4ed61",
+      "last_credit": [
+        9,
+        9426,
+        24
+      ],
+      "last_held": 10
+    },
+    {
+      "size": 2048,
+      "count": 7,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 86016,
+      "blocks": 28,
+      "sha256": "40f51acec17cadae55cc6e775ae4ef2af3fa73e23a242d59a9c4d0458308a5ff",
+      "last_credit": [
+        11,
+        9492,
+        28
+      ],
+      "last_held": 12
+    },
+    {
+      "size": 2048,
+      "count": 8,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 98304,
+      "blocks": 32,
+      "sha256": "222340d68c1a587be1c462aa7551d7d63752a14431f40d93183a8a031051a27c",
+      "last_credit": [
+        13,
+        9559,
+        32
+      ],
+      "last_held": 14
+    },
+    {
+      "size": 2048,
+      "count": 9,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 36,
+      "bytes": 110592,
+      "blocks": 36,
+      "sha256": "d0a0ff26a4ff4f360988469d804051131fea140caf68f63bf7e7dfcd7fb0eec5",
+      "last_credit": [
+        15,
+        9626,
+        36
+      ],
+      "last_held": 16
+    }
+  ]
+}
