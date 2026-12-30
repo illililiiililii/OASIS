@@ -30,6 +30,10 @@ def overlap(fat, media, original):
 
 def audit(profile):
     journals, expected = chain(profile)
+    return inspect_overlay(journals,expected,original_stock=profile=='stock')
+
+
+def inspect_overlay(journals,expected,*,original_stock=False,inspect_files=None):
     with (lab.hold(lab.STOCK,lab.MEDIA,journals),lab.MEDIA.open('rb') as media,
           lab.STOCK.open('rb') as disk):
         image=v.AppPartitionOverlay(media,disk)
@@ -38,6 +42,8 @@ def audit(profile):
         with mount(image,parts,delta,0) as fs:
             assert read_files(fs)==expected
             old=describe(fs)[0]
+            if inspect_files is not None:
+                inspect_files(fs,old)
         del delta
         data=read_disk(journals)
         assert unpack_from('<HBHB',data,11)==(512,1,3072,2)
@@ -51,7 +57,7 @@ def audit(profile):
         assert used['owned'] + space['free'] == END-2
         # Do not count any live media sectors as temporary space.
         original=range(14812,14812+BLOCKS)
-        if profile=='stock':
+        if original_stock:
             assert runs(old)==[(original.start,BLOCKS)]
         return dict(files=len(expected),media=expected[TARGET].hex(),runs=len(runs(old)),
                     original_range=overlap(fat,old,original),

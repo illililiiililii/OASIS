@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2회차 restore-prepared.json 확인 전 재실행 금지. 완료 시 restore-applied, restore-cold, 2회차 반환·파일 위치·잔여 쓰기 확인 후 별도 PC56 run 3. 실폰 1-2는 관찰만.
+
 - 기존 2회차 정상 복원 준비 진행 상태와 증거 우선 확인. TI 실제 명령·성능 미판정. SW 기본값 유지.
 
 - AV101은 실제 CE 로딩·화면 소유권과 설치·복원 확인 전 실험용. 초기 ARM 비교는 check101_cost. 기존 2회차 restore-prepared 중복 실행 금지.

@@ -1,0 +1,57 @@
+{
+  "physical": false,
+  "cold_only": true,
+  "admission": false,
+  "full_clusters": 152767,
+  "direct_with_probe": 4006,
+  "rows": [
+    {
+      "observed": {
+        "files": 125,
+        "media": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+        "runs": 17,
+        "original_range": {
+          "media": 82964,
+          "other": 69803,
+          "free": 0
+        },
+        "clusters": 152767,
+        "last_journal": "a1364a032b4cb0c32ab4494bbe4a292bdcc451619bed8ce590aad01a5755f75d",
+        "free": 191067,
+        "largest": 118786,
+        "free_extents": 8,
+        "remaining_if_staged": 38300,
+        "contiguous": false
+      },
+      "used": 320933,
+      "cold_budget": 6745,
+      "full_copy_headroom": -146022,
+      "direct_cold_headroom": 2739,
+      "direct_extent_available": true
+    },
+    {
+      "observed": {
+        "files": 125,
+        "media": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+        "runs": 13,
+        "original_range": {
+          "media": 0,
+          "other": 91618,
+          "free": 61149
+        },
+        "clusters": 152767,
+        "last_journal": "72335a7ab61f54479bf4adbdcfeecb887b8444f82cb35809bed398d8030f9591",
+        "free": 191067,
+        "largest": 116308,
+        "free_extents": 8,
+        "remaining_if_staged": 38300,
+        "contiguous": false
+      },
+      "used": 320933,
+      "cold_budget": 6745,
+      "full_copy_headroom": -146022,
+      "direct_cold_headroom": 2739,
+      "direct_extent_available": true
+    }
+  ]
+}

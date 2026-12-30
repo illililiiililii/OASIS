@@ -1,0 +1,101 @@
+{
+  "physical": false,
+  "read_only": true,
+  "origin": 14812,
+  "clusters": 152767,
+  "profiles": {
+    "stock": {
+      "factory_files": true,
+      "stock_bytes": true,
+      "same_offset": 152767,
+      "preserves_factory_position": true,
+      "comparable": true,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 0,
+        "replaced": 0,
+        "media": 152767
+      },
+      "free": 0,
+      "media_runs": 1
+    },
+    "base": {
+      "factory_files": false,
+      "stock_bytes": true,
+      "same_offset": 152767,
+      "preserves_factory_position": true,
+      "comparable": false,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 0,
+        "replaced": 0,
+        "media": 152767,
+        "owned": 0
+      },
+      "free": 0,
+      "media_runs": 1
+    },
+    "normalbase": {
+      "factory_files": true,
+      "stock_bytes": true,
+      "same_offset": 152767,
+      "preserves_factory_position": true,
+      "comparable": true,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 0,
+        "replaced": 0,
+        "media": 152767
+      },
+      "free": 0,
+      "media_runs": 1
+    },
+    "enhanced": {
+      "factory_files": false,
+      "stock_bytes": false,
+      "same_offset": 0,
+      "preserves_factory_position": false,
+      "comparable": false,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 6016,
+        "replaced": 63787,
+        "media": 82964,
+        "owned": 0
+      },
+      "free": 0,
+      "media_runs": 17
+    },
+    "normalenhanced": {
+      "factory_files": true,
+      "stock_bytes": true,
+      "same_offset": 0,
+      "preserves_factory_position": false,
+      "comparable": false,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 6016,
+        "replaced": 139729,
+        "media": 7022
+      },
+      "free": 0,
+      "media_runs": 27
+    },
+    "second_enhanced": {
+      "factory_files": false,
+      "stock_bytes": false,
+      "same_offset": 0,
+      "preserves_factory_position": false,
+      "comparable": false,
+      "occupied": {
+        "directories": 0,
+        "retained_other": 3635,
+        "replaced": 82296,
+        "media": 0,
+        "owned": 5687
+      },
+      "free": 61149,
+      "media_runs": 13
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 31일 KST · A010 2회차 정상 복원 준비가 실행 중이다. check101_position에서 개선형 전체 복원 후 순정 파일 일치와 원래 위치 보존을 구분했다. oasis91/CAMERA.md.
+
 - OASIS 91 · DSP 휘도 정렬 후보와 128조합 교차검사 결과는 oasis91/VIDEO.md. 물리 제출 금지 유지.
 
 - OASIS 91 · AV101 직접형 산출물은 astra92/av101-direct.pc에만 있다. ARM 비용과 재현 절차는 oasis91/CAMERA.md. PC READY 보류, 실제 적용 전 검증 필요.
