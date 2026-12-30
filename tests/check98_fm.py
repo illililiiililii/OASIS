@@ -43,7 +43,9 @@ def controls():
     return fm,dial
 
 
-def audit(*,pc63=None):
+def audit(*,pc63=None,bands=False):
+    if bands and pc63 is None:raise ValueError('bands require PC63')
+    expected=(EXPECTED[:5]+['opened','fm','fm-two','am','fm-one']+EXPECTED[6:]) if bands else EXPECTED
     fm,dial=controls()
     pin,extra,profile=AUDIO_PIN,5,49
     if pc63 is None:
@@ -55,7 +57,7 @@ def audit(*,pc63=None):
         image,pin,extra=FRESH
         assert sha256(image.read_bytes()).hexdigest()==pin
         profile=63
-        folder=ROOT/('mtls89renderFM118'+pc63)
+        folder=ROOT/(('mtls89renderBands129' if bands else 'mtls89renderFM118')+pc63)
     v=json.loads((folder/'closed89.json').read_bytes())
     clock=json.loads((folder/'clock89.json').read_bytes())
     assert clock['discovery'] and not clock['terminal_time_error']
@@ -69,12 +71,12 @@ def audit(*,pc63=None):
     nav=v['navi']
     assert nav['returned'] and nav['same_session'] and nav['phase']=='end' and not nav['fm_stop']
     events=nav['events']
-    assert [e['name'] for e in events]==EXPECTED
+    assert [e['name'] for e in events]==expected
     assert all(a['tick']<b['tick'] for a,b in zip(events,events[1:]))
-    screens={k:frame(folder,k) for k in EXPECTED}
+    screens={k:frame(folder,k) for k in expected}
     for e in events:
         assert digest(screens[e['name']])==e['image']
-    for e in events[2:9]:
+    for e in events[2:-2]:
         assert e['video']==30 and e['focus']==[1,2] and e['parks']==1 and e['returns']==0
     assert events[-1]['focus']==[1,2,1] and events[-1]['video']==42
     assert events[-1]['parks']==events[-1]['returns']==1
@@ -82,7 +84,7 @@ def audit(*,pc63=None):
         assert screens[k].crop(CARD)==fm.crop(CARD)
     for k in ('home-fm','home-aa'):
         assert home_target(screens[k],screens['home'])
-    for k in ('fm','fm-nav'):
+    for k in (('opened','fm','fm-one','fm-nav') if bands else ('fm','fm-nav')):
         assert station(screens[k],dial)
     for k in ('map','map-home','fm-map-home'):
         assert map_match(screens[k],unconnected())

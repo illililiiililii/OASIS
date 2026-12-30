@@ -476,7 +476,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
     fm49=tag=='mtls89renderTouchFM3'
-    if tag.startswith('mtls89renderPreset122'):
+    if tag.startswith('mtls89renderBands129'):
+        from check129_bands import Bands,TAG as band_tag
+        number=tag.removeprefix(band_tag)
+        if (renderer!=63 or guest is not Bands or sample!='stages' or kind!='retire' or not home or
+                art is not None or not number.isascii() or not number.isdecimal()):
+            raise ValueError('isolated PC63 band change test only')
+    elif tag.startswith('mtls89renderPreset122'):
         from check122_presets import Home122,TAG as radio_tag
         number=tag.removeprefix(radio_tag)
         if (renderer!=63 or guest is not Home122 or sample!='stages' or kind!='retire' or not home or
