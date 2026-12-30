@@ -1,0 +1,102 @@
+{
+  "physical": false,
+  "model": true,
+  "profile_pin": "b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0",
+  "limit": 393216,
+  "floor": 65536,
+  "original": {
+    "bytes": 2547485,
+    "clusters": 4976,
+    "headroom": {
+      "base": [
+        283,
+        -1517,
+        -550,
+        -687
+      ],
+      "enhanced": [
+        283,
+        -716,
+        1768,
+        -687
+      ],
+      "select89": [
+        283,
+        -716,
+        1768,
+        -687
+      ],
+      "first89": [
+        283,
+        -716,
+        1768,
+        -687
+      ],
+      "delta89": [
+        283,
+        -1517,
+        -550,
+        -687
+      ],
+      "factory89": [
+        283,
+        -3653,
+        -2686,
+        -2686
+      ]
+    }
+  },
+  "estimated": {
+    "bytes": 2542617,
+    "clusters": 4967,
+    "headroom": {
+      "base": [
+        292,
+        -1508,
+        -541,
+        -678
+      ],
+      "enhanced": [
+        292,
+        -707,
+        1777,
+        -678
+      ],
+      "select89": [
+        292,
+        -707,
+        1777,
+        -678
+      ],
+      "first89": [
+        292,
+        -707,
+        1777,
+        -678
+      ],
+      "delta89": [
+        292,
+        -1508,
+        -541,
+        -678
+      ],
+      "factory89": [
+        292,
+        -3644,
+        -2677,
+        -2677
+      ]
+    }
+  },
+  "bytes_checked": 72819484,
+  "blocks": {
+    "direct": 670,
+    "direct_prior_row": 198,
+    "difference": 1029,
+    "difference_prior_row": 25,
+    "direct_prior_pixel": 5,
+    "keep": 690,
+    "difference_prior_pixel": 1
+  },
+  "unique": 1497
+}
