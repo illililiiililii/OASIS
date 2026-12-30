@@ -1,0 +1,118 @@
+{
+  "physical": false,
+  "installed": false,
+  "admission": false,
+  "stage_order": [
+    "install-prepared",
+    "install-applied",
+    "restore-prepared",
+    "restore-applied"
+  ],
+  "fat_data_clusters": 512000,
+  "conservative_limit": 393214,
+  "floor": 65536,
+  "peak_bytes": [
+    165078528,
+    165590016,
+    164318208,
+    165575168
+  ],
+  "atlas_bytes": 2048739,
+  "probe_bytes": 1804,
+  "padded_ui_bytes": 6209536,
+  "original_headroom_clusters": [
+    1253,
+    254,
+    2738,
+    283
+  ],
+  "scenarios_clusters": {
+    "timing141-gap": {
+      "driver_bytes": 268288,
+      "growth_clusters": 27,
+      "incremental": [
+        1226,
+        227,
+        2711,
+        256
+      ],
+      "with_second_driver": [
+        702,
+        -297,
+        2187,
+        -268
+      ],
+      "with_second_atlas": [
+        -2776,
+        -3775,
+        -1291,
+        -3746
+      ],
+      "with_second_ui": [
+        -10902,
+        -11901,
+        -9417,
+        -11872
+      ],
+      "max_single_extra_file_bytes": 116224
+    },
+    "timing143-ten": {
+      "driver_bytes": 268288,
+      "growth_clusters": 27,
+      "incremental": [
+        1226,
+        227,
+        2711,
+        256
+      ],
+      "with_second_driver": [
+        702,
+        -297,
+        2187,
+        -268
+      ],
+      "with_second_atlas": [
+        -2776,
+        -3775,
+        -1291,
+        -3746
+      ],
+      "with_second_ui": [
+        -10902,
+        -11901,
+        -9417,
+        -11872
+      ],
+      "max_single_extra_file_bytes": 116224
+    },
+    "timing144-fair": {
+      "driver_bytes": 268800,
+      "growth_clusters": 28,
+      "incremental": [
+        1225,
+        226,
+        2710,
+        255
+      ],
+      "with_second_driver": [
+        700,
+        -299,
+        2185,
+        -270
+      ],
+      "with_second_atlas": [
+        -2777,
+        -3776,
+        -1292,
+        -3747
+      ],
+      "with_second_ui": [
+        -10903,
+        -11902,
+        -9418,
+        -11873
+      ],
+      "max_single_extra_file_bytes": 115712
+    }
+  }
+}
