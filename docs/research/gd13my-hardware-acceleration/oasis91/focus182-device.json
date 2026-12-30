@@ -1,0 +1,81 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "identity": false,
+  "imports": 51,
+  "exports": [
+    "USBDeviceAttach"
+  ],
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "controls": 10,
+  "base": {
+    "reference": "camera162-device.json",
+    "prior": {
+      "bytes": 233984,
+      "sha256": "23010a8c1f8a36c8ed031641dce9a532b1e3e3b697c9efb01d6a721deb43ad6c"
+    },
+    "files": {
+      "i30usb.dll": {
+        "bytes": 233984,
+        "sha256": "4624ccf8e2ad831c7a7df8f90a345c1a772e38d6eced6fcd88ddec8236930085"
+      },
+      "i30aa.exe": {
+        "bytes": 16384,
+        "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+      },
+      "i30nav.dll": {
+        "bytes": 31232,
+        "sha256": "c6792de5b1c128fd247ec5d4ed40db05e24566c0689c85a680082d2ccf0b6a92"
+      }
+    }
+  },
+  "enhanced": {
+    "reference": "wave168-device.json",
+    "prior": {
+      "bytes": 234496,
+      "sha256": "6806ce5c97b3cada159ec4c7ba35ee15d52aaf6a160e691a6b6e5148e478c558"
+    },
+    "files": {
+      "i30usb.dll": {
+        "bytes": 234496,
+        "sha256": "aa289419b7a492267ab7d8c958764f74a6e6c63467f55d9d43fc9a029a580f24"
+      },
+      "i30aa.exe": {
+        "bytes": 16384,
+        "sha256": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f"
+      },
+      "i30nav.dll": {
+        "bytes": 31232,
+        "sha256": "c6792de5b1c128fd247ec5d4ed40db05e24566c0689c85a680082d2ccf0b6a92"
+      }
+    }
+  }
+}

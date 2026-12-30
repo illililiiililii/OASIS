@@ -74,6 +74,11 @@ class AudioPreemption(unittest.TestCase):
             self.assertLessEqual(result[14],21)
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_reacquired_output_after_camera_does_not_block_the_next_prompt(self):
+        for extra in ((), ('-DOASIS_STAGE95','-DOASIS_PRIME95','-DOASIS_COMBINED95')):
+            self.run_arm('ce_navi95.c','-DCHECK_REACQUIRE182','-DOASIS_REACQUIRE182','-DOASIS_NAVI95',*extra)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_navigation_focus_on_an_established_external_media_lease(self):
         self.run_arm('ce_navi95.c')
         self.run_arm('ce_navi95.c','-DOASIS_NAVI95')

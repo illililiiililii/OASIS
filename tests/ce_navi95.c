@@ -70,6 +70,28 @@ int exercise(void)
     deny_acquire=1;
     KEEP(audio_output,0,3,25);
     deny_acquire=0;
+#ifdef CHECK_REACQUIRE182
+    /* A previous mixer ticket was cancelled by a display interruption.
+     * A failed acquisition, or one interrupted while opening, cannot clear it. */
+    v=base;
+    v.output_preempted=1;
+    v.audio_output=0;
+    v.audio_focused=v.media_grant=0;
+    deny_acquire=1;
+    if (!ask95(&v,1,3) || !v.output_preempted || v.audio_output) return 29;
+    deny_acquire=0;
+    preempt_acquire=&v;
+    if (!ask95(&v,1,3) || !v.output_preempted || v.audio_output) return 30;
+    preempt_acquire=0;
+    v.window=base.window;
+    if (!ask95(&v,1,6) || !v.media_grant || v.audio_output!=&device) return 31;
+    if (!ask95(&v,3,guidance) || v.output_preempted || writes || credits) return 32;
+    if (!ask95(&v,4,3) || v.audio_output) return 33;
+    /* Direct guidance acquisition still lacks a pre-existing media grant. */
+    v.output_preempted=1;
+    if (!ask95(&v,3,2) || v.output_preempted || v.media_grant || writes || credits) return 34;
+    if (!ask95(&v,4,3) || v.audio_output) return 35;
+#endif
     v=base;
     uint8_t malformed[]={0,18,8};
     if (!audio_focus(&v,malformed,sizeof(malformed)) || reply95!=3 || v.audio_focused) return 26;

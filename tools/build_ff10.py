@@ -548,7 +548,7 @@ void (*GetProcAddressW('''),
                     define('ce_aa_projection.c','OASIS_RETIRE100')
                 if guidance117:
                     define('ce_wave.c','OASIS_CLOSED117')
-                    define('ce_aa_projection.c','OASIS_CLOSED117')
+                    define('ce_aa_projection.c','OASIS_CLOSED117 OASIS_REACQUIRE182')
                 if refill120:
                     define('ce_aa_projection.c','OASIS_REFILL120')
                 if deep121:

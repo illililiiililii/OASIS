@@ -123,6 +123,7 @@ static int check(unsigned stream, unsigned phase)
     fresh=1;
     if (!audio_focus(&v,request,sizeof(request)) || !v.audio_focused || v.audio_output!=&output ||
         grants!=1 || opened!=1 || writes || wrong) return 12;
+    if (v.output_preempted) return 20;
     if (!(stream ? guidance_message(&v,0,START,next,sizeof(next)) :
                    audio_message(&v,0,START,next,sizeof(next)))) return 13;
     for (unsigned i=10;i<bytes;i+=2) { frame[i]=0x34; frame[i+1]=0x12; }

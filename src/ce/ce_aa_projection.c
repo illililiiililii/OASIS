@@ -1848,6 +1848,13 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
             /* Stock UI may have preempted projection while opening WaveOut. */
             if (video->audio_output && i30_projection_surface() != video->window)
                 release_audio(video);
+#if defined(I30_SHARED_PREEMPT) && (defined(I30_DEVICE_BUILD) || defined(OASIS_REACQUIRE182))
+            /* The cancelled ticket belonged to the previous WaveOut lease.
+             * Clear its latch only after a new open survives the foreground
+             * check. Never change the pre-request eligibility of this grant. */
+            else if (video->audio_output && video->window)
+                video->output_preempted = 0;
+#endif
         }
         /* STOP can retain focus but return the device. Recheck the lease. */
         video->audio_focused = video->audio_output != NULL;
