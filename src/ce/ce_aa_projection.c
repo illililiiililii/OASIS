@@ -2295,6 +2295,9 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
         if (!video->shared_audio)
             return 0;
         i30_trial_channels_init(video->shared_audio);
+#ifdef OASIS_PC_IDLE191
+        video->shared_audio->split_credit195 = video->external91;
+#endif
 #ifdef OASIS_DEV48
         video->shared_audio->receiving = video->wire->audio_slots;
 #endif
@@ -2614,7 +2617,16 @@ static int pump_shared_audio(Projection *video)
 #ifdef OASIS_RECLAIM59
     if (late_slot) budget = 1U;
 #endif
-#ifdef OASIS_PROMPT92
+#ifdef OASIS_PC_IDLE191
+    /* The external music route has no second USB stream to pair. Carry
+     * only elapsed periods of a live prompt, never a driver retry. */
+    const int prompt92 = video->external91 && !video->busy_deadline &&
+        !video->goodbye_sent && !video->close_pending && !video->output_preempted &&
+        video->guidance_state==STREAMING && video->audio_state!=STREAMING &&
+        channels->audio.streaming[1] && channels->audio.session[1]==video->guidance_session &&
+        !channels->pending[0] && !channels->audio.queue.used[0];
+    if (prompt92) budget = 2U;
+#elif defined(OASIS_PROMPT92)
     /* A driver retry gets exactly its existing attempt. Limit prompt-only
      * work to two elapsed periods per poll, including a partial head. */
 #ifdef OASIS_RING95
@@ -2682,9 +2694,18 @@ next_block:
     const int full = channels->audio.queue.used[I30_MIX_MEDIA] == I30_MIX_BLOCK_BYTES ||
                      guide == I30_MIX_BLOCK_BYTES;
     if (guide && guide < I30_MIX_BLOCK_BYTES && !channels->pending[I30_MIX_GUIDANCE] &&
-        !channels->tail_armed &&
-        i30_trial_channels_arm_tail(channels, video->guidance_session, now + SHARED_AUDIO_PERIOD_MS))
-        return 0;
+        !channels->tail_armed) {
+        uint64_t tail_due = now + SHARED_AUDIO_PERIOD_MS;
+#ifdef OASIS_PC_IDLE191
+        /* A credited continuation can be behind a video fragment. Allow
+         * the buffered PCM duration in addition to one output period.
+         * Never extend an armed deadline or drain after STOP. */
+        if (prompt92)
+            tail_due += (guide * SHARED_AUDIO_PERIOD_MS + I30_MIX_BLOCK_BYTES - 1U) /
+                        I30_MIX_BLOCK_BYTES;
+#endif
+        if (i30_trial_channels_arm_tail(channels, video->guidance_session, tail_due)) return 0;
+    }
     if (!full && !channels->tail_armed) {
 #ifdef OASIS_PROMPT_GAP
         return bridge_prompt_gap(video, now);
@@ -2833,12 +2854,15 @@ next_block:
         late_slot=0;
     }
 #endif
-#ifdef OASIS_COMMIT123
-#if !defined(OASIS_CLOSED117) && !defined(OASIS_CHECK_PROMPT92)
+#if defined(OASIS_COMMIT123) || defined(OASIS_PC_IDLE191)
+#if defined(OASIS_COMMIT123) && !defined(OASIS_CLOSED117) && !defined(OASIS_CHECK_PROMPT92)
 #error Only closed guidance or the ARM ownership fixture
 #endif
     if (rendered>0 && guide==I30_MIX_BLOCK_BYTES && channels->pending[1] &&
-#ifdef OASIS_BOUNDARY151
+#ifdef OASIS_PC_IDLE191
+        channels->split_credit195 && channels->offset[1]==channels->length[1] &&
+        !channels->audio.resampler.phase) {
+#elif defined(OASIS_BOUNDARY151)
         at_boundary151(channels)) {
 #else
         channels->length[1]==640U && channels->offset[1]==640U && !channels->audio.resampler.phase) {
@@ -2889,7 +2913,7 @@ next_block:
         }
     }
 #endif
-#ifdef OASIS_PROMPT92
+#if defined(OASIS_PROMPT92) || defined(OASIS_PC_IDLE191)
 #ifdef OASIS_READY95
     /* The USB guidance queue can reach its limit in the same service call
      * that frees a mixer block. Fill that block immediately, without a
@@ -2940,7 +2964,7 @@ next_block:
             video->shared_audio_due = next;
             goto next_block;
         }
-#ifdef OASIS_CARRY93
+#if defined(OASIS_CARRY93) || defined(OASIS_PC_IDLE191)
         /* This poll has already handed off two real blocks. A third one
          * may also be due. Carry at most one overdue period into a later
          * poll, only while the same guidance queue still owns work. */

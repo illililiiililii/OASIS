@@ -132,10 +132,11 @@ def pair(*args):
 def baseline(exercise):
     build=ce.build
     def selected(*args,**kw):
-        path=ce.ROOT/'src/ce/ce_aa_projection.c'
-        assert path.resolve()==path and ce.ROOT!=ROOT and ce.ROOT.name.startswith('receiver188-')
-        path.write_bytes(subprocess.check_output(
-            ['git','show','93aeded6:src/ce/ce_aa_projection.c'],cwd=ROOT))
+        for unit in ('ce_aa_projection.c','experiments/ce_guidance_channels.h'):
+            path=ce.ROOT/'src/ce'/unit
+            assert path.resolve()==path and ce.ROOT!=ROOT and ce.ROOT.name.startswith('receiver188-')
+            path.write_bytes(subprocess.check_output(
+                ['git','show','93aeded6:src/ce/'+unit],cwd=ROOT))
         return build(*args,**kw)
     with patch.object(ce,'build',selected):
         return check(exercise,split=True,idle=True)

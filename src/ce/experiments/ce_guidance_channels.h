@@ -43,6 +43,9 @@ typedef struct {
     unsigned pending[2], ack_failed;
     uint64_t tail_deadline;
     unsigned tail_armed;
+#ifdef OASIS_PC_IDLE191
+    unsigned split_credit195;
+#endif
 #ifdef OASIS_MEDIA_BURST
     /* Head zero uses packet[MEDIA]. Keep guidance independent. */
 #ifndef OASIS_COMPACT54
@@ -56,6 +59,9 @@ typedef struct {
 static void i30_trial_channels_init(I30TrialChannels *c)
 {
     i30_trial_init(&c->audio);
+#ifdef OASIS_PC_IDLE191
+    c->split_credit195 = 0;
+#endif
 #ifdef OASIS_DEV48
     _Static_assert(I30_MIX_MEDIA==0 && I30_MIX_GUIDANCE==1,"channel indices");
     c->receiving=0;
@@ -193,6 +199,8 @@ enum { I30_ACK_PREEMPTED = -2 };
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_PROMPT59) || !defined(OASIS_PC_SW88)
 #error Isolated external guidance fixture only
 #endif
+#endif
+#if defined(OASIS_COMMIT123) || defined(OASIS_PC_IDLE191)
 static int complete123(I30TrialChannels *,unsigned,int (*)(void *,unsigned,uint32_t),void *);
 #ifdef OASIS_BOUNDARY151
 /* The last 2 KiB packet of a five-packet run also ends exactly on a
@@ -254,12 +262,14 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     c->offset[stream] += consumed;
     if (c->offset[stream] != c->length[stream] ||
         (stream == I30_MIX_GUIDANCE && c->audio.resampler.phase)) return 0;
-#ifdef OASIS_COMMIT123
+#if defined(OASIS_COMMIT123) || defined(OASIS_PC_IDLE191)
     /* A peer may send STOP as soon as its last credit arrives. Keep this
      * exact 20 ms packet at the head until WaveOut accepts the block.
      * The full mixer prevents another copy. STOP/CLOSE still discard it. */
     if (stream==I30_MIX_GUIDANCE &&
-#ifdef OASIS_BOUNDARY151
+#ifdef OASIS_PC_IDLE191
+        c->split_credit195 &&
+#elif defined(OASIS_BOUNDARY151)
         at_boundary151(c) &&
 #else
         c->length[1]==640U &&

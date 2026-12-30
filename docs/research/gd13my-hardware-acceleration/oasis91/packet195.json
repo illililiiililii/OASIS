@@ -1,0 +1,270 @@
+{
+  "carry": [
+    {
+      "size": 2048,
+      "count": 10,
+      "acks": 10,
+      "missing": 576,
+      "padding": [
+        [
+          6,
+          576
+        ]
+      ],
+      "motion": 42,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "acks": 12,
+      "missing": 0,
+      "padding": [
+        [
+          6,
+          576
+        ]
+      ],
+      "motion": 42,
+      "exact": false
+    }
+  ],
+  "extraPeriod": [
+    {
+      "size": 2048,
+      "count": 10,
+      "acks": 10,
+      "missing": 0,
+      "padding": [],
+      "motion": 42,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "acks": 12,
+      "missing": 384,
+      "padding": [],
+      "motion": 42,
+      "exact": false
+    }
+  ],
+  "fromDue": [
+    {
+      "size": 2048,
+      "count": 10,
+      "acks": 10,
+      "missing": 576,
+      "padding": [
+        [
+          6,
+          576
+        ]
+      ],
+      "motion": 42,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "acks": 12,
+      "missing": 0,
+      "padding": [
+        [
+          6,
+          576
+        ]
+      ],
+      "motion": 42,
+      "exact": false
+    }
+  ],
+  "byDuration": [
+    {
+      "size": 2048,
+      "count": 10,
+      "acks": 10,
+      "missing": 0,
+      "padding": [],
+      "motion": 42,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "acks": 12,
+      "missing": 384,
+      "padding": [],
+      "motion": 42,
+      "exact": false
+    }
+  ],
+  "fixed": [
+    {
+      "size": 2048,
+      "count": 10,
+      "acks": 10,
+      "missing": 0,
+      "padding": [],
+      "motion": 42,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 12,
+      "acks": 12,
+      "missing": 384,
+      "padding": [],
+      "motion": 42,
+      "exact": false
+    }
+  ],
+  "beforeAckGuard": [
+    {
+      "size": 640,
+      "count": 8,
+      "acks": 8,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 1280,
+      "count": 6,
+      "acks": 6,
+      "missing": 960,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 1536,
+      "count": 5,
+      "acks": 5,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 5,
+      "acks": 5,
+      "missing": 960,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 6,
+      "acks": 6,
+      "missing": 192,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 7,
+      "acks": 7,
+      "missing": 384,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 8,
+      "acks": 8,
+      "missing": 576,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 9,
+      "acks": 9,
+      "missing": 768,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    }
+  ],
+  "afterAckGuard": [
+    {
+      "size": 640,
+      "count": 8,
+      "acks": 8,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 1280,
+      "count": 6,
+      "acks": 6,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 1536,
+      "count": 5,
+      "acks": 5,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 5,
+      "acks": 5,
+      "missing": 0,
+      "padding": [],
+      "motion": 36,
+      "exact": true
+    },
+    {
+      "size": 2048,
+      "count": 6,
+      "acks": 6,
+      "missing": 192,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 7,
+      "acks": 7,
+      "missing": 384,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 8,
+      "acks": 8,
+      "missing": 576,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    },
+    {
+      "size": 2048,
+      "count": 9,
+      "acks": 9,
+      "missing": 768,
+      "padding": [],
+      "motion": 36,
+      "exact": false
+    }
+  ]
+}
