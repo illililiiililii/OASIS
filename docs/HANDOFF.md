@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12/31 07:37 · 187~192 인계. PC 격리 SW 경로에서 BT 선택, 짧은 안내 누락 및 STOP·CLOSE 후 WaveOut 반환 수정. 후방 이전 안내창 대조는 부분 합성 실패. oasis91/READY.md 및 AUDIO.md 참조.
+
 - 191 · 분리 안내 연속 2건 중 2번째 PCM 누락과 STOP 이후 장치 점유 수정. 격리 통합 시험과 33건 회귀 통과. oasis91/AUDIO.md.
 
 - 190 · PC 격리 ARM 수신기에서 BT 선택 시 인증 직후 서비스 중단 재현 및 수정. oasis91/AUDIO.md, split190-arm.json 참조.

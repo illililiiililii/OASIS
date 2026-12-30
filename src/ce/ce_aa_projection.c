@@ -3563,8 +3563,14 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     uint32_t one = 0, two = 0;
     int present;
     if (length < 2U) return 0;
-    if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP))
+    if ((flags == CONTROL && code == CLOSE) || (!flags && code == STOP)) {
         video->revoked_inflight &= ~2U;
+#ifdef OASIS_PC_IDLE191
+        /* CLOSE can terminate a live prompt without a preceding STOP. */
+        if (video->external91 && video->guidance_state == STREAMING && video->audio_output)
+            video->guide_stopped191 = 1;
+#endif
+    }
     if (flags == CONTROL) {
         if (code == CLOSE) {
             stop_shared_audio(video, 2U);
@@ -3617,14 +3623,7 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
         video->guidance_state = STREAMING;
         return 1;
     }
-    if (code == STOP) {
-#ifdef OASIS_PC_IDLE191
-        if (video->external91 && video->guidance_state == STREAMING && video->audio_output)
-            video->guide_stopped191 = 1;
-#endif
-        stop_shared_audio(video, 2U);
-        return 1;
-    }
+    if (code == STOP) { stop_shared_audio(video, 2U); return 1; }
     return 0;
 }
 #endif
