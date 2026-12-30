@@ -40,12 +40,13 @@ def tone(raw,rate):
                 sha256=sha256(raw).hexdigest())
 
 
-def stream(data):
+def stream(data,*,route108=False):
+    video=42 if route108 else 30
     wire=data['endpoint']
-    assert not wire['pending'] and len(wire['acked'])==42
+    assert not wire['pending'] and len(wire['acked'])==video+12
     sent=[e for e in data['ledger'] if e[1]=='tx' and e[3] in (0,1)]
     acks=[e for e in data['ledger'] if e[1]=='rx' and e[3]==0x8004]
-    assert len(sent)==len(acks)==42 and not any(e[2]==4 for e in data['ledger'])
+    assert len(sent)==len(acks)==video+12 and not any(e[2]==4 for e in data['ledger'])
     prev=0
     for item,tx in zip(sorted(wire['acked'],key=lambda x:x['fragments'][0]['start']),sent,strict=True):
         intervals(item)
@@ -55,7 +56,7 @@ def stream(data):
     assert prev<=wire['consumed']
     for item,rx in zip(wire['acked'],acks,strict=True):
         assert item['ack'][0]==rx[0] and item['channel']==rx[2]
-    for ch,count,session in [(3,30,35),(6,12,45)]:
+    for ch,count,session in [(3,video,35),(6,12,45)]:
         seq=[r for r in data['ledger'] if r[2]==ch]
         assert seq.pop(0)[1:]==['tx',ch,0x8001,4]
         if ch==6:
@@ -69,7 +70,7 @@ def stream(data):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False,worker=False,waiting=False):
+def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False):
     from check104_external import TAG,verify
     from check100_trace import ROOT,TRACE
     from check89_navikey import HEADER
@@ -80,9 +81,23 @@ def audit(n,*,control=False,worker=False,waiting=False):
         raise ValueError('separate worker and load control')
     if worker and worker not in ('Worker','Packed'):
         raise ValueError('unknown worker')
-    folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
+    if route108:
+        assert not (control or worker or waiting or present109)
+        from check108_route import verify_route,EXPECTED
+        folder=ROOT/(TAG+'Route'+n)
+    elif present109:
+        assert waiting and not worker and not control
+        from build92_rows import PRESENT109
+        folder=ROOT/(TAG+'WaitPresent'+n)
+    else:
+        folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())
-    verify(data,control=control)
+    if route108:
+        verify_route(data)
+    else:
+        verify(data,control=control)
+    if present109:
+        assert data['present109']==PRESENT109 and data['cleanup_timeout'] is False
     if waiting:
         assert data['idle_requests']>0 and data['pending_at_exit']==0
     else:
@@ -94,7 +109,7 @@ def audit(n,*,control=False,worker=False,waiting=False):
         assert b'i30 video worker unavailable' not in trace
     else:
         assert 'worker105' not in data
-    assert data['renderer']['trial']==TRACE[1] and data['renderer']['physical'] is False
+    assert data['renderer']['trial']==(EXPECTED['paired'] if route108 else TRACE[1]) and data['renderer']['physical'] is False
     assert data['kind']=='retire' and data['guest_version'] and data['ack'][0]['keyframe']
     assert sha256((folder/'stages64.bin').read_bytes()).hexdigest()==data['stage_sha']
     clock=json.loads((folder/'clock89.json').read_bytes())
@@ -105,7 +120,7 @@ def audit(n,*,control=False,worker=False,waiting=False):
         with Image.open(folder/('nav-'+e['name']+'.png')) as pic:
             assert pic.size==(800,480) and pic.mode=='RGB'
             assert sha256(HEADER+pic.tobytes()).hexdigest()==e['image']
-    credits=stream(data)
+    credits=stream(data,route108=route108)
     raw=(folder/'pilot44100.pcm').read_bytes()
     assert data['wave_pcm']==[[44100,len(raw),sha256(raw).hexdigest()]]
     assert sum(n for _,op,hz,n in data['wave'] if op==9 and hz==44100)==len(raw)

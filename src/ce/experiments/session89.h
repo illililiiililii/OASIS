@@ -67,6 +67,13 @@ static int surface89(CE_HANDLE w,int sibling)
            ClientToScreen(w,&p) && !p.y && (!p.x || (sibling && p.x==SCREEN_WIDTH));
 }
 
+#ifdef OASIS_WITNESS108
+#if !defined(OASIS_TRACE100) || !defined(OASIS_MAPCLOCK72)
+#error Requires the PC map clock and identity observer
+#endif
+static void witness108(CE_HANDLE map,CE_HANDLE owner,CE_HANDLE w,unsigned gui,uint32_t pid);
+#endif
+
 static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned gui, uint32_t pid)
 {
     Session89 *s=&session89;
@@ -84,7 +91,12 @@ static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned g
                         s->pid!=pid ? L"O100 process\r\n" :
                         L"O100 missing\r\n";
         /* Existing NAVI recovery and viewer rely on the original event. */
-        if(s->reason!=detail)OutputDebugStringW(L"O89 identity\r\n");
+        if(s->reason!=detail) {
+            OutputDebugStringW(L"O89 identity\r\n");
+#ifdef OASIS_WITNESS108
+            if (s->shot!=map) witness108(map,owner,w,gui,pid);
+#endif
+        }
         return reject89(detail);
 #else
         return reject89(L"O89 identity\r\n");

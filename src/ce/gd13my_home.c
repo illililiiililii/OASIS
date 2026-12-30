@@ -2822,6 +2822,36 @@ static void *app72(void)
     void *app=*(void *volatile *)0x4dd88c;
     return app==*(void *volatile *)0x7baa64 ? app : 0;
 }
+#ifdef OASIS_WITNESS108
+/* One read-only snapshot on first rejection. No rebinding, focus or input. */
+static void witness108(CE_HANDLE map,CE_HANDLE owner,CE_HANDLE w,unsigned gui,uint32_t pid)
+{
+    const Session89 *s=&session89;
+    CE_HANDLE render=stock_home_map_window();
+    uint32_t gone=0;
+    CeRect r;
+    CePoint p={0,0};
+    CE_WCHAR row[24];
+    row[0]='O'; row[1]='1'; row[2]='0'; row[3]='8'; row[4]=' ';
+    row[21]='\r'; row[22]='\n'; row[23]=0;
+    const unsigned match[]={
+        s->projection==w, s->owner==owner, s->render==render, s->gui==gui && s->pid==pid,
+        belongs89(map,gui,pid), belongs89(render,gui,pid), belongs89(owner,gui,pid),
+        s->shot && !GetWindowThreadProcessId(s->shot,&gone),
+        binding72.app && binding72.app==(unsigned)app72() && binding72.window==(unsigned)map,
+        map==GetForegroundWindow() && map==stock_home_current_window() && stock_home_active_shot()==12,
+        GetClientRect(map,&r) && !r.left && !r.top && !r.right && !r.bottom &&
+            ClientToScreen(map,&p) && !p.x && !p.y,
+        surface89(render,1), surface89(owner,owner==render), !IsWindowVisible(w),
+        !GetCapture() && !(GetKeyState(1)&0x8000),
+        i30_stock_display_safe() && !stock_home_tpeg_visible()
+    };
+    _Static_assert(sizeof(match)/sizeof(*match)==16,"O108 fields");
+    for(unsigned i=0;i<16;++i) row[5+i]=match[i]?'1':'0';
+    OutputDebugStringW(row);
+}
+#endif
+
 void learn72(void *app,unsigned slot,unsigned shot)
 {
     if(shot!=12 || slot==~0U || !app || app!=app72() || stock_home_active_shot()!=12)return;

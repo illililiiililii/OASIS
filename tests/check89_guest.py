@@ -295,11 +295,14 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False):
+            pressure102=None,worker105=False,present109=False):
+    if present109 and (renderer!=56 or pressure102!='bt' or worker105):
+        raise ValueError('requires separate PC56 serial external trial')
     if worker105 and pressure102!='bt':
         raise ValueError('external-music worker requires the dedicated BT RAM overlay')
     if pressure102 is not None:
-        if (not __debug__ or pressure102 not in ('bt','usb') or renderer!=56 or art is not None or
+        if (not __debug__ or pressure102 not in ('bt','usb') or renderer not in (56,58) or art is not None or
+                (renderer==58 and (pressure102!='bt' or worker105)) or
                 host92 is not None or color or packed or rows92 or not isinstance(image,v.AppPartitionOverlay)):
             raise ValueError('private PC56 SW overlay only')
     parts,sectors=read_sectors(image,js)
@@ -316,6 +319,9 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
         from host92_video import install
         install(host92,image,parts,sectors,color=color,packed=packed)
         assert sha256(config(image,parts,sectors)).hexdigest()==PREF
+    if present109:
+        from build92_rows import install as install_present,PRESENT109
+        install_present(image,parts,sectors,present109=True)
     if rows92:
         from build92_rows import install as install_rows, ROWS
         assert host92 is not None and color and packed and not renderer and art is None
@@ -326,7 +332,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if renderer in (53,54,55,56,57):
+        if renderer in (53,54,55,56,57,58):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
             if pressure102 is not None:
@@ -345,6 +351,8 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             fs.writebytes(prefix+name,item)
     with mount(image,parts,sectors,0) as fs:
         assert fs.readbytes(dest)==dll and all(fs.readbytes(prefix+n)==x for n,x in files.items())
+        if present109:
+            assert sha256(fs.readbytes(prefix+'i30nav.dll')).hexdigest()==PRESENT109
         if rows92:
             assert sha256(fs.readbytes(nav)).hexdigest()==ROWS
     with mount(image,parts,sectors,2,True) as fs:
@@ -364,15 +372,24 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
     external104=tag.startswith('mtls89renderExternal104')
-    worker105=waiting107=False
+    route108=tag.startswith('mtls89renderExternal104Route')
+    if renderer==58 and not route108:
+        raise ValueError('PC58 requires its own private route')
+    worker105=waiting107=present109=False
     if external104:
         from check104_external import ExternalHome,Guidance,NoConcurrentVideo,Waiting,TAG,verify as verify104
         control104=tag.startswith(TAG+'Control')
         waiting107=tag.startswith(TAG+'Wait')
-        prefix=TAG+('Wait' if waiting107 else '')
+        present109=tag.startswith(TAG+'WaitPresent')
+        if present109:
+            from check109_present import Drain109
+        prefix=TAG+('WaitPresent' if present109 else 'Wait' if waiting107 else 'Route' if route108 else '')
         worker105=next((s for s in ('Worker','Packed') if tag.startswith(prefix+s)),False)
         number=tag[len(prefix+('Control' if control104 else worker105 or '')):]
-        if (guest is not ExternalHome or not home or renderer!=56 or kind!='retire'
+        if route108:
+            from check108_route import Route108,verify_route,ParkPeer
+        if (guest is not (Route108 if route108 else Drain109 if present109 else ExternalHome) or not home or
+                renderer!=(58 if route108 else 56) or ((route108 or present109) and worker105) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('separate synthetic external-music trial required')
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
@@ -464,9 +481,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105)
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109)
         if external104:
-            peer=(NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
+            peer=(ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'
@@ -630,6 +647,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             with (out/'pilot44100.pcm').open('xb') as fd:fd.write(pcm)
         if external104:
             summary['external']=peer.evidence()
+            if present109:
+                from build92_rows import PRESENT109
+                summary['present109']=PRESENT109
+                summary['cleanup_timeout']=machine.cleanup_timeout
             if worker105:
                 summary['worker_profile']=worker105
                 summary['worker105']=machine.uart.output.count(b'i30 one-slot GDI video worker started.')
@@ -637,7 +658,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
         assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen
         if external104:
-            verify104(summary,control=control104)
+            if route108:
+                verify_route(summary)
+            else:
+                verify104(summary,control=control104)
             if waiting107:
                 assert summary['pending_at_exit']==0
             if worker105:

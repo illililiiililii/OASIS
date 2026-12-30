@@ -1,5 +1,7 @@
 # 다음 작업
 
+- check109_present 1 종료 후 check104_signal.audit('1',waiting=True,present109=True)로 두 종료 이벤트와 IN 회수·출력 확인. 실패 시 astra62/mtls89renderExternal104WaitPresent1 보존. 지도 재생성은 현재 접촉을 폐기한 뒤 새 사용자 동작만 허용하도록 별도 연구.
+
 - route108ce2 이후 단독으로 대기 IN 조건과 PRESENT109를 비교. 두 종료 이벤트 필수. 기존 사용자 전원 끄기와 실기 HOLD 유지.
 
 - check107_wait serial 1로 대조 후 동일 조건 wait worker 1 시험. 실패 후보 제품 제외. PC READY 및 실기 HOLD 유지.

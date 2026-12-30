@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01시35분 KST. astra92/present109ce1.out 및 .err와 check109_present 1 프로세스를 먼저 확인. 실행 중 중복 CE 금지. route108ce2는 FEATURES.md와 route108-session.json 참조. 사용자 창·실폰은 건드리지 않았다.
+
 - 01시32분 KST. wait107serial1은 GOODBYE 후 두 종료 이벤트 미도달로 독립 시험만 중단. 별개 ARM 첫 표시 경합 후보 PRESENT109와 대조군 확인. astra92/route108ce2 실행 상태부터 확인.
 
 - 01시18분 KST. worker105 영상 대기 악화, packed106 동시 표시 실패. 가상 USB 대기 대조 wait107serial1 진행. astra92 로그 먼저 확인.

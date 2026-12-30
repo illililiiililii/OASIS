@@ -107,6 +107,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         # eight-sector growth bound of the checked PC54 navigation image.
         if trace: command.append('-DOASIS_TRACE100')
         if 'panel103' in symbols: command.append('-DOASIS_PANEL103')
+        if 'witness108' in symbols: command.append('-DOASIS_WITNESS108')
         if 'next99' in symbols: command.extend(('-DOASIS_NEXT99', '-fno-inline-small-functions'))
         if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
@@ -286,7 +287,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
-    panel103=map65==57
+    witness108=map65==58
+    panel103=map65==57 or witness108
     trace100=map65==56 or panel103
     next99=map65==55 or trace100
     card96=map65==54 or next99
@@ -392,6 +394,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if next99: clock_symbols.update(next99=1)
         if trace100: clock_symbols.update(trace100=1)
         if panel103: clock_symbols.update(panel103=1)
+        if witness108: clock_symbols.update(witness108=1)
         if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
