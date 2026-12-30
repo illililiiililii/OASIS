@@ -90,7 +90,7 @@ static unsigned pcm_head, pcm_tail;
 static uint8_t scratch[I30_PLAYBACK_BYTES];
 static unsigned busy_writes;
 static uint8_t held[0x4000 + I30_PLAYBACK_BYTES];
-static unsigned held_frees;
+static unsigned held_frees, scratch_frees, pcm_allocations, last_allocation;
 
 #ifdef I30_GUIDANCE_TRIAL
 static I30TrialChannels shared_audio_storage;
@@ -107,10 +107,14 @@ void *LocalAlloc(uint32_t flags, uint32_t bytes)
         return &shared_audio_storage;
     }
 #endif
-    return bytes == sizeof(scratch) ? scratch : bytes == sizeof(held) ? held : 0;
+    if (bytes < sizeof(scratch) || bytes > sizeof(held)) return 0;
+    ++pcm_allocations;
+    last_allocation = bytes;
+    return bytes == sizeof(scratch) ? scratch : held;
 }
 void *LocalFree(void *buffer)
 {
+    if (buffer == scratch) ++scratch_frees;
     if (buffer == held)
         ++held_frees;
 #ifdef I30_GUIDANCE_TRIAL
@@ -468,14 +472,15 @@ static int exercise_exit_with_pcm(void)
         const I30SecureChannel wire = {
             .context = &test, .send = send_exit_with_pcm, .receive = receive_exit_with_pcm
         };
-        const unsigned before_frees = held_frees, before_releases = releases;
+        const unsigned before_frees = scratch_frees, before_large = held_frees, before_releases = releases;
         const int graceful = ending == LOCAL_ACK || ending == CROSSED_GOODBYE;
         exit_case = PEER_GOODBYE;
         gate_case = EXISTING_GATE;
         sent_goodbye = sent_reply = opened_gate = signaled_gate = closed_gate = closed_local = 0;
         busy_writes = 1;
         if (i30_projection_video(&wire, (CE_HANDLE)1, 0, 1, 0, 1, 0, NULL) != graceful ||
-            busy_writes || held_frees != before_frees + 1 || releases != before_releases + 1 ||
+            busy_writes || scratch_frees != before_frees + 1 || held_frees != before_large ||
+            last_allocation != I30_PLAYBACK_BYTES || releases != before_releases + 1 ||
             sent_goodbye != 1 || sent_reply != (unsigned)(ending == CROSSED_GOODBYE || ending == CROSSED_SEND_FAILURE) ||
             signaled_gate != (unsigned)graceful || test.reads != 2 || test.credits ||
             test.timeout_boundary_ok != (ending == LOCAL_TIMEOUT))
@@ -909,6 +914,8 @@ int exercise(void)
     busy_writes = 2;
     if (!audio_message(&burst, 0, DATA, pair, sizeof(pair)) || acks != old_acks || writes != old_writes)
         return 61;
+    if (last_allocation != 2 * I30_PLAYBACK_BYTES || burst.held_size != last_allocation ||
+        burst.held_pcm != held) return 161;
     pair[10] = pair[10 + I30_PLAYBACK_BYTES] = 0;
     if (!pump_audio_credit(&burst) || writes != old_writes || acks != old_acks ||
         !pump_audio_credit(&burst) || writes != old_writes + 1 || pcm_head != 32 || acks != old_acks ||
@@ -938,6 +945,47 @@ int exercise(void)
         !audio_message(&burst, 0, STOP, stop, sizeof(stop)) || burst.held_pcm ||
         acks != old_acks + 3)
         return 68;
+    /* The final fragment fills a block we already own. Refusal transfers
+     * that block without allocating or retaining the borrowed input. */
+    burst.audio_state = STREAMING;
+    pair[10] = 47;
+    unsigned prior_credit = acks;
+    if (!audio_focus(&burst, focus, sizeof(focus)) ||
+        !audio_message(&burst, 0, DATA, pair, 14) || burst.audio_used != 4 ||
+        burst.audio_block != scratch || acks != prior_credit + 1) return 162;
+    unsigned allocated = pcm_allocations, freed = scratch_frees;
+    pair[10] = 22;
+    pair[10 + I30_PLAYBACK_BYTES - 5] = 89;
+    busy_writes = 1;
+    if (!audio_message(&burst, 0, DATA, pair, 10 + I30_PLAYBACK_BYTES - 4) ||
+        burst.audio_block || burst.held_pcm != scratch || burst.held_size != sizeof(scratch) ||
+        burst.audio_used || acks != prior_credit + 1 || pcm_allocations != allocated) return 163;
+    pair[10 + I30_PLAYBACK_BYTES - 5] = 0;
+    if (!pump_audio_credit(&burst) || burst.held_pcm || pcm_head != 47 || pcm_tail != 89 ||
+        scratch_frees != freed + 1 || acks != prior_credit + 2) return 164;
+    if (!audio_message(&burst, 0, STOP, stop, sizeof(stop)) ||
+        scratch_frees != freed + 1) return 165;
+    /* Split block plus trailing input. Keep the partial next block out
+     * of the retained allocation and preserve the credit boundary. */
+    burst.audio_state = STREAMING;
+    prior_credit = acks;
+    unsigned freed_large = held_frees;
+    pair[10] = 36;
+    if (!audio_focus(&burst, focus, sizeof(focus)) ||
+        !audio_message(&burst, 0, DATA, pair, 14) || burst.audio_used != 4) return 166;
+    busy_writes = 1;
+    pair[10] = 54;
+    pair[10 + I30_PLAYBACK_BYTES - 4] = 77;
+    if (!audio_message(&burst, 0, DATA, pair, 10 + I30_PLAYBACK_BYTES) ||
+        burst.held_pcm != held || burst.audio_block != scratch ||
+        last_allocation != I30_PLAYBACK_BYTES + 4 || burst.held_size != last_allocation ||
+        acks != prior_credit + 1) return 167;
+    pair[10 + I30_PLAYBACK_BYTES - 4] = 0;
+    if (!pump_audio_credit(&burst) || burst.held_pcm || pcm_head != 36 ||
+        held_frees != freed_large + 1 || acks != prior_credit + 2 ||
+        burst.audio_used != 4 || burst.audio_block[0] != 77) return 168;
+    if (!audio_message(&burst, 0, STOP, stop, sizeof(stop)) ||
+        held_frees != freed_large + 1 || scratch_frees != freed + 2) return 169;
 #endif
 #ifdef I30_FIELD_ACCEL_DETAIL
     Projection watch = {.diag = &counters, .wire = &channel, .window = (CE_HANDLE)1,

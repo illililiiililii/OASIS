@@ -3114,12 +3114,28 @@ static int audio_message(Projection *video, unsigned flags, unsigned code,
             I30_FIELD_COUNT(video->diag, pcm_busy, result == WAVERR_STILLPLAYING);
 #ifdef I30_PCM_BACKPRESSURE
             if (result == WAVERR_STILLPLAYING) {
-                video->held_pcm = LocalAlloc(0, 0x4000U + I30_PLAYBACK_BYTES);
-                if (!video->held_pcm)
-                    return lose_audio_focus(video);
-                memcpy(video->held_pcm, pcm, I30_PLAYBACK_BYTES);
-                memcpy(video->held_pcm + I30_PLAYBACK_BYTES, message + offset, length - offset);
-                video->held_size = I30_PLAYBACK_BYTES + length - offset;
+                /* Only the unsubmitted suffix needs storage. If the last
+                 * complete block is already ours, transfer its allocation.
+                 * Never retain a pointer into the borrowed message. */
+                const unsigned rest = length - offset;
+                const unsigned needed = I30_PLAYBACK_BYTES + rest;
+                if (!rest && video->audio_block) {
+                    video->held_pcm = video->audio_block;
+                    video->audio_block = NULL;
+                    if (pcm != video->held_pcm)
+                        memcpy(video->held_pcm, pcm, I30_PLAYBACK_BYTES);
+                } else {
+                    video->held_pcm = LocalAlloc(0, needed);
+                    if (!video->held_pcm)
+                        return lose_audio_focus(video);
+                    if (pcm == video->audio_block) {
+                        memcpy(video->held_pcm, pcm, I30_PLAYBACK_BYTES);
+                        memcpy(video->held_pcm + I30_PLAYBACK_BYTES, message + offset, rest);
+                    } else {
+                        memcpy(video->held_pcm, pcm, needed);
+                    }
+                }
+                video->held_size = needed;
                 video->held_offset = 0;
                 video->held_since = GetTickCount();
                 return 1;

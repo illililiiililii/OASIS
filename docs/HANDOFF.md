@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · 장치 직접 PCM 보관량 최적화와 추가 경계 검사를 반영했다. pcm96regress 음향 93건 전부 통과. PC53 USB 모의 세션 지도 복귀 실패는 수동 경로로 별도 확인 중이다.
+
 - 91 · DSP 변환에 3개 독립 I420 평면과 각 행 간격을 지원한다. VIDEO.md와 dsp96-pitch.json 참조. 연속 입력 해시 유지, 실제 장치 호출 없음.
 
 - 91 · 개선형 음향 경로 관찰 후보를 PC53에 추가했다. CE 화면과 세션은 격리 검사 중이다. [편의 기능 35개](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 완료 수는 9개를 유지한다.
