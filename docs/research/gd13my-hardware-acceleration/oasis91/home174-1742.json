@@ -1,0 +1,108 @@
+{
+  "before": {
+    "profile": 63,
+    "trial": "1702",
+    "footer": "432006d8cc920e5c8b7e3ea9aca2a99b6e16bf287b23aa817d85c927ee8ca22a",
+    "match": false,
+    "delta": {
+      "box": [
+        0,
+        53,
+        400,
+        86
+      ],
+      "pixels": 12495
+    }
+  },
+  "after": {
+    "profile": 64,
+    "trial": "1742",
+    "footer": "b59904a09c9878270000d3a5b35d10b9d11cef4e49c813d6e81123ace987da6d",
+    "match": true,
+    "delta": {
+      "box": null,
+      "pixels": 0
+    }
+  },
+  "matched_video_control": "1702",
+  "checked": {
+    "synthetic": true,
+    "physical": false,
+    "profile": 64,
+    "missing_before": {
+      "box": [
+        104,
+        7,
+        180,
+        61
+      ],
+      "pixels": 4104
+    },
+    "missing_after": 0,
+    "toggle_change": {
+      "box": [
+        585,
+        225,
+        752,
+        259
+      ],
+      "pixels": 2702
+    },
+    "restore": {
+      "box": null,
+      "pixels": 0
+    },
+    "visits": 23,
+    "retired": 0,
+    "return_via_touch": true,
+    "frames": 42,
+    "aac": 66,
+    "guide": 12,
+    "signal": {
+      "pcm_sha256": "8f7f8607ea197503408e435d1155fe65d3aa52433c3451ee53115c3d3ce4411a",
+      "frames": 262616,
+      "peak": 3428,
+      "blocks20": 273,
+      "music": 92,
+      "guide": 11,
+      "coincident": 2,
+      "first": 15,
+      "last": 268,
+      "max_unmarked_ms": 420
+    },
+    "goodbye": true,
+    "exit_seen": true,
+    "rgb": {
+      "home": "8c8d8a3686819595594f721e4eb53a254a07dc52de1c2597086b63aa7670d9a7",
+      "before": "01d89693cd28c4655460cd7d0fb0e7c404edc9a33dbc899d57eedb5d8590789b",
+      "map": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "map-home": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "menu-contact": "5e15c74ab816c581673c34849c0f533b3ef069908c3b3d9c663ebed727d4e5ad",
+      "visit0-menu": "595e2fdf365a40fb3a37d2dcaef393ede86cf6f93c2a110bb2035d1663151045",
+      "visit1-setting": "b3121b2646b7ae2ffb3fc1060d709d4435b04b291cacd3fa91df3d33988386e4",
+      "visit2-other": "457becc71b9b949be0a9c62117ca8bb9d8272e4981867e57917b2e82c46a13ea",
+      "visit3-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+      "visit4-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit5-changed": "38476b1f67652c5b00d6af1616f523a7f4f152466ab2c34c54ad0d0580198348",
+      "visit6-restored": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit7-sound": "98007d681d2aa078d34421f43d0faa55361968b6eb52d7934ac5b2913d1c8546",
+      "visit8-shortcuts": "3bbdb810faaa84e37a5b8638bd8db97157fa93706d28c84d5f0cc3b30f998bac",
+      "visit9-backup": "1d267537f774065b3eaf7886ff2e2b6d809fc442d7d6bdb83012d46390836a85",
+      "visit10-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit11-connection": "1433752c53d63a029da66ae6de4dda3765cbe411c9c86036d5b6d911ef5845e5",
+      "visit12-media": "22706eb94e489a13a64f04f154f2337dc02195506a005b54e17e2ac6e7fc473c",
+      "visit13-media": "22706eb94e489a13a64f04f154f2337dc02195506a005b54e17e2ac6e7fc473c",
+      "visit14-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit15-pending": "11d5164ea46b67344ba985e5a03a2c2300064e57f5ed6bf09d4ed3c0d0692f00",
+      "visit16-connection": "1433752c53d63a029da66ae6de4dda3765cbe411c9c86036d5b6d911ef5845e5",
+      "visit17-media": "d043ffcae7801f23a71435b245b5d004fd53b10bdd04e75af91d993cc712db5b",
+      "visit18-pending": "11d5164ea46b67344ba985e5a03a2c2300064e57f5ed6bf09d4ed3c0d0692f00",
+      "visit19-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit20-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+      "visit21-full-map": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "visit22-home-return": "5e15c74ab816c581673c34849c0f533b3ef069908c3b3d9c663ebed727d4e5ad",
+      "granted": "6718b43e0532992cd011af892bcf6b29fc732a6bae405d0a97fe5136652dec72",
+      "back": "940478b3c00c2731bf95c72e44a33dab1fbf0cdf4aa257a85bb3ad9203af95c1"
+    }
+  }
+}
