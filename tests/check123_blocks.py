@@ -10,18 +10,18 @@ BASE=PREFIX+'RefillDeep'
 CANDIDATE=BASE+'Commit'
 
 
-def run(n):
-    tag=CANDIDATE+n
+def run(n,prime=False):
+    tag=CANDIDATE+('Prime' if prime else '')+n
     if (ROOT/tag).exists():
         raise ValueError('fresh isolated evidence only')
     with patch.dict(renderer.PROFILES,{56:TRACE}):
         main(tag,'retire','stages',guest=Voice117,home=True,renderer=56)
 
 
-def proof(n,commit):
-    folder=ROOT/((CANDIDATE if commit else BASE)+n)
+def proof(n,commit,prime=False):
+    folder=ROOT/((CANDIDATE+'Prime' if prime else CANDIDATE if commit else BASE)+n)
     report=audit(n,waiting=True,present109=True,worker='Worker',guidance117=True,
-                 refill120=True,deep121=True,commit123=commit)
+                 refill120=True,deep121=True,commit123=commit,prime125=prime)
     data=json.loads((folder/'closed89.json').read_bytes())
     trace=(folder/'test.serial.log').read_bytes()
     for mark in (b'Android Auto projection listener stopped.',b'event=manual_session_ended_window_destroyed'):
@@ -58,22 +58,36 @@ def proof(n,commit):
                 signal=report),data
 
 
-def compare(n):
+def compare(n,prime=False):
     ref,d=proof('1',False)
-    candidate,c=proof(n,True)
+    candidate,c=proof(n,True,prime)
     for k in ('video_au_digest','channels','guide','video','goodbye','clock_hz'):
         assert candidate['signal'][k]==ref['signal'][k]
     for k,f in (('ack','h264_sha256'),('surfaces','sha256')):
         assert [x[f] for x in d[k]]==[x[f] for x in c[k]]
     assert [x['image'] for x in d['navi']['events']]==[x['image'] for x in c['navi']['events']]
     assert candidate['nonzero_wave_frames']>ref['nonzero_wave_frames']
-    return dict(physical=False,synthetic=True,equal_frames=30,reference=ref,candidate=candidate)
+    result=dict(physical=False,synthetic=True,equal_frames=30,reference=ref,candidate=candidate)
+    if prime:
+        from pathlib import Path
+        control=compare('1')
+        doc=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-acceleration/oasis91'
+        assert control==json.loads((doc/'wave123-commit.json').read_bytes())
+        assert control['reference']==ref
+        result['ordered_control']=control['candidate']
+        result['prime125']=True
+        for previous in (ref,result['ordered_control'],candidate):
+            assert previous['pending']==0
+            assert previous['refused']==0
+    return result
 
 
 if __name__=='__main__':
     action,n=sys.argv[1:]
     if not __debug__ or not n.isascii() or not n.isdecimal():raise ValueError('numbered trial required')
     if action=='run':run(n)
+    elif action=='prime':run(n,True)
+    elif action=='compare125':print(json.dumps(compare(n,True),indent=2))
     elif action=='control' and n=='1':print(json.dumps(proof(n,False)[0],indent=2))
     elif action=='compare':print(json.dumps(compare(n),indent=2))
     else:raise ValueError('run, control or compare')

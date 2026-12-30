@@ -488,6 +488,15 @@ class AudioPreemption(unittest.TestCase):
             self.assertEqual(trial(gate,'-DREFUSE123',stop)[:4],(12,11,11,1))
         trial(gate,'-DFAIL123')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_prime125_serial_queue_ownership(self):
+        from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
+        for ring in [(),('-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
+                         '-DOASIS_RETIRE100','-DOASIS_BOTH97','-DOASIS_OPEN87',
+                         '-DOASIS_LATE71','-DOASIS_RESUME61','-DOASIS_PEER70','-DOASIS_GUIDE60',
+                         '-DI30_RUNTIME_ACCELERATION','-DI30_VID1_STREAM23')]:
+            self.run_arm('ce_prime125.c',*FLAGS,AHEAD,PAIR,DRAIN,*ring)
+
     def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
         slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')
         old=self.run_arm('ce_prompt92.c',*slots)
@@ -552,6 +561,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if source=='ce_prime125.c':
+                limit=8_000_000  # 2,048 queue masks and cursor combinations, four checks apiece
             if source=='ce_controls113.c':
                 limit=5_000_000  # 210 renders with bounds checked on every GDI call
             if '-DCHECK_PRESENT109' in defines:

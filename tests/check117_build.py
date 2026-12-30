@@ -2,10 +2,10 @@
 from check105_build import bench,inspect,AudioMonitor,compare_site,ssl,pefile,json
 
 
-def check(*,refill=False,deep=False,commit=False):
+def check(*,refill=False,deep=False,commit=False,prime=False):
     if not __debug__:
         raise ValueError('require assertions')
-    with bench('commit123' if commit else 'deep121' if deep else 'refill120' if refill else 'guidance117') as (ctx,_,dll):
+    with bench('prime125' if prime else 'commit123' if commit else 'deep121' if deep else 'refill120' if refill else 'guidance117') as (ctx,_,dll):
         assert ctx.verify_mode==ssl.CERT_REQUIRED
         spec=inspect(dll,True)
         print('guidance layout',spec,flush=True)
@@ -21,6 +21,6 @@ def check(*,refill=False,deep=False,commit=False):
 
 if __name__=='__main__':
     import sys
-    if sys.argv[1:] not in ([],['refill120'],['deep121'],['commit123']):
+    if sys.argv[1:] not in ([],['refill120'],['deep121'],['commit123'],['prime125']):
         raise ValueError('closed guidance preflight only')
-    print(json.dumps(check(refill=bool(sys.argv[1:]),deep=sys.argv[1:]==['deep121'],commit=sys.argv[1:]==['commit123']),indent=2))
+    print(json.dumps(check(refill=bool(sys.argv[1:]),deep=sys.argv[1:]==['deep121'],commit=sys.argv[1:] in (['commit123'],['prime125']),prime=sys.argv[1:]==['prime125']),indent=2))

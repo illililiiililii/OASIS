@@ -1,0 +1,64 @@
+/* Exhaustive header occupancy for both closed serial ring sizes. */
+#define OASIS_FLOW_FIXTURE94 1
+#define OASIS_PROMPT92 1
+#define OASIS_CARRY93 1
+#define OASIS_TEST_SLOTS93 1
+#define OASIS_PLAYBACK_FOUR 1
+#define OASIS_COMMIT123 1
+#define OASIS_PRIME125 1
+#define OASIS_REFILL120 1
+#include "ce_prompt92.c"
+
+int exercise(void)
+{
+    const I30SecureChannel wire={.send=credit92,.audio_slots=slots};
+    Projection v={.wire=&wire,.window=(CE_HANDLE)1,.audio_output=&device,.usb_audio=1,
+                  .external91=1,.audio_focused=1,.guidance_state=CONFIGURED};
+    static const uint8_t start[]={0x80,1,8,37,16,0};
+    if (!guidance_message(&v,0,START,start,sizeof(start))) return 1;
+    I30TrialChannels *c=v.shared_audio;
+    c->pending[1]=1;
+    c->audio.queue.used[1]=I30_MIX_BLOCK_BYTES;
+    c->length[1]=c->offset[1]=640;
+    v.shared_audio_due=120;
+    const unsigned n=I30_PLAYBACK_SLOTS;
+    device.handle=(HWAVEOUT)1;
+    device.prepared=(1U<<n)-1U;
+    for (unsigned next=0;next<n;++next) {
+        device.cursor=next;
+        unsigned last=1U<<((next+n-1)%n), two=last|(1U<<((next+n-2)%n));
+        unsigned three=two|(1U<<((next+n-3)%n));
+        for (unsigned used=0;used<(1U<<n);++used) {
+            device.submitted_mask=used;
+            for (unsigned i=0;i<n;++i)
+                device.slots[i].dwFlags=WHDR_PREPARED|((used&(1U<<i)) ? WHDR_INQUEUE : 0);
+            const int expected=(used==last || used==two || used==three);
+            if (prime125(&v,c,100)!=expected) return 2;
+            device.submitted_mask=device.prepared;
+            if (prime125(&v,c,100)) return 3;
+            for (unsigned i=0;i<n;++i)
+                if (!(used&(1U<<i))) device.slots[i].dwFlags|=WHDR_DONE;
+            if (prime125(&v,c,119)!=expected) return 4;
+            device.slots[next].dwFlags|=WHDR_INQUEUE;
+            if (prime125(&v,c,119)) return 5;
+        }
+    }
+    for (unsigned i=0;i<n;++i) device.slots[i].dwFlags=WHDR_PREPARED|WHDR_DONE;
+    device.slots[n-2].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+    if (!prime125(&v,c,119) || prime125(&v,c,99) || prime125(&v,c,120)) return 6;
+#define REJECT125(field,value,orig) do { field=value; if(prime125(&v,c,119)) return 7; field=orig; } while(0)
+    REJECT125(v.busy_deadline,1,0);
+    REJECT125(v.goodbye_sent,1,0);
+    REJECT125(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+    REJECT125(v.output_preempted,1,0);
+    REJECT125(v.audio_focused,0,1);
+    REJECT125(v.guidance_session,38,37);
+    REJECT125(c->length[1],2048,640);
+    REJECT125(c->offset[1],638,640);
+    REJECT125(c->pending[1],2,1);
+    REJECT125(c->pending[0],1,0);
+    REJECT125(c->ack_failed,1,0);
+    REJECT125(c->audio.resampler.phase,1,0);
+    REJECT125(device.submitted_mask,0,device.prepared);
+    return writes || credits || !prime125(&v,c,119);
+}

@@ -1987,6 +1987,38 @@ static int draining_busy96(const Projection *v, const I30TrialChannels *c)
 }
 #endif
 
+#ifdef OASIS_PRIME125
+#if !defined(OASIS_COMMIT123) || !defined(OASIS_DRAIN96) || defined(I30_DEVICE_BUILD)
+#error Requires the closed, ordered 20 ms guidance trial
+#endif
+/* Acknowledging only after submission leaves a single packet outstanding
+ * on a one-credit peer. Permit one complete successor behind 1..3 serial
+ * headers. Fresh slots may lack DONE, but never reuse an unfinished slot.
+ * Playback still revalidates the lease around the copy and ownership check. */
+static int prime125(const Projection *v,const I30TrialChannels *c,uint64_t now)
+{
+    if (!owned_prompt_header96(v,c) || v->busy_deadline || v->waiting_header95 ||
+        v->returned96 || v->priming95 || v->shared_audio_due<=now ||
+        v->shared_audio_due-now>SHARED_AUDIO_PERIOD_MS || c->pending[1]!=1 ||
+        c->length[1]!=640U || c->offset[1]!=640U || c->audio.resampler.phase ||
+        i30_projection_surface()!=v->window) return 0;
+    const I30Playback *out=v->audio_output;
+    unsigned queued=0;
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i) {
+        const unsigned j=(out->cursor+I30_PLAYBACK_SLOTS-1U-i)%I30_PLAYBACK_SLOTS;
+        const volatile WAVEHDR *slot=&out->slots[j];
+        const unsigned state=slot->dwFlags&(WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE);
+        const unsigned submitted=out->submitted_mask&(1U<<j);
+        if (state==(WHDR_PREPARED|WHDR_INQUEUE)) {
+            if (!submitted || i!=queued || j==out->cursor || queued==3U) return 0;
+            ++queued;
+        } else if (state!=(WHDR_PREPARED|WHDR_DONE) && (submitted || state!=WHDR_PREPARED))
+            return 0;
+    }
+    return queued!=0;
+}
+#endif
+
 /* At full USB pressure, hand a single complete successor to the actual
  * WaveOut ring behind its current block. The serial device still consumes
  * 20 ms per block. A live, prepared, completed header is mandatory.
@@ -2517,6 +2549,9 @@ next_block:
         i30_projection_surface()==video->window;
 #endif
     if (now < video->shared_audio_due
+#ifdef OASIS_PRIME125
+        && !(prompt92 && prime125(video,channels,now))
+#endif
 #ifdef OASIS_RETURNED96
         && !notified96
 #endif
