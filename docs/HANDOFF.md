@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 168 · 이전 장치 반환 대기가 다음 AA 연결에서 미점유로 표시될 수 있는 경우를 차단. AUDIO.md, wave168-device.json 참조.
+
 - 167 · DSP 모형에서 최종 DDR 확인 중 캐시 조건 변화 3종을 차단했다. VIDEO.md와 publish167-guard.json 참조. 1662 설정 인계 시험은 별도다.
 
 - 165 · 개선형 ARM USB 수신기에 선택형 현재 경로·장치 점유 게시를 추가했다. FEATURES.md와 route165-device.json 참조. 별도 가상 CE 설정 보존 시험 진행 중.

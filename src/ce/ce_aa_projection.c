@@ -369,6 +369,10 @@ static void retire_monitor77(Projection *v)
 }
 static void wave_lease77(Projection *v)
 {
+#ifdef I30_DEVICE_ROUTE_STATUS
+    if (v->monitor77 && !v->audio_output && !i30_playback_observation_clear())
+        retire_monitor77(v);
+#endif
     if (v->monitor77 && v->audio_output && !v->wave77) {
         v->wave77 = publish61(L"OASIS.77.Wave");
         if (!v->wave77) retire_monitor77(v);
@@ -384,7 +388,7 @@ static void begin_route165(Projection *video)
 {
     const CE_WCHAR *name = music_path96(video->playback, video->usb_audio, 0);
     video->link61 = publish61(L"OASIS.61.Service");
-    if (!video->link61 || !name) return;
+    if (!video->link61 || !name || !i30_playback_observation_clear()) return;
     video->route96 = publish61(name);
     if (!video->route96) return;
     video->monitor77 = publish61(L"OASIS.77.Monitor");

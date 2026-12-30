@@ -632,10 +632,16 @@ static void paired_disconnect_soak(void)
 {
     static const BYTE pcm[I30_PLAYBACK_BYTES] = {19};
     for (unsigned n = 0; n < 256; ++n) {
+#ifdef I30_DEVICE_ROUTE_STATUS
+        assert(i30_playback_observation_clear());
+#endif
         input = output = (Driver){0};
         I30Playback *out = i30_playback_acquire();
         I30Capture *in = i30_capture_acquire();
         assert(out && in && !i30_playback_write(out, pcm, sizeof(pcm)));
+#ifdef I30_DEVICE_ROUTE_STATUS
+        assert(!i30_playback_observation_clear() && playback_lease == WAVE_OWNED);
+#endif
         output.fail = (Step)(RESET + n%3);
         input.fail = (Step)(RESET + (n+1)%3);
         output.fail_call = output.fail == UNPREPARE ? 1+n%I30_PLAYBACK_SLOTS : 1;
@@ -643,16 +649,25 @@ static void paired_disconnect_soak(void)
         assert(i30_playback_release(out) == WAVERR_STILLPLAYING && output.live);
         assert(i30_capture_release(in) == WAVERR_STILLPLAYING && input.live);
         assert(retained_playback == out && retained_capture == in);
+#ifdef I30_DEVICE_ROUTE_STATUS
+        assert(!i30_playback_observation_clear() && playback_lease == WAVE_IDLE);
+#endif
         output.fail_call = input.fail_call = 0;
         fail_out_free = fail_in_free = 1;
         i30_wave_retry_pending();
         assert(!output.live && !input.live && !retained_playback && !retained_capture);
         assert(pending_playback_free == out && pending_capture_free == in);
+#ifdef I30_DEVICE_ROUTE_STATUS
+        assert(!i30_playback_observation_clear() && playback_lease == WAVE_IDLE);
+#endif
         assert(playback_allocated && capture_allocated);
         i30_wave_retry_pending();
         assert(!pending_playback_free && !pending_capture_free);
         assert(!playback_allocated && !capture_allocated);
         assert(playback_lease == WAVE_IDLE && capture_lease == WAVE_IDLE);
+#ifdef I30_DEVICE_ROUTE_STATUS
+        assert(i30_playback_observation_clear());
+#endif
         assert(output.calls[CLOSE] == 1U+(output.fail == CLOSE));
         assert(input.calls[CLOSE] == 1U+(input.fail == CLOSE));
         assert(output.calls[OPEN] == 1 && input.calls[OPEN] == 1);

@@ -11,6 +11,8 @@ enum { LINK=1, MONITOR=2, WAVE=4, USB=8, BT=16, SW=32 };
 static unsigned live, held, collision, error, denied, bad, closing, opens, closes, failed;
 static I30Playback output;
 static CE_HANDLE top;
+static unsigned unresolved;
+int i30_playback_observation_clear(void) {return !unresolved;}
 static unsigned id(const CE_WCHAR *name)
 {
     static const CE_WCHAR *names[]={L"OASIS.61.Service", L"OASIS.77.Monitor", L"OASIS.77.Wave",
@@ -105,8 +107,32 @@ static int check(unsigned usb, unsigned playback, unsigned conflict, unsigned fa
     if (held || live || opens!=closes || bad) return 8;
     return 0;
 }
+static int pending_close(unsigned usb)
+{
+    Projection v={.playback=1,.usb_audio=usb};
+    unsigned route=usb ? USB : BT;
+    /* The preceding session could not close. A new service must not
+     * present an unowned device or take ownership to query its state. */
+    unresolved=1;
+    begin_route165(&v);
+    if (held!=LINK || v.monitor77 || v.route96) return 1;
+    clear61(&v.link61);
+    unresolved=0;
+    begin_route165(&v);
+    if (held!=(LINK|MONITOR|route)) return 2;
+    wave_lease77(&v);
+    if (held!=(LINK|MONITOR|route)) return 3;
+    /* Failed acquire with a retained driver or another live owner. */
+    unresolved=1;
+    wave_lease77(&v);
+    if (held!=LINK || v.wave77 || v.monitor77 || v.route96) return 4;
+    unresolved=0;
+    clear61(&v.link61);
+    return bad || held || live || opens!=closes;
+}
 int exercise(void)
 {
+    if (pending_close(0) || pending_close(1)) return 9000;
     for (unsigned mask=0;mask<8;++mask)
         for (unsigned b=0;b<7;++b)
             for (unsigned f=0;f<2;++f) {

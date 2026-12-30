@@ -292,18 +292,39 @@ MMRESULT i30_playback_close(I30Playback *out)
     return result;
 }
 
+#ifdef I30_DEVICE_ROUTE_STATUS
+/* The idle lease permits another cleanup attempt. It does not mean that
+ * the prior driver's close or heap return succeeded. Publish this bit
+ * under the transition lock. Readers never take the lock or inspect a
+ * retained driver pointer, and observation never grants focus. */
+static I30_WAVE_DATA volatile WaveLock playback_cleanup = 0;
+static void playback_idle(void)
+{
+    InterlockedExchange(&playback_cleanup, retained_playback != NULL || pending_playback_free != NULL);
+    InterlockedExchange(&playback_lease, WAVE_IDLE);
+}
+
+int i30_playback_observation_clear(void)
+{
+    return InterlockedCompareExchange(&playback_lease, WAVE_IDLE, WAVE_IDLE) == WAVE_IDLE &&
+           !InterlockedCompareExchange(&playback_cleanup, 0, 0);
+}
+#else
+#define playback_idle() InterlockedExchange(&playback_lease, WAVE_IDLE)
+#endif
+
 I30Playback *i30_playback_acquire(void)
 {
     if (InterlockedCompareExchange(&playback_lease, WAVE_TRANSITION, WAVE_IDLE) != 0)
         return NULL;
 #ifdef I30_DEVICE_BUILD
     if (!free_closed_block(&pending_playback_free)) {
-        InterlockedExchange(&playback_lease, WAVE_IDLE);
+        playback_idle();
         return NULL;
     }
 #endif
     if (retained_playback && i30_playback_close(retained_playback) != MMSYSERR_NOERROR) {
-        InterlockedExchange(&playback_lease, WAVE_IDLE);
+        playback_idle();
         return NULL;
     }
     if (!retained_playback)
@@ -324,7 +345,7 @@ I30Playback *i30_playback_acquire(void)
         retained_playback = NULL;
 #endif
     }
-    InterlockedExchange(&playback_lease, WAVE_IDLE);
+    playback_idle();
     return NULL;
 }
 
@@ -346,7 +367,7 @@ MMRESULT i30_playback_release(I30Playback *out)
         retained_playback = NULL;
 #endif
     }
-    InterlockedExchange(&playback_lease, WAVE_IDLE);
+    playback_idle();
     return result;
 }
 
@@ -477,7 +498,7 @@ void i30_wave_retry_pending(void)
 #ifdef I30_DEVICE_BUILD
             (void)free_closed_block(&pending_playback_free);
 #endif
-            InterlockedExchange(&playback_lease, WAVE_IDLE);
+            playback_idle();
         }
     }
 #ifdef I30_CE_WAVE_HAS_CAPTURE

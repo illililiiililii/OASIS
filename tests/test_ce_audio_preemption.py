@@ -152,6 +152,8 @@ class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_device_session_route_observer(self):
         self.run_arm('ce_route165.c')
+        self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DI30_DEVICE_BUILD',
+                     '-DOASIS_PLAYBACK_FOUR=1', '-DOASIS_WAVE_SOAK158', '-DI30_DEVICE_ROUTE_STATUS')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_device_camera_preempts_shared_data_and_credit(self):
