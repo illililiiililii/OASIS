@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [독립 ARM 실행 스레드](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 63,506회 관측. panel26의 조작 7장 일치.
+
 - 91 · [11시 무음 안내](research/gd13my-hardware-acceleration/oasis91/AUDIO.md)에서 집계 시작 위치 20종을 확인했다. 현재 실폰 연결 유지.
 
 - 91 · [11시 안내음 실폰 관찰](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). live18 유지. 40.543초 자동 재개 실패, 직접 누른 뒤 2.697초에 출력 재감지.

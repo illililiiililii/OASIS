@@ -31,3 +31,29 @@ OASIS 90의 [74.013%](../oasis90/SPEED.md)는 ARM 담당 Python 스레드에서 
 - QEMU의 두 파일 관측 간격 합이 경과 시간 5% 이상인 표본은 별도 보존한 뒤 동일 위치에서 다시 실행했다. 화면 시험 2회가 해당했다. Unicorn은 장치 콜백에서 시간을 읽었다. CPU 수치는 각각 프로세스 전체와 실행 스레드 범위여서 위 표의 비교에서 제외했다. 초기 탐색 때 짧은 측정 구간과 Windows 모니터 파이프 종료 시점이 문제가 되어 작업량을 늘리고 종료 응답까지 파이프를 유지했다.
 - [MSYS2 배포 패키지](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-qemu)의 mingw-w64-ucrt-x86_64-qemu-11.2.0-1-any.pkg.tar.zst SHA-256은 caee131308d9d18c943088ba883c34a86aadd06414e96c1ffc27c1c0dc4af885. ../Workspace/astra92/qemu96 아래 exe와 [의존 파일 목록](qemu96-packages.json)의 DLL만 사용한다. 목록은 DLL명, 패키지명, 패키지 해시, DLL 해시 순이다. local-packages.jsonl은 배열 각 원소에 Python json.dumps 기본 형식과 CRLF를 붙여 연결한다. 개발 환경에서 tests 경로를 추가하고 위 CPU 조건으로 python -B -m check96_qemu 실행. 원본 디스크, USB, 네트워크, 음향 장치 없이 [일반 로더](https://www.qemu.org/docs/master/system/generic-loader.html)로 기동한다.
 - [보드 차이](https://www.qemu.org/docs/master/system/target-arm.html)와 [RealView 장치](https://www.qemu.org/docs/master/system/arm/realview.html)를 확인했다. 이 빌드에 GD13MY용 OMAP3 보드가 없다. 이번 루프는 MMU를 켠 CE나 실제 LCD 출력, 타이머·IRQ, 오디오 동시 작업을 포함하지 않는다. 속도비로 CE 배속을 추정하지 않는다. 다음은 독립 타이머와 인터럽트 시험이다. 이식에는 [주소 공간과 MMIO](https://www.qemu.org/docs/master/devel/memory.html) 구성, 부팅 상태와 장치별 예외 순서 대조가 필요하다. [IOThread](https://www.qemu.org/docs/master/devel/multiple-iothreads.html)는 독립 입출력과 복호 완료 전달 후보로 검토한다. 단일 ARM의 명령 순서와 장치 소유권은 유지한다. 전환 보류.
+
+## 네이티브 표본과 단일 ARM 스레드 CPU · panel26
+
+[전체 분포와 조작 대조](native96.json) · [계측기](../../../../tests/self96.c) · [실행 조건](../../../../tests/check96_native.py) · [검산](../../../../tests/check96_native_report.py)
+
+- 이 PC에서 WPR과 WPA는 확인했으나 현재 일반 토큰으로 시스템 CPU 추적 권한을 사용할 수 없었다. 시스템 전체를 기록하지 않고 전용 가상 CE의 실행 스레드만 조사했다. [Windows 시스템 추적 조건](https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-a-systemtraceprovider-session)을 참고했다.
+- MSVC x64 최적화와 MAP·PDB가 있는 store1의 기준 모드다. PC50 bt-guide, 실제 USB가 없는 독립 게스트, 논리 CPU 8~11, 낮은 우선순위, 사용 중인 live18 유지. 기준 panel2와 7장 모든 픽셀이 일치했다. FM1 94.5MHz 복귀도 확인했다. 실행기 시작부터 준비까지 327.203초, 창 기준 내비 준비 305.967초였다. 프로파일링 부하가 있어 기존 실행과 속도 대조에 쓰지 않는다.
+- 가상 실행과 메뉴 조작 구간 경과 387.996초, 실행 스레드 CPU 364.641초. 이 차이에는 대기·선점과 측정 오차가 섞인다. 계측 시 정지부터 재개 전후의 호스트 시간 합계 3.976초, 수집기 실행과 캐시 영향은 따로 남는다. 스레드 표본은 함수별 CPU 초로 환산하지 않는다.
+- 같은 프로세스에서 [호출 스레드](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getcurrentthread)만 대상으로 삼았다. 외부 대상 ID나 호출 스택, 메모리 내용을 수집하지 않는다. 전용 작업자가 3~8ms 간격으로 [중지](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-suspendthread), [명령 위치 읽기](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getthreadcontext), [즉시 재개](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-resumethread)를 수행한다. 중지 중에는 할당·로깅·언어 런타임·잠금을 피한다. 사용자용이나 연결된 창에서 실행하지 않는다.
+- 사전 시험에서 수면 중에도 작은 [스레드 사이클 증가](https://learn.microsoft.com/en-us/windows/win32/api/realtimeapiset/nf-realtimeapiset-querythreadcycletime)가 있어 262,144사이클 미만을 별도로 보관했다. 전체 63,506회 중 첫 표본 하나와 작은 증가 2회 이외의 63,503회 분포다. 이전 74.013%는 실폰 Python 관측값이다. 이번에는 네이티브 명령의 실행 위치를 기록했고 동일 DLL 내부는 MAP에서 직전 심볼로 분류했다. 인라인·동일 코드 병합과 함수 사이 정렬 영역에는 오차가 가능하다.
+
+| 관측 위치 | 표본 | 비중 |
+|---|---:|---:|
+| Python 3.15 런타임 | 30,043 | 47.310% |
+| 큰 전용 실행 영역, 번역 코드 추정 | 4,095 | 6.449% |
+| store_helper | 3,145 | 4.953% |
+| ntdll | 2,553 | 4.020% |
+| helper_check_exit_request_arm | 2,296 | 3.616% |
+| _ctypes | 2,076 | 3.269% |
+| address_space_translate_internal | 1,888 | 2.973% |
+| gd13my-block-clock | 1,623 | 2.556% |
+| vcruntime140 | 1,351 | 2.127% |
+| notdirty_write | 1,241 | 1.954% |
+
+- Unicorn DLL 19,866회(31.284%)에 전용 실행 영역은 합산하지 않았다. store_helper 진입 713,303,403회, NOTDIRTY 적중 704,904,046회, 일반 읽기·쓰기·읽기 후 후크 활성 0회다. store1 기준 모드에도 시험 카운터와 페이지 확인 비용이 있다. Python 런타임 내부의 의미별 분리는 [이전 부팅별 분석](../oasis90/SPEED.md)의 IRQ·예외·장치 비용과 대조한다. 반복 콜백과 쓰기 처리 진입을 구조적 개선 대상으로 유지한다.
+- 재현은 전용 PowerShell 프로세스에서 pwsh -NoProfile -File tests/build96_self.ps1 -Number 1, 개발 환경 0xf00에서 python -B -m check96_native smoke, check96_native 26, check96_native_report 순이다. 저장된 빌드와 번호를 덮지 않는다. 새 번호로 재빌드할 때는 바이너리와 기호 대응을 다시 검토한다. 이번 회차에서 새로 만든 store1 빌드 파일 853개는 하드링크·재분석 지점이 없음을 확인한 후 NTFS 압축으로 약 28.7MiB를 회수했고 모든 해시가 일치했다.
