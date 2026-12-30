@@ -137,7 +137,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     # pressure fixture with the observed external music route. No desktop,
     # installation, device or reusable enrolled output is accepted here.
     nine135 = _flow89 == 'nine135'
-    queue132 = nine135 or _flow89 == 'queue132'
+    packet136 = _flow89 == 'packet136'
+    queue132 = nine135 or packet136 or _flow89 == 'queue132'
     serial128 = queue132 or _flow89 == 'serial128'
     scan127 = serial128 or _flow89 == 'scan127'
     prime125 = scan127 or _flow89 == 'prime125'
@@ -575,6 +576,14 @@ void (*GetProcAddressW('''),
                 if _flow89=='fair90':define('ce_aa_projection.c','OASIS_FAIR90')
                 define('ce_aa_video.c','OASIS_PLANE89')
                 define('ce_aa_projection.c','OASIS_PLANE89')
+        if packet136:
+            # Copy from the scalar decoder only while its callback owns the planes.
+            # The UI still receives the checked CPU snapshot synchronously.
+            packet=src/'ff10_ce.inc'
+            text=packet.read_text()
+            begin=text.index('static int ff10_copy(')
+            end=text.index('int ff10_present_packet(',begin)
+            patch(packet,[(text[begin:end],(build.ROOT/'tests/ff16.inc').read_text()+'\n')])
         build.ROOT = Path(root)
         build.VIDEO_API += ('LoadLibraryW','GetProcAddressW','FreeLibrary')
         sys.argv = [sys.argv[0],'--compiler',os.environ['GD13MY_HOME_CC'],

@@ -11,10 +11,13 @@ def ms(ticks):return round(ticks*1000/32768,3)
 
 
 def report(n,profile='scan'):
-    if profile not in ('scan','serial','queue','nine'):
+    from check136_profiles import PROFILES
+    from check123_blocks import suffix
+    extra=profile if profile in PROFILES else ''
+    if not extra and profile not in ('scan','serial','queue','nine'):
         raise ValueError('unsupported profile')
-    nine=profile=='nine'
-    queue=profile=='queue' or nine
+    nine=PROFILES[extra][1] if extra else profile=='nine'
+    queue=bool(extra) or profile=='queue' or nine
     serial=profile=='serial' or queue
     if serial:
         assert report('1')==json.loads((DOC/'wave127-scan.json').read_bytes())
@@ -22,9 +25,9 @@ def report(n,profile='scan'):
         raise ValueError('numbered scalar evidence only')
     ref=compare('1',True)
     assert ref==json.loads((DOC/'wave125-prime.json').read_bytes())
-    current=compare(n,True,True,serial,queue,nine)
+    current=compare(n,True,True,serial,queue,nine,extra)
     assert current['reference']==ref['reference']
-    name=CANDIDATE+'PrimeScan'+('SerialQueueNine' if nine else 'SerialQueue' if queue else 'Serial' if serial else '')+n
+    name=CANDIDATE+suffix(True,True,serial,queue,nine,extra)+n
     guest=ROOT/name
     data=json.loads((guest/'closed89.json').read_bytes())
     result=current['candidate']

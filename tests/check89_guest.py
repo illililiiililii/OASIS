@@ -391,6 +391,8 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     serial128=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrimeScanSerial')
     queue132=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrimeScanSerialQueue')
     nine135=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrimeScanSerialQueueNine')
+    from check136_profiles import variant
+    extra,flow=variant(tag)
     controls114=tag.startswith('mtls89renderExternal104RouteControls')
     if renderer==58 and not route108:
         raise ValueError('PC58 requires its own private route')
@@ -410,7 +412,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             if not (present109 and waiting107 and worker105=='Worker' and number.startswith('Voice')):
                 raise ValueError('requires isolated external guidance')
             token='VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice'
-            number=number.removeprefix(token+('CommitPrimeScanSerialQueueNine' if nine135 else 'CommitPrimeScanSerialQueue' if queue132 else 'CommitPrimeScanSerial' if serial128 else 'CommitPrimeScan' if scan127 else 'CommitPrime' if prime125 else 'Commit' if commit123 else ''))
+            number=number.removeprefix(token+('CommitPrimeScanSerialQueueNine' if nine135 else 'CommitPrimeScanSerialQueue' if queue132 else 'CommitPrimeScanSerial' if serial128 else 'CommitPrimeScan' if scan127 else 'CommitPrime' if prime125 else 'Commit' if commit123 else '')+extra)
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
@@ -510,7 +512,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    voice_profile='nine135' if nine135 else 'queue132' if queue132 else 'serial128' if serial128 else 'scan127' if scan127 else 'prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117'
+    voice_profile=flow or ('nine135' if nine135 else 'queue132' if queue132 else 'serial128' if serial128 else 'scan127' if scan127 else 'prime125' if prime125 else 'commit123' if commit123 else 'deep121' if deep121 else 'refill120' if refill120 else 'guidance117')
     with (bench(voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
@@ -648,6 +650,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             if serial128:summary['serial128']=True
             if queue132:summary['queue132']=True
             if nine135:summary['nine135']=True
+            if extra:summary['variant136']=extra
         if edge:
             summary['edge89']=sample
             summary['probes89']=edges.finish()
