@@ -391,6 +391,15 @@ def launch(edition, *, event_loop=False):
     refresh = None
     level_panel = None
 
+    def expire_levels():
+        nonlocal level_panel
+        old,level_panel=level_panel,None
+        if old is not None and old.stdin is not None:
+            try:
+                old.stdin.close()
+            except OSError:
+                pass
+
     def open_levels():
         nonlocal level_panel
         if closing.is_set() or not receiver or 'BT' not in selected_route:
@@ -400,7 +409,8 @@ def launch(edition, *, event_loop=False):
             return
         try:
             from oasis92_levels import start_for_desktop
-            level_panel = start_for_desktop(os.getpid())
+            expire_levels()
+            level_panel = start_for_desktop(os.getpid(),plan='external' if '안내' in selected_route else 'bt')
         except OSError:
             note.set('음향 경로 창을 열지 못했습니다. 실폰 연결은 유지됩니다.')
 
@@ -725,9 +735,13 @@ def launch(edition, *, event_loop=False):
                             note.set(REPAIR_NOTES[result])
                 elif kind in ('route', 'receiver'):
                     if kind == 'route':
+                        if data!=selected_route:
+                            expire_levels()
                         selected_route = data
                     else:
                         previous, receiver = receiver, data
+                        if not receiver:
+                            expire_levels()
                         if edition in EXTERNAL:
                             bt_repair.configure(state='normal' if refresh and receiver else 'disabled')
                             if projected and 'BT' in selected_route and not closing.is_set():
@@ -784,6 +798,7 @@ def launch(edition, *, event_loop=False):
                 root.after(16, poll)
 
     def close():
+        expire_levels()
         closing.set()
         if idle is not None:
             idle.activity.set()
@@ -863,6 +878,7 @@ def launch(edition, *, event_loop=False):
             poll()
             root.mainloop()
     finally:
+        expire_levels()
         if event_loop:
             closing.set()
             if idle is not None:

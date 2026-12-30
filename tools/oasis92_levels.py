@@ -1,5 +1,6 @@
 """Read-only PC audio path. No playback, recording, USB access or mixer writes."""
 from pathlib import Path
+from functools import lru_cache
 from time import monotonic
 
 from oasis92_sink import FLOOR
@@ -317,14 +318,50 @@ def hint(counts):
         return '기본 출력에 신호가 있습니다. BT 음악과 가상 CE 출력은 확인되지 않았습니다.'
     return '재생 중에도 조용하면 휴대폰의 출력 기기와 재생 상태를 확인하세요.'
 
-def start_for_desktop(owner):
+PLANS={'external':'설정   BT 음악 / USB 안내','bt':'BT 수신기'}
+
+
+@lru_cache(maxsize=1)
+def _pipe_api():
+    import ctypes as c
+    from ctypes.wintypes import BOOL,DWORD,HANDLE
+    kernel=c.WinDLL('kernel32')
+    standard=kernel.GetStdHandle
+    standard.argtypes=[DWORD]
+    standard.restype=HANDLE
+    peek=kernel.PeekNamedPipe
+    peek.argtypes=[HANDLE,c.c_void_p,DWORD,c.c_void_p,c.POINTER(DWORD),c.c_void_p]
+    peek.restype=BOOL
+    return standard,peek
+
+
+def receiver_open():
+    """The desktop never writes data. EOF invalidates this specific opening."""
+    import ctypes as c
+    from ctypes.wintypes import DWORD,HANDLE
+    standard,peek=_pipe_api()
+    read=standard(-10)
+    if not read or read==HANDLE(-1).value:
+        return False
+    count=DWORD()
+    return bool(peek(read,None,0,None,c.byref(count),None)) and not count.value
+
+
+def start_for_desktop(owner,*,plan=None):
     import os
-    from subprocess import Popen, CREATE_NO_WINDOW
+    from subprocess import Popen, CREATE_NO_WINDOW, PIPE
     import sys
     env=os.environ.copy()
+    env.pop('OASIS_LEVELS_OWNER95',None)
+    env.pop('OASIS_LEVELS_PLAN95',None)
+    if plan is not None:
+        if owner!=os.getpid() or plan not in PLANS:
+            raise ValueError('local desktop required')
+        env['OASIS_LEVELS_OWNER95']=str(owner)
+        env['OASIS_LEVELS_PLAN95']=plan
     env['PYTHONPATH']=str(ROOT.parent.parent/'Workspace/astra72/monitor')
     return Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B','-s',str(Path(__file__).resolve()),
-                  str(owner)],env=env,creationflags=CREATE_NO_WINDOW,cwd=ROOT.parent)
+                  str(owner)],env=env,stdin=PIPE if plan else None,creationflags=CREATE_NO_WINDOW,cwd=ROOT.parent)
 
 
 def beside(work,owner,size,gap=10):
@@ -387,7 +424,7 @@ def place_panel(root,owner):
 
 
 class Panel:
-    def __init__(self,root,owner):
+    def __init__(self,root,owner,watch=None,plan=None):
         import tkinter as tk
         from tkinter import font
         self.root=root
@@ -395,7 +432,11 @@ class Panel:
         self.task=self.observer=None
         self.active=True
         self.changed=0
-        root.title('OASIS 90   ·   음향 경로   |   Windows')
+        self.watch=watch
+        self.expired=False
+        self.guard_task=None
+        setting=PLANS[plan] if watch else '연결 설정 미확인'
+        root.title('OASIS 90   ·   음향 경로   |   Windows   ·   '+setting)
         root.configure(bg='#101f31')
         root.resizable(True,False)
         root.minsize(675,346)
@@ -457,6 +498,24 @@ class Panel:
         self.note.pack(fill='x',padx=16,pady=(3,8))
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.begin()
+        if self.watch:
+            self.check_receiver()
+
+    def check_receiver(self):
+        self.guard_task=None
+        if not self.watch or self.expired:
+            return
+        try:
+            valid=self.watch()
+        except OSError:
+            valid=False
+        if valid is not True:
+            self.expired=True
+            self.stop('연결 종료','이 연결의 측정을 종료했습니다. 다시 연결한 뒤 음향 경로를 여세요.')
+            self.button.configure(state='disabled')
+            self.guard_task=self.root.after(950,self.close)
+            return
+        self.guard_task=self.root.after(120,self.check_receiver)
 
     def select(self,event):
         width=self.chart.winfo_width()-54
@@ -570,6 +629,8 @@ class Panel:
         self.show(title,note)
 
     def toggle(self):
+        if self.expired:
+            return
         if self.active:
             self.stop('측정 중지','음악 재생과 실폰 연결은 그대로 유지됩니다.')
         else:
@@ -578,6 +639,9 @@ class Panel:
             self.begin()
 
     def close(self):
+        if self.guard_task is not None:
+            self.root.after_cancel(self.guard_task)
+            self.guard_task=None
         self.stop('','')
         self.root.destroy()
 
@@ -590,8 +654,13 @@ if __name__=='__main__':
     owner=int(sys.argv[1]) if len(sys.argv)==2 else None
     if owner is not None and owner<=0:
         raise ValueError('invalid owner')
+    import os
+    watch=os.environ.get('OASIS_LEVELS_OWNER95')
+    plan=os.environ.get('OASIS_LEVELS_PLAN95')
+    if watch is not None and (not owner or watch!=str(owner) or plan not in PLANS or not receiver_open()):
+        raise SystemExit(1)
     window=tk.Tk()
-    panel=Panel(window,owner)
+    panel=Panel(window,owner,receiver_open if watch else None,plan)
     if owner:
         window.after(80,place_panel,window,owner)
     window.mainloop()

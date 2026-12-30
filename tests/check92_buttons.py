@@ -448,7 +448,8 @@ def test_output_button():
         finally:
             done.set()
     assert counts==[1,1,1],counts
-    start.assert_called_once_with(operator.os.getpid())
+    start.assert_called_once_with(operator.os.getpid(),plan='external')
+    child.stdin.close.assert_called_once_with()
 
 
 def test_media(edition):

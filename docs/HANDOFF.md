@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 30일 09시 15분 KST · live17의 인증과 TMAP을 유지했다. 새 음향 경로 창은 설정과 관찰을 분리하고 연결이 바뀌면 일시정지 중에도 이전 표시를 지운다. [시험 범위](research/gd13my-hardware-acceleration/oasis90/SINK92.md) 참조.
+
 - 09시 09분 KST · live17 bt-navi95에서 정시 안내 중 USB 유지, 자동 재개 실패 후 수동 재생과 출력 복귀 확인. hour95c.json과 SINK92.md 참조. PC52 bt-combined95는 가상 설치 대조 및 ARM 포커스 검산 단계다. arm95combinedFull 실행 중, 중복 금지. 현재 실폰 연결 유지. 실기·차량·물리 DSP·E 보류.
 
 - 08시 56분 KST · 출력 거절이 USB 수신보다 앞서는 9쌍은 SINK92.md와 prior95.json 참조. 실폰 live17 및 보조 창 유지, 프레임·인증 정상. 09시 정시 안내 측정을 앞두고 별도 부팅은 하지 않는다.
