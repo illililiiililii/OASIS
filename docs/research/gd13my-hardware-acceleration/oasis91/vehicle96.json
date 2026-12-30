@@ -1,0 +1,56 @@
+{
+  "scope": "GD13MY .061 local metadata and original DiskA",
+  "physical": false,
+  "executed_stock_code": false,
+  "indexed": 399,
+  "strings": 941310,
+  "app_hashes": 119,
+  "cached_getters": [
+    "lSystemGetAltLState",
+    "lSystemGetCANVersion",
+    "lSystemGetIGNState",
+    "lSystemGetIlluminate",
+    "lSystemGetRearViewState"
+  ],
+  "import_literal_candidates": {
+    "lSystemGetCANVersion": {},
+    "lSystemGetAltLState": {},
+    "lSystemGetIGNState": {},
+    "lSystemGetIlluminate": {
+      "GDdmedia.exe": 3
+    },
+    "lSystemGetRearViewState": {
+      "GDdmedia.exe": 9
+    },
+    "lSystemGetDriveState": {
+      "GDdmedia.exe": 87
+    },
+    "lSystemRequestCANVersion": {},
+    "lSystemRequestCarInfo": {},
+    "lSystemHandleReceivedProtocol": {
+      "GDdmedia.exe": 4
+    },
+    "lDATCGetOutSideTemp": {},
+    "lDATCGetDrTemp": {},
+    "lDATCGetPsTemp": {},
+    "lDATCGetTempUnit": {},
+    "lDATCGetBlower": {},
+    "lDATCGetDualDisp": {},
+    "lDATCGetAcDisp": {},
+    "lDATCIsAutoDefogBlink": {},
+    "lDATCGetMonitorData": {},
+    "lDATCHandleReceivedProtocol": {
+      "GDdmedia.exe": 2
+    }
+  },
+  "hints": {
+    "GPS diagnostic labels DiskA/Application/NAVI/lcCode_Korean_lit.lcs": 1,
+    "blink BSP/kernel": 4,
+    "blink DiskA/Application/Av/LibDATC.dll": 2,
+    "blink DiskA/Application/NAVI/GDdNavi.exe": 4,
+    "blink NK/module/coredll.dll": 2,
+    "blink NK/module/k.coredll.dll": 2,
+    "navigation car info DiskA/Application/NAVI/GDdNavi.exe": 1,
+    "turn text NK/file/GAC_mscorlib_v2_0_0_0_cneutral_1.dll": 2
+  }
+}
