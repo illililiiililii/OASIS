@@ -83,6 +83,10 @@ static inline int oasis_after_render(OasisProducer *s)
      * A cached command-ring access or an ARM DSB cannot substitute. */
     if (!oasis_producer_policy()) return 0;
     if (oasis_ddr_probe!=s->expected) return 0;
+    /* A matching word is not sufficient if the mapping or engine state
+     * changed during that read. Keep the producer quarantined on either
+     * observation. Exclusive ownership remains mandatory throughout. */
+    if (!oasis_producer_policy() || oasis_l2wiwc) return 0;
     s->base=0;
     return 1;
 }

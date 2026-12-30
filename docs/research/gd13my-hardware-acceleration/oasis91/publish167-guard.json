@@ -1,0 +1,23 @@
+{
+  "physical": false,
+  "hardware_timing": false,
+  "compiler": "GNU ARM reference",
+  "base": "880a4491",
+  "source": "9e473f9d2093a604ecf1f2000155b258c58297438ce6be1669634c4a1a6896e5",
+  "before": {
+    "clean": 1,
+    "policy": 1,
+    "cached": 1,
+    "busy": 1,
+    "pattern": 0
+  },
+  "after": {
+    "clean": 1,
+    "policy": 0,
+    "cached": 0,
+    "busy": 0,
+    "pattern": 0
+  },
+  "cache_calls": 3,
+  "bytes_per_frame": 768000
+}
