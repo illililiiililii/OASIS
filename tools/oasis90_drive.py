@@ -101,8 +101,14 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
+def ahead_trial(edition):
+    return (edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ahead96'
+            and os.environ.get('OASIS_PC52_PRESENT')=='event'
+            and not os.environ.get('OASIS_PC52_SCAN') and not os.environ.get('OASIS_PC52_REAR'))
+
+
 def ring_trial(edition):
-    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ring95'
+    return ahead_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ring95'
 
 
 def combined_trial(edition):
@@ -253,7 +259,8 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
                    prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status',
                    pressure=pressure_trial(edition),retry=retry_trial(edition),ready=ready_trial(edition),
-                   navi=navi_trial(edition),prime=prime_trial(edition),combined=combined_trial(edition),ring=ring_trial(edition))
+                   navi=navi_trial(edition),prime=prime_trial(edition),combined=combined_trial(edition),ring=ring_trial(edition),
+                   ahead=ahead_trial(edition))
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -276,7 +283,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
         if pressure_trial(edition):
-            metric('prompt94', 'ring' if ring_trial(edition) else 'combined' if combined_trial(edition) else 'prime' if prime_trial(edition) else 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
+            metric('prompt94', 'ahead' if ahead_trial(edition) else 'ring' if ring_trial(edition) else 'combined' if combined_trial(edition) else 'prime' if prime_trial(edition) else 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
         if media_trial(edition):
             metric('media95',149463,media_time)
         if edition in WAITING:

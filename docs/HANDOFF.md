@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [안내음 후보 실행기](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 추가. live18은 기존 ring95 유지. 실폰 중복 실행 금지.
+
 - 91 · [QEMU와 Unicorn 독립 ARM 비교](research/gd13my-hardware-acceleration/oasis91/SPEED.md). 연산·메모리·화면 버퍼 출력 일치. 사용자 엔진 유지.
 
 - 91 · [일반 RAM 쓰기 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md). panel24와 25에서 일반 메모리 후크 없는 NOTDIRTY 적중 7억 회 이상. 첫 FM 2픽셀 불일치, 채택 보류.

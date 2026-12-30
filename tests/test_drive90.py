@@ -101,6 +101,26 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_ahead96_separate_pc_overlay(self):
+        from unittest.mock import patch
+        from oasis90_drive import ahead_trial,ring_trial,combined_trial,prime_trial
+        from oasis90_fast import driver90
+        required=dict.fromkeys(('ring','combined','prime','navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)
+        for name in required:
+            with self.subTest(missing=name),self.assertRaises(ValueError):
+                driver90(**(required|{name:False}),ahead=True)
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':ahead96')
+        self.assertIn('if /i "%~1"=="bt-ahead96" goto ahead96',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=ahead96"','set "OASIS_PC52_PRESENT=event"','goto status'])
+        with patch.dict('os.environ',{'OASIS_PC52_GUIDE':'ahead96','OASIS_PC52_PRESENT':'event'},clear=True):
+            for fn in (ahead_trial,ring_trial,combined_trial,prime_trial):
+                self.assertTrue(fn('bt-status'))
+                self.assertFalse(fn('live'))
+            for name in ('SCAN','REAR','PRESENT'):
+                with patch.dict('os.environ',{'OASIS_PC52_'+name:'other'}):
+                    self.assertFalse(ahead_trial('bt-status'))
+
     def test_ring95_requires_the_combined_trial(self):
         from oasis90_fast import driver90,MARK,EVENTS
         required=dict.fromkeys(('combined','prime','navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)
