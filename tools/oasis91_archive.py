@@ -13,6 +13,11 @@ ROOT = WORK/'astra92'/'PC-Packages'
 ROLES = ('01-Enhanced', '02-Base-PC-only', '03-Restore', '04-Gate0',
          '05-SW-AAC', '06-Field-Guide')
 CHECKSUMS = 'SHA256SUMS.txt'
+# Reviewed independent kit inventories from READY.md. Revisions require new evidence.
+APPROVED = {
+    '04-Gate0':'68cc988359f76091c788225ac5085190febd19d431aa61319df1daadce0d8ad9',
+    '05-SW-AAC':'fc60d90d2dc676b78659485c39a23fd9121825447001379379db28111621c262',
+}
 
 
 def sources():
@@ -66,6 +71,31 @@ def verify(folder,expected):
                 manifest_sha256=sha256(payload[CHECKSUMS]).hexdigest())
 
 
+def require_kits(kits):
+    if kits.keys()!=APPROVED.keys():
+        raise ValueError('incomplete kit inputs')
+    for role,files in kits.items():
+        if sha256(manifest(files)).hexdigest()!=APPROVED[role]:
+            raise ValueError('kit inventory changed')
+
+
+def inventory(root,kits):
+    require_kits(kits)
+    root = _local(root)
+    present = set()
+    for p in root.iterdir():
+        if p.name not in ROLES:
+            raise ValueError('unassigned package')
+        _local(p)
+        present.add(p.name)
+    if not kits.keys()<=present:
+        raise ValueError('missing kit folder')
+    return dict(physical=False,scope='diagnostics and benchmarks only',
+                checked={role:verify(root/role,files) for role,files in kits.items()},
+                present_unchecked=[r for r in ROLES if r in present and r not in kits],
+                absent=[r for r in ROLES if r not in present])
+
+
 def run(action):
     if action not in ('prepare','verify') or not __debug__:
         raise ValueError('checked PC folders only')
@@ -74,6 +104,7 @@ def run(action):
         raise ValueError('wrong workspace')
     verified = sources()
     if action=='prepare':
+        require_kits(verified)
         if shutil.disk_usage(parent).free<=14<<30:
             raise ValueError('storage hold')
         ROOT.mkdir()
@@ -90,13 +121,7 @@ def run(action):
                 with p.open('xb') as out:
                     if out.write(data)!=len(data):
                         raise OSError('short archive write')
-    _local(ROOT)
-    for p in ROOT.iterdir():
-        if p.name not in ROLES:
-            raise ValueError('unassigned package')
-        _local(p)
-    return dict(physical=False,scope='diagnostics and benchmarks only',
-                checked={role:verify(ROOT/role,files) for role,files in verified.items()})
+    return inventory(ROOT,verified)
 
 
 if __name__=='__main__':
