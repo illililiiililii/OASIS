@@ -20,6 +20,26 @@ __declspec(dllexport) void i30_test_convert(unsigned width, unsigned height,
 {
     i30_yuv420_to_rgb565_impl(width, height, y, cb, cr, out);
 }
+
+__declspec(dllexport) unsigned i30_test_all_components(void)
+{
+    uint8_t y[256], cb[64], cr[64];
+    uint16_t out[256];
+    for (unsigned i=0; i<256; ++i) y[i]=(uint8_t)i;
+    for (unsigned u=0; u<256; ++u) {
+        for (unsigned v=0; v<256; ++v) {
+            for (unsigned j=0; j<64; ++j) {
+                cb[j]=(uint8_t)u;
+                cr[j]=(uint8_t)v;
+            }
+            i30_test_convert(16,16,y,cb,cr,out);
+            for (int i=0; i<256; ++i)
+                if (out[i]!=i30_yuv_pixel_rgb565(i-16,(int)u-128,(int)v-128))
+                    return 1 + i + 256*u + 65536*v;
+        }
+    }
+    return 0;
+}
 '''
 
 
@@ -45,7 +65,11 @@ class AareRgb565Tests(unittest.TestCase):
         subprocess.run([str(ZIG), 'cc', '-target', 'x86_64-windows-gnu', '-O2',
                         '-I' + str(ROOT / 'src/ce'), '-shared', str(source),
                         '-o', str(library)], check=True)
-        cls.convert = ctypes.CDLL(str(library)).i30_test_convert
+        dll = ctypes.CDLL(str(library))
+        cls.convert = dll.i30_test_convert
+        cls.all_components = dll.i30_test_all_components
+        cls.all_components.argtypes = []
+        cls.all_components.restype = ctypes.c_uint
         cls.convert.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p,
                                 ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
 
@@ -60,6 +84,9 @@ class AareRgb565Tests(unittest.TestCase):
         out = (ctypes.c_uint16 * (width * height))()
         self.convert(width, height, luma, cb, cr, out)
         return out
+
+    def test_all_24bit_inputs_match_previous_pixel_rounding(self):
+        self.assertEqual(self.all_components(), 0)
 
     def test_masks_match_little_endian_rgb565(self):
         self.assertEqual((0xf800, 0x07e0, 0x001f),
