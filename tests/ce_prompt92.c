@@ -54,7 +54,11 @@ static int credit92(void *ctx,unsigned channel,unsigned flags,const uint8_t *b,u
     if (!channel && !flags && n==6 && b[0]==0 && b[1]==19 && b[2]==8 && b[3]==3 &&
         b[4]==16 && b[5]==1) {
         ++loss92;
+#ifdef FAIL_FOCUS100
+        return 0;
+#else
         return 1;
+#endif
     }
     if (channel!=6 || flags || n!=6 || b[0]!=128 || b[1]!=4 || b[2]!=8 ||
         b[3]!=37 || b[4]!=16 || b[5]!=1 || credits>=submitted) return 0;

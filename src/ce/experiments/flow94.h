@@ -168,3 +168,37 @@ static int room94(Projection *v, unsigned flags, unsigned code,
         v->audio_focused && v->audio_output==out && v->shared_audio==c &&
         c->receiving && c->receiving[1]==msg;
 }
+
+#ifdef OASIS_RETIRE100
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_BOTH97) || !defined(OASIS_DRAIN96) || !defined(OASIS_FOCUS57)
+#error PC external music guidance failure isolation only
+#endif
+/* A terminal DATA refusal is not a successful prompt. Retire only the failed
+ * audio lease and send the standard permanent focus loss. Never acknowledge
+ * this DATA, retry it under another lease or fabricate a focus grant. */
+static int retire_pressure100(Projection *v,unsigned flags,unsigned code,
+                              const uint8_t *message,unsigned size)
+{
+    I30TrialChannels *c=v->shared_audio;
+    if (!message || !v->wire || !v->wire->send || !c || !c->receiving ||
+        c->receiving[1]!=message || !v->waited95 || v->waiting_header95 ||
+        v->priming95 || v->returned96 || v->close_pending || v->restore_focus ||
+        v->revoked_inflight || v->media_grant || v->guidance_state!=STREAMING ||
+        prompt_status92(v,flags,code,size)!=6 || !prompt_header95(v,c) ||
+        c->pending[1]!=PROMPT_DEPTH59 || !pending_write95(v,c,GetTickCount()) ||
+        i30_projection_surface()!=v->window)
+        return 0;
+#ifdef I30_PCM_BACKPRESSURE
+    if (v->held_pcm) return 0;
+#endif
+    for (unsigned i=0;i<4;++i)
+        if ((v->audio_output->slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
+            (WHDR_DONE|WHDR_PREPARED)) return 0;
+    if (!lose_audio_focus(v) || v->close_pending || v->audio_output || v->audio_focused ||
+        v->guidance_state!=CONFIGURED || v->shared_audio!=c || c->ack_failed ||
+        c->pending[1] || c->guide_bytes || c->audio.queue.used[1] || v->busy_deadline)
+        return 0;
+    OutputDebugStringW(L"O100 guidance output unavailable.\r\n");
+    return 1;
+}
+#endif

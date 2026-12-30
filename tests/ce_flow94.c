@@ -501,6 +501,51 @@ int exercise(void)
 #endif
 #endif
 #endif
+#ifdef OASIS_RETIRE100
+    if (submitted!=40) {
+        unsigned old_writes=writes,old_credits=credits,old_releases=releases;
+        if (submitted!=13 || old_credits!=5 || old_writes!=17 || loss92) return 100;
+#define REFUSE100() retire_pressure100(&v,0,DATA,message,sizeof(message))
+#define HOLD100(field,value,restore) do { field=(value); if(REFUSE100())return 101; field=(restore); } while(0)
+        HOLD100(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+        HOLD100(v.audio_focused,0,1);
+        HOLD100(v.guidance_session,38,37);
+        HOLD100(v.media_grant,1,0);
+        HOLD100(v.restore_focus,1,0);
+        HOLD100(v.close_pending,1,0);
+        HOLD100(v.goodbye_sent,1,0);
+        HOLD100(v.shared_audio->ack_failed,1,0);
+        HOLD100(v.shared_audio->audio.output_in_progress,1,0);
+        HOLD100(v.shared_audio->pending[1],7,8);
+        HOLD100(v.waited95,0,1);
+        HOLD100(v.output_preempted,1,0);
+        for (unsigned i=0;i<4;++i) {
+            unsigned flags=device.slots[i].dwFlags;
+            HOLD100(device.slots[i].dwFlags,WHDR_INQUEUE|WHDR_PREPARED,flags);
+        }
+        if (retire_pressure100(&v,CONTROL,DATA,message,sizeof(message)) ||
+            retire_pressure100(&v,0,STOP,message,sizeof(message)) ||
+            retire_pressure100(&v,0,DATA,message+1,sizeof(message)-2) ||
+            retire_pressure100(&v,0,DATA,message,11) ||
+            loss92 || releases!=old_releases || credits!=old_credits || writes!=old_writes ||
+            v.shared_audio->guide_bytes!=16384 || !v.audio_focused) return 102;
+#ifdef FAIL_CLOSE100
+        fail_wave_release=1;
+#endif
+        int handled=REFUSE100();
+#if defined(FAIL_CLOSE100) || defined(FAIL_FOCUS100)
+        if (handled) return 103;
+#else
+        if (!handled) return 104;
+#endif
+        if (REFUSE100() || loss92!=1 || v.audio_focused || v.audio_output ||
+            v.guidance_state!=CONFIGURED || v.shared_audio->pending[1] || v.shared_audio->guide_bytes ||
+            releases!=old_releases+1 || writes!=old_writes || credits!=old_credits ||
+            v.shared_audio->audio.queue.used[1] || v.busy_deadline) return 105;
+        /* No stale DATA after retirement. Remote STOP is still accepted. */
+        if (packet92(&v) || credits!=old_credits || writes!=old_writes) return 106;
+    }
+#endif
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || v.shared_audio->pending[1]) return 10;
     return 0;
 }

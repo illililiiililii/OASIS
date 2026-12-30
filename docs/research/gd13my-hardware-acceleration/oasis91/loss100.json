@@ -1,0 +1,62 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "wake_ms": 48,
+  "cases": [
+    {
+      "amount": 99,
+      "fault": "",
+      "initial": [
+        13,
+        5,
+        17
+      ],
+      "guidance_complete": false,
+      "isolated_loss": true
+    },
+    {
+      "amount": 99,
+      "fault": "-DFAIL_FOCUS100",
+      "initial": [
+        13,
+        5,
+        17
+      ],
+      "guidance_complete": false,
+      "isolated_loss": false
+    },
+    {
+      "amount": 99,
+      "fault": "-DFAIL_CLOSE100",
+      "initial": [
+        13,
+        5,
+        17
+      ],
+      "guidance_complete": false,
+      "isolated_loss": false
+    },
+    {
+      "amount": 4,
+      "fault": "",
+      "initial": [
+        40,
+        40,
+        128
+      ],
+      "guidance_complete": true,
+      "isolated_loss": false
+    },
+    {
+      "amount": 1,
+      "fault": "",
+      "initial": [
+        40,
+        40,
+        128
+      ],
+      "guidance_complete": true,
+      "isolated_loss": false
+    }
+  ]
+}

@@ -4295,6 +4295,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
                     OutputDebugStringW(status92);
                 }
 #endif
+#ifdef OASIS_RETIRE100
+                if (retire_pressure100(&video,flags,code,message,(unsigned)size))
+                    continue; /* Audio failed. Keep servicing unrelated channels. */
+#endif
                 exit_reason = 13U; /* Guidance trial rejection, not GOODBYE. */
                 break;
             }
