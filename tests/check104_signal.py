@@ -40,7 +40,19 @@ def tone(raw,rate):
                 sha256=sha256(raw).hexdigest())
 
 
-def stream(data,*,route108=False):
+def stream(data,*,route108=False,burst=False):
+    sizes=(640,)*12
+    if burst:
+        from check150_burst import SIZES,INTERVAL
+        assert not route108 and data['variant136'] in ('Burst','Last','Bound')
+        peer=data['external']
+        sizes=SIZES if data['variant136']=='Burst' else SIZES[::-1]
+        assert tuple(peer['payload_bytes'])==sizes and peer['sent']==len(SIZES)==12
+        assert peer['min_interval_ticks']==INTERVAL
+        ticks=[t for t,_ in peer['prompt']]
+        assert all(b-a>=INTERVAL for a,b in zip(ticks,ticks[1:]))
+    else:
+        assert 'payload_bytes' not in data['external']
     video=42 if route108 else 30
     wire=data['endpoint']
     assert not wire['pending'] and len(wire['acked'])==video+12
@@ -62,9 +74,9 @@ def stream(data,*,route108=False):
         if ch==6:
             assert seq.pop()[1:]==['tx',6,0x8002,0]
         assert len(seq)==count*2
-        for tx,rx in zip(seq[::2],seq[1::2],strict=True):
+        for i,(tx,rx) in enumerate(zip(seq[::2],seq[1::2],strict=True)):
             assert tx[1:4]==['tx',ch,0] and rx[1:]==['rx',ch,0x8004,bytes([8,session,16,1]).hex()]
-            assert tx[0]<=rx[0] and (tx[4]==648 if ch==6 else tx[4]>8)
+            assert tx[0]<=rx[0] and (tx[4]==8+sizes[i] if ch==6 else tx[4]>8)
     assert [r[0] for r in sent if r[2]==6]==[e[0] for e in data['external']['prompt']]
     return {str(ch):max(i['ack'][0]-i['queued'][0] for i in wire['acked'] if i['channel']==ch)
             for ch in (3,6)}
@@ -137,7 +149,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('queue132',False) is queue132
     assert data.get('nine135',False) is nine135
     assert data.get('variant136','')==extra
-    if extra in ('Lease','Ten','Fair','Recycle','Look') or panel:
+    if extra in ('Lease','Ten','Fair','Recycle','Look','Burst','Last','Bound') or panel:
         proof=data['renderer']['lease141']
         assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra in ('Fair','Recycle','Look') else 268288)
         assert sum(n for _,n in proof['usb'])==(525 if extra in ('Fair','Recycle','Look') else 524)
@@ -171,7 +183,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         with Image.open(folder/('nav-'+e['name']+'.png')) as pic:
             assert pic.size==(800,480) and pic.mode=='RGB'
             assert sha256(HEADER+pic.tobytes()).hexdigest()==e['image']
-    credits=stream(data,route108=route108)
+    credits=stream(data,route108=route108,burst=extra in ('Burst','Last','Bound'))
     raw=(folder/'pilot44100.pcm').read_bytes()
     assert data['wave_pcm']==[[44100,len(raw),sha256(raw).hexdigest()]]
     assert sum(n for _,op,hz,n in data['wave'] if op==9 and hz==44100)==len(raw)

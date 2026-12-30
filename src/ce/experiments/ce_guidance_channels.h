@@ -189,6 +189,15 @@ enum { I30_ACK_PREEMPTED = -2 };
 #error Isolated external guidance fixture only
 #endif
 static int complete123(I30TrialChannels *,unsigned,int (*)(void *,unsigned,uint32_t),void *);
+#ifdef OASIS_BOUNDARY151
+/* The last 2 KiB packet of a five-packet run also ends exactly on a
+ * mixer boundary. A partial block still needs the next peer packet. */
+static int at_boundary151(const I30TrialChannels *c)
+{
+    return (c->length[1]==640U || c->length[1]==2048U) &&
+           c->offset[1]==c->length[1] && !c->audio.resampler.phase;
+}
+#endif
 #endif
 
 /* ACK callback must return exactly 1 for success. Uncertain sends are fatal.
@@ -244,7 +253,12 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     /* A peer may send STOP as soon as its last credit arrives. Keep this
      * exact 20 ms packet at the head until WaveOut accepts the block.
      * The full mixer prevents another copy. STOP/CLOSE still discard it. */
-    if (stream==I30_MIX_GUIDANCE && c->length[1]==640U &&
+    if (stream==I30_MIX_GUIDANCE &&
+#ifdef OASIS_BOUNDARY151
+        at_boundary151(c) &&
+#else
+        c->length[1]==640U &&
+#endif
         c->audio.queue.used[1]==I30_MIX_BLOCK_BYTES) return 0;
     return complete123(c,stream,ack,ctx);
 }

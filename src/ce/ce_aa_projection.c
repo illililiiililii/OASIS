@@ -2661,7 +2661,11 @@ next_block:
 #error Only closed guidance or the ARM ownership fixture
 #endif
     if (rendered>0 && guide==I30_MIX_BLOCK_BYTES && channels->pending[1] &&
+#ifdef OASIS_BOUNDARY151
+        at_boundary151(channels)) {
+#else
         channels->length[1]==640U && channels->offset[1]==640U && !channels->audio.resampler.phase) {
+#endif
         if (channels->audio.queue.used[1] || channels->ack_failed || !video->external91 ||
             channels->audio.output_in_progress || !channels->audio.streaming[1] ||
             channels->audio.session[1]!=video->guidance_session || !video->audio_focused ||

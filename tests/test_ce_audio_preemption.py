@@ -474,6 +474,23 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_prompt92.c',*flags,'-DOASIS_REFILL120','-DLOSS120')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_long_prompt_stops_on_aligned_credit(self):
+        flags=('-DOASIS_LAST151','-DOASIS_TEST_SLOTS93','-DOASIS_PLAYBACK_FOUR',
+               '-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_FLOW94','-DOASIS_RETRY94',
+               '-DOASIS_READY95','-DOASIS_REFILL120','-DOASIS_COMMIT123')
+        def trial(*opts):
+            return self.run_arm('ce_prompt92.c',*flags,*opts)
+        # Control leaves a refusal unconsumed because it credits before
+        # even attempting the last write. Never call that recovery.
+        self.assertEqual(trial(),(5,5,15,15,0,0,544,0,0))
+        self.assertEqual(trial('-DREJECT151'),(5,5,15,15,3,0,544,0,0))
+        fix='-DOASIS_BOUNDARY151'
+        self.assertEqual(trial(fix),(5,5,16,16,0,0,560,0,0))
+        self.assertEqual(trial(fix,'-DREJECT151'),(5,5,16,16,1,0,564,0,0))
+        trial(fix,'-DREJECT151','-DCANCEL151')
+        trial(fix,'-DFAIL151')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_commit123_prompt_stop_at_final_credit(self):
         flags=('-DOASIS_FIXTURE123','-DOASIS_TEST_SLOTS93','-DOASIS_PLAYBACK_FOUR',
                '-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_FLOW94','-DOASIS_RETRY94',

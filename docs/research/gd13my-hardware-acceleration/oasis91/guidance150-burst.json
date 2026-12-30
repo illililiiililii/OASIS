@@ -1,0 +1,113 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "automatic_resume": false,
+  "variant": "Burst",
+  "trial": 1,
+  "expected_ms": 680,
+  "guide": [
+    {
+      "bytes": 2048,
+      "ack_ms": 77.667,
+      "writes": 3,
+      "remaining_bytes": 128
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 128.326,
+      "writes": 6,
+      "remaining_bytes": 256
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 79.895,
+      "writes": 9,
+      "remaining_bytes": 384
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 148.071,
+      "writes": 12,
+      "remaining_bytes": 512
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 74.646,
+      "writes": 15,
+      "remaining_bytes": 640
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 111.786,
+      "writes": 19,
+      "remaining_bytes": 128
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 73.914,
+      "writes": 22,
+      "remaining_bytes": 256
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 128.571,
+      "writes": 25,
+      "remaining_bytes": 384
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 65.277,
+      "writes": 28,
+      "remaining_bytes": 512
+    },
+    {
+      "bytes": 2048,
+      "ack_ms": 70.862,
+      "writes": 31,
+      "remaining_bytes": 640
+    },
+    {
+      "bytes": 640,
+      "ack_ms": 17.517,
+      "writes": 33,
+      "remaining_bytes": 0
+    },
+    {
+      "bytes": 640,
+      "ack_ms": 79.803,
+      "writes": 34,
+      "remaining_bytes": 0
+    }
+  ],
+  "accepted": 34,
+  "refused": 0,
+  "at_stop": 34,
+  "reset_discard": 0,
+  "pending": 0,
+  "samples": {
+    "waveout": {
+      "frames": 34675,
+      "span_ms": 786.281,
+      "internal_zero_ms": 52.812,
+      "hash": "c8243068194f0efe0afe0268f7a21afa5f7ea01bd4894a5676f788a8a41a8f37"
+    },
+    "dma": {
+      "frames": 34674,
+      "span_ms": 786.259,
+      "internal_zero_ms": 52.789,
+      "hash": "8eeb23a69c974d989120b5c2c408541f1a665b325145e093e8b55a9b88009130"
+    },
+    "post_dma": {
+      "frames": 37740,
+      "span_ms": 786.25,
+      "internal_zero_ms": 52.812,
+      "hash": "202e27aefb93831115a3ef5b917b9d6e40cc104ae26398eb6fe83d529148445b"
+    }
+  },
+  "continuous": false,
+  "matched_lcd": 30,
+  "max_gap_ms": 232.91,
+  "concurrent": 7,
+  "goodbye_ms": 45.532,
+  "passed": false
+}

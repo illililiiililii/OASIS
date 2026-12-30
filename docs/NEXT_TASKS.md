@@ -1,5 +1,7 @@
 # 다음 작업
 
+- bound151ce1과 long151pressure1 진행 확인 후 check150_audit 1 Bound. 실차·실폰 출력과 모의 경로 분리.
+
 - burst150ce1의 큰 패킷과 짧은 안내 결합 시험 진행 확인. 2KiB 고부하 거절 주입은 별도 유지.
 
 - Workspace/astra92/look149ce1.out·err와 프로세스 확인 후 정상 종료 시 check144_timing 1 Look. 147·144의 11번 블록 및 영상 간격 비교.

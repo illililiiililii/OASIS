@@ -118,7 +118,9 @@ static int poll92(Projection *v)
     return 1;
 }
 
-#ifdef OASIS_FIXTURE123
+#ifdef OASIS_LAST151
+#include "ce_last151.h"
+#elif defined(OASIS_FIXTURE123)
 #include "ce_commit123.h"
 #elif defined(OASIS_SHORT120)
 #include "ce_short120.h"
