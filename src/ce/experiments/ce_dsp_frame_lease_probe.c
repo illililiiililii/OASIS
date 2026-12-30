@@ -58,7 +58,8 @@ static int present(Fixture *fixture)
 void i30_ce_entry(void)
 {
     I30DspFrameLease lease = {0};
-    if (i30_dsp_frame_begin(&lease, 0) || lease.ticket)
+    if (i30_dsp_frame_begin(&lease, 0) || lease.ticket ||
+        i30_dsp_frame_begin(&lease, -1) || i30_dsp_frame_begin(&lease, 2) || lease.ticket)
         ExitThread(12);
     Fixture fixture = {&lease, i30_dsp_frame_begin(&lease, 1), 0, 0, 0, 1, 0, 0};
     uint32_t ticket = fixture.ticket;
@@ -152,6 +153,8 @@ void i30_ce_entry(void)
     if (i30_dsp_stream_retire(&lease, fixture.ticket, dpb) ||
         !i30_dsp_stream_drain(&lease) || i30_dsp_frame_begin(&lease, 1) ||
         i30_dsp_stream_retire(&lease, fixture.ticket, I30_DSP_DPB_DMA_DONE) ||
+        i30_dsp_stream_retire(&lease, fixture.ticket, ~0U) ||
+        i30_dsp_stream_retire(&lease, fixture.ticket, dpb | I30_DSP_CPU_VISIBLE) ||
         !i30_dsp_stream_retire(&lease, fixture.ticket, dpb) || i30_dsp_frame_begin(&lease, 1))
         ExitThread(8);
 
@@ -167,6 +170,8 @@ void i30_ce_entry(void)
         i30_dsp_frame_can_reuse_input(&failed, fixture.ticket) ||
         present(&fixture) != I30_DSP_FRAME_REJECTED ||
         i30_dsp_stream_retire(&failed, fixture.ticket + 1, all) ||
+        i30_dsp_stream_retire(&failed, fixture.ticket, ~0U) ||
+        i30_dsp_stream_retire(&failed, fixture.ticket, all | (1U << 31)) ||
         i30_dsp_stream_retire(&failed, fixture.ticket, all & ~I30_DSP_DPB_DMA_DONE) ||
         i30_dsp_stream_retire(&failed, fixture.ticket, all & ~I30_DSP_DPB_RETURNED))
         ExitThread(9);
@@ -178,6 +183,31 @@ void i30_ce_entry(void)
         !i30_dsp_stream_retire(&failed, fixture.ticket, all) ||
         i30_dsp_frame_begin(&failed, 1))
         ExitThread(11);
+
+    /* Check the complete event domain, including contradictory evidence.
+     * Each decision uses a fresh copy of the real pre-retirement state. */
+    for (unsigned mode = 0; mode < 2; ++mode) {
+        I30DspFrameLease base = {0};
+        uint32_t id = 0;
+        if (mode) {
+            id = i30_dsp_frame_begin(&base, 1);
+            if (!id || !i30_dsp_frame_quarantine(&base, id)) ExitThread(17);
+        } else if (!i30_dsp_stream_drain(&base)) {
+            ExitThread(18);
+        }
+        unsigned successes = 0;
+        for (unsigned mask = 0; mask < 1024; ++mask) {
+            I30DspFrameLease probe = base;
+            int result = i30_dsp_stream_retire(&probe, id, mask);
+            if (result) {
+                if ((mask & ~all) || (mask & dpb) != dpb || (mode && mask != all) ||
+                    i30_dsp_stream_retire(&probe, id, mask)) ExitThread(19);
+                ++successes;
+            } else if (probe.state != base.state || probe.observed != base.observed ||
+                       probe.ticket != base.ticket) ExitThread(20);
+        }
+        if (successes != (mode ? 1U : 16U)) ExitThread(21);
+    }
 
     OutputDebugStringW(L"Frame lease: DMA, CPU visibility, frame and DPB return, and display fallback passed.\r\n");
     ExitThread(0);

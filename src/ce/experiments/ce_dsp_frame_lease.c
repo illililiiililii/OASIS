@@ -18,7 +18,7 @@ static int current(const I30DspFrameLease *lease, uint32_t ticket)
 
 uint32_t i30_dsp_frame_begin(I30DspFrameLease *lease, int input_device_visible)
 {
-    if (!input_device_visible || lease->state != IDLE || lease->ticket == UINT32_MAX)
+    if (input_device_visible != 1 || lease->state != IDLE || lease->ticket == UINT32_MAX)
         return 0;
     lease->state = ACTIVE;
     lease->observed = 0;
@@ -124,6 +124,11 @@ int i30_dsp_stream_drain(I30DspFrameLease *lease)
 int i30_dsp_stream_retire(I30DspFrameLease *lease, uint32_t ticket, unsigned evidence)
 {
     if (ticket != lease->ticket || (lease->state != DRAINING && lease->state != QUARANTINED))
+        return 0;
+    /* A provider error converted to unsigned can look like every event.
+     * Only attestations in the release domain are valid at teardown. */
+    const unsigned valid = DPB_RELEASE | INPUT_RELEASE | OUTPUT_RELEASE;
+    if (evidence & ~valid)
         return 0;
     unsigned required = DPB_RELEASE;
     if (lease->state == QUARANTINED)

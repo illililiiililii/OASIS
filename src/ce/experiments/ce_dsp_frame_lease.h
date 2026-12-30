@@ -44,7 +44,8 @@ typedef int (*I30DspFrameSink)(void *context, const I30VideoGeometry *geometry,
                                const uint8_t *i420);
 
 /* The provider must establish visibility and ordering for the input buffer
- * before the request can be submitted to the DSP. */
+ * before the request can be submitted to the DSP. Pass exactly 1 only after
+ * success. An error code must not be treated as a visibility guarantee. */
 uint32_t i30_dsp_frame_begin(I30DspFrameLease *lease, int input_device_visible);
 int i30_dsp_frame_observe(I30DspFrameLease *lease, uint32_t ticket, unsigned completion);
 int i30_dsp_frame_can_reuse_input(const I30DspFrameLease *lease, uint32_t ticket);
@@ -60,7 +61,8 @@ int i30_dsp_stream_drain(I30DspFrameLease *lease);
 
 /* Retire a draining or quarantined stream. Report DPB DMA completion and reference
  * return. For a quarantined request also attest both frame buffers. Never
- * reinitialize this lease while a provider can still deliver old events. */
+ * reinitialize this lease while a provider can still deliver old events.
+ * Only DMA completion and reference return bits are valid release evidence. */
 int i30_dsp_stream_retire(I30DspFrameLease *lease, uint32_t ticket, unsigned evidence);
 
 #endif

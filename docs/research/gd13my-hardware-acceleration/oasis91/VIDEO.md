@@ -104,3 +104,10 @@
 
 - [프레임 시험](../../../../src/ce/experiments/ce_dsp_frame_lease_probe.c)에서 권한 거절 0, 오류 -1, DirectDraw 실패와 동시 권한 소실 모두 GDI 호출 0회다. 재진입 금지, 중복 표시 거절, 입력 DMA와 참조 반환, 정상 GDI 전환, DPB 반환 및 격리 조건을 유지했다.
 - `python -B -m check96_frame_permission`으로 ARMv4T 독립 CE 시험을 실행했다. 기존 기본 경로에 phase1-rom.json이 없어 프로젝트 GD13MY_HOME_EXPORTS를 빌드와 실행 양쪽에 지정했다. -Wall -Wextra -Werror로 빌드하여 통과했다. 호출 대상은 모의 함수다. 실제 카메라 선점과 화면 출력을 증명하지 않는다.
+
+### ARM 표시 후보 · 입력 준비와 버퍼 반환 오류값 거부
+
+[소스](../../../../src/ce/experiments/ce_dsp_frame_lease.c) · [독립 시험](../../../../src/ce/experiments/ce_dsp_frame_lease_probe.c) · [결과](lease97.json)
+
+- 기존 검사에 음수 입력 준비 상태와 잘못된 반환 비트를 추가해 ARM에서 각각 종료 12, 첫 문제 수정 후 종료 8로 재현했다. 입력 버퍼 준비는 정확히 1일 때만 새 티켓을 준다. 종료 시 부호 없는 정수로 바뀐 오류값이나 다른 목적의 상태 비트가 섞인 경우 반환 증거로 인정하지 않는다.
+- check96_frame_permission으로 ARMv4T 재빌드 후 정상 종료와 격리 각각 1,024가지 비트 조합을 대조했다. 정상 종료 16개와 격리 1개 조합만 승인했다. 거부 후 상태 보존, 승인 후 이중 반환 차단, 기존 권한 상실과 GDI 전환도 통과했다. PC의 ARM 모의 콜백 시험이며 실제 DSP·운영 드라이버의 발생 빈도와 속도 개선은 측정하지 않았다.

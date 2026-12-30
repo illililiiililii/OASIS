@@ -1,0 +1,7 @@
+{
+  "physical": false,
+  "simulation": "ARM callback doubles",
+  "checks": [
+    "Frame lease: DMA, CPU visibility, frame and DPB return, and display fallback passed."
+  ]
+}

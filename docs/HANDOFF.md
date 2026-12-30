@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · ARM DSP 프레임 후보에서 입력 가시성 및 종료 증거 오류값을 거부한다. lease97.json과 VIDEO.md 참고.
+
 - OASIS 91 · VEHICLE.md에 .061 차량 입력 표와 제조사 자료, 35개 외 확장 후보를 추가했다. 차량 신호 송신·실물 확인 없음.
 
 - OASIS 91 · 개선형 rear91 빌드를 RAM 안에서만 조립해 124개 불변 및 RBMedia 역변환을 확인했다. rear97-build.json 참조. 기존 Matched96A010Media26 진행 상태부터 확인한다.
