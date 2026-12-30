@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC57 panel103ce1 종료 뒤 check103_panel audit 1. 후방은 첫 8쌍과 선점 해제 판정 유지. 2차 복원 비교는 CAMERA.md 참조.
+
 - check103_panel run 1은 trace100ce3와 같은 마스크 0x00f, BelowNormal. 정상 종료 시 check103_panel audit 1, 처음과 완성 화면·지도·음향을 대조. 재빌드 불필요.
 
 - rear102second1 종료 후 check102_return audit. PC57은 원래 FAT 길이를 맞춘 독립 합성 대조용이며 사용자 창에는 적용하지 않는다.
