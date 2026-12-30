@@ -101,6 +101,19 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_combined95_requires_existing_prerequisites(self):
+        from oasis90_fast import driver90,MARK,EVENTS
+        required=dict.fromkeys(('prime','navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)
+        for name in required:
+            with self.assertRaises(ValueError):
+                driver90(**(required|{name:False}),combined=True)
+        event=MARK.search(b'O95 focus combined.')
+        self.assertEqual(EVENTS[event.group()],'request-combined')
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':combined95')
+        self.assertIn('if /i "%~1"=="bt-combined95" goto combined95',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=combined95"','set "OASIS_PC52_PRESENT=event"','goto status'])
+
     def test_prime95_is_a_separate_pc52_trial(self):
         import os
         from unittest.mock import patch

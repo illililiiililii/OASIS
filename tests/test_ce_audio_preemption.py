@@ -29,6 +29,7 @@ class AudioPreemption(unittest.TestCase):
     def test_navigation_focus_on_an_established_external_media_lease(self):
         self.run_arm('ce_navi95.c')
         self.run_arm('ce_navi95.c','-DOASIS_NAVI95')
+        self.run_arm('ce_navi95.c','-DOASIS_NAVI95','-DOASIS_STAGE95','-DOASIS_PRIME95','-DOASIS_COMBINED95')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_inline90_retains_publication_barrier(self):

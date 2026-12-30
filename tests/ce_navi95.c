@@ -33,7 +33,9 @@ int exercise(void)
         .state=STREAMING,.rendered=1,.input_picture=1,.requested_focus=PROJECTED,
         .granted_focus=PROJECTED,.guidance_state=CONFIGURED};
     Projection v=base;
-#ifdef OASIS_NAVI95
+#ifdef OASIS_COMBINED95
+    const unsigned guidance=1;
+#elif defined(OASIS_NAVI95)
     const unsigned guidance=7;
 #else
     const unsigned guidance=2;

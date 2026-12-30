@@ -7,13 +7,15 @@ from host92_video import install, PIN, UY_PIN
 from oasis90_fast import driver90, enroll
 
 
-def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False,retry=False,ready=False,navi=False,prime=False):
+def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False,retry=False,ready=False,navi=False,prime=False,combined=False):
     if not __debug__ or lab.disk_usage(lab.WORK).free < 10 << 30:
         raise ValueError('PC checks required')
     fixture = build(color=packed,packed=packed)
     assert sha256(fixture.data).hexdigest() == (UY_PIN if packed else PIN)
-    usb = driver90(external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry,ready=ready,navi=navi,prime=prime)
-    for kind in ('navigation','media','fallback','transient'):
+    usb = driver90(external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry,ready=ready,navi=navi,prime=prime,combined=combined)
+    assert ('O95 focus navigation.'.encode('utf-16le') in usb) is (navi and not combined)
+    assert ('O95 focus combined.'.encode('utf-16le') in usb) is combined
+    for kind in ('media','fallback','transient'):
         assert (f'O95 focus {kind}.'.encode('utf-16le') in usb) is navi
     assert ('O95 room X.'.encode('utf-16le') in usb) is ready
     assert ('O92 guide 0.'.encode('utf-16le') in usb) is prompt
@@ -28,7 +30,7 @@ def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False,retry=
         with mount(image,parts,sectors,0) as fs:
             assert read_files(fs) == app
         install_renderer(image,parts,sectors,app,profile=52 if carry else 50)
-        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry,ready=ready,navi=navi,prime=prime)
+        enroll(image,parts,sectors,usb_audio=False,external=True,why=why,packed=packed,prompt=prompt,carry=carry,pressure=pressure,retry=retry,ready=ready,navi=navi,prime=prime,combined=combined)
         with mount(image,parts,sectors,0) as fs:
             expected = read_files(fs)
             assert fs.readbytes('/Application/NAVI/i30usb.dll') == usb
@@ -48,7 +50,9 @@ def main(*,why=False,packed=False,prompt=False,carry=False,pressure=False,retry=
 
 if __name__ == '__main__':
     import sys
-    if sys.argv[1:]==['prime']:
+    if sys.argv[1:]==['combined']:
+        main(why=True,packed=True,prompt=True,carry=True,pressure=True,retry=True,ready=True,navi=True,prime=True,combined=True)
+    elif sys.argv[1:]==['prime']:
         main(why=True,packed=True,prompt=True,carry=True,pressure=True,retry=True,ready=True,navi=True,prime=True)
     elif sys.argv[1:]==['navi']:
         main(why=True,packed=True,prompt=True,carry=True,pressure=True,retry=True,ready=True,navi=True)
@@ -65,4 +69,4 @@ if __name__ == '__main__':
     elif len(sys.argv)==1:
         main()
     else:
-        raise ValueError('use no arguments, prompt, carry, pressure, retry, ready, navi or prime')
+        raise ValueError('use no arguments, prompt, carry, pressure, retry, ready, navi, prime or combined')

@@ -1677,6 +1677,10 @@ static int yield_preempted_audio(Projection *video)
     return retire_preempted_audio(video);
 }
 
+#if defined(OASIS_COMBINED95) && (!defined(OASIS_NAVI95) || !defined(OASIS_PRIME95) || defined(I30_DEVICE_BUILD))
+#error PC combined focus requires the guarded navigation and WaveOut trials
+#endif
+
 static int audio_focus(Projection *video, const uint8_t *message, unsigned length)
 {
     uint32_t request = 0, ignored = 0;
@@ -1757,12 +1761,24 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 #elif defined(OASIS_NAVI95)
     /* The peer's navigation-only request is distinct from a generic
      * transient one. Keep the existing refusal and release paths. */
+#ifdef OASIS_COMBINED95
+    /* Respond to the peer's navigation request over its existing BT media
+     * grant. Do not create a media-only lease or send a transport command.
+     * Generic transient requests still use the existing response. */
+    const unsigned navigation_reply95 = 1U;
+#else
+    const unsigned navigation_reply95 = 7U;
+#endif
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ?
-        (request == 1U ? 6U : navigation95 ? 7U : 2U) : 3U, 16, 0};
+        (request == 1U ? 6U : navigation95 ? navigation_reply95 : 2U) : 3U, 16, 0};
     if (video->external91 && video->audio_focused)
         OutputDebugStringW(request == 1U ? L"O95 focus media.\r\n" :
                            request == 2U ? L"O95 focus transient.\r\n" :
+#ifdef OASIS_COMBINED95
+                           navigation95 ? L"O95 focus combined.\r\n" : L"O95 focus fallback.\r\n");
+#else
                            navigation95 ? L"O95 focus navigation.\r\n" : L"O95 focus fallback.\r\n");
+#endif
 #else
     const uint8_t reply[] = {0, 19, 8, video->audio_focused ? (request == 1U ? 6U : 2U) : 3U, 16, 0};
 #endif

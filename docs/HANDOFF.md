@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 09시 09분 KST · live17 bt-navi95에서 정시 안내 중 USB 유지, 자동 재개 실패 후 수동 재생과 출력 복귀 확인. hour95c.json과 SINK92.md 참조. PC52 bt-combined95는 가상 설치 대조 및 ARM 포커스 검산 단계다. arm95combinedFull 실행 중, 중복 금지. 현재 실폰 연결 유지. 실기·차량·물리 DSP·E 보류.
+
 - 08시 56분 KST · 출력 거절이 USB 수신보다 앞서는 9쌍은 SINK92.md와 prior95.json 참조. 실폰 live17 및 보조 창 유지, 프레임·인증 정상. 09시 정시 안내 측정을 앞두고 별도 부팅은 하지 않는다.
 
 - 08시 54분 KST · live17 bt-navi95 실폰 AA에서 수동 재생, 자동 BT 복구, TMAP 이동과 Windows 신호를 확인했다. 인증 유지. 08시 49분 관찰기 정상 종료. SINK92.md와 resume95.json 참조. 실기·차량·물리 DSP·E 쓰기 보류.

@@ -37,14 +37,17 @@ CARRY93 = ('e002ba3087beb11270af56d9e7d3f4dc65f074b52a4ef817f8556698d7771f2e',25
 PRESSURE94 = ('ecec9156797945b79352d719a265311bd2483deaae70c02d885ba71b5d8d5c1f',260096)
 
 
+COMBINED95 = ('3081bfa3f7b44116557904327b1ec1832a96211f2de47b72daaccaa9daab2346',262144)
 PRIME95 = ('0f3b444ceab60bbe3fef1638d14c5a04f4d3acf44133bd06ac8716edd76f0418',262144)
 NAVI95 = ('77c21b8df191f02a4b9f0a0f87b8ff0176de9571417a4d82cc32a8d3eace6a6e',261632)
 READY95 = ('1ea91eae9ecb37db96fc98da05e4473c4caa5cfefc8292f690ebe7b53c5f7d90',260608)
 RETRY94 = ('efe038e2a0e8c79802f24e3ec9f23a77cba88dc3de1a1f34426b67288ec1c2fa',260608)
 
 
-def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False, pressure=False, retry=False, ready=False, navi=False, prime=False):
+def driver90(*, idle=False, external=False, why=False, packed=False, prompt=False, carry=False, pressure=False, retry=False, ready=False, navi=False, prime=False, combined=False):
     from oasis90_drive import WORK
+    if combined and not prime:
+        raise ValueError('PC52 combined focus requires staged playback')
     if prime and not navi:
         raise ValueError('PC52 prompt staging requires navigation focus')
     if navi and not ready:
@@ -65,18 +68,18 @@ def driver90(*, idle=False, external=False, why=False, packed=False, prompt=Fals
         raise ValueError('PC BT exit status only')
     if external and idle:
         raise ValueError('separate comparison builds')
-    file = WORK.parent/('prime95' if prime else 'navi95' if navi else 'ready95' if ready else 'retry94' if retry else 'pressure94' if pressure else 'carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
+    file = WORK.parent/('combined95' if combined else 'prime95' if prime else 'navi95' if navi else 'ready95' if ready else 'retry94' if retry else 'pressure94' if pressure else 'carry93' if carry else 'prompt92' if prompt else 'packed92' if packed else 'why92' if why else 'external91' if external else 'idle' if idle else 'bt')/'stream23/isolated-field-diagnostic-batch/i30usb.dll'
     if file.resolve() != file or not __debug__:
         raise ValueError('PC 드라이버 경로 확인 필요')
     data = file.read_bytes()
-    expected = PRIME95 if prime else NAVI95 if navi else READY95 if ready else RETRY94 if retry else PRESSURE94 if pressure else CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
+    expected = COMBINED95 if combined else PRIME95 if prime else NAVI95 if navi else READY95 if ready else RETRY94 if retry else PRESSURE94 if pressure else CARRY93 if carry else PROMPT92 if prompt else PACKED92 if packed else WHY92 if why else EXTERNAL91 if external else (IDLE90, 259072) if idle else (DRIVER90, 258560)
     if (sha256(data).hexdigest(), len(data)) != expected:
         raise ValueError('PC 드라이버 대조 실패')
     return data
 
 
 def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=False, packed=False, prompt=False, carry=False,
-           pressure=False, retry=False, ready=False, navi=False, prime=False):
+           pressure=False, retry=False, ready=False, navi=False, prime=False, combined=False):
     from check89_live import mount
     from oasis88_package import DYNAMIC
     from phone20 import bench_files
@@ -99,7 +102,7 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
     if why and usb_audio:
         raise ValueError('separate desktop audio path')
     dll = driver90(idle=idle, external=external, why=why, packed=packed, prompt=prompt, carry=carry,
-                   pressure=pressure, retry=retry, ready=ready, navi=navi, prime=prime)
+                   pressure=pressure, retry=retry, ready=ready, navi=navi, prime=prime, combined=combined)
     files = bench_files()
     try:
         names = ('i30-aare-client.pem', 'i30-aare-client-key.pem')
@@ -359,7 +362,7 @@ MAP_MARKS93 = {
     b'O63 shot\r\n':'map-left',
 }
 EVENTS.update({f'O95 focus {kind}.'.encode('ascii'):'request-'+kind
-               for kind in ('media','transient','navigation','fallback')})
+               for kind in ('media','transient','navigation','combined','fallback')})
 EVENTS.update(MAP_MARKS93)
 MARK = re.compile(b'|'.join(map(re.escape, EVENTS)))
 TAIL = max(map(len, EVENTS))-1

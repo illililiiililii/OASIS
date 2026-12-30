@@ -97,7 +97,9 @@ def compact92(path):
     patch(path,[('optimize("O2")))\nvoid i30_bgra_blocks(', 'optimize("Os")))\nvoid i30_bgra_blocks(')])
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False, _prompt92=False, _carry93=False, _pressure94=False, _retry94=False, _ready95=False, _navi95=False, _prime95=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False, _prompt92=False, _carry93=False, _pressure94=False, _retry94=False, _ready95=False, _navi95=False, _prime95=False, _combined95=False):
+    if _combined95 and not _prime95:
+        raise ValueError('PC52 combined focus requires the isolated priming trial')
     if _prime95 and not _navi95:
         raise ValueError('PC-only guidance staging requires navigation focus')
     if _navi95 and not _ready95:
@@ -119,7 +121,7 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _external91 and (not _bt90 or idle62 or not route77 or not strict57):
         raise ValueError('external music requires the isolated enrolled desktop')
     if _bt90 and (not sw88 or _flow89 or _bench89 or
-                  OUT != WORK/('astra90/prime95' if _prime95 else 'astra90/navi95' if _navi95 else 'astra90/ready95' if _ready95 else 'astra90/retry94' if _retry94 else 'astra90/pressure94' if _pressure94 else 'astra90/carry93' if _carry93 else 'astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
+                  OUT != WORK/('astra90/combined95' if _combined95 else 'astra90/prime95' if _prime95 else 'astra90/navi95' if _navi95 else 'astra90/ready95' if _ready95 else 'astra90/retry94' if _retry94 else 'astra90/pressure94' if _pressure94 else 'astra90/carry93' if _carry93 else 'astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
     bus_tail92 = _flow89 == 'drainbus92'
     if bus_tail92:
@@ -473,6 +475,8 @@ void (*GetProcAddressW('''),
                                             define('ce_aa_projection.c','OASIS_NAVI95')
                                             if _prime95:
                                                 define('ce_aa_projection.c','OASIS_STAGE95 OASIS_PRIME95')
+                                                if _combined95:
+                                                    define('ce_aa_projection.c','OASIS_COMBINED95')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
             elif _flow89 in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):
