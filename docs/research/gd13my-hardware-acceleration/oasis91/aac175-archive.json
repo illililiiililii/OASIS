@@ -1,0 +1,120 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "archive_only": true,
+  "driver": "unchanged A010 reference",
+  "limit": 327678,
+  "base": {
+    "updated": {
+      "/application/navi/i30lc50.dll": [
+        1725,
+        1767
+      ]
+    },
+    "rewritten": [
+      14,
+      8
+    ],
+    "archive_delta": 20338,
+    "install": {
+      "header_payload_sha256": [
+        "eca318284c0e2e15842ee61ee2a49cb390890b0fadf74649c48070bb3c62574e",
+        "9cbb8fb12ea4d039e16eaf3dd7864e4f8b0e5063f7d3296a5890a53306ee0f18"
+      ],
+      "bytes": [
+        2568,
+        7585698
+      ]
+    },
+    "rollback": {
+      "header_payload_sha256": [
+        "3901cd94c669bbe876729d0dead4296d3088a05d639aa8d9c12a8300210e1c48",
+        "204e4cffdd87b19b47ad6f48ffaca4cb2edef9092cf943183f311745fca9e587"
+      ],
+      "bytes": [
+        2184,
+        8914636
+      ]
+    },
+    "installed": 125,
+    "restored": 119,
+    "media_retained": true,
+    "stages": {
+      "install": {
+        "peak": 324277,
+        "margin": 3401
+      },
+      "before_release": {
+        "peak": 324265,
+        "margin": 3413
+      },
+      "no_release": {
+        "peak": 329128,
+        "margin": -1450
+      },
+      "conditional_restore": {
+        "peak": 323399,
+        "margin": 4279
+      }
+    }
+  },
+  "enhanced": {
+    "updated": {
+      "/application/navi/i30lc50.dll": [
+        1725,
+        1767
+      ],
+      "/application/navi/gddnavi.exe": [
+        12120,
+        12121
+      ]
+    },
+    "rewritten": [
+      17,
+      11
+    ],
+    "archive_delta": 22685,
+    "install": {
+      "header_payload_sha256": [
+        "308070228a38b6cf9d6e666cfb858af32211c430e514ddf0edab8199de46b0db",
+        "ff8cbcafe69bb8c25070209ba60f22f92a567807e342ff30f96bc45ac9bcb65c"
+      ],
+      "bytes": [
+        2784,
+        10298991
+      ]
+    },
+    "rollback": {
+      "header_payload_sha256": [
+        "2b0c805689563fb39ab1fbcbd7a66d930687f7cc6e4c5f926e459777285323d2",
+        "cd0ba893cbc284c4e141e4aa45c88bb72fe087c47c136d6c24f5a874b9cf4605"
+      ],
+      "bytes": [
+        2400,
+        11415015
+      ]
+    },
+    "installed": 125,
+    "restored": 119,
+    "media_retained": true,
+    "stages": {
+      "install": {
+        "peak": 323426,
+        "margin": 4252
+      },
+      "before_release": {
+        "peak": 321948,
+        "margin": 5730
+      },
+      "no_release": {
+        "peak": 329131,
+        "margin": -1453
+      },
+      "conditional_restore": {
+        "peak": 323402,
+        "margin": 4276
+      }
+    }
+  }
+}
