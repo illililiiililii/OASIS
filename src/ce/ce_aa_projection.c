@@ -1904,7 +1904,11 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94) || I30_PLAYBACK_SLOTS != 4
 #error Only the PC52 four-slot guidance experiment may stage an output block
 #endif
+#ifdef OASIS_DRAIN96
+static const WAVEHDR *owned_prompt_header96(const Projection *v, const I30TrialChannels *c)
+#else
 static const WAVEHDR *prompt_header95(const Projection *v, const I30TrialChannels *c)
+#endif
 {
     const I30Playback *out=v->audio_output;
     if (!v->window || !v->audio_focused || v->output_preempted || v->goodbye_sent ||
@@ -1913,10 +1917,35 @@ static const WAVEHDR *prompt_header95(const Projection *v, const I30TrialChannel
         !c || v->shared_audio!=c || c->ack_failed || c->audio.output_in_progress ||
         c->audio.output_blocked || c->audio.queue.active || !c->audio.streaming[1] ||
         c->audio.session[1]!=v->guidance_session || !prompt_path92(v,c) ||
-        c->pending[1]<PROMPT_DEPTH59-1U || c->pending[1]>PROMPT_DEPTH59 ||
+#ifndef OASIS_DRAIN96
+        c->pending[1]<PROMPT_DEPTH59-1U ||
+#endif
+        c->pending[1]>PROMPT_DEPTH59 ||
         c->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES) return NULL;
     return &out->slots[out->cursor];
 }
+
+#ifdef OASIS_DRAIN96
+static const WAVEHDR *prompt_header95(const Projection *v, const I30TrialChannels *c)
+{
+    return c && c->pending[1]>=PROMPT_DEPTH59-1U ? owned_prompt_header96(v,c) : NULL;
+}
+
+#if !defined(OASIS_RETURNED96) || defined(I30_DEVICE_BUILD)
+#error Serial drain checks are confined to the four-header PC guidance trial
+#endif
+/* No new permission to write. While draining below the pressure threshold,
+ * an occupied slot would only cause a busy result. Preserve the ordinary
+ * retry deadline, without starting a mixer ticket or advancing the cursor. */
+static int draining_busy96(const Projection *v, const I30TrialChannels *c)
+{
+    if (!c || !c->pending[1] || c->pending[1]>=PROMPT_DEPTH59-1U ||
+        v->waiting_header95 || v->priming95 || v->returned96) return 0;
+    const WAVEHDR *head=owned_prompt_header96(v,c);
+    return head && (head->dwFlags&(WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE))==
+                   (WHDR_PREPARED|WHDR_INQUEUE) && i30_projection_surface()==v->window;
+}
+#endif
 
 /* At full USB pressure, hand a single complete successor to the actual
  * WaveOut ring behind its current block. The serial device still consumes
@@ -2496,6 +2525,11 @@ next_block:
         channels->length[0] - channels->offset[0] >= I30_MIX_BLOCK_BYTES &&
         channels->length[1] - channels->offset[1] >= 640U)
         rendered = submit_music_head(video, channels);
+    else
+#endif
+#ifdef OASIS_DRAIN96
+    if (!late_slot && !tail && now>=video->shared_audio_due && draining_busy96(video,channels))
+        rendered = 0;
     else
 #endif
         rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :

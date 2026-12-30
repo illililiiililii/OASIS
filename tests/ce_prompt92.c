@@ -78,6 +78,9 @@ static int packet92(Projection *v)
 static int poll92(Projection *v)
 {
     unsigned before=writes;
+#ifdef TRACE_BUSY96
+    poll_owner96=v;
+#endif
 #ifdef WAVE95
     device.handle=(HWAVEOUT)1;
     device.prepared=(1U<<I30_PLAYBACK_SLOTS)-1U;

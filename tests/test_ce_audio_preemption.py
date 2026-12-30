@@ -526,6 +526,8 @@ class AudioPreemption(unittest.TestCase):
                 if '-DTRACE95' in defines:
                     trace=result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack('<16I',cpu.mem_read(0x10a100,64))
                     if '-DOASIS_RETURNED96' in defines:
+                        if '-DTRACE_BUSY96' in defines:
+                            return trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))+struct.unpack('<12I',cpu.mem_read(0x10a200,48))
                         return trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))
                     return trace
                 return result

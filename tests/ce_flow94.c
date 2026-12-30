@@ -222,6 +222,36 @@ static int check_wait95(Projection *original)
     out.cursor=2;
     copy.pending[1]=6;
     if (prompt_header95(&v,&copy)) return 57;
+#ifdef OASIS_DRAIN96
+    /* A shallow queue never qualifies for priming or early submission. */
+    v.waiting_header95=NULL;
+    for (unsigned depth=1;depth<=6;++depth) {
+        copy.pending[1]=depth;
+        if (!draining_busy96(&v,&copy) || prompt_header95(&v,&copy)) return 73;
+        out.slots[2].dwFlags=WHDR_DONE|WHDR_PREPARED;
+        if (draining_busy96(&v,&copy)) return 74;
+        out.slots[2].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+    }
+#define NO_DRAIN96(field,value,reset) do { field=(value); \
+    if (draining_busy96(&v,&copy)) return 75; field=(reset); } while(0)
+    NO_DRAIN96(out.closing,1,0);
+    NO_DRAIN96(out.prepared,14,15);
+    NO_DRAIN96(copy.pending[0],1,0);
+    NO_DRAIN96(copy.pending[1],0,6);
+    NO_DRAIN96(copy.pending[1],7,6);
+    NO_DRAIN96(copy.ack_failed,1,0);
+    NO_DRAIN96(copy.audio.output_in_progress,1,0);
+    NO_DRAIN96(copy.audio.queue.used[1],0,I30_MIX_BLOCK_BYTES);
+    NO_DRAIN96(v.guidance_session,38,37);
+    NO_DRAIN96(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+    NO_DRAIN96(v.audio_focused,0,1);
+    NO_DRAIN96(v.waiting_header95,&out.slots[2],NULL);
+    NO_DRAIN96(v.returned96,&out.slots[2],NULL);
+    NO_DRAIN96(v.priming95,1,0);
+    NO_DRAIN96(v.output_preempted,1,0);
+#undef NO_DRAIN96
+    v.waiting_header95=&out.slots[2];
+#endif
     copy.pending[1]=8;
     stop_shared_audio(&v,2U);
     if (v.waiting_header95 || v.waited_header95 || v.busy_deadline || copy.pending[1] ||

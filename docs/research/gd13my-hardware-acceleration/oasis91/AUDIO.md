@@ -76,3 +76,11 @@
 - 공통 출력 함수는 기존에도 복사 전 INQUEUE를 검사했다. 그러나 인덱스 검증 전 슬롯에 접근했고 복사 후 순정 표시권 확인 중 헤더 상태가 달라진 경우를 재검사하지 않았다. 한 스레드 소유 규칙을 유지하고, PCM 복사 전과 호출 직전에 같은 핸들·인덱스, 준비 마스크, 종료·초기화 상태, 실제 준비 플래그, 고정 저장소와 3,840바이트 길이를 확인한다. 최초 제출은 DONE 없이 준비된 상태를 허용한다. 점유된 슬롯은 기존 busy 결과로 반환한다. 성공한 제출에서만 커서가 바뀐다.
 - ARM WinMM 모의 드라이버에서 제출 직전 상태 변화 9종, 범위 밖 커서, 다른 슬롯으로 향하는 데이터 포인터, 이어지는 정상 제출을 검사했다. 3슬롯·4슬롯의 기존 믹서, 선점, 지연 종료 및 회수 시험과 제품 빌드 조건의 포커스 시험 등 5건 통과. 재현은 test_ce_audio_preemption.AudioPreemption의 test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases, test_extended_output_ring_preserves_driver_ownership, test_device_pcm_backpressure_and_revoke, test_native_pcm_and_focus_after_stock_preemption, test_rejected_video_worker_revocation_releases_only_its_audio이다.
 - 이 변경은 제품 소스에 들어갔지만 기존 A009·A010 파일은 갱신하지 않았다. 모의 시험에서 실제 운행 중 중복 재생이나 연결 종료 원인을 입증한 것은 아니다. 실기 WaveOut의 헤더 플래그와 선점·해제, 정상 음향 출력은 별도 검증이 필요하다.
+
+## PC 독립 안내음 후보 · 대기열이 줄어든 뒤의 버퍼 점유
+
+[36개 대조](drain96.json) · [ARM 입력과 대조 조건](../../../../tests/check96_drain.py) · [Windows CE의 반환 알림 의미](https://learn.microsoft.com/en-us/previous-versions/windows/embedded/aa452455%28v%3Dmsdn.10%29)
+
+- 4ms 재개와 121ms의 직렬 출력 지연에서 2,724ms에 아직 9ms 남은 버퍼로 제출을 시도했다. 108블록 처리 후 대기열이 6개여서 기존 7~8개 선확인 범위 밖이었다. 하위 계층에서 거부했고 중복 재생 증거는 없다. 버퍼 반환 알림 모의 후보도 이 조건에서 실패해 별도 로그와 패치를 Workspace/astra92/notify96-research 및 notify96a에 보관하고 적용을 보류했다.
+- OASIS_DRAIN96은 해당 안내음만 있고 대기열 1~6개, 동일 창·포커스·세션·전체 블록 조건에서 점유된 헤더를 확인하면 믹서 티켓을 만들지 않고 원래 거절 뒤의 대기 처리를 수행한다. 기존 고압력 조기 제출 조건은 확장하지 않았다. 전후 36조건에서 점유 버퍼로의 하위 제출 시도 23→0, 각 조건의 수락량·ACK·표본·대기 시간·첫 포화 상태는 그대로다. 34건은 40 / 40 / 128로 끝났다. 48ms와 4·99회 거절은 13 / 5 / 17로 멈췄다. 16,384바이트가 남는다. 연결 종료 해결로 기록하지 않는다.
+- 재현은 `python -B -m check96_drain`이다. `build92_prompt drain`은 공통 WaveOut 보강 **전**의 격리형으로 빌드한 264,704바이트, SHA-256 2949b417cf96fdd82e646fa5b3677324cb0675c8ae45648a54cad0cba1baf182다. GCC의 wchar_t 링크 경고가 남았다. 이 빌드를 런처나 펌웨어에 연결하지 않았다. 이후 제품 공통 보강은 8d27bd04다.

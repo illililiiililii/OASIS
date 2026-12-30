@@ -152,6 +152,9 @@ MMRESULT i30_playback_release(I30Playback *out)
 /* Deterministic serial WaveOut consumer. Never release a submitted buffer
  * until every preceding 20ms block and this block have been consumed. */
 static uint32_t free93[I30_PLAYBACK_SLOTS],end93,busy93;
+#ifdef TRACE_BUSY96
+static Projection *poll_owner96;
+#endif
 #endif
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
@@ -167,6 +170,18 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 #ifdef OASIS_TEST_SLOTS93
     if (out!=&device || out->cursor>=I30_PLAYBACK_SLOTS) return MMSYSERR_INVALHANDLE;
     if (free93[out->cursor]>now) {
+#ifdef TRACE_BUSY96
+        if (!busy93) {
+            const Projection *v=poll_owner96;
+            const I30TrialChannels *c=v->shared_audio;
+            volatile uint32_t *r=(volatile uint32_t *)0x10a200;
+            r[0]=now; r[1]=free93[out->cursor]; r[2]=writes; r[3]=out->cursor;
+            r[4]=out->slots[out->cursor].dwFlags; r[5]=c->pending[1];
+            r[6]=c->audio.queue.used[1]; r[7]=v->shared_audio_time;
+            r[8]=v->shared_audio_due; r[9]=v->busy_deadline;
+            r[10]=v->waiting_header95!=NULL; r[11]=v->priming95;
+        }
+#endif
         ++busy93;
         return WAVERR_STILLPLAYING;
     }
