@@ -16,8 +16,10 @@ PROBE = CODE.replace('av98_picture','av99_picture').replace(
 
 
 class Linked(Native):
+    probe = PROBE
+
     def __init__(self,reader,data,start):
-        Trial.__init__(self,PROBE)
+        Trial.__init__(self,self.probe)
         self.reader = reader
         self.start,self.size = start,len(data)
         self.cpu.mem_write(PACK,data)
@@ -41,13 +43,19 @@ def run():
     before,after,base = make()
     assert sha256(base.data).hexdigest() == PIN
     data = build(base,xor)
-    rows = verify(data,PIN99,base)
-    assert len(data) == 2173163 and len(rows) == 2618
+    return review(before,after,base,data,PIN99,2173163,Linked)
+
+
+def review(before,after,base,data,digest,expected_bytes,consumer):
+    if not __debug__ or sha256(base.data).hexdigest()!=PIN:
+        raise ValueError('require original verified directory')
+    rows = verify(data,digest,base)
+    assert len(data) == expected_bytes and len(rows) == 2618
     files = stock()
     assert sha256(files['gFile.dll']).hexdigest() == GFILE
     assert sha256(files['zlibce600.dll']).hexdigest() == ZLIB
     reader = Reader(files)
-    trial = Linked(reader,data,base.start)
+    trial = consumer(reader,data,base.start)
     _,records = resources(before)
     assert len(base.pictures) == 646 and not PROTECTED.intersection(base.pictures)
     result = bytearray(before)
@@ -111,7 +119,7 @@ def run():
     header = Path(__file__).resolve().parents[1]/'src/ce/experiments/atlas98.h'
     return dict(physical=False,installed=False,virtual_ce=False,arm=True,gfile=GFILE,zlib=ZLIB,
                 header=sha256(header.read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
-                pack=PIN99,original=reserve(len(base.data)),linked=reserve(len(data)),
+                pack=digest,original=reserve(len(base.data)),linked=reserve(len(data)),
                 output=sha256(result).hexdigest(),images=len(base.pictures),bytes_checked=total,
                 scratch=MAX,extra_decoded_bytes=extra,extra_calls=linked,total_calls=count,
                 source_checks=5236,protected=sorted(PROTECTED),invalid_scratch=10,

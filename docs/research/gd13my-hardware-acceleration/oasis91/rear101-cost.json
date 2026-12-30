@@ -1,0 +1,37 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "model": "A32 translated block units, including callback stubs",
+  "order": [
+    "prior",
+    "direct",
+    "direct",
+    "prior"
+  ],
+  "prior": {
+    "images": 72,
+    "output": "d5a938dc873c3a17961c8bcb011cb4bc0bca340f32bd08ea022c3639f75765a8",
+    "calls": 293,
+    "checks": 528,
+    "crc": 67966836,
+    "inflate": 65604925,
+    "reader": 6012925,
+    "total": 139584686
+  },
+  "direct": {
+    "images": 72,
+    "output": "d5a938dc873c3a17961c8bcb011cb4bc0bca340f32bd08ea022c3639f75765a8",
+    "calls": 264,
+    "checks": 528,
+    "crc": 67966836,
+    "inflate": 60013818,
+    "reader": 4590393,
+    "total": 132571047
+  },
+  "difference": {
+    "reader": -1422532,
+    "crc": 0,
+    "inflate": -5591107,
+    "total": -7013639
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "installed": false,
+  "baseline": "f919b9a54618f9a82f8536588db5b5b8c27b976d61f068904264ee4891c3f7c5",
+  "probe_bytes": 1768,
+  "iterations": 5,
+  "profiles": {
+    "ordered": {
+      "sha256": "0bb0fc026565cf00344925557bcfbbcde7486ff112859c9b38a2f7525f0dc4b1",
+      "bytes": 2035236,
+      "linked": 420,
+      "rows": 2618,
+      "consent": {
+        "requests": 72,
+        "matched": 72,
+        "streams": 293,
+        "decoded_bytes": 8208412,
+        "stream_bytes": 178981,
+        "unique_payload_sectors": 269,
+        "links": 29,
+        "extra_xor": 812080
+      },
+      "rear": {
+        "requests": 3,
+        "matched": 0,
+        "streams": 0,
+        "decoded_bytes": 0,
+        "stream_bytes": 0,
+        "unique_payload_sectors": 0,
+        "links": 0,
+        "extra_xor": 0
+      },
+      "budget": [
+        1279,
+        280,
+        2764,
+        309
+      ]
+    },
+    "direct": {
+      "sha256": "ac3cdaa745f15097236b80afcd6c1583c696361c72d3882c66684e6402e84d8d",
+      "bytes": 2048739,
+      "linked": 391,
+      "rows": 2618,
+      "consent": {
+        "requests": 72,
+        "matched": 72,
+        "streams": 264,
+        "decoded_bytes": 7396332,
+        "stream_bytes": 171252,
+        "unique_payload_sectors": 284,
+        "links": 0,
+        "extra_xor": 0
+      },
+      "rear": {
+        "requests": 3,
+        "matched": 0,
+        "streams": 0,
+        "decoded_bytes": 0,
+        "stream_bytes": 0,
+        "unique_payload_sectors": 0,
+        "links": 0,
+        "extra_xor": 0
+      },
+      "budget": [
+        1253,
+        254,
+        2738,
+        283
+      ]
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · AV101 직접형 산출물은 astra92/av101-direct.pc에만 있다. ARM 비용과 재현 절차는 oasis91/CAMERA.md. PC READY 보류, 실제 적용 전 검증 필요.
+
 - check101_video 두 ARM 모의 시험 통과. 기존 안내 실패 전후 독립 영상 처리와 실패 전달을 확인. oasis91/AUDIO.md 참조. 사용자 창·휴대폰 연결 보존.
 
 - OASIS 91 · check101_select 메모리 검증과 복원 거절 경계는 oasis91/CAMERA.md. 기존 확인된 A010과 새 구성의 승인 조건 분리. 두 번째 정상 복원 준비 독립 시험 진행 중.
