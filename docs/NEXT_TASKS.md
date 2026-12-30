@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 개선형과 두 복원본의 첫 DMA 및 전경 복사 구간을 check96_copy_window로 구분해 확인한다.
+
 - 후방 시험과 겹치지 않게 check96_route_session card 1 및 check96_route_report card 1로 홈 이번 연결 행을 확인한다. 기존 사용자 창과 원본 PC53은 유지한다.
 
 - Workspace/astra92/rear96matcheda010enhanced1 종료 시 check96_matched Matched96A010Enhanced26. 이후 Matched96A010UndoBase26 및 Matched96A010UndoEnhanced26을 순서대로 검증한다.

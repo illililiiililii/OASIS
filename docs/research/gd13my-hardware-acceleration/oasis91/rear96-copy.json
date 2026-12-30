@@ -1,0 +1,53 @@
+[
+  {
+    "profile": "stock",
+    "draw": "98a5ec35af3a27d667501b9a93419251ec90aef953dae48c00a7cf180975e42e",
+    "verdict": "FAIL missing acquisition evidence",
+    "first_dma": 58204,
+    "owner": 55238,
+    "to_message": 7345,
+    "message_to_copy": 16447,
+    "copy_start": 79030,
+    "copy_end": 80838,
+    "copy_ticks": 1808,
+    "full": 81278,
+    "overlap": []
+  },
+  {
+    "profile": "base",
+    "draw": "37035df9a8f64b429363ed650fb85d23822e963b5e4440fcb9baf30687a3e352",
+    "verdict": "FAIL unverified LCD",
+    "first_dma": 63449,
+    "owner": 37570,
+    "to_message": 28243,
+    "message_to_copy": 16888,
+    "copy_start": 82701,
+    "copy_end": 84582,
+    "copy_ticks": 1881,
+    "full": 86523,
+    "overlap": [
+      {
+        "seq": 7,
+        "edge": "dma",
+        "elapsed": 413,
+        "copied": [
+          179,
+          192
+        ],
+        "warning": 8005,
+        "guide": 0
+      },
+      {
+        "seq": 7,
+        "edge": "w1c",
+        "elapsed": 422,
+        "copied": [
+          180,
+          0
+        ],
+        "warning": 8005,
+        "guide": 0
+      }
+    ]
+  }
+]
