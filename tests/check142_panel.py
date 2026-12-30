@@ -56,7 +56,24 @@ def inspect(n):
     markers=view['audio']
     assert markers['guide']==12 and markers['video']==42 and markers['video_during_prompt_and_tail']>0
     assert markers['peer']['automatic_resume_tested'] is False
-    return dict(**view,layout=data['renderer']['lease141'],blocks=rows,
+    # The displayed duration is rounded to 0.001 ms. A single sample at
+    # 44.1 kHz is 0.0226757... ms. Apply the existing one-frame bound to
+    # the original sample indices rather than that rounded number.
+    from array import array
+    import wave
+    with wave.open(str(folder/'synthetic.wav'),'rb') as f:
+        output=f.readframes(f.getnframes())
+    spans={}
+    for src,pcm in [('waveout',(folder/'pilot44100.pcm').read_bytes()),
+                    ('dma',(folder/'bus44100.pcm').read_bytes()),('post_dma',output)]:
+        signal=markers[src]
+        assert sha256(pcm).hexdigest()==signal['sha256']
+        frames=array('I',pcm)
+        assert frames.itemsize==4 and len(frames)==signal['frames']
+        nonzero=[i for i,x in enumerate(frames) if x]
+        spans[src]=nonzero[-1]-nonzero[0]+1
+        assert round(1000*spans[src]/signal['rate'],3)==signal['span_ms']
+    return dict(**view,active_frames=spans,layout=data['renderer']['lease141'],blocks=rows,
                 submitted=timing['submitted'],refused=timing['refused'],
                 reset_discard_bytes=data['capture']['reset_discard_bytes'],goodbye_ms=timing['goodbyems'])
 
@@ -65,7 +82,7 @@ def audit(n):
     view=inspect(n)
     for src in ('waveout','dma','post_dma'):
         signal=view['audio'][src]
-        assert signal['internal_zero_frames']==0 and abs(signal['span_ms']-240)<=1000/signal['rate'],src
+        assert signal['internal_zero_frames']==0 and abs(1000*view['active_frames'][src]-240*signal['rate'])<=1000,src
     return view
 
 
