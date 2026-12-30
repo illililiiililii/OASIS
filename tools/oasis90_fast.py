@@ -470,6 +470,20 @@ class Live:
             self.park95_observe('attach')
         super().reconnect_from_panel()
 
+    # Only the PC ring trial reads these already accumulated mixer counters.
+    # They describe generated blocks, not the sound heard from a speaker.
+    observe_wave95 = False
+    previous_wave95 = None
+
+    def measure_wave95(self,now,sound):
+        fields=('dma_media_bytes','dma_guidance_bytes','guest_buffers','source_span_frames',
+                'partial_blocks','padded_frames','audible_blocks','host_blocks',
+                'dropped_source_frames','reset_discard_bytes','output_errors')
+        row=tuple(sound.get(key,0) for key in fields)
+        if row!=self.previous_wave95:
+            self.previous_wave95=row
+            metric('wave95',round(now-self.boot_started,3),*row)
+
     meter90 = 0
     checked90 = 0
     length90 = -1
@@ -639,6 +653,8 @@ class Live:
         stats = tuple(sum(phase[k] for phase in labs.values()) for k in ('polls', 'frames', 'capture_seconds'))
         counts = self.counts90 or Counter()
         sound = self.audio_output.snapshot()
+        if self.observe_wave95:
+            self.measure_wave95(now,sound)
         if self.video92 is not None:
             video = self.video92
             if getattr(video,'packed',False):

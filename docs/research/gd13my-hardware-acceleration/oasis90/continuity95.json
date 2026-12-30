@@ -1,0 +1,113 @@
+{
+  "offsets": [
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "cases": [
+    {
+      "guest": 16,
+      "period": 3,
+      "endpoint_period_ms": 10.0,
+      "observations": {
+        "span_ms": 3763.19,
+        "reads": 345,
+        "ce": 242,
+        "endpoint": 95,
+        "simultaneous": 95,
+        "overlap_by_sample_offset": [
+          92,
+          95,
+          95,
+          95,
+          95,
+          95,
+          95,
+          95,
+          93,
+          81,
+          67,
+          55,
+          46
+        ],
+        "median_poll_ms": 10.429,
+        "max_poll_ms": 31.838,
+        "gaps": 19,
+        "gaps_over_100ms": 14,
+        "longest": {
+          "span_ms": 456.583,
+          "absent": 42,
+          "absent_span_ms": 435.62,
+          "ce_only": 9,
+          "max_poll_ms": 18.249
+        }
+      },
+      "whole_window": {
+        "seconds": 235.025,
+        "media_bytes": 216320,
+        "guide_bytes": 0,
+        "host_blocks": 78,
+        "host_block_ms": 20,
+        "output_errors": 0
+      },
+      "acoustic_measurement": false
+    },
+    {
+      "guest": 17,
+      "period": 5,
+      "endpoint_period_ms": 10.0,
+      "observations": {
+        "span_ms": 4702.521,
+        "reads": 435,
+        "ce": 319,
+        "endpoint": 106,
+        "simultaneous": 106,
+        "overlap_by_sample_offset": [
+          104,
+          106,
+          106,
+          106,
+          106,
+          106,
+          106,
+          106,
+          106,
+          98,
+          83,
+          70,
+          62
+        ],
+        "median_poll_ms": 10.514,
+        "max_poll_ms": 33.35,
+        "gaps": 25,
+        "gaps_over_100ms": 13,
+        "longest": {
+          "span_ms": 344.477,
+          "absent": 31,
+          "absent_span_ms": 322.716,
+          "ce_only": 9,
+          "max_poll_ms": 16.055
+        }
+      },
+      "whole_window": {
+        "seconds": 240.05,
+        "media_bytes": 266240,
+        "guide_bytes": 0,
+        "host_blocks": 96,
+        "host_block_ms": 20,
+        "output_errors": 0
+      },
+      "acoustic_measurement": false
+    }
+  ]
+}

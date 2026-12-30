@@ -290,6 +290,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         if edition=='bt-status':
             from oasis90_fast import MapReturn93
             guest.map_return93=MapReturn93(messages)
+            guest.observe_wave95=ring_trial(edition)
             guest.park95_enabled=not phone.parallel_inventory or phone.rejoin_inventory
         fm_powerup(guest.micom)
         guest.stock_renderer = v.GuestGL(guest, lab.NAV, backend=None if edition == 'reference' else 'auto')
