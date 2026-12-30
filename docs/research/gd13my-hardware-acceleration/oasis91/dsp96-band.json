@@ -1,0 +1,12 @@
+{
+  "physical": false,
+  "compiler": "ARM GNU, reference intrinsic semantics",
+  "source": "cf66989456a8749e269ce221ef8ad41328de4372273a5993cfba582708c63e3b",
+  "frames": 7,
+  "decoded": 4,
+  "compared_bytes": 5376000,
+  "output": "7c964f60e7eeb485a54868a8455bf55aad89c8f00ec175bed5eb7e10e45ade68",
+  "invalid": 23,
+  "quarantines": 9,
+  "cache_calls_per_frame": 3
+}
