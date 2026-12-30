@@ -107,6 +107,21 @@ def ahead_trial(edition):
             and not os.environ.get('OASIS_PC52_SCAN') and not os.environ.get('OASIS_PC52_REAR'))
 
 
+def planes_trial(edition):
+    if not os.environ.get('OASIS_PC52_PLANES'):
+        return False
+    if os.environ['OASIS_PC52_PLANES']!='mf96' or not ahead_trial(edition):
+        raise ValueError('전용 PC52 복호 시험 설정을 확인하세요.')
+    return True
+
+
+def desktop_video(guest,fixture,packed,planes,device):
+    if planes and not packed:
+        raise ValueError('PC52 UYVY 출력이 필요합니다.')
+    return device(guest,fixture,desktop=True,color=packed,packed=packed,
+                  direct_desktop=packed,plane_trial=planes)
+
+
 def ring_trial(edition):
     return ahead_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ring95'
 
@@ -207,6 +222,11 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         phone = None
         fixture = None
         packed = edition in PACKED
+        planes = planes_trial(edition)
+        if planes:
+            # Resolve the system export before the first phone request.
+            from planes96 import system_copy
+            system_copy()
         if edition in PLANAR:
             from build92_host import build
             from host92_video import install as install_fixture, VideoDevice
@@ -307,8 +327,9 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             if fixture is not None:
                 from oasis92_fault import fault_registers
                 stack.enter_context(fault_registers(guest))
-                service = VideoDevice(guest,fixture,desktop=True,color=packed,packed=packed,
-                                      direct_desktop=packed)
+                service = desktop_video(guest,fixture,packed,planes,VideoDevice)
+                if planes:
+                    metric('planes96','MF-I420')
                 stack.callback(service.dispose)
                 guest.video92 = service
             setup(stack, guest, messages, v.GUEST_TICKS_PER_SECOND, service=service)

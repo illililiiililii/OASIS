@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [PC52 별도 영상 경로](research/gd13my-hardware-acceleration/oasis91/VIDEO.md) OASIS90.cmd bt-planes96. 실폰 live18 유지. 동일 장치로 추가 실행하지 않는다.
+
 - 91 · [동일한 후진 입력](research/gd13my-hardware-acceleration/oasis91/CAMERA.md)에서 PC52 개선형 기존 배치 30.594482초, Media20 2.240295초. 두 경우 모두 첫 8회 실패.
 
 - 91 · [PC52 재검증](research/gd13my-hardware-acceleration/oasis91/CAMERA.md) Media20. 1~3번째 검정, 4번째 일부, 5번째 전체. 실폰 창과 분리했다.

@@ -4,6 +4,7 @@ cd /d "%~dp0"
 set "PYTHONPATH=%CD%\tools;%CD%\tests;%CD%\src"
 set "PYTHONUTF8=1"
 set "OASIS_PC52_REAR="
+set "OASIS_PC52_PLANES="
 set "OASIS_PC52_SCAN="
 set "OASIS_PC52_GUIDE="
 set "OASIS_PC52_PRESENT="
@@ -20,6 +21,7 @@ if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
 if /i "%~1"=="bt-media95" goto media95
+if /i "%~1"=="bt-planes96" goto planes96
 if /i "%~1"=="bt-ahead96" goto ahead96
 if /i "%~1"=="bt-ring95" goto ring95
 if /i "%~1"=="bt-combined95" goto combined95
@@ -63,6 +65,9 @@ exit /b
 :media95
 set "OASIS_PC52_REAR=media95"
 goto queue95
+:planes96
+set "OASIS_PC52_PLANES=mf96"
+goto ahead96
 :ahead96
 set "OASIS_PC52_GUIDE=ahead96"
 set "OASIS_PC52_PRESENT=event"
