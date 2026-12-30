@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · astra92/pref98fast3.out, .err의 PC54 run 3 진행 확인. run 2도 시각 검증 실패. check98_atlas 646개 ARM 검산 완료.
+
 - OASIS 91 · 복원본 단일 배치 검산 완료. astra92/pref97manual2.out과 .err에서 PC54 단독 재시도 확인. 중복 실행 금지.
 
 - OASIS 91 · rear97-space.json에서 콜드 상태 9개 조사. Matched97A010UndoLinear26은 astra92/rear97undolinear1.out에서 계속 진행, 사용자 창 보존.

@@ -1,0 +1,20 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "arm": true,
+  "zlib": "host model",
+  "pack": "b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0",
+  "images": 646,
+  "pixels_bytes": 72819484,
+  "unpacks": 1928,
+  "direct_bytes": 25479572,
+  "xor_bytes": 28969688,
+  "copy_bytes": 18370224,
+  "original_copy_avoided": 54449260,
+  "output": "360c3cbc5609e8b636ca50d1f01c2cf4cf6b25b303877ba3c60988ab71859818",
+  "rejected": 44,
+  "late_blocks": 16,
+  "late_streams": 16,
+  "recovered": true,
+  "source": "1ccfc5051f6b78896c2f9c29f1981bd2a6e0dfe8e0a323206993a73bda509dfb"
+}
