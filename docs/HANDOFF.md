@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 171 · 도구에 기존 SW 복호기 2개와 경로·함수명 9개 대조 추가. 가상 CE 1701과 inventory171a 진행 중.
+
 - 169 · 기본형·개선형 APP RAM 검산, CAMERA.md와 inventory169-archive.json 참조. 168은 용량 대조용이며 A010 복호기 연계판과 구분.
 
 - 1662 · PC63 두 부팅 간 DiskA3 설정 인계, BT→다음 USB→새 세션 USB 표시 확인. FEATURES.md, controls166-usb.png 참조.
