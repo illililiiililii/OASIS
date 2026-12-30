@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [11시 무음 안내](research/gd13my-hardware-acceleration/oasis91/AUDIO.md)에서 집계 시작 위치 20종을 확인했다. 현재 실폰 연결 유지.
+
 - 91 · [11시 안내음 실폰 관찰](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). live18 유지. 40.543초 자동 재개 실패, 직접 누른 뒤 2.697초에 출력 재감지.
 
 - 91 · [PC 복호 평면 전송 실험](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). 5,184장 일치 및 192세션 자원 반환. PC52 기본 동작 유지.

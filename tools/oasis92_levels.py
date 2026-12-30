@@ -324,7 +324,15 @@ def quiet_after_ce(rows):
             return False
         bits=rows[i][1]
         if any(bits):
-            return bits.count(5)>=2 and not any(v&2 for v in bits)
+            if bits.count(5)>=2 and not any(v&2 for v in bits):
+                return True
+            # A 20-read boundary can split the last paired sample and
+            # a single BT-only tail. Never count either as a confirmed
+            # previous interval. Require the adjacent, still paired row.
+            if i<1 or tuple(bits) not in ((1,)+(0,)*19,(5,1)+(0,)*18,(5,)+(0,)*19):
+                return False
+            prior=rows[i-1][1]
+            return prior[-1]==5 and prior.count(5)>=2 and all(x in (0,1,5) for x in prior)
         i-=1
     return False
 
@@ -347,7 +355,7 @@ def hint(counts,rows=()):
     if counts['device']>=2:
         return '기본 출력에 신호가 있습니다. BT 음악과 가상 CE 출력은 확인되지 않았습니다.'
     if not (counts['bt'] or counts['ce'] or counts['device']) and quiet_after_ce(rows):
-        return 'BT와 가상 CE 신호가 차례로 감지된 뒤 조용합니다. AA에서 재생 상태를 확인하세요.'
+        return 'BT와 가상 CE 신호가 차례로 감지됐습니다. 음악이 멈췄다면 AA에서 재생 상태를 확인하세요.'
     return '재생 중에도 조용하면 휴대폰의 출력 기기와 재생 상태를 확인하세요.'
 
 PLANS={'external':'설정   BT 음악 / USB 안내','bt':'BT 수신기'}

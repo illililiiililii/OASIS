@@ -46,7 +46,7 @@ def check(source=None):
             w['note']=max(w['note'],view.note.winfo_reqwidth()+32)
             labels[word]+=1
         if source is not None:
-            if source not in ('periods4','outputs18','outputs19','outputs20'):
+            if source not in ('periods4','outputs18','outputs19','outputs20','outputs23'):
                 raise ValueError('use a known PC52 bit trace')
             path=Path(__file__).resolve().parents[2]/'Workspace/astra92'/(source+'.out')
             for row in map(json.loads,path.read_bytes().splitlines()):
@@ -59,6 +59,8 @@ def check(source=None):
         assert labels and max(w.values())<=675,w
         if source=='outputs19':
             assert quiet==list(range(175,196)),quiet
+        if source=='outputs23':
+            assert quiet==list(range(177,197)),quiet
         view.stop('측정 중지','')
         assert not view.trace and not view.path.cget('text')
         print(json.dumps(dict(source=source,windows=sum(labels.values()),width=w,labels=labels,quiet=quiet),ensure_ascii=False))

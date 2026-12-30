@@ -54,6 +54,22 @@ class TestPath(unittest.TestCase):
         old.add(1,4,5,(0,)*20)
         self.assertFalse(quiet_after_ce(old.rows))
 
+    def test_split_last_bt_interval_before_ce(self):
+        def check(first,edge,rest=2):
+            past=Recent()
+            rows=[first,edge]+[(0,)*20]*rest+[(6,)*20,(0,)*20,(0,)*20]
+            for i,row in enumerate(rows):
+                past.add('fixed',i,i+1,row)
+            return quiet_after_ce(past.rows)
+        for edge in ((5,1)+(0,)*18,(1,)+(0,)*19,(5,)+(0,)*19):
+            for gap in range(3):
+                self.assertTrue(check((5,)*20,edge,gap))
+            self.assertFalse(check((5,)*20,edge,3))
+            for prior in ((1,)*19+(5,),(5,)*19+(0,),(5,4)+(5,)*18,(5,7)+(5,)*18):
+                self.assertFalse(check(prior,edge))
+        for edge in ((0,1),(1,1),(5,4),(1,5),(5,2),(0,5),(5,7)):
+            self.assertFalse(check((5,)*20,edge+(0,)*18))
+
     def test_missed_samples_never_masked(self):
         for a,b in product(range(8), repeat=2):
             for n in (1,4,10,19):
