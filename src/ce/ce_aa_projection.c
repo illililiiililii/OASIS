@@ -1,4 +1,14 @@
 #include "ce_aa_projection.h"
+#ifdef I30_DEVICE_ROUTE_STATUS
+#if !defined(I30_DEVICE_BUILD) || !defined(I30_USB_GUIDANCE) || !defined(I30_RUNTIME_ACCELERATION) || \
+    !defined(I30_VIDEO_WORKER) || defined(OASIS_FUSION58) || defined(OASIS_EXTERNAL91)
+#error Device status needs the native USB guidance and SW worker profile
+#endif
+#define OASIS_STATUS61 1
+#define OASIS_ROUTE77 1
+#define OASIS_LEASE78 1
+#define OASIS_ROUTE96_PUBLISH 1
+#endif
 #ifdef OASIS_IDLE62
 #include "experiments/idle62.h"
 #endif
@@ -146,6 +156,7 @@ typedef struct Projection {
 #error Fusion requires the synchronous PC VID1 receiver
 #endif
     unsigned alternate58, shown58, params58, ready58;
+#endif
 #ifdef OASIS_STATUS61
     CE_HANDLE link61, mode61;
 #ifdef OASIS_ROUTE77
@@ -156,7 +167,6 @@ typedef struct Projection {
 #endif
 #ifdef OASIS_IDLE62
     Idle62 quiet;
-#endif
 #endif
 #endif
 #endif
@@ -335,6 +345,14 @@ static void clear61(CE_HANDLE *handle)
 static CE_HANDLE publish61(const CE_WCHAR *name)
 {
     CE_HANDLE h = CreateEventW(0, 1, 0, name);
+#ifdef I30_DEVICE_ROUTE_STATUS
+    /* A live publisher or an overlapping observer already holds this
+     * name. Never signal or reset an event that belongs to someone else. */
+    if (h && GetLastError() == CE_ERROR_ALREADY_EXISTS) {
+        CloseHandle(h);
+        return 0;
+    }
+#endif
     if (h && !SetEvent(h)) {
         CloseHandle(h);
         return 0;
@@ -357,6 +375,30 @@ static void wave_lease77(Projection *v)
     }
 }
 #endif
+#endif
+
+#ifdef I30_DEVICE_ROUTE_STATUS
+/* Observation only. The ordinary product mixer has no split guidance
+ * route. Publish the monitor last and withdraw it first on teardown. */
+static void begin_route165(Projection *video)
+{
+    const CE_WCHAR *name = music_path96(video->playback, video->usb_audio, 0);
+    video->link61 = publish61(L"OASIS.61.Service");
+    if (!video->link61 || !name) return;
+    video->route96 = publish61(name);
+    if (!video->route96) return;
+    video->monitor77 = publish61(L"OASIS.77.Monitor");
+    if (!video->monitor77) clear61(&video->route96);
+}
+
+static void observe_frame165(Projection *video, int rendered, int can_paint)
+{
+    if (!can_paint || video->granted_focus != PROJECTED || video->acceleration != I30_ACCEL_SOFTWARE)
+        clear61(&video->mode61);
+    else if (rendered > 0 && video->link61 && !video->mode61 && video->window &&
+             i30_projection_surface() == video->window)
+        video->mode61 = publish61(L"OASIS.61.SW");
+}
 #endif
 
 #if I30_AA_DIAGNOSTICS
@@ -3951,6 +3993,9 @@ static int paint_packet(const I30SecureChannel *wire, Projection *video, unsigne
         FIELD_EVENT(video, "video_packet_error", code, length - prefix);
         return 0;
     }
+#ifdef I30_DEVICE_ROUTE_STATUS
+    observe_frame165(video, rendered, can_paint);
+#endif
     if (rendered > 0) {
 #ifdef I30_FIELD_DIAGNOSTICS
         video->diag_presented += (unsigned)rendered;
@@ -4289,7 +4334,9 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
         video.local_exit = 0;
     }
 #endif
-#ifdef OASIS_STATUS61
+#ifdef I30_DEVICE_ROUTE_STATUS
+    begin_route165(&video);
+#elif defined(OASIS_STATUS61)
     video.link61 = publish61(L"OASIS.61.Service");
 #ifdef OASIS_ROUTE77
     if (video.link61) video.monitor77 = publish61(L"OASIS.77.Monitor");
@@ -4567,7 +4614,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef OASIS_CLAIM56
     if (video.stop_claim) CloseHandle(video.stop_claim);
 #endif
-#ifdef OASIS_STATUS61
+#ifdef I30_DEVICE_ROUTE_STATUS
+    clear61(&video.mode61);
+    retire_monitor77(&video);
+#elif defined(OASIS_STATUS61)
     clear61(&video.mode61);
 #ifdef OASIS_ROUTE77
     retire_monitor77(&video);
@@ -4590,6 +4640,10 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #endif
     if (video.usb_audio)
         i30_wave_retry_pending();
+#ifdef I30_DEVICE_ROUTE_STATUS
+    clear61(&video.wave77);
+    clear61(&video.link61);
+#endif
 #endif
 #ifdef I30_FIELD_DIAGNOSTICS
     i30_field_sample(video.diag, video.diag_presented, 1);

@@ -317,7 +317,7 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
           video_worker=False, vid1_known_stream=False, worker_exchange=False, bt_screen_only=False,
           paired_uyvy=False, ddraw_recheck=False, vid1_stock_stream=False, _phone_header=None, _stream23=False,
           guidance_trial=False, usb_guidance=False, playback_four=False, join_20=False, pair_multiblock=False, media_burst=False, bounded_exit=False, return_probe=False,
-          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None):
+          device_identity=None, pcm_window=False, contact_release=False, media_rejoin=False, ordered_return=False, prompt_gap=False, a009=False, music_head=False, drain_trial=False, pcm_span_trial=False, dev47=False, dev48=False, dev49=False, audio50=None, device_route_status=False):
     profile = None
     if device_identity is not None:
         if not device_build or not bearssl_source or settings_only or local_mtls_test or custom_peer_validation:
@@ -372,6 +372,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
         raise ValueError('Multi-block pairing requires bounded pairing')
     if join_20 and not playback_four:
         raise ValueError('Paired audio requires extended USB output')
+    if device_route_status and not (device_build and usb_guidance and video_worker and runtime_acceleration):
+        raise ValueError('Session route observations require device USB guidance and a runtime video worker')
     if playback_four and not usb_guidance:
         raise ValueError('Four-slot output requires the USB guidance build')
     if usb_guidance and (not device_build or virtual_lcd_bench or not audio_playback or
@@ -676,6 +678,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                         units.append('-DI30_GUIDANCE_TRIAL=1')
                     if usb_guidance:
                         units.append('-DI30_USB_GUIDANCE=1')
+                        if device_route_status:
+                            units.append('-DI30_DEVICE_ROUTE_STATUS=1')
                         if playback_four:
                             units.append('-DOASIS_PLAYBACK_FOUR=1')
                         if join_20:
@@ -756,6 +760,8 @@ def build(compiler, output, bearssl_source=None, h264_source=None, virtual_lcd_b
                 if guidance_trial:
                     report[target]['guidance_trial_virtual_only'] = True
                 if usb_guidance:
+                    if device_route_status:
+                        report[target]['device_route_status'] = 'session choice and AA WaveOut lease only'
                     report[target]['prompt_pair_ms'] = 60 if join_20 else 0
                     if media_burst:
                         report[target]['media_packet_slots'] = 4
@@ -966,6 +972,7 @@ def main(*, _phone_header=None, _stream23=False):
     parser.add_argument('--pair-multiblock', action='store_true', help='Pair fresh 40/80 ms music after idle gaps')
     parser.add_argument('--join-20', action='store_true', help='Bound the short USB music and prompt pairing interval')
     parser.add_argument('--playback-four', action='store_true', help='Opt-in fourth 20 ms output slot for USB guidance')
+    parser.add_argument('--device-route-status', action='store_true', help='Publish read-only AA session route and output lease for enhanced settings')
     parser.add_argument('--usb-guidance', action='store_true', help='Device USB music and guidance mixer')
     parser.add_argument('--guidance-trial', action='store_true',
                         help='Isolated virtual-only guidance channel experiment; forbidden for device builds')
@@ -1106,7 +1113,7 @@ def main(*, _phone_header=None, _stream23=False):
                    _phone_header=_phone_header, _stream23=_stream23,
                    worker_exchange=args.worker_exchange,
                    bt_screen_only=args.bt_screen_only, paired_uyvy=args.paired_uyvy, ddraw_recheck=args.ddraw_recheck,
-                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, dev47=args.dev47, dev48=args.dev48, dev49=args.dev49, audio50=args.audio50, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
+                   guidance_trial=args.guidance_trial, usb_guidance=args.usb_guidance, device_route_status=args.device_route_status, playback_four=args.playback_four, join_20=args.join_20, pair_multiblock=args.pair_multiblock, media_burst=args.media_burst, bounded_exit=args.bounded_exit, return_probe=args.return_probe, device_identity=args.device_identity, pcm_window=args.pcm_window, contact_release=args.contact_release, media_rejoin=args.media_rejoin, ordered_return=args.ordered_return, prompt_gap=args.prompt_gap, a009=args.a009, dev47=args.dev47, dev48=args.dev48, dev49=args.dev49, audio50=args.audio50, music_head=args.music_head, drain_trial=args.drain_trial, pcm_span_trial=args.pcm_span_trial)
     print(json.dumps(report, indent=2))
 
 

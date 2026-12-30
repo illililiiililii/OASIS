@@ -15,7 +15,7 @@ BASE = 'bc203e76c82d1e776482e6d0c072082cf3dc111b'
 ROOT = ce.ROOT
 
 
-def build(work, old, *, restore_camera_baseline=False):
+def build(work, old, *, restore_camera_baseline=False, route_status=False):
     source = work/'src/ce'
     shutil.copytree(ROOT/'src/ce', source)
     if restore_camera_baseline:
@@ -37,9 +37,10 @@ def build(work, old, *, restore_camera_baseline=False):
                         night_sensor=True, audio_playback=True, audio_capture=True,
                         runtime_acceleration=True, video_worker=True, bounded_exit=True,
                         aoa_manufacturer='Hyundai', device_build=True,
-                        usb_guidance=True, playback_four=True)
+                        usb_guidance=True, playback_four=True, device_route_status=route_status)
         assert set(meta) == {'i30usb.dll', 'i30aa.exe', 'i30nav.dll'}
         row = meta['i30usb.dll']
+        assert ('device_route_status' in row) == route_status
         assert row['video_decoder'] == 'h264bsd' and row['vid1_policy'] == 'blocked-no-physical-fence'
         assert row['playback_slots'] == 4 and row['bounded_exit'] and not row['aa_diagnostics']
         assert 'local_mtls_test' not in row and 'custom_peer_validation' not in row
