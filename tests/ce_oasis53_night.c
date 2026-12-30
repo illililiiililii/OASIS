@@ -5,7 +5,7 @@
 #undef exercise
 
 static int lamp = -1, hour = 12;
-static unsigned emitted, value, opened, started;
+static unsigned emitted, value, opened, started, reject_event;
 
 void GetLocalTime(CeLocalTime *t) { t->hour = (uint16_t)hour; }
 int oasis53_illumination(void) { return lamp; }
@@ -19,6 +19,7 @@ static int sensor53(void *ctx, unsigned channel, unsigned flags, const uint8_t *
     if (m[1] == 2 && m[2] == 8 && !m[3]) { ++started; return 1; }
     if (n != 6 || m[1] != 3 || m[2] != 0x52 || m[3] != 2 || m[4] != 8 || m[5] > 1)
         return 0;
+    if (reject_event) return 0;
     value = m[5];
     ++emitted;
     return 1;
@@ -58,6 +59,24 @@ int exercise(void)
     if (!sample_night_mode(&v,0) || !value) return 12;
     lamp=2; hour=6; now+=1000;
     if (!sample_night_mode(&v,0) || value) return 13;
+    /* Do not remember a transition that the secure channel refused. */
+    prior=emitted;
+    lamp=1; hour=20; now+=1000; reject_event=1;
+    if (sample_night_mode(&v,0) || v.night_mode || emitted!=prior) return 15;
+    reject_event=0; now+=1000;
+    if (!sample_night_mode(&v,0) || !v.night_mode || !value || emitted!=prior+1) return 16;
     if (!sensor_message(&v,CONTROL,CLOSE,0,0) || v.sensor_open || v.sensor_subscribed) return 14;
+
+    /* An accepted start reply and a refused first value are distinct. */
+    if (!sensor_message(&v,CONTROL,OPEN,open,sizeof(open)) || opened!=2) return 17;
+    prior=emitted; reject_event=1; lamp=0; hour=10;
+    if (sensor_message(&v,0,SENSOR_START,start,sizeof(start)) || v.sensor_subscribed ||
+        !v.night_mode || emitted!=prior || started!=2) return 18;
+    if (!sensor_message(&v,CONTROL,CLOSE,0,0) || v.sensor_open || v.sensor_subscribed) return 19;
+    reject_event=0;
+    if (!sensor_message(&v,CONTROL,OPEN,open,sizeof(open)) || opened!=3) return 20;
+    if (!sensor_message(&v,0,SENSOR_START,start,sizeof(start)) || !v.sensor_subscribed ||
+        v.night_mode || value || emitted!=prior+1 || started!=3) return 21;
+    if (!sensor_message(&v,CONTROL,CLOSE,0,0) || v.sensor_open || v.sensor_subscribed) return 22;
     return 0;
 }

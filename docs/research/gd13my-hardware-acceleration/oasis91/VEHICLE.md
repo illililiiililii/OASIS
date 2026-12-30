@@ -75,3 +75,10 @@
 **제조사 자료 대조**　현대차 GD 2013 설명서는 차량의 [계기판](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=119), [외기 온도](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=123), [주차센서](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=146), [후방 모니터](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=152), [주차 조향 보조](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=157), [조명 스위치](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=165), [방향지시등](https://ownersmanual.hyundai.com/full_pdf/GD/2013/ko_KR#page=167)을 설명한다. 사양별 차량 기능과 내비가 받는 데이터는 구분한다. 이 설명서로 AV 입력 신호의 존재나 단위를 판정할 수 없다.
 
 **35개와 별도 관리**　① 순정 조명 자동 모드에 따른 개선형 주야간 전환 ② 후진 선점·ACC 종료 시 임시 UI 정리 ③ 출처·유효기간이 확인된 정보만 표시하는 차량 상태 화면을 검토한다. 디지털 계기판 전체, 좌우 독립 점멸음 및 비상등 양쪽 효과음은 입력 근거 부족으로 보류한다. 차량 송신·모의 수치 표시·기존 기능 수 변경은 없다.
+
+### AA 주야간 모드 거절 처리와 조명 관측 유효성
+
+- [AA 세션 코드](../../../../src/ce/ce_aa_projection.c)에서 마지막 야간 값과 구독 상태가 실제 송신 함수의 성공보다 먼저 확정됐다. [ARM 시험](../../../../tests/ce_oasis53_night.c)에서 주간→야간 값 전송만 거절했을 때 기존 코드가 15번 오류로 실패했다. 성공한 값만 저장하고 첫 값이 수락된 뒤 구독을 확정하도록 변경했다. 기존 오류 반환을 유지한다. 수신 측의 적용 확인이나 실패한 세션에서의 송신 강행은 없다.
+- 시계 경로와 조명 모형 2개 빌드에서 변경 실패, 다음 정상 표본, 초기 값 실패, 닫기·다시 열기, 재구독 통과. 로그 astra92/night98before1.err 및 night98after1.err. 실기 빌드에서 조명 모형은 금지 상태다. I30_PROJECTION_NIGHT_SENSOR가 켜진 수신기 소스 변경이며 기존 설치 후보는 바꾸지 않았다.
+- [관측 검사](../../../../src/ce/experiments/illumination98.h) · [재생 시험](../../../../tests/check98_lamp.py) · [결과](lamp98.json). LibSystem의 이전 ARM 모의 수신 관측 8개를 메모리 안의 AA 수신기로 전달했다. 초기 시계 값, 관측에 따른 전환, 유효시간 만료 후 시계 복귀까지 5개를 확인했다. 세대 불일치·미수신·알 수 없는 값·미래 관측·유효시간 미지정을 거부했다. 2초 유효시간은 시험 입력에 한정한다. 실제 갱신 주기와 실차 미등 대응이 확인되기 전에는 적용하지 않는다. 기존 GNU ARM wchar_t 링크 경고가 남아 있다.
+- 차량 신호 송신이나 장치 연결이 없는 시험이다. 실제 AV 소유자와 AA 사이 관측 전달, 사용자의 자동 주야간 설정, 지도와 OASIS 테마의 동시 변경은 별도 검증이 필요하다. 35개 기능 수에는 더하지 않는다.

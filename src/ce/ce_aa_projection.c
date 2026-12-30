@@ -1408,9 +1408,12 @@ static int sample_night_mode(Projection *video, int initial)
 #endif
     if (!initial && video->night_mode == night)
         return 1;
-    video->night_mode = night;
     const uint8_t event[] = {SENSOR_EVENT >> 8, SENSOR_EVENT & 255U, 0x52, 2, 8, (uint8_t)night};
-    return video->wire->send(video->wire->context, SENSOR_CHANNEL, 0, event, sizeof(event));
+    if (!video->wire->send(video->wire->context, SENSOR_CHANNEL, 0, event, sizeof(event)))
+        return 0;
+    /* Suppress duplicates only after the channel has accepted the value. */
+    video->night_mode = night;
+    return 1;
 }
 
 static int sensor_message(Projection *video, unsigned flags, unsigned code,
@@ -1443,8 +1446,10 @@ static int sensor_message(Projection *video, unsigned flags, unsigned code,
         return 0;
     if (!supported)
         return 1;
+    if (!sample_night_mode(video, 1))
+        return 0;
     video->sensor_subscribed = 1;
-    return sample_night_mode(video, 1);
+    return 1;
 }
 
 #endif

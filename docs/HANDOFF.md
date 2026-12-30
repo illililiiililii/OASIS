@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 야간 센서 처리 수정. astra92/night98regression1.err 전체 회귀와 repeat98prepare1.out 가상 재설치 진행 확인. 중복 실행 금지.
+
 - OASIS 91 · check98_repeat install-prepared 가상 CE 진행. astra92/repeat98prepare1.out 및 .err, astra88/enhanced98repeat1/install-prepared/progress.jsonl 확인. 중복 실행 금지.
 
 - OASIS 91 · PC54 run 3은 정상 종료, 첫 홈 차이로 audit 3 실패. check98_route_evidence와 route98-pref.json 참조. 2회차 설치 준비는 repeat98prepare1.out 확인.

@@ -1,0 +1,10 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "source": "eea1a55612dc6d595df4597c4aa87f06fc46c4f023663e214f6775304f7201bc",
+  "observed": 8,
+  "lamp_changes": 2,
+  "emitted_with_fallback": 5,
+  "live_owner": false,
+  "real_age_limit_known": false
+}
