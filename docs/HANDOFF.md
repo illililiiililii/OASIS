@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [QEMU와 Unicorn 독립 ARM 비교](research/gd13my-hardware-acceleration/oasis91/SPEED.md). 연산·메모리·화면 버퍼 출력 일치. 사용자 엔진 유지.
+
 - 91 · [일반 RAM 쓰기 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md). panel24와 25에서 일반 메모리 후크 없는 NOTDIRTY 적중 7억 회 이상. 첫 FM 2픽셀 불일치, 채택 보류.
 
 - 2026년 12월 30일 10시 12분 KST · 사용자 지시로 OASIS 91 재개. [실폰 복구 및 안내음 시험](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). live18 bt-ring95 연결을 유지한다.

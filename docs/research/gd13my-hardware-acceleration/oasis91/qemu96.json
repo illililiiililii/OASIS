@@ -1,0 +1,241 @@
+{
+  "alu": {
+    "code": "9fdcb2e24c42784577170fb3feeaf002b6d775c6ca04651d174fc8ab6e8d6068",
+    "size": 4,
+    "hash": "03a88c8867b3fbcfeefc3270af46afbeb74a27e12cad758e188154cb4aa923dc",
+    "runs": [
+      {
+        "engine": "unicorn",
+        "wall_ms": 395.6118,
+        "cpu_ms": 359.375
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 248.466,
+        "cpu_ms": 421.875,
+        "marker_poll_ms": [
+          2.0693,
+          4.5668
+        ],
+        "init_ms": 148.9457
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 269.0346,
+        "cpu_ms": 468.75,
+        "marker_poll_ms": [
+          0.9085,
+          8.253
+        ],
+        "init_ms": 149.9674
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 418.3769,
+        "cpu_ms": 390.625
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 373.1351,
+        "cpu_ms": 375.0
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 241.61,
+        "cpu_ms": 390.625,
+        "marker_poll_ms": [
+          0.936,
+          3.8093
+        ],
+        "init_ms": 121.1595
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 242.0098,
+        "cpu_ms": 375.0,
+        "marker_poll_ms": [
+          1.3425,
+          1.1633
+        ],
+        "init_ms": 137.2627
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 389.962,
+        "cpu_ms": 375.0
+      }
+    ],
+    "uncertain": [],
+    "median_ms": {
+      "unicorn": 392.7869,
+      "qemu": 245.23790000000002
+    }
+  },
+  "rw": {
+    "code": "4c680b230c7c64662dc26fd9f93210e1d57b2d695e99015fc5c63fc13454142a",
+    "size": 4,
+    "hash": "eaaf1805f2ec6a18eee5a7909f79908651341965d9f0b9de8d45d9262e5735ae",
+    "runs": [
+      {
+        "engine": "unicorn",
+        "wall_ms": 4211.2539,
+        "cpu_ms": 3921.875
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 197.1532,
+        "cpu_ms": 343.75,
+        "marker_poll_ms": [
+          0.824,
+          1.1275
+        ],
+        "init_ms": 123.8607
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 209.7018,
+        "cpu_ms": 390.625,
+        "marker_poll_ms": [
+          0.9693,
+          1.7083
+        ],
+        "init_ms": 124.311
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 4004.0147,
+        "cpu_ms": 3671.875
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 3896.2965,
+        "cpu_ms": 3656.25
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 186.2131,
+        "cpu_ms": 296.875,
+        "marker_poll_ms": [
+          1.9468,
+          1.8576
+        ],
+        "init_ms": 116.1359
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 208.6663,
+        "cpu_ms": 281.25,
+        "marker_poll_ms": [
+          1.0,
+          2.631
+        ],
+        "init_ms": 121.3877
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 4045.8495,
+        "cpu_ms": 3750.0
+      }
+    ],
+    "uncertain": [],
+    "median_ms": {
+      "unicorn": 4024.9321,
+      "qemu": 202.90975
+    }
+  },
+  "surface": {
+    "code": "06bf6ba677fcc15160b51d5421c917a8fdf0a21c713a06ab5674c369cac446bd",
+    "size": 1536000,
+    "hash": "da1b39858640444bf965c67a529335846c7935d3f80c9a54b464d9049e336072",
+    "runs": [
+      {
+        "engine": "unicorn",
+        "wall_ms": 3188.0228,
+        "cpu_ms": 2906.25
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 206.6557,
+        "cpu_ms": 390.625,
+        "marker_poll_ms": [
+          1.154,
+          2.0822
+        ],
+        "init_ms": 164.2602
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 204.499,
+        "cpu_ms": 375.0,
+        "marker_poll_ms": [
+          0.9244,
+          0.9224
+        ],
+        "init_ms": 208.2226
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 2731.9594,
+        "cpu_ms": 2625.0
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 2818.5586,
+        "cpu_ms": 2593.75
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 255.5595,
+        "cpu_ms": 375.0,
+        "marker_poll_ms": [
+          1.3189,
+          9.4003
+        ],
+        "init_ms": 221.9556
+      },
+      {
+        "engine": "qemu",
+        "wall_ms": 230.0464,
+        "cpu_ms": 390.625,
+        "marker_poll_ms": [
+          0.9338,
+          0.9451
+        ],
+        "init_ms": 202.0587
+      },
+      {
+        "engine": "unicorn",
+        "wall_ms": 2964.2266,
+        "cpu_ms": 2640.625
+      }
+    ],
+    "uncertain": [
+      {
+        "engine": "qemu",
+        "slot": 1,
+        "wall_ms": 192.9733,
+        "cpu_ms": 359.375,
+        "marker_poll_ms": [
+          1.0656,
+          21.2188
+        ],
+        "init_ms": 180.6735
+      },
+      {
+        "engine": "qemu",
+        "slot": 5,
+        "wall_ms": 205.9101,
+        "cpu_ms": 343.75,
+        "marker_poll_ms": [
+          7.8974,
+          8.7306
+        ],
+        "init_ms": 198.1955
+      }
+    ],
+    "median_ms": {
+      "unicorn": 2891.3926,
+      "qemu": 218.35105
+    }
+  }
+}
