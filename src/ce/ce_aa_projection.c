@@ -1,4 +1,7 @@
 #include "ce_aa_projection.h"
+#if defined(OASIS_PC_IDLE191) && !defined(OASIS_PC_SPLIT190)
+#error Guide idle release requires the isolated split worker
+#endif
 #ifdef I30_DEVICE_ROUTE_STATUS
 #if !defined(I30_DEVICE_BUILD) || !defined(I30_USB_GUIDANCE) || !defined(I30_RUNTIME_ACCELERATION) || \
     !defined(I30_VIDEO_WORKER) || defined(OASIS_FUSION58) || defined(OASIS_EXTERNAL91)
@@ -214,6 +217,9 @@ typedef struct Projection {
 #error Split comparison requires the isolated A010 guidance worker
 #endif
     int external91;
+#ifdef OASIS_PC_IDLE191
+    int guide_stopped191;
+#endif
 #endif
 #ifdef OASIS_EXTERNAL91
 #if !defined(OASIS_PC_SW88) || defined(I30_DEVICE_BUILD) || !defined(I30_SHARED_AUDIO)
@@ -1666,6 +1672,9 @@ static int release_audio_output(Projection *video)
     video->waiting_header95=NULL;
 #endif
     video->audio_used = 0;
+#ifdef OASIS_PC_IDLE191
+    video->guide_stopped191 = 0;
+#endif
 #ifdef I30_PCM_BACKPRESSURE
     if (video->held_pcm) {
         LocalFree(video->held_pcm);
@@ -2544,6 +2553,30 @@ static int submit_music_head(Projection *v, I30TrialChannels *c)
 }
 #endif
 
+#ifdef OASIS_PC_IDLE191
+/* The split route never receives a matching USB music block. A full
+ * guide block on a freshly acquired output need not wait a pairing period.
+ * Subsequent packets, short tails and busy retries keep their deadlines. */
+static int first_guide191(const Projection *v, const I30TrialChannels *c)
+{
+    const I30Playback *out = v->audio_output;
+    if (!v->external91 || !v->window || !v->audio_focused || v->goodbye_sent ||
+        v->output_preempted || v->busy_deadline || v->close_pending ||
+        !out || !out->handle || out->closing || out->reset_done || out->submitted_mask ||
+        out->cursor || out->prepared != (1U << I30_PLAYBACK_SLOTS)-1U ||
+        c->ack_failed || c->audio.output_in_progress || c->audio.output_blocked ||
+        c->audio.queue.active || c->pending[0] || c->audio.queue.used[0] ||
+        !c->audio.streaming[1] || c->audio.session[1] != v->guidance_session ||
+        c->audio.queue.used[1] != I30_MIX_BLOCK_BYTES || v->guidance_state != STREAMING)
+        return 0;
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+        const volatile WAVEHDR *slot = &out->slots[i];
+        if ((slot->dwFlags & (WHDR_PREPARED | WHDR_INQUEUE)) != WHDR_PREPARED) return 0;
+    }
+    return i30_projection_surface() == v->window;
+}
+#endif
+
 static int pump_shared_audio(Projection *video)
 {
     I30TrialChannels *channels = video->shared_audio;
@@ -2670,7 +2703,9 @@ next_block:
 #else
     if (!video->shared_audio_due)
 #endif
-#ifdef OASIS_START96
+#ifdef OASIS_PC_IDLE191
+        video->shared_audio_due = first_guide191(video,channels) ? now : now + SHARED_AUDIO_PERIOD_MS;
+#elif defined(OASIS_START96)
         video->shared_audio_due = prompt92 && start_prompt96(video,channels) ?
                                   now : now + SHARED_AUDIO_PERIOD_MS;
 #else
@@ -3495,6 +3530,32 @@ static unsigned prompt_status92(const Projection *v, unsigned flags, unsigned co
 #include "experiments/flow94.h"
 #endif
 
+#ifdef OASIS_PC_IDLE191
+/* STOP ends the stream, not necessarily the driver's last DMA. Never use
+ * waveOutReset as a drain. Only retire an already returned lease. */
+static int drain_guide191(Projection *v)
+{
+    I30Playback *out = v->audio_output;
+    I30TrialChannels *c = v->shared_audio;
+    if (!v->guide_stopped191 || !v->external91 || !v->audio_focused || !out ||
+        !c || v->guidance_state == STREAMING || v->audio_state == STREAMING ||
+        c->audio.output_in_progress || c->pending[0] || c->pending[1] ||
+        c->audio.queue.used[0] || c->audio.queue.used[1] ||
+        !out->handle || out->closing || out->reset_done || out->can_submit || out->submit_context ||
+        out->prepared != (1U << I30_PLAYBACK_SLOTS)-1U)
+        return 1;
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+        const volatile WAVEHDR *slot = &out->slots[i];
+        DWORD flags = slot->dwFlags;
+        if (!(flags & WHDR_PREPARED) || (flags & WHDR_INQUEUE) ||
+            ((out->submitted_mask & (1U << i)) && !(flags & WHDR_DONE)))
+            return 1;
+    }
+    v->guide_stopped191 = 0;
+    return release_audio_output(v) || lose_audio_focus(v);
+}
+#endif
+
 static int guidance_message(Projection *video, unsigned flags, unsigned code,
                             const uint8_t *message, unsigned length)
 {
@@ -3535,12 +3596,35 @@ static int guidance_message(Projection *video, unsigned flags, unsigned code,
     }
     if (code == START && present == 3 && !(one & 0x80000000U) && !two &&
         video->guidance_state == CONFIGURED) {
+#ifdef OASIS_PC_IDLE191
+        video->guide_stopped191 = 0;
+        /* Reuse only the peer's still-valid grant. An open is not a
+         * grant, and a preempted or failed open cannot consume a credit. */
+        if (video->external91 && video->audio_focused && !video->audio_output) {
+            if (video->window && i30_projection_surface() == video->window &&
+                !video->close_pending && !video->goodbye_sent) {
+                video->audio_output = i30_playback_acquire();
+                wave_lease77(video);
+            }
+            if (!video->audio_output || i30_projection_surface() != video->window) {
+                video->revoked_inflight |= 2U;
+                return lose_audio_focus(video);
+            }
+        }
+#endif
         if (!start_shared_audio(video, I30_MIX_GUIDANCE, one)) return 0;
         video->guidance_session = one;
         video->guidance_state = STREAMING;
         return 1;
     }
-    if (code == STOP) { stop_shared_audio(video, 2U); return 1; }
+    if (code == STOP) {
+#ifdef OASIS_PC_IDLE191
+        if (video->external91 && video->guidance_state == STREAMING && video->audio_output)
+            video->guide_stopped191 = 1;
+#endif
+        stop_shared_audio(video, 2U);
+        return 1;
+    }
     return 0;
 }
 #endif
@@ -3824,6 +3908,9 @@ static int poll_projection(void *context)
 #endif
     if (!pump_shared_audio(video))
         return 0;
+#ifdef OASIS_PC_IDLE191
+    if (!drain_guide191(video)) return 0;
+#endif
 #ifdef OASIS_YIELD51
     /* Explicit PC-only isolation test. Release only the audio lease once,
      * without any VIDEO_FOCUS request, camera, touch or fake peer event. */

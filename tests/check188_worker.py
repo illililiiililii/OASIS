@@ -35,7 +35,7 @@ class EnrolledUsb(emu.UsbClient):
         return result
 
 
-def check(exercise=None,*,split=False):
+def check(exercise=None,*,split=False,idle=False):
     if not __debug__:
         raise ValueError('all checks required')
     public,ctx,creds=certificates()
@@ -58,10 +58,12 @@ def check(exercise=None,*,split=False):
                           media_burst=True,pcm_window=True,contact_release=True,
                           media_rejoin=True,ordered_return=True,prompt_gap=True,
                           device_identity=profile,directdraw_output=True,neon_bgra_opt_in=True,
-                          a009=True,dev49=True,audio50='focus57',_pc_a010_sw=True,_pc_split190=split)
+                          a009=True,dev49=True,audio50='focus57',_pc_a010_sw=True,_pc_split190=split,
+                          _pc_idle191=idle)
             dll=out/'i30usb.dll'
             assert ('pc_split190' in meta[dll.name])==split
             row=meta[dll.name]
+            assert ('pc_idle191' in row)==idle
             assert set(meta)=={dll.name,'i30aa.exe','i30nav.dll'}
             for name,info in meta.items():
                 assert info['device_build'] and sha256((out/name).read_bytes()).hexdigest()==info['sha256']

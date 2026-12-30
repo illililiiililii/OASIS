@@ -1,0 +1,72 @@
+{
+  "physical": false,
+  "installed": false,
+  "baseline": "871eee87",
+  "test": "check191_return",
+  "first_stop_before_picture": {
+    "verdict": "FAIL second exact PCM block absent",
+    "delayed": false,
+    "guide_ack_channels": [
+      6,
+      6
+    ],
+    "wave": [
+      [
+        2,
+        true
+      ],
+      [
+        3,
+        true
+      ],
+      [
+        4,
+        true
+      ],
+      [
+        8,
+        true
+      ],
+      [
+        9,
+        true
+      ]
+    ],
+    "accepted": [
+      {
+        "length": 3840,
+        "first_sample_le": "7017",
+        "matches_first": true,
+        "matches_second": false
+      }
+    ]
+  },
+  "preliminary_release_picture_first": {
+    "verdict": "FAIL STOP not yet consumed at observation 2 and 8",
+    "wave": [
+      [
+        2,
+        true
+      ],
+      [
+        3,
+        false
+      ],
+      [
+        4,
+        false
+      ],
+      [
+        8,
+        true
+      ],
+      [
+        9,
+        false
+      ]
+    ]
+  },
+  "preliminary_release_stop_first": {
+    "verdict": "FAIL exact PCM pair"
+  }
+}

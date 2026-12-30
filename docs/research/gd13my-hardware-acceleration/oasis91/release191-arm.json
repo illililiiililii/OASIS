@@ -1,0 +1,116 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 250368,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": [
+    {
+      "delayed": false,
+      "wave": [
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ],
+        [
+          4,
+          false
+        ],
+        [
+          8,
+          false
+        ],
+        [
+          9,
+          false
+        ]
+      ],
+      "closes": 2,
+      "pcm_bytes": [
+        3840,
+        3840
+      ],
+      "guide_acks": 2,
+      "distinct_video": 12,
+      "video_acks": 12
+    },
+    {
+      "delayed": true,
+      "wave": [
+        [
+          2,
+          true
+        ],
+        [
+          3,
+          true
+        ],
+        [
+          4,
+          false
+        ],
+        [
+          8,
+          false
+        ],
+        [
+          9,
+          false
+        ]
+      ],
+      "closes": 2,
+      "pcm_bytes": [
+        3840,
+        3840
+      ],
+      "guide_acks": 2,
+      "distinct_video": 12,
+      "video_acks": 12
+    }
+  ]
+}

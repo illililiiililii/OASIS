@@ -13,6 +13,10 @@ class IsolatedWorker(unittest.TestCase):
             with self.subTest(flag=flag),self.assertRaisesRegex(ValueError,'complete isolated'):
                 build(None,None,_pc_a010_sw=True,**(self.flags|{flag:False}))
 
+    def test_idle_requires_split(self):
+        with self.assertRaisesRegex(ValueError,'Guide idle release'):
+            build(None,None,_pc_a010_sw=True,_pc_idle191=True,**self.flags)
+
     def test_split_requires_a010_worker(self):
         with self.assertRaisesRegex(ValueError,'Split guidance requires'):
             build(None,None,_pc_split190=True,**self.flags)
