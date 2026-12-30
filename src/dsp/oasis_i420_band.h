@@ -128,6 +128,22 @@ static inline void oasis_tile32_124(uint8_t *d,const uint8_t *y,uint32_t pitch,
     oasis_pixels96(d+1608,oasis_sample97(y+pitch+4,shifted),uv1);
 }
 
+#if defined(OASIS_PACK148_RETIRE) && !defined(OASIS_PACK138_WINDOW)
+#error Short retirement uses the checked active window reader
+#endif
+#ifdef OASIS_PACK138_WINDOW
+static inline void oasis_span148(const uint8_t *restrict y,const uint8_t *restrict u,
+                                 const uint8_t *restrict v,uint8_t *restrict d,
+                                 uint32_t pitch, unsigned columns)
+{
+    for (unsigned x=0;x<columns;x+=16) {
+        const uint64_t a=oasis_window138(u+x/2), b=oasis_window138(v+x/2);
+        oasis_tile100(d+x*2,y+x,pitch,(uint32_t)a,(uint32_t)b);
+        oasis_tile100(d+x*2+16,y+x+8,pitch,(uint32_t)(a>>32),(uint32_t)(b>>32));
+    }
+}
+#endif
+
 /* Two luma rows share four U and four V samples per eight columns.
  * No intermediate NV12 or RGB allocation. The destination begins on
  * a cache-line boundary and is written in aligned double words. */
@@ -137,11 +153,7 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
 {
 #ifdef OASIS_PACK138_WINDOW
     (void)shifted;
-    for (unsigned x=0;x<800;x+=16) {
-        const uint64_t a=oasis_window138(u+x/2), b=oasis_window138(v+x/2);
-        oasis_tile100(d+x*2,y+x,pitch,(uint32_t)a,(uint32_t)b);
-        oasis_tile100(d+x*2+16,y+x+8,pitch,(uint32_t)(a>>32),(uint32_t)(b>>32));
-    }
+    oasis_span148(y,u,v,d,pitch,800);
 #else
 #ifdef OASIS_PACK100_ALIGNED
     if (!(((uintptr_t)y|(uintptr_t)u|(uintptr_t)v|pitch)&7u)) {
@@ -268,6 +280,24 @@ static inline int oasis_convert_groups99(OasisProducer *s, OasisPlane96 y, Oasis
             }
             for (unsigned j=group;j<group+step;++j) {
                 unsigned pair=i*80+j;
+#ifdef OASIS_PACK148_RETIRE
+                if (urgent) {
+                    /* The outer group check covers the first 160 columns.
+                     * Keep the two rows at their original 1600-byte pitch.
+                     * A stale destination is still returned as a whole. */
+                    for (unsigned x=0;x<800;x+=160) {
+                        if (x && *generation!=serial) {
+                            (void)oasis_after_render(s);
+                            return 0;
+                        }
+                        oasis_span148((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch+x),
+                                      (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch+x/2),
+                                      (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch+x/2),
+                                      (uint8_t *)(uintptr_t)(addr+j*3200+2*x),y.pitch,160);
+                    }
+                    continue;
+                }
+#endif
                 oasis_rows96((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch),
                              (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch),
                              (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch),

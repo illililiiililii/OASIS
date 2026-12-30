@@ -16,10 +16,11 @@ SOURCE = CODE.replace('return oasis_render_planes96((OasisProducer *)m[0],y,u,v,
                                   (const volatile uint32_t *)m[25],m[26],window);""")
 
 
-def run():
+def run(*,segment=False):
     if not __debug__ or SOURCE == CODE:
         raise ValueError('window probe required')
-    cpu,entry = compile_probe(SOURCE,flags=('-std=c99',))
+    source=SOURCE.replace('oasis_convert_window97','oasis_render_preemptible99') if segment else SOURCE
+    cpu,entry = compile_probe(source,flags=('-std=c99',))
     cpu.mem_map(MSG,4096)
     for base in BASES+(OUTPUT,):
         cpu.mem_map(base-128,0x100000)
@@ -105,6 +106,8 @@ def run():
         full=uyvy(src)
         aborted=i==len(views)
         target=full[:25600]+blank[25600:] if aborted else full
+        if aborted and segment:
+            target=full[:320]+blank[320:1600]+full[1600:1920]+blank[1920:]
         cpu.mem_write(OUTPUT-128,guard+blank+guard)
         cpu.mem_write(MSG+512,bytes(40))
         calls=[]
@@ -123,7 +126,7 @@ def run():
             digest.update(target)
     return dict(physical=False,compiler='ARM GNU reference semantics',views=views,output=digest.hexdigest(),
                 compared_bytes=len(views)*BYTES,invalid=len(invalid),border_aliases=6,
-                cancelled_after_rows=16,source=sha256((Path(__file__).resolve().parents[1]/
+                **(dict(cancelled_bytes=640) if segment else dict(cancelled_after_rows=16)),source=sha256((Path(__file__).resolve().parents[1]/
                 'src/dsp/oasis_i420_band.h').read_bytes().replace(b'\r\n',b'\n')).hexdigest())
 
 

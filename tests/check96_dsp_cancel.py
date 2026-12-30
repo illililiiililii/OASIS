@@ -17,7 +17,8 @@ SERIAL=17
 PITCHES=(896,448,416)
 
 
-def run(*,preemptible=False):
+def run(*,preemptible=False,segment=False):
+    if segment and not preemptible:raise ValueError("urgent generation check required")
     if not __debug__:
         raise ValueError('producer checks required')
     source=SOURCE
@@ -102,7 +103,11 @@ def run(*,preemptible=False):
     if preemptible:
         # The final cache fault deliberately poisons the producer permanently.
         cases_to_run[-1:-1]=[(y,0,0) for y in (1,2,3,158,161,318,321,478)]
-    for row,cancel_at,fault in cases_to_run:
+    tests=[(row,cancel_at,fault,0) for row,cancel_at,fault in cases_to_run]
+    if segment:
+        tests[-1:-1]=[(row,0,0,x) for row in (0,1,159,160,319,320,478,479)
+                      for x in (152,160,312,320,472,480,632,640,792)]
+    for row,cancel_at,fault,column in tests:
         calls=[]
         put(TOKEN,SERIAL)
         cpu.mem_write(MSG+512,bytes(40))
@@ -111,7 +116,14 @@ def run(*,preemptible=False):
         rows=480 if row is None else interval*(row//interval+1)
         frame=expected[:rows*1600]+blank[rows*1600:]
         if row is not None:
-            addr=OUTPUT+1600*row
+            if segment:
+                width=(column//160+1)*320
+                start=(rows-2)*1600
+                partial=bytearray(expected[:start]+blank[start:])
+                for pos in (start,start+1600):
+                    partial[pos:pos+width]=expected[pos:pos+width]
+                frame=bytes(partial)
+            addr=OUTPUT+1600*row+column*2
             hook=cpu.hook_add(UC_HOOK_MEM_WRITE,cancel,begin=addr,end=addr)
         result=invoke()
         if row is not None:
@@ -130,6 +142,9 @@ def run(*,preemptible=False):
             assert not invoke() and word(STATE)==1 and word(MSG+512)==fault
         cases.append(dict(during_row=row,during_cache=cancel_at,cache_error=fault,
                           rows_written=rows,cache_calls=len(calls),render_success=result))
+        if segment:
+            cases[-1].update(column=column,completed_bytes=BYTES if row is None else start+2*width)
+            del cases[-1]['rows_written']
     src=Path(__file__).resolve().parents[1]/'src/dsp/oasis_i420_band.h'
     return dict(physical=False,source=sha256(src.read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
                 invalid=len(invalid),matching_aliases=len(aliases),frame=sha256(expected).hexdigest(),cases=cases)

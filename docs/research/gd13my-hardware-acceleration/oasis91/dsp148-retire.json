@@ -1,0 +1,78 @@
+{
+  "physical": false,
+  "source": "ac03136e05433e5ae6a5a416140cf665c8caa2244d9584dddaf90bc90a61b633",
+  "invalid": 13,
+  "matching_aliases": 6,
+  "frame": "4704a29d1a28ad2da5233c7ce517f62263456b2b2d101cd346999399614db33c",
+  "cropped": {
+    "physical": false,
+    "compiler": "ARM GNU reference semantics",
+    "views": [
+      [
+        832,
+        512,
+        32,
+        32
+      ],
+      [
+        802,
+        482,
+        2,
+        2
+      ],
+      [
+        804,
+        484,
+        4,
+        4
+      ],
+      [
+        806,
+        486,
+        6,
+        6
+      ],
+      [
+        832,
+        512,
+        14,
+        18
+      ]
+    ],
+    "output": "5635fac4bdbf267dd252a46b0c03ebe4edea9d3b62110d6631ca11b87cc85ec9",
+    "compared_bytes": 3840000,
+    "invalid": 29,
+    "border_aliases": 6,
+    "source": "ac03136e05433e5ae6a5a416140cf665c8caa2244d9584dddaf90bc90a61b633"
+  },
+  "hardware_timing": false,
+  "compiler": "GNU ARM reference",
+  "tests": 95,
+  "compared": 23,
+  "extra_columns": [
+    0,
+    152,
+    160,
+    312,
+    320,
+    472,
+    480,
+    632,
+    640,
+    792
+  ],
+  "max_bytes_per_group": [
+    3200,
+    640
+  ],
+  "first_store_bytes": [
+    3200,
+    640
+  ],
+  "groups_per_frame": [
+    240,
+    1200
+  ],
+  "clean_cache_calls": 3,
+  "cache_fault_quarantined": true
+}
