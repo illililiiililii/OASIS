@@ -31,7 +31,7 @@ static int service94(void *opaque)
 #ifdef TRACE95
         ++primed95;
 #endif
-        if (!stage95(v,v->shared_audio,v->shared_audio_time+(uint32_t)(now-v->shared_audio_tick)))
+        if (!prime_prompt96(v,v->shared_audio,v->shared_audio_time+(uint32_t)(now-v->shared_audio_tick)))
             return 0;
         return poll92(v);
     }
@@ -66,6 +66,73 @@ static int preempt(void *context)
 }
 #ifdef OASIS_PRIME95
 #ifdef OASIS_RING95
+#ifdef OASIS_START96
+static int check_start96(Projection *original)
+{
+    Projection v=*original;
+    I30TrialChannels c=*v.shared_audio;
+    I30Playback out=*v.audio_output;
+    v.shared_audio=&c;
+    v.audio_output=&out;
+    c.pending[1]=1;
+    c.audio.queue.used[1]=I30_MIX_BLOCK_BYTES;
+    out.handle=(HWAVEOUT)1;
+    out.prepared=15;
+    for (unsigned i=0;i<4;++i) out.slots[i].dwFlags=WHDR_PREPARED;
+    if (!start_prompt96(&v,&c)) return 61;
+#define NO_START96(field,value,reset) do { field=(value); if (start_prompt96(&v,&c)) return 62; field=(reset); } while (0)
+    for (unsigned i=0;i<4;++i) {
+        NO_START96(out.slots[i].dwFlags,WHDR_INQUEUE|WHDR_PREPARED,WHDR_PREPARED);
+        NO_START96(out.slots[i].dwFlags,WHDR_DONE,WHDR_PREPARED);
+        out.slots[i].dwFlags|=WHDR_DONE;
+    }
+    NO_START96(v.shared_audio_due,10,0);
+    NO_START96(v.busy_deadline,10,0);
+    NO_START96(v.audio_focused,0,1);
+    NO_START96(v.guidance_session,38,37);
+    NO_START96(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+    NO_START96(v.waiting_header95,&out.slots[1],NULL);
+    NO_START96(v.goodbye_sent,1,0);
+    NO_START96(v.output_preempted,1,0);
+    NO_START96(out.prepared,14,15);
+    NO_START96(out.closing,1,0);
+    NO_START96(out.reset_done,1,0);
+    NO_START96(out.cursor,4,0);
+    NO_START96(c.ack_failed,1,0);
+    NO_START96(c.audio.output_in_progress,1,0);
+    NO_START96(c.audio.output_blocked,1,0);
+    NO_START96(c.pending[0],1,0);
+    NO_START96(c.pending[1],2,1);
+    NO_START96(c.tail_armed,1,0);
+    NO_START96(c.audio.queue.used[1],I30_MIX_BLOCK_BYTES-4,I30_MIX_BLOCK_BYTES);
+#undef NO_START96
+    if (!start_prompt96(&v,&c) || credits || writes || playback_attempts) return 63;
+#ifdef OASIS_AHEAD96
+    v.shared_audio_due=340;
+    c.pending[1]=8;
+    for (unsigned i=0;i<4;++i) {
+        out.cursor=i;
+        for (unsigned j=0;j<4;++j)
+            out.slots[(i+j)%4].dwFlags=WHDR_PREPARED|(j>=2 ? WHDR_INQUEUE : WHDR_DONE);
+        if (!prime_prompt96(&v,&c,312) || prime_prompt96(&v,&c,299) ||
+            !prime_prompt96(&v,&c,300) || prime_prompt96(&v,&c,340)) return 64;
+        for (unsigned j=0;j<4;++j) {
+            const unsigned saved=out.slots[j].dwFlags;
+            out.slots[j].dwFlags=WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE;
+            if (prime_prompt96(&v,&c,312)) return 65;
+            out.slots[j].dwFlags=saved;
+        }
+        c.pending[1]=7;
+        if (prime_prompt96(&v,&c,312)) return 66;
+        c.pending[1]=8;
+        v.busy_deadline=420;
+        if (prime_prompt96(&v,&c,312)) return 67;
+        v.busy_deadline=0;
+    }
+#endif
+    return 0;
+}
+#endif
 static int check_wait95(Projection *original)
 {
     Projection v=*original;
@@ -170,6 +237,10 @@ static int safeguards(void)
     if (serviced || waited || packet92(&v)) return 23;
 #ifdef OASIS_PRIME95
 #ifdef OASIS_RING95
+#ifdef OASIS_START96
+    int first=check_start96(&v);
+    if (first) return first;
+#endif
     int wait=check_wait95(&v);
     if (wait) return wait;
 #endif

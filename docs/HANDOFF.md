@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 2026년 12월 30일 10시 12분 KST · 사용자 지시로 OASIS 91 재개. [실폰 복구 및 안내음 시험](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). live18 bt-ring95 연결을 유지한다.
+
 - 2026년 12월 30일 09시 55분 KST · 사용자 요청으로 개발과 예약 일시 중지. live17 실폰 창과 음향 패널 유지. [체크포인트](research/gd13my-hardware-acceleration/oasis90/SINK92.md). 명시적 재개 전까지 추가 실행하지 않는다.
 
 - 09시 47분 KST · 별도 PC50 최소 TLB 확대 대조에서 7장 일치, 메뉴 6회 합계 34.792→36.385초로 악화. 채택 보류. [실험 기록](research/gd13my-hardware-acceleration/oasis90/SPEED.md). live17은 1회 인증 후 계속 연결된 상태다.

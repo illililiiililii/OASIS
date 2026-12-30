@@ -15,6 +15,23 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_first_serial_header_has_time_to_finish(self):
+        from check96_start import FLAGS,trial,validate
+        delay='-DOASIS_AHEAD96'
+        self.run_arm('ce_flow94.c',*FLAGS,delay,'-DGUARDS94')
+        for wake in (4,16,32,48):
+            data=trial(self,wake,delay,'-DHOLD95=140')
+            verify=validate(data,wake,140)
+            self.assertEqual(data[:3],(40,40,128))
+            self.assertEqual(verify['first_pressure'][12:],[912,932,872,892])
+        for rejects,expected in ((2,(40,40,128)),(3,(13,5,17)),(99,(13,5,17))):
+            data=trial(self,48,delay,f'-DREJECT94={rejects}')
+            self.assertEqual(data[:3],expected)
+            self.assertEqual(data[7:9],(0,0))
+            self.assertEqual(data[5],0 if rejects==2 else 16384)
+            self.assertLessEqual(data[14],21)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_late_serial_completion_at_full_prompt_pressure(self):
         from check95_ring import trial,check,options
         flags=options(True)+['-DOASIS_RING95']

@@ -1955,6 +1955,65 @@ static int same_header95(const Projection *v, const WAVEHDR *head)
 }
 #endif
 
+#ifdef OASIS_START96
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_RING95)
+#error First guidance block experiment needs the PC four-header owner checks
+#endif
+/* The mixer already holds 20 ms of validated speech. If the serial sink is
+ * entirely idle there is no preceding block to wait for. This only chooses
+ * the first due point. The normal owner, WaveOut and ACK paths still run. */
+static int start_prompt96(const Projection *v, const I30TrialChannels *c)
+{
+    const I30Playback *out=v->audio_output;
+    if (!v->window || !v->audio_focused || v->output_preempted || v->goodbye_sent ||
+        v->shared_audio_due || v->busy_deadline || v->waiting_header95 ||
+        !out || !out->handle || out->closing || out->reset_done ||
+        out->cursor>=I30_PLAYBACK_SLOTS || out->prepared!=(1U<<I30_PLAYBACK_SLOTS)-1U ||
+        !c || v->shared_audio!=c || c->ack_failed || c->audio.output_in_progress ||
+        c->audio.output_blocked || c->audio.queue.active || !c->audio.streaming[1] ||
+        c->audio.session[1]!=v->guidance_session || !prompt_path92(v,c) ||
+        c->pending[1]!=1 || c->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES) return 0;
+    for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i)
+        if ((out->slots[i].dwFlags & (WHDR_PREPARED|WHDR_INQUEUE))!=WHDR_PREPARED)
+            return 0;
+    return i30_projection_surface()==v->window;
+}
+#endif
+
+#ifdef OASIS_AHEAD96
+#ifndef OASIS_START96
+#error Run the first-block ownership checks before preloading a second serial header
+#endif
+/* A queued tail can consume an extra full block in sequence. Require two
+ * completed slots and reject any out-of-order or ambiguous header state. */
+static int ahead96(const Projection *v, const I30TrialChannels *c, uint64_t now)
+{
+    if (v->busy_deadline || !prompt_header95(v,c) || v->waiting_header95 ||
+        v->shared_audio_due<=now || v->shared_audio_due-now>2U*SHARED_AUDIO_PERIOD_MS ||
+        i30_projection_surface()!=v->window) return 0;
+    const I30Playback *out=v->audio_output;
+    const unsigned mask=WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE;
+    const unsigned ready=WHDR_DONE|WHDR_PREPARED;
+    const unsigned queued=WHDR_INQUEUE|WHDR_PREPARED;
+    const unsigned second=out->slots[(out->cursor+2U)%4U].dwFlags&mask;
+    return (out->slots[out->cursor].dwFlags&mask)==ready &&
+           (out->slots[(out->cursor+1U)%4U].dwFlags&mask)==ready &&
+           (second==ready || second==queued) &&
+           (out->slots[(out->cursor+3U)%4U].dwFlags&mask)==queued;
+}
+/* Two complete predecessors can cover two periods. Insist on both
+ * queued predecessors and both free successors for this additional case. */
+static int prime_prompt96(const Projection *v, const I30TrialChannels *c, uint64_t now)
+{
+    if (stage95(v,c,now)) return 1;
+    if (!ahead96(v,c,now) || c->pending[1]!=PROMPT_DEPTH59) return 0;
+    const I30Playback *out=v->audio_output;
+    return (out->slots[(out->cursor+2U)%4U].dwFlags&WHDR_INQUEUE)!=0;
+}
+#elif defined(OASIS_PRIME95)
+#define prime_prompt96 stage95
+#endif
+
 static int prompt_only92(const Projection *v, const I30TrialChannels *c)
 {
     return prompt_path92(v,c) && !v->busy_deadline;
@@ -2341,7 +2400,12 @@ next_block:
 #else
     if (!video->shared_audio_due)
 #endif
+#ifdef OASIS_START96
+        video->shared_audio_due = prompt92 && start_prompt96(video,channels) ?
+                                  now : now + SHARED_AUDIO_PERIOD_MS;
+#else
         video->shared_audio_due = now + SHARED_AUDIO_PERIOD_MS;
+#endif
 #ifdef OASIS_JOIN_20
     if (guide) video->missed_prompt = 0;
     if (guide || video->guidance_state != STREAMING || video->busy_deadline)
@@ -2364,6 +2428,11 @@ next_block:
         video->shared_audio_due = now;
 #endif
     if (now < video->shared_audio_due
+#ifdef OASIS_AHEAD96
+        && !(prompt92 && ahead96(video,channels,now) &&
+             (video->priming95 ? prime_prompt96(video,channels,now) :
+              video->shared_audio_due-now<=SHARED_AUDIO_PERIOD_MS))
+#endif
 #ifdef OASIS_STAGE95
         && !(prompt92 &&
 #ifdef OASIS_PRIME95
@@ -2390,6 +2459,14 @@ next_block:
             return 1;
         }
     }
+#ifdef OASIS_AHEAD96
+    /* A rejected write has exactly one retry in this poll. Only confirmed
+     * acceptance can restore ordinary, due prompt work. */
+    const int retry96=!late_slot && !prompt92 && video->busy_deadline && !video->waiting_header95 &&
+        channels->pending[1]==PROMPT_DEPTH59 && prompt_header95(video,channels) &&
+        (video->audio_output->slots[video->audio_output->cursor].dwFlags&
+         (WHDR_DONE|WHDR_INQUEUE))==WHDR_DONE;
+#endif
     /* Actual WaveOut refusals always keep the original retry policy. */
     video->waiting_header95=NULL;
 #endif
@@ -2469,6 +2546,13 @@ next_block:
                                              send_shared_audio_credit, video);
         if (filled == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
         if (filled < 0) return 0;
+    }
+#endif
+#ifdef OASIS_AHEAD96
+    if (retry96 && rendered && prompt_only92(video,channels) &&
+        video->window==i30_projection_surface() && !video->output_preempted) {
+        prompt92=1;
+        budget=2U;
     }
 #endif
     if (prompt92 && rendered && guide == I30_MIX_BLOCK_BYTES && channels->pending[1]) {

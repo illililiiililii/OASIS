@@ -73,7 +73,7 @@ static int room94(Projection *v, unsigned flags, unsigned code,
         /* A completed output header is available now. Spend one of the
          * same 21 service opportunities before the first scheduler wait.
          * The pump rechecks the live header and presentation owner. */
-        if (!n && stage95(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick))) {
+        if (!n && prime_prompt96(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick))) {
             v->priming95=1;
             int ok=service(v);
             v->priming95=0;
