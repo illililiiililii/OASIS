@@ -2592,6 +2592,21 @@ next_block:
         late_slot=0;
     }
 #endif
+#ifdef OASIS_COMMIT123
+#if !defined(OASIS_CLOSED117) && !defined(OASIS_CHECK_PROMPT92)
+#error Only closed guidance or the ARM ownership fixture
+#endif
+    if (rendered>0 && guide==I30_MIX_BLOCK_BYTES && channels->pending[1] &&
+        channels->length[1]==640U && channels->offset[1]==640U && !channels->audio.resampler.phase) {
+        if (channels->audio.queue.used[1] || channels->ack_failed || !video->external91 ||
+            channels->audio.output_in_progress || !channels->audio.streaming[1] ||
+            channels->audio.session[1]!=video->guidance_session || !video->audio_focused ||
+            video->guidance_state!=STREAMING || video->goodbye_sent) return 0;
+        int finished=complete123(channels,I30_MIX_GUIDANCE,send_shared_audio_credit,video);
+        if (finished==I30_ACK_PREEMPTED) return retire_preempted_audio(video);
+        if (finished!=1) return 0;
+    }
+#endif
     if (rendered < 0) {
 #ifdef OASIS_STALL58
         o50(22,4,channels->pending[0],channels->pending[1]);

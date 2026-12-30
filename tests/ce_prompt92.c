@@ -118,7 +118,9 @@ static int poll92(Projection *v)
     return 1;
 }
 
-#ifdef OASIS_SHORT120
+#ifdef OASIS_FIXTURE123
+#include "ce_commit123.h"
+#elif defined(OASIS_SHORT120)
 #include "ce_short120.h"
 #elif !defined(OASIS_FLOW_FIXTURE94)
 int exercise(void)

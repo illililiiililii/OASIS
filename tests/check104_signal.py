@@ -70,7 +70,9 @@ def stream(data,*,route108=False):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False):
+def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False):
+    if commit123 and not deep121:
+        raise ValueError('requires the isolated deep guidance profile')
     if deep121 and not refill120:
         raise ValueError('deep trial requires isolated refill')
     if refill120 and not guidance117:
@@ -102,12 +104,14 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     elif present109:
         assert waiting and worker in (False,'Worker','Packed') and not control
         from build92_rows import PRESENT109
-        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+('VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice' if guidance117 else '')+n)
+        suffix='VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice' if guidance117 else ''
+        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+suffix+('Commit' if commit123 else '')+n)
     else:
         folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())
     assert data.get('refill120',False) is refill120
     assert data.get('deep121',False) is deep121
+    assert data.get('commit123',False) is commit123
     if route108:
         verify_route(data)
     else:

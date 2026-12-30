@@ -473,6 +473,21 @@ class AudioPreemption(unittest.TestCase):
                                       int(bool(lag) or not enabled),0,elapsed,0,0))
         self.run_arm('ce_prompt92.c',*flags,'-DOASIS_REFILL120','-DLOSS120')
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_commit123_prompt_stop_at_final_credit(self):
+        flags=('-DOASIS_FIXTURE123','-DOASIS_TEST_SLOTS93','-DOASIS_PLAYBACK_FOUR',
+               '-DOASIS_PROMPT92','-DOASIS_CARRY93','-DOASIS_FLOW94','-DOASIS_RETRY94',
+               '-DOASIS_READY95','-DOASIS_REFILL120')
+        def trial(*extra):
+            return self.run_arm('ce_prompt92.c',*flags,*extra)
+        self.assertEqual(trial()[:3],(12,12,11))
+        gate='-DOASIS_COMMIT123'
+        self.assertEqual(trial(gate)[:3],(12,12,12))
+        self.assertEqual(trial(gate,'-DREFUSE123')[:4],(12,12,12,1))
+        for stop in ('-DREVOKE123','-DCANCEL123'):
+            self.assertEqual(trial(gate,'-DREFUSE123',stop)[:4],(12,11,11,1))
+        trial(gate,'-DFAIL123')
+
     def test_external_guidance_jitter_keeps_wire_and_wave_bounded(self):
         slots=('-DOASIS_PROMPT92','-DOASIS_PLAYBACK_FOUR','-DOASIS_TEST_SLOTS93','-DOASIS_JITTER93=6')
         old=self.run_arm('ce_prompt92.c',*slots)

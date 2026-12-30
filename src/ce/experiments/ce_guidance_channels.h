@@ -184,6 +184,13 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
  * immediately retire the queued generation, after leaving the callback. */
 enum { I30_ACK_PREEMPTED = -2 };
 #endif
+#ifdef OASIS_COMMIT123
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_EXTERNAL91) || !defined(OASIS_PROMPT59) || !defined(OASIS_PC_SW88)
+#error Isolated external guidance fixture only
+#endif
+static int complete123(I30TrialChannels *,unsigned,int (*)(void *,unsigned,uint32_t),void *);
+#endif
+
 /* ACK callback must return exactly 1 for success. Uncertain sends are fatal.
  * Return 1 after exactly one ACK, 0 while blocked, -1 on fatal error. A
  * failed send poisons this session: do not retry ambiguously transmitted ACKs.
@@ -233,6 +240,20 @@ static int i30_trial_channels_pump(I30TrialChannels *c, unsigned stream,
     c->offset[stream] += consumed;
     if (c->offset[stream] != c->length[stream] ||
         (stream == I30_MIX_GUIDANCE && c->audio.resampler.phase)) return 0;
+#ifdef OASIS_COMMIT123
+    /* A peer may send STOP as soon as its last credit arrives. Keep this
+     * exact 20 ms packet at the head until WaveOut accepts the block.
+     * The full mixer prevents another copy. STOP/CLOSE still discard it. */
+    if (stream==I30_MIX_GUIDANCE && c->length[1]==640U &&
+        c->audio.queue.used[1]==I30_MIX_BLOCK_BYTES) return 0;
+    return complete123(c,stream,ack,ctx);
+}
+
+static int complete123(I30TrialChannels *c,unsigned stream,
+                       int (*ack)(void *,unsigned,uint32_t),void *ctx)
+{
+    int result;
+#endif
     /* Reentrancy is forbidden for ACK as well as output callbacks. */
     c->audio.output_in_progress = 1;
     result = ack(ctx, stream, c->audio.session[stream]);
