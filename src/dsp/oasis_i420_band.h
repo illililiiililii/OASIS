@@ -45,20 +45,34 @@ static inline void oasis_pixels96(uint8_t *d, uint32_t y, uint32_t uv)
                      oasis_hi96(uv)|(oasis_hi96(y)<<8));
 }
 
+/* Only the active window may be displaced within an aligned decoder
+ * allocation. LDNW reads exactly the four addressed bytes. Never round
+ * the source down or read an extra word beyond the last active pixel. */
+static inline uint32_t oasis_sample97(const uint8_t *p, unsigned displaced)
+{
+#if defined(_TMS320C6X)
+    if (displaced) return _mem4_const(p);
+#else
+    (void)displaced;
+#endif
+    return oasis_read96(p);
+}
+
 /* Two luma rows share four U and four V samples per eight columns.
  * No intermediate NV12 or RGB allocation. The destination begins on
  * a cache-line boundary and is written in aligned double words. */
 static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restrict u,
-                                 const uint8_t *restrict v, uint8_t *restrict d, uint32_t pitch)
+                                 const uint8_t *restrict v, uint8_t *restrict d, uint32_t pitch,
+                                 unsigned shifted)
 {
     for (unsigned x=0;x<800;x+=8) {
-        uint32_t a=oasis_read96(u+x/2), b=oasis_read96(v+x/2);
+        uint32_t a=oasis_sample97(u+x/2,shifted), b=oasis_sample97(v+x/2,shifted);
         uint32_t uv0=oasis_lo96(a)|(oasis_lo96(b)<<8);
         uint32_t uv1=oasis_hi96(a)|(oasis_hi96(b)<<8);
-        oasis_pixels96(d+x*2,     oasis_read96(y+x),    uv0);
-        oasis_pixels96(d+x*2+8,   oasis_read96(y+x+4),  uv1);
-        oasis_pixels96(d+x*2+1600,oasis_read96(y+x+pitch),uv0);
-        oasis_pixels96(d+x*2+1608,oasis_read96(y+x+pitch+4),uv1);
+        oasis_pixels96(d+x*2,     oasis_sample97(y+x,shifted),    uv0);
+        oasis_pixels96(d+x*2+8,   oasis_sample97(y+x+4,shifted),  uv1);
+        oasis_pixels96(d+x*2+1600,oasis_sample97(y+x+pitch,shifted),uv0);
+        oasis_pixels96(d+x*2+1608,oasis_sample97(y+x+pitch+4,shifted),uv1);
     }
 }
 
@@ -88,19 +102,29 @@ static inline int oasis_separate96(OasisPlane96 a, OasisPlane96 b)
     return a.base+a.bytes<=b.base || b.base+b.bytes<=a.base;
 }
 
+/* Dimensions are luma pixels of the verified decoded surface. Only
+ * an even-origin, native 800x480 view is supported. No rescaling. */
+typedef struct { uint32_t width, height, left, top; } OasisWindow97;
+
 /* No repack into a temporary frame. Pass the plane descriptors by value so
  * output writes cannot change row strides or redirect later loads. */
-static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+static inline int oasis_convert_window97(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
                                   OasisPlane96 v, uint32_t dst, uint32_t capacity,
                                   uint32_t expected, const volatile uint32_t *generation,
-                                  uint32_t serial)
+                                  uint32_t serial, OasisWindow97 view)
 {
     const uintptr_t state=(uintptr_t)s;
     const OasisPlane96 owner={(uint32_t)state,sizeof(*s),0}, out={dst,capacity,0};
     uint32_t addr,bytes;
     if (!s || state%4 || state>UINT32_MAX-sizeof(*s) ||
         !oasis_uyvy_band(dst,capacity,2,&addr,&bytes) ||
-        !oasis_plane96(y,800,480) || !oasis_plane96(u,400,240) || !oasis_plane96(v,400,240) ||
+        ((view.width|view.height|view.left|view.top)&1u) ||
+        view.width<800 || view.height<480 ||
+        view.left>view.width-800 || view.top>view.height-480 ||
+        (!generation && (view.width!=800 || view.height!=480)) ||
+        !oasis_plane96(y,view.width,view.height) ||
+        !oasis_plane96(u,view.width/2,view.height/2) ||
+        !oasis_plane96(v,view.width/2,view.height/2) ||
         !oasis_separate96(y,u) || !oasis_separate96(y,v) || !oasis_separate96(u,v) ||
         !oasis_separate96(owner,out) || !oasis_separate96(owner,y) ||
         !oasis_separate96(owner,u) || !oasis_separate96(owner,v) ||
@@ -114,6 +138,11 @@ static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96
             !oasis_separate96(g,y) || !oasis_separate96(g,u) || !oasis_separate96(g,v) ||
             *generation!=serial) return 0;
     } else if (serial) return 0;
+    /* The full allocation checks above cover both unused borders and
+     * strides. Offset only after checking the owner and token against them. */
+    y.base+=view.top*y.pitch+view.left;
+    u.base+=(view.top/2)*u.pitch+view.left/2;
+    v.base+=(view.top/2)*v.pitch+view.left/2;
     if (!oasis_before_render(s,dst,capacity,expected)) return 0;
     for (unsigned i=0;i<3;++i) {
         if (!oasis_uyvy_band(dst,capacity,i,&addr,&bytes) || !oasis_producer_policy() || oasis_l2wiwc) {
@@ -134,11 +163,20 @@ static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96
                 oasis_rows96((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch),
                              (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch),
                              (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch),
-                             (uint8_t *)(uintptr_t)(addr+j*3200),y.pitch);
+                             (uint8_t *)(uintptr_t)(addr+j*3200),y.pitch,view.left&7u);
             }
         }
     }
     return oasis_after_render(s) && (!generation || *generation==serial);
+}
+
+static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                  OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                  uint32_t expected, const volatile uint32_t *generation,
+                                  uint32_t serial)
+{
+    const OasisWindow97 entire={800,480,0,0};
+    return oasis_convert_window97(s,y,u,v,dst,capacity,expected,generation,serial,entire);
 }
 
 /* A local supervisor may retire a frame by changing one aligned DSP-private

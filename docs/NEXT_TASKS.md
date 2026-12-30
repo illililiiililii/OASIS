@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/rear96matcheda010undoenhanced1.out 완료 후 기존 check96_matched와 check96_copy_window, check97_restore_link enhanced를 수행한다. CE가 비면 check97_route_session run 1을 별도 시작한다.
+
 - 개선형 복원 완료 시 check96_matched Matched96A010UndoEnhanced26 → 결과를 rear96Matched96A010UndoEnhanced26.json으로 보관 → check96_copy_window 및 check97_restore_link enhanced. 이어 비어 있는 CE에서 check97_route_session run 1, audit 1과 화면 확인. 중복 금지.
 
 - 두 A010 정상 메뉴 복원본 비교 뒤 mtls89renderCard96manualPref971의 기존 실행 여부를 확인하고 새 조작 시험을 진행한다.
