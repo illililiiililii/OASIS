@@ -1,0 +1,16 @@
+{
+  "physical": false,
+  "scope": "linked merge kernel only, weighted by direct AV101 rows",
+  "lengths": 29,
+  "rows": 391,
+  "before": {
+    "instructions": 41081639,
+    "read": 43584384,
+    "written": 21792192
+  },
+  "after": {
+    "instructions": 28542530,
+    "read": 33554172,
+    "written": 11761980
+  }
+}
