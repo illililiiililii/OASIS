@@ -1,0 +1,43 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "passed_map_return": false,
+  "first_difference": "shot",
+  "trial": "fde2da68b2075e1579c7d0708d10f477d671402a7e4f4ab4e4f25bcb5d833979",
+  "log_order": [
+    "O89 launch saved",
+    "O62 park",
+    "O63 exposed",
+    "CreateShot(24)",
+    "CreateShot(28)",
+    "CreateShot(101)",
+    "CreateShot(12)",
+    "O89 identity",
+    "O100 shot",
+    "O63 display",
+    "O62 resume"
+  ],
+  "missing_pixels": 4104,
+  "visits": 20,
+  "video": 42,
+  "acks": 42,
+  "manual": true,
+  "goodbye": true,
+  "focus": [
+    1,
+    2,
+    1
+  ],
+  "discovery_elapsed_ms": [
+    1290,
+    2000
+  ],
+  "first": "a553ba7509878c7953e1d6b0eb162c7c0af445b941c1aaae6dc5b78c6c6f201a",
+  "complete": "8c8d8a3686819595594f721e4eb53a254a07dc52de1c2597086b63aa7670d9a7",
+  "paint_changes": [
+    424,
+    245,
+    776,
+    456
+  ]
+}
