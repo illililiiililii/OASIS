@@ -8,6 +8,29 @@ from check85_front import stock85
 from oasis79_order import read
 
 
+def late_copy97(raw,event,start,limit):
+    """Verify an OEM colour run inside a partial copy, after the gate only.
+
+    The key count can be constant across a red guide line. Require exactly
+    one full primary image to match and leave the RGB comparison to match85.
+    Neither a zero-filled ambiguity nor any of the first eight pairs qualifies.
+    """
+    if (len(raw)!=768000 or event['event']!='camera75' or event['seq']<=8 or
+            not 0<event['keys']<360777 or not 0<start<limit<384000 or
+            start//800!=limit//800):
+        raise ValueError('ambiguous boundary')
+    run=array('H',raw[2*start:2*limit])
+    if len(set(run))!=1 or run[0] in (0,0xf818):
+        raise ValueError('unverified colour run')
+    candidates=[]
+    for i in range(start,limit+1):
+        if sha256(raw[:2*i]+bytes(768000-2*i)).hexdigest()==event['primary565']:
+            candidates.append(i)
+    if len(candidates)!=1:
+        raise ValueError('ambiguous primary copy')
+    return candidates[0]
+
+
 def match85(frames,raw,*,camera88=False,all89=False):
     if len(raw)!=768000:
         raise ValueError('foreground length')
@@ -69,8 +92,11 @@ def match85(frames,raw,*,camera88=False,all89=False):
             proof=raw[:2*end]+key_plane[2*end:]
         else:
             end=pos[n-1]+1 if n else 0
-            if end!=(pos[n] if n<len(pos) else len(pixels)):
-                raise ValueError('ambiguous boundary')
+            limit=pos[n] if n<len(pos) else len(pixels)
+            if end!=limit:
+                if not (camera88 and all89):
+                    raise ValueError('ambiguous boundary')
+                end=late_copy97(raw,e,end,limit)
             if camera88:
                 proof=raw[:2*end]+bytes(768000-2*end)
         if camera88 and sha256(proof).hexdigest()!=e['primary565']:

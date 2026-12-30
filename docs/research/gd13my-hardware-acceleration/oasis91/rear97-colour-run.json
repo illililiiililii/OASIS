@@ -1,0 +1,23 @@
+{
+  "physical": false,
+  "sha256": "a420e3e5da7ce3d1c40d3bfde77cd3443956b148f84b0fca312656f14d443870",
+  "cuts": [
+    {
+      "edge": "dma",
+      "row": 371,
+      "x": 256,
+      "candidates": 313,
+      "primary": "718c53ac0bb9e98abef63843eb925417dcde63b76a6ef35201203871a97b6e46",
+      "lcd": "e053d688a1392dfab027170ff0e6ade0b18d83fd20fa115105235463ea40f1ce"
+    },
+    {
+      "edge": "w1c",
+      "row": 371,
+      "x": 256,
+      "candidates": 313,
+      "primary": "718c53ac0bb9e98abef63843eb925417dcde63b76a6ef35201203871a97b6e46",
+      "lcd": "e053d688a1392dfab027170ff0e6ade0b18d83fd20fa115105235463ea40f1ce"
+    }
+  ],
+  "rejections": 16
+}

@@ -1,5 +1,7 @@
 # 다음 작업
 
+- check97_route_session audit 1 후 변경된 PC54 라벨 육안 확인. 같은 복원본의 미디어 연속 배치를 별도 RAM에서 비교하고 실기 설치는 계속 보류한다.
+
 - 개선형 정상 메뉴 복원본은 초기 DMA 124개가 검정이다. 끝까지 원본 시점의 전체 전경 및 복귀를 검사한 후 check97_route_session run 1을 별도 진행한다.
 
 - astra92/rear96matcheda010undoenhanced1.out 완료 후 기존 check96_matched와 check96_copy_window, check97_restore_link enhanced를 수행한다. CE가 비면 check97_route_session run 1을 별도 시작한다.

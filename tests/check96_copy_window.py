@@ -39,7 +39,7 @@ def timing(key,pixels,positions):
         if 0<r['keys']<len(positions):
             assert lo<=r['ticks']<=hi
         if lo<=r['ticks']<=hi:
-            n,_=primary(pixels,positions,r)
+            n,_=primary(pixels,positions,r,late=True)
             overlap.append(dict(seq=r['seq'],edge=r['edge'],elapsed=r['ticks']-lo,
                                 copied=list(divmod(n,800)),warning=sum(x<n for x in warning),
                                 guide=sum(x<n for x in guides)))

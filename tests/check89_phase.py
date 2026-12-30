@@ -16,14 +16,18 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def primary(pixels, positions, r):
+def primary(pixels, positions, r, *, late=False):
     # This experiment accepts only the OEM SRCCOPY over black case.
     n=r['keys']
     if type(n) is not int or not 0<=n<=len(positions):
         raise ValueError('unsupported key or fill')
     stop=positions[n-1]+1 if n else 0
-    if stop!=(positions[n] if n<len(positions) else 384000):
-        raise ValueError('unresolved cut')
+    limit=positions[n] if n<len(positions) else 384000
+    if stop!=limit:
+        if not late:
+            raise ValueError('unresolved cut')
+        from check85_composite import late_copy97
+        stop=late_copy97(pixels,r,stop,limit)
     raw=pixels[:stop*2]+bytes(768000-stop*2)
     if digest(raw)!=r['primary565']:
         raise ValueError('primary hash')

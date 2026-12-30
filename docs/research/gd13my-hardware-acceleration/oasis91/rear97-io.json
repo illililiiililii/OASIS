@@ -1,0 +1,120 @@
+{
+  "physical": false,
+  "tick_hz": 32768,
+  "matched": {
+    "Stock": {
+      "runs": 1,
+      "trace": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "sector_requests": 19,
+      "sectors": 1658,
+      "media_sectors": 1642,
+      "fat_sectors": 0,
+      "unique_fat_sectors": 0,
+      "fat_span": null,
+      "fat_before_resource": 0,
+      "record674": [
+        17128,
+        24968
+      ],
+      "full": 81278,
+      "after_read": 56310
+    },
+    "A010Base": {
+      "runs": 1,
+      "trace": "fd5ba77900083529dbd210e1fc73cc6dd276e3e3187993bddbd504e18fd73435",
+      "sector_requests": 26,
+      "sectors": 1693,
+      "media_sectors": 1643,
+      "fat_sectors": 0,
+      "unique_fat_sectors": 0,
+      "fat_span": null,
+      "fat_before_resource": 0,
+      "record674": [
+        20725,
+        28600
+      ],
+      "full": 86523,
+      "after_read": 57923
+    },
+    "A010Enhanced": {
+      "runs": 17,
+      "trace": "91cdd4307c004fc5145cb28a9c8f6bd7a6aa1dc3b67bca29d06d6f5fe1cd4f33",
+      "sector_requests": 783,
+      "sectors": 2450,
+      "media_sectors": 1643,
+      "fat_sectors": 757,
+      "unique_fat_sectors": 757,
+      "fat_span": [
+        21461,
+        426978
+      ],
+      "fat_before_resource": 757,
+      "record674": [
+        427419,
+        435622
+      ],
+      "full": 456959,
+      "after_read": 21337
+    },
+    "A010Media": {
+      "runs": 17,
+      "trace": "22cabd4d579977dc75dd4b9a59eeada2a35fe1b77bf74cdfa959d4e7bb9f0665",
+      "sector_requests": 24,
+      "sectors": 1691,
+      "media_sectors": 1641,
+      "fat_sectors": 0,
+      "unique_fat_sectors": 0,
+      "fat_span": null,
+      "fat_before_resource": 0,
+      "record674": [
+        20258,
+        28647
+      ],
+      "full": 75507,
+      "after_read": 46860
+    },
+    "A010UndoBase": {
+      "runs": 1,
+      "trace": "42f985a950c9e46eb76f4c82b112ce22975074ea95b96c8e87fce63bb4685553",
+      "sector_requests": 20,
+      "sectors": 1659,
+      "media_sectors": 1643,
+      "fat_sectors": 0,
+      "unique_fat_sectors": 0,
+      "fat_span": null,
+      "fat_before_resource": 0,
+      "record674": [
+        19927,
+        27851
+      ],
+      "full": 82853,
+      "after_read": 55002
+    },
+    "A010UndoEnhanced": {
+      "runs": 27,
+      "trace": "3b9b09c8c373f561f494d251ecb6969cc5b6f6576b6fef9c9a17b63f1e3865e1",
+      "sector_requests": 1191,
+      "sectors": 2830,
+      "media_sectors": 1643,
+      "fat_sectors": 1171,
+      "unique_fat_sectors": 1171,
+      "fat_span": [
+        15317,
+        633697
+      ],
+      "fat_before_resource": 1171,
+      "record674": [
+        634065,
+        642095
+      ],
+      "full": 676658,
+      "after_read": 34563
+    }
+  },
+  "earlier_different_contacts": {
+    "run_count": 27,
+    "ticks": 170413,
+    "fat_reads": 172,
+    "first": 34
+  }
+}

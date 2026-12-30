@@ -1,0 +1,146 @@
+{
+  "physical": false,
+  "reinstalled": false,
+  "kind": "enhanced",
+  "journal": "cd78d04b08a0dcedcddf7b53770a418abce7bac672e195c483fe94ca0f1fc048",
+  "differences": {
+    "after": {
+      "box": null,
+      "pixels": 0
+    },
+    "back": {
+      "box": null,
+      "pixels": 0
+    },
+    "camera": {
+      "box": [
+        466,
+        325,
+        772,
+        480
+      ],
+      "pixels": 7681
+    },
+    "consent": {
+      "box": null,
+      "pixels": 0
+    },
+    "map": {
+      "box": null,
+      "pixels": 0
+    }
+  },
+  "stock_files": 119,
+  "phases": 6,
+  "tail_writes": 21,
+  "settings": 18,
+  "changed": [
+    "/drfish/ergpsres.log"
+  ],
+  "stock": {
+    "key": "Matched96Stock26",
+    "runs": 1,
+    "black": 7,
+    "first8": "FAIL missing acquisition evidence",
+    "first": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 81278,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.480408,
+      "during": true,
+      "host_s": 3.546066,
+      "cpu_s": 3.25
+    },
+    "full": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 81278,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.480408,
+      "during": true,
+      "host_s": 3.546066,
+      "cpu_s": 3.25
+    },
+    "returned": true
+  },
+  "installed": {
+    "key": "Matched96A010Enhanced26",
+    "runs": 17,
+    "black": 119,
+    "first8": "FAIL missing acquisition evidence",
+    "first": {
+      "seq": 120,
+      "edge": "dma",
+      "tick": 456959,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 13.945282,
+      "during": true,
+      "host_s": 22.50318,
+      "cpu_s": 20.8125
+    },
+    "full": {
+      "seq": 120,
+      "edge": "dma",
+      "tick": 456959,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 13.945282,
+      "during": true,
+      "host_s": 22.50318,
+      "cpu_s": 20.8125
+    },
+    "returned": true
+  },
+  "restored": {
+    "key": "Matched96A010UndoEnhanced26",
+    "runs": 27,
+    "black": 187,
+    "first8": "FAIL missing acquisition evidence",
+    "first": {
+      "seq": 188,
+      "edge": "dma",
+      "tick": 673512,
+      "keys": 275555,
+      "warning": 8005,
+      "guide": 13496,
+      "count_match": false,
+      "guest_s": 20.553955,
+      "during": true,
+      "host_s": 52.319727,
+      "cpu_s": 48.34375
+    },
+    "full": {
+      "seq": 189,
+      "edge": "dma",
+      "tick": 676658,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 20.649963,
+      "during": true,
+      "host_s": 52.841575,
+      "cpu_s": 48.84375
+    },
+    "returned": true
+  },
+  "equal_after_restore": {
+    "after": true,
+    "back": true,
+    "camera": false,
+    "consent": true,
+    "map": true
+  }
+}
