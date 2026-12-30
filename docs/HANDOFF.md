@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 177 · PC64+copy173 모의 CE 콜드부팅, 1742 대비 화면 30장·H.264/LCD 42쌍 일치. 후방 동시 주입은 별도 173 ARM 범위.
+
 - 1742 · 기준 AAC와 PC64의 독립 콜드부팅·설정·지도·AA·종료 통과, FEATURES.md. 172~176 기록과 READY.md에서 재개. 1742 재실행 불필요.
 
 - 176 · AUDIO.md 두 번째 AAC 비교 및 변환 단계 분리. 1742 가상 CE는 ../Workspace/astra92/route174b.out 및 .err, 검증 후 footer174.json 확인. 중복 실행 금지.
