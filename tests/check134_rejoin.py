@@ -11,6 +11,14 @@ def describe(name,result):
     d=json.loads((folder/'closed89.json').read_bytes())
     s=result['candidate']['signal']
     assert d['external']==s['peer'] and d['tls'] and d['goodbye']
+    # Preserve all failed reads, but distinguish startup from active guidance.
+    rows=(folder/'test.serial.log').read_bytes().splitlines()
+    focus=[(i,r) for i,r in enumerate(rows) if r.startswith(b'O95 focus ')]
+    assert [r for _,r in focus]==[b'O95 focus media.',b'O95 focus combined.',b'O95 focus media.']
+    errors=[i for i,r in enumerate(rows) if b'ReadDMA failed' in r]
+    assert len(errors)==result['candidate']['failed_reads']
+    before=sum(i<focus[1][0] for i in errors)
+    during=sum(focus[1][0]<i<focus[2][0] for i in errors)
     origin=d['external']['prompt'][0][0]
     (startup,request,rejoin)=d['external']['decisions']
     assert (startup[:2],request[:2],rejoin[:2])==(['startup',6],['request',1],['rejoin',6])
@@ -42,7 +50,8 @@ def describe(name,result):
     reset=next(t for t in resets if t>=active[-1])
     assert stop+(32768*240+999)//1000<=rejoin[2] and not d['capture']['reset_discard_bytes']
     assert s['peer']['automatic_resume_tested'] is False
-    return dict(first_active_dma_ms=ms(active[0]-origin),last_active_dma_ms=ms(active[-1]-origin),
+    return dict(read_errors_before_during_after=[before,during,len(errors)-before-during],
+                first_active_dma_ms=ms(active[0]-origin),last_active_dma_ms=ms(active[-1]-origin),
                 stop_ms=ms(stop-origin),reset_ms=ms(reset-origin),rejoin_ms=ms(rejoin[2]-origin),
                 last_active_to_rejoin_ms=ms(rejoin[2]-active[-1]),reset_to_rejoin_ms=ms(rejoin[2]-reset),
                 active_batches=len(active),internal_zero_ms=s['post_dma']['internal_zero_ms'],

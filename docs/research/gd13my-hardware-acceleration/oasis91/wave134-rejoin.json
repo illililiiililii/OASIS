@@ -4,6 +4,11 @@
   "actual_music": false,
   "clock_hz": 32768,
   "serial8": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
     "first_active_dma_ms": 448.547,
     "last_active_dma_ms": 684.113,
     "stop_ms": 475.739,
@@ -18,6 +23,11 @@
     "max_video_gap_ms": 276.917
   },
   "serial10": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
     "first_active_dma_ms": 448.578,
     "last_active_dma_ms": 684.113,
     "stop_ms": 409.76,
