@@ -109,6 +109,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if 'panel103' in symbols: command.append('-DOASIS_PANEL103')
         if 'witness108' in symbols: command.append('-DOASIS_WITNESS108')
         if 'reentry110' in symbols: command.append('-DOASIS_REENTRY110')
+        if 'retire112' in symbols: command.append('-DOASIS_RETIRE112')
+        if 'fresh113' in symbols: command.append('-DOASIS_FRESH113')
         if 'controls111' in symbols: command.append('-DOASIS_CONTROLS111')
         if 'next99' in symbols: command.extend(('-DOASIS_NEXT99', '-fno-inline-small-functions'))
         if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
@@ -290,8 +292,10 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
     witness108=map65==58
-    reentry110=map65 in (59,60)
-    controls111=map65 in (60,61)
+    fresh113=map65==63
+    retire112=map65==62 or fresh113
+    reentry110=map65 in (59,60) or retire112
+    controls111=map65 in (60,61) or retire112
     panel103=map65==57 or witness108 or reentry110 or controls111
     trace100=map65==56 or panel103
     next99=map65==55 or trace100
@@ -400,6 +404,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if panel103: clock_symbols.update(panel103=1)
         if witness108: clock_symbols.update(witness108=1)
         if reentry110: clock_symbols.update(reentry110=1)
+        if retire112: clock_symbols.update(retire112=1)
+        if fresh113: clock_symbols.update(fresh113=1)
         if controls111: clock_symbols.update(controls111=1)
         if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)

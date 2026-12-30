@@ -3,6 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "PYTHONPATH=%CD%\tools;%CD%\tests;%CD%\src"
 set "PYTHONUTF8=1"
+set "OASIS_SETTINGS_UI="
 set "OASIS_PC52_REAR="
 set "OASIS_PC52_PLANES="
 set "OASIS_PC52_SCAN="
@@ -15,6 +16,8 @@ set "TEMP=%CD%\..\Temp"
 set "TMP=%TEMP%"
 set "VENV=%LOCALAPPDATA%\i30-phase2-venv\Scripts"
 if not exist "%VENV%\pythonw.exe" exit /b 1
+if /i "%~1"=="settings" goto settings
+if /i "%~1"=="bt-settings" goto btsettings
 if /i "%~1"=="recover" goto recover
 if /i "%~1"=="sound" goto sound
 if /i "%~1"=="levels" goto levels
@@ -56,6 +59,12 @@ if errorlevel 3 goto live
 if errorlevel 2 goto basic
 if errorlevel 1 goto enhanced
 exit /b 1
+:settings
+set "OASIS_SETTINGS_UI=controls"
+goto enhanced
+:btsettings
+set "OASIS_SETTINGS_UI=controls"
+goto status
 :reference
 start "" "%VENV%\pythonw.exe" -B -W ignore tools\oasis90_drive.py reference
 exit /b

@@ -216,7 +216,11 @@ static void line63(H dc,int i,const W *label,const W *value){
 #ifdef OASIS_CONTROLS111
     /* Keep the hidden version gesture visually indistinguishable from information. */
     if(active && !(h->settings_open==INFO63 && i==1))
-        control111(dc,(CeRect){530,top+5,764,top+55},value,
+        control111(dc,(CeRect){
+#ifdef OASIS_RETIRE112
+                   h->settings_open==MEDIA63 && i==3 ? 520 :
+#endif
+                   530,top+5,764,top+55},value,
                    kind111(h->settings_open,i),h->clock_pressed==i+1);
     else
 #endif

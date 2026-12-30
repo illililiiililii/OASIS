@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12/31 PC63 · OASIS91.cmd 개선형 설정의 토글·버튼과 지도 홈 복귀 확인. FEATURES.md와 controls113-session.json 참조. 사용자 창 또는 실폰 자동 점유 금지.
+
 - 01시49분 KST. PC60 설정 버튼·토글 새 화면과 원복 확인. controls111ce1은 지도 복귀 불합격, 정상 종료로 집계 금지. 후속 후보로 계속.
 
 - 01시46분 KST. check110_teardown 2 1에서 원본 종료 실패와 PRESENT109 조건부 정상 종료 확인. 사용자 요청으로 편의 기능 설정의 버튼·토글 개발. astra92/controls111ce1 실행 상태 우선 점검.

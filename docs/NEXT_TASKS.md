@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/controls114bt2.out·err, astra62/mtls89renderExternal104RouteControls2를 우선 확인. check114_external 2 진행 중 중복 실행 금지. check104_signal.audit('2',route108=True,controls114=True) 검산 및 화면 대조 후 별도 보고.
+
 - O110 other와 map clock 이후 fresh entry 미발생. 취소된 지도 갱신의 수명과 표시권을 분리하고 기존 조작 검사를 유지한다.
 
 - 새 설정 버튼과 토글의 실제 CE 표시·동작과 새 지도 창 복귀를 검산한다. 실행 중인 controls111ce1 중복 금지.

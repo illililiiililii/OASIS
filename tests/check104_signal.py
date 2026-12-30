@@ -70,7 +70,7 @@ def stream(data,*,route108=False):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False):
+def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False):
     from check104_external import TAG,verify
     from check100_trace import ROOT,TRACE
     from check89_navikey import HEADER
@@ -81,10 +81,18 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         raise ValueError('separate worker and load control')
     if worker and worker not in ('Worker','Packed'):
         raise ValueError('unknown worker')
+    if controls114 and not route108:
+        raise ValueError('external settings require the full parked route')
     if route108:
         assert not (control or worker or waiting or present109)
         from check108_route import verify_route,EXPECTED
-        folder=ROOT/(TAG+'Route'+n)
+        if controls114:
+            from check114_external import PREFIX,verify_route,renderer
+            expected=renderer.FRESH[1]
+            folder=ROOT/(PREFIX+n)
+        else:
+            expected=EXPECTED['paired']
+            folder=ROOT/(TAG+'Route'+n)
     elif present109:
         assert waiting and not worker and not control
         from build92_rows import PRESENT109
@@ -109,7 +117,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         assert b'i30 video worker unavailable' not in trace
     else:
         assert 'worker105' not in data
-    assert data['renderer']['trial']==(EXPECTED['paired'] if route108 else TRACE[1]) and data['renderer']['physical'] is False
+    assert data['renderer']['trial']==(expected if route108 else TRACE[1]) and data['renderer']['physical'] is False
     assert data['kind']=='retire' and data['guest_version'] and data['ack'][0]['keyframe']
     assert sha256((folder/'stages64.bin').read_bytes()).hexdigest()==data['stage_sha']
     clock=json.loads((folder/'clock89.json').read_bytes())

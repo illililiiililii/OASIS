@@ -31,7 +31,11 @@ STATUS=FOLDER.parent/'astra92/status92.pc'
 STATUS_PIN='f781f769b389c54eddd083ed8d1cd851dcc0f6bf0a505b64f41a76df1559a9c2'
 CONTROLS=(STATUS.with_name('controls111.pc'),
           '016cab70c318cfe6aa9d8ee4f9c5db89bb8e5b0d26f861c1b098538ca65b331d',8)
-PROFILES={60:CONTROLS,52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
+RETIRED=(STATUS.with_name('controls112.pc'),
+         '1069e48d2614ef143c6c640db747ce493ec884645b1a3066d98f489e5aae4314',8)
+FRESH=(STATUS.with_name('controls113.pc'),
+       '9acecba7ce52b635e10cc8fa9c93131bff8d74b5981df02d99325dc140ac1c8f',8)
+PROFILES={63:FRESH,62:RETIRED,60:CONTROLS,52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
           50:(PLAYER,PLAYER_PIN,6),49:(AUDIO,AUDIO_PIN,5),
           46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
@@ -45,9 +49,9 @@ def profile_id(tag):
 
 def build(trial=46):
     if trial not in PROFILES:raise ValueError('PC Home candidates only')
-    if trial==60:
+    if trial in (60,62,63):
         from check111_build import prepare
-        return prepare()
+        return prepare(trial)
     target,wanted,extra=PROFILES[trial]
     if not __debug__ or FOLDER.resolve()!=FOLDER or target.exists():
         raise ValueError('new local PC build required')

@@ -52,15 +52,56 @@ static int idle110(const Session89 *s,CE_HANDLE map)
            GetForegroundWindow()==map && i30_stock_display_safe();
 }
 
+#ifdef OASIS_RETIRE112
+static void retire112(Session89 *s)
+{
+    HomeState *h=&home_state;
+    uint32_t pid=0;
+    /* -1 explicitly cancels reopening Home. The outstanding repaint is
+       addressed to the destroyed shot. Never forward it to a new window. */
+    if(h->reopen_home==-1 && h->restore_map==s->shot && s->shot &&
+       !IsWindow(s->shot) && !GetWindowThreadProcessId(s->shot,&pid)){
+        h->restore_map=h->restore_input=0;
+        h->reopen_home=0;
+        h->clear_since=0;
+        OutputDebugStringW(L"O112 retired repaint\r\n");
+    }
+}
+
+static void explain112(Session89 *s)
+{
+    HomeState *h=&home_state;
+    CE_WCHAR line[28];
+    const unsigned reasons[]={
+        !!h->active,!!h->panel,!!h->entry,!!h->entry_pressed,!!h->pressed,
+        !!h->settings_open,!!h->clock_settings,!!h->gesture,!!h->quick_input,
+        h->reopen_home<0,h->reopen_home>0,h->restore_map==s->shot,
+        !!GetCapture(),!!(GetKeyState(1)&0x8000),!!IsWindow(s->shot),!IsWindow(s->fresh),
+        GetForegroundWindow()!=s->fresh,stock_home_active_shot()!=12,
+        s->app!=map_app110(s->fresh),!i30_stock_display_safe()
+    };
+    line[0]='O'; line[1]='1'; line[2]='1'; line[3]='2'; line[4]=' ';
+    for(unsigned i=0;i<20;++i)line[5+i]=reasons[i]?'1':'0';
+    line[25]='\r';line[26]='\n';line[27]=0;
+    OutputDebugStringW(line);
+}
+#endif
+
 static void idle_map110(void)
 {
     Session89 *s=&session89;
     if(s->phase!=2)return;
     CE_HANDLE map=s->fresh;
     if(GetTickCount()-s->started>5000U || stock_home_active_shot()!=12){
+#ifdef OASIS_RETIRE112
+        explain112(s);
+#endif
         s->phase=0;
         return;
     }
+#ifdef OASIS_RETIRE112
+    retire112(s);
+#endif
     if(!idle110(s,map))return;
     /* Only the dead zero-size shot may change. Keep all launch identities
        and validate twice across the synchronous, read-only parked query. */
@@ -80,6 +121,10 @@ static void idle_map110(void)
        s->owner!=next.owner || s->gui!=next.gui || s->pid!=next.pid ||
        !match110(&next,map,next.owner,next.projection,next.gui,next.pid) ||
        !idle110(s,map)){
+#ifdef OASIS_RETIRE112
+        OutputDebugStringW(L"O112 changed during query\r\n");
+        explain112(s);
+#endif
         s->phase=0;
         return;
     }

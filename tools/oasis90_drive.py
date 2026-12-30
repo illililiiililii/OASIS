@@ -200,6 +200,16 @@ def prepare_rear(image,parts,sectors,app,phone,*,media=False):
     return updated,files
 
 
+def settings_profile(edition):
+    controls=os.environ.get('OASIS_SETTINGS_UI','')
+    if not controls:
+        return 52 if edition=='bt-status' else 50
+    if (controls!='controls' or edition not in ('enhanced','bt-status') or
+            any(os.environ.get('OASIS_PC52_'+k) for k in ('REAR','PLANES','SCAN','GUIDE','PRESENT'))):
+        raise ValueError('전용 설정 화면과 별도 시험 옵션은 함께 사용할 수 없습니다.')
+    return 63
+
+
 def machine(edition, messages, pointer, menu, closing, panel, directory, idle=None):
     from check89_live import (chain, lab, PINS, ROM, v, mount, read_files, read_sectors,
                               PREF, config, fm_powerup)
@@ -213,6 +223,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
     os.environ['GD13MY_CLOCK_DLL'] = str(lab.CLOCK)
     v.kernel.VIRTUAL_CPU_UNITS_PER_SECOND = 4500000
     v.verify_stock(v.NAVIGATION, lab.NAV.read_bytes())
+    profile=settings_profile(edition)
     live = edition in PHONE
     journals, app = chain('enhanced' if edition != 'basic' else 'factory89')
 
@@ -286,7 +297,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             sectors,app=prepare_rear(image,parts,sectors,app,phone)
         if edition != 'basic':
             from check89_renderer import install
-            install(image, parts, sectors, app, profile=52 if edition=='bt-status' else 50)
+            install(image, parts, sectors, app, profile=profile)
         assert sha256(config(image, parts, sectors)).hexdigest() == PREF
         if live:
             enroll(image, parts, sectors, usb_audio=edition == 'live', idle=edition == 'bt-idle',
@@ -370,7 +381,8 @@ def launch(edition, *, event_loop=False):
     from view_gd13my import ViewerMessages
 
     live = edition in PHONE
-    folder = WORK / edition
+    buttons=settings_profile(edition)==63
+    folder = WORK / (edition+'-controls' if buttons else edition)
     if folder.resolve() != folder:
         raise ValueError('operator folder must not be redirected')
     folder.mkdir(exist_ok=True, parents=True)
@@ -426,6 +438,9 @@ def launch(edition, *, event_loop=False):
     if event_loop:
         standby_title += ' · 화면 응답 시험'
         title += ' · 화면 응답 시험'
+    if buttons:
+        title='OASIS 91   ·   개선형 설정   |   '+('실폰 AA · BT 음악 · USB 안내' if live else 'PC · 직접 조작')
+        standby_title='OASIS 91   ·   개선형 설정   |   폰 연결 대기'
     root.title(standby_title if waiting else title)
     root.configure(bg='#0e1928')
     root.minsize(675, 456)

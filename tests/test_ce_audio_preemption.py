@@ -512,6 +512,8 @@ class AudioPreemption(unittest.TestCase):
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
                           'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
                 limit = 5000000
+            if source=='ce_controls113.c':
+                limit=5_000_000  # 210 renders with bounds checked on every GDI call
             if '-DCHECK_PRESENT109' in defines:
                 limit = 1_000_000  # 28 independent terminal/frame orderings plus teardown
             if "-DOASIS_CHECK79" in defines:

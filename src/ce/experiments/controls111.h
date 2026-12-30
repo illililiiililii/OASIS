@@ -31,6 +31,10 @@ static void capsule111(H dc,int left,int y,int width,int knob,U color)
 static void control111(H dc,CeRect box,const W *text,int kind,int down)
 {
     int mid=(box.top+box.bottom)/2;
+#ifdef OASIS_FRESH113
+    /* Short action slots must never move a switch or caption outside the cell. */
+    if((kind==ON111 || kind==OFF111) && box.right-box.left<160)kind=BUTTON111;
+#endif
     if(kind==ON111 || kind==OFF111){
         int on=kind==ON111;
         int left=box.right-88;

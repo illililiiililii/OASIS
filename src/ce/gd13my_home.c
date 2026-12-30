@@ -1403,6 +1403,14 @@ static void create_home(CE_HANDLE input, CE_HANDLE map, CePoint origin)
     state->map = map;
     state->map_input = input;
     state->restore_map = 0;
+#ifdef OASIS_FRESH113
+    /* Creating a new Home consumes the entire old return request. Clearing
+       only its map leaves a spurious launch/camera retry after Settings. */
+    state->restore_input = 0;
+    state->reopen_home = 0;
+    state->clear_since = 0;
+    state->retry_tick = 0;
+#endif
 #ifdef OASIS_HOME56
     options54();
     check56();

@@ -76,6 +76,13 @@ class Settings63(unittest.TestCase):
         arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89',
                                    '-DOASIS_TRACE100','-DOASIS_REENTRY110')
 
+    def test_only_cancelled_dead_map_repaint_is_retired(self):
+        arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89',
+                                   '-DOASIS_TRACE100','-DOASIS_REENTRY110','-DOASIS_RETIRE112')
+
+    def test_settings_controls_gdi_bounds_and_cleanup(self):
+        arm.AudioPreemption.run_arm(self,'ce_controls113.c')
+
     def test_controls_keep_all_existing_hit_zones(self):
         arm.AudioPreemption.run_arm(self,'ce_settings63.c','-DOASIS_CONTROLS111')
 

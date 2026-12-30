@@ -131,6 +131,20 @@ int exercise(void){
     remember89(MAP);
     if(session89.projection!=WINDOW || session89.render!=DISPLAY || session89.owner!=RENDER)return 92;
 #ifdef OASIS_REENTRY110
+#ifdef OASIS_RETIRE112
+    for(unsigned i=0;i<6;++i){
+        session89.shot=OLD110;
+        home_state.restore_input=OTHER;
+        home_state.restore_map=i==1?OTHER:OLD110;
+        home_state.reopen_home=i==2?1:i==3?2:i==4?3:-1;
+        old_live=i==5;
+        retire112(&session89);
+        if(!i && (home_state.restore_map || home_state.restore_input || home_state.reopen_home))return 305;
+        if(i && (!home_state.restore_map || !home_state.restore_input || !home_state.reopen_home))return 306+i;
+    }
+    home_state.restore_map=home_state.restore_input=0;
+    home_state.reopen_home=old_live=0;
+#endif
     for(unsigned n=0;n<=42;n++){
         calls=owner_reads=lookup=0;
         session89.shot=OLD110;

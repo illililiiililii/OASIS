@@ -301,10 +301,10 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     if worker105 and pressure102!='bt':
         raise ValueError('external-music worker requires the dedicated BT RAM overlay')
     if pressure102 is not None:
-        if (not __debug__ or pressure102 not in ('bt','usb') or renderer not in (56,58) or art is not None or
-                (renderer==58 and (pressure102!='bt' or worker105)) or
+        if (not __debug__ or pressure102 not in ('bt','usb') or renderer not in (56,58,63) or art is not None or
+                (renderer in (58,63) and (pressure102!='bt' or worker105)) or
                 host92 is not None or color or packed or rows92 or not isinstance(image,v.AppPartitionOverlay)):
-            raise ValueError('private PC56 SW overlay only')
+            raise ValueError('private PC56 or isolated BT settings SW overlay only')
     parts,sectors=read_sectors(image,js)
     with mount(image,parts,sectors,0) as fs:
         assert read_files(fs)==app
@@ -332,7 +332,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if renderer in (53,54,55,56,57,58,60):
+        if renderer in (53,54,55,56,57,58,60,62,63):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
             if pressure102 is not None:
@@ -373,6 +373,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
     external104=tag.startswith('mtls89renderExternal104')
     route108=tag.startswith('mtls89renderExternal104Route')
+    controls114=tag.startswith('mtls89renderExternal104RouteControls')
     if renderer==58 and not route108:
         raise ValueError('PC58 requires its own private route')
     worker105=waiting107=present109=False
@@ -383,14 +384,16 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         present109=tag.startswith(TAG+'WaitPresent')
         if waiting107:
             from check109_present import Drain109
-        prefix=TAG+('WaitPresent' if present109 else 'Wait' if waiting107 else 'Route' if route108 else '')
+        prefix=TAG+('WaitPresent' if present109 else 'Wait' if waiting107 else 'RouteControls' if controls114 else 'Route' if route108 else '')
         worker105=next((s for s in ('Worker','Packed') if tag.startswith(prefix+s)),False)
         number=tag[len(prefix+('Control' if control104 else worker105 or '')):]
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
+            if controls114:
+                from check114_external import External as Route108,verify_route
         guarded_wait=waiting107 and not worker105 and guest is Drain109
         if (guest is not (Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
-                renderer!=(58 if route108 else 56) or ((route108 or present109) and worker105) or kind!='retire'
+                renderer!=(63 if controls114 else 58 if route108 else 56) or ((route108 or present109) and worker105) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('separate synthetic external-music trial required')
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
@@ -449,10 +452,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
-    if renderer==60:
-        from check111_controls import Controls,TAG111
-        if guest is not Controls or sample!='stages' or not tag.startswith(TAG111) or art is not None:
-            raise ValueError('isolated PC60 only')
+    if renderer in (60,62,63) and not controls114:
+        from check111_controls import Controls,TAGS
+        if guest is not Controls or sample!='stages' or not tag.startswith(TAGS[renderer]) or art is not None:
+            raise ValueError('isolated settings only')
     if renderer==53 and (not tag.startswith('mtls89renderRoute96') or sample!='stages'):
         raise ValueError('isolated PC53 route study only')
     if renderer==54 and (not tag.startswith('mtls89renderCard96manual') or sample!='stages'):
@@ -463,7 +466,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench({'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench({'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA

@@ -1,15 +1,13 @@
 """Enhanced settings on a fresh COW, including a full map and touch-only AA return."""
 import sys
 from hashlib import sha256
-from unittest.mock import patch
 from PIL import Image
 
 from check100_trace import CompleteHome,ROOT,main,renderer
 from check93_status_session import Parked,pin,home_target,map_match,BACK,LAST
 from check96_route_session import Route
-from check111_build import CONTROLS
 
-TAG111='mtls89renderControls111x'
+TAGS={60:'mtls89renderControls111x',62:'mtls89renderControls112x',63:'mtls89renderControls113x'}
 SOURCE=ROOT/'mtls89renderExternal104Route2'
 
 
@@ -49,15 +47,17 @@ class Controls(CompleteHome):
         return Parked.route_end(self)
 
 
-def run(n):
-    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/(TAG111+n)).exists():
+def run(n,profile=60):
+    tag=TAGS[profile]+n
+    if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/tag).exists():
         raise ValueError('fresh numbered COW required')
-    assert sha256(CONTROLS[0].read_bytes()).hexdigest()==CONTROLS[1]
-    with patch.dict(renderer.PROFILES,{60:CONTROLS}):
-        main(TAG111+n,'retire','stages',guest=Controls,home=True,renderer=60)
+    target,pin,_=renderer.PROFILES[profile]
+    assert sha256(target.read_bytes()).hexdigest()==pin
+    main(tag,'retire','stages',guest=Controls,home=True,renderer=profile)
 
 
 if __name__=='__main__':
     from check111_controls import run as launch
-    n,=sys.argv[1:]
-    launch(n)
+    profile=63 if sys.argv[1:2]==['fresh'] else 62 if sys.argv[1:2]==['retire'] else 60
+    n,=sys.argv[2:] if profile!=60 else sys.argv[1:]
+    launch(n,profile)
