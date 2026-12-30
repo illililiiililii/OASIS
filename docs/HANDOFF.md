@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 01시46분 KST. check110_teardown 2 1에서 원본 종료 실패와 PRESENT109 조건부 정상 종료 확인. 사용자 요청으로 편의 기능 설정의 버튼·토글 개발. astra92/controls111ce1 실행 상태 우선 점검.
+
 - 01시35분 KST. astra92/present109ce1.out 및 .err와 check109_present 1 프로세스를 먼저 확인. 실행 중 중복 CE 금지. route108ce2는 FEATURES.md와 route108-session.json 참조. 사용자 창·실폰은 건드리지 않았다.
 
 - 01시32분 KST. wait107serial1은 GOODBYE 후 두 종료 이벤트 미도달로 독립 시험만 중단. 별개 ARM 첫 표시 경합 후보 PRESENT109와 대조군 확인. astra92/route108ce2 실행 상태부터 확인.

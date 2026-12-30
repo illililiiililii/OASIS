@@ -23,8 +23,8 @@ class Drain109(ExternalHome):
                 self.closing.set()
 
 
-def run(n):
-    tag=TAG+'WaitPresent'+n
+def run(n,*,baseline=False):
+    tag=TAG+('Wait' if baseline else 'WaitPresent')+n
     if not __debug__ or not n.isascii() or not n.isdecimal() or (ROOT/tag).exists():
         raise ValueError('fresh numbered PC-only run required')
     with patch.dict(renderer.PROFILES,{56:TRACE}):
@@ -33,5 +33,6 @@ def run(n):
 
 if __name__=='__main__':
     from check109_present import run as launch
-    n,=sys.argv[1:]
-    launch(n)
+    baseline=sys.argv[1:2]==['baseline']
+    n,=sys.argv[2:] if baseline else sys.argv[1:]
+    launch(n,baseline=baseline)

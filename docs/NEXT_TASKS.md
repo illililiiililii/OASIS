@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 새 설정 버튼과 토글의 실제 CE 표시·동작과 새 지도 창 복귀를 검산한다. 실행 중인 controls111ce1 중복 금지.
+
 - check109_present 1 종료 후 check104_signal.audit('1',waiting=True,present109=True)로 두 종료 이벤트와 IN 회수·출력 확인. 실패 시 astra62/mtls89renderExternal104WaitPresent1 보존. 지도 재생성은 현재 접촉을 폐기한 뒤 새 사용자 동작만 허용하도록 별도 연구.
 
 - route108ce2 이후 단독으로 대기 IN 조건과 PRESENT109를 비교. 두 종료 이벤트 필수. 기존 사용자 전원 끄기와 실기 HOLD 유지.

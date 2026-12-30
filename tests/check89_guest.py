@@ -381,14 +381,15 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         control104=tag.startswith(TAG+'Control')
         waiting107=tag.startswith(TAG+'Wait')
         present109=tag.startswith(TAG+'WaitPresent')
-        if present109:
+        if waiting107:
             from check109_present import Drain109
         prefix=TAG+('WaitPresent' if present109 else 'Wait' if waiting107 else 'Route' if route108 else '')
         worker105=next((s for s in ('Worker','Packed') if tag.startswith(prefix+s)),False)
         number=tag[len(prefix+('Control' if control104 else worker105 or '')):]
         if route108:
             from check108_route import Route108,verify_route,ParkPeer
-        if (guest is not (Route108 if route108 else Drain109 if present109 else ExternalHome) or not home or
+        guarded_wait=waiting107 and not worker105 and guest is Drain109
+        if (guest is not (Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
                 renderer!=(58 if route108 else 56) or ((route108 or present109) and worker105) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('separate synthetic external-music trial required')
@@ -650,6 +651,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             if present109:
                 from build92_rows import PRESENT109
                 summary['present109']=PRESENT109
+            if guarded_wait:
                 summary['cleanup_timeout']=machine.cleanup_timeout
             if worker105:
                 summary['worker_profile']=worker105
