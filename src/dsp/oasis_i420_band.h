@@ -90,9 +90,10 @@ static inline int oasis_separate96(OasisPlane96 a, OasisPlane96 b)
 
 /* No repack into a temporary frame. Pass the plane descriptors by value so
  * output writes cannot change row strides or redirect later loads. */
-static inline int oasis_render_planes96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
-                                        OasisPlane96 v, uint32_t dst, uint32_t capacity,
-                                        uint32_t expected)
+static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                  OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                  uint32_t expected, const volatile uint32_t *generation,
+                                  uint32_t serial)
 {
     const uintptr_t state=(uintptr_t)s;
     const OasisPlane96 owner={(uint32_t)state,sizeof(*s),0}, out={dst,capacity,0};
@@ -104,21 +105,61 @@ static inline int oasis_render_planes96(OasisProducer *s, OasisPlane96 y, OasisP
         !oasis_separate96(owner,out) || !oasis_separate96(owner,y) ||
         !oasis_separate96(owner,u) || !oasis_separate96(owner,v) ||
         !oasis_separate96(out,y) || !oasis_separate96(out,u) || !oasis_separate96(out,v) ||
-        oasis_l2wiwc || !oasis_before_render(s,dst,capacity,expected)) return 0;
+        oasis_l2wiwc) return 0;
+    if (generation) {
+        const uintptr_t token=(uintptr_t)generation;
+        const OasisPlane96 g={(uint32_t)token,sizeof(*generation),0};
+        if (!serial || token%4 || token>UINT32_MAX-sizeof(*generation) ||
+            !oasis_separate96(g,owner) || !oasis_separate96(g,out) ||
+            !oasis_separate96(g,y) || !oasis_separate96(g,u) || !oasis_separate96(g,v) ||
+            *generation!=serial) return 0;
+    } else if (serial) return 0;
+    if (!oasis_before_render(s,dst,capacity,expected)) return 0;
     for (unsigned i=0;i<3;++i) {
         if (!oasis_uyvy_band(dst,capacity,i,&addr,&bytes) || !oasis_producer_policy() || oasis_l2wiwc) {
             s->base=1;
             return 0;
         }
-        for (unsigned j=0;j<80;++j) {
-            unsigned pair=i*80+j;
-            oasis_rows96((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch),
-                         (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch),
-                         (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch),
-                         (uint8_t *)(uintptr_t)(addr+j*3200),y.pitch);
+        const unsigned step=generation ? 8 : 80;
+        for (unsigned group=0;group<80;group+=step) {
+            /* Stop after at most 16 more rows. The entire span remains
+             * exclusively held until the normal write-back finishes.
+             * Keep cache failure poisoned even when the frame is stale. */
+            if (generation && *generation!=serial) {
+                (void)oasis_after_render(s);
+                return 0;
+            }
+            for (unsigned j=group;j<group+step;++j) {
+                unsigned pair=i*80+j;
+                oasis_rows96((const uint8_t *)(uintptr_t)(y.base+pair*2*y.pitch),
+                             (const uint8_t *)(uintptr_t)(u.base+pair*u.pitch),
+                             (const uint8_t *)(uintptr_t)(v.base+pair*v.pitch),
+                             (uint8_t *)(uintptr_t)(addr+j*3200),y.pitch);
+            }
         }
     }
-    return oasis_after_render(s);
+    return oasis_after_render(s) && (!generation || *generation==serial);
+}
+
+/* A local supervisor may retire a frame by changing one aligned DSP-private
+ * word. The word must be coherent, readable for the whole call and never
+ * recycled within a request. Not a shared ARM mailbox or an ownership fence.
+ * The caller still rechecks its presentation lease before publication.
+ * Zero never authorizes display. A poisoned producer stays quarantined. */
+static inline int oasis_render_current96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                         OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                         uint32_t expected, const volatile uint32_t *generation,
+                                         uint32_t serial)
+{
+    return generation && serial &&
+           oasis_convert96(s,y,u,v,dst,capacity,expected,generation,serial);
+}
+
+static inline int oasis_render_planes96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                        OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                        uint32_t expected)
+{
+    return oasis_convert96(s,y,u,v,dst,capacity,expected,0,0);
 }
 
 static inline int oasis_render96(OasisProducer *s, uint32_t src, uint32_t n,

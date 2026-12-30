@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 감독 코드 연결 전 DSP 로컬 세대의 수명, 최종 표시 권한과 디코더·EDMA·DSS 반환을 별도로 검증한다.
+
 - Workspace/astra92/rear96matcheda010base1.out 및 .err 종료 확인 후 check96_matched Matched96A010Base26. 다음은 Matched96A010Enhanced26, Matched96A010UndoBase26, Matched96A010UndoEnhanced26 순으로 가상 CE를 한 번에 한 개만 실행한다.
 
 - 잔여 48ms 출력 거절에서 상태·ACK·버퍼 소유권을 보존하며 복구 경로를 검토한다. 전체 ARM 회귀 로그는 Workspace/astra92/guide96direct1.err에 있다.
