@@ -107,6 +107,22 @@ int exercise(void)
     NO144(c->pending[0],1,0);
     NO144(c->ack_failed,1,0);
     NO144(device.submitted_mask,0,device.prepared);
+#ifdef OASIS_LOOK149
+    v.busy_deadline=0;
+    v.shared_audio_due=120;
+    for (unsigned dt=0;dt<=251;++dt)
+        if (defer_present144(&v,v.shared_audio_tick+dt)!=(dt>=16 && dt<=20)) return 14;
+    v.shared_audio_due=109;
+    NO144(device.recycled,0,1);
+    NO144(v.close_pending,1,0);
+    NO144(c->ack_failed,1,0);
+    NO144(c->length[1],2048,640);
+    NO144(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+    NO144(v.granted_focus,NATIVE,PROJECTED);
+    NO144(v.audio_focused,0,1);
+    NO144(v.goodbye_sent,1,0);
+    NO144(v.output_preempted,1,0);
+#endif
     return writes || credits || !defer_present144(&v,0);
 #else
     return writes || credits || !prime125(&v,c,119);

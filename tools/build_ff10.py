@@ -136,7 +136,8 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     # Only the existing temporary mutual-TLS peer may compose the guidance
     # pressure fixture with the observed external music route. No desktop,
     # installation, device or reusable enrolled output is accepted here.
-    recycle147 = _flow89 == 'recycle147'
+    look149 = _flow89 == 'look149'
+    recycle147 = look149 or _flow89 == 'recycle147'
     fair144 = recycle147 or _flow89 == 'fair144'
     lease141 = fair144 or _flow89 in ('lease141','ten143')
     nine135 = fair144 or _flow89 == 'lease141' or _flow89 in ('nine135','ninepacket139')
@@ -568,6 +569,8 @@ void (*GetProcAddressW('''),
                     define('ce_wave.c','OASIS_LEASE141')
                 if fair144:
                     define('ce_aa_projection.c','OASIS_FAIR144')
+                if look149:
+                    define('ce_aa_projection.c','OASIS_LOOK149')
                 if recycle147:
                     define('ce_wave.c','OASIS_RECYCLE147')
                     define('ce_aa_projection.c','OASIS_RECYCLE147')

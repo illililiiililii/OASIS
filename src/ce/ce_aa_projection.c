@@ -3708,7 +3708,10 @@ static int poll_projection(void *context)
 #endif
 #ifdef I30_VIDEO_WORKER
 #ifdef OASIS_FAIR144
-    if (video->worker.pending && video->busy_deadline &&
+    if (video->worker.pending &&
+#ifndef OASIS_LOOK149
+        video->busy_deadline &&
+#endif
         defer_present144(video,GetTickCount()) &&
         WaitForSingleObject(video->worker.thread,0)==258U) {
         o50(132,3,video->audio_output->cursor,0);

@@ -11,7 +11,7 @@ from check136_profiles import PREFIX,PROFILES
 
 
 def inspect(n,variant):
-    if not __debug__ or variant not in ('Lease','Fair','Ten','Recycle'):
+    if not __debug__ or variant not in ('Lease','Fair','Ten','Recycle','Look'):
         raise ValueError('closed guidance only')
     grade=report(n,variant)
     nine=PROFILES[variant][1]
@@ -34,7 +34,7 @@ def inspect(n,variant):
     base=data['external']['prompt'][0][0]
     events=[(tick-base,a,b) for _,tick,op,ch,a,b,_,_ in
             ROW.iter_unpack((folder/'stages64.bin').read_bytes()) if (op,ch)==(132,3)]
-    assert not events or variant in ('Fair','Recycle')
+    assert not events or variant in ('Fair','Recycle','Look')
     assert all(0<=cursor<9 and not size for t,cursor,size in events)
     delayed=[]
     for block,q,w,a in zip(grade['blocks'],case['packets'],case['writes'],case['credits'],strict=True):
@@ -43,7 +43,7 @@ def inspect(n,variant):
             delayed.append(dict(block=block['index'],queued_ms=ms(q),submitted_ms=ms(w),ack_ms=ms(a),
                 ack_delay_ms=block['total_ms'],busy=block['first_busy'],
                 present_ms=block['present_ms'],deferred_at_ms=deferrals))
-    if variant=='Recycle':
+    if variant in ('Recycle','Look'):
         # All writes through the initial ring are first use. The tenth
         # write must succeed before a recycled ring can defer anything.
         assert all(t>case['writes'][9] for t,_,_ in events)

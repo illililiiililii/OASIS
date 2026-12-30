@@ -441,3 +441,10 @@ PC56의 독립 가상 .061 CE에서 장치 1과 외부 음악 모의 상대를 �
 
 - check123_blocks trial-Recycle 1, check144_timing 1 Recycle. 30장, 제출·ACK 12건, 초기화 폐기 0. 최대 영상 간격 286.957ms, 안내 ACK 최대 175.903ms. **내부 무음 8.917ms 재현**. 표시 유예는 0회라서 영상 개선을 유예 효과로 해석하지 않는다.
 - stages64에서 10번 제출 359.436ms, 11번 수신 366.1ms. 383.6ms에 전 9칸 점유, 다음 오디오 기한까지 4ms가 남아 busy_deadline이 아직 없었다. 383.9ms부터 화면 처리에 진입했고 384.2~448.3ms 표시, 제출 459.259ms로 밀렸다. 144는 390.1ms에 이미 기한이 도래해 세 번 유예한 차이가 있다. 기존 시계나 ACK를 바꾸지 않고 기한 전 진입 경계를 별도 비교한다. 제품 채택 보류.
+
+### 149 · 화면 표시 직전의 오디오 기한 경계
+
+[격리 옵션](../../../../src/ce/experiments/serial144.h). 반납 뒤 재제출 성공이 있고 9개 또는 10개가 다시 순서대로 점유된 경우에만, 다음 제출 기한까지 0~4ms 남은 일반 폴링에서 표시 결과 회수를 미룬다. 147의 실제 재사용 확인 및 점유·창·선점·세션 검사와 기존 거절 후 첫 20ms 조건을 유지한다. 시계·기한·ACK 및 오디오 제출 시점 규칙은 바꾸지 않는다.
+
+- test_display_deferral_within_last_owned_poll, test_display_deferral_after_successful_reuse, test_full_wave_ring_bounds_display_deferral 3건 통과. 틱 래핑과 기한 전후, 재사용 거부, 소유자·세션 상실을 포함한다. check117_build look149 268,800바이트와 시계 위치 25252, 관측 17644·21752 일치. 기존 GNU wchar_t 경고 유지.
+- 04시 36분 42초에 check123_blocks trial-Look 1 단독 가상 CE 시작. Workspace/astra92/look149ce1.out·err와 프로세스부터 확인한다. end89 guest_stopped 및 성공 여부 확인 뒤 check144_timing 1 Look을 실행해 147·144와 비교한다. 새 실행 전 기존 작업 완료 확인 필수. 149의 가상 출력은 아직 미판정이다.

@@ -534,6 +534,12 @@ class AudioPreemption(unittest.TestCase):
                          '-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',*ring)
             self.serial_ring('-DOASIS_FAIR144',*ring,gate_only=True)
 
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_display_deferral_within_last_owned_poll(self):
+        for slots in [(),('-DOASIS_NINE135',)]:
+            self.serial_ring('-DOASIS_QUEUE132','-DOASIS_RECYCLE147','-DOASIS_FAIR144',
+                             '-DOASIS_LOOK149',*slots,gate_only=True)
+
     def serial_ring(self,*depth,gate_only=False):
         from check96_drain import FLAGS,AHEAD,PAIR,DRAIN
         flags=(*FLAGS,AHEAD,PAIR,DRAIN,'-DOASIS_FUSION58','-DOASIS_CLOSED117','-DOASIS_DEEP121',
