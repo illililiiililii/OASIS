@@ -34,6 +34,14 @@ class Settings63(unittest.TestCase):
                                     '-DOASIS_SNAPSHOT80', '-DOASIS_BOUND79', '-DOASIS_TOUCH78',
                                     '-DOASIS_REFRESH80', '-DOASIS_STATUS92')
 
+    def test_session_route_close_and_wave_failure(self):
+        arm.AudioPreemption.run_arm(self,'ce_wave77.c','-DOASIS_LEASE78','-DOASIS_ROUTE96_PUBLISH')
+
+    def test_session_route_refresh_and_conflict(self):
+        arm.AudioPreemption.run_arm(self,'ce_settings63.c','-DOASIS_MEDIA77','-DOASIS_ROUTE78',
+                                    '-DOASIS_SNAPSHOT80','-DOASIS_BOUND79','-DOASIS_TOUCH78',
+                                    '-DOASIS_REFRESH80','-DOASIS_STATUS92','-DOASIS_CHIME66','-DOASIS_ROUTE96_VIEW')
+
     def test_parked_home_baseline(self):
         arm.AudioPreemption.run_arm(self, 'ce_target78.c')
 

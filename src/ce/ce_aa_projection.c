@@ -147,6 +147,9 @@ typedef struct Projection {
     CE_HANDLE link61, mode61;
 #ifdef OASIS_ROUTE77
     CE_HANDLE monitor77, wave77;
+#ifdef OASIS_ROUTE96_PUBLISH
+    CE_HANDLE route96;
+#endif
 #endif
 #ifdef OASIS_IDLE62
     Idle62 quiet;
@@ -306,6 +309,12 @@ typedef struct Projection {
 #endif
 } Projection;
 
+#ifdef OASIS_ROUTE96_PUBLISH
+#if !defined(OASIS_ROUTE77) || !defined(OASIS_LEASE78) || !defined(I30_CE_WAVE_NATIVE)
+#error Requires session monitor and ordered lease retirement
+#endif
+#include "ce_aa_route96.h"
+#endif
 #ifdef OASIS_STATUS61
 /* Session-owned manual events are observations only. They cannot grant focus,
  * signal a return, change settings or extend the lifetime of a frame. */
@@ -327,11 +336,18 @@ static CE_HANDLE publish61(const CE_WCHAR *name)
     return h;
 }
 #ifdef OASIS_ROUTE77
+static void retire_monitor77(Projection *v)
+{
+    clear61(&v->monitor77);
+#ifdef OASIS_ROUTE96_PUBLISH
+    clear61(&v->route96);
+#endif
+}
 static void wave_lease77(Projection *v)
 {
     if (v->monitor77 && v->audio_output && !v->wave77) {
         v->wave77 = publish61(L"OASIS.77.Wave");
-        if (!v->wave77) clear61(&v->monitor77);
+        if (!v->wave77) retire_monitor77(v);
     }
 }
 #endif
@@ -1560,7 +1576,7 @@ static int release_audio_output(Projection *video)
 #endif
         MMRESULT result = i30_playback_release(video->audio_output);
 #ifdef OASIS_ROUTE77
-        if (result != MMSYSERR_NOERROR) clear61(&video->monitor77);
+        if (result != MMSYSERR_NOERROR) retire_monitor77(video);
 #ifdef OASIS_LEASE78
         /* Release can block. Keep the observer's lease until it returns.
          * Invalidate observation first on failure, then retire the event. */
@@ -4045,6 +4061,16 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
     video.link61 = publish61(L"OASIS.61.Service");
 #ifdef OASIS_ROUTE77
     if (video.link61) video.monitor77 = publish61(L"OASIS.77.Monitor");
+#ifdef OASIS_ROUTE96_PUBLISH
+    if (video.monitor77) {
+#ifdef OASIS_EXTERNAL91
+        const CE_WCHAR *name=music_path96(playback,usb_audio,video.external91);
+#else
+        const CE_WCHAR *name=music_path96(playback,usb_audio,0);
+#endif
+        if (name) video.route96=publish61(name);
+    }
+#endif
 #endif
 #endif
     video.video_stopped = CreateEventW(0, 1, 0, I30_AA_VIDEO_STOPPED);
@@ -4308,7 +4334,7 @@ int i30_projection_video(const I30SecureChannel *wire, CE_HANDLE window, int inp
 #ifdef OASIS_STATUS61
     clear61(&video.mode61);
 #ifdef OASIS_ROUTE77
-    clear61(&video.monitor77);
+    retire_monitor77(&video);
     clear61(&video.wave77);
 #endif
     clear61(&video.link61);

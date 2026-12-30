@@ -97,7 +97,9 @@ def compact92(path):
     patch(path,[('optimize("O2")))\nvoid i30_bgra_blocks(', 'optimize("Os")))\nvoid i30_bgra_blocks(')])
 
 
-def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False, _prompt92=False, _carry93=False, _pressure94=False, _retry94=False, _ready95=False, _navi95=False, _prime95=False, _combined95=False, _ring95=False, _ahead96=False, _returned96=False, _drain96=False):
+def compile_test(mode, *, small_au=False, large_read=False, _private=None, strict57=None, fusion58=False, trace58=False, tail59=False, reclaim59=False, prompt59=False, guide60=False, status61=False, observe61=False, route62=False, idle62=False, stage64=None, route77=False, lc78=False, prefix81=False, borrow83=False, transition83=False, borrow85=False, poll86=False, setup86=False, fence87=False, open87=False, sw88=False, _bench89=None, _flow89=None, _bt90=False, _external91=False, _why92=False, _packed92=False, _prompt92=False, _carry93=False, _pressure94=False, _retry94=False, _ready95=False, _navi95=False, _prime95=False, _combined95=False, _ring95=False, _ahead96=False, _returned96=False, _drain96=False, _route96=False):
+    if _route96 and not _drain96:
+        raise ValueError('isolated route observation requires drain profile')
     if _drain96 and not _returned96:
         raise ValueError('PC drain requires the returned-header trial')
     if _returned96 and not _ahead96:
@@ -129,8 +131,13 @@ def compile_test(mode, *, small_au=False, large_read=False, _private=None, stric
     if _external91 and (not _bt90 or idle62 or not route77 or not strict57):
         raise ValueError('external music requires the isolated enrolled desktop')
     if _bt90 and (not sw88 or _flow89 or _bench89 or
-                  OUT != WORK/('astra90/drain96' if _drain96 else 'astra90/returned96' if _returned96 else 'astra90/ahead96' if _ahead96 else 'astra90/ring95' if _ring95 else 'astra90/combined95' if _combined95 else 'astra90/prime95' if _prime95 else 'astra90/navi95' if _navi95 else 'astra90/ready95' if _ready95 else 'astra90/retry94' if _retry94 else 'astra90/pressure94' if _pressure94 else 'astra90/carry93' if _carry93 else 'astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
+                  OUT != WORK/('astra90/route96' if _route96 else 'astra90/drain96' if _drain96 else 'astra90/returned96' if _returned96 else 'astra90/ahead96' if _ahead96 else 'astra90/ring95' if _ring95 else 'astra90/combined95' if _combined95 else 'astra90/prime95' if _prime95 else 'astra90/navi95' if _navi95 else 'astra90/ready95' if _ready95 else 'astra90/retry94' if _retry94 else 'astra90/pressure94' if _pressure94 else 'astra90/carry93' if _carry93 else 'astra90/prompt92' if _prompt92 else 'astra90/packed92' if _packed92 else 'astra90/why92' if _why92 else 'astra90/external91' if _external91 else 'astra90/idle' if idle62 else 'astra90/bt') or OUT.exists()):
         raise ValueError('fresh enrolled PC software guest only')
+    route_peer96 = _flow89 == 'route96'
+    if route_peer96:
+        if not (_bench89 and sw88 and lc78 and status61 and route77 and not _bt90):
+            raise ValueError('route96 requires the closed software guest and observation lease')
+        _flow89 = 'retire'
     bus_tail92 = _flow89 == 'drainbus92'
     if bus_tail92:
         _flow89 = 'drain92'
@@ -493,6 +500,10 @@ void (*GetProcAddressW('''),
                                                                 define('ce_aa_projection.c','OASIS_RETURNED96')
                                                                 if _drain96:
                                                                     define('ce_aa_projection.c','OASIS_DRAIN96')
+                                                                    if _route96:
+                                                                        define('ce_aa_projection.c','OASIS_ROUTE96_PUBLISH')
+            if route_peer96:
+                define('ce_aa_projection.c','OASIS_ROUTE96_PUBLISH')
             if _flow89=='lead':
                 define('ce_aa_tls.c','OASIS_LEAD89')
             elif _flow89 in ('plane','retire','yield','prime92','gap92','color92','uy92','inline90','fair90'):

@@ -18,11 +18,22 @@ Settings55 settings55;
 static U events,opens,closes,race,reads80;
 CE_HANDLE CreateEventW(void *a,int b,int c,const CE_WCHAR *name){
     opens++;
+#ifdef OASIS_ROUTE96_VIEW
+    if(name[6]=='9')return (H)(name[14]=='U'?64:name[16]?128:32);
+#endif
     /* OASIS.61.Service, SW, DSP and OASIS.77.Monitor, Wave */
     return (H)(name[9]=='M'?8:name[9]=='W'?16:name[9]=='D'?4:name[10]=='W'?2:1);
 }
 uint32_t GetLastError(void){return 183;}
 uint32_t WaitForSingleObject(CE_HANDLE h,uint32_t timeout){
+#ifdef OASIS_ROUTE96_VIEW
+    if(race>=5){
+        if(race==5 && (U)h==32)return UINT32_MAX;
+        U before=events;
+        if(race==6 && (U)h==16)events=(events&31)|64;
+        return before&(U)h?0:258;
+    }
+#endif
     if(race==4){
         U before=events;
         if((U)h==16 && ++reads80==2)events=0;
@@ -144,6 +155,26 @@ int exercise(void){
     if(amount92(text,4095)!=text||text[0]!='4'||text[1]!='0'||text[2]!='9'||text[3]!='5'||
        text[4]!=' '||text[7]!='B'||text[8])return 71;
     if(amount92(text,52)!=text||text[0]!='5'||text[1]!='2'||text[6])return 72;
+#ifdef OASIS_ROUTE96_VIEW
+    home_state.settings_open=MEDIA63;
+    events=1|2|8|32;
+    if(!refresh80(9000)||settings55.path96!=ROUTE96_STOCK||refresh80(10000))return 73;
+    events=1|2|8|64;
+    if(!refresh80(11000)||settings55.path96!=ROUTE96_CABLE)return 74;
+    events=1|2|8|128;
+    if(!refresh80(12000)||settings55.path96!=ROUTE96_SPLIT)return 75;
+    events|=32;
+    if(!refresh80(13000)||settings55.path96)return 76;
+    events=1|2|8|128;
+    race=5;
+    if(snapshot77(2)[3]!=L'미'||settings55.path96)return 77;
+    race=6;
+    if(snapshot77(2)[0]!=L'미'||settings55.path96)return 78;
+    race=0;
+    if(snapshot77(2)[3]!=L'미'||settings55.path96!=ROUTE96_CABLE)return 79;
+    events=0;
+    if(!refresh80(14000)||settings55.path96||opens!=closes)return 80;
+#endif
 #endif
     events=1|4|8|16;
 #endif

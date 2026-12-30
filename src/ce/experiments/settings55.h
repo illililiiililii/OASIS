@@ -36,6 +36,9 @@ typedef struct {
     U tap_tick;
     volatile int32_t playing66;
     uint8_t taps, tones, invalid66;
+#ifdef OASIS_ROUTE96_VIEW
+    uint8_t path96; /* ABI padding after invalid66 */
+#endif
 #endif
 #endif
     int routing61;

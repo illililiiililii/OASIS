@@ -43,20 +43,38 @@ static const W *option63(int i,int value){
 #ifdef OASIS_FIXTURE78
 #include "route_fixture78.h"
 #endif
+#ifdef OASIS_ROUTE96_VIEW
+#if !defined(OASIS_ROUTE78) || !defined(OASIS_STATUS92) || !defined(OASIS_SNAPSHOT80)
+#error Route display requires checked session snapshots
+#endif
+#include "../ce_aa_route96.h"
+#endif
 static const W *snapshot77(int state){
+#ifdef OASIS_ROUTE96_VIEW
+    settings55.path96=0;
+#endif
 #ifdef OASIS_SNAPSHOT80
     if(!state)return observe61()==0 ? L"AA 대기" : L"미확인";
 #else
     if(!state)return L"AA 대기";
 #endif
     if(state==4 || event61(L"OASIS.77.Monitor")!=1)return L"미확인";
+#ifdef OASIS_ROUTE96_VIEW
+    unsigned path=read_path96();
+#endif
     int held=event61(L"OASIS.77.Wave");
     if(held<0 || event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
 #ifdef OASIS_ROUTE78
     if(event61(L"OASIS.77.Wave")!=held)return L"미확인";
+#ifdef OASIS_ROUTE96_VIEW
+    if(read_path96()!=path) return L"미확인";
+#endif
 #ifdef OASIS_SNAPSHOT80
     /* A closed publisher can turn its last event into an orphan. */
     if(event61(L"OASIS.77.Monitor")!=1 || observe61()!=state)return L"미확인";
+#endif
+#ifdef OASIS_ROUTE96_VIEW
+    settings55.path96=(uint8_t)path;
 #endif
     return held ? L"AA 점유 중" : L"AA 미점유";
 #else
@@ -74,10 +92,17 @@ static int refresh80(U now){
        now-s->update61<1000U)return 0;
     s->update61=now;
     U mode=observe61();
+#ifdef OASIS_ROUTE96_VIEW
+    unsigned prior=s->path96;
+#endif
     const W *lease=monitor92(page) ? snapshot77(mode) : s->lease77;
 #ifdef OASIS_STATUS92
     U mb=page==STATUS92 ? available92() : s->free92;
-    if(s->free92==mb && s->status61==mode && s->lease77==lease)return 0;
+    if(s->free92==mb && s->status61==mode && s->lease77==lease
+#ifdef OASIS_ROUTE96_VIEW
+       && prior==s->path96
+#endif
+       )return 0;
     s->free92=mb;
 #else
     if(s->status61==mode && s->lease77==lease)return 0;
@@ -290,7 +315,11 @@ static void paint63(H dc){
 #ifdef OASIS_MEDIA77
 #ifdef OASIS_ROUTE84
 #ifdef OASIS_STATION87
+#ifdef OASIS_ROUTE96_VIEW
+            const W *setting=mode ? music_label96(s->path96) : L"현재 음향 경로";
+#else
             const W *setting=L"현재 AA 오디오 장치";
+#endif
 #else
             const W *setting=L"AA 음향 장치 상태";
 #endif
@@ -317,7 +346,11 @@ static void paint63(H dc){
         }else if(page==LINK63){
             line63(dc,0,L"Android Auto",h->aa_error ? action56() :
                    mode==4 ? L"상태 확인" : mode ? L"연결됨" : L"대기");
+#ifdef OASIS_ROUTE96_VIEW
+            line63(dc,1,L"음향 경로 및 미디어",L"자세히");
+#else
             line63(dc,1,L"미디어 접근 및 소리 선호",L"자세히");
+#endif
             line63(dc,2,L"영상 가속",video);
             line63(dc,3,L"연결 상태",L"다시 확인");
             line63(dc,4,L"소프트웨어 정보",L"열기");

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · 개선형 음향 경로 관찰 후보를 PC53에 추가했다. CE 화면과 세션은 격리 검사 중이다. [편의 기능 35개](research/gd13my-hardware-acceleration/oasis91/FEATURES.md) 완료 수는 9개를 유지한다.
+
 - 91 · PC용 안내음 대기열 점유 비교 drain96a 36건 종료. 결과와 전제는 AUDIO.md에 저장. 새 에뮬레이터 선택 기능은 만들지 않는다.
 
 - 91 · src/dsp/oasis_i420_band.h에 C64x+ 변환 후보를 추가했다. check96_dsp는 PC 복호 후 명령 의미를 독립 ARM에서 검산한다. 물리 제출 없음.
