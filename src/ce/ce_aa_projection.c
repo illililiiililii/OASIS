@@ -1868,9 +1868,31 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
         video->granted_focus == PROJECTED && video->window &&
         i30_projection_surface() == video->window;
 #endif
+#ifdef OASIS_PC_PACKET196
+    /* A completed USB prompt can return WaveOut while its logical grant
+     * remains valid. The peer's next BT-only request must not reacquire
+     * that idle device. A subsequent guide START opens it under the
+     * original foreground and ownership checks. Never synthesize PLAY. */
+    const I30TrialChannels *prior=video->shared_audio;
+    const int retained200 = present==1 && request==1U && video->external91 && video->usb_audio &&
+        video->playback && video->audio_focused && !video->audio_output &&
+        !video->guide_stopped191 && !video->output_preempted &&
+        !video->close_pending && !video->goodbye_sent && !video->busy_deadline &&
+        video->guidance_state==CONFIGURED && video->audio_state!=STREAMING &&
+        video->state==STREAMING && video->rendered && video->input_picture &&
+        video->requested_focus==PROJECTED && video->granted_focus==PROJECTED &&
+        !video->await_restart_picture && !video->stock_focus_pending &&
+        prior && prior->split_credit195 && !prior->ack_failed && !prior->tail_armed &&
+        !prior->pending[0] && !prior->pending[1] && !prior->audio.streaming[1] &&
+        !prior->audio.output_in_progress && !prior->audio.output_blocked &&
+        !prior->audio.queue.active && !prior->audio.queue.used[0] && !prior->audio.queue.used[1] &&
+        video->window;
+#else
+    const int retained200 = 0;
+#endif
     if (video->usb_audio && video->playback && present > 0 && (present & 1) && request >= 1U && request <= 3U &&
         i30_projection_surface() == video->window) {
-        if (!video->audio_output) {
+        if (!video->audio_output && !retained200) {
             video->audio_output = i30_playback_acquire();
 #ifdef OASIS_ROUTE77
             wave_lease77(video);
@@ -1887,7 +1909,7 @@ static int audio_focus(Projection *video, const uint8_t *message, unsigned lengt
 #endif
         }
         /* STOP can retain focus but return the device. Recheck the lease. */
-        video->audio_focused = video->audio_output != NULL;
+        video->audio_focused = video->audio_output != NULL || retained200;
     } else {
 #ifdef I30_PCM_BACKPRESSURE
         if (!revoke_audio_credit(video))

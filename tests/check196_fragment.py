@@ -60,7 +60,7 @@ class Exact(Long):
         return super().dispatch_secure(ch,flags,msg)
 
 
-def one(dll,creds,ctx,size,count,deny,*,peer=Exact,nframes=42):
+def one(dll,creds,ctx,size,count,deny,*,peer=Exact,nframes=42,held_at_end=False):
     assert nframes in (36,42)
     sizes=[size]*count if isinstance(size,int) else list(size)
     assert len(sizes)==count
@@ -79,7 +79,7 @@ def one(dll,creds,ctx,size,count,deny,*,peer=Exact,nframes=42):
     lengths=[]
     for n in sizes:
         lengths.extend([3840]*(n//640)+([n%640*6] if n%640 else []))
-    assert list(map(len,g.accepted))==lengths and g.credits==[6]*count and not g.held[-1]
+    assert list(map(len,g.accepted))==lengths and g.credits==[6]*count and g.held[-1] is held_at_end
     assert g.windows[-1][0]<nframes and g.submissions[-1][0]>0
     assert not deny or g.refused is False
     data=b''.join(g.accepted)
