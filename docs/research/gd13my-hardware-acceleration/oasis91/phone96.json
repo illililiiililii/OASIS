@@ -1,0 +1,353 @@
+{
+  "edition": "bt-ring95",
+  "manual": true,
+  "auth_s": 9.027,
+  "frame_s": 11.041,
+  "release": 0,
+  "phone": [
+    [
+      "inactive",
+      11
+    ],
+    [
+      "quiet",
+      6
+    ],
+    [
+      "concurrent",
+      57
+    ],
+    [
+      "inactive",
+      21
+    ],
+    [
+      "concurrent",
+      106
+    ]
+  ],
+  "sample_delay_s": [
+    8.621,
+    2.038,
+    2.459
+  ],
+  "input_to_next_lcd_ms": [
+    601,
+    200,
+    140
+  ],
+  "pre_repair_meter": "excluded (protected)",
+  "first": {
+    "usage": {
+      "observations": 43,
+      "wall_s": 48.604,
+      "max_probe_step": 1.217,
+      "host_load_pct": [
+        45.4,
+        32.4,
+        76.0,
+        8.0,
+        8.9,
+        13.7,
+        21.1,
+        21.1,
+        30.8,
+        28.5,
+        25.9,
+        22.1
+      ],
+      "main": {
+        "cpu_pct": 99.915,
+        "source": "process_cpu",
+        "ui_pct": 2.797,
+        "heaviest_pct": 95.06,
+        "handles": [
+          525,
+          529
+        ],
+        "threads": [
+          27,
+          27
+        ],
+        "rss_mib": [
+          898.99,
+          899.19
+        ],
+        "minimized": 0
+      },
+      "levels": {
+        "cpu_pct": 2.315,
+        "source": "process_cpu",
+        "ui_pct": 1.575,
+        "heaviest_pct": 1.575,
+        "handles": [
+          290,
+          291
+        ],
+        "threads": [
+          7,
+          7
+        ],
+        "rss_mib": [
+          53.83,
+          53.83
+        ],
+        "minimized": 0
+      },
+      "guest_span_s": 50.23,
+      "guest_rate": 0.33355,
+      "lcd_delta": 122.0,
+      "video_delta": 123,
+      "complete_display_intervals": 4,
+      "ui_fps": 2.349,
+      "max_display_interval": {
+        "start": 1338.8,
+        "seconds": 11.0,
+        "ui_frames": 8,
+        "lcd_delta": 12,
+        "video_delta": 12,
+        "ui_cpu_ms": 218.75,
+        "levels_ui_ms": 234.38
+      },
+      "delayed": []
+    },
+    "output": {
+      "bt": 943,
+      "ce": 0,
+      "device": 941,
+      "bt_out": 941,
+      "ce_out": 0,
+      "both_out": 0
+    }
+  },
+  "paused": {
+    "bt": 0,
+    "ce": 0,
+    "device": 0,
+    "bt_out": 0,
+    "ce_out": 0,
+    "both_out": 0
+  },
+  "resumed": {
+    "usage": {
+      "observations": 112,
+      "wall_s": 127.422,
+      "max_probe_step": 1.264,
+      "host_load_pct": [
+        58.9,
+        23.5,
+        53.9,
+        22.5,
+        19.0,
+        15.0,
+        12.1,
+        10.3,
+        19.4,
+        19.1,
+        26.7,
+        25.3
+      ],
+      "main": {
+        "cpu_pct": 101.177,
+        "source": "process_cpu",
+        "ui_pct": 2.6,
+        "heaviest_pct": 96.002,
+        "handles": [
+          524,
+          533
+        ],
+        "threads": [
+          25,
+          26
+        ],
+        "rss_mib": [
+          899.17,
+          900.27
+        ],
+        "minimized": 0
+      },
+      "levels": {
+        "cpu_pct": 2.477,
+        "source": "process_cpu",
+        "ui_pct": 1.496,
+        "heaviest_pct": 1.496,
+        "handles": [
+          289,
+          291
+        ],
+        "threads": [
+          6,
+          7
+        ],
+        "rss_mib": [
+          53.81,
+          53.83
+        ],
+        "minimized": 0
+      },
+      "guest_span_s": 125.49,
+      "guest_rate": 0.33145,
+      "lcd_delta": 467.0,
+      "video_delta": 471,
+      "complete_display_intervals": 12,
+      "ui_fps": 3.7,
+      "max_display_interval": {
+        "start": 1410.3,
+        "seconds": 10.1,
+        "ui_frames": 35,
+        "lcd_delta": 19,
+        "video_delta": 19,
+        "ui_cpu_ms": 218.75,
+        "levels_ui_ms": 109.38
+      },
+      "delayed": []
+    },
+    "output": {
+      "bt": 2451,
+      "ce": 0,
+      "device": 2447,
+      "bt_out": 2447,
+      "ce_out": 0,
+      "both_out": 0
+    }
+  },
+  "tail": {
+    "bt": 0,
+    "ce": 0,
+    "device": 27,
+    "bt_out": 0,
+    "ce_out": 0,
+    "both_out": 0
+  },
+  "resources": {
+    "sample": 13,
+    "session": 18,
+    "sha256": "b1708f86b69e647b4d4fe9485b77dc091d087aea50b34995331e25b82232eee2",
+    "observations": 238,
+    "wall_s": 273.567,
+    "max_probe_step": 1.274,
+    "guest_rate": 0.3248,
+    "lcd_delta": 807.0,
+    "video_delta": 815,
+    "ui_fps": 2.896,
+    "main": {
+      "cpu_pct": 100.718,
+      "source": "process_cpu",
+      "ui_pct": 2.519,
+      "heaviest_pct": 95.829,
+      "handles": [
+        524,
+        533
+      ],
+      "threads": [
+        25,
+        27
+      ],
+      "rss_mib": [
+        895.27,
+        900.66
+      ],
+      "minimized": 0,
+      "endpoints": {
+        "handles": [
+          525,
+          525
+        ],
+        "threads": [
+          26,
+          26
+        ],
+        "gdi": [
+          49,
+          49
+        ],
+        "user": [
+          63,
+          63
+        ],
+        "private": [
+          975577088,
+          979517440
+        ]
+      },
+      "gdi": [
+        49,
+        49
+      ],
+      "user": [
+        63,
+        65
+      ],
+      "private": [
+        975560704,
+        980885504
+      ]
+    },
+    "levels": {
+      "cpu_pct": 2.41,
+      "source": "process_cpu",
+      "ui_pct": 1.508,
+      "heaviest_pct": 1.508,
+      "handles": [
+        289,
+        291
+      ],
+      "threads": [
+        6,
+        7
+      ],
+      "rss_mib": [
+        53.8,
+        53.83
+      ],
+      "minimized": 0,
+      "endpoints": {
+        "handles": [
+          289,
+          291
+        ],
+        "threads": [
+          6,
+          7
+        ],
+        "gdi": [
+          45,
+          45
+        ],
+        "user": [
+          46,
+          46
+        ],
+        "private": [
+          29683712,
+          29728768
+        ]
+      },
+      "gdi": [
+        45,
+        47
+      ],
+      "user": [
+        46,
+        48
+      ],
+      "private": [
+        29683712,
+        29728768
+      ]
+    },
+    "guest_log_s": [
+      1275.38,
+      1546.52
+    ],
+    "extended": true
+  },
+  "output": {
+    "bt": 3394,
+    "ce": 0,
+    "device": 3415,
+    "bt_out": 3388,
+    "ce_out": 0,
+    "both_out": 0
+  }
+}
