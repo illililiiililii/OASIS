@@ -25,13 +25,17 @@ void probe(void) {
 #ifdef OASIS_PACK100_ALIGNED
     m[1]=(uintptr_t)oasis_double100;
 #endif
-    if (m[2]) oasis_rows96((void *)m[2],(void *)m[3],(void *)m[4],(void *)m[5],m[6],0);
+    if (m[2]) oasis_rows96((void *)m[2],(void *)m[3],(void *)m[4],(void *)m[5],m[6],m[7]);
 }
 """
 
 
-def trace(aligned):
+def trace(aligned,*,group_luma=False,crop=0):
+    assert type(crop)==int and 0<=crop<=14 and not crop%2
     flags=('-std=c99','-fno-inline','-fno-ipa-cp','-fno-ipa-sra')
+    if group_luma:
+        assert aligned
+        flags+=('-DOASIS_PACK101_LUMA',)
     cpu,entry=compile_probe(ROWS,flags=flags+((FLAG,) if aligned else ()))
     for p in (MSG,OUTPUT-128,*(b-128 for b in BASES)):
         cpu.mem_map(p,4096)
@@ -47,7 +51,8 @@ def trace(aligned):
     assert bool(readers[1])==aligned and readers[0]!=readers[1]
     def count(c,pc,size,width):
         addr=c.reg_read(UC_ARM_REG_R0)
-        assert addr%width==0
+        if not crop%8 or width==8:
+            assert addr%width==0
         seen.append((addr,width))
 
     for pc,width in zip(readers,[4,8],strict=True):
@@ -58,12 +63,12 @@ def trace(aligned):
     guard=b'\x93'*128
     results=[]
     for dy,du,dv,dp in product((0,4),repeat=4):
-        pitch=800+dp
-        y,u,v=ptrs=[p+d for p,d in zip(BASES,(dy,du,dv),strict=True)]
+        pitch=800+((crop+7)//8)*8+dp
+        y,u,v=ptrs=[p+d for p,d in zip(BASES,(dy+crop,du+crop//2,dv+crop//2),strict=True)]
         luma,cb,cr=[random.randbytes(n) for n in (800+pitch,400,400)]
         for addr,data in zip(ptrs,(luma,cb,cr),strict=True):
             cpu.mem_write(addr,data)
-        cpu.mem_write(MSG+8,pack('<5I',y,u,v,OUTPUT,pitch))
+        cpu.mem_write(MSG+8,pack('<6I',y,u,v,OUTPUT,pitch,crop%8))
         cpu.mem_write(OUTPUT-128,guard+bytes(3200)+guard)
         seen=[]
         invoke()
@@ -72,10 +77,11 @@ def trace(aligned):
         expected[2::4]=cr*2
         expected[1::2]=luma[:800]+luma[pitch:]
         assert cpu.mem_read(OUTPUT-128,3456)==guard+expected+guard
-        width=8 if aligned and not (dy|du|dv|dp) else 4
+        width=8 if aligned and all(k%8==0 for k in (y,y+pitch,u,v)) else 4
+        yy=8 if group_luma and not ((y|pitch)&7) else width
         # Every active byte exactly once. Include neither padding nor a neighbour.
-        assert sorted(seen)==sorted((base+i,width) for base,n in
-            ((y,800),(y+pitch,800),(u,400),(v,400)) for i in range(0,n,width))
+        assert sorted(seen)==sorted((base+i,w) for base,n,w in
+            ((y,800,yy),(y+pitch,800,yy),(u,400,width),(v,400,width)) for i in range(0,n,w))
         results.append(len(seen))
     return results
 
@@ -84,7 +90,7 @@ def wide(source,*,flags):
     return compile_probe(source,flags=(*flags,FLAG))
 
 
-def run():
+def run(producer=wide):
     if not __debug__:
         raise ValueError('producer checks required')
     base,now=trace(False),trace(True)
@@ -94,7 +100,7 @@ def run():
     with ExitStack() as stack:
         for module in (suite.check96_dsp,suite.check96_dsp_pitch,suite.check96_dsp_cancel,
                        suite.check97_dsp_window):
-            stack.enter_context(patch.object(module,'compile_probe',wide))
+            stack.enter_context(patch.object(module,'compile_probe',producer))
         report=json.loads(json.dumps(suite.run()))
     assert dict(previous,source=report['source'])==report
     return dict(physical=False,compiler='GNU ARM reference semantics',source=report['source'],

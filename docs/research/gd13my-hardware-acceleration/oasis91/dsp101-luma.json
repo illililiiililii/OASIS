@@ -1,0 +1,89 @@
+{
+  "physical": false,
+  "cropped_row_cases": 128,
+  "improved_by_left": {
+    "0": 3,
+    "2": 0,
+    "4": 4,
+    "6": 0,
+    "8": 3,
+    "10": 0,
+    "12": 4,
+    "14": 0
+  },
+  "compiler": "GNU ARM reference semantics",
+  "source": "f473be1d310c0800d4a2d10dc47b8c5edef1bcb978bd555f4e67e18bed68bc44",
+  "order": "y u v pitch modulo 8",
+  "improved": [
+    [
+      0,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      4,
+      0
+    ]
+  ],
+  "requests_before": [
+    300,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+  ],
+  "requests_after": [
+    300,
+    600,
+    400,
+    600,
+    400,
+    600,
+    400,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+  ],
+  "bytes_per_pair": 2400,
+  "full_frame_if_luma_only": [
+    144000,
+    96000
+  ],
+  "differential": [
+    "packed",
+    "planes",
+    "retire",
+    "window"
+  ],
+  "preemptible": 23,
+  "retired_bytes_at_first_store": [
+    25600,
+    3200
+  ]
+}

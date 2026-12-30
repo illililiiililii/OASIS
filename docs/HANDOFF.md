@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · DSP 휘도 정렬 후보와 128조합 교차검사 결과는 oasis91/VIDEO.md. 물리 제출 금지 유지.
+
 - OASIS 91 · AV101 직접형 산출물은 astra92/av101-direct.pc에만 있다. ARM 비용과 재현 절차는 oasis91/CAMERA.md. PC READY 보류, 실제 적용 전 검증 필요.
 
 - check101_video 두 ARM 모의 시험 통과. 기존 안내 실패 전후 독립 영상 처리와 실패 전달을 확인. oasis91/AUDIO.md 참조. 사용자 창·휴대폰 연결 보존.

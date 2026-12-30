@@ -58,6 +58,9 @@ static inline uint32_t oasis_sample97(const uint8_t *p, unsigned displaced)
     return oasis_read96(p);
 }
 
+#if defined(OASIS_PACK101_LUMA) && !defined(OASIS_PACK100_ALIGNED)
+#error Luma grouping requires the aligned tile producer
+#endif
 #ifdef OASIS_PACK100_ALIGNED
 /* An aligned 16-column tile fits six double-word reads. Check each
  * row pair separately since U/V strides can alternate mod 8. Never
@@ -100,6 +103,17 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
         }
         return;
     }
+#ifdef OASIS_PACK101_LUMA
+    /* Cropped chroma or a different chroma stride need not narrow both
+     * aligned Y rows. Select once per row pair, not per output pixel. */
+    if (!(((uintptr_t)y|pitch)&7u)) {
+        for (unsigned x=0;x<800;x+=8) {
+            uint32_t a=oasis_sample97(u+x/2,shifted), b=oasis_sample97(v+x/2,shifted);
+            oasis_tile100(d+x*2,y+x,pitch,a,b);
+        }
+        return;
+    }
+#endif
 #endif
     for (unsigned x=0;x<800;x+=8) {
         uint32_t a=oasis_sample97(u+x/2,shifted), b=oasis_sample97(v+x/2,shifted);
