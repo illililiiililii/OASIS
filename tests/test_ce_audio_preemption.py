@@ -710,7 +710,7 @@ class AudioPreemption(unittest.TestCase):
                             if '-DOASIS_BOTH97' in defines:
                                 row+=struct.unpack('<I',cpu.mem_read(0x10a040,4))
                             if depth:row+=struct.unpack('<I',cpu.mem_read(0x10a050,4))
-                            if '-DPERSIST163' in defines:row+=struct.unpack('<8I',cpu.mem_read(0x10a300,32))
+                            if '-DPERSIST163' in defines or '-DFINITE164' in defines:row+=struct.unpack('<8I',cpu.mem_read(0x10a300,32))
                             return row
                         return trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))
                     return trace

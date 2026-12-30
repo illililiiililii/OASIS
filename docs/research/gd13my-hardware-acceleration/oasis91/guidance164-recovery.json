@@ -1,0 +1,44 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "decoder": "stub",
+  "persistent_unchanged": true,
+  "cases": [
+    {
+      "refusals": 20,
+      "first_ack": 5,
+      "first_completed": false,
+      "second_ack": 1,
+      "second_busy_ms": 240,
+      "second_elapsed_ms": 256,
+      "submitted_session": 38,
+      "video_ack": 5,
+      "losses": 1,
+      "unspent": 0
+    },
+    {
+      "refusals": 21,
+      "first_ack": 5,
+      "first_completed": false,
+      "second_ack": 1,
+      "second_busy_ms": 256,
+      "second_elapsed_ms": 272,
+      "submitted_session": 38,
+      "video_ack": 5,
+      "losses": 1,
+      "unspent": 0
+    },
+    {
+      "refusals": 22,
+      "first_ack": 5,
+      "first_completed": false,
+      "second_ack": 0,
+      "second_busy_ms": 256,
+      "second_elapsed_ms": 272,
+      "submitted_session": 39,
+      "video_ack": 5,
+      "losses": 2,
+      "unspent": 0
+    }
+  ]
+}

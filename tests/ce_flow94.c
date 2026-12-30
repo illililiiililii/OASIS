@@ -598,7 +598,12 @@ int exercise(void)
 #ifdef FRESH100
     /* Separate bounded fault. All refused writes must have actually occurred,
      * never truncate a longer fault to make the new session work. */
-#ifdef PERSIST163
+#ifdef FINITE164
+#if !defined(VIDEO101) || !defined(OASIS_SLICE154) || WAKE94!=48 || DEPTH140!=10 || REJECT94<20 || REJECT94>22
+#error Only finite recovery boundary checks
+#endif
+    if (submitted!=13 || writes!=17 || credits!=5 || busy_writes!=REJECT94-5 || loss92!=1 ||
+#elif defined(PERSIST163)
 #if !defined(VIDEO101) || !defined(OASIS_SLICE154) || REJECT94!=99 || WAKE94!=48 || DEPTH140!=10
 #error Only the persistent ten-slot failure
 #endif
@@ -625,7 +630,9 @@ int exercise(void)
         message[11+2*i]=(uint8_t)(x>>8);
     }
     if (!guidance_message(&v,0,DATA,message,650) || credits!=5 || writes!=17) return 110;
-#ifdef PERSIST163
+#ifdef FINITE164
+#include "ce_finite164.h"
+#elif defined(PERSIST163)
     /* Keep all unspent rejections, including during a second peer request.
      * Poll the real handler. Never manufacture an ACK or reset the deadline. */
     unsigned start163=now, first163=0;
