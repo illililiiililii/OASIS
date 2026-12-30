@@ -121,22 +121,45 @@ MMRESULT i30_capture_open(I30Capture *in, UINT device, BOOL stock_granted)
 }
 #endif
 
+/* Single-threaded lease. Re-read the driver's flags on both sides of
+ * the copy and the stock ownership callback, including the first use
+ * of a prepared header (which need not have WHDR_DONE yet). */
+static MMRESULT playback_slot(const I30Playback *out, HWAVEOUT handle, UINT index)
+{
+    if (!handle || out->handle != handle || out->closing || out->reset_done ||
+        index >= I30_PLAYBACK_SLOTS || out->cursor != index || !(out->prepared & (1U << index)))
+        return MMSYSERR_INVALHANDLE;
+    const volatile WAVEHDR *slot = &out->slots[index];
+    const DWORD flags = slot->dwFlags;
+    if (flags & WHDR_INQUEUE)
+        return WAVERR_STILLPLAYING;
+    if (!(flags & WHDR_PREPARED) || slot->lpData != (const char *)out->data[index] ||
+        slot->dwBufferLength != I30_PLAYBACK_BYTES)
+        return MMSYSERR_INVALPARAM;
+    return MMSYSERR_NOERROR;
+}
+
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
 {
-    MMRESULT result;
-    WAVEHDR *header = &out->slots[out->cursor];
-    if (!out->handle || out->closing)
+    if (!out)
         return MMSYSERR_INVALHANDLE;
+    HWAVEOUT handle = out->handle;
+    const UINT index = out->cursor;
+    MMRESULT result = playback_slot(out, handle, index);
+    if (result != MMSYSERR_NOERROR)
+        return result;
     if (!pcm || size != I30_PLAYBACK_BYTES)
         return MMSYSERR_INVALPARAM;
-    if (header->dwFlags & WHDR_INQUEUE)
-        return WAVERR_STILLPLAYING;
-    CopyMemory(header->lpData, pcm, size);
+    WAVEHDR *header = &out->slots[index];
+    CopyMemory(out->data[index], pcm, size);
     /* Copy may be preempted by the stock UI. Never queue this slot after
        the owner has gone away. An already queued slot remains driver-owned. */
     if (out->can_submit && !out->can_submit(out->submit_context))
         return MMSYSERR_ALLOCATED;
-    result = waveOutWrite(out->handle, header, sizeof(*header));
+    result = playback_slot(out, handle, index);
+    if (result != MMSYSERR_NOERROR)
+        return result;
+    result = waveOutWrite(handle, header, sizeof(*header));
     if (result == MMSYSERR_NOERROR)
         out->cursor = (out->cursor + 1) % I30_PLAYBACK_SLOTS;
     return result;

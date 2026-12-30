@@ -68,3 +68,11 @@
 - 기존에는 마지막 계측에서 세션 목록을 만드는 도중 기본 장치가 바뀌면 이전 장치에서 얻은 신호를 표시할 수 있었다. 이제 측정 시작과 마지막에 세션을 열거하고 나서도 사용자 창과 수신기 생존, 기본 출력 식별자, Windows 오디오 서비스 프로세스를 다시 확인한다. 출력이 바뀌면 이전 음량 경고도 폐기한다. 이 확인은 20회 구간의 경계에만 적용한다. 구간 안에서 원래 장치로 다시 돌아오는 모든 전환을 검출하지는 못한다.
 - BT 수신과 CE별로 세션 없음, 복수 후보, 만료, 교체를 표시한다. 둘 이상의 후보를 임의로 선택하지 않는다. 장치나 서비스가 바뀌면 기본 출력 변경을 알린다. 경로 번호와 사유만 전달한다. 음량과 재생은 변경하지 않는다. 기존의 4초 갱신 대기 및 3초 지난 결과 폐기도 유지한다.
 - `python -B -m unittest test_output92 test_recent94 test_path95 test_volume96 test_session96` 30개 통과. 마지막 20번째 읽기 이후 교체를 모의해 그 구간과 직전 이력을 모두 폐기하는지 확인했다. `check96_volume 4`의 별도 Windows Tk 창에서 음량 9개와 경로 9개 상태, 이전 그래프·상세 선택 해제와 정상 신호 복귀 확인. 두 실행의 세 장이 바이트 단위로 일치한다. 이 화면은 실폰·차량 출력 증거에 포함하지 않는다.
+
+## 제품 공통 CE 재생 슬롯 소유권 재확인
+
+[CE 공통 구현](../../../../src/ce/ce_wave.c) · [ARM 회귀시험](../../../../tests/test_ce_wave.c) · [Microsoft CE WAVEHDR](https://learn.microsoft.com/en-us/previous-versions/windows/embedded/aa452420%28v%3Dmsdn.10%29)
+
+- 공통 출력 함수는 기존에도 복사 전 INQUEUE를 검사했다. 그러나 인덱스 검증 전 슬롯에 접근했고 복사 후 순정 표시권 확인 중 헤더 상태가 달라진 경우를 재검사하지 않았다. 한 스레드 소유 규칙을 유지하고, PCM 복사 전과 호출 직전에 같은 핸들·인덱스, 준비 마스크, 종료·초기화 상태, 실제 준비 플래그, 고정 저장소와 3,840바이트 길이를 확인한다. 최초 제출은 DONE 없이 준비된 상태를 허용한다. 점유된 슬롯은 기존 busy 결과로 반환한다. 성공한 제출에서만 커서가 바뀐다.
+- ARM WinMM 모의 드라이버에서 제출 직전 상태 변화 9종, 범위 밖 커서, 다른 슬롯으로 향하는 데이터 포인터, 이어지는 정상 제출을 검사했다. 3슬롯·4슬롯의 기존 믹서, 선점, 지연 종료 및 회수 시험과 제품 빌드 조건의 포커스 시험 등 5건 통과. 재현은 test_ce_audio_preemption.AudioPreemption의 test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases, test_extended_output_ring_preserves_driver_ownership, test_device_pcm_backpressure_and_revoke, test_native_pcm_and_focus_after_stock_preemption, test_rejected_video_worker_revocation_releases_only_its_audio이다.
+- 이 변경은 제품 소스에 들어갔지만 기존 A009·A010 파일은 갱신하지 않았다. 모의 시험에서 실제 운행 중 중복 재생이나 연결 종료 원인을 입증한 것은 아니다. 실기 WaveOut의 헤더 플래그와 선점·해제, 정상 음향 출력은 별도 검증이 필요하다.

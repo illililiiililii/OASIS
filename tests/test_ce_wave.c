@@ -195,6 +195,60 @@ static BOOL lost_before_queue(void *context)
     return FALSE;
 }
 
+static unsigned fault96;
+static BOOL slot_changed(void *context)
+{
+    I30Playback *player = context;
+    WAVEHDR *slot = &player->slots[0];
+    assert(player->data[0][0] == 17 && player->cursor == 0);
+    switch (fault96) {
+    case 0: slot->dwFlags |= WHDR_INQUEUE; break;
+    case 1: slot->dwFlags &= ~WHDR_PREPARED; break;
+    case 2: slot->lpData = (LPSTR)player->data[1]; break;
+    case 3: --slot->dwBufferLength; break;
+    case 4: player->prepared &= ~1U; break;
+    case 5: player->cursor = 1; break;
+    case 6: player->handle = (HWAVEOUT)&input; break;
+    case 7: player->reset_done = TRUE; break;
+    case 8: player->closing = TRUE; break;
+    default: assert(0);
+    }
+    return TRUE;
+}
+
+static void playback_rechecks_lease(void)
+{
+    static const BYTE pcm[I30_PLAYBACK_BYTES] = {17};
+    output = (Driver){0};
+    I30Playback *player = i30_playback_acquire();
+    assert(player && !player->cursor);
+    WAVEHDR original = player->slots[0];
+    player->cursor = I30_PLAYBACK_SLOTS;
+    assert(i30_playback_write(player, pcm, sizeof(pcm)) == MMSYSERR_INVALHANDLE);
+    player->cursor = 0;
+    player->slots[0].lpData = (LPSTR)player->data[1];
+    assert(i30_playback_write(player, pcm, sizeof(pcm)) == MMSYSERR_INVALPARAM);
+    assert(!player->data[1][0]);
+    player->slots[0] = original;
+    player->submit_context = player;
+    player->can_submit = slot_changed;
+    for (fault96 = 0; fault96 < 9; ++fault96) {
+        MMRESULT expected = !fault96 ? WAVERR_STILLPLAYING :
+            fault96 < 4 ? MMSYSERR_INVALPARAM : MMSYSERR_INVALHANDLE;
+        assert(i30_playback_write(player, pcm, sizeof(pcm)) == expected);
+        assert(!output.calls[QUEUE] && !player->data[1][0]);
+        player->slots[0] = original;
+        player->cursor = player->closing = player->reset_done = 0;
+        player->handle = (HWAVEOUT)&output;
+        player->prepared = (1U << I30_PLAYBACK_SLOTS) - 1U;
+    }
+    player->can_submit = NULL;
+    player->submit_context = NULL;
+    assert(i30_playback_write(player, pcm, sizeof(pcm)) == MMSYSERR_NOERROR);
+    assert(output.calls[QUEUE] == 1 && player->cursor == 1);
+    assert(!i30_playback_release(player));
+}
+
 static void playback_disconnect(Step failure, unsigned call)
 {
     output = (Driver){0};
@@ -394,6 +448,7 @@ int exercise(void)
 int main(void)
 #endif
 {
+    playback_rechecks_lease();
     playback_disconnect(RESET, 1);
     playback_disconnect(UNPREPARE, 2);
 #ifdef OASIS_PLAYBACK_FOUR
