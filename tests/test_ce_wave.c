@@ -2,6 +2,9 @@
 #ifdef I30_WAVE_ARM_TEST
 #define I30_CE_WAVE_NATIVE 1
 #define I30_CE_WAVE_CAPTURE 1
+#ifndef OASIS_WAVE_REFERENCE141
+#define OASIS_LEASE141 1
+#endif
 #include "../src/ce/ce_wave.c"
 #include "../src/ce/experiments/ce_guidance_trial.h"
 #define WINAPI
@@ -80,6 +83,9 @@ static MMRESULT request(Driver *driver, Step step)
     if (driver == &output && step == CLOSE && check_playback_collision) {
         check_playback_collision = 0;
         assert(i30_playback_acquire() == NULL);
+#ifdef OASIS_LEASE141
+        assert(i30_playback_release(&playback_storage) == MMSYSERR_INVALHANDLE);
+#endif
         ++playback_collision_checked;
     }
     return driver->fail_call && driver->fail == step && call >= driver->fail_call ?
@@ -458,9 +464,21 @@ static void retry_without_acquiring(void)
     I30Playback *out = i30_playback_acquire();
     I30Capture *in = i30_capture_acquire();
     assert(out && in);
+#ifdef OASIS_LEASE141
+    static I30Playback other_output;
+    static I30Capture other_input;
+    assert(i30_playback_release(NULL) == MMSYSERR_INVALHANDLE);
+    assert(i30_capture_release(NULL) == MMSYSERR_INVALHANDLE);
+    assert(i30_playback_release(&other_output) == MMSYSERR_INVALHANDLE);
+    assert(i30_capture_release(&other_input) == MMSYSERR_INVALHANDLE);
+    assert(!i30_playback_acquire() && !i30_capture_acquire());
+#endif
     input.fail = CLOSE;
     input.fail_call = 1;
     assert(i30_capture_release(in) == WAVERR_STILLPLAYING);
+#ifdef OASIS_LEASE141
+    assert(i30_capture_release(in) == MMSYSERR_INVALHANDLE && input.calls[CLOSE] == 1);
+#endif
     i30_wave_retry_pending();
     assert(output.live && output.calls[RESET] == 0 && output.calls[CLOSE] == 0);
     assert(input.live && input.calls[OPEN] == 1 && input.calls[CLOSE] == 2 && input.calls[RESET] == 1);
@@ -473,6 +491,9 @@ static void retry_without_acquiring(void)
     output.fail = RESET;
     output.fail_call = 1;
     assert(i30_playback_release(out) == WAVERR_STILLPLAYING);
+#ifdef OASIS_LEASE141
+    assert(i30_playback_release(out) == MMSYSERR_INVALHANDLE && output.calls[RESET] == 1);
+#endif
     i30_wave_retry_pending();
     assert(input.live && input.calls[CLOSE] == 3 && input.calls[RESET] == 1);
     assert(output.live && output.calls[OPEN] == 1 && output.calls[RESET] == 2 && !output.calls[CLOSE]);

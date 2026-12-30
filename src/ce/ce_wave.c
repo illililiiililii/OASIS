@@ -14,6 +14,15 @@ void *LocalFree(void *);
 typedef LONG WaveLock;
 #endif
 
+/* Reserve both acquisition and cleanup before touching a retained pointer.
+ * Only a completed acquisition can be released by a caller. */
+#ifdef OASIS_LEASE141
+enum { WAVE_IDLE = 0, WAVE_OWNED = 1, WAVE_TRANSITION = 2 };
+#else
+/* Keep the pinned, two-state reference builds for layout comparisons. */
+enum { WAVE_IDLE = 0, WAVE_TRANSITION = 1 };
+#endif
+
 /* Driver-owned buffers must outlive the projection stack and USB session. */
 static I30_WAVE_DATA I30Playback *retained_playback = NULL;
 static I30_WAVE_DATA volatile WaveLock playback_lease = 0;
@@ -254,34 +263,55 @@ MMRESULT i30_playback_close(I30Playback *out)
 
 I30Playback *i30_playback_acquire(void)
 {
-    if (InterlockedCompareExchange(&playback_lease, 1, 0) != 0)
+    if (InterlockedCompareExchange(&playback_lease, WAVE_TRANSITION, WAVE_IDLE) != 0)
         return NULL;
     if (retained_playback && i30_playback_close(retained_playback) != MMSYSERR_NOERROR) {
-        InterlockedExchange(&playback_lease, 0);
+        InterlockedExchange(&playback_lease, WAVE_IDLE);
         return NULL;
     }
     if (!retained_playback)
         retained_playback = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(*retained_playback));
-    if (retained_playback && i30_playback_open(retained_playback, OASIS_OUTPUT117, 1) == MMSYSERR_NOERROR)
+    if (retained_playback && i30_playback_open(retained_playback, OASIS_OUTPUT117, 1) == MMSYSERR_NOERROR) {
+#ifdef OASIS_LEASE141
+        InterlockedExchange(&playback_lease, WAVE_OWNED);
+#endif
         return retained_playback;
+    }
     if (retained_playback && !retained_playback->handle) {
         LocalFree(retained_playback);
         retained_playback = NULL;
     }
-    InterlockedExchange(&playback_lease, 0);
+    InterlockedExchange(&playback_lease, WAVE_IDLE);
     return NULL;
 }
 
+#ifdef OASIS_LEASE141
+static MMRESULT finish_playback_release(I30Playback *out)
+#else
 MMRESULT i30_playback_release(I30Playback *out)
+#endif
 {
     MMRESULT result = i30_playback_close(out);
     if (result == MMSYSERR_NOERROR) {
         LocalFree(out);
         retained_playback = NULL;
     }
-    InterlockedExchange(&playback_lease, 0);
+    InterlockedExchange(&playback_lease, WAVE_IDLE);
     return result;
 }
+
+#ifdef OASIS_LEASE141
+MMRESULT i30_playback_release(I30Playback *out)
+{
+    if (!out || InterlockedCompareExchange(&playback_lease, WAVE_TRANSITION, WAVE_OWNED) != WAVE_OWNED)
+        return MMSYSERR_INVALHANDLE;
+    if (out != retained_playback) {
+        InterlockedExchange(&playback_lease, WAVE_OWNED);
+        return MMSYSERR_INVALHANDLE;
+    }
+    return finish_playback_release(out);
+}
+#endif
 
 #ifdef I30_CE_WAVE_HAS_CAPTURE
 MMRESULT i30_capture_close(I30Capture *in)
@@ -313,51 +343,80 @@ MMRESULT i30_capture_close(I30Capture *in)
 
 I30Capture *i30_capture_acquire(void)
 {
-    if (InterlockedCompareExchange(&capture_lease, 1, 0) != 0)
+    if (InterlockedCompareExchange(&capture_lease, WAVE_TRANSITION, WAVE_IDLE) != 0)
         return NULL;
     if (retained_capture && i30_capture_close(retained_capture) != MMSYSERR_NOERROR) {
-        InterlockedExchange(&capture_lease, 0);
+        InterlockedExchange(&capture_lease, WAVE_IDLE);
         return NULL;
     }
     if (!retained_capture)
         retained_capture = LocalAlloc(LMEM_FIXED | LMEM_ZEROINIT, sizeof(*retained_capture));
-    if (retained_capture && i30_capture_open(retained_capture, WAVE_MAPPER, 1) == MMSYSERR_NOERROR)
+    if (retained_capture && i30_capture_open(retained_capture, WAVE_MAPPER, 1) == MMSYSERR_NOERROR) {
+#ifdef OASIS_LEASE141
+        InterlockedExchange(&capture_lease, WAVE_OWNED);
+#endif
         return retained_capture;
+    }
     if (retained_capture && !retained_capture->handle) {
         LocalFree(retained_capture);
         retained_capture = NULL;
     }
-    InterlockedExchange(&capture_lease, 0);
+    InterlockedExchange(&capture_lease, WAVE_IDLE);
     return NULL;
 }
 
+#ifdef OASIS_LEASE141
+static MMRESULT finish_capture_release(I30Capture *in)
+#else
 MMRESULT i30_capture_release(I30Capture *in)
+#endif
 {
     MMRESULT result = i30_capture_close(in);
     if (result == MMSYSERR_NOERROR) {
         LocalFree(in);
         retained_capture = NULL;
     }
-    InterlockedExchange(&capture_lease, 0);
+    InterlockedExchange(&capture_lease, WAVE_IDLE);
     return result;
 }
+
+#ifdef OASIS_LEASE141
+MMRESULT i30_capture_release(I30Capture *in)
+{
+    if (!in || InterlockedCompareExchange(&capture_lease, WAVE_TRANSITION, WAVE_OWNED) != WAVE_OWNED)
+        return MMSYSERR_INVALHANDLE;
+    if (in != retained_capture) {
+        InterlockedExchange(&capture_lease, WAVE_OWNED);
+        return MMSYSERR_INVALHANDLE;
+    }
+    return finish_capture_release(in);
+}
+#endif
 #endif
 
 void i30_wave_retry_pending(void)
 {
     /* Take only idle leases, so a different active session keeps its device. */
-    if (InterlockedCompareExchange(&playback_lease, 1, 0) == 0) {
+    if (InterlockedCompareExchange(&playback_lease, WAVE_TRANSITION, WAVE_IDLE) == 0) {
         if (retained_playback)
+#ifdef OASIS_LEASE141
+            (void)finish_playback_release(retained_playback);
+#else
             (void)i30_playback_release(retained_playback);
+#endif
         else
-            InterlockedExchange(&playback_lease, 0);
+            InterlockedExchange(&playback_lease, WAVE_IDLE);
     }
 #ifdef I30_CE_WAVE_HAS_CAPTURE
-    if (InterlockedCompareExchange(&capture_lease, 1, 0) == 0) {
+    if (InterlockedCompareExchange(&capture_lease, WAVE_TRANSITION, WAVE_IDLE) == 0) {
         if (retained_capture)
+#ifdef OASIS_LEASE141
+            (void)finish_capture_release(retained_capture);
+#else
             (void)i30_capture_release(retained_capture);
+#endif
         else
-            InterlockedExchange(&capture_lease, 0);
+            InterlockedExchange(&capture_lease, WAVE_IDLE);
     }
 #endif
 }
