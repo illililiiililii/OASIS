@@ -24,13 +24,16 @@ void probe(void) {
     m[0]=(uintptr_t)oasis_sample97;
 #ifdef OASIS_PACK100_ALIGNED
     m[1]=(uintptr_t)oasis_double100;
+#ifdef OASIS_PACK138_WINDOW
+    m[8]=(uintptr_t)oasis_unaligned138;
+#endif
 #endif
     if (m[2]) oasis_rows96((void *)m[2],(void *)m[3],(void *)m[4],(void *)m[5],m[6],m[7]);
 }
 """
 
 
-def trace(aligned,*,group_luma=False,group_chroma=False,crop=0):
+def trace(aligned,*,group_luma=False,group_chroma=False,crop=0,window=False):
     assert type(crop)==int and 0<=crop<=14 and not crop%2
     flags=('-std=c99','-fno-inline','-fno-ipa-cp','-fno-ipa-sra')
     if group_luma:
@@ -39,6 +42,11 @@ def trace(aligned,*,group_luma=False,group_chroma=False,crop=0):
     if group_chroma:
         assert group_luma
         flags+=('-DOASIS_PACK124_CHROMA',)
+    if window:
+        assert group_chroma
+        # Keep distinct ARM reference readers observable even when both
+        # compile to identical byte semantics. Never alter target flags.
+        flags+=('-DOASIS_PACK138_WINDOW','-fno-ipa-icf')
     cpu,entry=compile_probe(ROWS,flags=flags+((FLAG,) if aligned else ()))
     for p in (MSG,OUTPUT-128,*(b-128 for b in BASES)):
         cpu.mem_map(p,4096)
@@ -52,10 +60,18 @@ def trace(aligned,*,group_luma=False,group_chroma=False,crop=0):
     invoke()
     readers=unpack('<II',cpu.mem_read(MSG,8))
     assert bool(readers[1])==aligned and readers[0]!=readers[1]
+    if window:
+        unaligned,=unpack('<I',cpu.mem_read(MSG+32,4))
+        assert unaligned not in readers and 0x10000<=unaligned<END
+        def count_window(c,pc,size,_):
+            addr=c.reg_read(UC_ARM_REG_R0)
+            assert addr%8
+            seen.append((addr,8))
+        cpu.hook_add(UC_HOOK_CODE,count_window,begin=unaligned,end=unaligned)
     def count(c,pc,size,width):
         addr=c.reg_read(UC_ARM_REG_R0)
         if not crop%8 or width==8:
-            assert addr%width==0
+            assert addr%width==0,(crop,pc,addr,width)
         seen.append((addr,width))
 
     for pc,width in zip(readers,[4,8],strict=True):
@@ -84,6 +100,7 @@ def trace(aligned,*,group_luma=False,group_chroma=False,crop=0):
         yy=8 if group_luma and not ((y|pitch)&7) else width
         if group_chroma and not ((u|v)&7):
             width=8
+        if window:width=yy=8
         # Every active byte exactly once. Include neither padding nor a neighbour.
         assert sorted(seen)==sorted((base+i,w) for base,n,w in
             ((y,800,yy),(y+pitch,800,yy),(u,400,width),(v,400,width)) for i in range(0,n,w))

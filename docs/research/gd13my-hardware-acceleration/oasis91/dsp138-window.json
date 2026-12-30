@@ -1,0 +1,28 @@
+{
+  "physical": false,
+  "hardware_timing": false,
+  "compiler": "GNU ARM reference semantics",
+  "source": "c74c15080ec0842e311ec8b55735225120689460f7abf7bc1cda8f3cb50c460f",
+  "prior_loads_per_pair": {
+    "300": 2,
+    "500": 6,
+    "400": 14,
+    "600": 106
+  },
+  "window_loads_per_pair": 300,
+  "reduced": 126,
+  "same": 2,
+  "input_bytes": 2400,
+  "output_bytes": 3200,
+  "differential": [
+    "packed",
+    "planes",
+    "retire",
+    "window"
+  ],
+  "preemptible": 23,
+  "retired_bytes_at_first_store": [
+    25600,
+    3200
+  ]
+}

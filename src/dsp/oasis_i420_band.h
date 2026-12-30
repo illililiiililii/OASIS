@@ -74,12 +74,35 @@ static inline uint64_t oasis_double100(const uint8_t *p)
 #endif
 }
 
+#ifdef OASIS_PACK138_WINDOW
+/* C64x+ LDNDW reads exactly the requested eight active bytes. No aligned
+ * prefix, overread at the row end, or access to device/overlay memory.
+ * Only the off-alignment path uses this instruction. */
+static inline uint64_t oasis_unaligned138(const uint8_t *p)
+{
+#if defined(_TMS320C6X)
+    return (uint64_t)_mem8_const(p);
+#else
+    return oasis_read96(p)|((uint64_t)oasis_read96(p+4)<<32);
+#endif
+}
+
+static inline uint64_t oasis_window138(const uint8_t *p)
+{
+    return ((uintptr_t)p&7u) ? oasis_unaligned138(p) : oasis_double100(p);
+}
+#endif
+
 static inline void oasis_tile100(uint8_t *d, const uint8_t *y, uint32_t pitch,
                                  uint32_t a, uint32_t b)
 {
     const uint32_t uv0=oasis_lo96(a)|(oasis_lo96(b)<<8);
     const uint32_t uv1=oasis_hi96(a)|(oasis_hi96(b)<<8);
+#ifdef OASIS_PACK138_WINDOW
+    const uint64_t top=oasis_window138(y), bottom=oasis_window138(y+pitch);
+#else
     const uint64_t top=oasis_double100(y), bottom=oasis_double100(y+pitch);
+#endif
     oasis_pixels96(d,(uint32_t)top,uv0);
     oasis_pixels96(d+8,(uint32_t)(top>>32),uv1);
     oasis_pixels96(d+1600,(uint32_t)bottom,uv0);
@@ -87,6 +110,9 @@ static inline void oasis_tile100(uint8_t *d, const uint8_t *y, uint32_t pitch,
 }
 #endif
 
+#if defined(OASIS_PACK138_WINDOW) && !defined(OASIS_PACK124_CHROMA)
+#error Window loads require the checked chroma and luma producer
+#endif
 #if defined(OASIS_PACK124_CHROMA) && !defined(OASIS_PACK101_LUMA)
 #error Chroma grouping requires both earlier tile paths
 #endif
@@ -109,6 +135,14 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
                                  const uint8_t *restrict v, uint8_t *restrict d, uint32_t pitch,
                                  unsigned shifted)
 {
+#ifdef OASIS_PACK138_WINDOW
+    (void)shifted;
+    for (unsigned x=0;x<800;x+=16) {
+        const uint64_t a=oasis_window138(u+x/2), b=oasis_window138(v+x/2);
+        oasis_tile100(d+x*2,y+x,pitch,(uint32_t)a,(uint32_t)b);
+        oasis_tile100(d+x*2+16,y+x+8,pitch,(uint32_t)(a>>32),(uint32_t)(b>>32));
+    }
+#else
 #ifdef OASIS_PACK100_ALIGNED
     if (!(((uintptr_t)y|(uintptr_t)u|(uintptr_t)v|pitch)&7u)) {
         for (unsigned x=0;x<800;x+=16) {
@@ -146,6 +180,7 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
         uint32_t a=oasis_sample97(u+x/2,shifted), b=oasis_sample97(v+x/2,shifted);
         oasis_tile32_124(d+x*2,y+x,pitch,shifted,a,b);
     }
+#endif
 }
 
 static inline int oasis_frame96(uint32_t src,uint32_t n,uint32_t dst,uint32_t capacity)
