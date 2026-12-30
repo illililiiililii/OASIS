@@ -1,0 +1,32 @@
+{
+  "physical": false,
+  "bytes": 78216449,
+  "records": 675,
+  "round_trip": true,
+  "priority": 86,
+  "rejected": 8,
+  "sha256": "01d6e604e73f93543a7286a36a97f2db03e144c0761a2f60da23e9c70f8b2ba7",
+  "positions": {
+    "178": [
+      13938562,
+      26340
+    ],
+    "177": [
+      13900609,
+      56517
+    ],
+    "674": [
+      77448368,
+      94470
+    ]
+  },
+  "unchanged": 124,
+  "archive_bytes": [
+    10576,
+    19395901
+  ],
+  "archive_hashes": [
+    "4068c3f410455d1501e0aba3dbca955a32653ed6d1ad7459a300521c6e95df5a",
+    "1e2507fd1d9bab7f4f1b5b803c972206fd6fabd4658826e4e5545681ee647d52"
+  ]
+}

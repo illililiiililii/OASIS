@@ -1,5 +1,7 @@
 # 다음 작업
 
+- rear91 재배치와 기존 A010의 동일 입력 가상 CE 응답·경고·가이드 전체를 대조하고 복원본을 순차 검증한다.
+
 - 개선형 미디어 단일 변수와 복원본 대조를 우선한다. 차량 정보는 읽기 전용이며 실기·물리 DSP·차량 원격·USB 제작 HOLD.
 
 - Workspace/astra92/card96manual1 정상 종료와 check96_route_report card 1 검산 및 nav-menu-contact.png 육안 확인 후 Matched96A010Media26, Matched96A010UndoBase26, Matched96A010UndoEnhanced26 순서로 독립 실행한다.

@@ -91,7 +91,9 @@ def identical_records(data):
     return result
 
 
-def payload(profile,stock,old,*,rear89=False):
+def payload(profile,stock,old,*,rear89=False,rear91=False):
+    if rear91 and (rear89 or profile!='enhanced' or not __debug__):
+        raise ValueError('exclusive enhanced in-memory comparison only')
     if rear89 and profile!='enhanced':
         raise ValueError('only enhanced has replacement RBMedia')
     original=dict(app_files(*stock))
@@ -104,6 +106,9 @@ def payload(profile,stock,old,*,rear89=False):
     files=original|prior
     if full:
         patches=overlay(files)
+        if rear91:
+            from oasis91_rear import candidate
+            patches[TARGET]=candidate(patches[TARGET])
         if rear89:
             from oasis89_hot import reorder, SOURCE89, REORDERED89
             patches[TARGET]=reorder(patches[TARGET],SOURCE89)
