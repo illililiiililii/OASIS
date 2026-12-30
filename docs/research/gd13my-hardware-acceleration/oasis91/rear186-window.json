@@ -1,0 +1,86 @@
+{
+  "pc52": {
+    "profile": "pc52",
+    "draw": "c12e644ffe8217f711201be8766f6b68e967fd59b48462891dca3e35a5f0aa24",
+    "verdict": "pass",
+    "first_dma": 64495,
+    "owner": 38807,
+    "to_message": 28007,
+    "message_to_copy": 6125,
+    "copy_start": 72939,
+    "copy_end": 74808,
+    "copy_ticks": 1869,
+    "full": 74457,
+    "overlap": [
+      {
+        "seq": 4,
+        "edge": "dma",
+        "elapsed": 1518,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      },
+      {
+        "seq": 4,
+        "edge": "w1c",
+        "elapsed": 1540,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      }
+    ],
+    "resource_start": 21510,
+    "resource_return": 35791,
+    "trace": "97be0a830e696f9637a6a76927f819033f8dcb1980635091701843efd8d511a7",
+    "context": "608945d03144c29f79c12cc009fff8d6b10d48eed6a44fd5d1e0778a0d1a17ba",
+    "after_dma": 8444
+  },
+  "pc64": {
+    "profile": "pc64",
+    "draw": "4df400d847adc9197bc538e5fa02d63dd8da980c3c72939110af13d2b2d0821d",
+    "verdict": "pass",
+    "first_dma": 60040,
+    "owner": 60353,
+    "to_message": 6161,
+    "message_to_copy": 5173,
+    "copy_start": 71687,
+    "copy_end": 73587,
+    "copy_ticks": 1900,
+    "full": 73149,
+    "overlap": [
+      {
+        "seq": 5,
+        "edge": "dma",
+        "elapsed": 1462,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      },
+      {
+        "seq": 5,
+        "edge": "w1c",
+        "elapsed": 1479,
+        "copied": [
+          480,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15218
+      }
+    ],
+    "resource_start": 20980,
+    "resource_return": 55996,
+    "trace": "a3dbc5b2562cd96f641957b0674e9fdb710495c56457db92ae22b86c9ebdfc30",
+    "context": "348b816c875b32cb940c449252bc79fc193abc92ddcea414c852f260b4f39e9d",
+    "after_dma": 11647
+  }
+}

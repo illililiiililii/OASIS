@@ -21,6 +21,10 @@ def timing(key,pixels,positions):
     events=list(map(json.loads,data.splitlines()))
     request=events[0]['ticks']
     assert request==report['inputs'][2][2] and report['map_ready']
+    return window(folder,report,pixels,positions,events,request)
+
+
+def window(folder,report,pixels,positions,events,request):
     draw=(folder/'draw89.json').read_bytes()
     code=json.loads(draw)
     owner,=[r for r in code if r.get('pc')=='0x53780']

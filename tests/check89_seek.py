@@ -51,6 +51,11 @@ def match_trace(folder,proof):
     if meta['mode'] in ('hot','front','boot','media95'):
         from check89_layout import av_order
         body=reorder(body,meta['layout_proof']['source'],prefix=av_order(meta['mode']))
+        if 'notice178' in meta['layout_proof']:
+            from oasis92_notice import opaque,MEDIA95,PINS
+            assert meta['layout_proof']['notice178']==MEDIA95 and meta['mode']=='media95'
+            assert sha256(body).hexdigest()==MEDIA95 and meta['layout_proof']['result']==PINS[MEDIA95]
+            body=opaque(body)
         assert sha256(body).hexdigest()==meta['layout_proof']['result']
     if meta['mode']=='compact':
         from check89_artsize import pair
