@@ -1,0 +1,67 @@
+{
+  "physical": false,
+  "compiler": "GNU ARM reference semantics",
+  "source": "9c0636e83b13715f0012b3e424d98579dd188add1aae79ccc73db90eb5dcaa84",
+  "row_pairs": 128,
+  "order": "left y u v pitch (base addresses and pitch modulo 8)",
+  "changed": [
+    [
+      0,
+      0,
+      0,
+      0,
+      4
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      4
+    ],
+    [
+      8,
+      0,
+      4,
+      4,
+      4
+    ],
+    [
+      8,
+      4,
+      4,
+      4,
+      0
+    ],
+    [
+      8,
+      4,
+      4,
+      4,
+      4
+    ]
+  ],
+  "loads_on_changed_pairs": [
+    600,
+    500
+  ],
+  "bytes_per_pair": 2400,
+  "differential": [
+    "packed",
+    "planes",
+    "retire",
+    "window"
+  ],
+  "preemptible": 23,
+  "retired_bytes_at_first_store": [
+    25600,
+    3200
+  ]
+}

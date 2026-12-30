@@ -87,6 +87,21 @@ static inline void oasis_tile100(uint8_t *d, const uint8_t *y, uint32_t pitch,
 }
 #endif
 
+#if defined(OASIS_PACK124_CHROMA) && !defined(OASIS_PACK101_LUMA)
+#error Chroma grouping requires both earlier tile paths
+#endif
+
+static inline void oasis_tile32_124(uint8_t *d,const uint8_t *y,uint32_t pitch,
+                                    unsigned shifted,uint32_t a,uint32_t b)
+{
+    const uint32_t uv0=oasis_lo96(a)|(oasis_lo96(b)<<8);
+    const uint32_t uv1=oasis_hi96(a)|(oasis_hi96(b)<<8);
+    oasis_pixels96(d,     oasis_sample97(y,shifted),        uv0);
+    oasis_pixels96(d+8,   oasis_sample97(y+4,shifted),      uv1);
+    oasis_pixels96(d+1600,oasis_sample97(y+pitch,shifted),  uv0);
+    oasis_pixels96(d+1608,oasis_sample97(y+pitch+4,shifted),uv1);
+}
+
 /* Two luma rows share four U and four V samples per eight columns.
  * No intermediate NV12 or RGB allocation. The destination begins on
  * a cache-line boundary and is written in aligned double words. */
@@ -113,16 +128,23 @@ static inline void oasis_rows96(const uint8_t *restrict y, const uint8_t *restri
         }
         return;
     }
+#ifdef OASIS_PACK124_CHROMA
+    /* Both chroma planes can be aligned even when Y pitch is 4 mod 8.
+     * Recheck every row pair. No widened Y load, prefix or tail read. */
+    if (!(((uintptr_t)u|(uintptr_t)v)&7u)) {
+        for (unsigned x=0;x<800;x+=16) {
+            const uint64_t a=oasis_double100(u+x/2), b=oasis_double100(v+x/2);
+            oasis_tile32_124(d+x*2,y+x,pitch,shifted,(uint32_t)a,(uint32_t)b);
+            oasis_tile32_124(d+x*2+16,y+x+8,pitch,shifted,(uint32_t)(a>>32),(uint32_t)(b>>32));
+        }
+        return;
+    }
+#endif
 #endif
 #endif
     for (unsigned x=0;x<800;x+=8) {
         uint32_t a=oasis_sample97(u+x/2,shifted), b=oasis_sample97(v+x/2,shifted);
-        uint32_t uv0=oasis_lo96(a)|(oasis_lo96(b)<<8);
-        uint32_t uv1=oasis_hi96(a)|(oasis_hi96(b)<<8);
-        oasis_pixels96(d+x*2,     oasis_sample97(y+x,shifted),    uv0);
-        oasis_pixels96(d+x*2+8,   oasis_sample97(y+x+4,shifted),  uv1);
-        oasis_pixels96(d+x*2+1600,oasis_sample97(y+x+pitch,shifted),uv0);
-        oasis_pixels96(d+x*2+1608,oasis_sample97(y+x+pitch+4,shifted),uv1);
+        oasis_tile32_124(d+x*2,y+x,pitch,shifted,a,b);
     }
 }
 

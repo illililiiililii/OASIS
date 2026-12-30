@@ -30,12 +30,15 @@ void probe(void) {
 """
 
 
-def trace(aligned,*,group_luma=False,crop=0):
+def trace(aligned,*,group_luma=False,group_chroma=False,crop=0):
     assert type(crop)==int and 0<=crop<=14 and not crop%2
     flags=('-std=c99','-fno-inline','-fno-ipa-cp','-fno-ipa-sra')
     if group_luma:
         assert aligned
         flags+=('-DOASIS_PACK101_LUMA',)
+    if group_chroma:
+        assert group_luma
+        flags+=('-DOASIS_PACK124_CHROMA',)
     cpu,entry=compile_probe(ROWS,flags=flags+((FLAG,) if aligned else ()))
     for p in (MSG,OUTPUT-128,*(b-128 for b in BASES)):
         cpu.mem_map(p,4096)
@@ -79,6 +82,8 @@ def trace(aligned,*,group_luma=False,crop=0):
         assert cpu.mem_read(OUTPUT-128,3456)==guard+expected+guard
         width=8 if aligned and all(k%8==0 for k in (y,y+pitch,u,v)) else 4
         yy=8 if group_luma and not ((y|pitch)&7) else width
+        if group_chroma and not ((u|v)&7):
+            width=8
         # Every active byte exactly once. Include neither padding nor a neighbour.
         assert sorted(seen)==sorted((base+i,w) for base,n,w in
             ((y,800,yy),(y+pitch,800,yy),(u,400,width),(v,400,width)) for i in range(0,n,w))
