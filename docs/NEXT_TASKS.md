@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 개선형 미디어 단일 변수와 복원본 대조를 우선한다. 차량 정보는 읽기 전용이며 실기·물리 DSP·차량 원격·USB 제작 HOLD.
+
 - Workspace/astra92/card96manual1 정상 종료와 check96_route_report card 1 검산 및 nav-menu-contact.png 육안 확인 후 Matched96A010Media26, Matched96A010UndoBase26, Matched96A010UndoEnhanced26 순서로 독립 실행한다.
 
 - PC54 전용 별도 CE가 Workspace/astra92/card96manual1.out에서 진행된다. 종료 후 check96_route_report card 1을 먼저 수행한다. A010 개선형 미디어 내부 순서 단독 비교 및 두 정상 메뉴 복원본을 이어간다.

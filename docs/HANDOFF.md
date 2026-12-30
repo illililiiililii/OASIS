@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · PC54 합성 AA 가상 CE 수동 복귀 성공. 홈 카드와 card96-manual.json 보관. 9db9abcf 기반 Matched96A010Media26 전용 RAM 시험은 astra92/rear96matcheda010media1.out를 먼저 확인하고 중복 실행하지 않는다.
+
 - A010 개선형 내부 순서 단독 대조군 Matched96A010Media26을 사설 RAM에 준비했다. 실행 파일·설정·클러스터 일치, 부팅 전 단계다.
 
 - PC52 미삽입 A010 개선형의 첫 검정 119프레임과 해제 복귀를 검산했다. oasis91/CAMERA.md에 기록했다.
