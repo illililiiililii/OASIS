@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('reference','single','dispatch','cost','tlb','region')][string]$Mode='reference',
+    [ValidateSet('reference','single','dispatch','cost','tlb','region','store')][string]$Mode='reference',
     [ValidateRange(1,99)][int]$Number=1
 )
 $ErrorActionPreference='Stop'
@@ -34,7 +34,7 @@ if ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 3500000) {
     throw 'Insufficient memory'
 }
 if (Get-CimInstance Win32_Process -Filter "name = 'python.exe'" |
-        Where-Object {$_.CommandLine -match 'check92_(panel|play|idle|engine_panel)|check95_(tlb|region|cost|blocks)'}) {
+        Where-Object {$_.CommandLine -match 'check92_(panel|play|idle|engine_panel)|check95_(tlb|region|cost|blocks)|check96_store'}) {
     throw 'Trial in progress'
 }
 if((Get-PSDrive D).Free -lt 30GB){throw 'Keep build space on D'}
@@ -53,6 +53,12 @@ with tarfile.open(sys.argv[1]) as f:
 '@
 & $env:GD13MY_PYTHON -I -B -c $extract $archive $out
 if($LASTEXITCODE){throw 'Extraction failed'}
+if($Mode -eq 'store'){
+    & $env:GD13MY_PYTHON -I -B tests/engine96_store.py $source
+    if($LASTEXITCODE){throw 'Store experiment source mismatch'}
+    $env:CL='/Zi'
+    $env:LINK='/DEBUG:FULL /OPT:REF /OPT:ICF /MAP'
+}
 if($Mode -eq 'region'){
     & $env:GD13MY_PYTHON -I -B tests/engine95_region.py $source
     if($LASTEXITCODE){throw 'Region experiment source mismatch'}

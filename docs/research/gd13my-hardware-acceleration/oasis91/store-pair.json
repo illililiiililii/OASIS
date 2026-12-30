@@ -1,0 +1,119 @@
+{
+  "first": {
+    "source": "220edfac13bedf75704037dd744f0b3f61687a41758ba8ceb95d3c229f5e1028",
+    "number": 24,
+    "boot": {
+      "first_lcd_frame": 26.1,
+      "navigation_ready": 278.814
+    },
+    "start_to_ready": 298.562,
+    "input_to_change_ms": [
+      3139.979,
+      3201.861,
+      5280.444,
+      2624.706,
+      8220.598,
+      6499.058
+    ],
+    "input_to_target_ms": [
+      3139.979,
+      10895.038,
+      5314.315,
+      2624.706,
+      8220.598,
+      6533.163
+    ],
+    "guest_ticks_32768": [
+      183524,
+      507567,
+      261384,
+      134758,
+      416334,
+      261383
+    ],
+    "controls_cpu_s": 53.6875
+  },
+  "second": {
+    "source": "005c9888901774f898b9ad6664f0e71b77ec1ec426a56fdba8747965a03e9e60",
+    "number": 25,
+    "boot": {
+      "first_lcd_frame": 23.139,
+      "navigation_ready": 277.524
+    },
+    "start_to_ready": 296.155,
+    "input_to_change_ms": [
+      2852.646,
+      2430.391,
+      5077.19,
+      2489.278,
+      8957.863,
+      5673.466
+    ],
+    "input_to_target_ms": [
+      2889.68,
+      10651.909,
+      5077.19,
+      2526.726,
+      8957.863,
+      5706.725
+    ],
+    "guest_ticks_32768": [
+      171200,
+      506522,
+      261645,
+      113522,
+      415027,
+      261643
+    ],
+    "controls_cpu_s": 53.7656
+  },
+  "changes": [
+    {
+      "step": 0,
+      "name": "home",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 1,
+      "name": "radio",
+      "changed": 2,
+      "bounds": [
+        321,
+        16,
+        323,
+        17
+      ]
+    },
+    {
+      "step": 2,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 3,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 4,
+      "name": "radio",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 5,
+      "name": "menu",
+      "changed": 0,
+      "bounds": null
+    },
+    {
+      "step": 6,
+      "name": "position",
+      "changed": 0,
+      "bounds": null
+    }
+  ]
+}

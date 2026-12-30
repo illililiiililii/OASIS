@@ -16,7 +16,7 @@ ENGINE='tlb1'
 
 
 def isolated(engine=ENGINE):
-    if engine not in (ENGINE,'region1'):
+    if engine not in (ENGINE,'region1','store1'):
         raise ValueError('unknown memory trial')
     unit=check(engine)
     if (not __debug__ or 'unicorn' in sys.modules or 'LIBUNICORN_PATH' in os.environ
@@ -113,7 +113,7 @@ def smoke(lib):
     print('reference trace',TRACE,flush=True)
 
 
-def panel(lib,number,minimum,*,region_mode=None):
+def panel(lib,number,minimum,*,region_mode=None,store_mode=None):
     engine=ENGINE
     observe=Counts
     if region_mode is not None:
@@ -122,6 +122,12 @@ def panel(lib,number,minimum,*,region_mode=None):
             raise ValueError('isolated region test required')
         engine='region1'
         observe=RegionCounts
+    if store_mode is not None:
+        from check96_store import StoreCounts
+        if minimum or region_mode is not None or store_mode not in (0,1):
+            raise ValueError('isolated store test required')
+        engine='store1'
+        observe=StoreCounts
     assert check(engine).samefile(lib._name)
     if (not number.isdecimal() or int(number)<19 or minimum not in (0,512,1024,2048)):
         raise ValueError('fresh offline guest required')
@@ -134,7 +140,8 @@ def panel(lib,number,minimum,*,region_mode=None):
     def test(guest,*args,**kwargs):
         nonlocal counts
         assert counts is None and guest.phone_port.phone is None and not guest.phone_port.controller.connected
-        counts=observe(lib,guest.cpu,minimum if region_mode is None else region_mode)
+        option=minimum if region_mode is None else region_mode
+        counts=observe(lib,guest.cpu,option if store_mode is None else store_mode)
         try:
             return run_window(guest,*args,**kwargs)
         finally:
@@ -151,6 +158,8 @@ def panel(lib,number,minimum,*,region_mode=None):
         record=dict(engine=engine,dll=PINS[engine],minimum=minimum,entries=entries,source=meta['source'])
         if region_mode is not None:
             record['region_mode']=region_mode
+        if store_mode is not None:
+            record['store_mode']=store_mode
         json.dump(record,out,indent=2,allow_nan=False)
 
 

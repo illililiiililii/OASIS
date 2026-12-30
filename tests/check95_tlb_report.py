@@ -20,7 +20,7 @@ def change(first,last,fields):
     return diff
 
 
-def verify(number,*,region_mode=None):
+def verify(number,*,region_mode=None,store_mode=None):
     fields=FIELDS
     engine=ENGINE
     if region_mode is not None:
@@ -29,6 +29,12 @@ def verify(number,*,region_mode=None):
         from engine95_region import FIELDS as extra
         fields=(*FIELDS,*extra)
         engine='region1'
+    if store_mode is not None:
+        if store_mode not in (0,1) or region_mode is not None:
+            raise ValueError('invalid store mode')
+        from engine96_store import FIELDS as extra
+        fields=(*FIELDS,*extra)
+        engine='store1'
     if not __debug__ or not number.isdecimal() or int(number)<19:
         raise ValueError('only new offline panels')
     folder=ROOT/('panel'+number)
@@ -43,6 +49,7 @@ def verify(number,*,region_mode=None):
     assert data['source']==meta['source']
     assert meta['engine']==engine and meta['dll']==sha256(check(engine).read_bytes()).hexdigest()
     assert meta.get('region_mode')==region_mode
+    assert meta.get('store_mode')==store_mode
     labels,counts=zip(*meta['entries'],strict=True)
     assert labels==(*STEPS,'end')
     assert all(set(row)==set(fields)|{'wall','thread'} for row in counts)
@@ -60,6 +67,14 @@ def verify(number,*,region_mode=None):
     if region_mode is not None:
         assert minimum==0 and not total['different']
         assert bool(total['recent_ram'])==bool(region_mode) and total['queries']>=total['recent_ram']
+    if store_mode is not None:
+        assert minimum==0 and bool(total['avoided'])==bool(store_mode)
+        for r in [*rows,total,actions]:
+            assert r['exec_ram']==r['resident']+r['no_descriptor']+r['empty_descriptor']
+            assert r['exec_ram']<=r['protected_ram']
+            assert r['avoided']<=r['exec_ram']-r['resident']
+            assert r['tag_notdirty']+r['tag_mmio']+r['tag_miss']<=r['store_helper']
+            assert max(r[k] for k in ('hook_read','hook_write','hook_after'))<=r['store_helper']
     return data,dict(panel=number,engine=meta['dll'],minimum=minimum,raw=sha256(raw).hexdigest(),
                      observed='WindowedRun.run_window',source=meta['source'],overall=total,actions=actions,
                      stages=rows,vs_panel2=expected['changes'],ready_s=data['ready_s'])
