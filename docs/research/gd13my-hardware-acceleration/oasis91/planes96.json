@@ -1,0 +1,177 @@
+{
+  "av": "19.0.2",
+  "initial": {
+    "threads": 4,
+    "handles": 220,
+    "private": 39882752,
+    "rss": 49844224
+  },
+  "trials": [
+    {
+      "copy": "Planar",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 884.934,
+      "cpu_ms": 859.375,
+      "decode_ms": 658.836,
+      "p50_us": 1478.2,
+      "p95_us": 2242.0,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 40517632,
+        "rss": 50536448
+      }
+    },
+    {
+      "copy": "Planes",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 543.84,
+      "cpu_ms": 531.25,
+      "decode_ms": 334.115,
+      "p50_us": 728.35,
+      "p95_us": 1376.4,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 41160704,
+        "rss": 51171328
+      }
+    },
+    {
+      "copy": "Planes",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 510.029,
+      "cpu_ms": 484.375,
+      "decode_ms": 312.81,
+      "p50_us": 668.7,
+      "p95_us": 1290.7,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 41312256,
+        "rss": 51204096
+      }
+    },
+    {
+      "copy": "Planar",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 763.662,
+      "cpu_ms": 671.875,
+      "decode_ms": 570.9,
+      "p50_us": 1284.2,
+      "p95_us": 1940.9,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 40591360,
+        "rss": 50651136
+      }
+    },
+    {
+      "copy": "Planes",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 494.7,
+      "cpu_ms": 468.75,
+      "decode_ms": 302.493,
+      "p50_us": 653.95,
+      "p95_us": 1211.7,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 41185280,
+        "rss": 51253248
+      }
+    },
+    {
+      "copy": "Planar",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 770.993,
+      "cpu_ms": 734.375,
+      "decode_ms": 576.889,
+      "p50_us": 1297.9,
+      "p95_us": 1966.3,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 40730624,
+        "rss": 50692096
+      }
+    },
+    {
+      "copy": "Planar",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 767.495,
+      "cpu_ms": 687.5,
+      "decode_ms": 568.068,
+      "p50_us": 1279.6,
+      "p95_us": 1986.6,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 41771008,
+        "rss": 51838976
+      }
+    },
+    {
+      "copy": "Planes",
+      "n": 1,
+      "frames": 420,
+      "trace": "a919436036357eca2eba402af28d19a6da5a574ec25d28d9c44460ad69598593",
+      "wall_ms": 494.486,
+      "cpu_ms": 468.75,
+      "decode_ms": 300.239,
+      "p50_us": 653.1,
+      "p95_us": 1274.0,
+      "active_threads": 4,
+      "closed": {
+        "threads": 4,
+        "handles": 220,
+        "private": 41201664,
+        "rss": 51273728
+      }
+    }
+  ],
+  "median": {
+    "Planar": {
+      "decode_ms": 573.894,
+      "wall_ms": 769.244,
+      "cpu_ms": 710.938,
+      "p50_us": 1291.05,
+      "p95_us": 1976.45
+    },
+    "Planes": {
+      "decode_ms": 307.651,
+      "wall_ms": 502.365,
+      "cpu_ms": 476.562,
+      "p50_us": 661.325,
+      "p95_us": 1282.35
+    }
+  },
+  "final": {
+    "threads": 4,
+    "handles": 220,
+    "private": 40046592,
+    "rss": 50118656
+  }
+}

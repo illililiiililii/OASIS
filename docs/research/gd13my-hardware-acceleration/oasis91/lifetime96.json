@@ -1,0 +1,466 @@
+{
+  "initial": {
+    "threads": 15,
+    "handles": 241,
+    "private": 491663360,
+    "rss": 134594560
+  },
+  "runs": [
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 93,
+      "index": 1,
+      "elapsed": 7.482
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 101,
+      "index": 2,
+      "elapsed": 15.522
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 109,
+      "index": 3,
+      "elapsed": 24.077
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 117,
+      "closed": {
+        "threads": 17,
+        "handles": 243,
+        "private": 492032000,
+        "rss": 135086080
+      },
+      "index": 4,
+      "elapsed": 33.338
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 125,
+      "index": 5,
+      "elapsed": 43.23
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 91,
+      "index": 6,
+      "elapsed": 51.849
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 99,
+      "index": 7,
+      "elapsed": 62.438
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 107,
+      "closed": {
+        "threads": 14,
+        "handles": 244,
+        "private": 492199936,
+        "rss": 135409664
+      },
+      "index": 8,
+      "elapsed": 74.266
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 115,
+      "index": 9,
+      "elapsed": 87.696
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 123,
+      "index": 10,
+      "elapsed": 102.029
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 131,
+      "index": 11,
+      "elapsed": 115.95
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 85,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481452032,
+        "rss": 124702720
+      },
+      "index": 12,
+      "elapsed": 126.219
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 93,
+      "index": 13,
+      "elapsed": 135.084
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 101,
+      "index": 14,
+      "elapsed": 144.019
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 109,
+      "index": 15,
+      "elapsed": 153.947
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 117,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 480944128,
+        "rss": 124518400
+      },
+      "index": 16,
+      "elapsed": 164.869
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 125,
+      "index": 17,
+      "elapsed": 175.085
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 91,
+      "index": 18,
+      "elapsed": 184.219
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 99,
+      "index": 19,
+      "elapsed": 192.213
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 107,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481456128,
+        "rss": 124518400
+      },
+      "index": 20,
+      "elapsed": 200.781
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 115,
+      "index": 21,
+      "elapsed": 209.89
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 123,
+      "index": 22,
+      "elapsed": 219.558
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 131,
+      "index": 23,
+      "elapsed": 229.746
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 85,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481427456,
+        "rss": 124579840
+      },
+      "index": 24,
+      "elapsed": 238.094
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 93,
+      "index": 25,
+      "elapsed": 246.313
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 101,
+      "index": 26,
+      "elapsed": 254.543
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 109,
+      "index": 27,
+      "elapsed": 263.246
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 117,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481353728,
+        "rss": 124497920
+      },
+      "index": 28,
+      "elapsed": 272.791
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 125,
+      "index": 29,
+      "elapsed": 282.859
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 91,
+      "index": 30,
+      "elapsed": 290.482
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 99,
+      "index": 31,
+      "elapsed": 298.685
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 107,
+      "closed": {
+        "threads": 13,
+        "handles": 240,
+        "private": 486043648,
+        "rss": 129069056
+      },
+      "index": 32,
+      "elapsed": 307.457
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 115,
+      "index": 33,
+      "elapsed": 316.587
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 123,
+      "index": 34,
+      "elapsed": 326.669
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 131,
+      "index": 35,
+      "elapsed": 337.01
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 85,
+      "closed": {
+        "threads": 13,
+        "handles": 240,
+        "private": 487665664,
+        "rss": 130465792
+      },
+      "index": 36,
+      "elapsed": 343.904
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 93,
+      "index": 37,
+      "elapsed": 351.434
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 101,
+      "index": 38,
+      "elapsed": 359.562
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 109,
+      "index": 39,
+      "elapsed": 368.318
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 117,
+      "closed": {
+        "threads": 13,
+        "handles": 240,
+        "private": 486486016,
+        "rss": 129814528
+      },
+      "index": 40,
+      "elapsed": 378.003
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 125,
+      "index": 41,
+      "elapsed": 388.048
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 91,
+      "index": 42,
+      "elapsed": 395.427
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 99,
+      "index": 43,
+      "elapsed": 403.352
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 107,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481599488,
+        "rss": 124715008
+      },
+      "index": 44,
+      "elapsed": 411.911
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 115,
+      "index": 45,
+      "elapsed": 422.812
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 123,
+      "index": 46,
+      "elapsed": 433.487
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 131,
+      "index": 47,
+      "elapsed": 444.625
+    },
+    {
+      "normal": 2,
+      "rejected": 1,
+      "aborted": 1,
+      "pictures": 85,
+      "closed": {
+        "threads": 12,
+        "handles": 240,
+        "private": 481812480,
+        "rss": 125005824
+      },
+      "index": 48,
+      "elapsed": 451.945
+    }
+  ]
+}

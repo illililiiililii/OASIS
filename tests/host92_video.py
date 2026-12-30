@@ -53,15 +53,29 @@ class Planar:
             raise ValueError('invalid picture')
         if not self.frames and not frame.key_frame:
             raise ValueError('missing initial keyframe')
-        result = bytearray(OUTPUT)
-        offset = 0
+        result = self._pack(frame)
+        self.frames += 1
+        self.failed = False
+        return result
+
+    @staticmethod
+    def _planes(frame):
+        if len(frame.planes) != 3:
+            raise ValueError('plane count')
         for plane, (w,h) in zip(frame.planes, ((800,480),(400,240),(400,240)), strict=True):
             pitch = plane.line_size
             if (plane.width,plane.height) != (w,h) or not w <= pitch <= 4096:
                 raise ValueError('plane geometry')
             source = memoryview(plane)
-            if len(source) < pitch*h:
+            if (source.ndim != 1 or source.itemsize != 1 or not source.c_contiguous
+                    or len(source) < pitch*h):
                 raise ValueError('short plane')
+            yield source,w,h,pitch
+
+    def _pack(self,frame):
+        result = bytearray(OUTPUT)
+        offset = 0
+        for source,w,h,pitch in self._planes(frame):
             dst = memoryview(result)[offset:offset+w*h]
             if pitch == w:
                 dst[:] = source[:w*h]
@@ -69,8 +83,6 @@ class Planar:
                 for y in range(h):
                     dst[y*w:(y+1)*w] = source[y*pitch:y*pitch+w]
             offset += w*h
-        self.frames += 1
-        self.failed = False
         return bytes(result)
 
     def discard(self):
@@ -140,7 +152,7 @@ def disjoint(*buffers):
 
 class VideoDevice:
     def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False,
-                 direct_desktop=False, page_trial=False):
+                 direct_desktop=False, page_trial=False, plane_trial=False):
         # The desktop opts in to just the synchronous pinned UYVY producer.
         # The BGRA experiment and the offline digest path remain separate.
         if (not __debug__ or (color and desktop and not direct_desktop) or
@@ -151,6 +163,9 @@ class VideoDevice:
                 (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
                 (4232,4096,12304,12336 if color else 0)):
             raise ValueError('unreviewed video fixture')
+        if plane_trial and (not packed or page_trial):
+            raise ValueError('isolated packed transfer required')
+        self.plane_trial = plane_trial
         self.pages = None
         if page_trial:
             if desktop or not packed:
@@ -237,7 +252,11 @@ class VideoDevice:
             buffers = self.mapping(ptr, INPUT+OUTPUT, True)
             disjoint(code, [box], buffers)
             # Publish the lease only after the decoder has really opened.
-            decoder = Planar()
+            if self.plane_trial:
+                from planes96 import Planes
+                decoder = Planes()
+            else:
+                decoder = Planar()
             self.owner = (ptr, box, buffers)
             self.codec = decoder
             if self.packed:

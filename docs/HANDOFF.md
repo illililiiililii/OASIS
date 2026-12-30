@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [PC 복호 평면 전송 실험](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). 5,184장 일치 및 192세션 자원 반환. PC52 기본 동작 유지.
+
 - 91 · [안내음 후보 실행기](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 추가. live18은 기존 ring95 유지. 실폰 중복 실행 금지.
 
 - 91 · [QEMU와 Unicorn 독립 ARM 비교](research/gd13my-hardware-acceleration/oasis91/SPEED.md). 연산·메모리·화면 버퍼 출력 일치. 사용자 엔진 유지.
