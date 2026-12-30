@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [PC52 재검증](research/gd13my-hardware-acceleration/oasis91/CAMERA.md) Media20. 1~3번째 검정, 4번째 일부, 5번째 전체. 실폰 창과 분리했다.
+
 - 91 · [독립 ARM 실행 스레드](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 63,506회 관측. panel26의 조작 7장 일치.
 
 - 91 · [11시 무음 안내](research/gd13my-hardware-acceleration/oasis91/AUDIO.md)에서 집계 시작 위치 20종을 확인했다. 현재 실폰 연결 유지.
