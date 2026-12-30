@@ -1,5 +1,7 @@
 # 다음 작업
 
+- PC57 통합 전 GDI 압박과 후방 선점 재검증. 지도 재생성 자동 복귀는 새 창의 소유권을 확인하기 전까지 거부 유지. 별도 check104_launch 1 실행 중 중복 금지.
+
 - PC57 panel103ce1 종료 뒤 check103_panel audit 1. 후방은 첫 8쌍과 선점 해제 판정 유지. 2차 복원 비교는 CAMERA.md 참조.
 
 - check103_panel run 1은 trace100ce3와 같은 마스크 0x00f, BelowNormal. 정상 종료 시 check103_panel audit 1, 처음과 완성 화면·지도·음향을 대조. 재빌드 불필요.

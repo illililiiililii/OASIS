@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- PC57 첫 AA 표시에서 누락 29,671→0픽셀, 전체 표시까지 4.560→4.552초. 20회 설정과 수동 NAVI, 42/42 영상 ACK 확인. 지도 재생성 뒤 홈 버튼 4,104픽셀 누락은 유지. oasis91/home103-pair.json 참조.
+
 - KST 00:52 · 두 번째 개선형 복원 후방 검산 완료. PC57 panel103ce1 단독 진행. rear102second1 재실행 금지.
 
 - PC57 합성 후보와 배경 압축 빌드 검산 완료. rear102second1 종료 후 check102_return audit. 대형 CE 슬롯이 비어 있을 때만 check103_panel run 1.
