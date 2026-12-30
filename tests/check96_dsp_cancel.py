@@ -17,10 +17,15 @@ SERIAL=17
 PITCHES=(896,448,416)
 
 
-def run():
+def run(*,preemptible=False):
     if not __debug__:
         raise ValueError('producer checks required')
-    cpu,entry=compile_probe(SOURCE,flags=('-std=c99',))
+    source=SOURCE
+    if preemptible:
+        source=SOURCE.replace('oasis_render_current96','oasis_render_preemptible99').replace(
+            'm[26]);','m[26],(OasisWindow97){800,480,0,0});')
+        assert source!=SOURCE
+    cpu,entry=compile_probe(source,flags=('-std=c99',))
     cpu.mem_map(MSG,4096)
     for b in BASES+(OUTPUT,):
         cpu.mem_map(b-128,0x100000)
@@ -60,6 +65,8 @@ def run():
     put(TOKEN,SERIAL)
     invalid=[(k,SERIAL) for k in (0,TOKEN+1,*BASES,STATE,STATE+4,OUTPUT,OUTPUT+BYTES-4,0xfffffffc)]
     invalid.extend([(TOKEN,0),(TOKEN,SERIAL+1)])
+    if preemptible:
+        invalid.append((0,0))
     for k,n in invalid:
         assert not invoke(k,n) and not word(STATE) and not word(MSG+512)
     # A matching number must not make an overlapping supervisor word valid.
@@ -90,13 +97,18 @@ def run():
 
     cpu.hook_add(UC_HOOK_CODE,check,begin=callback,end=callback)
     cases=[]
-    for row,cancel_at,fault in ([(y,0,0) for y in (0,15,16,159,160,319,320,463,464,479)]
-                                +[(None,k,0) for k in (1,2,3)]+[(None,0,0),(17,0,2)]):
+    cases_to_run=([(y,0,0) for y in (0,15,16,159,160,319,320,463,464,479)]
+                  +[(None,k,0) for k in (1,2,3)]+[(None,0,0),(17,0,2)])
+    if preemptible:
+        # The final cache fault deliberately poisons the producer permanently.
+        cases_to_run[-1:-1]=[(y,0,0) for y in (1,2,3,158,161,318,321,478)]
+    for row,cancel_at,fault in cases_to_run:
         calls=[]
         put(TOKEN,SERIAL)
         cpu.mem_write(MSG+512,bytes(40))
         cpu.mem_write(OUTPUT-128,guard+blank+guard)
-        rows=480 if row is None else 16*(row//16+1)
+        interval=2 if preemptible else 16
+        rows=480 if row is None else interval*(row//interval+1)
         frame=expected[:rows*1600]+blank[rows*1600:]
         if row is not None:
             addr=OUTPUT+1600*row
@@ -105,7 +117,7 @@ def run():
         if row is not None:
             cpu.hook_del(hook)
         publish=row is None and not cancel_at and not fault
-        assert result==int(publish) and word(TOKEN)==SERIAL+(not publish)
+        assert result==int(publish) and word(TOKEN)==SERIAL+(not publish), (row,cancel_at,fault,result)
         assert word(STATE)==int(bool(fault)) and len(calls)==word(MSG+512)==(fault or 3)
         assert cpu.mem_read(OUTPUT-128,BYTES+256)==guard+frame+guard
         for i,(base,buf) in enumerate(zip(BASES,originals,strict=True)):

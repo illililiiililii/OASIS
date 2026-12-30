@@ -108,15 +108,15 @@ typedef struct { uint32_t width, height, left, top; } OasisWindow97;
 
 /* No repack into a temporary frame. Pass the plane descriptors by value so
  * output writes cannot change row strides or redirect later loads. */
-static inline int oasis_convert_window97(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+static inline int oasis_convert_groups99(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
                                   OasisPlane96 v, uint32_t dst, uint32_t capacity,
                                   uint32_t expected, const volatile uint32_t *generation,
-                                  uint32_t serial, OasisWindow97 view)
+                                  uint32_t serial, OasisWindow97 view, unsigned urgent)
 {
     const uintptr_t state=(uintptr_t)s;
     const OasisPlane96 owner={(uint32_t)state,sizeof(*s),0}, out={dst,capacity,0};
     uint32_t addr,bytes;
-    if (!s || state%4 || state>UINT32_MAX-sizeof(*s) ||
+    if (urgent>1 || (urgent && !generation) || !s || state%4 || state>UINT32_MAX-sizeof(*s) ||
         !oasis_uyvy_band(dst,capacity,2,&addr,&bytes) ||
         ((view.width|view.height|view.left|view.top)&1u) ||
         view.width<800 || view.height<480 ||
@@ -149,9 +149,10 @@ static inline int oasis_convert_window97(OasisProducer *s, OasisPlane96 y, Oasis
             s->base=1;
             return 0;
         }
-        const unsigned step=generation ? 8 : 80;
+        const unsigned step=urgent ? 1 : (generation ? 8 : 80);
         for (unsigned group=0;group<80;group+=step) {
-            /* Stop after at most 16 more rows. The entire span remains
+            /* Check every two rows for a preemptible display lease,
+             * otherwise retain the original polling interval. The span remains
              * exclusively held until the normal write-back finishes.
              * Keep cache failure poisoned even when the frame is stale. */
             if (generation && *generation!=serial) {
@@ -168,6 +169,25 @@ static inline int oasis_convert_window97(OasisProducer *s, OasisPlane96 y, Oasis
         }
     }
     return oasis_after_render(s) && (!generation || *generation==serial);
+}
+
+static inline int oasis_convert_window97(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                  OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                  uint32_t expected, const volatile uint32_t *generation,
+                                  uint32_t serial, OasisWindow97 view)
+{
+    return oasis_convert_groups99(s,y,u,v,dst,capacity,expected,generation,serial,view,0);
+}
+
+/* A local display supervisor may request shorter retirement latency when
+ * camera preemption is possible. No access to vehicle state here. The
+ * generation contract, write-back and final lease check remain mandatory. */
+static inline int oasis_render_preemptible99(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,
+                                  OasisPlane96 v, uint32_t dst, uint32_t capacity,
+                                  uint32_t expected, const volatile uint32_t *generation,
+                                  uint32_t serial, OasisWindow97 view)
+{
+    return oasis_convert_groups99(s,y,u,v,dst,capacity,expected,generation,serial,view,1);
 }
 
 static inline int oasis_convert96(OasisProducer *s, OasisPlane96 y, OasisPlane96 u,

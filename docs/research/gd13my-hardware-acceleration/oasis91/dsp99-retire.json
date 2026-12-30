@@ -1,0 +1,81 @@
+{
+  "physical": false,
+  "reference": "ARM GNU, C64x+ semantics",
+  "legacy": [
+    "packed",
+    "planes",
+    "retire",
+    "window"
+  ],
+  "source": "4e8230e94a99c82bf73ccff25dc4ac18707e2fafb1ed761982517baa43589562",
+  "frame": "4704a29d1a28ad2da5233c7ce517f62263456b2b2d101cd346999399614db33c",
+  "cases": 23,
+  "invalid": 13,
+  "matching_aliases": 6,
+  "cancel_row_and_rows_including_trigger": [
+    [
+      0,
+      16,
+      2
+    ],
+    [
+      15,
+      1,
+      1
+    ],
+    [
+      16,
+      16,
+      2
+    ],
+    [
+      159,
+      1,
+      1
+    ],
+    [
+      160,
+      16,
+      2
+    ],
+    [
+      319,
+      1,
+      1
+    ],
+    [
+      320,
+      16,
+      2
+    ],
+    [
+      463,
+      1,
+      1
+    ],
+    [
+      464,
+      16,
+      2
+    ],
+    [
+      479,
+      1,
+      1
+    ],
+    [
+      17,
+      15,
+      1
+    ]
+  ],
+  "first_write_bytes": [
+    25600,
+    3200
+  ],
+  "full_frame_poll_groups": [
+    30,
+    240
+  ],
+  "cache_calls_per_clean_return": 3
+}

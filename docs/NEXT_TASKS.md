@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 가상 CE 중복 금지. 새 선점 경로는 세대 검사 증가와 TI 대상 성능·소유권 검증 후에만 통합. 2회차 install-prepared.json 확인 전 적용 금지.
+
 - 진행 중인 설치·복원과 사용자 창 보존. 준비 성공 및 install-prepared.json 확인 뒤에만 check98_repeat install-applied. 가상 CE가 비면 check98_fm run 및 audit 별도 진행.
 
 - 단계별 동시 점유 축소를 우선한다. 반복 설치와 PC49 FM 대조는 별도 실행. 미등 관측은 모의 경로, DATC·외기온·실차 확인은 보류 유지.
