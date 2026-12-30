@@ -86,6 +86,8 @@ typedef struct I30Playback {
     /* Synchronous submit only. Do not leave a borrowed context on a retained lease. */
     BOOL (*can_submit)(void *);
     void *submit_context;
+    /* Successful submissions in this open handle's lifetime. */
+    UINT submitted_mask;
 } I30Playback;
 
 #ifdef I30_CE_WAVE_HAS_CAPTURE

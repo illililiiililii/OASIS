@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · CE WaveOut은 재사용 전에 DONE과 INQUEUE를 함께 확인한다. PC54 사설 디스크 검사 125/127파일, 260096바이트 통과. astra92/wave97all.err 전체 회귀와 rear96matcheda010undoenhanced1.out 복원본 관찰 중.
+
 - OASIS 91 · dsp97-window.json에 I420 표시 영역 직접 변환과 기존 3개 회귀 결과 저장. Matched96A010UndoEnhanced26은 별도 CE에서 진행 중이다.
 
 - OASIS 91 · 기본형 정상 메뉴 복원본 2.528473초, 검정 DMA 6개 뒤 전경 완성. Matched96A010UndoEnhanced26은 별도 휘발성 CE에서 진행 중. astra92/rear96matcheda010undoenhanced1.out 및 .err와 프로세스를 먼저 확인한다.

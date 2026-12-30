@@ -63,7 +63,7 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
     if (result != MMSYSERR_NOERROR)
         return result;
     out->handle = handle;
-    out->cursor = out->prepared = 0;
+    out->cursor = out->prepared = out->submitted_mask = 0;
     out->closing = out->reset_done = 0;
     for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         WAVEHDR *header = &out->slots[i];
@@ -131,7 +131,11 @@ static MMRESULT playback_slot(const I30Playback *out, HWAVEOUT handle, UINT inde
         return MMSYSERR_INVALHANDLE;
     const volatile WAVEHDR *slot = &out->slots[index];
     const DWORD flags = slot->dwFlags;
-    if (flags & WHDR_INQUEUE)
+    /* INQUEUE and DONE need not change in one observation. After the
+     * first successful queue require both driver release and completion
+     * before touching PCM or transferring this header again. */
+    if ((flags & WHDR_INQUEUE) ||
+        ((out->submitted_mask & (1U << index)) && !(flags & WHDR_DONE)))
         return WAVERR_STILLPLAYING;
     if (!(flags & WHDR_PREPARED) || slot->lpData != (const char *)out->data[index] ||
         slot->dwBufferLength != I30_PLAYBACK_BYTES)
@@ -160,8 +164,10 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     if (result != MMSYSERR_NOERROR)
         return result;
     result = waveOutWrite(handle, header, sizeof(*header));
-    if (result == MMSYSERR_NOERROR)
-        out->cursor = (out->cursor + 1) % I30_PLAYBACK_SLOTS;
+    if (result == MMSYSERR_NOERROR) {
+        out->submitted_mask |= 1U << index;
+        out->cursor = (index + 1) % I30_PLAYBACK_SLOTS;
+    }
     return result;
 }
 

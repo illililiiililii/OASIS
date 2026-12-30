@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 개선형 정상 메뉴 복원본은 초기 DMA 124개가 검정이다. 끝까지 원본 시점의 전체 전경 및 복귀를 검사한 후 check97_route_session run 1을 별도 진행한다.
+
 - astra92/rear96matcheda010undoenhanced1.out 완료 후 기존 check96_matched와 check96_copy_window, check97_restore_link enhanced를 수행한다. CE가 비면 check97_route_session run 1을 별도 시작한다.
 
 - 개선형 복원 완료 시 check96_matched Matched96A010UndoEnhanced26 → 결과를 rear96Matched96A010UndoEnhanced26.json으로 보관 → check96_copy_window 및 check97_restore_link enhanced. 이어 비어 있는 CE에서 check97_route_session run 1, audit 1과 화면 확인. 중복 금지.

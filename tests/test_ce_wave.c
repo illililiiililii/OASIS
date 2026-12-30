@@ -280,6 +280,58 @@ static void playback_stereo_isolation(void)
     assert(!i30_playback_release(player));
 }
 
+static BOOL lose_completion(void *context)
+{
+    I30Playback *player = context;
+    player->slots[player->cursor].dwFlags &= ~WHDR_DONE;
+    return TRUE;
+}
+
+static void playback_waits_for_done(void)
+{
+    static const BYTE first[I30_PLAYBACK_BYTES] = {17};
+    static const BYTE retry[I30_PLAYBACK_BYTES] = {29};
+    output = (Driver){0};
+    I30Playback *player = i30_playback_acquire();
+    assert(player);
+    /* Failure before the first successful write never transfers ownership. */
+    output.fail = QUEUE;
+    output.fail_call = 1;
+    assert(i30_playback_write(player, first, sizeof(first)) != MMSYSERR_NOERROR);
+    assert(!player->cursor);
+    output.fail_call = 0;
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
+        assert(!i30_playback_write(player, first, sizeof(first)));
+    const unsigned submitted = I30_PLAYBACK_SLOTS + 1U;
+    for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
+        WAVEHDR *slot = output.slots[i];
+        assert(player->cursor == i);
+        slot->dwFlags = WHDR_PREPARED; /* INQUEUE cleared before DONE */
+        assert(i30_playback_write(player, retry, sizeof(retry)) == WAVERR_STILLPLAYING);
+        assert(player->data[i][0] == 17 && output.calls[QUEUE] == submitted + i);
+        slot->dwFlags |= WHDR_DONE | WHDR_INQUEUE;
+        assert(i30_playback_write(player, retry, sizeof(retry)) == WAVERR_STILLPLAYING);
+        assert(player->data[i][0] == 17 && output.calls[QUEUE] == submitted + i);
+        slot->dwFlags = WHDR_PREPARED | WHDR_DONE;
+        player->can_submit = lose_completion;
+        player->submit_context = player;
+        assert(i30_playback_write(player, retry, sizeof(retry)) == WAVERR_STILLPLAYING);
+        assert(player->cursor == i && output.calls[QUEUE] == submitted + i);
+        player->can_submit = NULL;
+        player->submit_context = NULL;
+        slot->dwFlags |= WHDR_DONE;
+        assert(!i30_playback_write(player, retry, sizeof(retry)));
+        assert(output.calls[QUEUE] == submitted + i + 1U && player->data[i][0] == 29);
+    }
+    output.fail = RESET;
+    output.fail_call = 1;
+    assert(i30_playback_release(player) == WAVERR_STILLPLAYING);
+    output.fail_call = 0;
+    assert(i30_playback_acquire() == player);
+    assert(!i30_playback_write(player, first, sizeof(first)));
+    assert(!i30_playback_release(player));
+}
+
 static void playback_disconnect(Step failure, unsigned call)
 {
     output = (Driver){0};
@@ -505,6 +557,7 @@ int main(void)
 #endif
 {
     playback_rechecks_lease();
+    playback_waits_for_done();
     playback_stereo_isolation();
     playback_disconnect(RESET, 1);
     playback_disconnect(UNPREPARE, 2);
