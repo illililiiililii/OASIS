@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- PC63 외부 음악·안내 가상 CE 23단계 통과. controls114-external.json과 FEATURES.md 참조. 실제 BT 재개는 미검증.
+
 - GSW 표준형 4건 12쪽 대조는 VEHICLE.md 참조. 로컬 전용 보존. 기존 활성 예약 전체 10,002자 재조회 일치. controls114bt2 가상 CE 진행 중.
 
 - 12/31 PC63 · OASIS91.cmd 개선형 설정의 토글·버튼과 지도 홈 복귀 확인. FEATURES.md와 controls113-session.json 참조. 사용자 창 또는 실폰 자동 점유 금지.
