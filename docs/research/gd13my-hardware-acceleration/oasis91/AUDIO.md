@@ -448,3 +448,7 @@ PC56의 독립 가상 .061 CE에서 장치 1과 외부 음악 모의 상대를 �
 
 - test_display_deferral_within_last_owned_poll, test_display_deferral_after_successful_reuse, test_full_wave_ring_bounds_display_deferral 3건 통과. 틱 래핑과 기한 전후, 재사용 거부, 소유자·세션 상실을 포함한다. check117_build look149 268,800바이트와 시계 위치 25252, 관측 17644·21752 일치. 기존 GNU wchar_t 경고 유지.
 - 04시 36분 42초에 check123_blocks trial-Look 1 단독 가상 CE 시작. Workspace/astra92/look149ce1.out·err와 프로세스부터 확인한다. end89 guest_stopped 및 성공 여부 확인 뒤 check144_timing 1 Look을 실행해 147·144와 비교한다. 새 실행 전 기존 작업 완료 확인 필수. 149의 가상 출력은 아직 미판정이다.
+
+### 149 · 첫 실행 검산
+
+[실측](timing149-look.json). look149ce1 정상 종료, check144_timing 1 Look. 30장과 제출·ACK 12개, 240ms 내부 무음 0. 최대 영상 간격 287.567ms, 최대 안내 ACK 190.277ms. 11번 대기 중 처음 관측한 점유가 6칸이고 표시 유예가 한 번도 발생하지 않았다. 147 대비 무음 소실을 149의 효과로 해석하지 않는다. 144보다 최대 ACK가 길고 147보다 명시적 복귀 응답이 늦다. 격리 후보로 유지한다.
