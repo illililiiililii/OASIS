@@ -562,7 +562,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel'),fair144=extra=='Fair')
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,lease141=extra in ('Lease','Panel','Ten','Fair','TenPanel','Recycle'),fair144=extra in ('Fair','Recycle'))
         if external104:
             peer=(ParkWaiting if panel142 else ParkPeer if route108 else NoConcurrentVideo if control104 else Waiting if waiting107 else Guidance)(ctx)
         elif tag.startswith('mtls89renderTouchAudioLive'):

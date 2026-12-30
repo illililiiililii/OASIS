@@ -137,10 +137,10 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('queue132',False) is queue132
     assert data.get('nine135',False) is nine135
     assert data.get('variant136','')==extra
-    if extra in ('Lease','Ten','Fair') or panel:
+    if extra in ('Lease','Ten','Fair','Recycle') or panel:
         proof=data['renderer']['lease141']
-        assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra=='Fair' else 268288)
-        assert sum(n for _,n in proof['usb'])==(525 if extra=='Fair' else 524)
+        assert proof['preserved']==505 and proof['dll_bytes']==(268800 if extra in ('Fair','Recycle') else 268288)
+        assert sum(n for _,n in proof['usb'])==(525 if extra in ('Fair','Recycle') else 524)
         assert sum(n for _,n in proof['media'])==proof['media_clusters']==(78216449+511)//512
     else:assert 'lease141' not in data['renderer']
     if route108:

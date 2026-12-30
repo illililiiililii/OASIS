@@ -322,7 +322,18 @@ static void playback_waits_for_done(void)
     output.fail_call = 0;
     for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i)
         assert(!i30_playback_write(player, first, sizeof(first)));
+#ifdef OASIS_RECYCLE147
+    /* A released slot alone cannot prove the driver accepted its reuse. */
+    assert(!player->recycled && !player->cursor);
+    output.slots[0]->dwFlags = WHDR_PREPARED | WHDR_DONE;
+    output.fail_call = I30_PLAYBACK_SLOTS + 2U;
+    assert(i30_playback_write(player, first, sizeof(first)) != MMSYSERR_NOERROR);
+    assert(!player->recycled && !player->cursor && output.calls[QUEUE] == output.fail_call);
+    output.fail_call = 0;
+    const unsigned submitted = I30_PLAYBACK_SLOTS + 2U;
+#else
     const unsigned submitted = I30_PLAYBACK_SLOTS + 1U;
+#endif
     for (unsigned i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         WAVEHDR *slot = output.slots[i];
         assert(player->cursor == i);
@@ -340,7 +351,13 @@ static void playback_waits_for_done(void)
         player->can_submit = NULL;
         player->submit_context = NULL;
         slot->dwFlags |= WHDR_DONE;
+#ifdef OASIS_RECYCLE147
+        assert(player->recycled == (i != 0));
+#endif
         assert(!i30_playback_write(player, retry, sizeof(retry)));
+#ifdef OASIS_RECYCLE147
+        assert(player->recycled);
+#endif
         assert(output.calls[QUEUE] == submitted + i + 1U && player->data[i][0] == 29);
     }
     output.fail = RESET;
@@ -348,6 +365,9 @@ static void playback_waits_for_done(void)
     assert(i30_playback_release(player) == WAVERR_STILLPLAYING);
     output.fail_call = 0;
     assert(i30_playback_acquire() == player);
+#ifdef OASIS_RECYCLE147
+    assert(!player->recycled);
+#endif
     assert(!i30_playback_write(player, first, sizeof(first)));
     assert(!i30_playback_release(player));
 }

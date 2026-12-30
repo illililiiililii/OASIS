@@ -77,6 +77,11 @@ int exercise(void)
     for (unsigned i=0;i<n;++i) device.slots[i].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
     for (unsigned i=0;i<n;++i) {
         device.cursor=i;
+#ifdef OASIS_RECYCLE147
+        device.recycled=0;
+        if (defer_present144(&v,0)) return 13;
+        device.recycled=1;
+#endif
         for (unsigned dt=0;dt<=251;++dt)
             if (defer_present144(&v,v.shared_audio_tick+dt)!=(dt<20)) return 9;
         for (unsigned j=0;j<n;++j) {

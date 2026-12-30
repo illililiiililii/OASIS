@@ -16,6 +16,11 @@ static int defer_present144(const Projection *v, uint32_t tick)
     if (v->busy_deadline<=now || v->busy_deadline-now>250U ||
         v->busy_deadline-now<=250U-SHARED_AUDIO_PERIOD_MS) return 0;
     const I30Playback *out=v->audio_output;
+#ifdef OASIS_RECYCLE147
+    /* Initial queue saturation alone is not evidence that playback is
+     * moving. Allow ordinary presentation until a real resubmission. */
+    if (!out->recycled) return 0;
+#endif
     if (out->submitted_mask!=out->prepared) return 0;
     for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i) {
         const volatile WAVEHDR *slot=&out->slots[i];

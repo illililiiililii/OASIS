@@ -92,6 +92,9 @@ MMRESULT i30_playback_open(I30Playback *out, UINT device, BOOL stock_granted)
         return result;
     out->handle = handle;
     out->cursor = out->prepared = out->submitted_mask = 0;
+#ifdef OASIS_RECYCLE147
+    out->recycled = 0;
+#endif
     out->closing = out->reset_done = 0;
     for (i = 0; i < I30_PLAYBACK_SLOTS; ++i) {
         WAVEHDR *header = &out->slots[i];
@@ -193,6 +196,10 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
         return result;
     result = waveOutWrite(handle, header, sizeof(*header));
     if (result == MMSYSERR_NOERROR) {
+#ifdef OASIS_RECYCLE147
+        if (out->submitted_mask & (1U << index))
+            out->recycled = 1;
+#endif
         out->submitted_mask |= 1U << index;
         out->cursor = (index + 1) % I30_PLAYBACK_SLOTS;
     }

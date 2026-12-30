@@ -105,6 +105,13 @@ typedef struct I30Playback {
     void *submit_context;
     /* Successful submissions in this open handle's lifetime. */
     UINT submitted_mask;
+#ifdef OASIS_RECYCLE147
+#if defined(I30_DEVICE_BUILD) || !defined(OASIS_QUEUE132)
+#error Recycle observation requires the private serial queue
+#endif
+    /* Scheduling hint only. Never grants ownership of any slot. */
+    UINT recycled;
+#endif
 } I30Playback;
 
 #ifdef I30_CE_WAVE_HAS_CAPTURE
