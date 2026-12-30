@@ -1541,8 +1541,16 @@ static void stop_shared_audio(Projection *video, unsigned mask)
 static BOOL still_owns_playback(void *context)
 {
     Projection *video = context;
-    return video->audio_focused && video->window &&
-           i30_projection_surface() == video->window;
+    if (!video->audio_focused || !video->window) return 0;
+    if (i30_projection_surface() == video->window) return 1;
+#if defined(I30_SHARED_PREEMPT) && defined(I30_DEVICE_BUILD)
+    /* Permission can disappear during the PCM copy. Only this local check
+     * can classify the loss. A matching driver error is not a camera event.
+     * Release the lease after the mixer has unwound the output ticket. */
+    if (video->usb_audio && video->shared_audio && video->shared_audio->audio.output_in_progress)
+        video->output_preempted = 1;
+#endif
+    return 0;
 }
 
 static MMRESULT submit_pcm(Projection *video, const uint8_t *pcm, DWORD size)

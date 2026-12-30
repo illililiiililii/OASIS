@@ -10,7 +10,7 @@ static I30TrialChannels storage;
 static I30Playback output;
 static unsigned clock_ms, sent, losses, writes, rejected, wrong, expected_stream;
 static int transport, refuse_loss;
-static unsigned fresh, grants, opened;
+static unsigned fresh, grants, opened, copy_phase, copied;
 static uint8_t frame[10 + I30_PLAYBACK_BYTES];
 static const uint8_t stop[] = {0x80, 2};
 
@@ -32,7 +32,16 @@ MMRESULT i30_playback_release(I30Playback *out)
 }
 MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD n)
 {
-    if (camera || out != &output || n != 3840 || !out->can_submit(out->submit_context)) ++wrong;
+    if (camera || out != &output || n != 3840 || !out->can_submit) ++wrong;
+    if (!fresh && copy_phase) {
+        /* After copying and before the final permission check. An unrelated
+         * driver error with the same return value is a separate control. */
+        ++copied;
+        if (copy_phase==8) camera=1;
+        if (!!out->can_submit(out->submit_context)!=(copy_phase==9)) ++wrong;
+        return MMSYSERR_ALLOCATED;
+    }
+    if (!out->can_submit(out->submit_context)) ++wrong;
     if (fresh && (pcm[n-2]!=0x34 || pcm[n-1]!=0x12)) ++wrong;
     ++writes;
     return MMSYSERR_NOERROR;
@@ -64,6 +73,8 @@ static int check(unsigned stream, unsigned phase)
                     .shared_audio=&storage,.playback=1,.usb_audio=1,.audio_session=37,.guidance_session=37,
                     .audio_state=stream?CONFIGURED:STREAMING,.guidance_state=stream?STREAMING:CONFIGURED};
     expected_stream=stream;
+    copy_phase=phase>=8 ? phase : 0;
+    copied=0;
     fresh=grants=opened=0;
     memset(frame,0,sizeof(frame));
     i30_trial_channels_init(&storage);
@@ -86,21 +97,27 @@ static int check(unsigned stream, unsigned phase)
         return 0;
     }
     if (ok==refuse_loss) return 5;
-    if (!phase || phase==4) {
+    if (!phase || phase==4 || copy_phase) {
         if (writes || sent!=1 || losses || rejected) return 6;
         if (phase==4) camera=1; /* Queued and credited but not yet presented. */
         clock_ms=20;
         if (!pump_shared_audio(&v)) return 7;
     }
     if (!phase) return writes!=1 || wrong || sent!=1 || losses || rejected ? 8 : 0;
-    if (wrong || !camera || sent!=(phase==4) || losses!=1 || rejected!=1 || writes ||
+    unsigned credited=phase==4 || copy_phase;
+    if (copied!=!!copy_phase || output.can_submit || output.submit_context) return 17;
+#ifdef OASIS_MEDIA_REJOIN
+    if (copy_phase && v.resume_phase!=(!stream && phase==8 ? RESUME_PAUSED : RESUME_OFF)) return 18;
+    if (copy_phase && !stream && phase==8 && v.paused_session!=37) return 19;
+#endif
+    if (wrong || camera!=(phase!=9) || sent!=credited || losses!=1 || rejected!=1 || writes ||
         v.audio_output || v.audio_focused || v.guidance_state!=CONFIGURED || v.audio_state!=CONFIGURED ||
         storage.pending[stream] || storage.audio.queue.used[stream] || storage.ack_failed ||
         storage.audio.output_in_progress || storage.audio.queue.active) return 9;
     if (refuse_loss) return 0; /* Failed transport must abort, no recovery attempted. */
     if (!(stream ? guidance_message(&v,0,STOP,stop,2) : audio_message(&v,0,STOP,stop,2))) return 10;
     camera=0;
-    if (v.revoked_inflight || message161(&v,stream,bytes) || sent!=(phase==4) || writes || rejected!=1) return 11;
+    if (v.revoked_inflight || message161(&v,stream,bytes) || sent!=credited || writes || rejected!=1) return 11;
     /* Never synthesize PLAY. Wait for the peer to request new focus and START. */
     static const uint8_t request[]={0,18,8,1}, next[]={0x80,1,8,38,16,0};
     fresh=1;
@@ -111,7 +128,7 @@ static int check(unsigned stream, unsigned phase)
     for (unsigned i=10;i<bytes;i+=2) { frame[i]=0x34; frame[i+1]=0x12; }
     if (!message161(&v,stream,bytes) || !pump_shared_audio(&v) || writes) return 14;
     clock_ms+=20;
-    if (!pump_shared_audio(&v) || writes!=1 || sent!=1+(phase==4) || losses!=1 ||
+    if (!pump_shared_audio(&v) || writes!=1 || sent!=1+credited || losses!=1 ||
         storage.ack_failed || wrong || storage.pending[stream]) return 15;
     release_audio(&v);
     if (rejected!=2 || wrong || v.audio_output || v.audio_focused) return 16;
@@ -120,7 +137,7 @@ static int check(unsigned stream, unsigned phase)
 int exercise(void)
 {
     for (int stream=1;stream>=0;--stream)
-        for (unsigned phase=0;phase<8;++phase) {
+        for (unsigned phase=0;phase<10;++phase) {
             int rc=check(stream,phase);
             if (rc) return 1000*stream+100*phase+rc;
         }
