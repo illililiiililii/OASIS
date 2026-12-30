@@ -72,6 +72,13 @@ class Settings63(unittest.TestCase):
     def test_pc_trace_does_not_accept_replaced_windows(self):
         arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89','-DOASIS_TRACE100')
 
+    def test_new_map_requires_stock_clock_and_fresh_gesture(self):
+        arm.AudioPreemption.run_arm(self,'ce_render89.c','-DOASIS_SESSION89',
+                                   '-DOASIS_TRACE100','-DOASIS_REENTRY110')
+
+    def test_controls_keep_all_existing_hit_zones(self):
+        arm.AudioPreemption.run_arm(self,'ce_settings63.c','-DOASIS_CONTROLS111')
+
     def test_player_card_uses_literal_titles_and_suppresses_stale_metadata(self):
         arm.AudioPreemption.run_arm(self,'ce_player89.c')
 

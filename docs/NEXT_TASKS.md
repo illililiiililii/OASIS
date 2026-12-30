@@ -1,5 +1,7 @@
 # 다음 작업
 
+- O110 other와 map clock 이후 fresh entry 미발생. 취소된 지도 갱신의 수명과 표시권을 분리하고 기존 조작 검사를 유지한다.
+
 - 새 설정 버튼과 토글의 실제 CE 표시·동작과 새 지도 창 복귀를 검산한다. 실행 중인 controls111ce1 중복 금지.
 
 - check109_present 1 종료 후 check104_signal.audit('1',waiting=True,present109=True)로 두 종료 이벤트와 IN 회수·출력 확인. 실패 시 astra62/mtls89renderExternal104WaitPresent1 보존. 지도 재생성은 현재 접촉을 폐기한 뒤 새 사용자 동작만 허용하도록 별도 연구.

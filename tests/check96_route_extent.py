@@ -19,9 +19,9 @@ def grow(fs,dest,dll,original,*,profile=53):
     check(dll)
     # The original closed PC53 run remains tied to its one extra sector.
     # PC54 includes the later ARM video and PCM changes in the test driver.
-    assert profile in (53,54,55,56,57) and len(original)==258560
-    extra=3 if profile in (54,55,56,57) else 1
-    assert len(dll)==(260096 if profile in (54,55,56,57) else 259072)
+    assert profile in (53,54,55,56,57,60) and len(original)==258560
+    extra=3 if profile in (54,55,56,57,60) else 1
+    assert len(dll)==(260096 if profile in (54,55,56,57,60) else 259072)
     def chain():
         return list(fs.fs.get_cluster_chain(fs._get_dir_entry(dest).get_cluster()))
     resources=describe(fs)[0]

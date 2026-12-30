@@ -108,6 +108,8 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         if trace: command.append('-DOASIS_TRACE100')
         if 'panel103' in symbols: command.append('-DOASIS_PANEL103')
         if 'witness108' in symbols: command.append('-DOASIS_WITNESS108')
+        if 'reentry110' in symbols: command.append('-DOASIS_REENTRY110')
+        if 'controls111' in symbols: command.append('-DOASIS_CONTROLS111')
         if 'next99' in symbols: command.extend(('-DOASIS_NEXT99', '-fno-inline-small-functions'))
         if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
@@ -216,7 +218,7 @@ def append_code(stock, compiler, exports, apis, sources, stock_symbols, state_na
         assert 'touch78' in symbols and 'fixture78' not in symbols
         assert base+data_rva+len(imports)==state+state_bytes+24
         symbols['session89']=state+state_bytes+24
-        imports+=bytes(28)
+        imports+=bytes(44 if 'reentry110' in symbols else 28)
     if 'fixture78' in symbols:
         assert symbols.get('map65')==12
         # Allocate the test publisher after all production state including touch78.
@@ -288,7 +290,9 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
     witness108=map65==58
-    panel103=map65==57 or witness108
+    reentry110=map65 in (59,60)
+    controls111=map65 in (60,61)
+    panel103=map65==57 or witness108 or reentry110 or controls111
     trace100=map65==56 or panel103
     next99=map65==55 or trace100
     card96=map65==54 or next99
@@ -395,6 +399,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if trace100: clock_symbols.update(trace100=1)
         if panel103: clock_symbols.update(panel103=1)
         if witness108: clock_symbols.update(witness108=1)
+        if reentry110: clock_symbols.update(reentry110=1)
+        if controls111: clock_symbols.update(controls111=1)
         if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
@@ -422,6 +428,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         imports = NATIVE55_API + ('SendMessageW', 'GetWindow', 'IsWindowVisible')
     if home63:
         imports += ('GetSystemTime',)
+    if reentry110:
+        imports += ('IsWindow',)
     if panel103:
         imports += ('CreateCompatibleDC','CreateCompatibleBitmap','DeleteDC','BitBlt')
     if map65 in (6,8,12):

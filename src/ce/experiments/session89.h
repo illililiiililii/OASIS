@@ -9,8 +9,17 @@ typedef struct {
     unsigned gui;
     uint32_t pid;
     const CE_WCHAR *reason;
+#ifdef OASIS_REENTRY110
+    unsigned app,phase,started;
+    CE_HANDLE fresh;
+#endif
 } Session89;
+#ifdef OASIS_REENTRY110
+_Static_assert(sizeof(Session89)==44,"session110 PE reservation");
+static unsigned map_app110(CE_HANDLE map);
+#else
 _Static_assert(sizeof(Session89)==28,"session89 PE reservation");
+#endif
 extern Session89 session89;
 
 static int reject89(const CE_WCHAR *reason)
@@ -33,6 +42,10 @@ static void remember89(CE_HANDLE map)
     Session89 *s=&session89;
     s->projection=0;
     s->reason=0;
+#ifdef OASIS_REENTRY110
+    s->app=s->phase=0;
+    s->fresh=0;
+#endif
     CE_HANDLE w=FindWindowW(projection_class,0);
     CE_HANDLE render=stock_home_map_window();
     CE_HANDLE owner=w?GetWindow(w,4):0;
@@ -50,6 +63,9 @@ static void remember89(CE_HANDLE map)
         reject89(L"O89 launch changed\r\n");
         return;
     }
+#ifdef OASIS_REENTRY110
+    s->app=map_app110(map);
+#endif
     s->shot=map;
     s->render=render;
     s->owner=owner;
@@ -74,9 +90,14 @@ static int surface89(CE_HANDLE w,int sibling)
 static void witness108(CE_HANDLE map,CE_HANDLE owner,CE_HANDLE w,unsigned gui,uint32_t pid);
 #endif
 
+#ifdef OASIS_REENTRY110
+static int match110(const Session89 *s,CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned gui, uint32_t pid)
+{
+#else
 static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned gui, uint32_t pid)
 {
     Session89 *s=&session89;
+#endif
     CE_HANDLE render=s->render;
     if(!w || s->projection!=w || s->shot!=map || s->owner!=owner ||
        s->gui!=gui || s->pid!=pid || !render || !map || !owner || owner==map)
@@ -124,3 +145,10 @@ static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned g
         return reject89(L"O89 final\r\n");
     return 1;
 }
+
+#ifdef OASIS_REENTRY110
+static int split_owner89(CE_HANDLE map, CE_HANDLE owner, CE_HANDLE w, unsigned gui, uint32_t pid)
+{
+    return match110(&session89,map,owner,w,gui,pid);
+}
+#endif

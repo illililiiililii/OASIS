@@ -332,7 +332,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if renderer in (53,54,55,56,57,58):
+        if renderer in (53,54,55,56,57,58,60):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
             if pressure102 is not None:
@@ -449,6 +449,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     bus_tail92=tag.startswith('mtls89p92videoPendingDrainPairRowsCombinedSourcesFastBus')
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
+    if renderer==60:
+        from check111_controls import Controls,TAG111
+        if guest is not Controls or sample!='stages' or not tag.startswith(TAG111) or art is not None:
+            raise ValueError('isolated PC60 only')
     if renderer==53 and (not tag.startswith('mtls89renderRoute96') or sample!='stages'):
         raise ValueError('isolated PC53 route study only')
     if renderer==54 and (not tag.startswith('mtls89renderCard96manual') or sample!='stages'):
@@ -459,7 +463,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench({'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench({'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if renderer in (53,54,55,56,57,60) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA

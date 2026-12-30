@@ -29,7 +29,9 @@ SAMPLE=FOLDER/'sample89.pc'
 SAMPLE_PIN='6d34e308d8b6585eff0d187c788c8287bbdd7116b9a63438269a489b082880e2'
 STATUS=FOLDER.parent/'astra92/status92.pc'
 STATUS_PIN='f781f769b389c54eddd083ed8d1cd851dcc0f6bf0a505b64f41a76df1559a9c2'
-PROFILES={52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
+CONTROLS=(STATUS.with_name('controls111.pc'),
+          '016cab70c318cfe6aa9d8ee4f9c5db89bb8e5b0d26f861c1b098538ca65b331d',8)
+PROFILES={60:CONTROLS,52:(STATUS,STATUS_PIN,7),51:(SAMPLE,SAMPLE_PIN,7),
           50:(PLAYER,PLAYER_PIN,6),49:(AUDIO,AUDIO_PIN,5),
           46:(CANDIDATE,EXPECTED,1),47:(SIBLING,OFFSET,1),48:(SESSION,LAUNCH,3)}
 
@@ -43,6 +45,9 @@ def profile_id(tag):
 
 def build(trial=46):
     if trial not in PROFILES:raise ValueError('PC Home candidates only')
+    if trial==60:
+        from check111_build import prepare
+        return prepare()
     target,wanted,extra=PROFILES[trial]
     if not __debug__ or FOLDER.resolve()!=FOLDER or target.exists():
         raise ValueError('new local PC build required')

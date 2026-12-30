@@ -36,6 +36,9 @@ static const W *option63(int i,int value){
     if(i==3)return value ? L"USB" : L"Bluetooth";
     return value ? L"자동" : L"수동";
 }
+#ifdef OASIS_CONTROLS111
+#include "controls111.h"
+#endif
 #ifdef OASIS_CHIME66
 #include "tones66.h"
 #endif
@@ -210,6 +213,13 @@ static void line63(H dc,int i,const W *label,const W *value){
     const CeRect rect={24,top,776,top+60};
     if(active && h->clock_pressed==i+1)i30_ui_fill(dc,rect,I30_UI_HEADER);
     i30_ui_text(dc,h->clock_body,label,(CeRect){44,top,529,top+60},I30_UI_TEXT,0);
+#ifdef OASIS_CONTROLS111
+    /* Keep the hidden version gesture visually indistinguishable from information. */
+    if(active && !(h->settings_open==INFO63 && i==1))
+        control111(dc,(CeRect){530,top+5,764,top+55},value,
+                   kind111(h->settings_open,i),h->clock_pressed==i+1);
+    else
+#endif
     i30_ui_text(dc,h->clock_body,value,(CeRect){529,top,764,top+60},
                 active ? 0xffd582 : I30_UI_MUTED,I30_UI_CENTER);
     i30_ui_fill(dc,(CeRect){44,top+60,756,top+61},I30_UI_RULE);
@@ -340,7 +350,11 @@ static void paint63(H dc){
             i30_ui_fill(dc,(CeRect){24,404,776,464},h->clock_pressed==5 ? I30_UI_HEADER : I30_UI_BACKGROUND);
             i30_ui_text(dc,h->clock_body,setting,(CeRect){44,404,520,464},I30_UI_TEXT,0);
             i30_ui_text(dc,h->clock_body,s->lease77 ? s->lease77 : L"미확인",(CeRect){520,404,677,464},I30_UI_TEXT,I30_UI_CENTER);
+#ifdef OASIS_CONTROLS111
+            control111(dc,(CeRect){677,409,764,459},L"갱신",BUTTON111,h->clock_pressed==5);
+#else
             i30_ui_text(dc,h->clock_body,L"갱신",(CeRect){677,404,766,464},0xffd582,I30_UI_CENTER);
+#endif
             i30_ui_fill(dc,(CeRect){44,464,756,465},I30_UI_RULE);
 #else
             line63(dc,4,setting,s->lease77 ? s->lease77 : L"미확인");

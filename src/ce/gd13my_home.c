@@ -1997,12 +1997,18 @@ static void update_clock_settings(CE_HANDLE owner)
 }
 #endif
 
+#ifdef OASIS_REENTRY110
+static void other110(void);
+#endif
 static void poll_clock(CE_HANDLE input, uint32_t tick)
 {
     HomeState *state = &home_state;
     const unsigned shot = stock_home_active_shot();
     if (shot == CLOCK_SETTINGS_SHOT && !state->clock_page_open) {
         state->clock_page_open = 1;
+#ifdef OASIS_REENTRY110
+        other110();
+#endif
         OutputDebugStringW(L"I30_HOME CLOCK Other shot active\r\n");
     } else if (shot != CLOCK_SETTINGS_SHOT) {
         state->clock_page_open = 0;
@@ -2056,6 +2062,9 @@ static void poll_clock(CE_HANDLE input, uint32_t tick)
  * the link vanishes between DOWN, UP and dismissal of the Home window. */
 typedef struct {CE_HANDLE window; int service;} HomeTarget78;
 extern HomeTarget78 touch78;
+#ifdef OASIS_REENTRY110
+#include "experiments/reentry110.h"
+#endif
 static void press78(void)
 {
     touch78.window=FindWindowW(projection_class,0);
@@ -2705,6 +2714,9 @@ int i30_home_preprocess(uint32_t *message)
 #endif
         if (!state->active && tick - state->entry_tick >= 300) {
             state->entry_tick = tick;
+#ifdef OASIS_REENTRY110
+            if(!touch)idle_map110();
+#endif
             update_entry(window);
         }
         if (state->active && touch)
@@ -2822,6 +2834,12 @@ static void *app72(void)
     void *app=*(void *volatile *)0x4dd88c;
     return app==*(void *volatile *)0x7baa64 ? app : 0;
 }
+#ifdef OASIS_REENTRY110
+static unsigned map_app110(CE_HANDLE map)
+{
+    return binding72.window==(unsigned)map && binding72.app==(unsigned)app72() ? binding72.app : 0;
+}
+#endif
 #ifdef OASIS_WITNESS108
 /* One read-only snapshot on first rejection. No rebinding, focus or input. */
 static void witness108(CE_HANDLE map,CE_HANDLE owner,CE_HANDLE w,unsigned gui,uint32_t pid)
@@ -2861,6 +2879,9 @@ void learn72(void *app,unsigned slot,unsigned shot)
     binding72.window=(unsigned)window;
     binding72.slot=slot;
     binding72.minute=minute63()+1;
+#ifdef OASIS_REENTRY110
+    learned110(window);
+#endif
     OutputDebugStringW(L"O72 learned\r\n");
 }
 static void tick72(void)

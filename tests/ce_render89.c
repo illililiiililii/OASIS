@@ -34,12 +34,29 @@ static unsigned fault, calls, owner_reads, lookup, stale;
 #define OTHER ((H)4)
 #define PANEL ((H)7)
 
+#ifdef OASIS_REENTRY110
+#define OLD110 ((H)19)
+static unsigned other,old_live,stale_clock,now110,held110,interrupted;
+static unsigned map_app110(H map){return stale_clock ? 0 : 12;}
+H GetCapture(void){return held110==1?OTHER:0;}
+int16_t GetKeyState(int k){return held110==2?-32768:0;}
+int IsWindow(H w){return w==OLD110?old_live:w==MAP;}
+uint32_t GetTickCount(void){return now110;}
+#endif
 H GetForegroundWindow(void){return fault==1?OTHER:home_state.active?PANEL:MAP;}
 H stock_home_current_window(void){return fault==2?OTHER:MAP;}
 H stock_home_map_window(void){return fault==3?OTHER:third?DISPLAY:RENDER;}
-unsigned stock_home_active_shot(void){return fault==4?24:12;}
+unsigned stock_home_active_shot(void){
+#ifdef OASIS_REENTRY110
+    if(other)return CLOCK_SETTINGS_SHOT;
+#endif
+    return fault==4?24:12;
+}
 int stock_home_tpeg_visible(void){return fault==5;}
 uint32_t GetWindowThreadProcessId(H h,uint32_t *id){
+#ifdef OASIS_REENTRY110
+    if(h==OLD110 && !old_live)return 0;
+#endif
     *id=h==RENDER && fault==6?2:1;
     return h==RENDER && fault==7?3:1;
 }
@@ -96,6 +113,13 @@ void OutputDebugStringW(const W *msg){}
 #endif
 int32_t SendMessageW(H w,unsigned msg,unsigned op,int32_t owner){
     ++calls;
+#ifdef OASIS_REENTRY110
+    if(interrupted==1)stale=1;
+    if(interrupted==2)held110=1;
+    if(interrupted==3)return 0;
+    if(interrupted==4)session89.projection=OTHER;
+    if(interrupted==5)stale_clock=1;
+#endif
     if(w!=WINDOW || msg!=O62_MESSAGE || owner!=(int32_t)RENDER)return 0;
     return op==O62_QUERY?O62_PARKED:op==O62_RESUME?O62_HANDLED:0;
 }
@@ -106,6 +130,38 @@ int exercise(void){
     if(link62(MAP,O62_QUERY) || calls)return 91;
     remember89(MAP);
     if(session89.projection!=WINDOW || session89.render!=DISPLAY || session89.owner!=RENDER)return 92;
+#ifdef OASIS_REENTRY110
+    for(unsigned n=0;n<=42;n++){
+        calls=owner_reads=lookup=0;
+        session89.shot=OLD110;
+        touch78.window=WINDOW;
+        touch78.service=1;
+        other=1;
+        if(n!=1)other110();
+        other=0;
+        if(n!=2)learned110(MAP);
+        if(n==3)old_live=1;
+        if(n==4)stale_clock=1;
+        if(n==5)now110+=5001;
+        if(n==6)held110=1;
+        if(n==7)held110=2;
+        if(n==8)home_state.entry_pressed=1;
+        if(n==9)home_state.quick_input=OTHER;
+        if(n==10)home_state.active=1;
+        if(n>=11 && n<=15)interrupted=n-10;
+        if(n>=16)fault=n-15;
+        idle_map110();
+        if(n==0){
+            if(session89.shot!=MAP || calls!=1 || touch78.service!=-1 || touch78.window)return 250;
+            idle_map110();
+            if(calls!=1 || link62(MAP,O62_QUERY)!=O62_PARKED)return 251;
+        }else if(session89.shot!=OLD110 || calls>1)return 252+n;
+        other=old_live=held110=stale_clock=interrupted=stale=fault=calls=0;
+        home_state.active=home_state.entry_pressed=0;
+        home_state.quick_input=0;
+        remember89(MAP);
+    }
+#endif
 #endif
 #ifdef OASIS_TRACE100
     /* Each different field must still block both query and resume. */

@@ -8,18 +8,24 @@ from check103_panel import PANEL,paired
 import check89_renderer as r
 
 
-def measure(save=False):
+def build_profile(profile):
     source=r.ROOT/'build/native-faces-lcd/app/GD13MY'
     pair=tuple((source/n).read_bytes() for n in r.ARCHIVE_NAMES)
     assert tuple(sha256(x).hexdigest() for x in pair)==r.HOME_SOURCE_SHA
     original=dict(r.app_files(*pair))[r.NAVI_EXE]
     cc=Path(os.environ['GD13MY_HOME_CC'])
     exp=r.rom_exports(Path(os.environ['GD13MY_HOME_EXPORTS']))
-    for profile in (44,57,58):
-        raw=r.center_map_clock(r.patch_navigation(original,cc,exp,native_clock=True,
+    if profile not in (44,57,58,59,60,61):raise ValueError('private profile required')
+    raw=r.center_map_clock(r.patch_navigation(original,cc,exp,native_clock=True,
             home54=True,home55=True,native55=True,home56=True,home58=True,
             home59=True,home60=True,home61=True,home62=True,home63=True,
             map64=True,map65=profile))
+    return raw
+
+
+def measure(save=False):
+    for profile in (44,57,58):
+        raw=build_profile(profile)
         if profile==44:
             assert sha256(raw).hexdigest()==r.PIN
         if profile==57:

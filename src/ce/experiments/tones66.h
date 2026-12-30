@@ -97,7 +97,14 @@ static void panel66(H dc){
         H font=home_state.clock_body;
         if(home_state.clock_pressed==i+1)i30_ui_fill(dc,(CeRect){24,y,594,y+52},I30_UI_HEADER);
         i30_ui_text(dc,font,labels[i],(CeRect){44,y,395,y+52},I30_UI_TEXT,0);
+#ifdef OASIS_CONTROLS111
+        int kind=settings55.invalid66?BUTTON111:i==0 || i==3?CYCLE111:
+                 v&(i==1?1:i==2?2:4)?ON111:OFF111;
+        control111(dc,(CeRect){400,y+3,590,y+49},settings55.invalid66?L"확인 필요":val,
+                   kind,home_state.clock_pressed==i+1);
+#else
         i30_ui_text(dc,font,settings55.invalid66?L"확인 필요":val,(CeRect){400,y,590,y+52},0xffd582,I30_UI_CENTER);
+#endif
         if(i==1 || i==2){
             CeRect r={604,y+2,776,y+50};
             paint_action_surface(dc,r,home_state.clock_pressed==10+i,0);
