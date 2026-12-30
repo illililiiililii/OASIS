@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- KST 00:04 · A010 개선형 2회차 정상 복원 준비 진행 중. astra92/repeat98restoreprep1 및 astra88/enhanced98repeat1/restore-prepared.json 확인 후에만 다음 단계. 별도 CE 중복 실행 금지. oasis91/CAMERA.md에 2회차 해제 검사 절차 기록.
+
 - 12월 31일 KST · A010 2회차 정상 복원 준비가 실행 중이다. check101_position에서 개선형 전체 복원 후 순정 파일 일치와 원래 위치 보존을 구분했다. oasis91/CAMERA.md.
 
 - OASIS 91 · DSP 휘도 정렬 후보와 128조합 교차검사 결과는 oasis91/VIDEO.md. 물리 제출 금지 유지.

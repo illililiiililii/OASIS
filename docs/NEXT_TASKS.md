@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 2회차 준비 성공 후 check98_repeat restore-applied와 restore-cold 순차 진행. 적용 영수증은 rear101-restore-applied.json. check101_release second에 해당 oem.mmc 해시 전달. 이후 PC56 run 3. 최신 개선형만 PC READY 후 승인 USB 대상.
+
 - 2회차 restore-prepared.json 확인 전 재실행 금지. 완료 시 restore-applied, restore-cold, 2회차 반환·파일 위치·잔여 쓰기 확인 후 별도 PC56 run 3. 실폰 1-2는 관찰만.
 
 - 기존 2회차 정상 복원 준비 진행 상태와 증거 우선 확인. TI 실제 명령·성능 미판정. SW 기본값 유지.

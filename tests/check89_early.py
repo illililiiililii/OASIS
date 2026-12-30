@@ -153,12 +153,18 @@ def audit(kind):
     old=json.loads((root/('normal-'+kind+'.json')).read_bytes())
     js,_=source(kind)
     assert [h for p,h in js]==old['pins']
-    proof=plan(js[:-2],{k:v.hex() for k,v in expected(kind).items()})
+    return audit_applied(js[:-1],expected(kind),old['tail']['trace'])
+
+
+def audit_applied(js,inventory,trace):
+    if not __debug__ or not js or js[-1][0].parent.name!='restore-applied':
+        raise ValueError('checked restore application trace required')
+    proof=plan(js[:-1],{k:v.hex() for k,v in inventory.items()})
     seq=[]
     gate=Release(proof)
-    f=js[-2][0].parent/'oem.mmc'
+    f=js[-1][0].parent/'oem.mmc'
     with lab.read_share(f):
-        assert lab.file_hash(f)==old['tail']['trace']
+        assert lab.file_hash(f)==trace
         with f.open('rb') as stream:
             for _,lba,raw in records(stream):
                 seq.append((lba-START,raw))
@@ -194,7 +200,7 @@ def audit(kind):
             corrupt=bytearray(post)
             corrupt[off]=before[off] if off==first else 0xe5
             assert rejects(seq[:i]+[(k,bytes(corrupt))]+seq[i+1:]),('long-name',i,off)
-    return dict(trace=old['tail']['trace'],until=gate.n,events=gate.report)
+    return dict(trace=trace,until=gate.n,events=gate.report)
 
 
 if __name__=='__main__':
