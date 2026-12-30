@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 197 · 가변 길이 출력 중 슬롯 지연 반환 및 마지막 STOP 검증. oasis91/lease197.json.
+
 - 196 · PC 격리 ARM 수신기에서 독립 안내 패킷 잔량을 실제 길이로 제출. oasis91/AUDIO.md 및 fragment196.json.
 
 - 195 · 분리 안내 수신기의 온전한 마지막 블록을 WaveOut 수락 후 ACK. oasis91/packet195.json.

@@ -1,0 +1,144 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 251392,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": [
+    {
+      "size": [
+        2048,
+        2048,
+        2048,
+        1280,
+        1280,
+        2048,
+        2048
+      ],
+      "count": 7,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 42,
+      "bytes": 76800,
+      "blocks": 24,
+      "sha256": "448a186ff1a6fe83610cdb30d23a5ac642a174f7e19966644c72d32b172672b9",
+      "last_credit": [
+        12,
+        9526,
+        24
+      ],
+      "last_held": 13,
+      "owned_at": 12,
+      "observed": [
+        [
+          4,
+          12,
+          19
+        ],
+        [
+          5,
+          14,
+          19
+        ],
+        [
+          6,
+          15,
+          19
+        ],
+        [
+          7,
+          15,
+          2
+        ]
+      ]
+    },
+    {
+      "size": [
+        2048,
+        2048,
+        2048,
+        1280,
+        1280,
+        2048,
+        2048
+      ],
+      "count": 7,
+      "denied_once": false,
+      "all_ack_after_output": true,
+      "video": 42,
+      "bytes": 76800,
+      "blocks": 24,
+      "sha256": "448a186ff1a6fe83610cdb30d23a5ac642a174f7e19966644c72d32b172672b9",
+      "last_credit": [
+        11,
+        9492,
+        24
+      ],
+      "last_held": 15,
+      "owned_at": 24,
+      "observed": [
+        [
+          12,
+          24,
+          19
+        ],
+        [
+          13,
+          24,
+          19
+        ],
+        [
+          14,
+          24,
+          19
+        ],
+        [
+          15,
+          24,
+          2
+        ]
+      ]
+    }
+  ]
+}
