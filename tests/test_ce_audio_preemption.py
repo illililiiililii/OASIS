@@ -150,6 +150,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_device_camera_preempts_shared_data_and_credit(self):
+        for flags in ((), ('-DOASIS_MEDIA_BURST', '-DOASIS_MEDIA_REJOIN')):
+            self.run_arm('ce_camera161.c', *flags)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_device_paired_wave_disconnect_soak(self):
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DI30_DEVICE_BUILD',
                      '-DOASIS_PLAYBACK_FOUR=1', '-DOASIS_WAVE_SOAK158')
@@ -655,7 +660,7 @@ class AudioPreemption(unittest.TestCase):
                           'ce_guidance_channels.c', 'ce_guidance_tail.c', 'ce_oasis36_burst.c',
                           'ce_pcm_prepare_equivalence.c', 'ce_guidance_wire.c', 'ce_oasis40_gap.c', 'ce_oasis40_trial.c', 'ce_oasis42_start.c',
                           'ce_terra_mix_wire.c', 'ce_terra_rear_wave.c', 'ce_stop65.c',
-                          'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c'):
+                          'ce_terra_duck_wire.c', 'ce_reverse58.c', 'test_ce_wave.c', 'ce_camera161.c'):
                 limit = 5000000
             if source == 'test_ce_wave.c' and '-DOASIS_WAVE_SOAK158' in defines:
                 limit = 75_000_000  # 256 output/input pairs with driver and heap failures

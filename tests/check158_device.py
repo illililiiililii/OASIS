@@ -15,9 +15,15 @@ BASE = 'bc203e76c82d1e776482e6d0c072082cf3dc111b'
 ROOT = ce.ROOT
 
 
-def build(work, old):
+def build(work, old, *, restore_camera_baseline=False):
     source = work/'src/ce'
     shutil.copytree(ROOT/'src/ce', source)
+    if restore_camera_baseline:
+        assert not old
+        for name in ('ce_aa_projection.c', 'experiments/ce_guidance_channels.h'):
+            data = subprocess.check_output(
+                ['git', 'show', 'd57702125031a5d52af1f49a456a1358e096e7ea:src/ce/'+name], cwd=ROOT)
+            (source/name).write_bytes(data)
     if old:
         for name in ('ce_wave.c', 'ce_wave.h'):
             data = subprocess.check_output(['git', 'show', BASE+':src/ce/'+name], cwd=ROOT)

@@ -4,6 +4,9 @@
 #include "../src/ce/ce_aa_projection.c"
 
 static int hidden, camera, revoke_on_sample, display_revoked;
+#ifdef CAMERA_HANDOFF161
+static unsigned revoke_at, checks;
+#endif
 #define PROJECTION ((CE_HANDLE)1)
 #define MAP ((CE_HANDLE)2)
 #define CAMERA ((CE_HANDLE)3)
@@ -35,6 +38,9 @@ int IsWindowVisible(CE_HANDLE w) { return w == MAP || (w == PROJECTION && !hidde
 CE_HANDLE FindWindowW(const CE_WCHAR *c, const CE_WCHAR *t)
 {
     (void)c; (void)t;
+#ifdef CAMERA_HANDOFF161
+    if (++checks == revoke_at) camera = 1;
+#endif
     return PROJECTION;
 }
 CE_HANDLE GetWindow(CE_HANDLE w, unsigned r)

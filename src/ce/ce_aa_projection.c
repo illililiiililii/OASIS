@@ -259,9 +259,9 @@ typedef struct Projection {
 #ifdef OASIS_YIELD51
     unsigned music_without_video, tested_loss;
 #endif
-#ifdef OASIS_DEV49
-    int output_preempted;
 #endif
+#ifdef I30_SHARED_PREEMPT
+    int output_preempted;
 #endif
     I30TrialChannels *shared_audio;
     uint64_t shared_audio_time;
@@ -2316,7 +2316,7 @@ static int receive_shared_audio(Projection *video, unsigned stream, uint32_t ses
 {
     if (!video->audio_focused || !video->audio_output) return 0;
     if (i30_projection_surface() != video->window) {
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
 #ifdef OASIS_ADMIT68
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_PUBLISH66) || !defined(OASIS_WORK65)
 #error Admission trace requires the PC AAC publication trial
@@ -2353,7 +2353,7 @@ static int send_shared_audio_credit(void *context, unsigned stream, uint32_t ses
 {
     Projection *video = context;
     if (i30_projection_surface() != video->window)
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
         return I30_ACK_PREEMPTED;
 #else
         return 0;
@@ -2369,7 +2369,7 @@ static int send_shared_audio_credit(void *context, unsigned stream, uint32_t ses
     if (stream==I30_MIX_MEDIA && sent==1)
         o50(87,4,video->shared_audio->media_head,video->shared_audio->pending[0]);
 #endif
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
     return sent == 1;
 #else
     return sent;
@@ -2380,7 +2380,7 @@ static unsigned write_shared_audio(void *context, const uint8_t *pcm, size_t byt
 {
     Projection *video = context;
     if (i30_projection_surface() != video->window) {
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
         /* Let the mixer unwind its active ticket before revoking output. */
         video->output_preempted = 1;
 #endif
@@ -2516,7 +2516,7 @@ next_block:
     for (unsigned stream = 0; stream < 2U; ++stream) {
         if (!channels->pending[stream]) continue;
         int queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
         if (queued == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
 #endif
         if (queued < 0) return 0;
@@ -2530,7 +2530,7 @@ next_block:
                        ) && channels->pending[stream] &&
             channels->audio.queue.used[stream] < I30_MIX_BLOCK_BYTES) {
             queued = i30_trial_channels_pump(channels, stream, send_shared_audio_credit, video);
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
             if (queued == I30_ACK_PREEMPTED) return retire_preempted_audio(video);
 #endif
             if (queued < 0) return 0;
@@ -2662,7 +2662,7 @@ next_block:
     video->waiting_header95=NULL;
 #endif
     int rendered;
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
     video->output_preempted = 0;
 #endif
 #ifdef OASIS_MUSIC_HEAD
@@ -2679,7 +2679,7 @@ next_block:
 #endif
         rendered = tail ? i30_trial_channels_render_tail(channels, now, write_shared_audio, video) :
                           i30_trial_channels_render(channels, write_shared_audio, video);
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
     if (video->output_preempted) return retire_preempted_audio(video);
 #endif
 #ifdef OASIS_RECLAIM59

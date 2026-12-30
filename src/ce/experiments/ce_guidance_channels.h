@@ -4,6 +4,11 @@
 #include "ce_guidance_trial.h"
 
 #define I30_TRIAL_PACKET_MAX 16384U
+#if defined(OASIS_DEV49) || (defined(I30_DEVICE_BUILD) && defined(I30_USB_GUIDANCE))
+/* Surface loss can occur between any two CE calls. Keep local cancellation
+ * separate from a failed transport write and retire only outside callbacks. */
+#define I30_SHARED_PREEMPT 1
+#endif
 #ifdef OASIS_PROMPT59
 #if !defined(OASIS_COMPACT54) || !defined(OASIS_DEV48)
 #error prompt ring requires the compact PC transport
@@ -179,7 +184,7 @@ static int i30_trial_channels_receive(I30TrialChannels *c, unsigned stream,
     return 0;
 }
 
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
 /* Only the local owner may cancel before any transport call. The caller must
  * immediately retire the queued generation, after leaving the callback. */
 enum { I30_ACK_PREEMPTED = -2 };
@@ -272,7 +277,7 @@ static int complete123(I30TrialChannels *c,unsigned stream,
     c->audio.output_in_progress = 1;
     result = ack(ctx, stream, c->audio.session[stream]);
     c->audio.output_in_progress = 0;
-#ifdef OASIS_DEV49
+#ifdef I30_SHARED_PREEMPT
     if (result == I30_ACK_PREEMPTED) return I30_ACK_PREEMPTED;
 #endif
     if (result != 1) { c->ack_failed = 1; c->audio.output_blocked = 1; return -1; }
