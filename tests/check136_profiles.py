@@ -1,6 +1,6 @@
 """Only explicitly supported combinations can enter a private measured trial."""
 PREFIX='mtls89renderExternal104WaitPresentWorkerVoiceRefillDeepCommitPrimeScanSerialQueue'
-PROFILES={'Packet':('packet136',False)}
+PROFILES={'Packet':('packet136',False),'Combined':('ninepacket139',True)}
 
 
 def validate(extra,queue,nine):
