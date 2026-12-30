@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 설치·복원과 사용자 창 보존. 준비 성공 및 install-prepared.json 확인 뒤에만 check98_repeat install-applied. 가상 CE가 비면 check98_fm run 및 audit 별도 진행.
+
 - 단계별 동시 점유 축소를 우선한다. 반복 설치와 PC49 FM 대조는 별도 실행. 미등 관측은 모의 경로, DATC·외기온·실차 확인은 보류 유지.
 
 - CE 한 개만 사용. 준비 단계의 시작 약 630초 후 별도 시험 프로세스만 성능 코어에 배정, 우선순위 BelowNormal 유지. repeat98-affinity.log 참조. 다음 단계와 FM 시험 중복 금지.
