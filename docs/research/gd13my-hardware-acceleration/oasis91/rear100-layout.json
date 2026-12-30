@@ -1,0 +1,381 @@
+{
+  "physical": false,
+  "phases": [
+    "first_install_applied",
+    "second_install_applied"
+  ],
+  "geometry": [
+    {
+      "high_clusters": 0,
+      "last": 393215
+    },
+    {
+      "high_clusters": 970,
+      "last": 395693
+    }
+  ],
+  "files": {
+    "count": 125,
+    "same_layout": 0,
+    "total_extents": [
+      146,
+      156
+    ],
+    "more_extents": 4,
+    "fewer_extents": 1
+  },
+  "directories": {
+    "count": 16,
+    "same_layout": 16,
+    "total_extents": [
+      29,
+      29
+    ],
+    "more_extents": 0,
+    "fewer_extents": 0
+  },
+  "media": [
+    [
+      [
+        337238,
+        55978
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        1504
+      ],
+      [
+        2479,
+        39
+      ],
+      [
+        2519,
+        11
+      ],
+      [
+        2531,
+        14
+      ],
+      [
+        2546,
+        21
+      ],
+      [
+        2568,
+        7
+      ],
+      [
+        2576,
+        1
+      ],
+      [
+        2578,
+        4151
+      ],
+      [
+        6730,
+        8
+      ],
+      [
+        6739,
+        17
+      ],
+      [
+        6757,
+        924
+      ],
+      [
+        7682,
+        3753
+      ],
+      [
+        11436,
+        1487
+      ],
+      [
+        12924,
+        1455
+      ],
+      [
+        14380,
+        83396
+      ]
+    ],
+    [
+      [
+        190516,
+        16969
+      ],
+      [
+        207486,
+        1
+      ],
+      [
+        207488,
+        12055
+      ],
+      [
+        219544,
+        1396
+      ],
+      [
+        220941,
+        22072
+      ],
+      [
+        243980,
+        18420
+      ],
+      [
+        264448,
+        54905
+      ],
+      [
+        319354,
+        121
+      ],
+      [
+        319476,
+        1336
+      ],
+      [
+        320813,
+        283
+      ],
+      [
+        321097,
+        649
+      ],
+      [
+        321747,
+        674
+      ],
+      [
+        322422,
+        23886
+      ]
+    ]
+  ],
+  "space": [
+    {
+      "peak": 165590016,
+      "min_free": 96553984,
+      "final": 164317696,
+      "writes": 332374
+    },
+    {
+      "peak": 165590016,
+      "min_free": 96553984,
+      "final": 164317696,
+      "writes": 332390
+    }
+  ],
+  "second_tail": {
+    "trace": "263e47f9b8b314ec2b56cf028b20752279bb33f2c77a79883fcd1ee5053c86a6",
+    "journal": "f43704a04184c0fcb8557e797fd216debf98ccbc668f47a22a0be2b1783d75e1",
+    "deleted": 11804,
+    "marker_cluster": 1509,
+    "backup_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+    "manager_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+    "backup_clusters": 967,
+    "same_chain_as_old_exe": true,
+    "steps": [
+      {
+        "cmd": 11805,
+        "sector": 3083,
+        "owner": "marker",
+        "copy": 0,
+        "first": 1509,
+        "last": 1509,
+        "count": 1
+      },
+      {
+        "cmd": 11806,
+        "sector": 7691,
+        "owner": "marker",
+        "copy": 1,
+        "first": 1509,
+        "last": 1509,
+        "count": 1
+      },
+      {
+        "cmd": 11807,
+        "sector": 334707,
+        "owner": "manager_backup_directory",
+        "lfn": 0,
+        "short": 32
+      },
+      {
+        "cmd": 11808,
+        "sector": 4970,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243013,
+        "last": 243071,
+        "count": 59
+      },
+      {
+        "cmd": 11809,
+        "sector": 9578,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243013,
+        "last": 243071,
+        "count": 59
+      },
+      {
+        "cmd": 11810,
+        "sector": 4971,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243072,
+        "last": 243199,
+        "count": 128
+      },
+      {
+        "cmd": 11811,
+        "sector": 9579,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243072,
+        "last": 243199,
+        "count": 128
+      },
+      {
+        "cmd": 11812,
+        "sector": 4972,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243200,
+        "last": 243327,
+        "count": 128
+      },
+      {
+        "cmd": 11813,
+        "sector": 9580,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243200,
+        "last": 243327,
+        "count": 128
+      },
+      {
+        "cmd": 11814,
+        "sector": 4973,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243328,
+        "last": 243455,
+        "count": 128
+      },
+      {
+        "cmd": 11815,
+        "sector": 9581,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243328,
+        "last": 243455,
+        "count": 128
+      },
+      {
+        "cmd": 11816,
+        "sector": 4974,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243456,
+        "last": 243583,
+        "count": 128
+      },
+      {
+        "cmd": 11817,
+        "sector": 9582,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243456,
+        "last": 243583,
+        "count": 128
+      },
+      {
+        "cmd": 11818,
+        "sector": 4975,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243584,
+        "last": 243711,
+        "count": 128
+      },
+      {
+        "cmd": 11819,
+        "sector": 9583,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243584,
+        "last": 243711,
+        "count": 128
+      },
+      {
+        "cmd": 11820,
+        "sector": 4976,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243712,
+        "last": 243839,
+        "count": 128
+      },
+      {
+        "cmd": 11821,
+        "sector": 9584,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243712,
+        "last": 243839,
+        "count": 128
+      },
+      {
+        "cmd": 11822,
+        "sector": 4977,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243840,
+        "last": 243967,
+        "count": 128
+      },
+      {
+        "cmd": 11823,
+        "sector": 9585,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243840,
+        "last": 243967,
+        "count": 128
+      },
+      {
+        "cmd": 11824,
+        "sector": 4978,
+        "owner": "manager_backup",
+        "copy": 0,
+        "first": 243968,
+        "last": 243979,
+        "count": 12
+      },
+      {
+        "cmd": 11825,
+        "sector": 9586,
+        "owner": "manager_backup",
+        "copy": 1,
+        "first": 243968,
+        "last": 243979,
+        "count": 12
+      }
+    ]
+  },
+  "tail_counts": {
+    "marker": 2,
+    "manager_backup_directory": 1,
+    "manager_backup": 18
+  }
+}

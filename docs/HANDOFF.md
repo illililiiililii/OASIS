@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A010 개선형 2회차 가상 설치 적용·콜드 통과. astra88/enhanced98repeat1 저널 유지. 다음 단계는 check98_repeat restore-prepared. 대형 CE 중복 실행 금지. CAMERA.md 및 rear100-layout.json 참조.
+
 - 제품 최종 기준은 docs/research/gd13my-hardware-acceleration/oasis91/READY.md. 2회차 install-applied는 astra92/repeat98apply1.out·err 및 astra88/enhanced98repeat1 확인. 기존 30분 예약 유지, 중복 실행 금지.
 
 - 순정 SOUND 수신 시험 check99_sound 완료. 별도 CE astra92/repeat98apply1.out 및 astra88/enhanced98repeat1/install-applied 진행 확인. 사용자 창과 폰 연결 유지.
