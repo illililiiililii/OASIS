@@ -6,6 +6,8 @@ from check93_status_session import Parked,main,pin,VISIT,BACK,LAST
 from check96_route_ui import PROFILE,renderer
 from check93_manual import Manual
 
+CARD=(PROFILE[0].with_name('card96-5.pc'),'4afeccc49eb0e8d7467cde7f183a459ae639511c5274ca4e3612b6a80df4e21f',8)
+
 
 class Route(Parked):
     steps=VISIT[:5]+(('connection',(620,240)),('media',(655,436)),('media',(636,370)),
@@ -27,10 +29,15 @@ class ManualRoute(Route,Manual):
 
 
 if __name__=='__main__':
-    manual=sys.argv[1:2]==['manual']
+    card=sys.argv[1:2]==['card']
+    manual=card or sys.argv[1:2]==['manual']
     number,=sys.argv[2:] if manual else sys.argv[1:]
     if not __debug__ or not number.isascii() or not number.isdecimal():
         raise ValueError('new numbered private CE session required')
+    if card:
+        with patch.dict(renderer.PROFILES,{54:CARD}):
+            main('mtls89renderCard96manual'+number,'retire','stages',guest=ManualRoute,home=True,renderer=54)
+        sys.exit(0)
     with patch.dict(renderer.PROFILES,{53:PROFILE}):
         tag='mtls89renderRoute96'+('manual' if manual else 'x')+number
         main(tag,'retire','stages',guest=ManualRoute if manual else Route,home=True,renderer=53)

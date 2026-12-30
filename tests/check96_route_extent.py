@@ -14,10 +14,14 @@ if __name__=='__main__':
     with bench('route96') as (_,__,dll):
         check(dll)
 
-def grow(fs,dest,dll,original):
+def grow(fs,dest,dll,original,*,profile=53):
     from check89_layout import describe
     check(dll)
-    assert len(original)==258560 and len(dll)==259072
+    # The original closed PC53 run remains tied to its one extra sector.
+    # PC54 includes the later ARM video and PCM changes in the test driver.
+    assert profile in (53,54) and len(original)==258560
+    extra=3 if profile==54 else 1
+    assert len(dll)==(260096 if profile==54 else 259072)
     def chain():
         return list(fs.fs.get_cluster_chain(fs._get_dir_entry(dest).get_cluster()))
     resources=describe(fs)[0]
@@ -26,5 +30,5 @@ def grow(fs,dest,dll,original):
     with fs.openbin(dest,'r+') as stream:
         assert stream.write(dll)==len(dll)
     after=chain()
-    assert after[:-1]==before and len(set(after))==506
+    assert after[:-extra]==before and len(after)==len(set(after))==505+extra
     assert describe(fs)[0]==resources and fs.readbytes(dest)==dll

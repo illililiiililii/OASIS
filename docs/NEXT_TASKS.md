@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 후방 시험과 겹치지 않게 check96_route_session card 1 및 check96_route_report card 1로 홈 이번 연결 행을 확인한다. 기존 사용자 창과 원본 PC53은 유지한다.
+
 - Workspace/astra92/rear96matcheda010enhanced1 종료 시 check96_matched Matched96A010Enhanced26. 이후 Matched96A010UndoBase26 및 Matched96A010UndoEnhanced26을 순서대로 검증한다.
 
 - 감독 코드 연결 전 DSP 로컬 세대의 수명, 최종 표시 권한과 디코더·EDMA·DSS 반환을 별도로 검증한다.
