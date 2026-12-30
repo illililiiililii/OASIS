@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 새 그림 후보의 첫 동의·후방 추가 복호 비용 및 실제 설치 중 동시 점유를 확인한다. 사용자 창 live18 보존. 기존 2회차 준비와 FM 시험을 동시 실행하지 않는다.
+
 - 가상 CE 중복 금지. 새 선점 경로는 세대 검사 증가와 TI 대상 성능·소유권 검증 후에만 통합. 2회차 install-prepared.json 확인 전 적용 금지.
 
 - 진행 중인 설치·복원과 사용자 창 보존. 준비 성공 및 install-prepared.json 확인 뒤에만 check98_repeat install-applied. 가상 CE가 비면 check98_fm run 및 audit 별도 진행.

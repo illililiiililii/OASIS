@@ -14,6 +14,9 @@ from check98_atlas import (Trial, PIN, PACK, MAX, SRC, DST, CRC, INFLATE, GEN,
 
 
 class Native(Trial):
+    def destination(self,p,k):
+        return DST<=p<=DST+self.n-k
+
     def __init__(self,reader,atlas):
         super().__init__()
         self.reader=reader
@@ -36,7 +39,7 @@ class Native(Trial):
             self.crc_calls+=1
         else:
             assert addr==INFLATE and PACK+self.start<=a<=PACK+self.size-n and 0<n<=MAX
-            assert 0<k<=MAX and DST<=p<=DST+self.n-k
+            assert 0<k<=MAX and self.destination(p,k)
             raw=bytes(cpu.mem_read(a,n))
             self.calls+=1
             self.decodes+=1

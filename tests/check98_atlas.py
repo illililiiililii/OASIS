@@ -29,8 +29,8 @@ PIN='b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0'
 
 
 class Trial:
-    def __init__(self):
-        cpu,self.pc=compile_probe(CODE,flags=('-std=c99',))
+    def __init__(self,code=CODE):
+        cpu,self.pc=compile_probe(code,flags=('-std=c99',))
         self.cpu=cpu
         cpu.mem_map(MSG,8192)
         cpu.mem_map(PACK,0x300000)

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · AV99 646개 .061 ARM 대조 통과. CAMERA.md의 11클러스터 한계 확인. astra88/enhanced98repeat1/install-prepared.json 생성 및 원본 검산 전 다음 단계 금지.
+
 - OASIS 91 · DSP 선점 후보 check99_dsp 통과. 2회차 설치 준비는 astra92/repeat98prepare1.out과 astra88/enhanced98repeat1/install-prepared/progress.jsonl 먼저 확인. 사용자 창 그대로 유지.
 
 - OASIS 91 · 야간 센서 수정 후 93/93 통과. 가상 2회차 설치 준비 실행 중. astra92/repeat98prepare1.out 및 astra88/enhanced98repeat1/install-prepared/progress.jsonl 먼저 확인.

@@ -1,0 +1,101 @@
+{
+  "physical": false,
+  "admission": false,
+  "model": "GNU A32 isolated sections plus pack, no CE integration",
+  "profiles": {
+    "original": {
+      "allocated_sections": {
+        ".text": 1324,
+        ".persistent": 0
+      },
+      "probe_bytes": 1324,
+      "pack": 2547485,
+      "clusters": 4976,
+      "extra_clusters_vs_headroom": {
+        "0": [
+          280,
+          -719,
+          1765,
+          -690
+        ],
+        "1": [
+          279,
+          -720,
+          1764,
+          -691
+        ],
+        "8": [
+          272,
+          -727,
+          1757,
+          -698
+        ],
+        "16": [
+          264,
+          -735,
+          1749,
+          -706
+        ],
+        "32": [
+          248,
+          -751,
+          1733,
+          -722
+        ]
+      }
+    },
+    "linked": {
+      "allocated_sections": {
+        ".text": 1768,
+        ".persistent": 0
+      },
+      "probe_bytes": 1768,
+      "pack": 2173163,
+      "clusters": 4245,
+      "extra_clusters_vs_headroom": {
+        "0": [
+          1010,
+          11,
+          2495,
+          40
+        ],
+        "1": [
+          1009,
+          10,
+          2494,
+          39
+        ],
+        "8": [
+          1002,
+          3,
+          2487,
+          32
+        ],
+        "11": [
+          999,
+          0,
+          2484,
+          29
+        ],
+        "12": [
+          998,
+          -1,
+          2483,
+          28
+        ],
+        "16": [
+          994,
+          -5,
+          2479,
+          24
+        ],
+        "32": [
+          978,
+          -21,
+          2463,
+          8
+        ]
+      }
+    }
+  }
+}
