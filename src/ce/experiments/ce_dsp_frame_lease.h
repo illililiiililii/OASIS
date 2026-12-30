@@ -35,6 +35,10 @@ enum I30DspFrameResult {
     I30_DSP_FRAME_PRESENTED = 1
 };
 
+/* Return exactly 1 while the presentation owner and its ticket remain valid.
+ * Rechecked before each backend. Each sink must still guard the final store. */
+typedef int (*I30DspFramePermission)(void *context, uint32_t ticket);
+
 /* Return nonzero on success. Read or copy pixels synchronously within the call. */
 typedef int (*I30DspFrameSink)(void *context, const I30VideoGeometry *geometry,
                                const uint8_t *i420);
@@ -47,7 +51,7 @@ int i30_dsp_frame_can_reuse_input(const I30DspFrameLease *lease, uint32_t ticket
 int i30_dsp_frame_present(I30DspFrameLease *lease, uint32_t ticket,
                           const I30VideoGeometry *geometry, const uint8_t *i420,
                           unsigned bytes, void *context,
-                          I30DspFrameSink directdraw, I30DspFrameSink gdi);
+                          I30DspFramePermission allowed, I30DspFrameSink directdraw, I30DspFrameSink gdi);
 int i30_dsp_frame_finish(I30DspFrameLease *lease, uint32_t ticket);
 int i30_dsp_frame_quarantine(I30DspFrameLease *lease, uint32_t ticket);
 

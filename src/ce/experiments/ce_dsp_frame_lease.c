@@ -75,15 +75,23 @@ static int valid_i420(const I30VideoGeometry *g, unsigned bytes)
 int i30_dsp_frame_present(I30DspFrameLease *lease, uint32_t ticket,
                           const I30VideoGeometry *geometry, const uint8_t *i420,
                           unsigned bytes, void *context,
-                          I30DspFrameSink directdraw, I30DspFrameSink gdi)
+                          I30DspFramePermission allowed, I30DspFrameSink directdraw, I30DspFrameSink gdi)
 {
     if (!current(lease, ticket) || lease->state != ACTIVE ||
         (lease->observed & PRESENT_EVENTS) != PRESENT_EVENTS ||
-        !i420 || !valid_i420(geometry, bytes))
+        !allowed || !i420 || !valid_i420(geometry, bytes))
         return I30_DSP_FRAME_REJECTED;
     lease->state = PRESENTING;
-    int shown = (directdraw && directdraw(context, geometry, i420)) ||
-                (gdi && gdi(context, geometry, i420));
+    /* A failed DirectDraw presentation can yield to reverse or a call.
+     * Do not transfer permission to the fallback across that boundary. */
+    int shown = 0;
+    if (directdraw || gdi) {
+        if (allowed(context, ticket) == 1) {
+            shown = directdraw && directdraw(context, geometry, i420);
+            if (!shown && gdi && (!directdraw || allowed(context, ticket) == 1))
+                shown = gdi(context, geometry, i420);
+        }
+    }
     lease->state = CONSUMED;
     return shown ? I30_DSP_FRAME_PRESENTED : I30_DSP_FRAME_DROPPED;
 }

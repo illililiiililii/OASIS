@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 출력 직전 최종 권한 확인과 화면 소유자 일치 검사를 연결하고 DMA·참조·표시 종료 증거를 계속 분리한다.
+
 - 개선형과 두 복원본의 첫 DMA 및 전경 복사 구간을 check96_copy_window로 구분해 확인한다.
 
 - 후방 시험과 겹치지 않게 check96_route_session card 1 및 check96_route_report card 1로 홈 이번 연결 행을 확인한다. 기존 사용자 창과 원본 PC53은 유지한다.

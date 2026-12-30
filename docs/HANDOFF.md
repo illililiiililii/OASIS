@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- DSP 프레임 소비자 후보에서 DirectDraw 실패 후 GDI 재시도 직전 권한 재확인을 추가했다. check96_frame_permission 통과.
+
 - A010 기본형 첫 부분 합성은 순정 전경 복사 중 7번째 DMA가 겹친 시점으로 확인했다. oasis91/rear96-copy.json 참조.
 
 - 12번 음향 경로를 개선형 PC54 홈 카드까지 연결했다. 전용 가상 디스크 무결성과 ARM 레이아웃 확인. oasis91/AUDIO.md 참조.

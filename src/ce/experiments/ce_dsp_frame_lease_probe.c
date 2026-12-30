@@ -7,10 +7,23 @@ typedef struct Fixture {
     unsigned directdraw_calls;
     unsigned gdi_calls;
     int directdraw_accepts;
+    int permitted;
+    int revoke_on_failure;
+    unsigned queries;
 } Fixture;
 
 static const I30VideoGeometry geometry = {4, 4, 0, 0, 4, 4};
 static const uint8_t i420[24] = {81};
+
+static int allowed(void *context, uint32_t ticket)
+{
+    Fixture *fixture = context;
+    if (ticket != fixture->ticket || i30_dsp_frame_finish(fixture->lease, ticket) ||
+        i30_dsp_frame_quarantine(fixture->lease, ticket))
+        ExitThread(13);
+    ++fixture->queries;
+    return fixture->permitted;
+}
 
 static int directdraw(void *context, const I30VideoGeometry *g, const uint8_t *pixels)
 {
@@ -22,6 +35,8 @@ static int directdraw(void *context, const I30VideoGeometry *g, const uint8_t *p
         i30_dsp_stream_retire(fixture->lease, fixture->ticket, ~0U))
         ExitThread(1);
     ++fixture->directdraw_calls;
+    if (!fixture->directdraw_accepts && fixture->revoke_on_failure)
+        fixture->permitted = 0;
     return fixture->directdraw_accepts;
 }
 
@@ -37,7 +52,7 @@ static int gdi(void *context, const I30VideoGeometry *g, const uint8_t *pixels)
 static int present(Fixture *fixture)
 {
     return i30_dsp_frame_present(fixture->lease, fixture->ticket, &geometry, i420,
-                                 sizeof(i420), fixture, directdraw, gdi);
+                                 sizeof(i420), fixture, allowed, directdraw, gdi);
 }
 
 void i30_ce_entry(void)
@@ -45,7 +60,7 @@ void i30_ce_entry(void)
     I30DspFrameLease lease = {0};
     if (i30_dsp_frame_begin(&lease, 0) || lease.ticket)
         ExitThread(12);
-    Fixture fixture = {&lease, i30_dsp_frame_begin(&lease, 1), 0, 0, 0};
+    Fixture fixture = {&lease, i30_dsp_frame_begin(&lease, 1), 0, 0, 0, 1, 0, 0};
     uint32_t ticket = fixture.ticket;
 
     if (!ticket || i30_dsp_frame_begin(&lease, 1) ||
@@ -66,9 +81,9 @@ void i30_ce_entry(void)
 
     I30VideoGeometry bad = {4, 4, 2, 0, 4, 4};
     if (i30_dsp_frame_present(&lease, ticket, &bad, i420, sizeof(i420),
-                              &fixture, directdraw, gdi) != I30_DSP_FRAME_REJECTED ||
+                              &fixture, allowed, directdraw, gdi) != I30_DSP_FRAME_REJECTED ||
         i30_dsp_frame_present(&lease, ticket, &geometry, i420, sizeof(i420) - 1U,
-                              &fixture, directdraw, gdi) != I30_DSP_FRAME_REJECTED ||
+                              &fixture, allowed, directdraw, gdi) != I30_DSP_FRAME_REJECTED ||
         present(&fixture) != I30_DSP_FRAME_PRESENTED ||
         present(&fixture) != I30_DSP_FRAME_REJECTED ||
         fixture.directdraw_calls != 1 || fixture.gdi_calls != 1 ||
@@ -110,6 +125,29 @@ void i30_ce_entry(void)
         !i30_dsp_frame_finish(&lease, fixture.ticket))
         ExitThread(7);
 
+    if (fixture.queries != 3) ExitThread(14);
+    for (unsigned i = 0; i < 3; ++i) {
+        fixture.ticket = i30_dsp_frame_begin(&lease, 1);
+        fixture.directdraw_accepts = 0;
+        fixture.revoke_on_failure = 1;
+        fixture.permitted = i == 0 ? 0 : i == 1 ? -1 : 1;
+        fixture.queries = fixture.directdraw_calls = fixture.gdi_calls = 0;
+        const unsigned proof[] = {I30_DSP_REPLY_OK,I30_DSP_PIXELS_COMPLETE,
+            I30_DSP_OUTPUT_DMA_DONE,I30_DSP_OUTPUT_RETURNED,I30_DSP_CPU_VISIBLE};
+        for (unsigned j = 0; j < sizeof(proof)/sizeof(proof[0]); ++j)
+            if (!i30_dsp_frame_observe(&lease, fixture.ticket, proof[j])) ExitThread(15);
+        if (i30_dsp_frame_present(&lease, fixture.ticket, &geometry, i420, sizeof(i420),
+                                  &fixture, 0, directdraw, gdi) != I30_DSP_FRAME_REJECTED ||
+            present(&fixture) != I30_DSP_FRAME_DROPPED ||
+            fixture.queries != (i == 2 ? 2U : 1U) || fixture.gdi_calls ||
+            fixture.directdraw_calls != (unsigned)(i == 2) ||
+            present(&fixture) != I30_DSP_FRAME_REJECTED ||
+            i30_dsp_frame_finish(&lease, fixture.ticket) ||
+            !i30_dsp_frame_observe(&lease, fixture.ticket, I30_DSP_INPUT_RETURNED) ||
+            i30_dsp_frame_finish(&lease, fixture.ticket) ||
+            !i30_dsp_frame_observe(&lease, fixture.ticket, I30_DSP_INPUT_DMA_DONE) ||
+            !i30_dsp_frame_finish(&lease, fixture.ticket)) ExitThread(16);
+    }
     const unsigned dpb = I30_DSP_DPB_DMA_DONE | I30_DSP_DPB_RETURNED;
     if (i30_dsp_stream_retire(&lease, fixture.ticket, dpb) ||
         !i30_dsp_stream_drain(&lease) || i30_dsp_frame_begin(&lease, 1) ||
