@@ -15,20 +15,24 @@ ROOT=Path(__file__).resolve().parents[2]
 LOCK=ROOT/'Workspace/astra90/operator/phone.lock'
 NORMAL=(0x04e8,0x6860)
 ACCESSORY=(0x18d1,0x2d01)
+PORTS=('1-1','1-2')
+PHONE_PIN=LOCK.with_name('approved-phone102.sha256')
 
 
 class Blocked(Exception):
     """Show only fixed, actionable operator messages."""
 
 
-def target(rows):
-    choices=[d for d in rows if d.port=='1-1' or (d.vendor,d.product) in (NORMAL,ACCESSORY)]
+def target(rows,port='1-1'):
+    if port not in PORTS:
+        raise Blocked('승인된 USB 포트 1-1 또는 1-2를 확인하세요.')
+    choices=[d for d in rows if d.port==port or (d.vendor,d.product) in (NORMAL,ACCESSORY)]
     if len(choices)!=1:
-        raise Blocked('1-1 포트의 삼성폰 한 대만 연결하세요.')
+        raise Blocked('승인된 시험폰 한 대만 연결하세요.')
     device,=choices
     kind=device.vendor,device.product
-    if device.port!='1-1' or device.mass_storage or kind not in (NORMAL,ACCESSORY):
-        raise Blocked('지정된 삼성폰과 USB 포트 1-1을 확인하세요.')
+    if device.port!=port or device.mass_storage or kind not in (NORMAL,ACCESSORY):
+        raise Blocked('지정된 삼성폰과 USB 포트 1-1 또는 1-2를 확인하세요.')
     return device
 
 
@@ -90,6 +94,39 @@ def call(*cmd,transition=False):
     return p.stdout.decode('utf8','replace').strip()
 
 
+def identity102(device):
+    """Compare only the locally enrolled parent. Do not log raw hardware IDs."""
+    query=r"""$ErrorActionPreference='Stop'
+    $p=@(Get-CimInstance Win32_PnPEntity -Filter "PNPClass IS NOT NULL" | Where-Object {
+        $_.PNPDeviceID -match '^USB\\VID_(04E8&PID_6860|18D1&PID_2D01)\\' -and $_.Present
+    })
+    if ($p.Count -ne 1 -or $p[0].Status -ne 'OK' -or $p[0].Name -notlike 'SAMSUNG*'){exit 1}
+    $parts=$p[0].PNPDeviceID.ToUpperInvariant().Split('\')
+    if ($parts.Count -ne 3 -or $parts[2] -notmatch '^[A-Z0-9]{6,40}$'){exit 1}
+    $digest=[Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::ASCII.GetBytes($parts[2]))
+    $parts[1]+' '+[BitConverter]::ToString($digest).Replace('-','').ToLowerInvariant()
+    """
+    if PHONE_PIN.resolve()!=PHONE_PIN or not PHONE_PIN.is_file() or PHONE_PIN.stat().st_size!=64:
+        raise Blocked('승인된 시험폰 확인 자료가 없습니다.')
+    pin=PHONE_PIN.read_text(encoding='ascii')
+    match=call('powershell.exe','-NoProfile','-NonInteractive','-Command',query)
+    if not re.fullmatch('[a-f0-9]{64}',pin) or match!=f'VID_{device.vendor:04X}&PID_{device.product:04X} {pin}':
+        raise Blocked('기존 시험폰과 일치하지 않습니다. USB를 변경하지 않았습니다.')
+
+
+def approved102(inventory,*,port=None):
+    rows=list(inventory())
+    phones=[d for d in rows if (d.vendor,d.product) in (NORMAL,ACCESSORY)]
+    if len(phones)!=1:
+        raise Blocked('승인된 시험폰 한 대를 확인하세요.')
+    chosen=phones[0].port if port is None else port
+    first=target(rows,chosen)
+    identity102(first)
+    if first!=target(inventory(),chosen):
+        raise Blocked('확인 중 장치가 바뀌어 연결을 중단했습니다.')
+    return first
+
+
 def preflight():
     for name,digest in PINS.items():
         if sha256((KIT/name).read_bytes()).hexdigest()!=digest:
@@ -121,10 +158,12 @@ def own_server():
         call(*base,'kill-server')
 
 
-def recover(inventory,mode,server,wait,*,closing=None):
+def recover(inventory,mode,server,wait,*,closing=None,port='1-1',verify=None):
     if not __debug__ or (closing is not None and closing.is_set()):
         raise Blocked('창 종료 중에는 USB 복구를 시작하지 않습니다.')
-    first=target(inventory())
+    first=target(inventory(),port)
+    if verify is not None:
+        verify(first)
     if (first.vendor,first.product)==NORMAL:
         if mode()!='normal':
             raise Blocked('삼성폰 일반 모드를 확인하지 못했습니다.')
@@ -138,14 +177,18 @@ def recover(inventory,mode,server,wait,*,closing=None):
             raise Blocked('기존에 승인된 삼성폰의 액세서리 상태를 확인하세요.')
         if not quiet(shell('dumpsys','audio'),shell('dumpsys','usb')):
             raise Blocked('통화 및 재생을 마치고 잠금 해제 상태에서 다시 시도하세요.')
-        if target(inventory())!=first:
+        if verify is not None:
+            verify(first)
+        if target(inventory(),port)!=first:
             raise Blocked('장치가 바뀌었습니다. USB 전환을 취소합니다.')
         if closing is not None and closing.is_set():
             raise Blocked('창 종료 중에는 USB 전환을 취소합니다.')
         # Current default only. No persistent change, port reset or MTP request.
         shell('svc','usb','setFunctions')
         wait(4)
-    last=target(inventory())
+    last=target(inventory(),port)
+    if verify is not None:
+        verify(last)
     if (last.vendor,last.product)!=NORMAL or mode()!='normal':
         raise Blocked('일반 모드로 돌아오지 않았습니다. 같은 포트에 케이블을 다시 연결하세요.')
     return 'returned'
@@ -164,7 +207,9 @@ def _restore(owner,closing):
         def mode():
             return call('powershell.exe','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned',
                         '-File',str(Path(__file__).with_name('return_oasis56_phone.ps1')))
-        return recover(backend.devices,mode,own_server,time.sleep,closing=closing)
+        device=approved102(backend.devices)
+        return recover(backend.devices,mode,own_server,time.sleep,closing=closing,
+                       port=device.port,verify=identity102)
     finally:
         owner.gate.release()
 

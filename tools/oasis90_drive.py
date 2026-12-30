@@ -717,7 +717,7 @@ def launch(edition, *, event_loop=False):
                     if waiting:
                         connection.set(recovery_note or '홈 준비  ·  실폰 사용 시 아래 폰 연결을 누르세요')
                     elif live and not projected:
-                        connection.set('삼성폰 1-1 확인  ·  홈 오른쪽 위 Android Auto로 시작')
+                        connection.set('시험폰 확인  ·  홈 오른쪽 위 Android Auto로 시작')
                     metric('navigation ready')
                 elif kind == 'park95' and edition == 'bt-status':
                     return_ticket = data

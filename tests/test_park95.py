@@ -72,7 +72,8 @@ class Desktop:
         self.signal('attach','auth','frame')
 
     def create(self,stack,messages,port,owner):
-        phone=Phone(port)
+        # The live selector resolves an unspecified port after taking the lock.
+        phone=Phone('1-1' if port is None else port)
         phone.desktop_owner=owner
         stack.callback(phone.shutdown)
         return phone
@@ -149,7 +150,9 @@ class Park(Desktop,unittest.TestCase):
         self.assertFalse(self.first.closed)
 
     def test_recovery_rejects_live_expired_and_busy_owner(self):
-        with patch.object(relink,'recover',return_value='returned') as do,patch('gd13my_usb_pc.PyUsb'),patch('gd13my_usb_pc.libusb_path'):
+        with patch.object(relink,'recover',return_value='returned') as do, \
+             patch.object(relink,'approved102',return_value=SimpleNamespace(port='1-1')) as approved, \
+             patch('gd13my_usb_pc.PyUsb'),patch('gd13my_usb_pc.libusb_path'):
             with self.assertRaises(relink.Blocked):
                 relink._restore(self.owner,self.close)
             self.park()
@@ -163,7 +166,10 @@ class Park(Desktop,unittest.TestCase):
             self.stack.close()
             with self.assertRaises(relink.Blocked):
                 relink._restore(self.owner,self.close)
+            approved.assert_called_once()
             do.assert_called_once()
+            self.assertEqual(do.call_args.kwargs['port'],'1-1')
+            self.assertIs(do.call_args.kwargs['verify'],relink.identity102)
 
     def test_rejected_reenrollment_keeps_claim_parked(self):
         self.park()

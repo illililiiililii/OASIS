@@ -142,7 +142,7 @@ def enroll(image, parts, sectors, *, usb_audio, idle=False, external=False, why=
         assert fs.isfile(marker) == usb_audio and fs.exists(marker) == usb_audio
 
 
-def connect(stack, messages, port='1-1'):
+def connect(stack, messages, port=None):
     from contextlib import ExitStack
     from oasis92_relink import ownership,Blocked,LOCK
     from oasis90_drive import WORK
@@ -162,7 +162,7 @@ def reclaim(stack,messages,owner):
         raise ValueError('USB 복구가 끝난 후 다시 눌러 주세요.')
     try:
         owner.verify()
-        phone=_claim(stack,messages,'1-1',owner)
+        phone=_claim(stack,messages,None,owner)
         owner.parked=False
         return phone
     except Blocked as exc:
@@ -171,20 +171,47 @@ def reclaim(stack,messages,owner):
         owner.gate.release()
 
 
+def _revalidate102(phone,candidate):
+    from i30_receiver.usb_pc import TransportError
+    from oasis92_relink import approved102,Blocked
+    try:
+        fresh=approved102(phone.backend.devices,port=phone.requested_port)
+        if fresh!=candidate:
+            raise Blocked('확인 중 장치가 변경되었습니다.')
+    except Blocked as exc:
+        raise TransportError(str(exc)) from exc
+    except Exception:
+        raise TransportError('시험폰을 다시 확인할 수 없습니다.') from None
+
+
 def _claim(stack,messages,port,owner):
     from oasis_live_phone import Samsung
     from oasis58_live import config80
     from i30_receiver.usb_pc import TransportError
+    from gd13my_usb_pc import PyUsb,libusb_path
+    from oasis92_relink import approved102,Blocked,NORMAL
+    try:
+        candidate=approved102(PyUsb(libusb_path()).devices,port=port)
+    except Blocked as exc:
+        raise ValueError(str(exc)) from exc
+    except Exception:
+        raise ValueError('승인된 시험폰과 연결 상태를 확인하세요.') from None
+    if (candidate.vendor,candidate.product)!=NORMAL:
+        raise ValueError('기존 연결 상태를 확인하세요. 사용 중인 AA 세션은 유지합니다.')
+    port=candidate.port
     phone = Samsung(port)
+    phone.before_open=lambda device:_revalidate102(phone,device)
     phone.desktop_owner=owner
     stack.callback(phone.shutdown)
     phone.status = lambda s: messages.put(('usb', s))
     try:
         phone.require_normal()
+        if list(phone.backend.devices())!=[candidate]:
+            raise ValueError('확인 중 장치가 변경되었습니다.')
         config80(phone)
     except (ValueError, TransportError) as e:
-        raise ValueError('삼성폰 일반 USB 모드와 포트 1-1, WinUSB 또는 ADB 점유를 확인하세요.') from e
-    messages.put(('usb', '삼성폰 1-1 확인  ·  동의 후 홈의 Android Auto를 눌러 주세요'))
+        raise ValueError(f'삼성폰 일반 USB 모드와 포트 {port}, WinUSB 또는 ADB 점유를 확인하세요.') from e
+    messages.put(('usb', f'삼성폰 {port} 확인  ·  동의 후 홈의 Android Auto를 눌러 주세요'))
     return phone
 
 

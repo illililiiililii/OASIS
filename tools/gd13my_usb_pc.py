@@ -377,6 +377,12 @@ class PhonePort:
             if host_switch and getattr(self, 'requested_port', self.port) == 'auto':
                 self.notify('이 폰으로 AOA를 시작하려면 실행 시 -UsbPort로 포트를 지정하세요.')
                 return False
+            # Only before a new acquisition. Never run a desktop identity
+            # lookup on the configured link's periodic inventory path.
+            guard = getattr(self, 'before_open', None)
+            if guard is not None:
+                stage = '시험폰 재확인'
+                guard(candidate)
             stage = '이전 USB 제어 핸들 반환'
             self.backend.retry_pending_control(candidate.port)
             label = f'{candidate.vendor:04x}:{candidate.product:04x}'

@@ -3,6 +3,7 @@ from contextlib import ExitStack
 from threading import Event, get_ident
 
 from gd13my_musb import HostMusb
+from oasis92_relink import PORTS
 from oasis90_fast import connect, metric, receive_bt91
 
 
@@ -48,7 +49,7 @@ class Standby:
         elif worker is not None or getattr(phone,'inventory_worker',None) is not None:
             return False
         if (self.parked is not None or phone.controller is not bus
-                or bus.transport is not phone or phone.closed or phone.requested_port != '1-1'
+                or bus.transport is not phone or phone.closed or phone.requested_port not in PORTS
                 or phone.retiring_handles is not None or phone.version_deadline is not None
                 or bus.setup is not None or bus.pending_reads or bus.dma_requests):
             return False

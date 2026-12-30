@@ -1,11 +1,12 @@
 """One outstanding, read-only USB inventory on an already configured PC52 link."""
 from concurrent.futures import ThreadPoolExecutor, wait
 from threading import get_ident
+from oasis92_relink import PORTS
 
 
 class Inventory:
     def __init__(self, phone, report=None):
-        if phone.inventory_worker is not None or phone.requested_port != '1-1':
+        if phone.inventory_worker is not None or phone.requested_port not in PORTS:
             raise ValueError('dedicated PC52 phone required')
         self.phone = phone
         self.owner = get_ident()
@@ -34,7 +35,7 @@ class Inventory:
         p = self.phone
         device = p.device
         if (p.closed or device is None or not p.config or not p.controller.connected or
-                p.port != '1-1' or device.port != p.port or not p.seen_samsung or
+                p.requested_port not in PORTS or p.port != p.requested_port or device.port != p.port or not p.seen_samsung or
                 (device.vendor, device.product) != (0x18d1, 0x2d01) or device.mass_storage or
                 getattr(p.link, 'transport', None) != 'winusb-direct' or
                 p.version_deadline is not None or p.recovery_candidate is not None or

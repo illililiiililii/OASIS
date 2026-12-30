@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기존 창 보호. 소유권 반환 후에만 새 창에서 승인된 시험폰으로 BT·USB 안내·자동 재개·AAC·12번·3번 확인. 두 번째 복원 종료 쓰기 개수 차이를 소유권으로 대조.
+
 - 2회차 준비 성공 후 check98_repeat restore-applied와 restore-cold 순차 진행. 적용 영수증은 rear101-restore-applied.json. check101_release second에 해당 oem.mmc 해시 전달. 이후 PC56 run 3. 최신 개선형만 PC READY 후 승인 USB 대상.
 
 - 2회차 restore-prepared.json 확인 전 재실행 금지. 완료 시 restore-applied, restore-cold, 2회차 반환·파일 위치·잔여 쓰기 확인 후 별도 PC56 run 3. 실폰 1-2는 관찰만.
