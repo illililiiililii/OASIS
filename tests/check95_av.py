@@ -20,7 +20,8 @@ STEPS=(('home',None),('fm1',('radio-band',129)),('fm2',('radio-band',130)),
 
 
 class Media:
-    def __init__(self,folder,rf,observe):
+    def __init__(self,folder,rf,observe,*,guide='ready95'):
+        self.profile='PC52 '+guide
         self.observe=observe
         self.folder=folder
         self.rf=rf
@@ -124,13 +125,15 @@ class Media:
         print('av95 observed',json.dumps(row),flush=True)
         if len(self.rows)==len(STEPS):
             with (self.folder/'record.json').open('x') as f:
-                json.dump(dict(phone=False,profile='PC52 ready95',ready_s=self.ready,rows=self.rows),f,indent=2)
+                json.dump(dict(phone=False,profile=self.profile,ready_s=self.ready,rows=self.rows),f,indent=2)
             g.closing.set()
         else:
             self.enter(g,monotonic())
 
 
-def run(number,mode='rf',*,media=False):
+def run(number,mode='rf',*,media=False,guide='ready95'):
+    if guide!='ready95' and (guide not in ('returned96','media96') or media or mode!='rf'):
+        raise ValueError('independent returned96 control required')
     if not __debug__ or not number.isascii() or not number.isdecimal():
         raise ValueError('new isolated study required')
     if mode not in ('absent','rf','watch'):
@@ -138,7 +141,8 @@ def run(number,mode='rf',*,media=False):
     rf=mode=='rf'
     folder=ROOT/('av95-'+number)
     folder.mkdir(exist_ok=False)
-    with patch.dict(os.environ,OASIS_PC52_GUIDE='ready95',OASIS_PC52_REAR='media95' if media else '',
+    with patch.dict(os.environ,OASIS_PC52_GUIDE=guide,
+                    OASIS_PC52_REAR='media95' if media else '',OASIS_PC52_PLANES='',
                     OASIS_PC52_SCAN='',OASIS_PC52_PRESENT='event'):
         from view_gd13my import WindowedRun
         init=WindowedRun.__init__
@@ -146,7 +150,7 @@ def run(number,mode='rf',*,media=False):
             assert not kwargs.get('dmb_rf_only') and kwargs['dmb_connected'] is False
             return init(g,*args,**(kwargs|dict(dmb_rf_only=rf)))
         with patch.object(WindowedRun,'__init__',prepare):
-            isolated_desktop('bt-status',folder,Media(folder,rf,mode=='watch'))
+            isolated_desktop('bt-status',folder,Media(folder,rf,mode=='watch',guide=guide))
     assert (folder/'record.json').is_file()
 
 

@@ -18,7 +18,9 @@ BODIES={
 EXPECTED=('home','fm1','fm2','position','fm2','am','dmb','position','dmb','fm1','position','fm1')
 
 
-def audit(number,stem,*,layers=False):
+def audit(number,stem,*,layers=False,guide='ready95'):
+    if guide!='ready95' and (guide not in ('returned96','media96') or layers):
+        raise ValueError('separate profiles required')
     if not __debug__ or not number.isdecimal() or not stem.isalpha():
         raise ValueError('measurements required')
     folder=ROOT/('av95-'+number)
@@ -35,12 +37,13 @@ def audit(number,stem,*,layers=False):
                 record['background'] is not None)).encode('ascii'))
         assert lines[-len(footer):]==footer
         lines=lines[:-len(footer)]
-    assert lines[1]==b'prompt94 ready' and lines[-1]==b'user power off volatile'
+    assert lines[1]==(b'prompt94 returned' if guide!='ready95' else b'prompt94 ready')
+    assert lines[-1]==b'user power off volatile'
     assert not any(s.startswith((b'phone92',b'A2DP91'))for s in lines)
     counters=[list(map(float,s.split()[1:]))for s in lines if s.startswith(b'live90 ')]
     assert counters and all(r[10:14]==[0]*4 and not r[-1] for r in counters)
     src=json.loads((folder/'record.json').read_bytes())
-    assert not src['phone'] and src['profile']=='PC52 ready95'
+    assert not src['phone'] and src['profile']=='PC52 '+guide
     rows=src['rows']
     assert [json.loads(s[14:])for s in lines if s.startswith(b'av95 observed ')]==rows
     assert all(r['after']==s['before']for r,s in pairwise(rows))

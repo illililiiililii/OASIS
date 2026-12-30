@@ -21,6 +21,7 @@ if /i "%~1"=="levels" goto levels
 if /i "%~1"=="live" goto live
 if /i "%~1"=="bt-fast" goto quick
 if /i "%~1"=="bt-media95" goto media95
+if /i "%~1"=="bt-media96" goto media96
 if /i "%~1"=="bt-returned96" goto returned96
 if /i "%~1"=="bt-planes96" goto planes96
 if /i "%~1"=="bt-ahead96" goto ahead96
@@ -66,6 +67,10 @@ exit /b
 :media95
 set "OASIS_PC52_REAR=media95"
 goto queue95
+:media96
+set "OASIS_PC52_GUIDE=media96"
+set "OASIS_PC52_PRESENT=event"
+goto status
 :returned96
 set "OASIS_PC52_GUIDE=returned96"
 set "OASIS_PC52_PRESENT=event"

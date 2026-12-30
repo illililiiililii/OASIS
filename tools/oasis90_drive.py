@@ -102,7 +102,7 @@ def touch(rect, x, y, held):
 
 
 def returned_trial(edition):
-    return (edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='returned96'
+    return (edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE') in ('returned96','media96')
             and os.environ.get('OASIS_PC52_PRESENT')=='event'
             and not any(os.environ.get('OASIS_PC52_'+k) for k in ('SCAN','REAR','PLANES')))
 
@@ -171,6 +171,8 @@ def rear_trial(edition):
 
 
 def media_trial(edition):
+    if os.environ.get('OASIS_PC52_GUIDE')=='media96':
+        return returned_trial(edition)
     return (edition=='bt-status' and os.environ.get('OASIS_PC52_REAR')=='media95'
             and os.environ.get('OASIS_PC52_GUIDE')=='ready95'
             and os.environ.get('OASIS_PC52_PRESENT')=='event' and not scan_trial(edition))
@@ -228,7 +230,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
         phone = None
         fixture = None
         packed = edition in PACKED
-        if os.environ.get('OASIS_PC52_GUIDE')=='returned96' and not returned_trial(edition):
+        if os.environ.get('OASIS_PC52_GUIDE') in ('returned96','media96') and not returned_trial(edition):
             raise ValueError('독립 PC52 안내음 시험 설정을 확인하세요.')
         planes = planes_trial(edition)
         if planes:

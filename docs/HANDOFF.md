@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [3번 PC52 미디어 전환](research/gd13my-hardware-acceleration/oasis91/MEDIA.md). bt-media96에서 연속 AM 정체 미재현, 8→11/12. 첫 DMB 48픽셀 원본 배경 차이.
+
 - 91 · [PC 가상 DSP 매핑](research/gd13my-hardware-acceleration/oasis91/VIDEO.md)에서 72장 검증 포함 중앙값 4.499→2.617초. 사용자 창에는 미적용.
 
 - 91 · [pages1 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 완료. 절전 전후 실행 순서별로 개선 방향이 달라 사용자 창 적용 보류. PC52 시나리오는 별도 진행 중.

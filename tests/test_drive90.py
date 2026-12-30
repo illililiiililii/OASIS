@@ -122,6 +122,28 @@ class Operator(unittest.TestCase):
                     self.assertFalse(returned_trial('bt-status'))
                     self.assertFalse(ahead_trial('bt-status'))
 
+    def test_media96_is_single_profile_and_rejects_mixed_settings(self):
+        from unittest.mock import patch
+        import oasis90_drive as d
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':media96')
+        self.assertIn('if /i "%~1"=="bt-media96" goto media96',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=media96"','set "OASIS_PC52_PRESENT=event"','goto status'])
+        env={'OASIS_PC52_GUIDE':'media96','OASIS_PC52_PRESENT':'event'}
+        with patch.dict('os.environ',env,clear=True):
+            for fn in (d.media_trial,d.returned_trial,d.ahead_trial,d.ready_trial):
+                self.assertEqual([edition for edition in d.EDITIONS if fn(edition)],['bt-status'])
+            for fn in (d.scan_trial,d.rejoin_trial,d.planes_trial,d.rear_trial):
+                self.assertFalse(fn('bt-status'))
+            for k,v in (('REAR','media95'),('REAR','674'),('PLANES','mf96'),('SCAN','worker95'),
+                        ('SCAN','rejoin95'),('PRESENT','')):
+                with self.subTest(k=k,v=v),patch.dict('os.environ',{'OASIS_PC52_'+k:v}):
+                    self.assertFalse(d.returned_trial('bt-status'))
+                    self.assertFalse(d.media_trial('bt-status'))
+            with patch.dict('os.environ',{'OASIS_PC52_GUIDE':'returned96','OASIS_PC52_REAR':'media95'}):
+                self.assertFalse(d.returned_trial('bt-status'))
+                self.assertFalse(d.media_trial('bt-status'))
+
     def test_ahead96_separate_pc_overlay(self):
         from unittest.mock import patch
         from oasis90_drive import ahead_trial,ring_trial,combined_trial,prime_trial
