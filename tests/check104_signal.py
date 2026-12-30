@@ -40,9 +40,14 @@ def tone(raw,rate):
                 sha256=sha256(raw).hexdigest())
 
 
-def stream(data,*,route108=False,burst=False):
+def stream(data,*,route108=False,burst=False,voice199=False):
     sizes=(640,)*12
-    if burst:
+    if voice199:
+        from check199_profile import Prompt,confirm
+        assert not route108 and not burst
+        confirm(data)
+        sizes=Prompt.sizes
+    elif burst:
         from check150_burst import SIZES,INTERVAL
         if route108:
             assert data['variant136']=='View'

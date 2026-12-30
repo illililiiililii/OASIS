@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12/31 08:37 KST · 가상 .061 분리 음향 세 건, 200 후속 6건 및 38개 회귀. 첫 4슬롯 이후 사용 중과 긴 무음이 남았다. AUDIO.md 199~201, READY.md 확인. PC READY HOLD, 승인폰 1-2 일반 모드 및 E 보존.
+
 - 12/31 08:29 KST · OASIS 200. 외부 음악 재요청으로 안내 장치를 세션 끝까지 다시 점유하는 문제를 폐쇄 ARM에서 재현하고 PC_PACKET196 후보에 한해 수정. 원본 100463bd와 비교, AUDIO.md 및 rejoin200-before/after.json. 실제 BT 자동 재생 및 차량 검증 전, PC READY HOLD.
 
 - 12/31 08:07 · 193~198 인계. 가상 CE 1941과 가변 길이 ARM 시험 196~198 구분. oasis91/READY.md, AUDIO.md.

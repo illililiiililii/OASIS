@@ -11,6 +11,12 @@ from oasis50_audio import AudioMonitor
 def isolated(profile):
     if not __debug__ or profile!='worker194':
         raise ValueError('isolated mixed ARM profile required')
+    with checked_receiver(baseline,verify) as items:
+        yield items
+
+
+@contextmanager
+def checked_receiver(build,validate):
     def temporary(path,files,ctx):
         raw=path.read_bytes()
         assert ctx.verify_mode==ssl.CERT_REQUIRED and b'CarService' in raw
@@ -18,25 +24,29 @@ def isolated(profile):
         assert all(n.encode('utf-16le') not in raw for n in ('VID1:', 'VID23.PC','Swap58.PC'))
         assert 'OASIS.96.MusicBT.GuideUSB'.encode('utf-16le') in raw
         return ctx,files,raw
-    result=baseline(temporary)
+    result=build(temporary)
     ctx,files,raw=result.pop('session')
     try:
         assert result['sw']==dict(matched=True,missing=[],providers=2,required=9)
         assert len(result['usb_cases'])==26 and result['controls']==10
         assert not any(result[k] for k in ('physical','installed','release'))
-        verify(raw)
-        print('worker194 verified',len(raw),flush=True)
+        validate(raw)
+        print('isolated receiver verified',len(raw),flush=True)
         yield ctx,files,raw
     finally:
         files.clear()
 
 
 def verify(raw):
-    assert len(raw)==250368
+    checked_image(raw,250368,205824)
+
+
+def checked_image(raw,expected,code_size):
+    assert len(raw)==expected
     with pefile.PE(data=raw) as pe:
         assert pe.FILE_HEADER.Machine==450 and pe.OPTIONAL_HEADER.Subsystem==9
         assert pe.OPTIONAL_HEADER.SizeOfImage==270336 and not pe.get_overlay()
-        assert [s.SizeOfRawData for s in pe.sections]==[205824,39936,512,512,512,2048]
+        assert [s.SizeOfRawData for s in pe.sections]==[code_size,39936,512,512,512,2048]
         assert not pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size
         assert compare_site(pe,worker194=True)[0]==0x5534
     monitor=AudioMonitor(raw)
@@ -44,8 +54,13 @@ def verify(raw):
 
 
 def retain(fs,dest,dll,original):
-    from check89_layout import describe
     verify(dll)
+    return checked_chain(fs,dest,dll,original,8192)
+
+
+def checked_chain(fs,dest,dll,original,padding):
+    from check89_layout import describe
+    assert len(original)==len(dll)+padding
     assert len(original)==258560 and fs.readbytes(dest)==original
     resources=describe(fs)[0]
     def chain():
@@ -56,9 +71,9 @@ def retain(fs,dest,dll,original):
     # in an installation package. No part of the previous image survives.
     padded=dll+bytes(len(original)-len(dll))
     with pefile.PE(data=dll) as a,pefile.PE(data=padded) as b:
-        assert b.get_overlay()==bytes(8192)
+        assert b.get_overlay()==bytes(padding)
         assert a.get_memory_mapped_image()==b.get_memory_mapped_image()
     with fs.openbin(dest,'r+') as stream:
         assert stream.write(padded)==len(original)
     assert chain()==before and describe(fs)[0]==resources and fs.readbytes(dest)==padded
-    return padded,dict(preserved=len(before),bytes=len(dll),padding=8192,physical=False)
+    return padded,dict(preserved=len(before),bytes=len(dll),padding=padding,physical=False)

@@ -8,6 +8,8 @@ TAG='mtls89renderExternal104'
 
 
 class Guidance(Traced):
+    expected_guide=1
+
     def __init__(self,ctx):
         super().__init__(ctx)
         self.av_mode='external'
@@ -64,7 +66,7 @@ class Guidance(Traced):
             return
         if key==(0,19):
             assert self.mode in ('startup','request','rejoin')
-            decision=1 if self.mode=='request' else 6
+            decision=self.expected_guide if self.mode=='request' else 6
             assert m.payload==bytes([8,decision,16,0]),(self.mode,m.payload.hex())
             self.decisions.append([self.mode,decision,self.clock(),self.acks])
             if self.mode=='startup':
@@ -156,9 +158,13 @@ class NoConcurrentVideo(Guidance):
 
 
 def verify(summary,*,control=False):
+    check_focus(summary,control,1)
+
+
+def check_focus(summary,control,expected):
     p=summary['external']
     assert p['mode']=='done' and summary['tls'] and summary['lcd']
-    assert [d[:2] for d in p['decisions']]==[['startup',6],['request',1],['rejoin',6]]
+    assert [d[:2] for d in p['decisions']]==[['startup',6],['request',expected],['rejoin',6]]
     assert len(p['prompt'])==summary['guide']==12 and not summary['endpoint']['pending']
     if control:
         assert p['control_only'] and all(row[1]==3 for row in p['prompt']) and p['decisions'][-1][3]==3

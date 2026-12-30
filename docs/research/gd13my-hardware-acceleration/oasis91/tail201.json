@@ -1,0 +1,122 @@
+{
+  "TraceFixed": {
+    "driver": {
+      "continuous95": false,
+      "halves": null
+    },
+    "dma": {
+      "continuous95": false,
+      "halves": null
+    },
+    "sink": {
+      "continuous95": false,
+      "halves": null
+    }
+  },
+  "TracePacket": {
+    "driver": {
+      "continuous95": true,
+      "halves": {
+        "matches": [
+          [
+            53957,
+            0.9841
+          ],
+          [
+            54133,
+            0.9889
+          ]
+        ],
+        "extra_frames": 0,
+        "rate": 44100
+      }
+    },
+    "dma": {
+      "continuous95": true,
+      "halves": {
+        "matches": [
+          [
+            60358,
+            0.9846
+          ],
+          [
+            60534,
+            0.9884
+          ]
+        ],
+        "extra_frames": 0,
+        "rate": 44100
+      }
+    },
+    "sink": {
+      "continuous95": true,
+      "halves": {
+        "matches": [
+          [
+            65695,
+            0.9871
+          ],
+          [
+            65887,
+            0.989
+          ]
+        ],
+        "extra_frames": 0,
+        "rate": 48000
+      }
+    }
+  },
+  "TraceRejoinPacket": {
+    "driver": {
+      "continuous95": false,
+      "halves": {
+        "matches": [
+          [
+            60983,
+            0.968
+          ],
+          [
+            61443,
+            0.9889
+          ]
+        ],
+        "extra_frames": 284,
+        "rate": 44100
+      }
+    },
+    "dma": {
+      "continuous95": false,
+      "halves": {
+        "matches": [
+          [
+            67256,
+            0.9664
+          ],
+          [
+            67716,
+            0.9829
+          ]
+        ],
+        "extra_frames": 284,
+        "rate": 44100
+      }
+    },
+    "sink": {
+      "continuous95": false,
+      "halves": {
+        "matches": [
+          [
+            73203,
+            0.9684
+          ],
+          [
+            73704,
+            0.9749
+          ]
+        ],
+        "extra_frames": 309,
+        "rate": 48000
+      }
+    }
+  }
+}
