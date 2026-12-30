@@ -1,0 +1,314 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "reference": {
+    "queue_ms": [
+      112.335,
+      124.298,
+      186.523
+    ],
+    "transfer_ms": [
+      1.77,
+      1.801,
+      5.646
+    ],
+    "return_ms": [
+      6.866,
+      6.958,
+      12.085
+    ],
+    "total_ms": [
+      121.918,
+      134.613,
+      200.287
+    ],
+    "prompt_span_ms": 1451.875,
+    "waveout_zero_ms": 165.692,
+    "dma_zero_ms": 165.669,
+    "output_zero_ms": 320.25,
+    "frames_during_guidance_tail": 14,
+    "first_last_video_ms": 3686.157,
+    "max_video_gap_ms": 195.801,
+    "max_video_ack_ms": 287.506,
+    "idle_reads": 4,
+    "failed_reads": 2,
+    "pending": 0,
+    "goodbye_ms": 51.666
+  },
+  "candidate": {
+    "queue_ms": [
+      0.0,
+      0.0,
+      3.632
+    ],
+    "transfer_ms": [
+      0.519,
+      0.656,
+      75.867
+    ],
+    "return_ms": [
+      6.836,
+      9.384,
+      259.674
+    ],
+    "total_ms": [
+      7.751,
+      12.939,
+      260.223
+    ],
+    "prompt_span_ms": 322.083,
+    "waveout_zero_ms": 59.252,
+    "dma_zero_ms": 59.229,
+    "output_zero_ms": 59.25,
+    "frames_during_guidance_tail": 4,
+    "first_last_video_ms": 4437.286,
+    "max_video_gap_ms": 311.34,
+    "max_video_ack_ms": 321.442,
+    "idle_reads": 90,
+    "failed_reads": 2,
+    "pending": 0,
+    "goodbye_ms": 53.772
+  },
+  "signal": {
+    "peer": {
+      "mode": "done",
+      "decisions": [
+        [
+          "startup",
+          6,
+          20485692,
+          0
+        ],
+        [
+          "request",
+          1,
+          20506883,
+          3
+        ],
+        [
+          "rejoin",
+          6,
+          20534895,
+          7
+        ]
+      ],
+      "prompt": [
+        [
+          20506886,
+          3
+        ],
+        [
+          20507557,
+          3
+        ],
+        [
+          20508363,
+          3
+        ],
+        [
+          20509034,
+          3
+        ],
+        [
+          20509705,
+          3
+        ],
+        [
+          20510376,
+          3
+        ],
+        [
+          20518967,
+          4
+        ],
+        [
+          20519638,
+          4
+        ],
+        [
+          20520310,
+          4
+        ],
+        [
+          20520981,
+          4
+        ],
+        [
+          20521652,
+          4
+        ],
+        [
+          20522323,
+          4
+        ]
+      ],
+      "physical": false,
+      "automatic_resume_tested": false
+    },
+    "discovery_ms": [
+      1290,
+      1000
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "video_au_digest": "c9551db4485e39412daf59e30ab2fe9f1c4e68cbe1c220f65bb3de19538d76e5",
+    "video_during_prompt_and_tail": 4,
+    "clock_hz": 32768,
+    "guide_intervals": [
+      {
+        "queue": 119.0,
+        "transfer": 109.0,
+        "return": 232.0,
+        "total": 460.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 749.0,
+        "total": 766.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 398.0,
+        "total": 415.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 416.0,
+        "total": 433.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 19.0,
+        "return": 303.0,
+        "total": 322.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 18.0,
+        "return": 8509.0,
+        "total": 8527.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 24.0,
+        "return": 230.0,
+        "total": 254.0
+      },
+      {
+        "queue": 98.0,
+        "transfer": 60.0,
+        "return": 309.0,
+        "total": 467.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 69.0,
+        "return": 306.0,
+        "total": 375.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 31.0,
+        "return": 303.0,
+        "total": 334.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 323.0,
+        "total": 340.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 2486.0,
+        "return": 224.0,
+        "total": 2710.0
+      }
+    ],
+    "guide": 12,
+    "video": 30,
+    "goodbye": true,
+    "max_ack_ticks": {
+      "3": 10533,
+      "6": 8527
+    },
+    "phase_loss": 1,
+    "waveout": {
+      "rate": 44100,
+      "frames": 24576,
+      "peak": 2201,
+      "hits20ms": [
+        7,
+        8,
+        9,
+        10,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "internal_zero_frames": 2613,
+      "internal_zero_ms": 59.252,
+      "span_ms": 345.102,
+      "sha256": "f48059d52561baf014d37d659a83e3988f05587984615c0d29551935d2509095"
+    },
+    "dma": {
+      "rate": 44100,
+      "frames": 31200,
+      "peak": 2200,
+      "hits20ms": [
+        15,
+        16,
+        17,
+        21,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "internal_zero_frames": 2612,
+      "internal_zero_ms": 59.229,
+      "span_ms": 344.898,
+      "sha256": "2ccff860201c4270d3a1670ce348eadbbd22c45e1c92c17391270cef69762add"
+    },
+    "post_dma": {
+      "rate": 48000,
+      "frames": 33958,
+      "peak": 235,
+      "hits20ms": [
+        16,
+        17,
+        21,
+        23,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "internal_zero_frames": 2844,
+      "internal_zero_ms": 59.25,
+      "span_ms": 322.083,
+      "sha256": "c126164a29a72067f68d60b265bf956ad5090ba359b7face2312667bd5810fd9"
+    }
+  }
+}

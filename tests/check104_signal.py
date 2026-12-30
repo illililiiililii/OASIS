@@ -94,9 +94,9 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
             expected=EXPECTED['paired']
             folder=ROOT/(TAG+'Route'+n)
     elif present109:
-        assert waiting and not worker and not control
+        assert waiting and worker in (False,'Worker') and not control
         from build92_rows import PRESENT109
-        folder=ROOT/(TAG+'WaitPresent'+n)
+        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+n)
     else:
         folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())

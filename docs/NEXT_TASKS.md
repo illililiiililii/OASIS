@@ -1,5 +1,7 @@
 # 다음 작업
 
+- SAFPlayer의 WaveOut 장치 1과 GDdmedia 계열 장치 0을 분리해 검증. 1-2 삼성폰 부모 일치, 상태 변경 없음.
+
 - wait116worker1을 확인해 중복 실행 방지. PC56 WaitPresentWorker1과 WaitPresent1 비교. 이후 순정 SOUND 경로 조사 계속.
 
 - controls114bt2 중복 금지. 외부 음악 경로 검산 후 순정 안내·SPDIF의 CE 출력 구분을 읽기 전용 확인. 신규 GSW 실물 대기는 FIELD에서 관리.

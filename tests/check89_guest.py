@@ -296,8 +296,8 @@ class Guest(v.NativeMenuVideoRun):
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
             pressure102=None,worker105=False,present109=False):
-    if present109 and (renderer!=56 or pressure102!='bt' or worker105):
-        raise ValueError('requires separate PC56 serial external trial')
+    if present109 and (renderer!=56 or pressure102!='bt' or worker105 not in (False,'Worker')):
+        raise ValueError('requires PC56 serial or planar worker external trial')
     if worker105 and pressure102!='bt':
         raise ValueError('external-music worker requires the dedicated BT RAM overlay')
     if pressure102 is not None:
@@ -391,9 +391,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check108_route import Route108,verify_route,ParkPeer
             if controls114:
                 from check114_external import External as Route108,verify_route
-        guarded_wait=waiting107 and not worker105 and guest is Drain109
+        guarded_wait=waiting107 and (not worker105 or present109) and guest is Drain109
         if (guest is not (Route108 if route108 else Drain109 if present109 or guarded_wait else ExternalHome) or not home or
-                renderer!=(63 if controls114 else 58 if route108 else 56) or ((route108 or present109) and worker105) or kind!='retire'
+                renderer!=(63 if controls114 else 58 if route108 else 56) or (route108 and worker105)
+                or (present109 and worker105 not in (False,'Worker')) or kind!='retire'
                 or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
             raise ValueError('separate synthetic external-music trial required')
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
