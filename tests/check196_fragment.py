@@ -17,13 +17,15 @@ class Exact(Long):
         assert self.wave_opened and dev==0x4321 and hdr in self.wave_slots and size==32
         assert all(self.signals189.get(h) for h in range(0x6200,0x6204))
         idx,rem=divmod(hdr-self.playback_base-20,32)
-        assert idx==len(self.accepted)%4 and rem==0
+        slots=self.slot_count
+        assert slots in (4,8,16) and len(self.wave_slots)==slots
+        assert idx==len(self.accepted)%slots and rem==0
         flags=self.word(hdr+16)
         assert flags==(3 if self.submitted&(1<<idx) else 2)
         pos=self.word(hdr)
-        assert pos==self.playback_base+20+32*4+3840*idx
+        assert pos==self.playback_base+20+32*slots+3840*idx
         length=self.word(hdr+4)
-        assert length==self.word(self.playback_base+20+4*(32+3840)+12+4*idx)
+        assert length==self.word(self.playback_base+20+slots*(32+3840)+12+4*idx)
         assert length in range(192,3841,192)
         data=bytes(self.cpu.mem_read(pos,length))
         if self.deny and length<3840 and self.refused is None:
@@ -42,11 +44,12 @@ class Exact(Long):
         if h!=getattr(self,'playback_base',None):
             return super().LocalFree(h,*args)
         size,mapped,zero_init=self.allocations[h]
-        assert zero_init and size==20+4*(32+3840)+12+16
+        slots=self.slot_count
+        assert slots in (4,8,16) and zero_init and size==20+slots*(32+3840)+12+4*slots
         assert not self.wave_opened and not self.wave_slots
         assert self.word(h)==self.word(h+8)==0
-        assert bytes(self.cpu.mem_read(h+size-28,8))==bytes(8)
-        assert self.word(h+size-20)==self.submitted
+        assert bytes(self.cpu.mem_read(h+size-12-4*slots,8))==bytes(8)
+        assert self.word(h+size-4-4*slots)==self.submitted
         self.submitted=0
         self.cpu.mem_unmap(h,mapped)
         del self.allocations[h]

@@ -8,7 +8,7 @@ from check150_burst import Burst,Waiting,INTERVAL
 from check89_guest import ROOT
 
 PREFIX='mtls89renderVoice199'
-PROFILES=('Fixed','Packet','TraceFixed','TracePacket','TraceRejoinPacket')
+PROFILES=('Fixed','Packet','TraceFixed','TracePacket','TraceRejoinPacket','TraceSlotsPacket','TraceEightPacket','TraceSixteenPacket')
 
 
 def tag_for(profile,n):

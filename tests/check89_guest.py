@@ -299,7 +299,7 @@ class Guest(v.NativeMenuVideoRun):
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
             pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False,view159=False,route170=False,worker194=False,voice199=None):
-    if voice199 is not None and (not __debug__ or voice199 not in ('Fixed','Packet','TraceFixed','TracePacket','TraceRejoinPacket') or
+    if voice199 is not None and (not __debug__ or voice199 not in ('Fixed','Packet','TraceFixed','TracePacket','TraceRejoinPacket','TraceSlotsPacket','TraceEightPacket','TraceSixteenPacket') or
             renderer!=64 or worker194 or not route170 or pressure102 or art or host92 or
             not isinstance(image,v.AppPartitionOverlay)):
         raise ValueError('private PC64 split route only')

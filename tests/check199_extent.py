@@ -8,14 +8,19 @@ LAYOUT={'Fixed':(250880,206336,7680),'Packet':(251392,206848,7168)}
 
 LAYOUT.update({'Trace'+k:v for k,v in LAYOUT.items()})
 LAYOUT['TraceRejoinPacket']=(251904,207360,6656)
+LAYOUT['TraceSlotsPacket']=LAYOUT['TraceRejoinPacket']
+LAYOUT['TraceSixteenPacket']=LAYOUT['TraceSlotsPacket']
+LAYOUT['TraceEightPacket']=LAYOUT['TraceSlotsPacket']
 
 
 def isolated199(profile):
     if not __debug__ or profile not in LAYOUT:
         raise ValueError('private voice profiles required')
     size,code,_=LAYOUT[profile]
+    depth={'TraceEightPacket':8,'TraceSixteenPacket':16}.get(profile)
+    slots=depth is not None or profile=='TraceSlotsPacket'
     build=partial(observed,packet=profile.endswith('Packet'),trace=profile.startswith('Trace'),
-                  rejoin=profile=='TraceRejoinPacket')
+                  rejoin=slots or profile=='TraceRejoinPacket',slots=slots,reserve_depth=depth)
     return checked_receiver(build,lambda raw:checked_image(raw,size,code))
 
 
