@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · CE 입력 버퍼 소유권 보강과 PCM 좌우 독립성 모의시험 통과. CAN 수신·실물 앰프와 구분한다. VEHICLE.md와 AUDIO.md 참조.
+
 - 91 · [순정 차량 정보 및 방향지시등 조사](research/gd13my-hardware-acceleration/oasis91/VEHICLE.md). WinCE의 직접 CAN 접근과 방향지시등 실수신은 미확인이다. 조사 범위는 원본과 기존 메타데이터 읽기 전용이다.
 
 - 91 · 장치 직접 PCM 보관량 최적화와 추가 경계 검사를 반영했다. pcm96regress 음향 93건 전부 통과. PC53 USB 모의 세션 지도 복귀 실패는 수동 경로로 별도 확인 중이다.

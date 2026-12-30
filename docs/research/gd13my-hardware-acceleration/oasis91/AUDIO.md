@@ -97,3 +97,8 @@
 - [오디오 수신](../../../../src/ce/ce_aa_projection.c)은 WaveOut이 사용 중이면 다음에 다시 낼 블록과 해당 메시지의 나머지만 보관한다. 기존 할당 요청량은 매번 20,224바이트였다. 3,840바이트 한 블록이면 3,840바이트, 두 블록이면 7,680바이트, 조립한 한 블록과 4바이트 잔여는 3,844바이트다. 이미 소유한 블록에서 메시지가 끝나면 소유권을 옮겨 추가 할당과 복사를 모두 피한다. 요청량 기준이며 실제 CE 힙 및 CPU 시간은 미측정이다.
 - [ARM 가짜 드라이버](../../../../tests/ce_audio_preemption.c)에서 원래 메시지를 변경한 뒤에도 선두·끝·잔여 PCM 값, ACK 지연과 1회 해제, 종료·선점·250ms 시각 순환을 확인했다. 장치 빌드 및 독립 재시도 2건을 먼저 통과했다. 이어서 `python -B -m unittest -v test_ce_audio_preemption` 93건이 433.925초에 모두 통과했다. GCC wchar_t 경고는 남았다.
 - I30_DEVICE_BUILD의 직접 PCM 경로에 해당한다. 별도 공유 믹서에서 발생한 안내음 거절 4·99회, USB AAC 및 A2DP 자동 복귀의 해결 근거로 사용하지 않는다. 실기 설치와 설치용 파일 변경은 없다.
+
+### 장치 입력 대기열과 출력 좌우 분리
+
+- 공통 ce_wave.c에서 녹음 버퍼를 참조하기 전 장치, 커서, 준비 비트와 초기화·종료 상태를 확인한다. DONE과 점유 해제를 함께 확인한 뒤 준비 플래그와 원래 저장소 및 길이가 일치해야 PCM을 복사하고 다시 제출한다. 거부 시 보고 길이는 0이다.
+- test_ce_wave.c의 잘못된 상태 9건에서 데이터 복사·커서 이동·재제출이 없었다. 상태 복원 후 정상 제출도 확인했다. [좌우 채널 독립성](VEHICLE.md) 검사를 추가했다. test_ce_audio_preemption의 test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases, test_extended_output_ring_preserves_driver_ownership, test_native_pcm_and_focus_after_stock_preemption, test_virtual_direct_mic_open_only_with_active_projection, test_native_pcm_counters_and_mic_ack 등 5건 통과. 실물 마이크·스피커는 사용하지 않았다. 직전 93건 전체 실행과 시점이 다르다.

@@ -170,14 +170,23 @@ MMRESULT i30_capture_read(I30Capture *in, BYTE *pcm, DWORD capacity, DWORD *size
 {
     DWORD recorded;
     MMRESULT result;
-    WAVEHDR *header = &in->slots[in->cursor];
-    if (!in->handle || in->closing)
-        return MMSYSERR_INVALHANDLE;
-    if (!size || !pcm || capacity < I30_CAPTURE_BYTES)
+    if (!size)
         return MMSYSERR_INVALPARAM;
     *size = 0;
-    if ((header->dwFlags & (WHDR_DONE | WHDR_INQUEUE)) != WHDR_DONE)
+    if (!in || !in->handle || in->closing || in->reset_done ||
+        in->cursor >= I30_WAVE_SLOTS || !(in->prepared & (1U << in->cursor)))
+        return MMSYSERR_INVALHANDLE;
+    if (!pcm || capacity < I30_CAPTURE_BYTES)
+        return MMSYSERR_INVALPARAM;
+    /* Only the capture owner can requeue after DONE and release by the
+     * driver. Never consume a descriptor belonging to a different slot. */
+    WAVEHDR *header = &in->slots[in->cursor];
+    const DWORD flags = ((volatile WAVEHDR *)header)->dwFlags;
+    if ((flags & (WHDR_DONE | WHDR_INQUEUE)) != WHDR_DONE)
         return MMSYSERR_NOERROR;
+    if (!(flags & WHDR_PREPARED) || header->lpData != (const char *)in->data[in->cursor] ||
+        header->dwBufferLength != I30_CAPTURE_BYTES)
+        return MMSYSERR_INVALPARAM;
     recorded = header->dwBytesRecorded;
     if (recorded > I30_CAPTURE_BYTES || (recorded & 1))
         return MMSYSERR_ERROR;

@@ -164,6 +164,7 @@ MMRESULT WINAPI waveOutOpen(LPHWAVEOUT handle, UINT device, LPCWAVEFORMATEX fmt,
                             DWORD_PTR callback, DWORD_PTR context, DWORD flags)
 {
     assert(fmt->nSamplesPerSec == 48000 && fmt->nChannels == 2);
+    assert(fmt->wBitsPerSample == 16 && fmt->nBlockAlign == 4 && fmt->nAvgBytesPerSec == 192000);
     *handle = (HWAVEOUT)&output;
     return open_wave(&output);
 }
@@ -249,6 +250,36 @@ static void playback_rechecks_lease(void)
     assert(!i30_playback_release(player));
 }
 
+/* Memory-only channel isolation. No vehicle input, generated sound,
+ * physical driver or change to the global balance. */
+static void playback_stereo_isolation(void)
+{
+    static BYTE pcm[I30_PLAYBACK_BYTES];
+    output = (Driver){0};
+    I30Playback *player = i30_playback_acquire();
+    assert(player && !player->cursor && sizeof(pcm) == 960 * 4);
+    for (unsigned channel = 0; channel < 2; ++channel) {
+        for (unsigned i = 0; i < sizeof(pcm); i += 4) {
+            pcm[i] = pcm[i+1] = pcm[i+2] = pcm[i+3] = 0;
+            pcm[i+2*channel] = (BYTE)(1 + (i/4)%251);
+            pcm[i+2*channel+1] = (BYTE)(channel+1);
+        }
+        assert(!i30_playback_write(player, pcm, sizeof(pcm)));
+    }
+    assert(output.calls[QUEUE] == 2 && player->cursor == 2);
+    for (unsigned channel = 0; channel < 2; ++channel) {
+        const WAVEHDR *slot = output.slots[channel];
+        const BYTE *data = (const BYTE *)slot->lpData;
+        assert((slot->dwFlags & WHDR_INQUEUE) && slot->dwBufferLength == sizeof(pcm));
+        for (unsigned i = 0; i < sizeof(pcm); i += 4) {
+            unsigned active = i + 2*channel, opposite = i + 2*(1-channel);
+            assert(data[active] == 1 + (i/4)%251 && data[active+1] == channel+1);
+            assert(!data[opposite] && !data[opposite+1]);
+        }
+    }
+    assert(!i30_playback_release(player));
+}
+
 static void playback_disconnect(Step failure, unsigned call)
 {
     output = (Driver){0};
@@ -323,6 +354,31 @@ static void capture_waits_for_ownership(void)
     assert(!i30_capture_read(in, pcm, sizeof(pcm), &size));
     assert(!size && pcm[0] == 0xa5 && !in->cursor && input.calls[QUEUE] == queued);
     header->dwFlags &= ~WHDR_INQUEUE;
+    for (unsigned i = 0; i < 9; ++i) {
+        const WAVEHDR saved = *header;
+        const UINT prepared = in->prepared;
+        size = 1;
+        switch (i) {
+        case 0: in->cursor = I30_WAVE_SLOTS; break;
+        case 1: in->prepared &= ~1U; break;
+        case 2: in->reset_done = TRUE; break;
+        case 3: header->dwFlags &= ~WHDR_PREPARED; break;
+        case 4: header->lpData = input.slots[1]->lpData; break;
+        case 5: --header->dwBufferLength; break;
+        case 6: header->dwBytesRecorded = 1; break;
+        case 7: header->dwBytesRecorded = sizeof(pcm) + 2; break;
+        case 8: break;
+        }
+        MMRESULT rc = i30_capture_read(i==8 ? NULL : in, pcm, sizeof(pcm), &size);
+        assert(rc == ((i<3 || i==8) ? MMSYSERR_INVALHANDLE :
+                      i<6 ? MMSYSERR_INVALPARAM : MMSYSERR_ERROR));
+        assert(!size && pcm[0] == 0xa5 && input.calls[QUEUE] == queued);
+        assert(in->cursor == (i ? 0 : I30_WAVE_SLOTS));
+        *header = saved;
+        in->cursor = 0;
+        in->prepared = prepared;
+        in->reset_done = FALSE;
+    }
     assert(!i30_capture_read(in, pcm, sizeof(pcm), &size));
     assert(size == sizeof(pcm) && pcm[0] == 0x42 && in->cursor == 1 &&
            input.calls[QUEUE] == queued + 1);
@@ -449,6 +505,7 @@ int main(void)
 #endif
 {
     playback_rechecks_lease();
+    playback_stereo_isolation();
     playback_disconnect(RESET, 1);
     playback_disconnect(UNPREPARE, 2);
 #ifdef OASIS_PLAYBACK_FOUR
