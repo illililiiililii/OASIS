@@ -65,6 +65,51 @@ static int preempt(void *context)
     return pump_shared_audio(v);
 }
 #ifdef OASIS_PRIME95
+#ifdef OASIS_RING95
+static int check_wait95(Projection *original)
+{
+    Projection v=*original;
+    I30TrialChannels copy=*v.shared_audio;
+    I30Playback out=*v.audio_output;
+    v.shared_audio=&copy;
+    v.audio_output=&out;
+    v.shared_audio_due=1;
+    copy.audio.queue.used[1]=I30_MIX_BLOCK_BYTES;
+    out.handle=(HWAVEOUT)1;
+    out.prepared=15;
+    out.cursor=2;
+    for (unsigned i=0;i<4;++i) out.slots[i].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;
+    uint32_t before=now;
+    now+=20U;
+    if (!pump_shared_audio(&v) || v.busy_deadline!=270 || v.shared_audio_due!=1 ||
+        v.waiting_header95!=&out.slots[2] || !v.waited_header95 || copy.audio.queue.active ||
+        copy.pending[1]!=8 || copy.audio.queue.used[1]!=I30_MIX_BLOCK_BYTES ||
+        playback_attempts || credits || writes) return 51;
+    v.waited95=1;
+    if (pressure95(&v)!=L'H' || !same_header95(&v,prompt_header95(&v,&copy))) return 52;
+    now+=249;
+    if (!pump_shared_audio(&v) || v.busy_deadline!=270 || playback_attempts || credits || writes) return 53;
+    v.window=(CE_HANDLE)2;
+    if (same_header95(&v,prompt_header95(&v,&copy))) return 54;
+    v.window=(CE_HANDLE)1;
+    ++v.guidance_session;
+    ++copy.audio.session[1];
+    if (same_header95(&v,prompt_header95(&v,&copy))) return 55;
+    --v.guidance_session;
+    --copy.audio.session[1];
+    out.cursor=1;
+    if (same_header95(&v,prompt_header95(&v,&copy))) return 56;
+    out.cursor=2;
+    copy.pending[1]=6;
+    if (prompt_header95(&v,&copy)) return 57;
+    copy.pending[1]=8;
+    stop_shared_audio(&v,2U);
+    if (v.waiting_header95 || v.waited_header95 || v.busy_deadline || copy.pending[1] ||
+        playback_attempts || credits || writes) return 58;
+    now=before;
+    return 0;
+}
+#endif
 static int check_stage95(Projection *original)
 {
     Projection v=*original;
@@ -124,6 +169,10 @@ static int safeguards(void)
         if (!room(&v) || !packet92(&v)) return 22;
     if (serviced || waited || packet92(&v)) return 23;
 #ifdef OASIS_PRIME95
+#ifdef OASIS_RING95
+    int wait=check_wait95(&v);
+    if (wait) return wait;
+#endif
     int stage=check_stage95(&v);
     if (stage) return stage;
 #endif
@@ -195,7 +244,7 @@ int exercise(void)
                 prompt_status92(&v,0,DATA,sizeof(message))!=6) return 12;
         }
 #endif
-#ifdef REJECT94
+#if defined(REJECT94) || defined(HOLD95)
         if (!inject && prompt_status92(&v,0,DATA,sizeof(message))==6) {
 #ifdef TRACE95
             volatile uint32_t *state=(volatile uint32_t *)0x10a100;
@@ -208,7 +257,9 @@ int exercise(void)
             }
 #endif
             inject=1;
+#ifdef REJECT94
             busy_writes=REJECT94;
+#endif
         }
 #endif
         const unsigned before=now;

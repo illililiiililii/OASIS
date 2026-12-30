@@ -172,6 +172,14 @@ MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)
     }
     if (now>end93) end93=now;
     end93+=20;
+#ifdef HOLD95
+    /* One serial completion is late. All later headers remain behind it.
+     * No synthetic write refusal. Enforce real occupancy on every retry. */
+#if !defined(OASIS_FLOW_FIXTURE94) || !defined(WAVE95) || defined(REJECT94) || defined(PRIOR95)
+#error Delayed completion requires the isolated serial guidance fixture
+#endif
+    if (writes==10U) end93+=HOLD95;
+#endif
     free93[out->cursor]=end93;
 #ifdef WAVE95
     out->slots[out->cursor].dwFlags=WHDR_PREPARED|WHDR_INQUEUE;

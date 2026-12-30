@@ -101,6 +101,19 @@ class Operator(unittest.TestCase):
         self.assertIn('if /i "%~1"=="bt-retry94" goto retry94',lines)
         self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=retry94"','set "OASIS_PC52_PRESENT=event"','goto status'])
 
+    def test_ring95_requires_the_combined_trial(self):
+        from oasis90_fast import driver90,MARK,EVENTS
+        required=dict.fromkeys(('combined','prime','navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)
+        for name in required:
+            with self.subTest(missing=name),self.assertRaises(ValueError):
+                driver90(**(required|{name:False}),ring=True)
+        self.assertEqual(EVENTS[MARK.search(b'O95 ring waited.').group()],'ring-waited')
+        self.assertEqual(EVENTS[MARK.search(b'O95 room H.').group()],'room-header')
+        lines=(Path(__file__).resolve().parents[1]/'OASIS90.cmd').read_text().splitlines()
+        i=lines.index(':ring95')
+        self.assertIn('if /i "%~1"=="bt-ring95" goto ring95',lines)
+        self.assertEqual(lines[i+1:i+4],['set "OASIS_PC52_GUIDE=ring95"','set "OASIS_PC52_PRESENT=event"','goto status'])
+
     def test_combined95_requires_existing_prerequisites(self):
         from oasis90_fast import driver90,MARK,EVENTS
         required=dict.fromkeys(('prime','navi','ready','retry','pressure','carry','prompt','packed','why','external'),True)

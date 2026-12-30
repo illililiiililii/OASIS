@@ -101,8 +101,12 @@ def touch(rect, x, y, held):
     return max(0, min(799, (800 * x + 400) // w)), max(0, min(479, (480 * y + 240) // h))
 
 
+def ring_trial(edition):
+    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='ring95'
+
+
 def combined_trial(edition):
-    return edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='combined95'
+    return ring_trial(edition) or edition=='bt-status' and os.environ.get('OASIS_PC52_GUIDE')=='combined95'
 
 
 def prime_trial(edition):
@@ -249,7 +253,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
                    external=edition in EXTERNAL, why=edition in WAITING, packed=packed,
                    prompt=edition in ('bt-guide','bt-status'), carry=edition=='bt-status',
                    pressure=pressure_trial(edition),retry=retry_trial(edition),ready=ready_trial(edition),
-                   navi=navi_trial(edition),prime=prime_trial(edition),combined=combined_trial(edition))
+                   navi=navi_trial(edition),prime=prime_trial(edition),combined=combined_trial(edition),ring=ring_trial(edition))
             if fixture is not None:
                 install_fixture(fixture,image,parts,sectors,color=packed,packed=packed)
                 if edition=='bt-rows':
@@ -272,7 +276,7 @@ def machine(edition, messages, pointer, menu, closing, panel, directory, idle=No
             saved = stack.enter_context(persistent_diska(directory / (identity.hexdigest() + '.db'), card))
         metric('seed ready', edition, len(sectors), saved)
         if pressure_trial(edition):
-            metric('prompt94', 'combined' if combined_trial(edition) else 'prime' if prime_trial(edition) else 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
+            metric('prompt94', 'ring' if ring_trial(edition) else 'combined' if combined_trial(edition) else 'prime' if prime_trial(edition) else 'navi' if navi_trial(edition) else 'ready' if ready_trial(edition) else 'retry' if retry_trial(edition) else 'pressure')
         if media_trial(edition):
             metric('media95',149463,media_time)
         if edition in WAITING:
@@ -355,6 +359,9 @@ def launch(edition, *, event_loop=False):
         if prime_trial(edition):
             standby_title += ' · 안내 출력 준비'
             title += ' · 안내 출력 준비'
+        if ring_trial(edition):
+            standby_title += ' · 출력 버퍼 확인'
+            title += ' · 출력 버퍼 확인'
         if combined_trial(edition):
             standby_title += ' · 음악과 안내'
             title += ' · 음악과 안내'

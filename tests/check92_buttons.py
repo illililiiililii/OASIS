@@ -88,6 +88,7 @@ def test_standby(edition='bt-ready'):
             assert 'PC52' in test.title() and '시스템 상태' in test.title()
         assert ('안내 포커스' in test.title()) == operator.navi_trial(edition)
         assert ('안내 출력 준비' in test.title()) == operator.prime_trial(edition)
+        assert ('출력 버퍼 확인' in test.title()) == operator.ring_trial(edition)
         assert ('음악과 안내' in test.title()) == operator.combined_trial(edition)
         seen.append((button.cget('text'), button.cget('state'), '폰 연결 대기' in test.title()))
         if step < 2:
@@ -532,7 +533,7 @@ def test_media(edition):
     assert seen==[800]*3,seen
 
 
-def test_queue95(scan=False,navi=False,media=False,prime=False,rejoin=False,combined=False):
+def test_queue95(scan=False,navi=False,media=False,prime=False,rejoin=False,combined=False,ring=False):
     import os
     launch=operator.launch
     def trial(mode):
@@ -542,9 +543,10 @@ def test_queue95(scan=False,navi=False,media=False,prime=False,rejoin=False,comb
         assert operator.prime_trial(mode) is prime
         assert operator.scan_trial(mode) is scan
         assert operator.rejoin_trial(mode) is rejoin
+        assert operator.ring_trial(mode) is ring
         assert operator.combined_trial(mode) is combined
         launch(mode,event_loop=True)
-    with patch.dict(os.environ,OASIS_PC52_SCAN='rejoin95' if rejoin else 'worker95' if scan else '',OASIS_PC52_GUIDE='combined95' if combined else 'prime95' if prime else 'navi95' if navi else 'ready95',
+    with patch.dict(os.environ,OASIS_PC52_SCAN='rejoin95' if rejoin else 'worker95' if scan else '',OASIS_PC52_GUIDE='ring95' if ring else 'combined95' if combined else 'prime95' if prime else 'navi95' if navi else 'ready95',
                     OASIS_PC52_PRESENT='event',OASIS_PC52_REAR='media95' if media else ''), \
             patch.object(operator,'launch',trial):
         test_standby('bt-status')
@@ -572,7 +574,8 @@ if __name__ == '__main__':
                          (test_media, ('bt-status',)),(test_media, ('reference',)),(test_queue95, ()),(test_queue95, (True,)),
                          (test_queue95, (False,True)),(test_queue95, (False,False,True)),
                          (test_queue95, (False,True,False,True)),(test_queue95, (True,True,False,True,True)),
-                         (test_queue95, (False,True,False,True,False,True))):
+                         (test_queue95, (False,True,False,True,False,True)),
+                         (test_queue95, (False,True,False,True,False,True,True))):
             fn(*args)
             # Retire each test's own withdrawn mock root on its Tk owner too.
             gc.collect()

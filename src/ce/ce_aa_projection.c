@@ -194,6 +194,12 @@ typedef struct Projection {
 #error PC prompt prime requires a prepared WaveOut slot
 #endif
     unsigned priming95;
+#ifdef OASIS_RING95
+    const WAVEHDR *waiting_header95;
+    CE_HANDLE waiting_window95;
+    uint32_t waiting_session95;
+    unsigned waited_header95;
+#endif
 #endif
 #endif
 #endif
@@ -1467,6 +1473,13 @@ static void stop_shared_audio(Projection *video, unsigned mask)
         if (mask & 1U)
             o50(85,4,channels->media_head,channels->pending[0]);
 #endif
+#ifdef OASIS_RING95
+        video->waiting_header95 = NULL;
+        if ((mask & 2U) && video->waited_header95) {
+            video->waited_header95=0;
+            OutputDebugStringW(L"O95 ring waited.\r\n");
+        }
+#endif
         i30_trial_channels_stop(channels, mask);
 #ifdef OASIS_PUBLISH66
         if (mask & 1U)
@@ -1523,6 +1536,9 @@ static MMRESULT submit_pcm(Projection *video, const uint8_t *pcm, DWORD size)
 
 static int release_audio_output(Projection *video)
 {
+#ifdef OASIS_RING95
+    video->waiting_header95=NULL;
+#endif
     video->audio_used = 0;
 #ifdef I30_PCM_BACKPRESSURE
     if (video->held_pcm) {
@@ -1885,6 +1901,20 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94) || I30_PLAYBACK_SLOTS != 4
 #error Only the PC52 four-slot guidance experiment may stage an output block
 #endif
+static const WAVEHDR *prompt_header95(const Projection *v, const I30TrialChannels *c)
+{
+    const I30Playback *out=v->audio_output;
+    if (!v->window || !v->audio_focused || v->output_preempted || v->goodbye_sent ||
+        !out || !out->handle || out->closing || out->reset_done ||
+        out->cursor>=I30_PLAYBACK_SLOTS || out->prepared!=(1U<<I30_PLAYBACK_SLOTS)-1U ||
+        !c || v->shared_audio!=c || c->ack_failed || c->audio.output_in_progress ||
+        c->audio.output_blocked || c->audio.queue.active || !c->audio.streaming[1] ||
+        c->audio.session[1]!=v->guidance_session || !prompt_path92(v,c) ||
+        c->pending[1]<PROMPT_DEPTH59-1U || c->pending[1]>PROMPT_DEPTH59 ||
+        c->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES) return NULL;
+    return &out->slots[out->cursor];
+}
+
 /* At full USB pressure, hand a single complete successor to the actual
  * WaveOut ring behind its current block. The serial device still consumes
  * 20 ms per block. A live, prepared, completed header is mandatory.
@@ -1892,15 +1922,8 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 static int stage95(const Projection *v, const I30TrialChannels *c, uint64_t now)
 {
     const I30Playback *out=v->audio_output;
-    if (!v->window || !c || c!=v->shared_audio || c->ack_failed || c->audio.output_in_progress ||
-        c->audio.output_blocked || c->audio.queue.active || !c->audio.streaming[1] ||
-        c->audio.session[1]!=v->guidance_session ||
-        !out || !out->handle || out->closing || out->reset_done ||
-        out->cursor>=I30_PLAYBACK_SLOTS || out->prepared!=(1U<<I30_PLAYBACK_SLOTS)-1U ||
-        v->output_preempted || !v->audio_focused || v->goodbye_sent ||
-        v->busy_deadline || !prompt_path92(v,c) || c->pending[1]!=PROMPT_DEPTH59 ||
-        c->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES || v->shared_audio_due<=now ||
-        v->shared_audio_due-now>SHARED_AUDIO_PERIOD_MS) return 0;
+    if (v->busy_deadline || !prompt_header95(v,c) || c->pending[1]!=PROMPT_DEPTH59 ||
+        v->shared_audio_due<=now || v->shared_audio_due-now>SHARED_AUDIO_PERIOD_MS) return 0;
     const unsigned mask=WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE;
     const unsigned tail=(out->cursor+I30_PLAYBACK_SLOTS-1U)%I30_PLAYBACK_SLOTS;
     for (unsigned i=0;i<I30_PLAYBACK_SLOTS;++i) {
@@ -1915,6 +1938,20 @@ static int stage95(const Projection *v, const I30TrialChannels *c, uint64_t now)
         if (state!=want) return 0;
     }
     return 1;
+}
+#endif
+
+#ifdef OASIS_RING95
+#if !defined(OASIS_PRIME95) || defined(I30_DEVICE_BUILD)
+#error Admission by header state is confined to the PC four-slot prompt trial
+#endif
+/* One serial sink, one output owner. A still-queued header cannot accept
+ * PCM. Do not create a mixer ticket just to have ce_wave reject it. Only
+ * the same unsubmitted head can resume normal cadence on actual completion. */
+static int same_header95(const Projection *v, const WAVEHDR *head)
+{
+    return head && v->waiting_header95==head && v->waiting_window95==v->window &&
+           v->waiting_session95==v->guidance_session;
 }
 #endif
 
@@ -1938,6 +1975,9 @@ static int start_shared_audio(Projection *video, unsigned stream, uint32_t sessi
         video->shared_audio_tick = GetTickCount();
     }
     if (i30_trial_channels_start(video->shared_audio, stream, session)) return 0;
+#ifdef OASIS_RING95
+    video->waiting_header95=NULL;
+#endif
     video->revoked_inflight &= ~(1U << stream);
 #ifdef OASIS_RESUME61
     /* Only a newly started music lease replenishes the renewal budget. */
@@ -2215,7 +2255,17 @@ static int pump_shared_audio(Projection *video)
 #ifdef OASIS_PROMPT92
     /* A driver retry gets exactly its existing attempt. Limit prompt-only
      * work to two elapsed periods per poll, including a partial head. */
+#ifdef OASIS_RING95
+    int prompt92 = prompt_only92(video,channels);
+    if (video->busy_deadline && !late_slot && video->waiting_header95) {
+        const WAVEHDR *head=prompt_header95(video,channels);
+        if (same_header95(video,head) &&
+            (head->dwFlags & (WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE))==(WHDR_PREPARED|WHDR_DONE))
+            prompt92=1;
+    }
+#else
     const int prompt92 = prompt_only92(video,channels);
+#endif
     if (prompt92) budget = 2U;
 #endif
 next_block:
@@ -2326,6 +2376,23 @@ next_block:
                      guide < I30_MIX_BLOCK_BYTES && !channels->pending[I30_MIX_GUIDANCE];
     if (!full && !tail)
         return 1;
+#ifdef OASIS_RING95
+    if (!late_slot && !tail && now>=video->shared_audio_due) {
+        const WAVEHDR *head=prompt_header95(video,channels);
+        if (head && (!video->busy_deadline || same_header95(video,head)) &&
+            (head->dwFlags & (WHDR_PREPARED|WHDR_DONE|WHDR_INQUEUE))==(WHDR_PREPARED|WHDR_INQUEUE) &&
+            i30_projection_surface()==video->window) {
+            if (!video->busy_deadline) video->busy_deadline=now+250U;
+            video->waited_header95=1;
+            video->waiting_header95=head;
+            video->waiting_session95=video->guidance_session;
+            video->waiting_window95=video->window;
+            return 1;
+        }
+    }
+    /* Actual WaveOut refusals always keep the original retry policy. */
+    video->waiting_header95=NULL;
+#endif
     int rendered;
 #ifdef OASIS_DEV49
     video->output_preempted = 0;

@@ -15,6 +15,9 @@ static CE_WCHAR pressure95(const Projection *v)
     if (c->tail_armed) return L'T';
     if (!prompt_path92(v,c)) return L'M';
     if (!v->waited95) return v->busy_deadline ? L'B' : L'N';
+#ifdef OASIS_RING95
+    if (v->busy_deadline && v->waiting_header95) return L'H';
+#endif
     if (v->busy_deadline) return L'W';
     return c->pending[1]>=PROMPT_DEPTH59 ? L'Q' : L'C';
 }

@@ -15,6 +15,24 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_late_serial_completion_at_full_prompt_pressure(self):
+        from check95_ring import trial,check,options
+        flags=options(True)+['-DOASIS_RING95']
+        self.run_arm('ce_flow94.c',*flags,'-DGUARDS94')
+        for wake,hold in ((48,80),(64,100),(4,140)):
+            for candidate in (False,True):
+                data=trial(self,wake,hold,candidate)
+                check(data,wake,hold)
+                expected=(12,4,14) if hold==140 else (40,40,128) if candidate else (13,5,18)
+                self.assertEqual(data[:3],expected)
+        for option,expected in (('-DPRIOR95=99',12),('-DREJECT94=2',40),('-DREJECT94=3',12)):
+            wake=4 if option=='-DPRIOR95=99' else 48
+            data=self.run_arm('ce_flow94.c',*flags,option,f'-DWAKE94={wake}','-DTRACE95')
+            self.assertEqual(data[:3],(40,40,128) if expected==40 else (12,4,14))
+            self.assertEqual(data[7:9],(0,0))
+            self.assertLessEqual(data[14],21)
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_two_wave_rejections_on_a_serial_prompt_ring(self):
         from check95_prime import options
         self.run_arm('ce_flow94.c',*options(True),'-DGUARDS94')
