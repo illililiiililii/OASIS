@@ -23,9 +23,25 @@ void Sleep(uint32_t ms)
     now+=WAKE94;
     waited+=WAKE94;
 }
+#ifdef OASIS_RETURNED96
+static unsigned resumed96;
+#endif
 static int service94(void *opaque)
 {
     Projection *v=opaque;
+#ifdef OASIS_RETURNED96
+    if (v->returned96) {
+        ++resumed96;
+        /* The test's serial clock is independent of the DUT header checks. */
+        if (v->priming95 || !v->busy_deadline || v->waiting_header95 || !waited ||
+            now<end93 || !end93 || !v->shared_audio || v->shared_audio->pending[1]!=8 ||
+            v->shared_audio->audio.queue.used[1]!=I30_MIX_BLOCK_BYTES) return 0;
+        for (unsigned i=0;i<4;++i)
+            if (free93[i]>now || (device.slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
+                                  (WHDR_DONE|WHDR_PREPARED)) return 0;
+        return poll92(v);
+    }
+#endif
 #ifdef OASIS_PRIME95
     if (v->priming95) {
 #ifdef TRACE95
@@ -127,6 +143,43 @@ static int check_start96(Projection *original)
         c.pending[1]=8;
         v.busy_deadline=420;
         if (prime_prompt96(&v,&c,312)) return 67;
+#ifdef OASIS_RETURNED96
+        const WAVEHDR *head=&out.slots[i];
+        v.shared_audio_time=360;
+        v.shared_audio_tick=860;
+        v.shared_audio_due=361;
+        if (returned_pair96(&v,&c,head,340,420,860)) return 69;
+        out.slots[(i+2)%4].dwFlags=WHDR_PREPARED|WHDR_DONE;
+        if (returned_pair96(&v,&c,head,340,420,860)) return 70;
+        out.slots[(i+3)%4].dwFlags=WHDR_PREPARED|WHDR_DONE;
+        if (!returned_pair96(&v,&c,head,340,420,860) ||
+            returned_pair96(&v,&c,head,340,420,920) ||
+            returned_pair96(&v,&c,head,361,420,860) ||
+            returned_pair96(&v,&c,head,340,421,860) ||
+            returned_pair96(&v,&c,&out.slots[(i+1)%4],340,420,860)) return 71;
+#define NO_RETURN96(field,value,reset) do { field=(value); \
+    if (returned_pair96(&v,&c,head,340,420,860)) return 72; field=(reset); } while(0)
+        for (unsigned j=0;j<4;++j) {
+            NO_RETURN96(out.slots[j].dwFlags,WHDR_PREPARED|WHDR_INQUEUE|WHDR_DONE,WHDR_PREPARED|WHDR_DONE);
+            NO_RETURN96(out.slots[j].dwFlags,WHDR_DONE,WHDR_PREPARED|WHDR_DONE);
+        }
+        NO_RETURN96(out.closing,1,0);
+        NO_RETURN96(v.audio_focused,0,1);
+        NO_RETURN96(v.output_preempted,1,0);
+        NO_RETURN96(v.waiting_header95,head,NULL);
+        NO_RETURN96(v.returned96,head,NULL);
+        NO_RETURN96(v.priming95,1,0);
+        NO_RETURN96(v.window,(CE_HANDLE)2,(CE_HANDLE)1);
+        NO_RETURN96(v.guidance_session,38,37);
+        NO_RETURN96(v.shared_audio_due,380,361);
+        NO_RETURN96(c.pending[1],7,8);
+        NO_RETURN96(c.pending[0],1,0);
+        NO_RETURN96(c.ack_failed,1,0);
+        NO_RETURN96(c.tail_armed,1,0);
+        NO_RETURN96(c.audio.queue.used[1],I30_MIX_BLOCK_BYTES-4,I30_MIX_BLOCK_BYTES);
+#undef NO_RETURN96
+        v.shared_audio_due=340;
+#endif
         v.busy_deadline=0;
     }
 #endif
@@ -336,10 +389,18 @@ int exercise(void)
         const unsigned before=now;
 #ifdef TRACE95
         const unsigned old_prime=primed95,old_service=serviced;
+#ifdef OASIS_RETURNED96
+        const unsigned old_resumed=resumed96;
+#endif
 #endif
         if (!room(&v)) return 3;
 #ifdef TRACE95
-        const unsigned calls=serviced-old_service+primed95-old_prime;
+        unsigned calls=serviced-old_service+primed95-old_prime;
+#ifdef OASIS_RETURNED96
+        if (resumed96-old_resumed>1 || (resumed96>old_resumed &&
+            (serviced==old_service || primed95==old_prime))) return 68;
+        calls+=resumed96-old_resumed;
+#endif
         if (calls>long_poll95) long_poll95=calls;
         if (calls>21 || primed95-old_prime>1) return 41;
 #endif
@@ -378,6 +439,9 @@ int exercise(void)
     r[9]=delays; r[10]=waited; r[11]=longest; r[12]=last_lag;
 #ifdef TRACE95
     r[13]=primed95; r[14]=long_poll95;
+#ifdef OASIS_RETURNED96
+    r[15]=resumed96;
+#endif
 #endif
     if (!guidance_message(&v,0,STOP,stop,sizeof(stop)) || v.shared_audio->pending[1]) return 10;
     return 0;

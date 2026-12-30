@@ -194,6 +194,9 @@ typedef struct Projection {
 #error PC prompt prime requires a prepared WaveOut slot
 #endif
     unsigned priming95;
+#ifdef OASIS_RETURNED96
+    const WAVEHDR *returned96;
+#endif
 #ifdef OASIS_RING95
     const WAVEHDR *waiting_header95;
     CE_HANDLE waiting_window95;
@@ -2427,7 +2430,21 @@ next_block:
     if (first_pair && !video->busy_deadline)
         video->shared_audio_due = now;
 #endif
+#ifdef OASIS_RETURNED96
+    /* An observed hardware completion is distinct from an ordinary timer
+     * retry. Consume its one-shot token even if this attempt is refused.
+     * Do not advance the mixer, the clock or the original busy deadline. */
+    const WAVEHDR *returned=video->returned96;
+    video->returned96=NULL;
+    const int notified96=returned && !late_slot && video->busy_deadline>now &&
+        video->shared_audio_due==now+1U && returned==prompt_header95(video,channels) &&
+        (returned->dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))==(WHDR_DONE|WHDR_PREPARED) &&
+        i30_projection_surface()==video->window;
+#endif
     if (now < video->shared_audio_due
+#ifdef OASIS_RETURNED96
+        && !notified96
+#endif
 #ifdef OASIS_AHEAD96
         && !(prompt92 && ahead96(video,channels,now) &&
              (video->priming95 ? prime_prompt96(video,channels,now) :

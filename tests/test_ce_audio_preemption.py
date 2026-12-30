@@ -15,6 +15,19 @@ CC = Path(os.environ.get('LOCALAPPDATA', '')) / 'i30-phase5-tools/arm-gnu-14.2/b
 
 class AudioPreemption(unittest.TestCase):
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_two_predecessors_actually_returned_once(self):
+        from check96_start import FLAGS,trial,validate
+        from check96_returned import AHEAD,PAIR
+        self.run_arm('ce_flow94.c',*FLAGS,AHEAD,PAIR,'-DGUARDS94')
+        for wake,n,accepted,events in ((48,3,40,1),(64,3,40,1),(48,4,13,1),(48,99,13,1),
+                                       (48,1,40,0),(16,3,40,0)):
+            data=trial(self,wake,AHEAD,PAIR,f'-DREJECT94={n}')
+            row=validate(data[:31],wake,0)
+            self.assertEqual((row['accepted'],row['driver_full'],data[-1]),(accepted,0,events))
+            if accepted==13:
+                self.assertEqual((row['credits'],row['blocks'],row['remaining']),(5,17,16384))
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_first_serial_header_has_time_to_finish(self):
         from check96_start import FLAGS,trial,validate
         delay='-DOASIS_AHEAD96'
@@ -511,7 +524,10 @@ class AudioPreemption(unittest.TestCase):
             if source == 'ce_flow94.c':
                 result=struct.unpack('<13I',cpu.mem_read(0x10a000,52))
                 if '-DTRACE95' in defines:
-                    return result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack('<16I',cpu.mem_read(0x10a100,64))
+                    trace=result+struct.unpack('<2I',cpu.mem_read(0x10a034,8))+struct.unpack('<16I',cpu.mem_read(0x10a100,64))
+                    if '-DOASIS_RETURNED96' in defines:
+                        return trace+struct.unpack('<I',cpu.mem_read(0x10a03c,4))
+                    return trace
                 return result
             if source == 'ce_prompt92.c':
                 if '-DOASIS_TEST_SLOTS93' in defines:

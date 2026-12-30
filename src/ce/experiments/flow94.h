@@ -32,6 +32,30 @@ static int pending_write95(const Projection *v, const I30TrialChannels *c, uint3
 }
 #endif
 
+#ifdef OASIS_RETURNED96
+#if !defined(OASIS_AHEAD96) || defined(I30_DEVICE_BUILD) || I30_PLAYBACK_SLOTS != 4
+#error Returned-header observation is for the PC four-slot guidance owner only
+#endif
+/* A serial sink can return both older buffers during the same late wake.
+ * A refusal on the still-owned mixer head consumes the ordinary poll. Spend
+ * one of the remaining polls on that observed transition, at most once. */
+static int returned_pair96(const Projection *v, const I30TrialChannels *c,
+                           const WAVEHDR *head, uint64_t due, uint64_t deadline,
+                           uint32_t tick)
+{
+    if (!head || v->waiting_header95 || v->priming95 || v->returned96 ||
+        v->shared_audio_due!=v->shared_audio_time+1U || v->busy_deadline!=deadline ||
+        prompt_header95(v,c)!=head || c->pending[1]!=PROMPT_DEPTH59 ||
+        !pending_write95(v,c,tick) ||
+        due>v->shared_audio_time+(uint32_t)(tick-v->shared_audio_tick) ||
+        i30_projection_surface()!=v->window) return 0;
+    for (unsigned i=0;i<4;++i)
+        if ((v->audio_output->slots[i].dwFlags&(WHDR_DONE|WHDR_PREPARED|WHDR_INQUEUE))!=
+            (WHDR_DONE|WHDR_PREPARED)) return 0;
+    return 1;
+}
+#endif
+
 static int room94(Projection *v, unsigned flags, unsigned code,
                   const uint8_t *msg, unsigned size, I30ReadPoll service)
 {
@@ -45,6 +69,10 @@ static int room94(Projection *v, unsigned flags, unsigned code,
     const uint32_t session=v->guidance_session;
     CE_HANDLE window=v->window;
     uint32_t start=GetTickCount();
+#ifdef OASIS_RETURNED96
+    const WAVEHDR *head96=NULL;
+    uint64_t due96=0,deadline96=0;
+#endif
     /* A 1024-sample prompt crosses up to four 320-sample mixer periods.
      * One final 4 ms poll can move the head into the newly freed slot. */
     for (unsigned n=0;n<21;++n) {
@@ -74,9 +102,32 @@ static int room94(Projection *v, unsigned flags, unsigned code,
          * same 21 service opportunities before the first scheduler wait.
          * The pump rechecks the live header and presentation owner. */
         if (!n && prime_prompt96(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick))) {
+#ifdef OASIS_RETURNED96
+            /* Only arm from two queued predecessors and two free successors.
+             * A refused prime must leave this exact cursor in place. */
+            if (ahead96(v,c,v->shared_audio_time+(uint32_t)(start-v->shared_audio_tick)) &&
+                (out->slots[(out->cursor+2U)%4U].dwFlags&WHDR_INQUEUE)) {
+                head96=&out->slots[out->cursor];
+                due96=v->shared_audio_due;
+            }
+#endif
             v->priming95=1;
             int ok=service(v);
             v->priming95=0;
+            if (!ok) return 0;
+#ifdef OASIS_RETURNED96
+            deadline96=v->busy_deadline;
+            if (!deadline96) head96=NULL;
+#endif
+            continue;
+        }
+#endif
+#ifdef OASIS_RETURNED96
+        if (head96 && n>1 && returned_pair96(v,c,head96,due96,deadline96,GetTickCount())) {
+            v->returned96=head96;
+            head96=NULL;
+            int ok=service(v);
+            v->returned96=NULL;
             if (!ok) return 0;
             continue;
         }

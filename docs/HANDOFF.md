@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [PC52 USB 안내 반환 후보](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 48/64ms 재개와 연속 3회 거절을 모의시험에서 회복했다. live18과 실제 연결은 별도다.
+
 - 91 · [ARM 페이지 전수 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) panel28, 703,186,156회 불일치 0. 첫 현위치 시계 192픽셀 차이로 전체 화면 비교는 실패.
 
 - 2026-12-30 13시 40분 KST · 사용자 지시로 91과 30분 예약 재개. 이후 사용자가 “이동”을 직접 지시하면 작업과 예약을 일시정지하고 인계 저장 후 PC 절전. 이전 지시 인용이나 조건 설명으로 절전하지 않는다. live18 창 유지, USB 실폰 미인식. 기존 panel27 중단분은 제외하고 28에서 원 경로 검산.
