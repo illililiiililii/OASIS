@@ -1,5 +1,7 @@
 # 다음 작업
 
+- fm118ce2의 fm118.json·clock89.json·화면을 대조. deep121 사전 검사 통과와 CE 미실행 확인 뒤 전용 장치 8헤더 시험.
+
 - refill120ce1 정상 종료 확인 뒤 check117_voice compare120 1 실행. 미결과·무음·ACK·30장 기록 후 PC63 FM1182의 튜너 보고와 홈 수신 경계 확인.
 
 - PC63 FM1181 실패는 유지. PC49 비교 종료. refill120ce1 결과 확인 후 다음은 튜너·홈 양측 계측을 갖춘 check118_fm run 2.

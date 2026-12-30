@@ -1,0 +1,357 @@
+{
+  "refill120": true,
+  "synthetic": true,
+  "physical": false,
+  "matched_frames": 30,
+  "before": {
+    "queue_ms": [
+      0.0,
+      0.0,
+      2.655
+    ],
+    "transfer_ms": [
+      0.488,
+      0.549,
+      6.226
+    ],
+    "return_ms": [
+      6.958,
+      15.747,
+      291.687
+    ],
+    "total_ms": [
+      10.284,
+      16.602,
+      292.206
+    ],
+    "prompt_span_ms": 295.396,
+    "waveout_zero_ms": 36.032,
+    "dma_zero_ms": 36.009,
+    "output_zero_ms": 36.042,
+    "frames_during_guidance_tail": 4,
+    "first_last_video_ms": 4394.928,
+    "max_video_gap_ms": 272.308,
+    "max_video_ack_ms": 316.589,
+    "media_bytes": 0,
+    "guidance_bytes": 133120,
+    "idle_requests": 90,
+    "pending": 0,
+    "failed_reads": 2,
+    "goodbye_ms": 51.697,
+    "post_dma_peak": 545,
+    "active": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ]
+  },
+  "after": {
+    "queue_ms": [
+      0.0,
+      0.0,
+      2.502
+    ],
+    "transfer_ms": [
+      0.488,
+      0.641,
+      3.326
+    ],
+    "return_ms": [
+      6.958,
+      13.794,
+      288.513
+    ],
+    "total_ms": [
+      9.033,
+      14.359,
+      289.062
+    ],
+    "prompt_span_ms": 295.396,
+    "waveout_zero_ms": 36.032,
+    "dma_zero_ms": 36.009,
+    "output_zero_ms": 36.042,
+    "frames_during_guidance_tail": 4,
+    "first_last_video_ms": 4381.256,
+    "max_video_gap_ms": 265.259,
+    "max_video_ack_ms": 329.803,
+    "media_bytes": 0,
+    "guidance_bytes": 133120,
+    "idle_requests": 94,
+    "pending": 0,
+    "failed_reads": 2,
+    "goodbye_ms": 51.697,
+    "post_dma_peak": 545,
+    "active": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ]
+  },
+  "signal": {
+    "peer": {
+      "mode": "done",
+      "decisions": [
+        [
+          "startup",
+          6,
+          20467876,
+          0
+        ],
+        [
+          "request",
+          1,
+          20489485,
+          3
+        ],
+        [
+          "rejoin",
+          6,
+          20515545,
+          7
+        ]
+      ],
+      "prompt": [
+        [
+          20489525,
+          3
+        ],
+        [
+          20490196,
+          3
+        ],
+        [
+          20490867,
+          3
+        ],
+        [
+          20491538,
+          3
+        ],
+        [
+          20492209,
+          3
+        ],
+        [
+          20492880,
+          3
+        ],
+        [
+          20502411,
+          5
+        ],
+        [
+          20504156,
+          5
+        ],
+        [
+          20504827,
+          5
+        ],
+        [
+          20505498,
+          5
+        ],
+        [
+          20506170,
+          5
+        ],
+        [
+          20506841,
+          5
+        ]
+      ],
+      "physical": false,
+      "automatic_resume_tested": false
+    },
+    "discovery_ms": [
+      1290,
+      1000
+    ],
+    "channels": [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "video_au_digest": "c9551db4485e39412daf59e30ab2fe9f1c4e68cbe1c220f65bb3de19538d76e5",
+    "video_during_prompt_and_tail": 4,
+    "clock_hz": 32768,
+    "guide_intervals": [
+      {
+        "queue": 82.0,
+        "transfer": 109.0,
+        "return": 228.0,
+        "total": 419.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 56.0,
+        "return": 483.0,
+        "total": 539.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 41.0,
+        "return": 421.0,
+        "total": 462.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 18.0,
+        "return": 430.0,
+        "total": 448.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 20.0,
+        "return": 445.0,
+        "total": 465.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 18.0,
+        "return": 9454.0,
+        "total": 9472.0
+      },
+      {
+        "queue": 45.0,
+        "transfer": 60.0,
+        "return": 1609.0,
+        "total": 1714.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 279.0,
+        "total": 296.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 17.0,
+        "return": 459.0,
+        "total": 476.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 22.0,
+        "return": 424.0,
+        "total": 446.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 16.0,
+        "return": 555.0,
+        "total": 571.0
+      },
+      {
+        "queue": 0.0,
+        "transfer": 54.0,
+        "return": 525.0,
+        "total": 579.0
+      }
+    ],
+    "guide": 12,
+    "video": 30,
+    "goodbye": true,
+    "max_ack_ticks": {
+      "3": 10807,
+      "6": 9472
+    },
+    "phase_loss": 1,
+    "waveout": {
+      "rate": 44100,
+      "frames": 21504,
+      "peak": 2201,
+      "hits20ms": [
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "internal_zero_frames": 1589,
+      "internal_zero_ms": 36.032,
+      "span_ms": 295.442,
+      "sha256": "4878639caa465f9a5a1c84dfd35063d48c3c3e64c948484cf39670129c75104a"
+    },
+    "dma": {
+      "rate": 44100,
+      "frames": 33280,
+      "peak": 2200,
+      "hits20ms": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "internal_zero_frames": 1588,
+      "internal_zero_ms": 36.009,
+      "span_ms": 295.42,
+      "sha256": "4855270249841190ef07f2cf040c47795f9afa13692417f1f4594759a9818f0e"
+    },
+    "post_dma": {
+      "rate": 48000,
+      "frames": 36222,
+      "peak": 545,
+      "hits20ms": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "internal_zero_frames": 1730,
+      "internal_zero_ms": 36.042,
+      "span_ms": 295.396,
+      "sha256": "9a5389df3cd9c87536618104c81ec2ac0227196228cc0bb9d4a47c1b104d442b"
+    }
+  }
+}
