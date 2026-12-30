@@ -1,0 +1,183 @@
+{
+  "grouping": true,
+  "helper": "1eb55bdf5cb93224c7f32fc762249a6553dfa11e5e349b773a1154773b8f1c03",
+  "frames_per_row": 72,
+  "presented_per_row": 72,
+  "sessions_per_row": 3,
+  "i420": "a1f4ea5d1475c1d2ee3b80784646e373c50555c6f15517a15c5f5cc9d5bc9b21",
+  "uyvy": "57f9b49e0731de5f61c5d03963a6ee24569f8b7f24ed8c634bd6c9644f9fe1ac",
+  "medians": {
+    "arm_ms": [
+      2275.83735,
+      1144.68515
+    ],
+    "cpu_ms": [
+      1664.0625,
+      570.3125
+    ],
+    "paint_ms": [
+      1704.4402,
+      542.3079
+    ],
+    "decode_ms": [
+      106.2782,
+      105.64224999999999
+    ],
+    "service_ms": [
+      1133.5893999999998,
+      407.45029999999997
+    ],
+    "total_ms": [
+      4498.5653,
+      2616.56325
+    ],
+    "total_cpu_ms": [
+      3031.25,
+      1304.6875
+    ],
+    "callbacks_ms": [
+      2838.0296,
+      949.7582
+    ]
+  },
+  "initial": {
+    "handles": 241,
+    "threads": 15,
+    "private": 477450240
+  },
+  "rows": [
+    {
+      "native": false,
+      "arm_ms": 2366.4895,
+      "cpu_ms": 1765.625,
+      "paint_ms": 1852.7712,
+      "total_ms": 4821.3453,
+      "total_cpu_ms": 3218.75,
+      "callbacks_ms": 3065.3063,
+      "decode_ms": 117.4832,
+      "service_ms": 1212.5351,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 478212096
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 1213.2809,
+      "cpu_ms": 609.375,
+      "paint_ms": 640.9317,
+      "total_ms": 2831.6488,
+      "total_cpu_ms": 1390.625,
+      "callbacks_ms": 1112.9526,
+      "decode_ms": 127.9614,
+      "service_ms": 472.0209,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 478490624
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 1139.2824,
+      "cpu_ms": 531.25,
+      "paint_ms": 543.91,
+      "total_ms": 2563.4384,
+      "total_cpu_ms": 1140.625,
+      "callbacks_ms": 953.814,
+      "decode_ms": 113.939,
+      "service_ms": 409.904,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477974528
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2215.7541,
+      "cpu_ms": 1671.875,
+      "paint_ms": 1667.4669,
+      "total_ms": 4532.3911,
+      "total_cpu_ms": 3000.0,
+      "callbacks_ms": 2790.9055,
+      "decode_ms": 115.0528,
+      "service_ms": 1123.4386,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477712384
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 1077.8788,
+      "cpu_ms": 500.0,
+      "paint_ms": 494.5673,
+      "total_ms": 2502.6256,
+      "total_cpu_ms": 1265.625,
+      "callbacks_ms": 881.5873,
+      "decode_ms": 97.3455,
+      "service_ms": 387.02,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477696000
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2335.9206,
+      "cpu_ms": 1656.25,
+      "paint_ms": 1741.4135,
+      "total_ms": 4464.7395,
+      "total_cpu_ms": 3062.5,
+      "callbacks_ms": 2885.1537,
+      "decode_ms": 97.5036,
+      "service_ms": 1143.7402,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 478834688
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2111.2135,
+      "cpu_ms": 1531.25,
+      "paint_ms": 1558.0064,
+      "total_ms": 4076.2691,
+      "total_cpu_ms": 2843.75,
+      "callbacks_ms": 2573.3117,
+      "decode_ms": 96.8179,
+      "service_ms": 1015.3053,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 479113216
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 1150.0879,
+      "cpu_ms": 625.0,
+      "paint_ms": 540.7058,
+      "total_ms": 2669.6881,
+      "total_cpu_ms": 1343.75,
+      "callbacks_ms": 945.7024,
+      "decode_ms": 92.2617,
+      "service_ms": 404.9966,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 477999104
+      }
+    }
+  ],
+  "after": {
+    "handles": 243,
+    "threads": 17,
+    "private": 477999104
+  }
+}

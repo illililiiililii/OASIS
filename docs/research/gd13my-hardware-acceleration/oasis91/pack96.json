@@ -1,0 +1,146 @@
+{
+  "helper": "1eb55bdf5cb93224c7f32fc762249a6553dfa11e5e349b773a1154773b8f1c03",
+  "frames_per_row": 72,
+  "presented_per_row": 69,
+  "sessions_per_row": 3,
+  "i420": "a1f4ea5d1475c1d2ee3b80784646e373c50555c6f15517a15c5f5cc9d5bc9b21",
+  "uyvy": "57f9b49e0731de5f61c5d03963a6ee24569f8b7f24ed8c634bd6c9644f9fe1ac",
+  "medians": {
+    "arm_ms": [
+      2137.13385,
+      2088.89045
+    ],
+    "cpu_ms": [
+      1570.3125,
+      1507.8125
+    ],
+    "paint_ms": [
+      1667.00225,
+      1488.71615
+    ],
+    "decode_ms": [
+      120.61515,
+      102.65334999999999
+    ],
+    "service_ms": [
+      1113.67255,
+      1028.82245
+    ]
+  },
+  "initial": {
+    "handles": 241,
+    "threads": 15,
+    "private": 477720576
+  },
+  "rows": [
+    {
+      "native": false,
+      "arm_ms": 2252.2253,
+      "cpu_ms": 1531.25,
+      "paint_ms": 1705.2459,
+      "decode_ms": 126.2538,
+      "service_ms": 1107.7596,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 476925952
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 2074.3894,
+      "cpu_ms": 1546.875,
+      "paint_ms": 1496.897,
+      "decode_ms": 96.5614,
+      "service_ms": 990.8084,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477802496
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 2130.7681,
+      "cpu_ms": 1468.75,
+      "paint_ms": 1576.1635,
+      "decode_ms": 115.5183,
+      "service_ms": 1096.7489,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477708288
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2125.9896,
+      "cpu_ms": 1609.375,
+      "paint_ms": 1681.9573,
+      "decode_ms": 121.0128,
+      "service_ms": 1096.1676,
+      "resources": {
+        "handles": 241,
+        "threads": 15,
+        "private": 477458432
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 2103.3915,
+      "cpu_ms": 1468.75,
+      "paint_ms": 1472.8955,
+      "decode_ms": 98.3778,
+      "service_ms": 1011.4264,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 477786112
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2118.193,
+      "cpu_ms": 1640.625,
+      "paint_ms": 1652.0472,
+      "decode_ms": 120.2175,
+      "service_ms": 1119.5855,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 477925376
+      }
+    },
+    {
+      "native": false,
+      "arm_ms": 2148.2781,
+      "cpu_ms": 1531.25,
+      "paint_ms": 1615.6373,
+      "decode_ms": 104.1651,
+      "service_ms": 1121.3115,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 476266496
+      }
+    },
+    {
+      "native": true,
+      "arm_ms": 2070.6278,
+      "cpu_ms": 1546.875,
+      "paint_ms": 1480.5353,
+      "decode_ms": 106.9289,
+      "service_ms": 1046.2185,
+      "resources": {
+        "handles": 243,
+        "threads": 17,
+        "private": 478343168
+      }
+    }
+  ],
+  "after": {
+    "handles": 243,
+    "threads": 17,
+    "private": 478343168
+  }
+}

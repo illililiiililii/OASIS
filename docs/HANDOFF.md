@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [PC 가상 DSP 매핑](research/gd13my-hardware-acceleration/oasis91/VIDEO.md)에서 72장 검증 포함 중앙값 4.499→2.617초. 사용자 창에는 미적용.
+
 - 91 · [pages1 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 완료. 절전 전후 실행 순서별로 개선 방향이 달라 사용자 창 적용 보류. PC52 시나리오는 별도 진행 중.
 
 - 2026-12-30 18시 52분 KST · 이동 종료 후 사용자 요청으로 91 개발과 기존 30분 예약 ACTIVE. live18 응답 확인, USB 실폰 미인식. panel32 중단분은 제외하고 panel33 시작. [12번 Windows 경로 변경](research/gd13my-hardware-acceleration/oasis91/AUDIO.md) 확인.

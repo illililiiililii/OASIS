@@ -100,12 +100,25 @@ class Planar:
             raise ValueError('unconsumed video')
 
 
-def ranges(guest, va, size, write=False, *, pages=None):
+def ranges(guest, va, size, write=False, *, pages=None, group=False):
     """Map each live page on the stopped ARM thread, then coalesce adjacent RAM."""
     if va < 4096 or not 0 < size <= INPUT + OUTPUT or va+size > 1 << 32:
         raise ValueError('guest range')
     cpu = guest.cpu
     cpsr = cpu.reg_read(UC_ARM_REG_CPSR)
+    if group and pages is not None:
+        raise ValueError('conflicting page readers')
+    if group and size>32768:
+        from range96_pc import RangeRegisters
+        view=RangeRegisters(cpu)
+        try:
+            return _pages(guest,view,cpsr,va,size,write,None)
+        finally:
+            view.finish(cpsr)
+    return _pages(guest,cpu,cpsr,va,size,write,pages)
+
+
+def _pages(guest,cpu,cpsr,va,size,write,pages):
     result = []
     while size:
         length = min(4096-(va & 4095), size)
@@ -152,7 +165,7 @@ def disjoint(*buffers):
 
 class VideoDevice:
     def __init__(self, guest, fixture, *, desktop=False, color=False, native=False, packed=False,
-                 direct_desktop=False, page_trial=False, plane_trial=False):
+                 direct_desktop=False, page_trial=False, plane_trial=False, pack_trial=False, group_trial=False):
         # The desktop opts in to just the synchronous pinned UYVY producer.
         # The BGRA experiment and the offline digest path remain separate.
         if (not __debug__ or (color and desktop and not direct_desktop) or
@@ -163,6 +176,11 @@ class VideoDevice:
                 (fixture.anchor,fixture.service,fixture.mailbox,fixture.color) !=
                 (4232,4096,12304,12336 if color else 0)):
             raise ValueError('unreviewed video fixture')
+        if group_trial and (not pack_trial or desktop):
+            raise ValueError('offline packed video only')
+        self.group_trial=group_trial
+        if pack_trial and not plane_trial:
+            raise ValueError('separate packed PC planes required')
         if plane_trial and (not packed or page_trial):
             raise ValueError('isolated packed transfer required')
         self.plane_trial = plane_trial
@@ -177,7 +195,11 @@ class VideoDevice:
         if color:
             if packed:
                 from pc92_color import uyvy, uyvy_desktop
-                self.convert = uyvy_desktop if desktop else uyvy
+                if pack_trial:
+                    from pack96_pc import packer
+                    self.convert=packer()
+                else:
+                    self.convert = uyvy_desktop if desktop else uyvy
             elif native:
                 from color92_pc import native as compiled
                 self.convert = compiled()
@@ -198,7 +220,9 @@ class VideoDevice:
         self.disposed = False
 
     def mapping(self,va,size,write=False):
-        return ranges(self.guest,va,size,write,pages=self.pages)
+        if self.group_trial and (self.disposed or self.thread!=get_ident()):
+            raise RuntimeError('inactive PC video mapping')
+        return ranges(self.guest,va,size,write,pages=self.pages,group=self.group_trial)
 
     def bind(self, cpu, lr):
         if self.disposed or cpu is not self.guest.cpu or self.thread != get_ident():
