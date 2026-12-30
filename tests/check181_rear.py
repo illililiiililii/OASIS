@@ -33,12 +33,17 @@ def overlay(image,parts,sectors,app,mode,proof):
                        renderer=renderer),files|{NAV:bytes.fromhex(FOOTER[1])})
 
 
-def audit(folder):
+def audit(folder,*,original_notice=False):
     meta=json.loads((folder/'input89.json').read_bytes())
     old=json.loads((CONTROL/'input89.json').read_bytes())
     assert meta.keys()==old.keys() and [k for k in meta if meta[k]!=old[k]]==['layout_proof']
     layout=meta['layout_proof']
-    assert layout['notice178']==MEDIA95 and layout['result']==PINS[MEDIA95]
+    if original_notice:
+        assert folder.parent.name.startswith('rear187')
+        assert layout==old['layout_proof']|{'renderer':layout['renderer']}
+        assert layout['result']==MEDIA95 and 'notice178' not in layout
+    else:
+        assert layout['notice178']==MEDIA95 and layout['result']==PINS[MEDIA95]
     assert layout['renderer']['trial']==FOOTER[1] and not meta['physical']
     result={}
     for name,path in [('pc52',CONTROL),('pc64',folder)]:
