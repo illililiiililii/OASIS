@@ -1,0 +1,88 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "automatic_resume_tested": false,
+  "profile": "ninepacket139",
+  "slots": 9,
+  "equal_lcd": 30,
+  "control": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 448.547,
+    "last_active_dma_ms": 684.113,
+    "stop_ms": 420.471,
+    "reset_ms": 778.473,
+    "rejoin_ms": 663.3,
+    "last_active_to_rejoin_ms": -20.813,
+    "reset_to_rejoin_ms": -115.173,
+    "active_batches": 6,
+    "internal_zero_ms": 0.0,
+    "signal_ms": 239.979,
+    "max_ack_ms": 175.812,
+    "max_video_gap_ms": 299.683,
+    "descriptor_count": 8,
+    "zero_based_last_frame": 27723,
+    "trailing_silent_frames_in_batch": 1396,
+    "completion_poll_lag_ms": 1.19,
+    "model_signal_end_ms": [
+      651.215,
+      651.276
+    ],
+    "model_end_to_rejoin_ms": [
+      12.024,
+      12.085
+    ],
+    "dma_span_ms": 240.0,
+    "waveout_zero_ms": 0.0
+  },
+  "trial": {
+    "read_errors_before_during_after": [
+      2,
+      0,
+      0
+    ],
+    "first_active_dma_ms": 450.623,
+    "last_active_dma_ms": 686.157,
+    "stop_ms": 471.802,
+    "reset_ms": 780.487,
+    "rejoin_ms": 771.79,
+    "last_active_to_rejoin_ms": 85.632,
+    "reset_to_rejoin_ms": -8.698,
+    "active_batches": 6,
+    "internal_zero_ms": 0.0,
+    "signal_ms": 239.979,
+    "max_ack_ms": 190.369,
+    "max_video_gap_ms": 287.109,
+    "descriptor_count": 8,
+    "zero_based_last_frame": 27723,
+    "trailing_silent_frames_in_batch": 1396,
+    "completion_poll_lag_ms": 1.19,
+    "model_signal_end_ms": [
+      653.259,
+      653.32
+    ],
+    "model_end_to_rejoin_ms": [
+      118.469,
+      118.53
+    ],
+    "dma_span_ms": 240.0,
+    "waveout_zero_ms": 0.0
+  },
+  "control_video": {
+    "positive_present_count": 30,
+    "cumulative_ms": 1816.194,
+    "during": 3,
+    "frame_span_ms": 4376.282,
+    "max_video_ack_ms": 324.005
+  },
+  "trial_video": {
+    "positive_present_count": 30,
+    "cumulative_ms": 1809.296,
+    "during": 4,
+    "frame_span_ms": 4263.916,
+    "max_video_ack_ms": 323.151
+  }
+}
