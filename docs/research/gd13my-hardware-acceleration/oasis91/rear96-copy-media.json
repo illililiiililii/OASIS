@@ -1,0 +1,39 @@
+[
+  {
+    "profile": "enhanced",
+    "draw": "3574c5c8e9efb8452c2a9369f3442fcc6cacbaadd6d469dca417ba18028fe94e",
+    "verdict": "FAIL incomplete stock camera foreground",
+    "first_dma": 62399,
+    "owner": 59081,
+    "to_message": 7224,
+    "message_to_copy": 5264,
+    "copy_start": 71569,
+    "copy_end": 73464,
+    "copy_ticks": 1895,
+    "full": 75507,
+    "overlap": [
+      {
+        "seq": 4,
+        "edge": "dma",
+        "elapsed": 792,
+        "copied": [
+          392,
+          0
+        ],
+        "warning": 8005,
+        "guide": 15144
+      },
+      {
+        "seq": 4,
+        "edge": "w1c",
+        "elapsed": 813,
+        "copied": [
+          395,
+          96
+        ],
+        "warning": 8005,
+        "guide": 15203
+      }
+    ]
+  }
+]

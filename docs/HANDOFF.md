@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · 원래 A010 개선형 26M 대조에서 내부 배치만 바꿔 13.945282→2.304291초. rear97-pair.json과 CAMERA.md 참조. astra92/rear96matcheda010undobase1.out에서 Matched96A010UndoBase26을 진행 중이다. 중복 실행 금지.
+
 - OASIS 91 · ARM DSP 프레임 후보에서 입력 가시성 및 종료 증거 오류값을 거부한다. lease97.json과 VIDEO.md 참고.
 
 - OASIS 91 · VEHICLE.md에 .061 차량 입력 표와 제조사 자료, 35개 외 확장 후보를 추가했다. 차량 신호 송신·실물 확인 없음.

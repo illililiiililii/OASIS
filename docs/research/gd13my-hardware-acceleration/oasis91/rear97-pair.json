@@ -1,0 +1,56 @@
+{
+  "physical": false,
+  "original": {
+    "home_enter": 23048165,
+    "before_R_free_bytes": 113848320,
+    "minimum_sampled_free_bytes_during_R": 113053696,
+    "dma": 66850,
+    "first_sector": 427419,
+    "last_sector": 435622,
+    "owner": 444308,
+    "copy_start": 455629,
+    "copy_ticks": 1875,
+    "after_last_sector": 21337,
+    "first": 456959,
+    "full": 456959,
+    "black_dma": 119,
+    "first8": "FAIL missing acquisition evidence",
+    "host_s": 22.50318,
+    "thread_cpu_s": 20.8125
+  },
+  "media": {
+    "home_enter": 17850470,
+    "before_R_free_bytes": 113848320,
+    "minimum_sampled_free_bytes_during_R": 113045504,
+    "dma": 62399,
+    "first_sector": 20258,
+    "last_sector": 28647,
+    "owner": 59081,
+    "copy_start": 71569,
+    "copy_ticks": 1895,
+    "after_last_sector": 46860,
+    "first": 72361,
+    "full": 75507,
+    "black_dma": 3,
+    "first8": "FAIL incomplete stock camera foreground",
+    "host_s": 2.853735,
+    "thread_cpu_s": 2.6875
+  },
+  "ticks_per_second": 32768,
+  "saved_s": {
+    "first_sector": 12.425568,
+    "last_sector": 12.419891,
+    "owner": 11.756195,
+    "copy_start": 11.720581,
+    "after_last_sector": -0.7789,
+    "first": 11.737,
+    "full": 11.640991
+  },
+  "equal_screens": {
+    "after": true,
+    "back": true,
+    "camera": false,
+    "consent": true,
+    "map": true
+  }
+}
