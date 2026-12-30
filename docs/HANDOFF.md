@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- OASIS 91 · check98_loader --all 완료. PC54 run 3 정상 종료, 홈 RGB 불일치로 전체 검사 실패. astra92/repeat98prepare1.out에서 가상 2회차 설치 준비 진행 확인.
+
 - OASIS 91 · astra92/pref98fast3.out, .err의 PC54 run 3 진행 확인. run 2도 시각 검증 실패. check98_atlas 646개 ARM 검산 완료.
 
 - OASIS 91 · 복원본 단일 배치 검산 완료. astra92/pref97manual2.out과 .err에서 PC54 단독 재시도 확인. 중복 실행 금지.

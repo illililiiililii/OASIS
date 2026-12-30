@@ -1,0 +1,23 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "full": true,
+  "images": 646,
+  "gfile": "f038dcbefa1b2a0cbbd844a214f834b0b0bf6159eac914d9c433f1a3ac43909b",
+  "zlib": "53f9c62de6978e85f66d02162ed607bd07c2fb870db35ba6031c99f7df6da297",
+  "pack": "b46636ff6fb275b4a2404f948124ef06738aa73938fb21258b340fb9170cb7e0",
+  "pixels_bytes": 72819484,
+  "crc_calls": 5236,
+  "unpacks": 1928,
+  "protected": [
+    177,
+    178,
+    674
+  ],
+  "longest": 24,
+  "recovered": 3,
+  "null_handle": true,
+  "peak_gfile_allocated": 768173,
+  "peak_zlib_allocated": 9520,
+  "final_allocations": 0
+}
