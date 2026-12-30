@@ -68,11 +68,18 @@ MMRESULT waveInClose(HWAVEIN);
 #endif
 
 #define I30_WAVE_SLOTS 3
+#if defined(OASIS_QUEUE132) && !defined(OASIS_DEEP121)
+#error Queue depth comparison requires the isolated deep playback trial
+#endif
 #if defined(OASIS_DEEP121)
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_PLAYBACK_FOUR) || !defined(OASIS_FUSION58) || !defined(OASIS_CLOSED117)
 #error Extended playback depth requires the private receiver fixture
 #endif
+#ifdef OASIS_QUEUE132
+#define I30_PLAYBACK_SLOTS 10
+#else
 #define I30_PLAYBACK_SLOTS 8
+#endif
 #elif defined(OASIS_PLAYBACK_FOUR)
 #define I30_PLAYBACK_SLOTS 4
 #else

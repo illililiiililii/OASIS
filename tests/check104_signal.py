@@ -70,7 +70,8 @@ def stream(data,*,route108=False):
             for ch in (3,6)}
 
 
-def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False,prime125=False,scan127=False,serial128=False):
+def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109=False,controls114=False,guidance117=False,refill120=False,deep121=False,commit123=False,prime125=False,scan127=False,serial128=False,queue132=False):
+    if queue132 and not serial128:raise ValueError('requires serial ownership')
     if serial128 and not scan127:
         raise ValueError('requires the measured serial output trial')
     if scan127 and not prime125:
@@ -111,7 +112,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
         assert waiting and worker in (False,'Worker','Packed') and not control
         from build92_rows import PRESENT109
         suffix='VoiceRefillDeep' if deep121 else 'VoiceRefill' if refill120 else 'Voice' if guidance117 else ''
-        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+suffix+('CommitPrimeScanSerial' if serial128 else 'CommitPrimeScan' if scan127 else 'CommitPrime' if prime125 else 'Commit' if commit123 else '')+n)
+        folder=ROOT/(TAG+'WaitPresent'+(worker or '')+suffix+('CommitPrimeScanSerialQueue' if queue132 else 'CommitPrimeScanSerial' if serial128 else 'CommitPrimeScan' if scan127 else 'CommitPrime' if prime125 else 'Commit' if commit123 else '')+n)
     else:
         folder=ROOT/(TAG+('Wait' if waiting else '')+('Control' if control else worker or '')+n)
     data=json.loads((folder/'closed89.json').read_bytes())
@@ -121,6 +122,7 @@ def audit(n,*,control=False,worker=False,waiting=False,route108=False,present109
     assert data.get('prime125',False) is prime125
     assert data.get('scan127',False) is scan127
     assert data.get('serial128',False) is serial128
+    assert data.get('queue132',False) is queue132
     if route108:
         verify_route(data)
     else:

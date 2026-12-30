@@ -27,8 +27,9 @@ int exercise(void)
      * and may not overtake a pending credit on this serial peer. */
     const unsigned start126=now;
 #ifdef BACKLOG128
-    /* A serial sink that begins consuming after the eighth submission. */
-    end93=start126+12+140;
+    /* Delay until all 8 or 10 slots are committed, before the next arrival. */
+    const unsigned gap126=20U*(I30_PLAYBACK_SLOTS-1U);
+    end93=start126+12+gap126;
 #endif
     now+=12;
 #endif
@@ -59,12 +60,12 @@ int exercise(void)
             }
 #endif
 #ifdef BACKLOG128
-            if (i==8 && !k) {
-                if (writes!=8 || credits!=8 || device.submitted_mask!=255U || free93[0]<=now) return 14;
+            if (i==I30_PLAYBACK_SLOTS && !k) {
+                if (writes!=i || credits!=i || device.submitted_mask!=((1U<<i)-1U) || free93[0]<=now) return 14;
 #ifdef REVERSE128
                 v.window=(CE_HANDLE)2;
                 if (!pump_shared_audio(&v) || v.audio_focused || v.audio_output || loss92!=1 ||
-                    writes!=8 || sends123!=8 || credits!=8 || bad_pcm || busy93) return 15;
+                    writes!=i || sends123!=i || credits!=i || bad_pcm || busy93) return 15;
                 return 0;
 #endif
             }
@@ -105,12 +106,12 @@ int exercise(void)
         if (writes!=credits || busy93) return 13;
         /* The control forgets the previous deadline at an empty mixer,
          * then waits a whole period behind the first still-owned slot. */
-#ifdef BACKLOG128
-        const unsigned gap126=140;
-#elif defined(OASIS_PRIME125)
+#ifndef BACKLOG128
+#ifdef OASIS_PRIME125
         const unsigned gap126=0;
 #else
         const unsigned gap126=i ? 8U : 0U;
+#endif
 #endif
         if (end93!=start126+12+20U*(i+1)+gap126) return 1000U*(i+1)+(end93-start126);
         if (now>arrival) ++peak_writes;

@@ -1937,6 +1937,10 @@ static int prompt_path92(const Projection *v, const I30TrialChannels *c)
 #ifdef OASIS_STAGE95
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_READY95) || !defined(OASIS_FLOW94)
 #error Only the PC guidance experiment may stage an output block
+#elif defined(OASIS_QUEUE132)
+#if !defined(OASIS_SERIAL128) || !defined(OASIS_CLOSED117) || I30_PLAYBACK_SLOTS != 10
+#error A ten-header ring requires the closed serial guidance output
+#endif
 #elif defined(OASIS_DEEP121)
 #if !defined(OASIS_CLOSED117) || I30_PLAYBACK_SLOTS != 8
 #error Eight headers require the closed guidance output
@@ -2011,10 +2015,10 @@ static int prime125(const Projection *v,const I30TrialChannels *c,uint64_t now)
         const unsigned submitted=out->submitted_mask&(1U<<j);
         if (state==(WHDR_PREPARED|WHDR_INQUEUE)) {
 #ifdef OASIS_SERIAL128
-#if !defined(OASIS_DEEP121) || I30_PLAYBACK_SLOTS != 8 || !defined(OASIS_CLOSED117)
-#error Isolated eight-header voice owner required
+#if !defined(OASIS_DEEP121) || !defined(OASIS_CLOSED117) || (!defined(OASIS_QUEUE132) && I30_PLAYBACK_SLOTS != 8)
+#error Isolated deep voice owner required
 #endif
-            /* Keep the same eight allocations and one packet per call.
+            /* Keep the preallocated ring and one packet per call.
              * The cursor itself must remain fresh or driver-completed.
              * A full ring still takes the original bounded retry path. */
             if (!submitted || i!=queued || j==out->cursor) return 0;
@@ -2560,7 +2564,7 @@ next_block:
 #endif
 #ifdef OASIS_SCAN127
 #if defined(I30_DEVICE_BUILD) || !defined(OASIS_CLOSED117) || !defined(OASIS_DEEP121) || !defined(OASIS_PRIME125)
-#error Only a closed eight-header guidance run may observe serial occupancy
+#error Only a closed deep guidance run may observe serial occupancy
 #endif
     if (channels->pending[1] && channels->length[1]==640U) {
         unsigned occupied=0;

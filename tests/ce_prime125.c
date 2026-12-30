@@ -1,4 +1,4 @@
-/* Exhaustive header occupancy for both closed serial ring sizes. */
+/* Exhaustive header occupancy for closed serial rings. */
 #define OASIS_FLOW_FIXTURE94 1
 #define OASIS_PROMPT92 1
 #define OASIS_CARRY93 1

@@ -1,0 +1,838 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "hz": 32768,
+  "relative_to_prompt": true,
+  "matched": 30,
+  "present_calls": [
+    [
+      -416.443,
+      -416.138,
+      -311.737,
+      -309.937
+    ],
+    [
+      -218.414,
+      -218.109,
+      -159.912,
+      -158.478
+    ],
+    [
+      -64.392,
+      -64.056,
+      -5.859,
+      -4.456
+    ],
+    [
+      245.178,
+      245.483,
+      306.091,
+      309.753
+    ],
+    [
+      437.866,
+      438.202,
+      507.172,
+      508.575
+    ],
+    [
+      599.945,
+      600.25,
+      660.767,
+      662.17
+    ],
+    [
+      743.896,
+      744.232,
+      803.925,
+      805.328
+    ],
+    [
+      890.869,
+      891.174,
+      949.524,
+      950.928
+    ],
+    [
+      1042.938,
+      1043.243,
+      1101.562,
+      1102.966
+    ],
+    [
+      1180.878,
+      1181.213,
+      1239.532,
+      1240.936
+    ],
+    [
+      1318.878,
+      1319.183,
+      1377.38,
+      1378.967
+    ],
+    [
+      1461.884,
+      1462.189,
+      1521.454,
+      1522.858
+    ],
+    [
+      1600.952,
+      1601.257,
+      1659.546,
+      1660.98
+    ],
+    [
+      1738.892,
+      1739.197,
+      1797.455,
+      1798.92
+    ],
+    [
+      1885.773,
+      1886.047,
+      1944.763,
+      1946.167
+    ],
+    [
+      2025.848,
+      2026.154,
+      2084.717,
+      2086.121
+    ],
+    [
+      2163.94,
+      2164.276,
+      2222.504,
+      2223.938
+    ],
+    [
+      2314.88,
+      2315.186,
+      2373.596,
+      2375.0
+    ],
+    [
+      2457.855,
+      2458.16,
+      2516.327,
+      2517.7
+    ],
+    [
+      2596.893,
+      2597.198,
+      2655.487,
+      2656.891
+    ],
+    [
+      2735.901,
+      2736.206,
+      2795.197,
+      2796.631
+    ],
+    [
+      2877.93,
+      2878.235,
+      2937.103,
+      2938.507
+    ],
+    [
+      3019.867,
+      3020.172,
+      3078.491,
+      3079.865
+    ],
+    [
+      3157.898,
+      3158.234,
+      3217.102,
+      3218.506
+    ],
+    [
+      3297.882,
+      3298.187,
+      3356.781,
+      3358.185
+    ],
+    [
+      3449.89,
+      3450.195,
+      3508.484,
+      3509.918
+    ],
+    [
+      3587.891,
+      3588.196,
+      3646.515,
+      3647.919
+    ],
+    [
+      3725.952,
+      3726.257,
+      3784.515,
+      3785.95
+    ],
+    [
+      3876.862,
+      3877.197,
+      3936.157,
+      3937.561
+    ],
+    [
+      4018.86,
+      4019.196,
+      4077.393,
+      4078.796
+    ]
+  ],
+  "blocks": [
+    {
+      "index": 1,
+      "ticks": [
+        67,
+        109,
+        134,
+        96,
+        50,
+        28
+      ],
+      "total_ms": 14.771,
+      "before_write_ms": 2.93,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.93,
+      "video_acks": 0,
+      "write_ms": 1.526,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 0,
+      "last_busy": 0,
+      "first_due_ms": 0,
+      "last_due_ms": 0,
+      "first_poll_ms": 2.35,
+      "last_poll_ms": 2.35
+    },
+    {
+      "index": 2,
+      "ticks": [
+        0,
+        46,
+        134,
+        99,
+        12,
+        28
+      ],
+      "total_ms": 9.735,
+      "before_write_ms": 3.021,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.021,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 1,
+      "last_busy": 1,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.045,
+      "last_poll_ms": 2.045
+    },
+    {
+      "index": 3,
+      "ticks": [
+        0,
+        18,
+        133,
+        97,
+        14,
+        28
+      ],
+      "total_ms": 8.85,
+      "before_write_ms": 2.96,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.96,
+      "video_acks": 0,
+      "write_ms": 0.427,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 2,
+      "last_busy": 2,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.045,
+      "last_poll_ms": 2.045
+    },
+    {
+      "index": 4,
+      "ticks": [
+        0,
+        20,
+        136,
+        99,
+        12,
+        28
+      ],
+      "total_ms": 9.003,
+      "before_write_ms": 3.021,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.021,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 3,
+      "last_busy": 3,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.106,
+      "last_poll_ms": 2.106
+    },
+    {
+      "index": 5,
+      "ticks": [
+        0,
+        17,
+        133,
+        97,
+        12,
+        28
+      ],
+      "total_ms": 8.759,
+      "before_write_ms": 2.96,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.96,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 4,
+      "last_busy": 4,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.045,
+      "last_poll_ms": 2.045
+    },
+    {
+      "index": 6,
+      "ticks": [
+        0,
+        17,
+        134,
+        99,
+        12,
+        30
+      ],
+      "total_ms": 8.911,
+      "before_write_ms": 3.021,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 3.021,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 5,
+      "last_busy": 5,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.136,
+      "last_poll_ms": 2.136
+    },
+    {
+      "index": 7,
+      "ticks": [
+        0,
+        18,
+        133,
+        97,
+        12,
+        29
+      ],
+      "total_ms": 8.82,
+      "before_write_ms": 2.96,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.96,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 6,
+      "last_busy": 6,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.075,
+      "last_poll_ms": 2.075
+    },
+    {
+      "index": 8,
+      "ticks": [
+        0,
+        17,
+        132,
+        98,
+        12,
+        28
+      ],
+      "total_ms": 8.759,
+      "before_write_ms": 2.991,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.991,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 7,
+      "last_busy": 7,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.075,
+      "last_poll_ms": 2.075
+    },
+    {
+      "index": 9,
+      "ticks": [
+        0,
+        17,
+        316,
+        97,
+        12,
+        28
+      ],
+      "total_ms": 14.343,
+      "before_write_ms": 2.96,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.96,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 8,
+      "last_busy": 8,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.045,
+      "last_poll_ms": 2.045
+    },
+    {
+      "index": 10,
+      "ticks": [
+        0,
+        17,
+        132,
+        98,
+        12,
+        28
+      ],
+      "total_ms": 8.759,
+      "before_write_ms": 2.991,
+      "in_wait_ms": 0.0,
+      "out_wait_ms": 0.0,
+      "other_before_write_ms": 2.991,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 1,
+      "first_busy": 9,
+      "last_busy": 9,
+      "first_due_ms": 20,
+      "last_due_ms": 20,
+      "first_poll_ms": 2.075,
+      "last_poll_ms": 2.075
+    },
+    {
+      "index": 11,
+      "ticks": [
+        0,
+        16,
+        133,
+        4912,
+        12,
+        27
+      ],
+      "total_ms": 155.64,
+      "before_write_ms": 149.902,
+      "in_wait_ms": 51.788,
+      "out_wait_ms": 2.502,
+      "other_before_write_ms": 95.612,
+      "video_acks": 1,
+      "write_ms": 0.366,
+      "present_ms": 60.608,
+      "worker_return_ms": 64.575,
+      "polls": 13,
+      "first_busy": 10,
+      "last_busy": 9,
+      "first_due_ms": 20,
+      "last_due_ms": 0,
+      "first_poll_ms": 2.106,
+      "last_poll_ms": 149.292
+    },
+    {
+      "index": 12,
+      "ticks": [
+        0,
+        52,
+        134,
+        1389,
+        12,
+        27
+      ],
+      "total_ms": 49.255,
+      "before_write_ms": 42.389,
+      "in_wait_ms": 25.116,
+      "out_wait_ms": 0.305,
+      "other_before_write_ms": 16.968,
+      "video_acks": 0,
+      "write_ms": 0.366,
+      "present_ms": 0.0,
+      "worker_return_ms": 0.0,
+      "polls": 9,
+      "first_busy": 10,
+      "last_busy": 7,
+      "first_due_ms": 20,
+      "last_due_ms": 0,
+      "first_poll_ms": 2.045,
+      "last_poll_ms": 41.779
+    }
+  ],
+  "candidate": {
+    "queue_ms": [
+      0.0,
+      0.0,
+      2.045
+    ],
+    "transfer_ms": [
+      0.488,
+      0.534,
+      3.326
+    ],
+    "return_ms": [
+      8.24,
+      8.362,
+      155.151
+    ],
+    "total_ms": [
+      8.759,
+      8.957,
+      155.64
+    ],
+    "prompt_span_ms": 239.979,
+    "waveout_zero_ms": 0.0,
+    "dma_zero_ms": 0.0,
+    "output_zero_ms": 0.0,
+    "frames_during_guidance_tail": 3,
+    "first_last_video_ms": 4388.702,
+    "max_video_gap_ms": 314.148,
+    "max_video_ack_ms": 322.693,
+    "submitted": 12,
+    "refused": 0,
+    "writes": [
+      456,
+      962,
+      1604,
+      2281,
+      2944,
+      3618,
+      4287,
+      4957,
+      5811,
+      6300,
+      11785,
+      13400
+    ],
+    "packets": [
+      0,
+      671,
+      1342,
+      2014,
+      2685,
+      3356,
+      4027,
+      4698,
+      5369,
+      6041,
+      6712,
+      11813
+    ],
+    "credits": [
+      484,
+      990,
+      1632,
+      2309,
+      2972,
+      3648,
+      4316,
+      4985,
+      5839,
+      6328,
+      11812,
+      13427
+    ],
+    "stop": 13427,
+    "nonzero_wave_frames": 10585,
+    "goodbyems": 51.727,
+    "failed_reads": 2,
+    "pending": 0,
+    "signal": {
+      "peer": {
+        "mode": "done",
+        "decisions": [
+          [
+            "startup",
+            6,
+            20493837,
+            0
+          ],
+          [
+            "request",
+            1,
+            20515434,
+            3
+          ],
+          [
+            "rejoin",
+            6,
+            20537259,
+            6
+          ]
+        ],
+        "prompt": [
+          [
+            20515489,
+            3
+          ],
+          [
+            20516160,
+            3
+          ],
+          [
+            20516831,
+            3
+          ],
+          [
+            20517503,
+            3
+          ],
+          [
+            20518174,
+            3
+          ],
+          [
+            20518845,
+            3
+          ],
+          [
+            20519516,
+            3
+          ],
+          [
+            20520187,
+            3
+          ],
+          [
+            20520858,
+            3
+          ],
+          [
+            20521530,
+            3
+          ],
+          [
+            20522201,
+            3
+          ],
+          [
+            20527302,
+            4
+          ]
+        ],
+        "physical": false,
+        "automatic_resume_tested": false
+      },
+      "discovery_ms": [
+        1290,
+        1000
+      ],
+      "channels": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "video_au_digest": "c9551db4485e39412daf59e30ab2fe9f1c4e68cbe1c220f65bb3de19538d76e5",
+      "video_during_prompt_and_tail": 3,
+      "clock_hz": 32768,
+      "guide_intervals": [
+        {
+          "queue": 67.0,
+          "transfer": 109.0,
+          "return": 308.0,
+          "total": 484.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 46.0,
+          "return": 273.0,
+          "total": 319.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 18.0,
+          "return": 272.0,
+          "total": 290.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 20.0,
+          "return": 275.0,
+          "total": 295.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 17.0,
+          "return": 270.0,
+          "total": 287.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 17.0,
+          "return": 275.0,
+          "total": 292.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 18.0,
+          "return": 271.0,
+          "total": 289.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 17.0,
+          "return": 270.0,
+          "total": 287.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 17.0,
+          "return": 453.0,
+          "total": 470.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 17.0,
+          "return": 270.0,
+          "total": 287.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 16.0,
+          "return": 5084.0,
+          "total": 5100.0
+        },
+        {
+          "queue": 0.0,
+          "transfer": 52.0,
+          "return": 1562.0,
+          "total": 1614.0
+        }
+      ],
+      "guide": 12,
+      "video": 30,
+      "goodbye": true,
+      "max_ack_ticks": {
+        "3": 10574,
+        "6": 5100
+      },
+      "phase_loss": 1,
+      "waveout": {
+        "rate": 44100,
+        "frames": 21504,
+        "peak": 2201,
+        "hits20ms": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "internal_zero_frames": 0,
+        "internal_zero_ms": 0.0,
+        "span_ms": 240.023,
+        "sha256": "159652c1b14867cfe0ef106a30765b83f7ce16bac71f6895bb8cf0746e3800a5"
+      },
+      "dma": {
+        "rate": 44100,
+        "frames": 33280,
+        "peak": 2200,
+        "hits20ms": [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "internal_zero_frames": 0,
+        "internal_zero_ms": 0.0,
+        "span_ms": 240.0,
+        "sha256": "f46961ed70b69ef93cf46a699cb584f0abd1f122216c8a13a3b4471111e75aa0"
+      },
+      "post_dma": {
+        "rate": 48000,
+        "frames": 36222,
+        "peak": 543,
+        "hits20ms": [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "internal_zero_frames": 0,
+        "internal_zero_ms": 0.0,
+        "span_ms": 239.979,
+        "sha256": "066dea9d5f79c95321e1ff7c2138011378962650129c18b19c625f4021f5686d"
+      }
+    }
+  }
+}
