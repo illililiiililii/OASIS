@@ -13,15 +13,18 @@ DOC=Path(__file__).resolve().parents[1]/'docs/research/gd13my-hardware-accelerat
 EARLY='563440ff81a6bb0ef5775edb67129678ba92236f9f36b6f00917965b94131678'
 
 
-def inspect(n):
-    if not __debug__ or n not in ('1','3'):
+def inspect(n,*,panel=False):
+    if not __debug__ or n not in (('1',) if panel else ('1','3')):
         raise ValueError('known private CE checkpoints only')
-    initial=n=='1'
-    folder=ROOT/(TAG+n)
+    initial=n=='1' and not panel
+    tag,trial=TAG,TRACE
+    if panel:
+        from check103_panel import PANEL as trial,TAG as tag
+    folder=ROOT/(tag+n)
     data=json.loads((folder/'closed89.json').read_bytes())
     clock=json.loads((folder/'clock89.json').read_bytes())
     log=(folder/'test.serial.log').read_bytes()
-    assert data['renderer']['trial']==(EARLY if initial else TRACE[1])
+    assert data['renderer']['trial']==(EARLY if initial else trial[1])
     assert data['renderer']['extra_sectors']==8 and data['renderer']['physical'] is False
     assert data['kind']=='retire' and data['stop']=='guest_stopped' and data['tls']
     assert data['audio_sent']==66 and data['guide']==12

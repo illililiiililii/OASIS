@@ -58,6 +58,9 @@ def build(trial=46):
             home54=True,home55=True,native55=True,home56=True,home58=True,
             home59=True,home60=True,home61=True,home62=True,home63=True,
             map64=True,map65=variant))
+        if variant==57:
+            from check103_panel import paired
+            raw=paired(raw)
         digest=sha256(raw).hexdigest()
         print(variant,len(raw),digest,flush=True)
         if variant==44:

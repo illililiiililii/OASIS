@@ -324,7 +324,7 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     with mount(image,parts,sectors,0,True) as fs:
         original=fs.readbytes(dest)
         assert sha256(original).hexdigest()==DYNAMIC[SW/'i30usb.dll']
-        if renderer in (53,54,55,56):
+        if renderer in (53,54,55,56,57):
             from check96_route_extent import grow
             assert isinstance(image,v.AppPartitionOverlay) and proof['extra_sectors']==8
             if pressure102 is not None:
@@ -421,11 +421,13 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC53 route study only')
     if renderer==54 and (not tag.startswith('mtls89renderCard96manual') or sample!='stages'):
         raise ValueError('isolated PC54 Home card study only')
+    if renderer==57 and (not tag.startswith('mtls89renderPanel103manual') or sample!='stages'):
+        raise ValueError('isolated PC57 session only')
     if renderer==56 and (not tag.startswith('mtls89renderTrace100manual') or sample!='stages'):
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench('route96' if renderer in (53,54,55,56) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench('route96' if renderer in (53,54,55,56,57) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA

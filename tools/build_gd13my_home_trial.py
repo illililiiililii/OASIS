@@ -106,6 +106,7 @@ def build_text(compiler, address, api_slots, sources, symbols, entries, assets=N
         # PC55 and its diagnostic variant. Limit duplication of small functions to retain the existing
         # eight-sector growth bound of the checked PC54 navigation image.
         if trace: command.append('-DOASIS_TRACE100')
+        if 'panel103' in symbols: command.append('-DOASIS_PANEL103')
         if 'next99' in symbols: command.extend(('-DOASIS_NEXT99', '-fno-inline-small-functions'))
         if 'sample89' in symbols: command.append('-DOASIS_SAMPLE89')
         if 'links85' in symbols: command.append('-DOASIS_LINKS85')
@@ -262,6 +263,17 @@ def coast54():
     return b''.join(pack('<HH',len(list(run)),v) for v,run in groupby(words)) + bytes(4)
 
 
+def coast103():
+    # No quantization changes. Fail if the approved art no longer fits.
+    from struct import iter_unpack
+    runs=list(iter_unpack('<HH',coast54()))
+    if runs.pop()!=(0,0) or len(runs)!=8548 or sum(n for n,_ in runs)!=352*128:
+        raise ValueError('unexpected Home backdrop')
+    if not all(1<=n<=255 for n,_ in runs):
+        raise ValueError('invalid byte run')
+    return b''.join(pack('<H',v) for _,v in runs)+bytes(n for n,_ in runs)
+
+
 HOME54_API=API+('LoadLibraryW','GetProcAddressW','GetFileAttributesW','LocalAlloc','LocalFree')
 
 
@@ -274,7 +286,8 @@ NATIVE55_API=HOME55_API+('GetCapture','WindowFromPoint','GetKeyState')
 
 def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=False, home55=False, native55=False, home56=False, home58=False, home59=False, home60=False, home61=False, home62=False, home63=False, map64=False, map65=False):
     sample89=map65==51
-    trace100=map65==56
+    panel103=map65==57
+    trace100=map65==56 or panel103
     next99=map65==55 or trace100
     card96=map65==54 or next99
     route96=map65==53 or card96
@@ -341,7 +354,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
                          'stock_clock_refresh_selection': 0x49974, 'stock_clock_set_caption': 0x3af24,
                          'stock_clock_set_state': 0x1918c, 'stock_clock_other_map': 0x301de0,
                          'stock_clock_other_commands': 0x43acf8}
-    assets = {**home_face_assets(),'coast54':coast54()} if home54 else home_face_assets()
+    assets = {**home_face_assets(),'coast54':coast103() if panel103 else coast54()} if home54 else home_face_assets()
     if home63:
         from home_clock63 import clock_assets
         assets.update(clock_assets())
@@ -378,6 +391,7 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         if card96: clock_symbols.update(card96=1)
         if next99: clock_symbols.update(next99=1)
         if trace100: clock_symbols.update(trace100=1)
+        if panel103: clock_symbols.update(panel103=1)
         if sample89: clock_symbols.update(sample89=1)
         if links85: clock_symbols.update(links85=1)
         if route84: clock_symbols.update(route84=1)
@@ -405,6 +419,8 @@ def patch_navigation(stock, compiler, exports, *, native_clock=False, home54=Fal
         imports = NATIVE55_API + ('SendMessageW', 'GetWindow', 'IsWindowVisible')
     if home63:
         imports += ('GetSystemTime',)
+    if panel103:
+        imports += ('CreateCompatibleDC','CreateCompatibleBitmap','DeleteDC','BitBlt')
     if map65 in (6,8,12):
         from oasis70_bank import APPROVED, bank
         assets['pair70']=bank(APPROVED, approved=True) if map65 in (8,12) else bank()

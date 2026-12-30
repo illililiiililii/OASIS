@@ -370,6 +370,9 @@ static void read_media_title(CE_WCHAR *title)
 }
 
 #ifdef OASIS_HOME54
+#ifdef OASIS_PANEL103
+#include "experiments/coast103.h"
+#endif
 static void paint_coast(CE_HANDLE dc)
 {
     enum { COUNT = 352*128 };
@@ -380,9 +383,14 @@ static void paint_coast(CE_HANDLE dc)
     const int cold=!pixels;
     if (cold) pixels=LocalAlloc(0,COUNT*2);
     if (!pixels) return;
+#ifdef OASIS_PANEL103
+    unsigned used=cold ? expand_coast103(pixels,coast54) : COUNT;
+    if (used!=COUNT) { LocalFree(pixels); return; }
+#else
     unsigned used=cold ? 0 : COUNT;
     for (const uint16_t *p=coast54; cold && p[0] && p[0]<=COUNT-used; p+=2)
         for (unsigned i=0; i<p[0]; ++i) pixels[used++]=p[1];
+#endif
     static const uint32_t dib[]={40,352,128,0x00100001,3,COUNT*2,0,0,0,0,0xf800,0x07e0,0x001f};
     const uint32_t loaded=GetTickCount();
     if (used==COUNT)
@@ -730,6 +738,14 @@ static void paint_options54(CE_HANDLE dc)
 }
 #endif
 
+#ifdef OASIS_PANEL103
+static int display_allowed(CE_HANDLE map);
+static int stock_camera_active(void);
+static void paint_contents103(CE_HANDLE dc,CeRect invalid)
+{
+    const CeRect full={0,0,SCREEN_WIDTH,HOME_HEIGHT};
+    const CeRect dirty=invalid.right>invalid.left && invalid.bottom>invalid.top ? invalid : full;
+#else
 static void paint(CE_HANDLE window)
 {
     HomePaint ps;
@@ -739,6 +755,7 @@ static void paint(CE_HANDLE window)
 
     const CeRect full = {0,0,SCREEN_WIDTH,HOME_HEIGHT};
     const CeRect dirty = ps.dirty.right > ps.dirty.left && ps.dirty.bottom > ps.dirty.top ? ps.dirty : full;
+#endif
     const CeRect divider = {MAP_WIDTH,PREVIEW_TOP,MAP_WIDTH+1,HOME_HEIGHT};
     const CeRect media_fill = {425,90,778,344};
     const int tuner = radio_active();
@@ -903,8 +920,13 @@ static void paint(CE_HANDLE window)
             paint_raster_icon(dc,symbols[i],(rect.left+rect.right)/2,316,enabled(action));
         }
     }
+#ifdef OASIS_PANEL103
+}
+#include "experiments/panel103.h"
+#else
     EndPaint(window, &ps);
 }
+#endif
 
 static void refresh_map_view(void)
 {

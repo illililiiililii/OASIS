@@ -5,6 +5,9 @@ import test_ce_audio_preemption as arm
 
 @unittest.skipUnless(arm.CC.is_file(), 'ARM GNU required')
 class Settings63(unittest.TestCase):
+    def test_full_home_repaint_and_preemption(self):
+        arm.AudioPreemption.run_arm(self,'ce_panel103.c')
+
     def test_home_and_native_hit_zones(self):
         arm.AudioPreemption.run_arm(self, 'ce_settings63.c')
 
