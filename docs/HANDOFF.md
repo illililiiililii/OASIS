@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 91 · [26M 미디어 배치 확인](research/gd13my-hardware-acceleration/oasis91/CAMERA.md). 4번째 가상 CE 2.272247초에 전경·영상 일치, 앞 세 번 검정. 동일 입력 기존 배치 rear96base26a 진행.
+
 - 91 · [Cortex-A8 타이머 IRQ 대조](research/gd13my-hardware-acceleration/oasis91/SPEED.md) 2보드 128회 상태·복귀 일치. 기존 엔진 유지.
 
 - 91 · [bt-pack96 PC52 별도 옵션과 자원 회수](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). 사용자 창 미교체. 192세션 5,184장, 회귀 492개 통과.
