@@ -9,10 +9,19 @@ _COMPARE=bytes.fromhex('085045e0935a25e0fa3fa0e3930505e07d3e80e2030055e1')
 _SECOND=bytes.fromhex('7d5e85e2050050e1')
 
 
-def compare_site(pe):
+def compare_site(pe,*,external104=False):
     image=pe.get_memory_mapped_image()
-    if image.count(_COMPARE)!=1:raise ValueError('missing or ambiguous ARM clock comparison')
-    pc=image.index(_COMPARE)+16
+    # The isolated external-music build assigns the day interval to r11
+    # and the starting second to r9. The measured pair stays in r0/r5.
+    # Require this exact alternate sequence only for that one profile.
+    sequence=_COMPARE
+    if external104:
+        sequence=bytes.fromhex('095045e0935b25e0fa3fa0e3930505e07d3e80e2030055e1')
+    if image.count(sequence)!=1:raise ValueError('missing or ambiguous ARM clock comparison')
+    pc=image.index(sequence)+16
+    if external104 and (pc!=0x62a4 or image[pc-32:pc-24]!=bytes.fromhex('0ab04be001005be3')
+                        or image[pc-40:pc-36]!=bytes.fromhex('030050e1')):
+        raise ValueError('unexpected external-music timing site')
     def word(a):return unpack_from('<I',image,a)[0]
     def ref(a):
         instruction=word(a)

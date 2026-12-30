@@ -361,6 +361,14 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
 
 
 def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False):
+    external104=tag.startswith('mtls89renderExternal104')
+    if external104:
+        from check104_external import ExternalHome,Guidance,NoConcurrentVideo,TAG,verify as verify104
+        control104=tag.startswith(TAG+'Control')
+        number=tag[len(TAG+'Control' if control104 else TAG):]
+        if (guest is not ExternalHome or not home or renderer!=56 or kind!='retire'
+                or sample!='stages' or art is not None or not number.isascii() or not number.isdecimal()):
+            raise ValueError('separate synthetic external-music trial required')
     pilot=sample in ('pilot','bus','gain','stages','pending','edge','heldedge')
     edge=sample in ('edge','heldedge')
     if edge and kind!='retire':raise ValueError('isolated retire89 only')
@@ -423,11 +431,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('isolated PC54 Home card study only')
     if renderer==57 and (not tag.startswith('mtls89renderPanel103manual') or sample!='stages'):
         raise ValueError('isolated PC57 session only')
-    if renderer==56 and (not tag.startswith('mtls89renderTrace100manual') or sample!='stages'):
+    if renderer==56 and not external104 and (not tag.startswith('mtls89renderTrace100manual') or sample!='stages'):
         raise ValueError('isolated PC56 session diagnostics only')
     if renderer==55 and (not tag.startswith('mtls89renderNext99manual') or sample!='stages'):
         raise ValueError('isolated PC55 pending preference study only')
-    with (bench('route96' if renderer in (53,54,55,56,57) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    with (bench('retire102' if external104 else 'route96' if renderer in (53,54,55,56,57) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -449,8 +457,11 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
-                                           color=color,packed=packed,rows92=rows92)
-        if tag.startswith('mtls89renderTouchAudioLive'):
+                                           color=color,packed=packed,rows92=rows92,
+                                           pressure102='bt' if external104 else None)
+        if external104:
+            peer=NoConcurrentVideo(ctx) if control104 else Guidance(ctx)
+        elif tag.startswith('mtls89renderTouchAudioLive'):
             from check89_soundcard import Live,Playback
             assert home and renderer==49 and guest is Live and sample=='stages'
             peer=Playback(ctx)
@@ -491,7 +502,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             import pefile
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
-                site89=compare_site(pe)
+                site89=compare_site(pe,external104=external104)
+                if external104:
+                    assert monitor.lr==0x44ec
                 if edge:
                     from check89_edges import Edges
                     edges=Edges(pe,stages)
@@ -609,12 +622,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             summary['surfaces']=peer.surfaces
             pcm,=tap.data.values()
             with (out/'pilot44100.pcm').open('xb') as fd:fd.write(pcm)
+        if external104:
+            summary['external']=peer.evidence()
         (out/'closed89.json').write_text(json.dumps(summary,indent=2))
         print('end89',summary['stop'],summary['wave_pcm'],summary['exit_seen'],flush=True)
         assert summary['stop']=='guest_stopped' and machine.exit_seen and peer.goodbye_seen
-        assert peer.config_ack and peer.acks==peer.frames and peer.sent_au==66 and peer.guide_acks==12
-        if home:assert summary['navi']['returned']
-        assert peer.tls.ready and peer.playback_ack and peer.playback_restart_ack and summary['lcd']
+        if external104:
+            verify104(summary,control=control104)
+        else:
+            assert peer.config_ack and peer.acks==peer.frames and peer.sent_au==66 and peer.guide_acks==12
+            if home:assert summary['navi']['returned']
+            assert peer.tls.ready and peer.playback_ack and peer.playback_restart_ack and summary['lcd']
 
 
 if __name__=='__main__':

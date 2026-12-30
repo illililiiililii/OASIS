@@ -1,0 +1,128 @@
+"""Offline proof for the virtual external route. No acoustic or A2DP claim."""
+from array import array
+from hashlib import sha256
+import json
+from math import cos,sin,tau
+import sys
+import wave
+
+from check89_closed import check_periods
+from check89_wire import intervals
+
+
+def tone(raw,rate):
+    assert sys.byteorder=='little' and rate in (44100,48000)
+    n=rate//50
+    assert 4*n<=len(raw)<=rate*4*120 and len(raw)%4==0
+    pcm=array('h',raw)
+    # Same 20 ms Hann windows and coherent 1200 Hz criterion as check89_closed.
+    ref=[complex(cos(tau*i*1200/rate),sin(tau*i*1200/rate))*
+         (.5-.5*cos(tau*i/n))*4/n for i in range(n)]
+    hits=[]
+    for k in range(0,len(pcm)-2*n+1,2*n):
+        u,v=[sum(x*y for x,y in zip(pcm[k+j:k+2*n:2],ref,strict=True)) for j in (0,1)]
+        if min(abs(u),abs(v))>95 and abs(u+v)>1.8*max(abs(u),abs(v)):
+            hits.append(k//(2*n))
+    assert hits,'no coherent stereo guidance marker'
+    # Exact digital zero only. Exclude leading and trailing silence.
+    first=last=None
+    longest=0
+    for t in range(len(pcm)//2):
+        if pcm[t*2] or pcm[t*2+1]:
+            if first is None:
+                first=t
+            else:
+                longest=max(longest,t-last-1)
+            last=t
+    return dict(rate=rate,frames=len(pcm)//2,peak=max(map(abs,pcm)),hits20ms=hits,
+                internal_zero_frames=longest,internal_zero_ms=round(longest*1000/rate,3),
+                span_ms=round((last-first+1)*1000/rate,3),
+                sha256=sha256(raw).hexdigest())
+
+
+def stream(data):
+    wire=data['endpoint']
+    assert not wire['pending'] and len(wire['acked'])==42
+    sent=[e for e in data['ledger'] if e[1]=='tx' and e[3] in (0,1)]
+    acks=[e for e in data['ledger'] if e[1]=='rx' and e[3]==0x8004]
+    assert len(sent)==len(acks)==42 and not any(e[2]==4 for e in data['ledger'])
+    prev=0
+    for item,tx in zip(sorted(wire['acked'],key=lambda x:x['fragments'][0]['start']),sent,strict=True):
+        intervals(item)
+        assert item['queued'][0]==tx[0] and tx[2:4]==[item['channel'],0] and item['code']==0
+        assert item['fragments'][0]['start']>=prev
+        prev=item['fragments'][-1]['stop']
+    assert prev<=wire['consumed']
+    for item,rx in zip(wire['acked'],acks,strict=True):
+        assert item['ack'][0]==rx[0] and item['channel']==rx[2]
+    for ch,count,session in [(3,30,35),(6,12,45)]:
+        seq=[r for r in data['ledger'] if r[2]==ch]
+        assert seq.pop(0)[1:]==['tx',ch,0x8001,4]
+        if ch==6:
+            assert seq.pop()[1:]==['tx',6,0x8002,0]
+        assert len(seq)==count*2
+        for tx,rx in zip(seq[::2],seq[1::2],strict=True):
+            assert tx[1:4]==['tx',ch,0] and rx[1:]==['rx',ch,0x8004,bytes([8,session,16,1]).hex()]
+            assert tx[0]<=rx[0] and (tx[4]==648 if ch==6 else tx[4]>8)
+    assert [r[0] for r in sent if r[2]==6]==[e[0] for e in data['external']['prompt']]
+    return {str(ch):max(i['ack'][0]-i['queued'][0] for i in wire['acked'] if i['channel']==ch)
+            for ch in (3,6)}
+
+
+def audit(n,*,control=False):
+    from check104_external import TAG,verify
+    from check100_trace import ROOT,TRACE
+    from check89_navikey import HEADER
+    from PIL import Image
+    if not __debug__ or not n.isascii() or not n.isdecimal():
+        raise ValueError('numbered completed trial required')
+    folder=ROOT/(TAG+('Control' if control else '')+n)
+    data=json.loads((folder/'closed89.json').read_bytes())
+    verify(data,control=control)
+    assert data['renderer']['trial']==TRACE[1] and data['renderer']['physical'] is False
+    assert data['kind']=='retire' and data['guest_version'] and data['ack'][0]['keyframe']
+    assert sha256((folder/'stages64.bin').read_bytes()).hexdigest()==data['stage_sha']
+    clock=json.loads((folder/'clock89.json').read_bytes())
+    assert clock['discovery'] and not clock['terminal_time_error']
+    ((ticks,utc),)=clock['elapsed_utc_ms']
+    assert abs(ticks-utc)<=2000
+    for e in data['navi']['events']:
+        with Image.open(folder/('nav-'+e['name']+'.png')) as pic:
+            assert pic.size==(800,480) and pic.mode=='RGB'
+            assert sha256(HEADER+pic.tobytes()).hexdigest()==e['image']
+    credits=stream(data)
+    raw=(folder/'pilot44100.pcm').read_bytes()
+    assert data['wave_pcm']==[[44100,len(raw),sha256(raw).hexdigest()]]
+    assert sum(n for _,op,hz,n in data['wave'] if op==9 and hz==44100)==len(raw)
+    assert data['wave'][-1][1:]==[6,44100,0] and data['wave'][-2][1:]==[12,44100,0]
+    bus=(folder/'bus44100.pcm').read_bytes()
+    assert sha256(bus).hexdigest()==data['bus']['sha256']
+    sink=data['capture']
+    assert sink['source']=='dma' and len(bus)==sink['dma_media_bytes']
+    assert not any(sink.get(k) for k in ('padded_frames','dropped_source_frames','malformed_buffers','output_errors'))
+    with wave.open(str(folder/'synthetic.wav'),'rb') as f:
+        assert f.getparams()[:3]==(2,2,48000) and f.getcomptype()=='NONE'
+        frames=f.getnframes()
+        assert frames==sink['source_span_frames'] and 960<=frames<=48000*120
+        output=f.readframes(frames)
+        assert len(output)==frames*4
+    delta=check_periods(sink,frames)
+    packets=data['endpoint']['acked']
+    blocks=[intervals(p)['ticks'] for p in packets if p['channel']==6]
+    assert len(blocks)==12
+    video_digest=sha256(b''.join(bytes.fromhex(e['h264_sha256']) for e in data['ack'])).hexdigest()
+    concurrent=[p for p in packets if p['channel']==3 and
+                data['external']['prompt'][0][0]<=p['ack'][0]<data['external']['decisions'][-1][2]]
+    assert (len(concurrent)==0 if control else len(concurrent)>0)
+    return dict(peer=data['external'],discovery_ms=[ticks,utc],channels=data['advertised'],
+                video_au_digest=video_digest,video_during_prompt_and_tail=len(concurrent),
+                clock_hz=32768,guide_intervals=blocks,
+                guide=data['guide'],video=data['video'],goodbye=data['goodbye'],
+                max_ack_ticks=credits,phase_loss=delta,waveout=tone(raw,44100),
+                dma=tone(bus,44100),post_dma=tone(output,48000))
+
+
+if __name__=='__main__':
+    n,=sys.argv[1:]
+    active=audit(n)
+    print(json.dumps(active,indent=2))
