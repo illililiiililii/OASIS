@@ -2,6 +2,7 @@
 from array import array
 from hashlib import sha256
 import json
+from time import perf_counter_ns
 import subprocess
 import sys
 from unittest.mock import patch
@@ -38,6 +39,7 @@ class Long(Split):
         self.video_open=False
 
     def send_video(self,index):
+        self.sent=perf_counter_ns()
         Bench.send_video(self,index)
         self.held.append(self.wave_opened)
 

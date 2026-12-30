@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 194 · 93aeded6 수신기로 가상 CE 부팅, 설정·지도 복귀, 42장 RGB565 독립 복호 일치. oasis91/FEATURES.md.
+
 - 193 · 긴 안내 중간 무음과 끝 16/24ms 누락 재현. oasis91/AUDIO.md 및 long193-before.json.
 
 - 12/31 07:37 · 187~192 인계. PC 격리 SW 경로에서 BT 선택, 짧은 안내 누락 및 STOP·CLOSE 후 WaveOut 반환 수정. 후방 이전 안내창 대조는 부분 합성 실패. oasis91/READY.md 및 AUDIO.md 참조.

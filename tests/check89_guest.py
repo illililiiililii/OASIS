@@ -298,7 +298,10 @@ class Guest(v.NativeMenuVideoRun):
 
 
 def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=False,packed=False,rows92=False,
-            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False,view159=False,route170=False):
+            pressure102=None,worker105=False,present109=False,fm49=False,commit123=False,scan127=False,lease141=False,fair144=False,view159=False,route170=False,worker194=False):
+    if worker194 and (not __debug__ or renderer!=64 or not route170 or pressure102 or art or host92 or
+                      not isinstance(image,v.AppPartitionOverlay)):
+        raise ValueError('closed PC64 receiver trial only')
     if fair144 and not (lease141 and renderer==56):raise ValueError("isolated serial worker required")
     panel142=lease141 and renderer==63
     if view159 and not (panel142 and not fair144):raise ValueError('private long PC63 trial only')
@@ -352,6 +355,9 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
             if pressure102 is not None:
                 from check102_extent import grow102
                 layout141=grow102(fs,dest,dll,original,worker='Fair144' if large_layout else 'Lease141' if lease141 else 'Scan127' if scan127 else 'Commit123' if commit123 else worker105)
+            elif worker194:
+                from check194_extent import retain
+                dll,proof['worker194']=retain(fs,dest,dll,original)
             else:
                 grow(fs,dest,dll,original,profile=renderer,route170=route170)
         else:
@@ -392,7 +398,9 @@ def overlay(image,js,app,files,dll,art=None,*,renderer=False,host92=None,color=F
     return sectors,proof
 
 
-def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False):
+def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=False,preferences166=None,route170=False,rotations172=False,copy173=False,worker194=False):
+    if worker194 and (not __debug__ or not route170 or renderer!=64 or rotations172 or copy173):
+        raise ValueError('dedicated SW receiver trial required')
     external104=tag.startswith('mtls89renderExternal104')
     route108=tag.startswith('mtls89renderExternal104Route')
     guidance117=tag.startswith('mtls89renderExternal104WaitPresentWorkerVoice')
@@ -547,7 +555,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('copy173 requires the isolated PC64 scalar control')
     if renderer==64:
         from check111_controls import TAGS
-        if not route170 or rotations172!=(not copy173 and tag!=TAGS[64]+'1742'):
+        if not route170 or rotations172!=(not copy173 and not worker194 and tag!=TAGS[64]+'1742'):
             raise ValueError('only pinned PC64 controls retain the original AAC provider')
     if rotations172 and not route170:
         raise ValueError('private PC63 route170 required')
@@ -555,10 +563,14 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
         if not (__debug__ and guest is Controls and renderer in (63,64) and home and sample=='stages' and
-                kind=='retire' and number.startswith('177' if copy173 else '174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
+                kind=='retire' and number.startswith('194' if worker194 else '177' if copy173 else '174' if renderer==64 else '172' if rotations172 else '170') and number.isascii() and number.isdecimal() and
                 not external104 and preferences166 is None and art is None):
             raise ValueError('isolated new PC63 SW route observations only')
-    with (bench('copy173' if copy173 else 'route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
+    selected=bench
+    if worker194:
+        from check194_extent import isolated
+        selected=isolated
+    with (selected('worker194' if worker194 else 'copy173' if copy173 else 'route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
           lab.MEDIA.open('rb') as m,lab.STOCK.open('rb') as a,ExitStack() as devices):
         image=v.AppPartitionOverlay(m,a)
         start=lab.DISK_START_LBA
@@ -581,7 +593,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert virtual_video and hold and kind=='drain92' and packed and not home
         card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                            color=color,packed=packed,rows92=rows92,
-                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
+                                           pressure102='bt' if external104 else None,worker105=worker105,present109=present109,fm49=fm49,commit123=commit123,scan127=scan127,view159=extra=='View',route170=route170,worker194=worker194,lease141=extra in ('View','Lease','Panel','Ten','Fair','TenPanel','Recycle','Look','Burst','Last','Bound','Wide','Slice','Front','Lead'),fair144=extra in ('Fair','Recycle','Look','Slice','Lead'))
         if tuner137 and number.startswith('178'):
             from check178_dmb import install
             proof['notice178']=install(image,card.initial_sectors)
@@ -648,7 +660,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             import pefile
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
-                site89=compare_site(pe,external104=external104)
+                site89=compare_site(pe,external104=external104,worker194=worker194)
+                if worker194:
+                    assert monitor.lr==0x3a34 and monitor.marker==0x50b4
                 if external104:
                     assert monitor.lr==0x44ec
                 if edge:
