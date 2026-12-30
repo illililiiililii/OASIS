@@ -4,11 +4,12 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from check101_select import (REPLACED, OWNED, TARGET, OEM, OFFICIAL, read, hashes,
+from check101_select import (REPLACED, OWNED, TARGET, OEM, OFFICIAL, read, hashes, app_files,
                              load, digest, charge, sizes, archive, _stream_table, PINS,
                              directory, FLOOR, LIMIT, STOCK, SOURCE89)
 from check89_minimal import DEST, SHORT, CHANGES, MANIFEST, AFTER, verify
 from check158_device import ROOT, build
+from oasis91_runtime import review_sw, SYMBOLS, require_sw
 
 DOC = ROOT/'docs/research/gd13my-hardware-acceleration/oasis91'
 LIMITED = LIMIT-2-FLOOR
@@ -67,6 +68,12 @@ def simulate(profile,work,original,stock):
     forward=_stream_table(container,selection,patches)
     changes=hashes(forward)
     assert changes.keys()==selection and TARGET not in changes and TARGET not in keep
+    modules={k.rsplit('/',1)[1].lower():blob for k,blob in app_files(*forward) if k.casefold() in OWNED}
+    providers={k:modules[k] for k in SYMBOLS}
+    prior_driver,=[b for k,b in app_files(*before) if k.casefold()=='/application/navi/i30usb.dll']
+    assert require_sw(prior_driver,providers)['required']==9
+    codec_check=review_sw(modules['i30usb.dll'],providers)
+    assert not codec_check['matched'] and codec_check['missing']
     installed=stock|changes
     assert installed==expected|{p:sha256(b).hexdigest() for p,b in patches.items()}
     assert installed.keys()==expected.keys() and installed[TARGET]==stock[TARGET]
@@ -80,7 +87,7 @@ def simulate(profile,work,original,stock):
                 no_release=budget(present,restore),conditional_restore=budget(retained,restore))
     if enhanced:
         assert budget(old|prior,restore)['peak']==baseline['no_release_peak']
-    return dict(reference=reference,rewritten=[len(update),len(restore)],
+    return dict(reference=reference,codec_check=codec_check,rewritten=[len(update),len(restore)],
                 retained=len(stock.keys()-selection),media_untouched=True,
                 installed_inventory=len(installed),restored_inventory=len(stock),
                 old_bytes=sum(map(len,before)),install=archive(forward),rollback=archive(back),
