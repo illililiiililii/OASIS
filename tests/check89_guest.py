@@ -480,7 +480,14 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     if bus_tail92:
         assert kind=='drain92' and virtual_video and hold and not home
     fm49=tag=='mtls89renderTouchFM3'
-    if tag.startswith('mtls89renderBands129'):
+    tuner137=tag.startswith('mtls89renderTuner137')
+    if tuner137:
+        from check137_dmb import Tuner,TAG as tuner_tag
+        number=tag.removeprefix(tuner_tag)
+        if (renderer!=63 or guest is not Tuner or sample!='stages' or kind!='retire' or not home or
+                art is not None or not number.isascii() or not number.isdecimal()):
+            raise ValueError('isolated PC63 RF-off test only')
+    elif tag.startswith('mtls89renderBands129'):
         from check129_bands import Bands,TAG as band_tag
         number=tag.removeprefix(band_tag)
         if (renderer!=63 or guest is not Bands or sample!='stages' or kind!='retire' or not home or
@@ -554,7 +561,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         peer.controller.packed_irq89=kind!='reference'
         machine=guest(ROM.read_bytes(),card,v.IgnoreViewerMessages(),SimpleQueue(),Event(),Event(),
                out/'test',phone_port=peer,auto_calibrate=True,usb_clock_units=64000000,display_mode=2,
-               virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,
+               virtual_bluetooth=True,virtual_radio=True,virtual_dmb=True,dmb_connected=False,dmb_rf_only=tuner137,
                virtual_camera=True,assist_navi_start=True,assist_touch_calibration=True)
         if virtual_video:
             assert type(peer) is (Pending89 if hold else Pilot) and machine.phone_port is peer

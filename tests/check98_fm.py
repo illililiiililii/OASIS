@@ -43,9 +43,10 @@ def controls():
     return fm,dial
 
 
-def audit(*,pc63=None,bands=False):
-    if bands and pc63 is None:raise ValueError('bands require PC63')
+def audit(*,pc63=None,bands=False,tuner=False):
+    if (bands or tuner) and (pc63 is None or bands and tuner):raise ValueError('one PC63 radio test required')
     expected=(EXPECTED[:5]+['opened','fm','fm-two','am','fm-one']+EXPECTED[6:]) if bands else EXPECTED
+    if tuner:expected=EXPECTED[:5]+['opened','fm','dmb','fm-one']+EXPECTED[6:]
     fm,dial=controls()
     pin,extra,profile=AUDIO_PIN,5,49
     if pc63 is None:
@@ -57,7 +58,7 @@ def audit(*,pc63=None,bands=False):
         image,pin,extra=FRESH
         assert sha256(image.read_bytes()).hexdigest()==pin
         profile=63
-        folder=ROOT/(('mtls89renderBands129' if bands else 'mtls89renderFM118')+pc63)
+        folder=ROOT/(('mtls89renderTuner137' if tuner else 'mtls89renderBands129' if bands else 'mtls89renderFM118')+pc63)
     v=json.loads((folder/'closed89.json').read_bytes())
     clock=json.loads((folder/'clock89.json').read_bytes())
     assert clock['discovery'] and not clock['terminal_time_error']
@@ -84,7 +85,7 @@ def audit(*,pc63=None,bands=False):
         assert screens[k].crop(CARD)==fm.crop(CARD)
     for k in ('home-fm','home-aa'):
         assert home_target(screens[k],screens['home'])
-    for k in (('opened','fm','fm-one','fm-nav') if bands else ('fm','fm-nav')):
+    for k in (('opened','fm','fm-one','fm-nav') if bands or tuner else ('fm','fm-nav')):
         assert station(screens[k],dial)
     for k in ('map','map-home','fm-map-home'):
         assert map_match(screens[k],unconnected())
