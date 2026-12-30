@@ -24,6 +24,12 @@ def pin(pic,box):
 
 
 class Parked(Touch46):
+    steps=VISIT
+    def matches_panel(self,pic,tag):
+        if tag in LABELS:
+            return pin(pic,(0,0,525,480))==LABELS[tag]
+        return pin(pic,(0,80,800,480))==REFERENCE[tag]
+
     def ready_button(self,pic,now):
         if pin(pic,(420,374,536,456))!='9e929ab8dcc9246cde4abcaff0c0b01df5fbe7f292c31e2f0221d671e4667563':
             return False
@@ -44,7 +50,7 @@ class Parked(Touch46):
         u=self.uart.output
         assert u.count(PARK)==1 and not u.count(RESUME) and p.focus==2
         assert p.tls is self.owner89 and p.acks==p.sent==30 and not p.in_flight
-        tag,target=VISIT[self.visit]
+        tag,target=self.steps[self.visit]
         if now-self.step_tick>18*v.GUEST_TICKS_PER_SECOND:
             self.stop_reason='unconfirmed-'+tag
             self.report_key('incomplete-'+tag)
@@ -58,10 +64,8 @@ class Parked(Touch46):
             ok=home_target(pic,self.home) or map_match(pic,self.full)
         elif tag=='start':
             ok=pin(pic,(0,404,800,480))=='792b4f3b824ebe5695d915dc8fb2b0e4825de2a98a64b9ebf163fbd1867d6199'
-        elif tag in LABELS:
-            ok=pin(pic,(0,0,525,480))==LABELS[tag]
         else:
-            ok=pin(pic,(0,80,800,480))==REFERENCE[tag]
+            ok=self.matches_panel(pic,tag)
         if not ok:
             self.stable=None
             return
@@ -85,7 +89,7 @@ class Parked(Touch46):
     def route_end(self):
         result=super().route_end()
         result['status_visits']=getattr(self,'visit',0)
-        result['returned'] &= result['status_visits']==len(VISIT)
+        result['returned'] &= result['status_visits']==len(self.steps)
         return result
 
 

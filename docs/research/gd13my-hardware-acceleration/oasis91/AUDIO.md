@@ -102,3 +102,19 @@
 
 - 공통 ce_wave.c에서 녹음 버퍼를 참조하기 전 장치, 커서, 준비 비트와 초기화·종료 상태를 확인한다. DONE과 점유 해제를 함께 확인한 뒤 준비 플래그와 원래 저장소 및 길이가 일치해야 PCM을 복사하고 다시 제출한다. 거부 시 보고 길이는 0이다.
 - test_ce_wave.c의 잘못된 상태 9건에서 데이터 복사·커서 이동·재제출이 없었다. 상태 복원 후 정상 제출도 확인했다. [좌우 채널 독립성](VEHICLE.md) 검사를 추가했다. test_ce_audio_preemption의 test_wave_retries_pending_closes_without_acquiring_or_touching_active_leases, test_extended_output_ring_preserves_driver_ownership, test_native_pcm_and_focus_after_stock_preemption, test_virtual_direct_mic_open_only_with_active_projection, test_native_pcm_counters_and_mic_ack 등 5건 통과. 실물 마이크·스피커는 사용하지 않았다. 직전 93건 전체 실행과 시점이 다르다.
+
+### 개선형 CE PC53 · 실제 화면과 조작
+
+첫 PC53 대기 시험은 새 본문 2개의 원본 수집이다. 기존 52의 화면 검사기와 무관하게 변경한 두 본문을 눈으로 확인하고 해시를 고정했다. [수집 기록](route96-idle.json)의 complete는 false로 보존했다. [검산](../../../../tests/check96_route_ui.py)에서 15단계, 터치 13회 각각 소비 7건, 기존 본문과 같은 화면 재진입 전체 프레임 일치를 확인했다. 가상 CE의 동의 화면부터 기록했으며 탐색 준비까지 PC 271.097초다. PC 속도 비교로 쓰지 않는다.
+
+|화면|실행 조건|확인된 조작과 표시|
+|---|---|---|
+|[연결 관리](route96-connection.png)|실폰 없는 개선형 가상 CE|순정 메뉴 → 설정 → 기타 → 편의 기능 → 시작 및 연결 → 연결 관리|
+|[경로 조회](route96-idle.png)|AA 대기|두 번째 행의 음향 경로 및 미디어 열기. 홈 FM1 94.5 MHz, 저장된 Bluetooth와 AA 대기 구분. 하단 갱신, 출력 설정 화면 이동과 뒤로 복귀|
+|[USB 경로 조회](route96-usb.png)|격리된 가상 전화, AA 지도 전환으로 영상 대기|이번 연결 USB 음악, AA 미점유. 갱신과 재진입까지 세 장의 화면 전체 일치. 실제 음악 재생 여부는 표시하지 않음|
+
+- [일반 뒤로 복귀](route96-usb.json). [세션](../../../../tests/check96_route_session.py)은 14단계 동안 같은 TLS 세션과 정지된 영상 30 ACK를 유지했다. 지도 복귀 후 홈 버튼 4,104픽셀 결손이 기존 PC52와 동일하며 자동 복귀와 종료 인사에 실패했다. 정상 종료 단정 검사를 그대로 두고 [후속 검산](../../../../tests/check96_route_report.py)으로 실패 원인을 구별한다. 종료 실패를 성공으로 합산하지 않는다.
+- [PC53 모의 세션 드라이버](../../../../tests/check96_route_extent.py)는 USB 전용 환경이며 별도 외부 음악 기능을 빌드하지 않는다. 최초 탐색 시 외부 안내 경로 문자열까지 요구한 검사가 실패해 실폰용 빌드에는 세 경로가 모두 있고 폐쇄형 시험에는 분리 안내 표시가 없음을 따로 검사한다. 258,560→259,072바이트 증가에 따라 PC53 격리 RAM 안의 기존 505개 클러스터와 미디어 배치를 유지하고 하나만 추가한다. 기존 환경의 크기 일치 검사는 유지한다.
+- 독립 재현은 `check96_route_ui 2`, `check96_route_ui audit 2`, `check96_route_session 2`, `check96_route_report normal 2`처럼 새 실행 번호를 쓴다. 대기 검산에는 Workspace/astra92/route96study2.out 및 동일 이름의 .err가 필요하다. 기존 PC52 수동 복귀 자료도 `check93_manual_report`로 재검산했다. 실폰·설정 변경·실제 차량 앰프에 대한 판정은 보류한다.
+
+- [수동 복귀 검산](route96-manual.json). `check96_route_session manual 1` 및 `check96_route_report manual 1`. 기존 PC52 수동 경로를 같은 조건에서 적용했다. 첫 실행과 공통 19장 전체 픽셀 해시가 일치했다. 홈 버튼 결손과 안내 표시를 확인하고 수동 MICOM 키를 한 번 입력했다. 같은 TLS 세션에서 포커스 1→2→1, 키 입력 후 25,703틱에 재개 승인, 101,946틱에 영상 42 ACK 및 복귀 화면이 확인됐다. 오디오 66개, 안내 12개와 종료 인사가 확인됐다. 실제 출력 파형이나 방향지시등 시험은 포함하지 않는다. 결손 원인은 미해결이다.

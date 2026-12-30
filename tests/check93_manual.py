@@ -10,7 +10,7 @@ from check89_live import ROOT
 from check89_navikey import PARK,RESUME,screen,map_match,v
 from check89_renderer import Home46
 from check89_guest import main
-from check93_status_session import Parked,VISIT
+from check93_status_session import Parked
 from check93_status_report import ABSENT
 
 
@@ -34,7 +34,7 @@ class Manual(Parked):
 
     def inspect_projection(self):
         super().inspect_projection()
-        if (self.phase!='settings' or self.closing.is_set() or self.visit!=len(VISIT)-1
+        if (self.phase!='settings' or self.closing.is_set() or self.visit!=len(self.steps)-1
                 or self.held_contact is not None):
             return
         pic=screen(self.last_frame)
@@ -66,7 +66,7 @@ class Manual(Parked):
         result['map_button_returned']=False
         result['notices']=visible_hint(self.uart.output)
         result['returned'] &= result['notices']==[('map_return93',True),('map_return93',False)]
-        result['returned'] &= self.manual_key and result['status_visits']==len(VISIT)-1
+        result['returned'] &= self.manual_key and result['status_visits']==len(self.steps)-1
         return result
 
 
