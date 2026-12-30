@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- PC55 별도 CE 정상 종료. check99_route audit 1은 첫 홈 실패, check99_route_evidence와 FEATURES.md의 실측 확인. astra92/repeat98apply1.* 및 astra88/enhanced98repeat1/install-applied 진행 중. 사용자 live18 보존.
+
 - OASIS 91 · 2회차 install-prepared 검증 완료. 사용자 live18 창 유지. PC55 check99_route run 1의 astra92/ui99session1.*와 astra62/mtls89renderNext99manual1 먼저 확인. CE 중복 금지.
 
 - OASIS 91 · PC55 사전 검사와 설정 회귀 23/23 통과. astra92/repeat98prepare1.* · astra88/enhanced98repeat1 진행 상태 확인. 사용자 창 live18 유지.

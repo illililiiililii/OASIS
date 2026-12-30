@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 install-applied 성공·영수증 발급과 저널 검산 뒤에만 check98_repeat install-cold를 1회 실행. 다른 CE와 동시에 시작하지 않는다.
+
 - PC55 종료·closed89.json 확인 후 check99_route audit 1과 nav-visit11-media.png, nav-visit12-media.png 점검. CE가 비면 check98_repeat install-applied 한 번만 실행. 이후 install-cold와 정상 메뉴 복원 순서. #3 check98_fm은 별도 시간대.
 
 - 시험 프로세스·폴더 중복 확인 후 CE가 비면 check99_route run 1 및 audit 1. 2회차 설치는 install-prepared.json 검증 후 install-applied.
