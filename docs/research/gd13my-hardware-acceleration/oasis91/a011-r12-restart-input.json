@@ -1,0 +1,85 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "speaker_verified": false,
+  "receiver": "A011-R12",
+  "decoder": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+  "input_sha256": "6f2780e1b1b24e92814fcd6cd61c7f3306e8833c1ee346d9cb3de4566049618e",
+  "first_decoded_sha256": "188e3dfe04e63f762c98d9fd391e52688f676f1b507473ded50490704515f0fd",
+  "receiver_test": {
+    "restart_pcm_sha256": "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce",
+    "submitted_frames": 960,
+    "video_ack": 12,
+    "slot_bytes": 15972
+  },
+  "r11_recordings": [
+    {
+      "trial": "2184",
+      "closed": "06c55642357bbb5ca29c8ffdd7080165281e1e7ee240afe2140296be06506e73",
+      "driver_offset": 67584,
+      "zero_frames": 4096,
+      "zero_burst_ticks": [
+        16770762,
+        16770763,
+        16770764,
+        16770766
+      ],
+      "positions_and_correlation": [
+        [
+          2,
+          0.954,
+          null
+        ],
+        [
+          237,
+          0.9936,
+          null
+        ],
+        [
+          472,
+          0.8821,
+          null
+        ],
+        [
+          707,
+          0.6851,
+          null
+        ]
+      ]
+    },
+    {
+      "trial": "2185",
+      "closed": "2cf512c2909e0569366022828d4b4928e47c74b5d50b7087a11a66543f71a02f",
+      "driver_offset": 65536,
+      "zero_frames": 4096,
+      "zero_burst_ticks": [
+        18219407,
+        18219408,
+        18219409,
+        18219411
+      ],
+      "positions_and_correlation": [
+        [
+          2,
+          0.954,
+          null
+        ],
+        [
+          237,
+          0.9936,
+          null
+        ],
+        [
+          472,
+          0.8821,
+          null
+        ],
+        [
+          707,
+          0.6851,
+          null
+        ]
+      ]
+    }
+  ]
+}

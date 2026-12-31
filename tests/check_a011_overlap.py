@@ -61,7 +61,7 @@ def split_gap(folder,r,start,end):
 
 
 def pair(version):
-    if version==R11:return (TRIALS[R11][1],)
+    if version==R11:return TRIALS[R11][1:]
     if version==R8:return TRIALS[R8][1],IDLE_R8
     if version==R6:return TRIALS[R6][1:]
     raise ValueError('verified menu pair required')
@@ -73,8 +73,8 @@ def trial(number,ref,version=R6):
     control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare'}[version]
     if version==R11:
         menu=reference(control_key)
-        assert controls and not menu['exact_screen_pass'] and menu['identical_to_2154']==30
-    tuner_key='r6-tuner' if version==R6 else 'r8-tuner'
+        assert not menu['exact_screen_pass'] and menu['identical_to_2154']==30
+    tuner_key={R6:'r6-tuner',R8:'r8-tuner',R11:'r11-tuner'}[version]
     folder=ROOT/((TAGS[64] if controls else TAG)+number)
     assert folder.resolve(strict=True)==folder
     raw=(folder/'closed89.json').read_bytes()
@@ -84,6 +84,9 @@ def trial(number,ref,version=R6):
         assert inspect(version,ref)==(stored[1] if version==R6 else stored)
     else:
         assert r['navi']['events']==reference(tuner_key)['events']
+        if version==R11:
+            from check_a011_tuner import audit
+            assert json.loads(json.dumps(audit(version)))==reference(tuner_key)
     assert r['renderer']==summary(receipts(version)) and r['navi']['same_session']
     assert r['tls'] and r['goodbye'] and r['exit_seen'] and r['audio_sent']==66 and r['guide']==12
     assert r['video']==len(ref)==42
@@ -124,17 +127,24 @@ def trial(number,ref,version=R6):
 
 
 if __name__=='__main__':
-    choices={():R6,('--r8',):R8,('--r11-menu',):R11}
+    choices={():R6,('--r8',):R8,('--r11-menu',):R11,('--r11-tuner',):R11}
     if not __debug__ or tuple(sys.argv[1:]) not in choices:raise ValueError('saved observations only')
     version=choices[tuple(sys.argv[1:])]
     ref=list(frames())
+    tuner=sys.argv[1:]==['--r11-tuner']
+    numbers=(pair(version)[int(tuner)],) if version==R11 else pair(version)
     result=dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
-                cases=[trial(k,ref,version) for k in pair(version)])
+                cases=[trial(k,ref,version) for k in numbers])
     if version==R11:
         from check_a011_rejoin_gap import measure
         row,=result['cases']
-        folder=ROOT/(TAGS[64]+row['trial'])
+        folder=ROOT/((TAG if tuner else TAGS[64])+row['trial'])
         raw=(folder/'closed89.json').read_bytes()
-        assert sha256(raw).hexdigest()==row['closed']==reference('r11-2184-compare')['motion']['receipt']
-        result.update(exact_screen_pass=False,rejoin=measure(folder,json.loads(raw)))
+        assert sha256(raw).hexdigest()==row['closed']
+        if tuner:
+            result['tuner_verified']=True
+        else:
+            assert row['closed']==reference('r11-2184-compare')['motion']['receipt']
+            result['exact_screen_pass']=False
+        result['rejoin']=measure(folder,json.loads(raw))
     print(json.dumps(result,indent=2,allow_nan=False))

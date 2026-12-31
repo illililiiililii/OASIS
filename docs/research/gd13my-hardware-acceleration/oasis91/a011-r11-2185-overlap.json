@@ -1,0 +1,89 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "clock": "guest DMA transfer ticks",
+  "cases": [
+    {
+      "trial": "2185",
+      "closed": "2cf512c2909e0569366022828d4b4928e47c74b5d50b7087a11a66543f71a02f",
+      "dma_count": 60,
+      "bytes": 499200,
+      "split": {
+        "peer_send_ms": 0.702,
+        "send_to_ce_ms": 134.338,
+        "ce_to_verified_scan_ms": 779.694,
+        "aac_blocks": 13,
+        "aac_reported_ms": 79,
+        "guide4_to_music_ack_marker_ms": 204.468,
+        "wave_buffers_in_interval": 8
+      },
+      "signal": {
+        "pcm_sha256": "e44918d079851c1b6ecbbb440d8606a6bbfd6368bfee7f84765cf97e931f3e31",
+        "frames": 135835,
+        "peak": 3477,
+        "blocks20": 141,
+        "music": 88,
+        "guide": 10,
+        "coincident": 2,
+        "first": 15,
+        "last": 138,
+        "max_unmarked_ms": 200
+      },
+      "music_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "guide_ends": [
+        2,
+        3
+      ],
+      "simultaneous_ends": [
+        2
+      ],
+      "max_gap_ends": 2,
+      "max_gap_ms": 914.734,
+      "guide_after_stop": 4,
+      "guide_straddles_stop": 0
+    }
+  ],
+  "tuner_verified": true,
+  "rejoin": {
+    "restart": 18216872,
+    "anchor": 61440,
+    "drained": [
+      18217313
+    ],
+    "resumed": [
+      18220431
+    ],
+    "fade": [
+      18222040
+    ],
+    "driver": [
+      60278,
+      65537
+    ],
+    "dma": [
+      66551,
+      74819
+    ],
+    "driver_frames": 5259,
+    "dma_frames": 8268,
+    "uncovered": [
+      {
+        "first": 67712,
+        "frames": 3008,
+        "last_mix_tick": 18217312,
+        "next_mix_tick": 18220431
+      }
+    ],
+    "uncovered_frames": 3008,
+    "boundary_delta": 1,
+    "driver_ms": 119.252,
+    "dma_ms": 187.483,
+    "uncovered_ms": 68.209
+  }
+}

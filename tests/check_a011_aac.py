@@ -7,11 +7,11 @@ from unittest.mock import patch
 import check189_session as worker
 from check205_arm import candidate,checked
 from check_a011_pair import checksum,NEW,AAC,SYMBOLS,interface,app_files,read,PREFIX
-from check_a011_readback import record,folder,R3,R4,R6
+from check_a011_readback import record,folder,R3,R4,R6,R12
 
 
 def payload(version=R4):
-    if not __debug__ or version not in (R3,R4,R6):
+    if not __debug__ or version not in (R3,R4,R6,R12):
         raise ValueError('fixed AAC comparison only')
     item=record('enhanced',version)
     source=folder('enhanced',version)
