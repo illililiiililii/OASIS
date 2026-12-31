@@ -1,0 +1,46 @@
+{
+  "version": "A011-R13",
+  "side": "install",
+  "physical": false,
+  "release": false,
+  "receipt": "d23bc73e2f173f6df54f71786ac81ed4fc230586c98d8936eb1c245e677a35dc",
+  "map_partition_sha256": "fbb98060ee11ca485e1b3277454acda19627f50758f56f31ff012c35b4d77750",
+  "map_files": 914,
+  "map_bytes": 3346862982,
+  "map_sectors": 7340032,
+  "profile_retained": true,
+  "history": {
+    "seed": {
+      "user_overlay": 3067,
+      "owned": 520,
+      "files": 18,
+      "different": 0,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-prepared": {
+      "user_overlay": 10037,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-applied": {
+      "user_overlay": 0,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    },
+    "install-cold": {
+      "user_overlay": 870,
+      "owned": 520,
+      "files": 18,
+      "different": 1,
+      "both_fats_equal": true,
+      "map_overlay": 0
+    }
+  }
+}
