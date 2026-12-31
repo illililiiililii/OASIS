@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12월 31일 09시 33분 KST · [90→91 종합 점검 확장판](research/gd13my-hardware-acceleration/oasis91/COMPARE90.md). 로컬 OASIS-90-91-Full.pdf 70쪽, 중간보고 60건과 검색판 73건. 09시 27분 기준 시험 207까지 반영.
+
 - 09시 27분 KST · [207 시작부 감쇠](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 3회 기존 신호 대조. 첫 8ms DMA/드라이버 RMS 비율 0.058%, 72~80ms 99.91%. 초기 표식은 93/96 유지.
 
 - 12월 31일 09시 22분 KST · [206 안내 재생 간격](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 205 수정 후 CE 재시험 및 206 두 부팅 완료. 내부 무음 10.104→0.042ms, 영상 최대 ACK는 악화. 시험 종료, PC READY 보류.
