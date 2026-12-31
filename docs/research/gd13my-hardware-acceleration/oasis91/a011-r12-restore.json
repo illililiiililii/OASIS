@@ -1,0 +1,244 @@
+{
+  "profile": "enhanced",
+  "version": "A011-R12",
+  "cycle": 1,
+  "physical": false,
+  "receipt": "21d56970bf5bb673325e1e3405ca784e81328c24adb411a61a78b6683d13ba26",
+  "history": {
+    "install-prepared": {
+      "pin": "b1054e6ac20ca6b4d6cbd97f87e16f7fded968b5789d24fd2e7d6e527720eb12",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": "01",
+      "overlay_sectors": [
+        4,
+        0,
+        10036
+      ],
+      "space": {
+        "initial": 165078016,
+        "peak": 165078528,
+        "final": 165078528,
+        "volume_free_at_peak": 97065472,
+        "margin_above_floor_at_peak": 2692608,
+        "final_free": 97065472,
+        "final_allowance_clusters": 70795
+      }
+    },
+    "install-applied": {
+      "pin": "2ea23ece1aa265a2aaacfc6a95bd2bdf8f422fe68de5aa95e2d653e794512952",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        306169,
+        0,
+        0
+      ],
+      "space": {
+        "initial": 165078528,
+        "peak": 165590528,
+        "final": 164337152,
+        "volume_free_at_peak": 96553472,
+        "margin_above_floor_at_peak": 2180608,
+        "final_free": 97806848,
+        "final_allowance_clusters": 72243
+      },
+      "media_runs": [
+        [
+          326270,
+          66946
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          83045
+        ]
+      ],
+      "after_marker": {
+        "deleted": 10121,
+        "count": 21,
+        "last": 10142
+      }
+    },
+    "install-cold": {
+      "pin": "e07bf50d11217f7d21441b03f6e254ac98f65b6f227a9b6031c1df025be7ea26",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        0,
+        0,
+        880
+      ],
+      "menu_sha256": "59e73ddb71b8b0068d114fad3f55b5a4169518cc9d134b671befae1afe49e2cb"
+    },
+    "restore-prepared": {
+      "pin": "d1737132f24ff6b0d8b0dffd5da48a071370cf3b2d58c446b3f50ede92c95551",
+      "app_count": 125,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": "01",
+      "overlay_sectors": [
+        4,
+        0,
+        10209
+      ],
+      "space": {
+        "initial": 164337152,
+        "peak": 164337664,
+        "final": 164337664,
+        "volume_free_at_peak": 97806336,
+        "margin_above_floor_at_peak": 3433472,
+        "final_free": 97806336,
+        "final_allowance_clusters": 72242
+      }
+    },
+    "restore-applied": {
+      "pin": "0a40cc03f968e48df71dbd76b4cac8a7f327d43c558ae6b363b15a3cad173d43",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        307603,
+        0,
+        0
+      ],
+      "space": {
+        "initial": 164337664,
+        "peak": 165575168,
+        "final": 165078528,
+        "volume_free_at_peak": 96568832,
+        "margin_above_floor_at_peak": 2195968,
+        "final_free": 97065472,
+        "final_allowance_clusters": 70795
+      },
+      "media_runs": [
+        [
+          244639,
+          17761
+        ],
+        [
+          264448,
+          51993
+        ],
+        [
+          316448,
+          2339
+        ],
+        [
+          322420,
+          1
+        ],
+        [
+          322422,
+          1501
+        ],
+        [
+          324892,
+          68324
+        ],
+        [
+          394624,
+          27
+        ],
+        [
+          394752,
+          941
+        ],
+        [
+          5,
+          1501
+        ],
+        [
+          11480,
+          1223
+        ],
+        [
+          14408,
+          52
+        ],
+        [
+          14732,
+          7104
+        ]
+      ],
+      "after_marker": {
+        "deleted": 10141,
+        "count": 21,
+        "last": 10162
+      },
+      "release": {
+        "files": 6,
+        "until": 115,
+        "clusters": 5723
+      }
+    },
+    "restore-cold": {
+      "pin": "5aff620102f71f2e16b4149d754e3e863d3ea98bfa019bc118e0aa0f4ed01da1",
+      "app_count": 119,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker": null,
+      "overlay_sectors": [
+        0,
+        0,
+        924
+      ],
+      "menu_sha256": "da7348cf93aecd4637896f42d363f485560d547babb8a51a5fb60002425d72d4"
+    }
+  },
+  "allocation_delta": 512,
+  "app_clusters": 512000,
+  "conservative_limit": 393214,
+  "floor_clusters": 65536,
+  "restore_menu_vs_r6": {
+    "exact_match": false,
+    "changed_pixels": 12000,
+    "box": [
+      614,
+      5,
+      793,
+      74
+    ],
+    "volume_popup_visible": [
+      true,
+      false
+    ],
+    "get_volume": [
+      2,
+      2
+    ],
+    "set_volume_argument": [
+      9,
+      9
+    ]
+  }
+}

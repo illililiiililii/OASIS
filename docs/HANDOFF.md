@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 1월 1일 R12 개선형 cycle1 restore-cold 5aff6201… 정상 종료. 00시 11분 16초 MatchedA011R12EnhancedUndo26 단독 시작. astra92/a011-r12-enhanced-undo-rear-pinned.out·err 확인.
+
 - 00시 01분 R12 개선형 restore-prepared Verified d1737132… 및 이전 기록·설정 18개 일치. restore-applied 단독 시작, astra92/a011-r12-enhanced-restore-applied.out·err 확인.
 
 - R12 개선형 restore-prepared 진행 중. 첫 음악 후보 RAM 배치 확인은 check_a011_head_ram 및 AUDIO.md 참조. 기존 R12 설치 기록과 분리.

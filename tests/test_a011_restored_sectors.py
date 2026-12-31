@@ -6,6 +6,17 @@ from check_a011_restored_sectors import directory_differences,kind
 
 
 class RestoredSectors(TestCase):
+    def test_count_every_shift_even_if_run_count_did_not_change(self):
+        from check_a011_restored_sectors import movements
+        start={'x':(3,4,8,9,10),'y':(7,)}
+        other={'x':(4,5,8,9,10),'y':(7,)}
+        row,=movements(start,other)
+        self.assertEqual(row['extents'],[2,2])
+        self.assertEqual(row['changes'],[[0,3],[1,2]])
+        with self.assertRaises(ValueError):movements(start,{'x':(4,5,8,9,10)})
+        with self.assertRaises(ValueError):movements(start,other|{'x':(4,5)})
+
+
     def test_allocation_boundaries(self):
         raw=bytearray(3073*512)
         pack_into('<I',raw,3072*512+12,0x0fffffff)

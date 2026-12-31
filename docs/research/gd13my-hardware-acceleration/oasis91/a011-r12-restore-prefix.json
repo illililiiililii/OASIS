@@ -1,0 +1,28 @@
+{
+  "physical": false,
+  "applied": false,
+  "checkpoints": [
+    {
+      "version": "A011-R6",
+      "until": 115,
+      "before": 320966,
+      "after": 315248,
+      "returned": 5718,
+      "directory_clusters": 29
+    },
+    {
+      "version": "A011-R12",
+      "until": 115,
+      "before": 320972,
+      "after": 315249,
+      "returned": 5723,
+      "directory_clusters": 29
+    }
+  ],
+  "different_cluster_counts": {
+    "/application/av/gddmedia.exe": [
+      1241,
+      1242
+    ]
+  }
+}

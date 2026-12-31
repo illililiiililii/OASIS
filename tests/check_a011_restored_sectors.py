@@ -16,12 +16,15 @@ PINS={
 }
 
 
+R12_PIN='78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f'
+
+
 def load(revision,stock):
     root=HOME/(revision+'-enhanced-cycle1')
     path=root/'restore-applied.json'
     assert path.resolve(strict=True)==path
     report=path.read_bytes()
-    assert sha256(report).hexdigest()==PINS[revision]
+    assert sha256(report).hexdigest()==(PINS|{'A011-R12':R12_PIN})[revision]
     data=json.loads(report)
     assert data['version']==revision and data['profile']=='enhanced' and not data['physical']
     item=record('enhanced',revision)
@@ -41,7 +44,18 @@ def load(revision,stock):
         for name in ['/']+list(fs.walk.dirs('/')):
             first=2 if name=='/' else fs._get_dir_entry(name).get_cluster()
             directories.update(fs.fs.get_cluster_chain(first))
-    return volume,directories,final['media']
+        from check89_layout import describe,runs
+        chain=describe(fs)[0]
+        assert [list(pair) for pair in runs(chain)]==final['media']['runs']
+        files={}
+        for path in fs.walk.files('/'):
+            item=fs._get_dir_entry(path)
+            head=item.get_cluster()
+            blocks=tuple(fs.fs.get_cluster_chain(head)) if head else ()
+            assert len(blocks)==(item.filesize+511)//512
+            files[path.casefold()]=blocks
+        assert files.keys()==stock.keys()
+    return volume,directories,final['media'],files
 
 
 def kind(sector,raw,dirs):
@@ -74,10 +88,41 @@ def directory_differences(left,right):
                 begin=end
 
 
-def compare():
+def movements(left,right):
+    from check89_layout import runs
+    if left.keys()!=right.keys():raise ValueError('stock set changed')
+    moved=[]
+    for path,old in sorted(left.items()):
+        new=right[path]
+        if old==new:continue
+        delta=Counter(b-a for a,b in zip(old,new,strict=True))
+        moved.append(dict(path=path,first=[old[0],new[0]],last=[old[-1],new[-1]],
+                          extents=[len(runs(old)),len(runs(new))],clusters=len(old),
+                          changes=[list(row) for row in sorted(delta.items())]))
+    return moved
+
+
+def artwork(volume,media):
+    # Locate the stock rear record on the actual restored cluster chain.
+    # This is a placement check, never a substitute for an observed DMA.
+    from check89_layout import runs,DATA
+    clusters=[k for first,n in media['runs'] for k in range(first,first+n)]
+    assert len(clusters)==len(set(clusters))==152767
+    selected=clusters[151266:152767]
+    raw=b''.join(volume[(DATA+c-2)*512:(DATA+c-1)*512] for c in selected)
+    offset=77448368-151266*512
+    record=raw[offset:offset+768081]
+    assert len(record)==768081
+    pin=sha256(record).hexdigest()
+    assert pin=='0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b'
+    return dict(clusters=runs(selected),sha256=pin)
+
+
+def compare(*,r12=False):
     if not __debug__:raise ValueError('strict PC checks required')
     stock={k:bytes.fromhex(v) for k,v in hashes(read(OEM/'GD13MY',OFFICIAL)).items()}
-    (a,ad,am),(b,bd,bm)=[load(k,stock) for k in PINS]
+    pins={'A011-R6':PINS['A011-R6'],'A011-R12':R12_PIN} if r12 else PINS
+    (a,ad,am,af),(b,bd,bm,bf)=[load(k,stock) for k in pins]
     stats=Counter()
     fields=Counter()
     for i in range(0,len(a),512):
@@ -86,11 +131,16 @@ def compare():
         stats[key]+=1
         if key=='directory_to_directory':
             fields.update(directory_differences(a[i:i+512],b[i:i+512]))
-    return dict(physical=False,phase='restore-applied',receipts=PINS,stock_members=len(stock),
+    extra={}
+    if r12:
+        moved=movements(af,bf)
+        assert sum(x['first'][0]!=x['first'][1] for x in moved)==fields['active_start_low']
+        extra=dict(artwork674=[artwork(a,am),artwork(b,bm)],moved=moved)
+    return dict(**extra,physical=False,phase='restore-applied',receipts=pins,stock_members=len(stock),
                 equal_media_runs=am['runs']==bm['runs'],extents=[am['extents'],bm['extents']],
                 same_directory_clusters=ad==bd,changed_sectors=sum(stats.values()),classes=stats,entry_fields=fields)
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('fixed PC inputs only')
-    print(json.dumps(compare(),indent=2))
+    if sys.argv[1:] not in ([],['--r12']):raise ValueError('fixed PC inputs only')
+    print(json.dumps(compare(r12=bool(sys.argv[1:])),indent=2))
