@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r6-enhanced-prepare-resumed 로그와 astra88/A011-R6-enhanced-cycle1/install-prepared.json 확인 후 적용·콜드·2134·2135·후방·복원. 같은 ARM 시간 제한 시험을 반복하지 말고 동기 IPC 왕복 수를 줄이는 방향 검토.
+
 - 절전으로 제한 시간 초과한 A011-R6-enhanced-cycle1-interrupted-move-1245 보존. 신규 준비 PID 34068·31472·22608·31776의 로그 및 install-prepared.json 확인 전 중복 CE 금지. 표시권 수정은 이후 통합 시 용량·회귀 검증.
 
 - a011-r6-enhanced-prepare-guarded.{out,err} PID 30552/34052/25488/38300 및 R6 install-prepared.json 확인. 단일 CE 완료 전 다른 CE 금지. 설치 적용·콜드부팅 후 2134·2135, 후방, 정상 복원 진행. AA 32회 입력 무거절 시 최대 ACK 간격 406ms가 남아 있다. 15번은 독립 미디어 권한 확인 전까지 비활성.
