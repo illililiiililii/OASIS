@@ -3,12 +3,11 @@ from hashlib import sha256
 import json
 import sys
 
-from check_a011_pair import R4,UI,NEW,PREFIX,AAC,NAV,TARGET,PROJECTION_PIN
+from check_a011_pair import R4,UI,NEW,PREFIX,AAC,NAV,TARGET
 from check_a011_readback import record,folder
 from check89_layout import describe,runs
 from check89_live import read_sectors,mount,read_files,PREF,config,v
 from check194_extent import checked_image
-from check188_worker import ROOT
 from check89_renderer import FOOTER
 from check_a011_cycle import HOME
 
@@ -19,9 +18,8 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def receipts():
-    source=ROOT/'src/ce/ce_aa_projection.c'
-    if not __debug__ or sha256(source.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=PROJECTION_PIN[R4]:
-        raise ValueError('pinned R4 projection required')
+    from check_a011_source import r4_source
+    r4_source()
     directory=HOME/(R4+'-enhanced-cycle1')
     path=directory/'install-cold.json'
     if not path.is_file() or path.resolve()!=path:

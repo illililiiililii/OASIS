@@ -1,5 +1,7 @@
 # 다음 작업
 
+- a011-r4-touch-compact 9건 확인, 수신기 크기·실패 안전성·입력 6개 비교. R4 적용 7616 확인 후 USB 없는 부팅.
+
 - R4 install-applied의 Verified·영수증·종료 확인 후 install-cold, 설정 check_a011_controls(2114), 후방 비교, check_a011_tuner(2115) 순차 진행. 설정과 미디어는 각각 0~3번 코어.
 
 - R4 16헤더에서 일부 블록을 수락한 뒤 다음 출력이 막히는 경우를 별도로 대조한다. R4 준비 중 단일 CE 유지.

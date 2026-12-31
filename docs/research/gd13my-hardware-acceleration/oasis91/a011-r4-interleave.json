@@ -1,0 +1,654 @@
+{
+  "physical": false,
+  "before": {
+    "cases": [
+      {
+        "after": 3,
+        "refusals": 2,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            9054
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 1,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            1,
+            1
+          ],
+          [
+            9054,
+            21,
+            2,
+            1
+          ],
+          [
+            9075,
+            21,
+            2,
+            1
+          ],
+          [
+            9096,
+            21,
+            2,
+            1
+          ],
+          [
+            9117,
+            21,
+            2,
+            1
+          ],
+          [
+            9138,
+            21,
+            2,
+            1
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 3,
+        "refusals": 3,
+        "losses": [
+          [
+            12,
+            3,
+            1,
+            259
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9138
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 3,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            1,
+            1
+          ],
+          [
+            9054,
+            21,
+            2,
+            1
+          ],
+          [
+            9075,
+            21,
+            2,
+            1
+          ],
+          [
+            9096,
+            21,
+            2,
+            1
+          ],
+          [
+            9117,
+            21,
+            2,
+            1
+          ],
+          [
+            9138,
+            21,
+            3,
+            1
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 3,
+        "refusals": 4,
+        "losses": [
+          [
+            12,
+            3,
+            1,
+            259
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9138
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 15360,
+        "resets": 2,
+        "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            1,
+            1
+          ],
+          [
+            9054,
+            21,
+            2,
+            1
+          ],
+          [
+            9075,
+            21,
+            2,
+            1
+          ],
+          [
+            9096,
+            21,
+            2,
+            1
+          ],
+          [
+            9117,
+            21,
+            2,
+            1
+          ],
+          [
+            9138,
+            21,
+            3,
+            1
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 1,
+        "refusals": 4,
+        "losses": [
+          [
+            12,
+            3,
+            1,
+            259
+          ]
+        ],
+        "accepted_session": 13,
+        "original_complete": false,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9138
+          ]
+        ],
+        "normal_playback_pass": false,
+        "accepted_bytes": 7680,
+        "resets": 2,
+        "sha256": "4f2fa9486a0ac7a85a9cb5447b9f45c9402845ff32ae2825c41b72a6a0cf6315",
+        "video_ack": 36,
+        "last_output_by_ack": 4,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            1,
+            1
+          ],
+          [
+            9054,
+            21,
+            2,
+            1
+          ],
+          [
+            9075,
+            21,
+            2,
+            1
+          ],
+          [
+            9096,
+            21,
+            2,
+            1
+          ],
+          [
+            9117,
+            21,
+            2,
+            1
+          ],
+          [
+            9138,
+            21,
+            3,
+            1
+          ]
+        ],
+        "resources_released": true
+      }
+    ],
+    "usb": 26,
+    "controls": 10,
+    "sizes": {
+      "i30usb.dll": 252416,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    }
+  },
+  "after": {
+    "cases": [
+      {
+        "after": 3,
+        "refusals": 2,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8954
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 1,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            2,
+            1
+          ],
+          [
+            9054,
+            21,
+            2,
+            1
+          ],
+          [
+            9075,
+            21,
+            2,
+            1
+          ],
+          [
+            9096,
+            21,
+            2,
+            1
+          ],
+          [
+            9117,
+            21,
+            2,
+            1
+          ],
+          [
+            9171,
+            21,
+            2,
+            2
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 3,
+        "refusals": 3,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 1,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            2,
+            1
+          ],
+          [
+            9054,
+            21,
+            3,
+            1
+          ],
+          [
+            9108,
+            21,
+            3,
+            2
+          ],
+          [
+            9129,
+            21,
+            3,
+            2
+          ],
+          [
+            9150,
+            21,
+            3,
+            2
+          ],
+          [
+            9171,
+            21,
+            3,
+            2
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 3,
+        "refusals": 4,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            2,
+            1
+          ],
+          [
+            9054,
+            21,
+            3,
+            1
+          ],
+          [
+            9108,
+            21,
+            4,
+            2
+          ],
+          [
+            9129,
+            21,
+            4,
+            2
+          ],
+          [
+            9150,
+            21,
+            4,
+            2
+          ],
+          [
+            9171,
+            21,
+            4,
+            2
+          ]
+        ],
+        "resources_released": true
+      },
+      {
+        "after": 1,
+        "refusals": 4,
+        "losses": [],
+        "accepted_session": 12,
+        "original_complete": true,
+        "acknowledgements": 1,
+        "refusal_times": [
+          [
+            12,
+            0,
+            8900
+          ],
+          [
+            12,
+            1,
+            8954
+          ],
+          [
+            12,
+            1,
+            9054
+          ],
+          [
+            12,
+            1,
+            9075
+          ]
+        ],
+        "normal_playback_pass": true,
+        "accepted_bytes": 12288,
+        "resets": 1,
+        "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+        "video_ack": 36,
+        "last_output_by_ack": 2,
+        "touches": [
+          [
+            8933,
+            21,
+            1,
+            1
+          ],
+          [
+            8954,
+            100,
+            2,
+            1
+          ],
+          [
+            9054,
+            21,
+            3,
+            1
+          ],
+          [
+            9108,
+            21,
+            4,
+            2
+          ],
+          [
+            9129,
+            21,
+            4,
+            2
+          ],
+          [
+            9150,
+            21,
+            4,
+            2
+          ],
+          [
+            9171,
+            21,
+            4,
+            2
+          ]
+        ],
+        "resources_released": true
+      }
+    ],
+    "usb": 26,
+    "controls": 10,
+    "sizes": {
+      "i30usb.dll": 252928,
+      "i30aa.exe": 16384,
+      "i30nav.dll": 32256
+    }
+  }
+}

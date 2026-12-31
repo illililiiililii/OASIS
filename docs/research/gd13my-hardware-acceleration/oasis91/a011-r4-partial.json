@@ -1,0 +1,476 @@
+{
+  "release": false,
+  "physical": false,
+  "installed": false,
+  "identity": "temporary laboratory",
+  "route": "session choice and AA WaveOut lease only",
+  "imports": 54,
+  "sw": {
+    "matched": true,
+    "missing": [],
+    "providers": 2,
+    "required": 9
+  },
+  "sizes": {
+    "i30usb.dll": 252416,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 32256
+  },
+  "controls": 10,
+  "usb_cases": [
+    "adb-first",
+    "audio-only",
+    "extra-endpoints",
+    "malformed-endpoint",
+    "malformed-interface",
+    "missing-bulk",
+    "not-armed",
+    "pid-2d04",
+    "pid-2d05",
+    "read-timeout",
+    "reserved-endpoint",
+    "second-pipe-fails",
+    "storage",
+    "switch",
+    "timeout",
+    "unrelated-vendor",
+    "unsupported",
+    "version",
+    "version-disconnect",
+    "version-old-minor",
+    "version-options",
+    "version-overlength",
+    "version-short",
+    "version-status",
+    "version-unsupported",
+    "wrong-interface"
+  ],
+  "session": [
+    {
+      "after": 3,
+      "refusals": 0,
+      "losses": [],
+      "accepted_session": 12,
+      "original_complete": true,
+      "acknowledgements": 1,
+      "refusal_times": [],
+      "normal_playback_pass": true,
+      "accepted_bytes": 12288,
+      "resets": 1,
+      "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "video_ack": 36,
+      "last_output_by_ack": 0,
+      "resources_released": true
+    },
+    {
+      "after": 3,
+      "refusals": 1,
+      "losses": [],
+      "accepted_session": 12,
+      "original_complete": true,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ]
+      ],
+      "normal_playback_pass": true,
+      "accepted_bytes": 12288,
+      "resets": 1,
+      "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "video_ack": 36,
+      "last_output_by_ack": 1,
+      "resources_released": true
+    },
+    {
+      "after": 1,
+      "refusals": 1,
+      "losses": [],
+      "accepted_session": 12,
+      "original_complete": true,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ]
+      ],
+      "normal_playback_pass": true,
+      "accepted_bytes": 12288,
+      "resets": 1,
+      "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "video_ack": 36,
+      "last_output_by_ack": 1,
+      "resources_released": true
+    },
+    {
+      "after": 3,
+      "refusals": 2,
+      "losses": [],
+      "accepted_session": 12,
+      "original_complete": true,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ]
+      ],
+      "normal_playback_pass": true,
+      "accepted_bytes": 12288,
+      "resets": 1,
+      "sha256": "825d822146675e08bf86e4797661b023357e8aefdb344559487b715bdb3dcdce",
+      "video_ack": 36,
+      "last_output_by_ack": 1,
+      "resources_released": true
+    },
+    {
+      "after": 3,
+      "refusals": 3,
+      "losses": [
+        [
+          12,
+          3,
+          1,
+          259
+        ]
+      ],
+      "accepted_session": 13,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ],
+        [
+          12,
+          1,
+          9138
+        ]
+      ],
+      "normal_playback_pass": false,
+      "accepted_bytes": 15360,
+      "resets": 2,
+      "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+      "video_ack": 36,
+      "last_output_by_ack": 3,
+      "resources_released": true
+    },
+    {
+      "after": 3,
+      "refusals": 4,
+      "losses": [
+        [
+          12,
+          3,
+          1,
+          259
+        ]
+      ],
+      "accepted_session": 13,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ],
+        [
+          12,
+          1,
+          9138
+        ]
+      ],
+      "normal_playback_pass": false,
+      "accepted_bytes": 15360,
+      "resets": 2,
+      "sha256": "9703e0dd5062d2ef6d1aceb0ccadd0a4f19167a2bd6b343684325a3b769d5fe1",
+      "video_ack": 36,
+      "last_output_by_ack": 4,
+      "resources_released": true
+    },
+    {
+      "after": 1,
+      "refusals": 4,
+      "losses": [
+        [
+          12,
+          3,
+          1,
+          259
+        ]
+      ],
+      "accepted_session": 13,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ],
+        [
+          12,
+          1,
+          9138
+        ]
+      ],
+      "normal_playback_pass": false,
+      "accepted_bytes": 7680,
+      "resets": 2,
+      "sha256": "4f2fa9486a0ac7a85a9cb5447b9f45c9402845ff32ae2825c41b72a6a0cf6315",
+      "video_ack": 36,
+      "last_output_by_ack": 4,
+      "resources_released": true
+    },
+    {
+      "after": 3,
+      "refusals": 99,
+      "losses": [
+        [
+          12,
+          3,
+          1,
+          259
+        ],
+        [
+          13,
+          11,
+          11,
+          266
+        ],
+        [
+          14,
+          19,
+          21,
+          267
+        ],
+        [
+          15,
+          27,
+          31,
+          267
+        ],
+        [
+          16,
+          35,
+          41,
+          266
+        ],
+        [
+          17,
+          43,
+          51,
+          267
+        ],
+        [
+          18,
+          51,
+          61,
+          267
+        ],
+        [
+          19,
+          59,
+          71,
+          266
+        ],
+        [
+          20,
+          67,
+          81,
+          267
+        ],
+        [
+          21,
+          75,
+          91,
+          267
+        ],
+        [
+          22,
+          83,
+          101,
+          266
+        ],
+        [
+          23,
+          91,
+          111,
+          267
+        ],
+        [
+          24,
+          99,
+          121,
+          267
+        ]
+      ],
+      "accepted_session": 25,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ],
+        [
+          12,
+          1,
+          9138
+        ]
+      ],
+      "normal_playback_pass": false,
+      "accepted_bytes": 15360,
+      "resets": 14,
+      "sha256": "7f7f072c8f3955aed4a7db447cd28017f790345402555674ded996ea92c35e86",
+      "video_ack": 180,
+      "last_output_by_ack": 123,
+      "resources_released": true
+    },
+    {
+      "after": 1,
+      "refusals": 99,
+      "losses": [
+        [
+          12,
+          3,
+          1,
+          259
+        ],
+        [
+          13,
+          11,
+          11,
+          266
+        ],
+        [
+          14,
+          19,
+          21,
+          267
+        ],
+        [
+          15,
+          27,
+          31,
+          267
+        ],
+        [
+          16,
+          35,
+          41,
+          266
+        ],
+        [
+          17,
+          43,
+          51,
+          267
+        ],
+        [
+          18,
+          51,
+          61,
+          267
+        ],
+        [
+          19,
+          59,
+          71,
+          266
+        ],
+        [
+          20,
+          67,
+          81,
+          267
+        ],
+        [
+          21,
+          75,
+          91,
+          267
+        ],
+        [
+          22,
+          83,
+          101,
+          266
+        ],
+        [
+          23,
+          91,
+          111,
+          267
+        ],
+        [
+          24,
+          99,
+          121,
+          267
+        ]
+      ],
+      "accepted_session": 25,
+      "original_complete": false,
+      "acknowledgements": 1,
+      "refusal_times": [
+        [
+          12,
+          0,
+          8900
+        ],
+        [
+          12,
+          1,
+          9054
+        ],
+        [
+          12,
+          1,
+          9138
+        ]
+      ],
+      "normal_playback_pass": false,
+      "accepted_bytes": 7680,
+      "resets": 14,
+      "sha256": "c64605de712cb84a4b76c2073873eaced7f8760c50f6fea2939e1298034c9e22",
+      "video_ack": 180,
+      "last_output_by_ack": 123,
+      "resources_released": true
+    }
+  ]
+}

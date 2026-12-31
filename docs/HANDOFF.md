@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12시 00분 · [분리 안내 출력 실패와 터치 경합 재현](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 4쌍 ARM 재시도 대조 및 설치 R4 소스 고정.
+
 - 11시 55분 · [R4 개선형 정상 메뉴 설치 준비 통과](research/gd13my-hardware-acceleration/oasis91/READY.md). 적용 PID 7616 진행 중. [3번 전용 시험](research/gd13my-hardware-acceleration/oasis91/MEDIA.md) 추가.
 
 - 11시 47분 · [기존 48ms 시험의 99회 거절 후 복구 확인](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 첫 안내 미완주와 후속 안내 복귀를 분리했다.

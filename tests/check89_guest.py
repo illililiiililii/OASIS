@@ -605,7 +605,10 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         from check194_extent import isolated
         selected=isolated
     receiver_profile='Route205Packet' if menu_a011 else voice199
-    if receiver_profile is not None:
+    if menu_a011:
+        from check_a011_source import installed_r4
+        selected=installed_r4
+    elif receiver_profile is not None:
         from check199_extent import isolated199
         selected=isolated199
     with (selected(receiver_profile if receiver_profile is not None else 'worker194' if worker194 else 'copy173' if copy173 else 'route170' if route170 else voice_profile if guidance117 else {'Packed':'packed106','Worker':'worker105',False:'retire102'}[worker105] if external104 else 'route96' if fm49 or renderer in (53,54,55,56,57,60,62,63) else 'drainbus92' if bus_tail92 else kind if kind in ('lead','plane','retire','yield','prime92','gap92','color92','uy92','uydirect92','drain92','inline90','fair90') else None) as (ctx,files,dll),lab.hold(lab.STOCK,lab.MEDIA,js),
