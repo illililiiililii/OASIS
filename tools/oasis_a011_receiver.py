@@ -390,11 +390,28 @@ def version_event_guard(client,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False):
+SWITCH_EVENT='experiments/switch_event.inc'
+SWITCH_EVENT_PIN='e4b581051d8a34df5ac67b6b3776f36039762d6a9d7a5f62df4f29d6466e442c'
+GUARDED_SWITCH='320e025f2aee75cfdd2f3c7b187957cfca13e107da83986314afd8ae44c3fe04'
+
+
+def switch_event_guard(client,body):
+    if digest(client)!=GUARDED_VERSION or digest(body)!=SWITCH_EVENT_PIN:
+        raise ValueError('switch event requires unchanged R13 and pinned ARM source')
+    old=b'    if (!transfer_allowed(link))\n        return 0;\n#ifdef OASIS_SETUP86\n'
+    progress=b'    /* Tell the menu before issuing START: the phone can disconnect during the transfer. */\n    signal_status(I30_AA_SWITCH);\n'
+    if client.count(old)!=1 or client.count(progress)!=1:raise ValueError('ambiguous START event')
+    result=client.replace(old,body+b'#ifdef OASIS_SETUP86\n').replace(progress,b'')
+    if digest(result)!=GUARDED_SWITCH:raise ValueError('unexpected switch handoff')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False,switch_event=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if switch_event and not version_event:raise ValueError("switch event requires R13")
     if version_event and (not version_return or contact_return or space_read or media_head or full_mix):
         raise ValueError('version event requires standalone R12')
     if full_mix and (not version_return or contact_return or space_read or media_head):
@@ -420,6 +437,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
     if version_return:pins=pins|{CLIENT:CLIENT_PIN}
     if version_event:pins=pins|{VERSION_EVENT:VERSION_EVENT_PIN}
+    if switch_event:pins=pins|{SWITCH_EVENT:SWITCH_EVENT_PIN}
     if full_mix:pins=pins|MIX_PINS
     if media_head:pins=pins|{DRAINED_FILE:DRAINED_PIN}
     for name,pin in pins.items():
@@ -448,6 +466,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if space_read:output[UNIT]=space_failed_read(output[UNIT])
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
     if version_event:output[CLIENT]=version_event_guard(output[CLIENT],data[VERSION_EVENT])
+    if switch_event:output[CLIENT]=switch_event_guard(output[CLIENT],data[SWITCH_EVENT])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

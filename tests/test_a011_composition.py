@@ -371,6 +371,35 @@ class Composition(unittest.TestCase):
         self.assertEqual(result,sizing12()['sources']|{kit.CLIENT:kit.GUARDED_VERSION})
         self.assertEqual(client.read_bytes(),kit.version_event_guard(raw,template))
 
+    def test_switch_event_requires_exact_version_guard(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        flags=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True,
+                   wave_open=True,version_return=True,switch_event=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT,kit.VERSION_EVENT,kit.SWITCH_EVENT):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        with self.assertRaisesRegex(ValueError,'switch event requires R13'):
+            kit.prepare(work,**flags)
+        with self.assertRaisesRegex(ValueError,'switch event requires R13'):
+            _build({},True,True,True,True,False,None,handoff=True,r7=True,**flags)
+        client,version,body=[work/'src/ce'/name for name in (kit.CLIENT,kit.VERSION_EVENT,kit.SWITCH_EVENT)]
+        raw=b'#define OASIS_VERSION_RETURN 1\n'+client.read_bytes()
+        template=body.read_bytes()
+        with self.assertRaises(ValueError):kit.switch_event_guard(raw,template)
+        body.write_bytes(template+b' ')
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,**flags,version_event=True)
+        body.write_bytes(template)
+        self.assertEqual(before,self.state(work))
+        base=kit.version_event_guard(raw,version.read_bytes())
+        result=kit.prepare(work,**flags,version_event=True)
+        self.assertEqual(result,sizing12()['sources']|{kit.CLIENT:kit.GUARDED_SWITCH})
+        self.assertEqual(client.read_bytes(),kit.switch_event_guard(base,template))
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

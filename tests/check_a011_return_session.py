@@ -81,20 +81,23 @@ def exercise(*args,event=False):
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--version-event']):raise ValueError('closed ARM peers only')
+    if not __debug__ or sys.argv[1:] not in ([],['--version-event'],['--switch-event']):raise ValueError('closed ARM peers only')
     event=bool(sys.argv[1:])
-    proof=reference('r12-version-event' if event else 'r11-usb-limit')
+    switch=sys.argv[1:]==['--switch-event']
+    proof=reference('r13-switch-event' if switch else 'r12-version-event' if event else 'r11-usb-limit')
     if event:
         from check_a011_pair import sizing12
-        from oasis_a011_receiver import CLIENT,GUARDED_VERSION
-        assert proof['sources']==sizing12()['sources']|{CLIENT:GUARDED_VERSION}
+        from oasis_a011_receiver import CLIENT,GUARDED_VERSION,GUARDED_SWITCH
+        assert proof['sources']==sizing12()['sources']|{CLIENT:GUARDED_SWITCH if switch else GUARDED_VERSION}
     for name in ('ce_usb_wait.c','ce_usb_pipe_cancel.c','ce_usb_status_owner.c'):
         AudioPreemption().run_arm(name,'-DOASIS_VERSION_RETURN')
     result=verify(lambda *args: exercise(*args,event=event),swipe=True,display_retry=True,
-                  retry_read=True,wave_open=True,version_return=True,version_event=event)
+                  retry_read=True,wave_open=True,version_return=True,version_event=event,switch_event=switch)
     assert not any(result[k] for k in ('physical','installed','release'))
     assert result['identity']=='temporary laboratory' and result['composition']==proof['sources']
     assert len(result['usb_cases'])==proof['usb']==26 and result['controls']==proof['controls']==10
+    if switch:
+        assert json.loads(json.dumps(result['session']))==reference('r12-version-event-session')['session']
     return dict(physical=False,installed=False,release=False,identity=result['identity'],
                 sources=result['composition'],usb=26,controls=10,session=result['session'])
 
