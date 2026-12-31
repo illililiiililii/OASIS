@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 23:06 KST R12 개선형 cycle1 설치·콜드 메뉴 확인. astra92/a011-r12-enhanced-rear-pinned.out 및 .err, rear96MatchedA011R12Enhanced26 관찰 중. 중복 금지.
+
 - R12 후속 space_read는 격리 제품 빌드에만 명시 선택. 기존 패키지와 가상 설치본 유지. 21개 조건과 크기 결과는 AUDIO.md 참조.
 
 - R12 합성 2194 및 2195에만 WaveOut 경계 검사를 연결했다. 종료 후 check_a011_restart_receipt에 해당 번호를 전달한다.
