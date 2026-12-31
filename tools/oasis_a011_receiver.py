@@ -178,11 +178,49 @@ def wide_moves(output,reader):
     output.update({WINDOW:window,READER:reader})
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False):
+WAVE='ce_wave.c'
+RETRY='experiments/guide_retry.inc'
+RETRY_PINS={WAVE:'b2be52e0522d66a5220498fc2ec21b7eeeb9386a12f9a7d83b804e9c1dd4fade',
+            RETRY:'91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9'}
+
+
+def guide_retry(output,wave):
+    """Only the driver can issue the one-shot refusal, never a busy slot."""
+    def change(raw,old,new):
+        if raw.count(old)!=1:raise ValueError('ambiguous guide retry site')
+        return raw.replace(old,new)
+    wave=wave.replace(b'\r\n',b'\n')
+    original=b'MMRESULT i30_playback_write(I30Playback *out, const BYTE *pcm, DWORD size)'
+    attempt=b'MMRESULT i30_playback_attempt(I30Playback *out, const BYTE *pcm, DWORD size, unsigned *refusal)'
+    wave=change(wave,original,attempt)
+    write=b'    result = waveOutWrite(handle, header, sizeof(*header));'
+    wave=change(wave,write,write+b'''
+    if (refusal && result == WAVERR_STILLPLAYING && !*refusal) *refusal = 1U;
+    if (refusal && result == MMSYSERR_NOERROR) *refusal = 0U;''')
+    output[WAVE]=wave+b'\n'+original+b'\n{\n    return i30_playback_attempt(out,pcm,size,NULL);\n}\n'
+    raw=output[UNIT]
+    for old,new in (
+        (b'    uint64_t shared_audio_due, busy_deadline;',
+         b'    uint64_t shared_audio_due, busy_deadline;\n    unsigned guide_refusal;'),
+        (b'            video->busy_deadline = 0;',
+         b'            video->busy_deadline = 0;\n            video->guide_refusal = 0;'),
+        (b'        video->audio_output = 0;',b'        video->audio_output = 0;\n        video->guide_refusal = 0;'),
+        (b'    MMRESULT result = i30_playback_write(out, pcm, size);',
+         b'    '+attempt+b';\n    MMRESULT result = i30_playback_attempt(out, pcm, size, &video->guide_refusal);'),
+        (b'static int poll_projection(void *context)\n{',
+         b'#include "experiments/guide_retry.inc"\nstatic int poll_projection(void *context)\n{'),
+        (b'    if (!pump_shared_audio(video))\n        return 0;\n#ifdef OASIS_PC_IDLE191',
+         b'    if (!pump_shared_audio(video) || !service_refused_guide(video))\n        return 0;\n#ifdef OASIS_PC_IDLE191')):
+        raw=change(raw,old,new)
+    output[UNIT]=raw
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if retry and not r9:raise ValueError('guide retry requires R9')
     if swipe and not r9:
         raise ValueError('wide input requires R9')
     if r9 and not r8:
@@ -191,6 +229,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False):
     source=ROOT/'src/ce'
     data={}
     pins=PINS|{SWIPE:SWIPE_PIN} if swipe else PINS
+    if retry:pins=pins|RETRY_PINS
     for name,pin in pins.items():
         path=dst/name
         if (path.resolve(strict=True)!=path or path.stat().st_nlink!=1 or
@@ -207,10 +246,12 @@ def prepare(work,*,r8=False,r9=False,swipe=False):
         output[UNIT]=recover_input(returned_guide(output[UNIT]))
     if swipe:
         wide_moves(output,data[READER])
+    if retry:guide_retry(output,data[WAVE])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:
             raise OSError('private CE source reread failed')
     result={name:digest(raw) for name,raw in output.items()}
+    if retry:result[RETRY]=RETRY_PINS[RETRY]
     if swipe:result[SWIPE]=SWIPE_PIN
     return result

@@ -29,10 +29,10 @@ def recovery(dll,creds,ctx,peer):
                 next_session=13,next_credits=1,next_bytes=len(g.accepted[0]))
 
 
-def audit(allocations,*args):
+def audit(allocations,*args,retry=False,swipe=False):
     rows=[]
-    for slot in (0,3):
-        for rejects in ((0,1,4,5) if slot==3 else (0,1,5)):
+    for slot in ((3,0) if retry else (0,3)):
+        for rejects in (((5,4,1,0) if retry else (0,1,4,5)) if slot==3 else (0,1,5)):
             class Returned(Exact):
                 def __init__(self,*values):
                     super().__init__(*values)
@@ -45,10 +45,16 @@ def audit(allocations,*args):
                     self.offered=None
                     self.lost=None
                     self.resumed=False
+                    self.yields=[]
                     instances.append(self)
 
+                def Sleep(self,ms,*rest):
+                    if self.refusals and self.wave_opened and len(self.accepted)==slot+16:
+                        self.yields.append((self.ms,ms))
+                    return super().Sleep(ms,*rest)
+
                 def SendMessageTimeout(self,w,code,request,detail,*rest):
-                    if detail:assert (w,code,request,detail)==(0x9000,0x8002,0,0x4f415032)
+                    if detail:assert (w,code,request,detail)==(0x9000,0x8002,0,0x4f415033 if swipe else 0x4f415032)
                     return super().SendMessageTimeout(w,code,request,0,*rest)
 
                 def StretchDIBits(self,*values):
@@ -131,7 +137,7 @@ def audit(allocations,*args):
 
             instances=[]
             try:
-                if (slot,rejects)==(3,5):
+                if (slot,rejects)==(3,5) and not retry:
                     row=recovery(*args,Returned)
                 else:
                     row=one(*args,2048,12,False,peer=Returned)
@@ -141,7 +147,7 @@ def audit(allocations,*args):
                 if instances:
                     g=instances[0]
                     print('failed',slot,rejects,len(g.accepted),len(g.credits),g.reached,
-                          g.released,g.refusals,len(g.blits),file=sys.stderr,flush=True)
+                          g.released,g.refusals,len(g.blits),g.yields,file=sys.stderr,flush=True)
                 raise
             g,=instances
             assert g.offered and len(g.refusals)==rejects and not g.frozen
@@ -154,9 +160,10 @@ def audit(allocations,*args):
                        picture_order=sha256(repr(g.checks).encode()).hexdigest())
             rows.append(row)
             print('verified',slot,rejects,row['hold_ms'],row['max_gap_ms'],file=sys.stderr,flush=True)
+    rows.sort(key=lambda r:(r['slot'],r['denials']))
     assert len({r['sha256'] for r in rows if r['original_complete']})==len({r['picture_order'] for r in rows})==1
-    assert allocations=={(16,62052)} and sum(r['original_complete'] for r in rows)==6
-    return dict(revision='A011-R9',physical=False,installed=False,clock='simulated ms',cases=rows)
+    assert allocations=={(16,62052)} and sum(r['original_complete'] for r in rows)==(7 if retry else 6)
+    return dict(revision='R10-private' if swipe else 'R9-private-retry' if retry else 'A011-R9',physical=False,installed=False,clock='simulated ms',cases=rows)
 
 
 if __name__=='__main__':

@@ -43,7 +43,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                   (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
 
 
-def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False):
+def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False):
     """Build against the public A010 binding only. Never package a lab certificate."""
     if not __debug__:
         raise ValueError('all checks required')
@@ -61,12 +61,13 @@ def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False):
                  if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
         assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
         return modules
-    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8,r9=r9)
+    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8,r9=r9,swipe=swipe,retry=retry)
     result['identity']='A010 public binding'
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False):
+    if retry and not r9:raise ValueError("guide retry requires R9")
     if swipe and not r9:raise ValueError("wide input requires R9")
     if r9 and not r8:
         raise ValueError('R9 requires the complete R8 composition')
@@ -82,7 +83,7 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
         shutil.copytree(ROOT/'src/ce',work/'src/ce')
         if r7:
             from oasis_a011_receiver import prepare
-            composition=prepare(work,r8=r8,r9=r9,swipe=swipe)
+            composition=prepare(work,r8=r8,r9=r9,swipe=swipe,retry=retry)
         profile=work/'public.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         out=work/'out'
