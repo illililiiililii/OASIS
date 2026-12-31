@@ -1,0 +1,161 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "exact_screen_pass": false,
+  "frequency": 44100,
+  "units": "ticks from peer restart, 32768 Hz",
+  "cases": [
+    {
+      "trial": "2154",
+      "receipt": "3a38d1b13c641d0734f3818cfa2ed157a52f50d6abc8f71d9cc5e8e661de0909",
+      "stage_times": [
+        [
+          159,
+          1,
+          32770,
+          2
+        ],
+        [
+          234,
+          1,
+          32769,
+          6
+        ],
+        [
+          429,
+          1,
+          0,
+          473
+        ],
+        [
+          1621,
+          11,
+          4096,
+          5
+        ],
+        [
+          2671,
+          2,
+          32772,
+          0
+        ],
+        [
+          3201,
+          1,
+          0,
+          581
+        ],
+        [
+          3363,
+          11,
+          4096,
+          4
+        ],
+        [
+          3588,
+          2,
+          32772,
+          0
+        ],
+        [
+          4114,
+          1,
+          0,
+          456
+        ]
+      ],
+      "zero_write_ticks": [
+        -2225,
+        2376,
+        2378,
+        2379,
+        2380
+      ],
+      "full_blocks_before": 1,
+      "full_blocks_after": 4,
+      "partial_frames": 139,
+      "next_nonzero_block_tick": 4015,
+      "write_minus_second_ack_marker": 427,
+      "mixer_uncovered_frames": 3008,
+      "boundary_delta": 1,
+      "dma_silent_frames": 8268
+    },
+    {
+      "trial": "2184",
+      "receipt": "06c55642357bbb5ca29c8ffdd7080165281e1e7ee240afe2140296be06506e73",
+      "stage_times": [
+        [
+          203,
+          1,
+          32770,
+          2
+        ],
+        [
+          280,
+          1,
+          32769,
+          6
+        ],
+        [
+          539,
+          1,
+          0,
+          473
+        ],
+        [
+          1684,
+          11,
+          4096,
+          5
+        ],
+        [
+          2748,
+          2,
+          32772,
+          0
+        ],
+        [
+          3278,
+          1,
+          0,
+          581
+        ],
+        [
+          3438,
+          11,
+          4096,
+          4
+        ],
+        [
+          3810,
+          2,
+          32772,
+          0
+        ],
+        [
+          4176,
+          1,
+          0,
+          456
+        ]
+      ],
+      "zero_write_ticks": [
+        -2448,
+        -955,
+        -952,
+        2486,
+        2487,
+        2488,
+        2490
+      ],
+      "full_blocks_before": 3,
+      "full_blocks_after": 4,
+      "partial_frames": 139,
+      "next_nonzero_block_tick": 3750,
+      "write_minus_second_ack_marker": -60,
+      "mixer_uncovered_frames": 960,
+      "boundary_delta": 1,
+      "dma_silent_frames": 8268
+    }
+  ]
+}
