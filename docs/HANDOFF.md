@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 버전 기한·열기 관측 조합의 폐쇄형 지연 세션 4건 통과. 통합 패키지는 여전히 R11. 2185 PID 39692 종료 확인 전 다른 CE 실행 금지.
+
 - R11 2184 종료, 정밀 화면 대조 9장 차이로 실패 유지. R8과는 30장 일치, AA 42장 확인. 22:15 KST astra92/a011-r11-enhanced-tuner-2185.out·err 시작, 중복 실행 금지.
 
 - R11 이후 USB 버전 기한 수정 21d93b8c… 별도 ARM 대조 통과. 22:08 KST R11 개선형 가상 CE 2184 시작. astra92/a011-r11-enhanced-controls-2184.out·err 및 astra62/mtls89renderFooter174x2184 확인. 중복 부팅 금지.

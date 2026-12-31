@@ -1,4 +1,5 @@
 """Measure split output visibility inside open and prepare, using isolated ARM peers."""
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import sys
@@ -46,10 +47,8 @@ def inspect(*args,enabled):
     return dict(rows,boundary=boundary)
 
 
-def compare():
-    options=dict(swipe=True,display_retry=True,retry_read=True)
-    baseline=reference('r11-sizing')
-    frames=tuple(emu.stress_frames(30,12,motion=True))
+@contextmanager
+def fixed_peer(frames):
     motion=sha256(b''.join(f for f,_ in frames)).hexdigest()
     assert motion==reference('r6-preempt')['guard']['motion']
     def frozen(fps,n,motion):
@@ -62,10 +61,20 @@ def compare():
         if detail:
             assert (window,code,request,detail)==(0x9000,0x8002,0,0x4f415033)
         return timed(g,window,code,request,0,*args)
+    with patch.object(emu.NativeUsbStress,'SendMessageTimeout',scalar),patch.object(emu,'stress_frames',frozen):
+        yield motion
+
+
+def compare():
+    options=dict(swipe=True,display_retry=True,retry_read=True)
+    baseline=reference('r11-sizing')
+    frames=tuple(emu.stress_frames(30,12,motion=True))
+    motion=reference('r6-preempt')['guard']['motion']
     runs=[]
     for enabled in (False,True):
         def exercise(*args):
-            with patch.object(emu.NativeUsbStress,'SendMessageTimeout',scalar),patch.object(emu,'stress_frames',frozen):
+            with fixed_peer(frames) as pin:
+                assert pin==motion
                 return inspect(*args,enabled=enabled)
         run=verify(exercise,wave_open=enabled,**options)
         assert not any(run[k] for k in ('physical','installed','release'))
