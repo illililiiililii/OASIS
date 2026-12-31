@@ -1,0 +1,601 @@
+{
+  "menu": {
+    "restore-prepared": {
+      "pin": "cb3ddc2fe9efbae6ad7a667a0e7c9ec54bdaf743f990d1df0bc727c4d5606a11",
+      "overlay_sectors": [
+        4,
+        0,
+        10203
+      ],
+      "app_count": 125,
+      "marker": "01",
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "budget": {
+        "0": {
+          "peak": 164334592,
+          "min_free": 97809408,
+          "final": 164334592,
+          "writes": 5
+        },
+        "2": {
+          "peak": 271360,
+          "min_free": 65779712,
+          "final": 266240,
+          "writes": 40156
+        }
+      }
+    },
+    "restore-applied": {
+      "pin": "3fa987da3ce6d1672ec21a5af02bb3b9200690d278bcde267b34c8f74f4abddf",
+      "overlay_sectors": [
+        307603,
+        0,
+        0
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "marker_delete": 6410847,
+      "budget": {
+        "0": {
+          "peak": 165575168,
+          "min_free": 96568832,
+          "final": 165078528,
+          "writes": 311758
+        },
+        "2": {
+          "peak": 266240,
+          "min_free": 65784832,
+          "final": 266240,
+          "writes": 0
+        }
+      },
+      "raw": {
+        "stage": "rollback",
+        "members": 119,
+        "owned": 322419,
+        "differing": 0,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 11,
+            "contiguous": false,
+            "first": 244638,
+            "last": 21834,
+            "transitions": [
+              264448,
+              316448,
+              322420,
+              322422,
+              324892,
+              394624,
+              394752,
+              5,
+              11480,
+              14408,
+              14732
+            ]
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 23091,
+            "last": 61024,
+            "transitions": []
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8918,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 61025,
+            "last": 69942,
+            "transitions": []
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 94610,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 70066,
+            "last": 164675,
+            "transitions": []
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 164676,
+            "last": 167014,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 9003,
+            "last": 11434,
+            "transitions": []
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 2646,
+            "last": 6728,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "85fd30c918f9d867b0f295462ebb9a7984d49d55863753076fa2c7733772096b"
+      },
+      "media": {
+        "free": 70795,
+        "runs": [
+          [
+            244638,
+            17762
+          ],
+          [
+            264448,
+            51993
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            1501
+          ],
+          [
+            324892,
+            68324
+          ],
+          [
+            394624,
+            27
+          ],
+          [
+            394752,
+            941
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            7103
+          ]
+        ],
+        "extents": 12
+      },
+      "tail": {
+        "trace": "54cf400139e599d01c709737f19ea37c89f727e753f93eeac77a34ab6b92a8d1",
+        "journal": "3fa987da3ce6d1672ec21a5af02bb3b9200690d278bcde267b34c8f74f4abddf",
+        "deleted": 10139,
+        "marker_cluster": 1509,
+        "backup_sha256": "1a12e52d085ffe0b050eeccdac6b8b66e96ae5e126c08da776eefa0397928c45",
+        "manager_sha256": "be9fbee622233b65a6f6c5775cee98fa93017ccf115ab53beb181a2ca6b3c029",
+        "backup_clusters": 969,
+        "same_chain_as_old_exe": true,
+        "steps": [
+          {
+            "cmd": 10140,
+            "sector": 3083,
+            "owner": "marker",
+            "copy": 0,
+            "first": 1509,
+            "last": 1509,
+            "count": 1
+          },
+          {
+            "cmd": 10141,
+            "sector": 7691,
+            "owner": "marker",
+            "copy": 1,
+            "first": 1509,
+            "last": 1509,
+            "count": 1
+          },
+          {
+            "cmd": 10142,
+            "sector": 334707,
+            "owner": "manager_backup_directory",
+            "lfn": 0,
+            "short": 32
+          },
+          {
+            "cmd": 10143,
+            "sector": 5602,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 323923,
+            "last": 323967,
+            "count": 45
+          },
+          {
+            "cmd": 10144,
+            "sector": 10210,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 323923,
+            "last": 323967,
+            "count": 45
+          },
+          {
+            "cmd": 10145,
+            "sector": 5603,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 323968,
+            "last": 324095,
+            "count": 128
+          },
+          {
+            "cmd": 10146,
+            "sector": 10211,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 323968,
+            "last": 324095,
+            "count": 128
+          },
+          {
+            "cmd": 10147,
+            "sector": 5604,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324096,
+            "last": 324223,
+            "count": 128
+          },
+          {
+            "cmd": 10148,
+            "sector": 10212,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324096,
+            "last": 324223,
+            "count": 128
+          },
+          {
+            "cmd": 10149,
+            "sector": 5605,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324224,
+            "last": 324351,
+            "count": 128
+          },
+          {
+            "cmd": 10150,
+            "sector": 10213,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324224,
+            "last": 324351,
+            "count": 128
+          },
+          {
+            "cmd": 10151,
+            "sector": 5606,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324352,
+            "last": 324479,
+            "count": 128
+          },
+          {
+            "cmd": 10152,
+            "sector": 10214,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324352,
+            "last": 324479,
+            "count": 128
+          },
+          {
+            "cmd": 10153,
+            "sector": 5607,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324480,
+            "last": 324607,
+            "count": 128
+          },
+          {
+            "cmd": 10154,
+            "sector": 10215,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324480,
+            "last": 324607,
+            "count": 128
+          },
+          {
+            "cmd": 10155,
+            "sector": 5608,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324608,
+            "last": 324735,
+            "count": 128
+          },
+          {
+            "cmd": 10156,
+            "sector": 10216,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324608,
+            "last": 324735,
+            "count": 128
+          },
+          {
+            "cmd": 10157,
+            "sector": 5609,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324736,
+            "last": 324863,
+            "count": 128
+          },
+          {
+            "cmd": 10158,
+            "sector": 10217,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324736,
+            "last": 324863,
+            "count": 128
+          },
+          {
+            "cmd": 10159,
+            "sector": 5610,
+            "owner": "manager_backup",
+            "copy": 0,
+            "first": 324864,
+            "last": 324891,
+            "count": 28
+          },
+          {
+            "cmd": 10160,
+            "sector": 10218,
+            "owner": "manager_backup",
+            "copy": 1,
+            "first": 324864,
+            "last": 324891,
+            "count": 28
+          }
+        ]
+      },
+      "release": {
+        "trace": "54cf400139e599d01c709737f19ea37c89f727e753f93eeac77a34ab6b92a8d1",
+        "until": 115,
+        "events": {
+          "/application/navi/i30aa.exe": {
+            "delete": 8,
+            "clusters": 32,
+            "fat1": 9,
+            "fat2": 10
+          },
+          "/application/navi/i30ddraw.dll": {
+            "delete": 11,
+            "clusters": 15,
+            "fat1": 14,
+            "fat2": 15
+          },
+          "/application/navi/i30nav.dll": {
+            "delete": 16,
+            "clusters": 65,
+            "fat1": 17,
+            "fat2": 18
+          },
+          "/application/navi/i30usb.dll": {
+            "delete": 19,
+            "clusters": 493,
+            "fat1": 28,
+            "fat2": 29
+          },
+          "/application/navi/i30sf9.dll": {
+            "delete": 30,
+            "clusters": 3346,
+            "fat1": 83,
+            "fat2": 84
+          },
+          "/application/navi/i30lc50.dll": {
+            "delete": 85,
+            "clusters": 1767,
+            "fat1": 114,
+            "fat2": 115
+          }
+        }
+      }
+    },
+    "restore-cold": {
+      "pin": "83c8bb48a328136c9888f063eb2da004c70daad740fd2ef2a69214127fec18d8",
+      "overlay_sectors": [
+        0,
+        0,
+        905
+      ],
+      "app_count": 119,
+      "marker": null,
+      "settings_count": 18,
+      "changed_from_user_snapshot": [
+        "/drfish/ergpsres.log"
+      ],
+      "cold_menu": true,
+      "raw": {
+        "stage": "rollback",
+        "members": 119,
+        "owned": 322419,
+        "differing": 0,
+        "resources": {
+          "/application/av/rbmedia_lit.gcf": {
+            "clusters": 152767,
+            "breaks": 11,
+            "contiguous": false,
+            "first": 244638,
+            "last": 21834,
+            "transitions": [
+              264448,
+              316448,
+              322420,
+              322422,
+              324892,
+              394624,
+              394752,
+              5,
+              11480,
+              14408,
+              14732
+            ]
+          },
+          "/application/bt/dhabiggui_lit.gcf": {
+            "clusters": 37934,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 23091,
+            "last": 61024,
+            "transitions": []
+          },
+          "/application/navi/gddnavi.exe": {
+            "clusters": 8918,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 61025,
+            "last": 69942,
+            "transitions": []
+          },
+          "/application/navi/nfdnavigui_lit.gcf": {
+            "clusters": 94610,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 70066,
+            "last": 164675,
+            "transitions": []
+          },
+          "/application/navi/resource.rsc": {
+            "clusters": 2339,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 164676,
+            "last": 167014,
+            "transitions": []
+          },
+          "/application/asr/mediazen/bin/vhresdll.dll": {
+            "clusters": 2432,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 9003,
+            "last": 11434,
+            "transitions": []
+          },
+          "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": {
+            "clusters": 4083,
+            "breaks": 0,
+            "contiguous": true,
+            "first": 2646,
+            "last": 6728,
+            "transitions": []
+          }
+        },
+        "volume_sha256": "85fd30c918f9d867b0f295462ebb9a7984d49d55863753076fa2c7733772096b"
+      },
+      "media": {
+        "free": 70795,
+        "runs": [
+          [
+            244638,
+            17762
+          ],
+          [
+            264448,
+            51993
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            1501
+          ],
+          [
+            324892,
+            68324
+          ],
+          [
+            394624,
+            27
+          ],
+          [
+            394752,
+            941
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            7103
+          ]
+        ],
+        "extents": 12
+      }
+    }
+  },
+  "evidence": {
+    "restore-prepared": {
+      "report": "b0450b19fa7d6a2c362a1b19abe06cd739dbde1cbb21c15aaf071b58a80339ee",
+      "lcd": "bc374c370314806bff34879f99de3f4c1373233c66a9ecf96f5a5e1a36430ba7",
+      "disk_errors": 0
+    },
+    "restore-applied": {
+      "report": "033f5755ba0041530570d372d303d01fcc951f4a9347af6e79a82a7a7d826397",
+      "lcd": "ce7519f491c67e8b166781c457c3ba32c3d380f852e8ac817277c8c82f22d32c",
+      "disk_errors": 0
+    },
+    "restore-cold": {
+      "report": "a821988f305de0ad886606f8823120b2a664a6791418220565d088e3d7ef9d72",
+      "lcd": "a7cd15b0f14d9fa1c4ba6eea5ed686904217410b7b6e090a37bbac3c871d488c",
+      "disk_errors": 0
+    }
+  },
+  "release": false,
+  "restored": true,
+  "install": "a011-r6-install.json",
+  "installed_receipt": "68d97d8af748707e0a5bf07b25eba1bc6e57734071fb2cc03235f5e81517c8be",
+  "restored_receipt": "5b46e0e46d9da2d36f5673e75ed5900b0e71ce2e7310316dba7b2bcce8d84f9b"
+}
