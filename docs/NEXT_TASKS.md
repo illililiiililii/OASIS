@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 순정 그림 캐시와 표시권을 함께 보호할 실제 CE 경로가 확인되기 전까지 격리 모델을 제품에 넣지 않는다. 20M 대조와 AA 첫 화면 전경 누락을 분리한다.
+
 - PID 38212와 astra92/a011-r13-earlier-stock-20.out/.err 확인. matched edges recorded 이후 check_a011_earlier EarlierR13Stock20 검산하여 a011-r13-earlier-stock.json 보존. 그 뒤에만 check96_rear EarlierR13Enhanced20 별도 0xf00 단독, 같은 방식으로 검산. 26M 및 2227 반복 금지.
 
 - 기존 20M 입력 시점의 순정 후방 대조 진행. 별도 a011-r13-earlier-stock-20 로그 확인. 보존형은 실제 소비·실패 처리·자원 및 마진 검증 전 제품 반영 금지.

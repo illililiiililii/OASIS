@@ -1,0 +1,120 @@
+{
+  "physical": false,
+  "virtual_ce": false,
+  "release": false,
+  "model": "caller lock assumed, synthetic GDI",
+  "header": "7473e7f8e919653f2607a43edce5eee9fcad139bb8f9b18262da9122a3d76561",
+  "pack": "8eb5b044d26400b4a934d871272c71ef4d16e34ff5e6bb0af2842f9a0ad4a6c8",
+  "protected": [
+    177,
+    178,
+    179,
+    653,
+    665,
+    666,
+    674
+  ],
+  "success": 2,
+  "rejected": [
+    [
+      497,
+      "generation"
+    ],
+    [
+      497,
+      "identity"
+    ],
+    [
+      497,
+      "replace"
+    ],
+    [
+      497,
+      "reverse"
+    ],
+    [
+      497,
+      "denied"
+    ],
+    [
+      497,
+      "invalid"
+    ],
+    [
+      497,
+      "no-stock"
+    ],
+    [
+      497,
+      "no-stage"
+    ],
+    [
+      497,
+      "alias"
+    ],
+    [
+      497,
+      "cancel"
+    ],
+    [
+      497,
+      "corrupt"
+    ],
+    [
+      1,
+      "generation"
+    ],
+    [
+      1,
+      "identity"
+    ],
+    [
+      1,
+      "replace"
+    ],
+    [
+      1,
+      "reverse"
+    ],
+    [
+      1,
+      "denied"
+    ],
+    [
+      1,
+      "invalid"
+    ],
+    [
+      1,
+      "no-stock"
+    ],
+    [
+      1,
+      "no-stage"
+    ],
+    [
+      1,
+      "alias"
+    ],
+    [
+      1,
+      "cancel"
+    ],
+    [
+      1,
+      "corrupt"
+    ]
+  ],
+  "replay": 0,
+  "parts": {
+    ".text": 2344,
+    ".persistent": 0
+  },
+  "clusters": 4007,
+  "conditional": {
+    "install": 244,
+    "before_release": 1727,
+    "no_release": -5455,
+    "conditional_restore": 269
+  }
+}
