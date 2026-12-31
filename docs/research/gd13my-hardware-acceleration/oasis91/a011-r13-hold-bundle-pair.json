@@ -1,0 +1,30 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "installation_approved": false,
+  "build": "bc7e0eac570133f5f74be53aaeaae12621861a34",
+  "scope": "--stage-pair",
+  "listing": "3a06df861fb9fbe185bd23119168f1f59714987886877e931fa1d6da182bcdbb",
+  "folder_files": 198,
+  "unique": 2670742820,
+  "archive": null,
+  "pair": {
+    "01_\uac1c\uc120\ud615_\uc5c5\ub370\uc774\ud2b8_USB\uc6a9": {
+      "files": 44,
+      "bytes": 2632030531,
+      "list_sha256": "2192dea9bde336aa35639dbc82d08bd8208842f2a1c4523238f1adcbf4658401"
+    },
+    "02_\uae30\ubcf8\ud615_PC\ubcf4\uad00\uc6a9": {
+      "files": 44,
+      "bytes": 2625191358,
+      "list_sha256": "70a0c1757418f03f73ccd57fbf51d16976604e6948a664c5294bd48105a92764"
+    },
+    "03_\uc21c\uc815\ubcf5\uc6d0_USB\uc6a9": {
+      "files": 44,
+      "bytes": 2636068617,
+      "list_sha256": "25777b26e33ca5abb5699087dd1d23c552545216d77789f5875a5c59467ca0ec"
+    }
+  },
+  "free": 20075048960
+}

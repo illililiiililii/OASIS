@@ -1,0 +1,13 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "installation_approved": false,
+  "build": "bc7e0eac570133f5f74be53aaeaae12621861a34",
+  "scope": "--verify-folder",
+  "listing": "3a06df861fb9fbe185bd23119168f1f59714987886877e931fa1d6da182bcdbb",
+  "folder_files": 198,
+  "unique": 2670742820,
+  "archive": null,
+  "free": 20075008000
+}
