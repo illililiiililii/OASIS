@@ -5,17 +5,21 @@ import sys
 
 from check_a011_retry_timing import collect,reference,runner
 from check_a011_pair import sizing12
+from oasis_a011_receiver import UNIT,DRAINED_PROJECTION
 
 
 def run():
-    if not __debug__ or sys.argv[1:]:raise ValueError('R12 isolated ARM only')
+    if not __debug__ or sys.argv[1:] not in ([],['--media-head']):raise ValueError('R12 isolated ARM only')
+    head=bool(sys.argv[1:])
     prior=reference('r10-retry-input')['session']
     matrix=tuple((x['after'],x['refusals']) for x in prior['cases'])
     assert len(set(matrix))==len(matrix)==21
     check=partial(collect,baseline=prior,matrix=matrix,exact=True)
     result=runner.verify(check,swipe=True,display_retry=True,retry_read=True,
-                         wave_open=True,version_return=True)
-    assert result['composition']==sizing12()['sources'] and result['identity']=='temporary laboratory'
+                         wave_open=True,version_return=True,media_head=head)
+    sources=sizing12()['sources']
+    if head:sources=sources|{UNIT:DRAINED_PROJECTION}
+    assert result['composition']==sources and result['identity']=='temporary laboratory'
     assert not any(result[k] for k in ('physical','installed','release'))
     assert len(result['usb_cases'])==26 and result['controls']==10
     report=result['session']
@@ -29,7 +33,7 @@ def run():
     assert sorted((r['after'],r['refusals']) for r in failures)==[(1,99),(3,99)]
     assert all(not r['original_complete'] and r['lost_sessions']==6 and
                r['accepted_session']==18 and r['video_ack']==180 for r in failures)
-    return dict(revision='A011-R12',physical=False,installed=False,speaker_verified=False,
+    return dict(revision='A011-R12-media-head' if head else 'A011-R12',physical=False,installed=False,speaker_verified=False,
                 input_hash=report['input_hash'],clock=report['clock'],matched=len(rows),
                 normal_pass=len(rows)-len(failures),video_ack=sum(r['video_ack'] for r in rows),
                 max_gap_ms=max(r['max_ack_gap_ms'] for r in rows),failures=failures)

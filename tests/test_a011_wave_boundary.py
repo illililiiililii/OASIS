@@ -16,6 +16,14 @@ class WaveBoundary(unittest.TestCase):
         with pefile.PE(data=raw) as pe:
             with self.assertRaisesRegex(ValueError,'isolated R12'):verify(pe)
 
+    def test_music_trial_rejects_deployment(self):
+        from oasis50_audio import AudioMonitor
+        args=record('enhanced',R12)
+        pair=read(folder('enhanced',R12)/'USB/GD13MY',tuple(args['archive']))
+        raw,=[v for k,v in app_files(*pair) if k.casefold()==PREFIX+'i30usb.dll']
+        with self.assertRaisesRegex(ValueError,'unexpected drained trial'):
+            AudioMonitor(raw,drained_trial=True)
+
     def test_crossing_a_page_never_reads_its_neighbor_as_contiguous(self):
         def read(addr,size):
             self.assertEqual(addr//1024,(addr+size-1)//1024)

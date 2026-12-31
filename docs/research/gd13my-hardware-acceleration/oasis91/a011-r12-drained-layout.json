@@ -1,0 +1,20 @@
+{
+  "physical": false,
+  "installed": false,
+  "source": "dd202ca76532ad65485b0552fa03ea54684b55fc0621b502ae5cb0d3f7fb507a",
+  "layout": {
+    "clock": 14924,
+    "marker": 20684,
+    "region": "9f2b495840462ff89cae6a3fa4f4226272e0b253b3ad89adc2bc27fb7828e83d",
+    "sections": [
+      210432,
+      39936,
+      512,
+      512,
+      512,
+      2048
+    ],
+    "image": 274432,
+    "text": "43ba2b642cfc768e1c5540652519768a87608c0fb1e9e4d743881e3c81560eec"
+  }
+}

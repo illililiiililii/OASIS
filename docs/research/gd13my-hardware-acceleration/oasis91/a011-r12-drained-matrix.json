@@ -1,0 +1,278 @@
+{
+  "physical": false,
+  "installed": false,
+  "synthetic": true,
+  "clock": "ARM peer ms",
+  "cases": [
+    {
+      "source": "68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c",
+      "bytes": 254464,
+      "paths": {
+        "idle": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "18": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "2": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "19": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "refusal": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              33
+            ],
+            [
+              9326,
+              0
+            ]
+          ],
+          "delay_ms": 67,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        }
+      }
+    },
+    {
+      "source": "dd202ca76532ad65485b0552fa03ea54684b55fc0621b502ae5cb0d3f7fb507a",
+      "bytes": 254976,
+      "paths": {
+        "idle": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9259,
+              0
+            ]
+          ],
+          "delay_ms": 0,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "18": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "2": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "19": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        },
+        "refusal": {
+          "start_ms": 9259,
+          "submissions": [
+            [
+              8900,
+              0
+            ],
+            [
+              9192,
+              0
+            ],
+            [
+              9259,
+              33
+            ],
+            [
+              9292,
+              0
+            ]
+          ],
+          "delay_ms": 33,
+          "hashes": [
+            "05bd62b6e5b298fcd4a30dec113e9de83d1aadc7be0dc03fac1f06f6af3dc4cf",
+            "84c774572a1f0c3b83b9dbf4da45e5a37de24c31ab5080ee7ca1e4212061979a",
+            "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce"
+          ],
+          "video": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad",
+          "acks": 12
+        }
+      }
+    }
+  ]
+}

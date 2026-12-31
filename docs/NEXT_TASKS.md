@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R12 복원 준비 중 중복 실행 금지. 후속 첫 음악 후보의 CE 비교는 설치본과 따로 진행한다. 498클러스터로 R12의 497클러스터 판정 재사용 금지.
+
 - restore-prepared 영수증 검증 뒤 restore-applied, restore-cold 순서. ARM에서 빈 음악 출력의 첫 제출을 앞당기는 후보 대조.
 
 - 2195 종료 후 check_a011_tuner --audit --r12, check_a011_restart_receipt 2195. 연속 DMA 실패 시 check_a011_stopped로만 별도 분류. 정상 메뉴 복원 준비.

@@ -255,6 +255,28 @@ class Composition(unittest.TestCase):
         self.assertEqual(kit.digest(raw.replace(change,b'')),prior[kit.UNIT])
         with self.assertRaises(ValueError):kit.space_failed_read(raw)
 
+    def test_drained_music_is_opt_in_only(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        flags=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True,
+                   wave_open=True,media_head=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT,kit.DRAINED_FILE):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        for conflict in ({},{'version_return':True,'space_read':True}):
+            with self.assertRaisesRegex(ValueError,'unchanged R12'):
+                kit.prepare(work,**flags,**conflict)
+            with self.assertRaisesRegex(ValueError,'unchanged R12'):
+                _build({},True,True,True,True,False,None,handoff=True,r7=True,**flags,**conflict)
+        self.assertEqual(before,self.state(work))
+        pins=kit.prepare(work,version_return=True,**flags)
+        self.assertEqual(pins,sizing12()['sources']|{kit.UNIT:kit.DRAINED_PROJECTION})
+        with self.assertRaises(ValueError):
+            kit.drained_head((work/'src/ce'/kit.UNIT).read_bytes(),b'')
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

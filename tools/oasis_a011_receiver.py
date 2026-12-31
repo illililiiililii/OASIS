@@ -319,11 +319,31 @@ def space_failed_read(raw):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False):
+DRAINED_FILE='experiments/drained_media.inc'
+DRAINED_PIN='05fcf4f9f225c91a6c9d447766ed17f7751a8a09ccac8cf24349faebf44e00d1'
+DRAINED_PROJECTION='dd202ca76532ad65485b0552fa03ea54684b55fc0621b502ae5cb0d3f7fb507a'
+
+
+def drained_head(raw,body):
+    """Offer one complete media block when restarting an empty, returned ring."""
+    if digest(raw)!='68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c' or digest(body)!=DRAINED_PIN:
+        raise ValueError('unexpected media composition')
+    old=b'first_guide191(video,channels) ? now : now + SHARED_AUDIO_PERIOD_MS;'
+    at=b'static int first_guide191('
+    if raw.count(old)!=1 or raw.count(at)!=1:raise ValueError('ambiguous due site')
+    # Do not advance any active cadence or move an existing retry deadline.
+    result=raw.replace(at,body+b'\n'+at).replace(old,
+        b'(first_guide191(video,channels) || drained_media(video,channels)) ? now : now + SHARED_AUDIO_PERIOD_MS;')
+    if digest(result)!=DRAINED_PROJECTION:raise ValueError('unexpected media result')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if media_head and (not version_return or space_read):raise ValueError('media head requires unchanged R12 timing')
     if space_read and not version_return:raise ValueError('spacing requires R12')
     if version_return and not wave_open:raise ValueError('version return requires observed opens')
     if wave_open and not retry_read:raise ValueError('open observation requires R11')
@@ -341,6 +361,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if retry:pins=pins|RETRY_PINS
     if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
     if version_return:pins=pins|{CLIENT:CLIENT_PIN}
+    if media_head:pins=pins|{DRAINED_FILE:DRAINED_PIN}
     for name,pin in pins.items():
         path=dst/name
         if (path.resolve(strict=True)!=path or path.stat().st_nlink!=1 or
@@ -361,6 +382,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
     if wave_open:output[UNIT]=observe_acquire(output[UNIT])
+    if media_head:output[UNIT]=drained_head(output[UNIT],data[DRAINED_FILE])
     if space_read:output[UNIT]=space_failed_read(output[UNIT])
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
     for name,raw in output.items():

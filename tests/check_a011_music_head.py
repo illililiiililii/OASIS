@@ -1,0 +1,116 @@
+"""Cold R12 baseline vs drained AAC restart. PC isolated ARM peer only."""
+import json
+import sys
+from functools import partial
+from hashlib import sha256
+from unittest.mock import patch
+
+from check_a011_pair import sizing12
+from check_a011_restart_input import worker,DIR,payload,R12,NEW,Library,ASC,clips,checked,reference
+from check_a011_route_open import verify,fixed_peer,emu
+import oasis_a011_receiver as driver
+
+
+def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode):
+    from contextlib import redirect_stdout
+    from io import StringIO
+    mix=worker.mix
+    def mount(g):
+        assert g.prepared and sha256(path.read_bytes()).hexdigest()==NEW
+        g.lc=Library.__new__(Library)
+        g.lc.bind(path,g.cpu)
+        g.audio_entry=g.lc.sym['entry50']-g.base
+        assert g.run(g.audio_entry,(g.lc.base,1,0))==1
+    class Peer(worker.Observed,mix.Peer):
+        instances=[]
+        writes=[]
+        held=None
+        denied=None
+        def send_video(self,index):
+            if index==4:self.restart_tick=self.ms
+            return super().send_video(index)
+        def waveOutWrite(self,*args):
+            header=args[1]
+            def pcm(h):
+                assert self.word(h+4)==3840
+                return bytes(self.cpu.mem_read(self.word(h),3840))
+            if self.held:
+                h,prior=self.held
+                assert h!=header and pcm(h)==prior and self.word(h+16)==mode
+                self.put(h+16,3)
+                self.held=None
+            if mode=='refusal' and len(self.accepted)==2:
+                current=(header,pcm(header),len(self.credits))
+                if self.denied is None:
+                    self.denied=current
+                    self.writes.append([self.ms,33])
+                    return 33
+                assert self.denied==current
+                self.denied=False
+            code=super().waveOutWrite(*args)
+            assert not code
+            if isinstance(mode,int) and len(self.accepted)==2:
+                self.held=(header,pcm(header))
+                self.put(header+16,mode)
+            self.writes.append([self.ms,code])
+            return code
+    with fixed_peer(frames),patch.object(mix,'Peer',Peer), \
+         patch.object(mix.Current,'mount',worker.Native.mount), \
+         patch.object(mix.Current,'LoadLibraryW',worker.Native.LoadLibraryW), \
+         patch.object(mix.Dual,'mount_audio',mount),patch.object(mix,'packets',lambda:[au[7:]]*4), \
+         redirect_stdout(StringIO()):
+        mix.exercise(dll,creds,ctx,[x for x,_ in frames],prepared=True,compact=True,omit_repeat=True)
+    g,=Peer.instances
+    assert g.music==au and alloc=={(4,15972)} and g.authenticated and g.exited
+    assert not (g.allocations or g.signals189 or g.handles or g.wave_opened or g.wave_slots)
+    assert g.video_acks==len(g.checks)==12 and len(g.accepted)==3
+    assert g.accepted[-1]==decoded[:3840] and g.held is None
+    if mode=='refusal':
+        assert g.denied is False and [c for t,c in g.writes]==[0,0,33,0]
+    else:
+        assert [c for t,c in g.writes]==[0,0,0]
+    assert g.writes[1][0]<=g.restart_tick<=g.writes[2][0]
+    return dict(start_ms=g.restart_tick,submissions=g.writes,delay_ms=g.writes[-1][0]-g.restart_tick,
+                hashes=[sha256(x).hexdigest() for x in g.accepted],
+                video=sha256(repr(g.checks).encode()).hexdigest(),acks=g.video_acks)
+
+
+def run():
+    frames=tuple(emu.stress_frames(30,12,motion=True))
+    assert sha256(b''.join(f for f,_ in frames)).hexdigest()==reference('r6-preempt')['guard']['motion']
+    path=DIR/'i30lc50.dll'
+    assert path.read_bytes()==payload(R12)
+    au=clips(37)[0]
+    decoder=Library(path)
+    assert decoder.start(ASC)==0
+    decoded=decoder.decode(au,True)
+    assert decoder.stop()==0
+    decoder.detach()
+    assert sha256(decoded).hexdigest()==reference('r12-restart-input')['first_decoded_sha256']
+    def exercise(*args):
+        return {str(mode):checked(lambda *a:measure(*a,path=path,frames=frames,au=au,decoded=decoded,mode=mode),*args)
+                for mode in ('idle',18,2,19,'refusal')}
+    cases=[]
+    for enabled in (False,True):
+        mix=worker.mix
+        with patch.object(mix,'AudioMonitor',partial(mix.AudioMonitor,drained_trial=enabled)):
+            r=verify(exercise,swipe=True,display_retry=True,retry_read=True,wave_open=True,version_return=True,media_head=enabled)
+        assert not any(r[k] for k in ('physical','release','installed'))
+        assert len(r['usb_cases'])==26 and r['controls']==10
+        unit=r['composition'][driver.UNIT]
+        assert r['composition']==sizing12()['sources']|{driver.UNIT:unit}
+        assert enabled==(unit!=sizing12()['sources'][driver.UNIT])
+        if enabled:assert unit==driver.DRAINED_PROJECTION
+        cases.append(dict(source=unit,bytes=r['sizes']['i30usb.dll'],paths=r['session']))
+        print('drained',enabled,{k:v['delay_ms'] for k,v in r['session'].items()},file=sys.stderr,flush=True)
+    old,new=[r['paths'] for r in cases]
+    for mode in old:
+        assert all(old[mode][k]==new[mode][k]==old['idle'][k] for k in ('hashes','video','acks'))
+        assert old[mode]['start_ms']==new[mode]['start_ms']
+        if mode in ('18','2','19'):assert old[mode]==new[mode],mode
+    return dict(physical=False,installed=False,synthetic=True,clock='ARM peer ms',cases=cases)
+
+
+if __name__=='__main__':
+    if not __debug__:raise ValueError('strict checks required')
+    print(json.dumps(run(),indent=2))

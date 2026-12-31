@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 후속 media_head 선택 빌드. ARM 모의 5조건 최초 제출·회수 및 선점 검증. astra92/a011-r12-drained-pressure.out 21조건과 정상 복원 준비 별도 진행.
+
 - R12 2195 FM·DMB·AA 동일 세션 42장, DMA 연속이나 215.374ms 무음. 가상 CE 정상 메뉴 restore-prepared 시작 23:32 KST.
 
 - R12 2194 메뉴·AA 확인. 1742 시계 차이와 DMA 중단 실패 보존. 2195 가상 FM·DMB 경로 진행 중. astra92/a011-r12-enhanced-tuner-2195.out 확인.

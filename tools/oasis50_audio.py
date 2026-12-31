@@ -113,13 +113,29 @@ class Wire:
                 self.open_channels.discard(self.ch)
 
 
+def check_drained_trial(pe, mapped):
+    # Isolated R12 comparison only. Require the complete ARM text, as
+    # well as both passive monitor sites and the original UTC bounds.
+    from check89_clockarm import compare_site
+    if (pe.FILE_HEADER.Machine!=450 or pe.OPTIONAL_HEADER.Subsystem!=9 or
+            pe.OPTIONAL_HEADER.SizeOfImage!=274432 or pe.get_overlay() or
+            [s.SizeOfRawData for s in pe.sections]!=[210432,39936,512,512,512,2048] or
+            R12_CLOCK not in mapped or pe.sections[0].VirtualAddress!=0x1000 or
+            sha256(mapped[0x1000:0x5600]).hexdigest()!='9f2b495840462ff89cae6a3fa4f4226272e0b253b3ad89adc2bc27fb7828e83d' or
+            sha256(pe.sections[0].get_data()).hexdigest()!='43ba2b642cfc768e1c5540652519768a87608c0fb1e9e4d743881e3c81560eec' or
+            compare_site(pe,worker194=True,r12=True)[0]!=0x554c):
+        raise ValueError('unexpected drained trial')
+
+
 class AudioMonitor(Monitor):
-    def __init__(self, image):
+    def __init__(self, image, *, drained_trial=False):
         super().__init__('--dev49')
         import pefile
-        with pefile.PE(data=image,fast_load=True) as pe:
+        with pefile.PE(data=image,fast_load=not drained_trial) as pe:
             mapped = pe.get_memory_mapped_image()
-            if R12_CLOCK in mapped and (not pe.sections or
+            if drained_trial:
+                check_drained_trial(pe,mapped)
+            elif R12_CLOCK in mapped and (not pe.sections or
                     pe.sections[0].VirtualAddress!=0x1000 or
                     sha256(mapped[0x1000:0x5600]).hexdigest() not in R12_MONITOR_RANGES):
                 raise ValueError('unexpected R12 monitor code')

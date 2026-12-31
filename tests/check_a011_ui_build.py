@@ -10,19 +10,21 @@ from check_a011_pair import R12,verify_handoff,a011_receiver,checksum,sizing12
 from check_a011_handoff import reference
 from check_a011_return_limit import boundary
 from check_a011_usb_return import exercise,emu
-from oasis_a011_receiver import UNIT,SPACED_PROJECTION
+from oasis_a011_receiver import UNIT,SPACED_PROJECTION,DRAINED_PROJECTION
 
 
 def run():
-    if not __debug__ or sys.argv[1:]:raise ValueError('fixed isolated build')
+    if not __debug__ or sys.argv[1:] not in ([],['--media-head']):raise ValueError('fixed isolated build')
+    media=bool(sys.argv[1:])
+    source=DRAINED_PROJECTION if media else SPACED_PROJECTION
     base=sizing12()
     modules,checks=a011_receiver(handoff=True,r7=True,r8=True,r9=True,swipe=True,retry=True,
                                   display_retry=True,retry_read=True,wave_open=True,
-                                  version_return=True,space_read=True)
+                                  version_return=True,space_read=not media,media_head=media)
     assert checks['identity']=='A010 public binding'
     assert not any(checks[k] for k in ('installed','physical','release'))
     assert len(checks['usb_cases'])==26 and checks['controls']==10
-    assert checks['composition']==base['sources']|{UNIT:SPACED_PROJECTION}
+    assert checks['composition']==base['sources']|{UNIT:source}
     verify_handoff(modules['i30nav.dll'],R12)
     pins={k:checksum(v) for k,v in modules.items()}
     assert pins.keys()==base['modules'].keys()
@@ -41,7 +43,7 @@ def run():
         assert boundary(path,True)==ref['deadlines']
     return dict(physical=False,installed=False,release=False,staged=False,usb=26,controls=10,
                 return_checks=len(ref['deadlines']),receiver=pins['i30usb.dll'],sizes=sizes,
-                delta=sizes['i30usb.dll']-base['sizes']['i30usb.dll'],source=SPACED_PROJECTION)
+                delta=sizes['i30usb.dll']-base['sizes']['i30usb.dll'],source=source)
 
 
 if __name__=='__main__':
