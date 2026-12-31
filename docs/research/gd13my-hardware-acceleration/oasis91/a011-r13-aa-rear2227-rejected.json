@@ -1,0 +1,130 @@
+{
+  "version": "A011-R13",
+  "trial": "2227",
+  "release": false,
+  "physical": false,
+  "phone": false,
+  "passed": false,
+  "hashes": {
+    "aa-rear.jsonl": "736fa355852c041b40f4c1809729e99f315cbfd77e5161af9ab9a0489d68ec28",
+    "clock89.json": "e5072c3c38ceb879a74e1e4c22866c14eca0349829d5ea91a88f33222d8e4527",
+    "closed89.json": "1af0089be7ea2c4c921c4fd65b021e60f5ff1e7720a6389eba4ebbe23cb8fb8f"
+  },
+  "hz": 32768,
+  "clock": {
+    "ticks": 44333,
+    "wall_ns": 1381612300,
+    "driver_ms": 1353,
+    "utc_ms": 2000,
+    "delta_ms": 647
+  },
+  "foreground": {
+    "windows": {
+      "8": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      },
+      "64": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      }
+    },
+    "first_video": 23288,
+    "last_missing": 23288,
+    "first_complete": 26576,
+    "between_samples": 3288,
+    "missing_pixels": 23223,
+    "missing_pairs": [
+      1
+    ],
+    "complete_pairs": 63
+  },
+  "route": {
+    "phase": "end",
+    "events": [
+      {
+        "tick": 16396239,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "9aab333be19ceda20dac9097679d5463f1b579b279e2420ce02a1cba236d3378"
+      },
+      {
+        "tick": 17137344,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "54fcb0643370dcda256da823660037967000030c0d4249105cdfc9f2fb48412c"
+      },
+      {
+        "tick": 18137355,
+        "name": "camera",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "edeb078feb1db73a0abe27bae08a13460c00e711ab1a4c1bae3e17a4ebb0d978"
+      },
+      {
+        "tick": 18178225,
+        "name": "released",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "8a9f41e8b72605b9d33a06cc9bbd43489295bcf7604cfdb5efe8a0e63a3015d5"
+      },
+      {
+        "tick": 18292324,
+        "name": "back",
+        "video": 42,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "dee6146fe0d77f8aa2941f52de4cf0c9ea8c14de3a8c916f704bcce645e499ff"
+      }
+    ],
+    "same_session": true,
+    "aa_return": true,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "camera": {
+      "8": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      },
+      "64": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      }
+    },
+    "returned": false
+  },
+  "exact_565": 42,
+  "ack": 42,
+  "audio_units": 66,
+  "guide_acks": 12,
+  "simultaneous_audio": false,
+  "goodbye": true,
+  "exit_seen": true
+}

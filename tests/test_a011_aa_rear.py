@@ -48,6 +48,22 @@ class CameraSession(TestCase):
             self.assertIs(result['8']['ok'],ok)
             self.assertTrue(result['64']['ok'])
 
+    def test_rejection_diagnostic_never_relabels_a_good_or_different_capture(self):
+        from check_a011_aa_rear_rejection import foreground
+        rows=self.trace(0)
+        for r in rows[1:-1]:r['key']=0xf818
+        with self.assertRaises(ValueError):foreground(rows)
+        blank=sha256((0xf818).to_bytes(2,'little')*384000).hexdigest()
+        for r in rows[1:3]:
+            r.update(keys=384000,primary565=blank)
+        result=foreground(rows)
+        self.assertFalse(result['windows']['8']['ok'] or result['windows']['64']['ok'])
+        self.assertEqual(result['missing_pixels'],23223)
+        for index,values in [(1,dict(edge='w1c')),(2,dict(number=1)),(3,dict(keys=384000)),
+                             (120,dict(primary565=blank)),(128,dict(expected=0))]:
+            with self.subTest(index=index),self.assertRaises(ValueError):
+                foreground(rows[:index]+[rows[index]|values]+rows[index+1:])
+
     def test_no_stale_surface_missing_field_or_early_release(self):
         for field,value in (('primary565','invalid'),('keys',1),('video_number',0),
                             ('asserted',False),('number',12)):
