@@ -230,4 +230,4 @@ test_archive100 11건 통과. PC 읽기 전용 재검사에서 진단 3개 71,24
 
 ### 11시 08분 · R1 개선형 정상 메뉴 순정 복원 준비 완료
 
-A011-R1-enhanced-cycle1/restore-prepared.json SHA256 a7c48be023f858e42d2b8aea718a863c9f4cb17c6f4946034a725c60695a67fb. 복원 원본 44개, 적용 전 APP 125개, 설정 18개 중 GPS 로그만 변동. marker 01, 최소 여유 97810432바이트. 11시 01분 시작한 restore-applied는 별도 CE 한 대에서 진행 중. 검증 영수증 확인 뒤에만 restore-cold로 119개와 부팅 상태를 확인한다. R3 검증과 구별한다.
+A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe80eafe05eec69731862ab84402543a73aecbf. 복원 원본 44개, 적용 전 APP 125개, 설정 18개 중 GPS 로그만 변동. marker 01, 최소 여유 97810432바이트. 11시 01분 시작한 restore-applied는 별도 CE 한 대에서 진행 중. 검증 영수증 확인 뒤에만 restore-cold로 119개와 부팅 상태를 확인한다. R3 검증과 구별한다.
