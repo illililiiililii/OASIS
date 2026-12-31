@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 06:07:50 2회차 설치 적용 Verified eda23d17… 125개·표식 이후 19건, peak 165590528 B. 06:07:55 install-cold PID 41792 단독 시작. 별도 check_a011_repeat_apply install은 line49 최종 EXE 연속 체인 검사 실패. 오류 기록 유지.
+
 - 06:02 KST R13 개선형 2회차 가상 설치 적용 중. 잔여 쓰기 사전 예측 고정. 새 관리자 교체 구간 검산은 check_a011_repeat_apply install, 이후 restore. 실기 HOLD.
 
 - 05:54:41 R13 정상 2회차 준비 완료. d097178d… 영수증과 119개·설정 18개·지도 무변경 확인. 05:54:45 단일 install-applied 시작. 이전 관리자와 표식부터 19건의 정확한 소유·범위를 사전 고정했다.
