@@ -44,7 +44,9 @@ def run():
             AudioPreemption().run_arm('ce_a011_sleep_select.c','-DSOUND_SAMPLES='+stream)
             AudioPreemption().run_arm('ce_a011_sleep_select.c','-DSOUND_SAMPLES='+stream,
                                       '-DA011_SLEEP_REPEAT')
-            cases.append(dict(reactivations=3,reactivation_blocked=11,amp=amp,wrap=stamp>1000,original=observed[0],readback=observed[3],
+            AudioPreemption().run_arm('ce_a011_sleep_select.c','-DSOUND_SAMPLES='+stream,
+                                      '-DA011_SLEEP_CALIBRATION')
+            cases.append(dict(calibration_change=5,fresh_after_change=5,reactivations=3,reactivation_blocked=11,amp=amp,wrap=stamp>1000,original=observed[0],readback=observed[3],
                               blocked=12,bytes=20,choice_bytes=24,deferred=3,
                               invalidated=6,blocked_confirmations=6,
                               stale_on=1,stale_off=1,cancel_capture=8))

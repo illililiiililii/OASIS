@@ -35,6 +35,44 @@ int exercise(void)
     if(REVIEW(SLEEP_NO_TOUCH,front,0)!=SLEEP_NO_PAIR || out.valid ||
        s.watch.phase!=SLEEP_OBSERVED)return 4;
     saved=s;audio=a;
+#ifdef A011_SLEEP_CALIBRATION
+    /* The current pair may still match the old profile even though the
+     * calibrated target is now different. Never revive the old choice. */
+    for(unsigned k=0;k<5;k++){
+        s=saved;a=audio;in=input;settings55.sleep_preview=1;
+        readback=rows[2];
+        if(k==1)s.watch.phase=SLEEP_WAIT_POSITION;
+        if(k==2){
+            in.reverse=1;
+            if(REVIEW(touch(),readback,0)!=SLEEP_NO_PAIR || !s.restore_pending)return 140;
+        }
+        if(k==3 || k==4){
+            if(REVIEW(touch(),readback,0)!=SLEEP_RESTORE_PAIR || !out.valid)return 141;
+            if(k==4){
+                readback.stamp++;
+                if(REVIEW(touch(),readback,0)!=SLEEP_NO_PAIR || !s.reenable_pending)return 142;
+            }
+        }
+        in=input;
+        readback.stamp++;
+        if(sleep_step(&s,&a,in,k<2 ? touch() : SLEEP_NO_TOUCH,readback,0,
+                      front.fader+1,40,readback.stamp,&plan,&gain,&out)!=SLEEP_NO_PAIR ||
+           out.valid || s.watch.phase || s.restore_pending || s.capture_pending ||
+           s.reenable_pending || s.watch.original.owner)return 143+k;
+        readback.stamp++;
+        if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR || out.valid)return 148+k;
+        readback=initial;readback.stamp=rows[2].stamp+5;
+        if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR || out.valid)return 153+k;
+        if(k==4){
+            readback.stamp++;
+            if(REVIEW(touch(),readback,0)!=SLEEP_NO_PAIR || out.valid)return 158;
+        }
+        readback.stamp++;
+        if(REVIEW(touch(),readback,0)!=SLEEP_PREVIEW_PAIR || !out.valid ||
+           out.fader!=front.fader || out.balance!=initial.balance)return 159+k;
+    }
+    return writes || exists || opens!=closed ? 164 : 0;
+#endif
 #ifdef A011_SLEEP_REPEAT
     /* The second ON may coincide with, or precede, the delayed confirmation
      * of the first OFF. It must not use the temporary front pair as a baseline. */

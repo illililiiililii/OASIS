@@ -35,12 +35,19 @@ static inline enum SleepDecision sleep_step(SleepChoice *s,Audio54 *a,O53Input i
      * A cached position attached to a press or a redraw is not a new
      * paired getter observation. Never restamp it as current. */
     if (current.stamp!=now) current.valid=0;
+    /* A saved position is valid only for the same calibrated target.
+     * Drop even a deferred OFF or a pending re-enable when that changes.
+     * An old readback must not restore a setting for a different profile. */
+    if (w->phase && calibrated!=w->requested) {
+        *s=(SleepChoice){0};
+        return SLEEP_NO_PAIR;
+    }
     if (in.sleep_on) s->restore_pending=0;
     if (w->phase) {
         /* A second ON can arrive before the previous OFF has been
          * confirmed. Never save the adjusted pair as the baseline. */
         if (w->phase!=SLEEP_WAIT_ORIGINAL || user_edit || !sleep_safe(a,in) ||
-            plan->direction!=O53_SLEEP || calibrated!=w->requested ||
+            plan->direction!=O53_SLEEP ||
             now-w->stamp>=0x80000000U)
             s->reenable_pending=0;
         else if (in.sleep_on && now!=w->stamp)

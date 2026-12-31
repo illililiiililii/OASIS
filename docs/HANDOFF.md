@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 25분 · [13번 후석 취침 보정 변경 시 저장 위치 무효화](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 설치 준비와 독립 ARM 시험은 계속 진행 중.
+
 - 18시 19분 · [동시 실행 두 건의 체크포인트](research/gd13my-hardware-acceleration/oasis91/READY.md). 단일 CE R8 개선형 설치 준비 및 별도 ARM --pressure. 둘 모두 기존 로그와 프로세스를 확인한 뒤에만 후속 작업.
 
 - 18시 18분 · [R8 개선형 홈→AV→BT·USB 터치 및 안내 종료 수정본 52시점 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R8 개선형 정상 설치 준비 1건 진행 중. 종료 또는 중복 실행 금지.
