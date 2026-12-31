@@ -97,10 +97,16 @@ def fixture():
 
 
 def preflight():
-    if not __debug__ or sys.argv[1:] or not authorized(DEST.parent):
+    if not __debug__ or sys.argv[1:] not in ([],['--with-evidence']) or not authorized(DEST.parent):
         raise ValueError('local PC HOLD preflight only')
     data=expected()
-    # Only 03 through 07 and the top-level HOLD label are present at this phase.
+    scope='roles 01-07 and label only, 01 and 02 manifest projection, no final archive'
+    if sys.argv[1:]:
+        from check_a011_hold_snapshot import plan as evidence,specs
+        additions=specs(evidence())
+        assert len(additions)==41 and not data.keys() & additions.keys()
+        data.update(additions)
+        scope='roles 01-07, 09 snapshot and label, 01 and 02 manifest projection, no final archive'
     later={k:v for k,v in data.items() if k.split('/')[0] in NAMES[:2]}
     here={k:v for k,v in data.items() if k not in later}
     inspect_tree(DEST,here,NAMES)
@@ -109,7 +115,7 @@ def preflight():
     remaining=sum(n for n,_ in later.values())
     archive=unique_size(data)
     return dict(version=R13,physical=False,release=False,complete=False,build_record=BUILD,
-                scope='roles 01-07 and label only, 01 and 02 manifest projection, no final archive',
+                scope=scope,
                 checked_existing_files=len(here),projected_files=len(later),empty_paths=len(EMPTY_PATHS),
                 role_counts=[sum(k.startswith(role+'/') for k in data) for role in NAMES],
                 expected_list_sha256=sha256(summary(data)).hexdigest(),fixture=proof,

@@ -1,0 +1,45 @@
+[
+  {
+    "key": "EarlierR13Undo20",
+    "report": "8ad6db95287df0d82a4450ef850221e736ddd4c32cbb57b21824ac75d82917e7",
+    "release": false,
+    "physical": false,
+    "copy": {
+      "profile": "a011r13-enhanced-undo",
+      "draw": "f1b9a161ccbdff22cabc2fdce83dd77dc55a27374b0472da50f4912660052282",
+      "verdict": "FAIL missing acquisition evidence",
+      "first_dma": 60822,
+      "owner": 101020,
+      "to_message": 6109,
+      "message_to_copy": 15733,
+      "copy_start": 122862,
+      "copy_end": 124702,
+      "copy_ticks": 1840,
+      "full": 126370,
+      "overlap": [
+        {
+          "seq": 20,
+          "edge": "dma",
+          "elapsed": 362,
+          "copied": [
+            178,
+            0
+          ],
+          "warning": 8005,
+          "guide": 0
+        },
+        {
+          "seq": 20,
+          "edge": "w1c",
+          "elapsed": 373,
+          "copied": [
+            180,
+            0
+          ],
+          "warning": 8005,
+          "guide": 0
+        }
+      ]
+    }
+  }
+]

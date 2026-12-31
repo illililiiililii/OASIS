@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 20M 대조와 가상 AA 2228 종료. 시간 이동이나 그림 선점 없이 2228 전경 유효화 전 창 전환과 표면 복사 중 노출을 각각 검토한다. 09 보관 후 전체 검산은 check_a011_hold_inventory --with-evidence 전용. 추가 16 GiB 초과 여유 약 231 MB. 무변경 대형 시험 및 09 재작성 금지.
+
 - 09 보관 시 check_a011_hold_results의 33개 고정 목록에 2228 거부와 20M 복원 검산을 별도로 더한다. PID 38028와 earlier-undo-20 로그 우선 확인. 01·02·08·최종 압축은 미완료.
 
 - PID 38028, astra92/a011-r13-earlier-undo-20.out 및 err 확인. 종료 후 check_a011_earlier EarlierR13Undo20 검산. 2227·2228 재실행 금지. 20M 표면 복사 겹침과 AA 창 전환 중 전경 부재를 구분하고 원래 첫 8쌍 기준 유지.
