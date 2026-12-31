@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 후방과 안내 지연 결과 확인 후 정상 메뉴 복원. 시동 상한은 실제 ACC·첫 출력 전 개입과 분리 권한 근거 전까지 미노출.
+
 - R6 후방 진행 중. astra92/a011-r6-audio-deadline은 별도 ARM 비교로 보호 시간 250ms 고정, 5~10회 연속 거절과 터치 대기 경합을 확인한다.
 
 - 후방 셸 43796, Python 40108/32092. astra92/a011-r6-enhanced-rear 종료 후 check_a011_camera MatchedA011R6Enhanced26으로 판독. 이후 정상 복원.
