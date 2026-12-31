@@ -50,6 +50,22 @@ class Composition(unittest.TestCase):
         with self.assertRaises(ValueError):
             kit.last_window(self.state(work)[kit.UNIT])
 
+    def test_guide_release_uses_the_unmodified_driver_checks(self):
+        work=self.tree()
+        kit.prepare(work,r8=True)
+        raw=self.state(work)[kit.UNIT]
+        changed=kit.returned_guide(raw)
+        self.assertEqual(kit.digest(changed),'8c7fbac872490342a302936a9aa3b6f0a3a14c5c975e4a0a6b7feddfc86b0cb2')
+        def predicate(source,name):
+            body=source.split(b'static int '+name+b'(Projection *v)\n{\n')[1]
+            return body.split(b'    }\n',1)[0]
+        self.assertEqual(predicate(changed,b'guide_returnable191'),
+                         predicate(raw,b'drain_guide191').replace(b'return 1;',b'return 0;'))
+        self.assertEqual(self.state(work)[kit.UNIT],raw)
+        for stale in (changed,raw+b' ',raw.replace(b'WHDR_DONE',b'WHDR_PREPARED')):
+            with self.assertRaises(ValueError):
+                kit.returned_guide(stale)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

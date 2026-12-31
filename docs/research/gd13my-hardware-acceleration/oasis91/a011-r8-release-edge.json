@@ -1,0 +1,97 @@
+{
+  "profile": "A011-R8",
+  "physical": false,
+  "installed": false,
+  "cases": [
+    {
+      "when": "before",
+      "next_guide": false,
+      "held": [],
+      "resets": 1,
+      "forced": false,
+      "video": 12,
+      "guide_acks": 1,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    },
+    {
+      "when": "before",
+      "next_guide": true,
+      "held": [
+        9
+      ],
+      "resets": 2,
+      "forced": false,
+      "video": 12,
+      "guide_acks": 2,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    },
+    {
+      "when": "read",
+      "next_guide": false,
+      "held": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "resets": 2,
+      "forced": false,
+      "video": 12,
+      "guide_acks": 1,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    },
+    {
+      "when": "read",
+      "next_guide": true,
+      "held": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "resets": 2,
+      "forced": false,
+      "video": 12,
+      "guide_acks": 2,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    },
+    {
+      "when": "busy",
+      "next_guide": false,
+      "held": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "resets": 2,
+      "forced": true,
+      "video": 12,
+      "guide_acks": 1,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    },
+    {
+      "when": "busy",
+      "next_guide": true,
+      "held": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "resets": 2,
+      "forced": true,
+      "video": 12,
+      "guide_acks": 2,
+      "picture": "00351d74c0ca1c589df9cb848202e4741881203be3585d98cff7611b70ffb8ad"
+    }
+  ]
+}

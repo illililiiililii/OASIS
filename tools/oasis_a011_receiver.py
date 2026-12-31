@@ -73,6 +73,47 @@ def last_window(raw):
     return raw
 
 
+def returned_guide(raw):
+    """Recheck the last guide buffer on an explicit focus release after the USB read."""
+    if digest(raw)!='103f277fbc09375b3d748da22f7241aa1506f61a1b64959cafc0abfb8d47c411':
+        raise ValueError('expected the complete R8 projection')
+    raw=raw.replace(b'\r\n',b'\n')
+    start=raw.index(b'static int drain_guide191(Projection *v)\n{')
+    end=raw.index(b'    v->guide_stopped191 = 0;',start)
+    checks=raw[start:end]
+    if checks.count(b'return 1;')!=2 or checks.count(b'return ')!=2:
+        raise ValueError('unexpected driver completion checks')
+    # The normal pump and the focus path must agree about every submitted slot.
+    raw=(raw[:start]+checks.replace(b'drain_guide191',b'guide_returnable191')
+         .replace(b'return 1;',b'return 0;')+b'''    return 1;
+}
+
+static int drain_guide191(Projection *v)
+{
+    if (!guide_returnable191(v)) return 1;
+'''+raw[end:])
+    signature=b'static int audio_focus(Projection *video, const uint8_t *message, unsigned length)'
+    for old,new in (
+        (signature,b'#ifdef OASIS_PC_RESERVE205\nstatic int guide_returnable191(Projection *v);\n#endif\n\n'+signature),
+        (b'''        video->playback && !video->audio_output &&
+        !video->guide_stopped191 && !video->output_preempted &&''',
+         b'''        video->playback && !video->output_preempted &&
+        ((!video->audio_output && !video->guide_stopped191)
+#ifdef OASIS_PC_RESERVE205
+         /* The last DONE can arrive during the receive following the
+          * pump. Inspect it before explicit release resets any headers.
+          * Do not wait, keep a grant, or treat a reset as completion. */
+         || (request==4U && video->guide_stopped191 && guide_returnable191(video))
+#endif
+        ) &&'''),
+        (b'video->guide_handoff = idle_release ? GUIDE_RETURNED : GUIDE_NONE;',
+         b'video->guide_handoff = idle_release && !video->close_pending ? GUIDE_RETURNED : GUIDE_NONE;')):
+        if raw.count(old)!=1:
+            raise ValueError('missing or ambiguous guide release')
+        raw=raw.replace(old,new)
+    return raw
+
+
 def prepare(work,*,r8=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or

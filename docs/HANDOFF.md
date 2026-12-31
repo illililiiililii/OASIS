@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 08분 · [R8 이후 ARM 음향 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 안내 종료와 포커스 반환 사이의 불필요한 장치 재점유를 독립 빌드에서 수정했다. R8은 불변.
+
 - 18시 01분 · [A011-R8 안내 재시도 중 후방 선점 검증](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 복원 후방 관측은 별도 검산한다.
 
 - 17시 48분 · [R6 개선형 순정 복원 및 콜드부팅 확인](research/gd13my-hardware-acceleration/oasis91/READY.md). MatchedA011R6EnhancedUndo26 단독 실행 중. R8 양형 검산 완료, 설치 전.
