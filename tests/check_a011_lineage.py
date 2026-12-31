@@ -85,6 +85,23 @@ def check_install_pin(cycle,digest,first,repeat=None):
     raise ValueError('wrong installation receipt')
 
 
+SECOND_COLD='cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04'
+SECOND_JOURNAL='c1dc6b8417a5053cc3838bb30b7abc4c091b112cfac2f1b567b3f4db8d223c0a'
+SECOND_REPORT='e41f11d04fa427f36083ae1082cc0747a9378840f5a7170643da949a79bd9d1d'
+
+
+def require_cold(dest,current):
+    """Never continue from the earlier desktop that showed the menu mid GPS log update."""
+    cold,pin=read_receipt(dest,'install-cold','enhanced',R13)
+    if (pin!=SECOND_COLD or cold['install-cold']['pin']!=SECOND_JOURNAL or
+            cold!={k:v for k,v in current.items() if k not in ORDER[3:]}):
+        raise ValueError('wrong second R13 menu snapshot')
+    path=dest/'install-cold'/'report.json'
+    with lab.read_share(path):
+        if path.resolve(strict=True)!=path or lab.file_hash(path)!=SECOND_REPORT:
+            raise ValueError('changed second R13 menu evidence')
+
+
 def check_inputs(dest,profile,version,step,journals):
     """Called with the journal files held and hashed before launching the observer."""
     expected,proof=prefix(dest,profile,version)
@@ -92,6 +109,8 @@ def check_inputs(dest,profile,version,step,journals):
     if i:
         current,_=read_receipt(dest,ORDER[i-1],profile,version)
         assert current['first_return']==proof
+        if (version,profile)==(R13,'enhanced') and step.startswith('restore-'):
+            require_cold(dest,current)
         expected.extend((dest/k/'writes.bin',current[k]['pin']) for k in ORDER[:i])
     if expected!=journals or any(p.resolve(strict=True)!=p for p,_ in expected):
         raise ValueError('missing, redirected, reordered or foreign journals')

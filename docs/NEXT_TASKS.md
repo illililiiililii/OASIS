@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 R13 cycle2 restore-prepared 종료와 Verified 확인 전 CE 중복 금지. 완료 시 check_a011_tail_plan restore로 68개 중간 클러스터를 제외한 기존 관리자와 표식 확인 후 restore-applied 시작.
+
 - 진행 중인 2회차 install-cold 확인. Verified·정상 종료 후 check_a011_completion 및 check_a011_user_data로 마지막 설정 관측과 저장된 저널 해시 일치 확인. 불완전한 최초 저널로 복원 진행 금지.
 
 - 2회차 install-cold 영수증 확인 후 restore-prepared 정상 메뉴 단독 실행. 콜드 이후 check_a011_completion A011-R13 install cycle2 및 check_a011_user_data A011-R13 install cycle2 <콜드 해시>. 복원 준비 뒤 check_a011_tail_plan restore에서 분리된 관리자 선행 체인 대조.

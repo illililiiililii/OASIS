@@ -67,6 +67,23 @@ class Repeat(TestCase):
             with self.assertRaises(ValueError):
                 self.check(wrong)
 
+    def test_second_r13_restoration_cannot_use_unsettled_menu(self):
+        report=self.b/'install-cold'/'report.json'
+        report.parent.mkdir()
+        report.write_text('invalid')
+        good={'install-cold':{'pin':chain.SECOND_JOURNAL}}
+        bad={'install-cold':{'pin':'unsettled'}}
+        with patch.object(chain,'read_receipt',return_value=(good,chain.SECOND_COLD)):
+            with self.assertRaisesRegex(ValueError,'wrong second'):
+                chain.require_cold(self.b,bad)
+            with self.assertRaisesRegex(ValueError,'changed second'):
+                chain.require_cold(self.b,good)
+            with patch.object(chain,'SECOND_REPORT',chain.lab.file_hash(report)):
+                chain.require_cold(self.b,good|{'restore-prepared':{}})
+        with patch.object(chain,'read_receipt',return_value=(bad,chain.SECOND_COLD)):
+            with self.assertRaisesRegex(ValueError,'wrong second'):
+                chain.require_cold(self.b,bad)
+
     def test_wrong_return(self):
         for key,value in (('app_count',125),('settings_count',17),('marker','01'),
                           ('cold_menu',False),('overlay_sectors',[1,0,21]),('media',{})):
