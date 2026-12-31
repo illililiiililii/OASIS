@@ -1,5 +1,5 @@
 """PC-only, fixed consent input for the existing camera/boot cases."""
-from check89_live import run,sys
+from check89_live import run,sys,A011_SCENARIOS
 
 PROFILES={'Restore90':('normalselect89','restore90','20','path'),
           'FirstRestore90':('normalfirst89','restore90','20','path'),
@@ -69,7 +69,7 @@ MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
 MATCH96['Matched102A010UndoSecond26']=('rollback102','original','26','path')
 # No experimental RAM placement. Bind every tag to its own revision's cold receipt.
 A011_MATCH={'MatchedA011'+rev+label+'26':(prefix+profile,'original','26','path')
-            for rev,prefix in (('R1','a011-'),('R2','a011r2-'),('R3','a011r3-'),('R4','a011r4-'),('R5','a011r5-'),('R6','a011r6-'),('R7','a011r7-'),('R8','a011r8-'),('R9','a011r9-'))
+            for rev,prefix in A011_SCENARIOS
             for label,profile in (('Base','base'),('Enhanced','enhanced'),
                                   ('BaseUndo','base-undo'),('EnhancedUndo','enhanced-undo'))}
 MATCH96.update(A011_MATCH)

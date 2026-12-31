@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r10-enhanced-install-prepared.out과 cycle1 검산 후 install-applied로 진행. A011-R10의 화면 검사는 --r10, 후방은 MatchedA011R10Enhanced26.
+
 - R10 정상 메뉴 설치 준비 종료와 쓰기 자료 검산 전 동일 시험 또는 다른 CE 중복 금지. 2155의 시각 거부 판정 보존.
 
 - 2156 종료 후 --audit --idle-r8 검산. R10 후방·조작 경로 버전 분리, 개선형 정상 설치 준비. 최종 복사 전 D 운영 여유 확보.

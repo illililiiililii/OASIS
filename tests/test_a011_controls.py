@@ -36,6 +36,33 @@ class Menu(unittest.TestCase):
                 main(tag,'retire','stages',guest=Notice,menu_a011=True,**args)
             proof.assert_called_once_with(panel.R8)
 
+    def test_r10_changed_motion_never_starts_the_arm_trial(self):
+        import check_a011_r7 as probe
+        with patch.object(probe.emu,'stress_frames',return_value=[(b'changed',0)]), \
+                patch.object(probe,'installed_r10',side_effect=AssertionError('ran before pin')):
+            with self.assertRaisesRegex(ValueError,'motion input'):
+                probe.review(r10=True)
+
+    def test_r10_pe_is_exactly_one_page_larger(self):
+        from check_a011_pair import read,app_files
+        from check194_extent import checked_image,pefile
+        meta=panel.record('enhanced',panel.R10)
+        pair=read(panel.folder('enhanced',panel.R10)/'USB/GD13MY',tuple(meta['archive']))
+        raw,=[v for k,v in app_files(*pair) if k.casefold()==panel.DRIVER]
+        self.assertEqual(panel.sha256(raw).hexdigest(),panel.INPUT10)
+        checked_image(raw,254464,209920)
+        with pefile.PE(data=raw) as pe:
+            pe.OPTIONAL_HEADER.SizeOfImage=270336
+            with self.assertRaises(AssertionError):
+                checked_image(pe.write(),254464,209920)
+
+    def test_r10_routes_require_r10_receipt(self):
+        self.route(panel.R10,'--r10',('a011r10-enhanced','2174','2175'))
+        self.assertEqual(panel.driver_clusters(panel.R10),497)
+
+    def test_r10_cannot_borrow_r9_radio_display_receiver_or_journal(self):
+        self.lineage(panel.R9,panel.R10)
+
     def test_r9_routes_require_r9_receipt(self):
         self.route(panel.R9,'--r9',('a011r9-enhanced','2164','2165'))
 
@@ -92,7 +119,12 @@ class Menu(unittest.TestCase):
             proof[step]=dict(pin=str(i))
             js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
         panel.guard(b,js,proof)
-        if new in (panel.R7,panel.R8,panel.R9):
+        if new==panel.R10:
+            self.assertEqual(a[panel.BT],b[panel.BT])
+            self.assertNotEqual(a[panel.RADIO],b[panel.RADIO])
+            with self.assertRaises(AssertionError):
+                panel.guard(b|{panel.RADIO:a[panel.RADIO]},js,proof)
+        if new in (panel.R7,panel.R8,panel.R9,panel.R10):
             self.assertNotEqual(a[panel.DRIVER],b[panel.DRIVER])
             with self.assertRaises(AssertionError):
                 panel.guard(b|{panel.DRIVER:a[panel.DRIVER]},js,proof)

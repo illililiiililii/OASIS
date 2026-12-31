@@ -43,9 +43,11 @@ def verify(raw):
 
 def checked_image(raw,expected,code_size):
     assert len(raw)==expected
+    # The paired R10 receiver crosses a PE page, not a larger FAT block.
+    image_size=274432 if (expected,code_size)==(254464,209920) else 270336
     with pefile.PE(data=raw) as pe:
         assert pe.FILE_HEADER.Machine==450 and pe.OPTIONAL_HEADER.Subsystem==9
-        assert pe.OPTIONAL_HEADER.SizeOfImage==270336 and not pe.get_overlay()
+        assert pe.OPTIONAL_HEADER.SizeOfImage==image_size and not pe.get_overlay()
         assert [s.SizeOfRawData for s in pe.sections]==[code_size,39936,512,512,512,2048]
         assert not pe.OPTIONAL_HEADER.DATA_DIRECTORY[4].Size
         assert compare_site(pe,worker194=True)[0]==0x5534

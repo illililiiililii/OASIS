@@ -16,7 +16,9 @@ from observe_ce_dispatch import owner_token
 from unicorn.arm_const import UC_ARM_REG_LR
 
 
-A011_PREFIXES=('a011-','a011r2-','a011r3-','a011r4-','a011r5-','a011r6-','a011r7-','a011r8-','a011r9-')
+A011_SCENARIOS=(('R1','a011-'),)+tuple((f'R{i}',f'a011r{i}-') for i in range(2,11))
+A011_PREFIXES=tuple(prefix for _,prefix in A011_SCENARIOS)
+A011_ENHANCED=frozenset(prefix+'enhanced' for prefix in A011_PREFIXES)
 
 
 def chain(profile):
@@ -283,8 +285,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if replay and profile in ('select89','first89'):
                 from check89_dc import Paint
                 g.paint89=Paint(g,app)
-            g.layout='A009' if profile in ('a011-enhanced','a011r2-enhanced','a011r3-enhanced','a011r4-enhanced','a011r5-enhanced','a011r6-enhanced','a011r7-enhanced','a011r8-enhanced','a011r9-enhanced','base','enhanced','rear89','select89','first89','slim89') else 'stock'
-            g.trace_home=profile in ('a011-enhanced','a011r2-enhanced','a011r3-enhanced','a011r4-enhanced','a011r5-enhanced','a011r6-enhanced','a011r7-enhanced','a011r8-enhanced','a011r9-enhanced','enhanced','rear89','select89','first89','slim89')
+            g.layout='A009' if profile in A011_ENHANCED or profile in ('base','enhanced','rear89','select89','first89','slim89') else 'stock'
+            g.trace_home=profile in A011_ENHANCED or profile in ('enhanced','rear89','select89','first89','slim89')
             g.wait_for_navigation=True
             t=int(at)*1000000
             g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),

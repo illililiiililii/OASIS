@@ -68,15 +68,20 @@ def installed_r9(profile,*,exercise=None):
     return _installed(profile,R9,exercise)
 
 
+def installed_r10(profile,*,exercise=None):
+    from check_a011_pair import R10
+    return _installed(profile,R10,exercise)
+
+
 def _installed(profile,version,exercise):
     """Isolated RAM receiver. Match the actual composition and display to this revision."""
     from check194_extent import checked_receiver,checked_image
     from check188_worker import _build,certificates
-    from check_a011_pair import verify_handoff,R7,R8,R9
+    from check_a011_pair import verify_handoff,R7,R8,R9,R10
     from check_a011_readback import record,REVISIONS,DOC
     import json
-    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9):
-        raise ValueError('R7 through R9 split receiver only')
+    if not __debug__ or profile!='Route205Packet' or version not in (R7,R8,R9,R10):
+        raise ValueError('R7 through R10 split receiver only')
     def build(callback):
         record('enhanced',version)
         source=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
@@ -89,9 +94,11 @@ def _installed(profile,version,exercise):
             if exercise is not None:
                 exercise(path,files,ctx)
             return session
-        test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True,r8=version in (R8,R9),r9=version==R9)
+        test=_build(public,True,True,True,True,False,inspect,handoff=True,r7=True,
+                    r8=version in (R8,R9,R10),r9=version in (R9,R10),
+                    swipe=version==R10,retry=version==R10)
         for key in ('composition','sizes','usb_cases','controls','sw','imports','route'):
             assert test[key]==fixed[key],key
         return test
-    geometry=(253440,208896) if version in (R8,R9) else (252928,208384)
+    geometry=(254464,209920) if version==R10 else (253440,208896) if version in (R8,R9) else (252928,208384)
     return checked_receiver(build,lambda raw:checked_image(raw,*geometry))

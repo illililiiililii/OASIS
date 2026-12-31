@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R10 ARM 4경로 52시점과 후방 선점의 독립 검산 완료. install-prepared는 별개로 실행 중. 2174·2175는 해당 설치 및 콜드부팅 검증 후에만 사용.
+
 - R8 2156 정상 종료와 독립 검산, DMA 비교 완료. 19:56:44부터 R10 개선형 install-prepared 진행. astra92/a011-r10-enhanced-install-prepared.out, .err 및 cycle1 기록 확인.
 
 - R10 양형 빌드·176파일 검산 완료. 19:49:51 R8 2156 단독 시작. astra92/a011-r8-enhanced-tuner-2156.out 및 .err와 실행 상태부터 확인. READY.md 참조.
