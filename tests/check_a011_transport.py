@@ -21,7 +21,8 @@ def args_for(args):
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
     (version,profile),=[(v,p) for v in REVISIONS for p in ('base','enhanced')
-                        if path.parent==HOME/f'{v}-{p}-cycle1']
+                        if path.parent==HOME/f'{v}-{p}-cycle1' or
+                        (v=='A011-R4' and path.parent==HOME/f'{v}-{p}-cycle2')]
     data=record(profile,version)
     restoring=path.name.startswith('restore-')
     usb=HOME/(data['rollback'] if restoring else f'{version}-{profile}-PC-HOLD')
@@ -51,6 +52,11 @@ def gate_for(path,profile,data,version):
     assert digest(manifest)==data['pins'][1]
     js=[SEED]+[(path.parent/k/'writes.bin',prior[k]['pin']) for k in
                 ('install-prepared','install-applied','install-cold','restore-prepared')]
+    if path.parent.name.endswith('-cycle2'):
+        from check_a011_lineage import prefix
+        first,proof=prefix(path.parent,profile,version)
+        assert prior['first_return']==proof
+        js=first+js[1:]
     assert [Path(sys.argv[i+1]) for i,s in enumerate(sys.argv) if s=='--update-journal']==[p for p,_ in js]
     gate=Release(plan(js,json.loads(manifest.read_bytes())))
     assert sum(len(row['chain']) for row in gate.owners.values())==data['owned_clusters']

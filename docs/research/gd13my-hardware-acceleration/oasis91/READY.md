@@ -243,3 +243,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [빌드](A011-R4.json) · [네 역할 재검산](a011-r4-lists.json). `check_a011_pair --pc-r4` 최초 1회로 1872fa79의 수신기 수정을 통합했다. 기본형과 개선형의 기존 설치본은 수정하지 않았다. Workspace/astra88/A011-R4-{base,enhanced}-PC-HOLD 각각 44개. 순정 .061과 A010 공개 바인딩, SW 기본 복호 유지. 시험 인증 미포함. 전 버전 대비 설치 시 변경된 파일은 i30usb.dll 1개다. DLL 252,416바이트 및 소유 클러스터 5,716개 동일, 패키지 전체는 각각 19바이트 증가. 두 복원본은 기존 목록과 일치한다.
 - `check_a011_readback --r4`와 `check_a011_archive --r4` 성공. 양형과 대응 복원본 176개 10,518,739,252바이트. Workspace/astra92/A011-R4-inventory-PC-HOLD는 각 SHA256SUMS 목록 전용이다. 최종 독립 폴더 준비는 별도다. 버전·카메라·복원·목록 구분 단위 시험 10건 통과. 이전 후방 입력 12개와 R4 네 입력을 구분한다.
 - PC READY 1/6, 빌드·무결성 통과. 정상 설치·사용·복원 및 후방 검증 중, AA·음향과 화면·편의 및 복구·보관 개발 중. R3 대비 새 연결 수정이 포함돼 R1 복원 후 후방 측정 종료 뒤 다음 가상 설치는 R4부터다. 전 버전을 반복 설치하지 않는다. 실차·실물 USB·물리 DSP 보류.
+
+### 11시 44분 · 복원 직후의 FAT 배치를 그대로 유지하는 반복 설치 경로
+
+- `python -B -m check_a011_cycle enhanced preflight A011-R1 cycle2`로 검증을 마친 R1의 실제 저널을 읽기 전용으로 재구성했다. 새 부팅이나 재설치는 없었다. 시작 스냅숏과 여섯 저널, 원본 119개와 설정 18개, 사전 반환 감시와 MMC 대조, 최종 영수증 fac33611ea098679ca60d581aed97315ba5aa11629a3c74bae1786a48c9b191d가 모두 일치했다. RBMedia 12구간과 빈 클러스터 70,795개를 유지했다.
+- R4 각 형식의 첫 복원 후 정상 콜드부팅을 마친 다음에만 `check_a011_cycle enhanced install-prepared A011-R4 cycle2` 등으로 진행한다. base도 같은 형식이다. 두 번째 준비·적용·재부팅·복원 세 단계 모두 첫 복원본의 배치에서 이어가며 이전 저널과 버전·형식·영수증을 재검사한다. 첫 실행 저널을 덮어쓰거나 다른 입력을 섞지 않는다. 두 번째 복원의 소유권 검사에도 전체 앞선 기록을 전달한다.
+- `python -B -m unittest test_a011_lineage test_a011_revision test_a011_camera test_a011_controls test_a011_release test_a011_archive` 17건 통과. 순서·파일 누락·버전과 형식 혼용·복원 미완료·최종 영수증 변경 등을 거부했다. R4 첫 준비 단계가 진행 중이며 두 번째 주기 실측은 대기다.

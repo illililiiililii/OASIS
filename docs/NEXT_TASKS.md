@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 개선형 준비 Verified와 영수증을 확인하고 순차 적용한다. 양형별 첫 restore-cold까지 마친 뒤에만 동일 형식 A011-R4 cycle2 실행.
+
 - R4 개선형 준비 PID 41728과 관측 자식, a011-r4-enhanced-prepare.out 및 .err, A011-R4-enhanced-cycle1/install-prepared.json 확인. 실행 중에는 유지. 정상 종료와 Verified 확인 뒤에만 check_a011_cycle enhanced install-applied A011-R4. 다음 USB 없는 install-cold와 check_a011_controls 순서.
 
 - a011-r4-enhanced-prepare PID 41728 확인. 정상 적용과 콜드부팅 후 코어 0~3에서 check_a011_controls 1회. R4 후방과 복원은 별도 순차 실행.

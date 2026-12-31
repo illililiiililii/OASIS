@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_pair import folder, HOME, VERSION, PROFILES, selection, OWNED
+from check_a011_pair import folder, HOME, VERSION, R4, PROFILES, selection, OWNED
 from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
@@ -34,7 +34,8 @@ def verify_release(path,proof,trace):
 def validate(run,action,js,stock,target,prior):
     side,step=action.split('-')
     expected=target if ORDER.index(action) in (1,2,3) else stock
-    assert len(js)==2+ORDER.index(action)
+    offset=len(ORDER) if run.name.endswith('-cycle2') else 0
+    assert len(js)==2+offset+ORDER.index(action)
     got=check_step(run/action,js,expected,prior,step)
     assert got['settings_count']==18 and set(got['changed_from_user_snapshot'])<={'/drfish/ergpsres.log'}
     if step!='prepared':
@@ -51,11 +52,45 @@ def validate(run,action,js,stock,target,prior):
     return json.loads(json.dumps(got))
 
 
-def run(profile,action,version=VERSION):
-    if not __debug__ or version not in REVISIONS or profile not in PROFILES or action not in ORDER:
+def replay_steps(dest,phases,js,report,stock,target,prior):
+    """Reconstruct every intermediate state, including the pre-write release proof."""
+    for previous in phases:
+        receipt=dest/(previous+'.json')
+        journal=dest/previous/'writes.bin'
+        assert all(p.resolve(strict=True)==p for p in (receipt,journal))
+        js.append((journal,lab.file_hash(journal)))
+        report[previous]=validate(dest,previous,js,stock,target,prior)
+        assert json.loads(receipt.read_bytes())==report
+
+
+def first_return(dest,playback,js,report,stock,target,prior):
+    """Append the actual prior six journals. Never start again from a compact stock seed."""
+    from check_a011_lineage import evidence
+    assert dest==HOME/f"{report['version']}-{report['profile']}-cycle1"
+    assert js==[SEED] and not any(name in report for name in ORDER)
+    consent=dest/'consent.json'
+    assert consent.resolve(strict=True)==consent and json.loads(consent.read_bytes())==playback
+    replay_steps(dest,ORDER,js,report,stock,target,prior)
+    cold=report['restore-cold']
+    applied=report['restore-applied']
+    assert cold['raw']==applied['raw'] and cold['media']==applied['media']
+    assert len(js)==7 and cold['app_count']==len(stock)==119 and cold['cold_menu']
+    assert not cold['overlay_sectors'][0] and cold['marker'] is None
+    receipt=dest/'restore-cold.json'
+    with lab.read_share(receipt):
+        assert json.loads(receipt.read_bytes())==report
+        return evidence(report,lab.file_hash(receipt),js)
+
+
+def run(profile,action,version=VERSION,cycle='cycle1'):
+    preflight=action=='preflight' and cycle=='cycle2'
+    if (not __debug__ or version not in REVISIONS or profile not in PROFILES or
+            cycle not in ('cycle1','cycle2') or (not preflight and
+            (action not in ORDER or (cycle=='cycle2' and version!=R4)))):
         raise ValueError('one named PC profile and one normal menu step required')
-    dest=HOME/f'{version}-{profile}-cycle1'
-    if dest.resolve()!=dest or dest.exists()!=(action!=ORDER[0]) or (dest/action).exists():
+    dest=HOME/f'{version}-{profile}-{cycle}'
+    if dest.resolve()!=dest or (not preflight and (
+            dest.exists()!=(action!=ORDER[0]) or (dest/action).exists())):
         raise ValueError('refuse duplicate, missing or redirected phase')
     assert not (dest/(action+'.json')).exists()
     assert EXISTING.resolve()==EXISTING and EXISTING.is_dir() and lab.disk_usage(HOME).free>14<<30
@@ -71,13 +106,13 @@ def run(profile,action,version=VERSION):
     assert seed['settings']==18 and seed['marker'] is None
     report=dict(version=version,profile=profile,physical=False,seed=seed,
                 pins=data['pins'],rollback_pins=data['rollback_pins'])
-    for previous in ORDER[:ORDER.index(action)]:
-        receipt=dest/(previous+'.json')
-        journal=dest/previous/'writes.bin'
-        assert all(p.resolve(strict=True)==p for p in (receipt,journal))
-        js.append((journal,lab.file_hash(journal)))
-        report[previous]=validate(dest,previous,js,stock,target,prior)
-        assert json.loads(receipt.read_bytes())==report
+    if cycle=='cycle2':
+        report['first_return']=first_return(HOME/f'{version}-{profile}-cycle1',
+                                            playback,js,report.copy(),stock,target,prior)
+        if preflight:
+            print(json.dumps(report['first_return'],sort_keys=True),flush=True)
+            return
+    replay_steps(dest,ORDER[:ORDER.index(action)],js,report,stock,target,prior)
     replay=dest/'consent.json'
     if action==ORDER[0]:
         dest.mkdir()

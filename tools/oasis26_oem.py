@@ -111,6 +111,7 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
              WORK/'astra88/enhanced89slimW':(1760,127,245760)}.get(RUN)
     runs={WORK/f'astra88/{v}-{p}-cycle1':(v,p)
           for v in ('A011-R1','A011-R2','A011-R3','A011-R4') for p in ('base','enhanced')}
+    runs.update({WORK/f'astra88/A011-R4-{p}-cycle2':('A011-R4',p) for p in ('base','enhanced')})
     a011=RUN in runs
     if RUN.name.startswith('A011-') and not a011:
         raise ValueError('unrecognized virtual A011 destination')
@@ -121,6 +122,9 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
         back='A010-select12pc-PC-HOLD' if enhanced else 'A010-factory6pc-PC-HOLD'
         assert RUN.resolve()==RUN and root==WORK/'astra88'/(back if restore else up)
         assert name==('restore-' if restore else 'install-')+(stage or 'cold')
+        if RUN.name.endswith('-cycle2'):
+            from check_a011_lineage import check_inputs
+            check_inputs(RUN,edition,revision,name,journals)
     if stage:
         if a011 and (stage=='prepared' or restore):
             assert ordered==(stage=='applied')
