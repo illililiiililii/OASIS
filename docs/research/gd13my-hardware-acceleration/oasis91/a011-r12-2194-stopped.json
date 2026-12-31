@@ -1,0 +1,94 @@
+{
+  "trial": "2194",
+  "physical": false,
+  "synthetic": true,
+  "clock": 32768,
+  "receipt": "bba0ca9c7cbda89b271c8414979fd5e12fa4c70d41e50ee167115c7d51a994e0",
+  "driver_signal": {
+    "first_offset": 68608,
+    "matched": [
+      [
+        2,
+        0.954,
+        null
+      ],
+      [
+        237,
+        0.9936,
+        null
+      ],
+      [
+        472,
+        0.8821,
+        null
+      ],
+      [
+        707,
+        0.6851,
+        null
+      ]
+    ],
+    "zeros_before": 0,
+    "zeros_inside": 0,
+    "zeros_boundary": 0,
+    "zeros_after": 5
+  },
+  "speaker_verified": false,
+  "decode_tick": 1733,
+  "ack_tick": 2759,
+  "zero_writes_after": [
+    2660,
+    2662,
+    2663,
+    2664,
+    2666
+  ],
+  "partial_frames": 139,
+  "first_active_write": 4284,
+  "dma_silent_frames": 10380,
+  "waveout_begin": 2495,
+  "waveout_end": 2534,
+  "writes": 2,
+  "refusals": 0,
+  "first_submission_sha256": "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce",
+  "interruption": {
+    "restart": 16792217,
+    "continuous_dma": false,
+    "last_transfer": 2282,
+    "stop": 2285,
+    "next_transfer": 4161,
+    "dma_split": 70720,
+    "zero_frames_by_period": [
+      2121,
+      8259
+    ],
+    "driver": [
+      62326,
+      68609
+    ],
+    "dma": [
+      68599,
+      78979
+    ],
+    "driver_frames": 6283,
+    "dma_frames": 10380,
+    "uncovered": [
+      {
+        "first": 69760,
+        "frames": 960,
+        "last_mix_tick": 16791450,
+        "next_mix_tick": 16794715
+      },
+      {
+        "first": 71744,
+        "frames": 3136,
+        "last_mix_tick": 16794747,
+        "next_mix_tick": 16796380
+      }
+    ],
+    "uncovered_frames": 4096,
+    "boundary_delta": 1,
+    "driver_ms": 142.472,
+    "uncovered_ms": 92.88
+  }
+}

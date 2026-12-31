@@ -1,0 +1,93 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "clock": "guest DMA transfer ticks",
+  "cases": [
+    {
+      "trial": "2194",
+      "closed": "bba0ca9c7cbda89b271c8414979fd5e12fa4c70d41e50ee167115c7d51a994e0",
+      "dma_count": 65,
+      "bytes": 540800,
+      "split": {
+        "peer_send_ms": 0.153,
+        "send_to_ce_ms": 131.592,
+        "ce_to_verified_scan_ms": 814.819,
+        "aac_blocks": 15,
+        "aac_reported_ms": 79,
+        "guide4_to_music_ack_marker_ms": 200.531,
+        "wave_buffers_in_interval": 8
+      },
+      "signal": {
+        "pcm_sha256": "8fc17cc0f4cea8393f68f3e59d03a2b8caac07e1a7a3673f257a48fd61b3d394",
+        "frames": 147155,
+        "peak": 3491,
+        "blocks20": 153,
+        "music": 84,
+        "guide": 8,
+        "coincident": 3,
+        "first": 15,
+        "last": 146,
+        "max_unmarked_ms": 260
+      },
+      "music_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "guide_ends": [
+        2,
+        3
+      ],
+      "simultaneous_ends": [
+        2
+      ],
+      "max_gap_ends": 2,
+      "max_gap_ms": 946.564,
+      "guide_after_stop": 2,
+      "guide_straddles_stop": 1
+    }
+  ],
+  "exact_screen_pass": false,
+  "interruption": {
+    "restart": 16792217,
+    "continuous_dma": false,
+    "last_transfer": 2282,
+    "stop": 2285,
+    "next_transfer": 4161,
+    "dma_split": 70720,
+    "zero_frames_by_period": [
+      2121,
+      8259
+    ],
+    "driver": [
+      62326,
+      68609
+    ],
+    "dma": [
+      68599,
+      78979
+    ],
+    "driver_frames": 6283,
+    "dma_frames": 10380,
+    "uncovered": [
+      {
+        "first": 69760,
+        "frames": 960,
+        "last_mix_tick": 16791450,
+        "next_mix_tick": 16794715
+      },
+      {
+        "first": 71744,
+        "frames": 3136,
+        "last_mix_tick": 16794747,
+        "next_mix_tick": 16796380
+      }
+    ],
+    "uncovered_frames": 4096,
+    "boundary_delta": 1,
+    "driver_ms": 142.472,
+    "uncovered_ms": 92.88
+  }
+}

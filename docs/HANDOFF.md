@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 2194 메뉴·AA 확인. 1742 시계 차이와 DMA 중단 실패 보존. 2195 가상 FM·DMB 경로 진행 중. astra92/a011-r12-enhanced-tuner-2195.out 확인.
+
 - 23:21 KST R12 후방 검산 종료. 첫 8쌍 FAIL unverified LCD. 별도 가상 CE 2194 진행 중(astra92/a011-r12-enhanced-controls-2194.out·err), 중복 실행 금지.
 
 - R12 개선형 MatchedA011R12Enhanced26 관찰 완료. astra92/a011-r12-enhanced-rear-audit.out·err 검산 중. 복사 75861~77746틱 안에 4번째 DMA와 확인 시점이 겹쳤다. 재부팅 반복 금지.

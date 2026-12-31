@@ -26,7 +26,33 @@ def around_restart(rows,music,tick,expected):
                 first_submission_sha256=expected)
 
 
-def inspect(n):
+def relay(pcm,gap,edge,baseline,stamps):
+    # Verify the signal that actually left the stock mixer. Zero driver
+    # writes before the API call and writes made inside it are distinct.
+    from check_a011_restart_input import markers,Library,ASC,DIR,payload
+    path=DIR/'i30lc50.dll'
+    assert path.read_bytes()==payload(R12)
+    decoder=Library(path)
+    try:
+        assert decoder.start(ASC)==0
+        first=decoder.decode(clips(37)[0],True)
+        assert decoder.stop()==0
+    finally:
+        decoder.detach()
+    assert sha256(first).hexdigest()==baseline['first_decoded_sha256']
+    assert sha256(first[:3840]).hexdigest()==edge['first_submission_sha256']
+    pos=gap['driver'][1]-1
+    assert pos%1024==0
+    matches=markers(first,pcm,pos)
+    a,b=edge['waveout_begin'],edge['waveout_end']
+    return dict(first_offset=pos,matched=matches,
+                zeros_before=sum(0<=t<a for t in stamps),
+                zeros_inside=sum(a<t<b for t in stamps),
+                zeros_boundary=sum(t>=0 and t in (a,b) for t in stamps),
+                zeros_after=sum(t>b for t in stamps))
+
+
+def inspect(n,*,stopped=False):
     if not __debug__ or n not in TRIALS[R12][1:]:raise ValueError('R12 synthetic test only')
     folder=ROOT/((TAGS[64] if n==TRIALS[R12][1] else TAG)+n)
     assert folder.resolve(strict=True)==folder
@@ -35,7 +61,11 @@ def inspect(n):
     assert r['renderer']==summary(receipts(R12))
     baseline=reference('r12-restart-input')
     assert r['pilot']['37']==pin(clips(37))==baseline['input_sha256']
-    gap=measure(folder,r)
+    if stopped:
+        from check_a011_stopped import interrupted
+        gap=interrupted(folder,r)
+    else:
+        gap=measure(folder,r)
     tick=gap['restart']
     trace=(folder/'stages64.bin').read_bytes()
     assert sha256(trace).hexdigest()==r['stage_sha']
@@ -46,10 +76,13 @@ def inspect(n):
     pcm=(folder/'pilot44100.pcm').read_bytes()
     assert r['wave_pcm']==[[44100,len(pcm),sha256(pcm).hexdigest()]]
     stamps,partial,resumed=blocks(r['wave'],pcm,*gap['driver'],tick)
+    signal=relay(pcm,gap,edge,baseline,stamps)
     return dict(trial=n,physical=False,synthetic=True,clock=32768,receipt=sha256(raw).hexdigest(),
+                driver_signal=signal,
                 speaker_verified=False,decode_tick=music[3][0],ack_tick=music[4][0],
                 zero_writes_after=[t for t in stamps if t>=0],partial_frames=partial,
-                first_active_write=resumed,dma_silent_frames=gap['dma_frames'],**edge)
+                first_active_write=resumed,dma_silent_frames=gap['dma_frames'],**edge,
+                **({'interruption':gap} if stopped else {}))
 
 
 if __name__=='__main__':

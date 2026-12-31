@@ -9,7 +9,7 @@ from check89_closed import marked_windows,spectral
 from check199_capture import capture,ROW
 from check_a011_motion import R6,ROOT,TAGS,TRIALS,frames,inspect
 from check_a011_tuner import TAG
-from check_a011_controls import receipts,summary,R8,IDLE_R8,R11
+from check_a011_controls import receipts,summary,R8,IDLE_R8,R11,R12
 from check_a011_handoff import reference
 
 
@@ -61,7 +61,7 @@ def split_gap(folder,r,start,end):
 
 
 def pair(version):
-    if version==R11:return TRIALS[R11][1:]
+    if version in (R11,R12):return TRIALS[version][1:]
     if version==R8:return TRIALS[R8][1],IDLE_R8
     if version==R6:return TRIALS[R6][1:]
     raise ValueError('verified menu pair required')
@@ -70,11 +70,11 @@ def pair(version):
 def trial(number,ref,version=R6):
     assert number in pair(version)
     controls=number==TRIALS[version][1]
-    control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare'}[version]
+    control_key={R6:'r6-2134-compare',R8:'r8-2154-compare',R11:'r11-2184-compare',R12:'r12-2194-compare'}[version]
     if version==R11:
         menu=reference(control_key)
         assert not menu['exact_screen_pass'] and menu['identical_to_2154']==30
-    tuner_key={R6:'r6-tuner',R8:'r8-tuner',R11:'r11-tuner'}[version]
+    tuner_key={R6:'r6-tuner',R8:'r8-tuner',R11:'r11-tuner',R12:'r12-tuner'}[version]
     folder=ROOT/((TAGS[64] if controls else TAG)+number)
     assert folder.resolve(strict=True)==folder
     raw=(folder/'closed89.json').read_bytes()
@@ -84,7 +84,7 @@ def trial(number,ref,version=R6):
         assert inspect(version,ref)==(stored[1] if version==R6 else stored)
     else:
         assert r['navi']['events']==reference(tuner_key)['events']
-        if version==R11:
+        if version in (R11,R12):
             from check_a011_tuner import audit
             assert json.loads(json.dumps(audit(version)))==reference(tuner_key)
     assert r['renderer']==summary(receipts(version)) and r['navi']['same_session']
@@ -127,15 +127,16 @@ def trial(number,ref,version=R6):
 
 
 if __name__=='__main__':
-    choices={():R6,('--r8',):R8,('--r11-menu',):R11,('--r11-tuner',):R11}
+    choices={():R6,('--r8',):R8,('--r11-menu',):R11,('--r11-tuner',):R11,('--r12-menu',):R12,('--r12-tuner',):R12}
+    choices[('--r12-menu-stop',)]=choices[('--r12-tuner-stop',)]=R12
     if not __debug__ or tuple(sys.argv[1:]) not in choices:raise ValueError('saved observations only')
     version=choices[tuple(sys.argv[1:])]
     ref=list(frames())
-    tuner=sys.argv[1:]==['--r11-tuner']
-    numbers=(pair(version)[int(tuner)],) if version==R11 else pair(version)
+    tuner=sys.argv[1:] in (['--r11-tuner'],['--r12-tuner'],['--r12-tuner-stop'])
+    numbers=(pair(version)[int(tuner)],) if version in (R11,R12) else pair(version)
     result=dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
                 cases=[trial(k,ref,version) for k in numbers])
-    if version==R11:
+    if version in (R11,R12):
         from check_a011_rejoin_gap import measure
         row,=result['cases']
         folder=ROOT/((TAG if tuner else TAGS[64])+row['trial'])
@@ -144,7 +145,12 @@ if __name__=='__main__':
         if tuner:
             result['tuner_verified']=True
         else:
-            assert row['closed']==reference('r11-2184-compare')['motion']['receipt']
+            menu=reference('r11-2184-compare' if version==R11 else 'r12-2194-compare')
+            assert row['closed']==menu['motion']['receipt'] and menu['exact_screen_pass'] is False
             result['exact_screen_pass']=False
-        result['rejoin']=measure(folder,json.loads(raw))
+        if sys.argv[1].endswith('-stop'):
+            from check_a011_stopped import interrupted
+            result['interruption']=interrupted(folder,json.loads(raw))
+        else:
+            result['rejoin']=measure(folder,json.loads(raw))
     print(json.dumps(result,indent=2,allow_nan=False))
