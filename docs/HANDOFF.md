@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 개선형 준비 완료 여부부터 확인. 별도 START 수정 후보 부하 및 패키지 공간 검산 완료, 패키지 교체 없음.
+
 - R13 개선형 install-prepared 및 별도 ARM check_a011_r12_pressure --switch-event 진행 중. Workspace/astra92/a011-r13-enhanced-install-prepared와 a011-r13-switch-pressure의 .out·.err를 확인하고 중복 실행하지 않는다.
 
 - R13 대형 CE는 개선형 install-prepared 한 개. 이후 install-applied와 install-cold 검산 후 메뉴 2224·튜너 2225 및 MatchedA011R13Enhanced26 순차 실행.
