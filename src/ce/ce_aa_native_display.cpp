@@ -1,4 +1,7 @@
 #include "ce_aa_native_win.h"
+#ifdef OASIS_MOVE_PAIR
+#include "experiments/touch_pair.h"
+#endif
 #include "ce_aa_ui.h"
 
 extern "C" {
@@ -1165,8 +1168,25 @@ int32_t window_proc(CE_HANDLE window, uint32_t message, uint32_t param, int32_t 
             return 1;
         }
 #endif
+#ifdef OASIS_MOVE_PAIR
+        if (message == I30_TOUCH_MESSAGE) {
+            uint32_t sample = read_touch(window, state, param);
+            if (param == I30_TOUCH_READ && detail == MOVE_PAIR_REQUEST && state->touch_count &&
+                I30_TOUCH_ACTION(sample) == I30_TOUCH_MOVE) {
+                uint32_t pair = pair_moves(sample, state->touches[state->touch_head]);
+                if (pair & MOVE_PAIR_TAG) {
+                    constexpr unsigned capacity = sizeof(state->touches) / sizeof(state->touches[0]);
+                    state->touch_head = (state->touch_head + 1) % capacity;
+                    --state->touch_count;
+                    return static_cast<int32_t>(pair);
+                }
+            }
+            return sample;
+        }
+#else
         if (message == I30_TOUCH_MESSAGE)
             return read_touch(window, state, param);
+#endif
         if (message == I30_FIRST_PICTURE_MESSAGE) {
 #ifdef OASIS_ROUTE62
             if(state->parked62)return 0;

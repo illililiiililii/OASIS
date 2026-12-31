@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 03분 · [AA 두 이동 좌표의 동시 읽기](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 개선형 R6 정상 메뉴 적용 확인, install-cold 진행 중.
+
 - 16시 · [8번 USB·BT 음량 기억 ARM 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R6 개선형 준비 영수증 확인, 같은 가상 디스크에서 적용 중.
 
 - [연속 입력 시 영상 그리기 지연과 마지막 터치 비교](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 20ms 제한은 입력 지연 악화로 미채택. 개선형은 단일 가상 CE에서 정상 메뉴 설치 준비 중.

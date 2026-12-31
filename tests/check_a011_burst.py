@@ -30,11 +30,14 @@ class Burst(partial.Partial):
             self.replies.append(self.ms)
         return super().video_reply(flags,message)
 
+    def check_reads(self,delays):
+        assert delays==[21,100]+[21]*31
+
     def metrics(self):
         assert self.tested_ipc_timeout and len(self.touch_reports)==len(self.gesture)==32
         assert len(self.replies)==self.video_acks==self.projected
         delays=[x[1] for x in self.input_delays]
-        assert delays==[21,100]+[21]*31
+        self.check_reads(delays)
         times=[self.begin_ack]+self.replies
         gaps=[b-a for a,b in zip(times,times[1:])]
         assert min(gaps)>=0

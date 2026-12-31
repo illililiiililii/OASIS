@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R6 개선형 적용 125파일·설정 18개, RBMedia 다섯 구간 유지. astra92/a011-r6-enhanced-cold PID 43436과 install-cold.json 확인 후 2134 조작, 2135 튜너, 후방, 복원. 두 점 읽기와 표시권 재검사는 후속 통합 시 R6 전환 기능과 함께 검증한다.
+
 - astra92/a011-r6-enhanced-apply 로그와 install-applied.json 우선 확인. 8번은 사용자 노브 대상·레벨 범위·음원 전용 권한 확인 전 실제 적용 금지.
 
 - astra92/a011-r6-enhanced-prepare-resumed 로그와 astra88/A011-R6-enhanced-cycle1/install-prepared.json 확인 후 적용·콜드·2134·2135·후방·복원. 같은 ARM 시간 제한 시험을 반복하지 말고 동기 IPC 왕복 수를 줄이는 방향 검토.

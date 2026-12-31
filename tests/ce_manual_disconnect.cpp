@@ -451,6 +451,7 @@ extern "C" int exercise()
     const unsigned messages[]={wm_lbuttondown,wm_mousemove,wm_mousemove,wm_lbuttonup};
     const unsigned actions[]={I30_TOUCH_DOWN,I30_TOUCH_MOVE,I30_TOUCH_MOVE,I30_TOUCH_UP};
     const unsigned dx[]={0,20,45,45};
+#ifndef CHECK_A011_MOVES
     for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j){
         const unsigned x=40+85*i+dx[j],y=70+40*i;
         window_proc(popup,messages[j],0,(y<<16)|x);
@@ -462,6 +463,48 @@ extern "C" int exercise()
            I30_TOUCH_Y(value)!=70+40*i)return 153;
     }
     if(read()!=I30_TOUCH_EMPTY || state.touch_count)return 154;
+#else
+    auto take=[](){return uint32_t(window_proc(popup,I30_TOUCH_MESSAGE,I30_TOUCH_READ,MOVE_PAIR_REQUEST));};
+    // The two MOVE records straddle the ring boundary.
+    state.touch_head=30;
+    for(unsigned i=0;i<8;++i)for(unsigned j=0;j<4;++j)
+        window_proc(popup,messages[j],0,((70+40*i)<<16)|(40+85*i+dx[j]));
+    if(state.touch_count!=32)return 171;
+    for(unsigned i=0;i<8;++i){
+        uint32_t values[4]={read(),0,0,0};
+        if(!unpack_moves(take(),values+1,values+2))return 172;
+        values[3]=take();
+        for(unsigned j=0;j<4;++j)
+            if(I30_TOUCH_ACTION(values[j])!=actions[j] || I30_TOUCH_X(values[j])!=40+85*i+dx[j] ||
+               I30_TOUCH_Y(values[j])!=70+40*i)return 173;
+    }
+    if(state.touch_count || take()!=I30_TOUCH_EMPTY)return 174;
+    // An out-of-range delta stays in the queue, and UP is never consumed by a MOVE.
+    window_proc(popup,wm_lbuttondown,0,0);
+    window_proc(popup,wm_mousemove,0,1);
+    window_proc(popup,wm_mousemove,0,(479<<16)|799);
+    window_proc(popup,wm_lbuttonup,0,(479<<16)|799);
+    if(I30_TOUCH_ACTION(take())!=I30_TOUCH_DOWN || take()!=((I30_TOUCH_MOVE<<19)|1) ||
+       state.touch_count!=2 || take()!=((I30_TOUCH_MOVE<<19)|(479<<10)|799) ||
+       I30_TOUCH_ACTION(take())!=I30_TOUCH_UP || state.touch_count)return 175;
+    window_proc(popup,wm_lbuttondown,0,0);
+    window_proc(popup,wm_mousemove,0,(32<<16)|32);
+    window_proc(popup,wm_mousemove,0,0);
+    if(I30_TOUCH_ACTION(take())!=I30_TOUCH_DOWN)return 176;
+    camera=true;
+    if(take()!=I30_TOUCH_RESET || state.touch_count)return 177;
+    camera=false;
+    window_proc(popup,wm_lbuttonup,0,0);
+    if(take()!=I30_TOUCH_EMPTY)return 178;
+    uint32_t a=0,b=0;
+    for(unsigned k=0;k<4;++k){
+        unsigned origin=(I30_TOUCH_MOVE<<19)|(32<<10)|32;
+        unsigned dst=(I30_TOUCH_MOVE<<19)|((k&1?63:0)<<10)|(k&2?63:0);
+        if(!unpack_moves(pair_moves(origin,dst),&a,&b) || a!=origin || b!=dst)return 179;
+    }
+    if(unpack_moves(0x80000000u,&a,&b) || unpack_moves(0xffffffffu,&a,&b) ||
+       unpack_moves(I30_TOUCH_RESET,&a,&b))return 180;
+#endif
     // A handoff while pressed must not leak a prior contact to a resumed session.
     window_proc(popup,wm_lbuttondown,0,(70<<16)|40);
     if(state.touch_count!=1 || !state.touch_pressed)return 155;

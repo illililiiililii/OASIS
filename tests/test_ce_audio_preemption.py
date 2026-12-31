@@ -667,6 +667,17 @@ class AudioPreemption(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 self.run_arm('ce_manual_disconnect.cpp',*flags,scenario)
 
+    def test_a011_move_reply_boundaries(self):
+        self.run_arm('ce_a011_moves.c')
+
+    def test_a011_move_pairs_with_legacy_and_rear(self):
+        self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
+                     '-DI30_CE_DDRAW_OUTPUT','-DOASIS_GRACE19','-DOASIS_OWNER54',
+                     '-DOASIS_EXIT55','-DOASIS_RECHECK55','-DOASIS_CLAIM56',
+                     '-DOASIS_CONTACT_RELEASE','-DOASIS_ROUTE62','-DOASIS_TRANSITION83',
+                     '-DOASIS_PRESENT109','-DOASIS_MOVE_PAIR','-DCHECK_A011_BURST',
+                     '-DCHECK_A011_MOVES')
+
     def test_home79_window_route_and_camera(self):
         self.run_arm('ce_manual_disconnect.cpp','-fno-exceptions','-fno-rtti',
                      '-DOASIS_GRACE19','-DOASIS_OWNER54','-DOASIS_EXIT55',
