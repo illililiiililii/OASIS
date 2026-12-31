@@ -1,0 +1,17 @@
+{
+  "paths": 4,
+  "samples": 52,
+  "route_frames": 48,
+  "display_frames": 48,
+  "bytes_during_rear": 0,
+  "physical": false,
+  "installed": false,
+  "speaker_verified": false,
+  "window": "legacy scalar",
+  "checks": [
+    "USB 26",
+    "preferences 10",
+    "display match",
+    "route readback"
+  ]
+}

@@ -1,9 +1,9 @@
-"""R4 and R6 through R10 menu-installed UI, AAC and media files, closed peer and RAM-only test receiver."""
+"""R4 and R6 through R11 menu-installed UI, AAC and media files, closed peer and RAM-only test receiver."""
 from hashlib import sha256
 import json
 import sys
 
-from check_a011_pair import R4,R6,R7,R8,R9,R10,RADIO,RADIO10,INPUT10,DISPLAY10,DISPLAY,DISPLAY7,INPUT7,INPUT8,INPUT9,BT,BT8,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
+from check_a011_pair import R4,R6,R7,R8,R9,R10,R11,INPUT11,RADIO,RADIO10,INPUT10,DISPLAY10,DISPLAY,DISPLAY7,INPUT7,INPUT8,INPUT9,BT,BT8,PROJECTION_PIN,UI,NEW,PREFIX,AAC,NAV,TARGET
 from check_a011_readback import record,folder
 from check89_layout import describe,runs
 from check89_live import read_sectors,mount,read_files,PREF,config,v
@@ -16,7 +16,8 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
         R7:('a011r7-enhanced','2144','2145'),
         R8:('a011r8-enhanced','2154','2155'),
         R9:('a011r9-enhanced','2164','2165'),
-        R10:('a011r10-enhanced','2174','2175')}
+        R10:('a011r10-enhanced','2174','2175'),
+        R11:('a011r11-enhanced','2184','2185')}
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
 TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
@@ -28,7 +29,7 @@ DRIVER=PREFIX+'i30usb.dll'
 
 
 def options(args):
-    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10}
+    choices={():R4,('--r6',):R6,('--r7',):R7,('--r8',):R8,('--r9',):R9,('--r10',):R10,('--r11',):R11}
     audit=args[:1]==['--audit']
     key=tuple(args[1:] if audit else args)
     if not __debug__ or key not in choices:
@@ -68,8 +69,8 @@ def guard(app,js,receipt):
     assert src.resolve()==src and sha256(src.read_bytes()).hexdigest()==receipt['pins'][1]
     assert len(app)==125 and {k:h.hex() for k,h in app.items()}==json.loads(src.read_bytes())
     assert app[NAV].hex()==UI and app[AAC].hex()==NEW
-    if version==R10:
-        assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()==INPUT10
+    if version in (R10,R11):
+        assert app[PREFIX+'i30nav.dll'].hex()==DISPLAY10 and app[DRIVER].hex()==(INPUT11 if version==R11 else INPUT10)
         assert app[RADIO].hex()==RADIO10 and app[BT].hex()==BT8
     elif version in (R6,R7,R8,R9):
         assert app[PREFIX+'i30nav.dll'].hex()==(DISPLAY7 if version in (R7,R8,R9) else DISPLAY)
@@ -80,7 +81,7 @@ def guard(app,js,receipt):
 
 
 def driver_clusters(version):
-    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497}[version]
+    return {R4:493,R6:493,R7:494,R8:495,R9:495,R10:497,R11:497}[version]
 
 
 def overlay(image,js,app,files,dll,*,version=R4):
@@ -88,7 +89,7 @@ def overlay(image,js,app,files,dll,*,version=R4):
         raise ValueError('volatile laboratory overlay required')
     receipt=receipts(version)
     guard(app,js,receipt)
-    if version==R10:
+    if version in (R10,R11):
         checked_image(dll,254464,209920)
     elif version in (R8,R9):
         checked_image(dll,253440,208896)

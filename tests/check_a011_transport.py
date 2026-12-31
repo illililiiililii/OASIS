@@ -22,7 +22,7 @@ def args_for(args):
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
     (version,profile),=[(v,p) for v in REVISIONS for p in ('base','enhanced')
                         if path.parent==HOME/f'{v}-{p}-cycle1' or
-                        (v in ('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10') and path.parent==HOME/f'{v}-{p}-cycle2')]
+                        (v in ('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11') and path.parent==HOME/f'{v}-{p}-cycle2')]
     data=record(profile,version)
     restoring=path.name.startswith('restore-')
     usb=HOME/(data['rollback'] if restoring else f'{version}-{profile}-PC-HOLD')

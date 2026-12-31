@@ -7,7 +7,7 @@ import shutil
 import sys
 
 from check_a011_archive import member,reread
-from check_a011_delivery import (ROOT,ROLES,HOME,R10,CHECKSUMS,APP,record,review,inputs,
+from check_a011_delivery import (ROOT,ROLES,HOME,R10,R11,CHECKSUMS,APP,record,review,inputs,
                                  _local,_regular)
 
 
@@ -95,17 +95,18 @@ def build(folder,specs):
     return verify(folder,specs)
 
 
-def specifications():
+def specifications(version=R10):
     if (not __debug__ or os.name!='nt' or
             _local(ROOT)!=Path(__file__).resolve().parents[2]/'Workspace/astra92/PC-Packages'):
         raise ValueError('fixed PC workspace required')
-    prior=review(r10=True)
+    if version not in (R10,R11):raise ValueError('pinned lists only')
+    prior=review(r10=version==R10,r11=version==R11)
     assert not prior['release'] and not prior['physical']
     specs={}
     for edition in ('enhanced','base'):
         role=ROLES[2]+'/'+edition
-        paths,pin,total,_=inputs(role,edition,R10,True)
-        data=record(edition,R10)
+        paths,pin,total,_=inputs(role,edition,version,True)
+        data=record(edition,version)
         root=_local(HOME/data['rollback'])
         manifest=root/'manifest.json'
         _regular(manifest)
@@ -113,7 +114,7 @@ def specifications():
         assert sha256(raw).hexdigest()==data['rollback_pins'][0]
         files=json.loads(raw)['files']
         assert sum(x['bytes'] for x in files.values())==total
-        listing=ROOT.parent/(R10+'-inventory-PC-HOLD')/role/CHECKSUMS
+        listing=ROOT.parent/(version+'-inventory-PC-HOLD')/role/CHECKSUMS
         _regular(listing)
         content=listing.read_bytes()
         assert sha256(content).hexdigest()==pin
@@ -123,9 +124,10 @@ def specifications():
     return specs
 
 
-def run(mode):
+def run(mode,version=R10):
     if mode not in ('verify','prepare'):raise ValueError('unknown operation')
-    specs=specifications()
+    if version!=R10 and mode!='verify':raise ValueError('verify a later edition without writing')
+    specs=specifications(version)
     final=ROOT/ROLES[2]
     if mode=='prepare':
         stage=ROOT.parent/'A011-R10-restore-checking-PC-HOLD'
@@ -138,10 +140,10 @@ def run(mode):
         stage.rename(final)
     result=verify(final,specs)
     if mode=='prepare' and before!=result:raise ValueError('reread changed')
-    return dict(version=R10,physical=False,release=False,installed=False,
+    return dict(version=version,physical=False,release=False,installed=False,
                 independent=True,role=ROLES[2],checked=result)
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in (['verify'],['prepare']):raise ValueError('PC only')
-    print(json.dumps(run(sys.argv[1]),indent=2,allow_nan=False))
+    if sys.argv[1:] not in (['verify'],['prepare'],['verify','--r11']):raise ValueError('PC only')
+    print(json.dumps(run(sys.argv[1],R11 if len(sys.argv)==3 else R10),indent=2,allow_nan=False))

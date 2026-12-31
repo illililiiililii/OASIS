@@ -36,7 +36,7 @@ class CameraInputs(unittest.TestCase):
         import json
         from check96_acquisition import DOC
         expected={f'MatchedA011R{rev}{profile}{suffix}26'
-                  for rev in range(1,11) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
+                  for rev in range(1,12) for profile in ('Base','Enhanced') for suffix in ('','Undo')}
         self.assertEqual(set(r1.A011_MATCH),expected)
         for key,(name,*_) in r1.A011_MATCH.items():
             with self.subTest(key=key):
@@ -54,14 +54,17 @@ class CameraInputs(unittest.TestCase):
         from check89_live import A011_ENHANCED
         self.assertIn('a011r10-enhanced',A011_ENHANCED)
         self.assertNotIn('a011r10-enhanced-undo',A011_ENHANCED)
-        for name in ('a011r1-enhanced','a011r11-base','a011r10-enhanced-extra'):
+        for name in ('a011r1-enhanced','a011r12-base','a011r10-enhanced-extra'):
             with self.assertRaises(ValueError):
                 r1.revision(name)
         import check_a011_wait as delay
         with patch.object(delay,'installed') as load:
             delay.evaluate(['--r10-undo'])
             load.assert_called_once_with('r10',restored=True)
-        for args in (['--r10-undo-undo'],['--r10','--r6'],['--r11'],['r10'],['--r1']):
+        with patch.object(delay,'installed') as load:
+            delay.evaluate(['--r11-undo'])
+            load.assert_called_once_with('r11',restored=True)
+        for args in (['--r10-undo-undo'],['--r10','--r6'],['--r12'],['r10'],['--r1']):
             with self.assertRaises(ValueError):
                 delay.evaluate(args)
 

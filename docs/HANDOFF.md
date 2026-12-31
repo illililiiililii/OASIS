@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- A011-R11 양형 및 복원 176파일, PC 보관 88파일 일치. R10 개선형 install-prepared PID 12264와 astra92/a011-r10-enhanced-install-prepared.out 먼저 확인. 진행 중 중복 CE 금지. READY.md 참조.
+
 - 재시도 뒤 첫 터치 조회가 시간 초과되면 다음 첫 응답의 좌표까지 처리하고 추가 조회를 다음 poll로 넘긴다. 3+4 표시 나이 p95 185→143ms, 원음 19/21 유지. AUDIO.md. R10 개선형 install-prepared 계속.
 
 - R10 대응 PC-Packages/03-Restore/enhanced 및 base 두 폴더, 서로 독립인 88개 파일을 각각 두 차례 재읽어 일치 확인. check_a011_pc_restore verify로만 재검사. 현재 install-prepared와 구분.
