@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R10 준비는 time_limit으로 종료, 영수증 없음. R11 개선형 cycle1 install-prepared를 20:49:37에 단독 시작했다. astra92/a011-r11-enhanced-install-prepared.out, .err 및 astra88/A011-R11-enhanced-cycle1부터 확인.
+
 - A011-R11 양형 및 복원 176파일, PC 보관 88파일 일치. R10 개선형 install-prepared PID 12264와 astra92/a011-r10-enhanced-install-prepared.out 먼저 확인. 진행 중 중복 CE 금지. READY.md 참조.
 
 - 재시도 뒤 첫 터치 조회가 시간 초과되면 다음 첫 응답의 좌표까지 처리하고 추가 조회를 다음 poll로 넘긴다. 3+4 표시 나이 p95 185→143ms, 원음 19/21 유지. AUDIO.md. R10 개선형 install-prepared 계속.

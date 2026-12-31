@@ -1,0 +1,34 @@
+{
+  "version": "A011-R10",
+  "profile": "enhanced",
+  "action": "install-prepared",
+  "passed": false,
+  "physical": false,
+  "stop": "time_limit",
+  "limits": {
+    "instructions": 0,
+    "seconds": 3000
+  },
+  "disk_write_errors": 0,
+  "last_checkpoint": "file_crc_match",
+  "last_sample": {
+    "at": 1798717682.4485922,
+    "guest_ticks": 180366658,
+    "block_clock": "native",
+    "completed_writes": 34179,
+    "changed_sectors": 8705,
+    "disk_read_bytes": 67594240,
+    "usb_read10_commands": 2298,
+    "usb_last_read_lba": 4339552,
+    "usb_last_read_sectors": 2048,
+    "guest_page_bytes": 4096,
+    "guest_free_pages": 45540,
+    "guest_available_bytes": 186531840
+  },
+  "sha256": {
+    "report.json": "1cc6e5fa71afb83edbae5551d76a01d6c05597862c776e8ac12fc9aeed877437",
+    "progress.jsonl": "66e7c85a48a2d84d5e58f8b3c1313337ac0454756746dba52f84bd89364dcc11",
+    "writes.bin": "279231b8444d05bf23f42f20fb9b4ffab592429d7751cfba1ca69b56968c9ada",
+    "oem.checkpoints.jsonl": "946aa8b81cfb3265da2a546f21639f4802f6a10efb84dc13be4217096e2f1c1f"
+  }
+}
