@@ -91,10 +91,19 @@ static inline int i30_pcm_borrow_guide(I30PcmQueue *q, uint64_t *ticket,
 /* Return 1 with a complete block and ticket, 0 if no full block is ready,
  * -1 for invalid input or while another ticket is outstanding. The generation
  * never wraps: exhaustion is an error rather than a stale-ticket collision. */
+#ifdef OASIS_REVERSE_LEVEL
+static int i30_pcm_prepare_level(I30PcmQueue *q, uint8_t *output, size_t capacity,
+                                 uint64_t *ticket, unsigned partial_mask, const uint8_t **view,
+                                 unsigned music_percent)
+#else
 static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity,
                                 uint64_t *ticket, unsigned partial_mask, const uint8_t **view)
+#endif
 {
     unsigned selected;
+#ifdef OASIS_REVERSE_LEVEL
+    if (music_percent > 100U) return -1;
+#endif
     if (!q || !output || !ticket || capacity < I30_MIX_BLOCK_BYTES || q->active ||
         (partial_mask & ~2U) || (q->used[0] & 3U) || (q->used[1] & 3U) ||
         q->used[0] > I30_MIX_BLOCK_BYTES || q->used[1] > I30_MIX_BLOCK_BYTES)
@@ -111,7 +120,11 @@ static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity
      * A partial guidance tail selected by the deadline still needs mixing. */
     const uint8_t *borrowed = NULL;
     if (view) {
+#ifdef OASIS_REVERSE_LEVEL
+        if (selected == 1U && music_percent == 100U)
+#else
         if (selected == 1U)
+#endif
             borrowed = q->pcm[I30_MIX_MEDIA];
         else if (selected == 2U && q->used[I30_MIX_GUIDANCE] == I30_MIX_BLOCK_BYTES)
             borrowed = q->pcm[I30_MIX_GUIDANCE];
@@ -127,6 +140,12 @@ static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity
                     if (s == I30_MIX_MEDIA && q->attenuate_media && (selected & 2U) &&
                         i < q->used[I30_MIX_GUIDANCE])
                         sample = sample / 4; /* Signed integer rounding toward zero. */
+#ifdef OASIS_REVERSE_LEVEL
+                    /* Scale only the isolated music sample. A rejected device
+                     * write can retry against a newer policy and the same input. */
+                    if (s == I30_MIX_MEDIA && music_percent < 100U)
+                        sample = sample * (int32_t)music_percent / 100;
+#endif
                     sum += sample;
                 }
             }
@@ -139,6 +158,14 @@ static int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity
     }
     return i30_pcm_claim(q, selected, ticket);
 }
+
+#ifdef OASIS_REVERSE_LEVEL
+static inline int i30_pcm_prepare_view(I30PcmQueue *q, uint8_t *output, size_t capacity,
+                                        uint64_t *ticket, unsigned partial_mask, const uint8_t **view)
+{
+    return i30_pcm_prepare_level(q,output,capacity,ticket,partial_mask,view,100U);
+}
+#endif
 
 static inline int i30_pcm_prepare_mask(I30PcmQueue *q, uint8_t *output, size_t capacity,
                                        uint64_t *ticket, unsigned partial_mask)

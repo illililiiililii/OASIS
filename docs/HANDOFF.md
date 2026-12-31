@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 12시 38분 · [15번 후진 음악 설정과 PCM 처리 ARM 비교](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). [R6 개선형 메뉴 준비 중](research/gd13my-hardware-acceleration/oasis91/READY.md).
+
 - [16번 통화 선호 읽기 전용 ARM 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 통화 독립 출력과 안전음 분리 증거 전 실제 제어 보류. 설치 준비는 별도 진행 중.
 
 - 12시 32분 · [R6 메뉴 준비 재개와 R4 전환 실패 증거](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 정상 준비 상위 PID 30552. R4 및 독립 프레임 시험 종료.

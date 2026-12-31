@@ -1,5 +1,7 @@
 # 다음 작업
 
+- a011-r6-enhanced-prepare-guarded.{out,err} PID 30552/34052/25488/38300 및 R6 install-prepared.json 확인. 단일 CE 완료 전 다른 CE 금지. 설치 적용·콜드부팅 후 2134·2135, 후방, 정상 복원 진행. AA 32회 입력 무거절 시 최대 ACK 간격 406ms가 남아 있다. 15번은 독립 미디어 권한 확인 전까지 비활성.
+
 - R6 개선형 준비 로그 a011-r6-enhanced-prepare-guarded 및 영수증 우선. 16번은 통화 전용 경로가 필요하다. 15번 후진 시 음악만 조절하는 경로를 일반 음향·경고와 구분한다.
 
 - Workspace/astra92/a011-r6-enhanced-prepare-guarded.{out,err}, PID 30552·34052·25488·38300, astra88/A011-R6-enhanced-cycle1/install-prepared.json 확인. 이전 prepare 로그는 게스트 시작 전 차단. 현재 실행 재시도 금지. 종료·검증 후 check_a011_cycle enhanced install-applied A011-R6, install-cold, 2134·2135와 후방, 복원·기본형 및 2주기 진행.
