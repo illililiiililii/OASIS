@@ -6,7 +6,7 @@ from unittest.mock import patch
 import check_a011_deadline as trial
 
 
-def place_pump(build,*,before=False):
+def place_pump(build,*,before=False,limited=False):
     def wrap(*args,**kwargs):
         root=trial.ce.ROOT
         file=root/trial.UNIT
@@ -36,13 +36,29 @@ def place_pump(build,*,before=False):
         }
     }
     return poll_touch(video);'''
+        if limited:
+            assert before
+            # A successful retry clears busy_deadline. Keep that same poll
+            # under the original one-window-call budget, including RESET.
+            for find,replace in (
+                (b'static int poll_touch(void *opaque)\n{',
+                 b'static int poll_touch_budget(void *opaque,int limited)\n{'),
+                (b'        if (!read_moves(video,i,&sample,&pending)) {',
+                 b'        if (limited && i && !pending) break;\n        if (!read_moves(video,i,&sample,&pending)) {'),
+                (b'static int input_message(Projection *video,',
+                 b'static int poll_touch(void *opaque) { return poll_touch_budget(opaque,0); }\n\nstatic int input_message(Projection *video,')):
+                assert raw.count(find)==1
+                raw=raw.replace(find,replace)
+            find=b'                return 0;\n        }\n    }\n    return poll_touch(video);'
+            assert branch.count(find)==1
+            branch=branch.replace(find,b'                return 0;\n            return poll_touch_budget(video,1);\n        }\n    }\n    return poll_touch(video);')
         file.write_bytes(raw.replace(old,b'    if (!offer_stock_focus(video)) return 0;\n'+branch))
         return build(*args,**kwargs)
     return wrap
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--before']):raise ValueError('use saved controls only')
+    if not __debug__ or sys.argv[1:] not in ([],['--before'],['--limited']):raise ValueError('use saved controls only')
     ref=trial.base.reference('r6-audio-deadline')
     packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
@@ -50,7 +66,7 @@ if __name__=='__main__':
         digest.update(len(data).to_bytes(4,'little'))
         digest.update(data)
     assert digest.hexdigest()==ref['input_hash']
-    with patch.object(trial,'reserve',lambda build:place_pump(build,before=bool(sys.argv[1:]))):
+    with patch.object(trial,'reserve',lambda build:place_pump(build,before=bool(sys.argv[1:]),limited='--limited' in sys.argv)):
         after=trial.run(True,packets)
     baseline=ref['before']['cases']
     for a,b in zip(baseline,after['cases'],strict=True):
