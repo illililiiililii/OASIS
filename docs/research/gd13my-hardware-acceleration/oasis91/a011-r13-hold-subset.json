@@ -1,0 +1,149 @@
+{
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "complete": false,
+  "build_record": "bc7e0eac570133f5f74be53aaeaae12621861a34",
+  "scope": "role 09 subset only, settled PNGs do not show first fields",
+  "cold_receipts": [
+    "d23bc73e2f173f6df54f71786ac81ed4fc230586c98d8936eb1c245e677a35dc",
+    "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04",
+    "c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7"
+  ],
+  "manifest_sha256": "5da21a1cdfcbc3adf204fa7845b3efd7a1d275d4b0aa20c219058a164f65f6cb",
+  "files": {
+    "evidence/a011-r13-inventory.json": [
+      812,
+      "e04934ace2941a26a1e79471f326017e5fbc8f9b658923b73c6e60140ccf5c8f"
+    ],
+    "evidence/a011-r13-enhanced-install.json": [
+      1686,
+      "e7f5e13e1af5a43c70db39b84753ace661ae201cfc029c149268ce3749166299"
+    ],
+    "evidence/a011-r13-install-completion.json": [
+      4348,
+      "bd8f40cbd57797867eea99ec56101f7eb89f74516b22a37250dd92744c266428"
+    ],
+    "evidence/a011-r13-restore-menu.json": [
+      1078,
+      "15de49ccc64099e4be49ec12e9ad96c7578f46f69f44dd6b738ff627a49ff41b"
+    ],
+    "evidence/a011-r13-restore-completion.json": [
+      4348,
+      "50db1bdc2577a9d1e20e64e7b091b0e1b9d90764eede129499c1065c6e15bb02"
+    ],
+    "evidence/a011-r13-restore-sectors.json": [
+      1018,
+      "28671e41cee63728cd55c676e23eb968d2f4628315374520af5964c27031c862"
+    ],
+    "evidence/a011-r13-user-install.json": [
+      1069,
+      "2510b4680a8912155134ba9b7143d6d8bd0444ac1013175d4f43fea67346965a"
+    ],
+    "evidence/a011-r13-user-restore.json": [
+      1589,
+      "c71c92f5e360500b644d5112c8f8273b07dc22349f022bdf25b553d5ff00c06f"
+    ],
+    "evidence/a011-r13-early-space.json": [
+      1318,
+      "79e135104123a5592fc4b0a2640073e280562920bec0154fe1f0602c55d2dad5"
+    ],
+    "evidence/a011-r13-cycle2-menu-rejected.json": [
+      910,
+      "4cce718ee41b50505ec6209c5b9f402baa09c8a10303186a3594feeed57b02e2"
+    ],
+    "evidence/a011-r13-cycle2-install-completion.json": [
+      5366,
+      "81e6c714bb02b1f5e72f634d81aeee756e0f57f04ff5057c02a2cdde64925adf"
+    ],
+    "evidence/a011-r13-cycle2-user-install.json": [
+      3618,
+      "f9a8ec3c821c9022520d117f1b63d036d6dece55757123810cd731ef2f490835"
+    ],
+    "evidence/a011-r13-cycle2-restore-menu.json": [
+      1065,
+      "4e997633f5d8813fd99150f193a0ba09bf8259ceb872536e6c910af1d6f4d506"
+    ],
+    "evidence/a011-r13-cycle2-restore-early.json": [
+      2700,
+      "f45dc852a640e6c0d838e20ae748f06a06f5c626c3b123973f9b9500e68c6f52"
+    ],
+    "evidence/a011-r13-cycle2-restore-sectors.json": [
+      6815,
+      "10548990f73c18d1a9d7e813c2cd2afecb3ffe799efa7368c611018488be4f20"
+    ],
+    "evidence/a011-r13-cycle2-restore-summary.json": [
+      25012,
+      "7857652f355afab5ff3cadd9021fcaafb08d862666dbaf5d78d401470d515a63"
+    ],
+    "evidence/a011-r13-cycle2-user-restore.json": [
+      4138,
+      "5d43ec87ea581add1b2c57c66f2d6642d4f122bc35c2ce455f307d0a1cfcd9d1"
+    ],
+    "evidence/a011-r13-camera.json": [
+      4750,
+      "ac553c2f795e18b333c5336053fa7955e8b4b5ffcb2e6fe5389173414da0b784"
+    ],
+    "evidence/a011-r13-undo-camera.json": [
+      4782,
+      "2d6c196d0428d472e952ee612bd45ef1f39f3c9d9f6a6b85eb490ffddc11b0a5"
+    ],
+    "evidence/a011-r13-repeat-undo-camera.json": [
+      4554,
+      "e3638e9cb75c9b12febf9c24e34a1884ff8d0af521f800cdb75c1f6b9b97c0b2"
+    ],
+    "evidence/a011-r13-repeat-rear-set.json": [
+      7754,
+      "7ec724c9fa527f3c432b178e5a396777bb8035711e737bd2813a49a45c34378a"
+    ],
+    "evidence/a011-r13-earlier-stock.json": [
+      3099,
+      "60587d3475131744b9fa6e6c7ae37db921a441efccd94f179ff1ac8196a23a0b"
+    ],
+    "evidence/a011-r13-earlier-enhanced.json": [
+      3329,
+      "28892d62e1f8a354936f18f761286b45a833c8717c0fd4e22bcf977e20e97d16"
+    ],
+    "evidence/a011-r13-2226-clock.json": [
+      1000,
+      "fd58b4ac07f1fbf9266740c4760d70e2db83a9be3ba2e5149ef2baba5effabd7"
+    ],
+    "evidence/a011-r13-aa-rear2227-rejected.json": [
+      2883,
+      "4ac04f6f4c5d17cc66a45429a441e7e6ca9a0583ec1014a637fb414d3d67b9a4"
+    ],
+    "evidence/a011-r13-switch-auth.json": [
+      5920,
+      "2d57a417804600bf1b59ddd0c8c97b359589262916d6a1d7fde0a0c7eadd74b0"
+    ],
+    "evidence/a011-r13-signal.json": [
+      3907,
+      "dc8339ed9ab566b239b248338f6e49fa3eb8854fe528b873eb89cdc924c74047"
+    ],
+    "evidence/a011-r13-usb-return.json": [
+      4629,
+      "1fb039b16f083d174545cc895a9fc336863c5c841c61f6bcd8f525780a1b9a0e"
+    ],
+    "settled-only/MatchedA011R13Enhanced26.png": [
+      9772,
+      "211f0e9d86b5b559d29894aec4d0d39d48ba9a91c20eb5afba7d7e70c78f7bab"
+    ],
+    "settled-only/MatchedA011R13EnhancedUndo26.png": [
+      9754,
+      "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5"
+    ],
+    "settled-only/MatchedA011R13EnhancedUndoRepeat26.png": [
+      9716,
+      "a2dd9a4dc253fdb3d37f710caebe910546b38060a00813cf3931b9a5d1349404"
+    ],
+    "settled-only/EarlierR13Stock20.png": [
+      9754,
+      "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5"
+    ],
+    "settled-only/EarlierR13Enhanced20.png": [
+      9754,
+      "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5"
+    ]
+  }
+}
