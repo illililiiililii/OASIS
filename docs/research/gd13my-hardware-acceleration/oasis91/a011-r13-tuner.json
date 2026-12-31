@@ -1,0 +1,246 @@
+{
+  "reference": "137-2",
+  "trial": "2225",
+  "legacy_body_match": false,
+  "opaque_body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+  "changed_pixels": 48,
+  "underlay_visible": 0,
+  "events": [
+    {
+      "tick": 17833217,
+      "name": "home",
+      "video": 0,
+      "parks": 0,
+      "returns": 0,
+      "focus": [],
+      "image": "3eb7c28f5268ee10ed39cd94e6cf57691941b63f7465d985d0790b98bfb43cd4"
+    },
+    {
+      "tick": 18558107,
+      "name": "before",
+      "video": 30,
+      "parks": 0,
+      "returns": 0,
+      "focus": [
+        1
+      ],
+      "image": "54fcb0643370dcda256da823660037967000030c0d4249105cdfc9f2fb48412c"
+    },
+    {
+      "tick": 18570656,
+      "name": "map",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+    },
+    {
+      "tick": 18587166,
+      "name": "map-home",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+    },
+    {
+      "tick": 18608037,
+      "name": "home-fm",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "b37582065ef2ceb27dad90393bc743cc8d831915d9e7222288a0b5da5f15d429"
+    },
+    {
+      "tick": 18623472,
+      "name": "opened",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "639253bde8dedd9c6dfc6a2ed682434091a97de86325d6866b24746ba1a33d02"
+    },
+    {
+      "tick": 18657028,
+      "name": "fm",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "876c48af758001aaec2bd19dd8631f4e6808414faaaed619f00e999960afa13a"
+    },
+    {
+      "tick": 18710448,
+      "name": "dmb",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "0483f262b8a1e21d70929701b07832ce3e89d3011f27571e2db320bf2f7b1f4a"
+    },
+    {
+      "tick": 18752057,
+      "name": "fm-one",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "fcaa9dc99742c970f6a32c803ea377ab5d9f579ede025fbdd26c620ee91bc177"
+    },
+    {
+      "tick": 18754338,
+      "name": "fm-nav",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "fcaa9dc99742c970f6a32c803ea377ab5d9f579ede025fbdd26c620ee91bc177"
+    },
+    {
+      "tick": 18772056,
+      "name": "fm-map-home",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "504418dda5d905212ed91b11347b157f7342278b82748b3d7ac5e876f4b3ab4e"
+    },
+    {
+      "tick": 18797356,
+      "name": "home-aa",
+      "video": 30,
+      "parks": 1,
+      "returns": 0,
+      "focus": [
+        1,
+        2
+      ],
+      "image": "b37582065ef2ceb27dad90393bc743cc8d831915d9e7222288a0b5da5f15d429"
+    },
+    {
+      "tick": 18826012,
+      "name": "granted",
+      "video": 30,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "6d642b714d263e0e3afbe84c88d239d9dc46bac9449e56d4dbee5c88a3f37fc1"
+    },
+    {
+      "tick": 18943668,
+      "name": "back",
+      "video": 42,
+      "parks": 1,
+      "returns": 1,
+      "focus": [
+        1,
+        2,
+        1
+      ],
+      "image": "dee6146fe0d77f8aa2941f52de4cf0c9ea8c14de3a8c916f704bcce645e499ff"
+    }
+  ],
+  "records": [
+    {
+      "name": "opened",
+      "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+      "first": 18623472,
+      "tick": 18623472,
+      "selected": false,
+      "locks": [
+        0,
+        6
+      ],
+      "first_ms": 471.039
+    },
+    {
+      "name": "fm",
+      "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+      "first": 18624009,
+      "tick": 18657028,
+      "selected": true,
+      "locks": [
+        0,
+        6
+      ],
+      "first_ms": 16.388
+    },
+    {
+      "name": "dmb",
+      "body": "051f36020f51563a7730af89ab33600d76fee0d61c74c999e0fc65a0ffe51191",
+      "first": 18677228,
+      "tick": 18710448,
+      "selected": false,
+      "locks": [
+        0,
+        9
+      ],
+      "first_ms": 616.455
+    },
+    {
+      "name": "fm-one",
+      "body": "e5435e66e4bd426936e1ac3f3725054874160536d054b89820cd200648190469",
+      "first": 18718233,
+      "tick": 18752057,
+      "selected": true,
+      "locks": [
+        0,
+        9
+      ],
+      "first_ms": 237.579
+    }
+  ],
+  "same_session": true,
+  "video_ack": 42,
+  "guide": 12,
+  "rf_signal": false,
+  "phone": false,
+  "installed": {
+    "trial": "59d5ba5852b56398e5616c8cf0e95d4da8d3dd4a58a6e6ee56d8780a77c9d55f",
+    "physical": false,
+    "version": "A011-R13",
+    "profile": "enhanced",
+    "cold": "c7ae89c50df85f2365590fce4229be369cb818c0b0e43fbbd4132f0219c933a8",
+    "receiver": "temporary laboratory",
+    "unchanged": 124,
+    "driver_clusters": 498,
+    "media_extents": 5,
+    "media": "10e26e34c6aa86e7fc7040f3d7ec6a39b267e7c9a1a8865b300873bbcedbbfab",
+    "aac": "d4f1b7dd2a3da3f1e7dcb0ccc51f31702c356ea75e6ea1fa4785978a17754483",
+    "ui": "a89b543d6bd077a197dfa5cb1d70494de752076f1950e40b960b516ff93bb058"
+  },
+  "exact_565": 42
+}

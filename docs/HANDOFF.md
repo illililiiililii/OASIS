@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 2225 가상폰 FM·DMB 전환 후 동일 AA 세션 복귀 확인. 05:15:19 KST 개선형 cycle2 install-prepared 시작. astra92/a011-r13-enhanced-cycle2-install-prepared.out·err와 진행 기록부터 확인. 중복 실행 금지.
+
 - R13 2226 단독 0x00f 가상폰 TLS·42장·동일 세션·종료 확인. 1742 화면 비교 실패 9장 중 7장은 시각 차이, 2194와 30장 일치. 2224·2226 재실행 금지.
 
 - R13 설치·복원 후방 26M 양쪽 완료. 복원 P0 재현. 다음은 부하 분리한 CE 2226. astra92/a011-r13-enhanced-clock2226.out와 .err, 기존 프로세스와 시험 폴더부터 확인. 원본 2224 보존.
