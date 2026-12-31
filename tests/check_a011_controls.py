@@ -19,6 +19,10 @@ TRIALS={R4:('a011r4-enhanced','2114','2115'),
 PROFILE,NUMBER,TUNER=TRIALS[R4]
 PANELS={n:v for v,(_,n,_) in TRIALS.items()}
 TUNERS={n:v for v,(_,_,n) in TRIALS.items()}
+# Keep 2155 as the rejected clock observation. Never overwrite its evidence.
+IDLE_R8='2156'
+assert IDLE_R8 not in TUNERS and IDLE_R8 not in PANELS
+TUNERS[IDLE_R8]=R8
 DRIVER=PREFIX+'i30usb.dll'
 
 

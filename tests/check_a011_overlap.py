@@ -9,7 +9,7 @@ from check89_closed import marked_windows,spectral
 from check199_capture import capture,ROW
 from check_a011_motion import R6,ROOT,TAGS,TRIALS,frames,inspect
 from check_a011_tuner import TAG
-from check_a011_controls import receipts,summary
+from check_a011_controls import receipts,summary,R8,IDLE_R8
 from check_a011_handoff import reference
 
 
@@ -60,18 +60,27 @@ def split_gap(folder,r,start,end):
                                               for t,op,hz,n in r['wave']))
 
 
-def trial(number,ref):
-    assert number in TRIALS[R6][1:]
-    controls=number==TRIALS[R6][1]
+def pair(version):
+    if version==R8:return TRIALS[R8][1],IDLE_R8
+    if version==R6:return TRIALS[R6][1:]
+    raise ValueError('verified menu pair required')
+
+
+def trial(number,ref,version=R6):
+    assert number in pair(version)
+    controls=number==TRIALS[version][1]
+    control_key='r6-2134-compare' if version==R6 else 'r8-2154-compare'
+    tuner_key='r6-tuner' if version==R6 else 'r8-tuner'
     folder=ROOT/((TAGS[64] if controls else TAG)+number)
     assert folder.resolve(strict=True)==folder
     raw=(folder/'closed89.json').read_bytes()
     r=json.loads(raw)
     if controls:
-        assert inspect(R6,ref)==reference('r6-2134-compare')['motion'][1]
+        stored=reference(control_key)['motion']
+        assert inspect(version,ref)==(stored[1] if version==R6 else stored)
     else:
-        assert r['navi']['events']==reference('r6-tuner')['events']
-    assert r['renderer']==summary(receipts(R6)) and r['navi']['same_session']
+        assert r['navi']['events']==reference(tuner_key)['events']
+    assert r['renderer']==summary(receipts(version)) and r['navi']['same_session']
     assert r['tls'] and r['goodbye'] and r['exit_seen'] and r['audio_sent']==66 and r['guide']==12
     assert r['video']==len(ref)==42
     for a,s,(wire,screen) in zip(r['ack'],r['surfaces'],ref,strict=True):
@@ -81,7 +90,7 @@ def trial(number,ref):
     count,(_,bus,actual)=capture(folder,r)
     levels=spectral(folder/'synthetic.wav')
     assert levels['pcm_sha256']==sha256(actual).hexdigest()
-    if controls:assert levels==reference('r6-2134-compare')['checks']['signal']
+    if controls:assert levels==reference(control_key)['checks']['signal']
     n=len(actual)//4
     windows=dma_windows(r['bus']['events'],r['capture']['dma_periods'],n)
     music,prompt=marked_windows(array('h',actual),n)
@@ -111,7 +120,8 @@ def trial(number,ref):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:]:raise ValueError('saved R6 observations only')
+    if not __debug__ or sys.argv[1:] not in ([],['--r8']):raise ValueError('saved R6 or R8 observations only')
+    version=R8 if sys.argv[1:] else R6
     ref=list(frames())
     print(json.dumps(dict(physical=False,synthetic=True,clock='guest DMA transfer ticks',
-                          cases=[trial(k,ref) for k in TRIALS[R6][1:]]),indent=2,allow_nan=False))
+                          cases=[trial(k,ref,version) for k in pair(version)]),indent=2,allow_nan=False))

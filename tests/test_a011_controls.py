@@ -19,6 +19,23 @@ class Menu(unittest.TestCase):
     def test_r8_routes_require_r8_receipt(self):
         self.route(panel.R8,'--r8',('a011r8-enhanced','2154','2155'))
 
+    def test_idle_tuner_retains_failed_record_and_requires_r8(self):
+        from check178_dmb import TAG,Notice
+        from check_a011_tuner import audit
+        self.assertEqual(panel.TRIALS[panel.R8][2],'2155')
+        self.assertEqual(panel.TUNERS['2156'],panel.R8)
+        with self.assertRaises(ValueError):audit(panel.R9,idle=True)
+        tag=TAG+'2156'
+        args=dict(home=True,renderer=64,route170=True,worker194=True)
+        with self.assertRaisesRegex(ValueError,'reserved'):
+            main(tag,'retire','stages',guest=Notice,**args)
+        with self.assertRaisesRegex(ValueError,'isolated'):
+            main(tag,'retire','stages',guest=Controls,menu_a011=True,**args)
+        with patch.object(panel,'receipts',side_effect=RuntimeError('receipt')) as proof:
+            with self.assertRaisesRegex(RuntimeError,'receipt'):
+                main(tag,'retire','stages',guest=Notice,menu_a011=True,**args)
+            proof.assert_called_once_with(panel.R8)
+
     def test_r9_routes_require_r9_receipt(self):
         self.route(panel.R9,'--r9',('a011r9-enhanced','2164','2165'))
 

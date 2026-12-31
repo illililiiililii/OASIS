@@ -409,14 +409,17 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     tuner_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,R4,R7,R8,R9,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,R4,R7,R8,R9,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
-        versions=[v for v,(_,panel,tuner) in TRIALS.items()
-                  if tag in (TAGS[64]+panel,tuner_prefix+tuner)]
+        versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
+        versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
         if len(versions)!=1:
             raise ValueError('isolated R4 or R6 through R9 menu trial required')
         version,=versions
         PROFILE,NUMBER,TUNER=TRIALS[version]
+        if tag.startswith(tuner_prefix):
+            TUNER=tag.removeprefix(tuner_prefix)
+            if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')
         tuner_a011=tag==tuner_prefix+TUNER and guest is Notice
         panel_a011=tag==TAGS[64]+NUMBER and guest is Controls
         if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or

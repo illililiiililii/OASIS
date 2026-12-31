@@ -3,11 +3,25 @@ import json
 import sys
 
 from check178_dmb import check,controls,ROOT,TAG,Notice,main
-from check_a011_controls import R4,TRIALS,options,receipts,summary
+from check_a011_controls import R4,R8,IDLE_R8,TRIALS,options,receipts,summary
 
 
-def audit(version=R4):
-    TUNER=TRIALS[version][2]
+def idle_receipt():
+    from hashlib import sha256
+    p=ROOT/(TAG+'2155')
+    if p.resolve(strict=True)!=p or (p/'closed89.json').exists():
+        raise ValueError('preserve the failed 2155 observation')
+    data=(p/'clock89.json').read_bytes()
+    assert sha256(data).hexdigest()=='67f89a983ffeb5e8053115b9e29736ee420c71f6e894680a0716de10735e76c3'
+    clock=json.loads(data)
+    assert clock['terminal_time_error'] and not clock['discovery']
+    assert clock['elapsed_utc_ms']==[[1353,8000]]
+    return IDLE_R8
+
+
+def audit(version=R4,*,idle=False):
+    if idle and version!=R8:raise ValueError('idle trial is for R8 only')
+    TUNER=idle_receipt() if idle else TRIALS[version][2]
     from check194_route import frames
     folder=ROOT/(TAG+TUNER)
     assert folder.resolve(strict=True)==folder
@@ -25,12 +39,17 @@ def audit(version=R4):
 
 
 if __name__=='__main__':
-    version,auditing=options(sys.argv[1:])
-    TUNER=TRIALS[version][2]
+    idle=sys.argv[1:] in (['--idle-r8'],['--audit','--idle-r8'])
+    if idle:
+        version,auditing=R8,sys.argv[1]=='--audit'
+        TUNER=idle_receipt()
+    else:
+        version,auditing=options(sys.argv[1:])
+        TUNER=TRIALS[version][2]
     if not auditing:
         if (ROOT/(TAG+TUNER)).exists():raise ValueError('preserve prior test')
         controls()
         receipts(version)
         main(TAG+TUNER,'retire','stages',guest=Notice,home=True,renderer=64,
              route170=True,worker194=True,menu_a011=True)
-    print(json.dumps(audit(version),indent=2,allow_nan=False))
+    print(json.dumps(audit(version,idle=idle),indent=2,allow_nan=False))
