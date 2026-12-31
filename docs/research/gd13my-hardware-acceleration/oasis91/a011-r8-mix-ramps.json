@@ -1,0 +1,211 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "cases": [
+    {
+      "trial": "2154",
+      "closed": "3a38d1b13c641d0734f3818cfa2ed157a52f50d6abc8f71d9cc5e8e661de0909",
+      "stop": 16711741,
+      "verified_pairs": 162,
+      "rejoin": {
+        "tick": 16737026,
+        "after_guide_stop_ms": 771.637,
+        "write_gap_ms": 140.411,
+        "first_write_ms": 72.51
+      },
+      "ramps": [
+        {
+          "tick": 16696151,
+          "after_stop": false,
+          "offset": 6273,
+          "held_frames": 1001,
+          "onset_ms": 69.138,
+          "left": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000504,
+              "relative_rms_error": 0.000201,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.563986,
+              "relative_rms_error": 0.004882,
+              "within_one_percent": true,
+              "clipped_input": 2
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.996057,
+              "relative_rms_error": 0.011151,
+              "within_one_percent": false,
+              "clipped_input": 0
+            }
+          ],
+          "right": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000517,
+              "relative_rms_error": 0.000189,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.584262,
+              "relative_rms_error": 0.005406,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.995677,
+              "relative_rms_error": 0.011697,
+              "within_one_percent": false,
+              "clipped_input": 0
+            }
+          ]
+        },
+        {
+          "tick": 16742530,
+          "after_stop": true,
+          "offset": 9281,
+          "held_frames": 1001,
+          "onset_ms": 69.138,
+          "left": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000514,
+              "relative_rms_error": 0.000206,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.597667,
+              "relative_rms_error": 0.00591,
+              "within_one_percent": true,
+              "clipped_input": 1
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.998511,
+              "relative_rms_error": 0.006874,
+              "within_one_percent": true,
+              "clipped_input": 0
+            }
+          ],
+          "right": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000524,
+              "relative_rms_error": 0.000202,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.603695,
+              "relative_rms_error": 0.006339,
+              "within_one_percent": true,
+              "clipped_input": 1
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.998492,
+              "relative_rms_error": 0.006915,
+              "within_one_percent": true,
+              "clipped_input": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trial": "2156",
+      "closed": "87c2538348e278ce407b73030ce0af5e38dbf98a87d1a37d672d079b31d992a8",
+      "stop": 18172389,
+      "verified_pairs": 166,
+      "rejoin": {
+        "tick": 18198738,
+        "after_guide_stop_ms": 804.108,
+        "write_gap_ms": 45.502,
+        "first_write_ms": 13.794
+      },
+      "ramps": [
+        {
+          "tick": 18157460,
+          "after_stop": false,
+          "offset": 6273,
+          "held_frames": 1001,
+          "onset_ms": 69.138,
+          "left": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000504,
+              "relative_rms_error": 0.000201,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.563986,
+              "relative_rms_error": 0.004882,
+              "within_one_percent": true,
+              "clipped_input": 2
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.996057,
+              "relative_rms_error": 0.011151,
+              "within_one_percent": false,
+              "clipped_input": 0
+            }
+          ],
+          "right": [
+            {
+              "frames": 1001,
+              "ms": 22.698,
+              "ratio": 0.000517,
+              "relative_rms_error": 0.000189,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 2048,
+              "ms": 46.44,
+              "ratio": 0.584262,
+              "relative_rms_error": 0.005406,
+              "within_one_percent": true,
+              "clipped_input": 0
+            },
+            {
+              "frames": 1047,
+              "ms": 23.741,
+              "ratio": 0.995677,
+              "relative_rms_error": 0.011697,
+              "within_one_percent": false,
+              "clipped_input": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

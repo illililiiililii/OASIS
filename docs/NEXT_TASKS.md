@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 재합류 직전 잔여 PCM과 장치 유휴 전환을 대조해 재감쇠 조건을 확인한다. 순정 이득 변경 금지.
+
 - 미디어·통화 분리 권한이 확인되기 전 전역 B5로 위치를 복원하지 않는다. R10 가상 설치와 고부하 안내 시험 우선.
 
 - astra92/a011-r10-enhanced-install-prepared.out과 cycle1 검산 후 install-applied로 진행. A011-R10의 화면 검사는 --r10, 후방은 MatchedA011R10Enhanced26.

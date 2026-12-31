@@ -9,7 +9,7 @@ from check199_capture import capture
 from check207_onset import DOC,ROOT,mono,probe
 
 
-def mixer_calls(r,pcm,bus):
+def verified_mixer_blocks(r,pcm,bus):
     saf=r['saf']
     edges=saf['edges']
     assert not saf['pending'] and len({e[2] for e in edges+saf['transitions']})==1
@@ -33,20 +33,31 @@ def mixer_calls(r,pcm,bus):
             assert sha256(bus[start:start+length]).hexdigest()==out
             yield pos//4,(pos+size)//4,(start-pos)//4,x,y
         pos+=size
+    return pos
+
+
+def mixer_calls(r,pcm,bus):
+    pos=yield from verified_mixer_blocks(r,pcm,bus)
+    edges=r['saf']['edges']
     # The trace stops consuming at reset. All three captures end with
     # exactly 1,408 unconsumed silent frames. Never count these as output.
     assert pos==174592 and pcm[pos:]==bytes(5632) and edges[-1][9:13]==[0,0,0,0]
 
 
-def span(x,y,lo,hi,origin):
+def model_window(x,y,lo,hi,origin):
     def rms(z):
         return sqrt(sum(t*t for t in z)/(hi-lo))
     ref=rms(x[lo:hi])
     relative=rms(y[lo:hi])/ref
     error=rms(y[i]-x[i]*min(2048,max(1,i-origin))/2048 for i in range(lo,hi))/ref
+    return error,dict(frames=hi-lo,ms=round((hi-lo)/44.1,3),ratio=round(relative,6),
+                      relative_rms_error=round(error,6))
+
+
+def span(x,y,lo,hi,origin):
+    error,metrics=model_window(x,y,lo,hi,origin)
     assert error<.01
-    return dict(frames=hi-lo,ms=round((hi-lo)/44.1,3),ratio=round(relative,6),
-                relative_rms_error=round(error,6))
+    return metrics
 
 
 def verify(key):
