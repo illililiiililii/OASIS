@@ -1,0 +1,82 @@
+{
+  "diagnostic_only": true,
+  "release": false,
+  "physical": false,
+  "trace": "3eec88e55416b209816888411c7a3257f186bfd0fc84d5243d93bbf1a56e2dba",
+  "first8": "FAIL missing acquisition evidence",
+  "standard_check": "unverified colour run",
+  "ambiguous_pixel_offsets": [
+    31455,
+    31456
+  ],
+  "pairs": 64,
+  "black_dma": 18,
+  "partial_pair": 19,
+  "first_ticks": 122178,
+  "full_ticks": 125586,
+  "warning": 8005,
+  "guide": 15218,
+  "returned": true,
+  "wait": {
+    "key": "MatchedA011R6EnhancedUndo26",
+    "mmc": "11345e4088beb84fdebdd33e5823d69564a9b12203529afe8fc7064105429561",
+    "extents": 12,
+    "first8": "FAIL missing acquisition evidence",
+    "black": 18,
+    "before": 83458,
+    "reading": 8074,
+    "after": 34054,
+    "full": 125586,
+    "distinct": 89,
+    "reread_since_boot": 80,
+    "fat_runs": [
+      [
+        3083,
+        9
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        89,
+        11
+      ],
+      [
+        112,
+        1
+      ],
+      [
+        115,
+        56
+      ]
+    ],
+    "fat_span": [
+      17636,
+      83161
+    ],
+    "longest_interval": 15323
+  },
+  "controls": {
+    "rear96Matched96Stock26": {
+      "full_delta": 44308,
+      "same_screens": {
+        "after": true,
+        "back": true,
+        "camera": false,
+        "consent": true,
+        "map": true
+      }
+    },
+    "a011-r1-undo-camera": {
+      "full_delta": -1309,
+      "same_screens": {
+        "after": true,
+        "back": true,
+        "camera": true,
+        "consent": true,
+        "map": true
+      }
+    }
+  }
+}
