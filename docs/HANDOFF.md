@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 35분 · [설정·튜너 시험의 영상과 DMA 시점 대조](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 가상 CE, 실제 휴대전화 미사용.
+
 - 16시 31분 · [시동 상한·음악 무음 ARM 시험](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R6 후방 및 안내 지연 시험 진행.
 
 - 16시 27분 · [8번 라디오·USB·BT 관측 충돌 처리](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 2135 이후 후방 단독 진행.

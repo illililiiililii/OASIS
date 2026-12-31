@@ -86,6 +86,14 @@ def spectral(path):
         assert 960<=n<=48000*120
         pcm=array('h',f.readframes(n))
     assert len(pcm)==2*n and sys.byteorder=='little'
+    music,prompt=marked_windows(pcm,n)
+    return dict(pcm_sha256=sha256(pcm).hexdigest(),frames=n,peak=max(map(abs,pcm)),
+                blocks20=n//960,music=len(music),guide=len(prompt),coincident=len(set(music)&set(prompt)),
+                first=music[0],last=music[-1],max_unmarked_ms=20*max(b-a-1 for a,b in zip(music,music[1:])))
+
+
+def marked_windows(pcm,n):
+    assert sys.byteorder=='little' and pcm.typecode=='h' and 2*n==len(pcm)
     # Synthetic left and right have different pitches. Require both and
     # a coherent mid channel at 1200 Hz (not leakage from a single side).
     N=960
@@ -104,9 +112,7 @@ def spectral(path):
         if min(abs(u),abs(v))>95 and abs(u+v)>1.8*max(abs(u),abs(v)):
             prompt.append(k//N)
     assert music and prompt,'missing marked music or prompt'
-    return dict(pcm_sha256=sha256(pcm).hexdigest(),frames=n,peak=max(map(abs,pcm)),
-                blocks20=n//N,music=len(music),guide=len(prompt),coincident=len(set(music)&set(prompt)),
-                first=music[0],last=music[-1],max_unmarked_ms=20*max(b-a-1 for a,b in zip(music,music[1:])))
+    return music,prompt
 
 
 def check_periods(sink,frames,*,guidance117=False):

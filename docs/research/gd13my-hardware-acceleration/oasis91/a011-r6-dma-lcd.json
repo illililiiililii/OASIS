@@ -1,0 +1,98 @@
+{
+  "physical": false,
+  "synthetic": true,
+  "clock": "guest DMA transfer ticks",
+  "cases": [
+    {
+      "trial": "2134",
+      "closed": "c124a53fae9322c275cb48337dfc575592166967839d04d8332bf2a711b12f47",
+      "dma_count": 62,
+      "bytes": 515840,
+      "split": {
+        "peer_send_ms": 1.129,
+        "send_to_ce_ms": 130.035,
+        "ce_to_verified_scan_ms": 782.013,
+        "aac_blocks": 14,
+        "aac_reported_ms": 89,
+        "guide4_to_music_ack_marker_ms": 214.142,
+        "wave_buffers_in_interval": 13
+      },
+      "signal": {
+        "pcm_sha256": "89a7e44f32e38febac4f17e970834e36a7554ba17d7dd688b7cbcef18afbb2be",
+        "frames": 140363,
+        "peak": 3484,
+        "blocks20": 146,
+        "music": 84,
+        "guide": 11,
+        "coincident": 2,
+        "first": 15,
+        "last": 142,
+        "max_unmarked_ms": 220
+      },
+      "music_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "guide_ends": [
+        2,
+        3
+      ],
+      "simultaneous_ends": [
+        2
+      ],
+      "max_gap_ends": 2,
+      "max_gap_ms": 913.177,
+      "guide_after_stop": 5,
+      "guide_straddles_stop": 0
+    },
+    {
+      "trial": "2135",
+      "closed": "dd3428aa4c7fb62adc33c45aa6fe50a9304a58b95662cc797152d0920589b6bf",
+      "dma_count": 59,
+      "bytes": 490880,
+      "split": {
+        "peer_send_ms": 1.282,
+        "send_to_ce_ms": 133.24,
+        "ce_to_verified_scan_ms": 807.068,
+        "aac_blocks": 15,
+        "aac_reported_ms": 79,
+        "guide4_to_music_ack_marker_ms": 210.48,
+        "wave_buffers_in_interval": 8
+      },
+      "signal": {
+        "pcm_sha256": "36f94d623f80be1df2a0f832d672fd50433bec0cef95f32b0762aa0e1a8692b4",
+        "frames": 133571,
+        "peak": 3477,
+        "blocks20": 139,
+        "music": 86,
+        "guide": 10,
+        "coincident": 6,
+        "first": 15,
+        "last": 136,
+        "max_unmarked_ms": 220
+      },
+      "music_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "guide_ends": [
+        2,
+        3
+      ],
+      "simultaneous_ends": [
+        2,
+        3
+      ],
+      "max_gap_ends": 2,
+      "max_gap_ms": 941.589,
+      "guide_after_stop": 5,
+      "guide_straddles_stop": 0
+    }
+  ]
+}
