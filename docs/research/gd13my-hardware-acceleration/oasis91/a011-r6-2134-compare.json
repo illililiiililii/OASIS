@@ -1,0 +1,270 @@
+{
+  "trial": "2134",
+  "reference": "1742",
+  "exact_screen_pass": false,
+  "expected_differences": [
+    "before",
+    "back"
+  ],
+  "actual": {
+    "home": {
+      "box": [
+        374,
+        16,
+        413,
+        41
+      ],
+      "pixels": 386,
+      "tick": 16384695,
+      "prior": "8c8d8a3686819595594f721e4eb53a254a07dc52de1c2597086b63aa7670d9a7",
+      "current": "999c741c3e8e598dff55c38f49dda753a0bf95c05486a930f73d971761cdb9a3"
+    },
+    "before": {
+      "box": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "pixels": 384000,
+      "tick": 17070280,
+      "prior": "01d89693cd28c4655460cd7d0fb0e7c404edc9a33dbc899d57eedb5d8590789b",
+      "current": "f951e562c56e5797cef95ad786750f5462a71c32b316a84c82656199cc8a06b0"
+    },
+    "map": {
+      "box": [
+        233,
+        21,
+        263,
+        45
+      ],
+      "pixels": 364,
+      "tick": 17075984,
+      "prior": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "current": "a2bda95f97aca24f98a979677ef79ce1a49afbdacadec84227685a22fdc394c4"
+    },
+    "map-home": {
+      "box": [
+        233,
+        21,
+        263,
+        45
+      ],
+      "pixels": 364,
+      "tick": 17090950,
+      "prior": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "current": "a2bda95f97aca24f98a979677ef79ce1a49afbdacadec84227685a22fdc394c4"
+    },
+    "menu-contact": {
+      "box": [
+        374,
+        16,
+        413,
+        41
+      ],
+      "pixels": 386,
+      "tick": 17112224,
+      "prior": "5e15c74ab816c581673c34849c0f533b3ef069908c3b3d9c663ebed727d4e5ad",
+      "current": "d30781693ba089544baaefe286f2673fd13a4371ae4e6cd1b5e9544740e2ee7f"
+    },
+    "visit21-full-map": {
+      "box": [
+        233,
+        21,
+        263,
+        45
+      ],
+      "pixels": 403,
+      "tick": 17718836,
+      "prior": "fe45f98ed9c53ac048c33da44f23ce1c62eeba40a0a2a3061d9fb99ff47fc75e",
+      "current": "96902884268eb4822a1defdc7bf1fadb55eb62cb981979e090833a4be5c22858"
+    },
+    "visit22-home-return": {
+      "box": [
+        374,
+        16,
+        413,
+        41
+      ],
+      "pixels": 447,
+      "tick": 17744942,
+      "prior": "5e15c74ab816c581673c34849c0f533b3ef069908c3b3d9c663ebed727d4e5ad",
+      "current": "d0f719222cfd383577d6092bbee8403b8d81b5b78b5d82819abbc3a20cf268fb"
+    },
+    "granted": {
+      "box": [
+        233,
+        21,
+        263,
+        45
+      ],
+      "pixels": 403,
+      "tick": 17772658,
+      "prior": "6718b43e0532992cd011af892bcf6b29fc732a6bae405d0a97fe5136652dec72",
+      "current": "c0e0bdaf32596de297eacfbdb1c6da4c18bcd42d1b2c96d3cb74adbe8050062e"
+    },
+    "back": {
+      "box": [
+        0,
+        0,
+        800,
+        480
+      ],
+      "pixels": 384000,
+      "tick": 17889307,
+      "prior": "940478b3c00c2731bf95c72e44a33dab1fbf0cdf4aa257a85bb3ad9203af95c1",
+      "current": "bb1db26734e304c19bc37f10e63f185b51b8bc871d662d168bbfe4d53f02d7ae"
+    }
+  },
+  "motion": [
+    {
+      "version": "A011-R4",
+      "trial": "2114",
+      "receipt": "ef4e819df8f1225a478522bdda113e5511c37600d26e4c60d53fce28a0b07dd1",
+      "resume": null,
+      "verified_frames": 30,
+      "simulated": true,
+      "whole_session_pass": null,
+      "first_age_ms": 421.082,
+      "p95_age_ms": 644.226,
+      "p95_gap_ms": 645.782,
+      "max_gap_ms": 875.916,
+      "max_ends_at": 2,
+      "last_gap_ms": 360.016,
+      "guide_interval_ends": [
+        2,
+        3
+      ],
+      "music_send_interval_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "observed_fps": 2.45
+    },
+    {
+      "version": "A011-R6",
+      "trial": "2134",
+      "receipt": "c124a53fae9322c275cb48337dfc575592166967839d04d8332bf2a711b12f47",
+      "resume": {
+        "verified_frames": 12,
+        "grant_to_first_ms": 250.946,
+        "p95_age_ms": 307.648,
+        "max_gap_ms": 308.655,
+        "last_gap_ms": 307.129
+      },
+      "verified_frames": 30,
+      "simulated": true,
+      "whole_session_pass": null,
+      "first_age_ms": 416.687,
+      "p95_age_ms": 656.708,
+      "p95_gap_ms": 658.081,
+      "max_gap_ms": 913.177,
+      "max_ends_at": 2,
+      "last_gap_ms": 351.959,
+      "guide_interval_ends": [
+        2
+      ],
+      "music_send_interval_ends": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "observed_fps": 2.446
+    }
+  ],
+  "footer": {
+    "profile": 64,
+    "trial": "2134",
+    "footer": "b59904a09c9878270000d3a5b35d10b9d11cef4e49c813d6e81123ace987da6d",
+    "match": true,
+    "delta": {
+      "box": null,
+      "pixels": 0
+    }
+  },
+  "checks": {
+    "synthetic": true,
+    "physical": false,
+    "profile": 64,
+    "missing_before": {
+      "box": [
+        104,
+        7,
+        180,
+        61
+      ],
+      "pixels": 4104
+    },
+    "missing_after": 0,
+    "toggle_change": {
+      "box": [
+        585,
+        225,
+        752,
+        259
+      ],
+      "pixels": 2702
+    },
+    "restore": {
+      "box": null,
+      "pixels": 0
+    },
+    "visits": 23,
+    "retired": 0,
+    "return_via_touch": true,
+    "frames": 42,
+    "aac": 66,
+    "guide": 12,
+    "signal": {
+      "pcm_sha256": "89a7e44f32e38febac4f17e970834e36a7554ba17d7dd688b7cbcef18afbb2be",
+      "frames": 140363,
+      "peak": 3484,
+      "blocks20": 146,
+      "music": 84,
+      "guide": 11,
+      "coincident": 2,
+      "first": 15,
+      "last": 142,
+      "max_unmarked_ms": 220
+    },
+    "goodbye": true,
+    "exit_seen": true,
+    "rgb": {
+      "home": "999c741c3e8e598dff55c38f49dda753a0bf95c05486a930f73d971761cdb9a3",
+      "before": "f951e562c56e5797cef95ad786750f5462a71c32b316a84c82656199cc8a06b0",
+      "map": "a2bda95f97aca24f98a979677ef79ce1a49afbdacadec84227685a22fdc394c4",
+      "map-home": "a2bda95f97aca24f98a979677ef79ce1a49afbdacadec84227685a22fdc394c4",
+      "menu-contact": "d30781693ba089544baaefe286f2673fd13a4371ae4e6cd1b5e9544740e2ee7f",
+      "visit0-menu": "595e2fdf365a40fb3a37d2dcaef393ede86cf6f93c2a110bb2035d1663151045",
+      "visit1-setting": "b3121b2646b7ae2ffb3fc1060d709d4435b04b291cacd3fa91df3d33988386e4",
+      "visit2-other": "457becc71b9b949be0a9c62117ca8bb9d8272e4981867e57917b2e82c46a13ea",
+      "visit3-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+      "visit4-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit5-changed": "38476b1f67652c5b00d6af1616f523a7f4f152466ab2c34c54ad0d0580198348",
+      "visit6-restored": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit7-sound": "98007d681d2aa078d34421f43d0faa55361968b6eb52d7934ac5b2913d1c8546",
+      "visit8-shortcuts": "3bbdb810faaa84e37a5b8638bd8db97157fa93706d28c84d5f0cc3b30f998bac",
+      "visit9-backup": "1d267537f774065b3eaf7886ff2e2b6d809fc442d7d6bdb83012d46390836a85",
+      "visit10-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit11-connection": "1433752c53d63a029da66ae6de4dda3765cbe411c9c86036d5b6d911ef5845e5",
+      "visit12-media": "22706eb94e489a13a64f04f154f2337dc02195506a005b54e17e2ac6e7fc473c",
+      "visit13-media": "22706eb94e489a13a64f04f154f2337dc02195506a005b54e17e2ac6e7fc473c",
+      "visit14-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit15-pending": "11d5164ea46b67344ba985e5a03a2c2300064e57f5ed6bf09d4ed3c0d0692f00",
+      "visit16-connection": "1433752c53d63a029da66ae6de4dda3765cbe411c9c86036d5b6d911ef5845e5",
+      "visit17-media": "d043ffcae7801f23a71435b245b5d004fd53b10bdd04e75af91d993cc712db5b",
+      "visit18-pending": "11d5164ea46b67344ba985e5a03a2c2300064e57f5ed6bf09d4ed3c0d0692f00",
+      "visit19-startup": "9d56460fb96452de52aaed741bca9d1cb1a96990e21f8e0425def6be3f6c86bd",
+      "visit20-other4": "df08c071ce557b4c1cc75ffaa084e3b59cf6b7edbe7a659e02f826b6de8357b3",
+      "visit21-full-map": "96902884268eb4822a1defdc7bf1fadb55eb62cb981979e090833a4be5c22858",
+      "visit22-home-return": "d0f719222cfd383577d6092bbee8403b8d81b5b78b5d82819abbc3a20cf268fb",
+      "granted": "c0e0bdaf32596de297eacfbdb1c6da4c18bcd42d1b2c96d3cb74adbe8050062e",
+      "back": "bb1db26734e304c19bc37f10e63f185b51b8bc871d662d168bbfe4d53f02d7ae"
+    }
+  }
+}

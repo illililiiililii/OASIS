@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 18분 · [2134 지도 전환·동일 세션 복귀와 화면 차이](research/gd13my-hardware-acceleration/oasis91/READY.md). 2135 튜너 시험 진행.
+
 - [표시·음향 조합 회귀](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 개선형 설치본 조작 시험 2134 단독 진행 중.
 
 - 16시 08분 · [R6 개선형 설치와 콜드부팅 통과](research/gd13my-hardware-acceleration/oasis91/READY.md). 2134 조작 시작. 125개 파일 및 설정 영역 18개 확인, APP 추가 기록 0섹터.

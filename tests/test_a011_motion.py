@@ -1,0 +1,66 @@
+"""Counterexamples for a pre-key motion measurement. No CE instance."""
+import unittest
+from check_a011_motion import timeline,R4,R6
+
+
+class Samples(unittest.TestCase):
+    def setUp(self):
+        self.clock=dict(tick_hz=32768,terminal_time_error=False)
+        self.ref=[(str(k),str(k+100)) for k in range(30)]
+        ledger=[]
+        for ch,n in ((3,30),(4,66),(6,12)):
+            for i in range(n):
+                t=i*(100 if ch==3 else 8)
+                ledger.extend([[t,'tx',ch,0],[t+70,'rx',ch,0x8004]])
+        self.r=dict(tls=True,media=True,video=30,guide=12,audio_sent=66,ledger=sorted(ledger),
+                    capture=dict(source='dma'),
+                    navi=dict(events=[dict(name='before',tick=3000,video=30,parks=0,returns=0)]),
+                    ack=[dict(guest_ticks=70,h264_sha256=a) for a,b in self.ref],
+                    surfaces=[dict(ok=True,n=i+1,tick=i*100+70,x=i*11,sha256=b)
+                              for i,(a,b) in enumerate(self.ref)])
+
+    def check(self):
+        return timeline(R4,'2114',self.ref,self.r,self.clock,'fixture')
+
+    def test_scope(self):
+        v=self.check()
+        self.assertIsNone(v['whole_session_pass'])
+        self.assertEqual(v['observed_fps'],327.68)
+        with self.assertRaises(ValueError):
+            timeline(R6,'2114',self.ref,self.r,self.clock,'fixture')
+
+    def test_return_excludes_the_native_ui(self):
+        self.r['navi']['events']+=[dict(name='granted',tick=8000,video=30,parks=1,returns=1),
+                                  dict(name='back',tick=15000,video=42,parks=1,returns=1)]
+        self.r['video']=42
+        for i in range(30,42):
+            t=8010+(i-30)*500
+            self.r['ledger']+=[[t,'tx',3,0],[t+400,'rx',3,0x8004]]
+            self.ref.append((str(i),str(i+100)))
+            self.r['ack'].append(dict(guest_ticks=400,h264_sha256=str(i),keyframe=i==30))
+            self.r['surfaces'].append(dict(ok=True,n=i+1,tick=t+400,x=i*11,sha256=str(i+100)))
+        v=self.check()
+        self.assertEqual(v['max_gap_ms'],3.052)
+        self.assertEqual(v['p95_age_ms'],2.136)
+        self.assertEqual(v['resume']['grant_to_first_ms'],12.512)
+        self.assertEqual(v['resume']['last_gap_ms'],15.259)
+        self.r['navi']['events'][1]['tick']=8050
+        with self.assertRaises(AssertionError):self.check()
+        self.r['navi']['events'][1]['tick']=8000
+        self.r['surfaces'][-1]['sha256']='123'
+        with self.assertRaises(AssertionError):self.check()
+
+    def test_ack_is_not_an_image(self):
+        for key,value in (('tick',17),('x',0),('sha256','100'),('ok',False),('n',1)):
+            with self.subTest(key=key):
+                old=self.r['surfaces'][1][key]
+                self.r['surfaces'][1][key]=value
+                with self.assertRaises(AssertionError):self.check()
+                self.r['surfaces'][1][key]=old
+
+    def test_no_wrong_clock_or_missing_guidance(self):
+        self.clock['tick_hz']=1000
+        with self.assertRaises(AssertionError):self.check()
+        self.clock['tick_hz']=32768
+        self.r['ledger'].remove([70,'rx',6,0x8004])
+        with self.assertRaises(AssertionError):self.check()
