@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 17시 04분 · [안내 1회 거절 화면 회귀 제거](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R7은 검증된 입력·표시 변경만 적용하여 양형 제작 중.
+
 - 17시 02분 · [복원 시 총량이 일치해도 파일별 반환량 불일치 거부](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 복원 준비 진행.
 
 - 16시 58분 · [16번 연속 통화에서 이전 위치 복원 오판 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 별도 ARM 모의시험.
