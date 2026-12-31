@@ -96,6 +96,8 @@ def check(profile,version=VERSION):
     old,up=sizes(original),sizes(pair)
     present=old|up
     assert sum(present[k] for k in OWNED)==item['owned_clusters']==(5718 if version==R6 else 5716)
+    from oasis_a011_release import expected_chains
+    assert {k:present[k] for k in OWNED}==expected_chains(version)
     reduced={k:v for k,v in present.items() if k not in OWNED}
     assert item['stages']==dict(install=budget(old,up),before_release=budget(present,{}),
         no_release=budget(present,down),conditional_restore=budget(reduced,down))

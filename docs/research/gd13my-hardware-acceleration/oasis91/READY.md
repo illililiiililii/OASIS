@@ -297,3 +297,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 ### 16시 20분 · 2134 화면 7장의 시계 전체 영역 재대조
 
 - astra62 로컬 CE 기록을 읽기 전용 대조했다. 홈 [304,0,496,59)의 home·menu-contact는 mtls89renderFooter174x2114/nav-home.png, visit22-home-return은 compare87map39/home.png와 RGB 전체가 같다. 지도 [189,10,286,57)의 map·map-home은 clock69a/lcd.png, visit21-full-map·granted는 compare87app/map.png와 전체가 같다. 540.736초의 재생성 지도는 이미 9:09에 해당한다. 541.533초 홈과 동일한 분이다. 외형상 깨진 숫자는 발견되지 않았다. 기존 1742 전면 일치 실패를 통과로 바꾸지 않는다.
+
+### 17시 02분 · A011의 설치 파일별 클러스터 수와 반환 영수증 대조
+
+- [계산표](../../../../tools/oasis_a011_release.py). A011-R1~R5의 순서별 할당은 실행기 32, 화면 중계 15, 내비 표시 모듈 63, USB 493, 영상 3,346, AAC 1,767클러스터다. R6의 표시는 65다. 실제 R1 개선형 복원 기록의 6개 파일과 일치했다.
+- 가상 시험 검증기에서 두 파일의 개수를 각각 +1, −1로 조작한 합성 기록이 기존 합계 검사와 두 기록의 일치 검사를 동시에 통과했다. 부정 검사 실패를 먼저 확인했다. 실제 FAT 오류가 발생한 사례는 아니다. 설치 패키지에서 다시 계산한 파일별 할당, 복원 관측 기록, 독립 재생을 이제 고정된 항목별 수치와도 대조한다. 기존 실제 체인·해시·양쪽 FAT·순서·기한 검사는 유지한다.
+- test_a011_release·test_a011_lineage·test_a011_revision 9건 통과. R6 정상 메뉴의 restore-prepared는 진행 중이며 반환 완료를 의미하지 않는다.

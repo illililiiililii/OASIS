@@ -27,6 +27,8 @@ def verify_release(path,proof,trace,version=VERSION):
             sum(v['clusters'] for v in events.values())!=(5718 if version==R6 else 5716) or
             proof['until']!=max(max(v['fat1'],v['fat2']) for v in events.values())):
         raise ValueError('incomplete A011 release')
+    from oasis_a011_release import require_chains
+    require_chains(version,events)
     live=json.loads(path.read_bytes())
     if json.dumps(live,sort_keys=True)!=json.dumps(expected,sort_keys=True):
         raise ValueError('live release disagrees with independent replay')

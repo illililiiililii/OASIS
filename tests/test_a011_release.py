@@ -16,7 +16,10 @@ class Release(unittest.TestCase):
         # Synthetic counts. No claim that these are actual A011 writes.
         events=sample['events']
         first=next(iter(events))
-        events[first]['clusters']+=5716-sum(x['clusters'] for x in events.values())
+        counts={'i30aa.exe':32,'i30ddraw.dll':15,'i30nav.dll':63,
+                'i30usb.dll':493,'i30sf9.dll':3346,'i30lc50.dll':1767}
+        for name,row in events.items():
+            row['clusters']=counts[name.split('/')[-1]]
         good=dict(until=sample['until'],events=events)
         with TemporaryDirectory() as root:
             path=Path(root).resolve()/'release.json'
@@ -27,13 +30,19 @@ class Release(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'incomplete'):
                 verify_release(path,sample,trace,R6)
             enlarged=deepcopy(good)
-            enlarged['events'][first]['clusters']+=2
+            enlarged['events']['/application/navi/i30nav.dll']['clusters']+=2
             put(enlarged)
             revised=dict(enlarged,trace=trace)
             verify_release(path,revised,trace,R6)
             for rev in (R5,'unknown'):
                 with self.assertRaisesRegex(ValueError,'incomplete'):
                     verify_release(path,revised,trace,rev)
+            swapped=deepcopy(enlarged)
+            swapped['events']['/application/navi/i30usb.dll']['clusters']+=1
+            swapped['events']['/application/navi/i30nav.dll']['clusters']-=1
+            put(swapped)
+            with self.assertRaisesRegex(ValueError,'incomplete'):
+                verify_release(path,dict(swapped,trace=trace),trace,R6)
             put(good)
             with self.assertRaisesRegex(ValueError,'trace'):
                 verify_release(path,sample,'0'*64)

@@ -198,6 +198,8 @@ def _run_phase(name,journals,stage,root,*,ordered,restore):
                 released=json.loads((folder/'release.json').read_bytes())
                 expected_clusters=5687
                 if a011:
+                    from oasis_a011_release import require_chains
+                    require_chains(revision,released['events'])
                     expected_clusters=5718 if revision=='A011-R6' else 5716
                 assert sum(e['clusters'] for e in released['events'].values())==expected_clusters
             trace=report['native_installer']
