@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 58분 KST · [R3 가상 설치·복원 4종 보관 목록](research/gd13my-hardware-acceleration/oasis91/READY.md). 176개 원본 확인, 목록만 보존. R1 정상 복원 준비 종료 확인 필요.
+
 - 10시 56분 KST · R1 개선형 restore-prepared 진행. 적용 단계에서 [실시간 FAT 반환 기록과 독립 검산 일치 요구](research/gd13my-hardware-acceleration/oasis91/READY.md).
 
 - 10시 54분 KST · [13번 후석 취침 원위치 보존 ARM 검사](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 차량 신호 송신 없음. R3는 기존 설정 화면만 유지. R1 개선형 복원 준비 계속.

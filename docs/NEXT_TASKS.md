@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R1 복원 준비가 정상 종료되면 restore-applied → restore-cold. 별도 준비 중인 R3 보관용 목록은 03-Restore의 enhanced와 base를 교차 사용하지 않는다.
+
 - R1 가상 복원 준비의 실제 성공과 프로세스 종료를 확인한 다음 check_a011_cycle enhanced restore-applied A011-R1 실행. release.json과 oem.mmc 모두 보존.
 
 - R1 restore-prepared 진행 및 영수증부터 확인. 12·3번은 R3 설치 후 실제 조작과 실폰 출력 확인 필요. 13번은 미디어 전용 분리와 방향 및 경고음 보존 실증 전까지 출력 제어 금지.
