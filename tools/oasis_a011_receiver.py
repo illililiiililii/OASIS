@@ -375,11 +375,28 @@ def complete_blocks(queue,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False):
+VERSION_EVENT='experiments/version_event.inc'
+VERSION_EVENT_PIN='c1299d4e5dccf6b1e058eaee54b7635b797a31a39688e24830d6efa644f997c6'
+GUARDED_VERSION='fe93be282e7b3f41fa5a19bea05c48532d51cdfd899439d604aecceb5196b0a9'
+
+
+def version_event_guard(client,body):
+    if digest(client)!='4d0f2bebd05a19195c1fc4553965a7d58f0573e0507f79701ea53d88ecfaa860' or digest(body)!=VERSION_EVENT_PIN:
+        raise ValueError('expected the R12 listener and fixed handoff')
+    old=b'                signal_status(I30_AA_VERSION);\n                link->start = GetTickCount();\n'
+    if client.count(old)!=1:raise ValueError('ambiguous version event')
+    result=client.replace(old,body)
+    if digest(result)!=GUARDED_VERSION:raise ValueError('unexpected version handoff')
+    return result
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False,full_mix=False,version_event=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if version_event and (not version_return or contact_return or space_read or media_head or full_mix):
+        raise ValueError('version event requires standalone R12')
     if full_mix and (not version_return or contact_return or space_read or media_head):
         raise ValueError('mix requires standalone R12')
     if contact_return and (not version_return or space_read or media_head):
@@ -402,6 +419,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if retry:pins=pins|RETRY_PINS
     if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
     if version_return:pins=pins|{CLIENT:CLIENT_PIN}
+    if version_event:pins=pins|{VERSION_EVENT:VERSION_EVENT_PIN}
     if full_mix:pins=pins|MIX_PINS
     if media_head:pins=pins|{DRAINED_FILE:DRAINED_PIN}
     for name,pin in pins.items():
@@ -429,6 +447,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if media_head:output[UNIT]=drained_head(output[UNIT],data[DRAINED_FILE])
     if space_read:output[UNIT]=space_failed_read(output[UNIT])
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]
+    if version_event:output[CLIENT]=version_event_guard(output[CLIENT],data[VERSION_EVENT])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:

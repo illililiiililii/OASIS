@@ -341,6 +341,36 @@ class Composition(unittest.TestCase):
         self.assertEqual(result,sizing12()['sources']|{kit.QUEUE:kit.MIX_COMPOSED})
         self.assertEqual(queue.read_bytes(),kit.complete_blocks(raw,original))
 
+    def test_version_event_exclusive_and_pinned(self):
+        from check188_worker import _build
+        from check_a011_pair import sizing12
+        flags=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True,retry_read=True,
+                   wave_open=True,version_event=True)
+        work=self.tree()
+        for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE,kit.CLIENT,kit.VERSION_EVENT):
+            path=work/'src/ce'/name
+            path.parent.mkdir(exist_ok=True,parents=True)
+            shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+        before=self.state(work)
+        for key in (None,'full_mix','space_read','media_head','contact_return'):
+            conflict={key:True,'version_return':True} if key else {}
+            with self.assertRaisesRegex(ValueError,'version event requires standalone R12'):
+                kit.prepare(work,**flags,**conflict)
+            with self.assertRaisesRegex(ValueError,'version event requires standalone R12'):
+                _build({},True,True,True,True,False,None,handoff=True,r7=True,**flags,**conflict)
+        client,body=[work/'src/ce'/name for name in (kit.CLIENT,kit.VERSION_EVENT)]
+        template=body.read_bytes()
+        body.write_bytes(template+b' ')
+        with self.assertRaisesRegex(ValueError,'modified CE source'):
+            kit.prepare(work,**flags,version_return=True)
+        body.write_bytes(template)
+        self.assertEqual(before,self.state(work))
+        raw=b'#define OASIS_VERSION_RETURN 1\n'+client.read_bytes()
+        with self.assertRaises(ValueError):kit.version_event_guard(raw+b' ',template)
+        result=kit.prepare(work,version_return=True,**flags)
+        self.assertEqual(result,sizing12()['sources']|{kit.CLIENT:kit.GUARDED_VERSION})
+        self.assertEqual(client.read_bytes(),kit.version_event_guard(raw,template))
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

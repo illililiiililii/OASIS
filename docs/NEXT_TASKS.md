@@ -1,5 +1,7 @@
 # 다음 작업
 
+- check_a011_return_session 및 check_a011_r12_pressure --version-event 결과 확인. 기본형 복원 단계를 먼저 마치고 2216 단독 시험.
+
 - 기본형 복원 및 2216 분리 시험 우선. 새 DSP 계약은 표시 성공 1과 안전한 대체 가능 0만 허용한다. 물리 제출 HOLD.
 
 - 기본형 restore-prepared 정상 검산 뒤 다음 복원 단계. 다른 CE가 없을 때만 2216 check_a011_controls --mix-wave를 4코어 0x00f에서 한 번 실행. check_a011_2184, check_a011_motion, check_a011_head_signal에 같은 옵션 사용.

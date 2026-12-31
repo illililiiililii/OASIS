@@ -1,1 +1,2 @@
 tools/build_ffmpeg_arm_probe.sh text eol=lf
+src/ce/experiments/version_event.inc text eol=lf
