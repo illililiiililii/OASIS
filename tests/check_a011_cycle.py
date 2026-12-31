@@ -90,8 +90,8 @@ def first_return(dest,playback,js,report,stock,target,prior):
 def run(profile,action,version=VERSION,cycle='cycle1'):
     preflight=action=='preflight' and cycle=='cycle2'
     if (not __debug__ or version not in REVISIONS or profile not in PROFILES or
-            cycle not in ('cycle1','cycle2') or (not preflight and
-            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5,R6,R7,R8,R9,R10,R11))))):
+            cycle not in ('cycle1','cycle2') or (not preflight and action not in ORDER) or
+            (cycle=='cycle2' and version not in lab.A011_REPEAT)):
         raise ValueError('one named PC profile and one normal menu step required')
     dest=HOME/f'{version}-{profile}-{cycle}'
     if dest.resolve()!=dest or (not preflight and (

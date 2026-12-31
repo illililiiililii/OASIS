@@ -81,6 +81,47 @@ class Repeat(TestCase):
             with self.subTest(key=key),self.assertRaises(AssertionError):
                 self.check(self.journals)
 
+    def test_current_repeat_uses_only_its_own_return(self):
+        for version in ('A011-R10','A011-R11'):
+            for profile in ('base','enhanced'):
+                with self.subTest(version=version,profile=profile):
+                    name=f'{version}-{profile}'
+                    first=chain.HOME/(name+'-cycle1')
+                    second=chain.HOME/(name+'-cycle2')
+                    first.mkdir()
+                    second.mkdir()
+                    info=record(profile,version)
+                    row=dict(self.row,version=version,profile=profile,pins=info['pins'],
+                             rollback_pins=info['rollback_pins'])
+                    receipt=first/'restore-cold.json'
+                    receipt.write_text(json.dumps(row))
+                    journals=[chain.SEED]
+                    for step in ORDER:
+                        f=first/step/'writes.bin'
+                        f.parent.mkdir()
+                        f.touch()
+                        journals.append((f,row[step]['pin']))
+                    chain.check_inputs(second,profile,version,ORDER[0],journals)
+                    with self.assertRaises(ValueError):
+                        chain.check_inputs(second,profile,version,ORDER[0],self.journals)
+                    other='A011-R10' if version=='A011-R11' else 'A011-R11'
+                    row['pins']=record(profile,other)['pins']
+                    receipt.write_text(json.dumps(row))
+                    with self.assertRaises(AssertionError):
+                        chain.check_inputs(second,profile,version,ORDER[0],journals)
+
+    def test_repeat_allowlist_matches_the_launcher_and_excludes_old_preflight(self):
+        from check_a011_readback import REVISIONS
+        expected={f'A011-R{i}' for i in range(4,12)}
+        self.assertEqual(set(chain.lab.A011_REPEAT),expected)
+        self.assertTrue(expected<=REVISIONS.keys())
+        runs=chain.lab.a011_runs()
+        self.assertEqual({pair for dest,pair in runs.items() if dest.name.endswith('-cycle2')},
+                         {(v,p) for v in expected for p in ('base','enhanced')})
+        for v in ('A011-R1','A011-R2','A011-R3','A011-R99'):
+            with self.assertRaisesRegex(ValueError,'one named PC profile'):
+                run('enhanced','preflight',v,'cycle2')
+
     def test_no_old_or_arbitrary_cycle(self):
         for rev,key in ((VERSION,'cycle2'),(R4,'cycle3'),(R4,'../cycle1')):
             with self.assertRaises(ValueError):

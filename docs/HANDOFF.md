@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 개선형 cycle1 정상 메뉴 설치·적용·가상 USB 없는 첫 부팅 검산 완료. READY.md와 a011-r11-enhanced-install.json 참조. 음향 고부하 check_a011_retry_route --wave-open 종료 후 MatchedA011R11Enhanced26 1회 예정.
+
 - R11 개선형 정상 메뉴 준비·적용 통과. install-cold PID 40492의 영수증부터 확인한다. 12번 장치 열기 중 미점유 오표시 수정은 AUDIO.md 및 check_a011_route_open. 설치 중인 R11과 분리.
 
 - R11 개선형 install-prepared PID 38128 계속 진행. astra92/a011-r11-enhanced-install-prepared.out·err와 astra88/A011-R11-enhanced-cycle1 확인. 후속 AV 후보의 RAM 비용 검산은 READY.md.

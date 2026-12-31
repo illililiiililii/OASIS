@@ -100,11 +100,15 @@ def phase(name, journals, stage, root, *, ordered=False, restore=None):
             print(name,result[1],flush=True)
 
 
+# The launcher, transport, and journal validator must agree on which
+# revisions support a second complete virtual menu cycle.
+A011_REPEAT=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11')
+
+
 def a011_runs():
-    first=('A011-R1','A011-R2','A011-R3','A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11')
-    repeat=('A011-R4','A011-R5','A011-R6','A011-R7','A011-R8','A011-R9','A011-R10','A011-R11')
+    first=('A011-R1','A011-R2','A011-R3')+A011_REPEAT
     return {WORK/f'astra88/{version}-{edition}-{cycle}':(version,edition)
-            for cycle,versions in (('cycle1',first),('cycle2',repeat))
+            for cycle,versions in (('cycle1',first),('cycle2',A011_REPEAT))
             for version in versions for edition in ('base','enhanced')}
 
 
