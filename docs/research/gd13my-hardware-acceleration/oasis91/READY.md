@@ -525,3 +525,8 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [check_a011_archive --r13](a011-r13-inventory.json)로 기본형·개선형·각 차분 복원별 44파일을 모두 재읽었다. 176파일 합계 10,518,743,604 B는 서로 독립된 복사본을 만들 때의 합계다. [check_a011_delivery --r13](a011-r13-delivery.json)에서 R12보다 양쪽 APP.hdr, APP.spd.000, install.crc, i30_2013.ver만 달라지고 복원본 변경은 0개다.
 - [check_a011_pc_restore verify --r13](a011-r13-pc-restore.json)로 PC-Packages의 이전 독립 보관본 88파일까지 재읽었다. 기존 Gate 0 3개와 SW·AAC 7개 원본 재대조 및 보관 검사 8건 통과. 출고 승인, 실제 복구, 최종 9폴더 작성과 구분한다.
 - 종료된 과거 휘발성 시험 42단계의 단독 링크 writes.bin과 oem.mmc 84개에 NTFS 투명 압축을 적용했다. 파일별 임시 안전 사본 대조 후 길이·시각·SHA-256 불변 확인. 할당 2,528,854,016 B, 논리 8,148,755,296 B. 로컬 astra92/pc-audit-journal-13.jsonl 참조. 활성 R13과 모든 펌웨어·설치·복원 원본 제외. D 여유 25.91 GiB. 실제 패키지와 보관본 생성 시 16 GiB 여유 및 실시간 자원 검사 유지.
+
+### 1월 1일 · PC HOLD 보관 시작
+
+- [check_a011_reserve stage 및 verify](a011-r13-reserve.json). Workspace/astra92/OASIS-A011-PC-HOLD에 승인 보류 안내와 9개 역할을 생성했다. 04는 순정 APP.hdr와 APP.spd.000의 원본 해시를 확인하고 전체 압축 해제 후 119개가 양형의 순정 목록과 일치하는지 대조했다. 별도 stock119.json 포함 3파일. 자동 실행기나 install.ini 없이 보관했다. 관리자 불능 시 독립 부팅 수단이 아니다.
+- 05는 진단 3파일, 06은 독립 SW와 AAC 7파일이다. 개별 원본 및 기존 진단 목록 검산 후 모두 별도 파일로 보관, 저장 후 재읽기와 후속 독립 verify 결과 일치. 01~03 및 07~09는 아직 완성되지 않았다. --stage 재실행이나 덮어쓰기 금지. 물리 실행 없음.

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- Workspace/astra92/OASIS-A011-PC-HOLD 9폴더 중 04·05·06 독립 보관 완료. check_a011_reserve verify만 재사용. R13 restore-prepared 진행 중, 출력과 종료 상태 확인 후 동일 cycle1 restore-applied 실행.
+
 - R13 개선형 restore-prepared 진행 중. 후속 가상 AA 2226은 2224 현재 기록을 유지하는 독립 대조. check_a011_clock_return --run, --audit, --screens 순서.
 
 - R13 복원 준비 계속 진행 중. PC 후보 네 트리와 03-Restore 이전 독립 복사본 재읽기 완료. astra92/A011-R13-inventory-PC-HOLD는 목록 전용이다.

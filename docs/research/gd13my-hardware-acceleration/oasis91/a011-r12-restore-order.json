@@ -1,0 +1,30 @@
+{
+  "physical": false,
+  "modified": false,
+  "version": "A011-R12",
+  "receipt": "78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f",
+  "scope": "actual final cluster pool only",
+  "initial": {
+    "/application/bgnavi.bmp": 2,
+    "/application/ucomh_new.exe": 1,
+    "/application/av/gddmedia.exe": 1,
+    "/application/av/libsystem.dll": 1,
+    "/application/av/libvideo.dll": 1,
+    "/application/av/rbmedia_lit.gcf": 12,
+    "/application/bt/bthabigp.exe": 1,
+    "/application/bt/dhabiggui_lit.gcf": 1,
+    "/application/navi/gddnavi.exe": 1,
+    "/application/navi/lccode_korean_lit.lcs": 1,
+    "/application/navi/nfdnavigui_lit.gcf": 1,
+    "/application/navi/resource.rsc": 1
+  },
+  "result": {
+    "orders": 6912,
+    "feasible": 2304,
+    "fewer_media_runs": 960,
+    "no_other_chain_worse": 0,
+    "layouts": 0,
+    "best": null,
+    "best_any": 6
+  }
+}

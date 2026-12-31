@@ -80,7 +80,7 @@ def allocate(free,cursor,size):
     return sorted(kept),start+length,taken
 
 
-def replay(order,old,new):
+def replay(order,old,new,*,within=False):
     """Counterfactual using only the exact final file-cluster pool, not a CE predictor."""
     from itertools import permutations
     fixed=order[:2]
@@ -98,14 +98,21 @@ def replay(order,old,new):
     returns={p:[(a,a+n) for a,n in runs(sorted(pool.intersection(old[p])))] for p in order}
     assert not returns[MANAGER]
     result=[]
-    for perm in permutations(groups):
+    def choices():
+        from itertools import product
+        for perm in permutations(groups):
+            if within:
+                for parts in product(*(permutations(groups[g]) for g in perm)):
+                    yield perm,fixed+[k for part in parts for k in part]
+            else:
+                yield perm,fixed+[k for g in perm for k in groups[g]]
+    for perm,sequence in choices():
         cursor=start
         free=original.copy()
         counts={}
         rb=None
-        baseline=list(perm)==list(groups)
-        sequence=fixed+[k for g in perm for k in groups[g]]
-        assert not baseline or sequence==order
+        baseline=sequence==order
+        assert sequence[:2]==fixed and len(sequence)==len(order) and set(sequence)==set(order)
         charge=budget({p:len(old[p]) for p in new},{p:len(new[p]) for p in sequence})
         for p in sequence:
             joined=[]
@@ -129,7 +136,9 @@ def replay(order,old,new):
                                tail=rb[-1],baseline=baseline,budget=charge,
                                map_runs=counts['/application/navi/nfdnavigui_lit.gcf'],
                                bt_runs=counts['/application/bt/dhabiggui_lit.gcf']))
-    assert len(result)==6 and result[0]['baseline']
+            if within:
+                result[-1].update(sequence=sequence,runs=counts,media_layout=rb)
+    assert len(result)==(6912 if within else 6) and result[0]['baseline']
     return result
 
 

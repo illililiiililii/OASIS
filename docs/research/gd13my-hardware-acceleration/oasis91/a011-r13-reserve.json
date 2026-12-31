@@ -1,0 +1,32 @@
+{
+  "physical": false,
+  "release": false,
+  "version": "A011-R13",
+  "stock_files": 119,
+  "boot_recovery": false,
+  "checked": {
+    "04_\uc804\uccb4\ubcf5\uc6d0_\uc608\ube44\uc6a9": {
+      "files": 3,
+      "bytes": 23480031,
+      "manifest_sha256": "9d1ac5e3d6479bd8750b366f7fd8b88ad20f7dc96de8e9411088dd059e473f97"
+    },
+    "05_Gate0_\uc9c4\ub2e8\ub3c4\uad6c": {
+      "files": 3,
+      "bytes": 71249,
+      "manifest_sha256": "68cc988359f76091c788225ac5085190febd19d431aa61319df1daadce0d8ad9"
+    },
+    "06_\uc2e4\uae30\uc131\ub2a5\uc2dc\ud5d8": {
+      "files": 7,
+      "bytes": 3915081,
+      "manifest_sha256": "fc60d90d2dc676b78659485c39a23fd9121825447001379379db28111621c262"
+    }
+  },
+  "not_checked": [
+    "01_\uac1c\uc120\ud615_\uc5c5\ub370\uc774\ud2b8_USB\uc6a9",
+    "02_\uae30\ubcf8\ud615_PC\ubcf4\uad00\uc6a9",
+    "03_\uc21c\uc815\ubcf5\uc6d0_USB\uc6a9",
+    "07_\uc124\uce58\ubc0f\ubcf5\uad6c\uc124\uba85\uc11c",
+    "08_\ubb34\uacb0\uc131\uac80\uc0ac",
+    "09_\ucd5c\uc885\uc2dc\ud5d8\uacb0\uacfc"
+  ]
+}
