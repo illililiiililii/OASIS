@@ -23,6 +23,25 @@ class CameraSession(TestCase):
                 with self.assertRaises(ValueError):main(other,'retire','stages',**args)
             probe.assert_called_once()
 
+    def test_paint_can_only_observe_a_new_recording(self):
+        from check_a011_aa_paint import Paint,TAG as tag,Watch
+        from types import SimpleNamespace
+        self.assertNotEqual(TAG,tag)
+        self.assertIs(Paint.inspect_projection,Rear.inspect_projection)
+        for trial,guest in [(tag,Rear),(tag,Controls),(TAG,Paint),(tag+'1',Paint)]:
+            with self.assertRaises(ValueError):
+                main(trial,'retire','stages',guest=guest,home=True,renderer=64,
+                     route170=True,worker194=True,menu_a011=True)
+        with patch.object(panel,'receipts',side_effect=RuntimeError('paint receipt')) as probe:
+            with self.assertRaisesRegex(RuntimeError,'paint receipt'):
+                main(tag,'retire','stages',guest=Paint,home=True,renderer=64,
+                     route170=True,worker194=True,menu_a011=True)
+            probe.assert_called_once_with(R13)
+        watch=Watch.__new__(Watch)
+        for phase in ('projected','reverse','released','picture','end'):
+            watch.guest=SimpleNamespace(phase=phase)
+            self.assertEqual(watch.reverse64,phase=='reverse')
+
     def trace(self,black):
         pa=0x84177000
         rows=[dict(event='capture74',edge='request',ticks=0,epoch=1,

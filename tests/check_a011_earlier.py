@@ -50,4 +50,36 @@ def measure(key):
                 delta_full_same_ready=delta)
 
 
-if __name__=='__main__':print(json.dumps(measure(*sys.argv[1:]),indent=2,allow_nan=False))
+def copy_window(key):
+    """Reuse the recorded verdict and inspect only the last primary copy."""
+    from array import array
+    from check96_copy_window import stock85,window
+    if not __debug__ or key not in EARLY13:raise ValueError('verified 20M input required')
+    name=dict(zip(('EarlierR13'+n+'20' for n in ('Stock','Enhanced','Undo')),
+                  ('stock','enhanced','undo'),strict=True))[key]
+    report=(DOC/('a011-r13-earlier-'+name+'.json')).read_bytes()
+    observation=json.loads(report)
+    row=observation['observation']
+    check(row,key)
+    assert observation['events']==milestones(row) and observation['release'] is False
+    folder=ROOT/('rear96'+key)/('compare89sync'+key)
+    assert folder.resolve(strict=True)==folder
+    raw=(folder/'rear86.jsonl').read_bytes()
+    assert sha256(raw).hexdigest()==row['trace']
+    assert sha256((folder/'input89.json').read_bytes()).hexdigest()==row['context']
+    rows=list(map(json.loads,raw.splitlines()))
+    assert rows[0]['ticks']==row['inputs'][2][2]
+    pixels=stock85()
+    positions=[i for i,v in enumerate(array('H',pixels)) if v==0xf818]
+    assert len(positions)==360777
+    detail=window(folder,row,pixels,positions,rows,rows[0]['ticks'])
+    assert detail['verdict']==row['first8']
+    assert observation['partial']==[[r['seq'],r['edge']] for r in rows
+                                    if r['event']=='camera75' and 0<r['keys']<360777]
+    return dict(key=key,report=sha256(report).hexdigest(),release=False,physical=False,copy=detail)
+
+
+if __name__=='__main__':
+    if sys.argv[1:2]==['--copy']:result=[copy_window(key) for key in sys.argv[2:]]
+    else:result=measure(*sys.argv[1:])
+    print(json.dumps(result,indent=2,allow_nan=False))

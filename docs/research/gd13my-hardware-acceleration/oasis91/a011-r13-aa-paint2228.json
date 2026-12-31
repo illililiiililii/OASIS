@@ -1,0 +1,421 @@
+{
+  "trial": "2228",
+  "version": "A011-R13",
+  "physical": false,
+  "release": false,
+  "phone": false,
+  "instrumented": true,
+  "rate": 32768,
+  "pins": {
+    "rear-paint.json": "cdf05194f7817842653de9d4c7c3982e1825e670ba1c0e8ad0d89e209e5a8417",
+    "aa-rear.jsonl": "9f73328a27c57df1067fc873993044cd870527393602428ebbcbf51abdfa7882",
+    "closed89.json": "67466d0eb8e6e7cb5c96e4ca0e43b0d0d14d9cc2c93a04ea6180c7f70febdbef",
+    "clock89.json": "2ca2eb19fd3f7db0e489193da17d25a4c88091b5eeeca7fc5f15363ec1d7685f"
+  },
+  "prior": {
+    "aa-rear.jsonl": "736fa355852c041b40f4c1809729e99f315cbfd77e5161af9ab9a0489d68ec28",
+    "clock89.json": "e5072c3c38ceb879a74e1e4c22866c14eca0349829d5ea91a88f33222d8e4527",
+    "closed89.json": "1af0089be7ea2c4c921c4fd65b021e60f5ff1e7720a6389eba4ebbe23cb8fb8f"
+  },
+  "clock": {
+    "ticks": 44333,
+    "wall_ns": 1573895400,
+    "driver_ms": 1353,
+    "utc_ms": 2000,
+    "delta_ms": 647
+  },
+  "route": {
+    "phase": "end",
+    "events": [
+      {
+        "tick": 16379977,
+        "name": "home",
+        "video": 0,
+        "parks": 0,
+        "returns": 0,
+        "focus": [],
+        "image": "9aab333be19ceda20dac9097679d5463f1b579b279e2420ce02a1cba236d3378"
+      },
+      {
+        "tick": 17131818,
+        "name": "before",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1
+        ],
+        "image": "54fcb0643370dcda256da823660037967000030c0d4249105cdfc9f2fb48412c"
+      },
+      {
+        "tick": 18131829,
+        "name": "camera",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2
+        ],
+        "image": "edeb078feb1db73a0abe27bae08a13460c00e711ab1a4c1bae3e17a4ebb0d978"
+      },
+      {
+        "tick": 18171961,
+        "name": "released",
+        "video": 30,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "8a9f41e8b72605b9d33a06cc9bbd43489295bcf7604cfdb5efe8a0e63a3015d5"
+      },
+      {
+        "tick": 18287940,
+        "name": "back",
+        "video": 42,
+        "parks": 0,
+        "returns": 0,
+        "focus": [
+          1,
+          2,
+          1
+        ],
+        "image": "dee6146fe0d77f8aa2941f52de4cf0c9ea8c14de3a8c916f704bcce645e499ff"
+      }
+    ],
+    "same_session": true,
+    "aa_return": true,
+    "focus": [
+      1,
+      2,
+      1
+    ],
+    "camera": {
+      "8": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      },
+      "64": {
+        "ok": false,
+        "reason": "stock 23223-pixel foreground mismatch"
+      }
+    },
+    "returned": false
+  },
+  "ack": 42,
+  "exact_565": 42,
+  "guide": 12,
+  "audio_units": 66,
+  "simultaneous_audio": false,
+  "transitions": [
+    {
+      "seq": 1,
+      "edge": "dma",
+      "tick": 23220,
+      "complete": false,
+      "keys": 384000
+    },
+    {
+      "seq": 2,
+      "edge": "dma",
+      "tick": 26509,
+      "complete": true,
+      "keys": 360777
+    }
+  ],
+  "loader": [
+    {
+      "id": 178,
+      "begin": 1906,
+      "end": 2041,
+      "rc": 0
+    },
+    {
+      "id": 177,
+      "begin": 2041,
+      "end": 2175,
+      "rc": 0
+    },
+    {
+      "id": 674,
+      "begin": 2175,
+      "end": 3333,
+      "rc": 0
+    }
+  ],
+  "draw": [
+    {
+      "kind": "producer",
+      "tick": 3512,
+      "frames": 0,
+      "pc": "0x53780"
+    },
+    {
+      "kind": "producer",
+      "tick": 4065,
+      "frames": 0,
+      "pc": "0x78d38"
+    },
+    {
+      "kind": "layer80",
+      "tick": 4094,
+      "frames": 0,
+      "pc": "0x78dec"
+    },
+    {
+      "kind": "layer80",
+      "tick": 4094,
+      "frames": 0,
+      "pc": "0x79090"
+    },
+    {
+      "kind": "producer",
+      "tick": 4094,
+      "frames": 0,
+      "pc": "0x790e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 4219,
+      "frames": 0,
+      "pc": "0x79104"
+    },
+    {
+      "kind": "producer",
+      "tick": 11440,
+      "frames": 0,
+      "pc": "0x78d38"
+    },
+    {
+      "kind": "layer80",
+      "tick": 11465,
+      "frames": 0,
+      "pc": "0x78dec"
+    },
+    {
+      "kind": "layer80",
+      "tick": 11465,
+      "frames": 0,
+      "pc": "0x79090"
+    },
+    {
+      "kind": "producer",
+      "tick": 11465,
+      "frames": 0,
+      "pc": "0x790e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 11590,
+      "frames": 0,
+      "pc": "0x79104"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 22932,
+      "frames": 0,
+      "pc": "0x534e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 22971,
+      "frames": 0,
+      "pc": "0x78d38"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23005,
+      "frames": 0,
+      "pc": "0x78dec"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23005,
+      "frames": 0,
+      "pc": "0x79090"
+    },
+    {
+      "kind": "producer",
+      "tick": 23005,
+      "frames": 0,
+      "pc": "0x790e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 23187,
+      "frames": 0,
+      "pc": "0x79104"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23195,
+      "frames": 0,
+      "pc": "0x534e0"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23195,
+      "frames": 0,
+      "pc": "0x5350c"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23195,
+      "frames": 0,
+      "pc": "0x53510"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23195,
+      "frames": 0,
+      "pc": "0x5351c"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23206,
+      "frames": 0,
+      "pc": "0x26c24"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23535,
+      "frames": 1,
+      "pc": "0x26c28"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23543,
+      "frames": 1,
+      "pc": "0x53520"
+    },
+    {
+      "kind": "producer",
+      "tick": 23610,
+      "frames": 1,
+      "pc": "0x78d38"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23634,
+      "frames": 1,
+      "pc": "0x78dec"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23634,
+      "frames": 1,
+      "pc": "0x79090"
+    },
+    {
+      "kind": "producer",
+      "tick": 23634,
+      "frames": 1,
+      "pc": "0x790e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 23759,
+      "frames": 1,
+      "pc": "0x79104"
+    },
+    {
+      "kind": "dispatch89",
+      "tick": 23760,
+      "frames": 1,
+      "pc": "0x53554"
+    },
+    {
+      "kind": "producer",
+      "tick": 23760,
+      "frames": 1,
+      "pc": "0x5314c"
+    },
+    {
+      "kind": "producer",
+      "tick": 23760,
+      "frames": 1,
+      "pc": "0x53168"
+    },
+    {
+      "kind": "producer",
+      "tick": 23760,
+      "frames": 1,
+      "pc": "0x5317c"
+    },
+    {
+      "kind": "producer",
+      "tick": 23760,
+      "frames": 1,
+      "pc": "0x53180"
+    },
+    {
+      "kind": "producer",
+      "tick": 23762,
+      "frames": 1,
+      "pc": "0x53194"
+    },
+    {
+      "kind": "producer",
+      "tick": 23831,
+      "frames": 1,
+      "pc": "0x78d38"
+    },
+    {
+      "kind": "producer",
+      "tick": 23868,
+      "frames": 1,
+      "pc": "0x78db4"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23868,
+      "frames": 1,
+      "pc": "0x7f014"
+    },
+    {
+      "kind": "layer80",
+      "tick": 23871,
+      "frames": 1,
+      "pc": "0x78290"
+    },
+    {
+      "kind": "layer80",
+      "tick": 24676,
+      "frames": 1,
+      "pc": "0x78294"
+    },
+    {
+      "kind": "layer80",
+      "tick": 24678,
+      "frames": 1,
+      "pc": "0x78db8"
+    },
+    {
+      "kind": "layer80",
+      "tick": 24678,
+      "frames": 1,
+      "pc": "0x78dec"
+    },
+    {
+      "kind": "layer80",
+      "tick": 24678,
+      "frames": 1,
+      "pc": "0x79090"
+    },
+    {
+      "kind": "producer",
+      "tick": 24678,
+      "frames": 1,
+      "pc": "0x790e0"
+    },
+    {
+      "kind": "producer",
+      "tick": 24801,
+      "frames": 1,
+      "pc": "0x79104"
+    }
+  ]
+}

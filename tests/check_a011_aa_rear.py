@@ -48,9 +48,10 @@ def check_fields(rows):
 
 
 class Rear(Controls):
+    recording=TAG
     def route_begin(self):
         super().route_begin()
-        if self.output.parent!=ROOT/TAG or self.rear_camera.frame_observer is not None:
+        if self.output.parent!=ROOT/self.recording or self.rear_camera.frame_observer is not None:
             raise ValueError('dedicated virtual R13 path required')
         from emulate_gd13my import TIMER_HZ
         assert TIMER_HZ==v.GUEST_TICKS_PER_SECOND==32768

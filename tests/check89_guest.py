@@ -410,14 +410,18 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     drained=full_mix=wave_only=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,TUNERS,IDLE_R13,REAR_R13,PAINT_R13,rejected_clock,R4,R7,R8,R9,R10,R11,R12,R13,DRAINED,MIX,WAVE,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
         versions=[v for v,(_,panel,_) in TRIALS.items() if tag==TAGS[64]+panel]
         versions.extend(v for n,v in TUNERS.items() if tag==tuner_prefix+n)
         isolated_clock=tag==TAGS[64]+IDLE_R13
-        rear_a011=tag==TAGS[64]+REAR_R13
+        paint_a011=tag==TAGS[64]+PAINT_R13
+        rear_a011=paint_a011 or tag==TAGS[64]+REAR_R13
         if rear_a011:
-            from check_a011_aa_rear import Rear
+            if paint_a011:
+                from check_a011_aa_paint import Paint as Rear
+            else:
+                from check_a011_aa_rear import Rear
             versions.append(R13)
         if isolated_clock:versions.append(R13)
         if len(versions)!=1:
@@ -428,7 +432,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         wave_only=version==WAVE
         PROFILE,NUMBER,TUNER=TRIALS[version]
         if isolated_clock:NUMBER=rejected_clock(ROOT)
-        if rear_a011:NUMBER=REAR_R13
+        if rear_a011:NUMBER=PAINT_R13 if paint_a011 else REAR_R13
         if tag.startswith(tuner_prefix):
             TUNER=tag.removeprefix(tuner_prefix)
             if TUNERS.get(TUNER)!=version:raise ValueError('isolated tuner required')

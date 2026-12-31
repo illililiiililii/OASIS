@@ -1,0 +1,65 @@
+[
+  {
+    "key": "EarlierR13Stock20",
+    "report": "60587d3475131744b9fa6e6c7ae37db921a441efccd94f179ff1ac8196a23a0b",
+    "release": false,
+    "physical": false,
+    "copy": {
+      "profile": "stock",
+      "draw": "ac88a15a2a3f29f4f7e91368ab25ebbb385d3a11e7eadfdb452eabe01ce9460f",
+      "verdict": "FAIL missing acquisition evidence",
+      "first_dma": 60303,
+      "owner": 57425,
+      "to_message": 7267,
+      "message_to_copy": 16435,
+      "copy_start": 81127,
+      "copy_end": 82985,
+      "copy_ticks": 1858,
+      "full": 83377,
+      "overlap": []
+    }
+  },
+  {
+    "key": "EarlierR13Enhanced20",
+    "report": "28892d62e1f8a354936f18f761286b45a833c8717c0fd4e22bcf977e20e97d16",
+    "release": false,
+    "physical": false,
+    "copy": {
+      "profile": "a011r13-enhanced",
+      "draw": "35378cc32e8b52d79b988063a9ba2bca5deb1a2b9577abab91ac54dfff482e03",
+      "verdict": "FAIL unverified LCD",
+      "first_dma": 62401,
+      "owner": 59435,
+      "to_message": 7413,
+      "message_to_copy": 5301,
+      "copy_start": 72149,
+      "copy_end": 74091,
+      "copy_ticks": 1942,
+      "full": 75509,
+      "overlap": [
+        {
+          "seq": 4,
+          "edge": "dma",
+          "elapsed": 214,
+          "copied": [
+            78,
+            320
+          ],
+          "warning": 8005,
+          "guide": 0
+        },
+        {
+          "seq": 4,
+          "edge": "w1c",
+          "elapsed": 223,
+          "copied": [
+            79,
+            416
+          ],
+          "warning": 8005,
+          "guide": 0
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "physical": false,
+  "release": false,
+  "ignition": false,
+  "observation": {
+    "key": "EarlierR13Stock20",
+    "profile": "stock",
+    "physical": false,
+    "files": 119,
+    "inputs": [
+      [
+        "consent",
+        12159542,
+        12159611
+      ],
+      [
+        "position",
+        16800000,
+        16800250
+      ],
+      [
+        "rear",
+        20000000,
+        20000011
+      ],
+      [
+        "clear",
+        21000000,
+        21000187
+      ],
+      [
+        "observe",
+        22000000,
+        22000090
+      ],
+      [
+        "end",
+        23500000,
+        23500207
+      ]
+    ],
+    "map_ready": true,
+    "returned": true,
+    "first8": "FAIL missing acquisition evidence",
+    "black_dma": 7,
+    "pairs": 64,
+    "first": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 83377,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.544464,
+      "during": true,
+      "host_s": 2.645275,
+      "cpu_s": 2.34375
+    },
+    "full": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 83377,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.544464,
+      "during": true,
+      "host_s": 2.645275,
+      "cpu_s": 2.34375
+    },
+    "first_number": {
+      "seq": 8,
+      "edge": "dma",
+      "tick": 83377,
+      "keys": 360777,
+      "warning": 8005,
+      "guide": 15218,
+      "count_match": true,
+      "guest_s": 2.544464,
+      "during": true,
+      "host_s": 2.645275,
+      "cpu_s": 2.34375
+    },
+    "trace": "ac97f21a83edbf06b044aebd88eb33217e5d8b989161f4dcb296723e26a3d4a3",
+    "screens": {
+      "after": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "back": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad",
+      "camera": "a89da24efbef7c0c1d775a9febe5c898c1e0c5b3dd6a983d53837e32048df8f5",
+      "consent": "bbe72acfb628e256fd34d10371aec46341017d26c1da8d174abd903b1d706401",
+      "map": "33038bb4c38f14a1213f6a6250361f7e01f2b66dd147950bc68fbfa84109a4ad"
+    },
+    "record674": {
+      "offset": 77448368,
+      "length": 768081,
+      "sha256": "0b4b670f904569506ccb5268d1af70bd1c86962ec1859835191709acfbdc614b",
+      "first": 151266,
+      "last": 152766,
+      "request_span": [
+        19235,
+        26944
+      ],
+      "observed_sectors": 1501
+    },
+    "dispatcher": "2a65681b0dd27524f08578b2c50fcd9382551736c49d8acdfbbc644a169cc2a7",
+    "runs": [
+      [
+        14812,
+        152767
+      ]
+    ],
+    "context": "5267bf88ac09111e1259029cf38f79ceff55e5196d0ea87f7d18cff5ca28d059"
+  },
+  "events": {
+    "key": "EarlierR13Stock20",
+    "ddi_pairs": 291,
+    "lcd_pairs": 64,
+    "dma": 60303,
+    "image": 83377,
+    "warning": 83377,
+    "guide": 83377,
+    "full": 83377,
+    "black_dma": 7,
+    "first8": "FAIL missing acquisition evidence",
+    "returned": true,
+    "release_after_clear": 13199
+  },
+  "partial": [],
+  "uncovered": [],
+  "return_pixels": {
+    "before_to_return": 0,
+    "after_to_return": 0
+  },
+  "delta_full_same_ready": null
+}
