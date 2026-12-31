@@ -1,0 +1,12 @@
+{
+  "physical": false,
+  "installed": false,
+  "synthetic": true,
+  "source": "dd202ca76532ad65485b0552fa03ea54684b55fc0621b502ae5cb0d3f7fb507a",
+  "call": 135932,
+  "submitted": 4,
+  "accepted": 3,
+  "zero_frames": 0,
+  "restart": "086c6fd58e773e4f2aa58df35f9740f746ec30eb33401348a966f44db4bcb7ce",
+  "video_ack": 12
+}

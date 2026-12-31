@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 진행 중인 restore-prepared와 중복 금지. 종료·Verified와 쓰기 영수증 확인 후 check_a011_cycle enhanced restore-applied A011-R12 cycle1, 완료 후 restore-cold. 가상 CE 동시 실행 없이 R12 후방 복원 대조와 첫 음악 후보 전후 재시작 검증.
+
 - R12 복원 준비 중 중복 실행 금지. 후속 첫 음악 후보의 CE 비교는 설치본과 따로 진행한다. 498클러스터로 R12의 497클러스터 판정 재사용 금지.
 
 - restore-prepared 영수증 검증 뒤 restore-applied, restore-cold 순서. ARM에서 빈 음악 출력의 첫 제출을 앞당기는 후보 대조.

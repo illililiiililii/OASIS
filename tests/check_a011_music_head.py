@@ -11,7 +11,7 @@ from check_a011_route_open import verify,fixed_peer,emu
 import oasis_a011_receiver as driver
 
 
-def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode):
+def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode,observe=False):
     from contextlib import redirect_stdout
     from io import StringIO
     mix=worker.mix
@@ -21,6 +21,12 @@ def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode):
         g.lc.bind(path,g.cpu)
         g.audio_entry=g.lc.sym['entry50']-g.base
         assert g.run(g.audio_entry,(g.lc.base,1,0))==1
+        if observe:
+            from check_a011_wave_boundary import Boundary
+            import pefile
+            with pefile.PE(data=dll.read_bytes()) as pe:
+                g.capture_head=Boundary(pe,lambda:g.ms,drained=True)
+            g.capture_head.install(g.cpu,g.base,g.cpu.mem_read)
     class Peer(worker.Observed,mix.Peer):
         instances=[]
         writes=[]
@@ -70,6 +76,15 @@ def measure(alloc,dll,creds,ctx,*,path,frames,au,decoded,mode):
     else:
         assert [c for t,c in g.writes]==[0,0,0]
     assert g.writes[1][0]<=g.restart_tick<=g.writes[2][0]
+    if observe:
+        rows=g.capture_head.finish()
+        assert len(rows)==len(g.writes)
+        assert all(a['result']==rc and a['begin']<=u<=a['end'] for a,(u,rc) in zip(rows,g.writes,strict=True))
+        assert all(a['frames']==960 and a['nonzero']==bool(any(b)) and a['sha256']==sha256(b).hexdigest()
+                   for a,b in zip([w for w in rows if not w['result']],g.accepted,strict=True))
+        return dict(call=g.capture_head.call,submitted=len(rows),accepted=len(g.accepted),
+                    zero_frames=sum(w['frames'] for w in rows if not w['nonzero']),
+                    restart=rows[-1]['sha256'],video_ack=g.video_acks)
     return dict(start_ms=g.restart_tick,submissions=g.writes,delay_ms=g.writes[-1][0]-g.restart_tick,
                 hashes=[sha256(x).hexdigest() for x in g.accepted],
                 video=sha256(repr(g.checks).encode()).hexdigest(),acks=g.video_acks)
@@ -87,11 +102,15 @@ def run():
     assert decoder.stop()==0
     decoder.detach()
     assert sha256(decoded).hexdigest()==reference('r12-restart-input')['first_decoded_sha256']
+    observer=sys.argv[1:]==['--observe']
     def exercise(*args):
+        if observer:
+            return checked(lambda *a:measure(*a,path=path,frames=frames,au=au,decoded=decoded,
+                                             mode='refusal',observe=True),*args)
         return {str(mode):checked(lambda *a:measure(*a,path=path,frames=frames,au=au,decoded=decoded,mode=mode),*args)
                 for mode in ('idle',18,2,19,'refusal')}
     cases=[]
-    for enabled in (False,True):
+    for enabled in ((True,) if observer else (False,True)):
         mix=worker.mix
         with patch.object(mix,'AudioMonitor',partial(mix.AudioMonitor,drained_trial=enabled)):
             r=verify(exercise,swipe=True,display_retry=True,retry_read=True,wave_open=True,version_return=True,media_head=enabled)
@@ -101,6 +120,8 @@ def run():
         assert r['composition']==sizing12()['sources']|{driver.UNIT:unit}
         assert enabled==(unit!=sizing12()['sources'][driver.UNIT])
         if enabled:assert unit==driver.DRAINED_PROJECTION
+        if observer:
+            return dict(physical=False,installed=False,synthetic=True,source=unit,**r['session'])
         cases.append(dict(source=unit,bytes=r['sizes']['i30usb.dll'],paths=r['session']))
         print('drained',enabled,{k:v['delay_ms'] for k,v in r['session'].items()},file=sys.stderr,flush=True)
     old,new=[r['paths'] for r in cases]
@@ -112,5 +133,5 @@ def run():
 
 
 if __name__=='__main__':
-    if not __debug__:raise ValueError('strict checks required')
+    if not __debug__ or sys.argv[1:] not in ([],['--observe']):raise ValueError('strict checks required')
     print(json.dumps(run(),indent=2))

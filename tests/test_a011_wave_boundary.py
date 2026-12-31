@@ -23,6 +23,30 @@ class WaveBoundary(unittest.TestCase):
         raw,=[v for k,v in app_files(*pair) if k.casefold()==PREFIX+'i30usb.dll']
         with self.assertRaisesRegex(ValueError,'unexpected drained trial'):
             AudioMonitor(raw,drained_trial=True)
+        with pefile.PE(data=raw) as pe:
+            with self.assertRaisesRegex(ValueError,'unexpected drained trial'):
+                verify(pe,drained=True)
+
+    def test_observer_requires_exact_waveout_import(self):
+        from check_a011_wave_boundary import CALL,STUB,SITE,verified_call
+        from types import SimpleNamespace
+        from struct import pack_into
+        image=bytearray(CALL+12)
+        image[CALL-8:CALL+12]=SITE
+        image[STUB:STUB+12]=bytes.fromhex('04c09fe500c09ce51cff2fe1')
+        pack_into('<I',image,STUB+12,0x4000)
+        imp=SimpleNamespace(ordinal=387,address=0x4000)
+        module=SimpleNamespace(dll=b'COREDLL.dll',imports=[imp])
+        pe=SimpleNamespace(DIRECTORY_ENTRY_IMPORT=[module])
+        self.assertEqual(verified_call(pe,image,CALL),(CALL,SITE))
+        for field in ('ordinal','address'):
+            setattr(imp,field,getattr(imp,field)+1)
+            with self.assertRaises(ValueError):verified_call(pe,image,CALL)
+            setattr(imp,field,getattr(imp,field)-1)
+        for pos in (STUB,STUB+12,CALL,CALL+3):
+            image[pos]^=1
+            with self.assertRaises(ValueError):verified_call(pe,image,CALL)
+            image[pos]^=1
 
     def test_crossing_a_page_never_reads_its_neighbor_as_contiguous(self):
         def read(addr,size):
