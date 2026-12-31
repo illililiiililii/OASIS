@@ -1,0 +1,24 @@
+{
+  "physical": false,
+  "phase": "restore-applied",
+  "receipts": {
+    "A011-R1": "34229ec7fcb8101fc7f6057bdd1cfc1e7dde55a2419970ea5b805b8df09706f5",
+    "A011-R6": "9e8a6f3839a9ecc9e99bfc56f87531e33d2d4e46a2d76d4dc5fb8530abc2fe39"
+  },
+  "stock_members": 119,
+  "equal_media_runs": true,
+  "extents": [
+    12,
+    12
+  ],
+  "same_directory_clusters": true,
+  "changed_sectors": 2,
+  "classes": {
+    "directory_to_directory": 2
+  },
+  "entry_fields": {
+    "deleted_creation_time": 1,
+    "deleted_size": 1,
+    "deleted_start_low": 3
+  }
+}

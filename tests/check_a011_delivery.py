@@ -1,11 +1,11 @@
-"""Read-only R7 inventory review. No removable drive or publication path."""
+"""Read-only R7/R8 inventory review. No removable drive or publication path."""
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath
 import shutil
 import sys
 
-from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7
+from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7,R8
 from check_a011_readback import DOC
 from oasis91_archive import run as kits
 
@@ -53,20 +53,24 @@ def inputs(role,edition,version,restore):
     return parse(content,files),sha256(content).hexdigest(),sum(x['bytes'] for x in files.values()),len(content)
 
 
-def review():
+INVENTORY8='7d2a20f498f6f3ecb734854839afc025552f60ee7ad9441dc6a8238a2133a3e3'
+
+
+def review(*,r8=False):
     if not __debug__ or ROOT.parent!=HOME.parent/'astra92':
         raise ValueError('fixed local workspace only')
-    raw=(DOC/'oasis91/a011-r7-inventory.json').read_bytes().replace(b'\r\n',b'\n')
-    assert sha256(raw).hexdigest()==INVENTORY
+    version,prior,pin=(R8,R7,INVENTORY8) if r8 else (R7,R6,INVENTORY)
+    raw=(DOC/'oasis91'/(version.lower()+'-inventory.json')).read_bytes().replace(b'\r\n',b'\n')
+    assert sha256(raw).hexdigest()==pin
     plan=json.loads(raw)
-    assert plan['version']==R7 and plan['inventory_only'] and not plan['physical'] and not plan['release']
+    assert plan['version']==version and plan['inventory_only'] and not plan['physical'] and not plan['release']
     total=lists=0
     result={}
     for restore in (False,True):
         for i,edition in enumerate(('enhanced','base')):
             role=ROLES[2]+'/'+edition if restore else ROLES[i]
-            previous=inputs(role,edition,R6,restore)[0]
-            current,pin,count,length=inputs(role,edition,R7,restore)
+            previous=inputs(role,edition,prior,restore)[0]
+            current,pin,count,length=inputs(role,edition,version,restore)
             assert plan['roles'][role]==dict(files=44,bytes=count,list_sha256=pin)
             result[role]=changes(previous,current,restore)
             total+=count
@@ -75,11 +79,11 @@ def review():
     other=kits('verify')
     assert not other['physical']
     free=shutil.disk_usage(ROOT.parent).free
-    return dict(physical=False,release=False,version=R7,prior=R6,changed=result,
+    return dict(physical=False,release=False,version=version,prior=prior,changed=result,
                 existing_pc_kits=other,independent_payload_bytes=total,list_bytes=lists,
                 free_before=free,remaining_before_guide_and_allocation=free-total-lists)
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('local PC inventory only')
-    print(json.dumps(review(),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['--r8']):raise ValueError('local PC inventory only')
+    print(json.dumps(review(r8=bool(sys.argv[1:])),indent=2,allow_nan=False))

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 17시 45분 · [R8 보관 목록과 복원 볼륨 비교](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 콜드부팅 확인 후 R6 개선형 복원 후방 시험. R8 최신.
+
 - 17시 40분 · [A011-R8 통합본 양형과 대응 복원 176파일 재검산](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 개선형 복원 적용 확인, 콜드부팅 중. R7 실측을 대신하지 않는다.
 
 - 17시 32분 · [안내음 출력 기한과 입력 대기 경합](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 다음 PC 통합 대상은 5회 거절 복구와 홈 BT 소유권 수정.
