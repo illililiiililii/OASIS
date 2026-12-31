@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 21조건 ARM 음향 회귀 종료. a011-r12-guide-matrix.json 참조. 정상 메뉴 install-prepared은 별도 진행.
+
 - 22:50 KST R12 개선형 install-prepared 진행 중. astra92/a011-r12-revision.out의 Verified와 해당 영수증을 함께 확인. 독립 ARM check_a011_r12_pressure도 실행 중이며 a011-r12-guide-matrix.out·err 회수 전 중복 금지.
 
 - 2185 기존 가상 CE의 home-aa와 granted부터 첫 영상까지 각각 1,096.405ms·246.460ms. 2195 설치 후 동일 기준을 사용한다.
