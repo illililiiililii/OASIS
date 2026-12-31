@@ -1,4 +1,4 @@
-"""A011-R1 through R9, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R10, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -24,6 +24,12 @@ R6='A011-R6'
 R7='A011-R7'
 R8='A011-R8'
 R9='A011-R9'
+R10='A011-R10'
+INPUT10='7eba8815b79d7b5514ffa9ea5c9b241031e86e2a3794d73808b58b88ecab1605'
+DISPLAY10='2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48'
+RADIO='/application/av/gddmedia.exe'
+RADIO9='3401f40158a9af2e9b9091646a721104e477cd5bf20f806a859fdb95e81a8097'
+RADIO10='3621f8d558d21290362164a16250803040d3490307566bed498cbf2b2df725e8'
 INPUT9='d64c3250f02267236420da2299c07398baa709bbb0c8f30e09ebc19631c551fe'
 BT='/application/bt/bthabigp.exe'
 BT7='d154dc50d506e6ecbdef039a07a1ef77f1aa0a8ae57ecd90a034662da85a1202'
@@ -33,7 +39,7 @@ DISPLAY7='fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560'
 INPUT8='b8158d74ed8cb2cc7d4782a762c91090ce632441e742b41bdfe495b6ca05d7b9'
 GROWTH7=1
 DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8}
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6,R8:R7,R9:R8,R10:R9}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -42,7 +48,7 @@ PROJECTION_PIN={
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
-PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
+PROJECTION_PIN[R10]=PROJECTION_PIN[R9]=PROJECTION_PIN[R8]=PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -57,17 +63,36 @@ def checksum(blob):
     return sha256(blob).hexdigest()
 
 
+def sizing10():
+    from oasis88_package import DOC
+    source=(DOC/'oasis91/a011-r10-sizing.json').read_bytes().replace(b'\r\n',b'\n')
+    assert checksum(source)=='96c36aa05f544df2464e5384450e8293a8117c2b1dcca30b3f0bc7210f2d2025'
+    report=json.loads(source)
+    assert report['version']==R10 and not any(report[k] for k in ('physical','release','installed','staged'))
+    return report
+
+
 def verify_handoff(raw,version=R6):
-    if version not in (R6,R7,R8,R9):
+    if version not in (R6,R7,R8,R9,R10):
         raise ValueError('matched handoff release required')
     size,pin=(33280,DISPLAY7) if version in (R7,R8,R9) else (33280,DISPLAY)
+    if version==R10:size,pin=33792,DISPLAY10
     assert len(raw)==size and checksum(raw)==pin
     assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
 
 
 def check_delta(version,profile,before,after,changed):
     display=version==R6
-    if version==R9:
+    if version==R10:
+        assert profile in PROFILES
+        driver,screen=PREFIX+'i30usb.dll',PREFIX+'i30nav.dll'
+        assert before['files'][driver]==INPUT9 and before['files'][screen]==DISPLAY7
+        updates={driver:INPUT10,screen:DISPLAY10}
+        if profile=='enhanced':
+            assert before['files'][BT]==BT8
+            updates[RADIO]=RADIO10
+        assert set(updates)==changed and after['files']==before['files']|updates
+    elif version==R9:
         assert profile in PROFILES
         driver=PREFIX+'i30usb.dll'
         assert changed=={driver} and before['files'][driver]==INPUT8
@@ -89,12 +114,15 @@ def check_delta(version,profile,before,after,changed):
     else:
         assert changed=={PREFIX+('i30nav.dll' if display else 'i30usb.dll')}
     assert all(after[k]==before[k] for k in ('rollback','rollback_pins','changes','retained'))
-    extra=1 if version==R8 else GROWTH7 if version==R7 else 2 if display else 0
+    extra=3 if version==R10 else 1 if version==R8 else GROWTH7 if version==R7 else 2 if display else 0
     assert after['owned_clusters']==before['owned_clusters']+extra
     # In enhanced mode the peak precedes the last owned files. The
     # conditional rollback no longer contains any of the six owned files.
     shifts=dict(install=extra if profile=='base' else 0,before_release=extra,
                 no_release=extra,conditional_restore=0)
+    if version==R10 and profile=='enhanced':
+        # Guarded AV grows by one cluster, replaced by stock on rollback.
+        shifts.update(install=1,before_release=4)
     assert before['stages'].keys()==after['stages'].keys()==shifts.keys()
     for stage,shift in shifts.items():
         prior=before['stages'][stage]
@@ -102,13 +130,17 @@ def check_delta(version,profile,before,after,changed):
 
 
 def integration(version=VERSION):
-    shared,checks=a011_receiver(handoff=version in (R6,R7,R8,R9),r7=version in (R7,R8,R9),
-                               r8=version in (R8,R9),r9=version==R9)
+    shared,checks=a011_receiver(handoff=version in (R6,R7,R8,R9,R10),r7=version in (R7,R8,R9,R10),
+                               r8=version in (R8,R9,R10),r9=version in (R9,R10),
+                               swipe=version==R10,retry=version==R10)
+    if version==R10:
+        assert checksum(shared['i30usb.dll'])==INPUT10
+        assert checks['composition']==sizing10()['sources']
     if version==R9:
         assert checks['composition']['ce_aa_projection.c']=='b6e1bf7a4aa724e02be0eeefa84f658504bab178164cd3076f889fe1470e1a77'
     if version in (R7,R8,R9):
         assert checksum(shared['i30usb.dll'])==(INPUT9 if version==R9 else INPUT8 if version==R8 else INPUT7) and checks['composition']
-    if version in (R6,R7,R8,R9):
+    if version in (R6,R7,R8,R9,R10):
         verify_handoff(shared['i30nav.dll'],version)
         checks['display']=['route62','transition83','present109']
     assert not any(checks[k] for k in ('release','physical','installed'))
@@ -141,12 +173,18 @@ def assemble(profile,original,shared,version=VERSION):
     assert stock|hashes(base)==source and hashes(base).keys()==changed|OWNED
     patches=shared.copy()
     if enhanced:
-        if version in (R8,R9):
+        if version in (R8,R9,R10):
             from check_a011_bt_owner import blobs
             previous,patched=blobs()
             assert checksum(previous)==source[BT]==BT7 and checksum(patched)==BT8
             assert len(patched)==len(previous)==646656
             patches[BT]=patched
+        if version==R10:
+            from check_a011_radio import blobs as radio_blobs
+            radio,guarded,nav,bt=radio_blobs()
+            assert checksum(radio)==source[RADIO]==RADIO9 and checksum(guarded)==RADIO10
+            assert checksum(nav)==UI and checksum(bt)==BT8 and len(guarded)==635904
+            patches[RADIO]=guarded
         padded=FOOTER[0].read_bytes()
         assert checksum(padded)==FOOTER[1] and not any(padded[6205952:])
         patches[NAV]=padded[:6205952]
@@ -222,7 +260,7 @@ def build(version=VERSION):
     jobs={p:assemble(p,original,shared,version) for p in PROFILES}
     if version in PREVIOUS:
         from check_a011_readback import record as prior_record
-        assert checks['sizes']['i30usb.dll']==(253440 if version in (R8,R9) else 252928 if version==R7 else 252416)
+        assert checks['sizes']['i30usb.dll']==(254464 if version==R10 else 253440 if version in (R8,R9) else 252928 if version==R7 else 252416)
         for profile,(_,expected,meta) in jobs.items():
             old=prior_record(profile,PREVIOUS[version])
             prior=folder(profile,PREVIOUS[version])/'installed.json'
@@ -231,6 +269,13 @@ def build(version=VERSION):
             assert previous.keys()==expected.keys()
             check_delta(version,profile,old,json.loads(json.dumps(meta)),
                         {k for k in expected if expected[k]!=previous[k]})
+    if version==R10:
+        plan=sizing10()
+        assert plan['sizes']==checks['sizes']
+        for profile,(pair,_,row) in jobs.items():
+            previous=plan['profiles'][profile]
+            assert previous['stages']==row['stages'] and row['owned_clusters']==previous['owned_clusters']==5723
+            assert previous['archive_bytes']==list(map(len,pair))
     source=inventory(OEM)
     profiles={}
     for p,(pair,expected,record) in jobs.items():
@@ -241,7 +286,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8,'--pc-r9':R9}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7,'--pc-r8':R8,'--pc-r9':R9,'--pc-r10':R10}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))

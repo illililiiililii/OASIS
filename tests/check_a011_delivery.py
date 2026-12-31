@@ -1,11 +1,11 @@
-"""Read-only R7 through R9 inventory review. No removable drive or publication path."""
+"""Read-only R7 through R10 inventory review. No removable drive or publication path."""
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath
 import shutil
 import sys
 
-from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7,R8,R9
+from check_a011_archive import APP,HOME,ROOT,ROLES,CHECKSUMS,_local,_regular,record,R6,R7,R8,R9,R10
 from check_a011_readback import DOC
 from oasis91_archive import run as kits
 
@@ -59,11 +59,15 @@ INVENTORY8='7d2a20f498f6f3ecb734854839afc025552f60ee7ad9441dc6a8238a2133a3e3'
 INVENTORY9='4a1e5e2b41cf44452ff664ce3fce5ad23446fa501055c655162a1b5291f973bf'
 
 
-def review(*,r8=False,r9=False):
-    if r8 and r9:raise ValueError('select one inventory')
+INVENTORY10='71c2a1f34743be481484e4cdeabbe7852a51b402a557569e108de54962a5f674'
+
+
+def review(*,r8=False,r9=False,r10=False):
+    if sum((r8,r9,r10))>1:raise ValueError('select one inventory')
     if not __debug__ or ROOT.parent!=HOME.parent/'astra92':
         raise ValueError('fixed local workspace only')
-    version,prior,pin=(R9,R8,INVENTORY9) if r9 else (R8,R7,INVENTORY8) if r8 else (R7,R6,INVENTORY)
+    version,prior,pin=((R10,R9,INVENTORY10) if r10 else (R9,R8,INVENTORY9) if r9 else
+                       (R8,R7,INVENTORY8) if r8 else (R7,R6,INVENTORY))
     raw=(DOC/'oasis91'/(version.lower()+'-inventory.json')).read_bytes().replace(b'\r\n',b'\n')
     assert sha256(raw).hexdigest()==pin
     plan=json.loads(raw)
@@ -89,5 +93,5 @@ def review(*,r8=False,r9=False):
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--r8'],['--r9']):raise ValueError('local PC inventory only')
-    print(json.dumps(review(r8=sys.argv[1:]==['--r8'],r9=sys.argv[1:]==['--r9']),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['--r8'],['--r9'],['--r10']):raise ValueError('local PC inventory only')
+    print(json.dumps(review(r8=sys.argv[1:]==['--r8'],r9=sys.argv[1:]==['--r9'],r10=sys.argv[1:]==['--r10']),indent=2,allow_nan=False))

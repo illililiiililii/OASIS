@@ -1,0 +1,99 @@
+{
+  "version": "A011-R10",
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "staged": false,
+  "profiles": {
+    "base": {
+      "owned_clusters": 5723,
+      "stages": {
+        "install": {
+          "peak": 326405,
+          "margin": 1273
+        },
+        "before_release": {
+          "peak": 326395,
+          "margin": 1283
+        },
+        "no_release": {
+          "peak": 329120,
+          "margin": -1442
+        },
+        "conditional_restore": {
+          "peak": 323397,
+          "margin": 4281
+        }
+      },
+      "changed": [
+        "/application/navi/i30nav.dll",
+        "/application/navi/i30usb.dll"
+      ],
+      "archive_bytes": [
+        2408,
+        7476226
+      ],
+      "growth": {
+        "install": 3,
+        "before_release": 3,
+        "no_release": 3,
+        "conditional_restore": 0
+      }
+    },
+    "enhanced": {
+      "owned_clusters": 5723,
+      "stages": {
+        "install": {
+          "peak": 323428,
+          "margin": 4250
+        },
+        "before_release": {
+          "peak": 321943,
+          "margin": 5735
+        },
+        "no_release": {
+          "peak": 329126,
+          "margin": -1448
+        },
+        "conditional_restore": {
+          "peak": 323403,
+          "margin": 4275
+        }
+      },
+      "changed": [
+        "/application/av/gddmedia.exe",
+        "/application/navi/i30nav.dll",
+        "/application/navi/i30usb.dll"
+      ],
+      "archive_bytes": [
+        2920,
+        14314885
+      ],
+      "growth": {
+        "install": 1,
+        "before_release": 4,
+        "no_release": 3,
+        "conditional_restore": 0
+      }
+    }
+  },
+  "sources": {
+    "ce_aa_projection.c": "485cf338e6b070e015d3ca16fe80f0f8ae08f5e982a2f72742cb30c60f7a10a6",
+    "ce_aa_native_display.cpp": "c8e85a4a51f1d686a6ebcd9ee6503f3881a3d6fbcacc37c7561202687d9914d8",
+    "ce_aa_video.c": "a9c58d65ebfbe1e572f646ae6833af6ce02cee33cb4d99417bb3203836ba0279",
+    "experiments/touch_read.inc": "f47863de5c8a27baa699b99bd7df61137b0fbcbd4e41cbf0b1dd8536c5a5f27f",
+    "ce_wave.c": "cf6e34b4d488256e47311be420e0495a61a54d3038f1cff6ab9b9af86b854f27",
+    "experiments/guide_retry.inc": "91761dd70c4bb1b5c4da8a65802a23b8f39578e9201f71f3b87eb702ed5fa1d9",
+    "experiments/touch_swipe.h": "917b6854abe441e89e7e0e9ece66769fc67b15f4630e26eb1162ae154bb6f164"
+  },
+  "sizes": {
+    "i30usb.dll": 254464,
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792
+  },
+  "modules": {
+    "i30aa.exe": "8407d0dc2705796397c0f9adf42a2b84eaa668ce99c87e63f098fd842572035f",
+    "i30nav.dll": "2edcd96d3bb46234aeacf846023075606d335ff72df32e8282827e24c492fd48",
+    "i30usb.dll": "7eba8815b79d7b5514ffa9ea5c9b241031e86e2a3794d73808b58b88ecab1605"
+  }
+}

@@ -2,7 +2,7 @@
 import json
 import sys
 
-from check_a011_pair import folder, HOME, VERSION, R4, R5, R6, R7, R8, R9, PROFILES, selection, OWNED
+from check_a011_pair import folder, HOME, VERSION, R4, R5, R6, R7, R8, R9, R10, PROFILES, selection, OWNED
 from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
@@ -24,7 +24,7 @@ def verify_release(path,proof,trace,version=VERSION):
     expected={k:proof[k] for k in ('events','until')}
     events=proof['events']
     if (version not in REVISIONS or set(events)!=OWNED or
-            sum(v['clusters'] for v in events.values())!=(5720 if version in (R8,R9) else 5719 if version==R7 else 5718 if version==R6 else 5716) or
+            sum(v['clusters'] for v in events.values())!=(5723 if version==R10 else 5720 if version in (R8,R9) else 5719 if version==R7 else 5718 if version==R6 else 5716) or
             proof['until']!=max(max(v['fat1'],v['fat2']) for v in events.values())):
         raise ValueError('incomplete A011 release')
     from oasis_a011_release import require_chains
@@ -91,7 +91,7 @@ def run(profile,action,version=VERSION,cycle='cycle1'):
     preflight=action=='preflight' and cycle=='cycle2'
     if (not __debug__ or version not in REVISIONS or profile not in PROFILES or
             cycle not in ('cycle1','cycle2') or (not preflight and
-            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5,R6,R7,R8,R9))))):
+            (action not in ORDER or (cycle=='cycle2' and version not in (R4,R5,R6,R7,R8,R9,R10))))):
         raise ValueError('one named PC profile and one normal menu step required')
     dest=HOME/f'{version}-{profile}-{cycle}'
     if dest.resolve()!=dest or (not preflight and (
