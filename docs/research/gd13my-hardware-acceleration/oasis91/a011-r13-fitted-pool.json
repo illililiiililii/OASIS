@@ -1,0 +1,1071 @@
+{
+  "physical": false,
+  "release": false,
+  "version": "A011-R13",
+  "receipts": {
+    "first": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+    "applied": "eda23d1731514c0b76099e99d802605beb0a1952e8031f5f53c73c4c0e8efeaa",
+    "cold": "cb87ab439ddb6be14dc1c8af80ff8f32d17ffd7cd0de9060a0ebd797b0ac3d04",
+    "second": "c50c443bc1d251ac6d758ed50183657be140da819617bd4d7340b6e16d98b3a7"
+  },
+  "assumption": "fixed gaps and upper regions fitted to four archived transitions",
+  "order": [
+    "/application/bgnavi.bmp",
+    "/application/ucomh_new.exe",
+    "/application/av/gddmedia.exe",
+    "/application/av/libsystem.dll",
+    "/application/av/libvideo.dll",
+    "/application/av/rbmedia_lit.gcf",
+    "/application/bt/bthabigp.exe",
+    "/application/bt/dhabiggui_lit.gcf",
+    "/application/navi/gddnavi.exe",
+    "/application/navi/lccode_korean_lit.lcs",
+    "/application/navi/nfdnavigui_lit.gcf",
+    "/application/navi/resource.rsc",
+    "/application/navi/i30ddraw.dll",
+    "/application/navi/i30aa.exe",
+    "/application/navi/i30nav.dll",
+    "/application/navi/i30usb.dll",
+    "/application/navi/i30sf9.dll",
+    "/application/navi/i30lc50.dll"
+  ],
+  "undo": [
+    "/application/bgnavi.bmp",
+    "/application/ucomh_new.exe",
+    "/application/av/gddmedia.exe",
+    "/application/av/libsystem.dll",
+    "/application/av/libvideo.dll",
+    "/application/av/rbmedia_lit.gcf",
+    "/application/bt/bthabigp.exe",
+    "/application/bt/dhabiggui_lit.gcf",
+    "/application/navi/gddnavi.exe",
+    "/application/navi/lccode_korean_lit.lcs",
+    "/application/navi/nfdnavigui_lit.gcf",
+    "/application/navi/resource.rsc"
+  ],
+  "up": {
+    "/application/bgnavi.bmp": 1501,
+    "/application/ucomh_new.exe": 969,
+    "/application/av/gddmedia.exe": 1242,
+    "/application/av/libsystem.dll": 54,
+    "/application/av/libvideo.dll": 82,
+    "/application/av/rbmedia_lit.gcf": 152767,
+    "/application/bt/bthabigp.exe": 1263,
+    "/application/bt/dhabiggui_lit.gcf": 32454,
+    "/application/navi/gddnavi.exe": 12121,
+    "/application/navi/lccode_korean_lit.lcs": 123,
+    "/application/navi/nfdnavigui_lit.gcf": 89684,
+    "/application/navi/resource.rsc": 2339,
+    "/application/navi/i30ddraw.dll": 15,
+    "/application/navi/i30aa.exe": 32,
+    "/application/navi/i30nav.dll": 66,
+    "/application/navi/i30usb.dll": 498,
+    "/application/navi/i30sf9.dll": 3346,
+    "/application/navi/i30lc50.dll": 1767
+  },
+  "down": {
+    "/application/bgnavi.bmp": 1501,
+    "/application/ucomh_new.exe": 967,
+    "/application/av/gddmedia.exe": 1223,
+    "/application/av/libsystem.dll": 52,
+    "/application/av/libvideo.dll": 80,
+    "/application/av/rbmedia_lit.gcf": 152767,
+    "/application/bt/bthabigp.exe": 1256,
+    "/application/bt/dhabiggui_lit.gcf": 37934,
+    "/application/navi/gddnavi.exe": 8918,
+    "/application/navi/lccode_korean_lit.lcs": 123,
+    "/application/navi/nfdnavigui_lit.gcf": 94610,
+    "/application/navi/resource.rsc": 2339
+  },
+  "existing": {
+    "/model.bin": 1,
+    "/application/bgnavi.bmp": 1501,
+    "/application/systemcfg.xml": 3,
+    "/application/ucomh_new.exe": 967,
+    "/shared/celog.dll": 35,
+    "/shared/ewclass.dll": 140,
+    "/shared/gfile.dll": 73,
+    "/shared/graphics.dll": 201,
+    "/shared/hmi.dll": 75,
+    "/shared/osapi.dll": 28,
+    "/shared/zlibce600.dll": 121,
+    "/application/av/cdpcore.exe": 44,
+    "/application/av/gddmedia.exe": 1223,
+    "/application/av/libaux.dll": 13,
+    "/application/av/libbackup.dll": 17,
+    "/application/av/libcdp.dll": 144,
+    "/application/av/libclock.dll": 26,
+    "/application/av/libcomm.dll": 20,
+    "/application/av/libcubis.dll": 112,
+    "/application/av/libdatc.dll": 36,
+    "/application/av/libdmb.dll": 44,
+    "/application/av/libipod.dll": 58,
+    "/application/av/libmmcodec.dll": 1134,
+    "/application/av/libpgs.dll": 20,
+    "/application/av/libradio.dll": 51,
+    "/application/av/libsound.dll": 28,
+    "/application/av/libsystem.dll": 52,
+    "/application/av/libusb.dll": 272,
+    "/application/av/libvideo.dll": 80,
+    "/application/av/rbmedia_lit.gcf": 152767,
+    "/application/bt/btdb.dll": 67,
+    "/application/bt/bthabigp.exe": 1256,
+    "/application/bt/bt_hcs_helper.dat": 5,
+    "/application/bt/dhabiggui_lit.gcf": 37934,
+    "/application/bt/gddpcomh.exe": 72,
+    "/application/bt/sqlite.dll": 571,
+    "/application/bt/timbre_param.dat": 1,
+    "/application/navi/an100_3d.mst": 348,
+    "/application/navi/app_3d.iaf": 1107,
+    "/application/navi/drfish.exe": 1190,
+    "/application/navi/gddnavi.exe": 8918,
+    "/application/navi/graphics.dll": 332,
+    "/application/navi/hcstbase.dll": 72,
+    "/application/navi/hcstctrl.dll": 88,
+    "/application/navi/hm_city.mst": 7,
+    "/application/navi/itaskmgr.exe": 58,
+    "/application/navi/knavi_3d.inf": 4,
+    "/application/navi/lccode_korean_lit.lcs": 123,
+    "/application/navi/mafx.dll": 79,
+    "/application/navi/md_3d.xml": 2,
+    "/application/navi/mnsearch_dll.dll": 1123,
+    "/application/navi/mozen.db": 59,
+    "/application/navi/mozen.dll": 831,
+    "/application/navi/nfdnavigui_lit.gcf": 94610,
+    "/application/navi/posinfo.txt": 7,
+    "/application/navi/resource.rsc": 2339,
+    "/application/navi/safplayer.exe": 376,
+    "/application/navi/zlibce.dll": 190,
+    "/application/navi/zlibce600.dll": 121,
+    "/application/tdmb/ensemble_bak.bin": 13,
+    "/application/tdmb/gddtdmb.exe": 1323,
+    "/application/tpeg/datadec.dll": 86,
+    "/application/tpeg/devauth_4_hmc.dll": 9,
+    "/application/tpeg/ensembletpg_bak.bin": 13,
+    "/application/tpeg/terminalcert.dll": 21,
+    "/application/tpeg/tpeghandler.exe": 154,
+    "/application/tpeg/tpegloader.exe": 458,
+    "/application/tpeg/zlib_fortpeg.dll": 191,
+    "/application/asr/mediazen/asr/costs.1024.bin": 18,
+    "/application/asr/mediazen/asr/laser.cfg": 3,
+    "/application/asr/mediazen/asr/monophones.unsorted.bin": 1,
+    "/application/asr/mediazen/asr/trans.1024.bin": 17,
+    "/application/asr/mediazen/bin/festkasr_11k.dll": 499,
+    "/application/asr/mediazen/bin/festkg2pl.dll": 210,
+    "/application/asr/mediazen/bin/festklasermz_11k.dll": 70,
+    "/application/asr/mediazen/bin/festkutilv4_11k.dll": 116,
+    "/application/asr/mediazen/bin/flsearch.dll": 29,
+    "/application/asr/mediazen/bin/gddvoicehandler.exe": 300,
+    "/application/asr/mediazen/bin/sif.environment": 3,
+    "/application/asr/mediazen/bin/sre2celib_11k.dll": 734,
+    "/application/asr/mediazen/bin/tima.exe": 284,
+    "/application/asr/mediazen/bin/vhresdll.dll": 2432,
+    "/application/asr/mediazen/asr/estkdb/cc1.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/cc1_256.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/cc3.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/cc3_256.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/cv.bin": 1,
+    "/application/asr/mediazen/asr/estkdb/dctmatrix.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/earmodel.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/filter_wind.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/fp_dctmat.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/global_cms": 1,
+    "/application/asr/mediazen/asr/estkdb/hamming_wind.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/hanning_wind.dat": 4,
+    "/application/asr/mediazen/asr/estkdb/hanning_wind_256.dat": 2,
+    "/application/asr/mediazen/asr/estkdb/lochan.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/melidctbasis.dat": 5,
+    "/application/asr/mediazen/asr/estkdb/melidctbasis_256.dat": 5,
+    "/application/asr/mediazen/asr/estkdb/mel_filt.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/mel_filt_256.dat": 2,
+    "/application/asr/mediazen/asr/estkdb/mel_filt_25fb.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/ss1.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/ss1_256.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/ss3.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/ss3_256.dat": 1,
+    "/application/asr/mediazen/asr/estkdb/weights.dat": 3,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/config.estk": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/cv.bin": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/dtree": 67,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/commonkb/iamh": 4083,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.bak": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/condigit.voc": 2,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.bfsn": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-dialcode.fsn": 3,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.bfsn": 1,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-numbercode.fsn": 2,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-randomcode.fsn": 5,
+    "/application/asr/mediazen/asr/estkdb/kbdigit/domainkb/phone-numbercall-zipcode.fsn": 9
+  },
+  "original": [
+    [
+      [
+        322422,
+        393216
+      ]
+    ],
+    322421,
+    {
+      "/application/bgnavi.bmp": [
+        [
+          5,
+          1506
+        ]
+      ],
+      "/application/av/gddmedia.exe": [
+        [
+          11480,
+          12703
+        ]
+      ],
+      "/application/av/libsystem.dll": [
+        [
+          14408,
+          14460
+        ]
+      ],
+      "/application/av/libvideo.dll": [
+        [
+          14732,
+          14812
+        ]
+      ],
+      "/application/av/rbmedia_lit.gcf": [
+        [
+          14812,
+          167579
+        ]
+      ],
+      "/application/bt/bthabigp.exe": [
+        [
+          167647,
+          168903
+        ]
+      ],
+      "/application/bt/dhabiggui_lit.gcf": [
+        [
+          168908,
+          206842
+        ]
+      ],
+      "/application/navi/gddnavi.exe": [
+        [
+          210133,
+          219051
+        ]
+      ],
+      "/application/navi/lccode_korean_lit.lcs": [
+        [
+          219613,
+          219736
+        ]
+      ],
+      "/application/navi/nfdnavigui_lit.gcf": [
+        [
+          221831,
+          316441
+        ]
+      ],
+      "/application/navi/resource.rsc": [
+        [
+          316448,
+          318787
+        ]
+      ]
+    }
+  ],
+  "models": [
+    {
+      "pool": null,
+      "observed": {
+        "/application/bgnavi.bmp": [
+          [
+            322422,
+            1501
+          ]
+        ],
+        "/application/ucomh_new.exe": [
+          [
+            323923,
+            969
+          ]
+        ],
+        "/application/av/gddmedia.exe": [
+          [
+            324892,
+            1242
+          ]
+        ],
+        "/application/av/libsystem.dll": [
+          [
+            326134,
+            54
+          ]
+        ],
+        "/application/av/libvideo.dll": [
+          [
+            326188,
+            82
+          ]
+        ],
+        "/application/av/rbmedia_lit.gcf": [
+          [
+            326270,
+            66946
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            83045
+          ]
+        ],
+        "/application/bt/bthabigp.exe": [
+          [
+            97777,
+            1263
+          ]
+        ],
+        "/application/bt/dhabiggui_lit.gcf": [
+          [
+            99040,
+            32454
+          ]
+        ],
+        "/application/navi/gddnavi.exe": [
+          [
+            131494,
+            12121
+          ]
+        ],
+        "/application/navi/lccode_korean_lit.lcs": [
+          [
+            143615,
+            123
+          ]
+        ],
+        "/application/navi/nfdnavigui_lit.gcf": [
+          [
+            143738,
+            23841
+          ],
+          [
+            167647,
+            1256
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            17612
+          ]
+        ],
+        "/application/navi/resource.rsc": [
+          [
+            239443,
+            2339
+          ]
+        ],
+        "/application/navi/i30ddraw.dll": [
+          [
+            241782,
+            15
+          ]
+        ],
+        "/application/navi/i30aa.exe": [
+          [
+            241797,
+            32
+          ]
+        ],
+        "/application/navi/i30nav.dll": [
+          [
+            241829,
+            66
+          ]
+        ],
+        "/application/navi/i30usb.dll": [
+          [
+            241895,
+            498
+          ]
+        ],
+        "/application/navi/i30sf9.dll": [
+          [
+            242393,
+            3346
+          ]
+        ],
+        "/application/navi/i30lc50.dll": [
+          [
+            245739,
+            1767
+          ]
+        ]
+      }
+    },
+    {
+      "pool": [
+        [
+          5,
+          1506
+        ],
+        [
+          1510,
+          2476
+        ],
+        [
+          11480,
+          12703
+        ],
+        [
+          14408,
+          14460
+        ],
+        [
+          14732,
+          167579
+        ],
+        [
+          167647,
+          168903
+        ],
+        [
+          168908,
+          206842
+        ],
+        [
+          210133,
+          219051
+        ],
+        [
+          219613,
+          219736
+        ],
+        [
+          221831,
+          262400
+        ],
+        [
+          264448,
+          316441
+        ],
+        [
+          316448,
+          318787
+        ],
+        [
+          322420,
+          322421
+        ],
+        [
+          322422,
+          393216
+        ],
+        [
+          394624,
+          394651
+        ],
+        [
+          394752,
+          395693
+        ]
+      ],
+      "observed": {
+        "/application/bgnavi.bmp": [
+          [
+            1510,
+            966
+          ],
+          [
+            241782,
+            535
+          ]
+        ],
+        "/application/ucomh_new.exe": [
+          [
+            242317,
+            967
+          ]
+        ],
+        "/application/av/gddmedia.exe": [
+          [
+            243284,
+            1223
+          ]
+        ],
+        "/application/av/libsystem.dll": [
+          [
+            244507,
+            52
+          ]
+        ],
+        "/application/av/libvideo.dll": [
+          [
+            244559,
+            80
+          ]
+        ],
+        "/application/av/rbmedia_lit.gcf": [
+          [
+            244639,
+            17761
+          ],
+          [
+            264448,
+            51993
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            1501
+          ],
+          [
+            324892,
+            68324
+          ],
+          [
+            394624,
+            27
+          ],
+          [
+            394752,
+            941
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            7104
+          ]
+        ],
+        "/application/bt/bthabigp.exe": [
+          [
+            21836,
+            1256
+          ]
+        ],
+        "/application/bt/dhabiggui_lit.gcf": [
+          [
+            23092,
+            37934
+          ]
+        ],
+        "/application/navi/gddnavi.exe": [
+          [
+            61026,
+            8918
+          ]
+        ],
+        "/application/navi/lccode_korean_lit.lcs": [
+          [
+            69944,
+            123
+          ]
+        ],
+        "/application/navi/nfdnavigui_lit.gcf": [
+          [
+            70067,
+            94610
+          ]
+        ],
+        "/application/navi/resource.rsc": [
+          [
+            164677,
+            2339
+          ]
+        ]
+      }
+    },
+    {
+      "pool": [
+        [
+          5,
+          1506
+        ],
+        [
+          1510,
+          2476
+        ],
+        [
+          11480,
+          12703
+        ],
+        [
+          14408,
+          14460
+        ],
+        [
+          14732,
+          167579
+        ],
+        [
+          167647,
+          168903
+        ],
+        [
+          168908,
+          206842
+        ],
+        [
+          210133,
+          219051
+        ],
+        [
+          219613,
+          219736
+        ],
+        [
+          221831,
+          262400
+        ],
+        [
+          264448,
+          316441
+        ],
+        [
+          316448,
+          318787
+        ],
+        [
+          322420,
+          322421
+        ],
+        [
+          322422,
+          393216
+        ],
+        [
+          394624,
+          394652
+        ],
+        [
+          394752,
+          395694
+        ]
+      ],
+      "observed": {
+        "/application/bgnavi.bmp": [
+          [
+            1510,
+            966
+          ],
+          [
+            167016,
+            535
+          ]
+        ],
+        "/application/ucomh_new.exe": [
+          [
+            167551,
+            28
+          ],
+          [
+            167647,
+            941
+          ]
+        ],
+        "/application/av/gddmedia.exe": [
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            927
+          ]
+        ],
+        "/application/av/libsystem.dll": [
+          [
+            169835,
+            54
+          ]
+        ],
+        "/application/av/libvideo.dll": [
+          [
+            169889,
+            82
+          ]
+        ],
+        "/application/av/rbmedia_lit.gcf": [
+          [
+            169971,
+            36871
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            20486
+          ],
+          [
+            243284,
+            19116
+          ],
+          [
+            264448,
+            51993
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            12920
+          ]
+        ],
+        "/application/bt/bthabigp.exe": [
+          [
+            335342,
+            1263
+          ]
+        ],
+        "/application/bt/dhabiggui_lit.gcf": [
+          [
+            336605,
+            32454
+          ]
+        ],
+        "/application/navi/gddnavi.exe": [
+          [
+            369059,
+            12121
+          ]
+        ],
+        "/application/navi/lccode_korean_lit.lcs": [
+          [
+            381180,
+            123
+          ]
+        ],
+        "/application/navi/nfdnavigui_lit.gcf": [
+          [
+            381303,
+            11913
+          ],
+          [
+            394624,
+            28
+          ],
+          [
+            394752,
+            942
+          ],
+          [
+            5,
+            1501
+          ],
+          [
+            11480,
+            1223
+          ],
+          [
+            14408,
+            52
+          ],
+          [
+            14732,
+            74025
+          ]
+        ],
+        "/application/navi/resource.rsc": [
+          [
+            88757,
+            2339
+          ]
+        ],
+        "/application/navi/i30ddraw.dll": [
+          [
+            91096,
+            15
+          ]
+        ],
+        "/application/navi/i30aa.exe": [
+          [
+            91111,
+            32
+          ]
+        ],
+        "/application/navi/i30nav.dll": [
+          [
+            91143,
+            66
+          ]
+        ],
+        "/application/navi/i30usb.dll": [
+          [
+            91209,
+            498
+          ]
+        ],
+        "/application/navi/i30sf9.dll": [
+          [
+            91707,
+            3346
+          ]
+        ],
+        "/application/navi/i30lc50.dll": [
+          [
+            95053,
+            1767
+          ]
+        ]
+      }
+    },
+    {
+      "pool": [
+        [
+          5,
+          1506
+        ],
+        [
+          1510,
+          2476
+        ],
+        [
+          11480,
+          12703
+        ],
+        [
+          14408,
+          14460
+        ],
+        [
+          14732,
+          167579
+        ],
+        [
+          167647,
+          168903
+        ],
+        [
+          168908,
+          206842
+        ],
+        [
+          210133,
+          219051
+        ],
+        [
+          219613,
+          219736
+        ],
+        [
+          221831,
+          262400
+        ],
+        [
+          264448,
+          316441
+        ],
+        [
+          316448,
+          318787
+        ],
+        [
+          322420,
+          322421
+        ],
+        [
+          322422,
+          393216
+        ],
+        [
+          394624,
+          394653
+        ],
+        [
+          394752,
+          395695
+        ],
+        [
+          489984,
+          490061
+        ],
+        [
+          490112,
+          500426
+        ]
+      ],
+      "observed": {
+        "/application/bgnavi.bmp": [
+          [
+            1510,
+            966
+          ],
+          [
+            91096,
+            535
+          ]
+        ],
+        "/application/ucomh_new.exe": [
+          [
+            91631,
+            967
+          ]
+        ],
+        "/application/av/gddmedia.exe": [
+          [
+            92598,
+            1223
+          ]
+        ],
+        "/application/av/libsystem.dll": [
+          [
+            93821,
+            52
+          ]
+        ],
+        "/application/av/libvideo.dll": [
+          [
+            93873,
+            80
+          ]
+        ],
+        "/application/av/rbmedia_lit.gcf": [
+          [
+            93953,
+            73598
+          ],
+          [
+            168588,
+            315
+          ],
+          [
+            168908,
+            37934
+          ],
+          [
+            210133,
+            8918
+          ],
+          [
+            219613,
+            123
+          ],
+          [
+            221831,
+            31879
+          ]
+        ],
+        "/application/bt/bthabigp.exe": [
+          [
+            253710,
+            1256
+          ]
+        ],
+        "/application/bt/dhabiggui_lit.gcf": [
+          [
+            254966,
+            7434
+          ],
+          [
+            264448,
+            30500
+          ]
+        ],
+        "/application/navi/gddnavi.exe": [
+          [
+            294948,
+            8918
+          ]
+        ],
+        "/application/navi/lccode_korean_lit.lcs": [
+          [
+            303866,
+            123
+          ]
+        ],
+        "/application/navi/nfdnavigui_lit.gcf": [
+          [
+            303989,
+            12452
+          ],
+          [
+            316448,
+            2339
+          ],
+          [
+            322420,
+            1
+          ],
+          [
+            322422,
+            70794
+          ],
+          [
+            394624,
+            29
+          ],
+          [
+            394752,
+            943
+          ],
+          [
+            489984,
+            77
+          ],
+          [
+            490112,
+            7975
+          ]
+        ],
+        "/application/navi/resource.rsc": [
+          [
+            498087,
+            2339
+          ]
+        ]
+      }
+    }
+  ]
+}
