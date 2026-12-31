@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 기본형 정상 복원 적용 Verified, 순정 119/119. 01:50:17 시작한 base restore-cold는 astra92/a011-r12-base-restore-cold.out 및 .err 확인.
+
 - 기본형 R12 restore-prepared 검산 1f57d631, 설정 18개 중 기존 GPS 로그만 변경. 01:46:48 restore-applied 시작. 버전 알림 후보 고부하 21조건 대조 완료.
 
 - version_event 지연 ARM 인증·음향 4경로 검증. 설치 예산은 수신기 498클러스터로 재산정. R12 실제 설치와 복원은 기존 497 기준 그대로 유지.

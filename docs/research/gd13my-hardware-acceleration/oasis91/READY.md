@@ -491,3 +491,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 
 - check_a011_cycle base install-prepared / install-applied / install-cold A011-R12 cycle1 각각 Verified. [check_a011_install_receipt base A011-R12](a011-r12-base-install.json)로 세 단계 저널, 메뉴 및 미디어를 검산했다. 순정 119개에서 설치 125개, 18개 설정 파일 중 GPS 로그만 변경. 완료 표식 제거 이후 21개 쓰기 명령을 끝까지 보존했다.
 - 콜드부팅에서 APP 추가 쓰기 0, FAT 검사 자료와 미디어 구간 모두 적용 직후와 동일. 미디어 시작 14,812, 길이 152,767클러스터 한 구간, APP 잔여 67,791클러스터. 가상 CE 실제 메뉴의 Android Auto 진입 버튼을 확인했다. 순정 복원은 대기. MatchedA011R12Base26은 이 설치본의 저널을 사용한다.
+
+### 1월 1일 · R12 기본형 복원 적용과 개선형 복원 배치의 차이
+
+- check_a011_cycle base restore-prepared / restore-applied A011-R12 cycle1 검산 통과. 순정 119개 차이 0, 설정 18개 중 GPS 로그만 변경. 소유 파일 6개 5723클러스터가 양쪽 FAT에서 명령 115까지 반환됐다. 완료 표식 이후 21개 명령 유지. 콜드부팅 별도 확인 중.
+- [check_a011_restored_sectors --profiles](a011-r12-restore-profiles.json). 두 정상 복원 적용 영수증과 원시 저널을 고정해 읽기 전용 비교. 파일 체인 107개 동일, 12개 이동. 기본형과 개선형 순으로 RBMedia는 1·12구간, 후방 그림 674가 걸친 1501개 클러스터는 각각 166078·20335에서 시작해 단일 구간이고 내용이 같다. 지도 GUI는 4·1구간으로 반대 방향이다. 이번 한 회의 배치 차이만으로 지연 또는 반복 누적을 확정하지 않는다.
+- 파일 소유량은 양쪽 모두 322390클러스터. 빈 공간과 파일 소유가 바뀐 곳은 양방향 각각 40845개. 바이트까지 달라진 수는 40844·40840이다. 같은 내용의 1개·5개를 별도로 계수하여 할당 누적 오판을 방지했다. 기존 섹터 검사 3건 통과.

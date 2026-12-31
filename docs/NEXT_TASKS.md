@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 기본형 restore-cold Verified 이후 check_a011_restore_receipt base A011-R12 실행. 다른 CE가 없을 때만 2216 check_a011_controls --mix-wave 단독. 2215는 보류.
+
 - astra92/a011-r12-base-restore-applied.out과 .err 확인. 정상 검산 뒤 base restore-cold, 원래 R12 복원 후 2216 단독. 미통합 USB 알림 후보에 497클러스터 판정 재사용 금지.
 
 - version_event 장시간 21조건 시험 결과 확인. 다음 통합 시 498클러스터 해제 검증 필요. 원래 기본형 복원 후 2216 단독 진행.

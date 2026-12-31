@@ -19,15 +19,24 @@ PINS={
 R12_PIN='78b53724503f373681df1df8efcb07b21d46e269f5764fd642efa69cd92cbb5f'
 
 
-def load(revision,stock):
-    root=HOME/(revision+'-enhanced-cycle1')
+R12_BASE_PIN='74c699b7ec5ee9b43141a0bf4c21084b169218c4ea19d85debd80309a48016dd'
+
+
+def load(revision,stock,*,profile='enhanced'):
+    if profile=='base' and revision=='A011-R12':
+        expected=R12_BASE_PIN
+    elif profile=='enhanced':
+        expected=(PINS|{'A011-R12':R12_PIN})[revision]
+    else:
+        raise ValueError('unreviewed profile')
+    root=HOME/(revision+'-'+profile+'-cycle1')
     path=root/'restore-applied.json'
     assert path.resolve(strict=True)==path
     report=path.read_bytes()
-    assert sha256(report).hexdigest()==(PINS|{'A011-R12':R12_PIN})[revision]
+    assert sha256(report).hexdigest()==expected
     data=json.loads(report)
-    assert data['version']==revision and data['profile']=='enhanced' and not data['physical']
-    item=record('enhanced',revision)
+    assert data['version']==revision and data['profile']==profile and not data['physical']
+    item=record(profile,revision)
     assert data['pins']==item['pins'] and data['rollback_pins']==item['rollback_pins']
     assert data['seed']['pin']==SEED[1] and ORDER[-2]=='restore-applied'
     js=[SEED]+[(root/phase/'writes.bin',data[phase]['pin']) for phase in ORDER[:-1]]
@@ -118,11 +127,16 @@ def artwork(volume,media):
     return dict(clusters=runs(selected),sha256=pin)
 
 
-def compare(*,r12=False):
+def compare(*,r12=False,profiles=False):
+    if profiles and r12:raise ValueError('one comparison required')
     if not __debug__:raise ValueError('strict PC checks required')
     stock={k:bytes.fromhex(v) for k,v in hashes(read(OEM/'GD13MY',OFFICIAL)).items()}
     pins={'A011-R6':PINS['A011-R6'],'A011-R12':R12_PIN} if r12 else PINS
-    (a,ad,am,af),(b,bd,bm,bf)=[load(k,stock) for k in pins]
+    if profiles:
+        pins={'base':R12_BASE_PIN,'enhanced':R12_PIN}
+        (a,ad,am,af),(b,bd,bm,bf)=[load('A011-R12',stock,profile=k) for k in pins]
+    else:
+        (a,ad,am,af),(b,bd,bm,bf)=[load(k,stock) for k in pins]
     stats=Counter()
     fields=Counter()
     for i in range(0,len(a),512):
@@ -132,15 +146,31 @@ def compare(*,r12=False):
         if key=='directory_to_directory':
             fields.update(directory_differences(a[i:i+512],b[i:i+512]))
     extra={}
-    if r12:
+    if r12 or profiles:
         moved=movements(af,bf)
-        assert sum(x['first'][0]!=x['first'][1] for x in moved)==fields['active_start_low']
+        if r12:
+            assert sum(x['first'][0]!=x['first'][1] for x in moved)==fields['active_start_low']
         extra=dict(artwork674=[artwork(a,am),artwork(b,bm)],moved=moved)
+        if profiles:
+            # Equal contents can mask a change in allocation, e.g. zero-filled
+            # sectors. Count cluster ownership independently of byte changes.
+            old={c for chain in af.values() for c in chain}
+            new={c for chain in bf.values() for c in chain}
+            assert len(old)==len(new)==sum(map(len,af.values()))==sum(map(len,bf.values()))
+            assert not old.intersection(ad) and not new.intersection(bd)
+            assert ad==bd and len(new-old)==len(old-new)
+            assert len(new-old)>=stats['free_to_file'] and len(old-new)>=stats['file_to_free']
+            extra.update(file_clusters=len(old),relocated_allocation_each_way=len(new-old),
+                         identical_bytes_free_to_file=len(new-old)-stats['free_to_file'],
+                         identical_bytes_file_to_free=len(old-new)-stats['file_to_free'])
+            extra.update(version='A011-R12',unchanged_file_chains=len(stock)-len(moved),
+                         more_extents=sum(x['extents'][1]>x['extents'][0] for x in moved),
+                         fewer_extents=sum(x['extents'][1]<x['extents'][0] for x in moved))
     return dict(**extra,physical=False,phase='restore-applied',receipts=pins,stock_members=len(stock),
                 equal_media_runs=am['runs']==bm['runs'],extents=[am['extents'],bm['extents']],
                 same_directory_clusters=ad==bd,changed_sectors=sum(stats.values()),classes=stats,entry_fields=fields)
 
 
 if __name__=='__main__':
-    if sys.argv[1:] not in ([],['--r12']):raise ValueError('fixed PC inputs only')
-    print(json.dumps(compare(r12=bool(sys.argv[1:])),indent=2))
+    if sys.argv[1:] not in ([],['--r12'],['--profiles']):raise ValueError('fixed PC inputs only')
+    print(json.dumps(compare(r12=sys.argv[1:]==['--r12'],profiles=sys.argv[1:]==['--profiles']),indent=2))
