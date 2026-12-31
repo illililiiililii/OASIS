@@ -1,4 +1,4 @@
-"""A011-R1 through R6, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
+"""A011-R1 through R7, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -21,8 +21,12 @@ R3='A011-R3'
 R4='A011-R4'
 R5='A011-R5'
 R6='A011-R6'
+R7='A011-R7'
+INPUT7='cf625a11058cf9515cc4402fb881459fa73351c97bacb649b69338d3c27b78e7'
+DISPLAY7='fb9b5fc7c1ae5cd306b79e9f13634c75ab46cd9fa1310273ed79baac9f6b2560'
+GROWTH7=1
 DISPLAY='3329a4cadbdb54698ef3c7e4a3992ed3acff2d173f3c446b7f96486f2ae75ea3'
-PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5}
+PREVIOUS={R2:VERSION,R3:R2,R4:R3,R5:R4,R6:R5,R7:R6}
 PROJECTION_PIN={
     R5:'989ca09645271748627276b3fedd2bfcfa602f1a9fac450cf398eb38640d4595',
     R4:'a9546157296828db55e29e42e1f05b9f876c64befb2567274b789afd3cc53f5a',
@@ -31,6 +35,7 @@ PROJECTION_PIN={
     R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
 }
 PROJECTION_PIN[R6]=PROJECTION_PIN[R5]
+PROJECTION_PIN[R7]=PROJECTION_PIN[R6]  # input to the pinned private composition
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
@@ -45,16 +50,24 @@ def checksum(blob):
     return sha256(blob).hexdigest()
 
 
-def verify_handoff(raw):
-    assert len(raw)==33280 and checksum(raw)==DISPLAY
+def verify_handoff(raw,version=R6):
+    if version not in (R6,R7):
+        raise ValueError('matched handoff release required')
+    size,pin=(33280,DISPLAY7) if version==R7 else (33280,DISPLAY)
+    assert len(raw)==size and checksum(raw)==pin
     assert all((name+'\r\n\0').encode('utf-16le') in raw for name in ('O62 park','O62 resume'))
 
 
 def check_delta(version,profile,before,after,changed):
     display=version==R6
-    assert changed=={PREFIX+('i30nav.dll' if display else 'i30usb.dll')}
+    if version==R7:
+        assert changed=={PREFIX+'i30nav.dll',PREFIX+'i30usb.dll'}
+        assert after['files'][PREFIX+'i30nav.dll']==DISPLAY7
+        assert after['files'][PREFIX+'i30usb.dll']==INPUT7
+    else:
+        assert changed=={PREFIX+('i30nav.dll' if display else 'i30usb.dll')}
     assert all(after[k]==before[k] for k in ('rollback','rollback_pins','changes','retained'))
-    extra=2 if display else 0
+    extra=GROWTH7 if version==R7 else 2 if display else 0
     assert after['owned_clusters']==before['owned_clusters']+extra
     # In enhanced mode the peak precedes the last owned files. The
     # conditional rollback no longer contains any of the six owned files.
@@ -67,9 +80,11 @@ def check_delta(version,profile,before,after,changed):
 
 
 def integration(version=VERSION):
-    shared,checks=a011_receiver(handoff=version==R6)
-    if version==R6:
-        verify_handoff(shared['i30nav.dll'])
+    shared,checks=a011_receiver(handoff=version in (R6,R7),r7=version==R7)
+    if version==R7:
+        assert checksum(shared['i30usb.dll'])==INPUT7 and checks['composition']
+    if version in (R6,R7):
+        verify_handoff(shared['i30nav.dll'],version)
         checks['display']=['route62','transition83','present109']
     assert not any(checks[k] for k in ('release','physical','installed'))
     assert len(checks['usb_cases'])==26 and checks['controls']==10
@@ -176,7 +191,7 @@ def build(version=VERSION):
     jobs={p:assemble(p,original,shared) for p in PROFILES}
     if version in PREVIOUS:
         from check_a011_readback import record as prior_record
-        assert checks['sizes']['i30usb.dll']==252416
+        assert checks['sizes']['i30usb.dll']==(252928 if version==R7 else 252416)
         for profile,(_,expected,meta) in jobs.items():
             old=prior_record(profile,PREVIOUS[version])
             prior=folder(profile,PREVIOUS[version])/'installed.json'
@@ -195,7 +210,7 @@ def build(version=VERSION):
 
 
 if __name__=='__main__':
-    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6}
+    choices={'--pc-pair':VERSION,'--pc-r2':R2,'--pc-r3':R3,'--pc-r4':R4,'--pc-r5':R5,'--pc-r6':R6,'--pc-r7':R7}
     if len(sys.argv)!=2 or sys.argv[1] not in choices:
         raise ValueError('no user specified output or media')
     print(json.dumps(build(choices[sys.argv[1]]),indent=2))

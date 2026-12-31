@@ -43,7 +43,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                   (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
 
 
-def a011_receiver(*,handoff=False):
+def a011_receiver(*,handoff=False,r7=False):
     """Build against the public A010 binding only. Never package a lab certificate."""
     if not __debug__:
         raise ValueError('all checks required')
@@ -61,18 +61,23 @@ def a011_receiver(*,handoff=False):
                  if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
         assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
         return modules
-    result=_build(public,True,True,True,True,False,collect,handoff=handoff)
+    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7)
     result['identity']='A010 public binding'
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False):
+    if r7 and not (handoff and split and idle and packet and reserve and not cadence):
+        raise ValueError('R7 requires the complete A011-R6 SW profile')
     providers={p.name:p.read_bytes() for p in DYNAMIC if p.name in SYMBOLS}
     deps=ROOT.parent/'Workspace/work/renew-26-rear-nav-check/dependencies'
     rom=Path(os.environ['GD13MY_HOME_EXPORTS'])
     with TemporaryDirectory(prefix='receiver188-') as tmp:
         work=Path(tmp)
         shutil.copytree(ROOT/'src/ce',work/'src/ce')
+        if r7:
+            from oasis_a011_receiver import prepare
+            composition=prepare(work)
         profile=work/'public.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         out=work/'out'
@@ -122,6 +127,8 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False):
                          route=row['device_route_status'],imports=len(row['imports']),sw=report,
                          sizes={name:(out/name).stat().st_size for name in meta},
                          controls=prefs['controls'],usb_cases=sorted(cases))
+            if r7:
+                results['composition']=composition
             if exercise:
                 results['session']=exercise(dll)
             return results
