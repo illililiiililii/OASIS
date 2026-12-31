@@ -13,7 +13,7 @@ int exercise(void)
     Audio54 a={0};
     SourceVolume s={0};
     SourceView usb={.in={.power=1,.owner=3,.safe_music=1,.route_known=1},
-                    .sample=0x20000,.controls=HOME_AV_USB|HOME_AV_MEDIA_READY|HOME_AV_PLAYING,
+                    .sample=0,.controls=HOME_AV_USB|HOME_AV_MEDIA_READY|HOME_AV_PLAYING,
                     .limit=20};
     SourceView bt=usb;
     bt.controls=HOME_AV_BT|HOME_AV_MEDIA_READY|HOME_AV_PLAYING|(7U<<22);
@@ -86,8 +86,27 @@ int exercise(void)
     usb.in.owner=5;
     if(volume_remembered(&s,&a,usb)!=12 || !change(&s,&a,usb,0,500) ||
        !volume_received(&s,&a,usb,5,0xd6,0,501) || volume_remembered(&s,&a,usb)!=0)return 28;
+    /* In the actual AV publisher, a nonzero sample is reserved for radio.
+     * Preserve the former mixed fixture as a counterexample. */
+    for(unsigned i=0;i<10;++i){
+        SourceView active=i<5 ? usb : bt;
+        begin54(&a,active.in.owner);
+        SourceView mixed=active;
+        switch(i%5){
+        case 0:mixed.sample=0x20000;break;
+        case 1:mixed.sample=(0x81U<<16)|9450U;break;
+        case 2:mixed.controls|=1U<<HOME_AV_PRESET_SHIFT;break;
+        case 3:mixed.controls|=HOME_AV_CAN_MUTE;break;
+        case 4:mixed.controls^=7U<<22;break;
+        }
+        unsigned t=520+i*20;
+        if(volume_remembered(&s,&a,mixed)!=-1 || change(&s,&a,mixed,15,t))return 40+i;
+        if(!change(&s,&a,active,15,t+1) ||
+           volume_received(&s,&a,mixed,active.in.owner,i<5 ? 0xd6 : 0x38,15,t+2) ||
+           s.waiting || volume_remembered(&s,&a,active)!=(i<5 ? 0 : 7))return 50+i;
+    }
     usb.in.power=0;
-    volume_review(&s,&a,usb,502);
+    volume_review(&s,&a,usb,720);
     if(s.waiting || s.valid || s.value[AV54_BT])return 29;
     return 0;
 }

@@ -24,8 +24,13 @@ static inline unsigned volume_source(const Audio54 *a,SourceView v)
         v.in.warning || v.in.call || v.in.reverse || v.guidance || v.muted ||
         !v.limit || (v.controls & (HOME_AV_STATUS_MASK|HOME_AV_MUTED)) !=
         (HOME_AV_MEDIA_READY|HOME_AV_PLAYING)) return AV54_ROUTES;
+    /* gd13my_home_av publishes the band/frequency and presets for radio
+     * only. CAN_MUTE is a radio/DMB capability. A BT generation must not
+     * be attached to a USB observation, even if playback bits look valid. */
+    if (v.sample || (v.controls & (HOME_AV_PRESET_MASK|HOME_AV_CAN_MUTE)))
+        return AV54_ROUTES;
     switch(v.controls & HOME_AV_SOURCE_MASK) {
-    case HOME_AV_USB: if (!v.in.bt) return AV54_GENERAL; break;
+    case HOME_AV_USB: if (!v.in.bt && !(v.controls>>22)) return AV54_GENERAL; break;
     case HOME_AV_BT: if (v.in.bt==1 && (v.controls>>22)) return AV54_BT; break;
     }
     return AV54_ROUTES;

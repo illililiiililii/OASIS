@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 27분 · [8번 라디오·USB·BT 관측 충돌 처리](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 2135 이후 후방 단독 진행.
+
 - 16시 23분 · [R6 설치본 FM1·DMB·AA 복귀 통과](research/gd13my-hardware-acceleration/oasis91/MEDIA.md). 후방 MatchedA011R6Enhanced26 단독 시작.
 
 - 2134의 7개 시계 전체가 같은 분의 기존 CE 자료와 각각 일치했다. [대조 위치](research/gd13my-hardware-acceleration/oasis91/READY.md).
