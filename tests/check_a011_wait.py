@@ -76,5 +76,44 @@ def run():
     return dict(physical=False,rate=32768,profiles=result,undo_minus_stock=delta)
 
 
+def installed_r6(*,restored=False):
+    """Compare matched APP boots, keeping original verdicts and all raw evidence."""
+    if not __debug__:raise ValueError('strict local checks required')
+    def load(name):
+        item=json.loads((DOC/(name+'.json')).read_bytes())
+        return item.get('observation',item)
+    def compare(current,other):
+        assert [i[:2] for i in current['inputs']]==[i[:2] for i in other['inputs']]
+        assert current['record674']['sha256']==other['record674']['sha256']
+        assert current['full']['warning']==other['full']['warning']==8005
+        assert current['full']['guide']==other['full']['guide']==15218
+        # A010's long black interval extended its saved trace well past
+        # 64 pairs. Pin the complete reference, including the late image.
+        pairs={'Matched96A010Enhanced26':121,'Matched96A010UndoEnhanced26':190}
+        assert current['pairs']==64 and other['pairs']==pairs.get(other['key'],64)
+        for observation in (current,other):
+            assert observation['full']['seq']<=observation['pairs']
+        baseline=inspect(other)
+        delta={k:summary[k]-baseline[k] for k in ('before','reading','after','full')}
+        assert sum(delta[k] for k in ('before','reading','after'))==delta['full']
+        return dict(control=baseline,pairs=other['pairs'],delta_ticks=delta,
+                    same_screens={k:current['screens'][k]==v for k,v in other['screens'].items()})
+    suffix='-undo-camera' if restored else '-camera'
+    current=load('a011-r6'+suffix)
+    assert current['key']==('MatchedA011R6EnhancedUndo26' if restored else 'MatchedA011R6Enhanced26')
+    assert current['files']==(119 if restored else 125)
+    old=load('a011-r1'+suffix)
+    stock=load(TRIALS[0])
+    version=load(TRIALS[1] if restored else 'rear96Matched96A010Enhanced26')
+    assert current['dispatcher']==old['dispatcher']==version['dispatcher']
+    if restored:assert current['dispatcher']==stock['dispatcher']
+    summary=inspect(current)
+    return dict(physical=False,rate=32768,current=summary,pairs=current['pairs'],
+                vs_stock=compare(current,stock),vs_a010=compare(current,version),vs_r1=compare(current,old))
+
+
 if __name__=='__main__':
-    print(json.dumps(run(),indent=2))
+    import sys
+    if sys.argv[1:] not in ([],['--r6'],['--r6-undo']):raise ValueError('fixed observations only')
+    data=run() if len(sys.argv)==1 else installed_r6(restored=sys.argv[1]=='--r6-undo')
+    print(json.dumps(data,indent=2))

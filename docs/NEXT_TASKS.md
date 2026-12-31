@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r6-enhanced-restore-prepared PID 26132/44012, astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 restore-applied → restore-cold. 같은 저널에서 매번 버전 A011-R6 명시. 이후 MatchedA011R6EnhancedUndo26 및 check_a011_wait --r6-undo.
+
 - astra92/a011-r6-enhanced-rear-audit와 a011-r6-audio-post의 출력을 별도로 확인한다. 후방 검산 후 정상 메뉴 복원.
 
 - 준비된 지도 후방과 ARM 기한 시험 진행 중. AAC 블록 합계와 화면 지연을 구분하고 기존 2134·2135를 중복 실행하지 않는다.
