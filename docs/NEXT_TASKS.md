@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r6-enhanced-apply 로그와 install-applied.json 우선 확인. 8번은 사용자 노브 대상·레벨 범위·음원 전용 권한 확인 전 실제 적용 금지.
+
 - astra92/a011-r6-enhanced-prepare-resumed 로그와 astra88/A011-R6-enhanced-cycle1/install-prepared.json 확인 후 적용·콜드·2134·2135·후방·복원. 같은 ARM 시간 제한 시험을 반복하지 말고 동기 IPC 왕복 수를 줄이는 방향 검토.
 
 - 절전으로 제한 시간 초과한 A011-R6-enhanced-cycle1-interrupted-move-1245 보존. 신규 준비 PID 34068·31472·22608·31776의 로그 및 install-prepared.json 확인 전 중복 CE 금지. 표시권 수정은 이후 통합 시 용량·회귀 검증.

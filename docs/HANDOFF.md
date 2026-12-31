@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 · [8번 USB·BT 음량 기억 ARM 검증](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). R6 개선형 준비 영수증 확인, 같은 가상 디스크에서 적용 중.
+
 - [연속 입력 시 영상 그리기 지연과 마지막 터치 비교](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). 20ms 제한은 입력 지연 악화로 미채택. 개선형은 단일 가상 CE에서 정상 메뉴 설치 준비 중.
 
 - 15시 27분 · 이동 후 기존 30분 예약 활성 재조회. [HG 연구 대조와 AA 표시권 회귀](research/gd13my-hardware-acceleration/oasis91/VIDEO.md). R6 개선형 준비는 astra92/a011-r6-enhanced-prepare-resumed 로그, 별도 단일 가상 CE 진행 중.

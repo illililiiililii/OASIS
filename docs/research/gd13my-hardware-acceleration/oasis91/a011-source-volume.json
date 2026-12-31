@@ -1,0 +1,70 @@
+{
+  "physical": false,
+  "synthetic_source": true,
+  "synthetic_user": true,
+  "synthetic_rx": true,
+  "transmissions": 0,
+  "installed": false,
+  "volatile_bytes": 24,
+  "lib": "fab98f28e1852ecd66930951f746075a663aa028c488fd3947ffc802200c9a79",
+  "profiles": [
+    {
+      "amp": 0,
+      "observed": [
+        [
+          11,
+          0,
+          0
+        ],
+        [
+          6,
+          6,
+          0
+        ],
+        [
+          6,
+          6,
+          0
+        ],
+        [
+          13,
+          6,
+          13
+        ]
+      ],
+      "remembered": [
+        11,
+        6
+      ]
+    },
+    {
+      "amp": 1,
+      "observed": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          12,
+          12,
+          0
+        ],
+        [
+          12,
+          12,
+          0
+        ],
+        [
+          5,
+          12,
+          5
+        ]
+      ],
+      "remembered": [
+        8,
+        12
+      ]
+    }
+  ]
+}

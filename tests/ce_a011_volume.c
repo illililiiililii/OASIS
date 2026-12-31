@@ -1,0 +1,93 @@
+#define OASIS_INTENT83 1
+#include "../src/ce/experiments/source_volume.h"
+
+static int change(SourceVolume *s,Audio54 *a,SourceView v,unsigned value,uint32_t t)
+{
+    v.in.user_volume=1;
+    return volume_adjusted(s,a,v,value,t,12);
+}
+
+int exercise(void)
+{
+    _Static_assert(sizeof(SourceVolume)==24,"bounded memory");
+    Audio54 a={0};
+    SourceVolume s={0};
+    SourceView usb={.in={.power=1,.owner=3,.safe_music=1,.route_known=1},
+                    .sample=0x20000,.controls=HOME_AV_USB|HOME_AV_MEDIA_READY|HOME_AV_PLAYING,
+                    .limit=20};
+    SourceView bt=usb;
+    bt.controls=HOME_AV_BT|HOME_AV_MEDIA_READY|HOME_AV_PLAYING|(7U<<22);
+    bt.in.owner=4;
+    bt.in.bt=1;
+#ifdef CHECK_SOUND_SEQUENCE
+    /* Replay the three getters from the .061 receive routine. In particular,
+     * the ordinary getter tracks the last report even across routes. */
+    begin54(&a,3);
+    if(!change(&s,&a,usb,SOUND_MEDIA,10) ||
+       !volume_received(&s,&a,usb,3,0xd6,SOUND_MEDIA,11))return 30;
+    if(!change(&s,&a,usb,SOUND_BT,12) ||
+       volume_received(&s,&a,usb,3,0x38,SOUND_BT,13) ||
+       volume_remembered(&s,&a,usb)!=SOUND_MEDIA)return 31;
+    begin54(&a,4);
+    if(!change(&s,&a,bt,SOUND_BT,14) ||
+       !volume_received(&s,&a,bt,4,0x38,SOUND_BT,15))return 32;
+    if(!change(&s,&a,bt,SOUND_NAV,16) ||
+       volume_received(&s,&a,bt,4,0xd1,SOUND_SHARED,17) ||
+       volume_remembered(&s,&a,bt)!=SOUND_BT)return 33;
+    begin54(&a,3);
+    if(volume_remembered(&s,&a,usb)!=SOUND_MEDIA)return 34;
+    return 0;
+#endif
+    begin54(&a,3);
+    if(volume_received(&s,&a,usb,3,0xd6,12,1) || s.valid ||
+       volume_adjusted(&s,&a,usb,12,1,12) || change(&s,&a,usb,21,1) ||
+       !change(&s,&a,usb,12,2) || volume_remembered(&s,&a,usb)!=-1 ||
+       !volume_received(&s,&a,usb,3,0xd6,12,3) ||
+       volume_remembered(&s,&a,usb)!=12)return 1;
+    if(!change(&s,&a,usb,14,4) || volume_received(&s,&a,usb,3,0xd1,14,5) ||
+       volume_received(&s,&a,usb,3,0xd6,14,6) || volume_remembered(&s,&a,usb)!=12)return 2;
+    begin54(&a,4);
+    if(volume_remembered(&s,&a,bt)!=-1 || !change(&s,&a,bt,7,0xfffffffcU) ||
+       !volume_received(&s,&a,bt,4,0x38,7,1) || volume_remembered(&s,&a,bt)!=7 ||
+       volume_remembered(&s,&a,usb)!=-1)return 3;
+    for(unsigned i=0;i<16;++i){
+        SourceView v=bt;
+        if(!change(&s,&a,bt,11,10+i*20))return 4;
+        switch(i){
+        case 0:v.in.warning=1;break;
+        case 1:v.in.reverse=1;break;
+        case 2:v.in.call=1;break;
+        case 3:v.guidance=1;break;
+        case 4:v.in.route_known=0;break;
+        case 5:v.in.safe_music=0;break;
+        case 6:v.in.bt=0;break;
+        case 7:v.controls|=HOME_AV_PAUSED;break;
+        case 8:v.controls|=HOME_AV_MEDIA_WAITING;break;
+        case 9:v.controls|=HOME_AV_MUTED;break;
+        case 10:v.muted=1;break;
+        case 11:v.in.owner=5;break;
+        case 12:v.controls^=1U<<22;break;
+        case 13:v.in.user_volume=1;break;
+        case 14:v.limit=0;break;
+        case 15:v.controls=0;break;
+        }
+        volume_review(&s,&a,v,11+i*20);
+        if(s.waiting || volume_received(&s,&a,bt,4,0x38,11,12+i*20) ||
+           volume_remembered(&s,&a,bt)!=7)return 10+i;
+    }
+    if(!change(&s,&a,bt,19,400) || volume_received(&s,&a,bt,4,0x38,19,412) ||
+       !change(&s,&a,bt,19,430) || volume_received(&s,&a,bt,4,0x38,19,430) ||
+       !change(&s,&a,bt,19,450) || volume_received(&s,&a,bt,4,0x38,18,452) ||
+       !change(&s,&a,bt,19,470) || volume_received(&s,&a,bt,3,0x38,19,471) ||
+       volume_remembered(&s,&a,bt)!=-1 || s.value[AV54_BT]!=7)return 26;
+    if(!expect54(&a,AV54_BT,19,472,12) || change(&s,&a,bt,19,473) ||
+       volume_received(&s,&a,bt,4,0x38,19,474) || volume_remembered(&s,&a,bt)!=7)return 27;
+    begin54(&a,5);
+    usb.in.owner=5;
+    if(volume_remembered(&s,&a,usb)!=12 || !change(&s,&a,usb,0,500) ||
+       !volume_received(&s,&a,usb,5,0xd6,0,501) || volume_remembered(&s,&a,usb)!=0)return 28;
+    usb.in.power=0;
+    volume_review(&s,&a,usb,502);
+    if(s.waiting || s.valid || s.value[AV54_BT])return 29;
+    return 0;
+}
