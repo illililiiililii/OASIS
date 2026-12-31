@@ -25,7 +25,27 @@ def compare(*args):
     return actual
 
 
-def candidate(*,guards=False):
+def pressure(*args):
+    from hashlib import sha256
+    import check_a011_deadline as trial
+    ref=reference('r7-last-window')
+    packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
+    digest=sha256()
+    for frame,_ in packets:
+        digest.update(len(frame).to_bytes(4,'little'))
+        digest.update(frame)
+    assert digest.hexdigest()==ref['input_hash']
+    def frozen(fps,n,motion):
+        assert (fps,n,motion)==(30,180,True)
+        return list(packets)
+    with patch.object(trial.audio.emu,'stress_frames',frozen):
+        rows=trial.exercise(*args)
+    for index,(a,b) in enumerate(zip(ref['cases'],rows,strict=True)):
+        assert a==json.loads(json.dumps(b)),index
+    return dict(input_hash=digest.hexdigest(),cases=rows,clock=ref['clock'],output=ref['output'])
+
+
+def candidate(*,guards=False,stress=False):
     public,ctx,files=certificates()
     compose=kit.last_window
 
@@ -39,6 +59,9 @@ def candidate(*,guards=False):
         from check_a011_close import trial
         from check_a011_lease import suite
         from check188_worker import emu
+        if stress:
+            assert not guards
+            return pressure(path,files,ctx)
         if guards:
             from check_a011_completion_flags import guards_only
             return checked(guards_only,path,files,ctx)
@@ -65,5 +88,5 @@ def candidate(*,guards=False):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--guards']):raise ValueError('fixed offline comparison only')
-    print(json.dumps(candidate(guards=bool(sys.argv[1:])),indent=2))
+    if not __debug__ or sys.argv[1:] not in ([],['--guards'],['--pressure']):raise ValueError('fixed offline comparison only')
+    print(json.dumps(candidate(guards='--guards' in sys.argv,stress='--pressure' in sys.argv),indent=2))

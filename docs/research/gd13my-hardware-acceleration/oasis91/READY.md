@@ -334,3 +334,9 @@ A011-R1-enhanced-cycle1/restore-prepared.json SHA256 99b2a3ff07454a30c55ad575dbe
 - [R6 설치](a011-r6-install.json) 및 [복원](a011-r6-restore.json). 같은 .061 가상 저장소의 정상 메뉴 준비·적용·콜드부팅 여섯 단계. 설치 후 125파일에서 복원 119파일, 순정 차이 0. 18개 설정 대조 시 변동은 GPS 로그만. 관리자·백업 해시는 설치 시점과 서로 반대가 되었고 표식 제거 이후 21건을 검사했다. 실시간·재생 검산에서 6파일 5,718클러스터 반환 완료는 명령 115. 복원 중 APP 최소 여유 96,568,832바이트. 여섯 단계 쓰기 오류 0건.
 - 순정 재부팅 후 메뉴와 NAVI VOLUME 10 표시를 실제 800×480 결과에서 확인했다. R1과 복원 준비·적용·재부팅 세 LCD 해시가 각각 일치했다. APP 영역 쓰기 0섹터, 별도 영역 905섹터. RBMedia 12구간, 빈 클러스터 70,795개 유지. 6개 report.json 생성~완료 구간 합계 약 5,775초(96분 15초). 각 저널 재검산·사용·후방·대기 시간은 제외한 PC 경과 시간이다. 조작 시험은 설치 시점에서 분기했으며 그 쓰기까지 복원 단계에 포함하지 않았다. R8·반복 설치·실기 통과로 간주하지 않는다.
 - 17시 46분 32초 기존 복원 이력을 사용하는 MatchedA011R6EnhancedUndo26 한 건 시작. astra92/a011-r6-enhanced-undo-rear.out 및 .err 확인. 완료 전 새 CE 금지. 완료 후 check_a011_camera MatchedA011R6EnhancedUndo26 → a011-r6-undo-camera.json, check_a011_wait --r6-undo로 검산. 최신 설치는 check_a011_cycle enhanced install-prepared A011-R8부터 진행한다.
+
+### 18시 19분 · R8 개선형 정상 설치 준비와 후속 수신기 비교를 분리
+
+- R8 개선형 설치 이력은 astra88/A011-R8-enhanced-cycle1. 18시 10분 24초 시작한 정상 메뉴 준비 한 건에서 119→125 목록 재검산, Start install-prepared 확인. 진행 로그의 32,180,335틱 시점에 쓰기 요청 6,669건이 보인다. 아직 준비 완료가 아니다. astra92/a011-r8-enhanced-install-prepared.out 및 .err, 단계별 progress.jsonl, report.json, 상위 install-prepared.json을 대조한다. 작업이 진행 중이면 중복 실행하지 않는다. 종료 뒤 Verified enhanced install-prepared 및 이력 검산 후에만 같은 이력에서 install-applied, install-cold 순으로 진행한다.
+- 18시 19분 06초에 check_a011_release_done --pressure 한 건을 독립 실행했다. astra92/a011-r8-release-pressure.out 및 .err를 확인한다. 1164a8ef 수정본을 이전 동일 입력의 21개 조건과 전 필드 대조한다. ARM 시험이며 가상 CE와 설치본을 건드리지 않는다. 성공해도 원 안내 수락 9/21의 범위를 넘어선 개선은 아니다. 안내 재시도 선점 12개 조건과 실제 세션은 별도다.
+- PC READY 1/6. R8 두 빌드와 무결성만 통과. 정상 설치·복원 및 화면·편의 검증 중, 후방 및 AA·음향 개발 중, 복구·보관 검증 중. 9/35 유지. 미확인 19번째 화면의 정확한 경계나 실폰 부재를 통과로 간주하지 않는다. 실기, 물리 DSP, 차량 신호, 업데이트 USB 보류.

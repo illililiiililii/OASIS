@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r8-release-pressure.out, .err에서 후속 수신기 21행 전 필드 대조 확인. R8 설치 준비 완료 여부는 별도 확인. 어느 쪽도 중복 실행하지 않는다.
+
 - R8 개선형 install-prepared 검사와 저널 보존 후 install-applied, install-cold 순서. 다음 통합 전 returned_guide와 기존 21개 출력 부하·선점 조건 비교. 3·12번은 실폰과 실제 출력 확인 전 보류.
 
 - R8 정상 메뉴 준비의 종료·Verified enhanced install-prepared·JSON 확인 후에만 check_a011_cycle enhanced install-applied A011-R8 cycle1. R6 불명 경계를 R8의 통과 근거로 쓰지 않는다.
