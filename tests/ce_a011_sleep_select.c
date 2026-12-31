@@ -95,6 +95,38 @@ int exercise(void)
         if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR ||
            s.watch.phase!=SLEEP_OBSERVED)return 66+k;
     }
+    /* A paired value sampled before a toggle cannot be the baseline,
+     * even if it is newer than the last position we happened to see. */
+#define AT(step,r,t) sleep_step(&s,&a,in,step,r,0,front.fader,40,t,&plan,&gain,&out)
+    for(unsigned k=0;k<9;k++){
+        s=(SleepChoice){0};a=(Audio54){0};in=input;settings55.sleep_preview=0;
+        uint32_t now=initial.stamp+1;
+        if(AT(touch(),initial,now)!=SLEEP_NO_PAIR || out.valid || s.watch.phase)return 70;
+        if(AT(SLEEP_NO_TOUCH,initial,now+1)!=SLEEP_NO_PAIR || out.valid)return 71;
+        if(k==1)in.owner++;
+        if(k==2)in.warning=1;
+        if(k==3)in.call=1;
+        if(k==4)in.reverse=1;
+        if(k==5)in.safe_sleep=0;
+        if(k==6)in.power=0;
+        if(k==7)in.route_known=0;
+        readback=initial;readback.stamp=now+2;
+        if(k){
+            if(REVIEW(SLEEP_NO_TOUCH,readback,k==8)!=SLEEP_NO_PAIR || out.valid)return 72+k;
+            in=input;readback.stamp++;
+            if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_NO_PAIR || out.valid)return 81+k;
+        }else if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_PREVIEW_PAIR ||
+                 out.balance!=initial.balance || out.fader!=front.fader || !out.valid)return 90;
+    }
+    s=saved;a=audio;in=input;settings55.sleep_preview=1;
+    readback=rows[2];
+    if(AT(touch(),readback,readback.stamp+2)!=SLEEP_NO_PAIR || out.valid ||
+       !s.restore_pending)return 91;
+    readback.stamp++;
+    if(AT(SLEEP_NO_TOUCH,readback,readback.stamp+2)!=SLEEP_NO_PAIR || out.valid)return 92;
+    readback.stamp+=3;
+    if(REVIEW(SLEEP_NO_TOUCH,readback,0)!=SLEEP_RESTORE_PAIR || !out.valid ||
+       out.fader!=initial.fader || out.balance!=initial.balance)return 93;
     if(writes || exists || opens!=closed)return 50;
     return 0;
 }

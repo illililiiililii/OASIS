@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 11시 45분 · [후석 취침 설정 시 과거 음향 위치 오인 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). ARM 모의·설정 회귀 통과.
+
 - 11시 44분 · [A011 두 번째 정상 메뉴 설치 경로](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 복원본으로 6단계 사전 대조 일치. R4 개선형 준비 PID 41728 유지.
 
 - 11시 37분 · [13번 해제와 우선 음향 중 복원 오판 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 선택·순정 위치 조회 ARM 모의 24조건 및 설정·설치·선점 46건 통과. R4 설치 준비 유지.

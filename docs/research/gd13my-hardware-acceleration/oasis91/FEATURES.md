@@ -267,3 +267,8 @@ check103_panel audit 1 및 check103_pair로 PC56 수동 3회차와 PC57 수동 1
 - 기존 위치 추적기는 통화 중 일시적으로 들어온 원위치와 같은 값만으로 복원 완료로 잘못 판단했다(새 시험 ARM 반환 54). 수정 후 해당 보고의 시각만 소비하고, 해제 뒤 새 보고를 요구한다. 켤 때와 끌 때 각각 통화·경고·후진 3가지, 앰프 구성 2가지와 시각 순환 여부를 조합한 24건에서 확인했다. 실제 사용자 화면 조작이나 후석 음량 변화의 실기 입증은 아니다. 9/35 유지.
 
 - 회귀 `python -B -m unittest test_settings63 test_a011_controls test_a011_release test_a011_camera test_a011_revision test_a011_archive test_ce_audio_preemption.AudioPreemption.test_isolated_reverse58 test_ce_audio_preemption.AudioPreemption.test_audio54_ownership test_ce_audio_preemption.AudioPreemption.test_preferences54` 46건 통과. 기존 wchar_t 4/2바이트 링크 경고가 남아 있다.
+
+### 11시 45분 · 13번 위치 저장과 해제 시 과거 관측값 배제
+
+- [검증 자료](a011-sleep-event.json). 설정 선택 전에 받아 둔 페이더·밸런스 쌍을 켜기와 함께 넘겼을 때 원위치로 저장하는 문제가 있었다. 새 ARM 검사가 이전 코드에서 70으로 실패했다. 같은 AV 이벤트에서 받은 쌍만 인정하고, 이전 쌍이면 동일 소스가 새 값을 줄 때까지 선택을 보류한다. 전원·경로·보호 조건·사용자 편집이 바뀌면 취소한다. 끄기에도 과거 쌍으로 원복을 승인하지 않는다.
+- `python -B -m check_a011_sleep`에서 합성 .061 입력과 실제 패널 선택 함수로 앰프 값 2종 × 시계 순환 유무별로 지연 켜기와 끄기, 취소 8종, 기존 선점 및 원복 검사 통과. 임시 상태 24바이트 유지. test_settings63과 test_ce_audio_preemption의 isolated_reverse58·audio54_ownership·preferences54 회귀 33건 통과. 기존 wchar_t 링크 경고가 있다. 실기 미디어 전용 보정과 다른 안전 음향 분리가 확인될 때까지 읽기 전용 실험이다. 실제 출력·R4 패키지는 변경하지 않았다.

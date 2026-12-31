@@ -8,7 +8,7 @@ enum SleepSelection { SLEEP_NO_TOUCH, SLEEP_ENABLE, SLEEP_DISABLE };
 enum SleepDecision { SLEEP_NO_PAIR, SLEEP_PREVIEW_PAIR, SLEEP_RESTORE_PAIR };
 typedef struct {
     SleepWatch watch;
-    uint8_t restore_pending;
+    uint8_t restore_pending, capture_pending;
 } SleepChoice;
 
 /* Supply the actual post-toggle value only if choose61(3) succeeded.
@@ -31,6 +31,10 @@ static inline enum SleepDecision sleep_step(SleepChoice *s,Audio54 *a,O53Input i
     in.sleep_off=change==SLEEP_DISABLE;
     *gain=plan54(a,in,reduction,now,plan);
     SleepWatch *w=&s->watch;
+    /* now identifies the serialized AV event, not a freshness timeout.
+     * A cached position attached to a press or a redraw is not a new
+     * paired getter observation. Never restamp it as current. */
+    if (current.stamp!=now) current.valid=0;
     if (in.sleep_on) s->restore_pending=0;
     if (w->phase) {
         if (in.sleep_off && w->phase!=SLEEP_WAIT_ORIGINAL) s->restore_pending=1;
@@ -48,7 +52,26 @@ static inline enum SleepDecision sleep_step(SleepChoice *s,Audio54 *a,O53Input i
         return SLEEP_NO_PAIR;
     }
     s->restore_pending=0;
-    if (!user_edit && sleep_save(w,a,in,*plan,current,calibrated)==SLEEP_SAVED) {
+    if (in.sleep_on && !user_edit && sleep_safe(a,in) && plan->direction==O53_SLEEP) {
+        s->capture_pending=1;
+        w->original.owner=in.owner;
+        w->stamp=now;
+        w->requested=calibrated;
+    }
+    if (!s->capture_pending) return SLEEP_NO_PAIR;
+    if (user_edit || !sleep_safe(a,in) || plan->direction!=O53_SLEEP ||
+        w->original.owner!=in.owner || w->requested!=calibrated || now-w->stamp>=0x80000000U) {
+        sleep_forget(w);
+        s->capture_pending=0;
+        return SLEEP_NO_PAIR;
+    }
+    if (current.valid!=1 || current.owner!=in.owner || (!in.sleep_on && now==w->stamp))
+        return SLEEP_NO_PAIR;
+    /* Resolve the original press once. Never arm a second policy change. */
+    s->capture_pending=0;
+    sleep_forget(w);
+    in.sleep_on=1;
+    if (sleep_save(w,a,in,*plan,current,calibrated)==SLEEP_SAVED) {
         *pair=current;
         pair->fader=calibrated;
         return SLEEP_PREVIEW_PAIR;

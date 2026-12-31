@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 첫 준비 진행을 유지한다. 13번은 실기 음향 분리와 앰프 방향 확인이 필요하다. 가상 추가 작업은 12번 설치 화면과 AA 안내 오류 복구 우선.
+
 - R4 개선형 준비 Verified와 영수증을 확인하고 순차 적용한다. 양형별 첫 restore-cold까지 마친 뒤에만 동일 형식 A011-R4 cycle2 실행.
 
 - R4 개선형 준비 PID 41728과 관측 자식, a011-r4-enhanced-prepare.out 및 .err, A011-R4-enhanced-cycle1/install-prepared.json 확인. 실행 중에는 유지. 정상 종료와 Verified 확인 뒤에만 check_a011_cycle enhanced install-applied A011-R4. 다음 USB 없는 install-cold와 check_a011_controls 순서.
