@@ -168,6 +168,42 @@ class Composition(unittest.TestCase):
         with self.assertRaises(ValueError):
             kit.recovery_read(self.state(work))
 
+    def test_open_observation_requires_complete_r11(self):
+        from check188_worker import _build
+        from check_a011_r10_pressure import reference
+        baseline=reference('r11-sizing')['sources']
+        selected=dict(r8=True,r9=True,swipe=True,retry=True,display_retry=True)
+        for mode in ('disabled','enabled','damaged'):
+            work=self.tree()
+            for name in (*kit.RETRY_PINS,kit.SWIPE,kit.ACQUIRE):
+                path=work/'src/ce'/name
+                path.parent.mkdir(exist_ok=True,parents=True)
+                shutil.copyfile(kit.ROOT/'src/ce'/name,path)
+            before=self.state(work)
+            with self.assertRaisesRegex(ValueError,'requires R11'):
+                kit.prepare(work,wave_open=True,**selected)
+            with self.assertRaisesRegex(ValueError,'requires R11'):
+                _build({},True,True,True,True,False,None,handoff=True,r7=True,wave_open=True,**selected)
+            self.assertEqual(self.state(work),before)
+            if mode=='damaged':
+                (work/'src/ce'/kit.ACQUIRE).write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError,'modified CE source'):
+                    kit.prepare(work,wave_open=True,retry_read=True,**selected)
+                self.assertEqual(self.state(work),before)
+                continue
+            actual=kit.prepare(work,wave_open=mode=='enabled',retry_read=True,**selected)
+            if mode=='disabled':
+                self.assertEqual(actual,baseline)
+                continue
+            raw=self.state(work)[kit.UNIT]
+            self.assertEqual(actual,baseline|{kit.UNIT:kit.digest(raw),kit.ACQUIRE:kit.ACQUIRE_PIN})
+            self.assertEqual(raw.count(b'acquire_route(video, video->external91);'),2)
+            self.assertEqual(raw.count(b'acquire_route(video, 0);'),1)
+            self.assertEqual(raw.count(b'acquire_route(v, 0);'),1)
+            self.assertNotIn(b'i30_playback_acquire',raw)
+            with self.assertRaises(ValueError):
+                kit.observe_acquire(raw)
+
     def test_partial_profiles_never_start(self):
         from check188_worker import _build
         with self.assertRaisesRegex(ValueError,"complete"):

@@ -172,6 +172,11 @@ class AudioPreemption(unittest.TestCase):
         self.run_arm('ce_audio_preemption.c')
 
     @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
+    def test_a011_open_observer(self):
+        self.run_arm('ce_a011_route_open.c','-DCHECK_OPEN_OBSERVER')
+        self.run_arm('ce_a011_route_open.c','-DCHECK_OPEN_OBSERVER','-DCHECK_SPLIT_OPEN')
+
+    @unittest.skipUnless(CC.is_file(), 'ARM GNU compiler required')
     def test_device_session_route_observer(self):
         self.run_arm('ce_route165.c')
         self.run_arm('test_ce_wave.c', '-DI30_WAVE_ARM_TEST', '-DI30_DEVICE_BUILD',

@@ -265,11 +265,45 @@ def recovery_read(output):
     output[UNIT]=raw
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False):
+ACQUIRE='experiments/route_acquire.h'
+ACQUIRE_PIN='2c0da1bc18be212bbcc931d9970d4842c940c5f88304120e55abbf0da9461f3b'
+
+
+def observe_acquire(raw):
+    """Hide a transient free indication at each of the four R11 device opens."""
+    if digest(raw)!='cec42b6b829d1500dc91daccef93a6b2fe96fda4818414ae5ab55d041af05448':
+        raise ValueError('requires R11 projection')
+    marker=b'/* Observation only. The ordinary product mixer'
+    if raw.count(marker)!=1:
+        raise ValueError('missing route declarations')
+    raw=raw.replace(marker,b'#include "experiments/route_acquire.h"\n'+marker)
+    for var,depth,split,guarded in ((b'video',12,True,True),(b'v',4,False,True),
+                                    (b'video',16,False,True),(b'video',16,True,False)):
+        indent=b' '*depth
+        assign=indent+var+b'->audio_output = '
+        call=assign+b'i30_playback_acquire();\n'
+        if split:
+            call=(b'#ifdef OASIS_PC_RESERVE205\n'+assign+
+                  b'video->external91 ? i30_playback_acquire_guide() : i30_playback_acquire();\n'
+                  b'#else\n'+call+b'#endif\n')
+        lease=indent+b'wave_lease77('+var+b');\n'
+        if guarded:
+            lease=b'#ifdef OASIS_ROUTE77\n'+lease+b'#endif\n'
+        if raw.count(call+lease)!=1:
+            raise ValueError('missing or ambiguous device open')
+        route=b'video->external91' if split else b'0'
+        raw=raw.replace(call+lease,indent+b'acquire_route('+var+b', '+route+b');\n')
+    if b'i30_playback_acquire' in raw or raw.count(b'acquire_route(')!=4:
+        raise ValueError('incomplete open coverage')
+    return raw
+
+
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if wave_open and not retry_read:raise ValueError('open observation requires R11')
     if retry_read and not display_retry:raise ValueError('retry read requires display retry')
     if display_retry and not (retry and swipe):raise ValueError('display retry requires complete R10')
     if retry and not r9:raise ValueError('guide retry requires R9')
@@ -282,6 +316,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     data={}
     pins=PINS|{SWIPE:SWIPE_PIN} if swipe else PINS
     if retry:pins=pins|RETRY_PINS
+    if wave_open:pins=pins|{ACQUIRE:ACQUIRE_PIN}
     for name,pin in pins.items():
         path=dst/name
         if (path.resolve(strict=True)!=path or path.stat().st_nlink!=1 or
@@ -301,6 +336,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if retry:guide_retry(output,data[WAVE])
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
+    if wave_open:output[UNIT]=observe_acquire(output[UNIT])
     for name,raw in output.items():
         (dst/name).write_bytes(raw)
         if (dst/name).read_bytes()!=raw:
@@ -308,4 +344,5 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     result={name:digest(raw) for name,raw in output.items()}
     if retry:result[RETRY]=RETRY_PINS[RETRY]
     if swipe:result[SWIPE]=SWIPE_PIN
+    if wave_open:result[ACQUIRE]=ACQUIRE_PIN
     return result

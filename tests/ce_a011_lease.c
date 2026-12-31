@@ -31,6 +31,13 @@ int exercise(void){
             if(status || route || !same_text(lease,L"AA 대기"))return 2;
             continue;
         }
+#ifdef A011_OPENING
+        if(!(events&8)){
+            if((events&~2U)!=129U || status!=((events&2)?2:1) || route ||
+               !same_text(lease,L"미확인"))return 8;
+            continue;
+        }
+#endif
         if(status!=((events&2)?2:1) || route!=ROUTE96_SPLIT)return 3;
         if(!same_text(music_label96(route),L"이번 연결   BT 음악 / USB 안내"))return 4;
         if(!same_text(lease,events&16?L"AA 점유 중":L"AA 미점유"))return 5;

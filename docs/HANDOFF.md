@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R11 개선형 정상 메뉴 준비·적용 통과. install-cold PID 40492의 영수증부터 확인한다. 12번 장치 열기 중 미점유 오표시 수정은 AUDIO.md 및 check_a011_route_open. 설치 중인 R11과 분리.
+
 - R11 개선형 install-prepared PID 38128 계속 진행. astra92/a011-r11-enhanced-install-prepared.out·err와 astra88/A011-R11-enhanced-cycle1 확인. 후속 AV 후보의 RAM 비용 검산은 READY.md.
 
 - R11 개선형 준비 PID 38128부터 확인. open92 통합 AV 후보 b1328138…는 6927f516…를 대체한다. 설치 시험용 check_a011_transport.py와 홈 조작용 check_a011_home_transport.py를 구분한다.
