@@ -32,6 +32,22 @@ class CameraInputs(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'only matched'):
                     run(*args,replay=True)
 
+    def test_variant_and_revision_controls(self):
+        import json
+        from check96_acquisition import DOC
+        self.assertEqual(len(r1.A011_MATCH),8)
+        for key,(name,*_) in r1.A011_MATCH.items():
+            with self.subTest(key=key):
+                self.assertEqual(r1.revision(name),r1.R2 if 'R2' in key else r1.VERSION)
+                tag='Stock' if 'Undo' in key else 'A010Enhanced' if 'Enhanced' in key else 'A010Base'
+                path=DOC/('rear96Matched96'+tag+'26.json')
+                row=json.loads(path.read_bytes())
+                row['profile']=name
+                self.assertEqual(r1.control(key,row,DOC)['key'],row['key'])
+                for bad in (dict(dispatcher='0'*64),dict(inputs=[]),dict(profile=name+'-other')):
+                    with self.assertRaises(AssertionError):
+                        r1.control(key,dict(row,**bad),DOC)
+
     def test_mismatched_media_bytes(self):
         with patch.object(r1,'read',return_value=()), \
                 patch.object(r1,'app_files',return_value=[(r1.TARGET,b'wrong')]), \

@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 10시 32분 KST · R1 개선형 후방 진행 중. A011-R2 설치·복원 후방 입력 4종 분리 및 [대조군 정정](research/gd13my-hardware-acceleration/oasis91/CAMERA.md).
+
 - 10시 27분 KST · [A011-R2 양형 검산과 R1 개선형 메뉴 설치·콜드부팅](research/gd13my-hardware-acceleration/oasis91/READY.md). R1 설치본 후방 MatchedA011R1Enhanced26 실행 중, astra92/a011-r1-enhanced-rear 로그 확인.
 
 - 10시 23분 KST · R1 개선형 정상 메뉴 설치 적용 및 125개 일치, USB 분리 콜드부팅 진행. [R2 Bluetooth 재점유 수정](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R1과 R2를 구분한다.

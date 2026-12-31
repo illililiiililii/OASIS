@@ -43,10 +43,10 @@ def match_trace(folder,proof):
     if slim:
         from check89_slim import UP,COMPACT
         root=UP
-    if meta['profile']=='a011-enhanced':
-        from check_a011_camera import enhanced_media
+    if meta['profile'] in ('a011-enhanced','a011r2-enhanced'):
+        from check_a011_camera import enhanced_media,revision
         assert meta['mode']=='original' and meta['layout_proof'] is None
-        body=enhanced_media()
+        body=enhanced_media(revision(meta['profile']))
     else:
         body=next(x for n,x in app_files(*load(root/'USB/GD13MY')) if n.casefold()==TARGET)
     if slim:assert len(body)==9473084 and sha256(body).hexdigest()==COMPACT

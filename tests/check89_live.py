@@ -17,7 +17,7 @@ from unicorn.arm_const import UC_ARM_REG_LR
 
 
 def chain(profile):
-    if profile.startswith('a011-'):
+    if profile.startswith(('a011-','a011r2-')):
         from check_a011_camera import installed
         return installed(profile)
     if profile=='delta89first':
@@ -152,11 +152,11 @@ class Origin89(Capture88):
 
 
 def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
-    if profile.startswith('a011-'):
+    if profile.startswith(('a011-','a011r2-')):
         from check89_sync import A011_MATCH
         if (not replay or trace!='trace' or
                 A011_MATCH.get(tag.removeprefix('compare89sync'))!=(profile,mode,at,panel)):
-            raise ValueError('only matched A011-R1 runs from installed or restored journals')
+            raise ValueError('only matched A011 runs from installed or restored journals')
     if profile=='rollback102':
         from check102_return import KEY
         if not replay or (mode,at,trace,panel,tag)!=('original','26','trace','path','compare89sync'+KEY):
@@ -280,8 +280,8 @@ def run(profile,mode,at,trace,tag,panel='none',*,replay=False):
             if replay and profile in ('select89','first89'):
                 from check89_dc import Paint
                 g.paint89=Paint(g,app)
-            g.layout='A009' if profile in ('a011-enhanced','base','enhanced','rear89','select89','first89','slim89') else 'stock'
-            g.trace_home=profile in ('a011-enhanced','enhanced','rear89','select89','first89','slim89')
+            g.layout='A009' if profile in ('a011-enhanced','a011r2-enhanced','base','enhanced','rear89','select89','first89','slim89') else 'stock'
+            g.trace_home=profile in ('a011-enhanced','a011r2-enhanced','enhanced','rear89','select89','first89','slim89')
             g.wait_for_navigation=True
             t=int(at)*1000000
             g.commands=(g.commands[0],(t,'map','rear'),(t+1000000,'camera','clear'),

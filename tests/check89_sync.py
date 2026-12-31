@@ -67,10 +67,11 @@ MATCH96[MEDIA_CONTROL96]=('enhanced','media95','26','path')
 LINEAR97='Matched97A010UndoLinear26'
 MATCH96[LINEAR97]=('normalenhanced','linear','26','path')
 MATCH96['Matched102A010UndoSecond26']=('rollback102','original','26','path')
-# No experimental RAM placement. Only cold receipts from the R1 menu cycle.
-A011_MATCH={'MatchedA011R1'+label+'26':(profile,'original','26','path')
-            for label,profile in (('Base','a011-base'),('Enhanced','a011-enhanced'),
-                                  ('BaseUndo','a011-base-undo'),('EnhancedUndo','a011-enhanced-undo'))}
+# No experimental RAM placement. Bind every tag to its own revision's cold receipt.
+A011_MATCH={'MatchedA011'+rev+label+'26':(prefix+profile,'original','26','path')
+            for rev,prefix in (('R1','a011-'),('R2','a011r2-'))
+            for label,profile in (('Base','base'),('Enhanced','enhanced'),
+                                  ('BaseUndo','base-undo'),('EnhancedUndo','enhanced-undo'))}
 MATCH96.update(A011_MATCH)
 PROFILES.update(MATCH96)
 
