@@ -1,0 +1,17 @@
+{
+  "physical": false,
+  "installed": false,
+  "release": false,
+  "staged": false,
+  "usb": 26,
+  "controls": 10,
+  "return_checks": 12,
+  "receiver": "dbd2047b58def8c761fd158e46d2b06125223c9636e02428a17b73a0e2ba4099",
+  "sizes": {
+    "i30aa.exe": 16384,
+    "i30nav.dll": 33792,
+    "i30usb.dll": 254464
+  },
+  "delta": 0,
+  "source": "add17ec9a3ffe256cc5cfd0d80ca717679ae8fd4b877c2e5afd24bfa1e1dbfb1"
+}

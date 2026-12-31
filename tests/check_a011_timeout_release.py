@@ -75,7 +75,7 @@ def exercise(path,*args,packets,extended):
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--after-up']):raise ValueError('isolated timeout comparison')
+    if not __debug__ or sys.argv[1:] not in ([],['--after-up'],['--boundary']):raise ValueError('isolated timeout comparison')
     packets=tuple(trial.audio.emu.stress_frames(30,180,motion=True))
     digest=sha256()
     for data,_ in packets:
@@ -85,14 +85,17 @@ def run():
     results=[]
     if sys.argv[1:]:
         import oasis_a011_receiver as driver
-        from check_a011_ui_yield import after_up
+        from check_a011_ui_yield import after_up,contact_boundary
+        boundary=sys.argv[1:]==['--boundary']
+        change=contact_boundary if boundary else after_up
         before=reference('r12-pointer-delays')['before']
         build=driver.observe_acquire
-        with patch.object(driver,'observe_acquire',lambda raw:after_up(build(raw))):
+        with patch.object(driver,'observe_acquire',lambda raw:change(build(raw))):
             data=runner.verify(partial(exercise,packets=packets,extended=True),
                                swipe=True,display_retry=True,retry_read=True,wave_open=True,
                                version_return=True)
         unit='4f7c2726da624dc05b379be85a86e629f907445b93f12c30153f4a45788453d6'
+        if boundary:unit='add17ec9a3ffe256cc5cfd0d80ca717679ae8fd4b877c2e5afd24bfa1e1dbfb1'
         assert data['composition']==sizing12()['sources']|{UNIT:unit}
         assert not any(data[k] for k in ('physical','installed','release'))
         for a,b in zip(before,data['session'],strict=True):

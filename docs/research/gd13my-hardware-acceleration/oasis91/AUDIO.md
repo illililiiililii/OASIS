@@ -1094,3 +1094,9 @@ R12 개선형 설치 상태에서 임시 수신기만 RAM에 교체한 가상 CE
 - [메뉴 구간](a011-r12-2204-pair.json)과 [튜너 구간](a011-r12-2205-pair.json). 최장 영상 공백은 네 번 모두 1→2장. 네 번째 안내 수신부터 음악 ACK 표식 사이에 각각 WaveOut 호출은 한 번뿐이며 2~5틱, 실패 0회, DMA 전송 4회. 호출 전에 5635·6610·5835·6887틱 경과. 200ms 전체를 출력 API 내부 지연으로 볼 근거가 없다. 최초 영상 공백은 재시작 요청에 앞선다.
 - 재현은 check_a011_2184 --media-head, check_a011_tuner --audit --media-head, check_a011_motion --media-head 및 --media-head-tuner, check_a011_head_signal --paired 및 --paired-tuner, check_a011_head_pair --menu 및 --tuner 순서다. 보존된 기록만 사용한다. 최초 2205 분석은 비교 파일이 저장되기 전 실행돼 중단되었으며 같은 기록에 연결했다.
 - 별도 [ARM 입력 대조](a011-r12-ready-frame.json). check_a011_ui_yield --ready-frame 5조건. 두 좌표 사이를 피하고 다음 동기 조회 직전에 준비된 영상 작업을 확인했으나 기존 요약과 차이가 없었다. 최대 343ms 중 310ms가 입력 호출과 겹쳤다. 설치 빌드에 반영하지 않는다. 이후에는 영상 작업 제출 전의 순서와 소유자 실행 지연을 구별한다.
+
+### 1월 1일 · 복호 작업을 제출하기 전의 동기 입력 지연
+
+- [check_a011_submit_age](a011-r12-submit-age.json). 닫힌 ARM 4조건, 각 36장. 합성 시계에서 송신·작업 제출·화면·ACK 순서를 대조하고 기존 요약 전체가 정확히 일치하는 조건만 사용했다. 최장 343ms 공백의 두 번째 영상은 33ms에 송신, 343ms에 제출했다. 사이 310ms가 전부 입력 창의 호출과 겹쳤다. 이 모형은 제출 직후 작업자를 실행하므로 실제 CE의 영상 복호 시간이 0이라는 뜻은 아니다. USB AAC 쪽 네 번째 안내 수신 이후의 공백과도 구분한다.
+- [check_a011_ui_yield --boundary](a011-r12-boundary.json). R12의 터치 응답 시간 초과 뒤 동일 접촉의 UP을 정상 전달하면 그 호출에서 다음 접촉까지 읽지 않고 수신 루프로 돌아간다. 앞서 보류한 재조회 시간 변경을 제거하고 기존 next_poll, 최대 4개 보고, 100ms 창 호출, 포인터 초기화, 안내 거절 기한과 ACK를 유지했다. 일반 입력과 두 MOVE의 중간에는 끊지 않는다.
+- [check_a011_timeout_release --boundary](a011-r12-boundary-contacts.json). 1~3회 연속 시간 초과 후 손 뗌 121·221·300ms, 다음 접촉 완료 163·263·363ms로 모두 R12와 같다. 후방 선점 두 경로도 일치. [공개 바인딩 빌드](a011-r12-boundary-public.json) check_a011_ui_build --boundary. i30usb.dll만 달라지고 254,464바이트 유지. USB 26·설정 10·복귀 12건 통과. contact_return은 별도 선택이며 설치본 기본값은 꺼져 있다. 음악 첫 블록 변경 또는 시간 간격 변경과 동시 선택을 거부한다.

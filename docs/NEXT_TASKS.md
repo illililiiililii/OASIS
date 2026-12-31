@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 나머지 16조건은 check_a011_ui_yield --boundary-rest 기존 로그와 a011-r12-boundary.json을 합쳐 r10-retry-input의 원래 21조건과 확인. 기본형은 Verified와 정상 종료 후 install-applied. 승인폰 재생·사용자 창 보존.
+
 - 최종 패키지 복사 전 공간 재계산. 지금은 16GiB 하한 대비 예상 여유 212MiB에 불과하므로 설치본 추가 복사 보류. 기존 보관 복원본은 전체 재읽기 필요.
 
 - 기본형 install-prepared 정상 종료 후 install-applied → install-cold. 재시작과 별도로 최초 안내 구간에서 WaveOut 호출 전 대기를 조사. ARM 조회 사이 영상 작업 확인은 5조건 무효여서 중단.

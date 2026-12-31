@@ -43,7 +43,7 @@ def check(exercise=None,*,split=False,idle=False,packet=False,reserve=False,cade
                   (lambda dll: exercise(dll,creds,ctx)) if exercise else None)
 
 
-def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False):
+def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False):
     """Build against the public A010 binding only. Never package a lab certificate."""
     if not __debug__:
         raise ValueError('all checks required')
@@ -61,12 +61,14 @@ def a011_receiver(*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=F
                  if p.name in ('i30usb.dll','i30aa.exe','i30nav.dll')}
         assert len(modules)==3 and all(modules[dll.name].count(v)==1 for v in binding)
         return modules
-    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8,r9=r9,swipe=swipe,retry=retry,display_retry=display_retry,retry_read=retry_read,wave_open=wave_open,version_return=version_return,space_read=space_read,media_head=media_head)
+    result=_build(public,True,True,True,True,False,collect,handoff=handoff,r7=r7,r8=r8,r9=r9,swipe=swipe,retry=retry,display_retry=display_retry,retry_read=retry_read,wave_open=wave_open,version_return=version_return,space_read=space_read,media_head=media_head,contact_return=contact_return)
     result['identity']='A010 public binding'
     return result.pop('session'),result
 
 
-def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False):
+def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=False,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False):
+    if contact_return and (not version_return or space_read or media_head):
+        raise ValueError('contact return requires standalone R12')
     if media_head and (not version_return or space_read):raise ValueError('media head requires unchanged R12 timing')
     if space_read and not version_return:raise ValueError('spacing requires R12')
     if version_return and not wave_open:raise ValueError('version return requires observed opens')
@@ -89,7 +91,7 @@ def _build(public,split,idle,packet,reserve,cadence,exercise,*,handoff=False,r7=
         shutil.copytree(ROOT/'src/ce',work/'src/ce')
         if r7:
             from oasis_a011_receiver import prepare
-            composition=prepare(work,r8=r8,r9=r9,swipe=swipe,retry=retry,display_retry=display_retry,retry_read=retry_read,wave_open=wave_open,version_return=version_return,space_read=space_read,media_head=media_head)
+            composition=prepare(work,r8=r8,r9=r9,swipe=swipe,retry=retry,display_retry=display_retry,retry_read=retry_read,wave_open=wave_open,version_return=version_return,space_read=space_read,media_head=media_head,contact_return=contact_return)
         profile=work/'public.json'
         profile.write_text(json.dumps(public),encoding='ascii')
         out=work/'out'

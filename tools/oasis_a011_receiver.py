@@ -303,6 +303,26 @@ def observe_acquire(raw):
 SPACED_PROJECTION='9c12da571f0f41a15f34f34e79892ee38bd084dcc51355a6ee24e507c13ac2dc'
 
 
+CONTACT_PROJECTION='add17ec9a3ffe256cc5cfd0d80ca717679ae8fd4b877c2e5afd24bfa1e1dbfb1'
+
+
+def return_after_contact(raw):
+    """Give receive a turn after recovering UP. Do not rearm next_poll or split replies."""
+    if digest(raw)!='68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c':
+        raise ValueError('complete R12 projection required')
+    loop=b'    uint32_t pending=0;'
+    end=b'        if (!pending && video->external91 && video->busy_deadline) break;'
+    if raw.count(loop)!=1 or raw.count(end)!=1:raise ValueError('ambiguous touch recovery')
+    result=raw.replace(loop,b'''    const int recovering_drag=video->pointer_down && video->touch_timeouts;
+'''+loop).replace(end,b'''        if (recovering_drag && !pending && !video->pointer_down &&
+            action==I30_TOUCH_UP && !video->busy_deadline) {
+            break;
+        }
+'''+end)
+    if digest(result)!=CONTACT_PROJECTION:raise ValueError('unexpected recovery boundary')
+    return result
+
+
 def space_failed_read(raw):
     """Keep the normal poll interval after a stalled OEM window call."""
     if digest(raw)!='68674c5957cd251906c8202ea373b271119b99ebb7276758c374d5885989e36c':
@@ -338,11 +358,13 @@ def drained_head(raw,body):
     return result
 
 
-def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False):
+def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False,retry_read=False,wave_open=False,version_return=False,space_read=False,media_head=False,contact_return=False):
     """Validate every input before editing any file. Never edit the repository."""
     if (not __debug__ or not work.name.startswith('receiver188-') or
             work.resolve(strict=True)!=work or work.is_relative_to(ROOT)):
         raise ValueError('private PC receiver required')
+    if contact_return and (not version_return or space_read or media_head):
+        raise ValueError('contact return requires standalone R12')
     if media_head and (not version_return or space_read):raise ValueError('media head requires unchanged R12 timing')
     if space_read and not version_return:raise ValueError('spacing requires R12')
     if version_return and not wave_open:raise ValueError('version return requires observed opens')
@@ -382,6 +404,7 @@ def prepare(work,*,r8=False,r9=False,swipe=False,retry=False,display_retry=False
     if display_retry:display_rearm(output)
     if retry_read:recovery_read(output)
     if wave_open:output[UNIT]=observe_acquire(output[UNIT])
+    if contact_return:output[UNIT]=return_after_contact(output[UNIT])
     if media_head:output[UNIT]=drained_head(output[UNIT],data[DRAINED_FILE])
     if space_read:output[UNIT]=space_failed_read(output[UNIT])
     if version_return:output[CLIENT]=b'#define OASIS_VERSION_RETURN 1\n'+data[CLIENT]

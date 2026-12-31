@@ -53,6 +53,14 @@ def after_up(raw):
 '''+end)
 
 
+def contact_boundary(raw):
+    """Return to the receiver after the UP without moving the next input deadline."""
+    timed=after_up(raw)
+    delay=b'            video->next_poll = GetTickCount() + 20U;\n'
+    if timed.count(delay)!=1:raise ValueError('ambiguous poll deadline')
+    return timed.replace(delay,b'')
+
+
 def change(raw):
     if driver.digest(raw)!=sizing12()['sources'][driver.UNIT]:
         raise ValueError('only the R12 composition')
@@ -64,19 +72,22 @@ def change(raw):
 
 
 def run():
-    if not __debug__ or sys.argv[1:] not in ([],['--cooldown'],['--remaining'],['--after-up'],['--up-rest'],['--ready-frame']):raise ValueError('fixed R12 stress inputs')
-    mode='up' if sys.argv[1:] in (['--after-up'],['--up-rest']) else 'cooldown' if sys.argv[1:] else 'bounded'
-    if sys.argv[1:]==['--ready-frame']:mode='frame'
+    modes={(): 'bounded', ('--cooldown',): 'cooldown', ('--remaining',): 'cooldown',
+           ('--after-up',): 'up', ('--up-rest',): 'up', ('--ready-frame',): 'frame',
+           ('--boundary',): 'boundary', ('--boundary-rest',): 'boundary'}
+    key=tuple(sys.argv[1:])
+    if not __debug__ or key not in modes:raise ValueError('fixed R12 stress inputs')
+    mode=modes[key]
     baseline=reference('r10-retry-input')['session']
     assert reference('r12-guide-matrix')['matched']==len(baseline['cases'])==21
     matrix=CASES
-    if sys.argv[1:] in (['--remaining'],['--up-rest']):
+    if key in (('--remaining',),('--up-rest',),('--boundary-rest',)):
         matrix=tuple((r['after'],r['refusals']) for r in baseline['cases']
                      if (r['after'],r['refusals']) not in CASES)
         assert len(set(matrix))==len(matrix)==16
     build=driver.observe_acquire
     def modify(raw):
-        return {'up':after_up,'bounded':change,'frame':ready_frame}[mode](build(raw))
+        return {'up':after_up,'bounded':change,'frame':ready_frame,'boundary':contact_boundary}[mode](build(raw))
     with patch.object(driver,'observe_acquire',modify) if mode!='cooldown' else nullcontext():
         result=runner.verify(partial(collect,baseline=baseline,matrix=matrix,exact=False),
                              swipe=True,display_retry=True,retry_read=True,wave_open=True,version_return=True,
