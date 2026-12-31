@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 import sys
-from check_a011_controls import R4,R6,TRIALS,receipts,summary
+from check_a011_controls import R4,R6,R8,TRIALS,receipts,summary
 from check194_route import ROOT,TAGS,frames
 
 
@@ -18,7 +18,7 @@ def inspect(version,ref):
 
 
 def timeline(version,number,ref,r,clock,pin):
-    if not __debug__ or (version,number) not in [(v,TRIALS[v][1]) for v in (R4,R6)]:
+    if not __debug__ or (version,number) not in [(v,TRIALS[v][1]) for v in (R4,R6,R8)]:
         raise ValueError('matched menu recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
     assert r['audio_sent']==66 and r['guide']==12 and r['capture']['source']=='dma'
