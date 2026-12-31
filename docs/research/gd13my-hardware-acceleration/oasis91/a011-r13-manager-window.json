@@ -1,0 +1,272 @@
+{
+  "version": "A011-R13",
+  "receipt": "498b4dd6a6de63d70b767de8953733323e9163aa497a06fed470c5612a4545bb",
+  "physical": false,
+  "boot_verified": false,
+  "scope": "whole virtual MMC command boundaries, manager entries only",
+  "trials": [
+    {
+      "side": "install",
+      "trace": "50379f8fba58c808ee330ac49c6d3536055b08026716d140e42c968b1c0f60f1",
+      "final": "a5b65b4f3c87f99abb93ecb2cb41f10bc4ef648fbad56cfe3a6a67e1a355bb81",
+      "commands": 10142,
+      "window": {
+        "first": 13,
+        "last": 89,
+        "commands": 77,
+        "first_valid_replacement": 90,
+        "previous_chain_shared_at": 12,
+        "independent_backup": false
+      },
+      "changes": [
+        {
+          "first": 0,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 0,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 0
+        },
+        {
+          "first": 1,
+          "marker": true,
+          "marker_size": 0,
+          "marker_byte": null,
+          "dir_links": 0,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 4
+        },
+        {
+          "first": 5,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 0,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 10
+        },
+        {
+          "first": 11,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 1,
+          "exe": "old",
+          "backup": "one-directory-link",
+          "same_entry_chain": false,
+          "last": 11
+        },
+        {
+          "first": 12,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "old",
+          "backup": "old",
+          "same_entry_chain": true,
+          "last": 12
+        },
+        {
+          "first": 13,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "absent",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 69
+        },
+        {
+          "first": 70,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "empty",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 71
+        },
+        {
+          "first": 72,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "unconfirmed-chain",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 89
+        },
+        {
+          "first": 90,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 10120
+        },
+        {
+          "first": 10121,
+          "marker": false,
+          "marker_size": null,
+          "marker_byte": null,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 10123
+        },
+        {
+          "first": 10124,
+          "marker": false,
+          "marker_size": null,
+          "marker_byte": null,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 10142
+        }
+      ]
+    },
+    {
+      "side": "restore",
+      "trace": "60e61d72a51bdfc2fc14ee9d41226b856fd7b28abc707dce6049e6cff5dcc71c",
+      "final": "2bba0b53625f8cbad0fbecd215412fcdc68d193b8b84c826567a122f623e6000",
+      "commands": 10162,
+      "window": {
+        "first": 117,
+        "last": 198,
+        "commands": 82,
+        "first_valid_replacement": 199,
+        "previous_chain_shared_at": 116,
+        "independent_backup": false
+      },
+      "changes": [
+        {
+          "first": 0,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 0
+        },
+        {
+          "first": 1,
+          "marker": true,
+          "marker_size": 0,
+          "marker_byte": null,
+          "dir_links": 2,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 4
+        },
+        {
+          "first": 5,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "old",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 115
+        },
+        {
+          "first": 116,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "old",
+          "backup": "old",
+          "same_entry_chain": true,
+          "last": 116
+        },
+        {
+          "first": 117,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "absent",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 180
+        },
+        {
+          "first": 181,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "empty",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 182
+        },
+        {
+          "first": 183,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "unconfirmed-chain",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 198
+        },
+        {
+          "first": 199,
+          "marker": true,
+          "marker_size": 1,
+          "marker_byte": 1,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 10140
+        },
+        {
+          "first": 10141,
+          "marker": false,
+          "marker_size": null,
+          "marker_byte": null,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "old",
+          "same_entry_chain": false,
+          "last": 10143
+        },
+        {
+          "first": 10144,
+          "marker": false,
+          "marker_size": null,
+          "marker_byte": null,
+          "dir_links": 2,
+          "exe": "new",
+          "backup": "absent",
+          "same_entry_chain": false,
+          "last": 10162
+        }
+      ]
+    }
+  ]
+}
