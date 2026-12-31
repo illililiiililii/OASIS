@@ -1,0 +1,169 @@
+{
+  "physical": false,
+  "installed": false,
+  "profile": "A011-R8",
+  "input_hash": "52fc2966dbbf46527e35e8fd4c840752d8db9a807b026a0e089044cc2ad97be5",
+  "clock": "simulated ms",
+  "cases": [
+    {
+      "after": 3,
+      "probe": 0,
+      "at_ms": null,
+      "credited": 12,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 1
+    },
+    {
+      "after": 3,
+      "probe": 1,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 3,
+      "probe": 2,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [
+        "native",
+        "projected"
+      ],
+      "painted": 35,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 3,
+      "probe": 3,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 3,
+      "probe": 4,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 3,
+      "probe": 5,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 3,
+      "probe": 6,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 0,
+      "at_ms": null,
+      "credited": 12,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 1
+    },
+    {
+      "after": 1,
+      "probe": 1,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 2,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [
+        "native",
+        "projected"
+      ],
+      "painted": 35,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 3,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 4,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 5,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    },
+    {
+      "after": 1,
+      "probe": 6,
+      "at_ms": 208,
+      "credited": 13,
+      "transition": [],
+      "painted": 36,
+      "video": 36,
+      "touch": 32,
+      "resets": 2
+    }
+  ]
+}

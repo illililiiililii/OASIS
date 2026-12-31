@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 18시 01분 · [A011-R8 안내 재시도 중 후방 선점 검증](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 복원 후방 관측은 별도 검산한다.
+
 - 17시 48분 · [R6 개선형 순정 복원 및 콜드부팅 확인](research/gd13my-hardware-acceleration/oasis91/READY.md). MatchedA011R6EnhancedUndo26 단독 실행 중. R8 양형 검산 완료, 설치 전.
 
 - 17시 45분 · [R8 보관 목록과 복원 볼륨 비교](research/gd13my-hardware-acceleration/oasis91/READY.md). R6 콜드부팅 확인 후 R6 개선형 복원 후방 시험. R8 최신.
