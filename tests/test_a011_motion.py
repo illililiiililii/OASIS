@@ -29,7 +29,7 @@ class Samples(unittest.TestCase):
         with self.assertRaises(ValueError):
             timeline(R6,'2114',self.ref,self.r,self.clock,'fixture')
 
-    def test_return_excludes_the_native_ui(self):
+    def add_return(self):
         self.r['navi']['events']+=[dict(name='granted',tick=8000,video=30,parks=1,returns=1),
                                   dict(name='back',tick=15000,video=42,parks=1,returns=1)]
         self.r['video']=42
@@ -39,6 +39,29 @@ class Samples(unittest.TestCase):
             self.ref.append((str(i),str(i+100)))
             self.r['ack'].append(dict(guest_ticks=400,h264_sha256=str(i),keyframe=i==30))
             self.r['surfaces'].append(dict(ok=True,n=i+1,tick=t+400,x=i*11,sha256=str(i+100)))
+    def test_r12_tuner_needs_all_parked_transitions(self):
+        from check_a011_motion import R12
+        self.add_return()
+        self.r.update(goodbye=True,exit_seen=True)
+        self.r['navi']['same_session']=True
+        names=['map','map-home','home-fm','opened','fm','dmb','fm-one','fm-nav','fm-map-home','home-aa']
+        events=self.r['navi']['events']
+        events[1:1]=[dict(name=n,tick=4000+i*100,video=30,parks=1,returns=0) for i,n in enumerate(names)]
+        def measured(number='2195'):
+            return timeline(R12,number,self.ref,self.r,self.clock,'fixture',tuner=True)
+        result=measured()
+        self.assertEqual(result['resume']['parked_ms'],152.588)
+        self.assertEqual(result['resume']['home_aa_to_first_ms'],107.117)
+        self.assertEqual(result['max_gap_ms'],3.052)
+        with self.assertRaises(ValueError):measured('2194')
+        with self.assertRaises(ValueError):measured('2185')
+        events[6]['video']=31
+        with self.assertRaises(AssertionError):measured()
+        del events[6]
+        with self.assertRaises(AssertionError):measured()
+
+    def test_return_excludes_the_native_ui(self):
+        self.add_return()
         v=self.check()
         self.assertEqual(v['max_gap_ms'],3.052)
         self.assertEqual(v['p95_age_ms'],2.136)

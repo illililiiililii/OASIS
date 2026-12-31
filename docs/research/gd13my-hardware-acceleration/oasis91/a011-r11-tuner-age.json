@@ -1,0 +1,35 @@
+[
+  {
+    "version": "A011-R11",
+    "trial": "2185",
+    "receipt": "2cf512c2909e0569366022828d4b4928e47c74b5d50b7087a11a66543f71a02f",
+    "resume": {
+      "verified_frames": 12,
+      "grant_to_first_ms": 246.46,
+      "p95_age_ms": 305.359,
+      "max_gap_ms": 306.915,
+      "last_gap_ms": 300.049,
+      "parked_ms": 8159.454,
+      "home_aa_to_first_ms": 1096.405
+    },
+    "verified_frames": 30,
+    "simulated": true,
+    "whole_session_pass": null,
+    "first_age_ms": 421.234,
+    "p95_age_ms": 687.927,
+    "p95_gap_ms": 689.667,
+    "max_gap_ms": 914.734,
+    "max_ends_at": 2,
+    "last_gap_ms": 356.964,
+    "guide_interval_ends": [
+      2
+    ],
+    "music_send_interval_ends": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "observed_fps": 2.418
+  }
+]

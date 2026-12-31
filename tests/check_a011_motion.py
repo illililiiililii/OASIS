@@ -2,28 +2,37 @@
 from hashlib import sha256
 import json
 import sys
-from check_a011_controls import R4,R6,R8,R11,TRIALS,receipts,summary
+from check_a011_controls import R4,R6,R8,R11,R12,TRIALS,receipts,summary
 from check194_route import ROOT,TAGS,frames
 
 
-def inspect(version,ref):
-    number=TRIALS[version][1]
-    path=ROOT/(TAGS[64]+number)
+def inspect(version,ref,*,tuner=False):
+    prefix=TAGS[64]
+    if tuner:
+        from check_a011_tuner import TAG,audit
+        if version not in (R11,R12):raise ValueError('only paired R11 or R12 tuner')
+        evidence=audit(version)
+        assert evidence['same_session'] and evidence['exact_565']==42
+        prefix=TAG
+    number=TRIALS[version][2 if tuner else 1]
+    path=ROOT/(prefix+number)
     assert path.resolve(strict=True)==path
     raw=(path/'closed89.json').read_bytes()
     r=json.loads(raw)
     clock=json.loads((path/'clock89.json').read_bytes())
     assert r['renderer']==summary(receipts(version))
-    return timeline(version,number,ref,r,clock,sha256(raw).hexdigest())
+    if tuner:assert evidence['events']==r['navi']['events']
+    return timeline(version,number,ref,r,clock,sha256(raw).hexdigest(),tuner=tuner)
 
 
-def timeline(version,number,ref,r,clock,pin):
-    if not __debug__ or (version,number) not in [(v,TRIALS[v][1]) for v in (R4,R6,R8,R11)]:
-        raise ValueError('matched menu recording required')
+def timeline(version,number,ref,r,clock,pin,*,tuner=False):
+    allowed=(R11,R12) if tuner else (R4,R6,R8,R11,R12)
+    if not __debug__ or version not in allowed or TRIALS[version][2 if tuner else 1]!=number:
+        raise ValueError('matched recording required')
     assert r['tls'] and r['media'] and clock['tick_hz']==32768 and not clock['terminal_time_error']
-    if version==R11:
+    if version in (R11,R12):
         if r['video']!=42 or not r['navi']['same_session'] or not r['goodbye'] or not r['exit_seen']:
-            raise ValueError('incomplete R11 session or return')
+            raise ValueError(f'incomplete {version.split("-")[-1]} session or return')
     assert r['audio_sent']==66 and r['guide']==12 and r['capture']['source']=='dma'
     before,=[q for q in r['navi']['events'] if q['name']=='before']
     assert before['video']==30 and before['parks']==before['returns']==0
@@ -73,6 +82,16 @@ def timeline(version,number,ref,r,clock,pin):
         assert min(after)>0
         resume=dict(verified_frames=12,grant_to_first_ms=ms(captured[30]-grant['tick']),
                     p95_age_ms=p95(age[30:]),max_gap_ms=ms(max(after)),last_gap_ms=ms(after[-1]))
+    if tuner:
+        events=r['navi']['events']
+        names=['map','map-home','home-fm','opened','fm','dmb','fm-one','fm-nav','fm-map-home','home-aa']
+        parked=events[events.index(before)+1:events.index(grant)]
+        assert [e['name'] for e in parked]==names and events.index(back)>events.index(grant)
+        route=[before,*parked,grant]
+        assert all(a['tick']<b['tick'] for a,b in zip(route,route[1:]))
+        assert all(e['parks']==1 and e['returns']==0 and e['video']==30 for e in parked)
+        resume.update(parked_ms=ms(grant['tick']-before['tick']),
+                      home_aa_to_first_ms=ms(captured[30]-parked[-1]['tick']))
     return dict(version=version,trial=number,receipt=pin,resume=resume,
                 verified_frames=30,simulated=True,whole_session_pass=None,
                 first_age_ms=ms(age[0]),p95_age_ms=p95(age[:30]),p95_gap_ms=p95(gaps),
@@ -83,9 +102,11 @@ def timeline(version,number,ref,r,clock,pin):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--r6'],['--r11']):
+    if not __debug__ or sys.argv[1:] not in ([],['--r6'],['--r11'],['--r11-tuner'],['--r12'],['--r12-tuner']):
         raise ValueError('only fixed menu recordings')
     ref=list(frames())
     assert len(ref)==42
     versions={(): (R4,),('--r6',):(R4,R6),('--r11',):(R8,R11)}
-    print(json.dumps([inspect(v,ref) for v in versions[tuple(sys.argv[1:])]],indent=2))
+    versions.update({('--r11-tuner',):(R11,),('--r12',):(R12,),('--r12-tuner',):(R12,)})
+    tuner=any(a.endswith('-tuner') for a in sys.argv[1:])
+    print(json.dumps([inspect(v,ref,tuner=tuner) for v in versions[tuple(sys.argv[1:])]],indent=2))

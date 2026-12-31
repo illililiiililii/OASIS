@@ -1,5 +1,7 @@
 # 다음 작업
 
+- astra92/a011-r12-guide-matrix.out 및 .err 회수 후 고부하 21조건 판정. R12 설치 시험과 중복 실행 금지.
+
 - R12 합성 재합류 시 WaveOut 제출·CE 믹서·최종 출력의 순서를 대조한다. 무음 제거·강제 증폭 금지.
 
 - R12 메뉴 설치 준비가 끝나면 install-applied, install-cold 순서를 지킨다. 다음 가상 CE를 중복 기동하지 않는다.
