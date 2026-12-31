@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R13 설치·복원 후방 26M 양쪽 완료. 복원 P0 재현. 다음은 부하 분리한 CE 2226. astra92/a011-r13-enhanced-clock2226.out와 .err, 기존 프로세스와 시험 폴더부터 확인. 원본 2224 보존.
+
 - R13 설치 후 26M 후방 첫 8쌍 통과. 04:49:02 KST MatchedA011R13EnhancedUndo26 별도 실행 시작. astra92/a011-r13-enhanced-undo-rear.out 및 .err 먼저 확인.
 
 - R13과 R12 복원 후 119파일 모든 체인과 두 FAT 동일. +512 B는 /application 디렉터리 확장. 진행 중인 MatchedA011R13Enhanced26 시험을 중복 실행하지 않는다.

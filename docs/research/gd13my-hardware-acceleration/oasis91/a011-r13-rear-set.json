@@ -1,0 +1,316 @@
+{
+  "physical": false,
+  "release": false,
+  "rate": 32768,
+  "profiles": {
+    "stock": {
+      "report": "81327a0d6ab185e84f5d9ae20ce1a5bf23ef142f21c14c75e53a83740169dff5",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "events": {
+        "key": "Matched96Stock26",
+        "ddi_pairs": 292,
+        "lcd_pairs": 64,
+        "dma": 58204,
+        "image": 81278,
+        "warning": 81278,
+        "guide": 81278,
+        "full": 81278,
+        "black_dma": 7,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 14308
+      },
+      "extents": 1,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": true,
+      "before": 17128,
+      "reading": 7840,
+      "after": 56310,
+      "delta_stock": {
+        "before": 0,
+        "reading": 0,
+        "after": 0,
+        "full": 0
+      }
+    },
+    "a011r12-enhanced": {
+      "report": "14e1e9af0a424985766388b846683ca747511cf5d7c2c0fe0f29872dd3b71e3c",
+      "mmc": "f32f1052de65f15d44b64975b0edaf0c1201c841f07cb501e0a943fb5d975085",
+      "events": {
+        "key": "MatchedA011R12Enhanced26",
+        "ddi_pairs": 289,
+        "lcd_pairs": 64,
+        "dma": 66331,
+        "image": 76293,
+        "warning": 76293,
+        "guide": 79439,
+        "full": 79439,
+        "black_dma": 3,
+        "first8": "FAIL unverified LCD",
+        "returned": true,
+        "release_after_clear": 12764
+      },
+      "extents": 5,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": false,
+      "before": 24448,
+      "reading": 8471,
+      "after": 46520,
+      "delta_stock": {
+        "before": 7320,
+        "reading": 631,
+        "after": -9790,
+        "full": -1839
+      }
+    },
+    "a011r12-enhanced-undo": {
+      "report": "db6a282285232d518d428ce8c740436be21a3c7e90d836c72d4080bb458f58a2",
+      "mmc": "57cb45ee6876ec94112285c8bed9ad40ff169d3741edaa23d8ceeb5ed40e28e5",
+      "events": {
+        "key": "MatchedA011R12EnhancedUndo26",
+        "ddi_pairs": 289,
+        "lcd_pairs": 64,
+        "dma": 63181,
+        "image": 125585,
+        "warning": 125585,
+        "guide": 125585,
+        "full": 125585,
+        "black_dma": 19,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 10597
+      },
+      "extents": 12,
+      "fat_distinct": 89,
+      "fat_repeated": 80,
+      "map_equals_return": true,
+      "before": 85087,
+      "reading": 7995,
+      "after": 32503,
+      "delta_stock": {
+        "before": 67959,
+        "reading": 155,
+        "after": -23807,
+        "full": 44307
+      }
+    },
+    "a011r13-enhanced": {
+      "report": "ac553c2f795e18b333c5336053fa7955e8b4b5ffcb2e6fe5389173414da0b784",
+      "mmc": "e3ad93b7bd98392097af21b5cffa9fa4010e1f1e41fb67695ed23ce4bb36d967",
+      "events": {
+        "key": "MatchedA011R13Enhanced26",
+        "ddi_pairs": 290,
+        "lcd_pairs": 64,
+        "dma": 62925,
+        "image": 72887,
+        "warning": 72887,
+        "guide": 72887,
+        "full": 72887,
+        "black_dma": 3,
+        "first8": "pass",
+        "returned": true,
+        "release_after_clear": 11247
+      },
+      "extents": 5,
+      "fat_distinct": 0,
+      "fat_repeated": 0,
+      "map_equals_return": false,
+      "before": 19389,
+      "reading": 8542,
+      "after": 44956,
+      "delta_stock": {
+        "before": 2261,
+        "reading": 702,
+        "after": -11354,
+        "full": -8391
+      }
+    },
+    "a011r13-enhanced-undo": {
+      "report": "2d6c196d0428d472e952ee612bd45ef1f39f3c9d9f6a6b85eb490ffddc11b0a5",
+      "mmc": "24d0259eadfb6a414d7a2d5055869e285e9405d200e0d9c269caaf1497c70384",
+      "events": {
+        "key": "MatchedA011R13EnhancedUndo26",
+        "ddi_pairs": 291,
+        "lcd_pairs": 64,
+        "dma": 60559,
+        "image": 126108,
+        "warning": 126108,
+        "guide": 126108,
+        "full": 126108,
+        "black_dma": 20,
+        "first8": "FAIL missing acquisition evidence",
+        "returned": true,
+        "release_after_clear": 12832
+      },
+      "extents": 12,
+      "fat_distinct": 89,
+      "fat_repeated": 80,
+      "map_equals_return": true,
+      "before": 84328,
+      "reading": 8071,
+      "after": 33709,
+      "delta_stock": {
+        "before": 67200,
+        "reading": 231,
+        "after": -22601,
+        "full": 44830
+      }
+    }
+  },
+  "stock_and_restore_walks": [
+    {
+      "key": "Matched96Stock26",
+      "mmc": "47ed4c0d8b3c3c39ebee7e68ba25f09bf08e11923b3d5ba1e62c01e73684693d",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        16350,
+        27222
+      ],
+      "first_touch": [],
+      "prior_touch": [],
+      "pre_art_gap": 778,
+      "first_fat": null,
+      "first_prior_touch": null,
+      "art": 17128,
+      "full": 81278
+    },
+    {
+      "key": "MatchedA011R12EnhancedUndo26",
+      "mmc": "57cb45ee6876ec94112285c8bed9ad40ff169d3741edaa23d8ceeb5ed40e28e5",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        18295,
+        27222
+      ],
+      "first_touch": [
+        [
+          3083,
+          9
+        ]
+      ],
+      "prior_touch": [
+        [
+          0,
+          12
+        ],
+        [
+          89,
+          11
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          115,
+          56
+        ]
+      ],
+      "pre_art_gap": 66792,
+      "first_fat": 19254,
+      "first_prior_touch": 23110,
+      "art": 85087,
+      "full": 125585
+    },
+    {
+      "key": "MatchedA011R13EnhancedUndo26",
+      "mmc": "24d0259eadfb6a414d7a2d5055869e285e9405d200e0d9c269caaf1497c70384",
+      "first8": "FAIL missing acquisition evidence",
+      "last_media": [
+        17607,
+        27222
+      ],
+      "first_touch": [
+        [
+          3083,
+          9
+        ]
+      ],
+      "prior_touch": [
+        [
+          0,
+          12
+        ],
+        [
+          89,
+          11
+        ],
+        [
+          112,
+          1
+        ],
+        [
+          115,
+          56
+        ]
+      ],
+      "pre_art_gap": 66721,
+      "first_fat": 18429,
+      "first_prior_touch": 22213,
+      "art": 84328,
+      "full": 126108
+    }
+  ],
+  "installed": {
+    "first8": [
+      "FAIL unverified LCD",
+      "pass"
+    ],
+    "black": [
+      3,
+      3
+    ],
+    "first_delta": -3406,
+    "full_delta": -6552,
+    "same_screens": {
+      "map": true,
+      "after": true,
+      "back": true,
+      "camera": false,
+      "consent": true
+    }
+  },
+  "restored": {
+    "first8": [
+      "FAIL missing acquisition evidence",
+      "FAIL missing acquisition evidence"
+    ],
+    "black": [
+      19,
+      20
+    ],
+    "first_delta": 523,
+    "full_delta": 523,
+    "same_screens": {
+      "map": true,
+      "after": true,
+      "back": true,
+      "camera": false,
+      "consent": true
+    }
+  },
+  "screen_changes": {
+    "stock": {
+      "before_to_return": 0,
+      "after_to_return": 0
+    },
+    "a011r12-enhanced": {
+      "before_to_return": 376655,
+      "after_to_return": 0
+    },
+    "a011r12-enhanced-undo": {
+      "before_to_return": 0,
+      "after_to_return": 0
+    },
+    "a011r13-enhanced": {
+      "before_to_return": 376655,
+      "after_to_return": 0
+    },
+    "a011r13-enhanced-undo": {
+      "before_to_return": 0,
+      "after_to_return": 0
+    }
+  }
+}

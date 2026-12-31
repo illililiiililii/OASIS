@@ -33,12 +33,57 @@ def delta(observed,control):
     return out
 
 
-def run():
+def return_pixels(row):
+    """Navigation ready and a pixel-identical pre-reverse screen are separate properties."""
+    from io import BytesIO
+    from PIL import Image,ImageChops
+    from check96_acquisition import ROOT
+    key=row['key']
+    root=ROOT/('rear96'+key)/('compare89sync'+key)
+    assert root.resolve(strict=True)==root
+    frames={}
+    for label in ('map','after','back'):
+        p=root/(label+'.png')
+        assert p.resolve(strict=True)==p
+        raw=p.read_bytes()
+        assert sha256(raw).hexdigest()==row['screens'][label]
+        with Image.open(BytesIO(raw)) as image:
+            assert image.size==(800,480)
+            frames[label]=image.convert('RGB')
+    def changed(a,b):
+        diff=ImageChops.difference(frames[a],frames[b])
+        return sum(c!=(0,0,0) for c in diff.get_flattened_data())
+    return dict(before_to_return=changed('map','back'),after_to_return=changed('after','back'))
+
+
+def matched_layout(current,previous):
+    """Only compare the observed R13 suffix with its corresponding R12 receipt."""
+    if not __debug__:raise ValueError('full observation required')
+    assert previous['profile'] in ('a011r12-enhanced','a011r12-enhanced-undo')
+    assert current['profile']==previous['profile'].replace('r12','r13')
+    assert current['files']==previous['files'] and current['dispatcher']==previous['dispatcher']
+    assert current['runs']==previous['runs']
+    assert all(current['record674'][k]==previous['record674'][k]
+               for k in ('offset','first','last','length','sha256'))
+    return dict(first8=[r['first8'] for r in (previous,current)],
+                black=[r['black_dma'] for r in (previous,current)],
+                first_delta=current['first']['tick']-previous['first']['tick'],
+                full_delta=current['full']['tick']-previous['full']['tick'],
+                same_screens={k:current['screens'][k]==previous['screens'][k]
+                              for k in ('map','after','back','camera','consent')})
+
+
+def run(*,r13=False):
     if not __debug__:raise ValueError('strict comparisons only')
     rows=[]
     measurements=[]
     result={}
-    for name,key,profile,count in SOURCES:
+    sources=SOURCES
+    if r13:
+        sources=(SOURCES[0],*SOURCES[3:],
+                 ('a011-r13-camera','MatchedA011R13Enhanced26','a011r13-enhanced',125),
+                 ('a011-r13-undo-camera','MatchedA011R13EnhancedUndo26','a011r13-enhanced-undo',119))
+    for name,key,profile,count in sources:
         raw=(DOC/(name+'.json')).read_bytes()
         saved=json.loads(raw)
         row=saved.get('observation',saved)
@@ -62,6 +107,20 @@ def run():
             map_equals_return=screens['map']==screens['back']==screens['after'],
             before=data['before'],reading=data['reading'],after=data['after'],
             delta_stock=delta(data,measurements[0]))
+    if r13:
+        stock,prior,prior_undo,enhanced,undo=rows
+        assert prior_undo['dispatcher']==undo['dispatcher']==stock['dispatcher']
+        assert all(stock['screens'][k]==undo['screens'][k] for k in ('map','after','back','consent'))
+        from check_a011_rear_seek import observe
+        walks=[]
+        for item,row in zip((sources[0],sources[2],sources[4]),(stock,prior_undo,undo),strict=True):
+            walk,actual=observe(item[0])
+            assert actual==row and walk['mmc']==result[row['profile']]['mmc']
+            walks.append(walk)
+        return dict(physical=False,release=False,rate=32768,profiles=result,
+                    stock_and_restore_walks=walks,
+                    installed=matched_layout(enhanced,prior),restored=matched_layout(undo,prior_undo),
+                    screen_changes={r['profile']:return_pixels(r) for r in rows})
     stock,old,base,enhanced,undo=rows
     assert base['dispatcher']==old['dispatcher'] and undo['dispatcher']==stock['dispatcher']
     assert base['runs']==old['runs']==stock['runs']
@@ -72,5 +131,5 @@ def run():
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('fixed R12 receipts only')
-    print(json.dumps(run(),indent=2,allow_nan=False))
+    if sys.argv[1:] not in ([],['--r13']):raise ValueError('fixed receipts only')
+    print(json.dumps(run(r13=bool(sys.argv[1:])),indent=2,allow_nan=False))

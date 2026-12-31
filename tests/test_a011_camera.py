@@ -23,6 +23,16 @@ class CameraInputs(unittest.TestCase):
         valid=dict(before=1,reading=2,after=3,full=6)
         with self.assertRaises(AssertionError):delta(dict(valid,full=7),valid)
 
+    def test_same_layout_cannot_transfer_verdict(self):
+        import json
+        from check_a011_rear_set import DOC,matched_layout
+        earlier=json.loads((DOC/'a011-r12-camera.json').read_bytes())['observation']
+        later=dict(earlier,profile='a011r13-enhanced',first8='pass')
+        self.assertEqual(matched_layout(later,earlier)['first8'],[earlier['first8'],'pass'])
+        for invalid in (dict(runs=[]),dict(profile='a011r13-enhanced-undo'),dict(files=119),
+                        dict(dispatcher='wrong'),dict(record674=dict(later['record674'],first=23))):
+            with self.assertRaises(AssertionError):matched_layout(later|invalid,earlier)
+
     def test_cold_receipt_required(self):
         with TemporaryDirectory() as tmp,patch.object(r1,'HOME',Path(tmp)), \
                 patch.object(r1,'check',side_effect=AssertionError('read too early')):

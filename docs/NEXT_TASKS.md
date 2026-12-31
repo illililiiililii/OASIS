@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R13 2226은 격리 0x00f에서 check_a011_clock_return --run 한 번. 결과 확보 시 --audit, --screens도 4코어 조건을 유지한다. 2224 시각·TLS 기준 유지. 후방 단순 반복 금지.
+
 - 복원 후방 종료 및 matched edges recorded 128 확인 후 check_a011_camera MatchedA011R13EnhancedUndo26. 지도 준비와 표시 화면 구별. UTC 2226 부하 격리.
 
 - 설치 상태 실제 후방 시험 종료 후 audit 및 복원 상태 MatchedA011R13EnhancedUndo26 확인. 선반환과 파일 일치로 후방 승인 금지.
