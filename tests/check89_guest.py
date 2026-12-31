@@ -409,20 +409,27 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
     tuner_a011=False
     if menu_a011:
         from check111_controls import Controls,TAGS
-        from check_a011_controls import PROFILE,NUMBER,TUNER,receipts,overlay as installed_overlay
+        from check_a011_controls import TRIALS,R4,receipts,overlay as installed_overlay
         from check178_dmb import Notice,TAG as tuner_prefix
+        versions=[v for v,(_,panel,tuner) in TRIALS.items()
+                  if tag in (TAGS[64]+panel,tuner_prefix+tuner)]
+        if len(versions)!=1:
+            raise ValueError('isolated R4 or R6 menu trial required')
+        version,=versions
+        PROFILE,NUMBER,TUNER=TRIALS[version]
         tuner_a011=tag==tuner_prefix+TUNER and guest is Notice
         panel_a011=tag==TAGS[64]+NUMBER and guest is Controls
         if (not __debug__ or menu_a011 is not True or not worker194 or voice199 is not None or
                 preferences166 is not None or not (tuner_a011 or panel_a011) or
                 renderer!=64 or not route170 or rotations172 or copy173 or
                 kind!='retire' or sample!='stages' or not home or art is not None):
-            raise ValueError('isolated R4 enhanced controls only')
-        receipts()
-    elif tag.startswith('mtls89renderTuner137'):
-        from check_a011_controls import TUNER
-        if tag=='mtls89renderTuner137'+TUNER:
-            raise ValueError('reserved R4 tuner tag')
+            raise ValueError('isolated R4 or R6 enhanced controls only')
+        receipts(version)
+    elif tag.startswith(('mtls89renderTuner137','mtls89renderFooter174x')):
+        from check_a011_controls import PANELS,TUNERS
+        if (tag.removeprefix('mtls89renderTuner137') in TUNERS or
+                tag.removeprefix('mtls89renderFooter174x') in PANELS):
+            raise ValueError('reserved R4 or R6 installed trial tag')
     if voice199 is not None:
         from check199_profile import ExternalHome,Prompt,tag_for,confirm as confirm199
         if (guest is not ExternalHome or worker194 or not route170 or renderer!=64 or
@@ -592,7 +599,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         raise ValueError('private PC63 route170 required')
     if tuner_a011:
         if not (menu_a011 and worker194 and route170 and tuner137 and number==TUNER):
-            raise ValueError('isolated R4 menu tuner required')
+            raise ValueError('isolated installed menu tuner required')
     elif route170 and voice199 is None:
         from check111_controls import Controls,TAGS
         number=tag.removeprefix(TAGS[64 if renderer==64 else 63])
@@ -605,7 +612,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         from check194_extent import isolated
         selected=isolated
     receiver_profile='Route205Packet' if menu_a011 else voice199
-    if menu_a011:
+    if menu_a011 and version==R4:
         from check_a011_source import installed_r4
         selected=installed_r4
     elif receiver_profile is not None:
@@ -633,7 +640,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
         if rows92:
             assert virtual_video and hold and kind=='drain92' and packed and not home
         if menu_a011:
-            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll)
+            card.initial_sectors,proof=installed_overlay(image,js,app,files,dll,version=version)
         else:
             card.initial_sectors,proof=overlay(image,js,app,files,dll,art,renderer=renderer,host92=fixture,
                                                color=color,packed=packed,rows92=rows92,

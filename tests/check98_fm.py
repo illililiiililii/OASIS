@@ -64,10 +64,10 @@ def audit(*,pc63=None,bands=False,tuner=False):
     assert clock['discovery'] and not clock['terminal_time_error']
     ((ticks,utc),)=clock['elapsed_utc_ms']
     assert abs(ticks-utc)<=2000
-    from check_a011_controls import TUNER
-    if tuner and pc63==TUNER:
+    from check_a011_controls import TUNERS
+    if tuner and pc63 in TUNERS:
         from check_a011_controls import receipts,summary
-        assert v['renderer']==summary(receipts())
+        assert v['renderer']==summary(receipts(TUNERS[pc63]))
         profile=64
     else:
         assert v['renderer']['trial']==pin and v['renderer']['extra_sectors']==extra and not v['renderer']['physical']

@@ -1,18 +1,19 @@
-"""Feature 3. Installed R4 radio and opaque DMB body, no live RF or phone."""
+"""Feature 3. Installed R4 or R6 radio and opaque DMB body, no live RF or phone."""
 import json
 import sys
 
 from check178_dmb import check,controls,ROOT,TAG,Notice,main
-from check_a011_controls import TUNER,receipts,summary
+from check_a011_controls import R4,TRIALS,options,receipts,summary
 
 
-def audit():
+def audit(version=R4):
+    TUNER=TRIALS[version][2]
     from check194_route import frames
     folder=ROOT/(TAG+TUNER)
     assert folder.resolve(strict=True)==folder
     row=check(TUNER)
     session=json.loads((folder/'closed89.json').read_bytes())
-    assert session['renderer']==summary(receipts())
+    assert session['renderer']==summary(receipts(version))
     assert row['same_session'] and not row['rf_signal'] and not row['phone']
     assert row['video_ack']==42 and row['underlay_visible']==0 and row['changed_pixels']==48
     for ack,surface,(wire,screen) in zip(session['ack'],session['surfaces'],frames(),strict=True):
@@ -24,12 +25,12 @@ def audit():
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:] not in ([],['--audit']):
-        raise ValueError('one isolated R4 enhanced tuner test only')
-    if not sys.argv[1:]:
+    version,auditing=options(sys.argv[1:])
+    TUNER=TRIALS[version][2]
+    if not auditing:
         if (ROOT/(TAG+TUNER)).exists():raise ValueError('preserve prior test')
         controls()
-        receipts()
+        receipts(version)
         main(TAG+TUNER,'retire','stages',guest=Notice,home=True,renderer=64,
              route170=True,worker194=True,menu_a011=True)
-    print(json.dumps(audit(),indent=2,allow_nan=False))
+    print(json.dumps(audit(version),indent=2,allow_nan=False))

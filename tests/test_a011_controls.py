@@ -1,4 +1,4 @@
-"""Guard each R4 UI path without starting a guest or mounting an image."""
+"""Guard installed UI paths without starting a guest or mounting an image."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +10,49 @@ from check111_controls import Controls,TAGS,main
 
 
 class Menu(unittest.TestCase):
+    def test_r6_routes_require_r6_receipt(self):
+        from check178_dmb import Notice,TAG
+        version=panel.R6
+        profile,controls,tuner=panel.TRIALS[version]
+        self.assertEqual((profile,controls,tuner),('a011r6-enhanced','2134','2135'))
+        self.assertEqual(panel.options(['--audit','--r6']),(version,True))
+        self.assertEqual(panel.options(['--r6']),(version,False))
+        for args in (['--r5'],['--r6','--audit'],['--r6','--r6']):
+            with self.assertRaises(ValueError):
+                panel.options(args)
+        for tag,guest,other in ((TAGS[64]+controls,Controls,Notice),(TAG+tuner,Notice,Controls)):
+            with self.subTest(tag=tag):
+                args=dict(home=True,renderer=64,route170=True,worker194=True)
+                with self.assertRaisesRegex(ValueError,'reserved'):
+                    main(tag,'retire','stages',guest=guest,**args)
+                with self.assertRaisesRegex(ValueError,'isolated'):
+                    main(tag,'retire','stages',guest=other,menu_a011=True,**args)
+                with patch.object(panel,'receipts',side_effect=RuntimeError('R6 receipt')) as proof:
+                    with self.assertRaisesRegex(RuntimeError,'R6 receipt'):
+                        main(tag,'retire','stages',guest=guest,menu_a011=True,**args)
+                    proof.assert_called_once_with(version)
+
+    def test_r6_cannot_borrow_r4_display_or_journal(self):
+        old,new=panel.R4,panel.R6
+        def files(v):
+            raw=(panel.folder('enhanced',v)/'installed.json').read_bytes()
+            return {k:bytes.fromhex(h) for k,h in json.loads(raw).items()}
+        a,b=files(old),files(new)
+        display=panel.PREFIX+'i30nav.dll'
+        self.assertNotEqual(a[display],b[display])
+        proof=dict(version=new,seed=dict(pin='seed'),pins=panel.record('enhanced',new)['pins'])
+        js=[(None,'seed')]
+        for i,step in enumerate(('install-prepared','install-applied','install-cold')):
+            proof[step]=dict(pin=str(i))
+            js.append((panel.HOME/(new+'-enhanced-cycle1')/step/'writes.bin',str(i)))
+        panel.guard(b,js,proof)
+        with self.assertRaises(AssertionError):
+            panel.guard(b|{display:a[display]},js,proof)
+        with self.assertRaises(AssertionError):
+            panel.guard(b,js[:1]+[(Path(str(p).replace(new,old)),h) for p,h in js[1:]],proof)
+        with self.assertRaises(AssertionError):
+            panel.guard(b,js,proof|dict(pins=panel.record('enhanced',old)['pins']))
+
     def test_wrong_session(self):
         args=dict(guest=Controls,home=True,renderer=64,route170=True,worker194=True,menu_a011=True)
         tag=TAGS[64]+panel.NUMBER
@@ -58,7 +101,7 @@ class Menu(unittest.TestCase):
         meta=panel.record('enhanced',panel.R4)
         installed=panel.folder('enhanced',panel.R4)/'installed.json'
         app={k:bytes.fromhex(v) for k,v in json.loads(installed.read_bytes()).items()}
-        proof=dict(seed=dict(pin='seed'),pins=meta['pins'])
+        proof=dict(version=panel.R4,seed=dict(pin='seed'),pins=meta['pins'])
         js=[(None,'seed')]
         for i,name in enumerate(('install-prepared','install-applied','install-cold')):
             proof[name]=dict(pin=str(i))

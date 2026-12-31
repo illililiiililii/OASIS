@@ -1,5 +1,7 @@
 # 다음 작업
 
+- R4 종료 후 R6 개선형 메뉴 검증. R6 콜드부팅 확인 전 check_a011_controls --r6 및 check_a011_tuner --r6 실행 금지. 별도 ARM 모의 a011-r6-burst 확인.
+
 - R4 설정 시험 2114 PID 10284·36556·셸 24260 및 a011-r4-enhanced-controls 로그 확인. 종료 후 단일 CE에서 check_a011_cycle enhanced install-prepared A011-R6 진행. R5는 같은 전환 누락이 있어 설치 시험 중복 금지.
 
 - R4 설정 2114 결과를 보존한다. 별도 ARM a011-r5-handoff는 종료·기록 완료. 단일 CE 종료 확인 뒤 R5 개선형 정상 메뉴 설치를 시작한다.

@@ -58,10 +58,10 @@ def check(n):
     report=inspect(n)
     folder=ROOT/(TAG+n)
     session=json.loads((folder/'closed89.json').read_bytes())
-    from check_a011_controls import TUNER
-    if n==TUNER:
+    from check_a011_controls import TUNERS
+    if n in TUNERS:
         from check_a011_controls import receipts,summary
-        assert session['renderer']==summary(receipts())
+        assert session['renderer']==summary(receipts(TUNERS[n]))
         assert session['renderer']['media']==PINS[MEDIA95]
     else:
         assert session['renderer']['notice178']==dict(physical=False,sha256=PINS[SOURCE89],pixels=48,sectors=12)

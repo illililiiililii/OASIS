@@ -51,8 +51,8 @@ def evidence(n,*,menu_a011=False):
     assert changed==['before','back']
     prior,current=[json.loads((p/'closed89.json').read_bytes()) for p in (control,folder)]
     if menu_a011:
-        from check_a011_controls import NUMBER,receipts,summary
-        assert n==NUMBER and current['renderer']==summary(receipts())
+        from check_a011_controls import PANELS,receipts,summary
+        assert n in PANELS and current['renderer']==summary(receipts(PANELS[n]))
     else:
         assert current['renderer']==prior['renderer']|dict(worker194=dict(
             preserved=505,bytes=250368,padding=8192,physical=False))
