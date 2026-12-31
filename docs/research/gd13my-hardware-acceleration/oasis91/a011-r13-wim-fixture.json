@@ -1,0 +1,12 @@
+{
+  "physical": false,
+  "product": false,
+  "release": false,
+  "method": "WIM Copy, shared payload stored once",
+  "files": 15,
+  "directories": 12,
+  "logical": 3170650,
+  "single_instance": 1073498,
+  "archive_bytes": 1078840,
+  "sha256": "4ba3451312b0189eca4ee739a1cd90793d065a790328d69d340eed9ddb640643"
+}
