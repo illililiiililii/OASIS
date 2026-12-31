@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- R12 합성 2194 및 2195에만 WaveOut 경계 검사를 연결했다. 종료 후 check_a011_restart_receipt에 해당 번호를 전달한다.
+
 - R12 21조건 ARM 음향 회귀 종료. a011-r12-guide-matrix.json 참조. 정상 메뉴 install-prepared은 별도 진행.
 
 - 22:50 KST R12 개선형 install-prepared 진행 중. astra92/a011-r12-revision.out의 Verified와 해당 영수증을 함께 확인. 독립 ARM check_a011_r12_pressure도 실행 중이며 a011-r12-guide-matrix.out·err 회수 전 중복 금지.

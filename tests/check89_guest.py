@@ -735,6 +735,9 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             from check89_clockarm import compare_site,observe as observe_clock
             with pefile.PE(data=dll) as pe:
                 r12=menu_a011 and version==R12
+                if r12:
+                    from check_a011_wave_boundary import Boundary
+                    boundary=Boundary(pe,machine.clock_ticks)
                 site89=compare_site(pe,external104=external104,worker194=worker194 or voice199 is not None,r12=r12)
                 if worker194:
                     assert (monitor.lr,monitor.marker)==((0x3a4c,0x50cc) if r12 else (0x3a34,0x50b4))
@@ -757,6 +760,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
                 if first and monitor.bound:
                     clock89.anchor=lr
                     observe_clock(cpu,lr-monitor.lr,site89,read,elapsed89)
+                    if r12:boundary.install(cpu,lr-monitor.lr,read)
                     if edge:edges.install(cpu,lr-monitor.lr,read)
             install_test_filetime(machine,observer=observe,sample=clock89.sample)
         else:
@@ -861,6 +865,7 @@ def main(tag,kind,sample='plain',*,guest=Guest,art=None,home=False,renderer=Fals
             assert monitor.bound and stages.used and not stages.dropped
             stages.save(out)
             summary['stage_sha']=sha256((out/'stages64.bin').read_bytes()).hexdigest()
+            if r12:summary['wave_submissions']=boundary.finish()
         if gain_probe:
             summary['saf']=dict(edges=gain.rows,transitions=gain.transitions,pending=len(gain.active))
         if bus:

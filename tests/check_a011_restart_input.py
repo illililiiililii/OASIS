@@ -60,6 +60,8 @@ def recordings(first,frames):
 def before_wave(allocations,dll,creds,ctx,*,first,au,path,frames):
     from check194_extent import checked_image
     checked_image(dll.read_bytes(),254464,209920,r12=True)
+    import pefile
+    from check_a011_wave_boundary import Boundary
     mix=worker.mix
     def mount(g):
         assert g.prepared and sha256(path.read_bytes()).hexdigest()==NEW
@@ -67,6 +69,9 @@ def before_wave(allocations,dll,creds,ctx,*,first,au,path,frames):
         g.lc.bind(path,g.cpu)
         g.audio_entry=g.lc.sym['entry50']-g.base
         assert g.run(g.audio_entry,(g.lc.base,1,0))==1
+        with pefile.PE(data=dll.read_bytes()) as pe:
+            g.boundary=Boundary(pe,lambda:g.ms)
+        g.boundary.install(g.cpu,g.base,g.cpu.mem_read)
     class Restart(worker.Observed,mix.Peer):
         instances=[]
     with fixed_peer(frames),patch.object(mix,'Peer',Restart), \
@@ -80,6 +85,11 @@ def before_wave(allocations,dll,creds,ctx,*,first,au,path,frames):
     assert not (g.signals189 or g.handles or g.allocations or g.wave_opened or g.wave_slots)
     assert g.authenticated and g.exited and g.video_acks==len(g.checks)==12
     assert len(g.accepted)==3 and g.accepted[-1]==first[:3840] and any(g.accepted[-1])
+    rows=g.boundary.finish()
+    assert len(rows)==3
+    for block,row in zip(g.accepted,rows,strict=True):
+        assert row['result']==0 and row['sha256']==sha256(block).hexdigest()
+        assert row['frames']==960 and row['nonzero']==bool(any(block))
     return dict(restart_pcm_sha256=sha256(g.accepted[-1]).hexdigest(),submitted_frames=960,
                 video_ack=g.video_acks,slot_bytes=15972)
 

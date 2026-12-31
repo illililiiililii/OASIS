@@ -1,0 +1,57 @@
+"""No guest boot. Validate closed-observer constraints and short memory reads."""
+import unittest
+from unittest.mock import Mock
+
+from check_a011_wave_boundary import Boundary,chunks,verify
+from check_a011_pair import folder,R12,PREFIX,read,app_files
+from check_a011_readback import record
+import pefile
+
+
+class WaveBoundary(unittest.TestCase):
+    def test_deployment_image_excluded(self):
+        args=record('enhanced',R12)
+        pair=read(folder('enhanced',R12)/'USB/GD13MY',tuple(args['archive']))
+        raw,=[v for k,v in app_files(*pair) if k.casefold()==PREFIX+'i30usb.dll']
+        with pefile.PE(data=raw) as pe:
+            with self.assertRaisesRegex(ValueError,'isolated R12'):verify(pe)
+
+    def test_crossing_a_page_never_reads_its_neighbor_as_contiguous(self):
+        def read(addr,size):
+            self.assertEqual(addr//1024,(addr+size-1)//1024)
+            return bytes([addr//1024])*size
+        data=b''.join(chunks(read,4094,3840))
+        self.assertEqual(data,bytes([3])*2+bytes([4])*1024+bytes([5])*1024+
+                         bytes([6])*1024+bytes([7])*766)
+
+    def test_invalid_buffer_never_issues_reads(self):
+        read=Mock()
+        for start,size in ((-1,8),(0,8),(4096,0),(1,3841),(0xfffffff9,8)):
+            with self.assertRaises(ValueError):list(chunks(read,start,size))
+        read.assert_not_called()
+
+    def test_short_page_is_not_silent_pcm(self):
+        for result in (None,b'',bytes(23)):
+            with self.assertRaises(ValueError):list(chunks(lambda *args:result,1024,24))
+
+    def test_first_accepted_packet_is_checked_in_order(self):
+        from check_a011_restart_receipt import around_restart
+        music=[(n*10,0,0) for n in range(9)]
+        def check(rows):
+            return around_restart(rows,music,100,'expected')
+        row=dict(begin=137,end=142,frames=960,result=0,nonzero=True,sha256='expected')
+        rejected=dict(row,begin=131,end=133,result=33)
+        valid=check([rejected,row])
+        self.assertEqual((valid['waveout_begin'],valid['waveout_end'],valid['refusals']),(37,42,1))
+        with self.assertRaises(ValueError):check([rejected])
+        with self.assertRaises(ValueError):check([row,rejected])
+        with self.assertRaises(ValueError):check([dict(row,end=135)])
+        for changed in (dict(nonzero=False),dict(sha256='different'),dict(frames=480)):
+            with self.assertRaises(AssertionError):check([dict(row,**changed)])
+        with self.assertRaises(AssertionError):check([dict(row,begin=128)])
+
+    def test_incomplete_observations(self):
+        for bound,rows,pending in ((False,[{}],None),(True,[],None),(True,[{}],{})):
+            trace=Boundary.__new__(Boundary)
+            trace.bound,trace.rows,trace.pending=bound,rows,pending
+            with self.assertRaises(ValueError):trace.finish()
