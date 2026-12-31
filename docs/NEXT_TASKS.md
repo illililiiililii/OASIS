@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 통화 개별 위치 제어는 실제 전용 경로와 안전음 분리 입증 전까지 미노출. 진행 중인 ARM 안내 비교와 R6 개선형 복원 준비부터 확인.
+
 - astra92/a011-r6-audio-limited PID 43016. 기준과 입력 전 재시도 양쪽과 대조. 저부하 화면 회귀를 확인하고 R7 구성 선정. R6 restore-prepared 별도 진행 중.
 
 - 중복 금지. astra92/a011-r6-audio-before(.out/.err) PID 43148 결과를 a011-r6-audio-deadline.json의 before와 대조. astra92/a011-r6-enhanced-restore-prepared 종료·Verified와 astra88/A011-R6-enhanced-cycle1/restore-prepared.json 확인 후 restore-applied → restore-cold → MatchedA011R6EnhancedUndo26.

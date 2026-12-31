@@ -1,5 +1,7 @@
 # 최신 인계 진입점
 
+- 16시 58분 · [16번 연속 통화에서 이전 위치 복원 오판 수정](research/gd13my-hardware-acceleration/oasis91/FEATURES.md). 별도 ARM 모의시험.
+
 - 16시 56분 · [ARM 원 안내 7→11/21, 일부 화면 지연 악화](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 개선형 복원 준비 중.
 
 - 16시 49분 · [5번째 거절 뒤 21ms 터치로 250ms 소진](research/gd13my-hardware-acceleration/oasis91/AUDIO.md). R6 개선형 복원 준비와 별도 ARM 입력 전 비교 진행 중.

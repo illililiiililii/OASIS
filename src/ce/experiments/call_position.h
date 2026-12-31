@@ -47,7 +47,11 @@ static inline enum CallReview call_position(CallWatch *s,Audio54 *a,
     *gain=plan54(a,in,reduction,now,decision);
     /* Losing the preference or the exclusive endpoint is not an OFF
      * request. Never offer the old pair to a possibly different owner. */
-    if (!known || !in.power || !in.owner || a->epoch!=in.owner || a->state.owner!=in.owner ||
+    /* A new call edge can reuse the same HFP endpoint, e.g. call waiting.
+     * Invalidate an outstanding restore even without a fresh position.
+     * Never capture the preceding call's adjusted axes as a new baseline. */
+    if ((started && s->phase) || !known || !in.power || !in.owner ||
+        a->epoch!=in.owner || a->state.owner!=in.owner ||
         !in.route_known || !in.bt || !in.safe_driver || cal.exclusive!=1 ||
         !cal.session || cal.amp>1 || user_edit ||
         (s->phase && (s->original.owner!=in.owner || s->target.session!=cal.session ||

@@ -82,6 +82,30 @@ int exercise(void)
         x.stamp=t+2;
         if(review(&s,&a,p,c,x,t+2,0,i==9,&out)!=CALL_NONE || out.valid || s.phase)return 30+i;
     }
+    /* A second call can start on the same BT connection. No old pair
+     * may be offered to it even if the endpoint token was reused. */
+    for(unsigned i=0;i<4;i++){
+        s=saved;a=owner;
+        O53Input event=in;
+        SleepPosition active=target;
+        active.stamp=t+2;
+        if(i){
+            event.call=0;
+            event.warning=i==1;
+            active.valid=i!=2;
+            int prior=review(&s,&a,event,cal,active,t+2,0,0,&out);
+            if(prior!=(i==3 ? CALL_RESTORE : CALL_NONE))return 60+i;
+        }
+        active.stamp=t+3;
+        active.valid=i!=2;
+        if(review(&s,&a,in,cal,active,t+3,1,0,&out)!=CALL_NONE || out.valid)return 64+i;
+        event=in;
+        event.call=0;
+        active.valid=1;
+        active.stamp=t+4;
+        if(review(&s,&a,event,cal,active,t+4,0,0,&out)!=CALL_NONE ||
+           out.valid || s.phase)return 68+i;
+    }
     /* A failed setting read is not a request to turn the feature off. */
     U known=value;
     value=0x61310003;
