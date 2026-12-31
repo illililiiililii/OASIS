@@ -1,9 +1,9 @@
-"""One guarded, virtual-only A011-R1 normal menu step. Keep every journal."""
+"""One guarded, virtual-only A011 normal menu step. Keep every journal."""
 import json
 import sys
 
 from check_a011_pair import folder, HOME, VERSION, PROFILES, selection
-from check_a011_readback import record,check
+from check_a011_readback import record,check,REVISIONS
 from check89_minimal import commands
 from check87_cycle import SEED, setup, observe, lab
 from check87_audit import check_step
@@ -34,25 +34,25 @@ def validate(run,action,js,stock,target,prior):
     return json.loads(json.dumps(got))
 
 
-def run(profile,action):
-    if not __debug__ or profile not in PROFILES or action not in ORDER:
+def run(profile,action,version=VERSION):
+    if not __debug__ or version not in REVISIONS or profile not in PROFILES or action not in ORDER:
         raise ValueError('one named PC profile and one normal menu step required')
-    dest=HOME/f'{VERSION}-{profile}-cycle1'
+    dest=HOME/f'{version}-{profile}-cycle1'
     if dest.resolve()!=dest or dest.exists()!=(action!=ORDER[0]) or (dest/action).exists():
         raise ValueError('refuse duplicate, missing or redirected phase')
     assert not (dest/(action+'.json')).exists()
     assert EXISTING.resolve()==EXISTING and EXISTING.is_dir() and lab.disk_usage(HOME).free>14<<30
     setup()
     assert lab.file_hash(lab.REPLAY)=='02df2976336c6019bb46613fa91637b9f1224192607d85f1124c4df1e4c8a38c'
-    data=record(profile)
+    data=record(profile,version)
     roots=selection(profile=='enhanced')[1]
     playback=commands(*roots)
-    stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in check(profile))
-    print('A011-R1 pair reread',profile,len(stock),len(target),flush=True)
+    stock,target=({k:bytes.fromhex(d) for k,d in files.items()} for files in check(profile,version))
+    print(version,'pair reread',profile,len(stock),len(target),flush=True)
     js=[SEED]
     prior,seed=observe(js,stock)
     assert seed['settings']==18 and seed['marker'] is None
-    report=dict(version=VERSION,profile=profile,physical=False,seed=seed,
+    report=dict(version=version,profile=profile,physical=False,seed=seed,
                 pins=data['pins'],rollback_pins=data['rollback_pins'])
     for previous in ORDER[:ORDER.index(action)]:
         receipt=dest/(previous+'.json')
@@ -73,7 +73,7 @@ def run(profile,action):
     if restore:lab.RESTORE_UI=replay
     try:
         lab.phase(action,js,None if step=='cold' else step,
-                  roots[1] if restore else folder(profile),restore=restore)
+                  roots[1] if restore else folder(profile,version),restore=restore)
     finally:
         lab.RESTORE_UI=old
     report[action]=validate(dest,action,js,stock,target,prior)

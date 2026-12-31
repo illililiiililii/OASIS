@@ -1,5 +1,7 @@
 # 다음 작업
 
+- CE 중복 금지. R1 후방 종료 후 check_a011_camera MatchedA011R1Enhanced26으로 감사. 정상 복원은 check_a011_cycle enhanced restore-prepared A011-R1부터. R2는 별도 버전과 새 경로를 사용한다.
+
 - R1 개선형 콜드부팅 검증과 R2 양형 빌드 분리. 후방은 정상 부팅과 저널을 먼저 확인. 이전 결과 재실행 금지.
 
 - 설치 준비 영수증과 프로세스 종료 확인 후 적용, 콜드부팅, MatchedA011R1Enhanced26 순서. A011 후방 시험 시 기존 check96_rear의 전용 코어 검사 유지.

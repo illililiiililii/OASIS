@@ -1,4 +1,4 @@
-"""A011-R1 read-only OEM USB window and pre-write restore interlock."""
+"""A011 read-only OEM USB window and pre-write restore interlock."""
 import json
 from pathlib import Path
 import runpy
@@ -7,7 +7,7 @@ import sys
 from check89_window_oem import HOME,OPS,STOCK,MEDIA,BUILD,OEM,REPLAY,arm
 from check89_early import Release,plan
 from check87_cycle import SEED
-from check_a011_readback import record
+from check_a011_readback import record,REVISIONS
 from oasis27_trace import capture
 from stage_gd13my_media import digest
 
@@ -20,10 +20,11 @@ def args_for(args):
         return args[args.index(name)+1]
     path=Path(value('--frame')).parent
     assert path.resolve(strict=True)==path and path.name in ('install-prepared','restore-prepared','restore-applied')
-    profile,=[p for p in ('base','enhanced') if path.parent==HOME/f'A011-R1-{p}-cycle1']
-    data=record(profile)
+    (version,profile),=[(v,p) for v in REVISIONS for p in ('base','enhanced')
+                        if path.parent==HOME/f'{v}-{p}-cycle1']
+    data=record(profile,version)
     restoring=path.name.startswith('restore-')
-    usb=HOME/(data['rollback'] if restoring else f'A011-R1-{profile}-PC-HOLD')
+    usb=HOME/(data['rollback'] if restoring else f'{version}-{profile}-PC-HOLD')
     assert Path(value('--staged-usb'))==usb and usb.resolve()==usb
     assert digest(usb/'manifest.json')==(data['rollback_pins'] if restoring else data['pins'])[0]
     assert Path(value('--disk'))==STOCK and Path(value('--media'))==MEDIA
@@ -37,13 +38,15 @@ def args_for(args):
         assert Path(value('--ui-replay'))==(path.parent/'consent.json' if restoring else REPLAY)
     else:
         assert value('--boot-clock-mhz')=='32' and '--ui-replay' not in args
-    return path,profile,data
+    return path,profile,data,version
 
 
-def gate_for(path,profile,data):
-    up=HOME/f'A011-R1-{profile}-PC-HOLD'
+def gate_for(path,profile,data,version):
+    up=HOME/f'{version}-{profile}-PC-HOLD'
     prior=json.loads((path.parent/'restore-prepared.json').read_bytes())
+    assert prior['version']==version and prior['profile']==profile
     assert prior['pins']==data['pins'] and prior['physical'] is False
+    assert prior['rollback_pins']==data['rollback_pins']
     manifest=up/'installed.json'
     assert digest(manifest)==data['pins'][1]
     js=[SEED]+[(path.parent/k/'writes.bin',prior[k]['pin']) for k in
@@ -55,12 +58,12 @@ def gate_for(path,profile,data):
 
 
 if __name__=='__main__':
-    path,profile,data=args_for(sys.argv)
+    path,profile,data,version=args_for(sys.argv)
     if path.name.endswith('prepared'):
         arm(None)
         runpy.run_path('tools/av9_observe.py',run_name='__main__')
     else:
-        gate=gate_for(path,profile,data)
+        gate=gate_for(path,profile,data,version)
         with (path/'oem.mmc').open('xb') as out:
             capture(out,checkpoint=gate)
             try:

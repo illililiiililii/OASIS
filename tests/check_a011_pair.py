@@ -1,5 +1,6 @@
-"""A011-R1, two .061 virtual APP-only kits. No credentials or drive arguments."""
+"""A011-R1/R2, two .061 virtual APP-only kits per revision. No credentials or drive arguments."""
 from hashlib import sha256
+from pathlib import Path
 import json
 import sys
 
@@ -15,14 +16,19 @@ from oasis92_notice import opaque, PINS as NOTICES
 from oasis91_runtime import interface, SYMBOLS, DYNAMIC, require_sw
 
 VERSION='A011-R1'
+R2='A011-R2'
+PROJECTION_PIN={
+    VERSION:'0a28809e821c6f72bb8b108573912901f522b2f4831cba107bdc4badcf67a2de',
+    R2:'be5e5f516b5470ac644a81c74ad151a4bb876d1dfbd89f36f4c5e472453f7cc6',
+}
 PREFIX='/application/navi/'
 PROFILES=('base','enhanced')
 
 
-def folder(profile):
-    if not __debug__ or profile not in PROFILES or HOME.resolve()!=HOME:
+def folder(profile,version=VERSION):
+    if not __debug__ or version not in PROJECTION_PIN or profile not in PROFILES or HOME.resolve()!=HOME:
         raise ValueError('only fixed PC .061 builds')
-    return HOME/f'{VERSION}-{profile}-PC-HOLD'
+    return HOME/f'{version}-{profile}-PC-HOLD'
 
 
 def checksum(blob):
@@ -100,8 +106,8 @@ def assemble(profile,original,shared):
            archive=identify(pair),bytes=list(map(len,pair)))
 
 
-def stage(profile,pair,expected,source):
-    dest=folder(profile)
+def stage(profile,pair,expected,source,version=VERSION):
+    dest=folder(profile,version)
     assert dest.resolve()==dest and disk_usage(HOME).free>16<<30
     dest.mkdir()
     archive=dest/'archive'
@@ -123,24 +129,39 @@ def stage(profile,pair,expected,source):
     return dict(verified=44,pins=[digest(dest/(n+'.json')) for n in ('manifest','installed')])
 
 
-def build():
-    if not __debug__ or any(folder(p).exists() or folder(p).resolve()!=folder(p) for p in PROFILES):
+def build(version=VERSION):
+    if not __debug__ or any(folder(p,version).exists() for p in PROFILES):
         raise ValueError('require two unused PC destinations and enabled assertions')
     assert disk_usage(HOME).free>16<<30
+    projection=Path(__file__).resolve().parents[1]/'src/ce/ce_aa_projection.c'
+    if checksum(projection.read_bytes().replace(b'\r\n',b'\n'))!=PROJECTION_PIN[version]:
+        raise ValueError('projection source does not match requested revision')
     shared,checks=integration()
     print('strict receiver',checks['sizes'],file=sys.stderr,flush=True)
     original=read(OEM/'GD13MY',OFFICIAL)
     jobs={p:assemble(p,original,shared) for p in PROFILES}
+    if version==R2:
+        from check_a011_readback import record as prior_record
+        assert checks['sizes']['i30usb.dll']==252416
+        for profile,(_,expected,meta) in jobs.items():
+            old=prior_record(profile)
+            prior=folder(profile)/'installed.json'
+            assert prior.resolve(strict=True)==prior and digest(prior)==old['pins'][1]
+            previous=json.loads(prior.read_bytes())
+            assert previous.keys()==expected.keys()
+            assert {k for k in expected if expected[k]!=previous[k]}=={PREFIX+'i30usb.dll'}
+            assert all(json.loads(json.dumps(meta[k]))==old[k] for k in
+                       ('owned_clusters','rollback','rollback_pins','stages','changes','retained'))
     source=inventory(OEM)
     profiles={}
     for p,(pair,expected,record) in jobs.items():
         print('stage',p,record['stages'],file=sys.stderr,flush=True)
-        profiles[p]=record|stage(p,pair,expected,source)
-    return dict(version=VERSION,release=False,physical=False,virtual_install_verified=False,
+        profiles[p]=record|stage(p,pair,expected,source,version)
+    return dict(version=version,release=False,physical=False,virtual_install_verified=False,
                 receiver=checks,profiles=profiles)
 
 
 if __name__=='__main__':
-    if sys.argv[1:]!=['--pc-pair']:
+    if sys.argv[1:] not in (['--pc-pair'],['--pc-r2']):
         raise ValueError('no user specified output or media')
-    print(json.dumps(build(),indent=2))
+    print(json.dumps(build(R2 if sys.argv[1]=='--pc-r2' else VERSION),indent=2))

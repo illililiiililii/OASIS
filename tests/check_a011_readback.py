@@ -1,9 +1,9 @@
-"""Independent reread of the four local A011-R1 virtual menu trees."""
+"""Independent reread of the four local A011 virtual menu trees for a single pinned revision."""
 import json
 from hashlib import sha256
 import sys
 
-from check_a011_pair import (VERSION,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
+from check_a011_pair import (VERSION,R2,PROFILES,OWNED,OEM,OFFICIAL,folder,read,hashes,selection,
                              budget,sizes,TARGET,check_ini,digest,NEW,AAC,UI,NAV,
                              NOTICES,MEDIA95,app_files,PREFIX)
 from check89_factory_cycle import members
@@ -13,13 +13,16 @@ from oasis88_package import DOC
 PIN='01219ef94503a0dd450f822c4e45809e1e66813d453783af5099fb73a01b12b0'
 
 
-def record(profile):
-    if not __debug__ or profile not in PROFILES:
+REVISIONS={VERSION:PIN,R2:'a79aa6e2e63a00b013cfd7013c3581aea653efd88be89058200a79e67c7d2d44'}
+
+
+def record(profile,version=VERSION):
+    if not __debug__ or profile not in PROFILES or version not in REVISIONS:
         raise ValueError('fixed virtual .061 profile required')
-    raw=(DOC/'oasis91'/(VERSION+'.json')).read_bytes().replace(b'\r\n',b'\n')
-    assert sha256(raw).hexdigest()==PIN
+    raw=(DOC/'oasis91'/(version+'.json')).read_bytes().replace(b'\r\n',b'\n')
+    assert sha256(raw).hexdigest()==REVISIONS[version]
     doc=json.loads(raw)
-    assert doc['version']==VERSION and not (doc['physical'] or doc['release'])
+    assert doc['version']==version and not (doc['physical'] or doc['release'])
     return doc['profiles'][profile]
 
 
@@ -44,20 +47,28 @@ def verify_route(profile,receiver,nav):
         assert has(nav,text)==(profile=='enhanced'),text
 
 
-def check(profile):
-    item=record(profile)
+def check(profile,version=VERSION):
+    item=record(profile,version)
     enhanced=profile=='enhanced'
     _,roots,pins,_,changed=selection(enhanced)
     assert roots[1].name==item['rollback'] and list(pins[1])==item['rollback_pins']
     rollback,stock,down=members(1,enhanced)
     original=read(OEM/'GD13MY',OFFICIAL)
     assert stock==hashes(original) and len(stock)==119
-    dest=folder(profile)
+    dest=folder(profile,version)
     assert dest.resolve(strict=True)==dest
     lab.MANIFEST[dest]=item['pins'][0]
     lab.verify_stage(dest)
     assert digest(dest/'installed.json')==item['pins'][1]
     final=json.loads((dest/'installed.json').read_bytes())
+    if version==R2:
+        prior=folder(profile)/'installed.json'
+        before=record(profile)
+        assert prior.resolve(strict=True)==prior and digest(prior)==before['pins'][1]
+        old_files=json.loads(prior.read_bytes())
+        assert old_files.keys()==final.keys()
+        assert {k for k in final if old_files[k]!=final[k]}=={PREFIX+'i30usb.dll'}
+        assert all(before[k]==item[k] for k in ('owned_clusters','stages','rollback_pins'))
     model=dest/'USB/GD13MY'
     check_ini(model/'install.ini',False)
     info={n:(model/n).read_bytes() for n in ('install.crc','install.ini')}
@@ -87,7 +98,8 @@ def check(profile):
 
 
 if __name__=='__main__':
-    if sys.argv[1:]:raise ValueError('no external input')
+    if sys.argv[1:] not in ([],['--r2']):raise ValueError('fixed revision only')
+    version=R2 if sys.argv[1:] else VERSION
     for profile in PROFILES:
-        stock,final=check(profile)
+        stock,final=check(profile,version)
         print(profile,'verified virtual installer and matched rollback, 44 files each',len(stock),len(final),flush=True)
